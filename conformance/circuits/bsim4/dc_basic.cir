@@ -1,0 +1,27 @@
+* BSIM4.6.1 (level 14/54): output characteristics, NMOS/PMOS, reverse Vds, body bias, m
+* tspice: tier=tolerance
+Vg g 0 1
+Vd d 0 0
+Vb b 0 0
+Egp gp 0 g 0 -1
+Edp dp 0 d 0 -1
+Ebp bp 0 b 0 -1
+M1 d g 0 b NA L=90n W=1u
+M2 dp gp 0 bp PA L=90n W=2u
+M3 d g 0 b NA L=0.5u W=4u AD=1p AS=1p PD=5u PS=5u m=2
+M4 d g 0 b NB L=0.2u W=3u NF=3
+.model NA NMOS(Level=54 Toxe=2.2n Toxp=1.8n Toxm=2.2n Epsrox=3.9 Xj=3e-8 Ndep=2.8e18 Nsd=1e20 Ngate=1e20
++ Vth0=0.35 K1=0.45 K2=0.01 K3=0 Dvt0=1 Dvt1=2 Dvt2=-0.03 Dvtp0=1e-10 Dvtp1=0.1 Lpe0=6e-8 Lpeb=0
++ U0=0.03 Ua=6e-10 Ub=1.2e-18 Uc=0 Eu=1.67 Vsat=1.3e5 A0=1.2 Ags=0.5 Keta=0.04 Rdsw=150 Rdswmin=100
++ Prwg=0.1 Prwb=0 Wr=1 Voff=-0.13 Nfactor=1.5 Cdsc=0 Cit=0 Eta0=0.012 Etab=0 Dsub=0.1 Pclm=0.05
++ Pdiblc1=0.001 Pdiblc2=0.001 Pdiblcb=-0.005 Drout=0.5 Pscbe1=8e8 Pscbe2=1e-7 Pvag=1e-20 Delta=0.01
++ Fprout=0.2 Pdits=0.08 Pditsd=0.23 Pditsl=2.3e6 Alpha0=0.074 Beta0=30 Lint=0 Wint=5e-9
++ Agidl=1e-10 Bgidl=2.1e9 Cgidl=0.0002 Egidl=0.8 Cgso=1.5e-10 Cgdo=1.5e-10 Cj=1.4e-3 Cjsw=1e-10 Cjswg=1e-10)
+.model PA PMOS(Level=14 Toxe=2.3n Toxp=1.9n Toxm=2.3n Ndep=4e18 Vth0=-0.33 K1=0.4 U0=0.008 Ua=2e-9 Ub=5e-19
++ Vsat=1e5 Rdsw=250 Voff=-0.126 Nfactor=1.8 Eta0=0.0058 Pclm=0.03 Alpha0=0.074 Beta0=30 Mobmod=0)
+.model NB NMOS(Level=14 Mobmod=1 Toxe=3n Vth0=0.4 U0=0.035 Ua=1e-9 Ub=5e-19 Uc=-0.03 Geomod=0 Rsh=8
++ Dmcg=1e-7 Dmci=1e-7 Rgeomod=1)
+.dc Vd -0.5 1.5 0.02 Vg 0 1.5 0.25
+.step Vb list -0.6 0
+.options numdgt=16 plotwinsize=0
+.end

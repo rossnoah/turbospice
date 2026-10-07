@@ -29,6 +29,7 @@ pub mod ammeter;
 pub mod behavioral;
 pub mod bjt;
 pub mod bsim3;
+pub mod bsim4;
 pub mod bsim_common;
 pub mod controlled;
 pub mod diode;

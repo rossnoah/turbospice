@@ -1,0 +1,15 @@
+* BSIM4: L/W/P binning parameters, LOD stress (sa/sb/sd), well proximity (sc), delvto, binunit, temperature
+* tspice: tier=tolerance
+Vg g 0 1
+Vd d 0 1
+M1 d g 0 0 S L=0.12u W=1u
+M2 d g 0 0 S L=0.5u W=4u SA=0.3u SB=0.5u SD=0.2u NF=2
+M3 d g 0 0 S L=1u W=10u SC=1u delvto=0.02
+.model S NMOS(Level=54 Toxe=2n Vth0=0.35 Lvth0=1e-9 Wvth0=-2e-9 Pvth0=1e-16 U0=0.03 Lu0=1e-9 Wu0=-1e-9 K1=0.4 Lk1=1e-8
++ Vsat=1e5 Lvsat=-1e3 Rdsw=150 Wrdsw=-10 Eta0=0.01 Leta0=1e-9 Pclm=0.5 Lpclm=0.02 binunit=1
++ Saref=1e-6 Sbref=1e-6 Wlod=0 Ku0=4e-8 Kvsat=0.2 Kvth0=2e-8 Tku0=0 Llodku0=1 Wlodku0=1 Llodvth=1 Wlodvth=1 Stk2=0 Lodk2=1 Steta0=0 Lodeta0=1
++ wpemod=1 Web=4e3 Wec=1e4 Kvth0we=2e-3 K2we=1e-3 Ku0we=-2e-3 Scref=1e-6)
+.dc Vg 0 1.5 0.02 Vd list 0.05 1
+.step temp list -20 27 120
+.options numdgt=16 plotwinsize=0
+.end

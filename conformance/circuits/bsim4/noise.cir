@@ -1,0 +1,17 @@
+* BSIM4 .noise: tnoiMod 0/1, fnoiMod 0/1, gate shot noise, rd/rs
+* tspice: tier=tolerance
+Vdd vdd 0 1.2
+Vin in 0 0.6 AC 1
+M1 d1 in 0 0 N1 L=0.1u W=5u NRD=1 NRS=1
+R1 vdd d1 2k
+M2 d2 in 0 0 N2 L=0.1u W=5u
+R2 vdd d2 2k
+M3 d3 in 0 0 N3 L=0.1u W=5u
+R3 vdd d3 2k
+E1 out 0 value={V(d1)+2*V(d2)+4*V(d3)}
+.model N1 NMOS(Level=54 tnoiMod=0 fnoiMod=0 Toxe=2n Vth0=0.35 U0=0.03 Rsh=50 Kf=1e-25 Af=1 Ef=1)
+.model N2 NMOS(Level=54 tnoiMod=1 fnoiMod=1 Toxe=2n Vth0=0.35 U0=0.03 Rdsw=200 Noia=6e41 Noib=2e25 Noic=8e8 Em=4e7 Rnoia=0.577 Rnoib=0.37 Tnoia=1.5 Tnoib=3.5)
+.model N3 NMOS(Level=54 igcMod=1 igbMod=1 Toxe=1.3n Vth0=0.35 U0=0.03 Ntnoi=1.2)
+.noise V(out) Vin dec 10 10 10G
+.options numdgt=16 plotwinsize=0
+.end

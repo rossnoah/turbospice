@@ -60,8 +60,25 @@ pub const CONSTboltz: f64 = 1.3806226e-23;
 /// SPICE3 `CHARGE`.
 pub const CHARGE: f64 = 1.6021918e-19;
 
-/// Instance parameter value or C-style truthiness of an f64 flag.
+/// C truthiness of a translated flag (`int` fields are f64 here).
+pub trait Truth {
+    fn truth(self) -> bool;
+}
+impl Truth for f64 {
+    #[inline]
+    fn truth(self) -> bool {
+        self != 0.0
+    }
+}
+impl Truth for bool {
+    #[inline]
+    fn truth(self) -> bool {
+        self
+    }
+}
+
+/// C truthiness of a flag value.
 #[inline]
-pub fn truth(x: f64) -> bool {
-    x != 0.0
+pub fn truth<T: Truth>(x: T) -> bool {
+    x.truth()
 }

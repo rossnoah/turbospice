@@ -322,3 +322,32 @@ with Vto=−.7 γ=.4 φ=.65 has vfb = +0.2725 in n-normalized voltages), K1 = mo
   bulk charge: the accepted time points of `charge_tran` match LTspice exactly.
 - Level 6 uses Meyer capacitances in transient (C/Cox = 1, 2/3, … as SPICE3) but has **no
   small-signal model at all**: every AC terminal current is 0.
+
+## BSIM3v3 and BSIM4 (levels 7/8/49, 14/54; MOSFET workstream, oracle runs)
+
+Circuits: `conformance/circuits/bsim3/`, `conformance/circuits/bsim4/`.
+
+- LTspice's levels 7, 8 and 49 are the Berkeley BSIM3v3.3.0 code and levels 14 and 54 the
+  Berkeley BSIM4.6.1 code: a translation of the reference sources (`third_party/bsim/`)
+  reproduces DC sweeps, temperature steps, binning, small-signal capacitance matrices,
+  transient and noise to 1e-12 (e.g. `.model N8 NMOS(Level=8)` L=1u W=10u, Vds=1.5:
+  Id = 3.1579282051098035e-4 at Vgs=3; `.model N14 NMOS(Level=14)` L=1u W=10u:
+  Id = 1.3282800094881774e-3 at Vgs=1). The defaults are Berkeley's (e.g. BSIM3 L=W=5u
+  are not used: LTspice passes the `.options defl/defw` values).
+- LTspice runs Berkeley's parameter checks: BSIM3 prints `Pd = 0 is less than W.`; BSIM4
+  fatal checks stop the run (`Fatal: Vsat at current temperature = ... is not positive.`,
+  e.g. `tempMod=1` with the default `At=3.3e4`).
+- BSIM3/BSIM4 add no gmin across drain-source; the junction gmin shunts are inside the
+  reported Id/Ib.
+- BSIM4 accepts only its own junction names (`Cjs/Cjd`, not BSIM3's `Cj/Cjsw`).
+- BSIM4 internal source/drain nodes for `tnoiMod=1` exist ("Source conductance reset to
+  1e3 mho" is printed even without series resistance).
+- Noise sources are named `v(M1.rd)`, `.rs`, `.id`, `.1overf` (BSIM3) and additionally
+  `.rg`, `.rbps`, `.rbpd`, `.rbpb`, `.rbsb`, `.rbdb`, `.igs`, `.igd`, `.igb` (BSIM4).
+- Reported currents of BSIM4 devices with internal gate/body networks (`rgate_rbody`):
+  DC currents are the true terminal currents. In transient, Ig of `rgateMod=3` leaves out
+  the overlap-charge current on the mid-gate node, Ib with `rbodyMod` leaves out the
+  junction-capacitance currents, and Is = -(Id+Ig+Ib). In `.ac`, Ig of a device with
+  `rgateMod` 1, 2 or 3 is reported with the opposite sign (= -(current into the gate)).
+- `.step param vd list ...` combined with `.ac list <one frequency>` produces a .raw whose
+  runs cannot be separated (single-point runs); use at least two frequencies.

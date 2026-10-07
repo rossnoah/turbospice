@@ -1,0 +1,48 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_682_13609/dc_basic.cir
+Start Time: Wed Oct  7 15:41:16 2026
+Options:numdgt=16 plotwinsize=0
+C:\work\job_682_13609\dc_basic.cir(19): Ignoring unknown model parameter. This may or may not be a problem.
++ Agidl=1e-10 Bgidl=2.1e9 Cgidl=0.0002 Egidl=0.8 Cgso=1.5e-10 Cgdo=1.5e-10 Cj=1.4e-3 Cjsw=1e-10 Cjswg=1e-10)
+                                                                           ^^^^^^^^^
+C:\work\job_682_13609\dc_basic.cir(19): Ignoring unknown model parameter. This may or may not be a problem.
++ Agidl=1e-10 Bgidl=2.1e9 Cgidl=0.0002 Egidl=0.8 Cgso=1.5e-10 Cgdo=1.5e-10 Cj=1.4e-3 Cjsw=1e-10 Cjswg=1e-10)
+                                                                                     ^^^^^^^^^^
+C:\work\job_682_13609\dc_basic.cir(19): Ignoring unknown model parameter. This may or may not be a problem.
++ Agidl=1e-10 Bgidl=2.1e9 Cgidl=0.0002 Egidl=0.8 Cgso=1.5e-10 Cgdo=1.5e-10 Cj=1.4e-3 Cjsw=1e-10 Cjswg=1e-10)
+                                                                                                ^^^^^^^^^^^
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Warning: k2 should be specified with k1.
+.step Vg=0 vb=-0.6
+.step Vg=0.25 vb=-0.6
+.step Vg=0.5 vb=-0.6
+.step Vg=0.75 vb=-0.6
+.step Vg=1 vb=-0.6
+.step Vg=1.25 vb=-0.6
+.step Vg=1.5 vb=-0.6
+C:\work\job_682_13609\dc_basic.cir(19): Ignoring unknown model parameter. This may or may not be a problem.
++ Agidl=1e-10 Bgidl=2.1e9 Cgidl=0.0002 Egidl=0.8 Cgso=1.5e-10 Cgdo=1.5e-10 Cj=1.4e-3 Cjsw=1e-10 Cjswg=1e-10)
+                                                                           ^^^^^^^^^
+C:\work\job_682_13609\dc_basic.cir(19): Ignoring unknown model parameter. This may or may not be a problem.
++ Agidl=1e-10 Bgidl=2.1e9 Cgidl=0.0002 Egidl=0.8 Cgso=1.5e-10 Cgdo=1.5e-10 Cj=1.4e-3 Cjsw=1e-10 Cjswg=1e-10)
+                                                                                     ^^^^^^^^^^
+C:\work\job_682_13609\dc_basic.cir(19): Ignoring unknown model parameter. This may or may not be a problem.
++ Agidl=1e-10 Bgidl=2.1e9 Cgidl=0.0002 Egidl=0.8 Cgso=1.5e-10 Cgdo=1.5e-10 Cj=1.4e-3 Cjsw=1e-10 Cjswg=1e-10)
+                                                                                                ^^^^^^^^^^^
+.step Vg=0 vb=0
+.step Vg=0.25 vb=0
+.step Vg=0.5 vb=0
+.step Vg=0.75 vb=0
+.step Vg=1 vb=0
+.step Vg=1.25 vb=0
+.step Vg=1.5 vb=0
+Total elapsed time: 0.108 seconds.
+Total iterations: 1435
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_682_13609/dc_basic.cir
+

@@ -2760,11 +2760,6 @@ impl Inst {
                 self.acnqsMod = v.trunc();
                 self.acnqsModGiven = true;
             }
-            "ic" => {
-                self.icVBSGiven = true;
-                self.icVGSGiven = true;
-                self.icVDSGiven = true;
-            }
             _ => return false,
         }
         true

@@ -1,0 +1,18 @@
+* BSIM4 transient: driven CMOS inverter chain with junction diodes dioMod 0/1/2 and NF=2 fingers
+* tspice: tier=tolerance
+Vdd vdd 0 1.2
+Vin in 0 PULSE(0 1.2 50p 20p 20p 0.3n 0.7n)
+MP1 o1 in vdd vdd P L=60n W=0.8u AD=0.1p AS=0.1p PD=1u PS=1u
+MN1 o1 in 0 0 N L=60n W=0.4u AD=0.05p AS=0.05p PD=0.6u PS=0.6u
+MP2 o2 o1 vdd vdd P L=60n W=1.6u NF=2
+MN2 o2 o1 0 0 N1 L=60n W=0.8u NF=2
+MP3 o3 o2 vdd vdd P L=60n W=0.8u AD=0.1p AS=0.1p PD=1u PS=1u
+MN3 o3 o2 0 0 N2 L=60n W=0.4u AD=0.05p AS=0.05p PD=0.6u PS=0.6u
+C3 o3 0 2f
+.model N NMOS(Level=54 Toxe=1.8n Vth0=0.33 U0=0.028 Vsat=1.2e5 Rdsw=150 Cgso=1e-10 Cgdo=1e-10 Cjs=1e-3 Cjd=1e-3 Cjsws=1e-10 Cjswd=1e-10 Cjswgs=2e-10 Cjswgd=2e-10 dioMod=0 Bvs=8 Bvd=8)
+.model N1 NMOS(Level=54 Toxe=1.8n Vth0=0.33 U0=0.028 Vsat=1.2e5 Rdsw=150 Cgso=1e-10 Cgdo=1e-10 Cjs=1e-3 Cjd=1e-3 dioMod=1 Ijthsfwd=0.01 Ijthdfwd=0.01 Geomod=2 Dmcg=1e-7)
+.model N2 NMOS(Level=54 Toxe=1.8n Vth0=0.33 U0=0.028 Vsat=1.2e5 Rdsw=150 Cgso=1e-10 Cgdo=1e-10 Cjs=1e-3 Cjd=1e-3 dioMod=2 Ijthsrev=0.01 Ijthdrev=0.01)
+.model P PMOS(Level=54 Toxe=1.9n Vth0=-0.32 U0=0.008 Vsat=9e4 Rdsw=300 Cgso=1e-10 Cgdo=1e-10 Cjs=1.1e-3 Cjd=1.1e-3 Cjsws=1e-10 Cjswd=1e-10 Cjswgs=2e-10 Cjswgd=2e-10)
+.tran 0 1.5n
+.options numdgt=16 plotwinsize=0
+.end

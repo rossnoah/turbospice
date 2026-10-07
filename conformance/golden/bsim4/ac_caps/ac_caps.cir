@@ -1,0 +1,35 @@
+* BSIM4 small-signal: capMod 0/1/2, cvchargeMod, xpart, overlap/fringe, asymmetric junctions,
+* each terminal AC-driven on a separate copy
+* tspice: tier=tolerance
+.param vb=0 vd={vdx-0.4}
+Vg1 g1 0 {vg} AC 1
+Vd1 d1 0 {vd}
+M1 d1 g1 0 b C2 L=0.2u W=4u AD=1p AS=1.2p PD=5u PS=6u
+Vg2 g2 0 {vg}
+Vd2 d2 0 {vd} AC 1
+M2 d2 g2 0 b C2 L=0.2u W=4u AD=1p AS=1.2p PD=5u PS=6u
+Vg3 g3 0 {vg}
+Vd3 d3 0 {vd}
+Vb3 b3 0 {vb} AC 1
+M3 d3 g3 0 b3 C2 L=0.2u W=4u AD=1p AS=1.2p PD=5u PS=6u
+Vg4 g4 0 {vg} AC 1
+Vd4 d4 0 {vd} AC 1
+M4 d4 g4 0 b C1 L=0.2u W=4u
+Vg5 g5 0 {vg} AC 1
+Vd5 d5 0 {vd}
+M5 d5 g5 0 b C0 L=0.2u W=4u
+Vg6 g6 0 {vg} AC 1
+Vd6 d6 0 {vd}
+M6 d6 g6 0 b C2X L=0.2u W=4u
+Vb b 0 {vb}
+.model C2 NMOS(Level=54 capMod=2 Toxe=2n Toxp=1.6n Vth0=0.35 U0=0.03 Cgso=1e-10 Cgdo=1.2e-10 Cgbo=1e-12 Cgsl=3e-11 Cgdl=3e-11
++ Ckappas=0.6 Ckappad=0.6 Cf=8e-11 Clc=1e-7 Cle=0.6 Dlc=1e-8 Dwc=0 Vfbcv=-1 Noff=1.5 Voffcv=-0.05 Acde=0.8 Moin=15
++ Cjs=1e-3 Cjd=1.2e-3 Cjsws=1e-10 Cjswd=1.1e-10 Cjswgs=2e-10 Cjswgd=2.2e-10 Mjs=0.4 Mjd=0.35 Pbs=0.8 Pbd=0.9)
+.model C1 NMOS(Level=54 capMod=1 Xpart=0 Toxe=2n Vth0=0.35 U0=0.03 Cgso=1e-10 Cgdo=1e-10)
+.model C0 NMOS(Level=54 capMod=0 Xpart=0.5 Toxe=2n Vth0=0.35 U0=0.03 Cgso=1e-10 Cgdo=1e-10)
+.model C2X NMOS(Level=54 capMod=2 cvchargeMod=0 Xpart=1 Toxe=2n Vth0=0.35 U0=0.03 Cgso=1e-10 Cgdo=1e-10)
+.step param vdx list 0 0.4 0.5 0.8 1.6
+.step param vg -0.8 1.6 0.4
+.ac dec 1 1Meg 10Meg
+.options numdgt=16 plotwinsize=0
+.end

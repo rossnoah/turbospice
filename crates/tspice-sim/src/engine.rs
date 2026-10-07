@@ -18,6 +18,7 @@ use crate::devices::ammeter::AmmeterGroup;
 use crate::devices::behavioral::BehavioralGroup;
 use crate::devices::bjt::BjtGroup;
 use crate::devices::bsim3::Bsim3Group;
+use crate::devices::bsim4::Bsim4Group;
 use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
 use crate::devices::ichold::IcHoldGroup;
@@ -139,6 +140,7 @@ impl Engine {
         let mut jfet = JfetGroup::default();
         let mut mos = MosGroup::default();
         let mut bsim3 = Bsim3Group::default();
+        let mut bsim4 = Bsim4Group::default();
         let mut vdmos = VdmosGroup::default();
         let mut nlc = NlCapGroup::default();
         let mut lap = LaplaceGroup::default();
@@ -331,6 +333,8 @@ impl Engine {
                         vdmos.add(e, m, &p)?
                     } else if [7.0, 8.0, 49.0].contains(&level) {
                         bsim3.add(e, m, &p)?
+                    } else if [14.0, 54.0].contains(&level) {
+                        bsim4.add(e, m, &p)?
                     } else {
                         mos.add(e, m, &p)?
                     }
@@ -430,6 +434,7 @@ impl Engine {
         push!(jfet);
         push!(mos);
         push!(bsim3);
+        push!(bsim4);
         push!(vdmos);
         push!(nlc);
         push!(lap);
