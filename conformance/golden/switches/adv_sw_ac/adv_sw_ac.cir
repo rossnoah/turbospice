@@ -1,0 +1,17 @@
+* Switch small-signal: level 1 smooth (Vh<0) and level 2 at a mid-transition bias in .ac; W in .ac
+V1 in 0 DC 1 AC 1
+Vc c 0 0.52
+S1 in a c 0 SM
+R1 a 0 1k
+S2 in b c 0 L2
+R2 b 0 1k
+Vs x 0 0
+Ri in x 2k
+W1 in w Vs CS
+R3 w 0 1k
+.model SM SW(Ron=10 Roff=100k Vt=0.5 Vh=-0.1)
+.model L2 SW(level=2 Ron=10 Roff=100k Vt=0.5 Vh=-0.1)
+.model CS CSW(Ron=10 Roff=100k It=0.4m Ih=0.1m)
+.ac dec 5 1k 1Meg
+.options numdgt=16 plotwinsize=0
+.end

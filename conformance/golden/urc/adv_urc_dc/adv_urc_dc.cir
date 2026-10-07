@@ -1,0 +1,11 @@
+* URC in .dc sweep and .op with a non-ground Ncom; reversed ends
+V1 in 0 1
+Vb sub 0 0.3
+U1 in b sub URCM L=500u N=4
+R2 b 0 5k
+U2 b2 in 0 URCM L=2m
+R3 b2 0 20k
+.model URCM URC(Rperl=20Meg Cperl=2n)
+.dc V1 -1 2 0.1
+.options numdgt=16 plotwinsize=0
+.end

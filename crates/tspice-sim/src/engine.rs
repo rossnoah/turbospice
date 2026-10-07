@@ -317,7 +317,7 @@ impl Engine {
                 ElementKind::Inductor => {
                     need(2)?;
                     if e.exprs.contains_key("flux") {
-                        nll.add(e, p.thev_induc)?
+                        nll.add(e)?
                     } else if crate::devices::chan::is_chan(e) {
                         chan.add(e)?
                     } else {

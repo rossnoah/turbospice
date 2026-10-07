@@ -392,6 +392,8 @@ struct ChanDev {
     flux: f64,
     dflux: f64,
     prev: Option<(f64, f64, f64)>,
+    /// Current and flux of the last accepted time point.
+    accepted: Option<(f64, f64)>,
 }
 
 #[derive(Debug, Default)]
@@ -455,6 +457,7 @@ impl ChanGroup {
             flux: 0.0,
             dflux: 0.0,
             prev: None,
+            accepted: None,
         });
         Ok(())
     }
@@ -499,7 +502,15 @@ impl DeviceGroup for ChanGroup {
             c.add(d.hkcl[3], -1.0);
             c.add(d.hbb, -d.rser);
             let i = c.x[d.br];
-            let (flux, dflux, _) = d.geo.flux(&d.hyst, i);
+            let (mut flux, dflux, _) = d.geo.flux(&d.hyst, i);
+            // an unchanged current (to round-off) keeps the accepted flux
+            // exactly (the branch formulas of the new hysteresis state can
+            // differ from it by round-off, which trap turns into a ringing V)
+            if let Some((ia, fa)) = d.accepted
+                && (ia - i).abs() <= 1e-13 * i.abs()
+            {
+                flux = fa;
+            }
             d.flux = flux;
             d.dflux = dflux;
             let miss = match d.prev {
@@ -538,6 +549,7 @@ impl DeviceGroup for ChanGroup {
     fn accept(&mut self, x: &[f64], _st: &States, _time: f64) {
         for d in &mut self.devs {
             let (_, _, s) = d.geo.flux(&d.hyst, x[d.br]);
+            d.accepted = Some((x[d.br], d.flux));
             d.hyst = s;
         }
     }
@@ -592,7 +604,9 @@ impl DeviceGroup for ChanGroup {
                 i += st.s[0][d.qpar + 1];
             }
             out.push(i);
-            out.push(st.s[0][d.st]);
+            // LTspice reports the flux of a nonlinear inductor as 0 at the
+            // operating point (and the t = 0 point of a transient)
+            out.push(if self.dc_mode { 0.0 } else { st.s[0][d.st] });
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {

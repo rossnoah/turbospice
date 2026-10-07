@@ -1,0 +1,11 @@
+* Nonlinear inductors (hysteretic core, Flux=) report flux 0 at the operating point; Flux= has no default Rser
+* tspice: signals=L1:flux,L2:flux,L3:flux,V(b),I(L1),I(L2),I(L3)
+I1 0 a DC 5m
+L1 a 0 Hc=16 Bs=.44 Br=.10 A=0.0000251 Lm=0.0198 Lg=0.0006858 N=1000
+I2 0 b DC 5m
+L2 b 0 10m
+I3 0 c DC 5m
+L3 c 0 Flux=1m*tanh(x/10m)
+.tran 1m
+.options numdgt=16 plotwinsize=0
+.end

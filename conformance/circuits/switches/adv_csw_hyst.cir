@@ -1,0 +1,19 @@
+* W hysteresis and smooth W in a transient; S with a control referenced to a non-ground node
+V1 vcc 0 5
+Vi ci 0 SINE(0 2m 10k)
+Vs ci x 0
+Rs x 0 1
+W1 vcc a Vs CH
+R1 a 0 1k
+W2 vcc b Vs CSM
+R2 b 0 1k
+Vref r 0 1
+V3 c 0 SINE(1 1 5k)
+S1 vcc d c r SH
+R3 d 0 1k
+.model CH CSW(Ron=1 Roff=1Meg It=0.5m Ih=0.3m)
+.model CSM CSW(Ron=1 Roff=1Meg It=0.5m Ih=-0.5m)
+.model SH SW(Ron=1 Roff=1Meg Vt=0.3 Vh=0.2)
+.tran 0 300u 0 0.5u
+.options numdgt=16 plotwinsize=0
+.end

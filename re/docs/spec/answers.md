@@ -302,6 +302,11 @@ driven by a PWL current through many reversals; `chan_gapped`: voltage-driven, g
   loop's branch (`min(·, Upper(H) - Bd_old)` rising, `max(·, Lower(H) + Bd_old)` falling) and
   follows `Binit` beyond `Ho`. This is the construction of US patent 7,502,723 (Table 1); with it
   tspice reproduces `chan_reversals` to 1e-10.
+- **Flux output at the operating point:** `L1:flux` of a hysteretic-core or `Flux=` inductor is
+  reported as 0 in `.op` and at t = 0 of a transient, even with DC current (a linear inductor
+  reports `L·I`). From the first time step on it is the real flux (`magnetics/adv_nl_flux_op`).
+- **`Flux=` inductors have no default Rser** (5 mA DC through `Flux=1m*tanh(x/10m)` gives exactly
+  0 V; a linear inductor gives 5 µV).
 - `K` with a hysteretic (or `Flux=`) inductor is an error: "Mutual inductance statements aren't
   supported between non-linear inductors: L1."
 - `K` accepts the InstName of a schematic inductor netlisted as `L§T1a` (`K1 T1a T1b 1`,
@@ -392,3 +397,10 @@ Oracle runs; circuits in `conformance/circuits/tline/`, `ltra/`, `urc/`.
   other parameters default (VJ = 1, M = 0.5). Fitted from `.op` runs with K = 1.5/N = 4,
   K = 2/N = 3 and K = 3/N = 6 (RS factor 4, 3, 6 = N); `urc/urc_isperl_ac` matches to 1e-10 and
   `urc/urc_isperl` (transient, reverse- and forward-biased lines) to 1e-3 nrms.
+
+## Time step: no limit from SINE/SFFM sources
+
+Oracle runs (2026-10-07). `V1 in 0 SINE(0 1 5k)`, `R1 in a 1`, `L1 a 0 100u`, `.tran 0 20m`: the
+largest step is Tstop/1024 = 19.5 µs (ten points per period); an SFFM with 6.5 kHz content steps up
+to 11.5 µs. LTspice does not cap the step at a fraction of the source period; the steps come from
+the LTE alone. tspice-sim no longer caps it at period/50.

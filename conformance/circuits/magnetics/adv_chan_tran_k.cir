@@ -1,0 +1,15 @@
+* Hysteretic core current-driven with a DC offset and .ic; mutual coupling of linear inductors in a subcircuit
+I1 0 a SINE(5m 20m 50)
+L1 a 0 Hc=16 Bs=.44 Br=.10 A=0.0000251 Lm=0.0198 Lg=0.0006858 N=1000
+V1 in 0 SINE(0 1 5k)
+X1 in o XFMR
+Ro o 0 50
+.subckt XFMR p s
+Rp p p1 1
+L1 p1 0 100u
+L2 s 0 400u Rser=0.2
+K1 L1 L2 0.99
+.ends
+.tran 0 30m 0 2u
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,18 @@
+* Hysteretic core: inside a subcircuit, at a DC bias in .ac, plus a coupled linear transformer (K with 3 windings, negative k)
+I1 0 a DC 10m AC 1m
+X1 a 0 CORE
+R1 a 0 1k
+V2 p 0 AC 1
+R2 p p1 10
+L1 p1 0 1m
+L2 s1 0 4m
+L3 s2 0 250u
+K1 L1 L2 L3 -0.95
+R3 s1 0 100
+R4 s2 0 10
+.subckt CORE x y
+L1 x y Hc=16 Bs=.44 Br=.10 A=0.0000251 Lm=0.0198 Lg=0.0006858 N=1000 Rser=0.5
+.ends
+.ac dec 10 10 1Meg
+.options numdgt=16 plotwinsize=0
+.end

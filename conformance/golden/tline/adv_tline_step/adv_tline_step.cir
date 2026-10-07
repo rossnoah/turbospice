@@ -1,0 +1,11 @@
+* T line in a .step over Td and Z0 with a reactive termination
+.param z=50 tdel=2n
+V1 in 0 PULSE(0 1 0 0.5n 0.5n 5n 30n)
+R1 in a 25
+T1 a 0 b 0 Z0={z} Td={tdel}
+C1 b 0 5p
+R2 b 0 200
+.step param z list 30 75
+.tran 0 40n
+.options numdgt=16 plotwinsize=0
+.end
