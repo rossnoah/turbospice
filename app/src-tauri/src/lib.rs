@@ -66,7 +66,12 @@ fn percent_decode(s: &str) -> String {
 /// With", a second launch) that the webview hasn't taken yet.
 #[tauri::command]
 fn take_pending_opens(state: State<'_, AppState>) -> Vec<String> {
-    std::mem::take(&mut *state.pending_opens.lock().unwrap_or_else(|e| e.into_inner()))
+    std::mem::take(
+        &mut *state
+            .pending_opens
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()),
+    )
 }
 
 const OPENABLE: &[&str] = &[
@@ -245,7 +250,10 @@ async fn run_simulation(
     let started = Instant::now();
     // Remove stale results so we never show a previous run's data; with an
     // output folder (Compare with LTspice) our own results are kept aside.
-    let ext = tspice_app_core::external::ExternalArgs { path: path.clone(), out_dir };
+    let ext = tspice_app_core::external::ExternalArgs {
+        path: path.clone(),
+        out_dir,
+    };
     tspice_app_core::external::prepare(&ext)?;
     let res = run_external(&state, &input, &command, &args).await;
     let outs = tspice_app_core::external::collect(&ext)?;

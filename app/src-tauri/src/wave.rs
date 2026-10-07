@@ -278,7 +278,8 @@ mod tests {
         let start = (12 + jl).div_ceil(8) * 8;
         assert_eq!(b.len(), start + 4 * 8);
         // time[3], time[4], V[3], V[4]
-        let at = |i: usize| f64::from_le_bytes(b[start + 8 * i..start + 8 * i + 8].try_into().unwrap());
+        let at =
+            |i: usize| f64::from_le_bytes(b[start + 8 * i..start + 8 * i + 8].try_into().unwrap());
         assert_eq!((at(0), at(1), at(2), at(3)), (3.0, 4.0, 30.0, 40.0));
         let _ = std::fs::remove_file(&p);
     }

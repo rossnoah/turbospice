@@ -207,7 +207,10 @@ mod tests {
         std::fs::write(&input, "x").unwrap();
         std::fs::write(d.join("c.raw"), "old").unwrap();
         std::fs::write(d.join("c.fra_1.raw"), "old").unwrap();
-        let a = ExternalArgs { path: input.to_string_lossy().into(), out_dir: None };
+        let a = ExternalArgs {
+            path: input.to_string_lossy().into(),
+            out_dir: None,
+        };
         prepare(&a).unwrap();
         assert!(!d.join("c.raw").exists() && !d.join("c.fra_1.raw").exists());
         // the "run"
@@ -234,15 +237,24 @@ mod tests {
             out_dir: Some(out.to_string_lossy().into()),
         };
         prepare(&a).unwrap();
-        assert!(!out.join("c.op.raw").exists(), "stale compare output removed");
+        assert!(
+            !out.join("c.op.raw").exists(),
+            "stale compare output removed"
+        );
         assert!(!d.join("c.raw").exists(), "ours stashed");
         // the external "run"
         std::fs::write(d.join("c.raw"), "theirs").unwrap();
         std::fs::write(d.join("c.log"), "their log").unwrap();
         std::fs::write(d.join("c.net"), "their net").unwrap();
         let o = collect(&a).unwrap();
-        assert_eq!(std::fs::read_to_string(out.join("c.raw")).unwrap(), "theirs");
-        assert_eq!(std::fs::read_to_string(out.join("c.net")).unwrap(), "their net");
+        assert_eq!(
+            std::fs::read_to_string(out.join("c.raw")).unwrap(),
+            "theirs"
+        );
+        assert_eq!(
+            std::fs::read_to_string(out.join("c.net")).unwrap(),
+            "their net"
+        );
         assert_eq!(std::fs::read_to_string(d.join("c.raw")).unwrap(), "ours");
         assert_eq!(std::fs::read_to_string(d.join("c.log")).unwrap(), "our log");
         assert!(!d.join("c.net").exists());
