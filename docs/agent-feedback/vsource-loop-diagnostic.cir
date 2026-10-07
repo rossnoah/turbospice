@@ -1,0 +1,8 @@
+* Diagnostic quality. tspice: "singular matrix: check node I(V2)" (run only; check says 0 errors).
+* LTspice: "Voltage source V2 and voltage source V1 are paralleled making an
+* over-defined circuit matrix. You will need to correct the circuit or add some series resistance."
+V1 a 0 1
+V2 a 0 2
+R1 a 0 1k
+.op
+.end

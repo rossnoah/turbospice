@@ -1,0 +1,6 @@
+* Lines after .end must be ignored (LTspice prints no measurement)
+V1 a 0 1
+R1 a 0 1k
+.op
+.end
+.meas op x FIND V(a)

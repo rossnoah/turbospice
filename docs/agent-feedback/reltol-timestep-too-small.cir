@@ -1,0 +1,15 @@
+* Ideal-switch buck: tspice fails "time step too small" when reltol is tightened;
+* tspice: "time step too small at t=9.5000e-5" (a switch turn-on edge). LTspice 26.1.1 completes in 0.085 s.
+* Passes with reltol default, or with maxstep 5n. Also seen at reltol=1e-5 with maxstep 5n over 3 ms.
+VIN vin 0 12
+VG g 0 PULSE(0 1 0 1n 1n 2.205u 5u)
+S1 vin sw g 0 SW1
+.model SW1 SW(Ron=10m Roff=10Meg Vt=0.5 Vh=0)
+D1 0 sw DS
+.model DS D(Is=1u Rs=10m N=1.05 Cjo=100p)
+L1 sw out 22u Rser=20m
+C1 out 0 47u Rser=10m
+RL out 0 5
+.tran 0 100u 0 50n
+.options reltol=1e-4
+.end
