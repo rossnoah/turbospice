@@ -1,4 +1,4 @@
-# turbo-spice
+# TurboSpice
 
 A modern, LTspice-compatible circuit simulator and schematic editor. The engine is written in Rust. The desktop app is React, running in Tauri on Windows, macOS and Linux. It is built to be driven by AI agents as well as people.
 
@@ -20,7 +20,7 @@ cargo build --release
 cd app && pnpm install && pnpm tauri dev            # desktop app
 ```
 
-To use LTspice's own symbol and model library for `.asc` files, point at it with `--ltspice-lib DIR` or `$TSPICE_LTSPICE_LIB`. turbo-spice ships its own open primitive symbols in `library/sym`. Vendor-encrypted models are not supported.
+To use LTspice's own symbol and model library for `.asc` files, point at it with `--ltspice-lib DIR` or `$TSPICE_LTSPICE_LIB`. TurboSpice ships its own open primitive symbols in `library/sym`. Vendor-encrypted models are not supported.
 
 ### Using it from an AI agent (Claude Code etc.)
 

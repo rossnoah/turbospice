@@ -683,7 +683,7 @@ pub fn run(
                 .get("plotwinsize")
                 .is_some_and(|v| v.trim().parse::<f64>().ok() == Some(0.0)),
             date: Some(start_time.clone()),
-            command: Some(format!("turbo-spice {}", env!("CARGO_PKG_VERSION"))),
+            command: Some(format!("TurboSpice {}", env!("CARGO_PKG_VERSION"))),
         };
         let raw_path = with_ext(&base, "raw");
         let op_path = with_ext(&base, "op.raw");
@@ -827,7 +827,7 @@ struct LogInput<'a> {
 
 /// The `.log` text, laid out like LTspice 26's.
 fn log_text(l: &LogInput) -> String {
-    let mut s = format!("turbo-spice {}\n", env!("CARGO_PKG_VERSION"));
+    let mut s = format!("TurboSpice {}\n", env!("CARGO_PKG_VERSION"));
     let circuit = match l.kind {
         Some(FileKind::Schematic) => format!("* {}", l.input.display()),
         _ => l.input.display().to_string(),

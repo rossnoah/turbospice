@@ -36,7 +36,7 @@ const EXIT_CODES_HELP: &str = "Exit codes: 0 ok, 1 circuit/simulation/check fail
 #[command(
     name = "tspice",
     version,
-    about = "turbo-spice: an LTspice-compatible circuit simulator",
+    about = "TurboSpice: an LTspice-compatible circuit simulator",
     after_help = EXIT_CODES_HELP
 )]
 struct Cli {

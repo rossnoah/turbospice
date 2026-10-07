@@ -27,7 +27,7 @@ pub struct RefDoc {
 pub const REFERENCE_DOCS: &[RefDoc] = &[
     RefDoc {
         name: "architecture",
-        summary: "turbo-spice architecture, CLI, MCP and roadmap (docs/PLAN.md)",
+        summary: "TurboSpice architecture, CLI, MCP and roadmap (docs/PLAN.md)",
         text: include_str!("../../../docs/PLAN.md"),
     },
     RefDoc {
@@ -443,7 +443,7 @@ fn tool_defs() -> Vec<ToolDef> {
             "list_reference_docs",
             "List reference docs",
             true,
-            "Lists turbo-spice's reference documents (directives, elements, models, expressions, options, file formats) with summaries. The same documents are exposed as resources (tspice-doc:///<name>). Consult them for syntax questions.",
+            "Lists TurboSpice's reference documents (directives, elements, models, expressions, options, file formats) with summaries. The same documents are exposed as resources (tspice-doc:///<name>). Consult them for syntax questions.",
             obj(json!({}), &[]),
         ),
         tool(
@@ -920,7 +920,7 @@ impl Backend for SessionBackend {
 
     fn instructions(&self) -> Option<String> {
         Some(
-            "turbo-spice: an LTspice-compatible circuit simulator. Typical flow: open_design (or create_design) -> \
+            "TurboSpice: an LTspice-compatible circuit simulator. Typical flow: open_design (or create_design) -> \
 edit_schematic / set_design_content -> run_simulation -> get_raw_info -> read_waveforms / get_signal_stats / \
 evaluate_meas / plot_waveforms. Paths are absolute; tools default to the active design. Edits are undoable. \
 Consult list_reference_docs for directive, element and model syntax."

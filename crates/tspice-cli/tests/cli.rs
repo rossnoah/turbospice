@@ -106,7 +106,7 @@ fn run_every_conformance_circuit() {
                 cir.display()
             );
             let log = std::fs::read_to_string(&log).unwrap();
-            assert!(log.starts_with("turbo-spice "), "{log}");
+            assert!(log.starts_with("TurboSpice "), "{log}");
             if dir == "sim" || dir == "sources" {
                 assert_eq!(v["status"], "ok", "{}", cir.display());
             }

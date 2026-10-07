@@ -44,7 +44,7 @@ pub const DEFAULT_CHUNK_POINTS: usize = 4096;
 pub enum StoreError {
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
-    #[error("not a turbo-spice results file")]
+    #[error("not a TurboSpice results file")]
     BadMagic,
     #[error("unsupported store version {0}")]
     Version(u32),

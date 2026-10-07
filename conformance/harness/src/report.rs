@@ -75,7 +75,7 @@ fn status_word(s: Status) -> &'static str {
 pub fn markdown(reports: &[TestReport]) -> String {
     let s = summarize(reports);
     let mut md = String::new();
-    md += "# turbo-spice conformance report\n\n";
+    md += "# TurboSpice conformance report\n\n";
     md += &format!("Simulator: `{}`\n\n", s.simulator);
     md += "| Feature | Tests | Pass | Fail | Known-diff | Error | Skipped | Pass % |\n|---|---:|---:|---:|---:|---:|---:|---:|\n";
     for (name, f) in s
