@@ -1,0 +1,105 @@
+/**
+ * Settings on disk: `settings.json` in the app config folder (desktop app),
+ * migrated once from localStorage, plus Export/Import to any file.
+ *
+ * localStorage stays the synchronous cache the UI starts from; the file is
+ * the durable copy (it survives a webview data reset and can be backed up).
+ */
+import { bridge, isTauri } from "../bridge";
+import { normalizeSettings, settings, type Settings } from "./settings";
+
+export const SETTINGS_FILE = "settings.json";
+const FORMAT = "turbospice-settings";
+
+interface SettingsFile {
+  format: typeof FORMAT;
+  version: 1;
+  settings: Settings;
+}
+
+export function serializeSettings(s: Settings = settings.get()): string {
+  const doc: SettingsFile = { format: FORMAT, version: 1, settings: s };
+  return JSON.stringify(doc, null, 2) + "\n";
+}
+
+/** Parse an exported or stored settings file (also accepts a bare settings object). */
+export function parseSettingsFile(text: string): Settings {
+  const raw = JSON.parse(text) as unknown;
+  if (raw && typeof raw === "object" && (raw as { format?: string }).format === FORMAT) return normalizeSettings((raw as SettingsFile).settings);
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) return normalizeSettings(raw);
+  throw new Error("not a TurboSpice settings file");
+}
+
+/** Where the settings file lives (desktop only). */
+export async function settingsFilePath(): Promise<string | null> {
+  if (!isTauri) return null;
+  const { appConfigDir, join } = await import("@tauri-apps/api/path");
+  return join(await appConfigDir(), SETTINGS_FILE);
+}
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+/**
+ * Storage the file layer talks to (the bridge in the app, a fake in tests).
+ */
+export interface SettingsStorage {
+  path(): Promise<string | null>;
+  read(path: string): Promise<string | null>;
+  write(path: string, text: string): Promise<void>;
+}
+
+const bridgeStorage: SettingsStorage = {
+  path: settingsFilePath,
+  async read(path) {
+    if (!(await bridge.fileExists(path).catch(() => false))) return null;
+    return dec.decode(await bridge.readFile(path));
+  },
+  write: (path, text) => bridge.writeFile(path, enc.encode(text)),
+};
+
+/**
+ * Load the settings file over the localStorage copy, or create it from the
+ * localStorage copy (migration) when there is none. Then keep it in sync.
+ * Returns a function that stops syncing.
+ */
+export async function installSettingsFile(storage: SettingsStorage = bridgeStorage, debounceMs = 400): Promise<() => void> {
+  const path = await storage.path();
+  if (!path) return () => undefined;
+  try {
+    const text = await storage.read(path);
+    if (text) settings.set(parseSettingsFile(text));
+    else await storage.write(path, serializeSettings());
+  } catch (e) {
+    console.warn("settings file unreadable; keeping the cached settings", e);
+  }
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const off = settings.subscribe(() => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      storage.write(path, serializeSettings()).catch((e) => console.warn("saving settings failed", e));
+    }, debounceMs);
+  });
+  return () => {
+    off();
+    if (timer) clearTimeout(timer);
+  };
+}
+
+const FILTERS = [{ name: "TurboSpice settings", extensions: ["json"] }];
+
+export async function exportSettings(): Promise<string | null> {
+  const path = await bridge.saveDialog({ title: "Export Settings", filters: FILTERS, defaultPath: "turbospice-settings.json" });
+  if (!path) return null;
+  await bridge.writeFile(path, enc.encode(serializeSettings()));
+  return path;
+}
+
+export async function importSettings(): Promise<string | null> {
+  const paths = await bridge.openDialog({ title: "Import Settings", filters: FILTERS });
+  const path = paths?.[0];
+  if (!path) return null;
+  settings.set(parseSettingsFile(dec.decode(await bridge.readFile(path))));
+  return path;
+}

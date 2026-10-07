@@ -188,10 +188,31 @@ export class Workspace {
   }
 
   nextTab(): void {
-    const g = this.activeGroup;
-    if (!g.active || g.tabs.length < 2) return;
-    const i = g.tabs.indexOf(g.active);
-    this.activate(g.tabs[(i + 1) % g.tabs.length]);
+    this.cycleTab(1);
+  }
+
+  prevTab(): void {
+    this.cycleTab(-1);
+  }
+
+  /** Move through every open tab (across groups, in layout order). */
+  private cycleTab(d: number): void {
+    const all = this.layout.groups.flatMap((g) => g.tabs);
+    const cur = this.activeDoc()?.id;
+    if (!cur || all.length < 2) return;
+    const i = all.indexOf(cur);
+    this.activate(all[(i + d + all.length) % all.length]);
+  }
+
+  /** Other tabs in the same group as `docId`. */
+  othersInGroup(docId: string): string[] {
+    return this.groupOf(docId)?.tabs.filter((t) => t !== docId) ?? [];
+  }
+
+  /** Tabs to the right of `docId` in its group. */
+  tabsRightOf(docId: string): string[] {
+    const tabs = this.groupOf(docId)?.tabs ?? [];
+    return tabs.slice(tabs.indexOf(docId) + 1);
   }
 }
 

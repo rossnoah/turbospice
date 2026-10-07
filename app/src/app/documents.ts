@@ -1,5 +1,5 @@
 /** Opening, creating, saving and closing documents. */
-import { basename, bridge, extname } from "../bridge";
+import { basename, bridge, extname, withExt } from "../bridge";
 import type { FileFilter } from "../bridge/types";
 import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
@@ -12,13 +12,27 @@ import type { DocController } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
 
 export const OPEN_FILTERS: FileFilter[] = [
-  { name: "All supported", extensions: ["asc", "asy", "raw", "cir", "net", "sp", "spice", "txt", "log"] },
-  { name: "Schematics", extensions: ["asc"] },
-  { name: "Symbols", extensions: ["asy"] },
-  { name: "Waveforms", extensions: ["raw"] },
-  { name: "Netlists", extensions: ["cir", "net", "sp", "spice", "txt"] },
-  { name: "Logs", extensions: ["log"] },
+  { name: "All supported", extensions: ["asc", "asy", "raw", "plt", "cir", "net", "sp", "spi", "spice", "txt", "lib", "sub", "inc", "mod", "log"] },
+  { name: "Schematics (*.asc)", extensions: ["asc"] },
+  { name: "Symbols (*.asy)", extensions: ["asy"] },
+  { name: "Waveforms (*.raw)", extensions: ["raw"] },
+  { name: "Plot settings (*.plt)", extensions: ["plt"] },
+  { name: "Netlists (*.cir, *.net, *.sp)", extensions: ["cir", "net", "sp", "spi", "spice", "txt"] },
+  { name: "Model libraries (*.lib, *.sub, *.inc)", extensions: ["lib", "sub", "inc", "mod"] },
+  { name: "Logs (*.log)", extensions: ["log"] },
 ];
+
+/**
+ * A `.plt` opens the waveform it belongs to: `<name>.raw` next to it (LTspice
+ * keeps them side by side), with the `.plt` applied.
+ */
+export async function openPlotSettingsFile(path: string): Promise<DocController> {
+  const raw = withExt(path, ".raw");
+  if (!(await bridge.fileExists(raw).catch(() => false))) throw new Error(`no waveform ${basename(raw)} next to it`);
+  const doc = await WaveformController.open(raw);
+  if (doc.pltPath !== path) await doc.loadPlotSettings(path, false);
+  return doc;
+}
 
 export async function createController(path: string): Promise<DocController> {
   const ext = extname(path);
@@ -29,6 +43,8 @@ export async function createController(path: string): Promise<DocController> {
       return SymbolController.open(path);
     case ".raw":
       return WaveformController.open(path);
+    case ".plt":
+      return openPlotSettingsFile(path);
     case ".log":
       return NetlistController.open(path, { readOnly: true });
     default:
@@ -38,7 +54,7 @@ export async function createController(path: string): Promise<DocController> {
 
 /** Open a file in a tab (or focus it if already open). */
 export async function openPath(path: string): Promise<DocController | null> {
-  const existing = workspace.findByPath(path);
+  const existing = workspace.findByPath(extname(path) === ".plt" ? withExt(path, ".raw") : path);
   if (existing) {
     workspace.activate(existing.id);
     return existing;

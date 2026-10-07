@@ -23,7 +23,7 @@ export const tauriBridge: EngineBridge = {
       filters: opts.filters,
       defaultPath: opts.defaultPath,
       multiple: opts.multiple ?? false,
-      directory: false,
+      directory: opts.directory ?? false,
     });
     if (r === null) return null;
     return Array.isArray(r) ? r : [r];

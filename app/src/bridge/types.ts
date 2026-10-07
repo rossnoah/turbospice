@@ -26,6 +26,8 @@ export interface OpenDialogOptions {
   filters?: FileFilter[];
   defaultPath?: string;
   multiple?: boolean;
+  /** Choose folders instead of files. */
+  directory?: boolean;
 }
 
 export interface SaveDialogOptions {

@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App, initApp } from "./app/App";
+import { FloatApp } from "./app/WorkspaceView";
+import { floatParam } from "./workspace/float";
 import "./styles/theme.css";
 import "./styles/app.css";
 import "./styles/shell.css";
@@ -23,8 +25,7 @@ document.addEventListener(
   true,
 );
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// A floating document window (Window > Float Window) shows one document.
+const floatPath = floatParam();
+
+createRoot(document.getElementById("root")!).render(<StrictMode>{floatPath ? <FloatApp path={floatPath} /> : <App />}</StrictMode>);

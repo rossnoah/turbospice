@@ -106,8 +106,25 @@ const BY_NAME: Record<string, [Hue, boolean]> = {
   gotoLine: ["navy", false],
 };
 
+/** The second hue used to fill a glyph's closed shapes (a two-colour icon, not a tint). */
+const ACCENT: Record<Hue, string> = {
+  blue: "#f2c14e",
+  navy: "#7fb2ea",
+  green: "#9be29f",
+  red: "#ffb38a",
+  orange: "#f8d77e",
+  tan: "#f2c14e",
+  purple: "#f2c14e",
+  teal: "#bfe9a0",
+  gold: "#7fb2ea",
+  pink: "#f8d77e",
+  gray: "#7fb2ea",
+};
+
 export interface IconStyle {
   color: string;
+  /** Fill colour for closed shapes (a contrasting second hue). */
+  accent: string;
   /** Tint closed shapes with the color (duotone). */
   fill: boolean;
 }
@@ -115,5 +132,5 @@ export interface IconStyle {
 export function iconStyle(command: string): IconStyle {
   const name = command.slice(command.indexOf(".") + 1);
   const hit = BY_NAME[name];
-  return hit ? { color: PALETTE[hit[0]], fill: hit[1] } : { color: PALETTE.navy, fill: true };
+  return hit ? { color: PALETTE[hit[0]], accent: ACCENT[hit[0]], fill: hit[1] } : { color: PALETTE.navy, accent: ACCENT.navy, fill: true };
 }

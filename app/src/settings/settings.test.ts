@@ -1,0 +1,158 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from "vitest";
+import { searchPanes, type SettingsPane } from "./panes";
+import { installSettingsFile, parseSettingsFile, serializeSettings, type SettingsStorage } from "./persist";
+import { orderedRecent, recentLabels } from "./recent";
+import {
+  addRecentFile,
+  DEFAULT_SETTINGS,
+  defineSettings,
+  expandPath,
+  iecSymDir,
+  libArgs,
+  normalizeSettings,
+  setBundledSymDir,
+  setSymbolStyle,
+  settings,
+  updateSettings,
+} from "./settings";
+
+beforeEach(() => {
+  settings.set(structuredClone(DEFAULT_SETTINGS));
+});
+
+describe("namespaced settings", () => {
+  it("merges stored values over defaults and resets", () => {
+    const ns = defineSettings("drafting-test", { ortho: true, undoDepth: 100 });
+    expect(ns.get()).toEqual({ ortho: true, undoDepth: 100 });
+    ns.set({ ortho: false });
+    expect(ns.get()).toEqual({ ortho: false, undoDepth: 100 });
+    expect(settings.get().ext["drafting-test"]).toEqual({ ortho: false });
+    ns.reset();
+    expect(ns.get().ortho).toBe(true);
+    // Same namespace, same object.
+    expect(defineSettings("drafting-test", { ortho: true, undoDepth: 100 })).toBe(ns);
+  });
+
+  it("fills new fields when older settings are loaded", () => {
+    const s = normalizeSettings({ theme: "dark", recentFiles: ["/a.asc"] });
+    expect(s.theme).toBe("dark");
+    expect(s.symbolStyle).toBe("ansi");
+    expect(s.pinnedRecent).toEqual([]);
+    expect(s.ext).toEqual({});
+  });
+});
+
+describe("settings file", () => {
+  const fake = (initial: string | null) => {
+    const files = new Map<string, string>();
+    if (initial !== null) files.set("/cfg/settings.json", initial);
+    const storage: SettingsStorage = {
+      path: async () => "/cfg/settings.json",
+      read: async (p) => files.get(p) ?? null,
+      write: async (p, t) => void files.set(p, t),
+    };
+    return { files, storage };
+  };
+
+  it("migrates from localStorage on first run, then keeps the file in sync", async () => {
+    updateSettings({ theme: "dark", recentFiles: ["/x/amp.asc"] });
+    const { files, storage } = fake(null);
+    const off = await installSettingsFile(storage, 0);
+    expect(parseSettingsFile(files.get("/cfg/settings.json")!).theme).toBe("dark");
+    updateSettings({ keymapPreset: "classic" });
+    await new Promise((r) => setTimeout(r, 5));
+    expect(parseSettingsFile(files.get("/cfg/settings.json")!).keymapPreset).toBe("classic");
+    off();
+  });
+
+  it("loads the file over the cached copy", async () => {
+    const { storage } = fake(serializeSettings({ ...DEFAULT_SETTINGS, theme: "light", symbolStyle: "iec" }));
+    updateSettings({ theme: "dark" });
+    const off = await installSettingsFile(storage, 0);
+    expect(settings.get().theme).toBe("light");
+    expect(settings.get().symbolStyle).toBe("iec");
+    off();
+  });
+
+  it("survives Export and Import (round trip)", () => {
+    updateSettings({ theme: "dark", keyOverrides: [{ context: "schematic", command: "sch.wire", keys: ["F3"] }], ext: { colors: { palette: "classic" } } });
+    const text = serializeSettings();
+    settings.set(structuredClone(DEFAULT_SETTINGS));
+    const back = parseSettingsFile(text);
+    expect(back.theme).toBe("dark");
+    expect(back.keyOverrides).toEqual([{ context: "schematic", command: "sch.wire", keys: ["F3"] }]);
+    expect(back.ext).toEqual({ colors: { palette: "classic" } });
+    expect(() => parseSettingsFile("[1,2]")).toThrow();
+  });
+});
+
+describe("search paths", () => {
+  it("expands $VAR, ${VAR}, %VAR% and ~", () => {
+    const env = { HOME: "/home/u", LIB: "/opt/lib" };
+    expect(expandPath("$HOME/sym", env)).toBe("/home/u/sym");
+    expect(expandPath("${LIB}/x", env)).toBe("/opt/lib/x");
+    expect(expandPath("%LIB%\\x", env)).toBe("/opt/lib\\x");
+    expect(expandPath("~/s", env)).toBe("/home/u/s");
+    expect(expandPath("$NOPE/s", env)).toBe("$NOPE/s");
+  });
+
+  it("searches enabled folders, your files first", () => {
+    updateSettings({ userFilesDir: "/u", symbolPaths: ["/a", "/b"], disabledSymbolPaths: ["/b"], libraryPaths: ["/models"] });
+    expect(libArgs()).toEqual({ searchPaths: ["/u", "/a"], libRoot: null, libPaths: ["/models"] });
+  });
+
+  it("puts the European (IEC) symbol set in front of ours for the IEC style", () => {
+    setBundledSymDir("/app/library/sym");
+    expect(iecSymDir()).toBe("/app/library/sym-iec");
+    updateSettings({ symbolPaths: ["/mine"] });
+    expect(libArgs().searchPaths).toEqual(["/mine"]);
+    const before = settings.get().symbolPaths;
+    setSymbolStyle("iec");
+    expect(settings.get().symbolStyle).toBe("iec");
+    // A fresh array so open schematics reload their symbols.
+    expect(settings.get().symbolPaths).not.toBe(before);
+    expect(libArgs().searchPaths).toEqual(["/mine", "/app/library/sym-iec"]);
+    setSymbolStyle("ansi");
+    expect(libArgs().searchPaths).toEqual(["/mine"]);
+  });
+});
+
+describe("recent files", () => {
+  it("caps the list at 16 but keeps pinned files", () => {
+    updateSettings({ pinnedRecent: ["/p0.asc"], recentFiles: ["/p0.asc"] });
+    for (let i = 1; i <= 20; i++) addRecentFile(`/f${i}.asc`);
+    const r = settings.get().recentFiles;
+    expect(r).toHaveLength(16);
+    expect(r).toContain("/p0.asc");
+    expect(r[0]).toBe("/f20.asc");
+  });
+
+  it("orders pinned files first", () => {
+    expect(orderedRecent(["/a", "/b", "/c"], ["/c"])).toEqual(["/c", "/a", "/b"]);
+  });
+
+  it("tells apart files with the same name by their folder", () => {
+    const l = recentLabels(["/w/rev1/amp.asc", "/w/rev2/amp.asc", "/w/x/filter.asc"]);
+    expect(l.get("/w/rev1/amp.asc")).toBe("amp.asc — rev1");
+    expect(l.get("/w/rev2/amp.asc")).toBe("amp.asc — rev2");
+    expect(l.get("/w/x/filter.asc")).toBe("filter.asc");
+    const deep = recentLabels(["/a/x/amp.asc", "/b/x/amp.asc"]);
+    expect(deep.get("/a/x/amp.asc")).toBe("amp.asc — a/x");
+  });
+});
+
+describe("settings search", () => {
+  const panes: SettingsPane[] = [
+    { id: "general", title: "General", keywords: "theme symbol style", searchText: ["Theme", "Symbol style"], render: () => null },
+    { id: "paths", title: "Search Paths", keywords: "library folders", searchText: ["Symbol folders", "Library folders"], render: () => null },
+  ];
+  it("finds panes by title, keywords and setting labels", () => {
+    expect(searchPanes("", panes).map((r) => r.pane.id)).toEqual(["general", "paths"]);
+    expect(searchPanes("theme", panes).map((r) => r.pane.id)).toEqual(["general"]);
+    const sym = searchPanes("symbol", panes);
+    expect(sym.map((r) => r.pane.id)).toEqual(["general", "paths"]);
+    expect(sym[1].hits).toEqual(["Symbol folders"]);
+    expect(searchPanes("zzz", panes)).toEqual([]);
+  });
+});

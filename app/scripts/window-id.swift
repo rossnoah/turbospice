@@ -1,7 +1,7 @@
 // Print the CGWindowID of the first on-screen window owned by a process whose
 // name contains the given string (default "turbo"). Used with
 // `screencapture -l <id>` to screenshot the real desktop app window only.
-//   swift scripts/window-id.swift turbo-spice
+//   swift scripts/window-id.swift TurboSpice
 import CoreGraphics
 import Foundation
 

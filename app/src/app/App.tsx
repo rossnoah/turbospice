@@ -27,6 +27,7 @@ import { DockLayout } from "./layout/DockLayout";
 import { registerBuiltinPanels } from "./panels/builtinPanels";
 import { Ribbon } from "./ribbon/Ribbon";
 import { TooltipHost } from "../ui/tooltip";
+import { PlatformHosts } from "./help/PlatformHosts";
 
 function active<T>(cls: abstract new (...a: never[]) => T): () => T | null {
   return () => {
@@ -170,6 +171,7 @@ export function App() {
       <ModalHost />
       <ToastHost />
       <TooltipHost />
+      <PlatformHosts />
     </div>
   );
 }

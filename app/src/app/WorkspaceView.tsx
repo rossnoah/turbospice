@@ -1,13 +1,22 @@
 import { CircuitBoard, FileText, LineChart, ScrollText, Shapes, X } from "lucide-react";
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { NetlistController, NetlistView } from "../netlist";
 import { SchematicController, SchematicView } from "../schematic";
-import { useEmitter } from "../util/store";
+import { settings } from "../settings/settings";
+import { useEmitter, useStore } from "../util/store";
+import { openContextMenu } from "../workspace/ContextMenu";
 import { WaveformController, WaveformView } from "../waveform";
 import type { DocController } from "../workspace/types";
 import { workspace, type TabGroup } from "../workspace/workspace";
-import { closeDoc } from "./documents";
+import { closeDoc, openPath, saveDoc } from "./documents";
+import { FloatShell } from "../workspace/float";
+import { ModalHost } from "../ui/modal";
+import { ToastHost } from "../ui/toast";
+import { TooltipHost } from "../ui/tooltip";
+import { installKeyboard } from "./keyboard";
+import { PlatformHosts } from "./help/PlatformHosts";
 import { Welcome } from "./Welcome";
+import { contextMenuFor } from "./menuSpec";
 
 function docIcon(doc: DocController) {
   if (doc.kind === "symbol") return <Shapes size={14} />;
@@ -17,7 +26,7 @@ function docIcon(doc: DocController) {
   return <FileText size={14} />;
 }
 
-function DocView({ doc }: { doc: DocController }): ReactNode {
+export function DocView({ doc }: { doc: DocController }): ReactNode {
   if (doc instanceof SchematicController) return <SchematicView doc={doc} />;
   if (doc instanceof WaveformController) return <WaveformView doc={doc} />;
   if (doc instanceof NetlistController) return <NetlistView doc={doc} />;
@@ -28,13 +37,14 @@ const DND_TYPE = "application/x-tspice-tab";
 
 function Group({ group, active, single }: { group: TabGroup; active: boolean; single: boolean }) {
   const [dropping, setDropping] = useState(false);
+  const showTabs = useStore(settings).showTabs;
   const doc = group.active ? workspace.docs.get(group.active) : undefined;
   return (
     <div
       className={`ts-group${active && !single ? " active" : ""}`}
       onMouseDownCapture={() => workspace.focusGroup(group.id)}
     >
-      {group.tabs.length > 0 && (
+      {group.tabs.length > 0 && showTabs && (
         <div
           className={`ts-tabs${dropping ? " dropping" : ""}`}
           onDragOver={(e) => {
@@ -66,6 +76,12 @@ function Group({ group, active, single }: { group: TabGroup; active: boolean; si
                 onAuxClick={(e) => {
                   if (e.button === 1) void closeDoc(d);
                 }}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  workspace.activate(id);
+                  openContextMenu(e.clientX, e.clientY, contextMenuFor("tab"), "global");
+                }}
+                data-doc={id}
                 title={d.path ?? d.title()}
               >
                 <span className="ts-tab-icon">{docIcon(d)}</span>
@@ -82,10 +98,31 @@ function Group({ group, active, single }: { group: TabGroup; active: boolean; si
               </div>
             );
           })}
-          <div className="ts-tabs-fill" />
+          <div
+            className="ts-tabs-fill"
+            onContextMenu={(e) => {
+              e.preventDefault();
+              openContextMenu(e.clientX, e.clientY, contextMenuFor("workspace"), "global");
+            }}
+          />
         </div>
       )}
-      <div className="ts-group-body">{doc ? <DocView key={doc.id} doc={doc} /> : <Welcome />}</div>
+      <div
+        className="ts-group-body"
+        data-doc-view={doc?.id}
+        onContextMenu={
+          doc
+            ? undefined
+            : (e) => {
+                // The empty workspace: LTspice's frame right-click menu.
+                if ((e.target as HTMLElement).closest("button, a, input")) return;
+                e.preventDefault();
+                openContextMenu(e.clientX, e.clientY, contextMenuFor("workspace"), "global");
+              }
+        }
+      >
+        {doc ? <DocView key={doc.id} doc={doc} /> : <Welcome />}
+      </div>
     </div>
   );
 }
@@ -133,5 +170,29 @@ export function WorkspaceView() {
         </Fragment>
       ))}
     </div>
+  );
+}
+
+/**
+ * The whole UI of a floating document window (`?float=<path>`): the document's
+ * editor under a slim bar with Dock Back, with keys, dialogs and menus.
+ */
+export function FloatApp({ path }: { path: string }) {
+  useEffect(() => installKeyboard(), []);
+  return (
+    <FloatShell
+      path={path}
+      open={openPath}
+      view={() => <WorkspaceView />}
+      beforeDock={async (d) => !d.isDirty() || (await saveDoc(d))}
+      hosts={
+        <>
+          <ModalHost />
+          <ToastHost />
+          <TooltipHost />
+          <PlatformHosts />
+        </>
+      }
+    />
   );
 }

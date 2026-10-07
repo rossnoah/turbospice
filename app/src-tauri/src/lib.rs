@@ -70,7 +70,8 @@ fn take_pending_opens(state: State<'_, AppState>) -> Vec<String> {
 }
 
 const OPENABLE: &[&str] = &[
-    "asc", "asy", "raw", "plt", "cir", "net", "sp", "spi", "lib", "log",
+    "asc", "asy", "raw", "plt", "cir", "net", "sp", "spi", "spice", "lib", "sub", "inc", "mod",
+    "log",
 ];
 
 fn openable_args(args: impl IntoIterator<Item = String>, cwd: &Path) -> Vec<String> {
@@ -317,6 +318,7 @@ pub fn run() {
             queue_opens(app, paths);
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .manage(AppState::default())
         .setup(|app| {
             let cwd = std::env::current_dir().unwrap_or_default();

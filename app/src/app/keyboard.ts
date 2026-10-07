@@ -43,7 +43,8 @@ export function installKeyboard(): () => void {
     if (e.defaultPrevented || e.isComposing) return;
     const key = eventToKey(e);
     if (!key) return;
-    if (anyModalOpen()) return;
+    // Help works on top of dialogs too (it opens at the dialog's topic).
+    if (anyModalOpen() && lookupKey("global", key) !== "help.contents") return;
     if (paletteOpen.get() && key !== "Ctrl+K") return;
     const editable = isEditable(e.target);
     const fkey = /(^|\+)F\d+$/.test(key);

@@ -50,7 +50,7 @@ function ToolButton({ id, ctx }: { id: string; ctx: string }) {
       title={`${cmd.title}${key ? `  (${formatKey(key)})` : ""}`}
       aria-label={cmd.title}
     >
-      {Icon ? <ColorIcon icon={Icon} command={id} size={16} /> : <span className="ts-tool-text">{cmd.title.slice(0, 3)}</span>}
+      <ColorIcon icon={Icon} command={id} size={16} />
     </button>
   );
 }

@@ -8,9 +8,10 @@
 import { ChevronDown, ChevronUp, Command as CommandIcon, Moon, Pin, Sun, type LucideIcon } from "lucide-react";
 import type { IconComponent } from "./eeIcons";
 import { iconStyle } from "./iconColors";
+import { officeIcon } from "./officeIcons";
 import { Fragment, useEffect, useRef, useState, type JSX } from "react";
 import { formatKey, keysFor } from "../../commands/keymap";
-import { commandsChanged, getCommand, isEnabled, type Context } from "../../commands/registry";
+import { commandsChanged, describe, getCommand, isEnabled, type Context } from "../../commands/registry";
 import { problemsPanelOpen } from "../../schematic/liveDiagnostics";
 import { viewPrefs } from "../../schematic/prefs";
 import { SchematicController } from "../../schematic/controller";
@@ -24,7 +25,7 @@ import { panelLayout } from "../layout/panelLayout";
 import { simState } from "../simulate";
 import { activeToolCommand } from "./activeTool";
 import { Backstage, backstageOpen } from "./Backstage";
-import { DESCRIPTIONS, quickAccess, ribbonTabs, type RibbonButton, type RibbonGroup, type RibbonTabId } from "./ribbonSpec";
+import { quickAccess, ribbonTabs, type RibbonButton, type RibbonGroup, type RibbonTabId } from "./ribbonSpec";
 
 /** Re-render on anything that changes enabled/checked states. */
 function useRibbonRefresh(): void {
@@ -44,12 +45,28 @@ function activeTool(): string | null {
   return activeToolCommand(d.editor.modeInfo(), d.kind === "symbol" ? "sym" : "sch");
 }
 
-/** An icon in its command's semantic color, with a light duotone fill where it suits the shape. */
-export function ColorIcon({ icon: Icon, command, size }: { icon: LucideIcon | IconComponent; command: string; size: number }): JSX.Element {
+/**
+ * A command icon in colour: the command's multi-coloured Office-style picture
+ * when it has one (officeIcons.tsx), a schematic glyph with its own colours,
+ * or else the lucide glyph in its semantic colour with a second-hue fill.
+ */
+export function ColorIcon({ icon: Icon, command, size }: { icon?: LucideIcon | IconComponent; command: string; size: number }): JSX.Element | null {
+  const own = Icon && (Icon as { multicolor?: boolean }).multicolor;
+  const Pic = own ? undefined : officeIcon(command);
+  if (Pic || own) {
+    const G = (Pic ?? Icon) as IconComponent;
+    return (
+      <span className="ts-color-ic multi">
+        <G size={size} />
+      </span>
+    );
+  }
+  if (!Icon) return null;
   const st = iconStyle(command);
-  const fill = st.fill ? { fill: "currentColor", fillOpacity: 0.16 } : {};
+  const cmdColor = getCommand(command)?.iconColor;
+  const fill = st.fill ? { fill: st.accent, fillOpacity: 0.35 } : {};
   return (
-    <span className="ts-color-ic" style={{ color: st.color }}>
+    <span className="ts-color-ic" style={{ color: cmdColor ?? st.color }}>
       <Icon size={size} strokeWidth={size >= 28 ? 1.5 : 1.9} {...fill} />
     </span>
   );
@@ -88,12 +105,14 @@ export function RibbonButtonView({ b, ctx, tool, onRun }: { b: RibbonButton; ctx
       }}
       {...tipProps({
         title: cmd?.title.replace(/…$/, "") ?? label,
-        description: DESCRIPTIONS[b.command],
+        description: describe(b.command),
         shortcut,
         disabledReason: enabled ? undefined : cmd ? "Not available for the current document or state." : "Not available yet.",
       })}
     >
-      <span className="rb-ic">{Icon ? <ColorIcon icon={Icon} command={b.command} size={large ? 32 : 16} /> : null}</span>
+      <span className="rb-ic">
+        <ColorIcon icon={Icon} command={b.command} size={large ? 32 : 16} />
+      </span>
       <span className="rb-label">{label}</span>
     </button>
   );
@@ -176,9 +195,9 @@ export function Ribbon(): JSX.Element {
                 onClick={() => runDeduped(b.command)}
                 aria-label={b.label}
                 data-command={b.command}
-                {...tipProps({ title: b.label ?? cmd?.title ?? "", description: DESCRIPTIONS[b.command], shortcut: shortcutFor(b.command, ctx) })}
+                {...tipProps({ title: b.label ?? cmd?.title ?? "", description: describe(b.command), shortcut: shortcutFor(b.command, ctx) })}
               >
-                {Icon && <ColorIcon icon={Icon} command={b.command} size={16} />}
+                <ColorIcon icon={Icon} command={b.command} size={16} />
               </button>
             );
           })}
@@ -194,12 +213,12 @@ export function Ribbon(): JSX.Element {
             <b>TurboSpice</b>
           )}
         </div>
-        <button className="rb-search" onClick={() => runDeduped("app.commandPalette")} {...tipProps({ title: "Search commands", description: DESCRIPTIONS["app.commandPalette"], shortcut: shortcutFor("app.commandPalette", ctx) })}>
+        <button className="rb-search" onClick={() => runDeduped("app.commandPalette")} {...tipProps({ title: "Search commands", description: describe("app.commandPalette"), shortcut: shortcutFor("app.commandPalette", ctx) })}>
           <CommandIcon size={13} />
           <span>Search commands and parts</span>
           <kbd>{shortcutFor("app.commandPalette", ctx)}</kbd>
         </button>
-        <button className="rb-qat-btn" onClick={() => runDeduped("view.toggleTheme")} aria-label="Toggle theme" {...tipProps({ title: dark ? "Light theme" : "Dark theme", description: DESCRIPTIONS["view.toggleTheme"] })}>
+        <button className="rb-qat-btn" onClick={() => runDeduped("view.toggleTheme")} aria-label="Toggle theme" {...tipProps({ title: dark ? "Light theme" : "Dark theme", description: describe("view.toggleTheme") })}>
           {dark ? <Sun size={15} /> : <Moon size={15} />}
         </button>
       </div>
@@ -230,7 +249,7 @@ export function Ribbon(): JSX.Element {
             setDropped(false);
           }}
           aria-label={collapsed ? "Pin the ribbon" : "Collapse the ribbon"}
-          {...tipProps({ title: collapsed ? "Pin the ribbon" : "Collapse the ribbon", description: DESCRIPTIONS["view.ribbon"], shortcut: shortcutFor("view.ribbon", ctx) })}
+          {...tipProps({ title: collapsed ? "Pin the ribbon" : "Collapse the ribbon", description: describe("view.ribbon"), shortcut: shortcutFor("view.ribbon", ctx) })}
         >
           {collapsed ? <Pin size={14} /> : <ChevronUp size={15} />}
           {collapsed && <ChevronDown size={12} />}

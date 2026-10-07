@@ -11,6 +11,8 @@ export interface PresetEntry {
   command: string;
   default: string[];
   classic: string[];
+  /** macOS-only replacement keys (otherwise MAC_PRESET_REMAP applies). */
+  mac?: { default: string[]; classic: string[] };
 }
 
 const e = (context: Context, command: string, def: string[], classic: string[]): PresetEntry => ({
@@ -24,18 +26,24 @@ export const PRESET_TABLE: PresetEntry[] = [
   // ---- Global (app additions + LTspice IDR_MAINFRAME accelerators)
   e("global", "app.commandPalette", ["Ctrl+K", "Ctrl+Shift+P"], ["Ctrl+K", "Ctrl+Shift+P"]), // app
   e("global", "app.settings", ["Ctrl+,"], ["Ctrl+,"]), // app
-  e("global", "help.about", ["F1"], ["F1"]),
+  // F1 is help (LTspice's IDR_MAINFRAME accelerator); About has no key.
+  e("global", "help.contents", ["F1", "Shift+F1"], ["F1", "Shift+F1"]),
+  e("global", "help.cheatSheet", ["Ctrl+/"], ["Ctrl+/"]), // app
+  e("global", "edit.find", ["Ctrl+F"], ["Ctrl+F"]),
+  e("global", "file.print", ["Ctrl+P"], ["Ctrl+P"]),
   e("global", "file.new", ["Ctrl+N"], ["Ctrl+N"]),
   e("global", "file.open", ["Ctrl+O"], ["Ctrl+O"]),
   e("global", "file.save", ["Ctrl+S"], ["Ctrl+S"]),
   e("global", "file.saveAs", ["Ctrl+Shift+S"], ["Ctrl+Shift+S"]),
   e("global", "file.close", ["Ctrl+W"], ["Ctrl+W"]),
-  e("global", "window.nextTab", ["Ctrl+Tab"], ["Ctrl+Tab"]), // app
+  // app: next/previous tab. ⌘Tab is the macOS app switcher, so the physical
+  // Control key is used there (Control+Tab is Ctrl+Tab elsewhere), plus the
+  // browser-style ⌘⇧] / ⌘⇧[.
+  e("global", "window.nextTab", ["Control+Tab", "Ctrl+Shift+]"], ["Control+Tab", "Ctrl+Shift+]"]),
+  e("global", "window.prevTab", ["Control+Shift+Tab", "Ctrl+Shift+["], ["Control+Shift+Tab", "Ctrl+Shift+["]),
   e("global", "view.ribbon", ["Ctrl+F1"], ["Ctrl+F1"]), // app (Office: collapse the ribbon)
 
   // ---- Schematic editor (SchKeyBoardShortCut)
-  e("schematic", "file.print", ["Ctrl+P"], ["Ctrl+P"]),
-  e("schematic", "edit.find", ["Ctrl+F"], ["Ctrl+F"]),
   e("schematic", "sch.configureAnalysis", ["A"], []),
   e("schematic", "sim.run", ["Alt+R"], []),
   e("schematic", "sim.stop", ["Alt+S"], ["Ctrl+H"]),
@@ -60,8 +68,14 @@ export const PRESET_TABLE: PresetEntry[] = [
   e("schematic", "sch.rotate", ["Ctrl+R"], ["Ctrl+R"]),
   e("schematic", "sch.mirror", ["Ctrl+E"], ["Ctrl+E"]),
   e("schematic", "sch.delete", ["Backspace", "Delete"], ["F5"]),
-  e("schematic", "sch.duplicate", ["Ctrl+C"], ["F6"]),
-  e("schematic", "sch.undo", ["Ctrl+Z"], ["F9"]),
+  e("schematic", "sch.duplicate", ["Ctrl+C", "Ctrl+Insert"], ["F6", "Ctrl+Insert"]),
+  // LTspice's global Ctrl+X/Ctrl+V accelerators (Cut = delete mode, Paste =
+  // drop the Duplicate buffer) plus the Windows secondary accelerators.
+  e("schematic", "sch.cut", ["Ctrl+X", "Shift+Delete"], ["Ctrl+X", "Shift+Delete"]),
+  e("schematic", "sch.paste", ["Ctrl+V", "Shift+Insert"], ["Ctrl+V", "Shift+Insert"]),
+  e("schematic", "sch.editSelection", [], []), // planned (edit)
+  e("schematic", "sch.showHiddenText", ["Ctrl+Alt+Shift+U"], []),
+  e("schematic", "sch.undo", ["Ctrl+Z", "Alt+Backspace"], ["F9", "Alt+Backspace"]),
   e("schematic", "sch.redo", ["Ctrl+Shift+Z"], ["Shift+F9"]),
   e("schematic", "sch.drawLine", [], []),
   e("schematic", "sch.drawRect", [], []),
@@ -83,7 +97,7 @@ export const PRESET_TABLE: PresetEntry[] = [
   e("symbol", "sym.duplicate", ["Ctrl+C"], ["F6"]),
   e("symbol", "sym.move", ["M"], ["F7"]),
   e("symbol", "sym.drag", ["S"], ["F8"]),
-  e("symbol", "sym.undo", ["Ctrl+Z"], ["F9"]),
+  e("symbol", "sym.undo", ["Ctrl+Z", "Alt+Backspace"], ["F9", "Alt+Backspace"]),
   e("symbol", "sym.redo", ["Ctrl+Shift+Z"], ["Shift+F9"]),
   e("symbol", "sym.text", ["T"], ["T"]),
   e("symbol", "sym.drawLine", ["L"], ["L"]),
@@ -114,7 +128,7 @@ export const PRESET_TABLE: PresetEntry[] = [
   e("waveform", "wave.addPaneBelow", ["B"], []),
   e("waveform", "wave.movePaneUp", ["U"], []),
   e("waveform", "wave.movePaneDown", ["D"], []),
-  e("waveform", "wave.undo", ["Ctrl+Z"], ["F9"]),
+  e("waveform", "wave.undo", ["Ctrl+Z", "Alt+Backspace"], ["F9", "Alt+Backspace"]),
   e("waveform", "wave.redo", ["Ctrl+Shift+Z"], ["Shift+F9"]),
   e("waveform", "sim.run", ["Alt+R"], []),
   e("waveform", "sim.stop", ["Alt+S"], ["Ctrl+H"]),
@@ -138,6 +152,7 @@ export const PRESET_TABLE: PresetEntry[] = [
   e("netlist", "sim.run", ["Alt+R"], ["Ctrl+R"]),
   e("netlist", "sim.stop", ["Alt+S"], ["Ctrl+H"]),
   e("netlist", "net.undo", ["Ctrl+Z"], ["F9"]),
+  e("netlist", "net.find", ["Ctrl+F"], ["Ctrl+F"]),
   e("netlist", "net.redo", ["Ctrl+Shift+Z"], ["Shift+F9"]),
   e("netlist", "view.log", ["Ctrl+L"], ["Ctrl+L"]),
 ];

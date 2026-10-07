@@ -33,6 +33,8 @@ function glyph(children: ReactNode): IconComponent {
       {children}
     </svg>
   );
+  // These glyphs carry their own colours: ColorIcon keeps them as they are.
+  (G as IconComponent & { multicolor?: boolean }).multicolor = true;
   return G;
 }
 
