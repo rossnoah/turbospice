@@ -1,0 +1,51 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_42421_21536/edge_cases.cir
+Start Time: Wed Oct  7 04:29:57 2026
+Options:plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.OP point found by inspection.
+.OP point found by inspection.
+Total elapsed time: 0.073 seconds.
+Total iterations: 2134
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_42421_21536/edge_cases.cir
+
+echo1: v(out)=0.2 AT 2.28394459674e-05
+echo2: MAX(v( out ))=0.993347406387 FROM 0 TO 0.005
+echo3: V(out)=0.00678786728531 at 0.002
+echo4: AVG(V(out))=0.500999968733 FROM 0.001 TO 0.002
+echo5: vmaxx * 2=1.98669481277
+vmaxx: MAX(V(out))=0.993347406387 FROM 0 TO 0.005
+late: V(out)=0.00678786728531
+late2: V(out)*2+1=1.01357573457
+tt=0.001 FROM 0.0010005 TO 0.0020005
+mxt: MAX(V(out))=0.993347406387 FROM 0.0010005 TO 0.0015015
+f3: V(out)=0.990892916918 at 0.0025015
+f4: V(out)=0.00924165872857 at 0.0020005
+f5: V(out)=0.5 AT 0.00106915557293
+f6: AVG(V(out))=0.751459734619 FROM 0.00010001 TO 0.00070003
+f7: RMS(V(out))=0.800135928381 FROM 0.00010001 TO 0.00070003
+f8: INTEG(V(out))=0.000450890869966 FROM 0.00010001 TO 0.00070003
+f9: MAX(V(out))=0.993302226067 FROM 0.00010001 TO 0.00070003
+f10: PP(V(out))=0.856889864605 FROM 0.00010001 TO 0.00070003
+f11: MIN(V(out))=0.136412361462 FROM 0.00010001 TO 0.00070003
+f12: V(out)=0.5 AT 0.00406915553817
+f13: V(out)=0.5 AT 0.0045701434017
+Measurement "f14" FAIL'ed
+f15: AVG(V(out))=0.501000000804 FROM 0.003 TO 0.009
+Measurement "f16" FAIL'ed
+f17: f5*1e3=1.06915557293
+f18: V(out)*1000=6.78755994886 at 0.001
+f19: V(out)*2=-139.114929902 at 0.001
+f20: 1/V(out)=1e+200 at 0
+f21: V(in)=0.5 AT 4.99999998392e-07
+f22: V(out)=0 at 0
+f23: MAX(abs(V(out)-0.5))=0.5 FROM 0 TO 0.005
+f24: V(out)=0.993279372354 at 0.0015
+f25: time=1.2345m AT 0.0012345
+f26: MAX(V(out))=0.993347406387 FROM 0.002 TO 0.001

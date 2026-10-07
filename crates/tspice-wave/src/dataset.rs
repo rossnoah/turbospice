@@ -6,12 +6,59 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum AnalysisKind {
-    Operating,  // "Operating Point"
-    Transient,  // "Transient Analysis"
-    Ac,         // "AC Analysis"
-    DcSweep,    // "DC transfer characteristic"
-    Noise,      // "Noise Spectral Density - (V/Hz½ or A/Hz½)"
+    Operating,        // "Operating Point"
+    Transient,        // "Transient Analysis"
+    Ac,               // "AC Analysis"
+    DcSweep,          // "DC transfer characteristic"
+    Noise,            // "Noise Spectral Density - (V/Hz½ or A/Hz½)"
     TransferFunction, // "Transfer Function"
+}
+
+impl AnalysisKind {
+    /// The LTspice `Plotname:` for this analysis.
+    pub fn plotname(self) -> &'static str {
+        match self {
+            AnalysisKind::Operating => "Operating Point",
+            AnalysisKind::Transient => "Transient Analysis",
+            AnalysisKind::Ac => "AC Analysis",
+            AnalysisKind::DcSweep => "DC transfer characteristic",
+            AnalysisKind::Noise => "Noise Spectral Density - (V/Hz\u{bd} or A/Hz\u{bd})",
+            AnalysisKind::TransferFunction => "Transfer Function",
+        }
+    }
+
+    /// Map an LTspice `Plotname:` back to an analysis kind.
+    pub fn from_plotname(name: &str) -> Option<AnalysisKind> {
+        let n = name.trim();
+        let l = n.to_ascii_lowercase();
+        Some(if l.starts_with("transient") {
+            AnalysisKind::Transient
+        } else if l.starts_with("ac analysis") || l.starts_with("frequency response") {
+            AnalysisKind::Ac
+        } else if l.starts_with("dc transfer") {
+            AnalysisKind::DcSweep
+        } else if l.starts_with("operating point") {
+            AnalysisKind::Operating
+        } else if l.starts_with("noise") {
+            AnalysisKind::Noise
+        } else if l.starts_with("transfer function") {
+            AnalysisKind::TransferFunction
+        } else {
+            return None;
+        })
+    }
+
+    /// `.meas` analysis keyword (`TRAN`, `AC`, ...).
+    pub fn meas_keyword(self) -> &'static str {
+        match self {
+            AnalysisKind::Operating => "OP",
+            AnalysisKind::Transient => "TRAN",
+            AnalysisKind::Ac => "AC",
+            AnalysisKind::DcSweep => "DC",
+            AnalysisKind::Noise => "NOISE",
+            AnalysisKind::TransferFunction => "TF",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -22,6 +69,43 @@ pub enum VarKind {
     DeviceCurrent,
     Current,
     Other,
+    /// `Ix(x1:a)`: subcircuit port current (`subckt_current`).
+    SubcktCurrent,
+    /// `.step` parameter used as the axis of stepped `.op` plots (`param`).
+    Param,
+    /// `.dc temp` axis (`temperature`).
+    Temperature,
+}
+
+impl VarKind {
+    /// Third column of the `Variables:` block in a `.raw` file.
+    pub fn raw_type_name(self) -> &'static str {
+        match self {
+            VarKind::Time => "time",
+            VarKind::Frequency => "frequency",
+            VarKind::Voltage => "voltage",
+            VarKind::DeviceCurrent => "device_current",
+            VarKind::Current => "current",
+            VarKind::Other => "unknown",
+            VarKind::SubcktCurrent => "subckt_current",
+            VarKind::Param => "param",
+            VarKind::Temperature => "temperature",
+        }
+    }
+
+    pub fn from_raw_type_name(s: &str) -> VarKind {
+        match s.to_ascii_lowercase().as_str() {
+            "time" => VarKind::Time,
+            "frequency" => VarKind::Frequency,
+            "voltage" => VarKind::Voltage,
+            "device_current" => VarKind::DeviceCurrent,
+            "current" => VarKind::Current,
+            "subckt_current" => VarKind::SubcktCurrent,
+            "param" => VarKind::Param,
+            "temperature" => VarKind::Temperature,
+            _ => VarKind::Other,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -39,6 +123,55 @@ pub enum Columns {
     Complex(Vec<Vec<Complex64>>),
 }
 
+impl Columns {
+    pub fn is_complex(&self) -> bool {
+        matches!(self, Columns::Complex(_))
+    }
+
+    pub fn n_vars(&self) -> usize {
+        match self {
+            Columns::Real(c) => c.len(),
+            Columns::Complex(c) => c.len(),
+        }
+    }
+
+    /// Number of points (length of column 0).
+    pub fn len(&self) -> usize {
+        match self {
+            Columns::Real(c) => c.first().map_or(0, |v| v.len()),
+            Columns::Complex(c) => c.first().map_or(0, |v| v.len()),
+        }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// Real view of a column (real part for complex data).
+    pub fn real(&self, var: usize) -> Vec<f64> {
+        match self {
+            Columns::Real(c) => c[var].clone(),
+            Columns::Complex(c) => c[var].iter().map(|z| z.re).collect(),
+        }
+    }
+
+    /// Complex view of a column (imaginary part 0 for real data).
+    pub fn complex(&self, var: usize) -> Vec<Complex64> {
+        match self {
+            Columns::Real(c) => c[var].iter().map(|&x| Complex64::new(x, 0.0)).collect(),
+            Columns::Complex(c) => c[var].clone(),
+        }
+    }
+
+    /// One value as complex.
+    pub fn get(&self, var: usize, point: usize) -> Complex64 {
+        match self {
+            Columns::Real(c) => Complex64::new(c[var][point], 0.0),
+            Columns::Complex(c) => c[var][point],
+        }
+    }
+}
+
 /// One `.step` run (or the only run).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Run {
@@ -46,6 +179,21 @@ pub struct Run {
     pub params: Vec<(String, f64)>,
     /// `columns[var][point]`
     pub columns: Columns,
+}
+
+impl Run {
+    pub fn len(&self) -> usize {
+        self.columns.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.columns.is_empty()
+    }
+
+    /// The independent variable (real part).
+    pub fn axis(&self) -> Vec<f64> {
+        self.columns.real(0)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -60,6 +208,44 @@ pub struct Dataset {
 
 impl Dataset {
     pub fn var_index(&self, name: &str) -> Option<usize> {
-        self.variables.iter().position(|v| v.name.eq_ignore_ascii_case(name))
+        self.variables
+            .iter()
+            .position(|v| v.name.eq_ignore_ascii_case(name))
+    }
+
+    /// First meta value for `key` (case-insensitive).
+    pub fn meta_get(&self, key: &str) -> Option<&str> {
+        self.meta
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(key))
+            .map(|(_, v)| v.as_str())
+    }
+
+    /// Replace (or add) a meta value.
+    pub fn meta_set(&mut self, key: &str, value: impl Into<String>) {
+        let value = value.into();
+        if let Some(e) = self
+            .meta
+            .iter_mut()
+            .find(|(k, _)| k.eq_ignore_ascii_case(key))
+        {
+            e.1 = value;
+        } else {
+            self.meta.push((key.to_string(), value));
+        }
+    }
+
+    pub fn is_complex(&self) -> bool {
+        self.runs.first().is_some_and(|r| r.columns.is_complex())
+    }
+
+    /// Total number of points over all runs.
+    pub fn total_points(&self) -> usize {
+        self.runs.iter().map(|r| r.len()).sum()
+    }
+
+    /// Is this a `.step`ped dataset (more than one run, or explicit step params)?
+    pub fn is_stepped(&self) -> bool {
+        self.runs.len() > 1 || self.runs.iter().any(|r| !r.params.is_empty())
     }
 }

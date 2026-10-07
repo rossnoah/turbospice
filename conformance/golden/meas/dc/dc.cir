@@ -1,0 +1,12 @@
+* .meas: DC sweep .meas
+* tspice: tier=tolerance
+V1 in 0 PULSE(0 1 0 1u 1u 0.5m 1m) AC 1
+R1 in out {R}
+C1 out 0 100n
+.param R=1k
+.dc V1 0 1 0.01
+.meas DC vx FIND V(out) AT 0.5
+.meas DC vw WHEN I(R1)=0.1m
+.meas DC vavg AVG V(out)
+.meas DC vint INTEG V(out)
+.end

@@ -1,0 +1,44 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_42721_10827/measdgt15.cir
+Start Time: Wed Oct  7 04:29:58 2026
+Options:plotwinsize=0 measdgt=15 numdgt=16
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.OP point found by inspection.
+.OP point found by inspection.
+Total elapsed time: 0.076 seconds.
+Total iterations: 2134
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_42721_10827/measdgt15.cir
+
+vmax: MAX(V(out))=0.993347381558163 FROM 0 TO 0.005
+vmin: MIN(V(out))=0 FROM 0 TO 0.005
+vpp: PP(V(out))=0.993347381558163 FROM 0 TO 0.005
+vavg: AVG(V(out))=0.500864242658327 FROM 0 TO 0.005
+vrms: RMS(V(out))=0.634207063978847 FROM 0 TO 0.005
+vint: INTEG(V(out))=0.00250432121329162 FROM 0 TO 0.005
+vavg2: AVG(V(out))=0.500999989762244 FROM 0.001 TO 0.004
+tcross: V(out)=0.2 AT 2.28394463724125e-05
+tcross2: V(out)=0.2 AT 0.00166177327684642
+tcross3: V(out)=0.2 AT 0.00466177327704901
+tcross4: V(out)=0.2 AT 0.00302215127502535
+vat: V(out)=0.006787867093791 at 0.002
+vat2: V(out)=0.993279350449862 at 0.0025
+vwhen: V(in)=0 at 0.00062123512666912
+dv: V(out)=1371.02404681134 at 0.0002
+dv2: V(out)=6870.2900264833 at 3.61737130237712e-05
+trise=5.87630521117022e-05 FROM 1.10394260529988e-05 TO 6.9802478164701e-05
+trise2=5.87674727929293e-05 FROM 0.00101038809928973 TO 0.00106915557208266
+tavg: AVG(V(out))=0.801727730240831 FROM 5e-07 TO 0.0005015
+ratio: vmax/vavg=1.9832667157192
+ratio2: {vmax*2}=1.98669476311633
+Measurement "nope" FAIL'ed
+Measurement "nope2" FAIL'ed
+pw: MAX(I(R1)*V(out))=0.000249999999851109 FROM 0 TO 0.005
+expr: MAX(V(in)-V(out))=0.995017294523216 FROM 0 TO 0.005
+vmax_any: MAX(V(out))=0.993347381558163 FROM 0 TO 0.005
+Measurement "pnope" FAIL'ed

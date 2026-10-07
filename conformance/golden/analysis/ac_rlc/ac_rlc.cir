@@ -1,0 +1,12 @@
+* Series RLC band-pass, AC sweep
+* tspice: tier=tolerance
+V1 in 0 AC 1
+L1 in a 10m
+C1 a out 100n
+R1 out 0 50
+.ac dec 40 100 100k
+.options numdgt=16 plotwinsize=0
+.meas AC gpk MAX mag(V(out))
+.meas AC f0 WHEN ph(V(out))=0
+.meas AC bw TRIG mag(V(out))=0.7071 RISE=1 TARG mag(V(out))=0.7071 FALL=1
+.end

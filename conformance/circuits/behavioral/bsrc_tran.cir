@@ -1,0 +1,14 @@
+* B-sources: voltage and current forms using time, if(), abs(), sqrt()
+* tspice: tier=tolerance
+V1 in 0 SINE(0 1 1k)
+B1 a 0 V=abs(V(in))*2 + if(time>0.5m, 0.5, 0)
+R1 a 0 1k
+B2 0 b I=sqrt(abs(V(in)))*1m
+R2 b 0 1k
+B3 c 0 V=V(a)*V(b)-limit(V(in),-0.5,0.5)
+R3 c 0 1k
+.tran 0 2m 0 2u
+.options numdgt=16 plotwinsize=0
+.meas TRAN amax MAX V(a)
+.meas TRAN cavg AVG V(c)
+.end

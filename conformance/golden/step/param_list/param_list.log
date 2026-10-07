@@ -1,0 +1,45 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_45873_20572/param_list.cir
+Start Time: Wed Oct  7 04:30:05 2026
+Options:numdgt=16 plotwinsize=0
+
+.step r=1000
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.OP point found by inspection.
+.OP point found by inspection.
+
+.step r=2200
+.OP point found by inspection.
+.OP point found by inspection.
+
+.step r=4700
+.OP point found by inspection.
+.OP point found by inspection.
+
+.step r=10000
+.OP point found by inspection.
+.OP point found by inspection.
+Total elapsed time: 0.098 seconds.
+Total iterations: 838
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_45873_20572/param_list.cir
+
+
+Measurement: vmax
+  step	MAX(V(out))	FROM	TO
+     1	0.993641650216	0	0.0002
+     2	0.909071072891	0	0.0002
+     3	0.738354473179	0	0.0002
+     4	0.545225041524	0	0.0002
+
+Measurement: t50
+  step	V(out)=0.5
+     1	7.43668993041e-06
+     2	1.57518474258e-05
+     3	3.30792822937e-05
+     4	0.000141745240511

@@ -1,0 +1,10 @@
+* .tf with a current output through a voltage source
+* tspice: tier=exact
+Vin in 0 2
+R1 in a 1k
+R2 a 0 1k
+Vsense a b 0
+R3 b 0 3k
+.tf I(Vsense) Vin
+.options numdgt=16 plotwinsize=0
+.end

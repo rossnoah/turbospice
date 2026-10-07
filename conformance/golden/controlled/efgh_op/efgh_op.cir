@@ -1,0 +1,16 @@
+* E, F, G, H controlled sources at the operating point
+* tspice: tier=exact
+V1 in 0 2
+R1 in a 1k
+Vm a 0 0
+E1 e 0 in 0 3
+R2 e 0 2k
+F1 0 f Vm 4
+R3 f 0 500
+G1 0 g in 0 2m
+R4 g 0 1k
+H1 h 0 Vm 2k
+R5 h 0 1k
+.op
+.options numdgt=16 plotwinsize=0
+.end

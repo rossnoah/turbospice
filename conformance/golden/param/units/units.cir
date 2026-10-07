@@ -1,0 +1,12 @@
+* Engineering-suffix quirks: M is milli, MEG is mega, 3k4 means 3.4k, trailing letters ignored
+* tspice: tier=exact
+V1 in 0 10V
+R1 in a 3k4
+R2 a b 1Meg
+R3 b 0 2MEGohm
+R4 a 0 470ohms
+R5 b c 1M
+R6 c 0 10mOhm
+.op
+.options numdgt=16 plotwinsize=0
+.end

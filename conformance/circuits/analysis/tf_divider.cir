@@ -1,0 +1,11 @@
+* .tf: gain, input and output resistance of a resistive network with a VCVS
+* tspice: tier=exact
+Vin in 0 1
+R1 in a 1k
+R2 a 0 2k
+E1 b 0 a 0 3
+R3 b out 500
+R4 out 0 1.5k
+.tf V(out) Vin
+.options numdgt=16 plotwinsize=0
+.end

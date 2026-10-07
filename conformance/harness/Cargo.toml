@@ -1,0 +1,22 @@
+[package]
+name = "tspice-conformance"
+description = "Differential conformance harness: turbo-spice vs LTspice goldens"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tspice-conformance"
+path = "src/main.rs"
+
+[dependencies]
+tspice-wave.workspace = true
+num-complex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true

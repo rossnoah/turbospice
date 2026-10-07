@@ -1,0 +1,10 @@
+* .step oct param over a DC sweep
+* tspice: tier=tolerance
+.param Rl=100
+V1 in 0 0
+R1 in out 50
+Rl out 0 {Rl}
+.step oct param Rl 100 800 1
+.dc V1 0 2 0.1
+.options numdgt=16 plotwinsize=0
+.end

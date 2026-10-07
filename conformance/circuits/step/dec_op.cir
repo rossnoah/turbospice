@@ -1,0 +1,10 @@
+* .step dec param with .op (one point per step)
+* tspice: tier=exact
+.param R=100
+V1 in 0 5
+R1 in out {R}
+R2 out 0 1k
+.step dec param R 100 100k 3
+.op
+.options numdgt=16 plotwinsize=0
+.end

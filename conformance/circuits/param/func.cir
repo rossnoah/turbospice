@@ -1,0 +1,13 @@
+* .func user functions used by parameters and a B-source
+* tspice: tier=exact
+.func half(x) {x/2}
+.func par(x,y) {x*y/(x+y)}
+.param R1v=par(2k,2k) R2v=half(3k)
+V1 in 0 10
+R1 in out {R1v}
+R2 out 0 {R2v}
+B1 b 0 V=half(V(out))+par(1,1)
+R3 b 0 1k
+.op
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,174 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_42996_5143/stepped.cir
+Start Time: Wed Oct  7 04:29:59 2026
+Options:plotwinsize=0
+
+.step r=1000
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.OP point found by inspection.
+.OP point found by inspection.
+
+.step r=2000
+.OP point found by inspection.
+.OP point found by inspection.
+
+.step r=5000
+.OP point found by inspection.
+.OP point found by inspection.
+Total elapsed time: 0.107 seconds.
+Total iterations: 2110
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_42996_5143/stepped.cir
+
+
+Measurement: vmax
+  step	MAX(V(out))	FROM	TO
+     1	0.993347406387	0	0.005
+     2	0.9243735075	0	0.005
+     3	0.731608569622	0	0.005
+
+Measurement: vmin
+  step	MIN(V(out))	FROM	TO
+     1	0	0	0.005
+     2	0	0	0.005
+     3	0	0	0.005
+
+Measurement: vpp
+  step	PP(V(out))	FROM	TO
+     1	0.993347406387	0	0.005
+     2	0.9243735075	0	0.005
+     3	0.731608569622	0	0.005
+
+Measurement: vavg
+  step	AVG(V(out))	FROM	TO
+     1	0.500864242644	0	0.005
+     2	0.497941806496	0	0.005
+     3	0.473995056867	0	0.005
+
+Measurement: vrms
+  step	RMS(V(out))	FROM	TO
+     1	0.634207063961	0	0.005
+     2	0.573070852181	0	0.005
+     3	0.496538677292	0	0.005
+
+Measurement: vint
+  step	INTEG(V(out))	FROM	TO
+     1	0.00250432121322	0	0.005
+     2	0.00248970903248	0	0.005
+     3	0.00236997528434	0	0.005
+
+Measurement: vavg2
+  step	AVG(V(out))	FROM	TO
+     1	0.500999990116	0.001	0.004
+     2	0.500965665379	0.001	0.004
+     3	0.494923721032	0.001	0.004
+
+Measurement: tcross
+  step	V(out)=0.2
+     1	2.28394459674e-05
+     2	4.51301423881e-05
+     3	0.000112076434895
+
+Measurement: tcross2
+  step	V(out)=0.2
+     1	0.00166177327533
+     2	0.00180769130005
+     3	failed
+
+Measurement: tcross3
+  step	V(out)=0.2
+     1	0.00466177327533
+     2	0.00480770035566
+     3	0.000112076434895
+
+Measurement: tcross4
+  step	V(out)=0.2
+     1	0.00302215127443
+     2	0.00302927005435
+     3	failed
+
+Measurement: vat
+  step	V(out)	at
+     1	0.00678786728531	0.002
+     2	0.0764513686299	0.002
+     3	0.265115499496	0.002
+
+Measurement: vat2
+  step	V(out)	at
+     1	0.993279371053	0.0025
+     2	0.923991526682	0.0025
+     3	0.729284501553	0.0025
+
+Measurement: vwhen
+  step	V(in)	at
+     1	0	0.000621235127316
+     2	0	0.000725257384514
+     3	0	0.000874734872898
+
+Measurement: dv
+  step	V(out)	at
+     1	1371.02050781	0.0002
+     2	1851.34277344	0.0002
+     3	1344.08569336	0.0002
+
+Measurement: dv2
+  step	V(out)	at
+     1	6870.28808594	3.61737127014e-05
+     2	3492.81616211	7.18463917122e-05
+     3	1397.62573242	0.000178841422779
+
+Measurement: trise
+  step	trise	FROM	TO
+     1	5.87630495717e-05	1.10394259493e-05	6.9802475521e-05
+     2	0.000117554546767	2.15778361117e-05	0.000139132382879
+     3	0.00029388931791	5.31857388446e-05	0.000347075056754
+
+Measurement: trise2
+  step	trise2	FROM	TO
+     1	5.87674734282e-05	0.0010103880995	0.00106915557293
+     2	0.0001175654541	0.00100581873481	0.00112338418891
+     3	failed
+
+Measurement: tavg
+  step	AVG(V(out))	FROM	TO
+     1	0.80172772629	4.99999998392e-07	0.0005015
+     2	0.633398623153	4.99999998392e-07	0.0005015
+     3	0.368404456426	4.99999998392e-07	0.0005015
+
+Measurement: ratio
+  step	vmax/vavg
+     1	1.98326676535
+     2	1.85638862903
+     3	1.54349409139
+
+Measurement: ratio2
+  step	{vmax*2}
+     1	1.98669481277
+     2	1.848747015
+     3	1.46321713924
+Measurement "nope" FAIL'ed
+Measurement "nope2" FAIL'ed
+
+Measurement: pw
+  step	MAX(I(R1)*V(out))	FROM	TO
+     1	0.000249999999851	0	0.005
+     2	0.000124999973947	0	0.005
+     3	4.99999970975e-05	0	0.005
+
+Measurement: expr
+  step	MAX(V(in)-V(out))	FROM	TO
+     1	0.995017294306	0	0.005
+     2	0.997504329542	0	0.005
+     3	0.999000693322	0	0.005
+
+Measurement: vmax_any
+  step	MAX(V(out))	FROM	TO
+     1	0.993347406387	0	0.005
+     2	0.9243735075	0	0.005
+     3	0.731608569622	0	0.005
+Measurement "pnope" FAIL'ed

@@ -1,0 +1,14 @@
+* Hierarchical nodes and subcircuit port currents in a transient
+* tspice: tier=tolerance
+.subckt rcsec a b
+R1 a b 1k
+C1 b 0 1n
+.ends rcsec
+V1 in 0 PULSE(0 1 0 10n 10n 2u 4u)
+X1 in n1 rcsec
+X2 n1 n2 rcsec
+X3 n2 out rcsec
+.tran 0 8u 0 10n
+.options numdgt=16 plotwinsize=0
+.meas TRAN tdel TRIG V(in) VAL=0.5 RISE=1 TARG V(out) VAL=0.25 RISE=1
+.end

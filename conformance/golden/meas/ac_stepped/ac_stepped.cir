@@ -1,0 +1,12 @@
+* .meas: stepped AC .meas tables
+* tspice: tier=tolerance
+V1 in 0 PULSE(0 1 0 1u 1u 0.5m 1m) AC 1
+R1 in out {R}
+C1 out 0 100n
+.param R=1k
+.ac dec 20 10 1Meg
+.step param R list 1k 2k
+.meas AC g1k FIND V(out) AT 1k
+.meas AC f3db WHEN mag(V(out))=1/sqrt(2)
+.meas AC gmax MAX mag(V(out))
+.end
