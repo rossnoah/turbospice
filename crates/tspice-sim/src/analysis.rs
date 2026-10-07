@@ -542,8 +542,10 @@ fn tran(
         } else {
             let mut growth = 2.0 * hstep;
             if hit_corner {
-                // resume the step interrupted by the corner
-                growth = growth.max(t0 + plan - t);
+                // resume the step interrupted by the corner, but grow by at
+                // most 16x the cut step (oracle: sim/rc_tran, a 23.4 ns
+                // landing step at a PULSE corner is followed by 375 ns)
+                growth = growth.max(t0 + plan - t).min(16.0 * hstep);
             }
             growth.min(lte)
         };

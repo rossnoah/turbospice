@@ -1,0 +1,16 @@
+* Inductor truncation error: with the default Rser (1 mOhm) LTspice halves the
+* voltage part of the flux tolerance (L1); with Rser=0 it is SPICE3's (L2).
+* The steps near each flux zero crossing differ.
+* tspice: tier=tolerance
+I1 0 a SINE(0 1m 10k)
+L1 a 0 1m
+R1 a 0 1k
+I2 0 b SINE(0 1m 7k)
+L2 b 0 1m Rser=0
+R2 b 0 1k
+.tran 0 1m 0 1m
+.options numdgt=16 plotwinsize=0
+.meas TRAN amax MAX V(a)*V(b)
+.meas TRAN amin MIN V(a)*V(b)
+.meas TRAN pa INTEG V(a)*V(a)*V(a)
+.end

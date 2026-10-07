@@ -301,7 +301,23 @@ impl Waveform {
             } => {
                 let corners = [0.0, tr, tr + ton, tr + ton + tf];
                 if t + eps < td {
-                    return td;
+                    // Before Td the corners of the periodic extension to
+                    // negative times are corners too (oracle: PULSE(0 2 1m
+                    // 1u 1u 1m 2m) lands on 1 us and 2 us, the end of the
+                    // "previous" pulse), though the value stays V1.
+                    let mut bp = td;
+                    if tper > 0.0 {
+                        let c = ((t - td) / tper).floor();
+                        for k in [c, c + 1.0] {
+                            for &cn in &corners {
+                                let b = td + k * tper + cn;
+                                if b > t + eps && b < bp {
+                                    bp = b;
+                                }
+                            }
+                        }
+                    }
+                    return bp;
                 }
                 let tt = t - td;
                 let (cycle, base) = if tper > 0.0 {
@@ -310,25 +326,32 @@ impl Waveform {
                 } else {
                     (0.0, 0.0)
                 };
-                if let Some(nc) = ncycles
-                    && cycle >= nc.max(1.0)
-                    && tper > 0.0
-                {
-                    return f64::INFINITY;
-                }
-                for &c in &corners {
+                // Corners of cycle k: all four while k < Ncycles; of the
+                // first cycle not run only the rise corners (oracle:
+                // sources/pulse_ncycles lands on 40 us and 40.001 us after
+                // four 10 us cycles, but not on 45 us).
+                let n_of = |k: f64| -> usize {
+                    match ncycles {
+                        Some(nc) if tper > 0.0 => {
+                            if k < nc.max(1.0) {
+                                4
+                            } else if k < nc.max(1.0) + 1.0 {
+                                2
+                            } else {
+                                0
+                            }
+                        }
+                        _ => 4,
+                    }
+                };
+                for &c in &corners[..n_of(cycle)] {
                     let bp = td + base + c;
                     if bp > t + eps {
                         return bp;
                     }
                 }
                 if tper > 0.0 {
-                    if let Some(nc) = ncycles
-                        && cycle + 1.0 >= nc
-                    {
-                        return f64::INFINITY;
-                    }
-                    for &c in &corners {
+                    for &c in &corners[..n_of(cycle + 1.0)] {
                         let bp = td + base + tper + c;
                         if bp > t + eps {
                             return bp;

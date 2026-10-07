@@ -402,12 +402,18 @@ impl TruncCtx<'_> {
     /// Suggested time step from the LTE of the charge in state slot `q`
     /// (current in `q+1`). Classical SPICE divided-difference estimator.
     pub fn charge_step(&self, q: usize) -> f64 {
+        self.charge_step_k(q, 1.0)
+    }
+
+    /// [`charge_step`](Self::charge_step) with the current part of the
+    /// tolerance (`abstol + reltol*max|i|`) scaled by `kv`.
+    pub fn charge_step_k(&self, q: usize, kv: f64) -> f64 {
         let ig = &self.integ;
         let order = ig.order;
         let s = &self.st.s;
         let i0 = s[0][q + 1].abs();
         let i1 = s[1][q + 1].abs();
-        let volttol = self.p.abstol + self.p.reltol * i0.max(i1);
+        let volttol = kv * (self.p.abstol + self.p.reltol * i0.max(i1));
         let q0 = s[0][q].abs();
         let q1 = s[1][q].abs();
         let chargetol = self.p.reltol * q0.max(q1).max(self.p.chgtol) / ig.h[0];
@@ -437,6 +443,20 @@ impl TruncCtx<'_> {
             (Method::Gear, _) => 2.0 / 9.0,
         };
         let del = self.p.trtol * tol / (self.p.abstol.max(factor * diff[0].abs()));
+        static DEBUG: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        if *DEBUG.get_or_init(|| std::env::var_os("TSPICE_DEBUG_LTE").is_some()) {
+            eprintln!(
+                "lte q={q} order={order} h={:?} s=[{:e},{:e},{:e},{:e}] i=[{:e},{:e}] tol={tol:e} diff={:e}",
+                &ig.h[..3],
+                s[0][q],
+                s[1][q],
+                s[2][q],
+                s[3][q],
+                s[0][q + 1],
+                s[1][q + 1],
+                diff[0]
+            );
+        }
         match order {
             1 => del,
             2 => del.sqrt(),
