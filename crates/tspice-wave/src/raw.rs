@@ -415,7 +415,9 @@ fn decode_ascii(
     let text: String = match enc {
         RawEncoding::Utf16Le => {
             let units: Vec<u16> = body
-                .as_chunks::<2>().0.iter()
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .map(|c| u16::from_le_bytes(*c))
                 .collect();
             String::from_utf16_lossy(&units)
@@ -1013,7 +1015,9 @@ mod tests {
         };
         let bytes = write_raw(&ds, &opts);
         let units: Vec<u16> = bytes
-            .as_chunks::<2>().0.iter()
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|c| u16::from_le_bytes(*c))
             .collect();
         let text = String::from_utf16_lossy(&units);

@@ -3,4 +3,7 @@
 
 pub mod cfmt;
 pub mod dataset;
+pub mod decimate;
+pub mod fft;
+pub mod interp;
 pub mod raw;
