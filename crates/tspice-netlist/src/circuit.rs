@@ -141,6 +141,8 @@ pub enum ElementKind {
     Special,          // A (LTspice special functions)
     Fra,              // @
     FraProbe,         // &
+    /// Y: KSPICE lossy line (`.model txl`); LTspice accepts it.
+    Txl,
 }
 
 #[derive(Debug, Clone, PartialEq)]

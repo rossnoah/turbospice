@@ -159,6 +159,7 @@ pub(crate) fn element<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &Element
         's' => semi(b, inst, el, span, ElementKind::VSwitch, 4, 4),
         'o' => semi(b, inst, el, span, ElementKind::Ltra, 4, 4),
         'u' => semi(b, inst, el, span, ElementKind::Urc, 3, 3),
+        'y' => semi(b, inst, el, span, ElementKind::Txl, 4, 4),
         'w' => cswitch(b, inst, el, span),
         't' => simple(b, inst, el, span, ElementKind::TLine, 4, false),
         'a' => simple(b, inst, el, span, ElementKind::Special, 8, true),

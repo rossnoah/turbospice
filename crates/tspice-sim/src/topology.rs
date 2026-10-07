@@ -99,7 +99,8 @@ fn dc_edges(e: &Element) -> Vec<(usize, usize)> {
             v.extend(pair(6, 7));
             v
         }
-        ElementKind::TLine => {
+        ElementKind::Urc => pair(0, 1),
+        ElementKind::TLine | ElementKind::Ltra | ElementKind::Txl => {
             let mut v = pair(0, 2);
             v.extend(pair(1, 3));
             v

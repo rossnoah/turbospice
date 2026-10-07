@@ -10,7 +10,7 @@ use crate::lines::{LogicalLine, split};
 use crate::source::{FileId, SourceFile, SourceMap, Span, decode};
 
 /// Element letters LTspice documents (lexical.md §2).
-pub const ELEMENT_LETTERS: &str = "abcdefghijklmoqrstuvwxz@&";
+pub const ELEMENT_LETTERS: &str = "abcdefghijklmoqrstuvwxyz@&";
 
 /// Parse netlist text. The first line is the title.
 pub fn parse_str(text: &str, path: impl Into<PathBuf>) -> Netlist {
@@ -261,8 +261,8 @@ impl StmtParser {
             }));
         }
         if !ELEMENT_LETTERS.contains(letter) {
-            let msg = if matches!(letter, 'p' | 'y') {
-                // LTspice knows these letters (KSPICE CPL/TXL) but we don't support them.
+            let msg = if letter == 'p' {
+                // LTspice knows this letter (KSPICE CPL) but we don't support it.
                 format!("Expected nodes here. (unsupported element type `{first}` in `{name}`)")
             } else if first.is_alphabetic() {
                 format!(
@@ -1857,7 +1857,8 @@ mod tests {
 
     #[test]
     fn unknown_element_letter() {
-        let n = parse("t\nN1 a 0 1k\nY1 a 0 1\n?x\n");
+        // Y (TXL) is a known element now; P (CPL) is not supported
+        let n = parse("t\nN1 a 0 1k\nP1 a 0 1\n?x\n");
         assert_eq!(n.diagnostics.len(), 3);
         assert!(
             n.diagnostics

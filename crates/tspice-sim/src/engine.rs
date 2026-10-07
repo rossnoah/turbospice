@@ -385,7 +385,7 @@ impl Engine {
                     need(4)?;
                     tl.add(e)?
                 }
-                ElementKind::Ltra => {
+                ElementKind::Ltra | ElementKind::Txl => {
                     need(4)?;
                     ltra.add(e, model_of(e), &p)?
                 }

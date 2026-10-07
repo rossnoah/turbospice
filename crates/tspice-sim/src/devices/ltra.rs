@@ -319,6 +319,8 @@ struct Ltra {
     c: f64,
     len: f64,
     no_step_limit: bool,
+    /// Y element (KSPICE TXL syntax): no output currents.
+    txl: bool,
     /// History compaction tolerances (CompactRel, CompactAbs).
     compact: (f64, f64),
     ker: Option<Kernels>,
@@ -352,13 +354,15 @@ impl LtraGroup {
             return Err(SimError::Setup(format!("{}: expected 4 nodes", e.name)));
         }
         let m = m.ok_or_else(|| SimError::Setup(format!("{}: missing LTRA model", e.name)))?;
+        // Y (TXL): same telegrapher line; LTspice lists no device currents
+        let txl = e.kind == tspice_netlist::circuit::ElementKind::Txl;
         let (r, l, g, c) = (
             mp(Some(m), "r", 0.0),
             mp(Some(m), "l", 0.0),
             mp(Some(m), "g", 0.0),
             mp(Some(m), "c", 0.0),
         );
-        let len = mp(Some(m), "len", 0.0);
+        let len = super::param(e, &["len", "length"]).unwrap_or(mp(Some(m), "len", 0.0));
         if len <= 0.0 {
             return Err(SimError::Setup(format!(
                 "{}: lossy line length must be given",
@@ -397,6 +401,7 @@ impl LtraGroup {
             c,
             len,
             no_step_limit: mflag(Some(m), "nosteplimit"),
+            txl,
             compact: (
                 mp(Some(m), "compactrel", p.reltol),
                 mp(Some(m), "compactabs", p.abstol),
@@ -718,7 +723,7 @@ impl DeviceGroup for LtraGroup {
         (f64::INFINITY, m)
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {
-        for d in &self.devs {
+        for d in self.devs.iter().filter(|d| !d.txl) {
             for p in ["Ia", "Ib", "Ic", "Id"] {
                 out.push(OutVar {
                     name: format!("{p}({})", dev_display(&d.name)),
@@ -728,12 +733,12 @@ impl DeviceGroup for LtraGroup {
         }
     }
     fn eval_outputs(&self, x: &[f64], _st: &States, out: &mut Vec<f64>) {
-        for d in &self.devs {
+        for d in self.devs.iter().filter(|d| !d.txl) {
             out.extend([x[d.br1], x[d.br2], -x[d.br1], -x[d.br2]]);
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], _omega: f64, out: &mut Vec<Complex64>) {
-        for d in &self.devs {
+        for d in self.devs.iter().filter(|d| !d.txl) {
             out.extend([x[d.br1], x[d.br2], -x[d.br1], -x[d.br2]]);
         }
     }
@@ -776,6 +781,7 @@ mod tests {
             c: 100e-12,
             len: 1.0,
             no_step_limit: false,
+            txl: false,
             compact: (1e-3, 1e-12),
             ker: None,
             kind: Kind::Rlc,
