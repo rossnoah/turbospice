@@ -1,0 +1,11 @@
+* tspice check: 0 errors. tspice run: status ok, diagnostic without line number, Rust Debug text:
+*   MeasSyntaxError { msg: "expected a measurement keyword", text: ".meas tran m1 MAXX V(b)" }
+* m4's "unbalanced parentheses" only shows in JSON; CLI/log print just "FAIL'ed".
+* LTspice: refuses to run; "(6): syntax error" with caret, "(9): Expected ")" here."
+V1 a 0 SINE(0 1 1k)
+R1 a b 1k
+C1 b 0 100n
+.tran 5m
+.meas tran m1 MAXX V(b)
+.meas tran m4 AVG V(b
+.end

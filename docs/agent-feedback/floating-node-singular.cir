@@ -1,0 +1,9 @@
+* Floating nodes: LTspice 26.1.1 simulates this fine (.op found, V(c)=V(b)),
+* tspice fails with "singular matrix: check node c". Same for an isolated
+* resistor (R2 d e) -> "check node e". LTspice tolerates both.
+V1 a 0 1
+R1 a b 1k
+C1 b c 1u
+R2 d e 1k
+.op
+.end
