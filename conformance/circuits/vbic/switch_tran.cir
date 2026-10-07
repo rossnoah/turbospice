@@ -1,0 +1,12 @@
+* VBIC transient: saturating inverter with storage time (Tf, Tr, depletion charges, quasi-saturation without Qco)
+* tspice: tier=tolerance
+Vcc vcc 0 5
+Vin in 0 PULSE(0 2 10n 1n 1n 40n 100n 2)
+Rb in b 2k
+Rc vcc c 1k
+Q1 c b 0 QS
+CL c 0 1p
+.model QS NPN(level=9 Is=1e-16 Ibei=1e-18 Cje=0.5p Cjc=0.3p Cjcp=0.2p Tf=50p Tr=5n Gamm=1e-10 Rci=30 Vo=2 Rbi=50 Rbx=10 Re=2 Rcx=5 Vef=40 Ikf=20m)
+.tran 0 200n
+.options numdgt=16 plotwinsize=0
+.end

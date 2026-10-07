@@ -27,6 +27,9 @@ pub struct Kernel<const N: usize> {
     pub ctrl: Vec<(usize, usize)>,
     /// Charge branches as (local terminal p, local terminal n).
     pub qbr: Vec<(usize, usize)>,
+    /// Bit `k` set: charge branch `k` is left out of the small-signal
+    /// (AC) capacitance matrix.
+    pub no_ac: u64,
     h: Vec<usize>,
     /// First state slot: `ctrl.len()` limited control voltages, then
     /// (charge, current) per charge branch.
@@ -57,6 +60,7 @@ impl<const N: usize> Kernel<N> {
             term,
             ctrl,
             qbr,
+            no_ac: 0,
             h: Vec::new(),
             st: 0,
             g: vec![0.0; nt * nt],
@@ -177,10 +181,13 @@ impl<const N: usize> Kernel<N> {
             self.iq[k] = iq;
             itot[p] += iq;
             itot[n] -= iq;
+            let ac = self.no_ac & (1 << k) == 0;
             for m in 0..nc {
                 let dq = q[k].d[m];
-                cq[p][m] += dq;
-                cq[n][m] -= dq;
+                if ac {
+                    cq[p][m] += dq;
+                    cq[n][m] -= dq;
+                }
                 jac[p][m] += ag0 * dq;
                 jac[n][m] -= ag0 * dq;
             }

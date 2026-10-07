@@ -29,7 +29,9 @@ use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
 use crate::devices::sources::{ISourceGroup, VSourceGroup};
 use crate::devices::switch::SwitchGroup;
 use crate::devices::tline::TLineGroup;
+use crate::devices::vbic::VbicGroup;
 use crate::devices::vdmos::VdmosGroup;
+use tspice_netlist::circuit::Analysis;
 
 /// Parameters of one Newton solve.
 #[derive(Debug, Clone, Copy)]
@@ -125,6 +127,10 @@ impl Engine {
             defw: opt_f64(o, "defw", 100e-6),
             defad: opt_f64(o, "defad", 0.0),
             defas: opt_f64(o, "defas", 0.0),
+            small_signal: matches!(
+                ckt.analyses.first(),
+                Some(Analysis::Ac { .. } | Analysis::Noise { .. })
+            ),
         };
         let mut res = ResistorGroup::default();
         let mut cap = CapacitorGroup::default();
@@ -138,6 +144,7 @@ impl Engine {
         let mut bjt = BjtGroup::default();
         let mut jfet = JfetGroup::default();
         let mut mesfet = MesfetGroup::default();
+        let mut vbic = VbicGroup::default();
         let mut mos = Mos1Group::default();
         let mut vdmos = VdmosGroup::default();
         let mut nlc = NlCapGroup::default();
@@ -317,7 +324,18 @@ impl Engine {
                 }
                 ElementKind::Bjt => {
                     need(3)?;
-                    bjt.add(e, model_of(e), &p)?
+                    let m = model_of(e);
+                    let level = crate::devices::mp(m, "level", 1.0).round() as i64;
+                    if crate::devices::vbic::is_vbic(m) {
+                        vbic.add(e, m, &p)?
+                    } else if level == 504 {
+                        return Err(SimError::Unsupported(format!(
+                            "{}: MEXTRAM (BJT level 504) is not implemented",
+                            e.name
+                        )));
+                    } else {
+                        bjt.add(e, m, &p)?
+                    }
                 }
                 ElementKind::Jfet => {
                     need(3)?;
@@ -440,6 +458,7 @@ impl Engine {
         push!(bjt);
         push!(jfet);
         push!(mesfet);
+        push!(vbic);
         push!(mos);
         push!(vdmos);
         push!(nlc);

@@ -1,0 +1,14 @@
+* VBIC temperature mapping: Xis/Xii/Xin, Ea*, resistor exponents, Tnf, Tavc with avalanche, Vbbe breakdown tempcos, Tnom, dtemp
+* tspice: tier=tolerance
+Vc c 0 5
+Vb b 0 0.7
+Q1 c b 0 QA
+Q2 c b 0 QB
+Q3 c b 0 QC
+.model QA NPN(level=9 Is=1e-16 Ibei=1e-18 Iben=1e-15 Ibci=1e-16 Ibcn=1e-15 Xis=3.5 Xii=4 Xin=2 Ea=1.15 Eaie=1.1 Eaic=1.05 Eane=1.0 Eanc=0.9 Tnf=1e-4 Re=1 Xre=1.5 Rbi=20 Xrbi=1 Rci=10 Xrci=2 Rcx=2 Xrcx=1 Rbx=3 Xrbx=0.5 Ikf=10m Xikf=-0.5 Vef=60)
+.model QB NPN(level=9 Is=5e-17 Avc1=2 Avc2=15 Tavc=2e-3 Pc=0.8 Mc=0.4 Rci=5 Tnom=50 Vbbe=4 Nbbe=1.5 Ibbe=1e-6 Tvbbe1=1e-3 Tvbbe2=1e-6 Tnbbe=1e-3)
+.model QC NPN(level=9 Is=1e-16 Vo=1.5 Gamm=2e-11 Rci=30 Xvo=1 Hrcf=3 dtemp=20 Isp=1e-17 Ibeip=1e-19 Ibcip=1e-18 Eap=1.1 Eais=1.2 Eans=1.0 Ibcnp=1e-16 Ibenp=1e-17)
+.dc Vc 0 12 0.05
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

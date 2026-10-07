@@ -43,6 +43,7 @@ pub mod passive;
 pub mod sources;
 pub mod switch;
 pub mod tline;
+pub mod vbic;
 pub mod vdmos;
 
 /// One batch of devices of the same kind.

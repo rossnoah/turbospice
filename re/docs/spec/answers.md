@@ -289,3 +289,20 @@ Oracle runs (2026-10-07); the circuits are `conformance/circuits/rcmodel/*.cir`,
 | `m=` | Divides the resistance (parallel copies). |
 | Capacitor model (`CAP` or `C`) | `C` and `scale` both multiply the instance value. Geometric: `C = cj·Leff·Weff + cjsw·2·(Leff + Weff)` with the same `narrow` rule. `tc1`/`tc2` relative to the model `tnom`; instance `temp=` honoured. Instance `tc1=` on a capacitor is `Unknown parameter`. |
 | Model `short` | Not a parameter ("Ignoring unknown model parameter"). |
+
+## VBIC (BJT level 9 / 4) (models.md §4.3)
+
+Oracle runs (2026-10-07); circuits in `conformance/circuits/vbic/`. tspice ports the VBIC 1.2 equations from ngspice's VBIC (same Spice3 implementation by D. Warning that LTspice credits); LTspice matches it to the convergence tolerance (to 1e-7 with `reltol=1e-7`) with these differences:
+
+| Question | Answer |
+|---|---|
+| Resistance defaults (`.op`, `.dc`, `.tran`) | Rcx, Rci, Rbx, Rbi, Re, Rs and Rbp all default to 0.1 Ω (as documented). |
+| Resistance clamp | Every resistance below 1 mΩ (including 0 and 1 µΩ) is raised to 1 mΩ: `Rci=0`, `Rci=1u` and `Rci=1m` give identical results. |
+| Defaults in `.ac` / `.noise` runs | Rcx, Rbx and Re default to 0 (so 1 mΩ) instead of 0.1 Ω, for the operating point as well (`.ac` with `Vb=0.85`: Ic 1.8689 mA default vs 1.7459 mA with explicit 0.1 Ω). Rci, Rbi, Rs, Rbp keep 0.1 Ω. |
+| `rth`, `cth` | Ignored (no self-heating): identical results with and without. |
+| `Eaic` / `Eais` | Both names set the IBCIP/IBCNP activation energy (ngspice `EAIS`); the IBCI/IBEIP activation energy stays 1.12 (`Eaic=1.0/1.2` leave IBCI unchanged at -40/125 °C; `Eaic=1.2` changes IBCIP exactly like `Eais=1.2`). |
+| Overlap caps Cbeo, Cbco | Used in transient, ignored in `.ac` (V(c) has no imaginary part with only Cbeo). |
+| Reported currents, DC/transient | `Ic` = Irci − Ibep (gmin terms included), `Ib` = Irbx, `Ie` = Ire, `Is` = Irs, all in the NPN frame: for a PNP the signs are those of the normalized device (Ib(Q1) = −26.788 mA where the base terminal current is +26.786 mA). |
+| Reported currents, AC | The true terminal currents (`Ic` equals the current of the collector load), physical sign for PNP. |
+| Noise | Sources named `rc rci rb rbi re rbp ic ib ibep 1overfbe 1overfbep rs iccp` (no Ibex term). The `rbp` thermal noise (with Rbp's conductance) sits across Re (E–EI), not across Rbp. The Ibep shot and flicker noise use Ibep including its gmin term. Flicker: `m·Kfn·(|I|/m)^Afn / f^Bfn`. |
+| Transient with `Qco > 0` | Not reproduced: LTspice's transient settles to a different steady state than its own `.op` (`vbic/qco_tran`: V(c) 0.33 V vs 0.05 V in `.op`, independent of the time step). Recorded as known-diff. |

@@ -1,0 +1,11 @@
+* VBIC noise: resistor thermal noise, collector/base shot noise, parasitic shot noise, flicker Kfn/Afn/Bfn
+* tspice: tier=tolerance
+Vcc vcc 0 5
+Vin in 0 0.75 AC 1
+Rs in b 100
+Rc vcc c 1k
+Q1 c b 0 QN
+.model QN NPN(level=9 Is=1e-16 Ibei=1e-18 Iben=1e-15 Rbi=50 Rbx=20 Re=3 Rcx=5 Rci=10 Rbp=20 Isp=1e-17 Ibeip=1e-19 Kfn=1e-12 Afn=1.2 Bfn=0.9 Cje=0.5p Cjc=0.2p)
+.noise V(c) Vin dec 10 1 1g
+.options numdgt=16 plotwinsize=0
+.end

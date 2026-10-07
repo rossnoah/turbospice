@@ -592,7 +592,7 @@ impl Bjt {
             if m.xtf != 0.0 {
                 argtf = D::cst(m.xtf);
                 if t_vtf_finite(m.vtf) {
-                    argtf = argtf * (vbc / (1.44 * m.vtf)).exp();
+                    argtf *= (vbc / (1.44 * m.vtf)).exp();
                 }
                 if t.itf != 0.0 {
                     let tmp = cbe / (cbe + t.itf);

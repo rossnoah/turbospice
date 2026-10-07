@@ -1,0 +1,14 @@
+* VBIC PNP with substrate node: parasitic transistor (Isp/Wsp/Nfp/Ikp), parasitic junctions, substrate resistance
+* tspice: tier=tolerance
+Ve e 0 0
+Vb b 0 -0.7
+Vc c 0 -3
+Vs s 0 -5
+Q1 c b e s QP
+Vc2 c2 0 0.5
+Q2 c2 b e s QP2
+.model QP PNP(level=9 Is=5e-17 Ibei=1e-18 Ibci=1e-17 Isp=1e-16 Wsp=0.8 Nfp=1.05 Ikp=1m Ibeip=1e-18 Ibenp=1e-16 Ibcip=1e-17 Ibcnp=1e-15 Ncip=1.02 Ncnp=1.8 Rbp=50 Rs=20 Rci=10 Rbi=40 Vef=30)
+.model QP2 PNP(level=9 Is=5e-17 Isp=1e-15 Wsp=0.5 Rs=5 Rbp=10 Ibcip=1e-16 Rcx=1)
+.dc Vb 0 -1.0 -0.01 Vc 0.3 -3 -1.1
+.options numdgt=16 plotwinsize=0
+.end

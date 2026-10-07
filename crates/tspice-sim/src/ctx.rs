@@ -248,6 +248,9 @@ pub struct SimParams {
     pub defw: f64,
     pub defad: f64,
     pub defas: f64,
+    /// The circuit's analysis is `.ac` or `.noise` (some LTspice device
+    /// defaults differ in small-signal runs).
+    pub small_signal: bool,
 }
 
 impl SimParams {
@@ -268,6 +271,7 @@ impl SimParams {
             defw: 100e-6,
             defad: 0.0,
             defas: 0.0,
+            small_signal: false,
         }
     }
 }
