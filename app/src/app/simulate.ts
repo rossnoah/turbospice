@@ -49,7 +49,7 @@ import { showBottomTab } from "./layout/panelLayout";
 import { clearLint, gotoNextMark, setLintDiagnostics } from "./netlistLint";
 import { openSettings } from "./settingsDialogs";
 import { clipBefore, includeFiles, kindOfDirective, measDataset, measSummary, resolveAgainst, siblingSources, stemOf, stoppedText } from "./simHelpers";
-import { runOptionsFrom, simSettings } from "./simSettings";
+import { runOptionsFrom, simSettings, updateSimSettings } from "./simSettings";
 
 export interface SimOutcome {
   ok: boolean;
@@ -585,8 +585,37 @@ export function connectProbes(src: DocController, wave: WaveformController): voi
   if (!(src instanceof SchematicController)) return;
   src.setProbeSink({
     active: () => workspace.docs.get(wave.id) === wave && !wave.isOp(),
-    add: (exprs) => wave.addTraces(exprs),
+    add: (exprs) => {
+      const errors = wave.addTraces(exprs);
+      // Signals inside subcircuits are missing because they weren't saved:
+      // offer to save them and run again instead of a bare "can't plot".
+      const hier = errors.filter((e) => /^\s*[VI][a-z]*\([^)]*:/i.test(e));
+      const expr = hier.length ? (exprs.find((x) => hier[0].startsWith(x.trim())) ?? exprs[0]) : null;
+      if (expr && offerSubcircuitSaves(src, expr)) return errors.filter((e) => !hier.includes(e));
+      return errors;
+    },
   });
+}
+
+/**
+ * A probed subcircuit signal isn't in the results: if the Save Defaults
+ * leave it out, offer to turn them on and re-run. True if offered.
+ */
+export function offerSubcircuitSaves(src: DocController, expr: string): boolean {
+  const s = simSettings.get();
+  const isV = /^\s*V\(/i.test(expr);
+  if ((isV && s.save.subckt_voltages) || (!isV && s.save.subckt_currents)) return false;
+  notify(`${expr.trim()} isn't in the results: subcircuit ${isV ? "node voltages" : "device currents"} aren't saved.`, "warn", 10000, [
+    {
+      label: "Save them and re-run",
+      run: () => {
+        updateSimSettings({ save: { ...simSettings.get().save, subckt_voltages: true, subckt_currents: true } });
+        void runSession(src);
+      },
+    },
+    { label: "Settings", run: () => void openSettings("simulator") },
+  ]);
+  return true;
 }
 
 /** The running run the Pause/Stop/Clear commands act on. */

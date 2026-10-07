@@ -243,7 +243,8 @@ if (!only || only === "hierarchy") {
   await open(join(work, "hier_top.asc"));
   await page.locator("canvas").first().click({ position: { x: 20, y: 20 } });
   await page.keyboard.press("Alt+R");
-  await page.waitForSelector(".ts-tab:has-text('hier_top.raw')", { timeout: 60000 });
+  // .op results show in the bottom panel's Operating Point tab (no plot split).
+  await page.waitForSelector('[data-testid="op-tab"]', { timeout: 60000 });
   await page.waitForTimeout(800);
   await page.evaluate(() => window.__tspice.workspace.activate(window.__tspice.workspace.allDocs().find((d) => d.kind === "schematic").id));
   await page.waitForTimeout(300);

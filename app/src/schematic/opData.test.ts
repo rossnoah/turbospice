@@ -52,7 +52,7 @@ describe("operating point on the schematic", () => {
     const rows = opRows(ds);
     expect(rows[0].name).toMatch(/^V\(/);
     expect(opText(rows, true)).toContain("--- Operating Point ---");
-    expect(opText(rows, true)).toMatch(/V\(out\):	 2.5	 voltage/);
+    expect(opText(rows, true)).toContain("V(out):\t 2.5\t voltage");
     expect(opText(rows, false)).toMatch(/V\(out\)\s+2.5V/);
   });
   it("prefixes names inside a block instance", () => {
