@@ -333,3 +333,35 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
   Ilimit shows no settling lag in a transient.
 - **Lser** behaves as an inductor in series with the switch.
 - **`I(S)` in a B-source** is the reported value (n2 -> n1 for S, n1 -> n2 for W).
+
+## Transmission lines (elements.md §14, §18, §19; models.md §9, §10)
+
+Oracle runs; circuits in `conformance/circuits/tline/`, `ltra/`, `urc/`.
+
+- **T (lossless):** the delayed port values are interpolated quadratically through the
+  bracketing pair of history points and the point before them (`tline/tline_reflect`: the first
+  samples of a delayed ramp match to 1e-9 only with this choice; linear interpolation gives
+  7.41e-5 instead of 6.59e-5). With it `sim2/tline` and `tline_inverter` match to 1e-11.
+  LTspice puts no breakpoint at `t + Td` for delayed corners. After a rejected time step, the
+  first retry reuses the delayed values of the rejected trial when the retry is only mildly
+  shorter (observed for a cut to 0.81 of the step; a cut to 0.54 recomputes them); tspice reuses
+  them for cuts above 0.75. After a few delayed edges LTspice's step choice diverges from ours
+  (known-diff `tline_reflect`).
+- **O (LTRA):** only the SPICE3 cases are accepted: RLC, RC, LC and RG; any other G != 0 gives
+  "Nonzero G (except RG) line not supported yet". LTspice logs "using linear interpolation
+  because trytocompact option specified" (history compaction is on by default) and notes
+  missing L/R/C as "assumed zero". RLC and LC transients match an exact piecewise-linear
+  convolution with the analytic impulse responses to 1e-5 (`ltra_rlc`, `ltra_rlc_lossy`); AC
+  matches the chain matrix exactly. **RC transients diverge in LTspice** (values grow to 1e294,
+  also with `trytocompact=0`) and **RG in `.ac` fails** with "Matrix is singular"; RG transient
+  and DC work (algebraic line). Output currents `Ia..Id(O1)` as for T.
+- **Y (KSPICE TXL)** lines are accepted (`Y1 a 0 b 0 m`, `.model m txl R= L= G= C= length=`);
+  no device currents are saved. LTspice's TXL is an approximate algorithm: the same line as
+  O/LTRA differs from Y by ~4% after the first reflection. tspice simulates Y with the exact
+  LTRA solver (known-diff `ltra/txl_rlc`).
+- **U (URC):** the SPICE3 expansion. Model defaults are K = 1.5 (not 2.0 as in the help
+  table), Fmax = 1G, Rperl = 1k, Cperl = 1p. The lump count is
+  `max(3, int(ln(2 pi Fmax R C ((K-1)/K)^2)/ln K))`, 3 when `2 pi Fmax R C < 35`; `N=` overrides
+  it. LTspice saves the parts as `I(U1#rlo1)`, `I(U1#rhi1)`, `I(U1#clo1)`, `I(U1#chi1)`
+  (`rlo`: n1 side, `rhi`: n2 side, `clo`/`chi` to Ncom, no `chi` in the middle lump). tspice
+  matches `urc_ac`/`urc_tran` to 1e-13.
