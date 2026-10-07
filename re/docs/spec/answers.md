@@ -286,9 +286,32 @@ is accepted at time `t`. tspice-sim now reproduces every one of these grids exac
 - **First step** = min(hmax·1e-5, 1 ns, Tstep/100): `.tran 0 5m 0 1m` and `.tran 0 1m 0 1m`
   start with 1 ns; `.tran 0 10` with 1 ns (not 9.8e-8); `.tran 1p 10m` with 1e-14; `.tran 50n 1`
   with 5e-10.
+- **Newton start point:** LTspice's iteration counts are only reached with a linear
+  predictor (Newton starts from the extrapolation of the last two accepted points).
+  `bench/ring_osc_50` without Tox: LTspice 47293 steps / 235522 iterations; tspice-sim
+  47291 / 305256 without a predictor, 47291 / 249233 with it. The predictor also makes
+  `sim2/cap_q_flux` and `devices/rectifier` grid-exact.
 - **B-source with `time`** (`B1 a 0 V=sin(2*pi*1k*time)`, hmax 100 µs): steps alternate 1 µs and
   16 µs while the source moves fast, and double (32, 64, 100 µs) near the peaks. Not
   reproduced yet.
+
+## MOSFET level 1 gate capacitance with Tox (accuracy agent, oracle runs)
+
+`Vg g 0 PWL(0 0 1m 3.3)`, `M1 d g 0 0 nch L=10u W=20u`, `NMOS(Level=1 Vto=0.7 Kp=100u
+Tox=50n)`, Cox = 3.9·ε0/Tox·W·L = 138.1 fF, I(Vg) = Cgg·3300 V/s:
+
+| Region | LTspice Cgg | Meyer (SPICE3) |
+|---|---|---|
+| accumulation (Vg ≈ 0) | 138.1 fF = Cox | Cox |
+| depletion, Vg = 0.12 / 0.32 / 0.52 V | 0.54 / 0.15 / 0.08 Cox | 0.97 / 0.64 / 0.31 Cox |
+| inversion, Vds = 0 | 206.3 fF = 1.49 Cox | Cox |
+| saturation, Vds = 1.65 V | 134.5 fF = 0.97 Cox | 2/3 Cox |
+
+This is models.md §6.1's "Yang-Chatterjee charge-based model, treated slightly differently
+for Level=1", not Meyer. tspice-sim uses Meyer (its half-capacitance bookkeeping was off by a
+factor of 2 before; fixed). With Meyer the 25-stage ring oscillator `conformance/bench/
+ring_osc_50` has a period of 11.31 ns against LTspice's 11.23 ns (it was 9.91 ns with the
+halved capacitances). Without Tox the two periods agree to 1e-6.
 
 ## `.end` (lexical.md, dot-commands.md §4.8)
 

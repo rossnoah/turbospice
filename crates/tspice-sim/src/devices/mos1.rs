@@ -213,7 +213,7 @@ const GDS: usize = 8;
 const GMBS: usize = 9;
 const GBD: usize = 10;
 const GBS: usize = 11;
-const CAPGS: usize = 12; // half Meyer caps
+const CAPGS: usize = 12; // half Meyer caps (SPICE3 DEVqmeyer convention)
 const CAPGD: usize = 13;
 const CAPGB: usize = 14;
 const VGB: usize = 15;
@@ -255,7 +255,7 @@ fn qmeyer(vgs: f64, vgd: f64, von: f64, vdsat: f64, phi: f64, cox: f64) -> (f64,
             capgb = 0.0;
         }
     }
-    (capgs / 2.0, capgd / 2.0, capgb / 2.0)
+    (capgs, capgd, capgb)
 }
 
 impl Mos {
