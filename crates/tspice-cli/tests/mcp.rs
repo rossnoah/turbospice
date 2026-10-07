@@ -253,7 +253,7 @@ fn scripted_session() {
         "evaluate_meas",
         json!({"statements": ["tran vpk MAX V(out)", ".meas tran t50 WHEN V(out)=0.5 RISE=1"]}),
     );
-    assert_eq!(meas["values"].as_array().unwrap().len(), 2);
+    assert_eq!(meas["measurements"].as_array().unwrap().len(), 2);
     assert!(meas["log"].as_str().unwrap().contains("vpk: MAX(V(out))="));
     let op = m.ok("get_operating_point", json!({}));
     assert!(op["steps"][0]["values"].as_array().unwrap().len() > 2);

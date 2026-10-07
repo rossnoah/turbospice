@@ -1873,7 +1873,11 @@ mod tests {
         let n = parse(
             "t\n.subckt div in out params: top=1k bot={2*top}\nR1 in out {top}\n.subckt inner a\nR9 a 0 1\n.ends\n.ends div\nX1 1 2 div top=3k\n.end\nR99 x y 1\n",
         );
-        assert!(n.diagnostics.iter().all(|d| d.code == DiagCode::Ignored), "{:?}", n.diagnostics);
+        assert!(
+            n.diagnostics.iter().all(|d| d.code == DiagCode::Ignored),
+            "{:?}",
+            n.diagnostics
+        );
         assert_eq!(n.stmts.len(), 2);
         let StmtKind::Subckt(def) = &n.stmts[0].kind else {
             panic!()
@@ -2100,7 +2104,11 @@ mod tests {
         assert_eq!(n.diagnostics.len(), 1);
         let d = &n.diagnostics[0];
         assert_eq!(d.severity, crate::diag::Severity::Note);
-        assert!(d.message.contains("2 statements after .end"), "{}", d.message);
+        assert!(
+            d.message.contains("2 statements after .end"),
+            "{}",
+            d.message
+        );
         assert!(d.render(&n.sources).contains("test.cir(5:"));
         // nothing after .end: no note
         assert!(parse("t\nR1 a 0 1\n.end\n\n* c\n").diagnostics.is_empty());

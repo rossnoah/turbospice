@@ -742,7 +742,10 @@ fn end_in_include_ends_only_that_file() {
     let c = &r.circuits[0];
     let names: Vec<&str> = c.elements.iter().map(|e| e.name.as_str()).collect();
     assert!(names.contains(&"r2") && names.contains(&"r3"), "{names:?}");
-    assert!(!names.contains(&"r4") && !names.contains(&"r5"), "{names:?}");
+    assert!(
+        !names.contains(&"r4") && !names.contains(&"r5"),
+        "{names:?}"
+    );
     let meas: Vec<&str> = c.measures.iter().map(|m| m.name.as_str()).collect();
     assert_eq!(meas, vec!["inc_before", "top"]);
 }

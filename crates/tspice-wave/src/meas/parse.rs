@@ -240,7 +240,10 @@ pub fn netlist_lines(netlist: &str) -> Vec<String> {
         let t = l.trim();
         t.len() >= 4
             && t[..4].eq_ignore_ascii_case(".end")
-            && t[4..].chars().next().is_none_or(|c| c.is_whitespace() || c == ';')
+            && t[4..]
+                .chars()
+                .next()
+                .is_none_or(|c| c.is_whitespace() || c == ';')
     }) {
         lines.truncate(p);
     }

@@ -895,7 +895,10 @@ mod tests {
     fn two_sines(n: usize) -> Dataset {
         let t: Vec<f64> = (0..n).map(|i| i as f64 * 1e-7).collect();
         let a: Vec<f64> = t.iter().map(|&t| (2e4 * PI * t).sin()).collect();
-        let b: Vec<f64> = t.iter().map(|&t| 0.5 * (2e4 * PI * t - 0.3).sin()).collect();
+        let b: Vec<f64> = t
+            .iter()
+            .map(|&t| 0.5 * (2e4 * PI * t - 0.3).sin())
+            .collect();
         let var = |name: &str, kind| Variable {
             name: name.into(),
             kind,

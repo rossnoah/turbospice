@@ -484,7 +484,7 @@ impl Results {
         let mut errors: Vec<String> = report
             .syntax_errors
             .iter()
-            .map(|e| format!("{e:?}"))
+            .map(|e| format!("{e} in `{}`", e.text))
             .collect();
         let mut values = meas_values(&report);
         let mut log = report.log_text();
@@ -511,7 +511,7 @@ impl Results {
         }
         let _ = &report as &MeasReport;
         MeasOutcome {
-            values,
+            measurements: values,
             log: log.replace("\r\n", "\n"),
             errors,
         }
@@ -1035,7 +1035,7 @@ pub struct OpPoint {
 /// Result of ad-hoc measurements.
 #[derive(Debug, Clone, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct MeasOutcome {
-    pub values: Vec<MeasValue>,
+    pub measurements: Vec<MeasValue>,
     /// The lines LTspice would print in the log.
     pub log: String,
     pub errors: Vec<String>,
@@ -1144,8 +1144,8 @@ mod tests {
             ".meas tran t50 WHEN V(out)=0.5".into(),
         ]);
         assert!(m.errors.is_empty(), "{:?}", m.errors);
-        assert_eq!(m.values.len(), 2);
-        assert!(m.values[0].value.unwrap() > 1.3);
+        assert_eq!(m.measurements.len(), 2);
+        assert!(m.measurements[0].value.unwrap() > 1.3);
         assert!(m.log.contains("vmax: MAX(V(out))="));
         let csv = r.csv(&["V(out)".into()], 0).unwrap();
         assert!(csv.starts_with("time,V(out)\n"));

@@ -15,6 +15,7 @@
 
 pub mod config;
 pub mod diag;
+pub mod measure;
 pub mod ops;
 pub mod pipeline;
 pub mod plot;
