@@ -88,6 +88,10 @@ pub struct Engine {
     /// Global factor on all independent sources (`.tran startup`).
     pub src_scale: f64,
     pub uic_inductor_ics: Vec<(usize, f64)>,
+    /// Output-variable indices read quasi-statically by behavioral sources.
+    probe_idx: Vec<usize>,
+    probe_vals: Vec<f64>,
+    out_buf: Vec<f64>,
 }
 
 fn opt_f64(opts: &tspice_netlist::circuit::Options, key: &str, default: f64) -> f64 {
@@ -124,6 +128,8 @@ impl Engine {
             defw: opt_f64(o, "defw", 100e-6),
             defad: opt_f64(o, "defad", 0.0),
             defas: opt_f64(o, "defas", 0.0),
+            smallsig: false,
+            noise_an: false,
         };
         let mut res = ResistorGroup::default();
         let mut cap = CapacitorGroup::default();
@@ -447,6 +453,14 @@ impl Engine {
             .enumerate()
             .map(|(i, s)| (s.to_ascii_lowercase(), i))
             .collect();
+        // device output variables (quasi-static current probes)
+        let out_names: Vec<String> = {
+            let mut v = Vec::new();
+            for g in &groups {
+                g.outputs(&mut v);
+            }
+            v.into_iter().map(|o| o.name.to_ascii_lowercase()).collect()
+        };
         // Phase B
         let mut ma = MatrixAlloc {
             pb: PatternBuilder::new(n - 1),
@@ -454,6 +468,8 @@ impl Engine {
             nodes: &node_map,
             kinds: &ua.kinds,
             names: &ua.names,
+            outputs: &out_names,
+            probes: Vec::new(),
         };
         let mut node_diag = Vec::new();
         for i in 1..n {
@@ -467,6 +483,7 @@ impl Engine {
             g.alloc_matrix(&mut ma)?;
         }
         ichold.alloc_matrix(&mut ma)?;
+        let probe_idx = std::mem::take(&mut ma.probes);
         let pattern = Arc::new(ma.pb.build());
         let nnz = pattern.nnz();
         let mut lu = LuSolver::new(pattern.clone());
@@ -503,6 +520,9 @@ impl Engine {
             debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
             src_scale: 1.0,
             uic_inductor_ics,
+            probe_vals: vec![0.0; probe_idx.len()],
+            probe_idx,
+            out_buf: Vec::new(),
         })
     }
 
@@ -541,6 +561,16 @@ impl Engine {
     pub fn load(&mut self, ctl: &NewtonCtl, init: InitMode) -> u32 {
         self.mat.iter_mut().for_each(|v| *v = 0.0);
         self.rhs.iter_mut().for_each(|v| *v = 0.0);
+        if !self.probe_idx.is_empty() {
+            let mut buf = std::mem::take(&mut self.out_buf);
+            buf.clear();
+            self.eval_outputs(&mut buf);
+            for (k, &oi) in self.probe_idx.iter().enumerate() {
+                let v = buf.get(oi).copied().unwrap_or(0.0);
+                self.probe_vals[k] = if v.is_finite() { v } else { 0.0 };
+            }
+            self.out_buf = buf;
+        }
         let mut c = LoadCtx {
             mat: &mut self.mat,
             rhs: &mut self.rhs,
@@ -554,6 +584,7 @@ impl Engine {
             noncon: 0,
             use_ic: ctl.use_ic,
             uic: false,
+            probes: &self.probe_vals,
         };
         for g in self.groups.iter_mut() {
             g.load(&mut c);

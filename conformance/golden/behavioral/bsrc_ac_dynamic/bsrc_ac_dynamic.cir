@@ -1,0 +1,17 @@
+* Small-signal model of B-source time functions and smallsig()/noise()
+* tspice: tier=tolerance
+V1 in 0 0.5 AC 1
+B1 d 0 V=ddt(V(in))
+B2 i 0 V=idt(V(in))
+B3 dl 0 V=delay(V(in),0.1m)
+B4 ss 0 V=smallsig()*V(in)*3+1
+B5 nn 0 V=noise()*V(in)*5+2
+B6 tt 0 V=time*1e3+V(in)
+G1 0 g in 0 1m
+C1 g 0 1u
+Rg g 0 1k
+B7 gi 0 I=ddt(V(g))*1u+idt(V(g))*1k
+R7 gi 0 1
+.ac dec 5 10 100k
+.options numdgt=16 plotwinsize=0
+.end

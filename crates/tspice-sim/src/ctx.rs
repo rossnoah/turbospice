@@ -86,6 +86,11 @@ pub struct MatrixAlloc<'a> {
     pub nodes: &'a HashMap<String, usize>,
     pub kinds: &'a [UnknownKind],
     pub names: &'a [String],
+    /// Device output variables (lower-case names like `i(s1)`, `ib(q1)`)
+    /// that behavioral expressions may read quasi-statically.
+    pub outputs: &'a [String],
+    /// Output indices requested so far (each becomes a probe slot).
+    pub probes: Vec<usize>,
 }
 
 impl MatrixAlloc<'_> {
@@ -122,6 +127,18 @@ impl MatrixAlloc<'_> {
 
     pub fn branch_of(&self, dev: &str) -> Option<usize> {
         self.branches.get(&dev.to_ascii_lowercase()).copied()
+    }
+
+    /// Probe slot for a device current `f(dev)` that has no branch unknown
+    /// (quasi-static reference, LTspice "no instantaneous feedback").
+    pub fn probe_of(&mut self, f: &str, dev: &str) -> Option<usize> {
+        let want = format!("{}({})", f.to_ascii_lowercase(), dev.to_ascii_lowercase());
+        let oi = self.outputs.iter().position(|n| *n == want)?;
+        if let Some(p) = self.probes.iter().position(|&o| o == oi) {
+            return Some(p);
+        }
+        self.probes.push(oi);
+        Some(self.probes.len() - 1)
     }
 
     pub fn node_of(&self, name: &str) -> Option<usize> {
@@ -248,6 +265,10 @@ pub struct SimParams {
     pub defw: f64,
     pub defad: f64,
     pub defas: f64,
+    /// An `.ac` or `.noise` analysis is being done (B-source `smallsig()`).
+    pub smallsig: bool,
+    /// A `.noise` analysis is being done (B-source `noise()`).
+    pub noise_an: bool,
 }
 
 /// Context for a DC / transient load (Newton linearization).
@@ -270,6 +291,9 @@ pub struct LoadCtx<'a> {
     pub use_ic: bool,
     /// True for the very first transient load after a `uic` start.
     pub uic: bool,
+    /// Quasi-static device-current probes (values of the output variables
+    /// listed in [`MatrixAlloc::probes`] at the previous Newton iterate).
+    pub probes: &'a [f64],
 }
 
 impl LoadCtx<'_> {

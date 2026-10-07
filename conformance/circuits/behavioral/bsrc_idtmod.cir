@@ -1,0 +1,11 @@
+* B-source idtmod(x, ic, modulus, offset): o + ((ic + integral) mod m)
+* tspice: tier=tolerance signals=V(in),V(f)
+V2 in 0 SINE(1 0.5 1k)
+B2 z 0 V=idtmod(V(in)*2k, 0.1, 0.3, -0.1)
+B3 f 0 V=sin(2*pi*idtmod(V(in)*1k, 0, 1))
+.tran 0 2m 0 0.5u
+.options numdgt=16 plotwinsize=0
+.meas tran z1 find V(z) at=0.05m
+.meas tran z2 find V(z) at=0.42m
+.meas tran z3 find V(z) at=1.33m
+.end

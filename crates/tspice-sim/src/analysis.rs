@@ -12,11 +12,19 @@ use crate::{SimError, SimOptions};
 
 pub fn run(ckt: &FlatCircuit, an: &Analysis, opts: &SimOptions) -> Result<Dataset, SimError> {
     let mut eng = Engine::new(ckt)?;
+    set_analysis_flags(&mut eng, an);
     let mut ds = run_analysis(ckt, &mut eng, an, opts)?;
     for w in &eng.warnings {
         ds.meta.push(("Warning".into(), w.clone()));
     }
     Ok(ds)
+}
+
+/// B-source `smallsig()` / `noise()` follow the analysis being run (its
+/// operating point included; oracle).
+pub fn set_analysis_flags(eng: &mut Engine, an: &Analysis) {
+    eng.p.smallsig = matches!(an, Analysis::Ac { .. } | Analysis::Noise { .. });
+    eng.p.noise_an = matches!(an, Analysis::Noise { .. });
 }
 
 fn run_analysis(
@@ -129,6 +137,9 @@ fn op(ckt: &FlatCircuit, eng: &mut Engine) -> Result<Dataset, SimError> {
 /// Operating point dataset for the OP preceding another analysis (`.op.raw`).
 pub fn op_dataset(ckt: &FlatCircuit) -> Result<Dataset, SimError> {
     let mut eng = Engine::new(ckt)?;
+    if let Some(an) = ckt.analyses.first() {
+        set_analysis_flags(&mut eng, an);
+    }
     if matches!(
         ckt.analyses.first(),
         Some(Analysis::Tran { startup: true, .. })
