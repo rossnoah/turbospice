@@ -17,7 +17,6 @@ import {
   Pin,
   Plug,
   Repeat2,
-
   Tag,
   TextCursor,
   Thermometer,

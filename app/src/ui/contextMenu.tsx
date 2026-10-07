@@ -163,7 +163,7 @@ function resolve(it: ContextItem, ctx: Context | undefined): Resolved | null {
     const st = iconStyle(it.iconCommand ?? "");
     return {
       label: it.label,
-      icon: it.icon,
+      icon: it.icon ?? (it.iconCommand ? getCommand(it.iconCommand)?.icon : undefined),
       color: st.color,
       fill: st.fill,
       shortcut: it.shortcut ?? "",
@@ -176,7 +176,7 @@ function resolve(it: ContextItem, ctx: Context | undefined): Resolved | null {
   }
   if (isSub(it)) {
     const st = iconStyle(it.iconCommand ?? "");
-    return { label: it.submenu, icon: it.icon, color: st.color, fill: st.fill, shortcut: "", enabled: true, checked: false, bold: false };
+    return { label: it.submenu, icon: it.icon ?? (it.iconCommand ? getCommand(it.iconCommand)?.icon : undefined), color: st.color, fill: st.fill, shortcut: "", enabled: true, checked: false, bold: false };
   }
   return null;
 }

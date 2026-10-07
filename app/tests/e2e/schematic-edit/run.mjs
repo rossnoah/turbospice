@@ -149,6 +149,11 @@ class Fail extends Error {}
 const expect = (cond, msg) => {
   if (!cond) throw new Fail(msg);
 };
+/** Every item of every open menu level shows an icon (REQUIREMENTS 1). */
+const allIcons = async (where) => {
+  const bare = await page.$$eval(".ts-cm .ts-cm-item", (els) => els.filter((e) => e.querySelector(".ts-cm-noicon")).map((e) => e.textContent));
+  expect(bare.length === 0, `${where}: items without an icon: ${bare}`);
+};
 const eq = (a, b, msg) => expect(JSON.stringify(a) === JSON.stringify(b), `${msg}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
 
 test("empty-menu: right-click on empty space shows the schematic menu", async () => {
@@ -164,6 +169,7 @@ test("empty-menu: right-click on empty space shows the schematic menu", async ()
   await page.waitForSelector(".ts-cm[data-depth='1']");
   const sub = await page.$$eval(".ts-cm[data-depth='1'] .ts-cm-label", (els) => els.map((e) => e.textContent));
   for (const l of ["Wire", "Component…", "Ground", "Net Label…", "SPICE Directive…", "Comment Text…"]) expect(sub.includes(l), `Place ▸ missing ${l}`);
+  await allIcons("empty-space menu and Place ▸");
   // Keyboard navigation: Down moves, Escape closes.
   await press("ArrowDown");
   expect((await page.$$(".ts-cm-item.active")).length > 0, "keyboard focus in the menu");
@@ -183,6 +189,7 @@ test("wire-menu: right-click on a wire, Delete Net undoes in one step", async ()
   for (const l of ["Highlight Net", "Label Net…", "Set as Probe Reference", "Place .op Data Label", "Delete Net"]) expect(labels.includes(l), `missing "${l}" in ${labels}`);
   const bold = await page.$$eval(".ts-cm-item.bold .ts-cm-label", (els) => els.map((e) => e.textContent));
   eq(bold, ["Highlight Net"], "default item");
+  await allIcons("wire menu");
   await shot("menu-wire.png");
   await page.locator(".ts-cm-item", { hasText: "Delete Net" }).click();
   await sleep(200);
@@ -212,6 +219,7 @@ test("part-menu: right-click edits like LTspice; Shift+right-click (or the setti
   expect(labels.some((l) => l.startsWith("Copy Name")), "Copy Name");
   const bold = await page.$$eval(".ts-cm-item.bold .ts-cm-label", (els) => els.map((e) => e.textContent));
   eq(bold, ["Edit Properties…"], "bold default");
+  await allIcons("part menu");
   const keys = await page.$$eval(".ts-cm[data-depth='0'] .ts-cm-key", (els) => els.map((e) => e.textContent));
   expect(keys.length >= 4, `shortcuts shown (${keys})`);
   const icons = await page.$$eval(".ts-cm[data-depth='0'] .ts-cm-ic", (els) => els.map((e) => getComputedStyle(e).color));

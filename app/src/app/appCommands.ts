@@ -22,6 +22,7 @@ import {
   Rows2,
   Save,
   ScrollText,
+  Search,
   Settings,
   Square,
   SquareStack,
@@ -105,6 +106,7 @@ export function appCommands(): CommandDef[] {
       title: "Find…",
       category: "Edit",
       context: "global",
+      icon: Search,
       run: () => {
         const d = workspace.activeDoc();
         if (d instanceof NetlistController) d.find();
