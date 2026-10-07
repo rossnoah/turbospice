@@ -4,7 +4,7 @@
  * expanded listing and stepped `.meas` plots. Registered with the app
  * commands; descriptions feed the ribbon tooltips.
  */
-import { ChartLine, CircleAlert, Eraser, FileInput, FilePen, FileText, ListChecks, ListTree, Pause, RefreshCw } from "lucide-react";
+import { ChartLine, CircleAlert, Eraser, FileInput, FilePen, FileText, GitCompareArrows, ListChecks, ListTree, Pause, RefreshCw } from "lucide-react";
 import type { CommandDef } from "../commands/registry";
 import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
@@ -13,6 +13,7 @@ import {
   canPause,
   canStop,
   clearWaveforms,
+  compareWithLtspice,
   editAsNetlist,
   measFor,
   makeSelectedAnalysisActive,
@@ -59,6 +60,16 @@ export function simCommands(): CommandDef[] {
       keywords: "reset t=0 history marching",
       enabled: canStop,
       run: clearWaveforms,
+    },
+    {
+      id: "sim.compare",
+      title: "Compare with LTspice",
+      category: "Simulate",
+      context: "global",
+      icon: GitCompareArrows,
+      keywords: "ltspice oracle a/b difference overlay check",
+      enabled: () => !canStop() && (circuitDoc() || readOnlyNetlist()),
+      run: () => void compareWithLtspice(),
     },
     {
       id: "sim.makeActive",

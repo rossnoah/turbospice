@@ -10,6 +10,7 @@
  * stays available behind "Compare with LTspice" in Settings › Simulator.
  */
 import { basename, bridge, dirname, withExt } from "../bridge";
+import type { SimResultHandle } from "../bridge/types";
 import {
   expandedListing,
   netlistSchematic,
@@ -22,7 +23,7 @@ import {
   type RunDiagnostic,
   type SessionRunResult,
 } from "../bridge/engine";
-import type { AnalysisKind, WaveDataset } from "../model/wave";
+import { REF_SUFFIX, type AnalysisKind, type WaveDataset } from "../model/wave";
 import type { TextItem } from "../model/schematic";
 import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
@@ -44,6 +45,7 @@ import { WaveformController } from "../waveform";
 import { LiveDataset } from "../waveform/live";
 import type { DocController } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
+import { compareDatasets, isReference, type Comparison } from "./compare";
 import { openPath, saveDoc } from "./documents";
 import { showBottomTab } from "./layout/panelLayout";
 import { clearLint, gotoNextMark, setLintDiagnostics } from "./netlistLint";
@@ -440,7 +442,15 @@ async function finishRun(src: DocController, path: string, res: SessionRunResult
     const hint = message ? runHint(errDiag?.code ?? "", message) : undefined;
     const actions: ToastAction[] = [{ label: "Show log", run: () => showBottomTab("log") }];
     if (src instanceof SchematicController && diags.length) actions.unshift({ label: "Problems", run: () => showBottomTab("problems") });
-    if (message && /encrypt/i.test(message) && settings.get().simulator.command.trim()) actions.unshift({ label: "Run with LTspice", run: () => void runExternal(src) });
+    // Only LTspice can run these: encrypted models and .fra (not in the built-in engine yet).
+    const fra = res.diagnostics.some((d) => /\.fra\b.*not supported/i.test(d.message));
+    const ltOnly = fra || (!!message && /encrypt/i.test(message));
+    if (ltOnly) actions.unshift(settings.get().simulator.command.trim() ? { label: "Run with LTspice", run: () => void runExternal(src) } : { label: "Set up LTspice…", run: () => void openSettings("simulator") });
+    if (fra) {
+      notify(`${basename(path)}: the built-in simulator doesn't run .fra (frequency response analysis) yet. LTspice can run it.`, "warn", 10000, actions);
+      showBottomTab("log");
+      return;
+    }
     notify(`Simulation ${res.status === "unsupported" ? "not supported" : "failed"}${message ? `: ${message}` : ""}${hint ? ` · ${hint}` : ""}`, "error", 8000, actions);
     // Problems for schematics, the log for netlists, in the bottom panel (no stolen tab).
     showBottomTab(src instanceof SchematicController && diags.length ? "problems" : "log");
@@ -482,45 +492,165 @@ export function nextProblem(backwards = false): boolean {
   return false;
 }
 
-/** A/B comparison: shell out to the configured external simulator (e.g. LTspice). */
-async function runExternal(src: DocController): Promise<void> {
+/** The external simulator's (LTspice's) results; only for the run that also shows them. */
+interface ExternalRun {
+  res: SimResultHandle;
+  path: string;
+}
+
+/**
+ * Run the configured external simulator (LTspice) on `src`. With `outDir`
+ * its outputs go there and ours stay where they are. Returns null when it
+ * couldn't start or failed (the user has been told).
+ */
+async function externalRun(src: DocController, outDir: string | null): Promise<ExternalRun | null> {
   const sim = settings.get().simulator;
   if (!sim.command.trim()) {
-    openSettings("simulator");
-    return;
+    notify("Set the LTspice command in Settings › Simulator first.", "warn", 6000, [{ label: "Settings", run: () => void openSettings("simulator") }]);
+    return null;
   }
   if (!src.path || src.isDirty()) {
-    if (!(await saveDoc(src))) return;
+    if (!(await saveDoc(src))) return null;
   }
   const path = src.path!;
   const startedAt = Date.now();
   externalRunning = true;
-  setRun(path, { running: true, source: path, startedAt, progress: null, last: null, paused: false, kind: firstKind(src) });
-  let res;
+  const prevLast = runs.get(path)?.last ?? null;
+  setRun(path, { running: true, source: path, startedAt, progress: null, last: outDir ? prevLast : null, paused: false, kind: firstKind(src) });
+  let res: SimResultHandle;
   try {
-    res = await bridge.runSimulation(path, sim);
+    res = await bridge.runSimulation(path, sim, { outDir });
   } catch (e) {
     externalRunning = false;
-    setRun(path, { running: false });
-    notify(`Simulation failed to start: ${e instanceof Error ? e.message : String(e)}`, "error");
-    return;
+    setRun(path, { running: false, last: outDir ? prevLast : null });
+    notify(`${basename(sim.command)} failed to start: ${e instanceof Error ? e.message : String(e)}`, "error");
+    return null;
   }
   externalRunning = false;
-  setRun(path, { running: false, progress: null, last: { ok: res.ok, elapsedMs: res.elapsedMs, engine: "external" } });
-  if (res.log) {
+  setRun(path, { running: false, progress: null, last: outDir ? prevLast : { ok: res.ok, elapsedMs: res.elapsedMs, engine: "external" } });
+  if (res.log && !outDir) {
     logs.set(path, res.log);
     logsChanged.emit();
   }
-  if (src instanceof SchematicController) src.setRunDiagnostics([]);
   const rawPath = res.rawPath ?? res.opRawPath;
   if (!res.ok || !rawPath) {
     const tail = (res.log || res.stderr || res.stdout || "").trim().split("\n").slice(-4).join("\n");
-    notify(`External simulation failed${res.exitCode !== null ? ` (exit ${res.exitCode})` : ""}${tail ? `: ${tail}` : ""}`, "error");
-    if (res.log) showBottomTab("log");
+    notify(`${basename(sim.command)} failed${res.exitCode !== null ? ` (exit ${res.exitCode})` : ""}${tail ? `: ${tail}` : ""}`, "error", 8000);
+    if (res.log && !outDir) showBottomTab("log");
+    return null;
+  }
+  return { res, path };
+}
+
+/** Run with the external simulator (LTspice) and show its results as our own. */
+async function runExternal(src: DocController): Promise<void> {
+  const r = await externalRun(src, null);
+  if (!r) return;
+  if (src instanceof SchematicController) src.setRunDiagnostics([]);
+  await showResults(src, (r.res.rawPath ?? r.res.opRawPath)!, r.res.opRawPath);
+  // .fra Bode data: one file per analyzer.
+  for (const p of r.res.extraRawPaths ?? []) {
+    const doc = await openPath(p).catch(() => null);
+    if (!doc) notify(`Couldn't open ${basename(p)}`, "warn");
+  }
+  notify(`${basename(r.path)} simulated by ${basename(settings.get().simulator.command)} in ${(r.res.elapsedMs / 1000).toFixed(2)} s`, "success", 2500);
+}
+
+/** Last Compare with LTspice result per source path. */
+export interface CompareResult extends Comparison {
+  source: string;
+  ltspiceRaw: string;
+  at: number;
+}
+const comparisons = new Map<string, CompareResult>();
+export const compareChanged = new Emitter();
+
+export function comparisonFor(doc: DocController | null): CompareResult | null {
+  const p = sourcePathOf(doc);
+  return (p && comparisons.get(p)) || [...comparisons.values()].at(-1) || null;
+}
+
+const COMPARE_DIR = "ltspice-compare";
+
+/**
+ * Compare with LTspice: run the built-in engine, then LTspice into a
+ * separate `ltspice-compare/` folder (stale outputs there are removed first),
+ * overlay its vectors dashed on our plot and list the largest differences.
+ */
+export async function compareWithLtspice(doc: DocController | null = workspace.activeDoc()): Promise<void> {
+  const src = await resolveSource(doc);
+  if (!src) {
+    notify("Open a schematic or netlist to compare.", "warn");
     return;
   }
-  await showResults(src, rawPath, res.opRawPath);
-  notify(`${basename(path)} simulated by ${basename(sim.command)} in ${(res.elapsedMs / 1000).toFixed(2)} s`, "success", 2500);
+  if (!settings.get().simulator.command.trim()) {
+    notify("Compare with LTspice needs the LTspice command (Settings › Simulator).", "warn", 6000, [{ label: "Settings", run: () => void openSettings("simulator") }]);
+    return;
+  }
+  if (anyRunning()) {
+    notify("Wait for the running simulation to finish (or stop it) first.", "warn");
+    return;
+  }
+  await runSession(src);
+  const path = src.path;
+  if (!path || !runs.get(path)?.last?.ok) return;
+  const ours = workspace.docs.get(waveOf.get(src.id) ?? "");
+  if (!(ours instanceof WaveformController)) {
+    notify("Compare with LTspice works on plotted results (not .op/.tf tables).", "warn");
+    return;
+  }
+  notify(`Running ${basename(settings.get().simulator.command)} for comparison…`, "info", 2000);
+  const r = await externalRun(src, `${dirname(path)}/${COMPARE_DIR}`);
+  if (!r) return;
+  const rawPath = r.res.rawPath ?? r.res.opRawPath!;
+  let theirs: WaveDataset;
+  try {
+    theirs = await bridge.openWaveform(rawPath);
+  } catch (e) {
+    notify(`Couldn't read LTspice's results: ${e instanceof Error ? e.message : String(e)}`, "error");
+    return;
+  }
+  let c: Comparison;
+  try {
+    c = compareDatasets(ours.ds, theirs);
+  } catch (e) {
+    notify(`Can't compare: ${e instanceof Error ? e.message : String(e)}`, "warn");
+    return;
+  }
+  // Each plotted trace gets its dashed LTspice twin in the same pane.
+  const plotted = ours.state.panes.map((p) => p.traces.map((t) => t.name).filter((n) => !isReference(n)));
+  ours.setDataset(c.ds);
+  plotted.forEach((names, i) => {
+    const refs = names.map((n) => `${n}${REF_SUFFIX}`).filter((n) => c.ds.variables.some((v) => v.name.toLowerCase() === n.toLowerCase()));
+    if (refs.length) ours.addTraces(refs, i);
+  });
+  comparisons.set(path, { ...c, source: path, ltspiceRaw: rawPath, at: Date.now() });
+  compareChanged.emit();
+  showBottomTab("compare");
+  const worst = c.rows[0];
+  notify(
+    worst ? `Compared with LTspice: largest difference ${formatPct(worst.rel)} in ${worst.name}` : "Compared with LTspice: no vectors in common",
+    worst && worst.rel > 0.01 ? "warn" : "success",
+    5000,
+    [{ label: "Details", run: () => showBottomTab("compare") }],
+  );
+}
+
+export function formatPct(rel: number): string {
+  if (!Number.isFinite(rel)) return "∞";
+  const p = rel * 100;
+  return p >= 10 ? `${p.toFixed(0)}%` : p >= 0.01 ? `${p.toPrecision(2)}%` : p === 0 ? "0%" : `${p.toExponential(1)}%`;
+}
+
+/** Add a vector and its LTspice twin to the comparison's plot. */
+export function plotComparison(name: string): void {
+  const c = [...comparisons.values()].find((x) => x.rows.some((r) => r.name === name));
+  if (!c) return;
+  const src = workspace.findByPath(c.source);
+  const wave = src && workspace.docs.get(waveOf.get(src.id) ?? "");
+  if (!(wave instanceof WaveformController)) return;
+  wave.addTraces([name, `${name}${REF_SUFFIX}`]);
+  workspace.activate(wave.id);
 }
 
 async function showResults(src: DocController, rawPath: string, opRawPath: string | null, cut?: number): Promise<void> {

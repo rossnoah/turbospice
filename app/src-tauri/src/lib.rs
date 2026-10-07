@@ -225,31 +225,59 @@ struct SimResult {
     log_path: Option<String>,
     log: Option<String>,
     elapsed_ms: u128,
+    extra_raw_paths: Vec<String>,
 }
 
-fn existing(p: PathBuf) -> Option<String> {
-    p.exists().then(|| p.to_string_lossy().into_owned())
-}
-
-/// Run a simulation by shelling out to an external simulator command.
-/// TEMPORARY until tspice-sim/tspice-session provide in-process jobs.
+/// Run a simulation by shelling out to an external simulator command
+/// (LTspice, for "Compare with LTspice" and what only it can run).
 #[tauri::command]
 async fn run_simulation(
     state: State<'_, AppState>,
     path: String,
     command: String,
     args: Vec<String>,
+    out_dir: Option<String>,
 ) -> Result<SimResult, String> {
     if command.trim().is_empty() {
         return Err("No simulator command configured (Settings → Simulator).".into());
     }
     let input = PathBuf::from(&path);
-    let raw = input.with_extension("raw");
     let started = Instant::now();
-    // Remove stale results so we never show a previous run's data.
-    let _ = std::fs::remove_file(&raw);
-    let child = Command::new(&command)
-        .args(&args)
+    // Remove stale results so we never show a previous run's data; with an
+    // output folder (Compare with LTspice) our own results are kept aside.
+    let ext = tspice_app_core::external::ExternalArgs { path: path.clone(), out_dir };
+    tspice_app_core::external::prepare(&ext)?;
+    let res = run_external(&state, &input, &command, &args).await;
+    let outs = tspice_app_core::external::collect(&ext)?;
+    let output = res?;
+    let log = outs
+        .log_path
+        .as_ref()
+        .and_then(|p| std::fs::read(p).ok())
+        .map(|b| tspice_app_core::decode_log(&b));
+    Ok(SimResult {
+        ok: output.status.success() && outs.raw_path.is_some(),
+        exit_code: output.status.code(),
+        stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
+        stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+        raw_path: outs.raw_path,
+        op_raw_path: outs.op_raw_path,
+        log_path: outs.log_path,
+        log,
+        elapsed_ms: started.elapsed().as_millis(),
+        extra_raw_paths: outs.extra_raw_paths,
+    })
+}
+
+async fn run_external(
+    state: &State<'_, AppState>,
+    input: &Path,
+    command: &str,
+    args: &[String],
+) -> Result<std::process::Output, String> {
+    let path = input.to_string_lossy().into_owned();
+    let child = Command::new(command)
+        .args(args)
         .arg(&path)
         .current_dir(input.parent().unwrap_or(Path::new(".")))
         .stdout(Stdio::piped())
@@ -279,21 +307,7 @@ async fn run_simulation(
         .await
         .ok();
     };
-    let log_path = input.with_extension("log");
-    let log = std::fs::read(&log_path)
-        .ok()
-        .map(|b| tspice_app_core::decode_log(&b));
-    Ok(SimResult {
-        ok: output.status.success() && raw.exists(),
-        exit_code: output.status.code(),
-        stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
-        stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
-        raw_path: existing(raw),
-        op_raw_path: existing(input.with_extension("op.raw")),
-        log_path: existing(log_path),
-        log,
-        elapsed_ms: started.elapsed().as_millis(),
-    })
+    Ok(output)
 }
 
 #[tauri::command]

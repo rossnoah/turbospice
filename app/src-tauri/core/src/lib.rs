@@ -23,6 +23,7 @@ use tspice_schematic::{
 };
 
 mod cmpdb;
+pub mod external;
 mod sim;
 mod symindex;
 
@@ -75,6 +76,8 @@ pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
         "sim_listing" => to_json(sim::expanded_listing(parse(args)?)?),
         "sim_live" => to_json(sim::live(parse(args)?)?),
         "sim_stop" => to_json(sim::stop(parse_or_default(args)?)),
+        "external_prepare" => to_json(external::prepare(&parse(args)?)?),
+        "external_collect" => to_json(external::collect(&parse(args)?)?),
         "meas_run" => to_json(sim::meas_run(parse(args)?)?),
         "schematic_open" => to_json(schematic_open(parse(args)?)?),
         "schematic_parse" => {

@@ -304,3 +304,26 @@
   font-family: var(--font-mono);
   color: var(--sch-directive);
 }
+
+/* Save/Load state rows (.tran and .fra) */
+.an-staterows {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.an-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.an-state .ts-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.an-state .ts-input:disabled {
+  opacity: 0.55;
+}

@@ -2,6 +2,7 @@
 export const SIM_DESCRIPTIONS: Record<string, string> = {
   "sim.pause": "Pause the running simulation at its current point, or continue it. Run does the same while simulating.",
   "sim.clearWaveforms": "Forget the waveform history so far; the traces carry on from the current point.",
+  "sim.compare": "Run with the built-in engine and with LTspice (into an ltspice-compare folder), overlay LTspice's traces dashed and list the largest differences.",
   "sim.makeActive": "Keep the selected analysis and comment out the others with ;.",
   "sim.nextProblem": "Jump to the next problem the last run found in this netlist (F8).",
   "sim.prevProblem": "Jump to the previous problem in this netlist (Shift+F8).",

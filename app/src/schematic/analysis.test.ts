@@ -10,7 +10,12 @@ import {
   parseSpiceNumber,
   parseStep,
   sweepValues,
+  getOption,
+  hasFlag,
+  setFlag,
+  setOption,
   type DcAnalysis,
+  type FraAnalysis,
   type TranAnalysis,
 } from "./analysis";
 
@@ -123,9 +128,27 @@ describe("parseAnalysis / formatAnalysis", () => {
     ".op foo",
     ".step param R 1 2 1",
     "R1 a b 1k",
-    ".fra",
+    ".fra foo=1",
+    ".fra 1m",
   ])("rejects %j", (line) => {
     expect(parseAnalysis(line)).toBeNull();
+  });
+
+  it("parses .fra keyword arguments verbatim", () => {
+    for (const l of [".fra", ".fra Tstop=10m", ".FRA Tstart=1m dTmax=10n uic savestate=a.state savestatetime=2m", ".fra loadstate startup"]) {
+      expect(formatAnalysis(parseAnalysis(l)!)).toBe(l);
+    }
+    const a = parseAnalysis(".fra Tstop=10m uic") as FraAnalysis;
+    expect(getOption(a.tokens, "tstop")).toBe("10m");
+    expect(getOption(a.tokens, "tstart")).toBeUndefined();
+    expect(hasFlag(a.tokens, "UIC")).toBe(true);
+    let t = setOption(a.tokens, "tstop", "20m");
+    t = setOption(t, "dTmax", "1u");
+    t = setFlag(t, "uic", false);
+    t = setOption(t, "savestate", "");
+    expect(formatAnalysis({ ...a, tokens: t })).toBe(".fra Tstop=20m dTmax=1u savestate");
+    expect(formatAnalysis({ ...a, tokens: setOption(t, "tstop", undefined) })).toBe(".fra dTmax=1u savestate");
+    expect(formatAnalysis(defaultAnalysis("fra"))).toBe(".fra");
   });
 
   it("knows the kind of unparseable lines", () => {

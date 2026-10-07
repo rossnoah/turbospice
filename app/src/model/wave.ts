@@ -8,6 +8,9 @@ export type AnalysisKind = "op" | "tran" | "ac" | "dc" | "noise" | "tf";
 
 export type VarKind = "time" | "frequency" | "voltage" | "device_current" | "current" | "other";
 
+/** Suffix of reference vectors added by "Compare with LTspice" (drawn dashed). */
+export const REF_SUFFIX = " [LTspice]";
+
 export interface WaveVariable {
   /** LTspice naming: `time`, `frequency`, `V(out)`, `I(R1)`, `Ix(u1:out)`. */
   name: string;

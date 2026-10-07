@@ -207,6 +207,7 @@ export function appCommands(): CommandDef[] {
     { id: "view.panelNetlist", title: "Show Live Netlist Panel", category: "View", context: "global", icon: FileCode2, run: () => showBottomTab("netlist") },
     { id: "view.panelMeas", title: "Show Measurements Panel", category: "View", context: "global", icon: Ruler, keywords: ".meas results", run: () => showBottomTab("measurements") },
     { id: "view.panelOp", title: "Show Operating Point Panel", category: "View", context: "global", icon: Gauge, keywords: ".op bias dc", run: () => showBottomTab("op") },
+    { id: "view.panelCompare", title: "Show Comparison Panel", category: "View", context: "global", icon: Columns2, keywords: "compare ltspice difference", run: () => showBottomTab("compare") },
     { id: "view.resetLayout", title: "Reset Panel Layout", category: "View", context: "global", icon: LayoutDashboard, run: resetLayout },
     {
       id: "view.statusbar",

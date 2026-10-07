@@ -9,7 +9,7 @@ import { Store } from "../../util/store";
 
 /** Bottom panel tab id (any registered bottom panel; these are built in). */
 export type BottomTab = string;
-export const BOTTOM_TABS: BottomTab[] = ["problems", "log", "netlist", "measurements", "op"];
+export const BOTTOM_TABS: BottomTab[] = ["problems", "log", "netlist", "measurements", "op", "compare"];
 export type DockId = "left" | "right" | "bottom";
 
 export interface DockState {

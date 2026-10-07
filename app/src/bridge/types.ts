@@ -52,6 +52,13 @@ export interface SimResultHandle {
   logPath: string | null;
   log: string | null;
   elapsedMs: number;
+  /** Other results the run wrote, e.g. `.fra` Bode data (`<stem>.fra_1.raw`). */
+  extraRawPaths?: string[];
+}
+
+export interface ExternalRunOptions {
+  /** Put the outputs in this folder instead of next to the input (our own results stay). */
+  outDir?: string | null;
 }
 
 export interface DefaultPaths {
@@ -84,6 +91,6 @@ export interface EngineBridge {
   /** Open a `.raw` file as a dataset (binary transfer). */
   openWaveform(path: string): Promise<WaveDataset>;
   /** Run the simulation for a schematic or netlist on disk. */
-  runSimulation(path: string, sim: SimulatorConfig): Promise<SimResultHandle>;
+  runSimulation(path: string, sim: SimulatorConfig, opts?: ExternalRunOptions): Promise<SimResultHandle>;
   stopSimulation(): Promise<boolean>;
 }

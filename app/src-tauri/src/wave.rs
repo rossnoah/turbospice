@@ -54,7 +54,7 @@ fn kind_name(k: VarKind) -> &'static str {
         // The viewer treats subcircuit port currents like device currents.
         VarKind::DeviceCurrent | VarKind::SubcktCurrent => "device_current",
         VarKind::Current => "current",
-        VarKind::Other | VarKind::Param | VarKind::Temperature => "other",
+        VarKind::Other | VarKind::Param | VarKind::Temperature | VarKind::Gain => "other",
     }
 }
 

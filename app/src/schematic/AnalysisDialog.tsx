@@ -1,5 +1,5 @@
 /**
- * Configure Analysis dialog (tabs for .tran/.ac/.dc/.noise/.tf/.op) and the
+ * Configure Analysis dialog (tabs for .tran/.ac/.dc/.noise/.tf/.op/.fra) and the
  * .step helper. Both keep their fields and the directive text in two-way sync:
  * editing a field rewrites the text, editing the text re-parses into the
  * fields (when it parses; otherwise the text is kept and flagged).
@@ -14,9 +14,13 @@ import {
   formatAnalysis,
   formatStep,
   frequencyValues,
+  getOption,
+  hasFlag,
   isValueLike,
   parseAnalysis,
   parseStep,
+  setFlag,
+  setOption,
   stepValues,
   sweepValues,
   type AcAnalysis,
@@ -24,6 +28,7 @@ import {
   type AnalysisKind,
   type DcAnalysis,
   type DcSweep,
+  type FraAnalysis,
   type NoiseAnalysis,
   type StepCommand,
   type StepTarget,
@@ -292,6 +297,11 @@ const TABS: { kind: AnalysisKind; label: string; blurb: string }[] = [
   { kind: "noise", label: "Noise", blurb: "Noise density at an output across frequency, also referred back to an input source." },
   { kind: "tf", label: "DC Transfer", blurb: "Small-signal DC gain from a source to an output, with input and output resistance." },
   { kind: "op", label: "DC op pnt", blurb: "Solves the DC bias point once, with capacitors open and inductors shorted. It has no settings." },
+  {
+    kind: "fra",
+    label: "FRA",
+    blurb: "Frequency response analysis: a transient run in which each FRA device (@) injects sine stimuli and measures loop gain or impedance. Every setting is optional; the run ends when all analyzers finish.",
+  },
 ];
 
 const FLAG_LABELS: { flag: TranFlag; label: string; hint: string }[] = [
@@ -318,6 +328,7 @@ function initialModels(ctx: AnalysisCtx, parsed: Analysis | null): Models {
     noise: defaultAnalysis("noise", ctx),
     tf: defaultAnalysis("tf", ctx),
     op: defaultAnalysis("op", ctx),
+    fra: defaultAnalysis("fra", ctx),
   } as Models;
   // Tabs start from earlier analyses that were commented out (`;.ac ...`).
   for (const s of ctx.seeds ?? []) {
@@ -400,7 +411,7 @@ function ConfigureAnalysisBody({ initial, ctx, close }: { initial: string; ctx: 
       onClose={() => close(null)}
       onSubmit={submit}
       width={680}
-      footer={<Footer onCancel={() => close(null)} onOk={submit} hint={`${MOD}1–6 switch tabs · Enter accepts`} textMode={{ on: textMode, toggle: toggleText }} />}
+      footer={<Footer onCancel={() => close(null)} onOk={submit} hint={`${MOD}1–${TABS.length} switch tabs · Enter accepts`} textMode={{ on: textMode, toggle: toggleText }} />}
     >
       {textMode ? (
         <TextModeEditor label="Directive text" value={text} onChange={setText} />
@@ -422,6 +433,7 @@ function ConfigureAnalysisBody({ initial, ctx, close }: { initial: string; ctx: 
           {tab === "noise" && <NoisePanel a={models.noise} set={update} id={id} />}
           {tab === "tf" && <TfPanel a={models.tf} set={update} id={id} />}
           {tab === "op" && <OpPanel />}
+          {tab === "fra" && <FraPanel a={models.fra} set={update} />}
         </div>
         <DirectiveLine label="Directive" value={text} bad={bad} onChange={editText} />
       </div>
@@ -455,11 +467,84 @@ function TranPanel({ a, set, showTstep }: { a: TranAnalysis; set: (a: TranAnalys
           </label>
         ))}
       </div>
-      {a.extra.length > 0 && (
+      <StateRows tokens={a.extra} set={(extra) => set({ ...a, extra })} />
+      {otherExtra(a.extra).length > 0 && (
         <p className="an-note">
-          Also kept from the directive: <code>{a.extra.join(" ")}</code>
+          Also kept from the directive: <code>{otherExtra(a.extra).join(" ")}</code>
         </p>
       )}
+    </>
+  );
+}
+
+const STATE_KEYS = ["savestate", "loadstate", "savestatetime"];
+const otherExtra = (extra: string[]) => extra.filter((t) => !STATE_KEYS.includes((t.split("=")[0] ?? "").toLowerCase()));
+
+/** An optional file name for `savestate[=file]` / `loadstate[=file]`: a checkbox plus a name. */
+function StateFileRow({ label, hint, value, onChange }: { label: string; hint: string; value: string | undefined; onChange: (v: string | undefined) => void }) {
+  return (
+    <Row label={label} hint={hint}>
+      <span className="an-state">
+        <input type="checkbox" aria-label={label} checked={value !== undefined} onChange={(e) => onChange(e.target.checked ? "" : undefined)} />
+        <input
+          className="ts-input mono"
+          aria-label={`${label} file`}
+          placeholder="<schematic>.state"
+          value={value ?? ""}
+          disabled={value === undefined}
+          spellCheck={false}
+          onChange={(e) => onChange(e.target.value.trim())}
+        />
+      </span>
+    </Row>
+  );
+}
+
+/** `.savestate`/`.loadstate` keywords on a .tran or .fra line. */
+function StateRows({ tokens, set }: { tokens: string[]; set: (t: string[]) => void }) {
+  const save = getOption(tokens, "savestate");
+  return (
+    <div className="an-staterows">
+      <StateFileRow label="Save state" hint="Write the circuit state to a file when the run ends (or at the time below)." value={save} onChange={(v) => set(setOption(v === undefined ? setOption(tokens, "savestatetime", undefined) : tokens, "savestate", v))} />
+      {save !== undefined && (
+        <NumRow label="Save state at" hint="Optional time; otherwise the final state is saved." value={getOption(tokens, "savestatetime")} required={false} placeholder="end" onChange={(v) => set(setOption(tokens, "savestatetime", v.trim() ? v : undefined))} />
+      )}
+      <StateFileRow label="Load state" hint="Start from a saved state instead of solving the operating point." value={getOption(tokens, "loadstate")} onChange={(v) => set(setOption(tokens, "loadstate", v))} />
+    </div>
+  );
+}
+
+const FRA_TIMES: { key: string; spell: string; label: string; hint: string; placeholder: string }[] = [
+  { key: "tstop", spell: "Tstop", label: "Stop time", hint: "Optional early end (for debugging); by default the run stops when every analyzer is done.", placeholder: "auto" },
+  { key: "tstart", spell: "Tstart", label: "Start saving data at", hint: "Optional. Earlier waveform data isn't saved.", placeholder: "0" },
+  { key: "dtmax", spell: "dTmax", label: "Maximum timestep", hint: "Optional. Caps the internal step size.", placeholder: "auto" },
+  { key: "tstep", spell: "Tstep", label: "Print step", hint: "Optional initial step guess; it has little effect.", placeholder: "0" },
+];
+
+const FRA_FLAG_LABELS: { flag: string; label: string }[] = [
+  { flag: "startup", label: "Ramp external supplies up from 0 V" },
+  { flag: "uic", label: "Skip the initial operating point solve" },
+  { flag: "convreport", label: "Log a convergence report (slower)" },
+];
+
+function FraPanel({ a, set }: { a: FraAnalysis; set: (a: FraAnalysis) => void }) {
+  const tok = (tokens: string[]) => set({ ...a, tokens });
+  return (
+    <>
+      {FRA_TIMES.map((f) => (
+        <NumRow key={f.key} label={f.label} hint={f.hint} value={getOption(a.tokens, f.key)} required={false} placeholder={f.placeholder} onChange={(v) => tok(setOption(a.tokens, f.key, v.trim() ? v : undefined, f.spell))} />
+      ))}
+      <div className="an-checks">
+        {FRA_FLAG_LABELS.map((f) => (
+          <label key={f.flag} className="ts-check an-check">
+            <input type="checkbox" checked={hasFlag(a.tokens, f.flag)} onChange={(e) => tok(setFlag(a.tokens, f.flag, e.target.checked))} />
+            <span>{f.label}</span>
+            <code>{f.flag}</code>
+          </label>
+        ))}
+      </div>
+      <StateRows tokens={a.tokens} set={tok} />
+      <p className="an-note">The circuit needs at least one FRA device (@) for this analysis. Results open as a Bode plot.</p>
     </>
   );
 }
@@ -736,6 +821,7 @@ const KIND_LABEL: Record<AnalysisKind, string> = {
   noise: "Noise",
   tf: "DC transfer function",
   op: "DC operating point",
+  fra: "Frequency response analysis",
 };
 
 function ChooseAnalysisBody({ lines, initial, close }: { lines: string[]; initial: number; close: (r: AnalysisChoice | null) => void }) {

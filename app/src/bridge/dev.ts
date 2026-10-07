@@ -80,6 +80,6 @@ export const devBridge: EngineBridge = {
       })),
     };
   },
-  runSimulation: (path, sim) => api<SimResultHandle>("run", { path, command: sim.command, args: sim.args }),
+  runSimulation: (path, sim, opts) => api<SimResultHandle>("run", { path, command: sim.command, args: sim.args, outDir: opts?.outDir ?? null }),
   stopSimulation: () => api<boolean>("stop", {}),
 };

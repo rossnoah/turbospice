@@ -149,3 +149,22 @@
 .gn-ic.teal { color: #038387; }
 .gn-ic.gold { color: #b58900; }
 .gn-ic.green { color: #107c10; }
+
+/* Comparison panel (Compare with LTspice) */
+.cmp-row {
+  cursor: pointer;
+}
+
+.cmp-row:hover td {
+  background: var(--hover, rgba(43, 124, 211, 0.08));
+}
+
+.cmp-row.warn td:nth-child(3) {
+  color: #a86b00;
+  font-weight: 600;
+}
+
+.cmp-row.bad td:nth-child(3) {
+  color: #c42b1c;
+  font-weight: 600;
+}

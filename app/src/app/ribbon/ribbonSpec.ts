@@ -63,6 +63,7 @@ import {
   SlidersHorizontal,
   AudioWaveform,
   Columns2,
+  GitCompareArrows,
   Rows2,
   Minus,
   Circle,
@@ -247,7 +248,7 @@ const simulateTab: RibbonTab = {
       S("sch.directive", "Directive", DirectiveIcon),
     ),
     group("output", "Output", L("view.netlist", "Netlist", FileCode2), S("sim.expandedListing", "Expanded Listing", ListTree), S("view.log", "SPICE Log", ScrollText), S("view.panelMeas", "Measurements", Ruler), S("view.panelOp", "Operating Point", Gauge), S("sim.plotMeas", "Plot .meas", ChartLine)),
-    group("engine", "Engine", S("sim.useExternal", "Use LTspice (A/B)", Columns2), S("sim.settings", "Simulator Settings", Settings)),
+    group("engine", "Engine", L("sim.compare", "Compare with LTspice", GitCompareArrows), S("sim.settings", "Simulator Settings", Settings), S("view.panelCompare", "Comparison", Columns2)),
   ],
 };
 
@@ -340,7 +341,8 @@ export const DESCRIPTIONS: Record<string, string> = {
   "file.save": "Save the active document.",
   "sim.run": "Simulate the active schematic or netlist. Results open in a waveform pane above it.",
   "sim.stop": "Stop the running simulation, keeping what has been computed so far.",
-  "sim.useExternal": "Run LTspice instead of the built-in engine, to compare results (A/B).",
+  "sim.useExternal": "Run LTspice instead of the built-in engine (Settings › Simulator › Advanced).",
+  "view.panelCompare": "Show the Comparison panel: the largest differences found by Compare with LTspice.",
   "sim.settings": "Choose the simulator and its command line.",
   "sch.configureAnalysis": "Set up the analysis (.tran, .ac, .dc, .op, .noise, .tf) with a guided dialog.",
   "sch.step": "Sweep a parameter, source or temperature with .step.",

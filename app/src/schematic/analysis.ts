@@ -85,9 +85,75 @@ export interface OpAnalysis extends Base {
   kind: "op";
 }
 
-export type Analysis = TranAnalysis | AcAnalysis | DcAnalysis | NoiseAnalysis | TfAnalysis | OpAnalysis;
+/**
+ * `.fra [Tstart=] [dTmax=] [Tstep=] [Tstop=] [uic] [startup] [convreport]
+ * [loadstate[=f]] [savestate[=f]] [savestatetime=t]`: every argument is a
+ * keyword, so the tokens are kept verbatim and read/written with
+ * `getOption`/`setOption`/`setFlag`.
+ */
+export interface FraAnalysis extends Base {
+  kind: "fra";
+  tokens: string[];
+}
+
+export type Analysis = TranAnalysis | AcAnalysis | DcAnalysis | NoiseAnalysis | TfAnalysis | OpAnalysis | FraAnalysis;
 export type AnalysisKind = Analysis["kind"];
-export const ANALYSIS_KINDS: AnalysisKind[] = ["tran", "ac", "dc", "noise", "tf", "op"];
+export const ANALYSIS_KINDS: AnalysisKind[] = ["tran", "ac", "dc", "noise", "tf", "op", "fra"];
+
+/** Keyword arguments `.fra` accepts (lowercase). */
+export const FRA_OPTIONS = ["tstart", "dtmax", "tstep", "tstop", "loadstate", "savestate", "savestatetime"] as const;
+export const FRA_FLAGS = ["uic", "startup", "convreport"] as const;
+
+// ------------------------------------------------------------------ keyword options
+
+/**
+ * Value of `key=value` (or "" for a bare `key`) among directive tokens; undefined when absent.
+ * Keys compare case-insensitively.
+ */
+export function getOption(tokens: readonly string[], key: string): string | undefined {
+  const k = key.toLowerCase();
+  for (const t of tokens) {
+    const eq = t.indexOf("=");
+    const name = (eq < 0 ? t : t.slice(0, eq)).toLowerCase();
+    if (name === k) return eq < 0 ? "" : t.slice(eq + 1);
+  }
+  return undefined;
+}
+
+/**
+ * Set `key=value` in place (keeping the key's spelling), as a bare `key`
+ * when value is "", or remove it when value is undefined. New keys are
+ * appended spelled as `spelled`.
+ */
+export function setOption(tokens: readonly string[], key: string, value: string | undefined, spelled = key): string[] {
+  const k = key.toLowerCase();
+  const out: string[] = [];
+  let done = false;
+  for (const t of tokens) {
+    const eq = t.indexOf("=");
+    const name = eq < 0 ? t : t.slice(0, eq);
+    if (name.toLowerCase() !== k) {
+      out.push(t);
+      continue;
+    }
+    if (done || value === undefined) continue;
+    out.push(value === "" ? name : `${name}=${value.trim()}`);
+    done = true;
+  }
+  if (!done && value !== undefined) out.push(value === "" ? spelled : `${spelled}=${value.trim()}`);
+  return out;
+}
+
+/** True when a bare flag word is present. */
+export function hasFlag(tokens: readonly string[], flag: string): boolean {
+  return tokens.some((t) => t.toLowerCase() === flag.toLowerCase());
+}
+
+/** Add or remove a bare flag word. */
+export function setFlag(tokens: readonly string[], flag: string, on: boolean): string[] {
+  const rest = tokens.filter((t) => t.toLowerCase() !== flag.toLowerCase());
+  return on ? (hasFlag(tokens, flag) ? [...tokens] : [...rest, flag]) : rest;
+}
 
 // ------------------------------------------------------------------ numbers
 
@@ -318,6 +384,17 @@ export function parseAnalysis(line: string): Analysis | null {
     }
     case ".op":
       return rest.length ? null : finish<OpAnalysis>({ kind: "op" }, sp, comment);
+    case ".fra": {
+      // Every argument is a known keyword (`key=value`) or flag.
+      for (const t of rest) {
+        const eq = t.indexOf("=");
+        const name = (eq < 0 ? t : t.slice(0, eq)).toLowerCase();
+        if (eq === 0 || eq === t.length - 1) return null;
+        const known = eq < 0 ? (FRA_FLAGS as readonly string[]).includes(name) || name === "loadstate" || name === "savestate" : (FRA_OPTIONS as readonly string[]).includes(name);
+        if (!known) return null;
+      }
+      return finish<FraAnalysis>({ kind: "fra", tokens: rest }, sp, comment);
+    }
     default:
       return null;
   }
@@ -394,6 +471,9 @@ export function formatAnalysis(a: Analysis): string {
     case "op":
       parts = [];
       break;
+    case "fra":
+      parts = a.tokens.filter((t) => t.trim());
+      break;
   }
   const words = [kw(sp, `.${a.kind}`), ...parts.map((p) => p.trim())];
   return words.join(" ") + (a.comment ?? "");
@@ -423,6 +503,8 @@ export function defaultAnalysis(kind: AnalysisKind, ctx: { sources?: string[]; n
       return { kind, output: `V(${net})`, source: src };
     case "op":
       return { kind };
+    case "fra":
+      return { kind, tokens: [] };
   }
 }
 
