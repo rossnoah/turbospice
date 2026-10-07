@@ -216,3 +216,43 @@ reported as unsupported only when instantiated).
 - **Inductor flux vector `L1:flux`:** at the OP it is reported as 0 for Thevenin inductors (Rser=0, e.g. in a K statement); otherwise it is L·I. In tran the mutual flux is included.
 - **.tf vectors:** `transfer_function`, `<src>#input_impedance`, `output_impedance_at_v(node)`. For a current output the last one is `<Vsrc>#Output_impedance` = 1e20.
 - **Stepped .op:** the first vector of each run is the innermost step value (`temperature` for `.temp`/`.step temp`).
+
+## Transient time points (tspice-sim agent, oracle runs)
+
+Black-box study of the accepted time points (`numdgt=16`, `plotwinsize=0`) on R-C, resistive
+and switch circuits: `V1 PULSE(0 1 0 1u 1u 0.5m 1m)` → 1k → 100n (`.tran 5m`); resistive
+PULSE/PWL loads with corners during the initial step doubling; PWL with uic; sine-driven
+S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL grids exactly
+(same point count, times equal to 1e-12 relative).
+
+- **Start:** the first step is hmax·1e-5 and the *same* step is taken again (the first point is
+  accepted without a truncation-error check). Both steps are backward Euler; trapezoidal from
+  the third step. hmax = dTmax, else Tstop/1024.
+- **Growth / LTE:** the SPICE3 rule. After an accepted point the next step is
+  min(2h, h_LTE), h_LTE = sqrt(trtol·tol / max(abstol, |Δ³q|/12)) for trap (divided
+  differences of the capacitor charge over the last 4 points; tol = max(abstol + reltol·max|i|,
+  reltol·max(|q|, chgtol)/h); trtol = 2). The LTspice next steps equal this to 9 digits.
+- **Rejection:** a trial whose estimate is below 0.9h is rejected and retried with exactly
+  h_LTE (no further reduction factor).
+- **PWL corners (and Tstart)** are SPICE3 breakpoints: the step is clipped to land on them,
+  the next step is backward Euler with h = 0.1·min(interrupted step capped at hmax, distance to
+  the next breakpoint), then doubling (respwl: 1.95e-8 after a 1.95e-7 step; 5e-10 when the next
+  corner is 5 ns away).
+- **PULSE corners are not breakpoints:** they are landed on, but the integration stays
+  trapezoidal and is not cut. The step after the corner is min(max(2h, rest of the step that
+  the corner interrupted), h_LTE), the interrupted step being uncapped by hmax (e.g. at 0.8 µs
+  the planned step 0.8 µs is cut to 0.2 µs by the 1 µs corner; the next trial is 0.6 µs).
+  A pulse edge of 1 µs is therefore often taken in a single step.
+- **Voltage-controlled switch events** are located: the crossing step is rejected and the time
+  of the threshold crossing estimated from the control voltage; LTspice lands on (or just
+  before) the crossing, then takes a 1 ns step across, then restarts with 16× that step
+  (1.6e-8 after 1e-9; 1.339e-7 after an 8.37e-9 crossing step) and doubles. A control exactly
+  on Vt after landing is decided by round-off (`sim/buck`: ON at 20.005 µs, OFF at 10.005 µs).
+- **Current-controlled (W) switches are not event-located:** the state flips at the next time
+  point (`switches/iswitch`, edge between two 1 µs points).
+- **Not reproduced:** step selection in purely resistive circuits driven by SINE sources and
+  B-sources (steps vary between 18 µs and 89 µs with no reactive element, `meas/subinterval_probe`;
+  every 3-4 steps a halved step in `behavioral/bsrc_tran`); the step shrinking towards a diode
+  turn-off (`devices/buck_ideal` DCM onset). tspice-sim restarts with backward Euler after a
+  junction turns off/on within one step, which removes trap ringing there; LTspice shows a
+  few ringing samples instead.

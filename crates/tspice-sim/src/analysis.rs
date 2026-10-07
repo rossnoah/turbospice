@@ -321,12 +321,29 @@ fn tran(
     } else {
         f64::INFINITY
     };
-    let next_hard = |eng: &Engine, t: f64| -> f64 {
-        let b = eng.next_breakpoint(t);
-        if tstart_bp > t + hmin { b.min(tstart_bp) } else { b }
+    // Breakpoints closer than round-off to `t` (the same corner computed
+    // two ways) are skipped.
+    let skip = |f: &dyn Fn(f64) -> f64, t: f64| -> f64 {
+        let tiny = hmin.max(t.abs() * 1e-12);
+        let mut b = f(t);
+        let mut guard = 0;
+        while b <= t + tiny && guard < 8 {
+            b = f(b.max(t + tiny));
+            guard += 1;
+        }
+        b
     };
+    let next_hard = |eng: &Engine, t: f64| -> f64 {
+        let b = skip(&|x| eng.next_breakpoint(x), t);
+        if tstart_bp > t + hmin {
+            b.min(tstart_bp)
+        } else {
+            b
+        }
+    };
+    let next_corner = |eng: &Engine, t: f64| -> f64 { skip(&|x| eng.next_corner(x), t) };
     let mut next_bp = next_hard(eng, 0.0);
-    let mut next_cn = eng.next_corner(0.0);
+    let mut next_cn = next_corner(eng, 0.0);
     let itl4 = eng.opts.itl4.max(10);
     let mut fails_in_row = 0u32;
     let debug = std::env::var_os("TSPICE_DEBUG_TRAN").is_some();
@@ -382,11 +399,12 @@ fn tran(
         // truncation error / event control
         let mut lte = f64::INFINITY;
         if !first {
-            lte = eng.trunc(integ, hmin_event, &xprev);
+            let (dt, force) = eng.trunc(integ, hmin_event, t, &xprev);
+            lte = dt;
             if debug {
                 eprintln!("tran: t={t:e} h={hstep:e} order={order} lte_dt={lte:e}");
             }
-            if lte < 0.9 * hstep && hstep > hmin * 2.0 {
+            if (lte < 0.9 * hstep || (force && lte < hstep)) && hstep > hmin * 2.0 {
                 eng.states.restore();
                 eng.x.copy_from_slice(&xprev);
                 h = lte.max(hmin);
@@ -395,7 +413,7 @@ fn tran(
             }
             if order == 1 && maxord >= 2 {
                 let integ2 = Integ::new(method, 2, hs);
-                let lte2 = eng.trunc(integ2, hmin_event, &xprev);
+                let (lte2, _) = eng.trunc(integ2, hmin_event, t, &xprev);
                 if lte2 > 1.05 * hstep {
                     order = 2;
                     lte = lte2;
@@ -404,16 +422,22 @@ fn tran(
         }
         let t0 = t;
         // accept
-        t = if hit_bp || hit_corner { stop } else { t + hstep };
+        t = if hit_bp || hit_corner {
+            stop
+        } else {
+            t + hstep
+        };
         nsteps += 1;
         eng.states.rotate();
         let tnow = t;
         let mut event = false;
+        let mut restart = false;
         {
             let (x, st) = (&eng.x, &eng.states);
             for g in eng.groups.iter_mut() {
                 g.accept(x, st, tnow);
                 event |= g.take_event();
+                restart |= g.take_restart();
             }
         }
         // output uses the state just accepted (now in s[1] and copied to s[0])
@@ -435,7 +459,13 @@ fn tran(
         };
         first = false;
         if event {
+            // discontinuity: restart with backward Euler (no trap ringing)
             order = 1;
+        }
+        if restart {
+            // after a located switch event: 16x the crossing step (oracle),
+            // then the usual doubling
+            hnew = 16.0 * hstep;
         }
         if hit_bp {
             order = 1;
@@ -444,7 +474,7 @@ fn tran(
             hnew = hnew.min(0.1 * plan.min(hmax).min(gap));
         }
         next_bp = next_hard(eng, t);
-        next_cn = eng.next_corner(t);
+        next_cn = next_corner(eng, t);
         h = hnew.max(hmin);
         if nsteps.is_multiple_of(256) {
             opts.report(t / tstop, t);

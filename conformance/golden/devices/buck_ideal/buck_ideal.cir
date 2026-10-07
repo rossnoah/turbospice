@@ -1,5 +1,5 @@
 * Buck converter with a voltage-controlled switch and a diode (switching waveform)
-* tspice: tier=tolerance edge_level=6 edge_signals=V(sw)
+* tspice: tier=tolerance nrms=0.01 edge_level=1.5 edge_signals=V(sw) reason="at DCM onset V(sw) settles near 5-7 V with a few trapezoidal-ringing samples in LTspice, so edges are judged below that plateau; LTspice sometimes lands its switch event on the trip point and ramps V(sw) over that step"
 V1 vin 0 12
 V2 g 0 PULSE(0 1 0 10n 10n 4u 10u)
 S1 vin sw g 0 SWB

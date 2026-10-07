@@ -827,18 +827,23 @@ impl Engine {
         c.rhs[0] = Complex64::new(0.0, 0.0);
     }
 
-    /// Largest step allowed by device LTE / events for the candidate point.
-    pub fn trunc(&self, integ: Integ, hmin: f64, xprev: &[f64]) -> f64 {
+    /// Largest step allowed by device LTE / events for the candidate
+    /// point, and whether a device demands that the step be rejected.
+    pub fn trunc(&self, integ: Integ, hmin: f64, time: f64, xprev: &[f64]) -> (f64, bool) {
         let c = TruncCtx {
             st: &self.states,
             integ,
             p: &self.p,
             hmin,
+            time,
+            reject: std::cell::Cell::new(false),
         };
-        self.groups
+        let dt = self
+            .groups
             .iter()
             .map(|g| g.trunc(&c, &self.x, xprev))
-            .fold(f64::INFINITY, f64::min)
+            .fold(f64::INFINITY, f64::min);
+        (dt, c.reject.get())
     }
 
     pub fn next_breakpoint(&self, t: f64) -> f64 {

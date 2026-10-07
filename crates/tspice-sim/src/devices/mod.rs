@@ -67,6 +67,12 @@ pub trait DeviceGroup: Send {
         false
     }
 
+    /// True (once) if the last accepted point ended a located switching
+    /// event: the next step restarts from 16x the crossing step.
+    fn take_restart(&mut self) -> bool {
+        false
+    }
+
     /// Largest acceptable step (LTE / event control) for the candidate point.
     fn trunc(&self, _c: &TruncCtx, _x: &[f64], _xprev: &[f64]) -> f64 {
         f64::INFINITY

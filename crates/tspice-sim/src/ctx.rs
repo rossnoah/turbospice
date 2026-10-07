@@ -387,6 +387,11 @@ pub struct TruncCtx<'a> {
     pub p: &'a SimParams,
     /// Minimum step for event location.
     pub hmin: f64,
+    /// Time at the start of the step.
+    pub time: f64,
+    /// Set by a device to reject the step even if the returned step is
+    /// not much smaller than the trial (event location).
+    pub reject: std::cell::Cell<bool>,
 }
 
 impl TruncCtx<'_> {

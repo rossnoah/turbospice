@@ -119,6 +119,20 @@ pub fn wave_metrics(
     ox: &[f64],
     oy: &[Complex64],
 ) -> Option<WaveMetrics> {
+    wave_metrics_weighted(gx, gy, ox, oy, false)
+}
+
+/// Like [`wave_metrics`]; with `time_weighted` the RMS error is the RMS over
+/// the axis (each golden sample weighted by the axis span it represents),
+/// so that a pile-up of golden samples at a switching edge (event location
+/// refines the step down to round-off) does not dominate the error.
+pub fn wave_metrics_weighted(
+    gx: &[f64],
+    gy: &[Complex64],
+    ox: &[f64],
+    oy: &[Complex64],
+    time_weighted: bool,
+) -> Option<WaveMetrics> {
     if gx.len() < 2 || ox.len() < 2 {
         return None;
     }
@@ -126,6 +140,7 @@ pub fn wave_metrics(
     let ore: Vec<f64> = oy.iter().map(|z| z.re).collect();
     let oim: Vec<f64> = oy.iter().map(|z| z.im).collect();
     let mut se = 0.0;
+    let mut sw = 0.0;
     let mut me: f64 = 0.0;
     let mut n = 0;
     for (x, g) in gx.iter().zip(gy) {
@@ -134,18 +149,51 @@ pub fn wave_metrics(
         }
         let o = Complex64::new(interp::interp(ox, &ore, *x), interp::interp(ox, &oim, *x));
         let e = (o - g).norm();
-        se += e * e;
+        if !time_weighted {
+            se += e * e;
+            sw += 1.0;
+        }
         me = me.max(e);
         n += 1;
     }
     if n == 0 {
         return None;
     }
+    if time_weighted {
+        // L2 norm of the difference of the two piecewise-linear waveforms
+        // over the common span (union of both time grids, trapezoidal rule)
+        let gre: Vec<f64> = gy.iter().map(|z| z.re).collect();
+        let gim: Vec<f64> = gy.iter().map(|z| z.im).collect();
+        let lo = olo.max(gx[0].min(gx[gx.len() - 1]));
+        let hi = ohi.min(gx[0].max(gx[gx.len() - 1]));
+        let mut xs: Vec<f64> = gx
+            .iter()
+            .chain(ox.iter())
+            .copied()
+            .filter(|x| *x >= lo && *x <= hi)
+            .collect();
+        xs.sort_by(f64::total_cmp);
+        xs.dedup();
+        let err = |x: f64| {
+            let o = Complex64::new(interp::interp(ox, &ore, x), interp::interp(ox, &oim, x));
+            let g = Complex64::new(interp::interp(gx, &gre, x), interp::interp(gx, &gim, x));
+            (o - g).norm_sqr()
+        };
+        let mut prev: Option<(f64, f64)> = None;
+        for x in xs {
+            let e2 = err(x);
+            if let Some((px, pe)) = prev {
+                se += 0.5 * (e2 + pe) * (x - px);
+                sw += x - px;
+            }
+            prev = Some((x, e2));
+        }
+    }
     let scale = gy.iter().map(|z| z.norm()).fold(0.0, f64::max).max(1e-30);
     Some(WaveMetrics {
         points: n,
         max_err: me / scale,
-        nrms: (se / n as f64).sqrt() / scale,
+        nrms: if sw > 0.0 { (se / sw).sqrt() } else { 0.0 } / scale,
         scale,
     })
 }
@@ -247,7 +295,8 @@ pub fn compare_waves(ours: &Dataset, golden: &Dataset, meta: &CaseMeta) -> Vec<C
             };
             let (gx, ox) = (gr.axis(), or.axis());
             let (gy, oy) = (gr.columns.complex(gi), or.columns.complex(oi));
-            let Some(mut m) = wave_metrics(&gx, &gy, &ox, &oy) else {
+            let time_weighted = golden.analysis == tspice_wave::dataset::AnalysisKind::Transient;
+            let Some(mut m) = wave_metrics_weighted(&gx, &gy, &ox, &oy, time_weighted) else {
                 out.push(fail("wave", name, "no overlapping data".into()));
                 continue;
             };

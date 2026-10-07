@@ -287,8 +287,8 @@ impl<'s> Builder<'s> {
             // Every pin gets its own temporary inner node so that element
             // terminals can be attributed to it (see collapse_pins).
             let pin = fold(pname);
-            if ports.contains_key(&pin) {
-                ports.insert(pin, flat);
+            if let std::collections::hash_map::Entry::Occupied(mut e) = ports.entry(pin.clone()) {
+                e.insert(flat);
                 continue;
             }
             let inner_name = format!("{child_path}:{pin}");

@@ -443,7 +443,18 @@ impl DeviceGroup for DiodeGroup {
     }
     fn accept(&mut self, _x: &[f64], st: &States, _time: f64) {
         for d in &self.devs {
-            if d.mp.ideal.is_some() && st.s[1][d.s + S_REG] != st.s[2][d.s + S_REG] {
+            if d.mp.ideal.is_some() {
+                if st.s[1][d.s + S_REG] != st.s[2][d.s + S_REG] {
+                    self.event = true;
+                }
+                continue;
+            }
+            // A junction that turns off (or on) within one step is a
+            // discontinuity for the integrator: restart with backward Euler
+            // so the trapezoidal rule does not ring (e.g. DCM onset).
+            let (g1, g2) = (st.s[1][d.s + S_GD], st.s[2][d.s + S_GD]);
+            let (i1, i2) = (st.s[1][d.s + S_ID].abs(), st.s[2][d.s + S_ID].abs());
+            if (g1 < 1e-4 * g2 || g2 < 1e-4 * g1) && i1.max(i2) > 1e-6 {
                 self.event = true;
             }
         }
