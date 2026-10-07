@@ -6,5 +6,6 @@ pub mod dataset;
 pub mod decimate;
 pub mod fft;
 pub mod interp;
+pub mod meas;
 pub mod raw;
 pub mod store;

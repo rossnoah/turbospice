@@ -147,7 +147,7 @@ pub fn spectrum_uniform(y: &[f64], dt: f64, window: Window) -> Spectrum {
     let mut mag = Vec::with_capacity(half);
     let mut phase = Vec::with_capacity(half);
     for (k, z) in spec.iter().take(half).enumerate() {
-        let scale = if k == 0 || (n % 2 == 0 && k == n / 2) {
+        let scale = if k == 0 || (n.is_multiple_of(2) && k == n / 2) {
             1.0
         } else {
             2.0

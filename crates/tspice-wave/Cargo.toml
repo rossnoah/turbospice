@@ -8,6 +8,7 @@ license.workspace = true
 thiserror.workspace = true
 num-complex.workspace = true
 serde.workspace = true
+tspice-expr.workspace = true
 serde_json.workspace = true
 rustfft.workspace = true
 memmap2.workspace = true

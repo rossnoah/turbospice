@@ -139,7 +139,7 @@ impl LodPyramid {
             let mut level = None;
             for (k, _) in self.levels.iter().enumerate() {
                 let s = size * FANOUT;
-                if a % s == 0 && a + s <= b {
+                if a.is_multiple_of(s) && a + s <= b {
                     size = s;
                     level = Some(k);
                 } else {
@@ -205,6 +205,6 @@ mod tests {
         let dp = p.decimate(&x, &y, 50_000.5, 60_000.25, 300);
         assert_eq!(d, dp);
         assert_eq!(p.range_minmax(&y, 0, n), (-9.0, 7.0));
-        assert_eq!(p.range_minmax(&y, 54_322, 60_000).1 < 7.0, true);
+        assert!(p.range_minmax(&y, 54_322, 60_000).1 < 7.0);
     }
 }
