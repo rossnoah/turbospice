@@ -1,4 +1,5 @@
-import { FolderOpen, Keyboard, Monitor, Moon, Plus, RotateCcw, Sun, Trash2, Wrench, Zap } from "lucide-react";
+import { FolderOpen, Keyboard, Monitor, Moon, Palette, PenLine, Plus, RotateCcw, Sun, Trash2, Wrench, Zap } from "lucide-react";
+import { ColorsPane, DraftingPane } from "../schematic/colorsPane";
 import { useEffect, useMemo, useState } from "react";
 import { bridge } from "../bridge";
 import { conflicts, effectiveBindings, eventToKey, formatKey, resetBindings, setBinding } from "../commands/keymap";
@@ -7,7 +8,7 @@ import { settings, updateSettings, type KeymapPresetId, type ThemePref } from ".
 import { Dialog, openModal } from "../ui/modal";
 import { useStore } from "../util/store";
 
-export type SettingsTab = "general" | "simulator" | "library" | "keyboard";
+export type SettingsTab = "general" | "simulator" | "library" | "keyboard" | "colors" | "drafting";
 
 export function openSettings(tab: SettingsTab = "general"): Promise<void> {
   return openModal<void>((close) => <SettingsDialog initial={tab} onClose={() => close()} />);
@@ -20,6 +21,8 @@ function SettingsDialog({ initial, onClose }: { initial: SettingsTab; onClose: (
     { id: "simulator", label: "Simulator", icon: Zap },
     { id: "library", label: "Symbol library", icon: FolderOpen },
     { id: "keyboard", label: "Keyboard", icon: Keyboard },
+    { id: "colors", label: "Colors", icon: Palette },
+    { id: "drafting", label: "Drafting", icon: PenLine },
   ];
   return (
     <Dialog title="Settings" onClose={onClose} width={860}>
@@ -37,6 +40,8 @@ function SettingsDialog({ initial, onClose }: { initial: SettingsTab; onClose: (
           {tab === "simulator" && <SimulatorTab />}
           {tab === "library" && <LibraryTab />}
           {tab === "keyboard" && <KeyboardTab />}
+          {tab === "colors" && <ColorsPane />}
+          {tab === "drafting" && <DraftingPane />}
         </div>
       </div>
     </Dialog>

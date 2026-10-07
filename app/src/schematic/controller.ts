@@ -16,7 +16,8 @@ import { Emitter } from "../util/store";
 import { openSchematic, saveSchematic, schematicNets, type NetMap, type RunDiagnostic } from "../bridge/engine";
 import { DocController, type DocKind } from "../workspace/types";
 import { Editor, type EditorHost } from "./editor";
-import { rectIsEmpty, toWorld, type Rect } from "./geometry";
+import { FIT_AUTO_CAP, FIT_EXPLICIT_CAP, fitScale, rectIsEmpty, toWorld, type Rect } from "./geometry";
+import { sceneStyleVersion } from "./renderSettings";
 import { History } from "./history";
 import { viewPrefs } from "./prefs";
 import type { ViewTransform } from "./render";
@@ -245,7 +246,8 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   sceneOf(s: Schematic): Scene {
-    const ver = this.symbols.changed.version + this.opVersion() * 1e7;
+    // sceneStyleVersion: the schematic font / hidden-text settings change text geometry.
+    const ver = this.symbols.changed.version + this.opVersion() * 1e7 + sceneStyleVersion() * 1e11;
     const dt = this.opData ? this.dataText : undefined;
     if (s === this.schematic) {
       if (!this.sceneCache || this.sceneCache.sch !== s || this.sceneCache.ver !== ver) this.sceneCache = { sch: s, ver, scene: buildScene(s, this.symbols.get, dt) };
@@ -499,23 +501,33 @@ export class SchematicController extends DocController implements EditorHost {
     this.repaint();
   }
 
-  zoomFit(pushHistory = true): void {
+  /**
+   * Fit the drawn content (never the SHEET rectangle), centred, at no more
+   * than `cap` px per unit (render: FIT_AUTO_CAP keeps text LTspice-sized).
+   */
+  zoomFit(pushHistory = true, cap = FIT_AUTO_CAP): void {
     const b = this.scene().bounds;
     if (rectIsEmpty(b) || ![b.x0, b.y0, b.x1, b.y1].every(Number.isFinite)) {
       // Nothing drawn: show the whole sheet.
       this.zoomToRect(this.sheetRect(), pushHistory, 0.05);
       return;
     }
-    this.zoomToRect(b, pushHistory, 0.06);
-    this.view = { ...this.view, scale: Math.min(this.view.scale, 2) };
-    const cx = (b.x0 + b.x1) / 2;
-    const cy = (b.y0 + b.y1) / 2;
-    this.view.ox = this.viewport.w / 2 - cx * this.view.scale;
-    this.view.oy = this.viewport.h / 2 - cy * this.view.scale;
+    const next = fitScale(b, this.viewport.w, this.viewport.h, { margin: 0.06, cap, min: MIN_SCALE });
+    if (!next) return;
+    if (pushHistory) this.pushView();
+    this.view = next;
+    this.repaint();
   }
 
+  /** Explicit Zoom to Fit: capped like auto-fit; repeating it lets small drawings fill the view. */
   userZoomFit(): void {
+    const v = this.view;
     this.zoomFit(true);
+    const same = Math.abs(v.scale - this.view.scale) < 1e-6 && Math.abs(v.ox - this.view.ox) < 0.5 && Math.abs(v.oy - this.view.oy) < 0.5;
+    if (same) {
+      this.viewHistory.pop();
+      this.zoomFit(true, FIT_EXPLICIT_CAP);
+    }
     this.autoFit = false;
   }
 

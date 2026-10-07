@@ -1,15 +1,36 @@
 /**
  * Canvas2D renderer for a Scene. Draws in world coordinates through the
  * context transform; line widths and marker sizes are derived from the zoom
- * so lines stay crisp (scale with zoom, but never thinner than ~1 px).
+ * and the pen thickness setting so lines stay crisp (scale with zoom, but
+ * never thinner than the pen).
+ *
+ * Draw order (LTspice-like): grid, drawn shapes, wires, symbol body fills,
+ * symbol outlines and attribute text, flags/labels, data labels, text items,
+ * junctions (after labels, so a label at a junction never hides the dot),
+ * unconnected-pin squares, anchor rings, selection boxes, then the editing
+ * overlays.
  */
 import type { Point, Shape, SymbolDef } from "../model/schematic";
 import { cssVar } from "../styles/theme";
 import { GRID } from "../model/schematic";
-import { LINE_SPACING, ORIENT_MAT, rectInflate, rectIntersects, type Rect } from "./geometry";
+import { LINE_SPACING, ORIENT_MAT, rectInflate, rectIntersects, rectUnion, emptyRect, type Rect } from "./geometry";
 import type { Hit } from "./hit";
-import { LABEL_GAP, PIN_MARK, PLACEHOLDER, PORT_TIP, type FlagGeom, type PlacedText, type Scene, type SymbolGeom } from "./scene";
-import { canvasFont } from "./text";
+import { renderSettings } from "./renderSettings";
+import {
+  COM_HEAD,
+  COM_LEAD,
+  GND_DEPTH,
+  GND_HALF_W,
+  LABEL_GAP,
+  PIN_MARK,
+  PLACEHOLDER,
+  PORT_TIP,
+  type FlagGeom,
+  type PlacedText,
+  type Scene,
+  type SymbolGeom,
+} from "./scene";
+import { canvasFont, unitWidth } from "./text";
 
 export interface ViewTransform {
   /** CSS pixels per schematic unit. */
@@ -47,9 +68,13 @@ export interface RenderPrefs {
   anchors: boolean;
   /**
    * The drawing sheet, in world units: drawn as a page on a neutral desk with
-   * the grid inside it. Omitted = the whole canvas is the sheet.
+   * the grid inside it, when Page View is on. Omitted = the whole canvas is the sheet.
    */
   sheet?: Rect | null;
+  /** Colour roles (custom property names without `--`, e.g. `sch-wire`) that override the theme. */
+  palette?: Record<string, string>;
+  /** Pen thickness override (default: the setting). */
+  pen?: number;
 }
 
 export const emptyOverlay = (): Overlay => ({
@@ -67,49 +92,140 @@ export const emptyOverlay = (): Overlay => ({
   selected: new Set(),
 });
 
-interface Colors {
+export interface Colors {
   bg: string;
   grid: string;
   wire: string;
   junction: string;
   symbol: string;
+  fill: string;
   pin: string;
   inst: string;
   value: string;
   attr: string;
   directive: string;
   comment: string;
+  label: string;
   flag: string;
   ground: string;
+  anchor: string;
   select: string;
   ghost: string;
   rubber: string;
   shape: string;
   probe: string;
+  desk: string;
+  sheetShadow: string;
+  sheetBorder: string;
 }
 
-function colors(): Colors {
-  return {
-    bg: cssVar("--sch-bg"),
-    grid: cssVar("--sch-grid"),
-    wire: cssVar("--sch-wire"),
-    junction: cssVar("--sch-junction"),
-    symbol: cssVar("--sch-symbol"),
-    pin: cssVar("--sch-pin"),
-    inst: cssVar("--sch-inst"),
-    value: cssVar("--sch-value"),
-    attr: cssVar("--sch-attr"),
-    directive: cssVar("--sch-directive"),
-    comment: cssVar("--sch-comment"),
-    flag: cssVar("--sch-flag"),
-    ground: cssVar("--sch-ground"),
-    select: cssVar("--sch-select"),
-    ghost: cssVar("--sch-ghost"),
-    rubber: cssVar("--sch-rubber"),
-    shape: cssVar("--sch-shape"),
-    probe: cssVar("--sch-probe"),
-  };
+const COLOR_VARS: Record<keyof Colors, string> = {
+  bg: "sch-bg",
+  grid: "sch-grid",
+  wire: "sch-wire",
+  junction: "sch-junction",
+  symbol: "sch-symbol",
+  fill: "sch-fill",
+  pin: "sch-pin",
+  inst: "sch-inst",
+  value: "sch-value",
+  attr: "sch-attr",
+  directive: "sch-directive",
+  comment: "sch-comment",
+  label: "sch-label",
+  flag: "sch-flag",
+  ground: "sch-ground",
+  anchor: "sch-anchor",
+  select: "sch-select",
+  ghost: "sch-ghost",
+  rubber: "sch-rubber",
+  shape: "sch-shape",
+  probe: "sch-probe",
+  desk: "sch-desk",
+  sheetShadow: "sch-sheet-shadow",
+  sheetBorder: "sch-sheet-border",
+};
+
+export function schematicColors(palette?: Record<string, string>): Colors {
+  const out = {} as Colors;
+  for (const k of Object.keys(COLOR_VARS) as (keyof Colors)[]) {
+    const v = COLOR_VARS[k];
+    out[k] = palette?.[v] ?? cssVar(`--${v}`);
+  }
+  return out;
 }
+
+/**
+ * Print palette for image export: white paper, black text, blue wires and
+ * navy bodies, so a copied image reads well in documents in any theme.
+ */
+export const PRINT_PALETTE: Record<string, string> = {
+  "sch-bg": "#ffffff",
+  "sch-grid": "#b0b0b0",
+  "sch-wire": "#0000c8",
+  "sch-junction": "#0000c8",
+  "sch-symbol": "#000070",
+  "sch-fill": "#ffffd8",
+  "sch-pin": "#606060",
+  "sch-inst": "#000000",
+  "sch-value": "#000000",
+  "sch-attr": "#000000",
+  "sch-directive": "#000000",
+  "sch-comment": "#0000c8",
+  "sch-label": "#000000",
+  "sch-flag": "#000070",
+  "sch-ground": "#000070",
+  "sch-anchor": "#000000",
+  "sch-select": "#d00000",
+  "sch-ghost": "#808080",
+  "sch-rubber": "rgba(0,0,0,0)",
+  "sch-shape": "#000070",
+  "sch-probe": "#d00000",
+  "sch-desk": "#ffffff",
+  "sch-sheet-shadow": "rgba(0,0,0,0)",
+  "sch-sheet-border": "#000000",
+};
+
+// ---------------------------------------------------------------- colour maths
+
+/** Parse `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()` or `rgba()` into 0-255 channels. */
+export function parseColor(c: string): [number, number, number, number] | null {
+  const s = c.trim();
+  let m = /^#([0-9a-f]{3,8})$/i.exec(s);
+  if (m) {
+    const h = m[1];
+    if (h.length === 3 || h.length === 4) {
+      const v = [...h].map((d) => parseInt(d + d, 16));
+      return [v[0], v[1], v[2], h.length === 4 ? v[3] / 255 : 1];
+    }
+    if (h.length === 6 || h.length === 8) {
+      const v = [0, 2, 4, 6].map((i) => parseInt(h.slice(i, i + 2), 16));
+      return [v[0], v[1], v[2], h.length === 8 ? v[3] / 255 : 1];
+    }
+    return null;
+  }
+  m = /^rgba?\(([^)]+)\)$/i.exec(s);
+  if (m) {
+    const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+    if (p.length >= 3 && p.slice(0, 3).every(Number.isFinite)) return [p[0], p[1], p[2], p.length > 3 && Number.isFinite(p[3]) ? p[3] : 1];
+  }
+  return null;
+}
+
+export function toHex(r: number, g: number, b: number): string {
+  const h = (n: number) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, "0");
+  return `#${h(r)}${h(g)}${h(b)}`;
+}
+
+/** Mix `a` toward `b` by `t` (0 = a, 1 = b). Unparseable colours return `b`. */
+export function mixColor(a: string, b: string, t: number): string {
+  const x = parseColor(a);
+  const y = parseColor(b);
+  if (!x || !y) return b;
+  return toHex(x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t);
+}
+
+// ---------------------------------------------------------------- painter
 
 const DASHES: Record<number, number[]> = {
   1: [10, 6],
@@ -118,8 +234,15 @@ const DASHES: Record<number, number[]> = {
   4: [10, 5, 1, 5, 1, 5],
 };
 
+/** Line width in CSS px for a zoom and pen thickness. */
+export function penPixels(scale: number, pen: number): number {
+  return pen * Math.min(3.5, Math.max(1, scale * 1.15));
+}
+
 class Painter {
-  readonly c: Colors = colors();
+  readonly c: Colors;
+  /** Hover tint: the select colour mixed into the item's own. */
+  private readonly tints = new Map<string, string>();
   /** Line width in world units. */
   readonly lw: number;
   readonly px: number;
@@ -128,15 +251,35 @@ class Painter {
     readonly ctx: CanvasRenderingContext2D,
     readonly view: ViewTransform,
     readonly overlay: Overlay,
+    palette: Record<string, string> | undefined,
+    pen: number,
   ) {
+    this.c = schematicColors(palette);
     this.px = 1 / view.scale;
-    this.lw = Math.min(3.5, Math.max(1, view.scale * 1.15)) / view.scale;
+    this.lw = penPixels(view.scale, pen) / view.scale;
   }
 
+  tint(base: string): string {
+    let t = this.tints.get(base);
+    if (t === undefined) {
+      t = mixColor(base, this.c.select, 0.55);
+      this.tints.set(base, t);
+    }
+    return t;
+  }
+
+  isHovered(id: string): boolean {
+    return this.overlay.hover?.id === id && this.overlay.hover.attrId === undefined;
+  }
+
+  /**
+   * Colour for an item: ghosts, then selection (select colour), then hover
+   * (a tint of its own colour), then probe states.
+   */
   colorFor(id: string, base: string): string {
     if (this.overlay.ghost.has(id)) return this.c.ghost;
-    if (this.overlay.hover?.id === id || this.overlay.probePart === id || this.overlay.selected.has(id)) return this.c.select;
-    if (this.overlay.probeHover.has(id)) return this.c.select;
+    if (this.overlay.selected.has(id) || this.overlay.probePart === id || this.overlay.probeHover.has(id)) return this.c.select;
+    if (this.overlay.hover?.id === id) return this.tint(base);
     if (this.overlay.probeNet.has(id)) return this.c.probe;
     return base;
   }
@@ -149,11 +292,10 @@ class Painter {
     ctx.stroke();
   }
 
-  shape(s: Shape): void {
+  /** Path of a shape (no stroke/fill). */
+  shapePath(s: Shape): void {
     const ctx = this.ctx;
     const [x1, y1, x2, y2] = s.pts;
-    const dash = s.style ? DASHES[s.style] : undefined;
-    ctx.setLineDash(dash ? dash.map((d) => d * Math.max(1, this.lw)) : []);
     ctx.beginPath();
     switch (s.type) {
       case "LINE":
@@ -181,8 +323,19 @@ class Painter {
         break;
       }
     }
+  }
+
+  shape(s: Shape): void {
+    const ctx = this.ctx;
+    const dash = s.style ? DASHES[s.style] : undefined;
+    const wide = isWide(s);
+    const lw = ctx.lineWidth;
+    if (wide) ctx.lineWidth = lw * 2;
+    ctx.setLineDash(dash ? dash.map((d) => d * Math.max(1, ctx.lineWidth)) : []);
+    this.shapePath(s);
     ctx.stroke();
     ctx.setLineDash([]);
+    if (wide) ctx.lineWidth = lw;
   }
 
   text(t: PlacedText, color: string): void {
@@ -193,6 +346,7 @@ class Painter {
     if (t.place.vertical) ctx.rotate(-Math.PI / 2);
     ctx.font = canvasFont(t.em);
     ctx.fillStyle = color;
+    if (t.hidden) ctx.globalAlpha = 0.5;
     ctx.textAlign = t.place.h === "start" ? "left" : t.place.h === "end" ? "right" : "center";
     ctx.textBaseline = "middle";
     const lines = t.text.split("\n");
@@ -200,16 +354,41 @@ class Painter {
     const total = t.em + (lines.length - 1) * step;
     const top = t.place.v === "top" ? 0 : t.place.v === "bottom" ? -total : -total / 2;
     lines.forEach((l, i) => ctx.fillText(l, 0, top + t.em / 2 + i * step));
+    if (t.overbar) {
+      // A bar over the measured width, just above the capitals.
+      const w = unitWidth(lines[0]) * t.em;
+      const x0 = t.place.h === "start" ? 0 : t.place.h === "end" ? -w : -w / 2;
+      const y = top + t.em * 0.06;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(this.px, t.em * 0.07);
+      ctx.lineCap = "butt";
+      ctx.beginPath();
+      ctx.moveTo(x0, y);
+      ctx.lineTo(x0 + w, y);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
-  dot(x: number, y: number, r: number, color: string): void {
-    const ctx = this.ctx;
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+  square(x: number, y: number, half: number, color: string): void {
+    this.ctx.fillStyle = color;
+    this.ctx.fillRect(x - half, y - half, 2 * half, 2 * half);
   }
+
+  dashedBox(r: Rect, color: string): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = this.px;
+    ctx.setLineDash([4 * this.px, 3 * this.px]);
+    const b = rectInflate(r, 4 * this.px + 2);
+    ctx.strokeRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
+    ctx.restore();
+  }
+}
+
+export function isWide(s: Shape): boolean {
+  return s.width.toLowerCase() === "wide";
 }
 
 function drawGrid(p: Painter, world: Rect): void {
@@ -225,25 +404,46 @@ function drawGrid(p: Painter, world: Rect): void {
   }
 }
 
+function withSymbolTransform(p: Painter, g: SymbolGeom, fn: () => void): void {
+  const { ctx } = p;
+  ctx.save();
+  ctx.translate(g.inst.x, g.inst.y);
+  const m = ORIENT_MAT[g.inst.orient];
+  ctx.transform(m[0], m[2], m[1], m[3], 0, 0);
+  fn();
+  ctx.restore();
+}
+
+/** First pass: fill the RECTANGLE shapes of symbol bodies (IC and block bodies). */
+function fillSymbol(p: Painter, g: SymbolGeom): void {
+  if (!g.def || p.overlay.ghost.has(g.inst.id)) return;
+  const rects = g.def.shapes.filter((s) => s.type === "RECTANGLE");
+  if (!rects.length) return;
+  p.ctx.fillStyle = p.c.fill;
+  withSymbolTransform(p, g, () => {
+    for (const s of rects) {
+      p.shapePath(s);
+      p.ctx.fill();
+    }
+  });
+}
+
 function drawSymbol(p: Painter, g: SymbolGeom): void {
   const { ctx } = p;
   const id = g.inst.id;
   const body = p.colorFor(id, p.c.symbol);
   ctx.strokeStyle = body;
   ctx.lineWidth = p.lw;
-  ctx.save();
-  ctx.translate(g.inst.x, g.inst.y);
-  const m = ORIENT_MAT[g.inst.orient];
-  ctx.transform(m[0], m[2], m[1], m[3], 0, 0);
-  if (g.def) {
-    for (const s of g.def.shapes) p.shape(s);
-  } else {
-    ctx.setLineDash([6, 4]);
-    ctx.strokeStyle = p.colorFor(id, p.c.pin);
-    ctx.strokeRect(PLACEHOLDER.x0, PLACEHOLDER.y0, PLACEHOLDER.x1 - PLACEHOLDER.x0, PLACEHOLDER.y1 - PLACEHOLDER.y0);
-    ctx.setLineDash([]);
-  }
-  ctx.restore();
+  withSymbolTransform(p, g, () => {
+    if (g.def) {
+      for (const s of g.def.shapes) p.shape(s);
+    } else {
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = p.colorFor(id, p.c.pin);
+      ctx.strokeRect(PLACEHOLDER.x0, PLACEHOLDER.y0, PLACEHOLDER.x1 - PLACEHOLDER.x0, PLACEHOLDER.y1 - PLACEHOLDER.y0);
+      ctx.setLineDash([]);
+    }
+  });
   if (!g.def) {
     // Name of the missing symbol, centered in the placeholder (screen-aligned).
     const cx = (g.body.x0 + g.body.x1) / 2;
@@ -254,10 +454,12 @@ function drawSymbol(p: Painter, g: SymbolGeom): void {
       p.colorFor(id, p.c.pin),
     );
   }
+  const selected = p.overlay.selected.has(id);
   for (const t of g.texts) {
     const base = t.role === "inst" ? p.c.inst : t.role === "value" ? p.c.value : t.role === "pinname" || t.role === "symtext" ? p.c.symbol : p.c.attr;
-    const hovered = p.overlay.hover?.id === id && p.overlay.hover.attrId !== undefined && p.overlay.hover.attrId === t.attrId;
-    p.text(t, hovered ? p.c.select : p.overlay.ghost.has(id) ? p.c.ghost : base);
+    const attrHover = p.overlay.hover?.id === id && p.overlay.hover.attrId !== undefined && p.overlay.hover.attrId === t.attrId;
+    const color = p.overlay.ghost.has(id) ? p.c.ghost : selected ? p.c.select : attrHover ? p.tint(base) : p.isHovered(id) ? p.tint(base) : base;
+    p.text(t, color);
   }
 }
 
@@ -295,6 +497,24 @@ function drawOrigin(p: Painter): void {
   p.ctx.stroke();
 }
 
+/** Ground: hollow down-triangle, top edge on the point. COM: lead plus an open V arrowhead. */
+export function drawGroundSymbol(ctx: CanvasRenderingContext2D, x: number, y: number, style: "ground" | "com"): void {
+  ctx.beginPath();
+  if (style === "ground") {
+    ctx.moveTo(x - GND_HALF_W, y);
+    ctx.lineTo(x + GND_HALF_W, y);
+    ctx.lineTo(x, y + GND_DEPTH);
+    ctx.closePath();
+  } else {
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, y + COM_LEAD);
+    ctx.moveTo(x - COM_HEAD, y + COM_LEAD - COM_HEAD);
+    ctx.lineTo(x, y + COM_LEAD);
+    ctx.lineTo(x + COM_HEAD, y + COM_LEAD - COM_HEAD);
+  }
+  ctx.stroke();
+}
+
 function drawFlag(p: Painter, f: FlagGeom): void {
   const { ctx } = p;
   const { x, y } = f.flag;
@@ -302,39 +522,32 @@ function drawFlag(p: Painter, f: FlagGeom): void {
   ctx.lineWidth = p.lw;
   if (f.style === "ground" || f.style === "com") {
     ctx.strokeStyle = p.colorFor(id, p.c.ground);
-    p.line(x, y, x, y + 8);
-    if (f.style === "ground") {
-      p.line(x - 16, y + 8, x + 16, y + 8);
-      p.line(x - 10, y + 14, x + 10, y + 14);
-      p.line(x - 4, y + 20, x + 4, y + 20);
-    } else {
-      ctx.beginPath();
-      ctx.moveTo(x - 12, y + 8);
-      ctx.lineTo(x + 12, y + 8);
-      ctx.lineTo(x, y + 20);
-      ctx.closePath();
-      ctx.stroke();
-    }
+    drawGroundSymbol(ctx, x, y, f.style);
     return;
   }
   if (f.style === "pin") {
     drawPin(p, f);
     return;
   }
-  const color = p.colorFor(id, p.c.flag);
-  ctx.strokeStyle = color;
   const t = f.text!;
   if (f.style === "port") {
+    // IOPIN ports: outlined in the wire colour, text in the label colour.
+    ctx.strokeStyle = p.colorFor(id, p.c.wire);
     drawPort(p, f, t.box);
   } else {
-    const s = 3;
-    ctx.strokeRect(x - s, y - s, 2 * s, 2 * s);
+    // The anchor square only marks a label that isn't attached to anything.
+    if (!f.connected) {
+      ctx.strokeStyle = p.colorFor(id, p.c.flag);
+      const s = 3;
+      ctx.strokeRect(x - s, y - s, 2 * s, 2 * s);
+    }
     if (f.flag.name.startsWith("$G_")) {
+      ctx.strokeStyle = p.colorFor(id, p.c.label);
       const b = rectInflate(t.box, 3);
       ctx.strokeRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
     }
   }
-  p.text(t, color);
+  p.text(t, p.colorFor(id, p.c.label));
 }
 
 function drawPort(p: Painter, f: FlagGeom, tb: Rect): void {
@@ -369,6 +582,29 @@ function drawPort(p: Painter, f: FlagGeom, tb: Rect): void {
   p.line(x, y, x + d.x * near0, y + d.y * near0);
 }
 
+/** Bounding box of a scene item, for the selection box. */
+function itemBox(scene: Scene, id: string): Rect | null {
+  const g = scene.symbolById.get(id);
+  if (g) return g.body;
+  const w = scene.sch.wires.find((x) => x.id === id);
+  if (w) return { x0: Math.min(w.x1, w.x2), y0: Math.min(w.y1, w.y2), x1: Math.max(w.x1, w.x2), y1: Math.max(w.y1, w.y2) };
+  const f = scene.flags.find((x) => x.flag.id === id);
+  if (f) return f.box;
+  const t = scene.texts.find((x) => x.item.id === id);
+  if (t) return t.placed.box;
+  const d = scene.dataflags.find((x) => x.flag.id === id);
+  if (d) return d.box;
+  const s = scene.sch.shapes.find((x) => x.id === id);
+  if (s) {
+    const r = emptyRect();
+    return rectUnion(r, { x0: Math.min(s.pts[0], s.pts[2]), y0: Math.min(s.pts[1], s.pts[3]), x1: Math.max(s.pts[0], s.pts[2]), y1: Math.max(s.pts[1], s.pts[3]) });
+  }
+  return null;
+}
+
+/** Side of a junction square, in schematic units. */
+export const JUNCTION_SIZE = 8;
+
 /** Render the scene into a canvas sized w×h CSS pixels at device ratio dpr. */
 export function renderScene(
   ctx: CanvasRenderingContext2D,
@@ -379,24 +615,25 @@ export function renderScene(
   prefs: RenderPrefs,
 ): void {
   const { w, h, dpr } = size;
-  const p = new Painter(ctx, view, overlay);
+  const rs = renderSettings.get();
+  const p = new Painter(ctx, view, overlay, prefs.palette, prefs.pen ?? rs.penThickness);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const sheet = prefs.sheet ?? null;
+  const sheet = rs.pageView ? (prefs.sheet ?? null) : null;
   if (sheet) {
-    ctx.fillStyle = cssVar("--sch-desk");
+    ctx.fillStyle = p.c.desk;
     ctx.fillRect(0, 0, w, h);
     const sx = sheet.x0 * view.scale + view.ox;
     const sy = sheet.y0 * view.scale + view.oy;
     const sw = (sheet.x1 - sheet.x0) * view.scale;
     const sh = (sheet.y1 - sheet.y0) * view.scale;
     ctx.save();
-    ctx.shadowColor = cssVar("--sch-sheet-shadow");
+    ctx.shadowColor = p.c.sheetShadow;
     ctx.shadowBlur = 10;
     ctx.shadowOffsetY = 2;
     ctx.fillStyle = p.c.bg;
     ctx.fillRect(sx, sy, sw, sh);
     ctx.restore();
-    ctx.strokeStyle = cssVar("--sch-sheet-border");
+    ctx.strokeStyle = p.c.sheetBorder;
     ctx.lineWidth = 1;
     ctx.strokeRect(Math.round(sx) + 0.5, Math.round(sy) + 0.5, Math.round(sw) - 1, Math.round(sh) - 1);
   } else {
@@ -419,12 +656,8 @@ export function renderScene(
   ctx.lineWidth = p.lw;
   for (const s of scene.sch.shapes) {
     ctx.strokeStyle = p.colorFor(s.id, scene.sch.symbol ? p.c.symbol : p.c.shape);
+    ctx.lineWidth = p.lw;
     p.shape(s);
-  }
-
-  for (const g of scene.symbols) {
-    const vis = g.texts.length ? rectInflate(g.body, 300) : g.body;
-    if (rectIntersects(vis, cull)) drawSymbol(p, g);
   }
 
   for (const wire of scene.sch.wires) {
@@ -438,8 +671,11 @@ export function renderScene(
     ctx.strokeStyle = p.colorFor(b.id, p.c.wire);
     p.line(b.x1, b.y1, b.x2, b.y2);
   }
-  const jr = Math.max(3.5, 3 / view.scale);
-  for (const j of scene.conn.junctions) p.dot(j.x, j.y, jr, p.c.junction);
+
+  const visible = scene.symbols.filter((g) => rectIntersects(g.texts.length ? rectInflate(g.body, 300) : g.body, cull));
+  // Body fills first, so every outline and wire end stays visible and wires behind a body are hidden.
+  for (const g of visible) fillSymbol(p, g);
+  for (const g of visible) drawSymbol(p, g);
 
   for (const f of scene.flags) drawFlag(p, f);
   for (const d of scene.dataflags) {
@@ -463,6 +699,9 @@ export function renderScene(
     p.text(t.placed, p.colorFor(t.item.id, sym ?? (t.item.kind === "directive" ? p.c.directive : p.c.comment)));
   }
 
+  // Junctions after labels: filled squares, sized in schematic units.
+  for (const j of scene.conn.junctions) p.square(j.x, j.y, JUNCTION_SIZE / 2, p.c.junction);
+
   if (prefs.unconnPins) {
     ctx.strokeStyle = p.c.flag;
     ctx.lineWidth = p.lw;
@@ -477,13 +716,20 @@ export function renderScene(
       for (const t of g.texts) if (t.role !== "pinname") anchors.push(t.place);
     }
     for (const t of scene.texts) anchors.push(t.item);
+    ctx.strokeStyle = p.c.anchor;
+    ctx.lineWidth = 1.2 * p.px;
     for (const a of anchors) {
-      ctx.strokeStyle = p.c.select;
-      ctx.lineWidth = p.px;
       ctx.beginPath();
       ctx.arc(a.x, a.y, r, 0, Math.PI * 2);
       ctx.stroke();
     }
+  }
+
+  // Selection: its colour (above) plus a dashed box.
+  for (const id of overlay.selected) {
+    if (overlay.ghost.has(id)) continue;
+    const b = itemBox(scene, id);
+    if (b) p.dashedBox(b, p.c.select);
   }
 
   // ---- overlays

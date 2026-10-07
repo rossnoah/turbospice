@@ -271,3 +271,32 @@ export function fontHeight(size: number): number {
 
 /** Line spacing for multi-line text, as a multiple of the em height. */
 export const LINE_SPACING = 1.25;
+
+// ---------------------------------------------------------------- view fitting
+
+/**
+ * Largest zoom (CSS px per unit) an automatic fit uses: at 1.25 the default
+ * attribute text (size 2, a 16.5-unit em) has a cap height of about 15 px,
+ * close to LTspice's look on open. A repeated, explicit Zoom to Fit may go
+ * further (up to `FIT_EXPLICIT_CAP`).
+ */
+export const FIT_AUTO_CAP = 1.25;
+export const FIT_EXPLICIT_CAP = 4;
+
+/**
+ * View transform that fits `r` (world units) centred in a `w`×`h` viewport
+ * with `margin` (fraction of the viewport) on each side, at no more than
+ * `cap` px per unit and no less than `min`.
+ */
+export function fitScale(r: Rect, w: number, h: number, opts: { margin?: number; cap?: number; min?: number } = {}): { scale: number; ox: number; oy: number } | null {
+  const margin = opts.margin ?? 0.06;
+  const cap = opts.cap ?? FIT_AUTO_CAP;
+  const min = opts.min ?? 0.02;
+  if (!(w > 0 && h > 0) || rectIsEmpty(r) || ![r.x0, r.y0, r.x1, r.y1].every(Number.isFinite)) return null;
+  const rw = Math.max(r.x1 - r.x0, 32);
+  const rh = Math.max(r.y1 - r.y0, 32);
+  const scale = Math.max(min, Math.min(cap, (w * (1 - 2 * margin)) / rw, (h * (1 - 2 * margin)) / rh));
+  const cx = (r.x0 + r.x1) / 2;
+  const cy = (r.y0 + r.y1) / 2;
+  return { scale, ox: w / 2 - cx * scale, oy: h / 2 - cy * scale };
+}

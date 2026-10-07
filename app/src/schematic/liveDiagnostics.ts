@@ -13,6 +13,7 @@ import { Emitter, Store } from "../util/store";
 import { panelLayout, showBottomTab, toggleDock } from "../app/layout/panelLayout";
 import type { SchematicController } from "./controller";
 import { analyzeSchematic, type ModelDb, type ModelLetter, type Problem } from "./diagnostics";
+import { badgePos, badgeVisible } from "./diagnosticsOverlay";
 import { emptyRect, rectAdd, rectInflate, rectIsEmpty, rectUnion, type Rect } from "./geometry";
 
 const RUN_DELAY = 150;
@@ -233,9 +234,11 @@ export class LiveDiagnostics {
   markersAt(screen: Point): Problem[] {
     if (!this.enabled()) return [];
     const v = this.doc.view;
+    const scene = this.doc.scene();
+    // Same placement and visibility as the overlay draws (diagnosticsOverlay.ts).
     return this.list.filter((p) => {
-      if (!p.at) return false;
-      const m = markerScreenPos(p, v);
+      if (!p.at || !badgeVisible(p, v.scale)) return false;
+      const m = badgePos(p, v, scene);
       return Math.abs(m.x - screen.x) <= HOVER_PX && Math.abs(m.y - screen.y) <= HOVER_PX;
     });
   }

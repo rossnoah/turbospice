@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "screenshots": "node scripts/screenshots.mjs",
+    "test:visual": "node scripts/visual-test.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

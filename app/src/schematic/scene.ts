@@ -16,7 +16,7 @@ import {
   type SymbolInstance,
   type TextItem,
 } from "../model/schematic";
-import { computeConnectivity, type Connectivity } from "./connectivity";
+import { computeConnectivity, WireIndex, type Connectivity } from "./connectivity";
 import {
   emptyRect,
   fontHeight,
@@ -24,7 +24,9 @@ import {
   ORIENT_MAT,
   parseJust,
   placeText,
+  pointKey,
   rectAdd,
+  rectIntersects,
   rectUnion,
   textBox,
   type HAlign,
@@ -33,7 +35,8 @@ import {
   type VAlign,
 } from "./geometry";
 import type { SymbolLookup } from "./symbols";
-import { blockSize } from "./text";
+import { renderSettings } from "./renderSettings";
+import { blockSize, fontSizeScale, overbarText } from "./text";
 
 export type TextRole = "inst" | "value" | "attr" | "symtext" | "pinname" | "directive" | "comment" | "flag" | "dataflag";
 
@@ -45,6 +48,10 @@ export interface PlacedText {
   box: Rect;
   role: TextRole;
   attrId?: number;
+  /** Draw a line over the text (LTspice `_NAME` convention; `text` has the `_` removed). */
+  overbar?: boolean;
+  /** An invisible attribute window shown by "Show hidden attribute text". */
+  hidden?: boolean;
 }
 
 export interface SymbolGeom {
@@ -67,6 +74,8 @@ export interface FlagGeom {
   dir: Point;
   text?: PlacedText;
   box: Rect;
+  /** Something (wire, pin) is attached at the flag point. Labels draw their anchor square only when not. */
+  connected?: boolean;
 }
 
 export interface DataFlagGeom {
@@ -122,9 +131,16 @@ export function windowVisible(w: AttrWindow): boolean {
   return w.size > 0 && !parseJust(w.just).hidden;
 }
 
-function placed(text: string, em: number, place: TextPlacement, role: TextRole, attrId?: number): PlacedText {
+/** Roles where a leading `_` means an overbar. */
+const OVERBAR_ROLES = new Set<TextRole>(["pinname", "symtext", "flag"]);
+
+function placed(raw: string, em0: number, place: TextPlacement, role: TextRole, attrId?: number): PlacedText {
+  const em = em0 * fontSizeScale();
+  const { text, overbar } = OVERBAR_ROLES.has(role) ? overbarText(raw) : { text: raw, overbar: false };
   const { w, h } = blockSize(text, em);
-  return { text, em, place, box: textBox(place, w, h), role, attrId };
+  const t: PlacedText = { text, em, place, box: textBox(place, w, h), role, attrId };
+  if (overbar) t.overbar = true;
+  return t;
 }
 
 function shapeLocalBox(s: Shape, r: Rect): void {
@@ -179,12 +195,17 @@ export function symbolGeom(inst: SymbolInstance, def: SymbolDef | null | undefin
 
   const texts: PlacedText[] = [];
   const windows = effectiveWindows(inst, def);
+  const showHidden = renderSettings.get().showHiddenText;
   for (const win of windows) {
-    if (!windowVisible(win)) continue;
+    const visible = windowVisible(win);
+    if (!visible && !showHidden) continue;
     const value = attrValue(inst, def, win.id);
     if (value === undefined || value === "") continue;
     const role = win.id === 0 ? "inst" : win.id === 3 ? "value" : "attr";
-    texts.push(placed(value, fontHeight(win.size), placeText(origin, inst.orient, win.x, win.y, parseJust(win.just)), role, win.id));
+    // An invisible window keeps its position; `Invisible` justification reads as Left.
+    const t = placed(value, fontHeight(win.size > 0 ? win.size : 2), placeText(origin, inst.orient, win.x, win.y, parseJust(win.just)), role, win.id);
+    if (!visible) t.hidden = true;
+    texts.push(t);
   }
   if (def) {
     for (const t of def.texts) {
@@ -196,21 +217,30 @@ export function symbolGeom(inst: SymbolInstance, def: SymbolDef | null | undefin
       if (!p.name) continue;
       const l = pinLabel(p.x, p.y, p.just, p.offset);
       if (!l) continue;
-      texts.push(placed(p.name, fontHeight(2) * 0.8, placeText(origin, inst.orient, l.x, l.y, l), "pinname"));
+      // Pin names are full size like the other text (and bold with it).
+      texts.push(placed(p.name, fontHeight(2), placeText(origin, inst.orient, l.x, l.y, l), "pinname"));
     }
   }
   return { inst, def, pins, body, texts, windows };
 }
 
-/** Direction (axis unit vector) a flag's label extends: away from what's attached. */
-function flagDirection(f: Flag, sch: Schematic, symbols: SymbolGeom[]): Point {
+/**
+ * Direction (axis unit vector) a flag's label extends: away from what's
+ * attached. `corner` is set when things attach from both a horizontal and a
+ * vertical direction (a wire corner or a T): those labels sit above the point.
+ */
+function flagDirection(f: Flag, sch: Schematic, symbols: SymbolGeom[]): { dir: Point; corner: boolean } {
   let sx = 0;
   let sy = 0;
+  let horiz = false;
+  let vert = false;
   const add = (dx: number, dy: number) => {
     const len = Math.hypot(dx, dy);
     if (len > 0) {
       sx += dx / len;
       sy += dy / len;
+      if (Math.abs(dx) >= Math.abs(dy)) horiz = true;
+      else vert = true;
     }
   };
   for (const w of sch.wires) {
@@ -220,10 +250,12 @@ function flagDirection(f: Flag, sch: Schematic, symbols: SymbolGeom[]): Point {
   for (const g of symbols) {
     if (g.pins.some((p) => p.x === f.x && p.y === f.y)) add((g.body.x0 + g.body.x1) / 2 - f.x, (g.body.y0 + g.body.y1) / 2 - f.y);
   }
-  if (sx === 0 && sy === 0) return { x: 0, y: -1 };
+  if (horiz && vert) return { dir: { x: 0, y: -1 }, corner: true };
+  // Attached from opposite sides along one axis (a pin on a wire end): beside the line, not on it.
+  if (sx === 0 && sy === 0) return { dir: vert ? { x: 1, y: 0 } : { x: 0, y: -1 }, corner: false };
   // Extend opposite to the dominant attachment.
-  if (Math.abs(sx) >= Math.abs(sy)) return { x: sx > 0 ? -1 : 1, y: 0 };
-  return { x: 0, y: sy > 0 ? -1 : 1 };
+  if (Math.abs(sx) >= Math.abs(sy)) return { dir: { x: sx > 0 ? -1 : 1, y: 0 }, corner: false };
+  return { dir: { x: 0, y: sy > 0 ? -1 : 1 }, corner: false };
 }
 
 const FLAG_EM = fontHeight(2);
@@ -232,20 +264,50 @@ export const LABEL_GAP = 6;
 /** Extra room for the pointed ends of port shapes. */
 export const PORT_TIP = 10;
 
-function flagGeom(f: Flag, sch: Schematic, symbols: SymbolGeom[]): FlagGeom {
-  if (f.name === "0") return { flag: f, style: "ground", dir: { x: 0, y: 1 }, box: { x0: f.x - 16, y0: f.y, x1: f.x + 16, y1: f.y + 22 } };
-  if (f.name.toUpperCase() === "COM") return { flag: f, style: "com", dir: { x: 0, y: 1 }, box: { x0: f.x - 14, y0: f.y, x1: f.x + 14, y1: f.y + 22 } };
-  const dir = flagDirection(f, sch, symbols);
+/**
+ * Ground is a hollow down-pointing triangle whose top edge sits on the flag
+ * point, with no lead. COM is a short lead ending in an open V arrowhead.
+ * Sizes in schematic units from the flag point, shared by render and hit testing.
+ */
+export const GND_HALF_W = 16;
+export const GND_DEPTH = 16;
+export const COM_LEAD = 22;
+export const COM_HEAD = 9;
+
+function labelPlace(f: Flag, dir: Point, gap: number): TextPlacement {
+  if (dir.x > 0) return { x: f.x + gap, y: f.y, vertical: false, h: "start", v: "middle" };
+  if (dir.x < 0) return { x: f.x - gap, y: f.y, vertical: false, h: "end", v: "middle" };
+  if (dir.y > 0) return { x: f.x, y: f.y + gap, vertical: false, h: "center", v: "top" };
+  return { x: f.x, y: f.y - gap, vertical: false, h: "center", v: "bottom" };
+}
+
+function flagGeom(f: Flag, sch: Schematic, symbols: SymbolGeom[], connected: boolean, avoid: Rect[]): FlagGeom {
+  if (f.name === "0") {
+    return { flag: f, style: "ground", dir: { x: 0, y: 1 }, box: { x0: f.x - GND_HALF_W, y0: f.y, x1: f.x + GND_HALF_W, y1: f.y + GND_DEPTH }, connected };
+  }
+  if (f.name.toUpperCase() === "COM") {
+    return { flag: f, style: "com", dir: { x: 0, y: 1 }, box: { x0: f.x - COM_HEAD - 1, y0: f.y, x1: f.x + COM_HEAD + 1, y1: f.y + COM_LEAD }, connected };
+  }
+  const { dir: dir0, corner } = flagDirection(f, sch, symbols);
   const style: FlagStyle = f.iopin ? "port" : "label";
   const gap = style === "port" ? LABEL_GAP + PORT_TIP : LABEL_GAP;
-  let place: TextPlacement;
-  if (dir.x > 0) place = { x: f.x + gap, y: f.y, vertical: false, h: "start", v: "middle" };
-  else if (dir.x < 0) place = { x: f.x - gap, y: f.y, vertical: false, h: "end", v: "middle" };
-  else if (dir.y > 0) place = { x: f.x, y: f.y + gap, vertical: false, h: "center", v: "top" };
-  else place = { x: f.x, y: f.y - gap, vertical: false, h: "center", v: "bottom" };
-  const text = placed(f.name, FLAG_EM, place, "flag");
+  let dir = dir0;
+  let text = placed(f.name, FLAG_EM, labelPlace(f, dir, gap), "flag");
+  // Nudge plain labels off instance names and earlier labels: try the other free sides.
+  if (style === "label" && avoid.some((r) => rectIntersects(r, text.box))) {
+    const alts: Point[] = corner ? [{ x: 0, y: 1 }] : [{ x: 0, y: -1 }, { x: 0, y: 1 }, { x: -dir.x, y: -dir.y }];
+    for (const d of alts) {
+      if (d.x === dir.x && d.y === dir.y) continue;
+      const t = placed(f.name, FLAG_EM, labelPlace(f, d, gap), "flag");
+      if (!avoid.some((r) => rectIntersects(r, t.box))) {
+        dir = d;
+        text = t;
+        break;
+      }
+    }
+  }
   const box = rectAdd({ ...text.box }, f.x, f.y);
-  return { flag: f, style, dir, text, box: style === "port" ? rectInflateDir(box, dir) : box };
+  return { flag: f, style, dir, text, box: style === "port" ? rectInflateDir(box, dir) : box, connected };
 }
 
 function rectInflateDir(r: Rect, dir: Point): Rect {
@@ -262,7 +324,7 @@ export const PIN_MARK = 4;
 function pinGeom(f: Flag): FlagGeom {
   const info = f.pin ?? { just: "LEFT", offset: 8, order: 0 };
   const l = f.name ? pinLabel(f.x, f.y, info.just, info.offset) : null;
-  const text = l ? placed(f.name, fontHeight(2) * 0.8, placeText({ x: 0, y: 0 }, "R0", l.x, l.y, l), "pinname") : undefined;
+  const text = l ? placed(f.name, fontHeight(2), placeText({ x: 0, y: 0 }, "R0", l.x, l.y, l), "pinname") : undefined;
   const box: Rect = { x0: f.x - PIN_MARK, y0: f.y - PIN_MARK, x1: f.x + PIN_MARK, y1: f.y + PIN_MARK };
   if (text) rectUnion(box, text.box);
   return { flag: f, style: "pin", dir: { x: 0, y: 0 }, text, box };
@@ -288,14 +350,24 @@ export function textItemPlacement(t: TextItem): PlacedText {
 export function buildScene(sch: Schematic, lookup: SymbolLookup, dataText?: (d: DataFlag, partial: { sch: Schematic; symbols: SymbolGeom[] }) => string): Scene {
   const symbols = sch.symbols.map((s) => symbolGeom(s, lookup(s.name)));
   const symbolById = new Map(symbols.map((g) => [g.inst.id, g]));
-  const flags = sch.flags.map((f) => (sch.symbol ? pinGeom(f) : flagGeom(f, sch, symbols)));
+  const pins = symbols.flatMap((g) => g.pins);
+  const conn = computeConnectivity(sch.wires, pins, sch.flags);
+  const index = new WireIndex(sch.wires);
+  const isConnected = (f: Flag) => (conn.degree.get(pointKey(f.x, f.y)) ?? 0) > 0 || index.throughInterior(f.x, f.y).length > 0;
+  // Labels steer clear of instance names (and of labels placed before them).
+  const avoid: Rect[] = [];
+  for (const g of symbols) for (const t of g.texts) if (t.role === "inst") avoid.push(t.box);
+  const flags = sch.flags.map((f) => {
+    if (sch.symbol) return pinGeom(f);
+    const g = flagGeom(f, sch, symbols, isConnected(f), avoid);
+    if (g.text) avoid.push(g.text.box);
+    return g;
+  });
   const dataflags = sch.dataflags.map((d) => {
     const text = placed(dataText ? dataText(d, { sch, symbols }) : d.expr || "◇", FLAG_EM * 0.85, { x: d.x + LABEL_GAP, y: d.y - LABEL_GAP, vertical: false, h: "start", v: "bottom" }, "dataflag");
     return { flag: d, text, box: rectAdd({ ...text.box }, d.x, d.y) };
   });
   const texts = sch.texts.map((t) => ({ item: t, placed: sch.symbol && t.window !== undefined ? windowPlacement(t, sch) : textItemPlacement(t) }));
-  const pins = symbols.flatMap((g) => g.pins);
-  const conn = computeConnectivity(sch.wires, pins, sch.flags);
   const bounds = emptyRect();
   for (const g of symbols) {
     rectUnion(bounds, g.body);

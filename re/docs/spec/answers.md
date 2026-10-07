@@ -274,3 +274,16 @@ Ad-hoc oracle run (agent-feedback work, 2026-10-07). `t.cir`: `V1 a 0 1`, `R1 a 
 | `.meas` inside an included file | Honoured; it is printed first (in netlist expansion order). |
 
 turbo-spice also adds a `note` diagnostic ("N statements after .end ignored"), which LTspice doesn't print.
+
+## Which symbol shapes LTspice fills (render workstream, P1-05)
+
+Answered from real LTspice 26.1.1 window captures (captured with the local oracle runtime; local, not committed) and the help screenshots (`image11`, `image12`), looking at the drawing only.
+
+| Shape in the `.asy` | Drawn by LTspice |
+|---|---|
+| `RECTANGLE` (IC and block bodies, e.g. the LT8610 and LT1766 parts in 07 and image11) | Filled with the component fill colour (pale yellow in the default palette), then outlined. Wires that pass behind the body are hidden. |
+| Op-amp triangle made of `LINE`s (`opamp.asc` U1 in 02) | Not filled: the grey background shows through. |
+| `CIRCLE` (voltage source V1 in image11) | Not filled. |
+| `ARC`, `LINE` | Never filled. |
+
+So only `RECTANGLE` shapes are filled. turbo-spice fills them in a first pass over all symbols (`renderScene` in `app/src/schematic/render.ts`, colour role `--sch-fill`), so outlines, pins and labels stay on top. Shapes drawn on the schematic itself (not in a symbol) are not filled.

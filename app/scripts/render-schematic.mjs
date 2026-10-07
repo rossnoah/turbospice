@@ -32,6 +32,7 @@ const localLib = resolve(root, "../../../../re/extract/lib/lib/sym");
 const sym = opt("--sym") ?? (existsSync(localLib) ? localLib : existsSync("/Users/noah/Code/turbo-spice/re/extract/lib/lib/sym") ? "/Users/noah/Code/turbo-spice/re/extract/lib/lib/sym" : "");
 const [w, h] = (opt("--size") ?? "1200x800").split("x").map(Number);
 const light = flag("--light");
+const port = Number(opt("--port") ?? process.env.RENDER_PORT ?? 1430);
 const [outDir, ...files] = args;
 if (!outDir || files.length === 0) {
   console.error("usage: render-schematic.mjs <out-dir> <file.asc>... [--sym dirs] [--light] [--size WxH]");
@@ -39,7 +40,6 @@ if (!outDir || files.length === 0) {
 }
 mkdirSync(outDir, { recursive: true });
 
-const port = 1451;
 const server = await createServer({ root, configFile: join(root, "vite.config.ts"), server: { port, strictPort: true }, logLevel: "warn" });
 await server.listen();
 const browser = await chromium.launch();

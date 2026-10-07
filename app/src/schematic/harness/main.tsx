@@ -13,11 +13,14 @@ import { eventToKey, lookupKey } from "../../commands/keymap";
 import { executeCommand, registerCommands } from "../../commands/registry";
 import { updateSettings } from "../../settings/settings";
 import "../../styles/theme.css";
+import "../../styles/shell.css";
 import { applyTheme } from "../../styles/theme";
 import { anyModalOpen, ModalHost } from "../../ui/modal";
 import { ToastHost } from "../../ui/toast";
 import { useEmitter } from "../../util/store";
 import { SchematicController, SchematicView, schematicCommands } from "../index";
+import { renderSchematicImage, schematicImageHost } from "../exportImage";
+import { DEFAULT_RENDER_SETTINGS, renderCommands, renderSettings, updateRenderSettings } from "../renderSettings";
 import "./harness.css";
 
 const q = new URLSearchParams(location.search);
@@ -29,10 +32,21 @@ updateSettings({
   theme: q.get("theme") === "light" ? "light" : "dark",
   showGrid: q.get("grid") !== "0",
 });
+// Render settings start from the defaults each load (repeatable screenshots), unless ?keep=1.
+if (q.get("keep") !== "1") {
+  updateRenderSettings({
+    ...DEFAULT_RENDER_SETTINGS,
+    palette: q.get("palette") === "classic" ? "classic" : "modern",
+    pageView: q.get("page") === "1",
+    showHiddenText: q.get("hidden") === "1",
+  });
+}
 applyTheme();
 
 let active: SchematicController | null = null;
 registerCommands(schematicCommands(() => active));
+registerCommands(renderCommands(() => (active ? schematicImageHost(active) : null)));
+(window as unknown as { __render: unknown }).__render = { renderSettings, updateRenderSettings, renderSchematicImage };
 
 window.addEventListener("keydown", (e) => {
   if (anyModalOpen()) return;
