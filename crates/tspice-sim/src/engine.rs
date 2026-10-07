@@ -20,6 +20,7 @@ use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::jfet::JfetGroup;
+use crate::devices::laplace::LaplaceGroup;
 use crate::devices::mos1::Mos1Group;
 use crate::devices::nonlinear_lc::{NlCapGroup, NlIndGroup};
 use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
@@ -129,6 +130,7 @@ impl Engine {
         let mut mos = Mos1Group::default();
         let mut vdmos = VdmosGroup::default();
         let mut nlc = NlCapGroup::default();
+        let mut lap = LaplaceGroup::default();
         let mut nll = NlIndGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
@@ -234,7 +236,9 @@ impl Engine {
                 }
                 ElementKind::Vcvs | ElementKind::Cccs | ElementKind::Vccs | ElementKind::Ccvs => {
                     need(2)?;
-                    if e.exprs.contains_key("value") {
+                    if e.exprs.contains_key("laplace") {
+                        lap.add(e)?
+                    } else if e.exprs.contains_key("value") {
                         beh.add(e)?
                     } else {
                         ctl.add(e)?
@@ -323,6 +327,7 @@ impl Engine {
         push!(mos);
         push!(vdmos);
         push!(nlc);
+        push!(lap);
         push!(nll);
         push!(amm);
 

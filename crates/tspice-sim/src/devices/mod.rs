@@ -32,6 +32,7 @@ pub mod diode;
 pub mod ichold;
 pub mod jfet;
 pub mod junction;
+pub mod laplace;
 pub mod mos1;
 pub mod nonlinear_lc;
 pub mod passive;
@@ -100,6 +101,11 @@ pub trait DeviceGroup: Send {
     /// Smallest waveform feature / max step hints: (min_feature, max_step).
     fn time_hints(&self) -> (f64, f64) {
         (f64::INFINITY, f64::INFINITY)
+    }
+
+    /// Reject a transient analysis this group cannot simulate.
+    fn check_tran(&self) -> Result<(), SimError> {
+        Ok(())
     }
 
     /// Resolve transient-dependent defaults of waveforms.

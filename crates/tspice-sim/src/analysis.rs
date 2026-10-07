@@ -254,6 +254,7 @@ fn tran(
         return Err(SimError::Setup(".tran: Tstop must be positive".into()));
     }
     for g in eng.groups.iter_mut() {
+        g.check_tran()?;
         g.resolve_tran(spec.tstep, tstop);
     }
     let mut meta = Vec::new();
