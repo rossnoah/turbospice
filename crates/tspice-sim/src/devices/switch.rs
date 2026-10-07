@@ -301,6 +301,7 @@ impl DeviceGroup for SwitchGroup {
             if now == before {
                 continue;
             }
+            c.event.set(true);
             let v0 = d.control(xp);
             let v1 = d.control(x);
             let (ton, toff) = d.trips();

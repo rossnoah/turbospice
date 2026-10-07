@@ -12,9 +12,22 @@ use crate::{SimError, SimOptions};
 
 pub fn run(ckt: &FlatCircuit, an: &Analysis, opts: &SimOptions) -> Result<Dataset, SimError> {
     let mut eng = Engine::new(ckt)?;
+    let mut ds = run_analysis(ckt, &mut eng, an, opts)?;
+    for w in &eng.warnings {
+        ds.meta.push(("Warning".into(), w.clone()));
+    }
+    Ok(ds)
+}
+
+fn run_analysis(
+    ckt: &FlatCircuit,
+    eng: &mut Engine,
+    an: &Analysis,
+    opts: &SimOptions,
+) -> Result<Dataset, SimError> {
     match an {
-        Analysis::Op => op(ckt, &mut eng),
-        Analysis::Dc { sweeps } => dc(ckt, &mut eng, sweeps, opts),
+        Analysis::Op => op(ckt, eng),
+        Analysis::Dc { sweeps } => dc(ckt, eng, sweeps, opts),
         &Analysis::Tran {
             tstep,
             tstop,
@@ -25,7 +38,7 @@ pub fn run(ckt: &FlatCircuit, an: &Analysis, opts: &SimOptions) -> Result<Datase
             ..
         } => tran(
             ckt,
-            &mut eng,
+            eng,
             TranSpec {
                 tstep,
                 tstop,
@@ -36,16 +49,16 @@ pub fn run(ckt: &FlatCircuit, an: &Analysis, opts: &SimOptions) -> Result<Datase
             },
             opts,
         ),
-        Analysis::Ac { sweep } => ac(ckt, &mut eng, sweep, opts),
+        Analysis::Ac { sweep } => ac(ckt, eng, sweep, opts),
         Analysis::Tf {
             output,
             input_source,
-        } => tf(ckt, &mut eng, output, input_source),
+        } => tf(ckt, eng, output, input_source),
         Analysis::Noise {
             output,
             input_source,
             sweep,
-        } => noise(ckt, &mut eng, *output, input_source, sweep, opts),
+        } => noise(ckt, eng, *output, input_source, sweep, opts),
     }
 }
 
@@ -116,7 +129,10 @@ fn op(ckt: &FlatCircuit, eng: &mut Engine) -> Result<Dataset, SimError> {
 /// Operating point dataset for the OP preceding another analysis (`.op.raw`).
 pub fn op_dataset(ckt: &FlatCircuit) -> Result<Dataset, SimError> {
     let mut eng = Engine::new(ckt)?;
-    if matches!(ckt.analyses.first(), Some(Analysis::Tran { startup: true, .. })) {
+    if matches!(
+        ckt.analyses.first(),
+        Some(Analysis::Tran { startup: true, .. })
+    ) {
         eng.src_scale = 0.0;
     }
     op(ckt, &mut eng)
@@ -332,6 +348,8 @@ fn tran(
     let mut hist = [h, h, h, h];
     let mut order = 1usize;
     let mut first = true;
+    // steps after a discontinuity whose LTE history spans the jump
+    let mut lte_skip = 0u32;
     let mut xprev = eng.x.clone();
     let mut nsteps = 0u64;
     let mut rejected = 0u64;
@@ -429,7 +447,25 @@ fn tran(
             order = 1;
             rejected += 1;
             if h < hmin || fails_in_row > 60 {
-                return Err(SimError::TimestepTooSmall { time: t });
+                let error = SimError::TimestepTooSmall {
+                    time: t,
+                    culprit: eng
+                        .last_trouble
+                        .clone()
+                        .map(|n| format!("node {n}"))
+                        .unwrap_or_default(),
+                };
+                let data = dataset(
+                    ckt,
+                    AnalysisKind::Transient,
+                    vars.clone(),
+                    vec![col.into_run(vec![])],
+                    meta,
+                );
+                return Err(SimError::Partial {
+                    error: Box::new(error),
+                    data: Box::new(data),
+                });
             }
             continue;
         }
@@ -441,6 +477,10 @@ fn tran(
             lte = dt;
             if debug {
                 eprintln!("tran: t={t:e} h={hstep:e} order={order} lte_dt={lte:e}");
+            }
+            if lte_skip > 0 && !force {
+                // the divided differences still include the discontinuity
+                lte = f64::INFINITY;
             }
             if (lte < 0.9 * hstep || (force && lte < hstep)) && hstep > hmin * 2.0 {
                 eng.states.restore();
@@ -496,9 +536,11 @@ fn tran(
             growth.min(lte)
         };
         first = false;
+        lte_skip = lte_skip.saturating_sub(1);
         if event {
             // discontinuity: restart with backward Euler (no trap ringing)
             order = 1;
+            lte_skip = 1;
         }
         if restart {
             // after a located switch event: 16x the crossing step (oracle),

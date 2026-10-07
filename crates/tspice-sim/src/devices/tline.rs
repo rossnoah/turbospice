@@ -51,9 +51,8 @@ impl TLineGroup {
         let td = match param(e, &["td"]) {
             Some(td) => td,
             None => {
-                let f = param(e, &["f"]).ok_or_else(|| {
-                    SimError::Setup(format!("{}: missing Td (or F)", e.name))
-                })?;
+                let f = param(e, &["f"])
+                    .ok_or_else(|| SimError::Setup(format!("{}: missing Td (or F)", e.name)))?;
                 param(e, &["nl"]).unwrap_or(0.25) / f
             }
         };
@@ -220,11 +219,7 @@ impl DeviceGroup for TLineGroup {
         }
     }
     fn time_hints(&self) -> (f64, f64) {
-        let m = self
-            .devs
-            .iter()
-            .map(|d| d.td)
-            .fold(f64::INFINITY, f64::min);
+        let m = self.devs.iter().map(|d| d.td).fold(f64::INFINITY, f64::min);
         (f64::INFINITY, m)
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {

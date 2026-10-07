@@ -77,6 +77,13 @@ pub struct Engine {
     pub node_diag: Vec<usize>,
     pub method: Method,
     pub total_iters: u64,
+    /// Diagonal handles of floating nodes (get `gfloat` to ground).
+    pub float_diag: Vec<usize>,
+    /// Setup warnings (topology check).
+    pub warnings: Vec<String>,
+    /// Unknown that failed to converge in the last failed Newton solve.
+    pub last_trouble: Option<String>,
+    debug_newton: bool,
     /// Global factor on all independent sources (`.tran startup`).
     pub src_scale: f64,
     pub uic_inductor_ics: Vec<(usize, f64)>,
@@ -155,6 +162,7 @@ impl Engine {
         let mut amm = AmmeterGroup::default();
         let mut n_nodes = ckt.nodes.len().max(1);
         let mut pin_nodes = Vec::new();
+        let mut pin_wires: Vec<(usize, usize)> = Vec::new();
         for pin in &ckt.subckt_pins {
             let name = format!("Ix({}:{})", pin.instance, pin.pin);
             let wanted = if ckt.saves.is_empty() {
@@ -178,9 +186,11 @@ impl Engine {
                 renamed[ei as usize].nodes[ti as usize] = inner as u32;
             }
             pin_nodes.push(format!("{}:{}", pin.instance, pin.pin));
+            pin_wires.push((outer, inner));
             amm.add(name, Some((outer, inner)));
         }
-        for e in &renamed {
+        let mut cap_of_elem: HashMap<usize, usize> = HashMap::new();
+        for (ei, e) in renamed.iter().enumerate() {
             let nn = e.nodes.len();
             let need = |k: usize| -> Result<(), SimError> {
                 if nn < k {
@@ -216,6 +226,7 @@ impl Engine {
                     if e.exprs.contains_key("q") {
                         nlc.add(e)?
                     } else {
+                        cap_of_elem.insert(ei, cap.len());
                         cap.add(e, &p)?
                     }
                 }
@@ -288,6 +299,40 @@ impl Engine {
             }
         }
         ind.finish(&p)?;
+        // topology check (LTspice `topologycheck`): voltage-source loops,
+        // floating nodes
+        let mut warnings = Vec::new();
+        let mut float_nodes = Vec::new();
+        if o.topologycheck {
+            let grounded: Vec<usize> = ckt
+                .ics
+                .iter()
+                .filter_map(|ic| match ic {
+                    InitialCondition::NodeVoltage(n, _) => Some(*n as usize),
+                    _ => None,
+                })
+                .collect();
+            let node_name = |n: usize| -> String {
+                if n < ckt.nodes.len() {
+                    ckt.nodes[n].clone()
+                } else {
+                    pin_nodes
+                        .get(n - ckt.nodes.len().max(1))
+                        .cloned()
+                        .unwrap_or_else(|| format!("#{n}"))
+                }
+            };
+            let topo =
+                crate::topology::analyze(&renamed, &pin_wires, &grounded, n_nodes, &node_name)
+                    .map_err(SimError::Setup)?;
+            for ei in topo.cap_bump {
+                if let Some(&ci) = cap_of_elem.get(&ei) {
+                    cap.set_min_leak(ci, o.gfloat.max(1e-15));
+                }
+            }
+            float_nodes = topo.float_nodes;
+            warnings = topo.warnings;
+        }
         let mut ichold = IcHoldGroup::default();
         let mut uic_inductor_ics = Vec::new();
         for ic in &ckt.ics {
@@ -370,6 +415,7 @@ impl Engine {
                 node_diag.push(h);
             }
         }
+        let float_diag: Vec<usize> = float_nodes.iter().map(|&i| ma.entry(i, i)).collect();
         for g in groups.iter_mut() {
             g.alloc_matrix(&mut ma)?;
         }
@@ -401,6 +447,10 @@ impl Engine {
             node_diag,
             method,
             total_iters: 0,
+            float_diag,
+            warnings,
+            last_trouble: None,
+            debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
             src_scale: 1.0,
             uic_inductor_ics,
         })
@@ -466,6 +516,9 @@ impl Engine {
                 self.mat[h] += gd;
             }
         }
+        for &h in &self.float_diag {
+            self.mat[h] += self.opts.gfloat;
+        }
         self.mat[0] = 0.0;
         self.rhs[0] = 0.0;
         noncon
@@ -528,7 +581,7 @@ impl Engine {
             self.total_iters += 1;
             self.solve_linear()?;
             let conv = init == InitMode::Float && noncon == 0 && iter > 0 && self.converged();
-            if std::env::var_os("TSPICE_DEBUG_NEWTON").is_some() {
+            if self.debug_newton {
                 let (mut wi, mut wd) = (0, 0.0f64);
                 for i in 1..self.x.len() {
                     let d = (self.xnew[i] - self.x[i]).abs();
@@ -548,6 +601,20 @@ impl Engine {
             }
             init = InitMode::Float;
         }
+        // remember the unknown that moved most in the last iteration
+        let (mut wi, mut wd) = (0, 0.0f64);
+        for i in 1..self.x.len() {
+            let d = (self.xnew[i] - self.x[i]).abs();
+            if d > wd {
+                wd = d;
+                wi = i;
+            }
+        }
+        self.last_trouble = if wi > 0 {
+            Some(self.names[wi].clone())
+        } else {
+            None
+        };
         Err(NewtonFail::NoConvergence)
     }
 
@@ -845,6 +912,9 @@ impl Engine {
                 c.mat[h].re += self.opts.gshunt;
             }
         }
+        for &h in &self.float_diag {
+            c.mat[h].re += self.opts.gfloat;
+        }
         c.mat[0] = Complex64::new(0.0, 0.0);
         c.rhs[0] = Complex64::new(0.0, 0.0);
     }
@@ -859,12 +929,23 @@ impl Engine {
             hmin,
             time,
             reject: std::cell::Cell::new(false),
+            event: std::cell::Cell::new(false),
         };
-        let dt = self
-            .groups
-            .iter()
-            .map(|g| g.trunc(&c, &self.x, xprev))
-            .fold(f64::INFINITY, f64::min);
+        let mut dt = f64::INFINITY;
+        let mut dt_event = f64::INFINITY;
+        for g in &self.groups {
+            let had = c.event.get();
+            c.event.set(false);
+            let d = g.trunc(&c, &self.x, xprev);
+            if c.event.get() {
+                dt_event = dt_event.min(d);
+            }
+            c.event.set(had || c.event.get());
+            dt = dt.min(d);
+        }
+        if c.event.get() {
+            dt = dt_event;
+        }
         (dt, c.reject.get())
     }
 

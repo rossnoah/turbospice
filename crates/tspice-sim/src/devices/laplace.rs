@@ -20,7 +20,9 @@ use tspice_wave::dataset::VarKind;
 
 use super::DeviceGroup;
 use crate::SimError;
-use crate::ctx::{AcCtx, LoadCtx, MatrixAlloc, OutVar, States, TruncCtx, UnknownAlloc, dev_display};
+use crate::ctx::{
+    AcCtx, LoadCtx, MatrixAlloc, OutVar, States, TruncCtx, UnknownAlloc, dev_display,
+};
 
 // ------------------------------------------------------------ complex eval
 
@@ -61,7 +63,10 @@ pub fn eval_c(e: &Expr, s: Complex64) -> Result<Complex64, String> {
             }
         }
         Expr::Call(name, args) => {
-            let v: Vec<Complex64> = args.iter().map(|a| eval_c(a, s)).collect::<Result<_, _>>()?;
+            let v: Vec<Complex64> = args
+                .iter()
+                .map(|a| eval_c(a, s))
+                .collect::<Result<_, _>>()?;
             let a0 = *v.first().ok_or("function without arguments")?;
             match name.to_ascii_lowercase().as_str() {
                 "exp" => a0.exp(),

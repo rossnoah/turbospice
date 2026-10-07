@@ -392,6 +392,10 @@ pub struct TruncCtx<'a> {
     /// Set by a device to reject the step even if the returned step is
     /// not much smaller than the trial (event location).
     pub reject: std::cell::Cell<bool>,
+    /// Set by a device whose state changes discontinuously within the
+    /// trial step (a switch toggling): truncation-error estimates of the
+    /// other devices are meaningless across it and are ignored.
+    pub event: std::cell::Cell<bool>,
 }
 
 impl TruncCtx<'_> {
