@@ -25,13 +25,16 @@ use crate::devices::fra::FraGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::jfet::JfetGroup;
 use crate::devices::laplace::LaplaceGroup;
+use crate::devices::mesfet::MesfetGroup;
 use crate::devices::mos::MosGroup;
 use crate::devices::nonlinear_lc::{NlCapGroup, NlIndGroup};
 use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
 use crate::devices::sources::{ISourceGroup, VSourceGroup};
 use crate::devices::switch::SwitchGroup;
 use crate::devices::tline::TLineGroup;
+use crate::devices::vbic::VbicGroup;
 use crate::devices::vdmos::VdmosGroup;
+use tspice_netlist::circuit::Analysis;
 
 /// Parameters of one Newton solve.
 #[derive(Debug, Clone, Copy)]
@@ -130,6 +133,10 @@ impl Engine {
             defw: opt_f64(o, "defw", 100e-6),
             defad: opt_f64(o, "defad", 0.0),
             defas: opt_f64(o, "defas", 0.0),
+            small_signal: matches!(
+                ckt.analyses.first(),
+                Some(Analysis::Ac { .. } | Analysis::Noise { .. })
+            ),
         };
         let mut res = ResistorGroup::default();
         let mut cap = CapacitorGroup::default();
@@ -142,6 +149,8 @@ impl Engine {
         let mut sw = SwitchGroup::default();
         let mut bjt = BjtGroup::default();
         let mut jfet = JfetGroup::default();
+        let mut mesfet = MesfetGroup::default();
+        let mut vbic = VbicGroup::default();
         let mut mos = MosGroup::default();
         let mut bsim3 = Bsim3Group::default();
         let mut bsim4 = Bsim4Group::default();
@@ -181,7 +190,9 @@ impl Engine {
             let res: HashMap<String, (String, String, f64)> = ckt
                 .elements
                 .iter()
-                .filter(|e| e.kind == ElementKind::Resistor && e.nodes.len() >= 2)
+                .filter(|e| {
+                    e.kind == ElementKind::Resistor && e.nodes.len() >= 2 && e.model.is_none()
+                })
                 .filter_map(|e| {
                     let r = ["r", "value", "resistance"]
                         .iter()
@@ -275,7 +286,7 @@ impl Engine {
                         e2.exprs.insert("r".into(), x.clone());
                         beh.add(&e2)?;
                     } else {
-                        res.add(e, &p)?
+                        res.add(e, model_of(e), &p)?
                     }
                 }
                 ElementKind::Capacitor => {
@@ -284,7 +295,7 @@ impl Engine {
                         nlc.add(e)?
                     } else {
                         cap_of_elem.insert(ei, cap.len());
-                        cap.add(e, &p)?
+                        cap.add(e, model_of(e), &p)?
                     }
                 }
                 ElementKind::Inductor => {
@@ -328,11 +339,36 @@ impl Engine {
                 }
                 ElementKind::Bjt => {
                     need(3)?;
-                    bjt.add(e, model_of(e), &p)?
+                    let m = model_of(e);
+                    let level = crate::devices::mp(m, "level", 1.0).round() as i64;
+                    if crate::devices::vbic::is_vbic(m) {
+                        vbic.add(e, m, &p)?
+                    } else if level == 504 {
+                        return Err(SimError::Unsupported(format!(
+                            "{}: MEXTRAM (BJT level 504) is not implemented",
+                            e.name
+                        )));
+                    } else {
+                        bjt.add(e, m, &p)?
+                    }
                 }
                 ElementKind::Jfet => {
                     need(3)?;
                     jfet.add(e, model_of(e), &p)?
+                }
+                ElementKind::Mesfet => {
+                    need(3)?;
+                    let m = model_of(e);
+                    let kind = m.map(|m| m.kind.to_ascii_lowercase()).unwrap_or_default();
+                    match kind.as_str() {
+                        "nmf" | "pmf" => mesfet.add(e, m, &p)?,
+                        _ => {
+                            return Err(SimError::Unsupported(format!(
+                                "{}: Z element with model type `{kind}`",
+                                e.name
+                            )));
+                        }
+                    }
                 }
                 ElementKind::Mosfet => {
                     need(3)?;
@@ -452,6 +488,8 @@ impl Engine {
         push!(sw);
         push!(bjt);
         push!(jfet);
+        push!(mesfet);
+        push!(vbic);
         push!(mos);
         push!(bsim3);
         push!(bsim4);

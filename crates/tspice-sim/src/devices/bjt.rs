@@ -1,25 +1,75 @@
-//! Bipolar transistor: Gummel–Poon (SPICE2/3 formulation, Nagel 1975;
-//! Gummel & Poon 1970) with charge storage (depletion + transit-time
-//! diffusion charge with Xtf/Vtf/Itf), current-dependent base resistance,
-//! high-current roll-off with LTspice's `Nk` exponent, and the standard
-//! SPICE temperature scaling.
+//! Bipolar transistor, level 1: LTspice's modified Gummel–Poon model.
+//!
+//! - Gummel–Poon core (Gummel & Poon 1970; SPICE2/3 formulation, Nagel
+//!   1975) with LTspice's `Nk` roll-off exponent and separate `Ibe`/`Ibc`
+//!   base saturation currents;
+//! - charge storage: depletion (with `Xcjc`/`Xcjc2` split) and transit-time
+//!   diffusion charge (`Xtf`/`Vtf`/`Itf`); current-dependent base resistance;
+//! - excess phase `Ptf` (SPICE3's second-order Bessel approximation in
+//!   transient, a pure delay of the transport current in AC);
+//! - quasi-saturation (Kull, Nagel, Lee, Lloyd, Prendergast & Dirks, IEEE
+//!   TED 32(6), 1985: `Rco`, `Gamma`, `Qco`, `Vo`);
+//! - substrate junction (`Cjs`/`Iss`, vertical or lateral geometry);
+//! - B-E breakdown (`BVbe`) and C-B avalanche multiplication (`BVcbo`);
+//! - the standard SPICE temperature scaling plus the linear/quadratic
+//!   resistor, Early voltage and knee current temperature coefficients.
+//!
+//! VBIC (level 4/9) lives in [`super::vbic`].
+//!
+//! The equations are evaluated once with dual numbers and stamped through
+//! the generic [`Kernel`].
 
 use num_complex::Complex64;
 use tspice_netlist::circuit::{Element, Model};
 use tspice_wave::dataset::VarKind;
 
-use super::junction::{self, depletion, pnjlim};
-use super::{DeviceGroup, has_flag, mp, mpa, param};
+use super::ad::Dual;
+use super::junction::{self, depletion_d, pnjlim};
+use super::kernel::Kernel;
+use super::{DeviceGroup, has_flag, mgiven, mp, mpa, param};
 use crate::SimError;
 use crate::ctx::{
     AcCtx, InitMode, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams,
     States, TruncCtx, UnknownAlloc, dev_display,
 };
 
+const NC: usize = 12;
+type D = Dual<NC>;
+
+// local terminals
+const TC: usize = 0;
+const TB: usize = 1;
+const TE: usize = 2;
+const TS: usize = 3;
+const TCX: usize = 4;
+const TBI: usize = 5;
+const TEI: usize = 6;
+const TCI: usize = 7;
+
+// controls
+const UBE: usize = 0; // bi-ei
+const UBC: usize = 1; // bi-ci
+const UBX: usize = 2; // b-cx
+const UCS: usize = 3; // s-cx (or s-bi for lateral devices)
+const UBN: usize = 4; // bi-cx
+const URB: usize = 5; // b-bi
+const URC: usize = 6; // c-cx
+const URE: usize = 7; // e-ei
+const UCS2: usize = 8; // s-c (or s-b for lateral devices)
+const UBCE: usize = 9; // b-c (with Xcjc2: the external part of Cjc)
+const UPEB: usize = 10; // parasitic PNP emitter-base
+const UPSB: usize = 11; // parasitic PNP collector(substrate)-base
+
+// charge branches: QBE bi-ei, QBC bi-ci, QBX b-cx, QBN bi-cx, QCS s-cx
+// (s-bi lateral), QCS2 s-c (s-b lateral), QX2 b-c
+
 #[derive(Debug, Clone)]
 struct BjtModel {
     pol: f64,
+    lateral: bool,
     is: f64,
+    ibe: f64,
+    ibc: f64,
     bf: f64,
     nf: f64,
     vaf: f64,
@@ -45,39 +95,92 @@ struct BjtModel {
     xtf: f64,
     vtf: f64,
     itf: f64,
+    ptf: f64,
     cjc: f64,
     vjc: f64,
     mjc: f64,
     xcjc: f64,
+    xcjc2: f64,
     tr: f64,
     cjs: f64,
     vjs: f64,
     mjs: f64,
+    xcjs: f64,
     xtb: f64,
     eg: f64,
     xti: f64,
     fc: f64,
     iss: f64,
     ns: f64,
+    bvbe: f64,
+    ibvbe: f64,
+    nbvbe: f64,
+    bvcbo: f64,
+    nbvcbo: f64,
+    // quasi-saturation
+    rco: f64,
+    gamma: f64,
+    qco: f64,
+    vo: f64,
+    cn: f64,
+    dd: f64,
+    vg: f64,
+    quasimod: bool,
+    // temperature coefficients
+    tre: (f64, f64),
+    trb: (f64, f64),
+    trc: (f64, f64),
+    trbm: (f64, f64),
+    tvaf: (f64, f64),
+    tvar: (f64, f64),
+    tikf: (f64, f64),
+    tbvcbo: (f64, f64),
     tnom: f64,
     kf: f64,
     af: f64,
+    /// LTspice's parasitic substrate PNP (`p_*` parameters): emitter at
+    /// the internal base, base at the intrinsic collector, collector at
+    /// the substrate. Present when any `p_` parameter is given.
+    par: Option<Parasitic>,
+}
+
+#[derive(Debug, Clone)]
+struct Parasitic {
+    is: f64,
+    bf: f64,
+    nf: f64,
+    vaf: f64,
+    ikf: f64,
+    isc: f64,
+    nc: f64,
+    eg: f64,
+    xti: f64,
+    xtb: f64,
+    tikf: (f64, f64),
 }
 
 impl BjtModel {
     fn new(m: Option<&Model>, p: &SimParams) -> Self {
-        let pol = if m.is_some_and(|m| {
-            m.kind.eq_ignore_ascii_case("pnp") || m.kind.eq_ignore_ascii_case("lpnp")
-        }) {
+        let kind = m.map(|m| m.kind.to_ascii_lowercase()).unwrap_or_default();
+        let pol = if kind == "pnp" || kind == "lpnp" {
             -1.0
         } else {
             1.0
         };
+        // Substrate geometry: vertical (substrate junction to the
+        // collector) unless `subs` is negative or the type is `LPNP`/`LNPN`
+        // (lateral: substrate junction to the base). Oracle: `subs=2` and
+        // the PNP default are vertical.
+        let lateral = kind == "lpnp" || kind == "lnpn" || mp(m, "subs", 1.0) < 0.0;
         let rb = mp(m, "rb", 0.0);
         let is = mp(m, "is", 1e-16);
+        let tc = |a: &str, b: &str| (mp(m, a, 0.0), mp(m, b, 0.0));
         Self {
             pol,
+            lateral,
             is,
+            ibe: mp(m, "ibe", is),
+            ibc: mp(m, "ibc", is),
             bf: mp(m, "bf", 100.0),
             nf: mp(m, "nf", 1.0),
             vaf: mpa(m, &["vaf", "va"], f64::INFINITY),
@@ -103,150 +206,460 @@ impl BjtModel {
             xtf: mp(m, "xtf", 0.0),
             vtf: mp(m, "vtf", f64::INFINITY),
             itf: mp(m, "itf", 0.0),
+            ptf: mp(m, "ptf", 0.0),
             cjc: mp(m, "cjc", 0.0),
             vjc: mpa(m, &["vjc", "pc"], 0.75),
             mjc: mpa(m, &["mjc", "mc"], 0.33),
             xcjc: mp(m, "xcjc", 1.0),
+            xcjc2: mp(m, "xcjc2", 0.0),
             tr: mp(m, "tr", 0.0),
             cjs: mpa(m, &["cjs", "ccs"], 0.0),
             vjs: mpa(m, &["vjs", "ps"], 0.75),
             mjs: mpa(m, &["mjs", "ms"], 0.0),
+            // lateral devices ignore Xcjs (oracle)
+            xcjs: if lateral { 1.0 } else { mp(m, "xcjs", 1.0) },
             xtb: mp(m, "xtb", 0.0),
             eg: mp(m, "eg", 1.11),
             xti: mp(m, "xti", 3.0),
             fc: mp(m, "fc", 0.5),
             iss: mp(m, "iss", 0.0),
             ns: mp(m, "ns", 1.0),
+            bvbe: mp(m, "bvbe", f64::INFINITY),
+            ibvbe: mp(m, "ibvbe", 1e-10),
+            nbvbe: mp(m, "nbvbe", 1.0),
+            bvcbo: mp(m, "bvcbo", f64::INFINITY),
+            nbvcbo: mp(m, "nbvcbo", 5.0),
+            rco: mp(m, "rco", 0.0),
+            gamma: mp(m, "gamma", 1e-11),
+            qco: mp(m, "qco", 0.0),
+            vo: mp(m, "vo", 10.0),
+            cn: mp(m, "cn", if pol < 0.0 { 2.2 } else { 2.42 }),
+            dd: mp(m, "d", if pol < 0.0 { 0.52 } else { 0.87 }),
+            vg: mp(m, "vg", 1.206),
+            quasimod: mp(m, "quasimod", 0.0) != 0.0,
+            tre: tc("tre1", "tre2"),
+            trb: tc("trb1", "trb2"),
+            trc: tc("trc1", "trc2"),
+            trbm: if mgiven(m, "trbm1") || mgiven(m, "trbm2") {
+                tc("trbm1", "trbm2")
+            } else {
+                tc("trm1", "trm2")
+            },
+            tvaf: tc("tvaf1", "tvaf2"),
+            tvar: tc("tvar1", "tvar2"),
+            tikf: tc("tikf1", "tikf2"),
+            tbvcbo: tc("tbvcbo1", "tbvcbo2"),
             tnom: mp(m, "tnom", p.tnom) + junction::CTOK,
             kf: mp(m, "kf", 0.0),
             af: mp(m, "af", 1.0),
+            par: if m.is_some_and(|m| {
+                m.params
+                    .keys()
+                    .any(|k| k.starts_with("p_") && k != "p_renode")
+            }) {
+                Some(Parasitic {
+                    is: mp(m, "p_is", 1e-16),
+                    bf: mp(m, "p_bf", 100.0),
+                    nf: mp(m, "p_nf", 1.0),
+                    vaf: mp(m, "p_vaf", f64::INFINITY),
+                    ikf: mp(m, "p_ikf", f64::INFINITY),
+                    isc: mp(m, "p_isc", 0.0),
+                    nc: mp(m, "p_nc", 2.0),
+                    eg: mp(m, "p_eg", mp(m, "eg", 1.11)),
+                    xti: mp(m, "p_xti", mpa(m, &["xti", "pt"], 3.0)),
+                    xtb: mp(m, "p_xtb", mp(m, "xtb", 0.0)),
+                    tikf: (mp(m, "p_tikf1", 0.0), mp(m, "p_tikf2", 0.0)),
+                })
+            } else {
+                None
+            },
         }
     }
 }
 
+/// Temperature-scaled, area-scaled parameters.
+#[derive(Debug, Clone, Default)]
+struct TempParams {
+    vt: f64,
+    is: f64,
+    ibe: f64,
+    ibc: f64,
+    bf: f64,
+    br: f64,
+    ise: f64,
+    isc: f64,
+    iss: f64,
+    vje: f64,
+    cje: f64,
+    vjc: f64,
+    cjc: f64,
+    vjs: f64,
+    cjs: f64,
+    vaf: f64,
+    var: f64,
+    ikf: f64,
+    ikr: f64,
+    itf: f64,
+    rb: f64,
+    rbm: f64,
+    re: f64,
+    rc: f64,
+    irb: f64,
+    bvcbo: f64,
+    ibvbe: f64,
+    rco: f64,
+    vo: f64,
+    gamma: f64,
+    qco: f64,
+    vcrit: f64,
+    // parasitic PNP
+    p_is: f64,
+    p_bf: f64,
+    p_isc: f64,
+    p_ikf: f64,
+}
+
 #[derive(Debug, Clone, Default)]
 struct Op {
-    gpi: f64,
-    gmu: f64,
-    gm: f64,
-    go: f64,
     gx: f64,
-    capbe: f64,
-    capbc: f64,
-    capbx: f64,
-    capcs: f64,
-    /// substrate junction DC conductance
-    gcs: f64,
-    /// d(Qbe)/d(Vbc) (transit-time cross term), raw capacitance.
-    cbcx: f64,
-    ic: f64,
-    ib: f64,
-    is: f64,
+    /// d(Ic core)/d(Vbe) (gm + go in SPICE terms), for the AC excess phase.
+    gmo: f64,
 }
 
 #[derive(Debug, Clone)]
 struct Bjt {
     name: String,
-    c: usize,
-    b: usize,
-    e: usize,
-    s: usize,
-    ci: usize,
-    bi: usize,
-    ei: usize,
     area: f64,
     temp: Option<f64>,
     off: bool,
     m: BjtModel,
-    // temperature-scaled, area-scaled
-    vt: f64,
-    t_is: f64,
-    t_bf: f64,
-    t_br: f64,
-    t_ise: f64,
-    t_isc: f64,
-    t_vje: f64,
-    t_cje: f64,
-    t_vjc: f64,
-    t_cjc: f64,
-    t_vjs: f64,
-    t_cjs: f64,
-    vcrit: f64,
-    st: usize,
-    h: Handles,
+    t: TempParams,
+    k: Kernel<NC>,
+    /// Excess-phase state slots (collector transport current history).
+    st_ex: usize,
+    h_ex: [usize; 4],
     op: Op,
 }
 
-#[derive(Debug, Clone, Default)]
-struct Handles {
-    cc: usize,
-    bb: usize,
-    ee: usize,
-    cpcp: usize,
-    bpbp: usize,
-    epep: usize,
-    ccp: usize,
-    bbp: usize,
-    eep: usize,
-    cpc: usize,
-    cpbp: usize,
-    cpep: usize,
-    bpb: usize,
-    bpcp: usize,
-    bpep: usize,
-    epe: usize,
-    epcp: usize,
-    epbp: usize,
-    ss: usize,
-    scp: usize,
-    cps: usize,
-    bcp: usize,
-    cpb: usize,
+fn r_temp(r: f64, tc: (f64, f64), dt: f64) -> f64 {
+    r * (1.0 + tc.0 * dt + tc.1 * dt * dt)
 }
-
-// state slots
-const VBE: usize = 0;
-const VBC: usize = 1;
-const CC: usize = 2;
-const CB: usize = 3;
-const GPI: usize = 4;
-const GMU: usize = 5;
-const GM: usize = 6;
-const GO: usize = 7;
-const QBE: usize = 8;
-const QBC: usize = 10;
-const QBX: usize = 12;
-const QCS: usize = 14;
-const NSTATE: usize = 16;
 
 impl Bjt {
     fn update_temp(&mut self, global: f64) {
         let t = self.temp.unwrap_or(global) + junction::CTOK;
         let m = &self.m;
         let tnom = m.tnom;
-        self.vt = junction::vt(t);
+        let dt = t - tnom;
+        let vt = junction::vt(t);
         let ratlog = (t / tnom).ln();
         let ratio1 = t / tnom - 1.0;
-        let factlog = ratio1 * m.eg.max(0.1) / self.vt + m.xti * ratlog;
+        let factlog = ratio1 * m.eg.max(0.1) / vt + m.xti * ratlog;
         let factor = factlog.exp();
         let bfactor = (ratlog * m.xtb).exp();
         let a = self.area;
-        self.t_is = m.is * factor * a;
-        self.t_bf = m.bf * bfactor;
-        self.t_br = m.br * bfactor;
-        self.t_ise = m.ise * (factlog / m.ne).exp() / bfactor * a;
-        self.t_isc = m.isc * (factlog / m.nc).exp() / bfactor * a;
+        let mut tp = TempParams {
+            vt,
+            is: m.is * factor * a,
+            ibe: m.ibe * factor * a,
+            ibc: m.ibc * factor * a,
+            bf: m.bf * bfactor,
+            br: m.br * bfactor,
+            ise: m.ise * (factlog / m.ne).exp() / bfactor * a,
+            isc: m.isc * (factlog / m.nc).exp() / bfactor * a,
+            // like Ise/Isc, Iss also scales with 1/bfactor (oracle)
+            iss: m.iss * (factlog / m.ns).exp() / bfactor * a,
+            ..Default::default()
+        };
         let (vje, cje) = junction::junction_temp(m.vje, m.cje, m.mje, tnom, t);
         let (vjc, cjc) = junction::junction_temp(m.vjc, m.cjc, m.mjc, tnom, t);
         let (vjs, cjs) = junction::junction_temp(m.vjs, m.cjs, m.mjs, tnom, t);
-        self.t_vje = vje;
-        self.t_cje = cje * a;
-        self.t_vjc = vjc;
-        self.t_cjc = cjc * a;
-        self.t_vjs = vjs;
-        self.t_cjs = cjs * a;
-        self.vcrit = junction::vcrit(self.vt, self.t_is);
+        tp.vje = vje;
+        tp.cje = cje * a;
+        tp.vjc = vjc;
+        tp.cjc = cjc * a;
+        tp.vjs = vjs;
+        tp.cjs = cjs * a;
+        tp.vaf = r_temp(m.vaf, m.tvaf, dt);
+        tp.var = r_temp(m.var, m.tvar, dt);
+        tp.ikf = r_temp(m.ikf, m.tikf, dt) * a;
+        tp.ikr = m.ikr * a;
+        tp.itf = m.itf * a;
+        tp.irb = m.irb * a;
+        tp.rb = r_temp(m.rb, m.trb, dt) / a;
+        tp.rbm = r_temp(m.rbm, m.trbm, dt) / a;
+        tp.re = r_temp(m.re, m.tre, dt) / a;
+        tp.rc = r_temp(m.rc, m.trc, dt) / a;
+        tp.bvcbo = r_temp(m.bvcbo, m.tbvcbo, dt);
+        tp.ibvbe = m.ibvbe * a;
+        // quasi-saturation
+        let ratio = t / tnom;
+        if m.quasimod {
+            tp.rco = m.rco * ratio.powf(m.cn) / a;
+            tp.vo = m.vo * ratio.powf(m.cn - m.dd);
+            tp.gamma = m.gamma * ratio.powi(3) * (m.vg / junction::vt(tnom) - m.vg / vt).exp();
+        } else {
+            tp.rco = m.rco / a;
+            tp.vo = m.vo;
+            tp.gamma = m.gamma;
+        }
+        tp.qco = m.qco * a;
+        tp.vcrit = junction::vcrit(vt, tp.is);
+        if let Some(pp) = &m.par {
+            let fl = ratio1 * pp.eg.max(0.1) / vt + pp.xti * ratlog;
+            let bfp = (ratlog * pp.xtb).exp();
+            tp.p_is = pp.is * fl.exp() * a;
+            tp.p_bf = pp.bf * bfp;
+            tp.p_isc = pp.isc * (fl / pp.nc).exp() / bfp * a;
+            tp.p_ikf = r_temp(pp.ikf, pp.tikf, dt) * a;
+        }
+        self.t = tp;
     }
+
+    /// Evaluate the model at the (polarity-normalized) controls `u`.
+    /// Returns terminal currents (into the device) and charges.
+    fn eval(&self, u: &[f64; NC], gmin: f64, ex: Option<ExcessPhase>) -> Eval {
+        let m = &self.m;
+        let t = &self.t;
+        let x: [D; NC] = std::array::from_fn(|k| D::var(u[k], k));
+        let vt = t.vt;
+        let (vbe, vbc, vbx, vcs, vbn) = (x[UBE], x[UBC], x[UBX], x[UCS], x[UBN]);
+        let jexp = |v: D, is: f64, n: f64| -> (D, D) {
+            // (is*(exp-1), exp) with a numerical cap
+            let e = (v / (n * vt)).minf(700.0).exp();
+            (is * (e - 1.0), e)
+        };
+        // junction currents (with gmin across both junctions, SPICE); `Ibe`
+        // and `Ibc` (default `Is`) set the B-E and B-C saturation currents
+        // of both the transport and the ideal base currents (oracle)
+        // gmin shunts the junctions themselves; it is not part of the
+        // transport current (oracle: an off device with Vcb=10 V has
+        // Ie = -Is, not -Is - gmin*Vcb)
+        let cbe = jexp(vbe, t.ibe, m.nf).0;
+        let cbc = jexp(vbc, t.ibc, m.nr).0;
+        let (ibe_id, ibc_id) = (cbe, cbc);
+        let cben = if t.ise > 0.0 {
+            jexp(vbe, t.ise, m.ne).0
+        } else {
+            D::cst(0.0)
+        };
+        let cbcn = if t.isc > 0.0 {
+            jexp(vbc, t.isc, m.nc).0
+        } else {
+            D::cst(0.0)
+        };
+        let inv = |v: f64| {
+            if v.is_finite() && v != 0.0 {
+                1.0 / v
+            } else {
+                0.0
+            }
+        };
+        let (ova, ovb) = (inv(t.vaf), inv(t.var));
+        let (oik, oikr) = (
+            if t.ikf > 0.0 { inv(t.ikf) } else { 0.0 },
+            if t.ikr > 0.0 { inv(t.ikr) } else { 0.0 },
+        );
+        let q1 = (1.0 - ova * vbc - ovb * vbe).recip();
+        let qb = if oik == 0.0 && oikr == 0.0 {
+            q1
+        } else {
+            let q2 = oik * cbe + oikr * cbc;
+            let arg = (1.0 + 4.0 * q2).maxf(1e-30);
+            q1 * (1.0 + arg.powf(m.nk)) / 2.0
+        };
+        // excess phase: delayed transport current
+        let (cex, cc_hist) = match ex {
+            Some(e) => (cbe * e.arg3, Some(e.cc)),
+            None => (cbe, None),
+        };
+        let itr = (cex - cbc) / qb;
+        let mut cc = itr - ibc_id / t.br - cbcn - gmin * vbc;
+        if let Some(h) = cc_hist {
+            cc += h;
+        }
+        let ex_state = cc_hist.map(|h| h + cex.v / qb.v);
+        let mut cb = ibe_id / t.bf + cben + ibc_id / t.br + cbcn + gmin * (vbe + vbc);
+        // B-E breakdown
+        if m.bvbe.is_finite() {
+            let vtb = m.nbvbe * vt;
+            let e = ((-(m.bvbe + vbe)) / vtb).minf(700.0).exp();
+            cb -= t.ibvbe * e;
+        }
+        let cb_rb = cb.v;
+        // C-B avalanche multiplication (Miller): Ic * (M - 1) flows c -> b
+        if t.bvcbo.is_finite() && t.bvcbo > 0.0 {
+            let vcb = -vbc;
+            if vcb.v > 0.0 {
+                let r = (vcb / t.bvcbo).powf(m.nbvcbo).minf(0.999);
+                let mm1 = r / (1.0 - r);
+                let iav = itr * mm1;
+                cc += iav;
+                cb -= iav;
+            }
+        }
+        // base resistance (stamped as a linear conductance, SPICE)
+        let mut gx = 0.0;
+        if t.rb > 0.0 {
+            let rbpr = t.rbm;
+            let rbpi = t.rb - t.rbm;
+            let rbt = if t.irb.is_finite() && t.irb > 0.0 {
+                let arg1 = (cb_rb / t.irb).max(1e-9);
+                let arg2 = (-1.0 + (1.0 + 14.59025 * arg1).sqrt()) / 2.4317 / arg1.sqrt();
+                let tn = arg2.tan();
+                rbpr + 3.0 * rbpi * (tn - arg2) / arg2 / tn / tn
+            } else {
+                rbpr + rbpi / qb.v
+            };
+            gx = if rbt > 0.0 { 1.0 / rbt } else { 1e12 };
+        }
+        // quasi-saturation: epi-layer current from cx to ci
+        let mut iepi = D::cst(0.0);
+        let mut qo = D::cst(0.0);
+        let mut qw = D::cst(0.0);
+        if t.rco > 0.0 {
+            let kf = |v: D| (1.0 + t.gamma * (v / vt).minf(700.0).exp()).sqrt();
+            let kc = kf(vbc);
+            let kn = kf(vbn);
+            let vrc = vbc - vbn;
+            let num = vt * (kc - kn - ((1.0 + kc) / (1.0 + kn)).ln()) + vrc;
+            let den = t.rco * (1.0 + vrc.abs() / t.vo);
+            iepi = num / den;
+            if t.qco > 0.0 {
+                qo = t.qco * (kc - 1.0 - t.gamma / 2.0);
+                qw = t.qco * (kn - 1.0 - t.gamma / 2.0);
+            }
+        }
+        // substrate junction; a lateral device's substrate junction faces
+        // the base, with the opposite orientation
+        let ss = if m.lateral { -1.0 } else { 1.0 };
+        let vcs = ss * vcs;
+        let ics = if t.cjs > 0.0 || t.iss > 0.0 {
+            ss * (jexp(vcs, t.iss, m.ns).0 + gmin * vcs)
+        } else {
+            D::cst(0.0)
+        };
+        // parasitic substrate PNP (vertical devices)
+        let (mut ip_e, mut ip_b, mut ip_c) = (D::cst(0.0), D::cst(0.0), D::cst(0.0));
+        if let Some(pp) = &m.par {
+            let veb = x[UPEB];
+            let vsc = x[UPSB];
+            let fwd = t.p_is * ((veb / (pp.nf * vt)).minf(700.0).exp() - 1.0);
+            let rev = t.p_is * ((vsc / vt).minf(700.0).exp() - 1.0) + gmin * vsc;
+            let q1 = (1.0 - inv(pp.vaf) * vsc).recip();
+            let qbp = if t.p_ikf.is_finite() && t.p_ikf > 0.0 {
+                q1 * (1.0 + (1.0 + 4.0 * fwd / t.p_ikf).maxf(1e-30).sqrt()) / 2.0
+            } else {
+                q1
+            };
+            let it = (fwd - rev) / qbp;
+            let leak = if t.p_isc > 0.0 {
+                t.p_isc * ((vsc / (pp.nc * vt)).minf(700.0).exp() - 1.0)
+            } else {
+                D::cst(0.0)
+            };
+            ip_e = it + fwd / t.p_bf;
+            ip_b = -(fwd / t.p_bf + rev + leak);
+            ip_c = -it + rev + leak;
+        }
+        // linear terminal resistors
+        let grc = if t.rc > 0.0 { 1.0 / t.rc } else { 0.0 };
+        let gre = if t.re > 0.0 { 1.0 / t.re } else { 0.0 };
+        let irc = grc * x[URC];
+        let ire = gre * x[URE];
+        let irb = gx * x[URB];
+
+        // terminal currents (into the device)
+        let mut i = [D::cst(0.0); 8];
+        i[TC] = irc;
+        i[TCX] = -irc + iepi;
+        i[TCI] = cc - iepi;
+        i[TB] = irb;
+        i[TBI] = -irb + cb;
+        i[TE] = ire;
+        i[TEI] = -ire - cc - cb;
+        let sub_t = if self.m.lateral { TBI } else { TCI };
+        i[TS] = ics + ip_c;
+        let (pe, pb) = par_terms();
+        i[pe] += ip_e;
+        i[pb] += ip_b;
+        i[sub_t] -= ics;
+
+        // charges
+        let mut qbe_d = D::cst(0.0);
+        if m.tf != 0.0 && vbe.v > 0.0 {
+            let mut argtf = D::cst(0.0);
+            if m.xtf != 0.0 {
+                argtf = D::cst(m.xtf);
+                if t_vtf_finite(m.vtf) {
+                    argtf *= (vbc / (1.44 * m.vtf)).exp();
+                }
+                if t.itf != 0.0 {
+                    let tmp = cbe / (cbe + t.itf);
+                    argtf = argtf * tmp * tmp;
+                }
+            }
+            qbe_d = m.tf * cbe * (1.0 + argtf) / qb;
+        }
+        let qbe = qbe_d + depletion_d(vbe, t.cje, t.vje, m.mje, m.fc);
+        // Cjc split. With 0 < Xcjc2 < 1 (oracle): Xcjc2 between the internal
+        // base and the extrinsic collector, the rest between the external
+        // base and collector terminals; Xcjc is then unused. Otherwise
+        // SPICE's Xcjc split (internal base / external base to collector).
+        let dep_c = |v: D, f: f64| depletion_d(v, t.cjc * f, t.vjc, m.mjc, m.fc);
+        let (fbc, fbx, fbn, fx2) = if m.xcjc2 > 0.0 && m.xcjc2 < 1.0 {
+            (m.xcjc2, 0.0, 0.0, 1.0 - m.xcjc2)
+        } else {
+            (m.xcjc, 1.0 - m.xcjc, 0.0, 0.0)
+        };
+        let qbc = m.tr * cbc + dep_c(vbc, fbc) + qo;
+        let qbx = dep_c(vbx, fbx);
+        let qbn = dep_c(vbn, fbn) + qw;
+        let qx2 = dep_c(x[UBCE], fx2);
+        let qcs_f = |v: D, c: f64| {
+            if m.mjs == 0.0 {
+                c * v
+            } else {
+                depletion_d(v, c, t.vjs, m.mjs, m.fc)
+            }
+        };
+        let qcs = ss * qcs_f(vcs, t.cjs * m.xcjs);
+        let qcs2 = ss * qcs_f(ss * x[UCS2], t.cjs * (1.0 - m.xcjs));
+
+        Eval {
+            i,
+            q: [qbe, qbc, qbx, qbn, qcs, qcs2, qx2],
+            gx,
+            gmo: cc.d[UBE],
+            ex_state,
+        }
+    }
+}
+
+/// Parasitic PNP emitter (internal base) and base (extrinsic collector,
+/// outside the epi region). Verified against the oracle
+/// with Rc/Re/Rco; with a base resistance LTspice's result differs (see
+/// re/docs/spec/answers.md).
+fn par_terms() -> (usize, usize) {
+    (TBI, TCX)
+}
+
+fn t_vtf_finite(v: f64) -> bool {
+    v.is_finite() && v != 0.0
+}
+
+#[derive(Debug, Clone, Copy)]
+struct ExcessPhase {
+    arg3: f64,
+    cc: f64,
+}
+
+struct Eval {
+    i: [D; 8],
+    q: [D; 7],
+    gx: f64,
+    gmo: f64,
+    ex_state: Option<f64>,
 }
 
 #[derive(Debug, Default)]
@@ -267,47 +680,55 @@ impl BjtGroup {
         } else {
             0
         };
+        let (c, b, em) = (
+            e.nodes[0] as usize,
+            e.nodes[1] as usize,
+            e.nodes[2] as usize,
+        );
+        let m = BjtModel::new(model, p);
+        let (sub_ref, sub_ext) = if m.lateral { (TBI, TB) } else { (TCI, TC) };
+        let k = Kernel::new(
+            vec![c, b, em, s, c, b, em, c],
+            vec![
+                (TBI, TEI),
+                (TBI, TCI),
+                (TB, TCI),
+                (TS, sub_ref),
+                (TBI, TCX),
+                (TB, TBI),
+                (TC, TCX),
+                (TE, TEI),
+                (TS, sub_ext),
+                (TB, TC),
+                (par_terms().0, par_terms().1),
+                (TS, par_terms().1),
+            ],
+            vec![
+                (TBI, TEI),
+                (TBI, TCI),
+                (TB, TCI),
+                (TBI, TCX),
+                (TS, sub_ref),
+                (TS, sub_ext),
+                (TB, TC),
+            ],
+        );
         let mut d = Bjt {
             name: e.name.clone(),
-            c: e.nodes[0] as usize,
-            b: e.nodes[1] as usize,
-            e: e.nodes[2] as usize,
-            s,
-            ci: e.nodes[0] as usize,
-            bi: e.nodes[1] as usize,
-            ei: e.nodes[2] as usize,
             area,
             temp: param(e, &["temp"]),
             off: has_flag(e, "off"),
-            m: BjtModel::new(model, p),
-            vt: 0.0,
-            t_is: 0.0,
-            t_bf: 0.0,
-            t_br: 0.0,
-            t_ise: 0.0,
-            t_isc: 0.0,
-            t_vje: 0.0,
-            t_cje: 0.0,
-            t_vjc: 0.0,
-            t_cjc: 0.0,
-            t_vjs: 0.0,
-            t_cjs: 0.0,
-            vcrit: 0.0,
-            st: 0,
-            h: Handles::default(),
+            m,
+            t: TempParams::default(),
+            k,
+            st_ex: 0,
+            h_ex: [0; 4],
             op: Op::default(),
         };
         d.update_temp(p.temp);
         self.devs.push(d);
         Ok(())
     }
-}
-
-#[inline]
-fn junction_currents(v: f64, is: f64, n: f64, vt: f64, gmin: f64) -> (f64, f64) {
-    let vtn = n * vt;
-    let e = (v / vtn).min(700.0).exp();
-    (is * (e - 1.0) + gmin * v, is * e / vtn + gmin)
 }
 
 impl DeviceGroup for BjtGroup {
@@ -319,315 +740,112 @@ impl DeviceGroup for BjtGroup {
     }
     fn alloc_unknowns(&mut self, a: &mut UnknownAlloc) -> Result<(), SimError> {
         for d in &mut self.devs {
-            if d.m.rc > 0.0 {
-                d.ci = a.internal_node(format!("{}#collector", d.name));
+            let term = &mut d.k.term;
+            if d.t.rc > 0.0 {
+                term[TCX] = a.internal_node(format!("{}#collector", d.name));
             }
-            if d.m.rb > 0.0 {
-                d.bi = a.internal_node(format!("{}#base", d.name));
+            term[TCI] = term[TCX];
+            if d.t.rco > 0.0 {
+                term[TCI] = a.internal_node(format!("{}#epi", d.name));
             }
-            if d.m.re > 0.0 {
-                d.ei = a.internal_node(format!("{}#emitter", d.name));
+            if d.t.rb > 0.0 {
+                term[TBI] = a.internal_node(format!("{}#base", d.name));
             }
-            d.st = a.states(NSTATE);
+            if d.t.re > 0.0 {
+                term[TEI] = a.internal_node(format!("{}#emitter", d.name));
+            }
+            d.k.alloc_states(a);
+            d.st_ex = a.states(1);
         }
         Ok(())
     }
     fn alloc_matrix(&mut self, m: &mut MatrixAlloc) -> Result<(), SimError> {
         for d in &mut self.devs {
-            let (c, b, e, s, cp, bp, ep) = (d.c, d.b, d.e, d.s, d.ci, d.bi, d.ei);
-            d.h = Handles {
-                cc: m.entry(c, c),
-                bb: m.entry(b, b),
-                ee: m.entry(e, e),
-                cpcp: m.entry(cp, cp),
-                bpbp: m.entry(bp, bp),
-                epep: m.entry(ep, ep),
-                ccp: m.entry(c, cp),
-                bbp: m.entry(b, bp),
-                eep: m.entry(e, ep),
-                cpc: m.entry(cp, c),
-                cpbp: m.entry(cp, bp),
-                cpep: m.entry(cp, ep),
-                bpb: m.entry(bp, b),
-                bpcp: m.entry(bp, cp),
-                bpep: m.entry(bp, ep),
-                epe: m.entry(ep, e),
-                epcp: m.entry(ep, cp),
-                epbp: m.entry(ep, bp),
-                ss: m.entry(s, s),
-                scp: m.entry(s, cp),
-                cps: m.entry(cp, s),
-                bcp: m.entry(b, cp),
-                cpb: m.entry(cp, b),
-            };
+            d.k.alloc_matrix(m);
+            let t = &d.k.term;
+            d.h_ex = m.vccs(t[TCI], t[TEI], t[TBI], t[TEI]);
         }
         Ok(())
     }
     fn load(&mut self, ck: &mut LoadCtx) {
         let gmin = ck.p.gmin;
         for d in &mut self.devs {
-            let m = &d.m;
-            let pol = m.pol;
-            let st = d.st;
-            let x = ck.x;
-            let vt = d.vt;
-            let (mut vbe, mut vbc) = (pol * (x[d.bi] - x[d.ei]), pol * (x[d.bi] - x[d.ci]));
-            let vbx = pol * (x[d.b] - x[d.ci]);
-            let vcs = pol * (x[d.s] - x[d.ci]);
-            if ck.init == InitMode::Junction {
-                if d.off {
-                    vbe = 0.0;
-                    vbc = 0.0;
-                } else {
-                    vbe = d.vcrit;
-                    vbc = 0.0;
-                }
-            } else {
-                let s0 = &ck.st.s[0];
-                let (vbe_o, vbc_o) = (s0[st + VBE], s0[st + VBC]);
-                // device convergence test (SPICE style)
-                let delvbe = vbe - vbe_o;
-                let delvbc = vbc - vbc_o;
-                let cchat = s0[st + CC] + (s0[st + GM] + s0[st + GO]) * delvbe
-                    - (s0[st + GO] + s0[st + GMU]) * delvbc;
-                let cbhat = s0[st + CB] + s0[st + GPI] * delvbe + s0[st + GMU] * delvbc;
-                let (l1, l2);
-                (vbe, l1) = pnjlim(vbe, vbe_o, vt, d.vcrit);
-                (vbc, l2) = pnjlim(vbc, vbc_o, vt, d.vcrit);
-                if l1 || l2 {
-                    ck.noncon += 1;
-                }
-                // evaluated below; compare after computing cc/cb
-                d.op.ic = cchat;
-                d.op.ib = cbhat;
+            let pol = d.m.pol;
+            let mut u = d.k.controls(ck.x);
+            for v in u.iter_mut() {
+                *v *= pol;
             }
+            let u_raw = u;
             let check = ck.init != InitMode::Junction;
-            let (cchat, cbhat) = (d.op.ic, d.op.ib);
-
-            // --- DC currents
-            let (cbe, gbe) = junction_currents(vbe, d.t_is, m.nf, vt, gmin);
-            let (cben, gben) = if d.t_ise > 0.0 {
-                junction_currents(vbe, d.t_ise, m.ne, vt, 0.0)
+            let mut limited = false;
+            if ck.init == InitMode::Junction {
+                u = [0.0; NC];
+                if !d.off {
+                    u[UBE] = d.t.vcrit;
+                }
             } else {
-                (0.0, 0.0)
-            };
-            let (cbc, gbc) = junction_currents(vbc, d.t_is, m.nr, vt, gmin);
-            let (cbcn, gbcn) = if d.t_isc > 0.0 {
-                junction_currents(vbc, d.t_isc, m.nc, vt, 0.0)
-            } else {
-                (0.0, 0.0)
-            };
-            let ova = if m.vaf.is_finite() && m.vaf != 0.0 {
-                1.0 / m.vaf
-            } else {
-                0.0
-            };
-            let ovb = if m.var.is_finite() && m.var != 0.0 {
-                1.0 / m.var
-            } else {
-                0.0
-            };
-            let oik = if m.ikf.is_finite() && m.ikf > 0.0 {
-                1.0 / (m.ikf * d.area)
-            } else {
-                0.0
-            };
-            let oikr = if m.ikr.is_finite() && m.ikr > 0.0 {
-                1.0 / (m.ikr * d.area)
-            } else {
-                0.0
-            };
-            let q1 = 1.0 / (1.0 - ova * vbc - ovb * vbe);
-            let (qb, dqbdve, dqbdvc) = if oik == 0.0 && oikr == 0.0 {
-                (q1, q1 * q1 * ovb, q1 * q1 * ova)
-            } else {
-                let q2 = oik * cbe + oikr * cbc;
-                let arg = (1.0 + 4.0 * q2).max(1e-30);
-                let nk = m.nk;
-                let argn = arg.powf(nk);
-                let qb = q1 * (1.0 + argn) / 2.0;
-                let dargn = 2.0 * nk * argn / arg; // d(argn)/d(q2) / 2
-                (
-                    qb,
-                    q1 * qb * ovb + q1 * dargn * oik * gbe,
-                    q1 * qb * ova + q1 * dargn * oikr * gbc,
-                )
-            };
-            let cc_dc = (cbe - cbc) / qb - cbc / d.t_br - cbcn;
-            let cb_dc = cbe / d.t_bf + cben + cbc / d.t_br + cbcn;
-            // base resistance
-            let rbpr = m.rbm / d.area;
-            let rbpi = (m.rb - m.rbm) / d.area;
-            let mut gx = 0.0;
-            if m.rb > 0.0 {
-                let rbt = if m.irb.is_finite() && m.irb > 0.0 {
-                    let arg1 = (cb_dc / (m.irb * d.area)).max(1e-9);
-                    let arg2 = (-1.0 + (1.0 + 14.59025 * arg1).sqrt()) / 2.4317 / arg1.sqrt();
-                    let t = arg2.tan();
-                    rbpr + 3.0 * rbpi * (t - arg2) / arg2 / t / t
-                } else {
-                    rbpr + rbpi / qb
-                };
-                gx = if rbt > 0.0 { 1.0 / rbt } else { 1e12 };
-            }
-            let mut gpi = gbe / d.t_bf + gben;
-            let mut gmu = gbc / d.t_br + gbcn;
-            let go = (gbc + (cbe - cbc) * dqbdvc / qb) / qb;
-            let gm = (gbe - (cbe - cbc) * dqbdve / qb) / qb - go;
-            if check {
-                let tol_c = ck.p.reltol * cchat.abs().max(cc_dc.abs()) + ck.p.abstol;
-                let tol_b = ck.p.reltol * cbhat.abs().max(cb_dc.abs()) + ck.p.abstol;
-                if (cchat - cc_dc).abs() > tol_c || (cbhat - cb_dc).abs() > tol_b {
-                    ck.noncon += 1;
+                let mut old = d.k.old(ck.st);
+                for v in old.iter_mut() {
+                    *v *= pol;
+                }
+                for j in [UBE, UBC, UBN] {
+                    let (v, l) = pnjlim(u[j], old[j], d.t.vt, d.t.vcrit);
+                    u[j] = v;
+                    limited |= l;
+                }
+                if d.t.rco <= 0.0 {
+                    u[UBN] = u[UBC];
                 }
             }
-            {
-                let s0 = &mut ck.st.s[0];
-                s0[st + VBE] = vbe;
-                s0[st + VBC] = vbc;
-                s0[st + CC] = cc_dc;
-                s0[st + CB] = cb_dc;
-                s0[st + GPI] = gpi;
-                s0[st + GMU] = gmu;
-                s0[st + GM] = gm;
-                s0[st + GO] = go;
-            }
-            // --- charges
-            let (mut cbe_t, mut gbe_t) = (cbe, gbe);
-            let mut cbcx = 0.0;
-            if m.tf != 0.0 && vbe > 0.0 {
-                let ovtf = if m.vtf.is_finite() && m.vtf != 0.0 {
-                    1.0 / (1.44 * m.vtf)
-                } else {
-                    0.0
-                };
-                let mut argtf = 0.0;
-                let mut arg2 = 0.0;
-                let mut arg3 = 0.0;
-                if m.xtf != 0.0 {
-                    argtf = m.xtf;
-                    if ovtf != 0.0 {
-                        argtf *= (vbc * ovtf).exp();
-                    }
-                    arg2 = argtf;
-                    if m.itf != 0.0 {
-                        let temp = cbe / (cbe + m.itf * d.area);
-                        argtf *= temp * temp;
-                        arg2 = argtf * (3.0 - temp - temp);
-                    }
-                    arg3 = cbe * argtf * ovtf;
+            // excess phase (transient only)
+            let td = if d.m.ptf != 0.0 {
+                d.m.ptf.to_radians() * d.m.tf
+            } else {
+                0.0
+            };
+            let ex = match ck.integ {
+                Some(ig) if td != 0.0 => {
+                    let delta = ig.h[0];
+                    let a1 = delta / td;
+                    let arg2 = 3.0 * a1;
+                    let arg1 = arg2 * a1;
+                    let denom = 1.0 + arg1 + arg2;
+                    let s1 = ck.st.s[1][d.st_ex];
+                    let s2 = ck.st.s[2][d.st_ex];
+                    let ratio = if ig.h[1] > 0.0 { delta / ig.h[1] } else { 0.0 };
+                    let cc = (s1 * (1.0 + ratio + arg2) - s2 * ratio) / denom;
+                    Some(ExcessPhase {
+                        arg3: arg1 / denom,
+                        cc,
+                    })
                 }
-                cbe_t = cbe * (1.0 + argtf) / qb;
-                gbe_t = (gbe * (1.0 + arg2) - cbe_t * dqbdve) / qb;
-                cbcx = m.tf * (arg3 - cbe_t * dqbdvc) / qb;
+                _ => None,
+            };
+            let ev = d.eval(&u, gmin, ex);
+            match ev.ex_state {
+                Some(s) => ck.st.s[0][d.st_ex] = s,
+                None => {
+                    // DC: the delayed current equals the instantaneous one
+                    let q = d.eval_qb_cbe(&u, gmin);
+                    ck.st.s[0][d.st_ex] = q;
+                }
             }
-            let (qde, cde) = depletion(vbe, d.t_cje, d.t_vje, m.mje, m.fc);
-            let qbe = m.tf * cbe_t + qde;
-            let capbe = m.tf * gbe_t + cde;
-            let (qdc, cdc) = depletion(vbc, d.t_cjc * m.xcjc, d.t_vjc, m.mjc, m.fc);
-            let qbc = m.tr * cbc + qdc;
-            let capbc = m.tr * gbc + cdc;
-            let (qbx, capbx) = depletion(vbx, d.t_cjc * (1.0 - m.xcjc), d.t_vjc, m.mjc, m.fc);
-            let (qcs, capcs) = if m.mjs == 0.0 {
-                (d.t_cjs * vcs, d.t_cjs)
-            } else {
-                depletion(vcs, d.t_cjs, d.t_vjs, m.mjs, m.fc)
+            let pz = |x: D| Dual {
+                v: pol * x.v,
+                d: x.d,
             };
-            {
-                let s0 = &mut ck.st.s[0];
-                s0[st + QBE] = qbe;
-                s0[st + QBC] = qbc;
-                s0[st + QBX] = qbx;
-                s0[st + QCS] = qcs;
-            }
-            let ag0 = ck.integrate(st + QBE);
-            ck.integrate(st + QBC);
-            ck.integrate(st + QBX);
-            ck.integrate(st + QCS);
-            let (cqbe, cqbc, cqbx, cqcs) = {
-                let s0 = &ck.st.s[0];
-                (
-                    s0[st + QBE + 1],
-                    s0[st + QBC + 1],
-                    s0[st + QBX + 1],
-                    s0[st + QCS + 1],
-                )
-            };
-            let mut cc = cc_dc;
-            let mut cb = cb_dc;
-            let mut geqcb = 0.0;
-            let mut geqbx = 0.0;
-            // substrate junction (present when Cjs or Iss is given), with gmin
-            let (ics_dc, gcs_dc) = if d.t_cjs > 0.0 || m.iss > 0.0 {
-                junction_currents(vcs, m.iss * d.area, m.ns, vt, gmin)
-            } else {
-                (0.0, 0.0)
-            };
-            let cqcs = cqcs + ics_dc;
-            let mut gccs = gcs_dc;
-            if ag0 != 0.0 {
-                gpi += capbe * ag0;
-                cb += cqbe;
-                gmu += capbc * ag0;
-                cb += cqbc;
-                cc -= cqbc;
-                geqcb = cbcx * ag0;
-                geqbx = capbx * ag0;
-                gccs += capcs * ag0;
+            let i: Vec<D> = ev.i.iter().map(|&x| pz(x)).collect();
+            let q: Vec<D> = ev.q.iter().map(|&x| pz(x)).collect();
+            let up: [f64; NC] = std::array::from_fn(|k| pol * u[k]);
+            let ur: [f64; NC] = std::array::from_fn(|k| pol * u_raw[k]);
+            let conv = d.k.load(ck, &ur, &up, &i, &q, check);
+            if limited || !conv {
+                ck.noncon += 1;
             }
             d.op = Op {
-                gpi: gbe / d.t_bf + gben,
-                gmu: gbc / d.t_br + gbcn,
-                gm,
-                go,
-                gx,
-                capbe,
-                capbc,
-                capbx,
-                capcs,
-                gcs: gcs_dc,
-                cbcx,
-                ic: pol * (cc - cqbx - cqcs),
-                ib: pol * (cb + cqbx),
-                is: pol * cqcs,
+                gx: ev.gx,
+                gmo: ev.gmo,
             };
-            // --- stamps
-            let gcpr = if m.rc > 0.0 { d.area / m.rc } else { 0.0 };
-            let gepr = if m.re > 0.0 { d.area / m.re } else { 0.0 };
-            let ceqbe = pol * (cc + cb - vbe * (gm + go + gpi) + vbc * (go - geqcb));
-            let ceqbc = pol * (-cc + vbe * (gm + go) - vbc * (gmu + go));
-            let ceqbx = pol * (cqbx - vbx * geqbx);
-            let ceqcs = pol * (cqcs - vcs * gccs);
-            ck.rhs[d.b] += -ceqbx;
-            ck.rhs[d.ci] += ceqcs + ceqbx + ceqbc;
-            ck.rhs[d.bi] += -ceqbe - ceqbc;
-            ck.rhs[d.ei] += ceqbe;
-            ck.rhs[d.s] += -ceqcs;
-            let h = &d.h;
-            let mat = &mut *ck.mat;
-            mat[h.cc] += gcpr;
-            mat[h.bb] += gx + geqbx;
-            mat[h.ee] += gepr;
-            mat[h.cpcp] += gmu + go + gcpr + gccs + geqbx;
-            mat[h.bpbp] += gx + gpi + gmu + geqcb;
-            mat[h.epep] += gpi + gepr + gm + go;
-            mat[h.ccp] -= gcpr;
-            mat[h.bbp] -= gx;
-            mat[h.eep] -= gepr;
-            mat[h.cpc] -= gcpr;
-            mat[h.cpbp] += -gmu + gm;
-            mat[h.cpep] += -gm - go;
-            mat[h.bpb] -= gx;
-            mat[h.bpcp] += -gmu - geqcb;
-            mat[h.bpep] -= gpi;
-            mat[h.epe] -= gepr;
-            mat[h.epcp] += -go + geqcb;
-            mat[h.epbp] += -gpi - gm - geqcb;
-            mat[h.ss] += gccs;
-            mat[h.scp] -= gccs;
-            mat[h.cps] -= gccs;
-            mat[h.bcp] -= geqbx;
-            mat[h.cpb] -= geqbx;
         }
     }
     fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
@@ -636,6 +854,7 @@ impl DeviceGroup for BjtGroup {
         for d in &self.devs {
             let o = &d.op;
             let m = &d.m;
+            let t = &d.k.term;
             let mut push = |part: &'static str, a: usize, b: usize, psd: f64| {
                 out.push(NoiseSrc {
                     dev: d.name.clone(),
@@ -644,73 +863,47 @@ impl DeviceGroup for BjtGroup {
                     psd,
                 })
             };
-            let g = |r: f64| if r > 0.0 { d.area / r } else { 0.0 };
-            push("rc", d.c, d.ci, c.thermal(g(m.rc)));
+            let g = |r: f64| if r > 0.0 { 1.0 / r } else { 0.0 };
+            let ib = d.ext(&d.k.idc, TB);
+            let ic = d.ext(&d.k.idc, TC);
+            push("rc", t[TC], t[TCX], c.thermal(g(d.t.rc)));
             push(
                 "rb",
-                d.b,
-                d.bi,
-                if d.bi != d.b { c.thermal(o.gx) } else { 0.0 },
+                t[TB],
+                t[TBI],
+                if t[TBI] != t[TB] {
+                    c.thermal(o.gx)
+                } else {
+                    0.0
+                },
             );
-            push("re", d.e, d.ei, c.thermal(g(m.re)));
-            push("sic", d.ci, d.ei, c.shot(o.ic));
-            push("sib", d.bi, d.ei, c.shot(o.ib));
-            push("fib", d.bi, d.ei, c.flicker(m.kf, m.af, o.ib));
+            push("re", t[TE], t[TEI], c.thermal(g(d.t.re)));
+            push("sic", t[TCI], t[TEI], c.shot(ic));
+            push("sib", t[TBI], t[TEI], c.shot(ib));
+            push("fib", t[TBI], t[TEI], c.flicker(m.kf, m.af, ib));
         }
     }
     fn load_ac(&mut self, ck: &mut AcCtx) {
-        let w = ck.omega;
         for d in &self.devs {
-            let o = &d.op;
-            let m = &d.m;
-            let gcpr = if m.rc > 0.0 { d.area / m.rc } else { 0.0 };
-            let gepr = if m.re > 0.0 { d.area / m.re } else { 0.0 };
-            let j = |c: f64| Complex64::new(0.0, w * c);
-            let gpi = Complex64::new(o.gpi, 0.0) + j(o.capbe);
-            let gmu = Complex64::new(o.gmu, 0.0) + j(o.capbc);
-            let geqcb = j(o.cbcx);
-            let geqbx = j(o.capbx);
-            let gccs = Complex64::new(o.gcs, w * o.capcs);
-            let (gm, go, gx) = (o.gm, o.go, o.gx);
-            let h = &d.h;
-            let mat = &mut *ck.mat;
-            mat[h.cc] += gcpr;
-            mat[h.bb] += gx + geqbx;
-            mat[h.ee] += gepr;
-            mat[h.cpcp] += gmu + go + gcpr + gccs + geqbx;
-            mat[h.bpbp] += gx + gpi + gmu + geqcb;
-            mat[h.epep] += gpi + gepr + gm + go;
-            mat[h.ccp] -= gcpr;
-            mat[h.bbp] -= gx;
-            mat[h.eep] -= gepr;
-            mat[h.cpc] -= gcpr;
-            mat[h.cpbp] += -gmu + gm;
-            mat[h.cpep] += -gm - go;
-            mat[h.bpb] -= gx;
-            mat[h.bpcp] += -gmu - geqcb;
-            mat[h.bpep] -= gpi;
-            mat[h.epe] -= gepr;
-            mat[h.epcp] += -go + geqcb;
-            mat[h.epbp] += -gpi - gm - geqcb;
-            mat[h.ss] += gccs;
-            mat[h.scp] -= gccs;
-            mat[h.cps] -= gccs;
-            mat[h.bcp] -= geqbx;
-            mat[h.cpb] -= geqbx;
+            d.k.load_ac(ck);
+            if d.m.ptf != 0.0 {
+                // excess phase: the transport current is delayed by td
+                let td = d.m.ptf.to_radians() * d.m.tf;
+                let ph = Complex64::from_polar(1.0, -td * ck.omega) - 1.0;
+                ck.stamp_vccs(&d.h_ex, ph * d.op.gmo);
+            }
         }
     }
     fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
-        let mut dt = f64::INFINITY;
-        for d in &self.devs {
-            for q in [QBE, QBC, QBX, QCS] {
-                dt = dt.min(c.charge_step(d.st + q));
-            }
-        }
-        dt
+        self.devs
+            .iter()
+            .map(|d| d.k.trunc(c))
+            .fold(f64::INFINITY, f64::min)
     }
     fn set_temp(&mut self, temp: f64, _p: &SimParams) {
         for d in &mut self.devs {
             d.update_temp(temp);
+            d.k.reset();
         }
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {
@@ -726,35 +919,127 @@ impl DeviceGroup for BjtGroup {
     }
     fn eval_outputs(&self, _x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
-            let o = &d.op;
-            out.push(o.ic);
-            out.push(o.ib);
-            out.push(-(o.ic + o.ib + o.is));
-            out.push(o.is);
+            let i = &d.k.itot;
+            out.push(d.ext(i, TC));
+            out.push(d.ext(i, TB));
+            out.push(d.ext(i, TE));
+            out.push(d.ext(i, TS));
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], w: f64, out: &mut Vec<Complex64>) {
         for d in &self.devs {
-            let o = &d.op;
-            let j = |c: f64| Complex64::new(0.0, w * c);
-            let vbe = x[d.bi] - x[d.ei];
-            let vbc = x[d.bi] - x[d.ci];
-            let vbx = x[d.b] - x[d.ci];
-            let vcs = x[d.s] - x[d.ci];
-            // linearized core currents (small-signal; polarity cancels)
-            let icore =
-                vbe * o.gm + (vbe - vbc) * o.go - vbc * (Complex64::new(o.gmu, 0.0) + j(o.capbc));
-            let ibcore = vbe * (Complex64::new(o.gpi, 0.0) + j(o.capbe))
-                + vbc * (Complex64::new(o.gmu, 0.0) + j(o.capbc))
-                + vbc * j(o.cbcx);
-            let ibx = vbx * j(o.capbx);
-            let ics = vcs * Complex64::new(o.gcs, w * o.capcs);
-            let ic = icore - ibx - ics;
-            let ib = ibcore + ibx;
-            out.push(ic);
-            out.push(ib);
-            out.push(-(ic + ib + ics));
-            out.push(ics);
+            let mut i = d.k.ac_currents(x, w);
+            if d.m.ptf != 0.0 {
+                let td = d.m.ptf.to_radians() * d.m.tf;
+                let ph = Complex64::from_polar(1.0, -td * w) - 1.0;
+                let t = &d.k.term;
+                let di = ph * d.op.gmo * (x[t[TBI]] - x[t[TEI]]);
+                // the correction flows ci -> ei
+                i[TCI] += di;
+                i[TEI] -= di;
+            }
+            out.push(d.ext(&i, TC));
+            out.push(d.ext(&i, TB));
+            out.push(d.ext(&i, TE));
+            out.push(d.ext(&i, TS));
         }
+    }
+}
+
+impl Bjt {
+    /// Current into external terminal `t` (C, B, E or S): the sum over the
+    /// local terminals that are merged into the same node (no series
+    /// resistance).
+    fn ext<T: Copy + std::ops::AddAssign + Default>(&self, v: &[T], t: usize) -> T {
+        let term = &self.k.term;
+        let inner: &[usize] = match t {
+            TC => &[TC, TCX, TCI],
+            TB => &[TB, TBI],
+            TE => &[TE, TEI],
+            _ => &[TS],
+        };
+        let mut s = T::default();
+        for &k in inner {
+            if term[k] == term[t] {
+                s += v[k];
+            }
+        }
+        s
+    }
+
+    /// Undelayed transport current `cbe/qb` (excess-phase history at DC).
+    fn eval_qb_cbe(&self, u: &[f64; NC], gmin: f64) -> f64 {
+        if self.m.ptf == 0.0 {
+            return 0.0;
+        }
+        let e = self.eval(u, gmin, Some(ExcessPhase { arg3: 1.0, cc: 0.0 }));
+        e.ex_state.unwrap_or(0.0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn model(params: &[(&str, f64)], kind: &str) -> Model {
+        let mut m = Model {
+            name: "q".into(),
+            kind: kind.into(),
+            params: Default::default(),
+            text: Default::default(),
+        };
+        for (k, v) in params {
+            m.params.insert((*k).into(), *v);
+        }
+        m
+    }
+
+    fn dev(params: &[(&str, f64)]) -> Bjt {
+        let p = SimParams::test_default();
+        let m = BjtModel::new(Some(&model(params, "npn")), &p);
+        let mut d = Bjt {
+            name: "Q1".into(),
+            area: 1.0,
+            temp: None,
+            off: false,
+            m,
+            t: TempParams::default(),
+            k: Kernel::new(vec![0; 8], vec![], vec![]),
+            st_ex: 0,
+            h_ex: [0; 4],
+            op: Op::default(),
+        };
+        d.update_temp(27.0);
+        d
+    }
+
+    #[test]
+    fn forward_active_currents() {
+        let d = dev(&[("is", 1e-16), ("bf", 100.0)]);
+        let mut u = [0.0; NC];
+        u[UBE] = 0.65;
+        u[UBC] = -4.35;
+        u[UBX] = -4.35;
+        u[UBN] = -4.35;
+        let e = d.eval(&u, 0.0, None);
+        let ic = e.i[TCI].v;
+        let vt = junction::vt(300.15);
+        let want = 1e-16 * ((0.65f64 / vt).exp() - 1.0) + 1e-16;
+        assert!((ic - want).abs() / want < 1e-9, "{ic} {want}");
+        assert!((e.i[TBI].v - want / 100.0).abs() / want < 1e-6);
+        // KCL
+        let s: f64 = e.i.iter().map(|x| x.v).sum();
+        assert!(s.abs() < 1e-18);
+    }
+
+    #[test]
+    fn quasi_saturation_epi_current_is_ohmic_when_off() {
+        let d = dev(&[("rco", 100.0), ("gamma", 1e-11), ("vo", 1e9)]);
+        let mut u = [0.0; NC];
+        u[UBC] = -5.0;
+        u[UBN] = -6.0;
+        let e = d.eval(&u, 0.0, None);
+        // Vrc = vbc - vbn = 1 V across Rco
+        assert!((e.i[TCX].v - 0.01).abs() < 1e-6, "{}", e.i[TCX].v);
     }
 }

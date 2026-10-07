@@ -1,0 +1,17 @@
+* VBIC small signal: depletion charges (Aje/Ajc/Ajs smoothing, Fc continuation, Vrt/Art reach-through), Qco, overlap Cbeo/Cbco, Tf/Qtf/Xtf/Vtf/Itf, Tr, Ccso
+* tspice: tier=tolerance signals=V(c),V(b),V(c2),V(b2),Ic(Q1),Ib(Q1),Ie(Q1),Is(Q1),Ic(Q2),Ib(Q2),Ie(Q2),Is(Q2)
+Vcc vcc 0 5
+Vin in 0 0.78 AC 1
+Rs in b 50
+Rc vcc c 1k
+Q1 c b 0 sub QA
+Vsub sub 0 -2
+Vin2 in2 0 0.8 AC 1
+Rs2 in2 b2 100
+Rc2 vcc c2 500
+Q2 c2 b2 0 QB
+.model QA NPN(level=9 Is=1e-16 Ibei=1e-18 Cje=0.5p Pe=0.8 Me=0.4 Aje=0.1 Cjc=0.2p Pc=0.7 Mc=0.35 Ajc=0.05 Vrt=3 Art=0.2 Cjep=0.1p Cjcp=0.3p Ps=0.6 Ms=0.3 Ajs=0.1 Cbeo=20f Cbco=10f Ccso=5f Qco=1e-15 Gamm=1e-11 Rci=20 Tf=10p Qtf=0.2 Xtf=5 Vtf=2 Itf=5m Tr=1n Rbi=50 Rbx=10 Re=2 Rcx=5 Vef=40 Isp=1e-17)
+.model QB NPN(level=9 Is=1e-16 Cje=1p Aje=-1 Fc=0.8 Cjc=0.4p Ajc=-0.5 Vrt=1 Tf=20p Xtf=2 Itf=10m Wbe=0.8 Rbi=30 Cjcp=0.2p)
+.ac dec 20 1k 100g
+.options numdgt=16 plotwinsize=0
+.end

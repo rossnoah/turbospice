@@ -1,0 +1,9 @@
+* Diode reverse recovery with sidewall junction, breakdown knee and recombination
+* tspice: tier=known-diff reason="reverse-recovery snap edge timing; the plain Berkeley diode (no extras) differs the same way"
+V1 in 0 PULSE(2 -8 1u 10n 10n 2u 4u 2)
+R1 in a 50
+D1 a 0 DX
+.model DX D(Is=1e-14 Rs=1 Tt=50n Cjo=20p Isr=1e-11 Nr=2 Bv=6 Ibv=1m Ibvl=10u Nbvl=2 Perim=1e-3 Isw=1e-12 Cjsw=5n)
+.tran 0 8u
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,20 @@
+* Instance tempcos relative to the model tnom, tc vector of 3, geometric capacitors Cj/Cjsw, CAP tnom
+* tspice: tier=tolerance
+V1 a 0 1 AC 1
+R1 a 0 RN 1k tc1=1e-2
+R2 a 0 1k tc=1e-2,1e-4,1e-6
+R3 a 0 RN 1k temp=40
+R4 a 0 RN 1k tce=1
+C1 a 0 CG l=10u w=2u
+C2 a 0 CG2 l=10u w=2u
+C3 a 0 CS 1n
+C4 a 0 CN 1n
+.model RN R(tc1=3e-3 tnom=50)
+.model CG CAP(cj=1e-3 cjsw=1e-9)
+.model CG2 CAP(cj=1e-3 cjsw=1e-9 narrow=0.5u)
+.model CS CAP(scale=3 C=2)
+.model CN CAP(tc1=1e-2 tnom=50)
+.ac lin 3 1e5 1e6
+.step temp list 27 77
+.options numdgt=16 plotwinsize=0
+.end

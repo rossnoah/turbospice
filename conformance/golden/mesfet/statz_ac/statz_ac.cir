@@ -1,0 +1,18 @@
+* MESFET (Statz) small-signal: gate charge model in saturation, linear and reverse regions, PMF
+* tspice: tier=tolerance
+Vd d 0 3 AC 1
+Vg g 0 -0.5 AC 0.3
+Z1 d g 0 MF
+Vd2 d2 0 0.3 AC 1
+Z2 d2 g 0 MF
+Vd3 d3 0 -1 AC 1
+Z3 d3 g 0 MF
+Vdd4 vdd4 0 -4
+Vg4 g4 0 0.5 AC 1
+Z4 vdd4 g4 s4 MP
+Rs4 s4 0 300
+.model MF NMF(Vto=-2 Beta=2.5m B=0.3 Alpha=2 Lambda=0.05 Cgs=1p Cgd=0.3p Pb=0.8 Rd=5 Rs=3)
+.model MP PMF(Vto=-1.5 Beta=1m B=0.5 Alpha=3 Lambda=0.02 Cgs=0.5p Cgd=0.2p Pb=0.7)
+.ac dec 10 1Meg 10G
+.options numdgt=16 plotwinsize=0
+.end

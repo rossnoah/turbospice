@@ -490,3 +490,34 @@ Circuits: `conformance/circuits/bsim3/`, `conformance/circuits/bsim4/`.
   not given); nlev 0/1: Kf·Id^Af/(f·Cox'·L²); nlev 3: channel noise
   8kT/3·β·Vgst·(1+a+a²)/(1+a)·Gdsnoi with a = 1 − Vds/Vgst in the linear region
   (otherwise 8kT·gm/3).
+## Resistor and capacitor `.model` cards (models.md §11.2, oracle-answers OQ-M6)
+
+Oracle runs (2026-10-07); the circuits are `conformance/circuits/rcmodel/*.cir`, two temperatures (27, 77 °C) each.
+
+| Question | Answer |
+|---|---|
+| Instance syntax | The model name comes before the value: `R1 a 0 RM 1k`. `R1 a 0 1k RM` is `Unknown parameter`. |
+| Model `R` (alias `scale`) | Multiplies the instance value (`RES(R=2)`: 1k → 2k). Ignored for a geometric (Rsh) resistor. |
+| Geometric resistor | Without an instance value, `R = Rsh·Leff/Weff`. `l`/`w` come from the instance, else the model `defl`/`defw` (defw defaults to 10 µm). `Leff = l − 2·dlr` if `dlr` is given, else `l − narrow`; `Weff = w − 2·dw` if `dw` is given, else `w − narrow`. An instance value wins over Rsh. |
+| Model tempcos | Factor `(1 + tc1·dt + tc2·dt²)·1.01^(tce·dt)` (tce in %/°C). Model `tc=` is ignored with the warning "Ignoring RES parameter TC". |
+| Instance tempcos with a model | The instance factor `(1 + Σ tcN·dtᴺ)·1.01^(tce·dt)` (any length `tc=` list) **multiplies** the model factor. Both use `dt = T − model tnom` (global tnom without one); instance `temp=` fixes T. |
+| `m=` | Divides the resistance (parallel copies). |
+| Capacitor model (`CAP` or `C`) | `C` and `scale` both multiply the instance value. Geometric: `C = cj·Leff·Weff + cjsw·2·(Leff + Weff)` with the same `narrow` rule. `tc1`/`tc2` relative to the model `tnom`; instance `temp=` honoured. Instance `tc1=` on a capacitor is `Unknown parameter`. |
+| Model `short` | Not a parameter ("Ignoring unknown model parameter"). |
+
+## VBIC (BJT level 9 / 4) (models.md §4.3)
+
+Oracle runs (2026-10-07); circuits in `conformance/circuits/vbic/`. tspice ports the VBIC 1.2 equations from ngspice's VBIC (same Spice3 implementation by D. Warning that LTspice credits); LTspice matches it to the convergence tolerance (to 1e-7 with `reltol=1e-7`) with these differences:
+
+| Question | Answer |
+|---|---|
+| Resistance defaults (`.op`, `.dc`, `.tran`) | Rcx, Rci, Rbx, Rbi, Re, Rs and Rbp all default to 0.1 Ω (as documented). |
+| Resistance clamp | Every resistance below 1 mΩ (including 0 and 1 µΩ) is raised to 1 mΩ: `Rci=0`, `Rci=1u` and `Rci=1m` give identical results. |
+| Defaults in `.ac` / `.noise` runs | Rcx, Rbx and Re default to 0 (so 1 mΩ) instead of 0.1 Ω, for the operating point as well (`.ac` with `Vb=0.85`: Ic 1.8689 mA default vs 1.7459 mA with explicit 0.1 Ω). Rci, Rbi, Rs, Rbp keep 0.1 Ω. |
+| `rth`, `cth` | Ignored (no self-heating): identical results with and without. |
+| `Eaic` / `Eais` | Both names set the IBCIP/IBCNP activation energy (ngspice `EAIS`); the IBCI/IBEIP activation energy stays 1.12 (`Eaic=1.0/1.2` leave IBCI unchanged at -40/125 °C; `Eaic=1.2` changes IBCIP exactly like `Eais=1.2`). |
+| Overlap caps Cbeo, Cbco | Used in transient, ignored in `.ac` (V(c) has no imaginary part with only Cbeo). |
+| Reported currents, DC/transient | `Ic` = Irci − Ibep (gmin terms included), `Ib` = Irbx, `Ie` = Ire, `Is` = Irs, all in the NPN frame: for a PNP the signs are those of the normalized device (Ib(Q1) = −26.788 mA where the base terminal current is +26.786 mA). |
+| Reported currents, AC | The true terminal currents (`Ic` equals the current of the collector load), physical sign for PNP. |
+| Noise | Sources named `rc rci rb rbi re rbp ic ib ibep 1overfbe 1overfbep rs iccp` (no Ibex term). The `rbp` thermal noise (with Rbp's conductance) sits across Re (E–EI), not across Rbp. The Ibep shot and flicker noise use Ibep including its gmin term. Flicker: `m·Kfn·(|I|/m)^Afn / f^Bfn`. |
+| Transient with `Qco > 0` | Not reproduced: LTspice's transient settles to a different steady state than its own `.op` (`vbic/qco_tran`: V(c) 0.33 V vs 0.05 V in `.op`, independent of the time step). Recorded as known-diff. |

@@ -1,0 +1,26 @@
+* .model R: Rsh geometry (narrow), instance tce and tc vector times model tempcos; ignored model tc
+* tspice: tier=tolerance
+V1 a 0 1
+R1 a 0 RG l=10u w=2u
+R2 a 0 RG 1k
+R3 a 0 RG2 l=10u w=2u
+R4 a 0 RG3 l=10u
+R5 a 0 1k tce=0.5
+R6 a 0 RT 1k tc=1e-2,1e-4
+R7 a 0 RX 1k
+R8 a 0 RE 1k tc1=1e-2
+.model RG R(rsh=100)
+.model RG2 R(rsh=100 narrow=0.5u)
+.model RG3 R(rsh=100 defw=4u dlr=1u)
+.model RT R(tc1=3e-3)
+.model RX R(tc=2e-3)
+.model RE R(tce=0.5 tc1=1e-3)
+V2 b 0 SIN(0 1 1k) AC 1
+C1 b 0 CM 1n
+C2 b 0 CT 1n
+.model CM CAP(C=2)
+.model CT CAP(tc1=1e-2 tc2=1e-4)
+.op
+.step temp list 27 77
+.options numdgt=16 plotwinsize=0
+.end

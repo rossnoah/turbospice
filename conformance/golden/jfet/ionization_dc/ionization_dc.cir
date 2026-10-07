@@ -1,0 +1,14 @@
+* JFET impact ionization (Alpha, Vk) with Parker-Skellern B and gate recombination (Isr, Nr)
+* tspice: tier=tolerance
+Vd d 0 10
+Vg g 0 -0.5
+J1 d g 0 JA
+Vg2 g2 0 -1
+J2 d g2 0 JB
+Vg3 g3 0 -0.5
+J3 0 g3 d JA
+.model JA NJF(Vto=-2 Beta=1e-3 Lambda=0.01 Is=1e-14 Alpha=1e-3 Vk=10)
+.model JB NJF(Vto=-2.5 Beta=2e-3 Lambda=0.005 B=1.2 Isr=1e-12 Nr=2.2 Alpha=1e-2 Vk=50 Rd=20 Rs=10)
+.dc Vd 0 30 0.1
+.options numdgt=16 plotwinsize=0
+.end

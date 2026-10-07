@@ -1,0 +1,12 @@
+* BJT quasi-saturation with epi charge Qco: saturated switch transient
+* tspice: tier=tolerance signals=V(c),V(b),Ic(Q1),Ib(Q1)
+* Is(Q1) is the current of a linear substrate capacitor that rings (trapezoidal) in both simulators
+Vcc vcc 0 10
+Vin in 0 PULSE(0 5 100n 10n 10n 2u 4u)
+Rb in b 1k
+Q1 c b 0 QN
+Rc vcc c 100
+.model QN NPN(Is=1e-14 Bf=80 Rco=10 Gamma=1e-9 Qco=5e-11 Vo=2 Rc=1 Rb=5 Cje=20p Cjc=10p Xcjc=0.6 Tf=1n Tr=20n Cjs=3p)
+.tran 0 8u 0 2n
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,16 @@
+* BJT resistor, Early voltage and knee-current temperature coefficients (.step temp)
+* tspice: tier=tolerance
+Vcc vcc 0 12
+R1 vcc b 47k
+R2 b 0 10k
+Rc vcc c 2.2k
+Re e 0 470
+Q1 c b e QN
+Vcc2 c2 0 3
+Rb2 vcc b2 200k
+Q2 c2 b2 0 QN
+.model QN NPN(Is=1e-15 Bf=150 Vaf=80 Tvaf1=-2e-3 Tvaf2=1e-5 Ikf=5m Tikf1=-3e-3 Tikf2=1e-5 Rb=200 Trb1=2e-3 Trb2=1e-5 Rbm=50 Trm1=3e-3 Irb=100u Re=2 Tre1=1e-3 Tre2=1e-5 Rc=20 Trc1=4e-3 Trc2=2e-5 Xtb=1.5 Xti=3.5 Eg=1.15 Cje=10p Cjc=4p)
+.op
+.step temp -40 125 15
+.options numdgt=16 plotwinsize=0
+.end

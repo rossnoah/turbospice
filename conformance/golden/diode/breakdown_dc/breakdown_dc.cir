@@ -1,0 +1,16 @@
+* Diode breakdown: Bv/Ibv/Nbv with the low-level knee Ibvl/Nbvl, Tbv1/Tbv2
+* tspice: tier=tolerance
+V1 a 0 0
+R1 a a1 100
+D1 a1 0 DZ
+R3 a a2 10
+D2 a2 0 DZL
+R2 a b 1k
+D3 b 0 DZT
+.model DZ D(Is=1e-14 Bv=5.1 Ibv=1m Nbv=1.5)
+.model DZL D(Is=1e-14 Bv=6.2 Ibv=1m Nbv=1 Ibvl=1u Nbvl=3 Rs=0.5)
+.model DZT D(Is=1e-14 Bv=4.7 Ibv=10u Nbv=2 Tbv1=1e-3 Tbv2=1e-6)
+.dc V1 -8 0.8 0.02
+.step temp list -20 27 90
+.options numdgt=16 plotwinsize=0
+.end

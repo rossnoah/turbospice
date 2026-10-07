@@ -1,0 +1,19 @@
+* VBIC (level 9/4) output characteristics: defaults (0.1 ohm resistances, 1 mOhm clamp), Early, knee (qbm 0/1), quasi-saturation, ignored rth
+* tspice: tier=tolerance
+Vc c 0 2
+Vb b 0 0.75
+Q1 c b 0 QD
+Q2 c b 0 QZ
+Q3 c b 0 QH
+Q4 c b 0 QE
+Q5 c b 0 QT
+Q6 c b 0 QB
+.model QD NPN(level=9)
+.model QZ NPN(level=9 Rci=0 Rbi=0 Rbp=0 Rcx=0 Rbx=0 Re=0 Rs=0)
+.model QH NPN(level=4 Rci=50 Vo=2 Gamm=1e-11 Hrcf=2 Ikf=1m Rcx=2 Rbx=5 Rbi=20 Re=1)
+.model QE NPN(level=9 Is=2e-17 Ibei=1e-19 Iben=1e-15 Nen=1.8 Ibci=1e-17 Ibcn=1e-14 Vef=40 Ver=4 Ikf=5m Ikr=1m Nkf=0.6 Re=2 Rbi=30 Rbx=4 Rci=8 Rcx=3 Nf=1.01 Nr=1.02)
+.model QT NPN(level=9 rth=1000 cth=1n Rci=10 Rbi=10 Ikf=10m)
+.model QB NPN(level=9 Is=1e-16 Ikf=2m Qbm=1 Nkf=0.4 Vef=30 Isrr=2 Wbe=0.7 Rbi=15 Rbx=2)
+.dc Vb 0.6 1.0 0.01 Vc 0.1 3 0.3
+.options numdgt=16 plotwinsize=0
+.end

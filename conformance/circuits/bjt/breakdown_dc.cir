@@ -1,0 +1,17 @@
+* BJT C-B avalanche (BVcbo, Miller multiplication) and B-E breakdown (BVbe)
+* tspice: tier=tolerance
+Vc c 0 5
+Ib 0 b 100u
+Q1 c b 0 QN
+Vc2 c2 0 5
+Vbb bb 0 1
+Rb bb b2 10k
+Q2 c2 b2 0 QA
+Ve e3 0 0
+Q3 0 0 e3 QN
+.model QN NPN(Is=1e-15 Bf=100 BVcbo=40 nBVcbo=4 BVbe=6 Ibvbe=1e-6 nbvbe=2)
+.model QA NPN(Is=1e-15 Bf=100 BVcbo=30 nBVcbo=3 Tbvcbo1=1e-3 Rc=10 Re=2 Vaf=50)
+.dc Vc 0 12.4 0.05
+.step temp list 27 60
+.options numdgt=16 plotwinsize=0
+.end

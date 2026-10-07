@@ -248,6 +248,32 @@ pub struct SimParams {
     pub defw: f64,
     pub defad: f64,
     pub defas: f64,
+    /// The circuit's analysis is `.ac` or `.noise` (some LTspice device
+    /// defaults differ in small-signal runs).
+    pub small_signal: bool,
+}
+
+impl SimParams {
+    /// SPICE/LTspice defaults (27 degC), for unit tests.
+    pub fn test_default() -> Self {
+        Self {
+            abstol: 1e-12,
+            reltol: 1e-3,
+            vntol: 1e-6,
+            chgtol: 1e-14,
+            trtol: 2.0,
+            gmin: 1e-12,
+            gfarad: 1e-12,
+            temp: 27.0,
+            tnom: 27.0,
+            thev_induc: false,
+            defl: 100e-6,
+            defw: 100e-6,
+            defad: 0.0,
+            defas: 0.0,
+            small_signal: false,
+        }
+    }
 }
 
 /// Context for a DC / transient load (Newton linearization).

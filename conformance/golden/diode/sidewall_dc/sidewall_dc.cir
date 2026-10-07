@@ -1,0 +1,14 @@
+* Diode sidewall junction: Perim (model and instance), Isw/Ns, Rsw
+* tspice: tier=tolerance
+V1 a 0 0
+D1 a 0 DS
+D2 a 0 DS perim=3e-3
+D3 a 0 DW 2
+D4 a 0 DN
+.model DS D(Is=1e-14 Rs=3 Perim=1e-3 Isw=1e-11 Ns=1.4)
+.model DW D(Is=1e-14 Rs=3 Perim=2e-3 Isw=2e-12 Ns=1.2 Rsw=10)
+.model DN D(Is=1e-14 Isw=1e-12)
+.dc V1 -1 1 0.01
+.step temp list 27 80
+.options numdgt=16 plotwinsize=0
+.end

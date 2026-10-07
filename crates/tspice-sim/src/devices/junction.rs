@@ -139,6 +139,22 @@ pub fn depletion(v: f64, cj0: f64, vj: f64, m: f64, fc: f64) -> (f64, f64) {
     }
 }
 
+/// [`depletion`] in dual-number arithmetic (charge with its derivatives).
+pub fn depletion_d<const N: usize>(
+    v: super::ad::Dual<N>,
+    cj0: f64,
+    vj: f64,
+    m: f64,
+    fc: f64,
+) -> super::ad::Dual<N> {
+    let (q, c) = depletion(v.v, cj0, vj, m, fc);
+    let mut d = v.d;
+    for x in d.iter_mut() {
+        *x *= c;
+    }
+    super::ad::Dual { v: q, d }
+}
+
 /// Silicon bandgap at temperature `t` (K).
 #[inline]
 pub fn egfet(t: f64) -> f64 {
@@ -148,6 +164,23 @@ pub fn egfet(t: f64) -> f64 {
 /// Temperature scaling of junction potential and zero-bias capacitance
 /// (SPICE3 style). Returns (vj(T), cj0(T)).
 pub fn junction_temp(vj: f64, cj0: f64, m: f64, tnom: f64, temp: f64) -> (f64, f64) {
+    junction_temp_n(vj, cj0, (m, m), tnom, temp, 1.0)
+}
+
+/// [`junction_temp`] with the thermal voltage at the device temperature
+/// (not at Tnom) scaled by an emission
+/// coefficient `n` (LTspice's JFET scales its gate potential this way) and
+/// separate grading coefficients `m = (m_tnom, m_temp)` for the
+/// normalization at Tnom and the scaling to the device temperature.
+pub fn junction_temp_n(
+    vj: f64,
+    cj0: f64,
+    m: (f64, f64),
+    tnom: f64,
+    temp: f64,
+    n: f64,
+) -> (f64, f64) {
+    let (m_old, m) = m;
     if (temp - tnom).abs() < 1e-12 {
         return (vj, cj0);
     }
@@ -158,9 +191,9 @@ pub fn junction_temp(vj: f64, cj0: f64, m: f64, tnom: f64, temp: f64) -> (f64, f
     let pbfact1 = -2.0 * vtnom * (1.5 * fact1.ln() + CHARGE * arg1);
     let pbo = (vj - pbfact1) / fact1;
     let gmaold = (vj - pbo) / pbo;
-    let cjunc = cj0 / (1.0 + m * (4e-4 * (tnom - REFTEMP) - gmaold));
+    let cjunc = cj0 / (1.0 + m_old * (4e-4 * (tnom - REFTEMP) - gmaold));
 
-    let vtt = vt(temp);
+    let vtt = n * vt(temp);
     let fact2 = temp / REFTEMP;
     let egf = egfet(temp);
     let arg = -egf / (2.0 * BOLTZ * temp) + 1.115_087_7 / (BOLTZ * 2.0 * REFTEMP);

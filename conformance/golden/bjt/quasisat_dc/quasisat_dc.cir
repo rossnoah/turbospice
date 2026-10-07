@@ -1,0 +1,15 @@
+* BJT quasi-saturation (Rco/Gamma/Vo) DC output characteristics, two temperatures (quasimod)
+* tspice: tier=tolerance
+Vc c 0 5
+Ib1 0 b1 1m
+Q1 c b1 0 QN
+Ib2 0 b2 1m
+Q2 c b2 0 QM temp=100
+Ib3 0 b3 2m
+Q3 c b3 0 QP
+.model QN NPN(Is=1e-15 Bf=100 Rco=20 Gamma=1e-10 Vo=3)
+.model QM NPN(Is=1e-15 Bf=100 Rco=20 Gamma=1e-10 Vo=3 Quasimod=1 Cn=2 D=0.5 Vg=1.1)
+.model QP NPN(Is=3e-15 Bf=60 Rco=5 Gamma=3e-9 Vo=1.5 Rc=0.5 Rb=4 Re=0.2 Vaf=40 Ikf=0.5)
+.dc Vc 0 5 0.02
+.options numdgt=16 plotwinsize=0
+.end

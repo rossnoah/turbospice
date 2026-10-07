@@ -1,0 +1,13 @@
+* MESFET (Statz) DC output characteristics: default model, B/Alpha/Lambda, Rd/Rs, reverse mode
+* tspice: tier=tolerance
+Vd d 0 3
+Vg g 0 -0.5
+Z1 d g 0 MF
+Z2 d g 0 MD
+Vg3 g3 0 -0.3
+Z3 0 g3 d MF
+.model MD NMF
+.model MF NMF(Vto=-2.2 Beta=3m B=0.5 Alpha=2.5 Lambda=0.04 Rd=4 Rs=2 Is=1e-13)
+.dc Vd -1 4 0.02 Vg -2 0.4 0.4
+.options numdgt=16 plotwinsize=0
+.end

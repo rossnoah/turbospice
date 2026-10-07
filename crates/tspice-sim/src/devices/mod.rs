@@ -24,6 +24,7 @@ use crate::ctx::{
     AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoiseSrc, OutVar, States, TruncCtx, UnknownAlloc,
 };
 
+pub mod ad;
 pub mod adev;
 pub mod ammeter;
 pub mod behavioral;
@@ -37,7 +38,9 @@ pub mod fra;
 pub mod ichold;
 pub mod jfet;
 pub mod junction;
+pub mod kernel;
 pub mod laplace;
+pub mod mesfet;
 pub mod mos;
 pub mod mos_charge;
 pub mod mos_eq;
@@ -46,6 +49,7 @@ pub mod passive;
 pub mod sources;
 pub mod switch;
 pub mod tline;
+pub mod vbic;
 pub mod vdmos;
 mod vdmos_subthres_table;
 
@@ -224,4 +228,40 @@ pub fn mgiven(m: Option<&tspice_netlist::circuit::Model>, key: &str) -> bool {
 /// Model flag (bare keyword, stored either as a numeric param >= 0.5 or as text).
 pub fn mflag(m: Option<&tspice_netlist::circuit::Model>, key: &str) -> bool {
     m.is_some_and(|m| m.params.get(key).is_some_and(|v| *v >= 0.5) || m.text.contains_key(key))
+}
+
+/// Test helpers: build elements and models without a netlist.
+#[cfg(test)]
+pub mod testutil {
+    use tspice_netlist::circuit::{Element, ElementKind, Model};
+
+    pub fn element(
+        name: &str,
+        kind: ElementKind,
+        nodes: &[u32],
+        params: &[(&str, f64)],
+    ) -> Element {
+        Element {
+            name: name.into(),
+            kind,
+            nodes: nodes.to_vec(),
+            model: Some("m".into()),
+            params: params.iter().map(|(k, v)| ((*k).into(), *v)).collect(),
+            exprs: Default::default(),
+            flags: Vec::new(),
+            source: None,
+            ac: None,
+            control: None,
+            extra: Vec::new(),
+        }
+    }
+
+    pub fn model(kind: &str, params: &[(&str, f64)]) -> Model {
+        Model {
+            name: "m".into(),
+            kind: kind.into(),
+            params: params.iter().map(|(k, v)| ((*k).into(), *v)).collect(),
+            text: Default::default(),
+        }
+    }
 }

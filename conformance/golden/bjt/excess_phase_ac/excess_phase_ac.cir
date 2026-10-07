@@ -1,0 +1,11 @@
+* BJT excess phase (Ptf): small-signal response
+* tspice: tier=tolerance
+Vcc vcc 0 10
+Vin in 0 dc 0.75 AC 1
+Rs in b 50
+Q1 c b 0 QN
+Rc vcc c 500
+.model QN NPN(Is=1e-15 Bf=100 Tf=1n Ptf=40 Cje=1p Cjc=0.5p Vaf=50 Rb=20)
+.ac dec 20 1Meg 10G
+.options numdgt=16 plotwinsize=0
+.end

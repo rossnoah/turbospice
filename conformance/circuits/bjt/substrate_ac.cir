@@ -1,0 +1,26 @@
+* BJT substrate junction: vertical (PNP default, subs=2) vs lateral (subs=-1, LPNP), Xcjs split
+* tspice: tier=tolerance
+Vee vee 0 10
+Vb b 0 9.3
+Vs s 0 AC 1
+Vss ss 0 0 AC 1
+Q1 c b vee s QP
+Rc c 0 1k
+Q2 c2 b2 0 ss QN2
+Rc2 vee c2 1k
+Vb2 b2 0 0.7
+Q3 c3 b 3vee s QL
+Rc3 c3 0 1k
+V3 3vee 0 10
+Q4 c4 b2 0 ss QN3
+Rc4 vee c4 1k
+Q5 c5 b2 0 ss QN5
+Rc5 vee c5 1k
+.model QP PNP(Is=1e-15 Bf=50 Cjs=2p Iss=1e-14 Rc=10 Rb=10)
+.model QN2 NPN(Is=1e-15 Bf=50 Cjs=2p Iss=1e-14 Rc=10 Rb=10 subs=-1)
+.model QN5 NPN(Is=1e-15 Bf=50 Cjs=2p Iss=1e-14 Rc=10 Rb=10 subs=2)
+.model QL LPNP(Is=1e-15 Bf=50 Cjs=2p Iss=1e-14 Rc=10 Rb=10 Xcjs=0.3 Mjs=0.4)
+.model QN3 NPN(Is=1e-15 Bf=50 Cjs=2p Iss=1e-14 Rc=10 Rb=10 Xcjs=0.3 Mjs=0.4)
+.ac dec 10 1Meg 1G
+.options numdgt=16 plotwinsize=0
+.end

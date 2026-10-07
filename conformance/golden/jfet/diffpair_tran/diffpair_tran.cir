@@ -1,0 +1,18 @@
+* JFET differential pair with P-channel current source, transient (gate caps, ionization)
+* tspice: tier=tolerance
+Vdd vdd 0 20
+Vin in 0 SIN(0 0.2 100k)
+J1 o1 in t JN
+J2 o2 0 t JN
+R1 vdd o1 10k
+R2 vdd o2 10k
+J3 t vss vss JC
+Vss vss 0 -10
+J4 vss in x JP
+Rx vdd x 4.7k
+.model JN NJF(Vto=-1.5 Beta=2m Lambda=0.01 Cgs=6p Cgd=3p Is=1e-14 Alpha=1e-4 Vk=20 Rd=20 Rs=20)
+.model JC NJF(Vto=-3 Beta=0.5m Lambda=0.02 Cgs=4p Cgd=2p)
+.model JP PJF(Vto=-2 Beta=1m Lambda=0.02 Cgs=5p Cgd=2p Isr=1e-13 B=1.05)
+.tran 0 30u 0 20n
+.options numdgt=16 plotwinsize=0
+.end
