@@ -1,0 +1,707 @@
+//! Flattening: instances, node naming, model resolution, behavioral
+//! expressions.
+
+use std::cell::RefCell;
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+use tspice_expr::{Expr, Profile, UserFunc, Value, fold, is_builtin};
+
+use crate::ast::*;
+use crate::circuit::{Element, ElementKind, FlatCircuit, Model, NodeId};
+use crate::diag::{DiagCode, Diagnostic};
+use crate::source::{SourceMap, Span};
+
+use super::ElabOptions;
+use super::frame::{Frame, describe};
+use super::load::{Scope, SubcktEntry};
+
+/// One level of the instance hierarchy being flattened.
+pub(crate) struct Inst<'s, 'f> {
+    /// Lower-case instance path (`x1:x2`), empty at top level.
+    pub path: String,
+    /// Port name -> flat node name.
+    pub ports: HashMap<String, String>,
+    /// Lexical chain of definition scopes, innermost last.
+    pub chain: Vec<&'s Scope>,
+    pub frame: &'f Frame<'f>,
+    pub depth: usize,
+}
+
+impl Inst<'_, '_> {
+    /// Hierarchical (lower-case) name for a local element/device name.
+    pub fn flat(&self, local: &str) -> String {
+        let f = fold(local);
+        if self.path.is_empty() {
+            f
+        } else {
+            format!("{}:{f}", self.path)
+        }
+    }
+}
+
+pub(crate) struct Builder<'s> {
+    pub opts: &'s ElabOptions,
+    pub sources: &'s SourceMap,
+    pub globals: HashSet<String>,
+    pub c: FlatCircuit,
+    node_ids: HashMap<String, NodeId>,
+    names: HashMap<String, Span>,
+    models_done: HashSet<String>,
+    pub tstop: Option<f64>,
+    pub allow_ambiguous: bool,
+    pub source_overrides: HashMap<String, f64>,
+    pub model_overrides: Vec<(String, String, f64)>,
+    pub sink: &'s RefCell<Vec<Diagnostic>>,
+}
+
+/// Model types acceptable for each element letter.
+pub(crate) fn model_types(letter: char) -> &'static [&'static str] {
+    match letter {
+        'd' => &["d"],
+        'q' => &["npn", "pnp", "lpnp"],
+        'j' => &["njf", "pjf"],
+        'm' => &["nmos", "pmos", "vdmos"],
+        'z' => &["nmf", "pmf", "nigbt", "pigbt"],
+        's' => &["sw", "vswitch"],
+        'w' => &["csw", "iswitch"],
+        'o' => &["ltra"],
+        'u' => &["urc"],
+        'r' => &["res", "r"],
+        'c' => &["cap", "c"],
+        'l' => &["ind", "l", "core"],
+        _ => &[],
+    }
+}
+
+impl<'s> Builder<'s> {
+    pub fn new(
+        opts: &'s ElabOptions,
+        sources: &'s SourceMap,
+        sink: &'s RefCell<Vec<Diagnostic>>,
+    ) -> Self {
+        let mut c = FlatCircuit {
+            nodes: vec!["0".into()],
+            ..Default::default()
+        };
+        c.temp = 27.0;
+        let mut node_ids = HashMap::new();
+        node_ids.insert("0".to_string(), 0);
+        Builder {
+            opts,
+            sources,
+            globals: HashSet::new(),
+            c,
+            node_ids,
+            names: HashMap::new(),
+            models_done: HashSet::new(),
+            tstop: None,
+            allow_ambiguous: false,
+            source_overrides: HashMap::new(),
+            model_overrides: Vec::new(),
+            sink,
+        }
+    }
+
+    pub fn error(&self, code: DiagCode, msg: impl Into<String>, span: Span) {
+        self.sink
+            .borrow_mut()
+            .push(Diagnostic::error(code, msg, Some(span)));
+    }
+
+    pub fn warn(&self, code: DiagCode, msg: impl Into<String>, span: Span) {
+        self.sink
+            .borrow_mut()
+            .push(Diagnostic::warning(code, msg, Some(span)));
+    }
+
+    /// Node id for a flat node name (created on first use).
+    pub fn node_id(&mut self, flat: &str) -> NodeId {
+        if let Some(&id) = self.node_ids.get(flat) {
+            return id;
+        }
+        let id = self.c.nodes.len() as NodeId;
+        self.c.nodes.push(flat.to_string());
+        self.node_ids.insert(flat.to_string(), id);
+        id
+    }
+
+    /// Map a local node name to its flat name.
+    pub fn flat_node(&self, inst: &Inst, local: &str) -> String {
+        let f = fold(local);
+        if f == "0" || f == "gnd" {
+            return "0".into();
+        }
+        if self.globals.contains(&f) || f.starts_with("$g_") {
+            return f;
+        }
+        if let Some(m) = inst.ports.get(&f) {
+            return m.clone();
+        }
+        if inst.path.is_empty() {
+            f
+        } else {
+            format!("{}:{f}", inst.path)
+        }
+    }
+
+    /// Node argument -> node id. `{expr}` node names evaluate to text.
+    pub fn node(&mut self, inst: &Inst, a: &Arg) -> Option<NodeId> {
+        let local = match &a.kind {
+            ArgKind::Word(w) => w.clone(),
+            ArgKind::Expr(_) | ArgKind::Str(_) => inst.frame.text(a).ok()?,
+            _ => {
+                self.error(DiagCode::Syntax, "Expected node name here.", a.span);
+                return None;
+            }
+        };
+        let flat = self.flat_node(inst, &local);
+        Some(self.node_id(&flat))
+    }
+
+    /// Register an element, checking for duplicate names.
+    pub fn push(&mut self, el: Element, display: String, span: Span) {
+        if let Some(prev) = self.names.get(&el.name) {
+            self.sink.borrow_mut().push(
+                Diagnostic::error(
+                    DiagCode::Duplicate,
+                    "Instance with that name already defined.",
+                    Some(span),
+                )
+                .note("previous definition", Some(*prev)),
+            );
+            return;
+        }
+        self.names.insert(el.name.clone(), span);
+        self.c.display_names.insert(el.name.clone(), display);
+        self.c.elements.push(el);
+    }
+
+    /// Instantiate every element of the innermost scope of `inst`.
+    pub fn instantiate(&mut self, inst: &Inst<'s, '_>) {
+        let scope = *inst.chain.last().unwrap();
+        for (el, span) in &scope.elements {
+            if el.letter == 'x' {
+                self.subckt_instance(inst, el, *span);
+            } else {
+                super::devices::element(self, inst, el, *span);
+            }
+        }
+    }
+
+    pub fn find_subckt(&self, inst: &Inst<'s, '_>, name: &str) -> Option<(usize, &'s SubcktEntry)> {
+        for (lvl, sc) in inst.chain.iter().enumerate().rev() {
+            if let Some(e) = sc.subckts.get(name) {
+                return Some((lvl, e.as_ref()));
+            }
+        }
+        None
+    }
+
+    fn subckt_instance(&mut self, inst: &Inst<'s, '_>, el: &ElementStmt, span: Span) {
+        // Positional args: nodes..., subckt name; then name=value overrides.
+        let mut pos: Vec<&Arg> = Vec::new();
+        let mut named: Vec<(&str, &Arg)> = Vec::new();
+        let mut after_params = false;
+        for a in &el.args {
+            match &a.kind {
+                ArgKind::Assign { key, value } => named.push((key.as_str(), value)),
+                ArgKind::Word(w) if fold(w) == "params:" => after_params = true,
+                _ if after_params => {
+                    self.error(
+                        DiagCode::Syntax,
+                        "Expected name=value after params:",
+                        a.span,
+                    );
+                }
+                _ => pos.push(a),
+            }
+        }
+        let Some(name_arg) = pos.pop() else {
+            self.error(
+                DiagCode::Syntax,
+                format!("{}: missing subcircuit name", el.name),
+                el.name_span,
+            );
+            return;
+        };
+        let Ok(sub_name) = inst.frame.text(name_arg) else {
+            return;
+        };
+        let sub_name = fold(&sub_name);
+        let Some((lvl, sub)) = self.find_subckt(inst, &sub_name) else {
+            self.error(
+                DiagCode::UndefinedSubckt,
+                format!("Unknown subcircuit called in: {} (`{sub_name}`)", el.name),
+                name_arg.span,
+            );
+            return;
+        };
+        if pos.len() != sub.ports.len() {
+            self.sink.borrow_mut().push(
+                Diagnostic::error(
+                    DiagCode::NodeCount,
+                    format!(
+                        "Number of nodes ({}) does not match number of pins ({}) of sub-circuit \"{}\".",
+                        pos.len(),
+                        sub.ports.len(),
+                        sub.name
+                    ),
+                    Some(span),
+                )
+                .note(format!(".subckt {} defined here", sub.name), Some(sub.span)),
+            );
+            return;
+        }
+        if inst.depth > 100 {
+            self.error(
+                DiagCode::Other,
+                format!(
+                    "Subcircuit nesting too deep (recursive subcircuit `{}`?)",
+                    sub.name
+                ),
+                span,
+            );
+            return;
+        }
+        let mut ports = HashMap::new();
+        for ((pname, _), a) in sub.ports.iter().zip(&pos) {
+            let local = match &a.kind {
+                ArgKind::Word(w) => w.clone(),
+                _ => match inst.frame.text(a) {
+                    Ok(t) => t,
+                    Err(()) => return,
+                },
+            };
+            let flat = self.flat_node(inst, &local);
+            self.node_id(&flat);
+            ports.insert(pname.clone(), flat);
+        }
+        // Child frame: instance values > params: defaults > local .param.
+        let mut frame = inst.frame.child();
+        for (k, v) in named {
+            if let Ok(val) = inst.frame.eval_arg(v, v.span) {
+                frame.values.insert(k.to_string(), val);
+            }
+        }
+        for p in &sub.scope.params {
+            frame.defs.insert(p.name.clone(), (p.value.clone(), p.span));
+        }
+        for p in &sub.params {
+            frame.defs.insert(p.name.clone(), (p.value.clone(), p.span));
+        }
+        for (f, fspan) in &sub.scope.funcs {
+            if let Some(uf) = user_func(f, *fspan, self) {
+                frame.funcs.insert(uf.name.clone(), uf);
+            }
+        }
+        let mut chain: Vec<&'s Scope> = inst.chain[..=lvl].to_vec();
+        chain.push(&sub.scope);
+        let child = Inst {
+            path: inst.flat(&el.name),
+            ports,
+            chain,
+            frame: &frame,
+            depth: inst.depth + 1,
+        };
+        self.instantiate(&child);
+    }
+
+    /// Find a model visible from `inst`. Returns (flat model name, model kind).
+    pub fn model(
+        &mut self,
+        inst: &Inst<'s, '_>,
+        name: &str,
+        letter: char,
+        span: Span,
+    ) -> Option<(String, String)> {
+        let name = fold(name);
+        let types = model_types(letter);
+        for lvl in (0..inst.chain.len()).rev() {
+            let scope = inst.chain[lvl];
+            let cands: Vec<&(ModelStmt, Span, String)> = scope
+                .models
+                .iter()
+                .filter(|(m, _, _)| model_name(m, inst.frame).as_deref() == Some(name.as_str()))
+                .collect();
+            if cands.is_empty() {
+                continue;
+            }
+            // Same name with different types is allowed: the letter picks.
+            let typed: Vec<&&(ModelStmt, Span, String)> = cands
+                .iter()
+                .filter(|(m, _, _)| match self.model_kind(inst, m, 0) {
+                    Some(k) => types.is_empty() || types.contains(&k.as_str()),
+                    None => true,
+                })
+                .collect();
+            let Some(first) = typed.first() else { continue };
+            let distinct = typed.iter().any(|(_, _, t)| *t != first.2);
+            if distinct && !self.allow_ambiguous {
+                let mut d = Diagnostic::error(
+                    DiagCode::Duplicate,
+                    "This model has multiple definitions. (Note: If you wish to allow this, add \".OPTIONS ALLOW_AMBIGUOUS_MODELS\" to your netlist.)",
+                    Some(span),
+                );
+                for (_, sp, _) in &typed {
+                    d = d.note("defined here", Some(*sp));
+                }
+                self.sink.borrow_mut().push(d);
+                return None;
+            }
+            let flat = if lvl == 0 || inst.path.is_empty() {
+                name.clone()
+            } else {
+                format!("{}:{name}", inst.path)
+            };
+            let frame = if lvl == 0 { None } else { Some(inst.frame) };
+            let (stmt, sp, _) = **first;
+            if !self.models_done.contains(&flat) {
+                self.models_done.insert(flat.clone());
+                let m = self.build_model(inst, stmt, *sp, &flat, frame, 0)?;
+                self.c.models.insert(flat.clone(), m);
+            }
+            let kind = self
+                .c
+                .models
+                .get(&flat)
+                .map(|m| m.kind.clone())
+                .unwrap_or_default();
+            return Some((flat, kind));
+        }
+        None
+    }
+
+    /// Whether a model name is defined (for node/model disambiguation).
+    pub fn has_model(&self, inst: &Inst<'s, '_>, name: &str, letter: char) -> bool {
+        let name = fold(name);
+        let types = model_types(letter);
+        inst.chain.iter().any(|s| {
+            s.models.iter().any(|(m, _, _)| {
+                model_name(m, inst.frame).as_deref() == Some(name.as_str())
+                    && self
+                        .model_kind(inst, m, 0)
+                        .is_none_or(|k| types.is_empty() || types.contains(&k.as_str()))
+            })
+        }) || self.binned(inst, &name).next().is_some()
+    }
+
+    /// Models named `<name>.<bin>` (MOSFET binning).
+    pub fn binned<'a>(
+        &'a self,
+        inst: &'a Inst<'s, '_>,
+        name: &'a str,
+    ) -> impl Iterator<Item = &'s (ModelStmt, Span, String)> + 'a {
+        let prefix = format!("{name}.");
+        inst.chain
+            .iter()
+            .flat_map(|s| s.models.iter())
+            .filter(move |(m, _, _)| {
+                model_name(m, inst.frame).is_some_and(|n| n.starts_with(&prefix))
+            })
+    }
+
+    fn model_kind(&self, inst: &Inst<'s, '_>, m: &ModelStmt, depth: usize) -> Option<String> {
+        if let Some(k) = &m.kind {
+            return Some(k.clone());
+        }
+        let base = m.ako.as_ref()?;
+        if depth > 20 {
+            return None;
+        }
+        let b = inst
+            .chain
+            .iter()
+            .rev()
+            .flat_map(|s| s.models.iter())
+            .find(|(bm, _, _)| model_name(bm, inst.frame).as_deref() == Some(base.as_str()))?;
+        self.model_kind(inst, &b.0, depth + 1)
+    }
+
+    pub fn build_model(
+        &mut self,
+        inst: &Inst<'s, '_>,
+        stmt: &ModelStmt,
+        span: Span,
+        flat: &str,
+        frame: Option<&Frame>,
+        depth: usize,
+    ) -> Option<Model> {
+        let root_frame;
+        let frame: &Frame = match frame {
+            Some(f) => f,
+            None => {
+                root_frame = root_of(inst.frame);
+                root_frame
+            }
+        };
+        let mut model = Model {
+            name: flat.to_string(),
+            kind: stmt.kind.clone().unwrap_or_default(),
+            params: BTreeMap::new(),
+            text: BTreeMap::new(),
+        };
+        if let Some(base) = &stmt.ako {
+            if depth > 20 {
+                self.error(DiagCode::Other, "AKO model chain too deep", span);
+                return None;
+            }
+            let found = inst
+                .chain
+                .iter()
+                .rev()
+                .flat_map(|s| s.models.iter())
+                .find(|(bm, _, _)| model_name(bm, inst.frame).as_deref() == Some(base.as_str()));
+            let Some((bstmt, bspan, _)) = found else {
+                self.error(
+                    DiagCode::UndefinedModel,
+                    format!("Undefined model \"{base}\" in AKO"),
+                    span,
+                );
+                return None;
+            };
+            let b = self.build_model(inst, bstmt, *bspan, base, Some(frame), depth + 1)?;
+            if stmt.kind.is_some() && b.kind != model.kind {
+                self.error(
+                    DiagCode::BadValue,
+                    format!(
+                        "AKO model type `{}` does not match `{}` of `{base}`",
+                        model.kind, b.kind
+                    ),
+                    span,
+                );
+            }
+            model.kind = b.kind;
+            model.params = b.params;
+            model.text = b.text;
+        }
+        for a in &stmt.params {
+            match &a.kind {
+                ArgKind::Word(w) => {
+                    model.params.insert(fold(w), 1.0);
+                }
+                ArgKind::Assign { key, value } => match &value.kind {
+                    ArgKind::Str(s) => {
+                        model.text.insert(key.clone(), s.clone());
+                    }
+                    ArgKind::Word(w)
+                        if !tspice_units::is_number(w) && frame.lookup(&fold(w)).is_none() =>
+                    {
+                        model.text.insert(key.clone(), w.clone());
+                    }
+                    _ => {
+                        if let Ok(v) = frame.eval_arg(value, value.span) {
+                            match v {
+                                Value::Num(x) => {
+                                    model.params.insert(key.clone(), x);
+                                }
+                                Value::Str(s) => {
+                                    model.text.insert(key.clone(), s);
+                                }
+                            }
+                        }
+                    }
+                },
+                _ => self.warn(
+                    DiagCode::Syntax,
+                    "Unexpected token in .model card (ignored)",
+                    a.span,
+                ),
+            }
+        }
+        for (m, p, v) in &self.model_overrides {
+            if *m == model.name {
+                model.params.insert(p.clone(), *v);
+            }
+        }
+        Some(model)
+    }
+
+    /// Process a behavioral expression: inline `.func`s, substitute parameter
+    /// values, rename nodes/devices hierarchically, fold constants.
+    /// `dynamic` names stay symbolic (`time`, `x`, `s`, ...).
+    pub fn behavioral(
+        &mut self,
+        inst: &Inst<'s, '_>,
+        e: &Expr,
+        span: Span,
+        dynamic: &[&str],
+    ) -> Option<Expr> {
+        let frame = inst.frame;
+        let inlined = match e.inline_functions(&|n| frame.find_func(n).cloned()) {
+            Ok(x) => x,
+            Err(err) => {
+                let (code, msg) = describe(&err);
+                self.error(code, msg, span);
+                return None;
+            }
+        };
+        let mut failed = false;
+        let substituted = inlined.substitute(&mut |n| {
+            if dynamic.contains(&n) || n == "time" {
+                return None;
+            }
+            match frame.lookup(n) {
+                Some(Value::Num(v)) => Some(Expr::Num(v)),
+                Some(Value::Str(s)) => Some(Expr::Str(s)),
+                None => {
+                    if !matches!(n, "pi" | "boltz" | "echarge" | "planck" | "kelvin" | "gmin") {
+                        failed = true;
+                        self.sink.borrow_mut().push(Diagnostic::error(
+                            DiagCode::UndefinedParam,
+                            format!("No such parameter defined: `{n}`"),
+                            Some(span),
+                        ));
+                    }
+                    None
+                }
+            }
+        });
+        if failed {
+            return None;
+        }
+        for c in substituted.calls() {
+            if !is_builtin(&c) && !tspice_expr::is_host_function(&c) {
+                self.error(
+                    DiagCode::UndefinedParam,
+                    format!("No such function defined: `{c}()`"),
+                    span,
+                );
+                return None;
+            }
+        }
+        let node_fail = RefCell::new(false);
+        let renamed = substituted.map_names(
+            &|n| {
+                let local =
+                    if let Some(inner) = n.strip_prefix('{').and_then(|x| x.strip_suffix('}')) {
+                        match tspice_expr::parse(inner, Profile::PARAM)
+                            .ok()
+                            .and_then(|e| frame.eval_expr(&e, Profile::PARAM, span).ok())
+                        {
+                            Some(v) => v.to_text(),
+                            None => {
+                                *node_fail.borrow_mut() = true;
+                                n.to_string()
+                            }
+                        }
+                    } else {
+                        n.to_string()
+                    };
+                self.flat_node(inst, &local)
+            },
+            &|d| inst.flat(d),
+        );
+        if *node_fail.borrow() {
+            return None;
+        }
+        // Make sure referenced nodes exist.
+        renamed.walk(&mut |x| {
+            if let Expr::Voltage(a, b) = x {
+                self.node_id(a);
+                if let Some(b) = b {
+                    self.node_id(b);
+                }
+            }
+        });
+        Some(renamed.fold_constants(Profile::BEHAVIORAL))
+    }
+
+    /// Resolve a data file (PWL `file=`, `table=` file, `.step file=`)
+    /// relative to the file containing `span`, then the search paths.
+    pub fn resolve_data_file(&self, name: &str, span: Span) -> Option<std::path::PathBuf> {
+        let norm = name.trim().trim_matches(['"', '\'']).replace('\\', "/");
+        let p = std::path::PathBuf::from(&norm);
+        let mut cands = Vec::new();
+        if p.is_absolute() {
+            cands.push(p.clone());
+        } else {
+            if (span.file.0 as usize) < self.sources.files.len() {
+                let d = self.sources.get(span.file).dir();
+                match (&self.opts.base_dir, d.is_absolute()) {
+                    (Some(base), false) => cands.push(base.join(&d).join(&p)),
+                    _ => cands.push(d.join(&p)),
+                }
+            }
+            if let Some(base) = &self.opts.base_dir {
+                cands.push(base.join(&p));
+            }
+            for sp in &self.opts.search_paths {
+                cands.push(sp.join(&p));
+            }
+        }
+        match cands.into_iter().find(|c| c.is_file()) {
+            Some(c) => Some(c),
+            None => {
+                self.error(
+                    DiagCode::FileNotFound,
+                    format!("File not found: `{name}`"),
+                    span,
+                );
+                None
+            }
+        }
+    }
+
+    /// Element skeleton with name/kind filled in.
+    pub fn new_element(
+        &self,
+        inst: &Inst,
+        el: &ElementStmt,
+        kind: ElementKind,
+    ) -> (Element, String) {
+        let name = inst.flat(&el.name);
+        let display = if inst.path.is_empty() {
+            el.name.clone()
+        } else {
+            format!("{}:{}", inst.path, el.name)
+        };
+        (
+            Element {
+                name,
+                kind,
+                nodes: Vec::new(),
+                model: None,
+                params: BTreeMap::new(),
+                exprs: BTreeMap::new(),
+                flags: Vec::new(),
+                source: None,
+                ac: None,
+                control: None,
+                extra: Vec::new(),
+            },
+            display,
+        )
+    }
+}
+
+fn root_of<'a>(f: &'a Frame<'a>) -> &'a Frame<'a> {
+    match f.parent {
+        Some(p) => root_of(p),
+        None => f,
+    }
+}
+
+/// Case-folded model name (string expressions evaluated in `frame`).
+pub(crate) fn model_name(m: &ModelStmt, frame: &Frame) -> Option<String> {
+    match &m.name.kind {
+        ArgKind::Word(w) => Some(fold(w)),
+        _ => frame.text(&m.name).ok().map(|s| fold(&s)),
+    }
+}
+
+/// Convert a `.func` definition, rejecting builtin names.
+pub(crate) fn user_func(f: &FuncDef, span: Span, b: &Builder) -> Option<UserFunc> {
+    if is_builtin(&f.name) || tspice_expr::is_host_function(&f.name) {
+        b.error(
+            DiagCode::Duplicate,
+            "This is the name of a built-in function and may not be used here.",
+            span,
+        );
+        return None;
+    }
+    Some(UserFunc {
+        name: f.name.clone(),
+        params: f.params.clone(),
+        body: f.body.expr.clone()?,
+    })
+}

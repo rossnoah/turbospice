@@ -36,6 +36,14 @@ pub struct FlatCircuit {
     pub fourier: Vec<FourierSpec>,
     /// Temperature for this run (deg C), from `.temp`/`.step temp`/`.options temp`.
     pub temp: f64,
+    /// `.step` values for this run point, outermost dimension last, e.g.
+    /// `[("rload", 10.0), ("temp", 27.0)]`. Empty when nothing is stepped.
+    /// Names: param name, `temp`, source name, or `model(param)`.
+    pub step_params: Vec<(String, f64)>,
+    /// LTspice display names for elements, keyed by `Element::name`:
+    /// instance path lower-case, leaf as written (`xtop:x2:Rq`), which is how
+    /// LTspice names device currents in the `.raw` file.
+    pub display_names: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone)]
@@ -66,40 +74,76 @@ pub struct Element {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ElementKind {
-    Resistor,        // R
-    Capacitor,       // C
-    Inductor,        // L
-    MutualInductance,// K (nodes empty; `coupled` in extra)
-    VoltageSource,   // V
-    CurrentSource,   // I
-    Vcvs,            // E
-    Cccs,            // F
-    Vccs,            // G
-    Ccvs,            // H
-    Behavioral,      // B (BV/BI in params/exprs: "v" or "i")
-    Diode,           // D
-    Bjt,             // Q
-    Jfet,            // J
-    Mosfet,          // M
-    Mesfet,          // Z
-    VSwitch,         // S
-    ISwitch,         // W
-    TLine,           // T
-    Ltra,            // O
-    Urc,             // U
-    Special,         // A (LTspice special functions)
-    Fra,             // @
-    FraProbe,        // &
+    Resistor,         // R
+    Capacitor,        // C
+    Inductor,         // L
+    MutualInductance, // K (nodes empty; `coupled` in extra)
+    VoltageSource,    // V
+    CurrentSource,    // I
+    Vcvs,             // E
+    Cccs,             // F
+    Vccs,             // G
+    Ccvs,             // H
+    Behavioral,       // B (BV/BI in params/exprs: "v" or "i")
+    Diode,            // D
+    Bjt,              // Q
+    Jfet,             // J
+    Mosfet,           // M
+    Mesfet,           // Z
+    VSwitch,          // S
+    ISwitch,          // W
+    TLine,            // T
+    Ltra,             // O
+    Urc,              // U
+    Special,          // A (LTspice special functions)
+    Fra,              // @
+    FraProbe,         // &
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum SourceSpec {
     /// DC value (also used as the DC/OP value of time-varying sources unless overridden).
     Dc(f64),
-    Pulse { v1: f64, v2: f64, td: f64, tr: f64, tf: f64, ton: f64, tper: f64, ncycles: Option<f64> },
-    Sin { voff: f64, vamp: f64, freq: f64, td: f64, theta: f64, phi: f64, ncycles: Option<f64> },
-    Exp { v1: f64, v2: f64, td1: f64, tau1: f64, td2: f64, tau2: f64 },
-    Sffm { voff: f64, vamp: f64, fcar: f64, mdi: f64, fsig: f64 },
+    /// Omitted fields are filled by the front end as LTspice behaves
+    /// (oracle OQ-X2): with only 4 parameters (no Tfall) the pulse stays
+    /// high forever (`ton = INFINITY`, `tf = 0`); an omitted Ton is 0; an
+    /// omitted Tperiod is 0, meaning a single pulse. `tr`/`tf` of 0 are kept
+    /// as 0: LTspice replaces them by min(Ton,Tperiod)/10 (of those given and
+    /// non-zero) or 10 ns -- that is up to the simulator.
+    Pulse {
+        v1: f64,
+        v2: f64,
+        td: f64,
+        tr: f64,
+        tf: f64,
+        ton: f64,
+        tper: f64,
+        ncycles: Option<f64>,
+    },
+    Sin {
+        voff: f64,
+        vamp: f64,
+        freq: f64,
+        td: f64,
+        theta: f64,
+        phi: f64,
+        ncycles: Option<f64>,
+    },
+    Exp {
+        v1: f64,
+        v2: f64,
+        td1: f64,
+        tau1: f64,
+        td2: f64,
+        tau2: f64,
+    },
+    Sffm {
+        voff: f64,
+        vamp: f64,
+        fcar: f64,
+        mdi: f64,
+        fsig: f64,
+    },
     /// Time/value pairs (already expanded from files/repeats).
     Pwl { points: Vec<(f64, f64)> },
     /// Arbitrary expression of time (LTspice `V=` / value={...}).
@@ -133,6 +177,74 @@ pub enum Sweep {
     List(Vec<f64>),
 }
 
+impl Sweep {
+    /// The sweep points, generated the way LTspice does (oracle,
+    /// re/docs/spec/oracle-answers.md OQ-D2): linear sweeps accumulate by
+    /// addition and log sweeps by multiplication; a stop value that is not
+    /// hit exactly is appended (`0 1 0.3` -> 0, .3, .6, .9, 1). `.ac lin N`
+    /// is represented as `Lin` with `step = (stop-start)/(N-1)`.
+    pub fn points(&self) -> Vec<f64> {
+        const MAX: usize = 10_000_000;
+        let mut out = Vec::new();
+        match *self {
+            Sweep::List(ref v) => return v.clone(),
+            Sweep::Lin { start, stop, step } => {
+                if step == 0.0 || !step.is_finite() || (stop - start) * step < 0.0 {
+                    return vec![start];
+                }
+                let eps = step.abs() * 1e-9;
+                let mut v = start;
+                while out.len() < MAX
+                    && if step > 0.0 {
+                        v < stop - eps
+                    } else {
+                        v > stop + eps
+                    }
+                {
+                    out.push(v);
+                    v += step;
+                }
+                out.push(stop);
+            }
+            Sweep::Dec {
+                start,
+                stop,
+                points,
+            }
+            | Sweep::Oct {
+                start,
+                stop,
+                points,
+            } => {
+                let base: f64 = if matches!(self, Sweep::Dec { .. }) {
+                    10.0
+                } else {
+                    2.0
+                };
+                if points <= 0.0 || start == 0.0 || stop / start <= 0.0 {
+                    return vec![start];
+                }
+                let r = base.powf(1.0 / points);
+                let up = stop >= start;
+                let r = if up { r } else { 1.0 / r };
+                let mut v = start;
+                while out.len() < MAX
+                    && if up {
+                        v.abs() < stop.abs() * (1.0 - 1e-9)
+                    } else {
+                        v.abs() > stop.abs() * (1.0 + 1e-9)
+                    }
+                {
+                    out.push(v);
+                    v *= r;
+                }
+                out.push(stop);
+            }
+        }
+        out
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct DcSweep {
     /// Source name (lower-case) or `temp`.
@@ -143,11 +255,30 @@ pub struct DcSweep {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Analysis {
     Op,
-    Dc { sweeps: Vec<DcSweep> },
-    Tran { tstep: f64, tstop: f64, tstart: f64, tmaxstep: Option<f64>, uic: bool, startup: bool, steady: bool },
-    Ac { sweep: Sweep },
-    Noise { output: (NodeId, NodeId), input_source: String, sweep: Sweep },
-    Tf { output: OutputVar, input_source: String },
+    Dc {
+        sweeps: Vec<DcSweep>,
+    },
+    Tran {
+        tstep: f64,
+        tstop: f64,
+        tstart: f64,
+        tmaxstep: Option<f64>,
+        uic: bool,
+        startup: bool,
+        steady: bool,
+    },
+    Ac {
+        sweep: Sweep,
+    },
+    Noise {
+        output: (NodeId, NodeId),
+        input_source: String,
+        sweep: Sweep,
+    },
+    Tf {
+        output: OutputVar,
+        input_source: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -246,7 +377,7 @@ impl Default for Options {
             temp: 27.0,
             tnom: 27.0,
             numdgt: 6,
-            measdgt: 6,
+            measdgt: 12, // oracle: .meas prints 12 significant digits by default
             noopiter: false,
             thev_induc: false,
             topologycheck: true,

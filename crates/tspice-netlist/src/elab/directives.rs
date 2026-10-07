@@ -1,0 +1,567 @@
+//! Top-level directives: options, analyses, initial conditions, outputs.
+
+use tspice_expr::fold;
+
+use crate::ast::*;
+use crate::circuit::*;
+use crate::diag::{DiagCode, Diagnostic};
+use crate::parser::arg_text;
+use crate::source::Span;
+
+use super::build::Builder;
+use super::frame::Frame;
+
+/// Every option name LTspice 26.1.1 accepts (options.md table plus the
+/// oracle's accepted list). Anything else is fatal ("syntax error").
+const KNOWN_OPTIONS: &[&str] = &[
+    "abstol",
+    "allow_ambiguous_models",
+    "baudrate",
+    "chgtol",
+    "cshunt",
+    "cshuntintern",
+    "debugtran",
+    "defad",
+    "defas",
+    "defl",
+    "defw",
+    "delay",
+    "fastaccess",
+    "flagloads",
+    "gfarad",
+    "gfloat",
+    "gmin",
+    "gminsteps",
+    "gshunt",
+    "itl1",
+    "itl2",
+    "itl4",
+    "itl6",
+    "srcsteps",
+    "list",
+    "logparams",
+    "logopinfo",
+    "maxclocks",
+    "maxstep",
+    "meascplxfmt",
+    "measdgt",
+    "method",
+    "minclocks",
+    "mindeltagmin",
+    "no_caret_warning",
+    "nomarch",
+    "noopiter",
+    "numdgt",
+    "pivrel",
+    "pivtol",
+    "plotreltol",
+    "plotvntol",
+    "plotabstol",
+    "plotwinsize",
+    "ptrantau",
+    "ptranmax",
+    "reject_number_tails",
+    "reltol",
+    "solver",
+    "srcstepmethod",
+    "sstol",
+    "ststclocks",
+    "ststdelay",
+    "temp",
+    "thev_induc",
+    "tnom",
+    "topologycheck",
+    "trtol",
+    "trytocompact",
+    "vntol",
+    "referencenode",
+    "autognd",
+    "acct",
+    "maxord",
+    "node",
+    "nopage",
+    "opts",
+    "trapdamp",
+];
+
+/// Options that are flags (no value; `flag=0` is a syntax error).
+const FLAG_OPTIONS: &[&str] = &[
+    "allow_ambiguous_models",
+    "debugtran",
+    "fastaccess",
+    "flagloads",
+    "list",
+    "logparams",
+    "logopinfo",
+    "no_caret_warning",
+    "nomarch",
+    "noopiter",
+    "reject_number_tails",
+    "acct",
+    "nopage",
+    "opts",
+    "node",
+];
+
+/// Options whose values are words.
+const TEXT_OPTIONS: &[&str] = &["method", "solver", "meascplxfmt", "referencenode"];
+
+pub(crate) fn options(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
+    let o = &mut b.c.options;
+    for s in stmts {
+        let StmtKind::Options(list) = &s.kind else {
+            continue;
+        };
+        for (name, value) in list {
+            let span = value.as_ref().map(|v| v.span).unwrap_or(s.span);
+            if !KNOWN_OPTIONS.contains(&name.as_str()) {
+                b.sink.borrow_mut().push(Diagnostic::error(
+                    DiagCode::Syntax,
+                    format!("syntax error: unknown option `{name}`"),
+                    Some(s.span),
+                ));
+                continue;
+            }
+            if FLAG_OPTIONS.contains(&name.as_str()) {
+                if value.is_some() {
+                    b.sink.borrow_mut().push(Diagnostic::error(
+                        DiagCode::Syntax,
+                        format!("syntax error: option `{name}` takes no value"),
+                        Some(span),
+                    ));
+                    continue;
+                }
+                match name.as_str() {
+                    "noopiter" => o.noopiter = true,
+                    _ => {
+                        o.other.insert(name.clone(), "1".into());
+                    }
+                }
+                continue;
+            }
+            let Some(v) = value else {
+                b.sink.borrow_mut().push(Diagnostic::error(
+                    DiagCode::Syntax,
+                    format!("syntax error: option `{name}` needs a value"),
+                    Some(span),
+                ));
+                continue;
+            };
+            if TEXT_OPTIONS.contains(&name.as_str()) {
+                let t = fold(&arg_text(v));
+                if name == "method" {
+                    o.method = match t.as_str() {
+                        "trap" | "trapezoidal" => IntegrationMethod::Trap,
+                        "modtrap" | "modified" => IntegrationMethod::ModTrap,
+                        "gear" => IntegrationMethod::Gear,
+                        _ => {
+                            b.sink.borrow_mut().push(Diagnostic::error(
+                                DiagCode::BadValue,
+                                "Unknown integration method",
+                                Some(v.span),
+                            ));
+                            continue;
+                        }
+                    };
+                } else {
+                    o.other.insert(name.clone(), t);
+                }
+                continue;
+            }
+            let Ok(x) = frame.num(v) else { continue };
+            match name.as_str() {
+                "abstol" => o.abstol = x,
+                "reltol" => o.reltol = x,
+                "vntol" => o.vntol = x,
+                "chgtol" => o.chgtol = x,
+                "trtol" => o.trtol = x,
+                "gmin" => o.gmin = x,
+                "gshunt" => o.gshunt = x,
+                "cshunt" => o.cshunt = x,
+                "gfarad" => o.gfarad = x,
+                "gfloat" => o.gfloat = x,
+                "itl1" => o.itl1 = x as u32,
+                "itl2" => o.itl2 = x as u32,
+                "itl4" => o.itl4 = x as u32,
+                "gminsteps" => o.gminsteps = x as u32,
+                "srcsteps" | "itl6" => o.srcsteps = x as u32,
+                "ptrantau" => o.ptrantau = x,
+                "ptranmax" => o.ptranmax = x,
+                "maxstep" => o.maxstep = Some(x),
+                "temp" => o.temp = x,
+                "tnom" => o.tnom = x,
+                "numdgt" => o.numdgt = x as u32,
+                "measdgt" => o.measdgt = x as u32,
+                "thev_induc" => o.thev_induc = x >= 0.5,
+                "topologycheck" => o.topologycheck = x >= 0.5,
+                "pivrel" => o.pivrel = x,
+                "pivtol" => o.pivtol = x,
+                _ => {
+                    o.other.insert(name.clone(), tspice_units::format_g(x, 17));
+                }
+            }
+        }
+    }
+}
+
+fn nums(frame: &Frame, args: &[Arg]) -> Option<Vec<f64>> {
+    args.iter().map(|a| frame.num(a).ok()).collect()
+}
+
+fn sweep(
+    b: &Builder,
+    frame: &Frame,
+    s: &SweepStmt,
+    span: Span,
+    points_form: bool,
+) -> Option<Sweep> {
+    Some(match s {
+        SweepStmt::Points {
+            mode,
+            n,
+            start,
+            stop,
+        } => {
+            let (n, start, stop) = (
+                frame.num(n).ok()?,
+                frame.num(start).ok()?,
+                frame.num(stop).ok()?,
+            );
+            match mode {
+                StepMode::Dec => Sweep::Dec {
+                    start,
+                    stop,
+                    points: n,
+                },
+                StepMode::Oct => Sweep::Oct {
+                    start,
+                    stop,
+                    points: n,
+                },
+                StepMode::Lin => {
+                    let step = if n > 1.0 {
+                        (stop - start) / (n - 1.0)
+                    } else {
+                        0.0
+                    };
+                    Sweep::Lin { start, stop, step }
+                }
+            }
+        }
+        SweepStmt::Range {
+            mode,
+            start,
+            stop,
+            incr,
+        } => {
+            let (start, stop, incr) = (
+                frame.num(start).ok()?,
+                frame.num(stop).ok()?,
+                frame.num(incr).ok()?,
+            );
+            if incr == 0.0 {
+                b.error(DiagCode::BadValue, "Increment must not be zero.", span);
+                return None;
+            }
+            let _ = points_form;
+            match mode {
+                StepMode::Lin => Sweep::Lin {
+                    start,
+                    stop,
+                    step: incr,
+                },
+                StepMode::Dec => Sweep::Dec {
+                    start,
+                    stop,
+                    points: incr,
+                },
+                StepMode::Oct => Sweep::Oct {
+                    start,
+                    stop,
+                    points: incr,
+                },
+            }
+        }
+        SweepStmt::List(v) => Sweep::List(nums(frame, v)?),
+        SweepStmt::File(f) => {
+            let p = b.resolve_data_file(f, span)?;
+            let text = crate::source::decode(&std::fs::read(&p).ok()?).0;
+            match tspice_units::parse_number_list(&text) {
+                Ok(v) => Sweep::List(v),
+                Err(e) => {
+                    b.error(DiagCode::BadValue, format!("{}: {e}", p.display()), span);
+                    return None;
+                }
+            }
+        }
+    })
+}
+
+fn output_nodes(b: &mut Builder, o: &OutputSpec) -> OutputVar {
+    match o {
+        OutputSpec::Voltage(a, r) => {
+            let fa = top_node(b, a);
+            let fr = r.as_deref().map(|r| top_node(b, r)).unwrap_or(GROUND);
+            OutputVar::Voltage(fa, fr)
+        }
+        OutputSpec::Current(d) => OutputVar::Current(fold(d)),
+    }
+}
+
+/// Node id for a top-level (possibly hierarchical `x1:n`) node name.
+pub(crate) fn top_node(b: &mut Builder, name: &str) -> NodeId {
+    let f = fold(name);
+    let f = if f == "gnd" { "0".to_string() } else { f };
+    b.node_id(&f)
+}
+
+/// Evaluate analyses; returns the transient stop time if any.
+pub(crate) fn analyses(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
+    let mut count = 0;
+    for s in stmts {
+        let StmtKind::Analysis(a) = &s.kind else {
+            continue;
+        };
+        count += 1;
+        if count == 2 {
+            b.error(
+                DiagCode::Syntax,
+                "More than one analysis specified.",
+                s.span,
+            );
+        }
+        let an = match a {
+            AnalysisStmt::Op => Some(Analysis::Op),
+            AnalysisStmt::Tran {
+                values,
+                flags,
+                named,
+            } => (|| {
+                let v = nums(frame, values)?;
+                let (tstep, tstop, tstart, tmax) = match v.len() {
+                    1 => (0.0, v[0], 0.0, None),
+                    2 => (v[0], v[1], 0.0, None),
+                    3 => (v[0], v[1], v[2], None),
+                    4 => (v[0], v[1], v[2], Some(v[3])),
+                    _ => {
+                        b.error(
+                            DiagCode::Syntax,
+                            "Expected end of line here. (.tran takes at most 4 values)",
+                            s.span,
+                        );
+                        return None;
+                    }
+                };
+                let mut uic = false;
+                let mut startup = false;
+                let mut steady = false;
+                for f in flags {
+                    match f.as_str() {
+                        "uic" => uic = true,
+                        "startup" => startup = true,
+                        "steady" => steady = true,
+                        "nodiscard" | "step" | "convreport" | "loadstate" | "savestate" => {
+                            b.c.options.other.insert(format!("tran_{f}"), "1".into());
+                        }
+                        _ => b.error(
+                            DiagCode::Syntax,
+                            format!("Unknown .tran modifier `{f}`"),
+                            s.span,
+                        ),
+                    }
+                }
+                for (k, v) in named {
+                    b.c.options.other.insert(format!("tran_{k}"), arg_text(v));
+                }
+                b.tstop = Some(tstop);
+                Some(Analysis::Tran {
+                    tstep,
+                    tstop,
+                    tstart,
+                    tmaxstep: tmax,
+                    uic,
+                    startup,
+                    steady,
+                })
+            })(),
+            AnalysisStmt::Ac(sw) => {
+                sweep(b, frame, sw, s.span, true).map(|sweep| Analysis::Ac { sweep })
+            }
+            AnalysisStmt::Dc(sweeps) => {
+                let mut out = Vec::new();
+                for (src, sw) in sweeps {
+                    match sweep(b, frame, sw, s.span, false) {
+                        Some(sweep) => out.push(DcSweep {
+                            source: fold(src),
+                            sweep,
+                        }),
+                        None => return,
+                    }
+                }
+                Some(Analysis::Dc { sweeps: out })
+            }
+            AnalysisStmt::Noise {
+                output,
+                source,
+                sweep: sw,
+            } => {
+                let out = output_nodes(b, output);
+                let OutputVar::Voltage(p, n) = out else {
+                    b.error(
+                        DiagCode::Syntax,
+                        ".noise output must be V(node[,ref])",
+                        s.span,
+                    );
+                    return;
+                };
+                sweep(b, frame, sw, s.span, true).map(|sweep| Analysis::Noise {
+                    output: (p, n),
+                    input_source: fold(source),
+                    sweep,
+                })
+            }
+            AnalysisStmt::Tf { output, source } => {
+                let output = output_nodes(b, output);
+                Some(Analysis::Tf {
+                    output,
+                    input_source: fold(source),
+                })
+            }
+            AnalysisStmt::Fra { .. } => {
+                b.warn(
+                    DiagCode::Unsupported,
+                    ".fra is not supported yet (ignored)",
+                    s.span,
+                );
+                None
+            }
+        };
+        if let Some(an) = an {
+            b.c.analyses.push(an);
+        }
+    }
+}
+
+/// Checks that need the instantiated circuit.
+pub(crate) fn check_analyses(b: &Builder, stmts: &[&Stmt]) {
+    let is_source = |name: &str| {
+        b.c.elements.iter().any(|e| {
+            e.name == name
+                && matches!(
+                    e.kind,
+                    ElementKind::VoltageSource | ElementKind::CurrentSource
+                )
+        })
+    };
+    for a in &b.c.analyses {
+        let span = stmts
+            .iter()
+            .find(|s| matches!(s.kind, StmtKind::Analysis(_)))
+            .map(|s| s.span)
+            .unwrap_or_default();
+        match a {
+            Analysis::Dc { sweeps } => {
+                for sw in sweeps {
+                    if sw.source != "temp" && !is_source(&sw.source) {
+                        b.error(
+                            DiagCode::BadValue,
+                            format!(
+                                "DC sweep source must be an independent source. (`{}`)",
+                                sw.source
+                            ),
+                            span,
+                        );
+                    }
+                }
+            }
+            Analysis::Noise { input_source, .. } | Analysis::Tf { input_source, .. } => {
+                if !is_source(input_source) {
+                    b.error(
+                        DiagCode::BadValue,
+                        format!("`{input_source}` is not an independent source"),
+                        span,
+                    );
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+pub(crate) fn outputs(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
+    for s in stmts {
+        match &s.kind {
+            StmtKind::Ic(items) | StmtKind::Nodeset(items) => {
+                let is_ic = matches!(s.kind, StmtKind::Ic(_));
+                for it in items {
+                    let Ok(v) = frame.num(&it.value) else {
+                        continue;
+                    };
+                    match &it.target {
+                        IcTarget::Voltage(n, None) => {
+                            let id = top_node(b, n);
+                            if is_ic {
+                                b.c.ics.push(InitialCondition::NodeVoltage(id, v));
+                            } else {
+                                b.c.nodesets.push((id, v));
+                            }
+                        }
+                        IcTarget::Voltage(_, Some(_)) => b.warn(
+                            DiagCode::Unsupported,
+                            "Differential V(a,b) initial conditions are not supported (ignored)",
+                            it.span,
+                        ),
+                        IcTarget::Current(l) if is_ic => {
+                            b.c.ics.push(InitialCondition::InductorCurrent(fold(l), v))
+                        }
+                        IcTarget::Current(_) => b.warn(
+                            DiagCode::Unsupported,
+                            ".nodeset only accepts V(node)",
+                            it.span,
+                        ),
+                    }
+                }
+            }
+            StmtKind::Save(list) => b.c.saves.extend(list.iter().cloned()),
+            StmtKind::Meas(m) => b.c.measures.push(MeasureSpec {
+                analysis: m.analysis.clone(),
+                name: m.name.clone(),
+                body: m.body.clone(),
+            }),
+            StmtKind::Four(args) => four(b, frame, args, s.span),
+            _ => {}
+        }
+    }
+}
+
+fn four(b: &mut Builder, frame: &Frame, args: &[Arg], span: Span) {
+    let mut vals = Vec::new();
+    let mut i = 0;
+    while i < args.len() && matches!(&args[i].kind, ArgKind::Word(w) if tspice_units::is_number(w))
+        || i < args.len() && matches!(args[i].kind, ArgKind::Expr(_))
+    {
+        match frame.num(&args[i]) {
+            Ok(v) => vals.push(v),
+            Err(()) => return,
+        }
+        i += 1;
+    }
+    let outputs: Vec<String> = args[i..]
+        .iter()
+        .map(|a| b.sources.snippet(a.span).to_string())
+        .collect();
+    if vals.is_empty() || outputs.is_empty() {
+        b.error(
+            DiagCode::Syntax,
+            ".four <freq> [Nharmonics] [Nperiods] <trace> ...",
+            span,
+        );
+        return;
+    }
+    b.c.fourier.push(FourierSpec {
+        freq: vals[0],
+        nharmonics: vals.get(1).map(|x| *x as u32).unwrap_or(9),
+        nperiods: vals.get(2).copied(),
+        outputs,
+    });
+}
