@@ -56,12 +56,12 @@ export const spiceParser: StreamParser<State> = {
     if (state.tokenIndex === 0) {
       state.tokenIndex++;
       if (ch === ".") {
-        stream.match(/^\.[\w.]+/);
+        stream.match(/^\.[\w.]*/); // `*`: a lone "." (while typing) must still advance
         state.dot = true;
         const w = stream.current().toLowerCase();
         return w === ".end" || w === ".ends" || w === ".subckt" ? "keyword strong" : "keyword";
       }
-      stream.match(/^[^\s=(),]+/);
+      if (!stream.match(/^[^\s=(),]+/)) stream.next();
       return "definition";
     }
     state.tokenIndex++;
@@ -72,7 +72,7 @@ export const spiceParser: StreamParser<State> = {
     }
     if (stream.match(NUMBER)) return "number";
     if (stream.match(SOURCE_FUNCS)) return "function";
-    stream.match(/^[^\s=(),{};]+/);
+    if (!stream.match(/^[^\s=(),{};]+/)) stream.next(); // e.g. a stray "}"
     return state.dot ? "atom" : "variableName";
   },
   languageData: { commentTokens: { line: ";" } },

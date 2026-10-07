@@ -17,6 +17,7 @@ import { basename, bridge } from "../bridge";
 import type { FileFilter } from "../bridge/types";
 import { decodeText, encodeLtspiceText, type TextEncoding } from "../util/textio";
 import { DocController } from "../workspace/types";
+import { spiceAssist, spiceHoverDocs } from "./spiceAssist";
 import { spiceHighlight, spiceLanguage } from "./spiceLanguage";
 
 const editorTheme = EditorView.theme({
@@ -79,6 +80,7 @@ export class NetlistController extends DocController {
           keymap.of([...defaultKeymap, ...searchKeymap, ...historyKeymap, indentWithTab]),
           spiceLanguage,
           spiceHighlight,
+          this.readOnly ? spiceHoverDocs() : spiceAssist(),
           editorTheme,
           EditorState.readOnly.of(this.readOnly),
           EditorView.updateListener.of((u) => {

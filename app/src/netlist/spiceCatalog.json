@@ -1,0 +1,3439 @@
+{
+ "dotCommands": [
+  {
+   "name": ".ac",
+   "aliases": [],
+   "syntax": [
+    ".ac <oct|dec|lin> <Nsteps> <StartFreq> <EndFreq>",
+    ".ac list <FirstFreq> [<NextFreq> ...]",
+    ".ac file=<Filename>"
+   ],
+   "keywords": [
+    {
+     "name": "dec",
+     "value": "none"
+    },
+    {
+     "name": "file",
+     "value": "required"
+    },
+    {
+     "name": "lin",
+     "value": "none"
+    },
+    {
+     "name": "list",
+     "value": "none"
+    },
+    {
+     "name": "oct",
+     "value": "none"
+    }
+   ],
+   "params": [
+    {
+     "name": "Nsteps"
+    },
+    {
+     "name": "StartFreq"
+    },
+    {
+     "name": "EndFreq"
+    }
+   ]
+  },
+  {
+   "name": ".backanno",
+   "aliases": [],
+   "syntax": [
+    ".backanno"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".dc",
+   "aliases": [],
+   "syntax": [
+    ".dc <sweep1> [<sweep2> [<sweep3>]]",
+    "sweep: [<oct|dec|lin>] <srcnam> <start> <stop> <incr>",
+    "sweep: <srcnam> list <value1> [<value2> ...]",
+    "sweep: <srcnam> file=<Filename>"
+   ],
+   "keywords": [
+    {
+     "name": "dec",
+     "value": "none"
+    },
+    {
+     "name": "file",
+     "value": "required"
+    },
+    {
+     "name": "lin",
+     "value": "none"
+    },
+    {
+     "name": "list",
+     "value": "none"
+    },
+    {
+     "name": "oct",
+     "value": "none"
+    }
+   ],
+   "params": [
+    {
+     "name": "srcnam"
+    },
+    {
+     "name": "start"
+    },
+    {
+     "name": "stop"
+    },
+    {
+     "name": "incr"
+    }
+   ]
+  },
+  {
+   "name": ".end",
+   "aliases": [],
+   "syntax": [
+    ".end"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".ends",
+   "aliases": [],
+   "syntax": [
+    ".ends [<name>]"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".four",
+   "aliases": [],
+   "syntax": [
+    ".four <frequency> [Nharmonics] [Nperiods] <data trace1> [<data trace2> ...]"
+   ],
+   "keywords": [],
+   "params": [
+    {
+     "name": "frequency"
+    },
+    {
+     "name": "Nharmonics",
+     "default": "9"
+    },
+    {
+     "name": "Nperiods",
+     "default": "1"
+    }
+   ]
+  },
+  {
+   "name": ".fra",
+   "aliases": [],
+   "syntax": [
+    ".fra [Tstart=<val>] [dTmax=<val>] [Tstep=<val>] [Tstop=<val>] [uic] [startup] [convreport] [loadstate[=<filename>]] [savestate[=<filename>]] [savestatetime=<time>]"
+   ],
+   "keywords": [
+    {
+     "name": "convreport",
+     "value": "none"
+    },
+    {
+     "name": "loadstate",
+     "value": "optional"
+    },
+    {
+     "name": "savestate",
+     "value": "optional"
+    },
+    {
+     "name": "savestatetime",
+     "value": "required"
+    },
+    {
+     "name": "startup",
+     "value": "none"
+    },
+    {
+     "name": "uic",
+     "value": "none"
+    }
+   ],
+   "params": [
+    {
+     "name": "Tstart",
+     "default": "0"
+    },
+    {
+     "name": "dTmax"
+    },
+    {
+     "name": "Tstep",
+     "default": "0"
+    },
+    {
+     "name": "Tstop"
+    }
+   ]
+  },
+  {
+   "name": ".func",
+   "aliases": [],
+   "syntax": [
+    ".func <name>([args]) {<expression>}"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".global",
+   "aliases": [],
+   "syntax": [
+    ".global <node1> [<node2> ...]"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".ic",
+   "aliases": [],
+   "syntax": [
+    ".ic [V(<n>)=<voltage>] [I(<inductor>)=<current>] ..."
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".include",
+   "aliases": [
+    ".inc"
+   ],
+   "syntax": [
+    ".include <filename>"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".keepnode",
+   "aliases": [],
+   "syntax": [
+    ".keepnode <node1> [, <node2> [, ...]]"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".lib",
+   "aliases": [],
+   "syntax": [
+    ".lib <filename>",
+    ".lib \"<filename>\" <entryname>",
+    ".lib '<filename>' <entryname>",
+    "(in library file) .lib <entryname> ... .endl"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".loadbias",
+   "aliases": [],
+   "syntax": [
+    ".loadbias <filename>"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".loadstate",
+   "aliases": [],
+   "syntax": [
+    ".loadstate [<statefilename>] [reset]"
+   ],
+   "keywords": [
+    {
+     "name": "reset",
+     "value": "none"
+    }
+   ],
+   "params": [
+    {
+     "name": "statefilename",
+     "default": "<basename>.state"
+    }
+   ]
+  },
+  {
+   "name": ".machine",
+   "aliases": [
+    ".mach"
+   ],
+   "syntax": [
+    ".mach[ine] [<tripdt>]",
+    ".state <name> <value>",
+    ".rule <old state> <new state> <condition>",
+    ".output (<posnode>[, <negnode>]) <expression>",
+    ".endmach[ine]"
+   ],
+   "keywords": [
+    {
+     "name": "state",
+     "value": "none"
+    }
+   ],
+   "params": [
+    {
+     "name": "tripdt"
+    }
+   ]
+  },
+  {
+   "name": ".meas",
+   "aliases": [
+    ".measure"
+   ],
+   "syntax": [
+    ".MEAS[URE] [AC|DC|OP|TRAN|TF|NOISE] <name> [<FIND|DERIV|PARAM> <expr>] [WHEN <expr> | AT=<expr>] [TD=<val1>] [<RISE|FALL|CROSS>=[<count1>|LAST]]",
+    ".MEAS[URE] [AC|DC|OP|TRAN|TF|NOISE] <name> [<AVG|MAX|MIN|PP|RMS|INTEG> <expr>] [TRIG <lhs1> [[VAL]=]<rhs1>] [TD=<val1>] [<RISE|FALL|CROSS>=<count1>] [TARG <lhs2> [[VAL]=]<rhs2>] [TD=<val2>] [<RISE|FALL|CROSS>=<count2>]"
+   ],
+   "keywords": [
+    {
+     "name": "ac",
+     "value": "none"
+    },
+    {
+     "name": "at",
+     "value": "required"
+    },
+    {
+     "name": "avg",
+     "value": "none"
+    },
+    {
+     "name": "cross",
+     "value": "required"
+    },
+    {
+     "name": "dc",
+     "value": "none"
+    },
+    {
+     "name": "deriv",
+     "value": "none"
+    },
+    {
+     "name": "fall",
+     "value": "required"
+    },
+    {
+     "name": "find",
+     "value": "none"
+    },
+    {
+     "name": "from",
+     "value": "required"
+    },
+    {
+     "name": "integ",
+     "value": "none"
+    },
+    {
+     "name": "last",
+     "value": "none"
+    },
+    {
+     "name": "max",
+     "value": "none"
+    },
+    {
+     "name": "min",
+     "value": "none"
+    },
+    {
+     "name": "noise",
+     "value": "none"
+    },
+    {
+     "name": "op",
+     "value": "none"
+    },
+    {
+     "name": "param",
+     "value": "none"
+    },
+    {
+     "name": "pp",
+     "value": "none"
+    },
+    {
+     "name": "rise",
+     "value": "required"
+    },
+    {
+     "name": "rms",
+     "value": "none"
+    },
+    {
+     "name": "targ",
+     "value": "none"
+    },
+    {
+     "name": "td",
+     "value": "required"
+    },
+    {
+     "name": "tf",
+     "value": "none"
+    },
+    {
+     "name": "to",
+     "value": "required"
+    },
+    {
+     "name": "tran",
+     "value": "none"
+    },
+    {
+     "name": "trig",
+     "value": "none"
+    },
+    {
+     "name": "val",
+     "value": "optional"
+    },
+    {
+     "name": "when",
+     "value": "none"
+    }
+   ],
+   "params": []
+  },
+  {
+   "name": ".model",
+   "aliases": [],
+   "syntax": [
+    ".model <modname>|<string expression> <type>[(<parameter list>)]",
+    ".model <modname>|<string expression> ako: <modname>|<string expression> [<type>] [(<parameter list>)]"
+   ],
+   "keywords": [
+    {
+     "name": "ako:",
+     "value": "none"
+    }
+   ],
+   "params": []
+  },
+  {
+   "name": ".net",
+   "aliases": [],
+   "syntax": [
+    ".net [V(out[,ref])|I(Rout)] <Vin|Iin> [Rin=<val>] [Rout=<val>]"
+   ],
+   "keywords": [],
+   "params": [
+    {
+     "name": "Rin",
+     "default": "1 Ohm (or source Rser)"
+    },
+    {
+     "name": "Rout",
+     "default": "1 Ohm (or Rout resistor value)"
+    }
+   ]
+  },
+  {
+   "name": ".nodeset",
+   "aliases": [],
+   "syntax": [
+    ".nodeset V(<node1>)=<voltage> [V(<node2>)=<voltage> ...]"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".noise",
+   "aliases": [],
+   "syntax": [
+    ".noise V(<out>[,<ref>]) <src> <oct|dec|lin> <Nsteps> <StartFreq> <EndFreq>",
+    ".noise V(<out>[,<ref>]) <src> list <FirstFreq> [<NextFreq> ...]",
+    ".noise V(<out>[,<ref>]) <src> file=<Filename>"
+   ],
+   "keywords": [
+    {
+     "name": "dec",
+     "value": "none"
+    },
+    {
+     "name": "file",
+     "value": "required"
+    },
+    {
+     "name": "lin",
+     "value": "none"
+    },
+    {
+     "name": "list",
+     "value": "none"
+    },
+    {
+     "name": "oct",
+     "value": "none"
+    }
+   ],
+   "params": [
+    {
+     "name": "out"
+    },
+    {
+     "name": "src"
+    }
+   ]
+  },
+  {
+   "name": ".op",
+   "aliases": [],
+   "syntax": [
+    ".op"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".options",
+   "aliases": [
+    ".option"
+   ],
+   "syntax": [
+    ".options <name>[=<value>] [<name>[=<value>] ...]"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".param",
+   "aliases": [],
+   "syntax": [
+    ".param <name>=<expr> [<name>=<expr> ...]",
+    ".param <name>=\"<string>\""
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".save",
+   "aliases": [],
+   "syntax": [
+    ".save <trace> [<trace> ...]"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".savebias",
+   "aliases": [],
+   "syntax": [
+    ".savebias <filename> [internal] [temp=<value>] [time=<value> [repeat]] [step=<value>] [DC1=<value>] [DC2=<value>] [DC3=<value>]"
+   ],
+   "keywords": [
+    {
+     "name": "internal",
+     "value": "none"
+    },
+    {
+     "name": "repeat",
+     "value": "none"
+    }
+   ],
+   "params": [
+    {
+     "name": "temp"
+    },
+    {
+     "name": "time"
+    },
+    {
+     "name": "step"
+    },
+    {
+     "name": "DC1"
+    },
+    {
+     "name": "DC2"
+    },
+    {
+     "name": "DC3"
+    }
+   ]
+  },
+  {
+   "name": ".savestate",
+   "aliases": [],
+   "syntax": [
+    ".savestate [<statefilename>] [time=<value>]"
+   ],
+   "keywords": [],
+   "params": [
+    {
+     "name": "statefilename",
+     "default": "<basename>.state"
+    },
+    {
+     "name": "time",
+     "default": "end of simulation or cancel"
+    }
+   ]
+  },
+  {
+   "name": ".step",
+   "aliases": [],
+   "syntax": [
+    ".step [<oct|dec|lin>] <item> <start> <end> <incr>",
+    ".step <item> list <value1> [<value2> ...]",
+    ".step <item> file=<filename>",
+    "item: <Vname>|<Iname> | param <name> | <modeltype> <modelname>(<param>) | temp"
+   ],
+   "keywords": [
+    {
+     "name": "dec",
+     "value": "none"
+    },
+    {
+     "name": "file",
+     "value": "required"
+    },
+    {
+     "name": "lin",
+     "value": "none"
+    },
+    {
+     "name": "list",
+     "value": "none"
+    },
+    {
+     "name": "oct",
+     "value": "none"
+    },
+    {
+     "name": "param",
+     "value": "none"
+    },
+    {
+     "name": "temp",
+     "value": "none"
+    }
+   ],
+   "params": [
+    {
+     "name": "start"
+    },
+    {
+     "name": "end"
+    },
+    {
+     "name": "incr"
+    }
+   ]
+  },
+  {
+   "name": ".subckt",
+   "aliases": [],
+   "syntax": [
+    ".subckt <name> <port1> [<port2> ...] [params: <p>=<v> ...]",
+    ".ends [<name>]"
+   ],
+   "keywords": [
+    {
+     "name": "params:",
+     "value": "none"
+    }
+   ],
+   "params": []
+  },
+  {
+   "name": ".temp",
+   "aliases": [],
+   "syntax": [
+    ".temp <T1> [<T2> ...]"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".text",
+   "aliases": [],
+   "syntax": [
+    ".text <name>=\"<string>\" (UNCERTAIN)"
+   ],
+   "keywords": [],
+   "params": []
+  },
+  {
+   "name": ".tf",
+   "aliases": [],
+   "syntax": [
+    ".tf V(<node>[,<ref>]) <source>",
+    ".tf I(<voltage source>) <source>"
+   ],
+   "keywords": [],
+   "params": [
+    {
+     "name": "source"
+    }
+   ]
+  },
+  {
+   "name": ".tran",
+   "aliases": [],
+   "syntax": [
+    ".tran <Tstep> <Tstop> [Tstart [dTmax]] [modifiers] [loadstate[=<filename>]] [savestate[=<filename>]] [savestatetime=<time>]",
+    ".tran <Tstop> [modifiers] [loadstate[=<filename>]] [savestate[=<filename>]] [savestatetime=<time>]"
+   ],
+   "keywords": [
+    {
+     "name": "convreport",
+     "value": "none"
+    },
+    {
+     "name": "loadstate",
+     "value": "optional"
+    },
+    {
+     "name": "nodiscard",
+     "value": "none"
+    },
+    {
+     "name": "savestate",
+     "value": "optional"
+    },
+    {
+     "name": "savestatetime",
+     "value": "required"
+    },
+    {
+     "name": "startup",
+     "value": "none"
+    },
+    {
+     "name": "steady",
+     "value": "none"
+    },
+    {
+     "name": "step",
+     "value": "none"
+    },
+    {
+     "name": "uic",
+     "value": "none"
+    }
+   ],
+   "params": [
+    {
+     "name": "Tstep",
+     "default": "0"
+    },
+    {
+     "name": "Tstop"
+    },
+    {
+     "name": "Tstart",
+     "default": "0"
+    },
+    {
+     "name": "dTmax"
+    }
+   ]
+  },
+  {
+   "name": ".wave",
+   "aliases": [],
+   "syntax": [
+    ".wave <filename.wav>|<string expression> <Nbits> <SampleRate> V(out) [V(out2) ...]"
+   ],
+   "keywords": [],
+   "params": [
+    {
+     "name": "Nbits"
+    },
+    {
+     "name": "SampleRate"
+    },
+    {
+     "name": "channels"
+    }
+   ]
+  }
+ ],
+ "options": [
+  {
+   "name": "abstol",
+   "default": "1e-12",
+   "type": "number",
+   "unit": "A"
+  },
+  {
+   "name": "allow_ambiguous_models",
+   "default": "false",
+   "type": "flag"
+  },
+  {
+   "name": "autognd",
+   "default": "0",
+   "type": "integer"
+  },
+  {
+   "name": "baudrate",
+   "type": "number",
+   "unit": "bit/s"
+  },
+  {
+   "name": "chgtol",
+   "default": "1e-14",
+   "type": "number",
+   "unit": "C"
+  },
+  {
+   "name": "cshunt",
+   "default": "0",
+   "type": "number",
+   "unit": "F"
+  },
+  {
+   "name": "cshuntintern",
+   "default": "cshunt",
+   "type": "number",
+   "unit": "F"
+  },
+  {
+   "name": "debugtran",
+   "default": "false",
+   "type": "flag"
+  },
+  {
+   "name": "defad",
+   "default": "0",
+   "type": "number",
+   "unit": "m^2"
+  },
+  {
+   "name": "defas",
+   "default": "0",
+   "type": "number",
+   "unit": "m^2"
+  },
+  {
+   "name": "defl",
+   "default": "1e-4",
+   "type": "number",
+   "unit": "m"
+  },
+  {
+   "name": "defw",
+   "default": "1e-4",
+   "type": "number",
+   "unit": "m"
+  },
+  {
+   "name": "delay",
+   "default": "0",
+   "type": "number",
+   "unit": "s"
+  },
+  {
+   "name": "fastaccess",
+   "default": "false",
+   "type": "flag"
+  },
+  {
+   "name": "flagloads",
+   "default": "false",
+   "type": "flag"
+  },
+  {
+   "name": "gfarad",
+   "default": "1e-12",
+   "type": "number",
+   "unit": "S/F"
+  },
+  {
+   "name": "gfloat",
+   "default": "1e-12",
+   "type": "number",
+   "unit": "S"
+  },
+  {
+   "name": "gmin",
+   "default": "1e-12",
+   "type": "number",
+   "unit": "S"
+  },
+  {
+   "name": "gminsteps",
+   "default": "25",
+   "type": "integer"
+  },
+  {
+   "name": "gshunt",
+   "default": "0",
+   "type": "number",
+   "unit": "S"
+  },
+  {
+   "name": "itl1",
+   "default": "100",
+   "type": "integer"
+  },
+  {
+   "name": "itl2",
+   "default": "50",
+   "type": "integer"
+  },
+  {
+   "name": "itl4",
+   "default": "10",
+   "type": "integer"
+  },
+  {
+   "name": "itl6",
+   "default": "25",
+   "type": "integer"
+  },
+  {
+   "name": "list",
+   "default": "false",
+   "type": "flag"
+  },
+  {
+   "name": "logopinfo",
+   "default": "false",
+   "type": "flag"
+  },
+  {
+   "name": "logparams",
+   "default": "false",
+   "type": "flag"
+  },
+  {
+   "name": "maxclocks",
+   "default": "inf",
+   "type": "integer"
+  },
+  {
+   "name": "maxstep",
+   "default": "inf",
+   "type": "number",
+   "unit": "s"
+  },
+  {
+   "name": "meascplxfmt",
+   "default": "bode",
+   "type": "enum[polar,cartesian,bode]"
+  },
+  {
+   "name": "measdgt",
+   "default": "6",
+   "type": "integer"
+  },
+  {
+   "name": "method",
+   "default": "trap",
+   "type": "enum[trap,modtrap,gear]"
+  },
+  {
+   "name": "minclocks",
+   "default": "10",
+   "type": "integer"
+  },
+  {
+   "name": "mindeltagmin",
+   "default": "1e-4",
+   "type": "number"
+  },
+  {
+   "name": "no_caret_warning",
+   "default": "false",
+   "type": "flag"
+  },
+  {
+   "name": "nomarch",
+   "default": "false",
+   "type": "flag"
+  },
+  {
+   "name": "noopiter",
+   "default": "false",
+   "type": "flag"
+  },
+  {
+   "name": "numdgt",
+   "default": "6",
+   "type": "integer"
+  },
+  {
+   "name": "pivrel",
+   "default": "1e-3",
+   "type": "number"
+  },
+  {
+   "name": "pivtol",
+   "default": "1e-13",
+   "type": "number"
+  },
+  {
+   "name": "plotabstol",
+   "default": "1e-9",
+   "type": "number",
+   "unit": "A"
+  },
+  {
+   "name": "plotreltol",
+   "default": "0.0025",
+   "type": "number"
+  },
+  {
+   "name": "plotvntol",
+   "default": "1e-5",
+   "type": "number",
+   "unit": "V"
+  },
+  {
+   "name": "plotwinsize",
+   "default": "1024",
+   "type": "integer"
+  },
+  {
+   "name": "ptranmax",
+   "default": "0",
+   "type": "number",
+   "unit": "s"
+  },
+  {
+   "name": "ptrantau",
+   "default": "0.1",
+   "type": "number",
+   "unit": "s"
+  },
+  {
+   "name": "referencenode",
+   "type": "node"
+  },
+  {
+   "name": "reject_number_tails",
+   "default": "false",
+   "type": "flag"
+  },
+  {
+   "name": "reltol",
+   "default": "0.001",
+   "type": "number"
+  },
+  {
+   "name": "solver",
+   "type": "enum[norm,alt]"
+  },
+  {
+   "name": "srcstepmethod",
+   "default": "0",
+   "type": "integer"
+  },
+  {
+   "name": "srcsteps",
+   "default": "25",
+   "type": "integer"
+  },
+  {
+   "name": "sstol",
+   "default": "0.001",
+   "type": "number"
+  },
+  {
+   "name": "ststclocks",
+   "default": "10",
+   "type": "integer"
+  },
+  {
+   "name": "ststdelay",
+   "default": "0",
+   "type": "number",
+   "unit": "s"
+  },
+  {
+   "name": "temp",
+   "default": "27",
+   "type": "number",
+   "unit": "degC"
+  },
+  {
+   "name": "thev_induc",
+   "default": "0",
+   "type": "integer"
+  },
+  {
+   "name": "tnom",
+   "default": "27",
+   "type": "number",
+   "unit": "degC"
+  },
+  {
+   "name": "topologycheck",
+   "default": "1",
+   "type": "integer"
+  },
+  {
+   "name": "trtol",
+   "default": "2.0",
+   "type": "number"
+  },
+  {
+   "name": "trytocompact",
+   "default": "1",
+   "type": "integer"
+  },
+  {
+   "name": "vntol",
+   "default": "1e-6",
+   "type": "number",
+   "unit": "V"
+  }
+ ],
+ "functions": [
+  {
+   "name": "abs",
+   "signatures": [
+    "abs(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "absdelay",
+   "signatures": [
+    "absdelay(x,t[,tmax])"
+   ],
+   "contexts": [
+    "behavioral"
+   ]
+  },
+  {
+   "name": "acos",
+   "signatures": [
+    "acos(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "acosh",
+   "signatures": [
+    "acosh(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "arccos",
+   "signatures": [
+    "arccos(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "arcsin",
+   "signatures": [
+    "arcsin(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "arctan",
+   "signatures": [
+    "arctan(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "asin",
+   "signatures": [
+    "asin(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "asinh",
+   "signatures": [
+    "asinh(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "atan",
+   "signatures": [
+    "atan(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "atan2",
+   "signatures": [
+    "atan2(y,x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "atanh",
+   "signatures": [
+    "atanh(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "buf",
+   "signatures": [
+    "buf(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "cbrt",
+   "signatures": [
+    "cbrt(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param"
+   ]
+  },
+  {
+   "name": "ceil",
+   "signatures": [
+    "ceil(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "conj",
+   "signatures": [
+    "conj(x)"
+   ],
+   "contexts": [
+    "meas",
+    "waveform_complex"
+   ]
+  },
+  {
+   "name": "cos",
+   "signatures": [
+    "cos(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "cosh",
+   "signatures": [
+    "cosh(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "d",
+   "signatures": [
+    "d()"
+   ],
+   "contexts": [
+    "waveform"
+   ]
+  },
+  {
+   "name": "db",
+   "signatures": [
+    "db(x)"
+   ],
+   "contexts": [
+    "meas",
+    "waveform"
+   ]
+  },
+  {
+   "name": "ddt",
+   "signatures": [
+    "ddt(x)"
+   ],
+   "contexts": [
+    "behavioral"
+   ]
+  },
+  {
+   "name": "delay",
+   "signatures": [
+    "delay(x,t[,tmax]"
+   ],
+   "contexts": [
+    "behavioral"
+   ]
+  },
+  {
+   "name": "dnlim",
+   "signatures": [
+    "dnlim(x,A,Δ)"
+   ],
+   "contexts": [
+    "behavioral"
+   ]
+  },
+  {
+   "name": "exp",
+   "signatures": [
+    "exp(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "fabs",
+   "signatures": [
+    "fabs(x)"
+   ],
+   "contexts": [
+    "param"
+   ]
+  },
+  {
+   "name": "flat",
+   "signatures": [
+    "flat(x)"
+   ],
+   "contexts": [
+    "param"
+   ]
+  },
+  {
+   "name": "floor",
+   "signatures": [
+    "floor(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "gauss",
+   "signatures": [
+    "gauss(x)"
+   ],
+   "contexts": [
+    "param"
+   ]
+  },
+  {
+   "name": "hypot",
+   "signatures": [
+    "hypot(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "idt",
+   "signatures": [
+    "idt(x[,ic[,a]])"
+   ],
+   "contexts": [
+    "behavioral"
+   ]
+  },
+  {
+   "name": "idtmod",
+   "signatures": [
+    "idtmod(x[,ic[,m[,o]]]"
+   ],
+   "contexts": [
+    "behavioral"
+   ]
+  },
+  {
+   "name": "if",
+   "signatures": [
+    "if(x,y,z)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "im",
+   "signatures": [
+    "im(x)"
+   ],
+   "contexts": [
+    "meas",
+    "waveform_complex"
+   ]
+  },
+  {
+   "name": "int",
+   "signatures": [
+    "int(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "inv",
+   "signatures": [
+    "inv(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "limit",
+   "signatures": [
+    "limit(x,y,z)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "ln",
+   "signatures": [
+    "ln(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "log",
+   "signatures": [
+    "log(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "log10",
+   "signatures": [
+    "log10(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "mag",
+   "signatures": [
+    "mag(x)"
+   ],
+   "contexts": [
+    "meas",
+    "waveform_complex"
+   ]
+  },
+  {
+   "name": "max",
+   "signatures": [
+    "max(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "mc",
+   "signatures": [
+    "mc(x,y)"
+   ],
+   "contexts": [
+    "param"
+   ]
+  },
+  {
+   "name": "min",
+   "signatures": [
+    "min(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "mod",
+   "signatures": [
+    "mod(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param"
+   ]
+  },
+  {
+   "name": "noise",
+   "signatures": [
+    "noise()"
+   ],
+   "contexts": [
+    "behavioral"
+   ]
+  },
+  {
+   "name": "ph",
+   "signatures": [
+    "ph(x)"
+   ],
+   "contexts": [
+    "meas",
+    "waveform_complex"
+   ]
+  },
+  {
+   "name": "pow",
+   "signatures": [
+    "pow(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "pwr",
+   "signatures": [
+    "pwr(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "pwrs",
+   "signatures": [
+    "pwrs(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "rand",
+   "signatures": [
+    "rand(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "random",
+   "signatures": [
+    "random(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "re",
+   "signatures": [
+    "re(x)"
+   ],
+   "contexts": [
+    "meas",
+    "waveform_complex"
+   ]
+  },
+  {
+   "name": "round",
+   "signatures": [
+    "round(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "sdt",
+   "signatures": [
+    "sdt(x[,ic[,assert]])"
+   ],
+   "contexts": [
+    "behavioral"
+   ]
+  },
+  {
+   "name": "select",
+   "signatures": [
+    "select(x,a,b,c,d,...)"
+   ],
+   "contexts": [
+    "param",
+    "string_param"
+   ]
+  },
+  {
+   "name": "sgn",
+   "signatures": [
+    "sgn(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "sin",
+   "signatures": [
+    "sin(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "sinh",
+   "signatures": [
+    "sinh(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "smallsig",
+   "signatures": [
+    "smallsig()"
+   ],
+   "contexts": [
+    "behavioral"
+   ]
+  },
+  {
+   "name": "sqrt",
+   "signatures": [
+    "sqrt(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "square",
+   "signatures": [
+    "square(x)"
+   ],
+   "contexts": [
+    "behavioral"
+   ]
+  },
+  {
+   "name": "table",
+   "signatures": [
+    "table(x, .include \"<filename>\")",
+    "table(x,a,b,c,d,...)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "string_param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "tan",
+   "signatures": [
+    "tan(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "tanh",
+   "signatures": [
+    "tanh(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "u",
+   "signatures": [
+    "u(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "uplim",
+   "signatures": [
+    "uplim(x,y,z)"
+   ],
+   "contexts": [
+    "behavioral"
+   ]
+  },
+  {
+   "name": "uramp",
+   "signatures": [
+    "uramp(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ]
+  },
+  {
+   "name": "white",
+   "signatures": [
+    "white(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "waveform"
+   ]
+  },
+  {
+   "name": "xor",
+   "signatures": [
+    "xor(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param"
+   ]
+  }
+ ],
+ "elements": [
+  {
+   "letter": "A",
+   "kind": "special function device",
+   "syntax": [
+    "Annn n001 n002 n003 n004 n005 n006 n007 n008 <model> [instance parameters]",
+    "Annn n001 n002 n003 n004 n005 n006 n007 n008 OTA [instance parameters]"
+   ],
+   "params": [
+    {
+     "name": "Vhigh",
+     "default": "1",
+     "unit": "V",
+     "positional": true
+    },
+    {
+     "name": "Vlow",
+     "default": "0",
+     "unit": "V",
+     "positional": true
+    },
+    {
+     "name": "Trise",
+     "default": "0",
+     "unit": "s",
+     "positional": true
+    },
+    {
+     "name": "Tfall",
+     "default": "Trise",
+     "unit": "s",
+     "positional": true
+    },
+    {
+     "name": "Tau",
+     "default": "0",
+     "unit": "s",
+     "positional": true
+    },
+    {
+     "name": "Cout",
+     "default": "0",
+     "unit": "F",
+     "positional": true
+    },
+    {
+     "name": "Rout",
+     "default": "1",
+     "unit": "ohm",
+     "positional": true
+    },
+    {
+     "name": "Rhigh",
+     "default": "Rout",
+     "unit": "ohm",
+     "positional": true
+    },
+    {
+     "name": "Rlow",
+     "default": "Rout",
+     "unit": "ohm",
+     "positional": true
+    },
+    {
+     "name": "Td",
+     "default": "0",
+     "unit": "s",
+     "positional": true
+    },
+    {
+     "name": "Ref",
+     "default": "(Vhigh+Vlow)/2",
+     "unit": "V",
+     "positional": true
+    },
+    {
+     "name": "tripdt",
+     "unit": "s",
+     "positional": true
+    },
+    {
+     "name": "Vt",
+     "unit": "V",
+     "positional": true
+    },
+    {
+     "name": "Vh",
+     "unit": "V",
+     "positional": true
+    },
+    {
+     "name": "rclamp",
+     "unit": "ohm",
+     "positional": true
+    },
+    {
+     "name": "mark",
+     "unit": "Hz",
+     "positional": true
+    },
+    {
+     "name": "space",
+     "unit": "Hz",
+     "positional": true
+    },
+    {
+     "name": "G",
+     "default": "1",
+     "unit": "S",
+     "positional": true
+    },
+    {
+     "name": "epsilon",
+     "default": "0",
+     "unit": "V",
+     "positional": true
+    },
+    {
+     "name": "Iout",
+     "default": "10u",
+     "unit": "A",
+     "positional": true
+    },
+    {
+     "name": "Isink",
+     "default": "-Iout",
+     "unit": "A",
+     "positional": true
+    },
+    {
+     "name": "asym",
+     "positional": true
+    },
+    {
+     "name": "linear",
+     "positional": true
+    },
+    {
+     "name": "en",
+     "default": "0",
+     "unit": "V/sqrt(Hz)",
+     "positional": true
+    },
+    {
+     "name": "enk",
+     "default": "0",
+     "unit": "Hz",
+     "positional": true
+    },
+    {
+     "name": "in",
+     "default": "0",
+     "unit": "A/sqrt(Hz)",
+     "positional": true
+    },
+    {
+     "name": "ink",
+     "default": "0",
+     "unit": "Hz",
+     "positional": true
+    },
+    {
+     "name": "incm",
+     "default": "0",
+     "unit": "A/sqrt(Hz)",
+     "positional": true
+    },
+    {
+     "name": "incmk",
+     "default": "0",
+     "unit": "Hz",
+     "positional": true
+    },
+    {
+     "name": "EAclk",
+     "positional": true
+    },
+    {
+     "name": "Ibuck",
+     "unit": "A",
+     "positional": true
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": [
+    "INV",
+    "BUF",
+    "AND",
+    "OR",
+    "XOR",
+    "SCHMITT",
+    "SCHMTBUF",
+    "SCHMTINV",
+    "DFLOP",
+    "VARISTOR",
+    "MODULATE",
+    "OTA",
+    "OTA2",
+    "MOTA",
+    "MOTA2",
+    "MOTA3",
+    "MOTA8"
+   ]
+  },
+  {
+   "letter": "B",
+   "kind": "behavioral source",
+   "syntax": [
+    "Bnnn n001 n002 V=<expression> [ic=<value>] [tripdv=<value>] [tripdt=<value>] [laplace=<expression> [window=<time>] [nfft=<number>] [mtol=<number>]]",
+    "Bnnn n001 n002 I=<expression> [ic=<value>] [tripdv=<value>] [tripdt=<value>] [Rpar=<value>] [laplace=<expression> [window=<time>] [nfft=<number>] [mtol=<number>]]",
+    "Bnnn n001 n002 R=<expression> [ic=<value>] [tripdv=<value>] [tripdt=<value>] [Rpar=<value>]",
+    "Bnnn n001 n002 P=<expression> [vprx=<value>] [ic=<value>] [tripdv=<value>] [tripdt=<value>]"
+   ],
+   "params": [
+    {
+     "name": "V",
+     "unit": "V"
+    },
+    {
+     "name": "I",
+     "unit": "A"
+    },
+    {
+     "name": "R",
+     "unit": "ohm"
+    },
+    {
+     "name": "P",
+     "unit": "W"
+    },
+    {
+     "name": "ic"
+    },
+    {
+     "name": "tripdv",
+     "unit": "V or A"
+    },
+    {
+     "name": "tripdt",
+     "unit": "s"
+    },
+    {
+     "name": "Rpar",
+     "unit": "ohm"
+    },
+    {
+     "name": "laplace"
+    },
+    {
+     "name": "window",
+     "unit": "s"
+    },
+    {
+     "name": "nfft"
+    },
+    {
+     "name": "mtol"
+    },
+    {
+     "name": "vprx",
+     "unit": "V"
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": []
+  },
+  {
+   "letter": "C",
+   "kind": "capacitor",
+   "syntax": [
+    "Cnnn n1 n2 <capacitance> [ic=<value>] [Rser=<value>] [Lser=<value>] [Rpar=<value>] [Cpar=<value>] [m=<value>] [RLshunt=<value>] [temp=<value>]",
+    "Cnnn n1 n2 Q=<expression> [ic=<value>] [m=<value>]"
+   ],
+   "params": [
+    {
+     "name": "capacitance",
+     "unit": "F",
+     "positional": true
+    },
+    {
+     "name": "ic",
+     "unit": "V"
+    },
+    {
+     "name": "Rser",
+     "default": "0",
+     "unit": "ohm"
+    },
+    {
+     "name": "Lser",
+     "default": "0",
+     "unit": "H"
+    },
+    {
+     "name": "Rpar",
+     "unit": "ohm"
+    },
+    {
+     "name": "Cpar",
+     "default": "0",
+     "unit": "F"
+    },
+    {
+     "name": "RLshunt",
+     "unit": "ohm"
+    },
+    {
+     "name": "m",
+     "default": "1"
+    },
+    {
+     "name": "temp",
+     "unit": "degC"
+    },
+    {
+     "name": "Q",
+     "unit": "C"
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": []
+  },
+  {
+   "letter": "D",
+   "kind": "diode",
+   "syntax": [
+    "Dnnn anode cathode <model>|<string expression> [area] [off] [m=<val>] [n=<val>] [temp=<value>]"
+   ],
+   "params": [
+    {
+     "name": "area",
+     "default": "1",
+     "positional": true
+    },
+    {
+     "name": "off",
+     "positional": true
+    },
+    {
+     "name": "m",
+     "default": "1"
+    },
+    {
+     "name": "n",
+     "default": "1"
+    },
+    {
+     "name": "temp",
+     "unit": "degC"
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": [
+    "D"
+   ]
+  },
+  {
+   "letter": "E",
+   "kind": "voltage-controlled voltage source",
+   "syntax": [
+    "Exxx n+ n- nc+ nc- <gain>",
+    "Exxx n+ n- nc+ nc- tbl|table=(<voltage, voltage>, <voltage, voltage>, ...)",
+    "Exxx n+ n- nc+ nc- tbl=<filename>",
+    "Exxx n+ n- nc+ nc- Laplace=<func(s)> [window=<time>] [nfft=<number>] [mtol=<number>]",
+    "Exxx n+ n- value={<expression>}",
+    "Exxx n+ n- POLY(<N>) <(node1+,node1-) (node2+,node2-) ... (nodeN+,nodeN-)> <c0 c1 c2 c3 c4 ...>"
+   ],
+   "params": [
+    {
+     "name": "gain",
+     "unit": "V/V",
+     "positional": true
+    },
+    {
+     "name": "table"
+    },
+    {
+     "name": "Laplace"
+    },
+    {
+     "name": "window",
+     "unit": "s"
+    },
+    {
+     "name": "nfft"
+    },
+    {
+     "name": "mtol"
+    },
+    {
+     "name": "value",
+     "unit": "V"
+    },
+    {
+     "name": "POLY",
+     "positional": true
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": []
+  },
+  {
+   "letter": "F",
+   "kind": "current-controlled current source",
+   "syntax": [
+    "Fxxx n+ n- <Vnam> <gain>",
+    "Fxxx n+ n- value={<expression>}",
+    "Fxxx n+ n- POLY(<N>) <V1 V2 ... VN> <c0 c1 c2 c3 c4 ...>"
+   ],
+   "params": [
+    {
+     "name": "Vnam",
+     "positional": true
+    },
+    {
+     "name": "gain",
+     "unit": "A/A",
+     "positional": true
+    },
+    {
+     "name": "value",
+     "unit": "A"
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": []
+  },
+  {
+   "letter": "G",
+   "kind": "voltage-controlled current source",
+   "syntax": [
+    "Gxxx n+ n- nc+ nc- <gain>",
+    "Gxxx n+ n- nc+ nc- tbl|table=(<voltage, current>, <voltage, current>, ...)",
+    "Gxxx n+ n- nc+ nc- tbl=<filename>",
+    "Gxxx n+ n- nc+ nc- Laplace=<func(s)> [window=<time>] [nfft=<number>] [mtol=<number>]",
+    "Gxxx n+ n- value={<expression>}",
+    "Gxxx n+ n- POLY(<N>) <(node1+,node1-) (node2+,node2-) ... (nodeN+,nodeN-)> <c0 c1 c2 c3 c4 ...>"
+   ],
+   "params": [
+    {
+     "name": "gain",
+     "unit": "A/V",
+     "positional": true
+    },
+    {
+     "name": "table"
+    },
+    {
+     "name": "Laplace"
+    },
+    {
+     "name": "window",
+     "unit": "s"
+    },
+    {
+     "name": "nfft"
+    },
+    {
+     "name": "mtol"
+    },
+    {
+     "name": "value",
+     "unit": "A"
+    },
+    {
+     "name": "POLY",
+     "positional": true
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": []
+  },
+  {
+   "letter": "H",
+   "kind": "current-controlled voltage source",
+   "syntax": [
+    "Hxxx n+ n- <Vnam> <transresistance>",
+    "Hxxx n+ n- value={<expression>}",
+    "Hxxx n+ n- POLY(<N>) <V1 V2 ... VN> <c0 c1 c2 c3 c4 ...>"
+   ],
+   "params": [
+    {
+     "name": "Vnam",
+     "positional": true
+    },
+    {
+     "name": "transresistance",
+     "unit": "ohm",
+     "positional": true
+    },
+    {
+     "name": "value",
+     "unit": "V"
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": []
+  },
+  {
+   "letter": "I",
+   "kind": "current source",
+   "syntax": [
+    "Ixxx n+ n- <current> [AC=<amplitude>] [load]",
+    "Ixxx n+ n- PULSE(Ioff Ion Tdelay Trise Tfall Ton Tperiod Ncycles)",
+    "Ixxx n+ n- SINE(Ioffset Iamp Freq Td Theta Phi Ncycles)",
+    "Ixxx n+ n- EXP(I1 I2 Td1 Tau1 Td2 Tau2)",
+    "Ixxx n+ n- SFFM(Ioff Iamp Fcar MDI Fsig)",
+    "Ixxx n+ n- tbl|table=(<voltage, current>, <voltage, current>, ...)",
+    "Ixxx n+ n- tbl=<filename>",
+    "Ixxx n+ n- <value> step(<value1>, [<value2>], [<value3>, ...]) [load]",
+    "Ixxx n+ n- R=<value>",
+    "Ixxx n+ n- PWL [TIME_SCALE_FACTOR= ] [VALUE_SCALE_FACTOR= ] PwlSpec [ PwlSpec [ ... ] ]",
+    "Ixxx n+ n- wavefile=<filename> [chan=<nnn>]"
+   ],
+   "params": [
+    {
+     "name": "current",
+     "default": "0",
+     "unit": "A",
+     "positional": true
+    },
+    {
+     "name": "AC",
+     "default": "0",
+     "unit": "A"
+    },
+    {
+     "name": "load",
+     "positional": true
+    },
+    {
+     "name": "step",
+     "unit": "A",
+     "positional": true
+    },
+    {
+     "name": "R",
+     "unit": "ohm"
+    },
+    {
+     "name": "table"
+    },
+    {
+     "name": "wavefile"
+    },
+    {
+     "name": "chan",
+     "default": "0"
+    }
+   ],
+   "sourceFunctions": [
+    {
+     "name": "PULSE",
+     "syntax": "PULSE(I1 I2 Tdelay Trise Tfall Ton Tperiod Ncycles)",
+     "params": [
+      "Ioff",
+      "Ion",
+      "Tdelay",
+      "Trise",
+      "Tfall",
+      "Ton",
+      "Tperiod",
+      "Ncycles"
+     ]
+    },
+    {
+     "name": "SINE",
+     "syntax": "SINE(Ioffset Iamp Freq Td Theta Phi Ncycles)",
+     "params": [
+      "Ioffset",
+      "Iamp",
+      "Freq",
+      "Td",
+      "Theta",
+      "Phi",
+      "Ncycles"
+     ]
+    },
+    {
+     "name": "EXP",
+     "syntax": "EXP(I1 I2 Td1 Tau1 Td2 Tau2)",
+     "params": [
+      "I1",
+      "I2",
+      "Td1",
+      "Tau1",
+      "Td2",
+      "Tau2"
+     ]
+    },
+    {
+     "name": "SFFM",
+     "syntax": "SFFM(Ioff Iamp Fcar MDI Fsig)",
+     "params": [
+      "Ioff",
+      "Iamp",
+      "Fcar",
+      "MDI",
+      "Fsig"
+     ]
+    },
+    {
+     "name": "PWL",
+     "syntax": "PWL [TIME_SCALE_FACTOR=<time_factor>] [VALUE_SCALE_FACTOR=<value_factor>] PwlSpec [ PwlSpec [ ... ] ]",
+     "params": [
+      "TIME_SCALE_FACTOR",
+      "VALUE_SCALE_FACTOR",
+      "PwlSpec"
+     ]
+    },
+    {
+     "name": "wavefile",
+     "syntax": "wavefile=<filename> [chan=<nnn>]",
+     "params": [
+      "wavefile",
+      "chan"
+     ]
+    }
+   ],
+   "modelTypes": []
+  },
+  {
+   "letter": "J",
+   "kind": "JFET",
+   "syntax": [
+    "Jxxx D G S <model>|<string expression> [area] [off] [temp=T]",
+    "Jxx D G S <model> [area] [off] [IC=<Vds,Vgs>] [temp=<T>]"
+   ],
+   "params": [
+    {
+     "name": "area",
+     "default": "1",
+     "positional": true
+    },
+    {
+     "name": "off",
+     "positional": true
+    },
+    {
+     "name": "IC",
+     "unit": "V"
+    },
+    {
+     "name": "temp",
+     "unit": "degC"
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": [
+    "NJF",
+    "PJF"
+   ]
+  },
+  {
+   "letter": "K",
+   "kind": "mutual inductance",
+   "syntax": [
+    "Kxxx L1 L2 [L3 ...] <coefficient>"
+   ],
+   "params": [
+    {
+     "name": "coefficient",
+     "positional": true
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": []
+  },
+  {
+   "letter": "L",
+   "kind": "inductor",
+   "syntax": [
+    "Lxxx n+ n- <inductance> [ic=<value>] [Rser=<value>] [Rpar=<value>] [Cpar=<value>] [m=<value>] [temp=<value>]",
+    "Lxxx n+ n- Flux=<expression>",
+    "Lxxx n+ n- Hc=<val> Bs=<val> Br=<val> A=<val> Lm=<val> Lg=<val> N=<val>"
+   ],
+   "params": [
+    {
+     "name": "inductance",
+     "unit": "H",
+     "positional": true
+    },
+    {
+     "name": "ic",
+     "unit": "A"
+    },
+    {
+     "name": "Rser",
+     "default": "1m",
+     "unit": "ohm"
+    },
+    {
+     "name": "Rpar",
+     "unit": "ohm"
+    },
+    {
+     "name": "Cpar",
+     "default": "0",
+     "unit": "F"
+    },
+    {
+     "name": "m",
+     "default": "1"
+    },
+    {
+     "name": "tc1",
+     "default": "0",
+     "unit": "1/degC",
+     "positional": true
+    },
+    {
+     "name": "tc2",
+     "default": "0",
+     "unit": "1/degC^2",
+     "positional": true
+    },
+    {
+     "name": "temp",
+     "unit": "degC"
+    },
+    {
+     "name": "Flux",
+     "unit": "Wb"
+    },
+    {
+     "name": "Hc",
+     "unit": "A/m"
+    },
+    {
+     "name": "Br",
+     "unit": "T"
+    },
+    {
+     "name": "Bs",
+     "unit": "T"
+    },
+    {
+     "name": "Lm",
+     "unit": "m"
+    },
+    {
+     "name": "Lg",
+     "unit": "m"
+    },
+    {
+     "name": "A",
+     "unit": "m^2"
+    },
+    {
+     "name": "N"
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": []
+  },
+  {
+   "letter": "M",
+   "kind": "MOSFET",
+   "syntax": [
+    "Mxxx Nd Ng Ns Nb <model>|<string expression> [m=<value>] [L=<len>] [W=<width>] [AD=<area>] [AS=<area>] [PD=<perim>] [PS=<perim>] [NRD=<value>] [NRS=<value>] [off] [IC=<Vds, Vgs, Vbs>] [temp=<T>]",
+    "Mxxx Nd Ng Ns <model>|<string expression> [L=<len>] [W=<width>] [M=<area>] [m=<value>] [off] [IC=<Vds, Vgs, Vbs>] [temp=<T>]"
+   ],
+   "params": [
+    {
+     "name": "m",
+     "default": "1"
+    },
+    {
+     "name": "L",
+     "default": "defl (100u)",
+     "unit": "m"
+    },
+    {
+     "name": "W",
+     "default": "defw (100u)",
+     "unit": "m"
+    },
+    {
+     "name": "AD",
+     "default": "defad (0)",
+     "unit": "m^2"
+    },
+    {
+     "name": "AS",
+     "default": "defas (0)",
+     "unit": "m^2"
+    },
+    {
+     "name": "PD",
+     "default": "0",
+     "unit": "m"
+    },
+    {
+     "name": "PS",
+     "default": "0",
+     "unit": "m"
+    },
+    {
+     "name": "NRD",
+     "default": "1",
+     "unit": "squares"
+    },
+    {
+     "name": "NRS",
+     "default": "1",
+     "unit": "squares"
+    },
+    {
+     "name": "off",
+     "positional": true
+    },
+    {
+     "name": "IC",
+     "unit": "V"
+    },
+    {
+     "name": "temp",
+     "unit": "degC"
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": [
+    "NMOS",
+    "PMOS",
+    "VDMOS"
+   ]
+  },
+  {
+   "letter": "O",
+   "kind": "lossy transmission line",
+   "syntax": [
+    "Oxxx L+ L- R+ R- <model>|<string expression>"
+   ],
+   "params": [],
+   "sourceFunctions": [],
+   "modelTypes": [
+    "LTRA"
+   ]
+  },
+  {
+   "letter": "Q",
+   "kind": "bipolar transistor",
+   "syntax": [
+    "Qxxx Collector Base Emitter [Substrate Node] <model>|<string expression> [area] [off] [temp=<T>]"
+   ],
+   "params": [
+    {
+     "name": "area",
+     "default": "1",
+     "positional": true
+    },
+    {
+     "name": "off",
+     "positional": true
+    },
+    {
+     "name": "IC",
+     "unit": "V",
+     "positional": true
+    },
+    {
+     "name": "temp",
+     "unit": "degC"
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": [
+    "NPN",
+    "PNP"
+   ]
+  },
+  {
+   "letter": "R",
+   "kind": "resistor",
+   "syntax": [
+    "Rxxx n1 n2 <value> [tc=tc1, tc2, ...] [temp=<value>]"
+   ],
+   "params": [
+    {
+     "name": "value",
+     "unit": "ohm",
+     "positional": true
+    },
+    {
+     "name": "tc",
+     "default": "0"
+    },
+    {
+     "name": "temp",
+     "unit": "degC"
+    },
+    {
+     "name": "tc1",
+     "default": "0",
+     "unit": "1/degC",
+     "positional": true
+    },
+    {
+     "name": "tc2",
+     "default": "0",
+     "unit": "1/degC^2",
+     "positional": true
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": []
+  },
+  {
+   "letter": "S",
+   "kind": "voltage-controlled switch",
+   "syntax": [
+    "Sxxx n1 n2 nc+ nc- <model>|<string expression> [on,off]"
+   ],
+   "params": [
+    {
+     "name": "on",
+     "positional": true
+    },
+    {
+     "name": "off",
+     "positional": true
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": [
+    "SW"
+   ]
+  },
+  {
+   "letter": "T",
+   "kind": "lossless transmission line",
+   "syntax": [
+    "Txxx L+ L- R+ R- Zo=<value> Td=<value>"
+   ],
+   "params": [
+    {
+     "name": "Zo",
+     "unit": "ohm"
+    },
+    {
+     "name": "Td",
+     "unit": "s"
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": []
+  },
+  {
+   "letter": "U",
+   "kind": "uniform RC line",
+   "syntax": [
+    "Uxxx N1 N2 Ncom <model>|<string expression> L=<len> [N=<lumps>]"
+   ],
+   "params": [
+    {
+     "name": "L",
+     "unit": "m"
+    },
+    {
+     "name": "N"
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": [
+    "URC"
+   ]
+  },
+  {
+   "letter": "V",
+   "kind": "voltage source",
+   "syntax": [
+    "Vxxx n+ n- <voltage> [AC=<amplitude>] [Rser=<value>] [Cpar=<value>]",
+    "Vxxx n+ n- PULSE(V1 V2 Tdelay Trise Tfall Ton Tperiod Ncycles) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+    "Vxxx n+ n- SINE(Voffset Vamp Freq Td Theta Phi Ncycles) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+    "Vxxx n+ n- EXP(V1 V2 Td1 Tau1 Td2 Tau2) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+    "Vxxx n+ n- SFFM(Voff Vamp Fcar MDI Fsig) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+    "Vxxx n+ n- PWL [TIME_SCALE_FACTOR=<time_factor>] [VALUE_SCALE_FACTOR=<value_factor>] PwlSpec [ PwlSpec [ ... ] ] [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+    "Vxxx n+ n- wavefile=<filename> [chan=<nnn>]"
+   ],
+   "params": [
+    {
+     "name": "voltage",
+     "default": "0",
+     "unit": "V",
+     "positional": true
+    },
+    {
+     "name": "AC",
+     "default": "0",
+     "unit": "V"
+    },
+    {
+     "name": "Rser",
+     "default": "0",
+     "unit": "ohm"
+    },
+    {
+     "name": "Cpar",
+     "default": "0",
+     "unit": "F"
+    },
+    {
+     "name": "Trigger"
+    },
+    {
+     "name": "tripdv"
+    },
+    {
+     "name": "tripdt",
+     "unit": "s"
+    },
+    {
+     "name": "wavefile"
+    },
+    {
+     "name": "chan",
+     "default": "0"
+    }
+   ],
+   "sourceFunctions": [
+    {
+     "name": "PULSE",
+     "syntax": "PULSE(V1 V2 Tdelay Trise Tfall Ton Tperiod Ncycles) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]] [halfsine]",
+     "params": [
+      "Voff",
+      "Von",
+      "Tdelay",
+      "Trise",
+      "Tfall",
+      "Ton",
+      "Tperiod",
+      "Ncycles",
+      "halfsine"
+     ]
+    },
+    {
+     "name": "SINE",
+     "syntax": "SINE(Voffset Vamp Freq Td Theta Phi Ncycles) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+     "params": [
+      "Voffset",
+      "Vamp",
+      "Freq",
+      "Td",
+      "Theta",
+      "Phi",
+      "Ncycles"
+     ]
+    },
+    {
+     "name": "EXP",
+     "syntax": "EXP(V1 V2 Td1 Tau1 Td2 Tau2) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+     "params": [
+      "V1",
+      "V2",
+      "Td1",
+      "Tau1",
+      "Td2",
+      "Tau2"
+     ]
+    },
+    {
+     "name": "SFFM",
+     "syntax": "SFFM(Voff Vamp Fcar MDI Fsig) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+     "params": [
+      "Voff",
+      "Vamp",
+      "Fcar",
+      "MDI",
+      "Fsig"
+     ]
+    },
+    {
+     "name": "PWL",
+     "syntax": "PWL [TIME_SCALE_FACTOR=<time_factor>] [VALUE_SCALE_FACTOR=<value_factor>] PwlSpec [ PwlSpec [ ... ] ] [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+     "params": [
+      "TIME_SCALE_FACTOR",
+      "VALUE_SCALE_FACTOR",
+      "PwlSpec"
+     ]
+    },
+    {
+     "name": "wavefile",
+     "syntax": "wavefile=<filename> [chan=<nnn>]",
+     "params": [
+      "wavefile",
+      "chan"
+     ]
+    }
+   ],
+   "modelTypes": []
+  },
+  {
+   "letter": "W",
+   "kind": "current-controlled switch",
+   "syntax": [
+    "Wxxx n1 n2 Vnam <model>|<string expression> [on,off]"
+   ],
+   "params": [
+    {
+     "name": "Vnam",
+     "positional": true
+    },
+    {
+     "name": "on",
+     "positional": true
+    },
+    {
+     "name": "off",
+     "positional": true
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": [
+    "CSW"
+   ]
+  },
+  {
+   "letter": "X",
+   "kind": "subcircuit instance",
+   "syntax": [
+    "Xxxx n1 n2 n3... <subckt name>|<string expression> [<parameter>=<expression>]"
+   ],
+   "params": [],
+   "sourceFunctions": [],
+   "modelTypes": []
+  },
+  {
+   "letter": "Z",
+   "kind": "MESFET / IGBT",
+   "syntax": [
+    "Zxxx D G S <model>|<string expression> [area] [m=<value>] [off] [temp=<value>]",
+    "Zxxx C G E MNAME [area] [m=<value>] [off] [temp=<value>]"
+   ],
+   "params": [
+    {
+     "name": "area",
+     "default": "1",
+     "positional": true
+    },
+    {
+     "name": "m",
+     "default": "1"
+    },
+    {
+     "name": "off",
+     "positional": true
+    },
+    {
+     "name": "temp",
+     "unit": "degC"
+    },
+    {
+     "name": "IC",
+     "unit": "V",
+     "positional": true
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": [
+    "NMF",
+    "PMF",
+    "NIGBT",
+    "PIGBT"
+   ]
+  },
+  {
+   "letter": "@",
+   "kind": "frequency response analyzer",
+   "syntax": [
+    "@xxx in out [zm] fstart=<val> fend=<val> [delay=<val>] [oct=<val>] [fcoarse=<val>] [nmax=<val>] [[pp0=<val>] [[pp1=<val>] [f0=<val>f1=<val>]]] [tavgmin=<val>] [tsettle=<val>] [rpar=<val>] [flist=<values>] [acmag=<val>] [acphase=<val>] [refnode=<netname>] [intnode=<netname>]"
+   ],
+   "params": [
+    {
+     "name": "zm",
+     "positional": true
+    },
+    {
+     "name": "delay",
+     "default": "0",
+     "unit": "s"
+    },
+    {
+     "name": "fstart",
+     "unit": "Hz"
+    },
+    {
+     "name": "fend",
+     "unit": "Hz"
+    },
+    {
+     "name": "oct",
+     "default": "4"
+    },
+    {
+     "name": "fcoarse",
+     "unit": "Hz"
+    },
+    {
+     "name": "flist",
+     "unit": "Hz"
+    },
+    {
+     "name": "nmax",
+     "default": "1"
+    },
+    {
+     "name": "pp0",
+     "default": "1m (gain) / 10m (impedance)",
+     "unit": "V or A"
+    },
+    {
+     "name": "pp1",
+     "unit": "V or A"
+    },
+    {
+     "name": "f0",
+     "unit": "Hz"
+    },
+    {
+     "name": "f1",
+     "unit": "Hz"
+    },
+    {
+     "name": "pp",
+     "unit": "Hz,V pairs",
+     "positional": true
+    },
+    {
+     "name": "tavgmin",
+     "default": "0",
+     "unit": "s"
+    },
+    {
+     "name": "tsettle",
+     "default": "10/fend",
+     "unit": "s"
+    },
+    {
+     "name": "rpar",
+     "default": "1m (gain) / 1T (impedance)",
+     "unit": "ohm"
+    },
+    {
+     "name": "acmag",
+     "default": "0",
+     "unit": "A"
+    },
+    {
+     "name": "acphase",
+     "default": "0",
+     "unit": "deg"
+    },
+    {
+     "name": "ac",
+     "default": "0,0",
+     "unit": "A,deg",
+     "positional": true
+    },
+    {
+     "name": "enabled",
+     "default": "1",
+     "positional": true
+    },
+    {
+     "name": "refnode",
+     "default": "0"
+    },
+    {
+     "name": "intnode"
+    }
+   ],
+   "sourceFunctions": [],
+   "modelTypes": []
+  },
+  {
+   "letter": "&",
+   "kind": "frequency response probe",
+   "syntax": [
+    "&xxx o+ o- i+ i-"
+   ],
+   "params": [],
+   "sourceFunctions": [],
+   "modelTypes": []
+  }
+ ],
+ "modelTypes": [
+  {
+   "type": "A-DEVICE",
+   "aliases": [],
+   "letters": [
+    "A"
+   ],
+   "modelCard": false,
+   "levels": [
+    "gates/schmitt/dflop/varistor/modulate",
+    "OTA"
+   ]
+  },
+  {
+   "type": "CAP",
+   "aliases": [],
+   "letters": [
+    "C"
+   ],
+   "modelCard": true,
+   "levels": []
+  },
+  {
+   "type": "CORE",
+   "aliases": [],
+   "letters": [
+    "L"
+   ],
+   "modelCard": false,
+   "levels": []
+  },
+  {
+   "type": "CSW",
+   "aliases": [],
+   "letters": [
+    "W"
+   ],
+   "modelCard": true,
+   "levels": []
+  },
+  {
+   "type": "D",
+   "aliases": [],
+   "letters": [
+    "D"
+   ],
+   "modelCard": true,
+   "levels": [
+    "ideal",
+    "standard",
+    "1"
+   ]
+  },
+  {
+   "type": "LPNP",
+   "aliases": [],
+   "letters": [
+    "Q"
+   ],
+   "modelCard": true,
+   "levels": []
+  },
+  {
+   "type": "LTRA",
+   "aliases": [],
+   "letters": [
+    "O"
+   ],
+   "modelCard": true,
+   "levels": []
+  },
+  {
+   "type": "NIGBT",
+   "aliases": [
+    "PIGBT"
+   ],
+   "letters": [
+    "Z"
+   ],
+   "modelCard": true,
+   "levels": []
+  },
+  {
+   "type": "NJF",
+   "aliases": [
+    "PJF"
+   ],
+   "letters": [
+    "J"
+   ],
+   "modelCard": true,
+   "levels": []
+  },
+  {
+   "type": "NMF",
+   "aliases": [
+    "PMF"
+   ],
+   "letters": [
+    "Z"
+   ],
+   "modelCard": true,
+   "levels": []
+  },
+  {
+   "type": "NMOS",
+   "aliases": [
+    "PMOS"
+   ],
+   "letters": [
+    "M"
+   ],
+   "modelCard": true,
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "49",
+    "9",
+    "12",
+    "44",
+    "55",
+    "14",
+    "54",
+    "73"
+   ]
+  },
+  {
+   "type": "NPN",
+   "aliases": [
+    "PNP"
+   ],
+   "letters": [
+    "Q"
+   ],
+   "modelCard": true,
+   "levels": [
+    "1",
+    "9",
+    "4",
+    "504"
+   ]
+  },
+  {
+   "type": "RES",
+   "aliases": [
+    "R"
+   ],
+   "letters": [
+    "R"
+   ],
+   "modelCard": true,
+   "levels": []
+  },
+  {
+   "type": "SW",
+   "aliases": [],
+   "letters": [
+    "S"
+   ],
+   "modelCard": true,
+   "levels": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "type": "TLINE",
+   "aliases": [],
+   "letters": [
+    "T"
+   ],
+   "modelCard": false,
+   "levels": []
+  },
+  {
+   "type": "URC",
+   "aliases": [],
+   "letters": [
+    "U"
+   ],
+   "modelCard": true,
+   "levels": []
+  },
+  {
+   "type": "VDMOS",
+   "aliases": [],
+   "letters": [
+    "M"
+   ],
+   "modelCard": true,
+   "levels": []
+  },
+  {
+   "type": "VSWITCH",
+   "aliases": [],
+   "letters": [
+    "S"
+   ],
+   "modelCard": true,
+   "levels": []
+  }
+ ],
+ "specialVariables": [
+  {
+   "name": "BOLTZ",
+   "contexts": [
+    "param"
+   ],
+   "value": "1.3806503e-23"
+  },
+  {
+   "name": "E",
+   "contexts": [
+    "waveform"
+   ],
+   "value": "2.7182818284590452354"
+  },
+  {
+   "name": "ECHARGE",
+   "contexts": [
+    "param"
+   ],
+   "value": "1.602176462e-19"
+  },
+  {
+   "name": "freq",
+   "contexts": [
+    "waveform (AC)"
+   ]
+  },
+  {
+   "name": "GMIN",
+   "contexts": [
+    "param"
+   ],
+   "value": "1e-12"
+  },
+  {
+   "name": "K",
+   "contexts": [
+    "waveform"
+   ],
+   "value": "1.3806503e-23"
+  },
+  {
+   "name": "KELVIN",
+   "contexts": [
+    "param"
+   ],
+   "value": "-273.15"
+  },
+  {
+   "name": "omega",
+   "contexts": [
+    "waveform (AC)"
+   ],
+   "aliases": [
+    "w"
+   ]
+  },
+  {
+   "name": "pi",
+   "contexts": [
+    "all"
+   ],
+   "value": "3.14159265358979323846"
+  },
+  {
+   "name": "PI",
+   "contexts": [
+    "param"
+   ],
+   "value": "3.14159265358979323846"
+  },
+  {
+   "name": "PLANCK",
+   "contexts": [
+    "param"
+   ],
+   "value": "6.62620e-34"
+  },
+  {
+   "name": "Q",
+   "contexts": [
+    "waveform"
+   ],
+   "value": "1.602176462e-19"
+  },
+  {
+   "name": "s",
+   "contexts": [
+    "laplace"
+   ]
+  },
+  {
+   "name": "state",
+   "contexts": [
+    ".machine .output"
+   ]
+  },
+  {
+   "name": "temp",
+   "contexts": [
+    "param"
+   ]
+  },
+  {
+   "name": "time",
+   "contexts": [
+    "behavioral",
+    "waveform"
+   ]
+  },
+  {
+   "name": "x",
+   "contexts": [
+    "capacitor Q=",
+    "inductor Flux="
+   ]
+  }
+ ]
+}

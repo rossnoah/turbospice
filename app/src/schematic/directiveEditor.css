@@ -1,0 +1,69 @@
+/* DirectiveEditor: a CodeMirror box styled like .ts-input / .sch-textarea. */
+.ts-directive-editor {
+  --de-line: 1.55em;
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  height: calc(var(--de-rows, 6) * var(--de-line) + 16px);
+  min-height: calc(2 * var(--de-line) + 16px);
+  resize: vertical;
+  overflow: hidden;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-2);
+  color: var(--fg-0);
+  font-size: 13px;
+  user-select: text;
+  cursor: text;
+}
+.ts-directive-editor:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.ts-directive-editor.directive {
+  font-size: 12px;
+}
+
+.ts-directive-editor .cm-editor {
+  height: 100%;
+  background: transparent;
+  color: inherit;
+}
+.ts-directive-editor .cm-editor.cm-focused {
+  outline: none;
+}
+.ts-directive-editor .cm-scroller {
+  line-height: var(--de-line);
+  font-family: var(--font-ui);
+}
+.ts-directive-editor.directive .cm-scroller {
+  font-family: var(--font-mono);
+}
+.ts-directive-editor .cm-content {
+  padding: 8px 0;
+  caret-color: var(--accent);
+}
+.ts-directive-editor .cm-line {
+  padding: 0 10px;
+}
+.ts-directive-editor .cm-cursor {
+  border-left: 2px solid var(--accent);
+}
+.ts-directive-editor .cm-selectionBackground,
+.ts-directive-editor .cm-focused .cm-selectionBackground {
+  background: color-mix(in srgb, var(--accent) 28%, transparent) !important;
+}
+.ts-directive-editor .cm-placeholder {
+  color: var(--fg-2);
+}
+
+/*
+ * Tooltips/completions are mounted on <body> (outside the dialog) so they are
+ * never clipped. Keep them above the modal backdrop (z-index 100) and themed
+ * from CSS variables so they follow dark and light themes.
+ */
+.cm-tooltip.cm-tooltip-autocomplete,
+.cm-tooltip.cm-completionInfo,
+.cm-tooltip.cm-tooltip-hover {
+  z-index: 1000;
+}
