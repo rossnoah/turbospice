@@ -1,0 +1,22 @@
+* .save: V(*) stays at top level, I(R?) single-character wildcard, Ic(Q1) alone
+* tspice: tier=tolerance
+V1 in 0 5
+R1 in b 100k
+Q1 c b 0 QN
+RC in c 1k
+M1 in g d 0 NM
+Vg g 0 3
+Rd d 0 1k
+X1 p1 y sub
+Vp p1 0 PULSE(0 1 0 10n)
+.subckt sub p q
+R1 p n1 1k
+R2 n1 q 1k
+C1 q 0 1n
+.ends
+.model QN NPN(Bf=100)
+.model NM NMOS(Vto=1 Kp=1m)
+.save V(*) Ic(Q1) I(x1:*) I(R?)
+.tran 0 1u
+.options numdgt=16 plotwinsize=0
+.end
