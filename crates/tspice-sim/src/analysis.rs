@@ -54,18 +54,18 @@ fn run_analysis(
                 ));
             }
             tran(
-            ckt,
-            eng,
-            TranSpec {
-                tstep,
-                tstop,
-                tstart,
-                tmaxstep,
-                uic,
-                startup,
-            },
-            opts,
-        )
+                ckt,
+                eng,
+                TranSpec {
+                    tstep,
+                    tstop,
+                    tstart,
+                    tmaxstep,
+                    uic,
+                    startup,
+                },
+                opts,
+            )
         }
         Analysis::Ac { sweep } => ac(ckt, eng, sweep, opts),
         Analysis::Tf {
