@@ -99,6 +99,7 @@ async function showResults(src: DocController, rawPath: string): Promise<void> {
     return;
   }
   const wave = WaveformController.fromDataset(ds, rawPath);
+  await wave.applyDefaultPlotSettings();
   waveOf.set(src.id, wave.id);
   sourceOf.set(wave.id, src.id);
   // LTspice shows the plot above the schematic.

@@ -183,6 +183,7 @@ export function menuFor(ctx: Context | null): MenuSpec[] {
             },
             sep,
             c("wave.openPlt", "Open Plot Settings File…"),
+            c("wave.savePlt", "Save Plot Settings As…"),
             c("wave.reloadPlt", "Reload Plot Settings"),
           ],
         },

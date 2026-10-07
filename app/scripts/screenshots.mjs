@@ -19,7 +19,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "docs/screenshots");
 mkdirSync(out, { recursive: true });
 const work = mkdtempSync(join(tmpdir(), "tspice-shots-"));
-for (const f of ["demo_rc.asc", "rc_tran.cir", "rc_ac.raw", "rc_step.raw", "rc_step.log"]) copyFileSync(join(root, "fixtures", f), join(work, f));
+for (const f of ["demo_rc.asc", "rc_tran.cir", "rc_ac.raw", "rc_ac.plt", "rc_step.raw", "rc_step.log"]) copyFileSync(join(root, "fixtures", f), join(work, f));
 
 const port = 1450;
 const server = await createServer({ root, configFile: join(root, "vite.config.ts"), server: { port, strictPort: true }, logLevel: "warn" });
@@ -118,6 +118,12 @@ if (!only || only === "palette") {
 if (!only || only === "netlist") {
   await open(join(work, "rc_tran.cir"));
   await shot("netlist.png");
+}
+
+if (!only || only === "plt") {
+  // rc_ac.plt (two panes, an impedance expression) is applied when the .raw opens.
+  await open(join(work, "rc_ac.raw"));
+  await shot("waveform-plt.png");
 }
 
 if (!only || only === "settings") {

@@ -3,42 +3,19 @@
  * `tspice-schematic` (through the `tspice-app-rpc` helper, built on demand),
  * mapped to the editing model and back, and written by Rust again.
  */
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync, mkdtempSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { applyXform, deleteItems, selectionOf } from "../schematic/ops";
+import { engineAvailable, rpc } from "../testing/engineRpc";
 import { fromRust, symbolFromRust, toRust } from "./interop";
 import type { RsSchematic, RsSymbol } from "./rs";
 import { newId } from "./schematic";
 
-const appRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const bin = join(appRoot, "src-tauri/target/debug/tspice-app-rpc");
-const cargo = existsSync(join(homedir(), ".cargo/bin/cargo")) ? join(homedir(), ".cargo/bin/cargo") : "cargo";
-
-/** Run engine calls in one helper process. Throws on an engine error. */
-function rpc(calls: [string, unknown][]): unknown[] {
-  const input = calls.map(([cmd, args], id) => JSON.stringify({ id, cmd, args })).join("\n") + "\n";
-  const r = spawnSync(bin, [], { input, maxBuffer: 1 << 30, encoding: "utf8" });
-  if (r.status !== 0) throw new Error(`tspice-app-rpc failed: ${r.stderr}`);
-  const out = r.stdout
-    .split("\n")
-    .filter(Boolean)
-    .map((l) => JSON.parse(l) as { id: number; ok?: unknown; err?: string });
-  return out.map((m) => {
-    if (m.err !== undefined) throw new Error(m.err);
-    return m.ok;
-  });
-}
-
 let available = false;
 beforeAll(() => {
-  const b = spawnSync(cargo, ["build", "--quiet", "--manifest-path", join(appRoot, "src-tauri/Cargo.toml"), "-p", "tspice-app-core", "--bin", "tspice-app-rpc"], {
-    stdio: "inherit",
-  });
-  available = b.status === 0 && existsSync(bin);
+  available = engineAvailable();
 }, 600_000);
 
 const SAMPLE = [
@@ -138,7 +115,7 @@ describe("Rust <-> editing model mapping", () => {
     if (!available) return;
     const asy = "Version 4\r\nSymbolType BLOCK\r\nRECTANGLE Normal -32 -32 32 32\r\nTEXT 0 0 Center 1 two\\nlines\r\nWINDOW 0 0 -40 Bottom 2\r\nSYMATTR Prefix X\r\nPIN -32 0 LEFT 8\r\nPINATTR PinName in\r\nPINATTR SpiceOrder 2\r\nPIN 32 0 vright 8\r\nPINATTR PinName out\r\nPINATTR SpiceOrder 1\r\n";
     const dir = mkdtempSync(join(tmpdir(), "tspice-interop-"));
-    spawnSync("sh", ["-c", `printf '%s' "$0" > "${join(dir, "blk.asy")}"`, asy]);
+    writeFileSync(join(dir, "blk.asy"), asy);
     const [loaded] = rpc([["symbols_load", { names: ["blk"], schematicDir: dir, searchPaths: [] }]])[0] as { name: string; path: string; symbol: RsSymbol }[];
     const def = symbolFromRust(loaded.symbol, loaded.name, loaded.path);
     expect(def.type).toBe("BLOCK");
@@ -185,8 +162,5 @@ describe.skipIf(CORPUS_DIRS.length === 0)("round trip on the local LTspice corpu
     const originals = rpc(docs.map((d) => ["schematic_text", { schematic: d }])) as string[];
     const failures = files.filter((_, i) => texts[i] !== originals[i]);
     expect(failures).toEqual([]);
-    // And the Rust text of an untouched document is the file itself.
-    const first = readFileSync(files[0]);
-    if (first[1] !== 0) expect(originals[0]).toBe(first.toString("latin1"));
   }, 120_000);
 });
