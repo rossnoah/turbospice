@@ -58,19 +58,22 @@ impl TLineGroup {
         if e.nodes.len() < 4 {
             return Err(SimError::Setup(format!("{}: expected 4 nodes", e.name)));
         }
-        let z0 = param(e, &["zo", "z0"])
-            .ok_or_else(|| SimError::Setup(format!("{}: missing Zo", e.name)))?;
-        let td = match param(e, &["td"]) {
-            Some(td) => td,
-            None => {
-                let f = param(e, &["f"])
-                    .ok_or_else(|| SimError::Setup(format!("{}: missing Td (or F)", e.name)))?;
-                param(e, &["nl"]).unwrap_or(0.25) / f
-            }
+        let z0 = param(e, &["zo", "z0"]).ok_or_else(|| {
+            SimError::Setup(format!("{}: transmission line Z0 must be given", e.name))
+        })?;
+        // no Td and no F: Td = 0 (NL alone is ignored the same way), which
+        // LTspice runs. tspice treats it as a wire between the ports, also
+        // in a transient; this matches LTspice with resistive terminations
+        // (with a reactive one LTspice's zero-delay history lags erratically;
+        // oracle: tline/adv_tline_zero)
+        let td = match (param(e, &["td"]), param(e, &["f"])) {
+            (Some(td), _) => td,
+            (None, Some(f)) => param(e, &["nl"]).unwrap_or(0.25) / f,
+            (None, None) => 0.0,
         };
-        if !(td > 0.0 && z0 > 0.0) {
+        if !(td >= 0.0 && z0 > 0.0) {
             return Err(SimError::Setup(format!(
-                "{}: Zo and Td must be positive",
+                "{}: Zo must be positive and Td not negative",
                 e.name
             )));
         }
@@ -233,7 +236,7 @@ impl DeviceGroup for TLineGroup {
             c.add(d.h2[3], 1.0);
             c.add(d.h2[4], -1.0);
             c.add(d.h2[5], -z);
-            if c.is_tran() {
+            if c.is_tran() && d.td > 0.0 {
                 if d.hist.is_empty() {
                     let (v1, v2) = d.port_v(c.x);
                     d.hist.push((0.0, v1, c.x[d.br1], v2, c.x[d.br2]));
@@ -309,7 +312,12 @@ impl DeviceGroup for TLineGroup {
         }
     }
     fn time_hints(&self) -> (f64, f64) {
-        let m = self.devs.iter().map(|d| d.td).fold(f64::INFINITY, f64::min);
+        let m = self
+            .devs
+            .iter()
+            .map(|d| d.td)
+            .filter(|t| *t > 0.0)
+            .fold(f64::INFINITY, f64::min);
         (f64::INFINITY, m)
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {

@@ -86,7 +86,14 @@ impl UrcGroup {
             return Err(SimError::Setup(format!("{}: expected 3 nodes", e.name)));
         }
         let len = param(e, &["l", "len", "length"])
-            .ok_or_else(|| SimError::Setup(format!("{}: missing L= (line length)", e.name)))?;
+            .filter(|l| *l > 0.0)
+            .ok_or_else(|| {
+                // LTspice's message
+                SimError::Setup(format!(
+                    "URC instance {}: Length must be positive definite.",
+                    dev_display(&e.name)
+                ))
+            })?;
         let isperl = mp(m, "isperl", 0.0);
         let k = mp(m, "k", 1.5);
         if k <= 1.0 {

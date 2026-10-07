@@ -313,14 +313,19 @@ fn coupling<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span
     }
     let Ok(kv) = inst.frame.num(k[0]) else { return };
     if !(-1.0..=1.0).contains(&kv) {
-        b.error(
+        // LTspice accepts it silently and simulates it as +-1 (oracle:
+        // `K1 L1 L2 1.5` gives the same waveforms as `K1 L1 L2 1`)
+        b.warn(
             DiagCode::BadValue,
-            format!("{}: coupling coefficient {kv} is outside [-1, 1]", el.name),
+            format!(
+                "{}: coupling coefficient {kv} is outside [-1, 1]; using {}",
+                el.name,
+                kv.clamp(-1.0, 1.0)
+            ),
             k[0].span,
         );
-        return;
     }
-    e.params.insert("k".into(), kv);
+    e.params.insert("k".into(), kv.clamp(-1.0, 1.0));
     for (key, v) in named {
         apply_named(b, inst, &mut e, key, v);
     }

@@ -1,0 +1,15 @@
+* K coefficients outside [-1, 1] are clamped to +-1
+V1 in 0 PULSE(0 1 0 1n 1n 10n 40n)
+R1 in a 50
+L1 a 0 1u
+L2 b 0 1u
+K1 L1 L2 1.5
+R2 b 0 100
+R3 in c 50
+L3 c 0 1u
+L4 d 0 4u
+K2 L3 L4 -2
+R4 d 0 100
+.tran 0 50n
+.options numdgt=16 plotwinsize=0
+.end
