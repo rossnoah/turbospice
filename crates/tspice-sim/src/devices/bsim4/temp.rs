@@ -49,7 +49,12 @@ fn DioIjthVjmEval(Nvtm: f64, Ijth: f64, Isb: f64, XExpBV: f64) -> f64 {
 
 /// Temperature update of the model and the size-dependent parameters of
 /// one instance (`Temp` in K).
-pub fn temp(model: &mut Model, here: &mut Inst, Temp: f64) -> Result<SizeDep, String> {
+pub fn temp(
+    model: &mut Model,
+    here: &mut Inst,
+    Temp: f64,
+    msgs: &mut Vec<String>,
+) -> Result<SizeDep, String> {
     let mut pParam = SizeDep::default();
     let mut Nvtm: f64 = 0.0;
     let mut Ijth: f64 = 0.0;
@@ -1583,5 +1588,11 @@ pub fn temp(model: &mut Model, here: &mut Inst, Temp: f64) -> Result<SizeDep, St
         model.coxp = epsrox * EPS0 / model.toxp;
     }
 
+    if super::check::check(model, here, &mut pParam, msgs) {
+        return Err(crate::devices::bsim3::temp::fatal_message(
+            msgs,
+            "BSIM4.6.1",
+        ));
+    }
     Ok(pParam)
 }

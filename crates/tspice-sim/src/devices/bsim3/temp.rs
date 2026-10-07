@@ -29,7 +29,12 @@ const Charge_q: f64 = 1.60219e-19;
 
 /// Temperature update of the model and the size-dependent parameters of
 /// one instance (`Temp` in K).
-pub fn temp(model: &mut Model, here: &mut Inst, Temp: f64) -> Result<SizeDep, String> {
+pub fn temp(
+    model: &mut Model,
+    here: &mut Inst,
+    Temp: f64,
+    msgs: &mut Vec<String>,
+) -> Result<SizeDep, String> {
     let mut tmp: f64 = 0.0;
     let mut tmp1: f64 = 0.0;
     let mut tmp2: f64 = 0.0;
@@ -316,6 +321,9 @@ pub fn temp(model: &mut Model, here: &mut Inst, Temp: f64) -> Result<SizeDep, St
     pParam.vsattemp = pParam.vsat - pParam.at * T0;
     pParam.rds0 = (pParam.rdsw + pParam.prt * T0) / pow(pParam.weff * 1.0E6, pParam.wr);
 
+    if super::check::check(model, here, &mut pParam, msgs) {
+        return Err(fatal_message(msgs, "BSIM3v3.3.0"));
+    }
     pParam.cgdo = (model.cgdo + pParam.cf) * pParam.weffCV;
     pParam.cgso = (model.cgso + pParam.cf) * pParam.weffCV;
     pParam.cgbo = model.cgbo * pParam.leffCV;
@@ -491,4 +499,16 @@ pub fn temp(model: &mut Model, here: &mut Inst, Temp: f64) -> Result<SizeDep, St
         here.IsEvjdm = DrainSatCurrent * exp(here.vjdm / Nvtm);
     }
     Ok(pParam)
+}
+
+/// The fatal check messages and LTspice's summary line.
+pub(crate) fn fatal_message(msgs: &[String], version: &str) -> String {
+    let mut m: Vec<&str> = msgs
+        .iter()
+        .filter(|l| l.starts_with("Fatal"))
+        .map(|s| s.as_str())
+        .collect();
+    let tail = format!("Fatal error(s) detected during {version} parameter checking");
+    m.push(&tail);
+    m.join("; ")
 }

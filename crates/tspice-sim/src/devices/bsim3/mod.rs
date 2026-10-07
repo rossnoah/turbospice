@@ -18,6 +18,7 @@
 
 #![allow(non_snake_case)]
 
+pub mod check;
 pub mod defs;
 pub mod load;
 pub mod setup;
@@ -160,8 +161,13 @@ impl Bsim3Group {
                 .filter(|v| *v > 0.0)
         };
         let (rd, rs) = (res("rd"), res("rs"));
-        let pp = temp::temp(&mut model, &mut here, p.temp + super::junction::CTOK)
-            .map_err(|m| SimError::Setup(format!("{}: {m}", e.name)))?;
+        let pp = temp::temp(
+            &mut model,
+            &mut here,
+            p.temp + super::junction::CTOK,
+            &mut Vec::new(),
+        )
+        .map_err(|m| SimError::Setup(format!("{}: {m}", e.name)))?;
         series_resistances(&mut here, rd, rs);
         here.von = model.r#type * pp.vth0;
         self.devs.push(Dev {
@@ -470,7 +476,12 @@ impl DeviceGroup for Bsim3Group {
     }
     fn set_temp(&mut self, t: f64, _p: &SimParams) {
         for d in &mut self.devs {
-            if let Ok(pp) = temp::temp(&mut d.model, &mut d.here, t + super::junction::CTOK) {
+            if let Ok(pp) = temp::temp(
+                &mut d.model,
+                &mut d.here,
+                t + super::junction::CTOK,
+                &mut Vec::new(),
+            ) {
                 *d.pp = pp;
                 series_resistances(&mut d.here, d.rd, d.rs);
             }

@@ -24,6 +24,7 @@
 #![allow(non_snake_case, non_upper_case_globals)]
 
 pub mod acld;
+pub mod check;
 pub mod defs;
 pub mod geo;
 pub mod load;
@@ -206,8 +207,13 @@ impl Bsim4Group {
             here.sbNode = here.bNode;
         }
         here.qNode = 0;
-        let pp = temp::temp(&mut model, &mut here, p.temp + super::junction::CTOK)
-            .map_err(|m| SimError::Setup(format!("{}: {m}", e.name)))?;
+        let pp = temp::temp(
+            &mut model,
+            &mut here,
+            p.temp + super::junction::CTOK,
+            &mut Vec::new(),
+        )
+        .map_err(|m| SimError::Setup(format!("{}: {m}", e.name)))?;
         here.von = model.r#type * here.vth0;
         self.devs.push(Dev {
             name: e.name.clone(),
@@ -564,7 +570,12 @@ impl DeviceGroup for Bsim4Group {
     }
     fn set_temp(&mut self, t: f64, _p: &SimParams) {
         for d in &mut self.devs {
-            if let Ok(pp) = temp::temp(&mut d.model, &mut d.here, t + super::junction::CTOK) {
+            if let Ok(pp) = temp::temp(
+                &mut d.model,
+                &mut d.here,
+                t + super::junction::CTOK,
+                &mut Vec::new(),
+            ) {
                 *d.pp = pp;
             }
         }

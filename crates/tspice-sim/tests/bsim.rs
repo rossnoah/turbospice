@@ -58,3 +58,21 @@ fn bsim_default_geometry_is_5u() {
     assert!(close(col(&ds, "Id(M1)")[0], 2.234743646e-10, 1e-8));
     assert!(close(col(&ds, "Id(M2)")[0], 3.359067015e-4, 1e-8));
 }
+
+#[test]
+fn bsim4_fatal_check_stops_the_run() {
+    // LTspice: "Fatal: Vsat at current temperature = -5.27992e+09 is not positive."
+    let n = tspice_netlist::parse_str(
+        "* fatal\nVd d 0 1\nVg g 0 1\nM1 d g 0 0 T3 L=0.1u W=2u\n\
+         .model T3 NMOS(Level=14 tempMod=1 Toxe=2n Tnom=25)\n.op\n.end\n",
+        "t.cir",
+    );
+    let elab = tspice_netlist::elaborate(&n, &tspice_netlist::ElabOptions::default()).unwrap();
+    let err = tspice_sim::simulate_plan(&elab.circuits, &tspice_sim::SimOptions::default())
+        .unwrap_err()
+        .to_string();
+    assert!(
+        err.contains("Vsat at current temperature = -5.27992e+09"),
+        "{err}"
+    );
+}
