@@ -1,0 +1,17 @@
+* URC lines
+V1 in 0 DC 0 AC 1 PULSE(0 1 0 1n 1n 1u 2u)
+R1 in a 100
+U1 a b 0 URCM L=1m
+R2 b 0 1Meg
+R3 in c 100
+U2 c d 0 URCM2 L=50u N=5
+R4 d 0 10k
+R5 in e 100
+U3 e f 0 URCD L=2m
+C5 f 0 1p
+.model URCM URC(Rperl=10Meg Cperl=1n)
+.model URCM2 URC(K=1.7 Fmax=10G Rperl=100Meg Cperl=1u)
+.model URCD URC
+.tran 0 4u
+.options numdgt=16 plotwinsize=0
+.end

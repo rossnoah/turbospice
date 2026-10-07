@@ -29,6 +29,7 @@ use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
 use crate::devices::sources::{ISourceGroup, VSourceGroup};
 use crate::devices::switch::SwitchGroup;
 use crate::devices::tline::TLineGroup;
+use crate::devices::urc::UrcGroup;
 use crate::devices::vdmos::VdmosGroup;
 
 /// Parameters of one Newton solve.
@@ -145,6 +146,7 @@ impl Engine {
         let mut adev = ADevGroup::default();
         let mut nll = NlIndGroup::default();
         let mut chan = ChanGroup::default();
+        let mut urc = UrcGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
                 .as_ref()
@@ -381,6 +383,10 @@ impl Engine {
                     need(4)?;
                     tl.add(e)?
                 }
+                ElementKind::Urc => {
+                    need(3)?;
+                    urc.add(e, model_of(e))?
+                }
                 other => {
                     return Err(SimError::Unsupported(format!(
                         "{}: element type {other:?}",
@@ -482,6 +488,7 @@ impl Engine {
         push!(adev);
         push!(nll);
         push!(chan);
+        push!(urc);
         push!(amm);
 
         // Phase A
