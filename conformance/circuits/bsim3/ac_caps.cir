@@ -1,0 +1,41 @@
+* BSIM3v3 small-signal: capMod 0/1/2/3, xpart 0/0.5/1, overlap (cgdl/cgsl/ckappa), junction caps,
+* each terminal AC-driven on a separate copy; reverse mode via negative vd
+* tspice: tier=tolerance
+.param vb=0 vd={vdx-0.5}
+Vg1 g1 0 {vg} AC 1
+Vd1 d1 0 {vd}
+M1 d1 g1 0 b C3 L=1u W=10u AD=10p AS=10p PD=22u PS=22u
+Vg2 g2 0 {vg}
+Vd2 d2 0 {vd} AC 1
+M2 d2 g2 0 b C3 L=1u W=10u AD=10p AS=10p PD=22u PS=22u
+Vg3 g3 0 {vg}
+Vd3 d3 0 {vd}
+Vb3 b3 0 {vb} AC 1
+M3 d3 g3 0 b3 C3 L=1u W=10u AD=10p AS=10p PD=22u PS=22u
+Vg4 g4 0 {vg} AC 1
+Vd4 d4 0 {vd} AC 1
+M4 d4 g4 0 b C2 L=1u W=10u
+Vg5 g5 0 {vg} AC 1
+Vd5 d5 0 {vd}
+M5 d5 g5 0 b C1 L=1u W=10u
+Vg6 g6 0 {vg}
+Vd6 d6 0 {vd} AC 1
+M6 d6 g6 0 b C0 L=1u W=10u
+Vg7 g7 0 {vg} AC 1
+Vd7 d7 0 {vd}
+M7 d7 g7 0 b C3X L=1u W=10u
+Vg8 g8 0 {vg} AC 1
+Vd8 d8 0 {vd}
+M8 d8 g8 0 b C2H L=1u W=10u
+Vb b 0 {vb}
+.model C3 NMOS(Level=8 capmod=3 Tox=9n Vth0=0.55 U0=420 Cgso=1.5e-10 Cgdo=1.5e-10 Cgbo=1e-11 Cgsl=5e-11 Cgdl=5e-11 Ckappa=0.8 Cj=1e-3 Cjsw=3e-10 Cjswg=2e-10 Mj=0.4 Mjsw=0.3 Pb=0.8 Pbsw=0.7 Acde=0.8 Moin=12)
+.model C2 NMOS(Level=8 capmod=2 Tox=9n Vth0=0.55 U0=420 Xpart=0 Cgso=1.5e-10 Cgdo=1.5e-10 Cgsl=5e-11 Cgdl=5e-11 Clc=1e-7 Cle=0.6 Noff=1.2 Voffcv=-0.05)
+.model C1 NMOS(Level=8 capmod=1 Tox=9n Vth0=0.55 U0=420 Xpart=1 Cgso=1.5e-10 Cgdo=1.5e-10 Cgsl=5e-11 Cgdl=5e-11)
+.model C0 NMOS(Level=8 capmod=0 Tox=9n Vth0=0.55 U0=420 Xpart=0.5 Cgso=1.5e-10 Cgdo=1.5e-10)
+.model C3X NMOS(Level=8 capmod=3 Tox=9n Vth0=0.55 U0=420 Xpart=1 Dlc=5e-8 Dwc=2e-8 Vfbcv=-0.8)
+.model C2H NMOS(Level=8 capmod=2 Tox=9n Vth0=0.55 U0=420 Xpart=0.5)
+.step param vdx list 0 0.5 0.6 1 2.5
+.step param vg -1 3 0.5
+.ac dec 1 1Meg 10Meg
+.options numdgt=16 plotwinsize=0
+.end

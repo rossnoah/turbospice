@@ -1,0 +1,17 @@
+* BSIM3v3: temperature dependence (Kt1, Kt1l, Kt2, Ute, Ua1, Ub1, Uc1, At, Prt, junction Js/Cj/Pb)
+* tspice: tier=tolerance
+Vg g 0 1.5
+Vd d 0 1.5
+Vb b 0 -0.5
+M1 d g 0 b TN L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+M2 dp gp 0 bp TP L=0.5u W=5u
+Egp gp 0 g 0 -1
+Edp dp 0 d 0 -1
+Ebp bp 0 b 0 -1
+.model TN NMOS(Level=8 Tox=9n Vth0=0.55 U0=420 Kt1=-0.2 Kt1l=1e-9 Kt2=0.03 Ute=-1.6 Ua1=3e-9 Ub1=-5e-18
++ Uc1=-4e-11 At=2.5e4 Prt=50 Rdsw=400 Tnom=25 Js=1e-5 Jsw=1e-11 Xti=2.5 Nj=1.1)
+.model TP PMOS(Level=8 Tox=9n Vth0=-0.6 U0=140 Kt1=-0.25 Ute=-1.2 At=3e4 Rdsw=900)
+.dc Vg 0 3 0.05 Vd list 0.1 1.5
+.step temp list -40 27 85 125
+.options numdgt=16 plotwinsize=0
+.end

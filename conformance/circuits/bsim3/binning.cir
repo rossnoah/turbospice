@@ -1,0 +1,19 @@
+* BSIM3v3: length/width/product binning parameters, binunit, dl/dw geometry terms
+* tspice: tier=tolerance
+Vg g 0 1.8
+Vd d 0 1.8
+Vb b 0 0
+M1 d g 0 b BN L=0.4u W=2u
+M2 d g 0 b BN L=1u W=20u
+M3 d g 0 b BN L=5u W=1u
+M4 d g 0 b BU L=0.6u W=3u
+M5 d g 0 b BU L=2u W=8u
+.model BN NMOS(Level=49 Tox=8n Vth0=0.5 Lvth0=0.02 Wvth0=-0.01 Pvth0=0.002 U0=380 Lu0=-20 Wu0=5 Pu0=1
++ K1=0.55 Lk1=0.03 K2=-0.01 Wk2=0.005 Vsat=8.5e4 Lvsat=-5e3 Rdsw=500 Wrdsw=-50 Pclm=1.2 Lpclm=0.2
++ Eta0=0.05 Leta0=0.01 Ua=1.5e-9 Wua=1e-10 Pua=-2e-11 Nfactor=1.1 Lnfactor=0.2 Voff=-0.08 Wvoff=-0.01
++ Ll=1e-16 Lln=1.2 Lw=-2e-16 Lwn=1.1 Wl=5e-15 Wln=1 Ww=-1e-15 Wwn=1 Lint=1e-8 Wint=2e-8 Dwg=-5e-9 Dwb=2e-9)
+.model BU NMOS(Level=8 binunit=2 Tox=8n Vth0=0.5 Lvth0=2e-8 Wvth0=-1e-8 Pvth0=2e-15 U0=380 Lu0=-2e-5
++ K1=0.55 Lk1=3e-8 A0=1.2 La0=-1e-7 Ags=0.1 Wags=1e-8 B0=1e-7 B1=1e-7 Keta=-0.02 Pketa=-1e-15)
+.dc Vd 0 2.5 0.02 Vg 0 2.5 0.25
+.options numdgt=16 plotwinsize=0
+.end

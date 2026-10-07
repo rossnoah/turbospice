@@ -1,0 +1,33 @@
+//! BSIM3/BSIM4 spot checks against LTspice operating points (oracle values
+//! recorded in re/docs/spec/answers.md). The full sweeps are in
+//! conformance/circuits/bsim3 and bsim4.
+
+fn dc(src: &str) -> tspice_wave::dataset::Dataset {
+    let n = tspice_netlist::parse_str(src, "t.cir");
+    let elab = tspice_netlist::elaborate(&n, &tspice_netlist::ElabOptions::default())
+        .expect("elaborate");
+    tspice_sim::simulate_plan(&elab.circuits, &tspice_sim::SimOptions::default())
+        .expect("simulate")
+}
+
+fn col(ds: &tspice_wave::dataset::Dataset, name: &str) -> Vec<f64> {
+    let i = ds.var_index(name).unwrap_or_else(|| panic!("no {name}"));
+    ds.runs[0].columns.real(i)
+}
+
+fn close(a: f64, b: f64, rel: f64) -> bool {
+    (a - b).abs() <= rel * b.abs().max(1e-30)
+}
+
+#[test]
+fn bsim3_defaults_match_ltspice() {
+    let ds = dc("* bsim3\nVg g 0 1.2\nVd d 0 1.5\nM1 d g 0 0 N8 L=1u W=10u\nM3 d g 0 0 N49 L=1u W=10u\n\
+        .model N8 NMOS(Level=8)\n.model N49 NMOS(Level=49 tox=1e-8 vth0=0.5)\n.dc Vg 0 3 0.5\n.end\n");
+    let m1 = col(&ds, "Id(M1)");
+    let m3 = col(&ds, "Id(M3)");
+    // LTspice 26.1.1
+    assert!(close(m1[6], 3.1579282051098035e-4, 1e-9), "{}", m1[6]);
+    assert!(close(m1[4], 1.1782421512429783e-5, 1e-9), "{}", m1[4]);
+    assert!(close(m3[3], 3.450387773399384e-4, 1e-9), "{}", m3[3]);
+    assert!(close(m3[1], 4.21528271054229e-8, 1e-8), "{}", m3[1]);
+}

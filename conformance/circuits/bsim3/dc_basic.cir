@@ -1,0 +1,25 @@
+* BSIM3v3 (level 8/49): output characteristics, NMOS/PMOS, reverse Vds, body bias
+* tspice: tier=tolerance
+Vg g 0 1.5
+Vd d 0 0
+Vb b 0 0
+Egp gp 0 g 0 -1
+Edp dp 0 d 0 -1
+Ebp bp 0 b 0 -1
+M1 d g 0 b NA L=0.5u W=5u
+M2 dp gp 0 bp PA L=0.5u W=10u
+M3 d g 0 b NB L=2u W=4u AD=4p AS=4p PD=10u PS=10u
+M4 d g 0 b NA L=0.35u W=2u m=3
+.model NA NMOS(Level=8 Tox=9n Xj=0.2u Nch=2.2e17 Vth0=0.55 K1=0.6 K2=-0.02 K3=40 W0=2e-6
++ Nlx=1.5e-7 Dvt0=2.5 Dvt1=0.5 Dvt2=-0.03 U0=420 Ua=1.8e-9 Ub=1.2e-18 Uc=3e-11 Vsat=9e4 A0=1.1 Ags=0.2
++ Keta=-0.03 Rdsw=600 Prwg=0.05 Prwb=-0.02 Wr=1 Voff=-0.09 Nfactor=1.2 Cdsc=2e-4 Eta0=0.06 Etab=-0.05
++ Dsub=0.6 Pclm=1.4 Pdiblc1=0.3 Pdiblc2=0.005 Pdiblcb=-0.02 Drout=0.6 Pscbe1=4e8 Pscbe2=1e-6 Pvag=0.2
++ Delta=0.01 Alpha0=1e-6 Beta0=25 Lint=2e-8 Wint=3e-8 Js=1e-6 Cj=9e-4 Cjsw=2.5e-10 Cgdo=2e-10 Cgso=2e-10)
+.model PA PMOS(Level=49 Tox=9n Xj=0.2u Nch=8e16 Vth0=-0.6 K1=0.5 K2=0.01 U0=130 Ua=2e-9 Ub=1e-19
++ Uc=-5e-11 Vsat=1e5 A0=0.9 Rdsw=1200 Voff=-0.1 Nfactor=1.5 Eta0=0.1 Pclm=2 Pdiblc1=0.05 Pdiblc2=1e-4
++ Alpha0=5e-7 Beta0=20 Lint=1.5e-8 Wint=2e-8)
+.model NB NMOS(Level=8 mobmod=2 Tox=12n Vth0=0.7 U0=500 Ua=2e-9 Ub=5e-19 Uc=-0.03e-9 Rdsw=300 Ijth=0.05 Nj=1.05)
+.dc Vd -0.5 3 0.025 Vg 0 3 0.5
+.step Vb list -1 0
+.options numdgt=16 plotwinsize=0
+.end

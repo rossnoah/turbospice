@@ -1,0 +1,18 @@
+* BSIM3v3: mobility models 1-3, transfer characteristics in weak and strong inversion
+* tspice: tier=tolerance
+Vg g 0 0
+Vd d 0 0.1
+Vb b 0 0
+M1 d g 0 b M1 L=1u W=10u
+M2 d g 0 b M2 L=1u W=10u
+M3 d g 0 b M3 L=1u W=10u
+M4 d g 0 b M4 L=0.25u W=10u
+.model M1 NMOS(Level=8 mobmod=1 Tox=7n Vth0=0.45 U0=400 Ua=1e-9 Ub=1e-18 Uc=5e-11)
+.model M2 NMOS(Level=8 mobmod=2 Tox=7n Vth0=0.45 U0=400 Ua=1e-9 Ub=1e-18 Uc=5e-11)
+.model M3 NMOS(Level=8 mobmod=3 Tox=7n Vth0=0.45 U0=400 Ua=1e-9 Ub=1e-18 Uc=-0.04)
+.model M4 NMOS(Level=8 Tox=5n Vth0=0.4 K1=0.5 Nch=4e17 Dvt0=1 Dvt1=0.4 Dvt0w=0.5 Dvt1w=4e6 Dvt2w=-0.02
++ Nlx=1e-7 Vfb=-0.9 K3b=1 Ngate=5e19 Voff=-0.12 Cit=1e-4 Cdscd=1e-4 Cdscb=-1e-5 Keta=-0.05 A1=0.02 A2=0.8)
+.dc Vg -0.5 3 0.01 Vd list 0.05 1.5
+.step Vb list -1.5 0 0.3
+.options numdgt=16 plotwinsize=0
+.end

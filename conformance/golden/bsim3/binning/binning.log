@@ -1,0 +1,39 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_54679_15427/binning.cir
+Start Time: Wed Oct  7 15:27:22 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Warning: Pd = 0 is less than W.
+Warning: Ps = 0 is less than W.
+Warning: Pd = 0 is less than W.
+Warning: Ps = 0 is less than W.
+Warning: Pd = 0 is less than W.
+Warning: Ps = 0 is less than W.
+Warning: Pd = 0 is less than W.
+Warning: Ps = 0 is less than W.
+Warning: k2 should be specified with k1.
+Warning: Pd = 0 is less than W.
+Warning: Ps = 0 is less than W.
+Warning: k2 should be specified with k1.
+.OP point found by inspection.
+.step Vg=0 
+.step Vg=0.25 
+.step Vg=0.5 
+.step Vg=0.75 
+.step Vg=1 
+.step Vg=1.25 
+.step Vg=1.5 
+.step Vg=1.75 
+.step Vg=2 
+.step Vg=2.25 
+.step Vg=2.5 
+Total elapsed time: 0.089 seconds.
+Total iterations: 2806
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_54679_15427/binning.cir
+
