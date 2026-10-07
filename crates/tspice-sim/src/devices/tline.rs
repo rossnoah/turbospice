@@ -20,6 +20,10 @@ use super::{DeviceGroup, param};
 use crate::SimError;
 use crate::ctx::{AcCtx, LoadCtx, MatrixAlloc, OutVar, States, UnknownAlloc, dev_display};
 
+const QUAD_INTERP: bool = true;
+const REUSE_FIRST_TRIAL: bool = true;
+const REUSE_RATIO: f64 = 0.75;
+
 #[derive(Debug, Clone)]
 struct TLine {
     name: String,
@@ -34,6 +38,10 @@ struct TLine {
     hk: [usize; 4],
     /// (t, v1, i1, v2, i2)
     hist: Vec<(f64, f64, f64, f64, f64)>,
+    /// Time of the current trial and the delayed values used for it.
+    trial_t: f64,
+    trials: u32,
+    cached: (f64, f64, f64, f64),
 }
 
 #[derive(Debug, Default)]
@@ -78,6 +86,9 @@ impl TLineGroup {
             h2: [0; 6],
             hk: [0; 4],
             hist: Vec::new(),
+            trial_t: f64::NAN,
+            trials: 0,
+            cached: (0.0, 0.0, 0.0, 0.0),
         });
         Ok(())
     }
@@ -101,6 +112,33 @@ impl TLine {
         let (p0, p1) = (&h[k - 1], &h[k]);
         if p1.0 <= p0.0 {
             return g(p1);
+        }
+        if QUAD_INTERP {
+            // three points: the bracketing pair and the one before it
+            // (oracle: tline/tline_reflect, first sample of a delayed ramp)
+            let p2 = if k >= 2 {
+                Some(&h[k - 2])
+            } else if k + 1 < h.len() {
+                Some(&h[k + 1])
+            } else {
+                None
+            };
+            if let Some(p2) = p2
+                && p2.0 != p0.0
+                && p2.0 != p1.0
+            {
+                let (t0, t1, t2) = (p0.0, p1.0, p2.0);
+                let w0 = (td - t1) * (td - t2) / ((t0 - t1) * (t0 - t2));
+                let w1 = (td - t0) * (td - t2) / ((t1 - t0) * (t1 - t2));
+                let w2 = (td - t0) * (td - t1) / ((t2 - t0) * (t2 - t1));
+                let q = |a: f64, b: f64, c: f64| a * w0 + b * w1 + c * w2;
+                return (
+                    q(p0.1, p1.1, p2.1),
+                    q(p0.2, p1.2, p2.2),
+                    q(p0.3, p1.3, p2.3),
+                    q(p0.4, p1.4, p2.4),
+                );
+            }
         }
         let f = (td - p0.0) / (p1.0 - p0.0);
         let l = |a: f64, b: f64| a + (b - a) * f;
@@ -168,7 +206,21 @@ impl DeviceGroup for TLineGroup {
                     let (v1, v2) = d.port_v(c.x);
                     d.hist.push((0.0, v1, c.x[d.br1], v2, c.x[d.br2]));
                 }
-                let (v1, i1, v2, i2) = d.delayed(c.time);
+                if c.time != d.trial_t {
+                    // a new trial time point; LTspice keeps the delayed
+                    // values of a step's first trial for the first retry
+                    // after a mild rejection (oracle: tline/tline_reflect)
+                    d.trials += 1;
+                    let t0 = d.hist.last().map(|p| p.0).unwrap_or(0.0);
+                    let mild = d.trials == 2
+                        && d.trial_t.is_finite()
+                        && (c.time - t0) > REUSE_RATIO * (d.trial_t - t0);
+                    d.trial_t = c.time;
+                    if !(REUSE_FIRST_TRIAL && mild) {
+                        d.cached = d.delayed(c.time);
+                    }
+                }
+                let (v1, i1, v2, i2) = d.cached;
                 c.rhs[d.br1] += v2 + z * i2;
                 c.rhs[d.br2] += v1 + z * i1;
             } else {
@@ -189,6 +241,8 @@ impl DeviceGroup for TLineGroup {
                 d.hist.push((0.0, v1, x[d.br1], v2, x[d.br2]));
             }
             d.hist.push((time, v1, x[d.br1], v2, x[d.br2]));
+            d.trials = 0;
+            d.trial_t = f64::NAN;
             let keep_from = time - 2.0 * d.td;
             let k = d.hist.partition_point(|p| p.0 < keep_from);
             if k > 1 {

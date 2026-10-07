@@ -1,0 +1,8 @@
+* Two lossless lines forming a pulse inverter (all four nodes distinct on T1)
+* tspice: tier=tolerance
+T1 IN 0 0 OUT Td=50n Z0=50
+T2 0 0 OUT 0 Td=30n Z0=150
+V1 IN 0 PULSE(0 1 0 1n 1n 10n) Rser=50
+.tran 0 500n 0 1n
+.options numdgt=16 plotwinsize=0
+.end
