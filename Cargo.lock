@@ -721,6 +721,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "tspice-conformance"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "num-complex",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tspice-wave",
+]
+
+[[package]]
 name = "tspice-expr"
 version = "0.1.0"
 dependencies = [
