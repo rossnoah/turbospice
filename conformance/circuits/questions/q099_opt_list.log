@@ -1,0 +1,24 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_25330_24075/q099_opt_list.cir
+Start Time: Wed Oct  7 04:07:44 2026
+    --- Expanded Netlist ---
+.options list
+
+V1 a 0 DC=1
+R1 a 0 R=1
+
+.end
+
+Options:list
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.070 seconds.
+Total iterations: 3
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_25330_24075/q099_opt_list.cir
+

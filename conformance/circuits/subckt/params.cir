@@ -1,0 +1,17 @@
+* Subcircuit parameters: defaults, instance overrides and nesting
+* tspice: tier=exact
+.subckt divider in out gnd params: Rtop=1k Rbot=1k
+R1 in out {Rtop}
+R2 out gnd {Rbot}
+.ends divider
+.subckt twostage in out params: k=1
+X1 in mid 0 divider Rtop={1k*k} Rbot=2k
+X2 mid out 0 divider
+.ends twostage
+V1 in 0 9
+X1 in o1 0 divider
+X2 in o2 0 divider Rtop=2k
+X3 in o3 twostage k=3
+.op
+.options numdgt=16 plotwinsize=0
+.end

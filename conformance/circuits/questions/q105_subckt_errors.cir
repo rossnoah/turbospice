@@ -1,0 +1,8 @@
+* OQ-D7 subckt node-count mismatch error text
+V1 a 0 1
+X1 a b sub
+.subckt sub p
+R1 p 0 1k
+.ends
+.op
+.end

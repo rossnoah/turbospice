@@ -1,0 +1,19 @@
+* .meas: AC .meas, default bode output
+* tspice: tier=tolerance
+V1 in 0 PULSE(0 1 0 1u 1u 0.5m 1m) AC 1
+R1 in out {R}
+C1 out 0 100n
+.param R=1k
+.ac dec 20 10 1Meg
+
+.meas AC g1k FIND V(out) AT 1k
+.meas AC gm FIND mag(V(out)) AT 1k
+.meas AC ph1k FIND ph(V(out)) AT 1k
+.meas AC f3db WHEN mag(V(out))=1/sqrt(2)
+.meas AC gmax MAX mag(V(out))
+.meas AC gavg AVG mag(V(out))
+.meas AC bw TRIG mag(V(out))=0.9 FALL=1 TARG mag(V(out))=0.1 FALL=1
+.meas AC r PARAM f3db*2
+.meas AC gdb FIND db(V(out)) AT 10k
+.meas AC nope WHEN mag(V(out))=5
+.end

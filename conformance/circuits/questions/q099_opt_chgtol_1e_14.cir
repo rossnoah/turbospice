@@ -1,0 +1,6 @@
+* OQ-O2 single option probe: chgtol=1e-14
+.options chgtol=1e-14
+V1 a 0 1
+R1 a 0 1
+.op
+.end

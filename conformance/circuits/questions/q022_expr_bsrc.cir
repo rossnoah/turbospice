@@ -1,0 +1,171 @@
+* OQ-E1..E11,E24 expression semantics in bsrc (&&, ||, !! are syntax errors)
+.options numdgt=16 measdgt=15
+.param x=2
+B0 o0 0 V=2*1k5
+B1 o1 0 V=10V*2
+B2 o2 0 V=1meg/2
+B3 o3 0 V=pi
+B4 o4 0 V=1 ? 2 : 3 + 10
+B5 o5 0 V=0 ? 1 : 0 ? 2 : 3
+B6 o6 0 V=1 > 0 ? 5 : 6
+B7 o7 0 V=-2**2
+B8 o8 0 V=-x**2
+B9 o9 0 V=0-2**2
+B10 o10 0 V=2**-1
+B11 o11 0 V=-(2)**2
+B12 o12 0 V=2**3**2
+B13 o13 0 V=1 | 0 & 0
+B14 o14 0 V=1 ^ 1 & 0
+B15 o15 0 V=0 & 1 | 1
+B16 o16 0 V=2 > 1 & 1
+B17 o17 0 V=1 + 1 > 1
+B18 o18 0 V=2^3
+B19 o19 0 V=0^1
+B20 o20 0 V=1^0
+B21 o21 0 V=0.4^0.6
+B22 o22 0 V=2==2
+B23 o23 0 V=2!=3
+B24 o24 0 V=2<>3
+B25 o25 0 V=3>=2
+B26 o26 0 V=-x^2
+B27 o27 0 V=2^3^2
+B28 o28 0 V=int(-2.5)
+B29 o29 0 V=int(2.7)
+B30 o30 0 V=round(2.5)
+B31 o31 0 V=round(-2.5)
+B32 o32 0 V=round(0.5)
+B33 o33 0 V=floor(-0.5)
+B34 o34 0 V=ceil(-0.5)
+B35 o35 0 V=-7%3
+B36 o36 0 V=7%-3
+B37 o37 0 V=5.5%2
+B38 o38 0 V=sgn(0)
+B39 o39 0 V=if(0.5,1,0)
+B40 o40 0 V=buf(0.5000001)
+B41 o41 0 V=!0.5
+B42 o42 0 V=u(0)
+B43 o43 0 V=u(1e-30)
+B44 o44 0 V=abs(-3)
+B45 o45 0 V=(-8)**(1/3)
+B46 o46 0 V=(-2)**3
+B47 o47 0 V=(-2)**2.5
+B48 o48 0 V=pow(-8,1/3)
+B49 o49 0 V=pwr(-8,1/3)
+B50 o50 0 V=pwrs(-8,1/3)
+B51 o51 0 V=(-1)**0.25
+B52 o52 0 V=0**0
+B53 o53 0 V=0**-1
+B54 o54 0 V=sqrt(-4)
+B55 o55 0 V=log(-1)
+B56 o56 0 V=ln(0)
+B57 o57 0 V=1/0
+B58 o58 0 V=!2
+B59 o59 0 V=~0
+B60 o60 0 V=inv(0.6)
+B61 o61 0 V=x&1
+B62 o62 0 V=x|0
+B63 o63 0 V=1e3**0.5
+B64 o64 0 V=5 % 3
+B65 o65 0 V=limit(5,0,3)
+B66 o66 0 V=min(2,3)
+B67 o67 0 V=max(2,3)
+B68 o68 0 V=atan2(1,1)
+B69 o69 0 V=hypot(3,4)
+B70 o70 0 V=log10(100)
+B71 o71 0 V=sinh(1)
+B72 o72 0 V=asinh(1)
+B73 o73 0 V=exp(710)
+B74 o74 0 V=2*-3
+B75 o75 0 V=2--3
+B76 o76 0 V=+-2
+B77 o77 0 V=!(!3)
+B78 o78 0 V=xor(1,1)
+B79 o79 0 V=x>1.5
+B80 o80 0 V=1<2<3
+B81 o81 0 V=2**0.5**2
+B82 o82 0 V=-2^2
+.op
+.meas op m0 find V(o0)
+.meas op m1 find V(o1)
+.meas op m2 find V(o2)
+.meas op m3 find V(o3)
+.meas op m4 find V(o4)
+.meas op m5 find V(o5)
+.meas op m6 find V(o6)
+.meas op m7 find V(o7)
+.meas op m8 find V(o8)
+.meas op m9 find V(o9)
+.meas op m10 find V(o10)
+.meas op m11 find V(o11)
+.meas op m12 find V(o12)
+.meas op m13 find V(o13)
+.meas op m14 find V(o14)
+.meas op m15 find V(o15)
+.meas op m16 find V(o16)
+.meas op m17 find V(o17)
+.meas op m18 find V(o18)
+.meas op m19 find V(o19)
+.meas op m20 find V(o20)
+.meas op m21 find V(o21)
+.meas op m22 find V(o22)
+.meas op m23 find V(o23)
+.meas op m24 find V(o24)
+.meas op m25 find V(o25)
+.meas op m26 find V(o26)
+.meas op m27 find V(o27)
+.meas op m28 find V(o28)
+.meas op m29 find V(o29)
+.meas op m30 find V(o30)
+.meas op m31 find V(o31)
+.meas op m32 find V(o32)
+.meas op m33 find V(o33)
+.meas op m34 find V(o34)
+.meas op m35 find V(o35)
+.meas op m36 find V(o36)
+.meas op m37 find V(o37)
+.meas op m38 find V(o38)
+.meas op m39 find V(o39)
+.meas op m40 find V(o40)
+.meas op m41 find V(o41)
+.meas op m42 find V(o42)
+.meas op m43 find V(o43)
+.meas op m44 find V(o44)
+.meas op m45 find V(o45)
+.meas op m46 find V(o46)
+.meas op m47 find V(o47)
+.meas op m48 find V(o48)
+.meas op m49 find V(o49)
+.meas op m50 find V(o50)
+.meas op m51 find V(o51)
+.meas op m52 find V(o52)
+.meas op m53 find V(o53)
+.meas op m54 find V(o54)
+.meas op m55 find V(o55)
+.meas op m56 find V(o56)
+.meas op m57 find V(o57)
+.meas op m58 find V(o58)
+.meas op m59 find V(o59)
+.meas op m60 find V(o60)
+.meas op m61 find V(o61)
+.meas op m62 find V(o62)
+.meas op m63 find V(o63)
+.meas op m64 find V(o64)
+.meas op m65 find V(o65)
+.meas op m66 find V(o66)
+.meas op m67 find V(o67)
+.meas op m68 find V(o68)
+.meas op m69 find V(o69)
+.meas op m70 find V(o70)
+.meas op m71 find V(o71)
+.meas op m72 find V(o72)
+.meas op m73 find V(o73)
+.meas op m74 find V(o74)
+.meas op m75 find V(o75)
+.meas op m76 find V(o76)
+.meas op m77 find V(o77)
+.meas op m78 find V(o78)
+.meas op m79 find V(o79)
+.meas op m80 find V(o80)
+.meas op m81 find V(o81)
+.meas op m82 find V(o82)
+.end

@@ -1,0 +1,18 @@
+* OQ-X3 SINE/EXP/SFFM defaults
+.options numdgt=16 measdgt=15 plotwinsize=0
+V1 a 0 SINE(0 1)
+V2 b 0 SINE(0 1 1k 0.5m 0 0 2)
+V3 c 0 SIN(1 1 1k 0 0 90)
+V4 d 0 EXP(0 1)
+V5 e 0 EXP(0 1 1m)
+V6 f 0 SFFM(0 1 1k 2 100)
+V7 g 0 SINE(0 1 1k 0 1k)
+R1 a 0 1
+R2 b 0 1
+R3 c 0 1
+R4 d 0 1
+R5 e 0 1
+R6 f 0 1
+R7 g 0 1
+.tran 0 5m 0 1u
+.end

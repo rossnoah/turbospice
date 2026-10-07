@@ -1,0 +1,28 @@
+[package]
+name = "turbo-spice-app"
+version = "0.1.0"
+description = "turbo-spice desktop app"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+# The app is its own workspace root so it can build independently of the
+# engine workspace while still depending on engine crates by path.
+[workspace]
+
+[lib]
+name = "turbo_spice_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+num-complex = "0.4"
+tspice-wave = { path = "../../crates/tspice-wave" }
+
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,21 @@
+* OQ-L11 legal node-name characters
+V1 a-b 0 1
+R1 a-b 0 1
+V2 a+b 0 2
+R2 a+b 0 1
+V3 a/b 0 3
+R3 a/b 0 1
+V4 a.b 0 4
+R4 a.b 0 1
+V5 a:b 0 5
+R5 a:b 0 1
+V6 a#b 0 6
+R6 a#b 0 1
+V7 a%b 0 7
+R7 a%b 0 1
+V8 Ω1 0 8
+R8 Ω1 0 1
+V9 ä 0 9
+R9 Ä 0 1
+.op
+.end

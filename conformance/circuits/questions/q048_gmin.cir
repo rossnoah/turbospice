@@ -1,0 +1,11 @@
+* OQ-A2 gmin across reverse-biased diode in op and tran
+.options numdgt=16 measdgt=15
+V1 a 0 -10
+R1 a b 1
+D1 b 0 DD
+.model DD D(Is=1e-20)
+V2 c 0 -10
+R2 c 0 1G
+.op
+.meas op id find I(D1)
+.end

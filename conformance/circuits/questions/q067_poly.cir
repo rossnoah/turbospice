@@ -1,0 +1,22 @@
+* OQ-X7 POLY(2) coefficient order, table= extrapolation (E with V= is an error: "Expected 2 node names here.")
+.options numdgt=16 measdgt=15
+V1 x 0 2
+V2 y 0 3
+E1 o1 0 POLY(2) x 0 y 0 1 10 100 1000 10000 100000
+E2 o2 0 x 0 table=(0,0,1,10,2,15)
+V3 z 0 5
+E3 o3 0 z 0 table=(0,0,1,10,2,15)
+B4 o4 0 V=table(V(z),0,0,1,10,2,15)
+B5 o5 0 V=table(-1,0,0,1,10,2,15)
+E6 o6 0 value={V(x)*V(y)}
+G8 0 o8 value={V(x)}
+R8 o8 0 1
+.op
+.meas op m1 find V(o1)
+.meas op m2 find V(o2)
+.meas op m3 find V(o3)
+.meas op m4 find V(o4)
+.meas op m5 find V(o5)
+.meas op m6 find V(o6)
+.meas op m8 find V(o8)
+.end

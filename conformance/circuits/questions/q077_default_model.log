@@ -1,0 +1,6 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_94405_25247/q077_default_model.cir
+Start Time: Wed Oct  7 04:00:58 2026
+C:\work\job_94405_25247\q077_default_model.cir(4): Undefined model "nomodel".
+D1 b 0 nomodel
+       ^^^^^^^

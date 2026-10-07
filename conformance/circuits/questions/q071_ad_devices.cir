@@ -1,0 +1,13 @@
+* OQ-X11/X3 A-device defaults: AND gate with input tied to pin 8? DFLOP; SCHMITT
+.options numdgt=16 measdgt=15
+V1 i1 0 PULSE(0 1 1u 1n 1n 2u 4u)
+V2 i2 0 1
+A1 i1 i2 0 0 0 0 o1 0 AND
+A2 i1 0 0 0 0 0 o2 0 BUF
+A3 i1 0 0 0 0 0 o3 0 SCHMITT
+.tran 0 8u
+.meas tran h1 find V(o1) at=2u
+.meas tran l1 find V(o1) at=4u
+.meas tran h2 find V(o2) at=2u
+.meas tran h3 find V(o3) at=2u
+.end

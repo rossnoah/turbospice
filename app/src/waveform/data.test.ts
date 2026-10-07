@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import type { WaveDataset } from "../model/wave";
+import { cursorDiffs } from "./CursorReadout";
+import { SeriesCache, dB, defaultTraces, interpAt, nearestIndex, phaseDeg, resolveTrace, runLabel, seriesRangeIn } from "./data";
+
+describe("complex conversions", () => {
+  it("dB and phase", () => {
+    expect(dB(1, 0)).toBeCloseTo(0);
+    expect(dB(0.1, 0)).toBeCloseTo(-20);
+    expect(dB(Math.SQRT1_2, Math.SQRT1_2)).toBeCloseTo(0);
+    expect(phaseDeg(0, -1)).toBeCloseTo(-90);
+    expect(phaseDeg(1, 1)).toBeCloseTo(45);
+    expect(phaseDeg(-1, 0)).toBeCloseTo(180);
+  });
+});
+
+describe("cursor interpolation", () => {
+  const x = new Float64Array([0, 1, 2, 4]);
+  const y = new Float64Array([0, 10, 20, 0]);
+  it("interpolates linearly and clamps", () => {
+    expect(interpAt(x, y, 0.5, false)).toBe(5);
+    expect(interpAt(x, y, 3, false)).toBe(10);
+    expect(interpAt(x, y, -1, false)).toBe(0);
+    expect(interpAt(x, y, 9, false)).toBe(0);
+    expect(interpAt(x, y, 2, false)).toBe(20);
+  });
+  it("interpolates in log x", () => {
+    const fx = new Float64Array([10, 1000]);
+    const fy = new Float64Array([0, -40]);
+    expect(interpAt(fx, fy, 100, true)).toBeCloseTo(-20);
+    expect(interpAt(fx, fy, 100, false)).toBeCloseTo((-40 * 90) / 990);
+  });
+  it("nearest index", () => {
+    expect(nearestIndex(x, 2.9)).toBe(2);
+    expect(nearestIndex(x, 3.1)).toBe(3);
+  });
+});
+
+function ds(): WaveDataset {
+  const t = new Float64Array([0, 1, 2, 3]);
+  return {
+    title: "",
+    analysis: "dc",
+    complex: false,
+    logX: false,
+    variables: [
+      { name: "v1", kind: "voltage" },
+      { name: "V(in)", kind: "voltage" },
+      { name: "V(n001)", kind: "voltage" },
+      { name: "I(R1)", kind: "device_current" },
+    ],
+    runs: [{ params: [], points: 4, re: [t.slice().reverse(), new Float64Array([3, 2, 1, 0]), new Float64Array([0, 5, 1, 2]), new Float64Array(4)] }],
+    meta: {},
+  };
+}
+
+describe("dataset helpers", () => {
+  it("resolves names case-insensitively and bare nodes", () => {
+    const d = ds();
+    expect(resolveTrace(d, "v(N001)")).toBe(2);
+    expect(resolveTrace(d, "n001")).toBe(2);
+    expect(resolveTrace(d, "V(x)")).toBeNull();
+    expect(resolveTrace(d, "v1")).toBeNull(); // the axis is not a trace
+  });
+  it("default trace skips input nodes", () => {
+    expect(defaultTraces(ds())).toEqual(["V(n001)"]);
+  });
+  it("reverses descending sweeps", () => {
+    const c = new SeriesCache(ds());
+    const s = c.get(0, 1, "re");
+    expect(Array.from(s.x)).toEqual([0, 1, 2, 3]);
+    expect(Array.from(s.y)).toEqual([0, 1, 2, 3]);
+    expect(seriesRangeIn(c.get(0, 2, "re"), 0.5, 2.5)).toEqual([1, 5]);
+  });
+  it("run labels", () => {
+    expect(runLabel([["r", 2000]], 0)).toBe("r=2k");
+    expect(runLabel([], 2)).toBe("Run 3");
+  });
+});
+
+describe("cursor diffs", () => {
+  it("computes Δx, 1/Δx, Δy and slope", () => {
+    const a = { index: 0 as const, traceName: "V(out)", color: 0, x: 1e-3, xUnit: "s", values: [{ label: "y", value: 1, unit: "V" }], runLabel: null };
+    const b = { ...a, index: 1 as const, x: 3e-3, values: [{ label: "y", value: 2, unit: "V" }] };
+    const d = Object.fromEntries(cursorDiffs(a, b).map((r) => [r.label, r.text]));
+    expect(d["Δx"]).toBe("2ms");
+    expect(d["1/Δx"]).toBe("500Hz");
+    expect(d["Δy"]).toBe("1V");
+    expect(d["Slope"]).toBe("500V/s");
+  });
+});

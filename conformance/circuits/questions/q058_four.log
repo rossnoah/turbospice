@@ -1,0 +1,34 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_38667_4095/q058_four.cir
+Start Time: Wed Oct  7 04:10:44 2026
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.OP point found by inspection.
+.OP point found by inspection.
+Total elapsed time: 0.080 seconds.
+Total iterations: 6034
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_38667_4095/q058_four.cir
+
+Fourier components of V(b)
+N-Period=1
+DC component:-4.24185e-12
+
+Harmonic	Frequency	 Fourier 	Normalized	 Phase  	Normalized
+ Number 	  [Hz]   	Component	 Component	[degree]	Phase [deg]
+    1   	 1.000e+03	 1.000e+00	 1.000e+00	   90.00°	    0.00°
+    2   	 2.000e+03	 4.399e-10	 4.399e-10	   90.97°	    0.97°
+    3   	 3.000e+03	 1.000e-01	 1.000e-01	   90.00°	    0.00°
+    4   	 4.000e+03	 8.795e-10	 8.795e-10	   90.28°	    0.28°
+    5   	 5.000e+03	 1.326e-10	 1.326e-10	  -47.58°	 -137.58°
+    6   	 6.000e+03	 1.319e-09	 1.319e-09	   89.96°	   -0.04°
+    7   	 7.000e+03	 3.262e-09	 3.262e-09	   84.57°	   -5.43°
+    8   	 8.000e+03	 1.758e-09	 1.758e-09	   89.73°	   -0.27°
+    9   	 9.000e+03	 4.567e-10	 4.567e-10	 -162.28°	 -252.28°
+Partial Harmonic Distortion: 9.999732%
+Total Harmonic Distortion:   9.999732%
+

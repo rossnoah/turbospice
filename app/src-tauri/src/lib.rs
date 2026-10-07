@@ -1,0 +1,243 @@
+//! Thin Tauri glue. Every command here is a stand-in for a future
+//! `tspice-session` call; the TypeScript side reaches them only through
+//! `app/src/bridge/tauri.ts`.
+
+mod symbols;
+mod temp_raw;
+mod wave;
+
+use serde::Serialize;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
+use std::time::Instant;
+use tauri::State;
+use tauri::ipc::Response;
+
+#[derive(Default)]
+struct AppState {
+    symbols: Mutex<symbols::SymbolIndex>,
+    sim: Mutex<Option<Child>>,
+}
+
+#[tauri::command]
+fn read_file(path: String) -> Result<Response, String> {
+    std::fs::read(&path)
+        .map(Response::new)
+        .map_err(|e| format!("{path}: {e}"))
+}
+
+#[tauri::command]
+fn write_file(path: String, data: Vec<u8>) -> Result<(), String> {
+    std::fs::write(&path, data).map_err(|e| format!("{path}: {e}"))
+}
+
+#[tauri::command]
+fn file_exists(path: String) -> bool {
+    Path::new(&path).exists()
+}
+
+#[derive(Serialize)]
+struct DefaultPaths {
+    home: Option<String>,
+    symbol_dirs: Vec<String>,
+    platform: &'static str,
+    /// Debug builds only: a local LTspice oracle wrapper found next to the
+    /// source tree (`re/scripts/ltspice-run`), for the dev edit→run loop.
+    dev_simulator: Option<String>,
+}
+
+/// Debug builds: walk up from the crate dir looking for the dirty-room `re/`
+/// tree (present only on dev machines) to suggest local tools and symbols.
+fn dev_tree() -> Option<PathBuf> {
+    if !cfg!(debug_assertions) {
+        return None;
+    }
+    let mut dir = Some(PathBuf::from(env!("CARGO_MANIFEST_DIR")));
+    while let Some(d) = dir {
+        if d.join("re/runtime").is_dir() && d.join("re/scripts/ltspice-run").is_file() {
+            return Some(d);
+        }
+        dir = d.parent().map(Path::to_path_buf);
+    }
+    None
+}
+
+#[tauri::command]
+fn default_paths() -> DefaultPaths {
+    let home = std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .map(PathBuf::from);
+    let mut cands: Vec<PathBuf> = Vec::new();
+    if let Some(h) = &home {
+        cands.push(h.join("Library/Application Support/LTspice/lib/sym"));
+        cands.push(h.join("Documents/LTspice/lib/sym"));
+        cands.push(h.join("AppData/Local/LTspice/lib/sym"));
+    }
+    if let Some(l) = std::env::var_os("LOCALAPPDATA") {
+        cands.push(PathBuf::from(l).join("LTspice/lib/sym"));
+    }
+    let dev = dev_tree();
+    if let Some(d) = &dev {
+        cands.push(d.join("re/extract/lib/lib/sym"));
+    }
+    DefaultPaths {
+        home: home.map(|h| h.to_string_lossy().into_owned()),
+        symbol_dirs: cands
+            .into_iter()
+            .filter(|p| p.is_dir())
+            .map(|p| p.to_string_lossy().into_owned())
+            .collect(),
+        platform: std::env::consts::OS,
+        dev_simulator: dev.map(|d| {
+            d.join("re/scripts/ltspice-run")
+                .to_string_lossy()
+                .into_owned()
+        }),
+    }
+}
+
+#[derive(Serialize)]
+struct ResolvedSymbol {
+    path: String,
+}
+
+/// Resolve an LTspice symbol name (e.g. `OpAmps\\LT1001`) to an `.asy` path.
+#[tauri::command]
+fn symbol_resolve(
+    state: State<'_, AppState>,
+    name: String,
+    schematic_dir: Option<String>,
+    search_paths: Vec<String>,
+) -> Option<ResolvedSymbol> {
+    let mut idx = state.symbols.lock().ok()?;
+    idx.resolve(&name, schematic_dir.as_deref(), &search_paths)
+        .map(|p| ResolvedSymbol {
+            path: p.to_string_lossy().into_owned(),
+        })
+}
+
+/// Open a waveform file and return it as a TSWV binary buffer.
+#[tauri::command]
+async fn wave_open(path: String) -> Result<Response, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        // TEMPORARY: replace with tspice_wave's reader when it lands.
+        let ds = temp_raw::read_raw_file(Path::new(&path)).map_err(|e| e.to_string())?;
+        Ok(Response::new(wave::encode(&ds)))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SimResult {
+    ok: bool,
+    exit_code: Option<i32>,
+    stdout: String,
+    stderr: String,
+    raw_path: Option<String>,
+    op_raw_path: Option<String>,
+    log_path: Option<String>,
+    log: Option<String>,
+    elapsed_ms: u128,
+}
+
+fn existing(p: PathBuf) -> Option<String> {
+    p.exists().then(|| p.to_string_lossy().into_owned())
+}
+
+/// Run a simulation by shelling out to an external simulator command.
+/// TEMPORARY until tspice-sim/tspice-session provide in-process jobs.
+#[tauri::command]
+async fn run_simulation(
+    state: State<'_, AppState>,
+    path: String,
+    command: String,
+    args: Vec<String>,
+) -> Result<SimResult, String> {
+    if command.trim().is_empty() {
+        return Err("No simulator command configured (Settings → Simulator).".into());
+    }
+    let input = PathBuf::from(&path);
+    let raw = input.with_extension("raw");
+    let started = Instant::now();
+    // Remove stale results so we never show a previous run's data.
+    let _ = std::fs::remove_file(&raw);
+    let child = Command::new(&command)
+        .args(&args)
+        .arg(&path)
+        .current_dir(input.parent().unwrap_or(Path::new(".")))
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("failed to start {command}: {e}"))?;
+    let pid = child.id();
+    *state.sim.lock().map_err(|e| e.to_string())? = Some(child);
+
+    // Wait without holding the lock so `stop_simulation` can kill it.
+    let output = loop {
+        {
+            let mut guard = state.sim.lock().map_err(|e| e.to_string())?;
+            match guard.as_mut() {
+                Some(c) if c.id() == pid => {
+                    if let Ok(Some(_)) = c.try_wait() {
+                        let c = guard.take().unwrap();
+                        break c.wait_with_output().map_err(|e| e.to_string())?;
+                    }
+                }
+                _ => return Err("simulation stopped".into()),
+            }
+        }
+        tauri::async_runtime::spawn_blocking(|| {
+            std::thread::sleep(std::time::Duration::from_millis(50))
+        })
+        .await
+        .ok();
+    };
+    let log_path = input.with_extension("log");
+    let log = std::fs::read(&log_path)
+        .ok()
+        .map(|b| temp_raw::decode_log(&b));
+    Ok(SimResult {
+        ok: output.status.success() && raw.exists(),
+        exit_code: output.status.code(),
+        stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
+        stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+        raw_path: existing(raw),
+        op_raw_path: existing(input.with_extension("op.raw")),
+        log_path: existing(log_path),
+        log,
+        elapsed_ms: started.elapsed().as_millis(),
+    })
+}
+
+#[tauri::command]
+fn stop_simulation(state: State<'_, AppState>) -> bool {
+    if let Ok(mut g) = state.sim.lock()
+        && let Some(mut c) = g.take()
+    {
+        let _ = c.kill();
+        return true;
+    }
+    false
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .manage(AppState::default())
+        .invoke_handler(tauri::generate_handler![
+            read_file,
+            write_file,
+            file_exists,
+            default_paths,
+            symbol_resolve,
+            wave_open,
+            run_simulation,
+            stop_simulation
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}

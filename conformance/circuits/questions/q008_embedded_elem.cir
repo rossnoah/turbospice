@@ -1,0 +1,58 @@
+* OQ-L8/L9 embedded multiplier / tails as element value (accepted forms)
+.options numdgt=16
+I0 0 o0 1k5
+R0 o0 0 1
+I1 0 o1 4u7
+R1 o1 0 1
+I2 0 o2 2Meg2
+R2 o2 0 1
+I3 0 o3 1m5
+R3 o3 0 1
+I4 0 o4 1mil5
+R4 o4 0 1
+I5 0 o5 1.2k3
+R5 o5 0 1
+I6 0 o6 1k05
+R6 o6 0 1
+I7 0 o7 10_
+R7 o7 0 1
+I8 0 o8 10Ω
+R8 o8 0 1
+I9 0 o9 10°
+R9 o9 0 1
+I10 0 o10 10V2
+R10 o10 0 1
+I11 0 o11 1e3x
+R11 o11 0 1
+I12 0 o12 2e
+R12 o12 0 1
+I13 0 o13 1kΩ
+R13 o13 0 1
+I14 0 o14 1e
+R14 o14 0 1
+I15 0 o15 1E5
+R15 o15 0 1
+I16 0 o16 1.5e-3k
+R16 o16 0 1
+I17 0 o17 1meg5
+R17 o17 0 1
+.op
+.meas op m0 find V(o0)  ; 1k5
+.meas op m1 find V(o1)  ; 4u7
+.meas op m2 find V(o2)  ; 2Meg2
+.meas op m3 find V(o3)  ; 1m5
+.meas op m4 find V(o4)  ; 1mil5
+.meas op m5 find V(o5)  ; 1.2k3
+.meas op m6 find V(o6)  ; 1k05
+.meas op m7 find V(o7)  ; 10_
+.meas op m8 find V(o8)  ; 10Ω
+.meas op m9 find V(o9)  ; 10°
+.meas op m10 find V(o10)  ; 10V2
+.meas op m11 find V(o11)  ; 1e3x
+.meas op m12 find V(o12)  ; 2e
+.meas op m13 find V(o13)  ; 1kΩ
+.meas op m14 find V(o14)  ; 1e
+.meas op m15 find V(o15)  ; 1E5
+.meas op m16 find V(o16)  ; 1.5e-3k
+.meas op m17 find V(o17)  ; 1meg5
+.end

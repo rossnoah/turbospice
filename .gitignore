@@ -16,3 +16,5 @@ node_modules/
 app/dist/
 app/src-tauri/target/
 conformance/work/
+.claude/worktrees/
+scratch/

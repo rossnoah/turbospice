@@ -1,0 +1,67 @@
+import { Store } from "../util/store";
+
+export type ThemePref = "dark" | "light" | "system";
+export type KeymapPresetId = "default" | "classic";
+
+export interface KeyOverride {
+  context: string;
+  command: string;
+  /** Replacement key list; empty = unbound. */
+  keys: string[];
+}
+
+export interface Settings {
+  theme: ThemePref;
+  simulator: { command: string; args: string[] };
+  /** Symbol library roots (searched in order after the schematic's folder). */
+  symbolPaths: string[];
+  keymapPreset: KeymapPresetId;
+  keyOverrides: KeyOverride[];
+  recentFiles: string[];
+  showGrid: boolean;
+  showToolbar: boolean;
+  showStatusBar: boolean;
+}
+
+const KEY = "tspice.settings.v1";
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: "dark",
+  simulator: { command: "", args: [] },
+  symbolPaths: [],
+  keymapPreset: "default",
+  keyOverrides: [],
+  recentFiles: [],
+  showGrid: true,
+  showToolbar: true,
+  showStatusBar: true,
+};
+
+function load(): Settings {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) };
+  } catch {
+    /* ignore corrupt settings */
+  }
+  return { ...DEFAULT_SETTINGS };
+}
+
+export const settings = new Store<Settings>(typeof localStorage !== "undefined" ? load() : { ...DEFAULT_SETTINGS });
+
+settings.subscribe(() => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(settings.get()));
+  } catch {
+    /* storage unavailable */
+  }
+});
+
+export function updateSettings(patch: Partial<Settings>): void {
+  settings.set({ ...settings.get(), ...patch });
+}
+
+export function addRecentFile(path: string): void {
+  const list = [path, ...settings.get().recentFiles.filter((p) => p !== path)].slice(0, 12);
+  updateSettings({ recentFiles: list });
+}

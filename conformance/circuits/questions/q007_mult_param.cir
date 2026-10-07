@@ -1,0 +1,97 @@
+* OQ-L7 literals in .param
+.options numdgt=16
+.param p0=1a
+B0 o0 0 V=p0
+.param p1=1atto
+B1 o1 0 V=p1
+.param p2=1x
+B2 o2 0 V=p2
+.param p3=1mil
+B3 o3 0 V=p3
+.param p4=1mils
+B4 o4 0 V=p4
+.param p5=1milli
+B5 o5 0 V=p5
+.param p6=1min
+B6 o6 0 V=p6
+.param p7=1mega
+B7 o7 0 V=p7
+.param p8=1megohm
+B8 o8 0 V=p8
+.param p9=1MEGHz
+B9 o9 0 V=p9
+.param p10=1Mohm
+B10 o10 0 V=p10
+.param p11=1g
+B11 o11 0 V=p11
+.param p12=1t
+B12 o12 0 V=p12
+.param p13=1ff
+B13 o13 0 V=p13
+.param p14=1uF
+B14 o14 0 V=p14
+.param p15=1µ
+B15 o15 0 V=p15
+.param p16=1μ
+B16 o16 0 V=p16
+.param p17=1e3k
+B17 o17 0 V=p17
+.param p18=1e-3meg
+B18 o18 0 V=p18
+.param p19=.5
+B19 o19 0 V=p19
+.param p20=5.
+B20 o20 0 V=p20
+.param p21=+5
+B21 o21 0 V=p21
+.param p22=1f
+B22 o22 0 V=p22
+.param p23=1p
+B23 o23 0 V=p23
+.param p24=1n
+B24 o24 0 V=p24
+.param p25=1u
+B25 o25 0 V=p25
+.param p26=1m
+B26 o26 0 V=p26
+.param p27=1k
+B27 o27 0 V=p27
+.param p28=1Meg
+B28 o28 0 V=p28
+.param p29=1G
+B29 o29 0 V=p29
+.param p30=1T
+B30 o30 0 V=p30
+.op
+.meas op m0 find V(o0)  ; 1a
+.meas op m1 find V(o1)  ; 1atto
+.meas op m2 find V(o2)  ; 1x
+.meas op m3 find V(o3)  ; 1mil
+.meas op m4 find V(o4)  ; 1mils
+.meas op m5 find V(o5)  ; 1milli
+.meas op m6 find V(o6)  ; 1min
+.meas op m7 find V(o7)  ; 1mega
+.meas op m8 find V(o8)  ; 1megohm
+.meas op m9 find V(o9)  ; 1MEGHz
+.meas op m10 find V(o10)  ; 1Mohm
+.meas op m11 find V(o11)  ; 1g
+.meas op m12 find V(o12)  ; 1t
+.meas op m13 find V(o13)  ; 1ff
+.meas op m14 find V(o14)  ; 1uF
+.meas op m15 find V(o15)  ; 1µ
+.meas op m16 find V(o16)  ; 1μ
+.meas op m17 find V(o17)  ; 1e3k
+.meas op m18 find V(o18)  ; 1e-3meg
+.meas op m19 find V(o19)  ; .5
+.meas op m20 find V(o20)  ; 5.
+.meas op m21 find V(o21)  ; +5
+.meas op m22 find V(o22)  ; 1f
+.meas op m23 find V(o23)  ; 1p
+.meas op m24 find V(o24)  ; 1n
+.meas op m25 find V(o25)  ; 1u
+.meas op m26 find V(o26)  ; 1m
+.meas op m27 find V(o27)  ; 1k
+.meas op m28 find V(o28)  ; 1Meg
+.meas op m29 find V(o29)  ; 1G
+.meas op m30 find V(o30)  ; 1T
+.end

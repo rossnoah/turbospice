@@ -1,0 +1,13 @@
+* Current-source PULSE and SINE into parallel RC loads
+* tspice: tier=tolerance
+I1 0 a PULSE(0 1m 5u 1u 1u 20u 50u)
+R1 a 0 1k
+C1 a 0 2n
+I2 0 b SINE(0 0.5m 25k)
+R2 b 0 2k
+C2 b 0 1n
+.tran 0 200u 0 0.25u
+.options numdgt=16 plotwinsize=0
+.meas TRAN va MAX V(a)
+.meas TRAN vb PP V(b)
+.end

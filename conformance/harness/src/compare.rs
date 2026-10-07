@@ -1,0 +1,450 @@
+//! Comparison metrics: point values, waveforms, edges, `.meas`, `.four`.
+
+use crate::corpus::{CaseMeta, Limits};
+use num_complex::Complex64;
+use serde::{Deserialize, Serialize};
+use tspice_wave::dataset::Dataset;
+use tspice_wave::interp::{self, Edge};
+
+/// One compared quantity.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Check {
+    /// `op`, `wave`, `edge`, `meas`, `four`, `struct`.
+    pub kind: String,
+    /// What was compared (`V(out)`, `vmax`, `run 2 V(out)`, ...).
+    pub name: String,
+    pub pass: bool,
+    /// Headline error (relative/normalised, see `detail`).
+    pub error: f64,
+    /// Limit it was judged against.
+    pub limit: f64,
+    pub detail: String,
+}
+
+fn check(kind: &str, name: String, error: f64, limit: f64, detail: String) -> Check {
+    Check {
+        kind: kind.into(),
+        name,
+        pass: error <= limit && error.is_finite(),
+        error,
+        limit,
+        detail,
+    }
+}
+
+fn fail(kind: &str, name: String, detail: String) -> Check {
+    Check {
+        kind: kind.into(),
+        name,
+        pass: false,
+        error: f64::INFINITY,
+        limit: 0.0,
+        detail,
+    }
+}
+
+fn find_var(ds: &Dataset, name: &str) -> Option<usize> {
+    ds.var_index(name)
+}
+
+/// Relative error with an absolute floor: |a-b| / (|b| + abstol/reltol).
+fn rel_err(ours: Complex64, golden: Complex64, l: &Limits) -> f64 {
+    let floor = if l.reltol > 0.0 {
+        l.abstol / l.reltol
+    } else {
+        l.abstol
+    };
+    (ours - golden).norm() / (golden.norm() + floor)
+}
+
+/// Compare datasets that hold one point per run (`.op`, `.tf`, stepped `.op`).
+pub fn compare_points(kind: &str, ours: &Dataset, golden: &Dataset, l: &Limits) -> Vec<Check> {
+    let mut out = Vec::new();
+    if ours.runs.len() != golden.runs.len() {
+        out.push(fail(
+            "struct",
+            format!("{kind} runs"),
+            format!("{} runs vs LTspice {}", ours.runs.len(), golden.runs.len()),
+        ));
+        return out;
+    }
+    for (gi, gv) in golden.variables.iter().enumerate() {
+        let Some(oi) = find_var(ours, &gv.name) else {
+            out.push(fail(
+                "struct",
+                gv.name.clone(),
+                format!("{kind}: variable missing"),
+            ));
+            continue;
+        };
+        for (r, (gr, or)) in golden.runs.iter().zip(&ours.runs).enumerate() {
+            if gr.is_empty() || or.is_empty() {
+                continue;
+            }
+            let g = gr.columns.get(gi, 0);
+            let o = or.columns.get(oi, 0);
+            let name = if golden.runs.len() > 1 {
+                format!("run {} {}", r + 1, gv.name)
+            } else {
+                gv.name.clone()
+            };
+            out.push(check(
+                kind,
+                name,
+                rel_err(o, g, l),
+                l.reltol,
+                format!("ours {o} vs LTspice {g}"),
+            ));
+        }
+    }
+    out
+}
+
+/// Waveform comparison metrics for one signal in one run.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WaveMetrics {
+    pub points: usize,
+    /// max |ours - golden| / scale
+    pub max_err: f64,
+    /// rms(ours - golden) / scale
+    pub nrms: f64,
+    /// max |golden| over the run
+    pub scale: f64,
+}
+
+/// Interpolate `ours` onto the golden axis (inside the common span) and measure.
+pub fn wave_metrics(
+    gx: &[f64],
+    gy: &[Complex64],
+    ox: &[f64],
+    oy: &[Complex64],
+) -> Option<WaveMetrics> {
+    if gx.len() < 2 || ox.len() < 2 {
+        return None;
+    }
+    let (olo, ohi) = (ox[0].min(ox[ox.len() - 1]), ox[0].max(ox[ox.len() - 1]));
+    let ore: Vec<f64> = oy.iter().map(|z| z.re).collect();
+    let oim: Vec<f64> = oy.iter().map(|z| z.im).collect();
+    let mut se = 0.0;
+    let mut me: f64 = 0.0;
+    let mut n = 0;
+    for (x, g) in gx.iter().zip(gy) {
+        if *x < olo || *x > ohi {
+            continue;
+        }
+        let o = Complex64::new(interp::interp(ox, &ore, *x), interp::interp(ox, &oim, *x));
+        let e = (o - g).norm();
+        se += e * e;
+        me = me.max(e);
+        n += 1;
+    }
+    if n == 0 {
+        return None;
+    }
+    let scale = gy.iter().map(|z| z.norm()).fold(0.0, f64::max).max(1e-30);
+    Some(WaveMetrics {
+        points: n,
+        max_err: me / scale,
+        nrms: (se / n as f64).sqrt() / scale,
+        scale,
+    })
+}
+
+/// Edge timing between golden and ours at `level`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EdgeMetrics {
+    pub level: f64,
+    pub golden_edges: usize,
+    pub our_edges: usize,
+    /// max |t_ours - t_golden| over matched edges / axis span
+    pub max_dt: f64,
+    pub mean_dt: f64,
+}
+
+pub fn edge_metrics(
+    gx: &[f64],
+    gy: &[f64],
+    ox: &[f64],
+    oy: &[f64],
+    level: Option<f64>,
+) -> Option<EdgeMetrics> {
+    if gx.len() < 2 || ox.len() < 2 {
+        return None;
+    }
+    let level = match level {
+        Some(l) if l.is_finite() => l,
+        _ => {
+            let (mn, mx) = gy.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |a, &v| {
+                (a.0.min(v), a.1.max(v))
+            });
+            0.5 * (mn + mx)
+        }
+    };
+    let ge = interp::crossings(gx, gy, level);
+    let oe = interp::crossings(ox, oy, level);
+    let span = (gx[gx.len() - 1] - gx[0]).abs().max(1e-300);
+    // match edges in order, by direction
+    let mut dts = Vec::new();
+    for dir in [Edge::Rise, Edge::Fall] {
+        let g: Vec<f64> = ge.iter().filter(|e| e.1 == dir).map(|e| e.0).collect();
+        let o: Vec<f64> = oe.iter().filter(|e| e.1 == dir).map(|e| e.0).collect();
+        for (a, b) in g.iter().zip(&o) {
+            dts.push((a - b).abs() / span);
+        }
+    }
+    let max_dt = dts.iter().copied().fold(0.0, f64::max);
+    let mean_dt = if dts.is_empty() {
+        0.0
+    } else {
+        dts.iter().sum::<f64>() / dts.len() as f64
+    };
+    Some(EdgeMetrics {
+        level,
+        golden_edges: ge.len(),
+        our_edges: oe.len(),
+        max_dt,
+        mean_dt,
+    })
+}
+
+/// Compare multi-point datasets (transient, AC, DC, noise) signal by signal.
+pub fn compare_waves(ours: &Dataset, golden: &Dataset, meta: &CaseMeta) -> Vec<Check> {
+    let l = &meta.limits;
+    let mut out = Vec::new();
+    if ours.runs.len() != golden.runs.len() {
+        out.push(fail(
+            "struct",
+            "runs".into(),
+            format!("{} runs vs LTspice {}", ours.runs.len(), golden.runs.len()),
+        ));
+        return out;
+    }
+    let switching = meta.edge_level.is_some();
+    for (gi, gv) in golden.variables.iter().enumerate().skip(1) {
+        if !meta.signals.is_empty()
+            && !meta
+                .signals
+                .iter()
+                .any(|s| s.eq_ignore_ascii_case(&gv.name))
+        {
+            continue;
+        }
+        let Some(oi) = find_var(ours, &gv.name) else {
+            out.push(fail("struct", gv.name.clone(), "variable missing".into()));
+            continue;
+        };
+        let edges_here = switching
+            && (meta.edge_signals.is_empty()
+                || meta
+                    .edge_signals
+                    .iter()
+                    .any(|s| s.eq_ignore_ascii_case(&gv.name)));
+        for (r, (gr, or)) in golden.runs.iter().zip(&ours.runs).enumerate() {
+            let name = if golden.runs.len() > 1 {
+                format!("run {} {}", r + 1, gv.name)
+            } else {
+                gv.name.clone()
+            };
+            let (gx, ox) = (gr.axis(), or.axis());
+            let (gy, oy) = (gr.columns.complex(gi), or.columns.complex(oi));
+            let Some(m) = wave_metrics(&gx, &gy, &ox, &oy) else {
+                out.push(fail("wave", name, "no overlapping data".into()));
+                continue;
+            };
+            let detail = format!(
+                "nrms {:.3e}, max {:.3e} (scale {:.4e}, {} pts)",
+                m.nrms, m.max_err, m.scale, m.points
+            );
+            out.push(check(
+                "wave",
+                format!("{name} nrms"),
+                m.nrms,
+                l.nrms,
+                detail.clone(),
+            ));
+            if !edges_here {
+                out.push(check(
+                    "wave",
+                    format!("{name} max"),
+                    m.max_err,
+                    l.maxerr,
+                    detail,
+                ));
+            } else if let Some(e) = edge_metrics(
+                &gx,
+                &gr.columns.real(gi),
+                &ox,
+                &or.columns.real(oi),
+                meta.edge_level,
+            ) {
+                let d = format!(
+                    "{} edges vs LTspice {} at level {}; max dt {:.3e}, mean {:.3e} of span",
+                    e.our_edges, e.golden_edges, e.level, e.max_dt, e.mean_dt
+                );
+                if e.our_edges != e.golden_edges {
+                    out.push(fail("edge", name, d));
+                } else {
+                    out.push(check("edge", name, e.max_dt, l.edge_tol, d));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Compare our `.meas` results with LTspice's `.db` rows.
+pub fn compare_meas(
+    ours: &[Vec<tspice_wave::meas::MeasResult>],
+    golden_rows: &[tspice_wave::meas::db::DbResult],
+    l: &Limits,
+) -> Vec<Check> {
+    let mut out = Vec::new();
+    for row in golden_rows {
+        let label = if row.step > 1 || ours.len() > 1 {
+            format!("{} step {}", row.name, row.step)
+        } else {
+            row.name.clone()
+        };
+        let Some(r) = ours
+            .get(row.step as usize - 1)
+            .and_then(|v| v.iter().find(|r| r.name == row.name))
+        else {
+            out.push(fail("meas", label, "measurement missing".into()));
+            continue;
+        };
+        if r.success != row.success {
+            out.push(fail(
+                "meas",
+                label,
+                format!(
+                    "success {} vs LTspice {} ({})",
+                    r.success,
+                    row.success,
+                    r.error.clone().unwrap_or_default()
+                ),
+            ));
+            continue;
+        }
+        if !row.success {
+            out.push(check("meas", label, 0.0, l.reltol, "both failed".into()));
+            continue;
+        }
+        let (g, o) = if row.mtype == 3 {
+            (
+                Complex64::new(row.at.unwrap_or(0.0), 0.0),
+                Complex64::new(r.at.unwrap_or(f64::NAN), 0.0),
+            )
+        } else {
+            (
+                Complex64::new(
+                    row.re.unwrap_or(0.0),
+                    if row.complex {
+                        row.im.unwrap_or(0.0)
+                    } else {
+                        0.0
+                    },
+                ),
+                r.value
+                    .map(|v| {
+                        if row.complex {
+                            v
+                        } else {
+                            Complex64::new(v.re, 0.0)
+                        }
+                    })
+                    .unwrap_or(Complex64::new(f64::NAN, 0.0)),
+            )
+        };
+        out.push(check(
+            "meas",
+            label,
+            rel_err(o, g, l),
+            l.reltol,
+            format!("ours {o} vs LTspice {g}"),
+        ));
+    }
+    out
+}
+
+/// Compare `.four` blocks.
+pub fn compare_four(
+    ours: &[tspice_wave::fft::Fourier],
+    golden: &[tspice_wave::fft::Fourier],
+    l: &Limits,
+) -> Vec<Check> {
+    let mut out = Vec::new();
+    let mut used = vec![false; ours.len()];
+    for g in golden {
+        let pick = ours.iter().enumerate().find(|(i, o)| {
+            !used[*i]
+                && o.trace.eq_ignore_ascii_case(&g.trace)
+                && o.harmonics.len() == g.harmonics.len()
+        });
+        let Some((i, o)) = pick else {
+            out.push(fail(
+                "four",
+                g.trace.clone(),
+                "no matching .four result".into(),
+            ));
+            continue;
+        };
+        used[i] = true;
+        let a1 = g.harmonics.first().map_or(1.0, |h| h.0).max(1e-30);
+        // printed with 4 digits: never ask for better than 1e-3
+        let tol = l.reltol.max(2e-3);
+        let mut worst: f64 = 0.0;
+        for (k, (ga, _)) in g.harmonics.iter().enumerate() {
+            let oa = o.harmonics[k].0;
+            worst = worst.max((oa - ga).abs() / (ga.abs() + 0.05 * a1));
+        }
+        out.push(check(
+            "four",
+            format!("{} harmonics", g.trace),
+            worst,
+            tol,
+            format!("THD {:.4}% vs LTspice {:.4}%", o.total_thd, g.total_thd),
+        ));
+        // percent values; 1 percentage point floor
+        let thd = (o.total_thd - g.total_thd).abs() / (g.total_thd + 1.0);
+        out.push(check(
+            "four",
+            format!("{} THD", g.trace),
+            thd,
+            tol,
+            format!("{:.6}% vs {:.6}%", o.total_thd, g.total_thd),
+        ));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wave_and_edges() {
+        let gx: Vec<f64> = (0..1000).map(|i| i as f64 * 1e-3).collect();
+        let sq = |x: f64, shift: f64| {
+            if ((x - shift) * 10.0 + 0.25).rem_euclid(1.0) < 0.5 {
+                1.0
+            } else {
+                0.0
+            }
+        };
+        let gy: Vec<f64> = gx.iter().map(|&x| sq(x, 0.0)).collect();
+        let ox: Vec<f64> = (0..777).map(|i| i as f64 * (0.999 / 776.0)).collect();
+        let oy: Vec<f64> = ox.iter().map(|&x| sq(x, 0.002)).collect();
+        let e = edge_metrics(&gx, &gy, &ox, &oy, None).unwrap();
+        assert_eq!(e.golden_edges, e.our_edges);
+        assert!(e.max_dt > 1e-3 && e.max_dt < 4e-3, "{e:?}");
+        let c = |v: &[f64]| {
+            v.iter()
+                .map(|&x| Complex64::new(x, 0.0))
+                .collect::<Vec<_>>()
+        };
+        let m = wave_metrics(&gx, &c(&gy), &gx, &c(&gy)).unwrap();
+        assert_eq!(m.max_err, 0.0);
+        let m = wave_metrics(&gx, &c(&gy), &ox, &c(&oy)).unwrap();
+        assert!(m.max_err > 0.5); // a square wave shifted in time has full-swing errors
+    }
+}

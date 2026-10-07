@@ -1,0 +1,9 @@
+* OQ-L15 unicode case folding
+.param Straße=1
+.param äx=2
+B1 a 0 V=ÄX
+V1 nµ 0 1
+R1 nμ 0 1
+.op
+.meas op va find V(a)
+.end

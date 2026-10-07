@@ -1,0 +1,76 @@
+/**
+ * The engine bridge: the only way UI code talks to the outside world (files,
+ * dialogs, symbol library, simulator, waveform data).
+ *
+ * Two implementations exist:
+ * - `tauri.ts`: Tauri commands in `app/src-tauri` (desktop app);
+ * - `dev.ts`: HTTP endpoints served by the Vite dev server (`dev-server/`),
+ *   so the UI can run and be tested in a plain browser.
+ *
+ * When `tspice-session` lands, the Tauri implementation switches from these
+ * file-level commands to session operations without the UI changing.
+ */
+import type { WaveDataset } from "../model/wave";
+
+export interface FileFilter {
+  name: string;
+  extensions: string[];
+}
+
+export interface OpenDialogOptions {
+  title?: string;
+  filters?: FileFilter[];
+  defaultPath?: string;
+  multiple?: boolean;
+}
+
+export interface SaveDialogOptions {
+  title?: string;
+  filters?: FileFilter[];
+  defaultPath?: string;
+}
+
+export interface SimulatorConfig {
+  /** Executable to run, e.g. `/path/to/re/scripts/ltspice-run`. */
+  command: string;
+  /** Extra arguments placed before the input path. */
+  args: string[];
+}
+
+/** Handle to a finished simulation's results. */
+export interface SimResultHandle {
+  ok: boolean;
+  exitCode: number | null;
+  stdout: string;
+  stderr: string;
+  rawPath: string | null;
+  opRawPath: string | null;
+  logPath: string | null;
+  log: string | null;
+  elapsedMs: number;
+}
+
+export interface DefaultPaths {
+  home: string | null;
+  symbol_dirs: string[];
+  platform: string;
+  /** Dev machines only: local LTspice oracle wrapper to use as the simulator. */
+  dev_simulator: string | null;
+}
+
+export interface EngineBridge {
+  readonly kind: "tauri" | "dev";
+  readFile(path: string): Promise<Uint8Array>;
+  writeFile(path: string, data: Uint8Array): Promise<void>;
+  fileExists(path: string): Promise<boolean>;
+  defaultPaths(): Promise<DefaultPaths>;
+  openDialog(opts: OpenDialogOptions): Promise<string[] | null>;
+  saveDialog(opts: SaveDialogOptions): Promise<string | null>;
+  /** Resolve a symbol name to an `.asy` path using LTspice's search rules. */
+  resolveSymbol(name: string, schematicDir: string | null, searchPaths: string[]): Promise<string | null>;
+  /** Open a `.raw` file as a dataset (binary transfer). */
+  openWaveform(path: string): Promise<WaveDataset>;
+  /** Run the simulation for a schematic or netlist on disk. */
+  runSimulation(path: string, sim: SimulatorConfig): Promise<SimResultHandle>;
+  stopSimulation(): Promise<boolean>;
+}

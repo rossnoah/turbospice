@@ -1,0 +1,17 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_23677_2209/q098d_compress.cir
+Start Time: Wed Oct  7 04:07:27 2026
+Options:plotwinsize=1024 plotreltol=0.0025 plotvntol=10u plotabstol=1n
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.OP point found by inspection.
+.OP point found by inspection.
+Total elapsed time: 0.066 seconds.
+Total iterations: 2082
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_23677_2209/q098d_compress.cir
+

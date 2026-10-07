@@ -1,0 +1,7 @@
+* OQ-D3 reversed/list first dimension ordering, single-value step
+.param x=0
+B1 o 0 V=x
+.step param x 3 1 -1
+.op
+.meas op m find V(o)
+.end

@@ -1,0 +1,6 @@
+* OQ-O2 single option probe: pivrel=1e-3
+.options pivrel=1e-3
+V1 a 0 1
+R1 a 0 1
+.op
+.end

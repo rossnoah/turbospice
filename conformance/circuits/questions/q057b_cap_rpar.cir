@@ -1,0 +1,11 @@
+* OQ-A10 cap leakage with a non-floating node: 1nA into C || 1T resistor
+.options numdgt=16 measdgt=15
+I1 0 a 1n
+C1 a 0 1
+R1 a 0 1T
+I2 0 b 1n
+R2 b 0 1T
+.op
+.meas op va find V(a)
+.meas op vb find V(b)
+.end

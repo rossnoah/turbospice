@@ -1,0 +1,6 @@
+* OQ-L3 commas in node list w/ spaces
+V1 a 0 1
+R1 a, 0, 1k
+.op
+.meas op i1 find I(R1)
+.end

@@ -1,0 +1,11 @@
+* OQ-L4 apostrophe expressions
+.param x=3
+.param y='x*2'
+V1 a 0 1
+R1 a 0 '2*x'
+R2 a 0 {y}
+C1 a 0 'x' ic='1'
+.op
+.meas op i1 find I(R1)
+.meas op i2 find I(R2)
+.end

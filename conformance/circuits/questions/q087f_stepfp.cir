@@ -1,0 +1,7 @@
+* OQ-D2 .step param 0 1 0.1 endpoint inclusion
+.param x=0
+V1 a 0 {x}
+R1 a 0 1
+.step param x 0 1 0.1
+.op
+.end

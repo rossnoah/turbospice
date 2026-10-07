@@ -1,0 +1,13 @@
+* OQ-A9 inductor implicit Rser: DC current source into L
+.options numdgt=16 measdgt=15
+I1 0 a 1
+L1 a 0 1m
+I2 0 b 1
+L2 b 0 1m Rser=0
+I3 0 c 1
+L3 c 0 1m Rser=1
+.op
+.meas op va find V(a)
+.meas op vb find V(b)
+.meas op vc find V(c)
+.end

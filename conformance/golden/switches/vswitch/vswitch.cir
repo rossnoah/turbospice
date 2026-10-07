@@ -1,0 +1,12 @@
+* Voltage-controlled switch with hysteresis, driven by a sine
+* tspice: tier=tolerance
+V1 ctl 0 SINE(0 2 1k)
+V2 vdd 0 5
+S1 vdd out ctl 0 SW1
+R1 out 0 1k
+.model SW1 SW(Ron=1 Roff=1Meg Vt=0.5 Vh=0.2)
+.tran 0 3m 0 2u
+.options numdgt=16 plotwinsize=0
+.meas TRAN ton WHEN V(out)=2.5 RISE=1
+.meas TRAN toff WHEN V(out)=2.5 FALL=1
+.end

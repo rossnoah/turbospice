@@ -1,0 +1,13 @@
+* OQ-A9 AC impedance of L with explicit Rpar=1e9 vs default (L2), and of C default
+.options numdgt=16 measdgt=15
+I1 0 a AC 1
+L1 a 0 1m Rpar=1e9
+I2 0 b AC 1
+L2 b 0 1m
+I3 0 c AC 1
+C3 c 0 1
+.ac list 1e-3 1 1e15
+.meas ac z1 find mag(V(a)) at=1e15
+.meas ac z2 find mag(V(b)) at=1e15
+.meas ac z3 find mag(V(c)) at=1e-3
+.end

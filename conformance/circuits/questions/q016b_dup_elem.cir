@@ -1,0 +1,7 @@
+* OQ-L16 duplicate element names R1/r1
+V1 a 0 1
+R1 a 0 1k
+r1 a 0 2k
+.op
+.meas op i find I(V1)
+.end

@@ -1,0 +1,10 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_37698_25379/q082b_moslevels.cir
+Start Time: Wed Oct  7 04:10:13 2026
+C:\work\job_37698_25379\q082b_moslevels.cir(4): Invalid level parameter.
+.model ML10 NMOS(level=10)
+            ^^^^^^^^^^^^^^
+C:\work\job_37698_25379\q082b_moslevels.cir(3): Node or model name expected.
+
+M1 a a 0 0 ML10
+           ^^^^

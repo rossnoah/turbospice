@@ -1,0 +1,58 @@
+* OQ-L8/L9 embedded multiplier / tails in .param (accepted forms)
+.options numdgt=16
+.param p0=1k5
+B0 o0 0 V=p0
+.param p1=4u7
+B1 o1 0 V=p1
+.param p2=2Meg2
+B2 o2 0 V=p2
+.param p3=1m5
+B3 o3 0 V=p3
+.param p4=1mil5
+B4 o4 0 V=p4
+.param p5=1.2k3
+B5 o5 0 V=p5
+.param p6=1k05
+B6 o6 0 V=p6
+.param p7=10_
+B7 o7 0 V=p7
+.param p8=10Ω
+B8 o8 0 V=p8
+.param p9=10°
+B9 o9 0 V=p9
+.param p10=10V2
+B10 o10 0 V=p10
+.param p11=1e3x
+B11 o11 0 V=p11
+.param p12=2e
+B12 o12 0 V=p12
+.param p13=1kΩ
+B13 o13 0 V=p13
+.param p14=1e
+B14 o14 0 V=p14
+.param p15=1E5
+B15 o15 0 V=p15
+.param p16=1.5e-3k
+B16 o16 0 V=p16
+.param p17=1meg5
+B17 o17 0 V=p17
+.op
+.meas op m0 find V(o0)  ; 1k5
+.meas op m1 find V(o1)  ; 4u7
+.meas op m2 find V(o2)  ; 2Meg2
+.meas op m3 find V(o3)  ; 1m5
+.meas op m4 find V(o4)  ; 1mil5
+.meas op m5 find V(o5)  ; 1.2k3
+.meas op m6 find V(o6)  ; 1k05
+.meas op m7 find V(o7)  ; 10_
+.meas op m8 find V(o8)  ; 10Ω
+.meas op m9 find V(o9)  ; 10°
+.meas op m10 find V(o10)  ; 10V2
+.meas op m11 find V(o11)  ; 1e3x
+.meas op m12 find V(o12)  ; 2e
+.meas op m13 find V(o13)  ; 1kΩ
+.meas op m14 find V(o14)  ; 1e
+.meas op m15 find V(o15)  ; 1E5
+.meas op m16 find V(o16)  ; 1.5e-3k
+.meas op m17 find V(o17)  ; 1meg5
+.end

@@ -1,0 +1,12 @@
+* Half-wave rectifier with reservoir capacitor
+* tspice: tier=tolerance
+V1 in 0 SINE(0 10 60)
+D1 in out DR
+C1 out 0 100u
+R1 out 0 1k
+.model DR D(Is=1e-9 N=1.9 Rs=0.05 Cjo=50p)
+.tran 0 50m 0 20u
+.options numdgt=16 plotwinsize=0
+.meas TRAN ripple PP V(out) FROM 34m TO 50m
+.meas TRAN vavg AVG V(out) FROM 34m TO 50m
+.end

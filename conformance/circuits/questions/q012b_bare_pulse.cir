@@ -1,0 +1,7 @@
+* OQ-L12 bare identifier inside PULSE
+.param vhi=3
+V1 a 0 PULSE(0 vhi 0 1n 1n 1u 2u)
+R1 a 0 1
+.tran 0 1.5u
+.meas tran v1 find V(a) at=0.5u
+.end

@@ -1,0 +1,49 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_21083_22525/q088g_step_three.cir
+Start Time: Wed Oct  7 04:06:57 2026
+
+.step x=1 y=1 z=1
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+
+.step x=2 y=1 z=1
+Direct Newton iteration succeeded in finding operating point.
+
+.step x=1 y=2 z=1
+Direct Newton iteration succeeded in finding operating point.
+
+.step x=2 y=2 z=1
+Direct Newton iteration succeeded in finding operating point.
+
+.step x=1 y=1 z=2
+Direct Newton iteration succeeded in finding operating point.
+
+.step x=2 y=1 z=2
+Direct Newton iteration succeeded in finding operating point.
+
+.step x=1 y=2 z=2
+Direct Newton iteration succeeded in finding operating point.
+
+.step x=2 y=2 z=2
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.123 seconds.
+Total iterations: 2085
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_21083_22525/q088g_step_three.cir
+
+
+Measurement: m
+  step	V(a)	at
+     1	111	5e-07
+     2	211	5e-07
+     3	121	5e-07
+     4	221	5e-07
+     5	112	5e-07
+     6	212	5e-07
+     7	122	5e-07
+     8	222	5e-07

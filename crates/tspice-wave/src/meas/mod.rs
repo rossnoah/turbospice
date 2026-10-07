@@ -1,0 +1,777 @@
+//! `.meas` evaluation over a [`Dataset`], LTspice-compatible log output and
+//! the `.meas` SQLite database.
+//!
+//! Behaviour follows `re/docs/spec/dot-commands.md` §3.1 and the oracle
+//! findings in `re/docs/formats/netlist-and-log.md` §B.3.0.
+
+pub mod db;
+pub mod expr;
+pub mod format;
+pub mod parse;
+
+pub use format::{ComplexFormat, MeasOptions};
+pub use parse::{
+    Cond, Count, Direction, MeasKind, MeasStatement, RangeOp, parse_meas, parse_netlist_meas,
+};
+
+use crate::dataset::{AnalysisKind, Dataset, Run};
+use crate::interp::{Edge, crossings_of, segment};
+use expr::{BuiltinParser, EvalEnv, ExprParser, Value};
+use num_complex::Complex64;
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+type C = Complex64;
+
+/// Outcome of one measurement in one run.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MeasResult {
+    pub name: String,
+    /// Measured ordinate (FIND/DERIV/range op/PARAM) or TARG-TRIG distance.
+    pub value: Option<C>,
+    /// Whether `value` is reported as complex (AC FIND/MAX/MIN/PP/PARAM).
+    pub complex: bool,
+    /// Abscissa of a point measurement (FIND ... AT/WHEN, WHEN).
+    pub at: Option<f64>,
+    pub from: Option<f64>,
+    pub to: Option<f64>,
+    pub success: bool,
+    /// Why it failed, if it did.
+    pub error: Option<String>,
+}
+
+impl MeasResult {
+    fn fail(name: &str, why: impl Into<String>) -> MeasResult {
+        MeasResult {
+            name: name.to_string(),
+            value: None,
+            complex: false,
+            at: None,
+            from: None,
+            to: None,
+            success: false,
+            error: Some(why.into()),
+        }
+    }
+
+    /// The number a `.meas` result contributes when referenced by name
+    /// (WHEN gives its abscissa).
+    pub fn scalar(&self) -> Option<C> {
+        self.value.or(self.at.map(|x| C::new(x, 0.0)))
+    }
+}
+
+/// Evaluate measurements for one run of a dataset.
+///
+/// `params` are `.param`/`.step` values visible to expressions (the run's
+/// own step parameters are added automatically). Statements whose analysis
+/// filter doesn't match the dataset are skipped (they produce no result).
+pub fn evaluate_run(
+    stmts: &[MeasStatement],
+    ds: &Dataset,
+    run: usize,
+    params: &[(String, f64)],
+) -> Vec<MeasResult> {
+    evaluate_run_with(stmts, ds, run, params, &BuiltinParser)
+}
+
+/// Like [`evaluate_run`] with a custom expression parser (e.g. `tspice-expr`).
+pub fn evaluate_run_with(
+    stmts: &[MeasStatement],
+    ds: &Dataset,
+    run: usize,
+    params: &[(String, f64)],
+    parser: &dyn ExprParser,
+) -> Vec<MeasResult> {
+    let active: Vec<&MeasStatement> = stmts
+        .iter()
+        .filter(|s| s.analysis.is_none_or(|a| a == ds.analysis))
+        .collect();
+    let r = &ds.runs[run];
+    let mut scalars: HashMap<String, C> = HashMap::new();
+    for (k, v) in params.iter().chain(&r.params) {
+        scalars.insert(k.to_lowercase(), C::new(*v, 0.0));
+    }
+    let ev = Evaluator {
+        ds,
+        run: r,
+        axis: r.axis(),
+        parser,
+        stmts: active.clone(),
+        scalars: RefCell::new(scalars),
+        results: RefCell::new(HashMap::new()),
+        in_progress: RefCell::new(Vec::new()),
+        cursor: RefCell::new(None),
+        cache: RefCell::new(HashMap::new()),
+    };
+    active.iter().map(|s| ev.measure(s)).collect()
+}
+
+/// Evaluate measurements over every run.
+pub fn evaluate(
+    stmts: &[MeasStatement],
+    ds: &Dataset,
+    params: &[(String, f64)],
+) -> Vec<Vec<MeasResult>> {
+    (0..ds.runs.len())
+        .map(|r| evaluate_run(stmts, ds, r, params))
+        .collect()
+}
+
+/// Everything a simulator front end needs to emit LTspice-style `.meas` output.
+#[derive(Debug, Clone)]
+pub struct MeasReport {
+    pub statements: Vec<MeasStatement>,
+    /// Statements that failed to parse (LTspice reports these as syntax errors).
+    pub syntax_errors: Vec<parse::MeasSyntaxError>,
+    /// `results[run]`, in statement order (statements for other analyses omitted).
+    pub results: Vec<Vec<MeasResult>>,
+    pub options: MeasOptions,
+    /// Step parameters per run (for the `.db`).
+    pub steps: Vec<Vec<(String, f64)>>,
+    pub analysis: AnalysisKind,
+}
+
+impl MeasReport {
+    /// The `.meas` block of the `.log` (CRLF line ends, as LTspice writes it).
+    pub fn log_text(&self) -> String {
+        format::meas_log(&self.statements, &self.results, &self.options)
+    }
+
+    /// Write the `.meas` SQLite database.
+    pub fn write_db(&self, path: impl AsRef<std::path::Path>) -> rusqlite::Result<()> {
+        db::write_db(
+            path,
+            &self.statements,
+            &self.steps,
+            &self.results,
+            &self.options,
+            self.analysis == AnalysisKind::Ac,
+        )
+    }
+}
+
+/// Parse the `.meas` lines and `.options measdgt/meascplxfmt` of a netlist
+/// and evaluate them on a dataset. `params` are global `.param` values.
+pub fn measure_netlist(netlist: &str, ds: &Dataset, params: &[(String, f64)]) -> MeasReport {
+    let mut statements = Vec::new();
+    let mut syntax_errors = Vec::new();
+    for r in parse_netlist_meas(netlist) {
+        match r {
+            Ok(s) => statements.push(s),
+            Err(e) => syntax_errors.push(e),
+        }
+    }
+    let mut kv = Vec::new();
+    for l in parse::join_continuations(netlist) {
+        let t = l.trim();
+        if t.to_ascii_lowercase().starts_with(".option") {
+            for tok in t.split_whitespace().skip(1) {
+                if let Some((k, v)) = tok.split_once('=') {
+                    kv.push((k.to_string(), v.to_string()));
+                }
+            }
+        }
+    }
+    let options = MeasOptions::from_options(kv.iter().map(|(k, v)| (k.as_str(), v.as_str())));
+    let results = evaluate(&statements, ds, params);
+    MeasReport {
+        statements,
+        syntax_errors,
+        results,
+        options,
+        steps: ds.runs.iter().map(|r| r.params.clone()).collect(),
+        analysis: ds.analysis,
+    }
+}
+
+struct Evaluator<'a> {
+    ds: &'a Dataset,
+    run: &'a Run,
+    axis: Vec<f64>,
+    parser: &'a dyn ExprParser,
+    stmts: Vec<&'a MeasStatement>,
+    scalars: RefCell<HashMap<String, C>>,
+    results: RefCell<HashMap<String, MeasResult>>,
+    in_progress: RefCell<Vec<String>>,
+    /// Abscissa of the most recent point measurement: where PARAM reads waveform data.
+    cursor: RefCell<Option<f64>>,
+    cache: RefCell<HashMap<String, Vec<C>>>,
+}
+
+impl EvalEnv for Evaluator<'_> {
+    fn axis(&self) -> &[f64] {
+        &self.axis
+    }
+    fn complex(&self) -> bool {
+        self.run.columns.is_complex()
+    }
+    fn trace(&self, name: &str) -> Option<Vec<C>> {
+        let key = name.to_ascii_lowercase();
+        if let Some(v) = self.cache.borrow().get(&key) {
+            return Some(v.clone());
+        }
+        let idx = self.ds.var_index(name)?;
+        let col = self.run.columns.complex(idx);
+        self.cache.borrow_mut().insert(key, col.clone());
+        Some(col)
+    }
+    fn scalar(&self, name: &str) -> Option<C> {
+        if let Some(v) = self.scalars.borrow().get(name) {
+            return Some(*v);
+        }
+        // a measurement defined later (or not yet evaluated): evaluate on demand
+        let stmt = self.stmts.iter().find(|s| s.name == name)?;
+        if self.in_progress.borrow().iter().any(|n| n == name) {
+            return None;
+        }
+        let r = self.measure(stmt);
+        r.scalar()
+    }
+}
+
+fn is_op_like(a: AnalysisKind) -> bool {
+    matches!(a, AnalysisKind::Operating | AnalysisKind::TransferFunction)
+}
+
+/// LTspice evaluates `.meas` expressions on the stored traces, linearly
+/// interpolated, at the data points plus `m` midpoints per data interval:
+/// integrals use the midpoint rule on those `m` sub-intervals, MAX/MIN look at
+/// all of them, and crossings of nonlinear expressions are solved exactly.
+/// `m` is 100 for runs with fewer than 1000 points and 10 otherwise.
+/// (Oracle-confirmed; see netlist-and-log.md §B.3.0.)
+pub fn subdivisions(n_points: usize) -> usize {
+    if n_points < 1000 { 100 } else { 10 }
+}
+
+/// Is the expression linear in the traces (so values between samples are the
+/// linear interpolation of values at samples)?
+fn is_linear(e: &tspice_expr::Expr) -> bool {
+    use tspice_expr::{BinaryOp, Expr, UnaryOp};
+    fn has_series(e: &Expr) -> bool {
+        match e {
+            Expr::Num(_) | Expr::Str(_) => false,
+            Expr::Ident(n) => matches!(n.as_str(), "time" | "frequency" | "freq" | "omega" | "w"),
+            Expr::Voltage(..) | Expr::Current(..) => true,
+            Expr::Unary(_, a) => has_series(a),
+            Expr::Binary(_, a, b) => has_series(a) || has_series(b),
+            Expr::Call(_, args) => args.iter().any(has_series),
+            Expr::Ternary(c, a, b) => has_series(c) || has_series(a) || has_series(b),
+        }
+    }
+    match e {
+        Expr::Num(_) | Expr::Ident(_) | Expr::Voltage(..) | Expr::Current(..) => true,
+        Expr::Unary(UnaryOp::Neg | UnaryOp::Plus, a) => is_linear(a),
+        Expr::Unary(UnaryOp::Not, a) => !has_series(a),
+        Expr::Binary(BinaryOp::Add | BinaryOp::Sub, a, b) => is_linear(a) && is_linear(b),
+        Expr::Binary(BinaryOp::Mul, a, b) => {
+            (is_linear(a) && !has_series(b)) || (!has_series(a) && is_linear(b))
+        }
+        Expr::Binary(BinaryOp::Div, a, b) => is_linear(a) && !has_series(b),
+        other => !has_series(other),
+    }
+}
+
+/// Expression environment at arbitrary abscissas: traces are interpolated
+/// from the run's samples.
+struct PointEnv<'e, 'a> {
+    ev: &'e Evaluator<'a>,
+    xs: Vec<f64>,
+}
+
+impl EvalEnv for PointEnv<'_, '_> {
+    fn axis(&self) -> &[f64] {
+        &self.xs
+    }
+    fn complex(&self) -> bool {
+        self.ev.complex()
+    }
+    fn trace(&self, name: &str) -> Option<Vec<C>> {
+        let col = self.ev.trace(name)?;
+        let ax = &self.ev.axis;
+        Some(
+            self.xs
+                .iter()
+                .map(|&x| expr::value_at(ax, &Value::Series(col.clone()), x))
+                .collect(),
+        )
+    }
+    fn scalar(&self, name: &str) -> Option<C> {
+        self.ev.scalar(name)
+    }
+}
+
+/// A parsed expression plus whether it is linear in the traces.
+struct Compiled {
+    e: tspice_expr::Expr,
+    linear: bool,
+}
+
+impl Evaluator<'_> {
+    fn measure(&self, s: &MeasStatement) -> MeasResult {
+        if let Some(r) = self.results.borrow().get(&s.name) {
+            return r.clone();
+        }
+        self.in_progress.borrow_mut().push(s.name.clone());
+        let r = self
+            .measure_inner(s)
+            .unwrap_or_else(|e| MeasResult::fail(&s.name, e));
+        self.in_progress.borrow_mut().retain(|n| n != &s.name);
+        if let Some(v) = r.scalar().filter(|_| r.success) {
+            self.scalars.borrow_mut().insert(s.name.clone(), v);
+        }
+        self.results.borrow_mut().insert(s.name.clone(), r.clone());
+        r
+    }
+
+    fn compile(&self, text: &str) -> Result<Compiled, String> {
+        let e = self.parser.parse(text)?;
+        let linear = is_linear(&e);
+        Ok(Compiled { e, linear })
+    }
+
+    /// Values at the data samples.
+    fn series(&self, c: &Compiled) -> Result<Value, String> {
+        expr::eval(&c.e, self)
+    }
+
+    /// Values at arbitrary abscissas (traces interpolated first).
+    fn eval_at(&self, c: &Compiled, xs: &[f64]) -> Result<Vec<C>, String> {
+        let env = PointEnv {
+            ev: self,
+            xs: xs.to_vec(),
+        };
+        Ok(expr::eval(&c.e, &env)?.series(xs.len()))
+    }
+
+    fn value_at(&self, c: &Compiled, x: f64) -> Result<C, String> {
+        if c.linear {
+            let s = self.series(c)?;
+            Ok(expr::value_at(&self.axis, &s, x))
+        } else {
+            Ok(self.eval_at(c, &[x])?[0])
+        }
+    }
+
+    /// Evaluate a scalar expression (AT=, TD=, VAL=, FROM=, PARAM). Waveform
+    /// references are read at the cursor (last point measurement) or the last point.
+    fn scalar_expr(&self, text: &str) -> Result<C, String> {
+        let c = self.compile(text)?;
+        match self.series(&c)? {
+            Value::Scalar(v) => Ok(v),
+            Value::Series(_) => {
+                let x = self
+                    .cursor
+                    .borrow()
+                    .unwrap_or_else(|| *self.axis.last().unwrap_or(&0.0));
+                self.value_at(&c, x)
+            }
+        }
+    }
+
+    fn real_scalar(&self, text: &str) -> Result<f64, String> {
+        Ok(self.scalar_expr(text)?.re)
+    }
+
+    fn ac(&self) -> bool {
+        self.ds.analysis == AnalysisKind::Ac
+    }
+
+    /// Crossings of `lhs - rhs` through zero (real part).
+    fn crossings(&self, c: &Cond) -> Result<Vec<(f64, Edge)>, String> {
+        let l = self.compile(&c.lhs)?;
+        let r = self.compile(&c.rhs)?;
+        let n = self.axis.len();
+        let ls = self.series(&l)?.series(n);
+        let rs = self.series(&r)?.series(n);
+        let d: Vec<f64> = ls.iter().zip(&rs).map(|(a, b)| (a - b).re).collect();
+        if l.linear && r.linear {
+            return Ok(crossings_of(&self.axis, &d));
+        }
+        // Nonlinear: scan samples + midpoints, then solve each bracket exactly.
+        let f = |x: f64| -> Result<f64, String> {
+            Ok((self.value_at(&l, x)? - self.value_at(&r, x)?).re)
+        };
+        let sub = subdivisions(n);
+        let mut xs = Vec::with_capacity(n * (sub + 1));
+        for i in 0..n {
+            if i > 0 {
+                let (x0, x1) = (self.axis[i - 1], self.axis[i]);
+                for k in 0..sub {
+                    xs.push(x0 + (x1 - x0) * (k as f64 + 0.5) / sub as f64);
+                }
+            }
+            xs.push(self.axis[i]);
+        }
+        let lv = self.eval_at(&l, &xs)?;
+        let rv = self.eval_at(&r, &xs)?;
+        let dv: Vec<f64> = lv.iter().zip(&rv).map(|(a, b)| (a - b).re).collect();
+        let mut out = crossings_of(&xs, &dv);
+        for (x, _) in out.iter_mut() {
+            // bracket = neighbouring scan points
+            let i = xs.partition_point(|&v| v < *x);
+            if i == 0 || i >= xs.len() || xs[i] == *x {
+                continue;
+            }
+            let (mut a, mut b) = (xs[i - 1], xs[i]);
+            let (mut fa, _) = (f(a)?, f(b)?);
+            for _ in 0..200 {
+                let m = 0.5 * (a + b);
+                if m <= a || m >= b {
+                    break;
+                }
+                let fm = f(m)?;
+                if (fm > 0.0) == (fa > 0.0) && fm != 0.0 {
+                    a = m;
+                    fa = fm;
+                } else {
+                    b = m;
+                }
+            }
+            *x = 0.5 * (a + b);
+        }
+        Ok(out)
+    }
+
+    /// Abscissa where a condition is met, honouring TD and RISE/FALL/CROSS counts.
+    fn find_cond(&self, c: &Cond) -> Result<Option<f64>, String> {
+        if let Some(at) = &c.at {
+            return Ok(Some(self.real_scalar(at)?));
+        }
+        let td = match &c.td {
+            Some(t) => Some(self.real_scalar(t)?),
+            None => None,
+        };
+        let xs: Vec<f64> = self
+            .crossings(c)?
+            .into_iter()
+            .filter(|(x, e)| {
+                td.is_none_or(|t| *x >= t)
+                    && match c.dir {
+                        Direction::Rise => *e == Edge::Rise,
+                        Direction::Fall => *e == Edge::Fall,
+                        Direction::Cross => true,
+                    }
+            })
+            .map(|(x, _)| x)
+            .collect();
+        Ok(match c.count {
+            Count::Last => xs.last().copied(),
+            Count::Nth(k) => xs.get(k as usize - 1).copied(),
+        })
+    }
+
+    fn in_range(&self, x: f64) -> bool {
+        let (a, b) = (self.axis[0], self.axis[self.axis.len() - 1]);
+        let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
+        x >= lo && x <= hi
+    }
+
+    fn measure_inner(&self, s: &MeasStatement) -> Result<MeasResult, String> {
+        if self.axis.is_empty() {
+            return Err("no data".into());
+        }
+        let mut res = MeasResult::fail(&s.name, "");
+        res.error = None;
+        let op_like = is_op_like(self.ds.analysis);
+        match &s.kind {
+            MeasKind::Param(e) => {
+                res.value = Some(self.scalar_expr(e)?);
+                res.complex = self.ac();
+            }
+            MeasKind::When(c) => {
+                let x = self.find_cond(c)?.ok_or("condition never met")?;
+                *self.cursor.borrow_mut() = Some(x);
+                res.at = Some(x);
+            }
+            MeasKind::Find {
+                expr: e,
+                deriv,
+                at,
+                when,
+            } => {
+                let x = if let Some(at) = at {
+                    let x = self.real_scalar(at)?;
+                    if !self.in_range(x) {
+                        res.at = Some(x); // LTspice keeps the requested AT on failure
+                        res.error = Some("AT outside the data".into());
+                        return Ok(res);
+                    }
+                    x
+                } else if let Some(c) = when {
+                    self.find_cond(c)?.ok_or("condition never met")?
+                } else if op_like {
+                    self.axis[0]
+                } else {
+                    *self.axis.last().expect("data")
+                };
+                let c = self.compile(e)?;
+                let v = if *deriv {
+                    self.deriv_at(&self.series(&c)?, x)
+                } else {
+                    self.value_at(&c, x)?
+                };
+                *self.cursor.borrow_mut() = Some(x);
+                res.value = Some(v);
+                res.at = Some(if op_like { 0.0 } else { x });
+                res.complex = self.ac();
+            }
+            MeasKind::Range {
+                op,
+                from,
+                to,
+                trig,
+                targ,
+            } => {
+                let x_first = self.axis[0];
+                let x_last = *self.axis.last().expect("data");
+                let a = match (from, trig) {
+                    (Some(f), _) => self.real_scalar(f)?,
+                    (None, Some(c)) => self.find_cond(c)?.ok_or("TRIG condition never met")?,
+                    (None, None) => x_first,
+                };
+                let b = match (to, targ) {
+                    (Some(t), _) => self.real_scalar(t)?,
+                    (None, Some(c)) => self.find_cond(c)?.ok_or("TARG condition never met")?,
+                    (None, None) => x_last,
+                };
+                res.from = Some(a);
+                res.to = Some(b);
+                match op {
+                    None => res.value = Some(C::new(b - a, 0.0)),
+                    Some((op, e)) => {
+                        let c = self.compile(e)?;
+                        let (v, cplx) = self.range_op(*op, &c, a, b)?;
+                        res.value = Some(v);
+                        res.complex = cplx;
+                    }
+                }
+            }
+        }
+        res.success = true;
+        Ok(res)
+    }
+
+    /// Slope of the data segment containing `x` (the segment ending at `x`
+    /// when `x` is a sample).
+    fn deriv_at(&self, y: &Value, x: f64) -> C {
+        let ax = &self.axis;
+        let Value::Series(v) = y else {
+            return C::new(0.0, 0.0);
+        };
+        if ax.len() < 2 {
+            return C::new(0.0, 0.0);
+        }
+        let mut i = segment(ax, x).expect("2 points");
+        if i > 0 && ax[i] == x {
+            i -= 1;
+        }
+        let dx = ax[i + 1] - ax[i];
+        if dx == 0.0 {
+            C::new(0.0, 0.0)
+        } else {
+            (v[i + 1] - v[i]) / dx
+        }
+    }
+
+    /// Apply a range operation over `[a, b]` (swapped if reversed, clipped to the data).
+    fn range_op(&self, op: RangeOp, c: &Compiled, a: f64, b: f64) -> Result<(C, bool), String> {
+        let x = &self.axis;
+        let n = x.len();
+        let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
+        let (xmin, xmax) = if x[n - 1] >= x[0] {
+            (x[0], x[n - 1])
+        } else {
+            (x[n - 1], x[0])
+        };
+        let lo = lo.max(xmin);
+        let hi = hi.min(xmax);
+        // abscissas of the range: endpoints plus the samples inside, ascending
+        let mut px = vec![lo];
+        let mut inner: Vec<f64> = x.iter().copied().filter(|&v| v > lo && v < hi).collect();
+        if x[n - 1] < x[0] {
+            inner.reverse();
+        }
+        px.extend(inner);
+        if hi > lo {
+            px.push(hi);
+        }
+        let sub = subdivisions(px.len());
+        let m = sub as f64;
+        // values at px, and (for nonlinear expressions) at the midpoints
+        let (py, mids): (Vec<C>, Option<Vec<C>>) = if c.linear {
+            let s = self.series(c)?;
+            (px.iter().map(|&v| expr::value_at(x, &s, v)).collect(), None)
+        } else {
+            let py = self.eval_at(c, &px)?;
+            let mut mx = Vec::with_capacity((px.len().saturating_sub(1)) * sub);
+            for i in 1..px.len() {
+                for k in 0..sub {
+                    mx.push(px[i - 1] + (px[i] - px[i - 1]) * (k as f64 + 0.5) / m);
+                }
+            }
+            let mv = self.eval_at(c, &mx)?;
+            (py, Some(mv))
+        };
+        let noise = self.ds.analysis == AnalysisKind::Noise;
+        let ac = self.ac();
+        let span = hi - lo;
+        // ∫ y and ∫ |y|^2 with the midpoint rule on 100 sub-intervals
+        let (integ, integ_sq) = match &mids {
+            None => {
+                // same midpoint sums, on the linear interpolant
+                let mut s = C::new(0.0, 0.0);
+                let mut q = 0.0;
+                for i in 1..px.len() {
+                    let w = (px[i] - px[i - 1]) / m;
+                    let (p, d) = (py[i - 1], py[i] - py[i - 1]);
+                    for k in 0..sub {
+                        let v = p + d * ((k as f64 + 0.5) / m);
+                        s += v * w;
+                        q += v.norm_sqr() * w;
+                    }
+                }
+                (s, q)
+            }
+            Some(mv) => {
+                let mut s = C::new(0.0, 0.0);
+                let mut q = 0.0;
+                for i in 1..px.len() {
+                    let w = (px[i] - px[i - 1]) / m;
+                    for v in &mv[(i - 1) * sub..i * sub] {
+                        s += v * w;
+                        q += v.norm_sqr() * w;
+                    }
+                }
+                (s, q)
+            }
+        };
+        let key = |c: &C| if ac { c.norm() } else { c.re };
+        let all = || py.iter().chain(mids.iter().flatten());
+        let max = || {
+            all()
+                .copied()
+                .max_by(|a, b| key(a).total_cmp(&key(b)))
+                .ok_or("empty range")
+        };
+        let min = || {
+            all()
+                .copied()
+                .min_by(|a, b| key(a).total_cmp(&key(b)))
+                .ok_or("empty range")
+        };
+        let v = match op {
+            RangeOp::Max => max()?,
+            RangeOp::Min => min()?,
+            RangeOp::Pp => max()? - min()?,
+            RangeOp::Integ if noise => C::new(integ_sq.sqrt(), 0.0),
+            RangeOp::Avg | RangeOp::Rms if noise => C::new(
+                if span > 0.0 {
+                    (integ_sq / span).sqrt()
+                } else {
+                    0.0
+                },
+                0.0,
+            ),
+            RangeOp::Integ => integ,
+            RangeOp::Avg => {
+                if span > 0.0 {
+                    integ / span
+                } else {
+                    py[0]
+                }
+            }
+            RangeOp::Rms => C::new(
+                if span > 0.0 {
+                    (integ_sq / span).sqrt()
+                } else {
+                    py[0].norm()
+                },
+                0.0,
+            ),
+        };
+        let complex = ac && matches!(op, RangeOp::Max | RangeOp::Min | RangeOp::Pp);
+        Ok((if ac && !complex { C::new(v.re, 0.0) } else { v }, complex))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::dataset::{Columns, VarKind, Variable};
+
+    fn ds() -> Dataset {
+        // triangle: 0 -> 1 at t=1 -> 0 at t=2, sampled every 0.25
+        let t: Vec<f64> = (0..=8).map(|i| i as f64 * 0.25).collect();
+        let v: Vec<f64> = t
+            .iter()
+            .map(|&t| if t <= 1.0 { t } else { 2.0 - t })
+            .collect();
+        Dataset {
+            title: "t".into(),
+            analysis: AnalysisKind::Transient,
+            variables: vec![
+                Variable {
+                    name: "time".into(),
+                    kind: VarKind::Time,
+                },
+                Variable {
+                    name: "V(out)".into(),
+                    kind: VarKind::Voltage,
+                },
+            ],
+            runs: vec![Run {
+                params: vec![],
+                columns: Columns::Real(vec![t, v]),
+            }],
+            meta: vec![],
+        }
+    }
+
+    fn run(lines: &[&str]) -> Vec<MeasResult> {
+        let stmts: Vec<_> = lines.iter().map(|l| parse_meas(l).unwrap()).collect();
+        evaluate_run(&stmts, &ds(), 0, &[])
+    }
+
+    #[test]
+    fn basic_ops() {
+        let r = run(&[
+            ".meas tran a MAX V(out)",
+            ".meas tran b AVG V(out)",
+            ".meas tran c INTEG V(out)",
+            ".meas tran d WHEN V(out)=0.5 FALL=1",
+            ".meas tran e FIND V(out) AT 0.6",
+            ".meas tran f TRIG V(out) VAL=0.5 RISE=1 TARG V(out) VAL=0.5 FALL=LAST",
+            ".meas tran g PARAM a*2",
+            ".meas tran h WHEN V(out)=5",
+            ".meas tran i RMS V(out) FROM 0 TO 1",
+            ".meas tran j DERIV V(out) AT 1.5",
+            ".meas ac k MAX V(out)",
+        ]);
+        assert_eq!(r.len(), 10); // the AC one is filtered out
+        assert_eq!(r[0].value.unwrap().re, 1.0);
+        assert!((r[1].value.unwrap().re - 0.5).abs() < 1e-12);
+        assert!((r[2].value.unwrap().re - 1.0).abs() < 1e-12);
+        assert_eq!(r[3].at, Some(1.5));
+        assert!((r[4].value.unwrap().re - 0.6).abs() < 1e-12);
+        assert_eq!(r[5].value.unwrap().re, 1.0);
+        assert_eq!((r[5].from, r[5].to), (Some(0.5), Some(1.5)));
+        assert_eq!(r[6].value.unwrap().re, 2.0);
+        assert!(!r[7].success);
+        assert!((r[8].value.unwrap().re - (1.0f64 / 3.0).sqrt()).abs() < 1e-6);
+        assert_eq!(r[9].value.unwrap().re, -1.0);
+    }
+
+    #[test]
+    fn forward_reference_and_param_cursor() {
+        let r = run(&[
+            ".meas tran p PARAM later*10",
+            ".meas tran later MAX V(out)",
+            ".meas tran x FIND V(out) AT 0.5",
+            ".meas tran q PARAM V(out)",
+        ]);
+        assert_eq!(r[0].value.unwrap().re, 10.0);
+        // PARAM V(out) reads at the cursor left by the FIND
+        assert_eq!(r[3].value.unwrap().re, 0.5);
+    }
+}

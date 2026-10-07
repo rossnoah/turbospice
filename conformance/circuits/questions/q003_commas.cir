@@ -1,0 +1,7 @@
+* OQ-L3 commas inside parens, in .tran
+V1 a 0 PULSE(0,1,0,1n,1n,1u,2u)
+R1 a 0 1k
+.tran 0 3u
+.meas tran i1 find I(R1) at=1.5u
+.meas tran i2 find I(R1) at=2.5u
+.end

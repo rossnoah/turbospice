@@ -1,0 +1,7 @@
+* OQ-E15 table() unsorted, duplicate x
+.options numdgt=16 measdgt=15
+V1 x 0 0
+B1 y 0 V=table(V(x), 2,15, 0,0, 1,10)
+B2 z 0 V=table(V(x), 0,0, 1,0, 1,10, 2,10)
+.dc V1 -1 3 0.25
+.end

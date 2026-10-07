@@ -1,0 +1,11 @@
+* OQ-A4 instance ic= without uic
+.options numdgt=16 measdgt=15
+R1 a 0 1k
+C1 a 0 1u ic=2
+R2 b 0 1
+L1 b 0 1m ic=1m
+.tran 0 5m
+.meas tran v0 find V(a) at=0
+.meas tran v1 find V(a) at=1m
+.meas tran il0 find I(L1) at=0
+.end

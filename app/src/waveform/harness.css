@@ -1,0 +1,133 @@
+/* DEV-ONLY harness chrome, plus minimal stand-ins for the shell's shared
+   dialog/button/toast classes so dialogs are usable in the harness. */
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: var(--bg-0);
+  color: var(--fg-0);
+  font-family: var(--font-ui);
+}
+.hx-app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.hx-main {
+  flex: 1;
+  min-height: 0;
+}
+.hx-status {
+  display: flex;
+  gap: 16px;
+  padding: 4px 12px;
+  font-size: 11.5px;
+  color: var(--fg-2);
+  background: var(--bg-1);
+  border-top: 1px solid var(--border);
+}
+.hx-status-text {
+  font-variant-numeric: tabular-nums;
+}
+.hx-error {
+  padding: 24px;
+  color: var(--fg-1);
+}
+
+.ts-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 100;
+}
+.ts-dialog {
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  background: var(--bg-1);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  color: var(--fg-0);
+}
+.ts-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 10px 16px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.ts-dialog-body {
+  padding: 4px 16px 12px;
+}
+.ts-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+}
+.ts-icon-btn {
+  all: unset;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--fg-2);
+}
+.ts-btn {
+  font: inherit;
+  font-size: 12.5px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-2);
+  color: var(--fg-0);
+  cursor: pointer;
+}
+.ts-btn.small {
+  font-size: 11.5px;
+  padding: 3px 8px;
+}
+.ts-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.ts-btn:disabled {
+  opacity: 0.5;
+}
+.ts-input {
+  font: inherit;
+  font-size: 12.5px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-2);
+  color: var(--fg-0);
+  outline: none;
+}
+.ts-input:focus {
+  border-color: var(--accent);
+}
+.ts-toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 200;
+}
+.ts-toast {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-strong);
+  font-size: 12.5px;
+}

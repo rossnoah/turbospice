@@ -1,0 +1,11 @@
+* .param arithmetic, functions and conditionals feeding element values
+* tspice: tier=exact
+.param a=2 b=a*3+1 c=sqrt(b)*pow(2,3) d=if(a>1, 10, 20) e=min(a,b)+max(a,b)
+.param f=abs(-3)*exp(0)+ln(1)+log10(100) g=(a+b)/(c-1)
+V1 in 0 {a+b}
+R1 in mid {c*100}
+R2 mid 0 {d*e*10}
+R3 mid 0 {f*g*1k}
+.op
+.options numdgt=16 plotwinsize=0
+.end

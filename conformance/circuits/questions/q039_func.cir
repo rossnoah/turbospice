@@ -1,0 +1,10 @@
+* OQ-E18 .func: builtin names rejected ("This is the name of a built-in function"), no arity overloading ("already defined"); recursion?
+.options numdgt=16 measdgt=15
+.func f(x) {x*2}
+.func g(x) {if(x>1, g(x-1)*x, 1)}
+B2 b 0 V=f(3)
+B3 c 0 V=g(4)
+.op
+.meas op mb find V(b)
+.meas op mc find V(c)
+.end

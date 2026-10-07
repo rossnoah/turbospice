@@ -1,0 +1,7 @@
+* OQ-E12 dnlim/uplim smoothing
+.options numdgt=16 measdgt=15
+V1 x 0 0
+B1 d 0 V=dnlim(V(x),0,1)
+B2 u 0 V=uplim(V(x),0,1)
+.dc V1 -3 3 0.05
+.end

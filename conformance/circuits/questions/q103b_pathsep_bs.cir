@@ -1,0 +1,6 @@
+* OQ-L13 backslash absolute path via Wine Z: drive
+.include Z:\Users\noah\Code\turbo-spice\conformance\circuits\questions\sub\inc.txt
+B1 a 0 V=incv
+.op
+.meas op m find V(a)
+.end

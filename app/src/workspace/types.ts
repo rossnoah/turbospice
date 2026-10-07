@@ -1,0 +1,45 @@
+import type { FileFilter } from "../bridge/types";
+import type { Context } from "../commands/registry";
+import { Emitter } from "../util/store";
+
+export type DocKind = "schematic" | "waveform" | "netlist" | "log" | "welcome";
+
+/**
+ * One open document (tab). Each editor implements this; the shell uses it for
+ * tabs, titles, dirty markers, save, the status bar and keyboard context.
+ */
+export abstract class DocController {
+  private static seq = 0;
+  readonly id: string;
+  abstract readonly kind: DocKind;
+  abstract readonly context: Context;
+  /** Fires when anything the shell shows (title, dirty, status) changes. */
+  readonly changed = new Emitter();
+  path: string | null;
+
+  constructor(path: string | null) {
+    DocController.seq += 1;
+    this.id = `doc${DocController.seq}`;
+    this.path = path;
+  }
+
+  abstract title(): string;
+  isDirty(): boolean {
+    return false;
+  }
+  /** File filters for Save As; undefined = not saveable. */
+  saveFilters(): FileFilter[] | undefined {
+    return undefined;
+  }
+  /** Write to `path` (Save / Save As). */
+  async save(_path: string): Promise<void> {
+    throw new Error("This document can't be saved");
+  }
+  /** Short status text for the status bar (mode, cursor position...). */
+  statusText(): string {
+    return "";
+  }
+  /** Called when the tab gains focus (e.g. to focus a canvas). */
+  focus(): void {}
+  dispose(): void {}
+}

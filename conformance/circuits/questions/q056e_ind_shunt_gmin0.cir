@@ -1,0 +1,16 @@
+* OQ-A9 L shunt with gmin=0
+.options numdgt=16 measdgt=15 gmin=0
+I1 0 a 1
+R1 a 0 1
+I3 0 c 1
+L3 c 0 1m Rser=1
+I4 0 d 1
+L4 d 0 1m Rser=1 Rpar=1e12
+I5 0 e 1
+L5 e 0 1m Rser=1k
+.op
+.meas op va find V(a)
+.meas op vc find V(c)
+.meas op vd find V(d)
+.meas op ve find V(e)
+.end

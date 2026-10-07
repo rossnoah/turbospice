@@ -1,0 +1,7 @@
+* OQ-D2 .step dec
+.param x=1
+V1 a 0 {x}
+R1 a 0 1
+.step dec param x 1 100 3
+.op
+.end

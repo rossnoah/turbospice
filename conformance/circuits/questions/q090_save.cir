@@ -1,0 +1,11 @@
+* OQ-D5 .save accumulation, wildcard, meas on unsaved
+V1 a 0 1
+R1 a b 1k
+R2 b c 1k
+R3 c 0 1k
+.save V(a)
+.save V(B)
+.save I(r*)
+.tran 1u
+.meas tran mc find V(c) at=0.5u
+.end

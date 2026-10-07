@@ -1,0 +1,44 @@
+* .meas: expression echo, forward references, PARAM cursor, clipping
+* tspice: tier=tolerance
+V1 in 0 PULSE(0 1 0 1u 1u 0.5m 1m) AC 1
+R1 in out {R}
+C1 out 0 100n
+.param R=1k
+.tran 5m
+.options plotwinsize=0
+
+.meas TRAN Echo1 WHEN v(out) = 0.2
+.meas TRAN echo2 MAX  v( out )
+.meas TRAN echo3 FIND  V(out)  AT  2m
+.meas TRAN echo4 AVG V(out) from=1m to=2m
+.meas TRAN echo5 PARAM  vmaxx * 2
+.meas TRAN vmaxx MAX V(out)
+.meas TRAN late PARAM V(out)
+.meas TRAN late2 PARAM V(out)*2+1
+.meas TRAN tt TRIG V(in) VAL=0.5 RISE=2 TARG V(in) VAL=0.5 RISE=3
+.meas TRAN mxt MAX V(out) TRIG V(in) VAL=0.5 RISE=2 TARG V(in) VAL=0.5 FALL=2
+.meas TRAN f3 FIND V(out) WHEN V(in)=0.5 TD=2.2m
+.meas TRAN f4 FIND V(out) WHEN V(in)=0.5 RISE=3
+.meas TRAN f5 WHEN V(out)=0.5 CROSS=3
+.meas TRAN f6 AVG V(out) FROM 0.10001m TO 0.70003m
+.meas TRAN f7 RMS V(out) FROM 0.10001m TO 0.70003m
+.meas TRAN f8 INTEG V(out) FROM 0.10001m TO 0.70003m
+.meas TRAN f9 MAX V(out) FROM 0.10001m TO 0.70003m
+.meas TRAN f10 PP V(out) FROM 0.10001m TO 0.70003m
+.meas TRAN f11 MIN V(out) FROM 0.10001m TO 0.70003m
+.meas TRAN f12 WHEN V(out)=0.5 RISE=LAST
+.meas TRAN f13 WHEN V(out)=0.5 FALL=LAST
+.meas TRAN f14 FIND V(out) AT 7m
+.meas TRAN f15 AVG V(out) FROM 3m TO 9m
+.meas TRAN f16 WHEN V(out)=0.5 TD=4.9m
+.meas TRAN f17 PARAM f5*1e3
+.meas TRAN f18 FIND V(out)*1000 AT 1m
+.meas TRAN f19 DERIV V(out)*2 AT 1m
+.meas TRAN f20 FIND 1/V(out) AT 0
+.meas TRAN f21 WHEN V(in)=0.5
+.meas TRAN f22 FIND V(out) WHEN V(in)=V(out)
+.meas TRAN f23 MAX abs(V(out)-0.5)
+.meas TRAN f24 FIND V(out) AT 1m+0.5m
+.meas TRAN f25 WHEN time=1.2345m
+.meas TRAN f26 MAX V(out) FROM 2m TO 1m
+.end

@@ -1,0 +1,8 @@
+* OQ-D1 abbreviations: .subc is an error; test .optio .param s .meas vs .measure .inc
+.option numdgt=16
+V1 a 0 1
+R1 a 0 1
+.op
+.meas op m1 find V(a)
+.measure op m2 find V(a)
+.end

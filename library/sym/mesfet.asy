@@ -1,0 +1,23 @@
+Version 4
+SymbolType CELL
+LINE Normal 0 80 22 80
+LINE Normal 22 80 22 60
+RECTANGLE Normal 18 20 26 60
+LINE Normal 26 28 48 28
+LINE Normal 48 28 48 0
+LINE Normal 26 52 48 52
+LINE Normal 48 52 48 96
+WINDOW 0 56 28 Left 2
+WINDOW 3 56 68 Left 2
+SYMATTR Value NMF
+SYMATTR Prefix Z
+SYMATTR Description GaAs MESFET (supply a .model)
+PIN 48 0 NONE 0
+PINATTR PinName D
+PINATTR SpiceOrder 1
+PIN 0 80 NONE 0
+PINATTR PinName G
+PINATTR SpiceOrder 2
+PIN 48 96 NONE 0
+PINATTR PinName S
+PINATTR SpiceOrder 3

@@ -1,0 +1,7 @@
+* OQ-X13 T with F/NL, LTRA defaults
+V1 a 0 PULSE(0 1 0 1n 1n 10n 100n) Rser=50
+T1 a 0 b 0 Z0=50 F=10Meg NL=0.25
+R1 b 0 50
+.tran 0 50n
+.meas tran t50 when V(b)=0.25 rise=1
+.end

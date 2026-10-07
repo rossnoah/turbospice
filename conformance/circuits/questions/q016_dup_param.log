@@ -1,0 +1,6 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_94134_15909/q016_dup_param.cir
+Start Time: Wed Oct  7 04:00:56 2026
+C:\work\job_94134_15909\q016_dup_param.cir(3): A parameter with this name is already defined elsewhere.
+.param x=2
+       ^

@@ -1,0 +1,8 @@
+* OQ-D3 multiple .step lines: which is inner/outer, numbering
+.param x=0 y=0
+B1 o 0 V=x*10+y
+.step param x 1 2 1
+.step param y list 7 8 9
+.op
+.meas op m find V(o)
+.end

@@ -1,0 +1,10 @@
+* PULSE source driving an RC low-pass
+* tspice: tier=tolerance
+V1 in 0 PULSE(0 5 10u 2u 3u 40u 100u 3)
+R1 in out 2.2k
+C1 out 0 4.7n
+.tran 0 400u 0 0.5u
+.options numdgt=16 plotwinsize=0
+.meas TRAN vmax MAX V(out)
+.meas TRAN trise TRIG V(out) VAL=0.5 RISE=1 TARG V(out) VAL=4.5 RISE=1
+.end

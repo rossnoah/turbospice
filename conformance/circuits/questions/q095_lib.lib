@@ -1,0 +1,7 @@
+* lib file
+.lib SEC1
+.param pv=5
+.endl
+.lib SEC2
+.param pv=7
+.endl

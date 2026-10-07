@@ -1,0 +1,22 @@
+* OQ-X4 PWL details (equal consecutive times are an error "Monotonically increasing value expected."): first time > 0, repeat, scale factors
+.options numdgt=16 measdgt=15 plotwinsize=0
+V1 a 0 PWL(1u 1 2u 2 3u 0)
+R1 a 0 1
+V2 b 0 PWL REPEAT FOR 2 (1u 1 2u 0) ENDREPEAT
+R2 b 0 1
+V3 c 0 PWL TIME_SCALE_FACTOR=2 VALUE_SCALE_FACTOR=3 (0 0 1u 1)
+R3 c 0 1
+.tran 0 6u 0 10n
+.meas tran a0 find V(a) at=0
+.meas tran a05 find V(a) at=0.5u
+.meas tran a15 find V(a) at=1.5u
+.meas tran a2 find V(a) at=2u
+.meas tran b05 find V(b) at=0.5u
+.meas tran b15 find V(b) at=1.5u
+.meas tran b25 find V(b) at=2.5u
+.meas tran b35 find V(b) at=3.5u
+.meas tran b5 find V(b) at=5u
+.meas tran c1 find V(c) at=1u
+.meas tran c2 find V(c) at=2u
+.meas tran c3 find V(c) at=3u
+.end

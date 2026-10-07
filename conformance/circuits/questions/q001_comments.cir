@@ -1,0 +1,14 @@
+* OQ-L1 comment characters ($, ;, * inside continuation, ; inside string)
+V1 a 0 1 $ hspice comment
+R1 a 0 1k ; normal
+.param s="a;b"
+R2 a 0 {1k
+* interleaved comment
++ *2}
+R4 a 0 1k$nospace
+.op
+.meas op ia find I(R2)
+.meas op i1 find I(R1)
+.meas op i4 find I(R4)
+.options logparams
+.end

@@ -1,0 +1,9 @@
+* OQ-D3 two .step lines with .tran: nesting order and step numbering
+.param x=0 y=0
+V1 a 0 {x*10+y}
+R1 a 0 1
+.step param x 1 2 1
+.step param y list 7 8 9
+.tran 0 1u
+.meas tran m find V(a) at=0.5u
+.end

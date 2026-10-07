@@ -1,0 +1,18 @@
+* OQ-X2 PULSE omitted params (PULSE(0 1) and PULSE(0 1 1u) are errors: "Minimum of 4 parameters required. Only 2 specified.")
+.options numdgt=16 measdgt=15 plotwinsize=0
+V1 a 0 PULSE(0 1 1u 0)
+V2 b 0 PULSE(0 1 1u 0 0)
+V3 c 0 PULSE(0 1 1u 0 0 2u)
+V4 d 0 PULSE(0 1 1u 1u 1u)
+V5 e 0 PULSE(0 1 1u 0 0 2u 5u 2)
+V6 f 0 PULSE(0 1 1u 0 0 0 5u)
+V7 g 0 PULSE(0 1 1u 1u)
+R1 a 0 1
+R2 b 0 1
+R3 c 0 1
+R4 d 0 1
+R5 e 0 1
+R6 f 0 1
+R7 g 0 1
+.tran 0 20u 0 1n
+.end

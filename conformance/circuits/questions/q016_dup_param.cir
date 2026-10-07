@@ -1,0 +1,7 @@
+* OQ-L16 duplicate .param at top level
+.param x=1
+.param x=2
+B1 a 0 V=x
+.op
+.meas op va find V(a)
+.end

@@ -1,0 +1,11 @@
+* OQ-A11 topologycheck=0 on same circuit
+.options topologycheck=0
+V1 a 0 1
+V2 a 0 1
+C1 b c 1p
+R1 b 0 1
+L1 d 0 1u
+V3 d 0 1
+I1 e 0 1m
+.op
+.end

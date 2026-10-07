@@ -1,0 +1,6 @@
+* OQ-O1 plotwinsize=300 explicit enables compression?
+.options plotwinsize=300
+V1 a 0 PWL(0 0 10m 1)
+R1 a 0 1
+.tran 10m
+.end

@@ -1,0 +1,9 @@
+# LTspice files and outputs are byte-exact test data: never touch line endings.
+*.raw binary
+*.db binary
+*.log -text
+*.asc -text
+*.asy -text
+*.plt -text
+conformance/** -text
+crates/tspice-wave/tests/data/** -text

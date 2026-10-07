@@ -1,0 +1,11 @@
+* OQ-E13 if() eager evaluation of division by zero; B-source diode with if
+.options numdgt=16 measdgt=15
+V1 a 0 0
+B1 o 0 V=if(V(a)>0, 1/V(a), 0)
+V2 d 0 1
+R2 d e 1
+B2 e 0 I=if(V(e)>0, 1e-14*(exp(V(e)/0.025)-1), 0)
+.op
+.meas op m1 find V(o)
+.meas op m2 find V(e)
+.end

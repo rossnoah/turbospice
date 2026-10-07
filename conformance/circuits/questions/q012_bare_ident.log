@@ -1,0 +1,6 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_91879_11829/q012_bare_ident.cir
+Start Time: Wed Oct  7 04:00:30 2026
+C:\work\job_91879_11829\q012_bare_ident.cir(4): Undefined model "r".
+R1 a 0 r
+       ^

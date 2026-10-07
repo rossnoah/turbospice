@@ -1,0 +1,9 @@
+* OQ-D1 both .tran and .ac; .opt and .measure abbreviations (.para is an error)
+.opt numdgt=16
+V1 a 0 SINE(0 1 1k) AC 1
+R1 a b 1k
+C1 b 0 1u
+.tran 1m
+.ac list 1k
+.measure tran m1 max V(b)
+.end

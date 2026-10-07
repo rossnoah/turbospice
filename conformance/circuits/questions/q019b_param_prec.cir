@@ -1,0 +1,13 @@
+* OQ-H3 subckt local .param vs instance param (no params: default)
+.param p=4
+V1 a 0 1
+X1 a o1 sub p=3
+X2 a o2 sub
+.subckt sub a o
+.param p=2
+B1 o 0 V=p
+.ends
+.op
+.meas op v1 find V(o1)
+.meas op v2 find V(o2)
+.end

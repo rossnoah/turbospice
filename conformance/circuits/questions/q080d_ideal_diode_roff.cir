@@ -1,0 +1,14 @@
+* OQ-M5 default Roff vs Ron
+.options numdgt=16 measdgt=15
+V1 a 0 -1
+D1 a 0 D1M
+D2 a 0 D2M
+D3 a 0 D3M
+.model D1M D(Ron=10)
+.model D2M D(Ron=1m)
+.model D3M D(Ron=1 Roff=1Meg)
+.op
+.meas op i1 find I(D1)
+.meas op i2 find I(D2)
+.meas op i3 find I(D3)
+.end

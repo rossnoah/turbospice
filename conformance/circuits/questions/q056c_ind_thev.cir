@@ -1,0 +1,13 @@
+* OQ-A9 thev_induc option; L in K statement
+.options numdgt=16 measdgt=15 thev_induc=1
+I1 0 a 1
+L1 a 0 1m
+I2 0 b 1
+L2 b 0 1m
+I3 0 c 1
+L3 c 0 1m
+K1 L2 L3 0.5
+.op
+.meas op va find V(a)
+.meas op vb find V(b)
+.end

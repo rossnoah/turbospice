@@ -1,0 +1,6 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_94135_32748/q016b_dup_elem.cir
+Start Time: Wed Oct  7 04:00:56 2026
+C:\work\job_94135_32748\q016b_dup_elem.cir(4): Instance with that name already defined.
+r1 a 0 2k
+^^

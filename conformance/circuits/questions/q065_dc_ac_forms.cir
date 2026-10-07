@@ -1,0 +1,22 @@
+* OQ-X5 DC/AC keyword forms
+.options numdgt=16 measdgt=15
+V1 a 0 DC 1 AC 1 0
+R1 a 0 1
+V2 b 0 1 AC 1 90
+R2 b 0 1
+V3 c 0 AC=2
+R3 c 0 1
+V4 d 0 PULSE(0 1 0 1n 1n 1u 2u) AC 3
+R4 d 0 1
+V5 e 0 SINE(0.5 1 1k) AC 1 45
+R5 e 0 1
+V6 f 0 2 Rser=1
+R6 f 0 1
+.ac list 1k
+.meas ac ma find V(a) at=1k
+.meas ac mb find V(b) at=1k
+.meas ac mc find V(c) at=1k
+.meas ac md find V(d) at=1k
+.meas ac me find V(e) at=1k
+.meas ac mf find V(f) at=1k
+.end
