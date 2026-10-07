@@ -3,7 +3,9 @@
  * user's view of it). Holds the immutable view state with undo/redo and a
  * separate zoom history, and implements every waveform command.
  */
-import { basename, bridge, withExt } from "../bridge";
+import { basename, withExt } from "../bridge";
+import { openWaveformLazy } from "../bridge/wave";
+import { notify } from "../ui/toast";
 import { openPlotSettings, savePlotSettings } from "../bridge/engine";
 import type { WaveDataset } from "../model/wave";
 import { Emitter } from "../util/store";
@@ -28,6 +30,7 @@ import {
 import { integrateTrace, type IntegrateResult } from "./integrate";
 import { buildPaneModel, fitAxis, fullX, lineSeries, selectedRuns, type PaneModel, type PlotLine } from "./plotmodel";
 import { applyPlotSettings, plotSettingsFor, type PlotSettingsDoc } from "./plt";
+import { wavePrefs } from "./prefs";
 import * as S from "./state";
 import type { Annotation, AnnotationKind, CursorState, EyeState, PaneState, PhaseMode, ViewState, YScale } from "./state";
 import type { ComplexMode } from "./data";
@@ -148,7 +151,8 @@ export class WaveformController extends DocController {
   }
 
   static async open(path: string): Promise<WaveformController> {
-    const ds = await bridge.openWaveform(path);
+    // Big files open lazily on the desktop: header and axis first, traces when plotted.
+    const ds = await openWaveformLazy(path);
     const doc = new WaveformController(ds, path);
     await doc.applyDefaultPlotSettings();
     return doc;
@@ -396,7 +400,8 @@ export class WaveformController extends DocController {
    */
   setLiveData(ds: WaveDataset): void {
     this.live = true;
-    if (this.livePaused) {
+    // Paused, or marching updates turned off in Settings › Waveforms: hold the data back.
+    if (this.livePaused || !wavePrefs.get().marching) {
       this.pendingLive = ds;
       this.changed.emit();
       return;
@@ -1176,7 +1181,28 @@ export class WaveformController extends DocController {
     const hit = S.findTrace(this._state, traceId);
     if (!hit) return;
     this.probeRequest = hit.trace.name;
+    if (this.probeHandlers === 0) {
+      notify(`Open the schematic that produced this plot to highlight ${hit.trace.name}`, "info");
+      return;
+    }
     this.crossProbe.emit();
+  }
+
+  private probeHandlers = 0;
+
+  /**
+   * Subscribe to reverse cross-probe requests (the app's simulate wiring):
+   * `fn` receives the trace expression, e.g. `V(out)` or `I(R1)`.
+   */
+  onCrossProbe(fn: (expr: string) => void): () => void {
+    this.probeHandlers++;
+    const off = this.crossProbe.subscribe(() => {
+      if (this.probeRequest) fn(this.probeRequest);
+    });
+    return () => {
+      this.probeHandlers--;
+      off();
+    };
   }
 
   // ------------------------------------------------------------ annotations

@@ -12,8 +12,9 @@ import { CursorReadout } from "./CursorReadout";
 import { IntegrateCard } from "./IntegrateCard";
 import { OpTable } from "./OpTable";
 import { PlotPane } from "./PlotPane";
-import { wavePrefs } from "./prefs";
+import { plotColors, wavePrefs } from "./prefs";
 import "./waveform.css";
+import "./waveform-tools.css";
 
 const CHIPS: Partial<Record<WaveMode, string>> = {
   zoomArea: "Zoom area: drag a rectangle",
@@ -64,6 +65,7 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
     <div
       ref={rootRef}
       className={`${cls}${docked ? " docked" : ""}`}
+      style={{ background: plotColors().bg }}
       tabIndex={-1}
       data-testid="waveform-view"
       onKeyDown={(e) => {
