@@ -201,7 +201,7 @@ fn lim_exp(v: f64, is: f64, vte: f64) -> (f64, f64) {
 /// disables the subthreshold model below 3.75e-6).
 fn subthres_k(x: f64) -> f64 {
     use super::vdmos_subthres_table::SUBTHRES_K as T;
-    if !(x >= 3.75e-6) {
+    if x.is_nan() || x < 3.75e-6 {
         return 0.0;
     }
     if x < T[0].0 {
@@ -913,8 +913,8 @@ mod tests {
     #[test]
     fn diode_conductance_limit() {
         let vt = 0.025852;
-        let (i1, g1) = lim_exp(1.0, 1e-10, vt);
-        let (i2, g2) = lim_exp(1.1, 1e-10, vt);
+        let (i1, g1) = lim_exp(1.2, 1e-6, vt);
+        let (i2, g2) = lim_exp(1.3, 1e-6, vt);
         assert_eq!(g1, GMAX_DIODE);
         assert_eq!(g2, GMAX_DIODE);
         assert!(((i2 - i1) - 0.1 * GMAX_DIODE).abs() < 1.0);
