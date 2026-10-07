@@ -37,12 +37,19 @@ export interface Overlay {
   probePart: string | null;
   /** Differential probe drag, from start to cursor. */
   probeLine: [Point, Point] | null;
+  /** The selected item (Properties panel). */
+  selected: Set<string>;
 }
 
 export interface RenderPrefs {
   grid: boolean;
   unconnPins: boolean;
   anchors: boolean;
+  /**
+   * The drawing sheet, in world units: drawn as a page on a neutral desk with
+   * the grid inside it. Omitted = the whole canvas is the sheet.
+   */
+  sheet?: Rect | null;
 }
 
 export const emptyOverlay = (): Overlay => ({
@@ -57,6 +64,7 @@ export const emptyOverlay = (): Overlay => ({
   probeHover: new Set(),
   probePart: null,
   probeLine: null,
+  selected: new Set(),
 });
 
 interface Colors {
@@ -127,7 +135,7 @@ class Painter {
 
   colorFor(id: string, base: string): string {
     if (this.overlay.ghost.has(id)) return this.c.ghost;
-    if (this.overlay.hover?.id === id || this.overlay.probePart === id) return this.c.select;
+    if (this.overlay.hover?.id === id || this.overlay.probePart === id || this.overlay.selected.has(id)) return this.c.select;
     if (this.overlay.probeHover.has(id)) return this.c.select;
     if (this.overlay.probeNet.has(id)) return this.c.probe;
     return base;
@@ -210,8 +218,8 @@ function drawGrid(p: Painter, world: Rect): void {
   while (step * view.scale < 9) step *= 2;
   const size = Math.max(1, Math.min(2, view.scale * 0.12)) / view.scale;
   ctx.fillStyle = p.c.grid;
-  const x0 = Math.floor(world.x0 / step) * step;
-  const y0 = Math.floor(world.y0 / step) * step;
+  const x0 = Math.ceil(world.x0 / step) * step;
+  const y0 = Math.ceil(world.y0 / step) * step;
   for (let x = x0; x <= world.x1; x += step) {
     for (let y = y0; y <= world.y1; y += step) ctx.fillRect(x - size / 2, y - size / 2, size, size);
   }
@@ -373,15 +381,38 @@ export function renderScene(
   const { w, h, dpr } = size;
   const p = new Painter(ctx, view, overlay);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = p.c.bg;
-  ctx.fillRect(0, 0, w, h);
+  const sheet = prefs.sheet ?? null;
+  if (sheet) {
+    ctx.fillStyle = cssVar("--sch-desk");
+    ctx.fillRect(0, 0, w, h);
+    const sx = sheet.x0 * view.scale + view.ox;
+    const sy = sheet.y0 * view.scale + view.oy;
+    const sw = (sheet.x1 - sheet.x0) * view.scale;
+    const sh = (sheet.y1 - sheet.y0) * view.scale;
+    ctx.save();
+    ctx.shadowColor = cssVar("--sch-sheet-shadow");
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 2;
+    ctx.fillStyle = p.c.bg;
+    ctx.fillRect(sx, sy, sw, sh);
+    ctx.restore();
+    ctx.strokeStyle = cssVar("--sch-sheet-border");
+    ctx.lineWidth = 1;
+    ctx.strokeRect(Math.round(sx) + 0.5, Math.round(sy) + 0.5, Math.round(sw) - 1, Math.round(sh) - 1);
+  } else {
+    ctx.fillStyle = p.c.bg;
+    ctx.fillRect(0, 0, w, h);
+  }
   ctx.setTransform(dpr * view.scale, 0, 0, dpr * view.scale, dpr * view.ox, dpr * view.oy);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   const world: Rect = { x0: -view.ox / view.scale, y0: -view.oy / view.scale, x1: (w - view.ox) / view.scale, y1: (h - view.oy) / view.scale };
   const cull = rectInflate(world, 200);
+  const gridArea: Rect = sheet
+    ? { x0: Math.max(world.x0, sheet.x0), y0: Math.max(world.y0, sheet.y0), x1: Math.min(world.x1, sheet.x1), y1: Math.min(world.y1, sheet.y1) }
+    : world;
 
-  if (prefs.grid) drawGrid(p, world);
+  if (prefs.grid && gridArea.x1 > gridArea.x0 && gridArea.y1 > gridArea.y0) drawGrid(p, gridArea);
   if (scene.sch.symbol) drawOrigin(p);
 
   // Annotation graphics underneath everything else.

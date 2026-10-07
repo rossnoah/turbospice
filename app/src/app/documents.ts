@@ -66,6 +66,16 @@ export function newSchematic(): void {
   workspace.open(SchematicController.createNew());
 }
 
+/** Our own example circuit (an RC low-pass with a diode clamp), opened as a new unsaved schematic. */
+export async function openExample(): Promise<void> {
+  const [{ default: text }, { parseSchematic }] = await Promise.all([import("../../fixtures/demo_rc.asc?raw"), import("../bridge/engine")]);
+  const sch = await parseSchematic(text);
+  const current = workspace.activeDoc();
+  // Replace an untouched blank draft instead of piling up tabs.
+  if (current instanceof SchematicController && !current.path && !current.isDirty() && current.isEmpty()) workspace.close(current.id);
+  workspace.open(new SchematicController(null, sch));
+}
+
 export function newNetlist(): void {
   workspace.open(new NetlistController(null, "* New netlist\n\n.tran 1m\n.end\n"));
 }

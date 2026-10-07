@@ -31,6 +31,7 @@ export const PRESET_TABLE: PresetEntry[] = [
   e("global", "file.saveAs", ["Ctrl+Shift+S"], ["Ctrl+Shift+S"]),
   e("global", "file.close", ["Ctrl+W"], ["Ctrl+W"]),
   e("global", "window.nextTab", ["Ctrl+Tab"], ["Ctrl+Tab"]), // app
+  e("global", "view.ribbon", ["Ctrl+F1"], ["Ctrl+F1"]), // app (Office: collapse the ribbon)
 
   // ---- Schematic editor (SchKeyBoardShortCut)
   e("schematic", "file.print", ["Ctrl+P"], ["Ctrl+P"]),

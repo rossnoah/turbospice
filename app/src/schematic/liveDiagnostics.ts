@@ -10,6 +10,7 @@ import { componentDb, schematicNets, type CmpKind, type NetMap, type RunDiagnost
 import type { Point, Schematic } from "../model/schematic";
 import { libArgs, settings } from "../settings/settings";
 import { Emitter, Store } from "../util/store";
+import { panelLayout, showBottomTab, toggleDock } from "../app/layout/panelLayout";
 import type { SchematicController } from "./controller";
 import { analyzeSchematic, type ModelDb, type ModelLetter, type Problem } from "./diagnostics";
 import { emptyRect, rectAdd, rectInflate, rectIsEmpty, rectUnion, type Rect } from "./geometry";
@@ -20,11 +21,17 @@ const HIGHLIGHT_MS = 1600;
 /** Hover radius around a marker, CSS px. */
 const HOVER_PX = 9;
 
-/** Whether the Problems panel is shown (shared by all schematics). */
-export const problemsPanelOpen = new Store<boolean>(false);
+/** Whether the Problems tab of the bottom panel is showing (shared by all schematics). */
+const problemsShowing = () => {
+  const b = panelLayout.get().bottom;
+  return b.open && b.tab === "problems";
+};
+export const problemsPanelOpen = new Store<boolean>(problemsShowing());
+panelLayout.subscribe(() => problemsPanelOpen.set(problemsShowing()));
 
 export function toggleProblemsPanel(open = !problemsPanelOpen.get()): void {
-  problemsPanelOpen.set(open);
+  if (open) showBottomTab("problems");
+  else if (problemsShowing()) toggleDock("bottom", false);
 }
 
 const DB_KINDS: [ModelLetter, CmpKind][] = [

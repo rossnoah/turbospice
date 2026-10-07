@@ -1,10 +1,10 @@
 /**
- * Problems panel (docked under the schematic canvas) and the status bar
+ * Problems list (the bottom panel's Problems tab) and the status bar
  * indicator that toggles it. Both read the active schematic's live
  * diagnostics; clicking a problem pans to it and flashes the items.
  */
-import { ChevronDown, ChevronRight, CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
-import { useRef, useState, type JSX, type PointerEvent as ReactPointerEvent } from "react";
+import { ChevronDown, ChevronRight, CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react";
+import { useState, type JSX } from "react";
 import { settings, updateSettings } from "../settings/settings";
 import { useEmitter, useStore } from "../util/store";
 import type { SchematicController } from "./controller";
@@ -25,37 +25,16 @@ export function SeverityIcon(props: { severity: Severity; size?: number }): JSX.
   return <Info size={size} className="sch-prob-ic info" />;
 }
 
-const MIN_H = 90;
-let savedHeight = 220;
-
-export function ProblemsPanel(props: { doc: SchematicController }): JSX.Element | null {
+/** The problems list of a schematic (shown in the bottom panel's Problems tab). */
+export function ProblemsList(props: { doc: SchematicController }): JSX.Element {
   const { doc } = props;
-  const open = useStore(problemsPanelOpen);
   const s = useStore(settings);
   useEmitter(doc.diagnostics.changed);
-  const [height, setHeight] = useState(savedHeight);
   const [collapsed, setCollapsed] = useState<Set<Severity>>(new Set());
   const [selected, setSelected] = useState<string | null>(null);
-  const drag = useRef<{ y: number; h: number } | null>(null);
 
-  if (!open) return null;
   const problems = doc.diagnostics.problems();
   const counts = countBySeverity(problems);
-
-  const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    drag.current = { y: e.clientY, h: height };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-  const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return;
-    const max = Math.max(MIN_H, (e.currentTarget.parentElement?.parentElement?.clientHeight ?? 600) - 120);
-    const h = Math.round(Math.min(max, Math.max(MIN_H, drag.current.h + drag.current.y - e.clientY)));
-    savedHeight = h;
-    setHeight(h);
-  };
-  const onUp = () => {
-    drag.current = null;
-  };
 
   const reveal = (p: Problem) => {
     setSelected(p.key);
@@ -68,9 +47,8 @@ export function ProblemsPanel(props: { doc: SchematicController }): JSX.Element 
     setCollapsed(next);
   };
 
-  let body: JSX.Element;
   if (!s.liveDiagnostics) {
-    body = (
+    return (
       <div className="sch-prob-empty">
         Live checks are off.
         <button className="ts-btn" onClick={() => updateSettings({ liveDiagnostics: true })}>
@@ -78,80 +56,71 @@ export function ProblemsPanel(props: { doc: SchematicController }): JSX.Element 
         </button>
       </div>
     );
-  } else if (!problems.length) {
-    body = (
+  }
+  if (!problems.length) {
+    return (
       <div className="sch-prob-empty">
         <CircleCheck size={15} className="sch-prob-ic ok" /> No problems found in this schematic.
       </div>
     );
-  } else {
-    body = (
-      <div className="sch-prob-list" role="tree">
-        {GROUPS.filter((g) => counts[g.severity] > 0).map((g) => {
-          const shut = collapsed.has(g.severity);
-          return (
-            <div key={g.severity} role="group">
-              <button className="sch-prob-group" onClick={() => toggleGroup(g.severity)} aria-expanded={!shut}>
-                {shut ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
-                <SeverityIcon severity={g.severity} size={13} />
-                {g.label}
-                <span className="sch-prob-count">{counts[g.severity]}</span>
-              </button>
-              {!shut &&
-                problems
-                  .filter((p) => p.severity === g.severity)
-                  .map((p) => (
-                    <div
-                      key={p.key}
-                      role="treeitem"
-                      tabIndex={0}
-                      className={`sch-prob-row${selected === p.key ? " selected" : ""}${p.at || p.ids.length ? "" : " static"}`}
-                      onClick={() => reveal(p)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          reveal(p);
-                        }
-                      }}
-                      title={p.at || p.ids.length ? "Show in schematic" : undefined}
-                    >
-                      <SeverityIcon severity={p.severity} size={13} />
-                      <span className="sch-prob-msg">{p.message}</span>
-                      <span className="sch-prob-cat">{problemCategory(p.kind)}</span>
-                    </div>
-                  ))}
-            </div>
-          );
-        })}
-      </div>
-    );
   }
-
   return (
-    <div className="sch-prob" style={{ height }}>
-      <div className="sch-prob-resize" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
-      <div className="sch-prob-head">
-        <span className="sch-prob-title">Problems</span>
-        {s.liveDiagnostics && (
-          <span className="sch-prob-summary">
-            <span className={counts.error ? "error" : ""}>
-              <CircleX size={12} /> {counts.error}
-            </span>
-            <span className={counts.warning ? "warning" : ""}>
-              <TriangleAlert size={12} /> {counts.warning}
-            </span>
-            <span className={counts.info ? "info" : ""}>
-              <Info size={12} /> {counts.info}
-            </span>
-          </span>
-        )}
-        <span className="sch-prob-fill" />
-        <button className="ts-icon-btn" title="Hide problems" aria-label="Hide problems" onClick={() => toggleProblemsPanel(false)}>
-          <X size={14} />
-        </button>
-      </div>
-      {body}
+    <div className="sch-prob-list" role="tree">
+      {GROUPS.filter((g) => counts[g.severity] > 0).map((g) => {
+        const shut = collapsed.has(g.severity);
+        return (
+          <div key={g.severity} role="group">
+            <button className="sch-prob-group" onClick={() => toggleGroup(g.severity)} aria-expanded={!shut}>
+              {shut ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
+              <SeverityIcon severity={g.severity} size={13} />
+              {g.label}
+              <span className="sch-prob-count">{counts[g.severity]}</span>
+            </button>
+            {!shut &&
+              problems
+                .filter((p) => p.severity === g.severity)
+                .map((p) => (
+                  <div
+                    key={p.key}
+                    role="treeitem"
+                    tabIndex={0}
+                    className={`sch-prob-row${selected === p.key ? " selected" : ""}${p.at || p.ids.length ? "" : " static"}`}
+                    onClick={() => reveal(p)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        reveal(p);
+                      }
+                    }}
+                    title={p.at || p.ids.length ? "Show in schematic" : undefined}
+                  >
+                    <SeverityIcon severity={p.severity} size={13} />
+                    <span className="sch-prob-msg">{p.message}</span>
+                    <span className="sch-prob-cat">{problemCategory(p.kind)}</span>
+                  </div>
+                ))}
+          </div>
+        );
+      })}
     </div>
+  );
+}
+
+/** Error/warning/note counts (for the Problems tab label). */
+export function ProblemCounts(props: { doc: SchematicController }): JSX.Element | null {
+  useEmitter(props.doc.diagnostics.changed);
+  const s = useStore(settings);
+  if (!s.liveDiagnostics) return null;
+  const c = countBySeverity(props.doc.diagnostics.problems());
+  return (
+    <span className="sch-prob-summary">
+      <span className={c.error ? "error" : ""}>
+        <CircleX size={12} /> {c.error}
+      </span>
+      <span className={c.warning ? "warning" : ""}>
+        <TriangleAlert size={12} /> {c.warning}
+      </span>
+    </span>
   );
 }
 

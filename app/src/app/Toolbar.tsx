@@ -7,6 +7,7 @@ import { useEmitter, useStore } from "../util/store";
 import { workspace } from "../workspace/workspace";
 import { runDeduped } from "./keyboard";
 import { simState } from "./simulate";
+import { ColorIcon } from "./ribbon/Ribbon";
 
 const COMMON = ["file.new", "file.open", "file.save", "|", "sim.run", "sim.stop", "|"];
 
@@ -49,7 +50,7 @@ function ToolButton({ id, ctx }: { id: string; ctx: string }) {
       title={`${cmd.title}${key ? `  (${formatKey(key)})` : ""}`}
       aria-label={cmd.title}
     >
-      {Icon ? <Icon size={16} strokeWidth={1.75} /> : <span className="ts-tool-text">{cmd.title.slice(0, 3)}</span>}
+      {Icon ? <ColorIcon icon={Icon} command={id} size={16} /> : <span className="ts-tool-text">{cmd.title.slice(0, 3)}</span>}
     </button>
   );
 }

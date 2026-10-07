@@ -11,7 +11,8 @@ import type { PointerInput } from "./editor";
 import { viewPrefs } from "./prefs";
 import { renderScene } from "./render";
 import { drawDiagnostics } from "./diagnosticsOverlay";
-import { ProblemsPanel } from "./ProblemsPanel";
+import { EmptyState, ModeBar, ZoomControls } from "./ViewChrome";
+import { PART_DND } from "./dnd";
 import "./schematic.css";
 
 /** Our own probe cursors (SVG), hotspot at the tip. */
@@ -71,7 +72,12 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       const t0 = performance.now();
       const scene = doc.displayScene();
       const prefs = viewPrefs.get();
-      renderScene(ctx, size, scene, doc.view, doc.editor.overlay(), { grid: settings.get().showGrid, unconnPins: prefs.unconnPins, anchors: prefs.anchors });
+      renderScene(ctx, size, scene, doc.view, doc.editor.overlay(), {
+        grid: settings.get().showGrid,
+        unconnPins: prefs.unconnPins,
+        anchors: prefs.anchors,
+        sheet: doc.kind === "schematic" ? doc.sheetRect() : null,
+      });
       drawDiagnostics(ctx, size, doc);
       const dt = performance.now() - t0;
       if (dt > 50) console.debug(`schematic paint ${dt.toFixed(1)} ms`);
@@ -165,6 +171,28 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       doc.editor.setAltHeld(e.altKey);
     };
 
+    const onDragOver = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes(PART_DND)) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+      }
+    };
+    const onDrop = (e: DragEvent) => {
+      const name = e.dataTransfer?.getData(PART_DND);
+      if (!name) return;
+      e.preventDefault();
+      const i = input(e);
+      void (async () => {
+        canvas.focus({ preventScroll: true });
+        await doc.editor.startPlaceSymbol(name);
+        doc.editor.pointerMove(i);
+        doc.editor.pointerDown({ ...i, button: 0 });
+        doc.editor.pointerUp({ ...i, button: 0 });
+        doc.editor.reset();
+      })();
+    };
+    canvas.addEventListener("dragover", onDragOver);
+    canvas.addEventListener("drop", onDrop);
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
@@ -185,6 +213,8 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       unsub();
       unsub2();
       mq.removeEventListener?.("change", resize);
+      canvas.removeEventListener("dragover", onDragOver);
+      canvas.removeEventListener("drop", onDrop);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
@@ -202,10 +232,12 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
 
   return (
     <div className="sch-host">
+      <ModeBar doc={doc} />
       <div ref={wrapRef} className="sch-view">
         <canvas ref={canvasRef} className="sch-canvas" tabIndex={0} aria-label={`Schematic ${doc.title()}`} />
+        {doc.kind === "schematic" && <EmptyState doc={doc} />}
+        <ZoomControls doc={doc} />
       </div>
-      <ProblemsPanel doc={doc} />
     </div>
   );
 }

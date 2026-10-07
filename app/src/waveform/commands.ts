@@ -4,6 +4,8 @@
  * document (or null).
  */
 import {
+  AudioWaveform,
+  ChartSpline,
   ArrowDown,
   ArrowUp,
   BetweenHorizontalEnd,
@@ -129,6 +131,12 @@ export function waveCommands(getActive: () => WaveformController | null): Comman
     cmd("wave.reloadPlt", "Reload Plot Settings File", "Plot Settings", RotateCcw, run((d) => void loadPlt(d, d.pltPath ?? d.defaultPltPath()))),
     cmd("wave.exportCsv", "Export Data as Text…", "Plot Settings", FileSpreadsheet, run((d) => void exportCsvCommand(d)), {
       keywords: "csv export text data",
+    }),
+
+    cmd("wave.fft", "FFT of Active Trace", "View", AudioWaveform, stub("FFT view"), { keywords: "spectrum fourier frequency" }),
+    cmd("wave.logAxes", "Logarithmic Axes", "View", ChartSpline, () => notify("Log axes follow the analysis for now (AC: log frequency). Manual log scaling is coming.", "info"), {
+      checked: () => !!plot()?.ds.logX,
+      keywords: "log scale decade",
     }),
 
     // ---- Cursors

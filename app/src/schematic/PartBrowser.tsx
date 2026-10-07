@@ -20,14 +20,14 @@ import "./partBrowser.css";
 
 const ROW = 44;
 
-interface Loaded {
+export interface Loaded {
   index: SymbolIndex;
   recs: PartRecord[];
 }
 
 const indexCache = new Map<string, Promise<Loaded>>();
 
-function loadIndex(dir: string | null, force = false): Promise<Loaded> {
+export function loadIndex(dir: string | null, force = false): Promise<Loaded> {
   const lib = libArgs();
   const key = JSON.stringify([dir, lib]);
   if (force) indexCache.clear();
@@ -41,7 +41,7 @@ function loadIndex(dir: string | null, force = false): Promise<Loaded> {
 }
 
 const defCache = new Map<string, Promise<SymbolDef | null>>();
-function previewDef(e: IndexEntry): Promise<SymbolDef | null> {
+export function previewDef(e: IndexEntry): Promise<SymbolDef | null> {
   let p = defCache.get(e.path);
   if (!p) {
     p = readSymbol(e.path, e.name).catch(() => null);

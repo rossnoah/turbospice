@@ -1,0 +1,249 @@
+/**
+ * Office-style ribbon: a title row with the Quick Access Toolbar, the tab
+ * row (File opens the backstage), and the active tab's labeled groups of
+ * large and small buttons. Every button runs a registered command and shows
+ * a rich tooltip (name, description, shortcut). Ctrl+F1 collapses it to the
+ * tab row; clicking a tab then drops the ribbon down over the document.
+ */
+import { ChevronDown, ChevronUp, Command as CommandIcon, Moon, Pin, Sun, type LucideIcon } from "lucide-react";
+import type { IconComponent } from "./eeIcons";
+import { iconStyle } from "./iconColors";
+import { Fragment, useEffect, useRef, useState, type JSX } from "react";
+import { formatKey, keysFor } from "../../commands/keymap";
+import { commandsChanged, getCommand, isEnabled, type Context } from "../../commands/registry";
+import { problemsPanelOpen } from "../../schematic/liveDiagnostics";
+import { viewPrefs } from "../../schematic/prefs";
+import { SchematicController } from "../../schematic/controller";
+import { settings, updateSettings } from "../../settings/settings";
+import { resolvedTheme } from "../../styles/theme";
+import { tipProps } from "../../ui/tooltip";
+import { useEmitter, useStore } from "../../util/store";
+import { workspace } from "../../workspace/workspace";
+import { runDeduped } from "../keyboard";
+import { panelLayout } from "../layout/panelLayout";
+import { simState } from "../simulate";
+import { activeToolCommand } from "./activeTool";
+import { Backstage, backstageOpen } from "./Backstage";
+import { DESCRIPTIONS, quickAccess, ribbonTabs, type RibbonButton, type RibbonGroup, type RibbonTabId } from "./ribbonSpec";
+
+/** Re-render on anything that changes enabled/checked states. */
+function useRibbonRefresh(): void {
+  useEmitter(workspace.changed);
+  useEmitter(commandsChanged);
+  useStore(simState);
+  useStore(settings);
+  useStore(panelLayout);
+  useStore(problemsPanelOpen);
+  useStore(viewPrefs);
+}
+
+/** The command of the editor's active tool (lit in the ribbon). */
+function activeTool(): string | null {
+  const d = workspace.activeDoc();
+  if (!(d instanceof SchematicController)) return null;
+  return activeToolCommand(d.editor.modeInfo(), d.kind === "symbol" ? "sym" : "sch");
+}
+
+/** An icon in its command's semantic color, with a light duotone fill where it suits the shape. */
+export function ColorIcon({ icon: Icon, command, size }: { icon: LucideIcon | IconComponent; command: string; size: number }): JSX.Element {
+  const st = iconStyle(command);
+  const fill = st.fill ? { fill: "currentColor", fillOpacity: 0.16 } : {};
+  return (
+    <span className="ts-color-ic" style={{ color: st.color }}>
+      <Icon size={size} strokeWidth={size >= 28 ? 1.5 : 1.9} {...fill} />
+    </span>
+  );
+}
+
+const shortLabel = (title: string) => title.replace(/…$/, "").replace(/^Place /, "");
+
+export function buttonLabel(b: RibbonButton): string {
+  return b.label ?? shortLabel(getCommand(b.command)?.title ?? b.command);
+}
+
+function shortcutFor(command: string, ctx: Context | null): string {
+  const k = keysFor(command, ctx ?? undefined)[0];
+  return k ? formatKey(k) : "";
+}
+
+export function RibbonButtonView({ b, ctx, tool, onRun }: { b: RibbonButton; ctx: Context | null; tool: string | null; onRun?: () => void }): JSX.Element | null {
+  const cmd = getCommand(b.command);
+  const Icon = b.icon ?? cmd?.icon;
+  const label = buttonLabel(b);
+  const enabled = !!cmd && isEnabled(b.command);
+  const checked = (cmd?.checked?.() ?? false) || tool === b.command;
+  const large = b.size === "large";
+  const shortcut = shortcutFor(b.command, ctx);
+  return (
+    <button
+      type="button"
+      className={`rb-btn ${large ? "large" : "small"}${checked ? " on" : ""}`}
+      disabled={!enabled}
+      aria-pressed={cmd?.checked || tool === b.command ? checked : undefined}
+      aria-label={label}
+      data-command={b.command}
+      onClick={() => {
+        runDeduped(b.command);
+        onRun?.();
+      }}
+      {...tipProps({
+        title: cmd?.title.replace(/…$/, "") ?? label,
+        description: DESCRIPTIONS[b.command],
+        shortcut,
+        disabledReason: enabled ? undefined : cmd ? "Not available for the current document or state." : "Not available yet.",
+      })}
+    >
+      <span className="rb-ic">{Icon ? <ColorIcon icon={Icon} command={b.command} size={large ? 32 : 16} /> : null}</span>
+      <span className="rb-label">{label}</span>
+    </button>
+  );
+}
+
+/** Lay out a group: large buttons as columns, runs of small buttons stacked three high. */
+function GroupView({ g, ctx, tool, onRun }: { g: RibbonGroup; ctx: Context | null; tool: string | null; onRun?: () => void }) {
+  const cols: RibbonButton[][] = [];
+  for (const b of g.items) {
+    const last = cols[cols.length - 1];
+    if (b.size === "large" || !last || last[0].size === "large" || last.length >= 3) cols.push([b]);
+    else last.push(b);
+  }
+  return (
+    <div className="rb-group" role="group" aria-label={g.label} data-group={g.id}>
+      <div className="rb-group-body">
+        {cols.map((c, i) => (
+          <div key={i} className={`rb-col${c[0].size === "large" ? " large" : ""}`}>
+            {c.map((b) => (
+              <RibbonButtonView key={b.command + (b.label ?? "")} b={b} ctx={ctx} tool={tool} onRun={onRun} />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="rb-group-label">{g.label}</div>
+    </div>
+  );
+}
+
+const TAB_KEY = "tspice.ribbonTab";
+
+export function Ribbon(): JSX.Element {
+  useRibbonRefresh();
+  const s = useStore(settings);
+  const bs = useStore(backstageOpen);
+  const ctx = workspace.activeDoc()?.context ?? null;
+  const tabs = ribbonTabs(ctx);
+  const [tabId, setTabId] = useState<RibbonTabId>(() => (sessionStorage.getItem(TAB_KEY) as RibbonTabId) || "home");
+  const [dropped, setDropped] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
+  const tool = activeTool();
+  const collapsed = s.ribbonCollapsed;
+  const doc = workspace.activeDoc();
+  const dark = resolvedTheme() === "dark";
+
+  useEffect(() => {
+    sessionStorage.setItem(TAB_KEY, tab.id);
+  }, [tab.id]);
+
+  // A collapsed ribbon drops down until you click elsewhere.
+  useEffect(() => {
+    if (!dropped) return;
+    const off = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setDropped(false);
+    };
+    window.addEventListener("pointerdown", off, true);
+    return () => window.removeEventListener("pointerdown", off, true);
+  }, [dropped]);
+
+  const pick = (id: RibbonTabId) => {
+    if (collapsed) setDropped(!(dropped && id === tab.id));
+    setTabId(id);
+  };
+  const showBody = !collapsed || dropped;
+
+  return (
+    <div ref={rootRef} className={`rb-root${collapsed ? " collapsed" : ""}`}>
+      <div className="rb-titlebar">
+        <div className="rb-brand" aria-hidden="true" />
+        <div className="rb-qat" role="toolbar" aria-label="Quick Access Toolbar">
+          {quickAccess(ctx).map((b) => {
+            const cmd = getCommand(b.command);
+            const Icon = b.icon ?? cmd?.icon;
+            return (
+              <button
+                key={b.command}
+                className="rb-qat-btn"
+                disabled={!cmd || !isEnabled(b.command)}
+                onClick={() => runDeduped(b.command)}
+                aria-label={b.label}
+                data-command={b.command}
+                {...tipProps({ title: b.label ?? cmd?.title ?? "", description: DESCRIPTIONS[b.command], shortcut: shortcutFor(b.command, ctx) })}
+              >
+                {Icon && <ColorIcon icon={Icon} command={b.command} size={16} />}
+              </button>
+            );
+          })}
+        </div>
+        <div className="rb-title">
+          {doc ? (
+            <>
+              <b>{doc.title()}</b>
+              {doc.isDirty() && <span className="rb-dirty"> • Edited</span>}
+              <span className="rb-app"> — turbo-spice</span>
+            </>
+          ) : (
+            <b>turbo-spice</b>
+          )}
+        </div>
+        <button className="rb-search" onClick={() => runDeduped("app.commandPalette")} {...tipProps({ title: "Search commands", description: DESCRIPTIONS["app.commandPalette"], shortcut: shortcutFor("app.commandPalette", ctx) })}>
+          <CommandIcon size={13} />
+          <span>Search commands and parts</span>
+          <kbd>{shortcutFor("app.commandPalette", ctx)}</kbd>
+        </button>
+        <button className="rb-qat-btn" onClick={() => runDeduped("view.toggleTheme")} aria-label="Toggle theme" {...tipProps({ title: dark ? "Light theme" : "Dark theme", description: DESCRIPTIONS["view.toggleTheme"] })}>
+          {dark ? <Sun size={15} /> : <Moon size={15} />}
+        </button>
+      </div>
+      <div className="rb-tabs" role="tablist">
+        <button className={`rb-file${bs ? " open" : ""}`} onClick={() => backstageOpen.set(true)} aria-haspopup="dialog">
+          File
+        </button>
+        {tabs.map((t) => (
+          <Fragment key={t.id}>
+            <button
+              role="tab"
+              aria-selected={t.id === tab.id && showBody}
+              className={`rb-tab${t.id === tab.id && showBody ? " active" : ""}${t.contextual ? " contextual" : ""}`}
+              onClick={() => pick(t.id)}
+              onDoubleClick={() => updateSettings({ ribbonCollapsed: !collapsed })}
+              data-tab={t.id}
+            >
+              {t.contextual && <span className="rb-ctx-band">Plot Tools</span>}
+              {t.label}
+            </button>
+          </Fragment>
+        ))}
+        <div className="rb-tabs-fill" />
+        <button
+          className="rb-collapse"
+          onClick={() => {
+            updateSettings({ ribbonCollapsed: !collapsed });
+            setDropped(false);
+          }}
+          aria-label={collapsed ? "Pin the ribbon" : "Collapse the ribbon"}
+          {...tipProps({ title: collapsed ? "Pin the ribbon" : "Collapse the ribbon", description: DESCRIPTIONS["view.ribbon"], shortcut: shortcutFor("view.ribbon", ctx) })}
+        >
+          {collapsed ? <Pin size={14} /> : <ChevronUp size={15} />}
+          {collapsed && <ChevronDown size={12} />}
+        </button>
+      </div>
+      {showBody && (
+        <div className={`rb-body${collapsed ? " dropdown" : ""}`} role="tabpanel" aria-label={tab.label}>
+          {tab.groups.map((g) => (
+            <GroupView key={g.id} g={g} ctx={ctx} tool={tool} onRun={collapsed ? () => setDropped(false) : undefined} />
+          ))}
+        </div>
+      )}
+      {bs && <Backstage />}
+    </div>
+  );
+}

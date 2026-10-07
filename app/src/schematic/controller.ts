@@ -415,9 +415,42 @@ export class SchematicController extends DocController implements EditorHost {
   // ------------------------------------------------------------ view
 
   setViewport(w: number, h: number): void {
-    const first = this.viewport.w === 0;
+    // A canvas that isn't laid out yet (0/1 px) doesn't count: fit once it has a real size.
+    const first = this.viewport.w < 32 || this.viewport.h < 32;
     this.viewport = { w, h };
+    if (w < 32 || h < 32) return;
     if (first || this.autoFit) this.zoomFit(false);
+  }
+
+  viewportSize(): { w: number; h: number } {
+    return this.viewport;
+  }
+
+  /**
+   * The drawing sheet: the file's SHEET size from the origin, grown to
+   * cover everything drawn (plus a margin), on whole grid cells.
+   */
+  sheetRect(): Rect {
+    const sch = this.schematic;
+    const g = 16;
+    let r: Rect = { x0: 0, y0: 0, x1: Math.max(sch.sheet.w, 320), y1: Math.max(sch.sheet.h, 240) };
+    const b = this.displayScene().bounds;
+    if (!rectIsEmpty(b) && [b.x0, b.y0, b.x1, b.y1].every(Number.isFinite)) {
+      const m = 64;
+      r = { x0: Math.min(r.x0, b.x0 - m), y0: Math.min(r.y0, b.y0 - m), x1: Math.max(r.x1, b.x1 + m), y1: Math.max(r.y1, b.y1 + m) };
+    }
+    return { x0: Math.floor(r.x0 / g) * g, y0: Math.floor(r.y0 / g) * g, x1: Math.ceil(r.x1 / g) * g, y1: Math.ceil(r.y1 / g) * g };
+  }
+
+  /** Whether the document has nothing on it (shows the empty-state card). */
+  isEmpty(): boolean {
+    const s = this.schematic;
+    return !s.symbols.length && !s.wires.length && !s.flags.length && !s.texts.length && !s.shapes.length && !s.dataflags.length;
+  }
+
+  /** Zoom by a factor about the canvas centre (zoom buttons). */
+  zoomBy(factor: number): void {
+    this.zoomAt({ x: this.viewport.w / 2, y: this.viewport.h / 2 }, factor);
   }
 
   toWorld(sx: number, sy: number): Point {
@@ -459,16 +492,18 @@ export class SchematicController extends DocController implements EditorHost {
     const scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, Math.min((w * (1 - 2 * margin)) / rw, (h * (1 - 2 * margin)) / rh)));
     const cx = (r.x0 + r.x1) / 2;
     const cy = (r.y0 + r.y1) / 2;
-    this.view = { scale, ox: w / 2 - cx * scale, oy: h / 2 - cy * scale };
+    const next = { scale, ox: w / 2 - cx * scale, oy: h / 2 - cy * scale };
+    // Never leave a non-finite transform behind (it would draw nothing at all).
+    if (![next.scale, next.ox, next.oy].every(Number.isFinite)) return;
+    this.view = next;
     this.repaint();
   }
 
   zoomFit(pushHistory = true): void {
     const b = this.scene().bounds;
-    if (rectIsEmpty(b)) {
-      if (pushHistory) this.pushView();
-      this.view = { scale: 1.5, ox: this.viewport.w / 2, oy: this.viewport.h / 2 };
-      this.repaint();
+    if (rectIsEmpty(b) || ![b.x0, b.y0, b.x1, b.y1].every(Number.isFinite)) {
+      // Nothing drawn: show the whole sheet.
+      this.zoomToRect(this.sheetRect(), pushHistory, 0.05);
       return;
     }
     this.zoomToRect(b, pushHistory, 0.06);

@@ -1,5 +1,14 @@
 /** Global (app-level) commands: files, windows, simulation, view, help. */
 import {
+  BookOpen,
+  ChevronsUp,
+  FileCode2,
+  Gauge,
+  LayoutDashboard,
+  PanelBottom,
+  PanelLeft,
+  PanelRight,
+  Ruler,
   Columns2,
   Command as CommandIcon,
   FilePlus2,
@@ -24,7 +33,8 @@ import { settings, updateSettings } from "../settings/settings";
 import { resolvedTheme } from "../styles/theme";
 import { notify } from "../ui/toast";
 import { workspace } from "../workspace/workspace";
-import { closeAll, closeDoc, newNetlist, newSchematic, openWithDialog, saveDoc } from "./documents";
+import { closeAll, closeDoc, newNetlist, newSchematic, openExample, openWithDialog, saveDoc } from "./documents";
+import { panelLayout, resetLayout, showBottomTab, toggleDock } from "./layout/panelLayout";
 import { openAbout, openSettings } from "./settingsDialogs";
 import { canRun, runActive, showLog, simState, stopSimulation, viewNetlist } from "./simulate";
 import { SchematicController } from "../schematic";
@@ -36,6 +46,15 @@ const saveable = () => workspace.activeDoc()?.saveFilters() !== undefined;
 export function appCommands(): CommandDef[] {
   return [
     { id: "file.new", title: "New Schematic", category: "File", context: "global", icon: FilePlus2, run: newSchematic },
+    {
+      id: "file.example",
+      title: "Open Example Circuit",
+      category: "File",
+      context: "global",
+      icon: BookOpen,
+      keywords: "demo sample rc filter tutorial",
+      run: openExample,
+    },
     { id: "file.newNetlist", title: "New Netlist", category: "File", context: "global", icon: FileText, run: newNetlist },
     { id: "file.open", title: "Open…", category: "File", context: "global", icon: FolderOpen, run: openWithDialog },
     {
@@ -134,6 +153,60 @@ export function appCommands(): CommandDef[] {
       checked: () => settings.get().showToolbar,
       run: () => updateSettings({ showToolbar: !settings.get().showToolbar }),
     },
+    {
+      id: "view.ribbon",
+      title: "Collapse Ribbon",
+      category: "View",
+      context: "global",
+      icon: ChevronsUp,
+      keywords: "ribbon minimize hide toolbar classic",
+      checked: () => settings.get().ribbonCollapsed,
+      run: () => updateSettings({ ribbonCollapsed: !settings.get().ribbonCollapsed }),
+    },
+    {
+      id: "view.classicToolbar",
+      title: "Classic Toolbar (instead of the Ribbon)",
+      category: "View",
+      context: "global",
+      keywords: "ltspice menu toolbar ribbon compact",
+      checked: () => settings.get().uiMode === "classic",
+      run: () => updateSettings({ uiMode: settings.get().uiMode === "classic" ? "ribbon" : "classic" }),
+    },
+    {
+      id: "view.componentsPanel",
+      title: "Components Panel",
+      category: "View",
+      context: "global",
+      icon: PanelLeft,
+      keywords: "parts library palette project hierarchy sidebar",
+      checked: () => panelLayout.get().left.open,
+      run: () => toggleDock("left"),
+    },
+    {
+      id: "view.propertiesPanel",
+      title: "Properties Panel",
+      category: "View",
+      context: "global",
+      icon: PanelRight,
+      keywords: "inspector attributes sidebar",
+      checked: () => panelLayout.get().right.open,
+      run: () => toggleDock("right"),
+    },
+    {
+      id: "view.bottomPanel",
+      title: "Output Panel",
+      category: "View",
+      context: "global",
+      icon: PanelBottom,
+      keywords: "problems log netlist measurements operating point",
+      checked: () => panelLayout.get().bottom.open,
+      run: () => toggleDock("bottom"),
+    },
+    { id: "view.panelLog", title: "Show SPICE Log Panel", category: "View", context: "global", icon: ScrollText, run: () => showBottomTab("log") },
+    { id: "view.panelNetlist", title: "Show Live Netlist Panel", category: "View", context: "global", icon: FileCode2, run: () => showBottomTab("netlist") },
+    { id: "view.panelMeas", title: "Show Measurements Panel", category: "View", context: "global", icon: Ruler, keywords: ".meas results", run: () => showBottomTab("measurements") },
+    { id: "view.panelOp", title: "Show Operating Point Panel", category: "View", context: "global", icon: Gauge, keywords: ".op bias dc", run: () => showBottomTab("op") },
+    { id: "view.resetLayout", title: "Reset Panel Layout", category: "View", context: "global", icon: LayoutDashboard, run: resetLayout },
     {
       id: "view.statusbar",
       title: "Status Bar",

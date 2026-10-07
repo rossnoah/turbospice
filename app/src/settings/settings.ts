@@ -33,12 +33,16 @@ export interface Settings {
   showGrid: boolean;
   showToolbar: boolean;
   showStatusBar: boolean;
+  /** Ribbon (default) or the compact classic menu + toolbar row. */
+  uiMode: "ribbon" | "classic";
+  /** Ribbon shows only its tab names (Ctrl+F1). */
+  ribbonCollapsed: boolean;
 }
 
 const KEY = "tspice.settings.v1";
 
 export const DEFAULT_SETTINGS: Settings = {
-  theme: "dark",
+  theme: "light",
   simulator: { command: "", args: [] },
   symbolPaths: [],
   ltspiceLib: "",
@@ -51,6 +55,8 @@ export const DEFAULT_SETTINGS: Settings = {
   showGrid: true,
   showToolbar: true,
   showStatusBar: true,
+  uiMode: "ribbon",
+  ribbonCollapsed: false,
 };
 
 function load(): Settings {

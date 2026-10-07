@@ -14,8 +14,8 @@ export function previewSchematic(name: string, attrs: Attr[]): Schematic {
   return { ...emptySchematic(), symbols: [{ id: "preview", name, x: 0, y: 0, orient: "R0", windows: [], attrs }] };
 }
 
-export function SymbolPreview(props: { def: SymbolDef | null | undefined; name?: string; attrs?: Attr[]; className?: string; maxScale?: number }) {
-  const { def, name = def?.name ?? "", attrs, className, maxScale = 3 } = props;
+export function SymbolPreview(props: { def: SymbolDef | null | undefined; name?: string; attrs?: Attr[]; className?: string; maxScale?: number; pad?: number }) {
+  const { def, name = def?.name ?? "", attrs, className, maxScale = 3, pad = 18 } = props;
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -33,7 +33,6 @@ export function SymbolPreview(props: { def: SymbolDef | null | undefined; name?:
       const sch = previewSchematic(name, attrs ?? []);
       const scene = buildScene(sch, () => def ?? null);
       const b = scene.bounds;
-      const pad = 18;
       let scale = 1;
       let ox = w / 2;
       let oy = h / 2;
@@ -54,7 +53,7 @@ export function SymbolPreview(props: { def: SymbolDef | null | undefined; name?:
       ro.disconnect();
       unsub();
     };
-  }, [def, name, attrs, maxScale]);
+  }, [def, name, attrs, maxScale, pad]);
 
   return <canvas ref={ref} className={className ?? "sch-preview"} aria-label={`Preview of ${name}`} />;
 }

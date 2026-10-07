@@ -12,7 +12,7 @@ import { SchematicController } from "../schematic";
 import { opValuesFrom } from "../schematic/opData";
 import { libArgs, settings } from "../settings/settings";
 import { notify } from "../ui/toast";
-import { Store } from "../util/store";
+import { Emitter, Store } from "../util/store";
 import { WaveformController } from "../waveform";
 import { LiveDataset } from "../waveform/live";
 import type { WaveDataset } from "../model/wave";
@@ -44,6 +44,15 @@ const waveOf = new Map<string, string>();
 const sourceOf = new Map<string, string>();
 /** Last log per source path. */
 const logs = new Map<string, string>();
+/** Fires when a run stores a new log. */
+export const logsChanged = new Emitter();
+
+/** The last simulation log for a document (or its source), if this session ran it. */
+export function logFor(doc: DocController | null): string | null {
+  const src = simulatable(doc) ?? doc;
+  return src?.path ? (logs.get(src.path) ?? null) : null;
+}
+
 /** Which engine the current run uses (for Stop). */
 let runningEngine: "tspice" | "external" | null = null;
 
@@ -133,6 +142,7 @@ async function runSession(src: DocController): Promise<void> {
   clearInterval(poll);
   runningEngine = null;
   logs.set(path, res.log);
+  logsChanged.emit();
   if (src instanceof SchematicController) src.setRunDiagnostics(res.diagnostics);
   const message = res.error ?? firstError(res.diagnostics);
   simState.set({ running: false, source: path, startedAt, progress: null, last: { ok: res.ok, elapsedMs: res.elapsedMs, engine: "tspice", message: message ?? undefined } });
@@ -183,7 +193,10 @@ async function runExternal(src: DocController): Promise<void> {
   }
   runningEngine = null;
   simState.set({ running: false, source: path, startedAt, progress: null, last: { ok: res.ok, elapsedMs: res.elapsedMs, engine: "external" } });
-  if (res.log) logs.set(path, res.log);
+  if (res.log) {
+    logs.set(path, res.log);
+    logsChanged.emit();
+  }
   if (src instanceof SchematicController) src.setRunDiagnostics([]);
   const rawPath = res.rawPath ?? res.opRawPath;
   if (!res.ok || !rawPath) {

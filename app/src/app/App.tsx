@@ -23,6 +23,10 @@ import { CommandPalette } from "./palette";
 import { StatusBar } from "./StatusBar";
 import { Toolbar } from "./Toolbar";
 import { WorkspaceView } from "./WorkspaceView";
+import { DockLayout } from "./layout/DockLayout";
+import { registerBuiltinPanels } from "./panels/builtinPanels";
+import { Ribbon } from "./ribbon/Ribbon";
+import { TooltipHost } from "../ui/tooltip";
 
 function active<T>(cls: abstract new (...a: never[]) => T): () => T | null {
   return () => {
@@ -38,6 +42,7 @@ export function initApp(): void {
   if (initialized) return;
   initialized = true;
   applyTheme();
+  registerBuiltinPanels();
   registerCommands(appCommands());
   registerCommands(schematicCommands(active(SchematicController)));
   registerCommands(waveCommands(active(WaveformController)));
@@ -146,13 +151,22 @@ export function App() {
 
   return (
     <div className="ts-app">
-      {!isTauri && <MenuBar />}
-      {s.showToolbar && <Toolbar />}
-      <WorkspaceView />
+      {s.uiMode === "classic" ? (
+        <>
+          {!isTauri && <MenuBar />}
+          {s.showToolbar && <Toolbar />}
+        </>
+      ) : (
+        <Ribbon />
+      )}
+      <DockLayout>
+        <WorkspaceView />
+      </DockLayout>
       {s.showStatusBar && <StatusBar />}
       <CommandPalette onRun={runDeduped} />
       <ModalHost />
       <ToastHost />
+      <TooltipHost />
     </div>
   );
 }

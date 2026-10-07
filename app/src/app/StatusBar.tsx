@@ -1,5 +1,5 @@
-import { CheckCircle2, Keyboard, Loader2, XCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { CheckCircle2, Grid3x3, Keyboard, Loader2, MousePointer2, Move3d, Search, XCircle } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { basename } from "../bridge";
 import { CONTEXT_LABELS } from "../commands/registry";
 import { SchematicController } from "../schematic/controller";
@@ -39,16 +39,45 @@ function SimIndicator() {
   if (s.last) {
     const by = s.last.engine === "external" ? " (external)" : "";
     return s.last.ok ? (
-      <span className="ts-status-item ok link" onClick={() => runDeduped("view.log")} title="Show the log (Ctrl+L)">
+      <span className="ts-status-item ok link" onClick={() => runDeduped("view.panelLog")} title="Show the log">
         <CheckCircle2 size={13} /> Done in {(s.last.elapsedMs / 1000).toFixed(2)} s{by}
       </span>
     ) : (
-      <span className="ts-status-item err" onClick={() => runDeduped("view.log")} title={s.last.message ?? "Show the log"}>
+      <span className="ts-status-item err link" onClick={() => runDeduped("view.panelLog")} title={s.last.message ?? "Show the log"}>
         <XCircle size={13} /> Simulation failed{by}
       </span>
     );
   }
-  return null;
+  return <span className="ts-status-item dim">Not simulated</span>;
+}
+
+function SchematicStatus({ doc }: { doc: SchematicController }) {
+  const s = useStore(settings);
+  const zoom = useSyncExternalStore(doc.repaintRequested.subscribe, () => Math.round(doc.view.scale * 100));
+  const info = doc.editor.modeInfo();
+  const c = doc.editor.cursorPoint();
+  const sel = doc.editor.selection();
+  const hover = doc.statusText();
+  const showHover = hover && !hover.startsWith(doc.editor.modeLabel());
+  return (
+    <>
+      <span className={`ts-status-item mode${info.kind !== "none" ? " active" : ""}`} title="Current tool (Esc returns to Select)">
+        <MousePointer2 size={12} /> {info.kind === "none" ? "Select" : info.label}
+      </span>
+      <span className="ts-status-item mono coords" title="Cursor position (schematic units)">
+        <Move3d size={12} /> {c ? `${c.x}, ${c.y}` : "—"}
+      </span>
+      <span className="ts-status-item grow mono">{showHover ? hover : ""}</span>
+      <span className="ts-status-item">{sel ? `1 ${sel.kind} selected` : "No selection"}</span>
+      <ProblemsIndicator doc={doc} />
+      <span className="ts-status-item link" onClick={() => runDeduped("sch.grid")} title="Toggle the grid (Ctrl+G)">
+        <Grid3x3 size={12} /> Grid {s.showGrid ? "on" : "off"}
+      </span>
+      <span className="ts-status-item link" onClick={() => runDeduped("sch.zoomFit")} title="Zoom to fit (Space)">
+        <Search size={12} /> {zoom}%
+      </span>
+    </>
+  );
 }
 
 export function StatusBar() {
@@ -57,10 +86,15 @@ export function StatusBar() {
   const doc = workspace.activeDoc();
   return (
     <div className="ts-statusbar">
-      <span className="ts-status-item grow mono">{doc?.statusText() || (doc ? "" : "Ready")}</span>
+      {doc instanceof SchematicController ? (
+        <SchematicStatus key={doc.id} doc={doc} />
+      ) : (
+        <>
+          <span className="ts-status-item grow mono">{doc?.statusText() || (doc ? "" : "Ready")}</span>
+          {doc && <span className="ts-status-item">{CONTEXT_LABELS[doc.context]}</span>}
+        </>
+      )}
       <SimIndicator />
-      {doc instanceof SchematicController && <ProblemsIndicator doc={doc} />}
-      {doc && <span className="ts-status-item">{CONTEXT_LABELS[doc.context]}</span>}
       <span className="ts-status-item link" onClick={() => runDeduped("app.keymap")} title="Keyboard shortcuts">
         <Keyboard size={13} /> {s.keymapPreset === "default" ? "LTspice 26 keys" : "LTspice classic keys"}
       </span>

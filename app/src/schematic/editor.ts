@@ -35,6 +35,20 @@ import { symbolGeom, type Scene } from "./scene";
 
 export type ModeKind = "none" | "wire" | "place" | "move" | "drag" | "duplicate" | "delete" | "zoomArea" | "draw";
 
+/** A snapshot of the editor mode for the hint bar. */
+export interface ModeInfo {
+  kind: ModeKind;
+  label: string;
+  /** Something follows the cursor (rotate/mirror apply). */
+  floating: boolean;
+  /** A wire or shape has its first point down. */
+  started: boolean;
+  shape?: ShapeType;
+  place?: PlaceSpec["kind"];
+  /** Symbol name, flag name, or text kind being placed. */
+  placeName?: string;
+}
+
 /** What the editor needs from its document controller. */
 export interface EditorHost {
   readonly schematic: Schematic;
@@ -148,6 +162,8 @@ export class Editor {
   private probeEnd: ProbeTarget | null = null;
   /** Net(s) of the last probe, highlighted until Escape. */
   private probed: string[] = [];
+  /** The item last clicked in the default mode (shown in the Properties panel). */
+  private selected: Hit | null = null;
 
   constructor(private readonly host: EditorHost) {}
 
@@ -172,6 +188,49 @@ export class Editor {
 
   cursorPoint(): Point | null {
     return this.cursor;
+  }
+
+  /** What the mode is doing right now (for the hint bar). */
+  modeInfo(): ModeInfo {
+    const m = this.mode;
+    const info: ModeInfo = { kind: m.kind, label: this.modeLabel(), floating: this.hasFloat(), started: false };
+    if (m.kind === "wire") info.started = !!m.start;
+    if (m.kind === "draw") {
+      info.started = m.pts.length > 0;
+      info.shape = m.shape;
+    }
+    if (m.kind === "place") {
+      info.place = m.spec.kind;
+      const sp = m.spec;
+      info.placeName = sp.kind === "symbol" || sp.kind === "flag" ? sp.name : sp.kind === "text" ? sp.textKind : undefined;
+    }
+    return info;
+  }
+
+  /** The selected item, if it still exists in the document. */
+  selection(): Hit | null {
+    const h = this.selected;
+    if (!h) return null;
+    const sch = this.host.schematic;
+    const lists: Record<string, readonly { id: string }[]> = {
+      symbol: sch.symbols,
+      wire: sch.wires,
+      flag: sch.flags,
+      text: sch.texts,
+      shape: sch.shapes,
+      dataflag: sch.dataflags,
+      bustap: sch.bustaps,
+    };
+    return lists[h.kind]?.some((x) => x.id === h.id) ? h : null;
+  }
+
+  /** Select an item (or nothing) for the Properties panel. */
+  select(hit: Hit | null): void {
+    const cur = this.selected;
+    if (cur?.id === hit?.id && cur?.attrId === hit?.attrId) return;
+    this.selected = hit ? { kind: hit.kind, id: hit.id } : null;
+    this.host.repaint();
+    this.host.statusChanged();
   }
 
   /** Something is following the cursor (rotate/mirror apply to it). */
@@ -206,6 +265,8 @@ export class Editor {
     const f = this.activeFloat();
     if (f) for (const id of f.sel.ids) o.ghost.add(id);
     o.hover = f || this.probeHover ? null : this.hover;
+    const sel = this.selection();
+    if (sel && !f) o.selected.add(sel.id);
     o.rubber = this.rubber;
     const nets = this.mode.kind === "none" ? this.host.probeNets() : null;
     if (nets) {
@@ -342,6 +403,10 @@ export class Editor {
       return;
     }
     if (m.kind === "none" && this.clearProbe()) return;
+    if (m.kind === "none" && this.selected) {
+      this.select(null);
+      return;
+    }
     this.setMode({ kind: "none" });
   }
 
@@ -540,7 +605,10 @@ export class Editor {
       }
     } else if (pr.action === "probe" && pr.probe) {
       this.finishProbe(pr.probe, pr.moved, e);
+    } else if (pr.action === "pan" && !pr.moved && pr.button === 0 && m.kind === "none") {
+      this.select(null);
     } else if (pr.action === "dragItem") {
+      if (!pr.moved && pr.hit) this.select(pr.hit);
       if (this.dragFloat) {
         this.follow(this.dragFloat);
         const f = this.dragFloat;
