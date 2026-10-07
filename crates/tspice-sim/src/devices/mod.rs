@@ -38,6 +38,7 @@ pub mod nonlinear_lc;
 pub mod passive;
 pub mod sources;
 pub mod switch;
+pub mod tline;
 pub mod vdmos;
 
 /// One batch of devices of the same kind.

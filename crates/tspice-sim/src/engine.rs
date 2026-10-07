@@ -26,6 +26,7 @@ use crate::devices::nonlinear_lc::{NlCapGroup, NlIndGroup};
 use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
 use crate::devices::sources::{ISourceGroup, VSourceGroup};
 use crate::devices::switch::SwitchGroup;
+use crate::devices::tline::TLineGroup;
 use crate::devices::vdmos::VdmosGroup;
 
 /// Parameters of one Newton solve.
@@ -131,6 +132,7 @@ impl Engine {
         let mut vdmos = VdmosGroup::default();
         let mut nlc = NlCapGroup::default();
         let mut lap = LaplaceGroup::default();
+        let mut tl = TLineGroup::default();
         let mut nll = NlIndGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
@@ -273,6 +275,10 @@ impl Engine {
                         mos.add(e, m, &p)?
                     }
                 }
+                ElementKind::TLine => {
+                    need(4)?;
+                    tl.add(e)?
+                }
                 other => {
                     return Err(SimError::Unsupported(format!(
                         "{}: element type {other:?}",
@@ -328,6 +334,7 @@ impl Engine {
         push!(vdmos);
         push!(nlc);
         push!(lap);
+        push!(tl);
         push!(nll);
         push!(amm);
 
