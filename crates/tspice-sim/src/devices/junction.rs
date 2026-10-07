@@ -139,6 +139,22 @@ pub fn depletion(v: f64, cj0: f64, vj: f64, m: f64, fc: f64) -> (f64, f64) {
     }
 }
 
+/// [`depletion`] in dual-number arithmetic (charge with its derivatives).
+pub fn depletion_d<const N: usize>(
+    v: super::ad::Dual<N>,
+    cj0: f64,
+    vj: f64,
+    m: f64,
+    fc: f64,
+) -> super::ad::Dual<N> {
+    let (q, c) = depletion(v.v, cj0, vj, m, fc);
+    let mut d = v.d;
+    for x in d.iter_mut() {
+        *x *= c;
+    }
+    super::ad::Dual { v: q, d }
+}
+
 /// Silicon bandgap at temperature `t` (K).
 #[inline]
 pub fn egfet(t: f64) -> f64 {

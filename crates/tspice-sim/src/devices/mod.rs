@@ -24,6 +24,7 @@ use crate::ctx::{
     AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoiseSrc, OutVar, States, TruncCtx, UnknownAlloc,
 };
 
+pub mod ad;
 pub mod adev;
 pub mod ammeter;
 pub mod behavioral;
@@ -33,6 +34,7 @@ pub mod diode;
 pub mod ichold;
 pub mod jfet;
 pub mod junction;
+pub mod kernel;
 pub mod laplace;
 pub mod mos1;
 pub mod nonlinear_lc;
