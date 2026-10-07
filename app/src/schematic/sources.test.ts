@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { autoWindow, emptySpec, formatSourceSpec, parsePointText, parseSourceSpec, parseSpiceNumber, sampleSource, sourceValueAt, type SourceSpec } from "./sources";
+import { beforeAll, describe, expect, it } from "vitest";
+import { engineAvailable, rpc } from "../testing/engineRpc";
+import { autoWindow, emptySpec, formatSourceSpec, parsePointText, parseSourceSpec, parseSpiceNumber, pwlPoints, sampleSource, sourceValueAt, type SourceSpec } from "./sources";
 
 const close = (a: number, b: number, tol = 1e-9) => expect(Math.abs(a - b)).toBeLessThanOrEqual(tol * Math.max(1, Math.abs(b)));
 
@@ -90,11 +91,58 @@ describe("parseSourceSpec / formatSourceSpec", () => {
     expect(formatSourceSpec({ ...emptySpec(), fn: "pwlfile", pwlFile: "a b.txt" }).value).toBe('PWL file="a b.txt"');
   });
 
-  it("keeps unmodelled PWL forms as raw text", () => {
+  it("models PWL scale factors and keeps AC", () => {
     const s = parseSourceSpec("PWL TIME_SCALE_FACTOR=2 (0 0 1 1) AC 1");
-    expect(s.fn).toBe("raw");
-    expect(s.raw).toBe("PWL TIME_SCALE_FACTOR=2 (0 0 1 1)");
+    expect(s.fn).toBe("pwl");
+    expect(s.pwlOpts).toEqual({ repeat: "", timeScale: "2", valueScale: "" });
+    expect(s.pwl).toEqual([
+      ["0", "0"],
+      ["1", "1"],
+    ]);
     expect(s.ac?.amp).toBe("1");
+    expect(formatSourceSpec(s).value).toBe("PWL TIME_SCALE_FACTOR=2 (0 0 1 1)");
+  });
+
+  it("keeps nested PWL repeats as raw text", () => {
+    const s = parseSourceSpec("PWL REPEAT FOR 2 (0 0 1 1) REPEAT FOREVER (2 0 3 1) ENDREPEAT ENDREPEAT");
+    expect(s.fn).toBe("raw");
+  });
+
+  it("round-trips every PWL and table option (P1-29)", () => {
+    roundTrip("PWL REPEAT FOR 3 (0 0 1m 1 2m 0) ENDREPEAT");
+    roundTrip("PWL REPEAT FOREVER (0 0 1m 1 2m 0) ENDREPEAT");
+    roundTrip("PWL TIME_SCALE_FACTOR=2 VALUE_SCALE_FACTOR=3 file=pts.txt");
+    roundTrip("PWL VALUE_SCALE_FACTOR={k} REPEAT FOR 2 file=\"my points.txt\" ENDREPEAT");
+    roundTrip("PWL SCOPEDATA=scope.txt");
+    roundTrip("TABLE(0 0 1 1m 2 1.5m)");
+    roundTrip("tbl=(0,0,1,1m,2,1.5m)");
+    const t = parseSourceSpec("TABLE(0 0 1 1m)");
+    expect(t.fn).toBe("table");
+    expect(t.table).toEqual([
+      ["0", "0"],
+      ["1", "1m"],
+    ]);
+    const f = parseSourceSpec("PWL SCOPEDATA=scope.txt");
+    expect(f.fn).toBe("scopedata");
+    expect(f.pwlFile).toBe("scope.txt");
+    // Switching a file source to the tolerant (SCOPEDATA) reader keeps the file and options.
+    const g = parseSourceSpec("PWL TIME_SCALE_FACTOR=2 file=pts.txt");
+    expect(formatSourceSpec({ ...g, fn: "scopedata" }).value).toBe("PWL TIME_SCALE_FACTOR=2 SCOPEDATA=pts.txt");
+  });
+
+  it("applies scale factors and repeats in the preview", () => {
+    const s = parseSourceSpec("PWL TIME_SCALE_FACTOR=2 VALUE_SCALE_FACTOR=3 REPEAT FOR 2 (0 0 1m 1 2m 0) ENDREPEAT");
+    expect(pwlPoints(s, 1)).toEqual([
+      [0, 0],
+      [0.002, 3],
+      [0.004, 0],
+      [0.006, 3],
+      [0.008, 0],
+    ]);
+    // LTspice's own example: each repetition starts where the last ended.
+    const r = parseSourceSpec("PWL REPEAT FOR 3 (1 10 3 30) ENDREPEAT");
+    expect(pwlPoints(r, 1).map(([t]) => t)).toEqual([1, 3, 4, 6, 7, 9]);
+    close(sourceValueAt(s, 0.003), 1.5);
   });
 
   it("preserves unknown tokens and the load flag", () => {
@@ -202,5 +250,29 @@ describe("sampleSource", () => {
     expect(sampleSource(parseSourceSpec("PWL file=x.txt")).error).toBeTruthy();
     expect(sampleSource(parseSourceSpec("PWL(0 0 2m 1 1m 0)")).error).toMatch(/decrease/);
     expect(sampleSource(parseSourceSpec("PULSE(0 abc 0 1n 1n)")).error).toMatch(/not a number/);
+  });
+});
+
+describe("Source dialog options in the netlist (P1-29)", () => {
+  let available = false;
+  beforeAll(() => {
+    available = engineAvailable();
+  }, 600_000);
+  it.each([
+    ["V", "PWL REPEAT FOR 3 (0 0 1m 1 2m 0) ENDREPEAT"],
+    ["V", "PWL TIME_SCALE_FACTOR=2 VALUE_SCALE_FACTOR=3 file=pts.txt"],
+    ["V", "PWL SCOPEDATA=scope.txt"],
+    ["I", "TABLE(0 0 1 1m 2 1.5m)"],
+  ])("%s source %s", (kind, value) => {
+    if (!available) return;
+    const spec = parseSourceSpec(value);
+    const out = formatSourceSpec(spec);
+    expect(out.value).toBe(value);
+    const sym = kind === "V" ? "voltage" : "current";
+    const asc = ["Version 4", "SHEET 1 880 680", `SYMBOL ${sym} 0 0 R0`, `SYMATTR InstName ${kind}1`, `SYMATTR Value ${out.value}`, ""].join("\n");
+    const doc = rpc([["schematic_parse", { text: asc }]])[0];
+    const net = rpc([["schematic_netlist", { path: null, schematic: doc, searchPaths: [], libRoot: null }]])[0] as { text: string };
+    expect(net.text).toContain(`${kind}1 `);
+    expect(net.text).toContain(` ${value}`);
   });
 });

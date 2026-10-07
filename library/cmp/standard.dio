@@ -1,0 +1,27 @@
+* TurboSpice clean-room starter models (diodes).
+* Fitted by library/tools/fit_models.py from public datasheet figures
+* (library/models/datasheet_figures.json); see library/models/PROVENANCE.md.
+* First-order fits for getting started, not vendor models.
+.model 1N4148 D(Is=6.31e-10 N=1.679 Rs=1.1 Cjo=2.5e-12 M=0.33 Vj=0.7 Tt=5.771e-9 BV=110 IBV=1e-5 Iave=0.2 Vpk=100 mfg=onsemi type=silicon)
+.model 1N914 D(Is=7.943e-10 N=1.679 Rs=1.1 Cjo=2.8e-12 M=0.33 Vj=0.7 Tt=5.771e-9 BV=110 IBV=1e-5 Iave=0.2 Vpk=100 mfg=onsemi type=silicon)
+.model BAV99 D(Is=7.814e-9 N=2.351 Rs=1.536 Cjo=1.5e-12 M=0.33 Vj=0.7 Tt=5.771e-9 BV=110 IBV=1e-5 Iave=0.215 Vpk=100 mfg=Nexperia type=silicon)
+.model 1N4001 D(Is=2.512e-9 N=1.679 Rs=0.07 Cjo=2.5e-11 M=0.33 Vj=0.7 Tt=2.885e-6 BV=55 IBV=1e-5 Iave=1 Vpk=50 mfg=Diodes_Inc. type=silicon)
+.model 1N4004 D(Is=2.512e-9 N=1.679 Rs=0.07 Cjo=2.5e-11 M=0.33 Vj=0.7 Tt=2.885e-6 BV=440 IBV=1e-5 Iave=1 Vpk=400 mfg=Diodes_Inc. type=silicon)
+.model 1N4007 D(Is=2.512e-9 N=1.679 Rs=0.09 Cjo=2.5e-11 M=0.33 Vj=0.7 Tt=2.885e-6 BV=1100 IBV=1e-5 Iave=1 Vpk=1000 mfg=Diodes_Inc. type=silicon)
+.model 1N5408 D(Is=1e-8 N=1.679 Rs=0.0341 Cjo=5e-11 M=0.33 Vj=0.7 Tt=2.885e-6 BV=1100 IBV=1e-5 Iave=3 Vpk=1000 mfg=Diodes_Inc. type=silicon)
+.model UF4007 D(Is=1e-7 N=2.519 Rs=0.35 Cjo=1.7e-11 M=0.33 Vj=0.7 Tt=1.082e-7 BV=1100 IBV=1e-5 Iave=1 Vpk=1000 mfg=Vishay type=fastrecovery)
+.model MUR160 D(Is=4.642e-7 N=2.519 Rs=0.05 Cjo=2e-11 M=0.33 Vj=0.7 Tt=7.213e-8 BV=660 IBV=1e-5 Iave=1 Vpk=600 mfg=onsemi type=fastrecovery)
+.model 1N5817 D(Is=2.683e-6 N=1.175 Rs=0.03 Cjo=1.9e-10 M=0.5 Vj=0.4 BV=22 IBV=1e-5 Iave=1 Vpk=20 mfg=Diodes_Inc. type=schottky)
+.model 1N5819 D(Is=1.778e-6 N=1.343 Rs=0.06 Cjo=1.9e-10 M=0.5 Vj=0.4 BV=44 IBV=1e-5 Iave=1 Vpk=40 mfg=Diodes_Inc. type=schottky)
+.model 1N5822 D(Is=1.931e-6 N=1.175 Rs=0.0222 Cjo=4e-10 M=0.5 Vj=0.4 BV=44 IBV=1e-5 Iave=3 Vpk=40 mfg=Diodes_Inc. type=schottky)
+.model SS14 D(Is=3.162e-6 N=1.343 Rs=0.06 Cjo=1.1e-10 M=0.5 Vj=0.4 BV=44 IBV=1e-5 Iave=1 Vpk=40 mfg=Vishay type=schottky)
+.model BAT54 D(Is=1e-7 N=1.343 Rs=2.061 Cjo=1e-11 M=0.5 Vj=0.4 BV=33 IBV=1e-5 Iave=0.2 Vpk=30 mfg=Nexperia type=schottky)
+.model BAT85 D(Is=3.728e-8 N=1.175 Rs=2.9 Cjo=1e-11 M=0.5 Vj=0.4 BV=33 IBV=1e-5 Iave=0.2 Vpk=30 mfg=Vishay type=schottky)
+.model 1N5711 D(Is=7.499e-9 N=1.343 Rs=33.06 Cjo=2e-12 M=0.5 Vj=0.4 BV=77 IBV=1e-5 Iave=0.015 Vpk=70 mfg=Vishay type=schottky)
+.model 1N4733A D(Is=3.162e-10 N=1.679 Rs=0.3495 Cjo=3e-10 M=0.33 Vj=0.7 BV=5.1 IBV=0.049 NBV=13.26 Iave=0.178 Vpk=5.1 mfg=Vishay type=zener)
+.model 1N4742A D(Is=3.162e-10 N=1.679 Rs=0.3495 Cjo=1e-10 M=0.33 Vj=0.7 BV=12 IBV=0.021 NBV=7.307 Iave=0.076 Vpk=12 mfg=Vishay type=zener)
+.model BZX84C3V3 D(Is=3.162e-10 N=1.679 Rs=0.5 Cjo=3e-10 M=0.33 Vj=0.7 BV=3.3 IBV=0.005 NBV=16.43 Iave=0.05 Vpk=3.3 mfg=Nexperia type=zener)
+.model BZX84C5V1 D(Is=3.162e-10 N=1.679 Rs=0.5 Cjo=2e-10 M=0.33 Vj=0.7 BV=5.1 IBV=0.005 NBV=11.6 Iave=0.05 Vpk=5.1 mfg=Nexperia type=zener)
+.model LED_Red D(Is=5.862e-16 N=2.402 Rs=3.193 Cjo=4e-11 M=0.33 Vj=1.8 BV=5.5 IBV=1e-5 Iave=0.02 Vpk=5 mfg=Generic type=LED)
+.model LED_Green D(Is=5.243e-17 N=2.402 Rs=5.693 Cjo=4e-11 M=0.33 Vj=1.8 BV=5.5 IBV=1e-5 Iave=0.02 Vpk=5 mfg=Generic type=LED)
+.model LED_Blue D(Is=4.483e-16 N=3.603 Rs=8.54 Cjo=4e-11 M=0.33 Vj=1.8 BV=5.5 IBV=1e-5 Iave=0.02 Vpk=5 mfg=Generic type=LED)

@@ -1,14 +1,76 @@
 /**
  * Groups library symbols into the Components panel's categories (Passives,
- * Sources, Semiconductors, Op amps…). Pure module.
+ * Sources, Semiconductors, Op amps…), with friendly tile names and a
+ * curated order inside each category. Pure module.
  */
 const TOP: Record<string, string> = {};
-const put = (cat: string, names: string) => names.split(" ").forEach((n) => (TOP[n] = cat));
-put("Passives", "res res2 cap polcap ind ind2 ferritebead ferritebead2 xtal load load2");
-put("Sources", "voltage current bv bi bi2 e e2 f g g2 h battery");
-put("Semiconductors", "diode zener schottky led varactor tvsdiode npn npn2 npn3 npn4 pnp pnp2 pnp4 lpnp nmos nmos4 pmos pmos4 njf pjf mesfet");
+/** Curated position within a category (lower first); others follow by name. */
+const ORDER: Record<string, number> = {};
+const put = (cat: string, names: string) =>
+  names.split(" ").forEach((n, i) => {
+    TOP[n] = cat;
+    ORDER[n] = i;
+  });
+put("Passives", "res res2 cap polcap ind ind2 ferritebead ferritebead2 xtal");
+put("Sources", "voltage current bv bi bi2 e e2 g g2 f h load load2 battery");
+put("Semiconductors", "diode schottky zener led varactor tvsdiode npn pnp nmos pmos njf pjf nmos4 pmos4 npn2 pnp2 npn3 npn4 pnp4 lpnp mesfet");
 put("Switches", "sw csw");
 put("Lines", "tline ltline");
+
+/** Tile captions for the built-in symbols (the symbol name stays in the tooltip). */
+const LABELS: Record<string, string> = {
+  res: "Resistor",
+  res2: "Resistor (alt)",
+  cap: "Capacitor",
+  polcap: "Polarized cap",
+  ind: "Inductor",
+  ind2: "Inductor (dot)",
+  ferritebead: "Ferrite bead",
+  ferritebead2: "Ferrite bead 2",
+  xtal: "Crystal",
+  voltage: "Voltage",
+  current: "Current",
+  bv: "B voltage",
+  bi: "B current",
+  bi2: "B current 2",
+  e: "VCVS (E)",
+  e2: "VCVS (E) alt",
+  g: "VCCS (G)",
+  g2: "VCCS (G) alt",
+  f: "CCCS (F)",
+  h: "CCVS (H)",
+  load: "Load (sink)",
+  load2: "Load (source)",
+  battery: "Battery",
+  diode: "Diode",
+  schottky: "Schottky",
+  zener: "Zener",
+  led: "LED",
+  varactor: "Varactor",
+  tvsdiode: "TVS diode",
+  npn: "NPN",
+  pnp: "PNP",
+  npn2: "NPN (alt)",
+  pnp2: "PNP (alt)",
+  npn3: "NPN 3",
+  npn4: "NPN 4-pin",
+  pnp4: "PNP 4-pin",
+  lpnp: "Lateral PNP",
+  nmos: "NMOS",
+  pmos: "PMOS",
+  nmos4: "NMOS 4-pin",
+  pmos4: "PMOS 4-pin",
+  njf: "N-JFET",
+  pjf: "P-JFET",
+  mesfet: "MESFET",
+  sw: "V switch",
+  csw: "I switch",
+  tline: "T-line",
+  ltline: "Lossy line",
+  opamp: "Op amp",
+  opamp2: "Op amp (5-pin)",
+  universalopamp2: "Universal op amp",
+};
 
 const FOLDERS: Record<string, string> = {
   opamps: "Op amps",
@@ -37,4 +99,17 @@ export function compareCategories(a: string, b: string): number {
   const ib = CATEGORY_ORDER.indexOf(b);
   if (ia >= 0 || ib >= 0) return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
   return a.localeCompare(b);
+}
+
+/** The caption under a tile: a friendly name for well-known symbols, else the symbol's own name. */
+export function tileLabel(bare: string): string {
+  return LABELS[bare.toLowerCase()] ?? bare;
+}
+
+/** Order of tiles within a category: curated first, then by name. */
+export function compareTiles(a: string, b: string): number {
+  const ia = ORDER[a.toLowerCase()];
+  const ib = ORDER[b.toLowerCase()];
+  if (ia !== undefined || ib !== undefined) return (ia ?? 999) - (ib ?? 999);
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 }

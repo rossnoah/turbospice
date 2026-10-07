@@ -1,0 +1,17 @@
+* TurboSpice clean-room starter models (power MOSFETs).
+* Fitted by library/tools/fit_models.py from public datasheet figures
+* (library/models/datasheet_figures.json); see library/models/PROVENANCE.md.
+* First-order fits for getting started, not vendor models.
+.model 2N7000 VDMOS(Rd=1.044 Rs=0.2611 Rg=3 Vto=2.1 Kp=0.256 Lambda=0.01 Cgdmax=1.6e-11 Cgdmin=2e-12 A=0.5 Cgs=1.6e-11 Cjo=4.241e-11 M=0.5 Vj=0.7 Is=9.722e-14 N=1.2 Rb=1.306 BV=66 Vds=60 Ron=1.8 Qg=1e-9 mfg=onsemi)
+.model 2N7002 VDMOS(Rd=0.5644 Rs=0.1411 Rg=3 Vto=2.1 Kp=0.256 Lambda=0.01 Cgdmax=8e-12 Cgdmin=1e-12 A=0.5 Cgs=2e-11 Cjo=5.453e-11 M=0.5 Vj=0.7 Is=1.47e-13 N=1.2 Rb=0.7055 BV=66 Vds=60 Ron=1.2 Qg=8e-10 mfg=onsemi)
+.model BS170 VDMOS(Rd=0.192 Rs=0.048 Rg=3 Vto=2.1 Kp=0.1 Lambda=0.01 Cgdmax=2.8e-11 Cgdmin=3.5e-12 A=0.5 Cgs=1.7e-11 Cjo=6.059e-11 M=0.5 Vj=0.7 Is=2.431e-13 N=1.2 Rb=0.24 BV=66 Vds=60 Ron=1.2 Qg=1.2e-9 mfg=onsemi)
+.model BSS138 VDMOS(Rd=0.3982 Rs=0.09954 Rg=3 Vto=1.3 Kp=0.5682 Lambda=0.01 Cgdmax=2.4e-11 Cgdmin=3e-12 A=0.5 Cgs=2.1e-11 Cjo=4.241e-11 M=0.5 Vj=0.7 Is=1.408e-12 N=1.2 Rb=0.4977 BV=55 Vds=50 Ron=0.7 Qg=1.7e-9 mfg=onsemi)
+.model AO3400 VDMOS(Rd=0.01857 Rs=0.004641 Rg=3 Vto=1.05 Kp=40 Lambda=0.01 Cgdmax=2e-10 Cgdmin=2.5e-11 A=0.5 Cgs=5.8e-10 Cjo=3.03e-10 M=0.5 Vj=0.7 Is=1.605e-10 N=1.2 Rb=0.02321 BV=33 Vds=30 Ron=0.026 Qg=6.5e-9 mfg=Alpha_&_Omega)
+.model IRF530N VDMOS(Rd=0.04171 Rs=0.01043 Rg=3 Vto=3 Kp=8 Lambda=0.01 Cgdmax=7.6e-11 Cgdmin=9.5e-12 A=0.5 Cgs=9.01e-10 Cjo=6.726e-10 M=0.5 Vj=0.7 Is=2.297e-12 N=1.2 Rb=0.05214 BV=110 Vds=100 Ron=0.07 Qg=3.7e-8 mfg=Infineon)
+.model IRF540N VDMOS(Rd=0.01971 Rs=0.004927 Rg=3 Vto=3 Kp=13.78 Lambda=0.01 Cgdmax=1.6e-10 Cgdmin=2e-11 A=0.5 Cgs=1.92e-9 Cjo=1.272e-9 M=0.5 Vj=0.7 Is=4.083e-12 N=1.2 Rb=0.02463 BV=110 Vds=100 Ron=0.035 Qg=7.1e-8 mfg=Infineon)
+.model IRLZ44N VDMOS(Rd=0.002929 Rs=0.0007323 Rg=3 Vto=1.5 Kp=8.82 Lambda=0.01 Cgdmax=6e-10 Cgdmin=7.5e-11 A=0.5 Cgs=1.55e-9 Cjo=1.515e-9 M=0.5 Vj=0.7 Is=6.38e-12 N=1.2 Rb=0.003661 BV=60.5 Vds=55 Ron=0.017 Qg=4.8e-8 mfg=Infineon)
+.model IRF3205 VDMOS(Rd=0.00128 Rs=0.00032 Rg=3 Vto=3 Kp=15.61 Lambda=0.01 Cgdmax=1e-9 Cgdmin=1.25e-10 A=0.5 Cgs=3e-9 Cjo=3.211e-9 M=0.5 Vj=0.7 Is=1.582e-11 N=1.2 Rb=0.0016 BV=60.5 Vds=55 Ron=0.008 Qg=1.46e-7 mfg=Infineon)
+.model FQP30N06L VDMOS(Rd=0.02318 Rs=0.005795 Rg=3 Vto=1.5 Kp=19.53 Lambda=0.01 Cgdmax=2e-10 Cgdmin=2.5e-11 A=0.5 Cgs=9.9e-10 Cjo=1.818e-9 M=0.5 Vj=0.7 Is=4.083e-12 N=1.2 Rb=0.02898 BV=66 Vds=60 Ron=0.035 Qg=1.5e-8 mfg=onsemi)
+.model BSS84 VDMOS(Rd=2.216 Rs=0.5541 Rg=3 Vto=-1.7 Kp=0.098 Lambda=0.01 Cgdmax=2e-11 Cgdmin=2.5e-12 A=0.5 Cgs=2e-11 Cjo=4.241e-11 M=0.5 Vj=0.7 Is=1.661e-13 N=1.2 Rb=2.771 BV=55 pchan Vds=50 Ron=4 Qg=1e-9 mfg=onsemi)
+.model IRF9540N VDMOS(Rd=0.01872 Rs=0.00468 Rg=3 Vto=-3 Kp=1.277 Lambda=0.01 Cgdmax=9.6e-10 Cgdmin=1.2e-10 A=0.5 Cgs=1.06e-9 Cjo=1.454e-9 M=0.5 Vj=0.7 Is=2.807e-12 N=1.2 Rb=0.0234 BV=110 pchan Vds=100 Ron=0.117 Qg=9.7e-8 mfg=Infineon)
+.model IRF4905 VDMOS(Rd=0.0032 Rs=0.0008 Rg=3 Vto=-3 Kp=5.803 Lambda=0.01 Cgdmax=2.56e-9 Cgdmin=3.2e-10 A=0.5 Cgs=2.76e-9 Cjo=4.605e-9 M=0.5 Vj=0.7 Is=9.698e-12 N=1.2 Rb=0.004 BV=60.5 pchan Vds=55 Ron=0.02 Qg=1.8e-7 mfg=Infineon)

@@ -5,7 +5,8 @@
  *
  * Pure module (no DOM).
  */
-import type { IndexEntry } from "../bridge/engine";
+import type { CmpPart, IndexEntry } from "../bridge/engine";
+import type { ScannedFile } from "../bridge/library";
 import { fuzzyMatch } from "./fuzzy";
 
 export interface PartRecord {
@@ -137,6 +138,113 @@ export function searchParts(recs: readonly PartRecord[], query: string, filter: 
     out.sort((a, b) => b.score - a.score || (terms.length ? a.rec.bare.length - b.rec.bare.length : 0));
   }
   return out;
+}
+
+// ---------------------------------------------------------------- part numbers
+
+/** A device model or subcircuit that can be placed by name (`1N4148`, `2N3904`, a vendor `.subckt`). */
+export interface ModelPart {
+  name: string;
+  /** Component list (`dio`, `bjt`, `mos`, `jft`) or `subckt` for library subcircuits. */
+  kind: "dio" | "bjt" | "mos" | "jft" | "subckt";
+  /** `D`, `NPN`, `VDMOS`, ... or `SUBCKT`. */
+  modelType: string;
+  polarity: "N" | "P" | "";
+  /** Diode `type=` (schottky, zener, led...). */
+  category: string;
+  mfg: string;
+  /** Where it's defined: `LTspice`, `starter`, or a library file name. */
+  source: string;
+  /** Subcircuit pin count (for choosing a symbol). */
+  pins?: number;
+}
+
+export interface PartNumberHit {
+  part: ModelPart;
+  score: number;
+  /** The generic symbol to place. */
+  symbol: string;
+  /** Attributes to set on the placed instance. */
+  attrs: Record<string, string>;
+}
+
+/** The generic symbol a part number is placed with, and the attributes it needs; null when there's no sensible one. */
+export function placementFor(p: ModelPart): { symbol: string; attrs: Record<string, string> } | null {
+  const attrs: Record<string, string> = { Value: p.name };
+  switch (p.kind) {
+    case "dio": {
+      const c = p.category.toLowerCase();
+      const symbol = c === "schottky" ? "schottky" : c === "zener" ? "zener" : c === "led" ? "LED" : c === "varactor" ? "varactor" : c === "tvs" ? "TVSdiode" : "diode";
+      return { symbol, attrs };
+    }
+    case "bjt":
+      return { symbol: p.modelType === "PNP" ? "pnp" : "npn", attrs };
+    case "jft":
+      return { symbol: p.modelType === "PJF" ? "pjf" : "njf", attrs };
+    case "mos":
+      if (p.modelType === "VDMOS") return { symbol: p.polarity === "P" ? "pmos" : "nmos", attrs };
+      return { symbol: p.modelType === "PMOS" ? "pmos4" : "nmos4", attrs };
+    case "subckt":
+      // Common vendor pinouts: op amps (5 pins), MOSFETs (D G S), diodes (A K).
+      if (p.pins === 5) return { symbol: "OpAmps\\opamp2", attrs };
+      if (p.pins === 3) return { symbol: "nmos", attrs: { ...attrs, Prefix: "X" } };
+      if (p.pins === 2) return { symbol: "diode", attrs: { ...attrs, Prefix: "X" } };
+      return null;
+  }
+}
+
+/** Component-list entries as placeable parts. */
+export function modelPartsFrom(kind: "dio" | "bjt" | "mos" | "jft", parts: readonly CmpPart[], source: string): ModelPart[] {
+  return parts.map((p) => ({ name: p.name, kind, modelType: p.modelType, polarity: p.polarity, category: p.category, mfg: p.mfg, source }));
+}
+
+/** Models and subcircuits of library files as placeable parts. */
+export function modelPartsFromFiles(files: readonly ScannedFile[]): ModelPart[] {
+  const kindOf: Record<string, ModelPart["kind"]> = { D: "dio", NPN: "bjt", PNP: "bjt", VDMOS: "mos", NMOS: "mos", PMOS: "mos", NJF: "jft", PJF: "jft" };
+  const out: ModelPart[] = [];
+  for (const f of files) {
+    const source = f.file.split(/[\\/]+/).pop() ?? f.file;
+    for (const m of f.models) {
+      const kind = kindOf[m.modelType];
+      if (kind) out.push({ name: m.name, kind, modelType: m.modelType, polarity: m.polarity, category: "", mfg: "", source });
+    }
+    for (const s of f.subckts) out.push({ name: s.name, kind: "subckt", modelType: "SUBCKT", polarity: "", category: "", mfg: "", source, pins: s.pins.length });
+  }
+  return out;
+}
+
+/** Does a query look like it names a part (has a digit, or is a long single word)? */
+function looksLikePartNumber(q: string): boolean {
+  const t = q.trim();
+  return t.length >= 2 && !/\s/.test(t) && (/\d/.test(t) || t.length >= 4);
+}
+
+/**
+ * Part numbers matching a query: exact name first, then prefix, then
+ * substring (case-insensitive). Only for part-number-like queries.
+ */
+export function searchPartNumbers(parts: readonly ModelPart[], query: string, limit = 30): PartNumberHit[] {
+  const q = query.trim().toLowerCase();
+  if (!looksLikePartNumber(q)) return [];
+  const out: PartNumberHit[] = [];
+  const seen = new Set<string>();
+  for (const part of parts) {
+    const n = part.name.toLowerCase();
+    let score: number;
+    if (n === q) score = 1000;
+    else if (n.startsWith(q)) score = 500 - (n.length - q.length);
+    else if (q.length >= 3 && n.includes(q)) score = 200 - n.indexOf(q);
+    else continue;
+    const key = `${n}\n${part.kind}`;
+    if (seen.has(key)) continue;
+    const place = placementFor(part);
+    if (!place) continue;
+    seen.add(key);
+    if (part.source !== "LTspice" && part.source !== "starter") score += 5; // the user's own libraries first on ties
+    out.push({ part, score, symbol: place.symbol, attrs: place.attrs });
+  }
+  out.sort((a, b) => b.score - a.score || a.part.name.localeCompare(b.part.name));
+  return out.slice(0, limit);
 }
 
 export interface FolderNode {

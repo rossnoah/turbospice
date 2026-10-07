@@ -274,3 +274,17 @@ Ad-hoc oracle run (agent-feedback work, 2026-10-07). `t.cir`: `V1 a 0 1`, `R1 a 
 | `.meas` inside an included file | Honoured; it is printed first (in netlist expansion order). |
 
 turbo-spice also adds a `note` diagnostic ("N statements after .end ignored"), which LTspice doesn't print.
+
+## PWL options, SCOPEDATA and source TABLE (elements.md §9.4, §20.8)
+
+Ad-hoc oracle run (components work, 2026-10-07). `t.cir`: `V1 a 0 PWL SCOPEDATA=scope.txt` (scope.txt: `0 0`, `0.001 1`, `0.001 3`, `0.002 0`), `V2 b 0 PWL TIME_SCALE_FACTOR=2 VALUE_SCALE_FACTOR=3 file=pts.txt` (pts.txt: `0 0`, `1m 1`, `2m 0`), `V3 c 0 PWL REPEAT FOR 2 (0 0 1m 1 2m 0) ENDREPEAT`, `I1 0 d TABLE(0 0 1 1m 2 1.5m)`, `I2 0 f tbl=(0,0,1,1m,2,1.5m)`, each with a 1k load, `.tran 0 3m 0 10u`, `.meas` FIND at the times below.
+
+| Question | Answer |
+|---|---|
+| SCOPEDATA syntax | `PWL SCOPEDATA=<file>` is accepted. Points with equal x are averaged: V(a) at 1 ms = 2. |
+| SCOPEDATA with decreasing x | Rejected: "Decreasing X-values not permitted." (with points `0 0`, `0.001 1`, `0.002 0`, `0.001 3`). |
+| Scale factors with `file=` | Both apply to file points: V(b) at 2 ms = 3 (the file's point at 1 ms, value 1). |
+| `REPEAT FOR n (…) ENDREPEAT` | Accepted when the last value equals the first. With `(0 0 1m 1)` LTspice stops: "Conflict: Last value differs from first value." V(c) at 1.5 ms = 0.5. |
+| `TABLE(v i …)` and `tbl=(…)` on a current source | Both forms are accepted. |
+
+The Source dialog writes these forms (`app/src/schematic/sources.ts`).

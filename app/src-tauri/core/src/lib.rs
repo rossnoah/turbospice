@@ -167,6 +167,17 @@ pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
             let a: cmpdb::CmpArgs = parse(args)?;
             to_json(cmpdb::load(Path::new(&a.lib_root), &a.kind)?)
         }
+        "component_parts" => {
+            let a: cmpdb::PartsArgs = parse(args)?;
+            let root = a
+                .lib_root
+                .as_deref()
+                .map(str::trim)
+                .filter(|r| !r.is_empty());
+            to_json(cmpdb::parts(root.map(Path::new), &a.kind)?)
+        }
+        "library_scan" => to_json(cmpdb::scan(&parse(args)?)),
+        "examples_using" => to_json(symindex::examples_using(&parse(args)?)),
         _ => Err(format!("unknown engine command {cmd:?}")),
     }
 }
@@ -269,6 +280,16 @@ pub fn set_library_dir(dir: PathBuf) {
 /// Our own symbol library (`library/sym`), searched after the user's folders
 /// and the LTspice library. `TSPICE_LIBRARY_DIR` overrides it.
 pub fn bundled_sym_dir() -> Option<PathBuf> {
+    let source_tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../library/sym");
+    // Debug builds run against the source tree: Tauri's copy of the
+    // resources in target/debug is only refreshed when the app crate is
+    // rebuilt, so it goes stale when only library/ changes.
+    if cfg!(debug_assertions)
+        && std::env::var_os("TSPICE_LIBRARY_DIR").is_none()
+        && source_tree.is_dir()
+    {
+        return Some(source_tree.canonicalize().unwrap_or(source_tree));
+    }
     let configured = std::env::var_os("TSPICE_LIBRARY_DIR")
         .map(PathBuf::from)
         .or_else(|| LIBRARY_DIR.get().cloned());

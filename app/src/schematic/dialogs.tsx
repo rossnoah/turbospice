@@ -192,7 +192,7 @@ export async function editSymbolAttributes(ctrl: SchematicController, id: string
   } else if (attrId !== undefined) {
     edit = await openModal<AttributeEdit | null>((close) => <AttributeTextDialog inst={inst} def={def} attrId={attrId} close={close} />);
   } else if (kind === "vsrc" || kind === "isrc") {
-    edit = await sourceDialog(inst, def, kind === "vsrc" ? "V" : "I");
+    edit = await sourceDialog(inst, def, kind === "vsrc" ? "V" : "I", { all: (e) => allAttributes(inst, def, e), schematicDir: ctrl.path ? ctrl.path.replace(/[\\/][^\\/]*$/, "") : null });
   } else {
     const sheet = kind === "block" ? await ctrl.blockSheetPath(inst) : null;
     const p = assistedEditor(kind, inst, def, {
@@ -201,6 +201,7 @@ export async function editSymbolAttributes(ctrl: SchematicController, id: string
       openSheet: kind === "block" ? () => void ctrl.openBlock(id) : undefined,
       openSymbol: def?.source && !def.source.startsWith("builtin:") ? () => void ctrl.openSymbolFile(def.source!) : undefined,
       sheetPath: sheet,
+      ctrl,
     });
     edit = p
       ? await p
@@ -212,8 +213,11 @@ export async function editSymbolAttributes(ctrl: SchematicController, id: string
   if (!edit) return;
   const sch = ctrl.schematic;
   const cur = sch.symbols.find((s) => s.id === id);
-  if (!cur || (JSON.stringify(cur.attrs) === JSON.stringify(edit.attrs) && JSON.stringify(cur.windows) === JSON.stringify(edit.windows))) return;
-  ctrl.commit({ ...sch, symbols: sch.symbols.map((s) => (s.id === id ? { ...s, attrs: edit.attrs, windows: edit.windows } : s)) });
+  const symbol = edit.symbol ?? cur?.name;
+  if (!cur || (JSON.stringify(cur.attrs) === JSON.stringify(edit.attrs) && JSON.stringify(cur.windows) === JSON.stringify(edit.windows) && symbol === cur.name)) return;
+  if (symbol && symbol !== cur.name) await ctrl.loadSymbol(symbol);
+  const now = ctrl.schematic;
+  ctrl.commit({ ...now, symbols: now.symbols.map((s) => (s.id === id ? { ...s, name: symbol ?? s.name, attrs: edit.attrs, windows: edit.windows } : s)) });
 }
 
 const ANALYSIS_LINE = /^\s*\.(tran|ac|dc|op|noise|tf)\b/i;

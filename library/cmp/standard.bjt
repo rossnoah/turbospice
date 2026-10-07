@@ -1,0 +1,28 @@
+* TurboSpice clean-room starter models (bipolar transistors).
+* Fitted by library/tools/fit_models.py from public datasheet figures
+* (library/models/datasheet_figures.json); see library/models/PROVENANCE.md.
+* First-order fits for getting started, not vendor models.
+.model 2N3904 NPN(Is=8.14e-15 Bf=198 Nf=1 Vaf=100 Ikf=0.08 Ise=1.628e-14 Ne=1.5 Br=4 Rb=10 Rc=2 Cje=9.469e-12 Mje=0.33 Vje=0.75 Cjc=7.834e-12 Mjc=0.33 Vjc=0.75 Tf=4.858e-10 Tr=2e-7 Xtb=1.5 Vceo=40 Icrating=0.2 mfg=onsemi)
+.model 2N2222A NPN(Is=2.596e-14 Bf=220 Nf=1 Vaf=100 Ikf=0.4 Ise=5.192e-14 Ne=1.5 Br=4 Rb=10 Rc=1.333 Cje=2.959e-11 Mje=0.33 Vje=0.75 Cjc=1.567e-11 Mjc=0.33 Vjc=0.75 Tf=4.135e-10 Tr=2.25e-7 Xtb=1.5 Vceo=40 Icrating=0.6 mfg=onsemi)
+.model PN2222A NPN(Is=2.596e-14 Bf=220 Nf=1 Vaf=100 Ikf=0.4 Ise=5.192e-14 Ne=1.5 Br=4 Rb=1 Rc=1.333 Cje=2.959e-11 Mje=0.33 Vje=0.75 Cjc=1.567e-11 Mjc=0.33 Vjc=0.75 Tf=4.135e-10 Tr=2.25e-7 Xtb=1.5 Vceo=40 Icrating=1 mfg=onsemi)
+.model 2N4401 NPN(Is=1.764e-14 Bf=165 Nf=1 Vaf=90 Ikf=0.4 Ise=3.527e-14 Ne=1.5 Br=4 Rb=10 Rc=2 Cje=3.551e-11 Mje=0.33 Vje=0.75 Cjc=1.273e-11 Mjc=0.33 Vjc=0.75 Tf=5.119e-10 Tr=2.25e-7 Xtb=1.5 Vceo=40 Icrating=0.6 mfg=onsemi)
+.model BC547B NPN(Is=1.656e-14 Bf=319 Nf=1 Vaf=63 Ikf=0.1 Ise=3.312e-14 Ne=1.5 Br=4 Rb=10 Rc=0.05 Cje=1.065e-11 Mje=0.33 Vje=0.75 Cjc=8.813e-12 Mjc=0.33 Vjc=0.75 Tf=2.788e-10 Tr=3e-7 Xtb=1.5 Vceo=45 Icrating=0.1 mfg=onsemi)
+.model BC546B NPN(Is=1.656e-14 Bf=319 Nf=1 Vaf=63 Ikf=0.1 Ise=3.312e-14 Ne=1.5 Br=4 Rb=10 Rc=0.05 Cje=1.065e-11 Mje=0.33 Vje=0.75 Cjc=8.813e-12 Mjc=0.33 Vjc=0.75 Tf=2.788e-10 Tr=3e-7 Xtb=1.5 Vceo=65 Icrating=0.1 mfg=onsemi)
+.model BC337-25 NPN(Is=2.552e-14 Bf=275 Nf=1 Vaf=80 Ikf=0.6 Ise=5.104e-14 Ne=1.5 Br=4 Rb=10 Rc=1.2 Cje=7.102e-11 Mje=0.33 Vje=0.75 Cjc=2.35e-11 Mjc=0.33 Vjc=0.75 Tf=1.567e-9 Tr=3e-7 Xtb=1.5 Vceo=45 Icrating=0.8 mfg=onsemi)
+.model BC817-25 NPN(Is=2.552e-14 Bf=275 Nf=1 Vaf=80 Ikf=0.5 Ise=5.104e-14 Ne=1.5 Br=4 Rb=10 Rc=1.2 Cje=7.102e-11 Mje=0.33 Vje=0.75 Cjc=2.35e-11 Mjc=0.33 Vjc=0.75 Tf=1.567e-9 Tr=3e-7 Xtb=1.5 Vceo=45 Icrating=0.5 mfg=Nexperia)
+.model 2N5551 NPN(Is=1.764e-14 Bf=165 Nf=1 Vaf=150 Ikf=0.1 Ise=3.527e-14 Ne=1.5 Br=4 Rb=10 Rc=2 Cje=2.367e-11 Mje=0.33 Vje=0.75 Cjc=1.175e-11 Mjc=0.33 Vjc=0.75 Tf=9.694e-10 Tr=4e-7 Xtb=1.5 Vceo=160 Icrating=0.6 mfg=onsemi)
+.model MPSA06 NPN(Is=8.001e-15 Bf=165 Nf=1 Vaf=100 Ikf=0.4 Ise=1.6e-14 Ne=1.5 Br=4 Rb=10 Rc=1.5 Cje=4.734e-11 Mje=0.33 Vje=0.75 Cjc=1.567e-11 Mjc=0.33 Vjc=0.75 Tf=1.575e-9 Tr=4e-7 Xtb=1.5 Vceo=80 Icrating=0.5 mfg=onsemi)
+.model MPSA42 NPN(Is=8.14e-15 Bf=88 Nf=1 Vaf=200 Ikf=0.05 Ise=1.628e-14 Ne=1.5 Br=4 Rb=10 Rc=20 Cje=3.551e-11 Mje=0.33 Vje=0.75 Cjc=5.875e-12 Mjc=0.33 Vjc=0.75 Tf=3.076e-9 Tr=1e-6 Xtb=1.5 Vceo=300 Icrating=0.5 mfg=onsemi)
+.model BD139 NPN(Is=2.672e-15 Bf=110 Nf=1 Vaf=100 Ikf=1 Ise=5.343e-15 Ne=1.5 Br=4 Rb=1 Rc=0.8 Cje=1.775e-10 Mje=0.33 Vje=0.75 Cjc=3.917e-11 Mjc=0.33 Vjc=0.75 Tf=8.264e-10 Tr=5e-7 Xtb=1.5 Vceo=80 Icrating=1.5 mfg=STMicroelectronics)
+.model TIP31C NPN(Is=1.119e-16 Bf=55 Nf=1 Vaf=100 Ikf=2 Ise=2.237e-16 Ne=1.5 Br=4 Rb=1 Rc=0.3667 Cje=7.102e-10 Mje=0.33 Vje=0.75 Cjc=1.958e-10 Mjc=0.33 Vjc=0.75 Tf=5.303e-8 Tr=1e-6 Xtb=1.5 Vceo=100 Icrating=3 mfg=onsemi)
+.model 2N3055 NPN(Is=1.356e-18 Bf=49.5 Nf=1 Vaf=100 Ikf=5 Ise=2.711e-18 Ne=1.5 Br=4 Rb=1 Rc=0.25 Cje=2.367e-9 Mje=0.33 Vje=0.75 Cjc=5.875e-10 Mjc=0.33 Vjc=0.75 Tf=6.364e-8 Tr=2e-6 Xtb=1.5 Vceo=60 Icrating=15 mfg=onsemi)
+.model 2N3906 PNP(Is=8.14e-15 Bf=198 Nf=1 Vaf=30 Ikf=0.08 Ise=1.628e-14 Ne=1.5 Br=4 Rb=10 Rc=3 Cje=1.184e-11 Mje=0.33 Vje=0.75 Cjc=8.813e-12 Mjc=0.33 Vjc=0.75 Tf=5.832e-10 Tr=2.25e-7 Xtb=1.5 Vceo=40 Icrating=0.2 mfg=onsemi)
+.model 2N2907A PNP(Is=1.764e-14 Bf=220 Nf=1 Vaf=100 Ikf=0.4 Ise=3.527e-14 Ne=1.5 Br=4 Rb=10 Rc=2 Cje=3.551e-11 Mje=0.33 Vje=0.75 Cjc=1.567e-11 Mjc=0.33 Vjc=0.75 Tf=6.634e-10 Tr=8e-8 Xtb=1.5 Vceo=60 Icrating=0.6 mfg=onsemi)
+.model 2N4403 PNP(Is=1.764e-14 Bf=165 Nf=1 Vaf=90 Ikf=0.4 Ise=3.527e-14 Ne=1.5 Br=4 Rb=10 Rc=2 Cje=3.551e-11 Mje=0.33 Vje=0.75 Cjc=1.665e-11 Mjc=0.33 Vjc=0.75 Tf=6.609e-10 Tr=2.25e-7 Xtb=1.5 Vceo=40 Icrating=0.6 mfg=onsemi)
+.model BC557B PNP(Is=1.656e-14 Bf=319 Nf=1 Vaf=50 Ikf=0.1 Ise=3.312e-14 Ne=1.5 Br=4 Rb=10 Rc=0.05 Cje=1.184e-11 Mje=0.33 Vje=0.75 Cjc=1.175e-11 Mjc=0.33 Vjc=0.75 Tf=7.56e-10 Tr=3e-7 Xtb=1.5 Vceo=45 Icrating=0.1 mfg=onsemi)
+.model BC327-25 PNP(Is=2.552e-14 Bf=275 Nf=1 Vaf=60 Ikf=0.6 Ise=5.104e-14 Ne=1.5 Br=4 Rb=10 Rc=1.2 Cje=7.102e-11 Mje=0.33 Vje=0.75 Cjc=2.938e-11 Mjc=0.33 Vjc=0.75 Tf=1.566e-9 Tr=3e-7 Xtb=1.5 Vceo=45 Icrating=0.8 mfg=onsemi)
+.model BC807-25 PNP(Is=2.552e-14 Bf=275 Nf=1 Vaf=60 Ikf=0.5 Ise=5.104e-14 Ne=1.5 Br=4 Rb=10 Rc=1.2 Cje=7.102e-11 Mje=0.33 Vje=0.75 Cjc=2.938e-11 Mjc=0.33 Vjc=0.75 Tf=1.566e-9 Tr=3e-7 Xtb=1.5 Vceo=45 Icrating=0.5 mfg=Nexperia)
+.model 2N5401 PNP(Is=1.764e-14 Bf=132 Nf=1 Vaf=150 Ikf=0.1 Ise=3.527e-14 Ne=1.5 Br=4 Rb=10 Rc=2 Cje=2.959e-11 Mje=0.33 Vje=0.75 Cjc=1.175e-11 Mjc=0.33 Vjc=0.75 Tf=9.541e-10 Tr=4e-7 Xtb=1.5 Vceo=150 Icrating=0.6 mfg=onsemi)
+.model MPSA92 PNP(Is=8.14e-15 Bf=88 Nf=1 Vaf=200 Ikf=0.05 Ise=1.628e-14 Ne=1.5 Br=4 Rb=10 Rc=20 Cje=3.551e-11 Mje=0.33 Vje=0.75 Cjc=1.175e-11 Mjc=0.33 Vjc=0.75 Tf=3.061e-9 Tr=1e-6 Xtb=1.5 Vceo=300 Icrating=0.5 mfg=onsemi)
+.model BD140 PNP(Is=2.672e-15 Bf=110 Nf=1 Vaf=100 Ikf=1 Ise=5.343e-15 Ne=1.5 Br=4 Rb=1 Rc=0.8 Cje=1.775e-10 Mje=0.33 Vje=0.75 Cjc=5.875e-11 Mjc=0.33 Vjc=0.75 Tf=2.11e-9 Tr=5e-7 Xtb=1.5 Vceo=80 Icrating=1.5 mfg=STMicroelectronics)
+.model TIP32C PNP(Is=1.119e-16 Bf=55 Nf=1 Vaf=100 Ikf=2 Ise=2.237e-16 Ne=1.5 Br=4 Rb=1 Rc=0.3667 Cje=7.102e-10 Mje=0.33 Vje=0.75 Cjc=2.938e-10 Mjc=0.33 Vjc=0.75 Tf=5.303e-8 Tr=1e-6 Xtb=1.5 Vceo=100 Icrating=3 mfg=onsemi)

@@ -6,7 +6,8 @@
  * `Value`, `Value2` and `SpiceLine` attributes.
  */
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent } from "react";
-import { ArrowDownToLine, Plus, Trash2 } from "lucide-react";
+import { ArrowDownToLine, FolderOpen, Plus, Settings2, Trash2 } from "lucide-react";
+import { bridge } from "../bridge";
 import { ATTR_IDS, getAttr, setAttr, type Attr, type AttrWindow, type SymbolDef, type SymbolInstance } from "../model/schematic";
 import { Dialog, openModal } from "../ui/modal";
 import { cssVar, themeChanged } from "../styles/theme";
@@ -22,6 +23,7 @@ import {
   type ArgFn,
   type SourceFn,
   type SourceSamples,
+  type PwlOptions,
   type SourceSpec,
 } from "./sources";
 import "./sourceDialog.css";
@@ -92,6 +94,7 @@ const FUNCS: { fn: SourceFn; label: string; blurb: string }[] = [
   { fn: "sffm", label: "SFFM", blurb: "A sine carrier frequency-modulated by a second sine." },
   { fn: "pwl", label: "PWL", blurb: "Straight segments through time/value points; the last value is held." },
   { fn: "pwlfile", label: "PWL file", blurb: "Time/value points read from a text file when the simulation runs." },
+  { fn: "table", label: "Table", blurb: "The output as a function of the voltage across the source, interpolated between (voltage, output) pairs." },
 ];
 
 const isArgFn = (fn: SourceFn): fn is ArgFn => fn === "pulse" || fn === "sine" || fn === "exp" || fn === "sffm";
@@ -167,12 +170,38 @@ export function applySourceEdit(
 
 // ---------------------------------------------------------------- entry point
 
-export function sourceDialog(inst: SymbolInstance, def: SymbolDef | null | undefined, kind: Kind): Promise<AttributeEdit | null> {
-  return openModal<AttributeEdit | null>((close) => <SourceDialog inst={inst} def={def} kind={kind} close={close} />);
+export interface SourceDialogOptions {
+  /** Open the full attribute table with the edit in progress ("All attributes…"). */
+  all?: (edit: AttributeEdit) => Promise<AttributeEdit | null>;
+  /** The schematic's folder: PWL file paths are stored relative to it. */
+  schematicDir?: string | null;
 }
 
-function SourceDialog(props: { inst: SymbolInstance; def: SymbolDef | null | undefined; kind: Kind; close: (r: AttributeEdit | null) => void }) {
-  const { inst, def, kind, close } = props;
+export function sourceDialog(inst: SymbolInstance, def: SymbolDef | null | undefined, kind: Kind, opts: SourceDialogOptions = {}): Promise<AttributeEdit | null> {
+  return openModal<AttributeEdit | null | { all: AttributeEdit }>((close) => (
+    <SourceDialog inst={inst} def={def} kind={kind} close={close} onAll={opts.all ? (e) => close({ all: e }) : undefined} schematicDir={opts.schematicDir ?? null} />
+  )).then((r) => (r && "all" in r ? (opts.all ? opts.all(r.all) : r.all) : r));
+}
+
+/** `path` relative to `dir` when it is inside it (forward slashes), else as is. */
+export function relativeTo(path: string, dir: string | null): string {
+  if (!dir) return path;
+  const norm = (x: string) => x.replace(/\\/g, "/").replace(/\/+$/, "");
+  const p = norm(path);
+  const d = norm(dir);
+  return p.toLowerCase().startsWith(`${d.toLowerCase()}/`) ? p.slice(d.length + 1) : path;
+}
+
+function SourceDialog(props: {
+  inst: SymbolInstance;
+  def: SymbolDef | null | undefined;
+  kind: Kind;
+  close: (r: AttributeEdit | null) => void;
+  onAll?: (e: AttributeEdit) => void;
+  schematicDir: string | null;
+}) {
+  const { inst, def, kind, close, onAll, schematicDir } = props;
+  const [name, setName] = useState(() => getAttr(inst.attrs, "InstName") ?? "");
   const initial = useMemo(
     () => parseSourceSpec(attrText(inst, def, "Value"), attrText(inst, def, "Value2"), attrText(inst, def, "SpiceLine")),
     [inst, def],
@@ -192,10 +221,16 @@ function SourceDialog(props: { inst: SymbolInstance; def: SymbolDef | null | und
   const unit = kind === "V" ? "V" : "A";
   const update = (patch: Partial<SourceSpec>) => setSpec((s) => ({ ...s, ...patch }));
   const pick = (fn: SourceFn) => {
-    if (fn === spec.fn) return;
+    if (fn === spec.fn || (fn === "pwlfile" && spec.fn === "scopedata")) return;
     stash.current[spec.fn] = { args: spec.args, keyword: spec.keyword };
     const saved = stash.current[fn];
     const patch: Partial<SourceSpec> = { fn, args: saved?.args ?? (isArgFn(fn) ? [...STARTERS[fn]] : []), keyword: saved?.keyword };
+    if (fn === "table" && !spec.table?.length) {
+      patch.table = [
+        ["0", "0"],
+        ["1", kind === "V" ? "1" : "1m"],
+      ];
+    }
     if (fn === "pwl" && !spec.pwl.length) {
       patch.pwl = [
         ["0", "0"],
@@ -207,19 +242,34 @@ function SourceDialog(props: { inst: SymbolInstance; def: SymbolDef | null | und
 
   const samples = useMemo(() => sampleSource(spec), [spec]);
   const out = formatSourceSpec(spec);
-  const submit = () => close(applySourceEdit(inst, def, initial, spec, vis));
-  const name = getAttr(inst.attrs, "InstName") ?? inst.name;
+  const result = (): AttributeEdit => {
+    const e = applySourceEdit(inst, def, initial, spec, vis);
+    const before = getAttr(inst.attrs, "InstName") ?? "";
+    return name.trim() && name.trim() !== before ? { ...e, attrs: setAttr(e.attrs, "InstName", name.trim()) } : e;
+  };
+  const submit = () => close(result());
+  const browse = async () => {
+    const r = await bridge.openDialog({ title: "PWL points file", filters: [{ name: "Text", extensions: ["txt", "csv", "pwl", "dat"] }, { name: "All files", extensions: ["*"] }], defaultPath: schematicDir ?? undefined });
+    if (r?.[0]) update({ pwlFile: relativeTo(r[0], schematicDir) });
+  };
+  const setOpts = (patch: Partial<PwlOptions>) => update({ pwlOpts: { repeat: "", timeScale: "", valueScale: "", ...spec.pwlOpts, ...patch } });
   const funcs = initial.fn === "raw" ? [...FUNCS, { fn: "raw" as SourceFn, label: "Custom", blurb: "A form this editor doesn't model; edit its text directly." }] : FUNCS;
-  const blurb = funcs.find((f) => f.fn === spec.fn)?.blurb;
+  const blurb = funcs.find((f) => f.fn === (spec.fn === "scopedata" ? "pwlfile" : spec.fn))?.blurb;
 
   return (
     <Dialog
-      title={`${name} — ${kind === "V" ? "voltage" : "current"} source`}
+      title={`${name || inst.name} — ${kind === "V" ? "voltage" : "current"} source`}
       onClose={() => close(null)}
       onSubmit={submit}
       width={900}
       footer={
         <>
+          {onAll && (
+            <button className="ts-btn" onClick={() => onAll(result())} title="Every attribute, with visibility (Ctrl+right-click)">
+              <Settings2 size={14} /> All attributes…
+            </button>
+          )}
+          <span style={{ flex: 1 }} />
           <button className="ts-btn" onClick={() => close(null)}>
             Cancel
           </button>
@@ -229,6 +279,15 @@ function SourceDialog(props: { inst: SymbolInstance; def: SymbolDef | null | und
         </>
       }
     >
+      <div className="src-head">
+        <label className="src-name">
+          <span>Name</span>
+          <input className="ts-input mono" value={name} spellCheck={false} aria-label="Instance name" onChange={(e) => setName(e.target.value)} />
+        </label>
+        <code className="src-line" title="The netlist line this source writes">
+          {[name || "?", "n+ n-", out.value, out.value2, out.spiceLine].filter(Boolean).join(" ")}
+        </code>
+      </div>
       <div className="src-dlg">
         <div className="src-left">
           <div className="src-seg" role="radiogroup" aria-label="Waveform">
@@ -236,8 +295,8 @@ function SourceDialog(props: { inst: SymbolInstance; def: SymbolDef | null | und
               <button
                 key={f.fn}
                 role="radio"
-                aria-checked={spec.fn === f.fn}
-                className={`src-seg-btn${spec.fn === f.fn ? " on" : ""}`}
+                aria-checked={spec.fn === f.fn || (f.fn === "pwlfile" && spec.fn === "scopedata")}
+                className={`src-seg-btn${spec.fn === f.fn || (f.fn === "pwlfile" && spec.fn === "scopedata") ? " on" : ""}`}
                 onClick={() => pick(f.fn)}
               >
                 {f.label}
@@ -259,13 +318,48 @@ function SourceDialog(props: { inst: SymbolInstance; def: SymbolDef | null | und
             )}
             {isArgFn(spec.fn) && <ArgFields fn={spec.fn} args={spec.args} unit={unit} onChange={(args) => update({ args })} />}
             {spec.fn === "pwl" && <PwlTable points={spec.pwl} unit={unit} onChange={(pwl) => update({ pwl })} />}
-            {spec.fn === "pwlfile" && (
+            {(spec.fn === "pwlfile" || spec.fn === "scopedata") && (
               <div className="src-params">
-                <Field label="File" value={spec.pwlFile} placeholder="points.txt" wide mono check={false} onChange={(pwlFile) => update({ pwlFile })} />
+                <div className="src-file-row">
+                  <Field label="File" value={spec.pwlFile} placeholder="points.txt" wide mono check={false} onChange={(pwlFile) => update({ pwlFile })} />
+                  <button className="ts-btn src-browse" onClick={() => void browse()} title="Choose the points file (stored relative to the schematic)">
+                    <FolderOpen size={14} className="src-ic-amber" /> Browse…
+                  </button>
+                </div>
+                <label className="ts-check">
+                  <input type="checkbox" checked={spec.fn === "scopedata"} onChange={(e) => update({ fn: e.target.checked ? "scopedata" : "pwlfile" })} />
+                  Tolerant reader (SCOPEDATA): plain numbers only, repeated times averaged
+                </label>
                 <p className="ts-hint src-note">
                   A path relative to the schematic&apos;s folder, or absolute. The file holds time/value pairs separated by spaces, commas or new lines.
                 </p>
               </div>
+            )}
+            {(spec.fn === "pwl" || spec.fn === "pwlfile" || spec.fn === "scopedata") && (
+              <div className="src-params src-pwlopts" aria-label="PWL options">
+                <label className="src-field">
+                  <span className="src-label">Repeat</span>
+                  <span className="src-input">
+                    <select
+                      value={!spec.pwlOpts?.repeat ? "" : spec.pwlOpts.repeat.toLowerCase() === "forever" ? "forever" : "count"}
+                      aria-label="Repeat"
+                      onChange={(e) => setOpts({ repeat: e.target.value === "count" ? "2" : e.target.value })}
+                    >
+                      <option value="">Once</option>
+                      <option value="count">A number of times</option>
+                      <option value="forever">Forever</option>
+                    </select>
+                  </span>
+                </label>
+                {spec.pwlOpts?.repeat && spec.pwlOpts.repeat.toLowerCase() !== "forever" && (
+                  <Field label="Times" value={spec.pwlOpts.repeat} placeholder="2" onChange={(repeat) => setOpts({ repeat })} />
+                )}
+                <Field label="Time scale" value={spec.pwlOpts?.timeScale ?? ""} placeholder="1" onChange={(timeScale) => setOpts({ timeScale })} />
+                <Field label="Value scale" value={spec.pwlOpts?.valueScale ?? ""} placeholder="1" onChange={(valueScale) => setOpts({ valueScale })} />
+              </div>
+            )}
+            {spec.fn === "table" && (
+              <PwlTable points={spec.table ?? []} unit={unit} onChange={(table) => update({ table })} xLabel="Voltage across (V)" relative={false} />
             )}
             {spec.fn === "raw" && (
               <div className="src-params">
@@ -419,7 +513,7 @@ function ArgFields({ fn, args, unit, onChange }: { fn: ArgFn; args: string[]; un
   );
 }
 
-function PwlTable({ points, unit, onChange }: { points: [string, string][]; unit: string; onChange: (p: [string, string][]) => void }) {
+function PwlTable({ points, unit, onChange, xLabel = "Time (s)", relative = true }: { points: [string, string][]; unit: string; onChange: (p: [string, string][]) => void; xLabel?: string; relative?: boolean }) {
   const set = (i: number, col: 0 | 1, v: string) => onChange(points.map((p, j) => (j === i ? (col === 0 ? [v, p[1]] : [p[0], v]) : p)));
   const insertAfter = (i: number) => onChange([...points.slice(0, i + 1), ["", ""], ...points.slice(i + 1)]);
   const remove = (i: number) => onChange(points.filter((_, j) => j !== i));
@@ -439,7 +533,7 @@ function PwlTable({ points, unit, onChange }: { points: [string, string][]; unit
           <thead>
             <tr>
               <th className="n">#</th>
-              <th>Time (s)</th>
+              <th>{xLabel}</th>
               <th>Value ({unit})</th>
               <th />
             </tr>
@@ -450,9 +544,9 @@ function PwlTable({ points, unit, onChange }: { points: [string, string][]; unit
                 <td className="n">{i + 1}</td>
                 <td>
                   <input
-                    className={`mono${isValidValue(t, true) ? "" : " invalid"}`}
+                    className={`mono${isValidValue(t, relative) ? "" : " invalid"}`}
                     value={t}
-                    aria-label={`Time ${i + 1}`}
+                    aria-label={`${relative ? "Time" : "Input"} ${i + 1}`}
                     spellCheck={false}
                     onChange={(e) => set(i, 0, e.target.value)}
                     onPaste={onPaste(i)}
@@ -486,7 +580,7 @@ function PwlTable({ points, unit, onChange }: { points: [string, string][]; unit
           <Plus size={14} /> Add point
         </button>
         <span className="ts-hint">
-          Paste two columns from a spreadsheet or text file. A time starting with <code>+</code> is relative to the previous point.
+          Paste two columns from a spreadsheet or text file.{relative && <> A time starting with <code>+</code> is relative to the previous point.</>}
         </span>
       </div>
     </div>

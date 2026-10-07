@@ -7,6 +7,7 @@
  * any canonical (single-space separated) input. Anything we don't understand
  * makes the parser return null so the caller can fall back to raw text.
  */
+import { parseSpiceNumber } from "./units";
 
 export type SweepType = "lin" | "oct" | "dec" | "list";
 export const SWEEP_TYPES: SweepType[] = ["lin", "oct", "dec", "list"];
@@ -91,42 +92,8 @@ export const ANALYSIS_KINDS: AnalysisKind[] = ["tran", "ac", "dc", "noise", "tf"
 
 // ------------------------------------------------------------------ numbers
 
-const SUFFIX: [string, number][] = [
-  ["meg", 1e6],
-  ["mil", 25.4e-6],
-  ["t", 1e12],
-  ["g", 1e9],
-  ["k", 1e3],
-  ["m", 1e-3],
-  ["u", 1e-6],
-  ["µ", 1e-6],
-  ["μ", 1e-6],
-  ["n", 1e-9],
-  ["p", 1e-12],
-  ["f", 1e-15],
-];
-
-/**
- * Parse an LTspice number: `10k`, `1meg`, `2.2u`, `1e-3`, `3k3` (= 3.3k),
- * `1MHz` (M is milli; trailing letters are ignored). Returns null otherwise.
- */
-export function parseSpiceNumber(text: string): number | null {
-  const m = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(.*)$/i.exec(text.trim());
-  if (!m) return null;
-  let v = parseFloat(m[1]);
-  const rest = m[2].toLowerCase();
-  if (!rest) return v;
-  for (const [s, mult] of SUFFIX) {
-    if (!rest.startsWith(s)) continue;
-    const after = rest.slice(s.length);
-    // "3k3" style: digits after the suffix are the fractional part.
-    const frac = /^(\d+)/.exec(after);
-    if (frac && !m[1].includes(".") && !/e/i.test(m[1])) v = parseFloat(`${m[1]}.${frac[1]}`);
-    else if (!/^[a-zµμ]*$/.test(after)) return null;
-    return v * mult;
-  }
-  return /^[a-z]+$/.test(rest) ? v : null;
-}
+/** LTspice numbers: the shared port of tspice-units (`units.ts`). */
+export { parseSpiceNumber };
 
 /** True for things that may stand where a number goes: an LTspice number or a `{expression}`. */
 export function isValueLike(text: string): boolean {

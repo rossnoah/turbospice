@@ -6,7 +6,7 @@
  *
  * Pure module.
  */
-import { ATTR_IDS, getAttr, type Attr, type AttrWindow, type SymbolDef, type SymbolInstance } from "../model/schematic";
+import { ATTR_IDS, getAttr, type Attr, type AttrWindow, type Schematic, type SymbolDef, type SymbolInstance } from "../model/schematic";
 import { effectiveWindows, windowVisible } from "./scene";
 
 // ---------------------------------------------------------------- parameter lists
@@ -141,6 +141,243 @@ export function attrOf(inst: SymbolInstance, def: SymbolDef | null | undefined, 
 /** Effective prefix: the instance override, else the symbol's. */
 export function prefixOf(inst: SymbolInstance, def: SymbolDef | null | undefined): string {
   return attrOf(inst, def, "Prefix").trim();
+}
+
+// ---------------------------------------------------------------- kinds
+
+export type ComponentKind =
+  | "res"
+  | "cap"
+  | "ind"
+  | "bead"
+  | "vsrc"
+  | "isrc"
+  | "diode"
+  | "bjt"
+  | "mos"
+  | "jfet"
+  | "subckt"
+  | "block"
+  | "bsrc"
+  | "dep"
+  | "switch"
+  | "tline"
+  | "ltra"
+  | "generic";
+
+/**
+ * A BLOCK symbol is a hierarchical sheet only with an X (or no) prefix;
+ * BLOCK symbols with special prefixes (ferrite beads' `L_Ferrite_Bead`)
+ * are devices. The Project panel uses this to list child sheets.
+ */
+export function isHierarchicalBlock(inst: SymbolInstance, def: SymbolDef | null | undefined): boolean {
+  if (def?.type !== "BLOCK") return false;
+  const p = prefixOf(inst, def).toUpperCase();
+  return p === "" || p === "X";
+}
+
+/** Which editor a part gets, from its prefix (and symbol type). */
+export function componentKind(inst: SymbolInstance, def: SymbolDef | null | undefined): ComponentKind {
+  const p = prefixOf(inst, def).toUpperCase();
+  if (p.startsWith("L_FERRITE") || p === "L_BEAD") return "bead";
+  if (isHierarchicalBlock(inst, def)) return "block";
+  if (p.startsWith("L_")) return "generic";
+  switch (p.charAt(0)) {
+    case "R":
+      return "res";
+    case "C":
+      return "cap";
+    case "L":
+      return "ind";
+    case "V":
+      return "vsrc";
+    case "I":
+      return "isrc";
+    case "D":
+      return "diode";
+    case "Q":
+      return "bjt";
+    case "M":
+      return "mos";
+    case "J":
+      return "jfet";
+    case "X":
+      return "subckt";
+    case "B":
+      return "bsrc";
+    case "E":
+    case "F":
+    case "G":
+    case "H":
+      return "dep";
+    case "S":
+    case "W":
+      return "switch";
+    case "T":
+      return "tline";
+    case "O":
+      return "ltra";
+    default:
+      return "generic";
+  }
+}
+
+// ---------------------------------------------------------------- subcircuit netlisting rules
+
+/**
+ * How an X part netlists (LTspice Help: superexpertmode):
+ * - `modelfile`: a ModelFile is set; it is included with `.lib` and the
+ *   line is `SpiceModel Value Value2 SpiceLine SpiceLine2`, all editable;
+ * - `locked`: the symbol fixes the call (Value and Value2 on the symbol and
+ *   no ModelFile; SpiceModel names the library). Nothing is editable;
+ * - `value`: anything else; Value is the subcircuit name.
+ *
+ * Mirrors `Attrs::new` in crates/tspice-schematic/src/netlist.rs.
+ */
+export type SubcktRule = "modelfile" | "locked" | "value";
+
+export function subcktRule(inst: SymbolInstance, def: SymbolDef | null | undefined): SubcktRule {
+  const own = (k: string) => getAttr(inst.attrs, k);
+  const sym = (k: string) => (def ? getAttr(def.attrs, k) : undefined);
+  if ((own("ModelFile") ?? sym("ModelFile")) !== undefined) return "modelfile";
+  const isX = prefixOf(inst, def).toUpperCase() === "X";
+  const v2 = sym("Value2");
+  if (isX && v2 !== undefined) {
+    const first = v2.trim().split(/\s+/)[0] ?? "";
+    const v = (sym("Value") ?? "").trim();
+    const namesPart = v !== "" && v.toLowerCase() === first.toLowerCase();
+    if (namesPart || sym("SpiceModel") !== undefined) return "locked";
+  }
+  return "value";
+}
+
+/** The attribute holding the subcircuit name under a rule (SpiceModel for ModelFile parts). */
+export function subcktNameKey(inst: SymbolInstance, def: SymbolDef | null | undefined, rule = subcktRule(inst, def)): "SpiceModel" | "Value" {
+  if (rule === "modelfile" && attrOf(inst, def, "SpiceModel").trim()) return "SpiceModel";
+  if (rule === "locked" && def && getAttr(def.attrs, "Value2") && !getAttr(def.attrs, "Value")) return "SpiceModel";
+  return "Value";
+}
+
+/** The parameter-list attributes a subcircuit editor shows as tables, by rule. */
+export function subcktParamKeys(rule: SubcktRule): string[] {
+  return rule === "modelfile" ? ["Value2", "SpiceLine", "SpiceLine2"] : rule === "value" ? ["SpiceLine", "SpiceLine2"] : [];
+}
+
+/** State of the subcircuit editor, turned into attribute changes by `subcktChanges`. */
+export interface SubcktState {
+  rule: SubcktRule;
+  name: string;
+  modelFile: string;
+  value: string;
+  value2: string;
+  /** Parameter tables by attribute (Value2, SpiceLine, SpiceLine2). */
+  tables: Record<string, ParamList>;
+}
+
+export function initialSubcktState(inst: SymbolInstance, def: SymbolDef | null | undefined): SubcktState {
+  const rule = subcktRule(inst, def);
+  const nameKey = subcktNameKey(inst, def, rule);
+  const tables: Record<string, ParamList> = {};
+  for (const k of subcktParamKeys(rule)) tables[k] = parseParams(attrOf(inst, def, k));
+  return {
+    rule,
+    name: attrOf(inst, def, nameKey),
+    modelFile: attrOf(inst, def, "ModelFile"),
+    value: nameKey === "Value" ? "" : attrOf(inst, def, "Value"),
+    value2: rule === "value" ? attrOf(inst, def, "Value2") : "",
+    tables,
+  };
+}
+
+/** Attribute changes for a subcircuit edit (nothing for a locked part). */
+export function subcktChanges(inst: SymbolInstance, def: SymbolDef | null | undefined, s: SubcktState): Record<string, string | null> {
+  if (s.rule === "locked") return {};
+  const ch: Record<string, string | null> = {};
+  const nameKey = subcktNameKey(inst, def, s.rule);
+  ch[nameKey] = s.name.trim();
+  if (s.rule === "modelfile") {
+    ch.ModelFile = s.modelFile.trim();
+    if (nameKey !== "Value") ch.Value = s.value.trim();
+  } else {
+    ch.Value2 = s.value2.trim();
+  }
+  for (const [k, list] of Object.entries(s.tables)) ch[k] = formatParams({ params: list.params.filter(([n]) => n.trim()), extra: list.extra });
+  return ch;
+}
+
+// ---------------------------------------------------------------- Properties panel rows
+
+/** One attribute row of the Properties panel. */
+export interface AttrRow {
+  key: string;
+  /** Set on the instance (else ""). */
+  own: string;
+  /** The symbol's value (shown greyed), if it defines one. */
+  dflt: string | undefined;
+  /** What the netlister uses: own, else the default. */
+  effective: string;
+  /** Window id when the attribute can be shown on the schematic. */
+  windowId: number | undefined;
+  /** Not editable on the schematic (locked subcircuits). */
+  readOnly: boolean;
+}
+
+const ROW_ORDER = ["Value", "Value2", "SpiceModel", "SpiceLine", "SpiceLine2", "ModelFile", "Prefix"];
+const HIDDEN_ROWS = new Set(["instname", "description", "type"]);
+
+/** The attribute rows for one instance: well-known ones first, then the rest, as the symbol and instance define them. */
+export function attrRows(inst: SymbolInstance, def: SymbolDef | null | undefined): AttrRow[] {
+  const keys: string[] = [];
+  const add = (k: string) => {
+    if (!HIDDEN_ROWS.has(k.toLowerCase()) && !keys.some((x) => x.toLowerCase() === k.toLowerCase())) keys.push(k);
+  };
+  add("Value");
+  for (const [k] of def?.attrs ?? []) add(k);
+  for (const [k] of inst.attrs) add(k);
+  keys.sort((a, b) => {
+    const ia = ROW_ORDER.indexOf(a);
+    const ib = ROW_ORDER.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  const locked = prefixOf(inst, def).toUpperCase() === "X" && subcktRule(inst, def) === "locked";
+  return keys.map((key) => {
+    const own = getAttr(inst.attrs, key) ?? "";
+    const dflt = def ? getAttr(def.attrs, key) : undefined;
+    return {
+      key,
+      own,
+      dflt,
+      effective: getAttr(inst.attrs, key) ?? dflt ?? "",
+      windowId: windowIdOf(key),
+      readOnly: locked && ["value", "value2", "spicemodel"].includes(key.toLowerCase()),
+    };
+  });
+}
+
+/** The shared value of an attribute over several instances, or null when they differ ("—"). */
+export function mergedAttr(items: { inst: SymbolInstance; def: SymbolDef | null | undefined }[], key: string): string | null {
+  let v: string | undefined;
+  for (const { inst, def } of items) {
+    const x = attrOf(inst, def, key);
+    if (v === undefined) v = x;
+    else if (v !== x) return null;
+  }
+  return v ?? "";
+}
+
+/** Set (or with null, reset to the symbol default) one attribute on several instances at once: one new schematic, one undo step. */
+export function setAttrOnMany(sch: Schematic, ids: string[], defOf: (name: string) => SymbolDef | null | undefined, key: string, value: string | null): Schematic {
+  const set = new Set(ids);
+  return {
+    ...sch,
+    symbols: sch.symbols.map((s) => (set.has(s.id) ? { ...s, attrs: withAttrs(s, defOf(s.name), { [key]: value === "" ? null : value }) } : s)),
+  };
+}
+
+/** Whether a new instance name would clash with another part's (case-insensitive). */
+export function nameClash(sch: Schematic, id: string, name: string): boolean {
+  const n = name.trim().toLowerCase();
+  return !!n && sch.symbols.some((s) => s.id !== id && (getAttr(s.attrs, "InstName") ?? "").toLowerCase() === n);
 }
 
 /** Whether an attribute's window is shown. */

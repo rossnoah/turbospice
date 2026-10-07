@@ -346,3 +346,66 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Name, netlist-line preview, file browse, PWL options. */
+.src-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.src-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 140px;
+  flex: none;
+  font-size: 11px;
+  color: var(--fg-2);
+}
+.src-line {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: linear-gradient(var(--bg-0), var(--bg-1));
+  color: var(--fg-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.src-file-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.src-file-row .src-field {
+  flex: 1;
+}
+.src-browse {
+  height: 30px;
+}
+.src-ic-amber {
+  color: #c19c00;
+}
+.src-pwlopts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+.src-input select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0 6px;
+  color: var(--fg-0);
+  font: inherit;
+  font-size: 12px;
+}

@@ -186,10 +186,121 @@ fn entry(lib: &SymbolLibrary, root: usize, stem: &str, path: &Path) -> IndexEntr
     }
 }
 
+// ------------------------------------------------------------------ examples
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ExamplesArgs {
+    /// Folders to search (recursively).
+    pub roots: Vec<String>,
+    /// Symbol name as written on `SYMBOL` lines (`OpAmps\\opamp2`).
+    pub symbol: String,
+    /// A Value to look for on instances of the symbol (part number), if any.
+    #[serde(default)]
+    pub value: Option<String>,
+    #[serde(default)]
+    pub limit: Option<usize>,
+}
+
+/// Schematics under `roots` that place `symbol` (and, if given, with that
+/// Value): "open an example using this part".
+pub fn examples_using(a: &ExamplesArgs) -> Vec<String> {
+    let norm = |s: &str| {
+        s.replace("\\\\", "\\")
+            .replace('/', "\\")
+            .to_ascii_lowercase()
+    };
+    let want = norm(&a.symbol);
+    let bare = want.rsplit('\\').next().unwrap_or(&want).to_string();
+    let value = a
+        .value
+        .as_deref()
+        .map(str::to_ascii_lowercase)
+        .filter(|v| !v.is_empty());
+    let limit = a.limit.unwrap_or(50);
+    let mut out = Vec::new();
+    let mut stack: Vec<PathBuf> = a.roots.iter().map(PathBuf::from).collect();
+    let mut visited = 0usize;
+    while let Some(dir) = stack.pop() {
+        let Ok(rd) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        let mut files: Vec<PathBuf> = Vec::new();
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                stack.push(p);
+            } else if p.extension().is_some_and(|x| x.eq_ignore_ascii_case("asc")) {
+                files.push(p);
+            }
+        }
+        files.sort();
+        for p in files {
+            visited += 1;
+            if visited > 20_000 || out.len() >= limit {
+                return out;
+            }
+            let Ok(bytes) = std::fs::read(&p) else {
+                continue;
+            };
+            let text = tspice_schematic::Schematic::parse(&bytes).to_text();
+            let mut in_match = false;
+            let mut hit = false;
+            for line in text.lines() {
+                if let Some(rest) = line.strip_prefix("SYMBOL ") {
+                    let name = norm(rest.split_whitespace().next().unwrap_or(""));
+                    in_match = name == want
+                        || (want == bare && name.rsplit('\\').next() == Some(bare.as_str()));
+                    if in_match && value.is_none() {
+                        hit = true;
+                        break;
+                    }
+                } else if in_match
+                    && let Some(v) = &value
+                    && let Some(rest) = line.strip_prefix("SYMATTR Value ")
+                    && rest.trim().to_ascii_lowercase() == *v
+                {
+                    hit = true;
+                    break;
+                }
+            }
+            if hit {
+                out.push(p.to_string_lossy().into_owned());
+            }
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use tspice_schematic::LibraryConfig;
+
+    #[test]
+    fn finds_examples_using_a_symbol() {
+        let d = std::env::temp_dir().join(format!("tspice-examples-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("sub")).unwrap();
+        std::fs::write(d.join("a.asc"), "Version 4\nSHEET 1 880 680\nSYMBOL npn 0 0 R0\nSYMATTR InstName Q1\nSYMATTR Value 2N3904\n").unwrap();
+        std::fs::write(
+            d.join("sub/b.asc"),
+            "Version 4\nSHEET 1 880 680\nSYMBOL OpAmps\\\\opamp2 0 0 R0\nSYMATTR InstName U1\n",
+        )
+        .unwrap();
+        let args = |symbol: &str, value: Option<&str>| ExamplesArgs {
+            roots: vec![d.to_string_lossy().into_owned()],
+            symbol: symbol.into(),
+            value: value.map(Into::into),
+            limit: None,
+        };
+        assert_eq!(examples_using(&args("npn", None)).len(), 1);
+        assert_eq!(examples_using(&args("npn", Some("2n3904"))).len(), 1);
+        assert!(examples_using(&args("npn", Some("2N2222"))).is_empty());
+        assert_eq!(examples_using(&args("OpAmps\\\\opamp2", None)).len(), 1);
+        assert!(examples_using(&args("res", None)).is_empty());
+        std::fs::remove_dir_all(&d).ok();
+    }
 
     #[test]
     fn indexes_with_shadowing_and_metadata() {

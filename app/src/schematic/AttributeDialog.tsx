@@ -22,6 +22,8 @@ export const COMMON_ATTRS = ["InstName", "Value", "Value2", "SpiceLine", "SpiceL
 export interface AttributeEdit {
   attrs: Attr[];
   windows: AttrWindow[];
+  /** A new symbol for the instance (e.g. `ind` ↔ `ind2` for the phase dot). */
+  symbol?: string;
 }
 
 /** What each well-known attribute is for (our words). */
