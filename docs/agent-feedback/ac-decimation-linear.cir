@@ -1,0 +1,8 @@
+* MCP read_waveforms {signals:["V(out)"], max_points:10} on this log sweep returns
+* x = 10, 23988, 25118, 47863, ... 100000 (8 points, buckets linear in Hz):
+* the whole 10 Hz..20 kHz region (incl. the 1 kHz corner) collapses to one point.
+V1 in 0 AC 1
+R1 in out 1.6k
+C1 out 0 100n
+.ac dec 50 10 100k
+.end

@@ -1,0 +1,9 @@
+* .meas with an expression over TWO signals takes ~0.5 ms per point
+* (here ~100k points -> ~50 s); single-signal expressions are instant.
+V1 a 0 SINE(0 1 10k)
+R1 a b 1k
+C1 b 0 10n
+.tran 0 10m 0 100n
+.meas tran p1 AVG V(a)*2
+.meas tran p2 AVG V(a)*V(b)
+.end

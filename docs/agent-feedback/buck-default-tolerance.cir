@@ -1,0 +1,18 @@
+* Not a tspice bug, but a conformance gap that flips a design decision.
+* Ripple PP 2.8-3 ms (L=10u, C=22u): tspice 44.8 mV (passes <50 mV), LTspice default 69.0 mV (fails).
+* For L=22u C=47u over 2.5-3 ms: tspice 10.9 mV / 5.0991 V; LTspice default 21.0 mV / 5.1028 V;
+* LTspice with reltol=1e-5, maxstep 5n: 10.89 mV / 5.0991 V (= tspice). LTspice default
+* has a slow +-5 mV wander in V(out) that tspice doesn't have.
+.param L=10u C=22u D=0.445 fs=200k
+VIN vin 0 12
+VG g 0 PULSE(0 1 0 1n 1n {D/fs-2n} {1/fs})
+S1 vin sw g 0 SW1
+.model SW1 SW(Ron=10m Roff=10Meg Vt=0.5 Vh=0)
+D1 0 sw DS
+.model DS D(Is=1u Rs=10m N=1.05 Cjo=100p)
+L1 sw out {L} Rser=20m
+C1 out 0 {C} Rser=10m
+RL out 0 5
+.tran 0 3m 0 50n
+.meas tran ripple PP V(out) FROM 2.8m TO 3m
+.end
