@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:e2e:edit": "node tests/e2e/schematic-edit/run.mjs",
     "test:watch": "vitest",
     "lint": "eslint .",
     "typecheck": "tsc -b",

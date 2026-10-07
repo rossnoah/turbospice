@@ -75,6 +75,15 @@ export const PRESET_TABLE: PresetEntry[] = [
   e("schematic", "sch.busTap", ["B"], []),
   e("schematic", "sch.com", ["Alt+G"], []),
   e("schematic", "sch.escape", ["Escape"], ["Escape"]), // app: leave the current mode
+  e("schematic", "sch.paste", ["Ctrl+V", "Shift+Insert"], ["Ctrl+V", "Shift+Insert"]),
+  e("schematic", "sch.cut", ["Ctrl+X"], ["Ctrl+X"]), // app
+  e("schematic", "sch.editSelection", ["Enter", "F2"], ["Enter"]), // app (Office: edit the selection)
+  e("schematic", "sch.editAllAttributes", [], []), // app
+  e("schematic", "sch.copy", [], []), // app (Ctrl+C is LTspice's Duplicate, which copies too)
+  e("schematic", "sch.selectAll", [], []), // app
+  e("schematic", "sch.recenter", [], []),
+  e("schematic", "sch.attrWindow", [], []),
+  e("schematic", "sch.draftingOptions", [], []),
 
   // ---- Symbol editor (AsyKeyBoardShortCut)
   e("symbol", "sym.anchors", ["O"], ["O"]),
