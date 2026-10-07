@@ -7,7 +7,10 @@ use tspice_wave::dataset::VarKind;
 
 use super::{DeviceGroup, param};
 use crate::SimError;
-use crate::ctx::{AcCtx, LoadCtx, MatrixAlloc, OutVar, States, UnknownAlloc, dev_display};
+use crate::ctx::{
+    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, States, UnknownAlloc,
+    dev_display,
+};
 use crate::expr::{CompiledExpr, DepRef, EvalEnv, Scratch};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -276,6 +279,24 @@ impl DeviceGroup for BehavioralGroup {
             }
             if d.gpar != 0.0 {
                 c.stamp_g(&d.hab, d.gpar);
+            }
+        }
+    }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        // Oracle (analysis/noise_behavioral): Rpar is a noisy resistor; an
+        // `R=` source contributes only the thermal noise of gmin, not of R.
+        for d in &self.devs {
+            let mut g = d.gpar;
+            if d.form == Form::R {
+                g += c.p.gmin;
+            }
+            if g != 0.0 {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part: "",
+                    port: NoisePort::Current(d.a, d.b),
+                    psd: c.thermal(g),
+                });
             }
         }
     }

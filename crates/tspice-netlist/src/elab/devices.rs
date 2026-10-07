@@ -805,6 +805,15 @@ fn behavioral_source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementS
         );
         return;
     }
+    if main == Some("v") && e.params.contains_key("rpar") {
+        // oracle (analysis/noise_behavioral probe)
+        b.error(
+            DiagCode::BadValue,
+            "Parallel resistance is only allowed for behavioral current sources, not voltage sources.",
+            span,
+        );
+        return;
+    }
     for extra in &pos[2..] {
         match extra.word_folded() {
             Some(w) if !tspice_units::is_number(&w) => e.flags.push(w),

@@ -305,3 +305,20 @@ Circuits `output/wave_stereo`, `output/wave_bits`, `output/wave_tstart`, plus a 
 | Scaling and clipping | Clipped to ±1. 1 byte: unsigned `128 + round(127 v)`. 2 bytes: `round(32767 v)`. 4 bytes: `round((2^31−1) v)`. 3 bytes: the 4-byte value shifted right by 8 (−1 gives 0x800000). Bits below the requested depth are cleared (12-bit = 16-bit value & 0xFFF0; 1-bit = 0x00 or 0x80). |
 | Traces | `V(node)` and device currents (`I(R1)`, `Ib(Q1)`). `V(a,b)` is a syntax error. |
 | `.step` | One file; it holds the last step. |
+
+### `.noise` generators (dot-commands.md §1.3)
+
+Circuits `analysis/noise_misc`, `noise_order`, `noise_behavioral`, `noise_bsrc_rpar`, `noise_diode_bias`,
+`noise_diode_n2`.
+
+| Question | Answer |
+|---|---|
+| Vector order | By device type B, Q, M, C, W, D, L, J, R, S, V, then netlist order (subcircuit devices are flattened in place, `v(x1:D1)`). A semiconductor's mechanisms precede its total. |
+| `gain` type | `gain` for a V-source input; `impedance` for an I-source input (with `i(inoise)`). |
+| V source | `Rser` is a noisy resistor (`v(V1)`), also for the `.noise` input source itself. |
+| Inductor | Explicit `Rser` and `Rpar` are noisy (`v(L1)`); the implicit 1 mΩ Rser is not (no vector at all). |
+| B source | `R=` contributes only the thermal noise of gmin (4kT·gmin, *not* of R), plus Rpar. `I=` with Rpar: Rpar noise. `I=`/`V=` without Rpar and E/F/G/H: no vector. `V=` with Rpar is an error: "Parallel resistance is only allowed for behavioral current sources, not voltage sources." |
+| Diode shot noise | `2q·|Id + gmin·Vd + 2·Is/N| + 4kT·gmin` (Id excludes gmin). It is 4kT(gd + gmin) at zero bias and 2qId in forward bias. Fitted on bias sweeps from −1 V to forward, N = 1, 1.5, 2, gmin = 1e-12 and 1e-18, to 1e-5. |
+| Idealized diode (Ron/Roff) | `rs` is the thermal noise of the present segment's resistance (Ron when conducting); `sid` is 2q|I|. |
+| Stepped single-frequency sweep | With `.step` and a one-point `.ac`/`.noise` sweep, the innermost step parameter replaces `frequency` as the axis (type `param`), like a stepped `.op`. |
+| Stepped `.noise ... list f1 f2` | LTspice drops the second frequency of the first step (5 points for 3 steps × 2); not reproduced. |

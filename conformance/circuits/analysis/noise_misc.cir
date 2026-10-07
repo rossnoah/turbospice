@@ -1,0 +1,18 @@
+* .noise: V Rser, B R=, W switch, ideal diode, tc resistor, L Rpar, current-source input
+* tspice: tier=tolerance
+I1 0 in AC 1
+R1 in 0 1k tc=0.01 temp=75
+V2 in a 0 Rser=200
+B1 a b R=500
+W1 b c V2 WSW
+Rw c 0 2k
+D1 c d DI
+Vd d 0 -1
+R5 c out 300 m=2
+C1 out 0 1n
+L1 out 0 1m Rpar=10k
+.model WSW CSW(Ron=10 Roff=1Meg It=0)
+.model DI D(Ron=20 Roff=1Meg Vfwd=0.1)
+.noise V(out) I1 dec 3 10 10Meg
+.options numdgt=16 plotwinsize=0
+.end

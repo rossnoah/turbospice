@@ -797,21 +797,25 @@ fn noise(
         onoise_col.push(total.sqrt());
         opts.report((k + 1) as f64 / freqs.len() as f64, f);
     }
-    // LTspice order (oracle, sim2/noise_mix): by device type Q, M, C, D, J,
-    // R, S, then netlist order; a semiconductor's mechanisms precede its
-    // total.
+    // LTspice order (oracle, sim2/noise_mix and analysis/noise_order): by
+    // device type B, Q, M, C, W, D, L, J, R, S, V, then netlist order; a
+    // semiconductor's mechanisms precede its total.
     let rank = |dev: &str| -> usize {
         let leaf = dev.rsplit(':').next().unwrap_or(dev);
         match leaf.chars().next().map(|c| c.to_ascii_lowercase()) {
-            Some('q') => 0,
-            Some('m') => 1,
-            Some('c') => 2,
-            Some('d') => 3,
-            Some('j') => 4,
-            Some('r') => 5,
-            Some('s') => 6,
-            Some('w') => 7,
-            _ => 8,
+            Some('b') => 0,
+            Some('q') => 1,
+            Some('m') => 2,
+            Some('c') => 3,
+            Some('w') => 4,
+            Some('d') => 5,
+            Some('l') => 6,
+            Some('j') => 7,
+            Some('z') => 8,
+            Some('r') => 9,
+            Some('s') => 10,
+            Some('v') => 11,
+            _ => 12,
         }
     };
     let mut idx: Vec<usize> = (0..keys.len()).collect();
@@ -831,7 +835,12 @@ fn noise(
         },
         Variable {
             name: "gain".into(),
-            kind: VarKind::Gain,
+            // a current-source input makes the gain a transimpedance
+            kind: if in_branch.is_some() {
+                VarKind::Gain
+            } else {
+                VarKind::Impedance
+            },
         },
     ];
     let mut cols = vec![freqs.clone(), gain_col.clone()];

@@ -26,7 +26,7 @@ use num_complex::Complex64;
 /// `t` accumulated in steps of `1/rate`.
 pub fn sample_times(tstart: f64, tstop: f64, rate: f64) -> Vec<f64> {
     let mut out = Vec::new();
-    if !(rate > 0.0) || !(tstop >= tstart) {
+    if rate.is_nan() || rate <= 0.0 || tstop.is_nan() || tstart.is_nan() || tstop < tstart {
         return out;
     }
     let dt = 1.0 / rate;
@@ -131,7 +131,8 @@ pub fn decode(bytes: &[u8]) -> Result<Wav, String> {
         return Err("not a RIFF/WAVE file".into());
     }
     let u16_at = |i: usize| u16::from_le_bytes([bytes[i], bytes[i + 1]]);
-    let u32_at = |i: usize| u32::from_le_bytes([bytes[i], bytes[i + 1], bytes[i + 2], bytes[i + 3]]);
+    let u32_at =
+        |i: usize| u32::from_le_bytes([bytes[i], bytes[i + 1], bytes[i + 2], bytes[i + 3]]);
     let mut i = 12;
     let mut fmt = None;
     let mut data: Option<&[u8]> = None;
@@ -342,9 +343,9 @@ mod tests {
             assert_eq!(bytes.len(), 44 + 4 * 2 * container_bytes(bits));
             let w = decode(&bytes).unwrap();
             assert_eq!((w.rate, w.bits, w.channels.len()), (8000, bits, 2));
-            for c in 0..2 {
-                for k in 0..4 {
-                    assert!((w.channels[c][k] - ch[c][k]).abs() < 0.01);
+            for (got, want) in w.channels.iter().zip(&ch) {
+                for (a, b) in got.iter().zip(want) {
+                    assert!((a - b).abs() < 0.01);
                 }
             }
         }

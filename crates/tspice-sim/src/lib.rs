@@ -238,6 +238,32 @@ pub fn simulate_plan(circuits: &[FlatCircuit], opts: &SimOptions) -> Result<Data
                 }
             }
         }
+        // A stepped single-frequency .ac/.noise uses the innermost step value
+        // as its axis instead of the frequency (oracle, analysis/noise_step1).
+        let single_point = match an {
+            Analysis::Ac { sweep } | Analysis::Noise { sweep, .. } => sweep.points().len() == 1,
+            _ => false,
+        };
+        if single_point
+            && circuits.len() > 1
+            && let Some((name, v)) = c.step_params.first()
+            && let Some(axis) = ds.variables.first_mut()
+        {
+            axis.name = if name.eq_ignore_ascii_case("temp") {
+                "temperature".to_string()
+            } else {
+                name.clone()
+            };
+            axis.kind = tspice_wave::dataset::VarKind::Param;
+            for r in ds.runs.iter_mut() {
+                match &mut r.columns {
+                    tspice_wave::dataset::Columns::Real(cols) => cols[0] = vec![*v],
+                    tspice_wave::dataset::Columns::Complex(cols) => {
+                        cols[0] = vec![num_complex::Complex64::new(*v, 0.0)]
+                    }
+                }
+            }
+        }
         for r in ds.runs.iter_mut() {
             let mut p = c.step_params.clone();
             p.append(&mut r.params);

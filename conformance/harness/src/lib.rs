@@ -127,6 +127,31 @@ pub fn four_statements(netlist: &str) -> Vec<(f64, usize, Option<f64>, Vec<Strin
     out
 }
 
+/// Concatenate all runs of a dataset into one.
+fn merge_runs(ds: &Dataset) -> Dataset {
+    use tspice_wave::dataset::Columns;
+    let mut out = ds.clone();
+    let mut first = out.runs[0].clone();
+    for r in &ds.runs[1..] {
+        match (&mut first.columns, &r.columns) {
+            (Columns::Real(a), Columns::Real(b)) => {
+                for (x, y) in a.iter_mut().zip(b) {
+                    x.extend_from_slice(y);
+                }
+            }
+            (Columns::Complex(a), Columns::Complex(b)) => {
+                for (x, y) in a.iter_mut().zip(b) {
+                    x.extend_from_slice(y);
+                }
+            }
+            _ => {}
+        }
+    }
+    first.params.clear();
+    out.runs = vec![first];
+    out
+}
+
 /// Run one conformance test.
 pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
     let t0 = Instant::now();
@@ -189,6 +214,13 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
                 };
                 checks.extend(compare::compare_points(kind, o, g, l));
             }
+            Some(o)
+                if g.runs.len() == 1 && o.runs.len() > 1 && o.runs.iter().all(|r| r.len() == 1) =>
+            {
+                // a stepped single-point sweep (.ac/.noise at one frequency):
+                // LTspice's file holds one run over the step axis
+                checks.extend(compare::compare_waves(&merge_runs(o), g, &case.meta))
+            }
             Some(o) => checks.extend(compare::compare_waves(o, g, &case.meta)),
         }
     }
@@ -236,17 +268,24 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
     }
     // other output files: .wav
     let golden_files = case.golden_extra_files();
-    for g in golden_files.iter().filter(|p| {
-        p.extension()
-            .is_some_and(|e| e.eq_ignore_ascii_case("wav"))
-    }) {
-        let name = g.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string();
+    for g in golden_files
+        .iter()
+        .filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("wav")))
+    {
+        let name = g
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("")
+            .to_string();
         let mine = ours.files.iter().find(|p| {
             p.file_name()
                 .and_then(|n| n.to_str())
                 .is_some_and(|n| n.eq_ignore_ascii_case(&name))
         });
-        match (mine.map(tspice_wave::wav::read_wav), tspice_wave::wav::read_wav(g)) {
+        match (
+            mine.map(tspice_wave::wav::read_wav),
+            tspice_wave::wav::read_wav(g),
+        ) {
             (Some(Ok(o)), Ok(gw)) => checks.extend(compare::compare_wav(&name, &o, &gw, l)),
             (None, _) => checks.push(compare::Check {
                 kind: "wav".into(),

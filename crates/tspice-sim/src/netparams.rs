@@ -58,10 +58,7 @@ fn elem<'a>(ckt: &'a FlatCircuit, name: &str) -> Option<&'a tspice_netlist::circ
 impl NetPlan {
     pub(crate) fn new(ckt: &FlatCircuit, eng: &Engine, spec: &NetSpec) -> Result<Self, SimError> {
         let src = elem(ckt, &spec.input_source).ok_or_else(|| {
-            SimError::Setup(format!(
-                ".net: unknown input source {}",
-                spec.input_source
-            ))
+            SimError::Setup(format!(".net: unknown input source {}", spec.input_source))
         })?;
         let (p, m) = (src.nodes[0] as usize, src.nodes[1] as usize);
         let name = ckt
@@ -71,9 +68,9 @@ impl NetPlan {
             .unwrap_or_else(|| src.name.clone());
         let (input, rin_dev) = match src.kind {
             ElementKind::VoltageSource => {
-                let br = eng.branch_of(&src.name).ok_or_else(|| {
-                    SimError::Setup(format!(".net: no branch for {}", src.name))
-                })?;
+                let br = eng
+                    .branch_of(&src.name)
+                    .ok_or_else(|| SimError::Setup(format!(".net: no branch for {}", src.name)))?;
                 let rser = src.params.get("rser").copied().filter(|r| *r > 0.0);
                 (InPort::Vsrc { br, p, m }, rser)
             }
@@ -156,7 +153,11 @@ impl NetPlan {
             InPort::Vsrc { br, p, m } => (x[p] - x[m], -x[br]),
             InPort::Isrc { p, m } => (
                 x[m] - x[p],
-                if excited { C::new(1.0, 0.0) } else { C::default() },
+                if excited {
+                    C::new(1.0, 0.0)
+                } else {
+                    C::default()
+                },
             ),
         }
     }

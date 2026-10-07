@@ -908,7 +908,8 @@ fn model_param_validation() {
 
 #[test]
 fn net_directive() {
-    let r = elab("t\nV1 a 0 AC 1\nR1 a b 1k\nRout b 0 50\n.ac dec 1 1 10\n.net I(Rout) V1 Rin=75\n");
+    let r =
+        elab("t\nV1 a 0 AC 1\nR1 a b 1k\nRout b 0 50\n.ac dec 1 1 10\n.net I(Rout) V1 Rin=75\n");
     let n = r.circuits[0].net.clone().unwrap();
     assert_eq!(n.input_source, "v1");
     assert_eq!(n.output, Some(OutputVar::Current("rout".into())));
