@@ -108,11 +108,15 @@ pub fn four_statements(netlist: &str) -> Vec<(f64, usize, Option<f64>, Vec<Strin
         let mut nums = Vec::new();
         let mut traces = Vec::new();
         for t in &toks[1..] {
+            let (sign, body) = match t.strip_prefix('-') {
+                Some(b) => (-1.0, b),
+                None => (1.0, t.strip_prefix('+').unwrap_or(t)),
+            };
             if traces.is_empty()
-                && let Some((v, n)) = meas::expr::parse_number(t)
-                && n == t.len()
+                && let Some((v, n)) = meas::expr::parse_number(body)
+                && n == body.len()
             {
-                nums.push(v);
+                nums.push(sign * v);
                 continue;
             }
             traces.push(t.to_string());
@@ -249,13 +253,14 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
                     let t = run.axis();
                     for tr in &traces {
                         if let Some(i) = o.var_index(tr)
-                            && let Some(f) = tspice_wave::fft::fourier(
+                            && let Some(f) = tspice_wave::fft::fourier_from(
                                 &t,
                                 &run.columns.real(i),
                                 &o.variables[i].name,
                                 f0,
                                 nh,
                                 np,
+                                0.0,
                             )
                         {
                             ours4.push(f);

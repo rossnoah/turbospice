@@ -803,32 +803,41 @@ fn needs_op_raw(circuits: &[FlatCircuit]) -> bool {
         )
 }
 
-/// `.four` blocks for every run.
+/// `.four` blocks for every run: one `Fourier components of` line per trace,
+/// then (stepped) one `step k` block per run, like LTspice.
 fn four_text(circuits: &[FlatCircuit], ds: &Dataset) -> String {
     let Some(c) = circuits.first() else {
         return String::new();
     };
+    let stepped = ds.runs.len() > 1;
     let mut s = String::new();
     for spec in &c.fourier {
-        for (k, run) in ds.runs.iter().enumerate() {
-            let t = run.axis();
-            for name in &spec.outputs {
-                let Some(i) = ds.var_index(name) else {
-                    continue;
-                };
-                if let Some(f) = tspice_wave::fft::fourier(
+        for name in &spec.outputs {
+            let Some(i) = ds.var_index(name) else {
+                continue;
+            };
+            let mut header = false;
+            for (k, run) in ds.runs.iter().enumerate() {
+                let t = run.axis();
+                let Some(f) = tspice_wave::fft::fourier_from(
                     &t,
                     &run.columns.real(i),
                     &ds.variables[i].name,
                     spec.freq,
                     spec.nharmonics as usize,
                     spec.nperiods,
-                ) {
-                    if ds.runs.len() > 1 {
-                        s += &format!("step {}\n", k + 1);
-                    }
-                    s += &f.log_text();
+                    0.0,
+                ) else {
+                    continue;
+                };
+                if !header {
+                    s += &format!("Fourier components of {}\n", f.trace);
+                    header = true;
                 }
+                if stepped {
+                    s += &format!("step {}\n", k + 1);
+                }
+                s += &f.log_body();
             }
         }
     }
