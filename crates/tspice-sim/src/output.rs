@@ -22,19 +22,23 @@ pub struct OutPlan {
 }
 
 pub(crate) fn glob_match(pat: &str, s: &str) -> bool {
-    // case-insensitive '*' / '?' glob
+    // case-insensitive '*' / '?' glob; wildcards do not cross the hierarchy
+    // separator ':' (oracle: `.save V(*)` keeps only top-level nodes while
+    // `V(x1:*)` reaches inside x1)
     let p: Vec<char> = pat.to_lowercase().chars().collect();
     let s: Vec<char> = s.to_lowercase().chars().collect();
     let (mut pi, mut si, mut star, mut mark) = (0usize, 0usize, None::<usize>, 0usize);
     while si < s.len() {
-        if pi < p.len() && (p[pi] == '?' || p[pi] == s[si]) {
+        if pi < p.len() && ((p[pi] == '?' && s[si] != ':') || p[pi] == s[si]) {
             pi += 1;
             si += 1;
         } else if pi < p.len() && p[pi] == '*' {
             star = Some(pi);
             mark = si;
             pi += 1;
-        } else if let Some(st) = star {
+        } else if let Some(st) = star
+            && s[mark] != ':'
+        {
             pi = st + 1;
             mark += 1;
             si = mark;
@@ -46,6 +50,22 @@ pub(crate) fn glob_match(pat: &str, s: &str) -> bool {
         pi += 1;
     }
     pi == p.len()
+}
+
+/// The device of a terminal current `Ib(Q1)`/`Id(M1)`/... (not `Ix(...)`
+/// subcircuit pin currents).
+fn terminal_current_device(name: &str) -> Option<&str> {
+    let b = name.as_bytes();
+    if b.len() > 4
+        && b[0].eq_ignore_ascii_case(&b'i')
+        && b"bcesdgBCESDG".contains(&b[1])
+        && b[2] == b'('
+        && name.ends_with(')')
+    {
+        Some(&name[3..name.len() - 1])
+    } else {
+        None
+    }
 }
 
 fn is_hierarchical(name: &str) -> bool {
@@ -80,7 +100,12 @@ impl OutPlan {
                 let i = format!("I({dev})");
                 saves.iter().any(|p| glob_match(p, &i))
             } else {
-                saves.iter().any(|p| glob_match(p, name))
+                // `I(Q1)` saves every terminal current of a multi-terminal
+                // device (`Ib(Q1)`, `Ic(Q1)`, `Ie(Q1)`, `Is(Q1)`; oracle)
+                let generic = terminal_current_device(name).map(|d| format!("I({d})"));
+                saves.iter().any(|p| {
+                    glob_match(p, name) || generic.as_deref().is_some_and(|g| glob_match(p, g))
+                })
             }
         };
         let mut nodes: Vec<usize> = (0..n_nodes).filter(|&i| keep(&raw[i].name)).collect();
@@ -173,6 +198,13 @@ mod tests {
         assert!(glob_match("I(r*)", "I(R1)"));
         assert!(glob_match("V(out)", "v(OUT)"));
         assert!(!glob_match("V(o?)", "V(out)"));
+        assert!(!glob_match("V(*)", "V(x1:n1)"));
+        assert!(glob_match("V(x1:*)", "V(x1:n1)"));
+        assert!(!glob_match("V(x1:*)", "V(x1:x2:n1)"));
+        assert!(glob_match("I(R?)", "I(Rd)"));
+        assert_eq!(terminal_current_device("Ic(Q1)"), Some("Q1"));
+        assert_eq!(terminal_current_device("Ix(x1:a)"), None);
+        assert_eq!(terminal_current_device("I(R1)"), None);
         assert!(is_hierarchical("V(x1:n)"));
         assert!(is_hierarchical("X1:L1:flux"));
         assert!(!is_hierarchical("L1:flux"));

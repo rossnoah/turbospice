@@ -274,3 +274,94 @@ Ad-hoc oracle run (agent-feedback work, 2026-10-07). `t.cir`: `V1 a 0 1`, `R1 a 
 | `.meas` inside an included file | Honoured; it is printed first (in netlist expansion order). |
 
 turbo-spice also adds a `note` diagnostic ("N statements after .end ignored"), which LTspice doesn't print.
+
+## Analyses workstream (oracle runs; circuits in conformance/circuits/net, output/)
+
+### `.net` (dot-commands.md §3.5)
+
+Circuits `net/net_vsrc_rout` (`V1 in 0 AC 1 Rser=50`, R/C/L ladder, `Rout out 0 75`, `.net I(Rout) V1`),
+`net/net_isrc_1port` (`I1 0 in`, `.net I1`), `net/net_vnode_rinrout` (`.net V(out) V1 Rin=50 Rout=50`),
+`net/net_bjt_amp` (CE amplifier).
+
+| Question | Answer |
+|---|---|
+| Vector names and order | `S11 S21 S12 S22 Z11 Z21 Z12 Z22 Y11 Y21 Y12 Y22 H11 H21 H12 H22 Zout Yout Zin Yin`, each as `<name>(<source>)` (e.g. `S11(V1)`), before the normal `.ac` vectors. A 1-port has only `S11 Zin Yin`. |
+| `.raw` types | S: `S-parameter`; Z, Zin, Zout, H11: `impedance`; Y, Yin, Yout, H22: `conductance`; H21, H12: `H-parameter`. |
+| What the network excludes | The input source with its Rser (Z11 = 10 − j159 for R1 + C1 with port 2 open) and the output resistor when the port is `I(Rout)` (Z22 = Rser(L1) + jωL1 + 1/jωC1). With `V(out)` nothing is removed (R4 stays in Z22). |
+| Port polarity | V source: n+ is the + terminal. I source: the node it pushes current into (n−) is + (`I1 0 in` gives Zin = V(in)/1). Output resistor: its n+. |
+| S-parameter definition | Power waves on real references: S = R^−½ (Z − R)(Z + R)^−1 R^½ with R = diag(Rin, Rout). Matches to 1e−15. |
+| Zin / Zout | Input impedance with port 2 terminated in Rout; output impedance with port 1 terminated in Rin. |
+| H | H11 = 1/Y11, H12 = −Y12/Y11, H21 = Y21/Y11, H22 = det Y / Y11. |
+
+### `.wave` (dot-commands.md §3.4)
+
+Circuits `output/wave_stereo`, `output/wave_bits`, `output/wave_tstart`, plus a stepped probe.
+
+| Question | Answer |
+|---|---|
+| Header | RIFF/WAVE, 16-byte PCM `fmt ` chunk (tag 1), container `ceil(bits/8)` bytes per sample, `bits` as given; no pad byte after an odd-sized `data` chunk. |
+| Sample times | From Tstart in steps of 1/rate; the time is accumulated (`t += 1/rate`) and a sample is written while `Tstart + t <= Tstop`. `.tran 1m` at 10 kHz gives 10 samples (the 11th time is 1.0000000000000002 ms); Tstart = 0.5 ms gives 6. |
+| Interpolation | Linear between the computed time points (checked with dTmax = 0.25 ms on a 1 kHz sine). |
+| Scaling and clipping | Clipped to ±1. 1 byte: unsigned `128 + round(127 v)`. 2 bytes: `round(32767 v)`. 4 bytes: `round((2^31−1) v)`. 3 bytes: the 4-byte value shifted right by 8 (−1 gives 0x800000). Bits below the requested depth are cleared (12-bit = 16-bit value & 0xFFF0; 1-bit = 0x00 or 0x80). |
+| Traces | `V(node)` and device currents (`I(R1)`, `Ib(Q1)`). `V(a,b)` is a syntax error. |
+| `.step` | One file; it holds the last step. |
+
+### `.noise` generators (dot-commands.md §1.3)
+
+Circuits `analysis/noise_misc`, `noise_order`, `noise_behavioral`, `noise_bsrc_rpar`, `noise_diode_bias`,
+`noise_diode_n2`.
+
+| Question | Answer |
+|---|---|
+| Vector order | By device type B, Q, M, C, W, D, L, J, R, S, V, then netlist order (subcircuit devices are flattened in place, `v(x1:D1)`). A semiconductor's mechanisms precede its total. |
+| `gain` type | `gain` for a V-source input; `impedance` for an I-source input (with `i(inoise)`). |
+| V source | `Rser` is a noisy resistor (`v(V1)`), also for the `.noise` input source itself. |
+| Inductor | Explicit `Rser` and `Rpar` are noisy (`v(L1)`); the implicit 1 mΩ Rser is not (no vector at all). |
+| B source | `R=` contributes only the thermal noise of gmin (4kT·gmin, *not* of R), plus Rpar. `I=` with Rpar: Rpar noise. `I=`/`V=` without Rpar and E/F/G/H: no vector. `V=` with Rpar is an error: "Parallel resistance is only allowed for behavioral current sources, not voltage sources." |
+| Diode shot noise | `2q·|Id + gmin·Vd + 2·Is/N| + 4kT·gmin` (Id excludes gmin). It is 4kT(gd + gmin) at zero bias and 2qId in forward bias. Fitted on bias sweeps from −1 V to forward, N = 1, 1.5, 2, gmin = 1e-12 and 1e-18, to 1e-5. |
+| Idealized diode (Ron/Roff) | `rs` is the thermal noise of the present segment's resistance (Ron when conducting); `sid` is 2q|I|. |
+| Stepped single-frequency sweep | With `.step` and a one-point `.ac`/`.noise` sweep, the innermost step parameter replaces `frequency` as the axis (type `param`), like a stepped `.op`. |
+| Stepped `.noise ... list f1 f2` | LTspice drops the second frequency of the first step (5 points for 3 steps × 2); not reproduced. |
+
+### `.fra` and `@`/`&` devices (dot-commands.md §1.7, elements.md §24)
+
+Circuits `fra/fra_loop`, `fra_zm`, `fra_multitone`, `fra_two`, `fra_tstop`, `fra_margin`, `fra_buck`, plus ~25
+probes (frequency lists, `oct`, `fcoarse`, `tavgmin`, `delay`, `nmax`, `pp*`, `intnode`, `refnode`).
+
+| Question | Answer |
+|---|---|
+| Frequencies | `fstart·2^(k/oct)` below `fend`, plus `fend`; below `fcoarse` only whole octaves; `flist` values are added (duplicates kept, analysed twice). Default `oct` 4, `tsettle` 10/fend, `pp0` 1 m. |
+| Groups | Grouped from the lowest frequency: a base plus the next integer multiples, `nmax(f)` tones at most; run from the highest base down. Log line per group: `FRA @1 - Simultaneous frequencies [1000, 2000, 4000] Hz applied from time 0.00026625 to 0.00138625 sec`. |
+| Group length | `ramp + tsettle + N·T_base + 0.08·T_top` (N whole base periods ≥ `tavgmin`); the first group has a `sin(π/2·t/Tr)` amplitude ramp, `Tr = min(T_top/4, tsettle)`. `delay` shifts the start; a finished analyzer's stimulus drops to 0. |
+| Stimulus | Gain mode: `V(in) − V(out) = Σ a_i sin(w_i(t − o))`, Rpar 1 mΩ. `zm`: current into `in`, Rpar 1 TΩ. Several tones are scaled so the peak of the sum is the base tone's amplitude. Outside `.fra` (e.g. `.tran`) it is 0 and `I(@1)` is still saved. |
+| Time steps | `Tstop` = end of the last group (or `Tstop=`); max step `min(Tstop/1024, 0.01/f_top)`; group boundaries restart like breakpoints. |
+| Measurement | `gain = V(in,ref)/V(out,ref)` (ref = `refnode`, else ground), `impedance = V(in)/I`; Fourier integral over the last N base periods (matches LTspice to < 1 % on our circuits). The first group is not reproduced: LTspice's value there is neither the steady-state answer nor a plain DFT of any window we tried; we use the window after `tsettle` with its mean removed (within ~1–11 % of LTspice). |
+| Result file | `<name>.fra_<inst>.raw` (`@loop` → `fra_loop`), plot `Frequency Response Analysis`, complex, ascending frequency: `gain_1` (`impedance_1`), `V(stimulus_1)` = pp (`I(stimulus_1)`), `gain_1_<intnode>` = V(intnode)/V(out), `probe_<n>` = V(p+,p−)/V(r+,r−). A probe whose name matches no analyzer is attached anyway. |
+| Margins | `FRA Instance @1: F(0dB) = 3.519 kHz, Phase Margin = 132.2 degrees, Gain Margin not found (phase does not cross 0 degrees).` (log-frequency interpolation; `inf Megahertz`/`inf` when not found). Also in the `.db` as `PhaseMargin_1`/`GainMargin_1` (value, AT). Analyzers with probes and `zm` analyzers print no margins. |
+| `Tstop` too early | `FRA Instance @1: Insufficient number of time points for 2000 Hz; skipping analysis of this frequency.`; the result file holds the finished frequencies. |
+| Errors | No `@` device: `.FRA requires at least one enabled fra device.` `.fra steady` / `nodiscard` / `step` / positional numbers: syntax error. |
+| Not reproduced | The stimulus phase after a group change: LTspice is close to phase-continuous but differs by up to 1/100 cycle (rule not found). The gain-margin frequency: LTspice does not interpolate the 0° crossing linearly (`fra_buck`: 19.6 dB at 3.754 kHz where linear interpolation gives 17.4 dB at 3.518 kHz). |
+
+### `.tran steady` / `step` (dot-commands.md §1.6)
+
+Circuits in `/tmp` probes (plain RC/Rload, `I1 ... step(1, 2)`).
+
+| Question | Answer |
+|---|---|
+| `steady` without an SMPS steady-state detector (an OTA with `EAclk`) | Nothing is simulated (0 iterations, empty `.raw`); the log ends with `Don't know how to detect this circuit's steady state.` Same with `nodiscard`, and with `step` when a stepped load exists. |
+| `step` without a stepped load | `Step load response simulation requested without defining a stepped load in circuit.` |
+| `step(...)` on a current source without `.tran ... step` | Ignored; the source keeps its DC value. |
+| Detector present (OTA with `EAclk`) | The log gets `Steady state detection information:`. On detection: `Continuous switching mode steady state detected at time 0.00030000999999999997s. 10/10 clock cycles processed.`, `Time span: ...s`, `Switching frequency: ...Hz`; the run stops `ststclocks` cycles later and (without `nodiscard`) the `.raw` keeps only those cycles, times rebased to 0. A `linear` OTA never detects. The detection criterion is not reproduced (it is scale-invariant, independent of `Iout`, shifts with `ststclocks`, `sstol` and the loop time constant); we run to Tstop. |
+
+### `.options` echo in the log
+
+Probe circuits with each option set.
+
+| Question | Answer |
+|---|---|
+| Echoed values | After `method = ...`, options that differ from their defaults print as `gmin = 2e-12`, `abstol`, `reltol`, `chgtol`, `trtol` (default 2), `volttol` (= vntol), `sstol`, `MinDeltaGmin`, then `noOpIter = true`, `bypass = true`. |
+| `threads=N` | `Maximum thread count: N`. |
+| `trapdamp` > 0.1 | `Limiting TrapDamp to .1` three times with no newline, before `solver = Normal`. |
+| `noopiter` | `Direct Newton iteration for .op point skipped.` and `Starting Gmin stepping` precede the gmin-stepping line. |
+| Trivial OP | All sources zero: `.OP point found by inspection.` twice for .op/.tran/.ac/.fra (per step in stepped runs), once for a .dc. A stepped .dc lists its `.step` lines after that, without blank lines. |
+| Accepted, no visible effect | Every option in crates/tspice-netlist/params.json parses (each one confirmed by an oracle run); `loginternals`/`logtiming` add LTspice's internal statistics block (not reproduced). |

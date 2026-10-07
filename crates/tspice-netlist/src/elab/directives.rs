@@ -265,12 +265,21 @@ pub(crate) fn analyses(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
                 let mut uic = false;
                 let mut startup = false;
                 let mut steady = false;
+                let mut save_file: Option<Option<String>> = None;
+                let mut save_time = None;
                 for f in flags {
                     match f.as_str() {
                         "uic" => uic = true,
                         "startup" => startup = true,
                         "steady" => steady = true,
-                        "nodiscard" | "step" | "convreport" | "loadstate" | "savestate" => {
+                        "loadstate" => {
+                            b.c.loadstate = Some(StateLoad {
+                                file: None,
+                                reset: false,
+                            })
+                        }
+                        "savestate" => save_file = Some(None),
+                        "nodiscard" | "step" | "convreport" => {
                             b.c.options.other.insert(format!("tran_{f}"), "1".into());
                         }
                         _ => b.error(
@@ -281,7 +290,34 @@ pub(crate) fn analyses(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
                     }
                 }
                 for (k, v) in named {
-                    b.c.options.other.insert(format!("tran_{k}"), arg_text(v));
+                    match k.as_str() {
+                        // state file names must be quoted (oracle: "Expected
+                        // quoted string here.")
+                        "loadstate" | "savestate" => {
+                            let ArgKind::Str(f) = &v.kind else {
+                                b.error(DiagCode::Syntax, "Expected quoted string here.", v.span);
+                                continue;
+                            };
+                            if k == "loadstate" {
+                                b.c.loadstate = Some(StateLoad {
+                                    file: Some(f.clone()),
+                                    reset: false,
+                                });
+                            } else {
+                                save_file = Some(Some(f.clone()));
+                            }
+                        }
+                        "savestatetime" => save_time = frame.num(v).ok(),
+                        _ => {
+                            b.c.options.other.insert(format!("tran_{k}"), arg_text(v));
+                        }
+                    }
+                }
+                if let Some(file) = save_file {
+                    b.c.savestates.push(StateSave {
+                        file,
+                        time: save_time,
+                    });
                 }
                 b.tstop = Some(tstop);
                 Some(Analysis::Tran {
@@ -337,14 +373,102 @@ pub(crate) fn analyses(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
                     input_source: fold(source),
                 })
             }
-            AnalysisStmt::Fra { .. } => {
-                b.warn(
-                    DiagCode::Unsupported,
-                    ".fra is not supported yet (ignored)",
-                    s.span,
-                );
-                None
-            }
+            AnalysisStmt::Fra { args } => (|| {
+                // `.fra [Tstart=] [dTmax=] [Tstep=] [Tstop=] [uic] [startup]
+                // [convreport] [loadstate[=f]] [savestate[=f]] [savestatetime=t]`;
+                // anything else (`steady`, `step`, `nodiscard`, positional
+                // numbers) is a syntax error (oracle).
+                let (mut tstep, mut tstop, mut tstart, mut tmax) = (0.0, None, 0.0, None);
+                let (mut uic, mut startup) = (false, false);
+                let mut save_file: Option<Option<String>> = None;
+                let mut save_time = None;
+                for a in args {
+                    match &a.kind {
+                        ArgKind::Word(w) => match fold(w).as_str() {
+                            "uic" => uic = true,
+                            "startup" => startup = true,
+                            "convreport" => {
+                                b.c.options
+                                    .other
+                                    .insert("tran_convreport".into(), "1".into());
+                            }
+                            "loadstate" => {
+                                b.c.loadstate = Some(StateLoad {
+                                    file: None,
+                                    reset: false,
+                                })
+                            }
+                            "savestate" => save_file = Some(None),
+                            _ => {
+                                b.error(DiagCode::Syntax, "syntax error", a.span);
+                                return None;
+                            }
+                        },
+                        ArgKind::Assign { key, value } => {
+                            let k = fold(key);
+                            match k.as_str() {
+                                "loadstate" | "savestate" => {
+                                    let ArgKind::Str(f) = &value.kind else {
+                                        b.error(
+                                            DiagCode::Syntax,
+                                            "Expected quoted string here.",
+                                            value.span,
+                                        );
+                                        return None;
+                                    };
+                                    if k == "loadstate" {
+                                        b.c.loadstate = Some(StateLoad {
+                                            file: Some(f.clone()),
+                                            reset: false,
+                                        });
+                                    } else {
+                                        save_file = Some(Some(f.clone()));
+                                    }
+                                }
+                                "tstart" | "dtmax" | "tmaxstep" | "tstep" | "dtstep" | "tstop"
+                                | "savestatetime" => {
+                                    let Ok(x) = frame.num(value) else {
+                                        b.error(DiagCode::BadValue, "Bad value", value.span);
+                                        return None;
+                                    };
+                                    match k.as_str() {
+                                        "tstart" => tstart = x,
+                                        "dtmax" | "tmaxstep" => tmax = Some(x),
+                                        "tstep" | "dtstep" => tstep = x,
+                                        "tstop" => tstop = Some(x),
+                                        _ => save_time = Some(x),
+                                    }
+                                }
+                                _ => {
+                                    b.error(DiagCode::Syntax, "syntax error", a.span);
+                                    return None;
+                                }
+                            }
+                        }
+                        _ => {
+                            b.error(DiagCode::Syntax, "syntax error", a.span);
+                            return None;
+                        }
+                    }
+                }
+                if let Some(file) = save_file {
+                    b.c.savestates.push(StateSave {
+                        file,
+                        time: save_time,
+                    });
+                }
+                if let Some(t) = tstop {
+                    b.tstop = Some(t);
+                }
+                Some(Analysis::Fra {
+                    tstep,
+                    tstop,
+                    tstart,
+                    tmaxstep: tmax,
+                    uic,
+                    startup,
+                })
+            })(),
         };
         if let Some(an) = an {
             b.c.analyses.push(an);
@@ -416,11 +540,18 @@ pub(crate) fn outputs(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
                                 b.c.nodesets.push((id, v));
                             }
                         }
-                        IcTarget::Voltage(_, Some(_)) => b.warn(
-                            DiagCode::Unsupported,
-                            "Differential V(a,b) initial conditions are not supported (ignored)",
-                            it.span,
-                        ),
+                        IcTarget::Voltage(n, Some(r)) => {
+                            let (a, r) = (top_node(b, n), top_node(b, r));
+                            if is_ic {
+                                b.c.ics.push(InitialCondition::NodeVoltageDiff(a, r, v));
+                            } else {
+                                b.warn(
+                                    DiagCode::Unsupported,
+                                    "Differential V(a,b) .nodeset is not supported (ignored)",
+                                    it.span,
+                                );
+                            }
+                        }
                         IcTarget::Current(l) if is_ic => {
                             b.c.ics.push(InitialCondition::InductorCurrent(fold(l), v))
                         }
@@ -440,9 +571,154 @@ pub(crate) fn outputs(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
                 span: s.span,
             }),
             StmtKind::Four(args) => four(b, frame, args, s.span),
+            StmtKind::Other { name, args } if name == "net" => net(b, frame, args, s.span),
+            StmtKind::Other { name, args } if name == "wave" => wave(b, frame, args, s.span),
+            StmtKind::Other { name, args } if name == "savestate" || name == "loadstate" => {
+                state_directive(b, frame, name == "savestate", args)
+            }
             _ => {}
         }
     }
+}
+
+/// `.net [V(out[,ref])|I(Rout)] <Vin|Iin> [Rin=<val>] [Rout=<val>]`.
+fn net(b: &mut Builder, frame: &Frame, args: &[Arg], span: Span) {
+    let mut output = None;
+    let mut input = None;
+    let mut rin = None;
+    let mut rout = None;
+    for a in args {
+        if let Some((k, v)) = a.assign() {
+            let Ok(x) = frame.num(v) else { return };
+            match k {
+                "rin" => rin = Some(x),
+                "rout" => rout = Some(x),
+                _ => {
+                    b.error(
+                        DiagCode::Syntax,
+                        format!("Unknown .net parameter `{k}`"),
+                        a.span,
+                    );
+                    return;
+                }
+            }
+        } else if let Some(o) = crate::parser::output_spec(a) {
+            if output.is_some() || input.is_some() {
+                b.error(DiagCode::Syntax, "Unexpected .net output port", a.span);
+                return;
+            }
+            output = Some(output_nodes(b, &o));
+        } else if let Some(w) = a.word_folded() {
+            if input.is_some() {
+                b.error(DiagCode::Syntax, "Expected end of line here.", a.span);
+                return;
+            }
+            input = Some(w);
+        } else {
+            b.error(DiagCode::Syntax, "Unexpected .net argument", a.span);
+            return;
+        }
+    }
+    let Some(input_source) = input else {
+        b.error(
+            DiagCode::Syntax,
+            ".net [V(out[,ref])|I(Rout)] <Vin|Iin> [Rin=<val>] [Rout=<val>]",
+            span,
+        );
+        return;
+    };
+    b.c.net = Some(NetSpec {
+        output,
+        input_source,
+        rin,
+        rout,
+    });
+}
+
+/// `.savestate [<file>] [time=<t>]` / `.loadstate [<file>] [reset]`.
+fn state_directive(b: &mut Builder, frame: &Frame, save: bool, args: &[Arg]) {
+    let mut file = None;
+    let mut time = None;
+    let mut reset = false;
+    for a in args {
+        match &a.kind {
+            ArgKind::Str(s) if file.is_none() => file = Some(s.clone()),
+            ArgKind::Word(w) if !save && w.eq_ignore_ascii_case("reset") => reset = true,
+            // unquoted names are accepted (LTspice's help asks for quotes)
+            ArgKind::Word(_) if file.is_none() => {
+                file = Some(b.sources.snippet(a.span).to_string())
+            }
+            ArgKind::Assign { key, value } if save && key == "time" => {
+                time = frame.num(value).ok();
+            }
+            _ => {
+                b.error(DiagCode::Syntax, "Expected end of line here.", a.span);
+                return;
+            }
+        }
+    }
+    if save {
+        b.c.savestates.push(StateSave { file, time });
+    } else {
+        b.c.loadstate = Some(StateLoad { file, reset });
+    }
+}
+
+/// `.wave <file.wav>|<string expression> <Nbits> <SampleRate> <trace> ...`.
+fn wave(b: &mut Builder, frame: &Frame, args: &[Arg], span: Span) {
+    if args.len() < 4 {
+        b.error(
+            DiagCode::Syntax,
+            ".wave <filename.wav> <Nbits> <SampleRate> V(out) [V(out2) ...]",
+            span,
+        );
+        return;
+    }
+    let file = match &args[0].kind {
+        ArgKind::Str(s) => s.clone(),
+        ArgKind::Word(_) => b.sources.snippet(args[0].span).to_string(),
+        _ => match frame.text(&args[0]) {
+            Ok(t) => t,
+            Err(()) => return,
+        },
+    };
+    let (Ok(bits), Ok(rate)) = (frame.num(&args[1]), frame.num(&args[2])) else {
+        return;
+    };
+    if !(1.0..=32.0).contains(&bits) {
+        b.error(
+            DiagCode::BadValue,
+            ".wave: the number of bits must be 1 to 32",
+            args[1].span,
+        );
+        return;
+    }
+    if !(1.0..=4294967295.0).contains(&rate) {
+        b.error(
+            DiagCode::BadValue,
+            ".wave: the sample rate must be 1 to 4294967295",
+            args[2].span,
+        );
+        return;
+    }
+    // Only single-node voltages and device currents (`V(a,b)` is a syntax
+    // error in LTspice).
+    let mut traces = Vec::new();
+    for a in &args[3..] {
+        let ok = matches!(&a.kind, ArgKind::Call { name, args }
+            if (name == "v" || name.starts_with('i')) && args.len() == 1);
+        if !ok {
+            b.error(DiagCode::Syntax, "Syntax error.", a.span);
+            return;
+        }
+        traces.push(b.sources.snippet(a.span).to_string());
+    }
+    b.c.waves.push(WaveSpec {
+        file,
+        bits: bits as u32,
+        sample_rate: rate,
+        traces,
+    });
 }
 
 fn four(b: &mut Builder, frame: &Frame, args: &[Arg], span: Span) {

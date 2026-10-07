@@ -1,0 +1,11 @@
+* .savestate time=: the save time is a hard breakpoint (default <name>.state)
+* tspice: tier=tolerance
+V1 in 0 PULSE(0 1 0 1u 1u 0.5m 1m)
+R1 in out 1k
+C1 out 0 1u
+L1 out x 10m
+R2 x 0 100
+.tran 0 2.3m 0 5u
+.savestate time=1.25m
+.options numdgt=16 plotwinsize=0
+.end

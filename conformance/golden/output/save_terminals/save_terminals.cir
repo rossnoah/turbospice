@@ -1,0 +1,21 @@
+* .save: I(Q1) expands to every terminal current; V(x1:*) reaches into a subcircuit
+* tspice: tier=tolerance
+V1 in 0 5
+R1 in b 100k
+Q1 c b 0 QN
+RC in c 1k
+M1 in g d 0 NM
+Vg g 0 3
+Rd d 0 1k
+X1 c y sub
+.subckt sub p q
+R1 p n1 1k
+R2 n1 q 1k
+C1 q 0 1n
+.ends
+.model QN NPN(Bf=100)
+.model NM NMOS(Vto=1 Kp=1m)
+.save I(Q1) Id(M1) V(x1:*) V(in)
+.tran 0 1u
+.options numdgt=16 plotwinsize=0
+.end

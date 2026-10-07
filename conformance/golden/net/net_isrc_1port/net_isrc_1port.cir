@@ -1,0 +1,10 @@
+* .net one-port, current source input
+* tspice: tier=tolerance
+I1 0 in AC 1
+R1 in mid 10
+C1 mid 0 1n
+R2 mid 0 100
+.ac dec 2 1Meg 100Meg
+.net I1
+.options numdgt=16 plotwinsize=0
+.end

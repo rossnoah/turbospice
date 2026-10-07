@@ -30,6 +30,12 @@ pub struct Limits {
     pub maxerr: f64,
     /// Edge timing tolerance as a fraction of the axis span.
     pub edge_tol: f64,
+    /// `.fra` results: relative complex error per frequency.
+    #[serde(default)]
+    pub fra_tol: f64,
+    /// `.fra` results at the highest frequency (the first, ramped group).
+    #[serde(default)]
+    pub fra_first_tol: f64,
 }
 
 impl Limits {
@@ -41,6 +47,8 @@ impl Limits {
                 nrms: 1e-9,
                 maxerr: 1e-8,
                 edge_tol: 1e-9,
+                fra_tol: 1e-9,
+                fra_first_tol: 1e-9,
             },
             Tier::Tolerance | Tier::KnownDiff => Limits {
                 reltol: 1e-3,
@@ -48,6 +56,8 @@ impl Limits {
                 nrms: 5e-3,
                 maxerr: 5e-2,
                 edge_tol: 1e-4,
+                fra_tol: 2e-2,
+                fra_first_tol: 1.5e-1,
             },
         }
     }
@@ -128,6 +138,10 @@ impl CaseMeta {
                 "nrms" => m.limits.nrms = num(v).unwrap_or(m.limits.nrms),
                 "maxerr" => m.limits.maxerr = num(v).unwrap_or(m.limits.maxerr),
                 "edge_tol" => m.limits.edge_tol = num(v).unwrap_or(m.limits.edge_tol),
+                "fra_tol" => m.limits.fra_tol = num(v).unwrap_or(m.limits.fra_tol),
+                "fra_first_tol" => {
+                    m.limits.fra_first_tol = num(v).unwrap_or(m.limits.fra_first_tol)
+                }
                 "edge_level" => m.edge_level = Some(num(v).unwrap_or(f64::NAN)),
                 "edge_signals" => m.edge_signals = list(v),
                 "signals" => m.signals = list(v),
@@ -186,7 +200,29 @@ impl Case {
             main: read(self.golden_file("raw"))?,
             op: read(self.golden_file("op.raw"))?,
             log,
+            files: self.golden_extra_files(),
         })
+    }
+
+    /// Golden outputs besides `.raw`/`.op.raw`/`.log`/`.db`/`.cir`
+    /// (`<stem>*.wav`, `<stem>.fra_*.raw`, ...).
+    pub fn golden_extra_files(&self) -> Vec<PathBuf> {
+        let stem = self.stem();
+        let main = ["raw", "op.raw", "log", "db", "cir"].map(|e| format!("{stem}.{e}"));
+        let mut v: Vec<PathBuf> = std::fs::read_dir(&self.golden_dir)
+            .map(|rd| {
+                rd.flatten()
+                    .map(|e| e.path())
+                    .filter(|p| {
+                        p.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
+                            n.starts_with(&format!("{stem}.")) && !main.iter().any(|m| m == n)
+                        })
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        v.sort();
+        v
     }
 
     pub fn golden_db(&self) -> Option<PathBuf> {

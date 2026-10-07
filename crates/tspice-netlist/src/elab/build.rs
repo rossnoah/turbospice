@@ -401,9 +401,20 @@ impl<'s> Builder<'s> {
             }
         }
         for ic in self.c.ics.iter_mut() {
-            if let InitialCondition::NodeVoltage(id, _) = ic {
-                *id = map(*id);
+            match ic {
+                InitialCondition::NodeVoltage(id, _) => *id = map(*id),
+                InitialCondition::NodeVoltageDiff(a, b, _) => {
+                    *a = map(*a);
+                    *b = map(*b);
+                }
+                InitialCondition::InductorCurrent(..) => {}
             }
+        }
+        if let Some(net) = self.c.net.as_mut()
+            && let Some(OutputVar::Voltage(p, m)) = net.output.as_mut()
+        {
+            *p = map(*p);
+            *m = map(*m);
         }
         for (id, _) in self.c.nodesets.iter_mut() {
             *id = map(*id);

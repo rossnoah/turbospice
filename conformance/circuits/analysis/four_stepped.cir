@@ -1,0 +1,12 @@
+* .four: stepped log layout, current trace, Nperiods=-1 with Tstart
+* tspice: tier=tolerance
+V1 in 0 SINE(0 {a} 1k)
+R1 in out 1k
+D1 out 0 DC
+.model DC D(Is=1e-12 N=1.8)
+.step param a list 1 2
+.tran 0 3m 1m 2u
+.four 1k I(R1)
+.four 1k 3 -1 V(out)
+.options numdgt=16 plotwinsize=0
+.end

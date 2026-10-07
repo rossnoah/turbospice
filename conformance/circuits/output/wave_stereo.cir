@@ -1,0 +1,10 @@
+* .wave: two channels, 16 bit, clipping beyond full scale
+* tspice: tier=tolerance
+V1 a 0 PWL(0 -1.5 1m 1.5)
+R1 a 0 1k
+V2 b 0 SIN(0 0.5 1k)
+R2 b 0 1k
+.tran 0 1m 0 1u
+.wave wave_stereo.wav 16 10k V(a) V(b)
+.options numdgt=16 plotwinsize=0
+.end

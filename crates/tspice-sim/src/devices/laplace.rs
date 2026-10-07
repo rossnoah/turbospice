@@ -395,6 +395,34 @@ impl DeviceGroup for LaplaceGroup {
     fn kind(&self) -> &'static str {
         "Laplace"
     }
+    fn save_extra(&self) -> Vec<f64> {
+        // per device: last output, history length, then (t, u) pairs
+        let mut v = Vec::new();
+        for d in &self.devs {
+            v.push(d.last_y);
+            v.push(d.hist.len() as f64);
+            for h in &d.hist {
+                v.extend_from_slice(&[h.0, h.1]);
+            }
+        }
+        v
+    }
+    fn load_extra(&mut self, data: &[f64]) {
+        let mut k = 0;
+        for d in &mut self.devs {
+            let (Some(&y), Some(&n)) = (data.get(k), data.get(k + 1)) else {
+                return;
+            };
+            k += 2;
+            d.last_y = y;
+            d.hist.clear();
+            for _ in 0..n as usize {
+                let Some(r) = data.get(k..k + 2) else { return };
+                d.hist.push((r[0], r[1]));
+                k += 2;
+            }
+        }
+    }
     fn len(&self) -> usize {
         self.devs.len()
     }

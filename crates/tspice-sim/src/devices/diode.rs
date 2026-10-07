@@ -428,13 +428,29 @@ impl DeviceGroup for DiodeGroup {
                     psd,
                 })
             };
+            if d.mp.ideal.is_some() {
+                // idealized diode: `rs` is the thermal noise of the present
+                // region's resistance (Ron/Roff/Rrev), `sid` plain shot noise
+                let vd = c.x[d.ai] - c.x[d.k];
+                let (_, g) = d.dc(vd, 0.0);
+                push("rs", d.ai, d.k, c.thermal(g));
+                push("sid", d.ai, d.k, c.shot(id));
+                push("fid", d.ai, d.k, c.flicker(d.mp.kf, d.mp.af, id));
+                continue;
+            }
             push(
                 "rs",
                 d.a,
                 d.ai,
                 if d.ai != d.a { c.thermal(d.grs) } else { 0.0 },
             );
-            push("sid", d.ai, d.k, c.shot(id));
+            // Shot noise of both junction current components plus the gmin
+            // shunt (oracle, bias sweeps with N = 1, 1.5, 2):
+            //   2q |Id + gmin*Vd + 2 Is/N| + 4kT gmin
+            // which is 4kT (gd + gmin) at zero bias and 2q Id when forward.
+            let i0 = 2.0 * d.is / d.mp.n;
+            let gmin = c.p.gmin;
+            push("sid", d.ai, d.k, c.shot(id + i0) + c.thermal(gmin));
             push("fid", d.ai, d.k, c.flicker(d.mp.kf, d.mp.af, id));
         }
     }

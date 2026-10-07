@@ -1,0 +1,17 @@
+* .fra: loop gain of an averaged voltage-mode buck with an integrating error amplifier (own fixture)
+* tspice: tier=tolerance reltol=0.15 nrms=0.05 maxerr=0.3 reason="gain margin: LTspice interpolates the 0-degree crossing differently (19.6 vs 17 dB)"
+Vin in 0 12
+B1 sw 0 V=V(in)*limit(V(comp), 0, 0.95)
+L1 sw out 22u Rser=10m
+C1 out 0 100u Rser=30m
+Rload out 0 2
+@1 out x fstart=100 fend=8k oct=2 tsettle=1m
+R1 x fb 10k
+R2 fb 0 10k
+Vref ref 0 2.5
+E1 comp 0 ea 0 1
+G1 0 ea ref fb 100u
+Cc ea 0 470n
+.fra
+.options numdgt=16 plotwinsize=0
+.end

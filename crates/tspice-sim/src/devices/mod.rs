@@ -30,6 +30,7 @@ pub mod behavioral;
 pub mod bjt;
 pub mod controlled;
 pub mod diode;
+pub mod fra;
 pub mod ichold;
 pub mod jfet;
 pub mod junction;
@@ -100,6 +101,11 @@ pub trait DeviceGroup: Send {
         f64::INFINITY
     }
 
+    /// Time-dependent cap on the step taken from `t` (`.fra` stimulus).
+    fn max_step_at(&self, _t: f64) -> f64 {
+        f64::INFINITY
+    }
+
     /// Smallest waveform feature / max step hints: (min_feature, max_step).
     fn time_hints(&self) -> (f64, f64) {
         (f64::INFINITY, f64::INFINITY)
@@ -135,6 +141,16 @@ pub trait DeviceGroup: Send {
 
     /// Re-evaluate temperature-dependent parameters.
     fn set_temp(&mut self, _temp: f64, _p: &crate::ctx::SimParams) {}
+
+    /// Transient state kept outside [`States`] (delay histories, digital
+    /// levels), flattened for `.savestate`. Most devices keep everything in
+    /// `States` and have nothing to add.
+    fn save_extra(&self) -> Vec<f64> {
+        Vec::new()
+    }
+
+    /// Restore what [`save_extra`](Self::save_extra) produced (`.loadstate`).
+    fn load_extra(&mut self, _data: &[f64]) {}
 
     /// Number of instances.
     fn len(&self) -> usize;

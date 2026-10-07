@@ -194,14 +194,33 @@ pub fn fourier(
     nharm: usize,
     nperiods: Option<f64>,
 ) -> Option<Fourier> {
+    fourier_from(t, y, trace, f0, nharm, nperiods, t.first().copied()?)
+}
+
+/// [`fourier`] for a transient whose simulation started at `t_origin`
+/// (time 0) while the data start later (`.tran` Tstart). LTspice's
+/// `Nperiods=-1` then counts periods from `t_origin` and normalizes the
+/// harmonics by that whole span although only the saved data is integrated
+/// (oracle, analysis/four_stepped: `N-Period=3.00` for 2 ms of data from
+/// Tstart=1m to 3m, amplitudes x2/3); the DC component is the data mean.
+pub fn fourier_from(
+    t: &[f64],
+    y: &[f64],
+    trace: &str,
+    f0: f64,
+    nharm: usize,
+    nperiods: Option<f64>,
+    t_origin: f64,
+) -> Option<Fourier> {
     if t.len() < 2 || f0 <= 0.0 {
         return None;
     }
     let tend = t[t.len() - 1];
     let period = 1.0 / f0;
+    let origin = t_origin.min(t[0]);
     let (periods, explicit) = match nperiods {
         Some(p) if p > 0.0 => (p, false),
-        Some(_) => ((tend - t[0]) / period, true),
+        Some(_) => ((tend - origin) / period, true),
         None => (1.0, false),
     };
     let span = periods * period;
@@ -212,6 +231,8 @@ pub fn fourier(
     // midpoint rule on the piecewise-linear waveform
     let ys = resample(t, y, &grid);
     let dc = ys.iter().sum::<f64>() / n as f64;
+    // periods requested beyond the data (see `fourier_from`)
+    let scale = if span > 0.0 { (tend - t0) / span } else { 1.0 };
     let mut harmonics = Vec::with_capacity(nharm);
     for k in 1..=nharm {
         let w = 2.0 * PI * k as f64 * f0;
@@ -220,8 +241,8 @@ pub fn fourier(
             a += yi * (w * ti).cos();
             b += yi * (w * ti).sin();
         }
-        a *= 2.0 / n as f64;
-        b *= 2.0 / n as f64;
+        a *= 2.0 / n as f64 * scale;
+        b *= 2.0 / n as f64 * scale;
         harmonics.push(((a * a + b * b).sqrt(), b.atan2(a).to_degrees()));
     }
     let a1 = harmonics.first().map_or(0.0, |h| h.0);
@@ -249,7 +270,13 @@ pub fn fourier(
 impl Fourier {
     /// The block LTspice writes to the `.log` (LF line ends, `°` as U+00B0).
     pub fn log_text(&self) -> String {
-        let mut s = format!("Fourier components of {}\n", self.trace);
+        format!("Fourier components of {}\n{}", self.trace, self.log_body())
+    }
+
+    /// The block after the `Fourier components of` line (LTspice prints
+    /// that line once per trace and then one `step k` block per step).
+    pub fn log_body(&self) -> String {
+        let mut s = String::new();
         if self.periods_from_data {
             s += &format!("N-Period={:.2}\n", self.periods);
         } else {
@@ -277,63 +304,64 @@ impl Fourier {
     }
 }
 
-/// Parse the `.four` blocks out of an LTspice log (for conformance comparisons).
+/// Parse the `.four` blocks out of an LTspice log (for conformance
+/// comparisons). Stepped runs print the `Fourier components of` line once,
+/// followed by `step k` blocks: each block is one result.
 pub fn parse_four_log(log: &str) -> Vec<Fourier> {
-    let mut out = Vec::new();
-    let lines: Vec<&str> = log.lines().collect();
-    let mut i = 0;
-    while i < lines.len() {
-        if let Some(trace) = lines[i].strip_prefix("Fourier components of ") {
-            let mut f = Fourier {
-                trace: trace.trim().to_string(),
+    let mut out: Vec<Fourier> = Vec::new();
+    let mut trace: Option<String> = None;
+    let mut cur: Option<Fourier> = None;
+    for line in log.lines() {
+        let l = line.trim_end();
+        if let Some(t) = l.strip_prefix("Fourier components of ") {
+            out.extend(cur.take());
+            trace = Some(t.trim().to_string());
+            continue;
+        }
+        let Some(tr) = &trace else { continue };
+        if let Some(v) = l.strip_prefix("N-Period=") {
+            out.extend(cur.take());
+            cur = Some(Fourier {
+                trace: tr.clone(),
                 fundamental: 0.0,
-                periods: 1.0,
-                periods_from_data: false,
+                periods: v.trim().parse().unwrap_or(1.0),
+                periods_from_data: v.contains('.'),
                 dc: 0.0,
                 harmonics: vec![],
                 partial_thd: 0.0,
                 total_thd: 0.0,
-            };
-            i += 1;
-            while i < lines.len() && !lines[i].starts_with("Fourier components of ") {
-                let l = lines[i].trim_end();
-                if let Some(v) = l.strip_prefix("N-Period=") {
-                    f.periods = v.trim().parse().unwrap_or(1.0);
-                    f.periods_from_data = v.contains('.');
-                } else if let Some(v) = l.strip_prefix("DC component:") {
-                    f.dc = v.trim().parse().unwrap_or(0.0);
-                } else if let Some(v) = l.strip_prefix("Partial Harmonic Distortion:") {
-                    f.partial_thd = v.trim().trim_end_matches('%').parse().unwrap_or(0.0);
-                } else if let Some(v) = l.strip_prefix("Total Harmonic Distortion:") {
-                    f.total_thd = v.trim().trim_end_matches('%').parse().unwrap_or(0.0);
-                    i += 1;
-                    break;
-                } else {
-                    let cols: Vec<&str> = l
-                        .split('\t')
-                        .map(|c| c.trim().trim_end_matches('\u{b0}'))
-                        .collect();
-                    if cols.len() >= 5
-                        && let (Ok(_k), Ok(freq), Ok(a), Ok(p)) = (
-                            cols[0].parse::<u32>(),
-                            cols[1].parse::<f64>(),
-                            cols[2].parse::<f64>(),
-                            cols[4].parse::<f64>(),
-                        )
-                    {
-                        if f.harmonics.is_empty() {
-                            f.fundamental = freq;
-                        }
-                        f.harmonics.push((a, p));
-                    }
-                }
-                i += 1;
-            }
-            out.push(f);
+            });
+            continue;
+        }
+        let Some(f) = cur.as_mut() else { continue };
+        if let Some(v) = l.strip_prefix("DC component:") {
+            f.dc = v.trim().parse().unwrap_or(0.0);
+        } else if let Some(v) = l.strip_prefix("Partial Harmonic Distortion:") {
+            f.partial_thd = v.trim().trim_end_matches('%').parse().unwrap_or(0.0);
+        } else if let Some(v) = l.strip_prefix("Total Harmonic Distortion:") {
+            f.total_thd = v.trim().trim_end_matches('%').parse().unwrap_or(0.0);
+            out.extend(cur.take());
         } else {
-            i += 1;
+            let cols: Vec<&str> = l
+                .split('\t')
+                .map(|c| c.trim().trim_end_matches('\u{b0}'))
+                .collect();
+            if cols.len() >= 5
+                && let (Ok(_k), Ok(freq), Ok(a), Ok(p)) = (
+                    cols[0].parse::<u32>(),
+                    cols[1].parse::<f64>(),
+                    cols[2].parse::<f64>(),
+                    cols[4].parse::<f64>(),
+                )
+            {
+                if f.harmonics.is_empty() {
+                    f.fundamental = freq;
+                }
+                f.harmonics.push((a, p));
+            }
         }
     }
+    out.extend(cur);
     out
 }
 
@@ -411,5 +439,36 @@ mod tests {
         let back = parse_four_log(&text);
         assert_eq!(back.len(), 1);
         assert!((back[0].harmonics[2].0 - 0.1).abs() < 1e-3);
+    }
+
+    #[test]
+    fn whole_range_counts_from_the_simulation_origin() {
+        // data from 1 ms to 3 ms; Nperiods=-1 spans 0..3 ms like LTspice
+        let t: Vec<f64> = (1000..=3000).map(|i| i as f64 * 1e-6).collect();
+        let y: Vec<f64> = t.iter().map(|t| (2.0 * PI * 1e3 * t).sin()).collect();
+        let f = fourier_from(&t, &y, "V(s)", 1e3, 3, Some(-1.0), 0.0).unwrap();
+        assert!((f.periods - 3.0).abs() < 1e-9 && f.periods_from_data);
+        assert!((f.harmonics[0].0 - 2.0 / 3.0).abs() < 1e-4);
+        let g = fourier(&t, &y, "V(s)", 1e3, 3, Some(-1.0)).unwrap();
+        assert!((g.periods - 2.0).abs() < 1e-9);
+        assert!((g.harmonics[0].0 - 1.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn stepped_four_log_blocks() {
+        let t: Vec<f64> = (0..=2000).map(|i| i as f64 * 1e-6).collect();
+        let y: Vec<f64> = t.iter().map(|t| (2.0 * PI * 1e3 * t).sin()).collect();
+        let f = fourier(&t, &y, "V(s)", 1e3, 3, None).unwrap();
+        let log = format!(
+            "Fourier components of V(s)\nstep 1\n{}step 2\n{}",
+            f.log_body(),
+            f.log_body()
+        );
+        let back = parse_four_log(&log);
+        assert_eq!(back.len(), 2);
+        assert!(
+            back.iter()
+                .all(|b| b.trace == "V(s)" && b.harmonics.len() == 3)
+        );
     }
 }

@@ -1,0 +1,11 @@
+* .noise: B-source Rpar, gmin option
+* tspice: tier=tolerance
+V1 in 0 0 AC 1
+R1 in a 1k
+B1 a 0 I=V(a)/2k Rpar=5k
+B2 a b V=V(a)*0.5
+R2 b out 1k
+B3 out 0 R=3k Rpar=10k
+.noise V(out) V1 dec 2 100 1Meg
+.options numdgt=16 plotwinsize=0 gmin=1e-9
+.end

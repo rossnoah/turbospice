@@ -305,6 +305,24 @@ impl DeviceGroup for ADevGroup {
     fn kind(&self) -> &'static str {
         "A"
     }
+    fn save_extra(&self) -> Vec<f64> {
+        // per device: last level, transition (flag, start, from, to, duration)
+        let mut v = Vec::with_capacity(self.devs.len() * 6);
+        for d in &self.devs {
+            v.push(d.last_l);
+            match d.tr {
+                Some((a, b, c, e)) => v.extend_from_slice(&[1.0, a, b, c, e]),
+                None => v.extend_from_slice(&[0.0; 5]),
+            }
+        }
+        v
+    }
+    fn load_extra(&mut self, data: &[f64]) {
+        for (d, c) in self.devs.iter_mut().zip(data.as_chunks::<6>().0) {
+            d.last_l = c[0];
+            d.tr = (c[1] != 0.0).then_some((c[2], c[3], c[4], c[5]));
+        }
+    }
     fn len(&self) -> usize {
         self.devs.len()
     }
@@ -356,11 +374,10 @@ impl DeviceGroup for ADevGroup {
                     g6 = 1.0 / d.r_of(v6);
                 }
                 Kind::SampleHold => {
-                    let vin = d.v(x, 0) - if d.used[1] { 0.0 } else { 0.0 };
                     let vin = if d.used[1] {
                         d.v(x, 0) - d.v(x, 1)
                     } else {
-                        vin
+                        d.v(x, 0)
                     };
                     let clk = d.used[2] && d.v(x, 2) > 0.5;
                     let clk_prev = c.st.s[1][st + S_A] > 0.5;
@@ -478,17 +495,15 @@ impl DeviceGroup for ADevGroup {
             // stamp the dependent source part for pin 7 (OTA/S&H)
             let dep_i0 =
                 iext7 - (0..4).map(|k| d.dep7[k] * x[d.n[k]]).sum::<f64>() - d.dep7[4] * x[com];
-            if d.kind == Kind::Ota || d.kind == Kind::SampleHold {
-                if p7 != com {
-                    for k in 0..5 {
-                        if d.dep7[k] != 0.0 {
-                            // current into node p7 = dep7[k]*V(k): matrix gets -dep
-                            c.add(d.hdep[1][k][0], -d.dep7[k]);
-                            c.add(d.hdep[1][k][1], d.dep7[k]);
-                        }
+            if (d.kind == Kind::Ota || d.kind == Kind::SampleHold) && p7 != com {
+                for k in 0..5 {
+                    if d.dep7[k] != 0.0 {
+                        // current into node p7 = dep7[k]*V(k): matrix gets -dep
+                        c.add(d.hdep[1][k][0], -d.dep7[k]);
+                        c.add(d.hdep[1][k][1], d.dep7[k]);
                     }
-                    c.stamp_i(com, p7, dep_i0);
                 }
+                c.stamp_i(com, p7, dep_i0);
             }
             // Norton output stages: current into pin = g*(vint - vpin)
             let i_follow = |v: f64, g: f64| g * v;

@@ -1,0 +1,20 @@
+* .noise: vector order (B D L J R V), subcircuit devices, explicit L Rser
+* tspice: tier=tolerance
+V1 in 0 0 AC 1 Rser=10
+L1 in a 1u Rser=2
+J1 a 0 s JN
+Rs s 0 100
+X1 a b sub
+Rb b 0 1k
+L2 b 0 1m Rpar=5k
+B1 b 0 R=2k
+.subckt sub p q
+R1 p m 100
+L1 m q 1u Rser=1
+D1 q 0 DN
+.ends
+.model JN NJF(Vto=-2 Beta=1m)
+.model DN D(Is=1e-14)
+.noise V(b) V1 dec 2 100 1Meg
+.options numdgt=16 plotwinsize=0
+.end

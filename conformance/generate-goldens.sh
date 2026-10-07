@@ -106,6 +106,11 @@ run_one() {
   for ext in raw op.raw log db; do
     [ -f "$tmp/$stem.$ext" ] && cp "$tmp/$stem.$ext" "$out/"
   done
+  # other outputs named after the circuit: `.wave` files (<stem>*.wav),
+  # `.fra` results (<stem>.fra_*.raw), state files (<stem>.state)
+  for f in "$tmp/$stem".*.wav "$tmp/$stem".wav "$tmp/$stem".fra_*.raw "$tmp/$stem".state; do
+    [ -f "$f" ] && cp "$f" "$out/"
+  done
   cp "$cir" "$out/$stem.cir"
   source_hash "$cir" > "$out/SOURCE.sha256"
   rm -rf "$tmp"

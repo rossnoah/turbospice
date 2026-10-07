@@ -27,7 +27,9 @@ pub mod ctx;
 pub mod devices;
 pub mod engine;
 pub mod expr;
+pub mod netparams;
 pub mod output;
+pub mod state;
 pub mod topology;
 pub mod waveform;
 
@@ -111,6 +113,14 @@ pub struct SimOptions {
     pub cancel: Option<Arc<AtomicBool>>,
     /// Receives every output point as it is accepted (`.tran`, `.dc`, `.ac`).
     pub stream: Option<StreamFn>,
+    /// Output base path (`<dir>/<name>`, no extension): `.savestate` and
+    /// `.loadstate` files resolve against its directory, and the default
+    /// state file is `<name>.state`.
+    pub output_base: Option<std::path::PathBuf>,
+    /// Directory of the netlist: `.loadstate` also looks there when the
+    /// file is not in the output directory (LTspice resolves state files
+    /// relative to the netlist).
+    pub input_dir: Option<std::path::PathBuf>,
 }
 
 impl std::fmt::Debug for SimOptions {
@@ -119,6 +129,8 @@ impl std::fmt::Debug for SimOptions {
             .field("progress", &self.progress.is_some())
             .field("cancel", &self.cancel)
             .field("stream", &self.stream.is_some())
+            .field("output_base", &self.output_base)
+            .field("input_dir", &self.input_dir)
             .finish()
     }
 }
@@ -191,6 +203,8 @@ pub fn simulate_plan(circuits: &[FlatCircuit], opts: &SimOptions) -> Result<Data
                 f
             }),
             cancel: opts.cancel.clone(),
+            output_base: opts.output_base.clone(),
+            input_dir: opts.input_dir.clone(),
             // Each step's runs carry the step parameters first (as in the merged dataset).
             stream: opts.stream.clone().map(|s| {
                 let step = c.step_params.clone();
@@ -237,6 +251,32 @@ pub fn simulate_plan(circuits: &[FlatCircuit], opts: &SimOptions) -> Result<Data
                 }
             }
         }
+        // A stepped single-frequency .ac/.noise uses the innermost step value
+        // as its axis instead of the frequency (oracle, analysis/noise_step1).
+        let single_point = match an {
+            Analysis::Ac { sweep } | Analysis::Noise { sweep, .. } => sweep.points().len() == 1,
+            _ => false,
+        };
+        if single_point
+            && circuits.len() > 1
+            && let Some((name, v)) = c.step_params.first()
+            && let Some(axis) = ds.variables.first_mut()
+        {
+            axis.name = if name.eq_ignore_ascii_case("temp") {
+                "temperature".to_string()
+            } else {
+                name.clone()
+            };
+            axis.kind = tspice_wave::dataset::VarKind::Param;
+            for r in ds.runs.iter_mut() {
+                match &mut r.columns {
+                    tspice_wave::dataset::Columns::Real(cols) => cols[0] = vec![*v],
+                    tspice_wave::dataset::Columns::Complex(cols) => {
+                        cols[0] = vec![num_complex::Complex64::new(*v, 0.0)]
+                    }
+                }
+            }
+        }
         for r in ds.runs.iter_mut() {
             let mut p = c.step_params.clone();
             p.append(&mut r.params);
@@ -251,6 +291,13 @@ pub fn simulate_plan(circuits: &[FlatCircuit], opts: &SimOptions) -> Result<Data
                     ));
                 }
                 m.runs.extend(ds.runs);
+                // later steps' OP reports, for the stepped log
+                m.meta.extend(
+                    ds.meta
+                        .into_iter()
+                        .filter(|(key, _)| key == "OpMethod")
+                        .map(|(key, v)| (format!("Step{k}.{key}"), v)),
+                );
             }
         }
     }

@@ -1,0 +1,18 @@
+* .noise: only R= behavioral sources are noisy (gmin); E/G and I=/V= are not
+* tspice: tier=tolerance
+V1 in 0 0 AC 1
+R1 in a 1k
+B1 a 0 I=V(a)/2k
+B2 a b V=V(a)*0.5
+R2 b c 1k
+B3 c 0 R=3k Rpar=10k
+B4 c d I=1m*V(c)
+R4 d 0 1k
+G1 d 0 a 0 1m
+E1 e 0 d 0 2
+R5 e out 1k
+B5 out 0 R=V(out)+3k
+R6 out 0 1k
+.noise V(out) V1 dec 2 100 1Meg
+.options numdgt=16 plotwinsize=0
+.end

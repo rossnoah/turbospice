@@ -1,0 +1,11 @@
+* .fra: Tstop before the sweep ends skips the unfinished frequencies; refnode
+* tspice: tier=tolerance nrms=0.05 maxerr=0.3 signals=V(a),V(b),V(c),I(@1),I(R1) reason="the stimulus phase after a group change differs from LTspice by up to 1/100 cycle"
+V9 r 0 1
+E1 a r r c 100
+R1 b c 10k
+R2 c r 10k
+C1 c r 10n
+@1 a b fstart=1k fend=8k oct=1 tsettle=100u refnode=r
+.fra tstop=1m
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,11 @@
+* .ic V(a,b): differential hold, 2 mOhm series (stepped .op)
+* tspice: tier=tolerance
+V1 a 0 5
+R1 a d {r}
+R2 d e 1k
+R3 e 0 {r}
+.ic V(d,e)=0.3
+.step param r list 10 100 1k 10k
+.op
+.options numdgt=16 plotwinsize=0
+.end

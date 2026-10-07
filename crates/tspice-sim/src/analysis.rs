@@ -35,20 +35,82 @@ fn run_analysis(
             tmaxstep,
             uic,
             startup,
-            ..
-        } => tran(
-            ckt,
-            eng,
-            TranSpec {
-                tstep,
-                tstop,
-                tstart,
-                tmaxstep,
-                uic,
-                startup,
-            },
-            opts,
-        ),
+            steady,
+        } => {
+            let detector = steady_state_check(ckt, steady)?;
+            let mut ds = tran(
+                ckt,
+                eng,
+                TranSpec {
+                    tstep,
+                    tstop,
+                    tstart,
+                    tmaxstep,
+                    uic,
+                    startup,
+                },
+                opts,
+            )?;
+            if detector {
+                ds.meta.push(("SteadyInfo".into(), String::new()));
+            }
+            Ok(ds)
+        }
+        &Analysis::Fra {
+            tstep,
+            tstop,
+            tstart,
+            tmaxstep,
+            uic,
+            startup,
+        } => {
+            let an = crate::devices::fra::analyzers(ckt)?;
+            if an.iter().all(|a| !a.params.enabled) {
+                return Err(SimError::Setup(
+                    ".FRA requires at least one enabled fra device.".into(),
+                ));
+            }
+            let end = an
+                .iter()
+                .filter(|a| a.params.enabled)
+                .filter_map(|a| a.schedule.last().map(|s| s.end))
+                .fold(0.0, f64::max);
+            let mut lines = Vec::new();
+            for a in an.iter().filter(|a| a.params.enabled) {
+                for s in &a.schedule {
+                    lines.push((
+                        "Fra".to_string(),
+                        format!(
+                            "FRA {} - Simultaneous frequencies [{}] Hz applied from time {} to {} sec",
+                            a.name,
+                            s.tones
+                                .iter()
+                                .map(|t| tspice_wave::cfmt::g(t.0, 6))
+                                .collect::<Vec<_>>()
+                                .join(", "),
+                            tspice_wave::cfmt::g(s.start, 6),
+                            tspice_wave::cfmt::g(s.end, 6)
+                        ),
+                    ));
+                }
+            }
+            let mut ds = tran(
+                ckt,
+                eng,
+                TranSpec {
+                    tstep,
+                    tstop: tstop.unwrap_or(end),
+                    tstart,
+                    tmaxstep,
+                    uic,
+                    startup,
+                },
+                opts,
+            )?;
+            lines.append(&mut ds.meta);
+            ds.meta = lines;
+            Ok(ds)
+        }
         Analysis::Ac { sweep } => ac(ckt, eng, sweep, opts),
         Analysis::Tf {
             output,
@@ -60,6 +122,45 @@ fn run_analysis(
             sweep,
         } => noise(ckt, eng, *output, input_source, sweep, opts),
     }
+}
+
+/// `.tran ... steady` / `step`: LTspice needs a stepped load for `step`
+/// and a steady-state detector (an OTA A-device with `EAclk`, as in ADI's
+/// SMPS macromodels) for both; otherwise nothing is simulated (oracle,
+/// re/docs/spec/answers.md). Returns whether the detector is in use.
+///
+/// The detection criterion itself is not reproduced: the transient runs
+/// to Tstop, which is what LTspice does while no steady state is found.
+fn steady_state_check(ckt: &FlatCircuit, steady: bool) -> Result<bool, SimError> {
+    use tspice_netlist::circuit::ElementKind;
+    let step = ckt.options.other.contains_key("tran_step");
+    if !steady && !step {
+        return Ok(false);
+    }
+    if step
+        && !ckt
+            .elements
+            .iter()
+            .any(|e| e.kind == ElementKind::CurrentSource && e.params.contains_key("step1"))
+    {
+        return Err(SimError::Setup(
+            "Step load response simulation requested without defining a stepped load in circuit."
+                .into(),
+        ));
+    }
+    let detector = ckt.elements.iter().any(|e| {
+        e.kind == ElementKind::Special
+            && e.model
+                .as_deref()
+                .is_some_and(|m| m.starts_with("ota") || m.starts_with("mota"))
+            && e.extra.iter().any(|x| x.starts_with("eaclk="))
+    });
+    if !detector {
+        return Err(SimError::Setup(
+            "Don't know how to detect this circuit's steady state.".into(),
+        ));
+    }
+    Ok(true)
 }
 
 fn dataset(
@@ -78,8 +179,16 @@ fn dataset(
     }
 }
 
-fn op_meta(m: OpMethod) -> (String, String) {
+/// The OP report lines (LTspice prints "found by inspection" twice).
+fn op_meta(m: OpMethod) -> Vec<(String, String)> {
     let s = match m {
+        OpMethod::Inspection => {
+            let l = (
+                "OpMethod".to_string(),
+                ".OP point found by inspection.".to_string(),
+            );
+            return vec![l.clone(), l];
+        }
         OpMethod::DirectNewton => "Direct Newton iteration succeeded in finding operating point.",
         OpMethod::GminStepping => "Gmin stepping succeeded in finding the operating point.",
         OpMethod::SourceStepping => "Source stepping succeeded in finding the operating point.",
@@ -87,7 +196,7 @@ fn op_meta(m: OpMethod) -> (String, String) {
             "Pseudo-transient analysis succeeded in finding the operating point."
         }
     };
-    ("OpMethod".into(), s.into())
+    vec![("OpMethod".into(), s.into())]
 }
 
 /// Solve the operating point and leave the devices linearized at it.
@@ -122,7 +231,7 @@ fn op(ckt: &FlatCircuit, eng: &mut Engine) -> Result<Dataset, SimError> {
             params: vec![],
             columns: Columns::Real(cols),
         }],
-        vec![op_meta(m)],
+        op_meta(m),
     ))
 }
 
@@ -135,6 +244,7 @@ pub fn op_dataset(ckt: &FlatCircuit) -> Result<Dataset, SimError> {
     ) {
         eng.src_scale = 0.0;
     }
+    eng.ichold.exact_single = matches!(ckt.analyses.first(), Some(Analysis::Tran { .. }));
     op(ckt, &mut eng)
 }
 
@@ -234,7 +344,12 @@ fn dc(
         }
         runs.push(col.into_run(params));
     }
-    Ok(dataset(ckt, AnalysisKind::DcSweep, vars, runs, vec![]))
+    // a .dc reports only a trivial first point (oracle)
+    let meta = match first_method {
+        Some(OpMethod::Inspection) => op_meta(OpMethod::Inspection)[..1].to_vec(),
+        _ => vec![],
+    };
+    Ok(dataset(ckt, AnalysisKind::DcSweep, vars, runs, meta))
 }
 
 fn set_sweep_value(eng: &mut Engine, src: &str, v: f64) {
@@ -277,7 +392,50 @@ fn tran(
         g.resolve_tran(spec.tstep, tstop);
     }
     let mut meta = Vec::new();
-    if spec.uic {
+    // .loadstate: continue from a saved state instead of an operating point
+    let mut t_begin = 0.0f64;
+    let mut h_begin = None;
+    let mut loaded = false;
+    if let Some(ls) = &ckt.loadstate {
+        let mut path = crate::state::resolve(opts.output_base.as_deref(), ls.file.as_deref());
+        if !path.exists()
+            && let (Some(dir), Some(base)) = (&opts.input_dir, &opts.output_base)
+            && let Some(name) = base.file_name()
+        {
+            let alt = crate::state::resolve(Some(&dir.join(name)), ls.file.as_deref());
+            if alt.exists() {
+                path = alt;
+            }
+        }
+        if ls.file.is_none() && !path.exists() {
+            meta.push((
+                "Warning".into(),
+                "no default loadstate file found. Continuing without loadstate.".into(),
+            ));
+        } else {
+            let sf = crate::state::StateFile::read(&path)?;
+            sf.restore(eng)
+                .map_err(|e| SimError::Setup(format!("{}: {e}", path.display())))?;
+            t_begin = sf.time;
+            h_begin = Some(0.1 * sf.step);
+            loaded = true;
+            meta.push(("StateLoaded".into(), path.display().to_string()));
+        }
+    }
+    let reset = loaded && ckt.loadstate.as_ref().is_some_and(|l| l.reset);
+    // output starts at Tstart (or at the loaded time with `reset`)
+    let tstart = if reset {
+        spec.tstart.max(t_begin)
+    } else {
+        spec.tstart
+    };
+    if tstart > 0.0 {
+        // the .raw stores time relative to Tstart (oracle OQ-A6)
+        meta.push(("Offset".into(), format!("{tstart:e}")));
+    }
+    if loaded {
+        // state restored: no operating point, history as saved
+    } else if spec.uic {
         eng.x.iter_mut().for_each(|v| *v = 0.0);
         let ics: Vec<(usize, f64)> = eng.ichold.ic_values().collect();
         for (n, v) in ics {
@@ -295,11 +453,14 @@ fn tran(
         if spec.startup {
             eng.src_scale = 0.0;
         }
+        eng.ichold.exact_single = true;
         let m = solve_op(eng, true)?;
-        meta.push(op_meta(m));
+        meta.extend(op_meta(m));
     }
     eng.ichold.ic_active = false;
-    eng.states.fill_history();
+    if !loaded {
+        eng.states.fill_history();
+    }
 
     let plan_out = OutPlan::new(eng, &ckt.saves);
     let mut vars = vec![Variable {
@@ -311,15 +472,15 @@ fn tran(
     let mut vals = Vec::new();
     let mut sbuf = Vec::new();
     opts.stream_begin(AnalysisKind::Transient, &vars, &[]);
-    if spec.tstart <= 0.0 {
-        if spec.uic {
+    if tstart <= t_begin {
+        if spec.uic && !loaded {
             vals.clear();
             vals.resize(plan_out.vars.len(), 0.0);
         } else {
             plan_out.values(eng, &mut vals);
         }
-        col.push(Some(0.0), &vals);
-        opts.stream_point(0.0, &vals, &mut sbuf);
+        col.push(Some(t_begin), &vals);
+        opts.stream_point(t_begin, &vals, &mut sbuf);
     }
 
     // Maximum step: dTmax / `.options maxstep`, else Tstop/1024 (oracle
@@ -349,8 +510,8 @@ fn tran(
     //   and a step of 0.1*min(interrupted step, distance to the next one);
     // * PULSE corners are only landed on: the interrupted step resumes, i.e.
     //   the growth limit after the corner is max(2h, rest of that step).
-    let mut t = 0.0f64;
-    let mut h = hmax * 1e-5;
+    let mut t = t_begin;
+    let mut h = h_begin.unwrap_or(hmax * 1e-5);
     let mut hist = [h, h, h, h];
     let mut order = 1usize;
     let mut first = true;
@@ -359,8 +520,8 @@ fn tran(
     let mut xprev = eng.x.clone();
     let mut nsteps = 0u64;
     let mut rejected = 0u64;
-    let tstart_bp = if spec.tstart > 0.0 && spec.tstart < tstop {
-        spec.tstart
+    let tstart_bp = if tstart > t && tstart < tstop {
+        tstart
     } else {
         f64::INFINITY
     }
@@ -370,8 +531,8 @@ fn tran(
         f64::INFINITY
     });
     // the ramp breakpoint must be hit even when Tstart comes later
-    let tstart_bp2 = if spec.tstart > STARTUP_RAMP && spec.startup && spec.tstart < tstop {
-        spec.tstart
+    let tstart_bp2 = if tstart > STARTUP_RAMP && spec.startup && tstart < tstop {
+        tstart
     } else {
         f64::INFINITY
     };
@@ -387,8 +548,30 @@ fn tran(
         }
         b
     };
+    // .savestate requests: (file, time); timed saves are hard breakpoints
+    let mut saves: Vec<(std::path::PathBuf, Option<f64>, bool)> = ckt
+        .savestates
+        .iter()
+        .map(|s| {
+            (
+                crate::state::resolve(opts.output_base.as_deref(), s.file.as_deref()),
+                s.time,
+                false,
+            )
+        })
+        .collect();
+    let save_bps: Vec<f64> = saves
+        .iter()
+        .filter_map(|s| s.1)
+        .filter(|&ts| ts > t_begin && ts < tstop)
+        .collect();
     let next_hard = |eng: &Engine, t: f64| -> f64 {
         let b = skip(&|x| eng.next_breakpoint(x), t);
+        let b = save_bps
+            .iter()
+            .copied()
+            .filter(|&s| s > t + hmin)
+            .fold(b, f64::min);
         let b = if tstart_bp2 > t + hmin {
             b.min(tstart_bp2)
         } else {
@@ -401,18 +584,22 @@ fn tran(
         }
     };
     let next_corner = |eng: &Engine, t: f64| -> f64 { skip(&|x| eng.next_corner(x), t) };
-    let mut next_bp = next_hard(eng, 0.0);
-    let mut next_cn = next_corner(eng, 0.0);
+    let mut next_bp = next_hard(eng, t);
+    let mut next_cn = next_corner(eng, t);
     let itl4 = eng.opts.itl4.max(10);
     let mut fails_in_row = 0u32;
     let debug = std::env::var_os("TSPICE_DEBUG_TRAN").is_some();
     while t < tstop * (1.0 - 1e-12) {
         if opts.cancelled() {
+            // an untimed .savestate also saves on cancel
+            for s in saves.iter_mut().filter(|s| s.1.is_none()) {
+                let _ = crate::state::StateFile::capture(eng, t, h).write(&s.0);
+            }
             return Err(SimError::Cancelled);
         }
         // `h` is the planned step, not yet capped by hmax
         let plan = h;
-        let mut hstep = plan.min(hmax);
+        let mut hstep = plan.min(hmax).min(eng.max_step_at(t));
         let mut hit_bp = false;
         let mut hit_corner = false;
         let stop = next_bp.min(next_cn).min(tstop);
@@ -525,7 +712,7 @@ fn tran(
             }
         }
         // output uses the state just accepted (now in s[1] and copied to s[0])
-        if t >= spec.tstart - hmin {
+        if t >= tstart - hmin {
             plan_out.values(eng, &mut vals);
             col.push(Some(t), &vals);
             opts.stream_point(t, &vals, &mut sbuf);
@@ -563,11 +750,31 @@ fn tran(
         next_bp = next_hard(eng, t);
         next_cn = next_corner(eng, t);
         h = hnew.max(hmin);
+        for s in saves.iter_mut() {
+            if let Some(ts) = s.1
+                && !s.2
+                && (t - ts).abs() <= hmin.max(ts.abs() * 1e-12)
+            {
+                crate::state::StateFile::capture(eng, t, h).write(&s.0)?;
+                meta.push((
+                    "StateSaved".into(),
+                    format!("{} at time {}", s.0.display(), tspice_wave::cfmt::g(t, 6)),
+                ));
+                s.2 = true;
+            }
+        }
         if nsteps.is_multiple_of(256) {
             opts.report(t / tstop, t);
         }
     }
     let _ = (rejected, Method::Trap);
+    for s in saves.iter_mut().filter(|s| s.1.is_none()) {
+        crate::state::StateFile::capture(eng, t, h).write(&s.0)?;
+        meta.push((
+            "StateSaved".into(),
+            format!("{} at time {}", s.0.display(), tspice_wave::cfmt::g(t, 6)),
+        ));
+    }
     meta.push((
         "Steps".into(),
         format!("{nsteps} accepted, {rejected} rejected"),
@@ -594,10 +801,17 @@ fn ac(
     // Sweep::points() implements LTspice's point generation (oracle OQ-D2)
     let freqs = sweep.points();
     let plan = OutPlan::new(eng, &ckt.saves);
+    let net = match &ckt.net {
+        Some(spec) => Some(crate::netparams::NetPlan::new(ckt, eng, spec)?),
+        None => None,
+    };
     let mut vars = vec![Variable {
         name: "frequency".into(),
         kind: VarKind::Frequency,
     }];
+    if let Some(n) = &net {
+        vars.extend(n.vars());
+    }
     vars.extend(plan.vars.iter().cloned());
     let nnz = eng.pattern.nnz();
     let n = eng.n_unknowns();
@@ -609,6 +823,7 @@ fn ac(
     let mut cols: Vec<Vec<Complex64>> = vec![Vec::with_capacity(freqs.len()); vars.len()];
     let mut vals = Vec::new();
     let mut sbuf: Vec<Complex64> = Vec::new();
+    let mut scratch = vec![Complex64::new(0.0, 0.0); n];
     if let Some(s) = &opts.stream {
         s(crate::StreamEvent::Begin {
             analysis: AnalysisKind::Ac,
@@ -634,6 +849,11 @@ fn ac(
         lu.solve(&mut rhs[1..]);
         rhs[0] = Complex64::new(0.0, 0.0);
         plan.values_ac(eng, &rhs, omega, &mut vals);
+        if let Some(n) = &net {
+            let mut np = n.compute(eng, &mut lu, &mut scratch, omega);
+            np.extend_from_slice(&vals);
+            vals = np;
+        }
         cols[0].push(Complex64::new(f, 0.0));
         for (i, v) in vals.iter().enumerate() {
             cols[i + 1].push(*v);
@@ -654,7 +874,7 @@ fn ac(
             params: vec![],
             columns: Columns::Complex(cols),
         }],
-        vec![op_meta(m)],
+        op_meta(m),
     ))
 }
 
@@ -784,21 +1004,25 @@ fn noise(
         onoise_col.push(total.sqrt());
         opts.report((k + 1) as f64 / freqs.len() as f64, f);
     }
-    // LTspice order (oracle, sim2/noise_mix): by device type Q, M, C, D, J,
-    // R, S, then netlist order; a semiconductor's mechanisms precede its
-    // total.
+    // LTspice order (oracle, sim2/noise_mix and analysis/noise_order): by
+    // device type B, Q, M, C, W, D, L, J, R, S, V, then netlist order; a
+    // semiconductor's mechanisms precede its total.
     let rank = |dev: &str| -> usize {
         let leaf = dev.rsplit(':').next().unwrap_or(dev);
         match leaf.chars().next().map(|c| c.to_ascii_lowercase()) {
-            Some('q') => 0,
-            Some('m') => 1,
-            Some('c') => 2,
-            Some('d') => 3,
-            Some('j') => 4,
-            Some('r') => 5,
-            Some('s') => 6,
-            Some('w') => 7,
-            _ => 8,
+            Some('b') => 0,
+            Some('q') => 1,
+            Some('m') => 2,
+            Some('c') => 3,
+            Some('w') => 4,
+            Some('d') => 5,
+            Some('l') => 6,
+            Some('j') => 7,
+            Some('z') => 8,
+            Some('r') => 9,
+            Some('s') => 10,
+            Some('v') => 11,
+            _ => 12,
         }
     };
     let mut idx: Vec<usize> = (0..keys.len()).collect();
@@ -818,7 +1042,12 @@ fn noise(
         },
         Variable {
             name: "gain".into(),
-            kind: VarKind::Gain,
+            // a current-source input makes the gain a transimpedance
+            kind: if in_branch.is_some() {
+                VarKind::Gain
+            } else {
+                VarKind::Impedance
+            },
         },
     ];
     let mut cols = vec![freqs.clone(), gain_col.clone()];
@@ -864,7 +1093,7 @@ fn noise(
             params: vec![],
             columns: Columns::Real(cols),
         }],
-        vec![op_meta(m)],
+        op_meta(m),
     ))
 }
 

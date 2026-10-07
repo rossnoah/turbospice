@@ -399,6 +399,8 @@ struct Inductor {
     b: usize,
     l: f64,
     rser: f64,
+    /// Rser was given explicitly (the implicit 1 mOhm is noiseless).
+    rser_given: bool,
     gpar: f64,
     cpar: f64,
     ic: Option<f64>,
@@ -443,6 +445,7 @@ impl InductorGroup {
             l: l / m,
             // NaN marks "not given": resolved in `finish` (default 1 mΩ).
             rser: param(e, &["rser"]).map(|r| r / m).unwrap_or(f64::NAN),
+            rser_given: param(e, &["rser"]).is_some(),
             gpar: rpar.filter(|r| *r != 0.0).map(|r| m / r).unwrap_or(0.0),
             cpar: param(e, &["cpar"]).unwrap_or(0.0) * m,
             ic: param(e, &["ic"]),
@@ -650,6 +653,28 @@ impl DeviceGroup for InductorGroup {
         for k in &self.couplings {
             c.add(k.hij, -jw * k.m);
             c.add(k.hji, -jw * k.m);
+        }
+    }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        // explicit Rser and Rpar are noisy; the implicit 1 mOhm Rser is not
+        // (oracle: no `v(L1)` vector for a plain inductor)
+        for d in &self.devs {
+            if d.rser_given && d.rser > 0.0 {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part: "",
+                    port: NoisePort::Branch(d.br),
+                    psd: 4.0 * c.kt() * d.rser,
+                });
+            }
+            if d.gpar != 0.0 {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part: "",
+                    port: NoisePort::Current(d.a, d.b),
+                    psd: c.thermal(d.gpar),
+                });
+            }
         }
     }
     fn init_uic(&mut self, _x: &[f64], st: &mut States) {

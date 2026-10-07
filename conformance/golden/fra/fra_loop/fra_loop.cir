@@ -1,0 +1,11 @@
+* .fra: loop gain of a single-pole loop, a probe and an intnode gain
+* tspice: tier=tolerance nrms=0.05 maxerr=0.3 reason="the stimulus phase after a group change differs from LTspice by up to 1/100 cycle"
+E1 a 0 0 c 100
+@1 a b fstart=1k fend=8k oct=1 tsettle=100u intnode=c
+R1 b c 10k
+R2 c 0 10k
+C1 c 0 10n
+&1 c 0 b 0
+.fra
+.options numdgt=16 plotwinsize=0
+.end

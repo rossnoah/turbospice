@@ -140,6 +140,13 @@ fn check_dir(dir: &Path, failures: &mut Vec<String>) {
         let Some(net) = circuit_for(&dir, stem) else {
             continue;
         };
+        // `.fra` margins are stored like measurements but are not `.meas`
+        if net
+            .lines()
+            .any(|l| l.trim_start().to_ascii_lowercase().starts_with(".fra"))
+        {
+            continue;
+        }
         let rawp = dir.join(format!("{stem}.raw"));
         let rawp = if rawp.exists() {
             rawp

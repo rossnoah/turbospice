@@ -72,6 +72,55 @@ pub struct FlatCircuit {
     /// simulator report LTspice's pin currents `Ix(x1:pin)` (positive into
     /// the subcircuit).
     pub subckt_pins: Vec<SubcktPin>,
+    /// `.net` request (network parameters computed during `.ac`).
+    pub net: Option<NetSpec>,
+    /// `.wave` requests (write `.wav` files from `.tran` results).
+    pub waves: Vec<WaveSpec>,
+    /// `.savestate` / `.tran ... savestate` requests.
+    pub savestates: Vec<StateSave>,
+    /// `.loadstate` / `.tran ... loadstate` request.
+    pub loadstate: Option<StateLoad>,
+}
+
+/// `.net [V(out[,ref])|I(Rout)] <Vin|Iin> [Rin=..] [Rout=..]`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NetSpec {
+    /// Output port: a node pair or a resistor (`I(Rout)`); `None` for a 1-port.
+    pub output: Option<OutputVar>,
+    /// Input source (lower-case element name).
+    pub input_source: String,
+    /// Termination overrides.
+    pub rin: Option<f64>,
+    pub rout: Option<f64>,
+}
+
+/// `.wave <file> <Nbits> <SampleRate> <trace> ...`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct WaveSpec {
+    /// File name as written (relative to the netlist's directory unless absolute).
+    pub file: String,
+    pub bits: u32,
+    pub sample_rate: f64,
+    /// Traces, as written (`V(out)`, `I(R1)`, `V(a,b)`).
+    pub traces: Vec<String>,
+}
+
+/// Request to save the simulator state.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StateSave {
+    /// File name as written; `None` = `<netlist base>.state`.
+    pub file: Option<String>,
+    /// Save at this time; `None` = at the end of the run.
+    pub time: Option<f64>,
+}
+
+/// Request to restore a saved simulator state before a `.tran`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StateLoad {
+    /// File name as written; `None` = `<netlist base>.state`.
+    pub file: Option<String>,
+    /// `reset`: report time relative to the saved time.
+    pub reset: bool,
 }
 
 /// One pin of a subcircuit instance.
@@ -322,6 +371,16 @@ pub enum Analysis {
         output: OutputVar,
         input_source: String,
     },
+    /// `.fra`: a transient driven by the `@` analyzers' stimulus schedule.
+    /// `tstop` = None runs until every analyzer has finished.
+    Fra {
+        tstep: f64,
+        tstop: Option<f64>,
+        tstart: f64,
+        tmaxstep: Option<f64>,
+        uic: bool,
+        startup: bool,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -334,6 +393,8 @@ pub enum OutputVar {
 pub enum InitialCondition {
     NodeVoltage(NodeId, f64),
     InductorCurrent(String, f64),
+    /// `.ic V(a,b)=v`: differential node voltage.
+    NodeVoltageDiff(NodeId, NodeId, f64),
 }
 
 #[derive(Debug, Clone, PartialEq)]

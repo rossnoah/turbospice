@@ -905,3 +905,92 @@ fn model_param_validation() {
     let e = elab_err("t\n.param vhi=1\nV1 a 0 PULSE(0 vhi 0 1n 1n 1u 2u)\nR1 a 0 1\n.op\n");
     assert!(e.contains("Expected \")\" here."), "{e}");
 }
+
+#[test]
+fn net_directive() {
+    let r =
+        elab("t\nV1 a 0 AC 1\nR1 a b 1k\nRout b 0 50\n.ac dec 1 1 10\n.net I(Rout) V1 Rin=75\n");
+    let n = r.circuits[0].net.clone().unwrap();
+    assert_eq!(n.input_source, "v1");
+    assert_eq!(n.output, Some(OutputVar::Current("rout".into())));
+    assert_eq!((n.rin, n.rout), (Some(75.0), None));
+    let r = elab("t\nI1 0 a AC 1\nR1 a 0 1k\n.ac dec 1 1 10\n.net I1\n");
+    let n = r.circuits[0].net.clone().unwrap();
+    assert_eq!((n.output, n.input_source.as_str()), (None, "i1"));
+    let r = elab("t\nV1 a 0 AC 1\nR1 a b 1k\nR2 b c 1\n.ac dec 1 1 10\n.net V(b,c) V1 Rout=10\n");
+    let c = &r.circuits[0];
+    let n = c.net.clone().unwrap();
+    let Some(OutputVar::Voltage(p, m)) = n.output else {
+        panic!()
+    };
+    assert_eq!((node(c, p), node(c, m), n.rout), ("b", "c", Some(10.0)));
+}
+
+#[test]
+fn state_directives() {
+    let r = elab(
+        "t\nV1 a 0 1\nR1 a 0 1\n.tran 1m\n.savestate \"a.state\" time=0.5m\n.savestate\n.loadstate \"b.state\" reset\n",
+    );
+    let c = &r.circuits[0];
+    assert_eq!(
+        c.savestates,
+        vec![
+            StateSave {
+                file: Some("a.state".into()),
+                time: Some(0.5e-3)
+            },
+            StateSave {
+                file: None,
+                time: None
+            }
+        ]
+    );
+    assert_eq!(
+        c.loadstate,
+        Some(StateLoad {
+            file: Some("b.state".into()),
+            reset: true
+        })
+    );
+    let r = elab(
+        "t\nV1 a 0 1\nR1 a 0 1\n.tran 0 1m loadstate=\"x.st\" savestate=\"y.st\" savestatetime=0.2m\n",
+    );
+    let c = &r.circuits[0];
+    assert_eq!(c.loadstate.as_ref().unwrap().file.as_deref(), Some("x.st"));
+    assert_eq!(c.savestates[0].file.as_deref(), Some("y.st"));
+    assert_eq!(c.savestates[0].time, Some(0.2e-3));
+    let r = elab("t\nV1 a 0 1\nR1 a 0 1\n.tran 1m savestate loadstate\n");
+    let c = &r.circuits[0];
+    assert_eq!(c.savestates[0].file, None);
+    assert_eq!(c.loadstate.as_ref().unwrap().file, None);
+    let e = elab_err("t\nV1 a 0 1\nR1 a 0 1\n.tran 1m savestate=y.st\n");
+    assert!(e.contains("Expected quoted string here."), "{e}");
+}
+
+#[test]
+fn differential_ic() {
+    let r = elab("t\nV1 a 0 1\nR1 a b 1k\nC1 b c 1u\nR2 c 0 1k\n.ic V(b,c)=2 V(a)=1\n.tran 1m\n");
+    let c = &r.circuits[0];
+    let ids: Vec<_> = c.ics.clone();
+    let (b, cc) = (
+        c.nodes.iter().position(|n| n == "b").unwrap() as NodeId,
+        c.nodes.iter().position(|n| n == "c").unwrap() as NodeId,
+    );
+    assert!(ids.contains(&InitialCondition::NodeVoltageDiff(b, cc, 2.0)));
+    assert_eq!(ids.len(), 2);
+}
+
+#[test]
+fn wave_directive() {
+    let r = elab("t\nV1 a 0 1\nR1 a 0 1k\n.tran 1m\n.wave \"out dir/x.wav\" 16 44.1K V(a) I(R1)\n");
+    let w = &r.circuits[0].waves[0];
+    assert_eq!(w.file, "out dir/x.wav");
+    assert_eq!((w.bits, w.sample_rate), (16, 44100.0));
+    assert_eq!(w.traces, vec!["V(a)", "I(R1)"]);
+    let r = elab("t\nV1 a 0 1\nR1 a 0 1k\n.tran 1m\n.wave x.wav 8 8k Ib(R1)\n");
+    assert_eq!(r.circuits[0].waves[0].file, "x.wav");
+    let e = elab_err("t\nV1 a 0 1\nR1 a 0 1k\n.tran 1m\n.wave x.wav 16 8k V(a,0)\n");
+    assert!(e.contains("Syntax error."), "{e}");
+    let e = elab_err("t\nV1 a 0 1\nR1 a 0 1k\n.tran 1m\n.wave x.wav 33 8k V(a)\n");
+    assert!(e.contains("bits"), "{e}");
+}

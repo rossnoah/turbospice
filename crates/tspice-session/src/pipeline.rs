@@ -96,6 +96,9 @@ pub struct OutputFiles {
     pub db: Option<PathBuf>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub store: Option<PathBuf>,
+    /// Other outputs (`.wave` files, `.fra` results, state files).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub extra: Vec<PathBuf>,
 }
 
 /// Wall-clock time of each stage, in milliseconds.
@@ -533,6 +536,8 @@ pub fn run(
             failure: summary.error.as_deref(),
             meas: None,
             four: "",
+            fra: "",
+            sim_meta: &[],
             elapsed: t_total.elapsed().as_secs_f64(),
         });
         write_log(&base, opts, &out.log, &mut summary);
@@ -578,6 +583,8 @@ pub fn run(
     let sim_opts = tspice_sim::SimOptions {
         progress: ctl.progress.clone(),
         cancel: Some(cancel.clone()),
+        output_base: Some(base.clone()),
+        input_dir: input.parent().map(Path::to_path_buf),
         stream: live.clone().map(|l| {
             let f: tspice_sim::StreamFn = Arc::new(move |ev| {
                 if let Ok(mut l) = l.lock() {
@@ -626,6 +633,8 @@ pub fn run(
     // 4. measurements and .four
     let t = Instant::now();
     let mut four = String::new();
+    let mut fra_out = Vec::new();
+    let mut fra_log = String::new();
     if let Some(ds) = &out.main {
         summary.analysis = Some(ds.analysis.plotname().to_string());
         summary.steps = ds.runs.len();
@@ -649,6 +658,23 @@ pub fn run(
             out.meas = Some(report);
         }
         four = four_text(&elab.circuits, ds);
+        if matches!(
+            elab.circuits[0].analyses.first(),
+            Some(Analysis::Fra { .. })
+        ) {
+            match tspice_sim::devices::fra::results(&elab.circuits[0], ds) {
+                Ok((outs, lines)) => {
+                    fra_out = outs;
+                    for l in lines {
+                        fra_log += &l;
+                        fra_log += "\n";
+                    }
+                }
+                Err(e) => summary
+                    .diagnostics
+                    .push(Diagnostic::error("simulation", format!(".fra: {e}"))),
+            }
+        }
     }
     summary.timing.meas_ms = ms(t);
 
@@ -665,6 +691,8 @@ pub fn run(
         failure: failure.as_deref(),
         meas: out.meas.as_ref(),
         four: &four,
+        fra: &fra_log,
+        sim_meta: out.main.as_ref().map_or(&[][..], |d| &d.meta[..]),
         elapsed: t_total.elapsed().as_secs_f64(),
     });
     if opts.write_files {
@@ -717,6 +745,19 @@ pub fn run(
         {
             summary.files.db = Some(db_path);
         }
+        if let Some(ds) = &out.main {
+            write_waves(&base, c0, ds, &mut summary);
+        }
+        for f in &fra_out {
+            let p = with_ext(&base, &format!("fra_{}.raw", f.suffix));
+            match raw::write_raw_file(&p, &f.dataset, &wopts) {
+                Ok(()) => summary.files.extra.push(p),
+                Err(e) => summary.diagnostics.push(Diagnostic::error(
+                    "io",
+                    format!("writing {}: {e}", p.display()),
+                )),
+            }
+        }
         write_log(&base, opts, &out.log, &mut summary);
     }
     summary.timing.write_ms = ms(t);
@@ -752,42 +793,88 @@ fn spawn_watchdog(cancel: Arc<AtomicBool>, seconds: f64) -> Arc<AtomicBool> {
     done
 }
 
+/// `.wave` files: relative names resolve against the output directory (the
+/// netlist's directory unless an output directory was chosen).
+fn write_waves(base: &Path, c: &FlatCircuit, ds: &Dataset, summary: &mut RunSummary) {
+    let Some(Analysis::Tran { tstop, tstart, .. }) = c.analyses.first() else {
+        return;
+    };
+    if c.waves.is_empty() || ds.analysis != tspice_wave::dataset::AnalysisKind::Transient {
+        return;
+    }
+    let dir = base.parent().unwrap_or(Path::new("."));
+    for w in &c.waves {
+        let name = w.file.replace('\\', "/");
+        let p = Path::new(&name);
+        let path = if p.is_absolute() {
+            p.to_path_buf()
+        } else {
+            dir.join(p)
+        };
+        // the last run (one file per .wave; later steps overwrite earlier ones)
+        let run = ds.runs.len().saturating_sub(1);
+        let res = tspice_wave::wav::render(ds, run, &w.traces, *tstart, *tstop, w.sample_rate)
+            .and_then(|ch| {
+                tspice_wave::wav::write_wav(&path, w.bits, w.sample_rate as u32, &ch)
+                    .map_err(|e| e.to_string())
+            });
+        match res {
+            Ok(()) => summary.files.extra.push(path),
+            Err(e) => summary.diagnostics.push(Diagnostic::warning(
+                "wave",
+                format!(".wave {}: {e}", w.file),
+            )),
+        }
+    }
+}
+
 /// LTspice writes `<name>.op.raw` for the operating point that precedes an
 /// unstepped `.tran` (without `uic`) or `.ac`.
 fn needs_op_raw(circuits: &[FlatCircuit]) -> bool {
     circuits.len() == 1
         && matches!(
             circuits[0].analyses.first(),
-            Some(Analysis::Tran { uic: false, .. }) | Some(Analysis::Ac { .. })
+            Some(Analysis::Tran { uic: false, .. })
+                | Some(Analysis::Ac { .. })
+                | Some(Analysis::Fra { uic: false, .. })
         )
 }
 
-/// `.four` blocks for every run.
+/// `.four` blocks for every run: one `Fourier components of` line per trace,
+/// then (stepped) one `step k` block per run, like LTspice.
 fn four_text(circuits: &[FlatCircuit], ds: &Dataset) -> String {
     let Some(c) = circuits.first() else {
         return String::new();
     };
+    let stepped = ds.runs.len() > 1;
     let mut s = String::new();
     for spec in &c.fourier {
-        for (k, run) in ds.runs.iter().enumerate() {
-            let t = run.axis();
-            for name in &spec.outputs {
-                let Some(i) = ds.var_index(name) else {
-                    continue;
-                };
-                if let Some(f) = tspice_wave::fft::fourier(
+        for name in &spec.outputs {
+            let Some(i) = ds.var_index(name) else {
+                continue;
+            };
+            let mut header = false;
+            for (k, run) in ds.runs.iter().enumerate() {
+                let t = run.axis();
+                let Some(f) = tspice_wave::fft::fourier_from(
                     &t,
                     &run.columns.real(i),
                     &ds.variables[i].name,
                     spec.freq,
                     spec.nharmonics as usize,
                     spec.nperiods,
-                ) {
-                    if ds.runs.len() > 1 {
-                        s += &format!("step {}\n", k + 1);
-                    }
-                    s += &f.log_text();
+                    0.0,
+                ) else {
+                    continue;
+                };
+                if !header {
+                    s += &format!("Fourier components of {}\n", f.trace);
+                    header = true;
                 }
+                if stepped {
+                    s += &format!("step {}\n", k + 1);
+                }
+                s += &f.log_body();
             }
         }
     }
@@ -822,6 +909,10 @@ struct LogInput<'a> {
     failure: Option<&'a str>,
     meas: Option<&'a MeasReport>,
     four: &'a str,
+    /// `.fra` report lines (after the file list).
+    fra: &'a str,
+    /// Simulator messages (`Dataset::meta`): OP method, warnings, state files.
+    sim_meta: &'a [(String, String)],
     elapsed: f64,
 }
 
@@ -853,13 +944,28 @@ fn log_text(l: &LogInput) -> String {
         s += &format!("Options:{opts}\n");
     }
     let stepped = l.circuits.len() > 1 || !c0.step_params.is_empty();
-    if stepped {
+    // a stepped .dc lists its steps after the header, without blank lines
+    let dc = matches!(c0.analyses.first(), Some(Analysis::Dc { .. }));
+    if stepped && !dc {
         s += &format!("\n{}\n", step_line(&c0.step_params));
+    }
+    let other_num = |k: &str| {
+        c0.options
+            .other
+            .get(k)
+            .and_then(|v| v.trim().parse::<f64>().ok())
+    };
+    // LTspice clamps trapdamp (it says so three times, without newlines)
+    if other_num("trapdamp").is_some_and(|v| v > 0.1) {
+        s += &"Limiting TrapDamp to .1".repeat(3);
     }
     s += "solver = Normal\n";
     s += &format!(
         "Maximum thread count: {}\n",
-        std::thread::available_parallelism().map_or(1, |n| n.get())
+        other_num("threads").filter(|n| *n >= 1.0).map_or_else(
+            || std::thread::available_parallelism().map_or(1, |n| n.get()),
+            |n| n as usize
+        )
     );
     s += &format!("tnom = {}\n", cfmt::g(c0.options.tnom, 6));
     s += &format!("temp = {}\n", cfmt::g(c0.temp, 6));
@@ -871,6 +977,30 @@ fn log_text(l: &LogInput) -> String {
             tspice_netlist::circuit::IntegrationMethod::Gear => "gear",
         }
     );
+    // tolerances that differ from their defaults are echoed (oracle)
+    let o = &c0.options;
+    for (name, v, def) in [
+        ("gmin", Some(o.gmin), 1e-12),
+        ("abstol", Some(o.abstol), 1e-12),
+        ("reltol", Some(o.reltol), 1e-3),
+        ("chgtol", Some(o.chgtol), 1e-14),
+        ("trtol", Some(o.trtol), 2.0),
+        ("volttol", Some(o.vntol), 1e-6),
+        ("sstol", other_num("sstol"), 1e-3),
+        ("MinDeltaGmin", other_num("mindeltagmin"), 1e-4),
+    ] {
+        if let Some(v) = v
+            && v != def
+        {
+            s += &format!("{name} = {}\n", cfmt::g(v, 6));
+        }
+    }
+    if o.noopiter {
+        s += "noOpIter = true\n";
+    }
+    if other_num("bypass").is_some_and(|v| v != 0.0) {
+        s += "bypass = true\n";
+    }
     for d in l
         .diagnostics
         .iter()
@@ -878,9 +1008,33 @@ fn log_text(l: &LogInput) -> String {
     {
         s += &format!("WARNING: {}\n", d.message);
     }
-    if stepped {
-        for c in &l.circuits[1..] {
+    for (k, v) in l.sim_meta {
+        match k.as_str() {
+            "OpMethod" => {
+                if c0.options.noopiter && v.starts_with("Gmin stepping") {
+                    s += "Direct Newton iteration for .op point skipped.\nStarting Gmin stepping\n";
+                }
+                s += &format!("{v}\n");
+            }
+            "Fra" => s += &format!("{v}\n"),
+            "SteadyInfo" => s += "\nSteady state detection information:\n",
+            "Warning" => s += &format!("WARNING: {v}\n"),
+            "StateLoaded" => s += &format!("State file \"{v}\" loaded successfully.\n"),
+            "StateSaved" => s += &format!("\nSimulation state saved to file {v}\n"),
+            _ => {}
+        }
+    }
+    if stepped && dc {
+        for c in l.circuits {
+            s += &format!("{}\n", step_line(&c.step_params));
+        }
+    } else if stepped {
+        for (k, c) in l.circuits.iter().enumerate().skip(1) {
             s += &format!("\n{}\n", step_line(&c.step_params));
+            let key = format!("Step{k}.OpMethod");
+            for (_, v) in l.sim_meta.iter().filter(|(m, _)| *m == key) {
+                s += &format!("{v}\n");
+            }
         }
     }
     if let Some(f) = l.failure {
@@ -894,6 +1048,7 @@ fn log_text(l: &LogInput) -> String {
         }
         s += "\n";
     }
+    s += l.fra;
     if let Some(m) = l.meas {
         s += &m.log_text();
     }

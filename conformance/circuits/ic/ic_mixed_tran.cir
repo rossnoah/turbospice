@@ -1,0 +1,17 @@
+* .ic V(a,b) across a floating C, I(L), V(x1:n) inside a subcircuit
+* tspice: tier=tolerance
+V1 a 0 1
+R1 a b 1k
+C1 b c 1u
+R2 c 0 2k
+L1 c d 1m
+R3 d 0 10
+X1 b sub
+.subckt sub p
+R1 p n 1k
+C1 n 0 100n
+.ends
+.ic V(b,c)=2 I(L1)=1m V(x1:n)=-1
+.tran 0 3m 0 5u
+.options numdgt=16 plotwinsize=0
+.end

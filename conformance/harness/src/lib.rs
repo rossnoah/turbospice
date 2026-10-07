@@ -108,11 +108,15 @@ pub fn four_statements(netlist: &str) -> Vec<(f64, usize, Option<f64>, Vec<Strin
         let mut nums = Vec::new();
         let mut traces = Vec::new();
         for t in &toks[1..] {
+            let (sign, body) = match t.strip_prefix('-') {
+                Some(b) => (-1.0, b),
+                None => (1.0, t.strip_prefix('+').unwrap_or(t)),
+            };
             if traces.is_empty()
-                && let Some((v, n)) = meas::expr::parse_number(t)
-                && n == t.len()
+                && let Some((v, n)) = meas::expr::parse_number(body)
+                && n == body.len()
             {
-                nums.push(v);
+                nums.push(sign * v);
                 continue;
             }
             traces.push(t.to_string());
@@ -124,6 +128,31 @@ pub fn four_statements(netlist: &str) -> Vec<(f64, usize, Option<f64>, Vec<Strin
             traces,
         ));
     }
+    out
+}
+
+/// Concatenate all runs of a dataset into one.
+fn merge_runs(ds: &Dataset) -> Dataset {
+    use tspice_wave::dataset::Columns;
+    let mut out = ds.clone();
+    let mut first = out.runs[0].clone();
+    for r in &ds.runs[1..] {
+        match (&mut first.columns, &r.columns) {
+            (Columns::Real(a), Columns::Real(b)) => {
+                for (x, y) in a.iter_mut().zip(b) {
+                    x.extend_from_slice(y);
+                }
+            }
+            (Columns::Complex(a), Columns::Complex(b)) => {
+                for (x, y) in a.iter_mut().zip(b) {
+                    x.extend_from_slice(y);
+                }
+            }
+            _ => {}
+        }
+    }
+    first.params.clear();
+    out.runs = vec![first];
     out
 }
 
@@ -189,6 +218,13 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
                 };
                 checks.extend(compare::compare_points(kind, o, g, l));
             }
+            Some(o)
+                if g.runs.len() == 1 && o.runs.len() > 1 && o.runs.iter().all(|r| r.len() == 1) =>
+            {
+                // a stepped single-point sweep (.ac/.noise at one frequency):
+                // LTspice's file holds one run over the step axis
+                checks.extend(compare::compare_waves(&merge_runs(o), g, &case.meta))
+            }
             Some(o) => checks.extend(compare::compare_waves(o, g, &case.meta)),
         }
     }
@@ -204,7 +240,44 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
             .into_iter()
             .filter_map(Result::ok)
             .collect();
-        let results = meas::evaluate(&stmts, o, &[]);
+        let mut results = meas::evaluate(&stmts, o, &[]);
+        // `.fra` margins (LTspice stores them as measurements)
+        if results.is_empty() {
+            results.push(Vec::new());
+        }
+        for f in ours.files.iter().filter(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.contains(".fra_") && n.ends_with(".raw"))
+        }) {
+            let Ok(r) = tspice_wave::raw::read_raw_file(f) else {
+                continue;
+            };
+            let d = r.dataset;
+            let Some(sfx) = d
+                .variables
+                .get(1)
+                .and_then(|v| v.name.strip_prefix("gain_"))
+            else {
+                continue;
+            };
+            let Some(run) = d.runs.last() else { continue };
+            let ((pm, fc), gm) =
+                tspice_sim::devices::fra::margin_values(&run.axis(), &run.columns.complex(1));
+            let (gm, fg) = gm.unwrap_or((f64::INFINITY, f64::INFINITY));
+            for (n, v, at) in [("PhaseMargin", pm, fc), ("GainMargin", gm, fg)] {
+                results[0].push(meas::MeasResult {
+                    name: format!("{n}_{sfx}").to_ascii_lowercase(),
+                    value: Some(num_complex::Complex64::new(v, 0.0)),
+                    complex: false,
+                    at: Some(at),
+                    from: None,
+                    to: None,
+                    success: true,
+                    error: None,
+                });
+            }
+        }
         checks.extend(compare::compare_meas(&results, &rows, l));
     }
     // .four
@@ -217,13 +290,14 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
                     let t = run.axis();
                     for tr in &traces {
                         if let Some(i) = o.var_index(tr)
-                            && let Some(f) = tspice_wave::fft::fourier(
+                            && let Some(f) = tspice_wave::fft::fourier_from(
                                 &t,
                                 &run.columns.real(i),
                                 &o.variables[i].name,
                                 f0,
                                 nh,
                                 np,
+                                0.0,
                             )
                         {
                             ours4.push(f);
@@ -232,6 +306,84 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
                 }
             }
             checks.extend(compare::compare_four(&ours4, &g4, l));
+        }
+    }
+    // other output files: .wav
+    let golden_files = case.golden_extra_files();
+    for g in golden_files
+        .iter()
+        .filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("wav")))
+    {
+        let name = g
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("")
+            .to_string();
+        let mine = ours.files.iter().find(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.eq_ignore_ascii_case(&name))
+        });
+        match (
+            mine.map(tspice_wave::wav::read_wav),
+            tspice_wave::wav::read_wav(g),
+        ) {
+            (Some(Ok(o)), Ok(gw)) => checks.extend(compare::compare_wav(&name, &o, &gw, l)),
+            (None, _) => checks.push(compare::Check {
+                kind: "wav".into(),
+                name,
+                pass: false,
+                error: f64::INFINITY,
+                limit: 0.0,
+                detail: "simulator wrote no such file".into(),
+            }),
+            (Some(Err(e)), _) | (_, Err(e)) => checks.push(compare::Check {
+                kind: "wav".into(),
+                name,
+                pass: false,
+                error: f64::INFINITY,
+                limit: 0.0,
+                detail: e,
+            }),
+        }
+    }
+    // `.fra` results: complex values per frequency, relative error <= maxerr
+    for g in golden_files.iter().filter(|p| {
+        p.file_name()
+            .and_then(|n| n.to_str())
+            .is_some_and(|n| n.contains(".fra_") && n.ends_with(".raw"))
+    }) {
+        let name = g
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("")
+            .to_string();
+        let mine = ours.files.iter().find(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.eq_ignore_ascii_case(&name))
+        });
+        match (
+            mine.map(|p| tspice_wave::raw::read_raw_file(p).map(|r| r.dataset)),
+            tspice_wave::raw::read_raw_file(g).map(|r| r.dataset),
+        ) {
+            (Some(Ok(o)), Ok(gd)) => checks.extend(compare::compare_fra(&name, &o, &gd, l)),
+            (None, _) => checks.push(compare::Check {
+                kind: "fra".into(),
+                name,
+                pass: false,
+                error: f64::INFINITY,
+                limit: 0.0,
+                detail: "simulator wrote no such file".into(),
+            }),
+            (Some(Err(e)), _) | (_, Err(e)) => checks.push(compare::Check {
+                kind: "fra".into(),
+                name,
+                pass: false,
+                error: f64::INFINITY,
+                limit: 0.0,
+                detail: e.to_string(),
+            }),
         }
     }
     rep.status = if checks.iter().all(|c| c.pass) {

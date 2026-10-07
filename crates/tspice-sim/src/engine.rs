@@ -19,6 +19,7 @@ use crate::devices::behavioral::BehavioralGroup;
 use crate::devices::bjt::BjtGroup;
 use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
+use crate::devices::fra::FraGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::jfet::JfetGroup;
 use crate::devices::laplace::LaplaceGroup;
@@ -53,6 +54,9 @@ pub enum NewtonFail {
 /// Which strategy found the operating point.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OpMethod {
+    /// Every source is zero: the zero solution (LTspice: "found by
+    /// inspection").
+    Inspection,
     DirectNewton,
     GminStepping,
     SourceStepping,
@@ -141,6 +145,13 @@ impl Engine {
         let mut nlc = NlCapGroup::default();
         let mut lap = LaplaceGroup::default();
         let mut tl = TLineGroup::default();
+        let mut fra = FraGroup {
+            active: matches!(
+                ckt.analyses.first(),
+                Some(tspice_netlist::circuit::Analysis::Fra { .. })
+            ),
+            ..Default::default()
+        };
         let mut adev = ADevGroup::default();
         let mut nll = NlIndGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
@@ -336,6 +347,12 @@ impl Engine {
                     need(4)?;
                     tl.add(e)?
                 }
+                ElementKind::Fra => {
+                    need(2)?;
+                    fra.add(e)?
+                }
+                // `&` probes only name voltages for the `.fra` results
+                ElementKind::FraProbe => need(4)?,
                 other => {
                     return Err(SimError::Unsupported(format!(
                         "{}: element type {other:?}",
@@ -384,6 +401,9 @@ impl Engine {
         for ic in &ckt.ics {
             match ic {
                 InitialCondition::NodeVoltage(n, v) => ichold.add(*n as usize, *v, false),
+                InitialCondition::NodeVoltageDiff(a, b, v) => {
+                    ichold.add_diff(*a as usize, *b as usize, *v)
+                }
                 InitialCondition::InductorCurrent(name, i) => {
                     uic_inductor_ics.push((0usize, *i));
                     let _ = name;
@@ -429,6 +449,7 @@ impl Engine {
         push!(adev);
         push!(nll);
         push!(amm);
+        push!(fra);
 
         // Phase A
         let mut ua = UnknownAlloc::new(&ckt.nodes);
@@ -692,26 +713,71 @@ impl Engine {
         self.ichold.ic_active = use_ic;
         let base = self.dc_ctl(use_ic);
         // .nodeset: one solve with the nodes held, then release.
-        let x0 = if self.ichold.has_nodesets() {
+        // The device states (junction voltages used for limiting) of that
+        // solve are kept as well, or limiting would restart every junction
+        // from 0 V and lose the hint (a symmetric latch would settle in its
+        // metastable point).
+        //
+        // The hint is released gradually (the hold's series resistance
+        // raised a decade at a time) so that the solution stays on the
+        // branch the hint selected, as LTspice does for bistable circuits
+        // (oracle, ic/nodeset_latch).
+        let (x0, st0) = if self.ichold.has_nodesets() {
             self.x.iter_mut().for_each(|v| *v = 0.0);
             self.ichold.nodeset_active = true;
-            let r = self.newton(&base);
+            self.ichold.nodeset_r = 0.0;
+            let mut r = self.newton(&base);
+            if r.is_ok() {
+                let cont = NewtonCtl {
+                    init_junction: false,
+                    ..base
+                };
+                for k in 0..=12 {
+                    let keep_x = self.x.clone();
+                    let keep_st = self.states.s[0].clone();
+                    self.ichold.nodeset_r = 10f64.powi(k);
+                    if self.newton(&cont).is_err() {
+                        self.x.copy_from_slice(&keep_x);
+                        self.states.s[0].copy_from_slice(&keep_st);
+                        break;
+                    }
+                }
+                r = Ok(0);
+            }
             self.ichold.nodeset_active = false;
             if r.is_ok() {
-                self.x.clone()
+                (self.x.clone(), Some(self.states.s[0].clone()))
             } else {
-                vec![0.0; self.x.len()]
+                (vec![0.0; self.x.len()], None)
             }
         } else {
-            vec![0.0; self.x.len()]
+            (vec![0.0; self.x.len()], None)
         };
         let mut last_fail = NewtonFail::NoConvergence;
         // 1. direct Newton
         if !self.opts.noopiter {
             self.x.copy_from_slice(&x0);
-            self.states.s[0].iter_mut().for_each(|v| *v = 0.0);
-            match self.newton(&base) {
-                Ok(_) => return Ok(OpMethod::DirectNewton),
+            let ctl = match &st0 {
+                Some(st) => {
+                    self.states.s[0].copy_from_slice(st);
+                    NewtonCtl {
+                        init_junction: false,
+                        ..base
+                    }
+                }
+                None => {
+                    self.states.s[0].iter_mut().for_each(|v| *v = 0.0);
+                    base
+                }
+            };
+            match self.newton(&ctl) {
+                Ok(_) => {
+                    return Ok(if self.x.iter().all(|v| v.abs() < 1e-24) {
+                        OpMethod::Inspection
+                    } else {
+                        OpMethod::DirectNewton
+                    });
+                }
                 Err(e) => last_fail = e,
             }
         }
@@ -1017,6 +1083,14 @@ impl Engine {
         for g in &self.groups {
             g.noise(&c, out);
         }
+    }
+
+    /// Time-dependent step cap of all devices.
+    pub fn max_step_at(&self, t: f64) -> f64 {
+        self.groups
+            .iter()
+            .map(|g| g.max_step_at(t))
+            .fold(f64::INFINITY, f64::min)
     }
 
     pub fn next_corner(&self, t: f64) -> f64 {

@@ -1,0 +1,11 @@
+* .noise: diode shot noise with N=2, tiny gmin
+* tspice: tier=tolerance
+Vin in 0 0 AC 1
+Rin in d 1G
+I1 0 d {ib}
+D1 d 0 DN
+.model DN D(Is=1e-14 N=2)
+.step param ib list -1e-9 -1e-13 -1e-14 0 1e-15 1e-14 1e-13 1e-12 1e-11 1e-9 1e-6
+.noise V(d) Vin list 1k
+.options numdgt=16 plotwinsize=0 gmin=1e-18
+.end

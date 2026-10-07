@@ -1,0 +1,17 @@
+* .wave: bit depths 1..32, current trace, odd sample rate
+* tspice: tier=tolerance
+V1 a 0 PWL(0 -1.05 1m 1.05)
+R1 a 0 1k
+R2 a 0 1
+.tran 0 1m 0 1u
+.wave wave_bits.b32.wav 32 20k V(a)
+.wave wave_bits.b24.wav 24 20k V(a)
+.wave wave_bits.b20.wav 20 20k V(a)
+.wave wave_bits.b16.wav 16 20k V(a)
+.wave wave_bits.b12.wav 12 20k V(a)
+.wave wave_bits.b8.wav 8 20k V(a)
+.wave wave_bits.b4.wav 4 20k V(a)
+.wave wave_bits.b1.wav 1 20k V(a)
+.wave wave_bits.i8.wav 8 7k I(R2)
+.options numdgt=16 plotwinsize=0
+.end

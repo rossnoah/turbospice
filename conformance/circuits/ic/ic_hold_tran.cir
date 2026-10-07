@@ -1,0 +1,10 @@
+* .ic V(n) before .tran: exact hold
+* tspice: tier=tolerance
+V1 a 0 5
+R1 a d {r}
+R2 d 0 {r}
+.ic V(d)=2
+.param r=1
+.tran 1u
+.options numdgt=16 plotwinsize=0
+.end

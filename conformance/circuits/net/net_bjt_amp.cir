@@ -1,0 +1,18 @@
+* .net of a common-emitter amplifier (non-reciprocal 2-port)
+* tspice: tier=tolerance
+VCC vcc 0 12
+V1 in 0 AC 1 Rser=50
+C1 in b 10u
+R1 vcc b 100k
+R2 b 0 22k
+Q1 c b e NPN1
+RC vcc c 4.7k
+RE e 0 1k
+CE e 0 100u
+C2 c out 10u
+RL out 0 10k
+.model NPN1 NPN(Bf=150 Is=1e-14 Vaf=80 Cjc=3p Cje=8p Tf=0.4n Rb=50)
+.ac dec 5 10 100Meg
+.net I(RL) V1
+.options numdgt=16 plotwinsize=0
+.end

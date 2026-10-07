@@ -7,7 +7,8 @@ use tspice_wave::dataset::VarKind;
 use super::{DeviceGroup, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, LoadCtx, MatrixAlloc, OutVar, States, TruncCtx, UnknownAlloc, dev_display,
+    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, States, TruncCtx,
+    UnknownAlloc, dev_display,
 };
 use crate::waveform::Waveform;
 
@@ -151,6 +152,20 @@ impl DeviceGroup for VSourceGroup {
                 c.stamp_c(&d.hab, d.cpar);
             }
             c.rhs[d.br] += d.ac;
+        }
+    }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        // Rser is a noisy resistor (oracle: `v(V1)` appears, also for the
+        // .noise input source)
+        for d in &self.devs {
+            if d.rser > 0.0 {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part: "",
+                    port: NoisePort::Branch(d.br),
+                    psd: 4.0 * c.kt() * d.rser,
+                });
+            }
         }
     }
     fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {

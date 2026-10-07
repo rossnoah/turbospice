@@ -115,6 +115,30 @@ impl DeviceGroup for TLineGroup {
     fn kind(&self) -> &'static str {
         "T"
     }
+    fn save_extra(&self) -> Vec<f64> {
+        // per line: history length, then (t, v1, i1, v2, i2) records
+        let mut v = Vec::new();
+        for d in &self.devs {
+            v.push(d.hist.len() as f64);
+            for h in &d.hist {
+                v.extend_from_slice(&[h.0, h.1, h.2, h.3, h.4]);
+            }
+        }
+        v
+    }
+    fn load_extra(&mut self, data: &[f64]) {
+        let mut k = 0;
+        for d in &mut self.devs {
+            let Some(&n) = data.get(k) else { return };
+            k += 1;
+            d.hist.clear();
+            for _ in 0..n as usize {
+                let Some(r) = data.get(k..k + 5) else { return };
+                d.hist.push((r[0], r[1], r[2], r[3], r[4]));
+                k += 5;
+            }
+        }
+    }
     fn len(&self) -> usize {
         self.devs.len()
     }

@@ -58,6 +58,7 @@ fn run_tspice(case: &Case) -> Result<SimOutput, SimError> {
             main: Some(ds),
             op,
             log: None,
+            files: Vec::new(),
         }),
         Err(tspice_sim::SimError::Unsupported(m)) => Err(SimError::Unsupported(m)),
         Err(tspice_sim::SimError::Setup(m)) if m.contains("no analysis") => {

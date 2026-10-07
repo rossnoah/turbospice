@@ -595,7 +595,7 @@ fn close_frame(fr: Frame, stack: &mut [Frame]) {
 }
 
 /// `V(out)`, `V(a,b)` or `I(Vx)` argument.
-fn output_spec(a: &Arg) -> Option<OutputSpec> {
+pub(crate) fn output_spec(a: &Arg) -> Option<OutputSpec> {
     match &a.kind {
         ArgKind::Call { name, args } if name == "v" => {
             let n1 = args.first()?.word_folded()?;
