@@ -1,7 +1,6 @@
 //! Shared helpers for the simulator's differential tests.
 #![allow(dead_code)]
 
-
 use std::path::{Path, PathBuf};
 
 use num_complex::Complex64;

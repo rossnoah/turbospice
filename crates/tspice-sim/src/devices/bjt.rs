@@ -57,6 +57,8 @@ struct BjtModel {
     eg: f64,
     xti: f64,
     fc: f64,
+    iss: f64,
+    ns: f64,
     tnom: f64,
 }
 
@@ -111,6 +113,8 @@ impl BjtModel {
             eg: mp(m, "eg", 1.11),
             xti: mp(m, "xti", 3.0),
             fc: mp(m, "fc", 0.5),
+            iss: mp(m, "iss", 0.0),
+            ns: mp(m, "ns", 1.0),
             tnom: mp(m, "tnom", p.tnom) + junction::CTOK,
         }
     }
@@ -127,6 +131,8 @@ struct Op {
     capbc: f64,
     capbx: f64,
     capcs: f64,
+    /// substrate junction DC conductance
+    gcs: f64,
     /// d(Qbe)/d(Vbc) (transit-time cross term), raw capacitance.
     cbcx: f64,
     ic: f64,
@@ -547,7 +553,14 @@ impl DeviceGroup for BjtGroup {
             let mut cb = cb_dc;
             let mut geqcb = 0.0;
             let mut geqbx = 0.0;
-            let mut gccs = 0.0;
+            // substrate junction (present when Cjs or Iss is given), with gmin
+            let (ics_dc, gcs_dc) = if d.t_cjs > 0.0 || m.iss > 0.0 {
+                junction_currents(vcs, m.iss * d.area, m.ns, vt, gmin)
+            } else {
+                (0.0, 0.0)
+            };
+            let cqcs = cqcs + ics_dc;
+            let mut gccs = gcs_dc;
             if ag0 != 0.0 {
                 gpi += capbe * ag0;
                 cb += cqbe;
@@ -556,7 +569,7 @@ impl DeviceGroup for BjtGroup {
                 cc -= cqbc;
                 geqcb = cbcx * ag0;
                 geqbx = capbx * ag0;
-                gccs = capcs * ag0;
+                gccs += capcs * ag0;
             }
             d.op = Op {
                 gpi: gbe / d.t_bf + gben,
@@ -568,6 +581,7 @@ impl DeviceGroup for BjtGroup {
                 capbc,
                 capbx,
                 capcs,
+                gcs: gcs_dc,
                 cbcx,
                 ic: pol * (cc - cqbx - cqcs),
                 ib: pol * (cb + cqbx),
@@ -624,7 +638,7 @@ impl DeviceGroup for BjtGroup {
             let gmu = Complex64::new(o.gmu, 0.0) + j(o.capbc);
             let geqcb = j(o.cbcx);
             let geqbx = j(o.capbx);
-            let gccs = j(o.capcs);
+            let gccs = Complex64::new(o.gcs, w * o.capcs);
             let (gm, go, gx) = (o.gm, o.go, o.gx);
             let h = &d.h;
             let mat = &mut *ck.mat;
@@ -702,7 +716,7 @@ impl DeviceGroup for BjtGroup {
                 + vbc * (Complex64::new(o.gmu, 0.0) + j(o.capbc))
                 + vbc * j(o.cbcx);
             let ibx = vbx * j(o.capbx);
-            let ics = vcs * j(o.capcs);
+            let ics = vcs * Complex64::new(o.gcs, w * o.capcs);
             let ic = icore - ibx - ics;
             let ib = ibcore + ibx;
             out.push(ic);

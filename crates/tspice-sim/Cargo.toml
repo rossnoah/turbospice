@@ -15,3 +15,6 @@ num-complex.workspace = true
 serde.workspace = true
 rayon.workspace = true
 
+
+[dev-dependencies]
+tspice-conformance = { path = "../../conformance/harness" }

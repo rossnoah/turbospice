@@ -162,7 +162,8 @@ pub fn mp(m: Option<&tspice_netlist::circuit::Model>, key: &str, default: f64) -
 
 /// Model parameter, trying several aliases.
 pub fn mpa(m: Option<&tspice_netlist::circuit::Model>, keys: &[&str], default: f64) -> f64 {
-    m.and_then(|m| keys.iter().find_map(|k| lookup(m, k))).unwrap_or(default)
+    m.and_then(|m| keys.iter().find_map(|k| lookup(m, k)))
+        .unwrap_or(default)
 }
 
 pub fn mgiven(m: Option<&tspice_netlist::circuit::Model>, key: &str) -> bool {

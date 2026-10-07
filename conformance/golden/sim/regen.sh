@@ -15,8 +15,9 @@ run_one() {
   mkdir -p "$WORK/$n"
   cp "$CIRS/$n.cir" "$WORK/$n/"
   "$ORACLE" "$WORK/$n/$n.cir" || echo "oracle failed for $n" >&2
+  mkdir -p "$HERE/$n"
   for ext in raw op.raw log; do
-    [ -f "$WORK/$n/$n.$ext" ] && cp "$WORK/$n/$n.$ext" "$HERE/" || true
+    [ -f "$WORK/$n/$n.$ext" ] && cp "$WORK/$n/$n.$ext" "$HERE/$n/" || true
   done
 }
 i=0
