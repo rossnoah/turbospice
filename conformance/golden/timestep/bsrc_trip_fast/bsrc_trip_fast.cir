@@ -1,0 +1,9 @@
+* B-source step control: a ramp fast enough for tripped steps, the rest of
+* the interrupted step, and trial rejections (change > tripdv, retried h/8).
+* tspice: tier=tolerance reltol=1e-8
+B1 a 0 V=7e4*time
+R1 a 0 1k
+.tran 0 1m 0 100u
+.options numdgt=16 plotwinsize=0
+.meas TRAN sq INTEG V(a)*V(a)
+.end

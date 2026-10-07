@@ -141,6 +141,12 @@ impl<'a> Frame<'a> {
             .push(Diagnostic::error(code, msg, Some(span)));
     }
 
+    pub fn warn(&self, code: DiagCode, msg: impl Into<String>, span: Span) {
+        self.sink
+            .borrow_mut()
+            .push(Diagnostic::warning(code, msg, Some(span)));
+    }
+
     /// Evaluate an expression; on failure emit one diagnostic (unless a
     /// deeper cause was already reported) and return `Err`.
     pub fn eval_expr(&self, e: &Expr, profile: Profile, span: Span) -> Result<Value, ()> {

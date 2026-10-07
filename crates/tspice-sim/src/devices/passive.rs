@@ -840,7 +840,12 @@ impl DeviceGroup for InductorGroup {
     fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
         let mut dt = f64::INFINITY;
         for d in &self.devs {
-            dt = dt.min(c.charge_step(d.flux));
+            // LTspice halves the voltage part of the flux tolerance of
+            // inductors with series resistance (oracle: sim/rl_tran and an
+            // `L1 a 0 1m` driven by a SINE current agree only with this;
+            // with Rser=0 the SPICE3 tolerance matches)
+            let kv = if d.rser > 0.0 { 0.5 } else { 1.0 };
+            dt = dt.min(c.charge_step_k(d.flux, kv));
             if d.cpar != 0.0 {
                 dt = dt.min(c.charge_step(d.qpar));
             }

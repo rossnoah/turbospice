@@ -1,0 +1,11 @@
+* .step param with a positive increment and stop < start (corrected)
+* tspice: tier=tolerance
+.param r=1k
+V1 in 0 1
+R1 in out {r}
+R2 out 0 1k
+.step param r 2k 1k 250
+.dc V1 0 1 -0.5
+.options numdgt=16 plotwinsize=0
+.meas DC vo FIND V(out) AT 1
+.end

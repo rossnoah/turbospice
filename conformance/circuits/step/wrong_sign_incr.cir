@@ -1,0 +1,10 @@
+* .step model param and .dc with increments of the wrong sign (corrected)
+* tspice: tier=tolerance
+V1 in 0 1
+R1 in out 1k
+D1 out 0 dmod
+.model dmod D(Is=1e-14 N=1)
+.step D dmod(N) 1 2 -0.25
+.dc V1 2 0 0.25
+.options numdgt=16 plotwinsize=0
+.end

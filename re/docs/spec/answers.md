@@ -256,12 +256,62 @@ S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL g
   on Vt after landing is decided by round-off (`sim/buck`: ON at 20.005 µs, OFF at 10.005 µs).
 - **Current-controlled (W) switches are not event-located:** the state flips at the next time
   point (`switches/iswitch`, edge between two 1 µs points).
-- **Not reproduced:** step selection in purely resistive circuits driven by SINE sources and
-  B-sources (steps vary between 18 µs and 89 µs with no reactive element, `meas/subinterval_probe`;
-  every 3-4 steps a halved step in `behavioral/bsrc_tran`); the step shrinking towards a diode
+- **B-source step control** is now reproduced (see "B-source step control" below). **Not
+  reproduced:** the step shrinking towards a diode
   turn-off (`devices/buck_ideal` DCM onset). tspice-sim restarts with backward Euler after a
   junction turns off/on within one step, which removes trap ringing there; LTspice shows a
   few ringing samples instead.
+
+## Source waveform step limits and the first step (accuracy agent, oracle runs)
+
+Black-box runs of single sources into a 1 Ω resistor (`numdgt=16 plotwinsize=0`), comparing the
+accepted time points. The log's `Total iterations` is exactly 2 per step in all of them, so no
+step is rejected: the limits below are applied when the next step is planned, after a point
+is accepted at time `t`. tspice-sim now reproduces every one of these grids exactly
+(conformance/circuits/timestep/).
+
+- **SINE** limits the next step to `(0.015 + 0.1·|cos φ(t)|) / Freq`, φ(t) = 2π·Freq·(t−Td) +
+  Phi. Fitted on 80 steps of `SINE(0 1 1k)`, `.tran 0 5m 0 1m`: the residual of
+  `θ = 0.03π + 0.2π·|cos φ|` (θ = 2π·Freq·h) is 1e-14. The same grid comes out with
+  amplitude 1 or 100, offset 0 or 5, `reltol=1e-4`, `trtol=1`, damping `Theta=500`, and for an
+  I source. The limit applies only from Td (a breakpoint) to the end of the last cycle; the end
+  of the cycles is **not** a breakpoint (`SINE(0 1 1k 0 0 0 1.1)` has no point at 1.1 ms).
+  Several sources: the minimum. With an R-C load the result is min(this, the LTE step).
+- **SFFM** limits the next step to `(0.015 + 0.1·|cos φ(t)|) / (2·Fcar)`, φ the full modulated
+  phase. Independent of MDI and Fsig (checked with MDI 2/5 and Fsig 100/300 Hz).
+- **EXP** limits the step to a multiple of the active time constant. Between Td1 and Td2, with
+  x = (t−Td1)/Tau1: Tau1/10 for x < 5, Tau1/5 for x < 30, then 10·Tau1. After Td2, with
+  x = (t−Td2)/Tau2: Tau2/5 for x < 10, Tau2 for x < 30, then 30·Tau2 (one run each for
+  the last two values). Td1 and Td2 are breakpoints.
+- **First step** = min(hmax·1e-5, 1 ns, Tstep/100): `.tran 0 5m 0 1m` and `.tran 0 1m 0 1m`
+  start with 1 ns; `.tran 0 10` with 1 ns (not 9.8e-8); `.tran 1p 10m` with 1e-14; `.tran 50n 1`
+  with 5e-10.
+- **Newton start point:** LTspice's iteration counts are only reached with a linear
+  predictor (Newton starts from the extrapolation of the last two accepted points).
+  `bench/ring_osc_50` without Tox: LTspice 47293 steps / 235522 iterations; tspice-sim
+  47291 / 305256 without a predictor, 47291 / 249233 with it. The predictor also makes
+  `sim2/cap_q_flux` and `devices/rectifier` grid-exact.
+- **B-source with `time`** (`B1 a 0 V=sin(2*pi*1k*time)`, hmax 100 µs): steps alternate 1 µs and
+  16 µs while the source moves fast, and double (32, 64, 100 µs) near the peaks. This is the
+  B-source step control below.
+
+## MOSFET level 1 gate capacitance with Tox (accuracy agent, oracle runs)
+
+`Vg g 0 PWL(0 0 1m 3.3)`, `M1 d g 0 0 nch L=10u W=20u`, `NMOS(Level=1 Vto=0.7 Kp=100u
+Tox=50n)`, Cox = 3.9·ε0/Tox·W·L = 138.1 fF, I(Vg) = Cgg·3300 V/s:
+
+| Region | LTspice Cgg | Meyer (SPICE3) |
+|---|---|---|
+| accumulation (Vg ≈ 0) | 138.1 fF = Cox | Cox |
+| depletion, Vg = 0.12 / 0.32 / 0.52 V | 0.54 / 0.15 / 0.08 Cox | 0.97 / 0.64 / 0.31 Cox |
+| inversion, Vds = 0 | 206.3 fF = 1.49 Cox | Cox |
+| saturation, Vds = 1.65 V | 134.5 fF = 0.97 Cox | 2/3 Cox |
+
+This is models.md §6.1's "Yang-Chatterjee charge-based model, treated slightly differently
+for Level=1", not Meyer. tspice-sim uses Meyer (its half-capacitance bookkeeping was off by a
+factor of 2 before; fixed). With Meyer the 25-stage ring oscillator `conformance/bench/
+ring_osc_50` has a period of 11.31 ns against LTspice's 11.23 ns (it was 9.91 ns with the
+halved capacitances). Without Tox the two periods agree to 1e-6.
 
 ## `.end` (lexical.md, dot-commands.md §4.8)
 
@@ -730,3 +780,97 @@ Oracle runs (2026-10-07). `V1 in 0 SINE(0 1 5k)`, `R1 in a 1`, `L1 a 0 100u`, `.
 largest step is Tstop/1024 = 19.5 µs (ten points per period); an SFFM with 6.5 kHz content steps up
 to 11.5 µs. LTspice does not cap the step at a fraction of the source period; the steps come from
 the LTE alone. tspice-sim no longer caps it at period/50.
+
+Merge note: this is consistent with "Source waveform step limits" above. The SINE limit there,
+(0.015 + 0.1·|cos φ|)/Freq, is at least 15 µs at 5 kHz, so in this run the Tstop/1024 = 19.5 µs
+cap governs most steps. There is no static period/50 cap; the dynamic limit stays.
+
+## Time step after Tstart (merge lead, oracle runs, 2026-10-07)
+
+`V1 a 0 PWL(0 -1.5 1m 1.5)`, `R1 a 0 1k`, `V2 b 0 SIN(0 0.9 1k)`, `R2 b 0 1k`:
+
+| `.tran` | points | step after Tstart |
+|---|---:|---|
+| `0 2m 0 0.25m` | 54 | SINE limit, up to 115 µs |
+| `0 2m 0.5m 0.25m` | 255 | 6 µs = (2m − 0.5m)/250 |
+| `0 2m 1m 0.25m` | 250 | 4 µs = (2m − 1m)/250 |
+| `0 2m 0.5m` | 775 | 1.953 µs = Tstop/1024 (the smaller cap) |
+
+With Tstart > 0, from Tstart onward the step is also capped at (Tstop − Tstart)/250.
+tspice-sim now does the same: 254, 775 and 251 points. `conformance/circuits/output/wave_tstart`
+passes again.
+## Increment of the wrong sign in `.step` / `.dc` (oracle runs, 2026-10-07)
+
+Circuits: `conformance/circuits/step/wrong_sign_incr.cir` (`.step D dmod(N) 1 2 -0.25` with
+`.dc V1 2 0 0.25`) and `wrong_sign_param.cir` (`.step param r 2k 1k 250` with `.dc V1 0 1 -0.5`).
+
+| Question | Answer |
+|---|---|
+| Linear range whose increment points away from stop | Not an error: LTspice prints `<file>(<line>): Corrected wrong sign of increment.` with a caret under the increment and flips its sign. `.step param r 1k 2k -250` runs 5 steps (1k..2k); `.dc V1 0 1 -0.25` gives 5 points. |
+| Which commands | `.step` (param, model param) and `.dc` alike. For a stepped `.dc`, the `.dc` message is repeated before every step. |
+| dec/oct | Not affected (no sign). |
+
+turbo-spice emits a warning with the same text at the increment's span.
+
+## B-source step control (`tripdv`/`tripdt`) (accuracy agent, oracle runs, 2026-10-07)
+
+About 90 black-box runs of `B1 a 0 V=<expr>` into 1 kΩ (ramps `S*time` for S = 1e2..1e7 V/s,
+sines through `V(in)`, `V(in)^2`, `abs()`; dTmax 0.2 µs..100 ms; Tstop 20 µs..10 s; explicit
+`tripdv`/`tripdt`; two sources in one circuit), comparing the accepted time points. Circuits
+kept in the corpus: `conformance/circuits/timestep/bsrc_trip_{ramp,sine,fast}.cir`.
+
+- **Defaults:** tripdv = 1 (V for `V=`, A for `I=`), tripdt = **1 µs**, independent of Tstop
+  and dTmax. Explicit `tripdv=1 tripdt=1u` gives identical grids. Everything scales with
+  S/tripdv. `.options no_auto_tripdt` changes nothing here. An `I=` source with mA values
+  never trips.
+- **Planned trips.** Let `I` be the planned step *before* the dTmax cap (it keeps doubling
+  while the actual step is capped: 131, 262, 524 µs planned while 100 µs are taken), `dv` the
+  source's change over the last accepted step and `h_prev` the actual step before that one.
+  After an accepted point, the source trips when `|dv| * I / h_prev >= tripdv / 2`. Then the
+  next step is tripdt (only if the step would otherwise be longer), and the step after it is
+  `min(I_next - tripdt, 16 tripdt)` (the rest of the step that the trip interrupted, at most
+  16x), then the usual doubling. Examples (S = 1e3 V/s, dTmax 100 µs): 100, 100, 100, then
+  1, 16, 32, 64, 100, 100, 100, 1, ... For S·tripdt > 1/512 the check after the 16·tripdt
+  step trips again: 1, 16, 1, 16, ... (boundary seen between tripdt = 1.95 µs and 1.96 µs at
+  S = 1e3).
+- **Trial rejection.** A trial step longer than tripdt over which the source value moves by
+  more than tripdv is rejected and retried with h/8 (`1e5*time`: a planned 13.384 µs rest is
+  retried with 1.673 µs). The comparison is strict; exactly tripdv is accepted.
+- **Several sources:** the **first** tripping source in netlist order sets the step. With
+  B1 (sine, tripdt 1 µs) before B2 (ramp, tripdt 0.5 µs), the 0.5 µs steps appear only while B1
+  does not trip.
+- Steps of at most tripdt are never affected (`2e4*time` with dTmax 20 ns takes 20 ns steps
+  with 0.4 V changes, no rejection).
+
+tspice-sim reproduces all of these grids exactly (one exception: a 10 µs trial with a change
+of exactly 1.0 V is decided by round-off in LTspice).
+
+## Switch current limit (`SW` level 1 `Ilimit`) (accuracy agent, oracle runs, 2026-10-07)
+
+Circuits: `V1 in 0 10`, `S2 in out2 ctl 0 SWL2`, `R2 out2 0 10`,
+`SW(Ron=0.1 Roff=1Meg Vt=0.5 Vh=-0.2 Ilimit=0.5)`, control `PULSE(0 1 10u 1u 1u ...)` (or a PWL
+ramp), dTmax 0.05/0.1/0.2 µs; also `Vh=0`, `Ilimit=5` (never limiting) and a constant control.
+Kept in the corpus: `conformance/circuits/sim2/sw_ilimit.cir`, `sw_ilimit_ring.cir`.
+
+- **Level 1 `Ilimit` is an abrupt clamp**, `|I| = min(g|V|, Ilimit)`: at Vc = Vt (g = 1/√(Ron·Roff))
+  the output is exactly the unlimited divider value, where `Ilimit·tanh(gV/Ilimit)` would be
+  0.13 % lower.
+- **Overshoot and ringing after turn-on**: V(out2) reaches 5.0081 V (limit 5 V) and then
+  rings with the per-step recurrence `e(n+1) = e(n) - e(n-1)/2` (e = V - 5 V): a period of 8
+  time steps and a decay of 16 per period, whatever the step size. A constant control from
+  t = 0 gives exactly 5 V. This is reproduced to 1e-11 by: (1) the clamped switch is stamped
+  as its chord conductance `Ilimit/|V|` with no derivative terms, so Newton becomes a
+  fixed-point iteration whose error halves each iteration; (2) the transient Newton starts
+  from the linear predictor; (3) **on convergence the solution kept is the point of the last
+  linearization** (the iterate the devices were loaded at), not the result of the final solve
+  (SPICE3 keeps `CKTrhsOld`). In steady state that is one chord step from the predictor:
+  e(n+1) = (2e(n) - e(n-1))/2. At the turn-on point the iteration runs until two iterates
+  differ by less than reltol·|V| + vntol; the kept value 5.008101905 is the 9th iterate.
+- The reported switch current is not the KCL current: it is the chord conductance times the
+  switch voltage of the final solve (5.0081 V on 10 Ω reports 0.500405 A). Not reproduced
+  (tspice reports the clamped current, 0.5 A).
+- **Smooth switches (`Vh < 0`) limit the step** while the control crosses the transition
+  window: about a quarter of the window per step (`(Vc - (Vt - |Vh|)) / 2|Vh|` advances by
+  0.245-0.28 per step) independent of Ron/Roff, the load and Ilimit; it looks like a
+  truncation-error estimate on the smoothstep. Not reproduced: the grids differ by a few
+  points around each transition.

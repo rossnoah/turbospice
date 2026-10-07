@@ -218,10 +218,6 @@ struct Switch {
     // linearization at the last load
     g: f64,
     iv: Iv,
-    /// Accepted (time, V + Vser, limited) history for the level-1 limit
-    /// predictor.
-    hist: [(f64, f64, bool); 2],
-    nhist: usize,
     /// V + Vser at the last DC load (the operating point).
     vdc: f64,
     /// Prediction used at the last load.
@@ -336,8 +332,6 @@ impl SwitchGroup {
             hl: [0; 5],
             g: 0.0,
             iv: Iv::default(),
-            hist: [(0.0, 0.0, false); 2],
-            nhist: 0,
             vdc: 0.0,
             vp: None,
         });
@@ -374,17 +368,6 @@ impl Switch {
 
     fn reported_c(&self, i_ab: Complex64) -> Complex64 {
         if self.ctl.is_some() { i_ab } else { -i_ab }
-    }
-
-    /// Linear extrapolation of V + Vser from the last two accepted points,
-    /// when the limit was active at both (otherwise the exact clamp).
-    fn vpred(&self, t: f64) -> Option<f64> {
-        let (t1, v1, l1) = self.hist[0];
-        let (t0, v0, l0) = self.hist[1];
-        if self.nhist < 2 || !(l1 && l0) || t1 <= t0 {
-            return None;
-        }
-        Some(v1 + (v1 - v0) * (t - t1) / (t1 - t0))
     }
 }
 
@@ -492,8 +475,14 @@ impl DeviceGroup for SwitchGroup {
             } else {
                 d.law.smooth_g(vc)
             };
+            // level-1 Ilimit in a transient: the clamp is stamped as its
+            // chord conductance Ilimit/|V| at the Newton iterate, without
+            // derivative terms, so Newton becomes a fixed-point iteration
+            // that halves the error (oracle, re/docs/spec/answers.md
+            // "Switch current limit"; the Newton start is the transient
+            // predictor's extrapolation)
             let vpred = if tran && d.law.ilimit.is_finite() && d.law.level == 1 {
-                d.vpred(c.time)
+                Some(v + d.law.vser)
             } else {
                 None
             };
@@ -548,24 +537,12 @@ impl DeviceGroup for SwitchGroup {
             }
         }
     }
-    fn accept(&mut self, x: &[f64], st: &States, time: f64) {
+    fn accept(&mut self, _x: &[f64], st: &States, _time: f64) {
         // after rotation s[1] is the accepted point and s[2] the one before
         for d in &mut self.devs {
             if d.law.hard() && d.ctl.is_none() && (st.s[1][d.s] > 0.5) != (st.s[2][d.s] > 0.5) {
                 self.event = true;
             }
-            let ve = x[d.a] - x[d.m] + d.law.vser;
-            let limited = d.law.ilimit.is_finite() && d.g * ve.abs() > d.law.ilimit;
-            if d.nhist == 0 {
-                // the operating point is the first history point
-                d.hist[0] = (0.0, d.vdc, false);
-                d.nhist = 1;
-            }
-            if time > d.hist[0].0 {
-                d.hist[1] = d.hist[0];
-                d.nhist = 2;
-            }
-            d.hist[0] = (time, ve, limited);
         }
     }
     fn take_event(&mut self) -> bool {

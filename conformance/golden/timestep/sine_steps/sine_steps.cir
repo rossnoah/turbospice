@@ -1,0 +1,19 @@
+* Time-step limit of SINE sources in a resistive circuit: the step after each
+* point is (0.015 + 0.1|cos(phase)|)/freq (min over sources), from Td to the
+* end of the last cycle. MAX/MIN of products only match on the same grid.
+* tspice: tier=tolerance
+V1 a 0 SINE(0.2 1 1k 0 0 30)
+V2 b 0 SINE(0 2 3.3k 0.4m 200 0 4)
+V3 c 0 SINE(1 0.5 700 0 0 0 1.5)
+R1 a 0 1
+R2 b 0 1k
+R3 c 0 10
+.tran 0 4m 0 1m
+.options numdgt=16 plotwinsize=0
+.meas TRAN pmax MAX V(a)*V(b)
+.meas TRAN pmin MIN V(a)*V(b)
+.meas TRAN cmax MAX V(c)*V(a)
+.meas TRAN cmin MIN V(c)*V(a)
+.meas TRAN amax MAX V(a)
+.meas TRAN bmin MIN V(b)
+.end

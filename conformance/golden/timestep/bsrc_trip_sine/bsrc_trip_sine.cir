@@ -1,0 +1,13 @@
+* B-source step control following a sine (trips near the zero crossings) and
+* a fast ramp with explicit tripdv/tripdt (trial rejections, h/8 retries).
+* tspice: tier=tolerance reltol=1e-8
+V1 in 0 SINE(0 1 1k)
+B1 a 0 V=2*V(in)
+R1 a 0 1k
+B2 b 0 V=2e4*time tripdv=0.5 tripdt=0.5u
+R2 b 0 1k
+.tran 0 2m 0 20u
+.options numdgt=16 plotwinsize=0
+.meas TRAN sq INTEG V(a)*V(a)
+.meas TRAN sb INTEG V(b)*V(b)
+.end

@@ -14,7 +14,11 @@
 //! * [`LuSolver::refactor`] recomputes the numeric values reusing the patterns
 //!   and pivot order; it fails with [`LuError::PivotTooSmall`] when a pivot
 //!   degrades, in which case the caller (or [`LuSolver::factor_auto`]) does a
-//!   full pivoting factorization.
+//!   full pivoting factorization. It is *partial*: the values of the last
+//!   factorization are kept, and the columns before the first column (in
+//!   elimination order) whose entries changed are not recomputed, since a
+//!   left-looking column only depends on its own entries and on the earlier
+//!   columns. Linear circuits at a constant time step skip it entirely.
 //!
 //! Values may be `f64` or `Complex64` (see [`Scalar`]).
 
@@ -329,9 +333,16 @@ pub struct LuSolver<T: Scalar> {
     flag: Vec<usize>,
     stack: Vec<(usize, usize)>,
     topo: Vec<usize>,
+    /// Values of the last factorization in CSC order (`last[p]` for CSC
+    /// position `p`), for partial refactorization.
+    last: Vec<T>,
     /// Statistics.
     pub n_factor: u64,
     pub n_refactor: u64,
+    /// Refactorizations that found the matrix unchanged.
+    pub n_skipped: u64,
+    /// Columns recomputed by refactorizations.
+    pub n_cols_refactored: u64,
 }
 
 const UNSET: usize = usize::MAX;
@@ -367,8 +378,11 @@ impl<T: Scalar> LuSolver<T> {
             flag: vec![UNSET; n],
             stack: Vec::new(),
             topo: Vec::new(),
+            last: Vec::new(),
             n_factor: 0,
             n_refactor: 0,
+            n_skipped: 0,
+            n_cols_refactored: 0,
         }
     }
 
@@ -506,6 +520,8 @@ impl<T: Scalar> LuSolver<T> {
         for r in self.l_idx.iter_mut() {
             *r = self.pinv[*r];
         }
+        self.last.clear();
+        self.last.extend(pat.handle.iter().map(|&h| vals[h]));
         self.factored = true;
         Ok(())
     }
@@ -549,7 +565,31 @@ impl<T: Scalar> LuSolver<T> {
         self.n_refactor += 1;
         let n = self.n;
         let pat = Arc::clone(&self.pattern);
+        // First column (in elimination order) whose entries changed; the
+        // factors of the columns before it are still valid.
+        let mut k0 = n;
         for k in 0..n {
+            let col = self.q[k];
+            let mut changed = false;
+            for p in pat.col_ptr[col]..pat.col_ptr[col + 1] {
+                let v = vals[pat.handle[p]];
+                // `!=` also catches NaN, which the numeric pass rejects
+                #[allow(clippy::float_cmp)]
+                if v != self.last[p] {
+                    self.last[p] = v;
+                    changed = true;
+                }
+            }
+            if changed && k0 == n {
+                k0 = k;
+            }
+        }
+        if k0 == n {
+            self.n_skipped += 1;
+            return Ok(());
+        }
+        self.n_cols_refactored += (n - k0) as u64;
+        for k in k0..n {
             let col = self.q[k];
             for p in pat.col_ptr[col]..pat.col_ptr[col + 1] {
                 let r = pat.row_idx[p];

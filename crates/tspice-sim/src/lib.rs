@@ -186,123 +186,244 @@ pub fn simulate(
 /// merge the results into one dataset with one run per step point
 /// (`Run::params` = the circuit's `step_params`).
 pub fn simulate_plan(circuits: &[FlatCircuit], opts: &SimOptions) -> Result<Dataset, SimError> {
+    let threads = rayon::current_num_threads();
+    if circuits.len() >= 2 && threads > 1 && std::env::var_os("TSPICE_SERIAL_STEP").is_none() {
+        return simulate_plan_parallel(circuits, opts, threads);
+    }
     let mut merged: Option<Dataset> = None;
     let n = circuits.len().max(1);
     for (k, c) in circuits.iter().enumerate() {
-        let an = c
-            .analyses
-            .first()
-            .ok_or_else(|| SimError::Setup("no analysis directive".into()))?;
-        let sub = SimOptions {
-            progress: opts.progress.clone().map(|p| {
-                let f: ProgressFn = Arc::new(move |pr: Progress| {
-                    p(Progress {
-                        fraction: (k as f64 + pr.fraction) / n as f64,
-                        x: pr.x,
+        let sub = step_options(opts, c, k, n);
+        let ds = run_step(c, &sub, n > 1)?;
+        merge_step(&mut merged, ds, k)?;
+    }
+    merged.ok_or_else(|| SimError::Setup("empty run plan".into()))
+}
+
+/// Options of step `k` of `n` run in sequence: progress scaled into the
+/// plan's range, stream events carrying the step parameters first.
+fn step_options(opts: &SimOptions, c: &FlatCircuit, k: usize, n: usize) -> SimOptions {
+    SimOptions {
+        progress: opts.progress.clone().map(|p| {
+            let f: ProgressFn = Arc::new(move |pr: Progress| {
+                p(Progress {
+                    fraction: (k as f64 + pr.fraction) / n as f64,
+                    x: pr.x,
+                })
+            });
+            f
+        }),
+        cancel: opts.cancel.clone(),
+        output_base: opts.output_base.clone(),
+        input_dir: opts.input_dir.clone(),
+        // Each step's runs carry the step parameters first (as in the merged dataset).
+        stream: opts.stream.clone().map(|s| {
+            let step = c.step_params.clone();
+            let f: StreamFn = Arc::new(move |ev: StreamEvent<'_>| match ev {
+                StreamEvent::Begin {
+                    analysis,
+                    variables,
+                    params,
+                } if !step.is_empty() => {
+                    let mut p = step.clone();
+                    p.extend_from_slice(params);
+                    s(StreamEvent::Begin {
+                        analysis,
+                        variables,
+                        params: &p,
                     })
-                });
-                f
-            }),
+                }
+                other => s(other),
+            });
+            f
+        }),
+    }
+}
+
+/// `.step` runs are independent: simulate them on the rayon pool, a chunk
+/// of runs at a time, then merge (and stream) the chunk's results in step
+/// order, so the output is identical to the sequential plan.
+fn simulate_plan_parallel(
+    circuits: &[FlatCircuit],
+    opts: &SimOptions,
+    threads: usize,
+) -> Result<Dataset, SimError> {
+    use rayon::prelude::*;
+    let n = circuits.len();
+    // Without streaming nothing is shown before the end: one parallel batch.
+    let chunk = if opts.stream.is_some() || opts.progress.is_some() {
+        (8 * threads).max(2)
+    } else {
+        n
+    };
+    let mut merged: Option<Dataset> = None;
+    let mut done = 0usize;
+    let mut sbuf: Vec<f64> = Vec::new();
+    let mut cbuf: Vec<num_complex::Complex64> = Vec::new();
+    // With a live display, the first step runs alone with live streaming and
+    // progress, so waveforms appear right away.
+    let mut rest = circuits;
+    if opts.stream.is_some() || opts.progress.is_some() {
+        let ds = run_step(&circuits[0], &step_options(opts, &circuits[0], 0, n), true)?;
+        merge_step(&mut merged, ds, 0)?;
+        done = 1;
+        rest = &circuits[1..];
+    }
+    for group in rest.chunks(chunk) {
+        if opts.cancelled() {
+            return Err(SimError::Cancelled);
+        }
+        let sub = SimOptions {
+            progress: None,
             cancel: opts.cancel.clone(),
             output_base: opts.output_base.clone(),
             input_dir: opts.input_dir.clone(),
-            // Each step's runs carry the step parameters first (as in the merged dataset).
-            stream: opts.stream.clone().map(|s| {
-                let step = c.step_params.clone();
-                let f: StreamFn = Arc::new(move |ev: StreamEvent<'_>| match ev {
-                    StreamEvent::Begin {
-                        analysis,
-                        variables,
-                        params,
-                    } if !step.is_empty() => {
-                        let mut p = step.clone();
-                        p.extend_from_slice(params);
-                        s(StreamEvent::Begin {
-                            analysis,
-                            variables,
-                            params: &p,
-                        })
-                    }
-                    other => s(other),
-                });
-                f
-            }),
+            stream: None,
         };
-        let mut ds = simulate(c, an, &sub)?;
-        // A stepped .op is an "Operating Point" plot whose first vector is
-        // the innermost step value (LTspice; `temp` shows as `temperature`).
-        if matches!(an, Analysis::Op)
-            && let Some((name, v)) = c.step_params.first()
-        {
-            let name = if name.eq_ignore_ascii_case("temp") {
-                "temperature".to_string()
-            } else {
-                name.clone()
-            };
-            ds.variables.insert(
-                0,
-                tspice_wave::dataset::Variable {
-                    name,
-                    kind: tspice_wave::dataset::VarKind::Other,
-                },
-            );
-            for r in ds.runs.iter_mut() {
-                if let tspice_wave::dataset::Columns::Real(cols) = &mut r.columns {
-                    cols.insert(0, vec![*v]);
+        let results: Vec<Result<Dataset, SimError>> =
+            group.par_iter().map(|c| run_step(c, &sub, true)).collect();
+        for r in results {
+            let ds = r?;
+            if let Some(s) = &opts.stream {
+                replay_stream(s, &ds, &mut sbuf, &mut cbuf);
+            }
+            merge_step(&mut merged, ds, done)?;
+            done += 1;
+        }
+        opts.report(done as f64 / n as f64, 0.0);
+    }
+    merged.ok_or_else(|| SimError::Setup("empty run plan".into()))
+}
+
+/// Re-emit the stream events of a finished step (analyses that stream
+/// while running: `.tran`, `.dc`, `.ac`).
+fn replay_stream(
+    s: &StreamFn,
+    ds: &Dataset,
+    sbuf: &mut Vec<f64>,
+    cbuf: &mut Vec<num_complex::Complex64>,
+) {
+    use tspice_wave::dataset::{AnalysisKind, Columns};
+    if !matches!(
+        ds.analysis,
+        AnalysisKind::Transient | AnalysisKind::DcSweep | AnalysisKind::Ac
+    ) {
+        return;
+    }
+    for run in &ds.runs {
+        s(StreamEvent::Begin {
+            analysis: ds.analysis,
+            variables: &ds.variables,
+            params: &run.params,
+        });
+        match &run.columns {
+            Columns::Real(cols) => {
+                let npts = cols.first().map_or(0, |c| c.len());
+                for i in 0..npts {
+                    sbuf.clear();
+                    sbuf.extend(cols.iter().map(|c| c[i]));
+                    s(StreamEvent::Point(sbuf));
                 }
             }
-        }
-        // A stepped single-frequency .ac/.noise uses the innermost step value
-        // as its axis instead of the frequency (oracle, analysis/noise_step1).
-        let single_point = match an {
-            Analysis::Ac { sweep } | Analysis::Noise { sweep, .. } => sweep.points().len() == 1,
-            _ => false,
-        };
-        if single_point
-            && circuits.len() > 1
-            && let Some((name, v)) = c.step_params.first()
-            && let Some(axis) = ds.variables.first_mut()
-        {
-            axis.name = if name.eq_ignore_ascii_case("temp") {
-                "temperature".to_string()
-            } else {
-                name.clone()
-            };
-            axis.kind = tspice_wave::dataset::VarKind::Param;
-            for r in ds.runs.iter_mut() {
-                match &mut r.columns {
-                    tspice_wave::dataset::Columns::Real(cols) => cols[0] = vec![*v],
-                    tspice_wave::dataset::Columns::Complex(cols) => {
-                        cols[0] = vec![num_complex::Complex64::new(*v, 0.0)]
-                    }
+            Columns::Complex(cols) => {
+                let npts = cols.first().map_or(0, |c| c.len());
+                for i in 0..npts {
+                    cbuf.clear();
+                    cbuf.extend(cols.iter().map(|c| c[i]));
+                    s(StreamEvent::PointComplex(cbuf));
                 }
-            }
-        }
-        for r in ds.runs.iter_mut() {
-            let mut p = c.step_params.clone();
-            p.append(&mut r.params);
-            r.params = p;
-        }
-        match &mut merged {
-            None => merged = Some(ds),
-            Some(m) => {
-                if m.variables != ds.variables {
-                    return Err(SimError::Setup(
-                        "stepped runs produced different variables".into(),
-                    ));
-                }
-                m.runs.extend(ds.runs);
-                // later steps' OP reports, for the stepped log
-                m.meta.extend(
-                    ds.meta
-                        .into_iter()
-                        .filter(|(key, _)| key == "OpMethod")
-                        .map(|(key, v)| (format!("Step{k}.{key}"), v)),
-                );
             }
         }
     }
-    merged.ok_or_else(|| SimError::Setup("empty run plan".into()))
+}
+
+/// Simulate one step of a plan: the circuit's first analysis, with the step
+/// parameters prepended to each run's parameters (`stepped`: the plan has
+/// more than one step).
+fn run_step(c: &FlatCircuit, sub: &SimOptions, stepped: bool) -> Result<Dataset, SimError> {
+    let an = c
+        .analyses
+        .first()
+        .ok_or_else(|| SimError::Setup("no analysis directive".into()))?;
+    let mut ds = simulate(c, an, sub)?;
+    // A stepped .op is an "Operating Point" plot whose first vector is
+    // the innermost step value (LTspice; `temp` shows as `temperature`).
+    if matches!(an, Analysis::Op)
+        && let Some((name, v)) = c.step_params.first()
+    {
+        let name = if name.eq_ignore_ascii_case("temp") {
+            "temperature".to_string()
+        } else {
+            name.clone()
+        };
+        ds.variables.insert(
+            0,
+            tspice_wave::dataset::Variable {
+                name,
+                kind: tspice_wave::dataset::VarKind::Other,
+            },
+        );
+        for r in ds.runs.iter_mut() {
+            if let tspice_wave::dataset::Columns::Real(cols) = &mut r.columns {
+                cols.insert(0, vec![*v]);
+            }
+        }
+    }
+    // A stepped single-frequency .ac/.noise uses the innermost step value
+    // as its axis instead of the frequency (oracle, analysis/noise_step1).
+    let single_point = match an {
+        Analysis::Ac { sweep } | Analysis::Noise { sweep, .. } => sweep.points().len() == 1,
+        _ => false,
+    };
+    if single_point
+        && stepped
+        && let Some((name, v)) = c.step_params.first()
+        && let Some(axis) = ds.variables.first_mut()
+    {
+        axis.name = if name.eq_ignore_ascii_case("temp") {
+            "temperature".to_string()
+        } else {
+            name.clone()
+        };
+        axis.kind = tspice_wave::dataset::VarKind::Param;
+        for r in ds.runs.iter_mut() {
+            match &mut r.columns {
+                tspice_wave::dataset::Columns::Real(cols) => cols[0] = vec![*v],
+                tspice_wave::dataset::Columns::Complex(cols) => {
+                    cols[0] = vec![num_complex::Complex64::new(*v, 0.0)]
+                }
+            }
+        }
+    }
+    for r in ds.runs.iter_mut() {
+        let mut p = c.step_params.clone();
+        p.append(&mut r.params);
+        r.params = p;
+    }
+    Ok(ds)
+}
+
+/// Append step `k`'s runs to the merged dataset.
+fn merge_step(merged: &mut Option<Dataset>, ds: Dataset, k: usize) -> Result<(), SimError> {
+    match merged {
+        None => *merged = Some(ds),
+        Some(m) => {
+            if m.variables != ds.variables {
+                return Err(SimError::Setup(
+                    "stepped runs produced different variables".into(),
+                ));
+            }
+            m.runs.extend(ds.runs);
+            // later steps' OP reports, for the stepped log
+            m.meta.extend(
+                ds.meta
+                    .into_iter()
+                    .filter(|(key, _)| key == "OpMethod")
+                    .map(|(key, v)| (format!("Step{k}.{key}"), v)),
+            );
+        }
+    }
+    Ok(())
 }
 
 /// Operating point preceding a `.tran`/`.ac` (LTspice's `.op.raw`).

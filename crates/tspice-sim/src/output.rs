@@ -17,6 +17,9 @@ pub struct OutPlan {
     /// For each output var, its index in the raw value vector.
     src: Vec<usize>,
     n_nodes: usize,
+    /// Per device group: (any of its outputs selected, number of outputs).
+    /// Groups with no selected output are not evaluated at each point.
+    groups: Vec<(bool, usize)>,
     scratch: std::cell::RefCell<Vec<f64>>,
     scratch_c: std::cell::RefCell<Vec<Complex64>>,
 }
@@ -91,7 +94,12 @@ impl OutPlan {
             });
         }
         let n_nodes = raw.len();
-        raw.extend(eng.outputs());
+        let mut group_ranges = Vec::with_capacity(eng.groups.len());
+        for g in &eng.groups {
+            let start = raw.len();
+            g.outputs(&mut raw);
+            group_ranges.push(start..raw.len());
+        }
         let keep = |name: &str| -> bool {
             if saves.is_empty() {
                 !is_hierarchical(name)
@@ -115,6 +123,10 @@ impl OutPlan {
         nodes.sort_by(|&a, &b| raw[a].name.cmp(&raw[b].name));
         others.sort_by(|&a, &b| raw[a].name.cmp(&raw[b].name));
         let src: Vec<usize> = nodes.into_iter().chain(others).collect();
+        let groups = group_ranges
+            .iter()
+            .map(|r| (src.iter().any(|i| r.contains(i)), r.len()))
+            .collect();
         let vars = src
             .iter()
             .map(|&i| Variable {
@@ -126,6 +138,7 @@ impl OutPlan {
             vars,
             src,
             n_nodes,
+            groups,
             scratch: Default::default(),
             scratch_c: Default::default(),
         }
@@ -136,7 +149,14 @@ impl OutPlan {
         let mut raw = self.scratch.borrow_mut();
         raw.clear();
         raw.extend_from_slice(&eng.x[1..=self.n_nodes]);
-        eng.eval_outputs(&mut raw);
+        for (g, &(need, count)) in eng.groups.iter().zip(&self.groups) {
+            if need {
+                g.eval_outputs(&eng.x, &eng.states, &mut raw);
+            } else {
+                let len = raw.len();
+                raw.resize(len + count, 0.0);
+            }
+        }
         out.clear();
         out.extend(self.src.iter().map(|&i| raw[i]));
     }

@@ -856,6 +856,14 @@ impl Engine {
                     self.names[wi], self.xnew[wi]
                 );
             }
+            if conv && ctl.integ.is_some() {
+                // In transient LTspice keeps the point of the last
+                // linearization (the device states belong to it), not the
+                // final solve (oracle: the chord iteration of a current-
+                // limited switch, re/docs/spec/answers.md "Switch current
+                // limit")
+                return Ok(iter + 1);
+            }
             std::mem::swap(&mut self.x, &mut self.xnew);
             if conv {
                 return Ok(iter + 1);
@@ -1281,6 +1289,28 @@ impl Engine {
             .iter()
             .map(|g| g.max_step_at(t))
             .fold(f64::INFINITY, f64::min)
+    }
+
+    /// Largest next step after the accepted point `t` (source waveforms).
+    pub fn step_hint(&self, t: f64) -> f64 {
+        self.groups
+            .iter()
+            .map(|g| g.step_hint(t))
+            .fold(f64::INFINITY, f64::min)
+    }
+
+    /// See [`DeviceGroup::trip_trial`].
+    pub fn trip_trial(&self, h: f64) -> bool {
+        self.groups.iter().any(|g| g.trip_trial(&self.x, h))
+    }
+
+    /// See [`DeviceGroup::trip_plan`].
+    pub fn trip_plan(&self, intent: f64, h_prev: f64) -> f64 {
+        self.groups
+            .iter()
+            .map(|g| g.trip_plan(intent, h_prev))
+            .find(|t| t.is_finite())
+            .unwrap_or(f64::INFINITY)
     }
 
     pub fn next_corner(&self, t: f64) -> f64 {

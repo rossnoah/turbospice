@@ -512,7 +512,7 @@ fn tran(
     // Time-step control follows SPICE3 (Nagel 1975; Quarles 1989) as
     // observed on LTspice (oracle; re/docs/spec/answers.md, "Transient time
     // points"):
-    // * the first step is hmax*1e-5 and is repeated once (the first point is
+    // * the first step is min(hmax*1e-5, 1 ns, Tstep/100), repeated once (the first point is
     //   accepted without LTE check), both with backward Euler;
     // * after an accepted point the next step is min(2h, h_LTE), h_LTE being
     //   the divided-difference truncation-error estimate; a trial whose
@@ -522,13 +522,32 @@ fn tran(
     // * PULSE corners are only landed on: the interrupted step resumes, i.e.
     //   the growth limit after the corner is max(2h, rest of that step).
     let mut t = t_begin;
-    let mut h = h_begin.unwrap_or(hmax * 1e-5);
+    // First step: hmax*1e-5, but at most 1 ns and Tstep/100 (oracle:
+    // `.tran 0 5m 0 1m` starts with 1 ns, `.tran 10p 10m` with 0.1 fs); a
+    // `.loadstate` restart uses LTspice's restart step instead.
+    let mut h = h_begin.unwrap_or_else(|| {
+        let h = (hmax * 1e-5).min(1e-9);
+        if spec.tstep > 0.0 {
+            h.min(spec.tstep / 100.0)
+        } else {
+            h
+        }
+    });
     let mut hist = [h, h, h, h];
+    // Behavioral-source step control (oracle, re/docs/spec/answers.md
+    // "B-source step control"): `intent` is the planned step before the
+    // hmax cap, which keeps doubling while the actual step is capped;
+    // `trip_rest` is the step after a `tripdt` step.
+    let mut intent = h;
+    let mut trip_rest: Option<f64> = None;
     let mut order = 1usize;
     let mut first = true;
     // steps after a discontinuity whose LTE history spans the jump
     let mut lte_skip = 0u32;
     let mut xprev = eng.x.clone();
+    let mut xprev2 = eng.x.clone();
+    let mut have_prev2 = false;
+    let predict = std::env::var_os("TSPICE_NO_PREDICT").is_none();
     let mut nsteps = 0u64;
     let mut rejected = 0u64;
     let tstart_bp = if tstart > t && tstart < tstop {
@@ -610,7 +629,15 @@ fn tran(
         }
         // `h` is the planned step, not yet capped by hmax
         let plan = h;
-        let mut hstep = plan.min(hmax).min(eng.max_step_at(t));
+        // From Tstart on the step is also capped at (Tstop - Tstart)/250
+        // (oracle: `.tran 0 2m 0.5m 0.25m` steps 6 us after 0.5 ms,
+        // `.tran 0 2m 1m 0.25m` 4 us; without Tstart the SINE limit rules)
+        let hcap = if tstart > 0.0 && t >= tstart - hmin {
+            hmax.min((tstop - tstart) / 250.0)
+        } else {
+            hmax
+        };
+        let mut hstep = plan.min(hcap).min(eng.max_step_at(t));
         let mut hit_bp = false;
         let mut hit_corner = false;
         let stop = next_bp.min(next_cn).min(tstop);
@@ -623,6 +650,14 @@ fn tran(
         let integ = Integ::new(method, order, hs);
         if spec.startup {
             eng.src_scale = ((t + hstep) / STARTUP_RAMP).min(1.0);
+        }
+        if predict && have_prev2 && order >= 2 {
+            // linear extrapolation of the last two accepted points as the
+            // Newton starting point
+            let r = hstep / hist[0];
+            for ((x, &a), &b) in eng.x.iter_mut().zip(&xprev).zip(&xprev2) {
+                *x = a + (a - b) * r;
+            }
         }
         let ctl = NewtonCtl {
             max_iter: itl4,
@@ -648,6 +683,8 @@ fn tran(
             }
             fails_in_row += 1;
             h = hstep / 8.0;
+            intent = h;
+            trip_rest = None;
             order = 1;
             rejected += 1;
             if h < hmin || fails_in_row > 60 {
@@ -674,6 +711,16 @@ fn tran(
             continue;
         }
         fails_in_row = 0;
+        if eng.trip_trial(hstep) {
+            // a behavioral source moved by more than tripdv: retry with h/8
+            eng.states.restore();
+            eng.x.copy_from_slice(&xprev);
+            h = hstep / 8.0;
+            intent = h;
+            trip_rest = None;
+            rejected += 1;
+            continue;
+        }
         // truncation error / event control
         let mut lte = f64::INFINITY;
         if !first {
@@ -690,6 +737,8 @@ fn tran(
                 eng.states.restore();
                 eng.x.copy_from_slice(&xprev);
                 h = lte.max(hmin);
+                intent = h;
+                trip_rest = None;
                 rejected += 1;
                 continue;
             }
@@ -728,18 +777,33 @@ fn tran(
             col.push(Some(t), &vals);
             opts.stream_point(t, &vals, &mut sbuf);
         }
+        std::mem::swap(&mut xprev, &mut xprev2);
         xprev.copy_from_slice(&eng.x);
+        have_prev2 = true;
         hist = [hstep, hist[0], hist[1], hist[2]];
         let mut hnew = if first {
             hstep
         } else {
             let mut growth = 2.0 * hstep;
             if hit_corner {
-                // resume the step interrupted by the corner
-                growth = growth.max(t0 + plan - t);
+                // resume the step interrupted by the corner, but grow by at
+                // most 16x the cut step (oracle: sim/rc_tran, a 23.4 ns
+                // landing step at a PULSE corner is followed by 375 ns)
+                growth = growth.max(t0 + plan - t).min(16.0 * hstep);
             }
             growth.min(lte)
         };
+        let hint = eng.step_hint(t);
+        hnew = hnew.min(hint);
+        // planned step before the hmax cap: doubles while capped
+        let capped = !first && !hit_bp && !hit_corner && plan > hstep * (1.0 + 1e-12);
+        let mut intent_next = if capped {
+            (2.0 * intent.max(hstep)).min(lte).min(hint)
+        } else {
+            hnew
+        };
+        let intent_taken = intent.max(hstep);
+        let was_first = first;
         first = false;
         lte_skip = lte_skip.saturating_sub(1);
         if event {
@@ -758,6 +822,28 @@ fn tran(
             let gap = if nb > t { nb - t } else { hmax };
             hnew = hnew.min(0.1 * plan.min(hmax).min(gap));
         }
+        if !was_first {
+            let rest = trip_rest.take();
+            let tdt = eng.trip_plan(intent_taken, hist[1]);
+            if hnew.min(hmax) > tdt * (1.0 + 1e-9) {
+                // a behavioral source changes fast: one step of tripdt, then
+                // the rest of the planned step, at most 16 tripdt
+                trip_rest = Some((intent_next - tdt).min(16.0 * tdt));
+                hnew = tdt;
+                intent_next = tdt;
+            } else if let Some(r) = rest
+                && !hit_bp
+                && !restart
+                && r > hnew
+            {
+                hnew = r.min(lte).min(hint);
+                intent_next = hnew;
+            }
+        }
+        if hnew < hmax {
+            intent_next = hnew;
+        }
+        intent = intent_next.max(hnew);
         next_bp = next_hard(eng, t);
         next_cn = next_corner(eng, t);
         h = hnew.max(hmin);
@@ -790,6 +876,19 @@ fn tran(
         "Steps".into(),
         format!("{nsteps} accepted, {rejected} rejected"),
     ));
+    meta.push(("Iterations".into(), eng.total_iters.to_string()));
+    if std::env::var_os("TSPICE_STATS").is_some() {
+        eprintln!(
+            "tran stats: {nsteps} steps accepted, {rejected} rejected, {} Newton iterations, {} LU factorizations, {} refactorizations ({} skipped, {} columns), n={} lu_nnz={}",
+            eng.total_iters,
+            eng.lu.n_factor,
+            eng.lu.n_refactor,
+            eng.lu.n_skipped,
+            eng.lu.n_cols_refactored,
+            eng.lu.dim(),
+            eng.lu.lu_nnz()
+        );
+    }
     opts.report(1.0, tstop);
     Ok(dataset(
         ckt,

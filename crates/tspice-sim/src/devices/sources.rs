@@ -294,6 +294,12 @@ impl DeviceGroup for VSourceGroup {
             })
             .fold(f64::INFINITY, f64::min)
     }
+    fn step_hint(&self, t: f64) -> f64 {
+        self.devs
+            .iter()
+            .map(|d| d.wave.step_hint(t))
+            .fold(f64::INFINITY, f64::min)
+    }
     fn time_hints(&self) -> (f64, f64) {
         // no step limit from curved waveforms: LTspice samples a SINE/SFFM
         // only as its LTE requires (oracle: 19.5 us steps for 5 kHz at
@@ -463,6 +469,12 @@ impl DeviceGroup for ISourceGroup {
             .iter()
             .filter(|d| d.wave.soft_corners())
             .map(|d| d.wave.next_breakpoint(t))
+            .fold(f64::INFINITY, f64::min)
+    }
+    fn step_hint(&self, t: f64) -> f64 {
+        self.devs
+            .iter()
+            .map(|d| d.wave.step_hint(t))
             .fold(f64::INFINITY, f64::min)
     }
     fn time_hints(&self) -> (f64, f64) {

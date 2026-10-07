@@ -308,7 +308,23 @@ impl Waveform {
             } => {
                 let corners = [0.0, tr, tr + ton, tr + ton + tf];
                 if t + eps < td {
-                    return td;
+                    // Before Td the corners of the periodic extension to
+                    // negative times are corners too (oracle: PULSE(0 2 1m
+                    // 1u 1u 1m 2m) lands on 1 us and 2 us, the end of the
+                    // "previous" pulse), though the value stays V1.
+                    let mut bp = td;
+                    if tper > 0.0 {
+                        let c = ((t - td) / tper).floor();
+                        for k in [c, c + 1.0] {
+                            for &cn in &corners {
+                                let b = td + k * tper + cn;
+                                if b > t + eps && b < bp {
+                                    bp = b;
+                                }
+                            }
+                        }
+                    }
+                    return bp;
                 }
                 let tt = t - td;
                 let (cycle, base) = if tper > 0.0 {
@@ -317,25 +333,32 @@ impl Waveform {
                 } else {
                     (0.0, 0.0)
                 };
-                if let Some(nc) = ncycles
-                    && cycle >= nc.max(1.0)
-                    && tper > 0.0
-                {
-                    return f64::INFINITY;
-                }
-                for &c in &corners {
+                // Corners of cycle k: all four while k < Ncycles; of the
+                // first cycle not run only the rise corners (oracle:
+                // sources/pulse_ncycles lands on 40 us and 40.001 us after
+                // four 10 us cycles, but not on 45 us).
+                let n_of = |k: f64| -> usize {
+                    match ncycles {
+                        Some(nc) if tper > 0.0 => {
+                            if k < nc.max(1.0) {
+                                4
+                            } else if k < nc.max(1.0) + 1.0 {
+                                2
+                            } else {
+                                0
+                            }
+                        }
+                        _ => 4,
+                    }
+                };
+                for &c in &corners[..n_of(cycle)] {
                     let bp = td + base + c;
                     if bp > t + eps {
                         return bp;
                     }
                 }
                 if tper > 0.0 {
-                    if let Some(nc) = ncycles
-                        && cycle + 1.0 >= nc
-                    {
-                        return f64::INFINITY;
-                    }
-                    for &c in &corners {
+                    for &c in &corners[..n_of(cycle + 1.0)] {
                         let bp = td + base + tper + c;
                         if bp > t + eps {
                             return bp;
@@ -344,19 +367,11 @@ impl Waveform {
                 }
                 f64::INFINITY
             }
-            &Waveform::Sin {
-                td, freq, ncycles, ..
-            } => {
+            // The end of the last SINE cycle is not a breakpoint (oracle:
+            // `SINE(0 1 1k 0 0 0 1.1)` has no time point at 1.1 ms).
+            &Waveform::Sin { td, .. } => {
                 if t + eps < td {
                     return td;
-                }
-                if let Some(nc) = ncycles
-                    && freq > 0.0
-                {
-                    let tend = td + nc / freq;
-                    if tend > t + eps {
-                        return tend;
-                    }
                 }
                 f64::INFINITY
             }
@@ -414,6 +429,79 @@ impl Waveform {
                 m
             }
             Waveform::Wave { dt, .. } => *dt,
+            _ => f64::INFINITY,
+        }
+    }
+
+    /// Largest next step after an accepted time point `t`, as LTspice limits
+    /// it for curved source waveforms (oracle, re/docs/spec/answers.md,
+    /// "Source waveform step limits"):
+    ///
+    /// * SINE: `(0.015 + 0.1 |cos(phase(t))|) / freq` from `Td` to the end
+    ///   of the last cycle (independent of amplitude, offset, damping and
+    ///   tolerances);
+    /// * SFFM: `(0.015 + 0.1 |cos(phase(t))|) / (2 fcar)`;
+    /// * EXP: a multiple of the active time constant that depends on how
+    ///   many time constants have elapsed since the active delay.
+    pub fn step_hint(&self, t: f64) -> f64 {
+        match *self {
+            Waveform::Sin {
+                freq,
+                td,
+                phi,
+                ncycles,
+                ..
+            } => {
+                if freq <= 0.0 || t < td {
+                    return f64::INFINITY;
+                }
+                let tt = t - td;
+                if let Some(nc) = ncycles
+                    && tt > nc / freq
+                {
+                    return f64::INFINITY;
+                }
+                let ph = 2.0 * PI * freq * tt + PI * phi / 180.0;
+                (0.015 + 0.1 * ph.cos().abs()) / freq
+            }
+            Waveform::Sffm {
+                fcar, mdi, fsig, ..
+            } => {
+                if fcar <= 0.0 {
+                    return f64::INFINITY;
+                }
+                let ph = 2.0 * PI * fcar * t + mdi * (2.0 * PI * fsig * t).sin();
+                (0.015 + 0.1 * ph.cos().abs()) / (2.0 * fcar)
+            }
+            Waveform::Exp {
+                td1,
+                tau1,
+                td2,
+                tau2,
+                ..
+            } => {
+                if t < td1 || tau1 <= 0.0 {
+                    f64::INFINITY
+                } else if t < td2 || tau2 <= 0.0 {
+                    let x = (t - td1) / tau1;
+                    tau1 * if x < 5.0 {
+                        0.1
+                    } else if x < 30.0 {
+                        0.2
+                    } else {
+                        10.0
+                    }
+                } else {
+                    let x = (t - td2) / tau2;
+                    tau2 * if x < 10.0 {
+                        0.2
+                    } else if x < 30.0 {
+                        1.0
+                    } else {
+                        30.0
+                    }
+                }
+            }
             _ => f64::INFINITY,
         }
     }
@@ -509,5 +597,53 @@ mod tests {
         };
         assert!((w.value(0.25) - 1.0).abs() < 1e-12);
         assert!((w.value(5.0) - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn step_hints() {
+        // SINE: (0.015 + 0.1 |cos phase|) / f, only between Td and the end
+        // of the last cycle (oracle, answers.md "Source waveform step limits")
+        let w = Waveform::Sin {
+            voff: 5.0,
+            vamp: 3.0,
+            freq: 1e3,
+            td: 1e-3,
+            theta: 100.0,
+            phi: 0.0,
+            ncycles: Some(2.0),
+        };
+        assert_eq!(w.step_hint(0.5e-3), f64::INFINITY);
+        assert!((w.step_hint(1e-3) - 115e-6).abs() < 1e-15);
+        assert!((w.step_hint(1.25e-3) - 15e-6).abs() < 1e-12);
+        assert_eq!(w.step_hint(3.5e-3), f64::INFINITY);
+        // SFFM: half the SINE limit of the carrier
+        let w = Waveform::Sffm {
+            voff: 0.0,
+            vamp: 1.0,
+            fcar: 1e3,
+            mdi: 5.0,
+            fsig: 100.0,
+        };
+        assert!((w.step_hint(0.0) - 57.5e-6).abs() < 1e-15);
+        // EXP: tau/10, then tau/5 after 5 tau; after Td2 tau2/5, then tau2
+        let w = Waveform::Exp {
+            v1: 0.0,
+            v2: 1.0,
+            td1: 0.0,
+            tau1: 1e-4,
+            td2: 1e-3,
+            tau2: 2e-5,
+        };
+        assert!((w.step_hint(4e-4) - 1e-5).abs() < 1e-18);
+        assert!((w.step_hint(6e-4) - 2e-5).abs() < 1e-18);
+        assert!((w.step_hint(1.1e-3) - 4e-6).abs() < 1e-18);
+        assert!((w.step_hint(1.3e-3) - 2e-5).abs() < 1e-18);
+        assert_eq!(
+            Waveform::Pwl {
+                points: vec![(0.0, 0.0), (1.0, 1.0)]
+            }
+            .step_hint(0.5),
+            f64::INFINITY
+        );
     }
 }

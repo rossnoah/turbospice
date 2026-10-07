@@ -10,12 +10,11 @@
 //!   iterate, with no Jacobian entry and no small-signal contribution
 //!   (help text; oracle: the converged B output equals the expression of
 //!   the device currents at the same time point).
-//! * `tripdv`/`tripdt` (defaults 1 and 1 µs; oracle, scratch ramp probes
-//!   recorded in answers.md "B-source step control"): the source keeps a
-//!   look-ahead interval `T` that doubles with every accepted step (it starts
-//!   at the first step) and restarts at 16·tripdt after a trip. A step `h`
-//!   longer than tripdt whose value slope `s` satisfies |s|·(T+h) > tripdv
-//!   is redone with h = tripdt; the step after it is 16·tripdt.
+//! * `tripdv`/`tripdt` (defaults 1 and 1 µs; oracle, answers.md "B-source
+//!   step control"): a trial step longer than tripdt over which the output
+//!   moves more than tripdv is retried, and the next step is planned from the
+//!   last accepted change (see [`DeviceGroup::trip_trial`] and
+//!   [`DeviceGroup::trip_plan`]).
 
 use num_complex::Complex64;
 use tspice_expr::Expr;
@@ -25,8 +24,8 @@ use tspice_wave::dataset::VarKind;
 use super::{DeviceGroup, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, States, TruncCtx,
-    UnknownAlloc, dev_display,
+    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, States, UnknownAlloc,
+    dev_display,
 };
 use crate::expr::{CompiledExpr, DepRef, EvalEnv, Scratch};
 
@@ -63,8 +62,6 @@ struct Behav {
     br: usize,
     gpar: f64,
     vprx: f64,
-    tripdv: f64,
-    tripdt: f64,
     hkcl: [usize; 4],
     /// (row a or br, dep) and (row b, dep) handles for each dependency.
     hdep: Vec<[usize; 2]>,
@@ -83,22 +80,17 @@ struct Behav {
     scratch: Scratch,
     /// Internal helper (B-source Laplace input): no output variable.
     hidden: bool,
+    /// Step control of `B` sources (`tripdv`/`tripdt`, see
+    /// [`DeviceGroup::trip_trial`]); `None` for E/F/G/H `value=` forms.
+    trip: Option<(f64, f64)>,
+    /// Output value at the last two accepted time points.
+    vacc: Option<(f64, f64)>,
 }
 
 #[derive(Debug, Default)]
 pub struct BehavioralGroup {
     devs: Vec<Behav>,
-    /// Look-ahead interval of the trip test (0 before the first step).
-    look: f64,
-    /// A trip was detected on the step being computed.
-    tripped: std::cell::Cell<bool>,
-    restart: bool,
-    t_prev: f64,
 }
-
-/// Default `tripdv` (V or A) and `tripdt` (s) (oracle).
-const TRIPDV_DEFAULT: f64 = 1.0;
-const TRIPDT_DEFAULT: f64 = 1e-6;
 
 impl BehavioralGroup {
     pub fn add(&mut self, e: &Element) -> Result<(), SimError> {
@@ -136,6 +128,14 @@ impl BehavioralGroup {
                 e.name
             )));
         };
+        // LTspice defaults (oracle, re/docs/spec/answers.md "B-source step
+        // control"): tripdv = 1 (V or A), tripdt = 1 us.
+        let trip = (e.kind == ElementKind::Behavioral).then(|| {
+            (
+                param(e, &["tripdv"]).filter(|v| *v > 0.0).unwrap_or(1.0),
+                param(e, &["tripdt"]).filter(|v| *v > 0.0).unwrap_or(1e-6),
+            )
+        });
         let gpar = param(e, &["rpar"])
             .filter(|r| *r != 0.0)
             .map(|r| 1.0 / r)
@@ -151,12 +151,6 @@ impl BehavioralGroup {
             br: 0,
             gpar,
             vprx: param(e, &["vprx"]).map(f64::abs).unwrap_or(1.0),
-            tripdv: param(e, &["tripdv"])
-                .map(f64::abs)
-                .unwrap_or(TRIPDV_DEFAULT),
-            tripdt: param(e, &["tripdt"])
-                .map(f64::abs)
-                .unwrap_or(TRIPDT_DEFAULT),
             hkcl: [0; 4],
             hdep: Vec::new(),
             hab: [0; 4],
@@ -170,6 +164,8 @@ impl BehavioralGroup {
             prev_val: 0.0,
             scratch: Scratch::default(),
             hidden: e.flags.iter().any(|f| f == "__hidden"),
+            trip,
+            vacc: None,
         });
         Ok(())
     }
@@ -317,6 +313,28 @@ impl DeviceGroup for BehavioralGroup {
         }
         Ok(())
     }
+    fn trip_trial(&self, _x: &[f64], h: f64) -> bool {
+        self.devs.iter().any(|d| {
+            let (Some((tdv, tdt)), Some((v0, _))) = (d.trip, d.vacc) else {
+                return false;
+            };
+            h > tdt * (1.0 + 1e-9) && (d.val - v0).abs() > tdv
+        })
+    }
+    fn trip_plan(&self, intent: f64, h_prev: f64) -> f64 {
+        // the first tripping source in netlist order sets the step (oracle:
+        // a source with tripdt=0.5u listed after one with 1u only gets its
+        // step when the first one does not trip)
+        for d in &self.devs {
+            let (Some((tdv, tdt)), Some((v0, v1))) = (d.trip, d.vacc) else {
+                continue;
+            };
+            if (v0 - v1).abs() * intent / h_prev >= 0.5 * tdv * (1.0 - 1e-9) {
+                return tdt;
+            }
+        }
+        f64::INFINITY
+    }
     fn load(&mut self, c: &mut LoadCtx) {
         let env = EvalEnv {
             time: c.time,
@@ -368,18 +386,7 @@ impl DeviceGroup for BehavioralGroup {
             }
         }
     }
-    fn accept(&mut self, _x: &[f64], st: &States, time: f64) {
-        let _ = st;
-        let h = time - self.t_prev;
-        self.t_prev = time;
-        if self.tripped.replace(false) {
-            self.restart = true;
-            self.look = 16.0 * h;
-        } else if self.look == 0.0 {
-            self.look = h;
-        } else {
-            self.look *= 2.0;
-        }
+    fn accept(&mut self, _x: &[f64], _st: &States, time: f64) {
         for d in &mut self.devs {
             if let Some(e) = &d.expr
                 && e.has_dynamic()
@@ -387,28 +394,12 @@ impl DeviceGroup for BehavioralGroup {
                 e.accept(&mut d.scratch, time);
             }
             d.prev_val = d.val;
-        }
-    }
-    fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
-        let h = c.integ.h[0];
-        // the look-ahead starts at the first step (which is taken twice)
-        let look = if self.look == 0.0 { h } else { self.look };
-        let mut dt = f64::INFINITY;
-        for d in &self.devs {
-            if d.tripdv <= 0.0 || h <= d.tripdt * (1.0 + 1e-9) {
-                continue;
-            }
-            let slope = (d.val - d.prev_val) / h;
-            if slope.abs() * (look + h) > d.tripdv {
-                dt = dt.min(d.tripdt.max(c.hmin));
-                c.reject.set(true);
-                self.tripped.set(true);
+            // output at the last two accepted points (trip control)
+            if d.trip.is_some() {
+                let v = d.val;
+                d.vacc = Some((v, d.vacc.map_or(v, |(v0, _)| v0)));
             }
         }
-        dt
-    }
-    fn take_restart(&mut self) -> bool {
-        std::mem::take(&mut self.restart)
     }
     fn time_hints(&self) -> (f64, f64) {
         (f64::INFINITY, f64::INFINITY)

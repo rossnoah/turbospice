@@ -421,7 +421,7 @@ const GDS: usize = 8;
 const GMBS: usize = 9;
 const GBD: usize = 10;
 const GBS: usize = 11;
-const CAPGS: usize = 12; // half Meyer caps
+const CAPGS: usize = 12; // half Meyer caps (SPICE3 DEVqmeyer convention)
 const CAPGD: usize = 13;
 const CAPGB: usize = 14;
 const VGB: usize = 15;
@@ -432,7 +432,8 @@ const QGD: usize = 22;
 const QGB: usize = 24;
 const NST: usize = 26;
 
-/// Meyer gate capacitances (half values), Meyer 1971 / SPICE `DEVqmeyer`.
+/// Meyer gate capacitances (half values: the stamped capacitance is the sum
+/// of this and the previous time point's), Meyer 1971 / SPICE `DEVqmeyer`.
 fn qmeyer(vgs: f64, vgd: f64, von: f64, vdsat: f64, phi: f64, cox: f64) -> (f64, f64, f64) {
     let vgst = vgs - von;
     let (capgs, capgd, capgb);
@@ -463,7 +464,7 @@ fn qmeyer(vgs: f64, vgd: f64, von: f64, vdsat: f64, phi: f64, cox: f64) -> (f64,
             capgb = 0.0;
         }
     }
-    (capgs / 2.0, capgd / 2.0, capgb / 2.0)
+    (capgs, capgd, capgb)
 }
 
 impl Mos {
