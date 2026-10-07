@@ -536,6 +536,7 @@ pub fn run(
             failure: summary.error.as_deref(),
             meas: None,
             four: "",
+            fra: "",
             sim_meta: &[],
             elapsed: t_total.elapsed().as_secs_f64(),
         });
@@ -632,6 +633,8 @@ pub fn run(
     // 4. measurements and .four
     let t = Instant::now();
     let mut four = String::new();
+    let mut fra_out = Vec::new();
+    let mut fra_log = String::new();
     if let Some(ds) = &out.main {
         summary.analysis = Some(ds.analysis.plotname().to_string());
         summary.steps = ds.runs.len();
@@ -655,6 +658,23 @@ pub fn run(
             out.meas = Some(report);
         }
         four = four_text(&elab.circuits, ds);
+        if matches!(
+            elab.circuits[0].analyses.first(),
+            Some(Analysis::Fra { .. })
+        ) {
+            match tspice_sim::devices::fra::results(&elab.circuits[0], ds) {
+                Ok((outs, lines)) => {
+                    fra_out = outs;
+                    for l in lines {
+                        fra_log += &l;
+                        fra_log += "\n";
+                    }
+                }
+                Err(e) => summary
+                    .diagnostics
+                    .push(Diagnostic::error("simulation", format!(".fra: {e}"))),
+            }
+        }
     }
     summary.timing.meas_ms = ms(t);
 
@@ -671,6 +691,7 @@ pub fn run(
         failure: failure.as_deref(),
         meas: out.meas.as_ref(),
         four: &four,
+        fra: &fra_log,
         sim_meta: out.main.as_ref().map_or(&[][..], |d| &d.meta[..]),
         elapsed: t_total.elapsed().as_secs_f64(),
     });
@@ -726,6 +747,16 @@ pub fn run(
         }
         if let Some(ds) = &out.main {
             write_waves(&base, c0, ds, &mut summary);
+        }
+        for f in &fra_out {
+            let p = with_ext(&base, &format!("fra_{}.raw", f.suffix));
+            match raw::write_raw_file(&p, &f.dataset, &wopts) {
+                Ok(()) => summary.files.extra.push(p),
+                Err(e) => summary.diagnostics.push(Diagnostic::error(
+                    "io",
+                    format!("writing {}: {e}", p.display()),
+                )),
+            }
         }
         write_log(&base, opts, &out.log, &mut summary);
     }
@@ -803,7 +834,9 @@ fn needs_op_raw(circuits: &[FlatCircuit]) -> bool {
     circuits.len() == 1
         && matches!(
             circuits[0].analyses.first(),
-            Some(Analysis::Tran { uic: false, .. }) | Some(Analysis::Ac { .. })
+            Some(Analysis::Tran { uic: false, .. })
+                | Some(Analysis::Ac { .. })
+                | Some(Analysis::Fra { uic: false, .. })
         )
 }
 
@@ -876,6 +909,8 @@ struct LogInput<'a> {
     failure: Option<&'a str>,
     meas: Option<&'a MeasReport>,
     four: &'a str,
+    /// `.fra` report lines (after the file list).
+    fra: &'a str,
     /// Simulator messages (`Dataset::meta`): OP method, warnings, state files.
     sim_meta: &'a [(String, String)],
     elapsed: f64,
@@ -937,6 +972,7 @@ fn log_text(l: &LogInput) -> String {
     for (k, v) in l.sim_meta {
         match k.as_str() {
             "OpMethod" => s += &format!("{v}\n"),
+            "Fra" => s += &format!("{v}\n"),
             "Warning" => s += &format!("WARNING: {v}\n"),
             "StateLoaded" => s += &format!("State file \"{v}\" loaded successfully.\n"),
             "StateSaved" => s += &format!("\nSimulation state saved to file {v}\n"),
@@ -959,6 +995,7 @@ fn log_text(l: &LogInput) -> String {
         }
         s += "\n";
     }
+    s += l.fra;
     if let Some(m) = l.meas {
         s += &m.log_text();
     }

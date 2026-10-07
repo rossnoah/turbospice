@@ -240,7 +240,44 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
             .into_iter()
             .filter_map(Result::ok)
             .collect();
-        let results = meas::evaluate(&stmts, o, &[]);
+        let mut results = meas::evaluate(&stmts, o, &[]);
+        // `.fra` margins (LTspice stores them as measurements)
+        if results.is_empty() {
+            results.push(Vec::new());
+        }
+        for f in ours.files.iter().filter(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.contains(".fra_") && n.ends_with(".raw"))
+        }) {
+            let Ok(r) = tspice_wave::raw::read_raw_file(f) else {
+                continue;
+            };
+            let d = r.dataset;
+            let Some(sfx) = d
+                .variables
+                .get(1)
+                .and_then(|v| v.name.strip_prefix("gain_"))
+            else {
+                continue;
+            };
+            let Some(run) = d.runs.last() else { continue };
+            let ((pm, fc), gm) =
+                tspice_sim::devices::fra::margin_values(&run.axis(), &run.columns.complex(1));
+            let (gm, fg) = gm.unwrap_or((f64::INFINITY, f64::INFINITY));
+            for (n, v, at) in [("PhaseMargin", pm, fc), ("GainMargin", gm, fg)] {
+                results[0].push(meas::MeasResult {
+                    name: format!("{n}_{sfx}").to_ascii_lowercase(),
+                    value: Some(num_complex::Complex64::new(v, 0.0)),
+                    complex: false,
+                    at: Some(at),
+                    from: None,
+                    to: None,
+                    success: true,
+                    error: None,
+                });
+            }
+        }
         checks.extend(compare::compare_meas(&results, &rows, l));
     }
     // .four
@@ -307,6 +344,45 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
                 error: f64::INFINITY,
                 limit: 0.0,
                 detail: e,
+            }),
+        }
+    }
+    // `.fra` results: complex values per frequency, relative error <= maxerr
+    for g in golden_files.iter().filter(|p| {
+        p.file_name()
+            .and_then(|n| n.to_str())
+            .is_some_and(|n| n.contains(".fra_") && n.ends_with(".raw"))
+    }) {
+        let name = g
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("")
+            .to_string();
+        let mine = ours.files.iter().find(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.eq_ignore_ascii_case(&name))
+        });
+        match (
+            mine.map(|p| tspice_wave::raw::read_raw_file(p).map(|r| r.dataset)),
+            tspice_wave::raw::read_raw_file(g).map(|r| r.dataset),
+        ) {
+            (Some(Ok(o)), Ok(gd)) => checks.extend(compare::compare_fra(&name, &o, &gd, l)),
+            (None, _) => checks.push(compare::Check {
+                kind: "fra".into(),
+                name,
+                pass: false,
+                error: f64::INFINITY,
+                limit: 0.0,
+                detail: "simulator wrote no such file".into(),
+            }),
+            (Some(Err(e)), _) | (_, Err(e)) => checks.push(compare::Check {
+                kind: "fra".into(),
+                name,
+                pass: false,
+                error: f64::INFINITY,
+                limit: 0.0,
+                detail: e.to_string(),
             }),
         }
     }

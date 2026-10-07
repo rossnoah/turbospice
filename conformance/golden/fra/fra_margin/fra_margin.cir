@@ -1,0 +1,10 @@
+* .fra: crossover frequency and phase margin report
+* tspice: tier=tolerance nrms=0.05 maxerr=0.3 reason="the stimulus phase after a group change differs from LTspice by up to 1/100 cycle"
+E1 a 0 0 c 3
+@1 a b fstart=100 fend=100k oct=2 tsettle=200u
+R1 b c 10k
+R2 c 0 10k
+C1 c 0 10n
+.fra tstart=1m
+.options numdgt=16 plotwinsize=0
+.end

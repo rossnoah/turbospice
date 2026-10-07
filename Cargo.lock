@@ -687,6 +687,7 @@ dependencies = [
  "serde_json",
  "thiserror",
  "tspice-session",
+ "tspice-sim",
  "tspice-wave",
 ]
 
@@ -755,6 +756,7 @@ dependencies = [
  "num-complex",
  "rayon",
  "serde",
+ "serde_json",
  "thiserror",
  "tspice-conformance",
  "tspice-expr",

@@ -322,3 +322,32 @@ Circuits `analysis/noise_misc`, `noise_order`, `noise_behavioral`, `noise_bsrc_r
 | Idealized diode (Ron/Roff) | `rs` is the thermal noise of the present segment's resistance (Ron when conducting); `sid` is 2q|I|. |
 | Stepped single-frequency sweep | With `.step` and a one-point `.ac`/`.noise` sweep, the innermost step parameter replaces `frequency` as the axis (type `param`), like a stepped `.op`. |
 | Stepped `.noise ... list f1 f2` | LTspice drops the second frequency of the first step (5 points for 3 steps × 2); not reproduced. |
+
+### `.fra` and `@`/`&` devices (dot-commands.md §1.7, elements.md §24)
+
+Circuits `fra/fra_loop`, `fra_zm`, `fra_multitone`, `fra_two`, `fra_tstop`, `fra_margin`, plus ~25
+probes (frequency lists, `oct`, `fcoarse`, `tavgmin`, `delay`, `nmax`, `pp*`, `intnode`, `refnode`).
+
+| Question | Answer |
+|---|---|
+| Frequencies | `fstart·2^(k/oct)` below `fend`, plus `fend`; below `fcoarse` only whole octaves; `flist` values are added (duplicates kept, analysed twice). Default `oct` 4, `tsettle` 10/fend, `pp0` 1 m. |
+| Groups | Grouped from the lowest frequency: a base plus the next integer multiples, `nmax(f)` tones at most; run from the highest base down. Log line per group: `FRA @1 - Simultaneous frequencies [1000, 2000, 4000] Hz applied from time 0.00026625 to 0.00138625 sec`. |
+| Group length | `ramp + tsettle + N·T_base + 0.08·T_top` (N whole base periods ≥ `tavgmin`); the first group has a `sin(π/2·t/Tr)` amplitude ramp, `Tr = min(T_top/4, tsettle)`. `delay` shifts the start; a finished analyzer's stimulus drops to 0. |
+| Stimulus | Gain mode: `V(in) − V(out) = Σ a_i sin(w_i(t − o))`, Rpar 1 mΩ. `zm`: current into `in`, Rpar 1 TΩ. Several tones are scaled so the peak of the sum is the base tone's amplitude. Outside `.fra` (e.g. `.tran`) it is 0 and `I(@1)` is still saved. |
+| Time steps | `Tstop` = end of the last group (or `Tstop=`); max step `min(Tstop/1024, 0.01/f_top)`; group boundaries restart like breakpoints. |
+| Measurement | `gain = V(in,ref)/V(out,ref)` (ref = `refnode`, else ground), `impedance = V(in)/I`; Fourier integral over the last N base periods. The first group's window starts right after `tsettle` (1.33 periods long), which gives LTspice's ~1 % leakage there. |
+| Result file | `<name>.fra_<inst>.raw` (`@loop` → `fra_loop`), plot `Frequency Response Analysis`, complex, ascending frequency: `gain_1` (`impedance_1`), `V(stimulus_1)` = pp (`I(stimulus_1)`), `gain_1_<intnode>` = V(intnode)/V(out), `probe_<n>` = V(p+,p−)/V(r+,r−). A probe whose name matches no analyzer is attached anyway. |
+| Margins | `FRA Instance @1: F(0dB) = 3.519 kHz, Phase Margin = 132.2 degrees, Gain Margin not found (phase does not cross 0 degrees).` (log-frequency interpolation; `inf Megahertz`/`inf` when not found). Also in the `.db` as `PhaseMargin_1`/`GainMargin_1` (value, AT). Analyzers with probes and `zm` analyzers print no margins. |
+| `Tstop` too early | `FRA Instance @1: Insufficient number of time points for 2000 Hz; skipping analysis of this frequency.`; the result file holds the finished frequencies. |
+| Errors | No `@` device: `.FRA requires at least one enabled fra device.` `.fra steady` / `nodiscard` / `step` / positional numbers: syntax error. |
+| Not reproduced | The stimulus phase after a group change: LTspice is close to phase-continuous but differs by up to 1/100 cycle (rule not found). |
+
+### `.tran steady` / `step` (dot-commands.md §1.6)
+
+Circuits in `/tmp` probes (plain RC/Rload, `I1 ... step(1, 2)`).
+
+| Question | Answer |
+|---|---|
+| `steady` without an SMPS steady-state detector (an OTA with `EAclk`) | Nothing is simulated (0 iterations, empty `.raw`); the log ends with `Don't know how to detect this circuit's steady state.` Same with `nodiscard`, and with `step` when a stepped load exists. |
+| `step` without a stepped load | `Step load response simulation requested without defining a stepped load in circuit.` |
+| `step(...)` on a current source without `.tran ... step` | Ignored; the source keeps its DC value. |

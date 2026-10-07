@@ -30,6 +30,9 @@ pub struct Limits {
     pub maxerr: f64,
     /// Edge timing tolerance as a fraction of the axis span.
     pub edge_tol: f64,
+    /// `.fra` results: relative complex error per frequency.
+    #[serde(default)]
+    pub fra_tol: f64,
 }
 
 impl Limits {
@@ -41,6 +44,7 @@ impl Limits {
                 nrms: 1e-9,
                 maxerr: 1e-8,
                 edge_tol: 1e-9,
+                fra_tol: 1e-9,
             },
             Tier::Tolerance | Tier::KnownDiff => Limits {
                 reltol: 1e-3,
@@ -48,6 +52,7 @@ impl Limits {
                 nrms: 5e-3,
                 maxerr: 5e-2,
                 edge_tol: 1e-4,
+                fra_tol: 5e-2,
             },
         }
     }
@@ -128,6 +133,7 @@ impl CaseMeta {
                 "nrms" => m.limits.nrms = num(v).unwrap_or(m.limits.nrms),
                 "maxerr" => m.limits.maxerr = num(v).unwrap_or(m.limits.maxerr),
                 "edge_tol" => m.limits.edge_tol = num(v).unwrap_or(m.limits.edge_tol),
+                "fra_tol" => m.limits.fra_tol = num(v).unwrap_or(m.limits.fra_tol),
                 "edge_level" => m.edge_level = Some(num(v).unwrap_or(f64::NAN)),
                 "edge_signals" => m.edge_signals = list(v),
                 "signals" => m.signals = list(v),

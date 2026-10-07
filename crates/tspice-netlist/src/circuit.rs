@@ -371,6 +371,16 @@ pub enum Analysis {
         output: OutputVar,
         input_source: String,
     },
+    /// `.fra`: a transient driven by the `@` analyzers' stimulus schedule.
+    /// `tstop` = None runs until every analyzer has finished.
+    Fra {
+        tstep: f64,
+        tstop: Option<f64>,
+        tstart: f64,
+        tmaxstep: Option<f64>,
+        uic: bool,
+        startup: bool,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]

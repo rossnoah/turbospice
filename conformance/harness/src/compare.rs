@@ -54,6 +54,10 @@ fn rel_err(ours: Complex64, golden: Complex64, l: &Limits) -> f64 {
     } else {
         l.abstol
     };
+    if ours == golden {
+        // also infinite values (`.fra` margins that were not found)
+        return 0.0;
+    }
     (ours - golden).norm() / (golden.norm() + floor)
 }
 
@@ -364,7 +368,7 @@ pub fn compare_meas(
         };
         let Some(r) = ours
             .get(row.step as usize - 1)
-            .and_then(|v| v.iter().find(|r| r.name == row.name))
+            .and_then(|v| v.iter().find(|r| r.name.eq_ignore_ascii_case(&row.name)))
         else {
             out.push(fail("meas", label, "measurement missing".into()));
             continue;
@@ -524,6 +528,65 @@ pub fn compare_wav(
             (1.01 * lsb).max(l.nrms),
             format!("max |error| {worst:.3e} full scale at frame {at}"),
         ));
+    }
+    out
+}
+
+/// `.fra` result files: the same frequencies, and every common variable
+/// within `fra_tol` relative (complex) error at each frequency.
+pub fn compare_fra(file: &str, ours: &Dataset, golden: &Dataset, l: &Limits) -> Vec<Check> {
+    let mut out = Vec::new();
+    let (Some(o), Some(g)) = (ours.runs.last(), golden.runs.last()) else {
+        return out;
+    };
+    let (fo, fg) = (o.axis(), g.axis());
+    let same_axis = fo.len() == fg.len()
+        && fo
+            .iter()
+            .zip(&fg)
+            .all(|(a, b)| (a - b).abs() <= 1e-9 * b.abs().max(1.0));
+    out.push(Check {
+        kind: "fra".into(),
+        name: format!("{file} frequencies"),
+        pass: same_axis,
+        error: if same_axis { 0.0 } else { 1.0 },
+        limit: 0.0,
+        detail: format!("ours {fo:?}, LTspice {fg:?}"),
+    });
+    if !same_axis {
+        return out;
+    }
+    for (gi, v) in golden.variables.iter().enumerate().skip(1) {
+        let Some(oi) = ours.var_index(&v.name) else {
+            out.push(Check {
+                kind: "fra".into(),
+                name: format!("{file} {}", v.name),
+                pass: false,
+                error: f64::INFINITY,
+                limit: l.fra_tol,
+                detail: "missing variable".into(),
+            });
+            continue;
+        };
+        let (zo, zg) = (o.columns.complex(oi), g.columns.complex(gi));
+        let mut worst = (0.0f64, 0usize);
+        for (k, (a, b)) in zo.iter().zip(&zg).enumerate() {
+            let e = (a - b).norm() / b.norm().max(1e-30);
+            if e > worst.0 {
+                worst = (e, k);
+            }
+        }
+        out.push(Check {
+            kind: "fra".into(),
+            name: format!("{file} {}", v.name),
+            pass: worst.0 <= l.fra_tol,
+            error: worst.0,
+            limit: l.fra_tol,
+            detail: format!(
+                "worst at {} Hz: ours {}, LTspice {}",
+                fg[worst.1], zo[worst.1], zg[worst.1]
+            ),
+        });
     }
     out
 }

@@ -49,6 +49,61 @@ fn run_analysis(
             },
             opts,
         ),
+        &Analysis::Fra {
+            tstep,
+            tstop,
+            tstart,
+            tmaxstep,
+            uic,
+            startup,
+        } => {
+            let an = crate::devices::fra::analyzers(ckt)?;
+            if an.iter().all(|a| !a.params.enabled) {
+                return Err(SimError::Setup(
+                    ".FRA requires at least one enabled fra device.".into(),
+                ));
+            }
+            let end = an
+                .iter()
+                .filter(|a| a.params.enabled)
+                .filter_map(|a| a.schedule.last().map(|s| s.end))
+                .fold(0.0, f64::max);
+            let mut lines = Vec::new();
+            for a in an.iter().filter(|a| a.params.enabled) {
+                for s in &a.schedule {
+                    lines.push((
+                        "Fra".to_string(),
+                        format!(
+                            "FRA {} - Simultaneous frequencies [{}] Hz applied from time {} to {} sec",
+                            a.name,
+                            s.tones
+                                .iter()
+                                .map(|t| tspice_wave::cfmt::g(t.0, 6))
+                                .collect::<Vec<_>>()
+                                .join(", "),
+                            tspice_wave::cfmt::g(s.start, 6),
+                            tspice_wave::cfmt::g(s.end, 6)
+                        ),
+                    ));
+                }
+            }
+            let mut ds = tran(
+                ckt,
+                eng,
+                TranSpec {
+                    tstep,
+                    tstop: tstop.unwrap_or(end),
+                    tstart,
+                    tmaxstep,
+                    uic,
+                    startup,
+                },
+                opts,
+            )?;
+            lines.append(&mut ds.meta);
+            ds.meta = lines;
+            Ok(ds)
+        }
         Analysis::Ac { sweep } => ac(ckt, eng, sweep, opts),
         Analysis::Tf {
             output,
@@ -485,7 +540,7 @@ fn tran(
         }
         // `h` is the planned step, not yet capped by hmax
         let plan = h;
-        let mut hstep = plan.min(hmax);
+        let mut hstep = plan.min(hmax).min(eng.max_step_at(t));
         let mut hit_bp = false;
         let mut hit_corner = false;
         let stop = next_bp.min(next_cn).min(tstop);

@@ -30,6 +30,7 @@ pub mod behavioral;
 pub mod bjt;
 pub mod controlled;
 pub mod diode;
+pub mod fra;
 pub mod ichold;
 pub mod jfet;
 pub mod junction;
@@ -97,6 +98,11 @@ pub trait DeviceGroup: Send {
     /// exactly but do not restart the integration: the step that was cut
     /// short is resumed after the corner (LTspice behaviour, oracle).
     fn next_corner(&self, _t: f64) -> f64 {
+        f64::INFINITY
+    }
+
+    /// Time-dependent cap on the step taken from `t` (`.fra` stimulus).
+    fn max_step_at(&self, _t: f64) -> f64 {
         f64::INFINITY
     }
 

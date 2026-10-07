@@ -162,7 +162,7 @@ pub(crate) fn element<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &Element
         'w' => cswitch(b, inst, el, span),
         't' => simple(b, inst, el, span, ElementKind::TLine, 4, false),
         'a' => simple(b, inst, el, span, ElementKind::Special, 8, true),
-        '@' => simple(b, inst, el, span, ElementKind::Fra, 2, false),
+        '@' => fra_device(b, inst, el, span),
         '&' => simple(b, inst, el, span, ElementKind::FraProbe, 4, false),
         _ => b.error(
             DiagCode::UnknownElement,
@@ -1036,6 +1036,102 @@ fn cswitch<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span:
 }
 
 /// Fixed node count, then named params (A-devices: then a device-type word).
+/// `@xxx in out [zm] fstart=.. fend=.. [flist=f1 f2 ..] [nmax=n | nmax=f n f n ..]
+/// [pp=f v f v ..] [refnode=<node>] [intnode=<node>] ...`. Lists continue
+/// with the bare numbers after `key=`; they are stored as `key.0`, `key.1`,
+/// ...; `refnode`/`intnode` become nodes 3 and 4 (flags `refnode`,
+/// `intnode`, and `intnode=<name>` in `extra` for the result name).
+fn fra_device<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span: Span) {
+    let args = &el.args;
+    let pos: Vec<&Arg> = args.iter().take_while(|a| !a.is_assign()).collect();
+    if !need_nodes(b, el, &pos, 2) {
+        return;
+    }
+    let (mut e, disp) = b.new_element(inst, el, ElementKind::Fra);
+    let Some(ns) = nodes(b, inst, &pos[..2]) else {
+        return;
+    };
+    e.nodes = ns;
+    let mut refnode = None;
+    let mut intnode = None;
+    let mut last_list: Option<(String, usize)> = None;
+    for a in &args[2..] {
+        match &a.kind {
+            ArgKind::Assign { key, value } => {
+                last_list = None;
+                match key.as_str() {
+                    "refnode" | "intnode" => {
+                        // assignment values parse as expressions; the
+                        // node name is their text
+                        let w = crate::parser::arg_text(value);
+                        if w.is_empty() {
+                            b.error(DiagCode::Syntax, "Expected a node name", value.span);
+                            return;
+                        }
+                        let node_arg = Arg {
+                            kind: ArgKind::Word(w.clone()),
+                            span: value.span,
+                        };
+                        let Some(n) = nodes(b, inst, &[&node_arg]) else {
+                            return;
+                        };
+                        if key == "refnode" {
+                            refnode = Some(n[0]);
+                        } else {
+                            intnode = Some(n[0]);
+                            e.extra.push(format!("intnode={}", fold(&w)));
+                        }
+                    }
+                    "flist" | "nmax" | "pp" => {
+                        let Ok(x) = inst.frame.num(value) else { return };
+                        e.params.insert(format!("{key}.0"), x);
+                        last_list = Some((key.clone(), 1));
+                    }
+                    _ => apply_named(b, inst, &mut e, key, value),
+                }
+            }
+            ArgKind::Word(w) if tspice_units::is_number(w) || last_list.is_some() => {
+                let Some((key, n)) = last_list.as_mut() else {
+                    b.error(DiagCode::Syntax, "Unexpected value", a.span);
+                    return;
+                };
+                let Ok(x) = inst.frame.num(a) else { return };
+                e.params.insert(format!("{key}.{n}"), x);
+                *n += 1;
+            }
+            ArgKind::Word(w) => {
+                last_list = None;
+                e.flags.push(fold(w));
+            }
+            _ => {
+                b.error(DiagCode::Syntax, "Unexpected value", a.span);
+                return;
+            }
+        }
+    }
+    // a single list value is a plain parameter
+    for key in ["flist", "nmax", "pp"] {
+        if e.params.contains_key(&format!("{key}.0")) && !e.params.contains_key(&format!("{key}.1"))
+        {
+            let v = e.params.remove(&format!("{key}.0")).unwrap_or_default();
+            if key == "flist" {
+                e.params.insert("flist.0".into(), v);
+            } else {
+                e.params.insert(key.into(), v);
+            }
+        }
+    }
+    e.nodes.push(refnode.unwrap_or(0));
+    if refnode.is_some() {
+        e.flags.push("refnode".into());
+    }
+    if let Some(n) = intnode {
+        e.nodes.push(n);
+        e.flags.push("intnode".into());
+    }
+    b.push(e, disp, span);
+}
+
 fn simple<'s>(
     b: &mut Builder<'s>,
     inst: &Inst<'s, '_>,

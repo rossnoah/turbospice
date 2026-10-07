@@ -1,0 +1,9 @@
+* .fra: impedance mode (zm) of a parallel RC
+* tspice: tier=tolerance
+I1 0 a 0
+R1 a 0 1k
+C1 a 0 100n
+@1 a 0 zm fstart=1k fend=8k oct=1 tsettle=100u
+.fra
+.options numdgt=16 plotwinsize=0
+.end

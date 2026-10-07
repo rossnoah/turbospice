@@ -19,6 +19,7 @@ use crate::devices::behavioral::BehavioralGroup;
 use crate::devices::bjt::BjtGroup;
 use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
+use crate::devices::fra::FraGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::jfet::JfetGroup;
 use crate::devices::laplace::LaplaceGroup;
@@ -141,6 +142,13 @@ impl Engine {
         let mut nlc = NlCapGroup::default();
         let mut lap = LaplaceGroup::default();
         let mut tl = TLineGroup::default();
+        let mut fra = FraGroup {
+            active: matches!(
+                ckt.analyses.first(),
+                Some(tspice_netlist::circuit::Analysis::Fra { .. })
+            ),
+            ..Default::default()
+        };
         let mut adev = ADevGroup::default();
         let mut nll = NlIndGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
@@ -336,6 +344,12 @@ impl Engine {
                     need(4)?;
                     tl.add(e)?
                 }
+                ElementKind::Fra => {
+                    need(2)?;
+                    fra.add(e)?
+                }
+                // `&` probes only name voltages for the `.fra` results
+                ElementKind::FraProbe => need(4)?,
                 other => {
                     return Err(SimError::Unsupported(format!(
                         "{}: element type {other:?}",
@@ -432,6 +446,7 @@ impl Engine {
         push!(adev);
         push!(nll);
         push!(amm);
+        push!(fra);
 
         // Phase A
         let mut ua = UnknownAlloc::new(&ckt.nodes);
@@ -1059,6 +1074,14 @@ impl Engine {
         for g in &self.groups {
             g.noise(&c, out);
         }
+    }
+
+    /// Time-dependent step cap of all devices.
+    pub fn max_step_at(&self, t: f64) -> f64 {
+        self.groups
+            .iter()
+            .map(|g| g.max_step_at(t))
+            .fold(f64::INFINITY, f64::min)
     }
 
     pub fn next_corner(&self, t: f64) -> f64 {

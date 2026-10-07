@@ -373,14 +373,102 @@ pub(crate) fn analyses(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
                     input_source: fold(source),
                 })
             }
-            AnalysisStmt::Fra { .. } => {
-                b.warn(
-                    DiagCode::Unsupported,
-                    ".fra is not supported yet (ignored)",
-                    s.span,
-                );
-                None
-            }
+            AnalysisStmt::Fra { args } => (|| {
+                // `.fra [Tstart=] [dTmax=] [Tstep=] [Tstop=] [uic] [startup]
+                // [convreport] [loadstate[=f]] [savestate[=f]] [savestatetime=t]`;
+                // anything else (`steady`, `step`, `nodiscard`, positional
+                // numbers) is a syntax error (oracle).
+                let (mut tstep, mut tstop, mut tstart, mut tmax) = (0.0, None, 0.0, None);
+                let (mut uic, mut startup) = (false, false);
+                let mut save_file: Option<Option<String>> = None;
+                let mut save_time = None;
+                for a in args {
+                    match &a.kind {
+                        ArgKind::Word(w) => match fold(w).as_str() {
+                            "uic" => uic = true,
+                            "startup" => startup = true,
+                            "convreport" => {
+                                b.c.options
+                                    .other
+                                    .insert("tran_convreport".into(), "1".into());
+                            }
+                            "loadstate" => {
+                                b.c.loadstate = Some(StateLoad {
+                                    file: None,
+                                    reset: false,
+                                })
+                            }
+                            "savestate" => save_file = Some(None),
+                            _ => {
+                                b.error(DiagCode::Syntax, "syntax error", a.span);
+                                return None;
+                            }
+                        },
+                        ArgKind::Assign { key, value } => {
+                            let k = fold(key);
+                            match k.as_str() {
+                                "loadstate" | "savestate" => {
+                                    let ArgKind::Str(f) = &value.kind else {
+                                        b.error(
+                                            DiagCode::Syntax,
+                                            "Expected quoted string here.",
+                                            value.span,
+                                        );
+                                        return None;
+                                    };
+                                    if k == "loadstate" {
+                                        b.c.loadstate = Some(StateLoad {
+                                            file: Some(f.clone()),
+                                            reset: false,
+                                        });
+                                    } else {
+                                        save_file = Some(Some(f.clone()));
+                                    }
+                                }
+                                "tstart" | "dtmax" | "tmaxstep" | "tstep" | "dtstep" | "tstop"
+                                | "savestatetime" => {
+                                    let Ok(x) = frame.num(value) else {
+                                        b.error(DiagCode::BadValue, "Bad value", value.span);
+                                        return None;
+                                    };
+                                    match k.as_str() {
+                                        "tstart" => tstart = x,
+                                        "dtmax" | "tmaxstep" => tmax = Some(x),
+                                        "tstep" | "dtstep" => tstep = x,
+                                        "tstop" => tstop = Some(x),
+                                        _ => save_time = Some(x),
+                                    }
+                                }
+                                _ => {
+                                    b.error(DiagCode::Syntax, "syntax error", a.span);
+                                    return None;
+                                }
+                            }
+                        }
+                        _ => {
+                            b.error(DiagCode::Syntax, "syntax error", a.span);
+                            return None;
+                        }
+                    }
+                }
+                if let Some(file) = save_file {
+                    b.c.savestates.push(StateSave {
+                        file,
+                        time: save_time,
+                    });
+                }
+                if let Some(t) = tstop {
+                    b.tstop = Some(t);
+                }
+                Some(Analysis::Fra {
+                    tstep,
+                    tstop,
+                    tstart,
+                    tmaxstep: tmax,
+                    uic,
+                    startup,
+                })
+            })(),
         };
         if let Some(an) = an {
             b.c.analyses.push(an);
