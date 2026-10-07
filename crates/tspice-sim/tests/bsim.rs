@@ -50,8 +50,10 @@ fn bsim4_defaults_match_ltspice() {
 
 #[test]
 fn bsim_default_geometry_is_5u() {
-    let ds = dc("* l/w\nVg g 0 1.5\nVd d 0 1.5\nM1 d g 0 0 N8\nM2 d g 0 0 N14\n\
-        .model N8 NMOS(Level=8)\n.model N14 NMOS(Level=14)\n.dc Vg 1.5 1.5 1\n.end\n");
+    let ds = dc(
+        "* l/w\nVg g 0 1.5\nVd d 0 1.5\nM1 d g 0 0 N8\nM2 d g 0 0 N14\n\
+        .model N8 NMOS(Level=8)\n.model N14 NMOS(Level=14)\n.dc Vg 1.5 1.5 1\n.end\n",
+    );
     // LTspice 26.1.1 (= L=W=5u)
     assert!(close(col(&ds, "Id(M1)")[0], 2.234743646e-10, 1e-8));
     assert!(close(col(&ds, "Id(M2)")[0], 3.359067015e-4, 1e-8));

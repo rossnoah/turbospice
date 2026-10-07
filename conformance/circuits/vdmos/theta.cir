@@ -1,0 +1,13 @@
+* VDMOS Theta mobility degradation in triode/saturation with Ksubthres and series resistances
+* tspice: tier=tolerance
+Vd d 0 0 AC 1
+Vg g 0 4
+M1 d g 0 A
+M2 d g 0 B
+M3 d g 0 C
+.model A VDMOS(Vto=2 Kp=0.5 theta=0.2)
+.model B VDMOS(Vto=2 Kp=0.5 theta=0.3 mtriode=2 Lambda=0.02 Ksubthres=0.1)
+.model C VDMOS(Vto=2 Kp=0.5 theta=0.1 Rs=0.5 Rd=0.2)
+.dc Vd 0 6 0.1 Vg 1.5 5 0.5
+.options numdgt=16 plotwinsize=0
+.end

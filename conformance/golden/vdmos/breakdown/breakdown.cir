@@ -1,0 +1,14 @@
+* VDMOS body diode: breakdown (Bv/Ibv/Nbv, 1e12 S conductance limit), resistor tempcos Trd/Trs/Trb, Rds
+* tspice: tier=tolerance
+Vd d 0 0
+Vg g 0 0
+M1 d g 0 A
+M2 d g 0 B
+M3 d g 0 C
+.model A VDMOS(Vto=2 Kp=1 Bv=30 Ibv=1u Nbv=2 Is=1e-12 N=1.2 Rb=0.5)
+.model B VDMOS(Vto=2 Kp=1 Bv=30 Is=1e-12 Rds=1Meg)
+.model C VDMOS(Vto=2 Kp=1 Bv=30 Ibv=1m Nbv=5 Is=1e-12 Rb=0.1 Rd=0.2 Rs=0.1 Trd1=5m Trd2=1e-5 Trs1=3m Trs2=2e-5 Trb1=4m Trb2=1e-5 Eg=1.2 Xti=2)
+.dc Vd -0.7 31.5 0.25
+.step temp list -20 27 100
+.options numdgt=16 plotwinsize=0
+.end

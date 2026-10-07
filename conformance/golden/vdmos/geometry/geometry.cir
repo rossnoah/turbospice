@@ -1,0 +1,14 @@
+* VDMOS geometry: L/W default 1, but one instance value makes the other default to defl/defw; binning
+* tspice: tier=tolerance
+Vg g 0 1.9
+Vd d 0 5
+M1 d g 0 A
+M2 d g 0 A W=4
+M3 d g 0 B
+M4 d g 0 B W=4
+M5 d g 0 A L=2
+.model A VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 vtotc=0)
+.model B VDMOS(Vto=2 Kp=1 Is=0 vtotc=0)
+.dc Vg 1 4 0.5
+.options numdgt=16 plotwinsize=0 gmin=1e-30
+.end

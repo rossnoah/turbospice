@@ -352,3 +352,37 @@ Circuits: `conformance/circuits/bsim3/`, `conformance/circuits/bsim4/`.
   `rgateMod` 1, 2 or 3 is reported with the opposite sign (= -(current into the gate)).
 - `.step param vd list ...` combined with `.ac list <one frequency>` produces a .raw whose
   runs cannot be separated (single-point runs); use at least two frequencies.
+
+## VDMOS (MOSFET workstream, oracle runs; circuits in `conformance/circuits/vdmos/`)
+
+- **Vto(T)** without `vtotc` follows SPICE3 MOS1 with gamma = 0: Vto + ½(Eg(Tnom) − Eg(T))
+  + type·½(φ(T) − φ) (`Phi`, default 0.6, with SPICE's φ(T)); with `vtotc` it is
+  Vto + vtotc·(T − Tnom). Kp(T) = Kp·(T/Tnom)^Bex.
+- **P-channel:** Vto is given in the device's own polarity (`Vto=-2 pchan` turns on at
+  Vgs = −2; `Vto=2 pchan` conducts at Vgs = 0).
+- **Ksubthres** smooths the overdrive: Vgst_eff = k·ln(1 + exp(Vgst/k)), with
+  k(T) = Ksubthres·(1 + tksubthres1·ΔT + tksubthres2·ΔT²).
+- **`subthres`** (undocumented, used by bundled models) is a different parameter, a current:
+  LTspice converts it to a Ksubthres k = f(x), x = subthres/(Kp(T)·W/L·(1 + Lambda/mtriode))
+  (independent of Vto, Vds, temperature except through Kp(T), and of `m`). f is smooth with
+  k ≈ √(2x) for small x, f(0.01) = 0.125734, f(0.05) = 0.254183, f(0.2) = 0.454866; x is clamped
+  to [≈4.0e-4, 0.5] (k between 0.0272206615 and 0.6688948687) and the subthreshold model is off for
+  x < 3.75e-6. LTspice evidently solves for k iteratively (results carry ~1e-6 noise and a
+  staircase just above the lower clamp); tspice-sim interpolates a 401-point oracle table.
+- **Theta:** Id is divided by (1 + Theta·Vgst_eff) in both regions.
+- **Body diode:** conductance of its exponentials is limited to 1e12 S, beyond which the
+  current continues linearly (breakdown with Ibv=1e-10, Nbv=1, Bv=30 grows by 1e12 A/V above
+  ≈31.22 V). Resistor tempcos: R(T) = R·(1 + Tr1·ΔT + Tr2·ΔT²) for Rd, Rs, Rg, Rb.
+- **gmin** shunts drain-source but is not part of the reported Id/Is (an off device at
+  Vds = 5 V: Id = 6e-12, supply current 1.1e-11).
+- **Geometry:** with neither L nor W on the instance, W/L = 1 (Kp used directly); if the
+  instance gives one of them the other defaults to `.options defl/defw` (`W=4` alone multiplies
+  Kp by 4/100u). Binning selects with L = defl when L is not given.
+- **Thermal parameters** (`Rthetaja`, `Cheatsink`, `R1..R6`, `C1..C6`, `Tambient`) and
+  `iexponent`/`imult` are accepted but have no effect on a 3-terminal VDMOS (a 4th node must
+  equal the source, a 5th is an error).
+- **Noise** (`v(M1.rd)`, `.rs`, `.rg`, `.rb`, `.sid`, `.fid`): `nlev` defaults to 2:
+  flicker Kf·gm²/(f^Af·Cox'·W·L) with Cox' = εox/100nm and the instance W, L (defw/defl when
+  not given); nlev 0/1: Kf·Id^Af/(f·Cox'·L²); nlev 3: channel noise
+  8kT/3·β·Vgst·(1+a+a²)/(1+a)·Gdsnoi with a = 1 − Vds/Vgst in the linear region
+  (otherwise 8kT·gm/3).

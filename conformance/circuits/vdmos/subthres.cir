@@ -1,0 +1,103 @@
+* VDMOS: Ksubthres and LTspice's undocumented subthres (current mapped to a Ksubthres; Kp, Lambda, mtriode)
+* tspice: tier=tolerance
+Vg g 0 1.9
+Vd d 0 5
+M1 d g 0 X1
+.model X1 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0 mtriode=0.5)
+M2 d g 0 X2
+.model X2 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0 mtriode=0.5)
+M3 d g 0 X3
+.model X3 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0 mtriode=0.5)
+M4 d g 0 X4
+.model X4 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0 mtriode=1)
+M5 d g 0 X5
+.model X5 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0 mtriode=1)
+M6 d g 0 X6
+.model X6 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0 mtriode=1)
+M7 d g 0 X7
+.model X7 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0 mtriode=2)
+M8 d g 0 X8
+.model X8 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0 mtriode=2)
+M9 d g 0 X9
+.model X9 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0 mtriode=2)
+M10 d g 0 X10
+.model X10 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0 mtriode=4)
+M11 d g 0 X11
+.model X11 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0 mtriode=4)
+M12 d g 0 X12
+.model X12 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0 mtriode=4)
+M13 d g 0 X13
+.model X13 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0.05 mtriode=0.5)
+M14 d g 0 X14
+.model X14 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0.05 mtriode=0.5)
+M15 d g 0 X15
+.model X15 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0.05 mtriode=0.5)
+M16 d g 0 X16
+.model X16 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0.05 mtriode=1)
+M17 d g 0 X17
+.model X17 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0.05 mtriode=1)
+M18 d g 0 X18
+.model X18 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0.05 mtriode=1)
+M19 d g 0 X19
+.model X19 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0.05 mtriode=2)
+M20 d g 0 X20
+.model X20 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0.05 mtriode=2)
+M21 d g 0 X21
+.model X21 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0.05 mtriode=2)
+M22 d g 0 X22
+.model X22 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0.05 mtriode=4)
+M23 d g 0 X23
+.model X23 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0.05 mtriode=4)
+M24 d g 0 X24
+.model X24 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0.05 mtriode=4)
+M25 d g 0 X25
+.model X25 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0.2 mtriode=0.5)
+M26 d g 0 X26
+.model X26 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0.2 mtriode=0.5)
+M27 d g 0 X27
+.model X27 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0.2 mtriode=0.5)
+M28 d g 0 X28
+.model X28 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0.2 mtriode=1)
+M29 d g 0 X29
+.model X29 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0.2 mtriode=1)
+M30 d g 0 X30
+.model X30 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0.2 mtriode=1)
+M31 d g 0 X31
+.model X31 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0.2 mtriode=2)
+M32 d g 0 X32
+.model X32 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0.2 mtriode=2)
+M33 d g 0 X33
+.model X33 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0.2 mtriode=2)
+M34 d g 0 X34
+.model X34 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0.2 mtriode=4)
+M35 d g 0 X35
+.model X35 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0.2 mtriode=4)
+M36 d g 0 X36
+.model X36 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0.2 mtriode=4)
+M37 d g 0 X37
+.model X37 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0.5 mtriode=0.5)
+M38 d g 0 X38
+.model X38 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0.5 mtriode=0.5)
+M39 d g 0 X39
+.model X39 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0.5 mtriode=0.5)
+M40 d g 0 X40
+.model X40 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0.5 mtriode=1)
+M41 d g 0 X41
+.model X41 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0.5 mtriode=1)
+M42 d g 0 X42
+.model X42 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0.5 mtriode=1)
+M43 d g 0 X43
+.model X43 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0.5 mtriode=2)
+M44 d g 0 X44
+.model X44 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0.5 mtriode=2)
+M45 d g 0 X45
+.model X45 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0.5 mtriode=2)
+M46 d g 0 X46
+.model X46 VDMOS(Vto=2 Kp=1 subthres=0.01 Is=0 Lambda=0.5 mtriode=4)
+M47 d g 0 X47
+.model X47 VDMOS(Vto=2 Kp=1 subthres=0.05 Is=0 Lambda=0.5 mtriode=4)
+M48 d g 0 X48
+.model X48 VDMOS(Vto=2 Kp=1 subthres=0.2 Is=0 Lambda=0.5 mtriode=4)
+.dc Vg 0.5 3 0.05
+.options numdgt=16 plotwinsize=0 gmin=1e-30
+.end

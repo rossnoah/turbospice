@@ -1,0 +1,16 @@
+* VDMOS AC with all capacitances, gate resistance, N- and P-channel
+* tspice: tier=tolerance signals=V(d1),V(d2),Id(M1),Ig(M1),Is(M1),Id(M2),Ig(M2),Is(M2),I(Vin)
+Vdd vdd 0 10
+Vin in 0 3 AC 1
+R1 vdd d1 10
+M1 d1 in 0 A
+Vss vss 0 -10
+Vinp inp 0 -3
+R2 vss d2 10
+M2 d2 inp 0 B
+.model A VDMOS(Vto=2 Kp=1 Lambda=0.01 Rd=0.1 Rs=0.05 Rg=2 Cgs=1n Cgdmin=50p Cgdmax=500p A=0.5 Cjo=300p Vj=0.8 M=0.4 Is=1e-12 Kf=1e-15 Af=1.2 Rb=0.1 Tt=10n)
+.model B VDMOS(Vto=-2 Kp=1 pchan Lambda=0.01 Rd=0.1 Rs=0.05 Rg=2 Cgs=1n Cgdmin=50p Cgdmax=500p A=0.5 Cjo=300p Is=1e-12 Kf=1e-15 Af=1)
+.ac dec 10 1k 1G
+.step temp list 27 90
+.options numdgt=16 plotwinsize=0
+.end

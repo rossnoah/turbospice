@@ -1,0 +1,14 @@
+* VDMOS thermal-network parameters (Rthetaja, Cheatsink, R1/C1, Tambient) have no effect in LTspice 26.1.1
+* tspice: tier=tolerance
+Vd d 0 10
+Vg g 0 4
+M1 d g 0 A
+M2 d g 0 B
+M3 d g 0 C
+M4 d g 0 A Rthetaja=10 C1=1m R1=1
+.model A VDMOS(Vto=2 Kp=0.5 Lambda=0.01 Is=1e-12)
+.model B VDMOS(Vto=2 Kp=0.5 Lambda=0.01 Is=1e-12 Rthetaja=10 C1=1m R1=1 Cheatsink=10m)
+.model C VDMOS(Vto=2 Kp=0.5 Lambda=0.01 Is=1e-12 R1=2 C1=1m R2=3 C2=10m Tambient=50)
+.tran 0 10m 0 0.1m
+.options numdgt=16 plotwinsize=0
+.end

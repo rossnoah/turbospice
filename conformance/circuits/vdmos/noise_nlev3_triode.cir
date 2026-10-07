@@ -1,0 +1,10 @@
+* VDMOS noise nlev=3 in the linear region (a = 1 - Vds/Vgst), gdsnoi
+* tspice: tier=tolerance
+Vin g 0 4 AC 1
+Vdd vdd 0 10
+R1 vdd d 6
+M1 d g 0 X
+.model X VDMOS(Vto=2 Kp=1 Is=0 Lambda=0.05 nlev=3 gdsnoi=1.5 mtriode=1.5)
+.noise V(d) Vin list 1 10
+.options numdgt=16 plotwinsize=0
+.end

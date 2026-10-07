@@ -115,7 +115,7 @@ fn egfet(t: f64) -> f64 {
 }
 
 /// `pbfact` of SPICE3 (surface/junction potential temperature shift).
-fn pbfact(t: f64) -> f64 {
+pub(crate) fn pbfact(t: f64) -> f64 {
     let vt = KOQ * t;
     let fact = t / REFTEMP;
     let kt = BOLTZ * t;

@@ -46,6 +46,7 @@ pub mod sources;
 pub mod switch;
 pub mod tline;
 pub mod vdmos;
+mod vdmos_subthres_table;
 
 /// One batch of devices of the same kind.
 pub trait DeviceGroup: Send {
