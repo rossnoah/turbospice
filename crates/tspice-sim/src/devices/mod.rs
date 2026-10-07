@@ -124,20 +124,49 @@ pub fn has_flag(e: &tspice_netlist::circuit::Element, flag: &str) -> bool {
     e.flags.iter().any(|f| f.eq_ignore_ascii_case(flag))
 }
 
+/// Equivalent model-parameter names (the netlist front end canonicalizes to
+/// the first name of each group in crates/tspice-netlist/params.json, e.g.
+/// `va` -> `vaf`, `t_measured` -> `tnom`); device code may ask for either
+/// spelling.
+const ALIASES: &[&[&str]] = &[
+    &["tnom", "t_measured", "tref"],
+    &["ise", "c2"],
+    &["isc", "c4"],
+    &["cjs", "ccs"],
+    &["ikf", "ik"],
+    &["mjc", "mc"],
+    &["mje", "me"],
+    &["vjc", "pc"],
+    &["vje", "pe"],
+    &["vjs", "ps"],
+    &["xti", "pt"],
+    &["vaf", "va"],
+    &["vto", "vt0"],
+    &["uo", "u0"],
+    &["cjo", "cj0"],
+    &["ksubthres", "subthres"],
+];
+
+fn lookup(m: &tspice_netlist::circuit::Model, key: &str) -> Option<f64> {
+    if let Some(v) = m.params.get(key) {
+        return Some(*v);
+    }
+    let group = ALIASES.iter().find(|g| g.contains(&key))?;
+    group.iter().find_map(|k| m.params.get(*k).copied())
+}
+
 /// Model parameter with default.
 pub fn mp(m: Option<&tspice_netlist::circuit::Model>, key: &str, default: f64) -> f64 {
-    m.and_then(|m| m.params.get(key).copied())
-        .unwrap_or(default)
+    m.and_then(|m| lookup(m, key)).unwrap_or(default)
 }
 
 /// Model parameter, trying several aliases.
 pub fn mpa(m: Option<&tspice_netlist::circuit::Model>, keys: &[&str], default: f64) -> f64 {
-    m.and_then(|m| keys.iter().find_map(|k| m.params.get(*k).copied()))
-        .unwrap_or(default)
+    m.and_then(|m| keys.iter().find_map(|k| lookup(m, k))).unwrap_or(default)
 }
 
 pub fn mgiven(m: Option<&tspice_netlist::circuit::Model>, key: &str) -> bool {
-    m.is_some_and(|m| m.params.contains_key(key))
+    m.is_some_and(|m| lookup(m, key).is_some())
 }
 
 /// Model flag (bare keyword, stored either as a numeric param >= 0.5 or as text).

@@ -129,7 +129,18 @@ impl Engine {
                 .as_ref()
                 .and_then(|m| ckt.models.get(&m.to_ascii_lowercase()))
         };
-        for e in &ckt.elements {
+        let renamed: Vec<tspice_netlist::circuit::Element> = ckt
+            .elements
+            .iter()
+            .map(|e| {
+                let mut e = e.clone();
+                if let Some(d) = ckt.display_names.get(&e.name) {
+                    e.name = d.clone();
+                }
+                e
+            })
+            .collect();
+        for e in &renamed {
             let nn = e.nodes.len();
             let need = |k: usize| -> Result<(), SimError> {
                 if nn < k {
@@ -349,7 +360,7 @@ impl Engine {
             .iter()
             .enumerate()
             .skip(self.n_circuit_nodes)
-            .find(|(i, n)| self.kinds[*i] == UnknownKind::Current && **n == want)
+            .find(|(i, n)| self.kinds[*i] == UnknownKind::Current && n.eq_ignore_ascii_case(&want))
             .map(|(i, _)| i)
     }
 

@@ -1,7 +1,6 @@
 //! Shared helpers for the simulator's differential tests.
 #![allow(dead_code)]
 
-pub mod minicir;
 
 use std::path::{Path, PathBuf};
 
@@ -207,13 +206,18 @@ pub fn rel_err(ours: f64, gold: f64, floor: f64) -> f64 {
     (ours - gold).abs() / gold.abs().max(floor)
 }
 
-pub fn load(name: &str) -> minicir::Parsed {
-    let text = std::fs::read_to_string(circuit_path(name)).unwrap();
-    minicir::parse(&text)
+/// Parse + elaborate a conformance circuit with the real front end.
+pub fn load(name: &str) -> Vec<tspice_netlist::circuit::FlatCircuit> {
+    let path = circuit_path(name);
+    let n = tspice_netlist::parse_file(&path).unwrap();
+    match tspice_netlist::elaborate(&n, &tspice_netlist::ElabOptions::default()) {
+        Ok(r) => r.circuits,
+        Err(e) => panic!("{name}: elaboration failed:\n{e}"),
+    }
 }
 
-pub fn simulate(p: &minicir::Parsed) -> Dataset {
-    tspice_sim::simulate(&p.circuit, &p.analysis, &tspice_sim::SimOptions::default())
+pub fn simulate(p: &[tspice_netlist::circuit::FlatCircuit]) -> Dataset {
+    tspice_sim::simulate_plan(p, &tspice_sim::SimOptions::default())
         .unwrap_or_else(|e| panic!("simulation failed: {e}"))
 }
 

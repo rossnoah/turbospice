@@ -238,6 +238,7 @@ impl CompiledExpr {
                 self.args.extend_from_slice(&ids);
                 self.push(Op::Call(f, start, ids.len() as u32))
             }
+            Expr::Str(_) => return Err("string value in a numeric expression".into()),
             Expr::Ternary(c, a, b) => {
                 let ic = self.emit(c, resolve)?;
                 let ia = self.emit(a, resolve)?;

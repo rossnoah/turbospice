@@ -97,3 +97,53 @@ pub fn simulate(
 ) -> Result<Dataset, SimError> {
     analysis::run(circuit, analysis, opts)
 }
+
+/// Simulate a `.step` run plan (one `FlatCircuit` per run point, as produced
+/// by `tspice_netlist::elaborate`) with each circuit's first analysis, and
+/// merge the results into one dataset with one run per step point
+/// (`Run::params` = the circuit's `step_params`).
+pub fn simulate_plan(circuits: &[FlatCircuit], opts: &SimOptions) -> Result<Dataset, SimError> {
+    let mut merged: Option<Dataset> = None;
+    let n = circuits.len().max(1);
+    for (k, c) in circuits.iter().enumerate() {
+        let an = c
+            .analyses
+            .first()
+            .ok_or_else(|| SimError::Setup("no analysis directive".into()))?;
+        let sub = SimOptions {
+            progress: opts.progress.clone().map(|p| {
+                let f: ProgressFn = Arc::new(move |pr: Progress| {
+                    p(Progress {
+                        fraction: (k as f64 + pr.fraction) / n as f64,
+                        x: pr.x,
+                    })
+                });
+                f
+            }),
+            cancel: opts.cancel.clone(),
+        };
+        let mut ds = simulate(c, an, &sub)?;
+        for r in ds.runs.iter_mut() {
+            let mut p = c.step_params.clone();
+            p.append(&mut r.params);
+            r.params = p;
+        }
+        match &mut merged {
+            None => merged = Some(ds),
+            Some(m) => {
+                if m.variables != ds.variables {
+                    return Err(SimError::Setup(
+                        "stepped runs produced different variables".into(),
+                    ));
+                }
+                m.runs.extend(ds.runs);
+            }
+        }
+    }
+    merged.ok_or_else(|| SimError::Setup("empty run plan".into()))
+}
+
+/// Operating point preceding a `.tran`/`.ac` (LTspice's `.op.raw`).
+pub fn simulate_op(circuit: &FlatCircuit) -> Result<Dataset, SimError> {
+    analysis::op_dataset(circuit)
+}

@@ -443,8 +443,11 @@ pub struct OutVar {
     pub kind: tspice_wave::dataset::VarKind,
 }
 
+/// Display name of a device in output vectors. The engine renames elements
+/// to `FlatCircuit::display_names` (LTspice keeps the case as written), so
+/// this is the identity.
 pub fn dev_display(name: &str) -> String {
-    name.to_ascii_uppercase()
+    name.to_string()
 }
 
 pub fn err_setup(msg: impl Into<String>) -> SimError {
