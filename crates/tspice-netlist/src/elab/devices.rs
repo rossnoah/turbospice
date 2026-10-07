@@ -1174,6 +1174,12 @@ fn simple<'s>(
         }
     }
     for (k, v) in named {
+        if kind == ElementKind::Special && k.eq_ignore_ascii_case("eaclk") {
+            // OTA steady-state clock: a gate's reference designator
+            e.extra
+                .push(format!("eaclk={}", fold(&crate::parser::arg_text(v))));
+            continue;
+        }
         apply_named(b, inst, &mut e, k, v);
     }
     b.push(e, disp, span);

@@ -35,20 +35,27 @@ fn run_analysis(
             tmaxstep,
             uic,
             startup,
-            ..
-        } => tran(
-            ckt,
-            eng,
-            TranSpec {
-                tstep,
-                tstop,
-                tstart,
-                tmaxstep,
-                uic,
-                startup,
-            },
-            opts,
-        ),
+            steady,
+        } => {
+            let detector = steady_state_check(ckt, steady)?;
+            let mut ds = tran(
+                ckt,
+                eng,
+                TranSpec {
+                    tstep,
+                    tstop,
+                    tstart,
+                    tmaxstep,
+                    uic,
+                    startup,
+                },
+                opts,
+            )?;
+            if detector {
+                ds.meta.push(("SteadyInfo".into(), String::new()));
+            }
+            Ok(ds)
+        }
         &Analysis::Fra {
             tstep,
             tstop,
@@ -115,6 +122,42 @@ fn run_analysis(
             sweep,
         } => noise(ckt, eng, *output, input_source, sweep, opts),
     }
+}
+
+/// `.tran ... steady` / `step`: LTspice needs a stepped load for `step`
+/// and a steady-state detector (an OTA A-device with `EAclk`, as in ADI's
+/// SMPS macromodels) for both; otherwise nothing is simulated (oracle,
+/// re/docs/spec/answers.md). Returns whether the detector is in use.
+///
+/// The detection criterion itself is not reproduced: the transient runs
+/// to Tstop, which is what LTspice does while no steady state is found.
+fn steady_state_check(ckt: &FlatCircuit, steady: bool) -> Result<bool, SimError> {
+    use tspice_netlist::circuit::ElementKind;
+    let step = ckt.options.other.contains_key("tran_step");
+    if !steady && !step {
+        return Ok(false);
+    }
+    if step
+        && !ckt.elements.iter().any(|e| {
+            e.kind == ElementKind::CurrentSource && e.params.contains_key("step1")
+        })
+    {
+        return Err(SimError::Setup(
+            "Step load response simulation requested without defining a stepped load in circuit."
+                .into(),
+        ));
+    }
+    let detector = ckt.elements.iter().any(|e| {
+        e.kind == ElementKind::Special
+            && e.model.as_deref().is_some_and(|m| m.starts_with("ota") || m.starts_with("mota"))
+            && e.extra.iter().any(|x| x.starts_with("eaclk="))
+    });
+    if !detector {
+        return Err(SimError::Setup(
+            "Don't know how to detect this circuit's steady state.".into(),
+        ));
+    }
+    Ok(true)
 }
 
 fn dataset(

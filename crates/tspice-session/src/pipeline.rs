@@ -947,10 +947,25 @@ fn log_text(l: &LogInput) -> String {
     if stepped {
         s += &format!("\n{}\n", step_line(&c0.step_params));
     }
+    let other_num = |k: &str| {
+        c0.options
+            .other
+            .get(k)
+            .and_then(|v| v.trim().parse::<f64>().ok())
+    };
+    // LTspice clamps trapdamp (it says so three times, without newlines)
+    if other_num("trapdamp").is_some_and(|v| v > 0.1) {
+        s += &"Limiting TrapDamp to .1".repeat(3);
+    }
     s += "solver = Normal\n";
     s += &format!(
         "Maximum thread count: {}\n",
-        std::thread::available_parallelism().map_or(1, |n| n.get())
+        other_num("threads")
+            .filter(|n| *n >= 1.0)
+            .map_or_else(
+                || std::thread::available_parallelism().map_or(1, |n| n.get()),
+                |n| n as usize
+            )
     );
     s += &format!("tnom = {}\n", cfmt::g(c0.options.tnom, 6));
     s += &format!("temp = {}\n", cfmt::g(c0.temp, 6));
@@ -962,6 +977,30 @@ fn log_text(l: &LogInput) -> String {
             tspice_netlist::circuit::IntegrationMethod::Gear => "gear",
         }
     );
+    // tolerances that differ from their defaults are echoed (oracle)
+    let o = &c0.options;
+    for (name, v, def) in [
+        ("gmin", Some(o.gmin), 1e-12),
+        ("abstol", Some(o.abstol), 1e-12),
+        ("reltol", Some(o.reltol), 1e-3),
+        ("chgtol", Some(o.chgtol), 1e-14),
+        ("trtol", Some(o.trtol), 2.0),
+        ("volttol", Some(o.vntol), 1e-6),
+        ("sstol", other_num("sstol"), 1e-3),
+        ("MinDeltaGmin", other_num("mindeltagmin"), 1e-4),
+    ] {
+        if let Some(v) = v
+            && v != def
+        {
+            s += &format!("{name} = {}\n", cfmt::g(v, 6));
+        }
+    }
+    if o.noopiter {
+        s += "noOpIter = true\n";
+    }
+    if other_num("bypass").is_some_and(|v| v != 0.0) {
+        s += "bypass = true\n";
+    }
     for d in l
         .diagnostics
         .iter()
@@ -971,8 +1010,14 @@ fn log_text(l: &LogInput) -> String {
     }
     for (k, v) in l.sim_meta {
         match k.as_str() {
-            "OpMethod" => s += &format!("{v}\n"),
+            "OpMethod" => {
+                if c0.options.noopiter && v.starts_with("Gmin stepping") {
+                    s += "Direct Newton iteration for .op point skipped.\nStarting Gmin stepping\n";
+                }
+                s += &format!("{v}\n");
+            }
             "Fra" => s += &format!("{v}\n"),
+            "SteadyInfo" => s += "\nSteady state detection information:\n",
             "Warning" => s += &format!("WARNING: {v}\n"),
             "StateLoaded" => s += &format!("State file \"{v}\" loaded successfully.\n"),
             "StateSaved" => s += &format!("\nSimulation state saved to file {v}\n"),
