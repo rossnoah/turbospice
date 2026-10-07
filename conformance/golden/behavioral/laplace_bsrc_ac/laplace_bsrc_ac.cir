@@ -1,0 +1,14 @@
+* B-source Laplace= in .ac (exact) and its operating point
+* tspice: tier=tolerance
+V1 in 0 0.5 AC 1
+B4 d 0 V=V(in)*2 Laplace=1/(1+s*1u)
+R4 d 0 1k
+B5 0 e I=V(in)**2*1m Laplace=1/(1+s*0.5u)**2
+R5 e 0 1k
+B6 f 0 V=V(in) laplace=exp(-sqrt(s*1n))/(1+s*1u)
+R6 f 0 1k
+G2 0 b in 0 Laplace=1/sqrt(1+1u*s)/(1+5n*s)**2
+R1 b 0 1
+.ac dec 10 1k 100Meg
+.options numdgt=16 plotwinsize=0
+.end

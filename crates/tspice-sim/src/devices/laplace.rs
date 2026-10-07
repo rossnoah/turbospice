@@ -10,8 +10,14 @@
 //!   frequency-scaled controllable-canonical state-space model whose states
 //!   are extra MNA unknowns integrated by the circuit's own integrator; the
 //!   delay is applied to the controlling voltage from its stored history.
-//!   Non-rational expressions are rejected for `.tran` (LTspice computes an
-//!   impulse response by FFT instead; not implemented).
+//!   Other expressions (`sqrt(s)`, ...) use an impulse response computed
+//!   like LTspice's (help text): the frequency response is sampled at
+//!   k/window, k < nfft/2, and inverse-FFT'd; the output is the convolution
+//!   of the response with the controlling-voltage history (the voltage
+//!   before t=0 is its operating-point value), done exactly for the
+//!   piecewise-linear input. The window is where the step response settles
+//!   (searched up to 4·Tstop, never shorter than `window=`); the time step
+//!   is limited to window/nfft like LTspice's.
 
 use num_complex::Complex64;
 use tspice_expr::{BinaryOp, Expr, UnaryOp};
@@ -276,6 +282,48 @@ fn realize(r: &Rational) -> Result<StateSpace, String> {
     Ok(StateSpace { w0, dh, ch, dd })
 }
 
+/// Window over which the impulse response settles: the step response is
+/// computed over `tmax` and the window is twice the time after which it
+/// stays within 1e-6 (relative) of its final value.
+fn settle_window(h: &dyn Fn(f64) -> Complex64, tmax: f64) -> f64 {
+    let f = Fir::build(h, tmax, FIR_N, tmax);
+    let fin = *f.s.last().unwrap_or(&0.0);
+    let scale = f.s.iter().fold(0.0f64, |m, v| m.max(v.abs())).max(1e-300);
+    let k =
+        f.s.iter()
+            .rposition(|v| (v - fin).abs() > 1e-6 * scale)
+            .unwrap_or(0);
+    let t = (k + 1) as f64 * f.dt;
+    (2.0 * t).clamp(tmax * 1e-6, tmax)
+}
+
+/// FFT size for a window `tw`: Nyquist-sample the band where |H - H(∞)| is
+/// above 1e-3 of its peak, between 2^10 and 2^17 points. (Oracle: for
+/// Educational/HalfSlope.asc LTspice chose nfft=16384 for a ~29 µs window,
+/// which this rule reproduces.)
+fn auto_nfft(h: &dyn Fn(f64) -> Complex64, tw: f64) -> usize {
+    let hinf = h(1e15);
+    let mut peak = 0.0f64;
+    let mut pts = Vec::new();
+    let mut f = 0.1 / tw;
+    while f < 1e13 {
+        let v = (h(f) - hinf).norm();
+        if v.is_finite() {
+            peak = peak.max(v);
+            pts.push((f, v));
+        }
+        f *= 1.25;
+    }
+    let fbw = pts
+        .iter()
+        .rev()
+        .find(|(_, v)| *v > 1e-3 * peak)
+        .map(|p| p.0)
+        .unwrap_or(1.0 / tw);
+    let n = (2.0 * fbw * tw).ceil().max(1024.0).min((1u64 << 17) as f64) as usize;
+    n.next_power_of_two().min(1 << 17)
+}
+
 // ------------------------------------------------------------------ device
 
 #[derive(Debug, Clone)]
@@ -305,6 +353,195 @@ struct Lap {
     /// Controlling-voltage history for the delay: (t, u).
     hist: Vec<(f64, f64)>,
     last_y: f64,
+    /// Impulse response for non-rational expressions (built per .tran).
+    fir: Option<Fir>,
+    window: Option<f64>,
+    nfft: Option<usize>,
+    /// FIR linearization at the last load: y = g_u*u + y_c.
+    fir_g: f64,
+    fir_c: f64,
+}
+
+/// Impulse-response model of a non-rational transfer function.
+///
+/// The response is obtained by inverse FFT of `H(j2πk/window)` on a fine
+/// grid and integrated twice: `S` (step response) and `R` (ramp response).
+/// The controlling voltage is piecewise linear between accepted time points
+/// (and its operating-point value before t = 0), so the convolution is
+/// exact for that input: `y = D·u + (H0−D)·u0 + Σ k_i·[R(t−t_i) − R(t−t_{i+1})]`
+/// over the input segments with slopes `k_i`; segments older than the
+/// window contribute `S(T)·Δu`.
+#[derive(Debug, Clone)]
+struct Fir {
+    /// Grid step of `s`/`r`.
+    dt: f64,
+    /// Step response S(m·dt) of H − D (S(0) holds the band-limiting mass at t ≤ 0).
+    s: Vec<f64>,
+    /// Ramp response R(m·dt) = ∫ S.
+    r: Vec<f64>,
+    /// Direct feed-through D = H(∞).
+    d: f64,
+    /// DC gain H(0).
+    h0: f64,
+    /// Suggested maximum time step.
+    hmax: f64,
+    /// Operating-point controlling voltage.
+    u0: f64,
+    /// Accepted (t, u) history (t ascending).
+    hist: Vec<(f64, f64)>,
+    /// Last evaluation: (t, history length, g, constant).
+    cache: Option<(f64, usize, f64, f64)>,
+}
+
+const FIR_N: usize = 1 << 17;
+
+impl Fir {
+    /// Build from `h(f)` = H(j2πf) for a window `tw` and FFT size `n`.
+    fn build(h: &dyn Fn(f64) -> Complex64, tw: f64, n: usize, hmax: f64) -> Fir {
+        let fin = |z: Complex64| {
+            if z.re.is_finite() && z.im.is_finite() {
+                z
+            } else {
+                Complex64::new(0.0, 0.0)
+            }
+        };
+        // direct feed-through: the response at a very high frequency when it
+        // has settled there (not for delays, whose response keeps turning)
+        let (a, b) = (fin(h(1e15)), fin(h(3e15)));
+        let d = if (a - b).norm() <= 1e-9 * a.norm().max(1e-300) {
+            a.re
+        } else {
+            0.0
+        };
+        let h0 = {
+            let z = fin(h(0.0));
+            if z.norm() > 0.0 {
+                z.re
+            } else {
+                fin(h(1e-3 / tw)).re
+            }
+        };
+        let half = n / 2;
+        let mut spec = vec![Complex64::new(0.0, 0.0); n];
+        let taper_from = (half as f64 * 0.875) as usize;
+        for k in 0..=half {
+            let mut v = if k == 0 {
+                Complex64::new(h0 - d, 0.0)
+            } else {
+                fin(h(k as f64 / tw)) - d
+            };
+            if k > taper_from {
+                // raised-cosine taper over the top of the band
+                let x = (k - taper_from) as f64 / (half - taper_from).max(1) as f64;
+                v *= 0.5 * (1.0 + (std::f64::consts::PI * x).cos());
+            }
+            if k == half {
+                v = Complex64::new(v.re, 0.0);
+            }
+            spec[k] = v;
+            if k > 0 && k < half {
+                spec[n - k] = v.conj();
+            }
+        }
+        let t = tspice_wave::fft::ifft(&spec);
+        let dt = tw / n as f64;
+        // re(ifft)_m = h(m·dt)·dt. Band-limiting rings slightly into t < 0
+        // (the end of the array): that mass acts at t = 0.
+        let tail = 16.min(n / 4);
+        let neg: f64 = t[n - tail..].iter().map(|z| z.re).sum();
+        let keep = n - tail;
+        let mut s = Vec::with_capacity(keep + 1);
+        let mut r = Vec::with_capacity(keep + 1);
+        let mut acc = neg;
+        let mut racc = 0.0;
+        s.push(acc);
+        r.push(0.0);
+        for z in &t[..keep] {
+            let prev = acc;
+            acc += z.re;
+            racc += 0.5 * (prev + acc) * dt;
+            s.push(acc);
+            r.push(racc);
+        }
+        Fir {
+            dt,
+            s,
+            r,
+            d,
+            h0,
+            hmax,
+            u0: 0.0,
+            hist: Vec::new(),
+            cache: None,
+        }
+    }
+
+    /// Ramp response R(τ) (linear interpolation; constant S beyond the grid).
+    fn ramp(&self, tau: f64) -> f64 {
+        if tau <= 0.0 {
+            return 0.0;
+        }
+        let x = tau / self.dt;
+        let i = x.floor() as usize;
+        let last = self.r.len() - 1;
+        if i >= last {
+            return self.r[last] + self.s[last] * (tau - last as f64 * self.dt);
+        }
+        // R is the integral of the piecewise-linear S: quadratic in the cell
+        let f = x - i as f64;
+        let (s0, s1) = (self.s[i], self.s[i + 1]);
+        self.r[i] + self.dt * (s0 * f + 0.5 * (s1 - s0) * f * f)
+    }
+
+    /// End of the stored response (older input segments contribute S(T)·Δu).
+    fn span(&self) -> f64 {
+        (self.s.len() - 1) as f64 * self.dt
+    }
+
+    fn eval(&mut self, t: f64) -> (f64, f64) {
+        // the history part does not change between Newton iterations
+        if let Some((ct, cn, g, c)) = self.cache
+            && ct == t
+            && cn == self.hist.len()
+        {
+            return (g, c);
+        }
+        let r = self.convolve(t);
+        self.cache = Some((t, self.hist.len(), r.0, r.1));
+        r
+    }
+
+    /// Output at time `t` as `g·u + c` in the current input `u`.
+    fn convolve(&self, t: f64) -> (f64, f64) {
+        let (tp, up) = self.hist.last().copied().unwrap_or((0.0, self.u0));
+        let h = t - tp;
+        let mut c = (self.h0 - self.d) * self.u0;
+        let mut g = self.d;
+        // current segment (tp, t): slope (u - up)/h
+        if h > 0.0 {
+            let rh = self.ramp(h) / h;
+            g += rh;
+            c -= rh * up;
+        }
+        // accepted segments, newest first
+        let span = self.span();
+        let mut i = self.hist.len();
+        while i >= 2 {
+            let (t1, u1) = self.hist[i - 1];
+            let (t0, u0) = self.hist[i - 2];
+            if t - t1 >= span {
+                // fully decayed: the rest telescopes to S(T)·(u(t1) - u0)
+                c += self.s[self.s.len() - 1] * (u1 - self.u0);
+                return (g, c);
+            }
+            if t1 > t0 {
+                let k = (u1 - u0) / (t1 - t0);
+                c += k * (self.ramp(t - t0) - self.ramp(t - t1));
+            }
+            i -= 1;
+        }
+        (g, c)
+    }
 }
 
 #[derive(Debug, Default)]
@@ -355,6 +592,13 @@ impl LaplaceGroup {
             hout: Vec::new(),
             hist: Vec::new(),
             last_y: 0.0,
+            fir: None,
+            window: super::param(e, &["window"]).filter(|w| *w > 0.0),
+            nfft: super::param(e, &["nfft"])
+                .filter(|n| *n >= 16.0)
+                .map(|n| n as usize),
+            fir_g: 0.0,
+            fir_c: 0.0,
         });
         Ok(())
     }
@@ -460,6 +704,33 @@ impl DeviceGroup for LaplaceGroup {
     }
     fn load(&mut self, c: &mut LoadCtx) {
         for d in &mut self.devs {
+            if let Some(fir) = &mut d.fir {
+                let u = c.x[d.cp] - c.x[d.cn];
+                if !c.is_tran() {
+                    // the operating point is the history before t = 0
+                    fir.u0 = u;
+                    fir.hist.clear();
+                    fir.hist.push((0.0, u));
+                    fir.cache = None;
+                } else {
+                    let (g, cst) = fir.eval(c.time);
+                    d.fir_g = g;
+                    d.fir_c = cst;
+                    if d.is_e {
+                        c.add(d.hkcl[0], 1.0);
+                        c.add(d.hkcl[1], -1.0);
+                        c.add(d.hkcl[2], 1.0);
+                        c.add(d.hkcl[3], -1.0);
+                        c.add(d.hn_u[0], -g);
+                        c.add(d.hn_u[1], g);
+                        c.rhs[d.br] += cst;
+                    } else {
+                        c.stamp_vccs(&d.hkcl, g);
+                        c.stamp_i(d.a, d.b, cst);
+                    }
+                    continue;
+                }
+            }
             let n = d.order();
             let delayed = d.delay() > 0.0 && c.is_tran();
             let u_now = c.x[d.cp] - c.x[d.cn];
@@ -541,6 +812,9 @@ impl DeviceGroup for LaplaceGroup {
     }
     fn accept(&mut self, x: &[f64], _st: &States, time: f64) {
         for d in &mut self.devs {
+            if let Some(fir) = &mut d.fir {
+                fir.hist.push((time, x[d.cp] - x[d.cn]));
+            }
             if d.delay() > 0.0 {
                 let u = x[d.cp] - x[d.cn];
                 if d.hist.is_empty() {
@@ -602,6 +876,10 @@ impl DeviceGroup for LaplaceGroup {
     fn time_hints(&self) -> (f64, f64) {
         let mut m = f64::INFINITY;
         for d in &self.devs {
+            // the impulse-response grid limits the step (LTspice does the same)
+            if let Some(f) = &d.fir {
+                m = m.min(f.hmax);
+            }
             let t = d.delay();
             if t > 0.0 {
                 m = m.min(t);
@@ -612,13 +890,40 @@ impl DeviceGroup for LaplaceGroup {
     fn check_tran(&self) -> Result<(), SimError> {
         for d in &self.devs {
             if let Err(m) = &d.tran {
-                return Err(SimError::Unsupported(format!(
-                    "{}: {m} (transient)",
-                    d.name
-                )));
+                // the impulse-response path needs H(jω) at real frequencies
+                let ok = eval_c(&d.expr, Complex64::new(0.0, 1.0)).is_ok();
+                if !ok {
+                    return Err(SimError::Unsupported(format!(
+                        "{}: {m} (transient)",
+                        d.name
+                    )));
+                }
             }
         }
         Ok(())
+    }
+    fn resolve_tran(&mut self, _tstep: f64, tstop: f64) {
+        for d in &mut self.devs {
+            if d.tran.is_ok() {
+                continue;
+            }
+            let expr = d.expr.clone();
+            let h = move |f: f64| {
+                eval_c(&expr, Complex64::new(0.0, 2.0 * std::f64::consts::PI * f))
+                    .unwrap_or(Complex64::new(0.0, 0.0))
+            };
+            // window: long enough for the response to settle (at least the
+            // given one: a short window aliases slowly settling responses)
+            let tw = settle_window(&h, 4.0 * tstop).max(d.window.unwrap_or(0.0));
+            let tw_user = d.window.unwrap_or(tw);
+            // step limit like LTspice: window/nfft (help: "nfft/window =
+            // highest frequency considered")
+            let hmax = match d.nfft {
+                Some(n) => tw_user / n as f64,
+                None => tw / auto_nfft(&h, tw) as f64,
+            };
+            d.fir = Some(Fir::build(&h, tw, FIR_N, hmax));
+        }
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {
         for d in &self.devs {
@@ -635,6 +940,10 @@ impl DeviceGroup for LaplaceGroup {
             } else {
                 let n = d.order();
                 let mut y = 0.0;
+                if d.fir.is_some() && d.fir_g != 0.0 {
+                    out.push(d.fir_g * (x[d.cp] - x[d.cn]) + d.fir_c);
+                    continue;
+                }
                 if let Ok((ss, delay)) = &d.tran {
                     for i in 0..n {
                         y += ss.ch[i] * x[d.x0 + i];
@@ -688,5 +997,56 @@ mod tests {
         assert!(rational(&parse("sqrt(s)")).is_none());
         let h = eval_c(&parse("1/(1+s)"), Complex64::new(0.0, 1.0)).unwrap();
         assert!((h - Complex64::new(0.5, -0.5)).norm() < 1e-12);
+    }
+}
+
+#[cfg(test)]
+mod fir_tests {
+    use super::*;
+
+    #[test]
+    fn fir_step_and_ramp_response() {
+        // (1+sqrt(s*1u))/(1+s*2u)^2: step response by direct numerical
+        // integration of the inverse transform (python, 2e5 points)
+        let e = tspice_expr::parse(
+            "(1+sqrt(s*1u))/(1+s*2u)**2",
+            tspice_expr::Profile::BEHAVIORAL,
+        )
+        .unwrap();
+        let h = |f: f64| eval_c(&e, Complex64::new(0.0, 2.0 * std::f64::consts::PI * f)).unwrap();
+        let tw = settle_window(&h, 120e-6);
+        let mut fir = Fir::build(&h, tw, FIR_N, 1e-6);
+        let step = |t: f64| fir.d + fir.s[(t / fir.dt).round() as usize];
+        for (t, want) in [
+            (0.6034e-6, 0.10670832964555305),
+            (1.2138e-6, 0.2803218583730746),
+            (4.2655e-6, 0.9693761486068675),
+        ] {
+            let got = step(t);
+            // the slow t^-1/2 settling of the sqrt term leaves a small
+            // periodization error (LTspice: ~1e-3 with a 110 µs window)
+            assert!((got - want).abs() < 4e-3, "t={t} got={got} want={want}");
+        }
+        // a unit ramp from 0 to 1 over [0, 1 µs]: y = R(t)/1µs - R(t-1µs)/1µs
+        fir.u0 = 0.0;
+        fir.hist = vec![(0.0, 0.0), (1e-6, 1.0)];
+        let (g, c) = fir.eval(3e-6);
+        let y = g * 1.0 + c;
+        let want = (fir.ramp(3e-6) - fir.ramp(2e-6)) / 1e-6 + fir.d;
+        assert!((y - want).abs() < 1e-9, "{y} {want}");
+        assert!((fir.h0 - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn fir_rational_step() {
+        let e = tspice_expr::parse("1/(1+s*2u)**2", tspice_expr::Profile::BEHAVIORAL).unwrap();
+        let h = |f: f64| eval_c(&e, Complex64::new(0.0, 2.0 * std::f64::consts::PI * f)).unwrap();
+        let fir = Fir::build(&h, 60e-6, FIR_N, 1e-6);
+        for t in [0.6e-6, 1.2e-6, 4e-6] {
+            let got = fir.d + fir.s[(t / fir.dt).round() as usize];
+            let a = 2e-6;
+            let want = 1.0 - (-t / a).exp() * (1.0 + t / a);
+            assert!((got - want).abs() < 2e-4, "t={t} got={got} want={want}");
+        }
     }
 }

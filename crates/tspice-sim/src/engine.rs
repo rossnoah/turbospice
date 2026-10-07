@@ -237,6 +237,44 @@ impl Engine {
             pin_wires.push((outer, inner));
             amm.add(name, Some((outer, inner)));
         }
+        // `B n+ n- V=<f> Laplace=<H(s)>`: H applied to the expression result.
+        // The expression drives a hidden internal node, read by a Laplace E/G
+        // that keeps the B-source's name.
+        {
+            let mut helpers = Vec::new();
+            for e in renamed.iter_mut() {
+                if e.kind != ElementKind::Behavioral || !e.exprs.contains_key("laplace") {
+                    continue;
+                }
+                let (key, kind) = if e.exprs.contains_key("v") {
+                    ("v", ElementKind::Vcvs)
+                } else if e.exprs.contains_key("i") {
+                    ("i", ElementKind::Vccs)
+                } else {
+                    return Err(SimError::Unsupported(format!(
+                        "{}: Laplace= needs V= or I=",
+                        e.name
+                    )));
+                };
+                let inner = n_nodes;
+                n_nodes += 1;
+                pin_nodes.push(format!("{}#lap", e.name));
+                let mut h = e.clone();
+                h.name = format!("{}#lapin", e.name);
+                h.nodes = vec![inner as u32, 0];
+                h.exprs.retain(|k, _| k == key);
+                if let Some(x) = h.exprs.remove(key) {
+                    h.exprs.insert("v".into(), x);
+                }
+                h.params.clear();
+                h.flags = vec!["__hidden".into()];
+                helpers.push(h);
+                e.kind = kind;
+                e.exprs.retain(|k, _| k == "laplace");
+                e.nodes = vec![e.nodes[0], e.nodes[1], inner as u32, 0];
+            }
+            renamed.extend(helpers);
+        }
         let mut cap_of_elem: HashMap<usize, usize> = HashMap::new();
         for (ei, e) in renamed.iter().enumerate() {
             let nn = e.nodes.len();

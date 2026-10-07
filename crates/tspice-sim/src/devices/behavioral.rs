@@ -80,6 +80,8 @@ struct Behav {
     grad_ac: Vec<Complex64>,
     prev_val: f64,
     scratch: Scratch,
+    /// Internal helper (B-source Laplace input): no output variable.
+    hidden: bool,
 }
 
 #[derive(Debug, Default)]
@@ -166,6 +168,7 @@ impl BehavioralGroup {
             grad_ac: Vec::new(),
             prev_val: 0.0,
             scratch: Scratch::default(),
+            hidden: e.flags.iter().any(|f| f == "__hidden"),
         });
         Ok(())
     }
@@ -454,7 +457,7 @@ impl DeviceGroup for BehavioralGroup {
         }
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {
-        for d in &self.devs {
+        for d in self.devs.iter().filter(|d| !d.hidden) {
             out.push(OutVar {
                 name: format!("I({})", dev_display(&d.name)),
                 kind: VarKind::DeviceCurrent,
@@ -462,7 +465,7 @@ impl DeviceGroup for BehavioralGroup {
         }
     }
     fn eval_outputs(&self, x: &[f64], _st: &States, out: &mut Vec<f64>) {
-        for d in &self.devs {
+        for d in self.devs.iter().filter(|d| !d.hidden) {
             let ipar = d.gpar * (x[d.a] - x[d.b]);
             out.push(match d.form {
                 Form::V => x[d.br],
@@ -471,7 +474,7 @@ impl DeviceGroup for BehavioralGroup {
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], _omega: f64, out: &mut Vec<Complex64>) {
-        for d in &self.devs {
+        for d in self.devs.iter().filter(|d| !d.hidden) {
             out.push(match d.form {
                 Form::V => x[d.br],
                 _ => {
