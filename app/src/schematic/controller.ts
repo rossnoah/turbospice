@@ -11,7 +11,7 @@ import { settings } from "../settings/settings";
 import { themeChanged } from "../styles/theme";
 import { notify } from "../ui/toast";
 import { Emitter } from "../util/store";
-import { openSchematic, saveSchematic } from "../bridge/engine";
+import { openSchematic, saveSchematic, schematicNets, type NetMap } from "../bridge/engine";
 import { DocController, type DocKind } from "../workspace/types";
 import { Editor, type EditorHost } from "./editor";
 import { rectIsEmpty, toWorld, type Rect } from "./geometry";
@@ -28,6 +28,14 @@ const ANALYSIS_RE = /^\s*\.(tran|ac|dc|op|noise|tf|four|fra|net)\b/i;
 
 let draftSeq = 0;
 
+/** Where schematic probes go: the waveform view showing this schematic's results. */
+export interface ProbeSink {
+  /** Whether results are still shown (the waveform document is open). */
+  active(): boolean;
+  /** Plot expressions; returns error messages for the ones that failed. */
+  add(exprs: string[]): string[];
+}
+
 export class SchematicController extends DocController implements EditorHost {
   readonly kind: DocKind = "schematic";
   readonly context: Context = "schematic";
@@ -40,6 +48,8 @@ export class SchematicController extends DocController implements EditorHost {
   private sceneCache: { sch: Schematic; ver: number; scene: Scene } | null = null;
   private previewScene: { sch: Schematic; ver: number; scene: Scene } | null = null;
   private unsubs: (() => void)[] = [];
+  private probeSink: ProbeSink | null = null;
+  private netCache: { sch: Schematic; ver: number; nets: NetMap | null } | null = null;
 
   view: ViewTransform = { scale: 1.5, ox: 200, oy: 150 };
   private viewport = { w: 0, h: 0 };
@@ -198,6 +208,44 @@ export class SchematicController extends DocController implements EditorHost {
 
   statusChanged(): void {
     this.changed.emit();
+  }
+
+  // ------------------------------------------------------------ probing
+
+  /** Route probes to a results view (set when a simulation of this schematic is shown). */
+  setProbeSink(sink: ProbeSink | null): void {
+    this.probeSink = sink;
+    this.repaint();
+  }
+
+  /** Whether clicking the schematic probes results. */
+  probing(): boolean {
+    return !!this.probeSink?.active();
+  }
+
+  /**
+   * LTspice net and element names for the current document, while probing.
+   * Computed by the Rust netlister in the background; `null` until ready.
+   */
+  probeNets(): NetMap | null {
+    if (!this.probing()) return null;
+    const sch = this.schematic;
+    const ver = this.symbols.changed.version;
+    if (this.netCache && this.netCache.sch === sch && this.netCache.ver === ver) return this.netCache.nets;
+    const entry: { sch: Schematic; ver: number; nets: NetMap | null } = { sch, ver, nets: null };
+    this.netCache = entry;
+    schematicNets(sch, this.path ? dirname(this.path) : null, settings.get().symbolPaths)
+      .then((nets) => {
+        entry.nets = nets;
+        if (this.netCache === entry) this.repaint();
+      })
+      .catch((e: unknown) => console.warn("net names unavailable", e));
+    return null;
+  }
+
+  probe(expr: string): void {
+    const errors = this.probeSink?.add([expr]) ?? [];
+    for (const e of errors) notify(`Can't plot ${e}`, "warn");
   }
 
   // ------------------------------------------------------------ view

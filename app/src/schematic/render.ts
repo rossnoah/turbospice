@@ -29,6 +29,14 @@ export interface Overlay {
   cursor: Point | null;
   /** A connection point the cursor is on (wire mode). */
   target: Point | null;
+  /** Wires/flags of the probed net(s). */
+  probeNet: Set<string>;
+  /** Wires/flags of the net under the probe cursor. */
+  probeHover: Set<string>;
+  /** Part under the current probe. */
+  probePart: string | null;
+  /** Differential probe drag, from start to cursor. */
+  probeLine: [Point, Point] | null;
 }
 
 export interface RenderPrefs {
@@ -37,7 +45,19 @@ export interface RenderPrefs {
   anchors: boolean;
 }
 
-export const emptyOverlay = (): Overlay => ({ ghost: new Set(), hover: null, rubber: null, wirePreview: [], drawPreview: null, cursor: null, target: null });
+export const emptyOverlay = (): Overlay => ({
+  ghost: new Set(),
+  hover: null,
+  rubber: null,
+  wirePreview: [],
+  drawPreview: null,
+  cursor: null,
+  target: null,
+  probeNet: new Set(),
+  probeHover: new Set(),
+  probePart: null,
+  probeLine: null,
+});
 
 interface Colors {
   bg: string;
@@ -57,6 +77,7 @@ interface Colors {
   ghost: string;
   rubber: string;
   shape: string;
+  probe: string;
 }
 
 function colors(): Colors {
@@ -78,6 +99,7 @@ function colors(): Colors {
     ghost: cssVar("--sch-ghost"),
     rubber: cssVar("--sch-rubber"),
     shape: cssVar("--sch-shape"),
+    probe: cssVar("--sch-probe"),
   };
 }
 
@@ -105,7 +127,9 @@ class Painter {
 
   colorFor(id: string, base: string): string {
     if (this.overlay.ghost.has(id)) return this.c.ghost;
-    if (this.overlay.hover?.id === id) return this.c.select;
+    if (this.overlay.hover?.id === id || this.overlay.probePart === id) return this.c.select;
+    if (this.overlay.probeHover.has(id)) return this.c.select;
+    if (this.overlay.probeNet.has(id)) return this.c.probe;
     return base;
   }
 
@@ -344,11 +368,13 @@ export function renderScene(
     if (rectIntersects(vis, cull)) drawSymbol(p, g);
   }
 
-  ctx.lineWidth = p.lw * 1.15;
   for (const wire of scene.sch.wires) {
+    const lit = overlay.probeNet.has(wire.id) || overlay.probeHover.has(wire.id);
+    ctx.lineWidth = p.lw * (lit ? 2.4 : 1.15);
     ctx.strokeStyle = p.colorFor(wire.id, p.c.wire);
     p.line(wire.x1, wire.y1, wire.x2, wire.y2);
   }
+  ctx.lineWidth = p.lw * 1.15;
   for (const b of scene.sch.bustaps) {
     ctx.strokeStyle = p.colorFor(b.id, p.c.wire);
     p.line(b.x1, b.y1, b.x2, b.y2);
@@ -413,6 +439,14 @@ export function renderScene(
     ctx.beginPath();
     ctx.arc(overlay.target.x, overlay.target.y, 7 * p.px + 3, 0, Math.PI * 2);
     ctx.stroke();
+  }
+  if (overlay.probeLine) {
+    const [a, b] = overlay.probeLine;
+    ctx.strokeStyle = p.c.probe;
+    ctx.lineWidth = 1.5 * p.px;
+    ctx.setLineDash([6 * p.px, 4 * p.px]);
+    p.line(a.x, a.y, b.x, b.y);
+    ctx.setLineDash([]);
   }
   if (overlay.rubber) {
     const r = overlay.rubber;

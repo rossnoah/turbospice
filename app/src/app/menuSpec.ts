@@ -127,6 +127,7 @@ export function menuFor(ctx: Context | null): MenuSpec[] {
             c("sch.unconnPins", "Mark Unconnected Pins"),
             c("sch.anchors", "Mark Text Anchors"),
             sep,
+            c("view.netlist"),
             c("view.log"),
             sep,
             ...viewCommon,

@@ -40,6 +40,7 @@
   --sch-ghost: #fbbf24;
   --sch-rubber: rgba(56, 189, 248, 0.15);
   --sch-shape: #94a3b8;
+  --sch-probe: #f87171;
 
   /* waveform canvas */
   --wave-bg: #0e121a;
@@ -96,6 +97,7 @@
   --sch-ghost: #d97706;
   --sch-rubber: rgba(2, 132, 199, 0.12);
   --sch-shape: #64748b;
+  --sch-probe: #dc2626;
 
   --wave-bg: #ffffff;
   --wave-grid: #eceff4;
