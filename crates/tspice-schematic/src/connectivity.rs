@@ -115,6 +115,17 @@ impl Connectivity {
     /// Analyse `sch`. `symbol_for(item_index)` returns the resolved symbol for
     /// a `SYMBOL` item (or `None` if unresolved; its pins are then ignored).
     pub fn build<'a>(sch: &Schematic, symbol_for: impl Fn(usize) -> Option<&'a Symbol>) -> Connectivity {
+        Connectivity::build_with_shorts(sch, symbol_for, |_| false)
+    }
+
+    /// Like [`Connectivity::build`], but symbols for which `is_short(item)`
+    /// holds join all their pins into one net (LTspice netlists a resistor
+    /// whose value is exactly `0` as a short and omits it).
+    pub fn build_with_shorts<'a>(
+        sch: &Schematic,
+        symbol_for: impl Fn(usize) -> Option<&'a Symbol>,
+        is_short: impl Fn(usize) -> bool,
+    ) -> Connectivity {
         let mut ids: HashMap<Point, usize> = HashMap::new();
         let mut pts: Vec<Point> = Vec::new();
         let mut id = |p: Point, ids: &mut HashMap<Point, usize>| -> usize {
@@ -226,6 +237,34 @@ impl Connectivity {
                 }
             }
         }
+        // N### numbers are allocated before shorts (0-ohm resistors) merge
+        // nets, so a merged net leaves a gap in the numbering.
+        let mut pre_number: HashMap<usize, usize> = HashMap::new();
+        {
+            let flagged: std::collections::HashSet<usize> = flags.iter().map(|(_, p, _)| dsu.find(ids[p])).collect();
+            let mut next = 0;
+            for s in &segments {
+                let r = dsu.find(ids[&s.a]);
+                if !flagged.contains(&r) && !pre_number.contains_key(&r) {
+                    next += 1;
+                    pre_number.insert(r, next);
+                }
+            }
+        }
+        let pre_root: Vec<usize> = (0..pts.len()).map(|k| dsu.find(k)).collect();
+        // Shorted symbols.
+        let mut short_first: HashMap<usize, usize> = HashMap::new();
+        for (r, p, _) in &pins {
+            if is_short(r.item) {
+                let pid = ids[p];
+                match short_first.get(&r.item) {
+                    Some(&q) => dsu.union(q, pid),
+                    None => {
+                        short_first.insert(r.item, pid);
+                    }
+                }
+            }
+        }
         // Group into nets.
         let mut root_net: HashMap<usize, usize> = HashMap::new();
         let mut nets: Vec<Net> = Vec::new();
@@ -248,15 +287,12 @@ impl Connectivity {
             let n = net_of(k, &mut dsu, &mut nets);
             nets[n].points.push(*p);
         }
-        // Per net: the sort position of its first segment.
-        let mut first_seg: HashMap<usize, usize> = HashMap::new();
-        for (si, s) in segments.iter().enumerate() {
+        for s in &segments {
             let n = net_of(ids[&s.a], &mut dsu, &mut nets);
             if !nets[n].wires.contains(&s.item) {
                 nets[n].wires.push(s.item);
             }
             c.item_net.entry(s.item).or_insert(n);
-            first_seg.entry(n).or_insert(si);
         }
         for (i, p, _) in &flags {
             let n = net_of(ids[p], &mut dsu, &mut nets);
@@ -308,16 +344,21 @@ impl Connectivity {
                 net.kind = NetKind::Unconnected;
             }
         }
-        // N### in order of each net's first segment.
-        let mut auto: Vec<(usize, usize)> = nets
-            .iter()
-            .enumerate()
-            .filter(|(_, n)| n.kind == NetKind::Auto)
-            .map(|(k, _)| (k, first_seg[&k]))
-            .collect();
-        auto.sort_by_key(|&(_, m)| m);
-        for (num, (k, _)) in auto.into_iter().enumerate() {
-            nets[k].name = format!("N{:03}", num + 1);
+        // N###: the lowest pre-short number among the net's parts.
+        let mut num: HashMap<usize, usize> = HashMap::new();
+        for (k, r) in pre_root.iter().enumerate() {
+            if let Some(&n) = pre_number.get(r) {
+                let net = net_of(k, &mut dsu, &mut nets);
+                let e = num.entry(net).or_insert(n);
+                *e = (*e).min(n);
+            }
+        }
+        for (k, net) in nets.iter_mut().enumerate() {
+            if net.kind == NetKind::Auto
+                && let Some(n) = num.get(&k)
+            {
+                net.name = format!("N{n:03}");
+            }
         }
         // P### in element order.
         let mut ordered_pins = pins.clone();

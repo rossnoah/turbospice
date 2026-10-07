@@ -174,9 +174,20 @@ struct Attrs<'a> {
 impl<'a> Attrs<'a> {
     fn new(inst: &'a SymbolInstance, sym: &'a Symbol) -> Self {
         let prefix = inst.attr("Prefix").or(sym.attr("Prefix")).unwrap_or("");
-        // Prefix X + SpiceModel + Value2 on the symbol: a library part whose
-        // instances cannot change the netlisted value (help: Adding Attributes).
-        let locked = prefix.eq_ignore_ascii_case("X") && sym.attr("SpiceModel").is_some() && sym.attr("Value2").is_some();
+        // Prefix X + Value2 on the symbol (usually with SpiceModel naming the
+        // library file): a library part whose instances cannot change the
+        // netlisted value (help: Adding Attributes). Value is display-only.
+        // Without SpiceModel, the symbol is locked only when Value2 names the
+        // part (its first word equals Value); otherwise Value2 just carries
+        // parameters and Value is netlisted too.
+        let names_part = || {
+            let v2 = sym.attr("Value2").unwrap_or("").split_whitespace().next().unwrap_or("");
+            let v = sym.attr("Value").unwrap_or("").trim();
+            !v.is_empty() && v.eq_ignore_ascii_case(v2)
+        };
+        let locked = prefix.eq_ignore_ascii_case("X")
+            && sym.attr("Value2").is_some()
+            && (sym.attr("SpiceModel").is_some() || names_part());
         Attrs { inst, sym, locked }
     }
     fn get(&self, key: &str) -> Option<&'a str> {
@@ -253,7 +264,19 @@ impl Ctx<'_> {
                 }
             }
         }
-        let conn = Connectivity::build(sch, |i| resolved.get(&i).map(|r| r.symbol.as_ref()));
+        // A resistor whose value is exactly "0" is a short: its nets merge
+        // and it is not netlisted.
+        let is_short = |i: usize| -> bool {
+            match (&sch.items[i], resolved.get(&i)) {
+                (AscItem::Symbol(inst), Some(r)) => {
+                    let a = Attrs::new(inst, &r.symbol);
+                    a.get("Prefix").is_some_and(|p| p.trim().to_ascii_uppercase().starts_with('R'))
+                        && a.get("Value").map(str::trim) == Some("0")
+                }
+                _ => false,
+            }
+        };
+        let conn = Connectivity::build_with_shorts(sch, |i| resolved.get(&i).map(|r| r.symbol.as_ref()), is_short);
         let mut nc = 0usize;
         let mut elements = Vec::new();
         let mut order: Vec<usize> = resolved.keys().copied().collect();
@@ -264,6 +287,9 @@ impl Ctx<'_> {
         for i in order {
             let AscItem::Symbol(inst) = &sch.items[i] else { continue };
             let r = &resolved[&i];
+            if is_short(i) {
+                continue;
+            }
             if let Some(line) = self.element(sch, i, inst, r, &conn, &mut nc, dir) {
                 elements.push(line);
             }
@@ -370,17 +396,23 @@ impl Ctx<'_> {
         let mut model_file: Option<String> = None;
         if block {
             fields.push(self.block(&normalize_name(&inst.name), r, dir));
-        } else if a.locked {
-            model_file = a.nonempty("SpiceModel").map(str::to_string);
-            for k in ["Value2", "SpiceLine", "SpiceLine2"] {
-                if let Some(v) = a.nonempty(k) {
-                    fields.push(v.to_string());
-                }
-            }
         } else {
-            for k in ["SpiceModel", "Value", "Value2", "SpiceLine", "SpiceLine2"] {
+            let keys: &[&str] = if a.locked {
+                if a.get("ModelFile").is_none() {
+                    model_file = a.nonempty("SpiceModel").map(str::to_string);
+                }
+                &["Value2", "SpiceLine", "SpiceLine2"]
+            } else {
+                &["SpiceModel", "Value", "Value2", "SpiceLine", "SpiceLine2"]
+            };
+            for &k in keys {
                 if let Some(v) = a.nonempty(k) {
-                    fields.push(v.to_string());
+                    // Runs of whitespace collapse to one space.
+                    let mut v = v.split_whitespace().collect::<Vec<_>>().join(" ");
+                    if k == "Value" {
+                        v = micro_sign(&v);
+                    }
+                    fields.push(v);
                 }
             }
         }
@@ -445,6 +477,37 @@ impl Ctx<'_> {
         s += &format!(".ends {bare}\n");
         self.block_texts.push(s);
         bare
+    }
+}
+
+/// LTspice writes the `u` multiplier of a leading number in `Value` as `µ`
+/// (`1u` → `1µ`, `2.2uH` → `2.2µH`, `1u Rser=1` → `1µ Rser=1`).
+fn micro_sign(v: &str) -> String {
+    let b = v.as_bytes();
+    let mut i = 0;
+    while i < b.len() && (b[i].is_ascii_digit() || b[i] == b'.') {
+        i += 1;
+    }
+    if i == 0 || !b[..i].iter().any(u8::is_ascii_digit) {
+        return v.to_string();
+    }
+    // Optional exponent.
+    if i < b.len() && (b[i] == b'e' || b[i] == b'E') {
+        let mut j = i + 1;
+        if j < b.len() && (b[j] == b'+' || b[j] == b'-') {
+            j += 1;
+        }
+        if j < b.len() && b[j].is_ascii_digit() {
+            while j < b.len() && b[j].is_ascii_digit() {
+                j += 1;
+            }
+            i = j;
+        }
+    }
+    if i < b.len() && (b[i] == b'u' || b[i] == b'U') {
+        format!("{}µ{}", &v[..i], &v[i + 1..])
+    } else {
+        v.to_string()
     }
 }
 
