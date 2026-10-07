@@ -1,0 +1,48 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_16791_3319/series_res.cir
+Start Time: Wed Oct  7 16:20:10 2026
+Options:numdgt=16 plotwinsize=0 reltol=1e-6
+C:\work\job_16791_3319\series_res.cir(15): Ignoring unknown model parameter. This may or may not be a problem.
+.model E NMOS(Level=49 tox=1e-8 vth0=0.5 lmlt=0.9 wmlt=0.9)
+                                         ^^^^^^^^
+C:\work\job_16791_3319\series_res.cir(15): Ignoring unknown model parameter. This may or may not be a problem.
+.model E NMOS(Level=49 tox=1e-8 vth0=0.5 lmlt=0.9 wmlt=0.9)
+                                                  ^^^^^^^^
+Ignoring BSIM parameter XL
+Ignoring BSIM parameter XW
+Ignoring BSIM parameter ACM
+Ignoring BSIM parameter HDIF
+Ignoring BSIM parameter TLEV
+Ignoring BSIM parameter TLEVC
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+reltol = 1e-06
+Warning: Pd = 0 is less than W.
+Warning: Ps = 0 is less than W.
+Warning: Pd = 0 is less than W.
+Warning: Ps = 0 is less than W.
+Warning: Pd = 0 is less than W.
+Warning: Ps = 0 is less than W.
+Warning: Pd = 0 is less than W.
+Warning: Ps = 0 is less than W.
+Warning: Pd = 0 is less than W.
+Warning: Ps = 0 is less than W.
+Warning: Pd = 0 is less than W.
+Warning: Ps = 0 is less than W.
+.step temp=27°
+C:\work\job_16791_3319\series_res.cir(15): Ignoring unknown model parameter. This may or may not be a problem.
+.model E NMOS(Level=49 tox=1e-8 vth0=0.5 lmlt=0.9 wmlt=0.9)
+                                         ^^^^^^^^
+C:\work\job_16791_3319\series_res.cir(15): Ignoring unknown model parameter. This may or may not be a problem.
+.model E NMOS(Level=49 tox=1e-8 vth0=0.5 lmlt=0.9 wmlt=0.9)
+                                                  ^^^^^^^^
+.step temp=100°
+Total elapsed time: 0.090 seconds.
+Total iterations: 16
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_16791_3319/series_res.cir
+

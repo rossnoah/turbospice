@@ -85,6 +85,10 @@ struct Dev {
     pp: Box<SizeDep>,
     h: H,
     mult: f64,
+    /// LTspice's `Rd`/`Rs` model parameters (series resistances replacing
+    /// Rsh*NRD / Rsh*NRS; oracle).
+    rd: Option<f64>,
+    rs: Option<f64>,
     /// Small-signal conductance and capacitance matrices over (d', g, s', b),
     /// computed at the operating point.
     g4: [[f64; 4]; 4],
@@ -151,8 +155,14 @@ impl Bsim3Group {
         here.bNode = e.nodes[3] as usize;
         here.dNodePrime = here.dNode;
         here.sNodePrime = here.sNode;
+        let res = |k: &str| {
+            nm.and_then(|m| m.params.get(k).copied())
+                .filter(|v| *v > 0.0)
+        };
+        let (rd, rs) = (res("rd"), res("rs"));
         let pp = temp::temp(&mut model, &mut here, p.temp + super::junction::CTOK)
             .map_err(|m| SimError::Setup(format!("{}: {m}", e.name)))?;
+        series_resistances(&mut here, rd, rs);
         here.von = model.r#type * pp.vth0;
         self.devs.push(Dev {
             name: e.name.clone(),
@@ -161,6 +171,8 @@ impl Bsim3Group {
             pp: Box::new(pp),
             h: H::default(),
             mult: param(e, &["m"]).unwrap_or(1.0),
+            rd,
+            rs,
             g4: [[0.0; 4]; 4],
             c4: [[0.0; 4]; 4],
             cur: [0.0; 4],
@@ -299,10 +311,10 @@ impl DeviceGroup for Bsim3Group {
     fn alloc_unknowns(&mut self, a: &mut UnknownAlloc) -> Result<(), SimError> {
         for d in &mut self.devs {
             let rsh = d.model.sheetResistance;
-            if rsh > 0.0 && d.here.drainSquares > 0.0 {
+            if (rsh > 0.0 && d.here.drainSquares > 0.0) || d.rd.is_some() {
                 d.here.dNodePrime = a.internal_node(format!("{}#drain", d.name));
             }
-            if rsh > 0.0 && d.here.sourceSquares > 0.0 {
+            if (rsh > 0.0 && d.here.sourceSquares > 0.0) || d.rs.is_some() {
                 d.here.sNodePrime = a.internal_node(format!("{}#source", d.name));
             }
             let base = a.states(defs::NUM_STATES);
@@ -460,6 +472,7 @@ impl DeviceGroup for Bsim3Group {
         for d in &mut self.devs {
             if let Ok(pp) = temp::temp(&mut d.model, &mut d.here, t + super::junction::CTOK) {
                 *d.pp = pp;
+                series_resistances(&mut d.here, d.rd, d.rs);
             }
         }
     }
@@ -501,6 +514,17 @@ impl DeviceGroup for Bsim3Group {
             out.push(i4[3] * m);
             out.push(i4[2] * m);
         }
+    }
+}
+
+/// LTspice's `Rd`/`Rs` override the sheet-resistance drain/source
+/// resistances.
+fn series_resistances(here: &mut Inst, rd: Option<f64>, rs: Option<f64>) {
+    if let Some(r) = rd {
+        here.drainConductance = 1.0 / r;
+    }
+    if let Some(r) = rs {
+        here.sourceConductance = 1.0 / r;
     }
 }
 

@@ -338,6 +338,9 @@ Circuits: `conformance/circuits/bsim3/`, `conformance/circuits/bsim4/`.
 - LTspice runs Berkeley's parameter checks: BSIM3 prints `Pd = 0 is less than W.`; BSIM4
   fatal checks stop the run (`Fatal: Vsat at current temperature = ... is not positive.`,
   e.g. `tempMod=1` with the default `At=3.3e4`).
+- BSIM3 accepts LTspice's `Rd`/`Rs` model parameters: they replace Rsh·NRD / Rsh·NRS
+  (`Rsh=10 Rd=5 Rs=5` gives 5 Ω each). HSPICE extensions `ACM`, `HDIF`, `TLEV`, `TLEVC`, `XL`,
+  `XW` are accepted and ignored ("Ignoring BSIM parameter XL" in the log).
 - BSIM3/BSIM4 add no gmin across drain-source; the junction gmin shunts are inside the
   reported Id/Ib.
 - BSIM4 accepts only its own junction names (`Cjs/Cjd`, not BSIM3's `Cj/Cjsw`).
