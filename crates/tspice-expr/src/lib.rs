@@ -17,9 +17,9 @@ mod parser;
 mod transform;
 
 pub use eval::{
-    BUILTINS, Env, EnvValue, EvalError, HostResult, MapEnv, NoEnv, RandomFn, UserFunc, Value,
-    dnlim_fn, eval, eval_dual, eval_generic, eval_value, interp, is_builtin, is_host_function,
-    rand_fn, random_fn, rpow, truthy, uplim_fn, white_fn,
+    BUILTINS, EXP_LIMIT, Env, EnvValue, EvalError, HUGE, HostResult, LN_FLOOR, MapEnv, NoEnv,
+    RandomFn, UserFunc, Value, dnlim_fn, eval, eval_dual, eval_generic, eval_value, exp_fn, interp,
+    is_builtin, is_host_function, ln_fn, rand_fn, random_fn, rpow, truthy, uplim_fn, white_fn,
 };
 pub use lexer::{fold, is_ident_char, is_ident_start};
 pub use num::{Dual, Lin, Num, VarId};

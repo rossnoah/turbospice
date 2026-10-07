@@ -233,7 +233,7 @@ pub fn rpow(x: f64, y: f64) -> f64 {
         } else if y == 0.0 {
             1.0
         } else {
-            f64::INFINITY
+            HUGE
         }
     } else if y.fract() == 0.0 {
         x.powf(y)
@@ -291,28 +291,67 @@ pub fn white_fn(x: f64) -> (f64, f64) {
     (a + (b - a) * s, (b - a) * ds)
 }
 
-/// Smooth upper limit: like min(x, a) with a C1 quadratic transition of
-/// half-width `w` (exact LTspice polynomial unknown, OQ-E12).
-pub fn uplim_fn(x: f64, a: f64, w: f64) -> (f64, f64) {
-    let w = w.abs();
-    if w == 0.0 {
-        return if x < a { (x, 1.0) } else { (a, 0.0) };
+/// `uplim(x, y, z)`: x for x <= y-z, else y - z*exp((y-z-x)/z) (oracle,
+/// OQ-E12). Returns (value, d/dx); d/dy = 1 - d/dx.
+pub fn uplim_fn(x: f64, y: f64, z: f64) -> (f64, f64) {
+    let z = z.abs();
+    if z == 0.0 {
+        return if x < y { (x, 1.0) } else { (y, 0.0) };
     }
-    if x <= a - w {
+    if x <= y - z {
         (x, 1.0)
-    } else if x >= a + w {
-        (a, 0.0)
     } else {
-        let t = x - (a - w);
-        (x - t * t / (4.0 * w), 1.0 - t / (2.0 * w))
+        let e = ((y - z - x) / z).exp();
+        (y - z * e, e)
     }
 }
 
-/// Smooth lower limit: like max(x, a); see [`uplim_fn`].
-pub fn dnlim_fn(x: f64, a: f64, w: f64) -> (f64, f64) {
-    let (v, d) = uplim_fn(-x, -a, w);
-    (-v, d)
+/// `dnlim(x, y, z)`: x for x >= y+z, else y + z*exp((x-y-z)/z) (oracle).
+pub fn dnlim_fn(x: f64, y: f64, z: f64) -> (f64, f64) {
+    let z = z.abs();
+    if z == 0.0 {
+        return if x > y { (x, 1.0) } else { (y, 0.0) };
+    }
+    if x >= y + z {
+        (x, 1.0)
+    } else {
+        let e = ((x - y - z) / z).exp();
+        (y + z * e, e)
+    }
 }
+
+/// Above this argument LTspice's `exp()` continues linearly
+/// (oracle: exp(240) = 9.5147e100, exp(710) = 4.2072e102).
+pub const EXP_LIMIT: f64 = 230.124_875;
+/// Lower clamp of `ln()` (oracle: ln(0) = -231.1249).
+pub const LN_FLOOR: f64 = -(EXP_LIMIT + 1.0);
+
+/// LTspice `exp()`: exact up to [`EXP_LIMIT`], then linear. (value, derivative)
+pub fn exp_fn(x: f64) -> (f64, f64) {
+    if x > EXP_LIMIT {
+        let ea = EXP_LIMIT.exp();
+        (ea * (1.0 + x - EXP_LIMIT), ea)
+    } else {
+        (x.exp(), x.exp())
+    }
+}
+
+/// LTspice `ln()`: clamped at [`LN_FLOOR`] near zero; negative arguments
+/// continue linearly with slope exp(EXP_LIMIT) (oracle: log(-1) = -8.749e99).
+pub fn ln_fn(x: f64) -> (f64, f64) {
+    let x0 = LN_FLOOR.exp();
+    if x > x0 {
+        (x.ln(), 1.0 / x)
+    } else if x >= 0.0 {
+        (LN_FLOOR, 0.0)
+    } else {
+        let ea = EXP_LIMIT.exp();
+        (LN_FLOOR + x * ea, ea)
+    }
+}
+
+/// Value LTspice substitutes for an infinite result (`1/0`, `0**-1`).
+pub const HUGE: f64 = 1e200;
 
 fn constant_for(profile: Profile, name: &str) -> Option<f64> {
     let v = match name {
@@ -461,6 +500,13 @@ impl<N: Num> Evaluator<'_, N> {
             BinaryOp::Add => N::map2(&x, &y, u + v, 1.0, 1.0),
             BinaryOp::Sub => N::map2(&x, &y, u - v, 1.0, -1.0),
             BinaryOp::Mul => N::map2(&x, &y, u * v, v, u),
+            BinaryOp::Div if v == 0.0 => {
+                // Oracle: fatal in .param, 1e200 in B-sources.
+                if profile_is_param(self.profile) {
+                    return Err(EvalError::Other("Division by zero.".into()));
+                }
+                N::constant(if u == 0.0 { 0.0 } else { HUGE.copysign(u) })
+            }
             BinaryOp::Div => N::map2(&x, &y, u / v, 1.0 / v, -u / (v * v)),
             BinaryOp::Mod => {
                 let f = u % v;
@@ -556,6 +602,11 @@ impl<N: Num> Evaluator<'_, N> {
     fn builtin(&mut self, name: &str, vals: &[Value<N>]) -> Option<Result<Value<N>, EvalError>> {
         // String-capable functions.
         match name {
+            "select" if !profile_is_param(self.profile) => {
+                return Some(Err(EvalError::Other(
+                    "This function is not supported in this context.".into(),
+                )));
+            }
             "select" => return Some(select(vals)),
             "table" if vals.iter().any(|v| matches!(v, Value::Str(_))) => {
                 return Some(string_table(vals));
@@ -616,20 +667,11 @@ impl<N: Num> Evaluator<'_, N> {
                 let c = x.cbrt();
                 (c, if c != 0.0 { 1.0 / (3.0 * c * c) } else { 0.0 })
             }),
-            "exp" => un(&|x| (x.exp(), x.exp())),
-            "ln" | "log" => un(&|x| {
-                if x == 0.0 {
-                    (f64::NEG_INFINITY, f64::INFINITY)
-                } else {
-                    (x.abs().ln(), 1.0 / x)
-                }
-            }),
+            "exp" => un(&exp_fn),
+            "ln" | "log" => un(&ln_fn),
             "log10" => un(&|x| {
-                if x == 0.0 {
-                    (f64::NEG_INFINITY, f64::INFINITY)
-                } else {
-                    (x.abs().log10(), 1.0 / (x * std::f64::consts::LN_10))
-                }
+                let (v, d) = ln_fn(x);
+                (v / std::f64::consts::LN_10, d / std::f64::consts::LN_10)
             }),
             "sin" => un(&|x| (x.sin(), x.cos())),
             "cos" => un(&|x| (x.cos(), -x.sin())),
@@ -804,7 +846,7 @@ impl<N: Num> Evaluator<'_, N> {
                 };
                 Value::Num(N::map2(&nums[0], &nums[1], v, dx, 1.0 - dx))
             }),
-            "table" => numeric_table(&nums),
+            "table" => numeric_table(&nums, profile_is_param(profile)),
             "mc" | "gauss" | "flat" => {
                 let (f, k) = match name {
                     "mc" => (RandomFn::Mc, 2),
@@ -852,7 +894,10 @@ fn select<N: Num>(vals: &[Value<N>]) -> Result<Value<N>, EvalError> {
     };
     let k = i.value().round();
     let last = (vals.len() - 2) as f64;
-    let k = k.clamp(0.0, last) as usize;
+    if k < 0.0 {
+        return Err(EvalError::Other("Value out of range.".into()));
+    }
+    let k = k.min(last) as usize;
     Ok(vals[k + 1].clone())
 }
 
@@ -871,7 +916,11 @@ fn string_table<N: Num>(vals: &[Value<N>]) -> Result<Value<N>, EvalError> {
     )))
 }
 
-fn numeric_table<N: Num>(nums: &[N]) -> Result<Value<N>, EvalError> {
+fn profile_is_param(p: Profile) -> bool {
+    p.kind == ProfileKind::Param
+}
+
+fn numeric_table<N: Num>(nums: &[N], strict: bool) -> Result<Value<N>, EvalError> {
     if nums.len() < 3 || nums.len().is_multiple_of(2) {
         return Err(arity("table", nums.len(), "an odd number (>= 3)"));
     }
@@ -881,7 +930,17 @@ fn numeric_table<N: Num>(nums: &[N]) -> Result<Value<N>, EvalError> {
         .map(|c| (c[0].value(), c[1].value()))
         .collect();
     if pts.windows(2).any(|w| w[1].0 < w[0].0) {
-        return Err(EvalError::TableNotMonotonic);
+        if strict {
+            return Err(EvalError::TableNotMonotonic);
+        }
+        // Oracle (B-source): an unsorted table gives y0 below the first x
+        // and the last y otherwise, without interpolation.
+        let v = if x < pts[0].0 {
+            pts[0].1
+        } else {
+            pts[pts.len() - 1].1
+        };
+        return Ok(Value::Num(N::constant(v)));
     }
     let (v, slope) = interp(&pts, x);
     Ok(Value::Num(nums[0].map1(v, slope)))
@@ -899,6 +958,16 @@ pub fn interp(pts: &[(f64, f64)], x: f64) -> (f64, f64) {
     let last = pts[pts.len() - 1];
     if x >= last.0 {
         return (last.1, 0.0);
+    }
+    if let Some(p) = pts.iter().find(|p| p.0 == x) {
+        // duplicate x values: the first pair wins at that exact x (oracle)
+        let i = pts.iter().position(|q| q.0 > x).unwrap_or(pts.len() - 1);
+        let slope = if i > 0 && pts[i].0 > pts[i - 1].0 {
+            (pts[i].1 - pts[i - 1].1) / (pts[i].0 - pts[i - 1].0)
+        } else {
+            0.0
+        };
+        return (p.1, slope);
     }
     let i = pts.partition_point(|p| p.0 <= x);
     let (x0, y0) = pts[i - 1];
@@ -1062,6 +1131,46 @@ mod tests {
         assert_eq!(evb("min(3,1)+max(3,1)*10"), 31.0);
         let e = parse("2^3", Profile::VALUE).unwrap();
         assert_eq!(eval(&e, Profile::VALUE, &NoEnv).unwrap(), 8.0);
+    }
+
+    /// Coordinator oracle answers (re/docs/spec/oracle-answers.md).
+    #[test]
+    fn oracle_edge_cases() {
+        let close = |a: f64, b: f64, rel: f64| (a - b).abs() <= rel * b.abs();
+        assert!(close(ev("exp(240)"), 9.5147e100, 1e-4));
+        assert!(close(ev("exp(710)"), 4.2072e102, 1e-4));
+        assert_eq!(ev("exp(-300)"), (-300f64).exp());
+        assert!(close(ev("ln(0)"), -231.1249, 1e-5));
+        assert!(close(ev("log(-1)"), -8.749e99, 1e-3));
+        assert_eq!(ev("ln(1)"), 0.0);
+        assert_eq!(ev("0**-1"), 1e200);
+        assert_eq!(evb("1/0"), 1e200);
+        let e = parse("1/0", Profile::PARAM).unwrap();
+        assert!(eval(&e, Profile::PARAM, &NoEnv).is_err());
+        assert_eq!(ev("select(1.4,10,20,30)"), 20.0);
+        assert_eq!(ev("select(0.6,10,20,30)"), 20.0);
+        let e = parse("select(-1,10,20)", Profile::PARAM).unwrap();
+        assert!(eval(&e, Profile::PARAM, &NoEnv).is_err());
+        let e = parse("select(1,10,20)", Profile::BEHAVIORAL).unwrap();
+        assert!(eval(&e, Profile::BEHAVIORAL, &NoEnv).is_err());
+        // dnlim(x,y,z) = x for x >= y+z else y + z*exp((x-y-z)/z)
+        assert_eq!(ev("dnlim(5,0,1)"), 5.0);
+        assert!(close(ev("dnlim(0,0,1)"), (-1f64).exp(), 1e-12));
+        assert!(close(ev("uplim(0,0,1)"), -(-1f64).exp(), 1e-12));
+        assert_eq!(ev("uplim(-5,0,1)"), -5.0);
+        // unsorted table in a B-source: y0 below, y_last above
+        assert_eq!(evb("table(0.5,2,15,0,0,1,10)"), 15.0);
+        assert_eq!(evb("table(3,2,15,0,0,1,10)"), 10.0);
+        assert_eq!(evb("table(1,0,0,1,10,1,20,2,30)"), 10.0);
+        assert_eq!(ev("2**0.5**2"), 2f64.powf(0.25));
+        assert_eq!(ev("0.4^0.6"), 1.0);
+        assert_eq!(ev("-2^2"), 1.0);
+        assert_eq!(ev("2>1&1"), 1.0);
+        for bad in ["1&&0", "1||0"] {
+            assert!(parse(bad, Profile::PARAM).is_err(), "{bad}");
+        }
+        let e = parse("π", Profile::PARAM).unwrap();
+        assert!(eval(&e, Profile::PARAM, &NoEnv).is_err());
     }
 
     #[test]

@@ -168,9 +168,7 @@ impl<'a> Lexer<'a> {
             '/' => mk(Tok::Op(Op::Slash), 1),
             '%' => mk(Tok::Op(Op::Percent), 1),
             '^' => mk(Tok::Op(Op::Caret), 1),
-            '&' if two == "&&" => mk(Tok::Op(Op::Amp), 2),
             '&' => mk(Tok::Op(Op::Amp), 1),
-            '|' if two == "||" => mk(Tok::Op(Op::Pipe), 2),
             '|' => mk(Tok::Op(Op::Pipe), 1),
             '!' if two == "!=" => mk(Tok::Op(Op::Ne), 2),
             '!' => mk(Tok::Op(Op::Bang), 1),
@@ -184,7 +182,6 @@ impl<'a> Lexer<'a> {
             '≥' => mk(Tok::Op(Op::Ge), c.len_utf8()),
             '≤' => mk(Tok::Op(Op::Le), c.len_utf8()),
             '≠' => mk(Tok::Op(Op::Ne), c.len_utf8()),
-            'π' => mk(Tok::Ident("pi".into()), c.len_utf8()),
             c if is_ident_start(c) => {
                 let mut len = 0;
                 for ch in rest.chars() {
@@ -276,7 +273,8 @@ mod tests {
         );
         assert_eq!(toks("a<>b")[1], Tok::Op(Op::Ne));
         assert_eq!(toks("a≥b")[1], Tok::Op(Op::Ge));
-        assert_eq!(toks("π"), vec![Tok::Ident("pi".into())]);
+        // oracle: `π` is not pi ("No such parameter defined.")
+        assert_eq!(toks("π"), vec![Tok::Ident("π".into())]);
         assert_eq!(toks("\"ab c\""), vec![Tok::Str("ab c".into())]);
         assert_eq!(
             toks("10V*2"),
