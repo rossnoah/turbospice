@@ -362,8 +362,12 @@ fn controlled_sources() {
     assert_eq!(e5.nodes.len(), 4);
     assert!(e5.exprs["laplace"].idents().contains("s"));
     assert_eq!(el(c, "h2").exprs["value"].to_string(), "I(vs)*1000");
-    let r = elab("t\nV1 a 0 1\nEK k 0 TABLE {V(a)*2} = (-100,0) (0.1,0.11) (100,1.0)\nR1 k 0 1\n.op\n");
-    assert_eq!(el(&r.circuits[0], "ek").exprs["value"].to_string(), "table(V(a)*2,-100,0,0.1,0.11,100,1)");
+    let r =
+        elab("t\nV1 a 0 1\nEK k 0 TABLE {V(a)*2} = (-100,0) (0.1,0.11) (100,1.0)\nR1 k 0 1\n.op\n");
+    assert_eq!(
+        el(&r.circuits[0], "ek").exprs["value"].to_string(),
+        "table(V(a)*2,-100,0,0.1,0.11,100,1)"
+    );
 }
 
 #[test]
@@ -812,4 +816,31 @@ fn monte_carlo_is_deterministic() {
     assert_eq!(ra, rb);
     assert!(ra.iter().all(|r| (900.0..=1100.0).contains(r)));
     assert!(ra[0] != ra[1]);
+}
+
+#[test]
+fn vendor_spellings() {
+    let r = elab(
+        "t\n.model vsw SW(Ron=1)\nV1 a 0 1\nS1 90 91 (a,0) vsw\nEZ (145 0) (a 0) 1\nG105 (18,0) (a,0) 1E-3\nEPSY 21 0 POLY(1) (a,0) -2.128+00 0.133E+00\nB1 x 0 I=V(a) Rpar=1 NoJacob\nR1 a 0 500K tc = 0 -.25u 0 30p noiseless\nG60 0 61 TABLE { V(a, 0) } ((0, 0)(500M,16.0E-18)(1.6,16.0U))\n.op\n",
+    );
+    let c = &r.circuits[0];
+    assert_eq!(el(c, "s1").nodes.len(), 4);
+    assert_eq!(el(c, "ez").nodes.len(), 4);
+    assert_eq!(el(c, "g105").nodes.len(), 4);
+    assert_eq!(
+        el(c, "epsy").exprs["value"].to_string(),
+        "-2.128+0.133*V(a,0)*V(a,0)" // oracle: `-2.128+00` reads as -2.128 and +00
+    );
+    assert_eq!(el(c, "b1").flags, vec!["nojacob"]);
+    let r1 = el(c, "r1");
+    assert_eq!(
+        (p(r1, "tc1"), p(r1, "tc2"), p(r1, "tc4")),
+        (0.0, -0.25e-6, 30e-12)
+    );
+    assert_eq!(r1.flags, vec!["noiseless"]);
+    assert!(
+        el(c, "g60").exprs["value"]
+            .to_string()
+            .starts_with("table(V(a,0),0,0,0.5")
+    );
 }

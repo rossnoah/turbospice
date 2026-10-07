@@ -16,5 +16,9 @@ fn corpus_parses() {
         println!("FAIL {}\n{d}", p.display());
     }
     assert!(r.plain() > 0);
-    assert!(r.failures.is_empty(), "{} plain files failed to parse", r.failures.len());
+    assert!(
+        r.failures.is_empty(),
+        "{} plain files failed to parse",
+        r.failures.len()
+    );
 }

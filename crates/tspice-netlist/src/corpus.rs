@@ -18,6 +18,9 @@ pub struct Report {
     pub failures: Vec<(PathBuf, String)>,
     pub subckts: usize,
     pub subckts_ok: usize,
+    /// Subcircuits that only fail because they need instance parameters
+    /// (`No such parameter defined`), which the symbol normally supplies.
+    pub subckts_need_params: usize,
     pub elab_failures: Vec<(PathBuf, String)>,
 }
 
@@ -36,15 +39,20 @@ impl Report {
             plain,
             self.parsed_ok,
             fail,
-            if plain > 0 { 100.0 * fail as f64 / plain as f64 } else { 0.0 }
+            if plain > 0 {
+                100.0 * fail as f64 / plain as f64
+            } else {
+                0.0
+            }
         );
         if self.subckts > 0 {
             s.push_str(&format!(
-                "\nsubckts elaborated: {}  OK: {}  failures: {} ({:.2}%)",
+                "\nsubckts elaborated: {}  OK: {}  need instance params: {}  other failures: {} ({:.2}%)",
                 self.subckts,
                 self.subckts_ok,
-                self.subckts - self.subckts_ok,
-                100.0 * (self.subckts - self.subckts_ok) as f64 / self.subckts as f64
+                self.subckts_need_params,
+                self.elab_failures.len(),
+                100.0 * self.elab_failures.len() as f64 / self.subckts as f64
             ));
         }
         s
@@ -61,10 +69,14 @@ pub fn default_dirs() -> Vec<PathBuf> {
     vec![base.join("sub"), base.join("cmp")]
 }
 
-const EXTS: &[&str] = &["cir", "net", "sp", "lib", "sub", "mod", "inc", "bjt", "dio", "mos", "jft"];
+const EXTS: &[&str] = &[
+    "cir", "net", "sp", "lib", "sub", "mod", "inc", "bjt", "dio", "mos", "jft",
+];
 
 fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
     let mut entries: Vec<_> = rd.flatten().map(|e| e.path()).collect();
     entries.sort();
     for p in entries {
@@ -85,7 +97,11 @@ fn is_binary(bytes: &[u8]) -> bool {
     let (text, enc) = decode(bytes);
     let _ = enc;
     let n = text.chars().take(4096).count().max(1);
-    let ctrl = text.chars().take(4096).filter(|&c| (c as u32) < 32 && !matches!(c, '\n' | '\r' | '\t' | '\x0c' | '\x1a')).count();
+    let ctrl = text
+        .chars()
+        .take(4096)
+        .filter(|&c| (c as u32) < 32 && !matches!(c, '\n' | '\r' | '\t' | '\x0c' | '\x1a'))
+        .count();
     ctrl * 20 > n
 }
 
@@ -98,7 +114,9 @@ pub fn run(dirs: &[PathBuf], elab: bool) -> Report {
     let mut r = Report::default();
     for path in files {
         r.files += 1;
-        let Ok(bytes) = std::fs::read(&path) else { continue };
+        let Ok(bytes) = std::fs::read(&path) else {
+            continue;
+        };
         if detect_protected(&bytes).is_some() {
             r.skipped_protected += 1;
             continue;
@@ -111,7 +129,10 @@ pub fn run(dirs: &[PathBuf], elab: bool) -> Report {
         let mut sm = SourceMap::default();
         let id = sm.add(SourceFile::new(path.clone(), text, enc));
         let (_, stmts, diags) = crate::parser::parse_source(&sm, id, false);
-        let errs: Vec<_> = diags.into_iter().filter(|d| d.severity == Severity::Error).collect();
+        let errs: Vec<_> = diags
+            .into_iter()
+            .filter(|d| d.severity == Severity::Error)
+            .collect();
         if errs.is_empty() {
             r.parsed_ok += 1;
         } else {
@@ -136,11 +157,27 @@ fn elaborate_subckts(path: &Path, stmts: &[crate::ast::Stmt], r: &mut Report) {
     for (name, nports) in defs {
         r.subckts += 1;
         let ports: Vec<String> = (0..nports).map(|i| format!("p{i}")).collect();
-        let text = format!("* corpus\n.lib \"{}\"\nX1 {} {}\n.op\n", path.display(), ports.join(" "), name);
+        let text = format!(
+            "* corpus\n.lib \"{}\"\nX1 {} {}\n.op\n",
+            path.display(),
+            ports.join(" "),
+            name
+        );
         let n = crate::parse_str(&text, "corpus.cir");
         match crate::elaborate(&n, &crate::ElabOptions::default()) {
             Ok(_) => r.subckts_ok += 1,
-            Err(e) => r.elab_failures.push((path.to_path_buf(), format!("{name}: {e}"))),
+            Err(e) => {
+                let only_params = e.diagnostics.iter().filter(|d| d.is_error()).all(|d| {
+                    d.code == crate::diag::DiagCode::UndefinedParam
+                        && d.message.starts_with("No such parameter")
+                });
+                if only_params {
+                    r.subckts_need_params += 1;
+                } else {
+                    r.elab_failures
+                        .push((path.to_path_buf(), format!("{name}: {e}")));
+                }
+            }
         }
     }
 }

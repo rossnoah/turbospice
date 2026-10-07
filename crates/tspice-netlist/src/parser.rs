@@ -236,7 +236,12 @@ impl StmtParser {
                 Some(name_span),
             ));
             let args = c.args(letter, &mut self.diags);
-            return Parsed::Stmt(StmtKind::Element(ElementStmt { name, name_span, letter, args }));
+            return Parsed::Stmt(StmtKind::Element(ElementStmt {
+                name,
+                name_span,
+                letter,
+                args,
+            }));
         }
         if !ELEMENT_LETTERS.contains(letter) {
             let msg = if matches!(letter, 'p' | 'y') {
@@ -521,9 +526,9 @@ impl StmtParser {
                     .collect();
                 Parsed::Stmt(StmtKind::Global(names))
             }
-            "backanno" | "wave" | "net" | "savebias" | "loadbias" | "savestate" | "loadstate" | "timedomain"
-            | "keepnode" | "text" | "print" | "plot" | "width" | "probe" | "state" | "rule"
-            | "output" => Parsed::Stmt(StmtKind::Other {
+            "backanno" | "wave" | "net" | "savebias" | "loadbias" | "savestate" | "loadstate"
+            | "timedomain" | "keepnode" | "text" | "print" | "plot" | "width" | "probe"
+            | "state" | "rule" | "output" => Parsed::Stmt(StmtKind::Other {
                 name,
                 args: c.args('.', d),
             }),
@@ -1141,6 +1146,39 @@ impl<'a> Cursor<'a> {
     /// Value after `key=`.
     fn value(&mut self, letter: char, key: &str, d: &mut Vec<Diagnostic>) -> Arg {
         self.skip_ws();
+        if key == "tc" && letter == 'r' {
+            // `tc = 0 -.25u 0 30p` and `tc=1m, 2u`: a list of numbers
+            let mut list = Vec::new();
+            loop {
+                let save = self.pos;
+                self.skip_sep();
+                let mut look = Cursor {
+                    line: self.line,
+                    text: self.text,
+                    pos: self.pos,
+                };
+                let (w, ws, we) = look.read_word();
+                if w.is_empty() || !tspice_units::is_number(&w) || look.at_assign() {
+                    self.pos = save;
+                    break;
+                }
+                self.pos = look.pos;
+                list.push(Arg {
+                    kind: ArgKind::Word(w),
+                    span: self.span(ws, we),
+                });
+            }
+            if list.len() > 1 {
+                let span = list[0].span.to(list[list.len() - 1].span);
+                return Arg {
+                    kind: ArgKind::List(list),
+                    span,
+                };
+            }
+            if let Some(a) = list.pop() {
+                return a;
+            }
+        }
         let first = self.single_value(letter, key, d);
         // `tc=1m, 2u` / `IC=1,2,3` lists
         let mut list = vec![first];
@@ -1180,7 +1218,26 @@ impl<'a> Cursor<'a> {
         let s = self.pos;
         let profile = profile_for(letter, key);
         match self.peek() {
-            Some('{') | Some('\'') => return self.braced(profile, d),
+            Some('{') => {
+                let rest = &self.text[s..];
+                if let Ok((e, n)) = parse_prefix(rest, profile)
+                    && rest[n..]
+                        .chars()
+                        .next()
+                        .is_none_or(|c| c.is_whitespace() || matches!(c, ',' | ')' | ';'))
+                {
+                    self.pos = s + n;
+                    return Arg {
+                        kind: ArgKind::Expr(ExprArg {
+                            src: rest[..n].to_string(),
+                            expr: Some(e),
+                        }),
+                        span: self.span(s, self.pos),
+                    };
+                }
+                return self.braced(profile, d);
+            }
+            Some('\'') => return self.braced(profile, d),
             Some('"') => return self.quoted(),
             Some('(') => {
                 let rest = &self.text[s..];
@@ -1192,7 +1249,10 @@ impl<'a> Cursor<'a> {
                 {
                     self.pos = s + n;
                     return Arg {
-                        kind: ArgKind::Expr(ExprArg { src: rest[..n].to_string(), expr: Some(e) }),
+                        kind: ArgKind::Expr(ExprArg {
+                            src: rest[..n].to_string(),
+                            expr: Some(e),
+                        }),
                         span: self.span(s, self.pos),
                     };
                 }
@@ -1260,7 +1320,11 @@ impl<'a> Cursor<'a> {
             }
             if !self.at_assign() {
                 // `.param X table(...)` (no `=`) appears in bundled libraries.
-                let mut look = Cursor { line: self.line, text: self.text, pos: self.pos };
+                let mut look = Cursor {
+                    line: self.line,
+                    text: self.text,
+                    pos: self.pos,
+                };
                 look.skip_ws();
                 let rest = &self.text[look.pos..];
                 let ok = !rest.is_empty()
@@ -1278,7 +1342,11 @@ impl<'a> Cursor<'a> {
                 let key = fold(&w);
                 self.skip_ws();
                 let value = self.value('.', &key, d);
-                out.push(ParamDef { span: self.span(ws, self.pos), name: key, value });
+                out.push(ParamDef {
+                    span: self.span(ws, self.pos),
+                    name: key,
+                    value,
+                });
                 continue;
             }
             self.skip_ws();

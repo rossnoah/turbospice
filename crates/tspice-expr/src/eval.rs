@@ -535,6 +535,8 @@ impl<N: Num> Evaluator<'_, N> {
     }
 
     fn call(&mut self, name: &str, args: &[Expr]) -> Result<Value<N>, EvalError> {
+        // `tbl()` is accepted as a synonym of `table()` (bundled libraries).
+        let name = if name == "tbl" { "table" } else { name };
         // Lazy forms first.
         if name == "if" {
             if args.len() != 3 {
@@ -994,7 +996,7 @@ pub const BUILTINS: &[&str] = &[
     "arcsinh", "acosh", "arccosh", "atanh", "arctanh", "ceil", "floor", "int", "round", "sgn", "u",
     "uramp", "buf", "inv", "rand", "random", "white", "re", "real", "conj", "im", "imag", "mag",
     "ph", "phase", "db", "atan2", "hypot", "pow", "pwr", "pwrs", "mod", "xor", "min", "max",
-    "limit", "uplim", "dnlim", "table", "mc", "gauss", "flat", "select", "if",
+    "limit", "uplim", "dnlim", "table", "mc", "gauss", "flat", "select", "if", "tbl",
 ];
 
 pub fn is_builtin(name: &str) -> bool {

@@ -32,6 +32,9 @@ fn main() {
         for f in &report.failures {
             println!("FAIL {}\n{}", f.0.display(), f.1);
         }
+        for f in &report.elab_failures {
+            println!("ELAB {}\n{}", f.0.display(), f.1);
+        }
     }
     println!("{}", report.summary());
 }

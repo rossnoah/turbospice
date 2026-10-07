@@ -31,6 +31,14 @@ fn split(args: &[Arg]) -> (Vec<&Arg>, Vec<(&str, &Arg)>) {
     for a in args {
         match &a.kind {
             ArgKind::Assign { key, value } => named.push((key.as_str(), value.as_ref())),
+            // `S1 90 91 (50,99) model`, `EZ (145 0) (45 0) 1`: node groups
+            ArgKind::Group(items)
+                if pos.len() < 4
+                    && !items.is_empty()
+                    && items.iter().all(|i| matches!(&i.kind, ArgKind::Word(w) if !tspice_units::is_number(w) || w.chars().all(|c| c.is_ascii_digit()))) =>
+            {
+                pos.extend(items.iter())
+            }
             _ => pos.push(a),
         }
     }
@@ -254,7 +262,11 @@ fn passive<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span:
             apply_named(b, inst, &mut e, k, v);
         }
     }
-    let hysteretic = el.letter == 'l' && e.params.contains_key("hc");
+    let hysteretic = el.letter == 'l'
+        && el
+            .args
+            .iter()
+            .any(|a| a.assign().is_some_and(|(k, _)| k == "hc"));
     if !have_value && !hysteretic && e.model.is_none() {
         b.error(
             DiagCode::BadValue,
@@ -358,6 +370,34 @@ pub(crate) fn poly_expr(vars: &[Expr], coeffs: &[f64]) -> Expr {
         .unwrap_or(Expr::Num(0.0))
 }
 
+/// POLY coefficients. A word like `-2.128+00` (found in vendor models) is
+/// read as two numbers, `-2.128` and `+00`.
+fn poly_coeffs(inst: &Inst, args: &[&Arg]) -> Option<Vec<f64>> {
+    let mut out = Vec::new();
+    for a in args {
+        if let ArgKind::Word(w) = &a.kind
+            && !tspice_units::is_number(w)
+        {
+            let mut parts = Vec::new();
+            let mut start = 0;
+            let bytes = w.as_bytes();
+            for i in 1..bytes.len() {
+                if (bytes[i] == b'+' || bytes[i] == b'-') && !matches!(bytes[i - 1], b'e' | b'E') {
+                    parts.push(&w[start..i]);
+                    start = i;
+                }
+            }
+            parts.push(&w[start..]);
+            if parts.len() > 1 && parts.iter().all(|p| tspice_units::is_number(p)) {
+                out.extend(parts.iter().map(|p| tspice_units::parse_number(p).unwrap()));
+                continue;
+            }
+        }
+        out.push(inst.frame.num(a).ok()?);
+    }
+    Some(out)
+}
+
 /// Table pairs from a group `(x0,y0,x1,y1,...)` or a file.
 fn table_pairs<'s>(
     b: &mut Builder<'s>,
@@ -405,13 +445,60 @@ fn table_pairs<'s>(
     Some(out)
 }
 
+/// Normalize PSpice-style controlled-source spellings found in vendor
+/// libraries: `VALUE {expr}` (no `=`), control nodes as a group `(a,b)`,
+/// and `table(x0,y0,...)` after the control nodes.
+fn normalize_controlled(args: &[Arg]) -> Vec<Arg> {
+    let mut out: Vec<Arg> = Vec::with_capacity(args.len());
+    let mut i = 0;
+    while i < args.len() {
+        let a = &args[i];
+        if out.len() >= 2
+            && a.word_folded().as_deref() == Some("value")
+            && let Some(next) = args.get(i + 1)
+            && matches!(next.kind, ArgKind::Expr(_))
+        {
+            out.push(Arg {
+                kind: ArgKind::Assign {
+                    key: "value".into(),
+                    value: Box::new(next.clone()),
+                },
+                span: a.span.to(next.span),
+            });
+            i += 2;
+            continue;
+        }
+        match &a.kind {
+            ArgKind::Group(g) if out.len() == 2 && g.len() == 2 => out.extend(g.iter().cloned()),
+            ArgKind::Call { name, args: inner }
+                if (name == "table" || name == "tbl") && out.len() >= 4 =>
+            {
+                out.push(Arg {
+                    kind: ArgKind::Assign {
+                        key: "table".into(),
+                        value: Box::new(Arg {
+                            kind: ArgKind::Group(inner.clone()),
+                            span: a.span,
+                        }),
+                    },
+                    span: a.span,
+                });
+            }
+            _ => out.push(a.clone()),
+        }
+        i += 1;
+    }
+    out
+}
+
 fn vc_source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span: Span) {
     let kind = if el.letter == 'e' {
         ElementKind::Vcvs
     } else {
         ElementKind::Vccs
     };
-    let (pos, named) = split(&el.args);
+    let norm = normalize_controlled(&el.args);
+    let (pos, named) = split(&norm);
     if !need_nodes(b, el, &pos, 2) {
         return;
     }
@@ -470,26 +557,40 @@ fn vc_source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, spa
                 b.node_id(c);
             }
         }
-        let coeffs: Result<Vec<f64>, ()> = pos[i..].iter().map(|a| inst.frame.num(a)).collect();
-        let Ok(coeffs) = coeffs else { return };
+        let Some(coeffs) = poly_coeffs(inst, &pos[i..]) else {
+            return;
+        };
         e.exprs.insert("value".into(), poly_expr(&vars, &coeffs));
     } else if pos.get(2).and_then(|a| a.word_folded()).as_deref() == Some("table")
         && matches!(pos.get(3).map(|a| &a.kind), Some(ArgKind::Expr(_)))
     {
-        let ArgKind::Expr(ea) = &pos[3].kind else { unreachable!() };
-        let Some(x) = ea.expr.as_ref().and_then(|x| b.behavioral(inst, x, pos[3].span, &[])) else { return };
+        let ArgKind::Expr(ea) = &pos[3].kind else {
+            unreachable!()
+        };
+        let Some(x) = ea
+            .expr
+            .as_ref()
+            .and_then(|x| b.behavioral(inst, x, pos[3].span, &[]))
+        else {
+            return;
+        };
         let mut args = vec![x];
-        for g in &pos[4..] {
-            let items: Vec<&Arg> = match &g.kind {
-                ArgKind::Group(items) => items.iter().collect(),
-                _ => vec![*g],
-            };
-            for it in items {
-                let Ok(v) = inst.frame.num(it) else { return };
-                args.push(Expr::Num(v));
+        fn flat<'a>(a: &'a Arg, out: &mut Vec<&'a Arg>) {
+            match &a.kind {
+                ArgKind::Group(items) => items.iter().for_each(|i| flat(i, out)),
+                _ => out.push(a),
             }
         }
-        e.exprs.insert("value".into(), Expr::Call("table".into(), args));
+        let mut items = Vec::new();
+        for g in &pos[4..] {
+            flat(g, &mut items);
+        }
+        for it in items {
+            let Ok(v) = inst.frame.num(it) else { return };
+            args.push(Expr::Num(v));
+        }
+        e.exprs
+            .insert("value".into(), Expr::Call("table".into(), args));
     } else if named_has("value") {
         let (_, v) = named.iter().find(|(k, _)| *k == "value").unwrap();
         let ex = match &v.kind {
@@ -579,7 +680,8 @@ fn cc_source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, spa
     } else {
         ElementKind::Ccvs
     };
-    let (pos, named) = split(&el.args);
+    let norm = normalize_controlled(&el.args);
+    let (pos, named) = split(&norm);
     if !need_nodes(b, el, &pos, 2) {
         return;
     }
@@ -704,7 +806,10 @@ fn behavioral_source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementS
         return;
     }
     for extra in &pos[2..] {
-        b.error(DiagCode::Syntax, "Unknown parameter", extra.span);
+        match extra.word_folded() {
+            Some(w) if !tspice_units::is_number(&w) => e.flags.push(w),
+            _ => b.error(DiagCode::Syntax, "Unknown parameter", extra.span),
+        }
     }
     b.push(e, disp, span);
 }
