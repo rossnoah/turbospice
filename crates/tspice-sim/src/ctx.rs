@@ -458,3 +458,56 @@ pub fn dev_display(name: &str) -> String {
 pub fn err_setup(msg: impl Into<String>) -> SimError {
     SimError::Setup(msg.into())
 }
+
+/// Context for noise evaluation at the operating point.
+pub struct NoiseCtx<'a> {
+    /// Operating point.
+    pub x: &'a [f64],
+    pub st: &'a States,
+    pub p: &'a SimParams,
+    /// Frequency (Hz).
+    pub freq: f64,
+}
+
+impl NoiseCtx<'_> {
+    /// Boltzmann constant times the circuit temperature (J).
+    pub fn kt(&self) -> f64 {
+        crate::devices::junction::BOLTZ * (self.p.temp + crate::devices::junction::CTOK)
+    }
+    /// Thermal-noise current density 4kT*g (A^2/Hz) of a conductance.
+    pub fn thermal(&self, g: f64) -> f64 {
+        4.0 * self.kt() * g.abs()
+    }
+    /// Shot-noise current density 2q|i| (A^2/Hz).
+    pub fn shot(&self, i: f64) -> f64 {
+        2.0 * crate::devices::junction::CHARGE * i.abs()
+    }
+    /// Flicker-noise density kf*|i|^af/f (A^2/Hz).
+    pub fn flicker(&self, kf: f64, af: f64, i: f64) -> f64 {
+        if kf == 0.0 || self.freq <= 0.0 {
+            0.0
+        } else {
+            kf * i.abs().max(1e-38).powf(af) / self.freq
+        }
+    }
+}
+
+/// Where a noise generator sits in the MNA system.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum NoisePort {
+    /// Current generator between two nodes (A^2/Hz).
+    Current(usize, usize),
+    /// Voltage generator in the equation row of a branch unknown (V^2/Hz).
+    Branch(usize),
+}
+
+/// One noise generator: owning device (display name), port, density.
+#[derive(Debug, Clone)]
+pub struct NoiseSrc {
+    pub dev: String,
+    /// Mechanism (`rd`, `sid`, `fid`, ...) for semiconductor devices, which
+    /// LTspice reports separately as `v(M1.sid)`; empty for passives.
+    pub part: &'static str,
+    pub port: NoisePort,
+    pub psd: f64,
+}

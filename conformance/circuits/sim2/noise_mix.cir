@@ -1,0 +1,27 @@
+* .noise: output vector order with many device types; flicker exponent Af
+* tspice: tier=tolerance
+Vdd vdd 0 10
+V1 in 0 2 AC 1
+R9 in g 1k
+M2 d2 g 0 0 NM2 L=4u W=8u
+R8 vdd d2 20k
+J3 vdd d2 s3 JN
+R7 s3 0 10k
+D4 s3 a4 DN
+R6 a4 0 5k
+Q5 vdd a4 e5 QP
+C5 e5 0 1n Rser=3
+R5 e5 0 2k
+S6 e5 out sw 0 SWN
+Vsw sw 0 1
+R4 out 0 3k
+M7 out g e5 VD
+.model NM2 NMOS(Level=1 Vto=0.7 Kp=60u Tox=30n Kf=3e-26 Af=1.5)
+.model JN NJF(Vto=-2 Beta=1m Kf=1e-17 Af=1.3)
+.model DN D(Is=1e-14 Kf=1e-15 Af=0.8)
+.model QP NPN(Is=1e-15 Bf=100 Kf=1e-15 Af=1.2)
+.model SWN SW(Ron=50 Roff=1Meg Vt=0.5)
+.model VD VDMOS(Vto=3 Kp=1 Rd=0.1 Rs=0.05 Rg=3 Kf=1e-20 Af=1)
+.noise V(out) V1 dec 5 1 10Meg
+.options numdgt=16 plotwinsize=0
+.end

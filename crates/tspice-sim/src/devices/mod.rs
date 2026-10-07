@@ -20,7 +20,9 @@
 use num_complex::Complex64;
 
 use crate::SimError;
-use crate::ctx::{AcCtx, LoadCtx, MatrixAlloc, OutVar, States, TruncCtx, UnknownAlloc};
+use crate::ctx::{
+    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoiseSrc, OutVar, States, TruncCtx, UnknownAlloc,
+};
 
 pub mod ammeter;
 pub mod behavioral;
@@ -53,6 +55,9 @@ pub trait DeviceGroup: Send {
 
     /// Small-signal stamps at the operating point (call after a final `load`).
     fn load_ac(&mut self, _c: &mut AcCtx) {}
+
+    /// Noise generators at the operating point (call after a final load).
+    fn noise(&self, _c: &NoiseCtx, _out: &mut Vec<NoiseSrc>) {}
 
     /// Set initial transient state for a `uic` start (charges from `ic=`).
     fn init_uic(&mut self, _x: &[f64], _st: &mut States) {}

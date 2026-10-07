@@ -1,0 +1,18 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_65401_20107/noise_diode.cir
+Start Time: Wed Oct  7 05:40:42 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.081 seconds.
+Total iterations: 7
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_65401_20107/noise_diode.cir
+
+n10: V(onoise)=1.38925203042e-08 at 10
+ntot: INTEG(V(onoise))=2.0320849693e-06 FROM 1 TO 100000000

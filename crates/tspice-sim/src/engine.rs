@@ -853,6 +853,19 @@ impl Engine {
             .fold(f64::INFINITY, f64::min)
     }
 
+    /// Noise generators of all devices at the operating point.
+    pub fn noise_sources(&self, freq: f64, out: &mut Vec<crate::ctx::NoiseSrc>) {
+        let c = crate::ctx::NoiseCtx {
+            x: &self.x,
+            st: &self.states,
+            p: &self.p,
+            freq,
+        };
+        for g in &self.groups {
+            g.noise(&c, out);
+        }
+    }
+
     pub fn next_corner(&self, t: f64) -> f64 {
         self.groups
             .iter()

@@ -75,6 +75,8 @@ pub enum VarKind {
     Param,
     /// `.dc temp` axis (`temperature`).
     Temperature,
+    /// `.noise` gain trace (`gain`).
+    Gain,
 }
 
 impl VarKind {
@@ -90,6 +92,7 @@ impl VarKind {
             VarKind::SubcktCurrent => "subckt_current",
             VarKind::Param => "param",
             VarKind::Temperature => "temperature",
+            VarKind::Gain => "gain",
         }
     }
 
@@ -103,6 +106,7 @@ impl VarKind {
             "subckt_current" => VarKind::SubcktCurrent,
             "param" => VarKind::Param,
             "temperature" => VarKind::Temperature,
+            "gain" => VarKind::Gain,
             _ => VarKind::Other,
         }
     }

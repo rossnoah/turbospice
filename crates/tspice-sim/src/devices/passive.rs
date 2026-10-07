@@ -9,7 +9,8 @@ use tspice_wave::dataset::VarKind;
 use super::{DeviceGroup, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc, dev_display,
+    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams, States,
+    TruncCtx, UnknownAlloc, dev_display,
 };
 
 // ---------------------------------------------------------------- resistor
@@ -25,6 +26,7 @@ struct Resistor {
     temp: Option<f64>,
     m: f64,
     g: f64,
+    noiseless: bool,
     h: [usize; 4],
 }
 
@@ -47,6 +49,7 @@ impl ResistorGroup {
             temp: param(e, &["temp"]),
             m: param(e, &["m"]).unwrap_or(1.0),
             g: 0.0,
+            noiseless: super::has_flag(e, "noiseless"),
             h: [0; 4],
         };
         d.update(p.temp, p.tnom);
@@ -95,6 +98,23 @@ impl DeviceGroup for ResistorGroup {
     fn set_temp(&mut self, temp: f64, p: &SimParams) {
         for d in &mut self.devs {
             d.update(temp, p.tnom);
+        }
+    }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        for d in &self.devs {
+            if d.noiseless {
+                continue;
+            }
+            let kt = match d.temp {
+                Some(t) => super::junction::BOLTZ * (t + super::junction::CTOK),
+                None => c.kt(),
+            };
+            out.push(NoiseSrc {
+                dev: d.name.clone(),
+                part: "",
+                port: NoisePort::Current(d.a, d.b),
+                psd: 4.0 * kt * d.g.abs(),
+            });
         }
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {
@@ -282,6 +302,26 @@ impl DeviceGroup for CapacitorGroup {
             }
             if d.icbr != 0 {
                 c.add_re(d.hic[4], 1.0);
+            }
+        }
+    }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        for d in &self.devs {
+            if d.ai != d.a {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part: "",
+                    port: NoisePort::Current(d.a, d.ai),
+                    psd: c.thermal(1.0 / d.rser),
+                });
+            }
+            if d.gpar != 0.0 {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part: "",
+                    port: NoisePort::Current(d.a, d.b),
+                    psd: c.thermal(d.gpar),
+                });
             }
         }
     }

@@ -1,0 +1,13 @@
+* .noise: diode shot, flicker and Rs thermal noise
+* tspice: tier=tolerance
+V1 in 0 5 AC 1
+R1 in a 4.7k
+D1 a 0 DN
+R2 a out 1k
+C2 out 0 1n
+.model DN D(Is=1e-14 Rs=20 Kf=1e-14 Af=1.2)
+.noise V(out) V1 dec 10 1 100Meg
+.options numdgt=16 plotwinsize=0
+.meas NOISE n10 FIND V(onoise) AT 10
+.meas NOISE ntot INTEG V(onoise)
+.end

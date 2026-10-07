@@ -13,7 +13,8 @@ use tspice_wave::dataset::VarKind;
 use super::{DeviceGroup, has_flag, mp, mpa};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc, dev_display,
+    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams, States,
+    TruncCtx, UnknownAlloc, dev_display,
 };
 
 #[derive(Debug, Clone)]
@@ -267,6 +268,17 @@ impl DeviceGroup for SwitchGroup {
     fn load_ac(&mut self, c: &mut AcCtx) {
         for d in &self.devs {
             c.stamp_g(&d.h, d.di_dv);
+        }
+    }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        // thermal noise of the switch resistance (oracle, sim2/noise_passive)
+        for d in &self.devs {
+            out.push(NoiseSrc {
+                dev: d.name.clone(),
+                part: "",
+                port: NoisePort::Current(d.a, d.b),
+                psd: c.thermal(d.g),
+            });
         }
     }
     fn trunc(&self, c: &TruncCtx, x: &[f64], xp: &[f64]) -> f64 {

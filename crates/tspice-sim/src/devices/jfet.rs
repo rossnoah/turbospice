@@ -10,8 +10,8 @@ use super::junction::{self, depletion, fetlim, pnjlim};
 use super::{DeviceGroup, has_flag, mp, mpa, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, InitMode, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc,
-    dev_display,
+    AcCtx, InitMode, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams,
+    States, TruncCtx, UnknownAlloc, dev_display,
 };
 
 #[derive(Debug, Clone)]
@@ -36,6 +36,8 @@ struct JModel {
     vtotc: f64,
     betatce: f64,
     tnom: f64,
+    kf: f64,
+    af: f64,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -49,6 +51,9 @@ struct Op {
     rev: bool,
     id: f64,
     ig: f64,
+    /// gate junction currents incl. their gmin shunt (shot noise, oracle)
+    igs: f64,
+    igd: f64,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -207,6 +212,8 @@ impl JfetGroup {
             vtotc: mp(mm, "vtotc", 0.0),
             betatce: mp(mm, "betatce", 0.0),
             tnom: mp(mm, "tnom", p.tnom) + junction::CTOK,
+            kf: mp(mm, "kf", 0.0),
+            af: mp(mm, "af", 1.0),
         };
         let mut d = Jfet {
             name: e.name.clone(),
@@ -413,6 +420,8 @@ impl DeviceGroup for JfetGroup {
                 rev,
                 id: pol * cd,
                 ig: pol * cg,
+                igs: cgs_dc,
+                igd: cgd_dc,
             };
             let ceqgd = pol * (cgd - ggd * vgd);
             let ceqgs = pol * (cgs - ggs * vgs);
@@ -428,6 +437,28 @@ impl DeviceGroup for JfetGroup {
             let gdpr = if d.m.rd > 0.0 { d.area / d.m.rd } else { 0.0 };
             let gspr = if d.m.rs > 0.0 { d.area / d.m.rs } else { 0.0 };
             stamp_matrix(ck.mat, &d.h, gdpr, gspr, gm, gds, ggs, ggd, rev);
+        }
+    }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        // rd/rs thermal, channel 8kT*gm/3, flicker kf*|Id|^af/f, gate
+        // shot noise 2q|Ig|
+        for d in &self.devs {
+            let o = &d.op;
+            let mut push = |part: &'static str, a: usize, b: usize, psd: f64| {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part,
+                    port: NoisePort::Current(a, b),
+                    psd,
+                })
+            };
+            let g = |r: f64| if r > 0.0 { d.area / r } else { 0.0 };
+            push("rd", d.d, d.di, c.thermal(g(d.m.rd)));
+            push("rs", d.s, d.si, c.thermal(g(d.m.rs)));
+            push("sid", d.di, d.si, 8.0 / 3.0 * c.kt() * o.gm.abs());
+            push("fid", d.di, d.si, c.flicker(d.m.kf, d.m.af, o.id));
+            push("sig", d.g, d.si, c.shot(o.igs));
+            push("sig", d.g, d.di, c.shot(o.igd));
         }
     }
     fn load_ac(&mut self, ck: &mut AcCtx) {

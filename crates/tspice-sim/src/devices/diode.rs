@@ -10,8 +10,8 @@ use super::junction::{self, depletion, pnjlim};
 use super::{DeviceGroup, has_flag, mgiven, mp, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, InitMode, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc,
-    dev_display,
+    AcCtx, InitMode, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams,
+    States, TruncCtx, UnknownAlloc, dev_display,
 };
 
 #[derive(Debug, Clone)]
@@ -50,6 +50,8 @@ struct DiodeModelParams {
     trs2: f64,
     tbv1: f64,
     tbv2: f64,
+    kf: f64,
+    af: f64,
     ideal: Option<Ideal>,
 }
 
@@ -104,6 +106,8 @@ impl DiodeModelParams {
             trs2: mp(m, "trs2", 0.0),
             tbv1: mp(m, "tbv1", 0.0),
             tbv2: mp(m, "tbv2", 0.0),
+            kf: mp(m, "kf", 0.0),
+            af: mp(m, "af", 1.0),
             ideal,
         }
     }
@@ -410,6 +414,28 @@ impl DeviceGroup for DiodeGroup {
             if d.ai != d.a {
                 c.stamp_g(&d.hrs, d.grs);
             }
+        }
+    }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        // rs thermal, junction shot 2q|Id|, flicker kf*|Id|^af/f
+        for d in &self.devs {
+            let id = c.st.s[0][d.s + S_ID];
+            let mut push = |part: &'static str, a: usize, b: usize, psd: f64| {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part,
+                    port: NoisePort::Current(a, b),
+                    psd,
+                })
+            };
+            push(
+                "rs",
+                d.a,
+                d.ai,
+                if d.ai != d.a { c.thermal(d.grs) } else { 0.0 },
+            );
+            push("sid", d.ai, d.k, c.shot(id));
+            push("fid", d.ai, d.k, c.flicker(d.mp.kf, d.mp.af, id));
         }
     }
     fn trunc(&self, c: &TruncCtx, x: &[f64], xp: &[f64]) -> f64 {

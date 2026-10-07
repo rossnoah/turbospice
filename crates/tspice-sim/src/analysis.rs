@@ -39,7 +39,11 @@ pub fn run(ckt: &FlatCircuit, an: &Analysis, opts: &SimOptions) -> Result<Datase
             output,
             input_source,
         } => tf(ckt, &mut eng, output, input_source),
-        Analysis::Noise { .. } => Err(SimError::Unsupported(".noise".into())),
+        Analysis::Noise {
+            output,
+            input_source,
+            sweep,
+        } => noise(ckt, &mut eng, *output, input_source, sweep, opts),
     }
 }
 
@@ -552,6 +556,216 @@ fn ac(
         vec![Run {
             params: vec![],
             columns: Columns::Complex(cols),
+        }],
+        vec![op_meta(m)],
+    ))
+}
+
+// ------------------------------------------------------------------ .noise
+
+/// Small-signal noise analysis (SPICE2/3 method: every device noise
+/// generator is referred to the output through the adjoint network,
+/// `A^T y = e_out`, and summed in power).
+///
+/// Vectors, as LTspice names them (oracle OQ-A13): `gain` (|V(out)/input|),
+/// `v(<dev>)` per-device output noise density, `v(onoise)` and
+/// `v(inoise)` (or `i(inoise)` for a current-source input), all in
+/// V/sqrt(Hz) (A/sqrt(Hz)).
+fn noise(
+    ckt: &FlatCircuit,
+    eng: &mut Engine,
+    output: (u32, u32),
+    input: &str,
+    sweep: &Sweep,
+    opts: &SimOptions,
+) -> Result<Dataset, SimError> {
+    let m = solve_op(eng, true)?;
+    let freqs = sweep.points();
+    let (op, on) = (output.0 as usize, output.1 as usize);
+    let in_branch = eng.branch_of(input);
+    let in_nodes = find_isource_nodes(ckt, input);
+    if in_branch.is_none() && in_nodes.is_none() {
+        return Err(SimError::Setup(format!(
+            ".noise: unknown input source {input}"
+        )));
+    }
+    let nnz = eng.pattern.nnz();
+    let n = eng.n_unknowns();
+    let mut mat = vec![Complex64::new(0.0, 0.0); nnz + 1];
+    let mut rhs = vec![Complex64::new(0.0, 0.0); n];
+    let mut adj = vec![Complex64::new(0.0, 0.0); n];
+    let mut lu = LuSolver::<Complex64>::with_order(eng.pattern.clone(), eng.lu.order().to_vec());
+    lu.pivrel = eng.opts.pivrel;
+    lu.pivtol = 0.0;
+    // device order = netlist order
+    let order: std::collections::HashMap<String, usize> = ckt
+        .elements
+        .iter()
+        .enumerate()
+        .map(|(i, e)| {
+            (
+                ckt.display_names
+                    .get(&e.name)
+                    .cloned()
+                    .unwrap_or_else(|| e.name.clone()),
+                i,
+            )
+        })
+        .collect();
+    // contributions: (device, part) keys; part "" is the device total
+    let mut keys: Vec<(String, &'static str)> = Vec::new();
+    let mut gain_col = Vec::with_capacity(freqs.len());
+    let mut key_cols: Vec<Vec<f64>> = Vec::new();
+    let mut onoise_col = Vec::with_capacity(freqs.len());
+    let mut srcs = Vec::new();
+    let mut acc: Vec<f64> = Vec::new();
+    for (k, &f) in freqs.iter().enumerate() {
+        if opts.cancelled() {
+            return Err(SimError::Cancelled);
+        }
+        let omega = 2.0 * std::f64::consts::PI * f;
+        eng.load_ac(omega, &mut mat, &mut rhs);
+        lu.factor_auto(&mat[1..]).map_err(|e| match e {
+            tspice_sparse::LuError::Singular { col } => SimError::Singular {
+                node: eng.singular_name(col + 1),
+            },
+            other => SimError::NoConvergence {
+                analysis: "noise".into(),
+                detail: other.to_string(),
+            },
+        })?;
+        // gain: unit excitation of the input source only
+        rhs.iter_mut().for_each(|v| *v = Complex64::new(0.0, 0.0));
+        if let Some(br) = in_branch {
+            rhs[br] = Complex64::new(1.0, 0.0);
+        } else if let Some((a, b)) = in_nodes {
+            rhs[a] -= 1.0;
+            rhs[b] += 1.0;
+        }
+        rhs[0] = Complex64::new(0.0, 0.0);
+        lu.solve(&mut rhs[1..]);
+        let gain = (rhs[op] - rhs[on]).norm();
+        // adjoint: y = A^-T (e_out - e_ref)
+        adj.iter_mut().for_each(|v| *v = Complex64::new(0.0, 0.0));
+        adj[op] += 1.0;
+        adj[on] -= 1.0;
+        adj[0] = Complex64::new(0.0, 0.0);
+        lu.solve_transpose(&mut adj[1..]);
+        adj[0] = Complex64::new(0.0, 0.0);
+        srcs.clear();
+        eng.noise_sources(f, &mut srcs);
+        acc.iter_mut().for_each(|v| *v = 0.0);
+        let mut total = 0.0;
+        for s in &srcs {
+            let z = match s.port {
+                crate::ctx::NoisePort::Current(a, b) => (adj[b] - adj[a]).norm_sqr(),
+                crate::ctx::NoisePort::Branch(br) => adj[br].norm_sqr(),
+            };
+            let p = z * s.psd;
+            total += p;
+            let mut add = |part: &'static str| {
+                let idx = match keys.iter().position(|(d, q)| *d == s.dev && *q == part) {
+                    Some(i) => i,
+                    None => {
+                        keys.push((s.dev.clone(), part));
+                        acc.push(0.0);
+                        key_cols.push(vec![0.0; k]);
+                        keys.len() - 1
+                    }
+                };
+                acc[idx] += p;
+            };
+            if !s.part.is_empty() {
+                add(s.part);
+            }
+            add("");
+        }
+        for (i, v) in acc.iter().enumerate() {
+            key_cols[i].push(v.sqrt());
+        }
+        gain_col.push(gain);
+        onoise_col.push(total.sqrt());
+        opts.report((k + 1) as f64 / freqs.len() as f64, f);
+    }
+    // LTspice order (oracle, sim2/noise_mix): by device type Q, M, C, D, J,
+    // R, S, then netlist order; a semiconductor's mechanisms precede its
+    // total.
+    let rank = |dev: &str| -> usize {
+        let leaf = dev.rsplit(':').next().unwrap_or(dev);
+        match leaf.chars().next().map(|c| c.to_ascii_lowercase()) {
+            Some('q') => 0,
+            Some('m') => 1,
+            Some('c') => 2,
+            Some('d') => 3,
+            Some('j') => 4,
+            Some('r') => 5,
+            Some('s') => 6,
+            Some('w') => 7,
+            _ => 8,
+        }
+    };
+    let mut idx: Vec<usize> = (0..keys.len()).collect();
+    // stable sort keeps the mechanisms in emission order
+    idx.sort_by_key(|&i| {
+        let (d, part) = &keys[i];
+        (
+            rank(d),
+            order.get(d).copied().unwrap_or(usize::MAX),
+            part.is_empty(),
+        )
+    });
+    let mut vars = vec![
+        Variable {
+            name: "frequency".into(),
+            kind: VarKind::Frequency,
+        },
+        Variable {
+            name: "gain".into(),
+            kind: VarKind::Gain,
+        },
+    ];
+    let mut cols = vec![freqs.clone(), gain_col.clone()];
+    for &i in &idx {
+        let (d, part) = &keys[i];
+        vars.push(Variable {
+            name: if part.is_empty() {
+                format!("v({d})")
+            } else {
+                format!("v({d}.{part})")
+            },
+            kind: VarKind::Voltage,
+        });
+        cols.push(std::mem::take(&mut key_cols[i]));
+    }
+    vars.push(Variable {
+        name: "v(onoise)".into(),
+        kind: VarKind::Voltage,
+    });
+    let inoise: Vec<f64> = onoise_col
+        .iter()
+        .zip(&gain_col)
+        .map(|(o, g)| if *g > 0.0 { o / g } else { f64::INFINITY })
+        .collect();
+    cols.push(onoise_col);
+    if in_branch.is_some() {
+        vars.push(Variable {
+            name: "v(inoise)".into(),
+            kind: VarKind::Voltage,
+        });
+    } else {
+        vars.push(Variable {
+            name: "i(inoise)".into(),
+            kind: VarKind::Current,
+        });
+    }
+    cols.push(inoise);
+    Ok(dataset(
+        ckt,
+        AnalysisKind::Noise,
+        vars,
+        vec![Run {
+            params: vec![],
+            columns: Columns::Real(cols),
         }],
         vec![op_meta(m)],
     ))
