@@ -28,6 +28,9 @@ pub mod adev;
 pub mod ammeter;
 pub mod behavioral;
 pub mod bjt;
+pub mod bsim3;
+pub mod bsim4;
+pub mod bsim_common;
 pub mod controlled;
 pub mod diode;
 pub mod fra;
@@ -35,13 +38,16 @@ pub mod ichold;
 pub mod jfet;
 pub mod junction;
 pub mod laplace;
-pub mod mos1;
+pub mod mos;
+pub mod mos_charge;
+pub mod mos_eq;
 pub mod nonlinear_lc;
 pub mod passive;
 pub mod sources;
 pub mod switch;
 pub mod tline;
 pub mod vdmos;
+mod vdmos_subthres_table;
 
 /// One batch of devices of the same kind.
 pub trait DeviceGroup: Send {
@@ -192,7 +198,7 @@ const ALIASES: &[&[&str]] = &[
     &["ksubthres", "subthres"],
 ];
 
-fn lookup(m: &tspice_netlist::circuit::Model, key: &str) -> Option<f64> {
+pub(crate) fn lookup(m: &tspice_netlist::circuit::Model, key: &str) -> Option<f64> {
     if let Some(v) = m.params.get(key) {
         return Some(*v);
     }

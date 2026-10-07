@@ -1,0 +1,13 @@
+* VDMOS breakdown far beyond Bv: linear continuation at 1e12 A/V
+* tspice: tier=tolerance
+Vd d 0 31
+Vg g 0 0
+M1 d g 0 A
+M2 d g 0 B
+M3 d g 0 C
+.model A VDMOS(Vto=2 Kp=1 Bv=30 Ibv=1e-10 Is=1e-14)
+.model B VDMOS(Vto=2 Kp=1 Bv=30 Ibv=1e-6 Nbv=2 Is=1e-14)
+.model C VDMOS(Vto=2 Kp=1 Is=1e-14)
+.dc Vd 30.9 33 0.01
+.options numdgt=16 plotwinsize=0
+.end

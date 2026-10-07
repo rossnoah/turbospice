@@ -15,7 +15,7 @@ use tspice_netlist::circuit::{Element, Model};
 use tspice_wave::dataset::VarKind;
 
 use super::junction::{self, depletion, fetlim, limvds, pnjlim};
-use super::{DeviceGroup, has_flag, mflag, mgiven, mp, param};
+use super::{DeviceGroup, has_flag, mflag, mp, param};
 use crate::SimError;
 use crate::ctx::{
     AcCtx, InitMode, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams,
@@ -28,13 +28,20 @@ struct VModel {
     vto: f64,
     kp: f64,
     lambda: f64,
+    theta: f64,
     mtriode: f64,
     ksub: f64,
+    /// LTspice's undocumented `subthres` (mapped to a Ksubthres per device).
+    subthres: f64,
+    tksub1: f64,
+    tksub2: f64,
     rd: f64,
     rs: f64,
     rg: f64,
     rds: f64,
     rb: f64,
+    /// Linear/quadratic tempcos of Rd, Rs, Rg, Rb.
+    tr: [[f64; 2]; 4],
     cgs: f64,
     cgdmin: f64,
     cgdmax: f64,
@@ -53,7 +60,11 @@ struct VModel {
     xti: f64,
     bex: f64,
     vtotc: Option<f64>,
+    phi: f64,
     oneway: bool,
+    /// Noise model selector (LTspice `nlev`, default 2) and `gdsnoi`.
+    nlev: f64,
+    gdsnoi: f64,
     tnom: f64,
     kf: f64,
     af: f64,
@@ -109,12 +120,23 @@ struct Vdmos {
     /// body-diode anode internal node (after Rb)
     ba: usize,
     mult: f64,
+    /// W/L (without the multiplier m).
+    wl: f64,
+    /// W*L and L of the flicker-noise formulas.
+    noise_wl: f64,
+    noise_l: f64,
+    /// The instance multiplier m.
+    mult_m: f64,
+    /// Rd, Rs, Rg, Rb at the device temperature.
+    rt: [f64; 4],
     temp: Option<f64>,
     off: bool,
     m: VModel,
     vt: f64,
     beta: f64,
     vto: f64,
+    /// Ksubthres at the device temperature.
+    ksub: f64,
     t_is: f64,
     vj: f64,
     cj: f64,
@@ -155,6 +177,47 @@ fn cgd_shape(v: f64, a: f64) -> (f64, f64) {
     }
 }
 
+/// LTspice limits the conductance of the body diode's exponentials to
+/// 1e12 S and continues them linearly (oracle: breakdown current grows by
+/// 1e12 A/V once Ibv*exp(..)/(Nbv*Vt) reaches 1e12).
+const GMAX_DIODE: f64 = 1e12;
+
+/// `is*exp(v/vte)` and its derivative, linear beyond conductance GMAX_DIODE.
+fn lim_exp(v: f64, is: f64, vte: f64) -> (f64, f64) {
+    if is <= 0.0 {
+        return (0.0, 0.0);
+    }
+    let v0 = vte * (GMAX_DIODE * vte / is).ln();
+    if v <= v0 {
+        let e = is * (v / vte).exp();
+        (e, e / vte)
+    } else {
+        (GMAX_DIODE * vte + GMAX_DIODE * (v - v0), GMAX_DIODE)
+    }
+}
+
+/// Ksubthres for `subthres/(beta (1 + lambda/mtriode))` (oracle table,
+/// log-log interpolation; LTspice clamps the argument to [3.9e-4, 0.5] and
+/// disables the subthreshold model below 3.75e-6).
+fn subthres_k(x: f64) -> f64 {
+    use super::vdmos_subthres_table::SUBTHRES_K as T;
+    if x.is_nan() || x < 3.75e-6 {
+        return 0.0;
+    }
+    if x < T[0].0 {
+        return 0.027_220_661_5;
+    }
+    let last = T[T.len() - 1];
+    if x >= last.0 {
+        return last.1;
+    }
+    let i = T.partition_point(|p| p.0 <= x).max(1);
+    let (x0, k0) = T[i - 1];
+    let (x1, k1) = T[i];
+    let f = (x / x0).ln() / (x1 / x0).ln();
+    (k0.ln() + f * (k1 / k0).ln()).exp()
+}
+
 impl Vdmos {
     fn update_temp(&mut self, global: f64) {
         let t = self.temp.unwrap_or(global) + junction::CTOK;
@@ -163,7 +226,41 @@ impl Vdmos {
         self.vt = junction::vt(t);
         let ratio = t / tnom;
         self.beta = m.kp * ratio.powf(m.bex) * self.mult;
-        self.vto = m.vto + m.vtotc.unwrap_or(0.0) * (t - tnom);
+        let dt = t - tnom;
+        let r0 = [m.rd, m.rs, m.rg, m.rb];
+        for (i, r) in r0.iter().enumerate() {
+            let [a, b] = m.tr[i];
+            self.rt[i] = r * (1.0 + a * dt + b * dt * dt);
+        }
+        let ksub = if m.ksub > 0.0 {
+            m.ksub
+        } else if m.subthres > 0.0 {
+            // `subthres` is a current: LTspice converts it to a Ksubthres
+            // through the device's square-law current at Vds = 1/mtriode
+            let beta = m.kp * ratio.powf(m.bex) * self.wl;
+            subthres_k(m.subthres / (beta * (1.0 + m.lambda / m.mtriode)))
+        } else {
+            0.0
+        };
+        self.ksub = ksub * (1.0 + m.tksub1 * dt + m.tksub2 * dt * dt);
+        // Vto is given in the device's own polarity (a P-channel has a
+        // negative Vto; oracle); self.vto is in the normalized frame
+        let vto_t = match m.vtotc {
+            Some(tc) => m.vto + tc * (t - tnom),
+            None if (t - tnom).abs() < 1e-12 => m.vto,
+            // first principles (SPICE3 MOS1 temperature dependence with
+            // gamma = 0): band gap and surface potential shifts
+            None => {
+                let fact1 = tnom / junction::REFTEMP;
+                let fact2 = t / junction::REFTEMP;
+                let phio = (m.phi - super::mos::pbfact(tnom)) / fact1;
+                let phi_t = fact2 * phio + super::mos::pbfact(t);
+                m.vto
+                    + 0.5 * (junction::egfet(tnom) - junction::egfet(t))
+                    + m.pol * 0.5 * (phi_t - m.phi)
+            }
+        };
+        self.vto = m.pol * vto_t;
         self.t_is = junction::is_temp(m.is, m.eg, m.xti, m.n, tnom, t) * self.mult;
         let (vj, cj) = junction::junction_temp(m.vj, m.cjo, m.m, tnom, t);
         self.vj = vj;
@@ -176,11 +273,12 @@ impl Vdmos {
         let m = &self.m;
         let mut vgst = vgs - self.vto;
         let mut dvgst = 1.0;
-        if m.ksub > 0.0 {
-            let x = vgst / m.ksub;
+        let ksub = self.ksub;
+        if ksub > 0.0 {
+            let x = vgst / ksub;
             if x < 40.0 {
                 let e = x.exp();
-                vgst = m.ksub * e.ln_1p();
+                vgst = ksub * e.ln_1p();
                 dvgst = e / (1.0 + e);
             }
         } else if vgst <= 0.0 {
@@ -190,7 +288,7 @@ impl Vdmos {
         let lam = m.lambda;
         let b = self.beta;
         let clm = 1.0 + lam * vds;
-        if vds * mt >= vgst {
+        let (i, gm, gds) = if vds * mt >= vgst {
             // saturation
             let i0 = 0.5 * b * vgst * vgst;
             (i0 * clm, b * vgst * clm * dvgst, i0 * lam)
@@ -199,20 +297,39 @@ impl Vdmos {
             let gm0 = b * vds * mt;
             let gds0 = b * mt * (vgst - mt * vds);
             (i0 * clm, gm0 * clm * dvgst, gds0 * clm + i0 * lam)
+        };
+        if m.theta != 0.0 {
+            // mobility degradation 1/(1 + Theta*Vgst) (oracle)
+            let f = 1.0 / (1.0 + m.theta * vgst);
+            (i * f, (gm - i * f * m.theta * dvgst) * f, gds * f)
+        } else {
+            (i, gm, gds)
+        }
+    }
+
+    /// Effective gate overdrive (with the subthreshold smoothing).
+    fn vgst_eff(&self, vgs: f64) -> f64 {
+        let vgst = vgs - self.vto;
+        let k = self.ksub;
+        if k > 0.0 {
+            let x = vgst / k;
+            if x < 40.0 { k * x.exp().ln_1p() } else { vgst }
+        } else {
+            vgst.max(0.0)
         }
     }
 
     fn diode(&self, v: f64, gmin: f64) -> (f64, f64) {
         let m = &self.m;
         let vte = m.n * self.vt;
-        let e = (v / vte).min(700.0).exp();
-        let mut i = self.t_is * (e - 1.0) + gmin * v;
-        let mut g = self.t_is * e / vte + gmin;
+        let (ef, gf) = lim_exp(v, self.t_is, vte);
+        let mut i = ef - self.t_is + gmin * v;
+        let mut g = gf + gmin;
         if m.bv.is_finite() {
             let vtb = m.nbv * self.vt;
-            let eb = (-(m.bv + v) / vtb).min(700.0).exp();
-            i -= m.ibv * self.mult * eb;
-            g += m.ibv * self.mult * eb / vtb;
+            let (eb, gb) = lim_exp(-(m.bv + v), m.ibv * self.mult, vtb);
+            i -= eb;
+            g += gb;
         }
         (i, g)
     }
@@ -243,17 +360,28 @@ impl VdmosGroup {
             vto: mp(mm, "vto", 0.0),
             kp: mp(mm, "kp", 1.0),
             lambda: mp(mm, "lambda", 0.0),
+            theta: mp(mm, "theta", 0.0),
             mtriode: mp(mm, "mtriode", 1.0),
-            ksub: if mgiven(mm, "ksubthres") {
-                mp(mm, "ksubthres", 0.0)
-            } else {
-                mp(mm, "subthres", 0.0)
-            },
+            // `ksubthres` and `subthres` are different parameters (oracle)
+            ksub: mm
+                .and_then(|m| m.params.get("ksubthres").copied())
+                .unwrap_or(0.0),
+            subthres: mm
+                .and_then(|m| m.params.get("subthres").copied())
+                .unwrap_or(0.0),
+            tksub1: mp(mm, "tksubthres1", 0.0),
+            tksub2: mp(mm, "tksubthres2", 0.0),
             rd: mp(mm, "rd", 0.0),
             rs: mp(mm, "rs", 0.0),
             rg: mp(mm, "rg", 0.0),
             rds: mp(mm, "rds", f64::INFINITY),
             rb: mp(mm, "rb", 0.0),
+            tr: [
+                [mp(mm, "trd1", 0.0), mp(mm, "trd2", 0.0)],
+                [mp(mm, "trs1", 0.0), mp(mm, "trs2", 0.0)],
+                [mp(mm, "trg1", 0.0), mp(mm, "trg2", 0.0)],
+                [mp(mm, "trb1", 0.0), mp(mm, "trb2", 0.0)],
+            ],
             cgs: mp(mm, "cgs", 0.0),
             cgdmin: mp(mm, "cgdmin", 0.0),
             cgdmax: mp(mm, "cgdmax", 0.0),
@@ -272,14 +400,28 @@ impl VdmosGroup {
             xti: mp(mm, "xti", 3.0),
             bex: mp(mm, "bex", -1.5),
             vtotc: mm.and_then(|m| m.params.get("vtotc").copied()),
+            phi: mp(mm, "phi", 0.6),
             oneway: mflag(mm, "oneway"),
+            nlev: mp(mm, "nlev", 2.0),
+            gdsnoi: mp(mm, "gdsnoi", 1.0),
             tnom: mp(mm, "tnom", p.tnom) + junction::CTOK,
             kf: mp(mm, "kf", 0.0),
             af: mp(mm, "af", 1.0),
         };
-        let l = param(e, &["l"]).unwrap_or_else(|| mp(mm, "l", 1.0));
-        let w = param(e, &["w"]).unwrap_or_else(|| mp(mm, "w", 1.0));
-        let mult = param(e, &["m"]).unwrap_or(1.0) * w / l;
+        // L and W default to 1 (Kp used directly), but once the instance
+        // gives one of them the other takes the .options defl/defw default
+        // (oracle: `W=4` alone scales Kp by 4/100u)
+        let (il, iw) = (param(e, &["l"]), param(e, &["w"]));
+        let (l, w) = if il.is_none() && iw.is_none() {
+            (mp(mm, "l", 1.0), mp(mm, "w", 1.0))
+        } else {
+            (
+                il.unwrap_or_else(|| mp(mm, "l", p.defl)),
+                iw.unwrap_or_else(|| mp(mm, "w", p.defw)),
+            )
+        };
+        let wl = w / l;
+        let mult = param(e, &["m"]).unwrap_or(1.0) * wl;
         let mut d = Vdmos {
             name: e.name.clone(),
             d: e.nodes[0] as usize,
@@ -290,12 +432,19 @@ impl VdmosGroup {
             gi: e.nodes[1] as usize,
             ba: e.nodes[2] as usize,
             mult,
+            wl,
+            noise_wl: iw.unwrap_or_else(|| mp(mm, "w", p.defw))
+                * il.unwrap_or_else(|| mp(mm, "l", p.defl)),
+            noise_l: il.unwrap_or_else(|| mp(mm, "l", p.defl)),
+            mult_m: param(e, &["m"]).unwrap_or(1.0),
+            rt: [0.0; 4],
             temp: param(e, &["temp"]),
             off: has_flag(e, "off"),
             m: vm,
             vt: 0.0,
             beta: 0.0,
             vto: 0.0,
+            ksub: 0.0,
             t_is: 0.0,
             vj: 0.0,
             cj: 0.0,
@@ -532,25 +681,31 @@ impl DeviceGroup for VdmosGroup {
                 }
             };
             if d.di != d.d {
-                ck.stamp_g(&h.rd, gs(d.m.rd) * d.mult);
+                ck.stamp_g(&h.rd, gs(d.rt[0]) * d.mult);
             }
             if d.si != d.s {
-                ck.stamp_g(&h.rs, gs(d.m.rs) * d.mult);
+                ck.stamp_g(&h.rs, gs(d.rt[1]) * d.mult);
             }
             if d.gi != d.g {
-                ck.stamp_g(&h.rg, gs(d.m.rg));
+                ck.stamp_g(&h.rg, gs(d.rt[2]));
             }
             if d.ba != d.s {
-                ck.stamp_g(&h.rb, gs(d.m.rb) * d.mult);
+                ck.stamp_g(&h.rb, gs(d.rt[3]) * d.mult);
             }
             if d.m.rds.is_finite() {
                 ck.stamp_g(&h.rds, gs(d.m.rds) * d.mult);
             }
+            // LTspice shunts drain-source with gmin; the shunt current is
+            // not part of the reported Id/Is (oracle: an off device at
+            // Vds = 5 V draws gmin*5 V more from the supply than Id)
+            ck.stamp_g(&h.rds, gmin);
         }
     }
     fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
         // rd/rs/rg/rb thermal (rds folded into rd), channel 8kT*gm/3,
-        // flicker kf*|Id|^af/f
+        // flicker kf*gm^2/(f^af*Cox'*W*L) with the default oxide
+        // (Tox = 100nm) and the instance W, L (defw/defl when not given;
+        // oracle)
         let gs = |r: f64| {
             if r > 0.0 && r.is_finite() {
                 1.0 / r
@@ -569,15 +724,47 @@ impl DeviceGroup for VdmosGroup {
                 })
             };
             let th = |on: bool, g: f64| if on { c.thermal(g) } else { 0.0 };
-            push("rd", d.d, d.di, th(d.di != d.d, gs(d.m.rd) * d.mult));
+            push("rd", d.d, d.di, th(d.di != d.d, gs(d.rt[0]) * d.mult));
             if d.m.rds.is_finite() {
                 push("rd", d.d, d.s, c.thermal(gs(d.m.rds) * d.mult));
             }
-            push("rs", d.s, d.si, th(d.si != d.s, gs(d.m.rs) * d.mult));
-            push("rg", d.g, d.gi, th(d.gi != d.g, gs(d.m.rg)));
-            push("rb", d.s, d.ba, th(d.ba != d.s, gs(d.m.rb) * d.mult));
-            push("sid", d.di, d.si, 8.0 / 3.0 * c.kt() * o.gm.abs());
-            push("fid", d.di, d.si, c.flicker(d.m.kf, d.m.af, o.id));
+            push("rs", d.s, d.si, th(d.si != d.s, gs(d.rt[1]) * d.mult));
+            push("rg", d.g, d.gi, th(d.gi != d.g, gs(d.rt[2])));
+            push("rb", d.s, d.ba, th(d.ba != d.s, gs(d.rt[3]) * d.mult));
+            // operating point in the normal-mode frame
+            let s0 = &c.st.s[0];
+            let (mut vgs, mut vds) = (s0[d.st + VGS], s0[d.st + VDS]);
+            if vds < 0.0 {
+                vgs -= vds;
+                vds = -vds;
+            }
+            let sid = if d.m.nlev == 3.0 {
+                // HSPICE-style NLEV=3 channel noise (oracle):
+                // 8kT/3 * beta*Vgst * (1+a+a^2)/(1+a) * Gdsnoi,
+                // a = 1 - Vds/Vgst in the linear region
+                let vgst = d.vgst_eff(vgs);
+                let a = if vgst > 0.0 && vds < vgst {
+                    1.0 - vds / vgst
+                } else {
+                    0.0
+                };
+                8.0 / 3.0 * c.kt() * d.beta * vgst * (1.0 + a + a * a) / (1.0 + a) * d.m.gdsnoi
+            } else {
+                8.0 / 3.0 * c.kt() * o.gm.abs()
+            };
+            push("sid", d.di, d.si, sid);
+            let cox_a = junction::EPS_OX / 1e-7;
+            let fl = if c.freq <= 0.0 || d.m.kf == 0.0 {
+                0.0
+            } else if d.m.nlev < 2.0 {
+                // SPICE2: Kf*Id^Af/(f*Cox'*L^2)
+                let (ich, _, _) = d.channel(vgs, vds);
+                d.mult_m * d.m.kf * (ich.abs() / d.mult_m).powf(d.m.af)
+                    / (c.freq * cox_a * d.noise_l * d.noise_l)
+            } else {
+                d.m.kf * o.gm * o.gm / (d.mult_m * cox_a * d.noise_wl * c.freq.powf(d.m.af))
+            };
+            push("fid", d.di, d.si, fl);
         }
     }
     fn load_ac(&mut self, ck: &mut AcCtx) {
@@ -620,16 +807,16 @@ impl DeviceGroup for VdmosGroup {
                 }
             };
             if d.di != d.d {
-                ck.stamp_g(&h.rd, gs(d.m.rd) * d.mult);
+                ck.stamp_g(&h.rd, gs(d.rt[0]) * d.mult);
             }
             if d.si != d.s {
-                ck.stamp_g(&h.rs, gs(d.m.rs) * d.mult);
+                ck.stamp_g(&h.rs, gs(d.rt[1]) * d.mult);
             }
             if d.gi != d.g {
-                ck.stamp_g(&h.rg, gs(d.m.rg));
+                ck.stamp_g(&h.rg, gs(d.rt[2]));
             }
             if d.ba != d.s {
-                ck.stamp_g(&h.rb, gs(d.m.rb) * d.mult);
+                ck.stamp_g(&h.rb, gs(d.rt[3]) * d.mult);
             }
             if d.m.rds.is_finite() {
                 ck.stamp_g(&h.rds, gs(d.m.rds) * d.mult);
@@ -711,6 +898,29 @@ impl DeviceGroup for VdmosGroup {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn subthres_mapping() {
+        // oracle points (LTspice 26.1.1): Kp=1, Lambda=0
+        for (x, k) in [(0.01, 0.125734), (0.05, 0.254183), (0.2, 0.454866)] {
+            assert!((subthres_k(x) - k).abs() < 2e-6, "{x}: {}", subthres_k(x));
+        }
+        assert_eq!(subthres_k(1.0), subthres_k(0.5));
+        assert!((subthres_k(1e-4) - 0.0272206615).abs() < 1e-12);
+        assert_eq!(subthres_k(3e-6), 0.0);
+    }
+
+    #[test]
+    fn diode_conductance_limit() {
+        let vt = 0.025852;
+        let (i1, g1) = lim_exp(1.2, 1e-6, vt);
+        let (i2, g2) = lim_exp(1.3, 1e-6, vt);
+        assert_eq!(g1, GMAX_DIODE);
+        assert_eq!(g2, GMAX_DIODE);
+        assert!(((i2 - i1) - 0.1 * GMAX_DIODE).abs() < 1.0);
+        let (_, g) = lim_exp(0.5, 1e-10, vt);
+        assert!(g < GMAX_DIODE);
+    }
 
     #[test]
     fn cgd_shape_consistent() {

@@ -365,3 +365,128 @@ Probe circuits with each option set.
 | `noopiter` | `Direct Newton iteration for .op point skipped.` and `Starting Gmin stepping` precede the gmin-stepping line. |
 | Trivial OP | All sources zero: `.OP point found by inspection.` twice for .op/.tran/.ac/.fra (per step in stepped runs), once for a .dc. A stepped .dc lists its `.step` lines after that, without blank lines. |
 | Accepted, no visible effect | Every option in crates/tspice-netlist/params.json parses (each one confirmed by an oracle run); `loginternals`/`logtiming` add LTspice's internal statistics block (not reproduced). |
+## MOSFET levels 1, 2, 3, 6 (MOSFET workstream, oracle runs)
+
+Circuits: `conformance/circuits/mos/` (`l23_dc`, `l6_dc`, `mos_temp`, `l1_charge_ac`,
+`charge_ac`, `charge_tran`). Capacitances were measured as small-signal matrices: one device
+copy per AC-driven terminal, `.ac list` at 1 MHz, `C_xt = -Im(I(V_xt))/ω`.
+
+**DC equations.** Levels 2 and 3 are the Berkeley SPICE3 `moseq2`/`moseq3` (Nsub/Tox/Tpg/Nss
+preprocessing, Xj, Ld, Nfs, Ucrit/Uexp, Delta, Neff, Vmax, Theta, Eta, Kappa) to 1e-9, with:
+- level 3 channel-length modulation as in current SPICE3 derivatives (`Kappa` in Emax; the
+  `vdsat/8` smoothing below saturation), but SPICE2's *derivative* expressions: gds starts from
+  the linear-region form in every region, gmbs has no Theta term, dfdrain/dVds always includes
+  `-fd²/vdsc`. The AC conductances match only this way (they are not the exact derivatives of
+  the current: `NMOS(Level=3 Vto=.7 Tox=20n Nsub=1e16 Uo=600 Theta=.1 Vmax=1e5)` L=2u W=10u at
+  Vgs=Vds=5: Id 1.91046e-3, gm 5.4585e-4, gds 1.8875e-4 (numerical dId/dVd: 5.05e-5));
+- level 3 at Vds=0 in weak inversion: gds = β·(Vgsx−Vth) without SPICE's exp factor;
+- level 2: when the Grove-Frohman Vdsat is clamped at 0 the derivatives are 0 too.
+- `Wd` narrows the channel of levels 1, 2 and 3 (W−2·Wd); `Rds` sits between the internal
+  drain and source (in series with Rd and Rs): with Rds=10k Rd=100 Rs=50 the off current at
+  3 V is 3/10150.
+- Level 6 is SPICE3 MOS6 except: `Sigma` has no effect; the bulk junctions use SPICE2's
+  linearized reverse branch (I = Is/Vt·V for V ≤ 0) and their gmin shunts are not counted in
+  Id/Ib; no gmin across drain-source; `Is(M)` is reported as −Id−Ig−Ib + 2·I(bulk-source
+  junction) (sign error) and Id excludes the gate-capacitance current.
+- Levels 1–3 add gmin drain-source in DC but not in the small-signal (AC) gds.
+- **Temperature:** SPICE3 `mos{1,2,3}temp` (KP/T^1.5, phi(T), vbi(T) = vto − type·γ√φ +
+  ½(Eg(Tnom)−Eg(T)) + type·½(φ(T)−φ), Is/Js with exp(−Eg/vt+Eg1/vtnom), Cj/Pb as SPICE3)
+  matches NMOS and PMOS at −40/27/125 °C to 1e-8.
+
+**Charge model (levels 1, 2, 3; same for all three).** Present when Tox is given (levels 2/3:
+always, Tox defaults to 1e-7). Cox = Cox'·W·Leff·m (drawn W: `Wd` does not change it).
+With vfb = type·(type·vbi − φ) (the polarity is applied twice: for NMOS this is vbi − φ; a PMOS
+with Vto=−.7 γ=.4 φ=.65 has vfb = +0.2725 in n-normalized voltages), K1 = model parameter `K1`
+(default 0.25, independent of γ):
+- vgb ≤ vfb: Qg = Cox(vgb − vfb);
+- vgs ≤ vth = vfb + φ + K1√x, x = φ − min(vbs,0): Qg = Cox·K1·(√(K1²/4 + vgb − vfb) − K1/2),
+  Qb = −Qg;
+- inversion: A = 1 + K1/√x·(1/2 − 1/(3.488 + 1.6728·x)) (fit to 1e-6 over x = 0.01…99),
+  vdsat = (vgs−vth)/A; saturation: Qg = Cox(vgs − vfb − φ − vdsat/3), Qb = −Qg + ⅔Cox(vgs−vth),
+  Qd = 0; triode (BSIM capMod=0 0/100 form): T1 = 2vdsat−vds, T3 = vds²/(3T1),
+  Qg = Cox(vgs−vfb−φ−½(vds−T3)), Qd = ¼CoxA(2vds−T1−3T3), Qs = ¼CoxA(T3−T1−2vds).
+- In inversion the body bias is clamped at 0 but the vbs derivatives of the clamped point are
+  kept (the AC matrix at vbs>0 equals the one at vbs=0). `Xqc` is ignored.
+- The 16-element capacitance matrix matches to 1e-9 for NMOS/PMOS, levels 1–3.
+- Transient step control uses the gate and drain charges (and the junction charges), not the
+  bulk charge: the accepted time points of `charge_tran` match LTspice exactly.
+- **Noise (levels 1-3):** `nlev` defaults to 2: flicker Kf·gm²/(f^Af·Cox'·W·Leff); nlev 0/1:
+  SPICE2 Kf·Id^Af/(f·Cox'·Leff²); nlev 3: channel noise 8kT/3·β·Vgst·(1+a+a²)/(1+a)·Gdsnoi
+  (a = 1 − Vds/Vgst in the linear region) for levels 1 and 2, and no channel noise at all for
+  level 3. With `m=2` the densities are those of two parallel devices
+  (`conformance/circuits/mos/noise_nlev{0,3}`).
+- Level 6 uses Meyer capacitances in transient (C/Cox = 1, 2/3, … as SPICE3) but has **no
+  small-signal model at all**: every AC terminal current is 0.
+
+## BSIM3v3 and BSIM4 (levels 7/8/49, 14/54; MOSFET workstream, oracle runs)
+
+Circuits: `conformance/circuits/bsim3/`, `conformance/circuits/bsim4/`.
+
+- LTspice's levels 7, 8 and 49 are the Berkeley BSIM3v3.3.0 code and levels 14 and 54 the
+  Berkeley BSIM4.6.1 code: a translation of the reference sources (`third_party/bsim/`)
+  reproduces DC sweeps, temperature steps, binning, small-signal capacitance matrices,
+  transient and noise to 1e-12 (e.g. `.model N8 NMOS(Level=8)` L=1u W=10u, Vds=1.5:
+  Id = 3.1579282051098035e-4 at Vgs=3; `.model N14 NMOS(Level=14)` L=1u W=10u:
+  Id = 1.3282800094881774e-3 at Vgs=1). The defaults are Berkeley's, including L = W = 5u for an
+  instance without L/W (not `.options defl/defw`): `M1 d g 0 0 N8` at Vgs=Vds=1.5 gives
+  Id = 2.234743646e-10, the same as L=W=5u.
+- LTspice runs Berkeley's parameter checks: BSIM3 prints `Pd = 0 is less than W.`; BSIM4
+  fatal checks stop the run (`Fatal: Vsat at current temperature = ... is not positive.`,
+  e.g. `tempMod=1` with the default `At=3.3e4`).
+- BSIM3 accepts LTspice's `Rd`/`Rs` model parameters: they replace Rsh·NRD / Rsh·NRS
+  (`Rsh=10 Rd=5 Rs=5` gives 5 Ω each). HSPICE extensions `ACM`, `HDIF`, `TLEV`, `TLEVC`, `XL`,
+  `XW` are accepted and ignored ("Ignoring BSIM parameter XL" in the log).
+- BSIM3/BSIM4 add no gmin across drain-source; the junction gmin shunts are inside the
+  reported Id/Ib.
+- BSIM4 accepts only its own junction names (`Cjs/Cjd`, not BSIM3's `Cj/Cjsw`).
+- BSIM4 internal source/drain nodes for `tnoiMod=1` exist ("Source conductance reset to
+  1e3 mho" is printed even without series resistance).
+- Noise sources are named `v(M1.rd)`, `.rs`, `.id`, `.1overf` (BSIM3) and additionally
+  `.rg`, `.rbps`, `.rbpd`, `.rbpb`, `.rbsb`, `.rbdb`, `.igs`, `.igd`, `.igb` (BSIM4).
+- Reported currents of BSIM4 devices with internal gate/body networks (`rgate_rbody`):
+  DC currents are the true terminal currents. In transient, Ig of `rgateMod=3` leaves out
+  the overlap-charge current on the mid-gate node, Ib with `rbodyMod` leaves out the
+  junction-capacitance currents, and Is = -(Id+Ig+Ib). In `.ac`, Ig of a device with
+  `rgateMod` 1, 2 or 3 is reported with the opposite sign (= -(current into the gate)).
+- **NQS:** the transient NQS models are simulated (BSIM3 `nqsMod=1`, also accepted on the
+  model card; BSIM4 `trnqsMod=1`): output waveforms match the Berkeley charge-deficit model.
+  The reported terminal currents leave out the channel-charge path through the NQS node (they
+  are the quasi-static charge currents). Step control includes the NQS charge for BSIM4 but
+  not for BSIM3 (`conformance/bsim4/nqs_tran` time points). `acnqsMod` has no effect on
+  BSIM4 small-signal results (BSIM3: ~1e-6 differences only).
+- `.step param vd list ...` combined with `.ac list <one frequency>` produces a .raw whose
+  runs cannot be separated (single-point runs); use at least two frequencies.
+
+## VDMOS (MOSFET workstream, oracle runs; circuits in `conformance/circuits/vdmos/`)
+
+- **Vto(T)** without `vtotc` follows SPICE3 MOS1 with gamma = 0: Vto + ½(Eg(Tnom) − Eg(T))
+  + type·½(φ(T) − φ) (`Phi`, default 0.6, with SPICE's φ(T)); with `vtotc` it is
+  Vto + vtotc·(T − Tnom). Kp(T) = Kp·(T/Tnom)^Bex.
+- **P-channel:** Vto is given in the device's own polarity (`Vto=-2 pchan` turns on at
+  Vgs = −2; `Vto=2 pchan` conducts at Vgs = 0).
+- **Ksubthres** smooths the overdrive: Vgst_eff = k·ln(1 + exp(Vgst/k)), with
+  k(T) = Ksubthres·(1 + tksubthres1·ΔT + tksubthres2·ΔT²).
+- **`subthres`** (undocumented, used by bundled models) is a different parameter, a current:
+  LTspice converts it to a Ksubthres k = f(x), x = subthres/(Kp(T)·W/L·(1 + Lambda/mtriode))
+  (independent of Vto, Vds, temperature except through Kp(T), and of `m`). f is smooth with
+  k ≈ √(2x) for small x, f(0.01) = 0.125734, f(0.05) = 0.254183, f(0.2) = 0.454866; x is clamped
+  to [≈4.0e-4, 0.5] (k between 0.0272206615 and 0.6688948687) and the subthreshold model is off for
+  x < 3.75e-6. LTspice evidently solves for k iteratively (results carry ~1e-6 noise and a
+  staircase just above the lower clamp); tspice-sim interpolates a 401-point oracle table.
+- **Theta:** Id is divided by (1 + Theta·Vgst_eff) in both regions.
+- **Body diode:** conductance of its exponentials is limited to 1e12 S, beyond which the
+  current continues linearly (breakdown with Ibv=1e-10, Nbv=1, Bv=30 grows by 1e12 A/V above
+  ≈31.22 V). Resistor tempcos: R(T) = R·(1 + Tr1·ΔT + Tr2·ΔT²) for Rd, Rs, Rg, Rb.
+- **gmin** shunts drain-source but is not part of the reported Id/Is (an off device at
+  Vds = 5 V: Id = 6e-12, supply current 1.1e-11).
+- **Geometry:** with neither L nor W on the instance, W/L = 1 (Kp used directly); if the
+  instance gives one of them the other defaults to `.options defl/defw` (`W=4` alone multiplies
+  Kp by 4/100u). Binning selects with L = defl when L is not given.
+- **Thermal parameters** (`Rthetaja`, `Cheatsink`, `R1..R6`, `C1..C6`, `Tambient`) and
+  `iexponent`/`imult` are accepted but have no effect on a 3-terminal VDMOS (a 4th node must
+  equal the source, a 5th is an error).
+- **Noise** (`v(M1.rd)`, `.rs`, `.rg`, `.rb`, `.sid`, `.fid`): `nlev` defaults to 2:
+  flicker Kf·gm²/(f^Af·Cox'·W·L) with Cox' = εox/100nm and the instance W, L (defw/defl when
+  not given); nlev 0/1: Kf·Id^Af/(f·Cox'·L²); nlev 3: channel noise
+  8kT/3·β·Vgst·(1+a+a²)/(1+a)·Gdsnoi with a = 1 − Vds/Vgst in the linear region
+  (otherwise 8kT·gm/3).

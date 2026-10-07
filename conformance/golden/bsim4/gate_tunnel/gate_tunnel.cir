@@ -1,0 +1,20 @@
+* BSIM4: gate tunneling (igcMod/igbMod), GIDL/GISL, rdsMod=1 bias-dependent Rs/Rd, mobMod 2, tempMod 1
+* tspice: tier=tolerance
+Vg g 0 0
+Vd d 0 0.05
+Vb b 0 0
+M1 d g 0 b T1 L=60n W=1u
+M2 d g 0 b T2 L=60n W=1u
+M3 d g 0 b T3 L=0.1u W=2u
+.model T1 NMOS(Level=54 igcMod=1 igbMod=1 Toxe=1.4n Toxp=1.1n Toxm=1.4n Vth0=0.3 U0=0.025 Ndep=3e18
++ Aigc=1.36e-2 Bigc=1.71e-3 Cigc=0.075 Aigsd=1.36e-2 Bigsd=1.71e-3 Cigsd=0.075 Nigc=1 Poxedge=1 Pigcd=1
++ Aigbacc=0.012 Bigbacc=0.0028 Cigbacc=0.002 Nigbacc=1 Aigbinv=0.014 Bigbinv=0.004 Cigbinv=0.004 Eigbinv=1.1 Nigbinv=3
++ Toxref=1.4n Ntox=1 Dlcig=1e-8 Agidl=1e-9 Bgidl=1.5e9 Cgidl=0.1 Egidl=0.4)
+.model T2 NMOS(Level=54 rdsMod=1 mobMod=2 Toxe=1.4n Vth0=0.3 U0=0.025 Rdswmin=50 Rdw=100 Rdwmin=20 Rsw=100 Rswmin=20 Prwg=0.2 Prwb=0.1
++ Ua=1e-15 Ub=1e-19 Uc=0)
+.model T3 NMOS(Level=14 tempMod=1 Toxe=2n Vth0=0.35 U0=0.03 Kt1=-0.2 Ute=-1.4 Ua1=1e-3 Ub1=-1e-3 Uc1=0 At=1e-3 Prt=1e-3
++ Tnom=25 Igcmod=1 Igbmod=0)
+.dc Vg -1.2 1.5 0.02 Vd list 0.05 1.2
+.step temp list 27 100
+.options numdgt=16 plotwinsize=0
+.end

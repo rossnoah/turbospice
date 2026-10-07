@@ -1,0 +1,12 @@
+* VDMOS on-state with resistor tempcos (Trd/Trs/Trg/Trb), mtriode, lambda
+* tspice: tier=tolerance
+Vd d 0 0
+Vg g 0 5
+M1 d g 0 C
+M2 d g 0 D
+.model C VDMOS(Vto=2 Kp=1 Rd=0.2 Rs=0.1 Trd1=5m Trd2=1e-5 Trs1=3m Trs2=2e-5 Rb=0.2)
+.model D VDMOS(Vto=2 Kp=1 Rd=0.2 Rs=0.1 Rg=5 Trg1=1m Mtriode=1.5 Lambda=0.01 Is=1e-12 Rb=0.1 Trb1=4m)
+.dc Vd -2 5 0.1
+.step temp list -20 27 100
+.options numdgt=16 plotwinsize=0
+.end

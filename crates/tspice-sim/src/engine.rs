@@ -17,13 +17,15 @@ use crate::devices::adev::ADevGroup;
 use crate::devices::ammeter::AmmeterGroup;
 use crate::devices::behavioral::BehavioralGroup;
 use crate::devices::bjt::BjtGroup;
+use crate::devices::bsim3::Bsim3Group;
+use crate::devices::bsim4::Bsim4Group;
 use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
 use crate::devices::fra::FraGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::jfet::JfetGroup;
 use crate::devices::laplace::LaplaceGroup;
-use crate::devices::mos1::Mos1Group;
+use crate::devices::mos::MosGroup;
 use crate::devices::nonlinear_lc::{NlCapGroup, NlIndGroup};
 use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
 use crate::devices::sources::{ISourceGroup, VSourceGroup};
@@ -140,7 +142,9 @@ impl Engine {
         let mut sw = SwitchGroup::default();
         let mut bjt = BjtGroup::default();
         let mut jfet = JfetGroup::default();
-        let mut mos = Mos1Group::default();
+        let mut mos = MosGroup::default();
+        let mut bsim3 = Bsim3Group::default();
+        let mut bsim4 = Bsim4Group::default();
         let mut vdmos = VdmosGroup::default();
         let mut nlc = NlCapGroup::default();
         let mut lap = LaplaceGroup::default();
@@ -333,8 +337,15 @@ impl Engine {
                 ElementKind::Mosfet => {
                     need(3)?;
                     let m = model_of(e);
+                    let level = m
+                        .and_then(|m| m.params.get("level").copied())
+                        .unwrap_or(1.0);
                     if m.is_some_and(|m| m.kind.eq_ignore_ascii_case("vdmos")) {
                         vdmos.add(e, m, &p)?
+                    } else if [7.0, 8.0, 49.0].contains(&level) {
+                        bsim3.add(e, m, &p)?
+                    } else if [14.0, 54.0].contains(&level) {
+                        bsim4.add(e, m, &p)?
                     } else {
                         mos.add(e, m, &p)?
                     }
@@ -442,6 +453,8 @@ impl Engine {
         push!(bjt);
         push!(jfet);
         push!(mos);
+        push!(bsim3);
+        push!(bsim4);
         push!(vdmos);
         push!(nlc);
         push!(lap);

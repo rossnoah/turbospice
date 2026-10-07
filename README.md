@@ -46,4 +46,11 @@ claude mcp add tspice -- /path/to/turbo-spice/target/release/tspice mcp
 
 ## License
 
-MIT OR Apache-2.0
+MIT OR Apache-2.0, except the BSIM3/BSIM4 MOSFET models.
+
+## Acknowledgments
+
+The BSIM3 and BSIM4 MOSFET models are translations of the Berkeley reference
+implementations developed by the UC Berkeley BSIM Research Group (Copyright
+Regents of the University of California). They are used under the BSIM terms
+of use; see `third_party/bsim/README.md`.

@@ -1,0 +1,121 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_217_31278/ac_caps.cir
+Start Time: Wed Oct  7 15:41:15 2026
+Options:numdgt=16 plotwinsize=0
+
+.step vdx=0 vg=-0.8
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.4 vg=-0.8
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.5 vg=-0.8
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.8 vg=-0.8
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=1.6 vg=-0.8
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0 vg=-0.4
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.4 vg=-0.4
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.5 vg=-0.4
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.8 vg=-0.4
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=1.6 vg=-0.4
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0 vg=0
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.4 vg=0
+.OP point found by inspection.
+.OP point found by inspection.
+
+.step vdx=0.5 vg=0
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.8 vg=0
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=1.6 vg=0
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0 vg=0.4
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.4 vg=0.4
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.5 vg=0.4
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.8 vg=0.4
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=1.6 vg=0.4
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0 vg=0.8
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.4 vg=0.8
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.5 vg=0.8
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.8 vg=0.8
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=1.6 vg=0.8
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0 vg=1.2
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.4 vg=1.2
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.5 vg=1.2
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.8 vg=1.2
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=1.6 vg=1.2
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0 vg=1.6
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.4 vg=1.6
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.5 vg=1.6
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=0.8 vg=1.6
+Direct Newton iteration succeeded in finding operating point.
+
+.step vdx=1.6 vg=1.6
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.379 seconds.
+Total iterations: 5
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_217_31278/ac_caps.cir
+

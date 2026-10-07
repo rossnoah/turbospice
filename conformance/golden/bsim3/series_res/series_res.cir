@@ -1,0 +1,20 @@
+* BSIM3: LTspice Rd/Rs model resistances (replace Rsh*NRD/NRS); ignored HSPICE parameters (ACM, HDIF, TLEV, XL, XW)
+* tspice: tier=tolerance
+Vd d 0 1.5
+Vg g 0 1.2
+M1 d g 0 0 A L=1u W=10u
+M2 d g 0 0 B L=1u W=10u
+M3 d g 0 0 C L=1u W=10u AD=10p AS=10p
+M4 d g 0 0 D L=1u W=10u
+M5 d g 0 0 E L=1u W=10u
+M6 d g 0 0 F L=1u W=10u
+.model A NMOS(Level=49 tox=1e-8 vth0=0.5)
+.model B NMOS(Level=49 tox=1e-8 vth0=0.5 xl=-0.2u xw=0.5u)
+.model C NMOS(Level=49 tox=1e-8 vth0=0.5 acm=2 hdif=1u rsh=10 rd=5 rs=5 js=1e-3)
+.model D NMOS(Level=49 tox=1e-8 vth0=0.5 tlev=1 tlevc=1)
+.model E NMOS(Level=49 tox=1e-8 vth0=0.5 lmlt=0.9 wmlt=0.9)
+.model F NMOS(Level=49 tox=1e-8 vth0=0.5 rd=50 rs=50)
+.dc Vg 0 2 0.5
+.step temp list 27 100
+.options numdgt=16 plotwinsize=0 reltol=1e-6
+.end

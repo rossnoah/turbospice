@@ -1,0 +1,16 @@
+* BSIM3v3 transient: CMOS inverter chain with junction and gate charges
+* tspice: tier=tolerance
+Vdd vdd 0 1.8
+Vin in 0 PULSE(0 1.8 0.2n 50p 50p 1n 2.2n)
+MP1 o1 in vdd vdd P L=0.18u W=2u AD=1p AS=1p PD=3u PS=3u
+MN1 o1 in 0 0 N L=0.18u W=1u AD=0.5p AS=0.5p PD=2u PS=2u
+MP2 o2 o1 vdd vdd P L=0.18u W=4u AD=2p AS=2p PD=5u PS=5u
+MN2 o2 o1 0 0 N L=0.18u W=2u AD=1p AS=1p PD=3u PS=3u
+C2 o2 0 20f
+.model N NMOS(Level=8 Tox=4n Vth0=0.42 Nch=3.5e17 U0=350 Ua=-1e-9 Ub=2e-18 Vsat=1e5 Rdsw=200 Pclm=0.8
++ Cgso=3e-10 Cgdo=3e-10 Cj=1e-3 Cjsw=2e-10 Cjswg=3e-10 Mj=0.4 Mjsw=0.25 Pb=0.8 Lint=1e-8 Wint=5e-9)
+.model P PMOS(Level=8 Tox=4n Vth0=-0.45 Nch=4e17 U0=110 Ua=1e-9 Ub=1e-19 Vsat=8e4 Rdsw=500 Pclm=1
++ Cgso=3e-10 Cgdo=3e-10 Cj=1.1e-3 Cjsw=2.2e-10 Cjswg=3e-10 Mj=0.4 Mjsw=0.3 Pb=0.85)
+.tran 0 5n
+.options numdgt=16 plotwinsize=0
+.end

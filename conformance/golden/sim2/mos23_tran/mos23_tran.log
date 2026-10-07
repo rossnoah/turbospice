@@ -1,6 +1,6 @@
 LTspice 26.1.1 for MacOS
-Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_76045_7240/mos23_tran.cir
-Start Time: Wed Oct  7 05:44:57 2026
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_64076_14844/mos23_tran.cir
+Start Time: Wed Oct  7 11:37:59 2026
 Options:numdgt=16 plotwinsize=0
 solver = Normal
 Maximum thread count: 18
@@ -10,9 +10,9 @@ method = trap
 Model "n2": Oxide thickness thinner than recommended for a level 2 MOSFET.
 Instance "M1": Length shorter than recommended for a level 2 MOSFET.
 Direct Newton iteration succeeded in finding operating point.
-Total elapsed time: 0.080 seconds.
+Total elapsed time: 0.115 seconds.
 Total iterations: 2331
 
 Files loaded:
-/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_76045_7240/mos23_tran.cir
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_64076_14844/mos23_tran.cir
 

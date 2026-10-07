@@ -1,0 +1,12 @@
+* VDMOS model binning: selection with defl when L is not given
+* tspice: tier=tolerance
+Vd d 0 5
+Vg g 0 4
+M1 d g 0 vb
+M2 d g 0 vb L=0.3 W=0.3
+M3 d g 0 vb L=1.5 W=1.5
+.model vb.1 VDMOS(Lmin=0.5 Lmax=2 Wmin=0 Wmax=10 Vto=2 Kp=1)
+.model vb.2 VDMOS(Lmin=0 Lmax=0.5 Wmin=0 Wmax=10 Vto=2 Kp=2)
+.op
+.options numdgt=16 plotwinsize=0
+.end

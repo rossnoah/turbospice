@@ -1,0 +1,23 @@
+* BSIM4: gate and body resistance networks in .ac
+* tspice: tier=tolerance
+Vdd vdd 0 1.2
+Vin in 0 PULSE(0 1.2 0.1n 20p 20p 0.4n 1n) AC 1
+R1 vdd o1 2k
+M1 o1 in 0 0 G1 L=0.1u W=5u NF=2
+R2 vdd o2 2k
+M2 o2 in 0 0 G2 L=0.1u W=5u
+R3 vdd o3 2k
+M3 o3 in 0 0 G3 L=0.1u W=5u
+R4 vdd o4 2k
+M4 o4 in 0 0 B1 L=0.1u W=5u
+R5 vdd o5 2k
+M5 o5 in 0 0 B2 L=0.1u W=5u
+.model G1 NMOS(Level=54 rgateMod=1 Rshg=20 Xgw=1e-7 Ngcon=1 Xgl=1e-8 Toxe=2n Vth0=0.35 U0=0.03 Cgso=2e-10 Cgdo=2e-10)
+.model G2 NMOS(Level=54 rgateMod=2 Rshg=20 Xrcrg1=12 Xrcrg2=1 Toxe=2n Vth0=0.35 U0=0.03 Cgso=2e-10 Cgdo=2e-10)
+.model G3 NMOS(Level=54 rgateMod=3 Rshg=20 Xrcrg1=12 Xrcrg2=1 Toxe=2n Vth0=0.35 U0=0.03 Cgso=2e-10 Cgdo=2e-10)
+.model B1 NMOS(Level=54 rbodyMod=1 Rbpb=50 Rbpd=50 Rbps=50 Rbdb=50 Rbsb=50 Gbmin=1e-10 Toxe=2n Vth0=0.35 U0=0.03 Cjs=1e-3 Cjd=1e-3 Cjsws=1e-10 Cjswd=1e-10)
+.model B2 NMOS(Level=54 rbodyMod=2 Rbpb=50 Rbpd=50 Rbps=50 Rbdb=50 Rbsb=50 Rbps0=50 Rbpd0=50 Rbpbx0=100 Rbpby0=100
++ Rbsbx0=100 Rbsby0=100 Rbdbx0=100 Rbdby0=100 Toxe=2n Vth0=0.35 U0=0.03 Cjs=1e-3 Cjd=1e-3 Cjsws=1e-10 Cjswd=1e-10)
+.ac dec 5 1Meg 100G
+.options numdgt=16 plotwinsize=0
+.end

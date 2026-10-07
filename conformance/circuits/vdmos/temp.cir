@@ -1,0 +1,18 @@
+* VDMOS temperature: Vto from first principles (Phi) or Vtotc, Bex, Tksubthres1/2, subthres with Kp(T)
+* tspice: tier=tolerance
+Vg g 0 0
+Vd d 0 5
+M1 d g 0 A
+M2 d g 0 B
+M3 d g 0 C
+M4 d g 0 D
+M5 d g 0 E
+.model A VDMOS(Vto=2 Kp=1 Ksubthres=0.1)
+.model B VDMOS(Vto=2 Kp=1 Ksubthres=0.1 tksubthres1=5m tksubthres2=1e-4 Tnom=25)
+.model C VDMOS(Vto=2 Kp=1 Phi=0.7 Bex=-2 Tnom=40)
+.model D VDMOS(Vto=2 Kp=1 vtotc=-4m Bex=-1.2)
+.model E VDMOS(Vto=2 Kp=1 Lambda=0.05 mtriode=2 subthres=50m)
+.dc Vg 0 4 0.05
+.step temp list -40 27 100
+.options numdgt=16 plotwinsize=0
+.end

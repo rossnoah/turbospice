@@ -1,0 +1,16 @@
+* VDMOS oneway flag, Rds, body-diode temperature
+* tspice: tier=tolerance
+Vd d 0 0 AC 1
+Vg g 0 4
+M1 d g 0 A
+M2 d2 g 0 B
+Vd2 d2 0 -3 AC 1
+M3 d3 0 0 C
+Vd3 d3 0 5 AC 1
+.model A VDMOS(Vto=2 Kp=1 oneway Is=1e-12 Rb=0.5)
+.model B VDMOS(Vto=2 Kp=1 Is=1e-12 Rb=0.5 Rds=100)
+.model C VDMOS(Vto=2 Kp=1 Cjo=1n Vj=0.7 M=0.4 Fc=0.5 Is=1e-12 Cgdmin=10p Cgdmax=100p Cgs=50p)
+.dc Vd -1 3 0.05
+.step temp list -30 27 120
+.options numdgt=16 plotwinsize=0
+.end
