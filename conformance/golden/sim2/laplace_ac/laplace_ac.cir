@@ -1,0 +1,14 @@
+* Laplace E and G sources in .ac
+* tspice: tier=tolerance
+V1 in 0 0 AC 1
+E1 lp 0 in 0 Laplace=1/(1+s/6283.185)
+R1 lp 0 1k
+E2 bp 0 in 0 Laplace={1e4*s/(s**2 + 1e4*s + 4e10)}
+R2 bp 0 1k
+G1 0 g in 0 Laplace=1m*(1+s/1e5)/(1+s/1e3)
+R3 g 0 1k
+E3 d 0 in 0 Laplace=exp(-s*1u)
+R4 d 0 1k
+.ac dec 20 10 10Meg
+.options numdgt=16 plotwinsize=0
+.end

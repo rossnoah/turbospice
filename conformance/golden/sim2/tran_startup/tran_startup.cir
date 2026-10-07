@@ -1,0 +1,10 @@
+* .tran startup: sources ramp up over the first 20 us
+* tspice: tier=tolerance
+V1 in 0 5
+R1 in a 1k
+C1 a 0 10n
+I1 0 b 1m
+R2 b 0 2k
+.tran 0 100u startup
+.options numdgt=16 plotwinsize=0
+.end

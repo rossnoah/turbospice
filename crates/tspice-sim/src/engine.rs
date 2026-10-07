@@ -74,6 +74,8 @@ pub struct Engine {
     pub node_diag: Vec<usize>,
     pub method: Method,
     pub total_iters: u64,
+    /// Global factor on all independent sources (`.tran startup`).
+    pub src_scale: f64,
     pub uic_inductor_ics: Vec<(usize, f64)>,
 }
 
@@ -380,6 +382,7 @@ impl Engine {
             node_diag,
             method,
             total_iters: 0,
+            src_scale: 1.0,
             uic_inductor_ics,
         })
     }
@@ -428,7 +431,7 @@ impl Engine {
             integ: ctl.integ,
             time: ctl.time,
             init,
-            src_factor: ctl.src_factor,
+            src_factor: ctl.src_factor * self.src_scale,
             noncon: 0,
             use_ic: ctl.use_ic,
             uic: false,

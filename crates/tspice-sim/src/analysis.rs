@@ -21,6 +21,7 @@ pub fn run(ckt: &FlatCircuit, an: &Analysis, opts: &SimOptions) -> Result<Datase
             tstart,
             tmaxstep,
             uic,
+            startup,
             ..
         } => tran(
             ckt,
@@ -31,6 +32,7 @@ pub fn run(ckt: &FlatCircuit, an: &Analysis, opts: &SimOptions) -> Result<Datase
                 tstart,
                 tmaxstep,
                 uic,
+                startup,
             },
             opts,
         ),
@@ -114,6 +116,9 @@ fn op(ckt: &FlatCircuit, eng: &mut Engine) -> Result<Dataset, SimError> {
 /// Operating point dataset for the OP preceding another analysis (`.op.raw`).
 pub fn op_dataset(ckt: &FlatCircuit) -> Result<Dataset, SimError> {
     let mut eng = Engine::new(ckt)?;
+    if matches!(ckt.analyses.first(), Some(Analysis::Tran { startup: true, .. })) {
+        eng.src_scale = 0.0;
+    }
     op(ckt, &mut eng)
 }
 
@@ -230,7 +235,13 @@ pub struct TranSpec {
     pub tstart: f64,
     pub tmaxstep: Option<f64>,
     pub uic: bool,
+    /// `.tran ... startup`: independent sources ramp linearly from 0 over
+    /// the first 20 us (oracle OQ-A5); the OP is solved with them at 0.
+    pub startup: bool,
 }
+
+/// Duration of the `.tran startup` source ramp (oracle OQ-A5).
+const STARTUP_RAMP: f64 = 20e-6;
 
 fn tran(
     ckt: &FlatCircuit,
@@ -261,6 +272,9 @@ fn tran(
             "Per .tran options, skipping operating point for transient analysis.".into(),
         ));
     } else {
+        if spec.startup {
+            eng.src_scale = 0.0;
+        }
         let m = solve_op(eng, true)?;
         meta.push(op_meta(m));
     }
@@ -324,6 +338,17 @@ fn tran(
         spec.tstart
     } else {
         f64::INFINITY
+    }
+    .min(if spec.startup && STARTUP_RAMP < tstop {
+        STARTUP_RAMP
+    } else {
+        f64::INFINITY
+    });
+    // the ramp breakpoint must be hit even when Tstart comes later
+    let tstart_bp2 = if spec.tstart > STARTUP_RAMP && spec.startup && spec.tstart < tstop {
+        spec.tstart
+    } else {
+        f64::INFINITY
     };
     // Breakpoints closer than round-off to `t` (the same corner computed
     // two ways) are skipped.
@@ -339,6 +364,11 @@ fn tran(
     };
     let next_hard = |eng: &Engine, t: f64| -> f64 {
         let b = skip(&|x| eng.next_breakpoint(x), t);
+        let b = if tstart_bp2 > t + hmin {
+            b.min(tstart_bp2)
+        } else {
+            b
+        };
         if tstart_bp > t + hmin {
             b.min(tstart_bp)
         } else {
@@ -368,6 +398,9 @@ fn tran(
         }
         let hs = [hstep, hist[0], hist[1], hist[2]];
         let integ = Integ::new(method, order, hs);
+        if spec.startup {
+            eng.src_scale = ((t + hstep) / STARTUP_RAMP).min(1.0);
+        }
         let ctl = NewtonCtl {
             max_iter: itl4,
             integ: Some(integ),

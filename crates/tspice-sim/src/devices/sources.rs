@@ -275,9 +275,9 @@ impl DeviceGroup for ISourceGroup {
                 d.wave.value(c.time)
             } else {
                 d.dc_override.unwrap_or_else(|| d.wave.dc_value())
-            } * c.src_factor;
-            d.last = v;
-            c.stamp_i(d.a, d.b, v);
+            };
+            d.last = if c.is_tran() { v * c.src_factor } else { v };
+            c.stamp_i(d.a, d.b, v * c.src_factor);
         }
     }
     fn load_ac(&mut self, c: &mut AcCtx) {
