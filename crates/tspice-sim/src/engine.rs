@@ -348,7 +348,15 @@ impl Engine {
                 }
             }
         }
-        ind.finish(&p)?;
+        let nonlinear_l: Vec<String> = renamed
+            .iter()
+            .filter(|e| {
+                e.kind == ElementKind::Inductor
+                    && (e.exprs.contains_key("flux") || crate::devices::chan::is_chan(e))
+            })
+            .map(|e| e.name.to_ascii_lowercase())
+            .collect();
+        ind.finish(&p, &nonlinear_l)?;
         // topology check (LTspice `topologycheck`): voltage-source loops,
         // floating nodes
         let mut warnings = Vec::new();
