@@ -108,6 +108,10 @@ const found = await page.evaluate(async () => {
 });
 check(found.some((n) => /opa_test/i.test(n)), `the new part is found by symbol search (${found.join(", ")})`);
 
+// Symbol editor: its own mode hints (pins and shapes, not wires and probing).
+const symHint = (await page.textContent(".sch-mode-hint").catch(() => "")) ?? "";
+check(/pin/i.test(symHint) && !/wire|probe/i.test(symHint), `symbol editor mode hint (${symHint.slice(0, 60)}…)`);
+
 // Symbol editor: context menu and Line Style.
 const box = await page.evaluate(() => { const r = window.__tspice.workspace.activeDoc().canvas.getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; });
 await page.mouse.click(box.x + 40, box.y + box.height - 40, { button: "right" });
