@@ -146,6 +146,84 @@ Rout out 0 50
     assert!(ds.var_index("V(out)").unwrap() > ds.var_index("Yin(V1)").unwrap());
 }
 
+fn run_in(netlist: &str, base: &std::path::Path) -> Dataset {
+    let n = tspice_netlist::parse_str(netlist, "t.cir");
+    let elab = tspice_netlist::elaborate(&n, &tspice_netlist::ElabOptions::default())
+        .unwrap_or_else(|e| panic!("elaboration failed: {e}"));
+    let opts = tspice_sim::SimOptions {
+        output_base: Some(base.to_path_buf()),
+        ..Default::default()
+    };
+    tspice_sim::simulate_plan(&elab.circuits, &opts).expect("simulation")
+}
+
+fn interp(x: &[f64], y: &[f64], q: f64) -> f64 {
+    let i = x.partition_point(|&v| v <= q).clamp(1, x.len() - 1);
+    y[i - 1] + (q - x[i - 1]) / (x[i] - x[i - 1]) * (y[i] - y[i - 1])
+}
+
+#[test]
+fn savestate_then_loadstate_continues_the_run() {
+    let dir = std::env::temp_dir().join(format!("tspice-state-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let ckt = "t
+V1 in 0 PULSE(0 1 0 1u 1u 0.5m 1m)
+R1 in out 1k
+C1 out 0 1u
+L1 out x 10m
+R2 x 0 100
+.tran 0 2.3m 0 5u
+";
+    let full = run_in(
+        &format!("{ckt}.savestate \"mid.state\" time=1.25m\n.savestate\n.end\n"),
+        &dir.join("full"),
+    );
+    assert!(
+        full.meta
+            .iter()
+            .any(|(k, v)| k == "StateSaved" && v.contains("mid.state"))
+    );
+    assert!(dir.join("mid.state").exists() && dir.join("full.state").exists());
+    let tf = full.runs[0].axis();
+    // a save time is a hard breakpoint
+    assert!(tf.iter().any(|&t| (t - 1.25e-3).abs() < 1e-15));
+    let part = run_in(
+        &format!("{ckt}.loadstate \"mid.state\"\n.end\n"),
+        &dir.join("part"),
+    );
+    let tp = part.runs[0].axis();
+    assert_eq!(tp[0], 1.25e-3);
+    // first step: a tenth of the step planned at the save (5e-7), taken twice
+    assert!(((tp[1] - tp[0]) - 5e-8).abs() < 1e-15, "{}", tp[1] - tp[0]);
+    assert!(((tp[2] - tp[1]) - 5e-8).abs() < 1e-15);
+    let i = full.var_index("V(out)").unwrap();
+    let (yf, yp) = (full.runs[0].columns.real(i), part.runs[0].columns.real(i));
+    for (k, &t) in tp.iter().enumerate().step_by(7) {
+        let want = interp(&tf, &yf, t);
+        assert!((yp[k] - want).abs() < 2e-4, "t={t}: {} vs {want}", yp[k]);
+    }
+    assert_eq!(*tp.last().unwrap(), 2.3e-3);
+    // a missing default state file is only a warning
+    let fresh = run_in(&format!("{ckt}.loadstate\n.end\n"), &dir.join("nofile"));
+    assert_eq!(fresh.runs[0].axis()[0], 0.0);
+    assert!(
+        fresh
+            .meta
+            .iter()
+            .any(|(k, v)| k == "Warning" && v.contains("loadstate"))
+    );
+    // reset: the raw is offset by the saved time
+    let reset = run_in(
+        &format!("{ckt}.loadstate \"mid.state\" reset\n.end\n"),
+        &dir.join("reset"),
+    );
+    assert_eq!(
+        reset.meta_get("Offset").map(|s| s.parse::<f64>().unwrap()),
+        Some(1.25e-3)
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn stepped_single_frequency_uses_step_axis() {
     let ds = run("t

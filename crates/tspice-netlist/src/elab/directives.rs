@@ -265,12 +265,21 @@ pub(crate) fn analyses(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
                 let mut uic = false;
                 let mut startup = false;
                 let mut steady = false;
+                let mut save_file: Option<Option<String>> = None;
+                let mut save_time = None;
                 for f in flags {
                     match f.as_str() {
                         "uic" => uic = true,
                         "startup" => startup = true,
                         "steady" => steady = true,
-                        "nodiscard" | "step" | "convreport" | "loadstate" | "savestate" => {
+                        "loadstate" => {
+                            b.c.loadstate = Some(StateLoad {
+                                file: None,
+                                reset: false,
+                            })
+                        }
+                        "savestate" => save_file = Some(None),
+                        "nodiscard" | "step" | "convreport" => {
                             b.c.options.other.insert(format!("tran_{f}"), "1".into());
                         }
                         _ => b.error(
@@ -281,7 +290,34 @@ pub(crate) fn analyses(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
                     }
                 }
                 for (k, v) in named {
-                    b.c.options.other.insert(format!("tran_{k}"), arg_text(v));
+                    match k.as_str() {
+                        // state file names must be quoted (oracle: "Expected
+                        // quoted string here.")
+                        "loadstate" | "savestate" => {
+                            let ArgKind::Str(f) = &v.kind else {
+                                b.error(DiagCode::Syntax, "Expected quoted string here.", v.span);
+                                continue;
+                            };
+                            if k == "loadstate" {
+                                b.c.loadstate = Some(StateLoad {
+                                    file: Some(f.clone()),
+                                    reset: false,
+                                });
+                            } else {
+                                save_file = Some(Some(f.clone()));
+                            }
+                        }
+                        "savestatetime" => save_time = frame.num(v).ok(),
+                        _ => {
+                            b.c.options.other.insert(format!("tran_{k}"), arg_text(v));
+                        }
+                    }
+                }
+                if let Some(file) = save_file {
+                    b.c.savestates.push(StateSave {
+                        file,
+                        time: save_time,
+                    });
                 }
                 b.tstop = Some(tstop);
                 Some(Analysis::Tran {
@@ -449,6 +485,9 @@ pub(crate) fn outputs(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
             StmtKind::Four(args) => four(b, frame, args, s.span),
             StmtKind::Other { name, args } if name == "net" => net(b, frame, args, s.span),
             StmtKind::Other { name, args } if name == "wave" => wave(b, frame, args, s.span),
+            StmtKind::Other { name, args } if name == "savestate" || name == "loadstate" => {
+                state_directive(b, frame, name == "savestate", args)
+            }
             _ => {}
         }
     }
@@ -506,6 +545,35 @@ fn net(b: &mut Builder, frame: &Frame, args: &[Arg], span: Span) {
         rin,
         rout,
     });
+}
+
+/// `.savestate [<file>] [time=<t>]` / `.loadstate [<file>] [reset]`.
+fn state_directive(b: &mut Builder, frame: &Frame, save: bool, args: &[Arg]) {
+    let mut file = None;
+    let mut time = None;
+    let mut reset = false;
+    for a in args {
+        match &a.kind {
+            ArgKind::Str(s) if file.is_none() => file = Some(s.clone()),
+            ArgKind::Word(w) if !save && w.eq_ignore_ascii_case("reset") => reset = true,
+            // unquoted names are accepted (LTspice's help asks for quotes)
+            ArgKind::Word(_) if file.is_none() => {
+                file = Some(b.sources.snippet(a.span).to_string())
+            }
+            ArgKind::Assign { key, value } if save && key == "time" => {
+                time = frame.num(value).ok();
+            }
+            _ => {
+                b.error(DiagCode::Syntax, "Expected end of line here.", a.span);
+                return;
+            }
+        }
+    }
+    if save {
+        b.c.savestates.push(StateSave { file, time });
+    } else {
+        b.c.loadstate = Some(StateLoad { file, reset });
+    }
 }
 
 /// `.wave <file.wav>|<string expression> <Nbits> <SampleRate> <trace> ...`.

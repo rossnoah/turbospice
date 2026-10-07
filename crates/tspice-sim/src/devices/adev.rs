@@ -305,6 +305,24 @@ impl DeviceGroup for ADevGroup {
     fn kind(&self) -> &'static str {
         "A"
     }
+    fn save_extra(&self) -> Vec<f64> {
+        // per device: last level, transition (flag, start, from, to, duration)
+        let mut v = Vec::with_capacity(self.devs.len() * 6);
+        for d in &self.devs {
+            v.push(d.last_l);
+            match d.tr {
+                Some((a, b, c, e)) => v.extend_from_slice(&[1.0, a, b, c, e]),
+                None => v.extend_from_slice(&[0.0; 5]),
+            }
+        }
+        v
+    }
+    fn load_extra(&mut self, data: &[f64]) {
+        for (d, c) in self.devs.iter_mut().zip(data.chunks_exact(6)) {
+            d.last_l = c[0];
+            d.tr = (c[1] != 0.0).then_some((c[2], c[3], c[4], c[5]));
+        }
+    }
     fn len(&self) -> usize {
         self.devs.len()
     }

@@ -927,6 +927,47 @@ fn net_directive() {
 }
 
 #[test]
+fn state_directives() {
+    let r = elab(
+        "t\nV1 a 0 1\nR1 a 0 1\n.tran 1m\n.savestate \"a.state\" time=0.5m\n.savestate\n.loadstate \"b.state\" reset\n",
+    );
+    let c = &r.circuits[0];
+    assert_eq!(
+        c.savestates,
+        vec![
+            StateSave {
+                file: Some("a.state".into()),
+                time: Some(0.5e-3)
+            },
+            StateSave {
+                file: None,
+                time: None
+            }
+        ]
+    );
+    assert_eq!(
+        c.loadstate,
+        Some(StateLoad {
+            file: Some("b.state".into()),
+            reset: true
+        })
+    );
+    let r = elab(
+        "t\nV1 a 0 1\nR1 a 0 1\n.tran 0 1m loadstate=\"x.st\" savestate=\"y.st\" savestatetime=0.2m\n",
+    );
+    let c = &r.circuits[0];
+    assert_eq!(c.loadstate.as_ref().unwrap().file.as_deref(), Some("x.st"));
+    assert_eq!(c.savestates[0].file.as_deref(), Some("y.st"));
+    assert_eq!(c.savestates[0].time, Some(0.2e-3));
+    let r = elab("t\nV1 a 0 1\nR1 a 0 1\n.tran 1m savestate loadstate\n");
+    let c = &r.circuits[0];
+    assert_eq!(c.savestates[0].file, None);
+    assert_eq!(c.loadstate.as_ref().unwrap().file, None);
+    let e = elab_err("t\nV1 a 0 1\nR1 a 0 1\n.tran 1m savestate=y.st\n");
+    assert!(e.contains("Expected quoted string here."), "{e}");
+}
+
+#[test]
 fn differential_ic() {
     let r = elab("t\nV1 a 0 1\nR1 a b 1k\nC1 b c 1u\nR2 c 0 1k\n.ic V(b,c)=2 V(a)=1\n.tran 1m\n");
     let c = &r.circuits[0];

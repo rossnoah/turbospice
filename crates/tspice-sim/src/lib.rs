@@ -29,6 +29,7 @@ pub mod engine;
 pub mod expr;
 pub mod netparams;
 pub mod output;
+pub mod state;
 pub mod topology;
 pub mod waveform;
 
@@ -112,6 +113,14 @@ pub struct SimOptions {
     pub cancel: Option<Arc<AtomicBool>>,
     /// Receives every output point as it is accepted (`.tran`, `.dc`, `.ac`).
     pub stream: Option<StreamFn>,
+    /// Output base path (`<dir>/<name>`, no extension): `.savestate` and
+    /// `.loadstate` files resolve against its directory, and the default
+    /// state file is `<name>.state`.
+    pub output_base: Option<std::path::PathBuf>,
+    /// Directory of the netlist: `.loadstate` also looks there when the
+    /// file is not in the output directory (LTspice resolves state files
+    /// relative to the netlist).
+    pub input_dir: Option<std::path::PathBuf>,
 }
 
 impl std::fmt::Debug for SimOptions {
@@ -120,6 +129,8 @@ impl std::fmt::Debug for SimOptions {
             .field("progress", &self.progress.is_some())
             .field("cancel", &self.cancel)
             .field("stream", &self.stream.is_some())
+            .field("output_base", &self.output_base)
+            .field("input_dir", &self.input_dir)
             .finish()
     }
 }
@@ -192,6 +203,8 @@ pub fn simulate_plan(circuits: &[FlatCircuit], opts: &SimOptions) -> Result<Data
                 f
             }),
             cancel: opts.cancel.clone(),
+            output_base: opts.output_base.clone(),
+            input_dir: opts.input_dir.clone(),
             // Each step's runs carry the step parameters first (as in the merged dataset).
             stream: opts.stream.clone().map(|s| {
                 let step = c.step_params.clone();

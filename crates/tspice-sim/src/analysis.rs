@@ -278,7 +278,50 @@ fn tran(
         g.resolve_tran(spec.tstep, tstop);
     }
     let mut meta = Vec::new();
-    if spec.uic {
+    // .loadstate: continue from a saved state instead of an operating point
+    let mut t_begin = 0.0f64;
+    let mut h_begin = None;
+    let mut loaded = false;
+    if let Some(ls) = &ckt.loadstate {
+        let mut path = crate::state::resolve(opts.output_base.as_deref(), ls.file.as_deref());
+        if !path.exists()
+            && let (Some(dir), Some(base)) = (&opts.input_dir, &opts.output_base)
+            && let Some(name) = base.file_name()
+        {
+            let alt = crate::state::resolve(Some(&dir.join(name)), ls.file.as_deref());
+            if alt.exists() {
+                path = alt;
+            }
+        }
+        if ls.file.is_none() && !path.exists() {
+            meta.push((
+                "Warning".into(),
+                "no default loadstate file found. Continuing without loadstate.".into(),
+            ));
+        } else {
+            let sf = crate::state::StateFile::read(&path)?;
+            sf.restore(eng)
+                .map_err(|e| SimError::Setup(format!("{}: {e}", path.display())))?;
+            t_begin = sf.time;
+            h_begin = Some(0.1 * sf.step);
+            loaded = true;
+            meta.push(("StateLoaded".into(), path.display().to_string()));
+        }
+    }
+    let reset = loaded && ckt.loadstate.as_ref().is_some_and(|l| l.reset);
+    // output starts at Tstart (or at the loaded time with `reset`)
+    let tstart = if reset {
+        spec.tstart.max(t_begin)
+    } else {
+        spec.tstart
+    };
+    if tstart > 0.0 {
+        // the .raw stores time relative to Tstart (oracle OQ-A6)
+        meta.push(("Offset".into(), format!("{tstart:e}")));
+    }
+    if loaded {
+        // state restored: no operating point, history as saved
+    } else if spec.uic {
         eng.x.iter_mut().for_each(|v| *v = 0.0);
         let ics: Vec<(usize, f64)> = eng.ichold.ic_values().collect();
         for (n, v) in ics {
@@ -301,7 +344,9 @@ fn tran(
         meta.push(op_meta(m));
     }
     eng.ichold.ic_active = false;
-    eng.states.fill_history();
+    if !loaded {
+        eng.states.fill_history();
+    }
 
     let plan_out = OutPlan::new(eng, &ckt.saves);
     let mut vars = vec![Variable {
@@ -313,15 +358,15 @@ fn tran(
     let mut vals = Vec::new();
     let mut sbuf = Vec::new();
     opts.stream_begin(AnalysisKind::Transient, &vars, &[]);
-    if spec.tstart <= 0.0 {
-        if spec.uic {
+    if tstart <= t_begin {
+        if spec.uic && !loaded {
             vals.clear();
             vals.resize(plan_out.vars.len(), 0.0);
         } else {
             plan_out.values(eng, &mut vals);
         }
-        col.push(Some(0.0), &vals);
-        opts.stream_point(0.0, &vals, &mut sbuf);
+        col.push(Some(t_begin), &vals);
+        opts.stream_point(t_begin, &vals, &mut sbuf);
     }
 
     // Maximum step: dTmax / `.options maxstep`, else Tstop/1024 (oracle
@@ -351,8 +396,8 @@ fn tran(
     //   and a step of 0.1*min(interrupted step, distance to the next one);
     // * PULSE corners are only landed on: the interrupted step resumes, i.e.
     //   the growth limit after the corner is max(2h, rest of that step).
-    let mut t = 0.0f64;
-    let mut h = hmax * 1e-5;
+    let mut t = t_begin;
+    let mut h = h_begin.unwrap_or(hmax * 1e-5);
     let mut hist = [h, h, h, h];
     let mut order = 1usize;
     let mut first = true;
@@ -361,8 +406,8 @@ fn tran(
     let mut xprev = eng.x.clone();
     let mut nsteps = 0u64;
     let mut rejected = 0u64;
-    let tstart_bp = if spec.tstart > 0.0 && spec.tstart < tstop {
-        spec.tstart
+    let tstart_bp = if tstart > t && tstart < tstop {
+        tstart
     } else {
         f64::INFINITY
     }
@@ -372,8 +417,8 @@ fn tran(
         f64::INFINITY
     });
     // the ramp breakpoint must be hit even when Tstart comes later
-    let tstart_bp2 = if spec.tstart > STARTUP_RAMP && spec.startup && spec.tstart < tstop {
-        spec.tstart
+    let tstart_bp2 = if tstart > STARTUP_RAMP && spec.startup && tstart < tstop {
+        tstart
     } else {
         f64::INFINITY
     };
@@ -389,8 +434,30 @@ fn tran(
         }
         b
     };
+    // .savestate requests: (file, time); timed saves are hard breakpoints
+    let mut saves: Vec<(std::path::PathBuf, Option<f64>, bool)> = ckt
+        .savestates
+        .iter()
+        .map(|s| {
+            (
+                crate::state::resolve(opts.output_base.as_deref(), s.file.as_deref()),
+                s.time,
+                false,
+            )
+        })
+        .collect();
+    let save_bps: Vec<f64> = saves
+        .iter()
+        .filter_map(|s| s.1)
+        .filter(|&ts| ts > t_begin && ts < tstop)
+        .collect();
     let next_hard = |eng: &Engine, t: f64| -> f64 {
         let b = skip(&|x| eng.next_breakpoint(x), t);
+        let b = save_bps
+            .iter()
+            .copied()
+            .filter(|&s| s > t + hmin)
+            .fold(b, f64::min);
         let b = if tstart_bp2 > t + hmin {
             b.min(tstart_bp2)
         } else {
@@ -403,13 +470,17 @@ fn tran(
         }
     };
     let next_corner = |eng: &Engine, t: f64| -> f64 { skip(&|x| eng.next_corner(x), t) };
-    let mut next_bp = next_hard(eng, 0.0);
-    let mut next_cn = next_corner(eng, 0.0);
+    let mut next_bp = next_hard(eng, t);
+    let mut next_cn = next_corner(eng, t);
     let itl4 = eng.opts.itl4.max(10);
     let mut fails_in_row = 0u32;
     let debug = std::env::var_os("TSPICE_DEBUG_TRAN").is_some();
     while t < tstop * (1.0 - 1e-12) {
         if opts.cancelled() {
+            // an untimed .savestate also saves on cancel
+            for s in saves.iter_mut().filter(|s| s.1.is_none()) {
+                let _ = crate::state::StateFile::capture(eng, t, h).write(&s.0);
+            }
             return Err(SimError::Cancelled);
         }
         // `h` is the planned step, not yet capped by hmax
@@ -527,7 +598,7 @@ fn tran(
             }
         }
         // output uses the state just accepted (now in s[1] and copied to s[0])
-        if t >= spec.tstart - hmin {
+        if t >= tstart - hmin {
             plan_out.values(eng, &mut vals);
             col.push(Some(t), &vals);
             opts.stream_point(t, &vals, &mut sbuf);
@@ -565,11 +636,31 @@ fn tran(
         next_bp = next_hard(eng, t);
         next_cn = next_corner(eng, t);
         h = hnew.max(hmin);
+        for s in saves.iter_mut() {
+            if let Some(ts) = s.1
+                && !s.2
+                && (t - ts).abs() <= hmin.max(ts.abs() * 1e-12)
+            {
+                crate::state::StateFile::capture(eng, t, h).write(&s.0)?;
+                meta.push((
+                    "StateSaved".into(),
+                    format!("{} at time {}", s.0.display(), tspice_wave::cfmt::g(t, 6)),
+                ));
+                s.2 = true;
+            }
+        }
         if nsteps.is_multiple_of(256) {
             opts.report(t / tstop, t);
         }
     }
     let _ = (rejected, Method::Trap);
+    for s in saves.iter_mut().filter(|s| s.1.is_none()) {
+        crate::state::StateFile::capture(eng, t, h).write(&s.0)?;
+        meta.push((
+            "StateSaved".into(),
+            format!("{} at time {}", s.0.display(), tspice_wave::cfmt::g(t, 6)),
+        ));
+    }
     meta.push((
         "Steps".into(),
         format!("{nsteps} accepted, {rejected} rejected"),

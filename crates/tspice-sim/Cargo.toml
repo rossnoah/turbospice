@@ -13,6 +13,7 @@ tspice-wave.workspace = true
 thiserror.workspace = true
 num-complex.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 rayon.workspace = true
 
 

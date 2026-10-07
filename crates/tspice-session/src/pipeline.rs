@@ -536,6 +536,7 @@ pub fn run(
             failure: summary.error.as_deref(),
             meas: None,
             four: "",
+            sim_meta: &[],
             elapsed: t_total.elapsed().as_secs_f64(),
         });
         write_log(&base, opts, &out.log, &mut summary);
@@ -581,6 +582,8 @@ pub fn run(
     let sim_opts = tspice_sim::SimOptions {
         progress: ctl.progress.clone(),
         cancel: Some(cancel.clone()),
+        output_base: Some(base.clone()),
+        input_dir: input.parent().map(Path::to_path_buf),
         stream: live.clone().map(|l| {
             let f: tspice_sim::StreamFn = Arc::new(move |ev| {
                 if let Ok(mut l) = l.lock() {
@@ -668,6 +671,7 @@ pub fn run(
         failure: failure.as_deref(),
         meas: out.meas.as_ref(),
         four: &four,
+        sim_meta: out.main.as_ref().map_or(&[][..], |d| &d.meta[..]),
         elapsed: t_total.elapsed().as_secs_f64(),
     });
     if opts.write_files {
@@ -872,6 +876,8 @@ struct LogInput<'a> {
     failure: Option<&'a str>,
     meas: Option<&'a MeasReport>,
     four: &'a str,
+    /// Simulator messages (`Dataset::meta`): OP method, warnings, state files.
+    sim_meta: &'a [(String, String)],
     elapsed: f64,
 }
 
@@ -927,6 +933,15 @@ fn log_text(l: &LogInput) -> String {
         .filter(|d| d.severity == Severity::Warning && d.code != "meas-failed")
     {
         s += &format!("WARNING: {}\n", d.message);
+    }
+    for (k, v) in l.sim_meta {
+        match k.as_str() {
+            "OpMethod" => s += &format!("{v}\n"),
+            "Warning" => s += &format!("WARNING: {v}\n"),
+            "StateLoaded" => s += &format!("State file \"{v}\" loaded successfully.\n"),
+            "StateSaved" => s += &format!("\nSimulation state saved to file {v}\n"),
+            _ => {}
+        }
     }
     if stepped {
         for c in &l.circuits[1..] {

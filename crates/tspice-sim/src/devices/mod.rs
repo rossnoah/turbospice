@@ -136,6 +136,16 @@ pub trait DeviceGroup: Send {
     /// Re-evaluate temperature-dependent parameters.
     fn set_temp(&mut self, _temp: f64, _p: &crate::ctx::SimParams) {}
 
+    /// Transient state kept outside [`States`] (delay histories, digital
+    /// levels), flattened for `.savestate`. Most devices keep everything in
+    /// `States` and have nothing to add.
+    fn save_extra(&self) -> Vec<f64> {
+        Vec::new()
+    }
+
+    /// Restore what [`save_extra`](Self::save_extra) produced (`.loadstate`).
+    fn load_extra(&mut self, _data: &[f64]) {}
+
     /// Number of instances.
     fn len(&self) -> usize;
 
