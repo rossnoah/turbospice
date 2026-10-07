@@ -353,6 +353,12 @@ Circuits: `conformance/circuits/bsim3/`, `conformance/circuits/bsim4/`.
   the overlap-charge current on the mid-gate node, Ib with `rbodyMod` leaves out the
   junction-capacitance currents, and Is = -(Id+Ig+Ib). In `.ac`, Ig of a device with
   `rgateMod` 1, 2 or 3 is reported with the opposite sign (= -(current into the gate)).
+- **NQS:** the transient NQS models are simulated (BSIM3 `nqsMod=1`, also accepted on the
+  model card; BSIM4 `trnqsMod=1`): output waveforms match the Berkeley charge-deficit model.
+  The reported terminal currents leave out the channel-charge path through the NQS node (they
+  are the quasi-static charge currents). Step control includes the NQS charge for BSIM4 but
+  not for BSIM3 (`conformance/bsim4/nqs_tran` time points). `acnqsMod` has no effect on
+  BSIM4 small-signal results (BSIM3: ~1e-6 differences only).
 - `.step param vd list ...` combined with `.ac list <one frequency>` produces a .raw whose
   runs cannot be separated (single-point runs); use at least two frequencies.
 

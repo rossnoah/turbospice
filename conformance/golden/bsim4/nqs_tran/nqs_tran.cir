@@ -1,0 +1,19 @@
+* BSIM4 transient NQS (trnqsMod=1) vs quasi-static, and BSIM3 nqsMod=1
+* tspice: tier=tolerance
+Vdd vdd 0 1.2
+Vin in 0 PULSE(0 1.2 50p 20p 20p 0.3n 0.7n) AC 1
+R1 vdd o1 2k
+M1 o1 in 0 0 A L=1u W=5u
+R2 vdd o2 2k
+M2 o2 in 0 0 B L=1u W=5u
+R3 vdd o3 2k
+M3 o3 in 0 0 C L=1u W=5u
+R4 vdd o4 2k
+M4 o4 in 0 0 D L=1u W=5u
+.model A NMOS(Level=54 Toxe=2n Vth0=0.35 U0=0.03)
+.model B NMOS(Level=54 Toxe=2n Vth0=0.35 U0=0.03 trnqsMod=1)
+.model C NMOS(Level=8 tox=2n vth0=0.35)
+.model D NMOS(Level=8 tox=2n vth0=0.35 nqsMod=1)
+.tran 0 1n
+.options numdgt=16 plotwinsize=0
+.end

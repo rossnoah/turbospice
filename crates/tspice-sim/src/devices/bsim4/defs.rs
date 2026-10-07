@@ -4,6 +4,10 @@
 #[derive(Debug, Clone, Default)]
 #[allow(non_snake_case, dead_code)]
 pub struct Inst {
+    /// NQS drain partition and charge-node value of the last load
+    /// (terminal currents; not in the reference structure).
+    pub nqs_dxpart: f64,
+    pub nqs_qdef: f64,
     pub dNode: usize,
     pub gNodeExt: usize,
     pub sNode: usize,

@@ -17,8 +17,8 @@
 //! into per-device arrays (one value per `b4set.c` matrix entry, one per
 //! node slot) which are then scaled by LTspice's instance multiplier `m`
 //! and added to the circuit matrix; the same arrays give the terminal
-//! currents. Transient/AC NQS (`trnqsMod`/`acnqsMod`) and device bypass are
-//! not implemented. With `tnoiMod=1` the internal source/drain nodes are
+//! currents. The transient NQS model (`trnqsMod`) is included; `acnqsMod` and
+//! device bypass are not. With `tnoiMod=1` the internal source/drain nodes are
 //! always created (the reference code creates them only for `.noise`).
 
 #![allow(non_snake_case, non_upper_case_globals)]
@@ -144,8 +144,8 @@ impl Bsim4Group {
             here.off = 1.0;
         }
         setup::setup_inst(&model, &mut here);
-        // not implemented: NQS
-        here.trnqsMod = 0.0;
+        // LTspice's acnqsMod has no effect (oracle); the transient NQS model
+        // (trnqsMod) is simulated
         here.acnqsMod = 0.0;
         here.dNode = e.nodes[0] as usize;
         here.gNodeExt = e.nodes[1] as usize;
@@ -206,7 +206,7 @@ impl Bsim4Group {
             here.bNodePrime = here.bNode;
             here.sbNode = here.bNode;
         }
-        here.qNode = 0;
+        here.qNode = if here.trnqsMod != 0.0 { PENDING } else { 0 };
         let pp = temp::temp(
             &mut model,
             &mut here,
@@ -303,6 +303,12 @@ impl Dev {
         if h.rbodyMod != 0.0 {
             i[3] -= ty * (s0[h.cqbs] + s0[h.cqbd]);
         }
+        if h.trnqsMod != 0.0 {
+            // the channel-charge path through the NQS node is not reported
+            let t = ty * h.gtau * h.nqs_qdef;
+            i[1] += t;
+            i[0] -= h.nqs_dxpart * t;
+        }
         i[2] = -(i[0] + i[1] + i[3]);
         i.map(|v| v * self.mult)
     }
@@ -343,6 +349,9 @@ impl DeviceGroup for Bsim4Group {
             }
             if h.sbNode == PENDING {
                 h.sbNode = a.internal_node(format!("{n}#sbody"));
+            }
+            if h.qNode == PENDING {
+                h.qNode = a.internal_node(format!("{n}#charge"));
             }
             let base = a.states(defs::NUM_STATES);
             h.set_states(base);
@@ -557,6 +566,11 @@ impl DeviceGroup for Bsim4Group {
             let h = &d.here;
             for q in [h.qb, h.qg, h.qd] {
                 dt = dt.min(c.charge_step(q));
+            }
+            if h.trnqsMod != 0.0 {
+                // unlike BSIM3, LTspice's BSIM4 includes the NQS charge in
+                // the step control (oracle)
+                dt = dt.min(c.charge_step(h.qcdump));
             }
             if h.rbodyMod != 0.0 {
                 dt = dt.min(c.charge_step(h.qbs));

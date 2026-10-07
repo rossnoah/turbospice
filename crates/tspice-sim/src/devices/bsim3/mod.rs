@@ -13,7 +13,8 @@
 //! * [`load`]: DC/transient evaluation and stamping (`b3ld.c`).
 //!
 //! Small-signal (`b3acld.c`) and noise (`b3noi.c`) are in this file. The
-//! NQS model (`nqsMod`/`acnqsMod`) and device bypass are not implemented.
+//! transient NQS model (`nqsMod`) is included; the AC NQS models and device
+//! bypass are not.
 //! LTspice's instance multiplier `m` scales every stamp and current.
 
 #![allow(non_snake_case)]
@@ -61,6 +62,14 @@ pub struct H {
     pub DPbPtr: usize,
     pub SPbPtr: usize,
     pub SPdpPtr: usize,
+    pub QqPtr: usize,
+    pub DPqPtr: usize,
+    pub SPqPtr: usize,
+    pub GqPtr: usize,
+    pub QgPtr: usize,
+    pub QdpPtr: usize,
+    pub QspPtr: usize,
+    pub QbPtr: usize,
 }
 
 /// LTspice spellings (aliases in crates/tspice-netlist/params.json) that
@@ -149,7 +158,16 @@ impl Bsim3Group {
         if has_flag(e, "off") {
             here.off = 1.0;
         }
+        if let Some(v) = param(e, &["nqsmod"]) {
+            here.set("nqsmod", v);
+        }
         setup::setup_inst(&model, &mut here);
+        // LTspice also takes nqsMod from the model card (oracle)
+        if !here.nqsModGiven
+            && let Some(v) = nm.and_then(|m| m.params.get("nqsmod").copied())
+        {
+            here.nqsMod = v.trunc();
+        }
         here.dNode = e.nodes[0] as usize;
         here.gNode = e.nodes[1] as usize;
         here.sNode = e.nodes[2] as usize;
@@ -323,6 +341,9 @@ impl DeviceGroup for Bsim3Group {
             if (rsh > 0.0 && d.here.sourceSquares > 0.0) || d.rs.is_some() {
                 d.here.sNodePrime = a.internal_node(format!("{}#source", d.name));
             }
+            if d.here.nqsMod != 0.0 {
+                d.here.qNode = a.internal_node(format!("{}#charge", d.name));
+            }
             let base = a.states(defs::NUM_STATES);
             d.here.set_states(base);
         }
@@ -331,13 +352,14 @@ impl DeviceGroup for Bsim3Group {
     fn alloc_matrix(&mut self, m: &mut MatrixAlloc) -> Result<(), SimError> {
         for d in &mut self.devs {
             let h = &d.here;
-            let (dn, g, s, b, dp, sp) = (
+            let (dn, g, s, b, dp, sp, q) = (
                 h.dNode,
                 h.gNode,
                 h.sNode,
                 h.bNode,
                 h.dNodePrime,
                 h.sNodePrime,
+                h.qNode,
             );
             d.h = H {
                 DdPtr: m.entry(dn, dn),
@@ -362,6 +384,14 @@ impl DeviceGroup for Bsim3Group {
                 DPbPtr: m.entry(dp, b),
                 SPbPtr: m.entry(sp, b),
                 SPdpPtr: m.entry(sp, dp),
+                QqPtr: m.entry(q, q),
+                DPqPtr: m.entry(dp, q),
+                SPqPtr: m.entry(sp, q),
+                GqPtr: m.entry(g, q),
+                QgPtr: m.entry(q, g),
+                QdpPtr: m.entry(q, dp),
+                QspPtr: m.entry(q, sp),
+                QbPtr: m.entry(q, b),
             };
         }
         Ok(())
@@ -390,6 +420,10 @@ impl DeviceGroup for Bsim3Group {
                 for j in 0..4 {
                     ck.mat[hd[i][j]] += Complex64::new(m * d.g4[i][j], m * w * d.c4[i][j]);
                 }
+            }
+            if d.here.nqsMod != 0.0 {
+                // no NQS small-signal model: hold the charge node at 0
+                ck.mat[h.QqPtr] += Complex64::new(1.0, 0.0);
             }
             let gd = m * d.here.drainConductance;
             let gs = m * d.here.sourceConductance;
@@ -471,6 +505,8 @@ impl DeviceGroup for Bsim3Group {
             for q in [d.here.qb, d.here.qg, d.here.qd] {
                 dt = dt.min(c.charge_step(q));
             }
+            // LTspice leaves the NQS charge out of the step control
+            // (oracle: time points of conformance/bsim4/nqs_tran)
         }
         dt
     }
@@ -550,6 +586,8 @@ fn terminal_currents(here: &Inst, st: &States) -> [f64; 4] {
         -here.cd - here.cbd + cqd
     };
     let ib = here.cbs + here.cbd - here.csub + cqb;
+    // with nqsMod the reported currents leave out the channel-charge path
+    // through the NQS node (oracle)
     let ig = cqg;
     let is = -(id + ig + ib);
     [id, ig, is, ib]

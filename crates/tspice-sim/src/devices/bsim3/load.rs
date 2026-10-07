@@ -485,6 +485,7 @@ pub fn load(model: &Model, pParam: &SizeDep, here: &mut Inst, h: &H, mult: f64, 
         vbs = ty * (x[here.bNode] - x[here.sNodePrime]);
         vgs = ty * (x[here.gNode] - x[here.sNodePrime]);
         vds = ty * (x[here.dNodePrime] - x[here.sNodePrime]);
+        qdef = ty * x[here.qNode];
         let s0 = &ck.st.s[0];
         vbd = vbs - vds;
         vgd = vgs - vds;
@@ -2620,12 +2621,21 @@ pub fn load(model: &Model, pParam: &SizeDep, here: &mut Inst, h: &H, mult: f64, 
 
     cqdef = 0.0;
     cqcheq = 0.0;
+    let nqs = truth(here.nqsMod);
     ck.st.s[0][here.qg] = qgate;
     ck.st.s[0][here.qd] = qdrn - ck.st.s[0][here.qbd];
     ck.st.s[0][here.qb] = qbulk + ck.st.s[0][here.qbd] + ck.st.s[0][here.qbs];
+    if nqs {
+        ck.st.s[0][here.qcdump] = qdef * ScalingFactor;
+        ck.st.s[0][here.qcheq] = qcheq;
+    }
     ck.integrate(here.qb);
     ck.integrate(here.qg);
     ck.integrate(here.qd);
+    if nqs {
+        ck.integrate(here.qcdump);
+        ck.integrate(here.qcheq);
+    }
 
     cqgate = ck.st.s[0][here.cqg];
     cqbulk = ck.st.s[0][here.cqb];
@@ -2634,6 +2644,48 @@ pub fn load(model: &Model, pParam: &SizeDep, here: &mut Inst, h: &H, mult: f64, 
     ceqqg = cqgate - gcggb * vgb + gcgdb * vbd + gcgsb * vbs;
     ceqqb = cqbulk - gcbgb * vgb + gcbdb * vbd + gcbsb * vbs;
     ceqqd = cqdrn - gcdgb * vgb + gcddb * vbd + gcdsb * vbs;
+
+    if nqs {
+        T0 = ggtg * vgb - ggtd * vbd - ggts * vbs;
+        ceqqg += T0;
+        T1 = qdef * here.gtau;
+        ceqqd -= dxpart * T0 + T1 * (ddxpart_dVg * vgb - ddxpart_dVd * vbd - ddxpart_dVs * vbs);
+        cqdef = ck.st.s[0][here.cqcdump] - gqdef * qdef;
+        cqcheq = ck.st.s[0][here.cqcheq] - (gcqgb * vgb - gcqdb * vbd - gcqsb * vbs) + T0;
+    }
+
+    // DC (SPICE's line850): no charge currents and no NQS terms
+    if ck.integ.is_none() {
+        ceqqg = 0.0;
+        ceqqb = 0.0;
+        ceqqd = 0.0;
+        cqcheq = 0.0;
+        cqdef = 0.0;
+        gqdef = 0.0;
+        gcqgb = 0.0;
+        gcqdb = 0.0;
+        gcqsb = 0.0;
+        gcqbb = 0.0;
+        ggtg = 0.0;
+        ggtd = 0.0;
+        ggtb = 0.0;
+        ggts = 0.0;
+        dxpart = if here.mode > 0.0 { 0.4 } else { 0.6 };
+        sxpart = 1.0 - dxpart;
+        ddxpart_dVd = 0.0;
+        ddxpart_dVg = 0.0;
+        ddxpart_dVb = 0.0;
+        ddxpart_dVs = 0.0;
+        dsxpart_dVd = 0.0;
+        dsxpart_dVg = 0.0;
+        dsxpart_dVb = 0.0;
+        dsxpart_dVs = 0.0;
+        here.gtau = if nqs {
+            16.0 * pParam.u0temp * model.vtm / pParam.leffCV / pParam.leffCV * ScalingFactor
+        } else {
+            0.0
+        };
+    }
 
     // line900
     if (here.mode >= 0.0) {
@@ -2691,6 +2743,11 @@ pub fn load(model: &Model, pParam: &SizeDep, here: &mut Inst, h: &H, mult: f64, 
         ceqqg = -ceqqg;
         ceqqb = -ceqqb;
         ceqqd = -ceqqd;
+        cqdef = -cqdef;
+        cqcheq = -cqcheq;
+    }
+    if nqs {
+        ck.rhs[here.qNode] += mult * (cqcheq - cqdef);
     }
 
     ck.rhs[here.gNode] -= mult * (ceqqg);
@@ -2742,4 +2799,14 @@ pub fn load(model: &Model, pParam: &SizeDep, here: &mut Inst, h: &H, mult: f64, 
         mult * (here.gbs + Gmbs + gcsgb + gcsdb + gcssb - sxpart * ggtb - T1 * dsxpart_dVb - gbspb);
     mat[h.SPdpPtr] -=
         mult * (here.gds + RevSum - gcsdb - sxpart * ggtd - T1 * dsxpart_dVd - gbspdp);
+    if nqs {
+        mat[h.QqPtr] += mult * (gqdef + here.gtau);
+        mat[h.DPqPtr] += mult * (dxpart * here.gtau);
+        mat[h.SPqPtr] += mult * (sxpart * here.gtau);
+        mat[h.GqPtr] -= mult * here.gtau;
+        mat[h.QgPtr] += mult * (ggtg - gcqgb);
+        mat[h.QdpPtr] += mult * (ggtd - gcqdb);
+        mat[h.QspPtr] += mult * (ggts - gcqsb);
+        mat[h.QbPtr] += mult * (ggtb - gcqbb);
+    }
 }

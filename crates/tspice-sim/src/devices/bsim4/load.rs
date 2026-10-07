@@ -776,7 +776,7 @@ pub fn load(
         vsbs = ty * (x[here.sbNode] - x[here.sNodePrime]);
         vses = ty * (x[here.sNode] - x[here.sNodePrime]);
         vdes = ty * (x[here.dNode] - x[here.sNodePrime]);
-        qdef = 0.0;
+        qdef = ty * x[here.qNode];
         let s0 = &ck.st.s[0];
 
         vgdo = s0[here.vgs] - s0[here.vds];
@@ -3709,6 +3709,10 @@ pub fn load(
             if truth(here.acnqsMod) {
                 here.taunet = 1.0 / T1;
             }
+            ck.st.s[0][here.qcheq] = qcheq;
+            if truth(here.trnqsMod) {
+                ck.integrate(here.qcheq);
+            }
         }
     }
 
@@ -4318,6 +4322,10 @@ pub fn load(
         }
     }
 
+    if truth(here.trnqsMod) {
+        ck.st.s[0][here.qcdump] = qdef * ScalingFactor;
+        ck.integrate(here.qcdump);
+    }
     {
         let s0 = &mut ck.st.s[0];
         s0[here.qg] = qgate;
@@ -4370,6 +4378,42 @@ pub fn load(
         cqdef = ck.st.s[0][here.cqcdump] - gqdef * qdef;
         cqcheq = ck.st.s[0][here.cqcheq] - (gcqgb * vgb - gcqdb * vbd - gcqsb * vbs) + T0;
     }
+
+    // DC (SPICE's line850): no charge currents and no NQS terms
+    if ck.integ.is_none() {
+        ceqqd = 0.0;
+        ceqqb = 0.0;
+        ceqqg = 0.0;
+        ceqqjs = 0.0;
+        ceqqjd = 0.0;
+        ceqqgmid = 0.0;
+        cqdef = 0.0;
+        cqcheq = 0.0;
+        gqdef = 0.0;
+        gcqgb = 0.0;
+        gcqdb = 0.0;
+        gcqsb = 0.0;
+        gcqbb = 0.0;
+        ggtg = 0.0;
+        ggtd = 0.0;
+        ggts = 0.0;
+        ggtb = 0.0;
+        dxpart = if here.mode > 0.0 { 0.4 } else { 0.6 };
+        sxpart = 1.0 - dxpart;
+        ddxpart_dVd = 0.0;
+        ddxpart_dVg = 0.0;
+        ddxpart_dVb = 0.0;
+        ddxpart_dVs = 0.0;
+        dsxpart_dVd = 0.0;
+        dsxpart_dVg = 0.0;
+        dsxpart_dVb = 0.0;
+        dsxpart_dVs = 0.0;
+        if !truth(here.trnqsMod) {
+            here.gtau = 0.0;
+        }
+    }
+    here.nqs_dxpart = dxpart;
+    here.nqs_qdef = qdef;
     if (here.mode >= 0.0) {
         Gm = here.gm;
         Gmbs = here.gmbs;
