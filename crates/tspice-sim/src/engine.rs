@@ -157,6 +157,46 @@ impl Engine {
                 e
             })
             .collect();
+        // `I(R)` of a linear resistor in behavioral expressions becomes
+        // V(a,b)/R (resistors have no branch-current unknown).
+        {
+            use tspice_expr::{BinaryOp, Expr};
+            let res: HashMap<String, (String, String, f64)> = ckt
+                .elements
+                .iter()
+                .filter(|e| e.kind == ElementKind::Resistor && e.nodes.len() >= 2)
+                .filter_map(|e| {
+                    let r = ["r", "value", "resistance"]
+                        .iter()
+                        .find_map(|k| e.params.get(*k).copied())?;
+                    let name = |n: u32| ckt.nodes.get(n as usize).cloned().unwrap_or_default();
+                    Some((
+                        e.name.to_ascii_lowercase(),
+                        (name(e.nodes[0]), name(e.nodes[1]), r),
+                    ))
+                })
+                .collect();
+            if !res.is_empty() {
+                for e in renamed.iter_mut() {
+                    for x in e.exprs.values_mut() {
+                        *x = x.rewrite(&mut |t| match t {
+                            Expr::Current(f, d)
+                                if f.eq_ignore_ascii_case("i")
+                                    && res.contains_key(&d.to_ascii_lowercase()) =>
+                            {
+                                let (a, b, r) = &res[&d.to_ascii_lowercase()];
+                                Expr::Binary(
+                                    BinaryOp::Div,
+                                    Box::new(Expr::Voltage(a.clone(), Some(b.clone()))),
+                                    Box::new(Expr::Num(*r)),
+                                )
+                            }
+                            other => other,
+                        });
+                    }
+                }
+            }
+        }
         // Subcircuit pin ammeters (`Ix(x1:pin)`): measured pins get their
         // own node, numbered right after the circuit nodes.
         let mut amm = AmmeterGroup::default();
@@ -424,7 +464,10 @@ impl Engine {
         let nnz = pattern.nnz();
         let mut lu = LuSolver::new(pattern.clone());
         lu.pivrel = o.pivrel;
-        lu.pivtol = o.pivtol;
+        // LTspice factors matrices with pivots far below `pivtol` (e.g. a
+        // node held only by a 1e16 ohm resistor, Educational/S-param.asc);
+        // only (numerically) zero pivots are singular.
+        lu.pivtol = o.pivtol * 1e-17;
         let method = match o.method {
             IntegrationMethod::Gear => Method::Gear,
             _ => Method::Trap,
