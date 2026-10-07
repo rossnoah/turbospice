@@ -1,5 +1,5 @@
 //! Output bookkeeping around an external simulator run (LTspice), which
-//! always writes `<stem>.raw`, `.op.raw`, `.log`, `.net` and
+//! always writes `<stem>.raw`, `.op.raw`, `.log`, `.db`, `.net` and
 //! `.fra_<name>.raw` next to its input.
 //!
 //! - [`prepare`] removes stale results so a failed run never shows old data.
@@ -46,7 +46,7 @@ fn is_output(name: &str, stem: &str, input_ext: &str) -> bool {
         return false;
     };
     match rest {
-        "raw" | "op.raw" | "log" => true,
+        "raw" | "op.raw" | "log" | "db" => true,
         // The netlist LTspice writes for a schematic; never the input itself.
         "net" => !input_ext.eq_ignore_ascii_case("net"),
         r => r.starts_with("fra_") && r.ends_with(".raw") && !r.contains('/'),

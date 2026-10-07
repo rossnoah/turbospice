@@ -718,8 +718,8 @@ export function stepValues(s: Pick<StepCommand, "sweep" | "start" | "stop" | "in
 
 // ------------------------------------------------------------------ analysis directives in documents
 
-const ANALYSIS_WORD = /^\s*\.(tran|ac|dc|op|noise|tf)\b/i;
-const COMMENTED_ANALYSIS = /^\s*[;*]+\s*(\.(?:tran|ac|dc|op|noise|tf)\b.*)$/i;
+const ANALYSIS_WORD = /^\s*\.(tran|ac|dc|op|noise|tf|fra)\b/i;
+const COMMENTED_ANALYSIS = /^\s*[;*]+\s*(\.(?:tran|ac|dc|op|noise|tf|fra)\b.*)$/i;
 
 /** An active analysis line inside a schematic directive. */
 export interface DirectiveAnalysis {

@@ -70,6 +70,8 @@ const files = {
   "typo.cir": "* netlist with a typo (TurboSpice e2e)\nV1 in 0 PULSE(0 1 0 1u 1u 0.5m 1m)\nR1 in out 1k\nC1 out 0 100n\nQ1 out\n.tran 1m\n.end\n",
   "stepped_meas.asc": asc([".tran 3m", ".step param r list 500 1k 2k 4k", ".meas tran vmax MAX V(out)\n.meas tran tr TRIG V(out) VAL=0.1 RISE=1 TARG V(out) VAL=0.9 RISE=1"]),
   "for_netlist.asc": asc([".tran 2m"]),
+  "compare_rc.asc": asc([".tran 3m"]),
+  "fra_rc.cir": "* FRA of an RC divider (TurboSpice e2e)\nV1 in 0 1\nR1 in a 1k\n@1 a b fstart=1k fend=8k oct=1\nR2 b 0 1k\nC1 b 0 1u\n.fra\n.end\n",
   "hier_tran.asc": readFileSync(join(root, "fixtures/hier_top.asc"), "utf8").replace("!.op", "!.tran 1m"),
   "hier_div.asc": readFileSync(join(root, "fixtures/hier_div.asc"), "utf8"),
   "hier_div.asy": readFileSync(join(root, "fixtures/hier_div.asy"), "utf8"),
@@ -362,6 +364,78 @@ await flow("settings", async () => {
   check("Simulation settings produce default options", preview.includes("method=gear") && preview.includes("reltol=1e-4"), preview);
   await page.locator('[data-testid="simulation-pane"] button', { hasText: "Reset to defaults" }).click();
   await page.keyboard.press("Escape");
+});
+
+const LTSPICE = process.env.TSPICE_LTSPICE_RUN ?? join(root, "../../../../re/scripts/ltspice-run");
+const haveLtspice = existsSync(LTSPICE) && existsSync(join(dirname(LTSPICE), "../runtime"));
+const useLtspice = (on) =>
+  page.evaluate(
+    async ([cmd, on]) => {
+      const { updateSettings, settings } = await import("/src/settings/settings.ts");
+      updateSettings({ simulator: { ...settings.get().simulator, command: on ? cmd : "", args: [] } });
+    },
+    [LTSPICE, on],
+  );
+
+await flow("fra", async () => {
+  await useLtspice(haveLtspice);
+  await open(join(work, "fra_rc.cir"));
+  await page.locator(".cm-content").click();
+  // Configure Analysis on the .fra line: the FRA tab.
+  await page.evaluate(async () => {
+    const { configureAnalysisDialog } = await import("/src/schematic/AnalysisDialog.tsx");
+    void configureAnalysisDialog(".fra Tstop=10m uic", { sources: ["V1"], nets: ["a", "b"] });
+  });
+  await page.waitForSelector(".ts-dialog:has-text('Configure analysis')");
+  const tab = await page.locator(".an-tab.active").innerText();
+  check("Configure Analysis opens .fra on its FRA tab", tab === "FRA", tab);
+  await page.locator(".ts-dialog input[aria-label='Save state']").check();
+  const line = await page.locator(".an-directive-input").inputValue();
+  check("…and its fields edit the line", line === ".fra Tstop=10m uic savestate", line);
+  await shot("configure-fra.png", await page.locator(".ts-dialog").boundingBox());
+  await page.keyboard.press("Escape");
+  await page.locator(".cm-content").click();
+  await page.keyboard.press("Alt+R");
+  const toast = page.locator(".ts-toast", { hasText: ".fra" }).first();
+  await toast.waitFor({ timeout: 60000 });
+  const txt = await toast.innerText();
+  check(".fra explains the built-in engine can't run it and offers LTspice", /doesn't run \.fra/.test(txt) && /(Run with LTspice|Set up LTspice)/.test(txt), txt);
+  await shot("fra-offer.png");
+  if (!haveLtspice) return check("…LTspice run skipped (no oracle here)", true);
+  await toast.locator("button", { hasText: "Run with LTspice" }).click();
+  await page.waitForSelector(".ts-tab:has-text('fra_rc.fra_1.raw')", { timeout: 120000 });
+  const bode = await page.evaluate(() => {
+    const d = window.__tspice.workspace.allDocs().find((x) => x.kind === "waveform" && /fra_1/.test(x.title()));
+    return d ? { complex: d.ds.complex, vars: d.ds.variables.map((v) => v.name) } : null;
+  });
+  check("…and LTspice's FRA Bode data opens", !!bode && bode.complex, JSON.stringify(bode));
+  await shot("fra-bode.png");
+});
+
+await flow("compare", async () => {
+  if (!haveLtspice) return check("compare skipped (no LTspice oracle here)", true);
+  await useLtspice(true);
+  const p = join(work, "compare_rc.asc");
+  await open(p);
+  await focusCanvas();
+  await page.evaluate(async () => {
+    const { executeCommand } = await import("/src/commands/registry.ts");
+    executeCommand("sim.compare");
+  });
+  await page.waitForSelector('[data-testid="compare-tab"]', { timeout: 180000 });
+  await page.waitForTimeout(600);
+  const rows = await page.locator('[data-testid="compare-tab"] tbody tr').count();
+  const w = await page.evaluate(() => {
+    const d = window.__tspice.workspace.allDocs().find((x) => x.kind === "waveform");
+    return { traces: d.state.panes.flatMap((p) => p.traces.map((t) => t.name)) };
+  });
+  check("Compare with LTspice lists differences", rows >= 3, `${rows} rows`);
+  check("…and overlays LTspice's traces", w.traces.some((t) => t.endsWith("[LTspice]")), w.traces.join(", "));
+  const rel = await page.locator('[data-testid="compare-tab"] tbody tr').first().locator("td").nth(2).innerText();
+  check("…which agree closely on an RC", parseFloat(rel) < 1, rel);
+  check("…with LTspice's outputs in ltspice-compare/ and ours kept", existsSync(join(work, "ltspice-compare/compare_rc.raw")) && existsSync(join(work, "compare_rc.raw")) && !existsSync(join(work, "compare_rc.tspice-stash")));
+  await shot("compare.png");
+  await useLtspice(false);
 });
 
 // ---------------------------------------------------------------- done
