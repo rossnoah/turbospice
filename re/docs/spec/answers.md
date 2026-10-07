@@ -333,6 +333,16 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
   Ilimit shows no settling lag in a transient.
 - **Lser** behaves as an inductor in series with the switch.
 - **`I(S)` in a B-source** is the reported value (n2 -> n1 for S, n1 -> n2 for W).
+- **`on` / `off` instance flags** (S and W): the initial state of a hysteretic switch for the
+  operating point; the default is off. With the control inside the hysteresis band the state
+  persists into the transient (`switches/sw_init`: `S1 ... on` conducts from t = 0 with
+  `V(c) = 0.5` in a `Vt=0.5 Vh=0.2` band; `off` and no flag stay off; same for W).
+- **Event location timing (not fully reproduced):** for hysteretic switches LTspice lands just
+  before the trip point and crosses with a step that is not always 1 ns (`sim/switch_hyst`:
+  1.73e-8 at the 1.4 V trip, then 16x); for a slow ramp it sometimes steps straight past the
+  trip without landing first (control 0.70007 V after a 4.56 ns step for a 0.7 V trip). tspice
+  always lands on the estimated crossing and uses a fixed crossing step, so edges can be
+  offset by up to one crossing step (known-diff `sim2/sw_ilimit`).
 
 ## Transmission lines (elements.md §14, §18, §19; models.md §9, §10)
 

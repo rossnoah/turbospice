@@ -466,7 +466,13 @@ impl DeviceGroup for SwitchGroup {
                     c.st.s[0][d.s] > 0.5
                 };
                 let (ton, toff) = d.trips();
-                let on = if d.law.vh == 0.0 {
+                // the first OP iteration (all nodes at 0) takes the state
+                // from the instance flag (`on`; default off), so a control
+                // inside the hysteresis band keeps it (oracle:
+                // switches/sw_init)
+                let on = if !tran && c.init == crate::ctx::InitMode::Junction {
+                    d.init_on
+                } else if d.law.vh == 0.0 {
                     vc > d.law.vt
                 } else if vc > ton {
                     true

@@ -1,0 +1,22 @@
+* switch initial state flags (on/off) with the control inside the hysteresis band
+V1 vcc 0 1
+Vc c 0 PULSE(0.5 0.65 1u 1u 1u 2u 10u)
+S1 vcc a c 0 SWH on
+R1 a 0 1k
+S2 vcc b c 0 SWH off
+R2 b 0 1k
+S3 vcc d c 0 SWH
+R3 d 0 1k
+Vi ci 0 PULSE(-0.5m -0.35m 1u 1u 1u 2u 10u)
+Ri ci 0 1
+W1 vcc e Vi CSWH on
+R4 e 0 1k
+W2 vcc f Vi CSWH off
+R5 f 0 1k
+W3 vcc g Vi CSWH
+R6 g 0 1k
+.model SWH SW(Ron=1 Roff=1Meg Vt=0.5 Vh=0.2)
+.model CSWH CSW(Ron=1 Roff=1Meg It=0.5m Ih=0.2m)
+.tran 0 8u
+.options numdgt=16 plotwinsize=0
+.end
