@@ -1,4 +1,5 @@
 * W hysteresis and smooth W in a transient; S with a control referenced to a non-ground node
+* tspice: tier=known-diff reason="switch edges land differently: LTspice lands just before a hysteretic trip and sometimes switches at the landing point (control 0.49999997 for a 0.5 trip); tspice lands on the estimated crossing and crosses with a 1 ns step. Levels between edges match (nrms < 5e-3)"
 V1 vcc 0 5
 Vi ci 0 SINE(0 2m 10k)
 Vs ci x 0

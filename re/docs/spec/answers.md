@@ -346,8 +346,10 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
   before the trip point and crosses with a step that is not always 1 ns (`sim/switch_hyst`:
   1.73e-8 at the 1.4 V trip, then 16x); for a slow ramp it sometimes steps straight past the
   trip without landing first (control 0.70007 V after a 4.56 ns step for a 0.7 V trip). tspice
-  always lands on the estimated crossing and uses a fixed crossing step, so edges can be
-  offset by up to one crossing step (known-diff `sim2/sw_ilimit`).
+  always lands on the estimated crossing and crosses with a 1 ns step (LTspice uses 1 ns
+  also with dTmax = 0.2 µs and 0.5 µs; tspice shortens it only for dTmax below 1 µs/10), so
+  edges can be offset by up to one crossing step (known-diff `sim2/sw_ilimit`,
+  `switches/adv_csw_hyst`).
 
 ## Transmission lines (elements.md §14, §18, §19; models.md §9, §10)
 

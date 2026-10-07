@@ -631,7 +631,9 @@ impl DeviceGroup for SwitchGroup {
         // after which the integration restarts (see the transient loop).
         let mut dt = f64::INFINITY;
         let h = c.integ.h[0];
-        let hcross = (1e-9f64).min(c.hmin * 10.0);
+        // 1 ns (oracle: also with dTmax = 0.2 us and 0.5 us), shorter only
+        // for very small maximum steps (hmin here is hmax * 1e-4)
+        let hcross = (1e-9f64).min(c.hmin * 100.0);
         for d in &self.devs {
             if d.lser > 0.0 {
                 dt = dt.min(c.charge_step(d.fl));

@@ -1,5 +1,5 @@
 * Voltage-controlled switch with current limit
-* tspice: tier=known-diff reason="Ilimit statics and settling match; the 60 ns turn-on edge of V(out2) is sampled differently (LTspice crosses the S1 event with a 1 ns step, 16x restart; we use 0.2 ns), max error on the edge"
+* tspice: tier=known-diff reason="Ilimit statics and settling match; the turn-on edges are offset by the landing point (LTspice lands 0.39 ns before the S1 trip, tspice on it) and LTspice cuts the step to 8 ns in the S2 transition where tspice doubles; max error on the edge"
 V1 in 0 10
 V2 ctl 0 PULSE(0 1 10u 1u 1u 50u 100u)
 S1 in out ctl 0 SWL
