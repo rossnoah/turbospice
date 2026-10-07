@@ -342,11 +342,21 @@ Oracle runs; circuits in `conformance/circuits/tline/`, `ltra/`, `urc/`.
   bracketing pair of history points and the point before them (`tline/tline_reflect`: the first
   samples of a delayed ramp match to 1e-9 only with this choice; linear interpolation gives
   7.41e-5 instead of 6.59e-5). With it `sim2/tline` and `tline_inverter` match to 1e-11.
-  LTspice puts no breakpoint at `t + Td` for delayed corners. After a rejected time step, the
-  first retry reuses the delayed values of the rejected trial when the retry is only mildly
-  shorter (observed for a cut to 0.81 of the step; a cut to 0.54 recomputes them); tspice reuses
-  them for cuts above 0.75. After a few delayed edges LTspice's step choice diverges from ours
-  (known-diff `tline_reflect`).
+  LTspice puts no breakpoint at `t + Td` for delayed corners.
+- **T delayed-value refresh:** LTspice recomputes the delayed values for a new trial time only
+  when the delayed time `t - Td` lies in a different history interval (between consecutive
+  stored points) than the delayed time of the last accepted point. Otherwise it keeps the values
+  it computed last, including those of a rejected trial at a later time. Accepted points
+  therefore often repeat the previous point's delayed contribution exactly (`tline/tline_ic`:
+  `V(a)` = -0.2546 at both 10.0336 ns and 10.0450 ns). With this rule `tline_freq`, `tline_ic` and
+  `tline_reflect` match (1e-10, 3e-7 and 1.2e-3 nrms; the remaining `tline_reflect` difference
+  is one step choice at the first delayed corner of T3).
+- **T `F=` / `NL=`:** `Td = NL/F`, NL defaults to 0.25 (`tline/tline_freq`).
+- **T `IC=v1,i1,v2,i2`:** used only with `.tran ... uic`; before `t = Td` the delayed port
+  values are the IC values (`V1 - Z0 I1 = v2 + Z0 i2`, `V2 - Z0 I2 = v1 + Z0 i1`). Without uic
+  they are ignored (all-zero response). `tline/tline_ic`.
+- **T with four distinct nodes** and a DC path through the line: one mode, as for the grounded
+  line (`tline/tline_floating`).
 - **O (LTRA):** only the SPICE3 cases are accepted: RLC, RC, LC and RG; any other G != 0 gives
   "Nonzero G (except RG) line not supported yet". LTspice logs "using linear interpolation
   because trytocompact option specified" (history compaction is on by default) and notes

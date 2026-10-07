@@ -1,0 +1,11 @@
+* T line length given as F= [NL=] (NL defaults to 0.25)
+V1 in 0 PULSE(0 1 0 1n 1n 10n 100n) AC 1
+R1 in a 50
+T1 a 0 b 0 Z0=50 F=10Meg NL=0.5
+R2 b 0 100
+R3 in c 50
+T2 c 0 d 0 Z0=50 F=10Meg
+R4 d 0 100
+.tran 0 200n
+.options numdgt=16 plotwinsize=0
+.end

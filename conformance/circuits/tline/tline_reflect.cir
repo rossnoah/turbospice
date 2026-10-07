@@ -1,5 +1,4 @@
 * Lossless lines: open end, capacitive load, PWL step, mismatched source
-* tspice: tier=known-diff reason="first 3 ns of the delayed edge match point for point; later LTspice cuts the step after delayed corners where our LTE accepts (step grids diverge; I(C1) nrms ~8e-3)"
 V1 in 0 PWL(0 0 2n 0 2.5n 1 40n 1 40.2n 0)
 Rs in a 10
 T1 a 0 b 0 Z0=50 Td=3n

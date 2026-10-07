@@ -1,6 +1,6 @@
 LTspice 26.1.1 for MacOS
-Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_98973_23414/tline_reflect.cir
-Start Time: Wed Oct  7 11:23:30 2026
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_40153_28214/tline_reflect.cir
+Start Time: Wed Oct  7 15:23:31 2026
 Options:numdgt=16 plotwinsize=0
 solver = Normal
 Maximum thread count: 18
@@ -9,9 +9,9 @@ temp = 27
 method = trap
 .OP point found by inspection.
 .OP point found by inspection.
-Total elapsed time: 0.089 seconds.
+Total elapsed time: 0.077 seconds.
 Total iterations: 2182
 
 Files loaded:
-/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_98973_23414/tline_reflect.cir
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_40153_28214/tline_reflect.cir
 

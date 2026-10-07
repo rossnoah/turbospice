@@ -21,8 +21,6 @@ use crate::SimError;
 use crate::ctx::{AcCtx, LoadCtx, MatrixAlloc, OutVar, States, UnknownAlloc, dev_display};
 
 const QUAD_INTERP: bool = true;
-const REUSE_FIRST_TRIAL: bool = true;
-const REUSE_RATIO: f64 = 0.75;
 
 #[derive(Debug, Clone)]
 struct TLine {
@@ -40,8 +38,14 @@ struct TLine {
     hist: Vec<(f64, f64, f64, f64, f64)>,
     /// Time of the current trial and the delayed values used for it.
     trial_t: f64,
-    trials: u32,
+    /// Delayed values in use, and the history interval (its lower point)
+    /// of the last accepted point's delayed time (see `load`).
     cached: (f64, f64, f64, f64),
+    cache_key: Option<f64>,
+    /// `IC=v1,i1,v2,i2`: the port values before t = 0, used with `uic`
+    /// (oracle: tline/tline_ic; ignored without uic).
+    ic: Option<(f64, f64, f64, f64)>,
+    use_ic: bool,
 }
 
 #[derive(Debug, Default)]
@@ -87,8 +91,21 @@ impl TLineGroup {
             hk: [0; 4],
             hist: Vec::new(),
             trial_t: f64::NAN,
-            trials: 0,
             cached: (0.0, 0.0, 0.0, 0.0),
+            cache_key: None,
+            ic: (1..=4)
+                .any(|i| e.params.contains_key(&format!("ic{i}")) || e.params.contains_key("ic"))
+                .then(|| {
+                    let g = |i: usize| {
+                        e.params
+                            .get(&format!("ic{i}"))
+                            .or(if i == 1 { e.params.get("ic") } else { None })
+                            .copied()
+                            .unwrap_or(0.0)
+                    };
+                    (g(1), g(2), g(3), g(4))
+                }),
+            use_ic: false,
         });
         Ok(())
     }
@@ -99,6 +116,12 @@ impl TLine {
         let td = t - self.td;
         let h = &self.hist;
         let g = |p: &(f64, f64, f64, f64, f64)| (p.1, p.2, p.3, p.4);
+        if td < 0.0
+            && self.use_ic
+            && let Some(ic) = self.ic
+        {
+            return ic;
+        }
         if h.is_empty() {
             return (0.0, 0.0, 0.0, 0.0);
         }
@@ -143,6 +166,15 @@ impl TLine {
         let f = (td - p0.0) / (p1.0 - p0.0);
         let l = |a: f64, b: f64| a + (b - a) * f;
         (l(p0.1, p1.1), l(p0.2, p1.2), l(p0.3, p1.3), l(p0.4, p1.4))
+    }
+    /// Time of the last history point at or before `td` (-inf if none).
+    fn lower_point(&self, td: f64) -> f64 {
+        let k = self.hist.partition_point(|p| p.0 <= td);
+        if k == 0 {
+            f64::NEG_INFINITY
+        } else {
+            self.hist[k - 1].0
+        }
     }
     fn port_v(&self, x: &[f64]) -> (f64, f64) {
         (x[self.n[0]] - x[self.n[1]], x[self.n[2]] - x[self.n[3]])
@@ -207,16 +239,15 @@ impl DeviceGroup for TLineGroup {
                     d.hist.push((0.0, v1, c.x[d.br1], v2, c.x[d.br2]));
                 }
                 if c.time != d.trial_t {
-                    // a new trial time point; LTspice keeps the delayed
-                    // values of a step's first trial for the first retry
-                    // after a mild rejection (oracle: tline/tline_reflect)
-                    d.trials += 1;
-                    let t0 = d.hist.last().map(|p| p.0).unwrap_or(0.0);
-                    let mild = d.trials == 2
-                        && d.trial_t.is_finite()
-                        && (c.time - t0) > REUSE_RATIO * (d.trial_t - t0);
+                    // LTspice refreshes the delayed values only when the
+                    // delayed time lies in a different history interval
+                    // than the delayed time of the last accepted point;
+                    // otherwise it keeps the values it computed last, even
+                    // those of a rejected trial (oracle: tline/tline_ic,
+                    // tline/tline_freq).
                     d.trial_t = c.time;
-                    if !(REUSE_FIRST_TRIAL && mild) {
+                    let key = d.lower_point(c.time - d.td);
+                    if d.cache_key != Some(key) {
                         d.cached = d.delayed(c.time);
                     }
                 }
@@ -234,6 +265,11 @@ impl DeviceGroup for TLineGroup {
             }
         }
     }
+    fn init_uic(&mut self, _x: &[f64], _st: &mut States) {
+        for d in &mut self.devs {
+            d.use_ic = d.ic.is_some();
+        }
+    }
     fn accept(&mut self, x: &[f64], _st: &States, time: f64) {
         for d in &mut self.devs {
             let (v1, v2) = d.port_v(x);
@@ -241,8 +277,8 @@ impl DeviceGroup for TLineGroup {
                 d.hist.push((0.0, v1, x[d.br1], v2, x[d.br2]));
             }
             d.hist.push((time, v1, x[d.br1], v2, x[d.br2]));
-            d.trials = 0;
             d.trial_t = f64::NAN;
+            d.cache_key = Some(d.lower_point(time - d.td));
             let keep_from = time - 2.0 * d.td;
             let k = d.hist.partition_point(|p| p.0 < keep_from);
             if k > 1 {
