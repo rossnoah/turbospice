@@ -370,3 +370,33 @@ kept in the corpus: `conformance/circuits/timestep/bsrc_trip_{ramp,sine,fast}.ci
 
 tspice-sim reproduces all of these grids exactly (one exception: a 10 µs trial with a change
 of exactly 1.0 V is decided by round-off in LTspice).
+
+## Switch current limit (`SW` level 1 `Ilimit`) (accuracy agent, oracle runs, 2026-10-07)
+
+Circuits: `V1 in 0 10`, `S2 in out2 ctl 0 SWL2`, `R2 out2 0 10`,
+`SW(Ron=0.1 Roff=1Meg Vt=0.5 Vh=-0.2 Ilimit=0.5)`, control `PULSE(0 1 10u 1u 1u ...)` (or a PWL
+ramp), dTmax 0.05/0.1/0.2 µs; also `Vh=0`, `Ilimit=5` (never limiting) and a constant control.
+Kept in the corpus: `conformance/circuits/sim2/sw_ilimit.cir`, `sw_ilimit_ring.cir`.
+
+- **Level 1 `Ilimit` is an abrupt clamp**, `|I| = min(g|V|, Ilimit)`: at Vc = Vt (g = 1/√(Ron·Roff))
+  the output is exactly the unlimited divider value, where `Ilimit·tanh(gV/Ilimit)` would be
+  0.13 % lower.
+- **Overshoot and ringing after turn-on**: V(out2) reaches 5.0081 V (limit 5 V) and then
+  rings with the per-step recurrence `e(n+1) = e(n) - e(n-1)/2` (e = V - 5 V): a period of 8
+  time steps and a decay of 16 per period, whatever the step size. A constant control from
+  t = 0 gives exactly 5 V. This is reproduced to 1e-11 by: (1) the clamped switch is stamped
+  as its chord conductance `Ilimit/|V|` with no derivative terms, so Newton becomes a
+  fixed-point iteration whose error halves each iteration; (2) the transient Newton starts
+  from the linear predictor; (3) **on convergence the solution kept is the point of the last
+  linearization** (the iterate the devices were loaded at), not the result of the final solve
+  (SPICE3 keeps `CKTrhsOld`). In steady state that is one chord step from the predictor:
+  e(n+1) = (2e(n) - e(n-1))/2. At the turn-on point the iteration runs until two iterates
+  differ by less than reltol·|V| + vntol; the kept value 5.008101905 is the 9th iterate.
+- The reported switch current is not the KCL current: it is the chord conductance times the
+  switch voltage of the final solve (5.0081 V on 10 Ω reports 0.500405 A). Not reproduced
+  (tspice reports the clamped current, 0.5 A).
+- **Smooth switches (`Vh < 0`) limit the step** while the control crosses the transition
+  window: about a quarter of the window per step (`(Vc - (Vt - |Vh|)) / 2|Vh|` advances by
+  0.245-0.28 per step) independent of Ron/Roff, the load and Ilimit; it looks like a
+  truncation-error estimate on the smoothstep. Not reproduced: the grids differ by a few
+  points around each transition.

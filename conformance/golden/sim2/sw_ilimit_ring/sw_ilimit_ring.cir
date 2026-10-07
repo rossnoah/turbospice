@@ -1,0 +1,14 @@
+* Level 1 Ilimit: the chord-conductance iteration from the linear predictor
+* settles with e(n+1) = e(n) - e(n-1)/2 per time step (overshoot, ringing).
+* tspice: tier=tolerance reltol=1e-5
+V1 in 0 10
+V2 ctl 0 PULSE(0 1 10u 1u 1u 50u 100u)
+S2 in out2 ctl 0 SWL2
+R2 out2 0 10
+.model SWL2 SW(Ron=0.1 Roff=1Meg Vt=0.5 Vh=-0.2 Ilimit=0.5)
+.tran 0 30u 0 0.05u
+.options numdgt=16 plotwinsize=0
+.meas TRAN vpk MAX V(out2)
+.meas TRAN vlo MIN V(out2) FROM 10.7u TO 11u
+.meas TRAN v11 FIND V(out2) AT 11.15u
+.end

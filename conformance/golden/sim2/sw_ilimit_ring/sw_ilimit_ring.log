@@ -1,0 +1,19 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_42710_19653/sw_ilimit_ring.cir
+Start Time: Wed Oct  7 15:54:29 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.073 seconds.
+Total iterations: 1253
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_42710_19653/sw_ilimit_ring.cir
+
+vpk: MAX(V(out2))=5.00810190529 FROM 0 TO 3e-05
+vlo: MIN(V(out2))=4.997976026 FROM 1.07e-05 TO 1.1e-05
+v11: V(out2)=4.99994535102 at 1.115e-05

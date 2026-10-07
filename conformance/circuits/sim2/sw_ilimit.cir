@@ -1,5 +1,7 @@
 * Voltage-controlled switch with current limit
-* tspice: tier=known-diff reason="Ilimit: static limit matches, but LTspice shows limiter dynamics (overshoot to 5.0058 V for 0.5 A into 10 ohm, decaying over us) that are not modeled"
+* Level 1 Ilimit is an abrupt clamp stamped as its chord conductance: the
+* overshoot and the decaying ringing after turn-on come from that iteration.
+* tspice: tier=tolerance
 V1 in 0 10
 V2 ctl 0 PULSE(0 1 10u 1u 1u 50u 100u)
 S1 in out ctl 0 SWL

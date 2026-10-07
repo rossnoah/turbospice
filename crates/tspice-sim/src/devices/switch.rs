@@ -4,7 +4,8 @@
 //! * `Vh = 0`: hard switch at `Vt`;
 //! * `Vh > 0`: hysteresis, trip points `Vt ± Vh`, state kept between time points;
 //! * `Vh < 0`: smooth transition of `log(G)` between `Vt - |Vh|` and `Vt + |Vh|`;
-//! * `level=2`: `g = exp(A atan((Vc-Vt)/|Vh|) + B)`, `I = Ilimit tanh(g V)`.
+//! * `level=2`: `g = exp(A atan((Vc-Vt)/|Vh|) + B)`, `I = Ilimit tanh(g V)`;
+//! * level 1 `Ilimit`: `|I| = min(g|V|, Ilimit)`.
 
 use num_complex::Complex64;
 use tspice_netlist::circuit::{Element, ElementKind, Model};
@@ -226,10 +227,17 @@ impl DeviceGroup for SwitchGroup {
                 d.smooth_g(vc)
             };
             // current law
-            let (i, gi, dvc) = if d.ilimit.is_finite() {
+            let (i, gi, dvc) = if d.ilimit.is_finite() && d.level == 2 {
                 let t = (g * v / d.ilimit).tanh();
                 let sech2 = 1.0 - t * t;
                 (d.ilimit * t, g * sech2, v * sech2 * dg)
+            } else if d.ilimit.is_finite() && (g * v).abs() > d.ilimit {
+                // level 1: an abrupt clamp, stamped as its chord conductance
+                // Ilimit/|V| without derivative terms, so Newton turns into a
+                // fixed-point iteration that halves the error (oracle,
+                // re/docs/spec/answers.md "Switch current limit")
+                let gs = d.ilimit / v.abs();
+                (gs * v, gs, 0.0)
             } else {
                 (g * v, g, v * dg)
             };
@@ -340,8 +348,10 @@ impl DeviceGroup for SwitchGroup {
     fn eval_outputs(&self, x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             let v = x[d.a] - x[d.b];
-            let i = if d.ilimit.is_finite() {
+            let i = if d.ilimit.is_finite() && d.level == 2 {
                 d.ilimit * (d.g * v / d.ilimit).tanh()
+            } else if d.ilimit.is_finite() {
+                (d.g * v).clamp(-d.ilimit, d.ilimit)
             } else {
                 d.g * v
             };

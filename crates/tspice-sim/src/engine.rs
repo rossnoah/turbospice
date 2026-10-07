@@ -645,6 +645,14 @@ impl Engine {
                     self.names[wi], self.xnew[wi]
                 );
             }
+            if conv && ctl.integ.is_some() {
+                // In transient LTspice keeps the point of the last
+                // linearization (the device states belong to it), not the
+                // final solve (oracle: the chord iteration of a current-
+                // limited switch, re/docs/spec/answers.md "Switch current
+                // limit")
+                return Ok(iter + 1);
+            }
             std::mem::swap(&mut self.x, &mut self.xnew);
             if conv {
                 return Ok(iter + 1);
