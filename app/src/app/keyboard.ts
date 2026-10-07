@@ -4,6 +4,7 @@
  */
 import { eventToKey, hasModifier, lookupKey } from "../commands/keymap";
 import { executeCommand, getCommand } from "../commands/registry";
+import { contextMenuOpen } from "../ui/contextMenu";
 import { anyModalOpen } from "../ui/modal";
 import { workspace } from "../workspace/workspace";
 import { paletteOpen } from "./palette";
@@ -43,7 +44,7 @@ export function installKeyboard(): () => void {
     if (e.defaultPrevented || e.isComposing) return;
     const key = eventToKey(e);
     if (!key) return;
-    if (anyModalOpen()) return;
+    if (anyModalOpen() || contextMenuOpen()) return;
     if (paletteOpen.get() && key !== "Ctrl+K") return;
     const editable = isEditable(e.target);
     const fkey = /(^|\+)F\d+$/.test(key);

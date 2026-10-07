@@ -108,7 +108,8 @@ export function appCommands(): CommandDef[] {
       run: () => {
         const d = workspace.activeDoc();
         if (d instanceof NetlistController) d.find();
-        else notify("Search in schematics is not implemented yet", "info");
+        else if (d instanceof SchematicController && d.kind === "schematic") d.openFind();
+        else notify("Find works in schematics and netlists", "info");
       },
     },
     {

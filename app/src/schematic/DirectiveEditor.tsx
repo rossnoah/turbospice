@@ -5,13 +5,15 @@
  *
  * Keyboard contract inside a Dialog:
  * - Enter inserts a newline (or accepts a completion) and never reaches the
- *   Dialog, so it does not submit.
+ *   Dialog, so it does not submit. With `enterSubmits`, Enter calls
+ *   `onSubmit` instead (unless a completion popup is open) and Shift+Enter
+ *   inserts the newline (P1-13).
  * - Mod-Enter calls `onSubmit` when given; otherwise it bubbles to the Dialog.
  * - Escape closes an open completion popup only; with no popup it bubbles so
  *   the Dialog closes.
  */
 import { completionStatus } from "@codemirror/autocomplete";
-import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, insertNewlineAndIndent } from "@codemirror/commands";
 import { Compartment, EditorState, Prec, type Extension } from "@codemirror/state";
 import { drawSelection, EditorView, keymap, placeholder as placeholderExt, tooltips } from "@codemirror/view";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
@@ -25,6 +27,8 @@ export interface DirectiveEditorProps {
   kind: "directive" | "comment";
   /** Called on Cmd/Ctrl+Enter. */
   onSubmit?: () => void;
+  /** Plain Enter submits too; Shift+Enter inserts a newline. */
+  enterSubmits?: boolean;
   autoFocus?: boolean;
   /** Visible height in lines (default 6). The box is vertically resizable. */
   rows?: number;
@@ -90,6 +94,20 @@ export function DirectiveEditor(props: DirectiveEditorProps) {
                   submit?.();
                   return !!submit;
                 },
+              },
+              {
+                key: "Enter",
+                // Enter accepts the dialog, but an open completion popup takes it first.
+                run: (view) => {
+                  const submit = live.current.onSubmit;
+                  if (!live.current.enterSubmits || !submit || completionStatus(view.state) === "active") return false;
+                  submit();
+                  return true;
+                },
+              },
+              {
+                key: "Shift-Enter",
+                run: (view) => (live.current.enterSubmits ? insertNewlineAndIndent(view) : false),
               },
             ]),
           ),

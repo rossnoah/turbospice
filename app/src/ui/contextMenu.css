@@ -1,0 +1,95 @@
+/* Shared context menu (ui/contextMenu.tsx): Office 2010-style, with an icon
+   gutter, bevelled hover, etched separators and a soft drop shadow. */
+.ts-cm-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+.ts-cm {
+  position: fixed;
+  min-width: 232px;
+  max-width: 420px;
+  padding: 3px;
+  background:
+    linear-gradient(to right, var(--head-top) 0, var(--head-bottom) 31px, var(--border) 31px, var(--border) 32px, transparent 32px),
+    var(--bg-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  box-shadow:
+    0 1px 0 var(--etch-light) inset,
+    0 6px 18px rgba(0, 0, 0, 0.28),
+    0 2px 5px rgba(0, 0, 0, 0.18);
+  pointer-events: auto;
+  outline: none;
+  font: 13px var(--font-ui);
+  color: var(--fg-0);
+  user-select: none;
+}
+.ts-cm-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 26px;
+  padding: 0 10px 0 3px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: default;
+  white-space: nowrap;
+}
+.ts-cm-item.active,
+.ts-cm-item.open {
+  background: linear-gradient(to bottom, var(--btn-hover-top), var(--btn-hover-bottom));
+  border-color: var(--btn-hover-border);
+  box-shadow: 0 1px 0 var(--etch-light) inset;
+}
+.ts-cm-item.disabled {
+  color: var(--fg-2);
+}
+.ts-cm-item.disabled .ts-cm-ic {
+  opacity: 0.45;
+}
+.ts-cm-item.bold .ts-cm-label {
+  font-weight: 650;
+}
+.ts-cm-ic,
+.ts-cm-noicon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-right: 4px;
+}
+.ts-cm-ic.checked {
+  border: 1px solid var(--btn-on-border);
+  border-radius: 3px;
+  background: var(--accent-soft);
+}
+.ts-cm-check {
+  width: 22px;
+  margin-right: 4px;
+  color: var(--accent-strong);
+}
+.ts-cm-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ts-cm-key {
+  margin-left: 18px;
+  color: var(--fg-2);
+  font-size: 11.5px;
+}
+.ts-cm-arrow {
+  margin-left: 6px;
+  color: var(--fg-2);
+}
+.ts-cm-sep {
+  height: 0;
+  margin: 3px 2px 3px 36px;
+  border-top: 1px solid var(--etch-dark);
+  border-bottom: 1px solid var(--etch-light);
+  opacity: 0.55;
+}

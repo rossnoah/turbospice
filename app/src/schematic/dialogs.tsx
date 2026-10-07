@@ -15,7 +15,7 @@ import type { SchematicController } from "./controller";
 
 // ---------------------------------------------------------------- net label
 
-export type LabelKind = "ground" | "label" | IoPinKind;
+export type LabelKind = "ground" | "com" | "label" | IoPinKind;
 
 export interface NetLabelResult {
   name: string;
@@ -24,18 +24,58 @@ export interface NetLabelResult {
 
 const LABEL_KINDS: { kind: LabelKind; label: string }[] = [
   { kind: "ground", label: "Ground (0)" },
+  { kind: "com", label: "COM (common)" },
   { kind: "label", label: "Net label" },
   { kind: "In", label: "Port: input" },
   { kind: "Out", label: "Port: output" },
   { kind: "BiDir", label: "Port: bidirectional" },
 ];
 
+/** Small drawing of each label type (our own artwork), so the choice is visual. */
+function LabelPreview({ kind }: { kind: LabelKind }) {
+  const s = { fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinejoin: "round" as const };
+  let body;
+  switch (kind) {
+    case "ground":
+      body = <path d="M14 3 V8 M7 8 H21 L14 17 Z" {...s} />;
+      break;
+    case "com":
+      body = <path d="M14 3 V11 M8 9 L14 17 L20 9" {...s} />;
+      break;
+    case "label":
+      body = (
+        <>
+          <rect x="3" y="7" width="5" height="5" {...s} />
+          <path d="M8 9.5 H11" {...s} />
+          <text x="12" y="13" fontSize="8" fill="currentColor">
+            N1
+          </text>
+        </>
+      );
+      break;
+    case "In":
+      body = <path d="M2 10 H5 M5 10 L9 5 H25 V15 H9 Z" {...s} />;
+      break;
+    case "Out":
+      body = <path d="M2 10 H5 M5 5 H21 L25 10 L21 15 H5 Z" {...s} />;
+      break;
+    default:
+      body = <path d="M2 10 H4 M4 10 L8 5 H20 L24 10 L20 15 H8 Z" {...s} />;
+  }
+  return (
+    <svg className="sch-label-preview" width="28" height="20" viewBox="0 0 28 20" aria-hidden>
+      {body}
+    </svg>
+  );
+}
+
 function NetLabelBody({ initial, close }: { initial: NetLabelResult; close: (r: NetLabelResult | null) => void }) {
   const [name, setName] = useState(initial.name);
   const [kind, setKind] = useState<LabelKind>(initial.kind);
+  const fixed = kind === "ground" || kind === "com";
   const submit = () => {
-    if (kind !== "ground" && !name.trim()) return;
-    close({ name: kind === "ground" ? "0" : name.trim(), kind });
+    if (!fixed && !name.trim()) return;
+    close({ name: kind === "ground" ? "0" : kind === "com" ? "COM" : name.trim(), kind });
   };
   return (
     <Dialog
@@ -56,12 +96,13 @@ function NetLabelBody({ initial, close }: { initial: NetLabelResult; close: (r: 
     >
       <label className="ts-field">
         <span>Name</span>
-        <input className="ts-input" value={kind === "ground" ? "0" : name} disabled={kind === "ground"} autoFocus onChange={(e) => setName(e.target.value)} />
+        <input className="ts-input" value={kind === "ground" ? "0" : kind === "com" ? "COM" : name} disabled={fixed} autoFocus onChange={(e) => setName(e.target.value)} />
       </label>
-      <div className="sch-radio-group" role="radiogroup" aria-label="Label type">
+      <div className="sch-radio-group sch-label-kinds" role="radiogroup" aria-label="Label type">
         {LABEL_KINDS.map((k) => (
-          <label key={k.kind} className="sch-radio">
+          <label key={k.kind} className={`sch-radio${kind === k.kind ? " on" : ""}`}>
             <input type="radio" name="labelkind" checked={kind === k.kind} onChange={() => setKind(k.kind)} />
+            <LabelPreview kind={k.kind} />
             {k.label}
           </label>
         ))}
@@ -83,7 +124,23 @@ export interface TextResult {
   just?: string;
 }
 
-const JUSTS = ["Left", "Right", "Center", "Top", "Bottom"];
+const JUSTS = ["Left", "Center", "Right", "Top", "Bottom"];
+const INVISIBLE = "(not visible)";
+
+/** Split a justification keyword into its base, vertical flag and visibility. */
+export function splitJust(just: string): { base: string; vertical: boolean; hidden: boolean } {
+  if (/^in/i.test(just)) return { base: "Left", vertical: false, hidden: true };
+  const vertical = /^v/i.test(just);
+  const rest = vertical ? just.slice(1) : just;
+  const base = JUSTS.find((j) => j.toLowerCase() === rest.toLowerCase()) ?? "Left";
+  return { base, vertical, hidden: false };
+}
+
+/** The keyword for a justification choice (`VLeft`, `Invisible`…). */
+export function joinJust(base: string, vertical: boolean, hidden: boolean): string {
+  if (hidden) return "Invisible";
+  return vertical ? `V${base}` : base;
+}
 
 /** Names offered by directive autocomplete. */
 export interface TextAssist {
@@ -96,7 +153,10 @@ function TextBody({ title, initial, full, close, assist }: { title: string; init
   const [text, setText] = useState(initial.text);
   const [kind, setKind] = useState<TextKind>(initial.kind);
   const [size, setSize] = useState(initial.size ?? 2);
-  const [just, setJust] = useState(initial.just ?? "Left");
+  const j0 = splitJust(initial.just ?? "Left");
+  const [justBase, setJustBase] = useState(j0.hidden ? INVISIBLE : j0.base);
+  const [vertical, setVertical] = useState(j0.vertical);
+  const just = joinJust(justBase === INVISIBLE ? "Left" : justBase, vertical, justBase === INVISIBLE);
   const submit = () => close({ text, kind, size, just });
   return (
     <Dialog
@@ -106,7 +166,7 @@ function TextBody({ title, initial, full, close, assist }: { title: string; init
       width={560}
       footer={
         <>
-          <span className="sch-hint">{navigator.platform.includes("Mac") ? "⌘" : "Ctrl"}+Enter to accept</span>
+          <span className="sch-hint">Enter to accept · Shift+Enter for a new line</span>
           <span style={{ flex: 1 }} />
           <button className="ts-btn" onClick={() => close(null)}>
             Cancel
@@ -132,6 +192,7 @@ function TextBody({ title, initial, full, close, assist }: { title: string; init
         onChange={setText}
         kind={kind}
         onSubmit={submit}
+        enterSubmits
         autoFocus
         rows={6}
         placeholder={kind === "directive" ? ".tran 1m" : "Notes…"}
@@ -154,11 +215,15 @@ function TextBody({ title, initial, full, close, assist }: { title: string; init
           </label>
           <label className="ts-field">
             <span>Justification</span>
-            <select className="ts-input" value={just} onChange={(e) => setJust(e.target.value)}>
-              {(JUSTS.includes(just) ? JUSTS : [just, ...JUSTS]).map((j) => (
+            <select className="ts-input" value={justBase} onChange={(e) => setJustBase(e.target.value)} aria-label="Justification">
+              {[...JUSTS, INVISIBLE].map((j) => (
                 <option key={j}>{j}</option>
               ))}
             </select>
+          </label>
+          <label className="ts-check sch-vertical">
+            <input type="checkbox" checked={vertical} disabled={justBase === INVISIBLE} onChange={(e) => setVertical(e.target.checked)} />
+            Vertical text
           </label>
         </div>
       )}
@@ -166,8 +231,70 @@ function TextBody({ title, initial, full, close, assist }: { title: string; init
   );
 }
 
+/**
+ * The comment / directive dialog. Enter accepts (Shift+Enter starts a new
+ * line); with `full`, size, justification, Vertical and "(not visible)" too.
+ */
 export function textDialog(title: string, initial: TextResult, full = false, assist?: TextAssist): Promise<TextResult | null> {
   return openModal<TextResult | null>((close) => <TextBody title={title} initial={initial} full={full} close={close} assist={assist} />);
+}
+
+// ---------------------------------------------------------------- attribute window
+
+const WINDOW_CHOICES: { id: number; key: string; label: string }[] = [
+  { id: 0, key: "InstName", label: "Name (InstName)" },
+  { id: 3, key: "Value", label: "Value" },
+  { id: 123, key: "Value2", label: "Value2" },
+  { id: 38, key: "SpiceModel", label: "SpiceModel" },
+  { id: 39, key: "SpiceLine", label: "SpiceLine" },
+  { id: 40, key: "SpiceLine2", label: "SpiceLine2" },
+];
+
+function AttrWindowBody({ inst, def, close }: { inst: SymbolInstance; def: SymbolDef | null | undefined; close: (id: number | null) => void }) {
+  const value = (key: string) => inst.attrs.find(([k]) => k.toLowerCase() === key.toLowerCase())?.[1] ?? def?.attrs.find(([k]) => k.toLowerCase() === key.toLowerCase())?.[1] ?? "";
+  const shown = (id: number) => {
+    const w = inst.windows.find((x) => x.id === id) ?? def?.windows.find((x) => x.id === id);
+    return !!w && w.size > 0 && !/^in/i.test(w.just);
+  };
+  const first = WINDOW_CHOICES.find((c) => !shown(c.id) && value(c.key)) ?? WINDOW_CHOICES[0];
+  const [pick, setPick] = useState(first.id);
+  return (
+    <Dialog
+      title="Show attribute"
+      onClose={() => close(null)}
+      onSubmit={() => close(pick)}
+      width={400}
+      footer={
+        <>
+          <button className="ts-btn" onClick={() => close(null)}>
+            Cancel
+          </button>
+          <button className="ts-btn primary" onClick={() => close(pick)}>
+            Place
+          </button>
+        </>
+      }
+    >
+      <p className="sch-hint">Choose an attribute of {value("InstName") || inst.name}, then click where its text should go.</p>
+      <div className="sch-radio-group" role="radiogroup" aria-label="Attribute">
+        {WINDOW_CHOICES.map((c) => (
+          <label key={c.id} className="sch-radio">
+            <input type="radio" name="attrwin" checked={pick === c.id} onChange={() => setPick(c.id)} />
+            {c.label}
+            <span className="sch-hint" style={{ marginLeft: 8 }}>
+              {value(c.key) || "(empty)"}
+              {shown(c.id) ? " · shown" : ""}
+            </span>
+          </label>
+        ))}
+      </div>
+    </Dialog>
+  );
+}
+
+/** Attribute Window…: which attribute's text to place (P1-12). */
+export function attributeWindowDialog(inst: SymbolInstance, def: SymbolDef | null | undefined): Promise<number | null> {
+  return openModal<number | null>((close) => <AttrWindowBody inst={inst} def={def} close={close} />);
 }
 
 // ---------------------------------------------------------------- edit existing items
@@ -240,7 +367,8 @@ export async function editTextItem(ctrl: SchematicController, id: string): Promi
 export async function editFlagName(ctrl: SchematicController, id: string): Promise<void> {
   const f = ctrl.schematic.flags.find((x) => x.id === id);
   if (!f) return;
-  const r = await netLabelDialog({ name: f.name === "0" ? "" : f.name, kind: f.name === "0" ? "ground" : (f.iopin ?? "label") });
+  const com = f.name.toUpperCase() === "COM" && !f.iopin;
+  const r = await netLabelDialog({ name: f.name === "0" || com ? "" : f.name, kind: f.name === "0" ? "ground" : com ? "com" : (f.iopin ?? "label") });
   ctrl.focus();
   if (!r) return;
   const sch = ctrl.schematic;

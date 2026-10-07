@@ -2,26 +2,39 @@
  * Command definitions for every `sch.*` id in commands/presets.ts (plus
  * sch.configureAnalysis). The shell maps keys, menus and toolbar buttons to
  * these ids; each acts on the active schematic.
+ *
+ * Edit verbs are selection-aware (P0-05): with items selected in the default
+ * mode, Delete/Rotate/Mirror act on them at once and Move/Stretch/Duplicate
+ * put them on the cursor; with nothing selected they enter LTspice's
+ * verb–noun modes exactly as before.
  */
 import {
   ArrowLeftRight,
   Anchor,
   Circle,
+  ClipboardCopy,
+  ClipboardPaste,
   Copy,
   Cpu,
   Grid3x3,
+  ListChecks,
+  Locate,
   Maximize,
   Minus,
   Move,
+  PencilRuler,
   Redo2,
   Repeat,
   RotateCw,
   Rainbow,
+  Scissors,
   Spline,
   Square,
   SquareDashed,
+  SquarePen,
   StretchHorizontal,
   Tag,
+  TextSelect,
   Trash,
   Type,
   Undo2,
@@ -36,14 +49,37 @@ import {
   CircleDot,
   Waypoints,
   TriangleAlert,
+  Cable,
   type LucideIcon,
 } from "lucide-react";
 import type { CommandDef } from "../commands/registry";
 import { settings, updateSettings } from "../settings/settings";
 import { notify } from "../ui/toast";
 import type { SchematicController } from "./controller";
+import { openDraftingOptions } from "./draftingPane";
 import { problemsPanelOpen, toggleProblemsPanel } from "./liveDiagnostics";
 import { toggleViewPref, viewPrefs } from "./prefs";
+import { schematicClipboard } from "./clipboard";
+
+/** One-line descriptions shown in tooltips, menus and the status bar. */
+export const SCH_DESCRIPTIONS: Record<string, string> = {
+  "sch.paste": "Paste what was last copied or duplicated in any schematic; click to drop it.",
+  "sch.cut": "Copy the selection to the clipboard, then delete it.",
+  "sch.copy": "Copy the selection to the clipboard (as .asc text too).",
+  "sch.duplicate": "Duplicate the selection (or pick items to duplicate) and place the copy.",
+  "sch.delete": "Delete the selection, or pick items to delete.",
+  "sch.move": "Move the selection, or pick items to move. Wires don't follow.",
+  "sch.drag": "Stretch: move items and keep their wires attached.",
+  "sch.rotate": "Rotate the selection or what you're placing by 90°.",
+  "sch.mirror": "Mirror the selection or what you're placing left to right.",
+  "sch.editSelection": "Edit the selected item's properties (also Enter, F2 or a double-click).",
+  "sch.editAllAttributes": "Edit every attribute of the selected component in a table.",
+  "sch.attrWindow": "Show one of the selected component's attributes on the sheet and place its text.",
+  "sch.selectAll": "Select everything on the sheet.",
+  "sch.recenter": "Put the cursor position (or the drawing) in the middle of the view.",
+  "sch.draftingOptions": "Wires, stretch, pin shorts, auto-scroll, cursor and other drafting options.",
+  "sch.busTap": "Place a bus tap: a short angled stub from a bus to a wire.",
+};
 
 export function schematicCommands(getActive: () => SchematicController | null): CommandDef[] {
   const enabled = () => getActive() !== null;
@@ -59,6 +95,7 @@ export function schematicCommands(getActive: () => SchematicController | null): 
     category,
     context: "schematic",
     enabled,
+    ...(SCH_DESCRIPTIONS[id] ? { description: SCH_DESCRIPTIONS[id] } : {}),
     ...extra,
     run: () => {
       const c = getActive();
@@ -67,6 +104,14 @@ export function schematicCommands(getActive: () => SchematicController | null): 
   });
   const place = (id: string, title: string, sym: string, icon: LucideIcon, keywords?: string) =>
     cmd(id, title, "Place", (c) => c.placeSymbol(sym), { icon, keywords });
+  const hasSelection = () => {
+    const c = getActive();
+    return !!c && c.editor.modeKind === "none" && c.editor.hasSelection();
+  };
+  const selectedPart = () => {
+    const h = getActive()?.editor.selection();
+    return h?.kind === "symbol";
+  };
 
   return [
     // ---- Simulate
@@ -88,6 +133,7 @@ export function schematicCommands(getActive: () => SchematicController | null): 
     cmd("sch.zoomArea", "Zoom to Rectangle", "View", (c) => c.editor.startZoomArea(), { icon: ZoomIn }),
     cmd("sch.zoomBack", "Zoom Back", "View", (c) => c.zoomBack(), { icon: ZoomOut, enabled: () => !!getActive()?.canZoomBack() }),
     cmd("sch.zoomFit", "Zoom to Fit", "View", (c) => c.userZoomFit(), { icon: Maximize, keywords: "fit all extents" }),
+    cmd("sch.recenter", "Recenter", "View", (c) => c.recenter(), { icon: Locate, keywords: "center pan" }),
     cmd("sch.grid", "Show Grid", "View", () => updateSettings({ showGrid: !settings.get().showGrid }), {
       icon: Grid3x3,
       checked: () => settings.get().showGrid,
@@ -104,6 +150,10 @@ export function schematicCommands(getActive: () => SchematicController | null): 
     cmd("sch.anchors", "Mark Text Anchors", "View", () => toggleViewPref("anchors"), {
       icon: Anchor,
       checked: () => viewPrefs.get().anchors,
+    }),
+    cmd("sch.draftingOptions", "Drafting Options…", "Tools", () => openDraftingOptions(), {
+      icon: PencilRuler,
+      keywords: "settings ortho stretch pin shorts autoscroll cursor undo wheel",
     }),
 
     // ---- Draw / place
@@ -123,19 +173,38 @@ export function schematicCommands(getActive: () => SchematicController | null): 
       icon: TextCursorInput,
       keywords: "dot command .param .model .tran",
     }),
-    cmd("sch.busTap", "Place Bus Tap", "Place", () => notify("Bus taps are not supported yet.", "info")),
+    cmd("sch.busTap", "Place Bus Tap", "Place", (c) => c.editor.startPlaceBusTap(), { icon: Cable, keywords: "bus tap" }),
     cmd("sch.drawLine", "Draw Line", "Draw", (c) => c.editor.startDraw("LINE"), { icon: Minus, keywords: "annotation" }),
     cmd("sch.drawRect", "Draw Rectangle", "Draw", (c) => c.editor.startDraw("RECTANGLE"), { icon: Square, keywords: "annotation box" }),
     cmd("sch.drawCircle", "Draw Circle", "Draw", (c) => c.editor.startDraw("CIRCLE"), { icon: Circle, keywords: "annotation ellipse" }),
     cmd("sch.drawArc", "Draw Arc", "Draw", (c) => c.editor.startDraw("ARC"), { icon: Rainbow, keywords: "annotation" }),
 
-    // ---- Edit
-    cmd("sch.move", "Move", "Edit", (c) => c.editor.startMove(), { icon: Move }),
-    cmd("sch.drag", "Drag (Stretch)", "Edit", (c) => c.editor.startDrag(), { icon: StretchHorizontal, keywords: "stretch" }),
-    cmd("sch.duplicate", "Duplicate", "Edit", (c) => c.editor.startDuplicate(), { icon: Copy, keywords: "copy" }),
-    cmd("sch.delete", "Delete", "Edit", (c) => c.editor.startDelete(), { icon: Trash, keywords: "remove cut" }),
-    cmd("sch.rotate", "Rotate", "Edit", (c) => void c.editor.rotate(), { icon: RotateCw, enabled: () => !!getActive()?.editor.hasFloat() }),
-    cmd("sch.mirror", "Mirror", "Edit", (c) => void c.editor.mirror(), { icon: ArrowLeftRight, enabled: () => !!getActive()?.editor.hasFloat() }),
+    // ---- Edit (selection-aware)
+    cmd("sch.move", "Move", "Edit", (c) => void (c.editor.floatSelection("move") || c.editor.startMove()), { icon: Move }),
+    cmd("sch.drag", "Drag (Stretch)", "Edit", (c) => void (c.editor.floatSelection("drag") || c.editor.startDrag()), { icon: StretchHorizontal, keywords: "stretch" }),
+    cmd("sch.duplicate", "Duplicate", "Edit", (c) => c.duplicate(), { icon: Copy, keywords: "copy" }),
+    cmd("sch.delete", "Delete", "Edit", (c) => void (c.editor.deleteSelection() || c.editor.startDelete()), { icon: Trash, keywords: "remove" }),
+    cmd("sch.rotate", "Rotate", "Edit", (c) => void c.editor.rotate(), { icon: RotateCw, enabled: () => !!getActive()?.editor.canTransform() }),
+    cmd("sch.mirror", "Mirror", "Edit", (c) => void c.editor.mirror(), { icon: ArrowLeftRight, enabled: () => !!getActive()?.editor.canTransform() }),
+    cmd("sch.cut", "Cut", "Edit", (c) => void c.cut(), { icon: Scissors, enabled: hasSelection }),
+    cmd("sch.copy", "Copy", "Edit", (c) => void c.copy(), { icon: ClipboardCopy, enabled: hasSelection }),
+    cmd("sch.paste", "Paste", "Edit", (c) => void c.paste(), { icon: ClipboardPaste, enabled: () => enabled() && schematicClipboard.get() !== null }),
+    cmd("sch.selectAll", "Select All", "Edit", (c) => c.editor.selectAll(), { icon: ListChecks }),
+    cmd("sch.editSelection", "Edit Properties…", "Edit", (c) => void c.editor.editSelection(false), {
+      icon: SquarePen,
+      keywords: "properties attributes edit value",
+      enabled: () => !!getActive()?.editor.selection(),
+    }),
+    cmd("sch.editAllAttributes", "All Attributes…", "Edit", (c) => void c.editor.editSelection(true), {
+      icon: ListChecks,
+      keywords: "attribute table",
+      enabled: selectedPart,
+    }),
+    cmd("sch.attrWindow", "Attribute Window…", "Edit", (c) => c.placeAttributeWindow(), {
+      icon: TextSelect,
+      keywords: "show attribute text window",
+      enabled: selectedPart,
+    }),
     cmd("sch.undo", "Undo", "Edit", (c) => c.undo(), { icon: Undo2, enabled: () => !!getActive()?.canUndo() }),
     cmd("sch.redo", "Redo", "Edit", (c) => c.redo(), { icon: Redo2, enabled: () => !!getActive()?.canRedo() }),
     cmd("sch.escape", "Leave Mode", "Edit", (c) => c.editor.escape(), { hidden: true }),

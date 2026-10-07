@@ -9,7 +9,7 @@ export class History<T> {
 
   constructor(
     private current: T,
-    private readonly limit = 500,
+    private limit = 500,
   ) {
     this.saved = current;
   }
@@ -18,10 +18,16 @@ export class History<T> {
     return this.current;
   }
 
+  /** Undo depth (Drafting options); older steps are dropped. */
+  setLimit(n: number): void {
+    this.limit = Math.max(1, Math.floor(n));
+    while (this.past.length > this.limit) this.past.shift();
+  }
+
   push(next: T): void {
     if (next === this.current) return;
     this.past.push(this.current);
-    if (this.past.length > this.limit) this.past.shift();
+    while (this.past.length > this.limit) this.past.shift();
     this.future = [];
     this.current = next;
   }
