@@ -667,11 +667,9 @@ dependencies = [
 name = "tspice-cli"
 version = "0.1.0"
 dependencies = [
- "anyhow",
  "clap",
  "serde_json",
  "tspice-mcp",
- "tspice-netlist",
  "tspice-schematic",
  "tspice-session",
  "tspice-sim",

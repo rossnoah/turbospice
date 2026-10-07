@@ -7,13 +7,11 @@ license.workspace = true
 [dependencies]
 tspice-session.workspace = true
 tspice-units.workspace = true
-tspice-netlist.workspace = true
 tspice-schematic.workspace = true
 tspice-sim.workspace = true
 tspice-wave.workspace = true
 tspice-mcp.workspace = true
 clap.workspace = true
-anyhow.workspace = true
 serde_json.workspace = true
 
 

@@ -447,7 +447,8 @@ pub fn render_png(res: &Results, req: &PlotRequest) -> Result<Vec<u8>, String> {
         let x = px(t).round() as i32;
         c.vline(x, top, bottom, grid);
         let s = eng(t);
-        c.text(x - text_width(&s) / 2, bottom + 6, &s, black);
+        let tx = (x - text_width(&s) / 2).clamp(0, (w as i32 - text_width(&s)).max(0));
+        c.text(tx, bottom + 6, &s, black);
     }
     // frame
     c.hline(left, right, top, black);
@@ -455,16 +456,19 @@ pub fn render_png(res: &Results, req: &PlotRequest) -> Result<Vec<u8>, String> {
     c.vline(left, top, bottom, black);
     c.vline(right, top, bottom, black);
     // axis name
-    let unit = if complex {
+    let yunit = if complex {
         match req.complex_part {
-            ComplexPart::Db => " [DB]",
-            ComplexPart::Phase => " [DEG]",
+            ComplexPart::Db => "DB",
+            ComplexPart::Phase => "DEG",
             _ => "",
         }
     } else {
         ""
     };
-    let xname = format!("{}{unit}", res.x_name());
+    if !yunit.is_empty() {
+        c.text(4, top - CHAR_H - 4, yunit, black);
+    }
+    let xname = res.x_name();
     c.text(
         (left + right) / 2 - text_width(&xname) / 2,
         h as i32 - CHAR_H - 6,
