@@ -414,6 +414,15 @@ impl Ctx<'_> {
         let mut model_file: Option<String> = None;
         if block {
             fields.push(self.block(&normalize_name(&inst.name), r, dir));
+            // Per-instance parameters of a hierarchical block.
+            let params: Vec<String> = ["Value", "Value2", "SpiceLine", "SpiceLine2"]
+                .iter()
+                .filter_map(|k| a.nonempty(k))
+                .map(|v| v.split_whitespace().collect::<Vec<_>>().join(" "))
+                .collect();
+            if !params.is_empty() {
+                fields.push(format!("params: {}", params.join(" ")));
+            }
         } else {
             if a.spicemodel_is_file {
                 model_file = a.nonempty("SpiceModel").map(str::to_string);

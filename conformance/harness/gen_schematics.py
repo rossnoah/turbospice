@@ -325,6 +325,28 @@ def hierarchy():
     top.save("ts_hier_top")
 
 
+def hier_params():
+    blk = ("Version 4\r\nSymbolType BLOCK\r\nRECTANGLE Normal -48 -32 48 32\r\n"
+           "PIN -48 0 LEFT 8\r\nPINATTR PinName in\r\nPINATTR SpiceOrder 1\r\n"
+           "PIN 48 0 RIGHT 8\r\nPINATTR PinName OUT\r\nPINATTR SpiceOrder 2\r\n"
+           "PIN 0 32 BOTTOM 8\r\nPINATTR PinName NOFLAG\r\nPINATTR SpiceOrder 3\r\n")
+    (OUT / "ts_hpb.asy").write_bytes(blk.encode())
+    sub = Sch()
+    sub.sym("res", -16, -16, "R1", attrs=[("Value", "{rv}")], nets=["IN", None])
+    sub.sym("res", 84, 84, "R2", nets=["$G_VDD", None])
+    sub.sym("res", 184, -16, "R3", nets=["out", None])
+    sub.sym("res", 284, -16, "R4", nets=["local", None])
+    sub.text(0, 300, "!.param rv=1k")
+    sub.save("ts_hpb")
+    top = Sch()
+    top.sym("ts_hpb", 48, 0, "X1", attrs=[("SpiceLine", "rv=2k")], nets=["a", "b", "c"],
+            pins=[(-48, 0), (48, 0), (0, 32)])
+    top.sym("ts_hpb", 248, 200, "X2", attrs=[("Value2", "rv=3k")], pins=[(-48, 0), (48, 0), (0, 32)])
+    top.sym("res", 284, -16, "R9", nets=["$G_VDD", None])
+    top.text(0, 300, "!.op")
+    top.save("ts_hparams")
+
+
 def bus():
     s = Sch()
     s.sym("cap", 0, 0, "C1[1:3]", attrs=[("Value", "1n")], nets=["a", "0"])
@@ -356,6 +378,7 @@ def main():
     orientations()
     opamps()
     hierarchy()
+    hier_params()
     bus()
     utf16()
 

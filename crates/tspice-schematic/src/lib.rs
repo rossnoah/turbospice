@@ -19,3 +19,4 @@ pub use connectivity::Connectivity;
 pub use library::{LibraryConfig, SymbolLibrary};
 pub mod netlist;
 pub use netlist::{NetlistOptions, NetlistResult, netlist, netlist_file};
+pub mod placement;
