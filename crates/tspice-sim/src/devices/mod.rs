@@ -1,0 +1,139 @@
+//! Device models. Devices are batched by type: each [`DeviceGroup`] owns all
+//! instances of one kind and loops over them in tight, monomorphic loops; the
+//! engine only does dynamic dispatch once per group.
+//!
+//! Instance parameter keys read from `Element::params` (lower-case):
+//!
+//! | Element | keys |
+//! |---|---|
+//! | R | `r` (or `value`/`resistance`), `tc1`, `tc2`, `temp`, `m` |
+//! | C | `c` (or `value`/`capacitance`), `ic`, `rser`, `rpar`, `cpar`, `m` |
+//! | L | `l` (or `value`/`inductance`), `ic`, `rser`, `rpar`, `cpar`, `m` |
+//! | K | `k` (or `value`/`coupling`); inductor names in `extra` |
+//! | V/I | `source`, `ac`; V: `rser`, `cpar` |
+//! | E/G | `gain` (or `value`, `e`, `g`); 4 nodes. `exprs["value"]` → behavioral |
+//! | F/H | `control` = sensing V source, `gain` (or `value`, `f`, `h`) |
+//! | B | `exprs["v"]` or `exprs["i"]` (also `exprs["r"]`) ; `rpar` |
+//! | D/Q/J/M | `model`, `area`, `m`, `temp`, `l`, `w`, `ad`, `as`, `pd`, `ps`, `nrd`, `nrs`; flag `off` |
+//! | S/W | `model`; W: `control`; flags `on`/`off` |
+
+use num_complex::Complex64;
+
+use crate::SimError;
+use crate::ctx::{AcCtx, LoadCtx, MatrixAlloc, OutVar, States, TruncCtx, UnknownAlloc};
+
+pub mod behavioral;
+pub mod bjt;
+pub mod controlled;
+pub mod diode;
+pub mod ichold;
+pub mod jfet;
+pub mod junction;
+pub mod mos1;
+pub mod passive;
+pub mod sources;
+pub mod switch;
+pub mod vdmos;
+
+/// One batch of devices of the same kind.
+pub trait DeviceGroup: Send {
+    fn kind(&self) -> &'static str;
+
+    /// Phase A: internal nodes, branch currents, state slots.
+    fn alloc_unknowns(&mut self, _a: &mut UnknownAlloc) -> Result<(), SimError> {
+        Ok(())
+    }
+
+    /// Phase B: matrix entries (and resolution of controlling branches).
+    fn alloc_matrix(&mut self, m: &mut MatrixAlloc) -> Result<(), SimError>;
+
+    /// Newton load: stamp the linearized companion model at `c.x`.
+    fn load(&mut self, c: &mut LoadCtx);
+
+    /// Small-signal stamps at the operating point (call after a final `load`).
+    fn load_ac(&mut self, _c: &mut AcCtx) {}
+
+    /// Set initial transient state for a `uic` start (charges from `ic=`).
+    fn init_uic(&mut self, _x: &[f64], _st: &mut States) {}
+
+    /// Called after a time point is accepted.
+    fn accept(&mut self, _x: &[f64], _st: &States, _time: f64) {}
+
+    /// Largest acceptable step (LTE / event control) for the candidate point.
+    fn trunc(&self, _c: &TruncCtx, _x: &[f64], _xprev: &[f64]) -> f64 {
+        f64::INFINITY
+    }
+
+    /// First source breakpoint strictly after `t`.
+    fn next_breakpoint(&self, _t: f64) -> f64 {
+        f64::INFINITY
+    }
+
+    /// Smallest waveform feature / max step hints: (min_feature, max_step).
+    fn time_hints(&self) -> (f64, f64) {
+        (f64::INFINITY, f64::INFINITY)
+    }
+
+    /// Resolve transient-dependent defaults of waveforms.
+    fn resolve_tran(&mut self, _tstep: f64, _tstop: f64) {}
+
+    /// Output variables (names) of this group, in a fixed order.
+    fn outputs(&self, _out: &mut Vec<OutVar>) {}
+
+    /// Real output values in the order of [`outputs`](Self::outputs).
+    fn eval_outputs(&self, _x: &[f64], _st: &States, _out: &mut Vec<f64>) {}
+
+    /// Complex (AC) output values in the order of [`outputs`](Self::outputs).
+    fn eval_outputs_ac(&self, _x: &[Complex64], _omega: f64, _out: &mut Vec<Complex64>) {}
+
+    /// Override the DC value of an independent source (for `.dc` sweeps and
+    /// `.tf`). Returns true if the source belongs to this group.
+    fn set_dc_override(&mut self, _name: &str, _value: Option<f64>) -> bool {
+        false
+    }
+
+    /// Current DC value of a named independent source.
+    fn dc_value_of(&self, _name: &str) -> Option<f64> {
+        None
+    }
+
+    /// Re-evaluate temperature-dependent parameters.
+    fn set_temp(&mut self, _temp: f64, _p: &crate::ctx::SimParams) {}
+
+    /// Number of instances.
+    fn len(&self) -> usize;
+
+    fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
+
+/// Look up a numeric instance parameter by any of several keys.
+pub fn param(e: &tspice_netlist::circuit::Element, keys: &[&str]) -> Option<f64> {
+    keys.iter().find_map(|k| e.params.get(*k).copied())
+}
+
+pub fn has_flag(e: &tspice_netlist::circuit::Element, flag: &str) -> bool {
+    e.flags.iter().any(|f| f.eq_ignore_ascii_case(flag))
+}
+
+/// Model parameter with default.
+pub fn mp(m: Option<&tspice_netlist::circuit::Model>, key: &str, default: f64) -> f64 {
+    m.and_then(|m| m.params.get(key).copied())
+        .unwrap_or(default)
+}
+
+/// Model parameter, trying several aliases.
+pub fn mpa(m: Option<&tspice_netlist::circuit::Model>, keys: &[&str], default: f64) -> f64 {
+    m.and_then(|m| keys.iter().find_map(|k| m.params.get(*k).copied()))
+        .unwrap_or(default)
+}
+
+pub fn mgiven(m: Option<&tspice_netlist::circuit::Model>, key: &str) -> bool {
+    m.is_some_and(|m| m.params.contains_key(key))
+}
+
+/// Model flag (bare keyword, stored either as a numeric param >= 0.5 or as text).
+pub fn mflag(m: Option<&tspice_netlist::circuit::Model>, key: &str) -> bool {
+    m.is_some_and(|m| m.params.get(key).is_some_and(|v| *v >= 0.5) || m.text.contains_key(key))
+}

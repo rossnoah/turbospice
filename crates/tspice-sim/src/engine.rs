@@ -1,0 +1,799 @@
+//! Circuit setup, Newton iteration and the DC operating-point strategy chain.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use num_complex::Complex64;
+use tspice_netlist::circuit::{ElementKind, FlatCircuit, InitialCondition, IntegrationMethod};
+use tspice_sparse::{LuError, LuSolver, Pattern, PatternBuilder};
+
+use crate::SimError;
+use crate::ctx::{
+    AcCtx, InitMode, Integ, LoadCtx, MatrixAlloc, Method, OutVar, SimParams, States, TruncCtx,
+    UnknownAlloc, UnknownKind,
+};
+use crate::devices::DeviceGroup;
+use crate::devices::behavioral::BehavioralGroup;
+use crate::devices::bjt::BjtGroup;
+use crate::devices::controlled::ControlledGroup;
+use crate::devices::diode::DiodeGroup;
+use crate::devices::ichold::IcHoldGroup;
+use crate::devices::jfet::JfetGroup;
+use crate::devices::mos1::Mos1Group;
+use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
+use crate::devices::sources::{ISourceGroup, VSourceGroup};
+use crate::devices::switch::SwitchGroup;
+use crate::devices::vdmos::VdmosGroup;
+
+/// Parameters of one Newton solve.
+#[derive(Debug, Clone, Copy)]
+pub struct NewtonCtl {
+    pub max_iter: u32,
+    pub integ: Option<Integ>,
+    pub time: f64,
+    pub src_factor: f64,
+    /// Extra conductance from every node to ground (gmin stepping).
+    pub diag_gmin: f64,
+    pub use_ic: bool,
+    pub init_junction: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NewtonFail {
+    NoConvergence,
+    Singular(usize),
+    NonFinite,
+}
+
+/// Which strategy found the operating point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OpMethod {
+    DirectNewton,
+    GminStepping,
+    SourceStepping,
+    PseudoTransient,
+}
+
+pub struct Engine {
+    pub groups: Vec<Box<dyn DeviceGroup>>,
+    pub ichold: IcHoldGroup,
+    pub names: Vec<String>,
+    pub kinds: Vec<UnknownKind>,
+    /// Number of circuit nodes including ground.
+    pub n_circuit_nodes: usize,
+    pub pattern: Arc<Pattern>,
+    pub mat: Vec<f64>,
+    pub rhs: Vec<f64>,
+    pub x: Vec<f64>,
+    pub xnew: Vec<f64>,
+    pub lu: LuSolver<f64>,
+    pub states: States,
+    pub p: SimParams,
+    pub opts: tspice_netlist::circuit::Options,
+    pub node_diag: Vec<usize>,
+    pub method: Method,
+    pub total_iters: u64,
+    pub uic_inductor_ics: Vec<(usize, f64)>,
+}
+
+fn opt_f64(opts: &tspice_netlist::circuit::Options, key: &str, default: f64) -> f64 {
+    opts.other
+        .get(key)
+        .and_then(|v| tspice_units_parse(v))
+        .unwrap_or(default)
+}
+
+fn tspice_units_parse(s: &str) -> Option<f64> {
+    s.trim().parse::<f64>().ok()
+}
+
+impl Engine {
+    pub fn new(ckt: &FlatCircuit) -> Result<Self, SimError> {
+        let o = &ckt.options;
+        let temp = if ckt.temp.is_finite() && ckt.temp != 0.0 {
+            ckt.temp
+        } else {
+            o.temp
+        };
+        let p = SimParams {
+            abstol: o.abstol,
+            reltol: o.reltol,
+            vntol: o.vntol,
+            chgtol: o.chgtol,
+            trtol: o.trtol,
+            gmin: o.gmin,
+            gfarad: o.gfarad,
+            temp,
+            tnom: o.tnom,
+            thev_induc: o.thev_induc,
+            defl: opt_f64(o, "defl", 100e-6),
+            defw: opt_f64(o, "defw", 100e-6),
+            defad: opt_f64(o, "defad", 0.0),
+            defas: opt_f64(o, "defas", 0.0),
+        };
+        let mut res = ResistorGroup::default();
+        let mut cap = CapacitorGroup::default();
+        let mut ind = InductorGroup::default();
+        let mut vsrc = VSourceGroup::default();
+        let mut isrc = ISourceGroup::default();
+        let mut ctl = ControlledGroup::default();
+        let mut beh = BehavioralGroup::default();
+        let mut dio = DiodeGroup::default();
+        let mut sw = SwitchGroup::default();
+        let mut bjt = BjtGroup::default();
+        let mut jfet = JfetGroup::default();
+        let mut mos = Mos1Group::default();
+        let mut vdmos = VdmosGroup::default();
+        let model_of = |e: &tspice_netlist::circuit::Element| {
+            e.model
+                .as_ref()
+                .and_then(|m| ckt.models.get(&m.to_ascii_lowercase()))
+        };
+        for e in &ckt.elements {
+            let nn = e.nodes.len();
+            let need = |k: usize| -> Result<(), SimError> {
+                if nn < k {
+                    Err(SimError::Setup(format!(
+                        "{}: expected {k} nodes, got {nn}",
+                        e.name
+                    )))
+                } else {
+                    Ok(())
+                }
+            };
+            for &n in &e.nodes {
+                if n as usize >= ckt.nodes.len().max(1) {
+                    return Err(SimError::Setup(format!(
+                        "{}: node index {n} out of range",
+                        e.name
+                    )));
+                }
+            }
+            match e.kind {
+                ElementKind::Resistor => {
+                    need(2)?;
+                    if let Some(x) = e.exprs.get("r").or(e.exprs.get("value")) {
+                        let mut e2 = e.clone();
+                        e2.exprs.insert("r".into(), x.clone());
+                        beh.add(&e2)?;
+                    } else {
+                        res.add(e, &p)?
+                    }
+                }
+                ElementKind::Capacitor => {
+                    need(2)?;
+                    if e.exprs.contains_key("q") {
+                        return Err(SimError::Unsupported(format!("{}: Q= capacitor", e.name)));
+                    }
+                    cap.add(e, &p)?
+                }
+                ElementKind::Inductor => {
+                    need(2)?;
+                    if e.exprs.contains_key("flux") {
+                        return Err(SimError::Unsupported(format!("{}: Flux= inductor", e.name)));
+                    }
+                    ind.add(e, &p)?
+                }
+                ElementKind::MutualInductance => ind.add_coupling(e)?,
+                ElementKind::VoltageSource => {
+                    need(2)?;
+                    vsrc.add(e)?
+                }
+                ElementKind::CurrentSource => {
+                    need(2)?;
+                    isrc.add(e)?
+                }
+                ElementKind::Vcvs | ElementKind::Cccs | ElementKind::Vccs | ElementKind::Ccvs => {
+                    need(2)?;
+                    if e.exprs.contains_key("value") {
+                        beh.add(e)?
+                    } else {
+                        ctl.add(e)?
+                    }
+                }
+                ElementKind::Behavioral => {
+                    need(2)?;
+                    beh.add(e)?
+                }
+                ElementKind::Diode => {
+                    need(2)?;
+                    dio.add(e, model_of(e), &p)?
+                }
+                ElementKind::VSwitch | ElementKind::ISwitch => {
+                    need(2)?;
+                    sw.add(e, model_of(e), &p)?
+                }
+                ElementKind::Bjt => {
+                    need(3)?;
+                    bjt.add(e, model_of(e), &p)?
+                }
+                ElementKind::Jfet => {
+                    need(3)?;
+                    jfet.add(e, model_of(e), &p)?
+                }
+                ElementKind::Mosfet => {
+                    need(3)?;
+                    let m = model_of(e);
+                    if m.is_some_and(|m| m.kind.eq_ignore_ascii_case("vdmos")) {
+                        vdmos.add(e, m, &p)?
+                    } else {
+                        mos.add(e, m, &p)?
+                    }
+                }
+                other => {
+                    return Err(SimError::Unsupported(format!(
+                        "{}: element type {other:?}",
+                        e.name
+                    )));
+                }
+            }
+        }
+        ind.finish(&p)?;
+        let mut ichold = IcHoldGroup::default();
+        let mut uic_inductor_ics = Vec::new();
+        for ic in &ckt.ics {
+            match ic {
+                InitialCondition::NodeVoltage(n, v) => ichold.add(*n as usize, *v, false),
+                InitialCondition::InductorCurrent(name, i) => {
+                    uic_inductor_ics.push((0usize, *i));
+                    let _ = name;
+                }
+            }
+        }
+        // inductor .ic: applied through the inductor's own `ic` handling
+        for ic in &ckt.ics {
+            if let InitialCondition::InductorCurrent(name, i) = ic
+                && !ind.set_ic(name, *i)
+            {
+                return Err(SimError::Setup(format!(".ic: unknown inductor {name}")));
+            }
+        }
+        uic_inductor_ics.clear();
+        for (n, v) in &ckt.nodesets {
+            ichold.add(*n as usize, *v, true);
+        }
+        let mut groups: Vec<Box<dyn DeviceGroup>> = Vec::new();
+        macro_rules! push {
+            ($g:expr) => {
+                if !$g.is_empty() {
+                    groups.push(Box::new($g));
+                }
+            };
+        }
+        push!(res);
+        push!(cap);
+        push!(ind);
+        push!(vsrc);
+        push!(isrc);
+        push!(ctl);
+        push!(beh);
+        push!(dio);
+        push!(sw);
+        push!(bjt);
+        push!(jfet);
+        push!(mos);
+        push!(vdmos);
+
+        // Phase A
+        let mut ua = UnknownAlloc::new(&ckt.nodes);
+        let n_circuit_nodes = ua.names.len();
+        for g in groups.iter_mut() {
+            g.alloc_unknowns(&mut ua)?;
+        }
+        ichold.alloc_unknowns(&mut ua);
+        let n = ua.names.len();
+        let node_map: HashMap<String, usize> = ckt
+            .nodes
+            .iter()
+            .enumerate()
+            .map(|(i, s)| (s.to_ascii_lowercase(), i))
+            .collect();
+        // Phase B
+        let mut ma = MatrixAlloc {
+            pb: PatternBuilder::new(n - 1),
+            branches: &ua.branches,
+            nodes: &node_map,
+            kinds: &ua.kinds,
+            names: &ua.names,
+        };
+        let mut node_diag = Vec::new();
+        for i in 1..n {
+            let h = ma.entry(i, i);
+            if ua.kinds[i] == UnknownKind::Voltage {
+                node_diag.push(h);
+            }
+        }
+        for g in groups.iter_mut() {
+            g.alloc_matrix(&mut ma)?;
+        }
+        ichold.alloc_matrix(&mut ma)?;
+        let pattern = Arc::new(ma.pb.build());
+        let nnz = pattern.nnz();
+        let mut lu = LuSolver::new(pattern.clone());
+        lu.pivrel = o.pivrel;
+        lu.pivtol = o.pivtol;
+        let method = match o.method {
+            IntegrationMethod::Gear => Method::Gear,
+            _ => Method::Trap,
+        };
+        Ok(Self {
+            groups,
+            ichold,
+            names: ua.names,
+            kinds: ua.kinds,
+            n_circuit_nodes,
+            pattern,
+            mat: vec![0.0; nnz + 1],
+            rhs: vec![0.0; n],
+            x: vec![0.0; n],
+            xnew: vec![0.0; n],
+            lu,
+            states: States::new(ua.n_states),
+            p,
+            opts: o.clone(),
+            node_diag,
+            method,
+            total_iters: 0,
+            uic_inductor_ics,
+        })
+    }
+
+    pub fn n_unknowns(&self) -> usize {
+        self.names.len()
+    }
+
+    /// Branch unknown of a named device (V, L, E, H, B-V).
+    pub fn branch_of(&self, name: &str) -> Option<usize> {
+        let want = format!("I({})", crate::ctx::dev_display(name));
+        self.names
+            .iter()
+            .enumerate()
+            .skip(self.n_circuit_nodes)
+            .find(|(i, n)| self.kinds[*i] == UnknownKind::Current && **n == want)
+            .map(|(i, _)| i)
+    }
+
+    pub fn set_dc_override(&mut self, name: &str, v: Option<f64>) -> bool {
+        self.groups.iter_mut().any(|g| g.set_dc_override(name, v))
+    }
+
+    pub fn dc_value_of(&self, name: &str) -> Option<f64> {
+        self.groups.iter().find_map(|g| g.dc_value_of(name))
+    }
+
+    pub fn set_temp(&mut self, temp: f64) {
+        self.p.temp = temp;
+        let p = self.p.clone();
+        for g in self.groups.iter_mut() {
+            g.set_temp(temp, &p);
+        }
+    }
+
+    /// Assemble the Jacobian/RHS at `self.x`. Returns the non-convergence count.
+    pub fn load(&mut self, ctl: &NewtonCtl, init: InitMode) -> u32 {
+        self.mat.iter_mut().for_each(|v| *v = 0.0);
+        self.rhs.iter_mut().for_each(|v| *v = 0.0);
+        let mut c = LoadCtx {
+            mat: &mut self.mat,
+            rhs: &mut self.rhs,
+            x: &self.x,
+            st: &mut self.states,
+            p: &self.p,
+            integ: ctl.integ,
+            time: ctl.time,
+            init,
+            src_factor: ctl.src_factor,
+            noncon: 0,
+            use_ic: ctl.use_ic,
+            uic: false,
+        };
+        for g in self.groups.iter_mut() {
+            g.load(&mut c);
+        }
+        self.ichold.load(&mut c);
+        let noncon = c.noncon;
+        let gd = ctl.diag_gmin + self.opts.gshunt;
+        if gd > 0.0 {
+            for &h in &self.node_diag {
+                self.mat[h] += gd;
+            }
+        }
+        self.mat[0] = 0.0;
+        self.rhs[0] = 0.0;
+        noncon
+    }
+
+    /// Factor the current matrix and solve into `xnew`.
+    fn solve_linear(&mut self) -> Result<(), NewtonFail> {
+        match self.lu.factor_auto(&self.mat[1..]) {
+            Ok(()) => {}
+            Err(LuError::Singular { col }) => return Err(NewtonFail::Singular(col + 1)),
+            Err(_) => return Err(NewtonFail::NonFinite),
+        }
+        self.xnew.copy_from_slice(&self.rhs);
+        self.lu.solve(&mut self.xnew[1..]);
+        self.xnew[0] = 0.0;
+        if self.xnew.iter().any(|v| !v.is_finite()) {
+            return Err(NewtonFail::NonFinite);
+        }
+        Ok(())
+    }
+
+    fn converged(&self) -> bool {
+        let (rt, vn, at) = (self.p.reltol, self.p.vntol, self.p.abstol);
+        for i in 1..self.x.len() {
+            let (a, b) = (self.xnew[i], self.x[i]);
+            let tol = rt * a.abs().max(b.abs())
+                + if self.kinds[i] == UnknownKind::Voltage {
+                    vn
+                } else {
+                    at
+                };
+            if (a - b).abs() > tol {
+                return false;
+            }
+        }
+        true
+    }
+
+    /// Newton–Raphson from the current `x`. On success `x` holds the solution.
+    pub fn newton(&mut self, ctl: &NewtonCtl) -> Result<u32, NewtonFail> {
+        let mut init = if ctl.init_junction {
+            InitMode::Junction
+        } else {
+            InitMode::Float
+        };
+        for iter in 0..ctl.max_iter.max(2) {
+            let noncon = self.load(ctl, init);
+            self.total_iters += 1;
+            self.solve_linear()?;
+            let conv = init == InitMode::Float && noncon == 0 && iter > 0 && self.converged();
+            std::mem::swap(&mut self.x, &mut self.xnew);
+            if conv {
+                return Ok(iter + 1);
+            }
+            init = InitMode::Float;
+        }
+        Err(NewtonFail::NoConvergence)
+    }
+
+    pub fn singular_name(&self, idx: usize) -> String {
+        self.names
+            .get(idx)
+            .cloned()
+            .unwrap_or_else(|| format!("#{idx}"))
+    }
+
+    fn dc_ctl(&self, use_ic: bool) -> NewtonCtl {
+        NewtonCtl {
+            max_iter: self.opts.itl1,
+            integ: None,
+            time: 0.0,
+            src_factor: 1.0,
+            diag_gmin: 0.0,
+            use_ic,
+            init_junction: true,
+        }
+    }
+
+    /// DC operating point with the LTspice strategy chain.
+    pub fn op(&mut self, use_ic: bool) -> Result<OpMethod, SimError> {
+        self.ichold.ic_active = use_ic;
+        let base = self.dc_ctl(use_ic);
+        // .nodeset: one solve with the nodes held, then release.
+        let x0 = if self.ichold.has_nodesets() {
+            self.x.iter_mut().for_each(|v| *v = 0.0);
+            self.ichold.nodeset_active = true;
+            let r = self.newton(&base);
+            self.ichold.nodeset_active = false;
+            if r.is_ok() {
+                self.x.clone()
+            } else {
+                vec![0.0; self.x.len()]
+            }
+        } else {
+            vec![0.0; self.x.len()]
+        };
+        let mut last_fail = NewtonFail::NoConvergence;
+        // 1. direct Newton
+        if !self.opts.noopiter {
+            self.x.copy_from_slice(&x0);
+            self.states.s[0].iter_mut().for_each(|v| *v = 0.0);
+            match self.newton(&base) {
+                Ok(_) => return Ok(OpMethod::DirectNewton),
+                Err(e) => last_fail = e,
+            }
+        }
+        // 2. gmin stepping
+        if self.opts.gminsteps > 0 {
+            self.x.copy_from_slice(&x0);
+            if self.gmin_stepping(&base).is_ok() {
+                return Ok(OpMethod::GminStepping);
+            }
+        }
+        // 3. source stepping
+        if self.opts.srcsteps > 0 {
+            self.x.iter_mut().for_each(|v| *v = 0.0);
+            if self.source_stepping(&base).is_ok() {
+                return Ok(OpMethod::SourceStepping);
+            }
+        }
+        // 4. pseudo-transient
+        if self.opts.ptrantau > 0.0 {
+            self.x.iter_mut().for_each(|v| *v = 0.0);
+            if self.pseudo_transient(&base).is_ok() {
+                return Ok(OpMethod::PseudoTransient);
+            }
+        }
+        Err(match last_fail {
+            NewtonFail::Singular(i) => SimError::Singular {
+                node: self.singular_name(i),
+            },
+            _ => SimError::NoConvergence {
+                analysis: "operating point".into(),
+                detail:
+                    "direct Newton, gmin stepping, source stepping and pseudo-transient all failed"
+                        .into(),
+            },
+        })
+    }
+
+    fn gmin_stepping(&mut self, base: &NewtonCtl) -> Result<(), NewtonFail> {
+        let target = self.p.gmin.max(1e-15);
+        let mut g = 1e-2f64;
+        let mut factor = 10.0f64;
+        let mut first = true;
+        let mut good_x = self.x.clone();
+        let mut good_st = self.states.s[0].clone();
+        let mut steps = 0;
+        loop {
+            steps += 1;
+            if steps > 500 {
+                return Err(NewtonFail::NoConvergence);
+            }
+            let ctl = NewtonCtl {
+                diag_gmin: g,
+                init_junction: first,
+                ..*base
+            };
+            match self.newton(&ctl) {
+                Ok(_) => {
+                    first = false;
+                    good_x.copy_from_slice(&self.x);
+                    good_st.copy_from_slice(&self.states.s[0]);
+                    if g <= target {
+                        break;
+                    }
+                    factor = (factor * 2.0).min(10.0);
+                    g = (g / factor).max(target * 0.999);
+                    if g < target {
+                        g = target;
+                    }
+                }
+                Err(_) => {
+                    if first {
+                        g *= 10.0;
+                        if g > 1.0 {
+                            return Err(NewtonFail::NoConvergence);
+                        }
+                        continue;
+                    }
+                    self.x.copy_from_slice(&good_x);
+                    self.states.s[0].copy_from_slice(&good_st);
+                    let gprev = g * factor;
+                    factor = factor.sqrt();
+                    if factor < 1.0 + 1e-4 {
+                        return Err(NewtonFail::NoConvergence);
+                    }
+                    g = gprev / factor;
+                }
+            }
+        }
+        let ctl = NewtonCtl {
+            diag_gmin: 0.0,
+            init_junction: false,
+            ..*base
+        };
+        self.newton(&ctl).map(|_| ())
+    }
+
+    fn source_stepping(&mut self, base: &NewtonCtl) -> Result<(), NewtonFail> {
+        let mut s = 0.0f64;
+        let ctl0 = NewtonCtl {
+            src_factor: 0.0,
+            ..*base
+        };
+        self.newton(&ctl0)?;
+        let mut good_x = self.x.clone();
+        let mut good_st = self.states.s[0].clone();
+        let mut ds = 1.0 / (self.opts.srcsteps.max(1) as f64);
+        let mut steps = 0;
+        while s < 1.0 {
+            steps += 1;
+            if steps > 2000 {
+                return Err(NewtonFail::NoConvergence);
+            }
+            let st = (s + ds).min(1.0);
+            let ctl = NewtonCtl {
+                src_factor: st,
+                init_junction: false,
+                ..*base
+            };
+            match self.newton(&ctl) {
+                Ok(it) => {
+                    s = st;
+                    good_x.copy_from_slice(&self.x);
+                    good_st.copy_from_slice(&self.states.s[0]);
+                    if it < 10 {
+                        ds *= 2.0;
+                    }
+                }
+                Err(_) => {
+                    self.x.copy_from_slice(&good_x);
+                    self.states.s[0].copy_from_slice(&good_st);
+                    ds /= 4.0;
+                    if ds < 1e-7 {
+                        return Err(NewtonFail::NoConvergence);
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Pseudo-transient: ramp the sources with time constant `ptrantau`
+    /// while every node sees a small capacitance to ground, integrating with
+    /// backward Euler until the solution settles.
+    fn pseudo_transient(&mut self, base: &NewtonCtl) -> Result<(), NewtonFail> {
+        let tau = self.opts.ptrantau;
+        let cnode = 1e-9;
+        let mut t = 0.0;
+        let mut h = tau / 100.0;
+        let tmax = if self.opts.ptranmax > 0.0 {
+            self.opts.ptranmax
+        } else {
+            tau * 1e4
+        };
+        let mut xprev = self.x.clone();
+        let mut steps = 0;
+        while t < tmax {
+            steps += 1;
+            if steps > 100_000 {
+                return Err(NewtonFail::NoConvergence);
+            }
+            let tn = t + h;
+            let sf = 1.0 - (-tn / tau).exp();
+            let ctl = NewtonCtl {
+                src_factor: sf,
+                diag_gmin: cnode / h,
+                init_junction: false,
+                ..*base
+            };
+            // node capacitors as gmin with history current: emulate by
+            // starting from xprev and adding cnode/h * xprev on the RHS
+            let ok = {
+                let mut ok = Err(NewtonFail::NoConvergence);
+                let mut init = InitMode::Float;
+                for iter in 0..base.max_iter {
+                    let noncon = self.load(&ctl, init);
+                    for (k, &hd) in self.node_diag.iter().enumerate() {
+                        let _ = hd;
+                        let i = k + 1;
+                        if self.kinds[i] == UnknownKind::Voltage {
+                            self.rhs[i] += cnode / h * xprev[i];
+                        }
+                    }
+                    self.solve_linear()?;
+                    let conv = noncon == 0 && iter > 0 && self.converged();
+                    std::mem::swap(&mut self.x, &mut self.xnew);
+                    if conv {
+                        ok = Ok(());
+                        break;
+                    }
+                    init = InitMode::Float;
+                }
+                ok
+            };
+            match ok {
+                Ok(()) => {
+                    let dmax = self
+                        .x
+                        .iter()
+                        .zip(&xprev)
+                        .map(|(a, b)| (a - b).abs())
+                        .fold(0.0, f64::max);
+                    t = tn;
+                    xprev.copy_from_slice(&self.x);
+                    h = (h * 1.5).min(tau * 10.0);
+                    if sf > 1.0 - 1e-9 && dmax < self.p.vntol {
+                        break;
+                    }
+                }
+                Err(_) => {
+                    self.x.copy_from_slice(&xprev);
+                    h /= 4.0;
+                    if h < tau * 1e-9 {
+                        return Err(NewtonFail::NoConvergence);
+                    }
+                }
+            }
+        }
+        let ctl = NewtonCtl {
+            init_junction: false,
+            ..*base
+        };
+        self.newton(&ctl).map(|_| ())
+    }
+
+    /// One extra load at the converged solution so devices hold a
+    /// linearization (and charges) consistent with `x`.
+    pub fn final_load(&mut self, ctl: &NewtonCtl) {
+        let _ = self.load(ctl, InitMode::Float);
+    }
+
+    pub fn load_ac(&mut self, omega: f64, mat: &mut [Complex64], rhs: &mut [Complex64]) {
+        mat.iter_mut().for_each(|v| *v = Complex64::new(0.0, 0.0));
+        rhs.iter_mut().for_each(|v| *v = Complex64::new(0.0, 0.0));
+        let mut c = AcCtx {
+            mat,
+            rhs,
+            x: &self.x,
+            st: &self.states,
+            omega,
+            p: &self.p,
+        };
+        for g in self.groups.iter_mut() {
+            g.load_ac(&mut c);
+        }
+        self.ichold.load_ac_diag(c.mat);
+        if self.opts.gshunt > 0.0 {
+            for &h in &self.node_diag {
+                c.mat[h].re += self.opts.gshunt;
+            }
+        }
+        c.mat[0] = Complex64::new(0.0, 0.0);
+        c.rhs[0] = Complex64::new(0.0, 0.0);
+    }
+
+    /// Largest step allowed by device LTE / events for the candidate point.
+    pub fn trunc(&self, integ: Integ, hmin: f64, xprev: &[f64]) -> f64 {
+        let c = TruncCtx {
+            st: &self.states,
+            integ,
+            p: &self.p,
+            hmin,
+        };
+        self.groups
+            .iter()
+            .map(|g| g.trunc(&c, &self.x, xprev))
+            .fold(f64::INFINITY, f64::min)
+    }
+
+    pub fn next_breakpoint(&self, t: f64) -> f64 {
+        self.groups
+            .iter()
+            .map(|g| g.next_breakpoint(t))
+            .fold(f64::INFINITY, f64::min)
+    }
+
+    pub fn outputs(&self) -> Vec<OutVar> {
+        let mut v = Vec::new();
+        for g in &self.groups {
+            g.outputs(&mut v);
+        }
+        v
+    }
+
+    pub fn eval_outputs(&self, out: &mut Vec<f64>) {
+        for g in &self.groups {
+            g.eval_outputs(&self.x, &self.states, out);
+        }
+    }
+}
+
+impl InductorGroup {
+    /// Set the initial current of an inductor (`.ic I(L)=...`).
+    pub fn set_ic(&mut self, name: &str, i: f64) -> bool {
+        self.set_ic_impl(name, i)
+    }
+}

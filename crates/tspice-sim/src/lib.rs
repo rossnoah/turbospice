@@ -1,1 +1,99 @@
-//! tspice-sim
+//! tspice-sim: MNA circuit simulator (`FlatCircuit` → `Dataset`).
+//!
+//! Architecture:
+//! * [`engine::Engine`] owns the unknowns, the sparse Jacobian (pattern fixed
+//!   at setup, LU symbolic analysis reused), device state history and the
+//!   device groups.
+//! * [`devices`] contains one [`devices::DeviceGroup`] per device type
+//!   (batched; see the module docs for the instance-parameter keys).
+//! * [`analysis`] implements `.op` (direct Newton → gmin stepping → source
+//!   stepping → pseudo-transient), `.dc`, `.tran`, `.ac` and `.tf`.
+//!
+//! Numerical methods are the standard SPICE ones (Nagel 1975; Quarles 1989;
+//! Kundert, *The Designer's Guide to SPICE and Spectre*): modified nodal
+//! analysis, Newton–Raphson with junction limiting, trapezoidal / Gear-2
+//! integration with divided-difference LTE control.
+
+#![allow(clippy::needless_range_loop)]
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use tspice_netlist::circuit::{Analysis, FlatCircuit};
+use tspice_wave::dataset::Dataset;
+
+pub mod analysis;
+pub mod ctx;
+pub mod devices;
+pub mod engine;
+pub mod expr;
+pub mod output;
+pub mod waveform;
+
+#[derive(Debug, Clone, PartialEq, thiserror::Error)]
+pub enum SimError {
+    #[error("setup error: {0}")]
+    Setup(String),
+    #[error("singular matrix: check node {node}")]
+    Singular { node: String },
+    #[error("{analysis}: failed to converge ({detail})")]
+    NoConvergence { analysis: String, detail: String },
+    #[error("time step too small at t={time:e}")]
+    TimestepTooSmall { time: f64 },
+    #[error("unsupported: {0}")]
+    Unsupported(String),
+    #[error("simulation cancelled")]
+    Cancelled,
+}
+
+/// Progress report passed to the progress callback.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Progress {
+    /// Fraction complete in [0, 1].
+    pub fraction: f64,
+    /// Current value of the independent variable (time, frequency, sweep value).
+    pub x: f64,
+}
+
+pub type ProgressFn = Arc<dyn Fn(Progress) + Send + Sync>;
+
+/// Run-time options of [`simulate`] (simulator *numeric* options come from
+/// `circuit.options`).
+#[derive(Clone, Default)]
+pub struct SimOptions {
+    /// Called periodically with the progress of the analysis.
+    pub progress: Option<ProgressFn>,
+    /// Set to `true` to cancel the simulation (checked between points).
+    pub cancel: Option<Arc<AtomicBool>>,
+}
+
+impl std::fmt::Debug for SimOptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SimOptions")
+            .field("progress", &self.progress.is_some())
+            .field("cancel", &self.cancel)
+            .finish()
+    }
+}
+
+impl SimOptions {
+    pub fn cancelled(&self) -> bool {
+        self.cancel
+            .as_ref()
+            .is_some_and(|c| c.load(Ordering::Relaxed))
+    }
+    pub fn report(&self, fraction: f64, x: f64) {
+        if let Some(p) = &self.progress {
+            p(Progress { fraction, x });
+        }
+    }
+}
+
+/// Simulate one analysis of a circuit.
+pub fn simulate(
+    circuit: &FlatCircuit,
+    analysis: &Analysis,
+    opts: &SimOptions,
+) -> Result<Dataset, SimError> {
+    analysis::run(circuit, analysis, opts)
+}

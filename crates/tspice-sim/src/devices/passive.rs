@@ -1,0 +1,665 @@
+//! R, C, L and K.
+
+use std::collections::HashMap;
+
+use num_complex::Complex64;
+use tspice_netlist::circuit::{Element, ElementKind};
+use tspice_wave::dataset::VarKind;
+
+use super::{DeviceGroup, param};
+use crate::SimError;
+use crate::ctx::{
+    AcCtx, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc, dev_display,
+};
+
+// ---------------------------------------------------------------- resistor
+
+#[derive(Debug, Clone)]
+struct Resistor {
+    name: String,
+    a: usize,
+    b: usize,
+    r0: f64,
+    tc1: f64,
+    tc2: f64,
+    temp: Option<f64>,
+    m: f64,
+    g: f64,
+    h: [usize; 4],
+}
+
+#[derive(Debug, Default)]
+pub struct ResistorGroup {
+    devs: Vec<Resistor>,
+}
+
+impl ResistorGroup {
+    pub fn add(&mut self, e: &Element, p: &SimParams) -> Result<(), SimError> {
+        let r0 = param(e, &["r", "value", "resistance"])
+            .ok_or_else(|| SimError::Setup(format!("{}: missing resistance", e.name)))?;
+        let mut d = Resistor {
+            name: e.name.clone(),
+            a: e.nodes[0] as usize,
+            b: e.nodes[1] as usize,
+            r0,
+            tc1: param(e, &["tc1", "tc"]).unwrap_or(0.0),
+            tc2: param(e, &["tc2"]).unwrap_or(0.0),
+            temp: param(e, &["temp"]),
+            m: param(e, &["m"]).unwrap_or(1.0),
+            g: 0.0,
+            h: [0; 4],
+        };
+        d.update(p.temp, p.tnom);
+        self.devs.push(d);
+        Ok(())
+    }
+}
+
+impl Resistor {
+    fn update(&mut self, temp: f64, tnom: f64) {
+        let t = self.temp.unwrap_or(temp);
+        let dt = t - tnom;
+        let r = self.r0 * (1.0 + self.tc1 * dt + self.tc2 * dt * dt);
+        let r = if r.abs() < 1e-12 {
+            1e-12f64.copysign(r)
+        } else {
+            r
+        };
+        self.g = self.m / r;
+    }
+}
+
+impl DeviceGroup for ResistorGroup {
+    fn kind(&self) -> &'static str {
+        "R"
+    }
+    fn len(&self) -> usize {
+        self.devs.len()
+    }
+    fn alloc_matrix(&mut self, m: &mut MatrixAlloc) -> Result<(), SimError> {
+        for d in &mut self.devs {
+            d.h = m.conductance(d.a, d.b);
+        }
+        Ok(())
+    }
+    fn load(&mut self, c: &mut LoadCtx) {
+        for d in &self.devs {
+            c.stamp_g(&d.h, d.g);
+        }
+    }
+    fn load_ac(&mut self, c: &mut AcCtx) {
+        for d in &self.devs {
+            c.stamp_g(&d.h, d.g);
+        }
+    }
+    fn set_temp(&mut self, temp: f64, p: &SimParams) {
+        for d in &mut self.devs {
+            d.update(temp, p.tnom);
+        }
+    }
+    fn outputs(&self, out: &mut Vec<OutVar>) {
+        for d in &self.devs {
+            out.push(OutVar {
+                name: format!("I({})", dev_display(&d.name)),
+                kind: VarKind::DeviceCurrent,
+            });
+        }
+    }
+    fn eval_outputs(&self, x: &[f64], _st: &States, out: &mut Vec<f64>) {
+        for d in &self.devs {
+            out.push((x[d.a] - x[d.b]) * d.g);
+        }
+    }
+    fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {
+        let _ = omega;
+        for d in &self.devs {
+            out.push((x[d.a] - x[d.b]) * d.g);
+        }
+    }
+}
+
+// --------------------------------------------------------------- capacitor
+
+#[derive(Debug, Clone)]
+struct Capacitor {
+    name: String,
+    a: usize,
+    b: usize,
+    /// Internal node after Rser (== a without Rser).
+    ai: usize,
+    c: f64,
+    gleak: f64,
+    rser: f64,
+    gpar: f64,
+    cpar: f64,
+    ic: Option<f64>,
+    q: usize,
+    qpar: usize,
+    icbr: usize,
+    h: [usize; 4],
+    hser: [usize; 4],
+    hab: [usize; 4],
+    hic: [usize; 5],
+}
+
+#[derive(Debug, Default)]
+pub struct CapacitorGroup {
+    devs: Vec<Capacitor>,
+}
+
+impl CapacitorGroup {
+    pub fn add(&mut self, e: &Element, p: &SimParams) -> Result<(), SimError> {
+        let c = param(e, &["c", "value", "capacitance"])
+            .ok_or_else(|| SimError::Setup(format!("{}: missing capacitance", e.name)))?;
+        let m = param(e, &["m"]).unwrap_or(1.0);
+        let c = c * m;
+        let rpar = param(e, &["rpar"]);
+        self.devs.push(Capacitor {
+            name: e.name.clone(),
+            a: e.nodes[0] as usize,
+            b: e.nodes[1] as usize,
+            ai: e.nodes[0] as usize,
+            c,
+            // Implicit leak C*gfarad (DC/tran only); an explicit Rpar replaces it.
+            gleak: if rpar.is_some() {
+                0.0
+            } else {
+                (c * p.gfarad).abs()
+            },
+            rser: param(e, &["rser"]).unwrap_or(0.0) / m,
+            gpar: rpar.filter(|r| *r != 0.0).map(|r| m / r).unwrap_or(0.0),
+            cpar: param(e, &["cpar"]).unwrap_or(0.0) * m,
+            ic: param(e, &["ic"]),
+            q: 0,
+            qpar: 0,
+            icbr: 0,
+            h: [0; 4],
+            hser: [0; 4],
+            hab: [0; 4],
+            hic: [0; 5],
+        });
+        Ok(())
+    }
+}
+
+impl DeviceGroup for CapacitorGroup {
+    fn kind(&self) -> &'static str {
+        "C"
+    }
+    fn len(&self) -> usize {
+        self.devs.len()
+    }
+    fn alloc_unknowns(&mut self, a: &mut UnknownAlloc) -> Result<(), SimError> {
+        for d in &mut self.devs {
+            if d.rser > 0.0 {
+                d.ai = a.internal_node(format!("{}#ser", d.name));
+            }
+            d.q = a.states(2);
+            if d.cpar != 0.0 {
+                d.qpar = a.states(2);
+            }
+            if d.ic.is_some() {
+                d.icbr = a.branch(format!("{}#ic", d.name), None);
+            }
+        }
+        Ok(())
+    }
+    fn alloc_matrix(&mut self, m: &mut MatrixAlloc) -> Result<(), SimError> {
+        for d in &mut self.devs {
+            d.h = m.conductance(d.ai, d.b);
+            if d.ai != d.a {
+                d.hser = m.conductance(d.a, d.ai);
+            }
+            d.hab = m.conductance(d.a, d.b);
+            if d.icbr != 0 {
+                let br = d.icbr;
+                d.hic = [
+                    m.entry(d.ai, br),
+                    m.entry(d.b, br),
+                    m.entry(br, d.ai),
+                    m.entry(br, d.b),
+                    m.entry(br, br),
+                ];
+            }
+        }
+        Ok(())
+    }
+    fn load(&mut self, c: &mut LoadCtx) {
+        for d in &self.devs {
+            let v = c.x[d.ai] - c.x[d.b];
+            c.st.s[0][d.q] = d.c * v;
+            let ag0 = c.integrate(d.q);
+            if ag0 != 0.0 {
+                let geq = ag0 * d.c;
+                let ceq = c.st.s[0][d.q + 1] - geq * v;
+                c.stamp_g(&d.h, geq);
+                c.stamp_i(d.ai, d.b, ceq);
+            }
+            c.stamp_g(&d.h, d.gleak);
+            if d.ai != d.a {
+                c.stamp_g(&d.hser, 1.0 / d.rser);
+            }
+            if d.gpar != 0.0 {
+                c.stamp_g(&d.hab, d.gpar);
+            }
+            if d.cpar != 0.0 {
+                let vab = c.x[d.a] - c.x[d.b];
+                c.st.s[0][d.qpar] = d.cpar * vab;
+                let ag0 = c.integrate(d.qpar);
+                if ag0 != 0.0 {
+                    let geq = ag0 * d.cpar;
+                    let ceq = c.st.s[0][d.qpar + 1] - geq * vab;
+                    c.stamp_g(&d.hab, geq);
+                    c.stamp_i(d.a, d.b, ceq);
+                }
+            }
+            if d.icbr != 0 {
+                if !c.is_tran() && c.use_ic {
+                    let ic = d.ic.unwrap_or(0.0);
+                    c.add(d.hic[0], 1.0);
+                    c.add(d.hic[1], -1.0);
+                    c.add(d.hic[2], 1.0);
+                    c.add(d.hic[3], -1.0);
+                    c.add(d.hic[4], -1e-3);
+                    c.rhs[d.icbr] += ic;
+                } else {
+                    c.add(d.hic[4], 1.0);
+                }
+            }
+        }
+    }
+    fn load_ac(&mut self, c: &mut AcCtx) {
+        for d in &self.devs {
+            c.stamp_c(&d.h, d.c);
+            if d.ai != d.a {
+                c.stamp_g(&d.hser, 1.0 / d.rser);
+            }
+            if d.gpar != 0.0 {
+                c.stamp_g(&d.hab, d.gpar);
+            }
+            if d.cpar != 0.0 {
+                c.stamp_c(&d.hab, d.cpar);
+            }
+            if d.icbr != 0 {
+                c.add_re(d.hic[4], 1.0);
+            }
+        }
+    }
+    fn init_uic(&mut self, x: &[f64], st: &mut States) {
+        for d in &self.devs {
+            let v = d.ic.unwrap_or(x[d.ai] - x[d.b]);
+            st.s[0][d.q] = d.c * v;
+            st.s[0][d.q + 1] = 0.0;
+            if d.cpar != 0.0 {
+                st.s[0][d.qpar] = d.cpar * (x[d.a] - x[d.b]);
+                st.s[0][d.qpar + 1] = 0.0;
+            }
+        }
+    }
+    fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
+        let mut dt = f64::INFINITY;
+        for d in &self.devs {
+            dt = dt.min(c.charge_step(d.q));
+            if d.cpar != 0.0 {
+                dt = dt.min(c.charge_step(d.qpar));
+            }
+        }
+        dt
+    }
+    fn outputs(&self, out: &mut Vec<OutVar>) {
+        for d in &self.devs {
+            out.push(OutVar {
+                name: format!("I({})", dev_display(&d.name)),
+                kind: VarKind::DeviceCurrent,
+            });
+        }
+    }
+    fn eval_outputs(&self, x: &[f64], st: &States, out: &mut Vec<f64>) {
+        for d in &self.devs {
+            let mut i = st.s[0][d.q + 1] + d.gleak * (x[d.ai] - x[d.b]);
+            if d.icbr != 0 {
+                i += x[d.icbr];
+            }
+            i += d.gpar * (x[d.a] - x[d.b]);
+            if d.cpar != 0.0 {
+                i += st.s[0][d.qpar + 1];
+            }
+            out.push(i);
+        }
+    }
+    fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {
+        let j = Complex64::new(0.0, omega);
+        for d in &self.devs {
+            let vin = x[d.ai] - x[d.b];
+            let vab = x[d.a] - x[d.b];
+            out.push(vin * (j * d.c) + vab * (j * d.cpar + d.gpar));
+        }
+    }
+}
+
+// ---------------------------------------------------------------- inductor
+
+#[derive(Debug, Clone)]
+struct Inductor {
+    name: String,
+    a: usize,
+    b: usize,
+    l: f64,
+    rser: f64,
+    gpar: f64,
+    cpar: f64,
+    ic: Option<f64>,
+    br: usize,
+    flux: usize,
+    qpar: usize,
+    hkcl: [usize; 4],
+    hbb: usize,
+    hab: [usize; 4],
+}
+
+#[derive(Debug, Clone)]
+struct Coupling {
+    i: usize,
+    j: usize,
+    m: f64,
+    hij: usize,
+    hji: usize,
+}
+
+#[derive(Debug, Default)]
+pub struct InductorGroup {
+    devs: Vec<Inductor>,
+    couplings: Vec<Coupling>,
+    /// Raw K statements: (name, inductor names, k).
+    pending_k: Vec<(String, Vec<String>, f64)>,
+    fluxes: Vec<f64>,
+}
+
+impl InductorGroup {
+    pub fn add(&mut self, e: &Element, _p: &SimParams) -> Result<(), SimError> {
+        let l = param(e, &["l", "value", "inductance"])
+            .ok_or_else(|| SimError::Setup(format!("{}: missing inductance", e.name)))?;
+        let m = param(e, &["m"]).unwrap_or(1.0);
+        let rpar = param(e, &["rpar"]);
+        self.devs.push(Inductor {
+            name: e.name.clone(),
+            a: e.nodes[0] as usize,
+            b: e.nodes[1] as usize,
+            l: l / m,
+            // NaN marks "not given": resolved in `finish` (default 1 mΩ).
+            rser: param(e, &["rser"]).map(|r| r / m).unwrap_or(f64::NAN),
+            gpar: rpar.filter(|r| *r != 0.0).map(|r| m / r).unwrap_or(0.0),
+            cpar: param(e, &["cpar"]).unwrap_or(0.0) * m,
+            ic: param(e, &["ic"]),
+            br: 0,
+            flux: 0,
+            qpar: 0,
+            hkcl: [0; 4],
+            hbb: 0,
+            hab: [0; 4],
+        });
+        Ok(())
+    }
+
+    pub fn add_coupling(&mut self, e: &Element) -> Result<(), SimError> {
+        debug_assert_eq!(e.kind, ElementKind::MutualInductance);
+        let k = param(e, &["k", "value", "coupling"])
+            .ok_or_else(|| SimError::Setup(format!("{}: missing coupling coefficient", e.name)))?;
+        let names: Vec<String> = e
+            .extra
+            .iter()
+            .chain(e.control.iter())
+            .map(|s| s.to_ascii_lowercase())
+            .collect();
+        if names.len() < 2 {
+            return Err(SimError::Setup(format!(
+                "{}: needs at least two inductors",
+                e.name
+            )));
+        }
+        self.pending_k.push((e.name.clone(), names, k));
+        Ok(())
+    }
+
+    /// Resolve K statements and default series resistances.
+    pub fn finish(&mut self, p: &SimParams) -> Result<(), SimError> {
+        let idx: HashMap<String, usize> = self
+            .devs
+            .iter()
+            .enumerate()
+            .map(|(i, d)| (d.name.to_ascii_lowercase(), i))
+            .collect();
+        let mut in_k = vec![false; self.devs.len()];
+        for (kname, names, k) in std::mem::take(&mut self.pending_k) {
+            let mut ids = Vec::new();
+            for n in &names {
+                let i = *idx
+                    .get(n)
+                    .ok_or_else(|| SimError::Setup(format!("{kname}: unknown inductor {n}")))?;
+                ids.push(i);
+                in_k[i] = true;
+            }
+            for x in 0..ids.len() {
+                for y in x + 1..ids.len() {
+                    let (i, j) = (ids[x], ids[y]);
+                    let m = k * (self.devs[i].l * self.devs[j].l).sqrt();
+                    self.couplings.push(Coupling {
+                        i,
+                        j,
+                        m,
+                        hij: 0,
+                        hji: 0,
+                    });
+                }
+            }
+        }
+        for (i, d) in self.devs.iter_mut().enumerate() {
+            if d.rser.is_nan() {
+                d.rser = if p.thev_induc || in_k[i] { 0.0 } else { 1e-3 };
+            }
+        }
+        self.fluxes = vec![0.0; self.devs.len()];
+        Ok(())
+    }
+
+    pub(crate) fn set_ic_impl(&mut self, name: &str, i: f64) -> bool {
+        match self
+            .devs
+            .iter_mut()
+            .find(|d| d.name.eq_ignore_ascii_case(name))
+        {
+            Some(d) => {
+                d.ic = Some(i);
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Branch-current unknown of each inductor, by name (for `.ic I(L)`).
+    pub fn branch_of(&self, name: &str) -> Option<usize> {
+        self.devs
+            .iter()
+            .find(|d| d.name.eq_ignore_ascii_case(name))
+            .map(|d| d.br)
+    }
+}
+
+impl DeviceGroup for InductorGroup {
+    fn kind(&self) -> &'static str {
+        "L"
+    }
+    fn len(&self) -> usize {
+        self.devs.len()
+    }
+    fn alloc_unknowns(&mut self, a: &mut UnknownAlloc) -> Result<(), SimError> {
+        for d in &mut self.devs {
+            d.br = a.branch(format!("I({})", dev_display(&d.name)), Some(&d.name));
+            d.flux = a.states(2);
+            if d.cpar != 0.0 {
+                d.qpar = a.states(2);
+            }
+        }
+        Ok(())
+    }
+    fn alloc_matrix(&mut self, m: &mut MatrixAlloc) -> Result<(), SimError> {
+        for d in &mut self.devs {
+            d.hkcl = [
+                m.entry(d.a, d.br),
+                m.entry(d.b, d.br),
+                m.entry(d.br, d.a),
+                m.entry(d.br, d.b),
+            ];
+            d.hbb = m.entry(d.br, d.br);
+            d.hab = m.conductance(d.a, d.b);
+        }
+        for k in &mut self.couplings {
+            let (bi, bj) = (self.devs[k.i].br, self.devs[k.j].br);
+            k.hij = m.entry(bi, bj);
+            k.hji = m.entry(bj, bi);
+        }
+        Ok(())
+    }
+    fn load(&mut self, c: &mut LoadCtx) {
+        let hold_ic = !c.is_tran() && c.use_ic;
+        for (i, d) in self.devs.iter().enumerate() {
+            self.fluxes[i] = d.l * c.x[d.br];
+        }
+        for k in &self.couplings {
+            self.fluxes[k.i] += k.m * c.x[self.devs[k.j].br];
+            self.fluxes[k.j] += k.m * c.x[self.devs[k.i].br];
+        }
+        let mut ag0 = 0.0;
+        for (i, d) in self.devs.iter().enumerate() {
+            c.st.s[0][d.flux] = self.fluxes[i];
+            ag0 = c.integrate(d.flux);
+            c.add(d.hkcl[0], 1.0);
+            c.add(d.hkcl[1], -1.0);
+            if hold_ic && d.ic.is_some() {
+                c.add(d.hbb, 1.0);
+                c.rhs[d.br] += d.ic.unwrap_or(0.0);
+            } else {
+                c.add(d.hkcl[2], 1.0);
+                c.add(d.hkcl[3], -1.0);
+                c.add(d.hbb, -(d.rser + ag0 * d.l));
+                let veq = c.st.s[0][d.flux + 1];
+                c.rhs[d.br] += veq - ag0 * self.fluxes[i];
+            }
+            if d.gpar != 0.0 {
+                c.stamp_g(&d.hab, d.gpar);
+            } else if d.l != 0.0 {
+                // implicit shunt 1e-12/L (DC and transient only, oracle OQ-A9)
+                c.stamp_g(&d.hab, 1e-12 / d.l.abs());
+            }
+            if d.cpar != 0.0 {
+                let vab = c.x[d.a] - c.x[d.b];
+                c.st.s[0][d.qpar] = d.cpar * vab;
+                let a0 = c.integrate(d.qpar);
+                if a0 != 0.0 {
+                    let geq = a0 * d.cpar;
+                    let ceq = c.st.s[0][d.qpar + 1] - geq * vab;
+                    c.stamp_g(&d.hab, geq);
+                    c.stamp_i(d.a, d.b, ceq);
+                }
+            }
+        }
+        if ag0 != 0.0 {
+            for k in &self.couplings {
+                let held_i = hold_ic && self.devs[k.i].ic.is_some();
+                let held_j = hold_ic && self.devs[k.j].ic.is_some();
+                if !held_i {
+                    c.add(k.hij, -ag0 * k.m);
+                }
+                if !held_j {
+                    c.add(k.hji, -ag0 * k.m);
+                }
+            }
+        }
+    }
+    fn load_ac(&mut self, c: &mut AcCtx) {
+        let jw = Complex64::new(0.0, c.omega);
+        for d in &self.devs {
+            c.add_re(d.hkcl[0], 1.0);
+            c.add_re(d.hkcl[1], -1.0);
+            c.add_re(d.hkcl[2], 1.0);
+            c.add_re(d.hkcl[3], -1.0);
+            c.add(d.hbb, -(jw * d.l + d.rser));
+            if d.gpar != 0.0 {
+                c.stamp_g(&d.hab, d.gpar);
+            }
+            if d.cpar != 0.0 {
+                c.stamp_c(&d.hab, d.cpar);
+            }
+        }
+        for k in &self.couplings {
+            c.add(k.hij, -jw * k.m);
+            c.add(k.hji, -jw * k.m);
+        }
+    }
+    fn init_uic(&mut self, _x: &[f64], st: &mut States) {
+        let cur: Vec<f64> = self.devs.iter().map(|d| d.ic.unwrap_or(0.0)).collect();
+        for (i, d) in self.devs.iter().enumerate() {
+            self.fluxes[i] = d.l * cur[i];
+        }
+        for k in &self.couplings {
+            self.fluxes[k.i] += k.m * cur[k.j];
+            self.fluxes[k.j] += k.m * cur[k.i];
+        }
+        for (i, d) in self.devs.iter().enumerate() {
+            st.s[0][d.flux] = self.fluxes[i];
+            st.s[0][d.flux + 1] = 0.0;
+        }
+    }
+    fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
+        let mut dt = f64::INFINITY;
+        for d in &self.devs {
+            dt = dt.min(c.charge_step(d.flux));
+            if d.cpar != 0.0 {
+                dt = dt.min(c.charge_step(d.qpar));
+            }
+        }
+        dt
+    }
+    fn outputs(&self, out: &mut Vec<OutVar>) {
+        for d in &self.devs {
+            out.push(OutVar {
+                name: format!("I({})", dev_display(&d.name)),
+                kind: VarKind::DeviceCurrent,
+            });
+        }
+        for d in &self.devs {
+            out.push(OutVar {
+                name: format!("{}:flux", dev_display(&d.name)),
+                kind: VarKind::Voltage,
+            });
+        }
+    }
+    fn eval_outputs(&self, x: &[f64], st: &States, out: &mut Vec<f64>) {
+        for d in &self.devs {
+            let gsh = if d.gpar != 0.0 {
+                d.gpar
+            } else if d.l != 0.0 {
+                1e-12 / d.l.abs()
+            } else {
+                0.0
+            };
+            let mut i = x[d.br] + gsh * (x[d.a] - x[d.b]);
+            if d.cpar != 0.0 {
+                i += st.s[0][d.qpar + 1];
+            }
+            out.push(i);
+        }
+        for d in &self.devs {
+            out.push(st.s[0][d.flux]);
+        }
+    }
+    fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {
+        let j = Complex64::new(0.0, omega);
+        for d in &self.devs {
+            out.push(x[d.br] + (x[d.a] - x[d.b]) * (j * d.cpar + d.gpar));
+        }
+        for d in &self.devs {
+            out.push(x[d.br] * d.l);
+        }
+    }
+}
