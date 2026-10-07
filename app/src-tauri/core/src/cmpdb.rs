@@ -255,6 +255,7 @@ pub fn scan_text(text: &str) -> (Vec<SubcktDef>, Vec<ModelDef>) {
     let mut models = Vec::new();
     let lines: Vec<&str> = text.lines().collect();
     let mut comment: Vec<String> = Vec::new();
+    let mut depth = 0usize;
     let mut i = 0;
     while i < lines.len() {
         let t = lines[i].trim();
@@ -284,11 +285,17 @@ pub fn scan_text(text: &str) -> (Vec<SubcktDef>, Vec<ModelDef>) {
             }
         }
         let lower = t.to_ascii_lowercase();
+        // Only top-level definitions can be called; nested ones are local.
         if lower.starts_with(".subckt") {
-            if let Some(s) = parse_subckt(&parts, &comment) {
+            if depth == 0
+                && let Some(s) = parse_subckt(&parts, &comment)
+            {
                 subckts.push(s);
             }
-        } else if lower.starts_with(".model") {
+            depth += 1;
+        } else if lower.starts_with(".ends") {
+            depth = depth.saturating_sub(1);
+        } else if depth == 0 && lower.starts_with(".model") {
             let stmt: Vec<&str> = parts.iter().map(|(s, _)| s.as_str()).collect();
             let stmt = stmt.join(" ");
             if let Some(p) = parse_model(&stmt, false, |_| None) {
@@ -1182,6 +1189,8 @@ mod tests {
 + GBW = 10Meg ; gain-bandwidth\n\
 + Slew=10Meg Vos=0\n\
 R1 in+ in- 1Meg\n\
+.model LOCALD D\n\
+.subckt inner a b\n.ends\n\
 .ends\n\
 .subckt plain a b\n.ends\n\
 .model DX D(Is=1n)\n\

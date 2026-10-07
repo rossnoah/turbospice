@@ -1070,7 +1070,7 @@ function SemiEditor(props: { spec: SemiSpec; inst: SymbolInstance; def: SymbolDe
         </div>
       )}
       <div className="ce-picker inline">
-        {spec.kind !== "diode" || source !== "ltspice" ? <SourceNote source={source} what={`${spec.title.toLowerCase()} models`} /> : null}
+        <SourceNote source={source} what={{ diode: "diode models", bjt: "transistor models", mos: "MOSFET models", jfet: "JFET models" }[spec.kind]} />
         <PickerBar
           q={q}
           setQ={setQ}

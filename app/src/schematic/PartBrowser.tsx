@@ -227,7 +227,7 @@ function PartBrowserBody({ dir, close }: { dir: string | null; close: (r: string
       title="Place component"
       className="pb-dialog"
       onClose={() => close(null)}
-      onSubmit={() => place(cur)}
+      onSubmit={() => (cur ? place(cur) : partHits[0] ? placePart(partHits[0]) : undefined)}
       footer={
         <>
           <span className="pb-keys">
