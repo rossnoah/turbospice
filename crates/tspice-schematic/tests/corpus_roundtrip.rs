@@ -17,7 +17,9 @@ const ROOTS: &[&str] = &[
 ];
 
 fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
     for e in rd.flatten() {
         let p = e.path();
         if p.is_dir() {
@@ -29,7 +31,9 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 fn ext(p: &Path) -> String {
-    p.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default()
+    p.extension()
+        .map(|e| e.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default()
 }
 
 #[test]
@@ -50,21 +54,35 @@ fn corpus_roundtrip() {
         let (out, diags, json_ok) = match e.as_str() {
             "asc" => {
                 let s = Schematic::parse(&bytes);
-                let j: Schematic = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
+                let j: Schematic =
+                    serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
                 let json_ok = encode(&j.to_text(), j.source.encoding).0 == bytes;
-                (encode(&s.to_text(), s.source.encoding).0, s.diagnostics.len(), json_ok)
+                (
+                    encode(&s.to_text(), s.source.encoding).0,
+                    s.diagnostics.len(),
+                    json_ok,
+                )
             }
             "asy" => {
                 let s = Symbol::parse(&bytes);
                 let j: Symbol = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
                 let json_ok = encode(&j.to_text(), j.source.encoding).0 == bytes;
-                (encode(&s.to_text(), s.source.encoding).0, s.diagnostics.len(), json_ok)
+                (
+                    encode(&s.to_text(), s.source.encoding).0,
+                    s.diagnostics.len(),
+                    json_ok,
+                )
             }
             _ => {
                 let s = PlotSettings::parse(&bytes);
-                let j: PlotSettings = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
+                let j: PlotSettings =
+                    serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
                 let json_ok = encode(&j.to_text(), j.source.encoding).0 == bytes;
-                (encode(&s.to_text(), s.source.encoding).0, s.diagnostics.len(), json_ok)
+                (
+                    encode(&s.to_text(), s.source.encoding).0,
+                    s.diagnostics.len(),
+                    json_ok,
+                )
             }
         };
         let st = stats.entry(e.clone()).or_default();
@@ -84,6 +102,13 @@ fn corpus_roundtrip() {
     for f in failures.iter().take(20) {
         println!("MISMATCH {f}");
     }
-    assert!(stats.values().map(|s| s.0).sum::<usize>() > 0, "no corpus files found");
-    assert!(failures.is_empty(), "{} files did not round-trip", failures.len());
+    assert!(
+        stats.values().map(|s| s.0).sum::<usize>() > 0,
+        "no corpus files found"
+    );
+    assert!(
+        failures.is_empty(),
+        "{} files did not round-trip",
+        failures.len()
+    );
 }

@@ -100,14 +100,23 @@ struct Ctx<'a> {
 }
 
 /// Netlist a schematic file.
-pub fn netlist_file(path: &Path, lib: &SymbolLibrary, opts: &NetlistOptions) -> std::io::Result<NetlistResult> {
+pub fn netlist_file(
+    path: &Path,
+    lib: &SymbolLibrary,
+    opts: &NetlistOptions,
+) -> std::io::Result<NetlistResult> {
     let sch = Schematic::read(path)?;
     Ok(netlist(&sch, Some(path), lib, opts))
 }
 
 /// Netlist a parsed schematic. `path` is used for the title and to find
 /// symbols and sub-sheets next to the schematic.
-pub fn netlist(sch: &Schematic, path: Option<&Path>, lib: &SymbolLibrary, opts: &NetlistOptions) -> NetlistResult {
+pub fn netlist(
+    sch: &Schematic,
+    path: Option<&Path>,
+    lib: &SymbolLibrary,
+    opts: &NetlistOptions,
+) -> NetlistResult {
     let dir = path.and_then(|p| p.parent()).map(Path::to_path_buf);
     let mut ctx = Ctx {
         lib,
@@ -121,7 +130,10 @@ pub fn netlist(sch: &Schematic, path: Option<&Path>, lib: &SymbolLibrary, opts: 
     };
     let body = ctx.sheet(sch, dir.as_deref());
     let mut out = String::new();
-    let title = opts.title.clone().unwrap_or_else(|| path.map(|p| p.display().to_string()).unwrap_or_default());
+    let title = opts
+        .title
+        .clone()
+        .unwrap_or_else(|| path.map(|p| p.display().to_string()).unwrap_or_default());
     out += &format!("* {title}\n");
     if let Some(g) = &opts.generator {
         out += &format!("* {g}\n");
@@ -154,7 +166,10 @@ pub fn netlist(sch: &Schematic, path: Option<&Path>, lib: &SymbolLibrary, opts: 
             }
         }
         groups.sort_by(|a, b| a.0.cmp(&b.0));
-        let desc: Vec<String> = groups.iter().map(|(p, v)| format!("{} ({p})", v.join(", "))).collect();
+        let desc: Vec<String> = groups
+            .iter()
+            .map(|(p, v)| format!("{} ({p})", v.join(", ")))
+            .collect();
         out += &format!(
             "* Library below included based on ModelFile attribute of instance {}\n.lib {}\n",
             desc.join(", "),
@@ -165,7 +180,10 @@ pub fn netlist(sch: &Schematic, path: Option<&Path>, lib: &SymbolLibrary, opts: 
     if opts.convert_mu {
         out = out.replace(['µ', 'μ'], "u");
     }
-    NetlistResult { text: out, diagnostics: ctx.diagnostics }
+    NetlistResult {
+        text: out,
+        diagnostics: ctx.diagnostics,
+    }
 }
 
 struct SheetOut {
@@ -197,8 +215,14 @@ impl<'a> Attrs<'a> {
             !v.is_empty() && v.eq_ignore_ascii_case(first)
         });
         let has_model_file = inst.attr("ModelFile").or(sym.attr("ModelFile")).is_some();
-        let spicemodel_is_file = is_x && v2.is_some() && sym.attr("SpiceModel").is_some() && !has_model_file;
-        Attrs { inst, sym, locked: is_x && (names_part || spicemodel_is_file), spicemodel_is_file }
+        let spicemodel_is_file =
+            is_x && v2.is_some() && sym.attr("SpiceModel").is_some() && !has_model_file;
+        Attrs {
+            inst,
+            sym,
+            locked: is_x && (names_part || spicemodel_is_file),
+            spicemodel_is_file,
+        }
     }
     fn get(&self, key: &str) -> Option<&'a str> {
         if self.locked && matches!(key, "Value" | "Value2" | "SpiceModel") {
@@ -239,23 +263,40 @@ impl Ctx<'_> {
     }
 
     fn sep(&self) -> &'static str {
-        if self.opts.lib_root_display.as_deref().is_some_and(|r| r.contains('\\')) { "\\" } else { "/" }
+        if self
+            .opts
+            .lib_root_display
+            .as_deref()
+            .is_some_and(|r| r.contains('\\'))
+        {
+            "\\"
+        } else {
+            "/"
+        }
     }
 
     fn lib_root(&self) -> Option<PathBuf> {
-        self.lib.config.lib_sym_root.as_ref().map(|r| r.parent().map(Path::to_path_buf).unwrap_or_else(|| r.clone()))
+        self.lib.config.lib_sym_root.as_ref().map(|r| {
+            r.parent()
+                .map(Path::to_path_buf)
+                .unwrap_or_else(|| r.clone())
+        })
     }
 
     fn cmp_dir(&self) -> String {
         match &self.opts.lib_root_display {
             Some(r) => format!("{r}{}cmp", self.sep()),
-            None => self.lib_root().map(|r| r.join("cmp").display().to_string()).unwrap_or_else(|| "cmp".into()),
+            None => self
+                .lib_root()
+                .map(|r| r.join("cmp").display().to_string())
+                .unwrap_or_else(|| "cmp".into()),
         }
     }
 
     /// How a resolved symbol's path appears in the ModelFile comment.
     fn symbol_display(&self, r: &crate::library::ResolvedSymbol) -> String {
-        if let (Some(disp), Some(sym_root)) = (&self.opts.lib_root_display, &self.lib.config.lib_sym_root)
+        if let (Some(disp), Some(sym_root)) =
+            (&self.opts.lib_root_display, &self.lib.config.lib_sym_root)
             && r.root == *sym_root
         {
             let sep = self.sep();
@@ -273,7 +314,9 @@ impl Ctx<'_> {
                     Some(r) => {
                         resolved.insert(i, r);
                     }
-                    None => self.diagnostics.push(format!("Could not open symbol: {}", s.name)),
+                    None => self
+                        .diagnostics
+                        .push(format!("Could not open symbol: {}", s.name)),
                 }
             }
         }
@@ -290,7 +333,11 @@ impl Ctx<'_> {
                 _ => false,
             }
         };
-        let conn = Connectivity::build_with_shorts(sch, |i| resolved.get(&i).map(|r| r.symbol.as_ref()), is_short);
+        let conn = Connectivity::build_with_shorts(
+            sch,
+            |i| resolved.get(&i).map(|r| r.symbol.as_ref()),
+            is_short,
+        );
         let mut nc = 0usize;
         let mut elements = Vec::new();
         let mut order: Vec<usize> = resolved.keys().copied().collect();
@@ -299,7 +346,9 @@ impl Ctx<'_> {
             order.reverse();
         }
         for i in order {
-            let AscItem::Symbol(inst) = &sch.items[i] else { continue };
+            let AscItem::Symbol(inst) = &sch.items[i] else {
+                continue;
+            };
             let r = &resolved[&i];
             if is_short(i) {
                 continue;
@@ -346,7 +395,11 @@ impl Ctx<'_> {
             // No SPICE letter: not an electrical element.
             return Vec::new();
         }
-        let letter = if block { "X".to_string() } else { prefix.chars().next().unwrap().to_string() };
+        let letter = if block {
+            "X".to_string()
+        } else {
+            prefix.chars().next().unwrap().to_string()
+        };
         let up = letter.to_ascii_uppercase();
         let adev = up == "A";
         match up.as_str() {
@@ -402,7 +455,10 @@ impl Ctx<'_> {
         // Bussed instances (`C1[1:4]`) expand into one element per index.
         let inst_name = inst.inst_name();
         let copies: Vec<(String, Option<i64>)> = match parse_bus(inst_name) {
-            Some((base, idx)) => idx.into_iter().map(|i| (format!("{base}[{i}]"), Some(i))).collect(),
+            Some((base, idx)) => idx
+                .into_iter()
+                .map(|i| (format!("{base}[{i}]"), Some(i)))
+                .collect(),
             None => vec![(inst_name.to_string(), None)],
         };
         let mut out = Vec::new();
@@ -413,8 +469,14 @@ impl Ctx<'_> {
                 iname.clone()
             };
             let node = |k: usize, nc: &mut usize| -> String {
-                match conn.pin_net.get(&PinRef { item, pin: k }).map(|&n| &conn.nets[n]) {
-                    Some(n) if n.kind != NetKind::Unconnected && !n.name.is_empty() => bus_member(&n.name, bus_index),
+                match conn
+                    .pin_net
+                    .get(&PinRef { item, pin: k })
+                    .map(|&n| &conn.nets[n])
+                {
+                    Some(n) if n.kind != NetKind::Unconnected && !n.name.is_empty() => {
+                        bus_member(&n.name, bus_index)
+                    }
                     _ if adev => "0".into(),
                     _ => {
                         *nc += 1;
@@ -428,7 +490,11 @@ impl Ctx<'_> {
                     Some((k, _)) => node(*k, nc),
                     None => {
                         *nc += 1;
-                        if adev { "0".into() } else { format!("MP_{:02}", *nc) }
+                        if adev {
+                            "0".into()
+                        } else {
+                            format!("MP_{:02}", *nc)
+                        }
                     }
                 });
             }
@@ -446,9 +512,10 @@ impl Ctx<'_> {
                 let disp = self.symbol_display(r);
                 match self.model_files.iter_mut().find(|m| &m.file == file) {
                     Some(m) => m.instances.push((name.clone(), disp)),
-                    None => {
-                        self.model_files.push(ModelFileUse { file: file.clone(), instances: vec![(name.clone(), disp)] })
-                    }
+                    None => self.model_files.push(ModelFileUse {
+                        file: file.clone(),
+                        instances: vec![(name.clone(), disp)],
+                    }),
                 }
             }
             let mut line = name;
@@ -472,7 +539,12 @@ impl Ctx<'_> {
     }
 
     /// Emit (once) the `.subckt` for a hierarchical block; returns its name.
-    fn block(&mut self, name: &str, r: &crate::library::ResolvedSymbol, dir: Option<&Path>) -> String {
+    fn block(
+        &mut self,
+        name: &str,
+        r: &crate::library::ResolvedSymbol,
+        dir: Option<&Path>,
+    ) -> String {
         let bare = crate::library::bare_name(name).to_string();
         let key = bare.to_ascii_lowercase();
         if self.blocks_done.contains(&key) || self.depth > 16 {
@@ -486,14 +558,21 @@ impl Ctx<'_> {
             .and_then(|d| find_file_ci(d, &file))
             .or_else(|| dir.and_then(|d| find_file_ci(d, &file)));
         let Some(asc) = asc else {
-            self.diagnostics.push(format!("Couldn't find schematic for symbol: {bare}"));
+            self.diagnostics
+                .push(format!("Couldn't find schematic for symbol: {bare}"));
             return bare;
         };
         let Ok(sub) = Schematic::read(&asc) else {
-            self.diagnostics.push(format!("Couldn't read {}", asc.display()));
+            self.diagnostics
+                .push(format!("Couldn't read {}", asc.display()));
             return bare;
         };
-        let ports: Vec<String> = r.symbol.pins_in_order().iter().map(|p| p.name().to_string()).collect();
+        let ports: Vec<String> = r
+            .symbol
+            .pins_in_order()
+            .iter()
+            .map(|p| p.name().to_string())
+            .collect();
         // Outer blocks come before the blocks they contain.
         let slot = self.block_texts.len();
         self.block_texts.push(String::new());
@@ -519,7 +598,11 @@ fn parse_bus(name: &str) -> Option<(&str, Vec<i64>)> {
     let inner = name[open + 1..].strip_suffix(']')?;
     let (a, b) = inner.split_once(':')?;
     let (a, b): (i64, i64) = (a.trim().parse().ok()?, b.trim().parse().ok()?);
-    let idx: Vec<i64> = if a <= b { (a..=b).collect() } else { (b..=a).rev().collect() };
+    let idx: Vec<i64> = if a <= b {
+        (a..=b).collect()
+    } else {
+        (b..=a).rev().collect()
+    };
     Some((&name[..open], idx))
 }
 
@@ -564,7 +647,11 @@ fn micro_sign(v: &str) -> String {
 }
 
 /// Convenience: netlist with a library rooted at `lib_sym_root`.
-pub fn netlist_with_root(path: &Path, lib_sym_root: &Path, opts: &NetlistOptions) -> std::io::Result<NetlistResult> {
+pub fn netlist_with_root(
+    path: &Path,
+    lib_sym_root: &Path,
+    opts: &NetlistOptions,
+) -> std::io::Result<NetlistResult> {
     let lib = SymbolLibrary::new(crate::library::LibraryConfig::with_lib_root(lib_sym_root));
     netlist_file(path, &lib, opts)
 }

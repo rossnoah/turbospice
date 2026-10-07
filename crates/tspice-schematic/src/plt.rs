@@ -64,13 +64,27 @@ pub enum PltValue {
     Num(f64),
     /// Number kept as written (eye-diagram timing fields).
     Axis(Axis),
-    UnitAxis { unit: Option<String>, axis: UnitAxis },
+    UnitAxis {
+        unit: Option<String>,
+        axis: UnitAxis,
+    },
     Traces(Vec<Trace>),
     Str(String),
     /// `"style" a b (x1,y1) (x2,y2)` (Line/Arrow/Circle/Rectangle).
-    Graphic { style: String, a: i64, b: i64, p1: (f64, f64), p2: (f64, f64) },
+    Graphic {
+        style: String,
+        a: i64,
+        b: i64,
+        p1: (f64, f64),
+        p2: (f64, f64),
+    },
     /// `"style" a (x,y) ;text`.
-    Label { style: String, a: i64, pos: (f64, f64), text: String },
+    Label {
+        style: String,
+        a: i64,
+        pos: (f64, f64),
+        text: String,
+    },
     Point((f64, f64)),
     /// Unknown key or unparsable value: kept verbatim.
     Raw(String),
@@ -158,14 +172,22 @@ pub(crate) fn fmt_g_prec(v: f64, prec: usize) -> String {
         return if v > 0.0 { "inf".into() } else { "-inf".into() };
     }
     if v == 0.0 {
-        return if v.is_sign_negative() { "-0".into() } else { "0".into() };
+        return if v.is_sign_negative() {
+            "-0".into()
+        } else {
+            "0".into()
+        };
     }
     let p = prec.max(1);
     let sci = format!("{:.*e}", p - 1, v);
     let (mant, exp) = sci.split_once('e').unwrap();
     let exp: i32 = exp.parse().unwrap();
     let strip = |s: &str| -> String {
-        if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').to_string() } else { s.to_string() }
+        if s.contains('.') {
+            s.trim_end_matches('0').trim_end_matches('.').to_string()
+        } else {
+            s.to_string()
+        }
     };
     if exp < -4 || exp >= p as i32 {
         let sign = if exp < 0 { '-' } else { '+' };
@@ -256,7 +278,11 @@ fn parse_traces(val: &str) -> Option<Vec<Trace>> {
         let t = tail.strip_prefix('"')?;
         // Expression ends at the first `"}` (embedded quotes are doubled).
         let end = t.find("\"}")?;
-        out.push(Trace { id, axis, expr: t[..end].replace("\"\"", "\"") });
+        out.push(Trace {
+            id,
+            axis,
+            expr: t[..end].replace("\"\"", "\""),
+        });
         rest = t[end + 2..].trim_start();
     }
     if !rest.is_empty() || out.len() != n {
@@ -267,17 +293,29 @@ fn parse_traces(val: &str) -> Option<Vec<Trace>> {
 
 fn parse_value(key: &str, val: &str) -> PltValue {
     let parsed = match key {
-        "Npanes" | "Active Pane" | "LargePixels" | "GridStyle" | "PltReal" | "PltImag" | "PltMag" | "PltDel"
-        | "Representation" | "NeyeDiagPeriods" | "EyeDiagram" | "Nyquist" => val.parse().ok().map(PltValue::Int),
-        "Log" | "PltPhi" => {
-            val.split_whitespace().map(|t| t.parse().ok()).collect::<Option<Vec<i64>>>().map(PltValue::Ints)
+        "Npanes" | "Active Pane" | "LargePixels" | "GridStyle" | "PltReal" | "PltImag"
+        | "PltMag" | "PltDel" | "Representation" | "NeyeDiagPeriods" | "EyeDiagram" | "Nyquist" => {
+            val.parse().ok().map(PltValue::Int)
         }
+        "Log" | "PltPhi" => val
+            .split_whitespace()
+            .map(|t| t.parse().ok())
+            .collect::<Option<Vec<i64>>>()
+            .map(PltValue::Ints),
         "X" | "Y[0]" | "Y[1]" => parse_axis(val).map(PltValue::Axis),
-        "Volts" | "Amps" => parse_unit_axis(val).map(|axis| PltValue::UnitAxis { unit: None, axis }),
-        "Units" => parse_quoted(val)
-            .and_then(|(u, rest)| parse_unit_axis(rest).map(|axis| PltValue::UnitAxis { unit: Some(u), axis })),
+        "Volts" | "Amps" => {
+            parse_unit_axis(val).map(|axis| PltValue::UnitAxis { unit: None, axis })
+        }
+        "Units" => parse_quoted(val).and_then(|(u, rest)| {
+            parse_unit_axis(rest).map(|axis| PltValue::UnitAxis {
+                unit: Some(u),
+                axis,
+            })
+        }),
         "traces" => parse_traces(val).map(PltValue::Traces),
-        "Parametric" => parse_quoted(val).filter(|(_, r)| r.is_empty()).map(|(s, _)| PltValue::Str(s)),
+        "Parametric" => parse_quoted(val)
+            .filter(|(_, r)| r.is_empty())
+            .map(|(s, _)| PltValue::Str(s)),
         "StepLegend" => parse_point(val).map(PltValue::Point),
         "Line" | "Arrow" | "Circle" | "Rectangle" => (|| {
             let (style, rest) = parse_quoted(val)?;
@@ -286,13 +324,24 @@ fn parse_value(key: &str, val: &str) -> PltValue {
             let b = it.next()?.parse().ok()?;
             let p1 = parse_point(it.next()?)?;
             let p2 = parse_point(it.next()?)?;
-            Some(PltValue::Graphic { style, a, b, p1, p2 })
+            Some(PltValue::Graphic {
+                style,
+                a,
+                b,
+                p1,
+                p2,
+            })
         })(),
         "Text" => (|| {
             let (style, rest) = parse_quoted(val)?;
             let (a, rest) = rest.split_once(' ')?;
             let (pt, text) = rest.split_once(" ;")?;
-            Some(PltValue::Label { style, a: a.parse().ok()?, pos: parse_point(pt)?, text: text.to_string() })
+            Some(PltValue::Label {
+                style,
+                a: a.parse().ok()?,
+                pos: parse_point(pt)?,
+                text: text.to_string(),
+            })
         })(),
         _ => None,
     };
@@ -302,9 +351,20 @@ fn parse_value(key: &str, val: &str) -> PltValue {
 fn fmt_value(v: &PltValue) -> String {
     match v {
         PltValue::Int(i) => i.to_string(),
-        PltValue::Ints(v) => v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(" "),
+        PltValue::Ints(v) => v
+            .iter()
+            .map(|x| x.to_string())
+            .collect::<Vec<_>>()
+            .join(" "),
         PltValue::Num(x) => fmt_g(*x),
-        PltValue::Axis(a) => format!("('{}',{},{},{},{})", a.prefix, a.flag, fmt_g(a.lo), fmt_g(a.step), fmt_g(a.hi)),
+        PltValue::Axis(a) => format!(
+            "('{}',{},{},{},{})",
+            a.prefix,
+            a.flag,
+            fmt_g(a.lo),
+            fmt_g(a.step),
+            fmt_g(a.hi)
+        ),
         PltValue::UnitAxis { unit, axis: a } => {
             let t = format!(
                 "('{}',{},{},{},{},{},{})",
@@ -324,16 +384,42 @@ fn fmt_value(v: &PltValue) -> String {
         PltValue::Traces(t) => {
             let mut s = t.len().to_string();
             for tr in t {
-                s += &format!(" {{{},{},\"{}\"}}", tr.id, tr.axis, tr.expr.replace('"', "\"\""));
+                s += &format!(
+                    " {{{},{},\"{}\"}}",
+                    tr.id,
+                    tr.axis,
+                    tr.expr.replace('"', "\"\"")
+                );
             }
             s
         }
         PltValue::Str(s) => format!("\"{s}\""),
-        PltValue::Graphic { style, a, b, p1, p2 } => {
-            format!("\"{style}\" {a} {b} ({},{}) ({},{})", fmt_g(p1.0), fmt_g(p1.1), fmt_g(p2.0), fmt_g(p2.1))
+        PltValue::Graphic {
+            style,
+            a,
+            b,
+            p1,
+            p2,
+        } => {
+            format!(
+                "\"{style}\" {a} {b} ({},{}) ({},{})",
+                fmt_g(p1.0),
+                fmt_g(p1.1),
+                fmt_g(p2.0),
+                fmt_g(p2.1)
+            )
         }
-        PltValue::Label { style, a, pos, text } => {
-            format!("\"{style}\" {a} ({},{}) ;{text}", fmt_g(pos.0), fmt_g(pos.1))
+        PltValue::Label {
+            style,
+            a,
+            pos,
+            text,
+        } => {
+            format!(
+                "\"{style}\" {a} ({},{}) ;{text}",
+                fmt_g(pos.0),
+                fmt_g(pos.1)
+            )
         }
         PltValue::Point(p) => format!("({},{})", fmt_g(p.0), fmt_g(p.1)),
         PltValue::Raw(s) => s.clone(),
@@ -371,7 +457,10 @@ impl PlotSettings {
     }
 
     pub fn parse_str(text: &str) -> PlotSettings {
-        let mut ps = PlotSettings { source: SourceInfo::crlf(), ..Default::default() };
+        let mut ps = PlotSettings {
+            source: SourceInfo::crlf(),
+            ..Default::default()
+        };
         let mut rc = RawCollector::new();
         // 0: between sections, 1: inside section braces, 2: inside a pane.
         let mut depth = 0;
@@ -385,8 +474,12 @@ impl PlotSettings {
             }
             let raw = rc.take(l);
             let stray = |ps: &mut PlotSettings, msg: &str, raw: Raw| {
-                ps.diagnostics.push(Diagnostic { line: lineno, message: msg.into() });
-                ps.stray.push((ps.sections.len(), l.content.to_string(), raw));
+                ps.diagnostics.push(Diagnostic {
+                    line: lineno,
+                    message: msg.into(),
+                });
+                ps.stray
+                    .push((ps.sections.len(), l.content.to_string(), raw));
             };
             match depth {
                 0 => {
@@ -408,7 +501,10 @@ impl PlotSettings {
                 _ => {
                     let sec = ps.sections.last_mut().unwrap();
                     if s == "{" && depth == 1 {
-                        sec.panes.push(Pane { open_raw: raw, ..Default::default() });
+                        sec.panes.push(Pane {
+                            open_raw: raw,
+                            ..Default::default()
+                        });
                         depth = 2;
                     } else if s == "}" || s == "}," {
                         if depth == 2 {
@@ -419,7 +515,10 @@ impl PlotSettings {
                         depth -= 1;
                     } else if let Some((key, value)) = parse_prop(l.content) {
                         if matches!(value, PltValue::Raw(_)) {
-                            ps.diagnostics.push(Diagnostic { line: lineno, message: format!("unknown key {key:?}") });
+                            ps.diagnostics.push(Diagnostic {
+                                line: lineno,
+                                message: format!("unknown key {key:?}"),
+                            });
                         }
                         let prop = PltProp { key, value, raw };
                         let sec = ps.sections.last_mut().unwrap();
@@ -429,8 +528,15 @@ impl PlotSettings {
                             sec.props.push(prop);
                         }
                     } else {
-                        let prop = PltProp { key: String::new(), value: PltValue::Raw(l.content.to_string()), raw };
-                        ps.diagnostics.push(Diagnostic { line: lineno, message: "unparsable line".into() });
+                        let prop = PltProp {
+                            key: String::new(),
+                            value: PltValue::Raw(l.content.to_string()),
+                            raw,
+                        };
+                        ps.diagnostics.push(Diagnostic {
+                            line: lineno,
+                            message: "unparsable line".into(),
+                        });
                         let sec = ps.sections.last_mut().unwrap();
                         if depth == 2 {
                             sec.panes.last_mut().unwrap().props.push(prop);
@@ -442,7 +548,10 @@ impl PlotSettings {
             }
         }
         if depth != 0 {
-            ps.diagnostics.push(Diagnostic { line: 0, message: "unbalanced braces at end of file".into() });
+            ps.diagnostics.push(Diagnostic {
+                line: 0,
+                message: "unbalanced braces at end of file".into(),
+            });
         }
         ps.trailing = rc.rest();
         ps
@@ -456,7 +565,11 @@ impl PlotSettings {
             } else {
                 format!("{indent}{}: {}", p.key, fmt_value(&p.value))
             };
-            let same = if p.key.is_empty() { p.raw.line().is_some() } else { prop_unchanged(p) };
+            let same = if p.key.is_empty() {
+                p.raw.line().is_some()
+            } else {
+                prop_unchanged(p)
+            };
             w.record(&p.raw, &c, same);
         };
         let strays = |w: &mut Writer, idx: usize| {
@@ -467,21 +580,37 @@ impl PlotSettings {
         strays(&mut w, 0);
         for (si, sec) in self.sections.iter().enumerate() {
             let h = format!("[{}]", sec.name);
-            w.record(&sec.header_raw, &h, structural_unchanged(&sec.header_raw, &h));
+            w.record(
+                &sec.header_raw,
+                &h,
+                structural_unchanged(&sec.header_raw, &h),
+            );
             w.record(&sec.open_raw, "{", structural_unchanged(&sec.open_raw, "{"));
             for p in &sec.props {
                 write_prop(&mut w, p, "   ");
             }
             let n = sec.panes.len();
             for (i, pane) in sec.panes.iter().enumerate() {
-                w.record(&pane.open_raw, "   {", structural_unchanged(&pane.open_raw, "{"));
+                w.record(
+                    &pane.open_raw,
+                    "   {",
+                    structural_unchanged(&pane.open_raw, "{"),
+                );
                 for p in &pane.props {
                     write_prop(&mut w, p, "      ");
                 }
                 let close = if i + 1 < n { "}," } else { "}" };
-                w.record(&pane.close_raw, &format!("   {close}"), structural_unchanged(&pane.close_raw, close));
+                w.record(
+                    &pane.close_raw,
+                    &format!("   {close}"),
+                    structural_unchanged(&pane.close_raw, close),
+                );
             }
-            w.record(&sec.close_raw, "}", structural_unchanged(&sec.close_raw, "}"));
+            w.record(
+                &sec.close_raw,
+                "}",
+                structural_unchanged(&sec.close_raw, "}"),
+            );
             strays(&mut w, si + 1);
         }
         w.trailing(&self.trailing);

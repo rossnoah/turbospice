@@ -114,7 +114,10 @@ pub fn pin_points(inst: &crate::asc::SymbolInstance, sym: &Symbol) -> Vec<Point>
 impl Connectivity {
     /// Analyse `sch`. `symbol_for(item_index)` returns the resolved symbol for
     /// a `SYMBOL` item (or `None` if unresolved; its pins are then ignored).
-    pub fn build<'a>(sch: &Schematic, symbol_for: impl Fn(usize) -> Option<&'a Symbol>) -> Connectivity {
+    pub fn build<'a>(
+        sch: &Schematic,
+        symbol_for: impl Fn(usize) -> Option<&'a Symbol>,
+    ) -> Connectivity {
         Connectivity::build_with_shorts(sch, symbol_for, |_| false)
     }
 
@@ -159,7 +162,11 @@ impl Connectivity {
                             let q = t.apply(p.pos);
                             id(q, &mut ids);
                             *degree.entry(q).or_default() += 1;
-                            pins.push((PinRef { item: i, pin: k }, q, p.order().unwrap_or(i32::MAX)));
+                            pins.push((
+                                PinRef { item: i, pin: k },
+                                q,
+                                p.order().unwrap_or(i32::MAX),
+                            ));
                         }
                     }
                 }
@@ -207,14 +214,24 @@ impl Connectivity {
             stops.sort_by_key(d);
             stops.dedup();
             if stops.len() == 1 {
-                segments.push(Segment { item, a, b, kept: true });
+                segments.push(Segment {
+                    item,
+                    a,
+                    b,
+                    kept: true,
+                });
             }
             for w in stops.windows(2) {
                 let kept = !same_symbol(w[0], w[1]);
                 if kept {
                     dsu.union(ids[&w[0]], ids[&w[1]]);
                 }
-                segments.push(Segment { item, a: w[0], b: w[1], kept });
+                segments.push(Segment {
+                    item,
+                    a: w[0],
+                    b: w[1],
+                    kept,
+                });
             }
         }
         // LTspice's wire order: by the larger endpoint in (y, x), then the
@@ -241,7 +258,8 @@ impl Connectivity {
         // nets, so a merged net leaves a gap in the numbering.
         let mut pre_number: HashMap<usize, usize> = HashMap::new();
         {
-            let flagged: std::collections::HashSet<usize> = flags.iter().map(|(_, p, _)| dsu.find(ids[p])).collect();
+            let flagged: std::collections::HashSet<usize> =
+                flags.iter().map(|(_, p, _)| dsu.find(ids[p])).collect();
             let mut next = 0;
             for s in &segments {
                 let r = dsu.find(ids[&s.a]);
@@ -312,7 +330,8 @@ impl Connectivity {
             flags_at.entry(*p).or_default().push(k);
         }
         let mut lab: HashMap<usize, usize> = HashMap::new();
-        let on_wire: std::collections::HashSet<Point> = segments.iter().flat_map(|s| [s.a, s.b]).collect();
+        let on_wire: std::collections::HashSet<Point> =
+            segments.iter().flat_map(|s| [s.a, s.b]).collect();
         for (k, (_, p, _)) in flags.iter().enumerate() {
             if !on_wire.contains(p) {
                 lab.insert(pre_root[ids[p]], k);
@@ -332,7 +351,8 @@ impl Connectivity {
         // two labels (or two numbers) the side of the later pin wins.
         let mut d2 = Dsu(pre_root.clone());
         let mut numb: HashMap<usize, usize> = pre_number.clone();
-        let mut short_pins: Vec<&(PinRef, Point, i32)> = pins.iter().filter(|(r, _, _)| is_short(r.item)).collect();
+        let mut short_pins: Vec<&(PinRef, Point, i32)> =
+            pins.iter().filter(|(r, _, _)| is_short(r.item)).collect();
         short_pins.sort_by_key(|(r, _, o)| (r.item, *o, r.pin));
         for w in short_pins.windows(2) {
             if w[0].0.item != w[1].0.item {
@@ -361,7 +381,10 @@ impl Connectivity {
             }
         }
         for (k, net) in nets.iter_mut().enumerate() {
-            let ground = net.flags.iter().any(|&i| matches!(&sch.items[i], AscItem::Flag(f) if f.name == "0"));
+            let ground = net
+                .flags
+                .iter()
+                .any(|&i| matches!(&sch.items[i], AscItem::Flag(f) if f.name == "0"));
             if ground {
                 net.name = "0".into();
                 net.kind = NetKind::Ground;
@@ -401,7 +424,11 @@ impl Connectivity {
                 nets[n].name = format!("P{pnum:03}");
             }
         }
-        let mut j: Vec<Point> = degree.into_iter().filter(|&(_, d)| d >= 3).map(|(p, _)| p).collect();
+        let mut j: Vec<Point> = degree
+            .into_iter()
+            .filter(|&(_, d)| d >= 3)
+            .map(|(p, _)| p)
+            .collect();
         j.sort_by_key(|p| (p.y, p.x));
         c.junctions = j;
         c.nets = nets;
@@ -410,7 +437,9 @@ impl Connectivity {
 
     /// The net a pin is on.
     pub fn net_of_pin(&self, item: usize, pin: usize) -> Option<&Net> {
-        self.pin_net.get(&PinRef { item, pin }).map(|&n| &self.nets[n])
+        self.pin_net
+            .get(&PinRef { item, pin })
+            .map(|&n| &self.nets[n])
     }
 
     /// Find the net with a given name (case-insensitive).
@@ -468,6 +497,9 @@ mod tests {
         assert_eq!(pin_name(&sch, &c, "R1", 0), "N003");
         assert_eq!(pin_name(&sch, &c, "R4", 0), "0x"); // last flag wins
         assert_eq!(pin_name(&sch, &c, "R5", 1), "P001"); // pin-to-pin
-        assert_eq!(c.net_of_pin(sch.items.len() - 1, 1).unwrap().kind, NetKind::Unconnected);
+        assert_eq!(
+            c.net_of_pin(sch.items.len() - 1, 1).unwrap().kind,
+            NetKind::Unconnected
+        );
     }
 }

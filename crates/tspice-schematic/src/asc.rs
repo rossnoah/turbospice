@@ -15,10 +15,13 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 
 use crate::common::{
-    Diagnostic, Shape, ShapeKind, Text, TextKind, UnknownLine, Window, decode_attr_value, encode_attr_value, int, ints,
+    Diagnostic, Shape, ShapeKind, Text, TextKind, UnknownLine, Window, decode_attr_value,
+    encode_attr_value, int, ints,
 };
 use crate::geom::{Orientation, Point};
-use crate::text::{self, Raw, RawCollector, SourceInfo, Writer, rest_after, split_lines_raw, tokens};
+use crate::text::{
+    self, Raw, RawCollector, SourceInfo, Writer, rest_after, split_lines_raw, tokens,
+};
 
 /// `SHEET <n> <width> <height>`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -32,7 +35,12 @@ pub struct Sheet {
 
 impl Default for Sheet {
     fn default() -> Self {
-        Sheet { number: 1, width: 880, height: 680, raw: Raw::none() }
+        Sheet {
+            number: 1,
+            width: 880,
+            height: 680,
+            raw: Raw::none(),
+        }
     }
 }
 
@@ -55,7 +63,11 @@ pub struct Wire {
 
 impl Wire {
     pub fn new(a: Point, b: Point) -> Self {
-        Wire { a, b, raw: Raw::none() }
+        Wire {
+            a,
+            b,
+            raw: Raw::none(),
+        }
     }
     pub fn to_line(&self) -> String {
         format!("WIRE {} {} {} {}", self.a.x, self.a.y, self.b.x, self.b.y)
@@ -126,7 +138,12 @@ pub struct Flag {
 
 impl Flag {
     pub fn new(pos: Point, name: impl Into<String>) -> Self {
-        Flag { pos, name: name.into(), iopin: None, raw: Raw::none() }
+        Flag {
+            pos,
+            name: name.into(),
+            iopin: None,
+            raw: Raw::none(),
+        }
     }
     pub fn to_line(&self) -> String {
         format!("FLAG {} {} {}", self.pos.x, self.pos.y, self.name)
@@ -163,7 +180,11 @@ pub struct Attr {
 
 impl Attr {
     pub fn new(key: impl Into<String>, value: impl Into<String>) -> Self {
-        Attr { key: key.into(), value: value.into(), raw: Raw::none() }
+        Attr {
+            key: key.into(),
+            value: value.into(),
+            raw: Raw::none(),
+        }
     }
     pub fn to_line(&self) -> String {
         format!("SYMATTR {} {}", self.key, encode_attr_value(&self.value))
@@ -199,12 +220,22 @@ impl SymbolInstance {
     }
 
     pub fn header_line(&self) -> String {
-        format!("SYMBOL {} {} {} {}", self.name, self.pos.x, self.pos.y, self.orientation.as_str())
+        format!(
+            "SYMBOL {} {} {} {}",
+            self.name,
+            self.pos.x,
+            self.pos.y,
+            self.orientation.as_str()
+        )
     }
 
     /// The instance attribute `key` (case-insensitive; the last one wins).
     pub fn attr(&self, key: &str) -> Option<&str> {
-        self.attrs.iter().rev().find(|a| a.key.eq_ignore_ascii_case(key)).map(|a| a.value.as_str())
+        self.attrs
+            .iter()
+            .rev()
+            .find(|a| a.key.eq_ignore_ascii_case(key))
+            .map(|a| a.value.as_str())
     }
 
     pub fn inst_name(&self) -> &str {
@@ -214,7 +245,12 @@ impl SymbolInstance {
     /// Set (or add) an attribute.
     pub fn set_attr(&mut self, key: &str, value: impl Into<String>) {
         let value = value.into();
-        if let Some(a) = self.attrs.iter_mut().rev().find(|a| a.key.eq_ignore_ascii_case(key)) {
+        if let Some(a) = self
+            .attrs
+            .iter_mut()
+            .rev()
+            .find(|a| a.key.eq_ignore_ascii_case(key))
+        {
             a.value = value;
         } else {
             self.attrs.push(Attr::new(key, value));
@@ -276,7 +312,10 @@ impl Default for Schematic {
     /// A new, empty schematic as LTspice creates it.
     fn default() -> Self {
         Schematic {
-            version: Some(VersionLine { value: "4".into(), raw: Raw::none() }),
+            version: Some(VersionLine {
+                value: "4".into(),
+                raw: Raw::none(),
+            }),
             sheet: Some(Sheet::default()),
             items: Vec::new(),
             trailing: Raw::none(),
@@ -311,7 +350,11 @@ fn parse_line(line: &str) -> Result<Line, String> {
     };
     let n = tok.len();
     let need = |k: usize| -> Result<(), String> {
-        if n == k { Ok(()) } else { Err(format!("{kw}: expected {k} fields, found {n}")) }
+        if n == k {
+            Ok(())
+        } else {
+            Err(format!("{kw}: expected {k} fields, found {n}"))
+        }
     };
     Ok(match kw {
         "Version" => {
@@ -328,9 +371,17 @@ fn parse_line(line: &str) -> Result<Line, String> {
             let v = ints(&tok[1..])?;
             let (a, b) = (Point::new(v[0], v[1]), Point::new(v[2], v[3]));
             if kw == "WIRE" {
-                Line::Wire(Wire { a, b, raw: Raw::none() })
+                Line::Wire(Wire {
+                    a,
+                    b,
+                    raw: Raw::none(),
+                })
             } else {
-                Line::BusTap(BusTap { a, b, raw: Raw::none() })
+                Line::BusTap(BusTap {
+                    a,
+                    b,
+                    raw: Raw::none(),
+                })
             }
         }
         "FLAG" => {
@@ -359,7 +410,8 @@ fn parse_line(line: &str) -> Result<Line, String> {
             need(5)?;
             let x = int(tok[2])?;
             let y = int(tok[3])?;
-            let o = Orientation::parse(tok[4]).ok_or_else(|| format!("unknown orientation {:?}", tok[4]))?;
+            let o = Orientation::parse(tok[4])
+                .ok_or_else(|| format!("unknown orientation {:?}", tok[4]))?;
             Line::Symbol(SymbolInstance::new(tok[1], Point::new(x, y), o))
         }
         "WINDOW" => Line::Window(Window::parse(&tok)?),
@@ -367,7 +419,10 @@ fn parse_line(line: &str) -> Result<Line, String> {
             if n < 2 {
                 return Err("SYMATTR: missing key".into());
             }
-            Line::Attr(Attr::new(tok[1], decode_attr_value(rest_after(line, 2).unwrap_or(""))))
+            Line::Attr(Attr::new(
+                tok[1],
+                decode_attr_value(rest_after(line, 2).unwrap_or("")),
+            ))
         }
         "TEXT" => Line::Text(Text::parse(line, &tok)?),
         _ if ShapeKind::from_keyword(kw).is_some() => Line::Shape(Shape::parse(&tok)?),
@@ -430,7 +485,12 @@ impl Schematic {
                     s.version = Some(VersionLine { value: v, raw });
                 }
                 Ok(Line::Sheet(n, w, h)) if s.sheet.is_none() && s.items.is_empty() => {
-                    s.sheet = Some(Sheet { number: n, width: w, height: h, raw });
+                    s.sheet = Some(Sheet {
+                        number: n,
+                        width: w,
+                        height: h,
+                        raw,
+                    });
                 }
                 Ok(Line::Wire(mut w)) => {
                     w.raw = raw;
@@ -477,7 +537,10 @@ impl Schematic {
                         if !sym.attrs.is_empty() {
                             // LTspice writes windows first; a late WINDOW can't be
                             // re-ordered without losing byte-exactness.
-                            s.diagnostics.push(Diagnostic { line: lineno, message: "WINDOW after SYMATTR".into() });
+                            s.diagnostics.push(Diagnostic {
+                                line: lineno,
+                                message: "WINDOW after SYMATTR".into(),
+                            });
                             s.unknown(l.content, raw);
                         } else {
                             w.raw = raw;
@@ -527,11 +590,17 @@ impl Schematic {
     }
 
     fn diag(&mut self, line: usize, msg: &str) {
-        self.diagnostics.push(Diagnostic { line, message: msg.to_string() });
+        self.diagnostics.push(Diagnostic {
+            line,
+            message: msg.to_string(),
+        });
     }
 
     fn unknown(&mut self, line: &str, raw: Raw) {
-        self.items.push(AscItem::Unknown(UnknownLine { line: line.to_string(), raw }));
+        self.items.push(AscItem::Unknown(UnknownLine {
+            line: line.to_string(),
+            raw,
+        }));
     }
 
     /// Serialize preserving original text for unchanged records.
@@ -539,11 +608,19 @@ impl Schematic {
         let mut w = Writer::new(self.source.newline);
         if let Some(v) = &self.version {
             let c = format!("Version {}", v.value);
-            w.record(&v.raw, &c, unchanged(&v.raw, &Line::Version(v.value.clone())));
+            w.record(
+                &v.raw,
+                &c,
+                unchanged(&v.raw, &Line::Version(v.value.clone())),
+            );
         }
         if let Some(sh) = &self.sheet {
             let c = format!("SHEET {} {} {}", sh.number, sh.width, sh.height);
-            w.record(&sh.raw, &c, unchanged(&sh.raw, &Line::Sheet(sh.number, sh.width, sh.height)));
+            w.record(
+                &sh.raw,
+                &c,
+                unchanged(&sh.raw, &Line::Sheet(sh.number, sh.width, sh.height)),
+            );
         }
         for it in &self.items {
             write_item(&mut w, it, true);
@@ -572,10 +649,18 @@ impl Schematic {
     /// graphics), LF line endings.
     pub fn to_canonical_text(&self) -> String {
         let mut w = Writer::new(text::Newline::Lf);
-        let v = self.version.as_ref().map(|v| v.value.as_str()).unwrap_or("4");
+        let v = self
+            .version
+            .as_ref()
+            .map(|v| v.value.as_str())
+            .unwrap_or("4");
         w.record(&Raw::none(), &format!("Version {v}"), false);
         let sh = self.sheet.clone().unwrap_or_default();
-        w.record(&Raw::none(), &format!("SHEET {} {} {}", sh.number, sh.width, sh.height), false);
+        w.record(
+            &Raw::none(),
+            &format!("SHEET {} {} {}", sh.number, sh.width, sh.height),
+            false,
+        );
         let rank = |it: &AscItem| match it {
             AscItem::Wire(_) => 0,
             AscItem::Flag(_) => 1,
@@ -601,31 +686,73 @@ impl Schematic {
 
     /// Placed symbols in file order.
     pub fn symbols(&self) -> impl Iterator<Item = &SymbolInstance> {
-        self.items.iter().filter_map(|i| if let AscItem::Symbol(s) = i { Some(s) } else { None })
+        self.items.iter().filter_map(|i| {
+            if let AscItem::Symbol(s) = i {
+                Some(s)
+            } else {
+                None
+            }
+        })
     }
 
     pub fn symbols_mut(&mut self) -> impl Iterator<Item = &mut SymbolInstance> {
-        self.items.iter_mut().filter_map(|i| if let AscItem::Symbol(s) = i { Some(s) } else { None })
+        self.items.iter_mut().filter_map(|i| {
+            if let AscItem::Symbol(s) = i {
+                Some(s)
+            } else {
+                None
+            }
+        })
     }
 
     pub fn wires(&self) -> impl Iterator<Item = &Wire> {
-        self.items.iter().filter_map(|i| if let AscItem::Wire(s) = i { Some(s) } else { None })
+        self.items.iter().filter_map(|i| {
+            if let AscItem::Wire(s) = i {
+                Some(s)
+            } else {
+                None
+            }
+        })
     }
 
     pub fn flags(&self) -> impl Iterator<Item = &Flag> {
-        self.items.iter().filter_map(|i| if let AscItem::Flag(s) = i { Some(s) } else { None })
+        self.items.iter().filter_map(|i| {
+            if let AscItem::Flag(s) = i {
+                Some(s)
+            } else {
+                None
+            }
+        })
     }
 
     pub fn bustaps(&self) -> impl Iterator<Item = &BusTap> {
-        self.items.iter().filter_map(|i| if let AscItem::BusTap(s) = i { Some(s) } else { None })
+        self.items.iter().filter_map(|i| {
+            if let AscItem::BusTap(s) = i {
+                Some(s)
+            } else {
+                None
+            }
+        })
     }
 
     pub fn texts(&self) -> impl Iterator<Item = &Text> {
-        self.items.iter().filter_map(|i| if let AscItem::Text(s) = i { Some(s) } else { None })
+        self.items.iter().filter_map(|i| {
+            if let AscItem::Text(s) = i {
+                Some(s)
+            } else {
+                None
+            }
+        })
     }
 
     pub fn shapes(&self) -> impl Iterator<Item = &Shape> {
-        self.items.iter().filter_map(|i| if let AscItem::Shape(s) = i { Some(s) } else { None })
+        self.items.iter().filter_map(|i| {
+            if let AscItem::Shape(s) = i {
+                Some(s)
+            } else {
+                None
+            }
+        })
     }
 
     /// `TEXT` records that are SPICE directives (`!`).
@@ -649,14 +776,29 @@ fn write_item(w: &mut Writer, it: &AscItem, preserve: bool) {
     let r = |raw: &Raw| -> Raw { if preserve { raw.clone() } else { NONE.clone() } };
     match it {
         AscItem::Wire(x) => {
-            w.record(&r(&x.raw), &x.to_line(), preserve && unchanged(&x.raw, &Line::Wire(x.clone())));
+            w.record(
+                &r(&x.raw),
+                &x.to_line(),
+                preserve && unchanged(&x.raw, &Line::Wire(x.clone())),
+            );
         }
         AscItem::BusTap(x) => {
-            w.record(&r(&x.raw), &x.to_line(), preserve && unchanged(&x.raw, &Line::BusTap(x.clone())));
+            w.record(
+                &r(&x.raw),
+                &x.to_line(),
+                preserve && unchanged(&x.raw, &Line::BusTap(x.clone())),
+            );
         }
         AscItem::Flag(f) => {
-            let bare = Flag { iopin: None, ..f.clone() };
-            w.record(&r(&f.raw), &f.to_line(), preserve && unchanged(&f.raw, &Line::Flag(bare)));
+            let bare = Flag {
+                iopin: None,
+                ..f.clone()
+            };
+            w.record(
+                &r(&f.raw),
+                &f.to_line(),
+                preserve && unchanged(&f.raw, &Line::Flag(bare)),
+            );
             if let Some(io) = &f.iopin {
                 let c = format!("IOPIN {} {} {}", f.pos.x, f.pos.y, io.polarity.as_str());
                 let same = preserve && unchanged(&io.raw, &Line::IoPin(f.pos, io.polarity.clone()));
@@ -664,23 +806,51 @@ fn write_item(w: &mut Writer, it: &AscItem, preserve: bool) {
             }
         }
         AscItem::DataFlag(x) => {
-            w.record(&r(&x.raw), &x.to_line(), preserve && unchanged(&x.raw, &Line::DataFlag(x.clone())));
+            w.record(
+                &r(&x.raw),
+                &x.to_line(),
+                preserve && unchanged(&x.raw, &Line::DataFlag(x.clone())),
+            );
         }
         AscItem::Symbol(s) => {
-            let head = SymbolInstance { windows: Vec::new(), attrs: Vec::new(), ..s.clone() };
-            w.record(&r(&s.raw), &s.header_line(), preserve && unchanged(&s.raw, &Line::Symbol(head)));
+            let head = SymbolInstance {
+                windows: Vec::new(),
+                attrs: Vec::new(),
+                ..s.clone()
+            };
+            w.record(
+                &r(&s.raw),
+                &s.header_line(),
+                preserve && unchanged(&s.raw, &Line::Symbol(head)),
+            );
             for win in &s.windows {
-                w.record(&r(&win.raw), &win.to_line(), preserve && unchanged(&win.raw, &Line::Window(win.clone())));
+                w.record(
+                    &r(&win.raw),
+                    &win.to_line(),
+                    preserve && unchanged(&win.raw, &Line::Window(win.clone())),
+                );
             }
             for a in &s.attrs {
-                w.record(&r(&a.raw), &a.to_line(), preserve && unchanged(&a.raw, &Line::Attr(a.clone())));
+                w.record(
+                    &r(&a.raw),
+                    &a.to_line(),
+                    preserve && unchanged(&a.raw, &Line::Attr(a.clone())),
+                );
             }
         }
         AscItem::Text(t) => {
-            w.record(&r(&t.raw), &t.to_line(), preserve && unchanged(&t.raw, &Line::Text(t.clone())));
+            w.record(
+                &r(&t.raw),
+                &t.to_line(),
+                preserve && unchanged(&t.raw, &Line::Text(t.clone())),
+            );
         }
         AscItem::Shape(sh) => {
-            w.record(&r(&sh.raw), &sh.to_line(), preserve && unchanged(&sh.raw, &Line::Shape(sh.clone())));
+            w.record(
+                &r(&sh.raw),
+                &sh.to_line(),
+                preserve && unchanged(&sh.raw, &Line::Shape(sh.clone())),
+            );
         }
         AscItem::Unknown(u) => {
             let same = preserve && u.raw.line() == Some(u.line.as_str());
@@ -705,7 +875,10 @@ mod tests {
         let r1 = s.symbols().next().unwrap();
         assert_eq!(r1.attr("value"), Some("1k"));
         assert_eq!(r1.attr("SpiceLine"), Some(""));
-        assert_eq!(s.flags().nth(1).unwrap().iopin.as_ref().unwrap().polarity, IoPolarity::Out);
+        assert_eq!(
+            s.flags().nth(1).unwrap().iopin.as_ref().unwrap().polarity,
+            IoPolarity::Out
+        );
         let d: Vec<_> = s.directives().collect();
         assert_eq!(d[0].lines(), vec![".tran 1m", ".op"]);
     }

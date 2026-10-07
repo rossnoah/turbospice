@@ -4,11 +4,11 @@
 
 use std::path::PathBuf;
 
+use tspice_schematic::Schematic;
 use tspice_schematic::asc::AscItem;
 use tspice_schematic::connectivity::{Connectivity, pin_points};
 use tspice_schematic::library::{LibraryConfig, SymbolLibrary};
 use tspice_schematic::netlist::{NetlistOptions, netlist_file};
-use tspice_schematic::Schematic;
 
 fn main() {
     let mut args = std::env::args().skip(1);
@@ -49,8 +49,18 @@ fn main() {
             if let (AscItem::Symbol(s), Some(sym)) = (it, &syms[i]) {
                 let pts = pin_points(s, sym);
                 for (k, (p, pin)) in pts.iter().zip(sym.pins()).enumerate() {
-                    let n = conn.net_of_pin(i, k).map(|n| n.name.as_str()).unwrap_or("?");
-                    eprintln!("{} {} ({},{}) -> {}", s.inst_name(), pin.name(), p.x, p.y, n);
+                    let n = conn
+                        .net_of_pin(i, k)
+                        .map(|n| n.name.as_str())
+                        .unwrap_or("?");
+                    eprintln!(
+                        "{} {} ({},{}) -> {}",
+                        s.inst_name(),
+                        pin.name(),
+                        p.x,
+                        p.y,
+                        n
+                    );
                 }
             }
         }

@@ -10,7 +10,9 @@ use serde::{Deserialize, Serialize};
 /// The electrical grid spacing.
 pub const GRID: i32 = 16;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default, Serialize, Deserialize,
+)]
 pub struct Point {
     pub x: i32,
     pub y: i32,
@@ -105,7 +107,10 @@ impl Orientation {
     }
 
     pub fn is_mirrored(self) -> bool {
-        matches!(self, Orientation::M0 | Orientation::M90 | Orientation::M180 | Orientation::M270)
+        matches!(
+            self,
+            Orientation::M0 | Orientation::M90 | Orientation::M180 | Orientation::M270
+        )
     }
 
     /// Clockwise rotation in degrees (0, 90, 180, 270).
@@ -156,7 +161,10 @@ impl Orientation {
 
     /// The inverse orientation (maps placed offsets back to symbol-local).
     pub fn inverse(self) -> Orientation {
-        Orientation::ALL.into_iter().find(|o| o.compose(self) == Orientation::R0).unwrap_or(Orientation::R0)
+        Orientation::ALL
+            .into_iter()
+            .find(|o| o.compose(self) == Orientation::R0)
+            .unwrap_or(Orientation::R0)
     }
 
     /// `self ∘ first`: apply `first`, then `self`.
@@ -173,7 +181,10 @@ impl Orientation {
                 m2[1][0] * m1[0][1] + m2[1][1] * m1[1][1],
             ],
         ];
-        Orientation::ALL.into_iter().find(|o| o.matrix() == m).unwrap_or(Orientation::R0)
+        Orientation::ALL
+            .into_iter()
+            .find(|o| o.matrix() == m)
+            .unwrap_or(Orientation::R0)
     }
 
     /// Rotate a placed symbol by a further 90° clockwise (LTspice Ctrl+R).
@@ -201,7 +212,10 @@ pub struct Transform {
 
 impl Transform {
     pub fn new(origin: Point, orientation: Orientation) -> Self {
-        Transform { origin, orientation }
+        Transform {
+            origin,
+            orientation,
+        }
     }
 
     pub fn apply(&self, p: Point) -> Point {
@@ -230,7 +244,10 @@ pub struct BBox {
 
 impl BBox {
     pub fn empty() -> Self {
-        BBox { min: Point::new(i32::MAX, i32::MAX), max: Point::new(i32::MIN, i32::MIN) }
+        BBox {
+            min: Point::new(i32::MAX, i32::MAX),
+            max: Point::new(i32::MIN, i32::MIN),
+        }
     }
 
     pub fn from_points(a: Point, b: Point) -> Self {
@@ -263,18 +280,29 @@ impl BBox {
     }
 
     pub fn width(&self) -> i32 {
-        if self.is_empty() { 0 } else { self.max.x - self.min.x }
+        if self.is_empty() {
+            0
+        } else {
+            self.max.x - self.min.x
+        }
     }
 
     pub fn height(&self) -> i32 {
-        if self.is_empty() { 0 } else { self.max.y - self.min.y }
+        if self.is_empty() {
+            0
+        } else {
+            self.max.y - self.min.y
+        }
     }
 
     pub fn grow(&self, d: i32) -> BBox {
         if self.is_empty() {
             return *self;
         }
-        BBox { min: Point::new(self.min.x - d, self.min.y - d), max: Point::new(self.max.x + d, self.max.y + d) }
+        BBox {
+            min: Point::new(self.min.x - d, self.min.y - d),
+            max: Point::new(self.max.x + d, self.max.y + d),
+        }
     }
 }
 
@@ -301,7 +329,16 @@ mod tests {
     #[test]
     fn table_from_spec() {
         let p = Point::new(3, 5);
-        let want = [(R0, 3, 5), (R90, -5, 3), (R180, -3, -5), (R270, 5, -3), (M0, -3, 5), (M90, 5, 3), (M180, 3, -5), (M270, -5, -3)];
+        let want = [
+            (R0, 3, 5),
+            (R90, -5, 3),
+            (R180, -3, -5),
+            (R270, 5, -3),
+            (M0, -3, 5),
+            (M90, 5, 3),
+            (M180, 3, -5),
+            (M270, -5, -3),
+        ];
         for (o, x, y) in want {
             assert_eq!(o.apply(p), Point::new(x, y), "{o:?}");
         }
@@ -326,15 +363,30 @@ mod tests {
         assert_eq!(t.apply(Point::new(16, 96)), Point::new(4, 216));
         assert_eq!(t.invert(Point::new(4, 216)), Point::new(16, 96));
         let b = t.apply_box(BBox::from_points(Point::new(0, 0), Point::new(32, 96)));
-        assert_eq!(b, BBox::from_points(Point::new(4, 200), Point::new(100, 232)));
+        assert_eq!(
+            b,
+            BBox::from_points(Point::new(4, 200), Point::new(100, 232))
+        );
     }
 
     #[test]
     fn grid_and_segments() {
         assert_eq!(Point::new(7, 9).snap(GRID), Point::new(0, 16));
         assert!(Point::new(32, -48).on_grid(GRID));
-        assert!(in_segment_interior(Point::new(5, 0), Point::new(0, 0), Point::new(10, 0)));
-        assert!(!in_segment_interior(Point::new(10, 0), Point::new(0, 0), Point::new(10, 0)));
-        assert!(on_segment(Point::new(2, 2), Point::new(0, 0), Point::new(4, 4)));
+        assert!(in_segment_interior(
+            Point::new(5, 0),
+            Point::new(0, 0),
+            Point::new(10, 0)
+        ));
+        assert!(!in_segment_interior(
+            Point::new(10, 0),
+            Point::new(0, 0),
+            Point::new(10, 0)
+        ));
+        assert!(on_segment(
+            Point::new(2, 2),
+            Point::new(0, 0),
+            Point::new(4, 4)
+        ));
     }
 }

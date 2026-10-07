@@ -39,7 +39,11 @@ fn yes() -> bool {
 impl LibraryConfig {
     /// Configuration with just an installed-library root.
     pub fn with_lib_root(root: impl Into<PathBuf>) -> Self {
-        LibraryConfig { user_paths: Vec::new(), lib_sym_root: Some(root.into()), schematic_subdirs: true }
+        LibraryConfig {
+            user_paths: Vec::new(),
+            lib_sym_root: Some(root.into()),
+            schematic_subdirs: true,
+        }
     }
 }
 
@@ -113,13 +117,19 @@ impl RootIndex {
         let mut idx = RootIndex::default();
         let mut stack = vec![(root.to_path_buf(), String::new())];
         while let Some((dir, prefix)) = stack.pop() {
-            let Ok(rd) = std::fs::read_dir(&dir) else { continue };
+            let Ok(rd) = std::fs::read_dir(&dir) else {
+                continue;
+            };
             let mut entries: Vec<_> = rd.flatten().collect();
             entries.sort_by_key(|e| e.file_name());
             for e in entries {
                 let fname = e.file_name().to_string_lossy().into_owned();
                 let p = e.path();
-                let rel = if prefix.is_empty() { fname.clone() } else { format!("{prefix}/{fname}") };
+                let rel = if prefix.is_empty() {
+                    fname.clone()
+                } else {
+                    format!("{prefix}/{fname}")
+                };
                 if p.is_dir() {
                     if recursive {
                         stack.push((p, rel));
@@ -134,7 +144,12 @@ impl RootIndex {
         }
         for v in idx.by_bare.values_mut() {
             // Prefer the shallowest path, then alphabetical (deterministic).
-            v.sort_by(|a, b| a.matches('/').count().cmp(&b.matches('/').count()).then(a.cmp(b)));
+            v.sort_by(|a, b| {
+                a.matches('/')
+                    .count()
+                    .cmp(&b.matches('/').count())
+                    .then(a.cmp(b))
+            });
         }
         idx
     }
@@ -150,12 +165,17 @@ pub struct SymbolLibrary {
 
 impl SymbolLibrary {
     pub fn new(config: LibraryConfig) -> Self {
-        SymbolLibrary { config, ..Default::default() }
+        SymbolLibrary {
+            config,
+            ..Default::default()
+        }
     }
 
     fn index(&self, root: &Path, recursive: bool) -> Arc<RootIndex> {
         let mut m = self.indexes.lock().unwrap();
-        m.entry(root.to_path_buf()).or_insert_with(|| Arc::new(RootIndex::build(root, recursive))).clone()
+        m.entry(root.to_path_buf())
+            .or_insert_with(|| Arc::new(RootIndex::build(root, recursive)))
+            .clone()
     }
 
     /// Forget cached indexes and parsed symbols (after files change).
@@ -170,7 +190,10 @@ impl SymbolLibrary {
             return Some(s.clone());
         }
         let s = Arc::new(Symbol::read(path).ok()?);
-        self.symbols.lock().unwrap().insert(path.to_path_buf(), s.clone());
+        self.symbols
+            .lock()
+            .unwrap()
+            .insert(path.to_path_buf(), s.clone());
         Some(s)
     }
 
@@ -200,11 +223,22 @@ impl SymbolLibrary {
                 .by_rel
                 .get(&lower)
                 .map(|r| (r.clone(), ResolutionKind::Exact))
-                .or_else(|| idx.by_bare.get(&bare).and_then(|v| v.first()).map(|r| (r.clone(), ResolutionKind::BareName)));
+                .or_else(|| {
+                    idx.by_bare
+                        .get(&bare)
+                        .and_then(|v| v.first())
+                        .map(|r| (r.clone(), ResolutionKind::BareName))
+                });
             if let Some((rel, kind)) = found {
                 let path = root.join(&rel);
                 if let Some(symbol) = self.load(&path) {
-                    return Some(ResolvedSymbol { path, root: root.clone(), rel_path: rel, kind, symbol });
+                    return Some(ResolvedSymbol {
+                        path,
+                        root: root.clone(),
+                        rel_path: rel,
+                        kind,
+                        symbol,
+                    });
                 }
             }
         }
@@ -223,7 +257,10 @@ impl SymbolLibrary {
             for rel in rels {
                 let stem = &rel[..rel.len() - 4];
                 if seen.insert(stem.to_ascii_lowercase()) {
-                    out.push(SymbolEntry { name: stem.replace('/', "\\\\"), path: root.join(rel) });
+                    out.push(SymbolEntry {
+                        name: stem.replace('/', "\\\\"),
+                        path: root.join(rel),
+                    });
                 }
             }
         }
@@ -253,19 +290,25 @@ impl SymbolLibrary {
         }
         if scored.len() < limit {
             // Fall back to descriptions.
-            let have: std::collections::HashSet<PathBuf> = scored.iter().map(|(_, e)| e.path.clone()).collect();
+            let have: std::collections::HashSet<PathBuf> =
+                scored.iter().map(|(_, e)| e.path.clone()).collect();
             for e in self.entries() {
                 if have.contains(&e.path) {
                     continue;
                 }
                 if let Some(s) = self.load(&e.path)
-                    && s.attr("Description").is_some_and(|d| d.to_ascii_lowercase().contains(&q))
+                    && s.attr("Description")
+                        .is_some_and(|d| d.to_ascii_lowercase().contains(&q))
                 {
                     scored.push((4, e));
                 }
             }
         }
-        scored.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.name.len().cmp(&b.1.name.len())).then(a.1.name.cmp(&b.1.name)));
+        scored.sort_by(|a, b| {
+            a.0.cmp(&b.0)
+                .then_with(|| a.1.name.len().cmp(&b.1.name.len()))
+                .then(a.1.name.cmp(&b.1.name))
+        });
         scored.into_iter().take(limit).map(|(_, e)| e).collect()
     }
 }
@@ -304,8 +347,16 @@ mod tests {
         std::fs::create_dir_all(dir.join("sch")).unwrap();
         let sym = "Version 4\r\nSymbolType CELL\r\nSYMATTR Prefix X\r\nSYMATTR Description amp\r\n";
         std::fs::write(lib.join("OpAmps/MyAmp.asy"), sym).unwrap();
-        std::fs::write(lib.join("res.asy"), "Version 4\r\nSymbolType CELL\r\nSYMATTR Prefix R\r\n").unwrap();
-        std::fs::write(dir.join("sch/res.asy"), "Version 4\r\nSymbolType CELL\r\nSYMATTR Prefix Q\r\n").unwrap();
+        std::fs::write(
+            lib.join("res.asy"),
+            "Version 4\r\nSymbolType CELL\r\nSYMATTR Prefix R\r\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("sch/res.asy"),
+            "Version 4\r\nSymbolType CELL\r\nSYMATTR Prefix Q\r\n",
+        )
+        .unwrap();
         let l = SymbolLibrary::new(LibraryConfig::with_lib_root(&lib));
         let r = l.resolve("opamps\\\\myamp", None).unwrap();
         assert_eq!(r.kind, ResolutionKind::Exact);

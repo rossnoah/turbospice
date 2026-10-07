@@ -8,7 +8,7 @@ pub mod geom;
 pub mod text;
 
 pub use asc::{AscItem, Schematic, SymbolInstance};
-pub use geom::{BBox, Orientation, Point, Transform, GRID};
+pub use geom::{BBox, GRID, Orientation, Point, Transform};
 pub mod asy;
 pub mod plt;
 pub use asy::Symbol;

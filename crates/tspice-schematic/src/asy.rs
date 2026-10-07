@@ -10,10 +10,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::asc::{Attr, Original};
 use crate::common::{
-    Diagnostic, PinJustification, Shape, ShapeKind, Text, UnknownLine, Window, decode_attr_value, int, ints,
+    Diagnostic, PinJustification, Shape, ShapeKind, Text, UnknownLine, Window, decode_attr_value,
+    int, ints,
 };
 use crate::geom::{BBox, Point};
-use crate::text::{self, Raw, RawCollector, SourceInfo, Writer, rest_after, split_lines_raw, tokens};
+use crate::text::{
+    self, Raw, RawCollector, SourceInfo, Writer, rest_after, split_lines_raw, tokens,
+};
 
 /// `SymbolType CELL|BLOCK` (case-insensitive in practice).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -75,19 +78,37 @@ impl Pin {
             just,
             offset,
             attrs: vec![
-                PinAttr { key: "PinName".into(), value: name.into(), raw: Raw::none() },
-                PinAttr { key: "SpiceOrder".into(), value: order.to_string(), raw: Raw::none() },
+                PinAttr {
+                    key: "PinName".into(),
+                    value: name.into(),
+                    raw: Raw::none(),
+                },
+                PinAttr {
+                    key: "SpiceOrder".into(),
+                    value: order.to_string(),
+                    raw: Raw::none(),
+                },
             ],
             raw: Raw::none(),
         }
     }
 
     pub fn to_line(&self) -> String {
-        format!("PIN {} {} {} {}", self.pos.x, self.pos.y, self.just.as_str(), self.offset)
+        format!(
+            "PIN {} {} {} {}",
+            self.pos.x,
+            self.pos.y,
+            self.just.as_str(),
+            self.offset
+        )
     }
 
     pub fn attr(&self, key: &str) -> Option<&str> {
-        self.attrs.iter().rev().find(|a| a.key.eq_ignore_ascii_case(key)).map(|a| a.value.as_str())
+        self.attrs
+            .iter()
+            .rev()
+            .find(|a| a.key.eq_ignore_ascii_case(key))
+            .map(|a| a.value.as_str())
     }
 
     /// `PinName`.
@@ -140,8 +161,14 @@ pub struct SymbolTypeLine {
 impl Default for Symbol {
     fn default() -> Self {
         Symbol {
-            version: Some(crate::asc::VersionLine { value: "4".into(), raw: Raw::none() }),
-            symbol_type: Some(SymbolTypeLine { value: SymbolType::Cell, raw: Raw::none() }),
+            version: Some(crate::asc::VersionLine {
+                value: "4".into(),
+                raw: Raw::none(),
+            }),
+            symbol_type: Some(SymbolTypeLine {
+                value: SymbolType::Cell,
+                raw: Raw::none(),
+            }),
             items: Vec::new(),
             trailing: Raw::none(),
             source: SourceInfo::crlf(),
@@ -178,7 +205,10 @@ fn parse_line(line: &str) -> Result<Line, String> {
             if n < 2 {
                 return Err("SYMATTR: missing key".into());
             }
-            Line::Attr(Attr::new(tok[1], decode_attr_value(rest_after(line, 2).unwrap_or(""))))
+            Line::Attr(Attr::new(
+                tok[1],
+                decode_attr_value(rest_after(line, 2).unwrap_or("")),
+            ))
         }
         "PIN" => {
             if n != 5 {
@@ -249,7 +279,9 @@ impl Symbol {
             let parsed = parse_line(l.content);
             let raw = rc.take(l);
             match parsed {
-                Ok(Line::Version(v)) if s.version.is_none() && s.items.is_empty() && s.symbol_type.is_none() => {
+                Ok(Line::Version(v))
+                    if s.version.is_none() && s.items.is_empty() && s.symbol_type.is_none() =>
+                {
                     s.version = Some(crate::asc::VersionLine { value: v, raw });
                 }
                 Ok(Line::SymbolType(t)) if s.symbol_type.is_none() && s.items.is_empty() => {
@@ -314,11 +346,17 @@ impl Symbol {
     }
 
     fn diag(&mut self, line: usize, msg: &str) {
-        self.diagnostics.push(Diagnostic { line, message: msg.to_string() });
+        self.diagnostics.push(Diagnostic {
+            line,
+            message: msg.to_string(),
+        });
     }
 
     fn unknown(&mut self, line: &str, raw: Raw) {
-        self.items.push(AsyItem::Unknown(UnknownLine { line: line.to_string(), raw }));
+        self.items.push(AsyItem::Unknown(UnknownLine {
+            line: line.to_string(),
+            raw,
+        }));
     }
 
     /// Serialize preserving original text for unchanged records.
@@ -332,13 +370,24 @@ impl Symbol {
     }
 
     fn write_text(&self, preserve: bool) -> String {
-        let nl = if preserve { self.source.newline } else { text::Newline::CrLf };
+        let nl = if preserve {
+            self.source.newline
+        } else {
+            text::Newline::CrLf
+        };
         let mut w = Writer::new(nl);
         let none = Raw::none();
         let pick = |r: &Raw| if preserve { r.clone() } else { none.clone() };
-        let v = self.version.clone().unwrap_or(crate::asc::VersionLine { value: "4".into(), raw: Raw::none() });
+        let v = self.version.clone().unwrap_or(crate::asc::VersionLine {
+            value: "4".into(),
+            raw: Raw::none(),
+        });
         if self.version.is_some() || !preserve {
-            w.record(&pick(&v.raw), &format!("Version {}", v.value), preserve && unchanged(&v.raw, &Line::Version(v.value.clone())));
+            w.record(
+                &pick(&v.raw),
+                &format!("Version {}", v.value),
+                preserve && unchanged(&v.raw, &Line::Version(v.value.clone())),
+            );
         }
         if let Some(t) = &self.symbol_type {
             w.record(
@@ -351,28 +400,49 @@ impl Symbol {
         }
         for it in &self.items {
             match it {
-                AsyItem::Shape(x) => {
-                    w.record(&pick(&x.raw), &x.to_line(), preserve && unchanged(&x.raw, &Line::Shape(x.clone())))
-                }
-                AsyItem::Text(x) => {
-                    w.record(&pick(&x.raw), &x.to_line(), preserve && unchanged(&x.raw, &Line::Text(x.clone())))
-                }
-                AsyItem::Window(x) => {
-                    w.record(&pick(&x.raw), &x.to_line(), preserve && unchanged(&x.raw, &Line::Window(x.clone())))
-                }
-                AsyItem::Attr(x) => {
-                    w.record(&pick(&x.raw), &x.to_line(), preserve && unchanged(&x.raw, &Line::Attr(x.clone())))
-                }
+                AsyItem::Shape(x) => w.record(
+                    &pick(&x.raw),
+                    &x.to_line(),
+                    preserve && unchanged(&x.raw, &Line::Shape(x.clone())),
+                ),
+                AsyItem::Text(x) => w.record(
+                    &pick(&x.raw),
+                    &x.to_line(),
+                    preserve && unchanged(&x.raw, &Line::Text(x.clone())),
+                ),
+                AsyItem::Window(x) => w.record(
+                    &pick(&x.raw),
+                    &x.to_line(),
+                    preserve && unchanged(&x.raw, &Line::Window(x.clone())),
+                ),
+                AsyItem::Attr(x) => w.record(
+                    &pick(&x.raw),
+                    &x.to_line(),
+                    preserve && unchanged(&x.raw, &Line::Attr(x.clone())),
+                ),
                 AsyItem::Pin(p) => {
-                    let head = Pin { attrs: Vec::new(), ..p.clone() };
-                    w.record(&pick(&p.raw), &p.to_line(), preserve && unchanged(&p.raw, &Line::Pin(head)));
+                    let head = Pin {
+                        attrs: Vec::new(),
+                        ..p.clone()
+                    };
+                    w.record(
+                        &pick(&p.raw),
+                        &p.to_line(),
+                        preserve && unchanged(&p.raw, &Line::Pin(head)),
+                    );
                     for a in &p.attrs {
-                        w.record(&pick(&a.raw), &a.to_line(), preserve && unchanged(&a.raw, &Line::PinAttr(a.clone())));
+                        w.record(
+                            &pick(&a.raw),
+                            &a.to_line(),
+                            preserve && unchanged(&a.raw, &Line::PinAttr(a.clone())),
+                        );
                     }
                 }
-                AsyItem::Unknown(u) => {
-                    w.record(&pick(&u.raw), &u.line, preserve && u.raw.line() == Some(u.line.as_str()))
-                }
+                AsyItem::Unknown(u) => w.record(
+                    &pick(&u.raw),
+                    &u.line,
+                    preserve && u.raw.line() == Some(u.line.as_str()),
+                ),
             }
         }
         if preserve {
@@ -403,7 +473,10 @@ impl Symbol {
     }
 
     pub fn kind(&self) -> SymbolType {
-        self.symbol_type.as_ref().map(|t| t.value.clone()).unwrap_or(SymbolType::Cell)
+        self.symbol_type
+            .as_ref()
+            .map(|t| t.value.clone())
+            .unwrap_or(SymbolType::Cell)
     }
 
     pub fn is_block(&self) -> bool {
@@ -412,7 +485,13 @@ impl Symbol {
 
     /// Pins in file order.
     pub fn pins(&self) -> impl Iterator<Item = &Pin> {
-        self.items.iter().filter_map(|i| if let AsyItem::Pin(p) = i { Some(p) } else { None })
+        self.items.iter().filter_map(|i| {
+            if let AsyItem::Pin(p) = i {
+                Some(p)
+            } else {
+                None
+            }
+        })
     }
 
     /// Pins in netlist order (`SpiceOrder`; pins without one go last, in
@@ -424,7 +503,13 @@ impl Symbol {
     }
 
     pub fn windows(&self) -> impl Iterator<Item = &Window> {
-        self.items.iter().filter_map(|i| if let AsyItem::Window(w) = i { Some(w) } else { None })
+        self.items.iter().filter_map(|i| {
+            if let AsyItem::Window(w) = i {
+                Some(w)
+            } else {
+                None
+            }
+        })
     }
 
     pub fn window(&self, id: i32) -> Option<&Window> {
@@ -432,11 +517,23 @@ impl Symbol {
     }
 
     pub fn shapes(&self) -> impl Iterator<Item = &Shape> {
-        self.items.iter().filter_map(|i| if let AsyItem::Shape(s) = i { Some(s) } else { None })
+        self.items.iter().filter_map(|i| {
+            if let AsyItem::Shape(s) = i {
+                Some(s)
+            } else {
+                None
+            }
+        })
     }
 
     pub fn texts(&self) -> impl Iterator<Item = &Text> {
-        self.items.iter().filter_map(|i| if let AsyItem::Text(s) = i { Some(s) } else { None })
+        self.items.iter().filter_map(|i| {
+            if let AsyItem::Text(s) = i {
+                Some(s)
+            } else {
+                None
+            }
+        })
     }
 
     /// Bounding box of graphics and pins (text extents excluded), in
@@ -469,7 +566,10 @@ mod tests {
         let pins = s.pins_in_order();
         assert_eq!(pins[1].name(), "B");
         assert_eq!(pins[1].pos, Point::new(16, 96));
-        assert_eq!(s.bbox(), BBox::from_points(Point::new(16, 16), Point::new(16, 96)));
+        assert_eq!(
+            s.bbox(),
+            BBox::from_points(Point::new(16, 16), Point::new(16, 96))
+        );
         assert_eq!(s.to_canonical_text(), RES);
     }
 

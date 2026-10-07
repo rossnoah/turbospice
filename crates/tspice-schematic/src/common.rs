@@ -255,9 +255,11 @@ pub fn window_attr_name(id: i32) -> Option<&'static str> {
 
 /// Attribute name → window id (inverse of [`window_attr_name`]).
 pub fn window_id(attr: &str) -> Option<i32> {
-    [0, 1, 2, 3, 38, 39, 40, 47, 123, 150, 162, 163, 164, 165, 166]
-        .into_iter()
-        .find(|&id| window_attr_name(id).is_some_and(|n| n.eq_ignore_ascii_case(attr)))
+    [
+        0, 1, 2, 3, 38, 39, 40, 47, 123, 150, 162, 163, 164, 165, 166,
+    ]
+    .into_iter()
+    .find(|&id| window_attr_name(id).is_some_and(|n| n.eq_ignore_ascii_case(attr)))
 }
 
 /// Kind of annotation graphic.
@@ -335,7 +337,12 @@ impl Shape {
         let kind = ShapeKind::from_keyword(tok[0]).ok_or("not a shape")?;
         let n = if kind == ShapeKind::Arc { 8 } else { 4 };
         if tok.len() != 2 + n && tok.len() != 3 + n {
-            return Err(format!("{}: expected {} or {} fields", tok[0], 2 + n, 3 + n));
+            return Err(format!(
+                "{}: expected {} or {} fields",
+                tok[0],
+                2 + n,
+                3 + n
+            ));
         }
         let v = ints(&tok[2..])?;
         Ok(Shape {
@@ -364,7 +371,13 @@ pub struct Window {
 
 impl Window {
     pub fn to_line(&self) -> String {
-        let mut s = format!("WINDOW {} {} {} {}", self.id, self.pos.x, self.pos.y, self.just.as_str());
+        let mut s = format!(
+            "WINDOW {} {} {} {}",
+            self.id,
+            self.pos.x,
+            self.pos.y,
+            self.just.as_str()
+        );
         if let Some(sz) = self.size {
             s += &format!(" {sz}");
         }
@@ -376,7 +389,11 @@ impl Window {
             return Err("WINDOW: expected 5 or 6 fields".into());
         }
         let v = ints(&tok[1..4])?;
-        let size = if tok.len() == 6 { Some(int(tok[5])?) } else { None };
+        let size = if tok.len() == 6 {
+            Some(int(tok[5])?)
+        } else {
+            None
+        };
         Ok(Window {
             id: v[0],
             pos: Point::new(v[1], v[2]),
@@ -425,7 +442,14 @@ pub enum TextKind {
 
 impl Text {
     pub fn to_line(&self) -> String {
-        format!("TEXT {} {} {} {} {}", self.pos.x, self.pos.y, self.just.as_str(), self.size, self.text)
+        format!(
+            "TEXT {} {} {} {} {}",
+            self.pos.x,
+            self.pos.y,
+            self.just.as_str(),
+            self.size,
+            self.text
+        )
     }
 
     pub(crate) fn parse(line: &str, tok: &[&str]) -> Result<Text, String> {
@@ -474,7 +498,8 @@ pub struct UnknownLine {
 }
 
 pub(crate) fn int(s: &str) -> Result<i32, String> {
-    s.parse::<i32>().map_err(|_| format!("expected integer, got {s:?}"))
+    s.parse::<i32>()
+        .map_err(|_| format!("expected integer, got {s:?}"))
 }
 
 pub(crate) fn ints(tok: &[&str]) -> Result<Vec<i32>, String> {
@@ -483,7 +508,11 @@ pub(crate) fn ints(tok: &[&str]) -> Result<Vec<i32>, String> {
 
 /// LTspice writes an empty attribute value as `""`.
 pub(crate) fn decode_attr_value(v: &str) -> String {
-    if v == "\"\"" || v.trim().is_empty() { String::new() } else { v.to_string() }
+    if v == "\"\"" || v.trim().is_empty() {
+        String::new()
+    } else {
+        v.to_string()
+    }
 }
 
 pub(crate) fn encode_attr_value(v: &str) -> &str {
@@ -496,7 +525,11 @@ mod tests {
 
     #[test]
     fn shape_roundtrip() {
-        for l in ["LINE Normal 1 2 3 4", "ARC Normal 0 0 32 32 0 16 32 16 1", "RECTANGLE Normal -1 -2 3 4 2"] {
+        for l in [
+            "LINE Normal 1 2 3 4",
+            "ARC Normal 0 0 32 32 0 16 32 16 1",
+            "RECTANGLE Normal -1 -2 3 4 2",
+        ] {
             let t: Vec<&str> = l.split(' ').collect();
             assert_eq!(Shape::parse(&t).unwrap().to_line(), l);
         }
@@ -508,10 +541,22 @@ mod tests {
         // a Left anchor rotated 90° clockwise extends downward -> vertical text.
         let j = Justification::Left.transformed(Orientation::R90);
         assert!(j.is_vertical());
-        assert_eq!(Justification::Left.transformed(Orientation::M0), Justification::Right);
-        assert_eq!(Justification::Left.transformed(Orientation::R180), Justification::Right);
-        assert_eq!(Justification::Center.transformed(Orientation::R90), Justification::VCenter);
-        assert_eq!(Justification::Top.transformed(Orientation::R0), Justification::Top);
+        assert_eq!(
+            Justification::Left.transformed(Orientation::M0),
+            Justification::Right
+        );
+        assert_eq!(
+            Justification::Left.transformed(Orientation::R180),
+            Justification::Right
+        );
+        assert_eq!(
+            Justification::Center.transformed(Orientation::R90),
+            Justification::VCenter
+        );
+        assert_eq!(
+            Justification::Top.transformed(Orientation::R0),
+            Justification::Top
+        );
     }
 
     #[test]

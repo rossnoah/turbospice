@@ -34,7 +34,12 @@ fn shipped_symbols_are_well_formed() {
     for f in files {
         let bytes = std::fs::read(&f).unwrap();
         let s = Symbol::parse(&bytes);
-        assert!(s.diagnostics.is_empty(), "{}: {:?}", f.display(), s.diagnostics);
+        assert!(
+            s.diagnostics.is_empty(),
+            "{}: {:?}",
+            f.display(),
+            s.diagnostics
+        );
         let canon = s.to_canonical_text();
         let orig = String::from_utf8_lossy(&bytes);
         if let Some((a, b)) = canon.lines().zip(orig.lines()).find(|(a, b)| a != b) {
@@ -44,10 +49,20 @@ fn shipped_symbols_are_well_formed() {
         assert!(s.attr("Prefix").is_some(), "{} has no Prefix", f.display());
         let mut orders: Vec<i32> = s.pins().map(|p| p.order().expect("SpiceOrder")).collect();
         for p in s.pins() {
-            assert!(p.pos.on_grid(GRID), "{}: pin {} off grid", f.display(), p.name());
+            assert!(
+                p.pos.on_grid(GRID),
+                "{}: pin {} off grid",
+                f.display(),
+                p.name()
+            );
         }
         orders.sort_unstable();
-        assert_eq!(orders, (1..=orders.len() as i32).collect::<Vec<_>>(), "{}", f.display());
+        assert_eq!(
+            orders,
+            (1..=orders.len() as i32).collect::<Vec<_>>(),
+            "{}",
+            f.display()
+        );
     }
 }
 
@@ -57,27 +72,49 @@ fn shipped_symbols_are_well_formed() {
 #[ignore]
 fn pin_compatible_with_ltspice() {
     let ref_root = PathBuf::from(
-        std::env::var("TSPICE_LTSPICE_SYM").unwrap_or("/Users/noah/Code/turbo-spice/re/extract/lib/lib/sym".into()),
+        std::env::var("TSPICE_LTSPICE_SYM")
+            .unwrap_or("/Users/noah/Code/turbo-spice/re/extract/lib/lib/sym".into()),
     );
     for f in all() {
         let rel = f.strip_prefix(lib()).unwrap();
-        let theirs = Symbol::read(ref_root.join(rel)).unwrap_or_else(|_| panic!("no LTspice symbol {}", rel.display()));
+        let theirs = Symbol::read(ref_root.join(rel))
+            .unwrap_or_else(|_| panic!("no LTspice symbol {}", rel.display()));
         let ours = Symbol::read(&f).unwrap();
         let pins = |s: &Symbol| {
-            let mut v: Vec<(i32, i32, String, Option<i32>)> =
-                s.pins().map(|p| (p.pos.x, p.pos.y, p.name().to_string(), p.order())).collect();
+            let mut v: Vec<(i32, i32, String, Option<i32>)> = s
+                .pins()
+                .map(|p| (p.pos.x, p.pos.y, p.name().to_string(), p.order()))
+                .collect();
             v.sort();
             v
         };
         assert_eq!(pins(&ours), pins(&theirs), "{}: pins differ", rel.display());
-        for k in ["Prefix", "Value", "Value2", "SpiceModel", "SpiceLine", "SpiceLine2", "ModelFile"] {
+        for k in [
+            "Prefix",
+            "Value",
+            "Value2",
+            "SpiceModel",
+            "SpiceLine",
+            "SpiceLine2",
+            "ModelFile",
+        ] {
             let norm = |v: Option<&str>| v.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
-            assert_eq!(norm(ours.attr(k)), norm(theirs.attr(k)), "{}: {k} differs", rel.display());
+            assert_eq!(
+                norm(ours.attr(k)),
+                norm(theirs.attr(k)),
+                "{}: {k} differs",
+                rel.display()
+            );
         }
         assert_eq!(ours.is_block(), theirs.is_block(), "{}", rel.display());
         let shapes = |s: &Symbol| s.shapes().map(|x| x.to_line()).collect::<Vec<_>>();
         let (a, b) = (shapes(&ours), shapes(&theirs));
         let common = a.iter().filter(|l| b.contains(l)).count();
-        assert!(common * 2 < a.len().max(1), "{}: artwork too close to LTspice's ({common}/{})", rel.display(), a.len());
+        assert!(
+            common * 2 < a.len().max(1),
+            "{}: artwork too close to LTspice's ({common}/{})",
+            rel.display(),
+            a.len()
+        );
     }
 }

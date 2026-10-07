@@ -23,7 +23,10 @@ fn repo() -> PathBuf {
 }
 
 fn body(text: &str) -> Vec<String> {
-    text.lines().skip(2).map(|l| l.trim_end_matches('\r').to_string()).collect()
+    text.lines()
+        .skip(2)
+        .map(|l| l.trim_end_matches('\r').to_string())
+        .collect()
 }
 
 /// Compare; returns the first differing line pair on mismatch.
@@ -40,7 +43,10 @@ fn compare(ours: &str, golden: &str) -> Result<(), String> {
 }
 
 fn opts() -> NetlistOptions {
-    NetlistOptions { lib_root_display: Some(LTSPICE_LIB_DISPLAY.into()), ..Default::default() }
+    NetlistOptions {
+        lib_root_display: Some(LTSPICE_LIB_DISPLAY.into()),
+        ..Default::default()
+    }
 }
 
 #[test]
@@ -50,7 +56,9 @@ fn committed_goldens() {
     let lib = SymbolLibrary::new(LibraryConfig::with_lib_root(repo().join("library/sym")));
     let mut n = 0;
     let mut failures = Vec::new();
-    let Ok(rd) = std::fs::read_dir(&circuits) else { return };
+    let Ok(rd) = std::fs::read_dir(&circuits) else {
+        return;
+    };
     let mut files: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
     files.sort();
     for f in files {
@@ -58,14 +66,21 @@ fn committed_goldens() {
             continue;
         }
         let g = golden.join(f.with_extension("net").file_name().unwrap());
-        let Ok(gtext) = std::fs::read(&g) else { continue };
+        let Ok(gtext) = std::fs::read(&g) else {
+            continue;
+        };
         n += 1;
         let ours = netlist_file(&f, &lib, &opts()).unwrap();
         if let Err(e) = compare(&ours.text, &String::from_utf8_lossy(&gtext)) {
             failures.push(format!("{}: {e}", f.display()));
         }
     }
-    assert!(failures.is_empty(), "{} of {n} netlists differ:\n{}", failures.len(), failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} of {n} netlists differ:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
 }
 
 #[test]
@@ -79,20 +94,36 @@ fn adi_examples() {
         .join("Library/Application Support/LTspice/Bottles/ltspice/drive_c/users/crossover/AppData/Local/LTspice/lib/sym");
     let root = std::env::var("TSPICE_LTSPICE_SYM")
         .map(PathBuf::from)
-        .unwrap_or_else(|_| if bottle.is_dir() { bottle } else { PathBuf::from(LOCAL_LTSPICE_SYM) });
+        .unwrap_or_else(|_| {
+            if bottle.is_dir() {
+                bottle
+            } else {
+                PathBuf::from(LOCAL_LTSPICE_SYM)
+            }
+        });
     let lib = SymbolLibrary::new(LibraryConfig::with_lib_root(root));
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(&work).expect("run netlist_oracle.py first").flatten().map(|e| e.path()).collect();
+    let mut dirs: Vec<PathBuf> = std::fs::read_dir(&work)
+        .expect("run netlist_oracle.py first")
+        .flatten()
+        .map(|e| e.path())
+        .collect();
     dirs.sort();
     let (mut total, mut ok) = (0, 0);
     let mut report = String::new();
     for d in dirs {
-        let Some(stem) = d.file_name().and_then(|n| n.to_str()).and_then(|n| n.split_once('_')).map(|(_, s)| s.to_string())
+        let Some(stem) = d
+            .file_name()
+            .and_then(|n| n.to_str())
+            .and_then(|n| n.split_once('_'))
+            .map(|(_, s)| s.to_string())
         else {
             continue;
         };
         let asc = d.join(format!("{stem}.asc"));
         let net = d.join(format!("{stem}.net"));
-        let Ok(golden) = std::fs::read(&net) else { continue };
+        let Ok(golden) = std::fs::read(&net) else {
+            continue;
+        };
         total += 1;
         let ours = netlist_file(&asc, &lib, &opts()).unwrap();
         match compare(&ours.text, &String::from_utf8_lossy(&golden)) {
@@ -101,7 +132,10 @@ fn adi_examples() {
         }
     }
     std::fs::write(work.join("../netlist-adi-report.txt"), &report).ok();
-    println!("netlist exact match: {ok}/{total} ({:.1}%)", 100.0 * ok as f64 / total.max(1) as f64);
+    println!(
+        "netlist exact match: {ok}/{total} ({:.1}%)",
+        100.0 * ok as f64 / total.max(1) as f64
+    );
     print!("{}", report.lines().take(60).collect::<Vec<_>>().join("\n"));
     assert!(total > 0);
 }

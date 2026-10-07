@@ -63,14 +63,21 @@ pub struct SourceInfo {
 impl Default for SourceInfo {
     /// LTspice 26 writer defaults: ANSI, LF, final newline.
     fn default() -> Self {
-        SourceInfo { encoding: Encoding::Ascii, newline: Newline::Lf, final_newline: true }
+        SourceInfo {
+            encoding: Encoding::Ascii,
+            newline: Newline::Lf,
+            final_newline: true,
+        }
     }
 }
 
 impl SourceInfo {
     /// Symbol files written by LTspice use CRLF.
     pub fn crlf() -> Self {
-        SourceInfo { newline: Newline::CrLf, ..Self::default() }
+        SourceInfo {
+            newline: Newline::CrLf,
+            ..Self::default()
+        }
     }
 }
 
@@ -85,7 +92,12 @@ fn looks_utf16le(b: &[u8]) -> bool {
 }
 
 fn decode_utf16(b: &[u8]) -> String {
-    let units: Vec<u16> = b.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+    let units: Vec<u16> = b
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|c| u16::from_le_bytes(*c))
+        .collect();
     String::from_utf16_lossy(&units)
 }
 
@@ -120,11 +132,17 @@ pub fn decode(b: &[u8]) -> (String, SourceInfo) {
     let (text, encoding) = if b.starts_with(&[0xFF, 0xFE]) {
         (decode_utf16(&b[2..]), Encoding::Utf16LeBom)
     } else if b.starts_with(&[0xEF, 0xBB, 0xBF]) {
-        (String::from_utf8_lossy(&b[3..]).into_owned(), Encoding::Utf8Bom)
+        (
+            String::from_utf8_lossy(&b[3..]).into_owned(),
+            Encoding::Utf8Bom,
+        )
     } else if looks_utf16le(b) {
         (decode_utf16(b), Encoding::Utf16Le)
     } else if b.is_ascii() {
-        (String::from_utf8(b.to_vec()).unwrap_or_default(), Encoding::Ascii)
+        (
+            String::from_utf8(b.to_vec()).unwrap_or_default(),
+            Encoding::Ascii,
+        )
     } else if let Ok(s) = std::str::from_utf8(b) {
         (s.to_string(), Encoding::Utf8)
     } else {
@@ -141,7 +159,14 @@ pub fn decode(b: &[u8]) -> (String, SourceInfo) {
         Newline::Lf
     };
     let final_newline = text.ends_with('\n') || text.ends_with('\r');
-    (text, SourceInfo { encoding, newline, final_newline })
+    (
+        text,
+        SourceInfo {
+            encoding,
+            newline,
+            final_newline,
+        },
+    )
 }
 
 /// Encode text with the given encoding. If the text cannot be represented in an
@@ -150,7 +175,11 @@ pub fn encode(text: &str, encoding: Encoding) -> (Vec<u8>, Encoding) {
     match encoding {
         Encoding::Ascii | Encoding::Windows1252 => match encode_cp1252(text) {
             Some(b) => {
-                let enc = if b.is_ascii() { encoding } else { Encoding::Windows1252 };
+                let enc = if b.is_ascii() {
+                    encoding
+                } else {
+                    Encoding::Windows1252
+                };
                 (b, enc)
             }
             None => (encode_utf16(text, false), Encoding::Utf16Le),
@@ -200,13 +229,23 @@ pub fn split_lines_raw(text: &str) -> Vec<RawLine<'_>> {
     while i < bytes.len() {
         match bytes[i] {
             b'\n' => {
-                out.push(RawLine { content: &text[start..i], terminator: &text[i..i + 1] });
+                out.push(RawLine {
+                    content: &text[start..i],
+                    terminator: &text[i..i + 1],
+                });
                 i += 1;
                 start = i;
             }
             b'\r' => {
-                let end = if bytes.get(i + 1) == Some(&b'\n') { i + 2 } else { i + 1 };
-                out.push(RawLine { content: &text[start..i], terminator: &text[i..end] });
+                let end = if bytes.get(i + 1) == Some(&b'\n') {
+                    i + 2
+                } else {
+                    i + 1
+                };
+                out.push(RawLine {
+                    content: &text[start..i],
+                    terminator: &text[i..end],
+                });
                 i = end;
                 start = i;
             }
@@ -214,7 +253,10 @@ pub fn split_lines_raw(text: &str) -> Vec<RawLine<'_>> {
         }
     }
     if start < bytes.len() {
-        out.push(RawLine { content: &text[start..], terminator: "" });
+        out.push(RawLine {
+            content: &text[start..],
+            terminator: "",
+        });
     }
     out
 }
@@ -262,7 +304,11 @@ pub(crate) struct Writer {
 
 impl Writer {
     pub fn new(newline: Newline) -> Self {
-        Writer { out: String::new(), newline, open_line: false }
+        Writer {
+            out: String::new(),
+            newline,
+            open_line: false,
+        }
     }
 
     fn close_open(&mut self) {
@@ -325,7 +371,9 @@ pub(crate) struct RawCollector {
 
 impl RawCollector {
     pub fn new() -> Self {
-        RawCollector { pending: String::new() }
+        RawCollector {
+            pending: String::new(),
+        }
     }
     pub fn blank(&mut self, l: &RawLine<'_>) {
         self.pending.push_str(l.content);
@@ -338,7 +386,11 @@ impl RawCollector {
         Raw(Some(s))
     }
     pub fn rest(&mut self) -> Raw {
-        if self.pending.is_empty() { Raw(None) } else { Raw(Some(std::mem::take(&mut self.pending))) }
+        if self.pending.is_empty() {
+            Raw(None)
+        } else {
+            Raw(Some(std::mem::take(&mut self.pending)))
+        }
     }
 }
 
@@ -378,8 +430,14 @@ mod tests {
     fn detects_encodings() {
         assert_eq!(decode(b"Version 4\n").1.encoding, Encoding::Ascii);
         assert_eq!(decode(b"x \xb5\r\n").1.encoding, Encoding::Windows1252);
-        assert_eq!(decode("x \u{3bc}\r\n".as_bytes()).1.encoding, Encoding::Utf8);
-        let u16: Vec<u8> = "Version 4\n".encode_utf16().flat_map(|u| u.to_le_bytes()).collect();
+        assert_eq!(
+            decode("x \u{3bc}\r\n".as_bytes()).1.encoding,
+            Encoding::Utf8
+        );
+        let u16: Vec<u8> = "Version 4\n"
+            .encode_utf16()
+            .flat_map(|u| u.to_le_bytes())
+            .collect();
         let (t, info) = decode(&u16);
         assert_eq!(t, "Version 4\n");
         assert_eq!(info.encoding, Encoding::Utf16Le);
