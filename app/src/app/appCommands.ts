@@ -253,6 +253,6 @@ export function appCommands(): CommandDef[] {
     { id: "window.splitDown", title: "Split Down", category: "Window", context: "global", icon: Rows2, enabled: hasDoc, run: () => workspace.splitActive("column") },
     { id: "window.nextTab", title: "Next Tab", category: "Window", context: "global", enabled: hasDoc, run: () => workspace.nextTab() },
     { id: "window.closeAll", title: "Close Everything", category: "Window", context: "global", icon: LayoutGrid, enabled: hasDoc, run: closeAll },
-    { id: "help.about", title: "About turbo-spice", category: "Help", context: "global", icon: Info, run: openAbout },
+    { id: "help.about", title: "About TurboSpice", category: "Help", context: "global", icon: Info, run: openAbout },
   ];
 }

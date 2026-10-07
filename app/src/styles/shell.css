@@ -1278,3 +1278,182 @@ textarea.pp-input {
     display: none !important;
   }
 }
+
+/* ======================================================================
+   Depth: Office 2010–2016 era (gradients, bevels, etched separators),
+   kept crisp. Overrides the flat base rules above.
+   ====================================================================== */
+.rb-titlebar {
+  background: linear-gradient(var(--title-top), var(--title-bottom));
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+.rb-tabs {
+  background: linear-gradient(var(--tabs-top), var(--tabs-bottom));
+  border-bottom: 1px solid var(--border-strong);
+  padding-top: 3px;
+}
+.rb-tab.active {
+  margin-bottom: -1px;
+  height: 31px;
+  border-color: var(--border-strong);
+  background: linear-gradient(var(--ribbon), var(--rb-top));
+  box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.06);
+}
+.rb-tab.active::after {
+  display: none;
+}
+.rb-tab.contextual.active {
+  background: linear-gradient(color-mix(in srgb, #8a3ffc 10%, var(--rb-top)), var(--rb-top));
+}
+.rb-file {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 80%, #fff), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 1px rgba(0, 0, 0, 0.15);
+}
+.rb-body {
+  border-top: 0;
+  background: linear-gradient(var(--rb-top), var(--rb-bottom));
+  box-shadow: 0 2px 4px var(--dock-shadow);
+}
+.rb-group {
+  border-right: 1px solid var(--etch-dark);
+  box-shadow: 1px 0 0 var(--etch-light);
+  margin-right: 1px;
+}
+.rb-btn:hover:not(:disabled) {
+  background: linear-gradient(var(--btn-hover-top), var(--btn-hover-bottom));
+  border-color: var(--btn-hover-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.rb-btn:active:not(:disabled) {
+  background: linear-gradient(var(--btn-on-bottom), var(--btn-on-top));
+  border-color: var(--btn-on-border);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+.rb-btn.on,
+.rb-btn.on:hover:not(:disabled) {
+  background: linear-gradient(var(--btn-on-top), var(--btn-on-bottom));
+  border-color: var(--btn-on-border);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.rb-qat-btn:hover:not(:disabled) {
+  background: linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.rb-search {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* panels: gradient title bars, shadows toward the canvas, inset canvas well */
+.dk-head,
+.dk-tabs {
+  background: linear-gradient(var(--head-top), var(--head-bottom));
+  box-shadow: inset 0 1px 0 var(--etch-light);
+  border-bottom-color: var(--border-strong);
+}
+.dk-tab.active {
+  background: linear-gradient(var(--bg-2), var(--bg-2));
+  box-shadow: inset 1px 0 0 var(--border), inset -1px 0 0 var(--border);
+}
+.dk-side {
+  position: relative;
+  z-index: 3;
+}
+.dk-side.left {
+  box-shadow: 2px 0 5px var(--dock-shadow);
+}
+.dk-side.right {
+  box-shadow: -2px 0 5px var(--dock-shadow);
+}
+.dk-bottom {
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 -2px 5px var(--dock-shadow);
+}
+.dk-docs {
+  position: relative;
+}
+.dk-docs::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 1px 4px var(--well-shadow);
+  z-index: 1;
+}
+.ts-tabs {
+  background: linear-gradient(var(--head-top), var(--head-bottom));
+}
+.ts-tab.active {
+  background: var(--bg-2);
+  box-shadow: inset 0 2px 0 var(--accent), 1px 0 0 var(--border-strong), -1px 0 0 var(--border-strong);
+}
+.sch-modebar {
+  background: linear-gradient(var(--bg-2), var(--bg-1));
+}
+.sch-modebar.active {
+  background: linear-gradient(color-mix(in srgb, #f2b200 12%, var(--bg-2)), color-mix(in srgb, #f2b200 22%, var(--bg-1)));
+}
+.sch-mode-badge {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 1px rgba(0, 0, 0, 0.12);
+}
+.sch-zoom,
+.sch-mode-exit {
+  background: linear-gradient(var(--rb-top), var(--rb-bottom));
+}
+.cp-tile {
+  background: linear-gradient(var(--bg-2), var(--rb-bottom));
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+.cp-tile:hover {
+  background: linear-gradient(var(--btn-hover-top), var(--btn-hover-bottom));
+  border-color: var(--btn-hover-border);
+}
+.cp-search,
+.pp-input {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* status bar: a little darker, with a top highlight */
+.ts-statusbar {
+  background: var(--status-bg);
+  border-top: 1px solid var(--border-strong);
+  box-shadow: inset 0 1px 0 var(--status-hi);
+}
+.ts-status-item {
+  border-right: 1px solid var(--etch-dark);
+  box-shadow: 1px 0 0 var(--etch-light);
+}
+
+/* dialogs: shadow and a header band */
+.ts-dialog {
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+.ts-dialog-header {
+  background: linear-gradient(var(--head-top), var(--head-bottom));
+  border-bottom: 1px solid var(--border-strong);
+  box-shadow: inset 0 1px 0 var(--etch-light);
+}
+.ts-dialog-footer {
+  background: var(--bg-0);
+}
+.ts-btn {
+  border-radius: 4px;
+  background: linear-gradient(var(--rb-top), var(--rb-bottom));
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+}
+.ts-btn:hover:not(:disabled) {
+  background: linear-gradient(var(--btn-hover-top), var(--btn-hover-bottom));
+  border-color: var(--btn-hover-border);
+}
+.ts-btn:active:not(:disabled) {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.ts-btn.primary {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 82%, #fff), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 1px rgba(0, 0, 0, 0.15);
+}
+.ts-btn.primary:hover:not(:disabled) {
+  background: linear-gradient(var(--accent), var(--accent-strong));
+}

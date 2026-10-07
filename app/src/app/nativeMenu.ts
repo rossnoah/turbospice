@@ -74,9 +74,9 @@ async function build(ctx: Context): Promise<Menu> {
     const about = getCommand("help.about");
     subs.push(
       await Submenu.new({
-        text: "turbo-spice",
+        text: "TurboSpice",
         items: [
-          await MenuItem.new({ text: "About turbo-spice", action: () => about && runDeduped(about.id) }),
+          await MenuItem.new({ text: "About TurboSpice", action: () => about && runDeduped(about.id) }),
           await PredefinedMenuItem.new({ item: "Separator" }),
           await MenuItem.new({ text: "Settings…", accelerator: "CmdOrCtrl+,", action: () => runDeduped("app.settings") }),
           await PredefinedMenuItem.new({ item: "Separator" }),

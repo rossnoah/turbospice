@@ -188,10 +188,10 @@ export function Ribbon(): JSX.Element {
             <>
               <b>{doc.title()}</b>
               {doc.isDirty() && <span className="rb-dirty"> • Edited</span>}
-              <span className="rb-app"> — turbo-spice</span>
+              <span className="rb-app"> - TurboSpice</span>
             </>
           ) : (
-            <b>turbo-spice</b>
+            <b>TurboSpice</b>
           )}
         </div>
         <button className="rb-search" onClick={() => runDeduped("app.commandPalette")} {...tipProps({ title: "Search commands", description: DESCRIPTIONS["app.commandPalette"], shortcut: shortcutFor("app.commandPalette", ctx) })}>

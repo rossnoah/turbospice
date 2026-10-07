@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "turbo-spice",
+  "productName": "TurboSpice",
   "mainBinaryName": "turbo-spice",
   "version": "0.1.0",
   "identifier": "dev.turbospice.app",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "turbo-spice",
+        "title": "TurboSpice",
         "width": 1400,
         "height": 900,
         "minWidth": 720,
@@ -29,12 +29,12 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "publisher": "turbo-spice contributors",
-    "copyright": "Copyright (c) turbo-spice contributors. MIT OR Apache-2.0.",
+    "publisher": "TurboSpice contributors",
+    "copyright": "Copyright (c) TurboSpice contributors. MIT OR Apache-2.0.",
     "license": "MIT OR Apache-2.0",
     "category": "DeveloperTool",
     "shortDescription": "LTspice-compatible circuit simulator and schematic editor",
-    "longDescription": "turbo-spice is a modern, LTspice-compatible circuit simulator and schematic editor. It opens .asc, .asy, .plt and .raw files, simulates in process, and can be driven by AI agents over MCP.",
+    "longDescription": "TurboSpice is a modern, LTspice-compatible circuit simulator and schematic editor. It opens .asc, .asy, .plt and .raw files, simulates in process, and can be driven by AI agents over MCP.",
     "homepage": "https://github.com/turbo-spice/turbo-spice",
     "resources": {
       "../../library/sym/": "library/sym/"

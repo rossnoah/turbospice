@@ -92,7 +92,7 @@ function SimulatorTab() {
     <>
       <h3>Simulator</h3>
       <p className="ts-hint">
-        <b>Run</b> simulates with turbo-spice&apos;s built-in engine, in the background: the status bar shows progress and
+        <b>Run</b> simulates with TurboSpice&apos;s built-in engine, in the background: the status bar shows progress and
         <b> Stop</b> cancels. Results (<code>.raw</code>, <code>.log</code>) are written next to the schematic or netlist.
       </p>
       {!advanced ? (
@@ -217,7 +217,7 @@ function LibraryTab() {
       <h3>Symbol search paths</h3>
       <p className="ts-hint">
         Symbols (<code>.asy</code>) are looked up in the schematic&apos;s folder first, then in these folders and their
-        subfolders, then turbo-spice&apos;s own basic symbols, then the LTspice library.
+        subfolders, then TurboSpice&apos;s own basic symbols, then the LTspice library.
       </p>
       <div className="ts-pathlist">
         {s.symbolPaths.length === 0 && <div className="ts-empty">No extra folders.</div>}
@@ -353,13 +353,13 @@ function KeyboardTab() {
 
 export function openAbout(): Promise<void> {
   return openModal<void>((close) => (
-    <Dialog title="About turbo-spice" onClose={() => close()} footer={<button className="ts-btn primary" onClick={() => close()}>Close</button>}>
+    <Dialog title="About TurboSpice" onClose={() => close()} footer={<button className="ts-btn primary" onClick={() => close()}>Close</button>}>
       <div className="ts-about">
         <div className="ts-about-logo">
           <Zap size={28} />
         </div>
         <div>
-          <h2>turbo-spice</h2>
+          <h2>TurboSpice</h2>
           <p className="ts-dim">v0.1.0 · LTspice-compatible simulator and schematic editor</p>
           <p>
             Press <kbd>{formatKey("Ctrl+K")}</kbd> for the command palette. Keyboard presets and paths live in Settings.

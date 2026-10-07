@@ -25,7 +25,7 @@ export function Welcome() {
         <div className="ts-welcome-brand">
           <div className="ts-logo" />
           <div>
-            <h1>turbo-spice</h1>
+            <h1>TurboSpice</h1>
             <p>Schematic capture, simulation and waveforms.</p>
           </div>
         </div>

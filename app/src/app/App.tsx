@@ -100,7 +100,7 @@ export function App() {
   useEffect(() => {
     const update = () => {
       const d = workspace.activeDoc();
-      const title = d ? `${d.isDirty() ? "● " : ""}${d.title()} — turbo-spice` : "turbo-spice";
+      const title = d ? `${d.isDirty() ? "● " : ""}${d.title()} - TurboSpice` : "TurboSpice";
       if (document.title !== title) {
         document.title = title;
         if (isTauri) {
