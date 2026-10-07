@@ -1,0 +1,6 @@
+* OQ-D8 .lib section selection
+.lib q095_lib.lib SEC2
+B1 a 0 V=pv
+.op
+.meas op m find V(a)
+.end

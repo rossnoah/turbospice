@@ -1,0 +1,6 @@
+* OQ-O2 single option probe: abstol=1e-12
+.options abstol=1e-12
+V1 a 0 1
+R1 a 0 1
+.op
+.end

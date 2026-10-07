@@ -1,0 +1,39 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_22004_19954/q089_meas_forms.cir
+Start Time: Wed Oct  7 04:07:08 2026
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.OP point found by inspection.
+.OP point found by inspection.
+Total elapsed time: 0.128 seconds.
+Total iterations: 10034
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_22004_19954/q089_meas_forms.cir
+
+tmax: MAX(V(b))=0.86223256588 FROM 0 TO 0.005
+tmin: MIN(V(b))=-0.846732199192 FROM 0.001 TO 0.002
+tpp: PP(V(b))=1.70896476507 FROM 0 TO 0.005
+t1: V(b)=0.5 AT 0.00118981896587
+t2: V(b)=0.5 AT 0.0044887469562
+t3: V(b)=0.5 AT 0.00118981896587
+f1: V(a)=0.587782770088 at 0.0011
+f2: V(a)=0.686809106707 at 0.000120495025114
+avg1: AVG(V(b))=1.02244991179e-06 FROM 0.001 TO 0.003
+int1: INTEG(V(b))=2.04489982358e-09 FROM 0.001 TO 0.003
+rms1: RMS(V(b))=0.602949828383 FROM 0 TO 0.00199999999946
+dly=8.83557923654e-05 FROM 8.3333373823e-05 TO 0.000171689166188
+dly2=-0.000911644207635 FROM 0.00108333337382 TO 0.000171689166188
+d1: V(b)=4501.37257576 at 0.002
+d2: V(b)=4501.19376183 at 0.000999999999463
+p1: tmax*2=1.72446513176
+Measurement "bad" FAIL'ed
+Measurement "p2" FAIL'ed
+pnoty: MAX(V(b))=0.86223256588 FROM 0 TO 0.005
+t4: V(b)=V(a)*0.5 AT 0.000144504888426
+cnt: 3=3
+early: later*2=1.9999961853
+later: MAX(V(a))=0.999998092651 FROM 0 TO 0.005

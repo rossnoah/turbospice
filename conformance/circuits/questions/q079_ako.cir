@@ -1,0 +1,10 @@
+* OQ-M4 AKO chain with forward reference
+.options numdgt=16 measdgt=15
+V1 a 0 1
+R1 a b 1k
+D1 b 0 DC2
+.model DC2 AKO:DC1 D(N=2)
+.model DC1 D(Is=1e-10)
+.op
+.meas op m find V(b)
+.end

@@ -1,0 +1,17 @@
+* OQ-X8 C Rser/Lser/Rpar/Cpar equivalent; R tc, negative R, m=
+.options numdgt=16 measdgt=15
+I1 0 a AC 1
+C1 a 0 1u Rser=1 Lser=1n Rpar=1k Cpar=1n
+I2 0 b AC 1
+C2 b 0 1u m=2
+I3 0 c AC 1
+L3 c 0 1m Rser=2 Rpar=1k Cpar=1n
+.ac list 1 1k 1Meg 100Meg
+.meas ac za1 find V(a) at=1
+.meas ac za2 find V(a) at=1k
+.meas ac za3 find V(a) at=1Meg
+.meas ac za4 find V(a) at=100Meg
+.meas ac zb find V(b) at=1k
+.meas ac zc1 find V(c) at=1
+.meas ac zc3 find V(c) at=1Meg
+.end

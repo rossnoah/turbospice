@@ -1,0 +1,20 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_49785_19221/q068b_r_tc.cir
+Start Time: Wed Oct  7 04:11:43 2026
+Options:numdgt=16 measdgt=15
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.076 seconds.
+Total iterations: 3
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_49785_19221/q068b_r_tc.cir
+
+i1: I(R1)=0.001 at 1
+i2: I(R2)=-0.001 at 1
+i3: I(R3)=0.002 at 1
+i4: I(R4)=0.001 at 1

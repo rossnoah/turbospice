@@ -1,0 +1,25 @@
+* OQ-H3 parameter precedence: subckt default p=1, local .param p=2, instance p=3, global p=4
+.param p=4
+V1 a 0 1
+X1 a o1 sub p=3
+X2 a o2 sub
+X3 a o3 sub2 p=3
+X4 a o4 sub2
+X5 a o5 sub3
+.subckt sub a o params: p=1
+.param p=2
+B1 o 0 V=p
+.ends
+.subckt sub2 a o params: p=1
+B1 o 0 V=p
+.ends
+.subckt sub3 a o
+B1 o 0 V=p
+.ends
+.op
+.meas op v1 find V(o1)
+.meas op v2 find V(o2)
+.meas op v3 find V(o3)
+.meas op v4 find V(o4)
+.meas op v5 find V(o5)
+.end

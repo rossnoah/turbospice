@@ -1,0 +1,11 @@
+* OQ-M1 identical duplicate models, and same name different type
+V1 a 0 1
+R1 a b 1
+D1 b 0 DX
+Q1 a b 0 DX
+.model DX D(Is=1e-14)
+.model DX  D( Is=1e-14 )
+.model DX NPN(Bf=50)
+.op
+.meas op i find I(V1)
+.end

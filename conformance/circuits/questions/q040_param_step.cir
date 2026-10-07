@@ -1,0 +1,15 @@
+* OQ-E19 dependent param recomputed per step; step of subckt param
+.param a=b*2
+.param b=1
+V1 x 0 {a}
+R1 x 0 1
+X1 y sub
+.subckt sub o
+.param q=1
+V1 o 0 {q}
+R1 o 0 1
+.ends
+.step param b list 1 2 3
+.tran 0 1u
+.meas tran m find V(x) at=0.5u
+.end

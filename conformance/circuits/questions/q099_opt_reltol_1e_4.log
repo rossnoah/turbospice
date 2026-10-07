@@ -1,0 +1,17 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_26726_21582/q099_opt_reltol_1e_4.cir
+Start Time: Wed Oct  7 04:07:50 2026
+Options:reltol 1e-4
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+reltol = 0.0001
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.062 seconds.
+Total iterations: 3
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_26726_21582/q099_opt_reltol_1e_4.cir
+

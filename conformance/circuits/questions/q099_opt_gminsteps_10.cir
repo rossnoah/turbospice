@@ -1,0 +1,6 @@
+* OQ-O2 single option probe: gminsteps=10
+.options gminsteps=10
+V1 a 0 1
+R1 a 0 1
+.op
+.end

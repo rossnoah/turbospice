@@ -1,0 +1,20 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_94373_10709/q076b_dup_model_allow.cir
+Start Time: Wed Oct  7 04:00:58 2026
+Options:allow_ambiguous_models
+C:\work\job_94373_10709\q076b_dup_model_allow.cir(5): This model has multiple definitions. Choosing one for you, unwisely. (Note: Option "ALLOW_AMBIGUOUS_MODELS" is enabled.)
+D1 b 0 DX
+       ^^
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.073 seconds.
+Total iterations: 8
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_94373_10709/q076b_dup_model_allow.cir
+
+i: I(V1)=-0.20695592463 at 1

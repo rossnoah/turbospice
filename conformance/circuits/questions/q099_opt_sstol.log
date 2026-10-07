@@ -1,0 +1,6 @@
+C:\work\job_26986_25468\q099_opt_sstol.cir(2): Expected expression here.
+.options sstol
+              ^
+C:\work\job_26986_25468\q099_opt_sstol.cir(2): syntax error
+.options sstol
+        ^^^^^^

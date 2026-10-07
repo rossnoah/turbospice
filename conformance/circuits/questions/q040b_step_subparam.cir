@@ -1,0 +1,11 @@
+* OQ-E19 .step a parameter defined only inside a subckt
+X1 y sub
+.subckt sub o
+.param q=1
+V1 o 0 {q}
+R1 o 0 1
+.ends
+.step param q list 5 6
+.tran 0 1u
+.meas tran m find V(y) at=0.5u
+.end

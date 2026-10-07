@@ -1,0 +1,7 @@
+* OQ-M4 MOS binning out of range
+V1 d 0 5
+M1 d d 0 0 NB L=50u W=10u
+.model NB.1 NMOS(Vto=1 Kp=100u lmin=0.5u lmax=2u wmin=1u wmax=100u)
+.model NB.2 NMOS(Vto=1 Kp=200u lmin=2u lmax=10u wmin=1u wmax=100u)
+.op
+.end

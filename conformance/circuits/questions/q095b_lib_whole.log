@@ -1,0 +1,12 @@
+C:\work\job_45033_28980\q095_lib.lib(2): File not found.
+.lib SEC1
+     ^^^^
+C:\work\job_45033_28980\q095_lib.lib(4): This directive requires a preceding ".lib".
+.endl
+^^^^^
+C:\work\job_45033_28980\q095_lib.lib(5): File not found.
+.lib SEC2
+     ^^^^
+C:\work\job_45033_28980\q095_lib.lib(7): This directive requires a preceding ".lib".
+.endl
+^^^^^

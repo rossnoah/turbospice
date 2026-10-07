@@ -1,0 +1,22 @@
+* OQ-E2/E11 select() in .param (π: "No such parameter defined."; select() in B: "not supported in this context"; select(-1,...): "Value out of range.")
+.options numdgt=16 measdgt=15
+.param p0={select(1.5,10,20,30)}
+B0 o0 0 V=p0
+.param p1={select(1.4,10,20,30)}
+B1 o1 0 V=p1
+.param p2={select(0.6,10,20,30)}
+B2 o2 0 V=p2
+.param p3={select(0,10,20,30)}
+B3 o3 0 V=p3
+.param p4={select(1,10,20,30)}
+B4 o4 0 V=p4
+.param p5={select(2,10,20,30)}
+B5 o5 0 V=p5
+.op
+.meas op m0 find V(o0)
+.meas op m1 find V(o1)
+.meas op m2 find V(o2)
+.meas op m3 find V(o3)
+.meas op m4 find V(o4)
+.meas op m5 find V(o5)
+.end

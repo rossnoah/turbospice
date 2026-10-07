@@ -1,0 +1,11 @@
+* OQ-L9/O3 reject_number_tails: embedded multiplier still OK?
+.options reject_number_tails
+V1 a 0 1
+R2 a 0 1k5
+R3 a 0 1Meg
+R4 a 0 2mil
+.op
+.meas op i2 find I(R2)
+.meas op i3 find I(R3)
+.meas op i4 find I(R4)
+.end

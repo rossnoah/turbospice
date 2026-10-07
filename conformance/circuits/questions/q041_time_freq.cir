@@ -1,0 +1,8 @@
+* OQ-E20 time/temp in .op (freq in B-source is an error "No such parameter defined.")
+.options numdgt=16 measdgt=15
+B1 a 0 V=time+1
+B2 b 0 V=temp
+.op
+.meas op ma find V(a)
+.meas op mb find V(b)
+.end

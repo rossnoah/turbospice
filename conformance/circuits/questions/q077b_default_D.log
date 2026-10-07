@@ -1,0 +1,16 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_94621_9144/q077b_default_D.cir
+Start Time: Wed Oct  7 04:00:59 2026
+C:\work\job_94621_9144\q077b_default_D.cir(4): Undefined model "d".
+D1 b 0 D
+       ^
+C:\work\job_94621_9144\q077b_default_D.cir(5): Undefined model "npn".
+Q1 a b 0 NPN
+         ^^^
+C:\work\job_94621_9144\q077b_default_D.cir(6): Node or model name expected.
+
+M1 a b 0 0 NMOS
+           ^^^^
+C:\work\job_94621_9144\q077b_default_D.cir(7): Undefined model "njf".
+J1 a b 0 NJF
+         ^^^

@@ -1,0 +1,7 @@
+* OQ-E20 time in B-source during .ac (freq is an error)
+.options numdgt=16 measdgt=15
+V1 x 0 AC 1
+B2 b 0 V=V(x)*(time+1)
+.ac list 10 100
+.meas ac mb find mag(V(b)) at=100
+.end

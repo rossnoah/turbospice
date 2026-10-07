@@ -1,0 +1,30 @@
+* OQ-X1 source sign conventions
+.options numdgt=16 measdgt=15
+I1 a 0 1m
+R1 a 0 1k
+V9 c 0 1
+G1 b 0 c 0 1m
+R2 b 0 1k
+B1 d 0 I=1m
+R3 d 0 1k
+B2 e 0 V=2
+R4 e 0 1k
+B3 f 0 R=1k
+I3 0 f 1m
+B4 g 0 P=1m
+R5 g 0 1k
+V5 h 0 1
+F1 k 0 V5 2
+R6 k 0 1k
+R7 h 0 1k
+.op
+.meas op va find V(a)
+.meas op vb find V(b)
+.meas op vd find V(d)
+.meas op ib2 find I(B2)
+.meas op vf find V(f)
+.meas op vg find V(g)
+.meas op ib4 find I(B4)
+.meas op vk find V(k)
+.meas op iv5 find I(V5)
+.end

@@ -1,0 +1,13 @@
+* OQ-E9 reference diode Is=8e-14 vs 1e-14 for model card comparison
+.options numdgt=16 measdgt=15
+V1 x 0 1
+R1 x y 1k
+D1 y 0 DD
+D2 z 0 DD2
+R2 x z 1k
+.model DD D(Is=8e-14)
+.model DD2 D(Is=1e-14)
+.op
+.meas op ry find V(y)
+.meas op rz find V(z)
+.end

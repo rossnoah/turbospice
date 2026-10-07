@@ -1,0 +1,15 @@
+* OQ-E17 meas functions in AC (real() and imag() give "No such function defined.")
+.options numdgt=16 measdgt=15
+V1 a 0 AC 1
+R1 a b 1k
+C1 b 0 1u
+.ac list 159.15494309189535
+.meas ac m1 find V(b) at=159.15494309189535
+.meas ac m2 find db(V(b)) at=159.15494309189535
+.meas ac m3 find mag(V(b)) at=159.15494309189535
+.meas ac m4 find ph(V(b)) at=159.15494309189535
+.meas ac m5 find re(V(b)) at=159.15494309189535
+.meas ac m6 find im(V(b)) at=159.15494309189535
+.meas ac m9 find conj(V(b)) at=159.15494309189535
+.meas ac m10 param m3*2
+.end

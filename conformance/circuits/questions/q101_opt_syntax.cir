@@ -1,0 +1,10 @@
+* OQ-O4 option syntax: no '=', flag=0, .option alias, multiple lines last wins
+.option reltol 1e-4
+.options debugtran=0
+.options abstol=1e-10
+.options abstol=1e-11
+.opt chgtol=1e-15
+V1 a 0 1
+R1 a 0 1
+.op
+.end

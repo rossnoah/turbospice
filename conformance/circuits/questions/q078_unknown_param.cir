@@ -1,0 +1,17 @@
+* OQ-M3 unknown model param, PSpice aliases
+.options numdgt=16 measdgt=15
+V1 a 0 1
+R1 a b 1k
+D1 b 0 D1M
+R2 a c 1k
+D2 c 0 D2M
+R3 a e 1k
+D3 e 0 D3M
+.model D1M D(IS=1e-14 FOO=3)
+.model D2M D(IS=1e-14 N=2)
+.model D3M D(IS=1e-14 Cj0=1p Mj=0.3 IK=1)
+.op
+.meas op m1 find V(b)
+.meas op m2 find V(c)
+.meas op m3 find V(e)
+.end

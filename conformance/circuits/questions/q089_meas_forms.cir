@@ -1,0 +1,29 @@
+* OQ-D4 .meas grammar and output formats (default measdgt)
+V1 a 0 SINE(0 1 1k)
+R1 a b 1k
+C1 b 0 100n
+.tran 0 5m 0 1u
+.meas tran tmax MAX V(b)
+.meas tran tmin MIN V(b) FROM 1m TO 2m
+.meas tran tpp PP V(b)
+.meas tran t1 WHEN V(b)=0.5 RISE=2
+.meas tran t2 WHEN V(b)=0.5 FALL=LAST
+.meas tran t3 WHEN V(b)=0.5 CROSS=3
+.meas tran f1 FIND V(a) AT=1.1m
+.meas tran f2 FIND V(a) WHEN V(b)=0.3 RISE=1
+.meas tran avg1 AVG V(b) FROM 1m TO 3m
+.meas tran int1 INTEG V(b) FROM 1m TO 3m
+.meas tran rms1 RMS V(b) TRIG V(a) VAL=0 RISE=1 TARG V(a) VAL=0 RISE=3
+.meas tran dly TRIG V(a) VAL=0.5 RISE=1 TARG V(b) VAL=0.5 RISE=1
+.meas tran dly2 TRIG V(a) VAL=0.5 TD=1m RISE=1 TARG V(b) VAL=0.5 RISE=1
+.meas tran d1 DERIV V(b) AT=2m
+.meas tran d2 DERIV V(b) WHEN V(a)=0 RISE=2
+.meas tran p1 PARAM tmax*2
+.meas tran bad WHEN V(b)=5
+.meas tran p2 PARAM bad+1
+.meas pnoty MAX V(b)
+.meas tran t4 WHEN V(b)=V(a)*0.5 RISE=1
+.meas tran cnt PARAM 3
+.meas tran early PARAM later*2
+.meas tran later MAX V(a)
+.end

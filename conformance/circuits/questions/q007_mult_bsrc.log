@@ -1,0 +1,47 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_88891_9719/q007_mult_bsrc.cir
+Start Time: Wed Oct  7 03:59:44 2026
+Options:numdgt=16
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.227 seconds.
+Total iterations: 3
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_88891_9719/q007_mult_bsrc.cir
+
+m0: V(o0)=1 at 1
+m1: V(o1)=1 at 1
+m2: V(o2)=1 at 1
+m3: V(o3)=2.54e-05 at 1
+m4: V(o4)=2.54e-05 at 1
+m5: V(o5)=2.54e-05 at 1
+m6: V(o6)=0.001 at 1
+m7: V(o7)=1000000 at 1
+m8: V(o8)=1000000 at 1
+m9: V(o9)=1000000 at 1
+m10: V(o10)=0.001 at 1
+m11: V(o11)=1000000000 at 1
+m12: V(o12)=1e+12 at 1
+m13: V(o13)=1e-15 at 1
+m14: V(o14)=1e-06 at 1
+m15: V(o15)=1e-06 at 1
+m16: V(o16)=1e-06 at 1
+m17: V(o17)=1000000 at 1
+m18: V(o18)=1000 at 1
+m19: V(o19)=0.5 at 1
+m20: V(o20)=5 at 1
+m21: V(o21)=5 at 1
+m22: V(o22)=1e-15 at 1
+m23: V(o23)=1e-12 at 1
+m24: V(o24)=1e-09 at 1
+m25: V(o25)=1e-06 at 1
+m26: V(o26)=0.001 at 1
+m27: V(o27)=1000 at 1
+m28: V(o28)=1000000 at 1
+m29: V(o29)=1000000000 at 1
+m30: V(o30)=1e+12 at 1

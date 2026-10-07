@@ -1,0 +1,6 @@
+* OQ-O2 unknown / SPICE3 option names
+.options itl3=5 trapdamp=1 maxord=2 foo=1
+V1 a 0 1
+R1 a 0 1
+.op
+.end

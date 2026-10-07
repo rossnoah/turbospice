@@ -1,0 +1,22 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_37401_4230/q078_unknown_param.cir
+Start Time: Wed Oct  7 04:10:12 2026
+Options:numdgt=16 measdgt=15
+C:\work\job_37401_4230\q078_unknown_param.cir(10): Ignoring unknown model parameter. This may or may not be a problem.
+.model D1M D(IS=1e-14 FOO=3)
+                      ^^^^^
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.066 seconds.
+Total iterations: 10
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_37401_4230/q078_unknown_param.cir
+
+m1: V(b)=0.629441527647207 at 1
+m2: V(c)=0.997625945230611 at 1
+m3: V(e)=0.629446007156654 at 1

@@ -1,0 +1,5 @@
+* OQ-A6 default max timestep with Tstep given
+V1 a 0 SINE(0 1 1k)
+R1 a 0 1
+.tran 1u 10m
+.end

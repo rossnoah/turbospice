@@ -1,0 +1,5 @@
+* OQ-D2 .dc non-dividing increment
+V1 a 0 0
+R1 a 0 1
+.dc V1 0 1 0.3
+.end

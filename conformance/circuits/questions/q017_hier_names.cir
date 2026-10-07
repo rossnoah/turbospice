@@ -1,0 +1,21 @@
+* OQ-H1/H2 hierarchical names in raw
+V1 in 0 PULSE(0 1 0 1u 1u 1m 2m)
+X1 in out outer
+R9 out 0 1k
+.subckt outer A B
+X2 A B inner
+R1 A mid 1k
+C1 mid 0 1n
+.ends
+.subckt inner P Q
+R2 P N1 1k
+L1 N1 Q 1u
+D1 N1 0 DD
+.model DD D
+.ends
+.tran 0 10u
+.meas tran m1 find V(x1:x2:n1) at=5u
+.meas tran m2 find I(x1:x2:R2) at=5u
+.meas tran m3 find Ix(x1:A) at=5u
+.meas tran m4 find Ix(x1:x2:P) at=5u
+.end

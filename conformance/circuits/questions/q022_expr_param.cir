@@ -1,0 +1,254 @@
+* OQ-E1..E11,E24 expression semantics in .param (1/0 is an error: "Division by zero.")
+.options numdgt=16 measdgt=15
+.param x=2
+.param p0={2*1k5}
+B0 o0 0 V=p0
+.param p1={10V*2}
+B1 o1 0 V=p1
+.param p2={1meg/2}
+B2 o2 0 V=p2
+.param p3={pi}
+B3 o3 0 V=p3
+.param p4={1 ? 2 : 3 + 10}
+B4 o4 0 V=p4
+.param p5={0 ? 1 : 0 ? 2 : 3}
+B5 o5 0 V=p5
+.param p6={1 > 0 ? 5 : 6}
+B6 o6 0 V=p6
+.param p7={-2**2}
+B7 o7 0 V=p7
+.param p8={-x**2}
+B8 o8 0 V=p8
+.param p9={0-2**2}
+B9 o9 0 V=p9
+.param p10={2**-1}
+B10 o10 0 V=p10
+.param p11={-(2)**2}
+B11 o11 0 V=p11
+.param p12={2**3**2}
+B12 o12 0 V=p12
+.param p13={1 | 0 & 0}
+B13 o13 0 V=p13
+.param p14={1 ^ 1 & 0}
+B14 o14 0 V=p14
+.param p15={0 & 1 | 1}
+B15 o15 0 V=p15
+.param p16={2 > 1 & 1}
+B16 o16 0 V=p16
+.param p17={1 + 1 > 1}
+B17 o17 0 V=p17
+.param p18={2^3}
+B18 o18 0 V=p18
+.param p19={0^1}
+B19 o19 0 V=p19
+.param p20={1^0}
+B20 o20 0 V=p20
+.param p21={0.4^0.6}
+B21 o21 0 V=p21
+.param p22={2==2}
+B22 o22 0 V=p22
+.param p23={2!=3}
+B23 o23 0 V=p23
+.param p24={2<>3}
+B24 o24 0 V=p24
+.param p25={3>=2}
+B25 o25 0 V=p25
+.param p26={-x^2}
+B26 o26 0 V=p26
+.param p27={2^3^2}
+B27 o27 0 V=p27
+.param p28={int(-2.5)}
+B28 o28 0 V=p28
+.param p29={int(2.7)}
+B29 o29 0 V=p29
+.param p30={round(2.5)}
+B30 o30 0 V=p30
+.param p31={round(-2.5)}
+B31 o31 0 V=p31
+.param p32={round(0.5)}
+B32 o32 0 V=p32
+.param p33={floor(-0.5)}
+B33 o33 0 V=p33
+.param p34={ceil(-0.5)}
+B34 o34 0 V=p34
+.param p35={-7%3}
+B35 o35 0 V=p35
+.param p36={7%-3}
+B36 o36 0 V=p36
+.param p37={5.5%2}
+B37 o37 0 V=p37
+.param p38={sgn(0)}
+B38 o38 0 V=p38
+.param p39={if(0.5,1,0)}
+B39 o39 0 V=p39
+.param p40={buf(0.5000001)}
+B40 o40 0 V=p40
+.param p41={!0.5}
+B41 o41 0 V=p41
+.param p42={u(0)}
+B42 o42 0 V=p42
+.param p43={u(1e-30)}
+B43 o43 0 V=p43
+.param p44={abs(-3)}
+B44 o44 0 V=p44
+.param p45={(-8)**(1/3)}
+B45 o45 0 V=p45
+.param p46={(-2)**3}
+B46 o46 0 V=p46
+.param p47={(-2)**2.5}
+B47 o47 0 V=p47
+.param p48={pow(-8,1/3)}
+B48 o48 0 V=p48
+.param p49={pwr(-8,1/3)}
+B49 o49 0 V=p49
+.param p50={pwrs(-8,1/3)}
+B50 o50 0 V=p50
+.param p51={(-1)**0.25}
+B51 o51 0 V=p51
+.param p52={0**0}
+B52 o52 0 V=p52
+.param p53={0**-1}
+B53 o53 0 V=p53
+.param p54={sqrt(-4)}
+B54 o54 0 V=p54
+.param p55={log(-1)}
+B55 o55 0 V=p55
+.param p56={ln(0)}
+B56 o56 0 V=p56
+.param p57={1/1}
+B57 o57 0 V=p57
+.param p58={!2}
+B58 o58 0 V=p58
+.param p59={~0}
+B59 o59 0 V=p59
+.param p60={inv(0.6)}
+B60 o60 0 V=p60
+.param p61={x&1}
+B61 o61 0 V=p61
+.param p62={x|0}
+B62 o62 0 V=p62
+.param p63={1e3**0.5}
+B63 o63 0 V=p63
+.param p64={5 % 3}
+B64 o64 0 V=p64
+.param p65={limit(5,0,3)}
+B65 o65 0 V=p65
+.param p66={min(2,3)}
+B66 o66 0 V=p66
+.param p67={max(2,3)}
+B67 o67 0 V=p67
+.param p68={atan2(1,1)}
+B68 o68 0 V=p68
+.param p69={hypot(3,4)}
+B69 o69 0 V=p69
+.param p70={log10(100)}
+B70 o70 0 V=p70
+.param p71={sinh(1)}
+B71 o71 0 V=p71
+.param p72={asinh(1)}
+B72 o72 0 V=p72
+.param p73={exp(710)}
+B73 o73 0 V=p73
+.param p74={2*-3}
+B74 o74 0 V=p74
+.param p75={2--3}
+B75 o75 0 V=p75
+.param p76={+-2}
+B76 o76 0 V=p76
+.param p77={!(!3)}
+B77 o77 0 V=p77
+.param p78={xor(1,1)}
+B78 o78 0 V=p78
+.param p79={x>1.5}
+B79 o79 0 V=p79
+.param p80={1<2<3}
+B80 o80 0 V=p80
+.param p81={2**0.5**2}
+B81 o81 0 V=p81
+.param p82={-2^2}
+B82 o82 0 V=p82
+.op
+.meas op m0 find V(o0)
+.meas op m1 find V(o1)
+.meas op m2 find V(o2)
+.meas op m3 find V(o3)
+.meas op m4 find V(o4)
+.meas op m5 find V(o5)
+.meas op m6 find V(o6)
+.meas op m7 find V(o7)
+.meas op m8 find V(o8)
+.meas op m9 find V(o9)
+.meas op m10 find V(o10)
+.meas op m11 find V(o11)
+.meas op m12 find V(o12)
+.meas op m13 find V(o13)
+.meas op m14 find V(o14)
+.meas op m15 find V(o15)
+.meas op m16 find V(o16)
+.meas op m17 find V(o17)
+.meas op m18 find V(o18)
+.meas op m19 find V(o19)
+.meas op m20 find V(o20)
+.meas op m21 find V(o21)
+.meas op m22 find V(o22)
+.meas op m23 find V(o23)
+.meas op m24 find V(o24)
+.meas op m25 find V(o25)
+.meas op m26 find V(o26)
+.meas op m27 find V(o27)
+.meas op m28 find V(o28)
+.meas op m29 find V(o29)
+.meas op m30 find V(o30)
+.meas op m31 find V(o31)
+.meas op m32 find V(o32)
+.meas op m33 find V(o33)
+.meas op m34 find V(o34)
+.meas op m35 find V(o35)
+.meas op m36 find V(o36)
+.meas op m37 find V(o37)
+.meas op m38 find V(o38)
+.meas op m39 find V(o39)
+.meas op m40 find V(o40)
+.meas op m41 find V(o41)
+.meas op m42 find V(o42)
+.meas op m43 find V(o43)
+.meas op m44 find V(o44)
+.meas op m45 find V(o45)
+.meas op m46 find V(o46)
+.meas op m47 find V(o47)
+.meas op m48 find V(o48)
+.meas op m49 find V(o49)
+.meas op m50 find V(o50)
+.meas op m51 find V(o51)
+.meas op m52 find V(o52)
+.meas op m53 find V(o53)
+.meas op m54 find V(o54)
+.meas op m55 find V(o55)
+.meas op m56 find V(o56)
+.meas op m57 find V(o57)
+.meas op m58 find V(o58)
+.meas op m59 find V(o59)
+.meas op m60 find V(o60)
+.meas op m61 find V(o61)
+.meas op m62 find V(o62)
+.meas op m63 find V(o63)
+.meas op m64 find V(o64)
+.meas op m65 find V(o65)
+.meas op m66 find V(o66)
+.meas op m67 find V(o67)
+.meas op m68 find V(o68)
+.meas op m69 find V(o69)
+.meas op m70 find V(o70)
+.meas op m71 find V(o71)
+.meas op m72 find V(o72)
+.meas op m73 find V(o73)
+.meas op m74 find V(o74)
+.meas op m75 find V(o75)
+.meas op m76 find V(o76)
+.meas op m77 find V(o77)
+.meas op m78 find V(o78)
+.meas op m79 find V(o79)
+.meas op m80 find V(o80)
+.meas op m81 find V(o81)
+.meas op m82 find V(o82)
+.end

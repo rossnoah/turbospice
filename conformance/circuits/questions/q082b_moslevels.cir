@@ -1,0 +1,6 @@
+* OQ-M7 MOS undocumented levels
+V1 a 0 1
+M1 a a 0 0 ML10
+.model ML10 NMOS(level=10)
+.op
+.end

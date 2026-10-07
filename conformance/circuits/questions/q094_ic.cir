@@ -1,0 +1,14 @@
+* OQ-D9 .ic constraint visible via source current at t=0; differential form
+.options numdgt=16 measdgt=15
+V1 a 0 1
+R1 a b 1k
+C1 b 0 1u
+R2 a d 1k
+C2 d e 1u
+R3 e 0 1k
+.ic V(b)=0.5 V(d,e)=0.3
+.tran 0 1m
+.meas tran ib0 find I(V1) at=0
+.meas tran vb0 find V(b) at=0
+.meas tran vde find V(d)-V(e) at=0
+.end
