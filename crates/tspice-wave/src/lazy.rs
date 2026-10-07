@@ -60,7 +60,10 @@ impl LazyRaw {
             return Err(LazyError::Unsupported("ASCII .raw files are read whole"));
         }
         let analysis = analysis_of(&header, &variables)?;
-        if matches!(analysis, AnalysisKind::Operating | AnalysisKind::TransferFunction) {
+        if matches!(
+            analysis,
+            AnalysisKind::Operating | AnalysisKind::TransferFunction
+        ) {
             return Err(LazyError::Unsupported("operating-point data is read whole"));
         }
         let complex = header.has_flag("complex");
@@ -68,7 +71,15 @@ impl LazyRaw {
         let fast = header.has_flag("fastaccess");
         let nv = header.n_vars;
         let widths: Vec<usize> = (0..nv)
-            .map(|v| if complex { 16 } else if double || v == 0 { 8 } else { 4 })
+            .map(|v| {
+                if complex {
+                    16
+                } else if double || v == 0 {
+                    8
+                } else {
+                    4
+                }
+            })
             .collect();
         let rec: usize = widths.iter().sum();
         let body = map.len().saturating_sub(header.data_offset);
@@ -99,7 +110,11 @@ impl LazyRaw {
             axis: Vec::new(),
         };
         let mut axis = me.read_real(0);
-        if me.variables.first().is_some_and(|v| v.kind == VarKind::Time) {
+        if me
+            .variables
+            .first()
+            .is_some_and(|v| v.kind == VarKind::Time)
+        {
             let off = me.header.offset;
             axis.iter_mut().for_each(|t| *t = t.abs() + off);
         }
@@ -144,7 +159,9 @@ impl LazyRaw {
         if w == 8 {
             f64::from_le_bytes(b[off..off + 8].try_into().expect("8 bytes"))
         } else {
-            f64::from(f32::from_le_bytes(b[off..off + 4].try_into().expect("4 bytes")))
+            f64::from(f32::from_le_bytes(
+                b[off..off + 4].try_into().expect("4 bytes"),
+            ))
         }
     }
 
@@ -152,7 +169,9 @@ impl LazyRaw {
         let w = self.widths[var];
         if self.fast {
             let base: usize = self.widths[..var].iter().map(|w| w * self.npts).sum();
-            return (0..self.npts).map(|p| self.read_at(base + p * w, w)).collect();
+            return (0..self.npts)
+                .map(|p| self.read_at(base + p * w, w))
+                .collect();
         }
         let o = self.offs[var];
         let b = self.body();
@@ -160,7 +179,12 @@ impl LazyRaw {
         if w == 4 {
             for p in 0..self.npts {
                 let i = p * self.rec + o;
-                out.push(f64::from(f32::from_le_bytes([b[i], b[i + 1], b[i + 2], b[i + 3]])));
+                out.push(f64::from(f32::from_le_bytes([
+                    b[i],
+                    b[i + 1],
+                    b[i + 2],
+                    b[i + 3],
+                ])));
             }
         } else {
             for p in 0..self.npts {
@@ -220,11 +244,24 @@ mod tests {
             title: "lazy".into(),
             analysis: AnalysisKind::Transient,
             variables: vec![
-                Variable { name: "time".into(), kind: VarKind::Time },
-                Variable { name: "V(a)".into(), kind: VarKind::Voltage },
-                Variable { name: "I(R1)".into(), kind: VarKind::DeviceCurrent },
+                Variable {
+                    name: "time".into(),
+                    kind: VarKind::Time,
+                },
+                Variable {
+                    name: "V(a)".into(),
+                    kind: VarKind::Voltage,
+                },
+                Variable {
+                    name: "I(R1)".into(),
+                    kind: VarKind::DeviceCurrent,
+                },
             ],
-            runs: if stepped { vec![run(1.0), run(2.0), run(3.0)] } else { vec![run(1.0)] },
+            runs: if stepped {
+                vec![run(1.0), run(2.0), run(3.0)]
+            } else {
+                vec![run(1.0)]
+            },
             meta: vec![],
         }
     }

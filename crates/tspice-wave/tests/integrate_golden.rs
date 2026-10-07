@@ -19,7 +19,9 @@ const CASES: &[(&str, Option<(f64, f64)>)] = &[
 ];
 
 fn data(name: &str) -> std::path::PathBuf {
-    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data").join(name)
+    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/data")
+        .join(name)
 }
 
 fn compute() -> Value {
@@ -37,7 +39,11 @@ fn compute() -> Value {
         for (ri, run) in ds.runs.iter().enumerate() {
             let ax = run.axis();
             // a whole-run case uses each run's own extent
-            let (a, b) = if range.is_none() { (ax[0], *ax.last().unwrap()) } else { (from, to) };
+            let (a, b) = if range.is_none() {
+                (ax[0], *ax.last().unwrap())
+            } else {
+                (from, to)
+            };
             let stmts = vec![
                 parse_meas(&format!(".meas tran a avg {trace} from={a:e} to={b:e}")).unwrap(),
                 parse_meas(&format!(".meas tran r rms {trace} from={a:e} to={b:e}")).unwrap(),
@@ -71,11 +77,27 @@ fn integrate_golden_matches_meas() {
         let (a, b) = (a.as_f64().unwrap(), b.as_f64().unwrap());
         (a - b).abs() <= 1e-12 * a.abs().max(b.abs()).max(1e-30)
     };
-    for (g, w) in got["cases"].as_array().unwrap().iter().zip(want["cases"].as_array().unwrap()) {
+    for (g, w) in got["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(want["cases"].as_array().unwrap())
+    {
         assert_eq!(g["trace"], w["trace"]);
-        for (gr, wr) in g["runs"].as_array().unwrap().iter().zip(w["runs"].as_array().unwrap()) {
+        for (gr, wr) in g["runs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .zip(w["runs"].as_array().unwrap())
+        {
             for k in ["from", "to", "avg", "rms"] {
-                assert!(cmp(&gr[k], &wr[k]), "{} {k}: {} vs {}", g["trace"], gr[k], wr[k]);
+                assert!(
+                    cmp(&gr[k], &wr[k]),
+                    "{} {k}: {} vs {}",
+                    g["trace"],
+                    gr[k],
+                    wr[k]
+                );
             }
         }
     }

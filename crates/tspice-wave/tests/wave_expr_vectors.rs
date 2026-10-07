@@ -83,7 +83,10 @@ fn load_runs(ds: &J) -> (Vec<Run>, bool) {
 
 #[test]
 fn shared_waveform_expression_vectors() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/wave_expr_vectors.json");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/data/wave_expr_vectors.json"
+    );
     let doc: J = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let mut sets = HashMap::new();
     for (name, ds) in doc["datasets"].as_object().unwrap() {
@@ -130,5 +133,11 @@ fn shared_waveform_expression_vectors() {
             failures.push(format!("{expr}: got {got:?}, want {want:?}"));
         }
     }
-    assert!(failures.is_empty(), "{} of {} failed:\n{}", failures.len(), cases.len(), failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} of {} failed:\n{}",
+        failures.len(),
+        cases.len(),
+        failures.join("\n")
+    );
 }

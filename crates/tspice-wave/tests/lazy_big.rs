@@ -16,7 +16,8 @@ fn synthetic_500mb_raw_opens_fast() {
     let npts = 500_000_000 / rec;
     let path = std::env::temp_dir().join(format!("tspice-big-{}.raw", std::process::id()));
     {
-        let mut f = std::io::BufWriter::with_capacity(1 << 22, std::fs::File::create(&path).unwrap());
+        let mut f =
+            std::io::BufWriter::with_capacity(1 << 22, std::fs::File::create(&path).unwrap());
         let mut h = format!(
             "Title: * synthetic\nDate: Thu Jan  1 00:00:00 2026\nPlotname: Transient Analysis\nFlags: real forward\nNo. Variables: {nv}\nNo. Points: {npts}\nOffset:   0.0000000000000000e+000\nCommand: synthetic\nVariables:\n\t0\ttime\ttime\n"
         );

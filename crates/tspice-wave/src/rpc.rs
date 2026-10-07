@@ -80,7 +80,10 @@ mod tests {
     fn fft_call_round_trip() {
         let n = 1000;
         let x: Vec<f64> = (0..=n).map(|i| i as f64 * 1e-5).collect();
-        let y: Vec<f64> = x.iter().map(|t| (2.0 * std::f64::consts::PI * 1e3 * t).sin()).collect();
+        let y: Vec<f64> = x
+            .iter()
+            .map(|t| (2.0 * std::f64::consts::PI * 1e3 * t).sin())
+            .collect();
         let r = call(
             "wave_fft",
             json!({ "x": x, "y": y, "t0": 0.0, "t1": 0.01, "n": 1000, "window": "hann" }),
@@ -91,13 +94,23 @@ mod tests {
         assert_eq!(r["freq"][10].as_f64().unwrap(), 1000.0);
         assert!(call("wave_fft", json!({ "x": [0.0], "y": [] })).is_err());
         assert!(call("wave_nope", json!({})).is_err());
-        assert!(call("wave_windows", json!({})).unwrap().as_array().unwrap().len() >= 12);
-        assert_eq!(
-            call("wave_window", json!({ "window": "kaiser", "param": 5.0, "n": 16 }))
+        assert!(
+            call("wave_windows", json!({}))
                 .unwrap()
                 .as_array()
                 .unwrap()
-                .len(),
+                .len()
+                >= 12
+        );
+        assert_eq!(
+            call(
+                "wave_window",
+                json!({ "window": "kaiser", "param": 5.0, "n": 16 })
+            )
+            .unwrap()
+            .as_array()
+            .unwrap()
+            .len(),
             16
         );
     }

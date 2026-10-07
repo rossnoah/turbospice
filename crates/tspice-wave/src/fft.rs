@@ -713,14 +713,30 @@ mod tests {
                 // odd lengths miss the exact centre of sharply peaked windows
                 assert!((peak - 1.0).abs() < 0.05, "{w:?} n={n} peak {peak}");
                 // peak at (or next to) the centre, and the edges taper (except rect/tukey-ish)
-                let imax = c.iter().cloned().enumerate().fold((0, f64::MIN), |a, (i, v)| if v > a.1 { (i, v) } else { a }).0;
+                let imax = c
+                    .iter()
+                    .cloned()
+                    .enumerate()
+                    .fold((0, f64::MIN), |a, (i, v)| if v > a.1 { (i, v) } else { a })
+                    .0;
                 if w != Window::Rectangular && n >= 63 {
-                    assert!((imax as f64 - n as f64 / 2.0).abs() <= 1.0 + n as f64 * 0.01 || c[n / 2] > 0.99, "{w:?} n={n} peak at {imax}");
-                    assert!(c[0] < 0.75 * peak || matches!(w, Window::Tukey(_) | Window::Poisson(_)), "{w:?} n={n} doesn't taper: {}", c[0]);
+                    assert!(
+                        (imax as f64 - n as f64 / 2.0).abs() <= 1.0 + n as f64 * 0.01
+                            || c[n / 2] > 0.99,
+                        "{w:?} n={n} peak at {imax}"
+                    );
+                    assert!(
+                        c[0] < 0.75 * peak || matches!(w, Window::Tukey(_) | Window::Poisson(_)),
+                        "{w:?} n={n} doesn't taper: {}",
+                        c[0]
+                    );
                 }
             }
         }
-        assert_eq!(Window::from_id("kaiser", Some(3.0)), Some(Window::Kaiser(3.0)));
+        assert_eq!(
+            Window::from_id("kaiser", Some(3.0)),
+            Some(Window::Kaiser(3.0))
+        );
         assert_eq!(Window::from_id("nope", None), None);
     }
 
@@ -735,12 +751,26 @@ mod tests {
         assert!((Window::Welch.coefficients(10)[5] - 1.0).abs() < 1e-12);
         assert!((Window::Bartlett.coefficients(10)[5] - 1.0).abs() < 1e-12);
         // Tukey(0) is rectangular; Tukey(1) is Hann
-        assert!(Window::Tukey(0.0).coefficients(16).iter().all(|&v| v == 1.0));
-        for (a, b) in Window::Tukey(1.0).coefficients(16).iter().zip(Window::Hann.coefficients(16)) {
+        assert!(
+            Window::Tukey(0.0)
+                .coefficients(16)
+                .iter()
+                .all(|&v| v == 1.0)
+        );
+        for (a, b) in Window::Tukey(1.0)
+            .coefficients(16)
+            .iter()
+            .zip(Window::Hann.coefficients(16))
+        {
             assert!((a - b).abs() < 1e-12);
         }
         // Kaiser(0) is rectangular
-        assert!(Window::Kaiser(0.0).coefficients(16).iter().all(|&v| (v - 1.0).abs() < 1e-12));
+        assert!(
+            Window::Kaiser(0.0)
+                .coefficients(16)
+                .iter()
+                .all(|&v| (v - 1.0).abs() < 1e-12)
+        );
     }
 
     #[test]
@@ -766,8 +796,16 @@ mod tests {
             let k = t.len() as f64;
             t.push(t.last().unwrap() + 2e-6 * (1.0 + 0.5 * (k * 0.37).sin()));
         }
-        let y: Vec<f64> = t.iter().map(|t| 0.25 + (2.0 * PI * 1e3 * t).sin()).collect();
-        for (w, n) in [(Window::Rectangular, 4096), (Window::Hann, 5000), (Window::Kaiser(8.0), 3001), (Window::FlatTop, 4096)] {
+        let y: Vec<f64> = t
+            .iter()
+            .map(|t| 0.25 + (2.0 * PI * 1e3 * t).sin())
+            .collect();
+        for (w, n) in [
+            (Window::Rectangular, 4096),
+            (Window::Hann, 5000),
+            (Window::Kaiser(8.0), 3001),
+            (Window::FlatTop, 4096),
+        ] {
             let o = FftOptions {
                 t0: 0.0,
                 t1: 10e-3,
@@ -780,10 +818,22 @@ mod tests {
             let df = v.freq[1];
             assert!((df - 100.0).abs() < 1e-9);
             let m = v.mag();
-            let (k, peak) = m.iter().cloned().enumerate().skip(1).fold((0, 0.0), |a, (i, x)| if x > a.1 { (i, x) } else { a });
-            assert!((v.freq[k] - 1e3).abs() <= df, "{w:?}: peak at {}", v.freq[k]);
+            let (k, peak) = m
+                .iter()
+                .cloned()
+                .enumerate()
+                .skip(1)
+                .fold((0, 0.0), |a, (i, x)| if x > a.1 { (i, x) } else { a });
+            assert!(
+                (v.freq[k] - 1e3).abs() <= df,
+                "{w:?}: peak at {}",
+                v.freq[k]
+            );
             // RMS amplitude of a 1 V sine
-            assert!((peak - std::f64::consts::FRAC_1_SQRT_2).abs() < 0.02, "{w:?}: {peak}");
+            assert!(
+                (peak - std::f64::consts::FRAC_1_SQRT_2).abs() < 0.02,
+                "{w:?}: {peak}"
+            );
             // the DC is reported in bin 0
             assert!((v.re[0] - 0.25).abs() < 1e-3, "{w:?}: dc {}", v.re[0]);
         }
@@ -794,7 +844,9 @@ mod tests {
         let mut c = vec![2.0; 9];
         binomial_smooth(&mut c);
         assert!(c.iter().all(|&v| (v - 2.0).abs() < 1e-15));
-        let mut alt: Vec<f64> = (0..9).map(|i| if i % 2 == 0 { 1.0 } else { -1.0 }).collect();
+        let mut alt: Vec<f64> = (0..9)
+            .map(|i| if i % 2 == 0 { 1.0 } else { -1.0 })
+            .collect();
         binomial_smooth(&mut alt);
         assert!(alt[1..8].iter().all(|v| v.abs() < 1e-15));
     }
