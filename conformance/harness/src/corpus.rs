@@ -195,7 +195,12 @@ impl Case {
     }
 }
 
+/// Directories containing a `.conformance-ignore` marker (e.g. spec probe
+/// netlists without goldens) are skipped.
 fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
+    if dir.join(".conformance-ignore").exists() {
+        return;
+    }
     if let Ok(rd) = std::fs::read_dir(dir) {
         let mut v: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
         v.sort();
