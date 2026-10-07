@@ -61,6 +61,38 @@ enum Func {
     Inv,
     Cbrt,
     Mod,
+    Uplim,
+    Dnlim,
+    Rand,
+}
+
+/// Smooth upper limit `uplim(x, u, z)` (oracle, sim2/bsrc_limits): x up to
+/// u-z, then an exponential approach to u: u - z*exp(-(x-u+z)/z).
+/// `dnlim` is the mirror image. Returns (value, d/dx, d/du).
+fn soft_uplim(x: f64, u: f64, z: f64) -> (f64, f64, f64) {
+    let z = z.abs();
+    if z == 0.0 {
+        return if x < u { (x, 1.0, 0.0) } else { (u, 0.0, 1.0) };
+    }
+    let d = x - (u - z);
+    if d <= 0.0 {
+        (x, 1.0, 0.0)
+    } else {
+        let e = (-d / z).exp();
+        (u - z * e, e, 1.0 - e)
+    }
+}
+
+/// Deterministic pseudo-random number in [0,1) for an integer seed
+/// (`rand(x)` uses the integer part of x).
+fn hash_rand(x: f64) -> f64 {
+    let mut v = (x.floor() as i64 as u64) ^ 0x9E37_79B9_7F4A_7C15;
+    v ^= v >> 30;
+    v = v.wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    v ^= v >> 27;
+    v = v.wrapping_mul(0x94D0_49BB_1331_11EB);
+    v ^= v >> 31;
+    (v >> 11) as f64 / (1u64 << 53) as f64
 }
 
 fn func_by_name(name: &str) -> Option<Func> {
@@ -86,6 +118,9 @@ fn func_by_name(name: &str) -> Option<Func> {
         "min" => Func::Min,
         "max" => Func::Max,
         "limit" => Func::Limit,
+        "uplim" => Func::Uplim,
+        "dnlim" => Func::Dnlim,
+        "rand" | "random" => Func::Rand,
         "if" => Func::If,
         "u" => Func::U,
         "uramp" => Func::Uramp,
@@ -232,7 +267,7 @@ impl CompiledExpr {
                 }
                 let nreq = match f {
                     Func::Atan2 | Func::Hypot | Func::Pow | Func::Pwr | Func::Pwrs | Func::Mod => 2,
-                    Func::Limit | Func::If => 3,
+                    Func::Limit | Func::If | Func::Uplim | Func::Dnlim => 3,
                     Func::Min | Func::Max => 2,
                     Func::Table => 3,
                     _ => 1,
@@ -458,6 +493,9 @@ fn call_value(f: Func, x: f64, args: &[u32], vals: &[f64]) -> f64 {
             let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
             x.clamp(lo, hi)
         }
+        Func::Uplim => soft_uplim(x, arg(1), arg(2)).0,
+        Func::Dnlim => -soft_uplim(-x, -arg(1), arg(2)).0,
+        Func::Rand => hash_rand(x),
         Func::If => {
             if truth(x) {
                 arg(1)
@@ -556,6 +594,17 @@ fn call_partials(f: Func, args: &[u32], vals: &[f64], v: f64, w: f64, adj: &mut 
                 }
             }
         }
+        Func::Uplim | Func::Dnlim => {
+            let (u, z) = (vals[args[1] as usize], vals[args[2] as usize]);
+            let (_, dx, du) = if f == Func::Uplim {
+                soft_uplim(x, u, z)
+            } else {
+                soft_uplim(-x, -u, z)
+            };
+            adj[a0] += w * dx;
+            adj[args[1] as usize] += w * du;
+        }
+        Func::Rand => {}
         Func::Limit => {
             let (a, b) = (vals[args[1] as usize], vals[args[2] as usize]);
             let (lo, hi, ilo, ihi) = if a <= b {
