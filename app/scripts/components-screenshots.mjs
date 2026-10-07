@@ -6,6 +6,9 @@
  *
  *   node scripts/components-screenshots.mjs [name]
  *
+ * The "place" step is an end-to-end check (no screenshot): it places
+ * 2N3904 from the part browser and asserts the new part's attributes.
+ *
  * Uses only our own fixture circuits and symbols (written to a temp folder).
  */
 import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -118,7 +121,7 @@ writeFileSync(
   ].join("\n"),
 );
 
-const port = 1432;
+const port = 1468;
 const server = await createServer({ root, configFile: join(root, "vite.config.ts"), server: { port, strictPort: true }, logLevel: "warn" });
 await server.listen();
 
@@ -246,6 +249,35 @@ if (want("browser")) {
   await page.waitForTimeout(1500);
   await shot("part-browser-part-numbers.png", ".ts-dialog");
   await closeDialog();
+}
+
+if (want("place")) {
+  // P1-26: find 2N3904 by part number, press Enter, click to drop it.
+  const count = () =>
+    page.evaluate(() =>
+      window.__tspice.workspace
+        .activeDoc()
+        .schematic.symbols.filter((s) => s.name === "npn" && s.attrs.some(([k, v]) => k === "Value" && v === "2N3904")).length,
+    );
+  const before = await count();
+  await page.evaluate(() => void window.__tspice.workspace.activeDoc().placeComponent());
+  await page.waitForSelector(".pb-dialog");
+  await page.keyboard.type("2N3904");
+  await page.waitForTimeout(1500);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(600);
+  const canvas = page.locator("canvas.sch-canvas").last();
+  const bb = await canvas.boundingBox();
+  await page.mouse.move(bb.x + bb.width * 0.8, bb.y + bb.height * 0.8);
+  await page.mouse.click(bb.x + bb.width * 0.8, bb.y + bb.height * 0.8);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  const after = await count();
+  if (after !== before + 1) throw new Error(`place 2N3904: expected ${before + 1} npn parts with Value 2N3904, got ${after}`);
+  await page.evaluate(() => window.__tspice.workspace.activeDoc().undo());
+  await page.waitForTimeout(300);
+  if ((await count()) !== before) throw new Error("place 2N3904: one undo should remove the placed part");
+  console.log("place 2N3904: ok");
 }
 
 if (want("results")) {
