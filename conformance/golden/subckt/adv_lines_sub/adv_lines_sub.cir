@@ -1,0 +1,24 @@
+* Lines inside subcircuits: T, O and U naming and pin currents
+V1 in 0 PULSE(0 1 0 1n 1n 30n 80n)
+X1 in o1 TL
+R1 o1 0 50
+X2 in o2 LT
+R2 o2 0 100
+X3 in o3 UR
+R3 o3 0 10k
+.subckt TL a b
+Rs a m 25
+T1 m 0 b 0 Z0=50 Td=3n
+.ends
+.subckt LT a b
+Rs a m 50
+O1 m 0 b 0 LTM
+.model LTM LTRA(R=2 L=250n C=100p len=0.5)
+.ends
+.subckt UR a b
+U1 a b 0 URM L=1m
+.model URM URC(Rperl=1Meg Cperl=1n)
+.ends
+.tran 0 160n
+.options numdgt=16 plotwinsize=0
+.end

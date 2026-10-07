@@ -347,7 +347,7 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
   1.73e-8 at the 1.4 V trip, then 16x); for a slow ramp it sometimes steps straight past the
   trip without landing first (control 0.70007 V after a 4.56 ns step for a 0.7 V trip). tspice
   always lands on the estimated crossing and crosses with a 1 ns step (LTspice uses 1 ns
-  also with dTmax = 0.2 µs and 0.5 µs; tspice shortens it only for dTmax below 1 µs/10), so
+  also with dTmax = 0.2 µs and 0.5 µs; tspice shortens it only for dTmax below 100 ns), so
   edges can be offset by up to one crossing step (known-diff `sim2/sw_ilimit`,
   `switches/adv_csw_hyst`).
 
@@ -392,6 +392,11 @@ Oracle runs; circuits in `conformance/circuits/tline/`, `ltra/`, `urc/`.
   it. LTspice saves the parts as `I(U1#rlo1)`, `I(U1#rhi1)`, `I(U1#clo1)`, `I(U1#chi1)`
   (`rlo`: n1 side, `rhi`: n2 side, `clo`/`chi` to Ncom, no `chi` in the middle lump). tspice
   matches `urc_ac`/`urc_tran` to 1e-13.
+- **Subcircuit pin currents and U:** LTspice leaves URC lines out of `Ix(x1:pin)`. A pin that
+  reaches only a U element has no `Ix` vector, and a pin that also reaches a resistor reports
+  only the resistor's current (`.op`, `X4 in o4 UR2` with `U1 a b 0` and `Ra a 0 1k` inside:
+  `Ix(x4:a)` = 1.000e-3 A while the pin carries 1.091e-3 A). tspice reports the full pin current
+  (intentional difference; `subckt/adv_lines_sub` compares only the common vectors).
 - **U with `Isperl != 0`:** the capacitors are replaced by junction diodes `U1#dlo<i>`/`U1#dhi<i>`
   (same positions as `clo`/`chi`), anode on the line node, cathode on Ncom (a line above Ncom
   is forward biased). Each is a standard diode with area `K^(i-1)` and model `IS = s·Isperl·L`,

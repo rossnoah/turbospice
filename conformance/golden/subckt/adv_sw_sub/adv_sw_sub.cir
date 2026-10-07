@@ -1,0 +1,15 @@
+* Current-controlled switch inside a subcircuit (controlling source local to the subcircuit)
+V1 in 0 PULSE(0 1 0 1n 1n 30n 80n)
+X4 in o4 SWS
+R4 o4 0 1k
+X5 in o5 SWS
+R5 o5 0 2k
+.subckt SWS a b
+Vs a m 0
+Rm m 0 500
+W1 a b Vs CS
+.model CS CSW(Ron=10 Roff=1Meg It=1m Ih=0.2m)
+.ends
+.tran 0 160n
+.options numdgt=16 plotwinsize=0
+.end
