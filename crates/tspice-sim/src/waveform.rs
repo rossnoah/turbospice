@@ -49,6 +49,12 @@ pub enum Waveform {
         points: Vec<(f64, f64)>,
     },
     Expr(Box<CompiledExpr>),
+    /// `.wav` samples: sample k at `k*dt`, linear interpolation, first
+    /// sample before and last sample after (oracle, answers.md "wavefile=").
+    Wave {
+        dt: f64,
+        samples: std::sync::Arc<Vec<f64>>,
+    },
 }
 
 /// Minimum edge time used when a PULSE rise/fall time is zero.
@@ -263,6 +269,7 @@ impl Waveform {
                 fsig,
             } => voff + vamp * (2.0 * PI * fcar * t + mdi * (2.0 * PI * fsig * t).sin()).sin(),
             Waveform::Pwl { points } => pwl_value(points, t),
+            Waveform::Wave { dt, samples } => wave_value(*dt, samples, t),
             Waveform::Expr(e) => {
                 let env = EvalEnv {
                     time: t,
@@ -284,7 +291,7 @@ impl Waveform {
     /// integration and resumes the interrupted step after a PULSE corner,
     /// while PWL corners restart with backward Euler and a step cut).
     pub fn soft_corners(&self) -> bool {
-        matches!(self, Waveform::Pulse { .. })
+        matches!(self, Waveform::Pulse { .. } | Waveform::Wave { .. })
     }
 
     pub fn next_breakpoint(&self, t: f64) -> f64 {
@@ -370,6 +377,14 @@ impl Waveform {
                 }
                 f64::INFINITY
             }
+            Waveform::Wave { dt, samples } => {
+                let k = ((t + eps) / dt).floor() + 1.0;
+                if k.max(0.0) < samples.len() as f64 {
+                    k.max(0.0) * dt
+                } else {
+                    f64::INFINITY
+                }
+            }
             _ => f64::INFINITY,
         }
     }
@@ -398,6 +413,7 @@ impl Waveform {
                 }
                 m
             }
+            Waveform::Wave { dt, .. } => *dt,
             _ => f64::INFINITY,
         }
     }
@@ -420,6 +436,24 @@ impl Waveform {
             _ => f64::INFINITY,
         }
     }
+}
+
+fn wave_value(dt: f64, samples: &[f64], t: f64) -> f64 {
+    let n = samples.len();
+    if n == 0 {
+        return 0.0;
+    }
+    let u = t / dt;
+    if u <= 0.0 {
+        return samples[0];
+    }
+    let k = u.floor();
+    if k as usize >= n - 1 {
+        return samples[n - 1];
+    }
+    let i = k as usize;
+    let f = u - k;
+    samples[i] + (samples[i + 1] - samples[i]) * f
 }
 
 fn pwl_value(points: &[(f64, f64)], t: f64) -> f64 {

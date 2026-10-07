@@ -1,0 +1,14 @@
+* A-device logic inputs exactly at the threshold are high; OTA at its clamp limit
+* tspice: tier=tolerance
+V1 a 0 0.5
+V2 z 0 0
+A1 a 0 0 0 0 0 o1 0 BUF
+A2 z 0 0 0 0 0 o2 0 BUF Ref=0
+A3 a 0 0 0 0 0 o3 0 SCHMITT Vt=0.5 Vh=0
+A4 a 0 0 0 0 0 o4 0 BUF Vhigh=2 Vlow=-1
+V3 b 0 1
+A5 b 0 0 0 0 0 o5 0 BUF Vhigh=2
+A6 z 0 0 0 0 0 o6 0 OTA g=1m linear Rout=1k
+I6 0 o6 1u
+.op
+.end

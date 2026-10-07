@@ -1,0 +1,10 @@
+* A-device OTA noise: en/in/incm with 1/f corners and freq-dependent expressions
+* tspice: tier=tolerance
+V1 inp 0 0.3 AC 1
+R1 inp a 1k
+R2 b 0 2k
+A1 b a 0 0 0 0 out 0 OTA g=1m en=10n*(1+freq/1k) enk=100 in=1f*sqrt(freq) incm=1p incmk=10 Iout=1m Rout=1k Vlow=-10 Vhigh=10
+A2 b a 0 0 0 0 out 0 OTA g=0.5m linear en=5n in=2p ink=1k
+.noise V(out) V1 dec 5 1 1meg
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,20 @@
+* A-devices SRFLOP and differential SCHMITT (DIFFSCHMITT symbol), threshold at Ref
+* tspice: tier=tolerance nrms=0.03 edge_tol=5e-4 edge_level=mid signals=V(q),V(qb),V(x),V(xb),V(d),V(db),V(e) reason="logic edges compared by timing (LTspice switches at the first time point past the threshold, tspice locates the crossing)"
+V1 s 0 PULSE(0 1 1u 1n 1n 1u 6u)
+V2 r 0 PULSE(0 1 3u 1n 1n 2.5u 6u)
+A1 s r 0 0 0 qb q 0 SRFLOP
+R1 q 0 1k
+R2 qb 0 1k
+A2 s r 0 0 0 xb x 0 SRFLOP Vhigh=2
+R3 x 0 1k
+R4 xb 0 1k
+V3 dp 0 SINE(0 1 100k)
+V4 dn 0 0.2
+A3 dp dn 0 0 0 db d 0 SCHMITT Vt=0 Vh=0.3
+R5 d 0 1k
+R6 db 0 1k
+A4 dp 0 0 0 0 0 e 0 SCHMITT Vt=0 Vh=0.3
+R7 e 0 1k
+.tran 0 20u 0 5n
+.options numdgt=16 plotwinsize=0
+.end

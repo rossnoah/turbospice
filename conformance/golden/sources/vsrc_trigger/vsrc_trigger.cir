@@ -1,0 +1,15 @@
+* Voltage source Trigger=: PULSE, SINE, PWL and EXP restarted on each false->true transition
+* tspice: tier=tolerance
+Vt t 0 PULSE(0 1 3u 10n 10n 4u 12u)
+V1 a 0 PULSE(0 1 1u 100n 100n 2u 5u) trigger=V(t)
+R1 a 0 1k
+V2 b 0 SINE(0.5 1 200k 0 0 0) trigger=V(t)>0.5
+R2 b 0 1k
+V3 c 0 PWL(0 2 1u 3 2u -1) trigger=V(t)
+R3 c x 1k
+C3 x 0 1n
+V4 d 0 EXP(0 1 1u 1u 4u 1u) trigger=V(t)
+R4 d 0 1k
+.tran 0 40u 0 20n
+.options numdgt=16 plotwinsize=0
+.end

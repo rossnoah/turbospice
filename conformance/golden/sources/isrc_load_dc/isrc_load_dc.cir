@@ -1,0 +1,13 @@
+* Current source load flag: DC characteristic (positive, negative value, reversed nodes)
+* tspice: tier=tolerance
+V1 a 0 0
+I1 a 0 1m load
+R1 a b 1u
+I2 b 0 10m load
+R2 b c 1u
+I3 c 0 -1m load
+R3 c d 1u
+I4 0 d 1m load
+.dc V1 -1 2 5m
+.options numdgt=16 plotwinsize=0
+.end

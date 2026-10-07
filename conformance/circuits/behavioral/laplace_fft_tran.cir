@@ -1,0 +1,16 @@
+* Laplace sources without a rational form (impulse response by FFT) and B-source Laplace=
+* tspice: tier=tolerance signals=V(b),V(c),V(d),V(e),V(f) nrms=0.02 reason="E3 has a short user window: LTspice aliases the slow sqrt(s) settling (~1% low vs the exact inverse transform); tspice widens the window"
+V1 in 0 PULSE(0 1 0 1n 1n 5u 10u) AC 1
+G2 0 b in 0 Laplace=1/sqrt(1+1u*s)/(1+5n*s)**2
+R1 b 0 1
+E3 c 0 in 0 Laplace=(1+sqrt(s*1u))/(1+s*2u)**2 window=40u nfft=8192
+R3 c 0 1k
+B4 d 0 V=V(in)*2 Laplace=1/(1+s*1u)
+R4 d 0 1k
+B5 0 e I=V(in)**2*1m Laplace=1/(1+s*0.5u)**2
+R5 e 0 1k
+B6 f 0 V=V(in) laplace=exp(-sqrt(s*1n))/(1+s*1u)
+R6 f 0 1k
+.tran 30u
+.options numdgt=16 plotwinsize=0
+.end

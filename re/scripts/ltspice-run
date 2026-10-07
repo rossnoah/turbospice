@@ -24,8 +24,8 @@ JOB="job_$$_$RANDOM"
 WORK="$BOTTLE/drive_c/work/$JOB"
 mkdir -p "$WORK"
 cp "$IN" "$WORK/"
-# Bring along sibling include files (.lib/.sub/.inc/.asy/.asc/.txt/.pwl) so relative paths resolve
-find "$(dirname "$IN")" -maxdepth 1 -type f \( -iname '*.lib' -o -iname '*.sub' -o -iname '*.inc' -o -iname '*.asy' -o -iname '*.mod' -o -iname '*.txt' -o -iname '*.pwl' -o -iname '*.asc' \) -exec cp {} "$WORK/" \; 2>/dev/null || true
+# Bring along sibling include and data files (.lib/.sub/.inc/.asy/.asc/.txt/.pwl/.wav) so relative paths resolve
+find "$(dirname "$IN")" -maxdepth 1 -type f \( -iname '*.lib' -o -iname '*.sub' -o -iname '*.inc' -o -iname '*.asy' -o -iname '*.mod' -o -iname '*.txt' -o -iname '*.pwl' -o -iname '*.wav' -o -iname '*.asc' \) -exec cp {} "$WORK/" \; 2>/dev/null || true
 
 set +e
 perl -e "alarm $TIMEOUT; exec @ARGV" "$CX/bin/wine" --bottle=default --workdir "C:/work/$JOB" \

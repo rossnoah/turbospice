@@ -54,6 +54,15 @@ fn dynamic_expr(e: &Expr, dynamic: &[&str]) -> bool {
     e.depends_on_circuit(&|n| n == "time" || dynamic.contains(&n))
 }
 
+/// Free names allowed in instance-parameter expressions of an element.
+fn special_dynamic(el: &Element) -> &'static [&'static str] {
+    if el.kind == ElementKind::Special {
+        &["freq"]
+    } else {
+        &[]
+    }
+}
+
 /// Apply a `key=value` instance parameter.
 pub(crate) fn apply_named<'s>(
     b: &mut Builder<'s>,
@@ -79,8 +88,15 @@ pub(crate) fn apply_named<'s>(
                 }
             }
         }
-        ArgKind::Expr(ea) if ea.expr.as_ref().is_some_and(|e| dynamic_expr(e, &[])) => {
-            if let Some(e) = b.behavioral(inst, ea.expr.as_ref().unwrap(), v.span, &[]) {
+        // A-device (OTA) noise densities may be functions of `freq`
+        ArgKind::Expr(ea)
+            if ea
+                .expr
+                .as_ref()
+                .is_some_and(|e| dynamic_expr(e, special_dynamic(el))) =>
+        {
+            let dynamic = special_dynamic(el);
+            if let Some(e) = b.behavioral(inst, ea.expr.as_ref().unwrap(), v.span, dynamic) {
                 el.exprs.insert(key.to_string(), e);
             }
         }

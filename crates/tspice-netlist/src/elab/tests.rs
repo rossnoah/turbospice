@@ -994,3 +994,30 @@ fn wave_directive() {
     let e = elab_err("t\nV1 a 0 1\nR1 a 0 1k\n.tran 1m\n.wave x.wav 33 8k V(a)\n");
     assert!(e.contains("bits"), "{e}");
 }
+
+#[test]
+fn behavioral_random_and_select_contexts() {
+    // oracle: gauss/flat/select are rejected in B-sources, mc() is drawn once
+    assert!(elab_err("t\nB1 a 0 V=gauss(1)\nR1 a 0 1\n").contains("not supported in this context"));
+    assert!(elab_err("t\nB1 a 0 V=flat(1)\nR1 a 0 1\n").contains("not supported in this context"));
+    assert!(
+        elab_err("t\nB1 a 0 V=select(1,2,3)\nR1 a 0 1\n").contains("not supported in this context")
+    );
+    let r = elab("t\nB1 a 0 V=mc(10,0.1)*V(b)\nR1 a 0 1\nV1 b 0 1\n");
+    let b1 = el(&r.circuits[0], "b1");
+    let mut mcs = 0;
+    b1.exprs["v"].walk(&mut |x| {
+        if matches!(x, tspice_expr::Expr::Call(n, _) if n == "mc") {
+            mcs += 1;
+        }
+    });
+    assert_eq!(mcs, 0, "mc() of constants is folded at elaboration");
+}
+
+#[test]
+fn current_source_rejects_trigger() {
+    assert!(
+        elab_err("t\nI1 0 a PULSE(0 1 1u 1u 1u 1u 4u) trigger=V(t)\nR1 a 0 1\nR2 t 0 1\n")
+            .contains("Unknown parameter")
+    );
+}

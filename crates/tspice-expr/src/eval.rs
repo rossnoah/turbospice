@@ -268,26 +268,33 @@ pub fn rand_fn(x: f64) -> f64 {
     hash01(x.floor() as i64)
 }
 
-/// `random(x)`: like rand() with smooth (C1) transitions. Returns (value, derivative).
+/// `random(x)`: like rand() but with smooth transitions. Oracle (B-source
+/// sampled over x): the value is rand(n) for frac(x) < 1/8, rand(n+1) for
+/// frac(x) > 7/8, and a smoothstep (3u²-2u³) between them in the middle 3/4
+/// of each interval. Returns (value, derivative).
 pub fn random_fn(x: f64) -> (f64, f64) {
     let n = x.floor();
     let t = x - n;
     let (a, b) = (hash01(n as i64), hash01(n as i64 + 1));
-    let s = t * t * (3.0 - 2.0 * t);
-    let ds = 6.0 * t * (1.0 - t);
+    let u = ((t - 0.125) / 0.75).clamp(0.0, 1.0);
+    let s = u * u * (3.0 - 2.0 * u);
+    let ds = if u > 0.0 && u < 1.0 {
+        6.0 * u * (1.0 - u) / 0.75
+    } else {
+        0.0
+    };
     (a + (b - a) * s, (b - a) * ds)
 }
 
-/// `white(x)`: random in [-0.5, 0.5] with C2 transitions. Returns (value, derivative).
+/// `white(x)`: random in [-0.5, 0.5]. Oracle: passes through rand(n)-0.5 at
+/// every integer n with a smoothstep (3u²-2u³) over the whole interval.
+/// Returns (value, derivative).
 pub fn white_fn(x: f64) -> (f64, f64) {
     let n = x.floor();
     let t = x - n;
-    let (a, b) = (
-        hash01(n as i64 ^ 0x5555) - 0.5,
-        hash01((n as i64 + 1) ^ 0x5555) - 0.5,
-    );
-    let s = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
-    let ds = 30.0 * t * t * (t - 1.0) * (t - 1.0);
+    let (a, b) = (hash01(n as i64) - 0.5, hash01(n as i64 + 1) - 0.5);
+    let s = t * t * (3.0 - 2.0 * t);
+    let ds = 6.0 * t * (1.0 - t);
     (a + (b - a) * s, (b - a) * ds)
 }
 

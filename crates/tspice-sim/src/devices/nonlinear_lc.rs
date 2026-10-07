@@ -224,6 +224,7 @@ impl DeviceGroup for NlCapGroup {
         let env = EvalEnv {
             time: c.time,
             temp: c.p.temp,
+            ..Default::default()
         };
         for d in &mut self.devs {
             let miss = d.eval(c.x, &env);
@@ -355,6 +356,7 @@ impl DeviceGroup for NlIndGroup {
         let env = EvalEnv {
             time: c.time,
             temp: c.p.temp,
+            ..Default::default()
         };
         for d in &mut self.devs {
             c.add(d.hkcl[0], 1.0);

@@ -1,0 +1,21 @@
+* B-sources reading device currents without a branch (switch, diode), also inside a subcircuit
+* tspice: tier=tolerance
+V1 in 0 SINE(0 2 1k)
+S1 in a in 0 SW1
+R1 a 0 1k
+D1 in b DX
+R2 b 0 2k
+B1 c 0 V=I(S1)*1k + I(D1)*500
+R3 c 0 1k
+X1 in d sub1
+.subckt sub1 p q
+S2 p q p 0 SW1
+R4 q 0 1k
+B2 r 0 V=I(S2)*1k
+R5 r 0 1k
+.ends
+.model SW1 SW(Ron=10 Roff=1Meg Vt=0.5 Vh=-0.2)
+.model DX D(Is=1e-14)
+.tran 0 2m 0 2u
+.options numdgt=16 plotwinsize=0
+.end

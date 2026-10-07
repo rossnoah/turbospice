@@ -757,6 +757,18 @@ impl<'s> Builder<'s> {
             return None;
         }
         for c in substituted.calls() {
+            // oracle (answers.md "Random functions in behavioral expressions"):
+            // gauss/flat/select are rejected in behavioral expressions, mc()
+            // is drawn once like in .param
+            let unsupported = match c.as_str() {
+                "gauss" | "flat" => Some("Function not supported in this context."),
+                "select" => Some("This function is not supported in this context."),
+                _ => None,
+            };
+            if let Some(msg) = unsupported {
+                self.error(DiagCode::BadValue, msg, span);
+                return None;
+            }
             if !is_builtin(&c) && !tspice_expr::is_host_function(&c) {
                 self.error(
                     DiagCode::UndefinedParam,
@@ -766,6 +778,21 @@ impl<'s> Builder<'s> {
                 return None;
             }
         }
+        // mc() with constant arguments is drawn once, like in .param
+        let substituted =
+            substituted
+                .fold_constants(Profile::BEHAVIORAL)
+                .rewrite(&mut |x| match &x {
+                    Expr::Call(n, args)
+                        if n == "mc" && args.iter().all(|a| a.as_num().is_some()) =>
+                    {
+                        match frame.eval_expr(&x, Profile::PARAM, span) {
+                            Ok(Value::Num(v)) => Expr::Num(v),
+                            _ => x,
+                        }
+                    }
+                    _ => x,
+                });
         let node_fail = RefCell::new(false);
         let renamed = substituted.map_names(
             &|n| {

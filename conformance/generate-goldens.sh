@@ -90,8 +90,8 @@ run_one() {
   tmp="$WORK/$rel"
   rm -rf "$tmp"; mkdir -p "$tmp"
   cp "$cir" "$tmp/"
-  # sibling include files travel with the circuit
-  find "$(dirname "$cir")" -maxdepth 1 -type f \( -iname '*.lib' -o -iname '*.inc' -o -iname '*.sub' -o -iname '*.mod' \) \
+  # sibling include and data files travel with the circuit
+  find "$(dirname "$cir")" -maxdepth 1 -type f \( -iname '*.lib' -o -iname '*.inc' -o -iname '*.sub' -o -iname '*.mod' -o -iname '*.wav' -o -iname '*.pwl' \) \
     -exec cp {} "$tmp/" \; 2>/dev/null || true
   if ! "$ORACLE" "$tmp/$stem.cir" >/dev/null 2>&1; then
     echo "FAIL  $rel (oracle exit status; see $tmp/$stem.log)"

@@ -97,6 +97,10 @@ pub struct Engine {
     /// Global factor on all independent sources (`.tran startup`).
     pub src_scale: f64,
     pub uic_inductor_ics: Vec<(usize, f64)>,
+    /// Output-variable indices read quasi-statically by behavioral sources.
+    probe_idx: Vec<usize>,
+    probe_vals: Vec<f64>,
+    out_buf: Vec<f64>,
 }
 
 fn opt_f64(opts: &tspice_netlist::circuit::Options, key: &str, default: f64) -> f64 {
@@ -137,6 +141,8 @@ impl Engine {
                 ckt.analyses.first(),
                 Some(Analysis::Ac { .. } | Analysis::Noise { .. })
             ),
+            smallsig: false,
+            noise_an: false,
         };
         let mut res = ResistorGroup::default();
         let mut cap = CapacitorGroup::default();
@@ -167,6 +173,7 @@ impl Engine {
         };
         let mut adev = ADevGroup::default();
         let mut nll = NlIndGroup::default();
+        let mut chan = crate::devices::chan::ChanGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
                 .as_ref()
@@ -257,6 +264,44 @@ impl Engine {
             pin_wires.push((outer, inner));
             amm.add(name, Some((outer, inner)));
         }
+        // `B n+ n- V=<f> Laplace=<H(s)>`: H applied to the expression result.
+        // The expression drives a hidden internal node, read by a Laplace E/G
+        // that keeps the B-source's name.
+        {
+            let mut helpers = Vec::new();
+            for e in renamed.iter_mut() {
+                if e.kind != ElementKind::Behavioral || !e.exprs.contains_key("laplace") {
+                    continue;
+                }
+                let (key, kind) = if e.exprs.contains_key("v") {
+                    ("v", ElementKind::Vcvs)
+                } else if e.exprs.contains_key("i") {
+                    ("i", ElementKind::Vccs)
+                } else {
+                    return Err(SimError::Unsupported(format!(
+                        "{}: Laplace= needs V= or I=",
+                        e.name
+                    )));
+                };
+                let inner = n_nodes;
+                n_nodes += 1;
+                pin_nodes.push(format!("{}#lap", e.name));
+                let mut h = e.clone();
+                h.name = format!("{}#lapin", e.name);
+                h.nodes = vec![inner as u32, 0];
+                h.exprs.retain(|k, _| k == key);
+                if let Some(x) = h.exprs.remove(key) {
+                    h.exprs.insert("v".into(), x);
+                }
+                h.params.clear();
+                h.flags = vec!["__hidden".into()];
+                helpers.push(h);
+                e.kind = kind;
+                e.exprs.retain(|k, _| k == "laplace");
+                e.nodes = vec![e.nodes[0], e.nodes[1], inner as u32, 0];
+            }
+            renamed.extend(helpers);
+        }
         let mut cap_of_elem: HashMap<usize, usize> = HashMap::new();
         for (ei, e) in renamed.iter().enumerate() {
             let nn = e.nodes.len();
@@ -300,7 +345,9 @@ impl Engine {
                 }
                 ElementKind::Inductor => {
                     need(2)?;
-                    if e.exprs.contains_key("flux") {
+                    if e.params.contains_key("hc") {
+                        chan.add(e, p.thev_induc)?
+                    } else if e.exprs.contains_key("flux") {
                         nll.add(e, p.thev_induc)?
                     } else {
                         ind.add(e, &p)?
@@ -313,7 +360,15 @@ impl Engine {
                 }
                 ElementKind::CurrentSource => {
                     need(2)?;
-                    isrc.add(e)?
+                    if let Some(t) = e.exprs.get("table") {
+                        // I = table(V(n+,n-)): a behavioral current
+                        let mut b = e.clone();
+                        b.kind = ElementKind::Behavioral;
+                        b.exprs.insert("i".into(), t.clone());
+                        beh.add(&b)?
+                    } else {
+                        isrc.add(e)?
+                    }
                 }
                 ElementKind::Vcvs | ElementKind::Cccs | ElementKind::Vccs | ElementKind::Ccvs => {
                     need(2)?;
@@ -499,6 +554,7 @@ impl Engine {
         push!(tl);
         push!(adev);
         push!(nll);
+        push!(chan);
         push!(amm);
         push!(fra);
 
@@ -519,6 +575,14 @@ impl Engine {
             .enumerate()
             .map(|(i, s)| (s.to_ascii_lowercase(), i))
             .collect();
+        // device output variables (quasi-static current probes)
+        let out_names: Vec<String> = {
+            let mut v = Vec::new();
+            for g in &groups {
+                g.outputs(&mut v);
+            }
+            v.into_iter().map(|o| o.name.to_ascii_lowercase()).collect()
+        };
         // Phase B
         let mut ma = MatrixAlloc {
             pb: PatternBuilder::new(n - 1),
@@ -526,6 +590,8 @@ impl Engine {
             nodes: &node_map,
             kinds: &ua.kinds,
             names: &ua.names,
+            outputs: &out_names,
+            probes: Vec::new(),
         };
         let mut node_diag = Vec::new();
         for i in 1..n {
@@ -539,6 +605,7 @@ impl Engine {
             g.alloc_matrix(&mut ma)?;
         }
         ichold.alloc_matrix(&mut ma)?;
+        let probe_idx = std::mem::take(&mut ma.probes);
         let pattern = Arc::new(ma.pb.build());
         let nnz = pattern.nnz();
         let mut lu = LuSolver::new(pattern.clone());
@@ -575,6 +642,9 @@ impl Engine {
             debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
             src_scale: 1.0,
             uic_inductor_ics,
+            probe_vals: vec![0.0; probe_idx.len()],
+            probe_idx,
+            out_buf: Vec::new(),
         })
     }
 
@@ -613,6 +683,16 @@ impl Engine {
     pub fn load(&mut self, ctl: &NewtonCtl, init: InitMode) -> u32 {
         self.mat.iter_mut().for_each(|v| *v = 0.0);
         self.rhs.iter_mut().for_each(|v| *v = 0.0);
+        if !self.probe_idx.is_empty() {
+            let mut buf = std::mem::take(&mut self.out_buf);
+            buf.clear();
+            self.eval_outputs(&mut buf);
+            for (k, &oi) in self.probe_idx.iter().enumerate() {
+                let v = buf.get(oi).copied().unwrap_or(0.0);
+                self.probe_vals[k] = if v.is_finite() { v } else { 0.0 };
+            }
+            self.out_buf = buf;
+        }
         let mut c = LoadCtx {
             mat: &mut self.mat,
             rhs: &mut self.rhs,
@@ -626,6 +706,7 @@ impl Engine {
             noncon: 0,
             use_ic: ctl.use_ic,
             uic: false,
+            probes: &self.probe_vals,
         };
         for g in self.groups.iter_mut() {
             g.load(&mut c);

@@ -32,6 +32,7 @@ pub mod bjt;
 pub mod bsim3;
 pub mod bsim4;
 pub mod bsim_common;
+pub mod chan;
 pub mod controlled;
 pub mod diode;
 pub mod fra;

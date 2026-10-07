@@ -1,0 +1,21 @@
+* B-source time functions: ddt, idt/sdt (ic, level reset), delay/absdelay
+* tspice: tier=tolerance
+V1 r 0 PULSE(0 1 0.3m 1n 1n 0.1m 1m)
+V2 in 0 SINE(0.5 1 2k)
+B1 y 0 V=idt(1e3*time, 0.3, V(r)>0.5)
+B3 dl 0 V=delay(V(in), 0.1m)
+B4 ad 0 V=absdelay(V(in), 0.13m, 1m)
+B5 dd 0 V=ddt(V(in))/1k
+B6 s 0 V=idt(V(in))*1k
+B7 sq 0 V=sdt(V(in), 1)
+B8 w 0 V=square(V(in)) + fabs(V(in))
+R1 w o 1k
+C1 o 0 100n
+.tran 0 1m 0 0.5u
+.options numdgt=16 plotwinsize=0
+.meas tran y1 find V(y) at=0.25m
+.meas tran y2 find V(y) at=0.35m
+.meas tran y3 find V(y) at=0.6m
+.meas tran d1 find V(dl) at=0.37m
+.meas tran s1 find V(s) at=0.8m
+.end

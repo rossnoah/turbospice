@@ -1,0 +1,14 @@
+* A-device OTA: Isource/Isink offset curve, asym, Isrc alias, epsilon clamp transition
+* tspice: tier=tolerance signals=V(o1),V(o2),V(o3),V(o4) reason="LTspice reports pin currents from the last Newton linearization of a DC-sweep point"
+V1 in 0 0
+A1 in 0 0 0 0 0 o1 0 OTA g=10m isource=2m isink=-1m Vlow=-100 Vhigh=100
+R1 o1 0 1
+A2 in 0 0 0 0 0 o2 0 OTA g=10m isource=2m isink=-1m asym Vlow=-100 Vhigh=100
+R2 o2 0 1
+A3 in 0 0 0 0 0 o3 0 OTA g=10m Iout=1m Vhigh=1 Vlow=-1 epsilon=0.2 Rclamp=10
+R3 o3 0 10k
+A4 in 0 0 0 0 0 o4 0 OTA g=10m isrc=3m Vlow=-100 Vhigh=100
+R4 o4 0 1
+.dc V1 -1 1 0.01
+.options numdgt=16 plotwinsize=0
+.end

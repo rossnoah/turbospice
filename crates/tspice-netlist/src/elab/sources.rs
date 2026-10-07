@@ -147,10 +147,22 @@ pub(crate) fn source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementS
                         }
                     }
                     "step" => {
+                        let mut uniq: Vec<f64> = Vec::new();
                         for (k, v) in cargs.iter().enumerate() {
                             if let Ok(x) = frame.num(v) {
                                 e.params.insert(format!("step{}", k + 1), x);
+                                if !uniq.contains(&x) {
+                                    uniq.push(x);
+                                }
                             }
+                        }
+                        // oracle (answers.md "Step loads")
+                        if uniq.len() < 2 {
+                            b.error(
+                                DiagCode::BadValue,
+                                "There must be at least two unique step currents in the step list.",
+                                span,
+                            );
                         }
                     }
                     _ => b.error(
@@ -180,6 +192,10 @@ pub(crate) fn source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementS
                     }
                 },
                 "dc" => dc = frame.num(value).ok(),
+                // oracle: current sources reject Trigger= ("Unknown parameter")
+                "trigger" if el.letter == 'i' => {
+                    b.error(DiagCode::Syntax, "Unknown parameter", a.span);
+                }
                 "trigger" => {
                     if let ArgKind::Expr(ea) = &value.kind
                         && let Some(x) = ea

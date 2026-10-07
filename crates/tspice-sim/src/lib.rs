@@ -31,6 +31,7 @@ pub mod netparams;
 pub mod output;
 pub mod state;
 pub mod topology;
+pub mod wav;
 pub mod waveform;
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]

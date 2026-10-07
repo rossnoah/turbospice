@@ -10,6 +10,7 @@ use crate::ctx::{
     AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, States, TruncCtx,
     UnknownAlloc, dev_display,
 };
+use crate::expr::{CompiledExpr, DepRef};
 use crate::waveform::Waveform;
 
 fn ac_phasor(e: &Element) -> Complex64 {
@@ -23,6 +24,17 @@ fn ac_phasor(e: &Element) -> Complex64 {
 }
 
 fn waveform_of(e: &Element) -> Result<Waveform, SimError> {
+    if let Some(path) = e.extra.iter().find_map(|x| x.strip_prefix("wavefile=")) {
+        let chan = param(e, &["chan"]).unwrap_or(0.0).max(0.0) as usize;
+        let bytes = std::fs::read(path)
+            .map_err(|_| SimError::Setup(format!("{}: Could not open wavefile.", e.name)))?;
+        let (rate, samples) = crate::wav::read_channel(&bytes, chan)
+            .map_err(|m| SimError::Setup(format!("{}: {path}: {m}", e.name)))?;
+        return Ok(Waveform::Wave {
+            dt: 1.0 / rate,
+            samples: std::sync::Arc::new(samples),
+        });
+    }
     let spec = match &e.source {
         Some(s) => s.clone(),
         None => SourceSpec::Dc(param(e, &["dc", "value", "v", "i"]).unwrap_or(0.0)),
@@ -45,6 +57,35 @@ struct VSource {
     hkcl: [usize; 4],
     hbb: usize,
     hab: [usize; 4],
+    trig: Option<Trigger>,
+}
+
+/// `Trigger=` (elements.md §20.9; oracle, answers.md "Source Trigger="):
+/// evaluated at every accepted time point; a false->true transition at
+/// the accepted time `t0` restarts the waveform as `w(t - t0)` from the
+/// next point on; while false the source holds `w(0)`.
+#[derive(Debug, Clone)]
+struct Trigger {
+    src: tspice_expr::Expr,
+    expr: Option<crate::expr::CompiledExpr>,
+    deps: Vec<usize>,
+    vals: Vec<f64>,
+    on: bool,
+    t0: f64,
+}
+
+impl Trigger {
+    fn eval(&mut self, x: &[f64], time: f64) -> bool {
+        let Some(c) = &self.expr else { return false };
+        for (v, &d) in self.vals.iter_mut().zip(&self.deps) {
+            *v = x[d];
+        }
+        let env = crate::expr::EvalEnv {
+            time,
+            ..Default::default()
+        };
+        c.eval_value(&self.vals, &env) > 0.5
+    }
 }
 
 #[derive(Debug, Default)]
@@ -68,15 +109,31 @@ impl VSourceGroup {
             hkcl: [0; 4],
             hbb: 0,
             hab: [0; 4],
+            trig: e.exprs.get("trigger").map(|x| Trigger {
+                src: x.clone(),
+                expr: None,
+                deps: Vec::new(),
+                vals: Vec::new(),
+                on: false,
+                t0: 0.0,
+            }),
         });
         Ok(())
     }
 }
 
 impl VSource {
+    /// Local waveform time (trigger offset), `None` while not triggered.
+    fn local(&self, t: f64) -> Option<f64> {
+        match &self.trig {
+            Some(tr) if !tr.on => None,
+            Some(tr) => Some(t - tr.t0),
+            None => Some(t),
+        }
+    }
     fn value(&self, c: &LoadCtx) -> f64 {
         let v = if c.is_tran() {
-            self.wave.value(c.time)
+            self.wave.value(self.local(c.time).unwrap_or(0.0))
         } else {
             self.dc_override.unwrap_or_else(|| self.wave.dc_value())
         };
@@ -112,11 +169,51 @@ impl DeviceGroup for VSourceGroup {
             if d.cpar != 0.0 {
                 d.hab = m.conductance(d.a, d.b);
             }
+            if let Some(tr) = &mut d.trig {
+                let mut deps: Vec<usize> = Vec::new();
+                let mut resolve = |r: &DepRef| -> Option<u32> {
+                    let u = match r {
+                        DepRef::Node(n) => m.node_of(n)?,
+                        DepRef::Current(f, dev) if f.eq_ignore_ascii_case("i") => {
+                            m.branch_of(dev)?
+                        }
+                        _ => return None,
+                    };
+                    let k = deps.iter().position(|&x| x == u).unwrap_or_else(|| {
+                        deps.push(u);
+                        deps.len() - 1
+                    });
+                    Some(k as u32)
+                };
+                let c = CompiledExpr::compile(&tr.src, &mut resolve)
+                    .map_err(|e| SimError::Setup(format!("{}: trigger: {e}", d.name)))?;
+                tr.expr = Some(c);
+                tr.vals = vec![0.0; deps.len()];
+                tr.deps = deps;
+            }
         }
         Ok(())
     }
+    fn accept(&mut self, x: &[f64], _st: &States, time: f64) {
+        for d in &mut self.devs {
+            if let Some(tr) = &mut d.trig {
+                let on = tr.eval(x, time);
+                if on && !tr.on {
+                    tr.t0 = time;
+                }
+                tr.on = on;
+            }
+        }
+    }
     fn load(&mut self, c: &mut LoadCtx) {
-        for d in &self.devs {
+        for d in &mut self.devs {
+            if !c.is_tran()
+                && let Some(tr) = &mut d.trig
+            {
+                // state at the operating point (time 0)
+                tr.on = tr.eval(c.x, 0.0);
+                tr.t0 = 0.0;
+            }
             c.add(d.hkcl[0], 1.0);
             c.add(d.hkcl[1], -1.0);
             c.add(d.hkcl[2], 1.0);
@@ -181,14 +278,20 @@ impl DeviceGroup for VSourceGroup {
         self.devs
             .iter()
             .filter(|d| !d.wave.soft_corners())
-            .map(|d| d.wave.next_breakpoint(t))
+            .map(|d| match d.local(t) {
+                Some(l) => d.wave.next_breakpoint(l) + (t - l),
+                None => f64::INFINITY,
+            })
             .fold(f64::INFINITY, f64::min)
     }
     fn next_corner(&self, t: f64) -> f64 {
         self.devs
             .iter()
             .filter(|d| d.wave.soft_corners())
-            .map(|d| d.wave.next_breakpoint(t))
+            .map(|d| match d.local(t) {
+                Some(l) => d.wave.next_breakpoint(l) + (t - l),
+                None => f64::INFINITY,
+            })
             .fold(f64::INFINITY, f64::min)
     }
     fn time_hints(&self) -> (f64, f64) {
@@ -252,6 +355,26 @@ struct ISource {
     ac: Complex64,
     /// Last value (for output).
     last: f64,
+    /// `load` flag: dissipative source (see [`load_curve`]).
+    load: bool,
+    hab: [usize; 4],
+    /// Small-signal conductance at the operating point (`load`).
+    gload: f64,
+}
+
+/// `load` flag characteristic (oracle, answers.md "Current source load"):
+/// `I = max(I0, 0)·f(V)`, V = V(n+,n-), with f = 1 above 0.5 V,
+/// `1-(1-2V)²` between 0 and 0.5 V and `4V` below 0 (an Ohmic
+/// `0.25/I0` Ω). Returns (f, df/dV).
+fn load_curve(v: f64) -> (f64, f64) {
+    if v >= 0.5 {
+        (1.0, 0.0)
+    } else if v >= 0.0 {
+        let u = 1.0 - 2.0 * v;
+        (1.0 - u * u, 4.0 * u)
+    } else {
+        (4.0 * v, 4.0)
+    }
 }
 
 #[derive(Debug, Default)]
@@ -269,6 +392,9 @@ impl ISourceGroup {
             dc_override: None,
             ac: ac_phasor(e),
             last: 0.0,
+            load: super::has_flag(e, "load"),
+            hab: [0; 4],
+            gload: 0.0,
         });
         Ok(())
     }
@@ -281,7 +407,12 @@ impl DeviceGroup for ISourceGroup {
     fn len(&self) -> usize {
         self.devs.len()
     }
-    fn alloc_matrix(&mut self, _m: &mut MatrixAlloc) -> Result<(), SimError> {
+    fn alloc_matrix(&mut self, m: &mut MatrixAlloc) -> Result<(), SimError> {
+        for d in &mut self.devs {
+            if d.load {
+                d.hab = m.conductance(d.a, d.b);
+            }
+        }
         Ok(())
     }
     fn load(&mut self, c: &mut LoadCtx) {
@@ -291,12 +422,29 @@ impl DeviceGroup for ISourceGroup {
             } else {
                 d.dc_override.unwrap_or_else(|| d.wave.dc_value())
             };
+            if d.load {
+                let i0 = (v * c.src_factor).max(0.0);
+                let vab = c.x[d.a] - c.x[d.b];
+                let (f, df) = load_curve(vab);
+                let i = i0 * f;
+                let g = i0 * df;
+                d.last = i;
+                if !c.is_tran() {
+                    d.gload = g;
+                }
+                c.stamp_g(&d.hab, g);
+                c.stamp_i(d.a, d.b, i - g * vab);
+                continue;
+            }
             d.last = if c.is_tran() { v * c.src_factor } else { v };
             c.stamp_i(d.a, d.b, v * c.src_factor);
         }
     }
     fn load_ac(&mut self, c: &mut AcCtx) {
         for d in &self.devs {
+            if d.load && d.gload != 0.0 {
+                c.stamp_g(&d.hab, d.gload);
+            }
             c.rhs[d.a] -= d.ac;
             c.rhs[d.b] += d.ac;
         }
