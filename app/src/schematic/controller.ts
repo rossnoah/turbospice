@@ -6,22 +6,39 @@
 import { basename, bridge, dirname } from "../bridge";
 import type { FileFilter } from "../bridge/types";
 import type { Context } from "../commands/registry";
-import { emptySchematic, getAttr, type DataFlag, type Point, type Schematic, type SymbolDef, type SymbolInstance, type TextItem } from "../model/schematic";
+import { emptySchematic, getAttr, newId, setAttr, type DataFlag, type Point, type Schematic, type SymbolDef, type SymbolInstance, type TextItem } from "../model/schematic";
 import { dataflagText, opHoverText, type OpValues } from "./opData";
 import { probeTargetAt } from "./probe";
 import { addRecentPart, libArgs, settings } from "../settings/settings";
 import { themeChanged } from "../styles/theme";
 import { notify } from "../ui/toast";
-import { Emitter } from "../util/store";
+import { Emitter, Store } from "../util/store";
 import { openSchematic, saveSchematic, schematicNets, type NetMap, type RunDiagnostic } from "../bridge/engine";
 import { DocController, type DocKind } from "../workspace/types";
-import { Editor, type EditorHost } from "./editor";
-import { FIT_AUTO_CAP, FIT_OVERLAY_BOTTOM, fitScale, rectIsEmpty, toWorld, type Rect } from "./geometry";
+import { Editor, type EditorHost, type PointerInput } from "./editor";
+import {
+  distToSegment,
+  FIT_AUTO_CAP,
+  FIT_OVERLAY_BOTTOM,
+  fitScale,
+  rectIsEmpty,
+  rectUnion,
+  snapPoint,
+  toWorld,
+  type Rect,
+} from "./geometry";
 import { sceneStyleVersion } from "./renderSettings";
 import { History } from "./history";
 import { viewPrefs } from "./prefs";
 import type { ViewTransform } from "./render";
-import { buildScene, type Scene } from "./scene";
+import { attrName, attrValue, buildScene, type Scene } from "./scene";
+import { describeHit, type Hit } from "./hit";
+import { netItems } from "./connectivity";
+import { deleteItems, selectionOf } from "./ops";
+import { clipboardFragment, copySelection, fragmentSize, setClipboard } from "./clipboard";
+import { contextMenuFor } from "./contextMenus";
+import { openContextMenu, type ContextItem } from "../ui/contextMenu";
+import { findMatches, type FindMatch } from "./findBar";
 import { SymbolLibrary } from "./symbols";
 import type { Problem } from "./diagnostics";
 import { LiveDiagnostics, toggleProblemsPanel } from "./liveDiagnostics";
@@ -77,6 +94,26 @@ export interface ProbeSink {
   active(): boolean;
   /** Plot expressions; returns error messages for the ones that failed. */
   add(exprs: string[]): string[];
+  /** Plot only these expressions (clear the plot first). Falls back to `add`. */
+  replace?(exprs: string[]): string[];
+}
+
+/** Attribute text being edited in place on the canvas (P2-20). */
+export interface InlineEdit {
+  symId: string;
+  attrId: number;
+  /** Attribute name (`Value`, `InstName`…). */
+  key: string;
+  value: string;
+  /** World box of the text being edited. */
+  box: Rect;
+}
+
+/** The schematic find bar (P1-15). */
+export interface FindState {
+  query: string;
+  matches: FindMatch[];
+  index: number;
 }
 
 export class SchematicController extends DocController implements EditorHost {
@@ -103,10 +140,14 @@ export class SchematicController extends DocController implements EditorHost {
   /** Re-fit when symbols finish loading until the user moves the view. */
   private autoFit = true;
   canvas: HTMLCanvasElement | null = null;
+  /** In-place attribute editor (null when closed). */
+  readonly inlineEdit = new Store<InlineEdit | null>(null);
+  /** Find bar state (null when closed). */
+  readonly find = new Store<FindState | null>(null);
 
   constructor(path: string | null, sch: Schematic) {
     super(path);
-    this.history = new History(sch);
+    this.history = new History(sch, viewPrefs.get().undoDepth);
     draftSeq += path ? 0 : 1;
     this.draftName = `Draft${draftSeq}.asc`;
     this.symbols = new SymbolLibrary(() => (this.path ? dirname(this.path) : null));
@@ -118,7 +159,10 @@ export class SchematicController extends DocController implements EditorHost {
         this.repaint();
       }),
       themeChanged.subscribe(() => this.repaint()),
-      viewPrefs.subscribe(() => this.repaint()),
+      viewPrefs.subscribe(() => {
+        this.history.setLimit(viewPrefs.get().undoDepth);
+        this.repaint();
+      }),
     );
     let paths = settings.get().symbolPaths;
     let lib = settings.get().ltspiceLib;
@@ -197,7 +241,12 @@ export class SchematicController extends DocController implements EditorHost {
     const hint = this.diagnostics.hoverText() || this.opHover;
     if (hint) return hint;
     const c = this.editor.cursorPoint();
-    return c ? `${this.editor.modeLabel()}   x ${c.x}  y ${c.y}` : this.editor.modeLabel();
+    // What a click would act on, so the status bar confirms the hover highlight.
+    const h = this.editor.hoverHit();
+    const target = h ? ` · ${describeHit(this.scene(), h)}` : "";
+    const ref = this.editor.probeReference();
+    const label = `${this.editor.modeLabel()}${target}${ref ? ` · reference ${ref}` : ""}`;
+    return c ? `${label}   x ${c.x}  y ${c.y}` : label;
   }
 
   focus(): void {
@@ -227,8 +276,11 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   undo(): void {
-    if (this.editor.hasFloat()) this.editor.escape();
+    // Undo while placing undoes the last drop and keeps placing (P2-18).
+    const placing = this.editor.modeKind === "place";
+    if (this.editor.hasFloat() && !placing) this.editor.escape();
     if (this.history.undo()) {
+      if (placing) this.editor.resumePlace();
       this.changed.emit();
       this.repaint();
     }
@@ -267,6 +319,10 @@ export class SchematicController extends DocController implements EditorHost {
     if (!def) return [];
     return def.pins.map((p) => toWorld(inst, inst.orient, p.x, p.y));
   };
+
+  symbolDef(name: string): SymbolDef | null | undefined {
+    return this.symbols.get(name);
+  }
 
   loadSymbol(name: string): Promise<SymbolDef | null> {
     return this.symbols.load(name);
@@ -405,13 +461,243 @@ export class SchematicController extends DocController implements EditorHost {
     this.editor.startPlaceDataFlag("");
   }
 
-  probe(expr: string): void {
+  probe(expr: string, replace = false): void {
     if (this.instance) {
-      this.instance.parent.probe(expr);
+      this.instance.parent.probe(expr, replace);
       return;
     }
-    const errors = this.probeSink?.add([expr]) ?? [];
+    const sink = this.probeSink;
+    const errors = (replace && sink?.replace ? sink.replace([expr]) : sink?.add([expr])) ?? [];
     for (const e of errors) notify(`Can't plot ${e}`, "warn");
+  }
+
+  // ------------------------------------------------------------ right-click (P0-04)
+
+  /**
+   * Right-click: in a tool mode it steps out (LTspice). In the default mode a
+   * part, text or label opens its editor (LTspice behaviour, the default
+   * setting) and anything else, or everything with the "menu" setting or
+   * Shift held, shows a context menu.
+   */
+  contextMenuAt(e: PointerInput, client: Point, forceMenu = false): void {
+    const ed = this.editor;
+    if (ed.modeKind !== "none") {
+      ed.escape();
+      return;
+    }
+    const hit = ed.hitAt(e.world);
+    const ltspice = viewPrefs.get().rightClickPart === "ltspice" && !forceMenu;
+    const items = this.contextMenuItems(hit, snapPoint(e.world));
+    if (hit && (ltspice || !items) && (hit.kind === "symbol" || hit.kind === "text" || hit.kind === "flag")) {
+      if (hit.kind === "symbol") this.editSymbol(hit.id, e.primary, hit.part === "attr" ? hit.attrId : undefined);
+      else if (hit.kind === "text") this.editText(hit.id);
+      else this.editFlag(hit.id);
+      return;
+    }
+    if (!items) return;
+    if (hit && !ed.selectedIds().has(hit.id)) ed.select(hit);
+    openContextMenu(client, items, { context: this.context, label: "Schematic" });
+  }
+
+  /**
+   * Items for a right-click on `hit` (null = empty space) at world point `at`.
+   * Returns null when this editor has no menu there (the symbol editor
+   * overrides this hook).
+   */
+  contextMenuItems(hit: Hit | null, at: Point): ContextItem[] | null {
+    if (this.kind !== "schematic") return null;
+    return contextMenuFor(this, hit, at);
+  }
+
+  /** Highlight Net: the net of wire or flag `id`, until Escape. */
+  highlightNet(id: string): void {
+    const n = netItems(this.schematic, [id]);
+    this.editor.highlightNet([...n.wires, ...n.flags]);
+  }
+
+  /** Label Net from a wire: the label dialog, pre-filled with the net's existing label. */
+  async labelNetOf(id: string): Promise<void> {
+    const n = netItems(this.schematic, [id]);
+    const named = this.schematic.flags.find((f) => n.flags.has(f.id) && f.name !== "0");
+    await this.placeNetLabel(named?.name);
+  }
+
+  /** Drop an `.op` data label on wire `id` at the grid point nearest `at`. */
+  placeOpLabelAt(id: string, at: Point): void {
+    const w = this.schematic.wires.find((x) => x.id === id);
+    if (!w) return;
+    let p = snapPoint(at);
+    if (distToSegment(p, w.x1, w.y1, w.x2, w.y2) > 0.5) p = { x: w.x1, y: w.y1 };
+    this.commit({ ...this.schematic, dataflags: [...this.schematic.dataflags, { id: newId("d"), x: p.x, y: p.y, expr: "" }] });
+  }
+
+  /** Delete one item (one undo step). */
+  deleteItem(id: string): void {
+    this.commit(deleteItems(this.schematic, selectionOf(id)));
+  }
+
+  /** Put world point `p` at the centre of the view. */
+  recenterAt(p: Point): void {
+    this.autoFit = false;
+    this.view = { ...this.view, ox: this.viewport.w / 2 - p.x * this.view.scale, oy: this.viewport.h / 2 - p.y * this.view.scale };
+    this.repaint();
+  }
+
+  /** View > Recenter: the cursor (or the drawing's centre) to the middle of the view. */
+  recenter(): void {
+    const c = this.editor.cursorPoint();
+    if (c) {
+      this.recenterAt(c);
+      return;
+    }
+    const b = this.scene().bounds;
+    if (!rectIsEmpty(b)) this.recenterAt({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 });
+  }
+
+  // ------------------------------------------------------------ clipboard (P0-06)
+
+  /** Copy the selection to the app and OS clipboards; false with nothing selected. */
+  copy(): boolean {
+    const ids = this.editor.selectedIds();
+    if (!ids.size) return false;
+    const f = copySelection(this.schematic, { ids, wireEnds: new Map() });
+    if (!fragmentSize(f)) return false;
+    setClipboard(f);
+    return true;
+  }
+
+  /** Copy, then delete the selection (one undo step). */
+  cut(): boolean {
+    if (!this.copy()) return false;
+    return this.editor.deleteSelection();
+  }
+
+  /** Float the clipboard on the cursor (or at `at`); a click drops it. */
+  paste(at?: Point, osText?: string | null): boolean {
+    const f = clipboardFragment(osText);
+    if (!f) {
+      notify("Nothing to paste: copy or duplicate something in a schematic first.", "info", 1800);
+      return false;
+    }
+    this.focus();
+    this.editor.startPaste(f);
+    if (at) this.editor.pointerMove({ world: at, screen: { x: 0, y: 0 }, button: 0, primary: false, shift: false, alt: false });
+    return true;
+  }
+
+  /** Duplicate (Ctrl+C in LTspice): copies too, then floats the copy, or enters Duplicate mode. */
+  duplicate(): void {
+    if (this.editor.hasSelection()) {
+      this.copy();
+      this.editor.floatSelection("duplicate");
+    } else this.editor.startDuplicate();
+  }
+
+  // ------------------------------------------------------------ in-place attribute edit (P2-20)
+
+  inlineEditAttr(symId: string, attrId: number): void {
+    const inst = this.schematic.symbols.find((s) => s.id === symId);
+    const key = attrName(attrId);
+    if (!inst || !key) {
+      this.editSymbol(symId, false, attrId);
+      return;
+    }
+    const g = this.scene().symbolById.get(symId);
+    const t = g?.texts.find((x) => x.attrId === attrId);
+    if (!t) return;
+    this.inlineEdit.set({ symId, attrId, key, value: attrValue(inst, this.symbols.get(inst.name), attrId) ?? "", box: t.box });
+  }
+
+  /** Enter: write the edited value (one undo step). */
+  commitInlineEdit(value: string): void {
+    const ed = this.inlineEdit.get();
+    this.inlineEdit.set(null);
+    this.focus();
+    if (!ed) return;
+    const sch = this.schematic;
+    const inst = sch.symbols.find((s) => s.id === ed.symId);
+    if (!inst || value === ed.value) return;
+    this.commit({ ...sch, symbols: sch.symbols.map((s) => (s.id === ed.symId ? { ...s, attrs: setAttr(s.attrs, ed.key, value) } : s)) });
+  }
+
+  /** Esc: leave the text as it was. */
+  cancelInlineEdit(): void {
+    this.inlineEdit.set(null);
+    this.focus();
+  }
+
+  // ------------------------------------------------------------ attribute windows (P1-12)
+
+  /** Attribute Window…: pick an attribute of the selected part and place its text. */
+  async placeAttributeWindow(): Promise<void> {
+    const sel = this.editor.selection();
+    const inst = sel?.kind === "symbol" ? this.schematic.symbols.find((s) => s.id === sel.id) : undefined;
+    if (!inst) {
+      notify("Select a component first, then choose Attribute Window…", "info", 2000);
+      return;
+    }
+    const attrId = await dialogs.attributeWindowDialog(inst, this.symbols.get(inst.name));
+    this.focus();
+    if (attrId === null) return;
+    this.editor.startMoveWindow(inst.id, attrId, true);
+  }
+
+  // ------------------------------------------------------------ find (P1-15)
+
+  openFind(): void {
+    const cur = this.find.get();
+    this.find.set(cur ?? { query: "", matches: [], index: -1 });
+  }
+
+  closeFind(): void {
+    this.find.set(null);
+    this.focus();
+  }
+
+  /** Search names, values, labels and text; zooms to the first match. */
+  setFindQuery(query: string): void {
+    const matches = findMatches(this.schematic, query, (n) => this.symbols.get(n));
+    this.find.set({ query, matches, index: matches.length ? 0 : -1 });
+    if (matches.length) this.showMatch(matches[0]);
+  }
+
+  /** Enter / Shift+Enter: next or previous match. */
+  findStep(dir: 1 | -1): void {
+    const f = this.find.get();
+    if (!f || !f.matches.length) return;
+    const index = (f.index + dir + f.matches.length) % f.matches.length;
+    this.find.set({ ...f, index });
+    this.showMatch(f.matches[index]);
+  }
+
+  private showMatch(m: FindMatch): void {
+    this.editor.selectIds([m.id]);
+    this.zoomToItem(m.id);
+  }
+
+  /** Zoom so item `id` fills a comfortable part of the view. */
+  zoomToItem(id: string): void {
+    const sc = this.scene();
+    let r: Rect | null = null;
+    const g = sc.symbolById.get(id);
+    if (g) {
+      r = { ...g.body };
+      for (const t of g.texts) if (t.role === "inst" || t.role === "value") r = rectUnion(r, t.box);
+    }
+    const f = sc.flags.find((x) => x.flag.id === id);
+    if (f) r = { ...f.box };
+    const t = sc.texts.find((x) => x.item.id === id);
+    if (t) r = { ...t.placed.box };
+    const w = sc.sch.wires.find((x) => x.id === id);
+    if (w) r = { x0: Math.min(w.x1, w.x2), y0: Math.min(w.y1, w.y2), x1: Math.max(w.x1, w.x2), y1: Math.max(w.y1, w.y2) };
+    if (!r) return;
+    // Show the match with some context around it, not filling the screen.
+    const pad = 160;
+    this.zoomToRect({ x0: r.x0 - pad, y0: r.y0 - pad, x1: r.x1 + pad, y1: r.y1 + pad });
+    this.view = { ...this.view, scale: Math.min(this.view.scale, 2.5) };
+    const cx = (r.x0 + r.x1) / 2;
+    const cy = (r.y0 + r.y1) / 2;
+    this.recenterAt({ x: cx, y: cy });
   }
 
   // ------------------------------------------------------------ view
@@ -618,18 +904,19 @@ export class SchematicController extends DocController implements EditorHost {
     if (!found) notify(`Symbol "${name}" was not found; placing a placeholder.`, "warn");
   }
 
-  async placeNetLabel(): Promise<void> {
-    const r = await dialogs.netLabelDialog();
+  async placeNetLabel(name = ""): Promise<void> {
+    const r = await dialogs.netLabelDialog({ name, kind: "label" });
     this.focus();
     if (!r) return;
     if (r.kind === "ground") this.editor.startPlaceFlag("0");
+    else if (r.kind === "com") this.editor.startPlaceFlag("COM");
     else this.editor.startPlaceFlag(r.name, r.kind === "label" ? undefined : r.kind);
   }
 
   async placeText(kind: TextItem["kind"]): Promise<void> {
-    const r = await dialogs.textDialog(kind === "directive" ? "SPICE directive" : "Comment", { text: "", kind }, false, this.textAssist());
+    const r = await dialogs.textDialog(kind === "directive" ? "SPICE directive" : "Comment", { text: "", kind, size: 2, just: "Left" }, true, this.textAssist());
     this.focus();
-    if (r && r.text.trim()) this.editor.startPlaceText(r.text, r.kind);
+    if (r && r.text.trim()) this.editor.startPlaceText(r.text, r.kind, r.size ?? 2, r.just ?? "Left");
   }
 
   async placeComponent(): Promise<void> {

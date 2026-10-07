@@ -899,3 +899,26 @@ Answered from the real LTspice 26.1.1 window capture of the 100 W schematic (loc
 | Attachments from several directions, or none | Points down. |
 
 COM uses the same rule (a short lead ending in an open V arrowhead, pointing away from the attachment). turbo-spice: `groundDirection` in `app/src/schematic/scene.ts`.
+## Rotation WINDOW overrides (P0-08, edit workstream)
+
+Observed in LTspice-saved schematics (the example corpus shipped with LTspice 26, 8629 `.asc` files; counting the most common `WINDOW` set per symbol and orientation; no files copied). The GUI rotation itself can't be driven headless, so this is the saved-file evidence. Lines are `WINDOW id x y just size`, after `SYMBOL <name> x y <orient>`.
+
+| Symbol | R90 / M90 | R270 / M270 | R180 / M180 | R0 / M0 |
+|---|---|---|---|---|
+| res (4874/4928 at R90) | `0 0 56 VBottom 2`, `3 32 56 VTop 2` | `0 32 56 VTop 2`, `3 0 56 VBottom 2` | `0 36 76 Left 2`, `3 36 40 Left 2` | none |
+| cap | `0 0 32 VBottom 2`, `3 32 32 VTop 2` | `0 32 32 VTop 2`, `3 0 32 VBottom 2` | `0 24 56 Left 2`, `3 24 8 Left 2` | none |
+| ind | `0 5 56 VBottom 2`, `3 32 56 VTop 2` | `0 32 56 VTop 2`, `3 5 56 VBottom 2` | `0 36 80 Left 2`, `3 36 40 Left 2` | none |
+| diode | `0 0 32 VBottom 2`, `3 32 32 VTop 2` | `0 32 32 VTop 2`, `3 0 32 VBottom 2` | `0 24 64 Left 2`, `3 24 0 Left 2` | none |
+| voltage | `0 -32 56 VBottom 2`, `3 32 56 VTop 2` | `0 32 56 VTop 2`, `3 -32 56 VBottom 2` | `0 24 96 Left 2`, `3 24 16 Left 2` | none |
+| current | `0 -32 40 VBottom 2`, `3 32 40 VTop 2` | `0 32 40 VTop 2`, `3 -32 40 VBottom 2` | `0 24 80 Left 2`, `3 24 0 Left 2` | none |
+| npn, nmos | no consistent set (every rotated instance carries windows, but they vary: users move them) | | | none |
+
+Rule: at quarter turns the name goes above and the value below the body, horizontal, at the body's extent across the pin axis and the pin midpoint; at half turns the two default windows trade their y; R0 and M0 keep the symbol defaults. Hidden `123`/`39` windows written by the source editor follow 0 and 3. turbo-spice (`app/src/schematic/windowOverrides.ts`) writes this table for the standard parts, derives the same rule for other in-line two-pin parts, and uses a generic "horizontal text right of the body" fallback for transistors and anything else. It rewrites the windows only while they still equal what it would have written for the old orientation, so hand-placed text is never moved.
+
+## Wire current sign (P1-17, edit workstream)
+
+Convention, not oracle-verified (LTspice's Alt+click on a wire can't be driven headless): the current of a wire is built from Kirchhoff's current law as the sum of the currents flowing into the part terminals beyond the wire (`I(R1)` into pin 1 of a two-terminal part, `-I(R1)` into pin 2, `Ic(Q1)`/`Ix(U1:OUT)` for others). The arrow on the canvas points left to right (or top to bottom) and positive current flows that way. When the net loops around the wire, or labels carry current out of sight on both sides, no expression is offered.
+
+## Wire merging and pin shorts (P2-16, P2-19, edit workstream)
+
+Behaviour from the LTspice help ("the wire will automatically be cut such that the resistor is now in series", Drafting Options "Allow direct component pin shorts"); not checked against a saved GUI edit. turbo-spice splits wires at the pins of a part placed or moved onto them and drops the piece shorting two pins of that part (kept when pin shorts are allowed), drops zero-length wires and exact duplicates, and merges collinear wires that overlap along a length. Wires that only touch end to end are not merged, so T-junction splits stay.

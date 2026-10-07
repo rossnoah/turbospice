@@ -6,8 +6,79 @@
  * (T-junction). A junction dot is drawn where three or more conductors meet:
  * each wire end and each pin counts once, a wire passing through counts twice.
  */
-import type { Point, Wire } from "../model/schematic";
+import type { Flag, Point, Schematic, Wire } from "../model/schematic";
 import { onSegmentInterior, pointKey } from "./geometry";
+
+/**
+ * The wires and flags of one net (Highlight Net, Delete Net), found by
+ * walking wires through shared points and T-junctions, and across net labels
+ * with the same name. Device pins don't conduct, so the walk stops at parts.
+ * Starts from wire or flag ids.
+ */
+export function netItems(sch: Pick<Schematic, "wires" | "flags">, start: Iterable<string>): { wires: Set<string>; flags: Set<string> } {
+  const wires = new Set<string>();
+  const flags = new Set<string>();
+  const byId = new Map(sch.wires.map((w) => [w.id, w]));
+  const flagById = new Map(sch.flags.map((f) => [f.id, f]));
+  const ends = new Map<string, Wire[]>();
+  for (const w of sch.wires) {
+    for (const k of [pointKey(w.x1, w.y1), pointKey(w.x2, w.y2)]) {
+      const l = ends.get(k);
+      if (l) l.push(w);
+      else ends.set(k, [w]);
+    }
+  }
+  const endPts = [...ends].map(([k, list]) => {
+    const [x, y] = k.split(",").map(Number);
+    return { x, y, list };
+  });
+  const flagsAt = new Map<string, Flag[]>();
+  const flagsNamed = new Map<string, Flag[]>();
+  for (const f of sch.flags) {
+    const k = pointKey(f.x, f.y);
+    flagsAt.set(k, [...(flagsAt.get(k) ?? []), f]);
+    const n = f.name.toLowerCase();
+    flagsNamed.set(n, [...(flagsNamed.get(n) ?? []), f]);
+  }
+  const index = new WireIndex(sch.wires);
+  const seenPts = new Set<string>();
+  const queue: Point[] = [];
+  const visitPoint = (p: Point) => {
+    const k = pointKey(p.x, p.y);
+    if (seenPts.has(k)) return;
+    seenPts.add(k);
+    queue.push(p);
+  };
+  const addWire = (w: Wire) => {
+    if (wires.has(w.id)) return;
+    wires.add(w.id);
+    visitPoint({ x: w.x1, y: w.y1 });
+    visitPoint({ x: w.x2, y: w.y2 });
+    // Points on this wire's interior (T-junction ends and flags) belong to it too.
+    for (const { x, y, list } of endPts) if (onSegmentInterior(x, y, w.x1, w.y1, w.x2, w.y2)) for (const o of list) addWire(o);
+    for (const f of sch.flags) if (onSegmentInterior(f.x, f.y, w.x1, w.y1, w.x2, w.y2)) addFlag(f);
+  };
+  const addFlag = (f: Flag) => {
+    if (flags.has(f.id)) return;
+    flags.add(f.id);
+    visitPoint(f);
+    for (const g of flagsNamed.get(f.name.toLowerCase()) ?? []) addFlag(g);
+  };
+  for (const id of start) {
+    const w = byId.get(id);
+    if (w) addWire(w);
+    const f = flagById.get(id);
+    if (f) addFlag(f);
+  }
+  while (queue.length) {
+    const p = queue.pop()!;
+    const k = pointKey(p.x, p.y);
+    for (const w of ends.get(k) ?? []) addWire(w);
+    for (const w of index.throughInterior(p.x, p.y)) addWire(w);
+    for (const f of flagsAt.get(k) ?? []) addFlag(f);
+  }
+  return { wires, flags };
+}
 
 /** Bucketed wire index for "which wires pass through this point" queries. */
 export class WireIndex {

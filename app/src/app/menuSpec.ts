@@ -49,7 +49,7 @@ const simulateMenu = (extra: MenuItemSpec[] = []): MenuSpec => ({
   items: [c("sim.run", "Run"), c("sim.stop", "Stop"), ...extra, sep, c("sim.settings")],
 });
 
-const toolsMenu: MenuSpec = { label: "Tools", items: [c("app.settings"), c("app.keymap"), c("view.toggleTheme", "Toggle Color Theme")] };
+const toolsMenu: MenuSpec = { label: "Tools", items: [c("app.settings"), c("sch.draftingOptions", "Drafting Options…"), c("app.keymap"), c("view.toggleTheme", "Toggle Color Theme")] };
 
 const windowMenu: MenuSpec = {
   label: "Window",
@@ -103,9 +103,13 @@ export function menuFor(ctx: Context | null): MenuSpec[] {
             c("sch.move", "Move"),
             c("sch.drag", "Stretch"),
             sep,
-            { native: "cut" },
-            { native: "copy" },
-            { native: "paste" },
+            c("sch.cut", "Cut"),
+            c("sch.copy", "Copy"),
+            c("sch.paste", "Paste"),
+            c("sch.selectAll", "Select All"),
+            c("sch.editSelection", "Edit Properties…"),
+            c("sch.attrWindow", "Attribute Window…"),
+            c("edit.find", "Find…"),
             {
               submenu: "Draw",
               items: [c("sch.drawLine", "Line"), c("sch.drawRect", "Rectangle"), c("sch.drawCircle", "Ellipse"), c("sch.drawArc", "Arc")],
@@ -126,6 +130,7 @@ export function menuFor(ctx: Context | null): MenuSpec[] {
             c("sch.zoomArea", "Zoom Area"),
             c("sch.zoomBack", "Zoom Back"),
             c("sch.zoomFit", "Zoom to Fit"),
+            c("sch.recenter", "Recenter"),
             sep,
             c("sch.grid", "Show Grid"),
             c("sch.unconnPins", "Mark Unconnected Pins"),

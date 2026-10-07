@@ -262,6 +262,12 @@ export function connectProbes(src: DocController, wave: WaveformController): voi
   src.setProbeSink({
     active: () => workspace.docs.get(wave.id) === wave && !wave.isOp(),
     add: (exprs) => wave.addTraces(exprs),
+    // Probing the same target twice: plot it alone in the active pane (P1-17).
+    replace: (exprs) => {
+      const pane = wave.state.panes.find((p) => p.id === wave.state.activePane);
+      for (const t of pane?.traces ?? []) wave.removeTrace(t.id);
+      return wave.addTraces(exprs);
+    },
   });
 }
 

@@ -485,7 +485,7 @@ describe("ground and COM orientation (P0-09)", () => {
     expect(c.dir).toEqual({ x: -1, y: 0 });
     expect(c.box.x0).toBe(-COM_LEAD);
     const id = scene.sch.flags[0].id;
-    expect(hitTest(scene, { x: -COM_LEAD + 2, y: 0 }, 2)).toEqual({ kind: "flag", id });
+    expect(hitTest(scene, { x: -COM_LEAD + 2, y: 0 }, 2)).toEqual({ kind: "flag", id, part: "body" });
     expect(hitTest(scene, { x: 0, y: COM_LEAD - 2 }, 2)?.kind ?? null).not.toBe("flag");
   });
 });
