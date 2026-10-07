@@ -31,13 +31,13 @@ use serde::{Deserialize, Serialize};
 use tspice_schematic::Schematic;
 use tspice_schematic::asc::AscItem;
 use tspice_schematic::connectivity::{Connectivity, NetKind};
-use tspice_schematic::library::SymbolLibrary;
 
 pub use config::SessionConfig;
 pub use diag::{Diagnostic, Severity};
 pub use ops::{OpEffect, OpError, Operation, Pt, Target};
 pub use pipeline::{FileKind, RunControl, RunOptions, RunOutput, RunStatus, RunSummary};
 pub use results::Results;
+pub use tspice_schematic::library::SymbolLibrary;
 
 pub type DocId = u64;
 pub type JobId = u64;
@@ -756,12 +756,7 @@ impl Session {
             d.last_log = Some(out.log.clone());
             d.last_run = Some(summary.clone());
             if let Some(main) = out.main {
-                let double = summary
-                    .files
-                    .raw
-                    .as_ref()
-                    .map(|_| true)
-                    .unwrap_or(true);
+                let double = summary.precision == "double";
                 d.results = Some(Arc::new(Results::from_run(
                     summary.files.raw.clone(),
                     main,

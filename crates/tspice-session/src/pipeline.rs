@@ -161,6 +161,8 @@ pub struct RunSummary {
     /// Total points over all steps.
     pub points: usize,
     pub variables: usize,
+    /// `.raw` data precision: `double` with `.options numdgt>6` (or complex data), else `single`.
+    pub precision: String,
     pub timing: Timing,
     pub measurements: Vec<MeasValue>,
     pub diagnostics: Vec<Diagnostic>,
@@ -343,6 +345,7 @@ pub fn run(
         steps: 0,
         points: 0,
         variables: 0,
+        precision: "single".into(),
         timing: Timing::default(),
         measurements: Vec::new(),
         diagnostics: Vec::new(),
@@ -478,6 +481,9 @@ pub fn run(
         summary.steps = ds.runs.len();
         summary.points = ds.total_points();
         summary.variables = ds.variables.len();
+        if ds.is_complex() || elab.circuits[0].options.numdgt > 6 {
+            summary.precision = "double".into();
+        }
         let report = meas::measure_netlist(&net_text, ds, &[]);
         for e in &report.syntax_errors {
             summary

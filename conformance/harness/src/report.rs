@@ -168,3 +168,23 @@ pub fn write(out: &Path, reports: &[TestReport]) -> std::io::Result<()> {
     std::fs::write(out.join("summary.md"), markdown(reports))?;
     Ok(())
 }
+
+/// Write a standalone report: markdown at `path` and the JSON (summary plus
+/// every test) at `path` with a `.json` extension.
+pub fn write_report(path: &Path, reports: &[TestReport]) -> std::io::Result<()> {
+    if let Some(d) = path.parent()
+        && !d.as_os_str().is_empty()
+    {
+        std::fs::create_dir_all(d)?;
+    }
+    std::fs::write(path, markdown(reports))?;
+    let json = serde_json::json!({
+        "summary": summarize(reports),
+        "tests": reports,
+    });
+    std::fs::write(
+        path.with_extension("json"),
+        serde_json::to_string_pretty(&json).map_err(std::io::Error::other)? + "\n",
+    )?;
+    Ok(())
+}

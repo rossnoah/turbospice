@@ -687,6 +687,7 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror",
+ "tspice-session",
  "tspice-wave",
 ]
 

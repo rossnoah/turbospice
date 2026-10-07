@@ -156,3 +156,74 @@ impl Simulator for CommandSimulator {
         })
     }
 }
+
+/// Runs each circuit through `tspice-session`'s full pipeline (parse,
+/// elaborate, simulate, `.meas`, LTspice-style output files written under
+/// `work/<rel>/`). This is how `tspice run` behaves.
+pub struct SessionSimulator {
+    pub work: PathBuf,
+    pub timeout_s: f64,
+    pub config: tspice_session::SessionConfig,
+    library: tspice_session::SymbolLibrary,
+}
+
+impl SessionSimulator {
+    pub fn new(work: PathBuf) -> SessionSimulator {
+        let config = tspice_session::SessionConfig::builtin_only();
+        let library = config.symbol_library();
+        SessionSimulator {
+            work,
+            timeout_s: 60.0,
+            config,
+            library,
+        }
+    }
+}
+
+impl Simulator for SessionSimulator {
+    fn name(&self) -> String {
+        "tspice-session".into()
+    }
+    fn simulate(&self, case: &Case) -> Result<SimOutput, SimError> {
+        use tspice_session::RunStatus;
+        let dir = self.work.join(&case.rel);
+        let opts = tspice_session::RunOptions {
+            out_dir: dir.parent().map(PathBuf::from),
+            timeout_s: Some(self.timeout_s),
+            native_store: false,
+            ..Default::default()
+        };
+        let out = tspice_session::pipeline::run(
+            &case.circuit,
+            None,
+            &self.config,
+            &self.library,
+            &opts,
+            &tspice_session::RunControl::default(),
+        );
+        let msg = || {
+            out.summary.error.clone().unwrap_or_else(|| {
+                out.summary
+                    .diagnostics
+                    .iter()
+                    .find(|d| d.is_error())
+                    .map(|d| d.render())
+                    .unwrap_or_default()
+            })
+        };
+        match out.summary.status {
+            RunStatus::Ok => Ok(SimOutput {
+                main: out.main,
+                op: out.op,
+                log: Some(out.log),
+            }),
+            RunStatus::Unsupported => Err(SimError::Unsupported(msg())),
+            RunStatus::Invalid => Err(SimError::Unsupported(format!("elaboration: {}", msg()))),
+            RunStatus::Failed => Err(SimError::Failed(msg())),
+            RunStatus::Cancelled => Err(SimError::Failed(format!(
+                "timed out after {} s",
+                self.timeout_s
+            ))),
+        }
+    }
+}
