@@ -274,3 +274,16 @@ Ad-hoc oracle run (agent-feedback work, 2026-10-07). `t.cir`: `V1 a 0 1`, `R1 a 
 | `.meas` inside an included file | Honoured; it is printed first (in netlist expansion order). |
 
 turbo-spice also adds a `note` diagnostic ("N statements after .end ignored"), which LTspice doesn't print.
+
+## Hysteretic core (elements.md §12.5; oracle runs, circuit conformance/circuits/devices/ind_hysteretic.cir)
+
+- Lm and A are required; Lg defaults to 0 and N to 1. Rser follows the linear-inductor default.
+- Minor loops: after a reversal at (Ht, Bt) the trajectory is the major branch translated
+  vertically through the turning point (`Lower(H)+Bd` rising, `Upper(H)-Bd` falling) when
+  Bd <= Br (the major-loop half-width at H=0). It rejoins the initial magnetization curve
+  `Binit` where the half-width falls to Bd. With Bd > Br the branch is an affine map of the
+  Bd=Br loop through the turning point and the tip of the loop it came from, clipped by that loop.
+  Probe: Hc=16 Bs=.44 Br=.10, virgin rise to H=101 then fall to H=20: B - Upper(H) = -0.016013.
+- The operating point magnetizes a virgin core. The device saves `<name>:flux` = N*A*B.
+- With a gap the core field solves N*I = H*Lm + B(H)*Lg/mu0. In the oracle circuit (decaying 1 kHz
+  sine current, with and without a gap) V and I agree within 1.2e-3 relative max error.

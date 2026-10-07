@@ -149,6 +149,7 @@ impl Engine {
         let mut tl = TLineGroup::default();
         let mut adev = ADevGroup::default();
         let mut nll = NlIndGroup::default();
+        let mut chan = crate::devices::chan::ChanGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
                 .as_ref()
@@ -318,7 +319,9 @@ impl Engine {
                 }
                 ElementKind::Inductor => {
                     need(2)?;
-                    if e.exprs.contains_key("flux") {
+                    if e.params.contains_key("hc") {
+                        chan.add(e, p.thev_induc)?
+                    } else if e.exprs.contains_key("flux") {
                         nll.add(e, p.thev_induc)?
                     } else {
                         ind.add(e, &p)?
@@ -472,6 +475,7 @@ impl Engine {
         push!(tl);
         push!(adev);
         push!(nll);
+        push!(chan);
         push!(amm);
 
         // Phase A

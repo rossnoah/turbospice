@@ -28,6 +28,7 @@ pub mod adev;
 pub mod ammeter;
 pub mod behavioral;
 pub mod bjt;
+pub mod chan;
 pub mod controlled;
 pub mod diode;
 pub mod ichold;

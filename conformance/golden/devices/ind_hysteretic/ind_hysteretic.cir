@@ -1,0 +1,11 @@
+* Hysteretic-core inductor (Chan model): driven by a decaying sine current, with and without a gap
+* tspice: tier=tolerance nrms=0.03 signals=V(a),V(b),I(L1),I(L2)
+I1 0 a SIN(0 1 1k 0 300)
+L1 a 0 Hc=16 Bs=.44 Br=.10 A=1e-4 Lm=.05 Lg=0 N=50 Rser=0
+I2 0 b SIN(0 1 1k 0 300)
+L2 b 0 Hc=16 Bs=.44 Br=.10 A=1e-4 Lm=.05 Lg=1e-4 N=50 Rser=0
+R1 a 0 10k
+R2 b 0 10k
+.tran 0 5m 0 2u
+.options numdgt=16 plotwinsize=0
+.end
