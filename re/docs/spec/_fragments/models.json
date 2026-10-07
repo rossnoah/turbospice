@@ -1,0 +1,4856 @@
+[
+ {
+  "type": "_CARD_SYNTAX",
+  "device_letters": [],
+  "description": ".MODEL card syntax rules (not a model type)",
+  "model_card": false,
+  "levels": [],
+  "params": [],
+  "notes": [
+   ".model <modname>|<string expression> <type>[(<parameter list>)]",
+   ".model <modname> ako: <srcname> [<type>] [(<params>)]; type optional but must match source.",
+   "Parentheses optional (observed), commas allowed as separators (observed), + continuation, ; comments.",
+   "Same name with different types allowed (not recommended).",
+   "allow_ambiguous_models option: multiple definitions of an in-use model -> warning instead of error.",
+   "24.1.2: duplicate .model cards accepted if identical.",
+   "24.1.8: unknown .model parameters are silent warnings, not errors.",
+   "24.1.10: MOS model binning silently ignored if only one model.",
+   "Binning: basename.id naming, Lmin/Lmax/Wmin/Wmax, first compatible in netlist order; AKO cannot alias a whole set.",
+   "TNOM default from .options tnom (27C); instance temp from temp= or .options temp (27C).",
+   "Default Devices netlist option emits e.g. `.model D D`.",
+   ".step <TYPE> <model>(<param>) steps a model parameter; type required.",
+   "UNCERTAIN: Noiseless flag (observed in bundled library); model flag =value forms."
+  ],
+  "sources": [
+   "LTspice Help: model--defineaspicemodel",
+   "LTspice Help: mmosfet",
+   "LTspice Help: generalstructureandconventions",
+   "LTspice Help: circuitelements",
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: param--user-definedparameters",
+   "LTspice Help: netlistoptions",
+   "LTspice Help: step--parametersweeps",
+   "spec/changelog-notes.md",
+   "LTspice assistant reference: SIMULATION-COMMANDS-REFERENCE"
+  ],
+  "aliases": [],
+  "uncertain": false
+ },
+ {
+  "type": "D",
+  "device_letters": [
+   "D"
+  ],
+  "description": "Diode",
+  "model_selection": "Idealized piecewise-linear model if any of Ron, Roff, Vfwd, Vrev, Rrev is specified; otherwise extended Berkeley SPICE diode. LEVEL not documented.",
+  "levels": [
+   {
+    "level": "ideal",
+    "name": "Idealized region-wise linear diode (selected by presence of Ron/Roff/Vfwd/Vrev/Rrev, not by LEVEL)",
+    "params": [
+     {
+      "name": "Ron",
+      "default": "1.0",
+      "unit": "mΩ",
+      "description": "On-state (forward) resistance",
+      "uncertain": true,
+      "note": "Units column says mOhm but default 1.0 and example Ron=.1 suggest ohms; default may be 1 ohm or 1 mOhm."
+     },
+     {
+      "name": "Roff",
+      "default": "1/Gmin",
+      "unit": "Ω",
+      "description": "Off-state resistance",
+      "uncertain": true,
+      "note": "1/Gmin; whether user .options gmin affects it is untested; changelog XVII 06/13/19 \"reduced gmin added to ideal diodes\"."
+     },
+     {
+      "name": "Vfwd",
+      "default": "0.0",
+      "unit": "V",
+      "description": "Forward voltage at which conduction begins",
+      "uncertain": false
+     },
+     {
+      "name": "Vrev",
+      "default": "Infin.",
+      "unit": "V",
+      "description": "Reverse voltage at which breakdown conduction begins (positive)",
+      "uncertain": false
+     },
+     {
+      "name": "Rrev",
+      "default": "Ron",
+      "unit": "Ω",
+      "description": "Resistance in reverse breakdown",
+      "uncertain": false
+     },
+     {
+      "name": "Ilimit",
+      "default": "Infin.",
+      "unit": "A",
+      "description": "Asymptotic forward current (tanh limiting)",
+      "uncertain": false
+     },
+     {
+      "name": "Revilimit",
+      "default": "Infin.",
+      "unit": "A",
+      "description": "Asymptotic reverse breakdown current (tanh limiting)",
+      "uncertain": false
+     },
+     {
+      "name": "Epsilon",
+      "default": "0.0",
+      "unit": "V",
+      "description": "Voltage span of the smoothed off-to-forward knee",
+      "uncertain": false
+     },
+     {
+      "name": "Revepsilon",
+      "default": "0.0",
+      "unit": "V",
+      "description": "Voltage span of the smoothed off-to-breakdown knee",
+      "uncertain": false
+     }
+    ]
+   },
+   {
+    "level": "standard",
+    "name": "Berkeley SPICE diode extended (breakdown, recombination, sidewall, soft recovery Vp)",
+    "params": [
+     {
+      "name": "Is",
+      "default": "1e-14",
+      "unit": "A",
+      "description": "Saturation current (area-scaled)",
+      "example": "1e-7",
+      "uncertain": false
+     },
+     {
+      "name": "Rs",
+      "default": "0.0",
+      "unit": "Ω",
+      "description": "Series resistance",
+      "example": "10.",
+      "uncertain": false
+     },
+     {
+      "name": "N",
+      "default": "1.0",
+      "unit": "-",
+      "description": "Emission coefficient (ideality factor)",
+      "example": "1.0",
+      "uncertain": false
+     },
+     {
+      "name": "Tt",
+      "default": "0.0",
+      "unit": "sec",
+      "description": "Transit time (diffusion charge per unit current)",
+      "example": "2n",
+      "uncertain": false
+     },
+     {
+      "name": "Cjo",
+      "default": "0.0",
+      "unit": "F",
+      "description": "Zero-bias junction capacitance",
+      "example": "2p",
+      "uncertain": false
+     },
+     {
+      "name": "Vj",
+      "default": "1.0",
+      "unit": "V",
+      "description": "Junction built-in potential",
+      "example": "0.6",
+      "uncertain": false
+     },
+     {
+      "name": "M",
+      "default": "0.5",
+      "unit": "-",
+      "description": "Junction grading exponent",
+      "example": "0.5",
+      "uncertain": false
+     },
+     {
+      "name": "Eg",
+      "default": "1.11",
+      "unit": "eV",
+      "description": "Bandgap energy for Is temperature scaling",
+      "example": "1.11 Si  0.69 Sbd  0.67 Ge",
+      "uncertain": false
+     },
+     {
+      "name": "Xti",
+      "default": "3.0",
+      "unit": "-",
+      "description": "Is temperature exponent",
+      "example": "3.0 jn  2.0 Sbd",
+      "uncertain": false
+     },
+     {
+      "name": "Kf",
+      "default": "0.0",
+      "unit": "-",
+      "description": "1/f noise coefficient",
+      "uncertain": false
+     },
+     {
+      "name": "Af",
+      "default": "1.0",
+      "unit": "1.",
+      "description": "1/f noise current exponent",
+      "uncertain": true,
+      "note": "Doc lists unit \"1.\" (typo); unitless."
+     },
+     {
+      "name": "Fc",
+      "default": "0.5",
+      "unit": "-",
+      "description": "Forward-bias point, as a fraction of Vj, beyond which depletion capacitance is linearized",
+      "uncertain": false
+     },
+     {
+      "name": "BV",
+      "default": "Infin.",
+      "unit": "V",
+      "description": "Reverse breakdown voltage (positive)",
+      "example": "40.",
+      "uncertain": false
+     },
+     {
+      "name": "nbv",
+      "default": "1.0",
+      "unit": "-",
+      "description": "Emission coefficient of the breakdown current",
+      "example": "2.0",
+      "uncertain": false
+     },
+     {
+      "name": "Ibv",
+      "default": "1e-10",
+      "unit": "A",
+      "description": "Reverse current at V = -BV",
+      "uncertain": false
+     },
+     {
+      "name": "Ibvl",
+      "default": "0.0",
+      "unit": "A",
+      "description": "Knee current of the low-level breakdown component",
+      "uncertain": false
+     },
+     {
+      "name": "nbvl",
+      "default": "1.0",
+      "unit": "-",
+      "description": "Emission coefficient of the low-level breakdown component",
+      "uncertain": false
+     },
+     {
+      "name": "Tnom",
+      "default": "27",
+      "unit": "°C",
+      "description": "Temperature at which the parameters were extracted",
+      "example": "50",
+      "uncertain": false
+     },
+     {
+      "name": "Isr",
+      "default": "0.0",
+      "unit": "A",
+      "description": "Saturation current of the recombination (space-charge) component",
+      "uncertain": false
+     },
+     {
+      "name": "Nr",
+      "default": "2.0",
+      "unit": "-",
+      "description": "Emission coefficient of the recombination component",
+      "uncertain": false
+     },
+     {
+      "name": "Ikf",
+      "default": "Infin.",
+      "unit": "A",
+      "description": "Knee current for high-injection roll-off",
+      "uncertain": false
+     },
+     {
+      "name": "Tikf",
+      "default": "0.0",
+      "unit": "/°C",
+      "description": "First-order temperature coefficient of Ikf",
+      "uncertain": false
+     },
+     {
+      "name": "Trs1",
+      "default": "0.0",
+      "unit": "/°C",
+      "description": "First-order temperature coefficient of Rs",
+      "uncertain": false
+     },
+     {
+      "name": "Trs2",
+      "default": "0.0",
+      "unit": "/°C2",
+      "description": "Second-order temperature coefficient of Rs",
+      "uncertain": false
+     },
+     {
+      "name": "Tbv1",
+      "default": "0.0",
+      "unit": "/°C",
+      "description": "First-order temperature coefficient of BV",
+      "uncertain": false
+     },
+     {
+      "name": "Tbv2",
+      "default": "0.0",
+      "unit": "/°C2",
+      "description": "Second-order temperature coefficient of BV",
+      "uncertain": false
+     },
+     {
+      "name": "Perim",
+      "default": "0.0",
+      "unit": "m",
+      "description": "Junction perimeter used for the sidewall terms",
+      "uncertain": false
+     },
+     {
+      "name": "Isw",
+      "default": "0.0",
+      "unit": "A",
+      "description": "Saturation current of the sidewall junction",
+      "uncertain": false
+     },
+     {
+      "name": "ns",
+      "default": "1.0",
+      "unit": "-",
+      "description": "Emission coefficient of the sidewall junction",
+      "uncertain": false
+     },
+     {
+      "name": "Rsw",
+      "default": "0.0",
+      "unit": "Ω",
+      "description": "Series resistance of the sidewall path",
+      "uncertain": false
+     },
+     {
+      "name": "Cjsw",
+      "default": "0.0",
+      "unit": "F",
+      "description": "Zero-bias capacitance of the sidewall junction",
+      "uncertain": false
+     },
+     {
+      "name": "Vjsw",
+      "default": "Vj",
+      "unit": "V",
+      "description": "Built-in potential of the sidewall junction",
+      "uncertain": false
+     },
+     {
+      "name": "mjsw",
+      "default": "0.33",
+      "unit": "-",
+      "description": "Grading exponent of the sidewall junction",
+      "uncertain": false
+     },
+     {
+      "name": "Fcs",
+      "default": "Fc",
+      "unit": "-",
+      "description": "Forward-bias linearization fraction for the sidewall capacitance",
+      "uncertain": false
+     },
+     {
+      "name": "Vp",
+      "default": "0.0",
+      "unit": "-",
+      "description": "Damping of stored-charge removal for soft reverse recovery",
+      "example": "0.65",
+      "uncertain": false
+     }
+    ]
+   },
+   {
+    "level": "1",
+    "name": "Observed level=1 on 17 bundled cards (observed in bundled library); presumably standard model",
+    "params": [],
+    "uncertain": true
+   }
+  ],
+  "params": [
+   {
+    "name": "Is",
+    "default": "1e-14",
+    "unit": "A",
+    "description": "Saturation current (area-scaled)",
+    "example": "1e-7",
+    "uncertain": false
+   },
+   {
+    "name": "Rs",
+    "default": "0.0",
+    "unit": "Ω",
+    "description": "Series resistance",
+    "example": "10.",
+    "uncertain": false
+   },
+   {
+    "name": "N",
+    "default": "1.0",
+    "unit": "-",
+    "description": "Emission coefficient (ideality factor)",
+    "example": "1.0",
+    "uncertain": false
+   },
+   {
+    "name": "Tt",
+    "default": "0.0",
+    "unit": "sec",
+    "description": "Transit time (diffusion charge per unit current)",
+    "example": "2n",
+    "uncertain": false
+   },
+   {
+    "name": "Cjo",
+    "default": "0.0",
+    "unit": "F",
+    "description": "Zero-bias junction capacitance",
+    "example": "2p",
+    "uncertain": false
+   },
+   {
+    "name": "Vj",
+    "default": "1.0",
+    "unit": "V",
+    "description": "Junction built-in potential",
+    "example": "0.6",
+    "uncertain": false
+   },
+   {
+    "name": "M",
+    "default": "0.5",
+    "unit": "-",
+    "description": "Junction grading exponent",
+    "example": "0.5",
+    "uncertain": false
+   },
+   {
+    "name": "Eg",
+    "default": "1.11",
+    "unit": "eV",
+    "description": "Bandgap energy for Is temperature scaling",
+    "example": "1.11 Si  0.69 Sbd  0.67 Ge",
+    "uncertain": false
+   },
+   {
+    "name": "Xti",
+    "default": "3.0",
+    "unit": "-",
+    "description": "Is temperature exponent",
+    "example": "3.0 jn  2.0 Sbd",
+    "uncertain": false
+   },
+   {
+    "name": "Kf",
+    "default": "0.0",
+    "unit": "-",
+    "description": "1/f noise coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Af",
+    "default": "1.0",
+    "unit": "1.",
+    "description": "1/f noise current exponent",
+    "uncertain": true,
+    "note": "Doc lists unit \"1.\" (typo); unitless."
+   },
+   {
+    "name": "Fc",
+    "default": "0.5",
+    "unit": "-",
+    "description": "Forward-bias point, as a fraction of Vj, beyond which depletion capacitance is linearized",
+    "uncertain": false
+   },
+   {
+    "name": "BV",
+    "default": "Infin.",
+    "unit": "V",
+    "description": "Reverse breakdown voltage (positive)",
+    "example": "40.",
+    "uncertain": false
+   },
+   {
+    "name": "nbv",
+    "default": "1.0",
+    "unit": "-",
+    "description": "Emission coefficient of the breakdown current",
+    "example": "2.0",
+    "uncertain": false
+   },
+   {
+    "name": "Ibv",
+    "default": "1e-10",
+    "unit": "A",
+    "description": "Reverse current at V = -BV",
+    "uncertain": false
+   },
+   {
+    "name": "Ibvl",
+    "default": "0.0",
+    "unit": "A",
+    "description": "Knee current of the low-level breakdown component",
+    "uncertain": false
+   },
+   {
+    "name": "nbvl",
+    "default": "1.0",
+    "unit": "-",
+    "description": "Emission coefficient of the low-level breakdown component",
+    "uncertain": false
+   },
+   {
+    "name": "Tnom",
+    "default": "27",
+    "unit": "°C",
+    "description": "Temperature at which the parameters were extracted",
+    "example": "50",
+    "uncertain": false
+   },
+   {
+    "name": "Isr",
+    "default": "0.0",
+    "unit": "A",
+    "description": "Saturation current of the recombination (space-charge) component",
+    "uncertain": false
+   },
+   {
+    "name": "Nr",
+    "default": "2.0",
+    "unit": "-",
+    "description": "Emission coefficient of the recombination component",
+    "uncertain": false
+   },
+   {
+    "name": "Ikf",
+    "default": "Infin.",
+    "unit": "A",
+    "description": "Knee current for high-injection roll-off",
+    "uncertain": false
+   },
+   {
+    "name": "Tikf",
+    "default": "0.0",
+    "unit": "/°C",
+    "description": "First-order temperature coefficient of Ikf",
+    "uncertain": false
+   },
+   {
+    "name": "Trs1",
+    "default": "0.0",
+    "unit": "/°C",
+    "description": "First-order temperature coefficient of Rs",
+    "uncertain": false
+   },
+   {
+    "name": "Trs2",
+    "default": "0.0",
+    "unit": "/°C2",
+    "description": "Second-order temperature coefficient of Rs",
+    "uncertain": false
+   },
+   {
+    "name": "Tbv1",
+    "default": "0.0",
+    "unit": "/°C",
+    "description": "First-order temperature coefficient of BV",
+    "uncertain": false
+   },
+   {
+    "name": "Tbv2",
+    "default": "0.0",
+    "unit": "/°C2",
+    "description": "Second-order temperature coefficient of BV",
+    "uncertain": false
+   },
+   {
+    "name": "Perim",
+    "default": "0.0",
+    "unit": "m",
+    "description": "Junction perimeter used for the sidewall terms",
+    "uncertain": false
+   },
+   {
+    "name": "Isw",
+    "default": "0.0",
+    "unit": "A",
+    "description": "Saturation current of the sidewall junction",
+    "uncertain": false
+   },
+   {
+    "name": "ns",
+    "default": "1.0",
+    "unit": "-",
+    "description": "Emission coefficient of the sidewall junction",
+    "uncertain": false
+   },
+   {
+    "name": "Rsw",
+    "default": "0.0",
+    "unit": "Ω",
+    "description": "Series resistance of the sidewall path",
+    "uncertain": false
+   },
+   {
+    "name": "Cjsw",
+    "default": "0.0",
+    "unit": "F",
+    "description": "Zero-bias capacitance of the sidewall junction",
+    "uncertain": false
+   },
+   {
+    "name": "Vjsw",
+    "default": "Vj",
+    "unit": "V",
+    "description": "Built-in potential of the sidewall junction",
+    "uncertain": false
+   },
+   {
+    "name": "mjsw",
+    "default": "0.33",
+    "unit": "-",
+    "description": "Grading exponent of the sidewall junction",
+    "uncertain": false
+   },
+   {
+    "name": "Fcs",
+    "default": "Fc",
+    "unit": "-",
+    "description": "Forward-bias linearization fraction for the sidewall capacitance",
+    "uncertain": false
+   },
+   {
+    "name": "Vp",
+    "default": "0.0",
+    "unit": "-",
+    "description": "Damping of stored-charge removal for soft reverse recovery",
+    "example": "0.65",
+    "uncertain": false
+   },
+   {
+    "name": "Ron",
+    "default": "1.0",
+    "unit": "mΩ",
+    "description": "On-state (forward) resistance",
+    "uncertain": true,
+    "note": "Units column says mOhm but default 1.0 and example Ron=.1 suggest ohms; default may be 1 ohm or 1 mOhm."
+   },
+   {
+    "name": "Roff",
+    "default": "1/Gmin",
+    "unit": "Ω",
+    "description": "Off-state resistance",
+    "uncertain": true,
+    "note": "1/Gmin; whether user .options gmin affects it is untested; changelog XVII 06/13/19 \"reduced gmin added to ideal diodes\"."
+   },
+   {
+    "name": "Vfwd",
+    "default": "0.0",
+    "unit": "V",
+    "description": "Forward voltage at which conduction begins",
+    "uncertain": false
+   },
+   {
+    "name": "Vrev",
+    "default": "Infin.",
+    "unit": "V",
+    "description": "Reverse voltage at which breakdown conduction begins (positive)",
+    "uncertain": false
+   },
+   {
+    "name": "Rrev",
+    "default": "Ron",
+    "unit": "Ω",
+    "description": "Resistance in reverse breakdown",
+    "uncertain": false
+   },
+   {
+    "name": "Ilimit",
+    "default": "Infin.",
+    "unit": "A",
+    "description": "Asymptotic forward current (tanh limiting)",
+    "uncertain": false
+   },
+   {
+    "name": "Revilimit",
+    "default": "Infin.",
+    "unit": "A",
+    "description": "Asymptotic reverse breakdown current (tanh limiting)",
+    "uncertain": false
+   },
+   {
+    "name": "Epsilon",
+    "default": "0.0",
+    "unit": "V",
+    "description": "Voltage span of the smoothed off-to-forward knee",
+    "uncertain": false
+   },
+   {
+    "name": "Revepsilon",
+    "default": "0.0",
+    "unit": "V",
+    "description": "Voltage span of the smoothed off-to-breakdown knee",
+    "uncertain": false
+   },
+   {
+    "name": "Vpk",
+    "default": "",
+    "unit": "V",
+    "description": "Rated peak voltage (annotation)",
+    "annotation_only": true,
+    "uncertain": false
+   },
+   {
+    "name": "Ipk",
+    "default": "",
+    "unit": "A",
+    "description": "Rated peak current (annotation)",
+    "annotation_only": true,
+    "uncertain": false
+   },
+   {
+    "name": "Iave",
+    "default": "",
+    "unit": "A",
+    "description": "Rated average current (annotation)",
+    "annotation_only": true,
+    "uncertain": false
+   },
+   {
+    "name": "Irms",
+    "default": "",
+    "unit": "A",
+    "description": "Rated RMS current (annotation)",
+    "annotation_only": true,
+    "uncertain": false
+   },
+   {
+    "name": "diss",
+    "default": "",
+    "unit": "W",
+    "description": "Rated power dissipation (annotation)",
+    "annotation_only": true,
+    "uncertain": false
+   }
+  ],
+  "instance_params": [
+   "area",
+   "off",
+   "m",
+   "n",
+   "temp"
+  ],
+  "notes": [
+   "Ideal-model trigger: any of Ron, Roff, Vfwd, Vrev, Rrev present.",
+   "Ilimit/Revilimit apply tanh() limiting; Epsilon/Revepsilon quadratic transition widths.",
+   "Vjsw defaults to Vj, Fcs to Fc, Rrev to Ron.",
+   "Rating annotations (Vpk, Ipk, Iave, Irms, diss) do not affect simulation.",
+   "UNCERTAIN: undocumented params observed in bundled library: type=, Noiseless, Cj0, level, T_ABS.",
+   "Temperature params: Tnom, Eg, Xti, Tikf, Trs1, Trs2, Tbv1, Tbv2. Noise: Kf, Af."
+  ],
+  "sources": [
+   "LTspice Help: ddiode",
+   "LTspice Help: netlistoptions",
+   "LTspice assistant reference: CIRCUIT-ELEMENTS-REFERENCE",
+   "spec/changelog-notes.md"
+  ],
+  "aliases": [],
+  "uncertain": false,
+  "model_card": true
+ },
+ {
+  "type": "NPN",
+  "aliases": [
+   "PNP"
+  ],
+  "device_letters": [
+   "Q"
+  ],
+  "description": "Bipolar junction transistor (NPN/PNP polarity by keyword)",
+  "levels": [
+   {
+    "level": "1",
+    "name": "Modified Gummel-Poon (default; quasi-saturation, substrate, breakdown)",
+    "params": "see type-level params",
+    "uncertain": true,
+    "note": "Default level number not stated explicitly; Level=1 observed in bundled library."
+   },
+   {
+    "level": "9",
+    "name": "VBIC 1.2 (4-terminal, no excess phase, no self-heating)",
+    "params": [
+     {
+      "name": "Tnom",
+      "default": "27.",
+      "unit": "°C",
+      "description": "Temperature at which the parameters were extracted",
+      "uncertain": false
+     },
+     {
+      "name": "Rcx",
+      "default": "0.1",
+      "unit": "Ω",
+      "description": "Extrinsic collector series resistance",
+      "uncertain": true,
+      "note": "Changelog: VBIC terminal resistances allowed down to 1 mOhm (lower clamp?)."
+     },
+     {
+      "name": "Rci",
+      "default": "0.1",
+      "unit": "Ω",
+      "description": "Intrinsic (epi) collector resistance",
+      "uncertain": false
+     },
+     {
+      "name": "Vo",
+      "default": "Infin.",
+      "unit": "V",
+      "description": "Voltage scale of epi carrier velocity saturation",
+      "uncertain": false
+     },
+     {
+      "name": "gamm",
+      "default": "0.0",
+      "unit": "",
+      "description": "Epi doping factor (quasi-saturation)",
+      "uncertain": false
+     },
+     {
+      "name": "hrcf",
+      "default": "Infin.",
+      "unit": "",
+      "description": "High-current modulation factor of Rci",
+      "uncertain": false
+     },
+     {
+      "name": "Rbx",
+      "default": "0.1",
+      "unit": "Ω",
+      "description": "Extrinsic base series resistance",
+      "uncertain": false
+     },
+     {
+      "name": "Rbi",
+      "default": "0.1",
+      "unit": "Ω",
+      "description": "Intrinsic base resistance (modulated by base charge)",
+      "uncertain": false
+     },
+     {
+      "name": "Re",
+      "default": "0.1",
+      "unit": "Ω",
+      "description": "Emitter series resistance",
+      "uncertain": false
+     },
+     {
+      "name": "Rs",
+      "default": "0.1",
+      "unit": "Ω",
+      "description": "Substrate series resistance",
+      "uncertain": false
+     },
+     {
+      "name": "Rbp",
+      "default": "0.1",
+      "unit": "Ω",
+      "description": "Base resistance of the parasitic PNP",
+      "uncertain": false
+     },
+     {
+      "name": "Is",
+      "default": "1e-16",
+      "unit": "A",
+      "description": "Forward transport saturation current",
+      "uncertain": false
+     },
+     {
+      "name": "nf",
+      "default": "1.",
+      "unit": "",
+      "description": "Forward-mode emission coefficient",
+      "uncertain": false
+     },
+     {
+      "name": "nr",
+      "default": "1.",
+      "unit": "",
+      "description": "Reverse-mode emission coefficient",
+      "uncertain": false
+     },
+     {
+      "name": "Fc",
+      "default": "0.9",
+      "unit": "",
+      "description": "Forward-bias depletion capacitance limit, as a fraction of the built-in potential",
+      "uncertain": false
+     },
+     {
+      "name": "Cbeo",
+      "default": "0.0",
+      "unit": "F",
+      "description": "Fixed B-E overlap capacitance",
+      "uncertain": false
+     },
+     {
+      "name": "Cje",
+      "default": "0.0",
+      "unit": "F",
+      "description": "Zero-bias B-E junction capacitance",
+      "uncertain": false
+     },
+     {
+      "name": "pe",
+      "default": "0.75",
+      "unit": "V",
+      "description": "B-E junction built-in potential",
+      "uncertain": false
+     },
+     {
+      "name": "me",
+      "default": "0.33",
+      "unit": "",
+      "description": "B-E junction grading exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Aje",
+      "default": "-0.5",
+      "unit": "",
+      "description": "Smoothing of the forward-bias B-E capacitance limit",
+      "uncertain": false
+     },
+     {
+      "name": "Cbco",
+      "default": "0.",
+      "unit": "F",
+      "description": "Fixed B-C overlap capacitance",
+      "uncertain": false
+     },
+     {
+      "name": "Cjc",
+      "default": "0.",
+      "unit": "F",
+      "description": "Zero-bias intrinsic B-C junction capacitance",
+      "uncertain": false
+     },
+     {
+      "name": "Qco",
+      "default": "0.",
+      "unit": "C",
+      "description": "Epi charge factor (quasi-saturation)",
+      "uncertain": false
+     },
+     {
+      "name": "Cjep",
+      "default": "0.",
+      "unit": "F",
+      "description": "Zero-bias extrinsic B-C junction capacitance",
+      "uncertain": false
+     },
+     {
+      "name": "pc",
+      "default": "0.75",
+      "unit": "V",
+      "description": "B-C junction built-in potential",
+      "uncertain": false
+     },
+     {
+      "name": "mc",
+      "default": "0.33",
+      "unit": "",
+      "description": "B-C junction grading exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Ajc",
+      "default": "-0.5",
+      "unit": "",
+      "description": "Smoothing of the forward-bias B-C capacitance limit",
+      "uncertain": false
+     },
+     {
+      "name": "Cjcp",
+      "default": "0.",
+      "unit": "F",
+      "description": "Zero-bias substrate-collector junction capacitance",
+      "uncertain": false
+     },
+     {
+      "name": "ps",
+      "default": "0.75",
+      "unit": "V",
+      "description": "Substrate-collector junction built-in potential",
+      "uncertain": false
+     },
+     {
+      "name": "ms",
+      "default": "0.33",
+      "unit": "",
+      "description": "Substrate-collector junction grading exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Ajs",
+      "default": "-0.5",
+      "unit": "",
+      "description": "Smoothing of the forward-bias S-C capacitance limit",
+      "uncertain": false
+     },
+     {
+      "name": "Ibei",
+      "default": "1e-18",
+      "unit": "A",
+      "description": "Saturation current of the ideal B-E base current",
+      "uncertain": false
+     },
+     {
+      "name": "wbe",
+      "default": "1.",
+      "unit": "",
+      "description": "Fraction of the ideal B-E base current taken from the intrinsic junction (the rest from the extrinsic one)",
+      "uncertain": false
+     },
+     {
+      "name": "nei",
+      "default": "1.",
+      "unit": "",
+      "description": "Emission coefficient of the ideal B-E base current",
+      "uncertain": false
+     },
+     {
+      "name": "Iben",
+      "default": "0.",
+      "unit": "A",
+      "description": "Saturation current of the non-ideal B-E base current",
+      "uncertain": false
+     },
+     {
+      "name": "nen",
+      "default": "2.",
+      "unit": "",
+      "description": "Emission coefficient of the non-ideal B-E base current",
+      "uncertain": false
+     },
+     {
+      "name": "ibci",
+      "default": "1e-16",
+      "unit": "A",
+      "description": "Saturation current of the ideal B-C base current",
+      "uncertain": false
+     },
+     {
+      "name": "Nci",
+      "default": "1.",
+      "unit": "",
+      "description": "Emission coefficient of the ideal B-C base current",
+      "uncertain": false
+     },
+     {
+      "name": "ibcn",
+      "default": "0.",
+      "unit": "A",
+      "description": "Saturation current of the non-ideal B-C base current",
+      "uncertain": false
+     },
+     {
+      "name": "ncn",
+      "default": "1.",
+      "unit": "",
+      "description": "Emission coefficient of the non-ideal B-C base current",
+      "uncertain": false
+     },
+     {
+      "name": "avc1",
+      "default": "0.",
+      "unit": "1/V",
+      "description": "B-C weak-avalanche coefficient (first)",
+      "uncertain": false
+     },
+     {
+      "name": "avc2",
+      "default": "0.",
+      "unit": "1/V",
+      "description": "B-C weak-avalanche coefficient (second)",
+      "uncertain": false
+     },
+     {
+      "name": "isp",
+      "default": "0.",
+      "unit": "A",
+      "description": "Transport saturation current of the parasitic PNP",
+      "uncertain": false
+     },
+     {
+      "name": "wsp",
+      "default": "1.",
+      "unit": "",
+      "description": "Fraction of the parasitic transport current driven by the intrinsic B-C voltage",
+      "uncertain": false
+     },
+     {
+      "name": "nfp",
+      "default": "1.",
+      "unit": "",
+      "description": "Forward emission coefficient of the parasitic PNP",
+      "uncertain": false
+     },
+     {
+      "name": "Ibeip",
+      "default": "0.",
+      "unit": "A",
+      "description": "Parasitic PNP: saturation current of the ideal B-E base current",
+      "uncertain": false
+     },
+     {
+      "name": "ibenp",
+      "default": "0.",
+      "unit": "A",
+      "description": "Parasitic PNP: saturation current of the non-ideal B-E base current",
+      "uncertain": false
+     },
+     {
+      "name": "ibcip",
+      "default": "0.",
+      "unit": "A",
+      "description": "Parasitic PNP: saturation current of the ideal B-C base current",
+      "uncertain": false
+     },
+     {
+      "name": "ncip",
+      "default": "1.",
+      "unit": "",
+      "description": "Parasitic PNP: emission coefficient of the ideal B-C base current",
+      "uncertain": false
+     },
+     {
+      "name": "Ibcnp",
+      "default": "0.",
+      "unit": "A",
+      "description": "Parasitic PNP: saturation current of the non-ideal B-C base current",
+      "uncertain": false
+     },
+     {
+      "name": "ncnp",
+      "default": "2.",
+      "unit": "",
+      "description": "Parasitic PNP: emission coefficient of the non-ideal B-C base current",
+      "uncertain": false
+     },
+     {
+      "name": "Vef",
+      "default": "Infin.",
+      "unit": "",
+      "description": "Forward Early voltage (base-width modulation by Vbc)",
+      "uncertain": true,
+      "note": "Unit missing in doc (V)."
+     },
+     {
+      "name": "Ver",
+      "default": "Infin.",
+      "unit": "",
+      "description": "Reverse Early voltage (base-width modulation by Vbe)",
+      "uncertain": true,
+      "note": "Unit missing in doc (V)."
+     },
+     {
+      "name": "Ikf",
+      "default": "Infin.",
+      "unit": "A",
+      "description": "Forward high-injection knee current",
+      "uncertain": false
+     },
+     {
+      "name": "ikr",
+      "default": "Infin.",
+      "unit": "A",
+      "description": "Reverse high-injection knee current",
+      "uncertain": false
+     },
+     {
+      "name": "Ikp",
+      "default": "Infin.",
+      "unit": "A",
+      "description": "High-injection knee current of the parasitic PNP",
+      "uncertain": false
+     },
+     {
+      "name": "tf",
+      "default": "0.",
+      "unit": "s",
+      "description": "Forward transit time at low bias",
+      "uncertain": false
+     },
+     {
+      "name": "Qtf",
+      "default": "0.",
+      "unit": "",
+      "description": "Base-width-modulation dependence of tf",
+      "uncertain": false
+     },
+     {
+      "name": "Xtf",
+      "default": "0.",
+      "unit": "",
+      "description": "Strength of the bias dependence of tf",
+      "uncertain": false
+     },
+     {
+      "name": "Vtf",
+      "default": "Infin.",
+      "unit": "V",
+      "description": "Vbc scale of the bias dependence of tf",
+      "uncertain": false
+     },
+     {
+      "name": "Itf",
+      "default": "Infin.",
+      "unit": "A",
+      "description": "Current scale of the bias dependence of tf",
+      "uncertain": false
+     },
+     {
+      "name": "tr",
+      "default": "0.",
+      "unit": "sec",
+      "description": "Reverse transit time",
+      "uncertain": false
+     },
+     {
+      "name": "Td",
+      "default": "0.",
+      "unit": "Sec",
+      "description": "Forward excess-phase delay",
+      "uncertain": true,
+      "note": "Prose says VBIC implemented without excess-phase network; effect of Td unknown."
+     },
+     {
+      "name": "kfn",
+      "default": "0.",
+      "unit": "",
+      "description": "B-E 1/f noise coefficient",
+      "uncertain": false
+     },
+     {
+      "name": "afn",
+      "default": "1.",
+      "unit": "",
+      "description": "B-E 1/f noise current exponent",
+      "uncertain": false
+     },
+     {
+      "name": "bfn",
+      "default": "1.0",
+      "unit": "",
+      "description": "B-E 1/f noise frequency exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Xre",
+      "default": "0.",
+      "unit": "",
+      "description": "Re temperature exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Xrbi",
+      "default": "0.",
+      "unit": "",
+      "description": "Rbi temperature exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Xrci",
+      "default": "0.",
+      "unit": "",
+      "description": "Rci temperature exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Xrs",
+      "default": "0.",
+      "unit": "",
+      "description": "Rs temperature exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Xvo",
+      "default": "0.",
+      "unit": "",
+      "description": "Vo temperature exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Ea",
+      "default": "1.12",
+      "unit": "V",
+      "description": "Activation energy for Is temperature scaling",
+      "uncertain": false
+     },
+     {
+      "name": "Eaie",
+      "default": "1.12",
+      "unit": "V",
+      "description": "Activation energy for Ibei temperature scaling",
+      "uncertain": false
+     },
+     {
+      "name": "Eaic",
+      "default": "1.12",
+      "unit": "V",
+      "description": "Activation energy for Ibci and Ibeip temperature scaling",
+      "uncertain": false
+     },
+     {
+      "name": "Eais",
+      "default": "1.12",
+      "unit": "V",
+      "description": "Activation energy for Ibcip temperature scaling",
+      "uncertain": false
+     },
+     {
+      "name": "Eane",
+      "default": "1.12",
+      "unit": "V",
+      "description": "Activation energy for Iben temperature scaling",
+      "uncertain": false
+     },
+     {
+      "name": "Eanc",
+      "default": "1.12",
+      "unit": "V",
+      "description": "Activation energy for Ibcn and Ibenp temperature scaling",
+      "uncertain": false
+     },
+     {
+      "name": "Eans",
+      "default": "1.12",
+      "unit": "V",
+      "description": "Activation energy for Ibcnp temperature scaling",
+      "uncertain": false
+     },
+     {
+      "name": "Xis",
+      "default": "3.",
+      "unit": "",
+      "description": "Is temperature exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Xii",
+      "default": "3.",
+      "unit": "",
+      "description": "Temperature exponent of the ideal base saturation currents (Ibei, Ibci, Ibeip, Ibcip)",
+      "uncertain": false
+     },
+     {
+      "name": "Xin",
+      "default": "3.",
+      "unit": "",
+      "description": "Temperature exponent of the non-ideal base saturation currents (Iben, Ibcn, Ibenp, Ibcnp)",
+      "uncertain": false
+     },
+     {
+      "name": "Tnf",
+      "default": "0.",
+      "unit": "",
+      "description": "Temperature coefficient of nf",
+      "uncertain": false
+     },
+     {
+      "name": "Tavc",
+      "default": "0.",
+      "unit": "",
+      "description": "Temperature coefficient of avc2",
+      "uncertain": false
+     },
+     {
+      "name": "rth",
+      "default": "0.",
+      "unit": "K/W",
+      "description": "Thermal resistance for self-heating",
+      "uncertain": true,
+      "note": "Prose says VBIC implemented without self-heating; effect of rth unknown."
+     },
+     {
+      "name": "Cth",
+      "default": "0.",
+      "unit": "Ws/K",
+      "description": "Thermal capacitance for self-heating",
+      "uncertain": true,
+      "note": "Prose says VBIC implemented without self-heating; effect of Cth unknown."
+     },
+     {
+      "name": "Vrt",
+      "default": "0.",
+      "unit": "V",
+      "description": "Reach-through voltage of the intrinsic B-C depletion region",
+      "uncertain": false
+     },
+     {
+      "name": "Art",
+      "default": "0.1",
+      "unit": "",
+      "description": "Smoothing of the reach-through transition",
+      "uncertain": false
+     },
+     {
+      "name": "Ccso",
+      "default": "0.",
+      "unit": "F",
+      "description": "Fixed collector-substrate capacitance",
+      "uncertain": false
+     },
+     {
+      "name": "qbm",
+      "default": "0.",
+      "unit": "",
+      "description": "Selects the SGP-style normalized base charge (qb) formulation",
+      "uncertain": false
+     },
+     {
+      "name": "nkf",
+      "default": "0.5",
+      "unit": "",
+      "description": "Exponent of the high-current beta roll-off",
+      "uncertain": false
+     },
+     {
+      "name": "Xikf",
+      "default": "0.",
+      "unit": "",
+      "description": "Ikf temperature exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Xrcx",
+      "default": "0.",
+      "unit": "",
+      "description": "Rcx temperature exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Xrbx",
+      "default": "0.",
+      "unit": "",
+      "description": "Rbx temperature exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Xrbp",
+      "default": "0.",
+      "unit": "",
+      "description": "Rbp temperature exponent",
+      "uncertain": false
+     },
+     {
+      "name": "Isrr",
+      "default": "1.",
+      "unit": "",
+      "description": "Ratio of reverse to forward transport saturation current",
+      "uncertain": false
+     },
+     {
+      "name": "Xisr",
+      "default": "0.",
+      "unit": "",
+      "description": "Temperature exponent of the reverse saturation current",
+      "uncertain": false
+     },
+     {
+      "name": "dear",
+      "default": "0.",
+      "unit": "",
+      "description": "Activation-energy offset for the reverse saturation current",
+      "uncertain": false
+     },
+     {
+      "name": "Eap",
+      "default": "1.12",
+      "unit": "",
+      "description": "Activation energy for Isp temperature scaling",
+      "uncertain": false
+     },
+     {
+      "name": "Vbbe",
+      "default": "0.",
+      "unit": "V",
+      "description": "B-E breakdown voltage (positive)",
+      "uncertain": false
+     },
+     {
+      "name": "nbbe",
+      "default": "1.",
+      "unit": "",
+      "description": "Emission coefficient of the B-E breakdown current",
+      "uncertain": false
+     },
+     {
+      "name": "Ibbe",
+      "default": "1e-06",
+      "unit": "",
+      "description": "Current scale of the B-E breakdown characteristic",
+      "uncertain": true,
+      "note": "Unit missing in doc (A)."
+     },
+     {
+      "name": "Tvbbe1",
+      "default": "0.",
+      "unit": "",
+      "description": "First-order temperature coefficient of Vbbe",
+      "uncertain": false
+     },
+     {
+      "name": "Tvbbe2",
+      "default": "0.",
+      "unit": "",
+      "description": "Second-order temperature coefficient of Vbbe",
+      "uncertain": false
+     },
+     {
+      "name": "Tnbbe",
+      "default": "0.",
+      "unit": "",
+      "description": "Linear temperature coefficient of nbbe",
+      "uncertain": false
+     },
+     {
+      "name": "ebbe",
+      "default": "0.",
+      "unit": "",
+      "description": "Precomputed exp(-Vbbe/(nbbe*Vt))",
+      "uncertain": false
+     },
+     {
+      "name": "dtemp",
+      "default": "0.",
+      "unit": "°",
+      "description": "Device temperature offset from the circuit temperature",
+      "uncertain": false
+     },
+     {
+      "name": "Vers",
+      "default": "1.2",
+      "unit": "",
+      "description": "Model revision",
+      "uncertain": true,
+      "note": "Revision selector; effect unknown."
+     },
+     {
+      "name": "Vref",
+      "default": "0.",
+      "unit": "",
+      "description": "Reference revision",
+      "uncertain": true,
+      "note": "Reference version; effect unknown."
+     }
+    ],
+    "uncertain": false
+   },
+   {
+    "level": "4",
+    "name": "Synonym for level 9 (VBIC)",
+    "params": "same as level 9",
+    "uncertain": false
+   },
+   {
+    "level": "504",
+    "name": "MEXTRAM 504 (NXP/Philips)",
+    "params": "parameters per MEXTRAM 504 definition (not enumerated in LTspice docs)",
+    "uncertain": true,
+    "note": "Sub-version and terminal configuration undocumented."
+   }
+  ],
+  "params": [
+   {
+    "name": "Is",
+    "default": "1e-16",
+    "unit": "A",
+    "description": "Transport saturation current (area-scaled)",
+    "uncertain": false
+   },
+   {
+    "name": "Ibc",
+    "default": "Is",
+    "unit": "A",
+    "description": "B-C diode saturation current, when set apart from Is",
+    "uncertain": false
+   },
+   {
+    "name": "Ibe",
+    "default": "Is",
+    "unit": "A",
+    "description": "B-E diode saturation current, when set apart from Is",
+    "uncertain": false
+   },
+   {
+    "name": "Bf",
+    "default": "100",
+    "unit": "-",
+    "description": "Peak forward current gain (ideal)",
+    "uncertain": false
+   },
+   {
+    "name": "Nf",
+    "default": "1.",
+    "unit": "-",
+    "description": "Forward-mode emission coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Vaf",
+    "default": "Infin.",
+    "unit": "V",
+    "description": "Forward Early voltage (base-width modulation by Vbc)",
+    "uncertain": false
+   },
+   {
+    "name": "Ikf",
+    "default": "Infin.",
+    "unit": "A",
+    "description": "Forward knee current where beta starts to fall at high injection",
+    "uncertain": false
+   },
+   {
+    "name": "nk",
+    "default": ".5",
+    "unit": "-",
+    "description": "Exponent of the high-current beta roll-off",
+    "uncertain": false
+   },
+   {
+    "name": "Ise",
+    "default": "0.",
+    "unit": "A",
+    "description": "Saturation current of the non-ideal B-E (leakage) component",
+    "uncertain": false
+   },
+   {
+    "name": "Ne",
+    "default": "1.5",
+    "unit": "-",
+    "description": "Emission coefficient of the non-ideal B-E component",
+    "uncertain": false
+   },
+   {
+    "name": "Br",
+    "default": "1.",
+    "unit": "-",
+    "description": "Peak reverse current gain (ideal)",
+    "uncertain": false
+   },
+   {
+    "name": "Nr",
+    "default": "1.",
+    "unit": "-",
+    "description": "Reverse-mode emission coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Var",
+    "default": "Infin.",
+    "unit": "V",
+    "description": "Reverse Early voltage (base-width modulation by Vbe)",
+    "uncertain": false
+   },
+   {
+    "name": "Ikr",
+    "default": "Infin.",
+    "unit": "A",
+    "description": "Reverse knee current where beta starts to fall at high injection",
+    "uncertain": false
+   },
+   {
+    "name": "Isc",
+    "default": "0",
+    "unit": "A",
+    "description": "Saturation current of the non-ideal B-C (leakage) component",
+    "uncertain": false
+   },
+   {
+    "name": "Nc",
+    "default": "2",
+    "unit": "-",
+    "description": "Emission coefficient of the non-ideal B-C component",
+    "uncertain": false
+   },
+   {
+    "name": "Rb",
+    "default": "0",
+    "unit": "Ω",
+    "description": "Base resistance at low current",
+    "uncertain": false
+   },
+   {
+    "name": "Irb",
+    "default": "Infin.",
+    "unit": "A",
+    "description": "Base current at which the base resistance is midway between Rb and Rbm",
+    "uncertain": false
+   },
+   {
+    "name": "Rbm",
+    "default": "Rb",
+    "unit": "Ω",
+    "description": "Base resistance limit at high current",
+    "uncertain": false
+   },
+   {
+    "name": "Re",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Emitter series resistance",
+    "uncertain": false
+   },
+   {
+    "name": "Rc",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Collector series resistance",
+    "uncertain": false
+   },
+   {
+    "name": "Cje",
+    "default": "0.",
+    "unit": "F",
+    "description": "Zero-bias B-E junction capacitance",
+    "uncertain": false
+   },
+   {
+    "name": "Vje",
+    "default": "0.75",
+    "unit": "V",
+    "description": "B-E junction built-in potential",
+    "uncertain": false
+   },
+   {
+    "name": "Mje",
+    "default": "0.33",
+    "unit": "-",
+    "description": "B-E junction grading exponent",
+    "uncertain": false
+   },
+   {
+    "name": "Tf",
+    "default": "0.",
+    "unit": "sec",
+    "description": "Forward transit time at low bias",
+    "uncertain": false
+   },
+   {
+    "name": "Xtf",
+    "default": "0.",
+    "unit": "-",
+    "description": "Strength of the bias dependence of Tf",
+    "uncertain": false
+   },
+   {
+    "name": "Vtf",
+    "default": "Infin.",
+    "unit": "V",
+    "description": "Vbc scale of the bias dependence of Tf",
+    "uncertain": false
+   },
+   {
+    "name": "Itf",
+    "default": "0.",
+    "unit": "A",
+    "description": "Collector-current scale of the bias dependence of Tf",
+    "uncertain": false
+   },
+   {
+    "name": "Ptf",
+    "default": "0.",
+    "unit": "°",
+    "description": "Excess phase at the frequency 1/(2*pi*Tf)",
+    "uncertain": true,
+    "note": "Description \"2*Ohm\" means 2*pi."
+   },
+   {
+    "name": "Cjc",
+    "default": "0.",
+    "unit": "F",
+    "description": "Zero-bias B-C junction capacitance",
+    "uncertain": false
+   },
+   {
+    "name": "Vjc",
+    "default": "0.75",
+    "unit": "V",
+    "description": "B-C junction built-in potential",
+    "uncertain": false
+   },
+   {
+    "name": "Mjc",
+    "default": "0.33",
+    "unit": "-",
+    "description": "B-C junction grading exponent",
+    "uncertain": false
+   },
+   {
+    "name": "Xcjc",
+    "default": "1.",
+    "unit": "-",
+    "description": "Share of Cjc tied to the internal base node (the rest to the external base)",
+    "uncertain": false
+   },
+   {
+    "name": "Xcjc2",
+    "default": "0",
+    "unit": "-",
+    "description": "Share of Cjc placed between the internal base and the extrinsic collector",
+    "uncertain": false
+   },
+   {
+    "name": "extsub",
+    "default": "0",
+    "unit": "-",
+    "description": "Position of the substrate-capacitance tap between intrinsic and extrinsic collector",
+    "uncertain": false
+   },
+   {
+    "name": "Tr",
+    "default": "0.",
+    "unit": "sec",
+    "description": "Reverse transit time",
+    "uncertain": false
+   },
+   {
+    "name": "Cjs",
+    "default": "0.",
+    "unit": "F",
+    "description": "Zero-bias substrate junction capacitance",
+    "uncertain": false
+   },
+   {
+    "name": "Xcjs",
+    "default": "0.",
+    "unit": "F",
+    "description": "Share of Cjs tied to the internal collector node (inside Rc)",
+    "uncertain": true,
+    "note": "Doc unit \"F\" is wrong; fraction."
+   },
+   {
+    "name": "Vjs",
+    "default": "0.75",
+    "unit": "V",
+    "description": "Built-in potential of the substrate junction",
+    "uncertain": false
+   },
+   {
+    "name": "Mjs",
+    "default": "0.",
+    "unit": "-",
+    "description": "Grading exponent of the substrate junction",
+    "uncertain": false
+   },
+   {
+    "name": "Xtb",
+    "default": "0.",
+    "unit": "-",
+    "description": "Temperature exponent of Bf and Br",
+    "uncertain": false
+   },
+   {
+    "name": "Eg",
+    "default": "1.11",
+    "unit": "eV",
+    "description": "Bandgap energy for Is temperature scaling",
+    "uncertain": false
+   },
+   {
+    "name": "Xti",
+    "default": "3.",
+    "unit": "-",
+    "description": "Is temperature exponent",
+    "uncertain": false
+   },
+   {
+    "name": "Kf",
+    "default": "0.",
+    "unit": "-",
+    "description": "1/f noise coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Af",
+    "default": "1.",
+    "unit": "-",
+    "description": "1/f noise current exponent",
+    "uncertain": false
+   },
+   {
+    "name": "Fc",
+    "default": "0.5",
+    "unit": "-",
+    "description": "Forward-bias linearization fraction for the depletion capacitances",
+    "uncertain": false
+   },
+   {
+    "name": "subs",
+    "default": "NPN: 1  PNP: 2",
+    "unit": "-",
+    "description": "Substrate geometry: 1 vertical, 2 lateral (applies when the type is not LPNP)",
+    "uncertain": true,
+    "note": "Polarity-dependent default; the documented wording implies an LPNP type that forces lateral geometry."
+   },
+   {
+    "name": "BVcbo",
+    "default": "Infin.",
+    "unit": "-",
+    "description": "C-B breakdown voltage",
+    "uncertain": true,
+    "note": "Doc unit \"-\"; voltage."
+   },
+   {
+    "name": "nBVcbo",
+    "default": "5",
+    "unit": "-",
+    "description": "Exponent of the C-B breakdown characteristic",
+    "uncertain": false
+   },
+   {
+    "name": "BVbe",
+    "default": "Infin.",
+    "unit": "V",
+    "description": "E-B breakdown voltage (positive)",
+    "uncertain": false
+   },
+   {
+    "name": "Ibvbe",
+    "default": "1e-10",
+    "unit": "A",
+    "description": "Reverse B-E current at V = -BVbe",
+    "uncertain": false
+   },
+   {
+    "name": "nbvbe",
+    "default": "1.",
+    "unit": "-",
+    "description": "Emission coefficient of the B-E breakdown current",
+    "uncertain": false
+   },
+   {
+    "name": "Tnom",
+    "default": "27",
+    "unit": "°C",
+    "description": "Temperature at which the parameters were extracted",
+    "uncertain": false
+   },
+   {
+    "name": "Cn",
+    "default": "2.42 NPN  2.2  PNP",
+    "unit": "",
+    "description": "Quasi-saturation: temperature exponent of epi hole mobility",
+    "uncertain": true,
+    "note": "Source row lacks Units cell; default is polarity dependent (NPN 2.42, PNP 2.2)."
+   },
+   {
+    "name": "D",
+    "default": ".87 NPN  .52 PNP",
+    "unit": "",
+    "description": "Quasi-saturation: temperature exponent of epi carrier saturation velocity",
+    "uncertain": true,
+    "note": "Source row lacks Units cell; default is polarity dependent (NPN .87, PNP .52)."
+   },
+   {
+    "name": "Gamma",
+    "default": "1e-11",
+    "unit": "",
+    "description": "Quasi-saturation: epi doping factor",
+    "uncertain": false
+   },
+   {
+    "name": "Qco",
+    "default": "0.",
+    "unit": "Coul",
+    "description": "Quasi-saturation: epi charge factor",
+    "uncertain": false
+   },
+   {
+    "name": "Quasimod",
+    "default": "(not set)",
+    "unit": "-",
+    "description": "Flag: make the quasi-saturation terms temperature dependent",
+    "uncertain": true,
+    "note": "Flag; semantics of set/unset not fully described."
+   },
+   {
+    "name": "Rco",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Quasi-saturation: epi region resistance",
+    "uncertain": false
+   },
+   {
+    "name": "Vg",
+    "default": "1.206",
+    "unit": "V",
+    "description": "Quasi-saturation: bandgap voltage extrapolated to 0 K",
+    "uncertain": false
+   },
+   {
+    "name": "Vo",
+    "default": "10.",
+    "unit": "V",
+    "description": "Quasi-saturation: voltage at which epi carrier velocity saturates",
+    "uncertain": false
+   },
+   {
+    "name": "Tre1",
+    "default": "0.",
+    "unit": "1/°C",
+    "description": "First-order temperature coefficient of Re",
+    "uncertain": false
+   },
+   {
+    "name": "Tre2",
+    "default": "0.",
+    "unit": "1/°C2",
+    "description": "Second-order temperature coefficient of Re",
+    "uncertain": false
+   },
+   {
+    "name": "Trb1",
+    "default": "0.",
+    "unit": "1/°C",
+    "description": "First-order temperature coefficient of Rb",
+    "uncertain": false
+   },
+   {
+    "name": "Trb2",
+    "default": "0.",
+    "unit": "1/°C2",
+    "description": "Second-order temperature coefficient of Rb",
+    "uncertain": false
+   },
+   {
+    "name": "Trc1",
+    "default": "0.",
+    "unit": "1/°C",
+    "description": "First-order temperature coefficient of Rc",
+    "uncertain": false
+   },
+   {
+    "name": "Trc2",
+    "default": "0.",
+    "unit": "1/°C2",
+    "description": "Second-order temperature coefficient of Rc",
+    "uncertain": false
+   },
+   {
+    "name": "Trm1",
+    "default": "0.",
+    "unit": "1/°C",
+    "description": "First-order temperature coefficient of Rbm (Trm spelling)",
+    "uncertain": true,
+    "note": "Possibly alias of Trbm1 (both listed)."
+   },
+   {
+    "name": "Trm2",
+    "default": "0.",
+    "unit": "1/°C2",
+    "description": "Second-order temperature coefficient of Rbm (Trm spelling)",
+    "uncertain": true,
+    "note": "Possibly alias of Trbm2 (both listed)."
+   },
+   {
+    "name": "Iss",
+    "default": "0.",
+    "unit": "A",
+    "description": "Saturation current of the substrate junction",
+    "uncertain": false
+   },
+   {
+    "name": "Ns",
+    "default": "1.",
+    "unit": "-",
+    "description": "Emission coefficient of the substrate junction",
+    "uncertain": false
+   },
+   {
+    "name": "Tvaf1",
+    "default": "0.",
+    "unit": "1/°C",
+    "description": "First-order temperature coefficient of Vaf",
+    "uncertain": false
+   },
+   {
+    "name": "Tvaf2",
+    "default": "0.",
+    "unit": "1/°C2",
+    "description": "Second-order temperature coefficient of Vaf",
+    "uncertain": false
+   },
+   {
+    "name": "Tvar1",
+    "default": "0.",
+    "unit": "1/°C",
+    "description": "First-order temperature coefficient of Var",
+    "uncertain": false
+   },
+   {
+    "name": "Tvar2",
+    "default": "0.",
+    "unit": "1/°C2",
+    "description": "Second-order temperature coefficient of Var",
+    "uncertain": false
+   },
+   {
+    "name": "Tikf1",
+    "default": "0.",
+    "unit": "1/°C",
+    "description": "First-order temperature coefficient of Ikf",
+    "uncertain": false
+   },
+   {
+    "name": "Tikf2",
+    "default": "0.",
+    "unit": "1/°C2",
+    "description": "Second-order temperature coefficient of Ikf",
+    "uncertain": false
+   },
+   {
+    "name": "Trbm1",
+    "default": "0.",
+    "unit": "1/°C",
+    "description": "First-order temperature coefficient of Rbm",
+    "uncertain": false
+   },
+   {
+    "name": "Trbm2",
+    "default": "0.",
+    "unit": "1/°C2",
+    "description": "Second-order temperature coefficient of Rbm",
+    "uncertain": false
+   },
+   {
+    "name": "Tbvcbo1",
+    "default": "0.",
+    "unit": "1/°C",
+    "description": "First-order temperature coefficient of BVcbo",
+    "uncertain": false
+   },
+   {
+    "name": "Tbvcbo2",
+    "default": "0.",
+    "unit": "1/°C2",
+    "description": "Second-order temperature coefficient of BVcbo",
+    "uncertain": false
+   },
+   {
+    "name": "Vceo",
+    "default": "",
+    "unit": "V",
+    "description": "Rated C-E voltage with the base open (annotation)",
+    "annotation_only": true,
+    "uncertain": false
+   },
+   {
+    "name": "Icrating",
+    "default": "",
+    "unit": "A",
+    "description": "Rated collector current (annotation)",
+    "annotation_only": true,
+    "uncertain": false
+   },
+   {
+    "name": "mfg",
+    "default": "",
+    "unit": "-",
+    "description": "Manufacturer name (annotation)",
+    "annotation_only": true,
+    "uncertain": false
+   }
+  ],
+  "instance_params": [
+   "area",
+   "off",
+   "IC=Vbe,Vce",
+   "temp"
+  ],
+  "notes": [
+   "Optional 4th node (substrate) before model name.",
+   "Ibc, Ibe default to Is; Rbm defaults to Rb.",
+   "Cn, D, subs have polarity-dependent defaults.",
+   "UNCERTAIN: PSpice aliases VA, IK observed in bundled library.",
+   "Changelog: corrected Cjc/Cje temperature dependence (XVII 07/03/18); trap of Re going negative changed (XVII 02/14/18)."
+  ],
+  "sources": [
+   "LTspice Help: qbipolartransistor",
+   "LTspice Help: licenseagreementdisclaimer",
+   "LTspice assistant reference: CIRCUIT-ELEMENTS-REFERENCE",
+   "spec/changelog-notes.md"
+  ],
+  "uncertain": false,
+  "model_card": true
+ },
+ {
+  "type": "LPNP",
+  "device_letters": [
+   "Q"
+  ],
+  "description": "Lateral PNP (UNCERTAIN: not in .MODEL type list)",
+  "levels": [],
+  "params": "presumably same as PNP (Gummel-Poon) with lateral substrate geometry",
+  "uncertain": true,
+  "notes": [
+   "Only evidence: the BJT subs parameter refers to LPNP, and examples/Educational/LM308.asc has `.model PN LPNP(...)` (observed in bundled library)."
+  ],
+  "sources": [
+   "LTspice Help: qbipolartransistor"
+  ],
+  "aliases": [],
+  "model_card": true
+ },
+ {
+  "type": "NJF",
+  "aliases": [
+   "PJF"
+  ],
+  "device_letters": [
+   "J"
+  ],
+  "description": "JFET (Shichman-Hodges + Parker-Skellern B, recombination, impact ionization)",
+  "levels": [],
+  "params": [
+   {
+    "name": "Vto",
+    "default": "-2.0",
+    "unit": "V",
+    "description": "Pinch-off (threshold) voltage",
+    "example": "-2.0",
+    "uncertain": false
+   },
+   {
+    "name": "Beta",
+    "default": "1e-4",
+    "unit": "A/V2",
+    "description": "Transconductance coefficient (area-scaled)",
+    "example": "1e-3",
+    "uncertain": false
+   },
+   {
+    "name": "Lambda",
+    "default": "0.0",
+    "unit": "1/V",
+    "description": "Output-conductance (channel-length modulation) coefficient",
+    "example": "1e-4",
+    "uncertain": false
+   },
+   {
+    "name": "Rd",
+    "default": "0.0",
+    "unit": "Ω",
+    "description": "Drain series resistance",
+    "example": "100",
+    "uncertain": false
+   },
+   {
+    "name": "Rs",
+    "default": "0.0",
+    "unit": "Ω",
+    "description": "Source series resistance",
+    "example": "100",
+    "uncertain": false
+   },
+   {
+    "name": "Cgs",
+    "default": "0.0",
+    "unit": "F",
+    "description": "Zero-bias gate-source junction capacitance",
+    "example": "5p",
+    "uncertain": false
+   },
+   {
+    "name": "Cgd",
+    "default": "0.0",
+    "unit": "F",
+    "description": "Zero-bias gate-drain junction capacitance",
+    "example": "1p",
+    "uncertain": false
+   },
+   {
+    "name": "Pb",
+    "default": "1.0",
+    "unit": "V",
+    "description": "Gate junction built-in potential",
+    "example": "0.6",
+    "uncertain": false
+   },
+   {
+    "name": "m",
+    "default": "0.5",
+    "unit": "-",
+    "description": "Gate junction grading exponent",
+    "example": "0.8",
+    "uncertain": false
+   },
+   {
+    "name": "Is",
+    "default": "1e-14",
+    "unit": "A",
+    "description": "Gate diode saturation current",
+    "example": "1e-14",
+    "uncertain": false
+   },
+   {
+    "name": "B",
+    "default": "1.0",
+    "unit": "-",
+    "description": "Parker-Skellern doping-tail parameter (shape of the square-law region)",
+    "example": "1.1",
+    "uncertain": false
+   },
+   {
+    "name": "KF",
+    "default": "0.0",
+    "unit": "-",
+    "description": "1/f noise coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Nlev",
+    "default": "0.0",
+    "unit": "-",
+    "description": "Selects the channel noise formulation",
+    "example": "3.0",
+    "uncertain": true,
+    "note": "Meaning of values 0..3 not documented (presumably HSPICE NLEV)."
+   },
+   {
+    "name": "Gdsnoi",
+    "default": "1.0",
+    "unit": "-",
+    "description": "Channel shot-noise factor, used when Nlev=3",
+    "example": "2.0",
+    "uncertain": false
+   },
+   {
+    "name": "AF",
+    "default": "1.0",
+    "unit": "-",
+    "description": "1/f noise current exponent",
+    "uncertain": false
+   },
+   {
+    "name": "Fc",
+    "default": "0.5",
+    "unit": "-",
+    "description": "Forward-bias linearization fraction for the gate capacitances",
+    "uncertain": false
+   },
+   {
+    "name": "Tnom",
+    "default": "27",
+    "unit": "°C",
+    "description": "Temperature at which the parameters were extracted",
+    "example": "50",
+    "uncertain": false
+   },
+   {
+    "name": "BetaTce",
+    "default": "0.0",
+    "unit": "%/°C",
+    "description": "Exponential temperature coefficient of Beta",
+    "uncertain": false
+   },
+   {
+    "name": "VtoTc",
+    "default": "0.0",
+    "unit": "V/°C",
+    "description": "Linear temperature coefficient of Vto",
+    "uncertain": false
+   },
+   {
+    "name": "N",
+    "default": "1.0",
+    "unit": "-",
+    "description": "Gate diode emission coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Isr",
+    "default": "0.0",
+    "unit": "A",
+    "description": "Saturation current of the gate recombination component",
+    "uncertain": false
+   },
+   {
+    "name": "Nr",
+    "default": "2.0",
+    "unit": "-",
+    "description": "Emission coefficient of the gate recombination component",
+    "uncertain": false
+   },
+   {
+    "name": "alpha",
+    "default": "0.0",
+    "unit": "1/V",
+    "description": "Impact-ionization coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Vk",
+    "default": "0.0",
+    "unit": "V",
+    "description": "Impact-ionization knee voltage",
+    "uncertain": false
+   },
+   {
+    "name": "Xti",
+    "default": "3.0",
+    "unit": "-",
+    "description": "Is temperature exponent",
+    "uncertain": false
+   },
+   {
+    "name": "mfg",
+    "default": "3.0",
+    "unit": "-",
+    "description": "Manufacturer name (annotation)",
+    "example": "ACME Semi Ltd.",
+    "uncertain": true,
+    "note": "Default \"3.0\" in doc is a copy error; annotation string.",
+    "annotation_only": true
+   }
+  ],
+  "instance_params": [
+   "area",
+   "off",
+   "IC=Vds,Vgs",
+   "temp"
+  ],
+  "notes": [
+   "Temperature: Tnom, BetaTce (%/C), VtoTc, Xti. Noise: KF, AF, Nlev, Gdsnoi.",
+   "UNCERTAIN: Mj alias observed in bundled library."
+  ],
+  "sources": [
+   "LTspice Help: jjfet",
+   "LTspice Help: circuitelements"
+  ],
+  "uncertain": false,
+  "model_card": true
+ },
+ {
+  "type": "NMOS",
+  "aliases": [
+   "PMOS"
+  ],
+  "device_letters": [
+   "M"
+  ],
+  "description": "Monolithic 4-terminal MOSFET; LEVEL selects model (default 1)",
+  "levels": [
+   {
+    "level": "1",
+    "name": "Shichman-Hodges (default)",
+    "params": "see type-level params (MOSFET level 1, 2, and 3 table)",
+    "uncertain": false
+   },
+   {
+    "level": "2",
+    "name": "MOS2 (Vladimirescu & Liu, ERL M80/7)",
+    "params": "see type-level params (MOSFET level 1, 2, and 3 table; rows annotated level 2)",
+    "uncertain": false
+   },
+   {
+    "level": "3",
+    "name": "MOS3 semi-empirical",
+    "params": "see type-level params (MOSFET level 1, 2, and 3 table; rows annotated level 3)",
+    "uncertain": false
+   },
+   {
+    "level": "4",
+    "name": "BSIM (BSIM1; Sheu, Scharfetter, Ko, ERL M85/42)",
+    "params": "parameters per BSIM1 (SPICE3 level 4) manual (not enumerated in LTspice docs)",
+    "temp_instance_param_supported": false,
+    "uncertain": false
+   },
+   {
+    "level": "5",
+    "name": "BSIM2 (Jeng, ERL M90/90)",
+    "params": "parameters per BSIM2 (SPICE3 level 5) manual (not enumerated in LTspice docs)",
+    "temp_instance_param_supported": false,
+    "uncertain": false
+   },
+   {
+    "level": "6",
+    "name": "MOS6 (Sakurai & Newton, ERL M90/19)",
+    "params": "parameters per SPICE3 MOS6 definition (not enumerated in LTspice docs)",
+    "uncertain": true,
+    "note": "Whether the level 1-3 table applies is undocumented."
+   },
+   {
+    "level": "7",
+    "name": "BSIM3v3.3.0 (UC Berkeley, July 29 2005)",
+    "params": "parameters per BSIM3 v3.3 manual (not enumerated in LTspice docs)",
+    "uncertain": true,
+    "note": "temp= documented unsupported for level 8; 7/49 presumably same."
+   },
+   {
+    "level": "8",
+    "name": "BSIM3v3.3.0 (UC Berkeley, July 29 2005)",
+    "params": "parameters per BSIM3 v3.3 manual (not enumerated in LTspice docs)",
+    "temp_instance_param_supported": false,
+    "uncertain": false
+   },
+   {
+    "level": "49",
+    "name": "BSIM3v3.3.0 (UC Berkeley, July 29 2005)",
+    "params": "parameters per BSIM3 v3.3 manual (not enumerated in LTspice docs)",
+    "uncertain": true,
+    "note": "temp= documented unsupported for level 8; 7/49 presumably same."
+   },
+   {
+    "level": "9",
+    "name": "BSIMSOI 3.2 (Feb 2004)",
+    "params": "parameters per BSIMSOI 3.2 manual (not enumerated in LTspice docs)",
+    "uncertain": true,
+    "note": "Terminal count (body/backgate nodes) and temp= support undocumented."
+   },
+   {
+    "level": "12",
+    "name": "EKV 2.6 (EPFL)",
+    "params": "parameters per EPFL-EKV v2.6 equations document (not enumerated in LTspice docs)",
+    "uncertain": true,
+    "note": "temp= support undocumented."
+   },
+   {
+    "level": "44",
+    "name": "EKV 2.6 (EPFL)",
+    "params": "parameters per EPFL-EKV v2.6 equations document (not enumerated in LTspice docs)",
+    "uncertain": true,
+    "note": "temp= support undocumented."
+   },
+   {
+    "level": "55",
+    "name": "EKV 2.6 (EPFL)",
+    "params": "parameters per EPFL-EKV v2.6 equations document (not enumerated in LTspice docs)",
+    "uncertain": true,
+    "note": "temp= support undocumented."
+   },
+   {
+    "level": "14",
+    "name": "BSIM4.6.1 (UC Berkeley, May 18 2007)",
+    "params": "parameters per BSIM4.6.1 manual (not enumerated in LTspice docs)",
+    "uncertain": true,
+    "note": "VERSION handling, BSIM4 instance params (NF, SA, SB...) and temp= support undocumented."
+   },
+   {
+    "level": "54",
+    "name": "BSIM4.6.1 (UC Berkeley, May 18 2007)",
+    "params": "parameters per BSIM4.6.1 manual (not enumerated in LTspice docs)",
+    "uncertain": true,
+    "note": "VERSION handling, BSIM4 instance params (NF, SA, SB...) and temp= support undocumented."
+   },
+   {
+    "level": "73",
+    "name": "HiSIM-HV 1.2 (Hiroshima University / STARC)",
+    "params": "parameters per HiSIM_HV 1.2 manual (not enumerated in LTspice docs)",
+    "uncertain": true,
+    "note": "temp= support undocumented."
+   }
+  ],
+  "params": [
+   {
+    "name": "Vto",
+    "default": "0",
+    "unit": "V",
+    "description": "Threshold voltage at Vbs = 0",
+    "example": "1.0",
+    "uncertain": false
+   },
+   {
+    "name": "Kp",
+    "default": "2e-5",
+    "unit": "A/V2",
+    "description": "Process transconductance (mobility times Cox)",
+    "example": "3e-5",
+    "uncertain": false
+   },
+   {
+    "name": "Gamma",
+    "default": "0.",
+    "unit": "V½",
+    "description": "Body-effect coefficient",
+    "example": "0.37",
+    "uncertain": false
+   },
+   {
+    "name": "Phi",
+    "default": "0.6",
+    "unit": "V",
+    "description": "Strong-inversion surface potential (2*phi_F)",
+    "example": "0.65",
+    "uncertain": false
+   },
+   {
+    "name": "Lambda",
+    "default": "0.",
+    "unit": "1/V",
+    "description": "Channel-length modulation coefficient (levels 1, 2)",
+    "example": "0.02",
+    "uncertain": false
+   },
+   {
+    "name": "wd",
+    "default": "0.",
+    "unit": "m",
+    "description": "Channel width lost to lateral diffusion",
+    "example": "0.5u",
+    "uncertain": false
+   },
+   {
+    "name": "Rd",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Drain series resistance",
+    "example": "1.",
+    "uncertain": false
+   },
+   {
+    "name": "Rs",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Source series resistance",
+    "example": "1.",
+    "uncertain": false
+   },
+   {
+    "name": "Rg",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Gate series resistance",
+    "example": "1.",
+    "uncertain": false
+   },
+   {
+    "name": "Rb",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Bulk series resistance",
+    "example": "1.",
+    "uncertain": false
+   },
+   {
+    "name": "Rds",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Resistance shunting drain to source",
+    "example": "1Meg",
+    "uncertain": false
+   },
+   {
+    "name": "Cbd",
+    "default": "0.",
+    "unit": "F",
+    "description": "Zero-bias bulk-drain junction capacitance",
+    "example": "20f",
+    "uncertain": false
+   },
+   {
+    "name": "Cbs",
+    "default": "0.",
+    "unit": "F",
+    "description": "Zero-bias bulk-source junction capacitance",
+    "example": "20f",
+    "uncertain": false
+   },
+   {
+    "name": "Is",
+    "default": "1e-14",
+    "unit": "A",
+    "description": "Bulk junction saturation current (used when Js is not given)",
+    "example": "1e-15",
+    "uncertain": false
+   },
+   {
+    "name": "N",
+    "default": "1.",
+    "unit": "-",
+    "description": "Bulk junction emission coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Pb",
+    "default": "0.8",
+    "unit": "V",
+    "description": "Bulk junction built-in potential",
+    "example": "0.87",
+    "uncertain": false
+   },
+   {
+    "name": "tt",
+    "default": "0",
+    "unit": "s",
+    "description": "Transit time of the bulk junctions",
+    "example": "1n",
+    "uncertain": false
+   },
+   {
+    "name": "Cgso",
+    "default": "0.",
+    "unit": "F/m",
+    "description": "Gate-source overlap capacitance per unit channel width",
+    "example": "4e-11",
+    "uncertain": false
+   },
+   {
+    "name": "Cgdo",
+    "default": "0.",
+    "unit": "F/m",
+    "description": "Gate-drain overlap capacitance per unit channel width",
+    "example": "4e-11",
+    "uncertain": false
+   },
+   {
+    "name": "Cgbo",
+    "default": "0.",
+    "unit": "F/m",
+    "description": "Gate-bulk overlap capacitance per meter (SPICE3 scales it by channel length)",
+    "example": "2e-10",
+    "uncertain": false
+   },
+   {
+    "name": "Rsh",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Sheet resistance of the source/drain diffusions",
+    "example": "10.",
+    "uncertain": false
+   },
+   {
+    "name": "Cj",
+    "default": "0.",
+    "unit": "F/m2",
+    "description": "Zero-bias bottom-wall junction capacitance per unit area",
+    "example": "2e-4",
+    "uncertain": false
+   },
+   {
+    "name": "Mj",
+    "default": "0.5",
+    "unit": "-",
+    "description": "Grading exponent of the bottom-wall junction",
+    "example": "0.5",
+    "uncertain": false
+   },
+   {
+    "name": "Cjsw",
+    "default": "0.",
+    "unit": "F/m",
+    "description": "Zero-bias sidewall junction capacitance per unit perimeter",
+    "example": "1p",
+    "uncertain": false
+   },
+   {
+    "name": "Mjsw",
+    "default": ".50 level 1  .33 level 2,3",
+    "unit": "-",
+    "description": "Grading exponent of the sidewall junction",
+    "uncertain": false
+   },
+   {
+    "name": "Js",
+    "default": "0.",
+    "unit": "A/m2",
+    "description": "Bulk junction saturation current per unit area",
+    "example": "1u",
+    "uncertain": false
+   },
+   {
+    "name": "Jssw",
+    "default": "0.",
+    "unit": "A/m",
+    "description": "Sidewall saturation current per unit perimeter",
+    "example": "1n",
+    "uncertain": false
+   },
+   {
+    "name": "Tox",
+    "default": "1e-7",
+    "unit": "m",
+    "description": "Gate oxide thickness",
+    "example": "1e-7",
+    "uncertain": true,
+    "note": "Default 1e-7, yet the voltage-dependent capacitances are documented to appear only when Tox is given explicitly."
+   },
+   {
+    "name": "Nsub",
+    "default": "0.",
+    "unit": "1/cm3",
+    "description": "Substrate doping concentration",
+    "example": "4e15",
+    "uncertain": false
+   },
+   {
+    "name": "Nss",
+    "default": "0.",
+    "unit": "1/cm2",
+    "description": "Surface-state density",
+    "example": "1e+10",
+    "uncertain": false
+   },
+   {
+    "name": "Nfs",
+    "default": "0.",
+    "unit": "1/cm2",
+    "description": "Fast surface-state density, sets subthreshold slope (levels 2, 3)",
+    "example": "1e+10",
+    "uncertain": false
+   },
+   {
+    "name": "Xd",
+    "default": "0.",
+    "unit": "m",
+    "description": "Depletion width coefficient (level 3)",
+    "example": "100n",
+    "uncertain": false
+   },
+   {
+    "name": "TPG",
+    "default": "1",
+    "unit": "-",
+    "description": "Gate material: +1 doped opposite to the substrate, -1 same as the substrate, 0 aluminium",
+    "uncertain": false
+   },
+   {
+    "name": "Xj",
+    "default": "0.",
+    "unit": "m",
+    "description": "Source/drain junction depth (levels 2, 3)",
+    "example": "1μ",
+    "uncertain": false
+   },
+   {
+    "name": "Ld",
+    "default": "0.",
+    "unit": "m",
+    "description": "Lateral diffusion length per side",
+    "example": "0.8μ",
+    "uncertain": false
+   },
+   {
+    "name": "Uo",
+    "default": "600",
+    "unit": "cm2/V/s",
+    "description": "Low-field surface mobility",
+    "example": "700",
+    "uncertain": false
+   },
+   {
+    "name": "Ucrit",
+    "default": "1e4",
+    "unit": "V/cm",
+    "description": "Critical gate field for mobility degradation (level 2)",
+    "example": "1e4",
+    "uncertain": false
+   },
+   {
+    "name": "Uexp",
+    "default": "0.",
+    "unit": "-",
+    "description": "Exponent of the mobility degradation (level 2)",
+    "example": "0.1",
+    "uncertain": false
+   },
+   {
+    "name": "Utra",
+    "default": "0.",
+    "unit": "-",
+    "description": "Transverse-field mobility coefficient (level 2)",
+    "example": "0.3",
+    "uncertain": false
+   },
+   {
+    "name": "Vmax",
+    "default": "0.",
+    "unit": "m/s",
+    "description": "Carrier saturation velocity (levels 2, 3)",
+    "example": "5e4",
+    "uncertain": false
+   },
+   {
+    "name": "Neff",
+    "default": "1.",
+    "unit": "-",
+    "description": "Channel charge coefficient (level 2)",
+    "example": "5.",
+    "uncertain": false
+   },
+   {
+    "name": "Kf",
+    "default": "0.",
+    "unit": "-",
+    "description": "1/f noise coefficient",
+    "example": "1e-26",
+    "uncertain": false
+   },
+   {
+    "name": "Af",
+    "default": "1.",
+    "unit": "-",
+    "description": "1/f noise current exponent",
+    "example": "1.2",
+    "uncertain": false
+   },
+   {
+    "name": "Nlev",
+    "default": "0",
+    "unit": "-",
+    "description": "Selects the channel noise formulation",
+    "example": "1",
+    "uncertain": false
+   },
+   {
+    "name": "Gdsnoi",
+    "default": "1.",
+    "unit": "-",
+    "description": "Channel shot-noise factor, used when Nlev=3",
+    "example": "2.",
+    "uncertain": false
+   },
+   {
+    "name": "Fc",
+    "default": "0.5",
+    "unit": "-",
+    "description": "Forward-bias linearization fraction for the junction capacitances",
+    "uncertain": false
+   },
+   {
+    "name": "Delta",
+    "default": "0.",
+    "unit": "-",
+    "description": "Narrow-width threshold adjustment (levels 2, 3)",
+    "example": "1.",
+    "uncertain": false
+   },
+   {
+    "name": "Theta",
+    "default": "0.",
+    "unit": "-",
+    "description": "Mobility reduction with gate field (level 3)",
+    "example": "0.1",
+    "uncertain": false
+   },
+   {
+    "name": "Eta",
+    "default": "0.",
+    "unit": "-",
+    "description": "Drain-induced barrier lowering coefficient (level 3)",
+    "example": "1.",
+    "uncertain": false
+   },
+   {
+    "name": "Kappa",
+    "default": "0.2",
+    "unit": "",
+    "description": "Output conductance factor in saturation (level 3)",
+    "example": "0.5",
+    "uncertain": true,
+    "note": "Unit missing in doc."
+   },
+   {
+    "name": "Tnom",
+    "default": "27",
+    "unit": "°C",
+    "description": "Temperature at which the parameters were extracted",
+    "example": "50",
+    "uncertain": false
+   },
+   {
+    "name": "L",
+    "default": "defl",
+    "unit": "m",
+    "description": "Channel length used when the instance gives none",
+    "example": "20u",
+    "uncertain": true,
+    "note": "Default refers to .options defl (100um)."
+   },
+   {
+    "name": "W",
+    "default": "defw",
+    "unit": "m",
+    "description": "Channel width used when the instance gives none",
+    "example": "20u",
+    "uncertain": true,
+    "note": "Default refers to .options defw (100um)."
+   },
+   {
+    "name": "Ad",
+    "default": "defad",
+    "unit": "m2",
+    "description": "Drain diffusion area used when the instance gives none",
+    "example": "200p",
+    "uncertain": true,
+    "note": "Default refers to .options defad (0)."
+   },
+   {
+    "name": "As",
+    "default": "defas",
+    "unit": "m2",
+    "description": "Source diffusion area used when the instance gives none",
+    "example": "200p",
+    "uncertain": true,
+    "note": "Default refers to .options defas (0)."
+   },
+   {
+    "name": "Pd",
+    "default": "0.",
+    "unit": "m",
+    "description": "Drain diffusion perimeter used when the instance gives none",
+    "example": "20u",
+    "uncertain": false
+   },
+   {
+    "name": "Ps",
+    "default": "0.",
+    "unit": "m",
+    "description": "Source diffusion perimeter used when the instance gives none",
+    "example": "20u",
+    "uncertain": false
+   },
+   {
+    "name": "Nrd",
+    "default": "0.",
+    "unit": "-",
+    "description": "Drain diffusion squares (times Rsh) used when the instance gives none",
+    "example": "1",
+    "uncertain": true,
+    "note": "Table default 0 conflicts with the documented prose default of 1."
+   },
+   {
+    "name": "Nrs",
+    "default": "0.",
+    "unit": "-",
+    "description": "Source diffusion squares (times Rsh) used when the instance gives none",
+    "example": "1",
+    "uncertain": true,
+    "note": "Table default 0 conflicts with the documented prose default of 1."
+   },
+   {
+    "name": "Nrg",
+    "default": "0.",
+    "unit": "-",
+    "description": "Gate squares used when the instance gives none",
+    "example": "1",
+    "uncertain": false
+   },
+   {
+    "name": "Nrb",
+    "default": "0.",
+    "unit": "-",
+    "description": "Bulk squares used when the instance gives none",
+    "example": "1",
+    "uncertain": false
+   },
+   {
+    "name": "Lmin",
+    "default": "0.",
+    "unit": "m",
+    "description": "Smallest L accepted by this bin",
+    "example": "10u",
+    "uncertain": true,
+    "note": "Binning bound semantics (inclusive? 0=unbounded?) undocumented."
+   },
+   {
+    "name": "Lmax",
+    "default": "0.",
+    "unit": "m",
+    "description": "Largest L accepted by this bin",
+    "example": "20u",
+    "uncertain": true,
+    "note": "Binning bound semantics (inclusive? 0=unbounded?) undocumented."
+   },
+   {
+    "name": "Wmin",
+    "default": "0.",
+    "unit": "m",
+    "description": "Smallest W accepted by this bin",
+    "example": "10u",
+    "uncertain": true,
+    "note": "Binning bound semantics (inclusive? 0=unbounded?) undocumented."
+   },
+   {
+    "name": "Wmax",
+    "default": "0.",
+    "unit": "m",
+    "description": "Largest W accepted by this bin",
+    "example": "20u",
+    "uncertain": true,
+    "note": "Binning bound semantics (inclusive? 0=unbounded?) undocumented."
+   }
+  ],
+  "instance_params": [
+   "m",
+   "L",
+   "W",
+   "AD",
+   "AS",
+   "PD",
+   "PS",
+   "NRD",
+   "NRS",
+   "off",
+   "IC=Vds,Vgs,Vbs",
+   "temp"
+  ],
+  "binning": {
+   "supported": true,
+   "naming": "basename.id",
+   "params": [
+    "Lmin",
+    "Lmax",
+    "Wmin",
+    "Wmax"
+   ],
+   "selection": "first model in netlist order whose bounds are compatible with instance L/W; full name bypasses search",
+   "single_model_set": "binning silently ignored if only one model (24.1.10)"
+  },
+  "notes": [
+   "temp= instance param documented valid only for levels 1,2,3,6 (not 4,5,8).",
+   "Levels 1-3: Yang-Chatterjee charge model; Meyer caps reported in log; caps only if Tox specified.",
+   "Process params (NSUB, TOX, ...) compute VTO/KP/GAMMA/PHI unless user-specified.",
+   "UNCERTAIN: undocumented level numbers; U0 alias of Uo observed in bundled library.",
+   "Prose says \"seven\" monolithic models; table lists 11 model families."
+  ],
+  "sources": [
+   "LTspice Help: mmosfet",
+   "LTspice Help: mosfetmodels",
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: dc--performadcsourcesweepanalysi",
+   "LTspice assistant reference: CIRCUIT-ELEMENTS-REFERENCE",
+   "LTspice assistant reference: DEVICE-MODELS-GUIDE",
+   "spec/changelog-notes.md"
+  ],
+  "uncertain": false,
+  "model_card": true
+ },
+ {
+  "type": "VDMOS",
+  "device_letters": [
+   "M"
+  ],
+  "description": "Vertical double-diffused power MOSFET (3-terminal; N default, pchan flag for P)",
+  "levels": [],
+  "params": [
+   {
+    "name": "Vto",
+    "default": "0",
+    "unit": "V",
+    "description": "Gate threshold voltage",
+    "example": "1.0",
+    "uncertain": false
+   },
+   {
+    "name": "Kp",
+    "default": "1.",
+    "unit": "A/V2",
+    "description": "Transconductance coefficient (L and W default to 1, so not geometry-scaled)",
+    "example": ".5",
+    "uncertain": false
+   },
+   {
+    "name": "Phi",
+    "default": "0.6",
+    "unit": "V",
+    "description": "Surface potential (enters the Vto temperature dependence)",
+    "example": "0.65",
+    "uncertain": false
+   },
+   {
+    "name": "Lambda",
+    "default": "0.",
+    "unit": "1/V",
+    "description": "Channel-length modulation coefficient",
+    "example": "0.02",
+    "uncertain": false
+   },
+   {
+    "name": "mtriode",
+    "default": "1.",
+    "unit": "-",
+    "description": "Extra conductance factor in the linear region, so triode and saturation can be fitted separately",
+    "example": "2.",
+    "uncertain": false
+   },
+   {
+    "name": "Ksubthres",
+    "default": "0.",
+    "unit": "-",
+    "description": "Subthreshold conduction coefficient",
+    "example": "1m",
+    "uncertain": false
+   },
+   {
+    "name": "BV",
+    "default": "Infin.",
+    "unit": "V",
+    "description": "Drain-source breakdown voltage",
+    "example": "40",
+    "uncertain": false
+   },
+   {
+    "name": "IBV",
+    "default": "100pA",
+    "unit": "A",
+    "description": "Breakdown current at Vds = BV",
+    "example": "1u",
+    "uncertain": false
+   },
+   {
+    "name": "NBV",
+    "default": "1.",
+    "unit": "-",
+    "description": "Emission coefficient of the breakdown current",
+    "example": "10",
+    "uncertain": false
+   },
+   {
+    "name": "Rd",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Drain series resistance",
+    "example": "1.",
+    "uncertain": false
+   },
+   {
+    "name": "Rs",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Source series resistance",
+    "example": "1.",
+    "uncertain": false
+   },
+   {
+    "name": "Rg",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Gate series resistance",
+    "example": "2.",
+    "uncertain": false
+   },
+   {
+    "name": "Rds",
+    "default": "Infin.",
+    "unit": "Ω",
+    "description": "Resistance shunting drain to source",
+    "example": "10Meg",
+    "uncertain": false
+   },
+   {
+    "name": "Rb",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Body diode series resistance",
+    "example": ".5",
+    "uncertain": false
+   },
+   {
+    "name": "Cjo",
+    "default": "0.",
+    "unit": "F",
+    "description": "Zero-bias body diode capacitance",
+    "example": "1n",
+    "uncertain": false
+   },
+   {
+    "name": "Cgs",
+    "default": "0.",
+    "unit": "F",
+    "description": "Fixed gate-source capacitance",
+    "example": "500p",
+    "uncertain": false
+   },
+   {
+    "name": "Cgdmin",
+    "default": "0.",
+    "unit": "F",
+    "description": "Lower bound of the nonlinear gate-drain capacitance",
+    "example": "300p",
+    "uncertain": false
+   },
+   {
+    "name": "Cgdmax",
+    "default": "0.",
+    "unit": "F",
+    "description": "Upper bound of the nonlinear gate-drain capacitance",
+    "example": "1000p",
+    "uncertain": false
+   },
+   {
+    "name": "A",
+    "default": "1.",
+    "unit": "-",
+    "description": "Shape factor of the nonlinear Cgd characteristic",
+    "example": ".5",
+    "uncertain": false
+   },
+   {
+    "name": "Is",
+    "default": "1e-14",
+    "unit": "A",
+    "description": "Saturation current of the body diode",
+    "example": "1e-15",
+    "uncertain": false
+   },
+   {
+    "name": "N",
+    "default": "1.",
+    "unit": "-",
+    "description": "Body diode emission coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Vj",
+    "default": "1.",
+    "unit": "V",
+    "description": "Body diode built-in potential",
+    "example": "0.87",
+    "uncertain": false
+   },
+   {
+    "name": "M",
+    "default": "0.5",
+    "unit": "-",
+    "description": "Body diode grading exponent",
+    "example": "0.5",
+    "uncertain": false
+   },
+   {
+    "name": "Fc",
+    "default": "0.5",
+    "unit": "-",
+    "description": "Forward-bias linearization fraction for the body diode capacitance",
+    "uncertain": false
+   },
+   {
+    "name": "oneway",
+    "default": "-",
+    "unit": "-",
+    "description": "Flag: the channel conducts in one direction only",
+    "example": "-",
+    "uncertain": true,
+    "note": "Flag; default/representation \"-\" in doc."
+   },
+   {
+    "name": "tt",
+    "default": "0.",
+    "unit": "sec",
+    "description": "Transit time of the body diode",
+    "example": "10n",
+    "uncertain": false
+   },
+   {
+    "name": "Eg",
+    "default": "1.11",
+    "unit": "eV",
+    "description": "Bandgap energy for body diode Is temperature scaling",
+    "uncertain": false
+   },
+   {
+    "name": "Xti",
+    "default": "3.",
+    "unit": "-",
+    "description": "Body diode Is temperature exponent",
+    "uncertain": false
+   },
+   {
+    "name": "L",
+    "default": "1.",
+    "unit": "-",
+    "description": "Channel length scale factor",
+    "uncertain": false
+   },
+   {
+    "name": "W",
+    "default": "1.",
+    "unit": "-",
+    "description": "Channel width scale factor",
+    "uncertain": false
+   },
+   {
+    "name": "Kf",
+    "default": "0.",
+    "unit": "-",
+    "description": "1/f noise coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Af",
+    "default": "1.",
+    "unit": "-",
+    "description": "1/f noise current exponent",
+    "uncertain": false
+   },
+   {
+    "name": "nchan",
+    "default": "(true)",
+    "unit": "-",
+    "description": "Flag: N-channel polarity",
+    "example": "-",
+    "uncertain": true,
+    "note": "Flag; interaction with pchan if both given undocumented."
+   },
+   {
+    "name": "pchan",
+    "default": "(false)",
+    "unit": "-",
+    "description": "Flag: P-channel polarity",
+    "example": "-",
+    "uncertain": true,
+    "note": "Flag; interaction with nchan if both given undocumented."
+   },
+   {
+    "name": "Tnom",
+    "default": "27",
+    "unit": "°C",
+    "description": "Temperature at which the parameters were extracted",
+    "example": "50",
+    "uncertain": false
+   },
+   {
+    "name": "Lmin",
+    "default": "0.",
+    "unit": "m",
+    "description": "Smallest L accepted by this bin",
+    "example": "10u",
+    "uncertain": true,
+    "note": "Binning bound semantics undocumented."
+   },
+   {
+    "name": "Lmax",
+    "default": "0.",
+    "unit": "m",
+    "description": "Largest L accepted by this bin",
+    "example": "20u",
+    "uncertain": true,
+    "note": "Binning bound semantics undocumented."
+   },
+   {
+    "name": "Wmin",
+    "default": "0.",
+    "unit": "m",
+    "description": "Smallest W accepted by this bin",
+    "example": "1",
+    "uncertain": true,
+    "note": "Binning bound semantics undocumented."
+   },
+   {
+    "name": "Wmax",
+    "default": "0.",
+    "unit": "m",
+    "description": "Largest W accepted by this bin",
+    "example": "10",
+    "uncertain": true,
+    "note": "Binning bound semantics undocumented."
+   },
+   {
+    "name": "Bex",
+    "default": "-1.5",
+    "unit": "n.a.",
+    "description": "Temperature exponent of Kp (mobility)",
+    "example": "-1.6",
+    "uncertain": false
+   },
+   {
+    "name": "vtotc",
+    "default": "0",
+    "unit": "V/°C",
+    "description": "Linear temperature coefficient of Vto; when given, replaces the phi-based Vto(T)",
+    "example": "-3m",
+    "uncertain": false
+   },
+   {
+    "name": "tksubthres1",
+    "default": "0",
+    "unit": "°C-1",
+    "description": "First-order temperature coefficient of Ksubthres",
+    "example": "1m",
+    "uncertain": false
+   },
+   {
+    "name": "tksubthres2",
+    "default": "0",
+    "unit": "°C-2",
+    "description": "Second-order temperature coefficient of Ksubthres",
+    "example": "100u",
+    "uncertain": false
+   },
+   {
+    "name": "Trs1",
+    "default": "0.",
+    "unit": "°C-1",
+    "description": "First-order temperature coefficient of Rs",
+    "example": "5m",
+    "uncertain": false
+   },
+   {
+    "name": "Trs2",
+    "default": "0.",
+    "unit": "°C-2",
+    "description": "Second-order temperature coefficient of Rs",
+    "example": "100u",
+    "uncertain": false
+   },
+   {
+    "name": "Trg1",
+    "default": "0.",
+    "unit": "°C-1",
+    "description": "First-order temperature coefficient of Rg",
+    "example": "5m",
+    "uncertain": false
+   },
+   {
+    "name": "Trg2",
+    "default": "0.",
+    "unit": "°C-2",
+    "description": "Second-order temperature coefficient of Rg",
+    "example": "100u",
+    "uncertain": false
+   },
+   {
+    "name": "Trd1",
+    "default": "0.",
+    "unit": "°C-1",
+    "description": "First-order temperature coefficient of Rd",
+    "example": "5m",
+    "uncertain": false
+   },
+   {
+    "name": "Trd2",
+    "default": "0.",
+    "unit": "°C-2",
+    "description": "Second-order temperature coefficient of Rd",
+    "example": "100u",
+    "uncertain": false
+   },
+   {
+    "name": "Trb1",
+    "default": "0.",
+    "unit": "°C-1",
+    "description": "First-order temperature coefficient of Rb",
+    "example": "5m",
+    "uncertain": false
+   },
+   {
+    "name": "Trb2",
+    "default": "0.",
+    "unit": "°C-2",
+    "description": "Second-order temperature coefficient of Rb",
+    "example": "100u",
+    "uncertain": false
+   },
+   {
+    "name": "Vds",
+    "default": "",
+    "unit": "V",
+    "description": "Rated drain-source voltage (annotation)",
+    "annotation_only": true,
+    "uncertain": false
+   },
+   {
+    "name": "Ron",
+    "default": "",
+    "unit": "Ω",
+    "description": "Typical on-resistance (annotation)",
+    "annotation_only": true,
+    "uncertain": false
+   },
+   {
+    "name": "Qg",
+    "default": "",
+    "unit": "C",
+    "description": "Gate charge needed to reach Ron (annotation)",
+    "annotation_only": true,
+    "uncertain": false
+   },
+   {
+    "name": "mfg",
+    "default": "",
+    "unit": "-",
+    "description": "Manufacturer name (annotation)",
+    "annotation_only": true,
+    "uncertain": false
+   }
+  ],
+  "instance_params": [
+   "L",
+   "W",
+   "M (area)",
+   "m",
+   "off",
+   "IC=Vds,Vgs,Vbs",
+   "temp"
+  ],
+  "notes": [
+   "DC = level 1 with L=W=1 defaults; constant Cgs; Cgd tanh (Vgd>0) / atan (Vgd<0) via a, Cgdmin, Cgdmax; body diode across external S-D outside Rs/Rd.",
+   "Polarity: `pchan` flag; default N-channel.",
+   "Temperature params added XVII 05/06/19: Bex, VtoTc, Tksubthres1/2, Trs1/2, Trg1/2, Trd1/2, Trb1/2.",
+   "UNCERTAIN: instance `M=<area>` vs `m=<value>` collide case-insensitively.",
+   "UNCERTAIN: subthres, nlev, gdsnoi observed in bundled library but undocumented for VDMOS.",
+   "Binning supported (Lmin/Lmax/Wmin/Wmax)."
+  ],
+  "sources": [
+   "LTspice Help: mmosfet",
+   "LTspice Help: mosfetmodels",
+   "LTspice assistant reference: CIRCUIT-ELEMENTS-REFERENCE",
+   "spec/changelog-notes.md"
+  ],
+  "aliases": [],
+  "uncertain": false,
+  "model_card": true
+ },
+ {
+  "type": "NMF",
+  "aliases": [
+   "PMF"
+  ],
+  "device_letters": [
+   "Z"
+  ],
+  "description": "GaAs MESFET (Statz et al. 1987)",
+  "levels": [],
+  "params": [
+   {
+    "name": "Vto",
+    "default": "-2.0",
+    "unit": "V",
+    "description": "Threshold (pinch-off) voltage",
+    "uncertain": false
+   },
+   {
+    "name": "Beta",
+    "default": "1e-4",
+    "unit": "A/V2",
+    "description": "Transconductance coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "B",
+    "default": "0.3",
+    "unit": "1/V",
+    "description": "Statz doping-tail parameter",
+    "uncertain": false
+   },
+   {
+    "name": "Alpha",
+    "default": "2.0",
+    "unit": "1/V",
+    "description": "Statz tanh saturation parameter",
+    "uncertain": false
+   },
+   {
+    "name": "Lambda",
+    "default": "0.0",
+    "unit": "1/V",
+    "description": "Output-conductance coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Rd",
+    "default": "0.0",
+    "unit": "Ω",
+    "description": "Drain series resistance",
+    "uncertain": false
+   },
+   {
+    "name": "Rs",
+    "default": "0.0",
+    "unit": "Ω",
+    "description": "Source series resistance",
+    "uncertain": false
+   },
+   {
+    "name": "Cgs",
+    "default": "0.0",
+    "unit": "F",
+    "description": "Zero-bias gate-source capacitance",
+    "uncertain": false
+   },
+   {
+    "name": "Cgd",
+    "default": "0.0",
+    "unit": "F",
+    "description": "Zero-bias gate-drain capacitance",
+    "uncertain": false
+   },
+   {
+    "name": "Pb",
+    "default": "1.0",
+    "unit": "V",
+    "description": "Gate junction built-in potential",
+    "uncertain": false
+   },
+   {
+    "name": "Kf",
+    "default": "0.0",
+    "unit": "-",
+    "description": "1/f noise coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Af",
+    "default": "1.0",
+    "unit": "-",
+    "description": "1/f noise current exponent",
+    "uncertain": false
+   },
+   {
+    "name": "Fc",
+    "default": "0.5",
+    "unit": "-",
+    "description": "Forward-bias linearization fraction for the gate capacitances",
+    "uncertain": false
+   },
+   {
+    "name": "Is",
+    "default": "1e-14",
+    "unit": "A",
+    "description": "Gate diode saturation current",
+    "uncertain": false
+   }
+  ],
+  "instance_params": [
+   "area",
+   "m",
+   "off",
+   "temp"
+  ],
+  "notes": [
+   "No temperature parameters documented (UNCERTAIN)."
+  ],
+  "sources": [
+   "LTspice Help: zmesfetandigbt"
+  ],
+  "uncertain": false,
+  "model_card": true
+ },
+ {
+  "type": "NIGBT",
+  "aliases": [
+   "PIGBT"
+  ],
+  "device_letters": [
+   "Z"
+  ],
+  "description": "IGBT (Hefner-based; R. Ritchie/ADI; subthreshold and noise)",
+  "levels": [],
+  "params": [
+   {
+    "name": "Agd",
+    "default": "5e-6",
+    "unit": "A/V2",
+    "description": "Area of the gate-drain overlap",
+    "uncertain": true,
+    "note": "Doc unit \"A/V2\" is wrong; this is an area."
+   },
+   {
+    "name": "area",
+    "default": "1e-5",
+    "unit": "m2",
+    "description": "Device active area",
+    "uncertain": true,
+    "note": "Also an instance parameter; interaction undocumented."
+   },
+   {
+    "name": "BVF",
+    "default": "1.0",
+    "unit": "-",
+    "description": "Avalanche breakdown uniformity factor",
+    "uncertain": false
+   },
+   {
+    "name": "BVN",
+    "default": "4.0",
+    "unit": "-",
+    "description": "Exponent of the avalanche multiplication",
+    "uncertain": false
+   },
+   {
+    "name": "Cgs",
+    "default": "1.24e-8",
+    "unit": "F/cm2",
+    "description": "Gate-source capacitance per unit active area",
+    "uncertain": false
+   },
+   {
+    "name": "Coxd",
+    "default": "3.5e-8",
+    "unit": "F/cm2",
+    "description": "Oxide capacitance of the gate-drain overlap, per unit area",
+    "uncertain": false
+   },
+   {
+    "name": "Jsne",
+    "default": "6.5e-13",
+    "unit": "A/cm2",
+    "description": "Emitter electron saturation current density",
+    "uncertain": false
+   },
+   {
+    "name": "KF",
+    "default": "1.0",
+    "unit": "-",
+    "description": "Triode-region transconductance factor (not a noise parameter)",
+    "uncertain": true,
+    "note": "Not flicker noise: a triode-region factor. Flicker noise is Kfn/Afn."
+   },
+   {
+    "name": "KP",
+    "default": "0.38",
+    "unit": "A/V2",
+    "description": "MOS channel transconductance coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "MUN",
+    "default": "1500",
+    "unit": "cm2/(V·s)",
+    "description": "Electron mobility in the base",
+    "uncertain": false
+   },
+   {
+    "name": "MUP",
+    "default": "450",
+    "unit": "cm2/(V·s)",
+    "description": "Hole mobility in the base",
+    "uncertain": false
+   },
+   {
+    "name": "NB",
+    "default": "2e14",
+    "unit": "1/cm3",
+    "description": "Base (drift region) doping",
+    "uncertain": false
+   },
+   {
+    "name": "Tau",
+    "default": "7.1e-6",
+    "unit": "sec",
+    "description": "Ambipolar carrier lifetime in the base",
+    "uncertain": false
+   },
+   {
+    "name": "Theta",
+    "default": "0.02",
+    "unit": "1/V",
+    "description": "Transverse-field mobility reduction factor",
+    "uncertain": false
+   },
+   {
+    "name": "Vt",
+    "default": "4.7",
+    "unit": "V",
+    "description": "MOS channel threshold voltage",
+    "uncertain": false
+   },
+   {
+    "name": "Vtd",
+    "default": "1e-3",
+    "unit": "V",
+    "description": "Threshold for depletion under the gate-drain overlap",
+    "uncertain": false
+   },
+   {
+    "name": "WB",
+    "default": "9e-5",
+    "unit": "m",
+    "description": "Metallurgical width of the base (drift) region",
+    "uncertain": false
+   },
+   {
+    "name": "subthres",
+    "default": "0.02",
+    "unit": "-",
+    "description": "Subthreshold conduction coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Kfn",
+    "default": "0.0",
+    "unit": "-",
+    "description": "1/f noise coefficient",
+    "uncertain": false
+   },
+   {
+    "name": "Afn",
+    "default": "1.0",
+    "unit": "-",
+    "description": "1/f noise current exponent",
+    "uncertain": false
+   },
+   {
+    "name": "tnom",
+    "default": "27",
+    "unit": "°C",
+    "description": "Temperature at which the parameters were extracted",
+    "uncertain": false
+   }
+  ],
+  "instance_params": [
+   "area",
+   "m",
+   "off",
+   "temp"
+  ],
+  "notes": [
+   "KF is triode region factor, not flicker noise (Kfn/Afn are noise).",
+   "Units mix cm and m per table.",
+   "UNCERTAIN: PIGBT presumably polarity mirror; no separate table.",
+   "Source table had empty header row; header promoted."
+  ],
+  "sources": [
+   "LTspice Help: zmesfetandigbt"
+  ],
+  "uncertain": false,
+  "model_card": true
+ },
+ {
+  "type": "SW",
+  "device_letters": [
+   "S"
+  ],
+  "description": "Voltage-controlled switch",
+  "levels": [
+   {
+    "level": "1",
+    "name": "Default: hard (Vh=0), hysteretic (Vh>0, trips Vt+-Vh), or smooth log-polynomial (Vh<0)",
+    "params": "see type-level params",
+    "uncertain": false
+   },
+   {
+    "level": "2",
+    "name": "Smooth atan conductance g=exp(A*atan((Vc-Vt)/|Vh|)+B), A=log(Roff/Ron)/pi, B=log(1/(Roff*Ron))/2; I=Ilimit*tanh(g*V); Ilimit default 10A; oneway/Vser/epsilon",
+    "params": "see type-level params",
+    "uncertain": false
+   }
+  ],
+  "params": [
+   {
+    "name": "Vt",
+    "default": "0.0",
+    "unit": "V",
+    "description": "Control voltage at the switching threshold",
+    "uncertain": false
+   },
+   {
+    "name": "Vh",
+    "default": "0.0",
+    "unit": "V",
+    "description": "Hysteresis half-width (its sign selects the mode)",
+    "uncertain": true,
+    "note": "Sign selects mode (0 hard, >0 hysteresis, <0 smooth); level 2 uses abs(Vh)."
+   },
+   {
+    "name": "Ron",
+    "default": "1.0",
+    "unit": "Ω",
+    "description": "Resistance when closed",
+    "uncertain": false
+   },
+   {
+    "name": "Roff",
+    "default": "1/Gmin",
+    "unit": "Ω",
+    "description": "Resistance when open",
+    "uncertain": false
+   },
+   {
+    "name": "Lser",
+    "default": "0.0",
+    "unit": "H",
+    "description": "Inductance in series with the switch",
+    "uncertain": false
+   },
+   {
+    "name": "Vser",
+    "default": "0.0",
+    "unit": "V",
+    "description": "Voltage source in series with the switch",
+    "uncertain": false
+   },
+   {
+    "name": "Ilimit",
+    "default": "Infin.",
+    "unit": "A",
+    "description": "Maximum switch current",
+    "uncertain": true,
+    "note": "Default Infin. for level 1 but 10 A for level 2 (prose)."
+   },
+   {
+    "name": "Level",
+    "default": "1",
+    "unit": "-",
+    "description": "Switch model selector (1 or 2); described in prose, not in the table",
+    "uncertain": false
+   },
+   {
+    "name": "oneway",
+    "default": "(not set)",
+    "unit": "flag",
+    "description": "Level 2: conduct in one direction only (also implied by Vser); described in prose only",
+    "uncertain": true,
+    "note": "Not in table; behavior on level 1 undocumented."
+   },
+   {
+    "name": "epsilon",
+    "default": "0",
+    "unit": "V?",
+    "description": "Level 2: smoothing width between forward conduction and reverse blocking (non-zero enables it); prose only",
+    "uncertain": true,
+    "note": "Units/default not documented."
+   }
+  ],
+  "instance_params": [
+   "on",
+   "off"
+  ],
+  "notes": [
+   "UNCERTAIN: Noiseless flag observed in bundled library.",
+   "UNCERTAIN: exact level-1 smooth polynomial."
+  ],
+  "sources": [
+   "LTspice Help: svoltagecontrolledswitch",
+   "LTspice assistant reference: CIRCUIT-ELEMENTS-REFERENCE",
+   "LTspice assistant reference: TROUBLESHOOTING-GUIDE"
+  ],
+  "aliases": [],
+  "uncertain": false,
+  "model_card": true
+ },
+ {
+  "type": "CSW",
+  "device_letters": [
+   "W"
+  ],
+  "description": "Current-controlled switch (control = current through named V source)",
+  "levels": [],
+  "params": [
+   {
+    "name": "It",
+    "default": "0.0",
+    "unit": "A",
+    "description": "Control current at the switching threshold",
+    "uncertain": false
+   },
+   {
+    "name": "Ih",
+    "default": "0.0",
+    "unit": "A",
+    "description": "Hysteresis half-width in current (its sign selects the mode)",
+    "uncertain": false
+   },
+   {
+    "name": "Ron",
+    "default": "1.0",
+    "unit": "Ω",
+    "description": "Resistance when closed",
+    "uncertain": false
+   },
+   {
+    "name": "Roff",
+    "default": "1/Gmin",
+    "unit": "Ω",
+    "description": "Resistance when open",
+    "uncertain": false
+   }
+  ],
+  "instance_params": [
+   "on",
+   "off"
+  ],
+  "notes": [
+   "Modes by sign of Ih as for SW.",
+   "UNCERTAIN: Lser/Vser/Ilimit/level 2 not documented for CSW."
+  ],
+  "sources": [
+   "LTspice Help: wcurrentcontrolledswitch"
+  ],
+  "aliases": [],
+  "uncertain": false,
+  "model_card": true
+ },
+ {
+  "type": "LTRA",
+  "device_letters": [
+   "O"
+  ],
+  "description": "Lossy transmission line (single conductor)",
+  "levels": [],
+  "params": [
+   {
+    "name": "R",
+    "default": "0.",
+    "unit": "Ω",
+    "description": "Series resistance per unit length",
+    "uncertain": false
+   },
+   {
+    "name": "L",
+    "default": "0.",
+    "unit": "H",
+    "description": "Series inductance per unit length",
+    "uncertain": false
+   },
+   {
+    "name": "G",
+    "default": "0.",
+    "unit": "1/Ω",
+    "description": "Shunt conductance per unit length",
+    "uncertain": false
+   },
+   {
+    "name": "C",
+    "default": "0.",
+    "unit": "F",
+    "description": "Shunt capacitance per unit length",
+    "uncertain": false
+   },
+   {
+    "name": "Len",
+    "default": "0.",
+    "unit": "-",
+    "description": "Line length in units (multiplies R, L, G and C)",
+    "uncertain": false
+   },
+   {
+    "name": "Rel",
+    "default": "1.",
+    "unit": "",
+    "description": "Relative tolerance on slope change for placing breakpoints",
+    "uncertain": false
+   },
+   {
+    "name": "Abs",
+    "default": "1.",
+    "unit": "",
+    "description": "Absolute tolerance on slope change for placing breakpoints",
+    "uncertain": false
+   },
+   {
+    "name": "NoStepLimit",
+    "default": "not set",
+    "unit": "(flag)",
+    "description": "Flag: allow time steps longer than the line delay",
+    "uncertain": false
+   },
+   {
+    "name": "NoControl",
+    "default": "not set",
+    "unit": "(flag)",
+    "description": "Flag: disable time-step control from the convolution error estimate",
+    "uncertain": false
+   },
+   {
+    "name": "LinInterp",
+    "default": "not set",
+    "unit": "(flag)",
+    "description": "Flag: interpolate history linearly rather than quadratically",
+    "uncertain": false
+   },
+   {
+    "name": "MixedInterp",
+    "default": "not set",
+    "unit": "(flag)",
+    "description": "Flag: fall back to linear interpolation when the quadratic fit looks unreliable",
+    "uncertain": false
+   },
+   {
+    "name": "CompactRel",
+    "default": "RELTOL",
+    "unit": "",
+    "description": "Relative tolerance for compacting the stored history",
+    "uncertain": false
+   },
+   {
+    "name": "CompactAbs",
+    "default": "ABSTOL",
+    "unit": "",
+    "description": "Absolute tolerance for compacting the stored history",
+    "uncertain": false
+   },
+   {
+    "name": "TruncNr",
+    "default": "not set",
+    "unit": "(flag)",
+    "description": "Flag: use Newton-Raphson iteration in the time-step truncation estimate",
+    "uncertain": false
+   },
+   {
+    "name": "TruncDontCut",
+    "default": "not set",
+    "unit": "(flag)",
+    "description": "Flag: never shrink the time step to bound impulse-response truncation error",
+    "uncertain": false
+   }
+  ],
+  "notes": [
+   "Flags are bare keywords.",
+   "CompactRel/CompactAbs default to RELTOL/ABSTOL options."
+  ],
+  "sources": [
+   "LTspice Help: olossytransmissionline"
+  ],
+  "aliases": [],
+  "uncertain": false,
+  "model_card": true
+ },
+ {
+  "type": "URC",
+  "device_letters": [
+   "U"
+  ],
+  "description": "Uniform distributed RC line (lumped expansion)",
+  "levels": [],
+  "params": [
+   {
+    "name": "K",
+    "default": "2.0",
+    "unit": "-",
+    "description": "Ratio between successive lump sizes (geometric progression)",
+    "uncertain": false
+   },
+   {
+    "name": "Fmax",
+    "default": "1G",
+    "unit": "Hz",
+    "description": "Highest frequency the lumped expansion must represent",
+    "uncertain": false
+   },
+   {
+    "name": "Rperl",
+    "default": "1K",
+    "unit": "Ω",
+    "description": "Resistance per meter",
+    "uncertain": false
+   },
+   {
+    "name": "Cperl",
+    "default": "1e-15",
+    "unit": "F",
+    "description": "Capacitance per meter",
+    "uncertain": false
+   },
+   {
+    "name": "Isperl",
+    "default": "0.0",
+    "unit": "A",
+    "description": "Diode saturation current per meter (non-zero turns the capacitance into a diode)",
+    "uncertain": false
+   },
+   {
+    "name": "Rsperl",
+    "default": "0.0",
+    "unit": "Ω",
+    "description": "Diode series resistance per meter",
+    "uncertain": false
+   }
+  ],
+  "instance_params": [
+   "L",
+   "N"
+  ],
+  "notes": [
+   "If Isperl != 0 capacitors become reverse-biased diodes with series Rsperl.",
+   "UNCERTAIN: lump-count formula when N omitted."
+  ],
+  "sources": [
+   "LTspice Help: uuniformrc-line"
+  ],
+  "aliases": [],
+  "uncertain": false,
+  "model_card": true
+ },
+ {
+  "type": "VSWITCH",
+  "device_letters": [
+   "S"
+  ],
+  "description": "PSpice voltage switch (UNCERTAIN: undocumented)",
+  "levels": [],
+  "params": [
+   {
+    "name": "Von",
+    "default": "",
+    "unit": "V",
+    "description": "Control voltage for the fully on state (PSpice)",
+    "uncertain": true
+   },
+   {
+    "name": "Voff",
+    "default": "",
+    "unit": "V",
+    "description": "Control voltage for the fully off state (PSpice)",
+    "uncertain": true
+   },
+   {
+    "name": "Ron",
+    "default": "",
+    "unit": "Ohm",
+    "description": "Resistance when on",
+    "uncertain": true
+   },
+   {
+    "name": "Roff",
+    "default": "",
+    "unit": "Ohm",
+    "description": "Resistance when off",
+    "uncertain": true
+   }
+  ],
+  "uncertain": true,
+  "notes": [
+   "15 uses in bundled sub/*.lib (observed in bundled library)."
+  ],
+  "sources": [
+   "LTspice Help: modelcompatibility"
+  ],
+  "aliases": [],
+  "model_card": true
+ },
+ {
+  "type": "RES",
+  "aliases": [
+   "R"
+  ],
+  "device_letters": [
+   "R"
+  ],
+  "description": "Resistor model (UNCERTAIN: undocumented; PSpice-style)",
+  "levels": [],
+  "params": [
+   {
+    "name": "TCE",
+    "default": "",
+    "unit": "%/C",
+    "description": "PSpice exponential tempco (observed)",
+    "uncertain": true
+   },
+   {
+    "name": "T_ABS",
+    "default": "",
+    "unit": "C",
+    "description": "PSpice absolute temperature (observed)",
+    "uncertain": true
+   },
+   {
+    "name": "R",
+    "default": "",
+    "unit": "",
+    "description": "Resistance multiplier (observed on type R card)",
+    "uncertain": true
+   },
+   {
+    "name": "tc1",
+    "default": "",
+    "unit": "1/C",
+    "description": "Linear tempco (observed on type R card)",
+    "uncertain": true
+   }
+  ],
+  "uncertain": true,
+  "notes": [
+   "RES: 64 uses, instance form `R17 0 62A REXP 1.09904`; R: 1 use in sub/ADR.lib (observed in bundled library)."
+  ],
+  "sources": [
+   "LTspice Help: rresistor",
+   "LTspice Help: modelcompatibility"
+  ],
+  "model_card": true
+ },
+ {
+  "type": "CAP",
+  "device_letters": [
+   "C"
+  ],
+  "description": "Capacitor model (UNCERTAIN: the C instance documentation mentions tempcos taken from a corresponding .model statement; keyword and parameters undocumented)",
+  "levels": [],
+  "params": [],
+  "uncertain": true,
+  "notes": [
+   "Not observed in bundled text libraries."
+  ],
+  "sources": [
+   "LTspice Help: ccapacitor"
+  ],
+  "aliases": [],
+  "model_card": true
+ },
+ {
+  "type": "CORE",
+  "device_letters": [
+   "L"
+  ],
+  "description": "NOT a documented .model type. Chan hysteretic core is specified via L instance parameters.",
+  "model_card": false,
+  "levels": [],
+  "params": [
+   {
+    "name": "Hc",
+    "default": "",
+    "unit": "Amp-turns/meter",
+    "description": "Coercivity (H at B = 0 on the major loop)",
+    "instance_param": true,
+    "uncertain": true,
+    "note": "No default documented."
+   },
+   {
+    "name": "Br",
+    "default": "",
+    "unit": "Tesla",
+    "description": "Remanent flux density (B at H = 0 on the major loop)",
+    "instance_param": true,
+    "uncertain": true,
+    "note": "No default documented."
+   },
+   {
+    "name": "Bs",
+    "default": "",
+    "unit": "Tesla",
+    "description": "Flux density at saturation",
+    "instance_param": true,
+    "uncertain": true,
+    "note": "No default documented."
+   },
+   {
+    "name": "Lm",
+    "default": "",
+    "unit": "meter",
+    "description": "Magnetic path length, gap excluded",
+    "instance_param": true,
+    "uncertain": true,
+    "note": "No default documented."
+   },
+   {
+    "name": "Lg",
+    "default": "",
+    "unit": "meter",
+    "description": "Air-gap length",
+    "instance_param": true,
+    "uncertain": true,
+    "note": "No default documented."
+   },
+   {
+    "name": "A",
+    "default": "",
+    "unit": "meter**2",
+    "description": "Core cross-sectional area",
+    "instance_param": true,
+    "uncertain": true,
+    "note": "No default documented."
+   },
+   {
+    "name": "N",
+    "default": "",
+    "unit": "-",
+    "description": "Winding turns",
+    "instance_param": true,
+    "uncertain": true,
+    "note": "No default documented."
+   }
+  ],
+  "notes": [
+   "Example: L1 N001 0 Hc=16. Bs=.44 Br=.10 A=0.0000251 Lm=0.0198 Lg=0.0006858 N=1000",
+   "Bup/Bdn formulas are in images not converted (UNCERTAIN)."
+  ],
+  "sources": [
+   "LTspice Help: linductor",
+   "LTspice Help: inductormodels",
+   "LTspice assistant reference: DEVICE-MODELS-GUIDE"
+  ],
+  "aliases": [],
+  "uncertain": false
+ },
+ {
+  "type": "TLINE",
+  "device_letters": [
+   "T"
+  ],
+  "description": "NOT a .model type: symbol name of lossless line; instance params Zo, Td",
+  "model_card": false,
+  "levels": [],
+  "params": [
+   {
+    "name": "Zo",
+    "default": "",
+    "unit": "Ohm",
+    "description": "Characteristic impedance (instance)",
+    "instance_param": true,
+    "uncertain": false
+   },
+   {
+    "name": "Td",
+    "default": "",
+    "unit": "s",
+    "description": "Propagation delay (instance)",
+    "instance_param": true,
+    "uncertain": false
+   }
+  ],
+  "notes": [
+   "Single propagation mode."
+  ],
+  "sources": [
+   "LTspice Help: tlosslesstransmissionline"
+  ],
+  "aliases": [],
+  "uncertain": false
+ },
+ {
+  "type": "A-DEVICE",
+  "device_letters": [
+   "A"
+  ],
+  "description": "NOT a .model type: built-in special-function/digital devices named in the model field (INV, BUF, AND, OR, XOR, SCHMITT, SCHMTBUF, SCHMTINV, DFLOP, VARISTOR, MODULATE, OTA)",
+  "model_card": false,
+  "levels": [
+   {
+    "level": "gates/schmitt/dflop/varistor/modulate",
+    "name": "Gate output and timing instance parameters",
+    "params": [
+     {
+      "name": "Vhigh",
+      "default": "1",
+      "unit": "",
+      "description": "Output voltage for logic 1",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Vlow",
+      "default": "0",
+      "unit": "",
+      "description": "Output voltage for logic 0",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Trise",
+      "default": "0",
+      "unit": "",
+      "description": "Output rise time",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Tfall",
+      "default": "Trise",
+      "unit": "",
+      "description": "Output fall time",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Tau",
+      "default": "0",
+      "unit": "",
+      "description": "Time constant of the output RC",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Cout",
+      "default": "0",
+      "unit": "",
+      "description": "Capacitance at the output",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Rout",
+      "default": "1",
+      "unit": "",
+      "description": "Output resistance",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Rhigh",
+      "default": "Rout",
+      "unit": "",
+      "description": "Output resistance when driving high",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Rlow",
+      "default": "Rout",
+      "unit": "",
+      "description": "Output resistance when driving low",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Td",
+      "default": "0",
+      "unit": "s",
+      "description": "Propagation delay; the input hold time equals Td",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Ref",
+      "default": "(Vhigh+Vlow)/2",
+      "unit": "V",
+      "description": "Input switching threshold",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Vt",
+      "default": "",
+      "unit": "V",
+      "description": "Schmitt centre threshold (trip points Vt-Vh and Vt+Vh)",
+      "instance_param": true,
+      "uncertain": true,
+      "note": "Default undocumented."
+     },
+     {
+      "name": "Vh",
+      "default": "",
+      "unit": "V",
+      "description": "Schmitt hysteresis half-width",
+      "instance_param": true,
+      "uncertain": true,
+      "note": "Default undocumented."
+     },
+     {
+      "name": "tripdt",
+      "default": "",
+      "unit": "s",
+      "description": "Time-step cap around output state changes; avoid when Trise/Tfall are set",
+      "instance_param": true,
+      "uncertain": true,
+      "note": "Default undocumented."
+     },
+     {
+      "name": "rclamp",
+      "default": "",
+      "unit": "Ohm",
+      "description": "VARISTOR clamp resistance",
+      "instance_param": true,
+      "uncertain": true,
+      "note": "Default undocumented."
+     },
+     {
+      "name": "mark",
+      "default": "",
+      "unit": "Hz",
+      "description": "MODULATE: output frequency with 1 V on the FM input",
+      "instance_param": true,
+      "uncertain": true,
+      "note": "Default undocumented."
+     },
+     {
+      "name": "space",
+      "default": "",
+      "unit": "Hz",
+      "description": "MODULATE: output frequency with 0 V on the FM input",
+      "instance_param": true,
+      "uncertain": true,
+      "note": "Default undocumented."
+     }
+    ]
+   },
+   {
+    "level": "OTA",
+    "name": "OTA instance parameters",
+    "params": [
+     {
+      "name": "G",
+      "default": "1℧",
+      "unit": "",
+      "description": "Output current per input volt (transconductance)",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Vhigh",
+      "default": "2V",
+      "unit": "",
+      "description": "Upper output compliance voltage",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Vlow",
+      "default": "0V",
+      "unit": "",
+      "description": "Lower output compliance voltage",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Rclamp",
+      "default": "1Ω",
+      "unit": "",
+      "description": "Resistance that enforces the compliance limits",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "epsilon",
+      "default": "0V",
+      "unit": "",
+      "description": "Voltage over which Rclamp is phased in",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Iout",
+      "default": "10µA",
+      "unit": "",
+      "description": "Maximum sourced output current",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Isink",
+      "default": "-Iout",
+      "unit": "",
+      "description": "Maximum sunk output current",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "asym",
+      "default": "",
+      "unit": "",
+      "description": "Flag: scale the tanh so both Iout and Isink hold and zero input gives zero output",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "linear",
+      "default": "",
+      "unit": "",
+      "description": "Flag: linear transfer instead of tanh",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "ref",
+      "default": "0V",
+      "unit": "",
+      "description": "Input offset voltage",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "en",
+      "default": "0V/√Hz",
+      "unit": "",
+      "description": "Input-referred voltage noise density",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "enk",
+      "default": "0Hz",
+      "unit": "",
+      "description": "1/f corner frequency of en",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "in",
+      "default": "0A/√Hz",
+      "unit": "",
+      "description": "Input-referred differential current noise density",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "ink",
+      "default": "0Hz",
+      "unit": "",
+      "description": "1/f corner frequency of in",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "incm",
+      "default": "0A/√Hz",
+      "unit": "",
+      "description": "Input-referred common-mode current noise density",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "incmk",
+      "default": "0Hz",
+      "unit": "",
+      "description": "1/f corner frequency of incm",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Rout",
+      "default": "∞",
+      "unit": "",
+      "description": "Load resistance at the output",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Cout",
+      "default": "0F",
+      "unit": "",
+      "description": "Load capacitance at the output",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "EAclk",
+      "default": "",
+      "unit": "",
+      "description": "Name of a gate whose clock period is used for steady-state detection (zero net OTA output charge over one period)",
+      "instance_param": true,
+      "uncertain": false
+     },
+     {
+      "name": "Ibuck",
+      "default": "",
+      "unit": "",
+      "description": "Expression for the part of the output current that does not slew the compensation capacitor",
+      "instance_param": true,
+      "uncertain": false
+     }
+    ]
+   }
+  ],
+  "params": [],
+  "notes": [
+   "UNCERTAIN: whether .model cards may be defined for A-devices.",
+   "Some A-devices and behaviors are undocumented per help."
+  ],
+  "sources": [
+   "LTspice Help: aspecialfunctions",
+   "LTspice assistant reference: CIRCUIT-ELEMENTS-REFERENCE"
+  ],
+  "aliases": [],
+  "uncertain": false
+ }
+]

@@ -1,0 +1,1285 @@
+[
+ {
+  "name": ".ac",
+  "aliases": [],
+  "syntax": [
+   ".ac <oct|dec|lin> <Nsteps> <StartFreq> <EndFreq>",
+   ".ac list <FirstFreq> [<NextFreq> ...]",
+   ".ac file=<Filename>"
+  ],
+  "keywords": [
+   {
+    "name": "oct",
+    "description": "Nsteps is the number of points per octave"
+   },
+   {
+    "name": "dec",
+    "description": "Nsteps is the number of points per decade"
+   },
+   {
+    "name": "lin",
+    "description": "Nsteps is the total number of points, evenly spaced"
+   },
+   {
+    "name": "list",
+    "description": "the frequencies are given one by one (a single one is allowed)"
+   },
+   {
+    "name": "file=",
+    "description": "the frequencies are read from a file: numbers separated by spaces or commas, comments allowed"
+   }
+  ],
+  "params": [
+   {
+    "name": "Nsteps",
+    "default": null,
+    "description": "points per octave or decade, or the total number for lin"
+   },
+   {
+    "name": "StartFreq",
+    "default": null,
+    "description": "first frequency"
+   },
+   {
+    "name": "EndFreq",
+    "default": null,
+    "description": "last frequency"
+   }
+  ],
+  "description": "Small-signal frequency sweep about the DC operating point, driven by the sources' AC values.",
+  "notes": [
+   "Output data are complex.",
+   "Single-entry list useful with .step."
+  ],
+  "uncertain": [
+   "Exact oct/dec point grid and EndFreq inclusion.",
+   "Relative path resolution for file=."
+  ],
+  "sources": [
+   "LTspice Help: ac--performansmallsignalacanalys",
+   "LTspice assistant reference: SIMULATION-COMMANDS-REFERENCE"
+  ]
+ },
+ {
+  "name": ".dc",
+  "aliases": [],
+  "syntax": [
+   ".dc <sweep1> [<sweep2> [<sweep3>]]",
+   "sweep: [<oct|dec|lin>] <srcnam> <start> <stop> <incr>",
+   "sweep: <srcnam> list <value1> [<value2> ...]",
+   "sweep: <srcnam> file=<Filename>"
+  ],
+  "keywords": [
+   {
+    "name": "oct",
+    "description": "incr is the number of points per octave"
+   },
+   {
+    "name": "dec",
+    "description": "incr is the number of points per decade"
+   },
+   {
+    "name": "lin",
+    "description": "the default; incr is the step between points"
+   },
+   {
+    "name": "list",
+    "description": "the values are given one by one"
+   },
+   {
+    "name": "file=",
+    "description": "the values are read from a file"
+   }
+  ],
+  "params": [
+   {
+    "name": "srcnam",
+    "default": null,
+    "description": "name of an independent voltage or current source"
+   },
+   {
+    "name": "start",
+    "default": null,
+    "description": "first value"
+   },
+   {
+    "name": "stop",
+    "default": null,
+    "description": "last value"
+   },
+   {
+    "name": "incr",
+    "default": null,
+    "description": "step size; may be negative"
+   }
+  ],
+  "description": "Sweeps the value of one to three independent sources and solves the DC point at each value.",
+  "notes": [
+   ".ic and device ic= are ignored for .dc.",
+   "sweep1 is innermost (SPICE convention).",
+   "Errors abort before simulation: 'This sweep spec results in only one point.', 'Only duplicate values listed.', 'Increment must not be zero.', 'DC sweep source must be an independent source.', 'syntax error' for >3 sweeps."
+  ],
+  "uncertain": [
+   "Sweeping temp in .dc (the assistant reference only).",
+   "Endpoint inclusion.",
+   "Inner/outer ordering of sweeps."
+  ],
+  "sources": [
+   "LTspice Help: dc--performadcsourcesweepanalysi",
+   "LTspice assistant reference: TROUBLESHOOTING-GUIDE",
+   "LTspice assistant reference: SIMULATION-COMMANDS-REFERENCE"
+  ]
+ },
+ {
+  "name": ".noise",
+  "aliases": [],
+  "syntax": [
+   ".noise V(<out>[,<ref>]) <src> <oct|dec|lin> <Nsteps> <StartFreq> <EndFreq>",
+   ".noise V(<out>[,<ref>]) <src> list <FirstFreq> [<NextFreq> ...]",
+   ".noise V(<out>[,<ref>]) <src> file=<Filename>"
+  ],
+  "keywords": [
+   {
+    "name": "oct",
+    "description": "Nsteps is the number of points per octave"
+   },
+   {
+    "name": "dec",
+    "description": "Nsteps is the number of points per decade"
+   },
+   {
+    "name": "lin",
+    "description": "Nsteps is the total number of points, evenly spaced"
+   },
+   {
+    "name": "list",
+    "description": "the frequencies are given one by one (a single one is allowed)"
+   },
+   {
+    "name": "file=",
+    "description": "the frequencies are read from a file: numbers separated by spaces or commas, comments allowed"
+   }
+  ],
+  "params": [
+   {
+    "name": "out",
+    "default": null,
+    "description": "output node, or a node pair for a differential output"
+   },
+   {
+    "name": "src",
+    "default": null,
+    "description": "independent source the noise is referred back to"
+   }
+  ],
+  "description": "Small-signal noise sweep: output noise density per root hertz, its input-referred equivalent, and each device's contribution.",
+  "notes": [
+   "Traces: V(onoise), V(inoise) (voltage src) or inoise (current src), per-device contributions V(<inst>), gain."
+  ],
+  "uncertain": [
+   "Exact name of input-referred trace for current-source input."
+  ],
+  "sources": [
+   "LTspice Help: noise--performanoiseanalysis",
+   "LTspice assistant reference: MEAS-REFERENCE"
+  ]
+ },
+ {
+  "name": ".op",
+  "aliases": [],
+  "syntax": [
+   ".op"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "DC operating point, with capacitors treated as open and inductors as short circuits.",
+  "notes": [
+   "Strategy: direct Newton (disable noopiter), adaptive gmin stepping (gminsteps=0), adaptive source stepping (srcsteps=0), pseudo transient (ptrantau=0).",
+   ".options logopinfo logs semiconductor OP info."
+  ],
+  "uncertain": [],
+  "sources": [
+   "LTspice Help: op--findthedcoperatingpoint"
+  ]
+ },
+ {
+  "name": ".tf",
+  "aliases": [],
+  "syntax": [
+   ".tf V(<node>[,<ref>]) <source>",
+   ".tf I(<voltage source>) <source>"
+  ],
+  "keywords": [],
+  "params": [
+   {
+    "name": "source",
+    "default": null,
+    "description": "independent source taken as the input"
+   }
+  ],
+  "description": "DC small-signal gain from an independent source to an output, plus input and output resistance.",
+  "notes": [],
+  "uncertain": [
+   "Output quantities/names (transfer function, input/output impedance) undocumented."
+  ],
+  "sources": [
+   "LTspice Help: tf--findthedcsmall-signaltransfe"
+  ]
+ },
+ {
+  "name": ".tran",
+  "aliases": [],
+  "syntax": [
+   ".tran <Tstep> <Tstop> [Tstart [dTmax]] [modifiers] [loadstate[=<filename>]] [savestate[=<filename>]] [savestatetime=<time>]",
+   ".tran <Tstop> [modifiers] [loadstate[=<filename>]] [savestate[=<filename>]] [savestatetime=<time>]"
+  ],
+  "keywords": [
+   {
+    "name": "uic",
+    "description": "don't solve an operating point; start from the given initial conditions (not recommended)"
+   },
+   {
+    "name": "steady",
+    "description": "stop once a switching regulator reaches steady state; also produces the efficiency report"
+   },
+   {
+    "name": "nodiscard",
+    "description": "keep the data from before steady state"
+   },
+   {
+    "name": "startup",
+    "description": "solve the operating point with the independent sources at zero, then ramp the top-level sources up over the first 20 us"
+   },
+   {
+    "name": "step",
+    "description": "load-step run: walk through a current source's step() list, ramping between values at 20 A/us"
+   },
+   {
+    "name": "convreport",
+    "description": "write a convergence-trouble report to the log (as .options debugtran); since 26.0.0"
+   },
+   {
+    "name": "loadstate[=<file>]",
+    "description": "start from a saved state file (26.0.0); <basename>.state by default"
+   },
+   {
+    "name": "savestate[=<file>]",
+    "description": "write a state file (26.0.0), replacing any existing one; <basename>.state by default"
+   },
+   {
+    "name": "savestatetime=<time>",
+    "description": "when savestate writes; by default at the end of the run or on cancel"
+   }
+  ],
+  "params": [
+   {
+    "name": "Tstep",
+    "default": 0,
+    "description": "output interval, also the first-step hint; may be 0"
+   },
+   {
+    "name": "Tstop",
+    "default": null,
+    "description": "end time (required)"
+   },
+   {
+    "name": "Tstart",
+    "default": 0,
+    "description": "nothing is saved before this time"
+   },
+   {
+    "name": "dTmax",
+    "default": null,
+    "description": "largest step allowed (otherwise as for .options maxstep)"
+   }
+  ],
+  "description": "Time-domain (large-signal) simulation from t = 0.",
+  "notes": [
+   "If Tstart or dTmax given, Tstep must be given.",
+   "Missing default state file on loadstate: start at t=0 with warning (26.0.2).",
+   "Default integration method trap since 24.1.0."
+  ],
+  "uncertain": [
+   "Effective default max step (Tstop/1024 vs infinite).",
+   "Quoting requirements for state filenames on .tran line.",
+   "How step-current list is specified for 'step' modifier."
+  ],
+  "sources": [
+   "LTspice Help: tran--doanonlineartransientanaly",
+   "LTspice Help: transientanalysisoptions",
+   "LTspice Help: uic",
+   "LTspice Help: steady",
+   "LTspice Help: nodiscard",
+   "LTspice Help: startup",
+   "LTspice Help: step",
+   "LTspice Help: efficiencyreport",
+   "spec/changelog-notes.md"
+  ]
+ },
+ {
+  "name": ".fra",
+  "aliases": [],
+  "syntax": [
+   ".fra [Tstart=<val>] [dTmax=<val>] [Tstep=<val>] [Tstop=<val>] [uic] [startup] [convreport] [loadstate[=<filename>]] [savestate[=<filename>]] [savestatetime=<time>]"
+  ],
+  "keywords": [
+   {
+    "name": "uic",
+    "description": "same as for .tran"
+   },
+   {
+    "name": "startup",
+    "description": "same as for .tran"
+   },
+   {
+    "name": "convreport",
+    "description": "same as for .tran"
+   },
+   {
+    "name": "loadstate[=<file>]",
+    "description": "same as for .tran"
+   },
+   {
+    "name": "savestate[=<file>]",
+    "description": "same as for .tran"
+   },
+   {
+    "name": "savestatetime=<time>",
+    "description": "same as for .tran"
+   }
+  ],
+  "params": [
+   {
+    "name": "Tstart",
+    "default": 0,
+    "description": "nothing is saved before this time"
+   },
+   {
+    "name": "dTmax",
+    "default": null,
+    "description": "largest step allowed"
+   },
+   {
+    "name": "Tstep",
+    "default": 0,
+    "description": "output interval"
+   },
+   {
+    "name": "Tstop",
+    "default": null,
+    "description": "optional end time; by default the run ends when every analyzer has finished"
+   }
+  ],
+  "description": "Transient run that drives @ analyzer devices to measure frequency response in the time domain.",
+  "notes": [
+   "Requires at least one @ device.",
+   "Raw is a transient dataset; Bode data in <circuit>.fra_<inst>.raw.",
+   ".meas AC silently discarded; .meas TRAN works."
+  ],
+  "uncertain": [
+   "Whether steady/nodiscard/step accepted."
+  ],
+  "sources": [
+   "LTspice Help: dotfra",
+   "LTspice Help: fra_device",
+   "LTspice assistant reference: SIMULATION-COMMANDS-REFERENCE",
+   "LTspice assistant reference: TROUBLESHOOTING-GUIDE"
+  ]
+ },
+ {
+  "name": ".step",
+  "aliases": [],
+  "syntax": [
+   ".step [<oct|dec|lin>] <item> <start> <end> <incr>",
+   ".step <item> list <value1> [<value2> ...]",
+   ".step <item> file=<filename>",
+   "item: <Vname>|<Iname> | param <name> | <modeltype> <modelname>(<param>) | temp"
+  ],
+  "keywords": [
+   {
+    "name": "oct",
+    "description": "incr is the number of points per octave"
+   },
+   {
+    "name": "dec",
+    "description": "incr is the number of points per decade"
+   },
+   {
+    "name": "lin",
+    "description": "the default; incr is the step between points"
+   },
+   {
+    "name": "list",
+    "description": "the values are given one by one, as plain numbers ({} expressions are not allowed)"
+   },
+   {
+    "name": "file=",
+    "description": "the values are read from a file"
+   },
+   {
+    "name": "param",
+    "description": "needed before the name of a .param"
+   },
+   {
+    "name": "temp",
+    "description": "sweeps the temperature"
+   }
+  ],
+  "params": [
+   {
+    "name": "start",
+    "default": null,
+    "description": ""
+   },
+   {
+    "name": "end",
+    "default": null,
+    "description": ""
+   },
+   {
+    "name": "incr",
+    "default": null,
+    "description": ""
+   }
+  ],
+  "description": "Reruns the analysis over a range of values of a source, a .param, a model parameter or the temperature.",
+  "notes": [
+   "Nested up to 3 levels.",
+   "First .step dimension sorted increasing (XVII 05/16/18).",
+   ".step in .lib'ed files ignored.",
+   "At least 2 distinct steps required; errors: 'This results in only one step.', 'Only duplicate values listed.', 'Increment must not be zero.', 'Expected list numbers here.', 'Expected \"(\" here.' (missing param), 'Expected number here.' (oct/dec/lin after item)."
+  ],
+  "uncertain": [
+   "Which line is first/outer dimension; step numbering order.",
+   "Endpoint inclusion.",
+   "Whether start/end/incr accept expressions."
+  ],
+  "sources": [
+   "LTspice Help: step--parametersweeps",
+   "LTspice assistant reference: SIMULATION-COMMANDS-REFERENCE",
+   "LTspice assistant reference: TROUBLESHOOTING-GUIDE",
+   "spec/changelog-notes.md"
+  ]
+ },
+ {
+  "name": ".temp",
+  "aliases": [],
+  "syntax": [
+   ".temp <T1> [<T2> ...]"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Older form of a temperature sweep; the same as .step temp list <T1> <T2> ...",
+  "notes": [],
+  "uncertain": [
+   "Single-value .temp semantics (the assistant reference suggests it is accepted)."
+  ],
+  "sources": [
+   "LTspice Help: temp--temperaturesweeps",
+   "LTspice assistant reference: TROUBLESHOOTING-GUIDE"
+  ]
+ },
+ {
+  "name": ".meas",
+  "aliases": [
+   ".measure"
+  ],
+  "syntax": [
+   ".MEAS[URE] [AC|DC|OP|TRAN|TF|NOISE] <name> [<FIND|DERIV|PARAM> <expr>] [WHEN <expr> | AT=<expr>] [TD=<val1>] [<RISE|FALL|CROSS>=[<count1>|LAST]]",
+   ".MEAS[URE] [AC|DC|OP|TRAN|TF|NOISE] <name> [<AVG|MAX|MIN|PP|RMS|INTEG> <expr>] [TRIG <lhs1> [[VAL]=]<rhs1>] [TD=<val1>] [<RISE|FALL|CROSS>=<count1>] [TARG <lhs2> [[VAL]=]<rhs2>] [TD=<val2>] [<RISE|FALL|CROSS>=<count2>]"
+  ],
+  "keywords": [
+   {
+    "name": "AC|DC|OP|TRAN|TF|NOISE",
+    "description": "only evaluate for this analysis"
+   },
+   {
+    "name": "FIND",
+    "description": "value of an expression"
+   },
+   {
+    "name": "DERIV",
+    "description": "slope of an expression"
+   },
+   {
+    "name": "PARAM",
+    "description": "arithmetic on other results"
+   },
+   {
+    "name": "WHEN",
+    "description": "point where a condition crosses"
+   },
+   {
+    "name": "AT",
+    "description": "fixed abscissa"
+   },
+   {
+    "name": "TD",
+    "description": "ignore crossings before this delay"
+   },
+   {
+    "name": "RISE",
+    "description": "count upward crossings"
+   },
+   {
+    "name": "FALL",
+    "description": "count downward crossings"
+   },
+   {
+    "name": "CROSS",
+    "description": "count crossings either way"
+   },
+   {
+    "name": "LAST",
+    "description": "the final crossing"
+   },
+   {
+    "name": "AVG",
+    "description": "mean"
+   },
+   {
+    "name": "MAX",
+    "description": "largest value"
+   },
+   {
+    "name": "MIN",
+    "description": "smallest value"
+   },
+   {
+    "name": "PP",
+    "description": "max minus min"
+   },
+   {
+    "name": "RMS",
+    "description": "root-mean-square"
+   },
+   {
+    "name": "INTEG",
+    "description": "integral over the abscissa"
+   },
+   {
+    "name": "TRIG",
+    "description": "condition that opens the interval"
+   },
+   {
+    "name": "TARG",
+    "description": "condition that closes the interval"
+   },
+   {
+    "name": "VAL",
+    "description": "optional word before the threshold"
+   },
+   {
+    "name": "FROM",
+    "description": "fixed start of the interval (seen in third-party examples)"
+   },
+   {
+    "name": "TO",
+    "description": "fixed end of the interval (seen in third-party examples)"
+   }
+  ],
+  "params": [],
+  "description": "Measurement evaluated on the saved waveforms after the run; results go to the .log and the .db file.",
+  "notes": [
+   "Conditions must pass through equality (crossing).",
+   "AC: conditions use real part only; results complex, formatted by meascplxfmt (bode default).",
+   "NOISE: AVG and RMS give RMS noise, INTEG integrated total noise (quadrature).",
+   "Names casefolded in log and db.",
+   "Stepped: per-measurement tables 'Measurement: <name>' with tab-separated step column.",
+   "Log formats: '<name>: <expr> =<val> at <x>', '<name>: <lhs>=<rhs> AT <x>', '<name>: MAX(<expr>)=<val> FROM <a> TO <b>', '<name>: <expr>=<val>' for PARAM.",
+   "SQLite .db (24.1.9): tables schema, Parameters, Steps, Measurements, Results.",
+   ".meas AC discarded in .fra runs."
+  ],
+  "uncertain": [
+   "Failure output text.",
+   "DERIV semantics.",
+   "FROM/TO grammar.",
+   "Evaluation order of dependent measurements.",
+   "measdgt vs observed 12-digit output.",
+   "Exact whitespace in log output."
+  ],
+  "sources": [
+   "LTspice Help: measure--evaluateuser-definedele",
+   "LTspice assistant reference: MEAS-REFERENCE",
+   "LTspice assistant reference: MEASURE-DATABASE-REFERENCE",
+   "LTspice assistant reference: SIMULATION-COMMANDS-REFERENCE",
+   "spec/changelog-notes.md"
+  ],
+  "forms": [
+   {
+    "form": "FIND_AT",
+    "grammar": ".meas [<analysis>] <name> FIND <expr> AT[=]<x>",
+    "result": "the expression's value at abscissa x",
+    "db_type": 1
+   },
+   {
+    "form": "FIND_WHEN",
+    "grammar": ".meas [<analysis>] <name> FIND <expr> WHEN <lhs>=<rhs> [TD=<t>] [RISE|FALL|CROSS=<n>|LAST]",
+    "result": "the expression's value where lhs-rhs crosses zero for the n-th time (first crossing by default)",
+    "db_type": 1
+   },
+   {
+    "form": "WHEN",
+    "grammar": ".meas [<analysis>] <name> WHEN <lhs>=<rhs> [TD=<t>] [RISE|FALL|CROSS=<n>|LAST]",
+    "result": "the abscissa of the crossing",
+    "db_type": 3
+   },
+   {
+    "form": "DERIV",
+    "grammar": ".meas [<analysis>] <name> DERIV <expr> (AT[=]<x> | WHEN <lhs>=<rhs> [TD=] [RISE|FALL|CROSS=<n>|LAST])",
+    "result": "slope of the expression against the abscissa at that point",
+    "db_type": null,
+    "uncertain": true
+   },
+   {
+    "form": "PARAM",
+    "grammar": ".meas [<analysis>] <name> PARAM <expr>",
+    "result": "arithmetic on other .meas results and .params; any waveform value is taken at the last simulated point",
+    "db_type": 0
+   },
+   {
+    "form": "RANGE_OP",
+    "grammar": ".meas [<analysis>] <name> <AVG|MAX|MIN|PP|RMS|INTEG> <expr> [TRIG <lhs1> [[VAL]=]<rhs1> [TD=<t1>] [RISE|FALL|CROSS=<n1>|LAST]] [TARG <lhs2> [[VAL]=]<rhs2> [TD=<t2>] [RISE|FALL|CROSS=<n2>|LAST]]",
+    "result": "the operation applied between the TRIG and TARG points (the whole data range by default)",
+    "db_type": 2
+   },
+   {
+    "form": "RANGE_FROM_TO",
+    "grammar": ".meas [<analysis>] <name> <AVG|MAX|MIN|PP|RMS|INTEG> <expr> [FROM <x1>] [TO <x2>]",
+    "result": "the operation applied between two fixed abscissas",
+    "db_type": 2,
+    "uncertain": true,
+    "note": "FROM/TO is not in the documented grammar; it appears in third-party examples and in LTspice log output"
+   },
+   {
+    "form": "TRIG_TARG",
+    "grammar": ".meas [<analysis>] <name> TRIG <lhs1> [[VAL]=]<rhs1> [TD=] [RISE|FALL|CROSS=<n>|LAST] TARG <lhs2> [[VAL]=]<rhs2> [TD=] [RISE|FALL|CROSS=<n>|LAST]",
+    "result": "abscissa of TARG minus abscissa of TRIG",
+    "db_type": null
+   }
+  ]
+ },
+ {
+  "name": ".four",
+  "aliases": [],
+  "syntax": [
+   ".four <frequency> [Nharmonics] [Nperiods] <data trace1> [<data trace2> ...]"
+  ],
+  "keywords": [],
+  "params": [
+   {
+    "name": "frequency",
+    "default": null,
+    "description": "frequency of the fundamental"
+   },
+   {
+    "name": "Nharmonics",
+    "default": 9,
+    "description": "how many harmonics to report"
+   },
+   {
+    "name": "Nperiods",
+    "default": 1,
+    "description": "how many periods, counted back from the end, to analyse; -1 for all the data"
+   }
+  ],
+  "description": "After .tran, prints the Fourier coefficients of the given traces to the log.",
+  "notes": [
+   "Zero-phase sine fundamental reported with 90 degree phase.",
+   "Disable compression for accuracy."
+  ],
+  "uncertain": [
+   "Log output format; resampling method."
+  ],
+  "sources": [
+   "LTspice Help: four--computeafouriercomponent",
+   "LTspice Help: compression"
+  ]
+ },
+ {
+  "name": ".save",
+  "aliases": [],
+  "syntax": [
+   ".save <trace> [<trace> ...]"
+  ],
+  "keywords": [
+   {
+    "name": "*",
+    "description": "matches any run of characters"
+   },
+   {
+    "name": "?",
+    "description": "matches one character"
+   },
+   {
+    "name": ":",
+    "description": "separates hierarchy levels"
+   }
+  ],
+  "params": [],
+  "description": "Restricts which traces are written to the .raw file.",
+  "notes": [
+   "I(Q2) saves all terminal currents; Ic(Q2) one terminal.",
+   ".save V(*) Id(*); .save V(x23:*).",
+   "Without .save, GUI Save Defaults apply."
+  ],
+  "uncertain": [
+   "Accumulation across multiple .save; whether 'internal' keyword exists."
+  ],
+  "sources": [
+   "LTspice Help: save--limitthequantityofsaveddat",
+   "LTspice Help: savedefaults"
+  ]
+ },
+ {
+  "name": ".wave",
+  "aliases": [],
+  "syntax": [
+   ".wave <filename.wav>|<string expression> <Nbits> <SampleRate> V(out) [V(out2) ...]"
+  ],
+  "keywords": [],
+  "params": [
+   {
+    "name": "Nbits",
+    "default": null,
+    "description": "bits per sample, 1 to 32"
+   },
+   {
+    "name": "SampleRate",
+    "default": null,
+    "description": "samples per simulated second, 1 to 4294967295"
+   },
+   {
+    "name": "channels",
+    "default": null,
+    "description": "one channel per trace, 1 to 65535"
+   }
+  ],
+  "description": "Writes traces to a .wav audio file.",
+  "notes": [
+   "Full scale -1..+1 V or A.",
+   "Relative path from schematic/netlist directory; quotes for spaces."
+  ],
+  "uncertain": [
+   "Clipping/quantization/interpolation details; nature of 24.1.6 enhancement."
+  ],
+  "sources": [
+   "LTspice Help: wave--writeselectednodestoawavfi",
+   "spec/changelog-notes.md"
+  ]
+ },
+ {
+  "name": ".net",
+  "aliases": [],
+  "syntax": [
+   ".net [V(out[,ref])|I(Rout)] <Vin|Iin> [Rin=<val>] [Rout=<val>]"
+  ],
+  "keywords": [],
+  "params": [
+   {
+    "name": "Rin",
+    "default": "1 Ohm (or source Rser)",
+    "description": "input port termination"
+   },
+   {
+    "name": "Rout",
+    "default": "1 Ohm (or Rout resistor value)",
+    "description": "output port termination"
+   }
+  ],
+  "description": "During .ac, computes two-port parameters (Y, Z, H, S) and the input/output impedance and admittance.",
+  "notes": [
+   "Terminations affect only .net computation, not normal .ac results."
+  ],
+  "uncertain": [
+   "Output trace names."
+  ],
+  "sources": [
+   "LTspice Help: net--computenetworkparametersina"
+  ]
+ },
+ {
+  "name": ".backanno",
+  "aliases": [],
+  "syntax": [
+   ".backanno"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Tells the simulator to record pin names and port currents in the .raw so the schematic can cross-probe; the netlister adds it.",
+  "notes": [],
+  "uncertain": [],
+  "sources": [
+   "LTspice Help: backanno--annotatethesubcircuitp"
+  ]
+ },
+ {
+  "name": ".param",
+  "aliases": [],
+  "syntax": [
+   ".param <name>=<expr> [<name>=<expr> ...]",
+   ".param <name>=\"<string>\""
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Defines numeric or string parameters; they are evaluated before the simulation starts.",
+  "notes": [
+   "Definition order irrelevant; circular dependencies error.",
+   "Built-ins: PI, BOLTZ=1.3806503e-23, ECHARGE=1.602176462e-19, PLANCK=6.62620e-34, KELVIN=-273.15, GMIN=1e-12 (redefinable).",
+   "temp reserved at top level.",
+   "Scope local in .subckt.",
+   "String params: only + concatenation; numbers converted to string before ops ('1+3+\"text\"' -> '13text').",
+   "Duplicates from same file location accepted (24.1.2)."
+  ],
+  "uncertain": [
+   "Visibility of subckt .param in nested subckts.",
+   "== and != operators (the assistant reference only)."
+  ],
+  "sources": [
+   "LTspice Help: param--user-definedparameters",
+   "LTspice assistant reference: SIMULATION-COMMANDS-REFERENCE",
+   "spec/changelog-notes.md"
+  ]
+ },
+ {
+  "name": ".func",
+  "aliases": [],
+  "syntax": [
+   ".func <name>([args]) {<expression>}"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Defines a function of its arguments; names it does not bind are looked up where it is called.",
+  "notes": [
+   "Scope inside .subckt limited to that subckt and its children.",
+   "Free names resolved at point of use (dynamic scoping)."
+  ],
+  "uncertain": [
+   "Whether braces are mandatory."
+  ],
+  "sources": [
+   "LTspice Help: func--userdefinedfunctions",
+   "LTspice Help: user-definedfunctions"
+  ]
+ },
+ {
+  "name": ".subckt",
+  "aliases": [],
+  "syntax": [
+   ".subckt <name> <port1> [<port2> ...] [params: <p>=<v> ...]",
+   ".ends [<name>]"
+  ],
+  "keywords": [
+   {
+    "name": "params:",
+    "description": "list of default parameter values (seen in third-party examples only)"
+   }
+  ],
+  "params": [],
+  "description": "Starts a subcircuit definition; instances are expanded in place before simulation.",
+  "notes": [
+   "Instance: Xxxx n1 n2 ... <name>|<string expression> [<p>=<expr> ...].",
+   "Unused subckts with syntax errors in libraries ignored (24.1.10)."
+  ],
+  "uncertain": [
+   "params: grammar and precedence.",
+   "Nested definitions."
+  ],
+  "sources": [
+   "LTspice Help: subckt--defineasubcircuit",
+   "LTspice Help: ends--endofsubcircuitdefinition",
+   "LTspice Help: xsubcircuit",
+   "LTspice assistant reference: SIMULATION-COMMANDS-REFERENCE"
+  ]
+ },
+ {
+  "name": ".ends",
+  "aliases": [],
+  "syntax": [
+   ".ends [<name>]"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Closes a subcircuit definition.",
+  "notes": [],
+  "uncertain": [],
+  "sources": [
+   "LTspice Help: ends--endofsubcircuitdefinition"
+  ]
+ },
+ {
+  "name": ".model",
+  "aliases": [],
+  "syntax": [
+   ".model <modname>|<string expression> <type>[(<parameter list>)]",
+   ".model <modname>|<string expression> ako: <modname>|<string expression> [<type>] [(<parameter list>)]"
+  ],
+  "keywords": [
+   {
+    "name": "ako:",
+    "description": "copy another model, then override the listed parameters"
+   }
+  ],
+  "params": [],
+  "description": "Defines a device model (parameters in models.md).",
+  "notes": [
+   "Types: SW CSW URC LTRA D NPN PNP NJF PJF NMOS PMOS NMF PMF NIGBT PIGBT VDMOS.",
+   "Same name allowed for different types; identical duplicates accepted (24.1.2); unknown params are warnings (24.1.8)."
+  ],
+  "uncertain": [],
+  "sources": [
+   "LTspice Help: model--defineaspicemodel",
+   "spec/changelog-notes.md"
+  ]
+ },
+ {
+  "name": ".include",
+  "aliases": [
+   ".inc"
+  ],
+  "syntax": [
+   ".include <filename>"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Inserts the text of another file at this point.",
+  "notes": [
+   "Relative path resolved against folder of the including file.",
+   "No extension assumed."
+  ],
+  "uncertain": [
+   "Whether lib search paths are also used."
+  ],
+  "sources": [
+   "LTspice Help: include--includeanotherfile",
+   "LTspice Help: mosfetmodels"
+  ]
+ },
+ {
+  "name": ".lib",
+  "aliases": [],
+  "syntax": [
+   ".lib <filename>",
+   ".lib \"<filename>\" <entryname>",
+   ".lib '<filename>' <entryname>",
+   "(in library file) .lib <entryname> ... .endl"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Reads model and subcircuit definitions from a library file; other content of the file is ignored.",
+  "notes": [
+   "Search order: calling netlist dir, user lib dir, user search paths, %LOCALAPPDATA%\\LTspice\\lib\\cmp, ...\\lib\\sub.",
+   ".step in .lib files ignored.",
+   "Encrypted libraries via -encrypt."
+  ],
+  "uncertain": [
+   "Distinguishing include-form vs section-header form."
+  ],
+  "sources": [
+   "LTspice Help: lib--includealibrary",
+   "spec/changelog-notes.md"
+  ]
+ },
+ {
+  "name": ".global",
+  "aliases": [],
+  "syntax": [
+   ".global <node1> [<node2> ...]"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Makes the named nodes global.",
+  "notes": [
+   "0 always global; $G_* names global."
+  ],
+  "uncertain": [],
+  "sources": [
+   "LTspice Help: global--declareglobalnodes"
+  ]
+ },
+ {
+  "name": ".end",
+  "aliases": [],
+  "syntax": [
+   ".end"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Optional end marker; anything after it is ignored.",
+  "notes": [],
+  "uncertain": [],
+  "sources": [
+   "LTspice Help: end--endofnetlist",
+   "LTspice Help: generalstructureandconventions"
+  ]
+ },
+ {
+  "name": ".ic",
+  "aliases": [],
+  "syntax": [
+   ".ic [V(<n>)=<voltage>] [I(<inductor>)=<current>] ..."
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Initial node voltages and inductor currents, imposed while solving the initial operating point.",
+  "notes": [
+   "Applies to .op/.tran/.ac/.noise/.tf; ignored for .dc.",
+   "Inductor with IC treated as infinite-impedance current source.",
+   "With uic, OP skipped."
+  ],
+  "uncertain": [
+   "Constraint implementation; subckt node support."
+  ],
+  "sources": [
+   "LTspice Help: ic--setinitialconditions",
+   "LTspice Help: ccapacitor",
+   "LTspice Help: linductor"
+  ]
+ },
+ {
+  "name": ".nodeset",
+  "aliases": [],
+  "syntax": [
+   ".nodeset V(<node1>)=<voltage> [V(<node2>)=<voltage> ...]"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Starting guesses for the operating point: solved once with the voltages held, then released.",
+  "notes": [],
+  "uncertain": [],
+  "sources": [
+   "LTspice Help: nodeset--supplyhintsforinitialdc"
+  ]
+ },
+ {
+  "name": ".savebias",
+  "aliases": [],
+  "syntax": [
+   ".savebias <filename> [internal] [temp=<value>] [time=<value> [repeat]] [step=<value>] [DC1=<value>] [DC2=<value>] [DC3=<value>]"
+  ],
+  "keywords": [
+   {
+    "name": "internal",
+    "description": "also write device-internal nodes"
+   },
+   {
+    "name": "repeat",
+    "description": "write again every time period"
+   }
+  ],
+  "params": [
+   {
+    "name": "temp",
+    "default": null,
+    "description": "which temperature to save"
+   },
+   {
+    "name": "time",
+    "default": null,
+    "description": "save the first solved point after this time (.tran)"
+   },
+   {
+    "name": "step",
+    "default": null,
+    "description": "which .step run to save"
+   },
+   {
+    "name": "DC1",
+    "default": null,
+    "description": "which value of the first .dc sweep to save"
+   },
+   {
+    "name": "DC2",
+    "default": null,
+    "description": "which value of the second .dc sweep"
+   },
+   {
+    "name": "DC3",
+    "default": null,
+    "description": "which value of the third .dc sweep"
+   }
+  ],
+  "description": "Writes the DC solution to a file as .nodeset lines.",
+  "notes": [
+   "Superseded by .savestate for transient (24.1)."
+  ],
+  "uncertain": [
+   "Meaning of step= value."
+  ],
+  "sources": [
+   "LTspice Help: savebias--saveoperatingpointtodi"
+  ]
+ },
+ {
+  "name": ".loadbias",
+  "aliases": [],
+  "syntax": [
+   ".loadbias <filename>"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Reads a file written by .savebias (a list of .nodeset lines).",
+  "notes": [],
+  "uncertain": [],
+  "sources": [
+   "LTspice Help: loadbias--loadapreviouslysolvedd"
+  ]
+ },
+ {
+  "name": ".savestate",
+  "aliases": [],
+  "syntax": [
+   ".savestate [<statefilename>] [time=<value>]"
+  ],
+  "keywords": [],
+  "params": [
+   {
+    "name": "statefilename",
+    "default": "<basename>.state",
+    "description": "must be quoted when given"
+   },
+   {
+    "name": "time",
+    "default": "end of simulation or cancel",
+    "description": "when to save"
+   }
+  ],
+  "description": "Saves the full transient state to a file (LTspice's own format).",
+  "notes": [
+   "Multiple allowed; overwrites existing file."
+  ],
+  "uncertain": [],
+  "sources": [
+   "LTspice Help: savestate",
+   "spec/changelog-notes.md"
+  ]
+ },
+ {
+  "name": ".loadstate",
+  "aliases": [],
+  "syntax": [
+   ".loadstate [<statefilename>] [reset]"
+  ],
+  "keywords": [
+   {
+    "name": "reset",
+    "description": "show the waveform from zero, measured from the saved time (as if Tstart were the saved time)"
+   }
+  ],
+  "params": [
+   {
+    "name": "statefilename",
+    "default": "<basename>.state",
+    "description": "must be quoted when given"
+   }
+  ],
+  "description": "Resumes a transient or .fra run from a saved state, continuing from the saved time.",
+  "notes": [
+   "Circuit, solver and integration method must match.",
+   "Missing default file: start at t=0 with warning (26.0.2)."
+  ],
+  "uncertain": [
+   "Exact reset semantics."
+  ],
+  "sources": [
+   "LTspice Help: loadstate",
+   "spec/changelog-notes.md"
+  ]
+ },
+ {
+  "name": ".options",
+  "aliases": [
+   ".option"
+  ],
+  "syntax": [
+   ".options <name>[=<value>] [<name>[=<value>] ...]"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Sets simulator options (listed in options.md).",
+  "notes": [
+   "Netlist options override GUI settings."
+  ],
+  "uncertain": [],
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ]
+ },
+ {
+  "name": ".machine",
+  "aliases": [
+   ".mach"
+  ],
+  "syntax": [
+   ".mach[ine] [<tripdt>]",
+   ".state <name> <value>",
+   ".rule <old state> <new state> <condition>",
+   ".output (<posnode>[, <negnode>]) <expression>",
+   ".endmach[ine]"
+  ],
+  "keywords": [
+   {
+    "name": "*",
+    "description": "as the old state, matches every state; these rules are checked first"
+   },
+   {
+    "name": "state",
+    "description": "in .output expressions, the value of the current state"
+   }
+  ],
+  "params": [
+   {
+    "name": "tripdt",
+    "default": null,
+    "description": "optional time tolerance"
+   }
+  ],
+  "description": "Block that defines a state machine: states, transition rules, and outputs.",
+  "notes": [
+   "First declared state is initial.",
+   "Rules checked in order; fire when condition > 0.5; one rule per timestep.",
+   ".output are current sources; need external load."
+  ],
+  "uncertain": [
+   "tripdt semantics; current direction; evaluation timing."
+  ],
+  "sources": [
+   "LTspice Help: machine--arbitrarystatemachine",
+   "spec/changelog-notes.md"
+  ]
+ },
+ {
+  "name": ".keepnode",
+  "aliases": [],
+  "syntax": [
+   ".keepnode <node1> [, <node2> [, ...]]"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Keeps nodes that would otherwise be optimized away; mainly matters for .noise.",
+  "notes": [],
+  "uncertain": [
+   "Separator rules; which nodes are removed."
+  ],
+  "sources": [
+   "LTspice Help: dotkeep"
+  ]
+ },
+ {
+  "name": ".text",
+  "aliases": [],
+  "syntax": [
+   ".text <name>=\"<string>\" (UNCERTAIN)"
+  ],
+  "keywords": [],
+  "params": [],
+  "description": "Defines a named string; string .params have taken over this role.",
+  "notes": [],
+  "uncertain": [
+   "Syntax entirely undocumented in 26.1.1 help."
+  ],
+  "sources": [
+   "spec/changelog-notes.md"
+  ]
+ }
+]

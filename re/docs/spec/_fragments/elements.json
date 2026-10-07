@@ -1,0 +1,2663 @@
+[
+ {
+  "letter": "A",
+  "name": "Special function device (gates, Schmitt, DFLOP, VARISTOR, MODULATE, OTA)",
+  "syntax": [
+   "Annn n001 n002 n003 n004 n005 n006 n007 n008 <model> [instance parameters]",
+   "Annn n001 n002 n003 n004 n005 n006 n007 n008 OTA [instance parameters]"
+  ],
+  "nodes": [
+   "in1",
+   "in2",
+   "in3",
+   "in4",
+   "in5",
+   "out (true)",
+   "out (complement)",
+   "common"
+  ],
+  "instance_params": [
+   {
+    "name": "Vhigh",
+    "default": "1",
+    "unit": "V",
+    "type": "number",
+    "description": "Output high level for gates and Schmitt devices; for the OTA, the upper output clamp (default 2 V there)",
+    "uncertain": false
+   },
+   {
+    "name": "Vlow",
+    "default": "0",
+    "unit": "V",
+    "type": "number",
+    "description": "Output low level; for the OTA, the lower output clamp",
+    "uncertain": false
+   },
+   {
+    "name": "Trise",
+    "default": "0",
+    "unit": "s",
+    "type": "number",
+    "description": "Output rise time",
+    "uncertain": false
+   },
+   {
+    "name": "Tfall",
+    "default": "Trise",
+    "unit": "s",
+    "type": "number",
+    "description": "Output fall time",
+    "uncertain": false
+   },
+   {
+    "name": "Tau",
+    "default": "0",
+    "unit": "s",
+    "type": "number",
+    "description": "Output RC time constant; use either this or Trise/Tfall",
+    "uncertain": false
+   },
+   {
+    "name": "Cout",
+    "default": "0",
+    "unit": "F",
+    "type": "number",
+    "description": "Capacitance on the output",
+    "uncertain": false
+   },
+   {
+    "name": "Rout",
+    "default": "1",
+    "unit": "ohm",
+    "type": "number",
+    "description": "Output resistance (OTA: infinite unless set)",
+    "uncertain": false
+   },
+   {
+    "name": "Rhigh",
+    "default": "Rout",
+    "unit": "ohm",
+    "type": "number",
+    "description": "Output resistance while high",
+    "uncertain": false
+   },
+   {
+    "name": "Rlow",
+    "default": "Rout",
+    "unit": "ohm",
+    "type": "number",
+    "description": "Output resistance while low",
+    "uncertain": false
+   },
+   {
+    "name": "Td",
+    "default": "0",
+    "unit": "s",
+    "type": "number",
+    "description": "Propagation delay; inputs must also hold for Td",
+    "uncertain": false
+   },
+   {
+    "name": "Ref",
+    "default": "(Vhigh+Vlow)/2",
+    "unit": "V",
+    "type": "number",
+    "description": "Input switching threshold; for the OTA, the input offset (default 0)",
+    "uncertain": false
+   },
+   {
+    "name": "tripdt",
+    "default": null,
+    "unit": "s",
+    "type": "number",
+    "description": "Step-size cap around output transitions; best left unset when Trise/Tfall are given",
+    "uncertain": false
+   },
+   {
+    "name": "Vt",
+    "default": null,
+    "unit": "V",
+    "type": "number",
+    "description": "Schmitt threshold centre",
+    "uncertain": true
+   },
+   {
+    "name": "Vh",
+    "default": null,
+    "unit": "V",
+    "type": "number",
+    "description": "Schmitt half-width of the hysteresis band (thresholds at Vt±Vh)",
+    "uncertain": true
+   },
+   {
+    "name": "rclamp",
+    "default": null,
+    "unit": "ohm",
+    "type": "number",
+    "description": "VARISTOR: resistance once in breakdown. OTA (Rclamp): clamp resistance, default 1 ohm",
+    "uncertain": true
+   },
+   {
+    "name": "mark",
+    "default": null,
+    "unit": "Hz",
+    "type": "number",
+    "description": "MODULATE: output frequency with 1 V on the FM input",
+    "uncertain": true
+   },
+   {
+    "name": "space",
+    "default": null,
+    "unit": "Hz",
+    "type": "number",
+    "description": "MODULATE: output frequency with 0 V on the FM input",
+    "uncertain": true
+   },
+   {
+    "name": "G",
+    "default": "1",
+    "unit": "S",
+    "type": "number",
+    "description": "OTA transconductance",
+    "uncertain": false
+   },
+   {
+    "name": "epsilon",
+    "default": "0",
+    "unit": "V",
+    "type": "number",
+    "description": "OTA: voltage span over which Rclamp is blended in",
+    "uncertain": false
+   },
+   {
+    "name": "Iout",
+    "default": "10u",
+    "unit": "A",
+    "type": "number",
+    "description": "OTA: largest sourced output current",
+    "uncertain": false
+   },
+   {
+    "name": "Isink",
+    "default": "-Iout",
+    "unit": "A",
+    "type": "number",
+    "description": "OTA: largest sunk output current",
+    "uncertain": false
+   },
+   {
+    "name": "asym",
+    "default": null,
+    "unit": null,
+    "type": "flag",
+    "description": "OTA: scale the tanh so that Iout and Isink are both honoured and zero input gives zero output",
+    "uncertain": false
+   },
+   {
+    "name": "linear",
+    "default": null,
+    "unit": null,
+    "type": "flag",
+    "description": "OTA: linear transfer instead of tanh",
+    "uncertain": false
+   },
+   {
+    "name": "en",
+    "default": "0",
+    "unit": "V/sqrt(Hz)",
+    "type": "number",
+    "description": "OTA: input voltage noise density",
+    "uncertain": false
+   },
+   {
+    "name": "enk",
+    "default": "0",
+    "unit": "Hz",
+    "type": "number",
+    "description": "OTA: 1/f corner of the voltage noise",
+    "uncertain": false
+   },
+   {
+    "name": "in",
+    "default": "0",
+    "unit": "A/sqrt(Hz)",
+    "type": "number",
+    "description": "OTA: differential input current noise density",
+    "uncertain": false
+   },
+   {
+    "name": "ink",
+    "default": "0",
+    "unit": "Hz",
+    "type": "number",
+    "description": "OTA: 1/f corner of the differential current noise",
+    "uncertain": false
+   },
+   {
+    "name": "incm",
+    "default": "0",
+    "unit": "A/sqrt(Hz)",
+    "type": "number",
+    "description": "OTA: common-mode input current noise density",
+    "uncertain": false
+   },
+   {
+    "name": "incmk",
+    "default": "0",
+    "unit": "Hz",
+    "type": "number",
+    "description": "OTA: 1/f corner of the common-mode current noise",
+    "uncertain": false
+   },
+   {
+    "name": "EAclk",
+    "default": null,
+    "unit": null,
+    "type": "string",
+    "description": "OTA: name of the gate whose period is the clock for steady-state detection",
+    "uncertain": false
+   },
+   {
+    "name": "Ibuck",
+    "default": null,
+    "unit": "A",
+    "type": "expression",
+    "description": "OTA: current assumed not to take part in slewing the compensation capacitor",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [
+   "INV",
+   "BUF",
+   "AND",
+   "OR",
+   "XOR",
+   "SCHMITT",
+   "SCHMTBUF",
+   "SCHMTINV",
+   "DFLOP",
+   "VARISTOR",
+   "MODULATE",
+   "OTA",
+   "OTA2",
+   "MOTA",
+   "MOTA2",
+   "MOTA3",
+   "MOTA8"
+  ],
+  "notes": [
+   "Exactly 8 nodes; model field is the special-function name, not a .model",
+   "Pins tied to pin 8 are removed (unused); a grounded input with ground as common is absent, not logic 0",
+   "Netlister ties unconnected pins to pin 8 and unconnected pin 8 to node 0",
+   "Defaults 0/1V logic, 0.5V threshold, no delay, 1 ohm out",
+   "XOR with >2 inputs: true iff exactly one input true",
+   "UNCERTAIN: pinouts of DFLOP, SCHMITT*, VARISTOR, MODULATE, OTA family undocumented",
+   "UNCERTAIN: behavior if both Trise and Tau specified"
+  ],
+  "sources": [
+   "LTspice Help: aspecialfunctions",
+   "LTspice assistant reference: CIRCUIT-ELEMENTS-REFERENCE"
+  ]
+ },
+ {
+  "letter": "B",
+  "name": "Arbitrary behavioral source",
+  "syntax": [
+   "Bnnn n001 n002 V=<expression> [ic=<value>] [tripdv=<value>] [tripdt=<value>] [laplace=<expression> [window=<time>] [nfft=<number>] [mtol=<number>]]",
+   "Bnnn n001 n002 I=<expression> [ic=<value>] [tripdv=<value>] [tripdt=<value>] [Rpar=<value>] [laplace=<expression> [window=<time>] [nfft=<number>] [mtol=<number>]]",
+   "Bnnn n001 n002 R=<expression> [ic=<value>] [tripdv=<value>] [tripdt=<value>] [Rpar=<value>]",
+   "Bnnn n001 n002 P=<expression> [vprx=<value>] [ic=<value>] [tripdv=<value>] [tripdt=<value>]"
+  ],
+  "nodes": [
+   "n+",
+   "n-"
+  ],
+  "instance_params": [
+   {
+    "name": "V",
+    "default": null,
+    "unit": "V",
+    "type": "expression",
+    "description": "Output voltage as an expression",
+    "uncertain": false
+   },
+   {
+    "name": "I",
+    "default": null,
+    "unit": "A",
+    "type": "expression",
+    "description": "Output current as an expression",
+    "uncertain": false
+   },
+   {
+    "name": "R",
+    "default": null,
+    "unit": "ohm",
+    "type": "expression",
+    "description": "Resistance as an expression; I = V(n+,n-)/R",
+    "uncertain": false
+   },
+   {
+    "name": "P",
+    "default": null,
+    "unit": "W",
+    "type": "expression",
+    "description": "Power as an expression; I = P/V(n+,n-)",
+    "uncertain": false
+   },
+   {
+    "name": "ic",
+    "default": null,
+    "unit": null,
+    "type": "number",
+    "description": "Initial value of the output. Oracle: held at the transient operating point and briefly after, then blended into the expression",
+    "uncertain": true
+   },
+   {
+    "name": "tripdv",
+    "default": null,
+    "unit": "V or A",
+    "type": "number",
+    "description": "With tripdt: a step is rejected if the output moves by more than tripdv within tripdt",
+    "uncertain": false
+   },
+   {
+    "name": "tripdt",
+    "default": null,
+    "unit": "s",
+    "type": "number",
+    "description": "Time window for tripdv",
+    "uncertain": false
+   },
+   {
+    "name": "Rpar",
+    "default": null,
+    "unit": "ohm",
+    "type": "number",
+    "description": "Resistance across the output (I= and R= only; on V= it is an error per oracle)",
+    "uncertain": false
+   },
+   {
+    "name": "laplace",
+    "default": null,
+    "unit": null,
+    "type": "expression",
+    "description": "Transfer function in s applied to the expression's value (V= and I=)",
+    "uncertain": false
+   },
+   {
+    "name": "window",
+    "default": null,
+    "unit": "s",
+    "type": "number",
+    "description": "Length of the impulse response used; its reciprocal is the frequency resolution (chosen automatically if omitted)",
+    "uncertain": false
+   },
+   {
+    "name": "nfft",
+    "default": null,
+    "unit": null,
+    "type": "number",
+    "description": "Number of frequency points; nfft/window is the highest frequency used (chosen automatically if omitted)",
+    "uncertain": false
+   },
+   {
+    "name": "mtol",
+    "default": null,
+    "unit": null,
+    "type": "number",
+    "description": "Laplace tuning setting; meaning not documented",
+    "uncertain": true
+   },
+   {
+    "name": "vprx",
+    "default": null,
+    "unit": "V",
+    "type": "number",
+    "description": "P= only: below this voltage the power is blended to zero with a cubic; default not documented",
+    "uncertain": true
+   }
+  ],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "The help's V= syntax has a stray bracket around laplace; laplace is optional, as for I=",
+   "In laplace expressions ^ is exponentiation; elsewhere ^ is Boolean XOR",
+   "Device currents other than independent V-source currents are treated quasi-statically and have zero AC component",
+   "UNCERTAIN: current direction for I/R/P forms not stated (background: SPICE n+ -> through source -> n-)"
+  ],
+  "sources": [
+   "LTspice Help: barbitrarybehavioralvoltageorcur",
+   "LTspice assistant reference: CIRCUIT-ELEMENTS-REFERENCE"
+  ]
+ },
+ {
+  "letter": "C",
+  "name": "Capacitor",
+  "syntax": [
+   "Cnnn n1 n2 <capacitance> [ic=<value>] [Rser=<value>] [Lser=<value>] [Rpar=<value>] [Cpar=<value>] [m=<value>] [RLshunt=<value>] [temp=<value>]",
+   "Cnnn n1 n2 Q=<expression> [ic=<value>] [m=<value>]"
+  ],
+  "nodes": [
+   "n1",
+   "n2"
+  ],
+  "instance_params": [
+   {
+    "name": "capacitance",
+    "default": null,
+    "unit": "F",
+    "type": "number",
+    "description": "Capacitance (positional; needed for the linear form)",
+    "uncertain": false
+   },
+   {
+    "name": "ic",
+    "default": null,
+    "unit": "V",
+    "type": "number",
+    "description": "Starting voltage; a constraint on the operating point of .tran/.ac/.noise/.tf/.op, ignored by .dc",
+    "uncertain": false
+   },
+   {
+    "name": "Rser",
+    "default": "0",
+    "unit": "ohm",
+    "type": "number",
+    "description": "Resistance in series with the capacitance",
+    "uncertain": false
+   },
+   {
+    "name": "Lser",
+    "default": "0",
+    "unit": "H",
+    "type": "number",
+    "description": "Inductance in series with the capacitance (with RLshunt across it)",
+    "uncertain": false
+   },
+   {
+    "name": "Rpar",
+    "default": null,
+    "unit": "ohm",
+    "type": "number",
+    "description": "Resistance across the terminals. Without it there is a leak of C*min(gfarad, gmin) (oracle)",
+    "uncertain": true
+   },
+   {
+    "name": "Cpar",
+    "default": "0",
+    "unit": "F",
+    "type": "number",
+    "description": "Extra capacitance across the terminals",
+    "uncertain": false
+   },
+   {
+    "name": "RLshunt",
+    "default": null,
+    "unit": "ohm",
+    "type": "number",
+    "description": "Resistance across Lser",
+    "uncertain": false
+   },
+   {
+    "name": "m",
+    "default": "1",
+    "unit": null,
+    "type": "number",
+    "description": "Number of identical capacitors in parallel; 0 removes the device",
+    "uncertain": false
+   },
+   {
+    "name": "temp",
+    "default": null,
+    "unit": "degC",
+    "type": "number",
+    "description": "Device temperature, used with the tempcos of a capacitor .model",
+    "uncertain": true
+   },
+   {
+    "name": "Q",
+    "default": null,
+    "unit": "C",
+    "type": "expression",
+    "description": "Charge as an expression of x, the voltage across the device",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "Equivalent circuit: n1-n2 = Rpar || Cpar || (Rser + C + (Lser || RLshunt))",
+   "Default parallel leakage from .options gfarad (1e-12 S/F); warning logged for C > 1kF (26.0.0)",
+   "UNCERTAIN: whether explicit Rpar replaces the gfarad leakage"
+  ],
+  "sources": [
+   "LTspice Help: ccapacitor",
+   "LTspice Help: options--setsimulatoroptions",
+   "spec/changelog-notes.md"
+  ]
+ },
+ {
+  "letter": "D",
+  "name": "Diode",
+  "syntax": [
+   "Dnnn anode cathode <model>|<string expression> [area] [off] [m=<val>] [n=<val>] [temp=<value>]"
+  ],
+  "nodes": [
+   "anode",
+   "cathode"
+  ],
+  "instance_params": [
+   {
+    "name": "area",
+    "default": "1",
+    "unit": null,
+    "type": "number",
+    "description": "Area factor (positional), equivalent to that many diodes in parallel",
+    "uncertain": false
+   },
+   {
+    "name": "off",
+    "default": null,
+    "unit": null,
+    "type": "flag",
+    "description": "Start the operating-point search with the diode off",
+    "uncertain": false
+   },
+   {
+    "name": "m",
+    "default": "1",
+    "unit": null,
+    "type": "number",
+    "description": "Number of diodes in parallel",
+    "uncertain": false
+   },
+   {
+    "name": "n",
+    "default": "1",
+    "unit": null,
+    "type": "number",
+    "description": "Number of diodes in series",
+    "uncertain": false
+   },
+   {
+    "name": "temp",
+    "default": null,
+    "unit": "degC",
+    "type": "number",
+    "description": "Device temperature",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [
+   "D"
+  ],
+  "notes": [
+   "Ideal piecewise-linear model used if any of Ron, Roff, Vfwd, Vrev, Rrev given; otherwise Berkeley junction model",
+   "Vpk/Ipk/Iave/Irms/diss are annotations only"
+  ],
+  "sources": [
+   "LTspice Help: ddiode"
+  ]
+ },
+ {
+  "letter": "E",
+  "name": "Voltage-controlled voltage source",
+  "syntax": [
+   "Exxx n+ n- nc+ nc- <gain>",
+   "Exxx n+ n- nc+ nc- tbl|table=(<voltage, voltage>, <voltage, voltage>, ...)",
+   "Exxx n+ n- nc+ nc- tbl=<filename>",
+   "Exxx n+ n- nc+ nc- Laplace=<func(s)> [window=<time>] [nfft=<number>] [mtol=<number>]",
+   "Exxx n+ n- value={<expression>}",
+   "Exxx n+ n- POLY(<N>) <(node1+,node1-) (node2+,node2-) ... (nodeN+,nodeN-)> <c0 c1 c2 c3 c4 ...>"
+  ],
+  "nodes": [
+   "n+",
+   "n-",
+   "nc+",
+   "nc-"
+  ],
+  "instance_params": [
+   {
+    "name": "gain",
+    "default": null,
+    "unit": "V/V",
+    "type": "number",
+    "description": "Voltage gain",
+    "uncertain": false
+   },
+   {
+    "name": "table",
+    "default": null,
+    "unit": null,
+    "type": "string",
+    "description": "(input, output) pairs, linearly interpolated and held at the end values; tbl= is the same; also a quoted file name or string parameter",
+    "uncertain": false
+   },
+   {
+    "name": "Laplace",
+    "default": null,
+    "unit": null,
+    "type": "expression",
+    "description": "Transfer function in s; it must fall off at high frequency",
+    "uncertain": false
+   },
+   {
+    "name": "window",
+    "default": null,
+    "unit": "s",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "nfft",
+    "default": null,
+    "unit": null,
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "mtol",
+    "default": null,
+    "unit": null,
+    "type": "number",
+    "description": "Meaning not documented",
+    "uncertain": true
+   },
+   {
+    "name": "value",
+    "default": null,
+    "unit": "V",
+    "type": "expression",
+    "description": "Output voltage as an expression (same as B V=)",
+    "uncertain": false
+   },
+   {
+    "name": "POLY",
+    "default": null,
+    "unit": null,
+    "type": "string",
+    "description": "SPICE2-style polynomial of controlling voltages",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "A G source with a resistor across its output is often faster and converges better than an E",
+   "Table file: quotes required, no extension assumed"
+  ],
+  "sources": [
+   "LTspice Help: evoltagedependentvoltagesource"
+  ]
+ },
+ {
+  "letter": "F",
+  "name": "Current-controlled current source",
+  "syntax": [
+   "Fxxx n+ n- <Vnam> <gain>",
+   "Fxxx n+ n- value={<expression>}",
+   "Fxxx n+ n- POLY(<N>) <V1 V2 ... VN> <c0 c1 c2 c3 c4 ...>"
+  ],
+  "nodes": [
+   "n+",
+   "n-"
+  ],
+  "instance_params": [
+   {
+    "name": "Vnam",
+    "default": null,
+    "unit": null,
+    "type": "string",
+    "description": "Voltage source whose current controls the output",
+    "uncertain": false
+   },
+   {
+    "name": "gain",
+    "default": null,
+    "unit": "A/A",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "value",
+    "default": null,
+    "unit": "A",
+    "type": "expression",
+    "description": "Output current as an expression",
+    "uncertain": true
+   }
+  ],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "Vnam with Rser cannot be used as a sense element",
+   "UNCERTAIN: the help likens value= to a B voltage source, but F's output is a current, so it should match B I=",
+   "Direction (background): positive current flows n+ -> through source -> n-"
+  ],
+  "sources": [
+   "LTspice Help: fcurrentdependentcurrentsource",
+   "LTspice Help: vvoltagesource"
+  ]
+ },
+ {
+  "letter": "G",
+  "name": "Voltage-controlled current source",
+  "syntax": [
+   "Gxxx n+ n- nc+ nc- <gain>",
+   "Gxxx n+ n- nc+ nc- tbl|table=(<voltage, current>, <voltage, current>, ...)",
+   "Gxxx n+ n- nc+ nc- tbl=<filename>",
+   "Gxxx n+ n- nc+ nc- Laplace=<func(s)> [window=<time>] [nfft=<number>] [mtol=<number>]",
+   "Gxxx n+ n- value={<expression>}",
+   "Gxxx n+ n- POLY(<N>) <(node1+,node1-) (node2+,node2-) ... (nodeN+,nodeN-)> <c0 c1 c2 c3 c4 ...>"
+  ],
+  "nodes": [
+   "n+",
+   "n-",
+   "nc+",
+   "nc-"
+  ],
+  "instance_params": [
+   {
+    "name": "gain",
+    "default": null,
+    "unit": "A/V",
+    "type": "number",
+    "description": "Transconductance",
+    "uncertain": false
+   },
+   {
+    "name": "table",
+    "default": null,
+    "unit": null,
+    "type": "string",
+    "description": "(input voltage, output current) pairs; tbl= is the same",
+    "uncertain": false
+   },
+   {
+    "name": "Laplace",
+    "default": null,
+    "unit": null,
+    "type": "expression",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "window",
+    "default": null,
+    "unit": "s",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "nfft",
+    "default": null,
+    "unit": null,
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "mtol",
+    "default": null,
+    "unit": null,
+    "type": "number",
+    "description": "",
+    "uncertain": true
+   },
+   {
+    "name": "value",
+    "default": null,
+    "unit": "A",
+    "type": "expression",
+    "description": "Output current as an expression",
+    "uncertain": false
+   },
+   {
+    "name": "POLY",
+    "default": null,
+    "unit": null,
+    "type": "string",
+    "description": "SPICE2-style polynomial of controlling voltages",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "Direction (background): positive current flows n+ -> through source -> n-"
+  ],
+  "sources": [
+   "LTspice Help: gvoltagedependentcurrentsource"
+  ]
+ },
+ {
+  "letter": "H",
+  "name": "Current-controlled voltage source",
+  "syntax": [
+   "Hxxx n+ n- <Vnam> <transresistance>",
+   "Hxxx n+ n- value={<expression>}",
+   "Hxxx n+ n- POLY(<N>) <V1 V2 ... VN> <c0 c1 c2 c3 c4 ...>"
+  ],
+  "nodes": [
+   "n+",
+   "n-"
+  ],
+  "instance_params": [
+   {
+    "name": "Vnam",
+    "default": null,
+    "unit": null,
+    "type": "string",
+    "description": "Voltage source whose current controls the output",
+    "uncertain": false
+   },
+   {
+    "name": "transresistance",
+    "default": null,
+    "unit": "ohm",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "value",
+    "default": null,
+    "unit": "V",
+    "type": "expression",
+    "description": "",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "The help's POLY syntax ends the list with V3; VN is meant"
+  ],
+  "sources": [
+   "LTspice Help: hcurrentdependentvoltagesource"
+  ]
+ },
+ {
+  "letter": "I",
+  "name": "Independent current source",
+  "syntax": [
+   "Ixxx n+ n- <current> [AC=<amplitude>] [load]",
+   "Ixxx n+ n- PULSE(Ioff Ion Tdelay Trise Tfall Ton Tperiod Ncycles)",
+   "Ixxx n+ n- SINE(Ioffset Iamp Freq Td Theta Phi Ncycles)",
+   "Ixxx n+ n- EXP(I1 I2 Td1 Tau1 Td2 Tau2)",
+   "Ixxx n+ n- SFFM(Ioff Iamp Fcar MDI Fsig)",
+   "Ixxx n+ n- tbl|table=(<voltage, current>, <voltage, current>, ...)",
+   "Ixxx n+ n- tbl=<filename>",
+   "Ixxx n+ n- <value> step(<value1>, [<value2>], [<value3>, ...]) [load]",
+   "Ixxx n+ n- R=<value>",
+   "Ixxx n+ n- PWL [TIME_SCALE_FACTOR= ] [VALUE_SCALE_FACTOR= ] PwlSpec [ PwlSpec [ ... ] ]",
+   "Ixxx n+ n- wavefile=<filename> [chan=<nnn>]"
+  ],
+  "nodes": [
+   "n+",
+   "n-"
+  ],
+  "instance_params": [
+   {
+    "name": "current",
+    "default": "0",
+    "unit": "A",
+    "type": "number",
+    "description": "DC current",
+    "uncertain": false
+   },
+   {
+    "name": "AC",
+    "default": "0",
+    "unit": "A",
+    "type": "number",
+    "description": "Amplitude in .ac; phase not documented",
+    "uncertain": false
+   },
+   {
+    "name": "load",
+    "default": null,
+    "unit": null,
+    "type": "flag",
+    "description": "Make the source a load: its current falls to 0 as V(n+,n-) falls to 0, starting below 0.5 V; no effect on negative currents",
+    "uncertain": true
+   },
+   {
+    "name": "step",
+    "default": null,
+    "unit": "A",
+    "type": "string",
+    "description": "step(v1, v2, ...) list of load currents used by .tran ... step",
+    "uncertain": false
+   },
+   {
+    "name": "R",
+    "default": null,
+    "unit": "ohm",
+    "type": "number",
+    "description": "Turns the element into a resistor of this value",
+    "uncertain": false
+   },
+   {
+    "name": "table",
+    "default": null,
+    "unit": null,
+    "type": "string",
+    "description": "Current as a table of the voltage across the source; tbl= is the same; file forms as for E",
+    "uncertain": true
+   },
+   {
+    "name": "wavefile",
+    "default": null,
+    "unit": null,
+    "type": "string",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "chan",
+    "default": "0",
+    "unit": null,
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [
+   {
+    "name": "PULSE",
+    "syntax": "PULSE(I1 I2 Tdelay Trise Tfall Ton Tperiod Ncycles)",
+    "params": [
+     {
+      "name": "Ioff",
+      "default": null,
+      "unit": "A",
+      "description": "First (resting) value"
+     },
+     {
+      "name": "Ion",
+      "default": null,
+      "unit": "A",
+      "description": "Second (pulsed) value"
+     },
+     {
+      "name": "Tdelay",
+      "default": null,
+      "unit": "s",
+      "description": "Time before the first edge"
+     },
+     {
+      "name": "Trise",
+      "default": null,
+      "unit": "s",
+      "description": "Rise time"
+     },
+     {
+      "name": "Tfall",
+      "default": null,
+      "unit": "s",
+      "description": "Fall time"
+     },
+     {
+      "name": "Ton",
+      "default": null,
+      "unit": "s",
+      "description": "Time at the pulsed value"
+     },
+     {
+      "name": "Tperiod",
+      "default": null,
+      "unit": "s",
+      "description": "Repetition period"
+     },
+     {
+      "name": "Ncycles",
+      "default": null,
+      "unit": "cycles",
+      "description": "Number of pulses; omitted means repeat forever"
+     }
+    ],
+    "notes": [
+     "Fewer than 5 coefficients is an error (changelog XVII 05/24/19)",
+     "UNCERTAIN: defaults for omitted Ton/Tperiod and behavior after Ncycles undocumented"
+    ]
+   },
+   {
+    "name": "SINE",
+    "syntax": "SINE(Ioffset Iamp Freq Td Theta Phi Ncycles)",
+    "params": [
+     {
+      "name": "Ioffset",
+      "default": null,
+      "unit": "A",
+      "description": "Offset"
+     },
+     {
+      "name": "Iamp",
+      "default": null,
+      "unit": "A",
+      "description": "Peak amplitude"
+     },
+     {
+      "name": "Freq",
+      "default": null,
+      "unit": "Hz",
+      "description": "Frequency"
+     },
+     {
+      "name": "Td",
+      "default": null,
+      "unit": "s",
+      "description": "Start delay"
+     },
+     {
+      "name": "Theta",
+      "default": null,
+      "unit": "1/s",
+      "description": "Exponential decay rate (1/time constant)"
+     },
+     {
+      "name": "Phi",
+      "default": null,
+      "unit": "deg",
+      "description": "Starting phase in degrees"
+     },
+     {
+      "name": "Ncycles",
+      "default": null,
+      "unit": "cycles",
+      "description": "Number of cycles (may be fractional); omitted means run forever"
+     }
+    ],
+    "notes": [
+     "t<Td: off+amp*sin(pi*Phi/180)",
+     "t>=Td: off+amp*exp(-(t-Td)*Theta)*sin(2*pi*Freq*(t-Td)+pi*Phi/180)",
+     "after Ncycles: holds last value"
+    ]
+   },
+   {
+    "name": "EXP",
+    "syntax": "EXP(I1 I2 Td1 Tau1 Td2 Tau2)",
+    "params": [
+     {
+      "name": "I1",
+      "default": null,
+      "unit": "A",
+      "description": "Starting value"
+     },
+     {
+      "name": "I2",
+      "default": null,
+      "unit": "A",
+      "description": "Target value"
+     },
+     {
+      "name": "Td1",
+      "default": null,
+      "unit": "s",
+      "description": "Start of the first exponential"
+     },
+     {
+      "name": "Tau1",
+      "default": null,
+      "unit": "s",
+      "description": "Time constant of the first exponential"
+     },
+     {
+      "name": "Td2",
+      "default": null,
+      "unit": "s",
+      "description": "Start of the return exponential"
+     },
+     {
+      "name": "Tau2",
+      "default": null,
+      "unit": "s",
+      "description": "Time constant of the return exponential"
+     }
+    ],
+    "notes": [
+     "t<Td1: v1",
+     "Td1<=t<Td2: v1+(v2-v1)*(1-exp(-(t-Td1)/Tau1))",
+     "t>=Td2: previous - (v2-v1)*(1-exp(-(t-Td2)/Tau2))"
+    ]
+   },
+   {
+    "name": "SFFM",
+    "syntax": "SFFM(Ioff Iamp Fcar MDI Fsig)",
+    "params": [
+     {
+      "name": "Ioff",
+      "default": null,
+      "unit": "A",
+      "description": "Offset"
+     },
+     {
+      "name": "Iamp",
+      "default": null,
+      "unit": "A",
+      "description": "Peak amplitude"
+     },
+     {
+      "name": "Fcar",
+      "default": null,
+      "unit": "Hz",
+      "description": "Carrier frequency"
+     },
+     {
+      "name": "MDI",
+      "default": null,
+      "unit": null,
+      "description": "Modulation index"
+     },
+     {
+      "name": "Fsig",
+      "default": null,
+      "unit": "Hz",
+      "description": "Modulating frequency"
+     }
+    ],
+    "notes": [
+     "off+amp*sin(2*pi*Fcar*t+MDI*sin(2*pi*Fsig*t))"
+    ]
+   },
+   {
+    "name": "PWL",
+    "syntax": "PWL [TIME_SCALE_FACTOR=<time_factor>] [VALUE_SCALE_FACTOR=<value_factor>] PwlSpec [ PwlSpec [ ... ] ]",
+    "params": [
+     {
+      "name": "TIME_SCALE_FACTOR",
+      "default": null,
+      "unit": null,
+      "description": "Multiplies every time"
+     },
+     {
+      "name": "VALUE_SCALE_FACTOR",
+      "default": null,
+      "unit": null,
+      "description": "Multiplies every value"
+     },
+     {
+      "name": "PwlSpec",
+      "default": null,
+      "unit": null,
+      "description": "Points (t,v[,t,v...]), REPEAT FOR <n> ... ENDREPEAT, REPEAT FOREVER ... ENDREPEAT, FILE=<filename> or SCOPEDATA=<filename>; these nest, and a time written with a leading '+' is relative to the previous point"
+     }
+    ],
+    "notes": [
+     "Before first point: first value; after last: last value",
+     "REPEAT FOR 3 (1,10,3,30) -> (1,10)(3,30)(4,10)(6,30)(7,10)(9,30)",
+     "REPEAT with first time 0 and value differing from last value is an error",
+     "FILE >2GiB uses fast parser (plain floats only)",
+     "SCOPEDATA: plain floats, negative x discarded, duplicate x averaged",
+     "Non-monotonic FILE data falls back to SCOPEDATA behavior (24.1.10)",
+     "Current source PWL does not support Trigger"
+    ]
+   },
+   {
+    "name": "wavefile",
+    "syntax": "wavefile=<filename> [chan=<nnn>]",
+    "params": [
+     {
+      "name": "wavefile",
+      "default": null,
+      "unit": null,
+      "description": "Path to the .wav file, absolute or relative to the netlist's folder; quote it if it has spaces"
+     },
+     {
+      "name": "chan",
+      "default": "0",
+      "unit": null,
+      "description": "Channel number, 0 to 65535"
+     }
+    ],
+    "notes": [
+     "Full scale -1A to +1A",
+     "Only meaningful in .tran"
+    ]
+   }
+  ],
+  "model_types": [],
+  "notes": [
+   "No Trigger support (PWL explicit; other forms by omission)",
+   "flagloads option marks external current sources as loads",
+   "Direction (background): positive current flows n+ -> through source -> n-",
+   "Load: impedance eventually 0.25 ohm/A times current value (UNCERTAIN formula)"
+  ],
+  "sources": [
+   "LTspice Help: icurrentsource",
+   "LTspice Help: step",
+   "LTspice Help: options--setsimulatoroptions"
+  ]
+ },
+ {
+  "letter": "J",
+  "name": "JFET",
+  "syntax": [
+   "Jxxx D G S <model>|<string expression> [area] [off] [temp=T]",
+   "Jxx D G S <model> [area] [off] [IC=<Vds,Vgs>] [temp=<T>]"
+  ],
+  "nodes": [
+   "D",
+   "G",
+   "S"
+  ],
+  "instance_params": [
+   {
+    "name": "area",
+    "default": "1",
+    "unit": null,
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "off",
+    "default": null,
+    "unit": null,
+    "type": "flag",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "IC",
+    "default": null,
+    "unit": "V",
+    "type": "string",
+    "description": "Initial Vds,Vgs (listed only in the element summary table)",
+    "uncertain": true
+   },
+   {
+    "name": "temp",
+    "default": null,
+    "unit": "degC",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [
+   "NJF",
+   "PJF"
+  ],
+  "notes": [
+   "Parker-Skellern extended Shichman-Hodges model"
+  ],
+  "sources": [
+   "LTspice Help: jjfet",
+   "LTspice Help: circuitelements"
+  ]
+ },
+ {
+  "letter": "K",
+  "name": "Mutual inductance",
+  "syntax": [
+   "Kxxx L1 L2 [L3 ...] <coefficient>"
+  ],
+  "nodes": [
+   "(inductor names, not nodes)"
+  ],
+  "instance_params": [
+   {
+    "name": "coefficient",
+    "default": null,
+    "unit": null,
+    "type": "number",
+    "description": "Coupling factor, between -1 and 1",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "Multiple inductors = all pairwise couplings with same k",
+   "Coupled inductors get no default 1 mOhm Rser",
+   "Inductor names need not start with L (XVII 07/16/18)"
+  ],
+  "sources": [
+   "LTspice Help: kmutualinductance",
+   "LTspice Help: linductor",
+   "LTspice Help: simulatingtransformers"
+  ]
+ },
+ {
+  "letter": "L",
+  "name": "Inductor",
+  "syntax": [
+   "Lxxx n+ n- <inductance> [ic=<value>] [Rser=<value>] [Rpar=<value>] [Cpar=<value>] [m=<value>] [temp=<value>]",
+   "Lxxx n+ n- Flux=<expression>",
+   "Lxxx n+ n- Hc=<val> Bs=<val> Br=<val> A=<val> Lm=<val> Lg=<val> N=<val>"
+  ],
+  "nodes": [
+   "n+",
+   "n-"
+  ],
+  "instance_params": [
+   {
+    "name": "inductance",
+    "default": null,
+    "unit": "H",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "ic",
+    "default": null,
+    "unit": "A",
+    "type": "number",
+    "description": "Starting current; a constraint on the operating point, ignored by .dc",
+    "uncertain": false
+   },
+   {
+    "name": "Rser",
+    "default": "1m",
+    "unit": "ohm",
+    "type": "number",
+    "description": "Series resistance; 1 mOhm unless the inductor is in a K statement or .options thev_induc=1 (then 0)",
+    "uncertain": false
+   },
+   {
+    "name": "Rpar",
+    "default": null,
+    "unit": "ohm",
+    "type": "number",
+    "description": "Resistance across the terminals. Without it there is a conductance of 1e-12/L in .op and .tran, none in .ac (oracle)",
+    "uncertain": true
+   },
+   {
+    "name": "Cpar",
+    "default": "0",
+    "unit": "F",
+    "type": "number",
+    "description": "Capacitance across the terminals",
+    "uncertain": false
+   },
+   {
+    "name": "m",
+    "default": "1",
+    "unit": null,
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "tc1",
+    "default": "0",
+    "unit": "1/degC",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "tc2",
+    "default": "0",
+    "unit": "1/degC^2",
+    "type": "number",
+    "description": "Quadratic tempco (the help's table shows the name Tc1 here, an evident slip)",
+    "uncertain": true
+   },
+   {
+    "name": "temp",
+    "default": null,
+    "unit": "degC",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "Flux",
+    "default": null,
+    "unit": "Wb",
+    "type": "expression",
+    "description": "Flux linkage as an expression of x, the inductor current",
+    "uncertain": false
+   },
+   {
+    "name": "Hc",
+    "default": null,
+    "unit": "A/m",
+    "type": "number",
+    "description": "Coercive field",
+    "uncertain": false
+   },
+   {
+    "name": "Br",
+    "default": null,
+    "unit": "T",
+    "type": "number",
+    "description": "Remanent flux density",
+    "uncertain": false
+   },
+   {
+    "name": "Bs",
+    "default": null,
+    "unit": "T",
+    "type": "number",
+    "description": "Saturation flux density",
+    "uncertain": false
+   },
+   {
+    "name": "Lm",
+    "default": null,
+    "unit": "m",
+    "type": "number",
+    "description": "Magnetic path length, gap excluded",
+    "uncertain": false
+   },
+   {
+    "name": "Lg",
+    "default": null,
+    "unit": "m",
+    "type": "number",
+    "description": "Length of the gap",
+    "uncertain": false
+   },
+   {
+    "name": "A",
+    "default": null,
+    "unit": "m^2",
+    "type": "number",
+    "description": "Core cross-section",
+    "uncertain": false
+   },
+   {
+    "name": "N",
+    "default": null,
+    "unit": null,
+    "type": "number",
+    "description": "Number of turns",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "Equivalent circuit: n+-n- = Rpar || Cpar || (Rser + L)",
+   "Bup(H)=Bs*(H+Hc)/(|H+Hc|+Hc*(Bs/Br-1))+mu0*H; Bdn(H)=Bs*(H-Hc)/(|H-Hc|+Hc*(Bs/Br-1))+mu0*H",
+   "Rpar supported for flux inductors (XVII 05/20/19)",
+   "UNCERTAIN: min damping Hacks setting deprecated in 26.1.1"
+  ],
+  "sources": [
+   "LTspice Help: linductor",
+   "LTspice Help: inductormodels",
+   "LTspice Help: options--setsimulatoroptions",
+   "spec/changelog-notes.md"
+  ]
+ },
+ {
+  "letter": "M",
+  "name": "MOSFET",
+  "syntax": [
+   "Mxxx Nd Ng Ns Nb <model>|<string expression> [m=<value>] [L=<len>] [W=<width>] [AD=<area>] [AS=<area>] [PD=<perim>] [PS=<perim>] [NRD=<value>] [NRS=<value>] [off] [IC=<Vds, Vgs, Vbs>] [temp=<T>]",
+   "Mxxx Nd Ng Ns <model>|<string expression> [L=<len>] [W=<width>] [M=<area>] [m=<value>] [off] [IC=<Vds, Vgs, Vbs>] [temp=<T>]"
+  ],
+  "nodes": [
+   "Nd",
+   "Ng",
+   "Ns",
+   "Nb (monolithic only)"
+  ],
+  "instance_params": [
+   {
+    "name": "m",
+    "default": "1",
+    "unit": null,
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "L",
+    "default": "defl (100u)",
+    "unit": "m",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "W",
+    "default": "defw (100u)",
+    "unit": "m",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "AD",
+    "default": "defad (0)",
+    "unit": "m^2",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "AS",
+    "default": "defas (0)",
+    "unit": "m^2",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "PD",
+    "default": "0",
+    "unit": "m",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "PS",
+    "default": "0",
+    "unit": "m",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "NRD",
+    "default": "1",
+    "unit": "squares",
+    "type": "number",
+    "description": "",
+    "uncertain": true
+   },
+   {
+    "name": "NRS",
+    "default": "1",
+    "unit": "squares",
+    "type": "number",
+    "description": "",
+    "uncertain": true
+   },
+   {
+    "name": "off",
+    "default": null,
+    "unit": null,
+    "type": "flag",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "IC",
+    "default": null,
+    "unit": "V",
+    "type": "string",
+    "description": "Initial Vds,Vgs,Vbs, used with uic",
+    "uncertain": false
+   },
+   {
+    "name": "temp",
+    "default": null,
+    "unit": "degC",
+    "type": "number",
+    "description": "Device temperature; MOS levels 1, 2, 3 and 6 only",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [
+   "NMOS",
+   "PMOS",
+   "VDMOS"
+  ],
+  "notes": [
+   "VDMOS: 3 nodes; a 4th node must be the source node and a 5th is an error (oracle). With neither L nor W given, W/L = 1",
+   "VDMOS syntax lists M= and m= (case-insensitive duplicate)",
+   "Binning by basename.id with Lmin/Lmax/Wmin/Wmax"
+  ],
+  "sources": [
+   "LTspice Help: mmosfet",
+   "LTspice Help: options--setsimulatoroptions"
+  ]
+ },
+ {
+  "letter": "N",
+  "name": "(unused/undocumented)",
+  "syntax": [],
+  "nodes": [],
+  "instance_params": [],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "Not in the help. Oracle: an N line is rejected (\"Expected device instantiation or directive here.\")"
+  ],
+  "sources": [
+   "LTspice Help: generalstructureandconventions"
+  ]
+ },
+ {
+  "letter": "O",
+  "name": "Lossy transmission line",
+  "syntax": [
+   "Oxxx L+ L- R+ R- <model>|<string expression>"
+  ],
+  "nodes": [
+   "L+",
+   "L-",
+   "R+",
+   "R-"
+  ],
+  "instance_params": [],
+  "source_functions": [],
+  "model_types": [
+   "LTRA"
+  ],
+  "notes": [
+   "No instance parameters documented",
+   "Model params R,L,G,C,Len,Rel,Abs,NoStepLimit,NoControl,LinInterp,MixedInterp,CompactRel,CompactAbs,TruncNr,TruncDontCut"
+  ],
+  "sources": [
+   "LTspice Help: olossytransmissionline"
+  ]
+ },
+ {
+  "letter": "P",
+  "name": "(unused/undocumented)",
+  "syntax": [],
+  "nodes": [],
+  "instance_params": [],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "Not in the help. Oracle: P is the KSPICE coupled lossy line (.model CPL), as in ngspice; see answers.md"
+  ],
+  "sources": [
+   "LTspice Help: generalstructureandconventions"
+  ]
+ },
+ {
+  "letter": "Q",
+  "name": "Bipolar transistor",
+  "syntax": [
+   "Qxxx Collector Base Emitter [Substrate Node] <model>|<string expression> [area] [off] [temp=<T>]"
+  ],
+  "nodes": [
+   "C",
+   "B",
+   "E",
+   "S (optional)"
+  ],
+  "instance_params": [
+   {
+    "name": "area",
+    "default": "1",
+    "unit": null,
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "off",
+    "default": null,
+    "unit": null,
+    "type": "flag",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "IC",
+    "default": null,
+    "unit": "V",
+    "type": "string",
+    "description": "Initial Vbe,Vce (listed only in the element summary table)",
+    "uncertain": true
+   },
+   {
+    "name": "temp",
+    "default": null,
+    "unit": "degC",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [
+   "NPN",
+   "PNP"
+  ],
+  "notes": [
+   "level default GP; 9 or 4 = VBIC; 504 = MEXTRAM",
+   "UNCERTAIN: substrate-node vs model-name disambiguation"
+  ],
+  "sources": [
+   "LTspice Help: qbipolartransistor",
+   "LTspice Help: circuitelements"
+  ]
+ },
+ {
+  "letter": "R",
+  "name": "Resistor",
+  "syntax": [
+   "Rxxx n1 n2 <value> [tc=tc1, tc2, ...] [temp=<value>]"
+  ],
+  "nodes": [
+   "n1",
+   "n2"
+  ],
+  "instance_params": [
+   {
+    "name": "value",
+    "default": null,
+    "unit": "ohm",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "tc",
+    "default": "0",
+    "unit": null,
+    "type": "string",
+    "description": "Tempcos as a comma list: R = R0*(1 + tc1*dt + tc2*dt^2 + ...)",
+    "uncertain": false
+   },
+   {
+    "name": "temp",
+    "default": null,
+    "unit": "degC",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "tc1",
+    "default": "0",
+    "unit": "1/degC",
+    "type": "number",
+    "description": "Linear tempco as its own keyword. Oracle: accepted on the instance",
+    "uncertain": true
+   },
+   {
+    "name": "tc2",
+    "default": "0",
+    "unit": "1/degC^2",
+    "type": "number",
+    "description": "Quadratic tempco as its own keyword. Oracle: tc2= alone gives a pure quadratic tempco",
+    "uncertain": true
+   }
+  ],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "UNCERTAIN: m, noiseless, dtemp, R= expression forms not documented"
+  ],
+  "sources": [
+   "LTspice Help: rresistor"
+  ]
+ },
+ {
+  "letter": "S",
+  "name": "Voltage-controlled switch",
+  "syntax": [
+   "Sxxx n1 n2 nc+ nc- <model>|<string expression> [on,off]"
+  ],
+  "nodes": [
+   "n1",
+   "n2",
+   "nc+",
+   "nc-"
+  ],
+  "instance_params": [
+   {
+    "name": "on",
+    "default": null,
+    "unit": null,
+    "type": "flag",
+    "description": "Start in the on state",
+    "uncertain": true
+   },
+   {
+    "name": "off",
+    "default": null,
+    "unit": null,
+    "type": "flag",
+    "description": "Start in the off state",
+    "uncertain": true
+   }
+  ],
+  "source_functions": [],
+  "model_types": [
+   "SW"
+  ],
+  "notes": [
+   "Vh=0 hard; Vh>0 hysteresis at Vt+-Vh; Vh<0 smooth log-conductance polynomial",
+   "Level 2: g=exp(A*atan((Vc-Vt)/|Vh|)+B), I=Ilimit*tanh(g*V), Ilimit default 10A, oneway/Vser/epsilon"
+  ],
+  "sources": [
+   "LTspice Help: svoltagecontrolledswitch"
+  ]
+ },
+ {
+  "letter": "T",
+  "name": "Lossless transmission line",
+  "syntax": [
+   "Txxx L+ L- R+ R- Zo=<value> Td=<value>"
+  ],
+  "nodes": [
+   "L+",
+   "L-",
+   "R+",
+   "R-"
+  ],
+  "instance_params": [
+   {
+    "name": "Zo",
+    "default": null,
+    "unit": "ohm",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "Td",
+    "default": null,
+    "unit": "s",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "Single propagation mode; use two T elements for both modes"
+  ],
+  "sources": [
+   "LTspice Help: tlosslesstransmissionline"
+  ]
+ },
+ {
+  "letter": "U",
+  "name": "Uniform RC line",
+  "syntax": [
+   "Uxxx N1 N2 Ncom <model>|<string expression> L=<len> [N=<lumps>]"
+  ],
+  "nodes": [
+   "N1",
+   "N2",
+   "Ncom"
+  ],
+  "instance_params": [
+   {
+    "name": "L",
+    "default": null,
+    "unit": "m",
+    "type": "number",
+    "description": "Line length (required)",
+    "uncertain": false
+   },
+   {
+    "name": "N",
+    "default": null,
+    "unit": null,
+    "type": "number",
+    "description": "Number of RC sections; chosen automatically if omitted",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [
+   "URC"
+  ],
+  "notes": [],
+  "sources": [
+   "LTspice Help: uuniformrc-line"
+  ]
+ },
+ {
+  "letter": "V",
+  "name": "Independent voltage source",
+  "syntax": [
+   "Vxxx n+ n- <voltage> [AC=<amplitude>] [Rser=<value>] [Cpar=<value>]",
+   "Vxxx n+ n- PULSE(V1 V2 Tdelay Trise Tfall Ton Tperiod Ncycles) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+   "Vxxx n+ n- SINE(Voffset Vamp Freq Td Theta Phi Ncycles) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+   "Vxxx n+ n- EXP(V1 V2 Td1 Tau1 Td2 Tau2) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+   "Vxxx n+ n- SFFM(Voff Vamp Fcar MDI Fsig) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+   "Vxxx n+ n- PWL [TIME_SCALE_FACTOR=<time_factor>] [VALUE_SCALE_FACTOR=<value_factor>] PwlSpec [ PwlSpec [ ... ] ] [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+   "Vxxx n+ n- wavefile=<filename> [chan=<nnn>]"
+  ],
+  "nodes": [
+   "n+",
+   "n-"
+  ],
+  "instance_params": [
+   {
+    "name": "voltage",
+    "default": "0",
+    "unit": "V",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "AC",
+    "default": "0",
+    "unit": "V",
+    "type": "number",
+    "description": "Amplitude in .ac; phase not documented",
+    "uncertain": false
+   },
+   {
+    "name": "Rser",
+    "default": "0",
+    "unit": "ohm",
+    "type": "number",
+    "description": "Series resistance; a source with Rser cannot be the sense source of F, H or W",
+    "uncertain": false
+   },
+   {
+    "name": "Cpar",
+    "default": "0",
+    "unit": "F",
+    "type": "number",
+    "description": "Capacitance across the terminals",
+    "uncertain": false
+   },
+   {
+    "name": "Trigger",
+    "default": null,
+    "unit": null,
+    "type": "expression",
+    "description": "Restarts the waveform each time it turns true; while false the source holds its first value",
+    "uncertain": false
+   },
+   {
+    "name": "tripdv",
+    "default": null,
+    "unit": null,
+    "type": "number",
+    "description": "Step rejection on the Trigger expression (see B tripdv)",
+    "uncertain": false
+   },
+   {
+    "name": "tripdt",
+    "default": null,
+    "unit": "s",
+    "type": "number",
+    "description": "Step rejection on the Trigger expression (see B tripdv)",
+    "uncertain": false
+   },
+   {
+    "name": "wavefile",
+    "default": null,
+    "unit": null,
+    "type": "string",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "chan",
+    "default": "0",
+    "unit": null,
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [
+   {
+    "name": "PULSE",
+    "syntax": "PULSE(V1 V2 Tdelay Trise Tfall Ton Tperiod Ncycles) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]] [halfsine]",
+    "params": [
+     {
+      "name": "Voff",
+      "default": null,
+      "unit": "V",
+      "description": "First (resting) value"
+     },
+     {
+      "name": "Von",
+      "default": null,
+      "unit": "V",
+      "description": "Second (pulsed) value"
+     },
+     {
+      "name": "Tdelay",
+      "default": null,
+      "unit": "s",
+      "description": "Time before the first edge"
+     },
+     {
+      "name": "Trise",
+      "default": null,
+      "unit": "s",
+      "description": "Rise time"
+     },
+     {
+      "name": "Tfall",
+      "default": null,
+      "unit": "s",
+      "description": "Fall time"
+     },
+     {
+      "name": "Ton",
+      "default": null,
+      "unit": "s",
+      "description": "Time at the pulsed value"
+     },
+     {
+      "name": "Tperiod",
+      "default": null,
+      "unit": "s",
+      "description": "Repetition period"
+     },
+     {
+      "name": "Ncycles",
+      "default": null,
+      "unit": "cycles",
+      "description": "Number of pulses; omitted means repeat forever"
+     },
+     {
+      "name": "halfsine",
+      "default": null,
+      "unit": "flag",
+      "description": "Flag written after PULSE(...): the rise and fall edges become half-cosines, (1-cos(pi*x))/2 over each edge (oracle: 0.1465 a quarter into a 0 to 1 rise). Not in the help; changelog 24.1.10"
+     }
+    ],
+    "notes": [
+     "Fewer than 5 coefficients is an error (changelog XVII 05/24/19)",
+     "UNCERTAIN: defaults for omitted Ton/Tperiod and behavior after Ncycles undocumented"
+    ]
+   },
+   {
+    "name": "SINE",
+    "syntax": "SINE(Voffset Vamp Freq Td Theta Phi Ncycles) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+    "params": [
+     {
+      "name": "Voffset",
+      "default": null,
+      "unit": "V",
+      "description": "Offset"
+     },
+     {
+      "name": "Vamp",
+      "default": null,
+      "unit": "V",
+      "description": "Peak amplitude"
+     },
+     {
+      "name": "Freq",
+      "default": null,
+      "unit": "Hz",
+      "description": "Frequency"
+     },
+     {
+      "name": "Td",
+      "default": null,
+      "unit": "s",
+      "description": "Start delay"
+     },
+     {
+      "name": "Theta",
+      "default": null,
+      "unit": "1/s",
+      "description": "Exponential decay rate (1/time constant)"
+     },
+     {
+      "name": "Phi",
+      "default": null,
+      "unit": "deg",
+      "description": "Starting phase in degrees"
+     },
+     {
+      "name": "Ncycles",
+      "default": null,
+      "unit": "cycles",
+      "description": "Number of cycles (may be fractional); omitted means run forever"
+     }
+    ],
+    "notes": [
+     "t<Td: off+amp*sin(pi*Phi/180)",
+     "t>=Td: off+amp*exp(-(t-Td)*Theta)*sin(2*pi*Freq*(t-Td)+pi*Phi/180)",
+     "after Ncycles: holds last value"
+    ]
+   },
+   {
+    "name": "EXP",
+    "syntax": "EXP(V1 V2 Td1 Tau1 Td2 Tau2) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+    "params": [
+     {
+      "name": "V1",
+      "default": null,
+      "unit": "V",
+      "description": "Starting value"
+     },
+     {
+      "name": "V2",
+      "default": null,
+      "unit": "V",
+      "description": "Target value"
+     },
+     {
+      "name": "Td1",
+      "default": null,
+      "unit": "s",
+      "description": "Start of the first exponential"
+     },
+     {
+      "name": "Tau1",
+      "default": null,
+      "unit": "s",
+      "description": "Time constant of the first exponential"
+     },
+     {
+      "name": "Td2",
+      "default": null,
+      "unit": "s",
+      "description": "Start of the return exponential"
+     },
+     {
+      "name": "Tau2",
+      "default": null,
+      "unit": "s",
+      "description": "Time constant of the return exponential"
+     }
+    ],
+    "notes": [
+     "t<Td1: v1",
+     "Td1<=t<Td2: v1+(v2-v1)*(1-exp(-(t-Td1)/Tau1))",
+     "t>=Td2: previous - (v2-v1)*(1-exp(-(t-Td2)/Tau2))"
+    ]
+   },
+   {
+    "name": "SFFM",
+    "syntax": "SFFM(Voff Vamp Fcar MDI Fsig) [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+    "params": [
+     {
+      "name": "Voff",
+      "default": null,
+      "unit": "V",
+      "description": "Offset"
+     },
+     {
+      "name": "Vamp",
+      "default": null,
+      "unit": "V",
+      "description": "Peak amplitude"
+     },
+     {
+      "name": "Fcar",
+      "default": null,
+      "unit": "Hz",
+      "description": "Carrier frequency"
+     },
+     {
+      "name": "MDI",
+      "default": null,
+      "unit": null,
+      "description": "Modulation index"
+     },
+     {
+      "name": "Fsig",
+      "default": null,
+      "unit": "Hz",
+      "description": "Modulating frequency"
+     }
+    ],
+    "notes": [
+     "off+amp*sin(2*pi*Fcar*t+MDI*sin(2*pi*Fsig*t))"
+    ]
+   },
+   {
+    "name": "PWL",
+    "syntax": "PWL [TIME_SCALE_FACTOR=<time_factor>] [VALUE_SCALE_FACTOR=<value_factor>] PwlSpec [ PwlSpec [ ... ] ] [Trigger=<expression> [tripdv=<value>] [tripdt=<value>]]",
+    "params": [
+     {
+      "name": "TIME_SCALE_FACTOR",
+      "default": null,
+      "unit": null,
+      "description": "Multiplies every time"
+     },
+     {
+      "name": "VALUE_SCALE_FACTOR",
+      "default": null,
+      "unit": null,
+      "description": "Multiplies every value"
+     },
+     {
+      "name": "PwlSpec",
+      "default": null,
+      "unit": null,
+      "description": "Points (t,v[,t,v...]), REPEAT FOR <n> ... ENDREPEAT, REPEAT FOREVER ... ENDREPEAT, FILE=<filename> or SCOPEDATA=<filename>; these nest, and a time written with a leading '+' is relative to the previous point"
+     }
+    ],
+    "notes": [
+     "Before first point: first value; after last: last value",
+     "REPEAT FOR 3 (1,10,3,30) -> (1,10)(3,30)(4,10)(6,30)(7,10)(9,30)",
+     "REPEAT with first time 0 and value differing from last value is an error",
+     "FILE >2GiB uses fast parser (plain floats only)",
+     "SCOPEDATA: plain floats, negative x discarded, duplicate x averaged",
+     "Non-monotonic FILE data falls back to SCOPEDATA behavior (24.1.10)"
+    ]
+   },
+   {
+    "name": "wavefile",
+    "syntax": "wavefile=<filename> [chan=<nnn>]",
+    "params": [
+     {
+      "name": "wavefile",
+      "default": null,
+      "unit": null,
+      "description": "Path to the .wav file, absolute or relative to the netlist's folder; quote it if it has spaces"
+     },
+     {
+      "name": "chan",
+      "default": "0",
+      "unit": null,
+      "description": "Channel number, 0 to 65535"
+     }
+    ],
+    "notes": [
+     "Full scale -1V to +1V",
+     "Only meaningful in .tran"
+    ]
+   }
+  ],
+  "model_types": [],
+  "notes": [
+   "Equivalent circuit: n+-n- = Cpar || (Rser + V)",
+   "Background: I(V) positive flowing into n+ through source to n-",
+   "UNCERTAIN: DC keyword and 'AC mag phase' forms not documented"
+  ],
+  "sources": [
+   "LTspice Help: vvoltagesource",
+   "LTspice Help: convergence",
+   "LTspice Help: net--computenetworkparametersina",
+   "spec/changelog-notes.md"
+  ]
+ },
+ {
+  "letter": "W",
+  "name": "Current-controlled switch",
+  "syntax": [
+   "Wxxx n1 n2 Vnam <model>|<string expression> [on,off]"
+  ],
+  "nodes": [
+   "n1",
+   "n2"
+  ],
+  "instance_params": [
+   {
+    "name": "Vnam",
+    "default": null,
+    "unit": null,
+    "type": "string",
+    "description": "Voltage source whose current controls the switch",
+    "uncertain": false
+   },
+   {
+    "name": "on",
+    "default": null,
+    "unit": null,
+    "type": "flag",
+    "description": "",
+    "uncertain": true
+   },
+   {
+    "name": "off",
+    "default": null,
+    "unit": null,
+    "type": "flag",
+    "description": "",
+    "uncertain": true
+   }
+  ],
+  "source_functions": [],
+  "model_types": [
+   "CSW"
+  ],
+  "notes": [
+   "Model It, Ih, Ron, Roff; hysteresis modes as S"
+  ],
+  "sources": [
+   "LTspice Help: wcurrentcontrolledswitch"
+  ]
+ },
+ {
+  "letter": "X",
+  "name": "Subcircuit instance",
+  "syntax": [
+   "Xxxx n1 n2 n3... <subckt name>|<string expression> [<parameter>=<expression>]"
+  ],
+  "nodes": [
+   "(positional, per .subckt ports)"
+  ],
+  "instance_params": [
+   {
+    "name": "<parameter>",
+    "default": null,
+    "unit": null,
+    "type": "expression",
+    "description": "Value for one of the subcircuit's parameters",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "Node count must match pin count",
+   "';§pnba' trailing comment lists pin names (comment only)"
+  ],
+  "sources": [
+   "LTspice Help: xsubcircuit",
+   "LTspice assistant reference: CIRCUIT-ELEMENTS-REFERENCE"
+  ]
+ },
+ {
+  "letter": "Y",
+  "name": "(unused/undocumented)",
+  "syntax": [],
+  "nodes": [],
+  "instance_params": [],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "Not in the help. Oracle: Y is the KSPICE single lossy line (.model TXL), as in ngspice; see answers.md"
+  ],
+  "sources": [
+   "LTspice Help: generalstructureandconventions"
+  ]
+ },
+ {
+  "letter": "Z",
+  "name": "MESFET or IGBT",
+  "syntax": [
+   "Zxxx D G S <model>|<string expression> [area] [m=<value>] [off] [temp=<value>]",
+   "Zxxx C G E MNAME [area] [m=<value>] [off] [temp=<value>]"
+  ],
+  "nodes": [
+   "D/C",
+   "G",
+   "S/E"
+  ],
+  "instance_params": [
+   {
+    "name": "area",
+    "default": "1",
+    "unit": null,
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "m",
+    "default": "1",
+    "unit": null,
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "off",
+    "default": null,
+    "unit": null,
+    "type": "flag",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "temp",
+    "default": null,
+    "unit": "degC",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "IC",
+    "default": null,
+    "unit": "V",
+    "type": "string",
+    "description": "Initial Vds,Vgs (listed only in the element summary table)",
+    "uncertain": true
+   }
+  ],
+  "source_functions": [],
+  "model_types": [
+   "NMF",
+   "PMF",
+   "NIGBT",
+   "PIGBT"
+  ],
+  "notes": [
+   "Model type selects MESFET vs IGBT"
+  ],
+  "sources": [
+   "LTspice Help: zmesfetandigbt"
+  ]
+ },
+ {
+  "letter": "@",
+  "name": "Frequency Response Analyzer",
+  "syntax": [
+   "@xxx in out [zm] fstart=<val> fend=<val> [delay=<val>] [oct=<val>] [fcoarse=<val>] [nmax=<val>] [[pp0=<val>] [[pp1=<val>] [f0=<val>f1=<val>]]] [tavgmin=<val>] [tsettle=<val>] [rpar=<val>] [flist=<values>] [acmag=<val>] [acphase=<val>] [refnode=<netname>] [intnode=<netname>]"
+  ],
+  "nodes": [
+   "in",
+   "out"
+  ],
+  "instance_params": [
+   {
+    "name": "zm",
+    "default": null,
+    "unit": null,
+    "type": "flag",
+    "description": "Measure impedance instead of loop gain",
+    "uncertain": false
+   },
+   {
+    "name": "delay",
+    "default": "0",
+    "unit": "s",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "fstart",
+    "default": null,
+    "unit": "Hz",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "fend",
+    "default": null,
+    "unit": "Hz",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "oct",
+    "default": "4",
+    "unit": null,
+    "type": "number",
+    "description": "Points per octave: 0.25, 0.5, 1, 2, 3 or 4",
+    "uncertain": false
+   },
+   {
+    "name": "fcoarse",
+    "default": null,
+    "unit": "Hz",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "flist",
+    "default": null,
+    "unit": "Hz",
+    "type": "string",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "nmax",
+    "default": "1",
+    "unit": null,
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "pp0",
+    "default": "1m (gain) / 10m (impedance)",
+    "unit": "V or A",
+    "type": "number",
+    "description": "Stimulus amplitude below f0 (the element summary table spells it vpp0)",
+    "uncertain": true
+   },
+   {
+    "name": "pp1",
+    "default": null,
+    "unit": "V or A",
+    "type": "number",
+    "description": "",
+    "uncertain": true
+   },
+   {
+    "name": "f0",
+    "default": null,
+    "unit": "Hz",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "f1",
+    "default": null,
+    "unit": "Hz",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "pp",
+    "default": null,
+    "unit": "Hz,V pairs",
+    "type": "string",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "tavgmin",
+    "default": "0",
+    "unit": "s",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "tsettle",
+    "default": "10/fend",
+    "unit": "s",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "rpar",
+    "default": "1m (gain) / 1T (impedance)",
+    "unit": "ohm",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "acmag",
+    "default": "0",
+    "unit": "A",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "acphase",
+    "default": "0",
+    "unit": "deg",
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "ac",
+    "default": "0,0",
+    "unit": "A,deg",
+    "type": "string",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "enabled",
+    "default": "1",
+    "unit": null,
+    "type": "number",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "refnode",
+    "default": "0",
+    "unit": null,
+    "type": "string",
+    "description": "",
+    "uncertain": false
+   },
+   {
+    "name": "intnode",
+    "default": null,
+    "unit": null,
+    "type": "string",
+    "description": "",
+    "uncertain": false
+   }
+  ],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "Used by .fra",
+   "Results in <circuit>.fra_<name>.raw"
+  ],
+  "sources": [
+   "LTspice Help: fra_device",
+   "LTspice Help: dotfra",
+   "LTspice assistant reference: CIRCUIT-ELEMENTS-REFERENCE"
+  ]
+ },
+ {
+  "letter": "&",
+  "name": "Frequency Response Analysis probe",
+  "syntax": [
+   "&xxx o+ o- i+ i-"
+  ],
+  "nodes": [
+   "o+",
+   "o-",
+   "i+",
+   "i-"
+  ],
+  "instance_params": [],
+  "source_functions": [],
+  "model_types": [],
+  "notes": [
+   "Result V(o+,o-)/V(i+,i-) as probe_<name>",
+   "Associated to @ device by matching suffix (&1 <-> @1)"
+  ],
+  "sources": [
+   "LTspice Help: fra_probe"
+  ]
+ }
+]

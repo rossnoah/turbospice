@@ -1,0 +1,783 @@
+[
+ {
+  "name": "abstol",
+  "default": "1e-12",
+  "type": "number",
+  "unit": "A",
+  "description": "Current tolerance for Newton convergence (absolute part).",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: convergence"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "allow_ambiguous_models",
+  "default": "false",
+  "type": "flag",
+  "unit": null,
+  "description": "Downgrade the error for a model name defined more than once to a warning.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "baudrate",
+  "default": null,
+  "type": "number",
+  "unit": "bit/s",
+  "description": "Eye diagrams: the viewer folds the time axis every bit period.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "chgtol",
+  "default": "1e-14",
+  "type": "number",
+  "unit": "C",
+  "description": "Charge tolerance (absolute part) for truncation-error control.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "cshunt",
+  "default": "0",
+  "type": "number",
+  "unit": "F",
+  "description": "Capacitor added from each node to ground.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: convergence"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "cshuntintern",
+  "default": "cshunt",
+  "type": "number",
+  "unit": "F",
+  "description": "Capacitor added from each device-internal node to ground; follows cshunt unless set.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "debugtran",
+  "default": "false",
+  "type": "flag",
+  "unit": null,
+  "description": "Write per-device and per-node convergence trouble scores to the log; same as the .tran convreport keyword.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: convergence",
+   "spec/changelog-notes.md"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "defad",
+  "default": "0",
+  "type": "number",
+  "unit": "m^2",
+  "description": "MOS drain area used when neither the instance nor the model gives one.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "defas",
+  "default": "0",
+  "type": "number",
+  "unit": "m^2",
+  "description": "MOS source area used when neither the instance nor the model gives one.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "defl",
+  "default": "1e-4",
+  "type": "number",
+  "unit": "m",
+  "description": "MOS channel length used when neither the instance nor the model gives one (100 um).",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "defw",
+  "default": "1e-4",
+  "type": "number",
+  "unit": "m",
+  "description": "MOS channel width used when neither the instance nor the model gives one (100 um).",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "delay",
+  "default": "0",
+  "type": "number",
+  "unit": "s",
+  "description": "Eye diagrams: time shift applied to the bit boundaries.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "fastaccess",
+  "default": "false",
+  "type": "flag",
+  "unit": null,
+  "description": "After the run, rewrite the .raw file in the FastAccess layout.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "flagloads",
+  "default": "false",
+  "type": "flag",
+  "unit": null,
+  "description": "Treat external current sources as loads.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": true,
+  "in_primary_table": true
+ },
+ {
+  "name": "gfarad",
+  "default": "1e-12",
+  "type": "number",
+  "unit": "S/F",
+  "description": "Leak conductance per farad placed across every capacitor; capped at gmin (oracle: the leak is C*min(gfarad, gmin)).",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "spec/changelog-notes.md"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "gfloat",
+  "default": "1e-12",
+  "type": "number",
+  "unit": "S",
+  "description": "Conductance tying floating nodes to ground when the topology check is on; capped at gmin.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "spec/changelog-notes.md"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "gmin",
+  "default": "1e-12",
+  "type": "number",
+  "unit": "S",
+  "description": "Conductance placed across each PN junction to help convergence.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: convergence"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "gminsteps",
+  "default": "25",
+  "type": "integer",
+  "unit": null,
+  "description": "Number of gmin steps tried for the initial operating point; 0 turns gmin stepping off.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: op--findthedcoperatingpoint"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "gshunt",
+  "default": "0",
+  "type": "number",
+  "unit": "S",
+  "description": "Conductance added from each node to ground.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: convergence"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "itl1",
+  "default": "100",
+  "type": "integer",
+  "unit": null,
+  "description": "Newton iteration cap for the DC operating point.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "itl2",
+  "default": "50",
+  "type": "integer",
+  "unit": null,
+  "description": "Newton iteration cap per point of a DC sweep.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "itl4",
+  "default": "10",
+  "type": "integer",
+  "unit": null,
+  "description": "Newton iteration cap per transient time point.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: convergence"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "itl6",
+  "default": "25",
+  "type": "integer",
+  "unit": null,
+  "description": "Number of source steps tried for the initial operating point; 0 turns source stepping off.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "srcsteps",
+  "default": "25",
+  "type": "integer",
+  "unit": null,
+  "description": "Same as itl6.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: op--findthedcoperatingpoint"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "list",
+  "default": "false",
+  "type": "flag",
+  "unit": null,
+  "description": "Write the expanded netlist to the log (takes precedence over the GUI setting).",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: operation"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "logparams",
+  "default": "false",
+  "type": "flag",
+  "unit": null,
+  "description": "Write every parameter's effective value to the log.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "logopinfo",
+  "default": "false",
+  "type": "flag",
+  "unit": null,
+  "description": "Write semiconductor operating-point details to the log.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: op--findthedcoperatingpoint"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "maxclocks",
+  "default": "inf",
+  "type": "integer",
+  "unit": null,
+  "description": "Upper limit on the number of clock cycles kept.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": true,
+  "in_primary_table": true
+ },
+ {
+  "name": "maxstep",
+  "default": "inf",
+  "type": "number",
+  "unit": "s",
+  "description": "Largest allowed transient step. Oracle: with neither dTmax nor maxstep the step is limited to Tstop/1024.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: convergence",
+   "LTspice assistant reference: TROUBLESHOOTING-GUIDE"
+  ],
+  "uncertain": true,
+  "in_primary_table": true
+ },
+ {
+  "name": "meascplxfmt",
+  "default": "bode",
+  "type": "enum[polar,cartesian,bode]",
+  "unit": null,
+  "description": "How complex .meas results are printed (bode, polar or cartesian).",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice assistant reference: MEAS-REFERENCE"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "measdgt",
+  "default": "6",
+  "type": "integer",
+  "unit": null,
+  "description": "Significant digits in .meas output. Oracle: 12 when not set; values above 16 act as 16.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice assistant reference: SIMULATION-COMMANDS-REFERENCE"
+  ],
+  "uncertain": true,
+  "in_primary_table": true
+ },
+ {
+  "name": "method",
+  "default": "trap",
+  "type": "enum[trap,modtrap,gear]",
+  "unit": null,
+  "description": "Integration method (trap, modtrap or gear); takes precedence over the GUI setting. trap is the default since 24.1.0.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: integrationmethods",
+   "spec/changelog-notes.md"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "minclocks",
+  "default": "10",
+  "type": "integer",
+  "unit": null,
+  "description": "Lower limit on the number of clock cycles kept.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": true,
+  "in_primary_table": true
+ },
+ {
+  "name": "mindeltagmin",
+  "default": "1e-4",
+  "type": "number",
+  "unit": null,
+  "description": "Stop adaptive gmin stepping when the gmin step falls below this.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "no_caret_warning",
+  "default": "false",
+  "type": "flag",
+  "unit": null,
+  "description": "Silence the warnings about the ^ operator.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "nomarch",
+  "default": "false",
+  "type": "flag",
+  "unit": null,
+  "description": "Turn off live (marching) waveform display during the run.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "noopiter",
+  "default": "false",
+  "type": "flag",
+  "unit": null,
+  "description": "Skip the plain Newton attempt and start the operating point with gmin stepping.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: op--findthedcoperatingpoint"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "numdgt",
+  "default": "6",
+  "type": "integer",
+  "unit": null,
+  "description": "Output precision; values above 6 store the dependent data as doubles in the .raw file.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "pivrel",
+  "default": "1e-3",
+  "type": "number",
+  "unit": null,
+  "description": "Smallest acceptable ratio of a pivot to the largest entry in its column.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "pivtol",
+  "default": "1e-13",
+  "type": "number",
+  "unit": null,
+  "description": "Smallest acceptable pivot magnitude.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "plotreltol",
+  "default": "0.0025",
+  "type": "number",
+  "unit": null,
+  "description": "Waveform compression: relative tolerance.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: compression"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "plotvntol",
+  "default": "1e-5",
+  "type": "number",
+  "unit": "V",
+  "description": "Waveform compression: voltage tolerance.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: compression"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "plotabstol",
+  "default": "1e-9",
+  "type": "number",
+  "unit": "A",
+  "description": "Waveform compression: current tolerance.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: compression"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "plotwinsize",
+  "default": "1024",
+  "type": "integer",
+  "unit": null,
+  "description": "Waveform compression window, in points; 0 turns compression off. Oracle: batch runs never compress, whatever this is set to.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: compression",
+   "LTspice assistant reference: SIMULATION-COMMANDS-REFERENCE",
+   "spec/changelog-notes.md"
+  ],
+  "uncertain": true,
+  "in_primary_table": true
+ },
+ {
+  "name": "ptrantau",
+  "default": "0.1",
+  "type": "number",
+  "unit": "s",
+  "description": "Ramp time constant of the sources in pseudo-transient operating-point search; 0 turns that method off.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: op--findthedcoperatingpoint"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "ptranmax",
+  "default": "0",
+  "type": "number",
+  "unit": "s",
+  "description": "If non-zero, the pseudo-transient run stops at this time and its state is taken as the operating point.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "reject_number_tails",
+  "default": "false",
+  "type": "flag",
+  "unit": null,
+  "description": "Make letters trailing a number (after any multiplier) a syntax error instead of ignoring them.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: generalstructureandconventions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "reltol",
+  "default": "0.001",
+  "type": "number",
+  "unit": null,
+  "description": "Relative tolerance for convergence and truncation error.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "solver",
+  "default": null,
+  "type": "enum[norm,alt]",
+  "unit": null,
+  "description": "Matrix arithmetic: norm (64-bit double) or alt (x87 80-bit); takes precedence over the GUI and the -norm/-alt flags.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: spice",
+   "LTspice Help: commandlineswitches"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "srcstepmethod",
+  "default": "0",
+  "type": "integer",
+  "unit": null,
+  "description": "Which source-stepping algorithm is tried first.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": true,
+  "in_primary_table": true
+ },
+ {
+  "name": "sstol",
+  "default": "0.001",
+  "type": "number",
+  "unit": null,
+  "description": "Relative tolerance used to decide that steady state has been reached.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: steady"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "ststclocks",
+  "default": "10",
+  "type": "integer",
+  "unit": null,
+  "description": "Clock cycles simulated after steady state is detected.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: efficiencyreport"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "ststdelay",
+  "default": "0",
+  "type": "number",
+  "unit": "s",
+  "description": "Time before steady-state detection starts.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: steady"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "temp",
+  "default": "27",
+  "type": "number",
+  "unit": "degC",
+  "description": "Temperature of instances that don't set their own.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "thev_induc",
+  "default": "0",
+  "type": "integer",
+  "unit": null,
+  "description": "1 makes inductors without an explicit Rser have none; otherwise they get 1 mOhm.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "spec/changelog-notes.md",
+   "LTspice Help: linductor"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "tnom",
+  "default": "27",
+  "type": "number",
+  "unit": "degC",
+  "description": "Nominal temperature of models that don't set TNOM.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "topologycheck",
+  "default": "1",
+  "type": "integer",
+  "unit": null,
+  "description": "0 skips the checks for floating nodes, voltage-source loops and impossible transformer windings.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "trtol",
+  "default": "2.0",
+  "type": "number",
+  "unit": null,
+  "description": "Factor by which the truncation error is assumed to be overestimated; 2 since 24.0.0 (was 1).",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions",
+   "LTspice Help: spice",
+   "spec/changelog-notes.md"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "trytocompact",
+  "default": "1",
+  "type": "integer",
+  "unit": null,
+  "description": "Non-zero lets LTRA lines compact their stored input history.",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "vntol",
+  "default": "1e-6",
+  "type": "number",
+  "unit": "V",
+  "description": "Voltage tolerance for Newton convergence (absolute part).",
+  "sources": [
+   "LTspice Help: options--setsimulatoroptions"
+  ],
+  "uncertain": false,
+  "in_primary_table": true
+ },
+ {
+  "name": "referencenode",
+  "default": null,
+  "type": "node",
+  "unit": null,
+  "description": "Not in the main options table. Node the solver uses internally as its reference; results are still relative to node 0.",
+  "sources": [
+   "spec/changelog-notes.md"
+  ],
+  "uncertain": true,
+  "in_primary_table": false
+ },
+ {
+  "name": "autognd",
+  "default": "0",
+  "type": "integer",
+  "unit": null,
+  "description": "Not in the main options table. 1 lets the solver pick a node other than 0 as its internal reference.",
+  "sources": [
+   "spec/changelog-notes.md"
+  ],
+  "uncertain": true,
+  "in_primary_table": false
+ }
+]

@@ -1,0 +1,43 @@
+#!/bin/bash
+# Run real LTspice 26.1.1 headlessly (CrossOver/Wine bottle) on a netlist or schematic.
+# Usage: ltspice-run <file.cir|.net|.asc> [extra LTspice flags...]
+# Outputs (.log/.raw/.op.raw/.db/...) are copied back next to the input file.
+#
+# One-time bottle setup (already done on this machine):
+#   - Rosetta 2 installed
+#   - re/runtime/LTspice.app = Mac 26.0.2 bundle with LTspice.exe swapped for Windows 26.1.1
+#   - bottle at ~/Library/Application Support/LTspice/Bottles/ltspice
+#   - LTspice.ini [Options] CaptureAnalytics=false (otherwise a hidden first-run dialog blocks -b)
+#   - reference.zip + LTspice.json copied into C:\Program Files\ADI\LTspice (else "Missing reference" dialog)
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+CX="$ROOT/re/runtime/LTspice.app/Contents/SharedSupport/ltspice"
+BOTTLE="$HOME/Library/Application Support/LTspice/Bottles/ltspice"
+TIMEOUT="${LTSPICE_TIMEOUT:-300}"
+
+[ $# -ge 1 ] || { echo "usage: $0 <netlist|schematic> [flags...]" >&2; exit 2; }
+IN="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; shift
+NAME="$(basename "$IN")"; STEM="${NAME%.*}"
+
+JOB="job_$$_$RANDOM"
+WORK="$BOTTLE/drive_c/work/$JOB"
+mkdir -p "$WORK"
+cp "$IN" "$WORK/"
+# Bring along sibling include files (.lib/.sub/.inc/.asy/.asc/.txt/.pwl) so relative paths resolve
+find "$(dirname "$IN")" -maxdepth 1 -type f \( -iname '*.lib' -o -iname '*.sub' -o -iname '*.inc' -o -iname '*.asy' -o -iname '*.mod' -o -iname '*.txt' -o -iname '*.pwl' -o -iname '*.asc' \) -exec cp {} "$WORK/" \; 2>/dev/null || true
+
+set +e
+perl -e "alarm $TIMEOUT; exec @ARGV" "$CX/bin/wine" --bottle=default --workdir "C:/work/$JOB" \
+  'C:/Program Files/ADI/LTspice/LTspice.exe' -b "$@" "C:\\work\\$JOB\\$NAME" >/dev/null 2>&1
+RC=$?
+set -e
+[ $RC -eq 142 ] && echo "ltspice-run: timed out after ${TIMEOUT}s (hidden dialog? run winedbg 'info wnd')" >&2
+
+OUTDIR="$(dirname "$IN")"
+for f in "$WORK"/"$STEM".*; do
+  [ "$(basename "$f")" = "$NAME" ] && continue
+  cp "$f" "$OUTDIR/"
+done
+rm -rf "$WORK"
+exit $RC

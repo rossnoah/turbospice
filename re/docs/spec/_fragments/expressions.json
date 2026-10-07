@@ -1,0 +1,1764 @@
+{
+ "functions": [
+  {
+   "name": "!",
+   "signatures": [
+    "!(x)"
+   ],
+   "contexts": [
+    "behavioral"
+   ],
+   "description": {
+    "behavioral": "Logical NOT; same as inv(x)."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur"
+   ]
+  },
+  {
+   "name": "abs",
+   "signatures": [
+    "abs(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "|x|.",
+    "param": "|x|.",
+    "waveform": "|x|."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "absdelay",
+   "signatures": [
+    "absdelay(x,t[,tmax])"
+   ],
+   "contexts": [
+    "behavioral"
+   ],
+   "description": {
+    "behavioral": "x as it was t seconds earlier (transport delay); tmax, if given, bounds the delay."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur"
+   ]
+  },
+  {
+   "name": "acos",
+   "signatures": [
+    "acos(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Inverse cosine. Outside [-1, 1] only the real part is kept: acos(-5) = pi.",
+    "param": "Inverse cosine. Outside [-1, 1] only the real part is kept: acos(-5) = pi.",
+    "waveform": "Inverse cosine."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "acosh",
+   "signatures": [
+    "acosh(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Inverse hyperbolic cosine. Below 1 only the real part is kept: acosh(0.5) = 0.",
+    "param": "Inverse hyperbolic cosine. Below 1 only the real part is kept: acosh(0.5) = 0.",
+    "waveform": "Inverse hyperbolic cosine."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "arccos",
+   "signatures": [
+    "arccos(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Alias of acos().",
+    "param": "Alias of acos().",
+    "waveform": "Alias of acos()."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "arcsin",
+   "signatures": [
+    "arcsin(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Alias of asin().",
+    "param": "Alias of asin().",
+    "waveform": "Alias of asin()."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "arctan",
+   "signatures": [
+    "arctan(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Alias of atan().",
+    "param": "Alias of atan().",
+    "waveform": "Alias of atan()."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "asin",
+   "signatures": [
+    "asin(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Inverse sine. Outside [-1, 1] only the real part is kept: asin(-5) = -pi/2.",
+    "param": "Inverse sine. Outside [-1, 1] only the real part is kept: asin(-5) = -pi/2.",
+    "waveform": "Inverse sine."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "asinh",
+   "signatures": [
+    "asinh(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Inverse hyperbolic sine.",
+    "param": "Inverse hyperbolic sine.",
+    "waveform": "Inverse hyperbolic sine."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "atan",
+   "signatures": [
+    "atan(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Inverse tangent.",
+    "param": "Inverse tangent.",
+    "waveform": "Inverse tangent."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "atan2",
+   "signatures": [
+    "atan2(y,x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Angle of the point (x, y): the inverse tangent of y/x, resolved over all four quadrants.",
+    "param": "Angle of the point (x, y): the inverse tangent of y/x, resolved over all four quadrants.",
+    "waveform": "Angle of the point (x, y): the inverse tangent of y/x, resolved over all four quadrants."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "atanh",
+   "signatures": [
+    "atanh(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Inverse hyperbolic tangent.",
+    "param": "Inverse hyperbolic tangent.",
+    "waveform": "Inverse hyperbolic tangent."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "buf",
+   "signatures": [
+    "buf(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Boolean value of x: 1 when x >= 0.5, else 0 (oracle: 0.5 itself counts as true).",
+    "param": "Boolean value of x: 1 when x >= 0.5, else 0 (oracle: 0.5 itself counts as true).",
+    "waveform": "Boolean value of x: 1 when x >= 0.5, else 0 (oracle: 0.5 itself counts as true)."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "cbrt",
+   "signatures": [
+    "cbrt(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param"
+   ],
+   "description": {
+    "behavioral": "Cube root.",
+    "param": "Cube root."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters"
+   ]
+  },
+  {
+   "name": "ceil",
+   "signatures": [
+    "ceil(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Smallest integer not below x.",
+    "param": "Smallest integer not below x.",
+    "waveform": "Smallest integer not below x."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "cos",
+   "signatures": [
+    "cos(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Cosine.",
+    "param": "Cosine.",
+    "waveform": "Cosine."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "cosh",
+   "signatures": [
+    "cosh(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Hyperbolic cosine.",
+    "param": "Hyperbolic cosine.",
+    "waveform": "Hyperbolic cosine."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "d",
+   "signatures": [
+    "d()"
+   ],
+   "contexts": [
+    "waveform"
+   ],
+   "description": {
+    "waveform": "Numerical (finite-difference) derivative of a trace with respect to the horizontal axis."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "ddt",
+   "signatures": [
+    "ddt(x)"
+   ],
+   "contexts": [
+    "behavioral"
+   ],
+   "description": {
+    "behavioral": "Derivative of x with respect to simulation time."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur"
+   ]
+  },
+  {
+   "name": "delay",
+   "signatures": [
+    "delay(x,t[,tmax]"
+   ],
+   "contexts": [
+    "behavioral"
+   ],
+   "description": {
+    "behavioral": "Alias of absdelay()."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur"
+   ]
+  },
+  {
+   "name": "dnlim",
+   "signatures": [
+    "dnlim(x,A,Δ)"
+   ],
+   "contexts": [
+    "behavioral"
+   ],
+   "description": {
+    "behavioral": "Soft lower bound: follows max(x,A) but rounds the corner over a width Δ so the slope stays continuous."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur"
+   ]
+  },
+  {
+   "name": "exp",
+   "signatures": [
+    "exp(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "e raised to x.",
+    "param": "e raised to x.",
+    "waveform": "e raised to x."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "fabs",
+   "signatures": [
+    "fabs(x)"
+   ],
+   "contexts": [
+    "param"
+   ],
+   "description": {
+    "param": "Alias of abs()."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: param--user-definedparameters"
+   ]
+  },
+  {
+   "name": "flat",
+   "signatures": [
+    "flat(x)"
+   ],
+   "contexts": [
+    "param"
+   ],
+   "description": {
+    "param": "Monte Carlo: a uniformly distributed random value in [-x, x]."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: param--user-definedparameters"
+   ]
+  },
+  {
+   "name": "floor",
+   "signatures": [
+    "floor(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Largest integer not above x.",
+    "param": "Largest integer not above x.",
+    "waveform": "Largest integer not above x."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "gauss",
+   "signatures": [
+    "gauss(x)"
+   ],
+   "contexts": [
+    "param"
+   ],
+   "description": {
+    "param": "Monte Carlo: a normally distributed random value with standard deviation x."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: param--user-definedparameters"
+   ]
+  },
+  {
+   "name": "hypot",
+   "signatures": [
+    "hypot(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Euclidean length sqrt(x*x + y*y).",
+    "param": "Euclidean length sqrt(x*x + y*y).",
+    "waveform": "Euclidean length sqrt(x*x + y*y)."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "idt",
+   "signatures": [
+    "idt(x[,ic[,a]])"
+   ],
+   "contexts": [
+    "behavioral"
+   ],
+   "description": {
+    "behavioral": "Running time integral of x, starting from ic (default 0); a true a resets it."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur"
+   ]
+  },
+  {
+   "name": "idtmod",
+   "signatures": [
+    "idtmod(x[,ic[,m[,o]]]"
+   ],
+   "contexts": [
+    "behavioral"
+   ],
+   "description": {
+    "behavioral": "Running time integral of x starting from ic, wrapped modulo m and offset by o (a phase accumulator)."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur"
+   ]
+  },
+  {
+   "name": "if",
+   "signatures": [
+    "if(x,y,z)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "y when x is true (x >= 0.5), otherwise z.",
+    "param": "y when x is true (x >= 0.5), otherwise z.",
+    "waveform": "y when x is true (x >= 0.5), otherwise z."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "int",
+   "signatures": [
+    "int(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "x truncated toward zero (oracle: int(-2.5) = -2).",
+    "param": "x truncated toward zero (oracle: int(-2.5) = -2).",
+    "waveform": "x truncated toward zero (oracle: int(-2.5) = -2)."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "inv",
+   "signatures": [
+    "inv(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Inverted Boolean value of x: 0 when x >= 0.5, else 1.",
+    "param": "Inverted Boolean value of x: 0 when x >= 0.5, else 1.",
+    "waveform": "Inverted Boolean value of x: 0 when x >= 0.5, else 1."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "limit",
+   "signatures": [
+    "limit(x,y,z)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "The median of the three arguments, i.e. x clamped between the other two (oracle: limit(5,1,3) = 3).",
+    "param": "The median of the three arguments, i.e. x clamped between the other two (oracle: limit(5,1,3) = 3).",
+    "waveform": "The median of the three arguments, i.e. x clamped between the other two (oracle: limit(5,1,3) = 3)."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "ln",
+   "signatures": [
+    "ln(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Logarithm to base e.",
+    "param": "Logarithm to base e.",
+    "waveform": "Logarithm to base e."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "log",
+   "signatures": [
+    "log(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Alias of ln(): the natural logarithm, not base 10.",
+    "param": "Alias of ln(): the natural logarithm, not base 10.",
+    "waveform": "Alias of ln(): the natural logarithm, not base 10."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "log10",
+   "signatures": [
+    "log10(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Logarithm to base 10.",
+    "param": "Logarithm to base 10.",
+    "waveform": "Logarithm to base 10."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "max",
+   "signatures": [
+    "max(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Larger of x and y.",
+    "param": "Larger of x and y.",
+    "waveform": "Larger of x and y."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "mc",
+   "signatures": [
+    "mc(x,y)"
+   ],
+   "contexts": [
+    "param"
+   ],
+   "description": {
+    "param": "Monte Carlo: a uniformly distributed random value between x*(1-y) and x*(1+y), i.e. x with relative tolerance y."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: param--user-definedparameters"
+   ]
+  },
+  {
+   "name": "min",
+   "signatures": [
+    "min(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Smaller of x and y.",
+    "param": "Smaller of x and y.",
+    "waveform": "Smaller of x and y."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "mod",
+   "signatures": [
+    "mod(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param"
+   ],
+   "description": {
+    "behavioral": "Floating-point remainder of x/y with the sign of x, like C fmod (oracle: mod(-7,3) = -1).",
+    "param": "Floating-point remainder of x/y with the sign of x, like C fmod (oracle: mod(-7,3) = -1)."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters"
+   ]
+  },
+  {
+   "name": "noise",
+   "signatures": [
+    "noise()"
+   ],
+   "contexts": [
+    "behavioral"
+   ],
+   "description": {
+    "behavioral": "1 while a .noise analysis runs, else 0."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur"
+   ]
+  },
+  {
+   "name": "pow",
+   "signatures": [
+    "pow(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "x to the power y, real part only: a negative x with a non-integer y gives 0 (oracle: pow(-8,1/3) = 0).",
+    "param": "x to the power y, real part only: a negative x with a non-integer y gives 0 (oracle: pow(-8,1/3) = 0).",
+    "waveform": "x to the power y."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "pwr",
+   "signatures": [
+    "pwr(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "|x| to the power y (oracle: pwr(-8,1/3) = 2).",
+    "param": "|x| to the power y (oracle: pwr(-8,1/3) = 2).",
+    "waveform": "|x| to the power y (oracle: pwr(-8,1/3) = 2)."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "pwrs",
+   "signatures": [
+    "pwrs(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "|x| to the power y, with the sign of x (oracle: pwrs(-8,1/3) = -2).",
+    "param": "|x| to the power y, with the sign of x (oracle: pwrs(-8,1/3) = -2).",
+    "waveform": "|x| to the power y, with the sign of x (oracle: pwrs(-8,1/3) = -2)."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "rand",
+   "signatures": [
+    "rand(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Pseudo-random value between 0 and 1 that is a fixed function of the integer part of x, so it changes only when x crosses an integer.",
+    "param": "Pseudo-random value between 0 and 1 that is a fixed function of the integer part of x, so it changes only when x crosses an integer.",
+    "waveform": "Pseudo-random value between 0 and 1 that is a fixed function of the integer part of x, so it changes only when x crosses an integer."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "random",
+   "signatures": [
+    "random(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Like rand(), but blends smoothly from one integer's value to the next.",
+    "param": "Like rand(), but blends smoothly from one integer's value to the next.",
+    "waveform": "Like rand(), but blends smoothly from one integer's value to the next."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "round",
+   "signatures": [
+    "round(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Nearest integer, halves away from zero (oracle: round(2.5) = 3, round(-2.5) = -3).",
+    "param": "Nearest integer, halves away from zero (oracle: round(2.5) = 3, round(-2.5) = -3).",
+    "waveform": "Nearest integer, halves away from zero (oracle: round(2.5) = 3, round(-2.5) = -3)."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "sdt",
+   "signatures": [
+    "sdt(x[,ic[,assert]])"
+   ],
+   "contexts": [
+    "behavioral"
+   ],
+   "description": {
+    "behavioral": "Alias of idt()."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur"
+   ]
+  },
+  {
+   "name": "select",
+   "signatures": [
+    "select(x,a,b,c,d,...)"
+   ],
+   "contexts": [
+    "param",
+    "string_param"
+   ],
+   "description": {
+    "param": "Picks one of the trailing arguments: x is rounded to an integer and used as a 0-based index into a, b, c, ... (oracle: select(1.5,10,20,30) = 30).",
+    "string_param": "Picks one of the trailing arguments: x is rounded to an integer and used as a 0-based index into a, b, c, ... (oracle: select(1.5,10,20,30) = 30)."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: param--user-definedparameters"
+   ]
+  },
+  {
+   "name": "sgn",
+   "signatures": [
+    "sgn(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Sign of x: -1, 0 or 1 (oracle: sgn(0) = 0).",
+    "param": "Sign of x: -1, 0 or 1 (oracle: sgn(0) = 0).",
+    "waveform": "Sign of x: -1, 0 or 1 (oracle: sgn(0) = 0)."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "sin",
+   "signatures": [
+    "sin(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Sine.",
+    "param": "Sine.",
+    "waveform": "Sine."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "sinh",
+   "signatures": [
+    "sinh(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Hyperbolic sine.",
+    "param": "Hyperbolic sine.",
+    "waveform": "Hyperbolic sine."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "smallsig",
+   "signatures": [
+    "smallsig()"
+   ],
+   "contexts": [
+    "behavioral"
+   ],
+   "description": {
+    "behavioral": "1 while a small-signal analysis (.ac or .noise) runs, else 0."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur"
+   ]
+  },
+  {
+   "name": "sqrt",
+   "signatures": [
+    "sqrt(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Square root, real part only: a negative argument gives 0 (oracle: sqrt(-4) = 0).",
+    "param": "Square root, real part only: a negative argument gives 0 (oracle: sqrt(-4) = 0).",
+    "waveform": "Square root."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "square",
+   "signatures": [
+    "square(x)"
+   ],
+   "contexts": [
+    "behavioral"
+   ],
+   "description": {
+    "behavioral": "x*x."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur"
+   ]
+  },
+  {
+   "name": "table",
+   "signatures": [
+    "table(x, .include \"<filename>\")"
+   ],
+   "contexts": [
+    "behavioral",
+    "param"
+   ],
+   "description": {
+    "behavioral": "Piecewise-linear lookup of x in (x, y) pairs read from a file.",
+    "param": "Piecewise-linear lookup of x in (x, y) pairs read from a file."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters"
+   ]
+  },
+  {
+   "name": "table",
+   "signatures": [
+    "table(x,a,b,c,d,...)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "string_param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Piecewise-linear lookup of x in the pairs (a,b), (c,d), ...; x-values must increase, and outside the range the end value is held (oracle).",
+    "param": "Piecewise-linear lookup of x in the pairs (a,b), (c,d), ...; x-values must increase, and outside the range the end value is held (oracle).",
+    "waveform": "Piecewise-linear lookup of x in the pairs (a,b), (c,d), ...; x-values must increase, and outside the range the end value is held (oracle).",
+    "string_param": "String lookup: b when x equals a, d when x equals c, and so on; no rounding or interpolation. Prefer select()."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "tan",
+   "signatures": [
+    "tan(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Tangent.",
+    "param": "Tangent.",
+    "waveform": "Tangent."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "tanh",
+   "signatures": [
+    "tanh(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Hyperbolic tangent.",
+    "param": "Hyperbolic tangent.",
+    "waveform": "Hyperbolic tangent."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "u",
+   "signatures": [
+    "u(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Unit step: 1 for x > 0, else 0 (oracle: u(0) = 0).",
+    "param": "Unit step: 1 for x > 0, else 0 (oracle: u(0) = 0).",
+    "waveform": "Unit step: 1 for x > 0, else 0 (oracle: u(0) = 0)."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "uplim",
+   "signatures": [
+    "uplim(x,y,z)"
+   ],
+   "contexts": [
+    "behavioral"
+   ],
+   "description": {
+    "behavioral": "Soft upper bound: follows min(x,y) but rounds the corner over a width z so the slope stays continuous."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur"
+   ]
+  },
+  {
+   "name": "uramp",
+   "signatures": [
+    "uramp(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Ramp: x for x > 0, else 0.",
+    "param": "Ramp: x for x > 0, else 0.",
+    "waveform": "Ramp: x for x > 0, else 0."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "white",
+   "signatures": [
+    "white(x)"
+   ],
+   "contexts": [
+    "behavioral",
+    "waveform"
+   ],
+   "description": {
+    "behavioral": "Smooth random noise between -0.5 and 0.5 keyed by x; smoother still than random().",
+    "waveform": "Smooth random noise between -0.5 and 0.5 keyed by x; smoother still than random()."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: waveformarithmetic"
+   ]
+  },
+  {
+   "name": "xor",
+   "signatures": [
+    "xor(x,y)"
+   ],
+   "contexts": [
+    "behavioral",
+    "param"
+   ],
+   "description": {
+    "behavioral": "Exclusive OR of x and y after converting each to Boolean.",
+    "param": "Exclusive OR of x and y after converting each to Boolean."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur",
+    "LTspice Help: param--user-definedparameters"
+   ]
+  },
+  {
+   "name": "~",
+   "signatures": [
+    "~(x)"
+   ],
+   "contexts": [
+    "behavioral"
+   ],
+   "description": {
+    "behavioral": "Logical NOT; same as inv(x)."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: barbitrarybehavioralvoltageorcur"
+   ]
+  },
+  {
+   "name": "re",
+   "signatures": [
+    "re(x)"
+   ],
+   "contexts": [
+    "waveform_complex",
+    "meas"
+   ],
+   "description": {
+    "waveform_complex": "Real part of x, returned as a complex value with zero imaginary part."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: waveformarithmetic",
+    "LTspice Help: measure--evaluateuser-definedele"
+   ]
+  },
+  {
+   "name": "im",
+   "signatures": [
+    "im(x)"
+   ],
+   "contexts": [
+    "waveform_complex",
+    "meas"
+   ],
+   "description": {
+    "waveform_complex": "Imaginary part of x, returned in the real part of a complex value."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: waveformarithmetic",
+    "LTspice Help: measure--evaluateuser-definedele"
+   ]
+  },
+  {
+   "name": "mag",
+   "signatures": [
+    "mag(x)"
+   ],
+   "contexts": [
+    "waveform_complex",
+    "meas"
+   ],
+   "description": {
+    "waveform_complex": "Magnitude of x."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: waveformarithmetic",
+    "LTspice Help: measure--evaluateuser-definedele"
+   ]
+  },
+  {
+   "name": "ph",
+   "signatures": [
+    "ph(x)"
+   ],
+   "contexts": [
+    "waveform_complex",
+    "meas"
+   ],
+   "description": {
+    "waveform_complex": "Phase angle of x."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: waveformarithmetic",
+    "LTspice Help: measure--evaluateuser-definedele"
+   ]
+  },
+  {
+   "name": "conj",
+   "signatures": [
+    "conj(x)"
+   ],
+   "contexts": [
+    "waveform_complex",
+    "meas"
+   ],
+   "description": {
+    "waveform_complex": "Complex conjugate of x."
+   },
+   "uncertain": false,
+   "sources": [
+    "LTspice Help: waveformarithmetic",
+    "LTspice Help: measure--evaluateuser-definedele"
+   ]
+  },
+  {
+   "name": "db",
+   "signatures": [
+    "db(x)"
+   ],
+   "contexts": [
+    "waveform",
+    "meas"
+   ],
+   "description": {
+    "waveform": "Decibels of x (20*log10 of the magnitude). Not in the documented function list; seen only in third-party examples."
+   },
+   "uncertain": true,
+   "sources": [
+    "LTspice assistant reference: SCHEMATIC-REFERENCE"
+   ]
+  }
+ ],
+ "operators": {
+  "precedence_low_to_high": [
+   {
+    "level": 0,
+    "ops": [
+     "?:"
+    ],
+    "description": "ternary; exists per changelog, precedence assumed lowest",
+    "uncertain": true
+   },
+   {
+    "level": 1,
+    "ops": [
+     "&",
+     "|",
+     "^"
+    ],
+    "description": "Boolean AND/OR/XOR; each operand is first converted to Boolean (x >= 0.5 is true). In Laplace and complex waveform expressions ^ is a power.",
+    "uncertain": false
+   },
+   {
+    "level": 2,
+    "ops": [
+     ">",
+     "<",
+     ">=",
+     "<=",
+     "==",
+     "!=",
+     "<>",
+     "≥",
+     "≤",
+     "≠"
+    ],
+    "description": "comparisons -> 1/0; ==,!=,<>,unicode forms documented for B-sources only",
+    "uncertain": false
+   },
+   {
+    "level": 3,
+    "ops": [
+     "+",
+     "-"
+    ],
+    "description": "add/subtract; + is concatenation for strings",
+    "uncertain": false
+   },
+   {
+    "level": 4,
+    "ops": [
+     "*",
+     "/",
+     "%"
+    ],
+    "description": "multiply/divide/remainder (% not listed for waveform)",
+    "uncertain": false
+   },
+   {
+    "level": 5,
+    "ops": [
+     "**"
+    ],
+    "description": "power, real part only; associativity undocumented",
+    "uncertain": true
+   },
+   {
+    "level": 6,
+    "ops": [
+     "!",
+     "~",
+     "unary -",
+     "unary +"
+    ],
+    "description": "Boolean NOT; unary minus undocumented but -2**1.5 = (-2)**1.5 per docs",
+    "uncertain": true
+   },
+   {
+    "level": 7,
+    "ops": [
+     "@"
+    ],
+    "description": "waveform-only step selection: V(1)@3",
+    "uncertain": false
+   }
+  ],
+  "boolean_threshold": "x >= 0.5 is true (oracle: 0.5 itself is true); true=1, false=0",
+  "caret": {
+   "default": "Boolean XOR",
+   "laplace": "power",
+   "waveform_complex": "power",
+   "notes": "re-enabled 24.1.2; .options no_caret_warning suppresses caret warnings"
+  }
+ },
+ "special_variables": [
+  {
+   "name": "time",
+   "contexts": [
+    "behavioral",
+    "waveform"
+   ],
+   "meaning": "simulation time"
+  },
+  {
+   "name": "pi",
+   "contexts": [
+    "all"
+   ],
+   "value": "3.14159265358979323846"
+  },
+  {
+   "name": "temp",
+   "contexts": [
+    "param"
+   ],
+   "meaning": "circuit temperature in degC (reserved at top level)"
+  },
+  {
+   "name": "x",
+   "contexts": [
+    "capacitor Q=",
+    "inductor Flux="
+   ],
+   "meaning": "voltage across C / current through L"
+  },
+  {
+   "name": "s",
+   "contexts": [
+    "laplace"
+   ],
+   "meaning": "Laplace variable, j*2*pi*f"
+  },
+  {
+   "name": "state",
+   "contexts": [
+    ".machine .output"
+   ],
+   "meaning": "current state value"
+  },
+  {
+   "name": "omega",
+   "aliases": [
+    "w"
+   ],
+   "contexts": [
+    "waveform (AC)"
+   ],
+   "meaning": "angular frequency"
+  },
+  {
+   "name": "freq",
+   "contexts": [
+    "waveform (AC)"
+   ],
+   "meaning": "frequency",
+   "uncertain": true
+  },
+  {
+   "name": "E",
+   "contexts": [
+    "waveform"
+   ],
+   "value": "2.7182818284590452354"
+  },
+  {
+   "name": "K",
+   "contexts": [
+    "waveform"
+   ],
+   "value": "1.3806503e-23"
+  },
+  {
+   "name": "Q",
+   "contexts": [
+    "waveform"
+   ],
+   "value": "1.602176462e-19"
+  },
+  {
+   "name": "PI",
+   "contexts": [
+    "param"
+   ],
+   "value": "3.14159265358979323846",
+   "redefinable": true
+  },
+  {
+   "name": "BOLTZ",
+   "contexts": [
+    "param"
+   ],
+   "value": "1.3806503e-23",
+   "redefinable": true
+  },
+  {
+   "name": "ECHARGE",
+   "contexts": [
+    "param"
+   ],
+   "value": "1.602176462e-19",
+   "redefinable": true
+  },
+  {
+   "name": "PLANCK",
+   "contexts": [
+    "param"
+   ],
+   "value": "6.62620e-34",
+   "redefinable": true
+  },
+  {
+   "name": "KELVIN",
+   "contexts": [
+    "param"
+   ],
+   "value": "-273.15",
+   "redefinable": true
+  },
+  {
+   "name": "GMIN",
+   "contexts": [
+    "param"
+   ],
+   "value": "1e-12",
+   "redefinable": true
+  }
+ ],
+ "lexical": {
+  "title_line_ignored": true,
+  "end_directive": ".end (optional; rest ignored)",
+  "comment_line_prefix": "*",
+  "inline_comment": ";",
+  "continuation_prefix": "+",
+  "case_insensitive": "Unicode case folding",
+  "encodings": [
+   "UTF-8 (BOM optional)",
+   "UTF-16LE (BOM optional)",
+   "Latin-1 (only if invalid UTF-8)"
+  ],
+  "unicode_normalization": true,
+  "number_multipliers": [
+   {
+    "suffix": "T",
+    "value": 1000000000000.0
+   },
+   {
+    "suffix": "G",
+    "value": 1000000000.0
+   },
+   {
+    "suffix": "Meg",
+    "value": 1000000.0
+   },
+   {
+    "suffix": "K",
+    "value": 1000.0
+   },
+   {
+    "suffix": "mil",
+    "value": 2.54e-05
+   },
+   {
+    "suffix": "m",
+    "value": 0.001
+   },
+   {
+    "suffix": "u",
+    "aliases": [
+     "μ",
+     "µ"
+    ],
+    "value": 1e-06
+   },
+   {
+    "suffix": "n",
+    "value": 1e-09
+   },
+   {
+    "suffix": "p",
+    "value": 1e-12
+   },
+   {
+    "suffix": "f",
+    "value": 1e-15
+   }
+  ],
+  "multiplier_case_sensitive": false,
+  "embedded_multiplier_decimal": "6K34 == 6.34K (always on since 24.1.0)",
+  "number_tails": "unrecognized letters after number/multiplier ignored unless .options reject_number_tails",
+  "unicode_minus_accepted": true,
+  "ground_nodes": [
+   "0",
+   "GND"
+  ],
+  "numeric_node_names_are_strings": "0 != 00",
+  "global_node_prefix": "$G_",
+  "line_types": {
+   "*": "comment",
+   "A": "special function",
+   "B": "behavioral source",
+   "C": "capacitor",
+   "D": "diode",
+   "E": "VCVS",
+   "F": "CCCS",
+   "G": "VCCS",
+   "H": "CCVS",
+   "I": "current source",
+   "J": "JFET",
+   "K": "mutual inductance",
+   "L": "inductor",
+   "M": "MOSFET",
+   "O": "lossy tline",
+   "Q": "BJT",
+   "R": "resistor",
+   "S": "voltage switch",
+   "T": "lossless tline",
+   "U": "uniform RC line",
+   "V": "voltage source",
+   "W": "current switch",
+   "X": "subcircuit",
+   "Z": "MESFET/IGBT",
+   "@": "FRA",
+   "&": "FRA probe",
+   ".": "directive",
+   "+": "continuation"
+  },
+  "braces": "optional since 24.1 except where ambiguous (positional values); apostrophes also accepted"
+ }
+}

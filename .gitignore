@@ -1,0 +1,13 @@
+# Vendor binaries / extracted payloads — never commit ADI's files
+*.msi
+*.pkg
+re/extract/
+re/bin/
+.DS_Store
+re/runtime/
+# ADI documentation copies (local only)
+re/docs/help-md/
+re/docs/assistant-ref/
+# Local research notes (never tracked)
+re/notes/
+__pycache__/
