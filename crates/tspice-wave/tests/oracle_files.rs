@@ -195,3 +195,55 @@ fn offset_and_backannotation() {
     let ix = h.dataset.var_index("Ix(x1:a)").unwrap();
     assert_eq!(h.dataset.variables[ix].kind, VarKind::SubcktCurrent);
 }
+
+/// Every `.raw` in the conformance goldens decodes cleanly and rewrites byte for byte.
+#[test]
+fn all_conformance_goldens_roundtrip() {
+    fn walk(d: &std::path::Path, out: &mut Vec<PathBuf>) {
+        if let Ok(rd) = std::fs::read_dir(d) {
+            for e in rd.flatten() {
+                let p = e.path();
+                if p.is_dir() {
+                    walk(&p, out);
+                } else if p.extension().is_some_and(|x| x == "raw") {
+                    out.push(p);
+                }
+            }
+        }
+    }
+    let mut files = Vec::new();
+    walk(
+        &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/golden"),
+        &mut files,
+    );
+    for f in &files {
+        let bytes = std::fs::read(f).unwrap();
+        let r = raw::read_raw(&bytes).unwrap_or_else(|e| panic!("{}: {e}", f.display()));
+        assert!(r.warnings.is_empty(), "{}: {:?}", f.display(), r.warnings);
+        assert_eq!(
+            r.dataset.total_points(),
+            r.header.n_points,
+            "{}",
+            f.display()
+        );
+        let opts = RawWriteOptions {
+            format: if r.header.binary {
+                RawFormat::Binary
+            } else {
+                RawFormat::Ascii
+            },
+            double: Some(r.header.has_flag("double")),
+            fastaccess: r.header.has_flag("fastaccess"),
+            nocompression: r.header.has_flag("nocompression"),
+            ..Default::default()
+        };
+        if r.header.offset == 0.0 {
+            assert!(
+                raw::write_raw(&r.dataset, &opts) == bytes,
+                "{}: rewrite differs",
+                f.display()
+            );
+        }
+    }
+    eprintln!("{} golden .raw files", files.len());
+}

@@ -1,0 +1,14 @@
+* Linear AC sweep of a twin-T notch filter
+* tspice: tier=tolerance
+V1 in 0 AC 1
+R1 in a 10k
+R2 a out 10k
+C3 a 0 20n
+C1 in b 10n
+C2 b out 10n
+R3 b 0 5k
+Rl out 0 1Meg
+.ac lin 200 100 4k
+.options numdgt=16 plotwinsize=0
+.meas AC gmin MIN mag(V(out))
+.end

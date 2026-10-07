@@ -170,8 +170,8 @@ pub struct Fourier {
     pub fundamental: f64,
     /// Number of periods analysed (the `N-Period=` value).
     pub periods: f64,
-    /// Whether `periods` was given explicitly (prints `N-Period=5.00` vs `N-Period=1`).
-    pub periods_explicit: bool,
+    /// `periods` was computed from the data span (`Nperiods=-1`): printed as `N-Period=5.00`, else `N-Period=2`.
+    pub periods_from_data: bool,
     pub dc: f64,
     /// Per harmonic (1-based in order): amplitude and phase in degrees.
     pub harmonics: Vec<(f64, f64)>,
@@ -200,7 +200,7 @@ pub fn fourier(
     let tend = t[t.len() - 1];
     let period = 1.0 / f0;
     let (periods, explicit) = match nperiods {
-        Some(p) if p > 0.0 => (p, true),
+        Some(p) if p > 0.0 => (p, false),
         Some(_) => ((tend - t[0]) / period, true),
         None => (1.0, false),
     };
@@ -238,7 +238,7 @@ pub fn fourier(
         trace: trace.to_string(),
         fundamental: f0,
         periods,
-        periods_explicit: explicit,
+        periods_from_data: explicit,
         dc,
         harmonics,
         partial_thd: pct(partial),
@@ -250,7 +250,7 @@ impl Fourier {
     /// The block LTspice writes to the `.log` (LF line ends, `°` as U+00B0).
     pub fn log_text(&self) -> String {
         let mut s = format!("Fourier components of {}\n", self.trace);
-        if self.periods_explicit {
+        if self.periods_from_data {
             s += &format!("N-Period={:.2}\n", self.periods);
         } else {
             s += &format!("N-Period={}\n", cfmt::g(self.periods, 6));
@@ -288,7 +288,7 @@ pub fn parse_four_log(log: &str) -> Vec<Fourier> {
                 trace: trace.trim().to_string(),
                 fundamental: 0.0,
                 periods: 1.0,
-                periods_explicit: false,
+                periods_from_data: false,
                 dc: 0.0,
                 harmonics: vec![],
                 partial_thd: 0.0,
@@ -299,7 +299,7 @@ pub fn parse_four_log(log: &str) -> Vec<Fourier> {
                 let l = lines[i].trim_end();
                 if let Some(v) = l.strip_prefix("N-Period=") {
                     f.periods = v.trim().parse().unwrap_or(1.0);
-                    f.periods_explicit = v.contains('.');
+                    f.periods_from_data = v.contains('.');
                 } else if let Some(v) = l.strip_prefix("DC component:") {
                     f.dc = v.trim().parse().unwrap_or(0.0);
                 } else if let Some(v) = l.strip_prefix("Partial Harmonic Distortion:") {

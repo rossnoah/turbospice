@@ -1,0 +1,17 @@
+* Buck converter with a voltage-controlled switch and a diode (switching waveform)
+* tspice: tier=tolerance edge_level=6
+V1 vin 0 12
+V2 g 0 PULSE(0 1 0 10n 10n 4u 10u)
+S1 vin sw g 0 SWB
+D1 0 sw DB
+L1 sw out 47u
+C1 out 0 22u
+Rl out 0 10
+.model SWB SW(Ron=0.05 Roff=1Meg Vt=0.5 Vh=0)
+.model DB D(Is=1e-8 N=1.2 Rs=0.02)
+.tran 0 300u 0 20n
+.save V(sw) V(out) I(L1)
+.options numdgt=16 plotwinsize=0
+.meas TRAN vout AVG V(out) FROM 250u TO 300u
+.meas TRAN ilpp PP I(L1) FROM 250u TO 300u
+.end

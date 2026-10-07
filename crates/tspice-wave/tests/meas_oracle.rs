@@ -1,8 +1,9 @@
 //! `.meas` engine vs real LTspice: evaluate the `.meas` lines of each golden
 //! circuit on LTspice's own `.raw` and compare with LTspice's `.db` and `.log`.
 //!
-//! Golden data: `conformance/golden/meas/*` (generated from
-//! `conformance/circuits/meas/*.cir`). Override with `MEAS_GOLDEN_DIR`.
+//! Golden data: every directory under `conformance/golden/` holding a `.db`
+//! (with the circuit copied next to it). Override with `MEAS_GOLDEN_DIR`
+//! (':'-separated directories, searched recursively).
 
 use std::path::{Path, PathBuf};
 use tspice_wave::meas::{self, MeasOptions, db, format};
@@ -12,7 +13,7 @@ fn golden_dirs() -> Vec<PathBuf> {
     match std::env::var("MEAS_GOLDEN_DIR") {
         Ok(v) => v.split(':').map(PathBuf::from).collect(),
         Err(_) => {
-            vec![PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/golden/meas")]
+            vec![PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/golden")]
         }
     }
 }
@@ -119,14 +120,21 @@ fn check_dir(dir: &Path, failures: &mut Vec<String>) {
         eprintln!("no golden dir {}", dir.display());
         return;
     };
-    let mut stems: Vec<String> = entries
-        .filter_map(|e| e.ok())
-        .map(|e| e.path())
+    let paths: Vec<PathBuf> = entries.filter_map(|e| e.ok()).map(|e| e.path()).collect();
+    let mut subdirs: Vec<&PathBuf> = paths.iter().filter(|p| p.is_dir()).collect();
+    subdirs.sort();
+    for d in subdirs {
+        check_dir(d, failures);
+    }
+    let mut stems: Vec<String> = paths
+        .iter()
         .filter(|p| p.extension().is_some_and(|x| x == "db"))
         .map(|p| p.file_stem().unwrap().to_string_lossy().into_owned())
         .collect();
     stems.sort();
-    assert!(!stems.is_empty());
+    if stems.is_empty() {
+        return;
+    }
     let mut checked = 0;
     for stem in &stems {
         let Some(net) = circuit_for(&dir, stem) else {
@@ -205,7 +213,16 @@ fn check_dir(dir: &Path, failures: &mut Vec<String>) {
         let (our_steps, our_rows) = db::read_db(&tmp).unwrap();
         let (lt_steps, _) = db::read_db(dir.join(format!("{stem}.db"))).unwrap();
         let _ = std::fs::remove_file(&tmp);
-        if our_steps != lt_steps {
+        let steps_match = our_steps.len() == lt_steps.len()
+            && our_steps.iter().zip(&lt_steps).all(|(a, b)| {
+                a.0 == b.0
+                    && a.1.len() == b.1.len()
+                    && a.1
+                        .iter()
+                        .zip(&b.1)
+                        .all(|(x, y)| x.0 == y.0 && rel_close(x.1, y.1, 1e-12))
+            });
+        if !steps_match {
             failures.push(format!(
                 "{stem}: Steps {our_steps:?} vs LTspice {lt_steps:?}"
             ));

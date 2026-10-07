@@ -1,0 +1,19 @@
+* Lossy integrator driven by a square wave
+* tspice: tier=tolerance
+.subckt opamp inp inn out params: Avol=1e5 GBW=1e6 Rout=50
+Rin inp inn 10Meg
+G1 0 p1 inp inn {Avol/1k}
+R1 p1 0 1k
+C1 p1 0 {Avol/(2*pi*GBW*1k)}
+E1 o1 0 p1 0 1
+Ro o1 out {Rout}
+.ends opamp
+V1 in 0 PULSE(-1 1 0 1u 1u 0.5m 1m)
+R1 in n 10k
+C1 n out 10n
+R2 n out 1Meg
+X1 0 n out opamp
+.tran 0 3m 0 2u
+.options numdgt=16 plotwinsize=0
+.meas TRAN vpp PP V(out) FROM 2m TO 3m
+.end

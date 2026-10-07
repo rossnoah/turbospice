@@ -1,0 +1,12 @@
+* Common-emitter BJT amplifier bias point and gain
+* tspice: tier=tolerance
+V1 vcc 0 12
+R1 vcc b 47k
+R2 b 0 10k
+Rc vcc c 2.2k
+Re e 0 470
+Q1 c b e QN
+.model QN NPN(Is=1e-15 Bf=150 Vaf=80 Cje=10p Cjc=4p Tf=0.3n Rb=50)
+.op
+.options numdgt=16 plotwinsize=0
+.end

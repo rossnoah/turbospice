@@ -1,0 +1,12 @@
+* Nested .step: parameter and temperature, diode forward drop
+* tspice: tier=tolerance
+.param Rs=1k
+V1 in 0 5
+R1 in a {Rs}
+D1 a 0 DX
+.model DX D(Is=1e-14 N=1.05 Rs=2 Eg=1.11 Xti=3)
+.step param Rs list 1k 10k
+.step temp -25 75 50
+.op
+.options numdgt=16 plotwinsize=0
+.end

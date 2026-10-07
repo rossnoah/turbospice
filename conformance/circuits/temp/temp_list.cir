@@ -1,0 +1,12 @@
+* .temp list with temperature coefficients on resistors and a diode
+* tspice: tier=exact
+V1 in 0 5
+R1 in a 1k tc=0.004,1e-5
+R2 a 0 2k tc=-0.001
+R3 in b 4.7k
+D1 b 0 DD
+.model DD D(Is=1e-14 Eg=1.11 Xti=3)
+.temp 0 27 100
+.op
+.options numdgt=16 plotwinsize=0
+.end

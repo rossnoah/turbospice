@@ -1,0 +1,12 @@
+* Coupled inductors (K) as a transformer driving a resistive load
+* tspice: tier=tolerance
+V1 in 0 SINE(0 10 10k)
+R1 in p 10
+L1 p 0 1m
+L2 s 0 4m
+K1 L1 L2 0.98
+Rl s 0 100
+.tran 0 500u 0 0.2u
+.options numdgt=16 plotwinsize=0
+.meas TRAN vs PP V(s) FROM 300u TO 500u
+.end

@@ -637,7 +637,8 @@ pub fn raw_flags(ds: &Dataset, opts: &RawWriteOptions) -> Vec<&'static str> {
     let complex = ds.is_complex();
     let ds_flags = ds.meta_get("Flags").unwrap_or("").to_ascii_lowercase();
     let has = |w: &str| ds_flags.split_whitespace().any(|f| f == w);
-    let double = !complex && opts.double.unwrap_or_else(|| has("double"));
+    // complex data are always float64; LTspice still writes the flag (numdgt>6)
+    let double = opts.double.unwrap_or_else(|| has("double"));
     let fast = opts.fastaccess && !complex && opts.format == RawFormat::Binary;
     let mut direction = None;
     let mut spacing = None;
@@ -661,7 +662,7 @@ pub fn raw_flags(ds: &Dataset, opts: &RawWriteOptions) -> Vec<&'static str> {
             _ => None,
         };
     }
-    let stepped = ds.runs.len() > 1;
+    let stepped = ds.runs.len() > 1 || has("stepped");
     let mut f = vec![if complex { "complex" } else { "real" }];
     if fast {
         // The FastAccess converter (legacy writer) uses a different word order:

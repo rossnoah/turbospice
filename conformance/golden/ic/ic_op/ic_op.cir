@@ -1,0 +1,12 @@
+* .ic without uic: the initial condition is held during the .op
+* tspice: tier=tolerance
+V1 in 0 PULSE(0 2 1m 1u 1u 1m 2m)
+R1 in out 1k
+C1 out 0 1u
+R2 out 0 10k
+.ic V(out)=1.5
+.tran 0 4m 0 5u
+.options numdgt=16 plotwinsize=0
+.meas TRAN v0 FIND V(out) AT 0
+.meas TRAN vend FIND V(out) AT 4m
+.end

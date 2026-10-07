@@ -1,0 +1,10 @@
+* Damped, delayed, phase-shifted SINE into an RL load
+* tspice: tier=tolerance
+V1 in 0 SINE(0.5 2 5k 50u 800 30 6)
+R1 in out 100
+L1 out 0 2m
+.tran 0 1.5m 0 1u
+.options numdgt=16 plotwinsize=0
+.meas TRAN ipk MAX I(L1)
+.meas TRAN vrms RMS V(in)
+.end

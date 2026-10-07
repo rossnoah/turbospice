@@ -1,0 +1,10 @@
+* Nonlinear B-source characteristic swept with .dc
+* tspice: tier=exact
+V1 in 0 0
+B1 out 0 V=tanh(V(in))*2 + 0.1*V(in)**2
+R1 out 0 1k
+B2 0 i I=uramp(V(in)-1)*1m
+R2 i 0 1k
+.dc V1 -3 3 0.05
+.options numdgt=16 plotwinsize=0
+.end
