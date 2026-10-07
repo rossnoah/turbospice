@@ -36,6 +36,8 @@ function active<T>(cls: abstract new (...a: never[]) => T): () => T | null {
 }
 
 let initialized = false;
+/** The title last given to the native window (the config default may differ). */
+let nativeTitle = "";
 
 /** One-time setup: commands, theme, first-run defaults. */
 export function initApp(): void {
@@ -101,8 +103,9 @@ export function App() {
     const update = () => {
       const d = workspace.activeDoc();
       const title = d ? `${d.isDirty() ? "● " : ""}${d.title()} - TurboSpice` : "TurboSpice";
-      if (document.title !== title) {
+      if (document.title !== title || nativeTitle !== title) {
         document.title = title;
+        nativeTitle = title;
         if (isTauri) {
           import("@tauri-apps/api/window").then(({ getCurrentWindow }) => getCurrentWindow().setTitle(title)).catch(() => undefined);
         }
