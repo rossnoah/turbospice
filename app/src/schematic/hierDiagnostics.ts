@@ -41,7 +41,7 @@ export function sheetFacts(sch: Schematic): SheetFacts {
 
 /** A hierarchical block: SymbolType BLOCK without a Prefix (a box-shaped library part has Prefix X). */
 export function isHierBlock(def: SymbolDef | null | undefined): def is SymbolDef {
-  if (!def || def.type !== "BLOCK") return false;
+  if (!def || def.type.toUpperCase() !== "BLOCK") return false;
   const prefix = def.attrs.find(([k]) => k.toLowerCase() === "prefix")?.[1]?.trim();
   return !prefix;
 }
@@ -106,7 +106,7 @@ export function sheetProblems(sheetName: string, sch: Schematic, symbolPins: str
 
 type Entry<T> = { at: number; value: T | "missing" | undefined; loading: boolean };
 const TTL_MS = 2500;
-const sheetCache = new Map<string, Entry<SheetFacts>>();
+const sheetCache = new Map<string, Entry<FoundSheet>>();
 const symbolCache = new Map<string, Entry<string[]>>();
 
 function cached<T>(cache: Map<string, Entry<T>>, path: string, load: () => Promise<T | "missing">): T | "missing" | undefined {
@@ -145,19 +145,28 @@ function openModel(path: string): Schematic | null {
   return d?.schematic ?? null;
 }
 
-async function loadSheetFacts(candidates: string[]): Promise<SheetFacts | "missing"> {
+/** A block's sheet as found: its facts and the file they came from. */
+export interface FoundSheet extends SheetFacts {
+  path: string;
+}
+
+async function loadSheetFacts(candidates: string[]): Promise<FoundSheet | "missing"> {
   for (const p of candidates) {
-    if (await bridge.fileExists(p).catch(() => false)) return sheetFacts(await openSchematic(p));
+    if (await bridge.fileExists(p).catch(() => false)) return { ...sheetFacts(await openSchematic(p)), path: p };
   }
   return "missing";
 }
 
-/** The facts of a block's sheet: an open editor wins (unsaved edits count), else the file. */
-function blockSheet(dirs: string[], name: string): SheetFacts | "missing" | undefined {
+/**
+ * The facts of a block's sheet, searched in `dirs` order (the symbol's
+ * folder, then the schematic's, as the netlister does): an open editor wins
+ * (unsaved edits count), else the file.
+ */
+function blockSheet(dirs: string[], name: string): FoundSheet | "missing" | undefined {
   const candidates = dirs.map((d) => `${d}/${name}.asc`);
   for (const p of candidates) {
     const m = openModel(p);
-    if (m) return sheetFacts(m);
+    if (m) return { ...sheetFacts(m), path: p };
   }
   if (!candidates.length) return undefined;
   return cached(sheetCache, candidates.join("|"), () => loadSheetFacts(candidates));
@@ -166,7 +175,12 @@ function blockSheet(dirs: string[], name: string): SheetFacts | "missing" | unde
 /** Pin names of the BLOCK symbol `<sheet>.asy` next to a sheet, or "missing". */
 function sheetSymbolPins(asy: string): string[] | "missing" | undefined {
   const m = openModel(asy);
-  if (m?.symbol) return m.flags.filter((f) => f.pin).sort((a, b) => (a.pin!.order ?? 0) - (b.pin!.order ?? 0)).map((f) => f.name);
+  if (m?.symbol) {
+    // Only a hierarchical block (BLOCK, no Prefix) stands for this sheet.
+    const prefix = m.symbol.attrs.find((a) => a.key.toLowerCase() === "prefix")?.value.trim();
+    if (m.symbol.type.toUpperCase() !== "BLOCK" || prefix) return "missing";
+    return m.flags.filter((f) => f.pin).sort((a, b) => (a.pin!.order ?? 0) - (b.pin!.order ?? 0)).map((f) => f.name);
+  }
   return cached(symbolCache, asy, async () => {
     if (!(await bridge.fileExists(asy).catch(() => false))) return "missing";
     const doc = symbolDocFromRust(await readSymbolDoc(asy));
@@ -192,7 +206,7 @@ export function hierarchyRule(input: DiagnosticRuleInput): Problem[] {
     if (here && !dirs.includes(here)) dirs.push(here);
     const sheet = blockSheet(dirs, name);
     const symPath = g.def.source && !g.def.source.startsWith("builtin:") ? g.def.source : null;
-    const sheetPath = sheet && sheet !== "missing" ? dirs.map((d) => `${d}/${name}.asc`)[0] : null;
+    const sheetPath = sheet && sheet !== "missing" ? sheet.path : null;
     const fix = symPath && sheetPath && hierFixes.syncSymbol ? { label: "Update symbol", run: () => hierFixes.syncSymbol!(symPath, sheetPath) } : undefined;
     out.push(
       ...blockProblems(

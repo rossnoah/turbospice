@@ -22,6 +22,8 @@ import { attrName, windowLabel } from "../schematic/scene";
 import { notify } from "../ui/toast";
 import type { DocKind } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
+import type { ModeHint } from "../schematic/modeHint";
+import { symbolModeHint } from "./symbolHints";
 import { attributesDialog, bodyTextDialog, lineStyleDialog, pinDialog, pinTableDialog, windowEditDialog, windowPickDialog, type LineStyle } from "./dialogs";
 import { maxPinOrder, normalizeSymbolDoc, reorderPins, setSymbolAttr, setSymbolAttrs, updatePin, type PendingPin, type PendingWindow } from "./symbolOps";
 
@@ -104,6 +106,11 @@ export class SymbolController extends SchematicController {
     if (!r) return;
     this.lineStyle = r;
     if (shape) this.commit({ ...this.schematic, shapes: this.schematic.shapes.map((s) => (s.id === shape.id ? withStyle(s, r) : s)) });
+  }
+
+  /** Mode-bar text for the symbol editor (used by the canvas chrome instead of the schematic's). */
+  modeHintOverride(key: (command: string) => string): ModeHint {
+    return symbolModeHint(this.editor.modeInfo(), key, this.pendingWindow !== null);
   }
 
   /** Symbols aren't circuits: no probing. */

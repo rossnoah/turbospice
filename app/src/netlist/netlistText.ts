@@ -177,6 +177,41 @@ export function statementAt(text: string, n: number, title = false): LogicalLine
   return logicalLines(text, title).find((l) => n >= l.line && n <= l.endLine) ?? null;
 }
 
+/** A `.subckt` … `.ends` block: 1-based lines of the header and of its `.ends` (or the last line if unterminated). */
+export interface SubcktRange {
+  name: string;
+  line: number;
+  endLine: number;
+}
+
+/** Every `.subckt` definition with its extent, nested ones included (each `.ends` closes the innermost open one). */
+export function subcktRanges(text: string, title = false): SubcktRange[] {
+  const out: SubcktRange[] = [];
+  const open: SubcktRange[] = [];
+  const lines = logicalLines(text, title);
+  for (const l of lines) {
+    const dir = word(l.text, 0).toLowerCase();
+    if (dir === ".subckt") {
+      const r = { name: word(l.text, 1), line: l.line, endLine: Number.MAX_SAFE_INTEGER };
+      out.push(r);
+      open.push(r);
+    } else if (dir === ".ends") {
+      const r = open.pop();
+      if (r) r.endLine = l.endLine;
+    }
+  }
+  const last = text.split(/\r?\n/).length;
+  for (const r of open) r.endLine = last;
+  return out;
+}
+
+/** The innermost `.subckt` definition containing 1-based line `n` (its header and `.ends` included). */
+export function enclosingSubckt(text: string, n: number, title = false): SubcktRange | null {
+  let best: SubcktRange | null = null;
+  for (const r of subcktRanges(text, title)) if (n >= r.line && n <= r.endLine && (!best || r.line > best.line)) best = r;
+  return best;
+}
+
 /** The SPICE word (name/node) around char offset `col` (0-based) of `lineText`. */
 export function wordAt(lineText: string, col: number): { word: string; from: number; to: number } | null {
   const isW = (c: string | undefined) => !!c && /[\w.$#§:\-[\]<>@!]/.test(c);

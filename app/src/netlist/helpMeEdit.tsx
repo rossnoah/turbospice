@@ -126,6 +126,22 @@ export function parseMeas(line: string): MeasSpec {
   return m;
 }
 
+/**
+ * Whether the composer can show `line` without losing anything: parsing and
+ * re-writing it gives the same statement (spacing, case and `.measure`
+ * aside). Lines it can't represent are left alone and a new one is added.
+ */
+export function measRoundTrips(line: string): boolean {
+  const norm = (t: string) =>
+    t
+      .trim()
+      .replace(/^\.measure\b/i, ".meas")
+      .replace(/\s*=\s*/g, "=")
+      .replace(/\s+/g, " ")
+      .toLowerCase();
+  return norm(formatMeas(parseMeas(line))) === norm(line);
+}
+
 function MeasBody({ initial, close }: { initial: string | null; close: (v: string | null) => void }): JSX.Element {
   const [m, setM] = useState<MeasSpec>(() => parseMeas(initial ?? ".meas TRAN result MAX V(out)"));
   const set = (patch: Partial<MeasSpec>) => setM({ ...m, ...patch });
@@ -268,15 +284,33 @@ export const STATEMENTS: { dir: string; hint: string; example: string }[] = [
   { dir: ".save", hint: "Only save these traces.", example: "V(out) I(R1)" },
 ];
 
+/** Spellings that mean the same statement (`.params`, `.option`). */
+const STATEMENT_ALIASES: Record<string, string> = { ".params": ".param", ".option": ".options" };
+
+/** Split an existing statement into one of `STATEMENTS` and its contents (null if it is none of them). */
+export function parseStatement(initial: string): { dir: string; body: string } | null {
+  const m = /^(\.\w+)\s*(.*)$/s.exec(initial.trim());
+  if (!m) return null;
+  const d = m[1].toLowerCase();
+  const dir = STATEMENT_ALIASES[d] ?? d;
+  return STATEMENTS.some((s) => s.dir === dir) ? { dir, body: m[2].trim() } : null;
+}
+
+/** The statement line: nothing to write until there are contents (the example is only a placeholder). */
+export function formatStatement(dir: string, body: string): string | null {
+  const b = body.trim();
+  return b ? `${dir} ${b}` : null;
+}
+
 function StatementBody({ initial, close }: { initial: string | null; close: (v: string | null) => void }): JSX.Element {
-  const m = /^(\.\w+)\s*(.*)$/s.exec((initial ?? "").trim());
-  const known = m ? STATEMENTS.find((s) => s.dir === m[1].toLowerCase() || (m[1].toLowerCase() === ".option" && s.dir === ".options")) : undefined;
+  const known = initial ? parseStatement(initial) : null;
   const [dir, setDir] = useState(known?.dir ?? ".param");
-  const [body, setBody] = useState(known ? m![2] : "");
+  const [body, setBody] = useState(known?.body ?? "");
   const spec = STATEMENTS.find((s) => s.dir === dir)!;
-  const line = `${dir} ${body.trim() || spec.example}`;
+  const line = formatStatement(dir, body);
+  const ok = () => line && close(line);
   return (
-    <Dialog title=".param / .ic / .options Statement" onClose={() => close(null)} onSubmit={() => close(line)} width={560} footer={<Footer ok={() => close(line)} cancel={() => close(null)} />}>
+    <Dialog title=".param / .ic / .options Statement" onClose={() => close(null)} onSubmit={ok} width={560} footer={<Footer ok={ok} cancel={() => close(null)} okEnabled={!!line} />}>
       <label className="ts-field">
         <span>Statement</span>
         <select className="ts-input" value={dir} onChange={(e) => setDir(e.target.value)}>
@@ -290,7 +324,7 @@ function StatementBody({ initial, close }: { initial: string | null; close: (v: 
         <span>Contents</span>
         <input className="ts-input mono" value={body} placeholder={spec.example} onChange={(e) => setBody(e.target.value)} />
       </label>
-      <Preview text={line} />
+      <Preview text={line ?? `${dir} ${spec.example}`} />
     </Dialog>
   );
 }

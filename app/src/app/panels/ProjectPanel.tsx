@@ -47,6 +47,8 @@ interface BlockRef {
   symbolName: string;
   /** The block's sheet, if found. */
   sheet: string | null;
+  /** Still looking for the sheet (not shown as missing yet). */
+  pending?: boolean;
 }
 
 const tree = { changed: new Emitter(), cache: new Map<string, { at: number; blocks: BlockRef[] | null }>() };
@@ -59,6 +61,24 @@ async function sheetFor(symbolName: string, source: string | undefined, here: st
     if (await bridge.fileExists(p).catch(() => false)) return p;
   }
   return null;
+}
+
+/** Resolved block sheets (`sheetFor`), keyed by symbol, source and folder; `undefined` while looking. */
+const sheetPaths = new Map<string, { at: number; path: string | null | undefined }>();
+
+function resolvedSheet(symbolName: string, source: string | undefined, here: string | null): string | null | undefined {
+  const key = `${symbolName}|${source ?? ""}|${here ?? ""}`.toLowerCase();
+  const hit = sheetPaths.get(key);
+  if (hit && performance.now() - hit.at < 4000) return hit.path;
+  const entry = { at: performance.now(), path: hit?.path };
+  sheetPaths.set(key, entry);
+  void sheetFor(symbolName, source, here).then((p) => {
+    const changed = p !== entry.path;
+    entry.path = p;
+    entry.at = performance.now();
+    if (changed) tree.changed.emit();
+  });
+  return entry.path;
 }
 
 /** Blocks of a sheet on disk (or in an open editor), cached a few seconds. */
@@ -134,12 +154,12 @@ function BlockNode({ root, chain, b, depth, exp, active }: { root: SchematicCont
   return (
     <>
       <button
-        className={`pj-row block${isActive ? " active" : ""}${openDoc ? " open" : ""}${b.sheet ? "" : " missing"}`}
+        className={`pj-row block${isActive ? " active" : ""}${openDoc ? " open" : ""}${b.sheet || b.pending ? "" : " missing"}`}
         style={{ paddingLeft: 4 + depth * INDENT }}
         role="treeitem"
         aria-expanded={kids?.length ? open : undefined}
         onClick={() => (b.sheet ? void openChain(root, path) : undefined)}
-        title={b.sheet ? `Open ${basename(b.sheet)} as ${path.join(":")}` : `No schematic found for ${bareSymbolName(b.symbolName)}`}
+        title={b.sheet ? `Open ${basename(b.sheet)} as ${path.join(":")}` : b.pending ? "Looking for the sheet…" : `No schematic found for ${bareSymbolName(b.symbolName)}`}
       >
         <Twisty open={open} has={!!kids?.length} onClick={() => exp[2](key, depth < 3)} />
         <Boxes size={14} className="pj-ic blk" />
@@ -148,7 +168,7 @@ function BlockNode({ root, chain, b, depth, exp, active }: { root: SchematicCont
         </span>
         {openDoc?.isDirty() && <span className="pj-dirty" title="Unsaved changes" />}
       </button>
-      {open && kids?.map((k) => <BlockNode key={k.instName} root={root} chain={path} b={k} depth={depth + 1} exp={exp} active={active} />)}
+      {open && kids?.map((k, i) => <BlockNode key={`${i}:${k.instName}`} root={root} chain={path} b={k} depth={depth + 1} exp={exp} active={active} />)}
     </>
   );
 }
@@ -207,15 +227,15 @@ function DocNode({ d, depth, exp, active }: { d: DocController; depth: number; e
   let children: JSX.Element[] = [];
   if (d instanceof SchematicController && d.kind === "schematic" && !d.instance) {
     const blocks: BlockRef[] = [];
+    const here = d.path ? dirname(d.path) : null;
     for (const s of d.schematic.symbols) {
       const def = d.symbols.get(s.name);
       if (!isHierBlock(def)) continue;
-      const here = d.path ? dirname(d.path) : null;
-      const src = def.source && !def.source.startsWith("builtin:") ? dirname(def.source) : here;
-      const sheet = src ? `${src}/${bareSymbolName(s.name)}.asc` : null;
-      blocks.push({ instName: getAttr(s.attrs, "InstName") ?? "X?", symbolName: s.name, sheet });
+      // Same search as the netlister: next to the symbol, then next to this sheet.
+      const sheet = resolvedSheet(s.name, def.source, here);
+      blocks.push({ instName: getAttr(s.attrs, "InstName") ?? "X?", symbolName: s.name, sheet: sheet ?? null, pending: sheet === undefined });
     }
-    children = blocks.map((b) => <BlockNode key={b.instName} root={d} chain={[]} b={b} depth={depth + 1} exp={exp} active={active} />);
+    children = blocks.map((b, i) => <BlockNode key={`${i}:${b.instName}`} root={d} chain={[]} b={b} depth={depth + 1} exp={exp} active={active} />);
   } else if (d instanceof NetlistController && !d.readOnly) {
     children = d.outline().map((o) => <OutlineNode key={`${o.kind}:${o.line}:${o.name}`} doc={d} o={o} depth={depth + 1} exp={exp} />);
   }

@@ -16,9 +16,9 @@ import { decodeText } from "../util/textio";
 import { WaveformController } from "../waveform";
 import type { DocController } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
-import { includeDialog, measDialog, statementDialog } from "./helpMeEdit";
+import { includeDialog, measDialog, measRoundTrips, parseStatement, statementDialog } from "./helpMeEdit";
 import type { NetlistController } from "./NetlistController";
-import { classifyWord, deckNames, definitionLine, flattenOutline, includeOf, includeRange, outline, statementAt, subcktHeader, wordAt } from "./netlistText";
+import { classifyWord, deckNames, definitionLine, enclosingSubckt, flattenOutline, includeOf, includeRange, outline, statementAt, subcktHeader, wordAt } from "./netlistText";
 
 const openDoc = (p: string) => docOpener.openPath(p) as Promise<DocController | null>;
 
@@ -46,24 +46,12 @@ export async function openInclude(doc: NetlistController, inc: { kind: "include"
 
 // ---------------------------------------------------------------- Create Symbol
 
-/** The `.subckt` the cursor is in (its header or body), from the engine's parse of the text. */
+/** The `.subckt` the cursor is in (its header or body; the innermost if nested), from the engine's parse of the text. */
 export async function subcktAtLine(doc: NetlistController, line: number): Promise<SubcktInfo | null> {
+  const r = enclosingSubckt(doc.text(), line, doc.hasTitle());
+  if (!r) return null;
   const list = await netlistSubckts({ path: doc.path, text: doc.text() });
-  // The definition whose header is the last one at or above the cursor, if the cursor is before its .ends.
-  const lines = doc.text().split(/\r?\n/);
-  let best: SubcktInfo | null = null;
-  for (const s of list) {
-    if (s.line > line) continue;
-    let end = lines.length;
-    for (let i = s.line; i < lines.length; i++) {
-      if (/^\s*\.ends\b/i.test(lines[i])) {
-        end = i + 1;
-        break;
-      }
-    }
-    if (line <= end && (!best || s.line > best.line)) best = s;
-  }
-  return best;
+  return list.find((s) => s.line === r.line) ?? null;
 }
 
 /** Whether 1-based line `n` is (part of) a `.subckt` header line. */
@@ -174,7 +162,12 @@ export function helpKindAt(doc: NetlistController, n = doc.cursorLine()): HelpKi
 export async function helpMeEdit(doc: NetlistController, kind: HelpKind): Promise<void> {
   const n = doc.cursorLine();
   const st = statementAt(doc.text(), n, doc.hasTitle());
-  const current = st && HELP_MATCH[kind].test(st.text) ? st : null;
+  let current = st && HELP_MATCH[kind].test(st.text) ? st : null;
+  // A statement the composer can't represent is kept; the composed one goes below it.
+  if (current && ((kind === "meas" && !measRoundTrips(current.text)) || (kind === "statement" && !parseStatement(current.text)))) {
+    notify("The composer can't show every option of this statement, so it is kept and the new one is added below it.", "info", 4500);
+    current = null;
+  }
   const names = deckNames(doc.text());
   let out: string | null = null;
   switch (kind) {
@@ -197,7 +190,8 @@ export async function helpMeEdit(doc: NetlistController, kind: HelpKind): Promis
   doc.focus();
   if (!out) return;
   if (current) doc.replaceLines(current.line, current.endLine, out);
-  else doc.insertLineAfter(n, out);
+  // Below the whole statement under the cursor (after its `+` continuation lines).
+  else doc.insertLineAfter(st ? st.endLine : n, out);
 }
 
 // ---------------------------------------------------------------- go to definition
@@ -266,6 +260,8 @@ export function probeExprAt(doc: NetlistController, pos: number): string | null 
   if (!w) return null;
   const st = statementAt(doc.text(), line.number, doc.hasTitle());
   if (!st) return null;
+  // Inside a subcircuit, names are local to each instance: there is no top-level trace to plot.
+  if (enclosingSubckt(doc.text(), line.number, doc.hasTitle())) return null;
   const kind = classifyWord(st.text, w.word);
   if (kind === "node") return w.word === "0" ? null : `V(${w.word})`;
   if (kind === "element") return /^[xX]/.test(w.word) ? null : `I(${w.word})`;

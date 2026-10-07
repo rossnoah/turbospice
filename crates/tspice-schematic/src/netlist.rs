@@ -296,7 +296,7 @@ pub fn netlist_subckt(
 
 /// Directives that control a run rather than describe the circuit.
 fn is_run_directive(lower: &str) -> bool {
-    const RUN: [&str; 17] = [
+    const RUN: [&str; 21] = [
         ".tran",
         ".ac",
         ".dc",
@@ -313,6 +313,10 @@ fn is_run_directive(lower: &str) -> bool {
         ".options",
         ".option",
         ".backanno",
+        ".temp",
+        ".wave",
+        ".savebias",
+        ".loadbias",
         ".end",
     ];
     RUN.iter().any(|d| {
@@ -994,6 +998,11 @@ mod tests {
         // The analysis is not part of a model.
         assert!(!r.text.contains(".tran"), "{}", r.text);
         assert!(r.diagnostics.iter().any(|m| m.contains(".tran")));
+        assert!(is_run_directive(".temp 27 85"));
+        assert!(is_run_directive(".wave out.wav 16 44.1k v(out)"));
+        assert!(!is_run_directive(".param r=1k"));
+        assert!(!is_run_directive(".ends"));
+        assert!(!is_run_directive(".model d d"));
         // Without a block symbol, the IOPIN labels are the ports.
         std::fs::remove_file(d.join("sub.asy")).unwrap();
         let lib = SymbolLibrary::new(crate::library::LibraryConfig::default());

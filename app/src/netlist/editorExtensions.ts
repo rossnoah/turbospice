@@ -44,8 +44,9 @@ export function netlistLint(check: (text: string) => Promise<RunDiagnostic[]>, o
         let diags: RunDiagnostic[];
         try {
           diags = await check(text);
-        } catch {
-          return [];
+        } catch (e) {
+          // Don't leave the previous text's problems up: say the check itself failed.
+          diags = [{ severity: "note", code: "check", message: `The live check couldn't run: ${e instanceof Error ? e.message : String(e)}` }];
         }
         // Stale: the text changed while the engine checked it.
         if (view.state.doc.toString() !== text) return [];

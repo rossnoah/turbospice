@@ -14,6 +14,8 @@ import { generateBlockSymbol, syncSymbolPins } from "./generate";
 import { sheetForSymbol } from "./hierarchy";
 import { netlistLinePreview } from "./netlistPreview";
 import { symbolProblems } from "./symbolChecks";
+import { symbolModeHint } from "./symbolHints";
+import type { ModeInfo } from "../schematic/editor";
 
 const flag = (name: string, x: number, y: number, iopin?: Flag["iopin"]): Flag => ({ id: `f${name}${x}${y}`, x, y, name, iopin });
 
@@ -215,5 +217,24 @@ describe("run overlays", () => {
     const clean = new FakeDoc("/p/clean.asc", false, "clean");
     const draft = new FakeDoc(null, true, "draft");
     expect(await collectRunOverlays([top, child, clean, draft], top)).toEqual({ "/p/child.asc": "child edited" });
+  });
+});
+
+describe("symbol editor mode hints", () => {
+  const info = (over: Partial<ModeInfo>): ModeInfo => ({ kind: "none", label: "", floating: false, started: false, ...over });
+  const key = (c: string) => (c === "sym.addPin" ? "P" : "");
+
+  it("talks about pins and shapes, not wires and probing", () => {
+    const h = symbolModeHint(info({}), key, false);
+    expect(h.mode).toBe("Select");
+    expect(h.hint).toContain("P add a pin");
+    expect(h.hint).not.toMatch(/wire|probe|plot/i);
+  });
+
+  it("names what is being placed", () => {
+    expect(symbolModeHint(info({ kind: "place", place: "flag", placeName: "inp" }), key, false).mode).toBe("Place pin inp");
+    expect(symbolModeHint(info({ kind: "place", place: "text" }), key, true).mode).toBe("Place attribute window");
+    expect(symbolModeHint(info({ kind: "place", place: "text" }), key, false).mode).toBe("Place text");
+    expect(symbolModeHint(info({ kind: "draw", shape: "LINE" }), key, false).hint).toContain("Ctrl for off-grid");
   });
 });

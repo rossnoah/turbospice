@@ -1,8 +1,8 @@
 import { Text } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import { toCmDiagnostic } from "./editorExtensions";
-import { formatInclude, formatMeas, parseMeas } from "./helpMeEdit";
-import { classifyWord, deckNames, definitionLine, flattenOutline, includeOf, includeRange, logicalLines, outline, statementAt, subcktHeader, wordAt } from "./netlistText";
+import { formatInclude, formatMeas, formatStatement, measRoundTrips, parseMeas, parseStatement } from "./helpMeEdit";
+import { classifyWord, deckNames, definitionLine, enclosingSubckt, flattenOutline, includeOf, includeRange, logicalLines, outline, statementAt, subcktHeader, subcktRanges, wordAt } from "./netlistText";
 
 // Our own vendor-style library and deck.
 const LIB = [
@@ -103,5 +103,39 @@ describe("lint mapping", () => {
     expect(toCmDiagnostic(doc, { severity: "warning", code: "x", message: "m", line: 9 })).toBeNull();
     const whole = toCmDiagnostic(doc, { severity: "note", code: "x", message: "m", line: 2 });
     expect(whole).toMatchObject({ from: doc.line(2).from, to: doc.line(2).to, severity: "info" });
+  });
+});
+
+describe("review fixes: subcircuit extents and composers", () => {
+  const lib = [".subckt outer a b", "R1 a m 1k", ".subckt inner x y", "R2 x y 1", ".ends inner", "R3 m b 1k", ".ends outer", "V1 n1 0 1", ""].join("\n");
+
+  it("nested .subckt ranges close the innermost definition", () => {
+    expect(subcktRanges(lib).map((r) => [r.name, r.line, r.endLine])).toEqual([
+      ["outer", 1, 7],
+      ["inner", 3, 5],
+    ]);
+    // After the nested .ends, the cursor is still inside the outer definition.
+    expect(enclosingSubckt(lib, 6)?.name).toBe("outer");
+    expect(enclosingSubckt(lib, 4)?.name).toBe("inner");
+    expect(enclosingSubckt(lib, 8)).toBeNull();
+    // Unterminated: runs to the end of the text.
+    expect(subcktRanges(".subckt s a\nR1 a 0 1\n")[0].endLine).toBe(3);
+  });
+
+  it("only .meas lines the composer can represent are replaced", () => {
+    expect(measRoundTrips(".meas TRAN vmax MAX V(out)")).toBe(true);
+    expect(measRoundTrips(".measure tran vmax max v(out) from = 1m to=2m")).toBe(true);
+    expect(measRoundTrips(".meas TRAN t1 FIND V(out) AT=1m")).toBe(true);
+    // Options the composer has no field for.
+    expect(measRoundTrips(".meas TRAN x WHEN V(out)=1 CROSS=3")).toBe(false);
+    expect(measRoundTrips(".meas TRAN avg1 AVG I(R1) FROM=1m TO=2m TD=5u")).toBe(false);
+  });
+
+  it(".param/.ic composer reads aliases and never writes the placeholder", () => {
+    expect(parseStatement(".params a=1 b=2")).toEqual({ dir: ".param", body: "a=1 b=2" });
+    expect(parseStatement(".OPTION reltol=1e-4")).toEqual({ dir: ".options", body: "reltol=1e-4" });
+    expect(parseStatement(".tran 1m")).toBeNull();
+    expect(formatStatement(".param", "  ")).toBeNull();
+    expect(formatStatement(".ic", "V(out)=0")).toBe(".ic V(out)=0");
   });
 });

@@ -6,6 +6,7 @@
 import { ChevronDown, ChevronRight, CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react";
 import { useState, type JSX } from "react";
 import { settings, updateSettings } from "../settings/settings";
+import { notify } from "../ui/toast";
 import { useEmitter, useStore } from "../util/store";
 import type { SchematicController } from "./controller";
 import { countBySeverity, problemCategory, type Problem, type Severity } from "./diagnostics";
@@ -101,7 +102,9 @@ export function ProblemsList(props: { doc: SchematicController }): JSX.Element {
                         className="ts-btn sch-prob-fix"
                         onClick={(e) => {
                           e.stopPropagation();
-                          void p.fix!.run();
+                          void Promise.resolve()
+                            .then(() => p.fix!.run())
+                            .catch((err: unknown) => notify(`${p.fix!.label} failed: ${err instanceof Error ? err.message : String(err)}`, "error"));
                         }}
                       >
                         {p.fix.label}

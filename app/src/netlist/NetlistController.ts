@@ -189,10 +189,12 @@ export class NetlistController extends DocController {
   }
 
   /** Replace the text (e.g. reloading a log). */
-  setText(text: string): void {
+  /** Replace the whole text. `saved`: the text is what the file now holds (not a modification). */
+  setText(text: string, saved = this.readOnly): void {
     const normalized = text.replace(/\r\n?/g, "\n");
+    if (saved) this.savedDoc = normalized;
     this.view.dispatch({ changes: { from: 0, to: this.view.state.doc.length, insert: normalized } });
-    if (this.readOnly) this.savedDoc = normalized;
+    if (saved) this.changed.emit();
   }
 
   // ------------------------------------------------------------ live check

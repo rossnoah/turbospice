@@ -23,17 +23,11 @@ import { promptDialog } from "../ui/modal";
 import { workspace } from "../workspace/workspace";
 import { createSymbolForSubckt, expandedListing, goToDefinition, helpMeEdit, includeOnLine, openInclude, type HelpKind } from "./actions";
 import { NetlistController, netlistZoom } from "./NetlistController";
-import { flattenOutline } from "./netlistText";
+import { enclosingSubckt } from "./netlistText";
 
-/** Whether the cursor of `doc` is inside a `.subckt` definition (from the outline). */
+/** Whether the cursor of `doc` is inside a `.subckt` definition. */
 export function cursorInSubckt(doc: NetlistController): boolean {
-  const n = doc.cursorLine();
-  const lines = doc.text().split(/\r?\n/);
-  return flattenOutline(doc.outline()).some((o) => {
-    if (o.kind !== "subckt" || o.line > n) return false;
-    for (let i = o.line; i < lines.length; i++) if (/^\s*\.ends\b/i.test(lines[i])) return n <= i + 1;
-    return true;
-  });
+  return enclosingSubckt(doc.text(), doc.cursorLine(), doc.hasTitle()) !== null;
 }
 
 async function clip(doc: NetlistController, op: "cut" | "copy" | "paste"): Promise<void> {

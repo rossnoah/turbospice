@@ -88,10 +88,22 @@ export async function exportSubckt(doc: SchematicController): Promise<string | n
   const def = withExt(doc.path, ".sub");
   const out = await bridge.saveDialog({ title: "Export as Subcircuit", defaultPath: def, filters: [{ name: "Subcircuit", extensions: ["sub", "lib", "inc"] }] });
   if (!out) return null;
+  const existing = workspace.findByPath(out);
+  if (existing?.isDirty()) {
+    const c = await confirmDialog(
+      "Export as Subcircuit",
+      `${basename(out)} is open with unsaved changes. Replace them with the exported subcircuit?`,
+      [
+        { key: "cancel", label: "Cancel" },
+        { key: "replace", label: "Replace", danger: true },
+      ],
+      "cancel",
+    );
+    if (c !== "replace") return null;
+  }
   await bridge.writeFile(out, new TextEncoder().encode(res.text));
   for (const m of res.diagnostics) notify(m, "warn", 5000);
-  const existing = workspace.findByPath(out);
-  if (existing instanceof NetlistController) existing.setText(res.text);
+  if (existing instanceof NetlistController) existing.setText(res.text, true);
   await docOpener.openPath(out);
   notify(`Exported ${name} as ${basename(out)}`, "success");
   return out;
@@ -164,6 +176,23 @@ export async function createSheetForSymbol(c: SymbolController): Promise<void> {
   notify(`Created ${basename(p)} with a port for each pin.`, "success");
 }
 
+/** Per block-instance tab: the parent probe highlight last carried into it. */
+const carried = new WeakMap<SchematicController, readonly string[]>();
+
+/**
+ * Net highlight carried into child sheets: when a block instance becomes
+ * active, the nets probed on its parent are highlighted inside it too (a
+ * port net carries the parent's net name, so the same names match).
+ */
+export function carryProbeHighlight(): void {
+  const d = workspace.activeDoc();
+  if (!isSheet(d) || !d.instance) return;
+  const nets = d.instance.parent.editor.probedNets();
+  if (carried.get(d) === nets) return;
+  carried.set(d, nets);
+  if (nets.length || d.editor.probedNets().length) d.editor.setProbed(nets);
+}
+
 let installed = false;
 
 /** Live checks and the run-overlay provider (once). */
@@ -178,14 +207,18 @@ export function installHierarchy(): void {
   const seen = new Map<string, Schematic>();
   let timer: ReturnType<typeof setTimeout> | null = null;
   workspace.changed.subscribe(() => {
+    carryProbeHighlight();
     let changed = false;
+    const live = new Set<string>();
     for (const d of workspace.allDocs()) {
       if (!(d instanceof SchematicController)) continue;
+      live.add(d.id);
       if (seen.get(d.id) !== d.schematic) {
         if (seen.has(d.id)) changed = true;
         seen.set(d.id, d.schematic);
       }
     }
+    for (const id of [...seen.keys()]) if (!live.has(id)) seen.delete(id);
     if (!changed || timer) return;
     timer = setTimeout(() => {
       timer = null;
