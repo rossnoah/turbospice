@@ -362,6 +362,8 @@ fn controlled_sources() {
     assert_eq!(e5.nodes.len(), 4);
     assert!(e5.exprs["laplace"].idents().contains("s"));
     assert_eq!(el(c, "h2").exprs["value"].to_string(), "I(vs)*1000");
+    let r = elab("t\nV1 a 0 1\nEK k 0 TABLE {V(a)*2} = (-100,0) (0.1,0.11) (100,1.0)\nR1 k 0 1\n.op\n");
+    assert_eq!(el(&r.circuits[0], "ek").exprs["value"].to_string(), "table(V(a)*2,-100,0,0.1,0.11,100,1)");
 }
 
 #[test]

@@ -473,6 +473,23 @@ fn vc_source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, spa
         let coeffs: Result<Vec<f64>, ()> = pos[i..].iter().map(|a| inst.frame.num(a)).collect();
         let Ok(coeffs) = coeffs else { return };
         e.exprs.insert("value".into(), poly_expr(&vars, &coeffs));
+    } else if pos.get(2).and_then(|a| a.word_folded()).as_deref() == Some("table")
+        && matches!(pos.get(3).map(|a| &a.kind), Some(ArgKind::Expr(_)))
+    {
+        let ArgKind::Expr(ea) = &pos[3].kind else { unreachable!() };
+        let Some(x) = ea.expr.as_ref().and_then(|x| b.behavioral(inst, x, pos[3].span, &[])) else { return };
+        let mut args = vec![x];
+        for g in &pos[4..] {
+            let items: Vec<&Arg> = match &g.kind {
+                ArgKind::Group(items) => items.iter().collect(),
+                _ => vec![*g],
+            };
+            for it in items {
+                let Ok(v) = inst.frame.num(it) else { return };
+                args.push(Expr::Num(v));
+            }
+        }
+        e.exprs.insert("value".into(), Expr::Call("table".into(), args));
     } else if named_has("value") {
         let (_, v) = named.iter().find(|(k, _)| *k == "value").unwrap();
         let ex = match &v.kind {

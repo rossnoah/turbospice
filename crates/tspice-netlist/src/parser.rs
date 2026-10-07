@@ -145,9 +145,9 @@ impl StmtParser {
                         }
                         close_frame(fr, &mut stack);
                     } else {
-                        self.diags.push(Diagnostic::error(
+                        self.diags.push(Diagnostic::warning(
                             DiagCode::Syntax,
-                            ".ends without .subckt",
+                            ".ends without .subckt (ignored)",
                             Some(span),
                         ));
                     }
@@ -229,6 +229,15 @@ impl StmtParser {
         let mut c = Cursor::new(line);
         let (name, s, e) = c.read_name();
         let name_span = line.span(s, e);
+        if !first.is_ascii() && first.is_alphabetic() {
+            self.diags.push(Diagnostic::warning(
+                DiagCode::UnknownElement,
+                format!("Unsupported proprietary element `{name}`"),
+                Some(name_span),
+            ));
+            let args = c.args(letter, &mut self.diags);
+            return Parsed::Stmt(StmtKind::Element(ElementStmt { name, name_span, letter, args }));
+        }
         if !ELEMENT_LETTERS.contains(letter) {
             let msg = if matches!(letter, 'p' | 'y') {
                 // LTspice knows these letters (KSPICE CPL/TXL) but we don't support them.
@@ -271,6 +280,14 @@ impl StmtParser {
                 Parsed::Ends((!n.is_empty()).then_some(n))
             }
             "endl" => Parsed::Endl,
+            n if n.starts_with("ends") => {
+                d.push(Diagnostic::warning(
+                    DiagCode::Syntax,
+                    format!("`.{raw}` read as `.ends`"),
+                    Some(name_span),
+                ));
+                Parsed::Ends(None)
+            }
             "mach" | "machine" => Parsed::MachineStart,
             "endmach" | "endmachine" => {
                 d.push(Diagnostic::error(
@@ -504,7 +521,7 @@ impl StmtParser {
                     .collect();
                 Parsed::Stmt(StmtKind::Global(names))
             }
-            "backanno" | "wave" | "net" | "savebias" | "loadbias" | "savestate" | "loadstate"
+            "backanno" | "wave" | "net" | "savebias" | "loadbias" | "savestate" | "loadstate" | "timedomain"
             | "keepnode" | "text" | "print" | "plot" | "width" | "probe" | "state" | "rule"
             | "output" => Parsed::Stmt(StmtKind::Other {
                 name,
@@ -996,9 +1013,9 @@ impl<'a> Cursor<'a> {
                 Some(')') => {
                     let s = self.pos;
                     self.bump();
-                    d.push(Diagnostic::error(
+                    d.push(Diagnostic::warning(
                         DiagCode::Syntax,
-                        "unbalanced `)`",
+                        "unbalanced `)` (ignored)",
                         Some(self.span(s, self.pos)),
                     ));
                 }
@@ -1019,9 +1036,9 @@ impl<'a> Cursor<'a> {
             self.skip_sep();
             match self.peek() {
                 None => {
-                    d.push(Diagnostic::error(
+                    d.push(Diagnostic::warning(
                         DiagCode::Syntax,
-                        "missing `)`",
+                        "missing `)` at end of line",
                         Some(self.span(open_at, self.pos)),
                     ));
                     break;
@@ -1052,6 +1069,11 @@ impl<'a> Cursor<'a> {
                     kind: ArgKind::Group(args),
                     span: self.span(s, self.pos),
                 })
+            }
+            '=' if self.text[..s].trim_end().ends_with('}') => {
+                // PSpice `TABLE {expr} = (x,y) ...`
+                self.bump();
+                None
             }
             '=' => {
                 self.bump();
@@ -1161,6 +1183,19 @@ impl<'a> Cursor<'a> {
             Some('{') | Some('\'') => return self.braced(profile, d),
             Some('"') => return self.quoted(),
             Some('(') => {
+                let rest = &self.text[s..];
+                if let Ok((e, n)) = parse_prefix(rest, profile)
+                    && rest[n..]
+                        .chars()
+                        .next()
+                        .is_none_or(|c| c.is_whitespace() || matches!(c, ',' | ')' | ';'))
+                {
+                    self.pos = s + n;
+                    return Arg {
+                        kind: ArgKind::Expr(ExprArg { src: rest[..n].to_string(), expr: Some(e) }),
+                        span: self.span(s, self.pos),
+                    };
+                }
                 self.bump();
                 let args = self.group_args(letter, d, s);
                 return Arg {
@@ -1224,11 +1259,26 @@ impl<'a> Cursor<'a> {
                 continue;
             }
             if !self.at_assign() {
-                d.push(Diagnostic::error(
-                    DiagCode::Syntax,
-                    format!("expected `=` after parameter name `{w}`"),
-                    Some(self.span(ws, we)),
-                ));
+                // `.param X table(...)` (no `=`) appears in bundled libraries.
+                let mut look = Cursor { line: self.line, text: self.text, pos: self.pos };
+                look.skip_ws();
+                let rest = &self.text[look.pos..];
+                let ok = !rest.is_empty()
+                    && parse_prefix(rest, Profile::PARAM).is_ok_and(|(_, n)| {
+                        rest[n..].chars().next().is_none_or(char::is_whitespace)
+                    });
+                if !ok {
+                    d.push(Diagnostic::error(
+                        DiagCode::Syntax,
+                        format!("expected `=` after parameter name `{w}`"),
+                        Some(self.span(ws, we)),
+                    ));
+                    continue;
+                }
+                let key = fold(&w);
+                self.skip_ws();
+                let value = self.value('.', &key, d);
+                out.push(ParamDef { span: self.span(ws, self.pos), name: key, value });
                 continue;
             }
             self.skip_ws();

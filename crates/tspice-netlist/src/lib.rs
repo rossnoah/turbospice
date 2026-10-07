@@ -11,6 +11,7 @@
 
 pub mod ast;
 pub mod circuit;
+pub mod corpus;
 pub mod diag;
 pub mod elab;
 pub mod lines;
