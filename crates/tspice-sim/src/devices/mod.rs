@@ -59,6 +59,13 @@ pub trait DeviceGroup: Send {
     /// Called after a time point is accepted.
     fn accept(&mut self, _x: &[f64], _st: &States, _time: f64) {}
 
+    /// True (once) if the last accepted point contained a discontinuous
+    /// event (e.g. a switch changed state); the integrator restarts with
+    /// backward Euler like at a breakpoint.
+    fn take_event(&mut self) -> bool {
+        false
+    }
+
     /// Largest acceptable step (LTE / event control) for the candidate point.
     fn trunc(&self, _c: &TruncCtx, _x: &[f64], _xprev: &[f64]) -> f64 {
         f64::INFINITY

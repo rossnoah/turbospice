@@ -46,6 +46,7 @@ struct Switch {
 #[derive(Debug, Default)]
 pub struct SwitchGroup {
     devs: Vec<Switch>,
+    event: bool,
 }
 
 impl SwitchGroup {
@@ -249,6 +250,17 @@ impl DeviceGroup for SwitchGroup {
             c.stamp_i(d.a, d.b, ieq);
         }
     }
+    fn accept(&mut self, _x: &[f64], st: &States, _time: f64) {
+        // after rotation s[1] is the accepted point and s[2] the one before
+        for d in &self.devs {
+            if d.hard() && (st.s[1][d.s] > 0.5) != (st.s[2][d.s] > 0.5) {
+                self.event = true;
+            }
+        }
+    }
+    fn take_event(&mut self) -> bool {
+        std::mem::take(&mut self.event)
+    }
     fn load_ac(&mut self, c: &mut AcCtx) {
         for d in &self.devs {
             c.stamp_g(&d.h, d.di_dv);
@@ -275,7 +287,7 @@ impl DeviceGroup for SwitchGroup {
             } else {
                 1.0
             };
-            dt = dt.min((frac * h).max(c.hmin));
+            dt = dt.min((frac * h * (1.0 - 1e-3)).max(c.hmin));
         }
         dt
     }
@@ -295,12 +307,13 @@ impl DeviceGroup for SwitchGroup {
             } else {
                 d.g * v
             };
-            out.push(i);
+            // LTspice reports switch current flowing from n2 to n1 (oracle)
+            out.push(-i);
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], _omega: f64, out: &mut Vec<Complex64>) {
         for d in &self.devs {
-            out.push((x[d.a] - x[d.b]) * d.di_dv);
+            out.push(-(x[d.a] - x[d.b]) * d.di_dv);
         }
     }
 }

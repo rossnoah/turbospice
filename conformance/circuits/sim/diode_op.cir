@@ -1,0 +1,19 @@
+* diode operating points
+V1 in 0 5
+R1 in a 1k
+D1 a 0 dsi
+R2 in b 10k
+D2 b c dsch
+D3 c 0 dsch
+V2 z 0 -12
+R3 z zk 1k
+D4 0 zk dzen
+I1 0 id 2m
+D5 id 0 dideal
+.model dsi D(Is=2.5n N=1.75 Rs=0.5 Cjo=4p Tt=5n)
+.model dsch D(Is=1u N=1.05 Rs=0.1)
+.model dzen D(Is=1e-14 Bv=5.1 Ibv=1m Rs=2)
+.model dideal D(Ron=0.1 Vfwd=0.6)
+.op
+.options numdgt=16 plotwinsize=0
+.end

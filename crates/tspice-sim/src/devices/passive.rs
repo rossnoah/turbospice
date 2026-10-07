@@ -373,6 +373,8 @@ pub struct InductorGroup {
     /// Raw K statements: (name, inductor names, k).
     pending_k: Vec<(String, Vec<String>, f64)>,
     fluxes: Vec<f64>,
+    /// Last load was a DC (OP) load.
+    dc_mode: bool,
 }
 
 impl InductorGroup {
@@ -522,6 +524,7 @@ impl DeviceGroup for InductorGroup {
     }
     fn load(&mut self, c: &mut LoadCtx) {
         let hold_ic = !c.is_tran() && c.use_ic;
+        self.dc_mode = !c.is_tran();
         for (i, d) in self.devs.iter().enumerate() {
             self.fluxes[i] = d.l * c.x[d.br];
         }
@@ -650,7 +653,12 @@ impl DeviceGroup for InductorGroup {
             out.push(i);
         }
         for d in &self.devs {
-            out.push(st.s[0][d.flux]);
+            // LTspice reports zero flux at the OP for Thevenin (Rser=0) inductors
+            if self.dc_mode && d.rser == 0.0 {
+                out.push(0.0);
+            } else {
+                out.push(st.s[0][d.flux]);
+            }
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {

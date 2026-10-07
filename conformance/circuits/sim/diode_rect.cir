@@ -1,0 +1,9 @@
+* half-wave rectifier with reservoir capacitor
+V1 in 0 SINE(0 10 1k)
+D1 in out drect
+C1 out 0 10u
+R1 out 0 1k
+.model drect D(Is=10n N=1.9 Rs=0.05 Cjo=20p Tt=2u)
+.tran 5m
+.options numdgt=16 plotwinsize=0
+.end

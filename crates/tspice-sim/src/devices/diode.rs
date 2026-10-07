@@ -144,6 +144,8 @@ const S_VD: usize = 0;
 const S_ID: usize = 1;
 const S_GD: usize = 2;
 const S_Q: usize = 3;
+/// Region of the ideal diode (0 off, 1 forward, -1 reverse breakdown).
+const S_REG: usize = 5;
 
 impl Diode {
     fn update_temp(&mut self, global_temp: f64) {
@@ -205,6 +207,16 @@ impl Diode {
     }
 }
 
+fn ideal_region(p: &Ideal, v: f64) -> f64 {
+    if v > p.vfwd {
+        1.0
+    } else if v < -p.vrev {
+        -1.0
+    } else {
+        0.0
+    }
+}
+
 fn ideal_iv(p: &Ideal, v: f64, area: f64) -> (f64, f64) {
     // off-region line through the origin with conductance goff
     let goff = p.goff * area;
@@ -263,6 +275,7 @@ fn ideal_iv(p: &Ideal, v: f64, area: f64) -> (f64, f64) {
 #[derive(Debug, Default)]
 pub struct DiodeGroup {
     devs: Vec<Diode>,
+    event: bool,
 }
 
 impl DiodeGroup {
@@ -318,7 +331,7 @@ impl DeviceGroup for DiodeGroup {
             if d.grs > 0.0 {
                 d.ai = a.internal_node(format!("{}#anode", d.name));
             }
-            d.s = a.states(5);
+            d.s = a.states(6);
         }
         Ok(())
     }
@@ -368,19 +381,23 @@ impl DeviceGroup for DiodeGroup {
                 v
             };
             let (mut id, mut gd) = d.dc(vd, gmin);
+            let _ = &mut id;
             let (q, cap) = d.charge(vd, id - gmin * vd, gd - gmin);
             d.cap = cap;
             d.gdc = gd;
             c.st.s[0][s + S_Q] = q;
+            if let Some(ip) = &d.mp.ideal {
+                c.st.s[0][s + S_REG] = ideal_region(ip, vd);
+            }
+            c.st.s[0][s + S_VD] = vd;
+            c.st.s[0][s + S_ID] = id;
+            c.st.s[0][s + S_GD] = gd;
             let ag0 = c.integrate(s + S_Q);
             if ag0 != 0.0 {
                 let iq = c.st.s[0][s + S_Q + 1];
                 id += iq;
                 gd += ag0 * cap;
             }
-            c.st.s[0][s + S_VD] = vd;
-            c.st.s[0][s + S_ID] = id;
-            c.st.s[0][s + S_GD] = gd;
             c.stamp_g(&d.h, gd);
             c.stamp_i(d.ai, d.k, id - gd * vd);
             if d.ai != d.a {
@@ -396,14 +413,44 @@ impl DeviceGroup for DiodeGroup {
             }
         }
     }
-    fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
+    fn trunc(&self, c: &TruncCtx, x: &[f64], xp: &[f64]) -> f64 {
         let mut dt = f64::INFINITY;
+        let h = c.integ.h[0];
         for d in &self.devs {
+            if let Some(ip) = &d.mp.ideal {
+                // locate region changes of the piecewise-linear diode
+                let (r0, r1) = (c.st.s[0][d.s + S_REG], c.st.s[1][d.s + S_REG]);
+                if r0 != r1 {
+                    let v0 = xp[d.ai] - xp[d.k];
+                    let v1 = x[d.ai] - x[d.k];
+                    let thr = if r0 == 1.0 || r1 == 1.0 {
+                        ip.vfwd
+                    } else {
+                        -ip.vrev
+                    };
+                    let frac = if v1 != v0 {
+                        ((thr - v0) / (v1 - v0)).clamp(0.0, 1.0)
+                    } else {
+                        1.0
+                    };
+                    dt = dt.min((frac * h * (1.0 - 1e-3)).max(c.hmin));
+                }
+            }
             if d.cap != 0.0 || d.cj != 0.0 || d.mp.tt != 0.0 {
                 dt = dt.min(c.charge_step(d.s + S_Q));
             }
         }
         dt
+    }
+    fn accept(&mut self, _x: &[f64], st: &States, _time: f64) {
+        for d in &self.devs {
+            if d.mp.ideal.is_some() && st.s[1][d.s + S_REG] != st.s[2][d.s + S_REG] {
+                self.event = true;
+            }
+        }
+    }
+    fn take_event(&mut self) -> bool {
+        std::mem::take(&mut self.event)
     }
     fn set_temp(&mut self, temp: f64, _p: &SimParams) {
         for d in &mut self.devs {
@@ -420,7 +467,7 @@ impl DeviceGroup for DiodeGroup {
     }
     fn eval_outputs(&self, _x: &[f64], st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
-            out.push(st.s[0][d.s + S_ID]);
+            out.push(st.s[0][d.s + S_ID] + st.s[0][d.s + S_Q + 1]);
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {

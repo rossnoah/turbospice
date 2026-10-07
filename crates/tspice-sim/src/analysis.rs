@@ -381,6 +381,7 @@ fn tran(
         hmax = hmax.min(ms);
     }
     let hmin = (tstop * 1e-14).max(1e-21);
+    let hmin_event = (hmax * 1e-4).max(hmin);
     let method = eng.method;
     let maxord = 2usize;
     let mut t = 0.0f64;
@@ -393,6 +394,7 @@ fn tran(
     let mut next_bp = eng.next_breakpoint(0.0);
     let itl4 = eng.opts.itl4.max(10);
     let mut fails_in_row = 0u32;
+    let debug = std::env::var_os("TSPICE_DEBUG_TRAN").is_some();
     while t < tstop * (1.0 - 1e-12) {
         if opts.cancelled() {
             return Err(SimError::Cancelled);
@@ -424,6 +426,9 @@ fn tran(
         match eng.newton(&ctl) {
             Ok(_) => {}
             Err(e) => {
+                if debug {
+                    eprintln!("tran: newton fail {e:?} t={t:e} h={hstep:e}");
+                }
                 eng.states.restore();
                 eng.x.copy_from_slice(&xprev);
                 if let NewtonFail::Singular(i) = e
@@ -445,7 +450,10 @@ fn tran(
         }
         fails_in_row = 0;
         // truncation error / event control
-        let dt = eng.trunc(integ, hmin, &xprev);
+        let dt = eng.trunc(integ, hmin_event, &xprev);
+        if debug {
+            eprintln!("tran: t={t:e} h={hstep:e} order={order} lte_dt={dt:e}");
+        }
         if dt < 0.9 * hstep && hstep > hmin * 2.0 {
             eng.states.restore();
             eng.x.copy_from_slice(&xprev);
@@ -461,10 +469,12 @@ fn tran(
         nsteps += 1;
         eng.states.rotate();
         let tnow = t;
+        let mut event = false;
         {
             let (x, st) = (&eng.x, &eng.states);
             for g in eng.groups.iter_mut() {
                 g.accept(x, st, tnow);
+                event |= g.take_event();
             }
         }
         // output uses the state just accepted (now in s[1] and copied to s[0])
@@ -475,8 +485,11 @@ fn tran(
         xprev.copy_from_slice(&eng.x);
         hist = [hstep, hist[0], hist[1], hist[2]];
         let mut hnew = (2.0 * hstep).min(dt);
-        if order < maxord && !hit_bp {
+        if order < maxord && !hit_bp && !event {
             order += 1;
+        }
+        if event {
+            order = 1;
         }
         if hit_bp {
             order = 1;

@@ -1,0 +1,11 @@
+* sine into RC with inductor coupling
+V1 in 0 SINE(0 1 10k 0 0 30)
+R1 in a 100
+L1 a 0 1m
+L2 b 0 4m
+K1 L1 L2 0.9
+R2 b c 50
+C2 c 0 1u
+.tran 500u
+.options numdgt=16 plotwinsize=0
+.end
