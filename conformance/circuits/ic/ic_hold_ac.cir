@@ -1,0 +1,10 @@
+* .ic V(n) before .ac: 2 mOhm series hold
+* tspice: tier=tolerance
+V1 a 0 5
+R1 a d {r}
+R2 d 0 {r}
+.ic V(d)=2
+.param r=1
+.ac list 1k
+.options numdgt=16 plotwinsize=0
+.end

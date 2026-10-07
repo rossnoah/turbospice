@@ -1,0 +1,19 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_8205_8538/ic_hold_ac.cir
+Start Time: Wed Oct  7 11:25:16 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+No AC stimulus found:
+     Set the value of a current or voltage source to "AC 1."
+     to make it behave as a signal generator for AC analysis.
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.075 seconds.
+Total iterations: 3
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_8205_8538/ic_hold_ac.cir
+

@@ -383,6 +383,8 @@ pub enum OutputVar {
 pub enum InitialCondition {
     NodeVoltage(NodeId, f64),
     InductorCurrent(String, f64),
+    /// `.ic V(a,b)=v`: differential node voltage.
+    NodeVoltageDiff(NodeId, NodeId, f64),
 }
 
 #[derive(Debug, Clone, PartialEq)]

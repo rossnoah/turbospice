@@ -416,11 +416,18 @@ pub(crate) fn outputs(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
                                 b.c.nodesets.push((id, v));
                             }
                         }
-                        IcTarget::Voltage(_, Some(_)) => b.warn(
-                            DiagCode::Unsupported,
-                            "Differential V(a,b) initial conditions are not supported (ignored)",
-                            it.span,
-                        ),
+                        IcTarget::Voltage(n, Some(r)) => {
+                            let (a, r) = (top_node(b, n), top_node(b, r));
+                            if is_ic {
+                                b.c.ics.push(InitialCondition::NodeVoltageDiff(a, r, v));
+                            } else {
+                                b.warn(
+                                    DiagCode::Unsupported,
+                                    "Differential V(a,b) .nodeset is not supported (ignored)",
+                                    it.span,
+                                );
+                            }
+                        }
                         IcTarget::Current(l) if is_ic => {
                             b.c.ics.push(InitialCondition::InductorCurrent(fold(l), v))
                         }

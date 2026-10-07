@@ -26,11 +26,15 @@ fn parse_four(line: &str) -> Option<(f64, usize, Option<f64>, Vec<String>)> {
     let mut nums = Vec::new();
     let mut traces = Vec::new();
     for t in &toks[1..] {
+        let (sign, body) = match t.strip_prefix('-') {
+            Some(b) => (-1.0, b),
+            None => (1.0, *t),
+        };
         if traces.is_empty()
-            && let Some((v, n)) = tspice_wave::meas::expr::parse_number(t)
-            && n == t.len()
+            && let Some((v, n)) = tspice_wave::meas::expr::parse_number(body)
+            && n == body.len()
         {
-            nums.push(v);
+            nums.push(sign * v);
             continue;
         }
         traces.push(t.to_string());
@@ -86,21 +90,32 @@ fn four_matches_ltspice() {
                 let t = run.axis();
                 for tr in &traces {
                     let Some(i) = ds.var_index(tr) else { continue };
-                    if let Some(f) =
-                        fft::fourier(&t, &run.columns.real(i), &ds.variables[i].name, f0, nh, np)
-                    {
+                    if let Some(f) = fft::fourier_from(
+                        &t,
+                        &run.columns.real(i),
+                        &ds.variables[i].name,
+                        f0,
+                        nh,
+                        np,
+                        0.0,
+                    ) {
                         ours.push(f);
                     }
                 }
             }
         }
+        // stepped runs: one block per step, in order
+        let mut used = vec![false; ours.len()];
         for g in &golden {
-            let Some(o) = ours.iter().find(|o| {
-                o.trace.eq_ignore_ascii_case(&g.trace) && o.harmonics.len() == g.harmonics.len()
+            let Some((oi, o)) = ours.iter().enumerate().find(|(i, o)| {
+                !used[*i]
+                    && o.trace.eq_ignore_ascii_case(&g.trace)
+                    && o.harmonics.len() == g.harmonics.len()
             }) else {
                 failures.push(format!("{stem}: no match for {}", g.trace));
                 continue;
             };
+            used[oi] = true;
             checked += 1;
             let a1 = g.harmonics[0].0;
             for (k, (ga, gp)) in g.harmonics.iter().enumerate() {

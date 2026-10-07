@@ -384,6 +384,9 @@ impl Engine {
         for ic in &ckt.ics {
             match ic {
                 InitialCondition::NodeVoltage(n, v) => ichold.add(*n as usize, *v, false),
+                InitialCondition::NodeVoltageDiff(a, b, v) => {
+                    ichold.add_diff(*a as usize, *b as usize, *v)
+                }
                 InitialCondition::InductorCurrent(name, i) => {
                     uic_inductor_ics.push((0usize, *i));
                     let _ = name;
@@ -692,25 +695,64 @@ impl Engine {
         self.ichold.ic_active = use_ic;
         let base = self.dc_ctl(use_ic);
         // .nodeset: one solve with the nodes held, then release.
-        let x0 = if self.ichold.has_nodesets() {
+        // The device states (junction voltages used for limiting) of that
+        // solve are kept as well, or limiting would restart every junction
+        // from 0 V and lose the hint (a symmetric latch would settle in its
+        // metastable point).
+        //
+        // The hint is released gradually (the hold's series resistance
+        // raised a decade at a time) so that the solution stays on the
+        // branch the hint selected, as LTspice does for bistable circuits
+        // (oracle, ic/nodeset_latch).
+        let (x0, st0) = if self.ichold.has_nodesets() {
             self.x.iter_mut().for_each(|v| *v = 0.0);
             self.ichold.nodeset_active = true;
-            let r = self.newton(&base);
+            self.ichold.nodeset_r = 0.0;
+            let mut r = self.newton(&base);
+            if r.is_ok() {
+                let cont = NewtonCtl {
+                    init_junction: false,
+                    ..base
+                };
+                for k in 0..=12 {
+                    let keep_x = self.x.clone();
+                    let keep_st = self.states.s[0].clone();
+                    self.ichold.nodeset_r = 10f64.powi(k);
+                    if self.newton(&cont).is_err() {
+                        self.x.copy_from_slice(&keep_x);
+                        self.states.s[0].copy_from_slice(&keep_st);
+                        break;
+                    }
+                }
+                r = Ok(0);
+            }
             self.ichold.nodeset_active = false;
             if r.is_ok() {
-                self.x.clone()
+                (self.x.clone(), Some(self.states.s[0].clone()))
             } else {
-                vec![0.0; self.x.len()]
+                (vec![0.0; self.x.len()], None)
             }
         } else {
-            vec![0.0; self.x.len()]
+            (vec![0.0; self.x.len()], None)
         };
         let mut last_fail = NewtonFail::NoConvergence;
         // 1. direct Newton
         if !self.opts.noopiter {
             self.x.copy_from_slice(&x0);
-            self.states.s[0].iter_mut().for_each(|v| *v = 0.0);
-            match self.newton(&base) {
+            let ctl = match &st0 {
+                Some(st) => {
+                    self.states.s[0].copy_from_slice(st);
+                    NewtonCtl {
+                        init_junction: false,
+                        ..base
+                    }
+                }
+                None => {
+                    self.states.s[0].iter_mut().for_each(|v| *v = 0.0);
+                    base
+                }
+            };
+            match self.newton(&ctl) {
                 Ok(_) => return Ok(OpMethod::DirectNewton),
                 Err(e) => last_fail = e,
             }

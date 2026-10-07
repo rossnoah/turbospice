@@ -135,6 +135,7 @@ pub fn op_dataset(ckt: &FlatCircuit) -> Result<Dataset, SimError> {
     ) {
         eng.src_scale = 0.0;
     }
+    eng.ichold.exact_single = matches!(ckt.analyses.first(), Some(Analysis::Tran { .. }));
     op(ckt, &mut eng)
 }
 
@@ -295,6 +296,7 @@ fn tran(
         if spec.startup {
             eng.src_scale = 0.0;
         }
+        eng.ichold.exact_single = true;
         let m = solve_op(eng, true)?;
         meta.push(op_meta(m));
     }

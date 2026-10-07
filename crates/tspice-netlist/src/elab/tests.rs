@@ -927,6 +927,19 @@ fn net_directive() {
 }
 
 #[test]
+fn differential_ic() {
+    let r = elab("t\nV1 a 0 1\nR1 a b 1k\nC1 b c 1u\nR2 c 0 1k\n.ic V(b,c)=2 V(a)=1\n.tran 1m\n");
+    let c = &r.circuits[0];
+    let ids: Vec<_> = c.ics.clone();
+    let (b, cc) = (
+        c.nodes.iter().position(|n| n == "b").unwrap() as NodeId,
+        c.nodes.iter().position(|n| n == "c").unwrap() as NodeId,
+    );
+    assert!(ids.contains(&InitialCondition::NodeVoltageDiff(b, cc, 2.0)));
+    assert_eq!(ids.len(), 2);
+}
+
+#[test]
 fn wave_directive() {
     let r = elab("t\nV1 a 0 1\nR1 a 0 1k\n.tran 1m\n.wave \"out dir/x.wav\" 16 44.1K V(a) I(R1)\n");
     let w = &r.circuits[0].waves[0];

@@ -466,6 +466,9 @@ mod tests {
         );
         let back = parse_four_log(&log);
         assert_eq!(back.len(), 2);
-        assert!(back.iter().all(|b| b.trace == "V(s)" && b.harmonics.len() == 3));
+        assert!(
+            back.iter()
+                .all(|b| b.trace == "V(s)" && b.harmonics.len() == 3)
+        );
     }
 }

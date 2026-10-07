@@ -1,0 +1,14 @@
+* .nodeset selects the state of a bistable latch
+* tspice: tier=tolerance abstol=1e-10
+Vcc vcc 0 5
+Q1 c1 b1 0 QN
+Q2 c2 b2 0 QN
+Rc1 vcc c1 1k
+Rc2 vcc c2 1k
+Rb1 c2 b1 10k
+Rb2 c1 b2 10k
+.model QN NPN(Bf=100 Is=1e-15)
+.nodeset V(c1)=0.2 V(c2)=5
+.op
+.options numdgt=16 plotwinsize=0
+.end
