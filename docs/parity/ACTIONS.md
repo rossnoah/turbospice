@@ -467,7 +467,7 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Tools › Settings | Netlist Options |  | planned | netlist-hier |  |
 | Tools › Settings | Search Paths | `app.settings` | done | platform | panes.test · Search Paths pane: your files, symbol folders (enable/disable, Browse), library folders, LTspice library, $VAR expansion. |
 | Tools › Settings | Waveforms |  | planned | waveform |  |
-| Tools › Settings | Operation | `app.settings` | partial | platform | panes.test · Operation pane: save before run, icon size, settings file Export/Import. Marching waveforms (simulate) and delete .raw on close (needs a delete-file bridge call) are pending. |
+| Tools › Settings | Operation | `app.settings` | partial | platform | panes.test · Operation pane: save before run, delete .raw on close, icon size, settings file Export/Import. Marching waveforms (owner: simulate) is pending. |
 | Tools › Settings | Hacks! |  | excluded |  | Deprecated in LTspice itself; its switches are either always on or engine options. |
 | Tools › Settings | Internet |  | excluded |  | Update checks and analytics talk to ADI's servers; TurboSpice has no telemetry. |
 | Tools › Color Preferences | Color Preferences dialog | `app.colorPreferences` | done | render | panes.test · Colors pane (P1-04). |

@@ -606,7 +606,7 @@ const settingsTabs: LtAction[] = [
   { kind: "settings", where: "Tools › Settings", ltspice: "Netlist Options", command: null, owner: "netlist-hier", status: "planned" },
   { kind: "settings", where: "Tools › Settings", ltspice: "Search Paths", command: "app.settings", status: "done", note: "Search Paths pane: your files, symbol folders (enable/disable, Browse), library folders, LTspice library, $VAR expansion." },
   { kind: "settings", where: "Tools › Settings", ltspice: "Waveforms", command: null, owner: "waveform", status: "planned" },
-  { kind: "settings", where: "Tools › Settings", ltspice: "Operation", command: "app.settings", status: "partial", note: "Operation pane: save before run, icon size, settings file Export/Import. Marching waveforms (simulate) and delete .raw on close (needs a delete-file bridge call) are pending." },
+  { kind: "settings", where: "Tools › Settings", ltspice: "Operation", command: "app.settings", status: "partial", note: "Operation pane: save before run, delete .raw on close, icon size, settings file Export/Import. Marching waveforms (owner: simulate) is pending." },
   { kind: "settings", where: "Tools › Settings", ltspice: "Hacks!", command: null, exclude: "Deprecated in LTspice itself; its switches are either always on or engine options." },
   { kind: "settings", where: "Tools › Settings", ltspice: "Internet", command: null, exclude: "Update checks and analytics talk to ADI's servers; TurboSpice has no telemetry." },
   { kind: "settings", where: "Tools › Color Preferences", ltspice: "Color Preferences dialog", command: "app.colorPreferences", owner: "render", note: "Colors pane (P1-04)." },

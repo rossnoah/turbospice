@@ -138,7 +138,21 @@ export async function closeDoc(doc: DocController): Promise<boolean> {
     if (choice === "save" && !(await saveDoc(doc))) return false;
   }
   workspace.close(doc.id);
+  if (settings.get().deleteRawOnClose) void deleteResultsOf(doc);
   return true;
+}
+
+/**
+ * Settings › Operation › "Delete .raw files when a schematic closes": remove
+ * `<stem>.raw` / `<stem>.op.raw`, unless a waveform tab still shows them.
+ */
+export async function deleteResultsOf(doc: DocController): Promise<string[]> {
+  if (!doc.path || (doc.kind !== "schematic" && doc.kind !== "netlist")) return [];
+  const raw = withExt(doc.path, ".raw").toLowerCase();
+  const opRaw = withExt(doc.path, ".op.raw").toLowerCase();
+  if (workspace.allDocs().some((d) => d.kind === "waveform" && [raw, opRaw].includes(d.path?.toLowerCase() ?? ""))) return [];
+  if (workspace.findByPath(doc.path)) return []; // still open in another tab or window
+  return bridge.deleteSimOutputs(doc.path).catch(() => []);
 }
 
 export async function closeAll(): Promise<boolean> {

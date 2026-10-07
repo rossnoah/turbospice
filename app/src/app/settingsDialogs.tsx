@@ -430,6 +430,10 @@ function OperationPane() {
         <input type="checkbox" checked={s.saveBeforeRun} onChange={(e) => updateSettings({ saveBeforeRun: e.target.checked })} />
         Save all modified documents before a run
       </label>
+      <label className="ts-check">
+        <input type="checkbox" checked={s.deleteRawOnClose} onChange={(e) => updateSettings({ deleteRawOnClose: e.target.checked })} />
+        Delete a schematic's .raw waveform files when it closes
+      </label>
       <h3>Ribbon</h3>
       <div className="ts-segmented" role="radiogroup" aria-label="Icon size">
         {(["large", "small"] as const).map((v) => (

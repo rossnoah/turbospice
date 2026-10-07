@@ -70,6 +70,11 @@ export interface EngineBridge {
   readFile(path: string): Promise<Uint8Array>;
   writeFile(path: string, data: Uint8Array): Promise<void>;
   fileExists(path: string): Promise<boolean>;
+  /**
+   * Delete the simulation results next to a schematic or netlist
+   * (`<stem>.raw` and `<stem>.op.raw`; nothing else). Returns the files removed.
+   */
+  deleteSimOutputs(sourcePath: string): Promise<string[]>;
   defaultPaths(): Promise<DefaultPaths>;
   openDialog(opts: OpenDialogOptions): Promise<string[] | null>;
   saveDialog(opts: SaveDialogOptions): Promise<string | null>;
