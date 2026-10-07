@@ -18,3 +18,4 @@ app/src-tauri/target/
 conformance/work/
 .claude/worktrees/
 scratch/
+tspice.state
