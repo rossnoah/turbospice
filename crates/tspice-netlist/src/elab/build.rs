@@ -674,6 +674,14 @@ impl<'s> Builder<'s> {
             };
             match v {
                 Value::Num(x) => {
+                    // LTspice quirk (oracle): on a JFET card, `B` also sets
+                    // `Betatce`; whichever of the two comes last wins.
+                    if name == "b"
+                        && (model.kind.eq_ignore_ascii_case("njf")
+                            || model.kind.eq_ignore_ascii_case("pjf"))
+                    {
+                        model.params.insert("betatce".to_string(), x);
+                    }
                     model.params.insert(name, x);
                 }
                 Value::Str(s) => {

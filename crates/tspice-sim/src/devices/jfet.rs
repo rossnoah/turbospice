@@ -1,18 +1,39 @@
 //! JFET: Shichman–Hodges with the Parker–Skellern doping-tail parameter `B`
-//! (SPICE3 JFET level 1), gate junction diodes with gmin, depletion gate
-//! capacitances with grading `M`.
+//! (SPICE3 JFET level 1), gate junction diodes with recombination current
+//! (`Isr`/`Nr`) and gmin, impact ionization (`Alpha`/`Vk`), depletion gate
+//! capacitances with grading `M`, temperature scaling (`Vtotc`, `Betatce`,
+//! `Xti`) and the `Nlev`/`Gdsnoi` channel-noise selector.
+//!
+//! Evaluated with dual numbers and stamped through the generic [`Kernel`].
 
 use num_complex::Complex64;
 use tspice_netlist::circuit::{Element, Model};
 use tspice_wave::dataset::VarKind;
 
-use super::junction::{self, depletion, fetlim, pnjlim};
+use super::ad::Dual;
+use super::junction::{self, depletion_d, fetlim, pnjlim};
+use super::kernel::Kernel;
 use super::{DeviceGroup, has_flag, mp, mpa, param};
 use crate::SimError;
 use crate::ctx::{
     AcCtx, InitMode, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams,
     States, TruncCtx, UnknownAlloc, dev_display,
 };
+
+const NC: usize = 4;
+type D = Dual<NC>;
+
+// local terminals
+const TD: usize = 0;
+const TG: usize = 1;
+const TS: usize = 2;
+const TDI: usize = 3;
+const TSI: usize = 4;
+// controls
+const UGS: usize = 0; // g-si
+const UGD: usize = 1; // g-di
+const URD: usize = 2; // d-di
+const URS: usize = 3; // s-si
 
 #[derive(Debug, Clone)]
 struct JModel {
@@ -32,57 +53,34 @@ struct JModel {
     fc: f64,
     isr: f64,
     nr: f64,
+    alpha: f64,
+    vk: f64,
     xti: f64,
     vtotc: f64,
     betatce: f64,
     tnom: f64,
     kf: f64,
     af: f64,
+    nlev: i32,
+    gdsnoi: f64,
 }
 
 #[derive(Debug, Clone, Default)]
 struct Op {
     gm: f64,
-    gds: f64,
-    ggs: f64,
-    ggd: f64,
-    capgs: f64,
-    capgd: f64,
-    rev: bool,
-    id: f64,
-    ig: f64,
+    /// channel current (drain to source, polarity-normalized) and Vgs-Vto,
+    /// Vds for the noise model
+    ich: f64,
+    vgst: f64,
+    vds: f64,
     /// gate junction currents incl. their gmin shunt (shot noise, oracle)
     igs: f64,
     igd: f64,
 }
 
-#[derive(Debug, Clone, Default)]
-struct H {
-    dd: usize,
-    gg: usize,
-    ss: usize,
-    dpdp: usize,
-    spsp: usize,
-    ddp: usize,
-    gdp: usize,
-    gsp: usize,
-    ssp: usize,
-    dpd: usize,
-    dpg: usize,
-    dpsp: usize,
-    spg: usize,
-    sps: usize,
-    spdp: usize,
-}
-
 #[derive(Debug, Clone)]
 struct Jfet {
     name: String,
-    d: usize,
-    g: usize,
-    s: usize,
-    di: usize,
-    si: usize,
     area: f64,
     temp: Option<f64>,
     off: bool,
@@ -96,22 +94,9 @@ struct Jfet {
     t_cgs: f64,
     t_cgd: f64,
     vcrit: f64,
-    st: usize,
-    h: H,
+    k: Kernel<NC>,
     op: Op,
 }
-
-const VGS: usize = 0;
-const VGD: usize = 1;
-const CG: usize = 2;
-const CD: usize = 3;
-const GM: usize = 4;
-const GDS: usize = 5;
-const GGS: usize = 6;
-const GGD: usize = 7;
-const QGS: usize = 8;
-const QGD: usize = 10;
-const NST: usize = 12;
 
 impl Jfet {
     fn update_temp(&mut self, global: f64) {
@@ -123,53 +108,139 @@ impl Jfet {
         self.t_beta = m.beta * 1.01f64.powf(m.betatce * dt) * self.area;
         self.t_is = junction::is_temp(m.is, 1.11, m.xti, m.n, m.tnom, t) * self.area;
         self.t_isr = junction::is_temp(m.isr, 1.11, m.xti, m.nr, m.tnom, t) * self.area;
-        let (pb, cgs) = junction::junction_temp(m.pb, m.cgs, m.m, m.tnom, t);
-        let (_, cgd) = junction::junction_temp(m.pb, m.cgd, m.m, m.tnom, t);
+        // oracle: the gate potential scales with N*Vt; the capacitance is
+        // normalized at Tnom with the model's M but scaled to the device
+        // temperature with a fixed grading of 1/2
+        let (pb, cgs) = junction::junction_temp_n(m.pb, m.cgs, (m.m, 0.5), m.tnom, t, m.n);
+        let (_, cgd) = junction::junction_temp_n(m.pb, m.cgd, (m.m, 0.5), m.tnom, t, m.n);
         self.t_pb = pb;
         self.t_cgs = cgs * self.area;
         self.t_cgd = cgd * self.area;
         self.vcrit = junction::vcrit(self.vt * m.n, self.t_is);
     }
 
-    fn gate_diode(&self, v: f64, gmin: f64) -> (f64, f64) {
+    /// Gate junction current with recombination and gmin.
+    fn gate_diode(&self, v: D, gmin: f64) -> D {
         let vte = self.m.n * self.vt;
-        let e = (v / vte).min(700.0).exp();
-        let mut i = self.t_is * (e - 1.0) + gmin * v;
-        let mut g = self.t_is * e / vte + gmin;
+        let mut i = self.t_is * ((v / vte).minf(700.0).exp() - 1.0) + gmin * v;
         if self.t_isr > 0.0 {
             let vtr = self.m.nr * self.vt;
-            let er = (v / vtr).min(700.0).exp();
-            i += self.t_isr * (er - 1.0);
-            g += self.t_isr * er / vtr;
+            // recombination current with the depletion-width factor
+            // Kg = ((1 - V/Pb)^2 + 0.005)^(M/2) (PSpice form; oracle)
+            let r = 1.0 - v / self.t_pb;
+            let kg = (r * r + 0.005).powf(self.m.m / 2.0);
+            i += self.t_isr * ((v / vtr).minf(700.0).exp() - 1.0) * kg;
         }
-        (i, g)
+        i
     }
 
-    /// Channel current for normal mode: (cdrain, gm, gds) at (vgs, vds >= 0).
-    fn channel(&self, vgs: f64, vds: f64) -> (f64, f64, f64) {
+    /// Channel current for normal mode (vds >= 0).
+    fn channel(&self, vgs: D, vds: D) -> D {
         let m = &self.m;
         let vgst = vgs - self.t_vto;
-        if vgst <= 0.0 {
-            return (0.0, 0.0, 0.0);
+        if vgst.v <= 0.0 {
+            return D::cst(0.0);
         }
-        let beta = self.t_beta;
-        let betap = beta * (1.0 + m.lambda * vds);
-        let bfac = (1.0 - m.b) / (self.t_pb - self.t_vto);
-        if vgst >= vds {
+        let betap = self.t_beta * (1.0 + m.lambda * vds);
+        let bfac = (1.0 - m.b) / (m.pb - m.vto);
+        if vgst.v >= vds.v {
             let apart = 2.0 * m.b + 3.0 * bfac * (vgst - vds);
             let cpart = vds * (vds * (bfac * vds - m.b) + vgst * apart);
-            let cd = betap * cpart;
-            let gm = betap * vds * (apart + 3.0 * bfac * vgst);
-            let gds = betap * (vgst - vds) * apart + beta * m.lambda * cpart;
-            (cd, gm, gds)
+            betap * cpart
         } else {
-            let bf = vgst * bfac;
-            let gm = betap * vgst * (2.0 * m.b + 3.0 * bf);
-            let cpart = vgst * vgst * (m.b + bf);
-            let cd = betap * cpart;
-            let gds = m.lambda * beta * cpart;
-            (cd, gm, gds)
+            betap * vgst * vgst * (m.b + vgst * bfac)
         }
+    }
+
+    /// Impact-ionization factor `alpha * Vdif * exp(-Vk/Vdif)` with
+    /// `Vdif = Vds - (Vgs - Vto)` (oracle).
+    fn ionization(&self, vgs: D, vds: D) -> D {
+        let m = &self.m;
+        if m.alpha == 0.0 {
+            return D::cst(0.0);
+        }
+        let vdif = vds - (vgs - self.t_vto);
+        if vdif.v <= 0.0 {
+            return D::cst(0.0);
+        }
+        m.alpha * vdif * (-m.vk / vdif).exp()
+    }
+
+    fn eval(&self, u: &[f64; NC], gmin: f64) -> ([D; 5], [D; 2], Op) {
+        let x: [D; NC] = std::array::from_fn(|k| D::var(u[k], k));
+        let (vgs, vgd) = (x[UGS], x[UGD]);
+        let vds = vgs - vgd;
+        let igs = self.gate_diode(vgs, gmin);
+        let igd = self.gate_diode(vgd, gmin);
+        let rev = vds.v < 0.0;
+        // channel current drain -> source and ionization current from the
+        // drain-side (source-side in reverse mode) to the gate
+        let (ich, iion, vgst, vdsn) = if !rev {
+            let c = self.channel(vgs, vds);
+            (c, c * self.ionization(vgs, vds), vgs.v - self.t_vto, vds.v)
+        } else {
+            let c = self.channel(vgd, -vds);
+            (-c, c * self.ionization(vgd, -vds), vgd.v - self.t_vto, -vds.v)
+        };
+        let gdpr = if self.m.rd > 0.0 {
+            self.area / self.m.rd
+        } else {
+            0.0
+        };
+        let gspr = if self.m.rs > 0.0 {
+            self.area / self.m.rs
+        } else {
+            0.0
+        };
+        let ird = gdpr * x[URD];
+        let irs = gspr * x[URS];
+        let mut i = [D::cst(0.0); 5];
+        i[TD] = ird;
+        i[TS] = irs;
+        i[TG] = igs + igd - iion;
+        if !rev {
+            i[TDI] = -ird - igd + ich + iion;
+            i[TSI] = -irs - igs - ich;
+        } else {
+            i[TDI] = -ird - igd + ich;
+            i[TSI] = -irs - igs - ich + iion;
+        }
+        let q = [
+            depletion_d(vgs, self.t_cgs, self.t_pb, self.m.m, self.m.fc),
+            depletion_d(vgd, self.t_cgd, self.t_pb, self.m.m, self.m.fc),
+        ];
+        let gm = if !rev {
+            ich.d[UGS] + ich.d[UGD]
+        } else {
+            -(ich.d[UGS] + ich.d[UGD])
+        };
+        let op = Op {
+            gm,
+            ich: ich.v,
+            vgst,
+            vds: vdsn,
+            igs: igs.v,
+            igd: igd.v,
+        };
+        (i, q, op)
+    }
+
+    /// Current into external terminal `t` (D, G or S), merging the internal
+    /// node when there is no series resistance.
+    fn ext<T: Copy + std::ops::AddAssign + Default>(&self, v: &[T], t: usize) -> T {
+        let term = &self.k.term;
+        let inner: &[usize] = match t {
+            TD => &[TD, TDI],
+            TS => &[TS, TSI],
+            _ => &[TG],
+        };
+        let mut s = T::default();
+        for &k in inner {
+            if term[k] == term[t] {
+                s += v[k];
+            }
+        }
+        s
     }
 }
 
@@ -208,20 +279,29 @@ impl JfetGroup {
             fc: mp(mm, "fc", 0.5),
             isr: mp(mm, "isr", 0.0),
             nr: mp(mm, "nr", 2.0),
+            alpha: mp(mm, "alpha", 0.0),
+            vk: mp(mm, "vk", 0.0),
             xti: mp(mm, "xti", 3.0),
             vtotc: mp(mm, "vtotc", 0.0),
             betatce: mp(mm, "betatce", 0.0),
             tnom: mp(mm, "tnom", p.tnom) + junction::CTOK,
             kf: mp(mm, "kf", 0.0),
             af: mp(mm, "af", 1.0),
+            nlev: mp(mm, "nlev", 0.0) as i32,
+            gdsnoi: mp(mm, "gdsnoi", 1.0),
         };
-        let mut d = Jfet {
+        let (d, g, s) = (
+            e.nodes[0] as usize,
+            e.nodes[1] as usize,
+            e.nodes[2] as usize,
+        );
+        let k = Kernel::new(
+            vec![d, g, s, d, s],
+            vec![(TG, TSI), (TG, TDI), (TD, TDI), (TS, TSI)],
+            vec![(TG, TSI), (TG, TDI)],
+        );
+        let mut dev = Jfet {
             name: e.name.clone(),
-            d: e.nodes[0] as usize,
-            g: e.nodes[1] as usize,
-            s: e.nodes[2] as usize,
-            di: e.nodes[0] as usize,
-            si: e.nodes[2] as usize,
             area: param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0),
             temp: param(e, &["temp"]),
             off: has_flag(e, "off"),
@@ -235,53 +315,13 @@ impl JfetGroup {
             t_cgs: 0.0,
             t_cgd: 0.0,
             vcrit: 0.0,
-            st: 0,
-            h: H::default(),
+            k,
             op: Op::default(),
         };
-        d.update_temp(p.temp);
-        self.devs.push(d);
+        dev.update_temp(p.temp);
+        self.devs.push(dev);
         Ok(())
     }
-}
-
-#[allow(clippy::too_many_arguments)]
-fn stamp_matrix<T>(
-    mat: &mut [T],
-    h: &H,
-    gdpr: f64,
-    gspr: f64,
-    gm: T,
-    gds: T,
-    ggs: T,
-    ggd: T,
-    rev: bool,
-) where
-    T: Copy
-        + std::ops::AddAssign
-        + std::ops::SubAssign
-        + std::ops::Add<Output = T>
-        + std::ops::Neg<Output = T>
-        + std::ops::Sub<Output = T>
-        + From<f64>,
-{
-    let z = T::from(0.0);
-    let (xnrm, xrev) = if rev { (z, gm) } else { (gm, z) };
-    mat[h.dd] += T::from(gdpr);
-    mat[h.gg] += ggd + ggs;
-    mat[h.ss] += T::from(gspr);
-    mat[h.dpdp] += T::from(gdpr) + gds + ggd + xrev;
-    mat[h.spsp] += T::from(gspr) + gds + ggs + xnrm;
-    mat[h.ddp] -= T::from(gdpr);
-    mat[h.gdp] -= ggd;
-    mat[h.gsp] -= ggs;
-    mat[h.ssp] -= T::from(gspr);
-    mat[h.dpd] -= T::from(gdpr);
-    mat[h.dpg] += (xnrm - xrev) - ggd;
-    mat[h.dpsp] += -gds - xnrm;
-    mat[h.spg] += -ggs - (xnrm - xrev);
-    mat[h.sps] -= T::from(gspr);
-    mat[h.spdp] += -gds - xrev;
 }
 
 impl DeviceGroup for JfetGroup {
@@ -294,35 +334,18 @@ impl DeviceGroup for JfetGroup {
     fn alloc_unknowns(&mut self, a: &mut UnknownAlloc) -> Result<(), SimError> {
         for d in &mut self.devs {
             if d.m.rd > 0.0 {
-                d.di = a.internal_node(format!("{}#drain", d.name));
+                d.k.term[TDI] = a.internal_node(format!("{}#drain", d.name));
             }
             if d.m.rs > 0.0 {
-                d.si = a.internal_node(format!("{}#source", d.name));
+                d.k.term[TSI] = a.internal_node(format!("{}#source", d.name));
             }
-            d.st = a.states(NST);
+            d.k.alloc_states(a);
         }
         Ok(())
     }
     fn alloc_matrix(&mut self, m: &mut MatrixAlloc) -> Result<(), SimError> {
         for d in &mut self.devs {
-            let (dn, g, s, dp, sp) = (d.d, d.g, d.s, d.di, d.si);
-            d.h = H {
-                dd: m.entry(dn, dn),
-                gg: m.entry(g, g),
-                ss: m.entry(s, s),
-                dpdp: m.entry(dp, dp),
-                spsp: m.entry(sp, sp),
-                ddp: m.entry(dn, dp),
-                gdp: m.entry(g, dp),
-                gsp: m.entry(g, sp),
-                ssp: m.entry(s, sp),
-                dpd: m.entry(dp, dn),
-                dpg: m.entry(dp, g),
-                dpsp: m.entry(dp, sp),
-                spg: m.entry(sp, g),
-                sps: m.entry(sp, s),
-                spdp: m.entry(sp, dp),
-            };
+            d.k.alloc_matrix(m);
         }
         Ok(())
     }
@@ -330,120 +353,51 @@ impl DeviceGroup for JfetGroup {
         let gmin = ck.p.gmin;
         for d in &mut self.devs {
             let pol = d.m.pol;
-            let st = d.st;
-            let x = ck.x;
-            let mut vgs = pol * (x[d.g] - x[d.si]);
-            let mut vgd = pol * (x[d.g] - x[d.di]);
-            if ck.init == InitMode::Junction {
-                if d.off {
-                    vgs = 0.0;
-                    vgd = 0.0;
-                } else {
-                    vgs = -1.0;
-                    vgd = -1.0;
-                }
-            } else {
-                let s0 = &ck.st.s[0];
-                let (vgs_o, vgd_o) = (s0[st + VGS], s0[st + VGD]);
-                // convergence prediction
-                let delvgs = vgs - vgs_o;
-                let delvgd = vgd - vgd_o;
-                let delvds = delvgs - delvgd;
-                let cghat = s0[st + CG] + s0[st + GGD] * delvgd + s0[st + GGS] * delvgs;
-                let cdhat = s0[st + CD] + s0[st + GM] * delvgs + s0[st + GDS] * delvds
-                    - s0[st + GGD] * delvgd;
-                let vte = d.m.n * d.vt;
-                let (a, l1) = pnjlim(vgs, vgs_o, vte, d.vcrit);
-                let (b, l2) = pnjlim(vgd, vgd_o, vte, d.vcrit);
-                vgs = fetlim(a, vgs_o, d.t_vto);
-                vgd = fetlim(b, vgd_o, d.t_vto);
-                if l1 || l2 || vgs != a || vgd != b {
-                    ck.noncon += 1;
-                }
-                d.op.id = cdhat;
-                d.op.ig = cghat;
+            let mut u = d.k.controls(ck.x);
+            for v in u.iter_mut() {
+                *v *= pol;
             }
+            let u_raw = u;
             let check = ck.init != InitMode::Junction;
-            let (cdhat, cghat) = (d.op.id, d.op.ig);
-            let vds = vgs - vgd;
-            let (cgs_dc, ggs_dc) = d.gate_diode(vgs, gmin);
-            let (cgd_dc, ggd_dc) = d.gate_diode(vgd, gmin);
-            let rev = vds < 0.0;
-            let (cdrain, gm, gds) = if !rev {
-                d.channel(vgs, vds)
+            let mut limited = false;
+            if ck.init == InitMode::Junction {
+                u = [0.0; NC];
+                if !d.off {
+                    u[UGS] = -1.0;
+                    u[UGD] = -1.0;
+                }
             } else {
-                let (c, gm, gds) = d.channel(vgd, -vds);
-                (-c, gm, gds)
-            };
-            let cd_dc = cdrain - cgd_dc;
-            let cg_dc = cgs_dc + cgd_dc;
-            if check {
-                let tc = ck.p.reltol * cdhat.abs().max(cd_dc.abs()) + ck.p.abstol;
-                let tg = ck.p.reltol * cghat.abs().max(cg_dc.abs()) + ck.p.abstol;
-                if (cdhat - cd_dc).abs() > tc || (cghat - cg_dc).abs() > tg {
-                    ck.noncon += 1;
+                let mut old = d.k.old(ck.st);
+                for v in old.iter_mut() {
+                    *v *= pol;
+                }
+                let vte = d.m.n * d.vt;
+                for j in [UGS, UGD] {
+                    let (a, l) = pnjlim(u[j], old[j], vte, d.vcrit);
+                    let v = fetlim(a, old[j], d.t_vto);
+                    limited |= l || v != a;
+                    u[j] = v;
                 }
             }
-            {
-                let s0 = &mut ck.st.s[0];
-                s0[st + VGS] = vgs;
-                s0[st + VGD] = vgd;
-                s0[st + CG] = cg_dc;
-                s0[st + CD] = cd_dc;
-                s0[st + GM] = gm;
-                s0[st + GDS] = gds;
-                s0[st + GGS] = ggs_dc;
-                s0[st + GGD] = ggd_dc;
+            let (i, q, op) = d.eval(&u, gmin);
+            let pz = |x: D| Dual { v: pol * x.v, d: x.d };
+            let i: Vec<D> = i.iter().map(|&x| pz(x)).collect();
+            let q: Vec<D> = q.iter().map(|&x| pz(x)).collect();
+            let up: [f64; NC] = std::array::from_fn(|k| pol * u[k]);
+            let ur: [f64; NC] = std::array::from_fn(|k| pol * u_raw[k]);
+            let conv = d.k.load(ck, &ur, &up, &i, &q, check);
+            if limited || !conv {
+                ck.noncon += 1;
             }
-            let (qgs, capgs) = depletion(vgs, d.t_cgs, d.t_pb, d.m.m, d.m.fc);
-            let (qgd, capgd) = depletion(vgd, d.t_cgd, d.t_pb, d.m.m, d.m.fc);
-            ck.st.s[0][st + QGS] = qgs;
-            ck.st.s[0][st + QGD] = qgd;
-            let ag0 = ck.integrate(st + QGS);
-            ck.integrate(st + QGD);
-            let (mut cgs, mut ggs, mut cgd, mut ggd) = (cgs_dc, ggs_dc, cgd_dc, ggd_dc);
-            if ag0 != 0.0 {
-                cgs += ck.st.s[0][st + QGS + 1];
-                ggs += ag0 * capgs;
-                cgd += ck.st.s[0][st + QGD + 1];
-                ggd += ag0 * capgd;
-            }
-            let cg = cgs + cgd;
-            let cd = cdrain - cgd;
-            d.op = Op {
-                gm,
-                gds,
-                ggs: ggs_dc,
-                ggd: ggd_dc,
-                capgs,
-                capgd,
-                rev,
-                id: pol * cd,
-                ig: pol * cg,
-                igs: cgs_dc,
-                igd: cgd_dc,
-            };
-            let ceqgd = pol * (cgd - ggd * vgd);
-            let ceqgs = pol * (cgs - ggs * vgs);
-            let cdreq = if !rev {
-                pol * ((cd + cgd) - gds * vds - gm * vgs)
-            } else {
-                // reverse mode: i = -f(vgd, -vds) => di = -gm dvgd + gds dvds
-                pol * ((cd + cgd) - gds * vds + gm * vgd)
-            };
-            ck.rhs[d.g] += -ceqgs - ceqgd;
-            ck.rhs[d.di] += -cdreq + ceqgd;
-            ck.rhs[d.si] += cdreq + ceqgs;
-            let gdpr = if d.m.rd > 0.0 { d.area / d.m.rd } else { 0.0 };
-            let gspr = if d.m.rs > 0.0 { d.area / d.m.rs } else { 0.0 };
-            stamp_matrix(ck.mat, &d.h, gdpr, gspr, gm, gds, ggs, ggd, rev);
+            d.op = op;
         }
     }
     fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
-        // rd/rs thermal, channel 8kT*gm/3, flicker kf*|Id|^af/f, gate
-        // shot noise 2q|Ig|
+        // rd/rs thermal, channel thermal, flicker kf*|Id|^af/f, gate shot
+        // noise 2q|Ig|
         for d in &self.devs {
             let o = &d.op;
+            let t = &d.k.term;
             let mut push = |part: &'static str, a: usize, b: usize, psd: f64| {
                 out.push(NoiseSrc {
                     dev: d.name.clone(),
@@ -453,46 +407,42 @@ impl DeviceGroup for JfetGroup {
                 })
             };
             let g = |r: f64| if r > 0.0 { d.area / r } else { 0.0 };
-            push("rd", d.d, d.di, c.thermal(g(d.m.rd)));
-            push("rs", d.s, d.si, c.thermal(g(d.m.rs)));
-            push("sid", d.di, d.si, 8.0 / 3.0 * c.kt() * o.gm.abs());
-            push("fid", d.di, d.si, c.flicker(d.m.kf, d.m.af, o.id));
-            push("sig", d.g, d.si, c.shot(o.igs));
-            push("sig", d.g, d.di, c.shot(o.igd));
+            push("rd", t[TD], t[TDI], c.thermal(g(d.m.rd)));
+            push("rs", t[TS], t[TSI], c.thermal(g(d.m.rs)));
+            let sid = if d.m.nlev == 3 {
+                // HSPICE-style NLEV=3: 8kT/3 * beta*(Vgs-Vto) * (1+a+a^2)/(1+a)
+                // * Gdsnoi, a = 1 - Vds/Vdsat in the linear region
+                let vgst = o.vgst.max(0.0);
+                let a = if vgst > 0.0 && o.vds < vgst {
+                    1.0 - o.vds / vgst
+                } else {
+                    0.0
+                };
+                8.0 / 3.0 * c.kt() * d.t_beta * vgst * (1.0 + a + a * a) / (1.0 + a) * d.m.gdsnoi
+            } else {
+                8.0 / 3.0 * c.kt() * o.gm.abs()
+            };
+            push("sid", t[TDI], t[TSI], sid);
+            push("fid", t[TDI], t[TSI], c.flicker(d.m.kf, d.m.af, o.ich));
+            push("sig", t[TG], t[TSI], c.shot(o.igs));
+            push("sig", t[TG], t[TDI], c.shot(o.igd));
         }
     }
     fn load_ac(&mut self, ck: &mut AcCtx) {
-        let w = ck.omega;
         for d in &self.devs {
-            let o = &d.op;
-            let gdpr = if d.m.rd > 0.0 { d.area / d.m.rd } else { 0.0 };
-            let gspr = if d.m.rs > 0.0 { d.area / d.m.rs } else { 0.0 };
-            let c = |g: f64, cap: f64| Complex64::new(g, w * cap);
-            stamp_matrix(
-                ck.mat,
-                &d.h,
-                gdpr,
-                gspr,
-                c(o.gm, 0.0),
-                c(o.gds, 0.0),
-                c(o.ggs, o.capgs),
-                c(o.ggd, o.capgd),
-                o.rev,
-            );
+            d.k.load_ac(ck);
         }
     }
     fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
-        let mut dt = f64::INFINITY;
-        for d in &self.devs {
-            dt = dt
-                .min(c.charge_step(d.st + QGS))
-                .min(c.charge_step(d.st + QGD));
-        }
-        dt
+        self.devs
+            .iter()
+            .map(|d| d.k.trunc(c))
+            .fold(f64::INFINITY, f64::min)
     }
     fn set_temp(&mut self, temp: f64, _p: &SimParams) {
         for d in &mut self.devs {
             d.update_temp(temp);
+            d.k.reset();
         }
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {
@@ -508,29 +458,55 @@ impl DeviceGroup for JfetGroup {
     }
     fn eval_outputs(&self, _x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
-            out.push(d.op.id);
-            out.push(d.op.ig);
-            out.push(-(d.op.id + d.op.ig));
+            let i = &d.k.itot;
+            out.push(d.ext(i, TD));
+            out.push(d.ext(i, TG));
+            out.push(d.ext(i, TS));
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], w: f64, out: &mut Vec<Complex64>) {
         for d in &self.devs {
-            let o = &d.op;
-            let vgs = x[d.g] - x[d.si];
-            let vgd = x[d.g] - x[d.di];
-            let vds = vgs - vgd;
-            let igs = vgs * Complex64::new(o.ggs, w * o.capgs);
-            let igd = vgd * Complex64::new(o.ggd, w * o.capgd);
-            let ich = if o.rev {
-                -vgd * o.gm + vds * o.gds
-            } else {
-                vgs * o.gm + vds * o.gds
-            };
-            let id = ich - igd;
-            let ig = igs + igd;
-            out.push(id);
-            out.push(ig);
-            out.push(-(id + ig));
+            let i = d.k.ac_currents(x, w);
+            out.push(d.ext(&i, TD));
+            out.push(d.ext(&i, TG));
+            out.push(d.ext(&i, TS));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dev(params: &[(&str, f64)]) -> Jfet {
+        use crate::devices::testutil;
+        let m = testutil::model("njf", params);
+        let e = testutil::element(
+            "J1",
+            tspice_netlist::circuit::ElementKind::Jfet,
+            &[1, 2, 3],
+            &[],
+        );
+        let mut g = JfetGroup::default();
+        g.add(&e, Some(&m), &SimParams::test_default()).unwrap();
+        g.devs.pop().unwrap()
+    }
+
+    #[test]
+    fn saturation_current_and_ionization() {
+        let d = dev(&[
+            ("vto", -2.0),
+            ("beta", 1e-3),
+            ("alpha", 1e-3),
+            ("vk", 10.0),
+        ]);
+        // vgs = -0.5, vds = 10
+        let u = [-0.5, -10.5, 0.0, 0.0];
+        let (i, _, _) = d.eval(&u, 0.0);
+        let ich = 1e-3 * 1.5f64.powi(2);
+        let vdif: f64 = 10.0 - 1.5;
+        let iion = ich * 1e-3 * vdif * (-10.0 / vdif).exp();
+        assert!((i[TDI].v - (ich + iion)).abs() < 1e-12 + 1e-9 * ich);
+        assert!((i[TG].v + iion).abs() < 1e-13 + 1e-9 * iion);
     }
 }

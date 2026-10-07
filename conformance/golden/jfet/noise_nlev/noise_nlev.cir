@@ -1,0 +1,19 @@
+* JFET channel noise: Nlev=3 with Gdsnoi (saturation and linear region) vs default
+* tspice: tier=tolerance
+Vdd vdd 0 15
+Vg g 0 0 AC 1
+J1 d g s JN
+Rd vdd d 2k
+Rsrc s 0 1k
+J2 d2 g s2 JM
+Rd2 vdd d2 12k
+Rsrc2 s2 0 1k
+J3 d3 g s3 JO
+Rd3 vdd d3 2k
+Rsrc3 s3 0 1k
+.model JN NJF(Vto=-2 Beta=1m Lambda=0.01 Nlev=3 Gdsnoi=2 Kf=1e-15 Af=1.2)
+.model JM NJF(Vto=-2 Beta=1m Lambda=0.01 Nlev=3)
+.model JO NJF(Vto=-2 Beta=1m Lambda=0.01 Rd=100 Rs=50 Isr=1e-12)
+.noise V(d) Vg dec 5 10 1Meg
+.options numdgt=16 plotwinsize=0
+.end

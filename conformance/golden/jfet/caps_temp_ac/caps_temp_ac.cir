@@ -1,0 +1,15 @@
+* JFET gate capacitance temperature scaling (Tnom, N, M) and P-channel small signal
+* tspice: tier=tolerance
+Vd d 0 5 AC 1
+Vg g 0 -1 AC 0.5
+J1 d g 0 JN
+Vd2 d2 0 -5
+Vg2 g2 0 1 AC 1
+J2 d2 g2 0 JP
+Rl d2 0 1k
+.model JN NJF(Vto=-2 Beta=1m Cgs=5p Cgd=2p Pb=0.8 M=0.4 Fc=0.5 N=1.3 Tnom=60 Is=1e-14)
+.model JP PJF(Vto=-1.8 Beta=1.5m Lambda=0.02 Cgs=8p Cgd=3p Pb=0.7 M=0.3 Rd=30 Rs=20 Is=1e-14)
+.ac dec 5 1Meg 1G
+.step temp list -40 27 120
+.options numdgt=16 plotwinsize=0
+.end

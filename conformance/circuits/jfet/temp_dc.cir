@@ -1,0 +1,14 @@
+* JFET temperature scaling: Vtotc, Betatce (and the B=Betatce quirk), Xti, Isr with Kg, N-scaled gate potential
+* tspice: tier=tolerance
+Vd d 0 10
+Vg g 0 -0.5
+J1 d g 0 JN
+Vg2 g2 0 0.5
+J2 d g2 0 JN
+J3 d g 0 JQ
+.model JN NJF(Vto=-2 Beta=1m Lambda=0.01 B=1.1 Vtotc=-2m Betatce=-0.5 Xti=2 Isr=1e-12 Nr=2.2 N=1.2 Is=1e-13 Rd=100 Rs=50 Alpha=1e-3 Vk=10)
+.model JQ NJF(Vto=-1.5 Beta=2m Lambda=0.02 Betatce=-0.3 B=0.9 Tnom=50 Is=1e-14)
+.dc Vd 0 30 0.25
+.step temp list -20 27 100
+.options numdgt=16 plotwinsize=0
+.end
