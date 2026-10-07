@@ -534,6 +534,10 @@ pub fn parse_log_steps(log_text: &str) -> Vec<Vec<(String, f64)>> {
         let Some(rest) = line.trim_start().strip_prefix(".step ") else {
             continue;
         };
+        // skip echoed `.step` directives (a diagnostic's source line)
+        if rest.split_whitespace().any(|t| !t.contains('=')) {
+            continue;
+        }
         let mut params = Vec::new();
         for tok in rest.split_whitespace() {
             if let Some((k, v)) = tok.split_once('=') {

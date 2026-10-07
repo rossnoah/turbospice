@@ -180,43 +180,49 @@ pub fn simulate_plan(circuits: &[FlatCircuit], opts: &SimOptions) -> Result<Data
     let mut merged: Option<Dataset> = None;
     let n = circuits.len().max(1);
     for (k, c) in circuits.iter().enumerate() {
-        let sub = SimOptions {
-            progress: opts.progress.clone().map(|p| {
-                let f: ProgressFn = Arc::new(move |pr: Progress| {
-                    p(Progress {
-                        fraction: (k as f64 + pr.fraction) / n as f64,
-                        x: pr.x,
-                    })
-                });
-                f
-            }),
-            cancel: opts.cancel.clone(),
-            // Each step's runs carry the step parameters first (as in the merged dataset).
-            stream: opts.stream.clone().map(|s| {
-                let step = c.step_params.clone();
-                let f: StreamFn = Arc::new(move |ev: StreamEvent<'_>| match ev {
-                    StreamEvent::Begin {
-                        analysis,
-                        variables,
-                        params,
-                    } if !step.is_empty() => {
-                        let mut p = step.clone();
-                        p.extend_from_slice(params);
-                        s(StreamEvent::Begin {
-                            analysis,
-                            variables,
-                            params: &p,
-                        })
-                    }
-                    other => s(other),
-                });
-                f
-            }),
-        };
+        let sub = step_options(opts, c, k, n);
         let ds = run_step(c, &sub)?;
         merge_step(&mut merged, ds)?;
     }
     merged.ok_or_else(|| SimError::Setup("empty run plan".into()))
+}
+
+/// Options of step `k` of `n` run in sequence: progress scaled into the
+/// plan's range, stream events carrying the step parameters first.
+fn step_options(opts: &SimOptions, c: &FlatCircuit, k: usize, n: usize) -> SimOptions {
+    SimOptions {
+        progress: opts.progress.clone().map(|p| {
+            let f: ProgressFn = Arc::new(move |pr: Progress| {
+                p(Progress {
+                    fraction: (k as f64 + pr.fraction) / n as f64,
+                    x: pr.x,
+                })
+            });
+            f
+        }),
+        cancel: opts.cancel.clone(),
+        // Each step's runs carry the step parameters first (as in the merged dataset).
+        stream: opts.stream.clone().map(|s| {
+            let step = c.step_params.clone();
+            let f: StreamFn = Arc::new(move |ev: StreamEvent<'_>| match ev {
+                StreamEvent::Begin {
+                    analysis,
+                    variables,
+                    params,
+                } if !step.is_empty() => {
+                    let mut p = step.clone();
+                    p.extend_from_slice(params);
+                    s(StreamEvent::Begin {
+                        analysis,
+                        variables,
+                        params: &p,
+                    })
+                }
+                other => s(other),
+            });
+            f
+        }),
+    }
 }
 
 /// `.step` runs are independent: simulate them on the rayon pool, a chunk
@@ -239,7 +245,16 @@ fn simulate_plan_parallel(
     let mut done = 0usize;
     let mut sbuf: Vec<f64> = Vec::new();
     let mut cbuf: Vec<num_complex::Complex64> = Vec::new();
-    for group in circuits.chunks(chunk) {
+    // With a live display, the first step runs alone with live streaming and
+    // progress, so waveforms appear right away.
+    let mut rest = circuits;
+    if opts.stream.is_some() || opts.progress.is_some() {
+        let ds = run_step(&circuits[0], &step_options(opts, &circuits[0], 0, n))?;
+        merge_step(&mut merged, ds)?;
+        done = 1;
+        rest = &circuits[1..];
+    }
+    for group in rest.chunks(chunk) {
         if opts.cancelled() {
             return Err(SimError::Cancelled);
         }
