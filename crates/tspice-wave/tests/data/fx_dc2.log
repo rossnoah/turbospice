@@ -1,0 +1,20 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_10600_10570/fx_dc2.cir
+Start Time: Wed Oct  7 04:05:07 2026
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.OP point found by inspection.
+.step temp=0 
+.OP point found by inspection.
+.step temp=50 
+.OP point found by inspection.
+.step temp=100 
+Total elapsed time: 0.083 seconds.
+Total iterations: 51
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_10600_10570/fx_dc2.cir
+
