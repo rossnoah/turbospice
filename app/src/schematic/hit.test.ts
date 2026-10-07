@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { emptySchematic, ORIENTS, type Orient, type Point, type Schematic, type SymbolDef } from "../model/schematic";
 import { builtinSymbol } from "./builtinSymbols";
 import { Editor, HIT_PX, type EditorHost, type PointerInput } from "./editor";
-import { hitTest, type Hit } from "./hit";
+import { hitTest, rectDistance, type Hit } from "./hit";
 import { buildScene, type Scene } from "./scene";
 import { standardOverrides } from "./windowOverrides";
 
@@ -132,6 +132,15 @@ function layout(part: string, o: Orient): Layout {
   s.flags.push({ id: "port", x: 0, y: 600, name: "IN", iopin: "In" });
   s.texts.push({ id: "cmt", x: 400, y: 600, just: "Left", size: 2, kind: "comment", text: "a comment" });
   s.texts.push({ id: "dir", x: 400, y: 680, just: "Left", size: 2, kind: "directive", text: ".tran 1m" });
+  // Drawing shapes, a bus tap and an .op data label on their own wire.
+  s.shapes.push(
+    { id: "sLine", type: "LINE", width: "Normal", pts: [0, 800, 128, 800] },
+    { id: "sRect", type: "RECTANGLE", width: "Normal", pts: [200, 760, 328, 840] },
+    { id: "sCirc", type: "CIRCLE", width: "Normal", pts: [400, 760, 480, 840] },
+  );
+  s.bustaps.push({ id: "tap", x1: 600, y1: 800, x2: 616, y2: 816 });
+  s.wires.push({ id: "dw", x1: 0, y1: 1000, x2: 192, y2: 1000 });
+  s.dataflags.push({ id: "df", x: 96, y: 1000, expr: "$" });
   return { sch: s, scene: buildScene(s, lookup), wired };
 }
 
@@ -180,6 +189,35 @@ function probes(l: Layout): { what: string; at: Point; expect: Partial<Hit>; any
   out.push({ what: "IOPIN port", at: center(port.text!.box), expect: { kind: "flag", id: "port", part: "body" } });
   // Text and directives.
   for (const id of ["cmt", "dir"]) out.push({ what: id, at: center(scene.texts.find((t) => t.item.id === id)!.placed.box), expect: { kind: "text", id, part: "body" } });
+  // Shapes are hit on their outline, not their inside.
+  out.push({ what: "line shape", at: { x: 64, y: 800.5 }, expect: { kind: "shape", id: "sLine" } });
+  out.push({ what: "rectangle edge", at: { x: 264, y: 760.5 }, expect: { kind: "shape", id: "sRect" } });
+  out.push({ what: "circle outline", at: { x: 480.5, y: 800 }, expect: { kind: "shape", id: "sCirc" } });
+  out.push({ what: "bus tap", at: { x: 608, y: 808 }, expect: { kind: "bustap", id: "tap" } });
+  const df = scene.dataflags.find((d) => d.flag.id === "df")!;
+  out.push({ what: ".op data label", at: center(df.box), expect: { kind: "dataflag", id: "df" } });
+  out.push({ what: "wire under a data label, away from it", at: { x: 180, y: 1000.5 }, expect: { kind: "wire", id: "dw", part: "body" } });
+  return out;
+}
+
+/** Points just outside the tolerance of an isolated item: a click there must hit nothing. */
+function misses(l: Layout): { what: string; at: Point }[] {
+  const out = [
+    { what: "beside the T's through-wire", at: { x: 100, y: 400 + TOL * 1.5 } },
+    { what: "past the corner", at: { x: 464 + TOL * 1.5, y: 400 - TOL * 1.5 } },
+    { what: "inside the rectangle", at: { x: 264, y: 800 } },
+    { what: "inside the circle", at: { x: 440, y: 800 } },
+    { what: "beyond the line's end", at: { x: 128 + TOL * 1.5, y: 800 } },
+  ];
+  const p2 = l.scene.symbolById.get("p2")!;
+  // Beyond each free pin, away from the body.
+  const c = center(p2.body);
+  for (const [i, q] of p2.pins.entries()) {
+    const len = Math.hypot(q.x - c.x, q.y - c.y) || 1;
+    const at = { x: q.x + ((q.x - c.x) / len) * TOL * 1.5, y: q.y + ((q.y - c.y) / len) * TOL * 1.5 };
+    const near = p2.texts.some((t) => rectDistance(t.box, at) <= TOL);
+    if (!near) out.push({ what: `beyond free pin ${i}`, at });
+  }
   return out;
 }
 
@@ -200,6 +238,10 @@ describe("click-test matrix: every object kind × 8 orientations", () => {
         for (const p of probes(l)) {
           const err = check(l.scene, p.at, p.expect, p.anyOf);
           if (err) failures.push(`${p.what} at (${p.at.x.toFixed(1)}, ${p.at.y.toFixed(1)}): expected ${JSON.stringify(p.expect)}, ${err}`);
+        }
+        for (const m of misses(l)) {
+          const h = hitTest(l.scene, m.at, TOL);
+          if (h) failures.push(`${m.what} at (${m.at.x.toFixed(1)}, ${m.at.y.toFixed(1)}): expected nothing, got ${JSON.stringify(h)}`);
         }
         expect(failures).toEqual([]);
         // Empty sheet far from everything hits nothing.
