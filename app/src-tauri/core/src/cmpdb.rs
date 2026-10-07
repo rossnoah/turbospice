@@ -82,6 +82,298 @@ impl Serialize for PartList {
 
 const KINDS: &[&str] = &["bjt", "dio", "jft", "mos", "cap", "ind", "res", "bead"];
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PartsArgs {
+    #[serde(default)]
+    pub lib_root: Option<String>,
+    pub kind: String,
+}
+
+/// The parts a picker lists, and where they came from.
+#[derive(Debug, Serialize)]
+pub struct PartsResult {
+    /// `ltspice` (the configured library's `cmp/`), `starter` (our
+    /// clean-room models in `library/cmp/`) or `none`.
+    pub source: &'static str,
+    /// The library root whose `cmp/` was read.
+    pub root: Option<String>,
+    pub parts: PartList,
+}
+
+/// Our starter library root (the folder holding `sym/` and `cmp/`).
+pub fn starter_root() -> Option<PathBuf> {
+    crate::bundled_sym_dir()?.parent().map(Path::to_path_buf)
+}
+
+/// Parts for a picker: the LTspice library's database when one is
+/// configured (it is also what the netlister includes), else our starter
+/// models. This matches what a simulation will find by model name.
+pub fn parts(lib_root: Option<&Path>, kind: &str) -> Result<PartsResult, String> {
+    if let Some(r) = lib_root.filter(|r| r.join("cmp").is_dir()) {
+        return Ok(PartsResult {
+            source: "ltspice",
+            root: Some(r.to_string_lossy().into_owned()),
+            parts: load(r, kind)?,
+        });
+    }
+    if let Some(r) = starter_root().filter(|r| r.join("cmp").is_dir()) {
+        return Ok(PartsResult {
+            source: "starter",
+            root: Some(r.to_string_lossy().into_owned()),
+            parts: load(&r, kind)?,
+        });
+    }
+    if !KINDS.contains(&kind) {
+        return Err(format!("unknown component database kind {kind:?}"));
+    }
+    Ok(PartsResult {
+        source: "none",
+        root: None,
+        parts: PartList::default(),
+    })
+}
+
+// ------------------------------------------------------------------ library scan
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ScanArgs {
+    pub files: Vec<String>,
+    #[serde(default)]
+    pub schematic_dir: Option<String>,
+    #[serde(flatten)]
+    pub lib: crate::LibArgs,
+}
+
+/// A `.subckt` parameter with its default and the comment that explains it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SubcktParam {
+    pub name: String,
+    pub default: String,
+    pub description: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SubcktDef {
+    pub name: String,
+    pub pins: Vec<String>,
+    pub params: Vec<SubcktParam>,
+    /// The `*` comment block just above the `.subckt` line.
+    pub description: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ModelDef {
+    pub name: String,
+    pub model_type: String,
+    pub polarity: String,
+    pub text: String,
+}
+
+/// What a model library file defines.
+#[derive(Debug, Clone, Serialize)]
+pub struct ScannedFile {
+    /// The name as written (`UniversalOpAmp2.lib`).
+    pub file: String,
+    /// Where it was found; `None` if it wasn't.
+    pub path: Option<String>,
+    pub error: Option<String>,
+    pub subckts: Vec<SubcktDef>,
+    pub models: Vec<ModelDef>,
+}
+
+/// Find a library file the way the netlister does: absolute, then the
+/// schematic's folder, the extra search paths, the LTspice `sub/` and `cmp/`
+/// folders, then our starter `cmp/`.
+fn resolve_lib_file(file: &str, a: &ScanArgs) -> Option<PathBuf> {
+    let f = file.trim().trim_matches('"').trim_matches('\'');
+    if f.is_empty() {
+        return None;
+    }
+    let p = PathBuf::from(f.replace('\\', std::path::MAIN_SEPARATOR_STR));
+    if p.is_absolute() {
+        return p.is_file().then_some(p);
+    }
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    if let Some(d) = a.schematic_dir.as_deref().filter(|d| !d.is_empty()) {
+        dirs.push(PathBuf::from(d));
+    }
+    dirs.extend(a.lib.search_paths.iter().map(PathBuf::from));
+    if let Some(r) = a
+        .lib
+        .lib_root
+        .as_deref()
+        .map(str::trim)
+        .filter(|r| !r.is_empty())
+    {
+        let r = PathBuf::from(r);
+        dirs.push(r.join("sub"));
+        dirs.push(r.join("cmp"));
+    }
+    if let Some(r) = starter_root() {
+        dirs.push(r.join("cmp"));
+    }
+    dirs.into_iter().map(|d| d.join(&p)).find(|c| c.is_file())
+}
+
+/// Scan library files for `.subckt` and `.model` definitions.
+pub fn scan(a: &ScanArgs) -> Vec<ScannedFile> {
+    a.files
+        .iter()
+        .map(|file| {
+            let mut out = ScannedFile {
+                file: file.clone(),
+                path: None,
+                error: None,
+                subckts: Vec::new(),
+                models: Vec::new(),
+            };
+            let Some(path) = resolve_lib_file(file, a) else {
+                out.error = Some(format!("{file}: not found"));
+                return out;
+            };
+            out.path = Some(path.to_string_lossy().into_owned());
+            match std::fs::read(&path) {
+                Ok(bytes) => {
+                    let (subckts, models) = scan_text(&decode_text(&bytes));
+                    out.subckts = subckts;
+                    out.models = models;
+                }
+                Err(e) => out.error = Some(format!("{}: {e}", path.display())),
+            }
+            out
+        })
+        .collect()
+}
+
+/// `.subckt` and `.model` definitions in SPICE library text. Parameter
+/// descriptions come from `;` comments on the line that declares them.
+pub fn scan_text(text: &str) -> (Vec<SubcktDef>, Vec<ModelDef>) {
+    let mut subckts = Vec::new();
+    let mut models = Vec::new();
+    let lines: Vec<&str> = text.lines().collect();
+    let mut comment: Vec<String> = Vec::new();
+    let mut depth = 0usize;
+    let mut i = 0;
+    while i < lines.len() {
+        let t = lines[i].trim();
+        if let Some(c) = t.strip_prefix('*') {
+            let c = c.trim();
+            if !c.is_empty() {
+                comment.push(c.to_string());
+            }
+            i += 1;
+            continue;
+        }
+        // The statement and its `+` continuation lines, each with its comment.
+        let mut parts: Vec<(String, String)> = vec![split_comment(t)];
+        let mut j = i + 1;
+        while j < lines.len() {
+            let n = lines[j].trim_start();
+            if let Some(rest) = n.strip_prefix('+') {
+                parts.push(split_comment(rest));
+                j += 1;
+            } else if n.trim_start().starts_with('*')
+                && j + 1 < lines.len()
+                && lines[j + 1].trim_start().starts_with('+')
+            {
+                j += 1;
+            } else {
+                break;
+            }
+        }
+        let lower = t.to_ascii_lowercase();
+        // Only top-level definitions can be called; nested ones are local.
+        if lower.starts_with(".subckt") {
+            if depth == 0
+                && let Some(s) = parse_subckt(&parts, &comment)
+            {
+                subckts.push(s);
+            }
+            depth += 1;
+        } else if lower.starts_with(".ends") {
+            depth = depth.saturating_sub(1);
+        } else if depth == 0 && lower.starts_with(".model") {
+            let stmt: Vec<&str> = parts.iter().map(|(s, _)| s.as_str()).collect();
+            let stmt = stmt.join(" ");
+            if let Some(p) = parse_model(&stmt, false, |_| None) {
+                models.push(ModelDef {
+                    name: p.name,
+                    model_type: p.model_type,
+                    polarity: p.polarity,
+                    text: stmt,
+                });
+            }
+        }
+        if !t.is_empty() {
+            comment.clear();
+        }
+        i = j;
+    }
+    (subckts, models)
+}
+
+fn split_comment(s: &str) -> (String, String) {
+    let body = strip_comment(s);
+    let rest = s[body.len()..].trim_start_matches(';').trim().to_string();
+    (body.trim().to_string(), rest)
+}
+
+fn parse_subckt(parts: &[(String, String)], comment: &[String]) -> Option<SubcktDef> {
+    let mut name = String::new();
+    let mut pins = Vec::new();
+    let mut params: Vec<SubcktParam> = Vec::new();
+    let mut in_params = false;
+    for (k, (body, note)) in parts.iter().enumerate() {
+        let mut words: Vec<String> = Vec::new();
+        // Join `a = b` into `a=b`.
+        for w in body.split_whitespace() {
+            let joins =
+                w.starts_with('=') || words.last().is_some_and(|l: &String| l.ends_with('='));
+            if joins && let Some(l) = words.last_mut() {
+                l.push_str(w);
+                continue;
+            }
+            words.push(w.to_string());
+        }
+        let mut it = words.into_iter();
+        if k == 0 {
+            it.next(); // .subckt
+            name = it.next()?;
+        }
+        let declared_here: Vec<String> = it.collect();
+        let mut line_params = Vec::new();
+        for w in declared_here {
+            if w.eq_ignore_ascii_case("params:") {
+                in_params = true;
+                continue;
+            }
+            if let Some((pn, dv)) = w.split_once('=') {
+                in_params = true;
+                line_params.push(SubcktParam {
+                    name: pn.to_string(),
+                    default: dv.to_string(),
+                    description: String::new(),
+                });
+            } else if !in_params {
+                pins.push(w);
+            }
+        }
+        if line_params.len() == 1 {
+            line_params[0].description = note.clone();
+        }
+        params.extend(line_params);
+    }
+    Some(SubcktDef {
+        name,
+        pins,
+        params,
+        description: comment.join("\n"),
+    })
+}
+
 fn is_text_kind(kind: &str) -> bool {
     matches!(kind, "bjt" | "dio" | "jft" | "mos")
 }
@@ -868,6 +1160,81 @@ mod tests {
     }
 
     #[test]
+    fn starter_library_lists_parts() {
+        let r = parts(None, "dio").unwrap();
+        assert_eq!(r.source, "starter");
+        assert!(r.parts.len() >= 10, "{} diodes", r.parts.len());
+        let npn = parts(None, "bjt").unwrap();
+        assert!(npn.parts.iter().filter(|p| p.polarity == "N").count() >= 10);
+        let q = npn
+            .parts
+            .iter()
+            .find(|p| p.name == "2N3904")
+            .expect("2N3904");
+        assert_eq!(q.values["vceo"], 40.0);
+        assert!(!q.mfg.is_empty());
+        assert!(parts(None, "mos").unwrap().parts.len() >= 10);
+        assert!(parts(None, "jft").unwrap().parts.len() >= 10);
+        // A configured LTspice root without cmp/ falls back to the starter set.
+        let lib = tmp_lib();
+        std::fs::remove_dir_all(lib.join("cmp")).ok();
+        assert_eq!(parts(Some(&lib), "dio").unwrap().source, "starter");
+        std::fs::remove_dir_all(&lib).ok();
+    }
+
+    #[test]
+    fn scan_subckts_and_models() {
+        let text = "* A test macromodel\n* with two comment lines\n\
+.subckt amp in+ in- vcc vee out params: Avol=1Meg ; open-loop gain\n\
++ GBW = 10Meg ; gain-bandwidth\n\
++ Slew=10Meg Vos=0\n\
+R1 in+ in- 1Meg\n\
+.model LOCALD D\n\
+.subckt inner a b\n.ends\n\
+.ends\n\
+.subckt plain a b\n.ends\n\
+.model DX D(Is=1n)\n\
+.model QX NPN Bf=100\n";
+        let (s, m) = scan_text(text);
+        assert_eq!(s.len(), 2);
+        assert_eq!(s[0].name, "amp");
+        assert_eq!(s[0].pins, ["in+", "in-", "vcc", "vee", "out"]);
+        let names: Vec<_> = s[0].params.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["Avol", "GBW", "Slew", "Vos"]);
+        assert_eq!(s[0].params[0].default, "1Meg");
+        assert_eq!(s[0].params[0].description, "open-loop gain");
+        assert_eq!(s[0].params[1].default, "10Meg");
+        assert_eq!(s[0].params[1].description, "gain-bandwidth");
+        assert_eq!(
+            s[0].description,
+            "A test macromodel\nwith two comment lines"
+        );
+        assert_eq!(s[1].pins, ["a", "b"]);
+        assert_eq!(m.len(), 2);
+        assert_eq!(m[1].model_type, "NPN");
+        assert_eq!(m[1].polarity, "N");
+    }
+
+    #[test]
+    fn scan_resolves_files() {
+        let lib = tmp_lib();
+        std::fs::create_dir_all(lib.join("sub")).unwrap();
+        std::fs::write(lib.join("sub/x.lib"), ".subckt foo a b\n.ends\n").unwrap();
+        let a = ScanArgs {
+            files: vec!["x.lib".into(), "missing.lib".into()],
+            schematic_dir: None,
+            lib: crate::LibArgs {
+                search_paths: vec![],
+                lib_root: Some(lib.to_string_lossy().into_owned()),
+            },
+        };
+        let r = scan(&a);
+        assert_eq!(r[0].subckts[0].name, "foo");
+        assert!(r[1].error.is_some());
+        std::fs::remove_dir_all(&lib).ok();
+    }
+
+    #[test]
     fn missing_and_bad_kind() {
         let lib = tmp_lib();
         assert!(load(&lib, "jft").unwrap().is_empty());
@@ -917,5 +1284,51 @@ mod tests {
         assert_eq!(c0.values["v"], 16.0);
         assert_eq!(c0.values["rser"], 11.0);
         assert!(!c0.values.contains_key("irms"));
+    }
+
+    /// With no LTspice library, a schematic using a starter part by name
+    /// netlists `.lib <library>/cmp/standard.bjt` and simulates.
+    #[test]
+    fn starter_2n3904_circuit_runs() {
+        use tspice_session::SessionConfig;
+        use tspice_session::pipeline::{self, RunControl, RunOptions, RunStatus};
+        let sym = crate::bundled_sym_dir().expect("library/sym");
+        assert!(starter_root().unwrap().join("cmp/standard.bjt").is_file());
+        let config = SessionConfig {
+            builtin_sym: Some(sym),
+            ..Default::default()
+        };
+        let d = tmp_lib();
+        let asc = "Version 4\nSHEET 1 1000 300\n\
+            FLAG 0 16 vcc\nFLAG 0 96 0\n\
+            FLAG 416 16 vcc\nFLAG 416 96 c\n\
+            FLAG 816 16 vcc\nFLAG 816 96 b\n\
+            FLAG 664 0 c\nFLAG 600 48 b\nFLAG 664 96 0\n\
+            SYMBOL voltage 0 0 R0\nSYMATTR InstName V1\nSYMATTR Value 5\n\
+            SYMBOL res 400 0 R0\nSYMATTR InstName R1\nSYMATTR Value 1k\n\
+            SYMBOL res 800 0 R0\nSYMATTR InstName R2\nSYMATTR Value 470k\n\
+            SYMBOL npn 600 0 R0\nSYMATTR InstName Q1\nSYMATTR Value 2N3904\n\
+            TEXT 0 200 Left 2 !.op\n";
+        let path = d.join("q2n3904.asc");
+        std::fs::write(&path, asc).unwrap();
+        let library = config.symbol_library();
+        let out = pipeline::run(
+            &path,
+            None,
+            &config,
+            &library,
+            &RunOptions::default(),
+            &RunControl::default(),
+        );
+        assert_eq!(out.summary.status, RunStatus::Ok, "{:?}", out.summary.error);
+        let netlist = out.netlist.clone().unwrap_or_default();
+        assert!(netlist.contains("standard.bjt"), "{netlist}");
+        let op = out.op.as_ref().or(out.main.as_ref()).expect("op dataset");
+        let vc = op.runs[0].columns.real(op.var_index("V(c)").expect("V(c)"))[0];
+        let vb = op.runs[0].columns.real(op.var_index("V(b)").expect("V(b)"))[0];
+        // Ib ≈ 9 µA, so Ic ≈ hFE·Ib is a few mA: active region, base ≈ 0.65 V.
+        assert!((0.5..0.8).contains(&vb), "V(b) = {vb}");
+        assert!((0.3..4.5).contains(&vc), "V(c) = {vc}");
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

@@ -37,7 +37,8 @@
     "longDescription": "TurboSpice is a modern, LTspice-compatible circuit simulator and schematic editor. It opens .asc, .asy, .plt and .raw files, simulates in process, and can be driven by AI agents over MCP.",
     "homepage": "https://github.com/turbo-spice/turbo-spice",
     "resources": {
-      "../../library/sym/": "library/sym/"
+      "../../library/sym/": "library/sym/",
+      "../../library/cmp/": "library/cmp/"
     },
     "externalBin": ["binaries/tspice"],
     "icon": [

@@ -1,0 +1,62 @@
+# Shared number vectors: checked by tests/vectors.rs (Rust) and by
+# app/src/schematic/units.test.ts (TypeScript), so both parsers agree.
+# Columns are tab separated: kind, input, expected. ERR = not a number.
+parse	1	1
+parse	1.5	1.5
+parse	.5	0.5
+parse	5.	5
+parse	+5	5
+parse	-5	-5
+parse	−5	-5
+parse	1e3	1000
+parse	1E-3	0.001
+parse	2.5e+2	250
+parse	1k	1000
+parse	1K	1000
+parse	10meg	10000000
+parse	10MEG	10000000
+parse	10Meg	10000000
+parse	1M	0.001
+parse	1m	0.001
+parse	1u	1e-6
+parse	10µ	1e-5
+parse	2.2μ	2.2e-6
+parse	4.7n	4.7e-9
+parse	100p	1e-10
+parse	2f	2e-15
+parse	1T	1e12
+parse	3G	3e9
+parse	1mil	2.54e-5
+parse	3k4	3400
+parse	4u7	4.7e-6
+parse	1.2k3	1500
+parse	1e3k	1000000
+parse	10uF	1e-5
+parse	5V	5
+parse	1kohm	1000
+parse	10Ω	10
+parse	10_	10
+parse	1Meg5	1500000
+parse	 2.2k 	2200
+parse		ERR
+parse	abc	ERR
+parse	k1	ERR
+parse	{x}	ERR
+parse	1k5V	ERR
+parse	1k5k	ERR
+parse	1 2	ERR
+parse	1(2)	ERR
+parse	V(a)*2	ERR
+parse	.	ERR
+eng	1000	1k
+eng	2200000	2.2Meg
+eng	1e-5	10µ
+eng	4.7e-9	4.7n
+eng	1.5	1.5
+eng	-0.0033	-3.3m
+eng	1e-15	1f
+eng	0	0
+eng	999.99999999	1k
+eng	1e15	1e+15
+eng	4700	4.7k
+eng	0.001	1m

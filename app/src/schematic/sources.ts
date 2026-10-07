@@ -8,7 +8,9 @@
  * verbatim in `extra` (or `raw` for an unmodelled function).
  */
 
-export type SourceFn = "none" | "pulse" | "sine" | "exp" | "sffm" | "pwl" | "pwlfile" | "raw";
+import { parseSpiceNumber } from "./units";
+
+export type SourceFn = "none" | "pulse" | "sine" | "exp" | "sffm" | "pwl" | "pwlfile" | "scopedata" | "table" | "raw";
 
 /** Functions whose arguments are a plain positional list. */
 export type ArgFn = "pulse" | "sine" | "exp" | "sffm";
@@ -16,6 +18,14 @@ export type ArgFn = "pulse" | "sine" | "exp" | "sffm";
 export interface SourceAc {
   amp: string;
   phase: string;
+}
+
+/** PWL modifiers: `TIME_SCALE_FACTOR=`, `VALUE_SCALE_FACTOR=` and `REPEAT FOR n`/`REPEAT FOREVER`. */
+export interface PwlOptions {
+  /** "" (no repeat), "forever", or a repeat count as typed. */
+  repeat: string;
+  timeScale: string;
+  valueScale: string;
 }
 
 export interface SourceSpec {
@@ -26,8 +36,15 @@ export interface SourceSpec {
   args: string[];
   /** PWL points as [time, value] strings (time may be `+dt`, relative). */
   pwl: [string, string][];
-  /** File name of `PWL file=...` (quotes kept as typed). */
+  /** File name of `PWL file=...` / `PWL SCOPEDATA=...` (quotes kept as typed). */
   pwlFile: string;
+  /** PWL modifiers (absent = none). */
+  pwlOpts?: PwlOptions;
+  /** TABLE pairs (input voltage, output) for fn === "table". */
+  table?: [string, string][];
+  /** How the table was written: `TABLE(` (default), `tbl=(`, `table=(`; and with commas. */
+  tableKw?: string;
+  tableComma?: boolean;
   /** Verbatim text of an unmodelled function (fn === "raw"). */
   raw: string;
   /** DC value ("" = none). */
@@ -56,54 +73,8 @@ export function emptySpec(): SourceSpec {
 
 // ---------------------------------------------------------------- numbers
 
-const MULTIPLIERS: [string, number][] = [
-  ["meg", 6],
-  ["mil", NaN],
-  ["t", 12],
-  ["g", 9],
-  ["k", 3],
-  ["m", -3],
-  ["u", -6],
-  ["µ", -6],
-  ["μ", -6],
-  ["n", -9],
-  ["p", -12],
-  ["f", -15],
-];
-
-/**
- * Parse an LTspice number: `1k`, `10meg`, `1u`, `2.2µ`, `3k3` (= 3.3k),
- * `1e3k`, `M` = milli, trailing letters ignored (`10uF`). Returns null when
- * `s` isn't a number.
- */
-export function parseSpiceNumber(s: string): number | null {
-  const m = /^\s*([+\-−]?)(\d+(?:\.\d*)?|\.\d+)(?:[eE]([+-]?\d+))?(.*?)\s*$/su.exec(s);
-  if (!m) return null;
-  const sign = m[1] === "" || m[1] === "+" ? 1 : -1;
-  let mant = m[2];
-  const exp = m[3] ? Number(m[3]) : 0;
-  let rest = m[4];
-  let scaleExp = 0;
-  let mil = false;
-  const lower = rest.toLowerCase();
-  const mult = MULTIPLIERS.find(([p]) => lower.startsWith(p));
-  if (mult) {
-    rest = rest.slice(mult[0].length);
-    if (mult[0] === "mil") mil = true;
-    else scaleExp = mult[1];
-    const frac = /^\d+/.exec(rest);
-    if (frac) {
-      // Embedded decimal point (`3k4`): no tail allowed afterwards.
-      if (rest.length !== frac[0].length) return null;
-      mant = String(Number(mant) + Number(`0.${frac[0]}`));
-      rest = "";
-    }
-  }
-  if (rest !== "" && !/^[\p{L}\p{N}_°Ω]*$/u.test(rest)) return null;
-  let v = Number(`${mant}e${exp + scaleExp}`);
-  if (mil) v *= 25.4e-6;
-  return Number.isFinite(v) ? sign * v : null;
-}
+/** LTspice numbers come from `units.ts` (the port of tspice-units). */
+export { parseSpiceNumber };
 
 /** True for a `{...}` expression (valid, but not evaluable here). */
 export function isExpression(s: string): boolean {
@@ -237,6 +208,14 @@ export function parseSourceSpec(value: string, value2?: string, spiceLine?: stri
       spec.fn = ARG_FN[kw.toUpperCase()];
       spec.keyword = kw;
       spec.args = splitArgs(unquoteParens(text) ?? "");
+    } else if (spec.fn === "none" && /^(TABLE|TBL)\s*=?\s*\(/.test(up) && text.endsWith(")")) {
+      const open = text.indexOf("(");
+      const nums = splitArgs(text.slice(open + 1, -1));
+      spec.fn = "table";
+      spec.tableKw = text.slice(0, open).trim();
+      spec.tableComma = text.slice(open).includes(",");
+      spec.table = [];
+      for (let k = 0; k < nums.length; k += 2) spec.table.push([nums[k], nums[k + 1] ?? ""]);
     } else if (spec.fn === "none" && /^PWL\s*(\(|$)/.test(up)) {
       let j = i;
       while (j + 1 < toks.length && toks[j + 1].src === tok.src && !isOptionToken(toks[j + 1].text.toUpperCase().replace(/^(\w+)\s*=\s*/, "$1="))) j++;
@@ -255,33 +234,48 @@ export function parseSourceSpec(value: string, value2?: string, spiceLine?: stri
   return spec;
 }
 
-function classifyPwl(spec: SourceSpec, group: Tok[], whole: string): void {
-  const head = group[0].text;
-  const kw = head.slice(0, 3);
-  // PWL(t v ...) or PWL (t v ...)
-  if (group.length === 1 && head.length > 3) {
-    const inner = unquoteParens(head);
-    if (inner !== null && head.slice(3).trim().startsWith("(")) {
-      const nums = splitArgs(inner);
-      const plain = nums.every((n) => !n.includes("=") && /^[+\-−.\d{]/.test(n));
-      if (plain && nums.length % 2 === 0) {
-        spec.fn = "pwl";
-        spec.keyword = kw;
-        spec.pwl = [];
-        for (let k = 0; k < nums.length; k += 2) spec.pwl.push([nums[k], nums[k + 1]]);
-        return;
-      }
-    }
+function classifyPwl(spec: SourceSpec, _group: Tok[], whole: string): void {
+  const kw = whole.slice(0, 3);
+  let rest = whole.slice(3).trim();
+  const opts: PwlOptions = { repeat: "", timeScale: "", valueScale: "" };
+  for (;;) {
+    const m = /^(TIME_SCALE_FACTOR|VALUE_SCALE_FACTOR)\s*=\s*(\{[^}]*\}|\S+)\s*/i.exec(rest);
+    if (!m) break;
+    if (m[1].toUpperCase().startsWith("TIME")) opts.timeScale = m[2];
+    else opts.valueScale = m[2];
+    rest = rest.slice(m[0].length);
   }
-  // PWL file=name
-  if (group.length === 2 && head.toUpperCase() === "PWL" && /^file=/i.test(group[1].text)) {
-    spec.fn = "pwlfile";
+  const rf = /^REPEAT\s+(FOREVER|FOR\s+(\{[^}]*\}|\S+))\s*([\s\S]*?)\s*ENDREPEAT$/i.exec(rest);
+  if (rf) {
+    opts.repeat = rf[1].toUpperCase() === "FOREVER" ? "forever" : rf[2];
+    rest = rf[3];
+  }
+  const raw = () => {
+    spec.fn = "raw";
+    spec.raw = whole;
+  };
+  if (/\bREPEAT\b|\bENDREPEAT\b/i.test(rest)) return raw(); // nested repeats: kept as written
+  const keep = opts.repeat || opts.timeScale || opts.valueScale;
+  if (rest.startsWith("(") && rest.endsWith(")")) {
+    const nums = splitArgs(rest.slice(1, -1));
+    const plain = nums.every((n) => !n.includes("=") && /^[+\-−.\d{]/.test(n));
+    if (!plain || nums.length % 2 !== 0) return raw();
+    spec.fn = "pwl";
     spec.keyword = kw;
-    spec.pwlFile = group[1].text.slice(5);
+    spec.pwl = [];
+    for (let k = 0; k < nums.length; k += 2) spec.pwl.push([nums[k], nums[k + 1]]);
+    if (keep) spec.pwlOpts = opts;
     return;
   }
-  spec.fn = "raw";
-  spec.raw = whole;
+  const f = /^(file|scopedata)\s*=\s*("[^"]*"|\S+)$/i.exec(rest);
+  if (f) {
+    spec.fn = f[1].toLowerCase() === "file" ? "pwlfile" : "scopedata";
+    spec.keyword = kw;
+    spec.pwlFile = f[2];
+    if (keep) spec.pwlOpts = opts;
+    return;
+  }
+  raw();
 }
 
 // ---------------------------------------------------------------- format
@@ -294,6 +288,8 @@ const DEFAULT_KW: Record<SourceFn, string> = {
   sffm: "SFFM",
   pwl: "PWL",
   pwlfile: "PWL",
+  scopedata: "PWL",
+  table: "TABLE",
   raw: "",
 };
 
@@ -308,13 +304,20 @@ export function formatFunction(spec: SourceSpec): string {
       return "";
     case "raw":
       return spec.raw.trim();
-    case "pwlfile": {
+    case "pwlfile":
+    case "scopedata": {
       const f = spec.pwlFile.trim();
-      return `${kw} file=${/\s/.test(f) && !f.startsWith('"') ? `"${f}"` : f}`;
+      const body = `${spec.fn === "pwlfile" ? "file" : "SCOPEDATA"}=${/\s/.test(f) && !f.startsWith('"') ? `"${f}"` : f}`;
+      return pwlWrap(kw, body, spec.pwlOpts, true);
     }
     case "pwl": {
       const pts = spec.pwl.filter(([t, v]) => t.trim() !== "" || v.trim() !== "").map(([t, v]) => `${t.trim() || "0"} ${v.trim() || "0"}`);
-      return `${kw}(${pts.join(" ")})`;
+      return pwlWrap(kw, `(${pts.join(" ")})`, spec.pwlOpts, false);
+    }
+    case "table": {
+      const sep = spec.tableComma ? "," : " ";
+      const pts = (spec.table ?? []).filter(([a, b]) => a.trim() !== "" || b.trim() !== "").map(([a, b]) => `${a.trim() || "0"}${sep}${b.trim() || "0"}`);
+      return `${spec.tableKw || kw}(${pts.join(sep)})`;
     }
     default: {
       const args = spec.args.map((a) => a.trim());
@@ -323,6 +326,17 @@ export function formatFunction(spec: SourceSpec): string {
       return `${kw}(${args.map((a) => a || "0").join(" ")})`;
     }
   }
+}
+
+/** `PWL [TIME_SCALE_FACTOR=] [VALUE_SCALE_FACTOR=] [REPEAT …] body [ENDREPEAT]`. */
+function pwlWrap(kw: string, body: string, o: PwlOptions | undefined, spaced: boolean): string {
+  const head: string[] = [kw];
+  if (o?.timeScale.trim()) head.push(`TIME_SCALE_FACTOR=${o.timeScale.trim()}`);
+  if (o?.valueScale.trim()) head.push(`VALUE_SCALE_FACTOR=${o.valueScale.trim()}`);
+  const rep = o?.repeat.trim() ?? "";
+  if (rep) head.push(rep.toLowerCase() === "forever" ? "REPEAT FOREVER" : `REPEAT FOR ${rep}`);
+  const plain = head.length === 1 && !spaced;
+  return plain ? `${kw}${body}` : `${head.join(" ")} ${body}${rep ? " ENDREPEAT" : ""}`;
 }
 
 /** Write a spec back to the three attribute texts (null = attribute not needed). */
@@ -441,8 +455,11 @@ function autoWindowInner(spec: SourceSpec): number {
     }
     case "pwl": {
       const pts = pwlNumbers(spec.pwl);
-      const last = pts.length ? pts[pts.length - 1][0] : 0;
-      w = last > 0 ? last * 1.1 : 1;
+      const ts = arg([spec.pwlOpts?.timeScale ?? ""], 0) ?? 1;
+      const last = pts.length ? pts[pts.length - 1][0] * ts : 0;
+      const rep = spec.pwlOpts?.repeat.trim().toLowerCase() ?? "";
+      const n = rep === "forever" ? 3 : rep ? Math.min(Math.max(1, Math.round(arg([rep], 0) ?? 1)), 5) : 1;
+      w = last > 0 ? last * n * 1.1 : 1;
       break;
     }
     default:
@@ -466,6 +483,26 @@ function pwlNumbers(points: [string, string][]): [number, number][] {
     out.push([time, vn]);
     prev = time;
   }
+  return out;
+}
+
+/**
+ * PWL points with the scale factors and repeats applied (each repetition
+ * starts where the previous one ended, re/docs/spec/answers.md).
+ */
+export function pwlPoints(spec: SourceSpec, tStop: number): [number, number][] {
+  const base = pwlNumbers(spec.pwl);
+  const o = spec.pwlOpts;
+  const ts = arg([o?.timeScale ?? ""], 0) ?? 1;
+  const vs = arg([o?.valueScale ?? ""], 0) ?? 1;
+  const pts = base.map(([t, v]) => [t * ts, v * vs] as [number, number]);
+  const rep = o?.repeat.trim().toLowerCase() ?? "";
+  if (!rep || pts.length < 2) return pts;
+  const span = pts[pts.length - 1][0];
+  if (!(span > 0)) return pts;
+  const count = rep === "forever" ? Math.min(10000, Math.ceil(tStop / span) + 1) : Math.max(1, Math.round(arg([rep], 0) ?? 1));
+  const out: [number, number][] = [];
+  for (let k = 0; k < count; k++) for (const [t, v] of pts) if (!(k > 0 && t === pts[0][0] && t === 0)) out.push([t + k * span, v]);
   return out;
 }
 
@@ -550,7 +587,7 @@ function prepare(spec: SourceSpec, tStop: number): Prepared {
       return { at, corners: [], minSamples: Math.ceil(tStop * (fc * (1 + Math.abs(mdi) * (fs / fc)) + fs) * 24) };
     }
     case "pwl": {
-      const pts = pwlNumbers(spec.pwl);
+      const pts = pwlPoints(spec, tStop);
       if (!pts.length) throw new EvalError("Add at least one point");
       const at = (t: number) => {
         if (t < pts[0][0]) return pts[0][1];
@@ -570,7 +607,10 @@ function prepare(spec: SourceSpec, tStop: number): Prepared {
       return { at, corners: pts.map((p) => p[0]), minSamples: 2 };
     }
     case "pwlfile":
+    case "scopedata":
       throw new EvalError("The points are read from the file when the simulation runs");
+    case "table":
+      throw new EvalError("A table maps the voltage across the source to its output; there is no time waveform");
     case "raw":
       throw new EvalError("No preview for this function");
   }

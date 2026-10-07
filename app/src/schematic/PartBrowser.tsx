@@ -7,14 +7,19 @@
  * - ↑/↓, PgUp/PgDn, Home/End move; Alt+↑/↓ change folder;
  * - Enter or a click places the part (it then follows the cursor).
  */
-import { Clock, FolderOpen, Library, Loader2, RefreshCw, Search } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronRight, Clock, Cpu, ExternalLink, FolderOpen, Library, Loader2, RefreshCw, Search } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { bridge, dirname } from "../bridge";
 import { readSymbol, refreshLibrary, symbolIndex, type IndexEntry, type SymbolIndex } from "../bridge/engine";
+import { forgetLibraries, loadModelParts } from "../bridge/library";
 import type { SymbolDef } from "../model/schematic";
 import { libArgs, settings } from "../settings/settings";
 import { Dialog, openModal } from "../ui/modal";
 import { highlightRuns } from "./fuzzy";
-import { folderTree, prepareParts, searchParts, type FolderNode, type PartFilter, type PartHit, type PartRecord } from "./partSearch";
+import { workspace } from "../workspace/workspace";
+import { folderTree, prepareParts, searchPartNumbers, searchParts, type FolderNode, type ModelPart, type PartFilter, type PartHit, type PartNumberHit, type PartRecord } from "./partSearch";
+import { placePartNumber } from "./placePart";
+import type { SchematicController } from "./controller";
 import { SymbolPreview } from "./SymbolPreview";
 import "./partBrowser.css";
 
@@ -30,7 +35,11 @@ const indexCache = new Map<string, Promise<Loaded>>();
 export function loadIndex(dir: string | null, force = false): Promise<Loaded> {
   const lib = libArgs();
   const key = JSON.stringify([dir, lib]);
-  if (force) indexCache.clear();
+  if (force) {
+    indexCache.clear();
+    defCache.clear();
+    forgetLibraries();
+  }
   let p = indexCache.get(key);
   if (!p) {
     p = (force ? refreshLibrary() : Promise.resolve()).then(() => symbolIndex(dir, lib)).then((index) => ({ index, recs: prepareParts(index.entries) }));
@@ -48,6 +57,27 @@ export function previewDef(e: IndexEntry): Promise<SymbolDef | null> {
     defCache.set(e.path, p);
   }
   return p;
+}
+
+function activeSchematic(): SchematicController | null {
+  const d = workspace.activeDoc() as SchematicController | null;
+  return d && d.kind === "schematic" && typeof d.placeSymbol === "function" ? d : null;
+}
+
+/** Example folders: next to the LTspice library (`…/LTspice/examples`), and the schematic's folder. */
+async function findExamples(symbol: string, dir: string | null): Promise<string[]> {
+  const roots: string[] = [];
+  const lib = settings.get().ltspiceLib.trim();
+  if (lib) roots.push(`${dirname(lib)}/examples`);
+  if (dir) roots.push(dir);
+  if (!roots.length) return [];
+  return bridge.engine<string[]>("examples_using", { roots, symbol, limit: 20 }).catch(() => []);
+}
+
+async function openExample(path: string, close: (r: string | null) => void): Promise<void> {
+  close(null);
+  const { openPath } = await import("../app/documents");
+  await openPath(path);
 }
 
 /** Instance attributes for the preview (what a fresh placement shows). */
@@ -83,6 +113,9 @@ function PartBrowserBody({ dir, close }: { dir: string | null; close: (r: string
   const inputRef = useRef<HTMLInputElement>(null);
   const lastMouse = useRef<{ x: number; y: number } | null>(null);
   const recent = settings.get().recentParts;
+  const [collapsed, setCollapsed] = useState<Set<number>>(() => new Set());
+  const [modelParts, setModelParts] = useState<ModelPart[] | null>(null);
+  const [examples, setExamples] = useState<{ key: string; paths: string[] | null } | null>(null);
 
   const reload = (force: boolean) => {
     setError(null);
@@ -94,6 +127,18 @@ function PartBrowserBody({ dir, close }: { dir: string | null; close: (r: string
   useEffect(() => reload(false), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tree = useMemo(() => (loaded ? folderTree(loaded.recs, loaded.index.roots) : []), [loaded]);
+  const wantParts = q.trim().length >= 2 && /\d/.test(q);
+  useEffect(() => {
+    if (!wantParts || modelParts) return;
+    const doc = activeSchematic();
+    void loadModelParts(doc?.schematic ?? null, dir).then(setModelParts, () => setModelParts([]));
+  }, [wantParts, modelParts, dir]);
+  const partHits: PartNumberHit[] = useMemo(() => (wantParts && modelParts ? searchPartNumbers(modelParts, q, 12) : []), [wantParts, modelParts, q]);
+  const placePart = (h: PartNumberHit) => {
+    const doc = activeSchematic();
+    close(null);
+    if (doc) void placePartNumber(doc, h);
+  };
   const hits: PartHit[] = useMemo(() => (loaded ? searchParts(loaded.recs, q, filter, recent) : []), [loaded, q, filter, recent]);
   const cur = hits[Math.min(sel, hits.length - 1)];
   const curEntry = cur?.rec.entry;
@@ -182,7 +227,7 @@ function PartBrowserBody({ dir, close }: { dir: string | null; close: (r: string
       title="Place component"
       className="pb-dialog"
       onClose={() => close(null)}
-      onSubmit={() => place(cur)}
+      onSubmit={() => (cur ? place(cur) : partHits[0] ? placePart(partHits[0]) : undefined)}
       footer={
         <>
           <span className="pb-keys">
@@ -233,6 +278,8 @@ function PartBrowserBody({ dir, close }: { dir: string | null; close: (r: string
           {tree.map((n) => {
             const f = nodeFilter(n);
             const key = folderKey(f);
+            if (n.depth > 0 && collapsed.has(n.root)) return null;
+            const hasKids = n.depth === 0 && tree.some((m) => m.root === n.root && m.depth > 0);
             return (
               <button
                 key={key}
@@ -244,13 +291,45 @@ function PartBrowserBody({ dir, close }: { dir: string | null; close: (r: string
                   inputRef.current?.focus();
                 }}
               >
-                {n.depth === 0 ? <FolderOpen size={13} /> : null}
+                {hasKids ? (
+                  <span
+                    className="pb-twisty"
+                    role="button"
+                    aria-label={collapsed.has(n.root) ? "Expand" : "Collapse"}
+                    aria-expanded={!collapsed.has(n.root)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const c = new Set(collapsed);
+                      if (c.has(n.root)) c.delete(n.root);
+                      else c.add(n.root);
+                      setCollapsed(c);
+                    }}
+                  >
+                    {collapsed.has(n.root) ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
+                  </span>
+                ) : null}
+                {n.depth === 0 ? <FolderOpen size={13} className="pb-root-ic" /> : null}
                 <span className="pb-folder-name">{n.label}</span>
                 <span className="pb-n">{n.count}</span>
               </button>
             );
           })}
         </nav>
+        <div className="pb-center">
+        {wantParts && (
+          <div className="pb-parts" aria-label="Part numbers">
+            <span className="pb-parts-label">
+              <Cpu size={13} /> Parts
+            </span>
+            {!modelParts && <Loader2 size={13} className="spin" />}
+            {modelParts && !partHits.length && <span className="pb-nodesc">No part numbers match.</span>}
+            {partHits.map((h) => (
+              <button key={`${h.part.kind}|${h.part.name}|${h.part.source}`} className="pb-part" onClick={() => placePart(h)} title={`Place ${h.part.name} as ${h.symbol}${h.attrs.Prefix ? " (Prefix X)" : ""}`}>
+                <b>{h.part.name}</b> <span>{h.part.source}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <div
           className="pb-list"
           ref={listRef}
@@ -311,6 +390,7 @@ function PartBrowserBody({ dir, close }: { dir: string | null; close: (r: string
             })}
           </div>
         </div>
+        </div>
         <aside className="pb-detail">
           {curEntry ? (
             <>
@@ -349,6 +429,37 @@ function PartBrowserBody({ dir, close }: { dir: string | null; close: (r: string
               <div className="pb-path" title={curEntry.path}>
                 {curEntry.path}
               </div>
+              <div className="pb-links">
+                <button
+                  className="ts-btn"
+                  onClick={() => {
+                    const key = curEntry.name;
+                    setExamples({ key, paths: null });
+                    void findExamples(curEntry.name, dir).then((paths) => setExamples((e) => (e?.key === key ? { key, paths } : e)));
+                  }}
+                  title="Schematics in the examples folder that use this symbol"
+                >
+                  <BookOpen size={14} className="pb-ic-green" /> Examples
+                </button>
+                <button className="ts-btn" onClick={() => window.open(`https://www.google.com/search?q=${encodeURIComponent(`${cur.rec.bare} datasheet`)}`, "_blank", "noopener")} title="Search the web for a datasheet">
+                  <ExternalLink size={14} className="pb-ic-blue" /> Datasheet
+                </button>
+              </div>
+              {examples?.key === curEntry.name && (
+                <div className="pb-examples">
+                  {examples.paths === null ? (
+                    <Loader2 size={13} className="spin" />
+                  ) : examples.paths.length ? (
+                    examples.paths.map((p) => (
+                      <button key={p} className="pb-example" title={p} onClick={() => void openExample(p, close)}>
+                        {p.split(/[\\/]/).pop()}
+                      </button>
+                    ))
+                  ) : (
+                    <span className="pb-nodesc">No examples found.</span>
+                  )}
+                </div>
+              )}
             </>
           ) : (
             <div className="pb-nodesc">Nothing selected</div>
