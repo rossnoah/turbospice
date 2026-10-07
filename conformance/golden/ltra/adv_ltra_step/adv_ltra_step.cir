@@ -1,0 +1,11 @@
+* LTRA with model parameters from .param, stepped
+.param rr=1
+V1 in 0 PULSE(0 1 0 1n 1n 20n 50n)
+R1 in a 50
+O1 a 0 b 0 LTM
+R2 b 0 200
+.model LTM LTRA(R={rr} L=300n C=120p len=1)
+.step param rr list 0.5 20
+.tran 0 100n
+.options numdgt=16 plotwinsize=0
+.end

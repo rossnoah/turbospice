@@ -1,0 +1,11 @@
+* Lossless line in AC and DC: quarter-wave transformer and DC path
+* tspice: tier=tolerance
+V1 in 0 DC 1 AC 1
+R1 in a 50
+T1 a 0 b 0 Z0=70.7 F=100Meg NL=0.25
+R2 b 0 100
+T2 a 0 c 0 Z0=50 Td=1n
+C2 c 0 1p
+.ac lin 201 1Meg 400Meg
+.options numdgt=16 plotwinsize=0
+.end

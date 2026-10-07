@@ -1,0 +1,15 @@
+* LTRA with four distinct nodes, DC path through a lossy line, .op and transient into a reactive load
+V1 in 0 PULSE(0 1 0 1n 1n 20n 60n)
+R1 in a 50
+O1 a r b s RLC
+Rr r 0 5
+L2 b s 100n
+C2 s 0 10p
+R2 s 0 1k
+V3 dc 0 2
+O2 dc 0 e 0 RLC
+R3 e 0 100
+.model RLC LTRA(R=5 L=250n C=100p G=0 len=1.5)
+.tran 0 150n
+.options numdgt=16 plotwinsize=0
+.end

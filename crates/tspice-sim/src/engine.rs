@@ -19,12 +19,14 @@ use crate::devices::behavioral::BehavioralGroup;
 use crate::devices::bjt::BjtGroup;
 use crate::devices::bsim3::Bsim3Group;
 use crate::devices::bsim4::Bsim4Group;
+use crate::devices::chan::ChanGroup;
 use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
 use crate::devices::fra::FraGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::jfet::JfetGroup;
 use crate::devices::laplace::LaplaceGroup;
+use crate::devices::ltra::LtraGroup;
 use crate::devices::mesfet::MesfetGroup;
 use crate::devices::mos::MosGroup;
 use crate::devices::nonlinear_lc::{NlCapGroup, NlIndGroup};
@@ -32,6 +34,7 @@ use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
 use crate::devices::sources::{ISourceGroup, VSourceGroup};
 use crate::devices::switch::SwitchGroup;
 use crate::devices::tline::TLineGroup;
+use crate::devices::urc::UrcGroup;
 use crate::devices::vbic::VbicGroup;
 use crate::devices::vdmos::VdmosGroup;
 use tspice_netlist::circuit::Analysis;
@@ -173,7 +176,9 @@ impl Engine {
         };
         let mut adev = ADevGroup::default();
         let mut nll = NlIndGroup::default();
-        let mut chan = crate::devices::chan::ChanGroup::default();
+        let mut chan = ChanGroup::default();
+        let mut urc = UrcGroup::default();
+        let mut ltra = LtraGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
                 .as_ref()
@@ -225,6 +230,42 @@ impl Engine {
                                     Box::new(Expr::Voltage(a.clone(), Some(b.clone()))),
                                     Box::new(Expr::Num(*r)),
                                 )
+                            }
+                            other => other,
+                        });
+                    }
+                }
+            }
+        }
+        // `I(S)`/`I(W)` of a switch in an expression: the switch gets a
+        // branch-current unknown `S#i` (current n1 -> n2); expressions see
+        // the reported current (n2 -> n1 for S, n1 -> n2 for W).
+        let mut sensed_sw: std::collections::HashSet<String> = Default::default();
+        {
+            use tspice_expr::{Expr, UnaryOp};
+            let sw: HashMap<String, bool> = renamed
+                .iter()
+                .filter(|e| matches!(e.kind, ElementKind::VSwitch | ElementKind::ISwitch))
+                .map(|e| (e.name.to_ascii_lowercase(), e.kind == ElementKind::ISwitch))
+                .collect();
+            if !sw.is_empty() {
+                for e in renamed.iter_mut() {
+                    for x in e.exprs.values_mut() {
+                        *x = x.rewrite(&mut |t| match t {
+                            Expr::Current(f, d)
+                                if f.eq_ignore_ascii_case("i")
+                                    && sw.contains_key(&d.to_ascii_lowercase()) =>
+                            {
+                                let key = d.to_ascii_lowercase();
+                                let is_w = sw[&key];
+                                let br =
+                                    Expr::Current(f, crate::devices::switch::sense_branch_name(&d));
+                                sensed_sw.insert(key);
+                                if is_w {
+                                    br
+                                } else {
+                                    Expr::Unary(UnaryOp::Neg, Box::new(br))
+                                }
                             }
                             other => other,
                         });
@@ -345,10 +386,10 @@ impl Engine {
                 }
                 ElementKind::Inductor => {
                     need(2)?;
-                    if e.params.contains_key("hc") {
-                        chan.add(e, p.thev_induc)?
-                    } else if e.exprs.contains_key("flux") {
-                        nll.add(e, p.thev_induc)?
+                    if e.exprs.contains_key("flux") {
+                        nll.add(e)?
+                    } else if crate::devices::chan::is_chan(e) {
+                        chan.add(e)?
                     } else {
                         ind.add(e, &p)?
                     }
@@ -390,7 +431,12 @@ impl Engine {
                 }
                 ElementKind::VSwitch | ElementKind::ISwitch => {
                     need(2)?;
-                    sw.add(e, model_of(e), &p)?
+                    sw.add(
+                        e,
+                        model_of(e),
+                        &p,
+                        sensed_sw.contains(&e.name.to_ascii_lowercase()),
+                    )?
                 }
                 ElementKind::Bjt => {
                     need(3)?;
@@ -455,15 +501,25 @@ impl Engine {
                 }
                 // `&` probes only name voltages for the `.fra` results
                 ElementKind::FraProbe => need(4)?,
-                other => {
-                    return Err(SimError::Unsupported(format!(
-                        "{}: element type {other:?}",
-                        e.name
-                    )));
+                ElementKind::Ltra | ElementKind::Txl => {
+                    need(4)?;
+                    ltra.add(e, model_of(e), &p)?
+                }
+                ElementKind::Urc => {
+                    need(3)?;
+                    urc.add(e, model_of(e), &p)?
                 }
             }
         }
-        ind.finish(&p)?;
+        let nonlinear_l: Vec<String> = renamed
+            .iter()
+            .filter(|e| {
+                e.kind == ElementKind::Inductor
+                    && (e.exprs.contains_key("flux") || crate::devices::chan::is_chan(e))
+            })
+            .map(|e| e.name.to_ascii_lowercase())
+            .collect();
+        ind.finish(&p, &nonlinear_l)?;
         // topology check (LTspice `topologycheck`): voltage-source loops,
         // floating nodes
         let mut warnings = Vec::new();
@@ -555,6 +611,8 @@ impl Engine {
         push!(adev);
         push!(nll);
         push!(chan);
+        push!(urc);
+        push!(ltra);
         push!(amm);
         push!(fra);
 

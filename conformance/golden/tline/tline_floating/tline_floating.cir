@@ -1,0 +1,13 @@
+* T line with four distinct nodes (one mode), DC path through the line, and an .op
+V1 in 0 PULSE(0 1 0 2n 2n 20n 100n)
+R1 in a 50
+T1 a r b s Zo=75 Td=5n
+R2 b s 75
+Rr r 0 10
+Rs s 0 1k
+V2 x 0 1
+T2 x 0 y 0 Zo=50 Td=1n
+R3 y 0 100
+.tran 0 100n
+.options numdgt=16 plotwinsize=0
+.end

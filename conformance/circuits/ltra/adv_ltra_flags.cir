@@ -1,0 +1,18 @@
+* LTRA model flags (NoStepLimit, NoControl, LinInterp, MixedInterp) and trytocompact=0
+V1 in 0 PULSE(0 1 0 1n 1n 20n 60n)
+R1 in a 50
+O1 a 0 b 0 L1
+R2 b 0 200
+R3 in c 50
+O2 c 0 d 0 L2
+R4 d 0 200
+R5 in e 50
+O3 e 0 f 0 L3
+R6 f 0 200
+.model L1 LTRA(R=5 L=250n C=100p len=1 NoStepLimit)
+.model L2 LTRA(R=5 L=250n C=100p len=1 NoControl LinInterp)
+.model L3 LTRA(R=5 L=250n C=100p len=1 MixedInterp)
+.options trytocompact=0
+.tran 0 120n
+.options numdgt=16 plotwinsize=0
+.end

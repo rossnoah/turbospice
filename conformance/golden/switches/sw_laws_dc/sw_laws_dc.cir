@@ -1,0 +1,29 @@
+* switch static I-V characteristics
+V1 a 0 0
+Vc c 0 1
+* level 1 hard + Ilimit
+S1 a 0 c 0 L1IL
+* level 1 smooth + Vser
+S2 a 0 c 0 L1VS
+* level 2 oneway flag
+S3 a 0 c 0 L2OW
+* level 2 Vser + epsilon
+S4 a 0 c 0 L2VE
+* level 1 hard + Vser
+S5 a 0 c 0 L1HVS
+* level 2 plain (bidirectional)
+S6 a 0 c 0 L2
+* level 1 hard, off state
+S7 a 0 0 c L1IL
+* level 2 Vser no Ilimit
+S8 a 0 c 0 L2V
+.model L1IL SW(Ron=1 Roff=1Meg Vt=0.5 Ilimit=0.3)
+.model L1VS SW(Ron=1 Roff=1Meg Vt=0 Vh=-.1 Vser=0.3 Ilimit=0.2)
+.model L2OW SW(Ron=1 Roff=1Meg Vt=0 Vh=-.1 Ilimit=0.2 level=2 oneway)
+.model L2VE SW(Ron=1 Roff=1Meg Vt=0 Vh=-.1 Vser=0.3 Ilimit=0.2 level=2 epsilon=0.1)
+.model L1HVS SW(Ron=1 Roff=1Meg Vt=0.5 Vser=0.3)
+.model L2 SW(Ron=1 Roff=1Meg Vt=0 Vh=-.1 Ilimit=0.2 level=2)
+.model L2V SW(Ron=1 Roff=1Meg Vt=0 Vh=-.1 Vser=0.3 level=2)
+.dc V1 -1 1 0.01
+.options numdgt=16 plotwinsize=0
+.end

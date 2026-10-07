@@ -295,13 +295,15 @@ impl DeviceGroup for VSourceGroup {
             .fold(f64::INFINITY, f64::min)
     }
     fn time_hints(&self) -> (f64, f64) {
-        let mut f = f64::INFINITY;
-        let mut m = f64::INFINITY;
-        for d in &self.devs {
-            f = f.min(d.wave.min_feature());
-            m = m.min(d.wave.max_step_hint());
-        }
-        (f, m)
+        // no step limit from curved waveforms: LTspice samples a SINE/SFFM
+        // only as its LTE requires (oracle: 19.5 us steps for 5 kHz at
+        // Tstop/1024, 11.5 us for an SFFM with 6.5 kHz content)
+        let f = self
+            .devs
+            .iter()
+            .map(|d| d.wave.min_feature())
+            .fold(f64::INFINITY, f64::min);
+        (f, f64::INFINITY)
     }
     fn resolve_tran(&mut self, tstep: f64, tstop: f64) {
         for d in &mut self.devs {
@@ -464,13 +466,15 @@ impl DeviceGroup for ISourceGroup {
             .fold(f64::INFINITY, f64::min)
     }
     fn time_hints(&self) -> (f64, f64) {
-        let mut f = f64::INFINITY;
-        let mut m = f64::INFINITY;
-        for d in &self.devs {
-            f = f.min(d.wave.min_feature());
-            m = m.min(d.wave.max_step_hint());
-        }
-        (f, m)
+        // no step limit from curved waveforms: LTspice samples a SINE/SFFM
+        // only as its LTE requires (oracle: 19.5 us steps for 5 kHz at
+        // Tstop/1024, 11.5 us for an SFFM with 6.5 kHz content)
+        let f = self
+            .devs
+            .iter()
+            .map(|d| d.wave.min_feature())
+            .fold(f64::INFINITY, f64::min);
+        (f, f64::INFINITY)
     }
     fn resolve_tran(&mut self, tstep: f64, tstop: f64) {
         for d in &mut self.devs {

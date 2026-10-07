@@ -1,0 +1,33 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_55410_24348/sw_vser_dc.cir
+Start Time: Wed Oct  7 11:13:52 2026
+Options:numdgt=16 plotwinsize=0
+C:\work\job_55410_24348\sw_vser_dc.cir(18): Ignoring unknown model parameter. This may or may not be a problem.
+.model CL2 CSW(Ron=1 Roff=1Meg It=-1 Ih=-.1 level=2 Vser=0.3 Ilimit=0.2 epsilon=0.1)
+                                            ^^^^^^^
+C:\work\job_55410_24348\sw_vser_dc.cir(18): Ignoring unknown model parameter. This may or may not be a problem.
+.model CL2 CSW(Ron=1 Roff=1Meg It=-1 Ih=-.1 level=2 Vser=0.3 Ilimit=0.2 epsilon=0.1)
+                                                    ^^^^^^^^
+C:\work\job_55410_24348\sw_vser_dc.cir(18): Ignoring unknown model parameter. This may or may not be a problem.
+.model CL2 CSW(Ron=1 Roff=1Meg It=-1 Ih=-.1 level=2 Vser=0.3 Ilimit=0.2 epsilon=0.1)
+                                                             ^^^^^^^^^^
+C:\work\job_55410_24348\sw_vser_dc.cir(18): Ignoring unknown model parameter. This may or may not be a problem.
+.model CL2 CSW(Ron=1 Roff=1Meg It=-1 Ih=-.1 level=2 Vser=0.3 Ilimit=0.2 epsilon=0.1)
+                                                                        ^^^^^^^^^^^
+C:\work\job_55410_24348\sw_vser_dc.cir(19): Ignoring unknown model parameter. This may or may not be a problem.
+.model CL1 CSW(Ron=1 Roff=1Meg It=-1 Ilimit=0.3 Vser=0.2)
+                                     ^^^^^^^^^^
+C:\work\job_55410_24348\sw_vser_dc.cir(19): Ignoring unknown model parameter. This may or may not be a problem.
+.model CL1 CSW(Ron=1 Roff=1Meg It=-1 Ilimit=0.3 Vser=0.2)
+                                                ^^^^^^^^
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Total elapsed time: 0.078 seconds.
+Total iterations: 407
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_55410_24348/sw_vser_dc.cir
+

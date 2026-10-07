@@ -175,6 +175,7 @@ pub(crate) fn element<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &Element
         's' => semi(b, inst, el, span, ElementKind::VSwitch, 4, 4),
         'o' => semi(b, inst, el, span, ElementKind::Ltra, 4, 4),
         'u' => semi(b, inst, el, span, ElementKind::Urc, 3, 3),
+        'y' => semi(b, inst, el, span, ElementKind::Txl, 4, 4),
         'w' => cswitch(b, inst, el, span),
         't' => simple(b, inst, el, span, ElementKind::TLine, 4, false),
         'a' => simple(b, inst, el, span, ElementKind::Special, 8, true),
@@ -328,14 +329,19 @@ fn coupling<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span
     }
     let Ok(kv) = inst.frame.num(k[0]) else { return };
     if !(-1.0..=1.0).contains(&kv) {
-        b.error(
+        // LTspice accepts it silently and simulates it as +-1 (oracle:
+        // `K1 L1 L2 1.5` gives the same waveforms as `K1 L1 L2 1`)
+        b.warn(
             DiagCode::BadValue,
-            format!("{}: coupling coefficient {kv} is outside [-1, 1]", el.name),
+            format!(
+                "{}: coupling coefficient {kv} is outside [-1, 1]; using {}",
+                el.name,
+                kv.clamp(-1.0, 1.0)
+            ),
             k[0].span,
         );
-        return;
     }
-    e.params.insert("k".into(), kv);
+    e.params.insert("k".into(), kv.clamp(-1.0, 1.0));
     for (key, v) in named {
         apply_named(b, inst, &mut e, key, v);
     }

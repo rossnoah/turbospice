@@ -1,26 +1,27 @@
-//! Hysteretic-core inductor `L n+ n- Hc= Bs= Br= A= Lm= Lg= N=` (Chan
-//! model as extended in US patent 7,502,723; re/docs/spec/elements.md
-//! §12.5), checked against the oracle (scratch probes recorded in
-//! re/docs/spec/answers.md, "Hysteretic core").
+//! Hysteretic-core inductor (`L n1 n2 Hc= Bs= Br= A= Lm= Lg= N=`): the
+//! Chan model (J. H. Chan, A. Vladimirescu, X.-C. Gao, P. Liebmann,
+//! J. Valainis, "Nonlinear transformer model for circuit simulation", IEEE
+//! TCAD 10(4), 1991) with the minor-loop construction of US patent
+//! 7,502,723, as specified in re/docs/spec/models.md §11.1 and confirmed
+//! black-box on LTspice (re/docs/spec/answers.md, "Hysteretic core").
 //!
-//! Major loop branches (patent Table 1):
-//! `Upper(H) = Bs·(H+Hc)/(|H+Hc| + Hc·(Bs/Br−1)) + µ0·H`,
-//! `Lower(H) = Bs·(H−Hc)/(|H−Hc| + Hc·(Bs/Br−1)) + µ0·H`, the initial
-//! magnetization curve `Binit = (Upper+Lower)/2`.
+//! Major loop (B in tesla, H in A-turns/m):
 //!
-//! Trajectories after a reversal at (Ht, Bt):
-//! * symmetric minor loop: `Lower(H)+Bd` rising / `Upper(H)−Bd` falling
-//!   with Bd through the turning point, when such a loop exists (Bd ≤ Br,
-//!   the half-width at H=0; the branch may start beyond the near tip); the
-//!   trajectory joins `Binit` at the far tip;
-//! * otherwise an affine map `scale·UpperBmag(H)+offset` (rising) of the
-//!   Bd=Br loop, `UpperBmag(H) = H<0 ? Lower(H)+Br : Binit(H)`, through the
-//!   turning point and the tip Ho of the loop it came from
-//!   (`Binit(Ho) = Upper(Ho) − Bd_turn`), limited by that loop
-//!   (`min(…, Upper(H) − Bd_turn)`); mirrored when falling.
+//! ```text
+//! Upper(H) = Bs (H+Hc)/(|H+Hc| + Hc (Bs/Br-1)) + mu0 H     (descending)
+//! Lower(H) = Bs (H-Hc)/(|H-Hc| + Hc (Bs/Br-1)) + mu0 H     (ascending)
+//! Binit(H) = (Upper(H) + Lower(H))/2                        (virgin curve)
+//! ```
 //!
-//! With a gap the core field solves `N·I = H·Lm + B(H)·Lg/µ0`; the flux
-//! linkage is `N·A·B`.
+//! A symmetric minor loop is the major loop translated vertically by `Bd`
+//! (`Lower + Bd` rising, `Upper - Bd` falling); its tips lie on `Binit`,
+//! beyond which the trajectory follows `Binit`. A turning point that no
+//! symmetric loop passes through starts an "asymmetric" branch: an affine
+//! map of a basis curve that runs from the turning point to the tip of the
+//! loop it came from, bounded by that loop's branch.
+//!
+//! With a gap the core field obeys `N I = H Lm + B Lg / mu0`; the flux
+//! linkage is `N A B`.
 
 use num_complex::Complex64;
 use tspice_netlist::circuit::Element;
@@ -34,216 +35,340 @@ use crate::ctx::{
 
 const MU0: f64 = 4e-7 * std::f64::consts::PI;
 
-/// Core material.
-#[derive(Debug, Clone, Copy)]
-struct Core {
-    hc: f64,
-    bs: f64,
-    br: f64,
-    k: f64,
+/// Core material (major loop).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Core {
+    pub hc: f64,
+    pub bs: f64,
+    pub br: f64,
+}
+
+/// The branch a trajectory is on.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Branch {
+    /// Initial magnetization curve (no reversal yet).
+    Init,
+    /// Major loop translated by `bd`.
+    Sym { bd: f64 },
+    /// Asymmetric branch: `scale * basis(H) + off`, bounded by the branch
+    /// of the loop (offset `bd`) it came from, joining `Binit` at `ho`.
+    Latched {
+        bd: f64,
+        scale: f64,
+        off: f64,
+        ho: f64,
+    },
+}
+
+/// Committed magnetic history.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Hyst {
+    h: f64,
+    b: f64,
+    /// +1 rising, -1 falling, 0 no motion yet.
+    dir: i8,
+    branch: Branch,
+}
+
+impl Default for Hyst {
+    fn default() -> Self {
+        Hyst {
+            h: 0.0,
+            b: 0.0,
+            dir: 0,
+            branch: Branch::Init,
+        }
+    }
 }
 
 impl Core {
-    fn new(hc: f64, bs: f64, br: f64) -> Core {
-        Core {
-            hc,
-            bs,
-            br,
-            k: hc * (bs / br - 1.0),
-        }
+    fn k(&self) -> f64 {
+        self.hc * (self.bs / self.br - 1.0)
     }
-    fn upper(&self, h: f64) -> f64 {
-        self.bs * (h + self.hc) / ((h + self.hc).abs() + self.k) + MU0 * h
+    /// `Bs u/(|u| + k) + mu0 H` and its derivative.
+    fn curve(&self, h: f64, u: f64) -> (f64, f64) {
+        let k = self.k();
+        let d = u.abs() + k;
+        (self.bs * u / d + MU0 * h, self.bs * k / (d * d) + MU0)
     }
-    fn lower(&self, h: f64) -> f64 {
-        self.bs * (h - self.hc) / ((h - self.hc).abs() + self.k) + MU0 * h
+    pub fn upper(&self, h: f64) -> (f64, f64) {
+        self.curve(h, h + self.hc)
     }
-    fn binit(&self, h: f64) -> f64 {
-        0.5 * (self.upper(h) + self.lower(h))
+    pub fn lower(&self, h: f64) -> (f64, f64) {
+        self.curve(h, h - self.hc)
     }
-    fn halfw(&self, h: f64) -> f64 {
-        0.5 * (self.upper(h) - self.lower(h))
+    pub fn init(&self, h: f64) -> (f64, f64) {
+        let (u, du) = self.upper(h);
+        let (l, dl) = self.lower(h);
+        (0.5 * (u + l), 0.5 * (du + dl))
     }
-    fn upper_bmag(&self, h: f64) -> f64 {
+    /// Basis of rising asymmetric branches.
+    fn ubm(&self, h: f64) -> (f64, f64) {
         if h < 0.0 {
-            self.lower(h) + self.br
+            let (l, dl) = self.lower(h);
+            (l + self.br, dl)
         } else {
-            self.binit(h)
+            self.init(h)
         }
     }
-    fn lower_bmag(&self, h: f64) -> f64 {
+    /// Basis of falling asymmetric branches.
+    fn lbm(&self, h: f64) -> (f64, f64) {
         if h > 0.0 {
-            self.upper(h) - self.br
+            let (u, du) = self.upper(h);
+            (u - self.br, du)
         } else {
-            self.binit(h)
+            self.init(h)
         }
     }
-    /// H >= 0 where the half-width equals `bd` (the tip of the symmetric
-    /// loop with translation bd). The half-width falls from Br at H=0.
+    /// Half-width (Upper - Lower)/2 at `h`; even in `h`, decreasing in |h|.
+    fn half_width(&self, h: f64) -> f64 {
+        0.5 * (self.upper(h).0 - self.lower(h).0)
+    }
+    /// |H| of the tip of the symmetric loop with offset `bd`.
     fn tip(&self, bd: f64) -> f64 {
-        if bd >= self.halfw(0.0) {
+        if bd >= self.br {
             return 0.0;
         }
-        let mut hi = self.hc.max(1e-12);
+        if bd <= 0.0 {
+            return f64::INFINITY;
+        }
+        let mut hi = self.hc.max(1e-30);
         let mut n = 0;
-        while self.halfw(hi) > bd && n < 200 {
+        while self.half_width(hi) > bd {
             hi *= 2.0;
             n += 1;
+            if n > 200 {
+                return f64::INFINITY;
+            }
         }
         let mut lo = 0.0;
         for _ in 0..200 {
-            let mid = 0.5 * (lo + hi);
-            if self.halfw(mid) > bd {
-                lo = mid;
+            let m = 0.5 * (lo + hi);
+            if self.half_width(m) > bd {
+                lo = m;
             } else {
-                hi = mid;
+                hi = m;
             }
-            if hi - lo <= 1e-12 * hi.abs().max(1e-30) {
+            if hi - lo <= 1e-15 * hi {
                 break;
             }
         }
         0.5 * (lo + hi)
     }
-}
 
-/// Magnetization state (committed at accepted time points).
-#[derive(Debug, Clone, Copy)]
-struct Mag {
-    on_init: bool,
-    /// +1 rising, -1 falling, 0 not moved yet.
-    dir: i8,
-    bd: f64,
-    latched: bool,
-    scale: f64,
-    offset: f64,
-    ho: f64,
-    bd_turn: f64,
-    hlast: f64,
-    blast: f64,
-}
-
-impl Mag {
-    fn virgin() -> Mag {
-        Mag {
-            on_init: true,
-            dir: 0,
-            bd: 0.0,
-            latched: false,
-            scale: 1.0,
-            offset: 0.0,
-            ho: 0.0,
-            bd_turn: 0.0,
-            hlast: 0.0,
-            blast: 0.0,
+    /// Offset of the loop a branch belongs to.
+    fn bd_of(&self, br: Branch) -> f64 {
+        match br {
+            Branch::Init => self.br,
+            Branch::Sym { bd } | Branch::Latched { bd, .. } => bd,
         }
     }
 
-    /// State after moving towards `h` (handles a reversal at the last point).
-    fn advance(&self, c: &Core, h: f64) -> Mag {
-        let mut s = *self;
-        let dir: i8 = if h > s.hlast {
+    /// New branch after a reversal at (hr, bt) into direction `dir`.
+    fn reverse(&self, from: Branch, dir: i8, hr: f64, bt: f64) -> Branch {
+        // A symmetric loop through the turning point exists when its offset
+        // is at most Br (the offset of the degenerate loop at the origin).
+        let eps = 1e-12 * self.bs;
+        let cur = self.bd_of(from);
+        if dir > 0 {
+            let bd = bt - self.lower(hr).0;
+            if bd <= self.br + eps {
+                return Branch::Sym { bd: bd.max(0.0) };
+            }
+            let ho = self.tip(cur);
+            let (bo, _) = self.init(ho);
+            let (u0, _) = self.ubm(hr);
+            let (bscale, off) = if ho.is_finite() && ho > hr {
+                let (u1, _) = self.ubm(ho);
+                let s = (bo - bt) / (u1 - u0);
+                (s, bt - s * u0)
+            } else {
+                (1.0, bt - u0)
+            };
+            Branch::Latched {
+                bd: cur,
+                scale: bscale,
+                off,
+                ho,
+            }
+        } else {
+            let bd = self.upper(hr).0 - bt;
+            if bd <= self.br + eps {
+                return Branch::Sym { bd: bd.max(0.0) };
+            }
+            let ho = -self.tip(cur);
+            let (bo, _) = self.init(ho);
+            let (l0, _) = self.lbm(hr);
+            let (bscale, off) = if ho.is_finite() && ho < hr {
+                let (l1, _) = self.lbm(ho);
+                let s = (bo - bt) / (l1 - l0);
+                (s, bt - s * l0)
+            } else {
+                (1.0, bt - l0)
+            };
+            Branch::Latched {
+                bd: cur,
+                scale: bscale,
+                off,
+                ho,
+            }
+        }
+    }
+
+    /// B(H) and dB/dH on a branch moving in direction `dir`.
+    fn on_branch(&self, br: Branch, dir: i8, h: f64) -> (f64, f64) {
+        match br {
+            Branch::Init => self.init(h),
+            Branch::Sym { bd } => {
+                if dir >= 0 {
+                    let (l, dl) = self.lower(h);
+                    let b = (l + bd, dl);
+                    if h >= 0.0 {
+                        let bi = self.init(h);
+                        if b.0 > bi.0 {
+                            return bi;
+                        }
+                    }
+                    b
+                } else {
+                    let (u, du) = self.upper(h);
+                    let b = (u - bd, du);
+                    if h <= 0.0 {
+                        let bi = self.init(h);
+                        if b.0 < bi.0 {
+                            return bi;
+                        }
+                    }
+                    b
+                }
+            }
+            Branch::Latched { bd, scale, off, ho } => {
+                if dir >= 0 {
+                    if h >= ho {
+                        return self.init(h);
+                    }
+                    let (m, dm) = self.ubm(h);
+                    let a = (scale * m + off, scale * dm);
+                    let (u, du) = self.upper(h);
+                    let lim = (u - bd, du);
+                    if a.0 <= lim.0 { a } else { lim }
+                } else {
+                    if h <= ho {
+                        return self.init(h);
+                    }
+                    let (m, dm) = self.lbm(h);
+                    let a = (scale * m + off, scale * dm);
+                    let (l, dl) = self.lower(h);
+                    let lim = (l + bd, dl);
+                    if a.0 >= lim.0 { a } else { lim }
+                }
+            }
+        }
+    }
+
+    /// B and dB/dH at `h` given the committed history, plus the history
+    /// that results if this point is accepted.
+    pub fn eval(&self, st: &Hyst, h: f64) -> (f64, f64, Hyst) {
+        if h == st.h && st.dir != 0 {
+            let (_, d) = self.on_branch(st.branch, st.dir, h);
+            return (st.b, d, *st);
+        }
+        let dir: i8 = if h > st.h {
             1
-        } else if h < s.hlast {
+        } else if h < st.h {
             -1
         } else {
-            return s;
+            0
         };
-        if s.dir != 0 && dir != s.dir {
-            let (ht, bt) = (s.hlast, s.blast);
-            // a symmetric loop exists for |Bd| up to the half-width at H=0
-            // (Br); its branch may extend past the near tip (oracle)
-            let hw = c.halfw(0.0);
-            if dir > 0 {
-                let bd = bt - c.lower(ht);
-                if bd <= hw * (1.0 + 1e-9) {
-                    s.bd = bd;
-                    s.latched = false;
-                } else {
-                    s.bd_turn = c.upper(ht) - bt;
-                    s.ho = c.tip(s.bd_turn).max(ht);
-                    let (u0, u1) = (c.upper_bmag(ht), c.upper_bmag(s.ho));
-                    let target = c.binit(s.ho);
-                    s.scale = if (u1 - u0).abs() > 1e-300 {
-                        (target - bt) / (u1 - u0)
-                    } else {
-                        1.0
-                    };
-                    s.offset = bt - s.scale * u0;
-                    s.latched = true;
-                }
-            } else {
-                let bd = c.upper(ht) - bt;
-                if bd <= hw * (1.0 + 1e-9) {
-                    s.bd = bd;
-                    s.latched = false;
-                } else {
-                    s.bd_turn = bt - c.lower(ht);
-                    s.ho = (-c.tip(s.bd_turn)).min(ht);
-                    let (l0, l1) = (c.lower_bmag(ht), c.lower_bmag(s.ho));
-                    let target = c.binit(s.ho);
-                    s.scale = if (l1 - l0).abs() > 1e-300 {
-                        (target - bt) / (l1 - l0)
-                    } else {
-                        1.0
-                    };
-                    s.offset = bt - s.scale * l0;
-                    s.latched = true;
-                }
-            }
-            s.on_init = false;
-        }
-        s.dir = dir;
-        s
-    }
-
-    /// B on the current trajectory at `h` (no reversal); also returns
-    /// whether the trajectory has joined the initial magnetization curve.
-    fn b(&self, c: &Core, h: f64) -> (f64, bool) {
-        if self.on_init || self.dir == 0 {
-            return (c.binit(h), true);
-        }
-        if self.dir > 0 {
-            if self.latched {
-                if h < self.ho {
-                    let v = self.scale * c.upper_bmag(h) + self.offset;
-                    return (v.min(c.upper(h) - self.bd_turn), false);
-                }
-                return (c.binit(h), true);
-            }
-            // joins the initial magnetization curve at the far tip
-            if h > 0.0 && self.bd >= c.halfw(h) {
-                return (c.binit(h), true);
-            }
-            (c.lower(h) + self.bd, false)
+        let branch = if st.dir == 0 || dir == 0 || dir == st.dir {
+            st.branch
         } else {
-            if self.latched {
-                if h > self.ho {
-                    let v = self.scale * c.lower_bmag(h) + self.offset;
-                    return (v.max(c.lower(h) + self.bd_turn), false);
-                }
-                return (c.binit(h), true);
-            }
-            if h < 0.0 && self.bd >= c.halfw(h) {
-                return (c.binit(h), true);
-            }
-            (c.upper(h) - self.bd, false)
-        }
+            self.reverse(st.branch, dir, st.h, st.b)
+        };
+        let (b, db) = self.on_branch(branch, dir, h);
+        let nd = if dir == 0 { st.dir } else { dir };
+        (
+            b,
+            db,
+            Hyst {
+                h,
+                b,
+                dir: nd,
+                branch,
+            },
+        )
     }
+}
 
-    /// B and dB/dH at `h` from this (committed) state.
-    fn eval(&self, c: &Core, h: f64) -> (f64, f64, Mag) {
-        let s = self.advance(c, h);
-        let (b, init) = s.b(c, h);
-        let mut s2 = s;
-        if init {
-            s2.on_init = true;
+/// Core with geometry.
+#[derive(Debug, Clone, Copy)]
+pub struct Geometry {
+    pub core: Core,
+    pub area: f64,
+    pub lm: f64,
+    pub lg: f64,
+    pub turns: f64,
+}
+
+impl Geometry {
+    /// Solve `N I = H Lm + B(H) Lg/mu0` for H; returns (flux linkage,
+    /// d(flux)/dI, history if accepted).
+    pub fn flux(&self, st: &Hyst, i: f64) -> (f64, f64, Hyst) {
+        let ni = self.turns * i;
+        let g = self.lg / MU0;
+        let f = |h: f64| {
+            let (b, db, s) = self.core.eval(st, h);
+            (h * self.lm + b * g - ni, self.lm + db * g, b, db, s)
+        };
+        let finish = |b: f64, db: f64, s: Hyst| {
+            let dh_di = self.turns / (self.lm + g * db);
+            let na = self.turns * self.area;
+            (na * b, na * db * dh_di, s)
+        };
+        if g == 0.0 {
+            let (b, db, s) = self.core.eval(st, ni / self.lm);
+            return finish(b, db, s);
         }
-        // slope along the trajectory in the direction of motion
-        let dh = 1e-7 * (h.abs() + c.hc);
-        let sgn = if s.dir < 0 { -1.0 } else { 1.0 };
-        let (b2, _) = s.b(c, h + sgn * dh);
-        let db = ((b2 - b) / (sgn * dh)).max(MU0);
-        (b, db, s2)
+        // bracket around the last H (F is increasing in H)
+        let mut h0 = st.h;
+        let (f0, ..) = f(h0);
+        if f0 == 0.0 {
+            let (_, _, b, db, s) = f(h0);
+            return finish(b, db, s);
+        }
+        let mut step = (f0.abs() / self.lm).max(self.core.hc * 1e-6).max(1e-12);
+        let mut h1 = h0 - f0.signum() * step;
+        let mut n = 0;
+        while f(h1).0.signum() == f0.signum() && n < 200 {
+            h0 = h1;
+            step *= 2.0;
+            h1 = h0 - f0.signum() * step;
+            n += 1;
+        }
+        let (mut lo, mut hi) = if h0 < h1 { (h0, h1) } else { (h1, h0) };
+        let mut h = 0.5 * (lo + hi);
+        for _ in 0..200 {
+            let (fv, dfv, ..) = f(h);
+            if fv == 0.0 {
+                break;
+            }
+            if fv > 0.0 {
+                hi = h;
+            } else {
+                lo = h;
+            }
+            let mut hn = h - fv / dfv;
+            if !(hn > lo && hn < hi) {
+                hn = 0.5 * (lo + hi);
+            }
+            if (hn - h).abs() <= 1e-14 * h.abs().max(self.core.hc) || hi - lo <= 1e-15 * hi.abs() {
+                h = hn;
+                break;
+            }
+            h = hn;
+        }
+        let (_, _, b, db, s) = f(h);
+        finish(b, db, s)
     }
 }
 
@@ -252,129 +377,87 @@ struct ChanDev {
     name: String,
     a: usize,
     b: usize,
+    geo: Geometry,
+    rser: f64,
+    gpar: f64,
+    cpar: f64,
     br: usize,
     st: usize,
-    core: Core,
-    area: f64,
-    lm: f64,
-    lg: f64,
-    turns: f64,
-    rser: f64,
-    mag: Mag,
-    /// Tentative state at the last load.
-    next: Mag,
+    qpar: usize,
     hkcl: [usize; 4],
     hbb: usize,
-    /// dλ/di at the last load (AC).
-    dl: f64,
-}
-
-impl ChanDev {
-    /// Core field for the winding current `i` (gap: N·i = H·Lm + B·Lg/µ0).
-    /// Returns (H, B, dB/dH, dH/di, state).
-    fn solve(&self, i: f64) -> (f64, f64, f64, f64, Mag) {
-        let ni = self.turns * i;
-        if self.lg <= 0.0 {
-            let h = ni / self.lm;
-            let (b, db, s) = self.mag.eval(&self.core, h);
-            return (h, b, db, self.turns / self.lm, s);
-        }
-        let g = |h: f64| {
-            let (b, db, s) = self.mag.eval(&self.core, h);
-            (
-                h * self.lm + b * self.lg / MU0 - ni,
-                self.lm + db * self.lg / MU0,
-                b,
-                db,
-                s,
-            )
-        };
-        // the residual increases with H: bracket, then safeguarded Newton
-        let mut lo = self.mag.hlast;
-        let mut hi = self.mag.hlast;
-        let mut step = (ni.abs() / self.lm).max(self.core.hc).max(1e-9);
-        let (r0, ..) = g(lo);
-        if r0 > 0.0 {
-            loop {
-                lo -= step;
-                step *= 2.0;
-                if g(lo).0 <= 0.0 || step > 1e30 {
-                    break;
-                }
-            }
-        } else {
-            loop {
-                hi += step;
-                step *= 2.0;
-                if g(hi).0 >= 0.0 || step > 1e30 {
-                    break;
-                }
-            }
-        }
-        let mut h = 0.5 * (lo + hi);
-        for _ in 0..200 {
-            let (r, dr, ..) = g(h);
-            if r > 0.0 {
-                hi = h;
-            } else {
-                lo = h;
-            }
-            let mut hn = h - r / dr;
-            if !(hn > lo && hn < hi) {
-                hn = 0.5 * (lo + hi);
-            }
-            if (hn - h).abs() <= 1e-13 * (h.abs() + self.core.hc) {
-                h = hn;
-                break;
-            }
-            h = hn;
-        }
-        let (_, dr, b, db, s) = g(h);
-        (h, b, db, self.turns / dr, s)
-    }
+    hab: [usize; 4],
+    hyst: Hyst,
+    // linearization at the last load
+    flux: f64,
+    dflux: f64,
+    prev: Option<(f64, f64, f64)>,
+    /// Current and flux of the last accepted time point.
+    accepted: Option<(f64, f64)>,
 }
 
 #[derive(Debug, Default)]
 pub struct ChanGroup {
     devs: Vec<ChanDev>,
+    dc_mode: bool,
+}
+
+/// True if the element is a hysteretic-core inductor.
+pub fn is_chan(e: &Element) -> bool {
+    ["hc", "bs", "br"].iter().any(|k| e.params.contains_key(*k))
 }
 
 impl ChanGroup {
-    pub fn add(&mut self, e: &Element, thev_induc: bool) -> Result<(), SimError> {
-        let p = |k: &str| param(e, &[k]);
-        let need = |k: &str| {
-            p(k).ok_or_else(|| SimError::Setup(format!("{}: hysteretic core needs {k}=", e.name)))
+    pub fn add(&mut self, e: &Element) -> Result<(), SimError> {
+        let need = |k: &str, what: &str| -> Result<f64, SimError> {
+            match param(e, &[k]) {
+                Some(v) if v != 0.0 => Ok(v),
+                _ => Err(SimError::Setup(format!(
+                    "{}: Missing(or zero) {what} for non-linear inductor.",
+                    e.name
+                ))),
+            }
         };
-        let hc = need("hc")?;
-        let bs = need("bs")?;
-        let br = need("br")?;
-        if hc <= 0.0 || bs <= 0.0 || br <= 0.0 || br >= bs {
+        let hc = need("hc", "coercive force")?;
+        let bs = need("bs", "saturation flux density")?;
+        let br = need("br", "remnant flux density")?;
+        if !(hc > 0.0 && bs > 0.0 && br > 0.0 && br < bs) {
             return Err(SimError::Setup(format!(
-                "{}: need Hc > 0, Bs > 0 and 0 < Br < Bs",
+                "{}: hysteretic core needs Hc > 0 and 0 < Br < Bs",
                 e.name
             )));
         }
-        let lm = need("lm")?;
-        if lm <= 0.0 {
-            return Err(SimError::Setup(format!("{}: Lm must be positive", e.name)));
-        }
+        let area = need("a", "cross sectional area")?;
+        let lm = need("lm", "length of magnetic of core")?;
+        let turns = need("n", "number of turns")?;
+        let lg = param(e, &["lg"]).unwrap_or(0.0).max(0.0);
+        let rpar = param(e, &["rpar"]);
         self.devs.push(ChanDev {
             name: e.name.clone(),
             a: e.nodes[0] as usize,
             b: e.nodes[1] as usize,
+            geo: Geometry {
+                core: Core { hc, bs, br },
+                area,
+                lm,
+                lg,
+                turns,
+            },
+            // no default series resistance (oracle: V = dflux/dt exactly)
+            rser: param(e, &["rser"]).unwrap_or(0.0),
+            gpar: rpar.filter(|r| *r != 0.0).map(|r| 1.0 / r).unwrap_or(0.0),
+            cpar: param(e, &["cpar"]).unwrap_or(0.0),
             br: 0,
             st: 0,
-            core: Core::new(hc, bs, br),
-            area: need("a")?,
-            lm,
-            lg: p("lg").unwrap_or(0.0).max(0.0),
-            turns: p("n").unwrap_or(1.0),
-            rser: p("rser").unwrap_or(if thev_induc { 0.0 } else { 1e-3 }),
-            mag: Mag::virgin(),
-            next: Mag::virgin(),
+            qpar: 0,
             hkcl: [0; 4],
             hbb: 0,
-            dl: 0.0,
+            hab: [0; 4],
+            hyst: Hyst::default(),
+            flux: 0.0,
+            dflux: 0.0,
+            prev: None,
+            accepted: None,
         });
         Ok(())
     }
@@ -391,6 +474,9 @@ impl DeviceGroup for ChanGroup {
         for d in &mut self.devs {
             d.br = a.branch(format!("I({})", dev_display(&d.name)), Some(&d.name));
             d.st = a.states(2);
+            if d.cpar != 0.0 {
+                d.qpar = a.states(2);
+            }
         }
         Ok(())
     }
@@ -403,10 +489,12 @@ impl DeviceGroup for ChanGroup {
                 m.entry(d.br, d.b),
             ];
             d.hbb = m.entry(d.br, d.br);
+            d.hab = m.conductance(d.a, d.b);
         }
         Ok(())
     }
     fn load(&mut self, c: &mut LoadCtx) {
+        self.dc_mode = !c.is_tran();
         for d in &mut self.devs {
             c.add(d.hkcl[0], 1.0);
             c.add(d.hkcl[1], -1.0);
@@ -414,55 +502,56 @@ impl DeviceGroup for ChanGroup {
             c.add(d.hkcl[3], -1.0);
             c.add(d.hbb, -d.rser);
             let i = c.x[d.br];
-            if !c.is_tran() {
-                // the operating point magnetizes the virgin core
-                d.mag = Mag::virgin();
+            let (mut flux, dflux, _) = d.geo.flux(&d.hyst, i);
+            // an unchanged current (to round-off) keeps the accepted flux
+            // exactly (the branch formulas of the new hysteresis state can
+            // differ from it by round-off, which trap turns into a ringing V)
+            if let Some((ia, fa)) = d.accepted
+                && (ia - i).abs() <= 1e-13 * i.abs()
+            {
+                flux = fa;
             }
-            let (h, b, db, dhdi, s) = d.solve(i);
-            d.next = s;
-            if !c.is_tran() {
-                d.mag = s;
-                d.mag.hlast = h;
-                d.mag.blast = b;
-            }
-            let nab = d.turns * d.area;
-            d.dl = nab * db * dhdi;
-            c.st.s[0][d.st] = nab * b;
+            d.flux = flux;
+            d.dflux = dflux;
+            let miss = match d.prev {
+                Some((f0, g0, i0)) => (f0 + g0 * (i - i0) - flux).abs(),
+                None => 0.0,
+            };
+            d.prev = Some((flux, dflux, i));
+            c.st.s[0][d.st] = flux;
             let ag0 = c.integrate(d.st);
+            if d.gpar != 0.0 {
+                c.stamp_g(&d.hab, d.gpar);
+            }
+            if d.cpar != 0.0 {
+                let vab = c.x[d.a] - c.x[d.b];
+                c.st.s[0][d.qpar] = d.cpar * vab;
+                let a0 = c.integrate(d.qpar);
+                if a0 != 0.0 {
+                    let geq = a0 * d.cpar;
+                    let ceq = c.st.s[0][d.qpar + 1] - geq * vab;
+                    c.stamp_g(&d.hab, geq);
+                    c.stamp_i(d.a, d.b, ceq);
+                }
+            }
             if ag0 == 0.0 {
                 continue; // short at DC (plus Rser)
             }
-            // V(a,b) - Rser*i - dλ/dt = 0, dλ/dt linearized in i
             let v = c.st.s[0][d.st + 1];
-            let r = ag0 * d.dl;
+            if ag0 * miss > c.p.reltol * v.abs() + c.p.vntol {
+                c.noncon += 1;
+            }
+            let r = ag0 * dflux;
             c.add(d.hbb, -r);
             c.rhs[d.br] += v - r * i;
         }
     }
     fn accept(&mut self, x: &[f64], _st: &States, _time: f64) {
         for d in &mut self.devs {
-            let (h, b, _, _, s) = d.solve(x[d.br]);
-            let mut s = s;
-            if h != s.hlast {
-                s.hlast = h;
-                s.blast = b;
-            }
-            d.mag = s;
+            let (_, _, s) = d.geo.flux(&d.hyst, x[d.br]);
+            d.accepted = Some((x[d.br], d.flux));
+            d.hyst = s;
         }
-    }
-    fn init_uic(&mut self, x: &[f64], st: &mut States) {
-        for d in &mut self.devs {
-            d.mag = Mag::virgin();
-            let (_, b, ..) = d.solve(x[d.br]);
-            st.s[0][d.st] = d.turns * d.area * b;
-            st.s[0][d.st + 1] = 0.0;
-        }
-    }
-    fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
-        self.devs
-            .iter()
-            .map(|d| c.charge_step(d.st))
-            .fold(f64::INFINITY, f64::min)
     }
     fn load_ac(&mut self, c: &mut AcCtx) {
         for d in &self.devs {
@@ -470,8 +559,31 @@ impl DeviceGroup for ChanGroup {
             c.add_re(d.hkcl[1], -1.0);
             c.add_re(d.hkcl[2], 1.0);
             c.add_re(d.hkcl[3], -1.0);
-            c.add(d.hbb, Complex64::new(-d.rser, -c.omega * d.dl));
+            c.add(d.hbb, -Complex64::new(d.rser, c.omega * d.dflux));
+            if d.gpar != 0.0 {
+                c.stamp_g(&d.hab, d.gpar);
+            }
+            if d.cpar != 0.0 {
+                c.stamp_c(&d.hab, d.cpar);
+            }
         }
+    }
+    fn init_uic(&mut self, x: &[f64], st: &mut States) {
+        for d in &mut self.devs {
+            let (f, _, _) = d.geo.flux(&d.hyst, x[d.br]);
+            st.s[0][d.st] = f;
+            st.s[0][d.st + 1] = 0.0;
+        }
+    }
+    fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
+        let mut dt = f64::INFINITY;
+        for d in &self.devs {
+            dt = dt.min(c.charge_step(d.st));
+            if d.cpar != 0.0 {
+                dt = dt.min(c.charge_step(d.qpar));
+            }
+        }
+        dt
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {
         for d in &self.devs {
@@ -479,7 +591,6 @@ impl DeviceGroup for ChanGroup {
                 name: format!("I({})", dev_display(&d.name)),
                 kind: VarKind::DeviceCurrent,
             });
-            // LTspice saves the flux linkage N·A·B of a hysteretic core
             out.push(OutVar {
                 name: format!("{}:flux", dev_display(&d.name)),
                 kind: VarKind::Voltage,
@@ -488,14 +599,21 @@ impl DeviceGroup for ChanGroup {
     }
     fn eval_outputs(&self, x: &[f64], st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
-            out.push(x[d.br]);
-            out.push(st.s[0][d.st]);
+            let mut i = x[d.br] + d.gpar * (x[d.a] - x[d.b]);
+            if d.cpar != 0.0 {
+                i += st.s[0][d.qpar + 1];
+            }
+            out.push(i);
+            // LTspice reports the flux of a nonlinear inductor as 0 at the
+            // operating point (and the t = 0 point of a transient)
+            out.push(if self.dc_mode { 0.0 } else { st.s[0][d.st] });
         }
     }
-    fn eval_outputs_ac(&self, x: &[Complex64], _omega: f64, out: &mut Vec<Complex64>) {
+    fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {
+        let j = Complex64::new(0.0, omega);
         for d in &self.devs {
-            out.push(x[d.br]);
-            out.push(x[d.br] * d.dl);
+            out.push(x[d.br] + (x[d.a] - x[d.b]) * (j * d.cpar + d.gpar));
+            out.push(x[d.br] * d.dflux);
         }
     }
 }
@@ -504,51 +622,79 @@ impl DeviceGroup for ChanGroup {
 mod tests {
     use super::*;
 
-    #[test]
-    fn major_loop_and_minor_loops_match_oracle() {
-        let c = Core::new(16.0, 0.44, 0.10);
-        let mut m = Mag::virgin();
-        let go = |m: &mut Mag, h: f64| {
-            let (b, _, s) = m.eval(&c, h);
-            *m = s;
-            m.hlast = h;
-            m.blast = b;
-            b
-        };
-        // virgin rise to 101.01 follows Binit, then down: Upper - halfwidth
-        let mut b = 0.0;
-        for k in 1..=100 {
-            b = go(&mut m, 101.0101 * k as f64 / 100.0);
-        }
-        assert!((b - c.binit(101.0101)).abs() < 1e-12);
-        let mut h = 101.0101;
-        while h > 20.2 {
-            h -= 1.0;
-            b = go(&mut m, h);
-        }
-        // oracle: B - Upper(H) = -0.016013 on this branch
-        assert!(
-            (b - c.upper(h) + 0.016013).abs() < 2e-4,
-            "{}",
-            b - c.upper(h)
-        );
-        // down to -10.1 and back up: the affine (latched) branch
-        let mut m2 = m;
-        let mut hh = h;
-        while hh > -10.10101 {
-            hh = (hh - 1.0).max(-10.10101);
-            go(&mut m2, hh);
-        }
-        let b9 = {
-            let mut m3 = m2;
-            let mut x = hh;
-            let mut bb = 0.0;
-            while x < 28.9091 {
-                x = (x + 0.5).min(28.9091);
-                bb = go(&mut m3, x);
+    const CORE: Core = Core {
+        hc: 16.0,
+        bs: 0.44,
+        br: 0.10,
+    };
+
+    fn walk(path: &[f64], steps: usize) -> Vec<(f64, f64)> {
+        let mut st = Hyst::default();
+        let mut out = Vec::new();
+        let mut h0 = 0.0;
+        for &h1 in path {
+            for k in 1..=steps {
+                let h = h0 + (h1 - h0) * k as f64 / steps as f64;
+                let (b, _, s) = CORE.eval(&st, h);
+                st = s;
+                out.push((h, b));
             }
-            bb
+            h0 = h1;
+        }
+        out
+    }
+
+    fn at(v: &[(f64, f64)], from: usize, h: f64) -> f64 {
+        v[from..]
+            .iter()
+            .find(|p| (p.0 - h).abs() < 1e-9)
+            .map(|p| p.1)
+            .unwrap()
+    }
+
+    #[test]
+    fn major_loop_points() {
+        // Upper(0) = Br, Lower(Hc) = mu0 Hc, Binit(0) = 0
+        assert!((CORE.upper(0.0).0 - 0.1).abs() < 1e-15);
+        assert!((CORE.lower(16.0).0 - MU0 * 16.0).abs() < 1e-15);
+        assert_eq!(CORE.init(0.0).0, 0.0);
+    }
+
+    // Values read from LTspice 26.1.1 (scratch circuit `c2`, gapless core
+    // with A = N = Lm = 1 so flux = B and I = H).
+    #[test]
+    fn virgin_and_symmetric_loop() {
+        let v = walk(&[100.0, -100.0], 1000);
+        // virgin curve
+        assert!((at(&v, 0, 55.8) - CORE.init(55.8).0).abs() < 1e-12);
+        // falling from the tip at 100: Upper - Bd, Bd = 0.016239
+        let b = at(&v, 1000, -10.6);
+        assert!((b - 0.023480).abs() < 2e-6, "{b}");
+    }
+
+    #[test]
+    fn asymmetric_rising_branch() {
+        let v = walk(&[100.0, -100.0, 100.0, 0.0, -5.0, 30.0], 7000);
+        let n = 7000 * 5;
+        // oracle: H=10.715 -> B=0.113474, H=19.115 -> B=0.146847
+        let b = at(&v, n, 10.715);
+        assert!((b - 0.113474).abs() < 1e-5, "{b}");
+        let b = at(&v, n, 19.115);
+        assert!((b - 0.146847).abs() < 1e-5, "{b}");
+    }
+
+    #[test]
+    fn gap_solution_matches_virgin_curve() {
+        let g = Geometry {
+            core: CORE,
+            area: 0.0000251,
+            lm: 0.0198,
+            lg: 0.0006858,
+            turns: 1000.0,
         };
-        assert!((b9 - 0.172095).abs() < 3e-3, "{b9}");
+        let (f, df, _) = g.flux(&Hyst::default(), 0.05053088882344852);
+        // oracle (gapped sine, first quarter): 2.3077308394394342e-3
+        assert!((f - 2.3077308394394342e-3).abs() < 1e-12, "{f}");
+        assert!(df > 0.0);
     }
 }

@@ -70,6 +70,7 @@ pub(crate) fn model_types(letter: char) -> &'static [&'static str] {
         'w' => &["csw", "iswitch"],
         'o' => &["ltra"],
         'u' => &["urc"],
+        'y' => &["txl"],
         'r' => &["res", "r"],
         'c' => &["cap", "c"],
         'l' => &["ind", "l", "core"],

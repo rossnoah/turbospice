@@ -580,3 +580,153 @@ Oracle runs (2026-10-07); circuits in `conformance/circuits/vbic/`. tspice ports
 - `.tran 0 10m step` or `.tran 0 10m steady` on a circuit without an SMPS macromodel stops with
   `Don't know how to detect this circuit's steady state.` We have no steady-state detector, so
   both modifiers always give this error.
+## Hysteretic core inductor (Chan model; elements.md §12.5, models.md §11.1)
+
+Oracle runs (transmission-lines/magnetics agent). Circuits: `conformance/circuits/magnetics/`
+(`chan_loops`, `chan_reversals`: gapless core with `A=1 N=1 Lm=1`, so `L1:flux` = B and `I(L1)` = H,
+driven by a PWL current through many reversals; `chan_gapped`: voltage-driven, gapped core).
+
+- **Required parameters:** `A`, `Lm` and `N` must be given and non-zero ("Missing(or zero) cross
+  sectional area / length of magnetic of core / number of turns for non-linear inductor."). `Lg`
+  defaults to 0. No default series resistance (V = dflux/dt exactly). `Rser`/`Rpar` work; `I(L)`
+  includes the Rpar current like a linear inductor.
+- **Output:** `L1:flux` is the flux linkage `N·A·B`.
+- **Major loop:** exactly `Upper(H) = Bs(H+Hc)/(|H+Hc| + Hc(Bs/Br-1)) + mu0·H` (falling branch),
+  `Lower(H)` with `H-Hc` (rising branch); the virgin curve is `Binit = (Upper+Lower)/2`, in both
+  directions from H = 0.
+- **Gap:** `N·I = H·Lm + B·Lg/mu0`, solved for H (matches to 1e-15).
+- **Symmetric minor loops:** after a reversal at (Hr, Bt) the branch is the major branch translated
+  vertically: rising `Lower(H) + Bd`, `Bd = Bt - Lower(Hr)`; falling `Upper(H) - Bd`,
+  `Bd = Upper(Hr) - Bt`. This applies whenever `Bd <= Br` (a symmetric loop with that offset exists);
+  its tips lie on `Binit`, and past a tip (H >= 0 rising, H <= 0 falling) the trajectory follows
+  `Binit`.
+- **Asymmetric reversals** (`Bd > Br`): the new branch is `scale·basis(H) + offset`, basis
+  `H < 0 ? Lower(H) + Br : Binit(H)` (rising) or `H > 0 ? Upper(H) - Br : Binit(H)` (falling),
+  with scale/offset making it pass through the turning point and through the tip `Ho` of the loop
+  the trajectory came from (`(Upper(Ho)-Lower(Ho))/2 = Bd_old`, on `Binit`). It is bounded by that
+  loop's branch (`min(·, Upper(H) - Bd_old)` rising, `max(·, Lower(H) + Bd_old)` falling) and
+  follows `Binit` beyond `Ho`. This is the construction of US patent 7,502,723 (Table 1); with it
+  tspice reproduces `chan_reversals` to 1e-10.
+- **Flux output at the operating point:** `L1:flux` of a hysteretic-core or `Flux=` inductor is
+  reported as 0 in `.op` and at t = 0 of a transient, even with DC current (a linear inductor
+  reports `L·I`). From the first time step on it is the real flux (`magnetics/adv_nl_flux_op`).
+- **`Flux=` inductors have no default Rser** (5 mA DC through `Flux=1m*tanh(x/10m)` gives exactly
+  0 V; a linear inductor gives 5 µV).
+- `K` with a hysteretic (or `Flux=`) inductor is an error: "Mutual inductance statements aren't
+  supported between non-linear inductors: L1."
+- `K` accepts the InstName of a schematic inductor netlisted as `L§T1a` (`K1 T1a T1b 1`,
+  examples/Educational/Electrometer).
+
+## Switches (models.md §8)
+
+Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_epsilon_dc`,
+`sw_vser_dc`: `.dc` sweeps of the switch voltage with the control fixed; `sw_sense_bsrc`,
+`sw_lser`, `sw_ilimit_settle`, `sw_level2_tran`).
+
+- **gmin:** every S switch has gmin (1e-12) in parallel; for level 1 it acts on `V + Vser`. W has none.
+- **CSW** only knows `It`, `Ih`, `Ron`, `Roff`; `Ilimit`, `Vser`, `level`, `epsilon` give "Ignoring
+  unknown model parameter". `oneway` on a level-1 SW is a syntax error.
+- **Level 1 Ilimit is a hard clamp** of `g·(V+Vser)` at ±Ilimit (DC sweep exact, no tanh).
+  In a transient the clamp lags: once limited, LTspice's current settles as
+  `e[n+1] = e[n] - e[n-1]/2` (R load with `Ilimit·R/V = 1`) or `0.3(2e[n] - e[n-1])`
+  (`Ilimit·R/V = 3/7`), i.e. `I = Ilimit·V/V_pred`, `V_pred` the linear extrapolation of the switch
+  voltage from the two previous time points. tspice uses this when the two previous points were
+  limited and the exact clamp otherwise (the entry overshoot, 0.16 %, is not reproduced).
+- **Level 1 Vser:** `I = g·(V + Vser)`. Hard and hysteretic switches conduct both ways. A smooth
+  switch (`Vh < 0`) with `Vser != 0` is one-way: it conducts with g only when
+  `(V + Vser)·Vser < 0` and has Roff otherwise. `epsilon` has no effect on level 1.
+- **Level 2:** bidirectional `Ilimit·tanh(g·V/Ilimit)` (default Ilimit 10 A) unless `oneway` or
+  `Vser != 0` (`Vser=0` stays bidirectional). One-way: only n2 -> n1 conduction, for
+  `d = -(V + Vser) > 0`; otherwise only gmin. With `epsilon`, `F(d) = Ilimit·tanh(k(d - eps + z))`
+  for `d >= eps` and `a·d²` below, with `k = g/Ilimit`, `z = asinh(k·eps)/(2k)`,
+  `a = Ilimit·tanh(k·z)/eps²` (continuous in value and slope; matches to 1e-11). Level 2 with
+  Ilimit shows no settling lag in a transient.
+- **Lser** behaves as an inductor in series with a level-1 switch. Level-2 switches ignore it
+  (identical waveforms with and without `Lser=1u`, `switches/adv_sw_lser_l2`); W reports it as an
+  unknown model parameter.
+- **`I(S)` in a B-source** is the reported value (n2 -> n1 for S, n1 -> n2 for W).
+- **`on` / `off` instance flags** (S and W): the initial state of a hysteretic switch for the
+  operating point; the default is off. With the control inside the hysteresis band the state
+  persists into the transient (`switches/sw_init`: `S1 ... on` conducts from t = 0 with
+  `V(c) = 0.5` in a `Vt=0.5 Vh=0.2` band; `off` and no flag stay off; same for W).
+- **Event location timing (not fully reproduced):** for hysteretic switches LTspice lands just
+  before the trip point and crosses with a step that is not always 1 ns (`sim/switch_hyst`:
+  1.73e-8 at the 1.4 V trip, then 16x); for a slow ramp it sometimes steps straight past the
+  trip without landing first (control 0.70007 V after a 4.56 ns step for a 0.7 V trip). tspice
+  always lands on the estimated crossing and crosses with a 1 ns step (LTspice uses 1 ns
+  also with dTmax = 0.2 µs and 0.5 µs; tspice shortens it only for dTmax below 100 ns), so
+  edges can be offset by up to one crossing step (known-diff `sim2/sw_ilimit`,
+  `switches/adv_csw_hyst`).
+- **Step control through a smooth transition (not reproduced):** with a level-2 switch driven
+  by a 10 ns edge, LTspice takes steps of 0.32, 0.64, 0.16, 0.32, 0.64, 1.28 ns through the
+  transition (cut, then doubled) where tspice doubles straight through (2.56 -> 5.12 -> 10 ns);
+  levels match once the edge is resolved (`switches/adv_sw_lser_l2` uses 1 µs edges).
+
+## Transmission lines (elements.md §14, §18, §19; models.md §9, §10)
+
+Oracle runs; circuits in `conformance/circuits/tline/`, `ltra/`, `urc/`.
+
+- **T (lossless):** the delayed port values are interpolated quadratically through the
+  bracketing pair of history points and the point before them (`tline/tline_reflect`: the first
+  samples of a delayed ramp match to 1e-9 only with this choice; linear interpolation gives
+  7.41e-5 instead of 6.59e-5). With it `sim2/tline` and `tline_inverter` match to 1e-11.
+  LTspice puts no breakpoint at `t + Td` for delayed corners.
+- **T delayed-value refresh:** LTspice recomputes the delayed values for a new trial time only
+  when the delayed time `t - Td` lies in a different history interval (between consecutive
+  stored points) than the delayed time of the last accepted point. Otherwise it keeps the values
+  it computed last, including those of a rejected trial at a later time. Accepted points
+  therefore often repeat the previous point's delayed contribution exactly (`tline/tline_ic`:
+  `V(a)` = -0.2546 at both 10.0336 ns and 10.0450 ns). With this rule `tline_freq`, `tline_ic` and
+  `tline_reflect` match (1e-10, 3e-7 and 1.2e-3 nrms; the remaining `tline_reflect` difference
+  is one step choice at the first delayed corner of T3).
+- **T `F=` / `NL=`:** `Td = NL/F`, NL defaults to 0.25 (`tline/tline_freq`).
+- **T `IC=v1,i1,v2,i2`:** used only with `.tran ... uic`; before `t = Td` the delayed port
+  values are the IC values (`V1 - Z0 I1 = v2 + Z0 i2`, `V2 - Z0 I2 = v1 + Z0 i1`). Without uic
+  they are ignored (all-zero response). `tline/tline_ic`.
+- **T without `Td` and `F`** (also with `NL` alone) is accepted: a zero-delay line. With resistive
+  terminations it settles like a wire, but during edges LTspice's delayed values lag (`V(b)` of a
+  matched line starts 0.26 ns after `V(a)`); tspice simulates it as a wire (known-diff
+  `tline/adv_tline_zero`). Missing `Z0` is an error: "T1: transmission line Z0 must be given".
+- **K coefficient outside [-1, 1]** is accepted silently and clamped: `K1 L1 L2 1.5` gives the
+  same waveforms as `K1 L1 L2 1` (`magnetics/adv_k_clamp`, also -2 -> -1). tspice warns.
+- **URC without `L=`**: "URC instance U1: Length must be positive definite."
+- **LTRA without `len`** runs in LTspice with meaningless results; tspice reports an error.
+- **T with four distinct nodes** and a DC path through the line: one mode, as for the grounded
+  line (`tline/tline_floating`).
+- **O (LTRA):** only the SPICE3 cases are accepted: RLC, RC, LC and RG; any other G != 0 gives
+  "Nonzero G (except RG) line not supported yet". LTspice logs "using linear interpolation
+  because trytocompact option specified" (history compaction is on by default) and notes
+  missing L/R/C as "assumed zero". RLC and LC transients match an exact piecewise-linear
+  convolution with the analytic impulse responses to 1e-5 (`ltra_rlc`, `ltra_rlc_lossy`); AC
+  matches the chain matrix exactly. **RC transients diverge in LTspice** (values grow to 1e294,
+  also with `trytocompact=0`) and **RG in `.ac` fails** with "Matrix is singular"; RG transient
+  and DC work (algebraic line). Output currents `Ia..Id(O1)` as for T.
+- **Y (KSPICE TXL)** lines are accepted (`Y1 a 0 b 0 m`, `.model m txl R= L= G= C= length=`);
+  no device currents are saved. LTspice's TXL is an approximate algorithm: the same line as
+  O/LTRA differs from Y by ~4% after the first reflection. tspice simulates Y with the exact
+  LTRA solver (known-diff `ltra/txl_rlc`).
+- **U (URC):** the SPICE3 expansion. Model defaults are K = 1.5 (not 2.0 as in the help
+  table), Fmax = 1G, Rperl = 1k, Cperl = 1p. The lump count is
+  `max(3, int(ln(2 pi Fmax R C ((K-1)/K)^2)/ln K))`, 3 when `2 pi Fmax R C < 35`; `N=` overrides
+  it. LTspice saves the parts as `I(U1#rlo1)`, `I(U1#rhi1)`, `I(U1#clo1)`, `I(U1#chi1)`
+  (`rlo`: n1 side, `rhi`: n2 side, `clo`/`chi` to Ncom, no `chi` in the middle lump). tspice
+  matches `urc_ac`/`urc_tran` to 1e-13.
+- **Subcircuit pin currents and U:** LTspice leaves URC lines out of `Ix(x1:pin)`. A pin that
+  reaches only a U element has no `Ix` vector, and a pin that also reaches a resistor reports
+  only the resistor's current (`.op`, `X4 in o4 UR2` with `U1 a b 0` and `Ra a 0 1k` inside:
+  `Ix(x4:a)` = 1.000e-3 A while the pin carries 1.091e-3 A). tspice reports the full pin current
+  (intentional difference; `subckt/adv_lines_sub` compares only the common vectors).
+- **U with `Isperl != 0`:** the capacitors are replaced by junction diodes `U1#dlo<i>`/`U1#dhi<i>`
+  (same positions as `clo`/`chi`), anode on the line node, cathode on Ncom (a line above Ncom
+  is forward biased). Each is a standard diode with area `K^(i-1)` and model `IS = s·Isperl·L`,
+  `CJO = c1 = s·Cperl·L`, `RS = N·Rsperl·L` (N = lump count), `s = (K-1)/(K^(N-1)(K+1)-2)`,
+  other parameters default (VJ = 1, M = 0.5). Fitted from `.op` runs with K = 1.5/N = 4,
+  K = 2/N = 3 and K = 3/N = 6 (RS factor 4, 3, 6 = N); `urc/urc_isperl_ac` matches to 1e-10 and
+  `urc/urc_isperl` (transient, reverse- and forward-biased lines) to 1e-3 nrms.
+
+## Time step: no limit from SINE/SFFM sources
+
+Oracle runs (2026-10-07). `V1 in 0 SINE(0 1 5k)`, `R1 in a 1`, `L1 a 0 100u`, `.tran 0 20m`: the
+largest step is Tstop/1024 = 19.5 µs (ten points per period); an SFFM with 6.5 kHz content steps up
+to 11.5 µs. LTspice does not cap the step at a fraction of the source period; the steps come from
+the LTE alone. tspice-sim no longer caps it at period/50.

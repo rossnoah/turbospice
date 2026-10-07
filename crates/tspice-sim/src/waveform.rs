@@ -417,25 +417,6 @@ impl Waveform {
             _ => f64::INFINITY,
         }
     }
-
-    /// Upper bound on the time step this waveform needs for accuracy
-    /// (curved waveforms are sampled at least ~50 times per period).
-    pub fn max_step_hint(&self) -> f64 {
-        match *self {
-            Waveform::Sin { freq, .. } if freq > 0.0 => 1.0 / (freq * 50.0),
-            Waveform::Sffm {
-                fcar, fsig, mdi, ..
-            } => {
-                let fmax = fcar + (mdi.abs() + 1.0) * fsig;
-                if fmax > 0.0 {
-                    1.0 / (fmax * 50.0)
-                } else {
-                    f64::INFINITY
-                }
-            }
-            _ => f64::INFINITY,
-        }
-    }
 }
 
 fn wave_value(dt: f64, samples: &[f64], t: f64) -> f64 {

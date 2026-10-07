@@ -303,13 +303,15 @@ impl DeviceGroup for NlCapGroup {
 #[derive(Debug, Default)]
 pub struct NlIndGroup {
     devs: Vec<NlDev>,
+    dc_mode: bool,
 }
 
 impl NlIndGroup {
-    pub fn add(&mut self, e: &Element, thev_induc: bool) -> Result<(), SimError> {
+    pub fn add(&mut self, e: &Element) -> Result<(), SimError> {
         let mut d = new_dev(e, "flux")?;
-        // LTspice's default 1 mOhm series resistance (oracle OQ-A9)
-        d.rser = param(e, &["rser"]).unwrap_or(if thev_induc { 0.0 } else { 1e-3 });
+        // no default series resistance, unlike a linear inductor (oracle:
+        // 5 mA DC through `Flux=1m*tanh(x/10m)` gives exactly 0 V)
+        d.rser = param(e, &["rser"]).unwrap_or(0.0);
         self.devs.push(d);
         Ok(())
     }
@@ -353,6 +355,7 @@ impl DeviceGroup for NlIndGroup {
         Ok(())
     }
     fn load(&mut self, c: &mut LoadCtx) {
+        self.dc_mode = !c.is_tran();
         let env = EvalEnv {
             time: c.time,
             temp: c.p.temp,
@@ -430,7 +433,9 @@ impl DeviceGroup for NlIndGroup {
     fn eval_outputs(&self, x: &[f64], st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             out.push(x[d.br]);
-            out.push(st.s[0][d.st]);
+            // reported as 0 at the operating point (oracle, as for the
+            // hysteretic core)
+            out.push(if self.dc_mode { 0.0 } else { st.s[0][d.st] });
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], _omega: f64, out: &mut Vec<Complex64>) {

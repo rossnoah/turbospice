@@ -1,0 +1,14 @@
+* URC with Isperl/Rsperl: junction-diode capacitances (reverse and forward biased)
+V1 in 0 DC 0 AC 1 PULSE(0 2 0 10n 10n 1u 2u)
+Vb sub 0 5
+R1 in a 100
+U1 a b sub URCM L=1m
+R2 b 0 1Meg
+R3 in c 100
+U2 c d 0 URCN L=2m N=5
+R4 d 0 10k
+.model URCM URC(Rperl=10Meg Cperl=1n Isperl=1e-9 Rsperl=10)
+.model URCN URC(K=2 Rperl=10Meg Cperl=1n Isperl=1e-9 Rsperl=1Meg)
+.tran 0 4u
+.options numdgt=16 plotwinsize=0
+.end
