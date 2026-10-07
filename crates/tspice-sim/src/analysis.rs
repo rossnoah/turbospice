@@ -263,33 +263,31 @@ fn tran(
     eng.ichold.ic_active = false;
     eng.states.fill_history();
 
-    let plan = OutPlan::new(eng, &ckt.saves);
+    let plan_out = OutPlan::new(eng, &ckt.saves);
     let mut vars = vec![Variable {
         name: "time".into(),
         kind: VarKind::Time,
     }];
-    vars.extend(plan.vars.iter().cloned());
+    vars.extend(plan_out.vars.iter().cloned());
     let mut col = RealCollector::new(vars.len());
     let mut vals = Vec::new();
     if spec.tstart <= 0.0 {
         if spec.uic {
             vals.clear();
-            vals.resize(plan.vars.len(), 0.0);
+            vals.resize(plan_out.vars.len(), 0.0);
         } else {
-            plan.values(eng, &mut vals);
+            plan_out.values(eng, &mut vals);
         }
         col.push(Some(0.0), &vals);
     }
 
+    // Maximum step: dTmax / `.options maxstep`, else Tstop/1024 (oracle
+    // OQ-A6, also when Tstep is given).
     let mut hmax = spec
         .tmaxstep
         .or(eng.opts.maxstep)
         .filter(|v| *v > 0.0)
         .unwrap_or(tstop / 1024.0);
-    hmax = hmax.min(tstop / 1024.0f64.max(1.0)).max(0.0);
-    if let Some(m) = spec.tmaxstep.or(eng.opts.maxstep).filter(|v| *v > 0.0) {
-        hmax = m;
-    }
     for g in &eng.groups {
         let (_, ms) = g.time_hints();
         hmax = hmax.min(ms);
@@ -298,14 +296,37 @@ fn tran(
     let hmin_event = (hmax * 1e-4).max(hmin);
     let method = eng.method;
     let maxord = 2usize;
+    // Time-step control follows SPICE3 (Nagel 1975; Quarles 1989) as
+    // observed on LTspice (oracle; re/docs/spec/answers.md, "Transient time
+    // points"):
+    // * the first step is hmax*1e-5 and is repeated once (the first point is
+    //   accepted without LTE check), both with backward Euler;
+    // * after an accepted point the next step is min(2h, h_LTE), h_LTE being
+    //   the divided-difference truncation-error estimate; a trial whose
+    //   estimate is below 0.9h is rejected and retried with h_LTE;
+    // * hard breakpoints (PWL corners, Tstart) restart with backward Euler
+    //   and a step of 0.1*min(interrupted step, distance to the next one);
+    // * PULSE corners are only landed on: the interrupted step resumes, i.e.
+    //   the growth limit after the corner is max(2h, rest of that step).
     let mut t = 0.0f64;
     let mut h = hmax * 1e-5;
     let mut hist = [h, h, h, h];
     let mut order = 1usize;
+    let mut first = true;
     let mut xprev = eng.x.clone();
     let mut nsteps = 0u64;
     let mut rejected = 0u64;
-    let mut next_bp = eng.next_breakpoint(0.0);
+    let tstart_bp = if spec.tstart > 0.0 && spec.tstart < tstop {
+        spec.tstart
+    } else {
+        f64::INFINITY
+    };
+    let next_hard = |eng: &Engine, t: f64| -> f64 {
+        let b = eng.next_breakpoint(t);
+        if tstart_bp > t + hmin { b.min(tstart_bp) } else { b }
+    };
+    let mut next_bp = next_hard(eng, 0.0);
+    let mut next_cn = eng.next_corner(0.0);
     let itl4 = eng.opts.itl4.max(10);
     let mut fails_in_row = 0u32;
     let debug = std::env::var_os("TSPICE_DEBUG_TRAN").is_some();
@@ -313,18 +334,16 @@ fn tran(
         if opts.cancelled() {
             return Err(SimError::Cancelled);
         }
-        // step selection
-        let mut hstep = h.min(hmax).min(tstop - t);
+        // `h` is the planned step, not yet capped by hmax
+        let plan = h;
+        let mut hstep = plan.min(hmax);
         let mut hit_bp = false;
-        if next_bp.is_finite() && t + hstep >= next_bp - hmin {
-            hstep = next_bp - t;
-            hit_bp = true;
-        } else if next_bp.is_finite() && t + 2.0 * hstep > next_bp {
-            // avoid leaving a sliver before the breakpoint
-            hstep = 0.5 * (next_bp - t);
-        }
-        if t + hstep > tstop * (1.0 - 1e-12) {
-            hstep = tstop - t;
+        let mut hit_corner = false;
+        let stop = next_bp.min(next_cn).min(tstop);
+        if t + hstep >= stop - hmin {
+            hstep = stop - t;
+            hit_bp = (stop - next_bp).abs() <= hmin;
+            hit_corner = !hit_bp && (stop - next_cn).abs() <= hmin;
         }
         let hs = [hstep, hist[0], hist[1], hist[2]];
         let integ = Integ::new(method, order, hs);
@@ -337,49 +356,55 @@ fn tran(
             use_ic: false,
             init_junction: false,
         };
-        match eng.newton(&ctl) {
-            Ok(_) => {}
-            Err(e) => {
-                if debug {
-                    eprintln!("tran: newton fail {e:?} t={t:e} h={hstep:e}");
-                }
-                eng.states.restore();
-                eng.x.copy_from_slice(&xprev);
-                if let NewtonFail::Singular(i) = e
-                    && hstep <= hmin * 10.0
-                {
-                    return Err(SimError::Singular {
-                        node: eng.singular_name(i),
-                    });
-                }
-                fails_in_row += 1;
-                h = hstep / 8.0;
-                order = 1;
-                rejected += 1;
-                if h < hmin || fails_in_row > 60 {
-                    return Err(SimError::TimestepTooSmall { time: t });
-                }
-                continue;
+        if let Err(e) = eng.newton(&ctl) {
+            if debug {
+                eprintln!("tran: newton fail {e:?} t={t:e} h={hstep:e}");
             }
+            eng.states.restore();
+            eng.x.copy_from_slice(&xprev);
+            if let NewtonFail::Singular(i) = e
+                && hstep <= hmin * 10.0
+            {
+                return Err(SimError::Singular {
+                    node: eng.singular_name(i),
+                });
+            }
+            fails_in_row += 1;
+            h = hstep / 8.0;
+            order = 1;
+            rejected += 1;
+            if h < hmin || fails_in_row > 60 {
+                return Err(SimError::TimestepTooSmall { time: t });
+            }
+            continue;
         }
         fails_in_row = 0;
         // truncation error / event control
-        let dt = eng.trunc(integ, hmin_event, &xprev);
-        if debug {
-            eprintln!("tran: t={t:e} h={hstep:e} order={order} lte_dt={dt:e}");
+        let mut lte = f64::INFINITY;
+        if !first {
+            lte = eng.trunc(integ, hmin_event, &xprev);
+            if debug {
+                eprintln!("tran: t={t:e} h={hstep:e} order={order} lte_dt={lte:e}");
+            }
+            if lte < 0.9 * hstep && hstep > hmin * 2.0 {
+                eng.states.restore();
+                eng.x.copy_from_slice(&xprev);
+                h = lte.max(hmin);
+                rejected += 1;
+                continue;
+            }
+            if order == 1 && maxord >= 2 {
+                let integ2 = Integ::new(method, 2, hs);
+                let lte2 = eng.trunc(integ2, hmin_event, &xprev);
+                if lte2 > 1.05 * hstep {
+                    order = 2;
+                    lte = lte2;
+                }
+            }
         }
-        if dt < 0.9 * hstep && hstep > hmin * 2.0 {
-            eng.states.restore();
-            eng.x.copy_from_slice(&xprev);
-            h = dt.max(hstep / 16.0).max(hmin);
-            rejected += 1;
-            continue;
-        }
+        let t0 = t;
         // accept
-        t += hstep;
-        if hit_bp {
-            t = next_bp;
-        }
+        t = if hit_bp || hit_corner { stop } else { t + hstep };
         nsteps += 1;
         eng.states.rotate();
         let tnow = t;
@@ -393,25 +418,33 @@ fn tran(
         }
         // output uses the state just accepted (now in s[1] and copied to s[0])
         if t >= spec.tstart - hmin {
-            plan.values(eng, &mut vals);
+            plan_out.values(eng, &mut vals);
             col.push(Some(t), &vals);
         }
         xprev.copy_from_slice(&eng.x);
         hist = [hstep, hist[0], hist[1], hist[2]];
-        let mut hnew = (2.0 * hstep).min(dt);
-        if order < maxord && !hit_bp && !event {
-            order += 1;
-        }
+        let mut hnew = if first {
+            hstep
+        } else {
+            let mut growth = 2.0 * hstep;
+            if hit_corner {
+                // resume the step interrupted by the corner
+                growth = growth.max(t0 + plan - t);
+            }
+            growth.min(lte)
+        };
+        first = false;
         if event {
             order = 1;
         }
         if hit_bp {
             order = 1;
-            let nb = eng.next_breakpoint(t);
-            let gap = if nb.is_finite() { nb - t } else { hmax };
-            hnew = hnew.min(0.1 * gap).min(hstep.max(hmax * 1e-5));
-            next_bp = nb;
+            let nb = next_hard(eng, t).min(tstop);
+            let gap = if nb > t { nb - t } else { hmax };
+            hnew = hnew.min(0.1 * plan.min(hmax).min(gap));
         }
+        next_bp = next_hard(eng, t);
+        next_cn = eng.next_corner(t);
         h = hnew.max(hmin);
         if nsteps.is_multiple_of(256) {
             opts.report(t / tstop, t);

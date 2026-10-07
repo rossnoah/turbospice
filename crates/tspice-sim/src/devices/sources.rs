@@ -165,6 +165,14 @@ impl DeviceGroup for VSourceGroup {
     fn next_breakpoint(&self, t: f64) -> f64 {
         self.devs
             .iter()
+            .filter(|d| !d.wave.soft_corners())
+            .map(|d| d.wave.next_breakpoint(t))
+            .fold(f64::INFINITY, f64::min)
+    }
+    fn next_corner(&self, t: f64) -> f64 {
+        self.devs
+            .iter()
+            .filter(|d| d.wave.soft_corners())
             .map(|d| d.wave.next_breakpoint(t))
             .fold(f64::INFINITY, f64::min)
     }
@@ -281,6 +289,14 @@ impl DeviceGroup for ISourceGroup {
     fn next_breakpoint(&self, t: f64) -> f64 {
         self.devs
             .iter()
+            .filter(|d| !d.wave.soft_corners())
+            .map(|d| d.wave.next_breakpoint(t))
+            .fold(f64::INFINITY, f64::min)
+    }
+    fn next_corner(&self, t: f64) -> f64 {
+        self.devs
+            .iter()
+            .filter(|d| d.wave.soft_corners())
             .map(|d| d.wave.next_breakpoint(t))
             .fold(f64::INFINITY, f64::min)
     }

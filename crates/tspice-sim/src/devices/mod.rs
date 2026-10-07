@@ -22,6 +22,7 @@ use num_complex::Complex64;
 use crate::SimError;
 use crate::ctx::{AcCtx, LoadCtx, MatrixAlloc, OutVar, States, TruncCtx, UnknownAlloc};
 
+pub mod ammeter;
 pub mod behavioral;
 pub mod bjt;
 pub mod controlled;
@@ -71,8 +72,16 @@ pub trait DeviceGroup: Send {
         f64::INFINITY
     }
 
-    /// First source breakpoint strictly after `t`.
+    /// First source breakpoint strictly after `t`. Breakpoints are hit
+    /// exactly and restart the integration (backward Euler, small step).
     fn next_breakpoint(&self, _t: f64) -> f64 {
+        f64::INFINITY
+    }
+
+    /// First waveform corner strictly after `t` (PULSE). Corners are hit
+    /// exactly but do not restart the integration: the step that was cut
+    /// short is resumed after the corner (LTspice behaviour, oracle).
+    fn next_corner(&self, _t: f64) -> f64 {
         f64::INFINITY
     }
 

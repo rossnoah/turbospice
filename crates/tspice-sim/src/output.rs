@@ -21,7 +21,7 @@ pub struct OutPlan {
     scratch_c: std::cell::RefCell<Vec<Complex64>>,
 }
 
-fn glob_match(pat: &str, s: &str) -> bool {
+pub(crate) fn glob_match(pat: &str, s: &str) -> bool {
     // case-insensitive '*' / '?' glob
     let p: Vec<char> = pat.to_lowercase().chars().collect();
     let s: Vec<char> = s.to_lowercase().chars().collect();
@@ -54,6 +54,10 @@ fn is_hierarchical(name: &str) -> bool {
         (Some(a), Some(b)) if b > a => &name[a + 1..b],
         _ => name.strip_suffix(":flux").unwrap_or(name),
     };
+    if name.starts_with("Ix(") {
+        // pin current of a top-level instance: `Ix(x1:a)`
+        return inner.matches(':').count() > 1;
+    }
     inner.contains(':')
 }
 
@@ -173,5 +177,7 @@ mod tests {
         assert!(is_hierarchical("X1:L1:flux"));
         assert!(!is_hierarchical("L1:flux"));
         assert!(!is_hierarchical("I(R1)"));
+        assert!(!is_hierarchical("Ix(x1:a)"));
+        assert!(is_hierarchical("Ix(x1:x2:a)"));
     }
 }

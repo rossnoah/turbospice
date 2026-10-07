@@ -470,6 +470,7 @@ fn build_run(
     };
     b.instantiate(&inst);
     directives::outputs(&mut b, &frame, &dirs);
+    b.collapse_pins();
     directives::check_analyses(&b, &dirs);
     b.c.step_params = ov.record.clone();
     b.c

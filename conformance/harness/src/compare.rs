@@ -247,10 +247,18 @@ pub fn compare_waves(ours: &Dataset, golden: &Dataset, meta: &CaseMeta) -> Vec<C
             };
             let (gx, ox) = (gr.axis(), or.axis());
             let (gy, oy) = (gr.columns.complex(gi), or.columns.complex(oi));
-            let Some(m) = wave_metrics(&gx, &gy, &ox, &oy) else {
+            let Some(mut m) = wave_metrics(&gx, &gy, &ox, &oy) else {
                 out.push(fail("wave", name, "no overlapping data".into()));
                 continue;
             };
+            // A signal that is zero up to round-off (e.g. the pin current of
+            // an unloaded output) is judged against the absolute tolerance.
+            if m.scale < l.abstol {
+                let k = m.scale / l.abstol;
+                m.max_err *= k;
+                m.nrms *= k;
+                m.scale = l.abstol;
+            }
             let detail = format!(
                 "nrms {:.3e}, max {:.3e} (scale {:.4e}, {} pts)",
                 m.nrms, m.max_err, m.scale, m.points

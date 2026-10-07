@@ -68,6 +68,25 @@ pub struct FlatCircuit {
     /// instance path lower-case, leaf as written (`xtop:x2:Rq`), which is how
     /// LTspice names device currents in the `.raw` file.
     pub display_names: BTreeMap<String, String>,
+    /// Subcircuit instance pins, outermost instances first. Lets the
+    /// simulator report LTspice's pin currents `Ix(x1:pin)` (positive into
+    /// the subcircuit).
+    pub subckt_pins: Vec<SubcktPin>,
+}
+
+/// One pin of a subcircuit instance.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SubcktPin {
+    /// Lower-case instance path, e.g. `x1` or `x1:x2`.
+    pub instance: String,
+    /// Lower-case pin (port) name from the `.subckt` line.
+    pub pin: String,
+    /// Node the pin is connected to.
+    pub node: NodeId,
+    /// Element terminals that reach `node` through this pin, as
+    /// `(index into FlatCircuit::elements, index into Element::nodes)`,
+    /// including terminals of nested instances.
+    pub terminals: Vec<(u32, u32)>,
 }
 
 #[derive(Debug, Clone)]

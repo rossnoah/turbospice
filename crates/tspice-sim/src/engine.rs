@@ -13,6 +13,7 @@ use crate::ctx::{
     UnknownAlloc, UnknownKind,
 };
 use crate::devices::DeviceGroup;
+use crate::devices::ammeter::AmmeterGroup;
 use crate::devices::behavioral::BehavioralGroup;
 use crate::devices::bjt::BjtGroup;
 use crate::devices::controlled::ControlledGroup;
@@ -129,7 +130,7 @@ impl Engine {
                 .as_ref()
                 .and_then(|m| ckt.models.get(&m.to_ascii_lowercase()))
         };
-        let renamed: Vec<tspice_netlist::circuit::Element> = ckt
+        let mut renamed: Vec<tspice_netlist::circuit::Element> = ckt
             .elements
             .iter()
             .map(|e| {
@@ -140,6 +141,36 @@ impl Engine {
                 e
             })
             .collect();
+        // Subcircuit pin ammeters (`Ix(x1:pin)`): measured pins get their
+        // own node, numbered right after the circuit nodes.
+        let mut amm = AmmeterGroup::default();
+        let mut n_nodes = ckt.nodes.len().max(1);
+        let mut pin_nodes = Vec::new();
+        for pin in &ckt.subckt_pins {
+            let name = format!("Ix({}:{})", pin.instance, pin.pin);
+            let wanted = if ckt.saves.is_empty() {
+                !pin.instance.contains(':')
+            } else {
+                ckt.saves
+                    .iter()
+                    .any(|p| crate::output::glob_match(p, &name))
+            };
+            if !wanted {
+                continue;
+            }
+            let Some(&(e0, t0)) = pin.terminals.first() else {
+                amm.add(name, None);
+                continue;
+            };
+            let outer = renamed[e0 as usize].nodes[t0 as usize] as usize;
+            let inner = n_nodes;
+            n_nodes += 1;
+            for &(ei, ti) in &pin.terminals {
+                renamed[ei as usize].nodes[ti as usize] = inner as u32;
+            }
+            pin_nodes.push(format!("{}:{}", pin.instance, pin.pin));
+            amm.add(name, Some((outer, inner)));
+        }
         for e in &renamed {
             let nn = e.nodes.len();
             let need = |k: usize| -> Result<(), SimError> {
@@ -153,7 +184,7 @@ impl Engine {
                 }
             };
             for &n in &e.nodes {
-                if n as usize >= ckt.nodes.len().max(1) {
+                if n as usize >= n_nodes {
                     return Err(SimError::Setup(format!(
                         "{}: node index {n} out of range",
                         e.name
@@ -284,10 +315,14 @@ impl Engine {
         push!(jfet);
         push!(mos);
         push!(vdmos);
+        push!(amm);
 
         // Phase A
         let mut ua = UnknownAlloc::new(&ckt.nodes);
         let n_circuit_nodes = ua.names.len();
+        for name in pin_nodes {
+            ua.internal_node(name);
+        }
         for g in groups.iter_mut() {
             g.alloc_unknowns(&mut ua)?;
         }
@@ -810,6 +845,13 @@ impl Engine {
         self.groups
             .iter()
             .map(|g| g.next_breakpoint(t))
+            .fold(f64::INFINITY, f64::min)
+    }
+
+    pub fn next_corner(&self, t: f64) -> f64 {
+        self.groups
+            .iter()
+            .map(|g| g.next_corner(t))
             .fold(f64::INFINITY, f64::min)
     }
 

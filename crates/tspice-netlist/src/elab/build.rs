@@ -52,6 +52,10 @@ pub(crate) struct Builder<'s> {
     pub source_overrides: HashMap<String, f64>,
     pub model_overrides: Vec<(String, String, f64)>,
     pub sink: &'s RefCell<Vec<Diagnostic>>,
+    /// Pins of every subcircuit instance: (instance path, pin, outer node,
+    /// inner node). Inner nodes are temporary and removed by
+    /// [`Builder::collapse_pins`].
+    pins: Vec<(String, String, NodeId, NodeId)>,
 }
 
 /// Model types acceptable for each element letter.
@@ -99,6 +103,7 @@ impl<'s> Builder<'s> {
             source_overrides: HashMap::new(),
             model_overrides: Vec::new(),
             sink,
+            pins: Vec::new(),
         }
     }
 
@@ -128,14 +133,18 @@ impl<'s> Builder<'s> {
     /// Map a local node name to its flat name.
     pub fn flat_node(&self, inst: &Inst, local: &str) -> String {
         let f = fold(local);
-        if f == "0" || f == "gnd" {
+        if f == "0" {
             return "0".into();
         }
         if self.globals.contains(&f) || f.starts_with("$g_") {
             return f;
         }
+        // A port named `gnd` is a real port (oracle: its pin current flows).
         if let Some(m) = inst.ports.get(&f) {
             return m.clone();
+        }
+        if f == "gnd" {
+            return "0".into();
         }
         if inst.path.is_empty() {
             f
@@ -263,6 +272,7 @@ impl<'s> Builder<'s> {
             );
             return;
         }
+        let child_path = inst.flat(&el.name);
         let mut ports = HashMap::new();
         for ((pname, _), a) in sub.ports.iter().zip(&pos) {
             let local = match &a.kind {
@@ -273,8 +283,19 @@ impl<'s> Builder<'s> {
                 },
             };
             let flat = self.flat_node(inst, &local);
-            self.node_id(&flat);
-            ports.insert(pname.clone(), flat);
+            let outer = self.node_id(&flat);
+            // Every pin gets its own temporary inner node so that element
+            // terminals can be attributed to it (see collapse_pins).
+            let pin = fold(pname);
+            if ports.contains_key(&pin) {
+                ports.insert(pin, flat);
+                continue;
+            }
+            let inner_name = format!("{child_path}:{pin}");
+            let inner = self.node_id(&inner_name);
+            self.pins
+                .push((child_path.clone(), pin.clone(), outer, inner));
+            ports.insert(pin, inner_name);
         }
         // Child frame: instance values > params: defaults > local .param.
         let mut frame = inst.frame.child();
@@ -297,13 +318,120 @@ impl<'s> Builder<'s> {
         let mut chain: Vec<&'s Scope> = inst.chain[..=lvl].to_vec();
         chain.push(&sub.scope);
         let child = Inst {
-            path: inst.flat(&el.name),
+            path: child_path,
             ports,
             chain,
             frame: &frame,
             depth: inst.depth + 1,
         };
         self.instantiate(&child);
+    }
+
+    /// Replace the temporary inner pin nodes by the nodes they connect to,
+    /// recording which element terminals went through which pin
+    /// (`FlatCircuit::subckt_pins`), and renumber the nodes.
+    pub fn collapse_pins(&mut self) {
+        use crate::circuit::{Analysis, InitialCondition, OutputVar, SubcktPin};
+        if self.pins.is_empty() {
+            return;
+        }
+        let n = self.c.nodes.len();
+        // inner node -> pin index
+        let mut pin_of: Vec<Option<usize>> = vec![None; n];
+        for (k, p) in self.pins.iter().enumerate() {
+            pin_of[p.3 as usize] = Some(k);
+        }
+        // final (real) node for every node
+        let resolve = |mut id: NodeId| -> NodeId {
+            while let Some(k) = pin_of[id as usize] {
+                id = self.pins[k].2;
+            }
+            id
+        };
+        let real: Vec<NodeId> = (0..n as NodeId).map(resolve).collect();
+        let mut pins: Vec<SubcktPin> = self
+            .pins
+            .iter()
+            .map(|(inst, pin, _, _)| SubcktPin {
+                instance: inst.clone(),
+                pin: pin.clone(),
+                node: 0,
+                terminals: Vec::new(),
+            })
+            .collect();
+        for (ei, e) in self.c.elements.iter().enumerate() {
+            for (ti, &nd) in e.nodes.iter().enumerate() {
+                let mut id = nd;
+                while let Some(k) = pin_of[id as usize] {
+                    pins[k].terminals.push((ei as u32, ti as u32));
+                    id = self.pins[k].2;
+                }
+            }
+        }
+        // renumber: drop inner nodes
+        let mut new_id: Vec<NodeId> = vec![0; n];
+        let mut names = Vec::with_capacity(n);
+        for i in 0..n {
+            if pin_of[i].is_none() {
+                new_id[i] = names.len() as NodeId;
+                names.push(self.c.nodes[i].clone());
+            }
+        }
+        let map = |id: NodeId| new_id[real[id as usize] as usize];
+        let rename: HashMap<String, String> = self
+            .pins
+            .iter()
+            .map(|p| {
+                (
+                    self.c.nodes[p.3 as usize].clone(),
+                    self.c.nodes[real[p.3 as usize] as usize].clone(),
+                )
+            })
+            .collect();
+        let ren = |s: &str| rename.get(s).cloned().unwrap_or_else(|| s.to_string());
+        for e in self.c.elements.iter_mut() {
+            for nd in e.nodes.iter_mut() {
+                *nd = map(*nd);
+            }
+            for x in e.exprs.values_mut() {
+                *x = x.map_names(&ren, &|d| d.to_string());
+            }
+            if let Some(crate::circuit::SourceSpec::Expr(x)) = &mut e.source {
+                *x = x.map_names(&ren, &|d| d.to_string());
+            }
+        }
+        for ic in self.c.ics.iter_mut() {
+            if let InitialCondition::NodeVoltage(id, _) = ic {
+                *id = map(*id);
+            }
+        }
+        for (id, _) in self.c.nodesets.iter_mut() {
+            *id = map(*id);
+        }
+        for a in self.c.analyses.iter_mut() {
+            match a {
+                Analysis::Noise { output, .. } => *output = (map(output.0), map(output.1)),
+                Analysis::Tf {
+                    output: OutputVar::Voltage(p, m),
+                    ..
+                } => {
+                    *p = map(*p);
+                    *m = map(*m);
+                }
+                _ => {}
+            }
+        }
+        for (p, raw) in pins.iter_mut().zip(&self.pins) {
+            p.node = map(raw.2);
+        }
+        self.node_ids = names
+            .iter()
+            .enumerate()
+            .map(|(i, s)| (s.clone(), i as NodeId))
+            .collect();
+        self.c.nodes = names;
+        self.c.subckt_pins = pins;
+        self.pins.clear();
     }
 
     /// Find a model visible from `inst`. Returns (flat model name, model kind).
