@@ -1,5 +1,5 @@
 * Nonlinear B-source characteristic swept with .dc
-* tspice: tier=exact
+* tspice: tier=tolerance reason="LTspice accepts DC-sweep points within reltol (one Newton step from the previous point), ~1e-3 relative off the exact tanh"
 V1 in 0 0
 B1 out 0 V=tanh(V(in))*2 + 0.1*V(in)**2
 R1 out 0 1k

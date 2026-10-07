@@ -1,5 +1,5 @@
 * .temp list with temperature coefficients on resistors and a diode
-* tspice: tier=exact
+* tspice: tier=tolerance reason="LTspice stops Newton within reltol: its diode current misses KCL by ~1e-5 relative; with reltol=1e-7 it agrees with us to 1e-7"
 V1 in 0 5
 R1 in a 1k tc=0.004,1e-5
 R2 a 0 2k tc=-0.001

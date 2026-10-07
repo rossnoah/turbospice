@@ -1,0 +1,10 @@
+* Laplace with a pure delay and a G source, transient
+* tspice: tier=tolerance nrms=0.01 reason="LTspice realizes Laplace sources by an FFT impulse response whose truncation shows up as ~1% error on the 1.6 us pole (tspice-sim state-space result agrees with the analytic response)"
+V1 in 0 PULSE(0 1 10u 1u 1u 20u 60u)
+E1 d 0 in 0 Laplace=exp(-s*5u)/(1+s/1e6)
+R1 d 0 1k
+G1 0 g in 0 Laplace={1m*(1+s/1e6)/(1+s/1e5)}
+R2 g 0 1k
+.tran 0 50u 0 0.1u
+.options numdgt=16 plotwinsize=0
+.end

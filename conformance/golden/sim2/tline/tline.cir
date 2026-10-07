@@ -1,0 +1,11 @@
+* Lossless transmission line, mismatched load
+* tspice: tier=tolerance
+V1 in 0 PULSE(0 1 0 1n 1n 20n 100n)
+Rs in a 50
+T1 a 0 b 0 Z0=50 Td=5n
+Rl b 0 200
+T2 a 0 c 0 Z0=75 F=100Meg NL=0.25
+Rl2 c 0 75
+.tran 0 100n
+.options numdgt=16 plotwinsize=0
+.end

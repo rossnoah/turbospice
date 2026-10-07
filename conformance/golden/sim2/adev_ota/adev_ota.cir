@@ -1,0 +1,29 @@
+* A-device OTA: tanh/linear, multiplier pins, asym, clamps, ref, Rout
+* tspice: tier=tolerance
+V1 p 0 0
+Vm m 0 2
+Vq q 0 0.5
+A1 p 0 0 0 0 0 o1 0 OTA G=1m Iout=100u Vhigh=5 Vlow=-5
+R1 o1 0 10k
+A2 p 0 0 0 0 0 o2 0 OTA G=1m Iout=100u Vhigh=5 Vlow=-5 linear
+R2 o2 0 10k
+A3 p 0 m 0 0 0 o3 0 OTA G=1m Iout=100u Vhigh=5 Vlow=-5
+R3 o3 0 10k
+A4 p 0 0 m 0 0 o4 0 OTA G=1m Iout=100u Vhigh=5 Vlow=-5
+R4 o4 0 10k
+A5 p 0 0 0 q 0 o5 0 OTA G=1m Iout=100u Vhigh=5 Vlow=-5
+R5 o5 0 10k
+A6 p 0 0 0 0 q o6 0 OTA G=1m Iout=100u Vhigh=5 Vlow=-5
+R6 o6 0 10k
+A7 p 0 0 0 0 0 o7 0 OTA G=1m Iout=100u Isink=-30u asym Vhigh=5 Vlow=-5
+R7 o7 0 10k
+A8 p 0 0 0 0 0 o8 0 OTA G=10m Iout=10m Vhigh=0.5 Vlow=-0.3 linear
+R8 o8 0 10k
+A9 p 0 0 0 0 0 o9 0 OTA G=1m Iout=100u ref=0.2 Vhigh=5 Vlow=-5
+R9 o9 0 10k
+A10 p 0 0 0 0 0 o10 0 OTA G=1m Iout=100u Rout=5k
+A11 p 0 0 0 0 0 o11 q OTA G=1m Iout=100u Vhigh=5 Vlow=-5
+R11 o11 0 10k
+.dc V1 -1 1 0.01
+.options numdgt=16 plotwinsize=0
+.end

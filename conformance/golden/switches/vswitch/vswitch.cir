@@ -1,5 +1,5 @@
 * Voltage-controlled switch with hysteresis, driven by a sine
-* tspice: tier=tolerance
+* tspice: tier=tolerance edge_level=mid edge_signals=V(out),I(S1),I(R1),I(V2) reason="sub-ns differences in where the switch event lands make sample-wise errors meaningless; edges are compared instead"
 V1 ctl 0 SINE(0 2 1k)
 V2 vdd 0 5
 S1 vdd out ctl 0 SW1

@@ -1,0 +1,15 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_75664_30303/eg_poly_table.cir
+Start Time: Wed Oct  7 05:44:56 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Total elapsed time: 0.264 seconds.
+Total iterations: 235
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_75664_30303/eg_poly_table.cir
+

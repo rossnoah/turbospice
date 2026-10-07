@@ -12,8 +12,8 @@ use super::junction::{self, depletion, pnjlim};
 use super::{DeviceGroup, has_flag, mp, mpa, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, InitMode, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc,
-    dev_display,
+    AcCtx, InitMode, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams,
+    States, TruncCtx, UnknownAlloc, dev_display,
 };
 
 #[derive(Debug, Clone)]
@@ -60,6 +60,8 @@ struct BjtModel {
     iss: f64,
     ns: f64,
     tnom: f64,
+    kf: f64,
+    af: f64,
 }
 
 impl BjtModel {
@@ -116,6 +118,8 @@ impl BjtModel {
             iss: mp(m, "iss", 0.0),
             ns: mp(m, "ns", 1.0),
             tnom: mp(m, "tnom", p.tnom) + junction::CTOK,
+            kf: mp(m, "kf", 0.0),
+            af: mp(m, "af", 1.0),
         }
     }
 }
@@ -624,6 +628,34 @@ impl DeviceGroup for BjtGroup {
             mat[h.cps] -= gccs;
             mat[h.bcp] -= geqbx;
             mat[h.cpb] -= geqbx;
+        }
+    }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        // SPICE3 BJT noise: thermal noise of rc, rb (current-dependent rbb)
+        // and re; collector and base shot noise; base flicker noise.
+        for d in &self.devs {
+            let o = &d.op;
+            let m = &d.m;
+            let mut push = |part: &'static str, a: usize, b: usize, psd: f64| {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part,
+                    port: NoisePort::Current(a, b),
+                    psd,
+                })
+            };
+            let g = |r: f64| if r > 0.0 { d.area / r } else { 0.0 };
+            push("rc", d.c, d.ci, c.thermal(g(m.rc)));
+            push(
+                "rb",
+                d.b,
+                d.bi,
+                if d.bi != d.b { c.thermal(o.gx) } else { 0.0 },
+            );
+            push("re", d.e, d.ei, c.thermal(g(m.re)));
+            push("sic", d.ci, d.ei, c.shot(o.ic));
+            push("sib", d.bi, d.ei, c.shot(o.ib));
+            push("fib", d.bi, d.ei, c.flicker(m.kf, m.af, o.ib));
         }
     }
     fn load_ac(&mut self, ck: &mut AcCtx) {

@@ -12,34 +12,53 @@ use crate::{SimError, SimOptions};
 
 pub fn run(ckt: &FlatCircuit, an: &Analysis, opts: &SimOptions) -> Result<Dataset, SimError> {
     let mut eng = Engine::new(ckt)?;
+    let mut ds = run_analysis(ckt, &mut eng, an, opts)?;
+    for w in &eng.warnings {
+        ds.meta.push(("Warning".into(), w.clone()));
+    }
+    Ok(ds)
+}
+
+fn run_analysis(
+    ckt: &FlatCircuit,
+    eng: &mut Engine,
+    an: &Analysis,
+    opts: &SimOptions,
+) -> Result<Dataset, SimError> {
     match an {
-        Analysis::Op => op(ckt, &mut eng),
-        Analysis::Dc { sweeps } => dc(ckt, &mut eng, sweeps, opts),
+        Analysis::Op => op(ckt, eng),
+        Analysis::Dc { sweeps } => dc(ckt, eng, sweeps, opts),
         &Analysis::Tran {
             tstep,
             tstop,
             tstart,
             tmaxstep,
             uic,
+            startup,
             ..
         } => tran(
             ckt,
-            &mut eng,
+            eng,
             TranSpec {
                 tstep,
                 tstop,
                 tstart,
                 tmaxstep,
                 uic,
+                startup,
             },
             opts,
         ),
-        Analysis::Ac { sweep } => ac(ckt, &mut eng, sweep, opts),
+        Analysis::Ac { sweep } => ac(ckt, eng, sweep, opts),
         Analysis::Tf {
             output,
             input_source,
-        } => tf(ckt, &mut eng, output, input_source),
-        Analysis::Noise { .. } => Err(SimError::Unsupported(".noise".into())),
+        } => tf(ckt, eng, output, input_source),
+        Analysis::Noise {
+            output,
+            input_source,
+            sweep,
+        } => noise(ckt, eng, *output, input_source, sweep, opts),
     }
 }
 
@@ -110,6 +129,12 @@ fn op(ckt: &FlatCircuit, eng: &mut Engine) -> Result<Dataset, SimError> {
 /// Operating point dataset for the OP preceding another analysis (`.op.raw`).
 pub fn op_dataset(ckt: &FlatCircuit) -> Result<Dataset, SimError> {
     let mut eng = Engine::new(ckt)?;
+    if matches!(
+        ckt.analyses.first(),
+        Some(Analysis::Tran { startup: true, .. })
+    ) {
+        eng.src_scale = 0.0;
+    }
     op(ckt, &mut eng)
 }
 
@@ -226,7 +251,13 @@ pub struct TranSpec {
     pub tstart: f64,
     pub tmaxstep: Option<f64>,
     pub uic: bool,
+    /// `.tran ... startup`: independent sources ramp linearly from 0 over
+    /// the first 20 us (oracle OQ-A5); the OP is solved with them at 0.
+    pub startup: bool,
 }
+
+/// Duration of the `.tran startup` source ramp (oracle OQ-A5).
+const STARTUP_RAMP: f64 = 20e-6;
 
 fn tran(
     ckt: &FlatCircuit,
@@ -239,6 +270,7 @@ fn tran(
         return Err(SimError::Setup(".tran: Tstop must be positive".into()));
     }
     for g in eng.groups.iter_mut() {
+        g.check_tran()?;
         g.resolve_tran(spec.tstep, tstop);
     }
     let mut meta = Vec::new();
@@ -257,39 +289,40 @@ fn tran(
             "Per .tran options, skipping operating point for transient analysis.".into(),
         ));
     } else {
+        if spec.startup {
+            eng.src_scale = 0.0;
+        }
         let m = solve_op(eng, true)?;
         meta.push(op_meta(m));
     }
     eng.ichold.ic_active = false;
     eng.states.fill_history();
 
-    let plan = OutPlan::new(eng, &ckt.saves);
+    let plan_out = OutPlan::new(eng, &ckt.saves);
     let mut vars = vec![Variable {
         name: "time".into(),
         kind: VarKind::Time,
     }];
-    vars.extend(plan.vars.iter().cloned());
+    vars.extend(plan_out.vars.iter().cloned());
     let mut col = RealCollector::new(vars.len());
     let mut vals = Vec::new();
     if spec.tstart <= 0.0 {
         if spec.uic {
             vals.clear();
-            vals.resize(plan.vars.len(), 0.0);
+            vals.resize(plan_out.vars.len(), 0.0);
         } else {
-            plan.values(eng, &mut vals);
+            plan_out.values(eng, &mut vals);
         }
         col.push(Some(0.0), &vals);
     }
 
+    // Maximum step: dTmax / `.options maxstep`, else Tstop/1024 (oracle
+    // OQ-A6, also when Tstep is given).
     let mut hmax = spec
         .tmaxstep
         .or(eng.opts.maxstep)
         .filter(|v| *v > 0.0)
         .unwrap_or(tstop / 1024.0);
-    hmax = hmax.min(tstop / 1024.0f64.max(1.0)).max(0.0);
-    if let Some(m) = spec.tmaxstep.or(eng.opts.maxstep).filter(|v| *v > 0.0) {
-        hmax = m;
-    }
     for g in &eng.groups {
         let (_, ms) = g.time_hints();
         hmax = hmax.min(ms);
@@ -298,14 +331,72 @@ fn tran(
     let hmin_event = (hmax * 1e-4).max(hmin);
     let method = eng.method;
     let maxord = 2usize;
+    // Time-step control follows SPICE3 (Nagel 1975; Quarles 1989) as
+    // observed on LTspice (oracle; re/docs/spec/answers.md, "Transient time
+    // points"):
+    // * the first step is hmax*1e-5 and is repeated once (the first point is
+    //   accepted without LTE check), both with backward Euler;
+    // * after an accepted point the next step is min(2h, h_LTE), h_LTE being
+    //   the divided-difference truncation-error estimate; a trial whose
+    //   estimate is below 0.9h is rejected and retried with h_LTE;
+    // * hard breakpoints (PWL corners, Tstart) restart with backward Euler
+    //   and a step of 0.1*min(interrupted step, distance to the next one);
+    // * PULSE corners are only landed on: the interrupted step resumes, i.e.
+    //   the growth limit after the corner is max(2h, rest of that step).
     let mut t = 0.0f64;
     let mut h = hmax * 1e-5;
     let mut hist = [h, h, h, h];
     let mut order = 1usize;
+    let mut first = true;
+    // steps after a discontinuity whose LTE history spans the jump
+    let mut lte_skip = 0u32;
     let mut xprev = eng.x.clone();
     let mut nsteps = 0u64;
     let mut rejected = 0u64;
-    let mut next_bp = eng.next_breakpoint(0.0);
+    let tstart_bp = if spec.tstart > 0.0 && spec.tstart < tstop {
+        spec.tstart
+    } else {
+        f64::INFINITY
+    }
+    .min(if spec.startup && STARTUP_RAMP < tstop {
+        STARTUP_RAMP
+    } else {
+        f64::INFINITY
+    });
+    // the ramp breakpoint must be hit even when Tstart comes later
+    let tstart_bp2 = if spec.tstart > STARTUP_RAMP && spec.startup && spec.tstart < tstop {
+        spec.tstart
+    } else {
+        f64::INFINITY
+    };
+    // Breakpoints closer than round-off to `t` (the same corner computed
+    // two ways) are skipped.
+    let skip = |f: &dyn Fn(f64) -> f64, t: f64| -> f64 {
+        let tiny = hmin.max(t.abs() * 1e-12);
+        let mut b = f(t);
+        let mut guard = 0;
+        while b <= t + tiny && guard < 8 {
+            b = f(b.max(t + tiny));
+            guard += 1;
+        }
+        b
+    };
+    let next_hard = |eng: &Engine, t: f64| -> f64 {
+        let b = skip(&|x| eng.next_breakpoint(x), t);
+        let b = if tstart_bp2 > t + hmin {
+            b.min(tstart_bp2)
+        } else {
+            b
+        };
+        if tstart_bp > t + hmin {
+            b.min(tstart_bp)
+        } else {
+            b
+        }
+    };
+    let next_corner = |eng: &Engine, t: f64| -> f64 { skip(&|x| eng.next_corner(x), t) };
+    let mut next_bp = next_hard(eng, 0.0);
+    let mut next_cn = next_corner(eng, 0.0);
     let itl4 = eng.opts.itl4.max(10);
     let mut fails_in_row = 0u32;
     let debug = std::env::var_os("TSPICE_DEBUG_TRAN").is_some();
@@ -313,21 +404,22 @@ fn tran(
         if opts.cancelled() {
             return Err(SimError::Cancelled);
         }
-        // step selection
-        let mut hstep = h.min(hmax).min(tstop - t);
+        // `h` is the planned step, not yet capped by hmax
+        let plan = h;
+        let mut hstep = plan.min(hmax);
         let mut hit_bp = false;
-        if next_bp.is_finite() && t + hstep >= next_bp - hmin {
-            hstep = next_bp - t;
-            hit_bp = true;
-        } else if next_bp.is_finite() && t + 2.0 * hstep > next_bp {
-            // avoid leaving a sliver before the breakpoint
-            hstep = 0.5 * (next_bp - t);
-        }
-        if t + hstep > tstop * (1.0 - 1e-12) {
-            hstep = tstop - t;
+        let mut hit_corner = false;
+        let stop = next_bp.min(next_cn).min(tstop);
+        if t + hstep >= stop - hmin {
+            hstep = stop - t;
+            hit_bp = (stop - next_bp).abs() <= hmin;
+            hit_corner = !hit_bp && (stop - next_cn).abs() <= hmin;
         }
         let hs = [hstep, hist[0], hist[1], hist[2]];
         let integ = Integ::new(method, order, hs);
+        if spec.startup {
+            eng.src_scale = ((t + hstep) / STARTUP_RAMP).min(1.0);
+        }
         let ctl = NewtonCtl {
             max_iter: itl4,
             integ: Some(integ),
@@ -337,81 +429,132 @@ fn tran(
             use_ic: false,
             init_junction: false,
         };
-        match eng.newton(&ctl) {
-            Ok(_) => {}
-            Err(e) => {
-                if debug {
-                    eprintln!("tran: newton fail {e:?} t={t:e} h={hstep:e}");
-                }
-                eng.states.restore();
-                eng.x.copy_from_slice(&xprev);
-                if let NewtonFail::Singular(i) = e
-                    && hstep <= hmin * 10.0
-                {
-                    return Err(SimError::Singular {
-                        node: eng.singular_name(i),
-                    });
-                }
-                fails_in_row += 1;
-                h = hstep / 8.0;
-                order = 1;
-                rejected += 1;
-                if h < hmin || fails_in_row > 60 {
-                    return Err(SimError::TimestepTooSmall { time: t });
-                }
-                continue;
+        if let Err(e) = eng.newton(&ctl) {
+            if debug {
+                eprintln!("tran: newton fail {e:?} t={t:e} h={hstep:e}");
             }
+            eng.states.restore();
+            eng.x.copy_from_slice(&xprev);
+            if let NewtonFail::Singular(i) = e
+                && hstep <= hmin * 10.0
+            {
+                return Err(SimError::Singular {
+                    node: eng.singular_name(i),
+                });
+            }
+            fails_in_row += 1;
+            h = hstep / 8.0;
+            order = 1;
+            rejected += 1;
+            if h < hmin || fails_in_row > 60 {
+                let error = SimError::TimestepTooSmall {
+                    time: t,
+                    culprit: eng
+                        .last_trouble
+                        .clone()
+                        .map(|n| format!("node {n}"))
+                        .unwrap_or_default(),
+                };
+                let data = dataset(
+                    ckt,
+                    AnalysisKind::Transient,
+                    vars.clone(),
+                    vec![col.into_run(vec![])],
+                    meta,
+                );
+                return Err(SimError::Partial {
+                    error: Box::new(error),
+                    data: Box::new(data),
+                });
+            }
+            continue;
         }
         fails_in_row = 0;
         // truncation error / event control
-        let dt = eng.trunc(integ, hmin_event, &xprev);
-        if debug {
-            eprintln!("tran: t={t:e} h={hstep:e} order={order} lte_dt={dt:e}");
+        let mut lte = f64::INFINITY;
+        if !first {
+            let (dt, force) = eng.trunc(integ, hmin_event, t, &xprev);
+            lte = dt;
+            if debug {
+                eprintln!("tran: t={t:e} h={hstep:e} order={order} lte_dt={lte:e}");
+            }
+            if lte_skip > 0 && !force {
+                // the divided differences still include the discontinuity
+                lte = f64::INFINITY;
+            }
+            if (lte < 0.9 * hstep || (force && lte < hstep)) && hstep > hmin * 2.0 {
+                eng.states.restore();
+                eng.x.copy_from_slice(&xprev);
+                h = lte.max(hmin);
+                rejected += 1;
+                continue;
+            }
+            if order == 1 && maxord >= 2 {
+                let integ2 = Integ::new(method, 2, hs);
+                let (lte2, _) = eng.trunc(integ2, hmin_event, t, &xprev);
+                if lte2 > 1.05 * hstep {
+                    order = 2;
+                    lte = lte2;
+                }
+            }
         }
-        if dt < 0.9 * hstep && hstep > hmin * 2.0 {
-            eng.states.restore();
-            eng.x.copy_from_slice(&xprev);
-            h = dt.max(hstep / 16.0).max(hmin);
-            rejected += 1;
-            continue;
-        }
+        let t0 = t;
         // accept
-        t += hstep;
-        if hit_bp {
-            t = next_bp;
-        }
+        t = if hit_bp || hit_corner {
+            stop
+        } else {
+            t + hstep
+        };
         nsteps += 1;
         eng.states.rotate();
         let tnow = t;
         let mut event = false;
+        let mut restart = false;
         {
             let (x, st) = (&eng.x, &eng.states);
             for g in eng.groups.iter_mut() {
                 g.accept(x, st, tnow);
                 event |= g.take_event();
+                restart |= g.take_restart();
             }
         }
         // output uses the state just accepted (now in s[1] and copied to s[0])
         if t >= spec.tstart - hmin {
-            plan.values(eng, &mut vals);
+            plan_out.values(eng, &mut vals);
             col.push(Some(t), &vals);
         }
         xprev.copy_from_slice(&eng.x);
         hist = [hstep, hist[0], hist[1], hist[2]];
-        let mut hnew = (2.0 * hstep).min(dt);
-        if order < maxord && !hit_bp && !event {
-            order += 1;
-        }
+        let mut hnew = if first {
+            hstep
+        } else {
+            let mut growth = 2.0 * hstep;
+            if hit_corner {
+                // resume the step interrupted by the corner
+                growth = growth.max(t0 + plan - t);
+            }
+            growth.min(lte)
+        };
+        first = false;
+        lte_skip = lte_skip.saturating_sub(1);
         if event {
+            // discontinuity: restart with backward Euler (no trap ringing)
             order = 1;
+            lte_skip = 1;
+        }
+        if restart {
+            // after a located switch event: 16x the crossing step (oracle),
+            // then the usual doubling
+            hnew = 16.0 * hstep;
         }
         if hit_bp {
             order = 1;
-            let nb = eng.next_breakpoint(t);
-            let gap = if nb.is_finite() { nb - t } else { hmax };
-            hnew = hnew.min(0.1 * gap).min(hstep.max(hmax * 1e-5));
-            next_bp = nb;
+            let nb = next_hard(eng, t).min(tstop);
+            let gap = if nb > t { nb - t } else { hmax };
+            hnew = hnew.min(0.1 * plan.min(hmax).min(gap));
         }
+        next_bp = next_hard(eng, t);
+        next_cn = next_corner(eng, t);
         h = hnew.max(hmin);
         if nsteps.is_multiple_of(256) {
             opts.report(t / tstop, t);
@@ -489,6 +632,216 @@ fn ac(
         vec![Run {
             params: vec![],
             columns: Columns::Complex(cols),
+        }],
+        vec![op_meta(m)],
+    ))
+}
+
+// ------------------------------------------------------------------ .noise
+
+/// Small-signal noise analysis (SPICE2/3 method: every device noise
+/// generator is referred to the output through the adjoint network,
+/// `A^T y = e_out`, and summed in power).
+///
+/// Vectors, as LTspice names them (oracle OQ-A13): `gain` (|V(out)/input|),
+/// `v(<dev>)` per-device output noise density, `v(onoise)` and
+/// `v(inoise)` (or `i(inoise)` for a current-source input), all in
+/// V/sqrt(Hz) (A/sqrt(Hz)).
+fn noise(
+    ckt: &FlatCircuit,
+    eng: &mut Engine,
+    output: (u32, u32),
+    input: &str,
+    sweep: &Sweep,
+    opts: &SimOptions,
+) -> Result<Dataset, SimError> {
+    let m = solve_op(eng, true)?;
+    let freqs = sweep.points();
+    let (op, on) = (output.0 as usize, output.1 as usize);
+    let in_branch = eng.branch_of(input);
+    let in_nodes = find_isource_nodes(ckt, input);
+    if in_branch.is_none() && in_nodes.is_none() {
+        return Err(SimError::Setup(format!(
+            ".noise: unknown input source {input}"
+        )));
+    }
+    let nnz = eng.pattern.nnz();
+    let n = eng.n_unknowns();
+    let mut mat = vec![Complex64::new(0.0, 0.0); nnz + 1];
+    let mut rhs = vec![Complex64::new(0.0, 0.0); n];
+    let mut adj = vec![Complex64::new(0.0, 0.0); n];
+    let mut lu = LuSolver::<Complex64>::with_order(eng.pattern.clone(), eng.lu.order().to_vec());
+    lu.pivrel = eng.opts.pivrel;
+    lu.pivtol = 0.0;
+    // device order = netlist order
+    let order: std::collections::HashMap<String, usize> = ckt
+        .elements
+        .iter()
+        .enumerate()
+        .map(|(i, e)| {
+            (
+                ckt.display_names
+                    .get(&e.name)
+                    .cloned()
+                    .unwrap_or_else(|| e.name.clone()),
+                i,
+            )
+        })
+        .collect();
+    // contributions: (device, part) keys; part "" is the device total
+    let mut keys: Vec<(String, &'static str)> = Vec::new();
+    let mut gain_col = Vec::with_capacity(freqs.len());
+    let mut key_cols: Vec<Vec<f64>> = Vec::new();
+    let mut onoise_col = Vec::with_capacity(freqs.len());
+    let mut srcs = Vec::new();
+    let mut acc: Vec<f64> = Vec::new();
+    for (k, &f) in freqs.iter().enumerate() {
+        if opts.cancelled() {
+            return Err(SimError::Cancelled);
+        }
+        let omega = 2.0 * std::f64::consts::PI * f;
+        eng.load_ac(omega, &mut mat, &mut rhs);
+        lu.factor_auto(&mat[1..]).map_err(|e| match e {
+            tspice_sparse::LuError::Singular { col } => SimError::Singular {
+                node: eng.singular_name(col + 1),
+            },
+            other => SimError::NoConvergence {
+                analysis: "noise".into(),
+                detail: other.to_string(),
+            },
+        })?;
+        // gain: unit excitation of the input source only
+        rhs.iter_mut().for_each(|v| *v = Complex64::new(0.0, 0.0));
+        if let Some(br) = in_branch {
+            rhs[br] = Complex64::new(1.0, 0.0);
+        } else if let Some((a, b)) = in_nodes {
+            rhs[a] -= 1.0;
+            rhs[b] += 1.0;
+        }
+        rhs[0] = Complex64::new(0.0, 0.0);
+        lu.solve(&mut rhs[1..]);
+        let gain = (rhs[op] - rhs[on]).norm();
+        // adjoint: y = A^-T (e_out - e_ref)
+        adj.iter_mut().for_each(|v| *v = Complex64::new(0.0, 0.0));
+        adj[op] += 1.0;
+        adj[on] -= 1.0;
+        adj[0] = Complex64::new(0.0, 0.0);
+        lu.solve_transpose(&mut adj[1..]);
+        adj[0] = Complex64::new(0.0, 0.0);
+        srcs.clear();
+        eng.noise_sources(f, &mut srcs);
+        acc.iter_mut().for_each(|v| *v = 0.0);
+        let mut total = 0.0;
+        for s in &srcs {
+            let z = match s.port {
+                crate::ctx::NoisePort::Current(a, b) => (adj[b] - adj[a]).norm_sqr(),
+                crate::ctx::NoisePort::Branch(br) => adj[br].norm_sqr(),
+            };
+            let p = z * s.psd;
+            total += p;
+            let mut add = |part: &'static str| {
+                let idx = match keys.iter().position(|(d, q)| *d == s.dev && *q == part) {
+                    Some(i) => i,
+                    None => {
+                        keys.push((s.dev.clone(), part));
+                        acc.push(0.0);
+                        key_cols.push(vec![0.0; k]);
+                        keys.len() - 1
+                    }
+                };
+                acc[idx] += p;
+            };
+            if !s.part.is_empty() {
+                add(s.part);
+            }
+            add("");
+        }
+        for (i, v) in acc.iter().enumerate() {
+            key_cols[i].push(v.sqrt());
+        }
+        gain_col.push(gain);
+        onoise_col.push(total.sqrt());
+        opts.report((k + 1) as f64 / freqs.len() as f64, f);
+    }
+    // LTspice order (oracle, sim2/noise_mix): by device type Q, M, C, D, J,
+    // R, S, then netlist order; a semiconductor's mechanisms precede its
+    // total.
+    let rank = |dev: &str| -> usize {
+        let leaf = dev.rsplit(':').next().unwrap_or(dev);
+        match leaf.chars().next().map(|c| c.to_ascii_lowercase()) {
+            Some('q') => 0,
+            Some('m') => 1,
+            Some('c') => 2,
+            Some('d') => 3,
+            Some('j') => 4,
+            Some('r') => 5,
+            Some('s') => 6,
+            Some('w') => 7,
+            _ => 8,
+        }
+    };
+    let mut idx: Vec<usize> = (0..keys.len()).collect();
+    // stable sort keeps the mechanisms in emission order
+    idx.sort_by_key(|&i| {
+        let (d, part) = &keys[i];
+        (
+            rank(d),
+            order.get(d).copied().unwrap_or(usize::MAX),
+            part.is_empty(),
+        )
+    });
+    let mut vars = vec![
+        Variable {
+            name: "frequency".into(),
+            kind: VarKind::Frequency,
+        },
+        Variable {
+            name: "gain".into(),
+            kind: VarKind::Gain,
+        },
+    ];
+    let mut cols = vec![freqs.clone(), gain_col.clone()];
+    for &i in &idx {
+        let (d, part) = &keys[i];
+        vars.push(Variable {
+            name: if part.is_empty() {
+                format!("v({d})")
+            } else {
+                format!("v({d}.{part})")
+            },
+            kind: VarKind::Voltage,
+        });
+        cols.push(std::mem::take(&mut key_cols[i]));
+    }
+    vars.push(Variable {
+        name: "v(onoise)".into(),
+        kind: VarKind::Voltage,
+    });
+    let inoise: Vec<f64> = onoise_col
+        .iter()
+        .zip(&gain_col)
+        .map(|(o, g)| if *g > 0.0 { o / g } else { f64::INFINITY })
+        .collect();
+    cols.push(onoise_col);
+    if in_branch.is_some() {
+        vars.push(Variable {
+            name: "v(inoise)".into(),
+            kind: VarKind::Voltage,
+        });
+    } else {
+        vars.push(Variable {
+            name: "i(inoise)".into(),
+            kind: VarKind::Current,
+        });
+    }
+    cols.push(inoise);
+    Ok(dataset(
+        ckt,
+        AnalysisKind::Noise,
+        vars,
+        vec![Run {
+            params: vec![],
+            columns: Columns::Real(cols),
         }],
         vec![op_meta(m)],
     ))

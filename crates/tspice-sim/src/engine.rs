@@ -13,16 +13,21 @@ use crate::ctx::{
     UnknownAlloc, UnknownKind,
 };
 use crate::devices::DeviceGroup;
+use crate::devices::adev::ADevGroup;
+use crate::devices::ammeter::AmmeterGroup;
 use crate::devices::behavioral::BehavioralGroup;
 use crate::devices::bjt::BjtGroup;
 use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::jfet::JfetGroup;
+use crate::devices::laplace::LaplaceGroup;
 use crate::devices::mos1::Mos1Group;
+use crate::devices::nonlinear_lc::{NlCapGroup, NlIndGroup};
 use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
 use crate::devices::sources::{ISourceGroup, VSourceGroup};
 use crate::devices::switch::SwitchGroup;
+use crate::devices::tline::TLineGroup;
 use crate::devices::vdmos::VdmosGroup;
 
 /// Parameters of one Newton solve.
@@ -73,6 +78,15 @@ pub struct Engine {
     pub node_diag: Vec<usize>,
     pub method: Method,
     pub total_iters: u64,
+    /// Diagonal handles of floating nodes (get `gfloat` to ground).
+    pub float_diag: Vec<usize>,
+    /// Setup warnings (topology check).
+    pub warnings: Vec<String>,
+    /// Unknown that failed to converge in the last failed Newton solve.
+    pub last_trouble: Option<String>,
+    debug_newton: bool,
+    /// Global factor on all independent sources (`.tran startup`).
+    pub src_scale: f64,
     pub uic_inductor_ics: Vec<(usize, f64)>,
 }
 
@@ -124,12 +138,17 @@ impl Engine {
         let mut jfet = JfetGroup::default();
         let mut mos = Mos1Group::default();
         let mut vdmos = VdmosGroup::default();
+        let mut nlc = NlCapGroup::default();
+        let mut lap = LaplaceGroup::default();
+        let mut tl = TLineGroup::default();
+        let mut adev = ADevGroup::default();
+        let mut nll = NlIndGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
                 .as_ref()
                 .and_then(|m| ckt.models.get(&m.to_ascii_lowercase()))
         };
-        let renamed: Vec<tspice_netlist::circuit::Element> = ckt
+        let mut renamed: Vec<tspice_netlist::circuit::Element> = ckt
             .elements
             .iter()
             .map(|e| {
@@ -140,7 +159,80 @@ impl Engine {
                 e
             })
             .collect();
-        for e in &renamed {
+        // `I(R)` of a linear resistor in behavioral expressions becomes
+        // V(a,b)/R (resistors have no branch-current unknown).
+        {
+            use tspice_expr::{BinaryOp, Expr};
+            let res: HashMap<String, (String, String, f64)> = ckt
+                .elements
+                .iter()
+                .filter(|e| e.kind == ElementKind::Resistor && e.nodes.len() >= 2)
+                .filter_map(|e| {
+                    let r = ["r", "value", "resistance"]
+                        .iter()
+                        .find_map(|k| e.params.get(*k).copied())?;
+                    let name = |n: u32| ckt.nodes.get(n as usize).cloned().unwrap_or_default();
+                    Some((
+                        e.name.to_ascii_lowercase(),
+                        (name(e.nodes[0]), name(e.nodes[1]), r),
+                    ))
+                })
+                .collect();
+            if !res.is_empty() {
+                for e in renamed.iter_mut() {
+                    for x in e.exprs.values_mut() {
+                        *x = x.rewrite(&mut |t| match t {
+                            Expr::Current(f, d)
+                                if f.eq_ignore_ascii_case("i")
+                                    && res.contains_key(&d.to_ascii_lowercase()) =>
+                            {
+                                let (a, b, r) = &res[&d.to_ascii_lowercase()];
+                                Expr::Binary(
+                                    BinaryOp::Div,
+                                    Box::new(Expr::Voltage(a.clone(), Some(b.clone()))),
+                                    Box::new(Expr::Num(*r)),
+                                )
+                            }
+                            other => other,
+                        });
+                    }
+                }
+            }
+        }
+        // Subcircuit pin ammeters (`Ix(x1:pin)`): measured pins get their
+        // own node, numbered right after the circuit nodes.
+        let mut amm = AmmeterGroup::default();
+        let mut n_nodes = ckt.nodes.len().max(1);
+        let mut pin_nodes = Vec::new();
+        let mut pin_wires: Vec<(usize, usize)> = Vec::new();
+        for pin in &ckt.subckt_pins {
+            let name = format!("Ix({}:{})", pin.instance, pin.pin);
+            let wanted = if ckt.saves.is_empty() {
+                !pin.instance.contains(':')
+            } else {
+                ckt.saves
+                    .iter()
+                    .any(|p| crate::output::glob_match(p, &name))
+            };
+            if !wanted {
+                continue;
+            }
+            let Some(&(e0, t0)) = pin.terminals.first() else {
+                amm.add(name, None);
+                continue;
+            };
+            let outer = renamed[e0 as usize].nodes[t0 as usize] as usize;
+            let inner = n_nodes;
+            n_nodes += 1;
+            for &(ei, ti) in &pin.terminals {
+                renamed[ei as usize].nodes[ti as usize] = inner as u32;
+            }
+            pin_nodes.push(format!("{}:{}", pin.instance, pin.pin));
+            pin_wires.push((outer, inner));
+            amm.add(name, Some((outer, inner)));
+        }
+        let mut cap_of_elem: HashMap<usize, usize> = HashMap::new();
+        for (ei, e) in renamed.iter().enumerate() {
             let nn = e.nodes.len();
             let need = |k: usize| -> Result<(), SimError> {
                 if nn < k {
@@ -153,7 +245,7 @@ impl Engine {
                 }
             };
             for &n in &e.nodes {
-                if n as usize >= ckt.nodes.len().max(1) {
+                if n as usize >= n_nodes {
                     return Err(SimError::Setup(format!(
                         "{}: node index {n} out of range",
                         e.name
@@ -174,16 +266,19 @@ impl Engine {
                 ElementKind::Capacitor => {
                     need(2)?;
                     if e.exprs.contains_key("q") {
-                        return Err(SimError::Unsupported(format!("{}: Q= capacitor", e.name)));
+                        nlc.add(e)?
+                    } else {
+                        cap_of_elem.insert(ei, cap.len());
+                        cap.add(e, &p)?
                     }
-                    cap.add(e, &p)?
                 }
                 ElementKind::Inductor => {
                     need(2)?;
                     if e.exprs.contains_key("flux") {
-                        return Err(SimError::Unsupported(format!("{}: Flux= inductor", e.name)));
+                        nll.add(e, p.thev_induc)?
+                    } else {
+                        ind.add(e, &p)?
                     }
-                    ind.add(e, &p)?
                 }
                 ElementKind::MutualInductance => ind.add_coupling(e)?,
                 ElementKind::VoltageSource => {
@@ -196,7 +291,9 @@ impl Engine {
                 }
                 ElementKind::Vcvs | ElementKind::Cccs | ElementKind::Vccs | ElementKind::Ccvs => {
                     need(2)?;
-                    if e.exprs.contains_key("value") {
+                    if e.exprs.contains_key("laplace") {
+                        lap.add(e)?
+                    } else if e.exprs.contains_key("value") {
                         beh.add(e)?
                     } else {
                         ctl.add(e)?
@@ -231,6 +328,14 @@ impl Engine {
                         mos.add(e, m, &p)?
                     }
                 }
+                ElementKind::Special => {
+                    need(8)?;
+                    adev.add(e)?
+                }
+                ElementKind::TLine => {
+                    need(4)?;
+                    tl.add(e)?
+                }
                 other => {
                     return Err(SimError::Unsupported(format!(
                         "{}: element type {other:?}",
@@ -240,6 +345,40 @@ impl Engine {
             }
         }
         ind.finish(&p)?;
+        // topology check (LTspice `topologycheck`): voltage-source loops,
+        // floating nodes
+        let mut warnings = Vec::new();
+        let mut float_nodes = Vec::new();
+        if o.topologycheck {
+            let grounded: Vec<usize> = ckt
+                .ics
+                .iter()
+                .filter_map(|ic| match ic {
+                    InitialCondition::NodeVoltage(n, _) => Some(*n as usize),
+                    _ => None,
+                })
+                .collect();
+            let node_name = |n: usize| -> String {
+                if n < ckt.nodes.len() {
+                    ckt.nodes[n].clone()
+                } else {
+                    pin_nodes
+                        .get(n - ckt.nodes.len().max(1))
+                        .cloned()
+                        .unwrap_or_else(|| format!("#{n}"))
+                }
+            };
+            let topo =
+                crate::topology::analyze(&renamed, &pin_wires, &grounded, n_nodes, &node_name)
+                    .map_err(SimError::Setup)?;
+            for ei in topo.cap_bump {
+                if let Some(&ci) = cap_of_elem.get(&ei) {
+                    cap.set_min_leak(ci, o.gfloat.max(1e-15));
+                }
+            }
+            float_nodes = topo.float_nodes;
+            warnings = topo.warnings;
+        }
         let mut ichold = IcHoldGroup::default();
         let mut uic_inductor_ics = Vec::new();
         for ic in &ckt.ics {
@@ -284,10 +423,19 @@ impl Engine {
         push!(jfet);
         push!(mos);
         push!(vdmos);
+        push!(nlc);
+        push!(lap);
+        push!(tl);
+        push!(adev);
+        push!(nll);
+        push!(amm);
 
         // Phase A
         let mut ua = UnknownAlloc::new(&ckt.nodes);
         let n_circuit_nodes = ua.names.len();
+        for name in pin_nodes {
+            ua.internal_node(name);
+        }
         for g in groups.iter_mut() {
             g.alloc_unknowns(&mut ua)?;
         }
@@ -314,6 +462,7 @@ impl Engine {
                 node_diag.push(h);
             }
         }
+        let float_diag: Vec<usize> = float_nodes.iter().map(|&i| ma.entry(i, i)).collect();
         for g in groups.iter_mut() {
             g.alloc_matrix(&mut ma)?;
         }
@@ -322,7 +471,10 @@ impl Engine {
         let nnz = pattern.nnz();
         let mut lu = LuSolver::new(pattern.clone());
         lu.pivrel = o.pivrel;
-        lu.pivtol = o.pivtol;
+        // LTspice factors matrices with pivots far below `pivtol` (e.g. a
+        // node held only by a 1e16 ohm resistor, Educational/S-param.asc);
+        // only (numerically) zero pivots are singular.
+        lu.pivtol = o.pivtol * 1e-17;
         let method = match o.method {
             IntegrationMethod::Gear => Method::Gear,
             _ => Method::Trap,
@@ -345,6 +497,11 @@ impl Engine {
             node_diag,
             method,
             total_iters: 0,
+            float_diag,
+            warnings,
+            last_trouble: None,
+            debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
+            src_scale: 1.0,
             uic_inductor_ics,
         })
     }
@@ -393,7 +550,7 @@ impl Engine {
             integ: ctl.integ,
             time: ctl.time,
             init,
-            src_factor: ctl.src_factor,
+            src_factor: ctl.src_factor * self.src_scale,
             noncon: 0,
             use_ic: ctl.use_ic,
             uic: false,
@@ -408,6 +565,9 @@ impl Engine {
             for &h in &self.node_diag {
                 self.mat[h] += gd;
             }
+        }
+        for &h in &self.float_diag {
+            self.mat[h] += self.opts.gfloat;
         }
         self.mat[0] = 0.0;
         self.rhs[0] = 0.0;
@@ -471,7 +631,7 @@ impl Engine {
             self.total_iters += 1;
             self.solve_linear()?;
             let conv = init == InitMode::Float && noncon == 0 && iter > 0 && self.converged();
-            if std::env::var_os("TSPICE_DEBUG_NEWTON").is_some() {
+            if self.debug_newton {
                 let (mut wi, mut wd) = (0, 0.0f64);
                 for i in 1..self.x.len() {
                     let d = (self.xnew[i] - self.x[i]).abs();
@@ -491,6 +651,20 @@ impl Engine {
             }
             init = InitMode::Float;
         }
+        // remember the unknown that moved most in the last iteration
+        let (mut wi, mut wd) = (0, 0.0f64);
+        for i in 1..self.x.len() {
+            let d = (self.xnew[i] - self.x[i]).abs();
+            if d > wd {
+                wd = d;
+                wi = i;
+            }
+        }
+        self.last_trouble = if wi > 0 {
+            Some(self.names[wi].clone())
+        } else {
+            None
+        };
         Err(NewtonFail::NoConvergence)
     }
 
@@ -788,28 +962,67 @@ impl Engine {
                 c.mat[h].re += self.opts.gshunt;
             }
         }
+        for &h in &self.float_diag {
+            c.mat[h].re += self.opts.gfloat;
+        }
         c.mat[0] = Complex64::new(0.0, 0.0);
         c.rhs[0] = Complex64::new(0.0, 0.0);
     }
 
-    /// Largest step allowed by device LTE / events for the candidate point.
-    pub fn trunc(&self, integ: Integ, hmin: f64, xprev: &[f64]) -> f64 {
+    /// Largest step allowed by device LTE / events for the candidate
+    /// point, and whether a device demands that the step be rejected.
+    pub fn trunc(&self, integ: Integ, hmin: f64, time: f64, xprev: &[f64]) -> (f64, bool) {
         let c = TruncCtx {
             st: &self.states,
             integ,
             p: &self.p,
             hmin,
+            time,
+            reject: std::cell::Cell::new(false),
+            event: std::cell::Cell::new(false),
         };
-        self.groups
-            .iter()
-            .map(|g| g.trunc(&c, &self.x, xprev))
-            .fold(f64::INFINITY, f64::min)
+        let mut dt = f64::INFINITY;
+        let mut dt_event = f64::INFINITY;
+        for g in &self.groups {
+            let had = c.event.get();
+            c.event.set(false);
+            let d = g.trunc(&c, &self.x, xprev);
+            if c.event.get() {
+                dt_event = dt_event.min(d);
+            }
+            c.event.set(had || c.event.get());
+            dt = dt.min(d);
+        }
+        if c.event.get() {
+            dt = dt_event;
+        }
+        (dt, c.reject.get())
     }
 
     pub fn next_breakpoint(&self, t: f64) -> f64 {
         self.groups
             .iter()
             .map(|g| g.next_breakpoint(t))
+            .fold(f64::INFINITY, f64::min)
+    }
+
+    /// Noise generators of all devices at the operating point.
+    pub fn noise_sources(&self, freq: f64, out: &mut Vec<crate::ctx::NoiseSrc>) {
+        let c = crate::ctx::NoiseCtx {
+            x: &self.x,
+            st: &self.states,
+            p: &self.p,
+            freq,
+        };
+        for g in &self.groups {
+            g.noise(&c, out);
+        }
+    }
+
+    pub fn next_corner(&self, t: f64) -> f64 {
+        self.groups
+            .iter()
+            .map(|g| g.next_corner(t))
             .fold(f64::INFINITY, f64::min)
     }
 

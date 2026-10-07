@@ -28,6 +28,7 @@ pub mod devices;
 pub mod engine;
 pub mod expr;
 pub mod output;
+pub mod topology;
 pub mod waveform;
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
@@ -38,12 +39,36 @@ pub enum SimError {
     Singular { node: String },
     #[error("{analysis}: failed to converge ({detail})")]
     NoConvergence { analysis: String, detail: String },
-    #[error("time step too small at t={time:e}")]
-    TimestepTooSmall { time: f64 },
+    #[error("time step too small at t={time:e}{}", if culprit.is_empty() { String::new() } else { format!(": trouble with {culprit}") })]
+    TimestepTooSmall { time: f64, culprit: String },
     #[error("unsupported: {0}")]
     Unsupported(String),
     #[error("simulation cancelled")]
     Cancelled,
+    /// A transient that failed part-way: the error, and the points computed
+    /// up to the failure (for plotting/diagnosis).
+    #[error("{error}")]
+    Partial {
+        error: Box<SimError>,
+        data: Box<Dataset>,
+    },
+}
+
+impl SimError {
+    /// The underlying error (unwraps [`SimError::Partial`]).
+    pub fn inner(&self) -> &SimError {
+        match self {
+            SimError::Partial { error, .. } => error.inner(),
+            e => e,
+        }
+    }
+    /// Results computed before the failure, if any.
+    pub fn partial_data(&self) -> Option<&Dataset> {
+        match self {
+            SimError::Partial { data, .. } => Some(data),
+            _ => None,
+        }
+    }
 }
 
 /// Progress report passed to the progress callback.

@@ -11,8 +11,8 @@ use super::junction::{self, depletion, fetlim, limvds, pnjlim};
 use super::{DeviceGroup, has_flag, mgiven, mp, mpa, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, InitMode, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc,
-    dev_display,
+    AcCtx, InitMode, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams,
+    States, TruncCtx, UnknownAlloc, dev_display,
 };
 
 #[derive(Debug, Clone)]
@@ -45,6 +45,8 @@ struct MModel {
     ld: f64,
     fc: f64,
     tnom: f64,
+    kf: f64,
+    af: f64,
 }
 
 impl MModel {
@@ -110,6 +112,8 @@ impl MModel {
             ld: mp(m, "ld", 0.0),
             fc: mp(m, "fc", 0.5),
             tnom,
+            kf: mp(m, "kf", 0.0),
+            af: mp(m, "af", 1.0),
         }
     }
 }
@@ -774,6 +778,43 @@ impl DeviceGroup for Mos1Group {
             stamp(
                 ck.mat, &d.h, d.gdpr, d.gspr, gm, gds, gmbs, gbd, gbs, gcgs, gcgd, gcgb, rev,
             );
+        }
+    }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        // rd/rs thermal, channel 8kT*gm/3; flicker (oracle, sim2/noise_mos,
+        // noise_mix): kf*gm^2/(Cox'*W*Leff*f^af)
+        for d in &self.devs {
+            let o = &d.op;
+            let mut push = |part: &'static str, a: usize, b: usize, psd: f64| {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part,
+                    port: NoisePort::Current(a, b),
+                    psd,
+                })
+            };
+            push(
+                "rd",
+                d.d,
+                d.di,
+                if d.di != d.d { c.thermal(d.gdpr) } else { 0.0 },
+            );
+            push(
+                "rs",
+                d.s,
+                d.si,
+                if d.si != d.s { c.thermal(d.gspr) } else { 0.0 },
+            );
+            push("rg", d.g, d.g, 0.0);
+            push("rb", d.b, d.b, 0.0);
+            push("sid", d.di, d.si, 8.0 / 3.0 * c.kt() * o.gm.abs());
+            let coxa = d.m.tox.map(|t| junction::EPS_OX / t).unwrap_or(0.0);
+            let fl = if coxa > 0.0 && d.leff > 0.0 && c.freq > 0.0 && d.m.kf != 0.0 {
+                d.m.kf * o.gm * o.gm * d.mult / (coxa * d.w * d.leff * c.freq.powf(d.m.af))
+            } else {
+                0.0
+            };
+            push("fid", d.di, d.si, fl);
         }
     }
     fn load_ac(&mut self, ck: &mut AcCtx) {

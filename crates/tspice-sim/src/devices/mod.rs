@@ -20,8 +20,12 @@
 use num_complex::Complex64;
 
 use crate::SimError;
-use crate::ctx::{AcCtx, LoadCtx, MatrixAlloc, OutVar, States, TruncCtx, UnknownAlloc};
+use crate::ctx::{
+    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoiseSrc, OutVar, States, TruncCtx, UnknownAlloc,
+};
 
+pub mod adev;
+pub mod ammeter;
 pub mod behavioral;
 pub mod bjt;
 pub mod controlled;
@@ -29,10 +33,13 @@ pub mod diode;
 pub mod ichold;
 pub mod jfet;
 pub mod junction;
+pub mod laplace;
 pub mod mos1;
+pub mod nonlinear_lc;
 pub mod passive;
 pub mod sources;
 pub mod switch;
+pub mod tline;
 pub mod vdmos;
 
 /// One batch of devices of the same kind.
@@ -53,6 +60,9 @@ pub trait DeviceGroup: Send {
     /// Small-signal stamps at the operating point (call after a final `load`).
     fn load_ac(&mut self, _c: &mut AcCtx) {}
 
+    /// Noise generators at the operating point (call after a final load).
+    fn noise(&self, _c: &NoiseCtx, _out: &mut Vec<NoiseSrc>) {}
+
     /// Set initial transient state for a `uic` start (charges from `ic=`).
     fn init_uic(&mut self, _x: &[f64], _st: &mut States) {}
 
@@ -66,19 +76,38 @@ pub trait DeviceGroup: Send {
         false
     }
 
+    /// True (once) if the last accepted point ended a located switching
+    /// event: the next step restarts from 16x the crossing step.
+    fn take_restart(&mut self) -> bool {
+        false
+    }
+
     /// Largest acceptable step (LTE / event control) for the candidate point.
     fn trunc(&self, _c: &TruncCtx, _x: &[f64], _xprev: &[f64]) -> f64 {
         f64::INFINITY
     }
 
-    /// First source breakpoint strictly after `t`.
+    /// First source breakpoint strictly after `t`. Breakpoints are hit
+    /// exactly and restart the integration (backward Euler, small step).
     fn next_breakpoint(&self, _t: f64) -> f64 {
+        f64::INFINITY
+    }
+
+    /// First waveform corner strictly after `t` (PULSE). Corners are hit
+    /// exactly but do not restart the integration: the step that was cut
+    /// short is resumed after the corner (LTspice behaviour, oracle).
+    fn next_corner(&self, _t: f64) -> f64 {
         f64::INFINITY
     }
 
     /// Smallest waveform feature / max step hints: (min_feature, max_step).
     fn time_hints(&self) -> (f64, f64) {
         (f64::INFINITY, f64::INFINITY)
+    }
+
+    /// Reject a transient analysis this group cannot simulate.
+    fn check_tran(&self) -> Result<(), SimError> {
+        Ok(())
     }
 
     /// Resolve transient-dependent defaults of waveforms.

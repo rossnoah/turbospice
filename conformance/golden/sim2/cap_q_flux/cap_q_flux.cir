@@ -1,0 +1,10 @@
+* Nonlinear capacitor (Q=) and inductor (Flux=)
+* tspice: tier=tolerance
+V1 in 0 SINE(0 2 10k)
+R1 in a 1k
+C1 a 0 Q=1n*x+0.5n*x**3/3
+R2 in b 100
+L1 b 0 Flux=1m*tanh(x/0.01)
+.tran 0 300u 0 0.2u
+.options numdgt=16 plotwinsize=0
+.end

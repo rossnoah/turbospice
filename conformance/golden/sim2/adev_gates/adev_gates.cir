@@ -1,0 +1,24 @@
+* A-devices: gates, Schmitt, delays, slew, output impedance
+* tspice: tier=tolerance nrms=0.03 edge_tol=1e-3 edge_level=mid signals=V(o1),V(o1n),V(o2),V(o2n),V(o3),V(o3n),V(o4),V(o4n),V(o6),V(o6n),V(o7),V(o9),V(o11),V(o11n),V(o14),V(o14n) reason="logic edges are compared by timing; LTspice's Trise/Tfall output shape (pre-emptive start, exponential tail) is not reproduced; LTspice switches gates at the first time point past the threshold (up to one step late) while tspice-sim locates the crossing"
+V1 a 0 PULSE(0 1 1u 10u 10u 20u 60u)
+V2 b 0 PULSE(0 1 21u 10u 10u 20u 60u)
+A1 a 0 0 0 0 o1 o1n 0 BUF
+R1 o1 0 10
+R1n o1n 0 1k
+A2 a b 0 0 0 o2 o2n 0 AND
+R2 o2 0 1k
+A3 a b 0 0 0 o3 o3n 0 OR
+A4 a b 0 0 0 o4 o4n 0 XOR
+A6 a 0 0 0 0 o6 o6n 0 BUF Vhigh=5 Vlow=-1 Rout=100 Ref=0.3
+R6 o6 0 100
+A7 a 0 0 0 0 o7 0 0 BUF Td=2u
+A8 a 0 0 0 0 o8 0 0 BUF Trise=3u Tfall=1u
+A9 a 0 0 0 0 o9 0 0 BUF Tau=2u
+A10 a 0 0 0 0 o10 0 0 BUF Cout=1n
+R10 o10 0 1k
+A11 a 0 0 0 0 o11 o11n 0 SCHMITT Vt=0.5 Vh=0.2
+A14 a b 0 0 0 o14 o14n 0 AND Rhigh=10 Rlow=1000
+R14 o14 0 100
+.tran 0 60u 0 50n
+.options numdgt=16 plotwinsize=0
+.end

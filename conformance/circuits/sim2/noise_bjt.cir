@@ -1,0 +1,16 @@
+* .noise: common-emitter BJT amplifier (rb, re, rc thermal, shot, flicker)
+* tspice: tier=tolerance
+Vcc vcc 0 12
+Vin in 0 0 AC 1
+Rs in s 1k
+Cc s b 10u
+Rb1 vcc b 100k
+Rb2 b 0 22k
+Rc vcc c 4.7k
+Re e 0 1k
+Q1 c b e QN
+.model QN NPN(Is=1e-15 Bf=150 Vaf=80 Rb=100 Re=1 Rc=10 Cje=10p Cjc=5p Tf=0.3n Kf=1e-15 Af=1)
+.noise V(c) Vin dec 10 1 1G
+.options numdgt=16 plotwinsize=0
+.meas NOISE nin1k FIND V(inoise) AT 1k
+.end

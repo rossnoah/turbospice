@@ -1,0 +1,13 @@
+* MOSFET levels 2 and 3 output characteristics
+* tspice: tier=tolerance
+Vg g 0 2
+Vd d 0 0
+M1 d g 0 0 N2 L=2u W=20u
+M2 d g 0 0 N3 L=2u W=20u
+M3 d g 0 0 N2B L=5u W=10u
+.model N2 NMOS(Level=2 Vto=0.7 Kp=50u Gamma=0.4 Phi=0.65 Lambda=0.02 Tox=20n Uo=600 Ucrit=1e4 Uexp=0.1 Vmax=5e4 Neff=1 Nsub=1e16)
+.model N3 NMOS(Level=3 Vto=0.7 Kp=50u Gamma=0.4 Phi=0.65 Tox=20n Uo=600 Theta=0.1 Eta=0.05 Kappa=0.2 Vmax=1e5 Nsub=1e16 Delta=0.5)
+.model N2B NMOS(Level=2 Vto=0.8 Tox=25n Nsub=2e16 Uo=500 Lambda=0.05)
+.dc Vd 0 5 0.05 Vg 1 4 1
+.options numdgt=16 plotwinsize=0
+.end

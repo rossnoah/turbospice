@@ -1,0 +1,13 @@
+* Voltage-controlled switch with current limit
+* tspice: tier=known-diff reason="Ilimit: static limit matches, but LTspice shows limiter dynamics (overshoot to 5.0058 V for 0.5 A into 10 ohm, decaying over us) that are not modeled"
+V1 in 0 10
+V2 ctl 0 PULSE(0 1 10u 1u 1u 50u 100u)
+S1 in out ctl 0 SWL
+R1 out 0 10
+S2 in out2 ctl 0 SWL2
+R2 out2 0 10
+.model SWL SW(Ron=0.1 Roff=1Meg Vt=0.5 Ilimit=0.3)
+.model SWL2 SW(Ron=0.1 Roff=1Meg Vt=0.5 Vh=-0.2 Ilimit=0.5)
+.tran 0 200u 0 0.2u
+.options numdgt=16 plotwinsize=0
+.end

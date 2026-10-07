@@ -13,7 +13,8 @@ use tspice_wave::dataset::VarKind;
 use super::{DeviceGroup, has_flag, mp, mpa};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc, dev_display,
+    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams, States,
+    TruncCtx, UnknownAlloc, dev_display,
 };
 
 #[derive(Debug, Clone)]
@@ -225,7 +226,7 @@ impl DeviceGroup for SwitchGroup {
                 d.smooth_g(vc)
             };
             // current law
-            let (i, gi, dvc) = if d.level == 2 && d.ilimit.is_finite() {
+            let (i, gi, dvc) = if d.ilimit.is_finite() {
                 let t = (g * v / d.ilimit).tanh();
                 let sech2 = 1.0 - t * t;
                 (d.ilimit * t, g * sech2, v * sech2 * dg)
@@ -253,12 +254,15 @@ impl DeviceGroup for SwitchGroup {
     fn accept(&mut self, _x: &[f64], st: &States, _time: f64) {
         // after rotation s[1] is the accepted point and s[2] the one before
         for d in &self.devs {
-            if d.hard() && (st.s[1][d.s] > 0.5) != (st.s[2][d.s] > 0.5) {
+            if d.hard() && d.ctl.is_none() && (st.s[1][d.s] > 0.5) != (st.s[2][d.s] > 0.5) {
                 self.event = true;
             }
         }
     }
     fn take_event(&mut self) -> bool {
+        self.event
+    }
+    fn take_restart(&mut self) -> bool {
         std::mem::take(&mut self.event)
     }
     fn load_ac(&mut self, c: &mut AcCtx) {
@@ -266,11 +270,30 @@ impl DeviceGroup for SwitchGroup {
             c.stamp_g(&d.h, d.di_dv);
         }
     }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        // thermal noise of the switch resistance (oracle, sim2/noise_passive)
+        for d in &self.devs {
+            out.push(NoiseSrc {
+                dev: d.name.clone(),
+                part: "",
+                port: NoisePort::Current(d.a, d.b),
+                psd: c.thermal(d.g),
+            });
+        }
+    }
     fn trunc(&self, c: &TruncCtx, x: &[f64], xp: &[f64]) -> f64 {
+        // Event location (as observed on LTspice): a step in which a hard
+        // switch changes state is rejected and retried up to just before
+        // the crossing (secant estimate from the control voltage); the
+        // state change then happens in a short crossing step (>= 1 ns),
+        // after which the integration restarts (see the transient loop).
         let mut dt = f64::INFINITY;
         let h = c.integ.h[0];
+        let hcross = (1e-9f64).min(c.hmin * 10.0);
         for d in &self.devs {
-            if !d.hard() {
+            // W switches are not event-located (oracle: the state just
+            // changes at the next time point)
+            if !d.hard() || d.ctl.is_some() {
                 continue;
             }
             let now = c.st.s[0][d.s] > 0.5;
@@ -278,6 +301,7 @@ impl DeviceGroup for SwitchGroup {
             if now == before {
                 continue;
             }
+            c.event.set(true);
             let v0 = d.control(xp);
             let v1 = d.control(x);
             let (ton, toff) = d.trips();
@@ -287,7 +311,21 @@ impl DeviceGroup for SwitchGroup {
             } else {
                 1.0
             };
-            dt = dt.min((frac * h * (1.0 - 1e-3)).max(c.hmin));
+            let est = frac * h;
+            let on_crossing = h - est <= 1e-9 * h;
+            if h <= hcross * (1.0 + 1e-9) || (on_crossing && h <= 16.0 * hcross) {
+                continue; // crossing step, or a short step landing on it
+            }
+            // land on the estimated crossing (secant refinement; just
+            // before it after a long step); if the state has not changed
+            // there, cross with a short step (1 ns)
+            let want = if on_crossing {
+                est * (1.0 - 1e-6)
+            } else {
+                est.max(hcross)
+            };
+            dt = dt.min(want);
+            c.reject.set(true);
         }
         dt
     }
@@ -302,7 +340,7 @@ impl DeviceGroup for SwitchGroup {
     fn eval_outputs(&self, x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             let v = x[d.a] - x[d.b];
-            let i = if d.level == 2 && d.ilimit.is_finite() {
+            let i = if d.ilimit.is_finite() {
                 d.ilimit * (d.g * v / d.ilimit).tanh()
             } else {
                 d.g * v

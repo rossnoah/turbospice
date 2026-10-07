@@ -18,8 +18,8 @@ use super::junction::{self, depletion, fetlim, limvds, pnjlim};
 use super::{DeviceGroup, has_flag, mflag, mgiven, mp, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, InitMode, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc,
-    dev_display,
+    AcCtx, InitMode, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams,
+    States, TruncCtx, UnknownAlloc, dev_display,
 };
 
 #[derive(Debug, Clone)]
@@ -55,6 +55,8 @@ struct VModel {
     vtotc: Option<f64>,
     oneway: bool,
     tnom: f64,
+    kf: f64,
+    af: f64,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -272,6 +274,8 @@ impl VdmosGroup {
             vtotc: mm.and_then(|m| m.params.get("vtotc").copied()),
             oneway: mflag(mm, "oneway"),
             tnom: mp(mm, "tnom", p.tnom) + junction::CTOK,
+            kf: mp(mm, "kf", 0.0),
+            af: mp(mm, "af", 1.0),
         };
         let l = param(e, &["l"]).unwrap_or_else(|| mp(mm, "l", 1.0));
         let w = param(e, &["w"]).unwrap_or_else(|| mp(mm, "w", 1.0));
@@ -542,6 +546,38 @@ impl DeviceGroup for VdmosGroup {
             if d.m.rds.is_finite() {
                 ck.stamp_g(&h.rds, gs(d.m.rds) * d.mult);
             }
+        }
+    }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        // rd/rs/rg/rb thermal (rds folded into rd), channel 8kT*gm/3,
+        // flicker kf*|Id|^af/f
+        let gs = |r: f64| {
+            if r > 0.0 && r.is_finite() {
+                1.0 / r
+            } else {
+                0.0
+            }
+        };
+        for d in &self.devs {
+            let o = &d.op;
+            let mut push = |part: &'static str, a: usize, b: usize, psd: f64| {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part,
+                    port: NoisePort::Current(a, b),
+                    psd,
+                })
+            };
+            let th = |on: bool, g: f64| if on { c.thermal(g) } else { 0.0 };
+            push("rd", d.d, d.di, th(d.di != d.d, gs(d.m.rd) * d.mult));
+            if d.m.rds.is_finite() {
+                push("rd", d.d, d.s, c.thermal(gs(d.m.rds) * d.mult));
+            }
+            push("rs", d.s, d.si, th(d.si != d.s, gs(d.m.rs) * d.mult));
+            push("rg", d.g, d.gi, th(d.gi != d.g, gs(d.m.rg)));
+            push("rb", d.s, d.ba, th(d.ba != d.s, gs(d.m.rb) * d.mult));
+            push("sid", d.di, d.si, 8.0 / 3.0 * c.kt() * o.gm.abs());
+            push("fid", d.di, d.si, c.flicker(d.m.kf, d.m.af, o.id));
         }
     }
     fn load_ac(&mut self, ck: &mut AcCtx) {

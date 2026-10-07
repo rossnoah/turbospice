@@ -1,0 +1,11 @@
+* .noise: JFET source follower driven by a current source (i(inoise))
+* tspice: tier=tolerance
+Vdd vdd 0 15
+I1 0 g 0 AC 1
+Rg g 0 1Meg
+J1 vdd g s JN
+Rsrc s 0 2k
+.model JN NJF(Vto=-2 Beta=1m Lambda=0.01 Rd=50 Rs=30 Cgs=3p Cgd=2p Kf=1e-16 Af=1)
+.noise V(s) I1 dec 10 1 100Meg
+.options numdgt=16 plotwinsize=0
+.end

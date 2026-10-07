@@ -1,0 +1,10 @@
+* Laplace E source step response in .tran
+* tspice: tier=tolerance
+V1 in 0 PULSE(0 1 10u 1u 1u 200u 400u)
+E1 lp 0 in 0 Laplace=1/(1+s/62831.85)
+R1 lp 0 1k
+E2 bp 0 in 0 Laplace={2e5*s/(s**2 + 2e5*s + 4e10)}
+R2 bp 0 1k
+.tran 0 800u 0 0.5u
+.options numdgt=16 plotwinsize=0
+.end

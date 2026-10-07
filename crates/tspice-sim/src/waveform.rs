@@ -279,6 +279,14 @@ impl Waveform {
     }
 
     /// First breakpoint strictly after `t` (or `INFINITY`).
+    /// PULSE corners are "soft": the time step lands on them, but the
+    /// integration is not restarted (oracle: LTspice keeps trapezoidal
+    /// integration and resumes the interrupted step after a PULSE corner,
+    /// while PWL corners restart with backward Euler and a step cut).
+    pub fn soft_corners(&self) -> bool {
+        matches!(self, Waveform::Pulse { .. })
+    }
+
     pub fn next_breakpoint(&self, t: f64) -> f64 {
         let eps = 1e-15 * t.abs().max(1e-12);
         match self {
