@@ -164,6 +164,7 @@ fn sweep(
             stop,
             incr,
         } => {
+            let incr_span = incr.span;
             let (start, stop, incr) = (
                 frame.num(start).ok()?,
                 frame.num(stop).ok()?,
@@ -173,6 +174,14 @@ fn sweep(
                 b.error(DiagCode::BadValue, "Increment must not be zero.", span);
                 return None;
             }
+            // LTspice flips an increment that points away from `stop`
+            // (oracle: `.dc V1 0 1 -0.25` sweeps 0..1 in 5 points).
+            let incr = if matches!(mode, StepMode::Lin) && (stop - start) * incr < 0.0 {
+                b.warn(DiagCode::BadValue, "Corrected wrong sign of increment.", incr_span);
+                -incr
+            } else {
+                incr
+            };
             let _ = points_form;
             match mode {
                 StepMode::Lin => Sweep::Lin {

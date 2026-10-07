@@ -208,6 +208,23 @@ fn step_errors() {
 }
 
 #[test]
+fn step_wrong_sign_increment_is_corrected() {
+    for src in [
+        "t\n.param x=1\nV1 1 0 {x}\nR1 1 0 1k\n.step param x 1 2 -0.25\n.op\n",
+        "t\n.param x=1\nV1 1 0 {x}\nR1 1 0 1k\n.step param x 2 1 0.25\n.op\n",
+    ] {
+        let r = elab(src);
+        assert_eq!(r.circuits.len(), 5, "{src}");
+        assert!(
+            r.diagnostics
+                .iter()
+                .any(|d| d.message.contains("Corrected wrong sign of increment.")),
+            "{src}"
+        );
+    }
+}
+
+#[test]
 fn source_forms() {
     let r = elab(
         "t\nV1 a 0 DC 1 AC 1 90\nV2 b 0 SINE(0 1 1k 1m 10 90 3) AC 2\nV3 c 0 SIN(1 2)\nV4 d 0 EXP(0 1 1u 1u 2u 1u)\nV5 e 0 SFFM(0 1 1meg 5 1k)\nV6 f 0 PULSE(0 5 1u 1n)\nI1 g 0 2m load\nV7 h 0 AC=2\nV8 i 0 PULSE(0 1 0 1n 1n 1u 2u 5) Rser=50 Cpar=1p\nI2 j 0 1m AC=1,45\nV9 k 0 {2*3}\n.tran 1m\n",

@@ -324,3 +324,16 @@ Ad-hoc oracle run (agent-feedback work, 2026-10-07). `t.cir`: `V1 a 0 1`, `R1 a 
 | `.meas` inside an included file | Honoured; it is printed first (in netlist expansion order). |
 
 turbo-spice also adds a `note` diagnostic ("N statements after .end ignored"), which LTspice doesn't print.
+
+## Increment of the wrong sign in `.step` / `.dc` (oracle runs, 2026-10-07)
+
+Circuits: `conformance/circuits/step/wrong_sign_incr.cir` (`.step D dmod(N) 1 2 -0.25` with
+`.dc V1 2 0 0.25`) and `wrong_sign_param.cir` (`.step param r 2k 1k 250` with `.dc V1 0 1 -0.5`).
+
+| Question | Answer |
+|---|---|
+| Linear range whose increment points away from stop | Not an error: LTspice prints `<file>(<line>): Corrected wrong sign of increment.` with a caret under the increment and flips its sign. `.step param r 1k 2k -250` runs 5 steps (1k..2k); `.dc V1 0 1 -0.25` gives 5 points. |
+| Which commands | `.step` (param, model param) and `.dc` alike. For a stepped `.dc`, the `.dc` message is repeated before every step. |
+| dec/oct | Not affected (no sign). |
+
+turbo-spice emits a warning with the same text at the increment's span.
