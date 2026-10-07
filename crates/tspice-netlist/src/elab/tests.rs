@@ -596,7 +596,8 @@ fn analyses_and_outputs() {
         MeasureSpec {
             analysis: Some("ac".into()),
             name: "g".into(),
-            body: "FIND V(in) AT=1k".into()
+            body: "FIND V(in) AT=1k".into(),
+            span: c.measures[0].span,
         }
     );
     assert_eq!(c.measures[1].analysis, None);
@@ -719,6 +720,31 @@ fn string_params_for_names_and_nodes() {
     assert_eq!(el(c, "d1").model.as_deref(), Some("d2"));
     assert!(c.elements.iter().any(|e| e.name == "x1:r1"));
     assert_eq!(node(c, el(c, "r9").nodes[0]), "2.5");
+}
+
+/// `.end` in an included file ends that file only; the includer goes on.
+/// Oracle: answers.md "`.end` in an included file".
+#[test]
+fn end_in_include_ends_only_that_file() {
+    let d = tmpdir("endinc");
+    std::fs::write(
+        d.join("inc.inc"),
+        "R2 a b 1k\n.meas op inc_before FIND V(a)\n.end\nR4 a d 1k\n.meas op inc_after FIND V(a)\n",
+    )
+    .unwrap();
+    std::fs::write(
+        d.join("t.cir"),
+        "t\nV1 a 0 1\n.include inc.inc\nR3 a 0 1k\n.op\n.meas op top FIND V(a)\n.end\n.meas op after FIND V(a)\nR5 a 0 1\n",
+    )
+    .unwrap();
+    let n = crate::parse_file(d.join("t.cir")).unwrap();
+    let r = elaborate(&n, &ElabOptions::default()).unwrap_or_else(|e| panic!("{e}"));
+    let c = &r.circuits[0];
+    let names: Vec<&str> = c.elements.iter().map(|e| e.name.as_str()).collect();
+    assert!(names.contains(&"r2") && names.contains(&"r3"), "{names:?}");
+    assert!(!names.contains(&"r4") && !names.contains(&"r5"), "{names:?}");
+    let meas: Vec<&str> = c.measures.iter().map(|m| m.name.as_str()).collect();
+    assert_eq!(meas, vec!["inc_before", "top"]);
 }
 
 #[test]
