@@ -438,6 +438,9 @@ impl Ctx<'_> {
             } else if up == "Q" && pins.len() == 3 {
                 // 3-terminal BJT: substrate to ground.
                 nodes.push("0".into());
+            } else if up == "Q" && nodes.len() == 4 {
+                // The substrate node of a 4-terminal BJT is bracketed.
+                nodes[3] = format!("[{}]", nodes[3]);
             }
             if let Some(file) = &model_file {
                 let disp = self.symbol_display(r);
@@ -491,6 +494,9 @@ impl Ctx<'_> {
             return bare;
         };
         let ports: Vec<String> = r.symbol.pins_in_order().iter().map(|p| p.name().to_string()).collect();
+        // Outer blocks come before the blocks they contain.
+        let slot = self.block_texts.len();
+        self.block_texts.push(String::new());
         self.depth += 1;
         let sub_dir = asc.parent().map(Path::to_path_buf);
         let out = self.sheet(&sub, sub_dir.as_deref());
@@ -501,7 +507,7 @@ impl Ctx<'_> {
             s.push('\n');
         }
         s += &format!(".ends {bare}\n");
-        self.block_texts.push(s);
+        self.block_texts[slot] = s;
         bare
     }
 }

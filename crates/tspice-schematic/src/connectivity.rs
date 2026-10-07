@@ -328,9 +328,10 @@ impl Connectivity {
                 lab.insert(pre_root[ids[&s.a]], k);
             }
         }
-        // Shorts merge labelled nets in file order; the side of the later
-        // pin keeps its label (verified with jumpers).
+        // Shorts merge nets in file order. A label beats a number; between
+        // two labels (or two numbers) the side of the later pin wins.
         let mut d2 = Dsu(pre_root.clone());
+        let mut numb: HashMap<usize, usize> = pre_number.clone();
         let mut short_pins: Vec<&(PinRef, Point, i32)> = pins.iter().filter(|(r, _, _)| is_short(r.item)).collect();
         short_pins.sort_by_key(|(r, _, o)| (r.item, *o, r.pin));
         for w in short_pins.windows(2) {
@@ -342,10 +343,14 @@ impl Connectivity {
                 continue;
             }
             let l = lab.get(&rb).or(lab.get(&ra)).copied();
+            let n = numb.get(&rb).or(numb.get(&ra)).copied();
             d2.union(ra, rb);
             let r = d2.find(ra);
             if let Some(l) = l {
                 lab.insert(r, l);
+            }
+            if let Some(n) = n {
+                numb.insert(r, n);
             }
         }
         let mut label: HashMap<usize, usize> = HashMap::new();
@@ -371,13 +376,11 @@ impl Connectivity {
                 net.kind = NetKind::Unconnected;
             }
         }
-        // N###: the lowest pre-short number among the net's parts.
+        // N###: numbers were allocated before shorts merged nets.
         let mut num: HashMap<usize, usize> = HashMap::new();
-        for (k, r) in pre_root.iter().enumerate() {
-            if let Some(&n) = pre_number.get(r) {
-                let net = net_of(k, &mut dsu, &mut nets);
-                let e = num.entry(net).or_insert(n);
-                *e = (*e).min(n);
+        for k in 0..pts.len() {
+            if let Some(&n) = numb.get(&d2.find(k)) {
+                num.insert(net_of(k, &mut dsu, &mut nets), n);
             }
         }
         for (k, net) in nets.iter_mut().enumerate() {

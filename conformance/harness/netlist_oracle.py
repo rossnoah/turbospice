@@ -5,6 +5,7 @@ usage:
   netlist_oracle.py sample --out DIR --count N [--seed S] ROOT...   pick .asc files whose symbols resolve,
                                                                     copy each (plus local .asy/.asc) to DIR/<k>_<stem>/
   netlist_oracle.py run DIR [-j 5]                                  run the oracle on every DIR/*/*.asc lacking a .net
+  netlist_oracle.py run-files FILE.asc... [-j 5]                    run the oracle on the given schematics
 
 Goldens for ADI examples must stay in a git-ignored directory (conformance/work/).
 Needs re/scripts/ltspice-run (local LTspice under Wine). Runs at most 4-6 jobs in parallel.
@@ -106,17 +107,20 @@ def run(args):
         main = [p for p in d.glob("*.asc") if p.stem.lower() == d.name.split("_", 1)[1].lower()]
         if main and not main[0].with_suffix(".net").exists():
             todo.append(main[0])
+    run_list(todo, args.j)
 
+
+def run_list(todo, jobs):
     def one(p):
         env = dict(os.environ, LTSPICE_TIMEOUT="60")
         subprocess.run([str(RUN), str(p), "-netlist"], env=env, stdout=subprocess.DEVNULL,
                        stderr=subprocess.DEVNULL, timeout=150)
         return p
 
-    with ThreadPoolExecutor(args.j) as ex:
+    with ThreadPoolExecutor(jobs) as ex:
         for p in ex.map(one, todo):
             ok = p.with_suffix(".net").exists()
-            print(("ok  " if ok else "FAIL"), p.parent.name, flush=True)
+            print(("ok  " if ok else "FAIL"), p.parent.name, p.name, flush=True)
 
 
 def main():
@@ -131,8 +135,16 @@ def main():
     r = sub.add_parser("run")
     r.add_argument("dir")
     r.add_argument("-j", type=int, default=5)
+    f = sub.add_parser("run-files")
+    f.add_argument("files", nargs="+")
+    f.add_argument("-j", type=int, default=5)
     a = ap.parse_args()
-    sample(a) if a.cmd == "sample" else run(a)
+    if a.cmd == "sample":
+        sample(a)
+    elif a.cmd == "run":
+        run(a)
+    else:
+        run_list([Path(x) for x in a.files], a.j)
 
 
 if __name__ == "__main__":

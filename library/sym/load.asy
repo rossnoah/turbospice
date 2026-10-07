@@ -1,19 +1,19 @@
 Version 4
 SymbolType CELL
-LINE Normal 0 0 0 18
-LINE Normal 0 62 0 80
-CIRCLE Normal -22 18 22 62
-LINE Normal 0 28 0 52
-LINE Normal -5 44 0 52
-LINE Normal 0 52 5 44
-WINDOW 0 28 8 Left 2
-WINDOW 3 28 76 Left 2
+LINE Normal 16 0 16 12
+LINE Normal 16 52 16 64
+RECTANGLE Normal 0 12 32 52
+LINE Normal 16 20 16 44
+LINE Normal 11 36 16 44
+LINE Normal 16 44 21 36
+WINDOW 0 40 8 Left 2
+WINDOW 3 40 56 Left 2
 SYMATTR Value I
 SYMATTR Prefix I
-SYMATTR Description Current-source load
-PIN 0 0 NONE 0
-PINATTR PinName +
+SYMATTR Description Current-sink load
+PIN 16 0 NONE 0
+PINATTR PinName A
 PINATTR SpiceOrder 1
-PIN 0 80 NONE 0
-PINATTR PinName -
+PIN 16 64 NONE 0
+PINATTR PinName B
 PINATTR SpiceOrder 2

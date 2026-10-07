@@ -54,7 +54,7 @@ class Sym:
         return self
 
     def pin(self, x, y, name, order, just="NONE", off=0):
-        self.p.append(f"PIN {x} {y} {just} {off}\nPINATTR PinName {name}\nPINATTR SpiceOrder {order}")
+        self.p += [f"PIN {x} {y} {just} {off}", f"PINATTR PinName {name}", f"PINATTR SpiceOrder {order}"]
         return self
 
     def save(self, name):
@@ -371,7 +371,30 @@ def opamp5(name, cy, attrs, desc, win3=True):
     s.save(name)
 
 
+def load():
+    s = Sym()
+    s.line(16, 0, 16, 12).line(16, 52, 16, 64)
+    s.rect(0, 12, 32, 52)
+    s.line(16, 20, 16, 44).poly((11, 36), (16, 44), (21, 36))
+    s.win(0, 40, 8).win(3, 40, 56)
+    s.attr("Value", "I").attr("Prefix", "I").attr("Description", "Current-sink load")
+    s.pin(16, 0, "A", 1).pin(16, 64, "B", 2)
+    s.save("load")
+
+
+def jumper():
+    s = Sym()
+    s.line(-32, 64, -20, 64).line(20, 64, 32, 64)
+    s.circle(-20, 60, -12, 68).circle(12, 60, 20, 68)
+    s.arc(-16, 48, 16, 80, 16, 64, -16, 64)
+    s.win(0, 0, 44, "Bottom")
+    s.attr("Prefix", "J").attr("Description", "Jumper: joins two nets so one net can carry two names")
+    s.pin(-32, 64, "+", 1).pin(32, 64, "-", 2)
+    s.save("Misc/jumper")
+
+
 def main():
+    jumper()
     resistor("res", 16, 96)
     resistor("res2", 0, 64)
     capacitor("cap")
@@ -415,7 +438,8 @@ def main():
     mesfet("nigbt", "NIGBT", "N-channel IGBT (supply a .model)", ("C", "G", "E")).save("Misc/nigbt")
     tline("tline", "Td=50n Z0=50", "T", "Lossless transmission line")
     tline("ltline", "LTRA", "O", "Lossy transmission line (supply a .model)", lossy=True)
-    current("load", "Current-source load", "I", "I")
+    load()
+    current("load2", "Current-source load", "I", "I")
     opamp_ideal()
     opamp5("OpAmps/opamp2", 64, [("Value", "opamp2"), ("Prefix", "X")],
            "Five-terminal op amp symbol for a subcircuit you supply")
