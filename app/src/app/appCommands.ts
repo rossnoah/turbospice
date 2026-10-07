@@ -36,7 +36,8 @@ import { workspace } from "../workspace/workspace";
 import { closeAll, closeDoc, newNetlist, newSchematic, openExample, openWithDialog, saveDoc } from "./documents";
 import { panelLayout, resetLayout, showBottomTab, toggleDock } from "./layout/panelLayout";
 import { openAbout, openSettings } from "./settingsDialogs";
-import { canRun, runActive, showLog, simState, stopSimulation, viewNetlist } from "./simulate";
+import { canRun, canStop, runActive, showLog, stopSimulation, viewNetlist } from "./simulate";
+import { simCommands } from "./simCommands";
 import { SchematicController } from "../schematic";
 import { paletteOpen } from "./palette";
 
@@ -243,7 +244,7 @@ export function appCommands(): CommandDef[] {
       context: "global",
       icon: Square,
       keywords: "halt abort",
-      enabled: () => simState.get().running,
+      enabled: canStop,
       run: stopSimulation,
     },
     { id: "window.tileH", title: "Tile Horizontally", category: "Window", context: "global", icon: Rows2, run: () => workspace.tile("column") },
@@ -254,5 +255,6 @@ export function appCommands(): CommandDef[] {
     { id: "window.nextTab", title: "Next Tab", category: "Window", context: "global", enabled: hasDoc, run: () => workspace.nextTab() },
     { id: "window.closeAll", title: "Close Everything", category: "Window", context: "global", icon: LayoutGrid, enabled: hasDoc, run: closeAll },
     { id: "help.about", title: "About TurboSpice", category: "Help", context: "global", icon: Info, run: openAbout },
+    ...simCommands(),
   ];
 }

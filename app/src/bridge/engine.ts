@@ -149,6 +149,29 @@ export interface RunDiagnostic {
   col?: number;
   source?: string;
   notes?: string[];
+  end_line?: number;
+  end_col?: number;
+  /** The circuit element the problem is about (`K1`, `x1:Q3`). */
+  element?: string;
+}
+
+/** One `.meas` result (per step for stepped runs). */
+export interface MeasValue {
+  name: string;
+  /** 0-based step index. */
+  step: number;
+  params?: Record<string, number>;
+  ok: boolean;
+  value?: number;
+  re?: number;
+  im?: number;
+  mag?: number;
+  mag_db?: number;
+  phase_deg?: number;
+  text?: string;
+  at?: number;
+  from?: number;
+  to?: number;
 }
 
 export interface SessionRunResult {
@@ -164,30 +187,84 @@ export interface SessionRunResult {
   elapsedMs: number;
   steps: number;
   points: number;
+  /** Analysis directives in the netlist, in order. */
+  analyses?: string[];
+  selectedAnalysis?: string | null;
+  /** Where a stopped run got to (its results up to there are kept). */
+  stoppedAt?: number | null;
+  measurements?: MeasValue[];
+  /** The netlist that was simulated (a schematic's generated `.net`). */
+  netlistPath?: string | null;
 }
 
 export interface SimProgress {
   running: boolean;
+  path?: string | null;
   fraction: number;
   x: number;
+  /** End of the analysis axis (`tstop`, ...), when known. */
+  xEnd?: number | null;
+  step?: number;
+  steps?: number;
+  paused?: boolean;
+  /** Run time, not counting pauses. */
+  elapsedMs?: number;
+  /** Running jobs (all documents). */
+  jobs?: number;
   elapsed_ms: number;
+}
+
+/** `.save` defaults (Settings › Simulation), used when the netlist has no `.save`. */
+export interface SaveDefaults {
+  device_currents: boolean;
+  subckt_voltages: boolean;
+  subckt_currents: boolean;
+}
+
+export interface RunOptions {
+  /** Which analysis directive to run when there are several. */
+  analysis?: string | null;
+  /** Default directives (`.options ...`); the netlist's own settings win. */
+  defaultLines?: string[];
+  saveDefaults?: SaveDefaults | null;
+  /** Write the `.raw` in ASCII. */
+  ascii?: boolean;
+  /** Output folder instead of the input's folder. */
+  outDir?: string | null;
 }
 
 /**
  * Run a schematic or netlist with the built-in engine. `text` is the
  * document's current content (so unsaved edits are simulated); outputs are
- * written next to `path`.
+ * written next to `path`. Each document runs as its own job.
  */
-export function sessionRun(path: string, text: string | null, lib: LibArgs): Promise<SessionRunResult> {
-  return bridge.engine<SessionRunResult>("sim_run", { path, text, ...lib });
+export function sessionRun(path: string, text: string | null, lib: LibArgs, opts: RunOptions = {}): Promise<SessionRunResult> {
+  return bridge.engine<SessionRunResult>("sim_run", { path, text, ...lib, ...opts });
 }
 
-export function sessionProgress(): Promise<SimProgress> {
-  return bridge.engine<SimProgress>("sim_progress", {});
+/** Progress of the job simulating `path` (or of the latest job). */
+export function sessionProgress(path?: string | null): Promise<SimProgress> {
+  return bridge.engine<SimProgress>("sim_progress", path ? { path } : {});
 }
 
-export function sessionStop(): Promise<boolean> {
-  return bridge.engine<boolean>("sim_stop", {});
+/** All running jobs. */
+export function sessionJobs(): Promise<SimProgress[]> {
+  return bridge.engine<SimProgress[]>("sim_jobs", {});
+}
+
+/** Stop the job simulating `path` (or every job). */
+export function sessionStop(path?: string | null): Promise<boolean> {
+  return bridge.engine<boolean>("sim_stop", path ? { path } : {});
+}
+
+/** Pause or resume the job simulating `path` (or every job). */
+export function sessionPause(path: string | null, paused: boolean): Promise<boolean> {
+  return bridge.engine<boolean>("sim_pause", path ? { path, paused } : { paused });
+}
+
+/** The expanded listing (flattened circuit) of a schematic or netlist. */
+export function expandedListing(path: string, text: string | null, lib: LibArgs): Promise<{ text: string; diagnostics: RunDiagnostic[] }> {
+  return bridge.engine("sim_listing", { path, text, ...lib });
 }
 
 /** SPICE netlist of a schematic, as LTspice's netlister writes it. */

@@ -38,7 +38,7 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
-import type { CommandDef } from "../commands/registry";
+import { executeCommand, type CommandDef } from "../commands/registry";
 import { settings, updateSettings } from "../settings/settings";
 import { notify } from "../ui/toast";
 import type { SchematicController } from "./controller";
@@ -82,7 +82,8 @@ export function schematicCommands(getActive: () => SchematicController | null): 
       icon: Tag,
       keywords: "operating point value dataflag annotate",
     }),
-    cmd("sch.resetT0", "Reset T=0", "Simulate", () => notify("Reset T=0 needs a running simulation (not available yet).", "info")),
+    // Clear Waveforms / Reset T=0 lives with the simulation commands (sim.clearWaveforms).
+    cmd("sch.resetT0", "Reset T=0", "Simulate", () => void executeCommand("sim.clearWaveforms")),
 
     // ---- View
     cmd("sch.zoomArea", "Zoom to Rectangle", "View", (c) => c.editor.startZoomArea(), { icon: ZoomIn }),

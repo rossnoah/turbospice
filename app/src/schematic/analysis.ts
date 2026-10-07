@@ -542,6 +542,8 @@ export interface SweepPreview {
   /** The last value (when count > first.length). */
   last?: number;
   error?: string;
+  /** Something the simulator will adjust (shown as a note, not an error). */
+  note?: string;
 }
 
 const MAX_COUNT = 1e7;
@@ -609,4 +611,154 @@ export function frequencyValues(sweep: SweepType, points: string, fstart: string
 /** Remove floating-point dust (0.30000000000000004 → 0.3). */
 function clean(v: number): number {
   return v === 0 ? 0 : Number(v.toPrecision(12));
+}
+
+/** The text of the warning LTspice prints when it flips a `.step` increment. */
+export const STEP_SIGN_NOTE = "Corrected wrong sign of increment.";
+
+/**
+ * The values a `.step` runs, as the simulator runs them: a linear increment
+ * pointing away from the stop value is negated (with a note), and the runs
+ * go in ascending order whatever the direction written (oracle, answers.md).
+ */
+export function stepValues(s: Pick<StepCommand, "sweep" | "start" | "stop" | "incr" | "list">, firstN = 6): SweepPreview {
+  if (s.sweep !== "lin") return sweepValues(s.sweep, s.start, s.stop, s.incr, s.list, firstN);
+  const a = parseSpiceNumber(s.start);
+  const b = parseSpiceNumber(s.stop);
+  const d = parseSpiceNumber(s.incr);
+  if (a === null || b === null || d === null || d === 0 || a === b) return sweepValues("lin", s.start, s.stop, s.incr, [], firstN);
+  const wrong = Math.sign(b - a) !== Math.sign(d);
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  const p = sweepValues("lin", String(lo), String(hi), String(Math.abs(d)), [], firstN);
+  return wrong ? { ...p, note: STEP_SIGN_NOTE } : p;
+}
+
+// ------------------------------------------------------------------ analysis directives in documents
+
+const ANALYSIS_WORD = /^\s*\.(tran|ac|dc|op|noise|tf)\b/i;
+const COMMENTED_ANALYSIS = /^\s*[;*]+\s*(\.(?:tran|ac|dc|op|noise|tf)\b.*)$/i;
+
+/** An active analysis line inside a schematic directive. */
+export interface DirectiveAnalysis {
+  /** TEXT item id. */
+  id: string;
+  /** 0-based line within the directive text. */
+  line: number;
+  text: string;
+}
+
+/** Active analysis lines of a schematic's SPICE directives, in file order. */
+export function schematicAnalyses(texts: readonly { id: string; kind: string; text: string }[]): DirectiveAnalysis[] {
+  const out: DirectiveAnalysis[] = [];
+  for (const t of texts) {
+    if (t.kind !== "directive") continue;
+    t.text.split("\n").forEach((l, i) => {
+      if (ANALYSIS_WORD.test(l)) out.push({ id: t.id, line: i, text: l.trim() });
+    });
+  }
+  return out;
+}
+
+/** Analysis lines commented out with `;` (or `*`) in some text, uncommented. */
+export function commentedAnalyses(text: string): string[] {
+  const out: string[] = [];
+  for (const l of text.split("\n")) {
+    const m = COMMENTED_ANALYSIS.exec(l);
+    if (m) out.push(m[1].trim());
+  }
+  return out;
+}
+
+/**
+ * Active analysis directives of a netlist (top level: not inside
+ * `.subckt`, not after `.end`), with their 0-based line numbers.
+ */
+export function netlistAnalyses(text: string): { line: number; text: string }[] {
+  const out: { line: number; text: string }[] = [];
+  let depth = 0;
+  const lines = text.split("\n");
+  for (let i = 1; i < lines.length; i++) {
+    const w = lines[i].trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+    if (w === ".subckt" || w === ".macro") depth++;
+    else if (w === ".ends" || w === ".eom") depth = Math.max(0, depth - 1);
+    else if (w === ".end" && depth === 0) break;
+    else if (depth === 0 && ANALYSIS_WORD.test(lines[i])) out.push({ line: i, text: lines[i].trim() });
+  }
+  return out;
+}
+
+/** Comment out line `i` of `text` with a leading `;`. */
+export function commentOutLine(text: string, i: number): string {
+  const lines = text.split("\n");
+  if (i >= 0 && i < lines.length && !/^\s*;/.test(lines[i])) lines[i] = `;${lines[i]}`;
+  return lines.join("\n");
+}
+
+/**
+ * "Make active": comment out every analysis line except `keep` (TEXT id and
+ * line). Returns the texts to change (id → new text).
+ */
+export function makeAnalysisActive(texts: readonly { id: string; kind: string; text: string }[], keep: { id: string; line: number }): Map<string, string> {
+  const changes = new Map<string, string>();
+  for (const a of schematicAnalyses(texts)) {
+    if (a.id === keep.id && a.line === keep.line) continue;
+    const cur = changes.get(a.id) ?? texts.find((t) => t.id === a.id)!.text;
+    changes.set(a.id, commentOutLine(cur, a.line));
+  }
+  return changes;
+}
+
+/** The same for netlist text: comment out other analyses; returns the new text. */
+export function makeNetlistAnalysisActive(text: string, keepLine: number): string {
+  let out = text;
+  for (const a of netlistAnalyses(text)) if (a.line !== keepLine) out = commentOutLine(out, a.line);
+  return out;
+}
+
+/**
+ * Replace analysis line `oldLine` of a directive with `next`. When the kind
+ * changes, the old line stays as a `;` comment (so switching back restores
+ * it), and a commented line of the new kind that `next` came from is removed.
+ */
+export function replaceAnalysisLine(text: string, oldLine: string, next: string): string {
+  const lines = text.split("\n");
+  const i = lines.indexOf(oldLine);
+  const n = next.trim();
+  if (i < 0) return [...lines, n].join("\n");
+  const oldKind = analysisKindOf(oldLine);
+  const newKind = analysisKindOf(n);
+  if (!oldKind || !newKind || oldKind === newKind) {
+    lines[i] = n;
+    return lines.join("\n");
+  }
+  // drop a commented line of the new kind (it is being reactivated)
+  const out: string[] = [];
+  lines.forEach((l, k) => {
+    if (k === i) {
+      out.push(n, `;${oldLine.trim()}`);
+      return;
+    }
+    const m = COMMENTED_ANALYSIS.exec(l);
+    if (m && analysisKindOf(m[1]) === newKind) return;
+    out.push(l);
+  });
+  return out.join("\n");
+}
+
+/** Insert `line` into netlist text before its `.end` (or at the end). */
+export function insertNetlistLine(text: string, line: string): string {
+  const lines = text.split("\n");
+  let at = -1;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (/^\s*\.end\s*$/i.test(lines[i])) {
+      at = i;
+      break;
+    }
+  }
+  if (at < 0) {
+    const trail = lines.length && lines[lines.length - 1] === "" ? lines.length - 1 : lines.length;
+    lines.splice(trail, 0, line);
+  } else lines.splice(at, 0, line);
+  return lines.join("\n");
 }

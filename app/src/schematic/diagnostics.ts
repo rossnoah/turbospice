@@ -7,7 +7,7 @@
  * synchronous and side-effect free so it can be unit-tested; the controller
  * side (debouncing, fetching the async inputs) is in liveDiagnostics.ts.
  */
-import type { NetMap } from "../bridge/engine";
+import type { NetMap, RunDiagnostic } from "../bridge/engine";
 import { getAttr, type Point, type Schematic, type SymbolDef, type SymbolInstance } from "../model/schematic";
 import { resolveCommand, spiceCatalog } from "../netlist/spiceAssist";
 import { pointKey } from "./geometry";
@@ -349,4 +349,92 @@ export function countBySeverity(problems: readonly Problem[]): Record<Severity, 
   const c: Record<Severity, number> = { error: 0, warning: 0, info: 0 };
   for (const p of problems) c[p.severity]++;
   return c;
+}
+
+// ---------------------------------------------------------------- run diagnostics
+
+/** Remove engine-internal prefixes from a simulator message. */
+export function cleanRunMessage(message: string): string {
+  return message.replace(/^\s*(setup error|simulation error):\s*/i, "").trim();
+}
+
+const HINTS: { test: (code: string, msg: string) => boolean; hint: string }[] = [
+  { test: (_c, m) => /encrypt/i.test(m), hint: "This model is encrypted; only LTspice can simulate it." },
+  { test: (_c, m) => /singular matrix/i.test(m), hint: "A node has no DC path to ground, or voltage sources and inductors form a loop." },
+  { test: (_c, m) => /time ?step too small/i.test(m), hint: "Try Gear integration or a maximum timestep (Settings › Simulator), or add damping resistance." },
+  { test: (_c, m) => /converge/i.test(m), hint: "Check for floating nodes and unrealistic values; Settings › Simulator has solver options." },
+  { test: (_c, m) => /unknown (inductor|controlling source|source|current)|not found/i.test(m), hint: "The name doesn't match any element in the circuit." },
+  { test: (c) => c === "undefined-model" || c === "unknown-model", hint: "Add a .model line, or .include/.lib the file that defines it." },
+  { test: (c) => c === "undefined-subckt" || c === "unknown-subckt", hint: "Add the .subckt, or .include/.lib its file." },
+  { test: (c) => c === "no-analysis", hint: "Add one with Configure Analysis (A)." },
+  { test: (c) => c === "meas-syntax", hint: "The .meas statement couldn't be read; see the SPICE log for the exact spot." },
+  { test: (c) => c === "meas-failed", hint: "The measurement found no matching point in the results." },
+  { test: (c) => c === "step-sign", hint: "The sweep runs with the increment's sign flipped." },
+  { test: (c) => c === "syntax", hint: "Check the netlist line for a typo." },
+];
+
+/** One-line advice for a run diagnostic (by code, then by message). */
+export function runHint(code: string, message: string): string | undefined {
+  return HINTS.find((h) => h.test(code, message))?.hint;
+}
+
+/** Netlist element names a schematic symbol may appear as (`R1`, `XU1`, `X§U1`). */
+function elementNames(inst: SymbolInstance, nets?: NetMap | null): string[] {
+  const n = getAttr(inst.attrs, "InstName");
+  const out = new Set<string>();
+  if (n) {
+    out.add(n.toLowerCase());
+    out.add(`x${n}`.toLowerCase());
+    out.add(`x§${n}`.toLowerCase());
+  }
+  const e = nets?.elements.get(inst.id);
+  if (e) out.add(e.toLowerCase());
+  return [...out];
+}
+
+function normLine(s: string): string {
+  return s.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+/**
+ * Engine diagnostics of a run as Problems linked to the schematic: an
+ * element maps to its symbol (by instance name), a netlist line that came
+ * from a SPICE directive maps to that TEXT. Messages lose engine prefixes
+ * and gain a one-line hint.
+ */
+export function runProblems(diags: readonly RunDiagnostic[], sch: Schematic, scene?: Scene | null, nets?: NetMap | null): Problem[] {
+  return diags.map((d, i) => {
+    const msg = cleanRunMessage(d.message);
+    const hint = runHint(d.code, msg);
+    let ids: string[] = [];
+    let at: Point | null = null;
+    if (d.element) {
+      const top = d.element.split(":")[0].toLowerCase();
+      const inst = sch.symbols.find((s) => elementNames(s, nets).includes(top));
+      if (inst) {
+        ids = [inst.id];
+        const g = scene?.symbolById.get(inst.id);
+        at = g ? symbolMarker(g) : { x: inst.x, y: inst.y };
+      }
+    }
+    if (!ids.length && d.source) {
+      const src = normLine(d.source);
+      const t = src ? sch.texts.find((x) => x.kind === "directive" && x.text.split("\n").some((l) => normLine(l) === src)) : undefined;
+      if (t) {
+        ids = [t.id];
+        const st = scene?.texts.find((x) => x.item.id === t.id);
+        at = st ? { x: st.placed.box.x0, y: (st.placed.box.y0 + st.placed.box.y1) / 2 } : { x: t.x, y: t.y };
+      }
+    }
+    const where = !ids.length && d.line ? ` (netlist line ${d.line})` : "";
+    const src = !ids.length && d.source ? ` — ${d.source.trim()}` : "";
+    return {
+      key: `run:${i}:${d.code}:${msg}`,
+      kind: "simulation" as const,
+      severity: d.severity === "note" ? ("info" as const) : d.severity,
+      message: `${msg}${where}${src}${hint ? ` · ${hint}` : ""}`,
+      ids,
+      at,
+    };
+  });
 }

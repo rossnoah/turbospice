@@ -1,0 +1,107 @@
+/* Settings › Simulator: simulation defaults pane. */
+.sp-root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sp-head h3 {
+  margin: 0;
+}
+.sp-head .ts-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.sp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sp-group {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 6px 10px 8px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg-1) 70%, var(--bg-0)), var(--bg-0));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 40%, transparent);
+}
+.sp-group h4 {
+  margin: 6px 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-1);
+}
+.sp-group h4:first-child {
+  margin-top: 0;
+}
+.sp-check,
+.sp-radio {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 0;
+}
+.sp-radios {
+  display: flex;
+  flex-direction: column;
+}
+.sp-hint {
+  color: var(--fg-2);
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-note {
+  margin: 0 0 4px;
+  font-size: 11px;
+  color: var(--fg-2);
+}
+.sp-field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+.sp-field.wide {
+  grid-template-columns: 1fr;
+  gap: 3px;
+  margin-top: 4px;
+}
+.sp-tols {
+  display: grid;
+  grid-template-columns: auto 90px 1fr;
+  gap: 4px 8px;
+  align-items: center;
+}
+.sp-tol {
+  display: contents;
+}
+.sp-tol-name {
+  font-weight: 500;
+}
+.sp-tol .sp-hint {
+  text-align: left;
+}
+.sp-preview {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-1);
+  font-size: 12px;
+}
+.sp-preview code {
+  font-family: var(--font-mono);
+  color: var(--fg-0);
+}

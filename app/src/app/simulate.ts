@@ -1,33 +1,69 @@
 /**
- * Run / Stop. Simulations run in process through tspice-session (a
- * background job in the engine: progress is polled for the status bar, Stop
- * cancels it, structured diagnostics go to the schematic's problems panel).
- * An external simulator command (e.g. LTspice) remains available behind the
- * hidden "Use LTspice as simulator" setting, for A/B comparison.
+ * Run / Pause / Stop. Simulations run in process through tspice-session,
+ * one background job per document (several documents can simulate at
+ * once). Progress is polled for the status bar, Pause holds the solver at
+ * its last accepted point, Stop keeps what was computed, and diagnostics go
+ * to the Problems panel (schematics) or lint markers (netlists).
+ *
+ * Before a run the analysis directives are checked: none opens Configure
+ * Analysis, several offer a choice. An external simulator command (LTspice)
+ * stays available behind "Compare with LTspice" in Settings › Simulator.
  */
-import { basename, bridge, withExt } from "../bridge";
-import { netlistSchematic, schematicText, sessionProgress, sessionRun, sessionStop, type RunDiagnostic, type SessionRunResult } from "../bridge/engine";
+import { basename, bridge, dirname, withExt } from "../bridge";
+import {
+  expandedListing,
+  netlistSchematic,
+  schematicText,
+  sessionPause,
+  sessionProgress,
+  sessionRun,
+  sessionStop,
+  type MeasValue,
+  type RunDiagnostic,
+  type SessionRunResult,
+} from "../bridge/engine";
+import type { AnalysisKind, WaveDataset } from "../model/wave";
+import type { TextItem } from "../model/schematic";
 import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
+import { chooseAnalysisDialog, configureAnalysisDialog, noAnalysisDialog } from "../schematic/AnalysisDialog";
+import {
+  commentedAnalyses,
+  insertNetlistLine,
+  makeAnalysisActive,
+  makeNetlistAnalysisActive,
+  netlistAnalyses,
+  schematicAnalyses,
+} from "../schematic/analysis";
+import { cleanRunMessage, runHint } from "../schematic/diagnostics";
 import { opValuesFrom } from "../schematic/opData";
 import { libArgs, settings } from "../settings/settings";
-import { notify } from "../ui/toast";
+import { notify, type ToastAction } from "../ui/toast";
 import { Emitter, Store } from "../util/store";
 import { WaveformController } from "../waveform";
 import { LiveDataset } from "../waveform/live";
-import type { WaveDataset } from "../model/wave";
 import type { DocController } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
-import { saveDoc } from "./documents";
+import { openPath, saveDoc } from "./documents";
+import { showBottomTab } from "./layout/panelLayout";
+import { clearLint, gotoNextMark, setLintDiagnostics } from "./netlistLint";
 import { openSettings } from "./settingsDialogs";
+import { clipBefore, includeFiles, kindOfDirective, measDataset, measSummary, resolveAgainst, siblingSources, stemOf, stoppedText } from "./simHelpers";
+import { runOptionsFrom, simSettings } from "./simSettings";
 
 export interface SimOutcome {
   ok: boolean;
   elapsedMs: number;
   engine: "tspice" | "external";
   message?: string;
+  /** Stopped by the user (not a failure). */
+  stopped?: boolean;
+  stoppedAt?: number | null;
+  kind?: AnalysisKind | null;
+  warnings?: number;
 }
 
+/** State of the run the status bar shows (the active document's, else the latest). */
 export interface SimState {
   running: boolean;
   source: string | null;
@@ -35,31 +71,103 @@ export interface SimState {
   /** Fraction complete (0..1) while running, if known. */
   progress: number | null;
   last: SimOutcome | null;
+  paused?: boolean;
+  /** Independent variable reached, and where it ends. */
+  x?: number | null;
+  xEnd?: number | null;
+  step?: number;
+  steps?: number;
+  /** Run time without pauses. */
+  elapsedMs?: number;
+  /** Runs of this document in this session (the current one included). */
+  runNumber?: number;
+  kind?: AnalysisKind | null;
+  /** Simulations running in all documents. */
+  jobs?: number;
 }
 
-export const simState = new Store<SimState>({ running: false, source: null, startedAt: 0, progress: null, last: null });
+const IDLE: SimState = { running: false, source: null, startedAt: 0, progress: null, last: null };
+
+export const simState = new Store<SimState>(IDLE);
+
+/** Per source path: the state of its current or last run. */
+const runs = new Map<string, SimState>();
+/** Fires when any run state changes. */
+export const runsChanged = new Emitter();
+/** Run counter per source path. */
+const runCount = new Map<string, number>();
+/** Clear Waveforms: drop live points before this x (per source path). */
+const clearedAt = new Map<string, number>();
+/** Remembered analysis choice per document id. */
+const analysisChoice = new Map<string, string>();
+/** Last `.meas` results and operating point per source path. */
+const lastMeas = new Map<string, MeasValue[]>();
+const opResults = new Map<string, WaveDataset>();
+export const opChanged = new Emitter();
 
 /** waveform doc id -> source doc id, and the reverse. */
 const waveOf = new Map<string, string>();
 const sourceOf = new Map<string, string>();
+/** Generated (read-only) netlist doc id -> source schematic doc id. */
+const generatedFrom = new Map<string, string>();
 /** Last log per source path. */
 const logs = new Map<string, string>();
 /** Fires when a run stores a new log. */
 export const logsChanged = new Emitter();
 
-/** The last simulation log for a document (or its source), if this session ran it. */
-export function logFor(doc: DocController | null): string | null {
-  const src = simulatable(doc) ?? doc;
-  return src?.path ? (logs.get(src.path) ?? null) : null;
+/** The source path a document belongs to (itself, or the schematic/netlist a view came from). */
+function sourcePathOf(doc: DocController | null): string | null {
+  const src = simulatable(doc);
+  if (src?.path) return src.path;
+  if (doc instanceof NetlistController && doc.path && /\.(log|net)$/i.test(doc.path)) return sourceGuess(doc.path);
+  if (doc instanceof WaveformController && doc.path) return sourceGuess(doc.path);
+  return doc?.path ?? null;
 }
 
-/** Which engine the current run uses (for Stop). */
-let runningEngine: "tspice" | "external" | null = null;
+/** An open document that is a source of `path` (a results/log file), if any. */
+function sourceGuess(path: string): string | null {
+  for (const p of siblingSources(path)) {
+    const d = workspace.findByPath(p);
+    if (d && simulatable(d) === d) return p;
+  }
+  return null;
+}
+
+/** The last simulation log for a document (or its source), if this session ran it. */
+export function logFor(doc: DocController | null): string | null {
+  const p = sourcePathOf(doc);
+  return p ? (logs.get(p) ?? null) : null;
+}
+
+/** Last `.meas` results for a document's source. */
+export function measFor(doc: DocController | null): MeasValue[] {
+  const p = sourcePathOf(doc);
+  return p ? (lastMeas.get(p) ?? []) : [];
+}
+
+/** Last `.op`/`.tf` results for a document's source. */
+export function opResultFor(doc: DocController | null): WaveDataset | null {
+  const p = sourcePathOf(doc);
+  return p ? (opResults.get(p) ?? null) : null;
+}
+
+/** Run state of a document's source. */
+export function runStateFor(doc: DocController | null): SimState | null {
+  const p = sourcePathOf(doc);
+  return p ? (runs.get(p) ?? null) : null;
+}
+
+/** Which engine the external run uses (only one external run at a time). */
+let externalRunning = false;
 
 function simulatable(doc: DocController | null): DocController | null {
   if (!doc || doc.kind === "symbol") return null;
   if (doc instanceof SchematicController) return doc.instance ? doc.instance.parent : doc;
   if (doc instanceof NetlistController && !doc.readOnly) return doc;
+  if (doc instanceof NetlistController) {
+    const gen = generatedFrom.get(doc.id);
+    return gen ? (workspace.docs.get(gen) ?? null) : null;
+  }
   if (doc instanceof WaveformController) {
     const src = sourceOf.get(doc.id);
     return src ? (workspace.docs.get(src) ?? null) : null;
@@ -67,22 +175,86 @@ function simulatable(doc: DocController | null): DocController | null {
   return null;
 }
 
-export function canRun(): boolean {
-  return !simState.get().running && simulatable(workspace.activeDoc()) !== null;
+/**
+ * The document to simulate for `doc`: itself, its source, or (for a log,
+ * generated netlist or `.raw` opened from disk) the schematic or netlist
+ * next to it, opened if needed.
+ */
+async function resolveSource(doc: DocController | null): Promise<DocController | null> {
+  const direct = simulatable(doc);
+  if (direct) return direct;
+  const path = doc?.path;
+  if (!path || !(doc instanceof NetlistController || doc instanceof WaveformController)) return null;
+  for (const p of siblingSources(path)) {
+    const open = workspace.findByPath(p);
+    if (open && simulatable(open) === open) return open;
+  }
+  for (const p of siblingSources(path)) {
+    if (await bridge.fileExists(p).catch(() => false)) {
+      const d = await openPath(p);
+      if (d && simulatable(d) === d) return d;
+    }
+  }
+  return null;
 }
 
-/** The external simulator is used only when explicitly enabled (hidden setting). */
+function isRunning(path: string | null | undefined): boolean {
+  return !!path && !!runs.get(path)?.running;
+}
+
+function anyRunning(): boolean {
+  return [...runs.values()].some((r) => r.running) || externalRunning;
+}
+
+export function canRun(): boolean {
+  const doc = workspace.activeDoc();
+  const src = simulatable(doc);
+  if (src) return true; // Run while running toggles Pause
+  // logs, generated netlists and .raw files with a source next to them
+  return !!doc?.path && (doc instanceof NetlistController || doc instanceof WaveformController);
+}
+
+export function canStop(): boolean {
+  return anyRunning();
+}
+
+/** Recompute the status bar's run (the active document's, else the most recent). */
+function refreshFocus(): void {
+  const p = sourcePathOf(workspace.activeDoc());
+  const jobs = [...runs.values()].filter((r) => r.running).length;
+  let s = p ? runs.get(p) : undefined;
+  if (!s) {
+    const running = [...runs.values()].filter((r) => r.running).sort((a, b) => b.startedAt - a.startedAt);
+    s = running[0] ?? (lastPath ? runs.get(lastPath) : undefined);
+  }
+  simState.set({ ...(s ?? IDLE), jobs });
+  runsChanged.emit();
+}
+let lastPath: string | null = null;
+workspace.changed.subscribe(refreshFocus);
+
+function setRun(path: string, patch: Partial<SimState>): void {
+  const prev = runs.get(path) ?? { ...IDLE, source: path };
+  runs.set(path, { ...prev, ...patch });
+  lastPath = path;
+  refreshFocus();
+}
+
+/** The external simulator is used only when explicitly enabled (Compare with LTspice). */
 export function usesExternalSimulator(): boolean {
   const s = settings.get().simulator;
   return !!s.useExternal && !!s.command.trim();
 }
 
 export async function runActive(): Promise<void> {
-  const src = simulatable(workspace.activeDoc());
+  const doc = workspace.activeDoc();
+  const src = await resolveSource(doc);
   if (!src) {
     notify("Open a schematic or netlist to simulate.", "warn");
     return;
   }
+  // Run while this document is simulating: Pause / Resume, as in LTspice.
+  if (isRunning(src.path)) return togglePause(src.path);
   if (settings.get().simulator.useExternal && !settings.get().simulator.command.trim()) {
     notify("No external simulator command configured.", "warn");
     openSettings("simulator");
@@ -92,107 +264,249 @@ export async function runActive(): Promise<void> {
   return runSession(src);
 }
 
+// ---------------------------------------------------------------- analysis checks
+
+interface Prepared {
+  text: string | null;
+  analysis: string | null;
+}
+
+/** A floating directive TEXT for running before it is placed. */
+function pendingDirective(text: string): TextItem {
+  return { id: "__pending-analysis", x: 0, y: 0, just: "Left", size: 2, kind: "directive", text };
+}
+
+/**
+ * Check the analysis directives and produce the text to simulate: with
+ * none, Configure Analysis opens and its directive floats for placement (the
+ * run includes it at once); with several, the user picks one.
+ */
+async function prepareRun(src: DocController): Promise<Prepared | null> {
+  if (src instanceof SchematicController) {
+    let sch = src.schematic;
+    const list = schematicAnalyses(sch.texts);
+    let analysis: string | null = null;
+    if (!list.length) {
+      const seeds = sch.texts.filter((t) => t.kind === "directive").flatMap((t) => commentedAnalyses(t.text));
+      const line = await configureAnalysisDialog(".tran 1m", { ...src.dialogContext(), seeds });
+      if (!line) return null;
+      src.focus();
+      src.editor.startPlaceText(line.trim(), "directive");
+      sch = { ...sch, texts: [...sch.texts, pendingDirective(line.trim())] };
+    } else if (list.length > 1) {
+      const lines = list.map((a) => a.text);
+      const prev = analysisChoice.get(src.id);
+      const choice = await chooseAnalysisDialog(lines, prev ? Math.max(0, lines.indexOf(prev)) : 0);
+      if (!choice) return null;
+      analysis = lines[choice.index];
+      analysisChoice.set(src.id, analysis);
+      if (choice.makeActive) {
+        const changes = makeAnalysisActive(sch.texts, list[choice.index]);
+        src.commit({ ...sch, texts: sch.texts.map((t) => (changes.has(t.id) ? { ...t, text: changes.get(t.id)! } : t)) });
+        sch = src.schematic;
+        analysis = null;
+      }
+    }
+    return { text: await schematicText(sch), analysis };
+  }
+  if (src instanceof NetlistController) {
+    let text = src.text();
+    const list = netlistAnalyses(text);
+    let analysis: string | null = null;
+    if (!list.length) {
+      if (!(await noAnalysisDialog(src.title()))) return null;
+      const line = await configureAnalysisDialog(".tran 1m", { sources: [], nets: [], seeds: commentedAnalyses(text) });
+      if (!line) return null;
+      text = insertNetlistLine(text, line.trim());
+      replaceText(src, text);
+    } else if (list.length > 1) {
+      const lines = list.map((a) => a.text);
+      const prev = analysisChoice.get(src.id);
+      const choice = await chooseAnalysisDialog(lines, prev ? Math.max(0, lines.indexOf(prev)) : 0);
+      if (!choice) return null;
+      analysis = lines[choice.index];
+      analysisChoice.set(src.id, analysis);
+      if (choice.makeActive) {
+        text = makeNetlistAnalysisActive(text, list[choice.index].line);
+        replaceText(src, text);
+        analysis = null;
+      }
+    }
+    return { text, analysis };
+  }
+  return { text: null, analysis: null };
+}
+
+/** Replace an editable netlist's text as one undoable edit. */
+function replaceText(doc: NetlistController, text: string): void {
+  const v = doc.view;
+  if (v.state.doc.toString() === text) return;
+  v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: text } });
+}
+
+// ---------------------------------------------------------------- run
+
 async function runSession(src: DocController): Promise<void> {
   // Outputs go next to the input, so it needs a path; unsaved edits are simulated as they are.
   if (!src.path && !(await saveDoc(src))) return;
   const path = src.path!;
-  let text: string | null = null;
+  let prep: Prepared | null;
   try {
-    if (src instanceof SchematicController) text = await schematicText(src.schematic);
-    else if (src instanceof NetlistController) text = src.text();
+    prep = await prepareRun(src);
   } catch (e) {
     notify(`Couldn't prepare ${basename(path)}: ${e instanceof Error ? e.message : String(e)}`, "error");
     return;
   }
+  if (!prep) return;
+  if (isRunning(path)) return;
   const startedAt = Date.now();
-  runningEngine = "tspice";
-  simState.set({ running: true, source: path, startedAt, progress: 0, last: null });
+  const runNumber = (runCount.get(path) ?? 0) + 1;
+  runCount.set(path, runNumber);
+  clearedAt.delete(path);
+  const kind = kindOfDirective(prep.analysis) ?? firstKind(src);
+  setRun(path, { running: true, source: path, startedAt, progress: 0, last: null, paused: false, x: null, xEnd: null, step: 0, steps: 0, elapsedMs: 0, runNumber, kind });
+  if (src instanceof NetlistController) clearLint(src.view);
+  const ss = simSettings.get();
   // Marching waveforms: follow the results store the engine writes while it runs.
-  const live = bridge.liveWaveform ? new LiveDataset(path) : null;
+  const live = ss.marching && bridge.liveWaveform && !ss.outDir.trim() ? new LiveDataset(path) : null;
   let liveBusy = false;
-  let prog = { fraction: 0, x: 0 };
+  let prog = { fraction: 0, x: 0, xEnd: null as number | null };
   const poll = setInterval(() => {
-    void sessionProgress()
+    void sessionProgress(path)
       .then((p) => {
-        prog = { fraction: p.fraction, x: p.x };
-        if (p.running && simState.get().running) simState.set({ ...simState.get(), progress: p.fraction });
+        if (!p.running || !isRunning(path)) return;
+        prog = { fraction: p.fraction, x: p.x, xEnd: p.xEnd ?? null };
+        setRun(path, { progress: p.fraction, x: p.x, xEnd: p.xEnd ?? null, step: p.step ?? 0, steps: p.steps ?? 0, paused: !!p.paused, elapsedMs: p.elapsedMs ?? p.elapsed_ms });
       })
       .catch(() => undefined);
-    if (!live || liveBusy || Date.now() - startedAt < 150) return;
+    if (!live || liveBusy || Date.now() - startedAt < 150 || runs.get(path)?.paused) return;
     liveBusy = true;
     void bridge.liveWaveform!(path, live.have())
       .then((c) => {
-        if (!simState.get().running || !live.add(c)) return;
-        const ds = live.dataset(live.estimateXEnd(prog.fraction, prog.x));
-        if (ds) showLive(src, ds);
+        if (!isRunning(path) || !live.add(c)) return;
+        let ds = live.dataset(prog.xEnd ?? live.estimateXEnd(prog.fraction, prog.x));
+        const cut = clearedAt.get(path);
+        if (ds && cut !== undefined) ds = clipBefore(ds, cut);
+        if (ds && ds.runs.length) showLive(src, ds);
       })
       .catch(() => undefined)
       .finally(() => (liveBusy = false));
   }, 120);
   let res: SessionRunResult;
   try {
-    res = await sessionRun(path, text, libArgs());
+    res = await sessionRun(path, prep.text, libArgs(), { ...runOptionsFrom(ss), analysis: prep.analysis });
   } catch (e) {
     clearInterval(poll);
-    runningEngine = null;
-    simState.set({ ...simState.get(), running: false, progress: null });
+    setRun(path, { running: false, progress: null, paused: false });
     notify(`Simulation failed to start: ${e instanceof Error ? e.message : String(e)}`, "error");
     return;
   }
   clearInterval(poll);
-  runningEngine = null;
+  await finishRun(src, path, res, live, kindOfDirective(res.selectedAnalysis) ?? kind);
+}
+
+function firstKind(src: DocController): AnalysisKind | null {
+  if (src instanceof SchematicController) return kindOfDirective(schematicAnalyses(src.schematic.texts)[0]?.text);
+  if (src instanceof NetlistController) return kindOfDirective(netlistAnalyses(src.text())[0]?.text);
+  return null;
+}
+
+async function finishRun(src: DocController, path: string, res: SessionRunResult, live: LiveDataset | null, kind: AnalysisKind | null): Promise<void> {
   logs.set(path, res.log);
+  lastMeas.set(path, res.measurements ?? []);
   logsChanged.emit();
-  if (src instanceof SchematicController) src.setRunDiagnostics(res.diagnostics);
-  const message = res.error ?? firstError(res.diagnostics);
-  simState.set({ running: false, source: path, startedAt, progress: null, last: { ok: res.ok, elapsedMs: res.elapsedMs, engine: "tspice", message: message ?? undefined } });
+  const stopped = res.status === "cancelled";
+  // Stopping isn't a problem: no diagnostics for it.
+  const diags = stopped ? res.diagnostics.filter((d) => d.severity !== "error") : res.diagnostics;
+  if (src instanceof SchematicController) src.setRunDiagnostics(diags);
+  if (src instanceof NetlistController) showNetlistDiagnostics(src, diags, !res.ok && !stopped);
+  const errDiag = diags.find((d) => d.severity === "error");
+  const message = errDiag ? cleanRunMessage(errDiag.message) : res.error ? cleanRunMessage(res.error) : undefined;
+  const warnings = diags.filter((d) => d.severity === "warning").length;
+  const last: SimOutcome = { ok: res.ok, elapsedMs: res.elapsedMs, engine: "tspice", message, stopped, stoppedAt: res.stoppedAt ?? null, kind, warnings };
+  setRun(path, { running: false, paused: false, progress: null, last });
+  const cut = clearedAt.get(path);
   // A stopped or failed run keeps what it computed on screen (without the fixed live X span).
   const partial = live?.dataset(null);
   const liveDoc = workspace.docs.get(waveOf.get(src.id) ?? "");
-  if (liveDoc instanceof WaveformController && liveDoc.live && partial && (res.status === "cancelled" || !res.ok)) {
-    liveDoc.setDataset(partial);
-  }
-  if (res.status === "cancelled") {
-    notify("Simulation stopped", "warn");
-    return;
-  }
   const rawPath = res.rawPath ?? res.opRawPath;
-  if (!res.ok || !rawPath) {
-    notify(`Simulation ${res.status === "unsupported" ? "not supported" : "failed"}${message ? `: ${message}` : ""}`, "error", 6000);
-    if (!(src instanceof SchematicController) || !res.diagnostics.length) await showLog(src);
+  if (liveDoc instanceof WaveformController && liveDoc.live && partial && !rawPath) liveDoc.setDataset(cut !== undefined ? clipBefore(partial, cut) : partial);
+  if (stopped) {
+    // Neutral: the status bar says where it stopped; the partial results open.
+    if (rawPath) await showResults(src, rawPath, res.opRawPath, cut);
     return;
   }
-  await showResults(src, rawPath, res.opRawPath);
-  const warn = res.diagnostics.filter((d) => d.severity === "warning").length;
-  notify(`${basename(path)} simulated in ${(res.elapsedMs / 1000).toFixed(2)} s${warn ? ` · ${warn} warning${warn > 1 ? "s" : ""}` : ""}`, "success", 2500);
+  if (!res.ok || !rawPath) {
+    const hint = message ? runHint(errDiag?.code ?? "", message) : undefined;
+    const actions: ToastAction[] = [{ label: "Show log", run: () => showBottomTab("log") }];
+    if (src instanceof SchematicController && diags.length) actions.unshift({ label: "Problems", run: () => showBottomTab("problems") });
+    if (message && /encrypt/i.test(message) && settings.get().simulator.command.trim()) actions.unshift({ label: "Run with LTspice", run: () => void runExternal(src) });
+    notify(`Simulation ${res.status === "unsupported" ? "not supported" : "failed"}${message ? `: ${message}` : ""}${hint ? ` · ${hint}` : ""}`, "error", 8000, actions);
+    // Problems for schematics, the log for netlists, in the bottom panel (no stolen tab).
+    showBottomTab(src instanceof SchematicController && diags.length ? "problems" : "log");
+    if (rawPath) await showResults(src, rawPath, res.opRawPath, cut);
+    return;
+  }
+  await showResults(src, rawPath, res.opRawPath, cut);
+  const meas = measSummary(res.measurements ?? []);
+  const actions: ToastAction[] = [];
+  if (meas) actions.push({ label: "Measurements", run: () => showBottomTab("measurements") });
+  if (warnings) actions.push({ label: "Warnings", run: () => showBottomTab(src instanceof SchematicController ? "problems" : "log") });
+  notify(
+    `${basename(path)} simulated in ${(res.elapsedMs / 1000).toFixed(2)} s${warnings ? ` · ${warnings} warning${warnings > 1 ? "s" : ""}` : ""}${meas ? ` · ${meas}` : ""}`,
+    "success",
+    meas ? 5000 : 2500,
+    actions.length ? actions : undefined,
+  );
 }
 
-function firstError(d: RunDiagnostic[]): string | null {
-  const e = d.find((x) => x.severity === "error");
-  return e ? `${e.message}${e.line ? ` (line ${e.line})` : ""}` : null;
+/** Lint markers for a netlist's own lines; the cursor goes to the first error after a failed run. */
+function showNetlistDiagnostics(doc: NetlistController, diags: readonly RunDiagnostic[], failed: boolean): void {
+  const own = diags.filter((d) => !d.file || !doc.path || sameFile(d.file, doc.path));
+  const marks = setLintDiagnostics(doc.view, own);
+  if (failed && marks.some((m) => m.severity === "error")) {
+    const first = marks.find((m) => m.severity === "error")!;
+    doc.gotoLine(first.line);
+  }
+}
+
+function sameFile(a: string, b: string): boolean {
+  const n = (p: string) => p.replace(/\\/g, "/").toLowerCase();
+  return n(a) === n(b);
+}
+
+/** Next problem in the active netlist (F8). */
+export function nextProblem(backwards = false): boolean {
+  const d = workspace.activeDoc();
+  if (d instanceof NetlistController) return gotoNextMark(d.view, backwards);
+  return false;
 }
 
 /** A/B comparison: shell out to the configured external simulator (e.g. LTspice). */
 async function runExternal(src: DocController): Promise<void> {
   const sim = settings.get().simulator;
+  if (!sim.command.trim()) {
+    openSettings("simulator");
+    return;
+  }
   if (!src.path || src.isDirty()) {
     if (!(await saveDoc(src))) return;
   }
   const path = src.path!;
   const startedAt = Date.now();
-  runningEngine = "external";
-  simState.set({ running: true, source: path, startedAt, progress: null, last: null });
+  externalRunning = true;
+  setRun(path, { running: true, source: path, startedAt, progress: null, last: null, paused: false, kind: firstKind(src) });
   let res;
   try {
     res = await bridge.runSimulation(path, sim);
   } catch (e) {
-    runningEngine = null;
-    simState.set({ ...simState.get(), running: false });
+    externalRunning = false;
+    setRun(path, { running: false });
     notify(`Simulation failed to start: ${e instanceof Error ? e.message : String(e)}`, "error");
     return;
   }
-  runningEngine = null;
-  simState.set({ running: false, source: path, startedAt, progress: null, last: { ok: res.ok, elapsedMs: res.elapsedMs, engine: "external" } });
+  externalRunning = false;
+  setRun(path, { running: false, progress: null, last: { ok: res.ok, elapsedMs: res.elapsedMs, engine: "external" } });
   if (res.log) {
     logs.set(path, res.log);
     logsChanged.emit();
@@ -202,24 +516,34 @@ async function runExternal(src: DocController): Promise<void> {
   if (!res.ok || !rawPath) {
     const tail = (res.log || res.stderr || res.stdout || "").trim().split("\n").slice(-4).join("\n");
     notify(`External simulation failed${res.exitCode !== null ? ` (exit ${res.exitCode})` : ""}${tail ? `: ${tail}` : ""}`, "error");
-    if (res.log) await showLog(src);
+    if (res.log) showBottomTab("log");
     return;
   }
   await showResults(src, rawPath, res.opRawPath);
   notify(`${basename(path)} simulated by ${basename(sim.command)} in ${(res.elapsedMs / 1000).toFixed(2)} s`, "success", 2500);
 }
 
-async function showResults(src: DocController, rawPath: string, opRawPath: string | null): Promise<void> {
-  const ds = await bridge.openWaveform(rawPath).catch((e: unknown) => {
+async function showResults(src: DocController, rawPath: string, opRawPath: string | null, cut?: number): Promise<void> {
+  let ds = await bridge.openWaveform(rawPath).catch((e: unknown) => {
     notify(`Couldn't read results: ${e instanceof Error ? e.message : String(e)}`, "error");
     return null;
   });
   if (!ds) return;
+  if (cut !== undefined) ds = clipBefore(ds, cut);
   if (src instanceof SchematicController) {
     // Operating point for hover readouts and .op data labels.
     let op = opValuesFrom(ds);
     if (!op && opRawPath && opRawPath !== rawPath) op = await bridge.openWaveform(opRawPath).then(opValuesFrom, () => null);
     src.setOpData(op);
+  }
+  // .op and .tf results are a table: the bottom panel, not a plot split.
+  if (ds.analysis === "op" || ds.analysis === "tf") {
+    if (src.path) opResults.set(src.path, ds);
+    opChanged.emit();
+    showBottomTab("op");
+    const existing = workspace.docs.get(waveOf.get(src.id) ?? "");
+    if (existing instanceof WaveformController && (existing.live || existing.isOp())) workspace.close(existing.id);
+    return;
   }
   const existingId = waveOf.get(src.id);
   const existing = existingId ? workspace.docs.get(existingId) : undefined;
@@ -265,20 +589,89 @@ export function connectProbes(src: DocController, wave: WaveformController): voi
   });
 }
 
+/** The running run the Pause/Stop/Clear commands act on. */
+function focusedRunning(): string | null {
+  const s = simState.get();
+  if (s.running && s.source) return s.source;
+  return [...runs.entries()].find(([, r]) => r.running)?.[0] ?? null;
+}
+
 export async function stopSimulation(): Promise<void> {
-  if (runningEngine === "external") {
-    if (await bridge.stopSimulation()) notify("Simulation stopped", "warn");
-    simState.set({ ...simState.get(), running: false });
+  if (externalRunning) {
+    if (await bridge.stopSimulation()) notify("Simulation stopped", "info");
+    externalRunning = false;
+    for (const [p, r] of runs) if (r.running) setRun(p, { running: false });
     return;
   }
+  const path = focusedRunning();
   // The run itself reports "cancelled" when it unwinds.
-  if (!(await sessionStop().catch(() => false))) simState.set({ ...simState.get(), running: false, progress: null });
+  if (!(await sessionStop(path).catch(() => false)) && path) setRun(path, { running: false, progress: null, paused: false });
 }
+
+/** Pause or resume a running simulation (Run while running does this too). */
+export async function togglePause(path: string | null = focusedRunning()): Promise<void> {
+  if (!path || !isRunning(path) || externalRunning) return;
+  const paused = !runs.get(path)?.paused;
+  if (await sessionPause(path, paused).catch(() => false)) setRun(path, { paused });
+}
+
+export function canPause(): boolean {
+  return !!focusedRunning() && !externalRunning;
+}
+
+/**
+ * Clear Waveforms: forget the plotted history of the running simulation up
+ * to now; the traces continue from the current point.
+ */
+export function clearWaveforms(): void {
+  const path = focusedRunning();
+  if (!path) {
+    notify("Clear Waveforms works while a simulation is running.", "info");
+    return;
+  }
+  const x = runs.get(path)?.x;
+  if (x === null || x === undefined) return;
+  clearedAt.set(path, x);
+  const src = workspace.allDocs().find((d) => d.path === path);
+  const wave = src ? workspace.docs.get(waveOf.get(src.id) ?? "") : undefined;
+  if (wave instanceof WaveformController && wave.live) wave.setLiveData(clipBefore(wave.ds, x));
+}
+
+// ---------------------------------------------------------------- analysis directives
+
+/** "Make active" for the selected analysis directive (comments out the others). */
+export function makeSelectedAnalysisActive(doc: DocController | null = workspace.activeDoc()): void {
+  if (doc instanceof NetlistController && !doc.readOnly) {
+    const line = doc.view.state.doc.lineAt(doc.view.state.selection.main.head).number - 1;
+    const a = netlistAnalyses(doc.text()).find((x) => x.line === line);
+    if (!a) {
+      notify("Put the cursor on an analysis line (.tran, .ac, ...) first.", "info");
+      return;
+    }
+    replaceText(doc, makeNetlistAnalysisActive(doc.text(), a.line));
+    return;
+  }
+  if (!(doc instanceof SchematicController)) return;
+  const sel = doc.editor.selection();
+  const list = schematicAnalyses(doc.schematic.texts);
+  const target = sel ? list.find((a) => a.id === sel.id) : undefined;
+  if (!target) {
+    notify("Select an analysis directive (.tran, .ac, ...) first.", "info");
+    return;
+  }
+  const changes = makeAnalysisActive(doc.schematic.texts, target);
+  if (!changes.size) return;
+  doc.commit({ ...doc.schematic, texts: doc.schematic.texts.map((t) => (changes.has(t.id) ? { ...t, text: changes.get(t.id)! } : t)) });
+  analysisChoice.delete(doc.id);
+  notify(`${target.text} is now the only active analysis.`, "success", 2500);
+}
+
+// ---------------------------------------------------------------- netlist views
 
 /** Netlist the active schematic with the Rust netlister and show it read-only. */
 export async function viewNetlist(doc: DocController | null = workspace.activeDoc()): Promise<void> {
-  const src = doc instanceof SchematicController && doc.kind !== "symbol" ? doc : null;
-  if (!src) {
+  const src = doc instanceof SchematicController && doc.kind !== "symbol" ? doc : doc ? (simulatable(doc) as SchematicController | null) : null;
+  if (!(src instanceof SchematicController)) {
     notify("Open a schematic to view its netlist.", "info");
     return;
   }
@@ -291,17 +684,120 @@ export async function viewNetlist(doc: DocController | null = workspace.activeDo
   }
   for (const d of res.diagnostics) notify(d, "warn", 5000);
   const name = withExt(src.title(), ".net");
-  const open = workspace.allDocs().find((d) => d instanceof NetlistController && d.readOnly && d.title() === name);
+  const open = workspace.allDocs().find((d) => d instanceof NetlistController && d.readOnly && generatedFrom.get(d.id) === src.id && d.title() === name);
   if (open instanceof NetlistController) {
     open.setText(res.text);
     workspace.activate(open.id);
     return;
   }
-  workspace.open(new NetlistController(null, res.text, { readOnly: true, name }));
+  const view = new NetlistController(null, res.text, { readOnly: true, name });
+  generatedFrom.set(view.id, src.id);
+  workspace.open(view);
 }
 
-/** Show the SPICE output log for the active doc (or its source). */
+/** What a read-only netlist document is (for its header bar). */
+export function generatedInfo(doc: NetlistController): { source: DocController | null; kind: "netlist" | "listing" | "log" | "other" } {
+  const gen = generatedFrom.get(doc.id);
+  const source = gen ? (workspace.docs.get(gen) ?? null) : null;
+  const t = doc.title().toLowerCase();
+  if (t.endsWith(".log")) return { source, kind: "log" };
+  if (t.includes("expanded")) return { source, kind: "listing" };
+  if (t.endsWith(".net")) return { source, kind: "netlist" };
+  return { source, kind: "other" };
+}
+
+/** Edit as Netlist: save the generated netlist as a `.cir` and open it for editing. */
+export async function editAsNetlist(doc: DocController | null = workspace.activeDoc()): Promise<void> {
+  if (!(doc instanceof NetlistController)) return;
+  const src = generatedFrom.get(doc.id) ? workspace.docs.get(generatedFrom.get(doc.id)!) : null;
+  const base = src?.path ?? doc.path;
+  const def = base ? `${stemOf(base)}.cir` : withExt(doc.title(), ".cir");
+  const path = await bridge.saveDialog({ title: "Save netlist as", defaultPath: def, filters: [{ name: "SPICE netlist", extensions: ["cir", "net", "sp"] }] });
+  if (!path) return;
+  await bridge.writeFile(path, new TextEncoder().encode(doc.text().replace(/\n/g, "\r\n")));
+  await openPath(path);
+}
+
+/** Expanded listing: the flattened circuit of the active schematic/netlist (or a generated netlist's source). */
+export async function showExpandedListing(doc: DocController | null = workspace.activeDoc()): Promise<void> {
+  const src = simulatable(doc) ?? (doc instanceof NetlistController ? doc : null);
+  if (!src?.path) {
+    notify("Save the circuit first to see its expanded listing.", "info");
+    return;
+  }
+  let text: string | null = null;
+  if (src instanceof SchematicController) text = await schematicText(src.schematic);
+  else if (src instanceof NetlistController) text = src.text();
+  let res;
+  try {
+    res = await expandedListing(src.path, text, libArgs());
+  } catch (e) {
+    notify(`Expanded listing failed: ${e instanceof Error ? e.message : String(e)}`, "error");
+    return;
+  }
+  const errors = res.diagnostics.filter((d) => d.severity === "error");
+  const body = res.text || errors.map((d) => `* error: ${cleanRunMessage(d.message)}${d.line ? ` (line ${d.line})` : ""}`).join("\n");
+  const name = `${basename(stemOf(src.path))} (expanded).txt`;
+  const open = workspace.allDocs().find((d) => d instanceof NetlistController && d.readOnly && d.title() === name);
+  if (open instanceof NetlistController) {
+    open.setText(body);
+    workspace.activate(open.id);
+    return;
+  }
+  const view = new NetlistController(null, body, { readOnly: true, name });
+  generatedFrom.set(view.id, src.id);
+  workspace.open(view);
+}
+
+/** Refresh a generated netlist or listing from its source. */
+export async function refreshGenerated(doc: DocController | null = workspace.activeDoc()): Promise<void> {
+  if (!(doc instanceof NetlistController)) return;
+  const info = generatedInfo(doc);
+  if (info.kind === "listing") return showExpandedListing(info.source ?? doc);
+  if (info.kind === "log") return showLogDocument(info.source ?? doc);
+  if (info.source) return viewNetlist(info.source);
+}
+
+/** Open the file an `.include`/`.lib` line refers to (the one under the cursor, else the first). */
+export async function openInclude(doc: DocController | null = workspace.activeDoc()): Promise<void> {
+  if (!(doc instanceof NetlistController)) return;
+  const text = doc.text();
+  const cur = doc.view.state.doc.lineAt(doc.view.state.selection.main.head).text;
+  const names = [...includeFiles(cur), ...includeFiles(text)];
+  if (!names.length) {
+    notify("This netlist has no .include or .lib lines.", "info");
+    return;
+  }
+  const src = generatedFrom.get(doc.id) ? workspace.docs.get(generatedFrom.get(doc.id)!) : null;
+  const base = src?.path ?? doc.path;
+  const dir = base ? dirname(base) : null;
+  const path = dir ? resolveAgainst(dir, names[0]) : names[0];
+  if (!(await bridge.fileExists(path).catch(() => false))) {
+    notify(`${names[0]} wasn't found next to the circuit (library includes resolve through the search paths).`, "warn");
+    return;
+  }
+  await openPath(path);
+}
+
+// ---------------------------------------------------------------- logs, measurements, .op
+
+/** Show the SPICE output log in the bottom panel (no tab is taken over). */
 export async function showLog(doc: DocController | null = workspace.activeDoc()): Promise<void> {
+  const p = sourcePathOf(doc);
+  if (p && !logs.has(p)) {
+    try {
+      const b = await bridge.readFile(withExt(p, ".log"));
+      logs.set(p, new TextDecoder(b[1] === 0 ? "utf-16le" : "utf-8").decode(b));
+      logsChanged.emit();
+    } catch {
+      /* no log on disk */
+    }
+  }
+  showBottomTab("log");
+}
+
+/** Open the log as a read-only document tab. */
+export async function showLogDocument(doc: DocController | null = workspace.activeDoc()): Promise<void> {
   const src = simulatable(doc) ?? doc;
   const path = src?.path;
   if (!path) {
@@ -309,7 +805,6 @@ export async function showLog(doc: DocController | null = workspace.activeDoc())
     return;
   }
   const logPath = withExt(path, ".log");
-  const title = basename(logPath);
   let text = logs.get(path);
   if (text === undefined) {
     try {
@@ -326,5 +821,80 @@ export async function showLog(doc: DocController | null = workspace.activeDoc())
     workspace.activate(open.id);
     return;
   }
-  workspace.open(new NetlistController(logPath, text, { readOnly: true, name: title }));
+  workspace.open(new NetlistController(logPath, text, { readOnly: true, name: basename(logPath) }));
 }
+
+/** Jump to `file(line:col)` from the log: a netlist opens at the line; a schematic's generated netlist reveals the element. */
+export async function openLocation(file: string, line: number): Promise<void> {
+  const open = workspace.allDocs().find((d) => d.path && sameFile(d.path, file));
+  if (open instanceof NetlistController) {
+    workspace.activate(open.id);
+    open.gotoLine(line);
+    return;
+  }
+  if (/\.net$/i.test(file)) {
+    // A schematic's netlist: show the schematic's problem for that line, if any.
+    const sch = workspace.allDocs().find((d) => d instanceof SchematicController && d.path && sameFile(stemOf(d.path), stemOf(file)));
+    if (sch instanceof SchematicController) {
+      workspace.activate(sch.id);
+      const p = sch.diagnostics.runProblems().find((x) => x.ids.length || x.at);
+      if (p) sch.diagnostics.reveal(p);
+      return;
+    }
+  }
+  const d = await openPath(file);
+  if (d instanceof NetlistController) d.gotoLine(line);
+}
+
+/** Plot stepped `.meas` results against the step parameter in a new waveform tab. */
+export function plotSteppedMeasurements(doc: DocController | null = workspace.activeDoc(), names?: string[]): boolean {
+  const ms = measFor(doc);
+  const ds = measDataset(ms, names);
+  if (!ds) {
+    notify("No stepped .meas results to plot (run a .step with .meas first).", "info");
+    return false;
+  }
+  const p = sourcePathOf(doc);
+  ds.title = p ? `${basename(p)} measurements` : "Measurements";
+  const wave = WaveformController.fromDataset(ds, null);
+  workspace.open(wave);
+  wave.addTraces(ds.variables.slice(1).map((v) => v.name));
+  return true;
+}
+
+/** "Run .meas file…": evaluate a file of `.meas` statements against the open results. */
+export async function runMeasFile(doc: DocController | null = workspace.activeDoc()): Promise<void> {
+  const wave = doc instanceof WaveformController ? doc : (workspace.docs.get(waveOf.get(simulatable(doc)?.id ?? "") ?? "") as WaveformController | undefined);
+  const raw = wave?.path;
+  if (!raw) {
+    notify("Open simulation results first.", "info");
+    return;
+  }
+  const picked = await bridge.openDialog({ title: "Run .meas statements from", filters: [{ name: "SPICE text", extensions: ["meas", "txt", "cir", "net", "sp"] }] });
+  if (!picked?.[0]) return;
+  let script: string;
+  try {
+    script = new TextDecoder().decode(await bridge.readFile(picked[0]));
+  } catch (e) {
+    notify(`Couldn't read ${basename(picked[0])}: ${e instanceof Error ? e.message : String(e)}`, "error");
+    return;
+  }
+  try {
+    const r = await bridge.engine<{ log: string; measurements: MeasValue[] }>("meas_run", { raw, script });
+    const p = sourcePathOf(doc) ?? raw;
+    logs.set(p, `${logs.get(p) ?? ""}\n* ${basename(picked[0])}\n${r.log}`);
+    lastMeas.set(p, r.measurements);
+    logsChanged.emit();
+    showBottomTab("measurements");
+  } catch (e) {
+    notify(`.meas failed: ${e instanceof Error ? e.message : String(e)}`, "error");
+  }
+}
+
+/** Status line of a stopped run ("Stopped at t = 5ms"). */
+export function stoppedLabel(s: SimState): string {
+  return stoppedText(s.last?.kind ?? s.kind ?? null, s.last?.stoppedAt);
+}
+
+/** Exposed for tests and the screenshot script. */
+export const __test = { runs, setRun, refreshFocus, lastMeas, logs, opResults, generatedFrom };

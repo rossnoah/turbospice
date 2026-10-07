@@ -466,3 +466,27 @@ pub(crate) fn live(a: LiveArgs) -> Result<LiveJson, String> {
         runs,
     })
 }
+
+#[derive(Deserialize)]
+pub(crate) struct MeasArgs {
+    /// Results file (`.raw`/`.tsw`).
+    raw: String,
+    /// Text holding `.meas` statements (other lines are ignored).
+    script: String,
+}
+
+#[derive(Serialize)]
+pub(crate) struct MeasResult {
+    log: String,
+    measurements: Vec<MeasValue>,
+}
+
+/// Evaluate `.meas` statements against existing results ("Run .meas file").
+pub(crate) fn meas_run(a: MeasArgs) -> Result<MeasResult, String> {
+    let ds = crate::read_waveform(Path::new(&a.raw))?;
+    let report = tspice_wave::meas::measure_netlist(&a.script, &ds, &[]);
+    Ok(MeasResult {
+        log: report.log_text(),
+        measurements: tspice_session::pipeline::meas_values(&report),
+    })
+}

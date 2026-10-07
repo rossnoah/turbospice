@@ -4,7 +4,16 @@
  * system to localhost, so it is never part of a production build.
  */
 import { parseRaw } from "../temp/raw";
+import type { AnalysisKind, VarKind } from "../model/wave";
 import type { DefaultPaths, EngineBridge, SimResultHandle } from "./types";
+
+/** `sim_live` reply (see `app/src-tauri/core/src/sim.rs`). */
+interface LiveJson {
+  analysis: AnalysisKind;
+  complex: boolean;
+  variables: { name: string; kind: VarKind }[];
+  runs: { params: [string, number][]; start: number; points: number; re: number[][]; im?: number[][] }[];
+}
 
 async function api<T>(endpoint: string, body: unknown): Promise<T> {
   const r = await fetch(`/__tspice/${endpoint}`, {
@@ -54,6 +63,22 @@ export const devBridge: EngineBridge = {
       log = undefined;
     }
     return { ...parseRaw(bytes, log), path };
+  },
+  async liveWaveform(path, have) {
+    // JSON instead of the desktop app's binary transfer: dev only, and live chunks are small.
+    const j = await api<LiveJson>("engine", { cmd: "sim_live", args: { path, have } });
+    return {
+      analysis: j.analysis,
+      complex: j.complex,
+      variables: j.variables,
+      runs: j.runs.map((r) => ({
+        params: r.params,
+        start: r.start,
+        points: r.points,
+        re: r.re.map((c) => Float64Array.from(c)),
+        im: r.im?.map((c) => Float64Array.from(c)),
+      })),
+    };
   },
   runSimulation: (path, sim) => api<SimResultHandle>("run", { path, command: sim.command, args: sim.args }),
   stopSimulation: () => api<boolean>("stop", {}),

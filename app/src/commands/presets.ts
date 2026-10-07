@@ -137,6 +137,8 @@ export const PRESET_TABLE: PresetEntry[] = [
   e("netlist", "net.gotoLine", ["Ctrl+G"], ["Ctrl+G"]),
   e("netlist", "sim.run", ["Alt+R"], ["Ctrl+R"]),
   e("netlist", "sim.stop", ["Alt+S"], ["Ctrl+H"]),
+  e("netlist", "sim.nextProblem", ["F8"], ["F8"]),
+  e("netlist", "sim.prevProblem", ["Shift+F8"], ["Shift+F8"]),
   e("netlist", "net.undo", ["Ctrl+Z"], ["F9"]),
   e("netlist", "net.redo", ["Ctrl+Shift+Z"], ["Shift+F9"]),
   e("netlist", "view.log", ["Ctrl+L"], ["Ctrl+L"]),

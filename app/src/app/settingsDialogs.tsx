@@ -6,6 +6,7 @@ import { allCommands, CONTEXT_LABELS, CONTEXTS, getCommand, type Context } from 
 import { settings, updateSettings, type KeymapPresetId, type ThemePref } from "../settings/settings";
 import { Dialog, openModal } from "../ui/modal";
 import { useStore } from "../util/store";
+import { SimulationPane } from "./simulationPane";
 
 export type SettingsTab = "general" | "simulator" | "library" | "keyboard";
 
@@ -90,14 +91,11 @@ function SimulatorTab() {
   const [advanced, setAdvanced] = useState(!!s.simulator.useExternal);
   return (
     <>
-      <h3>Simulator</h3>
-      <p className="ts-hint">
-        <b>Run</b> simulates with TurboSpice&apos;s built-in engine, in the background: the status bar shows progress and
-        <b> Stop</b> cancels. Results (<code>.raw</code>, <code>.log</code>) are written next to the schematic or netlist.
-      </p>
+      <SimulationPane />
+
       {!advanced ? (
         <button className="ts-btn" onClick={() => setAdvanced(true)}>
-          Advanced…
+          Advanced: compare with LTspice…
         </button>
       ) : (
         <>

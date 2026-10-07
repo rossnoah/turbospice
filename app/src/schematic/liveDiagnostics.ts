@@ -12,7 +12,7 @@ import { libArgs, settings } from "../settings/settings";
 import { Emitter, Store } from "../util/store";
 import { panelLayout, showBottomTab, toggleDock } from "../app/layout/panelLayout";
 import type { SchematicController } from "./controller";
-import { analyzeSchematic, type ModelDb, type ModelLetter, type Problem } from "./diagnostics";
+import { analyzeSchematic, runProblems, type DiagnosticsInput, type ModelDb, type ModelLetter, type Problem } from "./diagnostics";
 import { emptyRect, rectAdd, rectInflate, rectIsEmpty, rectUnion, type Rect } from "./geometry";
 
 const RUN_DELAY = 150;
@@ -32,6 +32,41 @@ panelLayout.subscribe(() => problemsPanelOpen.set(problemsShowing()));
 export function toggleProblemsPanel(open = !problemsPanelOpen.get()): void {
   if (open) showBottomTab("problems");
   else if (problemsShowing()) toggleDock("bottom", false);
+}
+
+/** An extra schematic check (hierarchy, symbol rules...) run after the built-in ones. */
+export type DiagnosticRule = (input: DiagnosticsInput) => Problem[];
+
+const extraRules: DiagnosticRule[] = [];
+/** Fires when the set of extra rules changes. */
+export const diagnosticRulesChanged = new Emitter();
+
+/**
+ * Add a schematic check without editing this module. Problems it returns
+ * are listed and drawn like the built-in ones. Returns an unregister function.
+ */
+export function registerDiagnosticRule(rule: DiagnosticRule): () => void {
+  extraRules.push(rule);
+  diagnosticRulesChanged.emit();
+  return () => {
+    const i = extraRules.indexOf(rule);
+    if (i >= 0) extraRules.splice(i, 1);
+    diagnosticRulesChanged.emit();
+  };
+}
+
+/** Built-in checks plus the registered rules (a failing rule is skipped). */
+export function analyzeWithRules(input: DiagnosticsInput): Problem[] {
+  const out = analyzeSchematic(input);
+  for (const r of extraRules) {
+    try {
+      out.push(...r(input));
+    } catch (e) {
+      console.debug("diagnostics: rule failed", e);
+    }
+  }
+  const rank = { error: 0, warning: 1, info: 2 } as const;
+  return out.sort((a, b) => rank[a.severity] - rank[b.severity]);
 }
 
 const DB_KINDS: [ModelLetter, CmpKind][] = [
@@ -89,6 +124,10 @@ export class LiveDiagnostics {
       doc.symbols.changed.subscribe(() => this.schedule()),
       settings.subscribe(() => {
         if (settings.get().ltspiceLib !== this.modelRoot) this.models = null;
+        this.schedule();
+      }),
+      diagnosticRulesChanged.subscribe(() => {
+        this.lastInput = null;
         this.schedule();
       }),
     );
@@ -154,7 +193,7 @@ export class LiveDiagnostics {
     if (scene.symbols.some((g) => g.def === undefined)) return;
     this.ensureModels();
     this.ensureNets(sch);
-    this.setList(analyzeSchematic({ sch, scene, nets, models: this.models }));
+    this.setList(analyzeWithRules({ sch, scene, nets, models: this.models }));
   }
 
   private ensureModels(): void {
@@ -196,15 +235,19 @@ export class LiveDiagnostics {
 
   /** Structured diagnostics of the last simulation run (kept until the next run). */
   setRunDiagnostics(diags: readonly RunDiagnostic[]): void {
-    this.fromRun = diags.map((d, i) => ({
-      key: `run:${i}:${d.code}:${d.message}`,
-      kind: "simulation",
-      severity: d.severity === "note" ? "info" : d.severity,
-      message: `${d.message}${d.line ? ` (netlist line ${d.line})` : ""}${d.source ? ` — ${d.source.trim()}` : ""}`,
-      ids: [],
-      at: null,
-    }));
+    let scene: ReturnType<SchematicController["scene"]> | null;
+    try {
+      scene = this.doc.scene();
+    } catch {
+      scene = null;
+    }
+    this.fromRun = runProblems(diags, this.doc.schematic, scene, this.nets?.map ?? null);
     this.setList(this.live, true);
+  }
+
+  /** Problems from the last run (linked to the schematic where possible). */
+  runProblems(): readonly Problem[] {
+    return this.fromRun;
   }
 
   private setList(analysis: Problem[], force = false): void {
