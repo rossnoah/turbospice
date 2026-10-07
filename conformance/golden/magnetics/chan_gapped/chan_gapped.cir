@@ -1,0 +1,12 @@
+* Hysteretic core inductor driven by a voltage source: gapped core with
+* Rser/Rpar, and an ungapped core driven into saturation
+* tspice: tier=tolerance
+V1 in 0 SINE(0 10 100)
+R1 in a 1
+L1 a 0 Hc=16 Bs=.44 Br=.10 A=0.0000251 Lm=0.0198 Lg=0.0006858 N=1000 Rser=0.1 Rpar=1k
+V2 in2 0 SINE(0 2 1k 0 200)
+R2 in2 b 10
+L2 b 0 Hc=40 Bs=.35 Br=.2 A=1e-4 Lm=0.05 N=50
+.tran 0 30m 0 10u
+.options numdgt=16 plotwinsize=0
+.end

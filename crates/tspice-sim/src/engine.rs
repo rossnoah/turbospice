@@ -17,6 +17,7 @@ use crate::devices::adev::ADevGroup;
 use crate::devices::ammeter::AmmeterGroup;
 use crate::devices::behavioral::BehavioralGroup;
 use crate::devices::bjt::BjtGroup;
+use crate::devices::chan::ChanGroup;
 use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
 use crate::devices::ichold::IcHoldGroup;
@@ -143,6 +144,7 @@ impl Engine {
         let mut tl = TLineGroup::default();
         let mut adev = ADevGroup::default();
         let mut nll = NlIndGroup::default();
+        let mut chan = ChanGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
                 .as_ref()
@@ -276,6 +278,8 @@ impl Engine {
                     need(2)?;
                     if e.exprs.contains_key("flux") {
                         nll.add(e, p.thev_induc)?
+                    } else if crate::devices::chan::is_chan(e) {
+                        chan.add(e)?
                     } else {
                         ind.add(e, &p)?
                     }
@@ -428,6 +432,7 @@ impl Engine {
         push!(tl);
         push!(adev);
         push!(nll);
+        push!(chan);
         push!(amm);
 
         // Phase A
