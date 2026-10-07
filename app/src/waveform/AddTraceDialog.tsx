@@ -1,14 +1,14 @@
 /**
  * Add Traces dialog: filterable, multi-select list of the dataset's
- * variables; adds the selection to the active pane.
+ * variables; adds the selection to the active pane. Typing an expression
+ * (see expr.ts) and pressing Enter plots it; errors are shown inline.
  */
 import { useMemo, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import type { VarKind } from "../model/wave";
 import { Dialog, openModal } from "../ui/modal";
-import { notify } from "../ui/toast";
 import type { WaveformController } from "./controller";
-import { resolveTrace } from "./data";
+import { fileVariables, isDerived, resolveTrace, traceError } from "./data";
 import { activePane } from "./state";
 
 const KIND_LABEL: Record<VarKind, string> = {
@@ -29,7 +29,8 @@ function AddTraceBody({ doc, close }: { doc: WaveformController; close: () => vo
   const [filter, setFilter] = useState("");
   const [sel, setSel] = useState<string[]>([]);
   const anchor = useRef<number | null>(null);
-  const vars = doc.ds.variables.slice(1);
+  const [error, setError] = useState<string | null>(null);
+  const vars = useMemo(() => fileVariables(doc.ds).slice(1), [doc.ds]);
   const plotted = useMemo(() => new Set(activePane(doc.state).traces.map((t) => t.name.toLowerCase())), [doc]);
   const shown = useMemo(() => {
     const f = filter.trim().toLowerCase();
@@ -38,22 +39,29 @@ function AddTraceBody({ doc, close }: { doc: WaveformController; close: () => vo
     const words = f.split(/\s+/);
     return vars.filter((v) => words.every((w) => v.name.toLowerCase().includes(w)));
   }, [filter, vars]);
+  const exprOk = useMemo(() => shown.length === 0 && !!filter.trim() && traceError(doc.ds, filter) === null, [doc.ds, filter, shown]);
 
   const submit = () => {
     let names = sel;
     if (names.length === 0) {
       const typed = filter.trim();
-      const idx = typed ? resolveTrace(doc.ds, typed) : null;
-      if (idx !== null) names = [doc.ds.variables[idx].name];
-      else if (shown.length === 1) names = [shown[0].name];
-      else if (typed && /[-+*/()]/.test(typed)) {
-        // Hook for waveform expressions (see data.ts resolveTrace).
-        notify("Expressions in traces are not supported yet", "warn");
+      if (!typed) return;
+      const err = traceError(doc.ds, typed);
+      if (err === null) {
+        // A plain variable is added under its canonical name; an expression as typed.
+        const idx = resolveTrace(doc.ds, typed);
+        names = [idx !== null && !isDerived(doc.ds, idx) ? doc.ds.variables[idx].name : typed];
+      } else if (shown.length === 1) names = [shown[0].name];
+      else {
+        setError(err);
         return;
       }
     }
-    if (names.length === 0) return;
-    doc.addTraces(names);
+    const errors = doc.addTraces(names);
+    if (errors.length > 0) {
+      setError(errors.join("\n"));
+      return;
+    }
     close();
   };
 
@@ -83,21 +91,32 @@ function AddTraceBody({ doc, close }: { doc: WaveformController; close: () => vo
           <button className="ts-btn" onClick={close}>
             Cancel
           </button>
-          <button className="ts-btn primary" onClick={submit} disabled={sel.length === 0 && shown.length !== 1 && resolveTrace(doc.ds, filter) === null}>
+          <button className="ts-btn primary" onClick={submit} disabled={sel.length === 0 && !filter.trim()}>
             Add
           </button>
         </>
       }
     >
       <input
-        className="ts-input wv-filter"
-        placeholder="Filter, e.g. out or I(R"
+        className={`ts-input wv-filter${error ? " invalid" : ""}`}
+        placeholder="Filter, or an expression like V(a,b) or V(out)/V(in)"
         value={filter}
         autoFocus
-        onChange={(e) => setFilter(e.target.value)}
+        aria-invalid={!!error}
+        onChange={(e) => {
+          setFilter(e.target.value);
+          setError(null);
+        }}
       />
+      {error && (
+        <div className="wv-expr-error" role="alert">
+          {error}
+        </div>
+      )}
       <div className="wv-varlist" role="listbox" aria-multiselectable="true">
-        {shown.length === 0 && <div className="wv-varlist-empty">No matching variables</div>}
+        {shown.length === 0 && (
+          <div className="wv-varlist-empty">{exprOk ? "Press Enter to plot this expression" : "No matching variables"}</div>
+        )}
         {shown.map((v, i) => {
           const on = sel.includes(v.name);
           const have = plotted.has(v.name.toLowerCase());

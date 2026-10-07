@@ -4,6 +4,7 @@
  * later be replaced by in-process tspice-session jobs.
  */
 import { basename, bridge, withExt } from "../bridge";
+import { netlistSchematic } from "../bridge/engine";
 import type { SimResultHandle } from "../bridge/types";
 import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
@@ -94,19 +95,56 @@ async function showResults(src: DocController, rawPath: string): Promise<void> {
   const existing = existingId ? workspace.docs.get(existingId) : undefined;
   if (existing instanceof WaveformController) {
     existing.setDataset(ds);
+    connectProbes(src, existing);
     return;
   }
   const wave = WaveformController.fromDataset(ds, rawPath);
+  await wave.applyDefaultPlotSettings();
   waveOf.set(src.id, wave.id);
   sourceOf.set(wave.id, src.id);
   // LTspice shows the plot above the schematic.
   workspace.openSplit(wave, src.id, "column", true);
   workspace.activate(src.id);
+  connectProbes(src, wave);
+}
+
+/** Clicking the schematic plots into its results view (while that view is open). */
+export function connectProbes(src: DocController, wave: WaveformController): void {
+  if (!(src instanceof SchematicController)) return;
+  src.setProbeSink({
+    active: () => workspace.docs.get(wave.id) === wave && !wave.isOp(),
+    add: (exprs) => wave.addTraces(exprs),
+  });
 }
 
 export async function stopSimulation(): Promise<void> {
   if (await bridge.stopSimulation()) notify("Simulation stopped", "warn");
   simState.set({ ...simState.get(), running: false });
+}
+
+/** Netlist the active schematic with the Rust netlister and show it read-only. */
+export async function viewNetlist(doc: DocController | null = workspace.activeDoc()): Promise<void> {
+  const src = doc instanceof SchematicController ? doc : null;
+  if (!src) {
+    notify("Open a schematic to view its netlist.", "info");
+    return;
+  }
+  let res;
+  try {
+    res = await netlistSchematic(src.path, src.schematic, settings.get().symbolPaths);
+  } catch (e) {
+    notify(`Netlisting failed: ${e instanceof Error ? e.message : String(e)}`, "error");
+    return;
+  }
+  for (const d of res.diagnostics) notify(d, "warn", 5000);
+  const name = withExt(src.title(), ".net");
+  const open = workspace.allDocs().find((d) => d instanceof NetlistController && d.readOnly && d.title() === name);
+  if (open instanceof NetlistController) {
+    open.setText(res.text);
+    workspace.activate(open.id);
+    return;
+  }
+  workspace.open(new NetlistController(null, res.text, { readOnly: true, name }));
 }
 
 /** Show the SPICE output log for the active doc (or its source). */

@@ -14,10 +14,16 @@ let ctx: CanvasRenderingContext2D | null | undefined;
 let fontFamily = "";
 const widths = new Map<string, number>();
 
+/**
+ * Schematic text uses LTspice's face (Arial, or a metric-compatible
+ * substitute) so labels take the same room as in LTspice; the UI font is the
+ * fallback.
+ */
 export function schematicFontFamily(): string {
   if (!fontFamily) {
     const ui = typeof document !== "undefined" ? cssVar("--font-ui") : "";
-    fontFamily = ui && ui !== "#888" ? ui : "ui-sans-serif, system-ui, sans-serif";
+    const fallback = ui && ui !== "#888" ? ui : "ui-sans-serif, system-ui, sans-serif";
+    fontFamily = `Arial, Helvetica, "Liberation Sans", ${fallback}`;
   }
   return fontFamily;
 }

@@ -253,8 +253,15 @@ export function textBox(t: Pick<TextPlacement, "x" | "y" | "vertical" | "h" | "v
 /** Font size index → LTspice scale factor (asc.md §6). */
 export const FONT_SCALES = [0.625, 1.0, 1.5, 2.0, 2.5, 3.5, 5.0, 7.0];
 
-/** Units per scale step: index 2 ("1.5") becomes ~22 units tall. */
-export const FONT_UNIT = 14.5;
+/**
+ * Schematic units per font-scale step: the default size (index 2, scale 1.5)
+ * is a 16.5-unit em, so capitals are ~12 units tall, about 3/4 of a grid
+ * step. Evidence (asc.md §6): KiCad's LTspice importer maps size 2 to 42 mil
+ * at 50 mil per 16 units (13.4 units of text height), and LTspice's own
+ * symbols and the example corpus stack attribute windows 28-36 units apart
+ * with visible gaps, which bounds the line height well below 28 units.
+ */
+export const FONT_UNIT = 11;
 
 /** Font em height in schematic units for a size index. */
 export function fontHeight(size: number): number {

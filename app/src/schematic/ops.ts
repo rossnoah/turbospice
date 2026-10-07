@@ -7,6 +7,7 @@ import {
   newId,
   setAttr,
   type Point,
+  type Provenance,
   type Schematic,
   type Shape,
   type SymbolDef,
@@ -194,7 +195,12 @@ export function duplicateItems(s: Schematic, sel: Selection): { sch: Schematic; 
     const add: T[] = [];
     for (const x of list) {
       if (!sel.ids.has(x.id)) continue;
-      const c = { ...structuredClone(x), id: newId(prefix) };
+      // A copy is a new record: drop the original's file provenance.
+      const c = { ...structuredClone(x), id: newId(prefix) } as T & Provenance & Partial<Pick<SymbolInstance, "windows" | "attrs">>;
+      delete c.ord;
+      delete c.raw;
+      if (c.windows) c.windows = c.windows.map(({ raw: _raw, ...w }) => w);
+      if (c.attrs) c.attrs = c.attrs.map(([k, v]) => [k, v]);
       ids.add(c.id);
       add.push(c);
     }

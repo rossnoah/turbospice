@@ -1,38 +1,17 @@
 /**
- * Symbol resolution and caching. Library symbols are resolved through the
- * bridge (schematic folder, then the configured search paths), read, decoded
- * and parsed lazily; the schematic renders progressively as they arrive.
- * Built-in symbols are the fallback when the library has no match.
+ * Symbol resolution and caching. Symbols are resolved and parsed by the Rust
+ * engine (`tspice-schematic`'s library: schematic folder, then the configured
+ * search paths), in batches, and the schematic renders progressively as they
+ * arrive. Built-in symbols are the fallback when the library has no match.
  */
-import { bridge } from "../bridge";
+import { loadSymbols } from "../bridge/engine";
 import type { SymbolDef } from "../model/schematic";
 import { settings } from "../settings/settings";
-import { parseAsy } from "../temp/asy";
-import { decodeText } from "../util/textio";
 import { Emitter } from "../util/store";
 import { builtinSymbol } from "./builtinSymbols";
 
 /** `undefined` = still loading, `null` = unresolved. */
 export type SymbolLookup = (name: string) => SymbolDef | null | undefined;
-
-/** Parsed `.asy` files by absolute path, shared by every open schematic. */
-const fileCache = new Map<string, Promise<SymbolDef | null>>();
-
-function loadFile(path: string, name: string): Promise<SymbolDef | null> {
-  let p = fileCache.get(path);
-  if (!p) {
-    p = bridge
-      .readFile(path)
-      .then((bytes) => parseAsy(decodeText(bytes).text, name, path))
-      .catch((e: unknown) => {
-        console.warn(`failed to load symbol ${path}`, e);
-        fileCache.delete(path);
-        return null;
-      });
-    fileCache.set(path, p);
-  }
-  return p;
-}
 
 export function normalizeSymbolName(name: string): string {
   return name.replace(/[\\/]+/g, "/").toLowerCase();
@@ -74,18 +53,32 @@ export class SymbolLibrary {
     return p;
   }
 
-  private async resolve(name: string): Promise<SymbolDef | null> {
-    let path: string | null = null;
+  private batch: { names: string[]; waiters: ((d: SymbolDef | null) => void)[] } | null = null;
+
+  /** Queue a name for the next batched engine call. */
+  private resolve(name: string): Promise<SymbolDef | null> {
+    return new Promise((resolve) => {
+      if (!this.batch) {
+        const batch = { names: [] as string[], waiters: [] as ((d: SymbolDef | null) => void)[] };
+        this.batch = batch;
+        queueMicrotask(() => {
+          if (this.batch === batch) this.batch = null;
+          void this.flush(batch.names, batch.waiters);
+        });
+      }
+      this.batch.names.push(name);
+      this.batch.waiters.push(resolve);
+    });
+  }
+
+  private async flush(names: string[], waiters: ((d: SymbolDef | null) => void)[]): Promise<void> {
+    let defs: (SymbolDef | null)[] = [];
     try {
-      path = await bridge.resolveSymbol(name, this.schematicDir(), settings.get().symbolPaths);
+      defs = await loadSymbols(names, this.schematicDir(), settings.get().symbolPaths);
     } catch (e) {
-      console.warn(`symbol resolution failed for ${name}`, e);
+      console.warn("symbol resolution failed", e);
     }
-    if (path) {
-      const def = await loadFile(path, name);
-      if (def) return def;
-    }
-    return builtinSymbol(name);
+    names.forEach((n, i) => waiters[i](defs[i] ?? builtinSymbol(n)));
   }
 
   /** Forget everything (search paths or the schematic folder changed). */

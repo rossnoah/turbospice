@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { emptySchematic, getAttr, ORIENTS, type Schematic, type SymbolInstance } from "../model/schematic";
 import { builtinSymbol } from "./builtinSymbols";
 import { computeConnectivity } from "./connectivity";
-import { matApply, mirrorOrient, ORIENT_MAT, parseJust, placeText, rotateOrient, toWorld } from "./geometry";
+import { justKeyword, matApply, mirrorOrient, ORIENT_MAT, parseJust, placeText, rotateOrient, toWorld } from "./geometry";
 import { History } from "./history";
 import { addWires, applyXform, nextInstName, selectionOf } from "./ops";
 
@@ -48,6 +48,20 @@ describe("window justification under orientation", () => {
   it("Left at R90 becomes vertical text", () => {
     expect(placeText({ x: 0, y: 0 }, "R90", 36, 40, parseJust("Left"))).toMatchObject({ vertical: true, h: "end" });
   });
+  // Same rule as tspice-schematic's `Justification::transformed`: the text
+  // keeps extending away from its anchor in the rotated direction, but always
+  // reads left-to-right or bottom-to-top.
+  const table: Record<string, Record<string, string>> = {
+    Left: { R0: "Left", R90: "VRight", R180: "Right", R270: "VLeft", M0: "Right", M90: "VRight", M180: "Left", M270: "VLeft" },
+    Top: { R0: "Top", R90: "VBottom", R180: "Bottom", R270: "VTop", M0: "Top", M90: "VTop", M180: "Bottom", M270: "VBottom" },
+    VBottom: { R0: "VBottom", R90: "Bottom", R180: "VTop", R270: "Top", M0: "VTop", M90: "Bottom", M180: "VBottom", M270: "Top" },
+    Center: { R0: "Center", R90: "VCenter", R180: "Center", R270: "VCenter", M0: "Center", M90: "VCenter", M180: "Center", M270: "VCenter" },
+  };
+  for (const [just, row] of Object.entries(table)) {
+    it.each(ORIENTS)(`${just} under %s`, (o) => {
+      expect(justKeyword(placeText({ x: 0, y: 0 }, o, 0, 0, parseJust(just)))).toBe(row[o]);
+    });
+  }
   it("decodes two-letter prefixes and hidden", () => {
     expect(parseJust("left").h).toBe("start");
     expect(parseJust("Invisible").hidden).toBe(true);

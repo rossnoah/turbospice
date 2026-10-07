@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { unitForVar } from "../util/units";
 import { formatEngLabel } from "./axes";
 import type { WaveformController } from "./controller";
-import { runLabel } from "./data";
+import { fileVariables, runLabel } from "./data";
 
 const GROUPS: { title: string; test: (kind: string, name: string) => boolean }[] = [
   { title: "Node voltages", test: (k, n) => k === "voltage" || /^V\(/i.test(n) },
@@ -18,7 +18,7 @@ export function OpTable({ doc }: { doc: WaveformController }) {
   const start = ds.variables[0] && (ds.variables[0].kind === "time" || ds.variables[0].kind === "frequency") ? 1 : 0;
   const rows = useMemo(() => {
     const f = filter.trim().toLowerCase();
-    return ds.variables
+    return fileVariables(ds)
       .map((v, i) => ({ v, i }))
       .slice(start)
       .filter(({ v }) => !f || v.name.toLowerCase().includes(f));

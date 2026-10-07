@@ -38,6 +38,8 @@ export function initApp(): void {
   registerCommands(schematicCommands(active(SchematicController)));
   registerCommands(waveCommands(active(WaveformController)));
   registerCommands(netlistCommands(active(NetlistController)));
+  // Dev builds: let Playwright scripts reach the workspace (scripts/screenshots.mjs).
+  if (import.meta.env.DEV) (window as unknown as { __tspice: unknown }).__tspice = { workspace };
   // First run: pick up detected symbol folders and (on dev machines) the oracle.
   bridge
     .defaultPaths()

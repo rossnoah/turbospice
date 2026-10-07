@@ -3,13 +3,15 @@
  * user's view of it). Holds the immutable view state with undo/redo and a
  * separate zoom history, and implements every waveform command.
  */
-import { basename, bridge } from "../bridge";
+import { basename, bridge, withExt } from "../bridge";
+import { openPlotSettings, savePlotSettings } from "../bridge/engine";
 import type { WaveDataset } from "../model/wave";
 import { Emitter } from "../util/store";
 import { DocController } from "../workspace/types";
 import { formatEngLabel, panRange, zoomRange, type Range } from "./axes";
-import { SeriesCache, defaultTraces, interpAt, resolveTrace, runLabel, type ComplexMode } from "./data";
+import { SeriesCache, defaultTraces, interpAt, resolveTrace, resolveTraceChecked, runLabel, type ComplexMode } from "./data";
 import { buildPaneModel, fitAxis, fullX, selectedRuns, type PaneModel, type PlotLine } from "./plotmodel";
+import { applyPlotSettings, plotSettingsFor, type PlotSettingsDoc } from "./plt";
 import * as S from "./state";
 import type { CursorState, PaneState, ViewState } from "./state";
 
@@ -82,7 +84,58 @@ export class WaveformController extends DocController {
 
   static async open(path: string): Promise<WaveformController> {
     const ds = await bridge.openWaveform(path);
-    return new WaveformController(ds, path);
+    const doc = new WaveformController(ds, path);
+    await doc.applyDefaultPlotSettings();
+    return doc;
+  }
+
+  // ------------------------------------------------------------ plot settings (.plt)
+
+  /** Last plot-settings file loaded or saved. */
+  pltPath: string | null = null;
+
+  /** `<name>.plt` next to `<name>.raw`, LTspice's default. */
+  defaultPltPath(): string | null {
+    const p = this.path ?? this.ds.path ?? null;
+    return p ? withExt(p, ".plt") : null;
+  }
+
+  /** Apply `<name>.plt` if it exists (as LTspice does when opening a `.raw`). No undo entry. */
+  async applyDefaultPlotSettings(): Promise<boolean> {
+    const p = this.defaultPltPath();
+    if (!p || this.isOp()) return false;
+    try {
+      return await this.loadPlotSettings(p, false);
+    } catch (e) {
+      console.warn(`plot settings ${p}`, e);
+      return false;
+    }
+  }
+
+  /**
+   * Load a plot-settings file. Returns false if it doesn't exist or has no
+   * section for this analysis. Throws on read errors.
+   */
+  async loadPlotSettings(path: string, undoable = true): Promise<boolean> {
+    const doc = await openPlotSettings<PlotSettingsDoc>(path);
+    if (!doc) return false;
+    const r = applyPlotSettings(this._state, doc, this.ds);
+    if (!r) return false;
+    this.pltPath = path;
+    if (undoable) this.commit(r.state);
+    else this.set(r.state);
+    this.missingTraces = r.missing;
+    return true;
+  }
+
+  /** Traces named by the last plot-settings file that this dataset doesn't have. */
+  missingTraces: string[] = [];
+
+  /** Save the current view as this analysis's section of a plot-settings file. */
+  async savePlotSettings(path: string): Promise<void> {
+    const existing = await openPlotSettings<PlotSettingsDoc>(path).catch(() => null);
+    await savePlotSettings(path, plotSettingsFor(this._state, this.ds, this.cache, existing));
+    this.pltPath = path;
   }
 
   static fromDataset(ds: WaveDataset, path: string | null): WaveformController {
@@ -260,10 +313,21 @@ export class WaveformController extends DocController {
 
   // ------------------------------------------------------------ traces & panes
 
-  addTraces(names: string[], paneIndex?: number): void {
-    const valid = names.filter((n) => resolveTrace(this.ds, n) !== null);
-    if (valid.length === 0) return;
-    this.commit(S.addTraces(this._state, valid, paneIndex));
+  /**
+   * Add traces by variable name or expression (`V(out)`, `out`, `V(a,b)`,
+   * `V(n1)*I(R1)`, `db(V(out)/V(in))`). Names that can't be resolved are
+   * skipped; returns their error messages (empty when all were added).
+   */
+  addTraces(names: string[], paneIndex?: number): string[] {
+    const valid: string[] = [];
+    const errors: string[] = [];
+    for (const n of names) {
+      const r = resolveTraceChecked(this.ds, n);
+      if ("index" in r) valid.push(n.trim());
+      else errors.push(`${n.trim()}: ${r.error}`);
+    }
+    if (valid.length > 0) this.commit(S.addTraces(this._state, valid, paneIndex));
+    return errors;
   }
 
   removeTrace(traceId: string): void {

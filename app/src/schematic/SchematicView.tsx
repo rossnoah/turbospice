@@ -12,6 +12,34 @@ import { viewPrefs } from "./prefs";
 import { renderScene } from "./render";
 import "./schematic.css";
 
+/** Our own probe cursors (SVG), hotspot at the tip. */
+const svgCursor = (body: string, x: number, y: number, fallback: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'>${body}</svg>`)}") ${x} ${y}, ${fallback}`;
+
+const PROBE_CURSORS = {
+  // A test probe: red handle, steel tip at the lower left.
+  voltage: svgCursor(
+    "<path d='M2 22 L7 13' stroke='#1f2937' stroke-width='3.2' stroke-linecap='round'/><path d='M2 22 L7 13' stroke='#e5e7eb' stroke-width='1.6' stroke-linecap='round'/><path d='M7 13 L18 2 L22 6 L11 17 Z' fill='#ef4444' stroke='#1f2937' stroke-width='1.2'/>",
+    2,
+    22,
+    "crosshair",
+  ),
+  // A clamp-on current probe: open jaw with an arrow through it.
+  current: svgCursor(
+    "<path d='M15 5 A8 8 0 1 0 19 14' fill='none' stroke='#1f2937' stroke-width='4'/><path d='M15 5 A8 8 0 1 0 19 14' fill='none' stroke='#f59e0b' stroke-width='2.2'/><path d='M3 12 H19 M15 8 L19 12 L15 16' fill='none' stroke='#1f2937' stroke-width='3'/><path d='M3 12 H19 M15 8 L19 12 L15 16' fill='none' stroke='#fef3c7' stroke-width='1.3'/>",
+    11,
+    12,
+    "pointer",
+  ),
+  // Power: a thermometer.
+  power: svgCursor(
+    "<rect x='9' y='2' width='6' height='14' rx='3' fill='#f3f4f6' stroke='#1f2937' stroke-width='1.2'/><circle cx='12' cy='18' r='4.5' fill='#ef4444' stroke='#1f2937' stroke-width='1.2'/><rect x='11' y='7' width='2' height='10' fill='#ef4444'/>",
+    12,
+    18,
+    "pointer",
+  ),
+} as const;
+
 export function SchematicView(props: { doc: SchematicController }): JSX.Element {
   const { doc } = props;
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -28,6 +56,8 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
     const cursorFor = () => {
       if (panning) return "grabbing";
       const k = doc.editor.modeKind;
+      const probe = doc.editor.probeCursor();
+      if (probe) return PROBE_CURSORS[probe];
       if (k === "none") return "default";
       if (k === "move" || k === "drag" || k === "duplicate") return doc.editor.hasFloat() ? "move" : "crosshair";
       return "crosshair";
@@ -119,7 +149,10 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       doc.editor.pointerMove(i);
     };
     const onLeave = () => doc.editor.pointerLeave();
-    const onKey = (e: KeyboardEvent) => doc.editor.setPrimaryHeld(isMac ? e.metaKey : e.ctrlKey);
+    const onKey = (e: KeyboardEvent) => {
+      doc.editor.setPrimaryHeld(isMac ? e.metaKey : e.ctrlKey);
+      doc.editor.setAltHeld(e.altKey);
+    };
 
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
