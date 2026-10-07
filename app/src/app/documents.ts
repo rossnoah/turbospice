@@ -4,6 +4,7 @@ import type { FileFilter } from "../bridge/types";
 import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
 import { addRecentFile, settings, updateSettings } from "../settings/settings";
+import { SymbolController } from "../symbol/controller";
 import { confirmDialog } from "../ui/modal";
 import { notify } from "../ui/toast";
 import { WaveformController } from "../waveform";
@@ -11,8 +12,9 @@ import type { DocController } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
 
 export const OPEN_FILTERS: FileFilter[] = [
-  { name: "All supported", extensions: ["asc", "raw", "cir", "net", "sp", "spice", "txt", "log"] },
+  { name: "All supported", extensions: ["asc", "asy", "raw", "cir", "net", "sp", "spice", "txt", "log"] },
   { name: "Schematics", extensions: ["asc"] },
+  { name: "Symbols", extensions: ["asy"] },
   { name: "Waveforms", extensions: ["raw"] },
   { name: "Netlists", extensions: ["cir", "net", "sp", "spice", "txt"] },
   { name: "Logs", extensions: ["log"] },
@@ -23,6 +25,8 @@ export async function createController(path: string): Promise<DocController> {
   switch (ext) {
     case ".asc":
       return SchematicController.open(path);
+    case ".asy":
+      return SymbolController.open(path);
     case ".raw":
       return WaveformController.open(path);
     case ".log":

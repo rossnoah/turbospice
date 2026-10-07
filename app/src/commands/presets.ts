@@ -75,6 +75,31 @@ export const PRESET_TABLE: PresetEntry[] = [
   e("schematic", "sch.com", ["Alt+G"], []),
   e("schematic", "sch.escape", ["Escape"], ["Escape"]), // app: leave the current mode
 
+  // ---- Symbol editor (AsyKeyBoardShortCut)
+  e("symbol", "sym.anchors", ["O"], ["O"]),
+  e("symbol", "sym.addPin", ["P"], ["P"]),
+  e("symbol", "sym.delete", ["Backspace", "Delete"], ["F5"]),
+  e("symbol", "sym.duplicate", ["Ctrl+C"], ["F6"]),
+  e("symbol", "sym.move", ["M"], ["F7"]),
+  e("symbol", "sym.drag", ["S"], ["F8"]),
+  e("symbol", "sym.undo", ["Ctrl+Z"], ["F9"]),
+  e("symbol", "sym.redo", ["Ctrl+Shift+Z"], ["Shift+F9"]),
+  e("symbol", "sym.text", ["T"], ["T"]),
+  e("symbol", "sym.drawLine", ["L"], ["L"]),
+  e("symbol", "sym.drawRect", ["R"], ["R"]),
+  e("symbol", "sym.drawArc", ["A"], ["A"]),
+  e("symbol", "sym.drawCircle", ["C"], ["C"]),
+  e("symbol", "sym.rotate", ["Ctrl+R"], ["Ctrl+R"]),
+  e("symbol", "sym.mirror", ["Ctrl+E"], ["Ctrl+E"]),
+  e("symbol", "sym.attributes", ["Ctrl+A"], ["Ctrl+A"]),
+  e("symbol", "sym.attrWindow", ["Ctrl+W"], ["Ctrl+W"]),
+  e("symbol", "sym.zoomFit", ["Space"], ["Space"]), // app
+  e("symbol", "sym.zoomArea", ["Z"], ["Ctrl+Z"]), // app
+  e("symbol", "sym.zoomBack", ["Shift+Z"], ["Ctrl+B"]),
+  e("symbol", "sym.grid", ["Ctrl+G"], ["Ctrl+G"]), // app
+  e("symbol", "file.print", ["Ctrl+P"], ["Ctrl+P"]),
+  e("symbol", "sym.escape", ["Escape"], ["Escape"]), // app: leave the current mode
+
   // ---- Waveform viewer (RawKeyBoardShortCut)
   e("waveform", "wave.zoomFit", ["Space"], ["Ctrl+E"]),
   e("waveform", "wave.zoomArea", ["Z"], ["Ctrl+Z"]),

@@ -6,12 +6,14 @@
 import { basename, bridge, dirname } from "../bridge";
 import type { FileFilter } from "../bridge/types";
 import type { Context } from "../commands/registry";
-import { emptySchematic, getAttr, type Point, type Schematic, type SymbolDef, type SymbolInstance, type TextItem } from "../model/schematic";
+import { emptySchematic, getAttr, type DataFlag, type Point, type Schematic, type SymbolDef, type SymbolInstance, type TextItem } from "../model/schematic";
+import { dataflagText, opHoverText, type OpValues } from "./opData";
+import { probeTargetAt } from "./probe";
 import { addRecentPart, libArgs, settings } from "../settings/settings";
 import { themeChanged } from "../styles/theme";
 import { notify } from "../ui/toast";
 import { Emitter } from "../util/store";
-import { openSchematic, saveSchematic, schematicNets, type NetMap } from "../bridge/engine";
+import { openSchematic, saveSchematic, schematicNets, type NetMap, type RunDiagnostic } from "../bridge/engine";
 import { DocController, type DocKind } from "../workspace/types";
 import { Editor, type EditorHost } from "./editor";
 import { rectIsEmpty, toWorld, type Rect } from "./geometry";
@@ -21,7 +23,7 @@ import type { ViewTransform } from "./render";
 import { buildScene, type Scene } from "./scene";
 import { SymbolLibrary } from "./symbols";
 import type { Problem } from "./diagnostics";
-import { LiveDiagnostics } from "./liveDiagnostics";
+import { LiveDiagnostics, toggleProblemsPanel } from "./liveDiagnostics";
 import * as dialogs from "./dialogs";
 import { partBrowser } from "./PartBrowser";
 import { configureAnalysisDialog, stepDialog } from "./AnalysisDialog";
@@ -185,7 +187,7 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   statusText(): string {
-    const hint = this.diagnostics.hoverText();
+    const hint = this.diagnostics.hoverText() || this.opHover;
     if (hint) return hint;
     const c = this.editor.cursorPoint();
     return c ? `${this.editor.modeLabel()}   x ${c.x}  y ${c.y}` : this.editor.modeLabel();
@@ -237,12 +239,13 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   sceneOf(s: Schematic): Scene {
-    const ver = this.symbols.changed.version;
+    const ver = this.symbols.changed.version + this.opVersion() * 1e7;
+    const dt = this.opData ? this.dataText : undefined;
     if (s === this.schematic) {
-      if (!this.sceneCache || this.sceneCache.sch !== s || this.sceneCache.ver !== ver) this.sceneCache = { sch: s, ver, scene: buildScene(s, this.symbols.get) };
+      if (!this.sceneCache || this.sceneCache.sch !== s || this.sceneCache.ver !== ver) this.sceneCache = { sch: s, ver, scene: buildScene(s, this.symbols.get, dt) };
       return this.sceneCache.scene;
     }
-    if (!this.previewScene || this.previewScene.sch !== s || this.previewScene.ver !== ver) this.previewScene = { sch: s, ver, scene: buildScene(s, this.symbols.get) };
+    if (!this.previewScene || this.previewScene.sch !== s || this.previewScene.ver !== ver) this.previewScene = { sch: s, ver, scene: buildScene(s, this.symbols.get, dt) };
     return this.previewScene.scene;
   }
 
@@ -310,10 +313,74 @@ export class SchematicController extends DocController implements EditorHost {
     schematicNets(sch, this.path ? dirname(this.path) : null, libArgs())
       .then((nets) => {
         entry.nets = nets;
+        if (this.netCache === entry && this.opData) this.opVer++;
         if (this.netCache === entry) this.repaint();
       })
       .catch((e: unknown) => console.warn("net names unavailable", e));
     return null;
+  }
+
+  // ------------------------------------------------------------ operating point
+
+  private ownOp: OpValues | null = null;
+  private opVer = 0;
+  private opHover = "";
+
+  private opVersion(): number {
+    return this.opVer + (this.instance ? this.instance.parent.opVersion() : 0);
+  }
+
+  /** `.op` results of the last run (null to clear); shown on hover and in data labels. */
+  /** Diagnostics from the last run go to the problems panel (opened when there are errors). */
+  setRunDiagnostics(diags: readonly RunDiagnostic[]): void {
+    this.diagnostics.setRunDiagnostics(diags);
+    if (diags.some((d) => d.severity === "error")) toggleProblemsPanel(true);
+  }
+
+  setOpData(op: OpValues | null): void {
+    this.ownOp = op;
+    this.opVer++;
+    this.opHover = "";
+    this.repaint();
+    this.changed.emit();
+  }
+
+  /** Operating point for this sheet (a block instance uses its parent's). */
+  get opData(): OpValues | null {
+    return this.instance ? this.instance.parent.opData : this.ownOp;
+  }
+
+  /** Result-name net map (hierarchical inside an instance), regardless of probing. */
+  private resultNets(): NetMap | null {
+    const m = this.netMap();
+    if (!m || !this.instance) return m;
+    if (this.prefixed?.src !== m) this.prefixed = { src: m, out: prefixNetMap(m, this.instance.prefix) };
+    return this.prefixed.out;
+  }
+
+  private dataText = (d: DataFlag, partial: { sch: Schematic; symbols: Scene["symbols"] }): string =>
+    dataflagText(this.opData, partial, this.resultNets(), d);
+
+  /** Pointer moved (default mode): show the operating point of what's under it. */
+  hoverOp(world: Point): void {
+    const op = this.opData;
+    let text = "";
+    if (op && this.editor.modeKind === "none") {
+      const nets = this.resultNets();
+      const scene = this.scene();
+      const t = nets ? probeTargetAt(scene, nets, world, 6 / this.view.scale) : null;
+      text = (t && nets && opHoverText(op, t, nets, scene)) || "";
+    }
+    if (text !== this.opHover) {
+      this.opHover = text;
+      this.changed.emit();
+    }
+  }
+
+  /** Place an `.op` data label (shows the voltage of the net it's dropped on). */
+  placeOpLabel(): void {
+    this.focus();
+    this.editor.startPlaceDataFlag("");
   }
 
   probe(expr: string): void {

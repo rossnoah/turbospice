@@ -123,6 +123,7 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       const i = input(e);
       doc.editor.pointerMove(i);
       doc.diagnostics.hoverAt(e.buttons ? null : i.screen);
+      if (!e.buttons) doc.hoverOp(i.world);
     };
     const onUp = (e: PointerEvent) => {
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);

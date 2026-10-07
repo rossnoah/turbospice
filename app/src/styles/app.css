@@ -572,6 +572,33 @@ code {
 .ts-status-item.running {
   color: var(--accent);
 }
+.ts-progress {
+  display: inline-block;
+  width: 120px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-3);
+  overflow: hidden;
+  margin: 0 4px;
+}
+.ts-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.12s linear;
+}
+.ts-status-stop {
+  font: inherit;
+  font-size: 11px;
+  margin-left: 6px;
+  padding: 0 8px;
+  height: 18px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--danger) 60%, transparent);
+  background: none;
+  color: var(--danger);
+  cursor: pointer;
+}
 .ts-status-item.ok {
   color: var(--ok);
 }

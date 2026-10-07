@@ -258,7 +258,7 @@ fn ltspice_sym_dir(lib: &LibArgs) -> Option<PathBuf> {
 }
 
 /// Library roots in resolution order (after the schematic's own folder):
-/// the user's folders, the LTspice library, then ours.
+/// the user's folders, ours, then the LTspice library.
 fn library_roots(lib: &LibArgs) -> Vec<(PathBuf, String)> {
     let mut out: Vec<(PathBuf, String)> = Vec::new();
     let mut push = |p: PathBuf, label: String| {
@@ -274,11 +274,12 @@ fn library_roots(lib: &LibArgs) -> Vec<(PathBuf, String)> {
             .unwrap_or_else(|| p.clone());
         push(pb, label);
     }
-    if let Some(p) = ltspice_sym_dir(lib) {
-        push(p, "LTspice".into());
-    }
+    // Same order as the session's netlister: our symbols, then LTspice's.
     if let Some(p) = bundled_sym_dir() {
         push(p, "turbo-spice".into());
+    }
+    if let Some(p) = ltspice_sym_dir(lib) {
+        push(p, "LTspice".into());
     }
     out
 }

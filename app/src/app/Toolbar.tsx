@@ -26,6 +26,13 @@ const BY_CONTEXT: Record<string, string[]> = {
     "wave.undo", "wave.redo",
   ],
   netlist: ["net.undo", "net.redo", "|", "net.find", "net.gotoLine"],
+  symbol: [
+    "sym.zoomFit", "sym.zoomArea", "sym.zoomBack", "|",
+    "sym.addPin", "sym.attributes", "|",
+    "sym.drawLine", "sym.drawRect", "sym.drawCircle", "sym.drawArc", "sym.text", "|",
+    "sym.move", "sym.drag", "sym.duplicate", "sym.delete", "sym.rotate", "sym.mirror", "|",
+    "sym.undo", "sym.redo",
+  ],
 };
 
 function ToolButton({ id, ctx }: { id: string; ctx: string }) {

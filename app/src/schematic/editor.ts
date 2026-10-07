@@ -81,6 +81,7 @@ interface Float {
 export type PlaceSpec =
   | { kind: "symbol"; name: string; def: SymbolDef | null }
   | { kind: "flag"; name: string; iopin?: IoPinKind }
+  | { kind: "dataflag"; expr: string }
   | { kind: "text"; text: string; textKind: TextKind; size: number; just: string };
 
 type Mode =
@@ -162,6 +163,7 @@ export class Editor {
       const s = m.spec;
       if (s.kind === "symbol") return `Place ${s.name.split(/[\\/]+/).pop()}`;
       if (s.kind === "flag") return s.name === "0" ? "Place ground" : `Place label ${s.name}`;
+      if (s.kind === "dataflag") return "Place .op data label";
       return s.textKind === "directive" ? "Place directive" : "Place comment";
     }
     if (m.kind === "draw") return `Draw ${m.shape.toLowerCase()}`;
@@ -282,6 +284,11 @@ export class Editor {
     this.startPlace({ kind: "flag", name, iopin }, IDENTITY);
   }
 
+  /** `.op` data label; an empty expression shows the voltage of the net it's on. */
+  startPlaceDataFlag(expr: string): void {
+    this.startPlace({ kind: "dataflag", expr }, IDENTITY);
+  }
+
   startPlaceText(text: string, textKind: TextKind, size = 2, just = "Left"): void {
     this.startPlace({ kind: "text", text, textKind, size, just }, IDENTITY);
   }
@@ -300,6 +307,10 @@ export class Editor {
     } else if (spec.kind === "flag") {
       id = newId("f");
       source.flags = [...doc.flags, { id, x: 0, y: 0, name: spec.name, ...(spec.iopin ? { iopin: spec.iopin } : {}) }];
+      pivot = { x: 0, y: 0 };
+    } else if (spec.kind === "dataflag") {
+      id = newId("d");
+      source.dataflags = [...doc.dataflags, { id, x: 0, y: 0, expr: spec.expr }];
       pivot = { x: 0, y: 0 };
     } else {
       id = newId("t");

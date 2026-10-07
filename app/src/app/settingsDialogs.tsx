@@ -87,51 +87,69 @@ function SimulatorTab() {
       .then((d) => setDev(d.dev_simulator))
       .catch(() => setDev(null));
   }, []);
+  const [advanced, setAdvanced] = useState(!!s.simulator.useExternal);
   return (
     <>
-      <h3>External simulator</h3>
+      <h3>Simulator</h3>
       <p className="ts-hint">
-        Until the built-in engine lands, <b>Run</b> saves the document and calls this command with the file path as its last
-        argument. It must write <code>&lt;name&gt;.raw</code> (and optionally <code>.log</code>) next to the input.
+        <b>Run</b> simulates with turbo-spice&apos;s built-in engine, in the background: the status bar shows progress and
+        <b> Stop</b> cancels. Results (<code>.raw</code>, <code>.log</code>) are written next to the schematic or netlist.
       </p>
-      <label className="ts-field">
-        <span>Command</span>
-        <div className="ts-row">
-          <input
-            className="ts-input mono"
-            value={s.simulator.command}
-            placeholder="/path/to/simulator"
-            onChange={(e) => updateSettings({ simulator: { ...s.simulator, command: e.target.value } })}
-          />
-          <button
-            className="ts-btn"
-            onClick={async () => {
-              const p = await bridge.openDialog({ title: "Choose simulator executable" });
-              if (p?.[0]) updateSettings({ simulator: { ...s.simulator, command: p[0] } });
-            }}
-          >
-            Browse…
-          </button>
-        </div>
-      </label>
-      <label className="ts-field">
-        <span>Extra arguments (before the file path)</span>
-        <input
-          className="ts-input mono"
-          value={s.simulator.args.join(" ")}
-          placeholder="e.g. -ascii"
-          onChange={(e) => updateSettings({ simulator: { ...s.simulator, args: e.target.value.split(/\s+/).filter(Boolean) } })}
-        />
-      </label>
-      {dev && (
-        <div className="ts-callout">
-          <span>
-            Local development oracle found: <code>{dev}</code>
-          </span>
-          <button className="ts-btn primary" onClick={() => updateSettings({ simulator: { command: dev, args: [] } })}>
-            Use it
-          </button>
-        </div>
+      {!advanced ? (
+        <button className="ts-btn" onClick={() => setAdvanced(true)}>
+          Advanced…
+        </button>
+      ) : (
+        <>
+          <h3>External simulator (A/B comparison)</h3>
+          <label className="ts-check">
+            <input type="checkbox" checked={!!s.simulator.useExternal} onChange={(e) => updateSettings({ simulator: { ...s.simulator, useExternal: e.target.checked } })} />
+            Use LTspice (or another external command) as the simulator
+          </label>
+          <p className="ts-hint">
+            Run then saves the document and calls this command with the file path as its last argument. It must write{" "}
+            <code>&lt;name&gt;.raw</code> (and optionally <code>.log</code>) next to the input.
+          </p>
+          <label className="ts-field">
+            <span>Command</span>
+            <div className="ts-row">
+              <input
+                className="ts-input mono"
+                value={s.simulator.command}
+                placeholder="/path/to/simulator"
+                onChange={(e) => updateSettings({ simulator: { ...s.simulator, command: e.target.value } })}
+              />
+              <button
+                className="ts-btn"
+                onClick={async () => {
+                  const p = await bridge.openDialog({ title: "Choose simulator executable" });
+                  if (p?.[0]) updateSettings({ simulator: { ...s.simulator, command: p[0] } });
+                }}
+              >
+                Browse…
+              </button>
+            </div>
+          </label>
+          <label className="ts-field">
+            <span>Extra arguments (before the file path)</span>
+            <input
+              className="ts-input mono"
+              value={s.simulator.args.join(" ")}
+              placeholder="e.g. -ascii"
+              onChange={(e) => updateSettings({ simulator: { ...s.simulator, args: e.target.value.split(/\s+/).filter(Boolean) } })}
+            />
+          </label>
+          {dev && dev !== s.simulator.command && (
+            <div className="ts-callout">
+              <span>
+                Local LTspice oracle found: <code>{dev}</code>
+              </span>
+              <button className="ts-btn primary" onClick={() => updateSettings({ simulator: { ...s.simulator, command: dev, args: [] } })}>
+                Use it
+              </button>
+            </div>
+          )}
+        </>
       )}
     </>
   );
@@ -199,7 +217,7 @@ function LibraryTab() {
       <h3>Symbol search paths</h3>
       <p className="ts-hint">
         Symbols (<code>.asy</code>) are looked up in the schematic&apos;s folder first, then in these folders and their
-        subfolders, then the LTspice library, then turbo-spice&apos;s own basic symbols.
+        subfolders, then turbo-spice&apos;s own basic symbols, then the LTspice library.
       </p>
       <div className="ts-pathlist">
         {s.symbolPaths.length === 0 && <div className="ts-empty">No extra folders.</div>}

@@ -34,6 +34,8 @@ export function rpc(calls: [string, unknown][]): unknown[] {
     .split("\n")
     .filter(Boolean)
     .map((l) => JSON.parse(l) as { id: number; ok?: unknown; err?: string })
+    // Requests run concurrently in the helper; replies come back in any order.
+    .sort((a, b) => a.id - b.id)
     .map((m) => {
       if (m.err !== undefined) throw new Error(m.err);
       return m.ok;

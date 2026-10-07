@@ -6,7 +6,7 @@
  * after jumping to a problem.
  */
 import { dirname } from "../bridge";
-import { componentDb, schematicNets, type CmpKind, type NetMap } from "../bridge/engine";
+import { componentDb, schematicNets, type CmpKind, type NetMap, type RunDiagnostic } from "../bridge/engine";
 import type { Point, Schematic } from "../model/schematic";
 import { libArgs, settings } from "../settings/settings";
 import { Emitter, Store } from "../util/store";
@@ -184,7 +184,34 @@ export class LiveDiagnostics {
     }, NET_DELAY);
   }
 
-  private setList(next: Problem[]): void {
+  private live: Problem[] = [];
+  private fromRun: Problem[] = [];
+
+  /** Structured diagnostics of the last simulation run (kept until the next run). */
+  setRunDiagnostics(diags: readonly RunDiagnostic[]): void {
+    this.fromRun = diags.map((d, i) => ({
+      key: `run:${i}:${d.code}:${d.message}`,
+      kind: "simulation",
+      severity: d.severity === "note" ? "info" : d.severity,
+      message: `${d.message}${d.line ? ` (netlist line ${d.line})` : ""}${d.source ? ` — ${d.source.trim()}` : ""}`,
+      ids: [],
+      at: null,
+    }));
+    this.setList(this.live, true);
+  }
+
+  private setList(analysis: Problem[], force = false): void {
+    this.live = analysis;
+    const rank = { error: 0, warning: 1, info: 2 } as const;
+    const next = [...analysis, ...this.fromRun].sort((a, b) => rank[a.severity] - rank[b.severity]);
+    if (!force) this.setListInner(next);
+    else {
+      this.list = [];
+      this.setListInner(next);
+    }
+  }
+
+  private setListInner(next: Problem[]): void {
     const same = next.length === this.list.length && next.every((p, i) => p.key === this.list[i].key && p.message === this.list[i].message);
     if (same) return;
     this.list = next;

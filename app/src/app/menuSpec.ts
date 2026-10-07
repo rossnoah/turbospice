@@ -26,6 +26,7 @@ function fileMenu(ctx: Context | null): MenuSpec {
     label: "File",
     items: [
       c("file.new"),
+      c("file.newSymbol"),
       c("file.newNetlist"),
       c("file.open"),
       { recent: true },
@@ -81,6 +82,7 @@ export function menuFor(ctx: Context | null): MenuSpec[] {
             c("sch.directive", "SPICE Directive"),
             c("sch.configureAnalysis", "Configure Analysis…"),
             c("sch.step", "Parameter Sweep (.step)…"),
+            c("sch.opLabel", "Place .op Data Label"),
             sep,
             c("sch.resistor", "Resistor"),
             c("sch.capacitor", "Capacitor"),
@@ -112,8 +114,8 @@ export function menuFor(ctx: Context | null): MenuSpec[] {
         {
           label: "Hierarchy",
           items: [
-            c("sch.openSymbol", "Open This Sheet's Symbol"),
-            c("sch.newSymbol", "Create a New Blank Symbol"),
+            c("sch.openSheetSymbol", "Open This Sheet's Symbol"),
+            c("file.newSymbol", "Create a New Blank Symbol"),
             c("file.new", "Create a New Blank Sheet"),
           ],
         },
@@ -136,6 +138,50 @@ export function menuFor(ctx: Context | null): MenuSpec[] {
           ],
         },
         simulateMenu([c("sch.resetT0", "Clear Waveforms"), sep, c("sch.configureAnalysis", "Configure Analysis…")]),
+        toolsMenu,
+        windowMenu,
+        helpMenu,
+      ];
+    case "symbol":
+      return [
+        fileMenu(ctx),
+        {
+          label: "Edit",
+          items: [
+            c("sym.undo", "Undo"),
+            c("sym.redo", "Redo"),
+            sep,
+            { submenu: "Attributes", items: [c("sym.attributes", "Edit Attributes…"), c("sym.attrWindow", "Attribute Window…")] },
+            c("sym.addPin", "Add Pin/Port…"),
+            sep,
+            c("sym.move", "Move"),
+            c("sym.drag", "Stretch"),
+            c("sym.rotate", "Rotate"),
+            c("sym.mirror", "Mirror"),
+            c("sym.delete", "Delete"),
+            c("sym.duplicate", "Duplicate"),
+          ],
+        },
+        { label: "Hierarchy", items: [c("sym.openSheet", "Open Schematic")] },
+        {
+          label: "Draw",
+          items: [c("sym.drawLine", "Line"), c("sym.drawRect", "Rectangle"), c("sym.drawCircle", "Ellipse"), c("sym.drawArc", "Arc"), sep, c("sym.text", "Text…")],
+        },
+        {
+          label: "View",
+          items: [
+            c("sym.zoomArea", "Zoom Area"),
+            c("sym.zoomBack", "Zoom Back"),
+            c("sym.zoomFit", "Zoom to Fit"),
+            sep,
+            c("sym.anchors", "Mark Object Anchors"),
+            c("sym.grid", "Show Grid"),
+            sep,
+            c("sym.pinTable", "Pin Order…"),
+            sep,
+            ...viewCommon,
+          ],
+        },
         toolsMenu,
         windowMenu,
         helpMenu,

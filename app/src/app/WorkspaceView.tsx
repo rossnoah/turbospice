@@ -1,4 +1,4 @@
-import { CircuitBoard, FileText, LineChart, ScrollText, X } from "lucide-react";
+import { CircuitBoard, FileText, LineChart, ScrollText, Shapes, X } from "lucide-react";
 import { Fragment, useRef, useState, type ReactNode } from "react";
 import { NetlistController, NetlistView } from "../netlist";
 import { SchematicController, SchematicView } from "../schematic";
@@ -10,6 +10,7 @@ import { closeDoc } from "./documents";
 import { Welcome } from "./Welcome";
 
 function docIcon(doc: DocController) {
+  if (doc.kind === "symbol") return <Shapes size={14} />;
   if (doc instanceof SchematicController) return <CircuitBoard size={14} />;
   if (doc instanceof WaveformController) return <LineChart size={14} />;
   if (doc instanceof NetlistController && doc.readOnly) return <ScrollText size={14} />;

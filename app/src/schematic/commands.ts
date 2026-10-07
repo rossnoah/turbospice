@@ -78,6 +78,10 @@ export function schematicCommands(getActive: () => SchematicController | null): 
       icon: Repeat,
       keywords: "step sweep param temperature list",
     }),
+    cmd("sch.opLabel", "Place .op Data Label", "Place", (c) => c.placeOpLabel(), {
+      icon: Tag,
+      keywords: "operating point value dataflag annotate",
+    }),
     cmd("sch.resetT0", "Reset T=0", "Simulate", () => notify("Reset T=0 needs a running simulation (not available yet).", "info")),
 
     // ---- View

@@ -12,7 +12,8 @@ export interface KeyOverride {
 
 export interface Settings {
   theme: ThemePref;
-  simulator: { command: string; args: string[] };
+  /** External simulator command (e.g. LTspice), used instead of the built-in engine only when `useExternal` is set (A/B comparison). */
+  simulator: { command: string; args: string[]; useExternal?: boolean };
   /** Extra symbol folders (searched in order after the schematic's folder). */
   symbolPaths: string[];
   /**

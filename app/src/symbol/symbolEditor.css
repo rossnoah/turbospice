@@ -1,0 +1,90 @@
+/* Symbol editor dialogs. */
+.sym-help {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.sym-desc {
+  min-height: 34px;
+}
+
+.sym-grow {
+  flex: 1;
+  align-self: center;
+}
+
+.sym-dim {
+  color: var(--fg-2);
+}
+
+.sym-narrow {
+  max-width: 150px;
+}
+
+.sym-fieldset {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px 10px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sym-fieldset legend {
+  font-size: 12px;
+  padding: 0 4px;
+}
+
+.sym-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.sym-list-item {
+  text-align: left;
+  background: none;
+  border: none;
+  color: inherit;
+  padding: 5px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sym-list-item:hover {
+  background: var(--bg-3);
+}
+
+.sym-list-item.active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.sym-pin-table {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.sym-pin-table table {
+  flex: 1;
+}
+
+.sym-pin-table tbody {
+  cursor: pointer;
+}
+
+.sym-pin-table tr.sym-selected td {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.sym-pin-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

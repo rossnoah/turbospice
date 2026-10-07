@@ -154,6 +154,15 @@ if (!only || only === "diagnostics") {
   await shot("diagnostics.png");
 }
 
+if (!only || only === "symbol-editor") {
+  // Symbol editor on our own demo symbol (fixtures/demo_block.asy).
+  copyFileSync(join(root, "fixtures", "demo_block.asy"), join(work, "demo_block.asy"));
+  await open(join(work, "demo_block.asy"));
+  await page.evaluate(() => window.__tspice.workspace.activeDoc().userZoomFit());
+  await page.mouse.move(980, 560);
+  await shot("symbol-editor.png");
+}
+
 if (!only || only === "light") {
   await page.evaluate(() => {
     const s = JSON.parse(localStorage.getItem("tspice.settings.v1"));

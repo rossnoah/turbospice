@@ -137,6 +137,59 @@ export function componentDb(libRoot: string, kind: CmpKind): Promise<CmpPart[]> 
   return p;
 }
 
+// ---------------------------------------------------------------- simulation (tspice-session, in process)
+
+/** A structured problem from the netlister, parser or simulator. */
+export interface RunDiagnostic {
+  severity: "note" | "warning" | "error";
+  code: string;
+  message: string;
+  file?: string;
+  line?: number;
+  col?: number;
+  source?: string;
+  notes?: string[];
+}
+
+export interface SessionRunResult {
+  ok: boolean;
+  status: "ok" | "invalid" | "failed" | "unsupported" | "cancelled";
+  error: string | null;
+  analysis: string | null;
+  rawPath: string | null;
+  opRawPath: string | null;
+  logPath: string | null;
+  log: string;
+  diagnostics: RunDiagnostic[];
+  elapsedMs: number;
+  steps: number;
+  points: number;
+}
+
+export interface SimProgress {
+  running: boolean;
+  fraction: number;
+  x: number;
+  elapsed_ms: number;
+}
+
+/**
+ * Run a schematic or netlist with the built-in engine. `text` is the
+ * document's current content (so unsaved edits are simulated); outputs are
+ * written next to `path`.
+ */
+export function sessionRun(path: string, text: string | null, lib: LibArgs): Promise<SessionRunResult> {
+  return bridge.engine<SessionRunResult>("sim_run", { path, text, ...lib });
+}
+
+export function sessionProgress(): Promise<SimProgress> {
+  return bridge.engine<SimProgress>("sim_progress", {});
+}
+
+export function sessionStop(): Promise<boolean> {
+  return bridge.engine<boolean>("sim_stop", {});
+}
+
 /** SPICE netlist of a schematic, as LTspice's netlister writes it. */
 export function netlistSchematic(path: string | null, sch: Schematic, lib: LibArgs): Promise<RsNetlistResult> {
   return bridge.engine<RsNetlistResult>("schematic_netlist", { path, schematic: toRust(sch).doc, ...lib });

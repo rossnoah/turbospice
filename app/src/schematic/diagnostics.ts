@@ -27,9 +27,10 @@ export type ProblemKind =
   | "unknown-option"
   | "no-analysis"
   | "multiple-analyses"
-  | "duplicate-name";
+  | "duplicate-name"
+  | "simulation";
 
-export type ProblemCategory = "Connectivity" | "Symbols" | "Models" | "Directives" | "Names";
+export type ProblemCategory = "Connectivity" | "Symbols" | "Models" | "Directives" | "Names" | "Simulation";
 
 export interface Problem {
   /** Stable key (same problem on the same items keeps its key across runs). */
@@ -74,6 +75,8 @@ export function problemCategory(kind: ProblemKind): ProblemCategory {
     case "no-analysis":
     case "multiple-analyses":
       return "Directives";
+    case "simulation":
+      return "Simulation";
     case "duplicate-name":
       return "Names";
     default:

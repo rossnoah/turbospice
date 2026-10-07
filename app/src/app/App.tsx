@@ -4,6 +4,8 @@ import { registerCommands } from "../commands/registry";
 import { NetlistController, netlistCommands } from "../netlist";
 import { SchematicController, schematicCommands } from "../schematic";
 import { docOpener } from "../schematic/controller";
+import { symbolCommands } from "../symbol/commands";
+import { SymbolController } from "../symbol/controller";
 import { notify } from "../ui/toast";
 import { settings, updateSettings } from "../settings/settings";
 import { applyTheme } from "../styles/theme";
@@ -40,6 +42,7 @@ export function initApp(): void {
   registerCommands(schematicCommands(active(SchematicController)));
   registerCommands(waveCommands(active(WaveformController)));
   registerCommands(netlistCommands(active(NetlistController)));
+  registerCommands(symbolCommands(active(SymbolController), active(SchematicController)));
   // Dev builds: let Playwright scripts reach the workspace (scripts/screenshots.mjs).
   if (import.meta.env.DEV) (window as unknown as { __tspice: unknown }).__tspice = { workspace };
   // First run: pick up detected symbol folders and (on dev machines) the oracle.
