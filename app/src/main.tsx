@@ -6,6 +6,22 @@ import "./styles/app.css";
 
 initApp();
 
+// WKWebView/WebView2 autocorrect, autocapitalize and spellcheck mangle part
+// names, node names and directives; turn them off for every text field.
+document.addEventListener(
+  "focusin",
+  (e) => {
+    const t = e.target;
+    if (!(t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement) && !(t instanceof HTMLElement && t.isContentEditable)) return;
+    const el = t as HTMLElement;
+    if (!el.hasAttribute("spellcheck")) el.spellcheck = false;
+    if (!el.hasAttribute("autocorrect")) el.setAttribute("autocorrect", "off");
+    if (!el.hasAttribute("autocapitalize")) el.setAttribute("autocapitalize", "off");
+    if (!el.hasAttribute("autocomplete") && t instanceof HTMLInputElement) el.setAttribute("autocomplete", "off");
+  },
+  true,
+);
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />

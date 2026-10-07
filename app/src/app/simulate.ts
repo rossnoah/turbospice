@@ -14,6 +14,8 @@ import { libArgs, settings } from "../settings/settings";
 import { notify } from "../ui/toast";
 import { Store } from "../util/store";
 import { WaveformController } from "../waveform";
+import { LiveDataset } from "../waveform/live";
+import type { WaveDataset } from "../model/wave";
 import type { DocController } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
 import { saveDoc } from "./documents";
@@ -96,12 +98,27 @@ async function runSession(src: DocController): Promise<void> {
   const startedAt = Date.now();
   runningEngine = "tspice";
   simState.set({ running: true, source: path, startedAt, progress: 0, last: null });
+  // Marching waveforms: follow the results store the engine writes while it runs.
+  const live = bridge.liveWaveform ? new LiveDataset(path) : null;
+  let liveBusy = false;
+  let prog = { fraction: 0, x: 0 };
   const poll = setInterval(() => {
     void sessionProgress()
       .then((p) => {
+        prog = { fraction: p.fraction, x: p.x };
         if (p.running && simState.get().running) simState.set({ ...simState.get(), progress: p.fraction });
       })
       .catch(() => undefined);
+    if (!live || liveBusy || Date.now() - startedAt < 150) return;
+    liveBusy = true;
+    void bridge.liveWaveform!(path, live.have())
+      .then((c) => {
+        if (!simState.get().running || !live.add(c)) return;
+        const ds = live.dataset(live.estimateXEnd(prog.fraction, prog.x));
+        if (ds) showLive(src, ds);
+      })
+      .catch(() => undefined)
+      .finally(() => (liveBusy = false));
   }, 120);
   let res: SessionRunResult;
   try {
@@ -119,6 +136,12 @@ async function runSession(src: DocController): Promise<void> {
   if (src instanceof SchematicController) src.setRunDiagnostics(res.diagnostics);
   const message = res.error ?? firstError(res.diagnostics);
   simState.set({ running: false, source: path, startedAt, progress: null, last: { ok: res.ok, elapsedMs: res.elapsedMs, engine: "tspice", message: message ?? undefined } });
+  // A stopped or failed run keeps what it computed on screen (without the fixed live X span).
+  const partial = live?.dataset(null);
+  const liveDoc = workspace.docs.get(waveOf.get(src.id) ?? "");
+  if (liveDoc instanceof WaveformController && liveDoc.live && partial && (res.status === "cancelled" || !res.ok)) {
+    liveDoc.setDataset(partial);
+  }
   if (res.status === "cancelled") {
     notify("Simulation stopped", "warn");
     return;
@@ -197,6 +220,24 @@ async function showResults(src: DocController, rawPath: string, opRawPath: strin
   waveOf.set(src.id, wave.id);
   sourceOf.set(wave.id, src.id);
   // LTspice shows the plot above the schematic.
+  workspace.openSplit(wave, src.id, "column", true);
+  workspace.activate(src.id);
+  connectProbes(src, wave);
+}
+
+/** Show partial results of a running simulation, opening the plot pane on the first data. */
+function showLive(src: DocController, ds: WaveDataset): void {
+  const existingId = waveOf.get(src.id);
+  const existing = existingId ? workspace.docs.get(existingId) : undefined;
+  if (existing instanceof WaveformController) {
+    existing.setLiveData(ds);
+    return;
+  }
+  const wave = WaveformController.fromDataset(ds, withExt(src.path!, ".raw"));
+  wave.live = true;
+  void wave.applyDefaultPlotSettings();
+  waveOf.set(src.id, wave.id);
+  sourceOf.set(wave.id, src.id);
   workspace.openSplit(wave, src.id, "column", true);
   workspace.activate(src.id);
   connectProbes(src, wave);

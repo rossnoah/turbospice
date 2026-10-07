@@ -1,22 +1,25 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "turbo-spice",
+  "mainBinaryName": "turbo-spice",
   "version": "0.1.0",
   "identifier": "dev.turbospice.app",
   "build": {
-    "beforeDevCommand": "pnpm dev",
+    "beforeDevCommand": "node scripts/sidecar.mjs --dev && pnpm dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm build",
+    "beforeBuildCommand": "node scripts/sidecar.mjs && pnpm build",
     "frontendDist": "../dist"
   },
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "turbo-spice",
         "width": 1400,
         "height": 900,
         "minWidth": 720,
-        "minHeight": 480
+        "minHeight": 480,
+        "dragDropEnabled": true
       }
     ],
     "security": {
@@ -26,15 +29,73 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "turbo-spice contributors",
+    "copyright": "Copyright (c) turbo-spice contributors. MIT OR Apache-2.0.",
+    "license": "MIT OR Apache-2.0",
+    "category": "DeveloperTool",
+    "shortDescription": "LTspice-compatible circuit simulator and schematic editor",
+    "longDescription": "turbo-spice is a modern, LTspice-compatible circuit simulator and schematic editor. It opens .asc, .asy, .plt and .raw files, simulates in process, and can be driven by AI agents over MCP.",
+    "homepage": "https://github.com/turbo-spice/turbo-spice",
     "resources": {
       "../../library/sym/": "library/sym/"
     },
+    "externalBin": ["binaries/tspice"],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["asc"],
+        "name": "Schematic",
+        "description": "LTspice schematic",
+        "role": "Editor",
+        "mimeType": "application/x-ltspice-schematic"
+      },
+      {
+        "ext": ["asy"],
+        "name": "Symbol",
+        "description": "LTspice symbol",
+        "role": "Editor",
+        "mimeType": "application/x-ltspice-symbol"
+      },
+      {
+        "ext": ["raw"],
+        "name": "Waveform",
+        "description": "SPICE waveform data",
+        "role": "Viewer",
+        "mimeType": "application/x-spice-raw"
+      },
+      {
+        "ext": ["plt"],
+        "name": "Plot settings",
+        "description": "LTspice plot settings",
+        "role": "Editor",
+        "mimeType": "application/x-ltspice-plot"
+      },
+      {
+        "ext": ["cir", "net"],
+        "name": "Netlist",
+        "description": "SPICE netlist",
+        "role": "Editor",
+        "mimeType": "application/x-spice-netlist"
+      }
+    ],
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "linux": {
+      "deb": {
+        "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0"]
+      }
+    }
   }
 }

@@ -190,6 +190,8 @@ fn dc(
             params.push((s.source.clone(), v));
         }
         let mut col = RealCollector::new(vars.len());
+        let mut sbuf = Vec::new();
+        opts.stream_begin(AnalysisKind::DcSweep, &vars, &params);
         for &v in &pts[0] {
             if opts.cancelled() {
                 return Err(SimError::Cancelled);
@@ -226,6 +228,7 @@ fn dc(
             eng.final_load(&ctl);
             plan.values(eng, &mut vals);
             col.push(Some(v), &vals);
+            opts.stream_point(v, &vals, &mut sbuf);
             done += 1;
             opts.report(done as f64 / total as f64, v);
         }
@@ -306,6 +309,8 @@ fn tran(
     vars.extend(plan_out.vars.iter().cloned());
     let mut col = RealCollector::new(vars.len());
     let mut vals = Vec::new();
+    let mut sbuf = Vec::new();
+    opts.stream_begin(AnalysisKind::Transient, &vars, &[]);
     if spec.tstart <= 0.0 {
         if spec.uic {
             vals.clear();
@@ -314,6 +319,7 @@ fn tran(
             plan_out.values(eng, &mut vals);
         }
         col.push(Some(0.0), &vals);
+        opts.stream_point(0.0, &vals, &mut sbuf);
     }
 
     // Maximum step: dTmax / `.options maxstep`, else Tstop/1024 (oracle
@@ -522,6 +528,7 @@ fn tran(
         if t >= spec.tstart - hmin {
             plan_out.values(eng, &mut vals);
             col.push(Some(t), &vals);
+            opts.stream_point(t, &vals, &mut sbuf);
         }
         xprev.copy_from_slice(&eng.x);
         hist = [hstep, hist[0], hist[1], hist[2]];
@@ -601,6 +608,14 @@ fn ac(
     lu.pivtol = 0.0;
     let mut cols: Vec<Vec<Complex64>> = vec![Vec::with_capacity(freqs.len()); vars.len()];
     let mut vals = Vec::new();
+    let mut sbuf: Vec<Complex64> = Vec::new();
+    if let Some(s) = &opts.stream {
+        s(crate::StreamEvent::Begin {
+            analysis: AnalysisKind::Ac,
+            variables: &vars,
+            params: &[],
+        });
+    }
     for (k, &f) in freqs.iter().enumerate() {
         if opts.cancelled() {
             return Err(SimError::Cancelled);
@@ -622,6 +637,12 @@ fn ac(
         cols[0].push(Complex64::new(f, 0.0));
         for (i, v) in vals.iter().enumerate() {
             cols[i + 1].push(*v);
+        }
+        if let Some(s) = &opts.stream {
+            sbuf.clear();
+            sbuf.push(Complex64::new(f, 0.0));
+            sbuf.extend_from_slice(&vals);
+            s(crate::StreamEvent::PointComplex(&sbuf));
         }
         opts.report((k + 1) as f64 / freqs.len() as f64, f);
     }

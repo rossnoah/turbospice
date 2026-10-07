@@ -189,6 +189,105 @@ fn with_ext(base: &Path, ext: &str) -> PathBuf {
     PathBuf::from(s)
 }
 
+/// The native results store a run of `input` writes (`<base>.tsw`). While the
+/// simulation runs it grows point by point, so readers can follow it with
+/// `tspice_wave::store::StoreReader::refresh` (marching waveforms).
+pub fn store_path_for(input: &Path, out_dir: Option<&Path>) -> PathBuf {
+    let input = std::path::absolute(input).unwrap_or_else(|_| input.to_path_buf());
+    with_ext(&output_base(&input, out_dir), "tsw")
+}
+
+/// Writes the simulator's streamed points to the store as they arrive,
+/// flushing at most every [`LiveStore::FLUSH`] so readers see recent data.
+struct LiveStore {
+    path: PathBuf,
+    writer: Option<tspice_wave::store::StoreWriter>,
+    variables: Vec<tspice_wave::dataset::Variable>,
+    last_flush: Instant,
+    failed: bool,
+}
+
+impl LiveStore {
+    const FLUSH: std::time::Duration = std::time::Duration::from_millis(50);
+
+    fn on_event(&mut self, ev: tspice_sim::StreamEvent<'_>) {
+        use tspice_sim::StreamEvent;
+        if self.failed {
+            return;
+        }
+        let r = match ev {
+            StreamEvent::Begin {
+                analysis,
+                variables,
+                params,
+            } => {
+                if self.writer.is_none() {
+                    match tspice_wave::store::StoreWriter::create(
+                        &self.path,
+                        "",
+                        analysis,
+                        variables,
+                        analysis == tspice_wave::dataset::AnalysisKind::Ac,
+                        &[],
+                    ) {
+                        Ok(mut w) => {
+                            // Small chunks: the reader sees data within a frame or two.
+                            w.set_chunk_points(256);
+                            self.variables = variables.to_vec();
+                            self.writer = Some(w);
+                        }
+                        Err(_) => {
+                            self.failed = true;
+                            return;
+                        }
+                    }
+                } else if self.variables != variables {
+                    self.failed = true;
+                    return;
+                }
+                let w = self.writer.as_mut().expect("writer");
+                w.begin_run(params).and_then(|_| w.flush())
+            }
+            StreamEvent::Point(v) => match self.writer.as_mut() {
+                Some(w) => w.push(v),
+                None => Ok(()),
+            },
+            StreamEvent::PointComplex(v) => match self.writer.as_mut() {
+                Some(w) => w.push_complex(v),
+                None => Ok(()),
+            },
+        };
+        if r.is_err() {
+            self.failed = true;
+            return;
+        }
+        if self.last_flush.elapsed() >= Self::FLUSH
+            && let Some(w) = self.writer.as_mut()
+        {
+            let _ = w.flush();
+            self.last_flush = Instant::now();
+        }
+    }
+
+    fn finish(&mut self) {
+        if let Some(w) = self.writer.take() {
+            let _ = w.finish();
+        }
+    }
+}
+
+/// Replace a file without truncating it in place: live readers may have the
+/// old one memory-mapped (truncation would fault them), so write a sibling
+/// and rename it over.
+fn write_store_atomically(path: &Path, ds: &Dataset) -> bool {
+    let tmp = with_ext(path, "tmp");
+    if tspice_wave::store::write_dataset(&tmp, ds).is_err() {
+        let _ = std::fs::remove_file(&tmp);
+        return false;
+    }
+    std::fs::rename(&tmp, path).is_ok()
+}
+
 fn ms(t: Instant) -> f64 {
     t.elapsed().as_secs_f64() * 1e3
 }
@@ -462,9 +561,31 @@ pub fn run(
         .clone()
         .unwrap_or_else(|| Arc::new(AtomicBool::new(false)));
     let watchdog = opts.timeout_s.map(|s| spawn_watchdog(cancel.clone(), s));
+    // Marching waveforms: stream points into the native store while simulating.
+    let store_path = with_ext(&base, "tsw");
+    let live = (opts.write_files && opts.native_store && has_analysis).then(|| {
+        for p in [&store_path, &with_ext(&base, "raw")] {
+            let _ = std::fs::remove_file(p);
+        }
+        Arc::new(std::sync::Mutex::new(LiveStore {
+            path: store_path.clone(),
+            writer: None,
+            variables: Vec::new(),
+            last_flush: Instant::now(),
+            failed: false,
+        }))
+    });
     let sim_opts = tspice_sim::SimOptions {
         progress: ctl.progress.clone(),
         cancel: Some(cancel.clone()),
+        stream: live.clone().map(|l| {
+            let f: tspice_sim::StreamFn = Arc::new(move |ev| {
+                if let Ok(mut l) = l.lock() {
+                    l.on_event(ev);
+                }
+            });
+            f
+        }),
     };
     let mut failure: Option<String> = None;
     if has_analysis {
@@ -493,6 +614,11 @@ pub fn run(
     }
     if let Some(w) = watchdog {
         w.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+    if let Some(l) = &live
+        && let Ok(mut l) = l.lock()
+    {
+        l.finish();
     }
     summary.timing.simulate_ms = ms(t);
     summary.error = summary.error.take().or(failure.clone());
@@ -562,9 +688,13 @@ pub fn run(
         let raw_path = with_ext(&base, "raw");
         let op_path = with_ext(&base, "op.raw");
         let db_path = with_ext(&base, "db");
-        let store_path = with_ext(&base, "tsw");
-        for p in [&raw_path, &op_path, &db_path, &store_path] {
+        // The streamed store is replaced by the complete one below (with
+        // title and metadata), or removed if the run produced nothing.
+        for p in [&raw_path, &op_path, &db_path] {
             let _ = std::fs::remove_file(p);
+        }
+        if out.main.is_none() || !opts.native_store {
+            let _ = std::fs::remove_file(&store_path);
         }
         if let Some(ds) = &out.main {
             match raw::write_raw_file(&raw_path, ds, &wopts) {
@@ -573,7 +703,7 @@ pub fn run(
                     .diagnostics
                     .push(Diagnostic::error("io", format!("writing .raw: {e}"))),
             }
-            if opts.native_store && tspice_wave::store::write_dataset(&store_path, ds).is_ok() {
+            if opts.native_store && write_store_atomically(&store_path, ds) {
                 summary.files.store = Some(store_path);
             }
         }
@@ -916,5 +1046,48 @@ mod tests {
         assert!(w[0].message.contains("2 of 2 steps"), "{}", w[0].message);
         // the LTspice log is unchanged: no WARNING line for it
         assert!(!out.log.contains("WARNING: measurement"));
+    }
+
+    #[test]
+    fn store_grows_while_simulating() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let dir = std::env::temp_dir().join(format!("tspice-live-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("rc.cir");
+        let text = "* rc\nV1 in 0 SINE(0 1 1k)\nR1 in out 1k\nC1 out 0 100n\n.step param r list 1 2\n.tran 0 5m 0 1u\n.end\n";
+        let cfg = SessionConfig::builtin_only();
+        let lib = cfg.symbol_library();
+        let store = store_path_for(&p, None);
+        // Sample the store from the progress callback (the simulator thread).
+        let seen = Arc::new(AtomicUsize::new(0));
+        let (s, st) = (seen.clone(), store.clone());
+        let ctl = RunControl {
+            progress: Some(Arc::new(move |pr: tspice_sim::Progress| {
+                if pr.fraction > 0.3
+                    && pr.fraction < 0.9
+                    && let Ok(r) = tspice_wave::store::StoreReader::open(&st)
+                {
+                    let n: usize = r.runs().iter().map(|r| r.len).sum();
+                    s.fetch_max(n, Ordering::Relaxed);
+                }
+            })),
+            cancel: None,
+        };
+        let out = run(&p, Some(text), &cfg, &lib, &RunOptions::default(), &ctl);
+        assert!(out.summary.ok(), "{:?}", out.summary);
+        let partial = seen.load(Ordering::Relaxed);
+        assert!(
+            partial > 0 && partial < out.summary.points,
+            "{partial} of {}",
+            out.summary.points
+        );
+        let r = tspice_wave::store::StoreReader::open(&store).unwrap();
+        assert_eq!(r.runs().len(), 2);
+        assert_eq!(r.runs()[1].params[0].0, "r");
+        assert_eq!(
+            r.runs().iter().map(|r| r.len).sum::<usize>(),
+            out.summary.points
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

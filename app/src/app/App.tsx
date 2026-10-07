@@ -120,6 +120,15 @@ export function App() {
           if (ev.payload.type === "drop") for (const p of ev.payload.paths) void openPath(p);
         }),
       );
+      // Files from the command line, Finder/Explorer, or a second launch.
+      const { invoke } = await import("@tauri-apps/api/core");
+      const { listen } = await import("@tauri-apps/api/event");
+      const drain = () =>
+        invoke<string[]>("take_pending_opens")
+          .then((ps) => ps.forEach((p) => void openPath(p)))
+          .catch(() => undefined);
+      offs.push(await listen("open-files", drain));
+      void drain();
       const win = getCurrentWindow();
       offs.push(
         await win.onCloseRequested(async (ev) => {

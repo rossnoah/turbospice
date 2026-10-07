@@ -14,6 +14,7 @@
  * file-level commands to session operations without the UI changing.
  */
 import type { WaveDataset } from "../model/wave";
+import type { LiveChunk } from "../waveform/live";
 
 export interface FileFilter {
   name: string;
@@ -75,6 +76,11 @@ export interface EngineBridge {
    * `tspice_app_core::call` in Rust. Use the typed wrappers in `engine.ts`.
    */
   engine<T>(cmd: string, args: Record<string, unknown>): Promise<T>;
+  /**
+   * Points a running simulation of `path` has streamed to its results store
+   * beyond `have` (points held per run). Desktop only.
+   */
+  liveWaveform?(path: string, have: number[]): Promise<LiveChunk>;
   /** Open a `.raw` file as a dataset (binary transfer). */
   openWaveform(path: string): Promise<WaveDataset>;
   /** Run the simulation for a schematic or netlist on disk. */

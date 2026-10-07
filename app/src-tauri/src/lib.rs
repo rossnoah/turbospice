@@ -17,6 +17,7 @@ use tauri::ipc::Response;
 #[derive(Default)]
 struct AppState {
     sim: Mutex<Option<Child>>,
+    pending_opens: Mutex<Vec<String>>,
 }
 
 #[tauri::command]
@@ -26,9 +27,88 @@ fn read_file(path: String) -> Result<Response, String> {
         .map_err(|e| format!("{path}: {e}"))
 }
 
+/// Write a file. The body is the raw bytes (no JSON number arrays); the
+/// path travels in the percent-encoded `x-path` header.
 #[tauri::command]
-fn write_file(path: String, data: Vec<u8>) -> Result<(), String> {
+fn write_file(request: tauri::ipc::Request<'_>) -> Result<(), String> {
+    let path = request
+        .headers()
+        .get("x-path")
+        .and_then(|v| v.to_str().ok())
+        .map(percent_decode)
+        .ok_or("write_file: missing x-path header")?;
+    let tauri::ipc::InvokeBody::Raw(data) = request.body() else {
+        return Err("write_file: expected a raw body".into());
+    };
     std::fs::write(&path, data).map_err(|e| format!("{path}: {e}"))
+}
+
+fn percent_decode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%'
+            && i + 2 < b.len()
+            && let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16)
+        {
+            out.push(v);
+            i += 3;
+        } else {
+            out.push(b[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Files the OS asked us to open (command line, Finder/Explorer "Open
+/// With", a second launch) that the webview hasn't taken yet.
+#[tauri::command]
+fn take_pending_opens(state: State<'_, AppState>) -> Vec<String> {
+    std::mem::take(&mut *state.pending_opens.lock().unwrap_or_else(|e| e.into_inner()))
+}
+
+const OPENABLE: &[&str] = &[
+    "asc", "asy", "raw", "plt", "cir", "net", "sp", "spi", "lib", "log",
+];
+
+fn openable_args(args: impl IntoIterator<Item = String>, cwd: &Path) -> Vec<String> {
+    args.into_iter()
+        .filter(|a| !a.starts_with('-'))
+        .map(|a| {
+            let p = PathBuf::from(&a);
+            if p.is_absolute() { p } else { cwd.join(p) }
+        })
+        .filter(|p| {
+            p.extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| OPENABLE.contains(&e.to_ascii_lowercase().as_str()))
+                && p.is_file()
+        })
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect()
+}
+
+/// Queue files to open and tell the webview (it may not be listening yet;
+/// it drains the queue with `take_pending_opens` on startup).
+fn queue_opens(app: &tauri::AppHandle, paths: Vec<String>) {
+    use tauri::{Emitter, Manager};
+    if paths.is_empty() {
+        return;
+    }
+    if let Some(state) = app.try_state::<AppState>() {
+        state
+            .pending_opens
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .extend(paths);
+    }
+    let _ = app.emit("open-files", ());
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+    }
 }
 
 #[tauri::command]
@@ -115,6 +195,19 @@ async fn wave_open(path: String) -> Result<Response, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let ds = tspice_app_core::read_waveform(Path::new(&path))?;
         Ok(Response::new(wave::encode(&ds)))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// New points of the running simulation of `path` (marching waveforms):
+/// see `wave::encode_live`. `have` is the point count per run the viewer
+/// already holds.
+#[tauri::command]
+async fn wave_live(path: String, have: Vec<usize>) -> Result<Response, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let store = tspice_app_core::store_path_for(Path::new(&path));
+        wave::encode_live(&store, &have).map(Response::new)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -217,9 +310,17 @@ fn stop_simulation(state: State<'_, AppState>) -> bool {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // A second launch (double-clicked file on Windows/Linux) forwards its
+        // arguments to the running instance instead of opening a new window.
+        .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
+            let paths = openable_args(argv.into_iter().skip(1), Path::new(&cwd));
+            queue_opens(app, paths);
+        }))
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::default())
         .setup(|app| {
+            let cwd = std::env::current_dir().unwrap_or_default();
+            queue_opens(app.handle(), openable_args(std::env::args().skip(1), &cwd));
             // Our bundled symbol library (release builds ship it as a resource).
             use tauri::Manager;
             if let Ok(dir) = app.path().resource_dir() {
@@ -237,9 +338,23 @@ pub fn run() {
             default_paths,
             engine,
             wave_open,
+            wave_live,
             run_simulation,
-            stop_simulation
+            stop_simulation,
+            take_pending_opens
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|_app, _event| {
+            // macOS delivers Finder double-clicks / "Open With" as an event.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Opened { urls } = _event {
+                let paths = urls
+                    .into_iter()
+                    .filter_map(|u| u.to_file_path().ok())
+                    .map(|p| p.to_string_lossy().into_owned())
+                    .collect();
+                queue_opens(_app, paths);
+            }
+        });
 }

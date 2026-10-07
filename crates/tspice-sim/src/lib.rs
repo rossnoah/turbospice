@@ -82,6 +82,25 @@ pub struct Progress {
 
 pub type ProgressFn = Arc<dyn Fn(Progress) + Send + Sync>;
 
+/// Output streamed while an analysis runs ("marching waveforms"). The
+/// points are the same ones that end up in the returned [`Dataset`].
+#[derive(Debug, Clone, Copy)]
+pub enum StreamEvent<'a> {
+    /// A run (one `.step` point, or one outer `.dc` sweep value) starts.
+    Begin {
+        analysis: tspice_wave::dataset::AnalysisKind,
+        /// Axis first, as in the dataset.
+        variables: &'a [tspice_wave::dataset::Variable],
+        params: &'a [(String, f64)],
+    },
+    /// One real point: the axis value, then each variable.
+    Point(&'a [f64]),
+    /// One complex point (`.ac`): the axis (frequency) as the first value.
+    PointComplex(&'a [num_complex::Complex64]),
+}
+
+pub type StreamFn = Arc<dyn Fn(StreamEvent<'_>) + Send + Sync>;
+
 /// Run-time options of [`simulate`] (simulator *numeric* options come from
 /// `circuit.options`).
 #[derive(Clone, Default)]
@@ -90,6 +109,8 @@ pub struct SimOptions {
     pub progress: Option<ProgressFn>,
     /// Set to `true` to cancel the simulation (checked between points).
     pub cancel: Option<Arc<AtomicBool>>,
+    /// Receives every output point as it is accepted (`.tran`, `.dc`, `.ac`).
+    pub stream: Option<StreamFn>,
 }
 
 impl std::fmt::Debug for SimOptions {
@@ -97,6 +118,7 @@ impl std::fmt::Debug for SimOptions {
         f.debug_struct("SimOptions")
             .field("progress", &self.progress.is_some())
             .field("cancel", &self.cancel)
+            .field("stream", &self.stream.is_some())
             .finish()
     }
 }
@@ -110,6 +132,29 @@ impl SimOptions {
     pub fn report(&self, fraction: f64, x: f64) {
         if let Some(p) = &self.progress {
             p(Progress { fraction, x });
+        }
+    }
+    pub(crate) fn stream_begin(
+        &self,
+        analysis: tspice_wave::dataset::AnalysisKind,
+        variables: &[tspice_wave::dataset::Variable],
+        params: &[(String, f64)],
+    ) {
+        if let Some(s) = &self.stream {
+            s(StreamEvent::Begin {
+                analysis,
+                variables,
+                params,
+            });
+        }
+    }
+    /// Stream one real point (`buf` is scratch space reused between calls).
+    pub(crate) fn stream_point(&self, axis: f64, vals: &[f64], buf: &mut Vec<f64>) {
+        if let Some(s) = &self.stream {
+            buf.clear();
+            buf.push(axis);
+            buf.extend_from_slice(vals);
+            s(StreamEvent::Point(buf));
         }
     }
 }
@@ -146,6 +191,27 @@ pub fn simulate_plan(circuits: &[FlatCircuit], opts: &SimOptions) -> Result<Data
                 f
             }),
             cancel: opts.cancel.clone(),
+            // Each step's runs carry the step parameters first (as in the merged dataset).
+            stream: opts.stream.clone().map(|s| {
+                let step = c.step_params.clone();
+                let f: StreamFn = Arc::new(move |ev: StreamEvent<'_>| match ev {
+                    StreamEvent::Begin {
+                        analysis,
+                        variables,
+                        params,
+                    } if !step.is_empty() => {
+                        let mut p = step.clone();
+                        p.extend_from_slice(params);
+                        s(StreamEvent::Begin {
+                            analysis,
+                            variables,
+                            params: &p,
+                        })
+                    }
+                    other => s(other),
+                });
+                f
+            }),
         };
         let mut ds = simulate(c, an, &sub)?;
         // A stepped .op is an "Operating Point" plot whose first vector is
