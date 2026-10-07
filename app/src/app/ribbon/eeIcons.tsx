@@ -54,7 +54,13 @@ export const CapacitorIcon = glyph(
     <rect x="12.9" y="4" width="2.6" height="16" rx="0.8" fill="#2b7cd3" stroke="#1f4e99" strokeWidth="1" />
   </>,
 );
-export const InductorIcon = glyph(<path d="M1 15h2.5a3 3 0 0 1 5 0a3 3 0 0 1 5 0a3 3 0 0 1 5 0H23" stroke="#ca5010" strokeWidth="2.1" />);
+export const InductorIcon = glyph(
+  <>
+    <path d="M1 15h2.5M18.5 15H23" stroke="#444" />
+    <path d="M3.5 15a3 3 0 0 1 5 0a3 3 0 0 1 5 0a3 3 0 0 1 5 0" stroke="#ca5010" strokeWidth="2.1" />
+    <path d="M4 18.5h14" stroke="#5f6b7a" strokeWidth="1.3" />
+  </>,
+);
 export const DiodeIcon = glyph(
   <>
     <path d="M1.5 12h6.5M16 12h6.5" stroke="#444" />

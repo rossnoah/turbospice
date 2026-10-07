@@ -43,6 +43,7 @@ const C = {
   teal: "#11a3a8",
   brown: "#8a5a2b",
   ink: "#26313d",
+  pink: "#b4009e",
 };
 
 const page = (
@@ -58,6 +59,24 @@ const magnifier = (lens: ReactNode = null) => (
     <circle cx="9.5" cy="9.5" r="6.6" fill={C.blueLight} stroke={C.blueDark} strokeWidth="1.8" />
     <path d="M6.2 7.4a4 4 0 0 1 2.4-2.1" stroke="#fff" strokeWidth="1.3" />
     {lens}
+  </>
+);
+
+/** An application window with one region highlighted (panel / layout icons). */
+const frame = (region: ReactNode) => (
+  <>
+    <rect x="2" y="3.5" width="20" height="17" rx="1.6" fill={C.paper} stroke={C.gray} strokeWidth="1.1" />
+    <path d="M2.6 7h18.8" stroke={C.blue} strokeWidth="2.6" />
+    {region}
+  </>
+);
+
+/** A plot pane: white chart with a coloured trace. */
+const chart = (extra: ReactNode = null) => (
+  <>
+    <rect x="2" y="3" width="17" height="15" rx="1.4" fill={C.paper} stroke={C.gray} strokeWidth="1.1" />
+    <path d="M4 14c3 0 3-8 6-8s3 6 7 6" stroke={C.blue} strokeWidth="1.6" />
+    {extra}
   </>
 );
 
@@ -385,6 +404,326 @@ const ICONS: Record<string, OfficeIcon> = {
       <path d="M8 6h14" stroke={C.blue} strokeWidth="2.4" />
     </>,
   ),
+  about: pic(
+    <>
+      <circle cx="12" cy="12" r="9.5" fill={C.blue} stroke={C.blueDark} strokeWidth="1.1" />
+      <circle cx="12" cy="7.3" r="1.4" fill="#fff" />
+      <path d="M12 11v6.5" stroke="#fff" strokeWidth="2.4" />
+      <path d="M16.5 3.5l1.2-1.2" stroke={C.gold} strokeWidth="1.6" />
+    </>,
+  ),
+  // Drawing and annotation.
+  drawLine: pic(
+    <>
+      <path d="M3.5 19.5 20.5 4.5" stroke={C.blueDark} strokeWidth="2" />
+      <rect x="1.8" y="17.8" width="3.4" height="3.4" fill={C.paper} stroke={C.orange} strokeWidth="1.1" />
+      <rect x="18.8" y="2.8" width="3.4" height="3.4" fill={C.paper} stroke={C.orange} strokeWidth="1.1" />
+    </>,
+  ),
+  drawRect: pic(
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="1" fill={C.blueLight} stroke={C.blueDark} strokeWidth="1.8" />
+      <rect x="19.3" y="17.3" width="3.4" height="3.4" fill={C.paper} stroke={C.orange} strokeWidth="1.1" />
+    </>,
+  ),
+  drawCircle: pic(
+    <>
+      <circle cx="12" cy="12" r="8.5" fill={C.greenLight} stroke={C.greenDark} strokeWidth="1.8" />
+      <path d="M12 12h8.5" stroke={C.orange} strokeWidth="1.2" strokeDasharray="1.6 1.2" />
+      <circle cx="12" cy="12" r="1.4" fill={C.orange} />
+    </>,
+  ),
+  drawArc: pic(
+    <>
+      <path d="M3.5 18.5a9.5 9.5 0 0 1 17 0" stroke={C.purpleDark} strokeWidth="2" />
+      <circle cx="3.5" cy="18.5" r="1.8" fill={C.orange} />
+      <circle cx="20.5" cy="18.5" r="1.8" fill={C.orange} />
+      <circle cx="12" cy="18.5" r="1.2" fill={C.gray} />
+    </>,
+  ),
+  text: pic(
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="1.5" fill="#fff6c8" stroke={C.goldDark} strokeWidth="1.1" />
+      <path d="M7 7.5h10M12 7.5v10" stroke={C.ink} strokeWidth="2" />
+      <path d="M9.5 17.5h5" stroke={C.blue} strokeWidth="1.4" />
+    </>,
+  ),
+  anchors: pic(
+    <>
+      <path d="M12 6.5v14M7 10h10" stroke={C.blueDark} strokeWidth="1.8" />
+      <path d="M4 14.5a8 8 0 0 0 16 0" stroke={C.blueDark} strokeWidth="1.8" />
+      <circle cx="12" cy="4.5" r="2.3" fill={C.gold} stroke={C.goldDark} strokeWidth="1" />
+      <circle cx="4" cy="14.5" r="1.3" fill={C.red} />
+      <circle cx="20" cy="14.5" r="1.3" fill={C.red} />
+    </>,
+  ),
+  unconnPins: pic(
+    <>
+      <rect x="6" y="5" width="12" height="14" rx="1.2" fill="#3a4350" stroke={C.ink} strokeWidth="1" />
+      <path d="M2 9h4M2 15h4M18 9h4" stroke="#9aa3ad" strokeWidth="1.6" />
+      <rect x="18.6" y="13.1" width="3.8" height="3.8" fill="#fff" stroke={C.red} strokeWidth="1.4" strokeDasharray="1.4 1" />
+      <path d="M9 12h6" stroke={C.gold} strokeWidth="1.6" />
+    </>,
+  ),
+  problems: pic(
+    <>
+      <path d="M12 2.8 22 20H2z" fill={C.gold} stroke={C.goldDark} strokeWidth="1.1" />
+      <path d="M12 8.5v5.5" stroke={C.ink} strokeWidth="2.2" />
+      <circle cx="12" cy="17" r="1.3" fill={C.ink} />
+    </>,
+  ),
+  paste: pic(
+    <>
+      <rect x="3" y="4" width="13" height="17" rx="1.3" fill={C.brown} stroke="#5e3c1a" strokeWidth="1" />
+      <rect x="6.5" y="2.5" width="6" height="3.4" rx=".8" fill={C.grayLight} stroke={C.gray} strokeWidth="1" />
+      <path d="M10 9h11v12.5H10z" fill={C.paper} stroke={C.paperEdge} strokeWidth="1.1" />
+      <path d="M12.3 12.5h6.5M12.3 15.5h6.5M12.3 18.5h4" stroke={C.blue} strokeWidth="1.2" />
+    </>,
+  ),
+  openSheet: pic(
+    <>
+      <rect x="2" y="7" width="9" height="10" rx="1" fill={C.purple} stroke={C.purpleDark} strokeWidth="1" />
+      <path d="M13.5 3.5h6l2.5 2.5v14.5h-8.5z" fill={C.paper} stroke={C.paperEdge} strokeWidth="1" />
+      <path d="M15.5 10h4M15.5 13h4M15.5 16h3" stroke={C.blueDark} strokeWidth="1.1" />
+      <path d="M8 12h7M13 10l2 2-2 2" stroke={C.orange} strokeWidth="1.6" />
+    </>,
+  ),
+  useExternal: pic(
+    <>
+      <rect x="2" y="4" width="13" height="11" rx="1.3" fill="#18222e" stroke={C.ink} strokeWidth="1" />
+      <path d="M4 12c2 0 2-5 4-5s2 5 5 5" stroke="#53e07a" strokeWidth="1.4" />
+      <path d="M13 15v3.5h8.5V10H17" stroke={C.blueDark} strokeWidth="1.4" />
+      <path d="M15 7l5-4.5M16.5 2.5H20.5V6.5" stroke={C.orange} strokeWidth="1.8" />
+    </>,
+  ),
+  gotoLine: pic(
+    <>
+      {page}
+      <path d="M7.5 9.5h8M7.5 15.5h8M7.5 18.5h5" stroke={C.gray} strokeWidth="1.1" />
+      <rect x="6" y="11" width="11.5" height="3" fill={C.gold} />
+      <path d="M1.5 12.5h4M3.8 10.5l2 2-2 2" stroke={C.green} strokeWidth="1.6" />
+    </>,
+  ),
+  // Symbol editor.
+  addPin: pic(
+    <>
+      <rect x="9" y="4" width="12" height="16" rx="1.2" fill={C.purple} stroke={C.purpleDark} strokeWidth="1" />
+      <path d="M2 12h7" stroke={C.ink} strokeWidth="1.6" />
+      <rect x="1" y="10" width="4" height="4" fill="#fff" stroke={C.red} strokeWidth="1.3" />
+      <circle cx="16" cy="16" r="4.5" fill={C.green} stroke={C.greenDark} strokeWidth="1" />
+      <path d="M16 13.8v4.4M13.8 16h4.4" stroke="#fff" strokeWidth="1.6" />
+    </>,
+  ),
+  pinTable: pic(
+    <>
+      <rect x="2.5" y="3.5" width="19" height="17" rx="1.2" fill={C.paper} stroke={C.gray} strokeWidth="1.1" />
+      <rect x="2.5" y="3.5" width="19" height="4" fill={C.purple} />
+      <path d="M2.5 12h19M2.5 16h19M9 7.5v13" stroke={C.grayLight} strokeWidth="1" />
+      <rect x="4" y="9" width="3" height="2" fill={C.red} />
+      <rect x="4" y="13" width="3" height="2" fill={C.red} />
+    </>,
+  ),
+  attributes: pic(
+    <>
+      <path d="M3 3.5h9l9 9-8.5 8.5-9-9z" fill={C.gold} stroke={C.goldDark} strokeWidth="1.1" />
+      <circle cx="7.5" cy="8" r="1.8" fill="#fff" stroke={C.goldDark} strokeWidth=".9" />
+      <path d="M10 13l4-4M12 15l4-4" stroke={C.blueDark} strokeWidth="1.4" />
+    </>,
+  ),
+  attrWindow: pic(
+    <>
+      <rect x="2" y="3" width="14" height="14" rx="1" fill={C.purple} stroke={C.purpleDark} strokeWidth="1" />
+      <rect x="10" y="11" width="12" height="9" rx="1" fill="#fff6c8" stroke={C.goldDark} strokeWidth="1.1" />
+      <path d="M12.5 14h7M12.5 17h4.5" stroke={C.ink} strokeWidth="1.3" />
+    </>,
+  ),
+  // Panels and window layout.
+  componentsPanel: pic(frame(<rect x="3" y="8" width="6" height="11.5" fill={C.green} opacity=".85" />)),
+  propertiesPanel: pic(frame(<rect x="15" y="8" width="6" height="11.5" fill={C.purple} opacity=".85" />)),
+  bottomPanel: pic(frame(<rect x="3" y="14.5" width="18" height="5" fill={C.orange} opacity=".85" />)),
+  panelMeas: pic(
+    <>
+      <rect x="2" y="9" width="20" height="8" rx="1" fill={C.gold} stroke={C.goldDark} strokeWidth="1" />
+      <path d="M5 9v3.5M8 9v2M11 9v3.5M14 9v2M17 9v3.5M20 9v2" stroke={C.ink} strokeWidth="1.1" />
+      <path d="M4 5.5h16M4 5.5l2-2M4 5.5l2 2M20 5.5l-2-2M20 5.5l-2 2" stroke={C.blueDark} strokeWidth="1.3" />
+    </>,
+  ),
+  panelOp: pic(
+    <>
+      <path d="M3 17a9 9 0 0 1 18 0" fill={C.grayLight} stroke={C.gray} strokeWidth="1.2" />
+      <path d="M3 17a9 9 0 0 1 4-7.5" stroke={C.green} strokeWidth="2.2" />
+      <path d="M17 9.5a9 9 0 0 1 4 7.5" stroke={C.red} strokeWidth="2.2" />
+      <path d="M12 17l4-6" stroke={C.ink} strokeWidth="1.8" />
+      <circle cx="12" cy="17" r="1.8" fill={C.blue} />
+    </>,
+  ),
+  resetLayout: pic(
+    <>
+      {frame(
+        <>
+          <rect x="3" y="8" width="4.5" height="11.5" fill={C.green} opacity=".7" />
+          <rect x="16.5" y="8" width="4.5" height="11.5" fill={C.purple} opacity=".7" />
+        </>,
+      )}
+      <path d="M15 13.5a3.5 3.5 0 1 1-1-2.5" stroke={C.orange} strokeWidth="1.6" />
+      <path d="M14.4 9.2v2.2h-2.2" stroke={C.orange} strokeWidth="1.6" />
+    </>,
+  ),
+  ribbon: pic(
+    frame(
+      <>
+        <rect x="3" y="8" width="18" height="4.5" fill={C.blueLight} />
+        <rect x="4" y="9" width="2.5" height="2.5" fill={C.green} />
+        <rect x="8" y="9" width="2.5" height="2.5" fill={C.gold} />
+        <rect x="12" y="9" width="2.5" height="2.5" fill={C.red} />
+      </>,
+    ),
+  ),
+  classicToolbar: pic(
+    frame(
+      <>
+        <path d="M3 10h18" stroke={C.grayLight} strokeWidth="3" />
+        <circle cx="5" cy="10" r="1" fill={C.green} />
+        <circle cx="8" cy="10" r="1" fill={C.red} />
+        <circle cx="11" cy="10" r="1" fill={C.gold} />
+      </>,
+    ),
+  ),
+  statusbar: pic(frame(<rect x="3" y="17" width="18" height="2.6" fill={C.blueDark} />)),
+  windowTabs: pic(
+    <>
+      <rect x="2" y="8" width="20" height="12.5" rx="1.2" fill={C.paper} stroke={C.gray} strokeWidth="1.1" />
+      <path d="M2.5 8V5a1 1 0 0 1 1-1h5.5a1 1 0 0 1 1 1v3" fill={C.blue} stroke={C.blueDark} strokeWidth="1" />
+      <path d="M10.5 8V5.5a1 1 0 0 1 1-1h4.5a1 1 0 0 1 1 1V8" fill={C.grayLight} stroke={C.gray} strokeWidth="1" />
+      <path d="M5 12h12M5 15h9" stroke={C.blueLight} strokeWidth="1.4" />
+    </>,
+  ),
+  tileH: pic(
+    <>
+      <rect x="2.5" y="2.5" width="19" height="9" rx="1" fill={C.blueLight} stroke={C.blueDark} strokeWidth="1.1" />
+      <rect x="2.5" y="12.5" width="19" height="9" rx="1" fill={C.greenLight} stroke={C.greenDark} strokeWidth="1.1" />
+    </>,
+  ),
+  tileV: pic(
+    <>
+      <rect x="2.5" y="2.5" width="9" height="19" rx="1" fill={C.blueLight} stroke={C.blueDark} strokeWidth="1.1" />
+      <rect x="12.5" y="2.5" width="9" height="19" rx="1" fill={C.greenLight} stroke={C.greenDark} strokeWidth="1.1" />
+    </>,
+  ),
+  cascade: pic(
+    <>
+      <rect x="2" y="2" width="13" height="10" rx="1" fill={C.greenLight} stroke={C.greenDark} strokeWidth="1" />
+      <rect x="5" y="6" width="13" height="10" rx="1" fill={C.gold} stroke={C.goldDark} strokeWidth="1" />
+      <rect x="9" y="11" width="13" height="10" rx="1" fill={C.blueLight} stroke={C.blueDark} strokeWidth="1" />
+      <path d="M9 13.5h13" stroke={C.blue} strokeWidth="2" />
+    </>,
+  ),
+  // Waveform viewer.
+  addPaneAbove: pic(
+    <>
+      <rect x="2" y="11" width="20" height="10" rx="1.2" fill={C.paper} stroke={C.gray} strokeWidth="1.1" />
+      <path d="M4 18c3 0 3-4 6-4s3 3 8 3" stroke={C.blue} strokeWidth="1.5" />
+      <rect x="2" y="2.5" width="20" height="7" rx="1.2" fill={C.greenLight} stroke={C.greenDark} strokeWidth="1.1" strokeDasharray="2 1.3" />
+      <path d="M12 3.8v4.4M9.8 6h4.4" stroke={C.green} strokeWidth="1.8" />
+    </>,
+  ),
+  addPaneBelow: pic(
+    <>
+      <rect x="2" y="3" width="20" height="10" rx="1.2" fill={C.paper} stroke={C.gray} strokeWidth="1.1" />
+      <path d="M4 10c3 0 3-4 6-4s3 3 8 3" stroke={C.blue} strokeWidth="1.5" />
+      <rect x="2" y="14.5" width="20" height="7" rx="1.2" fill={C.greenLight} stroke={C.greenDark} strokeWidth="1.1" strokeDasharray="2 1.3" />
+      <path d="M12 15.8v4.4M9.8 18h4.4" stroke={C.green} strokeWidth="1.8" />
+    </>,
+  ),
+  deletePane: pic(
+    chart(
+      <>
+        <circle cx="18" cy="18" r="5" fill={C.red} stroke={C.redDark} strokeWidth="1" />
+        <path d="M16 16l4 4M20 16l-4 4" stroke="#fff" strokeWidth="1.6" />
+      </>,
+    ),
+  ),
+  autorangeY: pic(
+    chart(
+      <>
+        <path d="M21 3v15M19 5l2-2 2 2M19 16l2 2 2-2" stroke={C.orange} strokeWidth="1.5" />
+      </>,
+    ),
+  ),
+  manualLimits: pic(
+    chart(
+      <>
+        <rect x="13" y="13" width="10" height="9" rx="1" fill={C.gold} stroke={C.goldDark} strokeWidth="1" />
+        <path d="M15 16h6M15 19h4" stroke={C.ink} strokeWidth="1.2" />
+      </>,
+    ),
+  ),
+  logAxes: pic(
+    <>
+      <path d="M3 2.5v18.5h18.5" stroke={C.ink} strokeWidth="1.4" />
+      <path d="M7 21v-2M10 21v-1.5M12 21v-1.2M13.5 21v-1M17 21v-2M20 21v-1.5" stroke={C.gray} strokeWidth="1" />
+      <path d="M4 17C9 16 12 8 21 4" stroke={C.purple} strokeWidth="1.8" />
+      <text x="6" y="10" fontSize="6.5" fontWeight="700" fontFamily="Segoe UI, Helvetica, sans-serif" fill={C.blueDark}>
+        log
+      </text>
+    </>,
+  ),
+  markPoints: pic(
+    chart(
+      <>
+        <circle cx="7" cy="9" r="1.7" fill={C.red} />
+        <circle cx="10" cy="6" r="1.7" fill={C.red} />
+        <circle cx="13" cy="10" r="1.7" fill={C.red} />
+        <circle cx="17" cy="12" r="1.7" fill={C.red} />
+      </>,
+    ),
+  ),
+  clearCursors: pic(
+    chart(
+      <>
+        <path d="M10 3v15" stroke={C.gray} strokeWidth="1.1" strokeDasharray="1.6 1.2" />
+        <rect x="13" y="14" width="9" height="6" rx="1" transform="rotate(-35 17.5 17)" fill={C.pink} stroke="#7a0068" strokeWidth="1" />
+      </>,
+    ),
+  ),
+  selectSteps: pic(
+    <>
+      <path d="M3 18c3 0 3-10 6-10s3 10 6 10" stroke={C.orange} strokeWidth="1.6" />
+      <path d="M3 14c3 0 3-6 6-6s3 6 6 6" stroke={C.blue} strokeWidth="1.6" />
+      <rect x="14" y="3" width="8" height="9" rx="1" fill={C.paper} stroke={C.gray} strokeWidth="1" />
+      <path d="M15.5 5.5l1 1 2-2M15.5 9.5l1 1 2-2" stroke={C.green} strokeWidth="1.3" />
+    </>,
+  ),
+  syncX: pic(
+    <>
+      <rect x="2" y="2.5" width="20" height="8" rx="1" fill={C.paper} stroke={C.gray} strokeWidth="1" />
+      <rect x="2" y="13.5" width="20" height="8" rx="1" fill={C.paper} stroke={C.gray} strokeWidth="1" />
+      <path d="M4 8c3 0 4-4 8-4s5 3 8 3M4 19c3 0 4-3 8-3s5 2 8 2" stroke={C.blue} strokeWidth="1.3" />
+      <path d="M12 1.5v21" stroke={C.orange} strokeWidth="1.6" />
+    </>,
+  ),
+  exportCsv: pic(
+    <>
+      {page}
+      <path d="M7 10h3M11.5 10h3M7 13h3M11.5 13h3M7 16h3M11.5 16h3" stroke={C.green} strokeWidth="1.3" />
+      <path d="M14 20h8M19 17.5l3 2.5-3 2.5" stroke={C.orange} strokeWidth="1.6" />
+    </>,
+  ),
+  openPlt: pic(
+    <>
+      <path d="M2 6.5h7l2 2h9.5v11H2z" fill={C.gold} stroke={C.goldDark} strokeWidth="1.1" />
+      <path d="M2 19.5l3-8h18l-3 8z" fill="#f8d77e" stroke={C.goldDark} strokeWidth="1.1" />
+      <path d="M7 17c2 0 2-3 4-3s2 2 5 2" stroke={C.blue} strokeWidth="1.5" />
+    </>,
+  ),
+  savePlt: pic(
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="1.5" fill={C.purple} stroke={C.purpleDark} strokeWidth="1" />
+      <rect x="6" y="3.6" width="12" height="7" fill={C.paper} />
+      <path d="M7 9c2 0 2-3 4-3s3 2 6 2" stroke={C.blue} strokeWidth="1.3" />
+      <rect x="7" y="14" width="10" height="6.4" fill={C.grayLight} />
+    </>,
+  ),
 };
 
 // Aliases (several ids share a picture).
@@ -409,6 +748,7 @@ const ALIAS: Record<string, string> = {
   dock: "float",
   colorPreferences: "toggleTheme",
   keyboard: "keymap",
+  openSheetSymbol: "openSheet",
 };
 
 /** The multi-coloured picture for a command id, if it has one. */

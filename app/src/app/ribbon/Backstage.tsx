@@ -15,6 +15,7 @@ import { contextMenuFor } from "../menuSpec";
 import { Store, useStore } from "../../util/store";
 import { workspace } from "../../workspace/workspace";
 import { openPath } from "../documents";
+import { ColorIcon } from "./Ribbon";
 
 export const backstageOpen = new Store(false);
 
@@ -30,7 +31,7 @@ function Tile({ icon: Icon, title, sub, cmd }: { icon: typeof FileText; title: s
   const k = keysFor(cmd)[0];
   return (
     <button className="bs-tile" disabled={!isEnabled(cmd)} onClick={() => run(cmd)}>
-      <Icon size={30} strokeWidth={1.4} />
+      <ColorIcon icon={Icon} command={cmd} size={30} />
       <span className="t">
         <b>{title}</b>
         <small>{sub}</small>
@@ -91,14 +92,16 @@ export function Backstage(): JSX.Element {
     return () => window.removeEventListener("keydown", onKey, true);
   }, []);
 
+  // Pages show the picture of their main command (New → file.new …).
+  const pageCommand: Record<Page, string> = { info: "help.about", new: "file.new", open: "file.open", export: "wave.exportCsv" };
   const Nav = ({ id, icon: Icon, label }: { id: Page; icon: typeof Info; label: string }) => (
     <button className={`bs-nav-item${page === id ? " active" : ""}`} onClick={() => setPage(id)}>
-      <Icon size={16} /> {label}
+      <ColorIcon icon={Icon} command={pageCommand[id]} size={16} /> {label}
     </button>
   );
   const Act = ({ cmd, icon: Icon, label }: { cmd: string; icon: typeof Info; label: string }) => (
     <button className="bs-nav-item" disabled={!isEnabled(cmd)} onClick={() => run(cmd)}>
-      <Icon size={16} /> {label}
+      <ColorIcon icon={Icon} command={cmd} size={16} /> {label}
     </button>
   );
 

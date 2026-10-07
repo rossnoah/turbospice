@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, type JSX } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { allCommands, getCommand, registerCommands } from "../../commands/registry";
@@ -144,6 +144,27 @@ describe("ribbon icons and tooltips (P0-10)", () => {
       const colours = new Set([...svg.matchAll(/(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"/g)].map((m) => m[1].toLowerCase()));
       expect(colours.size, `${id}: ${[...colours].join(" ")}`).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  it("draws every ribbon and Quick Access button as a multi-coloured picture", async () => {
+    const { officeIcon } = await import("./officeIcons");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const bad: string[] = [];
+    for (const ctx of [null, "schematic", "symbol", "waveform", "netlist"] as const) {
+      const buttons = [...ribbonTabs(ctx).flatMap((t) => t.groups.flatMap((g) => g.items)), ...quickAccess(ctx)];
+      for (const b of buttons) {
+        const own = b.icon ?? getCommand(b.command)?.icon;
+        const Pic = (own && (own as { multicolor?: boolean }).multicolor ? own : officeIcon(b.command)) as ((p: { size?: number }) => JSX.Element) | undefined;
+        if (!Pic) {
+          bad.push(`${b.command} (no picture)`);
+          continue;
+        }
+        const svg = renderToStaticMarkup(<Pic size={32} />);
+        const colours = new Set([...svg.matchAll(/(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"/g)].map((m) => m[1].toLowerCase()));
+        if (colours.size < 2) bad.push(`${b.command} (${colours.size} colour)`);
+      }
+    }
+    expect([...new Set(bad)]).toEqual([]);
   });
 
   it("keeps a disabled button's icon in colour", async () => {
