@@ -1,5 +1,5 @@
 * MOSFET level 2 and 3 inverters, transient (capacitances)
-* tspice: tier=tolerance
+* tspice: tier=tolerance signals=V(o2),V(o3),I(R1),I(R2),I(Vdd) reason="capacitor and gate currents ring with the trapezoidal rule; their phase depends on Newton round-off"
 Vdd vdd 0 5
 Vin in 0 PULSE(0 5 10n 2n 2n 40n 100n)
 M1 o2 in 0 0 N2 L=2u W=10u

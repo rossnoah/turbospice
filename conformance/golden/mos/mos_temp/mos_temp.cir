@@ -1,0 +1,38 @@
+* MOSFET levels 1/2/3/6 temperature dependence, process-parameter
+* derivations (Nsub, Tpg, Nss), Wd/Ld, Js/N, Rds/Rd/Rs, Rg/Rb, Tnom
+* tspice: tier=tolerance
+Vg g 0 2
+Vd d 0 3
+Vb b 0 -0.5
+Vbf bf 0 0.55
+Egp gp 0 g 0 -1
+Edp dp 0 d 0 -1
+Ebp bp 0 b 0 -1
+M1 d g 0 b N1 L=4u W=20u
+M2 dp gp 0 bp P1 L=4u W=20u
+M3 d g 0 b N2 L=4u W=20u
+M4 dp gp 0 bp P2 L=4u W=20u
+M5 d g 0 b N3 L=4u W=20u
+M6 dp gp 0 bp P3 L=4u W=20u
+M7 d g 0 b N6 L=4u W=20u
+M8 d g 0 b N1W L=4u W=20u
+M9 d g 0 b N2W L=4u W=20u
+M10 d g 0 bf NJ L=4u W=20u AD=40p AS=40p
+M11 d g 0 b NS L=4u W=20u
+M12 d g 0 b NR L=4u W=20u
+.model N1 NMOS(Tox=20n Nsub=1e16 Uo=500 Lambda=0.02)
+.model P1 PMOS(Tox=20n Nsub=1e16 Uo=200 Lambda=0.02 Tpg=-1)
+.model N2 NMOS(Level=2 Tox=20n Nsub=2e16 Uo=500 Nss=1e10)
+.model P2 PMOS(Level=2 Tox=20n Nsub=2e16 Uo=200 Vto=-0.8)
+.model N3 NMOS(Level=3 Tox=20n Nsub=2e16 Uo=500 Theta=0.05 Tpg=0)
+.model P3 PMOS(Level=3 Tox=20n Nsub=2e16 Uo=200 Theta=0.05)
+.model N6 NMOS(Level=6 Vto=0.7 Kc=8e-5 Nc=1.3 Kv=1.5 Nv=0.8 Gamma=0.4 Phi=0.7)
+.model N1W NMOS(Vto=0.7 Kp=50u Wd=1u Ld=0.5u)
+.model N2W NMOS(Level=2 Vto=0.7 Kp=50u Wd=1u Ld=0.5u Tox=20n)
+.model NJ NMOS(Vto=0.7 Kp=50u Js=1e-4 Is=1e-12 N=1.2)
+.model NS NMOS(Vto=0.7 Kp=50u Rds=10k Rd=100 Rs=50)
+.model NR NMOS(Vto=0.7 Kp=50u Rg=1k Rb=1k Is=1e-9 Tnom=50)
+.dc Vg 0 4 0.1
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

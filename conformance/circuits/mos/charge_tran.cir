@@ -1,0 +1,14 @@
+* Charge model in transient: level 1 overlaps and junctions only, level 2
+* with the default Tox, level 1 with Tox (gate currents and step control)
+* tspice: tier=tolerance
+Vdd vdd 0 5
+Vin in 0 PULSE(0 5 10n 5n 5n 40n 100n)
+M1 o1 in 0 0 N1 L=2u W=10u
+R1 vdd o1 10k
+M3 o3 in 0 0 N2 L=2u W=10u
+R3 vdd o3 10k
+.model N1 NMOS(Vto=0.7 Kp=50u Cgso=0.5n Cgdo=0.5n Cgbo=0.2n Cj=2e-4)
+.model N2 NMOS(Level=2 Vto=0.7 Kp=50u)
+.tran 0 100n
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,32 @@
+* Level-1 charge model: full small-signal capacitance matrix over bias
+* (one device copy per AC-driven terminal; accumulation, depletion,
+* triode, saturation, forward and reverse body bias, K1)
+* tspice: tier=tolerance
+Vgg gg 0 {vg} AC 1
+Vdg dg 0 {vd}
+Vsg sg 0 0
+Vbg bg 0 {vb}
+Mg dg gg sg bg mm L=10u W=10u
+Vgd gd 0 {vg}
+Vdd dd 0 {vd} AC 1
+Vsd sd 0 0
+Vbd bd 0 {vb}
+Md dd gd sd bd mm L=10u W=10u
+Vgs gs 0 {vg}
+Vds ds 0 {vd}
+Vss ss 0 0 AC 1
+Vbs bs 0 {vb}
+Ms ds gs ss bs mm L=10u W=10u
+Vgb gb 0 {vg}
+Vdb db 0 {vd}
+Vsb sb 0 0
+Vbb bb 0 {vb} AC 1
+Mb db gb sb bb mm2 L=10u W=10u
+.model mm NMOS(Vto=1 Kp=50u Tox=50n Gamma=0.5 Phi=0.7)
+.model mm2 NMOS(Vto=1 Kp=50u Tox=50n Gamma=0.5 Phi=0.7 K1=0.4)
+.step param vb list -1 0 0.5
+.step param vd list 0 0.5 2
+.step param vg -1 4 0.25
+.ac list 1Meg 2Meg
+.options numdgt=16 plotwinsize=0
+.end

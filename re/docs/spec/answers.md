@@ -274,3 +274,51 @@ Ad-hoc oracle run (agent-feedback work, 2026-10-07). `t.cir`: `V1 a 0 1`, `R1 a 
 | `.meas` inside an included file | Honoured; it is printed first (in netlist expansion order). |
 
 turbo-spice also adds a `note` diagnostic ("N statements after .end ignored"), which LTspice doesn't print.
+
+## MOSFET levels 1, 2, 3, 6 (MOSFET workstream, oracle runs)
+
+Circuits: `conformance/circuits/mos/` (`l23_dc`, `l6_dc`, `mos_temp`, `l1_charge_ac`,
+`charge_ac`, `charge_tran`). Capacitances were measured as small-signal matrices: one device
+copy per AC-driven terminal, `.ac list` at 1 MHz, `C_xt = -Im(I(V_xt))/ω`.
+
+**DC equations.** Levels 2 and 3 are the Berkeley SPICE3 `moseq2`/`moseq3` (Nsub/Tox/Tpg/Nss
+preprocessing, Xj, Ld, Nfs, Ucrit/Uexp, Delta, Neff, Vmax, Theta, Eta, Kappa) to 1e-9, with:
+- level 3 channel-length modulation as in current SPICE3 derivatives (`Kappa` in Emax; the
+  `vdsat/8` smoothing below saturation), but SPICE2's *derivative* expressions: gds starts from
+  the linear-region form in every region, gmbs has no Theta term, dfdrain/dVds always includes
+  `-fd²/vdsc`. The AC conductances match only this way (they are not the exact derivatives of
+  the current: `NMOS(Level=3 Vto=.7 Tox=20n Nsub=1e16 Uo=600 Theta=.1 Vmax=1e5)` L=2u W=10u at
+  Vgs=Vds=5: Id 1.91046e-3, gm 5.4585e-4, gds 1.8875e-4 (numerical dId/dVd: 5.05e-5));
+- level 3 at Vds=0 in weak inversion: gds = β·(Vgsx−Vth) without SPICE's exp factor;
+- level 2: when the Grove-Frohman Vdsat is clamped at 0 the derivatives are 0 too.
+- `Wd` narrows the channel of levels 1, 2 and 3 (W−2·Wd); `Rds` sits between the internal
+  drain and source (in series with Rd and Rs): with Rds=10k Rd=100 Rs=50 the off current at
+  3 V is 3/10150.
+- Level 6 is SPICE3 MOS6 except: `Sigma` has no effect; the bulk junctions use SPICE2's
+  linearized reverse branch (I = Is/Vt·V for V ≤ 0) and their gmin shunts are not counted in
+  Id/Ib; no gmin across drain-source; `Is(M)` is reported as −Id−Ig−Ib + 2·I(bulk-source
+  junction) (sign error) and Id excludes the gate-capacitance current.
+- Levels 1–3 add gmin drain-source in DC but not in the small-signal (AC) gds.
+- **Temperature:** SPICE3 `mos{1,2,3}temp` (KP/T^1.5, phi(T), vbi(T) = vto − type·γ√φ +
+  ½(Eg(Tnom)−Eg(T)) + type·½(φ(T)−φ), Is/Js with exp(−Eg/vt+Eg1/vtnom), Cj/Pb as SPICE3)
+  matches NMOS and PMOS at −40/27/125 °C to 1e-8.
+
+**Charge model (levels 1, 2, 3; same for all three).** Present when Tox is given (levels 2/3:
+always, Tox defaults to 1e-7). Cox = Cox'·W·Leff·m (drawn W: `Wd` does not change it).
+With vfb = type·(type·vbi − φ) (the polarity is applied twice: for NMOS this is vbi − φ; a PMOS
+with Vto=−.7 γ=.4 φ=.65 has vfb = +0.2725 in n-normalized voltages), K1 = model parameter `K1`
+(default 0.25, independent of γ):
+- vgb ≤ vfb: Qg = Cox(vgb − vfb);
+- vgs ≤ vth = vfb + φ + K1√x, x = φ − min(vbs,0): Qg = Cox·K1·(√(K1²/4 + vgb − vfb) − K1/2),
+  Qb = −Qg;
+- inversion: A = 1 + K1/√x·(1/2 − 1/(3.488 + 1.6728·x)) (fit to 1e-6 over x = 0.01…99),
+  vdsat = (vgs−vth)/A; saturation: Qg = Cox(vgs − vfb − φ − vdsat/3), Qb = −Qg + ⅔Cox(vgs−vth),
+  Qd = 0; triode (BSIM capMod=0 0/100 form): T1 = 2vdsat−vds, T3 = vds²/(3T1),
+  Qg = Cox(vgs−vfb−φ−½(vds−T3)), Qd = ¼CoxA(2vds−T1−3T3), Qs = ¼CoxA(T3−T1−2vds).
+- In inversion the body bias is clamped at 0 but the vbs derivatives of the clamped point are
+  kept (the AC matrix at vbs>0 equals the one at vbs=0). `Xqc` is ignored.
+- The 16-element capacitance matrix matches to 1e-9 for NMOS/PMOS, levels 1–3.
+- Transient step control uses the gate and drain charges (and the junction charges), not the
+  bulk charge: the accepted time points of `charge_tran` match LTspice exactly.
+- Level 6 uses Meyer capacitances in transient (C/Cox = 1, 2/3, … as SPICE3) but has **no
+  small-signal model at all**: every AC terminal current is 0.

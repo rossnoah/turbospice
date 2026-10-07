@@ -314,6 +314,8 @@ struct Op {
     id: f64,
     ig: f64,
     ib: f64,
+    /// Bulk-source junction current without its gmin shunt (level 6 report).
+    ibs: f64,
     /// Polarity-normalized turn-on voltage of the last evaluation.
     von: f64,
 }
@@ -1170,6 +1172,7 @@ impl DeviceGroup for MosGroup {
                 id: pol * (mode * cdrain - cbd + gmin_d + id_c) + irds,
                 ig: pol * ig_c,
                 ib: pol * (cbs + cbd - gmin_b + ib_c),
+                ibs: pol * (cbs - gmin * vbs),
                 von,
             };
             let ceqbs = pol * (cbs - gbs * vbs);
@@ -1358,9 +1361,10 @@ impl DeviceGroup for MosGroup {
             out.push(o.id);
             out.push(o.ig);
             out.push(o.ib);
-            // LTspice's level 6 reports Is without the bulk current (oracle)
+            // LTspice's level 6 reports Is with the sign of the bulk-source
+            // junction current flipped (oracle)
             if d.m.level == Level::L6 {
-                out.push(-(o.id + o.ig));
+                out.push(-(o.id + o.ig + o.ib) + 2.0 * o.ibs);
             } else {
                 out.push(-(o.id + o.ig + o.ib));
             }

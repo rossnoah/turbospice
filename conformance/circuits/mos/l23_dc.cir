@@ -1,0 +1,29 @@
+* MOSFET levels 2 and 3: output characteristics with process parameters
+* (Nsub, Xj, Ld, Wd, Nfs, Ucrit/Uexp, Delta, Neff, Vmax, Theta, Eta, Kappa)
+* tspice: tier=tolerance
+Vg g 0 2
+Vd d 0 0
+Vb b 0 0
+Egp gp 0 g 0 -1
+Edp dp 0 d 0 -1
+Ebp bp 0 b 0 -1
+M1 d g 0 b A2 L=3u W=20u
+M2 d g 0 b B2 L=1.5u W=8u
+M3 dp gp 0 bp C2 L=4u W=12u
+M4 d g 0 b A3 L=2u W=20u
+M5 d g 0 b B3 L=1.2u W=6u
+M6 dp gp 0 bp C3 L=5u W=10u
+M8 d g 0 b D2 L=2u W=10u
+M9 d g 0 b D3 L=2u W=10u
+.model A2 NMOS(Level=2 Vto=0.8 Kp=40u Gamma=0.5 Phi=0.7 Tox=25n Nsub=2e16 Xj=0.3u Ld=0.1u Nfs=1e11 Ucrit=2e4 Uexp=0.15 Delta=0.8 Neff=2)
+.model B2 NMOS(Level=2 Vto=0.6 Tox=15n Nsub=5e16 Vmax=8e4 Neff=3 Xj=0.2u Nfs=5e11 Uo=450)
+.model C2 PMOS(Level=2 Vto=-0.9 Tox=20n Nsub=1e16 Uo=250 Lambda=0.03 Ucrit=1e4 Uexp=0.2)
+.model A3 NMOS(Level=3 Vto=0.7 Tox=20n Nsub=3e16 Uo=550 Theta=0.08 Eta=0.1 Kappa=0.3 Xj=0.25u Ld=0.08u Nfs=2e11 Delta=0.6)
+.model B3 NMOS(Level=3 Vto=0.75 Tox=18n Nsub=4e16 Uo=500 Theta=0.05 Kappa=0.5 Vmax=1.5e5 Xj=0.2u Wd=0.1u)
+.model C3 PMOS(Level=3 Vto=-0.8 Tox=22n Nsub=2e16 Uo=200 Theta=0.1 Eta=0.02 Kappa=0.2 Xj=0.3u)
+.model D2 NMOS(Level=2 Vto=0.7 Kp=60u Gamma=0.3 Lambda=0.01 Tox=20n)
+.model D3 NMOS(Level=3 Vto=0.7 Kp=60u Gamma=0.3 Tox=20n Theta=0.1)
+.dc Vd -0.3 5 0.05 Vg 0 4 0.5
+.step Vb list -1 0
+.options numdgt=16 plotwinsize=0
+.end

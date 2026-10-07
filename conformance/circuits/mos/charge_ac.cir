@@ -1,0 +1,29 @@
+* Charge model of levels 1-3 in .ac: PMOS (flat-band polarity), level 2/3
+* with Wd/Ld/overlaps/junctions, level 3 Vmax/Theta conductances, level 6
+* (no small-signal model in LTspice)
+* tspice: tier=tolerance
+Vg1 g1 0 {-vg} AC 1
+Vd1 d1 0 {-vd}
+M1 d1 g1 0 0 P1 L=2u W=10u
+Vg2 g2 0 {vg} AC 1
+Vd2 d2 0 {vd}
+M2 d2 g2 0 0 N2 L=3u W=20u
+Vg3 g3 0 {vg}
+Vd3 d3 0 {vd} AC 1
+M3 d3 g3 0 0 N3 L=1.2u W=6u
+Vg4 g4 0 {vg} AC 1
+Vd4 d4 0 {vd}
+M4 d4 g4 0 0 N3V L=2u W=10u
+Vg5 g5 0 {vg} AC 1
+Vd5 d5 0 {vd} AC 1
+M5 d5 g5 0 0 N6 L=2u W=10u
+.model P1 PMOS(Vto=-0.7 Kp=30u Gamma=0.4 Phi=0.65 Lambda=0.03 Tox=20n Cgso=0.3n Cgdo=0.3n Cgbo=0.1n Cj=2e-4 Ld=0.1u)
+.model N2 NMOS(Level=2 Vto=0.8 Kp=40u Gamma=0.5 Phi=0.7 Tox=25n Nsub=2e16 Xj=0.3u Ld=0.1u Nfs=1e11 Cgso=0.2n Cgdo=0.2n Cj=2e-4 Cjsw=1n Pd=10u Ps=10u)
+.model N3 NMOS(Level=3 Vto=0.75 Tox=18n Nsub=4e16 Uo=500 Theta=0.05 Kappa=0.5 Vmax=1.5e5 Xj=0.2u Wd=0.1u)
+.model N3V NMOS(Level=3 Vto=0.7 Tox=20n Nsub=1e16 Uo=600 Theta=0.1 Vmax=1e5 Cgso=2e-10 Cgdo=2e-10)
+.model N6 NMOS(Level=6 Vto=0.7 Kc=8e-5 Nc=1.3 Kv=1.5 Nv=0.8 Tox=20n Cgso=1n)
+.step param vd list 0 0.1 0.5 2 5
+.step param vg 0 5 0.5
+.ac dec 2 1Meg 100Meg
+.options numdgt=16 plotwinsize=0
+.end
