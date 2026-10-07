@@ -180,6 +180,10 @@ pub(crate) fn source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementS
                     }
                 },
                 "dc" => dc = frame.num(value).ok(),
+                // oracle: current sources reject Trigger= ("Unknown parameter")
+                "trigger" if el.letter == 'i' => {
+                    b.error(DiagCode::Syntax, "Unknown parameter", a.span);
+                }
                 "trigger" => {
                     if let ArgKind::Expr(ea) = &value.kind
                         && let Some(x) = ea

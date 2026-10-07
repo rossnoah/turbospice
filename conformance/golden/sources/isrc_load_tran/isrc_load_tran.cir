@@ -1,0 +1,9 @@
+* Current source load flag in .tran: a SINE load discharging a capacitor through a resistor
+* tspice: tier=tolerance
+V1 in 0 SINE(0.3 0.6 1k)
+R1 in a 100
+C1 a 0 1u
+I1 a 0 SINE(0.5m 1m 300) load
+.tran 0 5m 0 5u
+.options numdgt=16 plotwinsize=0
+.end

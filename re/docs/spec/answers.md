@@ -287,3 +287,41 @@ turbo-spice also adds a `note` diagnostic ("N statements after .end ignored"), w
 - The operating point magnetizes a virgin core. The device saves `<name>:flux` = N*A*B.
 - With a gap the core field solves N*I = H*Lm + B(H)*Lg/mu0. In the oracle circuit (decaying 1 kHz
   sine current, with and without a gap) V and I agree within 1.2e-3 relative max error.
+
+## Random functions in behavioral expressions (oracle runs)
+
+- `B1 a 0 V=gauss(1)` and `V=flat(2)`: fatal `Function not supported in this context.`
+- `V=select(1,10,20,30)`: fatal `This function is not supported in this context.`
+- `V=mc(10,0.1)` is accepted and gives a constant draw (9.616 in one run). Instance values such as
+  `R4 d 0 {gauss(1k)}` and `V5 e 0 {flat(1)+mc(5,0.2)}` are accepted and drawn once. We draw mc() of
+  constants once at elaboration. The draws cannot match LTspice's generator.
+
+## Current-source table= / load / Trigger= (oracle; circuits in conformance/circuits/sources/)
+
+- `I1 n+ n- table=(v1,i1, ...)` / `tbl=`: the input is V(n+,n-). Interpolation is linear and the
+  ends are held (`isrc_table`).
+- `load` flag: `I = max(I0,0)*f(V)` with V = V(n+,n-). f = 1 for V >= 0.5, `1-(1-2V)^2` for
+  0 <= V < 0.5 and `4V` below 0 (an Ohmic 0.25/I0 ohms). It is independent of I0. A negative value
+  (constant, or a waveform while negative) gives zero current, not "load ignored"
+  (`isrc_load_dc`, `isrc_load_tran`).
+- `Trigger=` on a current source is fatal: `Unknown parameter`.
+- E with four nodes and `tbl=(...)` is fatal (`Unknown parameter`). `table=(...)` works, as do
+  `G n+ n- nc+ nc- table=(...)`, `TABLE {expr} = (x,y) ...` and `value={table(...)}`
+  (`controlled/g_table_forms`).
+
+## Source Trigger= (oracle; conformance/circuits/sources/vsrc_trigger.cir)
+
+- The trigger is evaluated at each accepted time point. When it goes false->true at the accepted
+  time t0, the waveform restarts as w(t - t0) from the next point on. Example: Vt rises 3u..3.01u;
+  the first true point is 3.01u, and a PWL starting at 2 V reads 2.02 V at 3.03u (slope 1 V/us).
+- When the trigger becomes false at an accepted point (7.016u, V(t)=0.4), the source returns to
+  the sequence's first value w(0) from the next point on. That value is V1 for PULSE/EXP, the
+  offset for SINE and the first value for PWL. Each later rising edge restarts the sequence.
+
+## wavefile= (oracle; conformance/circuits/sources/wavefile.cir, our own .wav files)
+
+- Sample k is at time k/fs, with linear interpolation. Before t=0 (and at the operating point) the
+  value is the first sample; after the last sample, the last sample is held.
+- Scale: 16-bit /32768, 24-bit /8388608, 8-bit unsigned (u-128)/127 (255 -> 1.0). `chan=`
+  selects the channel (0-based). Current sources use the same scale in amperes.
+- A missing file gives `Could not open wavefile.`

@@ -281,7 +281,13 @@ impl ChanDev {
         }
         let g = |h: f64| {
             let (b, db, s) = self.mag.eval(&self.core, h);
-            (h * self.lm + b * self.lg / MU0 - ni, self.lm + db * self.lg / MU0, b, db, s)
+            (
+                h * self.lm + b * self.lg / MU0 - ni,
+                self.lm + db * self.lg / MU0,
+                b,
+                db,
+                s,
+            )
         };
         // the residual increases with H: bracket, then safeguarded Newton
         let mut lo = self.mag.hlast;
@@ -521,7 +527,11 @@ mod tests {
             b = go(&mut m, h);
         }
         // oracle: B - Upper(H) = -0.016013 on this branch
-        assert!((b - c.upper(h) + 0.016013).abs() < 2e-4, "{}", b - c.upper(h));
+        assert!(
+            (b - c.upper(h) + 0.016013).abs() < 2e-4,
+            "{}",
+            b - c.upper(h)
+        );
         // down to -10.1 and back up: the affine (latched) branch
         let mut m2 = m;
         let mut hh = h;

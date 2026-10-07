@@ -1,0 +1,16 @@
+* E/G lookup tables: 4-node table=, PSpice TABLE {expr} = (x,y)... and value={table()}
+* tspice: tier=tolerance
+V1 in 0 PWL(0 -2 1m 2)
+G1 0 o in 0 table=(-1,-1m, 0,0, 1,2m)
+R1 o 0 1k
+E1 e 0 in 0 table=(-1,-1,1,1)
+R2 e 0 1k
+G2 0 g2 TABLE {V(in)*2} = (-1,-1m) (0,0) (1,2m)
+R3 g2 0 1k
+E2 e2 0 TABLE {V(in)+V(o)} = (-1,-1) (1,1)
+R4 e2 0 1k
+G3 0 g3 value={table(V(in), -1,-1m, 1,1m)}
+R5 g3 0 1k
+.tran 0 1m 0 10u
+.options numdgt=16 plotwinsize=0
+.end

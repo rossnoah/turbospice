@@ -334,7 +334,15 @@ impl Engine {
                 }
                 ElementKind::CurrentSource => {
                     need(2)?;
-                    isrc.add(e)?
+                    if let Some(t) = e.exprs.get("table") {
+                        // I = table(V(n+,n-)): a behavioral current
+                        let mut b = e.clone();
+                        b.kind = ElementKind::Behavioral;
+                        b.exprs.insert("i".into(), t.clone());
+                        beh.add(&b)?
+                    } else {
+                        isrc.add(e)?
+                    }
                 }
                 ElementKind::Vcvs | ElementKind::Cccs | ElementKind::Vccs | ElementKind::Ccvs => {
                     need(2)?;

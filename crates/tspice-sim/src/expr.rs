@@ -321,6 +321,9 @@ impl CompiledExpr {
                 match lname.as_str() {
                     "smallsig" => return Ok(self.push(Op::Flag(Flag::SmallSig))),
                     "noise" => return Ok(self.push(Op::Flag(Flag::Noise))),
+                    // mc() of circuit quantities: nominal value (the netlist
+                    // draws mc() of constants once)
+                    "mc" if args.len() == 2 => return self.emit(&args[0], resolve),
                     _ => {}
                 }
                 let dynk = match lname.as_str() {

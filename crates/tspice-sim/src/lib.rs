@@ -29,6 +29,7 @@ pub mod engine;
 pub mod expr;
 pub mod output;
 pub mod topology;
+pub mod wav;
 pub mod waveform;
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
