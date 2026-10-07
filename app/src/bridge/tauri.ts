@@ -11,7 +11,8 @@ export const tauriBridge: EngineBridge = {
     return new Uint8Array(buf);
   },
   async writeFile(path, data) {
-    await invoke("write_file", { path, data: Array.from(data) });
+    // Raw body: binary IPC instead of a JSON array of numbers.
+    await invoke("write_file", data, { headers: { "x-path": encodeURIComponent(path) } });
   },
   fileExists: (path) => invoke<boolean>("file_exists", { path }),
   defaultPaths: () => invoke<DefaultPaths>("default_paths"),

@@ -7,6 +7,7 @@ import { basename } from "../bridge";
 import { keysFor, toAccelerator, isMac } from "../commands/keymap";
 import { getCommand, isEnabled, type Context } from "../commands/registry";
 import { settings, updateSettings } from "../settings/settings";
+import { anyModalOpen } from "../ui/modal";
 import { workspace } from "../workspace/workspace";
 import { openPath } from "./documents";
 import { activeContext, isEditable, runDeduped } from "./keyboard";
@@ -23,6 +24,8 @@ function menuAction(id: string, key: string | undefined) {
     document.execCommand(op);
     return;
   }
+  // Accelerators reach the menu even while a dialog is up; the dialog owns the keyboard then.
+  if (anyModalOpen() && id !== "app.settings") return;
   runDeduped(id);
   scheduleMenuRefresh();
 }

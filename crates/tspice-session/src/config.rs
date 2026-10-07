@@ -97,6 +97,10 @@ fn find_builtin_sym() -> Option<PathBuf> {
     {
         candidates.push(dir.join("library/sym"));
         candidates.push(dir.join("../share/tspice/library/sym"));
+        // The `tspice` sidecar inside the desktop app's bundle: macOS
+        // `.app/Contents/{MacOS,Resources}`, Linux deb/AppImage `usr/{bin,lib/turbo-spice}`.
+        candidates.push(dir.join("../Resources/library/sym"));
+        candidates.push(dir.join("../lib/turbo-spice/library/sym"));
         // target/{debug,release}/ in the source tree
         candidates.push(dir.join("../../library/sym"));
         candidates.push(dir.join("../../../library/sym"));
