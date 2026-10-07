@@ -1,0 +1,13 @@
+* Diode sidewall capacitance Cjsw/Vjsw/Mjsw/Fcs alongside the area junction
+* tspice: tier=tolerance
+V1 in 0 -1.5 AC 1
+R1 in a 1k
+D1 a 0 DC perim=2e-3
+V2 in2 0 0.45 AC 1
+R2 in2 b 1k
+D2 b 0 DC2 3
+.model DC D(Is=1e-14 Cjo=10p Vj=0.7 M=0.5 Perim=1e-3 Cjsw=2n Vjsw=0.9 Mjsw=0.25 Fcs=0.6)
+.model DC2 D(Is=1e-14 Cjo=5p M=0.4 Tt=1n Perim=1e-3 Isw=1e-12 Cjsw=1n Rs=10)
+.ac dec 20 1k 10g
+.options numdgt=16 plotwinsize=0
+.end

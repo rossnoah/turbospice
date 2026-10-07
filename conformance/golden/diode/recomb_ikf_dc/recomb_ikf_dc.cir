@@ -1,0 +1,13 @@
+* Diode recombination current (Isr/Nr with the M/Vj generation factor), high injection Ikf with Tikf, Trs1/Trs2
+* tspice: tier=tolerance
+V1 a 0 0
+D1 a 0 DR
+D2 a 0 DK
+D3 a 0 DA 2.5
+.model DR D(Is=1e-15 Isr=1e-11 Nr=2.2 M=0.4 Vj=0.8 Rs=2)
+.model DK D(Is=1e-13 N=1.05 Ikf=10m Tikf=2e-3 Rs=1 Trs1=3e-3 Trs2=1e-5)
+.model DA D(Is=1e-14 Isr=1e-10 Nr=2 Ikf=1m Rs=5 M=0.33 Vj=0.6)
+.dc V1 -2 1.2 0.01
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

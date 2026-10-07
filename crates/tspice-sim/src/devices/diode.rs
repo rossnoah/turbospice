@@ -42,6 +42,9 @@ struct DiodeModelParams {
     bv: f64,
     ibv: f64,
     nbv: f64,
+    ibvl: f64,
+    nbvl: f64,
+    tikf: f64,
     isr: f64,
     nr: f64,
     ikf: f64,
@@ -56,6 +59,30 @@ struct DiodeModelParams {
 }
 
 impl DiodeModelParams {
+    /// Parameters of the sidewall junction (scaled by the perimeter):
+    /// `Isw`, `Ns` (default `N`), `Rsw`, `Cjsw`, `Vjsw` (default `Vj`),
+    /// `Mjsw`, `Fcs` (default `Fc`); no breakdown, recombination, high
+    /// injection or transit time.
+    fn sidewall(&self, m: Option<&Model>) -> Self {
+        Self {
+            is: mp(m, "isw", 0.0),
+            n: mp(m, "ns", self.n),
+            rs: mp(m, "rsw", 0.0),
+            tt: 0.0,
+            cjo: mp(m, "cjsw", 0.0),
+            vj: mp(m, "vjsw", self.vj),
+            m: mp(m, "mjsw", 0.33),
+            fc: mp(m, "fcs", self.fc),
+            bv: f64::INFINITY,
+            ibvl: 0.0,
+            isr: 0.0,
+            ikf: f64::INFINITY,
+            kf: 0.0,
+            ideal: None,
+            ..self.clone()
+        }
+    }
+
     fn from_model(m: Option<&Model>, p: &SimParams) -> Self {
         let ideal_keys = ["ron", "roff", "vfwd", "vrev", "rrev"];
         let ideal = if ideal_keys.iter().any(|k| mgiven(m, k)) {
@@ -98,6 +125,9 @@ impl DiodeModelParams {
             bv: mp(m, "bv", f64::INFINITY),
             ibv: mp(m, "ibv", 1e-10),
             nbv: mp(m, "nbv", 1.0),
+            ibvl: mp(m, "ibvl", 0.0),
+            nbvl: mp(m, "nbvl", 1.0),
+            tikf: mp(m, "tikf", 0.0),
             isr: mp(m, "isr", 0.0),
             nr: mp(m, "nr", 2.0),
             ikf: mp(m, "ikf", f64::INFINITY),
@@ -116,6 +146,9 @@ impl DiodeModelParams {
 #[derive(Debug, Clone)]
 struct Diode {
     name: String,
+    /// For the sidewall junction of a diode: index of the main junction
+    /// (whose reported current includes this one).
+    parent: Option<usize>,
     a: usize,
     k: usize,
     ai: usize,
@@ -134,6 +167,8 @@ struct Diode {
     vj: f64,
     bv: f64,
     ibv: f64,
+    ibvl: f64,
+    vtbvl: f64,
     ikf: f64,
     grs: f64,
     /// State base: vd, id, gd, q, iq
@@ -169,7 +204,9 @@ impl Diode {
         let dt = t - tnom;
         self.bv = mp.bv * (1.0 + mp.tbv1 * dt + mp.tbv2 * dt * dt);
         self.ibv = mp.ibv * area;
-        self.ikf = mp.ikf * area;
+        self.ibvl = mp.ibvl * area;
+        self.vtbvl = mp.nbvl * vt;
+        self.ikf = mp.ikf * (1.0 + mp.tikf * dt) * area;
         let rs = mp.rs * (1.0 + mp.trs1 * dt + mp.trs2 * dt * dt) / area;
         self.grs = if rs > 0.0 { 1.0 / rs } else { 0.0 };
         self.vcrit = junction::vcrit(self.vte, self.is);
@@ -180,25 +217,28 @@ impl Diode {
         if let Some(id) = &self.mp.ideal {
             return ideal_iv(id, vd, self.area);
         }
-        let (mut i, mut g) = junction::exp_junction(vd, self.is, self.vte, 0.0);
-        if self.ikf.is_finite() && self.ikf > 0.0 && i > 0.0 {
-            let r = (self.ikf / (self.ikf + i)).sqrt();
-            let dr = -0.5 * r / (self.ikf + i);
-            g = g * r + i * dr * g;
-            i *= r;
+        type D1 = super::ad::Dual<1>;
+        let v = D1::var(vd, 0);
+        let mut i = self.is * ((v / self.vte).minf(700.0).exp() - 1.0);
+        // high injection: Inrm * sqrt(Ikf / (Ikf + Inrm))
+        if self.ikf.is_finite() && self.ikf > 0.0 && i.v > 0.0 {
+            i = i * (self.ikf / (self.ikf + i)).sqrt();
         }
+        // recombination current with the generation factor
+        // Kgen = ((1 - V/Vj)^2 + 0.005)^(M/2) (PSpice form; oracle)
         if self.isr > 0.0 {
-            let (ir, gr) = junction::exp_junction(vd, self.isr, self.vtr, 0.0);
-            i += ir;
-            g += gr;
+            let r = 1.0 - v / self.vj;
+            let kgen = (r * r + 0.005).powf(self.mp.m / 2.0);
+            i += self.isr * ((v / self.vtr).minf(700.0).exp() - 1.0) * kgen;
         }
         if self.bv.is_finite() {
-            let arg = (-(self.bv + vd) / self.vtbv).min(700.0);
-            let e = arg.exp();
-            i -= self.ibv * e;
-            g += self.ibv * e / self.vtbv;
+            let x = -(self.bv + v);
+            i -= self.ibv * (x / self.vtbv).minf(700.0).exp();
+            if self.ibvl > 0.0 {
+                i -= self.ibvl * (x / self.vtbvl).minf(700.0).exp();
+            }
         }
-        (i + gmin * vd, g + gmin)
+        (i.v + gmin * vd, i.d[0] + gmin)
     }
 
     fn charge(&self, vd: f64, id: f64, gd: f64) -> (f64, f64) {
@@ -290,15 +330,27 @@ impl DiodeGroup {
         p: &SimParams,
     ) -> Result<(), SimError> {
         let area = param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0);
+        let mp = DiodeModelParams::from_model(model, p);
+        let perim = param(e, &["perim"]).unwrap_or(mp_or(model, "perim", 0.0))
+            * param(e, &["m"]).unwrap_or(1.0);
+        let sidewall = if mp.ideal.is_none()
+            && perim > 0.0
+            && (mp_or(model, "isw", 0.0) > 0.0 || mp_or(model, "cjsw", 0.0) > 0.0)
+        {
+            Some(mp.sidewall(model))
+        } else {
+            None
+        };
         let mut d = Diode {
             name: e.name.clone(),
+            parent: None,
             a: e.nodes[0] as usize,
             k: e.nodes[1] as usize,
             ai: e.nodes[0] as usize,
             area,
             temp: param(e, &["temp"]),
             off: has_flag(e, "off"),
-            mp: DiodeModelParams::from_model(model, p),
+            mp,
             is: 0.0,
             isr: 0.0,
             vte: 0.0,
@@ -309,6 +361,8 @@ impl DiodeGroup {
             vj: 0.0,
             bv: 0.0,
             ibv: 0.0,
+            ibvl: 0.0,
+            vtbvl: 0.0,
             ikf: 0.0,
             grs: 0.0,
             s: 0,
@@ -318,9 +372,25 @@ impl DiodeGroup {
             gdc: 0.0,
         };
         d.update_temp(p.temp);
+        let sw = sidewall.map(|mp| {
+            let mut w = d.clone();
+            w.parent = Some(self.devs.len());
+            w.name = format!("{}#sw", d.name);
+            w.area = perim;
+            w.mp = mp;
+            w.update_temp(p.temp);
+            w
+        });
         self.devs.push(d);
+        if let Some(w) = sw {
+            self.devs.push(w);
+        }
         Ok(())
     }
+}
+
+fn mp_or(m: Option<&Model>, k: &str, d: f64) -> f64 {
+    mp(m, k, d)
 }
 
 impl DeviceGroup for DiodeGroup {
@@ -331,7 +401,17 @@ impl DeviceGroup for DiodeGroup {
         self.devs.len()
     }
     fn alloc_unknowns(&mut self, a: &mut UnknownAlloc) -> Result<(), SimError> {
-        for d in &mut self.devs {
+        for i in 0..self.devs.len() {
+            // a sidewall junction without its own Rsw sits behind the main
+            // junction's Rs (oracle)
+            if let Some(p) = self.devs[i].parent
+                && self.devs[i].grs == 0.0
+            {
+                let ai = self.devs[p].ai;
+                self.devs[i].a = ai;
+                self.devs[i].ai = ai;
+            }
+            let d = &mut self.devs[i];
             if d.grs > 0.0 {
                 d.ai = a.internal_node(format!("{}#anode", d.name));
             }
@@ -349,8 +429,9 @@ impl DeviceGroup for DiodeGroup {
         Ok(())
     }
     fn load(&mut self, c: &mut LoadCtx) {
-        let gmin = c.p.gmin;
         for d in &mut self.devs {
+            // the sidewall junction shares the main junction's gmin (oracle)
+            let gmin = if d.parent.is_some() { 0.0 } else { c.p.gmin };
             let s = d.s;
             let vnew = c.x[d.ai] - c.x[d.k];
             let vd = if c.init == InitMode::Junction {
@@ -418,7 +499,7 @@ impl DeviceGroup for DiodeGroup {
     }
     fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
         // rs thermal, junction shot 2q|Id|, flicker kf*|Id|^af/f
-        for d in &self.devs {
+        for d in self.devs.iter().filter(|d| d.parent.is_none()) {
             let id = c.st.s[0][d.s + S_ID];
             let mut push = |part: &'static str, a: usize, b: usize, psd: f64| {
                 out.push(NoiseSrc {
@@ -494,7 +575,7 @@ impl DeviceGroup for DiodeGroup {
         }
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {
-        for d in &self.devs {
+        for d in self.devs.iter().filter(|d| d.parent.is_none()) {
             out.push(OutVar {
                 name: format!("I({})", dev_display(&d.name)),
                 kind: VarKind::DeviceCurrent,
@@ -503,12 +584,23 @@ impl DeviceGroup for DiodeGroup {
     }
     fn eval_outputs(&self, _x: &[f64], st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
-            out.push(st.s[0][d.s + S_ID] + st.s[0][d.s + S_Q + 1]);
+            let i = st.s[0][d.s + S_ID] + st.s[0][d.s + S_Q + 1];
+            if d.parent.is_some() {
+                // sidewall junction: add to its main junction (pushed last)
+                *out.last_mut().expect("main junction precedes") += i;
+            } else {
+                out.push(i);
+            }
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {
         for d in &self.devs {
-            out.push((x[d.ai] - x[d.k]) * Complex64::new(d.gdc, omega * d.cap));
+            let i = (x[d.ai] - x[d.k]) * Complex64::new(d.gdc, omega * d.cap);
+            if d.parent.is_some() {
+                *out.last_mut().expect("main junction precedes") += i;
+            } else {
+                out.push(i);
+            }
         }
     }
 }
