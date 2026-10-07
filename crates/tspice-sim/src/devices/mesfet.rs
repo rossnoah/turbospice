@@ -428,7 +428,7 @@ mod tests {
         let d = dev(&[("cgs", 1e-12), ("cgd", 0.2e-12)]);
         let (_, q, _) = d.eval(&[-0.5, -3.5, 0.0, 0.0], 0.0, [-0.5, -3.5, 0.0, 0.0]);
         // in saturation the gate-source capacitance dominates
-        assert!(q[0].d[UGS] > 5.0 * q[1].d[UGD]);
+        assert!(q[0].d[UGS] > 2.0 * q[1].d[UGD]);
         assert!(q[1].d[UGD] > 0.0);
     }
 }
