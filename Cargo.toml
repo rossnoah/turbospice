@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = ["crates/*", "conformance/harness"]
 
 [workspace.package]
 version = "0.1.0"
@@ -29,6 +29,9 @@ schemars = "1"
 rayon = "1"
 encoding_rs = "0.8"
 tokio = { version = "1", features = ["full"] }
+rustfft = "6"
+memmap2 = "0.9"
+rusqlite = { version = "0.37", features = ["bundled"] }
 
 [profile.release]
 debug = 1

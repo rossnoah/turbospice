@@ -1,0 +1,7 @@
+* RL step response
+V1 in 0 PULSE(0 2 5u 100n 100n 50u 100u)
+R1 in out 100
+L1 out 0 1m
+.tran 300u
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,11 @@
+* VDMOS output characteristics
+Vds d 0 0
+Vgs g 0 3
+M1 d g 0 vd1
+Vds2 d2 0 0
+M2 d2 g 0 vd2
+.model vd1 VDMOS(Vto=2.5 Kp=4 Lambda=0.02 mtriode=1.5 Rd=10m Rs=5m Is=1e-12 Rb=20m)
+.model vd2 VDMOS(Vto=2.2 Kp=2 Ksubthres=0.1 Rds=10Meg)
+.dc Vds -1 10 0.1 Vgs 2 5 0.5
+.options numdgt=16 plotwinsize=0
+.end

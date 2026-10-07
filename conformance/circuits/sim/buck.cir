@@ -1,0 +1,14 @@
+* buck converter: ideal switch + diode
+* tspice: signals=V(out),V(sw),I(L1) nrms=0.1 maxerr=1 reason="LTspice rings at DCM onset; capacitive current spikes depend on time-point placement"
+Vin in 0 12
+Vg g 0 PULSE(0 5 0 10n 10n 4u 10u)
+S1 in sw g 0 swm
+D1 0 sw dfw
+L1 sw out 22u
+C1 out 0 47u
+Rload out 0 5
+.model swm SW(Ron=50m Roff=1Meg Vt=2.5)
+.model dfw D(Ron=20m Roff=1Meg Vfwd=0.4)
+.tran 300u
+.options numdgt=16 plotwinsize=0
+.end

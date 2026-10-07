@@ -1,0 +1,14 @@
+* VDMOS low-side switch with inductive load and gate resistor
+* tspice: abstol=1e-10 signals=V(d),V(g),I(L1) edge_level=12 edge_signals=V(d) nrms=0.01 reason="reverse-recovery current spikes depend on time-point placement"
+Vdd vdd 0 24
+Vg drv 0 PULSE(0 10 1u 20n 20n 3u 8u)
+Rg drv g 10
+M1 d g 0 vsw
+L1 vdd a 10u
+R1 a d 4
+D1 d vdd dfw
+.model vsw VDMOS(Vto=3 Kp=8 Lambda=0.01 Rd=20m Rs=10m Rg=2 Cgs=800p Cgdmin=50p Cgdmax=500p A=0.5 Cjo=300p Is=1e-11 Bv=60 Tt=50n)
+.model dfw D(Is=1e-9 N=1.5 Rs=20m Cjo=100p Tt=20n)
+.tran 20u
+.options numdgt=16 plotwinsize=0
+.end

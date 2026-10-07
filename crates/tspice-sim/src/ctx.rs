@@ -1,0 +1,455 @@
+//! Setup and load contexts shared by all device groups.
+//!
+//! Unknown numbering: index 0 is ground (always 0 V, never solved). Unknowns
+//! `1..=n` are node voltages (circuit nodes, then device-internal nodes) and
+//! branch currents. Matrix row/col `i-1` corresponds to unknown `i`.
+//!
+//! Matrix handles: handle 0 is a "trash" slot that absorbs every stamp that
+//! touches ground; real entries are `1 + sparse_handle`. Devices therefore
+//! always stamp unconditionally with `mat[h] += g`.
+
+use std::collections::HashMap;
+
+use num_complex::Complex64;
+use tspice_sparse::PatternBuilder;
+
+use crate::SimError;
+
+/// Kind of an unknown, for convergence tolerances and naming.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnknownKind {
+    Voltage,
+    Current,
+}
+
+/// Phase A of setup: allocation of internal nodes, branch currents and state slots.
+pub struct UnknownAlloc {
+    pub names: Vec<String>,
+    pub kinds: Vec<UnknownKind>,
+    /// Device name (lower-case) -> branch-current unknown, for F/H/W and `I(...)`.
+    pub branches: HashMap<String, usize>,
+    pub n_states: usize,
+}
+
+impl UnknownAlloc {
+    pub fn new(node_names: &[String]) -> Self {
+        let mut names = Vec::with_capacity(node_names.len());
+        let mut kinds = Vec::with_capacity(node_names.len());
+        for n in node_names {
+            names.push(n.clone());
+            kinds.push(UnknownKind::Voltage);
+        }
+        if names.is_empty() {
+            names.push("0".into());
+            kinds.push(UnknownKind::Voltage);
+        }
+        Self {
+            names,
+            kinds,
+            branches: HashMap::new(),
+            n_states: 0,
+        }
+    }
+
+    /// New internal node (e.g. a diode's ohmic node).
+    pub fn internal_node(&mut self, name: String) -> usize {
+        self.names.push(name);
+        self.kinds.push(UnknownKind::Voltage);
+        self.names.len() - 1
+    }
+
+    /// New branch-current unknown. If `register` is given, it becomes the
+    /// sense current for that device name.
+    pub fn branch(&mut self, name: String, register: Option<&str>) -> usize {
+        self.names.push(name);
+        self.kinds.push(UnknownKind::Current);
+        let idx = self.names.len() - 1;
+        if let Some(r) = register {
+            self.branches.insert(r.to_ascii_lowercase(), idx);
+        }
+        idx
+    }
+
+    /// Reserve `n` consecutive state slots.
+    pub fn states(&mut self, n: usize) -> usize {
+        let s = self.n_states;
+        self.n_states += n;
+        s
+    }
+}
+
+/// Phase B of setup: matrix entries.
+pub struct MatrixAlloc<'a> {
+    pub pb: PatternBuilder,
+    pub branches: &'a HashMap<String, usize>,
+    /// Circuit node name (lower-case) -> unknown index.
+    pub nodes: &'a HashMap<String, usize>,
+    pub kinds: &'a [UnknownKind],
+    pub names: &'a [String],
+}
+
+impl MatrixAlloc<'_> {
+    /// Handle for entry (row unknown, col unknown). Ground maps to the trash slot 0.
+    pub fn entry(&mut self, r: usize, c: usize) -> usize {
+        if r == 0 || c == 0 {
+            0
+        } else {
+            1 + self.pb.entry(r - 1, c - 1)
+        }
+    }
+
+    /// The 4 entries of a two-terminal conductance between a and b:
+    /// `[aa, bb, ab, ba]`.
+    pub fn conductance(&mut self, a: usize, b: usize) -> [usize; 4] {
+        [
+            self.entry(a, a),
+            self.entry(b, b),
+            self.entry(a, b),
+            self.entry(b, a),
+        ]
+    }
+
+    /// VCCS entries: current from `p` to `n` controlled by V(cp, cn):
+    /// `[p_cp, p_cn, n_cp, n_cn]`.
+    pub fn vccs(&mut self, p: usize, n: usize, cp: usize, cn: usize) -> [usize; 4] {
+        [
+            self.entry(p, cp),
+            self.entry(p, cn),
+            self.entry(n, cp),
+            self.entry(n, cn),
+        ]
+    }
+
+    pub fn branch_of(&self, dev: &str) -> Option<usize> {
+        self.branches.get(&dev.to_ascii_lowercase()).copied()
+    }
+
+    pub fn node_of(&self, name: &str) -> Option<usize> {
+        if name == "0" || name.eq_ignore_ascii_case("gnd") {
+            return Some(0);
+        }
+        self.nodes.get(&name.to_ascii_lowercase()).copied()
+    }
+
+    pub fn dim(&self) -> usize {
+        self.kinds.len()
+    }
+}
+
+/// History of device state vectors: `s[0]` is the state being computed at the
+/// current time point/iteration, `s[1]` the last accepted time point, etc.
+#[derive(Debug, Clone)]
+pub struct States {
+    pub s: Vec<Vec<f64>>,
+}
+
+pub const STATE_DEPTH: usize = 5;
+
+impl States {
+    pub fn new(n: usize) -> Self {
+        Self {
+            s: vec![vec![0.0; n]; STATE_DEPTH],
+        }
+    }
+    #[inline]
+    pub fn get(&self, k: usize, i: usize) -> f64 {
+        self.s[k][i]
+    }
+    /// After an accepted time point: shift history, and start the next point
+    /// from a copy of the accepted state.
+    pub fn rotate(&mut self) {
+        self.s.rotate_right(1);
+        let (a, b) = self.s.split_at_mut(1);
+        a[0].copy_from_slice(&b[0]);
+    }
+    /// Restart the current point from the last accepted state (rejected step).
+    pub fn restore(&mut self) {
+        let (a, b) = self.s.split_at_mut(1);
+        a[0].copy_from_slice(&b[0]);
+    }
+    /// Make the whole history equal to the current state (start of transient).
+    pub fn fill_history(&mut self) {
+        let (a, b) = self.s.split_at_mut(1);
+        for h in b.iter_mut() {
+            h.copy_from_slice(&a[0]);
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Method {
+    Trap,
+    Gear,
+}
+
+/// Integration coefficients for the current time step.
+#[derive(Debug, Clone, Copy)]
+pub struct Integ {
+    pub method: Method,
+    /// 1 (backward Euler) or 2 (trapezoidal / Gear-2).
+    pub order: usize,
+    /// `dq/dt ≈ ag[0] q0 + ag[1] q1 + ag[2] q2` (Gear/BE); trap uses ag[0] only.
+    pub ag: [f64; 3],
+    /// Step sizes: `h[0]` current step, `h[1]` previous, ...
+    pub h: [f64; 4],
+}
+
+impl Integ {
+    pub fn new(method: Method, order: usize, h: [f64; 4]) -> Self {
+        let mut ag = [0.0; 3];
+        match (method, order) {
+            (_, 1) => {
+                ag[0] = 1.0 / h[0];
+                ag[1] = -1.0 / h[0];
+            }
+            (Method::Trap, _) => {
+                ag[0] = 2.0 / h[0];
+                ag[1] = -2.0 / h[0];
+            }
+            (Method::Gear, _) => {
+                let (h0, h1) = (h[0], h[1]);
+                ag[0] = (2.0 * h0 + h1) / (h0 * (h0 + h1));
+                ag[1] = -(h0 + h1) / (h0 * h1);
+                ag[2] = h0 / (h1 * (h0 + h1));
+            }
+        }
+        Self {
+            method,
+            order,
+            ag,
+            h,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InitMode {
+    /// First Newton iteration of a DC solve: junctions start at their
+    /// critical voltage (or off).
+    Junction,
+    /// Regular iteration.
+    Float,
+}
+
+/// Global numeric parameters seen by devices.
+#[derive(Debug, Clone)]
+pub struct SimParams {
+    pub abstol: f64,
+    pub reltol: f64,
+    pub vntol: f64,
+    pub chgtol: f64,
+    pub trtol: f64,
+    pub gmin: f64,
+    pub gfarad: f64,
+    pub temp: f64,
+    pub tnom: f64,
+    pub thev_induc: bool,
+    pub defl: f64,
+    pub defw: f64,
+    pub defad: f64,
+    pub defas: f64,
+}
+
+/// Context for a DC / transient load (Newton linearization).
+pub struct LoadCtx<'a> {
+    pub mat: &'a mut [f64],
+    pub rhs: &'a mut [f64],
+    /// Current Newton iterate (index 0 is ground = 0).
+    pub x: &'a [f64],
+    pub st: &'a mut States,
+    pub p: &'a SimParams,
+    /// `Some` in transient analysis.
+    pub integ: Option<Integ>,
+    pub time: f64,
+    pub init: InitMode,
+    /// Source stepping factor (1 = full sources).
+    pub src_factor: f64,
+    /// Count of devices that limited or failed their own convergence test.
+    pub noncon: u32,
+    /// Hold initial conditions (OP with `.ic` / `ic=`), or `uic` start.
+    pub use_ic: bool,
+    /// True for the very first transient load after a `uic` start.
+    pub uic: bool,
+}
+
+impl LoadCtx<'_> {
+    #[inline]
+    pub fn v(&self, n: usize) -> f64 {
+        self.x[n]
+    }
+    #[inline]
+    pub fn add(&mut self, h: usize, g: f64) {
+        self.mat[h] += g;
+    }
+    #[inline]
+    pub fn stamp_g(&mut self, h: &[usize; 4], g: f64) {
+        self.mat[h[0]] += g;
+        self.mat[h[1]] += g;
+        self.mat[h[2]] -= g;
+        self.mat[h[3]] -= g;
+    }
+    /// Stamp VCCS `I(p->n) = g * V(cp,cn)` with entries from [`MatrixAlloc::vccs`].
+    #[inline]
+    pub fn stamp_vccs(&mut self, h: &[usize; 4], g: f64) {
+        self.mat[h[0]] += g;
+        self.mat[h[1]] -= g;
+        self.mat[h[2]] -= g;
+        self.mat[h[3]] += g;
+    }
+    /// Current `i` flowing out of node `a` into node `b` through the device
+    /// (an independent current contribution of the linearization).
+    #[inline]
+    pub fn stamp_i(&mut self, a: usize, b: usize, i: f64) {
+        self.rhs[a] -= i;
+        self.rhs[b] += i;
+    }
+    #[inline]
+    pub fn is_tran(&self) -> bool {
+        self.integ.is_some()
+    }
+
+    /// Integrate the charge in state slot `q` (current goes to slot `q+1`).
+    /// Returns `ag0` (the factor that multiplies dq/dv to get the companion
+    /// conductance). In DC mode returns 0 and sets the current to 0.
+    pub fn integrate(&mut self, q: usize) -> f64 {
+        let Some(ig) = self.integ else {
+            self.st.s[0][q + 1] = 0.0;
+            return 0.0;
+        };
+        let q0 = self.st.s[0][q];
+        let q1 = self.st.s[1][q];
+        let i = match (ig.method, ig.order) {
+            (_, 1) => ig.ag[0] * (q0 - q1),
+            (Method::Trap, _) => ig.ag[0] * (q0 - q1) - self.st.s[1][q + 1],
+            (Method::Gear, _) => ig.ag[0] * q0 + ig.ag[1] * q1 + ig.ag[2] * self.st.s[2][q],
+        };
+        self.st.s[0][q + 1] = i;
+        ig.ag[0]
+    }
+
+    /// Junction/convergence helper: SPICE-style test of a predicted vs.
+    /// computed current.
+    #[inline]
+    pub fn current_converged(&self, i_hat: f64, i: f64) -> bool {
+        (i_hat - i).abs() <= self.p.reltol * i_hat.abs().max(i.abs()) + self.p.abstol
+    }
+}
+
+/// Context for AC (complex) stamping at the operating point.
+pub struct AcCtx<'a> {
+    pub mat: &'a mut [Complex64],
+    pub rhs: &'a mut [Complex64],
+    /// Operating point.
+    pub x: &'a [f64],
+    pub st: &'a States,
+    pub omega: f64,
+    pub p: &'a SimParams,
+}
+
+impl AcCtx<'_> {
+    #[inline]
+    pub fn add(&mut self, h: usize, y: Complex64) {
+        self.mat[h] += y;
+    }
+    #[inline]
+    pub fn add_re(&mut self, h: usize, g: f64) {
+        self.mat[h].re += g;
+    }
+    #[inline]
+    pub fn stamp_y(&mut self, h: &[usize; 4], y: Complex64) {
+        self.mat[h[0]] += y;
+        self.mat[h[1]] += y;
+        self.mat[h[2]] -= y;
+        self.mat[h[3]] -= y;
+    }
+    #[inline]
+    pub fn stamp_g(&mut self, h: &[usize; 4], g: f64) {
+        self.stamp_y(h, Complex64::new(g, 0.0));
+    }
+    /// Capacitance `c` between the nodes of conductance handles `h`.
+    #[inline]
+    pub fn stamp_c(&mut self, h: &[usize; 4], c: f64) {
+        self.stamp_y(h, Complex64::new(0.0, self.omega * c));
+    }
+    #[inline]
+    pub fn stamp_vccs(&mut self, h: &[usize; 4], g: Complex64) {
+        self.mat[h[0]] += g;
+        self.mat[h[1]] -= g;
+        self.mat[h[2]] -= g;
+        self.mat[h[3]] += g;
+    }
+}
+
+/// Context for local truncation error estimation.
+pub struct TruncCtx<'a> {
+    pub st: &'a States,
+    pub integ: Integ,
+    pub p: &'a SimParams,
+    /// Minimum step for event location.
+    pub hmin: f64,
+}
+
+impl TruncCtx<'_> {
+    /// Suggested time step from the LTE of the charge in state slot `q`
+    /// (current in `q+1`). Classical SPICE divided-difference estimator.
+    pub fn charge_step(&self, q: usize) -> f64 {
+        let ig = &self.integ;
+        let order = ig.order;
+        let s = &self.st.s;
+        let i0 = s[0][q + 1].abs();
+        let i1 = s[1][q + 1].abs();
+        let volttol = self.p.abstol + self.p.reltol * i0.max(i1);
+        let q0 = s[0][q].abs();
+        let q1 = s[1][q].abs();
+        let chargetol = self.p.reltol * q0.max(q1).max(self.p.chgtol) / ig.h[0];
+        let tol = volttol.max(chargetol);
+        let mut diff = [0.0f64; 4];
+        for (i, d) in diff.iter_mut().enumerate().take(order + 2) {
+            *d = s[i][q];
+        }
+        let mut deltmp = [0.0f64; 4];
+        deltmp[..=order].copy_from_slice(&ig.h[..=order]);
+        let mut j = order as isize;
+        loop {
+            for i in 0..=(j as usize) {
+                diff[i] = (diff[i] - diff[i + 1]) / deltmp[i];
+            }
+            j -= 1;
+            if j < 0 {
+                break;
+            }
+            for i in 0..=(j as usize) {
+                deltmp[i] = deltmp[i + 1] + ig.h[i];
+            }
+        }
+        let factor = match (ig.method, order) {
+            (_, 1) => 0.5,
+            (Method::Trap, _) => 1.0 / 12.0,
+            (Method::Gear, _) => 2.0 / 9.0,
+        };
+        let del = self.p.trtol * tol / (self.p.abstol.max(factor * diff[0].abs()));
+        match order {
+            1 => del,
+            2 => del.sqrt(),
+            k => del.powf(1.0 / k as f64),
+        }
+    }
+}
+
+/// Description of an output variable produced by a device group.
+#[derive(Debug, Clone)]
+pub struct OutVar {
+    pub name: String,
+    pub kind: tspice_wave::dataset::VarKind,
+}
+
+/// Display name of a device in output vectors. The engine renames elements
+/// to `FlatCircuit::display_names` (LTspice keeps the case as written), so
+/// this is the identity.
+pub fn dev_display(name: &str) -> String {
+    name.to_string()
+}
+
+pub fn err_setup(msg: impl Into<String>) -> SimError {
+    SimError::Setup(msg.into())
+}

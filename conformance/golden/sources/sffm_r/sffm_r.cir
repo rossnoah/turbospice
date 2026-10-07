@@ -1,0 +1,9 @@
+* SFFM (single-frequency FM) source
+* tspice: tier=tolerance
+V1 in 0 SFFM(0.1 1 20k 4 2k)
+R1 in 0 1k
+.tran 0 1m 0 0.5u
+.options numdgt=16 plotwinsize=0
+.meas TRAN vmax MAX V(in)
+.meas TRAN t3 WHEN V(in)=0 CROSS=3
+.end

@@ -1,0 +1,11 @@
+* .ic with uic: capacitor discharge from an initial voltage
+* tspice: tier=tolerance
+C1 out 0 1u
+R1 out 0 1k
+L1 out x 1m
+R2 x 0 100
+.ic V(out)=5
+.tran 0 5m 0 5u uic
+.options numdgt=16 plotwinsize=0
+.meas TRAN t1 WHEN V(out)=1 FALL=1
+.end

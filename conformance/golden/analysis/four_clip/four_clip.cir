@@ -1,0 +1,12 @@
+* .four of a diode-clipped sine
+* tspice: tier=tolerance
+V1 in 0 SINE(0 2 1k)
+R1 in out 1k
+D1 out 0 DC
+D2 0 out DC
+.model DC D(Is=1e-12 N=1.8)
+.tran 0 3m 0 2u
+.four 1k V(out)
+.four 1k 7 2 V(in) V(out)
+.options numdgt=16 plotwinsize=0
+.end

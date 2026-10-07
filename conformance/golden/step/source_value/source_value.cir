@@ -1,0 +1,10 @@
+* Stepping an independent source's value with .op
+* tspice: tier=exact
+V1 in 0 1
+R1 in out 3k
+R2 out 0 1k
+I1 0 out 0
+.step V1 1 5 1
+.op
+.options numdgt=16 plotwinsize=0
+.end

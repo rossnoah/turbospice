@@ -1,0 +1,503 @@
+//! Diode: Berkeley SPICE junction diode (with LTspice extensions Isr/Nr,
+//! Ikf, Nbv) and LTspice's idealized piecewise-linear diode
+//! (re/docs/spec/models.md §3).
+
+use num_complex::Complex64;
+use tspice_netlist::circuit::{Element, Model};
+use tspice_wave::dataset::VarKind;
+
+use super::junction::{self, depletion, pnjlim};
+use super::{DeviceGroup, has_flag, mgiven, mp, param};
+use crate::SimError;
+use crate::ctx::{
+    AcCtx, InitMode, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc,
+    dev_display,
+};
+
+#[derive(Debug, Clone)]
+struct Ideal {
+    gon: f64,
+    goff: f64,
+    grev: f64,
+    vfwd: f64,
+    vrev: f64,
+    ilimit: f64,
+    revilimit: f64,
+    eps: f64,
+    reveps: f64,
+}
+
+#[derive(Debug, Clone)]
+struct DiodeModelParams {
+    is: f64,
+    n: f64,
+    rs: f64,
+    tt: f64,
+    cjo: f64,
+    vj: f64,
+    m: f64,
+    fc: f64,
+    eg: f64,
+    xti: f64,
+    bv: f64,
+    ibv: f64,
+    nbv: f64,
+    isr: f64,
+    nr: f64,
+    ikf: f64,
+    tnom: f64,
+    trs1: f64,
+    trs2: f64,
+    tbv1: f64,
+    tbv2: f64,
+    ideal: Option<Ideal>,
+}
+
+impl DiodeModelParams {
+    fn from_model(m: Option<&Model>, p: &SimParams) -> Self {
+        let ideal_keys = ["ron", "roff", "vfwd", "vrev", "rrev"];
+        let ideal = if ideal_keys.iter().any(|k| mgiven(m, k)) {
+            let ron = mp(m, "ron", 1e-3);
+            let roff = mp(m, "roff", 1.0 / p.gmin);
+            Some(Ideal {
+                gon: 1.0 / ron,
+                // plus an extra gmin/1000 shunt (oracle OQ-M5)
+                goff: 1.0 / roff + p.gmin * 1e-3,
+                grev: 1.0 / mp(m, "rrev", ron),
+                vfwd: mp(m, "vfwd", 0.0),
+                vrev: mp(m, "vrev", f64::INFINITY),
+                ilimit: mp(m, "ilimit", f64::INFINITY),
+                revilimit: mp(m, "revilimit", f64::INFINITY),
+                eps: mp(m, "epsilon", 0.0),
+                reveps: mp(m, "revepsilon", 0.0),
+            })
+        } else {
+            None
+        };
+        Self {
+            is: mp(m, "is", 1e-14),
+            n: mp(m, "n", 1.0),
+            rs: mp(m, "rs", 0.0),
+            tt: mp(m, "tt", 0.0),
+            cjo: m
+                .and_then(|m| {
+                    m.params
+                        .get("cjo")
+                        .or(m.params.get("cj0"))
+                        .or(m.params.get("cj"))
+                        .copied()
+                })
+                .unwrap_or(0.0),
+            vj: mp(m, "vj", 1.0),
+            m: mp(m, "m", 0.5),
+            fc: mp(m, "fc", 0.5),
+            eg: mp(m, "eg", 1.11),
+            xti: mp(m, "xti", 3.0),
+            bv: mp(m, "bv", f64::INFINITY),
+            ibv: mp(m, "ibv", 1e-10),
+            nbv: mp(m, "nbv", 1.0),
+            isr: mp(m, "isr", 0.0),
+            nr: mp(m, "nr", 2.0),
+            ikf: mp(m, "ikf", f64::INFINITY),
+            tnom: mp(m, "tnom", p.tnom) + junction::CTOK,
+            trs1: mp(m, "trs1", 0.0),
+            trs2: mp(m, "trs2", 0.0),
+            tbv1: mp(m, "tbv1", 0.0),
+            tbv2: mp(m, "tbv2", 0.0),
+            ideal,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+struct Diode {
+    name: String,
+    a: usize,
+    k: usize,
+    ai: usize,
+    area: f64,
+    temp: Option<f64>,
+    off: bool,
+    mp: DiodeModelParams,
+    // temperature-adjusted
+    is: f64,
+    isr: f64,
+    vte: f64,
+    vtr: f64,
+    vtbv: f64,
+    vcrit: f64,
+    cj: f64,
+    vj: f64,
+    bv: f64,
+    ibv: f64,
+    ikf: f64,
+    grs: f64,
+    /// State base: vd, id, gd, q, iq
+    s: usize,
+    h: [usize; 4],
+    hrs: [usize; 4],
+    cap: f64,
+    gdc: f64,
+}
+
+const S_VD: usize = 0;
+const S_ID: usize = 1;
+const S_GD: usize = 2;
+const S_Q: usize = 3;
+/// Region of the ideal diode (0 off, 1 forward, -1 reverse breakdown).
+const S_REG: usize = 5;
+
+impl Diode {
+    fn update_temp(&mut self, global_temp: f64) {
+        let t = self.temp.unwrap_or(global_temp) + junction::CTOK;
+        let mp = &self.mp;
+        let tnom = mp.tnom;
+        let vt = junction::vt(t);
+        let area = self.area;
+        self.vte = mp.n * vt;
+        self.vtr = mp.nr * vt;
+        self.vtbv = mp.nbv * vt;
+        self.is = junction::is_temp(mp.is, mp.eg, mp.xti, mp.n, tnom, t) * area;
+        self.isr = junction::is_temp(mp.isr, mp.eg, mp.xti, mp.nr, tnom, t) * area;
+        let (vj, cj) = junction::junction_temp(mp.vj, mp.cjo, mp.m, tnom, t);
+        self.vj = vj;
+        self.cj = cj * area;
+        let dt = t - tnom;
+        self.bv = mp.bv * (1.0 + mp.tbv1 * dt + mp.tbv2 * dt * dt);
+        self.ibv = mp.ibv * area;
+        self.ikf = mp.ikf * area;
+        let rs = mp.rs * (1.0 + mp.trs1 * dt + mp.trs2 * dt * dt) / area;
+        self.grs = if rs > 0.0 { 1.0 / rs } else { 0.0 };
+        self.vcrit = junction::vcrit(self.vte, self.is);
+    }
+
+    /// DC current and conductance at junction voltage `vd`.
+    fn dc(&self, vd: f64, gmin: f64) -> (f64, f64) {
+        if let Some(id) = &self.mp.ideal {
+            return ideal_iv(id, vd, self.area);
+        }
+        let (mut i, mut g) = junction::exp_junction(vd, self.is, self.vte, 0.0);
+        if self.ikf.is_finite() && self.ikf > 0.0 && i > 0.0 {
+            let r = (self.ikf / (self.ikf + i)).sqrt();
+            let dr = -0.5 * r / (self.ikf + i);
+            g = g * r + i * dr * g;
+            i *= r;
+        }
+        if self.isr > 0.0 {
+            let (ir, gr) = junction::exp_junction(vd, self.isr, self.vtr, 0.0);
+            i += ir;
+            g += gr;
+        }
+        if self.bv.is_finite() {
+            let arg = (-(self.bv + vd) / self.vtbv).min(700.0);
+            let e = arg.exp();
+            i -= self.ibv * e;
+            g += self.ibv * e / self.vtbv;
+        }
+        (i + gmin * vd, g + gmin)
+    }
+
+    fn charge(&self, vd: f64, id: f64, gd: f64) -> (f64, f64) {
+        let (mut q, mut c) = depletion(vd, self.cj, self.vj, self.mp.m, self.mp.fc);
+        if self.mp.tt != 0.0 {
+            q += self.mp.tt * id;
+            c += self.mp.tt * gd;
+        }
+        (q, c)
+    }
+}
+
+fn ideal_region(p: &Ideal, v: f64) -> f64 {
+    if v > p.vfwd {
+        1.0
+    } else if v < -p.vrev {
+        -1.0
+    } else {
+        0.0
+    }
+}
+
+fn ideal_iv(p: &Ideal, v: f64, area: f64) -> (f64, f64) {
+    // off-region line through the origin with conductance goff
+    let goff = p.goff * area;
+    let gon = p.gon * area;
+    let grev = p.grev * area;
+    let mut i = goff * v;
+    let mut g = goff;
+    // forward branch (beyond vfwd), smooth over `eps` and current-limited
+    let dv = v - p.vfwd;
+    if dv > 0.0 {
+        let (extra, gextra) = if p.eps > 0.0 && dv < p.eps {
+            let ge = (gon - goff) * dv / p.eps;
+            ((gon - goff) * dv * dv / (2.0 * p.eps), ge)
+        } else if p.eps > 0.0 {
+            ((gon - goff) * (dv - p.eps / 2.0), gon - goff)
+        } else {
+            ((gon - goff) * dv, gon - goff)
+        };
+        let lim = p.ilimit * area;
+        if lim.is_finite() && lim > 0.0 {
+            let t = (extra / lim).tanh();
+            i += lim * t;
+            g += gextra * (1.0 - t * t);
+        } else {
+            i += extra;
+            g += gextra;
+        }
+    }
+    if p.vrev.is_finite() {
+        let dv = -p.vrev - v;
+        if dv > 0.0 {
+            let (extra, gextra) = if p.reveps > 0.0 && dv < p.reveps {
+                (
+                    (grev - goff) * dv * dv / (2.0 * p.reveps),
+                    (grev - goff) * dv / p.reveps,
+                )
+            } else if p.reveps > 0.0 {
+                ((grev - goff) * (dv - p.reveps / 2.0), grev - goff)
+            } else {
+                ((grev - goff) * dv, grev - goff)
+            };
+            let lim = p.revilimit * area;
+            if lim.is_finite() && lim > 0.0 {
+                let t = (extra / lim).tanh();
+                i -= lim * t;
+                g += gextra * (1.0 - t * t);
+            } else {
+                i -= extra;
+                g += gextra;
+            }
+        }
+    }
+    (i, g)
+}
+
+#[derive(Debug, Default)]
+pub struct DiodeGroup {
+    devs: Vec<Diode>,
+    event: bool,
+}
+
+impl DiodeGroup {
+    pub fn add(
+        &mut self,
+        e: &Element,
+        model: Option<&Model>,
+        p: &SimParams,
+    ) -> Result<(), SimError> {
+        let area = param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0);
+        let mut d = Diode {
+            name: e.name.clone(),
+            a: e.nodes[0] as usize,
+            k: e.nodes[1] as usize,
+            ai: e.nodes[0] as usize,
+            area,
+            temp: param(e, &["temp"]),
+            off: has_flag(e, "off"),
+            mp: DiodeModelParams::from_model(model, p),
+            is: 0.0,
+            isr: 0.0,
+            vte: 0.0,
+            vtr: 0.0,
+            vtbv: 0.0,
+            vcrit: 0.0,
+            cj: 0.0,
+            vj: 0.0,
+            bv: 0.0,
+            ibv: 0.0,
+            ikf: 0.0,
+            grs: 0.0,
+            s: 0,
+            h: [0; 4],
+            hrs: [0; 4],
+            cap: 0.0,
+            gdc: 0.0,
+        };
+        d.update_temp(p.temp);
+        self.devs.push(d);
+        Ok(())
+    }
+}
+
+impl DeviceGroup for DiodeGroup {
+    fn kind(&self) -> &'static str {
+        "D"
+    }
+    fn len(&self) -> usize {
+        self.devs.len()
+    }
+    fn alloc_unknowns(&mut self, a: &mut UnknownAlloc) -> Result<(), SimError> {
+        for d in &mut self.devs {
+            if d.grs > 0.0 {
+                d.ai = a.internal_node(format!("{}#anode", d.name));
+            }
+            d.s = a.states(6);
+        }
+        Ok(())
+    }
+    fn alloc_matrix(&mut self, m: &mut MatrixAlloc) -> Result<(), SimError> {
+        for d in &mut self.devs {
+            d.h = m.conductance(d.ai, d.k);
+            if d.ai != d.a {
+                d.hrs = m.conductance(d.a, d.ai);
+            }
+        }
+        Ok(())
+    }
+    fn load(&mut self, c: &mut LoadCtx) {
+        let gmin = c.p.gmin;
+        for d in &mut self.devs {
+            let s = d.s;
+            let vnew = c.x[d.ai] - c.x[d.k];
+            let vd = if c.init == InitMode::Junction {
+                if d.off || d.mp.ideal.is_some() {
+                    0.0
+                } else {
+                    d.vcrit
+                }
+            } else if d.mp.ideal.is_some() {
+                vnew
+            } else {
+                let vold = c.st.s[0][s + S_VD];
+                // device-level convergence test on the unlimited voltage
+                let id_old = c.st.s[0][s + S_ID];
+                let gd_old = c.st.s[0][s + S_GD];
+                let (ilin, _) = d.dc(vnew, gmin);
+                let ihat = id_old + gd_old * (vnew - vold);
+                if !c.current_converged(ihat, ilin) {
+                    c.noncon += 1;
+                }
+                let (v, lim) = pnjlim(vnew, vold, d.vte, d.vcrit);
+                let (v, lim2) = if d.bv.is_finite() && v < 0.0 {
+                    // limit around breakdown too (mirror image)
+                    let (vb, l) = pnjlim(-(v + d.bv), -(vold + d.bv), d.vtbv, d.vcrit);
+                    (-(vb + d.bv), l)
+                } else {
+                    (v, false)
+                };
+                if lim || lim2 {
+                    c.noncon += 1;
+                }
+                v
+            };
+            let (mut id, mut gd) = d.dc(vd, gmin);
+            let (q, cap) = d.charge(vd, id - gmin * vd, gd - gmin);
+            d.cap = cap;
+            d.gdc = gd;
+            c.st.s[0][s + S_Q] = q;
+            if let Some(ip) = &d.mp.ideal {
+                c.st.s[0][s + S_REG] = ideal_region(ip, vd);
+            }
+            c.st.s[0][s + S_VD] = vd;
+            c.st.s[0][s + S_ID] = id;
+            c.st.s[0][s + S_GD] = gd;
+            let ag0 = c.integrate(s + S_Q);
+            if ag0 != 0.0 {
+                let iq = c.st.s[0][s + S_Q + 1];
+                id += iq;
+                gd += ag0 * cap;
+            }
+            c.stamp_g(&d.h, gd);
+            c.stamp_i(d.ai, d.k, id - gd * vd);
+            if d.ai != d.a {
+                c.stamp_g(&d.hrs, d.grs);
+            }
+        }
+    }
+    fn load_ac(&mut self, c: &mut AcCtx) {
+        for d in &self.devs {
+            c.stamp_y(&d.h, Complex64::new(d.gdc, c.omega * d.cap));
+            if d.ai != d.a {
+                c.stamp_g(&d.hrs, d.grs);
+            }
+        }
+    }
+    fn trunc(&self, c: &TruncCtx, x: &[f64], xp: &[f64]) -> f64 {
+        let mut dt = f64::INFINITY;
+        let h = c.integ.h[0];
+        for d in &self.devs {
+            if let Some(ip) = &d.mp.ideal {
+                // locate region changes of the piecewise-linear diode
+                let (r0, r1) = (c.st.s[0][d.s + S_REG], c.st.s[1][d.s + S_REG]);
+                if r0 != r1 {
+                    let v0 = xp[d.ai] - xp[d.k];
+                    let v1 = x[d.ai] - x[d.k];
+                    let thr = if r0 == 1.0 || r1 == 1.0 {
+                        ip.vfwd
+                    } else {
+                        -ip.vrev
+                    };
+                    let frac = if v1 != v0 {
+                        ((thr - v0) / (v1 - v0)).clamp(0.0, 1.0)
+                    } else {
+                        1.0
+                    };
+                    dt = dt.min((frac * h * (1.0 - 1e-3)).max(c.hmin));
+                }
+            }
+            if d.cap != 0.0 || d.cj != 0.0 || d.mp.tt != 0.0 {
+                dt = dt.min(c.charge_step(d.s + S_Q));
+            }
+        }
+        dt
+    }
+    fn accept(&mut self, _x: &[f64], st: &States, _time: f64) {
+        for d in &self.devs {
+            if d.mp.ideal.is_some() && st.s[1][d.s + S_REG] != st.s[2][d.s + S_REG] {
+                self.event = true;
+            }
+        }
+    }
+    fn take_event(&mut self) -> bool {
+        std::mem::take(&mut self.event)
+    }
+    fn set_temp(&mut self, temp: f64, _p: &SimParams) {
+        for d in &mut self.devs {
+            d.update_temp(temp);
+        }
+    }
+    fn outputs(&self, out: &mut Vec<OutVar>) {
+        for d in &self.devs {
+            out.push(OutVar {
+                name: format!("I({})", dev_display(&d.name)),
+                kind: VarKind::DeviceCurrent,
+            });
+        }
+    }
+    fn eval_outputs(&self, _x: &[f64], st: &States, out: &mut Vec<f64>) {
+        for d in &self.devs {
+            out.push(st.s[0][d.s + S_ID] + st.s[0][d.s + S_Q + 1]);
+        }
+    }
+    fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {
+        for d in &self.devs {
+            out.push((x[d.ai] - x[d.k]) * Complex64::new(d.gdc, omega * d.cap));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ideal_diode_regions() {
+        let p = Ideal {
+            gon: 1e3,
+            goff: 1e-12,
+            grev: 1e3,
+            vfwd: 0.5,
+            vrev: 5.0,
+            ilimit: f64::INFINITY,
+            revilimit: f64::INFINITY,
+            eps: 0.0,
+            reveps: 0.0,
+        };
+        let (i, _) = ideal_iv(&p, 0.501, 1.0);
+        assert!((i - 1.0).abs() < 1e-6);
+        let (i, _) = ideal_iv(&p, -5.001, 1.0);
+        assert!((i + 1.0).abs() < 1e-6);
+        let (i, g) = ideal_iv(&p, 0.2, 1.0);
+        assert!(i.abs() < 1e-12 && g == 1e-12);
+    }
+}

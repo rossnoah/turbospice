@@ -1,0 +1,10 @@
+* Two-source nested .dc sweep
+* tspice: tier=tolerance
+V1 a 0 0
+V2 b 0 0
+R1 a out 1k
+R2 b out 2k
+R3 out 0 3k
+.dc V1 0 5 0.25 V2 0 3 1
+.options numdgt=16 plotwinsize=0
+.end

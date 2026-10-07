@@ -1,0 +1,9 @@
+* .dc temperature sweep of a forward-biased diode
+* tspice: tier=tolerance
+I1 0 a 1m
+D1 a 0 DT
+.model DT D(Is=2e-14 N=1 Eg=1.11 Xti=3 Rs=1)
+.dc temp -40 125 5
+.options numdgt=16 plotwinsize=0
+.meas DC tc DERIV V(a) AT 25
+.end

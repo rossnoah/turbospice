@@ -1,0 +1,17 @@
+* voltage-controlled switch with hysteresis
+* tspice: signals=V(out),V(o2),V(o3),V(c) edge_level=2.5 edge_signals=V(out),V(o3) nrms=0.05 edge_tol=5e-4
+V1 c 0 PWL(0 0 1m 2 2m 0 3m 2 4m 0)
+V2 vdd 0 5
+S1 out 0 c 0 swh
+R1 vdd out 1k
+S2 o2 0 c 0 swsm
+R2 vdd o2 1k
+S3 o3 0 c 0 swhard
+R3 vdd o3 1k
+C3 o3 0 10n
+.model swh SW(Ron=10 Roff=1Meg Vt=1 Vh=0.4)
+.model swsm SW(Ron=10 Roff=1Meg Vt=1 Vh=-0.3)
+.model swhard SW(Ron=1 Roff=10Meg Vt=0.7)
+.tran 4m
+.options numdgt=16 plotwinsize=0
+.end

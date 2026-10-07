@@ -1,0 +1,13 @@
+* Current-controlled switch
+* tspice: tier=tolerance
+V1 a 0 PULSE(-1 1 0 50u 50u 200u 500u)
+R1 a b 1k
+Vs b 0 0
+V2 vdd 0 3
+W1 vdd out Vs WSW
+R2 out 0 1k
+.model WSW CSW(It=0.2m Ih=0.1m Ron=0.5 Roff=10Meg)
+.tran 0 1.5m 0 1u
+.options numdgt=16 plotwinsize=0
+.meas TRAN ton WHEN V(out)=1.5 RISE=1
+.end

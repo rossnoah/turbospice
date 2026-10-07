@@ -1,0 +1,24 @@
+* controlled sources OP
+V1 in 0 2
+R1 in a 1k
+R2 a 0 3k
+E1 e 0 a 0 4
+Re e 0 2k
+G1 0 g a 0 2m
+Rg g 0 500
+Vs a s 0
+Rs s 0 1k
+F1 0 f Vs 10
+Rf f 0 100
+H1 h 0 Vs 1k
+Rh h x 1k
+Rx x 0 2k
+B1 bv 0 V=V(e)*V(g)/10+I(Vs)*100
+Rb bv 0 1k
+B2 0 bi I=0.5m*tanh(V(a))
+Rbi bi 0 1k
+I1 0 ii 1m
+Ri ii 0 2k
+.op
+.options numdgt=16 plotwinsize=0
+.end

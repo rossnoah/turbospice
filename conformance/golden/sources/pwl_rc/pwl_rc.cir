@@ -1,0 +1,10 @@
+* PWL source with several breakpoints
+* tspice: tier=tolerance
+V1 in 0 PWL(0 0 10u 1 30u 1 35u -0.5 60u -0.5 61u 2 100u 0)
+R1 in out 470
+C1 out 0 22n
+.tran 0 150u 0 0.25u
+.options numdgt=16 plotwinsize=0
+.meas TRAN vavg AVG V(out)
+.meas TRAN vpp PP V(in)
+.end

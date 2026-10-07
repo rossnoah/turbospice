@@ -1,0 +1,38 @@
+* .meas: stepped .meas tables, failures per step
+* tspice: tier=tolerance
+V1 in 0 PULSE(0 1 0 1u 1u 0.5m 1m) AC 1
+R1 in out {R}
+C1 out 0 100n
+.param R=1k
+.tran 5m
+.step param R list 1k 2k 5k
+.options plotwinsize=0
+
+.meas TRAN vmax MAX V(out)
+.meas TRAN vmin MIN V(out)
+.meas TRAN vpp PP V(out)
+.meas TRAN vavg AVG V(out)
+.meas TRAN vrms RMS V(out)
+.meas TRAN vint INTEG V(out)
+.meas tran vavg2 AVG V(out) FROM 1m TO 4m
+.meas TRAN tcross WHEN V(out)=0.2 RISE=1
+.meas TRAN tcross2 WHEN V(out)=0.2 FALL=2
+.meas TRAN tcross3 WHEN V(out)=0.2 CROSS=LAST
+.meas TRAN tcross4 WHEN V(out)=0.2 RISE=2 TD=1.2m
+.meas TRAN vat FIND V(out) AT 2m
+.meas TRAN vat2 FIND V(out) AT=2.5m
+.meas TRAN vwhen FIND V(in) WHEN V(out)=0.3 FALL=1
+.meas TRAN dv DERIV V(out) AT 0.2m
+.meas TRAN dv2 DERIV V(out) WHEN V(out)=0.3
+.meas TRAN trise TRIG V(out) VAL=0.1 RISE=1 TARG V(out) VAL=0.5 RISE=1
+.meas TRAN trise2 TRIG V(out)=0.1 RISE=2 TARG V(out)=0.5 RISE=2
+.meas TRAN tavg AVG V(out) TRIG V(in) VAL=0.5 RISE=1 TARG V(in) VAL=0.5 FALL=1
+.meas TRAN ratio PARAM vmax/vavg
+.meas TRAN ratio2 PARAM {vmax*2}
+.meas TRAN nope WHEN V(out)=99
+.meas TRAN nope2 FIND V(out) WHEN V(out)=99
+.meas TRAN pw MAX I(R1)*V(out)
+.meas TRAN expr MAX V(in)-V(out)
+.meas vmax_any MAX V(out)
+.meas TRAN pnope PARAM nope*2
+.end

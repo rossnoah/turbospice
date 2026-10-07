@@ -1,0 +1,19 @@
+* Inverting amplifier step response with the macromodel opamp
+* tspice: tier=tolerance
+.subckt opamp inp inn out params: Avol=1e5 GBW=1e6 Rout=50
+Rin inp inn 10Meg
+G1 0 p1 inp inn {Avol/1k}
+R1 p1 0 1k
+C1 p1 0 {Avol/(2*pi*GBW*1k)}
+E1 o1 0 p1 0 1
+Ro o1 out {Rout}
+.ends opamp
+V1 in 0 PULSE(0 0.1 10u 10n 10n 40u 100u)
+R1 in n 1k
+R2 n out 4.7k
+X1 0 n out opamp GBW=2Meg
+.tran 0 80u 0 20n
+.options numdgt=16 plotwinsize=0
+.meas TRAN vmin MIN V(out)
+.meas TRAN tset WHEN V(out)=-0.42 FALL=1
+.end

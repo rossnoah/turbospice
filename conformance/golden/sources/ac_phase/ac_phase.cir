@@ -1,0 +1,12 @@
+* AC sources with magnitude and phase into a bridge
+* tspice: tier=tolerance
+V1 a 0 AC 1 0
+V2 b 0 AC 0.5 90
+R1 a out 1k
+R2 b out 1k
+C1 out 0 10n
+.ac dec 20 100 1Meg
+.options numdgt=16 plotwinsize=0
+.meas AC g10k FIND V(out) AT 10k
+.meas AC ph1k FIND ph(V(out)) AT 1k
+.end

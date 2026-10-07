@@ -1,0 +1,11 @@
+* .noise of a VCVS amplifier with feedback resistors
+* tspice: tier=tolerance
+V1 in 0 0 AC 1
+Rs in p 50
+E1 out 0 p n 1e5
+Rf out n 10k
+Rg n 0 1k
+.noise V(out) V1 dec 5 1 1Meg
+.options numdgt=16 plotwinsize=0
+.meas NOISE nin FIND V(inoise) AT 1k
+.end

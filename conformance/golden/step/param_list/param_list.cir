@@ -1,0 +1,12 @@
+* .step param list over a transient RC
+* tspice: tier=tolerance
+.param R=1k
+V1 in 0 PULSE(0 1 0 1u 1u 50u 100u)
+R1 in out {R}
+C1 out 0 10n
+.step param R list 1k 2.2k 4.7k 10k
+.tran 0 200u 0 0.5u
+.options numdgt=16 plotwinsize=0
+.meas TRAN vmax MAX V(out)
+.meas TRAN t50 WHEN V(out)=0.5 RISE=1
+.end

@@ -1,0 +1,26 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_43364_25326/subinterval_probe.cir
+Start Time: Wed Oct  7 04:30:00 2026
+Options:plotwinsize=0 numdgt=16
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.079 seconds.
+Total iterations: 81
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_43364_25326/subinterval_probe.cir
+
+r: RMS(V(a))=0.729542749777 FROM 0 TO 0.001
+i2: INTEG(V(a)*V(a))=0.000532232623753 FROM 0 TO 0.001
+avg: AVG(V(a))=0.20012716569 FROM 0 TO 0.001
+p: MAX(V(a)*V(b))=0.916545283086 FROM 0 TO 0.001
+pmin: MIN(V(a)*V(b))=-0.334003525186 FROM 0 TO 0.001
+ab: AVG(V(a)*V(b))=0.24906166028 FROM 0 TO 0.001
+r2: RMS(V(a))=0.799095309915 FROM 0.00015 TO 0.00085
+m2: MAX(V(a))=1.19948595149 FROM 0.00015 TO 0.00085
+mn2: MIN(V(a))=-0.798133051491 FROM 0.00015 TO 0.00085
+pp2: PP(V(a))=1.99761900298 FROM 0.00015 TO 0.00085

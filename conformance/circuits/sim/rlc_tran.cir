@@ -1,0 +1,9 @@
+* series RLC ringing
+V1 in 0 PULSE(0 1 1u 10n 10n 100u 200u)
+R1 in a 10
+L1 a b 100u
+C1 b 0 10n
+R2 b 0 100k
+.tran 200u
+.options numdgt=16 plotwinsize=0
+.end

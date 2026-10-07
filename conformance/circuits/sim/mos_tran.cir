@@ -1,0 +1,12 @@
+* MOS level1 common-source with caps, transient
+* tspice: signals=V(d),V(g),I(Rd) reason="gate currents: LTspice uses a charge-based gate model, we use Meyer"
+Vdd vdd 0 5
+Vin in 0 PULSE(0 5 10n 2n 2n 40n 100n)
+Rg in g 100
+M1 d g 0 0 nm L=1u W=20u AD=40p AS=40p PD=24u PS=24u
+Rd vdd d 2k
+Cl d 0 50f
+.model nm NMOS(Vto=0.7 Kp=110u Gamma=0.4 Phi=0.65 Lambda=0.04 Tox=20n Cgso=0.3n Cgdo=0.3n Cj=0.3m Cjsw=0.5n Mj=0.5 Mjsw=0.33 Pb=0.8)
+.tran 200n
+.options numdgt=16 plotwinsize=0
+.end

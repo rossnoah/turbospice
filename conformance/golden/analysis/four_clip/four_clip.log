@@ -1,0 +1,67 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_40080_4310/four_clip.cir
+Start Time: Wed Oct  7 04:29:52 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.OP point found by inspection.
+.OP point found by inspection.
+Total elapsed time: 0.086 seconds.
+Total iterations: 3034
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_40080_4310/four_clip.cir
+
+Fourier components of V(out)
+N-Period=1
+DC component:-3.69696e-11
+
+Harmonic	Frequency	 Fourier 	Normalized	 Phase  	Normalized
+ Number 	  [Hz]   	Component	 Component	[degree]	Phase [deg]
+    1   	 1.000e+03	 1.156e+00	 1.000e+00	   90.00°	    0.00°
+    2   	 2.000e+03	 5.412e-09	 4.682e-09	   90.51°	    0.51°
+    3   	 3.000e+03	 2.448e-01	 2.118e-01	   90.00°	    0.00°
+    4   	 4.000e+03	 1.082e-08	 9.361e-09	   89.85°	   -0.15°
+    5   	 5.000e+03	 6.381e-02	 5.520e-02	   90.00°	    0.00°
+    6   	 6.000e+03	 1.623e-08	 1.404e-08	   89.44°	   -0.56°
+    7   	 7.000e+03	 2.170e-03	 1.877e-03	   90.01°	    0.01°
+    8   	 8.000e+03	 2.163e-08	 1.871e-08	   89.11°	   -0.89°
+    9   	 9.000e+03	 1.400e-02	 1.211e-02	  -90.00°	 -180.00°
+Partial Harmonic Distortion: 21.921510%
+Total Harmonic Distortion:   21.951643%
+
+Fourier components of V(in)
+N-Period=2
+DC component:-1.84819e-11
+
+Harmonic	Frequency	 Fourier 	Normalized	 Phase  	Normalized
+ Number 	  [Hz]   	Component	 Component	[degree]	Phase [deg]
+    1   	 1.000e+03	 2.000e+00	 1.000e+00	   90.00°	    0.00°
+    2   	 2.000e+03	 2.706e-09	 1.353e-09	   90.51°	    0.51°
+    3   	 3.000e+03	 4.058e-09	 2.029e-09	   90.11°	    0.11°
+    4   	 4.000e+03	 5.410e-09	 2.705e-09	   89.85°	   -0.15°
+    5   	 5.000e+03	 6.762e-09	 3.381e-09	   89.63°	   -0.37°
+    6   	 6.000e+03	 8.113e-09	 4.057e-09	   89.44°	   -0.56°
+    7   	 7.000e+03	 9.464e-09	 4.732e-09	   89.27°	   -0.73°
+Partial Harmonic Distortion: 0.000001%
+Total Harmonic Distortion:   0.000000%
+
+Fourier components of V(out)
+N-Period=2
+DC component:-1.84848e-11
+
+Harmonic	Frequency	 Fourier 	Normalized	 Phase  	Normalized
+ Number 	  [Hz]   	Component	 Component	[degree]	Phase [deg]
+    1   	 1.000e+03	 1.156e+00	 1.000e+00	   90.00°	    0.00°
+    2   	 2.000e+03	 2.706e-09	 2.341e-09	   90.51°	    0.51°
+    3   	 3.000e+03	 2.448e-01	 2.118e-01	   90.00°	    0.00°
+    4   	 4.000e+03	 5.410e-09	 4.681e-09	   89.85°	   -0.15°
+    5   	 5.000e+03	 6.381e-02	 5.520e-02	   90.00°	    0.00°
+    6   	 6.000e+03	 8.113e-09	 7.019e-09	   89.44°	   -0.56°
+    7   	 7.000e+03	 2.170e-03	 1.877e-03	   90.01°	    0.01°
+Partial Harmonic Distortion: 21.888022%
+Total Harmonic Distortion:   21.951643%
+

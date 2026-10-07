@@ -1,0 +1,16 @@
+* common-emitter amplifier AC
+Vcc vcc 0 12
+Vin in 0 AC 1
+Cin in b 10u
+R1 vcc b 47k
+R2 b 0 10k
+Rc vcc c 4.7k
+Re e 0 1k
+Ce e 0 100u
+Q1 c b e qn
+Cl c out 1u
+Rl out 0 10k
+.model qn NPN(Is=1e-14 Bf=180 Vaf=80 Ikf=0.1 Ise=5e-14 Ne=1.6 Br=4 Rb=50 Re=0.5 Rc=2 Cje=20p Cjc=8p Tf=400p Xtf=2 Vtf=10 Itf=0.05 Tr=10n Cjs=2p)
+.ac dec 10 10 1g
+.options numdgt=16 plotwinsize=0
+.end

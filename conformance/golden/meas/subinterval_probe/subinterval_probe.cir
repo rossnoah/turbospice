@@ -1,0 +1,19 @@
+* .meas: sub-interval evaluation of nonlinear expressions (40 points)
+* tspice: tier=tolerance
+V1 a 0 SINE(0.2 1 1k)
+V2 b 0 SINE(0 1 1k 0 0 60)
+R1 a 0 1
+R2 b 0 1
+.tran 0 1m 0 100u
+.options plotwinsize=0 numdgt=16
+.meas TRAN r RMS V(a)
+.meas TRAN i2 INTEG V(a)*V(a)
+.meas TRAN avg AVG V(a)
+.meas TRAN p MAX V(a)*V(b)
+.meas TRAN pmin MIN V(a)*V(b)
+.meas TRAN ab AVG V(a)*V(b)
+.meas TRAN r2 RMS V(a) FROM 0.15m TO 0.85m
+.meas TRAN m2 MAX V(a) FROM 0.15m TO 0.85m
+.meas TRAN mn2 MIN V(a) FROM 0.15m TO 0.85m
+.meas TRAN pp2 PP V(a) FROM 0.15m TO 0.85m
+.end

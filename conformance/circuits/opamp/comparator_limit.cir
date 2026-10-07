@@ -1,0 +1,11 @@
+* Comparator with output rails modelled by a B-source limit()
+* tspice: tier=tolerance
+V1 in 0 SINE(0 1 2k)
+V2 ref 0 0.3
+B1 raw 0 V=1e4*(V(in)-V(ref))
+B2 out 0 V=limit(V(raw), -2.5, 2.5)
+R1 out 0 10k
+.tran 0 1m 0 0.5u
+.options numdgt=16 plotwinsize=0
+.meas TRAN thi WHEN V(out)=0 RISE=1
+.end

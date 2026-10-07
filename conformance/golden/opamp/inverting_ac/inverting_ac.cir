@@ -1,0 +1,19 @@
+* Inverting amplifier with a single-pole opamp macromodel built from G/E sources, AC
+* tspice: tier=tolerance
+.subckt opamp inp inn out params: Avol=1e5 GBW=1e6 Rout=50
+Rin inp inn 10Meg
+G1 0 p1 inp inn {Avol/1k}
+R1 p1 0 1k
+C1 p1 0 {Avol/(2*pi*GBW*1k)}
+E1 o1 0 p1 0 1
+Ro o1 out {Rout}
+.ends opamp
+V1 in 0 AC 1
+R1 in n 1k
+R2 n out 10k
+X1 0 n out opamp
+.ac dec 20 10 10Meg
+.options numdgt=16 plotwinsize=0
+.meas AC g0 FIND mag(V(out)) AT 100
+.meas AC fc WHEN mag(V(out))=g0/sqrt(2)
+.end

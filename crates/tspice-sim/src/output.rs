@@ -1,0 +1,177 @@
+//! Output variable selection, LTspice naming/ordering, and dataset assembly.
+//!
+//! LTspice order (verified against the oracle): the axis, then node voltages
+//! `V(node)` sorted by name, then all other vectors (device currents,
+//! `L1:flux`, ...) sorted by name (byte order). Subcircuit-internal nodes and
+//! devices are not saved by default; `.save` patterns restrict the set.
+
+use num_complex::Complex64;
+use tspice_wave::dataset::{Columns, Run, VarKind, Variable};
+
+use crate::ctx::OutVar;
+use crate::engine::Engine;
+
+pub struct OutPlan {
+    /// Selected variables in output order (excluding the axis).
+    pub vars: Vec<Variable>,
+    /// For each output var, its index in the raw value vector.
+    src: Vec<usize>,
+    n_nodes: usize,
+    scratch: std::cell::RefCell<Vec<f64>>,
+    scratch_c: std::cell::RefCell<Vec<Complex64>>,
+}
+
+fn glob_match(pat: &str, s: &str) -> bool {
+    // case-insensitive '*' / '?' glob
+    let p: Vec<char> = pat.to_lowercase().chars().collect();
+    let s: Vec<char> = s.to_lowercase().chars().collect();
+    let (mut pi, mut si, mut star, mut mark) = (0usize, 0usize, None::<usize>, 0usize);
+    while si < s.len() {
+        if pi < p.len() && (p[pi] == '?' || p[pi] == s[si]) {
+            pi += 1;
+            si += 1;
+        } else if pi < p.len() && p[pi] == '*' {
+            star = Some(pi);
+            mark = si;
+            pi += 1;
+        } else if let Some(st) = star {
+            pi = st + 1;
+            mark += 1;
+            si = mark;
+        } else {
+            return false;
+        }
+    }
+    while pi < p.len() && p[pi] == '*' {
+        pi += 1;
+    }
+    pi == p.len()
+}
+
+fn is_hierarchical(name: &str) -> bool {
+    // V(x1:n) / I(x1:R1) / X1:L1:flux
+    let inner = match (name.find('('), name.rfind(')')) {
+        (Some(a), Some(b)) if b > a => &name[a + 1..b],
+        _ => name.strip_suffix(":flux").unwrap_or(name),
+    };
+    inner.contains(':')
+}
+
+impl OutPlan {
+    pub fn new(eng: &Engine, saves: &[String]) -> Self {
+        let mut raw: Vec<OutVar> = Vec::new();
+        for i in 1..eng.n_circuit_nodes {
+            raw.push(OutVar {
+                name: format!("V({})", eng.names[i].to_lowercase()),
+                kind: VarKind::Voltage,
+            });
+        }
+        let n_nodes = raw.len();
+        raw.extend(eng.outputs());
+        let keep = |name: &str| -> bool {
+            if saves.is_empty() {
+                !is_hierarchical(name)
+            } else if let Some(dev) = name.strip_suffix(":flux") {
+                // the flux vector comes along with a saved inductor current
+                let i = format!("I({dev})");
+                saves.iter().any(|p| glob_match(p, &i))
+            } else {
+                saves.iter().any(|p| glob_match(p, name))
+            }
+        };
+        let mut nodes: Vec<usize> = (0..n_nodes).filter(|&i| keep(&raw[i].name)).collect();
+        let mut others: Vec<usize> = (n_nodes..raw.len())
+            .filter(|&i| keep(&raw[i].name))
+            .collect();
+        nodes.sort_by(|&a, &b| raw[a].name.cmp(&raw[b].name));
+        others.sort_by(|&a, &b| raw[a].name.cmp(&raw[b].name));
+        let src: Vec<usize> = nodes.into_iter().chain(others).collect();
+        let vars = src
+            .iter()
+            .map(|&i| Variable {
+                name: raw[i].name.clone(),
+                kind: raw[i].kind,
+            })
+            .collect();
+        Self {
+            vars,
+            src,
+            n_nodes,
+            scratch: Default::default(),
+            scratch_c: Default::default(),
+        }
+    }
+
+    /// Current real values of the selected variables.
+    pub fn values(&self, eng: &Engine, out: &mut Vec<f64>) {
+        let mut raw = self.scratch.borrow_mut();
+        raw.clear();
+        raw.extend_from_slice(&eng.x[1..=self.n_nodes]);
+        eng.eval_outputs(&mut raw);
+        out.clear();
+        out.extend(self.src.iter().map(|&i| raw[i]));
+    }
+
+    /// Complex values from an AC solution vector `xc`.
+    pub fn values_ac(&self, eng: &Engine, xc: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {
+        let mut raw = self.scratch_c.borrow_mut();
+        raw.clear();
+        raw.extend_from_slice(&xc[1..=self.n_nodes]);
+        for g in &eng.groups {
+            g.eval_outputs_ac(xc, omega, &mut raw);
+        }
+        out.clear();
+        out.extend(self.src.iter().map(|&i| raw[i]));
+    }
+}
+
+/// Column-wise collector for a real run.
+pub struct RealCollector {
+    pub cols: Vec<Vec<f64>>,
+}
+
+impl RealCollector {
+    pub fn new(n: usize) -> Self {
+        Self {
+            cols: vec![Vec::new(); n],
+        }
+    }
+    pub fn push(&mut self, axis: Option<f64>, vals: &[f64]) {
+        let mut k = 0;
+        if let Some(a) = axis {
+            self.cols[0].push(a);
+            k = 1;
+        }
+        for (i, v) in vals.iter().enumerate() {
+            self.cols[k + i].push(*v);
+        }
+    }
+    pub fn into_run(self, params: Vec<(String, f64)>) -> Run {
+        Run {
+            params,
+            columns: Columns::Real(self.cols),
+        }
+    }
+    pub fn len(&self) -> usize {
+        self.cols.first().map_or(0, |c| c.len())
+    }
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn globbing() {
+        assert!(glob_match("I(r*)", "I(R1)"));
+        assert!(glob_match("V(out)", "v(OUT)"));
+        assert!(!glob_match("V(o?)", "V(out)"));
+        assert!(is_hierarchical("V(x1:n)"));
+        assert!(is_hierarchical("X1:L1:flux"));
+        assert!(!is_hierarchical("L1:flux"));
+        assert!(!is_hierarchical("I(R1)"));
+    }
+}
