@@ -11,7 +11,6 @@
 import { newId, type AttrWindow, type Shape, type SymbolDef, type SymbolPin } from "../model/schematic";
 
 const line = (x1: number, y1: number, x2: number, y2: number): Shape => ({ id: newId("g"), type: "LINE", width: "Normal", pts: [x1, y1, x2, y2] });
-const rect = (x1: number, y1: number, x2: number, y2: number): Shape => ({ id: newId("g"), type: "RECTANGLE", width: "Normal", pts: [x1, y1, x2, y2] });
 const circle = (x1: number, y1: number, x2: number, y2: number): Shape => ({ id: newId("g"), type: "CIRCLE", width: "Normal", pts: [x1, y1, x2, y2] });
 const arc = (pts: number[]): Shape => ({ id: newId("g"), type: "ARC", width: "Normal", pts });
 const win = (id: number, x: number, y: number): AttrWindow => ({ id, x, y, just: "Left", size: 2 });
@@ -44,6 +43,14 @@ function inductorHumps(): Shape[] {
   return out;
 }
 
+/** Resistor body: leads on the pins and a zigzag between y=24 and y=88. */
+function zigzag(): Shape[] {
+  const pts: [number, number][] = [[16, 16], [16, 24]];
+  for (let i = 0; i < 8; i++) pts.push([i % 2 === 0 ? 28 : 4, 28 + i * 8]);
+  pts.push([16, 88], [16, 96]);
+  return pts.slice(1).map(([x, y], i) => line(pts[i][0], pts[i][1], x, y));
+}
+
 const BUILTINS: Record<string, () => SymbolDef> = {
   res: () =>
     def(
@@ -51,7 +58,8 @@ const BUILTINS: Record<string, () => SymbolDef> = {
       "R",
       "R",
       "Resistor",
-      [line(16, 16, 16, 28), rect(6, 28, 26, 84), line(16, 84, 16, 96)],
+      // American (zigzag) style, like the bundled library's default resistor.
+      zigzag(),
       [pin(16, 16, "A", 1), pin(16, 96, "B", 2)],
       [win(0, 36, 40), win(3, 36, 76)],
     ),

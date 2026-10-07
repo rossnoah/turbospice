@@ -358,7 +358,7 @@ class Painter {
       // A bar over the measured width, just above the capitals.
       const w = unitWidth(lines[0]) * t.em;
       const x0 = t.place.h === "start" ? 0 : t.place.h === "end" ? -w : -w / 2;
-      const y = top + t.em * 0.06;
+      const y = top - t.em * 0.02;
       ctx.strokeStyle = color;
       ctx.lineWidth = Math.max(this.px, t.em * 0.07);
       ctx.lineCap = "butt";

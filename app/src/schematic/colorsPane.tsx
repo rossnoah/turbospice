@@ -106,8 +106,8 @@ function SampleSchematic({ onPick, active }: { onPick: (role: string) => void; a
   const ref = useRef<HTMLCanvasElement>(null);
   const scene = useMemo(() => buildScene(sampleSchematic(), lookup), []);
   const tick = useEmitter(themeChanged);
-  const W = 430;
-  const H = 230;
+  const W = 380;
+  const H = 210;
   const view = useMemo(() => fitScale(scene.bounds, W, H, { margin: 0.05, cap: 2 })!, [scene]);
   useEffect(() => {
     const c = ref.current;
@@ -136,7 +136,7 @@ function SampleSchematic({ onPick, active }: { onPick: (role: string) => void; a
 
 // ---------------------------------------------------------------- sample plot
 
-const PLOT = { w: 430, h: 230, l: 44, t: 14, r: 12, b: 28 };
+const PLOT = { w: 380, h: 210, l: 44, t: 14, r: 12, b: 28 };
 
 function tracePoint(i: number, u: number): number {
   return 0.5 - 0.36 * Math.sin(u * Math.PI * (2 + i * 0.6) + i * 1.1) * Math.exp(-u * 0.5 * i);

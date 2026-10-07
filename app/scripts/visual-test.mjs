@@ -4,7 +4,8 @@
  *
  *   node scripts/visual-test.mjs [--update] [--port 1430] [--out dir] [files.asc...]
  *
- * For every conformance/circuits/schematic/*.asc (or the given files):
+ * For every conformance/circuits/schematic/*.asc and tests/visual/fixtures/*.asc
+ * (or the given files):
  *  1. Golden images: renders at default open (auto-fit) at 1x and 2x device
  *     pixel ratio and compares with app/tests/visual/schematic/<stem>@<n>x.png
  *     (per-pixel, tolerant of anti-aliasing). `--update` rewrites the goldens.
@@ -14,10 +15,11 @@
  *     painted glyph extents.
  *  4. Export: renderSchematicImage gives a full-extent 2x PNG and an SVG.
  *
- * Symbols resolve next to each schematic, then in the local LTspice library
- * (re/extract/lib/lib/sym) when present, else our built-ins. Goldens are
- * machine-specific (fonts, library): regenerate with --update after an
- * intended change and review the diff images written to --out.
+ * Symbols resolve next to each schematic, then in our bundled library (never
+ * ADI's: their artwork must not end up in committed images). The NE555 export
+ * check uses the local, gitignored LTspice example when present and writes
+ * only to --out. Goldens are machine-specific (fonts): regenerate with
+ * --update after an intended change and review the diff images in --out.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -46,8 +48,12 @@ const goldenDir = join(root, "tests/visual/schematic");
 const circuitsDir = resolve(root, "../conformance/circuits/schematic");
 const repoRoot = resolve(root, "..");
 const libCandidates = [resolve(repoRoot, "re/extract/lib/lib/sym"), resolve(repoRoot, "../../../re/extract/lib/lib/sym"), "/Users/noah/Code/turbo-spice/re/extract/lib/lib/sym"];
-const sym = libCandidates.find((p) => existsSync(p)) ?? "";
-const files = args.length ? args.map((f) => resolve(f)) : readdirSync(circuitsDir).filter((f) => f.endsWith(".asc")).sort().map((f) => join(circuitsDir, f));
+// Goldens use only our own symbols (the schematic folder and the bundled library);
+// `--lib` adds the local LTspice library for ad-hoc comparisons (never commit those images).
+const sym = flag("--lib") ? (libCandidates.find((p) => existsSync(p)) ?? "") : "";
+const fixturesDir = join(root, "tests/visual/fixtures");
+const ascIn = (d) => readdirSync(d).filter((f) => f.endsWith(".asc")).sort().map((f) => join(d, f));
+const files = args.length ? args.map((f) => resolve(f)) : [...ascIn(circuitsDir), ...ascIn(fixturesDir)];
 const ne555 = [resolve(repoRoot, "re/extract/examples/examples/Educational/NE555.asc"), "/Users/noah/Code/turbo-spice/re/extract/examples/examples/Educational/NE555.asc"].find((p) => existsSync(p));
 mkdirSync(outDir, { recursive: true });
 mkdirSync(goldenDir, { recursive: true });
