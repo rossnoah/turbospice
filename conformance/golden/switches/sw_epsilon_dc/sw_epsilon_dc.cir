@@ -1,0 +1,18 @@
+* switch static I-V characteristics, fine
+V1 a 0 0
+Vc c 0 1
+S1 a 0 c 0 L1IL
+S4 a 0 c 0 L2VE
+S5 a 0 c 0 L2VE2
+S6 a 0 c 0 L2VEnoIL
+S7 a 0 c 0 L1VSnoIL
+S8 a 0 c 0 L1VSE
+.model L1IL SW(Ron=1 Roff=1Meg Vt=0.5 Ilimit=0.3)
+.model L2VE SW(Ron=1 Roff=1Meg Vt=0 Vh=-.1 Vser=0.3 Ilimit=0.2 level=2 epsilon=0.1)
+.model L2VE2 SW(Ron=1 Roff=1Meg Vt=0 Vh=-.1 Vser=0.3 Ilimit=0.2 level=2 epsilon=0.2)
+.model L2VEnoIL SW(Ron=1 Roff=1Meg Vt=0 Vh=-.1 Vser=0.3 level=2 epsilon=0.1)
+.model L1VSnoIL SW(Ron=1 Roff=1Meg Vt=0 Vh=-.1 Vser=0.3)
+.model L1VSE SW(Ron=1 Roff=1Meg Vt=0 Vh=-.1 Vser=0.3 epsilon=0.1 Ilimit=0.2)
+.dc V1 -1 1 0.005
+.options numdgt=16 plotwinsize=0
+.end

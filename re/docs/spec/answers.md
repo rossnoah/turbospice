@@ -274,3 +274,62 @@ Ad-hoc oracle run (agent-feedback work, 2026-10-07). `t.cir`: `V1 a 0 1`, `R1 a 
 | `.meas` inside an included file | Honoured; it is printed first (in netlist expansion order). |
 
 turbo-spice also adds a `note` diagnostic ("N statements after .end ignored"), which LTspice doesn't print.
+
+## Hysteretic core inductor (Chan model; elements.md §12.5, models.md §11.1)
+
+Oracle runs (transmission-lines/magnetics agent). Circuits: `conformance/circuits/magnetics/`
+(`chan_loops`, `chan_reversals`: gapless core with `A=1 N=1 Lm=1`, so `L1:flux` = B and `I(L1)` = H,
+driven by a PWL current through many reversals; `chan_gapped`: voltage-driven, gapped core).
+
+- **Required parameters:** `A`, `Lm` and `N` must be given and non-zero ("Missing(or zero) cross
+  sectional area / length of magnetic of core / number of turns for non-linear inductor."). `Lg`
+  defaults to 0. No default series resistance (V = dflux/dt exactly). `Rser`/`Rpar` work; `I(L)`
+  includes the Rpar current like a linear inductor.
+- **Output:** `L1:flux` is the flux linkage `N·A·B`.
+- **Major loop:** exactly `Upper(H) = Bs(H+Hc)/(|H+Hc| + Hc(Bs/Br-1)) + mu0·H` (falling branch),
+  `Lower(H)` with `H-Hc` (rising branch); the virgin curve is `Binit = (Upper+Lower)/2`, in both
+  directions from H = 0.
+- **Gap:** `N·I = H·Lm + B·Lg/mu0`, solved for H (matches to 1e-15).
+- **Symmetric minor loops:** after a reversal at (Hr, Bt) the branch is the major branch translated
+  vertically: rising `Lower(H) + Bd`, `Bd = Bt - Lower(Hr)`; falling `Upper(H) - Bd`,
+  `Bd = Upper(Hr) - Bt`. This applies whenever `Bd <= Br` (a symmetric loop with that offset exists);
+  its tips lie on `Binit`, and past a tip (H >= 0 rising, H <= 0 falling) the trajectory follows
+  `Binit`.
+- **Asymmetric reversals** (`Bd > Br`): the new branch is `scale·basis(H) + offset`, basis
+  `H < 0 ? Lower(H) + Br : Binit(H)` (rising) or `H > 0 ? Upper(H) - Br : Binit(H)` (falling),
+  with scale/offset making it pass through the turning point and through the tip `Ho` of the loop
+  the trajectory came from (`(Upper(Ho)-Lower(Ho))/2 = Bd_old`, on `Binit`). It is bounded by that
+  loop's branch (`min(·, Upper(H) - Bd_old)` rising, `max(·, Lower(H) + Bd_old)` falling) and
+  follows `Binit` beyond `Ho`. This is the construction of US patent 7,502,723 (Table 1); with it
+  tspice reproduces `chan_reversals` to 1e-10.
+- `K` with a hysteretic (or `Flux=`) inductor is an error: "Mutual inductance statements aren't
+  supported between non-linear inductors: L1."
+- `K` accepts the InstName of a schematic inductor netlisted as `L§T1a` (`K1 T1a T1b 1`,
+  examples/Educational/Electrometer).
+
+## Switches (models.md §8)
+
+Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_epsilon_dc`,
+`sw_vser_dc`: `.dc` sweeps of the switch voltage with the control fixed; `sw_sense_bsrc`,
+`sw_lser`, `sw_ilimit_settle`, `sw_level2_tran`).
+
+- **gmin:** every S switch has gmin (1e-12) in parallel; for level 1 it acts on `V + Vser`. W has none.
+- **CSW** only knows `It`, `Ih`, `Ron`, `Roff`; `Ilimit`, `Vser`, `level`, `epsilon` give "Ignoring
+  unknown model parameter". `oneway` on a level-1 SW is a syntax error.
+- **Level 1 Ilimit is a hard clamp** of `g·(V+Vser)` at ±Ilimit (DC sweep exact, no tanh).
+  In a transient the clamp lags: once limited, LTspice's current settles as
+  `e[n+1] = e[n] - e[n-1]/2` (R load with `Ilimit·R/V = 1`) or `0.3(2e[n] - e[n-1])`
+  (`Ilimit·R/V = 3/7`), i.e. `I = Ilimit·V/V_pred`, `V_pred` the linear extrapolation of the switch
+  voltage from the two previous time points. tspice uses this when the two previous points were
+  limited and the exact clamp otherwise (the entry overshoot, 0.16 %, is not reproduced).
+- **Level 1 Vser:** `I = g·(V + Vser)`. Hard and hysteretic switches conduct both ways. A smooth
+  switch (`Vh < 0`) with `Vser != 0` is one-way: it conducts with g only when
+  `(V + Vser)·Vser < 0` and has Roff otherwise. `epsilon` has no effect on level 1.
+- **Level 2:** bidirectional `Ilimit·tanh(g·V/Ilimit)` (default Ilimit 10 A) unless `oneway` or
+  `Vser != 0` (`Vser=0` stays bidirectional). One-way: only n2 -> n1 conduction, for
+  `d = -(V + Vser) > 0`; otherwise only gmin. With `epsilon`, `F(d) = Ilimit·tanh(k(d - eps + z))`
+  for `d >= eps` and `a·d²` below, with `k = g/Ilimit`, `z = asinh(k·eps)/(2k)`,
+  `a = Ilimit·tanh(k·z)/eps²` (continuous in value and slope; matches to 1e-11). Level 2 with
+  Ilimit shows no settling lag in a transient.
+- **Lser** behaves as an inductor in series with the switch.
+- **`I(S)` in a B-source** is the reported value (n2 -> n1 for S, n1 -> n2 for W).

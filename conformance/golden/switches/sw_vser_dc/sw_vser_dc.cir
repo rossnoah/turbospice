@@ -1,0 +1,24 @@
+* switch static I-V characteristics, more combos
+V1 a 0 0
+Vc c 0 1
+Vic ic 0 0
+Ric ic 0 1
+S1 a 0 c 0 L1HYVS
+S2 a 0 c 0 L1SOW
+S3 a 0 c 0 L1HOW
+S4 a 0 c 0 L2V0
+W1 a 0 Vc CL2
+W2 a 0 Vc CL1
+S5 a 0 c 0 L1SVSN
+S6 a 0 c 0 L1SIL
+.model L1HYVS SW(Ron=1 Roff=1Meg Vt=0.5 Vh=0.1 Vser=0.3)
+.model L1SOW SW(Ron=1 Roff=1Meg Vt=0 Vh=0.1 Vser=0.3 Ilimit=0.2)
+.model L1HOW SW(Ron=1 Roff=1Meg Vt=0.5 Vser=0.3 Ilimit=0.2)
+.model L2V0 SW(Ron=1 Roff=1Meg Vt=0 Vh=-.1 Vser=0 level=2 Ilimit=0.2)
+.model CL2 CSW(Ron=1 Roff=1Meg It=-1 Ih=-.1 level=2 Vser=0.3 Ilimit=0.2 epsilon=0.1)
+.model CL1 CSW(Ron=1 Roff=1Meg It=-1 Ilimit=0.3 Vser=0.2)
+.model L1SVSN SW(Ron=1 Roff=1Meg Vt=0 Vh=-.1 Vser=-0.3)
+.model L1SIL SW(Ron=1 Roff=1Meg Vt=0.95 Vh=-.1 Ilimit=0.2)
+.dc V1 -1 1 0.01
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,13 @@
+* Lser probe
+V1 in 0 10
+V2 ctl 0 PULSE(0 1 10u 1u 1u 20u 100u)
+S1 in out1 ctl 0 SWLS
+R1 out1 0 10
+S2 in m ctl 0 SWNL
+L2 m out2 1u Rser=0
+R2 out2 0 10
+.model SWLS SW(Ron=1 Roff=1Meg Vt=0.5 Vh=-0.2 Lser=1u)
+.model SWNL SW(Ron=1 Roff=1Meg Vt=0.5 Vh=-0.2)
+.tran 0 60u 0 0.05u
+.options numdgt=16 plotwinsize=0
+.end

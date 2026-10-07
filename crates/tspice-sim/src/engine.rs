@@ -201,6 +201,42 @@ impl Engine {
                 }
             }
         }
+        // `I(S)`/`I(W)` of a switch in an expression: the switch gets a
+        // branch-current unknown `S#i` (current n1 -> n2); expressions see
+        // the reported current (n2 -> n1 for S, n1 -> n2 for W).
+        let mut sensed_sw: std::collections::HashSet<String> = Default::default();
+        {
+            use tspice_expr::{Expr, UnaryOp};
+            let sw: HashMap<String, bool> = renamed
+                .iter()
+                .filter(|e| matches!(e.kind, ElementKind::VSwitch | ElementKind::ISwitch))
+                .map(|e| (e.name.to_ascii_lowercase(), e.kind == ElementKind::ISwitch))
+                .collect();
+            if !sw.is_empty() {
+                for e in renamed.iter_mut() {
+                    for x in e.exprs.values_mut() {
+                        *x = x.rewrite(&mut |t| match t {
+                            Expr::Current(f, d)
+                                if f.eq_ignore_ascii_case("i")
+                                    && sw.contains_key(&d.to_ascii_lowercase()) =>
+                            {
+                                let key = d.to_ascii_lowercase();
+                                let is_w = sw[&key];
+                                let br =
+                                    Expr::Current(f, crate::devices::switch::sense_branch_name(&d));
+                                sensed_sw.insert(key);
+                                if is_w {
+                                    br
+                                } else {
+                                    Expr::Unary(UnaryOp::Neg, Box::new(br))
+                                }
+                            }
+                            other => other,
+                        });
+                    }
+                }
+            }
+        }
         // Subcircuit pin ammeters (`Ix(x1:pin)`): measured pins get their
         // own node, numbered right after the circuit nodes.
         let mut amm = AmmeterGroup::default();
@@ -313,7 +349,12 @@ impl Engine {
                 }
                 ElementKind::VSwitch | ElementKind::ISwitch => {
                     need(2)?;
-                    sw.add(e, model_of(e), &p)?
+                    sw.add(
+                        e,
+                        model_of(e),
+                        &p,
+                        sensed_sw.contains(&e.name.to_ascii_lowercase()),
+                    )?
                 }
                 ElementKind::Bjt => {
                     need(3)?;

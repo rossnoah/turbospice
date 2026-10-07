@@ -1,0 +1,21 @@
+* B-source referencing switch currents
+V1 a 0 SINE(0 1 1k)
+S1 a b c 0 SW1
+R1 b 0 10
+V2 c 0 1
+B1 x 0 I=I(S1)
+R2 x 0 1
+V3 a2 0 SINE(0 1 1k)
+W1 a2 b2 V2 CS1
+R3 b2 0 10
+B2 y 0 I=I(W1)
+R4 y 0 1
+S3 a d c 0 SW2
+R5 d 0 10
+B3 z 0 V=I(S3)
+.model SW1 SW(Ron=1 Roff=1Meg Vt=0.5)
+.model CS1 CSW(Ron=1 Roff=1Meg It=-1)
+.model SW2 SW(Ron=1 Roff=1Meg Vt=0 Vh=-.1 Vser=0.3 Ilimit=20m level=2)
+.tran 0 2m 0 1u
+.options numdgt=16 plotwinsize=0
+.end

@@ -77,6 +77,48 @@ fn chan_core_follows_virgin_curve_then_minor_loop() {
 }
 
 #[test]
+fn bsource_sees_reported_switch_current() {
+    // LTspice: I(S) flows n2 -> n1 and a B-source sees the same value
+    let ds = run("* sense\n\
+        V1 a 0 1\n\
+        S1 a b c 0 SW1\n\
+        R1 b 0 10\n\
+        V2 c 0 1\n\
+        B1 x 0 V=I(S1)\n\
+        W1 a d V2 CS1\n\
+        R2 d 0 10\n\
+        B2 y 0 V=I(W1)\n\
+        .model SW1 SW(Ron=1 Roff=1Meg Vt=0.5)\n\
+        .model CS1 CSW(Ron=1 Roff=1Meg It=-1)\n\
+        .op\n\
+        .end\n")
+    .unwrap();
+    let is = col(&ds, "I(S1)")[0];
+    assert!((is + 1.0 / 11.0).abs() < 1e-9, "{is}");
+    assert!((col(&ds, "V(x)")[0] - is).abs() < 1e-12);
+    let iw = col(&ds, "I(W1)")[0];
+    assert!((iw - 1.0 / 11.0).abs() < 1e-9, "{iw}");
+    assert!((col(&ds, "V(y)")[0] - iw).abs() < 1e-12);
+}
+
+#[test]
+fn switch_lser_is_a_series_inductor() {
+    let ds = run("* lser\n\
+        V1 in 0 PULSE(0 10 0 1u 1u 1 2)\n\
+        S1 in o in 0 SWL\n\
+        R1 o 0 10\n\
+        .model SWL SW(Ron=1 Roff=1Meg Vt=0.5 Vh=-.2 Lser=1u)\n\
+        .tran 0 20u 0 10n\n\
+        .end\n")
+    .unwrap();
+    let t = col(&ds, "time");
+    let v = col(&ds, "V(o)");
+    // final value 10*10/11; time constant L/R = 1u/11
+    assert!((at(&t, &v, 19e-6) - 100.0 / 11.0).abs() < 1e-6);
+    assert!(at(&t, &v, 1.02e-6) < 9.0);
+}
+
+#[test]
 fn k_rejects_nonlinear_inductor() {
     let e = run("* k\n\
         V1 a 0 SINE(0 1 1k)\n\
