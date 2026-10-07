@@ -45,6 +45,9 @@ pub struct Diagnostic {
     pub source: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notes: Vec<String>,
+    /// The circuit element the problem is about (`K1`, `x1:Q3`), when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub element: Option<String>,
 }
 
 impl Diagnostic {
@@ -60,6 +63,7 @@ impl Diagnostic {
             end_col: None,
             source: None,
             notes: Vec::new(),
+            element: None,
         }
     }
 

@@ -1,0 +1,9 @@
+* .step with a descending range and a positive increment (sign is corrected)
+* tspice: tier=exact
+V1 in 0 5
+R1 in out {R}
+R2 out 0 1k
+.step param R 3k 1k 1k
+.op
+.options numdgt=16 plotwinsize=0
+.end

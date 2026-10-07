@@ -60,6 +60,16 @@ pub struct RunOptions {
     pub native_store: bool,
     /// Cancel the simulation after this many seconds.
     pub timeout_s: Option<f64>,
+    /// Which analysis to run when the netlist has several: a directive line
+    /// as written (`.ac dec 10 1 1meg`) or a kind (`.ac`). `None` runs the
+    /// first, like LTspice in batch mode.
+    pub analysis: Option<String>,
+    /// Default directives from the front end's settings (`.options
+    /// method=gear reltol=1e-4`, `.save ...`). The netlist overrides them:
+    /// options it sets itself and a `.save` of its own win.
+    pub default_lines: Vec<String>,
+    /// Which vectors to save when the netlist has no `.save`.
+    pub save_defaults: Option<crate::prep::SaveDefaults>,
 }
 
 impl Default for RunOptions {
@@ -70,6 +80,9 @@ impl Default for RunOptions {
             write_files: true,
             native_store: true,
             timeout_s: None,
+            analysis: None,
+            default_lines: Vec::new(),
+            save_defaults: None,
         }
     }
 }
@@ -79,6 +92,124 @@ impl Default for RunOptions {
 pub struct RunControl {
     pub progress: Option<tspice_sim::ProgressFn>,
     pub cancel: Option<Arc<AtomicBool>>,
+    /// While set, the simulation waits at the next accepted point (Pause).
+    /// Clearing it resumes exactly where it stopped; cancelling also ends a
+    /// pause.
+    pub pause: Option<Arc<AtomicBool>>,
+    /// Progress with the `.step` position, called alongside `progress`.
+    pub detail: Option<ProgressDetailFn>,
+}
+
+/// Progress of a run including its place in a `.step` plan.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+pub struct ProgressDetail {
+    /// Fraction of the whole run (all steps) in [0, 1].
+    pub fraction: f64,
+    /// Independent variable of the current step (time, frequency, sweep value).
+    pub x: f64,
+    /// End of the current analysis's axis (`tstop`, last frequency), when known.
+    pub x_end: Option<f64>,
+    /// 1-based `.step` point being simulated.
+    pub step: usize,
+    /// Number of `.step` points (1 when not stepped).
+    pub steps: usize,
+}
+
+pub type ProgressDetailFn = Arc<dyn Fn(ProgressDetail) + Send + Sync>;
+
+/// Block while `pause` is set (and the run isn't cancelled).
+fn wait_while_paused(pause: &AtomicBool, cancel: &AtomicBool) {
+    use std::sync::atomic::Ordering;
+    while pause.load(Ordering::Relaxed) && !cancel.load(Ordering::Relaxed) {
+        std::thread::sleep(std::time::Duration::from_millis(15));
+    }
+}
+
+/// Collects streamed points in memory, so a cancelled run still has the data
+/// it computed (used when no live store is written).
+#[derive(Default)]
+struct Collector {
+    analysis: Option<tspice_wave::dataset::AnalysisKind>,
+    variables: Vec<tspice_wave::dataset::Variable>,
+    runs: Vec<tspice_wave::dataset::Run>,
+    broken: bool,
+}
+
+impl Collector {
+    fn on_event(&mut self, ev: tspice_sim::StreamEvent<'_>) {
+        use tspice_sim::StreamEvent;
+        use tspice_wave::dataset::{Columns, Run};
+        if self.broken {
+            return;
+        }
+        match ev {
+            StreamEvent::Begin {
+                analysis,
+                variables,
+                params,
+            } => {
+                if self.analysis.is_none() {
+                    self.analysis = Some(analysis);
+                    self.variables = variables.to_vec();
+                } else if self.variables != variables {
+                    self.broken = true;
+                    return;
+                }
+                let n = variables.len();
+                let columns = if analysis == tspice_wave::dataset::AnalysisKind::Ac {
+                    Columns::Complex(vec![Vec::new(); n])
+                } else {
+                    Columns::Real(vec![Vec::new(); n])
+                };
+                self.runs.push(Run {
+                    params: params.to_vec(),
+                    columns,
+                });
+            }
+            StreamEvent::Point(v) => {
+                if let Some(Run {
+                    columns: Columns::Real(c),
+                    ..
+                }) = self.runs.last_mut()
+                    && c.len() == v.len()
+                {
+                    for (col, x) in c.iter_mut().zip(v) {
+                        col.push(*x);
+                    }
+                }
+            }
+            StreamEvent::PointComplex(v) => {
+                if let Some(Run {
+                    columns: Columns::Complex(c),
+                    ..
+                }) = self.runs.last_mut()
+                    && c.len() == v.len()
+                {
+                    for (col, x) in c.iter_mut().zip(v) {
+                        col.push(*x);
+                    }
+                }
+            }
+        }
+    }
+
+    fn dataset(&mut self, title: &str) -> Option<Dataset> {
+        let analysis = self.analysis?;
+        let runs: Vec<_> = std::mem::take(&mut self.runs)
+            .into_iter()
+            .filter(|r| !r.is_empty())
+            .collect();
+        if self.broken || runs.is_empty() {
+            return None;
+        }
+        Some(Dataset {
+            title: title.to_string(),
+            analysis,
+            variables: std::mem::take(&mut self.variables),
+            runs,
+            meta: Vec::new(),
+        })
+    }
 }
 
 /// Output file locations (only files that were written).
@@ -147,6 +278,16 @@ pub struct RunSummary {
     pub measurements: Vec<MeasValue>,
     pub diagnostics: Vec<Diagnostic>,
     pub files: OutputFiles,
+    /// Analysis directives found in the netlist, in order (the app offers a
+    /// choice when there are several).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub analyses: Vec<String>,
+    /// The analysis directive that was simulated.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub selected_analysis: Option<String>,
+    /// For a stopped run: the axis value reached (results up to it are kept).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stopped_at: Option<f64>,
 }
 
 impl RunSummary {
@@ -416,6 +557,26 @@ pub fn check(
     Ok(diags)
 }
 
+/// The expanded listing of a schematic or netlist: the flattened circuit
+/// after parameter evaluation and subcircuit expansion (see
+/// [`crate::prep::expanded_listing`]), plus any elaboration diagnostics.
+pub fn expanded_listing(
+    path: &Path,
+    text: Option<&str>,
+    config: &SessionConfig,
+    library: &SymbolLibrary,
+) -> std::io::Result<(String, Vec<Diagnostic>)> {
+    let (net, mut diags) = netlist_for(path, text, library)?;
+    let (net, _) = crate::prep::fix_step_signs(&net);
+    let e = elaborate_text(&net, &netlist_path_for(path, None), config);
+    diags.extend(e.diagnostics);
+    let listing = e
+        .result
+        .map(|r| crate::prep::expanded_listing(&r.circuits))
+        .unwrap_or_default();
+    Ok((listing, diags))
+}
+
 /// The netlist path used for a schematic (`<name>.net` in the output dir).
 pub fn netlist_path_for(input: &Path, out_dir: Option<&Path>) -> PathBuf {
     match FileKind::of(input) {
@@ -449,6 +610,9 @@ pub fn run(
         measurements: Vec::new(),
         diagnostics: Vec::new(),
         files: OutputFiles::default(),
+        analyses: Vec::new(),
+        selected_analysis: None,
+        stopped_at: None,
     };
     let mut out = RunOutput {
         summary: summary.clone(),
@@ -498,8 +662,36 @@ pub fn run(
 
     // 2. parse + elaborate
     let t = Instant::now();
-    let e = elaborate_text(&net_text, &net_path, config);
+    // Includes resolve against the source's folder, not the output folder.
+    let elab_path = netlist_path_for(&input, None);
+    let (sim_text, step_fixes) = crate::prep::fix_step_signs(&net_text);
+    let mut sim_text = crate::prep::apply_default_lines(&sim_text, &opts.default_lines);
+    summary.analyses = crate::prep::analysis_lines(&net_text);
+    summary.selected_analysis = summary.analyses.first().cloned();
+    if let Some(w) = opts.analysis.as_deref().filter(|w| !w.trim().is_empty()) {
+        match crate::prep::find_analysis(&summary.analyses, w) {
+            Some(k) => {
+                sim_text = crate::prep::keep_only_analysis(&sim_text, k);
+                summary.selected_analysis = Some(summary.analyses[k].clone());
+            }
+            None => summary.diagnostics.push(Diagnostic::warning(
+                "analysis-choice",
+                format!("the chosen analysis \"{}\" isn't in the netlist", w.trim()),
+            )),
+        }
+    }
+    let mut e = elaborate_text(&sim_text, &elab_path, config);
     summary.timing.elaborate_ms = ms(t);
+    for f in &step_fixes {
+        summary.diagnostics.push(crate::prep::step_fix_diagnostic(
+            f,
+            &elab_path.display().to_string(),
+            &net_text,
+        ));
+    }
+    if let Some(r) = e.result.as_mut() {
+        prepare_circuits(&mut r.circuits, opts);
+    }
     summary.diagnostics.extend(e.diagnostics);
     let start_time = raw::ctime_now();
     // `.meas` syntax errors stop the run, as in LTspice
@@ -575,19 +767,88 @@ pub fn run(
             failed: false,
         }))
     });
-    let sim_opts = tspice_sim::SimOptions {
-        progress: ctl.progress.clone(),
-        cancel: Some(cancel.clone()),
-        stream: live.clone().map(|l| {
-            let f: tspice_sim::StreamFn = Arc::new(move |ev| {
-                if let Ok(mut l) = l.lock() {
+    // Without a live store, keep streamed points in memory so Stop keeps them.
+    let collector = (live.is_none() && has_analysis)
+        .then(|| Arc::new(std::sync::Mutex::new(Collector::default())));
+    let last_x = Arc::new(std::sync::Mutex::new(None::<f64>));
+    let steps = elab.circuits.len().max(1);
+    let x_end = elab
+        .circuits
+        .first()
+        .and_then(|c| axis_end(c.analyses.first()?));
+    let progress: Option<tspice_sim::ProgressFn> = {
+        let (user, detail, pause, cancel, last_x) = (
+            ctl.progress.clone(),
+            ctl.detail.clone(),
+            ctl.pause.clone(),
+            cancel.clone(),
+            last_x.clone(),
+        );
+        Some(Arc::new(move |p: tspice_sim::Progress| {
+            if let Ok(mut l) = last_x.lock() {
+                *l = Some(p.x);
+            }
+            if let Some(u) = &user {
+                u(p);
+            }
+            if let Some(d) = &detail {
+                let k =
+                    ((p.fraction * steps as f64 - 1e-9).floor() as i64 + 1).clamp(1, steps as i64);
+                d(ProgressDetail {
+                    fraction: p.fraction,
+                    x: p.x,
+                    x_end,
+                    step: k as usize,
+                    steps,
+                });
+            }
+            if let Some(pause) = &pause {
+                wait_while_paused(pause, &cancel);
+            }
+        }))
+    };
+    let stream: Option<tspice_sim::StreamFn> =
+        if live.is_some() || collector.is_some() || ctl.pause.is_some() {
+            let (live, collector, pause, cancel, last_x) = (
+                live.clone(),
+                collector.clone(),
+                ctl.pause.clone(),
+                cancel.clone(),
+                last_x.clone(),
+            );
+            Some(Arc::new(move |ev: tspice_sim::StreamEvent<'_>| {
+                if let tspice_sim::StreamEvent::Point(v) = ev
+                    && let Some(x) = v.first()
+                    && let Ok(mut l) = last_x.lock()
+                {
+                    *l = Some(*x);
+                }
+                if let Some(l) = &live
+                    && let Ok(mut l) = l.lock()
+                {
                     l.on_event(ev);
                 }
-            });
-            f
-        }),
+                if let Some(c) = &collector
+                    && let Ok(mut c) = c.lock()
+                {
+                    c.on_event(ev);
+                }
+                // Pause between accepted points: the solver state is untouched,
+                // so resuming continues the same run.
+                if let Some(pause) = &pause {
+                    wait_while_paused(pause, &cancel);
+                }
+            }))
+        } else {
+            None
+        };
+    let sim_opts = tspice_sim::SimOptions {
+        progress,
+        cancel: Some(cancel.clone()),
+        stream,
     };
     let mut failure: Option<String> = None;
+    let mut partial_from_stream = false;
     if has_analysis {
         match tspice_sim::simulate_plan(&elab.circuits, &sim_opts) {
             Ok(mut ds) => {
@@ -596,16 +857,25 @@ pub fn run(
                 }
                 out.main = Some(ds);
             }
+            Err(tspice_sim::SimError::Cancelled) => {
+                // Stopping isn't a failure: keep what was computed.
+                summary.status = RunStatus::Cancelled;
+                summary.error = Some("stopped".into());
+                summary.stopped_at = last_x.lock().ok().and_then(|l| *l);
+                partial_from_stream = true;
+            }
             Err(err) => {
                 summary.status = match err {
-                    tspice_sim::SimError::Cancelled => RunStatus::Cancelled,
                     tspice_sim::SimError::Unsupported(_) => RunStatus::Unsupported,
                     _ => RunStatus::Failed,
                 };
-                failure = Some(err.to_string());
-                summary
-                    .diagnostics
-                    .push(Diagnostic::error("simulation", err.to_string()));
+                let d = sim_error_diagnostic(&err, &elab, &net_text, &net_path);
+                failure = Some(d.message.clone());
+                summary.diagnostics.push(d);
+                // A transient that failed part-way keeps what it computed.
+                if let Some(data) = err.partial_data() {
+                    out.main = Some(data.clone());
+                }
             }
         }
         if out.main.is_some() && needs_op_raw(&elab.circuits) {
@@ -619,6 +889,23 @@ pub fn run(
         && let Ok(mut l) = l.lock()
     {
         l.finish();
+    }
+    if partial_from_stream {
+        let title = elab.circuits[0].title.clone();
+        out.main = match &collector {
+            Some(c) => c.lock().ok().and_then(|mut c| c.dataset(&title)),
+            None => tspice_wave::store::StoreReader::open(&store_path)
+                .ok()
+                .map(|r| r.to_dataset())
+                .filter(|d| d.total_points() > 0)
+                .map(|mut d| {
+                    d.title = title.clone();
+                    d
+                }),
+        };
+        if let Some(ds) = out.main.as_mut() {
+            ds.meta_set("Stopped", "user");
+        }
     }
     summary.timing.simulate_ms = ms(t);
     summary.error = summary.error.take().or(failure.clone());
@@ -634,21 +921,25 @@ pub fn run(
         if ds.is_complex() || elab.circuits[0].options.numdgt > 6 {
             summary.precision = "double".into();
         }
-        let report = match plan {
-            Some(p) => {
-                let r = meas::measure_statements(p.statements, p.syntax_errors, p.options, ds, &[]);
-                summary
-                    .diagnostics
-                    .extend(crate::measure::failure_warnings(&r, &p.locations));
-                r
+        // A stopped run's partial data isn't measured (LTspice doesn't either).
+        if summary.status != RunStatus::Cancelled {
+            let report = match plan {
+                Some(p) => {
+                    let r =
+                        meas::measure_statements(p.statements, p.syntax_errors, p.options, ds, &[]);
+                    summary
+                        .diagnostics
+                        .extend(crate::measure::failure_warnings(&r, &p.locations));
+                    r
+                }
+                None => meas::measure_netlist(&net_text, ds, &[]),
+            };
+            summary.measurements = meas_values(&report);
+            if !report.statements.is_empty() || !report.syntax_errors.is_empty() {
+                out.meas = Some(report);
             }
-            None => meas::measure_netlist(&net_text, ds, &[]),
-        };
-        summary.measurements = meas_values(&report);
-        if !report.statements.is_empty() || !report.syntax_errors.is_empty() {
-            out.meas = Some(report);
+            four = four_text(&elab.circuits, ds);
         }
-        four = four_text(&elab.circuits, ds);
     }
     summary.timing.meas_ms = ms(t);
 
@@ -667,6 +958,12 @@ pub fn run(
         four: &four,
         elapsed: t_total.elapsed().as_secs_f64(),
     });
+    if summary.status == RunStatus::Cancelled {
+        out.log += &match summary.stopped_at {
+            Some(x) => format!("\nSimulation stopped by the user at {}.\n", cfmt::g(x, 6)),
+            None => "\nSimulation stopped by the user.\n".to_string(),
+        };
+    }
     if opts.write_files {
         let c0 = &elab.circuits[0];
         let wopts = RawWriteOptions {
@@ -723,6 +1020,117 @@ pub fn run(
     summary.timing.total_ms = ms(t_total);
     out.summary = summary;
     out
+}
+
+/// Apply the run's `.save` defaults to the elaborated circuits.
+fn prepare_circuits(circuits: &mut [FlatCircuit], opts: &RunOptions) {
+    if let Some(d) = &opts.save_defaults {
+        for c in circuits.iter_mut() {
+            if c.saves.is_empty()
+                && let Some(p) = crate::prep::save_patterns(c, d)
+            {
+                // An empty pattern list would mean "everything": keep one
+                // that matches nothing instead.
+                c.saves = if p.is_empty() {
+                    vec!["\u{0}".into()]
+                } else {
+                    p
+                };
+            }
+        }
+    }
+}
+
+/// Where the axis of an analysis ends (for "t = 412 µs / 1.2 ms" progress).
+fn axis_end(a: &Analysis) -> Option<f64> {
+    match a {
+        Analysis::Tran { tstop, .. } => Some(*tstop),
+        Analysis::Ac { sweep } | Analysis::Noise { sweep, .. } => sweep_end(sweep),
+        Analysis::Dc { sweeps } => sweeps.first().and_then(|s| sweep_end(&s.sweep)),
+        _ => None,
+    }
+}
+
+fn sweep_end(s: &tspice_netlist::circuit::Sweep) -> Option<f64> {
+    use tspice_netlist::circuit::Sweep;
+    match s {
+        Sweep::Lin { stop, .. } | Sweep::Dec { stop, .. } | Sweep::Oct { stop, .. } => Some(*stop),
+        Sweep::List(v) => v.last().copied(),
+    }
+}
+
+/// A simulator error as a diagnostic: without the "setup error:" prefix, and
+/// located at the element it names (its netlist line).
+fn sim_error_diagnostic(
+    err: &tspice_sim::SimError,
+    elab: &tspice_netlist::ElabResult,
+    net_text: &str,
+    net_path: &Path,
+) -> Diagnostic {
+    let inner = err.inner();
+    let msg = match inner {
+        tspice_sim::SimError::Setup(m) => m.clone(),
+        e => e.to_string(),
+    };
+    let mut d = Diagnostic::error("simulation", msg.clone());
+    let Some(c) = elab.circuits.first() else {
+        return d;
+    };
+    let named = |cand: &str| -> Option<String> {
+        let low = cand
+            .trim_matches(|ch: char| !ch.is_alphanumeric() && ch != ':' && ch != '_')
+            .to_ascii_lowercase();
+        if low.is_empty() {
+            return None;
+        }
+        c.elements.iter().find(|e| e.name == low).map(|e| {
+            c.display_names
+                .get(&e.name)
+                .cloned()
+                .unwrap_or(e.name.clone())
+        })
+    };
+    let element = match inner {
+        tspice_sim::SimError::TimestepTooSmall { culprit, .. } => {
+            culprit.split_whitespace().find_map(named)
+        }
+        _ => msg
+            .split_once(": ")
+            .and_then(|(head, _)| named(head))
+            .or_else(|| {
+                msg.split(|ch: char| ch.is_whitespace() || ch == '(' || ch == ')' || ch == ',')
+                    .find_map(named)
+            }),
+    };
+    if let Some(el) = element {
+        let top = el.split(':').next().unwrap_or(&el).to_string();
+        if let Some((line, text)) = definition_line(net_text, &top) {
+            d.file = Some(net_path.display().to_string());
+            d.line = Some(line);
+            d.col = Some(1);
+            d.source = Some(text);
+        }
+        d.element = Some(el);
+    }
+    d
+}
+
+/// 1-based line (and text) where top-level element `name` is defined.
+pub fn definition_line(net_text: &str, name: &str) -> Option<(usize, String)> {
+    let mut depth = 0usize;
+    for (i, l) in net_text.lines().enumerate() {
+        let first = l.split_whitespace().next().unwrap_or("");
+        let low = first.to_ascii_lowercase();
+        match low.as_str() {
+            ".subckt" | ".macro" => depth += 1,
+            ".ends" | ".eom" => depth = depth.saturating_sub(1),
+            _ if depth == 0 && i > 0 && first.eq_ignore_ascii_case(name) => {
+                return Some((i + 1, l.to_string()));
+            }
+            _ => {}
+        }
+    }
+    None
 }
 
 fn write_log(base: &Path, opts: &RunOptions, log: &str, summary: &mut RunSummary) {
@@ -1071,7 +1479,7 @@ mod tests {
                     s.fetch_max(n, Ordering::Relaxed);
                 }
             })),
-            cancel: None,
+            ..Default::default()
         };
         let out = run(&p, Some(text), &cfg, &lib, &RunOptions::default(), &ctl);
         assert!(out.summary.ok(), "{:?}", out.summary);
