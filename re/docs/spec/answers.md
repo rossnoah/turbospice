@@ -320,6 +320,11 @@ with Vto=−.7 γ=.4 φ=.65 has vfb = +0.2725 in n-normalized voltages), K1 = mo
 - The 16-element capacitance matrix matches to 1e-9 for NMOS/PMOS, levels 1–3.
 - Transient step control uses the gate and drain charges (and the junction charges), not the
   bulk charge: the accepted time points of `charge_tran` match LTspice exactly.
+- **Noise (levels 1-3):** `nlev` defaults to 2: flicker Kf·gm²/(f^Af·Cox'·W·Leff); nlev 0/1:
+  SPICE2 Kf·Id^Af/(f·Cox'·Leff²); nlev 3: channel noise 8kT/3·β·Vgst·(1+a+a²)/(1+a)·Gdsnoi
+  (a = 1 − Vds/Vgst in the linear region) for levels 1 and 2, and no channel noise at all for
+  level 3. With `m=2` the densities are those of two parallel devices
+  (`conformance/circuits/mos/noise_nlev{0,3}`).
 - Level 6 uses Meyer capacitances in transient (C/Cox = 1, 2/3, … as SPICE3) but has **no
   small-signal model at all**: every AC terminal current is 0.
 

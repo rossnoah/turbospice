@@ -80,6 +80,9 @@ struct MModel {
     tnom: f64,
     kf: f64,
     af: f64,
+    /// Noise model selector `nlev` (default 2) and `gdsnoi`.
+    nlev: f64,
+    gdsnoi: f64,
     uo: f64,
     /// Body coefficient of the charge model (levels 1-3).
     k1: f64,
@@ -256,6 +259,8 @@ impl MModel {
             tnom,
             kf: mp(m, "kf", 0.0),
             af: mp(m, "af", 1.0),
+            nlev: mp(m, "nlev", 2.0),
+            gdsnoi: mp(m, "gdsnoi", 1.0),
             uo,
             k1: mp(m, "k1", 0.25),
             nsub: if nsub_used { nsub } else { 0.0 },
@@ -318,6 +323,10 @@ struct Op {
     ibs: f64,
     /// Polarity-normalized turn-on voltage of the last evaluation.
     von: f64,
+    /// Channel current and (vgs, vds) in the normal-mode frame (noise).
+    ich: f64,
+    nvgs: f64,
+    nvds: f64,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -648,6 +657,20 @@ pub struct MosGroup {
     devs: Vec<Mos>,
 }
 
+/// HSPICE NLEV=3 channel-noise density.
+fn nlev3(c: &NoiseCtx, beta: f64, o: &Op, gdsnoi: f64) -> f64 {
+    let vgst = o.nvgs - o.von;
+    if vgst <= 0.0 {
+        return 0.0;
+    }
+    let a = if o.nvds < vgst {
+        1.0 - o.nvds / vgst
+    } else {
+        0.0
+    };
+    8.0 / 3.0 * c.kt() * beta * vgst * (1.0 + a + a * a) / (1.0 + a) * gdsnoi
+}
+
 /// Monolithic MOSFET levels that [`MosGroup`] simulates.
 pub fn supports_level(level: f64) -> bool {
     [1.0, 2.0, 3.0, 6.0].contains(&level)
@@ -958,6 +981,8 @@ impl DeviceGroup for MosGroup {
             } else {
                 d.channel(vgs, vds, vbs)
             };
+            let (nvgs, nvds) = if rev { (vgd, -vds) } else { (vgs, vds) };
+            let ich = co.cdrain;
             let ChanOut {
                 cdrain,
                 gm,
@@ -1174,6 +1199,9 @@ impl DeviceGroup for MosGroup {
                 ib: pol * (cbs + cbd - gmin_b + ib_c),
                 ibs: pol * (cbs - gmin * vbs),
                 von,
+                ich,
+                nvgs,
+                nvds,
             };
             let ceqbs = pol * (cbs - gbs * vbs);
             let ceqbd = pol * (cbd - gbd * vbd);
@@ -1258,12 +1286,29 @@ impl DeviceGroup for MosGroup {
                     0.0
                 },
             );
-            push("sid", d.di, d.si, 8.0 / 3.0 * c.kt() * o.gm.abs());
-            let coxa = d.m.cox_a;
-            let fl = if coxa > 0.0 && d.leff > 0.0 && c.freq > 0.0 && d.m.kf != 0.0 {
-                d.m.kf * o.gm * o.gm * d.mult / (coxa * d.weff * d.leff * c.freq.powf(d.m.af))
+            // channel noise: 8kT*gm/3, or with nlev=3 the HSPICE form
+            // 8kT/3*beta*Vgst*(1+a+a^2)/(1+a)*gdsnoi, a = 1 - Vds/Vgst in the
+            // linear region (LTspice's level 3 has none then; oracle)
+            let sid = if d.m.nlev == 3.0 {
+                match &d.chan {
+                    Chan::L1 { beta } => nlev3(c, *beta, o, d.m.gdsnoi),
+                    Chan::L2(p) => nlev3(c, p.beta, o, d.m.gdsnoi),
+                    Chan::L3(_) => 0.0,
+                    Chan::L6(_) => 8.0 / 3.0 * c.kt() * o.gm.abs(),
+                }
             } else {
+                8.0 / 3.0 * c.kt() * o.gm.abs()
+            };
+            push("sid", d.di, d.si, sid);
+            let coxa = d.m.cox_a;
+            let fl = if coxa <= 0.0 || d.leff <= 0.0 || c.freq <= 0.0 || d.m.kf == 0.0 {
                 0.0
+            } else if d.m.nlev < 2.0 {
+                // SPICE2: kf*Id^af/(f*Cox'*Leff^2) (oracle)
+                d.mult * d.m.kf * (o.ich.abs() / d.mult).powf(d.m.af)
+                    / (c.freq * coxa * d.leff * d.leff)
+            } else {
+                d.m.kf * o.gm * o.gm / (d.mult * coxa * d.weff * d.leff * c.freq.powf(d.m.af))
             };
             push("fid", d.di, d.si, fl);
         }
