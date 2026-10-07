@@ -11,3 +11,8 @@ re/docs/assistant-ref/
 # Local research notes (never tracked)
 re/notes/
 __pycache__/
+target/
+node_modules/
+app/dist/
+app/src-tauri/target/
+conformance/work/

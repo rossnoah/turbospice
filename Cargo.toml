@@ -1,0 +1,39 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/rossnoah/turbo-spice"
+rust-version = "1.90"
+
+[workspace.dependencies]
+tspice-units = { path = "crates/tspice-units" }
+tspice-expr = { path = "crates/tspice-expr" }
+tspice-netlist = { path = "crates/tspice-netlist" }
+tspice-schematic = { path = "crates/tspice-schematic" }
+tspice-sparse = { path = "crates/tspice-sparse" }
+tspice-sim = { path = "crates/tspice-sim" }
+tspice-wave = { path = "crates/tspice-wave" }
+tspice-session = { path = "crates/tspice-session" }
+tspice-mcp = { path = "crates/tspice-mcp" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+num-complex = "0.4"
+clap = { version = "4", features = ["derive"] }
+schemars = "1"
+rayon = "1"
+encoding_rs = "0.8"
+tokio = { version = "1", features = ["full"] }
+
+[profile.release]
+debug = 1
+lto = "thin"
+codegen-units = 4
+
+[profile.dev.package."*"]
+opt-level = 2

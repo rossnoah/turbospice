@@ -1,0 +1,258 @@
+//! The elaborated ("flat") circuit: the contract between the netlist front end
+//! (`tspice-netlist`) and the simulator (`tspice-sim`).
+//!
+//! Elaboration resolves `.include`/`.lib`, flattens subcircuits (hierarchical
+//! names joined with `:` like LTspice, e.g. `x1:r3`, node `x1:n001`), binds
+//! `.param`s for one point of the run plan, and evaluates every numeric
+//! parameter that does not depend on circuit state. Only behavioral
+//! expressions (B-sources, `value={...}` on E/G, etc.) remain symbolic.
+
+use std::collections::BTreeMap;
+
+use tspice_expr::Expr;
+
+/// Node index. `0` is always ground (`0`/`GND`).
+pub type NodeId = u32;
+pub const GROUND: NodeId = 0;
+
+#[derive(Debug, Clone, Default)]
+pub struct FlatCircuit {
+    pub title: String,
+    /// Node names indexed by `NodeId` (`nodes[0] == "0"`).
+    pub nodes: Vec<String>,
+    pub elements: Vec<Element>,
+    /// Model cards by lower-case name.
+    pub models: BTreeMap<String, Model>,
+    pub analyses: Vec<Analysis>,
+    pub options: Options,
+    /// `.ic V(n)=v` / `I(L)=i` (already evaluated).
+    pub ics: Vec<InitialCondition>,
+    pub nodesets: Vec<(NodeId, f64)>,
+    /// `.save` patterns; empty = save everything (subject to options).
+    pub saves: Vec<String>,
+    /// `.meas` statements, kept as source text + parsed form for `tspice-wave`.
+    pub measures: Vec<MeasureSpec>,
+    /// `.four` requests.
+    pub fourier: Vec<FourierSpec>,
+    /// Temperature for this run (deg C), from `.temp`/`.step temp`/`.options temp`.
+    pub temp: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct Element {
+    /// Full hierarchical lower-case instance name, e.g. `r1`, `x1:q3`.
+    pub name: String,
+    pub kind: ElementKind,
+    /// Terminal nodes in SPICE order for the element type.
+    pub nodes: Vec<NodeId>,
+    /// Model name (lower-case) for D/Q/J/M/S/W/Z/O/U etc.
+    pub model: Option<String>,
+    /// Evaluated numeric instance params (lower-case keys), e.g. `r`, `c`,
+    /// `l`, `rser`, `cpar`, `ic`, `m`, `w`, `l`, `area`, `temp`...
+    pub params: BTreeMap<String, f64>,
+    /// Instance params that must stay symbolic (behavioral expressions).
+    pub exprs: BTreeMap<String, Expr>,
+    /// Flags such as `off`, `uic`, `noiseless`, `load`.
+    pub flags: Vec<String>,
+    /// Independent-source waveform, if any.
+    pub source: Option<SourceSpec>,
+    /// Small-signal AC stimulus for V/I sources (`AC <mag> [phase]`).
+    pub ac: Option<AcSpec>,
+    /// Controlling element for F/H (CCCS/CCVS) and W: element name.
+    pub control: Option<String>,
+    /// Extra free-form tokens we did not interpret (diagnostics/A-devices).
+    pub extra: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ElementKind {
+    Resistor,        // R
+    Capacitor,       // C
+    Inductor,        // L
+    MutualInductance,// K (nodes empty; `coupled` in extra)
+    VoltageSource,   // V
+    CurrentSource,   // I
+    Vcvs,            // E
+    Cccs,            // F
+    Vccs,            // G
+    Ccvs,            // H
+    Behavioral,      // B (BV/BI in params/exprs: "v" or "i")
+    Diode,           // D
+    Bjt,             // Q
+    Jfet,            // J
+    Mosfet,          // M
+    Mesfet,          // Z
+    VSwitch,         // S
+    ISwitch,         // W
+    TLine,           // T
+    Ltra,            // O
+    Urc,             // U
+    Special,         // A (LTspice special functions)
+    Fra,             // @
+    FraProbe,        // &
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum SourceSpec {
+    /// DC value (also used as the DC/OP value of time-varying sources unless overridden).
+    Dc(f64),
+    Pulse { v1: f64, v2: f64, td: f64, tr: f64, tf: f64, ton: f64, tper: f64, ncycles: Option<f64> },
+    Sin { voff: f64, vamp: f64, freq: f64, td: f64, theta: f64, phi: f64, ncycles: Option<f64> },
+    Exp { v1: f64, v2: f64, td1: f64, tau1: f64, td2: f64, tau2: f64 },
+    Sffm { voff: f64, vamp: f64, fcar: f64, mdi: f64, fsig: f64 },
+    /// Time/value pairs (already expanded from files/repeats).
+    Pwl { points: Vec<(f64, f64)> },
+    /// Arbitrary expression of time (LTspice `V=` / value={...}).
+    Expr(Expr),
+}
+
+/// The DC value and AC stimulus are separate from the waveform.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct AcSpec {
+    pub mag: f64,
+    pub phase_deg: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct Model {
+    pub name: String,
+    /// Lower-case model type: `d`, `npn`, `pnp`, `njf`, `pjf`, `nmos`, `pmos`,
+    /// `vdmos`, `sw`, `csw`, `res`, `cap`, `ind`, `ltra`, ...
+    pub kind: String,
+    /// Evaluated params, lower-case keys.
+    pub params: BTreeMap<String, f64>,
+    /// Non-numeric params (e.g. `mfg=`, `type=`).
+    pub text: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Sweep {
+    Lin { start: f64, stop: f64, step: f64 },
+    Dec { start: f64, stop: f64, points: f64 },
+    Oct { start: f64, stop: f64, points: f64 },
+    List(Vec<f64>),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct DcSweep {
+    /// Source name (lower-case) or `temp`.
+    pub source: String,
+    pub sweep: Sweep,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Analysis {
+    Op,
+    Dc { sweeps: Vec<DcSweep> },
+    Tran { tstep: f64, tstop: f64, tstart: f64, tmaxstep: Option<f64>, uic: bool, startup: bool, steady: bool },
+    Ac { sweep: Sweep },
+    Noise { output: (NodeId, NodeId), input_source: String, sweep: Sweep },
+    Tf { output: OutputVar, input_source: String },
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum OutputVar {
+    Voltage(NodeId, NodeId),
+    Current(String),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum InitialCondition {
+    NodeVoltage(NodeId, f64),
+    InductorCurrent(String, f64),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct MeasureSpec {
+    /// Analysis the measure applies to (`tran`, `ac`, `dc`, `noise`, `op`), if given.
+    pub analysis: Option<String>,
+    pub name: String,
+    /// Remainder of the statement after the name, verbatim.
+    pub body: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FourierSpec {
+    pub freq: f64,
+    pub nharmonics: u32,
+    pub nperiods: Option<f64>,
+    pub outputs: Vec<String>,
+}
+
+/// Simulator options. Defaults are LTspice 26 defaults (see re/docs/spec/options.md).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Options {
+    pub abstol: f64,
+    pub reltol: f64,
+    pub vntol: f64,
+    pub chgtol: f64,
+    pub trtol: f64,
+    pub gmin: f64,
+    pub gshunt: f64,
+    pub cshunt: f64,
+    pub gfarad: f64,
+    pub gfloat: f64,
+    pub itl1: u32,
+    pub itl2: u32,
+    pub itl4: u32,
+    pub gminsteps: u32,
+    pub srcsteps: u32,
+    pub ptrantau: f64,
+    pub ptranmax: f64,
+    pub method: IntegrationMethod,
+    pub maxstep: Option<f64>,
+    pub temp: f64,
+    pub tnom: f64,
+    pub numdgt: u32,
+    pub measdgt: u32,
+    pub noopiter: bool,
+    pub thev_induc: bool,
+    pub topologycheck: bool,
+    pub pivrel: f64,
+    pub pivtol: f64,
+    /// Anything else (lower-case key -> raw value text).
+    pub other: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IntegrationMethod {
+    Trap,
+    ModTrap,
+    Gear,
+}
+
+impl Default for Options {
+    fn default() -> Self {
+        Self {
+            abstol: 1e-12,
+            reltol: 1e-3,
+            vntol: 1e-6,
+            chgtol: 10e-15,
+            trtol: 2.0,
+            gmin: 1e-12,
+            gshunt: 0.0,
+            cshunt: 0.0,
+            gfarad: 1e-12,
+            gfloat: 1e-12,
+            itl1: 100,
+            itl2: 50,
+            itl4: 10,
+            gminsteps: 25,
+            srcsteps: 25,
+            ptrantau: 0.1,
+            ptranmax: 0.0,
+            method: IntegrationMethod::Trap,
+            maxstep: None,
+            temp: 27.0,
+            tnom: 27.0,
+            numdgt: 6,
+            measdgt: 6,
+            noopiter: false,
+            thev_induc: false,
+            topologycheck: true,
+            pivrel: 1e-3,
+            pivtol: 1e-13,
+            other: BTreeMap::new(),
+        }
+    }
+}
