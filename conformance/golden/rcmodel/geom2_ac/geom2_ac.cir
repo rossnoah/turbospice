@@ -1,0 +1,18 @@
+* .model R narrow vs dlr/dw, R multiplier with Rsh, CAP instance temp and m
+* tspice: tier=tolerance
+V1 a 0 1 AC 1
+R1 a 0 RA l=10u w=2u
+R2 a 0 RB l=10u w=2u
+R3 a 0 RC l=10u w=2u
+R4 a 0 RE l=10u w=2u m=2
+C1 a 0 CT 1n temp=50
+C2 a 0 CT 1n m=3
+.model RA R(rsh=100 narrow=0.5u dlr=1u)
+.model RB R(rsh=100 narrow=0.5u dw=0.25u)
+.model RC R(rsh=100 R=2)
+.model RE R(rsh=100 tc1=1e-2)
+.model CT CAP(tc1=1e-2 tc2=1e-4)
+.ac lin 3 1e5 1e6
+.step temp list 27 77
+.options numdgt=16 plotwinsize=0
+.end

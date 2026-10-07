@@ -1,0 +1,22 @@
+* .model R/RES: R/scale multiplier, model tc1/tc2/tce times instance tempcos, model tnom
+* tspice: tier=tolerance
+V1 a 0 1
+R1 a 0 RM 1k
+R2 a 0 RM 1k
+R3 a 0 RT 1k
+R4 a 0 RT 1k temp=50
+R5 a 0 RN 1k
+R6 a 0 RE 1k
+R7 a 0 RT 1k tc1=1e-2
+R8 a 0 RM2 1k
+R9 a 0 RT2 1k m=2
+.model RM RES(R=2)
+.model RT R(R=1 tc1=3e-3 tc2=1e-5)
+.model RN R(R=1 tc1=3e-3 tnom=50)
+.model RE R(tce=0.5)
+.model RM2 RES(scale=3)
+.model RT2 R(tc1=1e-3 tc2=2e-5 R=1.5)
+.op
+.step temp list 27 77
+.options numdgt=16 plotwinsize=0
+.end

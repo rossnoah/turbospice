@@ -21,8 +21,8 @@ use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::jfet::JfetGroup;
-use crate::devices::mesfet::MesfetGroup;
 use crate::devices::laplace::LaplaceGroup;
+use crate::devices::mesfet::MesfetGroup;
 use crate::devices::mos1::Mos1Group;
 use crate::devices::nonlinear_lc::{NlCapGroup, NlIndGroup};
 use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
@@ -168,7 +168,9 @@ impl Engine {
             let res: HashMap<String, (String, String, f64)> = ckt
                 .elements
                 .iter()
-                .filter(|e| e.kind == ElementKind::Resistor && e.nodes.len() >= 2)
+                .filter(|e| {
+                    e.kind == ElementKind::Resistor && e.nodes.len() >= 2 && e.model.is_none()
+                })
                 .filter_map(|e| {
                     let r = ["r", "value", "resistance"]
                         .iter()
@@ -262,7 +264,7 @@ impl Engine {
                         e2.exprs.insert("r".into(), x.clone());
                         beh.add(&e2)?;
                     } else {
-                        res.add(e, &p)?
+                        res.add(e, model_of(e), &p)?
                     }
                 }
                 ElementKind::Capacitor => {
@@ -271,7 +273,7 @@ impl Engine {
                         nlc.add(e)?
                     } else {
                         cap_of_elem.insert(ei, cap.len());
-                        cap.add(e, &p)?
+                        cap.add(e, model_of(e), &p)?
                     }
                 }
                 ElementKind::Inductor => {

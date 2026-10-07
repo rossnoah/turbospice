@@ -274,3 +274,18 @@ Ad-hoc oracle run (agent-feedback work, 2026-10-07). `t.cir`: `V1 a 0 1`, `R1 a 
 | `.meas` inside an included file | Honoured; it is printed first (in netlist expansion order). |
 
 turbo-spice also adds a `note` diagnostic ("N statements after .end ignored"), which LTspice doesn't print.
+
+## Resistor and capacitor `.model` cards (models.md §11.2, oracle-answers OQ-M6)
+
+Oracle runs (2026-10-07); the circuits are `conformance/circuits/rcmodel/*.cir`, two temperatures (27, 77 °C) each.
+
+| Question | Answer |
+|---|---|
+| Instance syntax | The model name comes before the value: `R1 a 0 RM 1k`. `R1 a 0 1k RM` is `Unknown parameter`. |
+| Model `R` (alias `scale`) | Multiplies the instance value (`RES(R=2)`: 1k → 2k). Ignored for a geometric (Rsh) resistor. |
+| Geometric resistor | Without an instance value, `R = Rsh·Leff/Weff`. `l`/`w` come from the instance, else the model `defl`/`defw` (defw defaults to 10 µm). `Leff = l − 2·dlr` if `dlr` is given, else `l − narrow`; `Weff = w − 2·dw` if `dw` is given, else `w − narrow`. An instance value wins over Rsh. |
+| Model tempcos | Factor `(1 + tc1·dt + tc2·dt²)·1.01^(tce·dt)` (tce in %/°C). Model `tc=` is ignored with the warning "Ignoring RES parameter TC". |
+| Instance tempcos with a model | The instance factor `(1 + Σ tcN·dtᴺ)·1.01^(tce·dt)` (any length `tc=` list) **multiplies** the model factor. Both use `dt = T − model tnom` (global tnom without one); instance `temp=` fixes T. |
+| `m=` | Divides the resistance (parallel copies). |
+| Capacitor model (`CAP` or `C`) | `C` and `scale` both multiply the instance value. Geometric: `C = cj·Leff·Weff + cjsw·2·(Leff + Weff)` with the same `narrow` rule. `tc1`/`tc2` relative to the model `tnom`; instance `temp=` honoured. Instance `tc1=` on a capacitor is `Unknown parameter`. |
+| Model `short` | Not a parameter ("Ignoring unknown model parameter"). |

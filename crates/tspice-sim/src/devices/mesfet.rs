@@ -162,14 +162,7 @@ impl Mesfet {
         } else {
             -(ich.d[UGS] + ich.d[UGD])
         };
-        (
-            i,
-            [qgs, qgd],
-            Op {
-                gm,
-                ich: ich.v,
-            },
-        )
+        (i, [qgs, qgd], Op { gm, ich: ich.v })
     }
 
     fn ext<T: Copy + std::ops::AddAssign + Default>(&self, v: &[T], t: usize) -> T {
@@ -316,7 +309,10 @@ impl DeviceGroup for MesfetGroup {
                 [u[UGS], u[UGD], 0.0, 0.0]
             };
             let (i, q, op) = d.eval(&u, gmin, prev);
-            let pz = |x: D| Dual { v: pol * x.v, d: x.d };
+            let pz = |x: D| Dual {
+                v: pol * x.v,
+                d: x.d,
+            };
             let i: Vec<D> = i.iter().map(|&x| pz(x)).collect();
             let q: Vec<D> = q.iter().map(|&x| pz(x)).collect();
             let up: [f64; NC] = std::array::from_fn(|k| pol * u[k]);

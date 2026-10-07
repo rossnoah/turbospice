@@ -3,10 +3,10 @@
 use std::collections::HashMap;
 
 use num_complex::Complex64;
-use tspice_netlist::circuit::{Element, ElementKind};
+use tspice_netlist::circuit::{Element, ElementKind, Model};
 use tspice_wave::dataset::VarKind;
 
-use super::{DeviceGroup, param};
+use super::{DeviceGroup, mgiven, mp, param};
 use crate::SimError;
 use crate::ctx::{
     AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams, States,
@@ -21,8 +21,14 @@ struct Resistor {
     a: usize,
     b: usize,
     r0: f64,
-    tc1: f64,
-    tc2: f64,
+    /// Instance polynomial tempcos (`tc=tc1,tc2,...` or `tc1=`/`tc2=`).
+    tc: Vec<f64>,
+    /// Instance exponential tempco (%/°C).
+    tce: f64,
+    /// Model tempcos `tc1`, `tc2`, `tce` (multiply the instance factor).
+    mtc: [f64; 3],
+    /// Reference temperature of the tempcos (model `tnom`, else global).
+    tnom: Option<f64>,
     temp: Option<f64>,
     m: f64,
     g: f64,
@@ -35,17 +41,88 @@ pub struct ResistorGroup {
     devs: Vec<Resistor>,
 }
 
+/// Instance tempco list: `tc1`, `tc2`, ... as stored by the front end.
+fn instance_tcs(e: &Element) -> Vec<f64> {
+    let mut tc = Vec::new();
+    for i in 1.. {
+        match e.params.get(&format!("tc{i}")) {
+            Some(v) => tc.push(*v),
+            None if i == 1 => match e.params.get("tc") {
+                Some(v) => tc.push(*v),
+                None => break,
+            },
+            None => break,
+        }
+    }
+    tc
+}
+
+/// Polynomial tempco factor `1 + tc1 dt + tc2 dt^2 + ...`.
+fn poly_tc(tc: &[f64], dt: f64) -> f64 {
+    let mut f = 1.0;
+    let mut p = 1.0;
+    for c in tc {
+        p *= dt;
+        f += c * p;
+    }
+    f
+}
+
+/// Effective drawn length and width of a geometric R/C model: `dlr`/`dw`
+/// shrink each side (2x), otherwise `narrow` is taken off once (oracle).
+fn effective_lw(m: &Model, l: f64, w: f64) -> (f64, f64) {
+    let narrow = mp(Some(m), "narrow", 0.0);
+    let le = if mgiven(Some(m), "dlr") {
+        l - 2.0 * mp(Some(m), "dlr", 0.0)
+    } else {
+        l - narrow
+    };
+    let we = if mgiven(Some(m), "dw") {
+        w - 2.0 * mp(Some(m), "dw", 0.0)
+    } else {
+        w - narrow
+    };
+    (le, we)
+}
+
 impl ResistorGroup {
-    pub fn add(&mut self, e: &Element, p: &SimParams) -> Result<(), SimError> {
-        let r0 = param(e, &["r", "value", "resistance"])
-            .ok_or_else(|| SimError::Setup(format!("{}: missing resistance", e.name)))?;
+    /// Add a resistor. With a `.model R`/`RES` card (oracle):
+    /// - an instance value is multiplied by the model `R` (alias `scale`);
+    /// - without a value, `R = Rsh * Leff / Weff` from the instance `l`/`w`
+    ///   (or the model `defl`/`defw`, default width 10 µm);
+    /// - the model tempco factor `(1 + tc1 dt + tc2 dt^2) * 1.01^(tce dt)`
+    ///   multiplies the instance one, both relative to the model `tnom`.
+    pub fn add(
+        &mut self,
+        e: &Element,
+        model: Option<&Model>,
+        p: &SimParams,
+    ) -> Result<(), SimError> {
+        let inst = param(e, &["r", "value", "resistance"]);
+        let r0 = match (inst, model) {
+            (Some(r), Some(m)) => r * mp(Some(m), "r", 1.0),
+            (Some(r), None) => r,
+            (None, Some(m)) if mp(Some(m), "rsh", 0.0) != 0.0 => {
+                let l = param(e, &["l"]).unwrap_or(mp(Some(m), "defl", 0.0));
+                let w = param(e, &["w"]).unwrap_or(mp(Some(m), "defw", 1e-5));
+                let (le, we) = effective_lw(m, l, w);
+                mp(Some(m), "rsh", 0.0) * le / we
+            }
+            _ => return Err(SimError::Setup(format!("{}: missing resistance", e.name))),
+        };
         let mut d = Resistor {
             name: e.name.clone(),
             a: e.nodes[0] as usize,
             b: e.nodes[1] as usize,
             r0,
-            tc1: param(e, &["tc1", "tc"]).unwrap_or(0.0),
-            tc2: param(e, &["tc2"]).unwrap_or(0.0),
+            tc: instance_tcs(e),
+            tce: param(e, &["tce"]).unwrap_or(0.0),
+            mtc: [
+                mp(model, "tc1", 0.0),
+                mp(model, "tc2", 0.0),
+                mp(model, "tce", 0.0),
+            ],
+            tnom: model.and_then(|m| mgiven(Some(m), "tnom").then(|| mp(Some(m), "tnom", 27.0))),
             temp: param(e, &["temp"]),
             m: param(e, &["m"]).unwrap_or(1.0),
             g: 0.0,
@@ -61,8 +138,15 @@ impl ResistorGroup {
 impl Resistor {
     fn update(&mut self, temp: f64, tnom: f64) {
         let t = self.temp.unwrap_or(temp);
-        let dt = t - tnom;
-        let r = self.r0 * (1.0 + self.tc1 * dt + self.tc2 * dt * dt);
+        let dt = t - self.tnom.unwrap_or(tnom);
+        let mut f = poly_tc(&self.tc, dt);
+        if self.tce != 0.0 {
+            f *= 1.01f64.powf(self.tce * dt);
+        }
+        if self.mtc != [0.0; 3] {
+            f *= poly_tc(&self.mtc[..2], dt) * 1.01f64.powf(self.mtc[2] * dt);
+        }
+        let r = self.r0 * f;
         let r = if r.abs() < 1e-12 {
             1e-12f64.copysign(r)
         } else {
@@ -148,6 +232,12 @@ struct Capacitor {
     /// Internal node after Rser (== a without Rser).
     ai: usize,
     c: f64,
+    /// Capacitance at the reference temperature (model tempcos).
+    c0: f64,
+    /// Model tempcos `tc1`, `tc2` and their reference temperature.
+    tc: [f64; 2],
+    tnom: Option<f64>,
+    temp: Option<f64>,
     gleak: f64,
     rser: f64,
     gpar: f64,
@@ -168,11 +258,40 @@ pub struct CapacitorGroup {
 }
 
 impl CapacitorGroup {
-    pub fn add(&mut self, e: &Element, p: &SimParams) -> Result<(), SimError> {
-        let c = param(e, &["c", "value", "capacitance"])
-            .ok_or_else(|| SimError::Setup(format!("{}: missing capacitance", e.name)))?;
+    /// Add a capacitor. With a `.model C`/`CAP` card (oracle): an instance
+    /// value is multiplied by the model `C` and `scale`; without one,
+    /// `C = Cj Leff Weff + Cjsw 2 (Leff + Weff)` from the instance `l`/`w`;
+    /// the model `tc1`/`tc2` apply relative to the model `tnom`.
+    pub fn add(
+        &mut self,
+        e: &Element,
+        model: Option<&Model>,
+        p: &SimParams,
+    ) -> Result<(), SimError> {
+        let inst = param(e, &["c", "value", "capacitance"]);
+        let c = match (inst, model) {
+            (Some(c), Some(m)) => c * mp(Some(m), "c", 1.0) * mp(Some(m), "scale", 1.0),
+            (Some(c), None) => c,
+            (None, Some(m)) if mgiven(Some(m), "cj") || mgiven(Some(m), "cjsw") => {
+                let l = param(e, &["l"]).unwrap_or(0.0);
+                let w = param(e, &["w"]).unwrap_or(mp(Some(m), "defw", 1e-5));
+                let (le, we) = effective_lw(m, l, w);
+                mp(Some(m), "cj", 0.0) * le * we + mp(Some(m), "cjsw", 0.0) * 2.0 * (le + we)
+            }
+            _ => return Err(SimError::Setup(format!("{}: missing capacitance", e.name))),
+        };
         let m = param(e, &["m"]).unwrap_or(1.0);
         let c = c * m;
+        let tc = [mp(model, "tc1", 0.0), mp(model, "tc2", 0.0)];
+        let tnom = model.and_then(|m| mgiven(Some(m), "tnom").then(|| mp(Some(m), "tnom", 27.0)));
+        let temp = param(e, &["temp"]);
+        let c0 = c;
+        let c = if tc == [0.0; 2] {
+            c
+        } else {
+            let dt = temp.unwrap_or(p.temp) - tnom.unwrap_or(p.tnom);
+            c0 * poly_tc(&tc, dt)
+        };
         let rpar = param(e, &["rpar"]);
         self.devs.push(Capacitor {
             name: e.name.clone(),
@@ -180,6 +299,10 @@ impl CapacitorGroup {
             b: e.nodes[1] as usize,
             ai: e.nodes[0] as usize,
             c,
+            c0,
+            tc,
+            tnom,
+            temp,
             // Implicit leak C*gfarad (DC/tran only); an explicit Rpar replaces it.
             gleak: if rpar.is_some() {
                 0.0
@@ -218,6 +341,14 @@ impl CapacitorGroup {
 impl DeviceGroup for CapacitorGroup {
     fn kind(&self) -> &'static str {
         "C"
+    }
+    fn set_temp(&mut self, temp: f64, p: &SimParams) {
+        for d in &mut self.devs {
+            if d.tc != [0.0; 2] {
+                let dt = d.temp.unwrap_or(temp) - d.tnom.unwrap_or(p.tnom);
+                d.c = d.c0 * poly_tc(&d.tc, dt);
+            }
+        }
     }
     fn len(&self) -> usize {
         self.devs.len()

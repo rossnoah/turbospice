@@ -252,7 +252,11 @@ impl BjtModel {
             tnom: mp(m, "tnom", p.tnom) + junction::CTOK,
             kf: mp(m, "kf", 0.0),
             af: mp(m, "af", 1.0),
-            par: if m.is_some_and(|m| m.params.keys().any(|k| k.starts_with("p_") && k != "p_renode")) {
+            par: if m.is_some_and(|m| {
+                m.params
+                    .keys()
+                    .any(|k| k.starts_with("p_") && k != "p_renode")
+            }) {
                 Some(Parasitic {
                     is: mp(m, "p_is", 1e-16),
                     bf: mp(m, "p_bf", 100.0),
@@ -444,7 +448,13 @@ impl Bjt {
         } else {
             D::cst(0.0)
         };
-        let inv = |v: f64| if v.is_finite() && v != 0.0 { 1.0 / v } else { 0.0 };
+        let inv = |v: f64| {
+            if v.is_finite() && v != 0.0 {
+                1.0 / v
+            } else {
+                0.0
+            }
+        };
         let (ova, ovb) = (inv(t.vaf), inv(t.var));
         let (oik, oikr) = (
             if t.ikf > 0.0 { inv(t.ikf) } else { 0.0 },
@@ -820,7 +830,10 @@ impl DeviceGroup for BjtGroup {
                     ck.st.s[0][d.st_ex] = q;
                 }
             }
-            let pz = |x: D| Dual { v: pol * x.v, d: x.d };
+            let pz = |x: D| Dual {
+                v: pol * x.v,
+                d: x.d,
+            };
             let i: Vec<D> = ev.i.iter().map(|&x| pz(x)).collect();
             let q: Vec<D> = ev.q.iter().map(|&x| pz(x)).collect();
             let up: [f64; NC] = std::array::from_fn(|k| pol * u[k]);

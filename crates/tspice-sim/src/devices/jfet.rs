@@ -180,7 +180,12 @@ impl Jfet {
             (c, c * self.ionization(vgs, vds), vgs.v - self.t_vto, vds.v)
         } else {
             let c = self.channel(vgd, -vds);
-            (-c, c * self.ionization(vgd, -vds), vgd.v - self.t_vto, -vds.v)
+            (
+                -c,
+                c * self.ionization(vgd, -vds),
+                vgd.v - self.t_vto,
+                -vds.v,
+            )
         };
         let gdpr = if self.m.rd > 0.0 {
             self.area / self.m.rd
@@ -380,7 +385,10 @@ impl DeviceGroup for JfetGroup {
                 }
             }
             let (i, q, op) = d.eval(&u, gmin);
-            let pz = |x: D| Dual { v: pol * x.v, d: x.d };
+            let pz = |x: D| Dual {
+                v: pol * x.v,
+                d: x.d,
+            };
             let i: Vec<D> = i.iter().map(|&x| pz(x)).collect();
             let q: Vec<D> = q.iter().map(|&x| pz(x)).collect();
             let up: [f64; NC] = std::array::from_fn(|k| pol * u[k]);
@@ -494,12 +502,7 @@ mod tests {
 
     #[test]
     fn saturation_current_and_ionization() {
-        let d = dev(&[
-            ("vto", -2.0),
-            ("beta", 1e-3),
-            ("alpha", 1e-3),
-            ("vk", 10.0),
-        ]);
+        let d = dev(&[("vto", -2.0), ("beta", 1e-3), ("alpha", 1e-3), ("vk", 10.0)]);
         // vgs = -0.5, vds = 10
         let u = [-0.5, -10.5, 0.0, 0.0];
         let (i, _, _) = d.eval(&u, 0.0);

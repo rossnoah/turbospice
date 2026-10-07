@@ -1,0 +1,24 @@
+* .model R geometry (dlr/dw/defw) and .model CAP/C multipliers and tempcos
+* tspice: tier=tolerance
+V1 a 0 1 AC 1
+R1 a 0 RD l=10u w=2u
+R2 a 0 RD2 l=10u w=2u
+R3 a 0 RD3 l=10u w=2u
+R4 a 0 RD4 l=10u
+R5 a 0 1k tce=0.5 tc1=1e-2
+R6 a 0 RS l=10u w=2u
+C1 a 0 CM 1n
+C2 a 0 CT 1n
+C4 a 0 CX 1n
+.model RD R(rsh=100 dlr=1u)
+.model RD2 R(rsh=100 dw=0.5u)
+.model RD3 R(rsh=100 narrow=0.5u dlr=1u dw=0.25u)
+.model RD4 R(rsh=100)
+.model RS R(rsh=100 scale=2 R=1.5)
+.model CM CAP(C=2)
+.model CT CAP(tc1=1e-2 tc2=1e-4)
+.model CX C(scale=3)
+.ac lin 3 1e5 1e6
+.step temp list 27 77
+.options numdgt=16 plotwinsize=0
+.end

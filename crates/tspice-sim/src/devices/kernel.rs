@@ -208,7 +208,8 @@ impl<const N: usize> Kernel<N> {
                 self.c[k * nt + b] -= cq[k][m];
             }
         }
-        self.idc.copy_from_slice(&i.iter().map(|x| x.v).collect::<Vec<_>>());
+        self.idc
+            .copy_from_slice(&i.iter().map(|x| x.v).collect::<Vec<_>>());
         self.itot = itot;
         conv
     }
