@@ -1,0 +1,86 @@
+* Benchmark: 25-stage CMOS ring oscillator (50 MOSFETs)
+VDD vdd 0 3.3
+MP0 s1 s0 vdd vdd pch L=1u W=4u
+MN0 s1 s0 0 0 nch L=1u W=2u
+C0 s1 0 20f
+MP1 s2 s1 vdd vdd pch L=1u W=4u
+MN1 s2 s1 0 0 nch L=1u W=2u
+C1 s2 0 20f
+MP2 s3 s2 vdd vdd pch L=1u W=4u
+MN2 s3 s2 0 0 nch L=1u W=2u
+C2 s3 0 20f
+MP3 s4 s3 vdd vdd pch L=1u W=4u
+MN3 s4 s3 0 0 nch L=1u W=2u
+C3 s4 0 20f
+MP4 s5 s4 vdd vdd pch L=1u W=4u
+MN4 s5 s4 0 0 nch L=1u W=2u
+C4 s5 0 20f
+MP5 s6 s5 vdd vdd pch L=1u W=4u
+MN5 s6 s5 0 0 nch L=1u W=2u
+C5 s6 0 20f
+MP6 s7 s6 vdd vdd pch L=1u W=4u
+MN6 s7 s6 0 0 nch L=1u W=2u
+C6 s7 0 20f
+MP7 s8 s7 vdd vdd pch L=1u W=4u
+MN7 s8 s7 0 0 nch L=1u W=2u
+C7 s8 0 20f
+MP8 s9 s8 vdd vdd pch L=1u W=4u
+MN8 s9 s8 0 0 nch L=1u W=2u
+C8 s9 0 20f
+MP9 s10 s9 vdd vdd pch L=1u W=4u
+MN9 s10 s9 0 0 nch L=1u W=2u
+C9 s10 0 20f
+MP10 s11 s10 vdd vdd pch L=1u W=4u
+MN10 s11 s10 0 0 nch L=1u W=2u
+C10 s11 0 20f
+MP11 s12 s11 vdd vdd pch L=1u W=4u
+MN11 s12 s11 0 0 nch L=1u W=2u
+C11 s12 0 20f
+MP12 s13 s12 vdd vdd pch L=1u W=4u
+MN12 s13 s12 0 0 nch L=1u W=2u
+C12 s13 0 20f
+MP13 s14 s13 vdd vdd pch L=1u W=4u
+MN13 s14 s13 0 0 nch L=1u W=2u
+C13 s14 0 20f
+MP14 s15 s14 vdd vdd pch L=1u W=4u
+MN14 s15 s14 0 0 nch L=1u W=2u
+C14 s15 0 20f
+MP15 s16 s15 vdd vdd pch L=1u W=4u
+MN15 s16 s15 0 0 nch L=1u W=2u
+C15 s16 0 20f
+MP16 s17 s16 vdd vdd pch L=1u W=4u
+MN16 s17 s16 0 0 nch L=1u W=2u
+C16 s17 0 20f
+MP17 s18 s17 vdd vdd pch L=1u W=4u
+MN17 s18 s17 0 0 nch L=1u W=2u
+C17 s18 0 20f
+MP18 s19 s18 vdd vdd pch L=1u W=4u
+MN18 s19 s18 0 0 nch L=1u W=2u
+C18 s19 0 20f
+MP19 s20 s19 vdd vdd pch L=1u W=4u
+MN19 s20 s19 0 0 nch L=1u W=2u
+C19 s20 0 20f
+MP20 s21 s20 vdd vdd pch L=1u W=4u
+MN20 s21 s20 0 0 nch L=1u W=2u
+C20 s21 0 20f
+MP21 s22 s21 vdd vdd pch L=1u W=4u
+MN21 s22 s21 0 0 nch L=1u W=2u
+C21 s22 0 20f
+MP22 s23 s22 vdd vdd pch L=1u W=4u
+MN22 s23 s22 0 0 nch L=1u W=2u
+C22 s23 0 20f
+MP23 s24 s23 vdd vdd pch L=1u W=4u
+MN23 s24 s23 0 0 nch L=1u W=2u
+C23 s24 0 20f
+MP24 s0 s24 vdd vdd pch L=1u W=4u
+MN24 s0 s24 0 0 nch L=1u W=2u
+C24 s0 0 20f
+.model nch NMOS(Level=1 Vto=0.7 Kp=100u Lambda=0.02 Cgso=0.3n Cgdo=0.3n Cbd=5f Cbs=5f Tox=20n)
+.model pch PMOS(Level=1 Vto=-0.7 Kp=40u Lambda=0.03 Cgso=0.3n Cgdo=0.3n Cbd=5f Cbs=5f Tox=20n)
+.ic V(s0)=0 V(s1)=3.3
+.tran 2u
+.options plotwinsize=0
+.meas TRAN tp1 WHEN V(s0)=1.65 RISE=3
+.meas TRAN tp2 WHEN V(s0)=1.65 RISE=6
+.meas TRAN period PARAM (tp2-tp1)/3
+.end

@@ -1,0 +1,17 @@
+* Benchmark: .step of 200 runs (bridge rectifier, swept load)
+V1 a b SINE(0 10 1k)
+D1 a p dd
+D2 b p dd
+D3 0 a dd
+D4 0 b dd
+R0 b 0 1Meg
+C1 p 0 {C}
+R1 p 0 {R}
+.model dd D(Is=1e-14 N=1 Rs=0.1 Cjo=10p Tt=5n)
+.param C=10u
+.step param R 100 2090 10
+.tran 5m
+.options plotwinsize=0
+.meas TRAN vavg AVG V(p) FROM 3m TO 5m
+.meas TRAN vrip PP V(p) FROM 3m TO 5m
+.end

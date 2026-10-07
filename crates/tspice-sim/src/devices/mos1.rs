@@ -408,6 +408,12 @@ impl Mos1Group {
     }
 }
 
+/// `TSPICE_DEBUG_DEV` (read once).
+fn debug_dev() -> bool {
+    static D: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *D.get_or_init(|| std::env::var_os("TSPICE_DEBUG_DEV").is_some())
+}
+
 #[allow(clippy::too_many_arguments)]
 fn stamp<T>(
     mat: &mut [T],
@@ -558,7 +564,7 @@ impl DeviceGroup for Mos1Group {
                     || (ds0 - vds).abs() > 1e-9
                     || (bs0 - vbs).abs() > 1e-9
                 {
-                    if std::env::var_os("TSPICE_DEBUG_DEV").is_some() {
+                    if debug_dev() {
                         eprintln!(
                             "{} lim {lim} vgs {gs0}->{vgs} vds {ds0}->{vds} vbs {bs0}->{vbs}",
                             d.name
@@ -636,7 +642,7 @@ impl DeviceGroup for Mos1Group {
             if check {
                 let tol = ck.p.reltol * cdhat.abs().max(cd_dc.abs()) + ck.p.abstol;
                 if (cdhat - cd_dc).abs() > tol {
-                    if std::env::var_os("TSPICE_DEBUG_DEV").is_some() {
+                    if debug_dev() {
                         eprintln!("{} cdhat {cdhat} cd {cd_dc}", d.name);
                     }
                     ck.noncon += 1;

@@ -362,6 +362,9 @@ fn tran(
     // steps after a discontinuity whose LTE history spans the jump
     let mut lte_skip = 0u32;
     let mut xprev = eng.x.clone();
+    let mut xprev2 = eng.x.clone();
+    let mut have_prev2 = false;
+    let predict = std::env::var_os("TSPICE_NO_PREDICT").is_none();
     let mut nsteps = 0u64;
     let mut rejected = 0u64;
     let tstart_bp = if spec.tstart > 0.0 && spec.tstart < tstop {
@@ -430,6 +433,14 @@ fn tran(
         let integ = Integ::new(method, order, hs);
         if spec.startup {
             eng.src_scale = ((t + hstep) / STARTUP_RAMP).min(1.0);
+        }
+        if predict && have_prev2 && order >= 2 {
+            // linear extrapolation of the last two accepted points as the
+            // Newton starting point
+            let r = hstep / hist[0];
+            for ((x, &a), &b) in eng.x.iter_mut().zip(&xprev).zip(&xprev2) {
+                *x = a + (a - b) * r;
+            }
         }
         let ctl = NewtonCtl {
             max_iter: itl4,
@@ -535,7 +546,9 @@ fn tran(
             col.push(Some(t), &vals);
             opts.stream_point(t, &vals, &mut sbuf);
         }
+        std::mem::swap(&mut xprev, &mut xprev2);
         xprev.copy_from_slice(&eng.x);
+        have_prev2 = true;
         hist = [hstep, hist[0], hist[1], hist[2]];
         let mut hnew = if first {
             hstep
@@ -580,6 +593,13 @@ fn tran(
         "Steps".into(),
         format!("{nsteps} accepted, {rejected} rejected"),
     ));
+    meta.push(("Iterations".into(), eng.total_iters.to_string()));
+    if std::env::var_os("TSPICE_STATS").is_some() {
+        eprintln!(
+            "tran stats: {nsteps} steps accepted, {rejected} rejected, {} Newton iterations",
+            eng.total_iters
+        );
+    }
     opts.report(1.0, tstop);
     Ok(dataset(
         ckt,
