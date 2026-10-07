@@ -435,15 +435,25 @@ fn cmd_run(cli: &Cli, a: &RunArgs) -> R {
         let name = a.file.file_name().unwrap_or_default().to_string_lossy();
         match s.status {
             RunStatus::Ok => {
+                let warnings = s
+                    .diagnostics
+                    .iter()
+                    .filter(|d| d.severity == tspice_session::Severity::Warning)
+                    .count();
                 println!(
-                    "{name}: {}, {} step{}, {} points, {} signals, {:.1} ms (simulate {:.1} ms)",
+                    "{name}: {}, {} step{}, {} points, {} signals, {:.1} ms (simulate {:.1} ms){}",
                     s.analysis.as_deref().unwrap_or("?"),
                     s.steps,
                     if s.steps == 1 { "" } else { "s" },
                     s.points,
                     s.variables.saturating_sub(1),
                     s.timing.total_ms,
-                    s.timing.simulate_ms
+                    s.timing.simulate_ms,
+                    match warnings {
+                        0 => String::new(),
+                        1 => ", 1 warning (see above)".into(),
+                        n => format!(", {n} warnings (see above)"),
+                    }
                 );
                 if let Some(m) = &out.meas {
                     let t = m.log_text().replace("\r\n", "\n");
@@ -541,7 +551,7 @@ fn cmd_meas(cli: &Cli, results: &Path, script: Option<&Path>, exprs: &[String]) 
     }
     let joined = vec![stmts.join("\n")];
     let m = r.measure(&joined);
-    let failed = m.values.iter().any(|v| !v.ok) || !m.errors.is_empty();
+    let failed = m.measurements.iter().any(|v| !v.ok) || !m.errors.is_empty();
     if cli.json {
         print_json(&serde_json::to_value(&m).unwrap_or_default());
     } else {

@@ -113,7 +113,24 @@ impl StmtParser {
             i += 1;
             let span = line.full_span();
             match self.parse_line(line) {
-                Parsed::Stmt(StmtKind::End) => break,
+                Parsed::Stmt(StmtKind::End) => {
+                    // LTspice ignores everything after `.end` (in an included
+                    // file, only the rest of that file; oracle, answers.md).
+                    let rest = lines.len() - i;
+                    if rest > 0 {
+                        self.diags.push(Diagnostic {
+                            severity: crate::diag::Severity::Note,
+                            code: DiagCode::Ignored,
+                            message: format!(
+                                "{rest} statement{} after .end ignored",
+                                if rest == 1 { "" } else { "s" }
+                            ),
+                            span: Some(lines[i].full_span()),
+                            notes: Vec::new(),
+                        });
+                    }
+                    break;
+                }
                 Parsed::Stmt(kind) => stack.last_mut().unwrap().stmts.push(Stmt {
                     kind,
                     span,
@@ -1856,7 +1873,11 @@ mod tests {
         let n = parse(
             "t\n.subckt div in out params: top=1k bot={2*top}\nR1 in out {top}\n.subckt inner a\nR9 a 0 1\n.ends\n.ends div\nX1 1 2 div top=3k\n.end\nR99 x y 1\n",
         );
-        assert!(n.diagnostics.is_empty(), "{:?}", n.diagnostics);
+        assert!(
+            n.diagnostics.iter().all(|d| d.code == DiagCode::Ignored),
+            "{:?}",
+            n.diagnostics
+        );
         assert_eq!(n.stmts.len(), 2);
         let StmtKind::Subckt(def) = &n.stmts[0].kind else {
             panic!()
@@ -2074,5 +2095,22 @@ mod tests {
         let r = n.diagnostics[0].render(&n.sources);
         assert!(r.contains("test.cir(2:"), "{r}");
         assert!(r.contains("syntax error in expression"), "{r}");
+    }
+
+    #[test]
+    fn lines_after_end_are_ignored() {
+        let n = parse("t\nR1 a 0 1\n.end\n* comment\n.meas op x FIND V(a)\nR2 a 0 1\n");
+        assert_eq!(n.stmts.len(), 1);
+        assert_eq!(n.diagnostics.len(), 1);
+        let d = &n.diagnostics[0];
+        assert_eq!(d.severity, crate::diag::Severity::Note);
+        assert!(
+            d.message.contains("2 statements after .end"),
+            "{}",
+            d.message
+        );
+        assert!(d.render(&n.sources).contains("test.cir(5:"));
+        // nothing after .end: no note
+        assert!(parse("t\nR1 a 0 1\n.end\n\n* c\n").diagnostics.is_empty());
     }
 }

@@ -20,6 +20,7 @@ use expr::{BuiltinParser, EvalEnv, ExprParser, Value};
 use num_complex::Complex64;
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::rc::Rc;
 
 type C = Complex64;
 
@@ -163,7 +164,7 @@ pub fn measure_netlist(netlist: &str, ds: &Dataset, params: &[(String, f64)]) ->
         }
     }
     let mut kv = Vec::new();
-    for l in parse::join_continuations(netlist) {
+    for l in parse::netlist_lines(netlist) {
         let t = l.trim();
         if t.to_ascii_lowercase().starts_with(".option") {
             for tok in t.split_whitespace().skip(1) {
@@ -174,6 +175,18 @@ pub fn measure_netlist(netlist: &str, ds: &Dataset, params: &[(String, f64)]) ->
         }
     }
     let options = MeasOptions::from_options(kv.iter().map(|(k, v)| (k.as_str(), v.as_str())));
+    measure_statements(statements, syntax_errors, options, ds, params)
+}
+
+/// Evaluate already-parsed statements (e.g. from the elaborated circuit,
+/// which knows about includes and `.end`) on a dataset.
+pub fn measure_statements(
+    statements: Vec<MeasStatement>,
+    syntax_errors: Vec<parse::MeasSyntaxError>,
+    options: MeasOptions,
+    ds: &Dataset,
+    params: &[(String, f64)],
+) -> MeasReport {
     let results = evaluate(&statements, ds, params);
     MeasReport {
         statements,
@@ -196,7 +209,30 @@ struct Evaluator<'a> {
     in_progress: RefCell<Vec<String>>,
     /// Abscissa of the most recent point measurement: where PARAM reads waveform data.
     cursor: RefCell<Option<f64>>,
-    cache: RefCell<HashMap<String, Vec<C>>>,
+    /// Columns by trace name (as written and lower-cased), resolved once per run.
+    cache: RefCell<HashMap<String, Option<Rc<Vec<C>>>>>,
+}
+
+impl Evaluator<'_> {
+    /// A saved trace's samples (shared, not copied).
+    fn column(&self, name: &str) -> Option<Rc<Vec<C>>> {
+        if let Some(v) = self.cache.borrow().get(name) {
+            return v.clone();
+        }
+        let key = name.to_ascii_lowercase();
+        let hit = self.cache.borrow().get(&key).cloned();
+        let col = match hit {
+            Some(v) => v,
+            None => self
+                .ds
+                .var_index(name)
+                .map(|idx| Rc::new(self.run.columns.complex(idx))),
+        };
+        let mut cache = self.cache.borrow_mut();
+        cache.insert(key, col.clone());
+        cache.insert(name.to_string(), col.clone());
+        col
+    }
 }
 
 impl EvalEnv for Evaluator<'_> {
@@ -207,14 +243,7 @@ impl EvalEnv for Evaluator<'_> {
         self.run.columns.is_complex()
     }
     fn trace(&self, name: &str) -> Option<Vec<C>> {
-        let key = name.to_ascii_lowercase();
-        if let Some(v) = self.cache.borrow().get(&key) {
-            return Some(v.clone());
-        }
-        let idx = self.ds.var_index(name)?;
-        let col = self.run.columns.complex(idx);
-        self.cache.borrow_mut().insert(key, col.clone());
-        Some(col)
+        self.column(name).map(|c| c.as_ref().clone())
     }
     fn scalar(&self, name: &str) -> Option<C> {
         if let Some(v) = self.scalars.borrow().get(name) {
@@ -272,27 +301,81 @@ fn is_linear(e: &tspice_expr::Expr) -> bool {
     }
 }
 
+/// Where an abscissa falls on the data axis: the segment `[x[i], x[i+1]]`
+/// (as chosen by [`segment`]) and the clamped fraction along it.
+#[derive(Debug, Clone, Copy)]
+struct Loc {
+    i: usize,
+    t: f64,
+}
+
+/// Points per block when expressions are evaluated off the samples. Keeps the
+/// temporaries in cache and memory bounded on long runs.
+const CHUNK: usize = 4096;
+
+/// Locate each of `xs` on `ax` (the same lookup as [`expr::value_at`]).
+/// `hint` carries the last segment between calls, so sorted queries cost O(1)
+/// each instead of a binary search.
+fn locate(ax: &[f64], xs: &[f64], hint: &mut usize, out: &mut Vec<Loc>) {
+    out.clear();
+    let n = ax.len();
+    if n < 2 {
+        out.extend(xs.iter().map(|_| Loc { i: 0, t: 0.0 }));
+        return;
+    }
+    let asc = ax[n - 1] >= ax[0];
+    // `i` is what `segment()` returns for `xq` iff this holds
+    let fits = |i: usize, xq: f64| {
+        if asc {
+            (i == 0 || ax[i] <= xq) && (i + 2 == n || ax[i + 1] > xq)
+        } else {
+            (i == 0 || ax[i] >= xq) && (i + 2 == n || ax[i + 1] < xq)
+        }
+    };
+    for &xq in xs {
+        let h = (*hint).min(n - 2);
+        let i = if fits(h, xq) {
+            h
+        } else if h + 2 < n && fits(h + 1, xq) {
+            h + 1
+        } else {
+            segment(ax, xq).expect("2 points")
+        };
+        *hint = i;
+        let (x0, x1) = (ax[i], ax[i + 1]);
+        let t = if x1 == x0 {
+            0.0
+        } else {
+            ((xq - x0) / (x1 - x0)).clamp(0.0, 1.0)
+        };
+        out.push(Loc { i, t });
+    }
+}
+
 /// Expression environment at arbitrary abscissas: traces are interpolated
-/// from the run's samples.
+/// from the run's samples, one block of points at a time.
 struct PointEnv<'e, 'a> {
     ev: &'e Evaluator<'a>,
-    xs: Vec<f64>,
+    xs: &'e [f64],
+    locs: &'e [Loc],
 }
 
 impl EvalEnv for PointEnv<'_, '_> {
     fn axis(&self) -> &[f64] {
-        &self.xs
+        self.xs
     }
     fn complex(&self) -> bool {
         self.ev.complex()
     }
     fn trace(&self, name: &str) -> Option<Vec<C>> {
-        let col = self.ev.trace(name)?;
-        let ax = &self.ev.axis;
+        let col = self.ev.column(name)?;
+        if col.len() < 2 || self.ev.axis.len() < 2 {
+            return Some(vec![col[0]; self.xs.len()]);
+        }
         Some(
-            self.xs
+            self.locs
                 .iter()
-                .map(|&x| expr::value_at(ax, &Value::Series(col.clone()), x))
+                .map(|l| col[l.i] + (col[l.i + 1] - col[l.i]) * l.t)
                 .collect(),
         )
     }
@@ -337,11 +420,34 @@ impl Evaluator<'_> {
 
     /// Values at arbitrary abscissas (traces interpolated first).
     fn eval_at(&self, c: &Compiled, xs: &[f64]) -> Result<Vec<C>, String> {
-        let env = PointEnv {
-            ev: self,
-            xs: xs.to_vec(),
-        };
-        Ok(expr::eval(&c.e, &env)?.series(xs.len()))
+        let mut out = Vec::with_capacity(xs.len());
+        self.eval_blocks(c, xs, |v| out.extend_from_slice(v))?;
+        Ok(out)
+    }
+
+    /// Evaluate at `xs` block by block, handing each block's values to `sink`
+    /// in order. Each block is one vectorised evaluation of the expression.
+    fn eval_blocks(
+        &self,
+        c: &Compiled,
+        xs: &[f64],
+        mut sink: impl FnMut(&[C]),
+    ) -> Result<(), String> {
+        let mut hint = 0;
+        let mut locs = Vec::with_capacity(CHUNK.min(xs.len()));
+        for block in xs.chunks(CHUNK) {
+            locate(&self.axis, block, &mut hint, &mut locs);
+            let env = PointEnv {
+                ev: self,
+                xs: block,
+                locs: &locs,
+            };
+            match expr::eval(&c.e, &env)? {
+                Value::Scalar(v) => sink(&vec![v; block.len()]),
+                Value::Series(v) => sink(&v),
+            }
+        }
+        Ok(())
     }
 
     fn value_at(&self, c: &Compiled, x: f64) -> Result<C, String> {
@@ -598,68 +704,79 @@ impl Evaluator<'_> {
         }
         let sub = subdivisions(px.len());
         let m = sub as f64;
-        // values at px, and (for nonlinear expressions) at the midpoints
-        let (py, mids): (Vec<C>, Option<Vec<C>>) = if c.linear {
-            let s = self.series(c)?;
-            (px.iter().map(|&v| expr::value_at(x, &s, v)).collect(), None)
-        } else {
-            let py = self.eval_at(c, &px)?;
-            let mut mx = Vec::with_capacity((px.len().saturating_sub(1)) * sub);
-            for i in 1..px.len() {
-                for k in 0..sub {
-                    mx.push(px[i - 1] + (px[i] - px[i - 1]) * (k as f64 + 0.5) / m);
-                }
-            }
-            let mv = self.eval_at(c, &mx)?;
-            (py, Some(mv))
-        };
         let noise = self.ds.analysis == AnalysisKind::Noise;
         let ac = self.ac();
         let span = hi - lo;
-        // ∫ y and ∫ |y|^2 with the midpoint rule on 100 sub-intervals
-        let (integ, integ_sq) = match &mids {
-            None => {
-                // same midpoint sums, on the linear interpolant
-                let mut s = C::new(0.0, 0.0);
-                let mut q = 0.0;
-                for i in 1..px.len() {
-                    let w = (px[i] - px[i - 1]) / m;
-                    let (p, d) = (py[i - 1], py[i] - py[i - 1]);
-                    for k in 0..sub {
-                        let v = p + d * ((k as f64 + 0.5) / m);
-                        s += v * w;
-                        q += v.norm_sqr() * w;
-                    }
-                }
-                (s, q)
-            }
-            Some(mv) => {
-                let mut s = C::new(0.0, 0.0);
-                let mut q = 0.0;
-                for i in 1..px.len() {
-                    let w = (px[i] - px[i - 1]) / m;
-                    for v in &mv[(i - 1) * sub..i * sub] {
-                        s += v * w;
-                        q += v.norm_sqr() * w;
-                    }
-                }
-                (s, q)
-            }
-        };
         let key = |c: &C| if ac { c.norm() } else { c.re };
-        let all = || py.iter().chain(mids.iter().flatten());
-        let max = || {
-            all()
-                .copied()
-                .max_by(|a, b| key(a).total_cmp(&key(b)))
-                .ok_or("empty range")
+        // running extremes; ties keep the last maximum and the first minimum
+        let mut ext: Option<(C, C)> = None;
+        let mut see = |v: C| match &mut ext {
+            None => ext = Some((v, v)),
+            Some((mx, mn)) => {
+                if key(&v).total_cmp(&key(mx)).is_ge() {
+                    *mx = v;
+                }
+                if key(&v).total_cmp(&key(mn)).is_lt() {
+                    *mn = v;
+                }
+            }
         };
-        let min = || {
-            all()
-                .copied()
-                .min_by(|a, b| key(a).total_cmp(&key(b)))
-                .ok_or("empty range")
+        // ∫ y and ∫ |y|^2 with the midpoint rule on `sub` sub-intervals
+        let mut integ = C::new(0.0, 0.0);
+        let mut integ_sq = 0.0;
+        let py: Vec<C> = if c.linear {
+            // values at px; the midpoint sums run on the linear interpolant and
+            // the extremes of a linear interpolant are at the points
+            let s = self.series(c)?;
+            let py: Vec<C> = px.iter().map(|&v| expr::value_at(x, &s, v)).collect();
+            for i in 1..px.len() {
+                let w = (px[i] - px[i - 1]) / m;
+                let (p, d) = (py[i - 1], py[i] - py[i - 1]);
+                for k in 0..sub {
+                    let v = p + d * ((k as f64 + 0.5) / m);
+                    integ += v * w;
+                    integ_sq += v.norm_sqr() * w;
+                }
+            }
+            py.iter().for_each(|&v| see(v));
+            py
+        } else {
+            // nonlinear: evaluate at the points, then at the midpoints in
+            // blocks of whole intervals (never materialising all of them)
+            let py = self.eval_at(c, &px)?;
+            py.iter().for_each(|&v| see(v));
+            let per = (CHUNK / sub).max(1);
+            let mut mx = Vec::with_capacity(per * sub);
+            let mut i0 = 1;
+            while i0 < px.len() {
+                let i1 = (i0 + per).min(px.len());
+                mx.clear();
+                for i in i0..i1 {
+                    for k in 0..sub {
+                        mx.push(px[i - 1] + (px[i] - px[i - 1]) * (k as f64 + 0.5) / m);
+                    }
+                }
+                let mut i = i0;
+                let mut k = 0;
+                self.eval_blocks(c, &mx, |vals| {
+                    for &v in vals {
+                        let w = (px[i] - px[i - 1]) / m;
+                        integ += v * w;
+                        integ_sq += v.norm_sqr() * w;
+                        see(v);
+                        k += 1;
+                        if k == sub {
+                            k = 0;
+                            i += 1;
+                        }
+                    }
+                })?;
+                i0 = i1;
+            }
+            py
         };
+        let max = || ext.map(|e| e.0).ok_or("empty range");
+        let min = || ext.map(|e| e.1).ok_or("empty range");
         let v = match op {
             RangeOp::Max => max()?,
             RangeOp::Min => min()?,
@@ -773,5 +890,92 @@ mod tests {
         assert_eq!(r[0].value.unwrap().re, 10.0);
         // PARAM V(out) reads at the cursor left by the FIND
         assert_eq!(r[3].value.unwrap().re, 0.5);
+    }
+
+    fn two_sines(n: usize) -> Dataset {
+        let t: Vec<f64> = (0..n).map(|i| i as f64 * 1e-7).collect();
+        let a: Vec<f64> = t.iter().map(|&t| (2e4 * PI * t).sin()).collect();
+        let b: Vec<f64> = t
+            .iter()
+            .map(|&t| 0.5 * (2e4 * PI * t - 0.3).sin())
+            .collect();
+        let var = |name: &str, kind| Variable {
+            name: name.into(),
+            kind,
+        };
+        Dataset {
+            title: "t".into(),
+            analysis: AnalysisKind::Transient,
+            variables: vec![
+                var("time", VarKind::Time),
+                var("V(a)", VarKind::Voltage),
+                var("V(b)", VarKind::Voltage),
+            ],
+            runs: vec![Run {
+                params: vec![],
+                columns: Columns::Real(vec![t, a, b]),
+            }],
+            meta: vec![],
+        }
+    }
+    use std::f64::consts::PI;
+
+    /// Two-signal (nonlinear) expressions used to cost O(n) per point.
+    #[test]
+    fn nonlinear_meas_is_fast_on_long_runs() {
+        let n = 100_000;
+        let ds = two_sines(n);
+        let stmts: Vec<_> = [
+            ".meas tran p AVG V(a)*V(b)",
+            ".meas tran m MAX V(a)*V(b)",
+            ".meas tran r RMS V(a)*V(b) FROM 1m TO 9m",
+            ".meas tran w WHEN V(a)*V(b)=0.2 RISE=3",
+        ]
+        .iter()
+        .map(|l| parse_meas(l).unwrap())
+        .collect();
+        let t0 = std::time::Instant::now();
+        let r = evaluate_run(&stmts, &ds, 0, &[]);
+        let dt = t0.elapsed();
+        // 0.5 cos(0.3) / 2 over whole periods
+        let avg = 0.25 * 0.3f64.cos();
+        assert!((r[0].value.unwrap().re - avg).abs() < 1e-3, "{r:?}");
+        assert!(r[1].value.unwrap().re > 0.36 && r[1].value.unwrap().re <= 0.5);
+        assert!(r[2].success && r[3].success);
+        // was ~60 s; ~25 ms in release. Generous for debug builds.
+        let limit = if cfg!(debug_assertions) { 3.0 } else { 0.1 };
+        assert!(dt.as_secs_f64() < limit, "took {dt:?}");
+    }
+
+    /// The blocked evaluation agrees with point-by-point interpolation,
+    /// including on an axis with a repeated abscissa.
+    #[test]
+    fn blocked_eval_matches_pointwise() {
+        let mut ds = two_sines(3000);
+        if let Columns::Real(c) = &mut ds.runs[0].columns {
+            c[0][1500] = c[0][1499]; // duplicate time point
+        }
+        let r = &ds.runs[0];
+        let ev = Evaluator {
+            ds: &ds,
+            run: r,
+            axis: r.axis(),
+            parser: &BuiltinParser,
+            stmts: vec![],
+            scalars: RefCell::new(HashMap::new()),
+            results: RefCell::new(HashMap::new()),
+            in_progress: RefCell::new(Vec::new()),
+            cursor: RefCell::new(None),
+            cache: RefCell::new(HashMap::new()),
+        };
+        let c = ev.compile("V(a)*V(b)+1").unwrap();
+        let xs: Vec<f64> = (0..20000).map(|i| -1e-6 + i as f64 * 1.6e-8).collect();
+        let got = ev.eval_at(&c, &xs).unwrap();
+        let (a, b) = (ev.trace("V(a)").unwrap(), ev.trace("V(b)").unwrap());
+        for (k, &x) in xs.iter().enumerate() {
+            let va = expr::value_at(&ev.axis, &Value::Series(a.clone()), x);
+            let vb = expr::value_at(&ev.axis, &Value::Series(b.clone()), x);
+            assert_eq!(got[k], va * vb + 1.0, "at {x}");
+        }
     }
 }

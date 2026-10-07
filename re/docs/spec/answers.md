@@ -262,3 +262,15 @@ S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL g
   turn-off (`devices/buck_ideal` DCM onset). tspice-sim restarts with backward Euler after a
   junction turns off/on within one step, which removes trap ringing there; LTspice shows a
   few ringing samples instead.
+
+## `.end` (lexical.md, dot-commands.md §4.8)
+
+Ad-hoc oracle run (agent-feedback work, 2026-10-07). `t.cir`: `V1 a 0 1`, `R1 a 0 1k`, `.include endinc.inc`, `R3 c 0 1k`, `.op`, three `.meas op` lines, `.end`, then `.meas op after FIND V(a)`. `endinc.inc`: `R2 a b 1k`, `Rb b 0 1k`, `V3 c 0 2`, `.meas op inc_before FIND V(c)`, `.end`, `R4 a d 1k`, `Rd d 0 1k`, `.meas op inc_after FIND V(a)`.
+
+| Question | Answer |
+|---|---|
+| Lines after `.end` in the top-level file | Ignored: `after` is not measured. |
+| `.end` inside an included file | Ends that file only. `R4`/`inc_after` don't exist (`.meas … FIND I(R4)` gives "Current not found"), but `R3` and the includer's later `.meas` lines work. |
+| `.meas` inside an included file | Honoured; it is printed first (in netlist expansion order). |
+
+turbo-spice also adds a `note` diagnostic ("N statements after .end ignored"), which LTspice doesn't print.

@@ -129,10 +129,25 @@ impl MeasStatement {
 }
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
-#[error("syntax error in .meas: {msg}: {text}")]
+#[error(".meas syntax error: {msg}")]
 pub struct MeasSyntaxError {
     pub msg: String,
+    /// The statement (trimmed, continuations joined).
     pub text: String,
+    /// Byte offset in `text` of the offending token, when known.
+    pub offset: Option<usize>,
+}
+
+impl MeasSyntaxError {
+    /// Message, statement and a caret under the offending token.
+    pub fn render(&self) -> String {
+        let mut s = format!("{self}\n{}", self.text);
+        if let Some(o) = self.offset {
+            let col = self.text[..o.min(self.text.len())].chars().count();
+            s += &format!("\n{}^", " ".repeat(col));
+        }
+        s
+    }
 }
 
 const KEYWORDS: &[&str] = &[
@@ -217,9 +232,27 @@ pub fn join_continuations(text: &str) -> Vec<String> {
     out
 }
 
-/// Extract and parse every `.meas`/`.measure` line of a netlist.
+/// The logical lines of a netlist up to (not including) its `.end`: LTspice
+/// ignores everything after it.
+pub fn netlist_lines(netlist: &str) -> Vec<String> {
+    let mut lines = join_continuations(netlist);
+    if let Some(p) = lines.iter().position(|l| {
+        let t = l.trim();
+        t.len() >= 4
+            && t[..4].eq_ignore_ascii_case(".end")
+            && t[4..]
+                .chars()
+                .next()
+                .is_none_or(|c| c.is_whitespace() || c == ';')
+    }) {
+        lines.truncate(p);
+    }
+    lines
+}
+
+/// Extract and parse every `.meas`/`.measure` line of a netlist (up to `.end`).
 pub fn parse_netlist_meas(netlist: &str) -> Vec<Result<MeasStatement, MeasSyntaxError>> {
-    join_continuations(netlist)
+    netlist_lines(netlist)
         .into_iter()
         .filter(|l| {
             let t = l.trim_start().to_ascii_lowercase();
@@ -233,11 +266,19 @@ pub fn parse_netlist_meas(netlist: &str) -> Vec<Result<MeasStatement, MeasSyntax
 }
 
 /// Parse one `.meas` statement (continuations already joined).
+///
+/// Besides the statement structure, every expression is parsed, so that
+/// `AVG V(b` is a syntax error (as in LTspice) rather than a failed measurement.
+/// Errors carry the byte offset of the offending text in the trimmed statement.
 pub fn parse_meas(line: &str) -> Result<MeasStatement, MeasSyntaxError> {
-    let source = line.trim().to_string();
-    let err = |m: &str| MeasSyntaxError {
+    let src = line.trim();
+    let source = src.to_string();
+    // byte offset of a subslice of `line` within `src`
+    let off = |sub: &str| (sub.as_ptr() as usize).saturating_sub(src.as_ptr() as usize);
+    let err_at = |m: &str, at: &str| MeasSyntaxError {
         msg: m.to_string(),
         text: source.clone(),
+        offset: Some(off(at).min(source.len())),
     };
     // drop comment
     let body = match line.find(';') {
@@ -247,9 +288,10 @@ pub fn parse_meas(line: &str) -> Result<MeasStatement, MeasSyntaxError> {
     let mut rest = body.trim();
     let first = rest.split_whitespace().next().unwrap_or("");
     if !(first.eq_ignore_ascii_case(".meas") || first.eq_ignore_ascii_case(".measure")) {
-        return Err(err("not a .meas statement"));
+        return Err(err_at("not a .meas statement", rest));
     }
-    rest = rest[first.len()..].trim_start();
+    let after_cmd = &rest[first.len()..];
+    rest = after_cmd.trim_start();
     // optional analysis
     let tok = rest.split_whitespace().next().unwrap_or("");
     let analysis = match tok.to_ascii_uppercase().as_str() {
@@ -267,32 +309,69 @@ pub fn parse_meas(line: &str) -> Result<MeasStatement, MeasSyntaxError> {
     let name_tok = rest
         .split_whitespace()
         .next()
-        .ok_or_else(|| err("missing name"))?;
+        .ok_or_else(|| err_at("missing measurement name", &after_cmd[after_cmd.len()..]))?;
     let name = name_tok.to_lowercase();
-    rest = rest[name_tok.len()..].trim_start();
+    let after_name = &rest[name_tok.len()..];
+    rest = after_name.trim_start();
 
     let kws = keywords(rest);
     if kws.is_empty() || kws[0].1 != 0 {
-        return Err(err("expected a measurement keyword"));
+        let word = rest.split_whitespace().next().unwrap_or("");
+        let msg = if word.is_empty() {
+            format!("missing measurement after the name; expected {MEAS_KINDS}")
+        } else {
+            let w = word.split(['=', '(']).next().unwrap_or(word);
+            match suggest(w) {
+                Some(s) => format!("unknown measurement `{w}` (did you mean {s}?)"),
+                None => format!("unknown measurement `{w}`; expected {MEAS_KINDS}"),
+            }
+        };
+        let at = if word.is_empty() {
+            &after_name[after_name.len()..]
+        } else {
+            rest
+        };
+        return Err(err_at(&msg, at));
     }
     // segments: keyword -> argument text (to next keyword)
-    let segs: Vec<(&str, &str)> = kws
+    struct Seg<'s> {
+        kw: &'static str,
+        kw_text: &'s str,
+        arg: &'s str,
+    }
+    let segs: Vec<Seg> = kws
         .iter()
         .enumerate()
-        .map(|(i, &(k, _, e))| {
+        .map(|(i, &(k, s, e))| {
             let end = kws.get(i + 1).map_or(rest.len(), |n| n.1);
-            (k, rest[e..end].trim())
+            Seg {
+                kw: k,
+                kw_text: &rest[s..e],
+                arg: rest[e..end].trim(),
+            }
         })
         .collect();
+    let unexpected = |s: &Seg| err_at(&format!("unexpected `{}` here", s.kw), s.kw_text);
+    // every expression must parse
+    let expr = |s: &str, what: &str, kw: &str| -> Result<String, MeasSyntaxError> {
+        if s.is_empty() {
+            // point just past the keyword
+            return Err(err_at(&format!("missing {what} after {kw}"), s));
+        }
+        match crate::meas::expr::parse_expr(s) {
+            Ok(_) => Ok(s.to_string()),
+            Err(e) => Err(err_at(&format!("bad expression `{s}`: {e}"), s)),
+        }
+    };
 
-    let parse_count = |v: &str| -> Result<Count, MeasSyntaxError> {
+    let parse_count = |v: &str, kw: &str| -> Result<Count, MeasSyntaxError> {
         let v = strip_eq(v);
         if v.eq_ignore_ascii_case("last") {
             return Ok(Count::Last);
         }
         let n = crate::meas::expr::parse_number(v)
             .map(|x| x.0)
-            .ok_or_else(|| err("bad count"))?;
+            .ok_or_else(|| err_at(&format!("{kw} needs a count (a number or LAST)"), v))?;
         Ok(Count::Nth(n.max(1.0) as u32))
     };
 
@@ -304,19 +383,20 @@ pub fn parse_meas(line: &str) -> Result<MeasStatement, MeasSyntaxError> {
             let mut dir = Direction::Cross;
             let mut count = Count::Nth(1);
             while i < segs.len() {
-                match segs[i].0 {
-                    "TD" => td = Some(strip_eq(segs[i].1).to_string()),
+                let s = &segs[i];
+                match s.kw {
+                    "TD" => td = Some(expr(strip_eq(s.arg), "a delay", "TD")?),
                     "RISE" => {
                         dir = Direction::Rise;
-                        count = parse_count(segs[i].1)?;
+                        count = parse_count(s.arg, "RISE")?;
                     }
                     "FALL" => {
                         dir = Direction::Fall;
-                        count = parse_count(segs[i].1)?;
+                        count = parse_count(s.arg, "FALL")?;
                     }
                     "CROSS" => {
                         dir = Direction::Cross;
-                        count = parse_count(segs[i].1)?;
+                        count = parse_count(s.arg, "CROSS")?;
                     }
                     _ => break,
                 }
@@ -327,23 +407,37 @@ pub fn parse_meas(line: &str) -> Result<MeasStatement, MeasSyntaxError> {
 
     // Parse `lhs=rhs` / `lhs VAL=rhs` / `AT=x` for TRIG/TARG/WHEN starting at segs[i].
     let cond = |i: usize| -> Result<(Cond, usize), MeasSyntaxError> {
-        let (kw, arg) = segs[i];
+        let (kw, arg) = (segs[i].kw, segs[i].arg);
         let mut j = i + 1;
         let (lhs, rhs, at) =
-            if kw == "AT" || (arg.is_empty() && segs.get(j).is_some_and(|s| s.0 == "AT")) {
+            if kw == "AT" || (arg.is_empty() && segs.get(j).is_some_and(|s| s.kw == "AT")) {
                 let a = if kw == "AT" {
                     arg
                 } else {
                     j += 1;
-                    segs[j - 1].1
+                    segs[j - 1].arg
                 };
-                (String::new(), String::new(), Some(strip_eq(a).to_string()))
-            } else if segs.get(j).is_some_and(|s| s.0 == "VAL") {
-                let r = strip_eq(segs[j].1).to_string();
+                (
+                    String::new(),
+                    String::new(),
+                    Some(expr(strip_eq(a), "a value", "AT")?),
+                )
+            } else if segs.get(j).is_some_and(|s| s.kw == "VAL") {
+                let r = expr(strip_eq(segs[j].arg), "a value", "VAL")?;
                 j += 1;
-                (arg.to_string(), r, None)
+                (expr(arg, "an expression", kw)?, r, None)
             } else {
-                let (l, r) = split_eq(arg).ok_or_else(|| err("expected <lhs>=<rhs>"))?;
+                let (l, r) = split_eq(arg).ok_or_else(|| {
+                    err_at(
+                        &format!("{kw} needs a condition: <expr>=<value> (or <expr> VAL=<value>)"),
+                        if arg.is_empty() { segs[i].kw_text } else { arg },
+                    )
+                })?;
+                // the sides are subslices of `arg`: locate them for errors
+                let lpos = arg.find(l.as_str()).unwrap_or(0);
+                let rpos = arg.rfind(r.as_str()).unwrap_or(0);
+                expr(&arg[lpos..lpos + l.len()], "an expression", kw)?;
+                expr(&arg[rpos..rpos + r.len()], "a value", "=")?;
                 (l, r, None)
             };
         let (td, dir, count, next) = quals(j)?;
@@ -360,23 +454,25 @@ pub fn parse_meas(line: &str) -> Result<MeasStatement, MeasSyntaxError> {
         ))
     };
 
-    let (k0, a0) = segs[0];
+    let s0 = &segs[0];
+    let (k0, a0) = (s0.kw, s0.arg);
     let kind = match k0 {
         "PARAM" => {
             if segs.len() > 1 {
-                return Err(err("unexpected text after PARAM"));
+                return Err(unexpected(&segs[1]));
             }
-            MeasKind::Param(a0.to_string())
+            MeasKind::Param(expr(a0, "an expression", "PARAM")?)
         }
         "FIND" | "DERIV" => {
             let deriv = k0 == "DERIV";
+            let e = expr(a0, "an expression", k0)?;
             let mut at = None;
             let mut when = None;
             let mut i = 1;
             if i < segs.len() {
-                match segs[i].0 {
+                match segs[i].kw {
                     "AT" => {
-                        at = Some(strip_eq(segs[i].1).to_string());
+                        at = Some(expr(strip_eq(segs[i].arg), "a value", "AT")?);
                         i += 1;
                         // TD etc. are accepted and ignored with AT
                         let (_, _, _, n) = quals(i)?;
@@ -391,10 +487,10 @@ pub fn parse_meas(line: &str) -> Result<MeasStatement, MeasSyntaxError> {
                 }
             }
             if i != segs.len() {
-                return Err(err("unexpected keyword"));
+                return Err(unexpected(&segs[i]));
             }
             MeasKind::Find {
-                expr: a0.to_string(),
+                expr: e,
                 deriv,
                 at,
                 when,
@@ -403,7 +499,7 @@ pub fn parse_meas(line: &str) -> Result<MeasStatement, MeasSyntaxError> {
         "WHEN" => {
             let (c, n) = cond(0)?;
             if n != segs.len() {
-                return Err(err("unexpected keyword"));
+                return Err(unexpected(&segs[n]));
             }
             MeasKind::When(c)
         }
@@ -420,19 +516,19 @@ pub fn parse_meas(line: &str) -> Result<MeasStatement, MeasSyntaxError> {
             };
             let op = if let Some(op) = op {
                 i = 1;
-                Some((op, a0.to_string()))
+                Some((op, expr(a0, "an expression", k0)?))
             } else {
                 None
             };
             let (mut from, mut to, mut trig, mut targ) = (None, None, None, None);
             while i < segs.len() {
-                match segs[i].0 {
+                match segs[i].kw {
                     "FROM" => {
-                        from = Some(strip_eq(segs[i].1).to_string());
+                        from = Some(expr(strip_eq(segs[i].arg), "a value", "FROM")?);
                         i += 1;
                     }
                     "TO" => {
-                        to = Some(strip_eq(segs[i].1).to_string());
+                        to = Some(expr(strip_eq(segs[i].arg), "a value", "TO")?);
                         i += 1;
                     }
                     "TRIG" => {
@@ -445,15 +541,22 @@ pub fn parse_meas(line: &str) -> Result<MeasStatement, MeasSyntaxError> {
                         targ = Some(c);
                         i = n;
                     }
-                    _ => return Err(err("unexpected keyword")),
+                    _ => return Err(unexpected(&segs[i])),
                 }
             }
             // LTspice rejects FROM/TO mixed with TRIG/TARG, and TD without TRIG/TARG
             if (from.is_some() || to.is_some()) && (trig.is_some() || targ.is_some()) {
-                return Err(err("FROM/TO cannot be combined with TRIG/TARG"));
+                let at = segs
+                    .iter()
+                    .find(|s| s.kw == "TRIG" || s.kw == "TARG")
+                    .map_or(rest, |s| s.kw_text);
+                return Err(err_at("FROM/TO cannot be combined with TRIG/TARG", at));
             }
             if op.is_none() && trig.is_none() && targ.is_none() {
-                return Err(err("TRIG/TARG or an operation is required"));
+                return Err(err_at(
+                    "TRIG/TARG or an operation (AVG, MAX, ...) is required",
+                    s0.kw_text,
+                ));
             }
             MeasKind::Range {
                 op,
@@ -463,7 +566,7 @@ pub fn parse_meas(line: &str) -> Result<MeasStatement, MeasSyntaxError> {
                 targ,
             }
         }
-        _ => return Err(err("unexpected keyword")),
+        _ => return Err(unexpected(s0)),
     };
     Ok(MeasStatement {
         name,
@@ -471,6 +574,36 @@ pub fn parse_meas(line: &str) -> Result<MeasStatement, MeasSyntaxError> {
         kind,
         source,
     })
+}
+
+const MEAS_KINDS: &str = "FIND, DERIV, PARAM, WHEN, AVG, MAX, MIN, PP, RMS, INTEG, TRIG or TARG";
+
+/// The measurement keyword closest to a misspelling (`MAXX` -> `MAX`).
+fn suggest(word: &str) -> Option<&'static str> {
+    const STARTS: &[&str] = &[
+        "FIND", "DERIV", "PARAM", "WHEN", "AVG", "MAX", "MIN", "PP", "RMS", "INTEG", "TRIG", "TARG",
+    ];
+    let w = word.to_ascii_uppercase();
+    STARTS
+        .iter()
+        .map(|k| (edit_distance(&w, k), *k))
+        .filter(|(d, k)| *d <= 1 || (*d == 2 && k.len() > 3))
+        .min_by_key(|(d, _)| *d)
+        .map(|(_, k)| k)
+}
+
+fn edit_distance(a: &str, b: &str) -> usize {
+    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
+    let mut prev: Vec<usize> = (0..=b.len()).collect();
+    for i in 1..=a.len() {
+        let mut cur = vec![i; b.len() + 1];
+        for j in 1..=b.len() {
+            let sub = prev[j - 1] + usize::from(a[i - 1] != b[j - 1]);
+            cur[j] = sub.min(prev[j] + 1).min(cur[j - 1] + 1);
+        }
+        prev = cur;
+    }
+    prev[b.len()]
 }
 
 #[cfg(test)]
@@ -563,6 +696,39 @@ mod tests {
         );
         assert!(parse_meas(".meas TRAN f2 MAX V(out) TD=2m").is_err());
         assert!(parse_meas(".meas TRAN x").is_err());
+    }
+
+    #[test]
+    fn syntax_errors_are_located_and_readable() {
+        let line = ".meas tran m1 MAXX V(b)";
+        let e = parse_meas(line).unwrap_err();
+        assert_eq!(e.offset, Some(line.find("MAXX").unwrap()));
+        assert!(e.msg.contains("did you mean MAX"), "{}", e.msg);
+        assert!(!e.to_string().contains("MeasSyntaxError"));
+
+        let line = ".meas tran m4 AVG V(b";
+        let e = parse_meas(line).unwrap_err();
+        assert_eq!(e.offset, Some(line.find("V(b").unwrap()));
+        assert!(e.msg.contains("unbalanced parentheses"), "{}", e.msg);
+        assert!(e.render().ends_with(&format!("\n{}^", " ".repeat(18))));
+
+        let line = "  .meas tran w WHEN V(a)=1+ RISE=2";
+        let e = parse_meas(line).unwrap_err();
+        assert_eq!(&line.trim()[e.offset.unwrap()..], "1+ RISE=2");
+
+        let e = parse_meas(".meas tran f FIND V(a) AT 1m FROM 2").unwrap_err();
+        assert!(e.msg.contains("unexpected `FROM`"), "{}", e.msg);
+        let e = parse_meas(".meas tran f FIND V(a) WHEN V(a) RISE=x").unwrap_err();
+        assert!(e.msg.contains("condition"), "{}", e.msg);
+    }
+
+    #[test]
+    fn end_stops_extraction() {
+        let n = "t\n.meas op a FIND V(a)\n.END ; done\n.meas op b FIND V(a)\n";
+        assert_eq!(parse_netlist_meas(n).len(), 1);
+        // `.ends` is not `.end`
+        let n = "t\n.subckt x a\n.ends\n.meas op a FIND V(a)\n";
+        assert_eq!(parse_netlist_meas(n).len(), 1);
     }
 
     #[test]

@@ -111,29 +111,7 @@ pub struct Timing {
     pub total_ms: f64,
 }
 
-/// One `.meas` result of one step.
-#[derive(Debug, Clone, Serialize, Deserialize, schemars::JsonSchema)]
-pub struct MeasValue {
-    pub name: String,
-    /// 1-based step number (1 when not stepped).
-    pub step: usize,
-    pub ok: bool,
-    /// Real value (or real part).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub value: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub imag: Option<f64>,
-    /// The value formatted as in the `.log`.
-    pub text: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub at: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub from: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub to: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub error: Option<String>,
-}
+pub use crate::measure::{MeasValue, meas_values};
 
 /// How a run ended.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
@@ -321,6 +299,11 @@ pub fn check(
     let e = elaborate_text(&net, &net_path, config);
     diags.extend(e.diagnostics);
     if let Some(r) = &e.result
+        && let Some(c) = r.circuits.first()
+    {
+        diags.extend(crate::measure::plan(c, &r.sources).diagnostics);
+    }
+    if let Some(r) = &e.result
         && r.circuits.first().is_none_or(|c| c.analyses.is_empty())
     {
         diags.push(
@@ -420,9 +403,26 @@ pub fn run(
     summary.timing.elaborate_ms = ms(t);
     summary.diagnostics.extend(e.diagnostics);
     let start_time = raw::ctime_now();
-    let Some(elab) = e.result else {
+    // `.meas` syntax errors stop the run, as in LTspice
+    let plan = e
+        .result
+        .as_ref()
+        .and_then(|r| Some(crate::measure::plan(r.circuits.first()?, &r.sources)));
+    let meas_errors = plan.as_ref().is_some_and(|p| !p.diagnostics.is_empty());
+    if let Some(p) = &plan {
+        summary.diagnostics.extend(p.diagnostics.iter().cloned());
+    }
+    let elab = if meas_errors { None } else { e.result };
+    let Some(elab) = elab else {
         summary.status = RunStatus::Invalid;
-        summary.error = Some("netlist errors".into());
+        summary.error = Some(
+            if meas_errors {
+                ".meas syntax errors"
+            } else {
+                "netlist errors"
+            }
+            .into(),
+        );
         out.log = log_text(&LogInput {
             input: &input,
             netlist: &net_text,
@@ -508,12 +508,16 @@ pub fn run(
         if ds.is_complex() || elab.circuits[0].options.numdgt > 6 {
             summary.precision = "double".into();
         }
-        let report = meas::measure_netlist(&net_text, ds, &[]);
-        for e in &report.syntax_errors {
-            summary
-                .diagnostics
-                .push(Diagnostic::error("meas-syntax", format!("{e:?}")));
-        }
+        let report = match plan {
+            Some(p) => {
+                let r = meas::measure_statements(p.statements, p.syntax_errors, p.options, ds, &[]);
+                summary
+                    .diagnostics
+                    .extend(crate::measure::failure_warnings(&r, &p.locations));
+                r
+            }
+            None => meas::measure_netlist(&net_text, ds, &[]),
+        };
         summary.measurements = meas_values(&report);
         if !report.statements.is_empty() || !report.syntax_errors.is_empty() {
             out.meas = Some(report);
@@ -628,35 +632,6 @@ fn needs_op_raw(circuits: &[FlatCircuit]) -> bool {
         )
 }
 
-/// Flatten a measurement report into per-step values.
-pub fn meas_values(report: &MeasReport) -> Vec<MeasValue> {
-    let mut out = Vec::new();
-    for (k, run) in report.results.iter().enumerate() {
-        for r in run {
-            let v = r
-                .value
-                .or(r.at.map(|x| num_complex::Complex64::new(x, 0.0)));
-            out.push(MeasValue {
-                name: r.name.clone(),
-                step: k + 1,
-                ok: r.success,
-                value: r.success.then(|| v.map(|z| z.re)).flatten(),
-                imag: (r.success && r.complex).then(|| v.map(|z| z.im)).flatten(),
-                text: if r.value.is_some() {
-                    report.options.value(r)
-                } else {
-                    r.at.map(|x| report.options.num(x)).unwrap_or_default()
-                },
-                at: r.at,
-                from: r.from,
-                to: r.to,
-                error: r.error.clone(),
-            });
-        }
-    }
-    out
-}
-
 /// `.four` blocks for every run.
 fn four_text(circuits: &[FlatCircuit], ds: &Dataset) -> String {
     let Some(c) = circuits.first() else {
@@ -769,7 +744,7 @@ fn log_text(l: &LogInput) -> String {
     for d in l
         .diagnostics
         .iter()
-        .filter(|d| d.severity == Severity::Warning)
+        .filter(|d| d.severity == Severity::Warning && d.code != "meas-failed")
     {
         s += &format!("WARNING: {}\n", d.message);
     }
@@ -867,5 +842,79 @@ mod tests {
         let back = raw::read_raw_file(out.summary.files.raw.as_ref().unwrap()).unwrap();
         assert_eq!(back.dataset.total_points(), out.summary.points);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn run_text(name: &str, text: &str) -> RunOutput {
+        let cfg = SessionConfig::builtin_only();
+        let lib = cfg.symbol_library();
+        let opts = RunOptions {
+            write_files: false,
+            ..Default::default()
+        };
+        run(
+            Path::new(name),
+            Some(text),
+            &cfg,
+            &lib,
+            &opts,
+            &RunControl::default(),
+        )
+    }
+
+    #[test]
+    fn meas_syntax_errors_are_located_and_stop_the_run() {
+        let text = "* t\nV1 a 0 SINE(0 1 1k)\nR1 a b 1k\nC1 b 0 100n\n.tran 5m\n.meas tran m1 MAXX V(b)\n.meas tran m4 AVG V(b\n.end\n";
+        let out = run_text("/tmp/x.cir", text);
+        assert_eq!(out.summary.status, RunStatus::Invalid);
+        let d: Vec<&Diagnostic> = out
+            .summary
+            .diagnostics
+            .iter()
+            .filter(|d| d.code == "meas-syntax")
+            .collect();
+        assert_eq!(d.len(), 2);
+        assert_eq!((d[0].line, d[0].col), (Some(6), Some(15)));
+        assert!(d[0].message.contains("MAXX"), "{}", d[0].message);
+        assert_eq!((d[1].line, d[1].col), (Some(7), Some(19)));
+        assert!(!d[1].render().contains("MeasSyntaxError"));
+        // `check` finds them too
+        let cfg = SessionConfig::builtin_only();
+        let diags = check(
+            Path::new("/tmp/x.cir"),
+            Some(text),
+            &cfg,
+            &cfg.symbol_library(),
+        )
+        .unwrap();
+        assert_eq!(diags.iter().filter(|d| d.code == "meas-syntax").count(), 2);
+    }
+
+    #[test]
+    fn meas_after_end_ignored_failures_warn_and_steps_have_params() {
+        let text = "* t\nV1 in 0 AC 1\nR1 in out {r}\nC1 out 0 100n\n.step param r list 1k 2k\n.ac dec 10 10 100k\n.meas ac g FIND V(out) AT 1k\n.meas ac bad FIND V(out)\n+ AT 1meg\n.end\n.meas ac after FIND V(out) AT 1k\n";
+        let out = run_text("/tmp/y.cir", text);
+        assert!(out.summary.ok(), "{:?}", out.summary);
+        let m = &out.summary.measurements;
+        assert!(m.iter().all(|v| v.name != "after"));
+        let g1 = m.iter().find(|v| v.name == "g" && v.step == 1).unwrap();
+        assert_eq!(g1.params.get("r"), Some(&2000.0));
+        // explicit complex fields, no ambiguous `value`
+        assert!(g1.value.is_none());
+        let wrc = 2e3 * 2.0 * std::f64::consts::PI * 1e-7 * 1e3_f64;
+        assert!((g1.mag.unwrap() - 1.0 / (1.0 + wrc * wrc).sqrt()).abs() < 1e-4);
+        assert!((g1.mag_db.unwrap() - 20.0 * g1.mag.unwrap().log10()).abs() < 1e-12);
+        assert!(g1.phase_deg.unwrap() < -45.0);
+        let w: Vec<&Diagnostic> = out
+            .summary
+            .diagnostics
+            .iter()
+            .filter(|d| d.code == "meas-failed")
+            .collect();
+        assert_eq!(w.len(), 1);
+        assert_eq!(w[0].severity, Severity::Warning);
+        assert_eq!(w[0].line, Some(8));
+        assert!(w[0].message.contains("2 of 2 steps"), "{}", w[0].message);
+        // the LTspice log is unchanged: no WARNING line for it
+        assert!(!out.log.contains("WARNING: measurement"));
     }
 }

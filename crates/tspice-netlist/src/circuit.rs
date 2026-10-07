@@ -343,6 +343,8 @@ pub struct MeasureSpec {
     pub name: String,
     /// Remainder of the statement after the name, verbatim.
     pub body: String,
+    /// The whole statement (continuation lines included), for diagnostics.
+    pub span: crate::source::Span,
 }
 
 #[derive(Debug, Clone, PartialEq)]

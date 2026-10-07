@@ -189,7 +189,7 @@ fn commands_and_exit_codes() {
         "-e",
         "tran vmin MIN V(out) FROM 50u TO 100u",
     ]));
-    assert_eq!(m["values"].as_array().unwrap().len(), 4);
+    assert_eq!(m["measurements"].as_array().unwrap().len(), 4);
     assert_eq!(
         tspice(&["meas", r, "-e", "tran nope FIND V(out) AT 1"])
             .status

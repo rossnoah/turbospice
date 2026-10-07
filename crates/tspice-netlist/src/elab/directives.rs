@@ -437,6 +437,7 @@ pub(crate) fn outputs(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
                 analysis: m.analysis.clone(),
                 name: m.name.clone(),
                 body: m.body.clone(),
+                span: s.span,
             }),
             StmtKind::Four(args) => four(b, frame, args, s.span),
             _ => {}
