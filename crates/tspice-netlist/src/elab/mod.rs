@@ -54,6 +54,17 @@ impl Default for ElabOptions {
     }
 }
 
+impl ElabOptions {
+    /// Add an LTspice library tree (the directory holding `cmp/` and `sub/`)
+    /// to the `.lib` search path, in LTspice's order (`cmp` then `sub`).
+    pub fn with_ltspice_lib(mut self, lib_root: impl Into<PathBuf>) -> Self {
+        let root = lib_root.into();
+        self.lib_paths.push(root.join("cmp"));
+        self.lib_paths.push(root.join("sub"));
+        self
+    }
+}
+
 /// One `.step` dimension, in nesting order (index 0 = innermost).
 #[derive(Debug, Clone, PartialEq)]
 pub struct StepDimension {

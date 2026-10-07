@@ -6,6 +6,30 @@
 //! `.param`s for one point of the run plan, and evaluates every numeric
 //! parameter that does not depend on circuit state. Only behavioral
 //! expressions (B-sources, `value={...}` on E/G, etc.) remain symbolic.
+//!
+//! # Conventions used by the front end
+//!
+//! Only what the netlist states is recorded; LTspice's implicit defaults
+//! (inductor Rser = 1 mOhm unless coupled or `thev_induc`, capacitor/inductor
+//! leakage, PULSE rise-time limiting, ...) are left to the simulator.
+//! Keys are lower-case. Behavioral expressions have parameters substituted,
+//! `.func`s inlined, and node/device names made hierarchical; what remains is
+//! `V()`, `I()`, `time`, plus `x` (C `Q=` / L `Flux=`) and `s` (Laplace).
+//!
+//! | Kind | nodes | params / exprs |
+//! |---|---|---|
+//! | R / C / L | 2 | `r` / `c` / `l` (or `exprs["r"]` etc. if state-dependent), `rser`, `lser`, `rpar`, `cpar`, `rlshunt`, `ic`, `m`, `temp`, `tc1..tcN`; C `exprs["q"]`, L `exprs["flux"]`; L hysteresis `hc bs br a lm lg n`; optional `model` (PSpice `RES`) |
+//! | K | none | `extra` = coupled inductor names, `params["k"]` |
+//! | V / I | 2 | `source`, `ac`; `params["dc"]` if both DC and a waveform are given; `rser`, `cpar`, `exprs["trigger"]`, I `exprs["table"]` (of `V(n+,n-)`), `step1..`, flag `load`, `extra` `wavefile=<path>` |
+//! | E / G | 4 (`gain`, or `exprs["laplace"]`) or 2 (`exprs["value"]` from `value=`, `table=`, `POLY`) | `value` is the output voltage (E) / current (G) |
+//! | F / H | 2 | `control` + `gain`, or `exprs["value"]` (from `value=`/`POLY`, using `I(vname)`) |
+//! | B | 2 | exactly one of `exprs["v"|"i"|"r"|"p"]`, optional `exprs["laplace"]`; `ic`, `tripdv`, `tripdt`, `rpar`, `vprx`, ... |
+//! | D / Q / J / M / Z | 2 / 3-4 / 3 / 3-4 / 3 | `model`, `params["area"]` (positional), instance params, flags (`off`) |
+//! | S / W | 4 / 2 | `model`; W `control`; flags `on`/`off` |
+//! | T / O / U | 4 / 4 / 3 | T `zo`, `td` (or `f`, `nl`); O/U `model` |
+//! | A | 8 | `model` = device type word (`and`, `buf`, `schmitt`, ...), not a `.model` |
+//!
+//! Multi-valued instance params (`IC=1,2,3`) become `ic1`, `ic2`, `ic3`.
 
 use std::collections::BTreeMap;
 
