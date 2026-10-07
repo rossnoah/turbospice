@@ -18,7 +18,11 @@ const REF = 100;
 const FALLBACK_ADVANCE = 0.58;
 const FALLBACK_ADVANCE_BOLD = 0.62;
 
+/** Arial's cap height per em, for the no-DOM estimate. */
+const FALLBACK_CAP = 0.716;
+
 let ctx: CanvasRenderingContext2D | null | undefined;
+let capRatio = 0;
 let fontKey = "";
 let fontFamily = "";
 const widths = new Map<string, number>();
@@ -29,6 +33,7 @@ function sync(): void {
   if (k === fontKey) return;
   fontKey = k;
   fontFamily = "";
+  capRatio = 0;
   widths.clear();
   if (ctx) ctx.font = canvasFont(REF);
 }
@@ -86,6 +91,27 @@ export function unitWidth(line: string): number {
     widths.set(line, w);
   }
   return w;
+}
+
+/** Cap height of the schematic font as a fraction of the em. */
+export function capHeight(): number {
+  const c = measureCtx();
+  if (!capRatio) {
+    const m = c?.measureText("H");
+    const a = m && Number.isFinite(m.actualBoundingBoxAscent) ? m.actualBoundingBoxAscent / REF : 0;
+    capRatio = a > 0.4 && a < 1 ? a : FALLBACK_CAP;
+  }
+  return capRatio;
+}
+
+/**
+ * Baseline offset from the top of a line's em box that centres the capitals
+ * in the box, so Top- and Bottom-justified text keeps the same clearance from
+ * its anchor whatever the font's ascent/descent split (LTspice leaves equal
+ * room above and below a part).
+ */
+export function baselineOffset(em: number): number {
+  return (em * (1 + capHeight())) / 2;
 }
 
 /** Size of a (possibly multi-line) text block for em height `em`. */

@@ -7,6 +7,12 @@
  * Pure data (no React).
  */
 import {
+  ClipboardCopy,
+  Eye,
+  FileImage,
+  Image as ImageIcon,
+  Info,
+  StickyNote,
   ArrowLeftRight,
   BookOpen,
   ChartSpline,
@@ -241,13 +247,23 @@ function viewTab(ctx: Context | null): RibbonTab {
       ? [S("wave.grid", "Grid", Grid3x3), S("wave.markPoints", "Data Points", Hash)]
       : ctx === "symbol"
         ? [S("sym.grid", "Grid", Grid3x3), S("sym.anchors", "Anchors", Anchor)]
-        : [S("sch.grid", "Grid", Grid3x3), S("sch.unconnPins", "Unconnected Pins", SquareDashed), S("sch.anchors", "Text Anchors", Anchor)];
+        : [
+            S("sch.grid", "Grid", Grid3x3),
+            S("sch.unconnPins", "Unconnected Pins", SquareDashed),
+            S("sch.anchors", "Text Anchors", Anchor),
+            S("sch.showHiddenText", "Hidden Text", Eye),
+            S("sch.pageView", "Page View", StickyNote),
+            S("sch.infoBadges", "Info Badges", Info),
+          ];
   return {
     id: "view",
     label: "View",
     groups: [
       group("zoom", "Zoom", L(`${p}.zoomFit`, "Zoom to Fit", Maximize), S(`${p}.zoomArea`, "Zoom Area", ZoomIn), S(`${p}.zoomBack`, "Zoom Back", ZoomOut)),
       group("show", "Show", ...show),
+      ...(ctx === "schematic"
+        ? [group("image", "Image", L("sch.copyImage", "Copy Image", ClipboardCopy), S("sch.exportPng", "Export PNG", ImageIcon), S("sch.exportSvg", "Export SVG", FileImage))]
+        : []),
       group(
         "panels",
         "Panels",
@@ -354,6 +370,12 @@ export const DESCRIPTIONS: Record<string, string> = {
   "sch.grid": "Show or hide the drawing grid.",
   "sch.unconnPins": "Mark pins that aren't connected to anything.",
   "sch.anchors": "Mark the anchor point of each text.",
+  "sch.showHiddenText": "Show attribute text that is set to invisible, dimmed (Ctrl+Alt+Shift+U).",
+  "sch.pageView": "Draw the drawing sheet as a page on a desk instead of an endless canvas.",
+  "sch.infoBadges": "Show informational hints from live diagnostics on the canvas, not just warnings and errors.",
+  "sch.copyImage": "Copy a picture of the whole schematic to the clipboard.",
+  "sch.exportPng": "Save a picture of the whole schematic as a PNG image.",
+  "sch.exportSvg": "Save the whole schematic as a scalable SVG vector image.",
   "sch.problems": "Show the problems found while you edit (unconnected pins, missing models…).",
   "view.netlist": "Generate the SPICE netlist of this schematic and show it.",
   "view.log": "Show the simulator's output log.",

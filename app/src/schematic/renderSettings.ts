@@ -6,7 +6,7 @@
  *
  * Also the commands that toggle them (registered with `renderCommands`).
  */
-import { Eye, FileImage, ClipboardCopy, Image as ImageIcon, StickyNote, type LucideIcon } from "lucide-react";
+import { Eye, FileImage, ClipboardCopy, Image as ImageIcon, Info, StickyNote, type LucideIcon } from "lucide-react";
 import type { CommandDef } from "../commands/registry";
 import { Store } from "../util/store";
 
@@ -141,7 +141,7 @@ export function renderCommands(getActive: () => RenderCommandHost | null): Comma
   return [
     toggle("sch.showHiddenText", "Show Hidden Attribute Text", "showHiddenText", Eye, "invisible attributes windows reveal"),
     toggle("sch.pageView", "Page View", "pageView", StickyNote, "sheet paper page border"),
-    toggle("sch.infoBadges", "Show Info Badges", "infoBadges", Eye, "diagnostics hints markers"),
+    toggle("sch.infoBadges", "Show Info Badges", "infoBadges", Info, "diagnostics hints markers"),
     withDoc("sch.copyImage", "Copy Schematic Image", ClipboardCopy, "clipboard picture bitmap png", (h) => h.copyImage()),
     withDoc("sch.exportPng", "Export Schematic as PNG…", ImageIcon, "image picture bitmap save", (h) => h.exportImage("png")),
     withDoc("sch.exportSvg", "Export Schematic as SVG…", FileImage, "vector image save", (h) => h.exportImage("svg")),

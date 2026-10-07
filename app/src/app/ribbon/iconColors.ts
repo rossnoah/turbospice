@@ -104,6 +104,12 @@ const BY_NAME: Record<string, [Hue, boolean]> = {
   drawArc: ["gray", false],
   find: ["navy", true],
   gotoLine: ["navy", false],
+  showHiddenText: ["purple", false],
+  pageView: ["gold", true],
+  infoBadges: ["blue", true],
+  copyImage: ["teal", true],
+  exportPng: ["green", true],
+  exportSvg: ["orange", true],
 };
 
 export interface IconStyle {

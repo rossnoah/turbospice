@@ -245,7 +245,26 @@ export function roleHex(name: string): string {
   return c ? toHex(c[0], c[1], c[2]) : "#000000";
 }
 
-function setRole(name: string, color: string | null): void {
+/** A role's colour for the colours file: `#rrggbb`, or `rgba()` when translucent. */
+function exportedRoleColor(name: string): string {
+  const v = cssVar(`--${name}`);
+  const c = parseColor(v);
+  return c && c[3] < 1 ? `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${c[3]})` : roleHex(name);
+}
+
+/**
+ * Colour to store for a role picked as `#rrggbb`: translucent roles (the
+ * selection-rectangle fill, page shadow) keep their current opacity.
+ */
+export function withRoleAlpha(name: string, color: string): string {
+  const cur = parseColor(cssVar(`--${name}`));
+  const c = parseColor(color);
+  if (!cur || !c || cur[3] >= 1 || c[3] < 1) return color;
+  return `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${Math.round(cur[3] * 1000) / 1000})`;
+}
+
+function setRole(name: string, color0: string | null): void {
+  const color = color0 === null ? null : withRoleAlpha(name, color0);
   const s = renderSettings.get();
   const key = overrideKey(s.palette, resolvedTheme());
   const cur = { ...(s.overrides[key] ?? {}) };
@@ -292,7 +311,7 @@ export function ColorsPane(): JSX.Element {
   ];
 
   const exportFile = async () => {
-    const file: ColorsFile = { kind: "turbospice-colors", version: 1, palette: s.palette, colors: Object.fromEntries(COLOR_ROLES.map((r) => [r.name, roleHex(r.name)])) };
+    const file: ColorsFile = { kind: "turbospice-colors", version: 1, palette: s.palette, colors: Object.fromEntries(COLOR_ROLES.map((r) => [r.name, exportedRoleColor(r.name)])) };
     const path = await bridge.saveDialog({ title: "Export colours", defaultPath: "colors.json", filters: [{ name: "Colours", extensions: ["json"] }] });
     if (!path) return;
     await bridge.writeFile(path, new TextEncoder().encode(JSON.stringify(file, null, 2)));

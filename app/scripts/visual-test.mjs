@@ -2,18 +2,27 @@
 /**
  * Schematic render regression test (Playwright + the schematic harness).
  *
- *   node scripts/visual-test.mjs [--update] [--port 1430] [--out dir] [files.asc...]
+ *   node scripts/visual-test.mjs [--update] [--port N] [--out dir] [files.asc...]
  *
  * For every conformance/circuits/schematic/*.asc and tests/visual/fixtures/*.asc
  * (or the given files):
  *  1. Golden images: renders at default open (auto-fit) at 1x and 2x device
- *     pixel ratio and compares with app/tests/visual/schematic/<stem>@<n>x.png
- *     (per-pixel, tolerant of anti-aliasing). `--update` rewrites the goldens.
+ *     pixel ratio and compares with
+ *     app/tests/visual/schematic/<platform>/<stem>@<n>x.png (per-pixel,
+ *     tolerant of anti-aliasing). Text rasterisation depends on the OS font
+ *     stack, so goldens are kept per platform (`process.platform`); on a
+ *     platform with no goldens the pixel comparison is skipped (the other
+ *     checks still run). `--update` writes this platform's goldens.
  *  2. Text size: on ts_rc_lowpass and InvertingAmp, the measured cap height of
  *     attribute text at default open is 10-16 CSS px.
  *  3. Bold metrics: the hit box of the longest attribute text matches its
  *     painted glyph extents.
- *  4. Export: renderSchematicImage gives a full-extent 2x PNG and an SVG.
+ *  4. Export: renderSchematicImage gives a full-extent 2x PNG and an SVG
+ *     (NE555 when the local LTspice examples exist, else our own fixture).
+ *  5. Zoom to Fit is idempotent: repeating it keeps the view, and the fitted
+ *     drawing stays clear of the floating zoom control.
+ *
+ * The dev server takes a free port unless --port (or RENDER_PORT) is given.
  *
  * Symbols resolve next to each schematic, then in our bundled library (never
  * ADI's: their artwork must not end up in committed images). The NE555 export
@@ -24,6 +33,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createServer as netServer } from "node:net";
 import { chromium } from "playwright";
 import { createServer } from "vite";
 
@@ -42,21 +52,37 @@ const flag = (name) => {
   return i >= 0;
 };
 const update = flag("--update");
-const port = Number(opt("--port") ?? process.env.RENDER_PORT ?? 1430);
+const freePort = () =>
+  new Promise((ok, err) => {
+    const srv = netServer();
+    srv.on("error", err);
+    srv.listen(0, "127.0.0.1", () => {
+      const p = srv.address().port;
+      srv.close(() => ok(p));
+    });
+  });
+const portArg = opt("--port") ?? process.env.RENDER_PORT;
+const port = portArg ? Number(portArg) : await freePort();
 const outDir = resolve(opt("--out") ?? join(root, "test-results/visual"));
-const goldenDir = join(root, "tests/visual/schematic");
+const goldenDir = join(root, "tests/visual/schematic", process.platform);
 const circuitsDir = resolve(root, "../conformance/circuits/schematic");
 const repoRoot = resolve(root, "..");
-const libCandidates = [resolve(repoRoot, "re/extract/lib/lib/sym"), resolve(repoRoot, "../../../re/extract/lib/lib/sym"), "/Users/noah/Code/turbo-spice/re/extract/lib/lib/sym"];
+// The extracted LTspice tree is gitignored and lives only in the main checkout
+// (a worktree under .claude/worktrees/<name> reaches it three levels up).
+const reCandidates = (rel) => [resolve(repoRoot, rel), resolve(repoRoot, "../../..", rel)];
+const libCandidates = reCandidates("re/extract/lib/lib/sym");
 // Goldens use only our own symbols (the schematic folder and the bundled library);
 // `--lib` adds the local LTspice library for ad-hoc comparisons (never commit those images).
 const sym = flag("--lib") ? (libCandidates.find((p) => existsSync(p)) ?? "") : "";
 const fixturesDir = join(root, "tests/visual/fixtures");
 const ascIn = (d) => readdirSync(d).filter((f) => f.endsWith(".asc")).sort().map((f) => join(d, f));
 const files = args.length ? args.map((f) => resolve(f)) : [...ascIn(circuitsDir), ...ascIn(fixturesDir)];
-const ne555 = [resolve(repoRoot, "re/extract/examples/examples/Educational/NE555.asc"), "/Users/noah/Code/turbo-spice/re/extract/examples/examples/Educational/NE555.asc"].find((p) => existsSync(p));
+const ne555 = reCandidates("re/extract/examples/examples/Educational/NE555.asc").find((p) => existsSync(p));
+const exportSrc = ne555 ?? join(fixturesDir, "ts_render_look.asc");
+const haveGoldens = existsSync(goldenDir);
 mkdirSync(outDir, { recursive: true });
-mkdirSync(goldenDir, { recursive: true });
+if (update) mkdirSync(goldenDir, { recursive: true });
+if (!haveGoldens && !update) console.log(`skip pixel comparison: no goldens for ${process.platform} (create them with --update)`);
 
 const W = 1200;
 const H = 800;
@@ -203,6 +229,7 @@ try {
       const name = `${stem}@${dpr}x.png`;
       writeFileSync(join(outDir, name), shot);
       const golden = join(goldenDir, name);
+      if (!update && !haveGoldens) continue;
       if (update || !existsSync(golden)) {
         writeFileSync(golden, shot);
         console.log(update ? "updated" : "created", name);
@@ -251,9 +278,10 @@ try {
     }
   }
 
-  // ---- 4. image export of NE555 (full extent at 2x, and SVG)
-  if (ne555) {
-    await open(page, ne555);
+  // ---- 4. image export (full extent at 2x, and SVG)
+  {
+    const tag = basename(exportSrc).replace(/\.asc$/i, "");
+    await open(page, exportSrc);
     const res = await page.evaluate(async () => {
       const s = window.__sch;
       const r = window.__render;
@@ -269,20 +297,42 @@ try {
         });
       return { w: bmp.width, h: bmp.height, ext: { w: b.x1 - b.x0, h: b.y1 - b.y0 }, png: await toUrl(png), svg: await svg.text() };
     });
-    writeFileSync(join(outDir, "NE555-export@2x.png"), Buffer.from(res.png.split(",")[1], "base64"));
-    writeFileSync(join(outDir, "NE555-export.svg"), res.svg);
+    writeFileSync(join(outDir, `${tag}-export@2x.png`), Buffer.from(res.png.split(",")[1], "base64"));
+    writeFileSync(join(outDir, `${tag}-export.svg`), res.svg);
     const want = { w: Math.ceil(res.ext.w * 2 + 48), h: Math.ceil(res.ext.h * 2 + 48) };
     if (res.w !== want.w || res.h !== want.h) fail(`export PNG ${res.w}x${res.h}, expected ${want.w}x${want.h}`);
     else console.log("ok", `export PNG ${res.w}x${res.h} (full extent at 2x)`);
     const svgPage = await browser.newPage({ viewport: { width: 1400, height: 900 } });
-    await svgPage.goto(`file://${join(outDir, "NE555-export.svg")}`);
+    await svgPage.goto(`file://${join(outDir, `${tag}-export.svg`)}`);
     const n = await svgPage.evaluate(() => (document.documentElement.tagName === "svg" ? document.querySelectorAll("path,text").length : -1));
-    if (n < 100) fail(`export SVG did not open as an SVG drawing (${n} elements)`);
-    else console.log("ok", `export SVG opens in the browser with ${n} elements`);
-    await svgPage.screenshot({ path: join(outDir, "NE555-export-svg.png") });
+    if (n < (ne555 ? 100 : 20)) fail(`export SVG (${tag}) did not open as an SVG drawing (${n} elements)`);
+    else console.log("ok", `export SVG (${tag}) opens in the browser with ${n} elements`);
+    await svgPage.screenshot({ path: join(outDir, `${tag}-export-svg.png`) });
     await svgPage.close();
-  } else {
-    console.log("skip export check (NE555.asc not available)");
+  }
+
+  // ---- 5. Zoom to Fit: idempotent, and clear of the zoom control
+  for (const stem of ["ts_rc_lowpass", "ts_labels"]) {
+    const f = join(circuitsDir, `${stem}.asc`);
+    if (!existsSync(f)) continue;
+    await open(page, f);
+    const r = await page.evaluate(() => {
+      const s = window.__sch;
+      const views = [];
+      for (let i = 0; i < 4; i++) {
+        s.userZoomFit();
+        views.push({ ...s.view });
+      }
+      const b = s.scene().bounds;
+      const v = views[3];
+      return { views, bottom: v.oy + b.y1 * v.scale, h: s.viewport.h };
+    });
+    const same = r.views.every((v) => Math.abs(v.scale - r.views[0].scale) < 1e-6 && Math.abs(v.ox - r.views[0].ox) < 0.5 && Math.abs(v.oy - r.views[0].oy) < 0.5);
+    const scales = r.views.map((v) => v.scale.toFixed(3)).join(" ");
+    if (!same) fail(`${stem}: repeated Zoom to Fit changes the view (${scales})`);
+    else console.log("ok", `${stem}: repeated Zoom to Fit keeps scale ${scales}`);
+    if (r.bottom > r.h - 42) fail(`${stem}: fitted drawing reaches ${r.bottom.toFixed(0)} px of ${r.h} (under the zoom control)`);
+    else console.log("ok", `${stem}: fitted drawing ends at ${r.bottom.toFixed(0)} px of ${r.h}, clear of the zoom control`);
   }
   await page.close();
 } finally {

@@ -30,7 +30,7 @@ import {
   type Scene,
   type SymbolGeom,
 } from "./scene";
-import { canvasFont, unitWidth } from "./text";
+import { baselineOffset, canvasFont, capHeight, unitWidth } from "./text";
 
 export interface ViewTransform {
   /** CSS pixels per schematic unit. */
@@ -348,17 +348,19 @@ class Painter {
     ctx.fillStyle = color;
     if (t.hidden) ctx.globalAlpha = 0.5;
     ctx.textAlign = t.place.h === "start" ? "left" : t.place.h === "end" ? "right" : "center";
-    ctx.textBaseline = "middle";
+    // Alphabetic baseline placed so the capitals sit centred in each em box.
+    ctx.textBaseline = "alphabetic";
     const lines = t.text.split("\n");
     const step = t.em * LINE_SPACING;
     const total = t.em + (lines.length - 1) * step;
     const top = t.place.v === "top" ? 0 : t.place.v === "bottom" ? -total : -total / 2;
-    lines.forEach((l, i) => ctx.fillText(l, 0, top + t.em / 2 + i * step));
+    const base = baselineOffset(t.em);
+    lines.forEach((l, i) => ctx.fillText(l, 0, top + base + i * step));
     if (t.overbar) {
       // A bar over the measured width, just above the capitals.
       const w = unitWidth(lines[0]) * t.em;
       const x0 = t.place.h === "start" ? 0 : t.place.h === "end" ? -w : -w / 2;
-      const y = top - t.em * 0.02;
+      const y = top + base - capHeight() * t.em - t.em * 0.12;
       ctx.strokeStyle = color;
       ctx.lineWidth = Math.max(this.px, t.em * 0.07);
       ctx.lineCap = "butt";
@@ -497,20 +499,25 @@ function drawOrigin(p: Painter): void {
   p.ctx.stroke();
 }
 
-/** Ground: hollow down-triangle, top edge on the point. COM: lead plus an open V arrowhead. */
-export function drawGroundSymbol(ctx: CanvasRenderingContext2D, x: number, y: number, style: "ground" | "com"): void {
+/**
+ * Ground: hollow triangle whose base edge sits on the point, apex along `dir`
+ * (down by default). COM: lead along `dir` ending in an open V arrowhead.
+ */
+export function drawGroundSymbol(ctx: CanvasRenderingContext2D, x: number, y: number, style: "ground" | "com", dir: Point = { x: 0, y: 1 }): void {
+  // Local frame: u = along dir, v = perpendicular.
+  const at = (u: number, v: number): [number, number] => [x + dir.x * u + dir.y * v, y + dir.y * u - dir.x * v];
   ctx.beginPath();
   if (style === "ground") {
-    ctx.moveTo(x - GND_HALF_W, y);
-    ctx.lineTo(x + GND_HALF_W, y);
-    ctx.lineTo(x, y + GND_DEPTH);
+    ctx.moveTo(...at(0, -GND_HALF_W));
+    ctx.lineTo(...at(0, GND_HALF_W));
+    ctx.lineTo(...at(GND_DEPTH, 0));
     ctx.closePath();
   } else {
-    ctx.moveTo(x, y);
-    ctx.lineTo(x, y + COM_LEAD);
-    ctx.moveTo(x - COM_HEAD, y + COM_LEAD - COM_HEAD);
-    ctx.lineTo(x, y + COM_LEAD);
-    ctx.lineTo(x + COM_HEAD, y + COM_LEAD - COM_HEAD);
+    ctx.moveTo(...at(0, 0));
+    ctx.lineTo(...at(COM_LEAD, 0));
+    ctx.moveTo(...at(COM_LEAD - COM_HEAD, -COM_HEAD));
+    ctx.lineTo(...at(COM_LEAD, 0));
+    ctx.lineTo(...at(COM_LEAD - COM_HEAD, COM_HEAD));
   }
   ctx.stroke();
 }
@@ -522,7 +529,7 @@ function drawFlag(p: Painter, f: FlagGeom): void {
   ctx.lineWidth = p.lw;
   if (f.style === "ground" || f.style === "com") {
     ctx.strokeStyle = p.colorFor(id, p.c.ground);
-    drawGroundSymbol(ctx, x, y, f.style);
+    drawGroundSymbol(ctx, x, y, f.style, f.dir);
     return;
   }
   if (f.style === "pin") {

@@ -4,16 +4,18 @@ import { afterEach, describe, expect, it } from "vitest";
 import { emptySchematic, type Flag, type Schematic, type SymbolDef, type SymbolInstance, type Wire } from "../model/schematic";
 import { CLASSIC_PALETTE, COLOR_ROLES, overrideKey, paletteVars } from "../styles/theme";
 import { builtinSymbol } from "./builtinSymbols";
-import { parseColorsFile, sampleRoleAt } from "./colorsPane";
+import { parseColorsFile, sampleRoleAt, withRoleAlpha } from "./colorsPane";
 import type { Problem } from "./diagnostics";
 import { badgePos, badgeVisible, BADGE_R } from "./diagnosticsOverlay";
-import { imageLayout, renderSchematicSvg, SvgContext } from "./exportImage";
-import { FIT_AUTO_CAP, fitScale, fontHeight, rectIntersects } from "./geometry";
+import { clipboardImageItems, imageLayout, renderSchematicSvg, SvgContext } from "./exportImage";
+import { FIT_AUTO_CAP, FIT_OVERLAY_BOTTOM, fitScale, fontHeight, rectIntersects } from "./geometry";
 import { hitTest } from "./hit";
 import { emptyOverlay, isWide, mixColor, parseColor, penPixels, PRINT_PALETTE, renderScene, toHex } from "./render";
 import { DEFAULT_RENDER_SETTINGS, renderCommands, renderSettings, sceneStyleVersion, updateRenderSettings } from "./renderSettings";
 import { buildScene, COM_LEAD, GND_DEPTH, GND_HALF_W, type Scene } from "./scene";
-import { blockSize, canvasFont, overbarText, unitWidth } from "./text";
+import { baselineOffset, blockSize, canvasFont, capHeight, overbarText, unitWidth } from "./text";
+import { allRibbonCommands } from "../app/ribbon/ribbonSpec";
+import { menuFor, type MenuItemSpec } from "../app/menuSpec";
 
 let seq = 0;
 const sym = (name: string, x: number, y: number, inst: string, extra: Partial<SymbolInstance> = {}): SymbolInstance => ({
@@ -442,5 +444,136 @@ describe("Colors pane", () => {
     expect(f.palette).toBe("classic");
     expect(f.colors).toEqual({ "sch-wire": "#0000ff" });
     expect(() => parseColorsFile("{}")).toThrow();
+  });
+});
+
+// ---------------------------------------------------------------- review fixes
+
+describe("ground and COM orientation (P0-09)", () => {
+  const groundOf = (parts: Partial<Schematic>) => buildScene(make(parts), lookup).flags.find((f) => f.style === "ground" || f.style === "com")!;
+
+  it("points away from a single horizontal wire (LTspice draws <| and |>)", () => {
+    const left = groundOf({ wires: [wire(0, 0, 64, 0)], flags: [flag(0, 0, "0")] });
+    expect(left.dir).toEqual({ x: -1, y: 0 });
+    expect(left.box).toEqual({ x0: -GND_DEPTH, y0: -GND_HALF_W, x1: 0, y1: GND_HALF_W });
+    const svg = svgOf(buildScene(make({ wires: [wire(0, 0, 64, 0)], flags: [flag(0, 0, "0")] }), lookup));
+    // Base edge vertical on the wire end, apex to the left.
+    expect(svg).toContain(`M200 184L200 216L184 200Z`);
+    const right = groundOf({ wires: [wire(-64, 0, 0, 0)], flags: [flag(0, 0, "0")] });
+    expect(right.dir).toEqual({ x: 1, y: 0 });
+  });
+
+  it("points down from a wire above, up from a wire below, and down otherwise", () => {
+    expect(groundOf({ wires: [wire(0, -64, 0, 0)], flags: [flag(0, 0, "0")] }).dir).toEqual({ x: 0, y: 1 });
+    expect(groundOf({ wires: [wire(0, 0, 0, 64)], flags: [flag(0, 0, "0")] }).dir).toEqual({ x: 0, y: -1 });
+    expect(groundOf({ flags: [flag(0, 0, "0")] }).dir).toEqual({ x: 0, y: 1 });
+    expect(groundOf({ wires: [wire(0, 0, 64, 0), wire(0, -64, 0, 0)], flags: [flag(0, 0, "0")] }).dir).toEqual({ x: 0, y: 1 });
+    expect(groundOf({ wires: [wire(-64, 0, 0, 0), wire(0, 0, 64, 0)], flags: [flag(0, 0, "0")] }).dir).toEqual({ x: 0, y: 1 });
+  });
+
+  it("points away from a part pin it sits on", () => {
+    // Resistor R0: pins at (16,16) and (16,96); ground on the top pin faces up, away from the body.
+    const g = groundOf({ symbols: [sym("res", 0, 0, "R1")], flags: [flag(16, 16, "0")] });
+    expect(g.dir).toEqual({ x: 0, y: -1 });
+    expect(g.box.y1).toBe(16);
+  });
+
+  it("turns COM the same way and hit-tests the rotated symbol, not the old down box", () => {
+    const scene = buildScene(make({ wires: [wire(0, 0, 64, 0)], flags: [flag(0, 0, "COM")] }), lookup);
+    const c = scene.flags[0];
+    expect(c.style).toBe("com");
+    expect(c.dir).toEqual({ x: -1, y: 0 });
+    expect(c.box.x0).toBe(-COM_LEAD);
+    const id = scene.sch.flags[0].id;
+    expect(hitTest(scene, { x: -COM_LEAD + 2, y: 0 }, 2)).toEqual({ kind: "flag", id });
+    expect(hitTest(scene, { x: 0, y: COM_LEAD - 2 }, 2)?.kind ?? null).not.toBe("flag");
+  });
+});
+
+describe("net labels at corners (P2-01)", () => {
+  it("go on a side with no wire, so no wire runs through the text", () => {
+    // LTspice's LP: wires up, down and left -> the label sits to the right.
+    const s = buildScene(make({ wires: [wire(0, -96, 0, 0), wire(0, 0, 0, 96), wire(-96, 0, 0, 0)], flags: [flag(0, 0, "LP")] }), lookup);
+    const f = s.flags[0];
+    expect(f.dir).toEqual({ x: 1, y: 0 });
+    expect(f.text!.box.x0).toBeGreaterThan(0);
+  });
+
+  it("still sit above a corner whose top side is free", () => {
+    const s = buildScene(make({ wires: [wire(-96, 0, 0, 0), wire(0, 0, 0, 96)], flags: [flag(0, 0, "HP")] }), lookup);
+    expect(s.flags[0].dir).toEqual({ x: 0, y: -1 });
+    expect(s.flags[0].text!.box.y1).toBeLessThan(0);
+  });
+});
+
+describe("text vertical placement", () => {
+  it("leaves the same clearance above Top-justified and below Bottom-justified capitals", () => {
+    const em = fontHeight(2);
+    const base = baselineOffset(em);
+    const capTopGap = base - capHeight() * em;
+    const baselineGap = em - base;
+    expect(capTopGap).toBeGreaterThan(0);
+    expect(capTopGap).toBeCloseTo(baselineGap);
+  });
+
+  it("draws text on an alphabetic baseline inside its hit box", () => {
+    const svg = svgOf(buildScene(make({ texts: [{ id: "t", x: 0, y: 0, just: "Left", size: 2, kind: "comment", text: "HELLO" }] }), lookup));
+    expect(svg).toContain(`dominant-baseline="alphabetic"`);
+  });
+});
+
+describe("zoom to fit framing", () => {
+  it("keeps fitted content clear of the floating zoom control", () => {
+    const r = { x0: 0, y0: 0, x1: 4000, y1: 3000 };
+    const v = fitScale(r, 1000, 800, { margin: 0.06, bottom: FIT_OVERLAY_BOTTOM })!;
+    const bottom = v.oy + r.y1 * v.scale;
+    expect(bottom).toBeLessThanOrEqual(800 - FIT_OVERLAY_BOTTOM);
+    expect(v.oy).toBeGreaterThanOrEqual(0);
+  });
+
+  it("gives the same view when repeated (idempotent)", () => {
+    const r = { x0: 0, y0: 0, x1: 100, y1: 50 };
+    const a = fitScale(r, 1000, 800, { bottom: FIT_OVERLAY_BOTTOM })!;
+    const b = fitScale(r, 1000, 800, { bottom: FIT_OVERLAY_BOTTOM })!;
+    expect(b).toEqual(a);
+  });
+});
+
+describe("Colors pane coverage", () => {
+  it("lists every --sch-* role the theme defines", () => {
+    const listed = new Set(COLOR_ROLES.map((r) => r.name));
+    const defined = new Set([...Object.keys(themeBlock("light")), ...Object.keys(themeBlock("dark"))].filter((k) => k.startsWith("sch-")));
+    expect([...defined].filter((k) => !listed.has(k))).toEqual([]);
+  });
+
+  it("keeps a translucent role's opacity when a solid colour is picked", () => {
+    // No DOM here: cssVar falls back, so only the pass-through path is exercised.
+    expect(withRoleAlpha("sch-wire", "#123456")).toBe("#123456");
+  });
+});
+
+describe("render commands are reachable", () => {
+  const ids = renderCommands(() => null).map((c) => c.id);
+  const menuIds = (items: MenuItemSpec[]): string[] => items.flatMap((i) => ("command" in i ? [i.command] : "items" in i ? menuIds(i.items) : []));
+
+  it("from the ribbon", () => {
+    const ribbon = new Set(allRibbonCommands());
+    expect(ids.filter((id) => !ribbon.has(id))).toEqual([]);
+  });
+
+  it("from the schematic menus", () => {
+    const menu = new Set(menuFor("schematic").flatMap((m) => menuIds(m.items)));
+    expect(ids.filter((id) => !menu.has(id))).toEqual([]);
+  });
+
+  it("builds the Copy Image clipboard payload without awaiting (WebKit user gesture)", () => {
+    const scene = buildScene(make({ wires: [wire(0, 0, 64, 0)] }), lookup);
+    const pngOnly = clipboardImageItems(scene, (t) => t === "image/png");
+    expect(Object.keys(pngOnly)).toEqual(["image/png"]);
+    expect(pngOnly["image/png"]).toBeInstanceOf(Promise);
+    pngOnly["image/png"].catch(() => undefined);
+    const both = clipboardImageItems(scene, () => true);
+    expect(Object.keys(both).sort()).toEqual(["image/png", "image/svg+xml"]);
+    both["image/png"].catch(() => undefined);
   });
 });

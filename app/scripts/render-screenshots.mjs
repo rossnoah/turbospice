@@ -4,12 +4,13 @@
  * palettes, hover vs selection, hidden text, page view, the Colors and
  * Drafting settings panes, image export, and a before/after contact sheet.
  *
- *   node scripts/render-screenshots.mjs [--out docs/screenshots/render] [--port 1430] [--before dir]
+ *   node scripts/render-screenshots.mjs [--out docs/screenshots/render] [--port N] [--before dir]
  *
  * `--before` points at PNGs rendered by an older build with
  * render-schematic.mjs (same file stems); they are paired with fresh
  * renders on a contact sheet.
  */
+import { createServer as netServer } from "node:net";
 import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,7 +27,17 @@ const opt = (name) => {
   return v;
 };
 const out = resolve(opt("--out") ?? join(root, "docs/screenshots/render"));
-const port = Number(opt("--port") ?? 1430);
+const freePort = () =>
+  new Promise((ok, err) => {
+    const srv = netServer();
+    srv.on("error", err);
+    srv.listen(0, "127.0.0.1", () => {
+      const p = srv.address().port;
+      srv.close(() => ok(p));
+    });
+  });
+const portArg = opt("--port") ?? process.env.RENDER_PORT;
+const port = portArg ? Number(portArg) : await freePort();
 const before = opt("--before");
 mkdirSync(out, { recursive: true });
 
@@ -38,7 +49,8 @@ const local = join(root, "test-results/render-local");
 mkdirSync(local, { recursive: true });
 const circuits = resolve(repo, "conformance/circuits/schematic");
 const look = join(root, "tests/visual/fixtures/ts_render_look.asc");
-const ne555 = [resolve(repo, "re/extract/examples/examples/Educational/NE555.asc"), "/Users/noah/Code/turbo-spice/re/extract/examples/examples/Educational/NE555.asc"].find((p) => existsSync(p));
+// The gitignored extract lives in the main checkout; a worktree reaches it three levels up.
+const ne555 = [resolve(repo, "re/extract/examples/examples/Educational/NE555.asc"), resolve(repo, "../../../re/extract/examples/examples/Educational/NE555.asc")].find((p) => existsSync(p));
 
 const server = await createServer({ root, configFile: join(root, "vite.config.ts"), server: { port, strictPort: true }, logLevel: "warn" });
 await server.listen();

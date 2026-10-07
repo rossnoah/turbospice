@@ -287,3 +287,16 @@ Answered from real LTspice 26.1.1 window captures (captured with the local oracl
 | `ARC`, `LINE` | Never filled. |
 
 So only `RECTANGLE` shapes are filled. turbo-spice fills them in a first pass over all symbols (`renderScene` in `app/src/schematic/render.ts`, colour role `--sch-fill`), so outlines, pins and labels stay on top. Shapes drawn on the schematic itself (not in a symbol) are not filled.
+
+## Which way ground and COM flags point (render workstream, P0-09)
+
+Answered from the real LTspice 26.1.1 window capture of the 100 W schematic (local, not committed), looking at the drawing only.
+
+| Case | Drawn by LTspice |
+|---|---|
+| Ground flag with the wire or pin attached from above (the usual case: R22, C6, R23 in 06) | Hollow triangle, base edge on the flag point, apex down. No lead. |
+| Ground flag whose only attachment comes from below (the flag on V2's `+` pin, which sits below the flag, in 06) | The same triangle flipped: base on the point, apex up, pointing away from the attachment. |
+| Ground attached only from one side (horizontal wire end) | UNCERTAIN: not in any capture. turbo-spice points it away from the wire (sideways), by symmetry with the vertical case. |
+| Attachments from several directions, or none | Points down. |
+
+COM uses the same rule (a short lead ending in an open V arrowhead, pointing away from the attachment). turbo-spice: `groundDirection` in `app/src/schematic/scene.ts`.

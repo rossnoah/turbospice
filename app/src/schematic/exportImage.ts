@@ -376,19 +376,32 @@ function stem(path: string | null, fallback: string): string {
   return b.replace(/\.[^.]+$/, "");
 }
 
+function clipboardSupports(type: string): boolean {
+  if (typeof ClipboardItem === "undefined" || !("supports" in ClipboardItem)) return type === "image/png";
+  return (ClipboardItem as unknown as { supports(t: string): boolean }).supports(type);
+}
+
+/**
+ * The clipboard payload for Copy Image, created without awaiting anything:
+ * a promised 2x PNG, plus the SVG where the platform accepts it (vector
+ * paste into documents).
+ */
+export function clipboardImageItems(src: SceneSource, supports: (type: string) => boolean): Record<string, Promise<Blob>> {
+  const items: Record<string, Promise<Blob>> = { "image/png": renderSchematicImage(src, { format: "png", scale: 2 }) };
+  if (supports("image/svg+xml")) items["image/svg+xml"] = Promise.resolve(new Blob([renderSchematicSvg(src, { scale: 1 })], { type: "image/svg+xml" }));
+  return items;
+}
+
 /** Copy Image / Export PNG / Export SVG for a schematic document. */
 export function schematicImageHost(doc: { scene(): Scene; path: string | null; title(): string }): RenderCommandHost {
   return {
     async copyImage() {
       try {
-        const png = await renderSchematicImage(doc, { format: "png", scale: 2 });
-        const svg = renderSchematicSvg(doc, { scale: 1 });
-        const items: Record<string, Blob> = { "image/png": png };
-        // SVG on the clipboard where the platform allows it (vector paste into documents).
-        if (typeof ClipboardItem !== "undefined" && "supports" in ClipboardItem && (ClipboardItem as unknown as { supports(t: string): boolean }).supports("image/svg+xml")) {
-          items["image/svg+xml"] = new Blob([svg], { type: "image/svg+xml" });
-        }
-        await navigator.clipboard.write([new ClipboardItem(items)]);
+        // WebKit (the Tauri macOS WebView) only lets the clipboard be written
+        // inside the user gesture, so the ClipboardItem is built synchronously
+        // with a promised PNG instead of awaiting the render first.
+        const item = new ClipboardItem(clipboardImageItems(doc, clipboardSupports));
+        await navigator.clipboard.write([item]);
         notify("Schematic image copied to the clipboard", "info");
       } catch (e) {
         notify(`Couldn't copy the image: ${String(e)}`, "warn");

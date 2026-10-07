@@ -275,28 +275,39 @@ export const LINE_SPACING = 1.25;
 // ---------------------------------------------------------------- view fitting
 
 /**
- * Largest zoom (CSS px per unit) an automatic fit uses: at 1.25 the default
- * attribute text (size 2, a 16.5-unit em) has a cap height of about 15 px,
- * close to LTspice's look on open. A repeated, explicit Zoom to Fit may go
- * further (up to `FIT_EXPLICIT_CAP`).
+ * Largest zoom (CSS px per unit) Zoom to Fit uses, both on open and when
+ * invoked explicitly (so repeating it always gives the same view): at 1.25
+ * the default attribute text (size 2, a 16.5-unit em) has a cap height of
+ * about 15 px, close to LTspice's look on open. Zoom in further with the
+ * wheel or Zoom In.
  */
 export const FIT_AUTO_CAP = 1.25;
-export const FIT_EXPLICIT_CAP = 4;
+
+/**
+ * Height (CSS px) kept clear at the bottom of the canvas when fitting, for
+ * the floating zoom control (30 px tall, 12 px from the bottom edge), so the
+ * fitted drawing never runs underneath it.
+ */
+export const FIT_OVERLAY_BOTTOM = 46;
 
 /**
  * View transform that fits `r` (world units) centred in a `w`×`h` viewport
  * with `margin` (fraction of the viewport) on each side, at no more than
- * `cap` px per unit and no less than `min`.
+ * `cap` px per unit and no less than `min`. `bottom` px at the bottom of the
+ * viewport are reserved (overlay controls) and excluded from the fit area.
  */
-export function fitScale(r: Rect, w: number, h: number, opts: { margin?: number; cap?: number; min?: number } = {}): { scale: number; ox: number; oy: number } | null {
+export function fitScale(r: Rect, w: number, h: number, opts: { margin?: number; cap?: number; min?: number; bottom?: number } = {}): { scale: number; ox: number; oy: number } | null {
   const margin = opts.margin ?? 0.06;
   const cap = opts.cap ?? FIT_AUTO_CAP;
   const min = opts.min ?? 0.02;
   if (!(w > 0 && h > 0) || rectIsEmpty(r) || ![r.x0, r.y0, r.x1, r.y1].every(Number.isFinite)) return null;
+  // Only reserve the overlay band when the viewport is tall enough to spare it.
+  const bottom = Math.max(0, Math.min(opts.bottom ?? 0, h * 0.25));
+  const ah = h - bottom;
   const rw = Math.max(r.x1 - r.x0, 32);
   const rh = Math.max(r.y1 - r.y0, 32);
-  const scale = Math.max(min, Math.min(cap, (w * (1 - 2 * margin)) / rw, (h * (1 - 2 * margin)) / rh));
+  const scale = Math.max(min, Math.min(cap, (w * (1 - 2 * margin)) / rw, (ah - 2 * margin * h) / rh));
   const cx = (r.x0 + r.x1) / 2;
   const cy = (r.y0 + r.y1) / 2;
-  return { scale, ox: w / 2 - cx * scale, oy: h / 2 - cy * scale };
+  return { scale, ox: w / 2 - cx * scale, oy: ah / 2 - cy * scale };
 }

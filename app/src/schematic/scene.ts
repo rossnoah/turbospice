@@ -224,23 +224,34 @@ export function symbolGeom(inst: SymbolInstance, def: SymbolDef | null | undefin
   return { inst, def, pins, body, texts, windows };
 }
 
-/**
- * Direction (axis unit vector) a flag's label extends: away from what's
- * attached. `corner` is set when things attach from both a horizontal and a
- * vertical direction (a wire corner or a T): those labels sit above the point.
- */
-function flagDirection(f: Flag, sch: Schematic, symbols: SymbolGeom[]): { dir: Point; corner: boolean } {
+/** What attaches at a flag point: summed unit directions and the occupied sides. */
+interface Attach {
+  sx: number;
+  sy: number;
+  horiz: boolean;
+  vert: boolean;
+  /** Sides (axis directions from the point) that something attaches on. */
+  sides: Set<"up" | "down" | "left" | "right">;
+}
+
+function flagAttach(f: Flag, sch: Schematic, symbols: SymbolGeom[]): Attach {
   let sx = 0;
   let sy = 0;
   let horiz = false;
   let vert = false;
+  const sides = new Set<"up" | "down" | "left" | "right">();
   const add = (dx: number, dy: number) => {
     const len = Math.hypot(dx, dy);
     if (len > 0) {
       sx += dx / len;
       sy += dy / len;
-      if (Math.abs(dx) >= Math.abs(dy)) horiz = true;
-      else vert = true;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        horiz = true;
+        sides.add(dx > 0 ? "right" : "left");
+      } else {
+        vert = true;
+        sides.add(dy > 0 ? "down" : "up");
+      }
     }
   };
   for (const w of sch.wires) {
@@ -250,12 +261,60 @@ function flagDirection(f: Flag, sch: Schematic, symbols: SymbolGeom[]): { dir: P
   for (const g of symbols) {
     if (g.pins.some((p) => p.x === f.x && p.y === f.y)) add((g.body.x0 + g.body.x1) / 2 - f.x, (g.body.y0 + g.body.y1) / 2 - f.y);
   }
-  if (horiz && vert) return { dir: { x: 0, y: -1 }, corner: true };
+  return { sx, sy, horiz, vert, sides };
+}
+
+const SIDE_DIRS: { side: "up" | "down" | "left" | "right"; d: Point }[] = [
+  { side: "up", d: { x: 0, y: -1 } },
+  { side: "right", d: { x: 1, y: 0 } },
+  { side: "left", d: { x: -1, y: 0 } },
+  { side: "down", d: { x: 0, y: 1 } },
+];
+
+/**
+ * Direction (axis unit vector) a flag's label extends: away from what's
+ * attached. `corner` is set when things attach from both a horizontal and a
+ * vertical direction (a wire corner or a T): those labels go on the first
+ * side with nothing attached, preferring above, then right, left, below, so
+ * no wire runs through the text. `free` lists the unattached sides in that order.
+ */
+function flagDirection(f: Flag, sch: Schematic, symbols: SymbolGeom[]): { dir: Point; corner: boolean; free: Point[] } {
+  const { sx, sy, horiz, vert, sides } = flagAttach(f, sch, symbols);
+  const free = SIDE_DIRS.filter((s) => !sides.has(s.side)).map((s) => s.d);
+  const r = flagDirectionOf(sx, sy, horiz, vert, free);
+  return { ...r, free };
+}
+
+function flagDirectionOf(sx: number, sy: number, horiz: boolean, vert: boolean, free: Point[]): { dir: Point; corner: boolean } {
+  if (horiz && vert) return { dir: free[0] ?? { x: 0, y: -1 }, corner: true };
   // Attached from opposite sides along one axis (a pin on a wire end): beside the line, not on it.
   if (sx === 0 && sy === 0) return { dir: vert ? { x: 1, y: 0 } : { x: 0, y: -1 }, corner: false };
   // Extend opposite to the dominant attachment.
   if (Math.abs(sx) >= Math.abs(sy)) return { dir: { x: sx > 0 ? -1 : 1, y: 0 }, corner: false };
   return { dir: { x: 0, y: sy > 0 ? -1 : 1 }, corner: false };
+}
+
+/**
+ * Which way a ground or COM symbol points: away from what it's attached to
+ * when everything attached comes from a single side (a horizontal wire end
+ * gives a sideways triangle, a wire from below one pointing up). Otherwise,
+ * or with nothing attached, it points down. See re/docs/spec/answers.md.
+ */
+export function groundDirection(f: Flag, sch: Schematic, symbols: SymbolGeom[]): Point {
+  const { sx, sy, horiz, vert } = flagAttach(f, sch, symbols);
+  if (horiz && !vert && Math.abs(sx) > 1e-9) return { x: sx > 0 ? -1 : 1, y: 0 };
+  if (vert && !horiz && sy > 1e-9) return { x: 0, y: -1 };
+  return { x: 0, y: 1 };
+}
+
+/** Bounding box of a ground/COM symbol pointing along `dir` from (x, y). */
+export function groundBox(x: number, y: number, dir: Point, style: "ground" | "com"): Rect {
+  const half = style === "ground" ? GND_HALF_W : COM_HEAD + 1;
+  const depth = style === "ground" ? GND_DEPTH : COM_LEAD;
+  if (dir.x !== 0) {
+    return dir.x > 0 ? { x0: x, y0: y - half, x1: x + depth, y1: y + half } : { x0: x - depth, y0: y - half, x1: x, y1: y + half };
+  }
+  return dir.y < 0 ? { x0: x - half, y0: y - depth, x1: x + half, y1: y } : { x0: x - half, y0: y, x1: x + half, y1: y + depth };
 }
 
 const FLAG_EM = fontHeight(2);
@@ -283,19 +342,21 @@ function labelPlace(f: Flag, dir: Point, gap: number): TextPlacement {
 
 function flagGeom(f: Flag, sch: Schematic, symbols: SymbolGeom[], connected: boolean, avoid: Rect[]): FlagGeom {
   if (f.name === "0") {
-    return { flag: f, style: "ground", dir: { x: 0, y: 1 }, box: { x0: f.x - GND_HALF_W, y0: f.y, x1: f.x + GND_HALF_W, y1: f.y + GND_DEPTH }, connected };
+    const dir = groundDirection(f, sch, symbols);
+    return { flag: f, style: "ground", dir, box: groundBox(f.x, f.y, dir, "ground"), connected };
   }
   if (f.name.toUpperCase() === "COM") {
-    return { flag: f, style: "com", dir: { x: 0, y: 1 }, box: { x0: f.x - COM_HEAD - 1, y0: f.y, x1: f.x + COM_HEAD + 1, y1: f.y + COM_LEAD }, connected };
+    const dir = groundDirection(f, sch, symbols);
+    return { flag: f, style: "com", dir, box: groundBox(f.x, f.y, dir, "com"), connected };
   }
-  const { dir: dir0, corner } = flagDirection(f, sch, symbols);
+  const { dir: dir0, corner, free } = flagDirection(f, sch, symbols);
   const style: FlagStyle = f.iopin ? "port" : "label";
   const gap = style === "port" ? LABEL_GAP + PORT_TIP : LABEL_GAP;
   let dir = dir0;
   let text = placed(f.name, FLAG_EM, labelPlace(f, dir, gap), "flag");
   // Nudge plain labels off instance names and earlier labels: try the other free sides.
   if (style === "label" && avoid.some((r) => rectIntersects(r, text.box))) {
-    const alts: Point[] = corner ? [{ x: 0, y: 1 }] : [{ x: 0, y: -1 }, { x: 0, y: 1 }, { x: -dir.x, y: -dir.y }];
+    const alts: Point[] = corner ? free : [{ x: 0, y: -1 }, { x: 0, y: 1 }, { x: -dir.x, y: -dir.y }];
     for (const d of alts) {
       if (d.x === dir.x && d.y === dir.y) continue;
       const t = placed(f.name, FLAG_EM, labelPlace(f, d, gap), "flag");

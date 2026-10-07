@@ -16,7 +16,7 @@ import { Emitter } from "../util/store";
 import { openSchematic, saveSchematic, schematicNets, type NetMap, type RunDiagnostic } from "../bridge/engine";
 import { DocController, type DocKind } from "../workspace/types";
 import { Editor, type EditorHost } from "./editor";
-import { FIT_AUTO_CAP, FIT_EXPLICIT_CAP, fitScale, rectIsEmpty, toWorld, type Rect } from "./geometry";
+import { FIT_AUTO_CAP, FIT_OVERLAY_BOTTOM, fitScale, rectIsEmpty, toWorld, type Rect } from "./geometry";
 import { sceneStyleVersion } from "./renderSettings";
 import { History } from "./history";
 import { viewPrefs } from "./prefs";
@@ -512,22 +512,19 @@ export class SchematicController extends DocController implements EditorHost {
       this.zoomToRect(this.sheetRect(), pushHistory, 0.05);
       return;
     }
-    const next = fitScale(b, this.viewport.w, this.viewport.h, { margin: 0.06, cap, min: MIN_SCALE });
+    const next = fitScale(b, this.viewport.w, this.viewport.h, { margin: 0.06, cap, min: MIN_SCALE, bottom: FIT_OVERLAY_BOTTOM });
     if (!next) return;
-    if (pushHistory) this.pushView();
+    const v = this.view;
+    const same = Math.abs(v.scale - next.scale) < 1e-6 && Math.abs(v.ox - next.ox) < 0.5 && Math.abs(v.oy - next.oy) < 0.5;
+    // Fitting an already-fitted view is a no-op: no duplicate Zoom Back entry.
+    if (pushHistory && !same) this.pushView();
     this.view = next;
     this.repaint();
   }
 
-  /** Explicit Zoom to Fit: capped like auto-fit; repeating it lets small drawings fill the view. */
+  /** Explicit Zoom to Fit: the same capped fit as on open, so repeating it never changes the view. */
   userZoomFit(): void {
-    const v = this.view;
     this.zoomFit(true);
-    const same = Math.abs(v.scale - this.view.scale) < 1e-6 && Math.abs(v.ox - this.view.ox) < 0.5 && Math.abs(v.oy - this.view.oy) < 0.5;
-    if (same) {
-      this.viewHistory.pop();
-      this.zoomFit(true, FIT_EXPLICIT_CAP);
-    }
     this.autoFit = false;
   }
 
