@@ -24,6 +24,8 @@ const q = new URLSearchParams(location.search);
 const sym = q.get("sym");
 updateSettings({
   symbolPaths: sym ? sym.split(",").filter(Boolean) : [],
+  ltspiceLib: q.get("lib") ?? "",
+  ltspiceLibDetected: true,
   theme: q.get("theme") === "light" ? "light" : "dark",
   showGrid: q.get("grid") !== "0",
 });

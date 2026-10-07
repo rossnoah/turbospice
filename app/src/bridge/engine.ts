@@ -6,7 +6,10 @@
 import { fromRust, symbolFromRust, toRust } from "../model/interop";
 import type { RsNetlistResult, RsNets, RsSchematic, RsSymbol } from "../model/rs";
 import type { Schematic, SymbolDef } from "../model/schematic";
+import type { LibArgs } from "../settings/settings";
 import { bridge } from "./index";
+
+export type { LibArgs };
 
 /** Read and parse an `.asc` file. */
 export async function openSchematic(path: string): Promise<Schematic> {
@@ -30,8 +33,8 @@ export function schematicText(sch: Schematic): Promise<string> {
 }
 
 /** Resolve and load symbols with LTspice's search rules (schematic folder, then the search paths). */
-export async function loadSymbols(names: string[], schematicDir: string | null, searchPaths: string[]): Promise<(SymbolDef | null)[]> {
-  const r = await bridge.engine<({ name: string; path: string; symbol: RsSymbol } | null)[]>("symbols_load", { names, schematicDir, searchPaths });
+export async function loadSymbols(names: string[], schematicDir: string | null, lib: LibArgs): Promise<(SymbolDef | null)[]> {
+  const r = await bridge.engine<({ name: string; path: string; symbol: RsSymbol } | null)[]>("symbols_load", { names, schematicDir, ...lib });
   return r.map((s) => (s ? symbolFromRust(s.symbol, s.name, s.path) : null));
 }
 
@@ -41,13 +44,102 @@ export interface SymbolEntry {
 }
 
 /** Fuzzy search of the symbol library (names, then descriptions). */
-export function searchSymbols(query: string, searchPaths: string[], limit = 200): Promise<SymbolEntry[]> {
-  return bridge.engine<SymbolEntry[]>("symbol_search", { query, searchPaths, limit });
+export function searchSymbols(query: string, lib: LibArgs, limit = 200): Promise<SymbolEntry[]> {
+  return bridge.engine<SymbolEntry[]>("symbol_search", { query, ...lib, limit });
+}
+
+/** A library root as listed by the part browser. */
+export interface IndexRoot {
+  label: string;
+  path: string;
+}
+
+/** One browsable symbol (see `app/src-tauri/core/src/symindex.rs`). */
+export interface IndexEntry {
+  /** Name for a `SYMBOL` line (`OpAmps\\opamp2`). */
+  name: string;
+  folder: string;
+  root: number;
+  path: string;
+  description: string;
+  prefix: string;
+  value: string;
+  spiceModel: string;
+  kind: string;
+  pins: number;
+}
+
+export interface SymbolIndex {
+  roots: IndexRoot[];
+  entries: IndexEntry[];
+}
+
+/** Every symbol under the library roots (and the schematic's folder), with metadata. Cached in Rust. */
+export function symbolIndex(schematicDir: string | null, lib: LibArgs): Promise<SymbolIndex> {
+  return bridge.engine<SymbolIndex>("symbol_index", { schematicDir, ...lib });
+}
+
+/** Read one `.asy` file by path. */
+export async function readSymbol(path: string, name = path): Promise<SymbolDef> {
+  return symbolFromRust(await bridge.engine<RsSymbol>("symbol_read", { path }), name, path);
+}
+
+/** Read an `.asy` file as the Rust document (for the symbol editor). */
+export function readSymbolDoc(path: string): Promise<RsSymbol> {
+  return bridge.engine<RsSymbol>("symbol_read", { path });
+}
+
+/** Write an `.asy` document (and refresh the library caches). */
+export async function saveSymbolDoc(path: string, symbol: RsSymbol): Promise<void> {
+  await bridge.engine("symbol_save", { path, symbol });
+}
+
+/** The `.asy` text a save would write. */
+export function symbolDocText(symbol: RsSymbol): Promise<string> {
+  return bridge.engine<string>("symbol_text", { symbol });
+}
+
+/** Parse `.asy` text. */
+export function parseSymbolDoc(text: string): Promise<RsSymbol> {
+  return bridge.engine<RsSymbol>("symbol_parse", { text });
+}
+
+/** Forget the engine's library caches (files changed on disk). */
+export async function refreshLibrary(): Promise<void> {
+  await bridge.engine("library_refresh", {});
+}
+
+export type CmpKind = "bjt" | "dio" | "jft" | "mos" | "cap" | "ind" | "res" | "bead";
+
+/** One entry of an LTspice component database (`lib/cmp/standard.*`). */
+export interface CmpPart {
+  name: string;
+  mfg: string;
+  modelType: string;
+  polarity: "N" | "P" | "";
+  category: string;
+  values: Record<string, number>;
+  model: string | null;
+  user: boolean;
+}
+
+const cmpCache = new Map<string, Promise<CmpPart[]>>();
+
+/** Parts of a component database under the LTspice library root (cached). */
+export function componentDb(libRoot: string, kind: CmpKind): Promise<CmpPart[]> {
+  const key = `${libRoot}\n${kind}`;
+  let p = cmpCache.get(key);
+  if (!p) {
+    p = bridge.engine<CmpPart[]>("component_db", { libRoot, kind });
+    p.catch(() => cmpCache.delete(key));
+    cmpCache.set(key, p);
+  }
+  return p;
 }
 
 /** SPICE netlist of a schematic, as LTspice's netlister writes it. */
-export function netlistSchematic(path: string | null, sch: Schematic, searchPaths: string[]): Promise<RsNetlistResult> {
-  return bridge.engine<RsNetlistResult>("schematic_netlist", { path, schematic: toRust(sch).doc, searchPaths });
+export function netlistSchematic(path: string | null, sch: Schematic, lib: LibArgs): Promise<RsNetlistResult> {
+  return bridge.engine<RsNetlistResult>("schematic_netlist", { path, schematic: toRust(sch).doc, ...lib });
 }
 
 /** Net and element names keyed by editing-model ids. */
@@ -65,9 +157,9 @@ export interface NetMap {
 }
 
 /** Connectivity with LTspice's net names (as they appear in the netlist and `.raw`). */
-export async function schematicNets(sch: Schematic, schematicDir: string | null, searchPaths: string[]): Promise<NetMap> {
+export async function schematicNets(sch: Schematic, schematicDir: string | null, lib: LibArgs): Promise<NetMap> {
   const { doc, ids } = toRust(sch);
-  const r = await bridge.engine<RsNets>("schematic_nets", { schematic: doc, schematicDir, searchPaths });
+  const r = await bridge.engine<RsNets>("schematic_nets", { schematic: doc, schematicDir, ...lib });
   return netMapFrom(r, ids);
 }
 

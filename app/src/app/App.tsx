@@ -46,7 +46,17 @@ export function initApp(): void {
     .then((d) => {
       const s = settings.get();
       const patch: Partial<typeof s> = {};
-      if (s.symbolPaths.length === 0 && d.symbol_dirs.length) patch.symbolPaths = d.symbol_dirs;
+      if (!s.ltspiceLibDetected) {
+        patch.ltspiceLibDetected = true;
+        if (!s.ltspiceLib && d.lib_roots.length) patch.ltspiceLib = d.lib_roots[0];
+      }
+      // Older settings listed the LTspice `lib/sym` folder as a search path.
+      const lib = patch.ltspiceLib ?? s.ltspiceLib;
+      if (lib) {
+        const sym = `${lib.replace(/[\\/]+$/, "")}/sym`;
+        const kept = s.symbolPaths.filter((p) => p.replace(/[\\/]+$/, "") !== sym);
+        if (kept.length !== s.symbolPaths.length) patch.symbolPaths = kept;
+      }
       if (!s.simulator.command && d.dev_simulator) patch.simulator = { command: d.dev_simulator, args: [] };
       if (Object.keys(patch).length) updateSettings(patch);
     })

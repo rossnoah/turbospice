@@ -36,7 +36,7 @@ await page.addInitScript(
     if (!localStorage.getItem("tspice.settings.v1")) {
       localStorage.setItem(
         "tspice.settings.v1",
-        JSON.stringify({ theme: "dark", simulator: { command: simCmd, args: [] }, symbolPaths: [], recentFiles: recent }),
+        JSON.stringify({ theme: "dark", simulator: { command: simCmd, args: [] }, symbolPaths: [], ltspiceLib: "", ltspiceLibDetected: true, recentFiles: recent }),
       );
     }
   },
@@ -60,6 +60,8 @@ await page.evaluate(() => {
   // the dev bridge would otherwise fill in detected library folders
   const s = JSON.parse(localStorage.getItem("tspice.settings.v1"));
   s.symbolPaths = [];
+  s.ltspiceLib = "";
+  s.ltspiceLibDetected = true;
   localStorage.setItem("tspice.settings.v1", JSON.stringify(s));
 });
 await page.reload();

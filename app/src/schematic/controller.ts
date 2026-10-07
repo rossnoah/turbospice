@@ -7,7 +7,7 @@ import { basename, dirname } from "../bridge";
 import type { FileFilter } from "../bridge/types";
 import type { Context } from "../commands/registry";
 import { emptySchematic, getAttr, type Point, type Schematic, type SymbolDef, type SymbolInstance, type TextItem } from "../model/schematic";
-import { settings } from "../settings/settings";
+import { addRecentPart, libArgs, settings } from "../settings/settings";
 import { themeChanged } from "../styles/theme";
 import { notify } from "../ui/toast";
 import { Emitter } from "../util/store";
@@ -21,6 +21,8 @@ import type { ViewTransform } from "./render";
 import { buildScene, type Scene } from "./scene";
 import { SymbolLibrary } from "./symbols";
 import * as dialogs from "./dialogs";
+import { partBrowser } from "./PartBrowser";
+import { configureAnalysisDialog, stepDialog } from "./AnalysisDialog";
 
 const MIN_SCALE = 0.05;
 const MAX_SCALE = 40;
@@ -75,12 +77,14 @@ export class SchematicController extends DocController implements EditorHost {
       viewPrefs.subscribe(() => this.repaint()),
     );
     let paths = settings.get().symbolPaths;
+    let lib = settings.get().ltspiceLib;
     let grid = settings.get().showGrid;
     this.unsubs.push(
       settings.subscribe(() => {
         const s = settings.get();
-        if (s.symbolPaths !== paths) {
+        if (s.symbolPaths !== paths || s.ltspiceLib !== lib) {
           paths = s.symbolPaths;
+          lib = s.ltspiceLib;
           this.symbols.invalidate();
         }
         if (s.showGrid !== grid) {
@@ -234,7 +238,7 @@ export class SchematicController extends DocController implements EditorHost {
     if (this.netCache && this.netCache.sch === sch && this.netCache.ver === ver) return this.netCache.nets;
     const entry: { sch: Schematic; ver: number; nets: NetMap | null } = { sch, ver, nets: null };
     this.netCache = entry;
-    schematicNets(sch, this.path ? dirname(this.path) : null, settings.get().symbolPaths)
+    schematicNets(sch, this.path ? dirname(this.path) : null, libArgs())
       .then((nets) => {
         entry.nets = nets;
         if (this.netCache === entry) this.repaint();
@@ -368,9 +372,11 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   async placeComponent(): Promise<void> {
-    const name = await dialogs.componentDialog(this);
+    const name = await partBrowser(this.path ? dirname(this.path) : null);
     this.focus();
-    if (name) await this.placeSymbol(name);
+    if (!name) return;
+    addRecentPart(name);
+    await this.placeSymbol(name);
   }
 
   /** The analysis directive (first `.tran`/`.ac`/... TEXT), if any. */
@@ -378,21 +384,57 @@ export class SchematicController extends DocController implements EditorHost {
     return this.schematic.texts.find((t) => t.kind === "directive" && t.text.split("\n").some((l) => ANALYSIS_RE.test(l)));
   }
 
-  async configureAnalysis(): Promise<void> {
-    const existing = this.analysisText();
-    const line = existing?.text.split("\n").find((l) => ANALYSIS_RE.test(l)) ?? ".tran 1m";
-    const next = await dialogs.analysisDialog(line);
-    this.focus();
-    if (next === null || !next.trim()) return;
-    if (existing) {
-      const text = existing.text
-        .split("\n")
-        .map((l) => (l === line ? next.trim() : l))
-        .join("\n");
-      this.commit({ ...this.schematic, texts: this.schematic.texts.map((t) => (t.id === existing.id ? { ...t, text } : t)) });
+  /** Names the analysis dialogs suggest: sources, nets and `.param` names. */
+  dialogContext(): { sources: string[]; nets: string[]; params: string[] } {
+    const sch = this.schematic;
+    const sources = new Set<string>();
+    for (const s of sch.symbols) {
+      const n = getAttr(s.attrs, "InstName");
+      const prefix = (this.symbols.get(s.name) ?? null)?.attrs.find(([k]) => k.toLowerCase() === "prefix")?.[1] ?? n?.charAt(0) ?? "";
+      if (n && /^[VI]/i.test(prefix)) sources.add(n);
+    }
+    const nets = new Set<string>();
+    for (const f of sch.flags) nets.add(f.name);
+    const cached = this.netCache?.nets;
+    if (cached) for (const n of cached.netItems.keys()) nets.add(n);
+    const params = new Set<string>();
+    for (const t of sch.texts) {
+      if (t.kind !== "directive") continue;
+      for (const m of t.text.matchAll(/^\s*\.param\s+(.*)$/gim)) for (const p of m[1].matchAll(/([A-Za-z_]\w*)\s*=/g)) params.add(p[1]);
+    }
+    return { sources: [...sources].sort(), nets: [...nets].sort(), params: [...params].sort() };
+  }
+
+  /** Edit a line of a directive in place, or place a new directive when there's no target. */
+  private replaceDirectiveLine(target: TextItem | undefined, line: string | undefined, next: string): void {
+    if (target && line !== undefined) {
+      const lines = target.text.split("\n");
+      const i = lines.indexOf(line);
+      if (i >= 0) lines[i] = next.trim();
+      this.commit({ ...this.schematic, texts: this.schematic.texts.map((t) => (t.id === target.id ? { ...t, text: lines.join("\n") } : t)) });
     } else {
       this.editor.startPlaceText(next.trim(), "directive");
     }
+  }
+
+  /** Configure Analysis: edits the schematic's analysis directive (or `textId`'s), or places a new one. */
+  async configureAnalysis(textId?: string): Promise<void> {
+    const existing = textId ? this.schematic.texts.find((t) => t.id === textId) : this.analysisText();
+    const line = existing?.text.split("\n").find((l) => ANALYSIS_RE.test(l));
+    const next = await configureAnalysisDialog(line ?? ".tran 1m", this.dialogContext());
+    this.focus();
+    if (next === null || !next.trim()) return;
+    this.replaceDirectiveLine(existing, line, next);
+  }
+
+  /** The `.step` helper: edits `textId`'s `.step` line, or places a new one. */
+  async editStep(textId?: string): Promise<void> {
+    const existing = textId ? this.schematic.texts.find((t) => t.id === textId) : undefined;
+    const line = existing?.text.split("\n").find((l) => /^\s*\.step\b/i.test(l));
+    const next = await stepDialog(line ?? null, this.dialogContext());
+    this.focus();
+    if (next === null || !next.trim()) return;
+    this.replaceDirectiveLine(existing, line, next);
   }
 
   /** Instance name helper for dialogs. */

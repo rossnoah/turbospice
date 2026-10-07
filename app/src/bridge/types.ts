@@ -55,7 +55,8 @@ export interface SimResultHandle {
 
 export interface DefaultPaths {
   home: string | null;
-  symbol_dirs: string[];
+  /** Detected LTspice library roots (folders holding `sym/` and `cmp/`). */
+  lib_roots: string[];
   platform: string;
   /** Dev machines only: local LTspice oracle wrapper to use as the simulator. */
   dev_simulator: string | null;

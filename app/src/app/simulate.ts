@@ -8,7 +8,7 @@ import { netlistSchematic } from "../bridge/engine";
 import type { SimResultHandle } from "../bridge/types";
 import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
-import { settings } from "../settings/settings";
+import { libArgs, settings } from "../settings/settings";
 import { notify } from "../ui/toast";
 import { Store } from "../util/store";
 import { WaveformController } from "../waveform";
@@ -131,7 +131,7 @@ export async function viewNetlist(doc: DocController | null = workspace.activeDo
   }
   let res;
   try {
-    res = await netlistSchematic(src.path, src.schematic, settings.get().symbolPaths);
+    res = await netlistSchematic(src.path, src.schematic, libArgs());
   } catch (e) {
     notify(`Netlisting failed: ${e instanceof Error ? e.message : String(e)}`, "error");
     return;

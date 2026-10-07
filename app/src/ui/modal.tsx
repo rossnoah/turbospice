@@ -54,29 +54,44 @@ export interface DialogProps {
   /** Called on Enter (outside textareas). */
   onSubmit?: () => void;
   width?: number;
+  /** Extra class on the dialog element (sizing, layout). */
+  className?: string;
 }
 
-export function Dialog({ title, children, footer, onClose, onSubmit, width }: DialogProps) {
+/** Multi-line editors where plain Enter inserts a newline (Ctrl/Cmd+Enter submits). */
+function isMultiline(t: EventTarget | null): boolean {
+  if (t instanceof HTMLTextAreaElement) return true;
+  return t instanceof HTMLElement && !!t.closest(".cm-editor");
+}
+
+export function Dialog({ title, children, footer, onClose, onSubmit, width, className }: DialogProps) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
-    const first = el?.querySelector<HTMLElement>("[autofocus], input, textarea, select, button");
+    if (!el) return;
+    // A field that focused itself (React autoFocus) wins; otherwise the first field.
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== el && el.contains(active) && !active.closest(".ts-dialog-header")) return;
+    const first =
+      el.querySelector<HTMLElement>(".ts-dialog-body :is(input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable=true])") ??
+      el.querySelector<HTMLElement>(".ts-dialog-footer .primary, .ts-dialog-body button, .ts-dialog-footer button");
     first?.focus();
     if (first instanceof HTMLInputElement) first.select();
   }, []);
   return (
     <div
       ref={ref}
-      className="ts-dialog"
+      className={className ? `ts-dialog ${className}` : "ts-dialog"}
       role="dialog"
       aria-label={title}
       style={width ? { width } : undefined}
       onKeyDown={(e) => {
         e.stopPropagation();
+        if (e.defaultPrevented) return;
         if (e.key === "Escape") {
           e.preventDefault();
           onClose();
-        } else if (e.key === "Enter" && onSubmit && !(e.target instanceof HTMLTextAreaElement && !e.metaKey && !e.ctrlKey)) {
+        } else if (e.key === "Enter" && onSubmit && !(isMultiline(e.target) && !e.metaKey && !e.ctrlKey)) {
           e.preventDefault();
           onSubmit();
         }

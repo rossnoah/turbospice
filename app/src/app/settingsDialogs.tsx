@@ -135,22 +135,69 @@ function SimulatorTab() {
 function LibraryTab() {
   const s = useStore(settings);
   const [found, setFound] = useState<string[]>([]);
+  const [libDraft, setLibDraft] = useState(s.ltspiceLib);
   useEffect(() => {
     bridge
       .defaultPaths()
-      .then((d) => setFound(d.symbol_dirs))
+      .then((d) => setFound(d.lib_roots))
       .catch(() => setFound([]));
   }, []);
   const set = (paths: string[]) => updateSettings({ symbolPaths: paths });
   return (
     <>
+      <h3>LTspice library</h3>
+      <p className="ts-hint">
+        An installed LTspice library folder (the one containing <code>sym</code> and <code>cmp</code>). Its symbols are
+        searched after your own folders, and its component lists feed the part pickers. Files are read in place.
+      </p>
+      <div className="ts-row">
+        <input
+          className="ts-input mono"
+          placeholder="/path/to/LTspice/lib"
+          value={libDraft}
+          aria-label="LTspice library folder"
+          onChange={(e) => setLibDraft(e.target.value)}
+          onBlur={() => updateSettings({ ltspiceLib: libDraft.trim() })}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") updateSettings({ ltspiceLib: libDraft.trim() });
+          }}
+        />
+        {s.ltspiceLib && (
+          <button
+            className="ts-icon-btn"
+            title="Don't use an LTspice library"
+            onClick={() => {
+              setLibDraft("");
+              updateSettings({ ltspiceLib: "" });
+            }}
+          >
+            <Trash2 size={14} />
+          </button>
+        )}
+      </div>
+      {found
+        .filter((f) => f !== s.ltspiceLib)
+        .map((f) => (
+          <div key={f} className="ts-pathrow">
+            <code>{f}</code>
+            <button
+              className="ts-btn"
+              onClick={() => {
+                setLibDraft(f);
+                updateSettings({ ltspiceLib: f });
+              }}
+            >
+              Use
+            </button>
+          </div>
+        ))}
       <h3>Symbol search paths</h3>
       <p className="ts-hint">
         Symbols (<code>.asy</code>) are looked up in the schematic&apos;s folder first, then in these folders and their
-        subfolders, by path and then by bare name. Library files are read in place and never copied.
+        subfolders, then the LTspice library, then turbo-spice&apos;s own basic symbols.
       </p>
       <div className="ts-pathlist">
-        {s.symbolPaths.length === 0 && <div className="ts-empty">No folders yet: built-in basic symbols only.</div>}
+        {s.symbolPaths.length === 0 && <div className="ts-empty">No extra folders.</div>}
         {s.symbolPaths.map((p, i) => (
           <div key={p} className="ts-pathrow">
             <code>{p}</code>
@@ -163,21 +210,6 @@ function LibraryTab() {
       <div className="ts-row">
         <AddPath onAdd={(p) => set([...s.symbolPaths.filter((x) => x !== p), p])} />
       </div>
-      {found.filter((f) => !s.symbolPaths.includes(f)).length > 0 && (
-        <>
-          <h3>Detected</h3>
-          {found
-            .filter((f) => !s.symbolPaths.includes(f))
-            .map((f) => (
-              <div key={f} className="ts-pathrow">
-                <code>{f}</code>
-                <button className="ts-btn" onClick={() => set([...s.symbolPaths, f])}>
-                  <Plus size={14} /> Add
-                </button>
-              </div>
-            ))}
-        </>
-      )}
     </>
   );
 }

@@ -178,16 +178,17 @@ export function tspiceDevApi(): Plugin {
             case "default-paths": {
               const h = homedir();
               const dev = devTree();
+              // LTspice library roots (folders holding sym/ and cmp/).
               const cands = [
-                process.env.TSPICE_SYM_DIR,
-                join(h, "Library/Application Support/LTspice/lib/sym"),
-                join(h, "Documents/LTspice/lib/sym"),
-                join(h, "AppData/Local/LTspice/lib/sym"),
-                dev ? join(dev, "re/extract/lib/lib/sym") : undefined,
-              ].filter((p): p is string => !!p && existsSync(p));
+                process.env.TSPICE_LTSPICE_LIB,
+                join(h, "Library/Application Support/LTspice/lib"),
+                join(h, "Documents/LTspice/lib"),
+                join(h, "AppData/Local/LTspice/lib"),
+                dev ? join(dev, "re/extract/lib/lib") : undefined,
+              ].filter((p): p is string => !!p && existsSync(join(p, "sym")));
               return json({
                 home: h,
-                symbol_dirs: cands,
+                lib_roots: cands,
                 platform: platform(),
                 dev_simulator: dev ? join(dev, "re/scripts/ltspice-run") : null,
               });

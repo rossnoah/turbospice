@@ -22,6 +22,9 @@ use tspice_schematic::{
     LibraryConfig, NetlistOptions, PlotSettings, Schematic, Symbol, SymbolLibrary,
 };
 
+mod cmpdb;
+mod symindex;
+
 /// Dispatch one engine call. `args` is the command's argument object.
 pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
     match cmd {
@@ -43,11 +46,55 @@ pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
         "symbols_load" => to_json(symbols_load(parse(args)?)),
         "symbol_search" => {
             let a: SearchArgs = parse(args)?;
-            let lib = library(&a.search_paths);
+            let lib = library(&a.lib);
             to_json(lib.search(&a.query, a.limit.unwrap_or(200)))
+        }
+        "symbol_index" => {
+            let a: IndexArgs = parse(args)?;
+            let lib = library(&a.lib);
+            let roots = browse_roots(&a.lib, a.schematic_dir.as_deref());
+            to_json(&*symindex::index(&lib, &roots))
+        }
+        "symbol_read" => {
+            let a: PathArgs = parse(args)?;
+            let bytes = std::fs::read(&a.path).map_err(|e| format!("{}: {e}", a.path))?;
+            to_json(Symbol::parse(&bytes))
+        }
+        "symbol_parse" => {
+            let a: TextArgs = parse(args)?;
+            to_json(Symbol::parse_str(&a.text))
+        }
+        "symbol_save" => {
+            let a: SymbolSaveArgs = parse(args)?;
+            std::fs::write(&a.path, a.symbol.to_bytes()).map_err(|e| format!("{}: {e}", a.path))?;
+            if let Ok(g) = LIB.lock()
+                && let Some((_, lib)) = g.as_ref()
+            {
+                lib.refresh();
+            }
+            symindex::invalidate();
+            Ok(Value::Null)
+        }
+        "symbol_text" => {
+            let a: SymbolArgs = parse(args)?;
+            Ok(Value::String(a.symbol.to_text()))
+        }
+        "library_info" => {
+            let a: LibArgs = parse(args)?;
+            to_json(LibraryInfo {
+                roots: library_roots(&a)
+                    .into_iter()
+                    .map(|(p, label)| symindex::IndexRoot {
+                        label,
+                        path: p.to_string_lossy().into_owned(),
+                    })
+                    .collect(),
+                bundled: bundled_sym_dir().map(|p| p.to_string_lossy().into_owned()),
+            })
         }
         "library_refresh" => {
             *LIB.lock().map_err(|e| e.to_string())? = None;
+            symindex::invalidate();
             Ok(Value::Null)
         }
         "schematic_netlist" => to_json(schematic_netlist(parse(args)?)),
@@ -72,6 +119,10 @@ pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
         "plt_parse" => {
             let a: TextArgs = parse(args)?;
             to_json(PlotSettings::parse_str(&a.text))
+        }
+        "component_db" => {
+            let a: cmpdb::CmpArgs = parse(args)?;
+            to_json(cmpdb::load(Path::new(&a.lib_root), &a.kind)?)
         }
         _ => Err(format!("unknown engine command {cmd:?}")),
     }
@@ -118,34 +169,154 @@ struct PltArgs {
 }
 
 #[derive(Deserialize)]
+struct SymbolSaveArgs {
+    path: String,
+    symbol: Symbol,
+}
+
+#[derive(Deserialize)]
+struct SymbolArgs {
+    symbol: Symbol,
+}
+
+/// Where symbols come from: the user's extra folders, the LTspice library
+/// root (the folder holding `sym/` and `cmp/`) and our bundled library.
+#[derive(Deserialize, Default, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct LibArgs {
+    #[serde(default)]
+    pub search_paths: Vec<String>,
+    #[serde(default)]
+    pub lib_root: Option<String>,
+}
+
+#[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct SearchArgs {
     query: String,
-    #[serde(default)]
-    search_paths: Vec<String>,
+    #[serde(flatten)]
+    lib: LibArgs,
     limit: Option<usize>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct IndexArgs {
+    #[serde(flatten)]
+    lib: LibArgs,
+    schematic_dir: Option<String>,
+}
+
+#[derive(Serialize)]
+struct LibraryInfo {
+    roots: Vec<symindex::IndexRoot>,
+    bundled: Option<String>,
 }
 
 // ---------------------------------------------------------------- library
 
-/// The symbol library for the current search paths. Rebuilt (and its file
-/// index re-scanned) only when the paths change or on `library_refresh`.
-static LIB: Mutex<Option<(Vec<String>, Arc<SymbolLibrary>)>> = Mutex::new(None);
+static LIBRARY_DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
-fn library(search_paths: &[String]) -> Arc<SymbolLibrary> {
-    let mut g = LIB.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some((paths, lib)) = g.as_ref()
-        && paths == search_paths
-    {
-        return lib.clone();
+/// Where our bundled library (`<dir>/sym`) is installed (the desktop app's
+/// resources). Without it, the source tree's `library/` is used.
+pub fn set_library_dir(dir: PathBuf) {
+    let _ = LIBRARY_DIR.set(dir);
+}
+
+/// Our own symbol library (`library/sym`), searched after the user's folders
+/// and the LTspice library. `TSPICE_LIBRARY_DIR` overrides it.
+pub fn bundled_sym_dir() -> Option<PathBuf> {
+    let configured = std::env::var_os("TSPICE_LIBRARY_DIR")
+        .map(PathBuf::from)
+        .or_else(|| LIBRARY_DIR.get().cloned());
+    if let Some(d) = configured {
+        let p = d.join("sym");
+        if p.is_dir() {
+            return Some(p);
+        }
     }
-    let lib = Arc::new(SymbolLibrary::new(LibraryConfig {
-        user_paths: search_paths.iter().map(PathBuf::from).collect(),
+    let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../library/sym");
+    p.is_dir().then(|| p.canonicalize().unwrap_or(p))
+}
+
+/// The LTspice library's `sym` folder for a configured library root (the
+/// root itself is accepted if it already is a `sym` folder).
+fn ltspice_sym_dir(lib: &LibArgs) -> Option<PathBuf> {
+    let root = PathBuf::from(lib.lib_root.as_deref()?.trim());
+    let sym = root.join("sym");
+    if sym.is_dir() {
+        Some(sym)
+    } else if root.is_dir()
+        && root
+            .file_name()
+            .is_some_and(|n| n.eq_ignore_ascii_case("sym"))
+    {
+        Some(root)
+    } else {
+        None
+    }
+}
+
+/// Library roots in resolution order (after the schematic's own folder):
+/// the user's folders, the LTspice library, then ours.
+fn library_roots(lib: &LibArgs) -> Vec<(PathBuf, String)> {
+    let mut out: Vec<(PathBuf, String)> = Vec::new();
+    let mut push = |p: PathBuf, label: String| {
+        if !out.iter().any(|(q, _)| *q == p) {
+            out.push((p, label));
+        }
+    };
+    for p in &lib.search_paths {
+        let pb = PathBuf::from(p);
+        let label = pb
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| p.clone());
+        push(pb, label);
+    }
+    if let Some(p) = ltspice_sym_dir(lib) {
+        push(p, "LTspice".into());
+    }
+    if let Some(p) = bundled_sym_dir() {
+        push(p, "turbo-spice".into());
+    }
+    out
+}
+
+/// Roots shown in the part browser: the schematic's folder first (top level
+/// only), then the library roots.
+fn browse_roots(lib: &LibArgs, schematic_dir: Option<&str>) -> Vec<(PathBuf, String, bool)> {
+    let mut out: Vec<(PathBuf, String, bool)> = Vec::new();
+    if let Some(d) = schematic_dir.filter(|d| !d.is_empty()) {
+        out.push((PathBuf::from(d), "This folder".into(), false));
+    }
+    for (p, l) in library_roots(lib) {
+        if !out.iter().any(|(q, _, _)| *q == p) {
+            out.push((p, l, true));
+        }
+    }
+    out
+}
+
+/// The symbol library for the current configuration. Rebuilt (and its file
+/// index re-scanned) only when the roots change or on `library_refresh`.
+static LIB: Mutex<Option<(Vec<PathBuf>, Arc<SymbolLibrary>)>> = Mutex::new(None);
+
+fn library(lib: &LibArgs) -> Arc<SymbolLibrary> {
+    let roots: Vec<PathBuf> = library_roots(lib).into_iter().map(|(p, _)| p).collect();
+    let mut g = LIB.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((paths, l)) = g.as_ref()
+        && *paths == roots
+    {
+        return l.clone();
+    }
+    let l = Arc::new(SymbolLibrary::new(LibraryConfig {
+        user_paths: roots.clone(),
         lib_sym_root: None,
         schematic_subdirs: true,
     }));
-    *g = Some((search_paths.to_vec(), lib.clone()));
-    lib
+    *g = Some((roots, l.clone()));
+    l
 }
 
 // ---------------------------------------------------------------- schematics
@@ -167,8 +338,8 @@ fn schematic_open(a: PathArgs) -> Result<OpenResult, String> {
 struct SymbolsArgs {
     names: Vec<String>,
     schematic_dir: Option<String>,
-    #[serde(default)]
-    search_paths: Vec<String>,
+    #[serde(flatten)]
+    lib: LibArgs,
 }
 
 #[derive(Serialize)]
@@ -179,7 +350,7 @@ struct LoadedSymbol {
 }
 
 fn symbols_load(a: SymbolsArgs) -> Vec<Option<LoadedSymbol>> {
-    let lib = library(&a.search_paths);
+    let lib = library(&a.lib);
     let dir = a.schematic_dir.as_deref().map(Path::new);
     a.names
         .iter()
@@ -198,12 +369,12 @@ fn symbols_load(a: SymbolsArgs) -> Vec<Option<LoadedSymbol>> {
 struct NetlistArgs {
     path: Option<String>,
     schematic: Schematic,
-    #[serde(default)]
-    search_paths: Vec<String>,
+    #[serde(flatten)]
+    lib: LibArgs,
 }
 
 fn schematic_netlist(a: NetlistArgs) -> tspice_schematic::NetlistResult {
-    let lib = library(&a.search_paths);
+    let lib = library(&a.lib);
     let path = a.path.as_deref().map(Path::new);
     tspice_schematic::netlist(&a.schematic, path, &lib, &NetlistOptions::default())
 }
@@ -213,8 +384,8 @@ fn schematic_netlist(a: NetlistArgs) -> tspice_schematic::NetlistResult {
 struct NetsArgs {
     schematic: Schematic,
     schematic_dir: Option<String>,
-    #[serde(default)]
-    search_paths: Vec<String>,
+    #[serde(flatten)]
+    lib: LibArgs,
 }
 
 /// One net, by item indices into `Schematic::items`.
@@ -240,7 +411,7 @@ pub struct NetsResult {
 }
 
 fn schematic_nets(a: NetsArgs) -> NetsResult {
-    let lib = library(&a.search_paths);
+    let lib = library(&a.lib);
     let dir = a.schematic_dir.as_deref().map(Path::new);
     let sch = &a.schematic;
     let mut resolved: HashMap<usize, Arc<Symbol>> = HashMap::new();

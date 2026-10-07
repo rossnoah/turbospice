@@ -13,8 +13,19 @@ export interface KeyOverride {
 export interface Settings {
   theme: ThemePref;
   simulator: { command: string; args: string[] };
-  /** Symbol library roots (searched in order after the schematic's folder). */
+  /** Extra symbol folders (searched in order after the schematic's folder). */
   symbolPaths: string[];
+  /**
+   * The LTspice library root (the folder holding `sym/` and `cmp/`), searched
+   * after `symbolPaths`; "" for none. Our bundled library comes last.
+   */
+  ltspiceLib: string;
+  /** The LTspice library was auto-detected once (don't re-add it if cleared). */
+  ltspiceLibDetected: boolean;
+  /** Recently placed symbols (part browser), most recent first. */
+  recentParts: string[];
+  /** Mark unconnected pins and other problems on the schematic. */
+  liveDiagnostics: boolean;
   keymapPreset: KeymapPresetId;
   keyOverrides: KeyOverride[];
   recentFiles: string[];
@@ -29,6 +40,10 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "dark",
   simulator: { command: "", args: [] },
   symbolPaths: [],
+  ltspiceLib: "",
+  ltspiceLibDetected: false,
+  recentParts: [],
+  liveDiagnostics: true,
   keymapPreset: "default",
   keyOverrides: [],
   recentFiles: [],
@@ -59,6 +74,21 @@ settings.subscribe(() => {
 
 export function updateSettings(patch: Partial<Settings>): void {
   settings.set({ ...settings.get(), ...patch });
+}
+
+/** Library configuration as the engine calls take it. */
+export interface LibArgs {
+  searchPaths: string[];
+  libRoot: string | null;
+}
+
+export function libArgs(s: Settings = settings.get()): LibArgs {
+  return { searchPaths: s.symbolPaths, libRoot: s.ltspiceLib.trim() || null };
+}
+
+export function addRecentPart(name: string): void {
+  const list = [name, ...settings.get().recentParts.filter((p) => p.toLowerCase() !== name.toLowerCase())].slice(0, 16);
+  updateSettings({ recentParts: list });
 }
 
 export function addRecentFile(path: string): void {

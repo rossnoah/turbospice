@@ -38,7 +38,8 @@ fn file_exists(path: String) -> bool {
 #[derive(Serialize)]
 struct DefaultPaths {
     home: Option<String>,
-    symbol_dirs: Vec<String>,
+    /// Detected LTspice library roots (folders holding `sym/` and `cmp/`).
+    lib_roots: Vec<String>,
     platform: &'static str,
     /// Debug builds only: a local LTspice oracle wrapper found next to the
     /// source tree (`re/scripts/ltspice-run`), for the dev edit→run loop.
@@ -67,23 +68,26 @@ fn default_paths() -> DefaultPaths {
         .or_else(|| std::env::var_os("USERPROFILE"))
         .map(PathBuf::from);
     let mut cands: Vec<PathBuf> = Vec::new();
+    if let Some(l) = std::env::var_os("TSPICE_LTSPICE_LIB") {
+        cands.push(PathBuf::from(l));
+    }
     if let Some(h) = &home {
-        cands.push(h.join("Library/Application Support/LTspice/lib/sym"));
-        cands.push(h.join("Documents/LTspice/lib/sym"));
-        cands.push(h.join("AppData/Local/LTspice/lib/sym"));
+        cands.push(h.join("Library/Application Support/LTspice/lib"));
+        cands.push(h.join("Documents/LTspice/lib"));
+        cands.push(h.join("AppData/Local/LTspice/lib"));
     }
     if let Some(l) = std::env::var_os("LOCALAPPDATA") {
-        cands.push(PathBuf::from(l).join("LTspice/lib/sym"));
+        cands.push(PathBuf::from(l).join("LTspice/lib"));
     }
     let dev = dev_tree();
     if let Some(d) = &dev {
-        cands.push(d.join("re/extract/lib/lib/sym"));
+        cands.push(d.join("re/extract/lib/lib"));
     }
     DefaultPaths {
         home: home.map(|h| h.to_string_lossy().into_owned()),
-        symbol_dirs: cands
+        lib_roots: cands
             .into_iter()
-            .filter(|p| p.is_dir())
+            .filter(|p| p.join("sym").is_dir())
             .map(|p| p.to_string_lossy().into_owned())
             .collect(),
         platform: std::env::consts::OS,
@@ -215,6 +219,17 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::default())
+        .setup(|app| {
+            // Our bundled symbol library (release builds ship it as a resource).
+            use tauri::Manager;
+            if let Ok(dir) = app.path().resource_dir() {
+                let lib = dir.join("library");
+                if lib.join("sym").is_dir() {
+                    tspice_app_core::set_library_dir(lib);
+                }
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             read_file,
             write_file,

@@ -3799,6 +3799,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tspice-schematic",
+ "tspice-units",
 ]
 
 [[package]]

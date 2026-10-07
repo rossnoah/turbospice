@@ -6,7 +6,7 @@
  */
 import { loadSymbols } from "../bridge/engine";
 import type { SymbolDef } from "../model/schematic";
-import { settings } from "../settings/settings";
+import { libArgs } from "../settings/settings";
 import { Emitter } from "../util/store";
 import { builtinSymbol } from "./builtinSymbols";
 
@@ -74,7 +74,7 @@ export class SymbolLibrary {
   private async flush(names: string[], waiters: ((d: SymbolDef | null) => void)[]): Promise<void> {
     let defs: (SymbolDef | null)[] = [];
     try {
-      defs = await loadSymbols(names, this.schematicDir(), settings.get().symbolPaths);
+      defs = await loadSymbols(names, this.schematicDir(), libArgs());
     } catch (e) {
       console.warn("symbol resolution failed", e);
     }
