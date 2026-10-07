@@ -75,6 +75,26 @@ export class Workspace {
     this.commit({ ...this.layout, groups, activeGroup: opts.background ? this.layout.activeGroup : target.id });
   }
 
+  /**
+   * Open `doc` in a new group next to the group holding `nextTo`
+   * (e.g. a waveform above its schematic, as LTspice tiles them).
+   */
+  openSplit(doc: DocController, nextTo: string | null, orientation: "row" | "column", before = false): void {
+    this.docs.set(doc.id, doc);
+    this.docUnsubs.set(doc.id, doc.changed.subscribe(() => this.changed.emit()));
+    const ref = (nextTo && this.groupOf(nextTo)) || this.activeGroup;
+    const ng = newGroup([doc.id]);
+    const groups: TabGroup[] = [];
+    for (const g of this.layout.groups) {
+      if (g.id === ref.id) {
+        if (g.tabs.length === 0) groups.push(ng);
+        else if (before) groups.push(ng, g);
+        else groups.push(g, ng);
+      } else groups.push(g);
+    }
+    this.commit({ orientation, groups, activeGroup: ng.id });
+  }
+
   activate(docId: string): void {
     const g = this.groupOf(docId);
     if (!g) return;

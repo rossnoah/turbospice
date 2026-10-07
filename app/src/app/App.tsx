@@ -1,0 +1,116 @@
+import { useEffect } from "react";
+import { bridge, isTauri } from "../bridge";
+import { registerCommands } from "../commands/registry";
+import { NetlistController, netlistCommands } from "../netlist";
+import { SchematicController, schematicCommands } from "../schematic";
+import { settings, updateSettings } from "../settings/settings";
+import { applyTheme } from "../styles/theme";
+import { ModalHost } from "../ui/modal";
+import { ToastHost } from "../ui/toast";
+import { useStore } from "../util/store";
+import { WaveformController, waveCommands } from "../waveform";
+import { workspace } from "../workspace/workspace";
+import { appCommands } from "./appCommands";
+import { closeAll, openPath } from "./documents";
+import { installKeyboard, runDeduped } from "./keyboard";
+import { MenuBar } from "./MenuBar";
+import { installNativeMenu } from "./nativeMenu";
+import { CommandPalette } from "./palette";
+import { StatusBar } from "./StatusBar";
+import { Toolbar } from "./Toolbar";
+import { WorkspaceView } from "./WorkspaceView";
+
+function active<T>(cls: abstract new (...a: never[]) => T): () => T | null {
+  return () => {
+    const d = workspace.activeDoc();
+    return d instanceof cls ? (d as T) : null;
+  };
+}
+
+let initialized = false;
+
+/** One-time setup: commands, theme, first-run defaults. */
+export function initApp(): void {
+  if (initialized) return;
+  initialized = true;
+  applyTheme();
+  registerCommands(appCommands());
+  registerCommands(schematicCommands(active(SchematicController)));
+  registerCommands(waveCommands(active(WaveformController)));
+  registerCommands(netlistCommands(active(NetlistController)));
+  // First run: pick up detected symbol folders and (on dev machines) the oracle.
+  bridge
+    .defaultPaths()
+    .then((d) => {
+      const s = settings.get();
+      const patch: Partial<typeof s> = {};
+      if (s.symbolPaths.length === 0 && d.symbol_dirs.length) patch.symbolPaths = d.symbol_dirs;
+      if (!s.simulator.command && d.dev_simulator) patch.simulator = { command: d.dev_simulator, args: [] };
+      if (Object.keys(patch).length) updateSettings(patch);
+    })
+    .catch(() => undefined);
+  window.addEventListener("tspice:open", (e) => void openPath((e as CustomEvent<string>).detail));
+}
+
+export function App() {
+  const s = useStore(settings);
+
+  useEffect(() => installKeyboard(), []);
+  useEffect(() => (isTauri ? installNativeMenu() : undefined), []);
+
+  // Window title follows the active document.
+  useEffect(() => {
+    const update = () => {
+      const d = workspace.activeDoc();
+      const title = d ? `${d.isDirty() ? "● " : ""}${d.title()} — turbo-spice` : "turbo-spice";
+      if (document.title !== title) {
+        document.title = title;
+        if (isTauri) {
+          import("@tauri-apps/api/window").then(({ getCurrentWindow }) => getCurrentWindow().setTitle(title)).catch(() => undefined);
+        }
+      }
+    };
+    update();
+    return workspace.changed.subscribe(update);
+  }, []);
+
+  // Desktop: drag & drop files, and confirm closing with unsaved changes.
+  useEffect(() => {
+    if (!isTauri) return;
+    const offs: (() => void)[] = [];
+    let closing = false;
+    void (async () => {
+      const { getCurrentWebview } = await import("@tauri-apps/api/webview");
+      const { getCurrentWindow } = await import("@tauri-apps/api/window");
+      offs.push(
+        await getCurrentWebview().onDragDropEvent((ev) => {
+          if (ev.payload.type === "drop") for (const p of ev.payload.paths) void openPath(p);
+        }),
+      );
+      const win = getCurrentWindow();
+      offs.push(
+        await win.onCloseRequested(async (ev) => {
+          if (closing || !workspace.allDocs().some((d) => d.isDirty())) return;
+          ev.preventDefault();
+          if (await closeAll()) {
+            closing = true;
+            await win.destroy();
+          }
+        }),
+      );
+    })();
+    return () => offs.forEach((o) => o());
+  }, []);
+
+  return (
+    <div className="ts-app">
+      {!isTauri && <MenuBar />}
+      {s.showToolbar && <Toolbar />}
+      <WorkspaceView />
+      {s.showStatusBar && <StatusBar />}
+      <CommandPalette onRun={runDeduped} />
+      <ModalHost />
+      <ToastHost />
+    </div>
+  );
+}

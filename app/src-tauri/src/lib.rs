@@ -40,6 +40,25 @@ struct DefaultPaths {
     home: Option<String>,
     symbol_dirs: Vec<String>,
     platform: &'static str,
+    /// Debug builds only: a local LTspice oracle wrapper found next to the
+    /// source tree (`re/scripts/ltspice-run`), for the dev edit→run loop.
+    dev_simulator: Option<String>,
+}
+
+/// Debug builds: walk up from the crate dir looking for the dirty-room `re/`
+/// tree (present only on dev machines) to suggest local tools and symbols.
+fn dev_tree() -> Option<PathBuf> {
+    if !cfg!(debug_assertions) {
+        return None;
+    }
+    let mut dir = Some(PathBuf::from(env!("CARGO_MANIFEST_DIR")));
+    while let Some(d) = dir {
+        if d.join("re/runtime").is_dir() && d.join("re/scripts/ltspice-run").is_file() {
+            return Some(d);
+        }
+        dir = d.parent().map(Path::to_path_buf);
+    }
+    None
 }
 
 #[tauri::command]
@@ -54,10 +73,15 @@ fn default_paths() -> DefaultPaths {
     if let Some(l) = std::env::var_os("LOCALAPPDATA") {
         cands.push(PathBuf::from(l).join("LTspice/lib/sym"));
     }
+    let dev = dev_tree();
+    if let Some(d) = &dev {
+        cands.push(d.join("re/extract/lib/lib/sym"));
+    }
     DefaultPaths {
         home: home.map(|h| h.to_string_lossy().into_owned()),
         symbol_dirs: cands.into_iter().filter(|p| p.is_dir()).map(|p| p.to_string_lossy().into_owned()).collect(),
         platform: std::env::consts::OS,
+        dev_simulator: dev.map(|d| d.join("re/scripts/ltspice-run").to_string_lossy().into_owned()),
     }
 }
 

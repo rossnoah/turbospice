@@ -85,6 +85,17 @@ async function readBody(req: Connect.IncomingMessage): Promise<Buffer> {
 
 let current: ChildProcess | null = null;
 
+/** Walk up from this file to the dev machine's `re/` dirty-room tree, if any. */
+function devTree(): string | null {
+  let d = dirname(new URL(import.meta.url).pathname);
+  for (;;) {
+    if (existsSync(join(d, "re/runtime")) && existsSync(join(d, "re/scripts/ltspice-run"))) return d;
+    const up = dirname(d);
+    if (up === d) return null;
+    d = up;
+  }
+}
+
 function decodeLog(b: Buffer): string {
   return b.length > 1 && b[1] === 0 ? b.toString("utf16le") : b.toString("utf8");
 }
@@ -155,13 +166,20 @@ export function tspiceDevApi(): Plugin {
               return json(existsSync(body.path));
             case "default-paths": {
               const h = homedir();
+              const dev = devTree();
               const cands = [
                 process.env.TSPICE_SYM_DIR,
                 join(h, "Library/Application Support/LTspice/lib/sym"),
                 join(h, "Documents/LTspice/lib/sym"),
                 join(h, "AppData/Local/LTspice/lib/sym"),
+                dev ? join(dev, "re/extract/lib/lib/sym") : undefined,
               ].filter((p): p is string => !!p && existsSync(p));
-              return json({ home: h, symbol_dirs: cands, platform: platform() });
+              return json({
+                home: h,
+                symbol_dirs: cands,
+                platform: platform(),
+                dev_simulator: dev ? join(dev, "re/scripts/ltspice-run") : null,
+              });
             }
             case "symbol-resolve": {
               const p = resolveSymbol(body.name, body.schematicDir ?? null, body.searchPaths ?? []);
