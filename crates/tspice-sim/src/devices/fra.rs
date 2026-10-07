@@ -664,6 +664,22 @@ fn phasor(t: &[f64], y: &[f64], f: f64, a: f64, b: f64) -> Complex64 {
     s * 2.0 / (b - a)
 }
 
+/// Mean of the piecewise-linear waveform over `[a, b]`.
+fn mean(t: &[f64], y: &[f64], a: f64, b: f64) -> f64 {
+    let mut s = 0.0;
+    let at = |k: usize, x: f64| y[k] + (y[k + 1] - y[k]) * (x - t[k]) / (t[k + 1] - t[k]);
+    for k in t.partition_point(|&x| x <= a).saturating_sub(1)..t.len().saturating_sub(1) {
+        if t[k] >= b {
+            break;
+        }
+        let (t0, t1) = (t[k].max(a), t[k + 1].min(b));
+        if t1 > t0 {
+            s += 0.5 * (at(k, t0) + at(k, t1)) * (t1 - t0);
+        }
+    }
+    s / (b - a)
+}
+
 /// Engineering format for the margin report (`3.519 kHz`).
 fn freq_text(f: f64) -> String {
     if !f.is_finite() {
@@ -845,6 +861,10 @@ pub fn results(ckt: &FlatCircuit, ds: &Dataset) -> Result<(Vec<FraOutput>, Vec<S
                 if k == 0 {
                     w0 = seg.start + a.params.tsettle;
                 }
+                // The first group's window (after tsettle, not a whole number
+                // of periods) is measured without its mean, so a DC level
+                // does not leak into the tone.
+                let first = k == 0;
                 for (i, &(f, _)) in seg.tones.iter().enumerate() {
                     if w1 > tend * (1.0 + 1e-12) {
                         log.push(format!(
@@ -854,8 +874,17 @@ pub fn results(ckt: &FlatCircuit, ds: &Dataset) -> Result<(Vec<FraOutput>, Vec<S
                         ));
                         continue;
                     }
-                    let pin = phasor(&t, &vin, f, w0, w1);
-                    let pout = phasor(&t, &vout, f, w0, w1);
+                    let one = phasor(&t, &vec![1.0; t.len()], f, w0, w1);
+                    let ph = |y: &[f64]| -> Complex64 {
+                        let p = phasor(&t, y, f, w0, w1);
+                        if first {
+                            p - mean(&t, y, w0, w1) * one
+                        } else {
+                            p
+                        }
+                    };
+                    let pin = ph(&vin);
+                    let pout = ph(&vout);
                     let pp = Complex64::new(seg.pp[i], 0.0);
                     let mut row = Vec::new();
                     if a.params.zm {
@@ -868,10 +897,10 @@ pub fn results(ckt: &FlatCircuit, ds: &Dataset) -> Result<(Vec<FraOutput>, Vec<S
                     }
                     row.push(pp);
                     if let Some(v) = &vint {
-                        row.push(phasor(&t, v, f, w0, w1) / pout);
+                        row.push(ph(v) / pout);
                     }
                     for (num, den) in &pv {
-                        row.push(phasor(&t, num, f, w0, w1) / phasor(&t, den, f, w0, w1));
+                        row.push(ph(num) / ph(den));
                     }
                     rows.push((f, row));
                 }
@@ -1002,7 +1031,7 @@ mod tests {
         p.fcoarse = Some(4e3);
         let f = p.frequencies();
         assert_eq!(f.len(), 7);
-        assert!(close(f[1], 11313.708498984761) && f[5] == 2000.0 && f[6] == 1000.0);
+        assert!(close(f[1], 11_313.708_498_984_76) && f[5] == 2000.0 && f[6] == 1000.0);
         let mut p = params(1e3, 8e3, 4.0, 1e-4);
         p.flist = vec![1e3, 3e3, 5e3];
         let f = p.frequencies();

@@ -325,7 +325,7 @@ Circuits `analysis/noise_misc`, `noise_order`, `noise_behavioral`, `noise_bsrc_r
 
 ### `.fra` and `@`/`&` devices (dot-commands.md §1.7, elements.md §24)
 
-Circuits `fra/fra_loop`, `fra_zm`, `fra_multitone`, `fra_two`, `fra_tstop`, `fra_margin`, plus ~25
+Circuits `fra/fra_loop`, `fra_zm`, `fra_multitone`, `fra_two`, `fra_tstop`, `fra_margin`, `fra_buck`, plus ~25
 probes (frequency lists, `oct`, `fcoarse`, `tavgmin`, `delay`, `nmax`, `pp*`, `intnode`, `refnode`).
 
 | Question | Answer |
@@ -335,12 +335,12 @@ probes (frequency lists, `oct`, `fcoarse`, `tavgmin`, `delay`, `nmax`, `pp*`, `i
 | Group length | `ramp + tsettle + N·T_base + 0.08·T_top` (N whole base periods ≥ `tavgmin`); the first group has a `sin(π/2·t/Tr)` amplitude ramp, `Tr = min(T_top/4, tsettle)`. `delay` shifts the start; a finished analyzer's stimulus drops to 0. |
 | Stimulus | Gain mode: `V(in) − V(out) = Σ a_i sin(w_i(t − o))`, Rpar 1 mΩ. `zm`: current into `in`, Rpar 1 TΩ. Several tones are scaled so the peak of the sum is the base tone's amplitude. Outside `.fra` (e.g. `.tran`) it is 0 and `I(@1)` is still saved. |
 | Time steps | `Tstop` = end of the last group (or `Tstop=`); max step `min(Tstop/1024, 0.01/f_top)`; group boundaries restart like breakpoints. |
-| Measurement | `gain = V(in,ref)/V(out,ref)` (ref = `refnode`, else ground), `impedance = V(in)/I`; Fourier integral over the last N base periods. The first group's window starts right after `tsettle` (1.33 periods long), which gives LTspice's ~1 % leakage there. |
+| Measurement | `gain = V(in,ref)/V(out,ref)` (ref = `refnode`, else ground), `impedance = V(in)/I`; Fourier integral over the last N base periods (matches LTspice to < 1 % on our circuits). The first group is not reproduced: LTspice's value there is neither the steady-state answer nor a plain DFT of any window we tried; we use the window after `tsettle` with its mean removed (within ~1–11 % of LTspice). |
 | Result file | `<name>.fra_<inst>.raw` (`@loop` → `fra_loop`), plot `Frequency Response Analysis`, complex, ascending frequency: `gain_1` (`impedance_1`), `V(stimulus_1)` = pp (`I(stimulus_1)`), `gain_1_<intnode>` = V(intnode)/V(out), `probe_<n>` = V(p+,p−)/V(r+,r−). A probe whose name matches no analyzer is attached anyway. |
 | Margins | `FRA Instance @1: F(0dB) = 3.519 kHz, Phase Margin = 132.2 degrees, Gain Margin not found (phase does not cross 0 degrees).` (log-frequency interpolation; `inf Megahertz`/`inf` when not found). Also in the `.db` as `PhaseMargin_1`/`GainMargin_1` (value, AT). Analyzers with probes and `zm` analyzers print no margins. |
 | `Tstop` too early | `FRA Instance @1: Insufficient number of time points for 2000 Hz; skipping analysis of this frequency.`; the result file holds the finished frequencies. |
 | Errors | No `@` device: `.FRA requires at least one enabled fra device.` `.fra steady` / `nodiscard` / `step` / positional numbers: syntax error. |
-| Not reproduced | The stimulus phase after a group change: LTspice is close to phase-continuous but differs by up to 1/100 cycle (rule not found). |
+| Not reproduced | The stimulus phase after a group change: LTspice is close to phase-continuous but differs by up to 1/100 cycle (rule not found). The gain-margin frequency: LTspice does not interpolate the 0° crossing linearly (`fra_buck`: 19.6 dB at 3.754 kHz where linear interpolation gives 17.4 dB at 3.518 kHz). |
 
 ### `.tran steady` / `step` (dot-commands.md §1.6)
 
@@ -351,3 +351,17 @@ Circuits in `/tmp` probes (plain RC/Rload, `I1 ... step(1, 2)`).
 | `steady` without an SMPS steady-state detector (an OTA with `EAclk`) | Nothing is simulated (0 iterations, empty `.raw`); the log ends with `Don't know how to detect this circuit's steady state.` Same with `nodiscard`, and with `step` when a stepped load exists. |
 | `step` without a stepped load | `Step load response simulation requested without defining a stepped load in circuit.` |
 | `step(...)` on a current source without `.tran ... step` | Ignored; the source keeps its DC value. |
+| Detector present (OTA with `EAclk`) | The log gets `Steady state detection information:`. On detection: `Continuous switching mode steady state detected at time 0.00030000999999999997s. 10/10 clock cycles processed.`, `Time span: ...s`, `Switching frequency: ...Hz`; the run stops `ststclocks` cycles later and (without `nodiscard`) the `.raw` keeps only those cycles, times rebased to 0. A `linear` OTA never detects. The detection criterion is not reproduced (it is scale-invariant, independent of `Iout`, shifts with `ststclocks`, `sstol` and the loop time constant); we run to Tstop. |
+
+### `.options` echo in the log
+
+Probe circuits with each option set.
+
+| Question | Answer |
+|---|---|
+| Echoed values | After `method = ...`, options that differ from their defaults print as `gmin = 2e-12`, `abstol`, `reltol`, `chgtol`, `trtol` (default 2), `volttol` (= vntol), `sstol`, `MinDeltaGmin`, then `noOpIter = true`, `bypass = true`. |
+| `threads=N` | `Maximum thread count: N`. |
+| `trapdamp` > 0.1 | `Limiting TrapDamp to .1` three times with no newline, before `solver = Normal`. |
+| `noopiter` | `Direct Newton iteration for .op point skipped.` and `Starting Gmin stepping` precede the gmin-stepping line. |
+| Trivial OP | All sources zero: `.OP point found by inspection.` twice for .op/.tran/.ac/.fra (per step in stepped runs), once for a .dc. A stepped .dc lists its `.step` lines after that, without blank lines. |
+| Accepted, no visible effect | Every option in crates/tspice-netlist/params.json parses (each one confirmed by an oracle run); `loginternals`/`logtiming` add LTspice's internal statistics block (not reproduced). |

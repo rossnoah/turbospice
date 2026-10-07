@@ -1,0 +1,36 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_54356_21537/fra_buck.cir
+Start Time: Wed Oct  7 15:57:01 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+FRA @1 - Simultaneous frequencies [8000] Hz applied from time 0 to 0.00116625 sec
+FRA @1 - Simultaneous frequencies [6400] Hz applied from time 0.00116625 to 0.002335 sec
+FRA @1 - Simultaneous frequencies [4525.48] Hz applied from time 0.002335 to 0.00357365 sec
+FRA @1 - Simultaneous frequencies [3200] Hz applied from time 0.00357365 to 0.00491115 sec
+FRA @1 - Simultaneous frequencies [2262.74] Hz applied from time 0.00491115 to 0.00638845 sec
+FRA @1 - Simultaneous frequencies [1600] Hz applied from time 0.00638845 to 0.00806345 sec
+FRA @1 - Simultaneous frequencies [1131.37] Hz applied from time 0.00806345 to 0.010018 sec
+FRA @1 - Simultaneous frequencies [800] Hz applied from time 0.010018 to 0.012368 sec
+FRA @1 - Simultaneous frequencies [565.685] Hz applied from time 0.012368 to 0.0152772 sec
+FRA @1 - Simultaneous frequencies [400] Hz applied from time 0.0152772 to 0.0189772 sec
+FRA @1 - Simultaneous frequencies [282.843] Hz applied from time 0.0189772 to 0.0237956 sec
+FRA @1 - Simultaneous frequencies [200] Hz applied from time 0.0237956 to 0.0301956 sec
+FRA @1 - Simultaneous frequencies [141.421] Hz applied from time 0.0301956 to 0.0388324 sec
+FRA @1 - Simultaneous frequencies [100] Hz applied from time 0.0388324 to 0.0506324 sec
+ERROR: Node ea is floating and connected to current source G1
+
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+Total elapsed time: 0.268 seconds.
+Total iterations: 9850
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_54356_21537/fra_buck.cir
+
+FRA Instance @1: F(0dB) = 205.7 Hz, Phase Margin = 89.6 degrees, Gain Margin = 19.6 dB at 3.754 kHz

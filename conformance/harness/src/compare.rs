@@ -569,24 +569,40 @@ pub fn compare_fra(file: &str, ours: &Dataset, golden: &Dataset, l: &Limits) -> 
             continue;
         };
         let (zo, zg) = (o.columns.complex(oi), g.columns.complex(gi));
-        let mut worst = (0.0f64, 0usize);
-        for (k, (a, b)) in zo.iter().zip(&zg).enumerate() {
-            let e = (a - b).norm() / b.norm().max(1e-30);
-            if e > worst.0 {
-                worst = (e, k);
+        // The highest frequency is measured in the first (ramped) group,
+        // where LTspice's result is not reproduced exactly: own limit.
+        let top = fg.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        for first in [false, true] {
+            let mut worst = (0.0f64, usize::MAX);
+            for (k, (a, b)) in zo.iter().zip(&zg).enumerate() {
+                if (fg[k] == top) != first {
+                    continue;
+                }
+                let e = (a - b).norm() / b.norm().max(1e-30);
+                if e >= worst.0 {
+                    worst = (e, k);
+                }
             }
+            if worst.1 == usize::MAX {
+                continue;
+            }
+            let limit = if first { l.fra_first_tol } else { l.fra_tol };
+            out.push(Check {
+                kind: "fra".into(),
+                name: format!(
+                    "{file} {}{}",
+                    v.name,
+                    if first { " (first group)" } else { "" }
+                ),
+                pass: worst.0 <= limit,
+                error: worst.0,
+                limit,
+                detail: format!(
+                    "worst at {} Hz: ours {}, LTspice {}",
+                    fg[worst.1], zo[worst.1], zg[worst.1]
+                ),
+            });
         }
-        out.push(Check {
-            kind: "fra".into(),
-            name: format!("{file} {}", v.name),
-            pass: worst.0 <= l.fra_tol,
-            error: worst.0,
-            limit: l.fra_tol,
-            detail: format!(
-                "worst at {} Hz: ours {}, LTspice {}",
-                fg[worst.1], zo[worst.1], zg[worst.1]
-            ),
-        });
     }
     out
 }
