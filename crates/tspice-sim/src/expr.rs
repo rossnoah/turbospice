@@ -17,6 +17,8 @@ pub enum DepRef<'a> {
     Node(&'a str),
     /// Device current: (function name like `i`/`ic`, device name).
     Current(&'a str, &'a str),
+    /// A free identifier (`x` in `Q=`/`Flux=` expressions).
+    Ident(&'a str),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -181,6 +183,10 @@ impl CompiledExpr {
                 "true" => self.push(Op::Const(1.0)),
                 "false" => self.push(Op::Const(0.0)),
                 "gmin" => self.push(Op::Const(1e-12)),
+                _ if resolve(&DepRef::Ident(name)).is_some() => {
+                    let d = resolve(&DepRef::Ident(name)).unwrap_or(0);
+                    self.push(Op::Dep(d))
+                }
                 _ => {
                     return Err(format!(
                         "unknown identifier '{name}' in behavioral expression"

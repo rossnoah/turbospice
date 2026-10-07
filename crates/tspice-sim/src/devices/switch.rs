@@ -226,7 +226,7 @@ impl DeviceGroup for SwitchGroup {
                 d.smooth_g(vc)
             };
             // current law
-            let (i, gi, dvc) = if d.level == 2 && d.ilimit.is_finite() {
+            let (i, gi, dvc) = if d.ilimit.is_finite() {
                 let t = (g * v / d.ilimit).tanh();
                 let sech2 = 1.0 - t * t;
                 (d.ilimit * t, g * sech2, v * sech2 * dg)
@@ -339,7 +339,7 @@ impl DeviceGroup for SwitchGroup {
     fn eval_outputs(&self, x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             let v = x[d.a] - x[d.b];
-            let i = if d.level == 2 && d.ilimit.is_finite() {
+            let i = if d.ilimit.is_finite() {
                 d.ilimit * (d.g * v / d.ilimit).tanh()
             } else {
                 d.g * v

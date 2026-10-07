@@ -175,6 +175,7 @@ impl DeviceGroup for BehavioralGroup {
                                 None
                             }
                         }
+                        DepRef::Ident(_) => return None,
                     };
                     let Some(u) = u else {
                         err = Some(format!("{r:?}"));

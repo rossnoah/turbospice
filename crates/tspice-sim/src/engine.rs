@@ -21,6 +21,7 @@ use crate::devices::diode::DiodeGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::jfet::JfetGroup;
 use crate::devices::mos1::Mos1Group;
+use crate::devices::nonlinear_lc::{NlCapGroup, NlIndGroup};
 use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
 use crate::devices::sources::{ISourceGroup, VSourceGroup};
 use crate::devices::switch::SwitchGroup;
@@ -127,6 +128,8 @@ impl Engine {
         let mut jfet = JfetGroup::default();
         let mut mos = Mos1Group::default();
         let mut vdmos = VdmosGroup::default();
+        let mut nlc = NlCapGroup::default();
+        let mut nll = NlIndGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
                 .as_ref()
@@ -207,16 +210,18 @@ impl Engine {
                 ElementKind::Capacitor => {
                     need(2)?;
                     if e.exprs.contains_key("q") {
-                        return Err(SimError::Unsupported(format!("{}: Q= capacitor", e.name)));
+                        nlc.add(e)?
+                    } else {
+                        cap.add(e, &p)?
                     }
-                    cap.add(e, &p)?
                 }
                 ElementKind::Inductor => {
                     need(2)?;
                     if e.exprs.contains_key("flux") {
-                        return Err(SimError::Unsupported(format!("{}: Flux= inductor", e.name)));
+                        nll.add(e, p.thev_induc)?
+                    } else {
+                        ind.add(e, &p)?
                     }
-                    ind.add(e, &p)?
                 }
                 ElementKind::MutualInductance => ind.add_coupling(e)?,
                 ElementKind::VoltageSource => {
@@ -317,6 +322,8 @@ impl Engine {
         push!(jfet);
         push!(mos);
         push!(vdmos);
+        push!(nlc);
+        push!(nll);
         push!(amm);
 
         // Phase A

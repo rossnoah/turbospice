@@ -33,6 +33,7 @@ pub mod ichold;
 pub mod jfet;
 pub mod junction;
 pub mod mos1;
+pub mod nonlinear_lc;
 pub mod passive;
 pub mod sources;
 pub mod switch;
