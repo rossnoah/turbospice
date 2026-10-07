@@ -24,6 +24,7 @@ use crate::ctx::{
     AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoiseSrc, OutVar, States, TruncCtx, UnknownAlloc,
 };
 
+pub mod adev;
 pub mod ammeter;
 pub mod behavioral;
 pub mod bjt;

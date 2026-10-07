@@ -1,0 +1,23 @@
+* A-devices: DFLOP, SAMPLEHOLD, VARISTOR, MODULATOR
+* tspice: tier=tolerance nrms=0.03 edge_level=mid edge_signals=V(q1),V(q1n) signals=V(q1),V(q1n),V(sh1),V(sh2),V(vo),V(m6),V(m7) reason="edges compared by timing; unloaded output currents are round-off sized"
+Vclk clk 0 PULSE(0 1 5u 10n 10n 5u 10u)
+Vd d 0 PULSE(0 1 12u 10n 10n 20u 40u)
+Vpre pre 0 PULSE(0 1 61u 10n 10n 4u 100u)
+Vclr clr 0 PULSE(0 1 71u 10n 10n 4u 100u)
+Vx x 0 PULSE(0 1 81u 10n 10n 4u 100u)
+A1 d x clk pre clr q1n q1 0 DFLOP
+R1 q1 0 1k
+Vin in 0 SINE(0 1 10k)
+A2 in 0 clk 0 0 0 sh1 0 SAMPLEHOLD
+A3 in 0 0 clk 0 0 sh2 0 SAMPLEHOLD
+Vv vc 0 PWL(0 0 100u 3)
+A4 vc 0 0 0 0 0 vo 0 VARISTOR Rclamp=10
+Rv in2 vo 100
+Vin2 in2 0 SINE(0 5 20k)
+Vfm fm 0 PWL(0 0 100u 1)
+A5 fm 0 0 0 0 m6 m7 0 MODULATOR mark=50k space=10k
+R6 m6 0 1k
+R7 m7 0 1k
+.tran 0 100u 0 20n
+.options numdgt=16 plotwinsize=0
+.end

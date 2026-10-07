@@ -13,6 +13,7 @@ use crate::ctx::{
     UnknownAlloc, UnknownKind,
 };
 use crate::devices::DeviceGroup;
+use crate::devices::adev::ADevGroup;
 use crate::devices::ammeter::AmmeterGroup;
 use crate::devices::behavioral::BehavioralGroup;
 use crate::devices::bjt::BjtGroup;
@@ -140,6 +141,7 @@ impl Engine {
         let mut nlc = NlCapGroup::default();
         let mut lap = LaplaceGroup::default();
         let mut tl = TLineGroup::default();
+        let mut adev = ADevGroup::default();
         let mut nll = NlIndGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
@@ -326,6 +328,10 @@ impl Engine {
                         mos.add(e, m, &p)?
                     }
                 }
+                ElementKind::Special => {
+                    need(8)?;
+                    adev.add(e)?
+                }
                 ElementKind::TLine => {
                     need(4)?;
                     tl.add(e)?
@@ -420,6 +426,7 @@ impl Engine {
         push!(nlc);
         push!(lap);
         push!(tl);
+        push!(adev);
         push!(nll);
         push!(amm);
 

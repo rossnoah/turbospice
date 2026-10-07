@@ -93,6 +93,12 @@ fn dc_edges(e: &Element) -> Vec<(usize, usize)> {
             v.extend(pair(0, 3));
             v
         }
+        ElementKind::Special => {
+            // outputs (pins 6, 7) are driven against the common pin 8
+            let mut v = pair(5, 7);
+            v.extend(pair(6, 7));
+            v
+        }
         ElementKind::TLine => {
             let mut v = pair(0, 2);
             v.extend(pair(1, 3));
