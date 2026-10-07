@@ -5,6 +5,9 @@
 //! The tool/resource surface is supplied by a [`Backend`] implementation, so
 //! this crate knows nothing about circuits.
 
+pub mod backend;
+pub mod rpc;
+
 use std::io::{BufRead, Write};
 
 use serde::{Deserialize, Serialize};
@@ -136,6 +139,7 @@ pub enum ServeError {
     Io(#[from] std::io::Error),
 }
 
+
 const PARSE_ERROR: i64 = -32700;
 const INVALID_REQUEST: i64 = -32600;
 const METHOD_NOT_FOUND: i64 = -32601;
@@ -201,10 +205,14 @@ pub fn handle_message(
                     &format!("unknown tool: {name}"),
                 ));
             }
-            let args = params
+            let mut args = params
                 .get("arguments")
                 .cloned()
                 .unwrap_or_else(|| json!({}));
+            // Pass request metadata (e.g. `progressToken`) through to the backend.
+            if let (Some(meta), Some(obj)) = (params.get("_meta"), args.as_object_mut()) {
+                obj.entry("_meta").or_insert_with(|| meta.clone());
+            }
             let r = backend.call_tool(name, args, notifier);
             let mut v = json!({
                 "content": r.content.iter().map(Content::to_json).collect::<Vec<_>>(),
