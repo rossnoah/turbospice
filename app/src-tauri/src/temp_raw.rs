@@ -52,10 +52,18 @@ fn split_header(bytes: &[u8]) -> Result<(String, usize, bool), RawError> {
                 let lower = line.trim().to_ascii_lowercase();
                 start = i + 1;
                 if lower == "binary:" {
-                    return Ok((String::from_utf8_lossy(&bytes[..i + 1]).into_owned(), i + 1, true));
+                    return Ok((
+                        String::from_utf8_lossy(&bytes[..i + 1]).into_owned(),
+                        i + 1,
+                        true,
+                    ));
                 }
                 if lower == "values:" {
-                    return Ok((String::from_utf8_lossy(&bytes[..i + 1]).into_owned(), i + 1, false));
+                    return Ok((
+                        String::from_utf8_lossy(&bytes[..i + 1]).into_owned(),
+                        i + 1,
+                        false,
+                    ));
                 }
             }
         }
@@ -99,10 +107,10 @@ pub fn parse_step_params(log: &str) -> Vec<Vec<(String, f64)>> {
         if let Some(rest) = l.strip_prefix(".step ") {
             let mut params = Vec::new();
             for tok in rest.split_whitespace() {
-                if let Some((k, v)) = tok.split_once('=') {
-                    if let Some(val) = parse_spice_number(v) {
-                        params.push((k.to_string(), val));
-                    }
+                if let Some((k, v)) = tok.split_once('=')
+                    && let Some(val) = parse_spice_number(v)
+                {
+                    params.push((k.to_string(), val));
                 }
             }
             out.push(params);
@@ -122,7 +130,10 @@ fn parse_spice_number(s: &str) -> Option<f64> {
                 || c == '+'
                 || c == '-'
                 || ((c == 'e' || c == 'E')
-                    && s[i + 1..].chars().next().is_some_and(|n| n.is_ascii_digit() || n == '-' || n == '+')))
+                    && s[i + 1..]
+                        .chars()
+                        .next()
+                        .is_some_and(|n| n.is_ascii_digit() || n == '-' || n == '+')))
         })
         .map(|(i, _)| i)
         .unwrap_or(s.len());
@@ -148,7 +159,12 @@ fn parse_spice_number(s: &str) -> Option<f64> {
 
 pub fn decode_log(bytes: &[u8]) -> String {
     if bytes.len() > 1 && bytes[1] == 0 {
-        let u: Vec<u16> = bytes.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+        let u: Vec<u16> = bytes
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|c| u16::from_le_bytes(*c))
+            .collect();
         String::from_utf16_lossy(&u)
     } else {
         String::from_utf8_lossy(bytes).into_owned()
@@ -189,21 +205,37 @@ pub fn parse_raw(bytes: &[u8]) -> Result<Dataset, RawError> {
             if line.starts_with('\t') || line.starts_with(' ') {
                 let toks: Vec<&str> = line.split('\t').filter(|t| !t.is_empty()).collect();
                 if toks.len() >= 3 {
-                    variables.push(Variable { name: toks[1].trim().to_string(), kind: var_kind(toks[2].trim()) });
-                    meta.push((format!("vartype:{}", toks[1].trim()), toks[2].trim().to_string()));
+                    variables.push(Variable {
+                        name: toks[1].trim().to_string(),
+                        kind: var_kind(toks[2].trim()),
+                    });
+                    meta.push((
+                        format!("vartype:{}", toks[1].trim()),
+                        toks[2].trim().to_string(),
+                    ));
                 }
                 continue;
             }
             in_vars = false;
         }
-        let Some((key, value)) = line.split_once(':') else { continue };
+        let Some((key, value)) = line.split_once(':') else {
+            continue;
+        };
         let value = value.trim();
         match key.trim() {
             "Title" => title = value.to_string(),
             "Plotname" => plotname = value.to_string(),
             "Flags" => flags = value.to_ascii_lowercase(),
-            "No. Variables" => nvars = value.parse().map_err(|_| RawError("bad No. Variables".into()))?,
-            "No. Points" => npoints = value.parse().map_err(|_| RawError("bad No. Points".into()))?,
+            "No. Variables" => {
+                nvars = value
+                    .parse()
+                    .map_err(|_| RawError("bad No. Variables".into()))?
+            }
+            "No. Points" => {
+                npoints = value
+                    .parse()
+                    .map_err(|_| RawError("bad No. Points".into()))?
+            }
             "Variables" => in_vars = true,
             "Binary" | "Values" => {}
             k => meta.push((k.to_string(), value.to_string())),
@@ -212,7 +244,10 @@ pub fn parse_raw(bytes: &[u8]) -> Result<Dataset, RawError> {
     meta.push(("Plotname".into(), plotname.clone()));
     meta.push(("Flags".into(), flags.clone()));
     if variables.len() != nvars {
-        return err(format!("expected {nvars} variables, found {}", variables.len()));
+        return err(format!(
+            "expected {nvars} variables, found {}",
+            variables.len()
+        ));
     }
     let flag_words: Vec<&str> = flags.split_whitespace().collect();
     let complex = flag_words.contains(&"complex");
@@ -222,7 +257,11 @@ pub fn parse_raw(bytes: &[u8]) -> Result<Dataset, RawError> {
     let data = &bytes[data_off..];
 
     let mut re: Vec<Vec<f64>> = vec![Vec::with_capacity(npoints); nvars];
-    let mut im: Vec<Vec<f64>> = if complex { vec![Vec::with_capacity(npoints); nvars] } else { Vec::new() };
+    let mut im: Vec<Vec<f64>> = if complex {
+        vec![Vec::with_capacity(npoints); nvars]
+    } else {
+        Vec::new()
+    };
 
     if binary {
         let width = |v: usize| -> usize {
@@ -241,10 +280,10 @@ pub fn parse_raw(bytes: &[u8]) -> Result<Dataset, RawError> {
         let f32_at = |o: usize| f32::from_le_bytes(data[o..o + 4].try_into().unwrap()) as f64;
         if fastaccess && !complex {
             let mut off = 0;
-            for v in 0..nvars {
+            for (v, col) in re.iter_mut().enumerate() {
                 let w = width(v);
                 for _ in 0..n {
-                    re[v].push(if w == 8 { f64_at(off) } else { f32_at(off) });
+                    col.push(if w == 8 { f64_at(off) } else { f32_at(off) });
                     off += w;
                 }
             }
@@ -268,7 +307,12 @@ pub fn parse_raw(bytes: &[u8]) -> Result<Dataset, RawError> {
         }
     } else {
         let text = if data.len() > 1 && data[1] == 0 {
-            let u: Vec<u16> = data.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+            let u: Vec<u16> = data
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|c| u16::from_le_bytes(*c))
+                .collect();
             String::from_utf16_lossy(&u)
         } else {
             String::from_utf8_lossy(data).into_owned()
@@ -290,7 +334,10 @@ pub fn parse_raw(bytes: &[u8]) -> Result<Dataset, RawError> {
     }
 
     let analysis = analysis_kind(&plotname);
-    let has_axis = !matches!(analysis, AnalysisKind::Operating | AnalysisKind::TransferFunction);
+    let has_axis = !matches!(
+        analysis,
+        AnalysisKind::Operating | AnalysisKind::TransferFunction
+    );
     // Transient time may carry a sign flag; the magnitude is the value.
     if analysis == AnalysisKind::Transient && !re.is_empty() {
         for t in re[0].iter_mut() {
@@ -326,9 +373,18 @@ pub fn parse_raw(bytes: &[u8]) -> Result<Dataset, RawError> {
         } else {
             Columns::Real((0..nvars).map(|v| re[v][a..b].to_vec()).collect())
         };
-        runs.push(Run { params: Vec::new(), columns });
+        runs.push(Run {
+            params: Vec::new(),
+            columns,
+        });
     }
-    Ok(Dataset { title, analysis, variables, runs, meta })
+    Ok(Dataset {
+        title,
+        analysis,
+        variables,
+        runs,
+        meta,
+    })
 }
 
 #[cfg(test)]
@@ -336,7 +392,9 @@ mod tests {
     use super::*;
 
     fn fixture(name: &str) -> std::path::PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../fixtures").join(name)
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../fixtures")
+            .join(name)
     }
 
     #[test]
@@ -345,7 +403,9 @@ mod tests {
         assert_eq!(ds.analysis, AnalysisKind::Transient);
         assert_eq!(ds.variables.len(), 7);
         assert_eq!(ds.runs.len(), 1);
-        let Columns::Real(c) = &ds.runs[0].columns else { panic!() };
+        let Columns::Real(c) = &ds.runs[0].columns else {
+            panic!()
+        };
         assert_eq!(c[0].len(), 1087);
         assert!((c[0].last().unwrap() - 5e-3).abs() < 1e-9);
     }
@@ -354,7 +414,9 @@ mod tests {
     fn reads_ac_complex() {
         let ds = read_raw_file(&fixture("rc_ac.raw")).unwrap();
         assert_eq!(ds.analysis, AnalysisKind::Ac);
-        let Columns::Complex(c) = &ds.runs[0].columns else { panic!() };
+        let Columns::Complex(c) = &ds.runs[0].columns else {
+            panic!()
+        };
         assert_eq!(c[0].len(), 101);
         assert!((c[0][0].re - 10.0).abs() < 1e-9);
     }
@@ -369,7 +431,9 @@ mod tests {
     #[test]
     fn reads_double() {
         let ds = read_raw_file(&fixture("rc_double.raw")).unwrap();
-        let Columns::Real(c) = &ds.runs[0].columns else { panic!() };
+        let Columns::Real(c) = &ds.runs[0].columns else {
+            panic!()
+        };
         assert_eq!(c.len(), 7);
     }
 

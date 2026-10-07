@@ -58,12 +58,22 @@ fn kind_name(k: VarKind) -> &'static str {
 }
 
 pub fn encode(ds: &Dataset) -> Vec<u8> {
-    let complex = ds.runs.iter().any(|r| matches!(r.columns, Columns::Complex(_)));
+    let complex = ds
+        .runs
+        .iter()
+        .any(|r| matches!(r.columns, Columns::Complex(_)));
     let header = Header {
         title: &ds.title,
         analysis: analysis_name(ds.analysis),
         complex,
-        variables: ds.variables.iter().map(|v| VarOut { name: &v.name, kind: kind_name(v.kind) }).collect(),
+        variables: ds
+            .variables
+            .iter()
+            .map(|v| VarOut {
+                name: &v.name,
+                kind: kind_name(v.kind),
+            })
+            .collect(),
         runs: ds
             .runs
             .iter()
@@ -121,10 +131,19 @@ mod tests {
             title: "t".into(),
             analysis: AnalysisKind::Transient,
             variables: vec![
-                Variable { name: "time".into(), kind: VarKind::Time },
-                Variable { name: "V(a)".into(), kind: VarKind::Voltage },
+                Variable {
+                    name: "time".into(),
+                    kind: VarKind::Time,
+                },
+                Variable {
+                    name: "V(a)".into(),
+                    kind: VarKind::Voltage,
+                },
             ],
-            runs: vec![Run { params: vec![], columns: Columns::Real(vec![vec![0.0, 1.0], vec![2.0, 3.0]]) }],
+            runs: vec![Run {
+                params: vec![],
+                columns: Columns::Real(vec![vec![0.0, 1.0], vec![2.0, 3.0]]),
+            }],
             meta: vec![],
         };
         let b = encode(&ds);
@@ -132,6 +151,9 @@ mod tests {
         let jl = u32::from_le_bytes(b[8..12].try_into().unwrap()) as usize;
         let start = (12 + jl).div_ceil(8) * 8;
         assert_eq!(b.len(), start + 4 * 8);
-        assert_eq!(f64::from_le_bytes(b[start + 24..start + 32].try_into().unwrap()), 3.0);
+        assert_eq!(
+            f64::from_le_bytes(b[start + 24..start + 32].try_into().unwrap()),
+            3.0
+        );
     }
 }

@@ -41,7 +41,9 @@ fn walk(dir: &Path, base: &Path, idx: &mut RootIndex, depth: usize) {
     if depth > 8 {
         return;
     }
-    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
     let mut entries: Vec<_> = rd.flatten().map(|e| e.path()).collect();
     entries.sort();
     for p in entries {
@@ -66,7 +68,12 @@ impl SymbolIndex {
         })
     }
 
-    pub fn resolve(&mut self, name: &str, schematic_dir: Option<&str>, roots: &[String]) -> Option<PathBuf> {
+    pub fn resolve(
+        &mut self,
+        name: &str,
+        schematic_dir: Option<&str>,
+        roots: &[String],
+    ) -> Option<PathBuf> {
         let norm = normalize(name);
         let stem = norm.rsplit('/').next().unwrap_or(&norm).to_string();
         if let Some(dir) = schematic_dir {
@@ -75,7 +82,8 @@ impl SymbolIndex {
                 for e in rd.flatten() {
                     let p = e.path();
                     if p.extension().is_some_and(|x| x.eq_ignore_ascii_case("asy"))
-                        && p.file_stem().is_some_and(|s| s.to_string_lossy().to_lowercase() == stem)
+                        && p.file_stem()
+                            .is_some_and(|s| s.to_string_lossy().to_lowercase() == stem)
                     {
                         return Some(p);
                     }

@@ -11,8 +11,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 use std::time::Instant;
-use tauri::ipc::Response;
 use tauri::State;
+use tauri::ipc::Response;
 
 #[derive(Default)]
 struct AppState {
@@ -22,7 +22,9 @@ struct AppState {
 
 #[tauri::command]
 fn read_file(path: String) -> Result<Response, String> {
-    std::fs::read(&path).map(Response::new).map_err(|e| format!("{path}: {e}"))
+    std::fs::read(&path)
+        .map(Response::new)
+        .map_err(|e| format!("{path}: {e}"))
 }
 
 #[tauri::command]
@@ -63,7 +65,9 @@ fn dev_tree() -> Option<PathBuf> {
 
 #[tauri::command]
 fn default_paths() -> DefaultPaths {
-    let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(PathBuf::from);
+    let home = std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .map(PathBuf::from);
     let mut cands: Vec<PathBuf> = Vec::new();
     if let Some(h) = &home {
         cands.push(h.join("Library/Application Support/LTspice/lib/sym"));
@@ -79,9 +83,17 @@ fn default_paths() -> DefaultPaths {
     }
     DefaultPaths {
         home: home.map(|h| h.to_string_lossy().into_owned()),
-        symbol_dirs: cands.into_iter().filter(|p| p.is_dir()).map(|p| p.to_string_lossy().into_owned()).collect(),
+        symbol_dirs: cands
+            .into_iter()
+            .filter(|p| p.is_dir())
+            .map(|p| p.to_string_lossy().into_owned())
+            .collect(),
         platform: std::env::consts::OS,
-        dev_simulator: dev.map(|d| d.join("re/scripts/ltspice-run").to_string_lossy().into_owned()),
+        dev_simulator: dev.map(|d| {
+            d.join("re/scripts/ltspice-run")
+                .to_string_lossy()
+                .into_owned()
+        }),
     }
 }
 
@@ -100,7 +112,9 @@ fn symbol_resolve(
 ) -> Option<ResolvedSymbol> {
     let mut idx = state.symbols.lock().ok()?;
     idx.resolve(&name, schematic_dir.as_deref(), &search_paths)
-        .map(|p| ResolvedSymbol { path: p.to_string_lossy().into_owned() })
+        .map(|p| ResolvedSymbol {
+            path: p.to_string_lossy().into_owned(),
+        })
 }
 
 /// Open a waveform file and return it as a TSWV binary buffer.
@@ -175,12 +189,16 @@ async fn run_simulation(
                 _ => return Err("simulation stopped".into()),
             }
         }
-        tauri::async_runtime::spawn_blocking(|| std::thread::sleep(std::time::Duration::from_millis(50)))
-            .await
-            .ok();
+        tauri::async_runtime::spawn_blocking(|| {
+            std::thread::sleep(std::time::Duration::from_millis(50))
+        })
+        .await
+        .ok();
     };
     let log_path = input.with_extension("log");
-    let log = std::fs::read(&log_path).ok().map(|b| temp_raw::decode_log(&b));
+    let log = std::fs::read(&log_path)
+        .ok()
+        .map(|b| temp_raw::decode_log(&b));
     Ok(SimResult {
         ok: output.status.success() && raw.exists(),
         exit_code: output.status.code(),
