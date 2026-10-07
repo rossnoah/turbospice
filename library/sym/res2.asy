@@ -1,8 +1,14 @@
 Version 4
 SymbolType CELL
-LINE Normal 16 0 16 10
-LINE Normal 16 54 16 64
-RECTANGLE Normal 7 10 25 54
+LINE Normal 16 0 16 8
+LINE Normal 16 56 16 64
+LINE Normal 16 8 25 12
+LINE Normal 25 12 7 20
+LINE Normal 7 20 25 28
+LINE Normal 25 28 7 36
+LINE Normal 7 36 25 44
+LINE Normal 25 44 7 52
+LINE Normal 7 52 16 56
 WINDOW 0 32 14 Left 2
 WINDOW 3 32 50 Left 2
 SYMATTR Value R

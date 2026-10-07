@@ -8,7 +8,12 @@ facts). Run: python3 library/tools/gen_primitives.py
 """
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "sym"
+import sys
+
+# Symbol drawing style: "ansi" (American zigzag resistors, the LTspice look; default)
+# or "iec" (box resistors). `--iec` writes the alternate set to library/sym-iec/.
+STYLE = "iec" if "--iec" in sys.argv else "ansi"
+OUT = Path(__file__).resolve().parent.parent / ("sym-iec" if STYLE == "iec" else "sym")
 
 
 class Sym:
@@ -74,8 +79,19 @@ def two_pin_v(s, top, bot, body_top, body_bot, x=16):
 def resistor(name, top, bot):
     s = Sym()
     mid = (top + bot) // 2
-    two_pin_v(s, top, bot, mid - 22, mid + 22)
-    s.rect(7, mid - 22, 25, mid + 22)              # IEC-style box
+    if STYLE == "iec":
+        two_pin_v(s, top, bot, mid - 22, mid + 22)
+        s.rect(7, mid - 22, 25, mid + 22)          # IEC-style box
+    else:
+        # ANSI/American zigzag: six legs between the leads, peaks at x=16+-9
+        y0, y1 = mid - 24, mid + 24
+        two_pin_v(s, top, bot, y0, y1)
+        pts = [(16, y0), (25, y0 + 4)]
+        for k in range(1, 6):
+            pts.append((7 if k % 2 else 25, y0 + 4 + 8 * k))
+        pts.append((16, y1))
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            s.line(xa, ya, xb, yb)
     s.win(0, 32, mid - 18).win(3, 32, mid + 18)
     s.attr("Value", "R").attr("Prefix", "R").attr("Description", "Resistor")
     s.pin(16, top, "A", 1).pin(16, bot, "B", 2)
