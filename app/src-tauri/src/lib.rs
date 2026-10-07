@@ -66,7 +66,12 @@ fn percent_decode(s: &str) -> String {
 /// With", a second launch) that the webview hasn't taken yet.
 #[tauri::command]
 fn take_pending_opens(state: State<'_, AppState>) -> Vec<String> {
-    std::mem::take(&mut *state.pending_opens.lock().unwrap_or_else(|e| e.into_inner()))
+    std::mem::take(
+        &mut *state
+            .pending_opens
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()),
+    )
 }
 
 const OPENABLE: &[&str] = &[
