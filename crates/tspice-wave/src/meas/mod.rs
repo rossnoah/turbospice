@@ -164,7 +164,7 @@ pub fn measure_netlist(netlist: &str, ds: &Dataset, params: &[(String, f64)]) ->
         }
     }
     let mut kv = Vec::new();
-    for l in parse::join_continuations(netlist) {
+    for l in parse::netlist_lines(netlist) {
         let t = l.trim();
         if t.to_ascii_lowercase().starts_with(".option") {
             for tok in t.split_whitespace().skip(1) {
@@ -175,6 +175,18 @@ pub fn measure_netlist(netlist: &str, ds: &Dataset, params: &[(String, f64)]) ->
         }
     }
     let options = MeasOptions::from_options(kv.iter().map(|(k, v)| (k.as_str(), v.as_str())));
+    measure_statements(statements, syntax_errors, options, ds, params)
+}
+
+/// Evaluate already-parsed statements (e.g. from the elaborated circuit,
+/// which knows about includes and `.end`) on a dataset.
+pub fn measure_statements(
+    statements: Vec<MeasStatement>,
+    syntax_errors: Vec<parse::MeasSyntaxError>,
+    options: MeasOptions,
+    ds: &Dataset,
+    params: &[(String, f64)],
+) -> MeasReport {
     let results = evaluate(&statements, ds, params);
     MeasReport {
         statements,
