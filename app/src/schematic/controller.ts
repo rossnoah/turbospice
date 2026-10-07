@@ -308,7 +308,7 @@ export class SchematicController extends DocController implements EditorHost {
       return;
     }
     this.zoomToRect(b, pushHistory, 0.06);
-    this.view = { ...this.view, scale: Math.min(this.view.scale, 3) };
+    this.view = { ...this.view, scale: Math.min(this.view.scale, 2) };
     const cx = (b.x0 + b.x1) / 2;
     const cy = (b.y0 + b.y1) / 2;
     this.view.ox = this.viewport.w / 2 - cx * this.view.scale;
