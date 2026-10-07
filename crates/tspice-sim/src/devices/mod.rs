@@ -34,7 +34,9 @@ pub mod ichold;
 pub mod jfet;
 pub mod junction;
 pub mod laplace;
-pub mod mos1;
+pub mod mos;
+pub mod mos_charge;
+pub mod mos_eq;
 pub mod nonlinear_lc;
 pub mod passive;
 pub mod sources;
@@ -176,7 +178,7 @@ const ALIASES: &[&[&str]] = &[
     &["ksubthres", "subthres"],
 ];
 
-fn lookup(m: &tspice_netlist::circuit::Model, key: &str) -> Option<f64> {
+pub(crate) fn lookup(m: &tspice_netlist::circuit::Model, key: &str) -> Option<f64> {
     if let Some(v) = m.params.get(key) {
         return Some(*v);
     }

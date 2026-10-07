@@ -22,7 +22,7 @@ use crate::devices::diode::DiodeGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::jfet::JfetGroup;
 use crate::devices::laplace::LaplaceGroup;
-use crate::devices::mos1::Mos1Group;
+use crate::devices::mos::MosGroup;
 use crate::devices::nonlinear_lc::{NlCapGroup, NlIndGroup};
 use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
 use crate::devices::sources::{ISourceGroup, VSourceGroup};
@@ -136,7 +136,7 @@ impl Engine {
         let mut sw = SwitchGroup::default();
         let mut bjt = BjtGroup::default();
         let mut jfet = JfetGroup::default();
-        let mut mos = Mos1Group::default();
+        let mut mos = MosGroup::default();
         let mut vdmos = VdmosGroup::default();
         let mut nlc = NlCapGroup::default();
         let mut lap = LaplaceGroup::default();
