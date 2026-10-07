@@ -27,6 +27,7 @@ import {
   Redo2,
   RefreshCw,
   RotateCcw,
+  Save,
   SlidersHorizontal,
   Square,
   Tag,
@@ -37,7 +38,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { bridge } from "../bridge";
+import { basename, bridge } from "../bridge";
 import type { CommandDef } from "../commands/registry";
 import { notify } from "../ui/toast";
 import { openAddTraceDialog } from "./AddTraceDialog";
@@ -123,8 +124,9 @@ export function waveCommands(getActive: () => WaveformController | null): Comman
     }),
     cmd("wave.undo", "Undo Plot Change", "Plot Settings", Undo2, run((d) => d.undo()), { enabled: () => !!plot()?.canUndo() }),
     cmd("wave.redo", "Redo Plot Change", "Plot Settings", Redo2, run((d) => d.redo()), { enabled: () => !!plot()?.canRedo() }),
-    cmd("wave.openPlt", "Open Plot Settings File…", "Plot Settings", FolderOpen, stub("Plot settings files")),
-    cmd("wave.reloadPlt", "Reload Plot Settings File", "Plot Settings", RotateCcw, stub("Plot settings files")),
+    cmd("wave.openPlt", "Open Plot Settings File…", "Plot Settings", FolderOpen, run((d) => void openPltCommand(d)), { keywords: "plt load" }),
+    cmd("wave.savePlt", "Save Plot Settings As…", "Plot Settings", Save, run((d) => void savePltCommand(d)), { keywords: "plt store" }),
+    cmd("wave.reloadPlt", "Reload Plot Settings File", "Plot Settings", RotateCcw, run((d) => void loadPlt(d, d.pltPath ?? d.defaultPltPath()))),
     cmd("wave.exportCsv", "Export Data as Text…", "Plot Settings", FileSpreadsheet, run((d) => void exportCsvCommand(d)), {
       keywords: "csv export text data",
     }),
@@ -161,6 +163,38 @@ export function waveToolbar(): string[] {
     "wave.undo",
     "wave.redo",
   ];
+}
+
+const PLT_FILTERS = [{ name: "LTspice plot settings", extensions: ["plt"] }];
+
+async function loadPlt(d: WaveformController, path: string | null): Promise<void> {
+  if (!path) return;
+  try {
+    if (!(await d.loadPlotSettings(path))) {
+      notify(`${basename(path)} has no settings for this analysis`, "warn");
+      return;
+    }
+    if (d.missingTraces.length) notify(`Not in this dataset: ${d.missingTraces.join(", ")}`, "warn");
+    else notify(`Applied ${basename(path)}`, "success", 1800);
+  } catch (e) {
+    notify(`Couldn't read ${basename(path)}: ${e instanceof Error ? e.message : String(e)}`, "error");
+  }
+}
+
+async function openPltCommand(d: WaveformController): Promise<void> {
+  const paths = await bridge.openDialog({ title: "Open plot settings", filters: PLT_FILTERS, defaultPath: d.pltPath ?? d.defaultPltPath() ?? undefined });
+  if (paths?.[0]) await loadPlt(d, paths[0]);
+}
+
+async function savePltCommand(d: WaveformController): Promise<void> {
+  const path = await bridge.saveDialog({ title: "Save plot settings as", filters: PLT_FILTERS, defaultPath: d.pltPath ?? d.defaultPltPath() ?? "plot.plt" });
+  if (!path) return;
+  try {
+    await d.savePlotSettings(path);
+    notify(`Saved ${basename(path)}`, "success", 1800);
+  } catch (e) {
+    notify(`Couldn't save ${basename(path)}: ${e instanceof Error ? e.message : String(e)}`, "error");
+  }
 }
 
 async function exportCsvCommand(d: WaveformController): Promise<void> {

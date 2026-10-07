@@ -1,5 +1,6 @@
 [package]
 name = "tspice-session"
+description = "Documents, operations, undo, jobs and queries: the single API used by the CLI, MCP server and app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -13,4 +14,6 @@ serde.workspace = true
 serde_json.workspace = true
 schemars.workspace = true
 thiserror.workspace = true
-
+num-complex.workspace = true
+rusqlite.workspace = true
+png.workspace = true

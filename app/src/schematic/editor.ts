@@ -28,6 +28,8 @@ import {
   type PinsOf,
   type Selection,
 } from "./ops";
+import type { NetMap } from "../bridge/engine";
+import { probeExpr, probeTargetAt, voltageExpr, type ProbeTarget } from "./probe";
 import { emptyOverlay, type Overlay } from "./render";
 import { symbolGeom, type Scene } from "./scene";
 
@@ -53,7 +55,14 @@ export interface EditorHost {
   editSymbol(id: string, all: boolean): void;
   editText(id: string): void;
   editFlag(id: string): void;
+  /** Net names while probing is possible (results are shown for this schematic), else null. */
+  probeNets(): NetMap | null;
+  /** Plot a waveform expression from a probe click. */
+  probe(expr: string): void;
 }
+
+/** Which probe cursor to show. */
+export type ProbeCursor = "voltage" | "current" | "power";
 
 /** A set of items following the cursor (placing, moving, dragging, duplicating). */
 interface Float {
@@ -87,8 +96,9 @@ interface Press {
   last: Point;
   world: Point;
   moved: boolean;
-  action: "pan" | "rubber" | "dragItem" | "carry" | "none";
+  action: "pan" | "rubber" | "dragItem" | "carry" | "probe" | "none";
   hit: Hit | null;
+  probe?: ProbeTarget;
 }
 
 export interface PointerInput {
@@ -128,6 +138,13 @@ export class Editor {
   private hover: Hit | null = null;
   private rubber: Rect | null = null;
   private previewCache: { key: string; source: Schematic; sch: Schematic } | null = null;
+  private altHeld = false;
+  /** Probe target under the cursor (default mode with results). */
+  private probeHover: ProbeTarget | null = null;
+  /** Net under the cursor while dragging a differential probe. */
+  private probeEnd: ProbeTarget | null = null;
+  /** Net(s) of the last probe, highlighted until Escape. */
+  private probed: string[] = [];
 
   constructor(private readonly host: EditorHost) {}
 
@@ -184,8 +201,25 @@ export class Editor {
     const o = emptyOverlay();
     const f = this.activeFloat();
     if (f) for (const id of f.sel.ids) o.ghost.add(id);
-    o.hover = f ? null : this.hover;
+    o.hover = f || this.probeHover ? null : this.hover;
     o.rubber = this.rubber;
+    const nets = this.mode.kind === "none" ? this.host.probeNets() : null;
+    if (nets) {
+      const ids = (net: string) => nets.netItems.get(net) ?? [];
+      for (const n of this.probed) for (const id of ids(n)) o.probeNet.add(id);
+      const pr = this.press;
+      if (pr?.action === "probe" && pr.probe?.kind === "net") {
+        for (const id of ids(pr.probe.net)) o.probeHover.add(id);
+        if (pr.moved && this.rawCursor) {
+          o.probeLine = [snapPoint(pr.world), this.rawCursor];
+          if (this.probeEnd?.kind === "net") for (const id of ids(this.probeEnd.net)) o.probeHover.add(id);
+        }
+      } else if (this.probeHover?.kind === "net") {
+        for (const id of ids(this.probeHover.net)) o.probeHover.add(id);
+      } else if (this.probeHover?.kind === "part") {
+        o.probePart = this.probeHover.symbolId;
+      }
+    }
     const m = this.mode;
     if (m.kind === "wire" && this.cursor) {
       if (m.start) o.wirePreview = this.wireSegments(m.start, this.cursor, this.primaryHeld);
@@ -294,7 +328,28 @@ export class Editor {
       this.host.repaint();
       return;
     }
+    if (m.kind === "none" && this.clearProbe()) return;
     this.setMode({ kind: "none" });
+  }
+
+  /** The probe cursor to show, if probing. */
+  probeCursor(): ProbeCursor | null {
+    if (this.mode.kind !== "none") return null;
+    const pr = this.press;
+    if (pr?.action === "probe") return pr.probe?.kind === "part" ? (this.altHeld ? "power" : "current") : "voltage";
+    if (pr) return null;
+    const t = this.probeHover;
+    if (!t) return null;
+    if (t.kind === "net") return "voltage";
+    return this.altHeld ? "power" : "current";
+  }
+
+  /** Forget the probe highlight (Escape in the default mode). */
+  clearProbe(): boolean {
+    if (!this.probed.length) return false;
+    this.probed = [];
+    this.host.repaint();
+    return true;
   }
 
   /** Leave every mode (e.g. after undo). */
@@ -348,6 +403,14 @@ export class Editor {
     const scene = this.host.scene();
     switch (m.kind) {
       case "none": {
+        // With results shown, clicks on wires and parts probe instead of dragging.
+        const nets = this.host.probeNets();
+        const target = nets ? probeTargetAt(scene, nets, e.world, this.tol()) : null;
+        if (target) {
+          press.action = "probe";
+          press.probe = target;
+          break;
+        }
         press.hit = hitTest(scene, e.world, this.tol());
         press.action = press.hit ? "dragItem" : "pan";
         break;
@@ -409,6 +472,11 @@ export class Editor {
       }
       if (pr.action === "pan") this.host.panBy(dx, dy);
       if (pr.action === "rubber" && pr.moved) this.rubber = rectFromPoints(pr.world, e.world);
+      if (pr.action === "probe") {
+        const nets = this.host.probeNets();
+        const t = nets && pr.moved ? probeTargetAt(this.host.scene(), nets, e.world, this.tol()) : null;
+        this.probeEnd = t?.kind === "net" ? t : null;
+      }
     }
     const f = this.activeFloat();
     if (f) this.follow(f);
@@ -421,6 +489,8 @@ export class Editor {
     }
     const hoverable = m.kind === "none" || m.kind === "delete" || ((m.kind === "move" || m.kind === "drag" || m.kind === "duplicate") && !m.float);
     this.hover = hoverable && !f && !pr ? hitTest(this.host.scene(), e.world, this.tol()) : null;
+    const nets = m.kind === "none" && !pr ? this.host.probeNets() : null;
+    this.probeHover = nets ? probeTargetAt(this.host.scene(), nets, e.world, this.tol()) : null;
     this.host.repaint();
   }
 
@@ -446,6 +516,8 @@ export class Editor {
           else if (m.kind === "move" || m.kind === "drag" || m.kind === "duplicate") m.float = this.pick(sel, m.kind === "drag", m.kind === "duplicate", this.cursor!);
         }
       }
+    } else if (pr.action === "probe" && pr.probe) {
+      this.finishProbe(pr.probe, pr.moved, e);
     } else if (pr.action === "dragItem") {
       if (this.dragFloat) {
         this.follow(this.dragFloat);
@@ -482,8 +554,29 @@ export class Editor {
     else if (hit.kind === "flag") this.host.editFlag(hit.id);
   }
 
+  private finishProbe(start: ProbeTarget, moved: boolean, e: PointerInput): void {
+    const nets = this.host.probeNets();
+    const end = this.probeEnd;
+    this.probeEnd = null;
+    if (!nets) return;
+    if (moved) {
+      // Drag from one net to another: differential voltage.
+      if (start.kind !== "net" || end?.kind !== "net" || end.net === start.net) return;
+      const ex = voltageExpr(start.net, end.net);
+      if (!ex) return;
+      this.probed = [start.net, end.net];
+      this.host.probe(ex);
+      return;
+    }
+    const ex = probeExpr(start, e.alt, nets, this.host.scene());
+    if (!ex) return;
+    this.probed = start.kind === "net" ? [start.net] : [];
+    this.host.probe(ex);
+  }
+
   pointerLeave(): void {
     this.hover = null;
+    this.probeHover = null;
     this.host.repaint();
   }
 
@@ -494,8 +587,16 @@ export class Editor {
     this.host.repaint();
   }
 
+  /** Track Alt for the power-probe cursor. */
+  setAltHeld(held: boolean): void {
+    if (held === this.altHeld) return;
+    this.altHeld = held;
+    this.host.repaint();
+  }
+
   private updateCursor(e: PointerInput): void {
     this.primaryHeld = e.primary;
+    this.altHeld = e.alt;
     this.rawCursor = e.world;
     const c = this.snapFor(e.world, e.primary);
     if (!this.cursor || c.x !== this.cursor.x || c.y !== this.cursor.y) {

@@ -26,7 +26,8 @@ import { notify } from "../ui/toast";
 import { workspace } from "../workspace/workspace";
 import { closeAll, closeDoc, newNetlist, newSchematic, openWithDialog, saveDoc } from "./documents";
 import { openAbout, openSettings } from "./settingsDialogs";
-import { canRun, runActive, showLog, simState, stopSimulation } from "./simulate";
+import { canRun, runActive, showLog, simState, stopSimulation, viewNetlist } from "./simulate";
+import { SchematicController } from "../schematic";
 import { paletteOpen } from "./palette";
 
 const hasDoc = () => workspace.activeDoc() !== null;
@@ -127,6 +128,16 @@ export function appCommands(): CommandDef[] {
       context: "global",
       checked: () => settings.get().showStatusBar,
       run: () => updateSettings({ showStatusBar: !settings.get().showStatusBar }),
+    },
+    {
+      id: "view.netlist",
+      title: "View SPICE Netlist",
+      category: "View",
+      context: "global",
+      icon: FileText,
+      keywords: "netlist spice export",
+      enabled: () => workspace.activeDoc() instanceof SchematicController,
+      run: () => viewNetlist(),
     },
     { id: "view.log", title: "SPICE Output Log", category: "View", context: "global", icon: ScrollText, enabled: hasDoc, run: () => showLog() },
     {

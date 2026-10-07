@@ -43,10 +43,7 @@ export const devBridge: EngineBridge = {
   async saveDialog(opts) {
     return promptPath(opts.title ?? "Save as", opts.defaultPath);
   },
-  async resolveSymbol(name, schematicDir, searchPaths) {
-    const r = await api<{ path: string } | null>("symbol-resolve", { name, schematicDir, searchPaths });
-    return r?.path ?? null;
-  },
+  engine: (cmd, args) => api("engine", { cmd, args }),
   async openWaveform(path) {
     const bytes = await readBytes(path);
     let log: string | undefined;

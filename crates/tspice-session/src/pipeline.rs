@@ -1,0 +1,871 @@
+//! The run pipeline: schematic → netlist → parse/elaborate → simulate →
+//! LTspice-style output files (`.net`, `.raw`, `.op.raw`, `.log`, `.db`) plus
+//! the native results store (`.tsw`).
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
+use std::time::Instant;
+
+use serde::{Deserialize, Serialize};
+use tspice_netlist::circuit::{Analysis, FlatCircuit};
+use tspice_schematic::Schematic;
+use tspice_schematic::library::SymbolLibrary;
+use tspice_schematic::netlist::{NetlistOptions, netlist as netlist_schematic};
+use tspice_wave::cfmt;
+use tspice_wave::dataset::Dataset;
+use tspice_wave::meas::{self, MeasReport};
+use tspice_wave::raw::{self, RawFormat, RawWriteOptions};
+
+use crate::config::SessionConfig;
+use crate::diag::{self, Diagnostic, Severity};
+
+/// What a file is, by extension.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum FileKind {
+    Schematic,
+    Netlist,
+    Results,
+    Symbol,
+}
+
+impl FileKind {
+    pub fn of(path: &Path) -> Option<FileKind> {
+        let name = path.file_name()?.to_string_lossy().to_ascii_lowercase();
+        let ext = name.rsplit('.').next().unwrap_or("");
+        Some(match ext {
+            "asc" => FileKind::Schematic,
+            "cir" | "net" | "sp" | "spi" | "spice" | "ckt" | "lib" | "sub" | "inc" | "mod" => {
+                FileKind::Netlist
+            }
+            "raw" | "tsw" => FileKind::Results,
+            "asy" => FileKind::Symbol,
+            _ => return None,
+        })
+    }
+}
+
+/// Settings for one run.
+#[derive(Debug, Clone, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default)]
+pub struct RunOptions {
+    /// Write the `.raw` file in ASCII instead of binary.
+    pub ascii: bool,
+    /// Output directory (default: next to the input, like LTspice).
+    pub out_dir: Option<PathBuf>,
+    /// Write output files at all (`false`: in-memory results only).
+    pub write_files: bool,
+    /// Also write the native results store (`<name>.tsw`).
+    pub native_store: bool,
+    /// Cancel the simulation after this many seconds.
+    pub timeout_s: Option<f64>,
+}
+
+impl Default for RunOptions {
+    fn default() -> Self {
+        RunOptions {
+            ascii: false,
+            out_dir: None,
+            write_files: true,
+            native_store: true,
+            timeout_s: None,
+        }
+    }
+}
+
+/// Progress callback and cancellation flag for a run.
+#[derive(Clone, Default)]
+pub struct RunControl {
+    pub progress: Option<tspice_sim::ProgressFn>,
+    pub cancel: Option<Arc<AtomicBool>>,
+}
+
+/// Output file locations (only files that were written).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, schemars::JsonSchema)]
+pub struct OutputFiles {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub net: Option<PathBuf>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub raw: Option<PathBuf>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub op_raw: Option<PathBuf>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub log: Option<PathBuf>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub db: Option<PathBuf>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub store: Option<PathBuf>,
+}
+
+/// Wall-clock time of each stage, in milliseconds.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, schemars::JsonSchema)]
+pub struct Timing {
+    pub netlist_ms: f64,
+    /// Parse + elaborate.
+    pub elaborate_ms: f64,
+    pub simulate_ms: f64,
+    /// `.meas` and `.four` evaluation.
+    pub meas_ms: f64,
+    pub write_ms: f64,
+    pub total_ms: f64,
+}
+
+/// One `.meas` result of one step.
+#[derive(Debug, Clone, Serialize, Deserialize, schemars::JsonSchema)]
+pub struct MeasValue {
+    pub name: String,
+    /// 1-based step number (1 when not stepped).
+    pub step: usize,
+    pub ok: bool,
+    /// Real value (or real part).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub imag: Option<f64>,
+    /// The value formatted as in the `.log`.
+    pub text: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub at: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}
+
+/// How a run ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum RunStatus {
+    Ok,
+    /// Netlist/elaboration errors: nothing was simulated.
+    Invalid,
+    /// The simulator failed (convergence, singular matrix, ...).
+    Failed,
+    /// The simulator does not support something in the circuit.
+    Unsupported,
+    Cancelled,
+}
+
+/// Serializable summary of a run.
+#[derive(Debug, Clone, Serialize, Deserialize, schemars::JsonSchema)]
+pub struct RunSummary {
+    pub input: PathBuf,
+    pub status: RunStatus,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+    /// LTspice plot name (`Transient Analysis`, ...).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub analysis: Option<String>,
+    pub steps: usize,
+    /// Total points over all steps.
+    pub points: usize,
+    pub variables: usize,
+    /// `.raw` data precision: `double` with `.options numdgt>6` (or complex data), else `single`.
+    pub precision: String,
+    pub timing: Timing,
+    pub measurements: Vec<MeasValue>,
+    pub diagnostics: Vec<Diagnostic>,
+    pub files: OutputFiles,
+}
+
+impl RunSummary {
+    pub fn ok(&self) -> bool {
+        self.status == RunStatus::Ok
+    }
+}
+
+/// Everything a run produced.
+#[derive(Debug, Clone)]
+pub struct RunOutput {
+    pub summary: RunSummary,
+    /// The netlist that was simulated.
+    pub netlist: Option<String>,
+    pub main: Option<Dataset>,
+    /// Initial operating point (`.op.raw`) of a `.tran`/`.ac`.
+    pub op: Option<Dataset>,
+    pub meas: Option<MeasReport>,
+    /// `.log` text.
+    pub log: String,
+}
+
+/// Base output path (`<dir>/<stem>`) for an input file.
+pub fn output_base(input: &Path, out_dir: Option<&Path>) -> PathBuf {
+    let stem = input
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| "circuit".into());
+    let dir = out_dir
+        .map(Path::to_path_buf)
+        .or_else(|| input.parent().map(Path::to_path_buf))
+        .unwrap_or_default();
+    dir.join(stem)
+}
+
+fn with_ext(base: &Path, ext: &str) -> PathBuf {
+    let mut s = base.as_os_str().to_owned();
+    s.push(".");
+    s.push(ext);
+    PathBuf::from(s)
+}
+
+fn ms(t: Instant) -> f64 {
+    t.elapsed().as_secs_f64() * 1e3
+}
+
+/// Netlist a schematic (from `text`, or the file at `path`).
+pub fn netlist_schematic_text(
+    path: &Path,
+    text: Option<&str>,
+    library: &SymbolLibrary,
+) -> std::io::Result<(String, Vec<Diagnostic>)> {
+    let sch = match text {
+        Some(t) => Schematic::parse_str(t),
+        None => Schematic::read(path)?,
+    };
+    Ok(netlist_from_schematic(&sch, path, library))
+}
+
+/// Netlist a parsed schematic.
+pub fn netlist_from_schematic(
+    sch: &Schematic,
+    path: &Path,
+    library: &SymbolLibrary,
+) -> (String, Vec<Diagnostic>) {
+    let mut diags: Vec<Diagnostic> = sch
+        .diagnostics
+        .iter()
+        .map(|d| {
+            Diagnostic::warning("schematic", d.message.clone())
+                .with_file(path.display().to_string())
+                .with_line(d.line)
+        })
+        .collect();
+    // `.lib <root>/cmp/standard.*` lines only make sense with an LTspice
+    // library (we do not ship ADI's model files); `.model D D` etc. stay.
+    let has_cmp = library
+        .config
+        .lib_sym_root
+        .as_ref()
+        .and_then(|r| r.parent())
+        .is_some_and(|p| p.join("cmp").is_dir());
+    let opts = NetlistOptions {
+        default_libraries: has_cmp,
+        ..Default::default()
+    };
+    let r = netlist_schematic(sch, Some(path), library, &opts);
+    for d in r.diagnostics {
+        diags.push(Diagnostic::warning("netlist", d).with_file(path.display().to_string()));
+    }
+    (r.text, diags)
+}
+
+/// Read a netlist file as text (with encoding detection).
+pub fn read_netlist_text(path: &Path) -> std::io::Result<String> {
+    let bytes = std::fs::read(path)?;
+    Ok(tspice_netlist::decode(&bytes).0)
+}
+
+/// Result of parsing + elaborating.
+pub struct Elaborated {
+    pub result: Option<tspice_netlist::ElabResult>,
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+/// Parse and elaborate netlist text whose file is (or would be) at `path`.
+pub fn elaborate_text(text: &str, path: &Path, config: &SessionConfig) -> Elaborated {
+    let abs = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
+    let n = tspice_netlist::parse_str(text, &abs);
+    let opts = config.elab_options(abs.parent());
+    match tspice_netlist::elaborate(&n, &opts) {
+        Ok(r) => {
+            let diagnostics = diag::from_netlist_all(&r.diagnostics, &r.sources);
+            Elaborated {
+                result: Some(r),
+                diagnostics,
+            }
+        }
+        Err(e) => Elaborated {
+            result: None,
+            diagnostics: diag::from_netlist_all(&e.diagnostics, &e.sources),
+        },
+    }
+}
+
+/// Get netlist text for any input: generated for schematics, read for netlists.
+pub fn netlist_for(
+    path: &Path,
+    text: Option<&str>,
+    library: &SymbolLibrary,
+) -> std::io::Result<(String, Vec<Diagnostic>)> {
+    match FileKind::of(path) {
+        Some(FileKind::Schematic) => netlist_schematic_text(path, text, library),
+        _ => match text {
+            Some(t) => Ok((t.to_string(), Vec::new())),
+            None => Ok((read_netlist_text(path)?, Vec::new())),
+        },
+    }
+}
+
+/// Parse + elaborate without simulating (`tspice check`).
+pub fn check(
+    path: &Path,
+    text: Option<&str>,
+    config: &SessionConfig,
+    library: &SymbolLibrary,
+) -> std::io::Result<Vec<Diagnostic>> {
+    let (net, mut diags) = netlist_for(path, text, library)?;
+    let net_path = netlist_path_for(path, None);
+    let e = elaborate_text(&net, &net_path, config);
+    diags.extend(e.diagnostics);
+    if let Some(r) = &e.result
+        && r.circuits.first().is_none_or(|c| c.analyses.is_empty())
+    {
+        diags.push(
+            Diagnostic::warning(
+                "no-analysis",
+                "no simulation command (.tran, .ac, .op, ...)",
+            )
+            .with_file(path.display().to_string()),
+        );
+    }
+    Ok(diags)
+}
+
+/// The netlist path used for a schematic (`<name>.net` in the output dir).
+pub fn netlist_path_for(input: &Path, out_dir: Option<&Path>) -> PathBuf {
+    match FileKind::of(input) {
+        Some(FileKind::Schematic) => with_ext(&output_base(input, out_dir), "net"),
+        _ => input.to_path_buf(),
+    }
+}
+
+/// Run the whole pipeline on a file (or on in-memory `text` for it).
+pub fn run(
+    input: &Path,
+    text: Option<&str>,
+    config: &SessionConfig,
+    library: &SymbolLibrary,
+    opts: &RunOptions,
+    ctl: &RunControl,
+) -> RunOutput {
+    let t_total = Instant::now();
+    let input = std::path::absolute(input).unwrap_or_else(|_| input.to_path_buf());
+    let base = output_base(&input, opts.out_dir.as_deref());
+    let mut summary = RunSummary {
+        input: input.clone(),
+        status: RunStatus::Ok,
+        error: None,
+        analysis: None,
+        steps: 0,
+        points: 0,
+        variables: 0,
+        precision: "single".into(),
+        timing: Timing::default(),
+        measurements: Vec::new(),
+        diagnostics: Vec::new(),
+        files: OutputFiles::default(),
+    };
+    let mut out = RunOutput {
+        summary: summary.clone(),
+        netlist: None,
+        main: None,
+        op: None,
+        meas: None,
+        log: String::new(),
+    };
+    if opts.write_files
+        && let Some(d) = &opts.out_dir
+        && let Err(e) = std::fs::create_dir_all(d)
+    {
+        summary.status = RunStatus::Invalid;
+        summary.error = Some(format!("cannot create {}: {e}", d.display()));
+        out.summary = summary;
+        return out;
+    }
+
+    // 1. netlist
+    let t = Instant::now();
+    let kind = FileKind::of(&input);
+    let net_path = netlist_path_for(&input, opts.out_dir.as_deref());
+    let net_text = match netlist_for(&input, text, library) {
+        Ok((n, d)) => {
+            summary.diagnostics.extend(d);
+            n
+        }
+        Err(e) => {
+            summary.status = RunStatus::Invalid;
+            summary.error = Some(format!("{}: {e}", input.display()));
+            summary.diagnostics.push(
+                Diagnostic::error("io", e.to_string()).with_file(input.display().to_string()),
+            );
+            out.summary = summary;
+            return out;
+        }
+    };
+    if kind == Some(FileKind::Schematic)
+        && opts.write_files
+        && std::fs::write(&net_path, &net_text).is_ok()
+    {
+        summary.files.net = Some(net_path.clone());
+    }
+    summary.timing.netlist_ms = ms(t);
+    out.netlist = Some(net_text.clone());
+
+    // 2. parse + elaborate
+    let t = Instant::now();
+    let e = elaborate_text(&net_text, &net_path, config);
+    summary.timing.elaborate_ms = ms(t);
+    summary.diagnostics.extend(e.diagnostics);
+    let start_time = raw::ctime_now();
+    let Some(elab) = e.result else {
+        summary.status = RunStatus::Invalid;
+        summary.error = Some("netlist errors".into());
+        out.log = log_text(&LogInput {
+            input: &input,
+            netlist: &net_text,
+            kind,
+            start_time: &start_time,
+            circuits: &[],
+            files: &[],
+            diagnostics: &summary.diagnostics,
+            failure: summary.error.as_deref(),
+            meas: None,
+            four: "",
+            elapsed: t_total.elapsed().as_secs_f64(),
+        });
+        write_log(&base, opts, &out.log, &mut summary);
+        summary.timing.total_ms = ms(t_total);
+        out.summary = summary;
+        return out;
+    };
+    let files: Vec<PathBuf> = elab.sources.files.iter().map(|f| f.path.clone()).collect();
+    let has_analysis = elab
+        .circuits
+        .first()
+        .is_some_and(|c| !c.analyses.is_empty());
+    if !has_analysis {
+        summary.status = RunStatus::Invalid;
+        summary.error = Some("no simulation command (.tran, .ac, .dc, .op, .noise, .tf)".into());
+        summary.diagnostics.push(
+            Diagnostic::error("no-analysis", summary.error.clone().unwrap_or_default())
+                .with_file(net_path.display().to_string()),
+        );
+    }
+
+    // 3. simulate
+    let t = Instant::now();
+    let cancel = ctl
+        .cancel
+        .clone()
+        .unwrap_or_else(|| Arc::new(AtomicBool::new(false)));
+    let watchdog = opts.timeout_s.map(|s| spawn_watchdog(cancel.clone(), s));
+    let sim_opts = tspice_sim::SimOptions {
+        progress: ctl.progress.clone(),
+        cancel: Some(cancel.clone()),
+    };
+    let mut failure: Option<String> = None;
+    if has_analysis {
+        match tspice_sim::simulate_plan(&elab.circuits, &sim_opts) {
+            Ok(mut ds) => {
+                if ds.title.is_empty() {
+                    ds.title = elab.circuits[0].title.clone();
+                }
+                out.main = Some(ds);
+            }
+            Err(err) => {
+                summary.status = match err {
+                    tspice_sim::SimError::Cancelled => RunStatus::Cancelled,
+                    tspice_sim::SimError::Unsupported(_) => RunStatus::Unsupported,
+                    _ => RunStatus::Failed,
+                };
+                failure = Some(err.to_string());
+                summary
+                    .diagnostics
+                    .push(Diagnostic::error("simulation", err.to_string()));
+            }
+        }
+        if out.main.is_some() && needs_op_raw(&elab.circuits) {
+            out.op = tspice_sim::simulate_op(&elab.circuits[0]).ok();
+        }
+    }
+    if let Some(w) = watchdog {
+        w.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+    summary.timing.simulate_ms = ms(t);
+    summary.error = summary.error.take().or(failure.clone());
+
+    // 4. measurements and .four
+    let t = Instant::now();
+    let mut four = String::new();
+    if let Some(ds) = &out.main {
+        summary.analysis = Some(ds.analysis.plotname().to_string());
+        summary.steps = ds.runs.len();
+        summary.points = ds.total_points();
+        summary.variables = ds.variables.len();
+        if ds.is_complex() || elab.circuits[0].options.numdgt > 6 {
+            summary.precision = "double".into();
+        }
+        let report = meas::measure_netlist(&net_text, ds, &[]);
+        for e in &report.syntax_errors {
+            summary
+                .diagnostics
+                .push(Diagnostic::error("meas-syntax", format!("{e:?}")));
+        }
+        summary.measurements = meas_values(&report);
+        if !report.statements.is_empty() || !report.syntax_errors.is_empty() {
+            out.meas = Some(report);
+        }
+        four = four_text(&elab.circuits, ds);
+    }
+    summary.timing.meas_ms = ms(t);
+
+    // 5. outputs
+    let t = Instant::now();
+    out.log = log_text(&LogInput {
+        input: &input,
+        netlist: &net_text,
+        kind,
+        start_time: &start_time,
+        circuits: &elab.circuits,
+        files: &files,
+        diagnostics: &summary.diagnostics,
+        failure: failure.as_deref(),
+        meas: out.meas.as_ref(),
+        four: &four,
+        elapsed: t_total.elapsed().as_secs_f64(),
+    });
+    if opts.write_files {
+        let c0 = &elab.circuits[0];
+        let wopts = RawWriteOptions {
+            format: if opts.ascii {
+                RawFormat::Ascii
+            } else {
+                RawFormat::Binary
+            },
+            double: Some(c0.options.numdgt > 6),
+            fastaccess: false,
+            nocompression: c0
+                .options
+                .other
+                .get("plotwinsize")
+                .is_some_and(|v| v.trim().parse::<f64>().ok() == Some(0.0)),
+            date: Some(start_time.clone()),
+            command: Some(format!("turbo-spice {}", env!("CARGO_PKG_VERSION"))),
+        };
+        let raw_path = with_ext(&base, "raw");
+        let op_path = with_ext(&base, "op.raw");
+        let db_path = with_ext(&base, "db");
+        let store_path = with_ext(&base, "tsw");
+        for p in [&raw_path, &op_path, &db_path, &store_path] {
+            let _ = std::fs::remove_file(p);
+        }
+        if let Some(ds) = &out.main {
+            match raw::write_raw_file(&raw_path, ds, &wopts) {
+                Ok(()) => summary.files.raw = Some(raw_path),
+                Err(e) => summary
+                    .diagnostics
+                    .push(Diagnostic::error("io", format!("writing .raw: {e}"))),
+            }
+            if opts.native_store && tspice_wave::store::write_dataset(&store_path, ds).is_ok() {
+                summary.files.store = Some(store_path);
+            }
+        }
+        if let Some(op) = &out.op
+            && raw::write_raw_file(&op_path, op, &wopts).is_ok()
+        {
+            summary.files.op_raw = Some(op_path);
+        }
+        if let Some(m) = &out.meas
+            && m.write_db(&db_path).is_ok()
+        {
+            summary.files.db = Some(db_path);
+        }
+        write_log(&base, opts, &out.log, &mut summary);
+    }
+    summary.timing.write_ms = ms(t);
+    summary.timing.total_ms = ms(t_total);
+    out.summary = summary;
+    out
+}
+
+fn write_log(base: &Path, opts: &RunOptions, log: &str, summary: &mut RunSummary) {
+    if !opts.write_files {
+        return;
+    }
+    let p = with_ext(base, "log");
+    if std::fs::write(&p, log).is_ok() {
+        summary.files.log = Some(p);
+    }
+}
+
+fn spawn_watchdog(cancel: Arc<AtomicBool>, seconds: f64) -> Arc<AtomicBool> {
+    use std::sync::atomic::Ordering;
+    let done = Arc::new(AtomicBool::new(false));
+    let d = done.clone();
+    std::thread::spawn(move || {
+        let t0 = Instant::now();
+        while !d.load(Ordering::Relaxed) {
+            if t0.elapsed().as_secs_f64() > seconds {
+                cancel.store(true, Ordering::Relaxed);
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+    });
+    done
+}
+
+/// LTspice writes `<name>.op.raw` for the operating point that precedes an
+/// unstepped `.tran` (without `uic`) or `.ac`.
+fn needs_op_raw(circuits: &[FlatCircuit]) -> bool {
+    circuits.len() == 1
+        && matches!(
+            circuits[0].analyses.first(),
+            Some(Analysis::Tran { uic: false, .. }) | Some(Analysis::Ac { .. })
+        )
+}
+
+/// Flatten a measurement report into per-step values.
+pub fn meas_values(report: &MeasReport) -> Vec<MeasValue> {
+    let mut out = Vec::new();
+    for (k, run) in report.results.iter().enumerate() {
+        for r in run {
+            let v = r
+                .value
+                .or(r.at.map(|x| num_complex::Complex64::new(x, 0.0)));
+            out.push(MeasValue {
+                name: r.name.clone(),
+                step: k + 1,
+                ok: r.success,
+                value: r.success.then(|| v.map(|z| z.re)).flatten(),
+                imag: (r.success && r.complex).then(|| v.map(|z| z.im)).flatten(),
+                text: if r.value.is_some() {
+                    report.options.value(r)
+                } else {
+                    r.at.map(|x| report.options.num(x)).unwrap_or_default()
+                },
+                at: r.at,
+                from: r.from,
+                to: r.to,
+                error: r.error.clone(),
+            });
+        }
+    }
+    out
+}
+
+/// `.four` blocks for every run.
+fn four_text(circuits: &[FlatCircuit], ds: &Dataset) -> String {
+    let Some(c) = circuits.first() else {
+        return String::new();
+    };
+    let mut s = String::new();
+    for spec in &c.fourier {
+        for (k, run) in ds.runs.iter().enumerate() {
+            let t = run.axis();
+            for name in &spec.outputs {
+                let Some(i) = ds.var_index(name) else {
+                    continue;
+                };
+                if let Some(f) = tspice_wave::fft::fourier(
+                    &t,
+                    &run.columns.real(i),
+                    &ds.variables[i].name,
+                    spec.freq,
+                    spec.nharmonics as usize,
+                    spec.nperiods,
+                ) {
+                    if ds.runs.len() > 1 {
+                        s += &format!("step {}\n", k + 1);
+                    }
+                    s += &f.log_text();
+                }
+            }
+        }
+    }
+    s
+}
+
+/// `.step` line of a run: `.step r=1000 temp=25°`.
+pub fn step_line(params: &[(String, f64)]) -> String {
+    let parts: Vec<String> = params
+        .iter()
+        .map(|(k, v)| {
+            let k = k.to_ascii_lowercase();
+            let deg = if k == "temp" || k == "temperature" {
+                "\u{b0}"
+            } else {
+                ""
+            };
+            format!("{k}={}{deg}", cfmt::g(*v, 6))
+        })
+        .collect();
+    format!(".step {}", parts.join(" "))
+}
+
+struct LogInput<'a> {
+    input: &'a Path,
+    netlist: &'a str,
+    kind: Option<FileKind>,
+    start_time: &'a str,
+    circuits: &'a [FlatCircuit],
+    files: &'a [PathBuf],
+    diagnostics: &'a [Diagnostic],
+    failure: Option<&'a str>,
+    meas: Option<&'a MeasReport>,
+    four: &'a str,
+    elapsed: f64,
+}
+
+/// The `.log` text, laid out like LTspice 26's.
+fn log_text(l: &LogInput) -> String {
+    let mut s = format!("turbo-spice {}\n", env!("CARGO_PKG_VERSION"));
+    let circuit = match l.kind {
+        Some(FileKind::Schematic) => format!("* {}", l.input.display()),
+        _ => l.input.display().to_string(),
+    };
+    s += &format!("Circuit: {circuit}\n");
+    s += &format!("Start Time: {}\n", l.start_time);
+    for d in l
+        .diagnostics
+        .iter()
+        .filter(|d| d.severity == Severity::Error)
+    {
+        s += &d.render();
+        s += "\n";
+    }
+    let Some(c0) = l.circuits.first() else {
+        if let Some(f) = l.failure {
+            s += &format!("\nSimulation Failed: {f}\n\n");
+        }
+        return s;
+    };
+    let opts = options_echo(l.netlist);
+    if !opts.is_empty() {
+        s += &format!("Options:{opts}\n");
+    }
+    let stepped = l.circuits.len() > 1 || !c0.step_params.is_empty();
+    if stepped {
+        s += &format!("\n{}\n", step_line(&c0.step_params));
+    }
+    s += "solver = Normal\n";
+    s += &format!(
+        "Maximum thread count: {}\n",
+        std::thread::available_parallelism().map_or(1, |n| n.get())
+    );
+    s += &format!("tnom = {}\n", cfmt::g(c0.options.tnom, 6));
+    s += &format!("temp = {}\n", cfmt::g(c0.temp, 6));
+    s += &format!(
+        "method = {}\n",
+        match c0.options.method {
+            tspice_netlist::circuit::IntegrationMethod::Trap => "trap",
+            tspice_netlist::circuit::IntegrationMethod::ModTrap => "modified trap",
+            tspice_netlist::circuit::IntegrationMethod::Gear => "gear",
+        }
+    );
+    for d in l
+        .diagnostics
+        .iter()
+        .filter(|d| d.severity == Severity::Warning)
+    {
+        s += &format!("WARNING: {}\n", d.message);
+    }
+    if stepped {
+        for c in &l.circuits[1..] {
+            s += &format!("\n{}\n", step_line(&c.step_params));
+        }
+    }
+    if let Some(f) = l.failure {
+        s += &format!("\nSimulation Failed: {f}\n\n");
+    }
+    s += &format!("Total elapsed time: {:.3} seconds.\n", l.elapsed);
+    if !l.files.is_empty() {
+        s += "\nFiles loaded:\n";
+        for f in l.files {
+            s += &format!("{}\n", f.display());
+        }
+        s += "\n";
+    }
+    if let Some(m) = l.meas {
+        s += &m.log_text();
+    }
+    if !l.four.is_empty() {
+        s += "\n";
+        s += l.four;
+    }
+    s
+}
+
+/// The `.options` assignments, as LTspice echoes them (`numdgt=16 plotwinsize=0`).
+fn options_echo(netlist: &str) -> String {
+    let mut toks = Vec::new();
+    for l in meas::parse::join_continuations(netlist) {
+        let t = l.trim();
+        let lower = t.to_ascii_lowercase();
+        if lower.starts_with(".option") {
+            toks.extend(t.split_whitespace().skip(1).map(str::to_string));
+        }
+    }
+    toks.join(" ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn kinds_and_paths() {
+        assert_eq!(
+            FileKind::of(Path::new("a/b.ASC")),
+            Some(FileKind::Schematic)
+        );
+        assert_eq!(FileKind::of(Path::new("x.sp")), Some(FileKind::Netlist));
+        assert_eq!(FileKind::of(Path::new("x.op.raw")), Some(FileKind::Results));
+        assert_eq!(
+            output_base(Path::new("/a/b/c.asc"), Some(Path::new("/o"))),
+            PathBuf::from("/o/c")
+        );
+        assert_eq!(
+            netlist_path_for(Path::new("/a/c.asc"), None),
+            PathBuf::from("/a/c.net")
+        );
+        assert_eq!(
+            step_line(&[("R".into(), 2200.0), ("temp".into(), -25.0)]),
+            ".step r=2200 temp=-25\u{b0}"
+        );
+    }
+
+    #[test]
+    fn run_in_memory() {
+        let dir = std::env::temp_dir().join(format!("tspice-pipe-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("rc.cir");
+        let text = "* rc\nV1 in 0 PULSE(0 1 0 1u 1u 1m 2m)\nR1 in out 1k\nC1 out 0 100n\n.tran 1m\n.meas tran vmax MAX V(out)\n.end\n";
+        let cfg = SessionConfig::builtin_only();
+        let lib = cfg.symbol_library();
+        let out = run(
+            &p,
+            Some(text),
+            &cfg,
+            &lib,
+            &RunOptions::default(),
+            &RunControl::default(),
+        );
+        assert!(out.summary.ok(), "{:?}", out.summary);
+        assert_eq!(out.summary.steps, 1);
+        assert!(out.summary.points > 10);
+        assert!(out.summary.files.raw.as_ref().unwrap().exists());
+        assert!(out.summary.files.op_raw.is_some());
+        assert!(out.summary.files.db.is_some());
+        let m = &out.summary.measurements[0];
+        assert_eq!(m.name, "vmax");
+        assert!(m.value.unwrap() > 0.9);
+        assert!(out.log.contains("vmax: MAX(V(out))="), "{}", out.log);
+        let back = raw::read_raw_file(out.summary.files.raw.as_ref().unwrap()).unwrap();
+        assert_eq!(back.dataset.total_points(), out.summary.points);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

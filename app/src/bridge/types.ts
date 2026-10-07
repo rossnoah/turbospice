@@ -7,6 +7,9 @@
  * - `dev.ts`: HTTP endpoints served by the Vite dev server (`dev-server/`),
  *   so the UI can run and be tested in a plain browser.
  *
+ * Both reach the same Rust engine code (`app/src-tauri/core`): Tauri through
+ * the `engine` command, the dev server through the `tspice-app-rpc` helper.
+ *
  * When `tspice-session` lands, the Tauri implementation switches from these
  * file-level commands to session operations without the UI changing.
  */
@@ -66,8 +69,11 @@ export interface EngineBridge {
   defaultPaths(): Promise<DefaultPaths>;
   openDialog(opts: OpenDialogOptions): Promise<string[] | null>;
   saveDialog(opts: SaveDialogOptions): Promise<string | null>;
-  /** Resolve a symbol name to an `.asy` path using LTspice's search rules. */
-  resolveSymbol(name: string, schematicDir: string | null, searchPaths: string[]): Promise<string | null>;
+  /**
+   * Engine call (schematics, symbols, netlists, plot settings), dispatched by
+   * `tspice_app_core::call` in Rust. Use the typed wrappers in `engine.ts`.
+   */
+  engine<T>(cmd: string, args: Record<string, unknown>): Promise<T>;
   /** Open a `.raw` file as a dataset (binary transfer). */
   openWaveform(path: string): Promise<WaveDataset>;
   /** Run the simulation for a schematic or netlist on disk. */

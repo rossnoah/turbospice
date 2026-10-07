@@ -3,16 +3,15 @@
  * history, the symbol cache, the editor state machine and the view
  * transform; SchematicView renders it and forwards pointer input.
  */
-import { basename, bridge, dirname } from "../bridge";
+import { basename, dirname } from "../bridge";
 import type { FileFilter } from "../bridge/types";
 import type { Context } from "../commands/registry";
 import { emptySchematic, getAttr, type Point, type Schematic, type SymbolDef, type SymbolInstance, type TextItem } from "../model/schematic";
 import { settings } from "../settings/settings";
 import { themeChanged } from "../styles/theme";
-import { parseAsc, writeAsc } from "../temp/asc";
 import { notify } from "../ui/toast";
 import { Emitter } from "../util/store";
-import { decodeText, encodeLtspiceText, type TextEncoding } from "../util/textio";
+import { openSchematic, saveSchematic, schematicNets, type NetMap } from "../bridge/engine";
 import { DocController, type DocKind } from "../workspace/types";
 import { Editor, type EditorHost } from "./editor";
 import { rectIsEmpty, toWorld, type Rect } from "./geometry";
@@ -29,6 +28,14 @@ const ANALYSIS_RE = /^\s*\.(tran|ac|dc|op|noise|tf|four|fra|net)\b/i;
 
 let draftSeq = 0;
 
+/** Where schematic probes go: the waveform view showing this schematic's results. */
+export interface ProbeSink {
+  /** Whether results are still shown (the waveform document is open). */
+  active(): boolean;
+  /** Plot expressions; returns error messages for the ones that failed. */
+  add(exprs: string[]): string[];
+}
+
 export class SchematicController extends DocController implements EditorHost {
   readonly kind: DocKind = "schematic";
   readonly context: Context = "schematic";
@@ -37,11 +44,12 @@ export class SchematicController extends DocController implements EditorHost {
   readonly symbols: SymbolLibrary;
   readonly editor: Editor;
   private history: History<Schematic>;
-  private encoding: TextEncoding;
   private readonly draftName: string;
   private sceneCache: { sch: Schematic; ver: number; scene: Scene } | null = null;
   private previewScene: { sch: Schematic; ver: number; scene: Scene } | null = null;
   private unsubs: (() => void)[] = [];
+  private probeSink: ProbeSink | null = null;
+  private netCache: { sch: Schematic; ver: number; nets: NetMap | null } | null = null;
 
   view: ViewTransform = { scale: 1.5, ox: 200, oy: 150 };
   private viewport = { w: 0, h: 0 };
@@ -51,10 +59,9 @@ export class SchematicController extends DocController implements EditorHost {
   private autoFit = true;
   canvas: HTMLCanvasElement | null = null;
 
-  constructor(path: string | null, sch: Schematic, encoding: TextEncoding = "windows-1252") {
+  constructor(path: string | null, sch: Schematic) {
     super(path);
     this.history = new History(sch);
-    this.encoding = encoding;
     draftSeq += path ? 0 : 1;
     this.draftName = `Draft${draftSeq}.asc`;
     this.symbols = new SymbolLibrary(() => (this.path ? dirname(this.path) : null));
@@ -85,9 +92,9 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   static async open(path: string): Promise<SchematicController> {
-    const bytes = await bridge.readFile(path);
-    const { text, encoding } = decodeText(bytes);
-    return new SchematicController(path, parseAsc(text), encoding);
+    const sch = await openSchematic(path);
+    if (sch.file?.diagnostics.length) console.warn(`${path}:\n${sch.file.diagnostics.join("\n")}`);
+    return new SchematicController(path, sch);
   }
 
   static createNew(): SchematicController {
@@ -113,9 +120,7 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   async save(path: string): Promise<void> {
-    const text = writeAsc(this.schematic);
-    const bytes = encodeLtspiceText(text, this.encoding === "utf-8" ? undefined : this.encoding);
-    await bridge.writeFile(path, bytes);
+    await saveSchematic(path, this.schematic);
     const dirChanged = !this.path || dirname(this.path) !== dirname(path);
     this.path = path;
     this.history.markSaved();
@@ -205,6 +210,44 @@ export class SchematicController extends DocController implements EditorHost {
     this.changed.emit();
   }
 
+  // ------------------------------------------------------------ probing
+
+  /** Route probes to a results view (set when a simulation of this schematic is shown). */
+  setProbeSink(sink: ProbeSink | null): void {
+    this.probeSink = sink;
+    this.repaint();
+  }
+
+  /** Whether clicking the schematic probes results. */
+  probing(): boolean {
+    return !!this.probeSink?.active();
+  }
+
+  /**
+   * LTspice net and element names for the current document, while probing.
+   * Computed by the Rust netlister in the background; `null` until ready.
+   */
+  probeNets(): NetMap | null {
+    if (!this.probing()) return null;
+    const sch = this.schematic;
+    const ver = this.symbols.changed.version;
+    if (this.netCache && this.netCache.sch === sch && this.netCache.ver === ver) return this.netCache.nets;
+    const entry: { sch: Schematic; ver: number; nets: NetMap | null } = { sch, ver, nets: null };
+    this.netCache = entry;
+    schematicNets(sch, this.path ? dirname(this.path) : null, settings.get().symbolPaths)
+      .then((nets) => {
+        entry.nets = nets;
+        if (this.netCache === entry) this.repaint();
+      })
+      .catch((e: unknown) => console.warn("net names unavailable", e));
+    return null;
+  }
+
+  probe(expr: string): void {
+    const errors = this.probeSink?.add([expr]) ?? [];
+    for (const e of errors) notify(`Can't plot ${e}`, "warn");
+  }
+
   // ------------------------------------------------------------ view
 
   setViewport(w: number, h: number): void {
@@ -265,7 +308,7 @@ export class SchematicController extends DocController implements EditorHost {
       return;
     }
     this.zoomToRect(b, pushHistory, 0.06);
-    this.view = { ...this.view, scale: Math.min(this.view.scale, 3) };
+    this.view = { ...this.view, scale: Math.min(this.view.scale, 2) };
     const cx = (b.x0 + b.x1) / 2;
     const cy = (b.y0 + b.y1) / 2;
     this.view.ox = this.viewport.w / 2 - cx * this.view.scale;

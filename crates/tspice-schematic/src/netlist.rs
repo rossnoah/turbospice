@@ -325,11 +325,7 @@ impl Ctx<'_> {
         // netlisted.
         let is_short = |i: usize| -> bool {
             match (&sch.items[i], resolved.get(&i)) {
-                (AscItem::Symbol(inst), Some(r)) => {
-                    let a = Attrs::new(inst, &r.symbol);
-                    let p = a.prefix().to_ascii_uppercase();
-                    p == "J" || (p.starts_with('R') && a.get("Value").map(str::trim) == Some("0"))
-                }
+                (AscItem::Symbol(inst), Some(r)) => is_short_element(inst, &r.symbol),
                 _ => false,
             }
         };
@@ -655,6 +651,56 @@ fn micro_sign(v: &str) -> String {
     }
 }
 
+/// Whether a placed symbol is netlisted as a short (a resistor whose value is
+/// exactly `0`, or a jumper with `Prefix J`): its pins join one net and no
+/// element is written.
+pub fn is_short_element(inst: &SymbolInstance, sym: &Symbol) -> bool {
+    let a = Attrs::new(inst, sym);
+    let p = a.prefix().to_ascii_uppercase();
+    p == "J" || (p.starts_with('R') && a.get("Value").map(str::trim) == Some("0"))
+}
+
+/// The SPICE element name the netlister writes for a placed symbol (`R1`,
+/// `R§load` when the instance name lacks the prefix letter, `X§U1` for
+/// subcircuits and blocks). `None` for symbols that are not netlisted.
+/// Bussed instances (`C1[1:4]`) return the name for the bus as written.
+pub fn element_name(inst: &SymbolInstance, sym: &Symbol) -> Option<String> {
+    let a = Attrs::new(inst, sym);
+    let prefix = a.prefix();
+    let block = prefix.is_empty() && sym.is_block();
+    if (prefix.is_empty() && !block) || is_short_element(inst, sym) {
+        return None;
+    }
+    let letter = if block {
+        "X".to_string()
+    } else {
+        prefix.chars().next()?.to_string()
+    };
+    let iname = inst.inst_name();
+    Some(
+        if letter.eq_ignore_ascii_case("X")
+            || !iname.to_lowercase().starts_with(&letter.to_lowercase())
+        {
+            format!("{letter}§{iname}")
+        } else {
+            iname.to_string()
+        },
+    )
+}
+
+/// Connectivity of one sheet exactly as the netlister computes it (shorts
+/// merged), so net names match the netlist and the simulator's output.
+/// `symbol_for(item)` resolves `SYMBOL` items.
+pub fn netlist_connectivity<'a>(
+    sch: &Schematic,
+    symbol_for: impl Fn(usize) -> Option<&'a Symbol>,
+) -> Connectivity {
+    Connectivity::build_with_shorts(sch, &symbol_for, |i| match (&sch.items[i], symbol_for(i)) {
+        (AscItem::Symbol(inst), Some(sym)) => is_short_element(inst, sym),
+        _ => false,
+    })
+}
+
 /// Convenience: netlist with a library rooted at `lib_sym_root`.
 pub fn netlist_with_root(
     path: &Path,
@@ -667,3 +713,40 @@ pub fn netlist_with_root(
 
 /// Shared library handle type for callers that cache it.
 pub type SharedLibrary = Arc<SymbolLibrary>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const RES: &str = "Version 4\nSymbolType CELL\nSYMATTR Prefix R\nPIN 16 16 NONE 0\nPINATTR PinName A\nPINATTR SpiceOrder 1\nPIN 16 96 NONE 0\nPINATTR PinName B\nPINATTR SpiceOrder 2\n";
+
+    #[test]
+    fn element_names_and_shorts() {
+        let sym = Symbol::parse_str(RES);
+        let sch = Schematic::parse(
+            b"Version 4\nSHEET 1 880 680\nWIRE 16 0 16 16\nFLAG 16 0 a\nSYMBOL res 0 0 R0\nSYMATTR InstName R1\nSYMATTR Value 1k\nSYMBOL res 0 80 R0\nSYMATTR InstName load\nSYMATTR Value 0\nSYMBOL res 0 160 R0\nSYMATTR InstName load2\nSYMATTR Value 2k\nFLAG 16 256 0\n",
+        );
+        let insts: Vec<&SymbolInstance> = sch.symbols().collect();
+        assert_eq!(element_name(insts[0], &sym).as_deref(), Some("R1"));
+        assert_eq!(element_name(insts[1], &sym), None);
+        assert_eq!(element_name(insts[2], &sym).as_deref(), Some("R§load2"));
+        let conn = netlist_connectivity(&sch, |i| {
+            matches!(sch.items[i], AscItem::Symbol(_)).then_some(&sym)
+        });
+        let item = |k: usize| {
+            sch.items
+                .iter()
+                .enumerate()
+                .filter(|(_, it)| matches!(it, AscItem::Symbol(_)))
+                .nth(k)
+                .unwrap()
+                .0
+        };
+        // R1.B (16,96) and load2.A (16,176) are joined through the 0 ohm "load".
+        let n1 = conn.net_of_pin(item(0), 1).unwrap();
+        let n2 = conn.net_of_pin(item(2), 0).unwrap();
+        assert_eq!(n1.name, n2.name);
+        assert_eq!(conn.net_of_pin(item(0), 0).unwrap().name, "a");
+        assert_eq!(conn.net_of_pin(item(2), 1).unwrap().name, "0");
+    }
+}

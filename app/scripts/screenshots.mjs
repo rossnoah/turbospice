@@ -19,7 +19,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "docs/screenshots");
 mkdirSync(out, { recursive: true });
 const work = mkdtempSync(join(tmpdir(), "tspice-shots-"));
-for (const f of ["demo_rc.asc", "rc_tran.cir", "rc_ac.raw", "rc_step.raw", "rc_step.log"]) copyFileSync(join(root, "fixtures", f), join(work, f));
+for (const f of ["demo_rc.asc", "rc_tran.cir", "rc_ac.raw", "rc_ac.plt", "rc_step.raw", "rc_step.log"]) copyFileSync(join(root, "fixtures", f), join(work, f));
 
 const port = 1450;
 const server = await createServer({ root, configFile: join(root, "vite.config.ts"), server: { port, strictPort: true }, logLevel: "warn" });
@@ -77,6 +77,35 @@ if (sim && (!only || only === "loop")) {
   await page.waitForSelector(".ts-tab:has-text('demo_rc.raw')", { timeout: 60000 });
   await page.waitForTimeout(1500);
   await shot("loop-schematic-run-waveform.png");
+
+  // Probing from the schematic: click a wire (V), a part (I), drag between nets (V(a,b)).
+  const toScreen = (x, y) =>
+    page.evaluate(
+      ([x, y]) => {
+        const sch = window.__tspice.workspace.allDocs().find((d) => d.kind === "schematic");
+        const r = sch.canvas.getBoundingClientRect();
+        return { x: r.left + sch.view.ox + x * sch.view.scale, y: r.top + sch.view.oy + y * sch.view.scale };
+      },
+      [x, y],
+    );
+  const click = async (x, y) => {
+    const p = await toScreen(x, y);
+    await page.mouse.move(p.x, p.y);
+    await page.waitForTimeout(300); // net names arrive from the engine
+    await page.mouse.click(p.x, p.y);
+    await page.waitForTimeout(300);
+  };
+  await click(360, 112); // the "out" wire
+  await click(184, 104); // R1's body
+  const a = await toScreen(100, 112);
+  const b = await toScreen(380, 112);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move((a.x + b.x) / 2, a.y + 40, { steps: 5 });
+  await page.mouse.move(b.x, b.y, { steps: 5 });
+  await page.mouse.up();
+  await page.mouse.move(b.x, b.y + 30);
+  await shot("probe.png");
 }
 
 if (!only || only === "palette") {
@@ -89,6 +118,12 @@ if (!only || only === "palette") {
 if (!only || only === "netlist") {
   await open(join(work, "rc_tran.cir"));
   await shot("netlist.png");
+}
+
+if (!only || only === "plt") {
+  // rc_ac.plt (two panes, an impedance expression) is applied when the .raw opens.
+  await open(join(work, "rc_ac.raw"));
+  await shot("waveform-plt.png");
 }
 
 if (!only || only === "settings") {
@@ -118,3 +153,4 @@ if (!only || only === "light") {
 await browser.close();
 await server.close();
 console.log("work dir:", work);
+process.exit(0);

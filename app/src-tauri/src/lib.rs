@@ -2,7 +2,6 @@
 //! `tspice-session` call; the TypeScript side reaches them only through
 //! `app/src/bridge/tauri.ts`.
 
-mod symbols;
 mod temp_raw;
 mod wave;
 
@@ -16,7 +15,6 @@ use tauri::ipc::Response;
 
 #[derive(Default)]
 struct AppState {
-    symbols: Mutex<symbols::SymbolIndex>,
     sim: Mutex<Option<Child>>,
 }
 
@@ -97,24 +95,13 @@ fn default_paths() -> DefaultPaths {
     }
 }
 
-#[derive(Serialize)]
-struct ResolvedSymbol {
-    path: String,
-}
-
-/// Resolve an LTspice symbol name (e.g. `OpAmps\\LT1001`) to an `.asy` path.
+/// Engine calls (schematics, symbols, netlists, plot settings): see
+/// `tspice_app_core::call`. Runs on a blocking thread; documents are JSON.
 #[tauri::command]
-fn symbol_resolve(
-    state: State<'_, AppState>,
-    name: String,
-    schematic_dir: Option<String>,
-    search_paths: Vec<String>,
-) -> Option<ResolvedSymbol> {
-    let mut idx = state.symbols.lock().ok()?;
-    idx.resolve(&name, schematic_dir.as_deref(), &search_paths)
-        .map(|p| ResolvedSymbol {
-            path: p.to_string_lossy().into_owned(),
-        })
+async fn engine(cmd: String, args: serde_json::Value) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || tspice_app_core::call(&cmd, args))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 /// Open a waveform file and return it as a TSWV binary buffer.
@@ -233,7 +220,7 @@ pub fn run() {
             write_file,
             file_exists,
             default_paths,
-            symbol_resolve,
+            engine,
             wave_open,
             run_simulation,
             stop_simulation

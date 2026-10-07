@@ -1,10 +1,15 @@
 /**
  * Schematic (.asc) and symbol (.asy) document model.
  *
- * This is the JSON shape the UI works with. It is intended to match what
- * `tspice-schematic` will serialize; until that crate exists the temporary
- * TypeScript parser in `src/temp/asc.ts` produces it. Field names follow the
- * record names in `re/docs/formats/asc.md` and `asy.md`.
+ * This is the editing model the UI works with. Files are read and written by
+ * the Rust crate `tspice-schematic`; `model/interop.ts` maps its documents to
+ * and from this shape. Field names follow the record names in
+ * `re/docs/formats/asc.md` and `asy.md`.
+ *
+ * `ord` and `raw` (on records read from a file) are opaque provenance: the
+ * record's position in the file and its original text. They let an unchanged
+ * file be written back byte for byte. Edits may leave them stale; Rust only
+ * reuses `raw` while it still parses to the record's current value.
  *
  * Coordinates are integer schematic units, x right, y down. The electrical
  * grid is 16 units.
@@ -23,7 +28,15 @@ export interface Point {
   y: number;
 }
 
-export interface Wire {
+/** Where a record came from (see the module comment). */
+export interface Provenance {
+  /** Index of the record in the original file's item list. */
+  ord?: number;
+  /** Original record text. */
+  raw?: string | null;
+}
+
+export interface Wire extends Provenance {
   id: string;
   x1: number;
   y1: number;
@@ -33,23 +46,25 @@ export interface Wire {
 
 export type IoPinKind = "In" | "Out" | "BiDir";
 
-export interface Flag {
+export interface Flag extends Provenance {
   id: string;
   x: number;
   y: number;
   /** Net name; `0` is ground. */
   name: string;
   iopin?: IoPinKind;
+  /** Original text of the IOPIN record. */
+  iopinRaw?: string | null;
 }
 
-export interface DataFlag {
+export interface DataFlag extends Provenance {
   id: string;
   x: number;
   y: number;
   expr: string;
 }
 
-export interface BusTap {
+export interface BusTap extends Provenance {
   id: string;
   x1: number;
   y1: number;
@@ -65,9 +80,15 @@ export interface AttrWindow {
   y: number;
   just: Just;
   size: number;
+  /** The file omitted the size field (default 2). */
+  sizeOmitted?: boolean;
+  raw?: string | null;
 }
 
-export interface SymbolInstance {
+/** A SYMATTR key/value pair, plus its original record text when read from a file. */
+export type Attr = [key: string, value: string, raw?: string | null];
+
+export interface SymbolInstance extends Provenance {
   id: string;
   /** Symbol name as written, e.g. `res`, `OpAmps\\LT1001`. */
   name: string;
@@ -77,12 +98,12 @@ export interface SymbolInstance {
   /** Instance WINDOW overrides, in file order. */
   windows: AttrWindow[];
   /** SYMATTR key/value pairs, in file order. */
-  attrs: [string, string][];
+  attrs: Attr[];
 }
 
 export type TextKind = "directive" | "comment";
 
-export interface TextItem {
+export interface TextItem extends Provenance {
   id: string;
   x: number;
   y: number;
@@ -91,11 +112,13 @@ export interface TextItem {
   kind: TextKind;
   /** Text with real newlines (the file stores `\n` escapes). */
   text: string;
+  /** Written without a `!`/`;` prefix (shown as a comment). */
+  plain?: boolean;
 }
 
 export type ShapeType = "LINE" | "RECTANGLE" | "CIRCLE" | "ARC";
 
-export interface Shape {
+export interface Shape extends Provenance {
   id: string;
   type: ShapeType;
   /** Line width keyword, normally `Normal`. */
@@ -116,6 +139,21 @@ export interface Schematic {
   symbols: SymbolInstance[];
   texts: TextItem[];
   shapes: Shape[];
+  /** File-level provenance from the Rust document (absent for new drafts). */
+  file?: SchematicFileInfo;
+}
+
+/** Parts of the original file that the editing model doesn't represent. */
+export interface SchematicFileInfo {
+  versionRaw?: string | null;
+  sheetRaw?: string | null;
+  hasVersion: boolean;
+  hasSheet: boolean;
+  trailing?: string | null;
+  source?: unknown;
+  /** Unrecognized lines, kept verbatim at their original position. */
+  unknown: { ord: number; line: string; raw?: string | null }[];
+  diagnostics: string[];
 }
 
 export interface SymbolText {
@@ -179,16 +217,16 @@ export function emptySchematic(): Schematic {
   };
 }
 
-export function getAttr(attrs: [string, string][], key: string): string | undefined {
+export function getAttr(attrs: readonly Attr[], key: string): string | undefined {
   const k = key.toLowerCase();
   let v: string | undefined;
   for (const [a, b] of attrs) if (a.toLowerCase() === k) v = b;
   return v;
 }
 
-export function setAttr(attrs: [string, string][], key: string, value: string): [string, string][] {
+export function setAttr(attrs: readonly Attr[], key: string, value: string): Attr[] {
   const k = key.toLowerCase();
-  const out = attrs.map((p) => [...p] as [string, string]);
+  const out = attrs.map((p) => [...p] as Attr);
   const i = out.findIndex(([a]) => a.toLowerCase() === k);
   if (i >= 0) out[i][1] = value;
   else out.push([key, value]);
