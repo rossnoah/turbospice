@@ -250,7 +250,7 @@ fn is_linear(e: &tspice_expr::Expr) -> bool {
     use tspice_expr::{BinaryOp, Expr, UnaryOp};
     fn has_series(e: &Expr) -> bool {
         match e {
-            Expr::Num(_) => false,
+            Expr::Num(_) | Expr::Str(_) => false,
             Expr::Ident(n) => matches!(n.as_str(), "time" | "frequency" | "freq" | "omega" | "w"),
             Expr::Voltage(..) | Expr::Current(..) => true,
             Expr::Unary(_, a) => has_series(a),

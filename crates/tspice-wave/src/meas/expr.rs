@@ -522,6 +522,7 @@ pub fn eval(e: &Expr, env: &dyn EvalEnv) -> Result<Value, String> {
     let cplx = env.complex();
     Ok(match e {
         Expr::Num(v) => Value::Scalar(C::new(*v, 0.0)),
+        Expr::Str(s) => return Err(format!("string \"{s}\" is not a numeric expression")),
         Expr::Ident(name) => ident(name, env)?,
         Expr::Voltage(a, b) => {
             let va = node_voltage(a, env)?;
