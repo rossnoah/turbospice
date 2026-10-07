@@ -84,7 +84,10 @@ fn scan(root: &Path, recursive: bool) -> Vec<String> {
 /// resolution priority order. A symbol shadowed by an earlier root (same
 /// relative name) is listed once, from the root it would resolve to.
 pub fn index(lib: &SymbolLibrary, roots: &[(PathBuf, String, bool)]) -> Arc<SymbolIndex> {
-    let key: Vec<(PathBuf, String)> = roots.iter().map(|(p, l, _)| (p.clone(), l.clone())).collect();
+    let key: Vec<(PathBuf, String)> = roots
+        .iter()
+        .map(|(p, l, _)| (p.clone(), l.clone()))
+        .collect();
     {
         let g = CACHE.lock().unwrap_or_else(|e| e.into_inner());
         if let Some((k, idx)) = g.as_ref()
@@ -140,8 +143,16 @@ fn build(lib: &SymbolLibrary, roots: &[(PathBuf, String, bool)]) -> SymbolIndex 
     entries.sort_by(|a, b| {
         a.root
             .cmp(&b.root)
-            .then_with(|| a.folder.to_ascii_lowercase().cmp(&b.folder.to_ascii_lowercase()))
-            .then_with(|| a.name.to_ascii_lowercase().cmp(&b.name.to_ascii_lowercase()))
+            .then_with(|| {
+                a.folder
+                    .to_ascii_lowercase()
+                    .cmp(&b.folder.to_ascii_lowercase())
+            })
+            .then_with(|| {
+                a.name
+                    .to_ascii_lowercase()
+                    .cmp(&b.name.to_ascii_lowercase())
+            })
     });
     SymbolIndex {
         roots: out_roots,

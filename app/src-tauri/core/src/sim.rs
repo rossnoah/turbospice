@@ -118,7 +118,14 @@ pub(crate) fn run(a: RunArgs) -> Result<RunResult, String> {
         cancel: Some(cancel),
     };
     let input = Path::new(&a.path);
-    let out = pipeline::run(input, a.text.as_deref(), &config, &library, &RunOptions::default(), &ctl);
+    let out = pipeline::run(
+        input,
+        a.text.as_deref(),
+        &config,
+        &library,
+        &RunOptions::default(),
+        &ctl,
+    );
     let s = out.summary;
     Ok(RunResult {
         ok: s.status == RunStatus::Ok,

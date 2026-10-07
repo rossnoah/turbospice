@@ -39,6 +39,8 @@ export interface InstanceContext {
   parent: SchematicController;
   /** Hierarchical instance path as it appears in result names (`x1`, `x1:x2`). */
   prefix: string;
+  /** The block instance in the parent (its pins carry the port nets). */
+  instId?: string;
 }
 
 /**
@@ -53,9 +55,13 @@ export const docOpener: {
   openSheet: async () => undefined,
 };
 
-/** Result names inside a block instance: nets `x1:n`, devices `x1:R1` (ground and globals unchanged). */
-export function prefixNetMap(m: NetMap, prefix: string): NetMap {
-  const net = (n: string) => (!n || n === "0" || n.startsWith("$G_") ? n : `${prefix}:${n}`);
+/**
+ * Result names inside a block instance: nets `x1:n`, devices `x1:R1`
+ * (ground and globals unchanged). Port nets take the parent's net name
+ * (`ports`: child port name → parent result net), as the simulator does.
+ */
+export function prefixNetMap(m: NetMap, prefix: string, ports: Map<string, string> = new Map()): NetMap {
+  const net = (n: string) => (!n || n === "0" || n.startsWith("$G_") ? n : (ports.get(n) ?? `${prefix}:${n}`));
   const out: NetMap = { itemNet: new Map(), pinNets: new Map(), pinNames: m.pinNames, elements: new Map(), netItems: new Map() };
   for (const [k, v] of m.itemNet) out.itemNet.set(k, net(v));
   for (const [k, v] of m.pinNets) out.pinNets.set(k, v.map(net));
@@ -286,7 +292,7 @@ export class SchematicController extends DocController implements EditorHost {
     return !!this.probeSink?.active();
   }
 
-  private prefixed: { src: NetMap; out: NetMap } | null = null;
+  private prefixed: { src: NetMap; parent: NetMap | null | undefined; out: NetMap } | null = null;
 
   /**
    * LTspice net and element names as they appear in the results, while
@@ -294,10 +300,7 @@ export class SchematicController extends DocController implements EditorHost {
    */
   probeNets(): NetMap | null {
     if (!this.probing()) return null;
-    const m = this.netMap();
-    if (!m || !this.instance) return m;
-    if (this.prefixed?.src !== m) this.prefixed = { src: m, out: prefixNetMap(m, this.instance.prefix) };
-    return this.prefixed.out;
+    return this.resultNets();
   }
 
   /**
@@ -313,7 +316,10 @@ export class SchematicController extends DocController implements EditorHost {
     schematicNets(sch, this.path ? dirname(this.path) : null, libArgs())
       .then((nets) => {
         entry.nets = nets;
-        if (this.netCache === entry && this.opData) this.opVer++;
+        if (this.netCache === entry && this.opData) {
+          this.opVer++;
+          if (this.lastHover) queueMicrotask(() => this.lastHover && this.hoverOp(this.lastHover));
+        }
         if (this.netCache === entry) this.repaint();
       })
       .catch((e: unknown) => console.warn("net names unavailable", e));
@@ -351,10 +357,21 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   /** Result-name net map (hierarchical inside an instance), regardless of probing. */
-  private resultNets(): NetMap | null {
+  resultNets(): NetMap | null {
     const m = this.netMap();
-    if (!m || !this.instance) return m;
-    if (this.prefixed?.src !== m) this.prefixed = { src: m, out: prefixNetMap(m, this.instance.prefix) };
+    const ctx = this.instance;
+    if (!m || !ctx) return m;
+    const parent = ctx.parent.resultNets();
+    if (this.prefixed?.src !== m || this.prefixed.parent !== parent) {
+      // Port nets inside the block are the parent's nets at the instance pins.
+      const ports = new Map<string, string>();
+      const names = ctx.instId ? parent?.pinNames.get(ctx.instId) : undefined;
+      const nets = ctx.instId ? parent?.pinNets.get(ctx.instId) : undefined;
+      names?.forEach((n, i) => {
+        if (nets?.[i]) ports.set(n, nets[i]);
+      });
+      this.prefixed = { src: m, parent, out: prefixNetMap(m, ctx.prefix, ports) };
+    }
     return this.prefixed.out;
   }
 
@@ -362,7 +379,10 @@ export class SchematicController extends DocController implements EditorHost {
     dataflagText(this.opData, partial, this.resultNets(), d);
 
   /** Pointer moved (default mode): show the operating point of what's under it. */
+  private lastHover: Point | null = null;
+
   hoverOp(world: Point): void {
+    this.lastHover = world;
     const op = this.opData;
     let text = "";
     if (op && this.editor.modeKind === "none") {
@@ -541,7 +561,7 @@ export class SchematicController extends DocController implements EditorHost {
     }
     const name = (getAttr(inst.attrs, "InstName") ?? "X1").toLowerCase();
     const prefix = this.instance ? `${this.instance.prefix}:${name}` : name;
-    await docOpener.openSheet(path, { parent: this, prefix });
+    await docOpener.openSheet(path, { parent: this, prefix, instId: id });
   }
 
   async openSymbolFile(path: string): Promise<void> {

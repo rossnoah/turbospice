@@ -16,7 +16,8 @@ let last = { id: "", t: 0 };
  */
 export function runDeduped(id: string): boolean {
   const now = performance.now();
-  if (last.id === id && now - last.t < 250) return false;
+  // Both deliveries arrive within a few ms; real repeated presses (Esc, Esc) are slower.
+  if (last.id === id && now - last.t < 60) return false;
   last = { id, t: now };
   return executeCommand(id);
 }

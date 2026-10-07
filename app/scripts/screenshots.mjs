@@ -4,7 +4,7 @@
  * bridge) and save screenshots to docs/screenshots/.
  *
  *   pnpm screenshots            # all shots
- *   SIM=/path/to/ltspice-run pnpm screenshots   # include the run → waveform loop
+ *   pnpm screenshots loop     # one shot (the run → waveform loop uses the built-in engine)
  *
  * Uses only our own fixture circuits and built-in symbols.
  */
@@ -72,7 +72,7 @@ await open(join(work, "demo_rc.asc"));
 await page.mouse.move(700, 500);
 if (!only || only === "schematic") await shot("schematic.png");
 
-if (sim && (!only || only === "loop")) {
+if (!only || only === "loop") {
   await page.locator("canvas").first().click({ position: { x: 200, y: 200 }, button: "left" });
   await page.keyboard.press("Escape");
   await page.keyboard.press("Alt+R");
@@ -138,6 +138,10 @@ if (!only || only === "settings") {
 
 if (!only || only === "diagnostics") {
   // Live checks: canvas markers, the Problems panel and a hovered marker's tooltip.
+  await page.evaluate(() => {
+    const ws = window.__tspice.workspace;
+    for (const d of ws.allDocs()) ws.close(d.id);
+  });
   await open(join(work, "diag_demo.asc"));
   await page.locator("canvas").first().click({ position: { x: 20, y: 20 } });
   await page.keyboard.press("ControlOrMeta+Shift+M");
@@ -161,6 +165,102 @@ if (!only || only === "symbol-editor") {
   await page.evaluate(() => window.__tspice.workspace.activeDoc().userZoomFit());
   await page.mouse.move(980, 560);
   await shot("symbol-editor.png");
+}
+
+// ---- editing dialogs on the demo schematic
+const schToScreen = (x, y) =>
+  page.evaluate(
+    ([x, y]) => {
+      const sch = window.__tspice.workspace.activeDoc();
+      const r = sch.canvas.getBoundingClientRect();
+      return { x: r.left + sch.view.ox + x * sch.view.scale, y: r.top + sch.view.oy + y * sch.view.scale };
+    },
+    [x, y],
+  );
+const rightClick = async (x, y) => {
+  const p = await schToScreen(x, y);
+  await page.mouse.click(p.x, p.y, { button: "right" });
+  await page.waitForTimeout(700);
+};
+const closeAllDocs = async () => {
+  await page.evaluate(() => {
+    const ws = window.__tspice.workspace;
+    for (const d of ws.allDocs()) ws.close(d.id);
+  });
+  await page.waitForTimeout(200);
+};
+
+if (!only || only === "part-browser") {
+  await closeAllDocs();
+  await open(join(work, "demo_rc.asc"));
+  await page.locator("canvas").first().click({ position: { x: 300, y: 300 } });
+  await page.keyboard.press("p");
+  await page.waitForSelector(".pb-dialog");
+  await page.waitForTimeout(800);
+  await page.keyboard.type("op amp");
+  await page.waitForTimeout(300);
+  await shot("part-browser.png");
+  await page.keyboard.press("Escape");
+}
+
+if (!only || only === "editors") {
+  await closeAllDocs();
+  await open(join(work, "demo_rc.asc"));
+  await rightClick(184, 112); // R1's body
+  await page.locator(".ce-dialog input[aria-label='Tolerance']").fill("1");
+  await page.locator(".ce-dialog input[aria-label='Power rating']").fill("250m");
+  await page.locator(".ce-dialog input[aria-label='Resistance']").fill("4.6k");
+  await shot("component-editor.png");
+  await page.keyboard.press("Escape");
+  await rightClick(64, 176); // V1's body
+  await shot("source-editor.png");
+  await page.keyboard.press("Escape");
+  await page.keyboard.down("ControlOrMeta");
+  const p = await schToScreen(184, 112);
+  await page.mouse.click(p.x, p.y, { button: "right" });
+  await page.keyboard.up("ControlOrMeta");
+  await page.waitForTimeout(600);
+  await shot("all-attributes.png");
+  await page.keyboard.press("Escape");
+  await page.locator("canvas").first().click({ position: { x: 20, y: 20 } });
+  await page.keyboard.press("a");
+  await page.waitForTimeout(600);
+  await shot("analysis-dialog.png");
+  await page.keyboard.press("Escape");
+  await page.locator("canvas").first().click({ position: { x: 20, y: 20 } });
+  await page.keyboard.press(".");
+  await page.waitForSelector(".cm-editor");
+  await page.keyboard.type(".tran 0 10m 0 1u st");
+  await page.waitForTimeout(500);
+  await shot("directive-autocomplete.png");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+}
+
+if (!only || only === "hierarchy") {
+  await closeAllDocs();
+  for (const f of ["hier_top.asc", "hier_div.asc", "hier_div.asy"]) copyFileSync(join(root, "fixtures", f), join(work, f));
+  await open(join(work, "hier_top.asc"));
+  await page.locator("canvas").first().click({ position: { x: 20, y: 20 } });
+  await page.keyboard.press("Alt+R");
+  await page.waitForSelector(".ts-tab:has-text('hier_top.raw')", { timeout: 60000 });
+  await page.waitForTimeout(800);
+  await page.evaluate(() => window.__tspice.workspace.activate(window.__tspice.workspace.allDocs().find((d) => d.kind === "schematic").id));
+  await page.waitForTimeout(300);
+  const v = await schToScreen(64, 150);
+  await page.mouse.move(v.x, v.y);
+  await page.waitForTimeout(400);
+  await shot("op-labels.png");
+  await rightClick(256, 100); // the block's body
+  await shot("block-dialog.png");
+  await page.getByRole("button", { name: "Open sheet" }).click();
+  await page.waitForTimeout(1200);
+  const r = await schToScreen(160, 112);
+  await page.mouse.move(r.x, r.y);
+  await page.waitForTimeout(500);
+  await page.mouse.move(r.x + 4, r.y);
+  await page.waitForTimeout(300);
+  await shot("hierarchy.png");
 }
 
 if (!only || only === "light") {

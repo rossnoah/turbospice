@@ -1,8 +1,9 @@
-//! Thin Tauri glue. Every command here is a stand-in for a future
-//! `tspice-session` call; the TypeScript side reaches them only through
+//! Thin Tauri glue: file access, dialogs, the engine dispatcher
+//! (`tspice_app_core::call`, including in-process simulation through
+//! tspice-session) and the optional external simulator used for A/B
+//! comparison. The TypeScript side reaches these only through
 //! `app/src/bridge/tauri.ts`.
 
-mod temp_raw;
 mod wave;
 
 use serde::Serialize;
@@ -112,8 +113,7 @@ async fn engine(cmd: String, args: serde_json::Value) -> Result<serde_json::Valu
 #[tauri::command]
 async fn wave_open(path: String) -> Result<Response, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        // TEMPORARY: replace with tspice_wave's reader when it lands.
-        let ds = temp_raw::read_raw_file(Path::new(&path)).map_err(|e| e.to_string())?;
+        let ds = tspice_app_core::read_waveform(Path::new(&path))?;
         Ok(Response::new(wave::encode(&ds)))
     })
     .await
@@ -189,7 +189,7 @@ async fn run_simulation(
     let log_path = input.with_extension("log");
     let log = std::fs::read(&log_path)
         .ok()
-        .map(|b| temp_raw::decode_log(&b));
+        .map(|b| tspice_app_core::decode_log(&b));
     Ok(SimResult {
         ok: output.status.success() && raw.exists(),
         exit_code: output.status.code(),

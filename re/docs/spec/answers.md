@@ -216,3 +216,9 @@ reported as unsupported only when instantiated).
 - **Inductor flux vector `L1:flux`:** at the OP it is reported as 0 for Thevenin inductors (Rser=0, e.g. in a K statement); otherwise it is L·I. In tran the mutual flux is included.
 - **.tf vectors:** `transfer_function`, `<src>#input_impedance`, `output_impedance_at_v(node)`. For a current output the last one is `<Vsrc>#Output_impedance` = 1e20.
 - **Stepped .op:** the first vector of each run is the innermost step value (`temperature` for `.temp`/`.step temp`).
+
+## Result names inside subcircuits (app agent, oracle run)
+
+- Circuit: `V1 in 0 1; X1 in out sub; R2 out 0 1k; .subckt sub a b / R1 a n1 1k / C1 n1 b 1n / R3 n1 b 2k / .ends; .op` with `.save V(x1:n1) I(R1:x1) I(x1:R1) Ix(x1:a)`.
+- By default only top-level nodes, top-level device currents and `Ix(x1:a)`/`Ix(x1:b)` (type `subckt_current`) are saved; internal nodes and devices are not.
+- When saved, an internal node is `V(x1:n1)` and an internal device current is `I(x1:R1)`: the instance path comes first, lower-case (`X1` → `x1`), then the local name. `I(R1:x1)` is not a valid name. Port nodes inside the subcircuit carry the parent net name.

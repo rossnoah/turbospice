@@ -23,11 +23,49 @@ use tspice_schematic::{
 };
 
 mod cmpdb;
+mod sim;
 mod symindex;
+
+/// Read an LTspice-format `.raw` file (with `.step` values from the sibling
+/// `.log` when the file has several runs).
+pub fn read_waveform(path: &Path) -> Result<tspice_wave::dataset::Dataset, String> {
+    let mut ds = tspice_wave::raw::read_raw_file(path)
+        .map_err(|e| format!("{}: {e}", path.display()))?
+        .dataset;
+    if ds.runs.len() > 1 {
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let stem = name.strip_suffix(".raw").unwrap_or(&name);
+        if let Ok(b) = std::fs::read(path.with_file_name(format!("{stem}.log"))) {
+            tspice_wave::raw::apply_log_steps(&mut ds, &decode_log(&b));
+        }
+    }
+    Ok(ds)
+}
+
+/// Decode a `.log` file: UTF-16LE (LTspice) or UTF-8.
+pub fn decode_log(bytes: &[u8]) -> String {
+    if bytes.len() > 1 && bytes[1] == 0 {
+        let u: Vec<u16> = bytes
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|c| u16::from_le_bytes(*c))
+            .collect();
+        String::from_utf16_lossy(&u)
+    } else {
+        String::from_utf8_lossy(bytes).into_owned()
+    }
+}
 
 /// Dispatch one engine call. `args` is the command's argument object.
 pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
     match cmd {
+        "sim_run" => to_json(sim::run(parse(args)?)?),
+        "sim_progress" => to_json(sim::progress()),
+        "sim_stop" => to_json(sim::stop()),
         "schematic_open" => to_json(schematic_open(parse(args)?)?),
         "schematic_parse" => {
             let a: TextArgs = parse(args)?;
@@ -353,16 +391,37 @@ struct LoadedSymbol {
 fn symbols_load(a: SymbolsArgs) -> Vec<Option<LoadedSymbol>> {
     let lib = library(&a.lib);
     let dir = a.schematic_dir.as_deref().map(Path::new);
-    a.names
-        .iter()
-        .map(|n| {
-            lib.resolve(n, dir).map(|r| LoadedSymbol {
-                name: n.clone(),
-                path: r.path.to_string_lossy().into_owned(),
-                symbol: (*r.symbol).clone(),
+    let load = |lib: &SymbolLibrary| -> Vec<Option<LoadedSymbol>> {
+        a.names
+            .iter()
+            .map(|n| {
+                lib.resolve(n, dir).map(|r| LoadedSymbol {
+                    name: n.clone(),
+                    path: r.path.to_string_lossy().into_owned(),
+                    symbol: (*r.symbol).clone(),
+                })
             })
-        })
-        .collect()
+            .collect()
+    };
+    let out = load(&lib);
+    // A miss may be a file created since the folders were indexed: re-scan
+    // (at most every few seconds, so genuinely missing symbols stay cheap).
+    if out.iter().any(Option::is_none) && rescan_allowed() {
+        lib.refresh();
+        symindex::invalidate();
+        return load(&lib);
+    }
+    out
+}
+
+fn rescan_allowed() -> bool {
+    static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+    let mut g = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    if g.is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(3)) {
+        return false;
+    }
+    *g = Some(std::time::Instant::now());
+    true
 }
 
 #[derive(Deserialize)]
@@ -519,6 +578,51 @@ mod tests {
         let text = nl["text"].as_str().unwrap();
         assert!(text.contains("R1 Out 0 1k"), "{text}");
         assert!(text.contains(".op"));
+    }
+
+    #[test]
+    fn simulates_in_process() {
+        let d = tmp("sim");
+        let p = d.join("div.cir");
+        std::fs::write(
+            &p,
+            "* divider\nV1 in 0 6\nR1 in out 1k\nR2 out 0 2k\n.op\n.end\n",
+        )
+        .unwrap();
+        // Unsaved text wins over the file.
+        let text = "* divider\nV1 in 0 3\nR1 in out 1k\nR2 out 0 2k\n.op\n.end\n";
+        let r = call(
+            "sim_run",
+            json!({ "path": p, "text": text, "searchPaths": [] }),
+        )
+        .unwrap();
+        assert_eq!(r["status"], "ok", "{r}");
+        let raw = r["rawPath"].as_str().unwrap();
+        let ds = read_waveform(Path::new(raw)).unwrap();
+        let i = ds
+            .variables
+            .iter()
+            .position(|v| v.name.eq_ignore_ascii_case("V(out)"))
+            .unwrap();
+        let v = match &ds.runs[0].columns {
+            tspice_wave::dataset::Columns::Real(c) => c[i][0],
+            other => panic!("{other:?}"),
+        };
+        assert!((v - 2.0).abs() < 1e-9, "{v}");
+        assert!(
+            !call("sim_progress", json!({})).unwrap()["running"]
+                .as_bool()
+                .unwrap()
+        );
+        assert_eq!(call("sim_stop", json!({})).unwrap(), json!(false));
+        // A broken netlist reports structured diagnostics.
+        let r = call(
+            "sim_run",
+            json!({ "path": p, "text": "* bad\nR1 a\n.op\n.end\n", "searchPaths": [] }),
+        )
+        .unwrap();
+        assert_ne!(r["status"], "ok");
+        assert!(!r["diagnostics"].as_array().unwrap().is_empty() || !r["error"].is_null());
     }
 
     #[test]

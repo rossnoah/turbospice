@@ -35,7 +35,7 @@ export function opValue(op: OpValues, name: string): number | undefined {
 const unitOf = (name: string) => (/^v\(/i.test(name) ? "V" : /^i[a-z]?\(/i.test(name) ? "A" : "");
 
 export function formatOp(name: string, v: number): string {
-  return formatEng(v, unitOf(name), 4);
+  return formatEng(Math.abs(v) < 1e-15 ? 0 : v, unitOf(name), 4);
 }
 
 /** Status-bar text for a hovered probe target, or null if there's no value. */
@@ -62,8 +62,8 @@ export function opHoverText(op: OpValues, t: ProbeTarget, nets: NetMap, scene: S
     const vb = isGround(pn[1]) ? 0 : opValue(op, `V(${pn[1]})`);
     const i = opValue(op, cur);
     if (va !== undefined && vb !== undefined) {
-      parts.push(`V = ${formatEng(va - vb, "V", 4)}`);
-      if (i !== undefined) parts.push(`P = ${formatEng((va - vb) * i, "W", 4)}`);
+      parts.push(`V = ${formatOp("V(", va - vb)}`);
+      if (i !== undefined) parts.push(`P = ${formatEng(Math.abs((va - vb) * i) < 1e-18 ? 0 : (va - vb) * i, "W", 4)}`);
     }
   }
   return parts.length ? parts.join("   ") : null;
