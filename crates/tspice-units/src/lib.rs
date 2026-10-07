@@ -186,7 +186,12 @@ pub fn scan_number(s: &str, allow_sign: bool) -> Option<Result<Scanned, UnitsErr
     if neg {
         value = -value;
     }
-    Some(Ok(Scanned { value, len, number_len, embedded }))
+    Some(Ok(Scanned {
+        value,
+        len,
+        number_len,
+        embedded,
+    }))
 }
 
 fn tail_end(s: &str, from: usize) -> usize {
@@ -217,7 +222,11 @@ pub fn parse_number_with(s: &str, opts: ParseOptions) -> Result<f64, UnitsError>
         Some(Err(e)) => Err(e),
         Some(Ok(sc)) => {
             if sc.len != t.len() || (opts.reject_tails && sc.number_len != t.len()) {
-                let from = if opts.reject_tails { sc.number_len } else { sc.len };
+                let from = if opts.reject_tails {
+                    sc.number_len
+                } else {
+                    sc.len
+                };
                 return Err(UnitsError::TrailingText {
                     number: t[..sc.number_len].to_string(),
                     tail: t[from..].to_string(),
@@ -243,7 +252,11 @@ pub fn format_g(v: f64, precision: usize) -> String {
     }
     let p = precision.max(1);
     if v == 0.0 {
-        return if v.is_sign_negative() { "-0".into() } else { "0".into() };
+        return if v.is_sign_negative() {
+            "-0".into()
+        } else {
+            "0".into()
+        };
     }
     // Determine the exponent after rounding to p significant digits.
     let e_repr = format!("{:.*e}", p - 1, v);
@@ -288,7 +301,11 @@ pub struct EngFormat {
 
 impl Default for EngFormat {
     fn default() -> Self {
-        Self { digits: 6, ascii_micro: false, capital_kilo: false }
+        Self {
+            digits: 6,
+            ascii_micro: false,
+            capital_kilo: false,
+        }
     }
 }
 
@@ -320,12 +337,12 @@ pub fn format_eng(v: f64, fmt: EngFormat) -> String {
         // Round first so that 999.9999999 prints as 1k, not 1000.
         let m = a / scale;
         let rounded: f64 = format_g(m, fmt.digits).parse().unwrap_or(m);
-        if rounded >= 1.0 && rounded < 1000.0 {
+        if (1.0..1000.0).contains(&rounded) {
             chosen = Some((scale, suf));
             break;
         }
     }
-    if chosen.is_none() && a < 1e-12 && a >= 1e-18 {
+    if chosen.is_none() && (1e-18..1e-12).contains(&a) {
         chosen = Some((1e-15, "f"));
     }
     match chosen {
@@ -523,7 +540,11 @@ mod tests {
         assert_eq!(format_eng(0.0, f), "0");
         assert_eq!(format_eng(999.99999999, f), "1k");
         assert_eq!(format_eng(1e15, f), "1e+15");
-        let a = EngFormat { ascii_micro: true, capital_kilo: true, ..f };
+        let a = EngFormat {
+            ascii_micro: true,
+            capital_kilo: true,
+            ..f
+        };
         assert_eq!(format_eng(1e-6, a), "1u");
         assert_eq!(format_eng(4.7e3, a), "4.7K");
         // round trip
