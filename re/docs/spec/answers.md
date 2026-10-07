@@ -352,6 +352,10 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
   also with dTmax = 0.2 µs and 0.5 µs; tspice shortens it only for dTmax below 100 ns), so
   edges can be offset by up to one crossing step (known-diff `sim2/sw_ilimit`,
   `switches/adv_csw_hyst`).
+- **Step control through a smooth transition (not reproduced):** with a level-2 switch driven
+  by a 10 ns edge, LTspice takes steps of 0.32, 0.64, 0.16, 0.32, 0.64, 1.28 ns through the
+  transition (cut, then doubled) where tspice doubles straight through (2.56 -> 5.12 -> 10 ns);
+  levels match once the edge is resolved (`switches/adv_sw_lser_l2` uses 1 µs edges).
 
 ## Transmission lines (elements.md §14, §18, §19; models.md §9, §10)
 
