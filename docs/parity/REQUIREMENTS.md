@@ -5,3 +5,9 @@
 3. **Clicks always hit the right thing.** Precise hit-testing for wires, wire endpoints, pins, part bodies, attribute text, net labels, text/directives and junctions, with LTspice's priority when they overlap. Hovering shows exactly what a click will act on. Verified by automated click tests over every object type and orientation.
 4. **The same actions as LTspice.** Every LTspice menu item, toolbar button, keyboard shortcut, mouse gesture and right-click behaviour has an equivalent, tracked in `docs/parity/ACTIONS.md` (LTspice action → our command → test).
 5. **Not too flat.** Subtle depth in the style of Office 2010–2016: gradient ribbon and panel title bars, raised and pressed button states, soft shadows between docked panels and the canvas. Crisp, with no gloss.
+
+## Observed after the shell redesign (2026-10-07)
+- With no document open, the ribbon icons render grey and washed out, so they don't read as coloured Office icons. Icons need to be clearly multi-coloured, and the disabled state shouldn't erase the colour (lower opacity at most).
+- The Components panel thumbnails for res/res2 still show the IEC box; the zigzag symbols are on main, so a stale library is being cached or resolved.
+- The macOS title bar shows "turbo-spice" (the dev binary or bundle name). Set the window title and productName so it shows TurboSpice.
+- The settings toggle for symbol style (American/European, library/sym-iec) isn't done yet.
