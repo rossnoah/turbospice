@@ -10,6 +10,8 @@ import type { SchematicController } from "./controller";
 import type { PointerInput } from "./editor";
 import { viewPrefs } from "./prefs";
 import { renderScene } from "./render";
+import { drawDiagnostics } from "./diagnosticsOverlay";
+import { ProblemsPanel } from "./ProblemsPanel";
 import "./schematic.css";
 
 /** Our own probe cursors (SVG), hotspot at the tip. */
@@ -70,6 +72,7 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       const scene = doc.displayScene();
       const prefs = viewPrefs.get();
       renderScene(ctx, size, scene, doc.view, doc.editor.overlay(), { grid: settings.get().showGrid, unconnPins: prefs.unconnPins, anchors: prefs.anchors });
+      drawDiagnostics(ctx, size, doc);
       const dt = performance.now() - t0;
       if (dt > 50) console.debug(`schematic paint ${dt.toFixed(1)} ms`);
       canvas.style.cursor = cursorFor();
@@ -116,7 +119,11 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       panning = e.button === 1;
       doc.editor.pointerDown(input(e));
     };
-    const onMove = (e: PointerEvent) => doc.editor.pointerMove(input(e));
+    const onMove = (e: PointerEvent) => {
+      const i = input(e);
+      doc.editor.pointerMove(i);
+      doc.diagnostics.hoverAt(e.buttons ? null : i.screen);
+    };
     const onUp = (e: PointerEvent) => {
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
       panning = false;
@@ -148,7 +155,10 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
       }
       doc.editor.pointerMove(i);
     };
-    const onLeave = () => doc.editor.pointerLeave();
+    const onLeave = () => {
+      doc.editor.pointerLeave();
+      doc.diagnostics.hoverAt(null);
+    };
     const onKey = (e: KeyboardEvent) => {
       doc.editor.setPrimaryHeld(isMac ? e.metaKey : e.ctrlKey);
       doc.editor.setAltHeld(e.altKey);
@@ -190,8 +200,11 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
   }, [doc]);
 
   return (
-    <div ref={wrapRef} className="sch-view">
-      <canvas ref={canvasRef} className="sch-canvas" tabIndex={0} aria-label={`Schematic ${doc.title()}`} />
+    <div className="sch-host">
+      <div ref={wrapRef} className="sch-view">
+        <canvas ref={canvasRef} className="sch-canvas" tabIndex={0} aria-label={`Schematic ${doc.title()}`} />
+      </div>
+      <ProblemsPanel doc={doc} />
     </div>
   );
 }

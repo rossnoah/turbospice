@@ -103,9 +103,11 @@ export type RsAsyItem =
   | { type: "unknown"; line: string; raw?: string | null };
 
 export interface RsSymbol {
-  version: { value: string } | null;
-  symbol_type: { value: RsOpen<"Cell" | "Block"> } | null;
+  version: { value: string; raw?: string | null } | null;
+  symbol_type: { value: RsOpen<"Cell" | "Block">; raw?: string | null } | null;
   items: RsAsyItem[];
+  trailing?: string | null;
+  source?: RsSourceInfo;
   diagnostics?: RsDiagnostic[];
 }
 

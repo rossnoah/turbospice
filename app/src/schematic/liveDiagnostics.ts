@@ -1,0 +1,293 @@
+/**
+ * Runs the schematic checks (diagnostics.ts) for one SchematicController:
+ * debounced after edits, again when the engine's net map or the component
+ * databases arrive, and off entirely when `settings.liveDiagnostics` is off.
+ * Also holds the canvas-side state: the hovered marker and a brief highlight
+ * after jumping to a problem.
+ */
+import { dirname } from "../bridge";
+import { componentDb, schematicNets, type CmpKind, type NetMap } from "../bridge/engine";
+import type { Point, Schematic } from "../model/schematic";
+import { libArgs, settings } from "../settings/settings";
+import { Emitter, Store } from "../util/store";
+import type { SchematicController } from "./controller";
+import { analyzeSchematic, type ModelDb, type ModelLetter, type Problem } from "./diagnostics";
+import { emptyRect, rectAdd, rectInflate, rectIsEmpty, rectUnion, type Rect } from "./geometry";
+
+const RUN_DELAY = 150;
+const NET_DELAY = 400;
+const HIGHLIGHT_MS = 1600;
+/** Hover radius around a marker, CSS px. */
+const HOVER_PX = 9;
+
+/** Whether the Problems panel is shown (shared by all schematics). */
+export const problemsPanelOpen = new Store<boolean>(false);
+
+export function toggleProblemsPanel(open = !problemsPanelOpen.get()): void {
+  problemsPanelOpen.set(open);
+}
+
+const DB_KINDS: [ModelLetter, CmpKind][] = [
+  ["D", "dio"],
+  ["Q", "bjt"],
+  ["M", "mos"],
+  ["J", "jft"],
+];
+
+let dbCache: { root: string; db: Promise<ModelDb> } | null = null;
+
+/** Model names of the LTspice component databases under `root` (cached per root). */
+function loadModelDb(root: string): Promise<ModelDb> {
+  if (dbCache?.root === root) return dbCache.db;
+  const db = (async () => {
+    const out: ModelDb = {};
+    await Promise.all(
+      DB_KINDS.map(async ([letter, kind]) => {
+        let names: string[] = [];
+        if (root) {
+          try {
+            names = (await componentDb(root, kind)).map((p) => p.name.toLowerCase());
+          } catch {
+            /* no database of this kind: only .model and defaults count */
+          }
+        }
+        out[letter] = new Set(names);
+      }),
+    );
+    return out;
+  })();
+  dbCache = { root, db };
+  return db;
+}
+
+export class LiveDiagnostics {
+  /** Fires when the problem list changes. */
+  readonly changed = new Emitter();
+  private list: Problem[] = [];
+  private runTimer: ReturnType<typeof setTimeout> | null = null;
+  private netTimer: ReturnType<typeof setTimeout> | null = null;
+  private lastInput: { sch: Schematic; ver: number; on: boolean; nets: NetMap | null; models: ModelDb | null } | null = null;
+  private nets: { sch: Schematic; map: NetMap } | null = null;
+  private netsPending: Schematic | null = null;
+  private models: ModelDb | null = null;
+  private modelRoot: string | null = null;
+  private unsubs: (() => void)[] = [];
+  private hovered: Problem[] = [];
+  private highlight: { ids: Set<string>; at: Point | null; until: number } | null = null;
+  private highlightTimer: ReturnType<typeof setInterval> | null = null;
+
+  constructor(private readonly doc: SchematicController) {
+    this.unsubs.push(
+      doc.changed.subscribe(() => this.schedule()),
+      doc.symbols.changed.subscribe(() => this.schedule()),
+      settings.subscribe(() => {
+        if (settings.get().ltspiceLib !== this.modelRoot) this.models = null;
+        this.schedule();
+      }),
+    );
+    this.schedule();
+  }
+
+  /** Current problems (most severe first). */
+  problems(): readonly Problem[] {
+    return this.list;
+  }
+
+  enabled(): boolean {
+    return settings.get().liveDiagnostics;
+  }
+
+  dispose(): void {
+    for (const u of this.unsubs) u();
+    this.unsubs = [];
+    if (this.runTimer) clearTimeout(this.runTimer);
+    if (this.netTimer) clearTimeout(this.netTimer);
+    if (this.highlightTimer) clearInterval(this.highlightTimer);
+  }
+
+  private schedule(): void {
+    const sch = this.doc.schematic;
+    const l = this.lastInput;
+    if (l && l.sch === sch && l.ver === this.doc.symbols.changed.version && l.on === this.enabled() && l.nets === this.netsFor(sch) && l.models === this.models) {
+      return;
+    }
+    if (this.runTimer) return;
+    this.runTimer = setTimeout(() => {
+      this.runTimer = null;
+      this.run();
+    }, RUN_DELAY);
+  }
+
+  /** Re-run now (tests and the screenshot script). */
+  runNow(): void {
+    if (this.runTimer) clearTimeout(this.runTimer);
+    this.runTimer = null;
+    this.run();
+  }
+
+  private netsFor(_sch: Schematic): NetMap | null {
+    // A slightly stale map is fine: analysis ignores ids that no longer exist,
+    // and keeping it avoids label problems blinking on every edit.
+    return this.nets?.map ?? null;
+  }
+
+  private run(): void {
+    const sch = this.doc.schematic;
+    const ver = this.doc.symbols.changed.version;
+    const on = this.enabled();
+    const nets = this.netsFor(sch);
+    this.lastInput = { sch, ver, on, nets, models: this.models };
+    // Symbol documents (the symbol editor) aren't circuits.
+    if (!on || (sch as { symbol?: unknown }).symbol) {
+      this.setList([]);
+      return;
+    }
+    const scene = this.doc.scene();
+    // Wait for symbols: pins of loading symbols would look unconnected.
+    if (scene.symbols.some((g) => g.def === undefined)) return;
+    this.ensureModels();
+    this.ensureNets(sch);
+    this.setList(analyzeSchematic({ sch, scene, nets, models: this.models }));
+  }
+
+  private ensureModels(): void {
+    const root = settings.get().ltspiceLib;
+    if (this.models && this.modelRoot === root) return;
+    if (this.modelRoot === root && !this.models) return; // loading
+    this.modelRoot = root;
+    this.models = null;
+    void loadModelDb(root).then((db) => {
+      if (this.modelRoot !== root) return;
+      this.models = db;
+      this.schedule();
+    });
+  }
+
+  private ensureNets(sch: Schematic): void {
+    if (this.nets?.sch === sch || this.netsPending === sch) return;
+    if (this.netTimer) clearTimeout(this.netTimer);
+    this.netTimer = setTimeout(() => {
+      this.netTimer = null;
+      const target = this.doc.schematic;
+      if (this.nets?.sch === target) return;
+      this.netsPending = target;
+      schematicNets(target, this.doc.path ? dirname(this.doc.path) : null, libArgs())
+        .then((map) => {
+          if (this.doc.schematic !== target) return;
+          this.nets = { sch: target, map };
+          this.schedule();
+        })
+        .catch((e: unknown) => console.debug("diagnostics: net map unavailable", e))
+        .finally(() => {
+          if (this.netsPending === target) this.netsPending = null;
+        });
+    }, NET_DELAY);
+  }
+
+  private setList(next: Problem[]): void {
+    const same = next.length === this.list.length && next.every((p, i) => p.key === this.list[i].key && p.message === this.list[i].message);
+    if (same) return;
+    this.list = next;
+    this.hovered = this.hovered.filter((h) => next.some((p) => p.key === h.key));
+    this.changed.emit();
+    this.doc.repaint();
+  }
+
+  // ------------------------------------------------------------ canvas interaction
+
+  /** Problems whose marker is under a screen point (CSS px in the canvas). */
+  markersAt(screen: Point): Problem[] {
+    if (!this.enabled()) return [];
+    const v = this.doc.view;
+    return this.list.filter((p) => {
+      if (!p.at) return false;
+      const m = markerScreenPos(p, v);
+      return Math.abs(m.x - screen.x) <= HOVER_PX && Math.abs(m.y - screen.y) <= HOVER_PX;
+    });
+  }
+
+  /** Track the pointer; returns whether the hover changed. */
+  hoverAt(screen: Point | null): boolean {
+    const next = screen ? this.markersAt(screen) : [];
+    if (next.length === this.hovered.length && next.every((p, i) => p.key === this.hovered[i].key)) return false;
+    this.hovered = next;
+    this.doc.statusChanged();
+    this.doc.repaint();
+    return true;
+  }
+
+  hoveredProblems(): readonly Problem[] {
+    return this.hovered;
+  }
+
+  /** Status bar text for the hovered marker, if any. */
+  hoverText(): string | null {
+    if (!this.hovered.length) return null;
+    const more = this.hovered.length > 1 ? `  (+${this.hovered.length - 1} more)` : "";
+    return `${this.hovered[0].message}${more}`;
+  }
+
+  /** Items to flash after a jump, while the highlight lasts. */
+  activeHighlight(): { ids: Set<string>; at: Point | null; t: number } | null {
+    const h = this.highlight;
+    if (!h) return null;
+    const left = h.until - performance.now();
+    if (left <= 0) return null;
+    return { ids: h.ids, at: h.at, t: 1 - left / HIGHLIGHT_MS };
+  }
+
+  /** Pan/zoom to a problem and flash its items. */
+  reveal(p: Problem): void {
+    const r = this.boundsOf(p);
+    if (r) {
+      const c = { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 };
+      const half = 140;
+      const box: Rect = { x0: Math.min(r.x0, c.x - half), y0: Math.min(r.y0, c.y - half), x1: Math.max(r.x1, c.x + half), y1: Math.max(r.y1, c.y + half) };
+      this.doc.zoomToRect(box, true, 0.1);
+    }
+    this.highlight = { ids: new Set(p.ids), at: p.at, until: performance.now() + HIGHLIGHT_MS };
+    if (this.highlightTimer) clearInterval(this.highlightTimer);
+    this.highlightTimer = setInterval(() => {
+      this.doc.repaint();
+      if (!this.activeHighlight()) {
+        if (this.highlightTimer) clearInterval(this.highlightTimer);
+        this.highlightTimer = null;
+        this.highlight = null;
+        this.doc.repaint();
+      }
+    }, 40);
+    this.doc.focus();
+  }
+
+  /** World bounds of a problem's items (and its marker). */
+  boundsOf(p: Problem): Rect | null {
+    const scene = this.doc.scene();
+    const r = emptyRect();
+    for (const id of p.ids) {
+      const g = scene.symbolById.get(id);
+      if (g) rectUnion(r, g.body);
+      const w = scene.sch.wires.find((x) => x.id === id);
+      if (w) rectAdd(rectAdd(r, w.x1, w.y1), w.x2, w.y2);
+      const f = scene.flags.find((x) => x.flag.id === id);
+      if (f) rectUnion(r, f.box);
+      const t = scene.texts.find((x) => x.item.id === id);
+      if (t) rectUnion(r, t.placed.box);
+    }
+    if (p.at) rectAdd(r, p.at.x, p.at.y);
+    return rectIsEmpty(r) ? null : rectInflate(r, 8);
+  }
+}
+
+/** Kinds whose marker sits just left of a text block. */
+const LEFT_OF_TEXT = new Set<Problem["kind"]>(["unknown-command", "unknown-option", "multiple-analyses"]);
+
+/** Screen position (CSS px) of a problem's marker. */
+export function markerScreenPos(p: Problem, view: { scale: number; ox: number; oy: number }): Point {
+  const at = p.at!;
+  const x = view.ox + at.x * view.scale;
+  const y = view.oy + at.y * view.scale;
+  if (p.kind === "unconnected-pin") return { x, y };
+  if (LEFT_OF_TEXT.has(p.kind)) return { x: x - 11, y };
+  // Symbol-level and net markers sit up and to the right of their anchor.
+  return { x: x + 7, y: y - 7 };
+}

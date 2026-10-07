@@ -69,6 +69,11 @@ function GeneralTab() {
         <input type="checkbox" checked={s.showStatusBar} onChange={(e) => updateSettings({ showStatusBar: e.target.checked })} />
         Show status bar
       </label>
+      <h3>Schematic</h3>
+      <label className="ts-check">
+        <input type="checkbox" checked={s.liveDiagnostics} onChange={(e) => updateSettings({ liveDiagnostics: e.target.checked })} />
+        Check the schematic while editing (unconnected pins, missing models, directive typos…)
+      </label>
     </>
   );
 }

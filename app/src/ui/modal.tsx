@@ -78,9 +78,31 @@ export function Dialog({ title, children, footer, onClose, onSubmit, width, clas
     first?.focus();
     if (first instanceof HTMLInputElement) first.select();
   }, []);
+  // Escape still closes the topmost dialog when focus fell outside it
+  // (e.g. the focused button was removed from the DOM).
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const el = ref.current;
+      if (!el) return;
+      const t = e.target instanceof Node ? e.target : null;
+      if (t && t instanceof Element && t.closest(".ts-dialog")) return;
+      const all = document.querySelectorAll(".ts-dialog");
+      if (all[all.length - 1] !== el) return;
+      e.preventDefault();
+      closeRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   return (
     <div
       ref={ref}
+      tabIndex={-1}
       className={className ? `ts-dialog ${className}` : "ts-dialog"}
       role="dialog"
       aria-label={title}

@@ -69,6 +69,7 @@ export const PRESET_TABLE: PresetEntry[] = [
   e("schematic", "sch.grid", ["Ctrl+G"], ["Ctrl+G"]),
   e("schematic", "sch.unconnPins", ["Ctrl+U"], ["U"]),
   e("schematic", "sch.anchors", ["Ctrl+A"], ["A"]),
+  e("schematic", "sch.problems", ["Ctrl+Shift+M"], ["Ctrl+Shift+M"]), // app
   e("schematic", "sch.resetT0", ["0"], ["0"]),
   e("schematic", "sch.busTap", ["B"], []),
   e("schematic", "sch.com", ["Alt+G"], []),

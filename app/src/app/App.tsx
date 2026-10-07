@@ -3,6 +3,8 @@ import { bridge, isTauri } from "../bridge";
 import { registerCommands } from "../commands/registry";
 import { NetlistController, netlistCommands } from "../netlist";
 import { SchematicController, schematicCommands } from "../schematic";
+import { docOpener } from "../schematic/controller";
+import { notify } from "../ui/toast";
 import { settings, updateSettings } from "../settings/settings";
 import { applyTheme } from "../styles/theme";
 import { ModalHost } from "../ui/modal";
@@ -62,6 +64,22 @@ export function initApp(): void {
     })
     .catch(() => undefined);
   window.addEventListener("tspice:open", (e) => void openPath((e as CustomEvent<string>).detail));
+  // Hierarchy: blocks open their sheet as an instance of the parent schematic.
+  docOpener.openPath = openPath;
+  docOpener.openSheet = async (path, ctx) => {
+    const existing = workspace.allDocs().find((d) => d instanceof SchematicController && d.path === path && d.instance?.parent === ctx.parent && d.instance.prefix === ctx.prefix);
+    if (existing) {
+      workspace.activate(existing.id);
+      return;
+    }
+    try {
+      const doc = await SchematicController.open(path);
+      doc.instance = ctx;
+      workspace.open(doc);
+    } catch (e) {
+      notify(`Couldn't open ${path}: ${e instanceof Error ? e.message : String(e)}`, "error");
+    }
+  };
 }
 
 export function App() {

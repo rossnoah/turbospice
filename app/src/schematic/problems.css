@@ -1,0 +1,192 @@
+/* Live diagnostics: Problems panel under the schematic canvas + status bar indicator. */
+.sch-host {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.sch-host > .sch-view {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+}
+
+.sch-prob {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-height: 0;
+  border-top: 1px solid var(--border-strong);
+  background: var(--bg-1);
+  color: var(--fg-0);
+  font-size: 12.5px;
+}
+
+.sch-prob-resize {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  cursor: ns-resize;
+  z-index: 1;
+}
+
+.sch-prob-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 30px;
+  padding: 0 4px 0 12px;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+
+.sch-prob-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-1);
+}
+
+.sch-prob-summary {
+  display: inline-flex;
+  gap: 10px;
+  color: var(--fg-2);
+}
+
+.sch-prob-summary > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sch-prob-summary .error {
+  color: var(--danger);
+}
+.sch-prob-summary .warning {
+  color: var(--warn);
+}
+.sch-prob-summary .info {
+  color: var(--accent);
+}
+
+.sch-prob-fill {
+  flex: 1;
+}
+
+.sch-prob-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 0 6px;
+}
+
+.sch-prob-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--fg-1);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+.sch-prob-group:hover {
+  color: var(--fg-0);
+}
+
+.sch-prob-count {
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  color: var(--fg-1);
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sch-prob-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 12px 0 46px;
+  cursor: pointer;
+  outline: none;
+}
+
+.sch-prob-row.static {
+  cursor: default;
+}
+
+.sch-prob-row:hover {
+  background: var(--bg-2);
+}
+
+.sch-prob-row:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.sch-prob-row.selected {
+  background: var(--bg-3);
+}
+
+.sch-prob-msg {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sch-prob-cat {
+  flex: none;
+  color: var(--fg-2);
+  font-size: 11px;
+}
+
+.sch-prob-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  color: var(--fg-1);
+}
+
+.sch-prob-ic {
+  flex: none;
+}
+.sch-prob-ic.error {
+  color: var(--danger);
+}
+.sch-prob-ic.warning {
+  color: var(--warn);
+}
+.sch-prob-ic.info {
+  color: var(--accent);
+}
+.sch-prob-ic.ok {
+  color: var(--ok);
+}
+
+.sch-prob-status {
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.sch-prob-status.open {
+  background: var(--bg-2);
+}

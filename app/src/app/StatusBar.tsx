@@ -2,6 +2,8 @@ import { CheckCircle2, Keyboard, Loader2, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { basename } from "../bridge";
 import { CONTEXT_LABELS } from "../commands/registry";
+import { SchematicController } from "../schematic/controller";
+import { ProblemsIndicator } from "../schematic/ProblemsPanel";
 import { settings } from "../settings/settings";
 import { useEmitter, useStore } from "../util/store";
 import { workspace } from "../workspace/workspace";
@@ -46,6 +48,7 @@ export function StatusBar() {
     <div className="ts-statusbar">
       <span className="ts-status-item grow mono">{doc?.statusText() || (doc ? "" : "Ready")}</span>
       <SimIndicator />
+      {doc instanceof SchematicController && <ProblemsIndicator doc={doc} />}
       {doc && <span className="ts-status-item">{CONTEXT_LABELS[doc.context]}</span>}
       <span className="ts-status-item link" onClick={() => runDeduped("app.keymap")} title="Keyboard shortcuts">
         <Keyboard size={13} /> {s.keymapPreset === "default" ? "LTspice 26 keys" : "LTspice classic keys"}

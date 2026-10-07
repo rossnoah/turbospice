@@ -14,6 +14,7 @@ import {
   Minus,
   Move,
   Redo2,
+  Repeat,
   RotateCw,
   Rainbow,
   Spline,
@@ -34,12 +35,14 @@ import {
   BatteryMedium,
   CircleDot,
   Waypoints,
+  TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
 import type { CommandDef } from "../commands/registry";
 import { settings, updateSettings } from "../settings/settings";
 import { notify } from "../ui/toast";
 import type { SchematicController } from "./controller";
+import { problemsPanelOpen, toggleProblemsPanel } from "./liveDiagnostics";
 import { toggleViewPref, viewPrefs } from "./prefs";
 
 export function schematicCommands(getActive: () => SchematicController | null): CommandDef[] {
@@ -71,6 +74,10 @@ export function schematicCommands(getActive: () => SchematicController | null): 
       icon: Settings2,
       keywords: "tran ac dc op noise simulation command",
     }),
+    cmd("sch.step", "Parameter Sweep (.step)…", "Simulate", (c) => c.editStep(), {
+      icon: Repeat,
+      keywords: "step sweep param temperature list",
+    }),
     cmd("sch.resetT0", "Reset T=0", "Simulate", () => notify("Reset T=0 needs a running simulation (not available yet).", "info")),
 
     // ---- View
@@ -84,6 +91,11 @@ export function schematicCommands(getActive: () => SchematicController | null): 
     cmd("sch.unconnPins", "Mark Unconnected Pins", "View", () => toggleViewPref("unconnPins"), {
       icon: SquareDashed,
       checked: () => viewPrefs.get().unconnPins,
+    }),
+    cmd("sch.problems", "Show Problems", "View", () => toggleProblemsPanel(), {
+      icon: TriangleAlert,
+      keywords: "diagnostics errors warnings check lint",
+      checked: () => problemsPanelOpen.get(),
     }),
     cmd("sch.anchors", "Mark Text Anchors", "View", () => toggleViewPref("anchors"), {
       icon: Anchor,

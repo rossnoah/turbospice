@@ -19,7 +19,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "docs/screenshots");
 mkdirSync(out, { recursive: true });
 const work = mkdtempSync(join(tmpdir(), "tspice-shots-"));
-for (const f of ["demo_rc.asc", "rc_tran.cir", "rc_ac.raw", "rc_ac.plt", "rc_step.raw", "rc_step.log"]) copyFileSync(join(root, "fixtures", f), join(work, f));
+for (const f of ["demo_rc.asc", "diag_demo.asc", "rc_tran.cir", "rc_ac.raw", "rc_ac.plt", "rc_step.raw", "rc_step.log"]) copyFileSync(join(root, "fixtures", f), join(work, f));
 
 const port = 1450;
 const server = await createServer({ root, configFile: join(root, "vite.config.ts"), server: { port, strictPort: true }, logLevel: "warn" });
@@ -134,6 +134,24 @@ if (!only || only === "settings") {
   await page.getByRole("button", { name: "Keyboard" }).click();
   await shot("settings-keyboard.png");
   await page.keyboard.press("Escape");
+}
+
+if (!only || only === "diagnostics") {
+  // Live checks: canvas markers, the Problems panel and a hovered marker's tooltip.
+  await open(join(work, "diag_demo.asc"));
+  await page.locator("canvas").first().click({ position: { x: 20, y: 20 } });
+  await page.keyboard.press("ControlOrMeta+Shift+M");
+  await page.waitForSelector(".sch-prob");
+  await page.waitForTimeout(1500); // net map + component databases
+  const marker = await page.evaluate(() => {
+    const sch = window.__tspice.workspace.activeDoc();
+    sch.userZoomFit();
+    const p = sch.problems().find((x) => x.kind === "missing-model");
+    const r = sch.canvas.getBoundingClientRect();
+    return p && { x: r.left + sch.view.ox + p.at.x * sch.view.scale + 7, y: r.top + sch.view.oy + p.at.y * sch.view.scale - 7 };
+  });
+  if (marker) await page.mouse.move(marker.x, marker.y);
+  await shot("diagnostics.png");
 }
 
 if (!only || only === "light") {

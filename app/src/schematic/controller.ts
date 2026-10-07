@@ -3,7 +3,7 @@
  * history, the symbol cache, the editor state machine and the view
  * transform; SchematicView renders it and forwards pointer input.
  */
-import { basename, dirname } from "../bridge";
+import { basename, bridge, dirname } from "../bridge";
 import type { FileFilter } from "../bridge/types";
 import type { Context } from "../commands/registry";
 import { emptySchematic, getAttr, type Point, type Schematic, type SymbolDef, type SymbolInstance, type TextItem } from "../model/schematic";
@@ -20,6 +20,8 @@ import { viewPrefs } from "./prefs";
 import type { ViewTransform } from "./render";
 import { buildScene, type Scene } from "./scene";
 import { SymbolLibrary } from "./symbols";
+import type { Problem } from "./diagnostics";
+import { LiveDiagnostics } from "./liveDiagnostics";
 import * as dialogs from "./dialogs";
 import { partBrowser } from "./PartBrowser";
 import { configureAnalysisDialog, stepDialog } from "./AnalysisDialog";
@@ -29,6 +31,36 @@ const MAX_SCALE = 40;
 const ANALYSIS_RE = /^\s*\.(tran|ac|dc|op|noise|tf|four|fra|net)\b/i;
 
 let draftSeq = 0;
+
+/** A sheet opened as an instance of a hierarchical block. */
+export interface InstanceContext {
+  parent: SchematicController;
+  /** Hierarchical instance path as it appears in result names (`x1`, `x1:x2`). */
+  prefix: string;
+}
+
+/**
+ * Opening other documents from a schematic (set by the app shell, so this
+ * module doesn't depend on the workspace).
+ */
+export const docOpener: {
+  openPath: (path: string) => Promise<unknown>;
+  openSheet: (path: string, ctx: InstanceContext) => Promise<unknown>;
+} = {
+  openPath: async () => undefined,
+  openSheet: async () => undefined,
+};
+
+/** Result names inside a block instance: nets `x1:n`, devices `x1:R1` (ground and globals unchanged). */
+export function prefixNetMap(m: NetMap, prefix: string): NetMap {
+  const net = (n: string) => (!n || n === "0" || n.startsWith("$G_") ? n : `${prefix}:${n}`);
+  const out: NetMap = { itemNet: new Map(), pinNets: new Map(), pinNames: m.pinNames, elements: new Map(), netItems: new Map() };
+  for (const [k, v] of m.itemNet) out.itemNet.set(k, net(v));
+  for (const [k, v] of m.pinNets) out.pinNets.set(k, v.map(net));
+  for (const [k, v] of m.elements) out.elements.set(k, `${prefix}:${v.replace(/^X§/i, "")}`);
+  for (const [k, v] of m.netItems) out.netItems.set(net(k), v);
+  return out;
+}
 
 /** Where schematic probes go: the waveform view showing this schematic's results. */
 export interface ProbeSink {
@@ -45,7 +77,9 @@ export class SchematicController extends DocController implements EditorHost {
   readonly repaintRequested = new Emitter();
   readonly symbols: SymbolLibrary;
   readonly editor: Editor;
-  private history: History<Schematic>;
+  /** Live schematic checks (Problems panel, canvas markers). */
+  readonly diagnostics: LiveDiagnostics;
+  protected history: History<Schematic>;
   private readonly draftName: string;
   private sceneCache: { sch: Schematic; ver: number; scene: Scene } | null = null;
   private previewScene: { sch: Schematic; ver: number; scene: Scene } | null = null;
@@ -68,6 +102,7 @@ export class SchematicController extends DocController implements EditorHost {
     this.draftName = `Draft${draftSeq}.asc`;
     this.symbols = new SymbolLibrary(() => (this.path ? dirname(this.path) : null));
     this.editor = new Editor(this);
+    this.diagnostics = new LiveDiagnostics(this);
     this.unsubs.push(
       this.symbols.changed.subscribe(() => {
         if (this.autoFit) this.zoomFit(false);
@@ -112,8 +147,15 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   title(): string {
-    return this.path ? basename(this.path) : this.draftName;
+    const base = this.path ? basename(this.path) : this.draftName;
+    return this.instance ? `${base} [${this.instance.prefix.toUpperCase()}]` : base;
   }
+
+  /**
+   * Set when this sheet was opened as an instance of a block in a parent
+   * schematic: probes go to the parent's results with hierarchical names.
+   */
+  instance: InstanceContext | null = null;
 
   isDirty(): boolean {
     return this.history.isDirty();
@@ -132,7 +174,19 @@ export class SchematicController extends DocController implements EditorHost {
     this.changed.emit();
   }
 
+  /** Problems found by the live checks (most severe first). */
+  problems(): readonly Problem[] {
+    return this.diagnostics.problems();
+  }
+
+  /** Fires when `problems()` changes. */
+  get problemsChanged(): Emitter {
+    return this.diagnostics.changed;
+  }
+
   statusText(): string {
+    const hint = this.diagnostics.hoverText();
+    if (hint) return hint;
     const c = this.editor.cursorPoint();
     return c ? `${this.editor.modeLabel()}   x ${c.x}  y ${c.y}` : this.editor.modeLabel();
   }
@@ -144,6 +198,7 @@ export class SchematicController extends DocController implements EditorHost {
   dispose(): void {
     for (const u of this.unsubs) u();
     this.unsubs = [];
+    this.diagnostics.dispose();
   }
 
   // ------------------------------------------------------------ model
@@ -224,15 +279,29 @@ export class SchematicController extends DocController implements EditorHost {
 
   /** Whether clicking the schematic probes results. */
   probing(): boolean {
+    if (this.instance) return this.instance.parent.probing();
     return !!this.probeSink?.active();
   }
 
+  private prefixed: { src: NetMap; out: NetMap } | null = null;
+
   /**
-   * LTspice net and element names for the current document, while probing.
-   * Computed by the Rust netlister in the background; `null` until ready.
+   * LTspice net and element names as they appear in the results, while
+   * probing (hierarchical names inside a block instance).
    */
   probeNets(): NetMap | null {
     if (!this.probing()) return null;
+    const m = this.netMap();
+    if (!m || !this.instance) return m;
+    if (this.prefixed?.src !== m) this.prefixed = { src: m, out: prefixNetMap(m, this.instance.prefix) };
+    return this.prefixed.out;
+  }
+
+  /**
+   * LTspice net and element names for the current document. Computed by the
+   * Rust netlister in the background; `null` until ready (repaints then).
+   */
+  netMap(): NetMap | null {
     const sch = this.schematic;
     const ver = this.symbols.changed.version;
     if (this.netCache && this.netCache.sch === sch && this.netCache.ver === ver) return this.netCache.nets;
@@ -248,6 +317,10 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   probe(expr: string): void {
+    if (this.instance) {
+      this.instance.parent.probe(expr);
+      return;
+    }
     const errors = this.probeSink?.add([expr]) ?? [];
     for (const e of errors) notify(`Can't plot ${e}`, "warn");
   }
@@ -339,8 +412,8 @@ export class SchematicController extends DocController implements EditorHost {
 
   // ------------------------------------------------------------ dialogs / placement helpers
 
-  editSymbol(id: string, all: boolean): void {
-    void dialogs.editSymbolAttributes(this, id, all);
+  editSymbol(id: string, all: boolean, attrId?: number): void {
+    void dialogs.editSymbolAttributes(this, id, all, attrId);
   }
 
   editText(id: string): void {
@@ -349,6 +422,63 @@ export class SchematicController extends DocController implements EditorHost {
 
   editFlag(id: string): void {
     void dialogs.editFlagName(this, id);
+  }
+
+  toggleTextKind(id: string): void {
+    const sch = this.schematic;
+    const t = sch.texts.find((x) => x.id === id);
+    if (!t) return;
+    const kind = t.kind === "directive" ? "comment" : "directive";
+    const { plain: _plain, ...rest } = t;
+    this.commit({ ...sch, texts: sch.texts.map((x) => (x.id === id ? { ...rest, kind } : x)) });
+    notify(kind === "directive" ? "Text is now a SPICE directive" : "Text is now a comment", "info", 1200);
+  }
+
+  /** Names for directive autocomplete: params, nets (and parts for I()), models. */
+  textAssist(): dialogs.TextAssist {
+    const c = this.dialogContext();
+    const parts = this.schematic.symbols.map((s) => getAttr(s.attrs, "InstName")).filter((n): n is string => !!n);
+    const models = new Set<string>();
+    for (const t of this.schematic.texts) for (const m of t.text.matchAll(/^\s*\.(?:model|subckt)\s+(\S+)/gim)) models.add(m[1]);
+    for (const s of this.schematic.symbols) {
+      const v = getAttr(s.attrs, "Value");
+      if (v && /^[A-Za-z_][\w.-]*$/.test(v)) models.add(v);
+    }
+    return { params: c.params, nets: [...c.nets, ...parts], models: [...models] };
+  }
+
+  // ------------------------------------------------------------ hierarchy
+
+  /** The schematic behind a hierarchical block: `<symbol name>.asc` next to the symbol or this sheet. */
+  async blockSheetPath(inst: SymbolInstance): Promise<string | null> {
+    const bare = inst.name.split(/[\\/]+/).pop() ?? inst.name;
+    const def = await this.loadSymbol(inst.name);
+    const dirs: string[] = [];
+    if (def?.source && !def.source.startsWith("builtin:")) dirs.push(dirname(def.source));
+    if (this.path) dirs.push(dirname(this.path));
+    for (const d of dirs) {
+      const p = `${d}/${bare}.asc`;
+      if (await bridge.fileExists(p).catch(() => false)) return p;
+    }
+    return null;
+  }
+
+  /** Open a block's sheet as an instance of this schematic (probing keeps the instance context). */
+  async openBlock(id: string): Promise<void> {
+    const inst = this.schematic.symbols.find((s) => s.id === id);
+    if (!inst) return;
+    const path = await this.blockSheetPath(inst);
+    if (!path) {
+      notify(`No schematic found for block "${inst.name}" (expected ${inst.name.split(/[\\/]+/).pop()}.asc next to the symbol or this sheet).`, "warn");
+      return;
+    }
+    const name = (getAttr(inst.attrs, "InstName") ?? "X1").toLowerCase();
+    const prefix = this.instance ? `${this.instance.prefix}:${name}` : name;
+    await docOpener.openSheet(path, { parent: this, prefix });
+  }
+
+  async openSymbolFile(path: string): Promise<void> {
+    await docOpener.openPath(path);
   }
 
   async placeSymbol(name: string): Promise<void> {
@@ -366,7 +496,7 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   async placeText(kind: TextItem["kind"]): Promise<void> {
-    const r = await dialogs.textDialog(kind === "directive" ? "SPICE directive" : "Comment", { text: "", kind });
+    const r = await dialogs.textDialog(kind === "directive" ? "SPICE directive" : "Comment", { text: "", kind }, false, this.textAssist());
     this.focus();
     if (r && r.text.trim()) this.editor.startPlaceText(r.text, r.kind);
   }

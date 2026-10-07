@@ -8,7 +8,7 @@ import { cssVar } from "../styles/theme";
 import { GRID } from "../model/schematic";
 import { LINE_SPACING, ORIENT_MAT, rectInflate, rectIntersects, type Rect } from "./geometry";
 import type { Hit } from "./hit";
-import { LABEL_GAP, PLACEHOLDER, PORT_TIP, type FlagGeom, type PlacedText, type Scene, type SymbolGeom } from "./scene";
+import { LABEL_GAP, PIN_MARK, PLACEHOLDER, PORT_TIP, type FlagGeom, type PlacedText, type Scene, type SymbolGeom } from "./scene";
 import { canvasFont } from "./text";
 
 export interface ViewTransform {
@@ -264,6 +264,29 @@ export function symbolDefBounds(def: SymbolDef): Rect {
   return r;
 }
 
+/** Symbol editor: a pin is a small square on the connection point, plus its label. */
+function drawPin(p: Painter, f: FlagGeom): void {
+  const { x, y } = f.flag;
+  p.ctx.strokeStyle = p.colorFor(f.flag.id, p.c.flag);
+  p.ctx.lineWidth = p.lw;
+  p.ctx.strokeRect(x - PIN_MARK, y - PIN_MARK, 2 * PIN_MARK, 2 * PIN_MARK);
+  if (f.text) p.text(f.text, p.colorFor(f.flag.id, p.c.symbol));
+}
+
+/** Symbol editor: crosshair on the symbol origin (the instance anchor). */
+function drawOrigin(p: Painter): void {
+  const s = 12;
+  p.ctx.strokeStyle = p.c.pin;
+  p.ctx.lineWidth = p.px;
+  p.ctx.setLineDash([3 * p.px, 3 * p.px]);
+  p.line(-s, 0, s, 0);
+  p.line(0, -s, 0, s);
+  p.ctx.setLineDash([]);
+  p.ctx.beginPath();
+  p.ctx.arc(0, 0, 4, 0, Math.PI * 2);
+  p.ctx.stroke();
+}
+
 function drawFlag(p: Painter, f: FlagGeom): void {
   const { ctx } = p;
   const { x, y } = f.flag;
@@ -284,6 +307,10 @@ function drawFlag(p: Painter, f: FlagGeom): void {
       ctx.closePath();
       ctx.stroke();
     }
+    return;
+  }
+  if (f.style === "pin") {
+    drawPin(p, f);
     return;
   }
   const color = p.colorFor(id, p.c.flag);
@@ -355,11 +382,12 @@ export function renderScene(
   const cull = rectInflate(world, 200);
 
   if (prefs.grid) drawGrid(p, world);
+  if (scene.sch.symbol) drawOrigin(p);
 
   // Annotation graphics underneath everything else.
   ctx.lineWidth = p.lw;
   for (const s of scene.sch.shapes) {
-    ctx.strokeStyle = p.colorFor(s.id, p.c.shape);
+    ctx.strokeStyle = p.colorFor(s.id, scene.sch.symbol ? p.c.symbol : p.c.shape);
     p.shape(s);
   }
 
@@ -397,7 +425,12 @@ export function renderScene(
     ctx.stroke();
     p.text(d.text, color);
   }
-  for (const t of scene.texts) p.text(t.placed, p.colorFor(t.item.id, t.item.kind === "directive" ? p.c.directive : p.c.comment));
+  for (const t of scene.texts) {
+    // Symbol editor: attribute windows in attribute colours, body text like the symbol body.
+    const r = t.placed.role;
+    const sym = scene.sch.symbol ? (t.item.window === undefined ? p.c.symbol : r === "inst" ? p.c.inst : r === "value" ? p.c.value : p.c.attr) : null;
+    p.text(t.placed, p.colorFor(t.item.id, sym ?? (t.item.kind === "directive" ? p.c.directive : p.c.comment)));
+  }
 
   if (prefs.unconnPins) {
     ctx.strokeStyle = p.c.flag;

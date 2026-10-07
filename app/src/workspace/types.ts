@@ -2,7 +2,7 @@ import type { FileFilter } from "../bridge/types";
 import type { Context } from "../commands/registry";
 import { Emitter } from "../util/store";
 
-export type DocKind = "schematic" | "waveform" | "netlist" | "log" | "welcome";
+export type DocKind = "schematic" | "symbol" | "waveform" | "netlist" | "log" | "welcome";
 
 /**
  * One open document (tab). Each editor implements this; the shell uses it for

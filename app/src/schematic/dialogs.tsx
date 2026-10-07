@@ -3,12 +3,14 @@
  * directive, component picker, analysis command, and the entry points that
  * edit existing items.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { IoPinKind, TextKind } from "../model/schematic";
+import { useState } from "react";
+import type { IoPinKind, SymbolDef, SymbolInstance, TextKind } from "../model/schematic";
 import { Dialog, openModal } from "../ui/modal";
-import { AllAttributesDialog, AttributeDialog, type AttributeEdit } from "./AttributeDialog";
-import { BUILTIN_NAMES } from "./builtinSymbols";
+import { AllAttributesDialog, AttributeDialog, AttributeTextDialog, type AttributeEdit } from "./AttributeDialog";
+import { assistedEditor, componentKind } from "./ComponentEditors";
+import { DirectiveEditor } from "./DirectiveEditor";
 import { FONT_SCALES } from "./geometry";
+import { sourceDialog } from "./SourceDialog";
 import type { SchematicController } from "./controller";
 
 // ---------------------------------------------------------------- net label
@@ -83,7 +85,14 @@ export interface TextResult {
 
 const JUSTS = ["Left", "Right", "Center", "Top", "Bottom"];
 
-function TextBody({ title, initial, full, close }: { title: string; initial: TextResult; full: boolean; close: (r: TextResult | null) => void }) {
+/** Names offered by directive autocomplete. */
+export interface TextAssist {
+  params: string[];
+  nets: string[];
+  models: string[];
+}
+
+function TextBody({ title, initial, full, close, assist }: { title: string; initial: TextResult; full: boolean; close: (r: TextResult | null) => void; assist?: TextAssist }) {
   const [text, setText] = useState(initial.text);
   const [kind, setKind] = useState<TextKind>(initial.kind);
   const [size, setSize] = useState(initial.size ?? 2);
@@ -118,14 +127,17 @@ function TextBody({ title, initial, full, close }: { title: string; initial: Tex
           SPICE directive
         </label>
       </div>
-      <textarea
-        className={`ts-input sch-textarea${kind === "directive" ? " mono" : ""}`}
+      <DirectiveEditor
         value={text}
+        onChange={setText}
+        kind={kind}
+        onSubmit={submit}
         autoFocus
         rows={6}
-        spellCheck={kind === "comment"}
         placeholder={kind === "directive" ? ".tran 1m" : "Notes…"}
-        onChange={(e) => setText(e.target.value)}
+        params={() => assist?.params ?? []}
+        nets={() => assist?.nets ?? []}
+        models={() => assist?.models ?? []}
       />
       {full && (
         <div className="sch-row">
@@ -154,213 +166,67 @@ function TextBody({ title, initial, full, close }: { title: string; initial: Tex
   );
 }
 
-export function textDialog(title: string, initial: TextResult, full = false): Promise<TextResult | null> {
-  return openModal<TextResult | null>((close) => <TextBody title={title} initial={initial} full={full} close={close} />);
-}
-
-// ---------------------------------------------------------------- component picker
-
-/** Common LTspice library symbol names (interop names only). */
-const COMMON_SYMBOLS = [
-  "res",
-  "cap",
-  "ind",
-  "ind2",
-  "polcap",
-  "diode",
-  "schottky",
-  "zener",
-  "LED",
-  "voltage",
-  "current",
-  "bv",
-  "bi",
-  "e",
-  "e2",
-  "f",
-  "g",
-  "g2",
-  "h",
-  "npn",
-  "pnp",
-  "nmos",
-  "pmos",
-  "nmos4",
-  "pmos4",
-  "njf",
-  "pjf",
-  "sw",
-  "csw",
-  "tline",
-  "ltline",
-  "OpAmps\\opamp",
-  "OpAmps\\opamp2",
-  "OpAmps\\UniversalOpAmp2",
-];
-
-function ComponentBody({ ctrl, close }: { ctrl: SchematicController; close: (r: string | null) => void }) {
-  const [q, setQ] = useState("");
-  const [sel, setSel] = useState(0);
-  const [status, setStatus] = useState<Record<string, "lib" | "builtin" | "missing">>({});
-  const all = useMemo(() => Array.from(new Set([...BUILTIN_NAMES, ...COMMON_SYMBOLS])), []);
-  const list = useMemo(() => {
-    const ql = q.trim().toLowerCase();
-    const l = ql ? all.filter((n) => n.toLowerCase().includes(ql)) : all;
-    return q.trim() && !l.some((n) => n.toLowerCase() === ql) ? [q.trim(), ...l] : l;
-  }, [q, all]);
-  const listRef = useRef<HTMLDivElement>(null);
-  const current = list[Math.min(sel, list.length - 1)];
-
-  useEffect(() => {
-    if (!current || status[current]) return;
-    let live = true;
-    void ctrl.loadSymbol(current).then((d) => {
-      if (live) setStatus((s) => ({ ...s, [current]: !d ? "missing" : d.source?.startsWith("builtin:") ? "builtin" : "lib" }));
-    });
-    return () => {
-      live = false;
-    };
-  }, [current, ctrl, status]);
-
-  useEffect(() => {
-    listRef.current?.querySelector(".active")?.scrollIntoView({ block: "nearest" });
-  }, [sel]);
-
-  const submit = () => close(current ?? null);
-  return (
-    <Dialog
-      title="Place component"
-      onClose={() => close(null)}
-      onSubmit={submit}
-      width={460}
-      footer={
-        <>
-          <span className="sch-hint">{current && status[current] ? { lib: "From library", builtin: "Built-in symbol", missing: "Not found — placeholder" }[status[current]] : ""}</span>
-          <span style={{ flex: 1 }} />
-          <button className="ts-btn" onClick={() => close(null)}>
-            Cancel
-          </button>
-          <button className="ts-btn primary" onClick={submit} disabled={!current}>
-            Place
-          </button>
-        </>
-      }
-    >
-      <input
-        className="ts-input"
-        placeholder="Symbol name, e.g. res, npn, OpAmps\\opamp2"
-        value={q}
-        autoFocus
-        aria-label="Symbol name"
-        onChange={(e) => {
-          setQ(e.target.value);
-          setSel(0);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown") {
-            e.preventDefault();
-            setSel((s) => Math.min(list.length - 1, s + 1));
-          } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            setSel((s) => Math.max(0, s - 1));
-          }
-        }}
-      />
-      <div className="sch-list" ref={listRef} role="listbox">
-        {list.map((n, i) => (
-          <div
-            key={n}
-            role="option"
-            aria-selected={i === sel}
-            className={`sch-list-item${i === sel ? " active" : ""}`}
-            onMouseEnter={() => setSel(i)}
-            onClick={() => close(n)}
-          >
-            {n}
-          </div>
-        ))}
-      </div>
-    </Dialog>
-  );
-}
-
-export function componentDialog(ctrl: SchematicController): Promise<string | null> {
-  return openModal<string | null>((close) => <ComponentBody ctrl={ctrl} close={close} />);
-}
-
-// ---------------------------------------------------------------- analysis
-
-const TEMPLATES: [string, string][] = [
-  ["Transient", ".tran 1m"],
-  ["AC", ".ac dec 100 1 1meg"],
-  ["DC sweep", ".dc V1 0 5 0.1"],
-  ["Operating point", ".op"],
-  ["Noise", ".noise V(out) V1 dec 100 1 1meg"],
-  ["Transfer function", ".tf V(out) V1"],
-];
-
-function AnalysisBody({ initial, close }: { initial: string; close: (r: string | null) => void }) {
-  const [v, setV] = useState(initial);
-  const submit = () => close(v);
-  return (
-    <Dialog
-      title="Simulation command"
-      onClose={() => close(null)}
-      onSubmit={submit}
-      width={520}
-      footer={
-        <>
-          <button className="ts-btn" onClick={() => close(null)}>
-            Cancel
-          </button>
-          <button className="ts-btn primary" onClick={submit}>
-            OK
-          </button>
-        </>
-      }
-    >
-      <div className="sch-chips">
-        {TEMPLATES.map(([label, t]) => (
-          <button key={label} className={`sch-chip-btn${v.trim().split(/\s/)[0] === t.split(" ")[0] ? " active" : ""}`} onClick={() => setV(t)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <label className="ts-field">
-        <span>Directive</span>
-        <input className="ts-input mono" value={v} autoFocus aria-label="Analysis directive" onChange={(e) => setV(e.target.value)} />
-      </label>
-    </Dialog>
-  );
-}
-
-export function analysisDialog(initial: string): Promise<string | null> {
-  return openModal<string | null>((close) => <AnalysisBody initial={initial} close={close} />);
+export function textDialog(title: string, initial: TextResult, full = false, assist?: TextAssist): Promise<TextResult | null> {
+  return openModal<TextResult | null>((close) => <TextBody title={title} initial={initial} full={full} close={close} assist={assist} />);
 }
 
 // ---------------------------------------------------------------- edit existing items
 
-export async function editSymbolAttributes(ctrl: SchematicController, id: string, all: boolean): Promise<void> {
+function allAttributes(inst: SymbolInstance, def: SymbolDef | null | undefined, initial?: AttributeEdit): Promise<AttributeEdit | null> {
+  return openModal<AttributeEdit | null>((close) => <AllAttributesDialog inst={inst} def={def} initial={initial} close={close} />);
+}
+
+/**
+ * Right-click on a part: the assisted editor for its kind (or the common
+ * attribute table); `all` (Ctrl+right-click) opens every attribute;
+ * `attrId` (right-click on an attribute's text) edits just that one.
+ */
+export async function editSymbolAttributes(ctrl: SchematicController, id: string, all: boolean, attrId?: number): Promise<void> {
   const inst = ctrl.schematic.symbols.find((s) => s.id === id);
   if (!inst) return;
   const def = await ctrl.loadSymbol(inst.name);
   let edit: AttributeEdit | null;
+  const kind = componentKind(inst, def);
   if (all) {
-    const attrs = await openModal<[string, string][] | null>((close) => <AllAttributesDialog inst={inst} def={def} close={close} />);
-    edit = attrs ? { attrs, windows: inst.windows } : null;
+    edit = await allAttributes(inst, def);
+  } else if (attrId !== undefined) {
+    edit = await openModal<AttributeEdit | null>((close) => <AttributeTextDialog inst={inst} def={def} attrId={attrId} close={close} />);
+  } else if (kind === "vsrc" || kind === "isrc") {
+    edit = await sourceDialog(inst, def, kind === "vsrc" ? "V" : "I");
   } else {
-    edit = await openModal<AttributeEdit | null>((close) => <AttributeDialog inst={inst} def={def} close={close} />);
+    const sheet = kind === "block" ? await ctrl.blockSheetPath(inst) : null;
+    const p = assistedEditor(kind, inst, def, {
+      sch: ctrl.schematic,
+      all: (e) => allAttributes(inst, def, e),
+      openSheet: kind === "block" ? () => void ctrl.openBlock(id) : undefined,
+      openSymbol: def?.source && !def.source.startsWith("builtin:") ? () => void ctrl.openSymbolFile(def.source!) : undefined,
+      sheetPath: sheet,
+    });
+    edit = p
+      ? await p
+      : await openModal<AttributeEdit | null | { all: AttributeEdit }>((close) => <AttributeDialog inst={inst} def={def} close={close} onAll={(e) => close({ all: e })} />).then((r) =>
+          r && "all" in r ? allAttributes(inst, def, r.all) : r,
+        );
   }
   ctrl.focus();
   if (!edit) return;
   const sch = ctrl.schematic;
+  const cur = sch.symbols.find((s) => s.id === id);
+  if (!cur || (JSON.stringify(cur.attrs) === JSON.stringify(edit.attrs) && JSON.stringify(cur.windows) === JSON.stringify(edit.windows))) return;
   ctrl.commit({ ...sch, symbols: sch.symbols.map((s) => (s.id === id ? { ...s, attrs: edit.attrs, windows: edit.windows } : s)) });
 }
+
+const ANALYSIS_LINE = /^\s*\.(tran|ac|dc|op|noise|tf)\b/i;
 
 export async function editTextItem(ctrl: SchematicController, id: string): Promise<void> {
   const t = ctrl.schematic.texts.find((x) => x.id === id);
   if (!t) return;
-  const r = await textDialog("Edit text", { text: t.text, kind: t.kind, size: t.size, just: t.just }, true);
+  // A lone analysis or .step directive opens its structured editor.
+  if (t.kind === "directive" && !t.text.includes("\n")) {
+    if (ANALYSIS_LINE.test(t.text)) return ctrl.configureAnalysis(id);
+    if (/^\s*\.step\b/i.test(t.text)) return ctrl.editStep(id);
+  }
+  const r = await textDialog("Edit text", { text: t.text, kind: t.kind, size: t.size, just: t.just }, true, ctrl.textAssist());
   ctrl.focus();
   if (!r) return;
   const sch = ctrl.schematic;

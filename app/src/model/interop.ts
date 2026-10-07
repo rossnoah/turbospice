@@ -12,7 +12,9 @@ import type { RsAscItem, RsAsyItem, RsJust, RsOpen, RsPinJust, RsSchematic, RsSh
 import {
   newId,
   ORIENTS,
+  type Attr,
   type AttrWindow,
+  type Flag,
   type IoPinKind,
   type Orient,
   type Schematic,
@@ -281,4 +283,172 @@ export function symbolFromRust(sym: RsSymbol, name: string, source?: string): Sy
   }
   const t = sym.symbol_type ? openName(sym.symbol_type.value).toUpperCase() : "CELL";
   return { name, type: t === "BLOCK" ? "BLOCK" : "CELL", shapes, texts, windows, attrs, pins, source };
+}
+
+// ---------------------------------------------------------------- symbol documents (symbol editor)
+//
+// An `.asy` open in the symbol editor uses the schematic editing model so the
+// schematic canvas machinery can edit it: graphics are `shapes`, TEXT records
+// are plain `texts`, WINDOW records are `texts` with `window` set, PINs are
+// `flags` with `pin` set (name = PinName), and SymbolType/SYMATTR live in
+// `Schematic.symbol`. `symbolToRust(symbolDocFromRust(doc))` reproduces `doc`
+// record for record; new records follow LTspice's writer order (graphics,
+// TEXT, WINDOW, SYMATTR, PIN).
+
+const PIN_JUST_RS: Record<string, RsPinJust> = {
+  NONE: "None",
+  LEFT: "Left",
+  RIGHT: "Right",
+  TOP: "Top",
+  BOTTOM: "Bottom",
+  VLEFT: "VLeft",
+  VRIGHT: "VRight",
+  VTOP: "VTop",
+  VBOTTOM: "VBottom",
+};
+
+function pinJustToRust(j: string): RsPinJust {
+  return PIN_JUST_RS[j.toUpperCase()] ?? { Other: j };
+}
+
+/** Symbol type keyword (`CELL`/`BLOCK`/as written) → Rust. */
+function symbolTypeToRust(t: string): RsOpen<"Cell" | "Block"> {
+  const u = t.toUpperCase();
+  return u === "CELL" ? "Cell" : u === "BLOCK" ? "Block" : { Other: t };
+}
+
+/** Rust `.asy` document → symbol-editor document (see above). */
+export function symbolDocFromRust(sym: RsSymbol): Schematic {
+  const st = sym.symbol_type ? openName(sym.symbol_type.value) : "Cell";
+  const sch: Schematic = {
+    version: sym.version?.value ?? "4",
+    sheet: { n: 1, w: 880, h: 680 },
+    wires: [],
+    flags: [],
+    dataflags: [],
+    bustaps: [],
+    symbols: [],
+    texts: [],
+    shapes: [],
+    file: {
+      versionRaw: sym.version?.raw ?? null,
+      hasVersion: sym.version !== null,
+      hasSheet: false,
+      trailing: sym.trailing ?? null,
+      source: sym.source,
+      unknown: [],
+      diagnostics: (sym.diagnostics ?? []).map((d) => `line ${d.line}: ${d.message}`),
+    },
+    symbol: {
+      type: st === "Cell" || st === "Block" ? st.toUpperCase() : st,
+      typeRaw: sym.symbol_type?.raw ?? null,
+      hasType: sym.symbol_type !== null,
+      attrs: [],
+    },
+  };
+  sym.items.forEach((it, ord) => {
+    const raw = it.raw ?? null;
+    switch (it.type) {
+      case "shape":
+        sch.shapes.push(shapeFromRust(it, ord));
+        break;
+      case "text":
+        sch.texts.push({
+          id: newId("t"),
+          x: it.pos.x,
+          y: it.pos.y,
+          just: justFromRust(it.just),
+          size: it.size,
+          kind: "comment",
+          plain: true,
+          text: it.text.replace(/\\n/g, "\n"),
+          ord,
+          raw,
+        });
+        break;
+      case "window": {
+        const t: TextItem = { id: newId("t"), x: it.pos.x, y: it.pos.y, just: justFromRust(it.just), size: it.size ?? 2, kind: "comment", text: "", window: it.id, ord, raw };
+        if (it.size === null) t.sizeOmitted = true;
+        sch.texts.push(t);
+        break;
+      }
+      case "attr":
+        sch.symbol!.attrs.push({ key: it.key, value: it.value, ord, raw });
+        break;
+      case "pin": {
+        const attrs: Attr[] = it.attrs.map((a) => (a.raw ? [a.key, a.value, a.raw] : [a.key, a.value]));
+        const get = (key: string) => it.attrs.findLast((a) => a.key.toLowerCase() === key.toLowerCase())?.value;
+        const order = Number.parseInt(get("SpiceOrder") ?? "", 10);
+        sch.flags.push({
+          id: newId("p"),
+          x: it.pos.x,
+          y: it.pos.y,
+          name: get("PinName") ?? "",
+          pin: { just: pinJust(it.just), offset: it.offset, order: Number.isFinite(order) ? order : sch.flags.length + 1, attrs },
+          ord,
+          raw,
+        });
+        break;
+      }
+      case "unknown":
+        sch.file!.unknown.push({ ord, line: it.line, raw });
+        break;
+    }
+  });
+  return sch;
+}
+
+const ASY_RANK: Record<RsAsyItem["type"], number> = { shape: 0, text: 1, window: 2, attr: 3, pin: 4, unknown: 5 };
+
+/** PINATTR records of a pin, with PinName/SpiceOrder updated from the editing model. */
+function pinAttrsToRust(f: Flag): { key: string; value: string; raw?: string | null }[] {
+  const out: { key: string; value: string; raw?: string | null }[] = (f.pin?.attrs ?? []).map(([key, value, r]) => (r ? { key, value, raw: r } : { key, value }));
+  const set = (key: string, value: string) => {
+    const k = key.toLowerCase();
+    const i = out.findLastIndex((a) => a.key.toLowerCase() === k);
+    if (i >= 0) out[i] = { ...out[i], value };
+    else out.push({ key, value });
+  };
+  set("PinName", f.name);
+  set("SpiceOrder", String(f.pin?.order ?? 0));
+  return out;
+}
+
+/** Symbol-editor document → Rust `.asy` document (new files are CRLF, like LTspice writes them). */
+export function symbolToRust(s: Schematic): RsSymbol {
+  const entries: { ord: number; rank: number; seq: number; item: RsAsyItem }[] = [];
+  let seq = 0;
+  const add = (ord: number | undefined, item: RsAsyItem) => entries.push({ ord: ord ?? Infinity, rank: ASY_RANK[item.type], seq: seq++, item });
+  const raw = (r: string | null | undefined) => (r ? { raw: r } : {});
+  for (const sh of s.shapes) add(sh.ord, { type: "shape", ...shapeToRust(sh) });
+  for (const t of s.texts) {
+    if (t.window !== undefined) {
+      add(t.ord, { type: "window", id: t.window, pos: { x: t.x, y: t.y }, just: justToRust(t.just), size: t.sizeOmitted && t.size === 2 ? null : t.size, ...raw(t.raw) });
+    } else {
+      add(t.ord, { type: "text", pos: { x: t.x, y: t.y }, just: justToRust(t.just), size: t.size, text: t.text.replace(/\r?\n/g, "\\n"), ...raw(t.raw) });
+    }
+  }
+  for (const a of s.symbol?.attrs ?? []) add(a.ord, { type: "attr", key: a.key, value: a.value, ...raw(a.raw) });
+  for (const f of s.flags) {
+    add(f.ord, { type: "pin", pos: { x: f.x, y: f.y }, just: pinJustToRust(f.pin?.just ?? "LEFT"), offset: f.pin?.offset ?? 8, attrs: pinAttrsToRust(f), ...raw(f.raw) });
+  }
+  for (const u of s.file?.unknown ?? []) add(u.ord, { type: "unknown", line: u.line, ...raw(u.raw) });
+  entries.sort((a, b) => a.ord - b.ord || (a.ord === Infinity ? a.rank - b.rank : 0) || a.seq - b.seq);
+  const f = s.file;
+  const info = s.symbol;
+  const doc: RsSymbol = {
+    version: !f || f.hasVersion ? { value: s.version, ...raw(f?.versionRaw) } : null,
+    symbol_type: !info || info.hasType ? { value: symbolTypeToRust(info?.type ?? "CELL"), ...raw(info?.typeRaw) } : null,
+    items: entries.map((e) => e.item),
+    source: (f?.source as RsSymbol["source"]) ?? { encoding: "ascii", newline: "crlf", final_newline: true },
+  };
+  if (f?.trailing) doc.trailing = f.trailing;
+  return doc;
+}
+
+/** A new, empty symbol-editor document. */
+export function emptySymbolDoc(type: "CELL" | "BLOCK" = "CELL"): Schematic {
+  const s = symbolDocFromRust({ version: { value: "4" }, symbol_type: { value: type === "BLOCK" ? "Block" : "Cell" }, items: [] });
+  delete s.file;
+  return s;
 }

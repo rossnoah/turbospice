@@ -52,9 +52,11 @@ export interface EditorHost {
   zoomAt(screen: Point, factor: number): void;
   repaint(): void;
   statusChanged(): void;
-  editSymbol(id: string, all: boolean): void;
+  editSymbol(id: string, all: boolean, attrId?: number): void;
   editText(id: string): void;
   editFlag(id: string): void;
+  /** Shift+click on text: comment ↔ directive. */
+  toggleTextKind(id: string): void;
   /** Net names while probing is possible (results are shown for this schematic), else null. */
   probeNets(): NetMap | null;
   /** Plot a waveform expression from a probe click. */
@@ -403,6 +405,15 @@ export class Editor {
     const scene = this.host.scene();
     switch (m.kind) {
       case "none": {
+        // Shift+click on text toggles it between comment and SPICE directive.
+        if (e.shift && !e.primary && !e.alt) {
+          const h = hitTest(scene, e.world, this.tol());
+          if (h?.kind === "text") {
+            this.host.toggleTextKind(h.id);
+            press.action = "none";
+            break;
+          }
+        }
         // With results shown, clicks on wires and parts probe instead of dragging.
         const nets = this.host.probeNets();
         const target = nets ? probeTargetAt(scene, nets, e.world, this.tol()) : null;
@@ -549,7 +560,7 @@ export class Editor {
     }
     const hit = hitTest(this.host.scene(), e.world, this.tol());
     if (!hit) return;
-    if (hit.kind === "symbol") this.host.editSymbol(hit.id, e.primary);
+    if (hit.kind === "symbol") this.host.editSymbol(hit.id, e.primary, hit.attrId);
     else if (hit.kind === "text") this.host.editText(hit.id);
     else if (hit.kind === "flag") this.host.editFlag(hit.id);
   }

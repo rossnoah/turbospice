@@ -55,6 +55,20 @@ export interface Flag extends Provenance {
   iopin?: IoPinKind;
   /** Original text of the IOPIN record. */
   iopinRaw?: string | null;
+  /** Symbol editor: this point item is a PIN of the `.asy` being edited (`name` = PinName). */
+  pin?: PinInfo;
+}
+
+/** PIN record details for the symbol editor (see `model/symbolDoc.ts`). */
+export interface PinInfo {
+  /** Label justification: NONE, LEFT, RIGHT, TOP, BOTTOM, VLEFT, VRIGHT, VTOP, VBOTTOM. */
+  just: string;
+  /** Label distance from the pin. */
+  offset: number;
+  /** SpiceOrder (1-based netlist position). */
+  order: number;
+  /** The PINATTR records as read (key, value, original text), in file order. */
+  attrs?: Attr[];
 }
 
 export interface DataFlag extends Provenance {
@@ -114,6 +128,10 @@ export interface TextItem extends Provenance {
   text: string;
   /** Written without a `!`/`;` prefix (shown as a comment). */
   plain?: boolean;
+  /** Symbol editor: this text is the WINDOW of attribute `window` (text = what is shown). */
+  window?: number;
+  /** WINDOW record without a size field. */
+  sizeOmitted?: boolean;
 }
 
 export type ShapeType = "LINE" | "RECTANGLE" | "CIRCLE" | "ARC";
@@ -141,6 +159,24 @@ export interface Schematic {
   shapes: Shape[];
   /** File-level provenance from the Rust document (absent for new drafts). */
   file?: SchematicFileInfo;
+  /** Set when this document is an `.asy` symbol open in the symbol editor. */
+  symbol?: SymbolDocInfo;
+}
+
+/** A SYMATTR record of a symbol being edited. */
+export interface SymAttrItem extends Provenance {
+  key: string;
+  value: string;
+}
+
+/** Symbol-level parts of an `.asy` open in the symbol editor. */
+export interface SymbolDocInfo {
+  /** `SymbolType` value as written (CELL, BLOCK...). */
+  type: string;
+  typeRaw?: string | null;
+  hasType: boolean;
+  /** SYMATTR records, in file order. */
+  attrs: SymAttrItem[];
 }
 
 /** Parts of the original file that the editing model doesn't represent. */

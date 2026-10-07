@@ -58,7 +58,7 @@ export interface SymbolGeom {
   windows: AttrWindow[];
 }
 
-export type FlagStyle = "ground" | "com" | "label" | "port";
+export type FlagStyle = "ground" | "com" | "label" | "port" | "pin";
 
 export interface FlagGeom {
   flag: Flag;
@@ -253,6 +253,34 @@ function rectInflateDir(r: Rect, dir: Point): Rect {
   return { x0: r.x0 - (dir.x < 0 ? pad : 3), y0: r.y0 - (dir.y < 0 ? pad : 3), x1: r.x1 + (dir.x > 0 ? pad : 3), y1: r.y1 + (dir.y > 0 ? pad : 3) };
 }
 
+// ---------------------------------------------------------------- symbol editor (Schematic.symbol set)
+
+/** Half size of the pin marker square. */
+export const PIN_MARK = 4;
+
+/** A PIN of the symbol being edited: a small square plus its label (asy.md PIN). */
+function pinGeom(f: Flag): FlagGeom {
+  const info = f.pin ?? { just: "LEFT", offset: 8, order: 0 };
+  const l = f.name ? pinLabel(f.x, f.y, info.just, info.offset) : null;
+  const text = l ? placed(f.name, fontHeight(2) * 0.8, placeText({ x: 0, y: 0 }, "R0", l.x, l.y, l), "pinname") : undefined;
+  const box: Rect = { x0: f.x - PIN_MARK, y0: f.y - PIN_MARK, x1: f.x + PIN_MARK, y1: f.y + PIN_MARK };
+  if (text) rectUnion(box, text.box);
+  return { flag: f, style: "pin", dir: { x: 0, y: 0 }, text, box };
+}
+
+/** What an attribute window shows in the symbol editor: the default value, else the attribute's name. */
+export function windowLabel(id: number, sch: Schematic): string {
+  const name = attrName(id) ?? `Attribute ${id}`;
+  const v = sch.symbol?.attrs.findLast((a) => a.key.toLowerCase() === name.toLowerCase())?.value;
+  return v ? v : name;
+}
+
+function windowPlacement(t: TextItem, sch: Schematic): PlacedText {
+  const id = t.window!;
+  const role: TextRole = id === 0 ? "inst" : id === 3 ? "value" : "attr";
+  return { ...textItemPlacement({ ...t, text: windowLabel(id, sch) }), role, attrId: id };
+}
+
 export function textItemPlacement(t: TextItem): PlacedText {
   return placed(t.text, fontHeight(t.size), placeText({ x: t.x, y: t.y }, "R0", 0, 0, parseJust(t.just)), t.kind);
 }
@@ -260,12 +288,12 @@ export function textItemPlacement(t: TextItem): PlacedText {
 export function buildScene(sch: Schematic, lookup: SymbolLookup): Scene {
   const symbols = sch.symbols.map((s) => symbolGeom(s, lookup(s.name)));
   const symbolById = new Map(symbols.map((g) => [g.inst.id, g]));
-  const flags = sch.flags.map((f) => flagGeom(f, sch, symbols));
+  const flags = sch.flags.map((f) => (sch.symbol ? pinGeom(f) : flagGeom(f, sch, symbols)));
   const dataflags = sch.dataflags.map((d) => {
     const text = placed(d.expr || "◇", FLAG_EM * 0.85, { x: d.x + LABEL_GAP, y: d.y - LABEL_GAP, vertical: false, h: "start", v: "bottom" }, "dataflag");
     return { flag: d, text, box: rectAdd({ ...text.box }, d.x, d.y) };
   });
-  const texts = sch.texts.map((t) => ({ item: t, placed: textItemPlacement(t) }));
+  const texts = sch.texts.map((t) => ({ item: t, placed: sch.symbol && t.window !== undefined ? windowPlacement(t, sch) : textItemPlacement(t) }));
   const pins = symbols.flatMap((g) => g.pins);
   const conn = computeConnectivity(sch.wires, pins, sch.flags);
   const bounds = emptyRect();

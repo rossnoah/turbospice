@@ -7,13 +7,14 @@ import type { LucideIcon } from "lucide-react";
 import { Emitter } from "../util/store";
 
 /** Where a command (or binding) applies. `global` works everywhere. */
-export type Context = "global" | "schematic" | "waveform" | "netlist";
+export type Context = "global" | "schematic" | "symbol" | "waveform" | "netlist";
 
-export const CONTEXTS: Context[] = ["global", "schematic", "waveform", "netlist"];
+export const CONTEXTS: Context[] = ["global", "schematic", "symbol", "waveform", "netlist"];
 
 export const CONTEXT_LABELS: Record<Context, string> = {
   global: "Global",
   schematic: "Schematic editor",
+  symbol: "Symbol editor",
   waveform: "Waveform viewer",
   netlist: "Netlist editor",
 };
