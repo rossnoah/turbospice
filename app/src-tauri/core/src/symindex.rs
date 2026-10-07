@@ -335,4 +335,29 @@ mod tests {
         assert!(!Arc::ptr_eq(&idx, &index(&lib, &roots)));
         std::fs::remove_dir_all(&d).ok();
     }
+
+    /// The Components panel thumbnails come from the bundled library. Debug
+    /// builds must read the source tree's `library/sym` (the zigzag `res`),
+    /// not a stale resource copy under target/ (which showed the IEC box).
+    #[test]
+    fn debug_builds_use_the_source_tree_library() {
+        if !cfg!(debug_assertions) || std::env::var_os("TSPICE_LIBRARY_DIR").is_some() {
+            return;
+        }
+        let sym = crate::bundled_sym_dir().expect("library/sym");
+        let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../library/sym");
+        assert_eq!(sym, src.canonicalize().unwrap());
+        let res = std::fs::read_to_string(sym.join("res.asy")).unwrap();
+        // A zigzag has diagonal LINEs; the IEC box only has RECTANGLE/axis lines.
+        let diagonal = res.lines().filter_map(|l| {
+            let v: Vec<i64> = l
+                .strip_prefix("LINE Normal ")?
+                .split_whitespace()
+                .filter_map(|n| n.parse().ok())
+                .collect();
+            (v.len() == 4 && v[0] != v[2] && v[1] != v[3]).then_some(())
+        });
+        assert!(diagonal.count() >= 4, "res.asy is not the zigzag symbol");
+        assert!(!res.contains("RECTANGLE"));
+    }
 }

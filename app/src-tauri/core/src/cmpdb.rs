@@ -1285,4 +1285,50 @@ R1 in+ in- 1Meg\n\
         assert_eq!(c0.values["rser"], 11.0);
         assert!(!c0.values.contains_key("irms"));
     }
+
+    /// With no LTspice library, a schematic using a starter part by name
+    /// netlists `.lib <library>/cmp/standard.bjt` and simulates.
+    #[test]
+    fn starter_2n3904_circuit_runs() {
+        use tspice_session::SessionConfig;
+        use tspice_session::pipeline::{self, RunControl, RunOptions, RunStatus};
+        let sym = crate::bundled_sym_dir().expect("library/sym");
+        assert!(starter_root().unwrap().join("cmp/standard.bjt").is_file());
+        let config = SessionConfig {
+            builtin_sym: Some(sym),
+            ..Default::default()
+        };
+        let d = tmp_lib();
+        let asc = "Version 4\nSHEET 1 1000 300\n\
+            FLAG 0 16 vcc\nFLAG 0 96 0\n\
+            FLAG 416 16 vcc\nFLAG 416 96 c\n\
+            FLAG 816 16 vcc\nFLAG 816 96 b\n\
+            FLAG 664 0 c\nFLAG 600 48 b\nFLAG 664 96 0\n\
+            SYMBOL voltage 0 0 R0\nSYMATTR InstName V1\nSYMATTR Value 5\n\
+            SYMBOL res 400 0 R0\nSYMATTR InstName R1\nSYMATTR Value 1k\n\
+            SYMBOL res 800 0 R0\nSYMATTR InstName R2\nSYMATTR Value 470k\n\
+            SYMBOL npn 600 0 R0\nSYMATTR InstName Q1\nSYMATTR Value 2N3904\n\
+            TEXT 0 200 Left 2 !.op\n";
+        let path = d.join("q2n3904.asc");
+        std::fs::write(&path, asc).unwrap();
+        let library = config.symbol_library();
+        let out = pipeline::run(
+            &path,
+            None,
+            &config,
+            &library,
+            &RunOptions::default(),
+            &RunControl::default(),
+        );
+        assert_eq!(out.summary.status, RunStatus::Ok, "{:?}", out.summary.error);
+        let netlist = out.netlist.clone().unwrap_or_default();
+        assert!(netlist.contains("standard.bjt"), "{netlist}");
+        let op = out.op.as_ref().or(out.main.as_ref()).expect("op dataset");
+        let vc = op.runs[0].columns.real(op.var_index("V(c)").expect("V(c)"))[0];
+        let vb = op.runs[0].columns.real(op.var_index("V(b)").expect("V(b)"))[0];
+        // Ib ≈ 9 µA, so Ic ≈ hFE·Ib is a few mA: active region, base ≈ 0.65 V.
+        assert!((0.5..0.8).contains(&vb), "V(b) = {vb}");
+        assert!((0.3..4.5).contains(&vc), "V(c) = {vc}");
+        let _ = std::fs::remove_dir_all(&d);
+    }
 }
