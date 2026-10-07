@@ -125,12 +125,7 @@ impl Bsim4Group {
             }
             here.set(k, *v);
         }
-        if !here.lGiven {
-            here.set("l", p.defl);
-        }
-        if !here.wGiven {
-            here.set("w", p.defw);
-        }
+        // unset L/W keep the Berkeley default 5u (LTspice ignores defl/defw here; oracle)
         let ic = |keys: &[&str]| keys.iter().find_map(|k| e.params.get(*k).copied());
         if let Some(v) = ic(&["icvds", "ic1"]) {
             here.icVDS = v;

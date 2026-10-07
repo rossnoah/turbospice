@@ -128,12 +128,7 @@ impl Bsim3Group {
                 here.set(k, v);
             }
         }
-        if !here.lGiven {
-            here.set("l", p.defl);
-        }
-        if !here.wGiven {
-            here.set("w", p.defw);
-        }
+        // unset L/W keep the Berkeley default 5u (LTspice ignores defl/defw here; oracle)
         if let Some(v) = param(e, &["icvds", "ic1"]) {
             here.icVDS = v;
             here.icVDSGiven = true;

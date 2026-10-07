@@ -332,8 +332,9 @@ Circuits: `conformance/circuits/bsim3/`, `conformance/circuits/bsim4/`.
   reproduces DC sweeps, temperature steps, binning, small-signal capacitance matrices,
   transient and noise to 1e-12 (e.g. `.model N8 NMOS(Level=8)` L=1u W=10u, Vds=1.5:
   Id = 3.1579282051098035e-4 at Vgs=3; `.model N14 NMOS(Level=14)` L=1u W=10u:
-  Id = 1.3282800094881774e-3 at Vgs=1). The defaults are Berkeley's (e.g. BSIM3 L=W=5u
-  are not used: LTspice passes the `.options defl/defw` values).
+  Id = 1.3282800094881774e-3 at Vgs=1). The defaults are Berkeley's, including L = W = 5u for an
+  instance without L/W (not `.options defl/defw`): `M1 d g 0 0 N8` at Vgs=Vds=1.5 gives
+  Id = 2.234743646e-10, the same as L=W=5u.
 - LTspice runs Berkeley's parameter checks: BSIM3 prints `Pd = 0 is less than W.`; BSIM4
   fatal checks stop the run (`Fatal: Vsat at current temperature = ... is not positive.`,
   e.g. `tempMod=1` with the default `At=3.3e4`).
