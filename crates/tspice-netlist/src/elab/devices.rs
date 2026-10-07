@@ -185,6 +185,7 @@ fn passive<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span:
     if let Some(a) = rest.first()
         && let ArgKind::Word(w) = &a.kind
         && !tspice_units::is_number(w)
+        && !w.starts_with(|c: char| c.is_ascii_digit() || matches!(c, '.' | '-' | '+'))
     {
         match b.model(inst, w, el.letter, a.span) {
             Some((m, _)) => e.model = Some(m),
@@ -711,6 +712,17 @@ fn semi<'s>(
             ArgKind::Expr(_) | ArgKind::Str(_) => true,
             _ => false,
         };
+        // `M2 d g 0 NM NM`: a 4-terminal MOS model at position 3 is a node.
+        if is_model
+            && el.letter == 'm'
+            && k == 3
+            && pos.len() > 4
+            && let Some(w) = pos[k].word()
+            && b.model(inst, w, 'm', pos[k].span)
+                .is_some_and(|(_, kind)| kind != "vdmos")
+        {
+            continue;
+        }
         if is_model {
             midx = Some(k);
             break;

@@ -206,6 +206,7 @@ pub enum StepTarget {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+#[allow(clippy::large_enum_variant)]
 pub enum StepValues {
     /// start, stop, increment (lin) or points per octave/decade.
     Range {

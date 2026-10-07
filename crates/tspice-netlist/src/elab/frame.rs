@@ -158,7 +158,7 @@ impl<'a> Frame<'a> {
     }
 
     /// Evaluate a value argument (word, `{expr}`, string).
-    pub fn eval_arg(&self, a: &Arg, span: Span) -> Result<Value, ()> {
+    pub fn eval_arg(&self, a: &Arg, _span: Span) -> Result<Value, ()> {
         match &a.kind {
             ArgKind::Word(w) => {
                 if w.is_empty() {
@@ -191,7 +191,7 @@ impl<'a> Frame<'a> {
                 None => Err(()), // syntax error already reported by the parser
             },
             ArgKind::Str(s) => Ok(Value::Str(s.clone())),
-            ArgKind::List(l) if !l.is_empty() => self.eval_arg(&l[0], span),
+            ArgKind::List(l) if !l.is_empty() => self.eval_arg(&l[0], _span),
             _ => {
                 self.error(DiagCode::BadValue, "Expected a value here", a.span);
                 Err(())

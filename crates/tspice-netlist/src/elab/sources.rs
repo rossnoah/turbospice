@@ -190,14 +190,13 @@ pub(crate) fn source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementS
                         e.exprs.insert("trigger".into(), x);
                     }
                 }
-                "wavefile" => match frame.text(value) {
-                    Ok(t) => {
-                        if let Some(p) = b.resolve_data_file(&t, value.span) {
-                            e.extra.push(format!("wavefile={}", p.display()));
-                        }
+                "wavefile" => {
+                    if let Ok(t) = frame.text(value)
+                        && let Some(p) = b.resolve_data_file(&t, value.span)
+                    {
+                        e.extra.push(format!("wavefile={}", p.display()));
                     }
-                    Err(()) => {}
-                },
+                }
                 "table" | "tbl" if el.letter == 'i' => {
                     if let ArgKind::Group(items) = &value.kind {
                         let vals: Result<Vec<f64>, ()> =

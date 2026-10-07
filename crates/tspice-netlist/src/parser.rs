@@ -58,8 +58,8 @@ pub fn parse_source(
     let split = split(file, &f.text, has_title);
     let title = split.title.map(|t| t.0).unwrap_or_default();
     let has_endl = split.lines.iter().any(|l| {
-        let t = l.text.trim_start();
-        t.len() >= 5 && fold(&t[..5]) == ".endl"
+        let t: String = l.text.trim_start().chars().take(5).collect();
+        fold(&t) == ".endl"
     });
     let mut p = StmtParser {
         diags: Vec::new(),
@@ -88,6 +88,7 @@ struct StmtParser {
 }
 
 /// What a single line parsed to.
+#[allow(clippy::large_enum_variant)]
 enum Parsed {
     Stmt(StmtKind),
     SubcktStart(SubcktDef),
@@ -1625,7 +1626,7 @@ mod tests {
     }
 
     fn words(e: &ElementStmt) -> Vec<String> {
-        e.args.iter().map(|a| arg_text(a)).collect()
+        e.args.iter().map(arg_text).collect()
     }
 
     #[test]

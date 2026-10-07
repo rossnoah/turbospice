@@ -67,6 +67,19 @@ pub fn is_tail_char(c: char) -> bool {
     c.is_alphanumeric() || c == '_' || (!c.is_ascii() && !c.is_whitespace() && c != '\u{2212}')
 }
 
+/// Multiply by an engineering multiplier with correct decimal rounding
+/// (`10µ` must be exactly the double nearest to 1e-5, not 10 * 1e-6).
+fn scale(v: f64, mult: f64) -> f64 {
+    if mult == 25.4e-6 || v == 0.0 || !v.is_finite() {
+        return v * mult;
+    }
+    let e = mult.log10().round() as i32;
+    format!("{v:e}")
+        .split_once('e')
+        .and_then(|(m, x)| format!("{m}e{}", x.parse::<i32>().ok()? + e).parse().ok())
+        .unwrap_or(v * mult)
+}
+
 fn match_multiplier(s: &str) -> Option<(f64, usize)> {
     for (name, mult) in MULTIPLIERS {
         let n = name.chars().count();
@@ -165,7 +178,7 @@ pub fn scan_number(s: &str, allow_sign: bool) -> Option<Result<Scanned, UnitsErr
         if i > ds {
             embedded = true;
             let frac: f64 = format!("0.{}", &s[ds..i]).parse().unwrap_or(0.0);
-            value = (base + frac) * mult;
+            value = scale(base + frac, mult);
             number_len = i;
             // A tail after the embedded form is an error in LTspice.
             if let Some(c) = s[i..].chars().next()
@@ -178,7 +191,7 @@ pub fn scan_number(s: &str, allow_sign: bool) -> Option<Result<Scanned, UnitsErr
                 }));
             }
         } else {
-            value = base * mult;
+            value = scale(base, mult);
             number_len = i;
         }
     }
@@ -390,6 +403,16 @@ mod tests {
 
     fn close(a: f64, b: f64) -> bool {
         (a - b).abs() <= 1e-12 * a.abs().max(b.abs())
+    }
+
+    #[test]
+    fn exact_decimal_scaling() {
+        assert_eq!(p("10µ"), 1e-5);
+        assert_eq!(p("10u"), 10e-6);
+        assert_eq!(p("4.7n"), 4.7e-9);
+        assert_eq!(p("3.3k"), 3300.0);
+        assert_eq!(p("2.2meg"), 2.2e6);
+        assert_eq!(p("0.1p"), 1e-13);
     }
 
     #[test]

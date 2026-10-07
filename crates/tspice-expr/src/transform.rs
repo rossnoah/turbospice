@@ -246,7 +246,14 @@ impl fmt::Display for Paren<'_> {
 impl fmt::Display for Expr {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Expr::Num(v) => write!(f, "{}", tspice_units::format_g(*v, 17)),
+            Expr::Num(v) => {
+                let a = v.abs();
+                if a == 0.0 || (1e-4..1e15).contains(&a) {
+                    write!(f, "{v}")
+                } else {
+                    write!(f, "{v:e}")
+                }
+            }
             Expr::Str(s) => write!(f, "\"{s}\""),
             Expr::Ident(n) => write!(f, "{n}"),
             Expr::Voltage(a, None) => write!(f, "V({a})"),

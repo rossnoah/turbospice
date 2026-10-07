@@ -474,14 +474,14 @@ pub(crate) fn check_analyses(b: &Builder, stmts: &[&Stmt]) {
                     }
                 }
             }
-            Analysis::Noise { input_source, .. } | Analysis::Tf { input_source, .. } => {
-                if !is_source(input_source) {
-                    b.error(
-                        DiagCode::BadValue,
-                        format!("`{input_source}` is not an independent source"),
-                        span,
-                    );
-                }
+            Analysis::Noise { input_source, .. } | Analysis::Tf { input_source, .. }
+                if !is_source(input_source) =>
+            {
+                b.error(
+                    DiagCode::BadValue,
+                    format!("`{input_source}` is not an independent source"),
+                    span,
+                );
             }
             _ => {}
         }

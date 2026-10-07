@@ -265,7 +265,7 @@ fn root_frame<'a>(
     f
 }
 
-fn directives<'r>(root: &'r Scope) -> Vec<&'r Stmt> {
+fn directives(root: &Scope) -> Vec<&Stmt> {
     root.directives.iter().collect()
 }
 
