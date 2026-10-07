@@ -26,6 +26,7 @@ fn run_tspice(case: &Case) -> Result<SimOutput, SimError> {
     let opts = tspice_sim::SimOptions {
         progress: None,
         cancel: Some(cancel.clone()),
+        ..Default::default()
     };
     // watchdog: cancel runaway simulations
     let done = Arc::new(AtomicBool::new(false));
