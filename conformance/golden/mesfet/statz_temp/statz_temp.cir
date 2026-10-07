@@ -1,0 +1,12 @@
+* MESFET has no temperature dependence (gate diodes stay at Tnom): .step temp
+* tspice: tier=tolerance
+Vd d 0 3
+Vg g 0 0.5
+Z1 d g 0 MF
+Vg2 g2 0 -1
+Z2 d g2 0 MF
+.model MF NMF(Vto=-2 Beta=2.5m Cgs=1p Is=1e-14)
+.op
+.step temp list -20 27 100
+.options numdgt=16 plotwinsize=0
+.end

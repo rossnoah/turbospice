@@ -36,6 +36,7 @@ pub mod jfet;
 pub mod junction;
 pub mod kernel;
 pub mod laplace;
+pub mod mesfet;
 pub mod mos1;
 pub mod nonlinear_lc;
 pub mod passive;

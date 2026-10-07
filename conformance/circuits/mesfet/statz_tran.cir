@@ -1,0 +1,18 @@
+* MESFET (Statz) transient: common-source amplifier and a P-channel follower
+* tspice: tier=tolerance
+Vdd vdd 0 5
+Vin in 0 SIN(-0.6 0.4 200Meg)
+Rg in g 50
+Z1 d g 0 MF
+Rd vdd d 200
+Cl d 0 0.2p
+Z2 vdd2 g2 s2 MP
+Vdd2 vdd2 0 -4
+Vg2 in2 0 PULSE(0.5 -0.5 1n 0.2n 0.2n 2n 5n)
+Rg2 in2 g2 100
+Rs2 s2 0 300
+.model MF NMF(Vto=-2 Beta=2.5m B=0.3 Alpha=2 Lambda=0.05 Cgs=1p Cgd=0.3p Pb=0.8 Rd=5 Rs=3 Is=1e-14)
+.model MP PMF(Vto=-1.5 Beta=1m B=0.5 Alpha=3 Lambda=0.02 Cgs=0.5p Cgd=0.2p Pb=0.7)
+.tran 0 20n 0 5p
+.options numdgt=16 plotwinsize=0
+.end

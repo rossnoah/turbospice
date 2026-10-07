@@ -21,6 +21,7 @@ use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::jfet::JfetGroup;
+use crate::devices::mesfet::MesfetGroup;
 use crate::devices::laplace::LaplaceGroup;
 use crate::devices::mos1::Mos1Group;
 use crate::devices::nonlinear_lc::{NlCapGroup, NlIndGroup};
@@ -136,6 +137,7 @@ impl Engine {
         let mut sw = SwitchGroup::default();
         let mut bjt = BjtGroup::default();
         let mut jfet = JfetGroup::default();
+        let mut mesfet = MesfetGroup::default();
         let mut mos = Mos1Group::default();
         let mut vdmos = VdmosGroup::default();
         let mut nlc = NlCapGroup::default();
@@ -319,6 +321,20 @@ impl Engine {
                     need(3)?;
                     jfet.add(e, model_of(e), &p)?
                 }
+                ElementKind::Mesfet => {
+                    need(3)?;
+                    let m = model_of(e);
+                    let kind = m.map(|m| m.kind.to_ascii_lowercase()).unwrap_or_default();
+                    match kind.as_str() {
+                        "nmf" | "pmf" => mesfet.add(e, m, &p)?,
+                        _ => {
+                            return Err(SimError::Unsupported(format!(
+                                "{}: Z element with model type `{kind}`",
+                                e.name
+                            )));
+                        }
+                    }
+                }
                 ElementKind::Mosfet => {
                     need(3)?;
                     let m = model_of(e);
@@ -421,6 +437,7 @@ impl Engine {
         push!(sw);
         push!(bjt);
         push!(jfet);
+        push!(mesfet);
         push!(mos);
         push!(vdmos);
         push!(nlc);
