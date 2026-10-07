@@ -72,7 +72,15 @@ fn committed_goldens() {
 #[ignore]
 fn adi_examples() {
     let work = repo().join("conformance/work/netlist-adi");
-    let lib = SymbolLibrary::new(LibraryConfig::with_lib_root(LOCAL_LTSPICE_SYM));
+    // Prefer the oracle's own library (inside the Wine bottle): it can be
+    // newer than the extracted copy.
+    let home = std::env::var("HOME").unwrap_or_default();
+    let bottle = PathBuf::from(home)
+        .join("Library/Application Support/LTspice/Bottles/ltspice/drive_c/users/crossover/AppData/Local/LTspice/lib/sym");
+    let root = std::env::var("TSPICE_LTSPICE_SYM")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| if bottle.is_dir() { bottle } else { PathBuf::from(LOCAL_LTSPICE_SYM) });
+    let lib = SymbolLibrary::new(LibraryConfig::with_lib_root(root));
     let mut dirs: Vec<PathBuf> = std::fs::read_dir(&work).expect("run netlist_oracle.py first").flatten().map(|e| e.path()).collect();
     dirs.sort();
     let (mut total, mut ok) = (0, 0);

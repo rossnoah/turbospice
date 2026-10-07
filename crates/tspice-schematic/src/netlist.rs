@@ -83,8 +83,8 @@ struct DefaultDevices {
 
 struct ModelFileUse {
     file: String,
-    symbol_path: String,
-    instances: Vec<String>,
+    /// (instance name, symbol path as displayed).
+    instances: Vec<(String, String)>,
 }
 
 struct Ctx<'a> {
@@ -145,10 +145,19 @@ pub fn netlist(sch: &Schematic, path: Option<&Path>, lib: &SymbolLibrary, opts: 
     // Sorted by file name (LTspice keeps them in an ordered map).
     ctx.model_files.sort_by(|a, b| a.file.cmp(&b.file));
     for mf in &ctx.model_files {
+        // Instances grouped by symbol file: "X§U1, X§U2 (path), X§U3 (path2)".
+        let mut groups: Vec<(String, Vec<String>)> = Vec::new();
+        for (inst, path) in &mf.instances {
+            match groups.iter_mut().find(|(p, _)| p == path) {
+                Some((_, v)) => v.push(inst.clone()),
+                None => groups.push((path.clone(), vec![inst.clone()])),
+            }
+        }
+        groups.sort_by(|a, b| a.0.cmp(&b.0));
+        let desc: Vec<String> = groups.iter().map(|(p, v)| format!("{} ({p})", v.join(", "))).collect();
         out += &format!(
-            "* Library below included based on ModelFile attribute of instance {} ({})\n.lib {}\n",
-            mf.instances.join(", "),
-            mf.symbol_path,
+            "* Library below included based on ModelFile attribute of instance {}\n.lib {}\n",
+            desc.join(", "),
             mf.file
         );
     }
@@ -168,33 +177,37 @@ struct SheetOut {
 struct Attrs<'a> {
     inst: &'a SymbolInstance,
     sym: &'a Symbol,
+    /// Value2 on the symbol names the part (its first word equals Value):
+    /// Value is display-only and not netlisted, and instances cannot change
+    /// Value/Value2 (help: Adding Attributes).
     locked: bool,
+    /// SpiceModel names the library file to include (`Prefix X`, SpiceModel
+    /// and Value2 on the symbol, no ModelFile).
+    spicemodel_is_file: bool,
 }
 
 impl<'a> Attrs<'a> {
     fn new(inst: &'a SymbolInstance, sym: &'a Symbol) -> Self {
         let prefix = inst.attr("Prefix").or(sym.attr("Prefix")).unwrap_or("");
-        // Prefix X + Value2 on the symbol (usually with SpiceModel naming the
-        // library file): a library part whose instances cannot change the
-        // netlisted value (help: Adding Attributes). Value is display-only.
-        // Without SpiceModel, the symbol is locked only when Value2 names the
-        // part (its first word equals Value); otherwise Value2 just carries
-        // parameters and Value is netlisted too.
-        let names_part = || {
-            let v2 = sym.attr("Value2").unwrap_or("").split_whitespace().next().unwrap_or("");
+        let is_x = prefix.trim().eq_ignore_ascii_case("X");
+        let v2 = sym.attr("Value2");
+        let names_part = v2.is_some_and(|v2| {
+            let first = v2.split_whitespace().next().unwrap_or("");
             let v = sym.attr("Value").unwrap_or("").trim();
-            !v.is_empty() && v.eq_ignore_ascii_case(v2)
-        };
-        let locked = prefix.eq_ignore_ascii_case("X")
-            && sym.attr("Value2").is_some()
-            && (sym.attr("SpiceModel").is_some() || names_part());
-        Attrs { inst, sym, locked }
+            !v.is_empty() && v.eq_ignore_ascii_case(first)
+        });
+        let has_model_file = inst.attr("ModelFile").or(sym.attr("ModelFile")).is_some();
+        let spicemodel_is_file = is_x && v2.is_some() && sym.attr("SpiceModel").is_some() && !has_model_file;
+        Attrs { inst, sym, locked: is_x && (names_part || spicemodel_is_file), spicemodel_is_file }
     }
     fn get(&self, key: &str) -> Option<&'a str> {
         if self.locked && matches!(key, "Value" | "Value2" | "SpiceModel") {
             return self.sym.attr(key);
         }
         self.inst.attr(key).or_else(|| self.sym.attr(key))
+    }
+    fn prefix(&self) -> String {
+        self.get("Prefix").unwrap_or("").trim().to_string()
     }
     fn nonempty(&self, key: &str) -> Option<&'a str> {
         self.get(key).map(str::trim).filter(|v| !v.is_empty())
@@ -264,14 +277,15 @@ impl Ctx<'_> {
                 }
             }
         }
-        // A resistor whose value is exactly "0" is a short: its nets merge
-        // and it is not netlisted.
+        // A resistor whose value is exactly "0" and a jumper (Prefix `J`,
+        // `Misc/jumper`) are shorts: their nets merge and they are not
+        // netlisted.
         let is_short = |i: usize| -> bool {
             match (&sch.items[i], resolved.get(&i)) {
                 (AscItem::Symbol(inst), Some(r)) => {
                     let a = Attrs::new(inst, &r.symbol);
-                    a.get("Prefix").is_some_and(|p| p.trim().to_ascii_uppercase().starts_with('R'))
-                        && a.get("Value").map(str::trim) == Some("0")
+                    let p = a.prefix().to_ascii_uppercase();
+                    p == "J" || (p.starts_with('R') && a.get("Value").map(str::trim) == Some("0"))
                 }
                 _ => false,
             }
@@ -290,19 +304,23 @@ impl Ctx<'_> {
             if is_short(i) {
                 continue;
             }
-            if let Some(line) = self.element(sch, i, inst, r, &conn, &mut nc, dir) {
-                elements.push(line);
-            }
+            elements.extend(self.element(sch, i, inst, r, &conn, &mut nc, dir));
         }
         let mut texts = Vec::new();
         for t in sch.texts() {
             match t.kind() {
                 TextKind::Directive => {
+                    // `\n` separates lines and `\\` is a backslash; blank
+                    // lines are dropped and trailing blanks trimmed.
                     for l in t.lines() {
-                        texts.push(l.to_string());
+                        let l = l.replace("\\\\", "\\");
+                        let l = l.trim();
+                        if !l.is_empty() {
+                            texts.push(l.to_string());
+                        }
                     }
                 }
-                TextKind::Comment => texts.push(format!("* {}", t.body())),
+                TextKind::Comment => texts.push(format!("* {}", t.body()).trim_end().to_string()),
                 TextKind::Plain => {}
             }
         }
@@ -319,72 +337,18 @@ impl Ctx<'_> {
         conn: &Connectivity,
         nc: &mut usize,
         dir: Option<&Path>,
-    ) -> Option<String> {
+    ) -> Vec<String> {
         let sym = r.symbol.as_ref();
         let a = Attrs::new(inst, sym);
-        let prefix = a.get("Prefix").unwrap_or("").trim().to_string();
+        let prefix = a.prefix();
         let block = prefix.is_empty() && sym.is_block();
         if prefix.is_empty() && !block {
             // No SPICE letter: not an electrical element.
-            return None;
+            return Vec::new();
         }
         let letter = if block { "X".to_string() } else { prefix.chars().next().unwrap().to_string() };
-        let inst_name = inst.inst_name();
-        let name = if letter.eq_ignore_ascii_case("X") {
-            format!("{letter}§{inst_name}")
-        } else if inst_name.to_lowercase().starts_with(&letter.to_lowercase()) {
-            inst_name.to_string()
-        } else {
-            format!("{letter}§{inst_name}")
-        };
         let up = letter.to_ascii_uppercase();
         let adev = up == "A";
-        // Nodes in SpiceOrder. Gaps in the SpiceOrder sequence become
-        // "missing pin" nodes MP_## (sharing the NC_## counter); for
-        // A-devices, gaps and unconnected pins are ground.
-        let mut pins: Vec<(usize, &crate::asy::Pin)> = sym.pins().enumerate().collect();
-        pins.sort_by_key(|(k, p)| (p.order().unwrap_or(i32::MAX), *k));
-        let node = |k: usize, nc: &mut usize| -> String {
-            match conn.pin_net.get(&PinRef { item, pin: k }).map(|&n| &conn.nets[n]) {
-                Some(n) if n.kind != NetKind::Unconnected && !n.name.is_empty() => n.name.clone(),
-                _ if adev => "0".into(),
-                _ => {
-                    *nc += 1;
-                    format!("NC_{:02}", *nc)
-                }
-            }
-        };
-        // Slots: Some(pin index) or None for a gap.
-        let mut slots: Vec<Option<(usize, &crate::asy::Pin)>> = Vec::new();
-        let mut next = 1;
-        for &(k, p) in &pins {
-            if let Some(o) = p.order() {
-                while next < o {
-                    slots.push(None);
-                    next += 1;
-                }
-                next = o + 1;
-            }
-            slots.push(Some((k, p)));
-        }
-        let mut nodes: Vec<String> = Vec::new();
-        for s in &slots {
-            nodes.push(match s {
-                Some((k, _)) => node(*k, nc),
-                None if adev => "0".into(),
-                None => {
-                    *nc += 1;
-                    format!("MP_{:02}", *nc)
-                }
-            });
-        }
-        if up == "M" && pins.len() == 3 {
-            // 3-terminal MOSFET: bulk tied to source.
-            nodes.push(node(pins[2].0, nc));
-        } else if up == "Q" && pins.len() == 3 {
-            // 3-terminal BJT: substrate to ground.
-            nodes.push("0".into());
-        }
         match up.as_str() {
             "D" => self.defaults.d = true,
             "Q" => self.defaults.q = true,
@@ -392,20 +356,19 @@ impl Ctx<'_> {
             "M" => self.defaults.m = true,
             _ => {}
         }
+        // Value fields.
         let mut fields: Vec<String> = Vec::new();
         let mut model_file: Option<String> = None;
         if block {
             fields.push(self.block(&normalize_name(&inst.name), r, dir));
         } else {
-            let keys: &[&str] = if a.locked {
-                if a.get("ModelFile").is_none() {
-                    model_file = a.nonempty("SpiceModel").map(str::to_string);
+            if a.spicemodel_is_file {
+                model_file = a.nonempty("SpiceModel").map(str::to_string);
+            }
+            for k in ["SpiceModel", "Value", "Value2", "SpiceLine", "SpiceLine2"] {
+                if (k == "SpiceModel" && a.spicemodel_is_file) || (k == "Value" && a.locked) {
+                    continue;
                 }
-                &["Value2", "SpiceLine", "SpiceLine2"]
-            } else {
-                &["SpiceModel", "Value", "Value2", "SpiceLine", "SpiceLine2"]
-            };
-            for &k in keys {
                 if let Some(v) = a.nonempty(k) {
                     // Runs of whitespace collapse to one space.
                     let mut v = v.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -419,27 +382,90 @@ impl Ctx<'_> {
         if let Some(mf) = a.nonempty("ModelFile") {
             model_file = Some(mf.to_string());
         }
-        if let Some(file) = model_file {
-            let disp = self.symbol_display(r);
-            match self.model_files.iter_mut().find(|m| m.file == file) {
-                Some(m) => m.instances.push(name.clone()),
-                None => self.model_files.push(ModelFileUse { file, symbol_path: disp, instances: vec![name.clone()] }),
+        // Pins in SpiceOrder. Gaps in the sequence are "missing pins"
+        // (MP_##); they share the counter with unconnected pins (NC_##). For
+        // A-devices both print as ground but still advance the counter.
+        let mut pins: Vec<(usize, &crate::asy::Pin)> = sym.pins().enumerate().collect();
+        pins.sort_by_key(|(k, p)| (p.order().unwrap_or(i32::MAX), *k));
+        let mut slots: Vec<Option<(usize, &crate::asy::Pin)>> = Vec::new();
+        let mut next = 1;
+        for &(k, p) in &pins {
+            if let Some(o) = p.order() {
+                while next < o {
+                    slots.push(None);
+                    next += 1;
+                }
+                next = o + 1;
             }
+            slots.push(Some((k, p)));
         }
-        let mut line = name;
-        for n in &nodes {
-            line.push(' ');
-            line += n;
+        // Bussed instances (`C1[1:4]`) expand into one element per index.
+        let inst_name = inst.inst_name();
+        let copies: Vec<(String, Option<i64>)> = match parse_bus(inst_name) {
+            Some((base, idx)) => idx.into_iter().map(|i| (format!("{base}[{i}]"), Some(i))).collect(),
+            None => vec![(inst_name.to_string(), None)],
+        };
+        let mut out = Vec::new();
+        for (iname, bus_index) in copies {
+            let name = if up == "X" || !iname.to_lowercase().starts_with(&letter.to_lowercase()) {
+                format!("{letter}§{iname}")
+            } else {
+                iname.clone()
+            };
+            let node = |k: usize, nc: &mut usize| -> String {
+                match conn.pin_net.get(&PinRef { item, pin: k }).map(|&n| &conn.nets[n]) {
+                    Some(n) if n.kind != NetKind::Unconnected && !n.name.is_empty() => bus_member(&n.name, bus_index),
+                    _ if adev => "0".into(),
+                    _ => {
+                        *nc += 1;
+                        format!("NC_{:02}", *nc)
+                    }
+                }
+            };
+            let mut nodes: Vec<String> = Vec::new();
+            for s in &slots {
+                nodes.push(match s {
+                    Some((k, _)) => node(*k, nc),
+                    None => {
+                        *nc += 1;
+                        if adev { "0".into() } else { format!("MP_{:02}", *nc) }
+                    }
+                });
+            }
+            if up == "M" && pins.len() == 3 {
+                // 3-terminal MOSFET: bulk tied to source.
+                nodes.push(node(pins[2].0, nc));
+            } else if up == "Q" && pins.len() == 3 {
+                // 3-terminal BJT: substrate to ground.
+                nodes.push("0".into());
+            }
+            if let Some(file) = &model_file {
+                let disp = self.symbol_display(r);
+                match self.model_files.iter_mut().find(|m| &m.file == file) {
+                    Some(m) => m.instances.push((name.clone(), disp)),
+                    None => {
+                        self.model_files.push(ModelFileUse { file: file.clone(), instances: vec![(name.clone(), disp)] })
+                    }
+                }
+            }
+            let mut line = name;
+            for n in nodes.iter().chain(fields.iter()) {
+                line.push(' ');
+                line += n;
+            }
+            if up == "X" && !block {
+                // Pin names containing parentheses are left out (`)` is the
+                // separator).
+                let names: Vec<&str> = slots
+                    .iter()
+                    .map(|s| s.map(|(_, p)| p.name()).unwrap_or(""))
+                    .map(|n| if n.contains(['(', ')']) { "" } else { n })
+                    .collect();
+                line += &format!(" ;§pnba {}", names.join(")"));
+            }
+            out.push(line);
         }
-        for f in &fields {
-            line.push(' ');
-            line += f;
-        }
-        if up == "X" && !block {
-            let names: Vec<&str> = slots.iter().map(|s| s.map(|(_, p)| p.name()).unwrap_or("")).collect();
-            line += &format!(" ;§pnba {}", names.join(")"));
-        }
-        Some(line)
+        out
     }
 
     /// Emit (once) the `.subckt` for a hierarchical block; returns its name.
@@ -477,6 +503,26 @@ impl Ctx<'_> {
         s += &format!(".ends {bare}\n");
         self.block_texts.push(s);
         bare
+    }
+}
+
+/// Split a bussed instance name `U1[3:0]` into its base and indices (in the
+/// order written).
+fn parse_bus(name: &str) -> Option<(&str, Vec<i64>)> {
+    let open = name.find('[')?;
+    let inner = name[open + 1..].strip_suffix(']')?;
+    let (a, b) = inner.split_once(':')?;
+    let (a, b): (i64, i64) = (a.trim().parse().ok()?, b.trim().parse().ok()?);
+    let idx: Vec<i64> = if a <= b { (a..=b).collect() } else { (b..=a).rev().collect() };
+    Some((&name[..open], idx))
+}
+
+/// The member of a bus net for a bussed instance copy (`D[0:3]`, 2 → `D[2]`);
+/// scalar nets are shared by all copies.
+fn bus_member(net: &str, index: Option<i64>) -> String {
+    match (index, parse_bus(net)) {
+        (Some(i), Some((base, idx))) if idx.contains(&i) => format!("{base}[{i}]"),
+        _ => net.to_string(),
     }
 }
 

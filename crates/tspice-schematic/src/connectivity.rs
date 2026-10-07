@@ -304,28 +304,55 @@ impl Connectivity {
             nets[n].pins.push(*r);
             c.pin_net.insert(*r, n);
         }
-        // Label names: flags not on any wire first (file order), then walk
-        // the segments in order; the last flag seen at a segment end wins.
+        // Label names, per net before shorts: flags not on any wire first
+        // (file order), then walk the segments in order; the last flag seen
+        // at a segment end wins.
         let mut flags_at: HashMap<Point, Vec<usize>> = HashMap::new();
         for (k, (_, p, _)) in flags.iter().enumerate() {
             flags_at.entry(*p).or_default().push(k);
         }
-        let mut label: HashMap<usize, usize> = HashMap::new();
+        let mut lab: HashMap<usize, usize> = HashMap::new();
         let on_wire: std::collections::HashSet<Point> = segments.iter().flat_map(|s| [s.a, s.b]).collect();
         for (k, (_, p, _)) in flags.iter().enumerate() {
             if !on_wire.contains(p) {
-                label.insert(net_of(ids[p], &mut dsu, &mut nets), k);
+                lab.insert(pre_root[ids[p]], k);
             }
         }
         for s in &segments {
-            let n = net_of(ids[&s.a], &mut dsu, &mut nets);
             let mut here: Vec<usize> = Vec::new();
             for p in [s.a, s.b] {
                 here.extend(flags_at.get(&p).into_iter().flatten().copied());
             }
             here.sort_unstable();
             if let Some(&k) = here.last() {
-                label.insert(n, k);
+                lab.insert(pre_root[ids[&s.a]], k);
+            }
+        }
+        // Shorts merge labelled nets in file order; the side of the later
+        // pin keeps its label (verified with jumpers).
+        let mut d2 = Dsu(pre_root.clone());
+        let mut short_pins: Vec<&(PinRef, Point, i32)> = pins.iter().filter(|(r, _, _)| is_short(r.item)).collect();
+        short_pins.sort_by_key(|(r, _, o)| (r.item, *o, r.pin));
+        for w in short_pins.windows(2) {
+            if w[0].0.item != w[1].0.item {
+                continue;
+            }
+            let (ra, rb) = (d2.find(ids[&w[0].1]), d2.find(ids[&w[1].1]));
+            if ra == rb {
+                continue;
+            }
+            let l = lab.get(&rb).or(lab.get(&ra)).copied();
+            d2.union(ra, rb);
+            let r = d2.find(ra);
+            if let Some(l) = l {
+                lab.insert(r, l);
+            }
+        }
+        let mut label: HashMap<usize, usize> = HashMap::new();
+        for k in 0..pts.len() {
+            let r = d2.find(k);
+            if let Some(&l) = lab.get(&r) {
+                label.insert(net_of(k, &mut dsu, &mut nets), l);
             }
         }
         for (k, net) in nets.iter_mut().enumerate() {
