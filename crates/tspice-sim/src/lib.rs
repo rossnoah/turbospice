@@ -291,6 +291,13 @@ pub fn simulate_plan(circuits: &[FlatCircuit], opts: &SimOptions) -> Result<Data
                     ));
                 }
                 m.runs.extend(ds.runs);
+                // later steps' OP reports, for the stepped log
+                m.meta.extend(
+                    ds.meta
+                        .into_iter()
+                        .filter(|(key, _)| key == "OpMethod")
+                        .map(|(key, v)| (format!("Step{k}.{key}"), v)),
+                );
             }
         }
     }

@@ -54,6 +54,9 @@ pub enum NewtonFail {
 /// Which strategy found the operating point.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OpMethod {
+    /// Every source is zero: the zero solution (LTspice: "found by
+    /// inspection").
+    Inspection,
     DirectNewton,
     GminStepping,
     SourceStepping,
@@ -768,7 +771,13 @@ impl Engine {
                 }
             };
             match self.newton(&ctl) {
-                Ok(_) => return Ok(OpMethod::DirectNewton),
+                Ok(_) => {
+                    return Ok(if self.x.iter().all(|v| v.abs() < 1e-24) {
+                        OpMethod::Inspection
+                    } else {
+                        OpMethod::DirectNewton
+                    });
+                }
                 Err(e) => last_fail = e,
             }
         }

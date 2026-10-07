@@ -944,7 +944,9 @@ fn log_text(l: &LogInput) -> String {
         s += &format!("Options:{opts}\n");
     }
     let stepped = l.circuits.len() > 1 || !c0.step_params.is_empty();
-    if stepped {
+    // a stepped .dc lists its steps after the header, without blank lines
+    let dc = matches!(c0.analyses.first(), Some(Analysis::Dc { .. }));
+    if stepped && !dc {
         s += &format!("\n{}\n", step_line(&c0.step_params));
     }
     let other_num = |k: &str| {
@@ -960,12 +962,10 @@ fn log_text(l: &LogInput) -> String {
     s += "solver = Normal\n";
     s += &format!(
         "Maximum thread count: {}\n",
-        other_num("threads")
-            .filter(|n| *n >= 1.0)
-            .map_or_else(
-                || std::thread::available_parallelism().map_or(1, |n| n.get()),
-                |n| n as usize
-            )
+        other_num("threads").filter(|n| *n >= 1.0).map_or_else(
+            || std::thread::available_parallelism().map_or(1, |n| n.get()),
+            |n| n as usize
+        )
     );
     s += &format!("tnom = {}\n", cfmt::g(c0.options.tnom, 6));
     s += &format!("temp = {}\n", cfmt::g(c0.temp, 6));
@@ -1024,9 +1024,17 @@ fn log_text(l: &LogInput) -> String {
             _ => {}
         }
     }
-    if stepped {
-        for c in &l.circuits[1..] {
+    if stepped && dc {
+        for c in l.circuits {
+            s += &format!("{}\n", step_line(&c.step_params));
+        }
+    } else if stepped {
+        for (k, c) in l.circuits.iter().enumerate().skip(1) {
             s += &format!("\n{}\n", step_line(&c.step_params));
+            let key = format!("Step{k}.OpMethod");
+            for (_, v) in l.sim_meta.iter().filter(|(m, _)| *m == key) {
+                s += &format!("{v}\n");
+            }
         }
     }
     if let Some(f) = l.failure {

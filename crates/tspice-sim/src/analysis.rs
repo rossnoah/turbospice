@@ -138,9 +138,10 @@ fn steady_state_check(ckt: &FlatCircuit, steady: bool) -> Result<bool, SimError>
         return Ok(false);
     }
     if step
-        && !ckt.elements.iter().any(|e| {
-            e.kind == ElementKind::CurrentSource && e.params.contains_key("step1")
-        })
+        && !ckt
+            .elements
+            .iter()
+            .any(|e| e.kind == ElementKind::CurrentSource && e.params.contains_key("step1"))
     {
         return Err(SimError::Setup(
             "Step load response simulation requested without defining a stepped load in circuit."
@@ -149,7 +150,9 @@ fn steady_state_check(ckt: &FlatCircuit, steady: bool) -> Result<bool, SimError>
     }
     let detector = ckt.elements.iter().any(|e| {
         e.kind == ElementKind::Special
-            && e.model.as_deref().is_some_and(|m| m.starts_with("ota") || m.starts_with("mota"))
+            && e.model
+                .as_deref()
+                .is_some_and(|m| m.starts_with("ota") || m.starts_with("mota"))
             && e.extra.iter().any(|x| x.starts_with("eaclk="))
     });
     if !detector {
@@ -176,8 +179,16 @@ fn dataset(
     }
 }
 
-fn op_meta(m: OpMethod) -> (String, String) {
+/// The OP report lines (LTspice prints "found by inspection" twice).
+fn op_meta(m: OpMethod) -> Vec<(String, String)> {
     let s = match m {
+        OpMethod::Inspection => {
+            let l = (
+                "OpMethod".to_string(),
+                ".OP point found by inspection.".to_string(),
+            );
+            return vec![l.clone(), l];
+        }
         OpMethod::DirectNewton => "Direct Newton iteration succeeded in finding operating point.",
         OpMethod::GminStepping => "Gmin stepping succeeded in finding the operating point.",
         OpMethod::SourceStepping => "Source stepping succeeded in finding the operating point.",
@@ -185,7 +196,7 @@ fn op_meta(m: OpMethod) -> (String, String) {
             "Pseudo-transient analysis succeeded in finding the operating point."
         }
     };
-    ("OpMethod".into(), s.into())
+    vec![("OpMethod".into(), s.into())]
 }
 
 /// Solve the operating point and leave the devices linearized at it.
@@ -220,7 +231,7 @@ fn op(ckt: &FlatCircuit, eng: &mut Engine) -> Result<Dataset, SimError> {
             params: vec![],
             columns: Columns::Real(cols),
         }],
-        vec![op_meta(m)],
+        op_meta(m),
     ))
 }
 
@@ -333,7 +344,12 @@ fn dc(
         }
         runs.push(col.into_run(params));
     }
-    Ok(dataset(ckt, AnalysisKind::DcSweep, vars, runs, vec![]))
+    // a .dc reports only a trivial first point (oracle)
+    let meta = match first_method {
+        Some(OpMethod::Inspection) => op_meta(OpMethod::Inspection)[..1].to_vec(),
+        _ => vec![],
+    };
+    Ok(dataset(ckt, AnalysisKind::DcSweep, vars, runs, meta))
 }
 
 fn set_sweep_value(eng: &mut Engine, src: &str, v: f64) {
@@ -439,7 +455,7 @@ fn tran(
         }
         eng.ichold.exact_single = true;
         let m = solve_op(eng, true)?;
-        meta.push(op_meta(m));
+        meta.extend(op_meta(m));
     }
     eng.ichold.ic_active = false;
     if !loaded {
@@ -858,7 +874,7 @@ fn ac(
             params: vec![],
             columns: Columns::Complex(cols),
         }],
-        vec![op_meta(m)],
+        op_meta(m),
     ))
 }
 
@@ -1077,7 +1093,7 @@ fn noise(
             params: vec![],
             columns: Columns::Real(cols),
         }],
-        vec![op_meta(m)],
+        op_meta(m),
     ))
 }
 
