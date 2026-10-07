@@ -844,3 +844,35 @@ fn vendor_spellings() {
             .starts_with("table(V(a,0),0,0,0.5")
     );
 }
+
+#[test]
+fn model_param_validation() {
+    let r = elab(
+        "t\n.model d1 D(Is=1n cjo=2p zzbogus=3 mfg=\"x\")\n.model q1 NPN(VAF=50 IKF=1 Noiseless)\nD1 a 0 d1\nQ1 a a 0 q1\nV1 a 0 1\n.op\n",
+    );
+    let c = &r.circuits[0];
+    let d1 = &c.models["d1"];
+    assert_eq!(d1.params["cjo"], 2e-12);
+    assert!(!d1.params.contains_key("zzbogus"));
+    assert_eq!(d1.text["mfg"], "x");
+    assert!(r.diagnostics.iter().any(|d| {
+        d.message
+            .contains("Ignoring unknown model parameter `zzbogus`")
+    }));
+    let q1 = &c.models["q1"];
+    assert_eq!(
+        (q1.params["vaf"], q1.params["ikf"], q1.params["noiseless"]),
+        (50.0, 1.0, 1.0)
+    );
+    let e = elab_err("t\n.model m NMOS(level=10)\nM1 d g 0 0 m\nV1 d 0 1\n.op\n");
+    assert!(e.contains("Invalid level parameter."), "{e}");
+    let e = elab_err("t\nV1 a 0 1\nR1 a 0 1\n.options maxclocks=3\n.op\n");
+    assert!(e.contains("unknown option `maxclocks`"), "{e}");
+    let r =
+        elab("t\n.param n=\"\"+1.5\nV1 a 0 1\nR1 a 0 1\n.options plotreltol=1e-3 threads=3\n.op\n");
+    assert_eq!(r.circuits[0].options.other["threads"], "3");
+    let e = elab_err("t\nV1 a 0 1\nR1 a, 0, 1k\n.op\n");
+    assert!(e.contains("Expected node name here."), "{e}");
+    let e = elab_err("t\n.param vhi=1\nV1 a 0 PULSE(0 vhi 0 1n 1n 1u 2u)\nR1 a 0 1\n.op\n");
+    assert!(e.contains("Expected \")\" here."), "{e}");
+}

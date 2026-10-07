@@ -92,7 +92,15 @@ impl<'o> Loader<'o> {
     /// the configured library paths. Backslashes are accepted as separators
     /// and a case-insensitive match is tried on case-sensitive file systems.
     pub fn resolve(&self, raw: &str, file: FileId, lib: bool) -> Option<PathBuf> {
-        let norm = raw.trim().trim_matches(['"', '\'']).replace('\\', "/");
+        let mut norm = raw.trim().trim_matches(['"', '\'']).replace('\\', "/");
+        // Windows drive paths: under Wine `Z:` is the Unix root.
+        if norm.len() > 2
+            && norm.as_bytes()[1] == b':'
+            && norm.as_bytes()[0].is_ascii_alphabetic()
+            && norm.as_bytes()[2] == b'/'
+        {
+            norm = norm[2..].to_string();
+        }
         let p = PathBuf::from(&norm);
         let mut candidates = Vec::new();
         if p.is_absolute() {

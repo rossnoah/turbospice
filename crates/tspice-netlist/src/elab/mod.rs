@@ -6,6 +6,8 @@ mod devices;
 mod directives;
 mod frame;
 mod load;
+mod param_tables;
+mod params;
 mod sources;
 
 use std::cell::RefCell;

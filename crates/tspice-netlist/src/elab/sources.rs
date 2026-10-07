@@ -269,6 +269,17 @@ fn waveform<'s>(
 ) -> Option<SourceSpec> {
     let mut v = Vec::with_capacity(args.len());
     for a in args {
+        if let ArgKind::Word(w) = &a.kind
+            && !tspice_units::is_number(w)
+        {
+            // oracle OQ-L12: bare names need braces inside PULSE(...) etc.
+            b.error(
+                DiagCode::Syntax,
+                format!("Expected \")\" here. (use {{{w}}} for a parameter)"),
+                a.span,
+            );
+            return None;
+        }
         if a.is_assign() {
             b.error(
                 DiagCode::Syntax,

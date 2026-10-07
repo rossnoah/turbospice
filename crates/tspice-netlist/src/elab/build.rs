@@ -474,30 +474,21 @@ impl<'s> Builder<'s> {
             model.params = b.params;
             model.text = b.text;
         }
+        // Collect (key, value, span) first: the level decides the table.
+        let mut own: Vec<(String, Value, Span)> = Vec::new();
         for a in &stmt.params {
             match &a.kind {
-                ArgKind::Word(w) => {
-                    model.params.insert(fold(w), 1.0);
-                }
+                ArgKind::Word(w) => own.push((fold(w), Value::Num(1.0), a.span)),
                 ArgKind::Assign { key, value } => match &value.kind {
-                    ArgKind::Str(s) => {
-                        model.text.insert(key.clone(), s.clone());
-                    }
+                    ArgKind::Str(s) => own.push((key.clone(), Value::Str(s.clone()), a.span)),
                     ArgKind::Word(w)
                         if !tspice_units::is_number(w) && frame.lookup(&fold(w)).is_none() =>
                     {
-                        model.text.insert(key.clone(), w.clone());
+                        own.push((key.clone(), Value::Str(w.clone()), a.span))
                     }
                     _ => {
                         if let Ok(v) = frame.eval_arg(value, value.span) {
-                            match v {
-                                Value::Num(x) => {
-                                    model.params.insert(key.clone(), x);
-                                }
-                                Value::Str(s) => {
-                                    model.text.insert(key.clone(), s);
-                                }
-                            }
+                            own.push((key.clone(), v, a.span));
                         }
                     }
                 },
@@ -508,9 +499,60 @@ impl<'s> Builder<'s> {
                 ),
             }
         }
+        let level = own
+            .iter()
+            .rev()
+            .find_map(|(k, v, _)| match (k.as_str(), v) {
+                ("level", Value::Num(x)) => Some(*x),
+                _ => None,
+            })
+            .or_else(|| model.params.get("level").copied());
+        let tables = match super::params::tables_for(&model.kind, level) {
+            Ok(t) => t,
+            Err(msg) => {
+                self.error(DiagCode::BadValue, msg, span);
+                return None;
+            }
+        };
+        if tables.is_none() && !super::params::is_model_type(&model.kind) && depth == 0 {
+            self.warn(
+                DiagCode::Other,
+                format!("Unknown model type `{}`", model.kind),
+                span,
+            );
+        }
+        for (key, v, sp) in own {
+            let name = match &tables {
+                Some(t) => match super::params::canonical(t, &key) {
+                    Some(c) => c.to_string(),
+                    None => {
+                        self.warn(
+                            DiagCode::Other,
+                            format!("Ignoring unknown model parameter `{key}`. This may or may not be a problem."),
+                            sp,
+                        );
+                        continue;
+                    }
+                },
+                None => key,
+            };
+            match v {
+                Value::Num(x) => {
+                    model.params.insert(name, x);
+                }
+                Value::Str(s) => {
+                    model.text.insert(name, s);
+                }
+            }
+        }
         for (m, p, v) in &self.model_overrides {
             if *m == model.name {
-                model.params.insert(p.clone(), *v);
+                let name = tables
+                    .as_ref()
+                    .and_then(|t| super::params::canonical(t, p))
+                    .map(str::to_string)
+                    .unwrap_or_else(|| p.clone());
+                model.params.insert(name, *v);
             }
         }
         Some(model)

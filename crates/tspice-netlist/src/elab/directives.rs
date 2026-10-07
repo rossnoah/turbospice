@@ -11,97 +11,7 @@ use crate::source::Span;
 use super::build::Builder;
 use super::frame::Frame;
 
-/// Every option name LTspice 26.1.1 accepts (options.md table plus the
-/// oracle's accepted list). Anything else is fatal ("syntax error").
-const KNOWN_OPTIONS: &[&str] = &[
-    "abstol",
-    "allow_ambiguous_models",
-    "baudrate",
-    "chgtol",
-    "cshunt",
-    "cshuntintern",
-    "debugtran",
-    "defad",
-    "defas",
-    "defl",
-    "defw",
-    "delay",
-    "fastaccess",
-    "flagloads",
-    "gfarad",
-    "gfloat",
-    "gmin",
-    "gminsteps",
-    "gshunt",
-    "itl1",
-    "itl2",
-    "itl4",
-    "itl6",
-    "srcsteps",
-    "list",
-    "logparams",
-    "logopinfo",
-    "maxclocks",
-    "maxstep",
-    "meascplxfmt",
-    "measdgt",
-    "method",
-    "minclocks",
-    "mindeltagmin",
-    "no_caret_warning",
-    "nomarch",
-    "noopiter",
-    "numdgt",
-    "pivrel",
-    "pivtol",
-    "plotreltol",
-    "plotvntol",
-    "plotabstol",
-    "plotwinsize",
-    "ptrantau",
-    "ptranmax",
-    "reject_number_tails",
-    "reltol",
-    "solver",
-    "srcstepmethod",
-    "sstol",
-    "ststclocks",
-    "ststdelay",
-    "temp",
-    "thev_induc",
-    "tnom",
-    "topologycheck",
-    "trtol",
-    "trytocompact",
-    "vntol",
-    "referencenode",
-    "autognd",
-    "acct",
-    "maxord",
-    "node",
-    "nopage",
-    "opts",
-    "trapdamp",
-];
-
-/// Options that are flags (no value; `flag=0` is a syntax error).
-const FLAG_OPTIONS: &[&str] = &[
-    "allow_ambiguous_models",
-    "debugtran",
-    "fastaccess",
-    "flagloads",
-    "list",
-    "logparams",
-    "logopinfo",
-    "no_caret_warning",
-    "nomarch",
-    "noopiter",
-    "reject_number_tails",
-    "acct",
-    "nopage",
-    "opts",
-    "node",
-];
+use super::param_tables::OptKind;
 
 /// Options whose values are words.
 const TEXT_OPTIONS: &[&str] = &["method", "solver", "meascplxfmt", "referencenode"];
@@ -114,15 +24,15 @@ pub(crate) fn options(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
         };
         for (name, value) in list {
             let span = value.as_ref().map(|v| v.span).unwrap_or(s.span);
-            if !KNOWN_OPTIONS.contains(&name.as_str()) {
+            let Some(okind) = super::params::option_kind(name) else {
                 b.sink.borrow_mut().push(Diagnostic::error(
                     DiagCode::Syntax,
                     format!("syntax error: unknown option `{name}`"),
                     Some(s.span),
                 ));
                 continue;
-            }
-            if FLAG_OPTIONS.contains(&name.as_str()) {
+            };
+            if okind == OptKind::Flag {
                 if value.is_some() {
                     b.sink.borrow_mut().push(Diagnostic::error(
                         DiagCode::Syntax,
@@ -147,7 +57,7 @@ pub(crate) fn options(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
                 ));
                 continue;
             };
-            if TEXT_OPTIONS.contains(&name.as_str()) {
+            if okind == OptKind::Text || TEXT_OPTIONS.contains(&name.as_str()) {
                 let t = fold(&arg_text(v));
                 if name == "method" {
                     o.method = match t.as_str() {

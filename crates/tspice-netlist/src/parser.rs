@@ -489,7 +489,17 @@ impl StmtParser {
                     Parsed::Stmt(StmtKind::Nodeset(items))
                 }
             }
-            "save" => Parsed::Stmt(StmtKind::Save(split_traces(&line.text[c.pos..]))),
+            "save" => {
+                let traces = split_traces(&line.text[c.pos..]);
+                if traces.iter().any(|t| fold(t) == "all") {
+                    d.push(Diagnostic::error(
+                        DiagCode::Syntax,
+                        "syntax error: `.save all` is not supported by LTspice",
+                        Some(name_span),
+                    ));
+                }
+                Parsed::Stmt(StmtKind::Save(traces))
+            }
             "meas" | "measure" => {
                 c.skip_ws();
                 let (w1, _, _) = c.read_name();
@@ -1012,7 +1022,16 @@ impl<'a> Cursor<'a> {
     fn args(&mut self, letter: char, d: &mut Vec<Diagnostic>) -> Vec<Arg> {
         let mut out = Vec::new();
         loop {
+            let before = self.pos;
             self.skip_sep();
+            if letter != '.' && self.text[before..self.pos].contains(',') {
+                let at = before + self.text[before..self.pos].find(',').unwrap();
+                d.push(Diagnostic::error(
+                    DiagCode::Syntax,
+                    "Expected node name here. (commas do not separate element fields)",
+                    Some(self.span(at, at + 1)),
+                ));
+            }
             match self.peek() {
                 None => break,
                 Some(')') => {
@@ -1238,7 +1257,26 @@ impl<'a> Cursor<'a> {
                 return self.braced(profile, d);
             }
             Some('\'') => return self.braced(profile, d),
-            Some('"') => return self.quoted(),
+            Some('"') => {
+                let rest = &self.text[s..];
+                if let Ok((e, n)) = parse_prefix(rest, profile)
+                    && !matches!(e, tspice_expr::Expr::Str(_))
+                    && rest[n..]
+                        .chars()
+                        .next()
+                        .is_none_or(|c| c.is_whitespace() || matches!(c, ',' | ')' | ';'))
+                {
+                    self.pos = s + n;
+                    return Arg {
+                        kind: ArgKind::Expr(ExprArg {
+                            src: rest[..n].to_string(),
+                            expr: Some(e),
+                        }),
+                        span: self.span(s, self.pos),
+                    };
+                }
+                return self.quoted();
+            }
             Some('(') => {
                 let rest = &self.text[s..];
                 if let Ok((e, n)) = parse_prefix(rest, profile)
