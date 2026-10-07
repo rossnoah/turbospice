@@ -1,0 +1,7 @@
+* OQ-L12 bare identifiers as positional values
+.param r=2k vhi=3
+V1 a 0 1
+R1 a 0 r
+.op
+.meas op i1 find I(R1)
+.end

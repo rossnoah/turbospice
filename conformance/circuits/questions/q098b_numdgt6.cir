@@ -1,0 +1,7 @@
+* OQ-O1 numdgt=6 explicit, measdgt=3
+.options numdgt=6 measdgt=3
+V1 a 0 SINE(0 1 1k)
+R1 a 0 1
+.tran 1m
+.meas tran m max V(a)
+.end

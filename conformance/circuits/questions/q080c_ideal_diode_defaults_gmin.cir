@@ -1,0 +1,15 @@
+* OQ-M5 ideal diode default Roff at default gmin, Vfwd without Ron
+.options numdgt=16 measdgt=15
+V1 a 0 -1
+D1 a 0 D1M
+V2 b 0 2
+R2 b c 1m
+D2 c 0 D2M
+V3 e 0 -1
+R3 e 0 1T
+.model D1M D(Ron=1)
+.model D2M D(Vfwd=0.5)
+.op
+.meas op i1 find I(D1)
+.meas op i2 find I(D2)
+.end

@@ -1,0 +1,9 @@
+* OQ-D3 step tran, .db Step column
+.param x=1
+V1 a 0 PULSE(0 {x} 0 1n 1n 1u 2u)
+R1 a 0 1
+.step param x list 1 2
+.tran 0 3u
+.meas tran m find V(a) at=1.5u
+.meas tran mm max V(a)
+.end

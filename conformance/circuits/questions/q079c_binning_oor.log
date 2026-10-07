@@ -1,0 +1,7 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_57576_29319/q079c_binning_oor.cir
+Start Time: Wed Oct  7 04:12:04 2026
+C:\work\job_57576_29319\q079c_binning_oor.cir(3): Node or model name expected.
+Note: Models "nb.1" and "nb.2" are defined, but length (4.9999999999999996e-05) and/or width (9.999999999999999e-06) don't match.
+M1 d d 0 0 NB L=50u W=10u
+           ^^^^^^^^^^^^^^

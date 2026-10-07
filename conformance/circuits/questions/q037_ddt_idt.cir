@@ -1,0 +1,14 @@
+* OQ-E16 ddt accuracy and idt reset
+.options numdgt=16 measdgt=15 plotwinsize=0
+B1 d 0 V=ddt(sin(2*pi*1k*time))
+V1 r 0 PULSE(0 1 0.5m 1n 1n 0.1m 1m)
+B2 i 0 V=idt(1, 0, V(r)>0.5)
+B3 j 0 V=idt(1, 0.5)
+.tran 0 1m 0 1u
+.meas tran d0 find V(d) at=0.25m
+.meas tran d1 find V(d) at=0.5m
+.meas tran i1 find V(i) at=0.4m
+.meas tran i2 find V(i) at=0.55m
+.meas tran i3 find V(i) at=0.7m
+.meas tran j1 find V(j) at=0.4m
+.end

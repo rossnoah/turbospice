@@ -1,0 +1,9 @@
+* OQ-A13 noise naming, integral kT/C
+.options numdgt=16 measdgt=15
+V1 a 0 0 AC 1
+R1 a b 1k
+C1 b 0 1n
+.noise V(b) V1 dec 50 1 1e12
+.meas noise vn2 INTEG V(onoise)
+.meas noise vn2b INTEG V(onoise)*V(onoise)
+.end

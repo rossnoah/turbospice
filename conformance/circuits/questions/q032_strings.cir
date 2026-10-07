@@ -1,0 +1,9 @@
+* OQ-E8/E25 string params
+.param s="a"+"b"
+.param n=""+1.5
+.param k=1e-9
+.options logparams
+V1 a 0 1
+R1 a 0 1
+.op
+.end

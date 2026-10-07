@@ -1,0 +1,16 @@
+* OQ-A5 startup ramp shape
+.options numdgt=16 measdgt=15 plotwinsize=0
+V1 a 0 5
+R1 a 0 1k
+.tran 0 50u 0 10n startup
+.meas tran s0 find V(a) at=0
+.meas tran s1 find V(a) at=2u
+.meas tran s2 find V(a) at=5u
+.meas tran s3 find V(a) at=10u
+.meas tran s4 find V(a) at=15u
+.meas tran s5 find V(a) at=19u
+.meas tran s6 find V(a) at=20u
+.meas tran s7 find V(a) at=25u
+.meas tran t50 when V(a)=2.5
+.meas tran t100 when V(a)=4.9999
+.end

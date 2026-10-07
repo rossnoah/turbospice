@@ -1,0 +1,6 @@
+* OQ-L5 Y and P letter forms
+V1 a 0 1
+R0 a 0 1k
+Y1 a 0 1
+.op
+.end

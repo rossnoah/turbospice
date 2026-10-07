@@ -1,0 +1,6 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_30933_5868/q041c_time_param.cir
+Start Time: Wed Oct  7 04:08:39 2026
+C:\work\job_30933_5868\q041c_time_param.cir(2): No such parameter defined.
+.param t2=time*2
+          ^^^^

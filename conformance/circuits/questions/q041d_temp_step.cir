@@ -1,0 +1,6 @@
+* OQ-E20 temp inside B-source with .temp sweep
+B2 b 0 V=temp
+.temp 0 50
+.op
+.meas op mb find V(b)
+.end

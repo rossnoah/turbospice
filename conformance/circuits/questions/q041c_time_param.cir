@@ -1,0 +1,5 @@
+* OQ-E20 time in .param
+.param t2=time*2
+B1 a 0 V=t2
+.tran 1u
+.end

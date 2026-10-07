@@ -1,0 +1,5 @@
+* OQ-A6 max step with tstart
+V1 a 0 SINE(0 1 1k)
+R1 a 0 1
+.tran 0 10m 5m
+.end

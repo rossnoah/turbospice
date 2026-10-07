@@ -1,0 +1,14 @@
+* OQ-D9 .ic on subckt internal node
+.options numdgt=16 measdgt=15
+V1 a 0 1
+X1 a o sub
+.subckt sub a o
+R1 a n 1k
+C1 n 0 1u
+R2 n o 1
+.ends
+R9 o 0 1G
+.ic V(x1:n)=0.25
+.tran 0 1m
+.meas tran vo find V(o) at=0
+.end

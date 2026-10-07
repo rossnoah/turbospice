@@ -1,0 +1,11 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_49786_3292/q068c_r_zero.cir
+Start Time: Wed Oct  7 04:11:43 2026
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Total elapsed time: 0.000 seconds.
+Total iterations: 0
+R1: Resistance must not be zero.

@@ -1,0 +1,12 @@
+* OQ-D4 does a failing .meas stop later ones? internal node via .op
+V1 a 0 1
+X1 a sub
+.subckt sub p
+R1 p n 1k
+R2 n 0 1k
+.ends
+.op
+.meas op m0 find V(a)
+.meas op m1 find V(x1:n)
+.meas op m2 find V(a)*2
+.end

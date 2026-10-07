@@ -1,0 +1,6 @@
+* OQ-L15 German sharp s case folding
+.param Straße=1
+B1 a 0 V=STRASSE
+.op
+.meas op m find V(a)
+.end

@@ -1,0 +1,14 @@
+* OQ-M2 builtin model named D (no .model card)
+V1 a 0 1
+R1 a b 1
+D1 b 0 D
+Q1 a b 0 NPN
+M1 a b 0 0 NMOS
+J1 a b 0 NJF
+.op
+.meas op i find I(V1)
+.meas op id find I(D1)
+.meas op iq find Ic(Q1)
+.meas op im find Id(M1)
+.meas op ij find Id(J1)
+.end

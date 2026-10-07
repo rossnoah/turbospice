@@ -1,0 +1,7 @@
+* OQ-X8 zero-valued resistor
+V1 a 0 1
+R1 a b 0
+R2 b 0 1
+.op
+.meas op i1 find I(R1)
+.end

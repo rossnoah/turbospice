@@ -1,0 +1,15 @@
+* OQ-H4 model in subckt shadows global?; nested subckt def
+V1 a 0 1
+R1 a b 1
+X1 b sub
+R2 a c 1
+D2 c 0 DX
+.model DX D(Is=1e-14)
+.subckt sub k
+D1 k 0 DX
+.model DX D(Is=1e-10)
+.ends
+.op
+.meas op i1 find I(R1)
+.meas op i2 find I(R2)
+.end

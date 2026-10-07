@@ -1,0 +1,126 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_98250_14366/q022_expr_bsrc.cir
+Start Time: Wed Oct  7 04:02:00 2026
+Options:numdgt=16 measdgt=15
+C:\work\job_98250_14366\q022_expr_bsrc.cir(18): Note: The caret character means XOR in this context. If you wish to silence this warning, use the xor() function instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+B14 o14 0 V=1 ^ 1 & 0
+              ^
+C:\work\job_98250_14366\q022_expr_bsrc.cir(22): Note: The caret character means XOR in this context. If you wish to silence this warning, use the xor() function instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+B18 o18 0 V=2^3
+             ^
+C:\work\job_98250_14366\q022_expr_bsrc.cir(23): Note: The caret character means XOR in this context. If you wish to silence this warning, use the xor() function instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+B19 o19 0 V=0^1
+             ^
+C:\work\job_98250_14366\q022_expr_bsrc.cir(24): Note: The caret character means XOR in this context. If you wish to silence this warning, use the xor() function instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+B20 o20 0 V=1^0
+             ^
+C:\work\job_98250_14366\q022_expr_bsrc.cir(25): Note: The caret character means XOR in this context. If you wish to silence this warning, use the xor() function instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+B21 o21 0 V=0.4^0.6
+               ^
+C:\work\job_98250_14366\q022_expr_bsrc.cir(30): Note: The caret character means XOR in this context. If you wish to silence this warning, use the xor() function instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+B26 o26 0 V=-x^2
+              ^
+C:\work\job_98250_14366\q022_expr_bsrc.cir(31): Note: The caret character means XOR in this context. If you wish to silence this warning, use the xor() function instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+B27 o27 0 V=2^3^2
+             ^
+C:\work\job_98250_14366\q022_expr_bsrc.cir(31): Note: The caret character means XOR in this context. If you wish to silence this warning, use the xor() function instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+B27 o27 0 V=2^3^2
+               ^
+C:\work\job_98250_14366\q022_expr_bsrc.cir(86): Note: The caret character means XOR in this context. If you wish to silence this warning, use the xor() function instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+B82 o82 0 V=-2^2
+              ^
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.212 seconds.
+Total iterations: 3
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_98250_14366/q022_expr_bsrc.cir
+
+m0: V(o0)=3000 at 3000
+m1: V(o1)=20 at 3000
+m2: V(o2)=500000 at 3000
+m3: V(o3)=3.14159265358979 at 3000
+m4: V(o4)=2 at 3000
+m5: V(o5)=3 at 3000
+m6: V(o6)=5 at 3000
+m7: V(o7)=4 at 3000
+m8: V(o8)=4 at 3000
+m9: V(o9)=-4 at 3000
+m10: V(o10)=0.5 at 3000
+m11: V(o11)=4 at 3000
+m12: V(o12)=512 at 3000
+m13: V(o13)=0 at 3000
+m14: V(o14)=0 at 3000
+m15: V(o15)=1 at 3000
+m16: V(o16)=1 at 3000
+m17: V(o17)=1 at 3000
+m18: V(o18)=0 at 3000
+m19: V(o19)=1 at 3000
+m20: V(o20)=1 at 3000
+m21: V(o21)=1 at 3000
+m22: V(o22)=1 at 3000
+m23: V(o23)=1 at 3000
+m24: V(o24)=1 at 3000
+m25: V(o25)=1 at 3000
+m26: V(o26)=1 at 3000
+m27: V(o27)=1 at 3000
+m28: V(o28)=-2 at 3000
+m29: V(o29)=2 at 3000
+m30: V(o30)=3 at 3000
+m31: V(o31)=-3 at 3000
+m32: V(o32)=1 at 3000
+m33: V(o33)=-1 at 3000
+m34: V(o34)=0 at 3000
+m35: V(o35)=-1 at 3000
+m36: V(o36)=1 at 3000
+m37: V(o37)=1.5 at 3000
+m38: V(o38)=0 at 3000
+m39: V(o39)=1 at 3000
+m40: V(o40)=1 at 3000
+m41: V(o41)=0 at 3000
+m42: V(o42)=0 at 3000
+m43: V(o43)=1 at 3000
+m44: V(o44)=3 at 3000
+m45: V(o45)=0 at 3000
+m46: V(o46)=-8 at 3000
+m47: V(o47)=0 at 3000
+m48: V(o48)=0 at 3000
+m49: V(o49)=2 at 3000
+m50: V(o50)=-2 at 3000
+m51: V(o51)=0 at 3000
+m52: V(o52)=1 at 3000
+m53: V(o53)=1e+200 at 3000
+m54: V(o54)=0 at 3000
+m55: V(o55)=-8.74900289913205e+99 at 3000
+m56: V(o56)=-231.124863945902 at 3000
+m57: V(o57)=1e+200 at 3000
+m58: V(o58)=0 at 3000
+m59: V(o59)=1 at 3000
+m60: V(o60)=0 at 3000
+m61: V(o61)=1 at 3000
+m62: V(o62)=1 at 3000
+m63: V(o63)=31.6227766016838 at 3000
+m64: V(o64)=2 at 3000
+m65: V(o65)=3 at 3000
+m66: V(o66)=2 at 3000
+m67: V(o67)=3 at 3000
+m68: V(o68)=0.785398163397448 at 3000
+m69: V(o69)=5 at 3000
+m70: V(o70)=2 at 3000
+m71: V(o71)=1.1752011936438 at 3000
+m72: V(o72)=0.881373587019543 at 3000
+m73: V(o73)=4.20717795945782e+102 at 3000
+m74: V(o74)=-6 at 3000
+m75: V(o75)=5 at 3000
+m76: V(o76)=-2 at 3000
+m77: V(o77)=1 at 3000
+m78: V(o78)=0 at 3000
+m79: V(o79)=1 at 3000
+m80: V(o80)=1 at 3000
+m81: V(o81)=1.18920711500272 at 3000
+m82: V(o82)=1 at 3000

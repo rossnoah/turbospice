@@ -1,0 +1,10 @@
+* OQ-E5 unicode comparison operators in B-source
+.options numdgt=16 measdgt=15
+B0 o0 0 V=2≠3
+B1 o1 0 V=3≥2
+B2 o2 0 V=2≤3
+.op
+.meas op m0 find V(o0)
+.meas op m1 find V(o1)
+.meas op m2 find V(o2)
+.end

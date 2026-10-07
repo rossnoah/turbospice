@@ -1,0 +1,5 @@
+* OQ-D2 .ac lin points
+V1 a 0 AC 1
+R1 a 0 1
+.ac lin 10 1 10
+.end

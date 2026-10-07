@@ -1,0 +1,21 @@
+* OQ-H5 global nodes in subckts
+.global VDD
+V1 VDD 0 5
+V2 $G_X 0 3
+X1 o1 o2 o3 o4 sub
+.subckt sub o1 o2 o3 o4
+R1 VDD o1 1k
+R2 $G_X o2 1k
+R3 GND o3 1k
+V9 o4 COM 1
+R4 COM 0 1k
+.ends
+R1 o1 0 1k
+R2 o2 0 1k
+V3 o3 0 1
+.op
+.meas op v1 find V(o1)
+.meas op v2 find V(o2)
+.meas op i3 find I(V3)
+.meas op v4 find V(o4)
+.end

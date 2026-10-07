@@ -1,0 +1,6 @@
+* OQ-D8 .lib file without section on a sectioned file
+.lib q095_lib.lib
+B1 a 0 V=pv
+.op
+.meas op m find V(a)
+.end

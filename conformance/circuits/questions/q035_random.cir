@@ -1,0 +1,21 @@
+* OQ-E14 random functions deterministic?
+.options numdgt=16 measdgt=15
+B1 a 0 V=rand(1)
+B2 b 0 V=rand(2)
+B3 c 0 V=random(0.5)
+B4 d 0 V=white(1.3)
+.param g=gauss(1)
+.param m=mc(1,0.1)
+.param f=flat(1)
+B5 e 0 V=g
+B6 f 0 V=m
+B7 h 0 V=f
+.op
+.meas op ma find V(a)
+.meas op mb find V(b)
+.meas op mc find V(c)
+.meas op md find V(d)
+.meas op me find V(e)
+.meas op mf find V(f)
+.meas op mh find V(h)
+.end

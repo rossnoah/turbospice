@@ -1,0 +1,6 @@
+* defaults probe
+V1 a 0 SINE(0 1 1k)
+R1 a 0 1
+.tran 10m
+.options list
+.end

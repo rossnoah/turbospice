@@ -1,0 +1,8 @@
+* OQ-X2 PULSE zero rise default with long Tstop (is it 10ns or Tstop-dependent?)
+.options numdgt=16 measdgt=15
+V1 a 0 PULSE(0 1 1m 0)
+R1 a 0 1
+V2 b 0 PULSE(0 1 1m 0 0 1 3)
+R2 b 0 1
+.tran 0 1
+.end

@@ -1,0 +1,14 @@
+* OQ-E21 device current access in AC
+.options numdgt=16 measdgt=15
+V1 a 0 AC 1
+R1 a b 1k
+L1 b 0 1m
+B1 o1 0 V=I(R1)
+B2 o2 0 V=I(V1)
+B3 o3 0 V=I(L1)
+.ac list 1k
+.meas ac m1 find mag(V(o1)) at=1k
+.meas ac m2 find mag(V(o2)) at=1k
+.meas ac m3 find mag(V(o3)) at=1k
+.meas ac mr find mag(I(R1)) at=1k
+.end

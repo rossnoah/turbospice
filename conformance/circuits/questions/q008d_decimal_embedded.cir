@@ -1,0 +1,37 @@
+* OQ-L8 decimal point + embedded multiplier
+.options numdgt=16
+I0 0 o0 1.2k3
+R0 o0 0 1
+I1 0 o1 1.7k3
+R1 o1 0 1
+I2 0 o2 2.2k7
+R2 o2 0 1
+I3 0 o3 1.2k
+R3 o3 0 1
+I4 0 o4 0.5k3
+R4 o4 0 1
+I5 0 o5 1.25k3
+R5 o5 0 1
+I6 0 o6 12.5k3
+R6 o6 0 1
+I7 0 o7 1.2k34
+R7 o7 0 1
+I8 0 o8 3.3u3
+R8 o8 0 1
+I9 0 o9 1.0k5
+R9 o9 0 1
+I10 0 o10 1.2k0
+R10 o10 0 1
+.op
+.meas op m0 find V(o0)  ; 1.2k3
+.meas op m1 find V(o1)  ; 1.7k3
+.meas op m2 find V(o2)  ; 2.2k7
+.meas op m3 find V(o3)  ; 1.2k
+.meas op m4 find V(o4)  ; 0.5k3
+.meas op m5 find V(o5)  ; 1.25k3
+.meas op m6 find V(o6)  ; 12.5k3
+.meas op m7 find V(o7)  ; 1.2k34
+.meas op m8 find V(o8)  ; 3.3u3
+.meas op m9 find V(o9)  ; 1.0k5
+.meas op m10 find V(o10)  ; 1.2k0
+.end

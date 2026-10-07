@@ -1,0 +1,26 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_99432_6112/q030_caret_contexts.cir
+Start Time: Wed Oct  7 04:02:25 2026
+Options:numdgt=16 measdgt=15 no_caret_warning
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.193 seconds.
+Total iterations: 31
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_99432_6112/q030_caret_contexts.cir
+
+rc: V(c)=8 at 8
+rd: V(d)=0 at 8
+ry: V(y)=2.58513610795531e-05 at 8
+rl: V(l)=1 at 8
+rm: 2^3=0
+re: V(e)=5.18470552858707e+21 at 8
+rf: V(f)=7.72201849998384e+99 at 8
+rg: V(g)=9.51465968657605e+100 at 8
+rh: V(h)=-231.124863945902 at 8
+ri: V(i)=5.14820022241201e-131 at 8

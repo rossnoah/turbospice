@@ -1,0 +1,5 @@
+* OQ-A11 circuit with no ground
+V1 a b 1
+R1 a b 1k
+.op
+.end

@@ -1,0 +1,6 @@
+* OQ-D3 .dc nesting order
+V1 a 0 0
+V2 b 0 0
+B1 o 0 V=V(a)*10+V(b)
+.dc V1 0 1 .5 V2 0 2 1
+.end

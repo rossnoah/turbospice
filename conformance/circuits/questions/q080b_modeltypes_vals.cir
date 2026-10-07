@@ -1,0 +1,12 @@
+* OQ-M6 do RES/VSWITCH models have effect?
+.options numdgt=16 measdgt=15
+V1 a 0 1
+R2 a 0 RM 1k
+S1 a c a 0 VS
+R3 c 0 1
+.model RM RES(R=2)
+.model VS VSWITCH(Ron=1 Roff=1Meg Von=0.5 Voff=0.1)
+.op
+.meas op ir find I(R2)
+.meas op is find I(R3)
+.end

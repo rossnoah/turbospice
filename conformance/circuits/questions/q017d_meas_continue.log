@@ -1,0 +1,18 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_95882_8101/q017d_meas_continue.cir
+Start Time: Wed Oct  7 04:01:33 2026
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.062 seconds.
+Total iterations: 3
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_95882_8101/q017d_meas_continue.cir
+
+C:\work\job_95882_8101\q017d_meas_continue.cir(10): Voltage not found.
+.meas op m1 find V(x1:n)
+                 ^^^^^^^

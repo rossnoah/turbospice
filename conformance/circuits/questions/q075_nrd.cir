@@ -1,0 +1,19 @@
+* OQ-X15 NRD/NRS default with RSH set, m= on Q
+.options numdgt=16 measdgt=15
+V1 d 0 5
+V2 g 0 5
+M1 d g 0 0 NM L=1u W=10u
+M2 d g 0 0 NM L=1u W=10u NRD=0 NRS=0
+M3 d g 0 0 NM L=1u W=10u NRD=1 NRS=1
+.model NM NMOS(Vto=1 Kp=100u Rsh=1k)
+Q1 d g2 0 QN m=3
+Q2 d g2 0 QN
+V3 g2 0 0.7
+.model QN NPN(Is=1e-15)
+.op
+.meas op i1 find Id(M1)
+.meas op i2 find Id(M2)
+.meas op i3 find Id(M3)
+.meas op q1 find Ic(Q1)
+.meas op q2 find Ic(Q2)
+.end

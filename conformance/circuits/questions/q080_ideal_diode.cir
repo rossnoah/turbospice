@@ -1,0 +1,16 @@
+* OQ-M5 ideal diode Ron/Roff/Vfwd/Vrev, DC sweep
+.options numdgt=16 measdgt=15 plotwinsize=0
+V1 a 0 0
+D1 a 0 D1M
+D2 a b D2M
+R2 b 0 1G
+D3 a c D3M
+V3 c 0 0
+D4 a d D4M
+V4 d 0 0
+.model D1M D(Ron=1)
+.model D2M D(Ron=0.1 Vfwd=0.5)
+.model D3M D(Ron=1 Vfwd=0.5 Vrev=2 Roff=1k)
+.model D4M D(Ron=1 Vfwd=0.5 epsilon=0.2 Vrev=2 revepsilon=0.5 Roff=1k)
+.dc V1 -3 3 0.01
+.end

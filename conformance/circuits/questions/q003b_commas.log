@@ -1,0 +1,6 @@
+C:\work\job_88338_30655\q003b_commas.cir(3): Expected node name here.
+R1 a, 0, 1k
+    ^^^^^^^
+C:\work\job_88338_30655\q003b_commas.cir(3): Expected device instantiation or directive here.
+R1 a, 0, 1k
+^^^^^^^^^^^

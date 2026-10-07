@@ -1,0 +1,14 @@
+* OQ-M6 undocumented model types
+V1 a 0 1
+R1 a b 1k
+R2 b 0 RM 1k
+C1 b 0 CM 1n
+S1 a c b 0 VS
+R3 c 0 1
+Q1 a b 0 LP
+.model RM RES(R=2)
+.model CM CAP
+.model VS VSWITCH(Ron=1 Roff=1Meg Von=0.5 Voff=0.1)
+.model LP LPNP
+.op
+.end

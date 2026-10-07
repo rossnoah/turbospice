@@ -1,0 +1,6 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_94136_16818/q076_dup_model.cir
+Start Time: Wed Oct  7 04:00:56 2026
+C:\work\job_94136_16818\q076_dup_model.cir(4): This model has multiple definitions. (Note: If you wish to allow this, add ".OPTIONS ALLOW_AMBIGUOUS_MODELS" to your netlist.)
+D1 b 0 DX
+       ^^

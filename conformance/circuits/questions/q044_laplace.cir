@@ -1,0 +1,11 @@
+* OQ-E23 Laplace grammar: exp(-s*T), sqrt(s), ^ power in laplace
+.options numdgt=16 measdgt=15
+V1 x 0 AC 1
+E1 a 0 x 0 Laplace=exp(-s*1u)
+E2 b 0 x 0 Laplace=1/(1+s/6.283185307179586e3)^2
+E3 c 0 x 0 Laplace=1/(1+(s/6.283185307179586e3)**2)
+.ac list 1k
+.meas ac ma find V(a) at=1k
+.meas ac mb find V(b) at=1k
+.meas ac mc find V(c) at=1k
+.end

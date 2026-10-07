@@ -1,0 +1,7 @@
+* OQ-M2 missing model
+V1 a 0 1
+R1 a b 1
+D1 b 0 nomodel
+.op
+.meas op i find I(V1)
+.end

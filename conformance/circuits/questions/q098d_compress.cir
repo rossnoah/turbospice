@@ -1,0 +1,6 @@
+* OQ-O1 explicit compression options (reltol/abstol window)
+.options plotwinsize=1024 plotreltol=0.0025 plotvntol=10u plotabstol=1n
+V1 a 0 PWL(0 0 10m 1)
+R1 a 0 1
+.tran 10m
+.end

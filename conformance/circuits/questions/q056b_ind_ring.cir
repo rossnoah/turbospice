@@ -1,0 +1,9 @@
+* OQ-A9 inductor implicit Rpar: current step into bare L, observe V(a)
+.options numdgt=16 measdgt=15 plotwinsize=0
+I1 0 a PULSE(0 1 0 1n 1n 1u 2u)
+L1 a 0 1m
+.tran 0 3u 0 1n
+.meas tran v1 find V(a) at=0.5u
+.meas tran vpk max V(a) from 0 to 2n
+.meas tran i1 find I(L1) at=0.5u
+.end

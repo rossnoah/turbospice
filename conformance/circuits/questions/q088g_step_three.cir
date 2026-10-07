@@ -1,0 +1,10 @@
+* OQ-D3 three .step lines with .tran, plus a 4th (error?)
+.param x=0 y=0 z=0
+V1 a 0 {x*100+y*10+z}
+R1 a 0 1
+.step param x 1 2 1
+.step param y 1 2 1
+.step param z 1 2 1
+.tran 0 1u
+.meas tran m find V(a) at=0.5u
+.end

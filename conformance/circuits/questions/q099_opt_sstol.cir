@@ -1,0 +1,6 @@
+* OQ-O2 single option probe: sstol
+.options sstol
+V1 a 0 1
+R1 a 0 1
+.op
+.end

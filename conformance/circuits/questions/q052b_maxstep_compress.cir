@@ -1,0 +1,5 @@
+* OQ-A6/O1 default compression: linear ramp, no plotwinsize option
+V1 a 0 PWL(0 0 10m 1)
+R1 a 0 1
+.tran 10m
+.end

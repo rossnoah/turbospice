@@ -1,0 +1,6 @@
+* OQ-O2 single option probe: topologycheck=0
+.options topologycheck=0
+V1 a 0 1
+R1 a 0 1
+.op
+.end

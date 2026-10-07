@@ -1,0 +1,27 @@
+* OQ-E9 caret in E value=, model card, .meas, laplace, .func; no_caret_warning
+.options numdgt=16 measdgt=15 no_caret_warning
+.func f(a) {a^2}
+E1 c 0 value={2^3}
+B2 d 0 V=f(3)
+V1 x 0 1
+R1 x y 1k
+D1 y 0 DD
+.model DD D(Is={1e-14*2^3})
+E3 l 0 x 0 Laplace=1/(1+s^2)
+B4 e 0 V=exp(50)
+B5 f 0 V=exp(230)
+B6 g 0 V=exp(240)
+B7 h 0 V=ln(1e-300)
+B8 i 0 V=exp(-300)
+.op
+.meas op rc find V(c)
+.meas op rd find V(d)
+.meas op ry find V(y)
+.meas op rl find V(l)
+.meas op rm param 2^3
+.meas op re find V(e)
+.meas op rf find V(f)
+.meas op rg find V(g)
+.meas op rh find V(h)
+.meas op ri find V(i)
+.end

@@ -1,0 +1,5 @@
+* OQ-A13 noise with current-source input: names
+I1 0 b 0 AC 1
+R1 b 0 1k
+.noise V(b) I1 dec 5 1 1k
+.end

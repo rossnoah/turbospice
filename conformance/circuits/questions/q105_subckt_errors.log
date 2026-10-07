@@ -1,0 +1,6 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_45031_28072/q105_subckt_errors.cir
+Start Time: Wed Oct  7 04:11:20 2026
+C:\work\job_45031_28072\q105_subckt_errors.cir(3): Number of nodes (2) does not match number of pins (1) of sub-circuit "sub".
+X1 a b sub
+   ^^^

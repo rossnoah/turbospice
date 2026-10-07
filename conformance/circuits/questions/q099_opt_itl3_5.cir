@@ -1,0 +1,6 @@
+* OQ-O2 single option probe: itl3=5
+.options itl3=5
+V1 a 0 1
+R1 a 0 1
+.op
+.end

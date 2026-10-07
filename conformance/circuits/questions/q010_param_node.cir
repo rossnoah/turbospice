@@ -1,0 +1,11 @@
+* OQ-L10 numeric param as node name
+.param n=3 m=2.5
+V1 3 0 1
+R1 {n} 0 1k
+V2 x 0 2
+R2 x {m} 1k
+R3 {m} 0 1k
+.op
+.meas op i1 find I(R1)
+.meas op v25 find V(2.5)
+.end

@@ -1,0 +1,7 @@
+* OQ-A12 .four output format
+V1 a 0 SINE(0 1 1k)
+V2 b a SINE(0 0.1 3k)
+R1 b 0 1
+.tran 0 3m 0 1u
+.four 1k 9 V(b)
+.end

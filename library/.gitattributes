@@ -1,0 +1,5 @@
+# LTspice files are kept byte-exact (CRLF, cp1252/UTF-16).
+*.asy -text
+*.asc -text
+*.plt -text
+*.net -text

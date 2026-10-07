@@ -1,0 +1,8 @@
+* OQ-A9 implicit Rpar of inductor in AC: |Z| at high freq of 1mH
+.options numdgt=16 measdgt=15
+I1 0 a AC 1
+L1 a 0 1m
+.ac dec 1 1 1e15
+.meas ac zhi find mag(V(a)) at=1e15
+.meas ac zmid find mag(V(a)) at=1e6
+.end
