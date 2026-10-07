@@ -1,0 +1,9 @@
+* LTRA RC
+V1 in 0 PULSE(0 1 1n 1n 1n 20n 60n)
+R5 in e 50
+O3 e 0 f 0 RC
+R6 f 0 1k
+.model RC LTRA(R=100 C=100p len=1)
+.tran 0 100n
+.options numdgt=16 plotwinsize=0
+.end

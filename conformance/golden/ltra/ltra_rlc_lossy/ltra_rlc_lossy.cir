@@ -1,0 +1,15 @@
+* Strongly lossy RLC LTRA line, mismatched ends, repeated pulses, capacitive load
+V1 in 0 PULSE(0 1 2n 0.5n 0.5n 30n 100n)
+R1 in a 20
+O1 a 0 b 0 LOSSY
+R2 b 0 500
+C2 b 0 5p
+V2 in2 0 SINE(0 1 20Meg)
+R3 in2 c 100
+O2 c 0 d 0 LOSSY2
+R4 d 0 10
+.model LOSSY LTRA(R=50 L=300n C=120p len=3)
+.model LOSSY2 LTRA(R=5 L=400n C=80p len=0.7)
+.tran 0 600n
+.options numdgt=16 plotwinsize=0
+.end

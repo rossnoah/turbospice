@@ -23,6 +23,7 @@ use crate::devices::diode::DiodeGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::jfet::JfetGroup;
 use crate::devices::laplace::LaplaceGroup;
+use crate::devices::ltra::LtraGroup;
 use crate::devices::mos1::Mos1Group;
 use crate::devices::nonlinear_lc::{NlCapGroup, NlIndGroup};
 use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
@@ -147,6 +148,7 @@ impl Engine {
         let mut nll = NlIndGroup::default();
         let mut chan = ChanGroup::default();
         let mut urc = UrcGroup::default();
+        let mut ltra = LtraGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
                 .as_ref()
@@ -383,6 +385,10 @@ impl Engine {
                     need(4)?;
                     tl.add(e)?
                 }
+                ElementKind::Ltra => {
+                    need(4)?;
+                    ltra.add(e, model_of(e), &p)?
+                }
                 ElementKind::Urc => {
                     need(3)?;
                     urc.add(e, model_of(e))?
@@ -489,6 +495,7 @@ impl Engine {
         push!(nll);
         push!(chan);
         push!(urc);
+        push!(ltra);
         push!(amm);
 
         // Phase A

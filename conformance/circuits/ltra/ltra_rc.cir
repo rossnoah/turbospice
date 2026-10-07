@@ -1,0 +1,11 @@
+* LTRA RC line (diffusive)
+* tspice: tier=known-diff reason="LTspice 26.1.1 diverges on every RC LTRA transient tried (values grow to 1e294, also with trytocompact=0); tspice settles to the DC divider 0.4878 V"
+V1 in 0 PULSE(0 1 1u 0.1u 0.1u 20u 60u)
+R5 in e 50
+O3 e 0 f 0 RC
+R6 f 0 1k
+C6 f 0 100p
+.model RC LTRA(R=1k C=1n len=1)
+.tran 0 100u
+.options numdgt=16 plotwinsize=0
+.end

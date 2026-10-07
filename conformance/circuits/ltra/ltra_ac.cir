@@ -1,0 +1,17 @@
+* LTRA lines in AC (RLC, RC, LC; LTspice reports a singular matrix for RG in AC) and their DC operating point
+V1 in 0 DC 1 AC 1
+R1 in a 50
+O1 a 0 b 0 RLC
+R2 b 0 75
+R3 in c 50
+O2 c 0 d 0 RC
+R4 d 0 1k
+R5 in e 50
+O3 e 0 f 0 LC
+R6 f 0 50
+.model RLC LTRA(R=10 L=250n C=100p len=1)
+.model RC LTRA(R=100 C=100p len=1)
+.model LC LTRA(L=250n C=100p len=2)
+.ac dec 50 100k 2G
+.options numdgt=16 plotwinsize=0
+.end

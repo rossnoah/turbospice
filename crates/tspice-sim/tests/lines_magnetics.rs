@@ -119,6 +119,50 @@ fn switch_lser_is_a_series_inductor() {
 }
 
 #[test]
+fn ltra_rlc_settles_to_series_resistance() {
+    // DC: an RLC line is its series resistance R*len
+    let ds = run("* ltra\n\
+        V1 in 0 PULSE(0 1 0 1n 1n 1 2)\n\
+        R1 in a 50\n\
+        O1 a 0 b 0 RLC\n\
+        R2 b 0 50\n\
+        .model RLC LTRA(R=10 L=250n C=100p len=2)\n\
+        .tran 0 2u\n\
+        .end\n")
+    .unwrap();
+    let vb = *col(&ds, "V(b)").last().unwrap();
+    assert!((vb - 50.0 / 120.0).abs() < 2e-3, "{vb}");
+}
+
+#[test]
+fn ltra_rejects_rlcg() {
+    let e = run("* ltra\n\
+        V1 a 0 1\n\
+        O1 a 0 b 0 X\n\
+        R2 b 0 50\n\
+        .model X LTRA(R=10 L=250n C=100p G=1m len=1)\n\
+        .tran 0 10n\n\
+        .end\n")
+    .unwrap_err();
+    assert!(e.to_string().contains("Nonzero G"), "{e}");
+}
+
+#[test]
+fn urc_expands_into_lumps() {
+    let ds = run("* urc\n\
+        V1 a 0 1\n\
+        U1 a b 0 M L=1m\n\
+        R2 b 0 10k\n\
+        .model M URC(Rperl=10Meg Cperl=1n)\n\
+        .op\n\
+        .end\n")
+    .unwrap();
+    // DC: the line is 10k in series
+    assert!((col(&ds, "V(b)")[0] - 0.5).abs() < 1e-9);
+    assert!(ds.variables.iter().any(|v| v.name == "I(U1#rlo4)"));
+}
+
+#[test]
 fn k_rejects_nonlinear_inductor() {
     let e = run("* k\n\
         V1 a 0 SINE(0 1 1k)\n\
