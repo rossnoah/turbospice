@@ -16,20 +16,11 @@ beforeAll(() => {
   registerCommands(symbolCommands(() => null, () => null));
 });
 
-/**
- * Commands registered before the description requirement (P0-10). Every one
- * of these must have a description now; commands added later by other
- * workstreams are listed as a warning until they write theirs, then this
- * test is flipped to fail for all.
- */
-const ENFORCED = new Set(Object.keys(DESCRIPTIONS));
-
 describe("command descriptions", () => {
   it("gives every registered command a one-sentence description", () => {
+    // Enforced for every command (P0-10): new commands must ship a description.
     const missing = allCommands().filter((c) => !describeCommand(c.id));
-    const enforced = missing.filter((c) => ENFORCED.has(c.id) || c.id.startsWith("file.") || c.id.startsWith("app.") || c.id.startsWith("help.") || c.id.startsWith("window."));
-    if (missing.length) console.warn(`commands without a description: ${missing.map((c) => c.id).join(", ")}`);
-    expect(enforced.map((c) => c.id)).toEqual([]);
+    expect(missing.map((c) => c.id)).toEqual([]);
   });
 
   it("writes descriptions as sentences in our own words", () => {
