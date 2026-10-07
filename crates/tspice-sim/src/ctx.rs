@@ -527,6 +527,9 @@ pub enum NoisePort {
     Current(usize, usize),
     /// Voltage generator in the equation row of a branch unknown (V^2/Hz).
     Branch(usize),
+    /// One current generator driving both a->b and c->d (fully correlated;
+    /// an A-device common-mode input current noise).
+    CurrentPair(usize, usize, usize, usize),
 }
 
 /// One noise generator: owning device (display name), port, density.

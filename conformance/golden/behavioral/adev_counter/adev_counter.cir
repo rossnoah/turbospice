@@ -1,0 +1,15 @@
+* A-device COUNTER (cycles=): two-phase outputs Phi1 (pin 7) and Phi2 (pin 6)
+* tspice: tier=tolerance nrms=0.05 edge_tol=5e-4 edge_level=mid signals=V(p1),V(p2),V(q1),V(q2),V(u1),V(u2) reason="logic edges compared by timing; LTspice switches one time point after the clock crossing"
+V1 clk 0 PULSE(0 1 0.25u 10n 10n 0.5u 1u)
+A1 clk 0 0 0 0 p2 p1 0 COUNTER cycles=3
+R1 p1 0 1k
+R2 p2 0 1k
+A2 clk 0 0 0 0 q2 q1 0 COUNTER cycles=5 Vhigh=5 Ref=0.5
+R3 q1 0 1k
+R4 q2 0 1k
+A3 clk 0 0 0 0 u2 u1 0 COUNTER cycles=4 Rout=10
+R5 u1 0 1k
+R6 u2 0 1k
+.tran 0 20u 0 2n
+.options numdgt=16 plotwinsize=0
+.end

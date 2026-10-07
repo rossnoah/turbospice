@@ -768,6 +768,9 @@ fn noise(
             let z = match s.port {
                 crate::ctx::NoisePort::Current(a, b) => (adj[b] - adj[a]).norm_sqr(),
                 crate::ctx::NoisePort::Branch(br) => adj[br].norm_sqr(),
+                crate::ctx::NoisePort::CurrentPair(a, b, c, d) => {
+                    (adj[b] - adj[a] + adj[d] - adj[c]).norm_sqr()
+                }
             };
             let p = z * s.psd;
             total += p;

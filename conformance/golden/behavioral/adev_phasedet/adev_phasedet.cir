@@ -1,0 +1,24 @@
+* A-device PHASEDET: phase/frequency detector charge pump, defaults, clamps, Rclamp
+* tspice: tier=tolerance nrms=0.03 edge_level=mid edge_tol=5e-4 edge_signals=V(q),V(t),V(q1),V(q2),V(q3),V(q4),V(pr) signals=V(q),V(t),V(r),V(q1),V(q2),V(q3),V(q4),V(pr) reason="charge-pump edges compared by timing (LTspice switches at the first time point past the threshold, tspice locates the crossing)"
+V1 a 0 PULSE(0 1 0 1n 1n 0.4u 1u)
+V2 b 0 PULSE(0 1 0.2u 1n 1n 0.4u 1u)
+V3 c 0 PULSE(0 1 0 1n 1n 0.4u 1.1u)
+A1 a b 0 0 0 0 q 0 PHASEDET Iout=1m Vhigh=10 Vlow=-10 Ref=0.5
+R1 q 0 1k
+A2 c b 0 0 0 0 r 0 PHASEDET Iout=1m Vhigh=2 Vlow=-1 Ref=0.5
+C2 r 0 1n
+A4 b a 0 0 0 0 t 0 PHASEDET Iout=1m
+R4 t 0 1k
+A5 a b 0 0 0 0 q1 0 PHASEDET
+R5 q1 0 1k
+A6 a b 0 0 0 0 q2 0 PHASEDET
+R6 q2 0 10Meg
+A7 a b 0 0 0 0 q3 0 PHASEDET Iout=1m Vhigh=2 Vlow=-1
+R7 q3 0 10k
+A8 b a 0 0 0 0 q4 0 PHASEDET Iout=1m Vhigh=2 Vlow=-1
+R8 q4 0 10k
+A9 a b 0 0 0 0 pr 0 PHASEDET Iout=1m Vhigh=2 Vlow=-1 Rclamp=1
+R9 pr 0 10k
+.tran 0 12u 0 2n
+.options numdgt=16 plotwinsize=0
+.end

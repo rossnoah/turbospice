@@ -6,29 +6,48 @@
 //!   input voltages are measured against it. An input pin tied to pin 8 is
 //!   absent.
 //! * Gates `BUF`, `AND`, `OR`, `XOR` (inputs pins 1..5), `SCHMITT` (input
-//!   pin 1, trips at Vt±Vh), `DFLOP` (D=1, CLK=3, PRE=4, CLR=5): pin 7 is
-//!   the true output (Q), pin 6 the complement. Outputs are Vhigh/Vlow
+//!   V(1)−V(2), i.e. the differential `DIFFSCHMITT` symbol; trips at Vt±Vh),
+//!   `DFLOP` (D=1, CLK=3, PRE=4, CLR=5), `SRFLOP` (S=1, R=2, levels): pin 7
+//!   is the true output (Q), pin 6 the complement. Outputs are Vhigh/Vlow
 //!   behind Rhigh/Rlow (default Rout = 1 Ohm); Td delays, Trise/Tfall slew,
 //!   Tau/Cout load the output.
+//! * `COUNTER` (`cycles=` required): counts rising CLK (pin 1) edges modulo
+//!   cycles; Phi1 (pin 7) is high for counts below ⌊cycles/2⌋, Phi2 (pin 6)
+//!   for the next ⌊cycles/2⌋ counts (oracle: cycles=3 gives Phi1, Phi2,
+//!   neither). Td has no effect.
+//! * `PHASEDET` (phase/frequency detector, inputs a=1, b=2, threshold Ref,
+//!   default 0.5): a rising a sets UP, a rising b sets DN, both reset at
+//!   once; the output (pin 7) sources Iout·(UP−DN) (default 100 µA) behind
+//!   an internal 1e10 Ohm, clamped at Vhigh/Vlow through Rclamp (default
+//!   10 Ohm; no clamp unless given).
 //! * `SAMPLEHOLD`: input V(1,2); a rising edge on pin 3 samples, pin 4 high
 //!   tracks; output on pin 7.
 //! * `VARISTOR`: the pin 7–8 voltage is clamped at ±V(1,2) through Rclamp.
 //! * `MODULATOR`: frequency space + (mark−space)·V(1); pin 7 = sin, pin 6 =
 //!   cos of the phase, amplitude V(2) (1 when unused).
-//! * `OTA`: I(7→8) = Iout·tanh(G·m·(V(1,2)−ref)/Iout) (or linear), with
-//!   m = V(3,4) when pin 3 or 4 is used, clamps at Vhigh/Vlow (relative to
-//!   pin 8) through Rclamp, optional Rout/Cout; `asym` uses Isink for the
-//!   sinking side.
+//! * `OTA`: current into pin 7 = Isrc·tanh(w/Isrc) with w = G·m·(V(2,1)+ref)
+//!   (or linear), m = V(3,4) when pin 3 or 4 is used. `Isource`/`Isrc` are
+//!   aliases of `Iout`; with `Isink` the curve is mid + half·tanh(w/half)
+//!   (mid/half of Isource and Isink), with `asym` each side saturates at
+//!   its own limit. Clamps at Vhigh/Vlow (relative to pin 8) through Rclamp,
+//!   switched in over `epsilon` with a quadratic; optional Rout/Cout.
+//!   Noise: `en` (V/√Hz, input voltage), `in` (A/√Hz, between the inputs),
+//!   `incm` (A/√Hz, one source into both inputs), each with a 1/f corner
+//!   (`enk`, `ink`, `incmk`: density² · (1 + corner/f)); the densities may
+//!   be expressions of `freq`.
 
 use num_complex::Complex64;
+use tspice_expr::Expr;
 use tspice_netlist::circuit::Element;
 use tspice_wave::dataset::VarKind;
 
 use super::{DeviceGroup, has_flag, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, LoadCtx, MatrixAlloc, OutVar, States, TruncCtx, UnknownAlloc, dev_display,
+    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, States, TruncCtx,
+    UnknownAlloc, dev_display,
 };
+use crate::expr::{CompiledExpr, DepRef, EvalEnv};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Kind {
@@ -38,6 +57,9 @@ enum Kind {
     Xor,
     Schmitt,
     Dflop,
+    Srflop,
+    Counter,
+    PhaseDet,
     SampleHold,
     Varistor,
     Modulator,
@@ -45,20 +67,96 @@ enum Kind {
 }
 
 impl Kind {
+    /// Logic devices with Vhigh/Vlow outputs.
     fn digital(self) -> bool {
         matches!(
             self,
-            Kind::Buf | Kind::And | Kind::Or | Kind::Xor | Kind::Schmitt | Kind::Dflop
+            Kind::Buf
+                | Kind::And
+                | Kind::Or
+                | Kind::Xor
+                | Kind::Schmitt
+                | Kind::Dflop
+                | Kind::Srflop
+                | Kind::Counter
         )
+    }
+    /// Devices with an event-driven internal state.
+    fn stateful(self) -> bool {
+        self.digital() || self == Kind::PhaseDet
     }
 }
 
 // state slots
-const S_L: usize = 0; // logic decision (digital) / held value (S/H) / phase (mod)
-const S_A: usize = 1; // clk(3) value (DFLOP, S/H) / fm value (mod)
+const S_L: usize = 0; // logic decision (digital) / held value (S/H) / phase (mod) / UP
+const S_A: usize = 1; // clock input value (DFLOP, S/H, COUNTER, PHASEDET a) / fm value (mod)
+const S_C: usize = 2; // COUNTER count / PHASEDET DN
 const S_Q6: usize = 3; // Cout charge pin 6 (+1 current)
 const S_Q7: usize = 5; // Cout charge pin 7 (+1 current)
-const NST: usize = 7;
+const S_B: usize = 7; // PHASEDET b input value
+const NST: usize = 8;
+
+/// Noise density of an OTA: constant or expression of `freq` (and nodes).
+#[derive(Debug, Clone)]
+enum Dens {
+    None,
+    Const(f64),
+    Expr(Expr, Option<CompiledExpr>, Vec<usize>),
+}
+
+impl Dens {
+    fn from(e: &Element, key: &str) -> Dens {
+        if let Some(x) = e.exprs.get(key) {
+            Dens::Expr(x.clone(), None, Vec::new())
+        } else if let Some(v) = param(e, &[key]) {
+            Dens::Const(v)
+        } else {
+            Dens::None
+        }
+    }
+    fn given(&self) -> bool {
+        !matches!(self, Dens::None)
+    }
+    fn compile(&mut self, m: &MatrixAlloc, name: &str) -> Result<(), SimError> {
+        if let Dens::Expr(src, c, deps) = self {
+            let mut err = None;
+            let compiled = CompiledExpr::compile(src, &mut |r| match r {
+                DepRef::Ident(n) if n.eq_ignore_ascii_case("freq") => Some(0),
+                DepRef::Node(n) => match m.node_of(n) {
+                    Some(u) => {
+                        deps.push(u);
+                        Some(deps.len() as u32)
+                    }
+                    None => {
+                        err = Some(format!("unknown node {n}"));
+                        None
+                    }
+                },
+                _ => None,
+            })
+            .map_err(|e| SimError::Setup(format!("{name}: {e}")))?;
+            if let Some(e) = err {
+                return Err(SimError::Setup(format!("{name}: {e}")));
+            }
+            *c = Some(compiled);
+        }
+        Ok(())
+    }
+    /// Density at `freq` with the operating point `x`.
+    fn at(&self, freq: f64, x: &[f64]) -> f64 {
+        match self {
+            Dens::None => 0.0,
+            Dens::Const(v) => *v,
+            Dens::Expr(_, Some(c), deps) => {
+                let mut d = Vec::with_capacity(deps.len() + 1);
+                d.push(freq);
+                d.extend(deps.iter().map(|&u| x[u]));
+                c.eval_value(&d, &EvalEnv::default())
+            }
+            Dens::Expr(_, None, _) => 0.0,
+        }
+    }
+}
 
 #[derive(Debug, Clone)]
 struct ADev {
@@ -78,15 +176,25 @@ struct ADev {
     cout: f64,
     vt: f64,
     vh: f64,
-    // OTA / varistor
+    cycles: u64,
+    // OTA / varistor / phase detector
     g: f64,
     iout: f64,
     isink: f64,
     rclamp: f64,
+    epsilon: f64,
+    /// Clamp levels given (PHASEDET has no clamp by default).
+    clamp: bool,
     oref: f64,
     rout: f64,
     linear: bool,
     asym: bool,
+    en: Dens,
+    enk: f64,
+    inn: Dens,
+    ink: f64,
+    incm: Dens,
+    incmk: f64,
     // modulator
     mark: f64,
     space: f64,
@@ -96,10 +204,10 @@ struct ADev {
     h7: [usize; 4],
     /// handles (row pin p, col node k) for p in {6,7} and k in 1..=4 plus com
     hdep: [[[usize; 2]; 5]; 2],
-    /// timed output transitions: (start, from, to, duration) of pin 7
-    tr: Option<(f64, f64, f64, f64)>,
-    /// pending logic change detected at accept (time of crossing)
-    last_l: f64,
+    /// timed output transitions of pins 7 and 6: (start, from, to, duration)
+    tr: [Option<(f64, f64, f64, f64)>; 2],
+    /// logic of pins 7 and 6 at the last transition (NaN before the first)
+    last_l: [f64; 2],
     /// output currents of pins 6 and 7 at the last load (into the device)
     i6: f64,
     i7: f64,
@@ -124,8 +232,12 @@ impl ADevGroup {
             "and" => Kind::And,
             "or" => Kind::Or,
             "xor" => Kind::Xor,
-            "schmitt" | "schmtbuf" | "schmtinv" => Kind::Schmitt,
+            "schmitt" | "schmtbuf" | "schmtinv" | "diffschmitt" | "diffschmtbuf"
+            | "diffschmtinv" => Kind::Schmitt,
             "dflop" => Kind::Dflop,
+            "srflop" => Kind::Srflop,
+            "counter" => Kind::Counter,
+            "phasedet" => Kind::PhaseDet,
             "samplehold" => Kind::SampleHold,
             "varistor" => Kind::Varistor,
             "modulator" | "modulate" => Kind::Modulator,
@@ -151,19 +263,44 @@ impl ADevGroup {
         }
         let p = |k: &str| param(e, &[k]);
         let ota = kind == Kind::Ota;
-        let vhigh = p("vhigh").unwrap_or(if ota { 2.0 } else { 1.0 });
-        let vlow = p("vlow").unwrap_or(0.0);
+        let pd = kind == Kind::PhaseDet;
+        let cycles = if kind == Kind::Counter {
+            match p("cycles") {
+                Some(c) if c >= 1.0 => c.round() as u64,
+                _ => {
+                    return Err(SimError::Setup(format!(
+                        "{}: Missing value of cycles.",
+                        e.name
+                    )));
+                }
+            }
+        } else {
+            0
+        };
+        let (vh_def, vl_def) = if ota {
+            (2.0, 0.0)
+        } else if pd {
+            (f64::INFINITY, f64::NEG_INFINITY)
+        } else {
+            (1.0, 0.0)
+        };
+        let vhigh = p("vhigh").unwrap_or(vh_def);
+        let vlow = p("vlow").unwrap_or(vl_def);
         let rout = p("rout");
         let rdig = rout.unwrap_or(1.0);
         let trise = p("trise").unwrap_or(0.0);
         let tau = p("tau").unwrap_or(0.0);
         let cout = p("cout").unwrap_or(0.0)
-            + if tau > 0.0 && !ota {
+            + if tau > 0.0 && !ota && !pd {
                 tau / rdig.max(1e-9)
             } else {
                 0.0
             };
-        let iout = p("iout").unwrap_or(10e-6);
+        let iout = p("iout")
+            .or_else(|| p("isource"))
+            .or_else(|| p("isrc"))
+            .unwrap_or(if pd { 100e-6 } else { 10e-6 });
+        let vref_def = if pd { 0.5 } else { 0.5 * (vhigh + vlow) };
         self.devs.push(ADev {
             name: e.name.clone(),
             kind,
@@ -171,31 +308,44 @@ impl ADevGroup {
             used,
             vhigh,
             vlow,
-            vref: p("ref").unwrap_or(0.5 * (vhigh + vlow)),
+            vref: p("ref").unwrap_or(vref_def),
             rhigh: p("rhigh").unwrap_or(rdig).max(1e-9),
             rlow: p("rlow").unwrap_or(rdig).max(1e-9),
-            td: p("td").unwrap_or(0.0).max(0.0),
+            td: if kind == Kind::Counter {
+                0.0
+            } else {
+                p("td").unwrap_or(0.0).max(0.0)
+            },
             trise,
             tfall: p("tfall").unwrap_or(trise),
             cout,
             vt: p("vt").unwrap_or(0.5 * (vhigh + vlow)),
             vh: p("vh").unwrap_or(0.0).abs(),
+            cycles,
             g: p("g").unwrap_or(1.0),
             iout,
             isink: p("isink").unwrap_or(-iout),
-            rclamp: p("rclamp").unwrap_or(1.0).max(1e-9),
+            rclamp: p("rclamp").unwrap_or(if pd { 10.0 } else { 1.0 }).max(1e-9),
+            epsilon: p("epsilon").unwrap_or(0.0).abs(),
+            clamp: !pd || p("vhigh").is_some() || p("vlow").is_some(),
             oref: p("ref").unwrap_or(0.0),
-            rout: rout.unwrap_or(f64::INFINITY),
+            rout: rout.unwrap_or(if pd { 1e10 } else { f64::INFINITY }),
             linear: has_flag(e, "linear"),
             asym: has_flag(e, "asym"),
+            en: Dens::from(e, "en"),
+            enk: p("enk").unwrap_or(0.0),
+            inn: Dens::from(e, "in"),
+            ink: p("ink").unwrap_or(0.0),
+            incm: Dens::from(e, "incm"),
+            incmk: p("incmk").unwrap_or(0.0),
             mark: p("mark").unwrap_or(1e3),
             space: p("space").unwrap_or(0.0),
             st: 0,
             h6: [0; 4],
             h7: [0; 4],
             hdep: [[[0; 2]; 5]; 2],
-            tr: None,
-            last_l: f64::NAN,
+            tr: [None, None],
+            last_l: [f64::NAN; 2],
             i6: 0.0,
             i7: 0.0,
             g6: 0.0,
@@ -214,13 +364,39 @@ impl ADev {
     fn v(&self, x: &[f64], k: usize) -> f64 {
         x[self.n[k]] - x[self.com()]
     }
+    /// Logic input `k` as seen by the device (the Schmitt input is V(1,2)).
+    fn input(&self, x: &[f64], k: usize) -> f64 {
+        if self.kind == Kind::Schmitt && k == 0 {
+            let a = if self.used[0] { self.v(x, 0) } else { 0.0 };
+            let b = if self.used[1] { self.v(x, 1) } else { 0.0 };
+            a - b
+        } else {
+            self.v(x, k)
+        }
+    }
     fn timed(&self) -> bool {
         self.td > 0.0 || self.trise > 0.0 || self.tfall > 0.0
     }
-    /// Logic decision at `x` given the previous accepted state.
-    fn decide(&self, x: &[f64], s1: &[f64]) -> f64 {
-        let hi = |k: usize| self.used[k] && self.v(x, k) > self.vref;
+    fn half(&self) -> u64 {
+        self.cycles / 2
+    }
+    /// Logic of pins 7 and 6 for the state values (S_L, S_C).
+    fn pins_logic(&self, l: f64, c: f64) -> [bool; 2] {
+        match self.kind {
+            Kind::Counter => {
+                let n = c.round() as u64;
+                let h = self.half();
+                [n < h, n >= h && n < 2 * h]
+            }
+            _ => [l > 0.5, l <= 0.5],
+        }
+    }
+    /// New internal state (S_L, S_C) at `x` given the previous accepted state.
+    fn decide(&self, x: &[f64], s1: &[f64], tran: bool) -> (f64, f64) {
+        // oracle: an input exactly at the threshold is high
+        let hi = |k: usize| self.used[k] && self.v(x, k) >= self.vref;
         let prev = s1[self.st + S_L] > 0.5;
+        let b2f = |b: bool| if b { 1.0 } else { 0.0 };
         let l = match self.kind {
             Kind::Buf => hi(0),
             Kind::And => {
@@ -230,8 +406,8 @@ impl ADev {
             Kind::Or => (0..5).any(hi),
             Kind::Xor => (0..5).filter(|&k| hi(k)).count() == 1,
             Kind::Schmitt => {
-                let v = if self.used[0] { self.v(x, 0) } else { 0.0 };
-                if v > self.vt + self.vh {
+                let v = self.input(x, 0);
+                if v >= self.vt + self.vh {
                     true
                 } else if v < self.vt - self.vh {
                     false
@@ -240,7 +416,7 @@ impl ADev {
                 }
             }
             Kind::Dflop => {
-                let clk_prev = s1[self.st + S_A] > self.vref;
+                let clk_prev = s1[self.st + S_A] >= self.vref;
                 let clk = hi(2);
                 let mut q = if clk && !clk_prev { hi(0) } else { prev };
                 if hi(3) {
@@ -251,18 +427,59 @@ impl ADev {
                 }
                 q
             }
+            Kind::Srflop => {
+                let mut q = prev;
+                if hi(0) {
+                    q = true;
+                }
+                if hi(1) {
+                    q = false;
+                }
+                q
+            }
+            Kind::Counter => {
+                let mut c = s1[self.st + S_C].round() as u64;
+                if tran && hi(0) && s1[self.st + S_A] < self.vref {
+                    c = (c + 1) % self.cycles.max(1);
+                }
+                return (0.0, c as f64);
+            }
+            Kind::PhaseDet => {
+                if !tran {
+                    return (0.0, 0.0);
+                }
+                let mut up = prev;
+                let mut dn = s1[self.st + S_C] > 0.5;
+                if hi(0) && s1[self.st + S_A] < self.vref {
+                    up = true;
+                }
+                if hi(1) && s1[self.st + S_B] < self.vref {
+                    dn = true;
+                }
+                if up && dn {
+                    up = false;
+                    dn = false;
+                }
+                return (b2f(up), b2f(dn));
+            }
             _ => false,
         };
-        if l { 1.0 } else { 0.0 }
+        (b2f(l), 0.0)
     }
-    /// Internal output level of pin 7 at time `t` (pin 6 is the complement).
-    fn level7(&self, l: f64, t: f64, tran: bool) -> f64 {
-        let lv = |l: f64| if l > 0.5 { self.vhigh } else { self.vlow };
+    /// Output level of pin 7 (`pin` 0) or pin 6 (`pin` 1) at time `t`.
+    fn level(&self, pin: usize, logic: bool, t: f64, tran: bool) -> f64 {
+        let lv = |l: bool| if l { self.vhigh } else { self.vlow };
         if !(tran && self.timed()) {
-            return lv(l);
+            return lv(logic);
         }
-        match self.tr {
-            None => lv(self.last_l),
+        match self.tr[pin] {
+            None => {
+                if self.last_l[pin].is_nan() {
+                    lv(logic)
+                } else {
+                    lv(self.last_l[pin] > 0.5)
+                }
+            }
             Some((start, from, to, dur)) => {
                 if t <= start {
                     from
@@ -281,24 +498,63 @@ impl ADev {
             self.rlow
         }
     }
+    /// Clamp current into the output pin (from the device) and its
+    /// conductance at the output voltage `vo` (relative to pin 8).
+    fn clamp(&self, vo: f64) -> (f64, f64) {
+        if !self.clamp {
+            return (0.0, 0.0);
+        }
+        let gc = 1.0 / self.rclamp;
+        let e = self.epsilon;
+        let side = |d: f64| -> (f64, f64) {
+            // d = distance beyond the limit (>0): returns (current, conductance)
+            if e > 0.0 && d < e {
+                (gc * d * d / (2.0 * e), gc * d / e)
+            } else if e > 0.0 {
+                (gc * (d - 0.5 * e), gc)
+            } else {
+                (gc * d, gc)
+            }
+        };
+        // at exactly the limit the clamp conductance is already in (oracle:
+        // an OTA resting at Vlow=0 has the 1/Rclamp output conductance)
+        if vo >= self.vhigh {
+            let (i, g) = side(vo - self.vhigh);
+            (-i, g)
+        } else if vo <= self.vlow {
+            let (i, g) = side(self.vlow - vo);
+            (i, g)
+        } else {
+            (0.0, 0.0)
+        }
+    }
 }
 
-/// OTA current I(7→8) and its derivatives wrt (vin, mult).
+/// OTA current into pin 7 and its derivatives wrt (vin = V(1,2), mult).
 fn ota_i(d: &ADev, vin: f64, m: f64) -> (f64, f64, f64) {
-    let u = d.g * m * (vin - d.oref);
+    // w: drive towards positive output current (V(2) above V(1))
+    let w = -d.g * m * (vin - d.oref);
+    let dw_dvin = -d.g * m;
+    let dw_dm = -d.g * (vin - d.oref);
     if d.linear {
-        return (u, d.g * m, d.g * (vin - d.oref));
+        return (w, dw_dvin, dw_dm);
     }
-    let lim = if d.asym && u > 0.0 {
-        d.isink.abs()
+    let (isrc, isnk) = (d.iout.abs().max(1e-30), d.isink);
+    let (i, di_dw) = if d.asym {
+        let lim = if w >= 0.0 {
+            isrc
+        } else {
+            isnk.abs().max(1e-30)
+        };
+        let t = (w / lim).tanh();
+        (lim * t, 1.0 - t * t)
     } else {
-        d.iout.abs()
-    }
-    .max(1e-30);
-    let t = (u / lim).tanh();
-    let i = lim * t;
-    let di_du = 1.0 - t * t;
-    (i, di_du * d.g * m, di_du * d.g * (vin - d.oref))
+        let mid = 0.5 * (isrc + isnk);
+        let half = (0.5 * (isrc - isnk)).abs().max(1e-30);
+        let t = (w / half).tanh();
+        (mid + half * t, 1.0 - t * t)
+    };
+    (i, di_dw * dw_dvin, di_dw * dw_dm)
 }
 
 impl DeviceGroup for ADevGroup {
@@ -325,6 +581,10 @@ impl DeviceGroup for ADevGroup {
                 }
                 d.hdep[pi][4] = [m.entry(p, com), m.entry(com, com)];
             }
+            let name = d.name.clone();
+            d.en.compile(m, &name)?;
+            d.inn.compile(m, &name)?;
+            d.incm.compile(m, &name)?;
         }
         Ok(())
     }
@@ -344,23 +604,56 @@ impl DeviceGroup for ADevGroup {
             let mut iext7 = 0.0;
             match d.kind {
                 k if k.digital() => {
-                    let l = d.decide(x, &c.st.s[1]);
+                    let (l, cnt) = d.decide(x, &c.st.s[1], tran);
                     c.st.s[0][st + S_L] = l;
-                    c.st.s[0][st + S_A] = d.v(x, 2);
+                    c.st.s[0][st + S_C] = cnt;
+                    c.st.s[0][st + S_A] = match d.kind {
+                        Kind::Counter => d.v(x, 0),
+                        _ => d.v(x, 2),
+                    };
+                    let lg = d.pins_logic(l, cnt);
                     if !tran {
-                        d.last_l = l;
+                        d.last_l = [b2f(lg[0]), b2f(lg[1])];
                     }
-                    v7 = d.level7(l, c.time, tran);
-                    v6 = d.vhigh + d.vlow - v7;
+                    v7 = d.level(0, lg[0], c.time, tran);
+                    v6 = if d.kind == Kind::Counter {
+                        d.level(1, lg[1], c.time, tran)
+                    } else {
+                        d.vhigh + d.vlow - v7
+                    };
                     g7 = 1.0 / d.r_of(v7);
                     g6 = 1.0 / d.r_of(v6);
                 }
+                Kind::PhaseDet => {
+                    let (up, dn) = d.decide(x, &c.st.s[1], tran);
+                    c.st.s[0][st + S_L] = up;
+                    c.st.s[0][st + S_C] = dn;
+                    c.st.s[0][st + S_A] = d.v(x, 0);
+                    c.st.s[0][st + S_B] = d.v(x, 1);
+                    let vo = d.v(x, 6);
+                    let (il, gl) = d.clamp(vo);
+                    let gr = if d.rout.is_finite() && d.rout > 0.0 {
+                        1.0 / d.rout
+                    } else {
+                        0.0
+                    };
+                    g7 = gl + gr;
+                    let itot = d.iout * (up - dn) + il - gr * vo;
+                    // Norton: current into pin 7 = g7*(v7 - vo) = itot at vo
+                    v7 = if g7 > 0.0 { vo + itot / g7 } else { 0.0 };
+                    if g7 == 0.0 {
+                        iext7 = itot;
+                    }
+                    // oracle: at the operating point a used pin 6 sources Iout
+                    if !tran && d.n[5] != com {
+                        c.stamp_i(com, d.n[5], d.iout);
+                    }
+                }
                 Kind::SampleHold => {
-                    let vin = d.v(x, 0) - if d.used[1] { 0.0 } else { 0.0 };
                     let vin = if d.used[1] {
                         d.v(x, 0) - d.v(x, 1)
                     } else {
-                        vin
+                        d.v(x, 0)
                     };
                     let clk = d.used[2] && d.v(x, 2) > 0.5;
                     let clk_prev = c.st.s[1][st + S_A] > 0.5;
@@ -438,27 +731,17 @@ impl DeviceGroup for ADevGroup {
                         1.0
                     };
                     let (i, di_dvin, di_dm) = ota_i(d, vin, mm);
-                    // I flows 7 -> 8 through the device: into pin 7 = -i
-                    iext7 = -i;
-                    d.dep7[0] = -di_dvin;
-                    d.dep7[1] = di_dvin;
+                    iext7 = i;
+                    d.dep7[0] = di_dvin;
+                    d.dep7[1] = -di_dvin;
                     if mult_used {
-                        d.dep7[2] = -di_dm;
-                        d.dep7[3] = di_dm;
+                        d.dep7[2] = di_dm;
+                        d.dep7[3] = -di_dm;
                     }
                     d.dep7[4] = -(d.dep7[0] + d.dep7[1] + d.dep7[2] + d.dep7[3]);
                     // clamps and Rout act on V(7,8)
                     let vo = d.v(x, 6);
-                    let gc = 1.0 / d.rclamp;
-                    let mut gl = 0.0;
-                    let mut il = 0.0; // current into pin 7 from the clamp
-                    if vo > d.vhigh {
-                        gl += gc;
-                        il -= gc * (vo - d.vhigh);
-                    } else if vo < d.vlow {
-                        gl += gc;
-                        il -= gc * (vo - d.vlow);
-                    }
+                    let (mut il, mut gl) = d.clamp(vo);
                     if d.rout.is_finite() && d.rout > 0.0 {
                         gl += 1.0 / d.rout;
                         il -= vo / d.rout;
@@ -475,34 +758,29 @@ impl DeviceGroup for ADevGroup {
                 }
                 _ => {}
             }
-            // stamp the dependent source part for pin 7 (OTA/S&H)
+            // stamp the dependent source part for pin 7 (OTA/S&H/PHASEDET)
             let dep_i0 =
                 iext7 - (0..4).map(|k| d.dep7[k] * x[d.n[k]]).sum::<f64>() - d.dep7[4] * x[com];
-            if d.kind == Kind::Ota || d.kind == Kind::SampleHold {
-                if p7 != com {
-                    for k in 0..5 {
-                        if d.dep7[k] != 0.0 {
-                            // current into node p7 = dep7[k]*V(k): matrix gets -dep
-                            c.add(d.hdep[1][k][0], -d.dep7[k]);
-                            c.add(d.hdep[1][k][1], d.dep7[k]);
-                        }
+            if matches!(d.kind, Kind::Ota | Kind::SampleHold | Kind::PhaseDet) && p7 != com {
+                for k in 0..5 {
+                    if d.dep7[k] != 0.0 {
+                        // current into node p7 = dep7[k]*V(k): matrix gets -dep
+                        c.add(d.hdep[1][k][0], -d.dep7[k]);
+                        c.add(d.hdep[1][k][1], d.dep7[k]);
                     }
-                    c.stamp_i(com, p7, dep_i0);
                 }
+                c.stamp_i(com, p7, dep_i0);
             }
             // Norton output stages: current into pin = g*(vint - vpin)
-            let i_follow = |v: f64, g: f64| g * v;
             if p7 != com && g7 > 0.0 {
-                if d.kind == Kind::SampleHold && d.dep7.iter().any(|v| *v != 0.0) {
-                    c.stamp_g(&d.h7, g7);
-                } else {
-                    c.stamp_g(&d.h7, g7);
-                    c.stamp_i(com, p7, i_follow(v7, g7));
+                c.stamp_g(&d.h7, g7);
+                if !(d.kind == Kind::SampleHold && d.dep7.iter().any(|v| *v != 0.0)) {
+                    c.stamp_i(com, p7, g7 * v7);
                 }
             }
             if p6 != com && g6 > 0.0 && d.kind != Kind::SampleHold {
                 c.stamp_g(&d.h6, g6);
-                c.stamp_i(com, p6, i_follow(v6, g6));
+                c.stamp_i(com, p6, g6 * v6);
             }
             d.g6 = g6;
             d.g7 = g7;
@@ -527,7 +805,7 @@ impl DeviceGroup for ADevGroup {
             let vp7 = x[p7] - x[com];
             let vp6 = x[p6] - x[com];
             d.i7 = if p7 != com {
-                -(iext7 + g7 * (v7 - vp7) + (0..5).map(|k| 0.0 * d.dep7[k]).sum::<f64>())
+                -(iext7 + g7 * (v7 - vp7))
             } else {
                 0.0
             };
@@ -538,6 +816,8 @@ impl DeviceGroup for ADevGroup {
                 -(g6 * (v6 - vp6))
             } else if d.kind == Kind::Ota && p6 != com {
                 d.iout.abs()
+            } else if d.kind == Kind::PhaseDet && p6 != com && !tran {
+                -d.iout
             } else {
                 0.0
             };
@@ -553,28 +833,42 @@ impl DeviceGroup for ADevGroup {
     }
     fn accept(&mut self, _x: &[f64], st: &States, time: f64) {
         for d in &mut self.devs {
-            if !d.kind.digital() {
+            if !d.kind.stateful() {
                 continue;
             }
-            let (l_now, l_prev) = (st.s[1][d.st + S_L], st.s[2][d.st + S_L]);
-            if d.last_l.is_nan() {
-                d.last_l = l_prev;
-            }
-            if (l_now > 0.5) != (l_prev > 0.5) {
-                if !d.timed() {
+            let s = d.st;
+            if d.kind == Kind::PhaseDet {
+                let now = (st.s[1][s + S_L], st.s[1][s + S_C]);
+                let before = (st.s[2][s + S_L], st.s[2][s + S_C]);
+                if now != before {
                     self.event = true;
                 }
-                if d.timed() {
-                    let lv = |l: f64| if l > 0.5 { d.vhigh } else { d.vlow };
-                    let from = d.level7(l_prev, time, true);
-                    let to = lv(l_now);
+                continue;
+            }
+            let now = d.pins_logic(st.s[1][s + S_L], st.s[1][s + S_C]);
+            let before = d.pins_logic(st.s[2][s + S_L], st.s[2][s + S_C]);
+            // pins with their own transition tracker: 7, and 6 for COUNTER
+            let npins = if d.kind == Kind::Counter { 2 } else { 1 };
+            for pin in 0..npins {
+                if d.last_l[pin].is_nan() {
+                    d.last_l[pin] = b2f(before[pin]);
+                }
+                if now[pin] == before[pin] {
+                    continue;
+                }
+                if !d.timed() {
+                    self.event = true;
+                } else {
+                    let lv = |l: bool| if l { d.vhigh } else { d.vlow };
+                    let from = d.level(pin, before[pin], time, true);
+                    let to = lv(now[pin]);
                     let dur = if to > from { d.trise } else { d.tfall };
                     // ramp over the full swing: scale by the remaining part
                     let swing = (d.vhigh - d.vlow).abs().max(1e-30);
                     let dur = dur * ((to - from).abs() / swing);
-                    d.tr = Some((time + d.td, from, to, dur));
+                    d.tr[pin] = Some((time + d.td, from, to, dur));
                 }
-                d.last_l = l_now;
+                d.last_l[pin] = b2f(now[pin]);
             }
         }
     }
@@ -584,8 +878,8 @@ impl DeviceGroup for ADevGroup {
     fn next_breakpoint(&self, t: f64) -> f64 {
         let mut b = f64::INFINITY;
         for d in &self.devs {
-            if let Some((start, _, _, dur)) = d.tr {
-                for x in [start, start + dur] {
+            for (start, _, _, dur) in d.tr.iter().flatten() {
+                for x in [*start, start + dur] {
                     if x > t * (1.0 + 1e-12) + 1e-21 {
                         b = b.min(x);
                     }
@@ -613,18 +907,27 @@ impl DeviceGroup for ADevGroup {
                 lte(S_Q6);
                 lte(S_Q7);
             }
-            if !d.kind.digital() {
+            if !d.kind.stateful() {
                 continue;
             }
-            let (l0, l1) = (c.st.s[0][d.st + S_L], c.st.s[1][d.st + S_L]);
-            if (l0 > 0.5) == (l1 > 0.5) {
+            let s0 = &c.st.s[0];
+            let s1 = &c.st.s[1];
+            let changed = (s0[d.st + S_L] > 0.5) != (s1[d.st + S_L] > 0.5)
+                || (matches!(d.kind, Kind::Counter | Kind::PhaseDet)
+                    && s0[d.st + S_C] != s1[d.st + S_C]);
+            if !changed {
                 continue;
             }
             c.event.set(true);
             // earliest crossing among the watched inputs
             let thr: Vec<(usize, f64)> = match d.kind {
-                Kind::Schmitt => vec![(0, if l0 > 0.5 { d.vt + d.vh } else { d.vt - d.vh })],
+                Kind::Schmitt => {
+                    let l0 = s0[d.st + S_L];
+                    vec![(0, if l0 > 0.5 { d.vt + d.vh } else { d.vt - d.vh })]
+                }
                 Kind::Dflop => vec![(2, d.vref), (3, d.vref), (4, d.vref)],
+                Kind::Srflop | Kind::PhaseDet => vec![(0, d.vref), (1, d.vref)],
+                Kind::Counter => vec![(0, d.vref)],
                 _ => (0..5).map(|k| (k, d.vref)).collect(),
             };
             let mut frac = 1.0f64;
@@ -632,7 +935,7 @@ impl DeviceGroup for ADevGroup {
                 if !d.used[k] {
                     continue;
                 }
-                let (a, b) = (d.v(xp, k) - th, d.v(x, k) - th);
+                let (a, b) = (d.input(xp, k) - th, d.input(x, k) - th);
                 if (a <= 0.0) != (b <= 0.0) && b != a {
                     frac = frac.min((a / (a - b)).clamp(0.0, 1.0));
                 }
@@ -674,6 +977,41 @@ impl DeviceGroup for ADevGroup {
             }
         }
     }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        for d in &self.devs {
+            if d.kind != Kind::Ota || !(d.en.given() || d.inn.given() || d.incm.given()) {
+                continue;
+            }
+            let f = c.freq;
+            let corner = |k: f64| {
+                if k > 0.0 && f > 0.0 { 1.0 + k / f } else { 1.0 }
+            };
+            let com = d.com();
+            // input voltage noise: an output current gm*en
+            let en = d.en.at(f, c.x);
+            let gm = d.dep7[0];
+            out.push(NoiseSrc {
+                dev: d.name.clone(),
+                part: "en",
+                port: NoisePort::Current(com, d.n[6]),
+                psd: gm * gm * en * en * corner(d.enk),
+            });
+            let inn = d.inn.at(f, c.x);
+            out.push(NoiseSrc {
+                dev: d.name.clone(),
+                part: "in",
+                port: NoisePort::Current(d.n[0], d.n[1]),
+                psd: inn * inn * corner(d.ink),
+            });
+            let icm = d.incm.at(f, c.x);
+            out.push(NoiseSrc {
+                dev: d.name.clone(),
+                part: "icm",
+                port: NoisePort::CurrentPair(com, d.n[0], com, d.n[1]),
+                psd: icm * icm * corner(d.incmk),
+            });
+        }
+    }
     fn outputs(&self, out: &mut Vec<OutVar>) {
         for d in &self.devs {
             for p in [1, 2, 6, 7, 8] {
@@ -710,5 +1048,74 @@ impl DeviceGroup for ADevGroup {
             let z = Complex64::new(0.0, 0.0);
             out.extend([z, z, i6, i7, -(i6 + i7)]);
         }
+    }
+}
+
+fn b2f(b: bool) -> f64 {
+    if b { 1.0 } else { 0.0 }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dev(params: &[(&str, f64)], flags: &[&str]) -> ADev {
+        let mut e = Element {
+            name: "A1".into(),
+            kind: tspice_netlist::circuit::ElementKind::Special,
+            nodes: vec![1, 2, 0, 0, 0, 0, 3, 0],
+            model: Some("OTA".into()),
+            params: Default::default(),
+            exprs: Default::default(),
+            flags: Vec::new(),
+            source: None,
+            ac: None,
+            control: None,
+            extra: Vec::new(),
+        };
+        for (k, v) in params {
+            e.params.insert((*k).into(), *v);
+        }
+        e.flags = flags.iter().map(|s| s.to_string()).collect();
+        let mut g = ADevGroup::default();
+        g.add(&e).unwrap();
+        g.devs.remove(0)
+    }
+
+    #[test]
+    fn ota_current_shapes_match_oracle() {
+        // isource=2m isink=-1m, g=10m: I(vin=-0.1) = 0.5m + 1.5m*tanh(1m/1.5m)
+        let d = dev(&[("g", 10e-3), ("isource", 2e-3), ("isink", -1e-3)], &[]);
+        let (i, _, _) = ota_i(&d, -0.1, 1.0);
+        assert!((i - 1.3741744180204908e-3).abs() < 1e-12, "{i}");
+        let (i0, _, _) = ota_i(&d, 0.0, 1.0);
+        assert!((i0 - 0.5e-3).abs() < 1e-15);
+        // asym: each side saturates at its own limit
+        let d = dev(
+            &[("g", 10e-3), ("isource", 2e-3), ("isink", -1e-3)],
+            &["asym"],
+        );
+        assert!((ota_i(&d, -0.1, 1.0).0 - 9.24234314519095e-4).abs() < 1e-12);
+        assert!((ota_i(&d, 0.1, 1.0).0 + 7.615941559550035e-4).abs() < 1e-12);
+        // isrc is an alias of iout
+        let d = dev(&[("g", 10e-3), ("isrc", 3e-3)], &[]);
+        assert!((ota_i(&d, -0.1, 1.0).0 - 9.645382125939381e-4).abs() < 1e-12);
+    }
+
+    #[test]
+    fn epsilon_clamp_is_quadratic() {
+        let d = dev(
+            &[
+                ("vhigh", 1.0),
+                ("vlow", -1.0),
+                ("epsilon", 0.2),
+                ("rclamp", 10.0),
+            ],
+            &[],
+        );
+        // oracle: 1m into 10k || clamp settles at 1.0598003331596715
+        let v = 1.0598003331596715;
+        let (i, _) = d.clamp(v);
+        assert!((1e-3 - v / 1e4 + i).abs() < 1e-9, "{i}");
     }
 }
