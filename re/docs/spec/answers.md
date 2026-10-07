@@ -365,3 +365,10 @@ Oracle runs; circuits in `conformance/circuits/tline/`, `ltra/`, `urc/`.
   it. LTspice saves the parts as `I(U1#rlo1)`, `I(U1#rhi1)`, `I(U1#clo1)`, `I(U1#chi1)`
   (`rlo`: n1 side, `rhi`: n2 side, `clo`/`chi` to Ncom, no `chi` in the middle lump). tspice
   matches `urc_ac`/`urc_tran` to 1e-13.
+- **U with `Isperl != 0`:** the capacitors are replaced by junction diodes `U1#dlo<i>`/`U1#dhi<i>`
+  (same positions as `clo`/`chi`), anode on the line node, cathode on Ncom (a line above Ncom
+  is forward biased). Each is a standard diode with area `K^(i-1)` and model `IS = s·Isperl·L`,
+  `CJO = c1 = s·Cperl·L`, `RS = N·Rsperl·L` (N = lump count), `s = (K-1)/(K^(N-1)(K+1)-2)`,
+  other parameters default (VJ = 1, M = 0.5). Fitted from `.op` runs with K = 1.5/N = 4,
+  K = 2/N = 3 and K = 3/N = 6 (RS factor 4, 3, 6 = N); `urc/urc_isperl_ac` matches to 1e-10 and
+  `urc/urc_isperl` (transient, reverse- and forward-biased lines) to 1e-3 nrms.

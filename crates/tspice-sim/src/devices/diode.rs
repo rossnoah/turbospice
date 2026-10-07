@@ -276,13 +276,24 @@ fn ideal_iv(p: &Ideal, v: f64, area: f64) -> (f64, f64) {
     (i, g)
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct DiodeGroup {
     devs: Vec<Diode>,
     event: bool,
 }
 
 impl DiodeGroup {
+    /// Rewrite the terminal nodes of every diode through `f` (used by
+    /// devices that expand into diodes on their own internal nodes, before
+    /// `alloc_unknowns`).
+    pub(crate) fn remap_nodes(&mut self, f: impl Fn(usize) -> usize) {
+        for d in &mut self.devs {
+            d.a = f(d.a);
+            d.k = f(d.k);
+            d.ai = d.a;
+        }
+    }
+
     pub fn add(
         &mut self,
         e: &Element,

@@ -13,17 +13,23 @@
 //! ```
 //!
 //! with `R = Rperl L`, `C = Cperl L`. Model defaults: K = 1.5, Fmax = 1G,
-//! Rperl = 1k, Cperl = 1p. With `Isperl` the capacitors become reverse-biased
-//! junctions (not supported).
+//! Rperl = 1k, Cperl = 1p.
+//!
+//! With `Isperl != 0` each capacitor is replaced by a junction diode
+//! `U1#dlo<i>`/`U1#dhi<i>` from the line node (anode) to Ncom (cathode),
+//! area `K^(i-1)`, with model `IS = i1`, `CJO = c1`, `RS = N Rsperl L`, where
+//! `i1` scales `Isperl L` like `c1` scales `C` (oracle, re/docs/spec/answers.md).
 
 use num_complex::Complex64;
 use tspice_netlist::circuit::{Element, Model};
 use tspice_wave::dataset::VarKind;
 
+use super::diode::DiodeGroup;
 use super::{DeviceGroup, mp, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, LoadCtx, MatrixAlloc, OutVar, States, TruncCtx, UnknownAlloc, dev_display,
+    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoiseSrc, OutVar, SimParams, States, TruncCtx,
+    UnknownAlloc, dev_display,
 };
 
 /// Part of an expanded line; node indices refer to `Urc::nodes`
@@ -47,6 +53,9 @@ struct Urc {
     nodes: Vec<usize>,
     n_internal: usize,
     parts: Vec<Part>,
+    /// Junction capacitances (`Isperl != 0`), on local node indices until
+    /// `alloc_unknowns`.
+    diodes: Option<DiodeGroup>,
 }
 
 #[derive(Debug, Default)]
@@ -72,18 +81,13 @@ pub fn lumps(r0: f64, c0: f64, k: f64, fmax: f64, n: Option<usize>) -> (usize, f
 }
 
 impl UrcGroup {
-    pub fn add(&mut self, e: &Element, m: Option<&Model>) -> Result<(), SimError> {
+    pub fn add(&mut self, e: &Element, m: Option<&Model>, p: &SimParams) -> Result<(), SimError> {
         if e.nodes.len() < 3 {
             return Err(SimError::Setup(format!("{}: expected 3 nodes", e.name)));
         }
         let len = param(e, &["l", "len", "length"])
             .ok_or_else(|| SimError::Setup(format!("{}: missing L= (line length)", e.name)))?;
-        if mp(m, "isperl", 0.0) != 0.0 {
-            return Err(SimError::Unsupported(format!(
-                "{}: URC with Isperl (diode capacitances)",
-                e.name
-            )));
-        }
+        let isperl = mp(m, "isperl", 0.0);
         let k = mp(m, "k", 1.5);
         if k <= 1.0 {
             return Err(SimError::Setup(format!("{}: URC K must be > 1", e.name)));
@@ -92,6 +96,21 @@ impl UrcGroup {
         let c0 = len * mp(m, "cperl", 1e-12);
         let given = param(e, &["n", "lumps"]).map(|v| (v as usize).max(1));
         let (n, r1, c1) = lumps(r0, c0, k, mp(m, "fmax", 1e9), given);
+        // c1 = cscale * C (lumps)
+        let cscale = (k - 1.0) / (k.powi(n as i32 - 1) * (k + 1.0) - 2.0);
+        let mut diodes = (isperl != 0.0).then(DiodeGroup::default);
+        let dmodel = Model {
+            name: format!("{}#dmodel", e.name),
+            kind: "d".into(),
+            params: [
+                ("is".to_string(), cscale * isperl * len),
+                ("cjo".to_string(), c1),
+                ("rs".to_string(), n as f64 * mp(m, "rsperl", 0.0) * len),
+            ]
+            .into_iter()
+            .collect(),
+            text: Default::default(),
+        };
         // node numbering: 0 = n1, 1 = n2, 2 = ncom, internal from 3
         let mut parts = Vec::new();
         let mut next = 3usize;
@@ -122,9 +141,32 @@ impl UrcGroup {
             };
             push(dn("rlo", i), lowl, lowr, r, false);
             push(dn("rhi", i), hil, hir, r, false);
-            push(dn("clo", i), lowr, 2, c, true);
-            if i != n {
-                push(dn("chi", i), hil, 2, c, true);
+            if let Some(dg) = diodes.as_mut() {
+                let mut add = |name: String, a: usize| {
+                    let de = Element {
+                        name,
+                        kind: tspice_netlist::circuit::ElementKind::Diode,
+                        nodes: vec![a as u32, 2],
+                        model: None,
+                        params: [("area".to_string(), prop)].into_iter().collect(),
+                        exprs: Default::default(),
+                        flags: Vec::new(),
+                        source: None,
+                        ac: None,
+                        control: None,
+                        extra: Vec::new(),
+                    };
+                    dg.add(&de, Some(&dmodel), p)
+                };
+                add(dn("dlo", i), lowr)?;
+                if i != n {
+                    add(dn("dhi", i), hil)?;
+                }
+            } else {
+                push(dn("clo", i), lowr, 2, c, true);
+                if i != n {
+                    push(dn("chi", i), hil, 2, c, true);
+                }
             }
             prop *= k;
             lowl = lowr;
@@ -139,6 +181,7 @@ impl UrcGroup {
             ],
             n_internal: next - 3,
             parts,
+            diodes,
         });
         Ok(())
     }
@@ -162,6 +205,11 @@ impl DeviceGroup for UrcGroup {
                     p.st = a.states(2);
                 }
             }
+            if let Some(dg) = d.diodes.as_mut() {
+                let nodes = &d.nodes;
+                dg.remap_nodes(|i| nodes[i]);
+                dg.alloc_unknowns(a)?;
+            }
         }
         Ok(())
     }
@@ -170,11 +218,17 @@ impl DeviceGroup for UrcGroup {
             for p in &mut d.parts {
                 p.h = m.conductance(d.nodes[p.a], d.nodes[p.b]);
             }
+            if let Some(dg) = d.diodes.as_mut() {
+                dg.alloc_matrix(m)?;
+            }
         }
         Ok(())
     }
     fn load(&mut self, c: &mut LoadCtx) {
-        for d in &self.devs {
+        for d in &mut self.devs {
+            if let Some(dg) = d.diodes.as_mut() {
+                dg.load(c);
+            }
             for p in &d.parts {
                 let (a, b) = (d.nodes[p.a], d.nodes[p.b]);
                 if !p.cap {
@@ -194,7 +248,10 @@ impl DeviceGroup for UrcGroup {
         }
     }
     fn load_ac(&mut self, c: &mut AcCtx) {
-        for d in &self.devs {
+        for d in &mut self.devs {
+            if let Some(dg) = d.diodes.as_mut() {
+                dg.load_ac(c);
+            }
             for p in &d.parts {
                 if p.cap {
                     c.stamp_c(&p.h, p.value);
@@ -205,16 +262,22 @@ impl DeviceGroup for UrcGroup {
         }
     }
     fn init_uic(&mut self, x: &[f64], st: &mut States) {
-        for d in &self.devs {
+        for d in &mut self.devs {
+            if let Some(dg) = d.diodes.as_mut() {
+                dg.init_uic(x, st);
+            }
             for p in d.parts.iter().filter(|p| p.cap) {
                 st.s[0][p.st] = p.value * (x[d.nodes[p.a]] - x[d.nodes[p.b]]);
                 st.s[0][p.st + 1] = 0.0;
             }
         }
     }
-    fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
+    fn trunc(&self, c: &TruncCtx, x: &[f64], xp: &[f64]) -> f64 {
         let mut dt = f64::INFINITY;
         for d in &self.devs {
+            if let Some(dg) = &d.diodes {
+                dt = dt.min(dg.trunc(c, x, xp));
+            }
             for p in d.parts.iter().filter(|p| p.cap) {
                 dt = dt.min(c.charge_step(p.st));
             }
@@ -229,6 +292,39 @@ impl DeviceGroup for UrcGroup {
                     kind: VarKind::DeviceCurrent,
                 });
             }
+            if let Some(dg) = &d.diodes {
+                dg.outputs(out);
+            }
+        }
+    }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        for d in &self.devs {
+            if let Some(dg) = &d.diodes {
+                dg.noise(c, out);
+            }
+        }
+    }
+    fn accept(&mut self, x: &[f64], st: &States, time: f64) {
+        for d in &mut self.devs {
+            if let Some(dg) = d.diodes.as_mut() {
+                dg.accept(x, st, time);
+            }
+        }
+    }
+    fn take_event(&mut self) -> bool {
+        let mut ev = false;
+        for d in &mut self.devs {
+            if let Some(dg) = d.diodes.as_mut() {
+                ev |= dg.take_event();
+            }
+        }
+        ev
+    }
+    fn set_temp(&mut self, temp: f64, p: &SimParams) {
+        for d in &mut self.devs {
+            if let Some(dg) = d.diodes.as_mut() {
+                dg.set_temp(temp, p);
+            }
         }
     }
     fn eval_outputs(&self, x: &[f64], st: &States, out: &mut Vec<f64>) {
@@ -239,6 +335,9 @@ impl DeviceGroup for UrcGroup {
                 } else {
                     (x[d.nodes[p.a]] - x[d.nodes[p.b]]) / p.value
                 });
+            }
+            if let Some(dg) = &d.diodes {
+                dg.eval_outputs(x, st, out);
             }
         }
     }
@@ -251,6 +350,9 @@ impl DeviceGroup for UrcGroup {
                 } else {
                     v / p.value
                 });
+            }
+            if let Some(dg) = &d.diodes {
+                dg.eval_outputs_ac(x, omega, out);
             }
         }
     }

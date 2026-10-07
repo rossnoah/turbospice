@@ -391,7 +391,7 @@ impl Engine {
                 }
                 ElementKind::Urc => {
                     need(3)?;
-                    urc.add(e, model_of(e))?
+                    urc.add(e, model_of(e), &p)?
                 }
                 other => {
                     return Err(SimError::Unsupported(format!(
