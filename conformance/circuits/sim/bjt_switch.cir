@@ -1,0 +1,11 @@
+* BJT saturating switch transient
+Vcc vcc 0 5
+Vin in 0 PULSE(0 5 100n 10n 10n 1u 2u)
+Rb in b 2k
+Q1 c b 0 qsw
+Rc vcc c 470
+Cl c 0 10p
+.model qsw NPN(Is=1e-15 Bf=100 Br=1 Rb=10 Cje=5p Cjc=3p Tf=0.3n Tr=50n Vaf=100)
+.tran 4u
+.options numdgt=16 plotwinsize=0
+.end

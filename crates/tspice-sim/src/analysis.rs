@@ -649,13 +649,8 @@ fn tf(
             lu.solve(&mut c[1..]);
             c[p] - c[m]
         }
-        OutputVar::Current(dev) => {
-            let br = eng.branch_of(dev).unwrap_or(0);
-            c[br] = 1.0;
-            c[0] = 0.0;
-            lu.solve(&mut c[1..]);
-            -1.0 / c[br]
-        }
+        // LTspice reports an infinite (1e20) output impedance for current outputs
+        OutputVar::Current(_) => 1e20,
     };
     let vars = vec![
         Variable {
@@ -667,7 +662,12 @@ fn tf(
             kind: VarKind::Other,
         },
         Variable {
-            name: format!("output_impedance_at_{out_name}"),
+            name: match output {
+                OutputVar::Voltage(..) => format!("output_impedance_at_{out_name}"),
+                OutputVar::Current(dev) => {
+                    format!("{}#Output_impedance", crate::ctx::dev_display(dev))
+                }
+            },
             kind: VarKind::Other,
         },
     ];

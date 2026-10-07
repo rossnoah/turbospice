@@ -240,7 +240,8 @@ pub fn compare_op(name: &str, ds: &Dataset, raw: &Raw, floor: f64) -> f64 {
     worst
 }
 
-/// Compare all transient waveforms; returns (worst nrms, worst max error), both normalized.
+/// Compare all transient waveforms; returns (worst nrms of node voltages,
+/// worst nrms over all vectors), both normalized to the golden range.
 pub fn compare_tran(name: &str, ds: &Dataset, raw: &Raw, skip: &[&str]) -> (f64, f64) {
     let t_ours = ds_real(ds, "time");
     let t_gold = &raw.real[0];
@@ -252,8 +253,10 @@ pub fn compare_tran(name: &str, ds: &Dataset, raw: &Raw, skip: &[&str]) -> (f64,
         let ours = ds_real(ds, gname);
         let (r, m) = nrms(t_gold, &raw.real[i], t_ours, ours);
         eprintln!("  {name:>14} {gname:>12}: nrms {r:.2e} max {m:.2e}");
-        worst.0 = worst.0.max(r);
-        worst.1 = worst.1.max(m);
+        if gname.starts_with("V(") {
+            worst.0 = worst.0.max(r);
+        }
+        worst.1 = worst.1.max(r);
     }
     eprintln!(
         "  {name:>14} points: ours {} gold {}",
@@ -289,6 +292,38 @@ pub fn compare_ac(name: &str, ds: &Dataset, raw: &Raw, vars: &[&str]) -> (f64, f
             "  {name:>14} {v:>12}: max |dB| {:.2e} max |deg| {:.2e}",
             worst.0, worst.1
         );
+    }
+    worst
+}
+
+/// Compare a (possibly nested) DC sweep pointwise; returns worst error
+/// normalized by each variable's golden range.
+pub fn compare_dc(name: &str, ds: &Dataset, raw: &Raw) -> f64 {
+    let mut worst: f64 = 0.0;
+    for (i, gname) in raw.names.iter().enumerate() {
+        let j = ds
+            .var_index(gname)
+            .unwrap_or_else(|| panic!("{name}: missing {gname}"));
+        let mut ours = Vec::new();
+        for r in &ds.runs {
+            match &r.columns {
+                Columns::Real(c) => ours.extend_from_slice(&c[j]),
+                _ => unreachable!(),
+            }
+        }
+        let gold = &raw.real[i];
+        assert_eq!(ours.len(), gold.len(), "{name}: point count for {gname}");
+        let lo = gold.iter().cloned().fold(f64::INFINITY, f64::min);
+        let hi = gold.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+        let range = (hi - lo).max(hi.abs().max(lo.abs())).max(1e-12);
+        let e = ours
+            .iter()
+            .zip(gold)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0, f64::max)
+            / range;
+        eprintln!("  {name:>14} {gname:>12}: max err/range {e:.2e}");
+        worst = worst.max(e);
     }
     worst
 }

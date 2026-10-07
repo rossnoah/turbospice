@@ -1,0 +1,22 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_4672_26651/vdmos_dc.cir
+Start Time: Wed Oct  7 04:34:47 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.step Vgs=2 
+.step Vgs=2.5 
+.step Vgs=3 
+.step Vgs=3.5 
+.step Vgs=4 
+.step Vgs=4.5 
+.step Vgs=5 
+Total elapsed time: 0.088 seconds.
+Total iterations: 1631
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_4672_26651/vdmos_dc.cir
+

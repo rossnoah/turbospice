@@ -1,0 +1,15 @@
+* JFET self-biased amplifier OP
+Vdd vdd 0 15
+Rd vdd d 3.3k
+J1 d g s jn
+Rs s 0 680
+Rg g 0 1Meg
+J2 dp gp sp jp
+Rs2 vdd sp 2k
+Vg2 gp 0 14
+Rdp dp 0 1k
+.model jn NJF(Vto=-2.5 Beta=1.5m Lambda=0.01 Rd=10 Rs=10 Is=1e-14 B=0.9 Cgs=3p Cgd=1p)
+.model jp PJF(Vto=-1.5 Beta=2m Lambda=0.02)
+.op
+.options numdgt=16 plotwinsize=0
+.end

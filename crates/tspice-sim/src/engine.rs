@@ -421,6 +421,18 @@ impl Engine {
 
     fn converged(&self) -> bool {
         let (rt, vn, at) = (self.p.reltol, self.p.vntol, self.p.abstol);
+        // Branch currents of stiff circuits (huge companion conductances at
+        // tiny steps) carry round-off noise of about eps * G * V; do not
+        // demand convergence below that floor.
+        let gmax = self
+            .node_diag
+            .iter()
+            .map(|&h| self.mat[h].abs())
+            .fold(0.0, f64::max);
+        let vmax = (1..self.n_circuit_nodes)
+            .map(|i| self.xnew[i].abs())
+            .fold(0.0, f64::max);
+        let at = at.max(64.0 * f64::EPSILON * gmax * vmax);
         for i in 1..self.x.len() {
             let (a, b) = (self.xnew[i], self.x[i]);
             let tol = rt * a.abs().max(b.abs())
@@ -448,6 +460,20 @@ impl Engine {
             self.total_iters += 1;
             self.solve_linear()?;
             let conv = init == InitMode::Float && noncon == 0 && iter > 0 && self.converged();
+            if std::env::var_os("TSPICE_DEBUG_NEWTON").is_some() {
+                let (mut wi, mut wd) = (0, 0.0f64);
+                for i in 1..self.x.len() {
+                    let d = (self.xnew[i] - self.x[i]).abs();
+                    if d > wd {
+                        wd = d;
+                        wi = i;
+                    }
+                }
+                eprintln!(
+                    "newton it={iter} noncon={noncon} maxdelta={wd:e} at {} -> {:e}",
+                    self.names[wi], self.xnew[wi]
+                );
+            }
             std::mem::swap(&mut self.x, &mut self.xnew);
             if conv {
                 return Ok(iter + 1);
