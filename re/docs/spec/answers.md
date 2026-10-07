@@ -274,3 +274,34 @@ Ad-hoc oracle run (agent-feedback work, 2026-10-07). `t.cir`: `V1 a 0 1`, `R1 a 
 | `.meas` inside an included file | Honoured; it is printed first (in netlist expansion order). |
 
 turbo-spice also adds a `note` diagnostic ("N statements after .end ignored"), which LTspice doesn't print.
+
+## Analyses workstream (oracle runs; circuits in conformance/circuits/net, output/)
+
+### `.net` (dot-commands.md §3.5)
+
+Circuits `net/net_vsrc_rout` (`V1 in 0 AC 1 Rser=50`, R/C/L ladder, `Rout out 0 75`, `.net I(Rout) V1`),
+`net/net_isrc_1port` (`I1 0 in`, `.net I1`), `net/net_vnode_rinrout` (`.net V(out) V1 Rin=50 Rout=50`),
+`net/net_bjt_amp` (CE amplifier).
+
+| Question | Answer |
+|---|---|
+| Vector names and order | `S11 S21 S12 S22 Z11 Z21 Z12 Z22 Y11 Y21 Y12 Y22 H11 H21 H12 H22 Zout Yout Zin Yin`, each as `<name>(<source>)` (e.g. `S11(V1)`), before the normal `.ac` vectors. A 1-port has only `S11 Zin Yin`. |
+| `.raw` types | S: `S-parameter`; Z, Zin, Zout, H11: `impedance`; Y, Yin, Yout, H22: `conductance`; H21, H12: `H-parameter`. |
+| What the network excludes | The input source with its Rser (Z11 = 10 − j159 for R1 + C1 with port 2 open) and the output resistor when the port is `I(Rout)` (Z22 = Rser(L1) + jωL1 + 1/jωC1). With `V(out)` nothing is removed (R4 stays in Z22). |
+| Port polarity | V source: n+ is the + terminal. I source: the node it pushes current into (n−) is + (`I1 0 in` gives Zin = V(in)/1). Output resistor: its n+. |
+| S-parameter definition | Power waves on real references: S = R^−½ (Z − R)(Z + R)^−1 R^½ with R = diag(Rin, Rout). Matches to 1e−15. |
+| Zin / Zout | Input impedance with port 2 terminated in Rout; output impedance with port 1 terminated in Rin. |
+| H | H11 = 1/Y11, H12 = −Y12/Y11, H21 = Y21/Y11, H22 = det Y / Y11. |
+
+### `.wave` (dot-commands.md §3.4)
+
+Circuits `output/wave_stereo`, `output/wave_bits`, `output/wave_tstart`, plus a stepped probe.
+
+| Question | Answer |
+|---|---|
+| Header | RIFF/WAVE, 16-byte PCM `fmt ` chunk (tag 1), container `ceil(bits/8)` bytes per sample, `bits` as given; no pad byte after an odd-sized `data` chunk. |
+| Sample times | From Tstart in steps of 1/rate; the time is accumulated (`t += 1/rate`) and a sample is written while `Tstart + t <= Tstop`. `.tran 1m` at 10 kHz gives 10 samples (the 11th time is 1.0000000000000002 ms); Tstart = 0.5 ms gives 6. |
+| Interpolation | Linear between the computed time points (checked with dTmax = 0.25 ms on a 1 kHz sine). |
+| Scaling and clipping | Clipped to ±1. 1 byte: unsigned `128 + round(127 v)`. 2 bytes: `round(32767 v)`. 4 bytes: `round((2^31−1) v)`. 3 bytes: the 4-byte value shifted right by 8 (−1 gives 0x800000). Bits below the requested depth are cleared (12-bit = 16-bit value & 0xFFF0; 1-bit = 0x00 or 0x80). |
+| Traces | `V(node)` and device currents (`I(R1)`, `Ib(Q1)`). `V(a,b)` is a syntax error. |
+| `.step` | One file; it holds the last step. |

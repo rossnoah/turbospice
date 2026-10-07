@@ -7,7 +7,7 @@
 //! let sim = FnSimulator(|case: &Case| {
 //!     let flat = tspice_netlist::elaborate_file(&case.circuit)?;
 //!     let ds = tspice_sim::run(&flat)?;
-//!     Ok(SimOutput { main: Some(ds), op: None, log: None })
+//!     Ok(SimOutput { main: Some(ds), op: None, log: None, files: vec![] })
 //! });
 //! ```
 //!
@@ -28,6 +28,8 @@ pub struct SimOutput {
     pub op: Option<Dataset>,
     /// Log text (used for `.four` and `.step` information), if any.
     pub log: Option<String>,
+    /// Other output files (`.wav`, `.fra_*.raw`, ...).
+    pub files: Vec<PathBuf>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -149,10 +151,23 @@ impl Simulator for CommandSimulator {
             }
             Ok(Some(ds))
         };
+        let files = std::fs::read_dir(&dir)
+            .map(|rd| {
+                rd.flatten()
+                    .map(|e| e.path())
+                    .filter(|p| {
+                        p.file_name()
+                            .and_then(|n| n.to_str())
+                            .is_some_and(|n| n.starts_with(&format!("{stem}.")))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         Ok(SimOutput {
             main: read(&rawp)?,
             op: read(&opp)?,
             log,
+            files,
         })
     }
 }
@@ -216,6 +231,7 @@ impl Simulator for SessionSimulator {
                 main: out.main,
                 op: out.op,
                 log: Some(out.log),
+                files: out.summary.files.extra.clone(),
             }),
             RunStatus::Unsupported => Err(SimError::Unsupported(msg())),
             RunStatus::Invalid => Err(SimError::Unsupported(format!("elaboration: {}", msg()))),

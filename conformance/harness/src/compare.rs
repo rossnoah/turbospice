@@ -474,6 +474,60 @@ pub fn compare_four(
     out
 }
 
+/// Compare a `.wav` file with LTspice's: header, frame count, and samples
+/// (full-scale units; one LSB of slack for rounding).
+pub fn compare_wav(
+    name: &str,
+    ours: &tspice_wave::wav::Wav,
+    golden: &tspice_wave::wav::Wav,
+    l: &Limits,
+) -> Vec<Check> {
+    let mut out = Vec::new();
+    let frames = |w: &tspice_wave::wav::Wav| w.channels.first().map_or(0, |c| c.len());
+    if ours.rate != golden.rate
+        || ours.bits != golden.bits
+        || ours.channels.len() != golden.channels.len()
+        || frames(ours) != frames(golden)
+    {
+        out.push(fail(
+            "wav",
+            name.to_string(),
+            format!(
+                "format/size differ: {} Hz {} bit {} ch {} frames vs LTspice {} Hz {} bit {} ch {} frames",
+                ours.rate,
+                ours.bits,
+                ours.channels.len(),
+                frames(ours),
+                golden.rate,
+                golden.bits,
+                golden.channels.len(),
+                frames(golden)
+            ),
+        ));
+        return out;
+    }
+    let lsb = 2f64.powi(1 - golden.bits.min(31) as i32);
+    for (c, (o, g)) in ours.channels.iter().zip(&golden.channels).enumerate() {
+        let mut worst: f64 = 0.0;
+        let mut at = 0;
+        for (k, (a, b)) in o.iter().zip(g).enumerate() {
+            let e = (a - b).abs();
+            if e > worst {
+                worst = e;
+                at = k;
+            }
+        }
+        out.push(check(
+            "wav",
+            format!("{name} ch{}", c + 1),
+            worst,
+            (1.01 * lsb).max(l.nrms),
+            format!("max |error| {worst:.3e} full scale at frame {at}"),
+        ));
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -9,3 +9,4 @@ pub mod interp;
 pub mod meas;
 pub mod raw;
 pub mod store;
+pub mod wav;

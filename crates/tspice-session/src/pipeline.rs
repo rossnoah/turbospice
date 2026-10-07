@@ -96,6 +96,9 @@ pub struct OutputFiles {
     pub db: Option<PathBuf>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub store: Option<PathBuf>,
+    /// Other outputs (`.wave` files, `.fra` results, state files).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub extra: Vec<PathBuf>,
 }
 
 /// Wall-clock time of each stage, in milliseconds.
@@ -717,6 +720,9 @@ pub fn run(
         {
             summary.files.db = Some(db_path);
         }
+        if let Some(ds) = &out.main {
+            write_waves(&base, c0, ds, &mut summary);
+        }
         write_log(&base, opts, &out.log, &mut summary);
     }
     summary.timing.write_ms = ms(t);
@@ -750,6 +756,41 @@ fn spawn_watchdog(cancel: Arc<AtomicBool>, seconds: f64) -> Arc<AtomicBool> {
         }
     });
     done
+}
+
+/// `.wave` files: relative names resolve against the output directory (the
+/// netlist's directory unless an output directory was chosen).
+fn write_waves(base: &Path, c: &FlatCircuit, ds: &Dataset, summary: &mut RunSummary) {
+    let Some(Analysis::Tran { tstop, tstart, .. }) = c.analyses.first() else {
+        return;
+    };
+    if c.waves.is_empty() || ds.analysis != tspice_wave::dataset::AnalysisKind::Transient {
+        return;
+    }
+    let dir = base.parent().unwrap_or(Path::new("."));
+    for w in &c.waves {
+        let name = w.file.replace('\\', "/");
+        let p = Path::new(&name);
+        let path = if p.is_absolute() {
+            p.to_path_buf()
+        } else {
+            dir.join(p)
+        };
+        // the last run (one file per .wave; later steps overwrite earlier ones)
+        let run = ds.runs.len().saturating_sub(1);
+        let res = tspice_wave::wav::render(ds, run, &w.traces, *tstart, *tstop, w.sample_rate)
+            .and_then(|ch| {
+                tspice_wave::wav::write_wav(&path, w.bits, w.sample_rate as u32, &ch)
+                    .map_err(|e| e.to_string())
+            });
+        match res {
+            Ok(()) => summary.files.extra.push(path),
+            Err(e) => summary.diagnostics.push(Diagnostic::warning(
+                "wave",
+                format!(".wave {}: {e}", w.file),
+            )),
+        }
+    }
 }
 
 /// LTspice writes `<name>.op.raw` for the operating point that precedes an

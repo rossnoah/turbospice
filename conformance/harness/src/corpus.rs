@@ -186,7 +186,29 @@ impl Case {
             main: read(self.golden_file("raw"))?,
             op: read(self.golden_file("op.raw"))?,
             log,
+            files: self.golden_extra_files(),
         })
+    }
+
+    /// Golden outputs besides `.raw`/`.op.raw`/`.log`/`.db`/`.cir`
+    /// (`<stem>*.wav`, `<stem>.fra_*.raw`, ...).
+    pub fn golden_extra_files(&self) -> Vec<PathBuf> {
+        let stem = self.stem();
+        let main = ["raw", "op.raw", "log", "db", "cir"].map(|e| format!("{stem}.{e}"));
+        let mut v: Vec<PathBuf> = std::fs::read_dir(&self.golden_dir)
+            .map(|rd| {
+                rd.flatten()
+                    .map(|e| e.path())
+                    .filter(|p| {
+                        p.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
+                            n.starts_with(&format!("{stem}.")) && !main.iter().any(|m| m == n)
+                        })
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        v.sort();
+        v
     }
 
     pub fn golden_db(&self) -> Option<PathBuf> {

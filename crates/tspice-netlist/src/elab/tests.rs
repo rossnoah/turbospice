@@ -924,3 +924,18 @@ fn net_directive() {
     };
     assert_eq!((node(c, p), node(c, m), n.rout), ("b", "c", Some(10.0)));
 }
+
+#[test]
+fn wave_directive() {
+    let r = elab("t\nV1 a 0 1\nR1 a 0 1k\n.tran 1m\n.wave \"out dir/x.wav\" 16 44.1K V(a) I(R1)\n");
+    let w = &r.circuits[0].waves[0];
+    assert_eq!(w.file, "out dir/x.wav");
+    assert_eq!((w.bits, w.sample_rate), (16, 44100.0));
+    assert_eq!(w.traces, vec!["V(a)", "I(R1)"]);
+    let r = elab("t\nV1 a 0 1\nR1 a 0 1k\n.tran 1m\n.wave x.wav 8 8k Ib(R1)\n");
+    assert_eq!(r.circuits[0].waves[0].file, "x.wav");
+    let e = elab_err("t\nV1 a 0 1\nR1 a 0 1k\n.tran 1m\n.wave x.wav 16 8k V(a,0)\n");
+    assert!(e.contains("Syntax error."), "{e}");
+    let e = elab_err("t\nV1 a 0 1\nR1 a 0 1k\n.tran 1m\n.wave x.wav 33 8k V(a)\n");
+    assert!(e.contains("bits"), "{e}");
+}

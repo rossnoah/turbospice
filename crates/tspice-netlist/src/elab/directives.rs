@@ -441,6 +441,7 @@ pub(crate) fn outputs(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
             }),
             StmtKind::Four(args) => four(b, frame, args, s.span),
             StmtKind::Other { name, args } if name == "net" => net(b, frame, args, s.span),
+            StmtKind::Other { name, args } if name == "wave" => wave(b, frame, args, s.span),
             _ => {}
         }
     }
@@ -497,6 +498,63 @@ fn net(b: &mut Builder, frame: &Frame, args: &[Arg], span: Span) {
         input_source,
         rin,
         rout,
+    });
+}
+
+/// `.wave <file.wav>|<string expression> <Nbits> <SampleRate> <trace> ...`.
+fn wave(b: &mut Builder, frame: &Frame, args: &[Arg], span: Span) {
+    if args.len() < 4 {
+        b.error(
+            DiagCode::Syntax,
+            ".wave <filename.wav> <Nbits> <SampleRate> V(out) [V(out2) ...]",
+            span,
+        );
+        return;
+    }
+    let file = match &args[0].kind {
+        ArgKind::Str(s) => s.clone(),
+        ArgKind::Word(_) => b.sources.snippet(args[0].span).to_string(),
+        _ => match frame.text(&args[0]) {
+            Ok(t) => t,
+            Err(()) => return,
+        },
+    };
+    let (Ok(bits), Ok(rate)) = (frame.num(&args[1]), frame.num(&args[2])) else {
+        return;
+    };
+    if !(1.0..=32.0).contains(&bits) {
+        b.error(
+            DiagCode::BadValue,
+            ".wave: the number of bits must be 1 to 32",
+            args[1].span,
+        );
+        return;
+    }
+    if !(1.0..=4294967295.0).contains(&rate) {
+        b.error(
+            DiagCode::BadValue,
+            ".wave: the sample rate must be 1 to 4294967295",
+            args[2].span,
+        );
+        return;
+    }
+    // Only single-node voltages and device currents (`V(a,b)` is a syntax
+    // error in LTspice).
+    let mut traces = Vec::new();
+    for a in &args[3..] {
+        let ok = matches!(&a.kind, ArgKind::Call { name, args }
+            if (name == "v" || name.starts_with('i')) && args.len() == 1);
+        if !ok {
+            b.error(DiagCode::Syntax, "Syntax error.", a.span);
+            return;
+        }
+        traces.push(b.sources.snippet(a.span).to_string());
+    }
+    b.c.waves.push(WaveSpec {
+        file,
+        bits: bits as u32,
+        sample_rate: rate,
+        traces,
     });
 }
 

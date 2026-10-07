@@ -234,6 +234,38 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
             checks.extend(compare::compare_four(&ours4, &g4, l));
         }
     }
+    // other output files: .wav
+    let golden_files = case.golden_extra_files();
+    for g in golden_files.iter().filter(|p| {
+        p.extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("wav"))
+    }) {
+        let name = g.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string();
+        let mine = ours.files.iter().find(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.eq_ignore_ascii_case(&name))
+        });
+        match (mine.map(tspice_wave::wav::read_wav), tspice_wave::wav::read_wav(g)) {
+            (Some(Ok(o)), Ok(gw)) => checks.extend(compare::compare_wav(&name, &o, &gw, l)),
+            (None, _) => checks.push(compare::Check {
+                kind: "wav".into(),
+                name,
+                pass: false,
+                error: f64::INFINITY,
+                limit: 0.0,
+                detail: "simulator wrote no such file".into(),
+            }),
+            (Some(Err(e)), _) | (_, Err(e)) => checks.push(compare::Check {
+                kind: "wav".into(),
+                name,
+                pass: false,
+                error: f64::INFINITY,
+                limit: 0.0,
+                detail: e,
+            }),
+        }
+    }
     rep.status = if checks.iter().all(|c| c.pass) {
         Status::Pass
     } else if case.meta.tier == Tier::KnownDiff {

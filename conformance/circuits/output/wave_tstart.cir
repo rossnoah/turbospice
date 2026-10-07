@@ -1,0 +1,11 @@
+* .wave: sampling starts at Tstart; coarse steps are interpolated linearly
+* tspice: tier=tolerance
+V1 a 0 PWL(0 -1.5 1m 1.5)
+R1 a 0 1k
+V2 b 0 SIN(0 0.9 1k)
+R2 b 0 1k
+.tran 0 2m 0.5m 0.25m
+.wave wave_tstart.wav 24 10k V(a)
+.wave wave_tstart.sin.wav 32 10k V(b) I(R1)
+.options numdgt=16 plotwinsize=0
+.end
