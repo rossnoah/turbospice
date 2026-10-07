@@ -1,0 +1,16 @@
+* BJT Xcjc2 split, Ibe/Ibc saturation currents, Iss/Ise/Isc temperature scaling
+* tspice: tier=tolerance signals=V(c),V(b),V(c2),V(b2),Ic(Q1),Ib(Q1),Is(Q1),Ic(Q2),Ib(Q2),Is(Q2)
+Vcc vcc 0 10
+Vin in 0 dc 0.75 AC 1
+Rs in b 50
+Q1 c b 0 0 QN temp=70
+Rc vcc c 500
+Vin2 in2 0 dc 0.75 AC 1
+Rs2 in2 b2 50
+Q2 c2 b2 0 0 QM
+Rc2 vcc c2 500
+.model QN NPN(Is=1e-15 Ibe=3e-16 Ibc=4e-15 Bf=100 Br=3 Tf=1n Cje=1p Cjc=2p Xcjc=0.5 Xcjc2=0.3 Vaf=50 Rb=20 Rc=30 Re=1 Cjs=1p Iss=1e-15 Ns=1.2 Xtb=1.5 Ise=1e-14 Isc=1e-14)
+.model QM NPN(Is=1e-15 Bf=100 Tf=1n Cje=1p Cjc=2p Xcjc=0.4 Xcjc2=0.3 Rco=10 Qco=1p Vaf=50 Rb=20 Rc=30 Re=1 Cjs=1p)
+.ac dec 10 1Meg 10G
+.options numdgt=16 plotwinsize=0
+.end

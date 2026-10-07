@@ -1,0 +1,20 @@
+* BJT LTspice parasitic substrate PNP (p_is, p_bf, p_nf, p_vaf, p_ikf, p_isc, p_nc)
+* tspice: tier=tolerance
+Vc c 0 0
+Vb b 0 0.7
+Vs s 0 0
+Q1 c b 0 s QA
+Q2 c b 0 s QB
+Vc3 c3 0 0
+Vb3 b3 0 0
+Q3 c3 b3 0 s QC
+Vb4 b4 0 0.75
+Q4 c4 b4 0 s QD
+Rc4 c4 0 50
+.model QA NPN(Is=1e-15 Bf=100 p_is=1e-15 p_bf=10 p_vaf=2)
+.model QB NPN(Is=1e-15 Bf=100 p_is=1e-15 p_bf=10 p_ikf=1u p_nf=1.1)
+.model QC NPN(Is=1e-15 Bf=100 p_is=1e-15 p_bf=10 p_isc=1e-13 p_nc=2 p_vaf=2 p_ikf=1m Iss=1e-16)
+.model QD NPN(Is=1e-15 Bf=100 p_is=1e-14 p_bf=5 Re=5 Rco=20)
+.dc Vs -2 0.8 0.02
+.options numdgt=16 plotwinsize=0
+.end

@@ -33,7 +33,7 @@ use crate::ctx::{
     States, TruncCtx, UnknownAlloc, dev_display,
 };
 
-const NC: usize = 10;
+const NC: usize = 12;
 type D = Dual<NC>;
 
 // local terminals
@@ -56,9 +56,12 @@ const URB: usize = 5; // b-bi
 const URC: usize = 6; // c-cx
 const URE: usize = 7; // e-ei
 const UCS2: usize = 8; // s-c (or s-b for lateral devices)
+const UBCE: usize = 9; // b-c (with Xcjc2: the external part of Cjc)
+const UPEB: usize = 10; // parasitic PNP emitter-base
+const UPSB: usize = 11; // parasitic PNP collector(substrate)-base
 
 // charge branches: QBE bi-ei, QBC bi-ci, QBX b-cx, QBN bi-cx, QCS s-cx
-// (s-bi lateral), QCS2 s-c (s-b lateral)
+// (s-bi lateral), QCS2 s-c (s-b lateral), QX2 b-c
 
 #[derive(Debug, Clone)]
 struct BjtModel {
@@ -135,6 +138,25 @@ struct BjtModel {
     tnom: f64,
     kf: f64,
     af: f64,
+    /// LTspice's parasitic substrate PNP (`p_*` parameters): emitter at
+    /// the internal base, base at the intrinsic collector, collector at
+    /// the substrate. Present when any `p_` parameter is given.
+    par: Option<Parasitic>,
+}
+
+#[derive(Debug, Clone)]
+struct Parasitic {
+    is: f64,
+    bf: f64,
+    nf: f64,
+    vaf: f64,
+    ikf: f64,
+    isc: f64,
+    nc: f64,
+    eg: f64,
+    xti: f64,
+    xtb: f64,
+    tikf: (f64, f64),
 }
 
 impl BjtModel {
@@ -145,13 +167,11 @@ impl BjtModel {
         } else {
             1.0
         };
-        // Substrate geometry: 1 vertical (substrate to collector), 2 lateral
-        // (substrate to base). `LPNP`/`LNPN` force lateral.
-        let lateral = if kind == "lpnp" || kind == "lnpn" {
-            true
-        } else {
-            mp(m, "subs", if pol < 0.0 { 2.0 } else { 1.0 }) >= 1.5
-        };
+        // Substrate geometry: vertical (substrate junction to the
+        // collector) unless `subs` is negative or the type is `LPNP`/`LNPN`
+        // (lateral: substrate junction to the base). Oracle: `subs=2` and
+        // the PNP default are vertical.
+        let lateral = kind == "lpnp" || kind == "lnpn" || mp(m, "subs", 1.0) < 0.0;
         let rb = mp(m, "rb", 0.0);
         let is = mp(m, "is", 1e-16);
         let tc = |a: &str, b: &str| (mp(m, a, 0.0), mp(m, b, 0.0));
@@ -196,7 +216,8 @@ impl BjtModel {
             cjs: mpa(m, &["cjs", "ccs"], 0.0),
             vjs: mpa(m, &["vjs", "ps"], 0.75),
             mjs: mpa(m, &["mjs", "ms"], 0.0),
-            xcjs: mp(m, "xcjs", 1.0),
+            // lateral devices ignore Xcjs (oracle)
+            xcjs: if lateral { 1.0 } else { mp(m, "xcjs", 1.0) },
             xtb: mp(m, "xtb", 0.0),
             eg: mp(m, "eg", 1.11),
             xti: mp(m, "xti", 3.0),
@@ -231,6 +252,23 @@ impl BjtModel {
             tnom: mp(m, "tnom", p.tnom) + junction::CTOK,
             kf: mp(m, "kf", 0.0),
             af: mp(m, "af", 1.0),
+            par: if m.is_some_and(|m| m.params.keys().any(|k| k.starts_with("p_") && k != "p_renode")) {
+                Some(Parasitic {
+                    is: mp(m, "p_is", 1e-16),
+                    bf: mp(m, "p_bf", 100.0),
+                    nf: mp(m, "p_nf", 1.0),
+                    vaf: mp(m, "p_vaf", f64::INFINITY),
+                    ikf: mp(m, "p_ikf", f64::INFINITY),
+                    isc: mp(m, "p_isc", 0.0),
+                    nc: mp(m, "p_nc", 2.0),
+                    eg: mp(m, "p_eg", mp(m, "eg", 1.11)),
+                    xti: mp(m, "p_xti", mpa(m, &["xti", "pt"], 3.0)),
+                    xtb: mp(m, "p_xtb", mp(m, "xtb", 0.0)),
+                    tikf: (mp(m, "p_tikf1", 0.0), mp(m, "p_tikf2", 0.0)),
+                })
+            } else {
+                None
+            },
         }
     }
 }
@@ -270,6 +308,11 @@ struct TempParams {
     gamma: f64,
     qco: f64,
     vcrit: f64,
+    // parasitic PNP
+    p_is: f64,
+    p_bf: f64,
+    p_isc: f64,
+    p_ikf: f64,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -320,7 +363,8 @@ impl Bjt {
             br: m.br * bfactor,
             ise: m.ise * (factlog / m.ne).exp() / bfactor * a,
             isc: m.isc * (factlog / m.nc).exp() / bfactor * a,
-            iss: m.iss * (factlog / m.ns).exp() * a,
+            // like Ise/Isc, Iss also scales with 1/bfactor (oracle)
+            iss: m.iss * (factlog / m.ns).exp() / bfactor * a,
             ..Default::default()
         };
         let (vje, cje) = junction::junction_temp(m.vje, m.cje, m.mje, tnom, t);
@@ -357,6 +401,14 @@ impl Bjt {
         }
         tp.qco = m.qco * a;
         tp.vcrit = junction::vcrit(vt, tp.is);
+        if let Some(pp) = &m.par {
+            let fl = ratio1 * pp.eg.max(0.1) / vt + pp.xti * ratlog;
+            let bfp = (ratlog * pp.xtb).exp();
+            tp.p_is = pp.is * fl.exp() * a;
+            tp.p_bf = pp.bf * bfp;
+            tp.p_isc = pp.isc * (fl / pp.nc).exp() / bfp * a;
+            tp.p_ikf = r_temp(pp.ikf, pp.tikf, dt) * a;
+        }
         self.t = tp;
     }
 
@@ -373,22 +425,15 @@ impl Bjt {
             let e = (v / (n * vt)).minf(700.0).exp();
             (is * (e - 1.0), e)
         };
-        // transport currents (with gmin across both junctions, SPICE)
-        let (cbe0, _) = jexp(vbe, t.is, m.nf);
-        let (cbc0, _) = jexp(vbc, t.is, m.nr);
-        let cbe = cbe0 + gmin * vbe;
-        let cbc = cbc0 + gmin * vbc;
-        // ideal base currents (Ibe/Ibc default to Is)
-        let ibe_id = if t.ibe == t.is {
-            cbe
-        } else {
-            jexp(vbe, t.ibe, m.nf).0 + gmin * vbe
-        };
-        let ibc_id = if t.ibc == t.is {
-            cbc
-        } else {
-            jexp(vbc, t.ibc, m.nr).0 + gmin * vbc
-        };
+        // junction currents (with gmin across both junctions, SPICE); `Ibe`
+        // and `Ibc` (default `Is`) set the B-E and B-C saturation currents
+        // of both the transport and the ideal base currents (oracle)
+        // gmin shunts the junctions themselves; it is not part of the
+        // transport current (oracle: an off device with Vcb=10 V has
+        // Ie = -Is, not -Is - gmin*Vcb)
+        let cbe = jexp(vbe, t.ibe, m.nf).0;
+        let cbc = jexp(vbc, t.ibc, m.nr).0;
+        let (ibe_id, ibc_id) = (cbe, cbc);
         let cben = if t.ise > 0.0 {
             jexp(vbe, t.ise, m.ne).0
         } else {
@@ -418,25 +463,27 @@ impl Bjt {
             Some(e) => (cbe * e.arg3, Some(e.cc)),
             None => (cbe, None),
         };
-        let mut cc = (cex - cbc) / qb - ibc_id / t.br - cbcn;
+        let itr = (cex - cbc) / qb;
+        let mut cc = itr - ibc_id / t.br - cbcn - gmin * vbc;
         if let Some(h) = cc_hist {
             cc += h;
         }
         let ex_state = cc_hist.map(|h| h + cex.v / qb.v);
-        let mut cb = ibe_id / t.bf + cben + ibc_id / t.br + cbcn;
+        let mut cb = ibe_id / t.bf + cben + ibc_id / t.br + cbcn + gmin * (vbe + vbc);
         // B-E breakdown
         if m.bvbe.is_finite() {
             let vtb = m.nbvbe * vt;
             let e = ((-(m.bvbe + vbe)) / vtb).minf(700.0).exp();
             cb -= t.ibvbe * e;
         }
+        let cb_rb = cb.v;
         // C-B avalanche multiplication (Miller): Ic * (M - 1) flows c -> b
         if t.bvcbo.is_finite() && t.bvcbo > 0.0 {
             let vcb = -vbc;
             if vcb.v > 0.0 {
                 let r = (vcb / t.bvcbo).powf(m.nbvcbo).minf(0.999);
                 let mm1 = r / (1.0 - r);
-                let iav = cc * mm1;
+                let iav = itr * mm1;
                 cc += iav;
                 cb -= iav;
             }
@@ -447,7 +494,7 @@ impl Bjt {
             let rbpr = t.rbm;
             let rbpi = t.rb - t.rbm;
             let rbt = if t.irb.is_finite() && t.irb > 0.0 {
-                let arg1 = (cb.v / t.irb).max(1e-9);
+                let arg1 = (cb_rb / t.irb).max(1e-9);
                 let arg2 = (-1.0 + (1.0 + 14.59025 * arg1).sqrt()) / 2.4317 / arg1.sqrt();
                 let tn = arg2.tan();
                 rbpr + 3.0 * rbpi * (tn - arg2) / arg2 / tn / tn
@@ -482,6 +529,29 @@ impl Bjt {
         } else {
             D::cst(0.0)
         };
+        // parasitic substrate PNP (vertical devices)
+        let (mut ip_e, mut ip_b, mut ip_c) = (D::cst(0.0), D::cst(0.0), D::cst(0.0));
+        if let Some(pp) = &m.par {
+            let veb = x[UPEB];
+            let vsc = x[UPSB];
+            let fwd = t.p_is * ((veb / (pp.nf * vt)).minf(700.0).exp() - 1.0);
+            let rev = t.p_is * ((vsc / vt).minf(700.0).exp() - 1.0) + gmin * vsc;
+            let q1 = (1.0 - inv(pp.vaf) * vsc).recip();
+            let qbp = if t.p_ikf.is_finite() && t.p_ikf > 0.0 {
+                q1 * (1.0 + (1.0 + 4.0 * fwd / t.p_ikf).maxf(1e-30).sqrt()) / 2.0
+            } else {
+                q1
+            };
+            let it = (fwd - rev) / qbp;
+            let leak = if t.p_isc > 0.0 {
+                t.p_isc * ((vsc / (pp.nc * vt)).minf(700.0).exp() - 1.0)
+            } else {
+                D::cst(0.0)
+            };
+            ip_e = it + fwd / t.p_bf;
+            ip_b = -(fwd / t.p_bf + rev + leak);
+            ip_c = -it + rev + leak;
+        }
         // linear terminal resistors
         let grc = if t.rc > 0.0 { 1.0 / t.rc } else { 0.0 };
         let gre = if t.re > 0.0 { 1.0 / t.re } else { 0.0 };
@@ -498,8 +568,11 @@ impl Bjt {
         i[TBI] = -irb + cb;
         i[TE] = ire;
         i[TEI] = -ire - cc - cb;
-        let sub_t = if self.m.lateral { TBI } else { TCX };
-        i[TS] = ics;
+        let sub_t = if self.m.lateral { TBI } else { TCI };
+        i[TS] = ics + ip_c;
+        let (pe, pb) = par_terms();
+        i[pe] += ip_e;
+        i[pb] += ip_b;
         i[sub_t] -= ics;
 
         // charges
@@ -519,10 +592,20 @@ impl Bjt {
             qbe_d = m.tf * cbe * (1.0 + argtf) / qb;
         }
         let qbe = qbe_d + depletion_d(vbe, t.cje, t.vje, m.mje, m.fc);
-        let xb = (1.0 - m.xcjc - m.xcjc2).max(0.0);
-        let qbc = m.tr * cbc + depletion_d(vbc, t.cjc * m.xcjc, t.vjc, m.mjc, m.fc) + qo;
-        let qbx = depletion_d(vbx, t.cjc * xb, t.vjc, m.mjc, m.fc);
-        let qbn = depletion_d(vbn, t.cjc * m.xcjc2, t.vjc, m.mjc, m.fc) + qw;
+        // Cjc split. With 0 < Xcjc2 < 1 (oracle): Xcjc2 between the internal
+        // base and the extrinsic collector, the rest between the external
+        // base and collector terminals; Xcjc is then unused. Otherwise
+        // SPICE's Xcjc split (internal base / external base to collector).
+        let dep_c = |v: D, f: f64| depletion_d(v, t.cjc * f, t.vjc, m.mjc, m.fc);
+        let (fbc, fbx, fbn, fx2) = if m.xcjc2 > 0.0 && m.xcjc2 < 1.0 {
+            (m.xcjc2, 0.0, 0.0, 1.0 - m.xcjc2)
+        } else {
+            (m.xcjc, 1.0 - m.xcjc, 0.0, 0.0)
+        };
+        let qbc = m.tr * cbc + dep_c(vbc, fbc) + qo;
+        let qbx = dep_c(vbx, fbx);
+        let qbn = dep_c(vbn, fbn) + qw;
+        let qx2 = dep_c(x[UBCE], fx2);
         let qcs_f = |v: D, c: f64| {
             if m.mjs == 0.0 {
                 c * v
@@ -535,12 +618,20 @@ impl Bjt {
 
         Eval {
             i,
-            q: [qbe, qbc, qbx, qbn, qcs, qcs2],
+            q: [qbe, qbc, qbx, qbn, qcs, qcs2, qx2],
             gx,
             gmo: cc.d[UBE],
             ex_state,
         }
     }
+}
+
+/// Parasitic PNP emitter (internal base) and base (extrinsic collector,
+/// outside the epi region). Verified against the oracle
+/// with Rc/Re/Rco; with a base resistance LTspice's result differs (see
+/// re/docs/spec/answers.md).
+fn par_terms() -> (usize, usize) {
+    (TBI, TCX)
 }
 
 fn t_vtf_finite(v: f64) -> bool {
@@ -555,7 +646,7 @@ struct ExcessPhase {
 
 struct Eval {
     i: [D; 8],
-    q: [D; 6],
+    q: [D; 7],
     gx: f64,
     gmo: f64,
     ex_state: Option<f64>,
@@ -585,27 +676,31 @@ impl BjtGroup {
             e.nodes[2] as usize,
         );
         let m = BjtModel::new(model, p);
-        let (sub_ref, sub_ext) = if m.lateral { (TBI, TB) } else { (TCX, TC) };
+        let (sub_ref, sub_ext) = if m.lateral { (TBI, TB) } else { (TCI, TC) };
         let k = Kernel::new(
             vec![c, b, em, s, c, b, em, c],
             vec![
                 (TBI, TEI),
                 (TBI, TCI),
-                (TB, TCX),
+                (TB, TCI),
                 (TS, sub_ref),
                 (TBI, TCX),
                 (TB, TBI),
                 (TC, TCX),
                 (TE, TEI),
                 (TS, sub_ext),
+                (TB, TC),
+                (par_terms().0, par_terms().1),
+                (TS, par_terms().1),
             ],
             vec![
                 (TBI, TEI),
                 (TBI, TCI),
-                (TB, TCX),
+                (TB, TCI),
                 (TBI, TCX),
                 (TS, sub_ref),
                 (TS, sub_ext),
+                (TB, TC),
             ],
         );
         let mut d = Bjt {

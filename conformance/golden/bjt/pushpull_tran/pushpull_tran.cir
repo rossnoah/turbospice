@@ -1,0 +1,22 @@
+* BJT class-AB push-pull output stage: power devices with quasi-saturation, driver with excess phase
+* tspice: tier=tolerance maxerr=0.08
+Vcc vcc 0 15
+Vee vee 0 -15
+Vin in 0 SIN(0 9 20k)
+Q1 vcc d1 out QPWN
+Q2 vee d2 out QPWP
+Rbias1 vcc d1 2.2k
+Rbias2 d2 vee 2.2k
+D1 d1 m DX
+D2 m d2 DX
+Q3 d1 in m2 QSN
+Rm m2 m 10
+Rl out 0 8
+.model DX D(Is=1e-14 Rs=1)
+.model QPWN NPN(Is=1e-12 Bf=120 Vaf=60 Ikf=3 Nk=0.7 Rb=1.2 Rc=0.06 Re=0.02 Cje=800p Cjc=250p Tf=400p Tr=20n Xtb=1.5 Quasimod=1 Gamma=2e-9 Rco=0.3 Vo=4 Qco=1n Trc1=2e-3)
+.model QPWP PNP(Is=2e-12 Bf=100 Vaf=40 Ikf=2.5 Nk=0.7 Rb=1.5 Rc=0.08 Re=0.03 Cje=900p Cjc=300p Tf=500p Tr=25n Xtb=1.5 Quasimod=1 Gamma=4e-9 Rco=0.5 Vo=3 Qco=1.5n Trc1=2e-3)
+.model QSN NPN(Is=6f Bf=400 Vaf=120 Ikf=60m Ise=1f Ne=1.4 Br=1.4 Rb=100 Rbm=10 Irb=10u Re=0.4 Rc=10 Cje=3p Cjc=2p Tf=0.3n Tr=10n Ptf=20 Xtf=5 Vtf=10 Itf=40m Tikf1=-5m Tvaf1=-4e-4 Trc1=3e-3)
+.tran 0 100u 0 50n
+.temp 50
+.options numdgt=16 plotwinsize=0
+.end
