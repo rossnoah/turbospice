@@ -1,0 +1,116 @@
+/* turbo-spice design tokens. Dark is the default; [data-theme="light"] overrides. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --bg-0: #0b0e14; /* app chrome */
+  --bg-1: #11151d; /* panels */
+  --bg-2: #171c26; /* raised: tabs, inputs */
+  --bg-3: #1f2532; /* hover */
+  --border: #262d3b;
+  --border-strong: #353e51;
+  --fg-0: #e6e9ef;
+  --fg-1: #b3bac8;
+  --fg-2: #7c8598;
+  --accent: #38bdf8;
+  --accent-2: #a78bfa;
+  --accent-fg: #04121c;
+  --danger: #f87171;
+  --warn: #fbbf24;
+  --ok: #34d399;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+
+  /* schematic canvas */
+  --sch-bg: #0e121a;
+  --sch-grid: #2a3242;
+  --sch-wire: #5eead4;
+  --sch-junction: #5eead4;
+  --sch-symbol: #cbd5e1;
+  --sch-pin: #64748b;
+  --sch-inst: #f0abfc;
+  --sch-value: #fde68a;
+  --sch-attr: #94a3b8;
+  --sch-directive: #7dd3fc;
+  --sch-comment: #86efac;
+  --sch-flag: #fca5a5;
+  --sch-ground: #cbd5e1;
+  --sch-select: #38bdf8;
+  --sch-ghost: #fbbf24;
+  --sch-rubber: rgba(56, 189, 248, 0.15);
+  --sch-shape: #94a3b8;
+
+  /* waveform canvas */
+  --wave-bg: #0e121a;
+  --wave-grid: #1f2633;
+  --wave-axis: #3a4458;
+  --wave-text: #a3acbd;
+  --wave-cursor-1: #fbbf24;
+  --wave-cursor-2: #f472b6;
+  --trace-0: #38bdf8;
+  --trace-1: #f472b6;
+  --trace-2: #a3e635;
+  --trace-3: #fbbf24;
+  --trace-4: #a78bfa;
+  --trace-5: #fb7185;
+  --trace-6: #2dd4bf;
+  --trace-7: #fb923c;
+  --trace-8: #e879f9;
+  --trace-9: #60a5fa;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-0: #eef1f5;
+  --bg-1: #f7f8fa;
+  --bg-2: #ffffff;
+  --bg-3: #e7ebf1;
+  --border: #dde2ea;
+  --border-strong: #c7cfdb;
+  --fg-0: #161b26;
+  --fg-1: #3d4656;
+  --fg-2: #6b7486;
+  --accent: #0284c7;
+  --accent-2: #7c3aed;
+  --accent-fg: #ffffff;
+  --danger: #dc2626;
+  --warn: #b45309;
+  --ok: #059669;
+  --shadow: 0 12px 40px rgba(15, 23, 42, 0.18);
+
+  --sch-bg: #fbfcfd;
+  --sch-grid: #c9d1dc;
+  --sch-wire: #0f766e;
+  --sch-junction: #0f766e;
+  --sch-symbol: #1e293b;
+  --sch-pin: #94a3b8;
+  --sch-inst: #a21caf;
+  --sch-value: #92400e;
+  --sch-attr: #475569;
+  --sch-directive: #0369a1;
+  --sch-comment: #15803d;
+  --sch-flag: #b91c1c;
+  --sch-ground: #1e293b;
+  --sch-select: #0284c7;
+  --sch-ghost: #d97706;
+  --sch-rubber: rgba(2, 132, 199, 0.12);
+  --sch-shape: #64748b;
+
+  --wave-bg: #ffffff;
+  --wave-grid: #eceff4;
+  --wave-axis: #c7cfdb;
+  --wave-text: #475569;
+  --wave-cursor-1: #d97706;
+  --wave-cursor-2: #db2777;
+  --trace-0: #0284c7;
+  --trace-1: #db2777;
+  --trace-2: #65a30d;
+  --trace-3: #d97706;
+  --trace-4: #7c3aed;
+  --trace-5: #e11d48;
+  --trace-6: #0d9488;
+  --trace-7: #ea580c;
+  --trace-8: #c026d3;
+  --trace-9: #2563eb;
+}

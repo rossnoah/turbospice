@@ -1,0 +1,63 @@
+/**
+ * Waveform dataset as seen by the UI. Mirrors the engine contract
+ * `tspice_wave::dataset::Dataset` (crates/tspice-wave/src/dataset.rs), but
+ * column-major in typed arrays so millions of points stay cheap.
+ */
+
+export type AnalysisKind = "op" | "tran" | "ac" | "dc" | "noise" | "tf";
+
+export type VarKind = "time" | "frequency" | "voltage" | "device_current" | "current" | "other";
+
+export interface WaveVariable {
+  /** LTspice naming: `time`, `frequency`, `V(out)`, `I(R1)`, `Ix(u1:out)`. */
+  name: string;
+  kind: VarKind;
+}
+
+export interface WaveRun {
+  /** `.step` assignments for this run, e.g. `[["r", 1000]]`. Empty if not stepped. */
+  params: [string, number][];
+  points: number;
+  /** `re[var][point]`. Variable 0 is the independent axis (time/frequency/sweep). */
+  re: Float64Array[];
+  /** Imaginary parts for complex (AC) data, same shape as `re`. */
+  im?: Float64Array[];
+}
+
+export interface WaveDataset {
+  title: string;
+  analysis: AnalysisKind;
+  complex: boolean;
+  /** Axis is logarithmically spaced (`.ac dec`, noise). */
+  logX: boolean;
+  variables: WaveVariable[];
+  runs: WaveRun[];
+  meta: Record<string, string>;
+  /** Source file, if any. */
+  path?: string;
+}
+
+export function analysisFromPlotname(plotname: string): AnalysisKind {
+  const p = plotname.toLowerCase();
+  if (p.startsWith("transient")) return "tran";
+  if (p.startsWith("ac ") || p.startsWith("frequency response")) return "ac";
+  if (p.startsWith("dc ")) return "dc";
+  if (p.startsWith("noise")) return "noise";
+  if (p.startsWith("transfer")) return "tf";
+  return "op";
+}
+
+export function varKindFromType(t: string): VarKind {
+  switch (t) {
+    case "time":
+    case "frequency":
+    case "voltage":
+    case "current":
+      return t;
+    case "device_current":
+    case "subckt_current":
+      return "device_current";
+    default:
+      return "other";
+  }
+}
