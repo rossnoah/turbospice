@@ -200,6 +200,19 @@ async fn wave_open(path: String) -> Result<Response, String> {
     .map_err(|e| e.to_string())?
 }
 
+/// New points of the running simulation of `path` (marching waveforms):
+/// see `wave::encode_live`. `have` is the point count per run the viewer
+/// already holds.
+#[tauri::command]
+async fn wave_live(path: String, have: Vec<usize>) -> Result<Response, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let store = tspice_app_core::store_path_for(Path::new(&path));
+        wave::encode_live(&store, &have).map(Response::new)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SimResult {
@@ -325,6 +338,7 @@ pub fn run() {
             default_paths,
             engine,
             wave_open,
+            wave_live,
             run_simulation,
             stop_simulation,
             take_pending_opens

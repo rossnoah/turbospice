@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import type { DefaultPaths, EngineBridge, SimResultHandle } from "./types";
+import { decodeLiveChunk } from "../waveform/live";
 import { decodeWaveBin } from "./wavebin";
 
 /** Bridge backed by Tauri commands in `app/src-tauri/src/lib.rs`. */
@@ -34,6 +35,9 @@ export const tauriBridge: EngineBridge = {
   async openWaveform(path) {
     const buf = await invoke<ArrayBuffer>("wave_open", { path });
     return decodeWaveBin(buf, path);
+  },
+  async liveWaveform(path, have) {
+    return decodeLiveChunk(await invoke<ArrayBuffer>("wave_live", { path, have }));
   },
   runSimulation: (path, sim) =>
     invoke<SimResultHandle>("run_simulation", { path, command: sim.command, args: sim.args }),

@@ -35,6 +35,8 @@ export interface WaveDataset {
   meta: Record<string, string>;
   /** Source file, if any. */
   path?: string;
+  /** While a simulation is still running: the full X range it will cover. */
+  xSpan?: { min: number; max: number };
 }
 
 export function analysisFromPlotname(plotname: string): AnalysisKind {

@@ -45,6 +45,11 @@ pub fn read_waveform(path: &Path) -> Result<tspice_wave::dataset::Dataset, Strin
     Ok(ds)
 }
 
+/// The native results store a run of `input` writes while it simulates.
+pub fn store_path_for(input: &Path) -> PathBuf {
+    tspice_session::pipeline::store_path_for(input, None)
+}
+
 /// Decode a `.log` file: UTF-16LE (LTspice) or UTF-8.
 pub fn decode_log(bytes: &[u8]) -> String {
     if bytes.len() > 1 && bytes[1] == 0 {

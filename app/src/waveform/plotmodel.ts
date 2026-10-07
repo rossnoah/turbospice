@@ -48,6 +48,7 @@ export function selectedRuns(ds: WaveDataset, s: ViewState): number[] {
 
 /** Full x extent of the data (exact; log axes need positive bounds). */
 export function fullX(ds: WaveDataset, cache: SeriesCache, runs: number[]): Range {
+  if (ds.xSpan) return { ...ds.xSpan };
   const e = cache.xExtent(runs);
   if (!Number.isFinite(e.min) || !Number.isFinite(e.max)) return { min: 0, max: 1 };
   if (ds.logX) {

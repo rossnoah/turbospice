@@ -265,10 +265,13 @@ export class WaveformController extends DocController {
    * their names still exist; zoom resets to fit the new data.
    */
   setDataset(ds: WaveDataset): void {
+    const wasLive = this.live;
+    this.live = false;
     this.ds = ds;
     this.cache = new SeriesCache(ds);
     let st = S.pruneTraces(this._state, (n) => resolveTrace(ds, n) !== null);
-    st = S.resetZoom(st);
+    // After live data, keep a zoom the user set while it marched.
+    if (!wasLive) st = S.resetZoom(st);
     st = { ...st, steps: st.steps && st.steps.every((i) => i < ds.runs.length) ? st.steps : null };
     st = { ...st, cursors: st.cursors.map((c) => (c ? this.clampCursor(st, c) : null)) as ViewState["cursors"] };
     this._state = st;
@@ -276,6 +279,23 @@ export class WaveformController extends DocController {
     this.undoStack = [];
     this.redoStack = [];
     if (!this.isOp() && st.panes.every((p) => p.traces.length === 0)) this.autoPlot(false);
+    this.view.emit();
+    this.changed.emit();
+  }
+
+  /** True while the data is a running simulation's partial results. */
+  live = false;
+
+  /**
+   * Partial data from a running simulation (marching waveforms). Unlike
+   * `setDataset`, the view (traces, zoom, cursors) and undo history stay;
+   * the caller throttles how often this runs.
+   */
+  setLiveData(ds: WaveDataset): void {
+    this.live = true;
+    this.ds = ds;
+    this.cache = new SeriesCache(ds);
+    if (!this.isOp() && this._state.panes.every((p) => p.traces.length === 0)) this.autoPlot(false);
     this.view.emit();
     this.changed.emit();
   }
