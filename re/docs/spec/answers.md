@@ -325,3 +325,12 @@ turbo-spice also adds a `note` diagnostic ("N statements after .end ignored"), w
 - Scale: 16-bit /32768, 24-bit /8388608, 8-bit unsigned (u-128)/127 (255 -> 1.0). `chan=`
   selects the channel (0-based). Current sources use the same scale in amperes.
 - A missing file gives `Could not open wavefile.`
+
+## Step loads (oracle; conformance/circuits/sources/isrc_step_list.cir)
+
+- `I1 a 0 1m step(2m,3m,0.5m)` without the `.tran ... step` modifier simulates with the plain value
+  (1m). A step list with fewer than two distinct values is fatal: `There must be at least two
+  unique step currents in the step list.`
+- `.tran 0 10m step` or `.tran 0 10m steady` on a circuit without an SMPS macromodel stops with
+  `Don't know how to detect this circuit's steady state.` We have no steady-state detector, so
+  both modifiers always give this error.

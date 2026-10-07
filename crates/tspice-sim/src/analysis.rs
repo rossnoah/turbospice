@@ -43,8 +43,17 @@ fn run_analysis(
             tmaxstep,
             uic,
             startup,
-            ..
-        } => tran(
+            steady,
+        } => {
+            // `steady` and the `step` load modifier need a steady-state
+            // detector, which only LTspice's SMPS macromodels provide
+            // (dot-commands.md; oracle: answers.md "Step loads")
+            if steady || ckt.options.other.contains_key("tran_step") {
+                return Err(SimError::Setup(
+                    "Don't know how to detect this circuit's steady state.".into(),
+                ));
+            }
+            tran(
             ckt,
             eng,
             TranSpec {
@@ -56,7 +65,8 @@ fn run_analysis(
                 startup,
             },
             opts,
-        ),
+        )
+        }
         Analysis::Ac { sweep } => ac(ckt, eng, sweep, opts),
         Analysis::Tf {
             output,

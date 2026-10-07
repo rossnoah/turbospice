@@ -1,0 +1,10 @@
+* Current source step(...) list: without the .tran step modifier the plain value is used
+* tspice: tier=tolerance
+V1 in 0 5
+R1 in a 1k
+C1 a 0 1u
+I1 a 0 1m step(2m, 3m, 0.5m)
+I2 a 0 PULSE(0 1m 2m 1u 1u 3m 10m) step(0.2m, 0.4m) load
+.tran 0 10m
+.options numdgt=16 plotwinsize=0
+.end
