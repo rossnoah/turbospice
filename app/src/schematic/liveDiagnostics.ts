@@ -13,6 +13,7 @@ import { Emitter, Store } from "../util/store";
 import { panelLayout, showBottomTab, toggleDock } from "../app/layout/panelLayout";
 import type { SchematicController } from "./controller";
 import { analyzeSchematic, type ModelDb, type ModelLetter, type Problem } from "./diagnostics";
+import type { Scene } from "./scene";
 import { emptyRect, rectAdd, rectInflate, rectIsEmpty, rectUnion, type Rect } from "./geometry";
 
 const RUN_DELAY = 150;
@@ -67,6 +68,48 @@ function loadModelDb(root: string): Promise<ModelDb> {
   return db;
 }
 
+/** What an extra rule sees: the document, its committed model and scene, and the engine net map (if loaded). */
+export interface DiagnosticRuleInput {
+  doc: SchematicController;
+  sch: Schematic;
+  scene: Scene;
+  nets: NetMap | null;
+}
+
+export type DiagnosticRule = (input: DiagnosticRuleInput) => Problem[];
+
+const extraRules: { rule: DiagnosticRule; symbolDocs: boolean }[] = [];
+/** Fires when rules are added or a rule's asynchronous inputs arrive (every document re-checks). */
+export const diagnosticRulesChanged = new Emitter();
+
+/**
+ * Add checks from another module (hierarchy, symbol editor). `symbolDocs`:
+ * run for symbol documents (otherwise only for schematics).
+ */
+export function registerDiagnosticRule(rule: DiagnosticRule, opts: { symbolDocs?: boolean } = {}): () => void {
+  const entry = { rule, symbolDocs: !!opts.symbolDocs };
+  extraRules.push(entry);
+  diagnosticRulesChanged.emit();
+  return () => {
+    const i = extraRules.indexOf(entry);
+    if (i >= 0) extraRules.splice(i, 1);
+    diagnosticRulesChanged.emit();
+  };
+}
+
+function runExtraRules(input: DiagnosticRuleInput, symbolDoc: boolean): Problem[] {
+  const out: Problem[] = [];
+  for (const r of extraRules) {
+    if (r.symbolDocs !== symbolDoc) continue;
+    try {
+      out.push(...r.rule(input));
+    } catch (e) {
+      console.debug("diagnostic rule failed", e);
+    }
+  }
+  return out;
+}
+
 export class LiveDiagnostics {
   /** Fires when the problem list changes. */
   readonly changed = new Emitter();
@@ -89,6 +132,10 @@ export class LiveDiagnostics {
       doc.symbols.changed.subscribe(() => this.schedule()),
       settings.subscribe(() => {
         if (settings.get().ltspiceLib !== this.modelRoot) this.models = null;
+        this.schedule();
+      }),
+      diagnosticRulesChanged.subscribe(() => {
+        this.lastInput = null;
         this.schedule();
       }),
     );
@@ -144,9 +191,13 @@ export class LiveDiagnostics {
     const on = this.enabled();
     const nets = this.netsFor(sch);
     this.lastInput = { sch, ver, on, nets, models: this.models };
-    // Symbol documents (the symbol editor) aren't circuits.
-    if (!on || (sch as { symbol?: unknown }).symbol) {
+    if (!on) {
       this.setList([]);
+      return;
+    }
+    // Symbol documents (the symbol editor) aren't circuits: only the symbol checks run.
+    if ((sch as { symbol?: unknown }).symbol) {
+      this.setList(runExtraRules({ doc: this.doc, sch, scene: this.doc.scene(), nets: null }, true));
       return;
     }
     const scene = this.doc.scene();
@@ -154,7 +205,7 @@ export class LiveDiagnostics {
     if (scene.symbols.some((g) => g.def === undefined)) return;
     this.ensureModels();
     this.ensureNets(sch);
-    this.setList(analyzeSchematic({ sch, scene, nets, models: this.models }));
+    this.setList([...analyzeSchematic({ sch, scene, nets, models: this.models }), ...runExtraRules({ doc: this.doc, sch, scene, nets }, false)]);
   }
 
   private ensureModels(): void {

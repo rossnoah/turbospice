@@ -70,6 +70,16 @@ import {
   ListOrdered,
   Anchor,
   Hash,
+  FileBox,
+  FileInput,
+  FileSearch2,
+  ListTree,
+  WrapText,
+  SquareFunction,
+  PenLine,
+  ArrowUpToLine,
+  FileOutput,
+  RefreshCcw,
   type LucideIcon,
 } from "lucide-react";
 import type { Context } from "../../commands/registry";
@@ -150,7 +160,8 @@ function homeTab(ctx: Context | null): RibbonTab {
         undoGroup(ctx),
         group("clipboard", "Clipboard", L("sym.duplicate", "Duplicate", Copy), S("sym.delete", "Delete", Trash2)),
         group("edit", "Edit", S("sym.move", "Move", Move), S("sym.drag", "Stretch", StretchHorizontal), S("sym.rotate", "Rotate", RotateCw), S("sym.mirror", "Mirror", ArrowLeftRight)),
-        group("symbol", "Symbol", L("sym.addPin", "Add Pin", Pin), L("sym.attributes", "Attributes", Tags), S("sym.pinTable", "Pin Order", ListOrdered), S("sym.openSheet", "Open Schematic", FileText)),
+        group("symbol", "Symbol", L("sym.addPin", "Add Pin", Pin), L("sym.attributes", "Attributes", Tags), S("sym.pinTable", "Pin Order", ListOrdered)),
+        group("hierarchy", "Hierarchy", S("sym.openSheet", "Open Schematic", FileText), S("sym.createSheet", "Create Schematic", FilePlus2)),
         group("zoom", "Zoom", L("sym.zoomFit", "Fit", Maximize), S("sym.zoomArea", "Zoom Area", ZoomIn), S("sym.zoomBack", "Zoom Back", ZoomOut)),
       );
       break;
@@ -166,8 +177,19 @@ function homeTab(ctx: Context | null): RibbonTab {
     case "netlist":
       groups.push(
         undoGroup(ctx),
-        group("find", "Find", L("net.find", "Find", Search), S("net.gotoLine", "Go to Line", Hash)),
+        group("find", "Find", L("net.find", "Find", Search), S("net.gotoLine", "Go to Line", Hash), S("net.gotoDefinition", "Go to Definition", FileSearch2)),
+        group("models", "Models", L("net.createSymbol", "Create Symbol", FileBox), S("net.openInclude", "Open Include", FileInput), S("net.expandedListing", "Expanded Listing", ListTree)),
+        group(
+          "helpme",
+          "Help me Edit",
+          S("net.helpAnalysis", "Analysis", Settings2),
+          S("net.helpStep", ".step", Repeat),
+          S("net.helpMeas", ".meas", Ruler),
+          S("net.helpInclude", ".inc/.lib", FileInput),
+          S("net.helpStatement", ".param/.ic", SquareFunction),
+        ),
         group("run", "Simulate", L("sim.run", "Run", Play), S("sim.stop", "Stop", Square), S("view.log", "Log", ScrollText)),
+        group("text", "Text", S("net.zoomIn", "Larger", ZoomIn), S("net.zoomOut", "Smaller", ZoomOut), S("net.wrap", "Wrap Lines", WrapText)),
       );
       break;
     case "schematic":
@@ -196,7 +218,7 @@ function insertTab(ctx: Context | null): RibbonTab {
       label: "Insert",
       groups: [
         group("pins", "Pins", L("sym.addPin", "Pin / Port", Pin)),
-        group("shapes", "Shapes", S("sym.drawLine", "Line", Minus), S("sym.drawRect", "Rectangle", Square), S("sym.drawCircle", "Ellipse", Circle), S("sym.drawArc", "Arc", Rainbow)),
+        group("shapes", "Shapes", S("sym.drawLine", "Line", Minus), S("sym.drawRect", "Rectangle", Square), S("sym.drawCircle", "Ellipse", Circle), S("sym.drawArc", "Arc", Rainbow), S("sym.lineStyle", "Line Style", PenLine)),
         group("text", "Text", L("sym.text", "Text", Type), S("sym.attrWindow", "Attribute Window", Tags)),
       ],
     };
@@ -290,6 +312,13 @@ const toolsTab: RibbonTab = {
   groups: [
     group("settings", "Options", L("app.settings", "Settings", Settings), L("app.keymap", "Keyboard Shortcuts", Keyboard)),
     group("symbol", "Symbols", L("file.newSymbol", "Symbol Editor", Shapes), S("sch.openSheetSymbol", "This Sheet's Symbol", Shapes)),
+    group(
+      "hierarchy",
+      "Hierarchy",
+      S("sch.upToParent", "Up to Parent", ArrowUpToLine),
+      S("sch.syncBlockSymbol", "Update Symbol", RefreshCcw),
+      S("sch.exportSubckt", "Export Subcircuit", FileOutput),
+    ),
     group("commands", "Commands", L("app.commandPalette", "All Commands", Search), S("view.classicToolbar", "Classic Toolbar", Rows2)),
   ],
 };
@@ -389,4 +418,21 @@ export const DESCRIPTIONS: Record<string, string> = {
   "sch.openSheetSymbol": "Open (or create) the symbol of this sheet, for hierarchical designs.",
   "sym.addPin": "Add a pin or port to the symbol.",
   "sym.attributes": "Edit the symbol's attributes (Prefix, Value, SpiceModel…).",
+  "net.createSymbol": "Make a symbol for the .subckt at the cursor (one pin per port) so the model can be placed on a schematic.",
+  "net.openInclude": "Open the file named by the .include or .lib line at the cursor (Ctrl+click a path does the same).",
+  "net.gotoDefinition": "Jump to the .subckt, .model or .param the name at the cursor refers to (F12, or Ctrl+click).",
+  "net.expandedListing": "Show this netlist with every included file written out in place.",
+  "net.helpAnalysis": "Compose or edit the analysis command (.tran, .ac, .dc, .op, .noise, .tf) with a dialog.",
+  "net.helpStep": "Compose or edit a .step sweep with a dialog.",
+  "net.helpMeas": "Compose or edit a .meas measurement with a dialog.",
+  "net.helpInclude": "Compose an .include or .lib line, browsing for the file.",
+  "net.helpStatement": "Compose a .param, .ic, .nodeset, .options, .temp or .func statement.",
+  "net.zoomIn": "Make the netlist text larger (Ctrl+=).",
+  "net.zoomOut": "Make the netlist text smaller (Ctrl+-).",
+  "net.wrap": "Wrap long lines to the window width.",
+  "sch.exportSubckt": "Write this sheet as a .subckt model file, for use in other designs or simulators.",
+  "sch.upToParent": "Go back to the sheet that contains this block.",
+  "sch.syncBlockSymbol": "Add and remove pins of this sheet's block symbol so they match its ports, keeping your drawing.",
+  "sym.createSheet": "Create the schematic sheet for this block symbol, with a port for each pin.",
+  "sym.lineStyle": "Choose the line style (solid, dashed, dotted…) and width for new and selected shapes.",
 };

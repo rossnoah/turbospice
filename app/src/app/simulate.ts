@@ -11,6 +11,7 @@ import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
 import { opValuesFrom } from "../schematic/opData";
 import { libArgs, settings } from "../settings/settings";
+import { collectRunOverlays } from "../bridge/netlistTools";
 import { notify } from "../ui/toast";
 import { Emitter, Store } from "../util/store";
 import { WaveformController } from "../waveform";
@@ -59,7 +60,7 @@ let runningEngine: "tspice" | "external" | null = null;
 function simulatable(doc: DocController | null): DocController | null {
   if (!doc || doc.kind === "symbol") return null;
   if (doc instanceof SchematicController) return doc.instance ? doc.instance.parent : doc;
-  if (doc instanceof NetlistController && !doc.readOnly) return doc;
+  if (doc instanceof NetlistController && !doc.readOnly && !doc.isLibrary) return doc;
   if (doc instanceof WaveformController) {
     const src = sourceOf.get(doc.id);
     return src ? (workspace.docs.get(src) ?? null) : null;
@@ -96,6 +97,11 @@ async function runSession(src: DocController): Promise<void> {
   // Outputs go next to the input, so it needs a path; unsaved edits are simulated as they are.
   if (!src.path && !(await saveDoc(src))) return;
   const path = src.path!;
+  // Edited sheets and symbols: saved first (the default), or simulated from their unsaved text.
+  let overlays: Record<string, string> = {};
+  if (settings.get().saveBeforeRun) {
+    for (const d of workspace.allDocs()) if (d.path && d.isDirty() && ["schematic", "symbol", "netlist"].includes(d.kind) && !(await saveDoc(d))) return;
+  } else overlays = await collectRunOverlays(workspace.allDocs(), src);
   let text: string | null = null;
   try {
     if (src instanceof SchematicController) text = await schematicText(src.schematic);
@@ -131,7 +137,7 @@ async function runSession(src: DocController): Promise<void> {
   }, 120);
   let res: SessionRunResult;
   try {
-    res = await sessionRun(path, text, libArgs());
+    res = await sessionRun(path, text, libArgs(), overlays);
   } catch (e) {
     clearInterval(poll);
     runningEngine = null;

@@ -12,12 +12,14 @@ import type { DocController } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
 
 export const OPEN_FILTERS: FileFilter[] = [
-  { name: "All supported", extensions: ["asc", "asy", "raw", "cir", "net", "sp", "spice", "txt", "log"] },
+  { name: "All supported", extensions: ["asc", "asy", "raw", "cir", "net", "sp", "spice", "txt", "log", "lib", "sub", "mod", "inc"] },
   { name: "Schematics", extensions: ["asc"] },
   { name: "Symbols", extensions: ["asy"] },
   { name: "Waveforms", extensions: ["raw"] },
   { name: "Netlists", extensions: ["cir", "net", "sp", "spice", "txt"] },
   { name: "Logs", extensions: ["log"] },
+  { name: "Model libraries (*.lib, *.sub, *.mod, *.inc)", extensions: ["lib", "sub", "mod", "inc"] },
+  { name: "All files", extensions: ["*"] },
 ];
 
 export async function createController(path: string): Promise<DocController> {

@@ -60,7 +60,7 @@ export function ProblemsList(props: { doc: SchematicController }): JSX.Element {
   if (!problems.length) {
     return (
       <div className="sch-prob-empty">
-        <CircleCheck size={15} className="sch-prob-ic ok" /> No problems found in this schematic.
+        <CircleCheck size={15} className="sch-prob-ic ok" /> No problems found in this {doc.kind === "symbol" ? "symbol" : "schematic"}.
       </div>
     );
   }
@@ -96,6 +96,17 @@ export function ProblemsList(props: { doc: SchematicController }): JSX.Element {
                   >
                     <SeverityIcon severity={p.severity} size={13} />
                     <span className="sch-prob-msg">{p.message}</span>
+                    {p.fix && (
+                      <button
+                        className="ts-btn sch-prob-fix"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void p.fix!.run();
+                        }}
+                      >
+                        {p.fix.label}
+                      </button>
+                    )}
                     <span className="sch-prob-cat">{problemCategory(p.kind)}</span>
                   </div>
                 ))}

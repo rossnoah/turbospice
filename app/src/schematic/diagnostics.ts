@@ -28,9 +28,13 @@ export type ProblemKind =
   | "no-analysis"
   | "multiple-analyses"
   | "duplicate-name"
-  | "simulation";
+  | "simulation"
+  /** Hierarchical blocks: symbol pins vs sheet ports (hierDiagnostics.ts). */
+  | "hierarchy"
+  /** Symbol editor checks (symbol/symbolChecks.ts). */
+  | "symbol-check";
 
-export type ProblemCategory = "Connectivity" | "Symbols" | "Models" | "Directives" | "Names" | "Simulation";
+export type ProblemCategory = "Connectivity" | "Symbols" | "Models" | "Directives" | "Names" | "Simulation" | "Hierarchy";
 
 export interface Problem {
   /** Stable key (same problem on the same items keeps its key across runs). */
@@ -42,6 +46,8 @@ export interface Problem {
   ids: string[];
   /** Where to draw the marker / pan to, in world coordinates; null = schematic-wide. */
   at: Point | null;
+  /** A one-click repair offered next to the problem. */
+  fix?: { label: string; run: () => void | Promise<void> };
 }
 
 /** Device letters whose instances need a model card. */
@@ -67,7 +73,10 @@ export const SEVERITY_ORDER: Record<Severity, number> = { error: 0, warning: 1, 
 export function problemCategory(kind: ProblemKind): ProblemCategory {
   switch (kind) {
     case "missing-symbol":
+    case "symbol-check":
       return "Symbols";
+    case "hierarchy":
+      return "Hierarchy";
     case "missing-model":
       return "Models";
     case "unknown-command":

@@ -23,6 +23,10 @@ pub(crate) struct RunArgs {
     path: String,
     /// Current document text (unsaved edits); read from `path` when absent.
     text: Option<String>,
+    /// Unsaved contents of other open documents (`path → text`): block
+    /// sheets and symbols are netlisted from these instead of the disk.
+    #[serde(default)]
+    overlays: std::collections::HashMap<String, String>,
     #[serde(flatten)]
     lib: LibArgs,
 }
@@ -60,7 +64,7 @@ struct Job {
 
 static JOB: Mutex<Option<Job>> = Mutex::new(None);
 
-fn session_config(lib: &LibArgs) -> SessionConfig {
+pub(crate) fn session_config(lib: &LibArgs) -> SessionConfig {
     let mut c = SessionConfig::discover();
     if let Some(b) = crate::bundled_sym_dir() {
         c.builtin_sym = Some(b);
@@ -108,6 +112,7 @@ pub(crate) fn run(a: RunArgs) -> Result<RunResult, String> {
     let t0 = Instant::now();
     let config = session_config(&a.lib);
     let library = config.symbol_library();
+    library.set_overlays(a.overlays.iter().map(|(p, t)| (Path::new(p), t.clone())));
     let p = progress.clone();
     let ctl = RunControl {
         progress: Some(Arc::new(move |pr: tspice_sim::Progress| {

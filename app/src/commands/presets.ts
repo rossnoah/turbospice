@@ -140,4 +140,9 @@ export const PRESET_TABLE: PresetEntry[] = [
   e("netlist", "net.undo", ["Ctrl+Z"], ["F9"]),
   e("netlist", "net.redo", ["Ctrl+Shift+Z"], ["Shift+F9"]),
   e("netlist", "view.log", ["Ctrl+L"], ["Ctrl+L"]),
+  e("netlist", "net.find", ["Ctrl+F"], ["Ctrl+F"]),
+  e("netlist", "net.gotoDefinition", ["F12"], ["F12"]), // app
+  e("netlist", "net.zoomIn", ["Ctrl+="], ["Ctrl+="]), // app
+  e("netlist", "net.zoomOut", ["Ctrl+-"], ["Ctrl+-"]), // app
+  e("netlist", "net.zoomReset", ["Ctrl+0"], ["Ctrl+0"]), // app
 ];

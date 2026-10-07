@@ -161,6 +161,26 @@ pub struct SymbolLibrary {
     pub config: LibraryConfig,
     indexes: Mutex<HashMap<PathBuf, Arc<RootIndex>>>,
     symbols: Mutex<HashMap<PathBuf, Arc<Symbol>>>,
+    /// Unsaved editor contents (`path → file text`) consulted before the
+    /// disk, for `.asy` symbols and hierarchical `.asc` sheets.
+    overlays: Mutex<HashMap<PathBuf, String>>,
+}
+
+/// Overlay key for a path: absolute and lexically clean, compared
+/// case-insensitively (LTspice file names are case-insensitive).
+fn overlay_key(p: &Path) -> PathBuf {
+    let abs = std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf());
+    let mut out = PathBuf::new();
+    for c in abs.components() {
+        match c {
+            std::path::Component::CurDir => {}
+            std::path::Component::ParentDir => {
+                out.pop();
+            }
+            c => out.push(c.as_os_str()),
+        }
+    }
+    PathBuf::from(out.to_string_lossy().replace('\\', "/").to_lowercase())
 }
 
 impl SymbolLibrary {
@@ -178,6 +198,36 @@ impl SymbolLibrary {
             .clone()
     }
 
+    /// Use unsaved editor contents instead of the files on disk: `overlays`
+    /// maps a file path (`.asy` or `.asc`) to its current text. Replaces any
+    /// previous overlays and drops cached symbols.
+    pub fn set_overlays<P: AsRef<Path>>(&self, overlays: impl IntoIterator<Item = (P, String)>) {
+        let mut m = self.overlays.lock().unwrap();
+        m.clear();
+        for (p, t) in overlays {
+            m.insert(overlay_key(p.as_ref()), t);
+        }
+        drop(m);
+        self.symbols.lock().unwrap().clear();
+    }
+
+    /// The unsaved text of `path`, if an overlay was given for it.
+    pub fn overlay(&self, path: &Path) -> Option<String> {
+        let m = self.overlays.lock().unwrap();
+        if m.is_empty() {
+            return None;
+        }
+        m.get(&overlay_key(path)).cloned()
+    }
+
+    /// Read a schematic sheet, preferring its overlay.
+    pub fn read_schematic(&self, path: &Path) -> std::io::Result<crate::asc::Schematic> {
+        match self.overlay(path) {
+            Some(t) => Ok(crate::asc::Schematic::parse_str(&t)),
+            None => crate::asc::Schematic::read(path),
+        }
+    }
+
     /// Forget cached indexes and parsed symbols (after files change).
     pub fn refresh(&self) {
         self.indexes.lock().unwrap().clear();
@@ -189,7 +239,10 @@ impl SymbolLibrary {
         if let Some(s) = self.symbols.lock().unwrap().get(path) {
             return Some(s.clone());
         }
-        let s = Arc::new(Symbol::read(path).ok()?);
+        let s = Arc::new(match self.overlay(path) {
+            Some(t) => Symbol::parse_str(&t),
+            None => Symbol::read(path).ok()?,
+        });
         self.symbols
             .lock()
             .unwrap()

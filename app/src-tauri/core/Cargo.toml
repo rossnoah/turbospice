@@ -17,6 +17,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tspice-schematic = { path = "../../../crates/tspice-schematic" }
 tspice-units = { path = "../../../crates/tspice-units" }
+tspice-netlist = { path = "../../../crates/tspice-netlist" }
 tspice-session = { path = "../../../crates/tspice-session" }
 tspice-sim = { path = "../../../crates/tspice-sim" }
 tspice-wave = { path = "../../../crates/tspice-wave" }

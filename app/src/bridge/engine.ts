@@ -178,8 +178,8 @@ export interface SimProgress {
  * document's current content (so unsaved edits are simulated); outputs are
  * written next to `path`.
  */
-export function sessionRun(path: string, text: string | null, lib: LibArgs): Promise<SessionRunResult> {
-  return bridge.engine<SessionRunResult>("sim_run", { path, text, ...lib });
+export function sessionRun(path: string, text: string | null, lib: LibArgs, overlays: Record<string, string> = {}): Promise<SessionRunResult> {
+  return bridge.engine<SessionRunResult>("sim_run", { path, text, overlays, ...lib });
 }
 
 export function sessionProgress(): Promise<SimProgress> {

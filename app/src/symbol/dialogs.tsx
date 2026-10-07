@@ -2,10 +2,13 @@
  * Symbol editor dialogs (our own designs): pin properties, body text,
  * symbol attributes, attribute windows and the pin (netlist) order table.
  */
-import { ArrowDown, ArrowUp } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowDown, ArrowUp, FolderOpen } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { basename, bridge, dirname } from "../bridge";
+import { netlistSubckts } from "../bridge/netlistTools";
 import { FONT_SCALES } from "../schematic/geometry";
 import { Dialog, openModal } from "../ui/modal";
+import { netlistLinePreview, PREFIXES } from "./netlistPreview";
 import "./symbolEditor.css";
 
 const okCancel = (close: () => void, submit: () => void, okLabel = "OK") => (
@@ -188,7 +191,39 @@ export interface AttributesResult {
   attrs: { key: string; value: string }[];
 }
 
-function AttributesBody({ initial, close }: { initial: AttributesResult; close: (r: AttributesResult | null) => void }) {
+/** Context for the pickers and the netlist preview. */
+export interface AttributesContext {
+  /** Pin names in netlist order. */
+  pins?: string[];
+  /** Folder of the symbol file (ModelFile Browse, subcircuit list). */
+  dir?: string | null;
+  /** Symbol name (file name without .asy). */
+  name?: string;
+}
+
+/** Subcircuit names in a ModelFile (relative to the symbol's folder), for the SpiceModel/Value pickers. */
+function useSubcktNames(modelFile: string, dir: string | null | undefined): string[] {
+  const [names, setNames] = useState<string[]>([]);
+  useEffect(() => {
+    const f = modelFile.trim();
+    if (!f) return;
+    const path = /^([a-z]:)?[\\/]/i.test(f) ? f : dir ? `${dir}/${f}` : null;
+    if (!path) return;
+    let live = true;
+    const t = setTimeout(() => {
+      netlistSubckts({ path })
+        .then((l) => live && setNames(l.map((s) => s.name)))
+        .catch(() => live && setNames([]));
+    }, 250);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [modelFile, dir]);
+  return modelFile.trim() ? names : [];
+}
+
+function AttributesBody({ initial, ctx, close }: { initial: AttributesResult; ctx: AttributesContext; close: (r: AttributesResult | null) => void }) {
   const [type, setType] = useState(initial.type.toUpperCase() === "BLOCK" ? "BLOCK" : initial.type.toUpperCase() === "CELL" ? "CELL" : initial.type);
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(initial.attrs.map((a) => [a.key, a.value])));
   const [showAll, setShowAll] = useState(false);
@@ -201,6 +236,56 @@ function AttributesBody({ initial, close }: { initial: AttributesResult; close: 
     return out;
   }, [initial.attrs, showAll]);
   const keyOf = (k: string) => Object.keys(values).find((x) => x.toLowerCase() === k.toLowerCase()) ?? k;
+  const val = (k: string) => values[keyOf(k)] ?? "";
+  const setVal = (k: string, v: string) => setValues((cur) => ({ ...cur, [keyOf(k)]: v }));
+  const subckts = useSubcktNames(val("ModelFile"), ctx.dir);
+  const preview = netlistLinePreview({ type, attrs: Object.entries(values).map(([key, value]) => ({ key, value })), pins: ctx.pins ?? [], name: ctx.name });
+  const browseModel = async () => {
+    const r = await bridge.openDialog({
+      title: "Choose the model file",
+      defaultPath: ctx.dir ?? undefined,
+      filters: [
+        { name: "Model libraries", extensions: ["lib", "sub", "mod", "inc", "cir", "txt"] },
+        { name: "All files", extensions: ["*"] },
+      ],
+    });
+    const f = r?.[0];
+    // Next to the symbol: by name only (found next to the schematic or on the library path, like LTspice).
+    if (f) setVal("ModelFile", ctx.dir && dirname(f) === ctx.dir ? basename(f) : f);
+  };
+  const editor = (k: string) => {
+    const lk = k.toLowerCase();
+    const input = (extra: Record<string, unknown> = {}) => (
+      <input className="ts-input" aria-label={k} value={val(k)} autoFocus={k === "Prefix"} onFocus={() => setFocus(k)} onChange={(e) => setVal(k, e.target.value)} {...extra} />
+    );
+    if (lk === "prefix") {
+      return (
+        <div className="sym-picker">
+          {input({ list: "sym-prefixes", style: { width: 70 } })}
+          <select className="ts-input" aria-label="Prefix picker" value={PREFIXES.some((p) => p.prefix === val(k).toUpperCase()) ? val(k).toUpperCase() : ""} onChange={(e) => setVal(k, e.target.value)}>
+            <option value="">{val(k) ? "(custom)" : "(none: hierarchical block)"}</option>
+            {PREFIXES.map((p) => (
+              <option key={p.prefix} value={p.prefix}>
+                {p.prefix} — {p.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      );
+    }
+    if (lk === "modelfile") {
+      return (
+        <div className="sym-picker">
+          {input({ placeholder: "vendor.lib" })}
+          <button className="ts-btn" onClick={() => void browseModel()} title="Choose the library file">
+            <FolderOpen size={14} /> Browse…
+          </button>
+        </div>
+      );
+    }
+    if ((lk === "spicemodel" || lk === "value") && subckts.length) return input({ list: "sym-subckts" });
+    return input();
+  };
   const submit = () => {
     // Empty values remove existing attributes and are ignored for new ones (setSymbolAttrs).
     close({ type, attrs: Object.entries(values).map(([key, value]) => ({ key, value })) });
@@ -238,30 +323,88 @@ function AttributesBody({ initial, close }: { initial: AttributesResult; close: 
               <td className="sch-attr-key" title={attrHelp(k)}>
                 {k}
               </td>
-              <td>
-                <input
-                  className="ts-input"
-                  aria-label={k}
-                  value={values[keyOf(k)] ?? ""}
-                  autoFocus={k === "Prefix"}
-                  onFocus={() => setFocus(k)}
-                  onChange={(e) => setValues((v) => ({ ...v, [keyOf(k)]: e.target.value }))}
-                />
-              </td>
+              <td>{editor(k)}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      <datalist id="sym-prefixes">
+        {PREFIXES.map((p) => (
+          <option key={p.prefix} value={p.prefix}>
+            {p.label}
+          </option>
+        ))}
+      </datalist>
+      <datalist id="sym-subckts">
+        {subckts.map((n) => (
+          <option key={n} value={n} />
+        ))}
+      </datalist>
       <label className="sch-radio">
         <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
         Show every known attribute
       </label>
+      <div className="sym-netline" aria-label="Netlist line preview">
+        <span className="sym-help">Netlist line of an instance</span>
+        <code data-testid="sym-netline">{preview.line}</code>
+        {preview.lib && <code className="sym-dim">{preview.lib}</code>}
+      </div>
     </Dialog>
   );
 }
 
-export function attributesDialog(initial: AttributesResult): Promise<AttributesResult | null> {
-  return openModal<AttributesResult | null>((close) => <AttributesBody initial={initial} close={close} />);
+export function attributesDialog(initial: AttributesResult, ctx: AttributesContext = {}): Promise<AttributesResult | null> {
+  return openModal<AttributesResult | null>((close) => <AttributesBody initial={initial} ctx={ctx} close={close} />);
+}
+
+// ---------------------------------------------------------------- line style
+
+export interface LineStyle {
+  /** 0 solid, 1 dash, 2 dot, 3 dash-dot, 4 dash-dot-dot. */
+  style: number;
+  /** `Normal` or `Wide`. */
+  width: string;
+}
+
+export const LINE_STYLES: { style: number; label: string; dash: string }[] = [
+  { style: 0, label: "Solid", dash: "" },
+  { style: 1, label: "Dash", dash: "8 5" },
+  { style: 2, label: "Dot", dash: "2 4" },
+  { style: 3, label: "Dash dot", dash: "8 4 2 4" },
+  { style: 4, label: "Dash dot dot", dash: "8 3 2 3 2 3" },
+];
+
+function LineStyleBody({ initial, close }: { initial: LineStyle; close: (r: LineStyle | null) => void }) {
+  const [style, setStyle] = useState(initial.style);
+  const [width, setWidth] = useState(initial.width.toLowerCase() === "wide" ? "Wide" : "Normal");
+  const submit = () => close({ style, width });
+  return (
+    <Dialog title="Line style" onClose={() => close(null)} onSubmit={submit} width={360} footer={okCancel(() => close(null), submit)}>
+      <p className="sym-help">Applies to the selected shape and to the lines, rectangles, ellipses and arcs you draw next.</p>
+      <div className="sym-list" role="listbox" aria-label="Line style">
+        {LINE_STYLES.map((s) => (
+          <button key={s.style} role="option" aria-selected={s.style === style} className={`sym-list-item sym-linestyle${s.style === style ? " active" : ""}`} onClick={() => setStyle(s.style)} onDoubleClick={() => close({ style: s.style, width })}>
+            <svg width="120" height="12" aria-hidden>
+              <line x1="2" y1="6" x2="118" y2="6" stroke="currentColor" strokeWidth={width === "Wide" ? 3 : 1.5} strokeDasharray={s.dash} />
+            </svg>
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <div className="ts-segmented">
+        <button className={width === "Normal" ? "active" : ""} onClick={() => setWidth("Normal")}>
+          Normal width
+        </button>
+        <button className={width === "Wide" ? "active" : ""} onClick={() => setWidth("Wide")}>
+          Wide
+        </button>
+      </div>
+    </Dialog>
+  );
+}
+
+export function lineStyleDialog(initial: LineStyle): Promise<LineStyle | null> {
+  return openModal<LineStyle | null>((close) => <LineStyleBody initial={initial} close={close} />);
 }
 
 // ---------------------------------------------------------------- attribute windows

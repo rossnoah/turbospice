@@ -2,6 +2,8 @@
 import { useEffect, useState, type JSX } from "react";
 import { dirname } from "../../bridge";
 import { netlistSchematic } from "../../bridge/engine";
+import { NetlistController } from "../../netlist";
+import { NetlistProblems } from "../../netlist/NetlistProblems";
 import { SchematicController } from "../../schematic/controller";
 import { formatOp } from "../../schematic/opData";
 import { ProblemsList } from "../../schematic/ProblemsPanel";
@@ -22,7 +24,8 @@ const Note = ({ children }: { children: React.ReactNode }) => <div className="op
 export function ProblemsTab(): JSX.Element {
   useEmitter(workspace.changed);
   const d = workspace.activeDoc();
-  if (!(d instanceof SchematicController) || d.kind !== "schematic") return <Note>Problems are listed for the active schematic.</Note>;
+  if (d instanceof NetlistController && !d.readOnly) return <NetlistProblems doc={d} />;
+  if (!(d instanceof SchematicController) || (d.kind !== "schematic" && d.kind !== "symbol")) return <Note>Problems are listed for the active schematic, symbol or netlist.</Note>;
   return <ProblemsList doc={d} />;
 }
 

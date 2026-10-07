@@ -186,6 +186,144 @@ pub fn netlist(
     }
 }
 
+/// The ports of a sheet used as a subcircuit: the pins of its block symbol
+/// (`<name>.asy` resolved next to the sheet) in SpiceOrder when there is
+/// one, else its port labels (`FLAG`s with an `IOPIN`) in file order.
+pub fn sheet_ports(
+    sch: &Schematic,
+    name: &str,
+    dir: Option<&Path>,
+    lib: &SymbolLibrary,
+) -> Vec<String> {
+    if let Some(r) = lib.resolve(name, dir)
+        && r.symbol.is_block()
+        && r.symbol.attr("Prefix").is_none_or(|p| p.trim().is_empty())
+    {
+        return r
+            .symbol
+            .pins_in_order()
+            .iter()
+            .map(|p| p.name().to_string())
+            .collect();
+    }
+    let mut seen = HashSet::new();
+    sch.flags()
+        .filter(|f| f.iopin.is_some() && !f.name.is_empty() && f.name != "0")
+        .filter(|f| seen.insert(f.name.to_ascii_lowercase()))
+        .map(|f| f.name.clone())
+        .collect()
+}
+
+/// Hierarchy › Export as Subcircuit: the sheet as a self-contained
+/// `.subckt <name> <ports>` … `.ends <name>` definition (nested blocks,
+/// default models and ModelFile `.lib` lines included inside), for use as a
+/// library model. `ports` defaults to [`sheet_ports`].
+pub fn netlist_subckt(
+    sch: &Schematic,
+    path: Option<&Path>,
+    lib: &SymbolLibrary,
+    opts: &NetlistOptions,
+    name: &str,
+    ports: Option<&[String]>,
+) -> NetlistResult {
+    let dir = path.and_then(|p| p.parent()).map(Path::to_path_buf);
+    let mut ctx = Ctx {
+        lib,
+        opts,
+        defaults: DefaultDevices::default(),
+        model_files: Vec::new(),
+        blocks_done: HashSet::new(),
+        block_texts: Vec::new(),
+        diagnostics: Vec::new(),
+        depth: 0,
+    };
+    // The sheet is not a nested block of itself.
+    ctx.blocks_done.insert(name.to_ascii_lowercase());
+    let body = ctx.sheet(sch, dir.as_deref());
+    let ports: Vec<String> = match ports {
+        Some(p) => p.to_vec(),
+        None => sheet_ports(sch, name, dir.as_deref(), lib),
+    };
+    let src = path
+        .map(|p| p.display().to_string())
+        .unwrap_or_else(|| format!("{name}.asc"));
+    let mut out = format!("* {name} subcircuit, exported from {src}\n");
+    if let Some(g) = &opts.generator {
+        out += &format!("* {g}\n");
+    }
+    if ports.is_empty() {
+        ctx.diagnostics.push(format!(
+            "{name} has no ports: label nets as input, output or bidirectional ports"
+        ));
+    }
+    out += &format!(".subckt {name}");
+    for p in &ports {
+        out.push(' ');
+        out += p;
+    }
+    out.push('\n');
+    for l in &body.elements {
+        out += l;
+        out.push('\n');
+    }
+    for b in &ctx.block_texts {
+        out += b;
+    }
+    out += &ctx.default_models();
+    for l in &body.texts {
+        // Analyses and other run control have no meaning inside a model.
+        if is_run_directive(&l.trim_start().to_ascii_lowercase()) {
+            ctx.diagnostics
+                .push(format!("Left out of the subcircuit: {l}"));
+            continue;
+        }
+        out += l;
+        out.push('\n');
+    }
+    ctx.model_files.sort_by(|a, b| a.file.cmp(&b.file));
+    for mf in &ctx.model_files {
+        out += &format!(".lib {}\n", mf.file);
+    }
+    out += &format!(".ends {name}\n");
+    if opts.convert_mu {
+        out = out.replace(['µ', 'μ'], "u");
+    }
+    NetlistResult {
+        text: out,
+        diagnostics: ctx.diagnostics,
+    }
+}
+
+/// Directives that control a run rather than describe the circuit.
+fn is_run_directive(lower: &str) -> bool {
+    const RUN: [&str; 17] = [
+        ".tran",
+        ".ac",
+        ".dc",
+        ".op",
+        ".noise",
+        ".tf",
+        ".four",
+        ".fra",
+        ".net",
+        ".step",
+        ".meas",
+        ".measure",
+        ".save",
+        ".options",
+        ".option",
+        ".backanno",
+        ".end",
+    ];
+    RUN.iter().any(|d| {
+        lower.starts_with(d)
+            && lower[d.len()..]
+                .chars()
+                .next()
+                .is_none_or(char::is_whitespace)
+    })
+}
+
 struct SheetOut {
     elements: Vec<String>,
     texts: Vec<String>,
@@ -567,7 +705,8 @@ impl Ctx<'_> {
                 .push(format!("Couldn't find schematic for symbol: {bare}"));
             return bare;
         };
-        let Ok(sub) = Schematic::read(&asc) else {
+        // Unsaved edits of an open sheet win over the file.
+        let Ok(sub) = self.lib.read_schematic(&asc) else {
             self.diagnostics
                 .push(format!("Couldn't read {}", asc.display()));
             return bare;
@@ -578,6 +717,27 @@ impl Ctx<'_> {
             .iter()
             .map(|p| p.name().to_string())
             .collect();
+        // A pin connects to the sheet's net of the same name: say so when
+        // there is none (LTspice leaves the pin open), or a port has no pin.
+        let nets: HashSet<String> = sub.flags().map(|f| f.name.to_ascii_lowercase()).collect();
+        for p in ports.iter().filter(|p| !p.is_empty()) {
+            if !nets.contains(&p.to_ascii_lowercase()) {
+                self.diagnostics.push(format!(
+                    "Block {bare}: pin {p} has no net named {p} in {file}"
+                ));
+            }
+        }
+        let pins: HashSet<String> = ports.iter().map(|p| p.to_ascii_lowercase()).collect();
+        let mut seen = HashSet::new();
+        for f in sub.flags() {
+            let k = f.name.to_ascii_lowercase();
+            if f.iopin.is_some() && f.name != "0" && !pins.contains(&k) && seen.insert(k) {
+                self.diagnostics.push(format!(
+                    "Block {bare}: port {} in {file} has no pin on the symbol",
+                    f.name
+                ));
+            }
+        }
         // Outer blocks come before the blocks they contain.
         let slot = self.block_texts.len();
         self.block_texts.push(String::new());
@@ -719,6 +879,130 @@ mod tests {
     use super::*;
 
     const RES: &str = "Version 4\nSymbolType CELL\nSYMATTR Prefix R\nPIN 16 16 NONE 0\nPINATTR PinName A\nPINATTR SpiceOrder 1\nPIN 16 96 NONE 0\nPINATTR PinName B\nPINATTR SpiceOrder 2\n";
+
+    fn tmp(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("tspice-netlist-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    const BLOCK: &str = "Version 4\nSymbolType BLOCK\nRECTANGLE Normal 0 0 64 64\nPIN 0 32 LEFT 8\nPINATTR PinName in\nPINATTR SpiceOrder 1\n";
+    const TOP: &str = "Version 4\nSHEET 1 880 680\nWIRE 0 32 -32 32\nFLAG -32 32 n1\nSYMBOL sub 0 0 R0\nSYMATTR InstName X1\nTEXT 0 200 Left 2 !.op\n";
+    const SUB: &str = "Version 4\nSHEET 1 880 680\nFLAG 16 16 in\nIOPIN 16 16 In\nFLAG 16 96 0\nSYMBOL res 0 0 R0\nSYMATTR InstName R1\nSYMATTR Value 1k\nTEXT 0 200 Left 2 !.tran 1m\n";
+
+    fn hier_dir(name: &str) -> PathBuf {
+        let d = tmp(name);
+        std::fs::write(d.join("res.asy"), RES).unwrap();
+        std::fs::write(d.join("sub.asy"), BLOCK).unwrap();
+        std::fs::write(d.join("sub.asc"), SUB).unwrap();
+        std::fs::write(d.join("top.asc"), TOP).unwrap();
+        d
+    }
+
+    #[test]
+    fn overlays_replace_sheets_and_symbols_on_disk() {
+        let d = hier_dir("overlay");
+        let lib = SymbolLibrary::new(crate::library::LibraryConfig::default());
+        let top = Schematic::parse_str(TOP);
+        let opts = NetlistOptions::default();
+        let r = netlist(&top, Some(&d.join("top.asc")), &lib, &opts);
+        assert!(
+            r.text.contains(".subckt sub in\nR1 in 0 1k\n"),
+            "{}",
+            r.text
+        );
+        // Unsaved edits of the child sheet and of the resistor symbol (pins
+        // swapped) are netlisted instead of the files.
+        let lib = SymbolLibrary::new(crate::library::LibraryConfig::default());
+        let swapped = RES
+            .replace("SpiceOrder 1", "SpiceOrder X")
+            .replace("SpiceOrder 2", "SpiceOrder 1")
+            .replace("SpiceOrder X", "SpiceOrder 2");
+        lib.set_overlays([
+            (d.join("sub.asc"), SUB.replace("1k", "2k")),
+            (d.join(".").join("RES.asy"), swapped),
+        ]);
+        let r = netlist(&top, Some(&d.join("top.asc")), &lib, &opts);
+        assert!(
+            r.text.contains(".subckt sub in\nR1 0 in 2k\n"),
+            "{}",
+            r.text
+        );
+        assert_eq!(std::fs::read_to_string(d.join("sub.asc")).unwrap(), SUB);
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    #[test]
+    fn warns_about_block_pins_and_ports_that_do_not_match() {
+        let d = hier_dir("ports");
+        let lib = SymbolLibrary::new(crate::library::LibraryConfig::default());
+        let top = Schematic::parse_str(TOP);
+        let opts = NetlistOptions::default();
+        let r = netlist(&top, Some(&d.join("top.asc")), &lib, &opts);
+        assert!(
+            !r.diagnostics.iter().any(|m| m.contains("Block")),
+            "{:?}",
+            r.diagnostics
+        );
+        // Rename the sheet's port: the pin has no net, the new port no pin.
+        let lib = SymbolLibrary::new(crate::library::LibraryConfig::default());
+        lib.set_overlays([(
+            d.join("sub.asc"),
+            SUB.replace(
+                "FLAG 16 16 in\nIOPIN 16 16 In",
+                "FLAG 16 16 inp\nIOPIN 16 16 In",
+            ),
+        )]);
+        let r = netlist(&top, Some(&d.join("top.asc")), &lib, &opts);
+        assert!(
+            r.diagnostics
+                .iter()
+                .any(|m| m == "Block sub: pin in has no net named in in sub.asc"),
+            "{:?}",
+            r.diagnostics
+        );
+        assert!(
+            r.diagnostics
+                .iter()
+                .any(|m| m == "Block sub: port inp in sub.asc has no pin on the symbol"),
+            "{:?}",
+            r.diagnostics
+        );
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    #[test]
+    fn exports_sheet_as_subcircuit() {
+        let d = hier_dir("export");
+        let lib = SymbolLibrary::new(crate::library::LibraryConfig::default());
+        let sub = Schematic::parse_str(SUB);
+        let r = netlist_subckt(
+            &sub,
+            Some(&d.join("sub.asc")),
+            &lib,
+            &NetlistOptions::default(),
+            "sub",
+            None,
+        );
+        assert!(
+            r.text.contains(".subckt sub in\nR1 in 0 1k\n"),
+            "{}",
+            r.text
+        );
+        assert!(r.text.ends_with(".ends sub\n"), "{}", r.text);
+        // The analysis is not part of a model.
+        assert!(!r.text.contains(".tran"), "{}", r.text);
+        assert!(r.diagnostics.iter().any(|m| m.contains(".tran")));
+        // Without a block symbol, the IOPIN labels are the ports.
+        std::fs::remove_file(d.join("sub.asy")).unwrap();
+        let lib = SymbolLibrary::new(crate::library::LibraryConfig::default());
+        assert_eq!(
+            sheet_ports(&sub, "sub", Some(&d), &lib),
+            vec!["in".to_string()]
+        );
+        std::fs::remove_dir_all(&d).ok();
+    }
 
     #[test]
     fn element_names_and_shorts() {
