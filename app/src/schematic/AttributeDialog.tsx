@@ -5,14 +5,14 @@
  */
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
-import { ATTR_IDS, getAttr, setAttr, type AttrWindow, type SymbolDef, type SymbolInstance } from "../model/schematic";
+import { ATTR_IDS, getAttr, setAttr, type Attr, type AttrWindow, type SymbolDef, type SymbolInstance } from "../model/schematic";
 import { Dialog } from "../ui/modal";
 import { effectiveWindows, windowVisible } from "./scene";
 
 export const COMMON_ATTRS = ["InstName", "Value", "Value2", "SpiceLine", "SpiceLine2", "SpiceModel"] as const;
 
 export interface AttributeEdit {
-  attrs: [string, string][];
+  attrs: Attr[];
   windows: AttrWindow[];
 }
 
@@ -45,7 +45,7 @@ function newWindowPos(wins: AttrWindow[]): { x: number; y: number; just: string 
 
 /** Apply the common-view rows to an instance. */
 export function applyRows(inst: SymbolInstance, def: SymbolDef | null | undefined, rows: Row[]): AttributeEdit {
-  let attrs = inst.attrs.map((a) => [...a] as [string, string]);
+  let attrs: Attr[] = inst.attrs.map((a) => [...a] as Attr);
   let windows = inst.windows.map((w) => ({ ...w }));
   const initial = initialRows(inst, def);
   rows.forEach((r, i) => {

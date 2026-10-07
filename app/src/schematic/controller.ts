@@ -3,16 +3,15 @@
  * history, the symbol cache, the editor state machine and the view
  * transform; SchematicView renders it and forwards pointer input.
  */
-import { basename, bridge, dirname } from "../bridge";
+import { basename, dirname } from "../bridge";
 import type { FileFilter } from "../bridge/types";
 import type { Context } from "../commands/registry";
 import { emptySchematic, getAttr, type Point, type Schematic, type SymbolDef, type SymbolInstance, type TextItem } from "../model/schematic";
 import { settings } from "../settings/settings";
 import { themeChanged } from "../styles/theme";
-import { parseAsc, writeAsc } from "../temp/asc";
 import { notify } from "../ui/toast";
 import { Emitter } from "../util/store";
-import { decodeText, encodeLtspiceText, type TextEncoding } from "../util/textio";
+import { openSchematic, saveSchematic } from "../bridge/engine";
 import { DocController, type DocKind } from "../workspace/types";
 import { Editor, type EditorHost } from "./editor";
 import { rectIsEmpty, toWorld, type Rect } from "./geometry";
@@ -37,7 +36,6 @@ export class SchematicController extends DocController implements EditorHost {
   readonly symbols: SymbolLibrary;
   readonly editor: Editor;
   private history: History<Schematic>;
-  private encoding: TextEncoding;
   private readonly draftName: string;
   private sceneCache: { sch: Schematic; ver: number; scene: Scene } | null = null;
   private previewScene: { sch: Schematic; ver: number; scene: Scene } | null = null;
@@ -51,10 +49,9 @@ export class SchematicController extends DocController implements EditorHost {
   private autoFit = true;
   canvas: HTMLCanvasElement | null = null;
 
-  constructor(path: string | null, sch: Schematic, encoding: TextEncoding = "windows-1252") {
+  constructor(path: string | null, sch: Schematic) {
     super(path);
     this.history = new History(sch);
-    this.encoding = encoding;
     draftSeq += path ? 0 : 1;
     this.draftName = `Draft${draftSeq}.asc`;
     this.symbols = new SymbolLibrary(() => (this.path ? dirname(this.path) : null));
@@ -85,9 +82,9 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   static async open(path: string): Promise<SchematicController> {
-    const bytes = await bridge.readFile(path);
-    const { text, encoding } = decodeText(bytes);
-    return new SchematicController(path, parseAsc(text), encoding);
+    const sch = await openSchematic(path);
+    if (sch.file?.diagnostics.length) console.warn(`${path}:\n${sch.file.diagnostics.join("\n")}`);
+    return new SchematicController(path, sch);
   }
 
   static createNew(): SchematicController {
@@ -113,9 +110,7 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   async save(path: string): Promise<void> {
-    const text = writeAsc(this.schematic);
-    const bytes = encodeLtspiceText(text, this.encoding === "utf-8" ? undefined : this.encoding);
-    await bridge.writeFile(path, bytes);
+    await saveSchematic(path, this.schematic);
     const dirChanged = !this.path || dirname(this.path) !== dirname(path);
     this.path = path;
     this.history.markSaved();

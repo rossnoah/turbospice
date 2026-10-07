@@ -29,14 +29,7 @@ export const tauriBridge: EngineBridge = {
   async saveDialog(opts) {
     return (await save({ title: opts.title, filters: opts.filters, defaultPath: opts.defaultPath })) ?? null;
   },
-  async resolveSymbol(name, schematicDir, searchPaths) {
-    const r = await invoke<{ path: string } | null>("symbol_resolve", {
-      name,
-      schematicDir,
-      searchPaths,
-    });
-    return r?.path ?? null;
-  },
+  engine: (cmd, args) => invoke("engine", { cmd, args }),
   async openWaveform(path) {
     const buf = await invoke<ArrayBuffer>("wave_open", { path });
     return decodeWaveBin(buf, path);

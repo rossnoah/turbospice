@@ -8,6 +8,7 @@
 import type { WaveDataset, WaveVariable } from "../model/wave";
 import { unitForVar } from "../util/units";
 import { MinMaxPyramid, lowerBound, upperBound } from "./decimate";
+import { compileExpr, evalExpr, type CompiledExpr } from "./expr";
 
 /** How complex (AC) data is shown in a pane. */
 export type ComplexMode = "bode" | "linear" | "reim";
@@ -28,7 +29,7 @@ export function phaseDeg(re: number, im: number): number {
 export function quantityUnit(v: WaveVariable, q: Quantity): string {
   if (q === "db") return "dB";
   if (q === "phase") return "°";
-  return unitForVar(v.name, v.kind);
+  return derivedUnits.get(v) ?? unitForVar(v.name, v.kind);
 }
 
 /** The axis (independent) variable's unit. */
@@ -40,21 +41,130 @@ export function axisUnit(ds: WaveDataset): string {
 // ---------------------------------------------------------------- trace names
 
 /**
- * Hook for waveform expressions. Today a trace is a plain variable name
- * (case-insensitive). TODO(expressions): evaluate arithmetic like
- * `V(out)-V(in)` or `I(R1)*V(n1)` with the tspice-expr evaluator and return a
- * computed variable instead of `null`.
+ * Expression traces are evaluated once per dataset and appended to it as
+ * derived variables (after the file's own variables), so everything keyed by
+ * variable index (series cache, cursors, autoscale, legends) works unchanged.
  */
-export function resolveTrace(ds: WaveDataset, name: string): number | null {
-  const want = name.trim().toLowerCase();
-  if (!want) return null;
-  for (let i = 1; i < ds.variables.length; i++) if (ds.variables[i].name.toLowerCase() === want) return i;
+interface DerivedInfo {
+  /** Number of variables that came from the file; derived ones follow. */
+  fileCount: number;
+  /** Normalized expression → variable index. */
+  byKey: Map<string, number>;
+  /** Normalized expression → error message. */
+  failed: Map<string, string>;
+}
+
+const derivedInfo = new WeakMap<WaveDataset, DerivedInfo>();
+const derivedUnits = new WeakMap<WaveVariable, string>();
+
+function info(ds: WaveDataset): DerivedInfo {
+  let d = derivedInfo.get(ds);
+  if (!d) {
+    d = { fileCount: ds.variables.length, byKey: new Map(), failed: new Map() };
+    derivedInfo.set(ds, d);
+  }
+  return d;
+}
+
+const exprKey = (s: string) => s.replace(/\s+/g, "").toLowerCase();
+
+/** The dataset's own variables (axis first), without derived expression variables. */
+export function fileVariables(ds: WaveDataset): WaveVariable[] {
+  const n = derivedInfo.get(ds)?.fileCount ?? ds.variables.length;
+  return n === ds.variables.length ? ds.variables : ds.variables.slice(0, n);
+}
+
+/** True if variable `idx` was computed from an expression. */
+export function isDerived(ds: WaveDataset, idx: number): boolean {
+  const n = derivedInfo.get(ds)?.fileCount;
+  return n !== undefined && idx >= n;
+}
+
+/** Plain (case-insensitive) variable name or bare node name → index, ignoring expressions. */
+function findPlain(ds: WaveDataset, want: string): number | null {
+  const count = derivedInfo.get(ds)?.fileCount ?? ds.variables.length;
+  for (let i = 1; i < count; i++) if (ds.variables[i].name.toLowerCase() === want) return i;
   // Bare node name → V(node)
   if (!want.includes("(")) {
     const v = `v(${want})`;
-    for (let i = 1; i < ds.variables.length; i++) if (ds.variables[i].name.toLowerCase() === v) return i;
+    for (let i = 1; i < count; i++) if (ds.variables[i].name.toLowerCase() === v) return i;
   }
   return null;
+}
+
+/** Cached outcome for `text` (index or error), or undefined if not seen yet. */
+function lookup(ds: WaveDataset, text: string): { index: number } | { error: string } | undefined {
+  if (!text) return { error: "Empty trace name" };
+  const plain = findPlain(ds, text.toLowerCase());
+  if (plain !== null) return { index: plain };
+  const d = derivedInfo.get(ds);
+  const key = exprKey(text);
+  const hit = d?.byKey.get(key);
+  if (hit !== undefined) return { index: hit };
+  const error = d?.failed.get(key);
+  return error === undefined ? undefined : { error };
+}
+
+function compileTrace(ds: WaveDataset, text: string): CompiledExpr | string {
+  try {
+    const c = compileExpr(text, fileVariables(ds));
+    return c.single === 0 ? `${ds.variables[0].name} is the x axis` : c;
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+}
+
+/**
+ * Resolve a trace name to a variable index: a plain variable (case-insensitive),
+ * a bare node name (`out` → V(out)), or an expression (`V(a,b)`, `V(n1)*I(R1)`,
+ * `db(V(out)/V(in))`; see expr.ts), which is evaluated on every run and
+ * appended to `ds` as a derived variable (memoized per normalized text).
+ */
+export function resolveTraceChecked(ds: WaveDataset, name: string): { index: number } | { error: string } {
+  const text = name.trim();
+  const known = lookup(ds, text);
+  if (known) return known;
+  const di = info(ds);
+  const key = exprKey(text);
+  const c = compileTrace(ds, text);
+  if (typeof c === "string") {
+    di.failed.set(key, c);
+    return { error: c };
+  }
+  if (c.single !== undefined) {
+    di.byKey.set(key, c.single);
+    return { index: c.single };
+  }
+  const index = ds.variables.length;
+  const v: WaveVariable = { name: text, kind: c.kind };
+  derivedUnits.set(v, c.unit);
+  for (const run of ds.runs) {
+    const val = evalExpr(c, run);
+    run.re = [...run.re, val.re];
+    if (run.im) run.im = [...run.im, val.im ?? new Float64Array(val.re.length)];
+  }
+  ds.variables = [...ds.variables, v];
+  di.byKey.set(key, index);
+  return { index };
+}
+
+/** Variable index of a trace name or expression (see `resolveTraceChecked`), or null. */
+export function resolveTrace(ds: WaveDataset, name: string): number | null {
+  const r = resolveTraceChecked(ds, name);
+  return "index" in r ? r.index : null;
+}
+
+/**
+ * Why `name` can't be plotted, or null if it can. Validates expressions
+ * without evaluating them or adding anything to the dataset, so it is cheap
+ * enough to call while the user types.
+ */
+export function traceError(ds: WaveDataset, name: string): string | null {
+  const text = name.trim();
+  const known = lookup(ds, text);
+  if (known) return "error" in known ? known.error : null;
+  const c = compileTrace(ds, text);
+  return typeof c === "string" ? c : null;
 }
 
 const INPUT_NODES = new Set(["in", "vin", "inp", "inn", "input", "vcc", "vdd", "vee", "vss", "vp", "vn", "v+", "v-", "supply", "vsup"]);
@@ -65,7 +175,7 @@ const INPUT_NODES = new Set(["in", "vin", "inp", "inn", "input", "vcc", "vdd", "
  * node, else the first voltage, else the first non-axis variable.
  */
 export function defaultTraces(ds: WaveDataset): string[] {
-  const vars = ds.variables.slice(1);
+  const vars = fileVariables(ds).slice(1);
   if (vars.length === 0) return [];
   const out = vars.find((v) => v.name.toLowerCase() === "v(out)");
   if (out) return [out.name];

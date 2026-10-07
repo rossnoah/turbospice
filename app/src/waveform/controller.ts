@@ -8,7 +8,7 @@ import type { WaveDataset } from "../model/wave";
 import { Emitter } from "../util/store";
 import { DocController } from "../workspace/types";
 import { formatEngLabel, panRange, zoomRange, type Range } from "./axes";
-import { SeriesCache, defaultTraces, interpAt, resolveTrace, runLabel, type ComplexMode } from "./data";
+import { SeriesCache, defaultTraces, interpAt, resolveTrace, resolveTraceChecked, runLabel, type ComplexMode } from "./data";
 import { buildPaneModel, fitAxis, fullX, selectedRuns, type PaneModel, type PlotLine } from "./plotmodel";
 import * as S from "./state";
 import type { CursorState, PaneState, ViewState } from "./state";
@@ -260,10 +260,21 @@ export class WaveformController extends DocController {
 
   // ------------------------------------------------------------ traces & panes
 
-  addTraces(names: string[], paneIndex?: number): void {
-    const valid = names.filter((n) => resolveTrace(this.ds, n) !== null);
-    if (valid.length === 0) return;
-    this.commit(S.addTraces(this._state, valid, paneIndex));
+  /**
+   * Add traces by variable name or expression (`V(out)`, `out`, `V(a,b)`,
+   * `V(n1)*I(R1)`, `db(V(out)/V(in))`). Names that can't be resolved are
+   * skipped; returns their error messages (empty when all were added).
+   */
+  addTraces(names: string[], paneIndex?: number): string[] {
+    const valid: string[] = [];
+    const errors: string[] = [];
+    for (const n of names) {
+      const r = resolveTraceChecked(this.ds, n);
+      if ("index" in r) valid.push(n.trim());
+      else errors.push(`${n.trim()}: ${r.error}`);
+    }
+    if (valid.length > 0) this.commit(S.addTraces(this._state, valid, paneIndex));
+    return errors;
   }
 
   removeTrace(traceId: string): void {
