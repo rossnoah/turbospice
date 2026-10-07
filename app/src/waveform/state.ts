@@ -1,17 +1,56 @@
 /**
- * Waveform view state (panes, traces, zoom, cursors) and pure operations on
- * it. States are immutable: every operation returns a new object, which makes
- * undo/redo a stack of snapshots. See state.test.ts.
+ * Waveform view state (panes, traces, zoom, cursors, annotations) and pure
+ * operations on it. States are immutable: every operation returns a new
+ * object, which makes undo/redo a stack of snapshots. See state.test.ts.
  */
 import type { Range } from "./axes";
 import type { ComplexMode } from "./data";
 
 export interface TraceRef {
   id: string;
-  /** Variable name (later: an expression). */
+  /** Variable name or expression. */
   name: string;
   /** Palette index (`--trace-N`). */
   color: number;
+  /** Custom colour (`#rrggbb`) that overrides the palette. */
+  rgb?: string;
+}
+
+/** Vertical scale: linear, logarithmic, or decibels (complex magnitude only). */
+export type YScale = "lin" | "log" | "db";
+
+/** What the right axis of a complex (AC) pane shows. */
+export type PhaseMode = "phase" | "groupDelay" | "none";
+
+export type AnnotationKind = "text" | "line" | "arrow" | "box" | "ellipse";
+export type LineStyle = "solid" | "dash" | "dot" | "dashdot";
+
+/** A user annotation in data coordinates (x: horizontal axis, y: the pane's left axis). */
+export interface Annotation {
+  id: string;
+  kind: AnnotationKind;
+  x1: number;
+  y1: number;
+  /** Second point (shapes); unused for text. */
+  x2: number;
+  y2: number;
+  text?: string;
+  /** CSS colour; empty = the plot's text colour. */
+  color?: string;
+  style?: LineStyle;
+  /** Text size in px. */
+  size?: number;
+  /** Original `.plt` style string, kept so unchanged annotations round-trip byte for byte. */
+  pltStyle?: string;
+  pltA?: number;
+  pltB?: number;
+}
+
+/** Explicit tick spacing per axis (null = automatic). */
+export interface Ticks {
+  x: number | null;
+  y: number | null;
+  y2: number | null;
 }
 
 export interface PaneState {
@@ -26,6 +65,18 @@ export interface PaneState {
   complexMode: ComplexMode;
   /** Relative height. */
   weight: number;
+  /** Left axis scale (complex Bode panes: magnitude in dB, linear or log). */
+  yScale: YScale;
+  /** Right axis scale (real data with a second unit). */
+  y2Scale: "lin" | "log";
+  /** Complex panes: phase, group delay, or nothing on the right axis. */
+  phase: PhaseMode;
+  /** Unwrap the phase (no ±180° jumps). */
+  unwrap: boolean;
+  ticks: Ticks;
+  annotations: Annotation[];
+  /** `.step` runs shown in this pane only; absent/null = the window's selection. */
+  steps?: number[] | null;
 }
 
 export interface CursorState {
@@ -33,7 +84,20 @@ export interface CursorState {
   traceId: string;
   /** Index into the dataset's runs (for stepped data). */
   run: number;
+  /** Position on the dataset's own axis (time, frequency...), also for parametric plots. */
   x: number;
+}
+
+/** Eye-diagram folding of the time axis. */
+export interface EyeState {
+  /** Unit interval (s). */
+  period: number;
+  /** Time shift before folding (s). */
+  delay: number;
+  /** Unit intervals shown side by side. */
+  periods: number;
+  /** Ignore data before this time (start-up). */
+  start: number;
 }
 
 export interface ViewState {
@@ -48,6 +112,15 @@ export interface ViewState {
   /** Selected `.step` runs; null = all. */
   steps: number[] | null;
   cursors: [CursorState | null, CursorState | null];
+  /** Logarithmic horizontal axis; null = the dataset's default (AC/noise sweeps). */
+  xLog: boolean | null;
+  /** Quantity plotted on the horizontal axis (parametric plot); null = the dataset axis. */
+  xExpr: string | null;
+  eye: EyeState | null;
+  /** Re-fit y when x changes. */
+  autorange: boolean;
+  /** Show the `.step` legend. */
+  annotateSteps: boolean;
 }
 
 let idSeq = 0;
@@ -57,7 +130,21 @@ export function newId(prefix: string): string {
 }
 
 export function newPane(): PaneState {
-  return { id: newId("p"), traces: [], y: null, y2: null, x: null, complexMode: "bode", weight: 1 };
+  return {
+    id: newId("p"),
+    traces: [],
+    y: null,
+    y2: null,
+    x: null,
+    complexMode: "bode",
+    weight: 1,
+    yScale: "db",
+    y2Scale: "lin",
+    phase: "phase",
+    unwrap: false,
+    ticks: { x: null, y: null, y2: null },
+    annotations: [],
+  };
 }
 
 export function initialState(): ViewState {
@@ -72,6 +159,11 @@ export function initialState(): ViewState {
     markPoints: false,
     steps: null,
     cursors: [null, null],
+    xLog: null,
+    xExpr: null,
+    eye: null,
+    autorange: false,
+    annotateSteps: false,
   };
 }
 
@@ -92,8 +184,9 @@ export function findTrace(s: ViewState, traceId: string | null): { pane: PaneSta
   return null;
 }
 
-/** Effective x range of a pane (null = full data). */
+/** Effective x range of a pane (null = full data). Nyquist panes have their own x (real part). */
 export function paneX(s: ViewState, pane: PaneState): Range | null {
+  if (pane.complexMode === "nyquist") return pane.x;
   return s.syncX ? s.x : (pane.x ?? s.x);
 }
 
@@ -125,7 +218,7 @@ export function deletePane(s: ViewState, id: string = s.activePane): ViewState {
   if (i < 0) return s;
   if (s.panes.length === 1) {
     // Last pane: clear it instead of leaving an empty view.
-    const p = { ...s.panes[0], traces: [], y: null, y2: null };
+    const p = { ...s.panes[0], traces: [], y: null, y2: null, annotations: [] };
     return { ...s, panes: [p], activeTrace: null, cursors: [null, null] };
   }
   const panes = s.panes.filter((p) => p.id !== id);
@@ -181,6 +274,44 @@ export function removeTrace(s: ViewState, traceId: string): ViewState {
   return { ...st, cursors, activeTrace };
 }
 
+/** Change a trace in place (expression, colour), keeping its id. */
+export function updateTrace(s: ViewState, traceId: string, patch: Partial<Omit<TraceRef, "id">>): ViewState {
+  const hit = findTrace(s, traceId);
+  if (!hit) return s;
+  return updatePane(s, hit.pane.id, (p) => ({ ...p, traces: p.traces.map((t) => (t.id === traceId ? { ...t, ...patch } : t)) }));
+}
+
+/**
+ * Move a trace to another pane (LTspice: drag its label), or copy it there.
+ * Moving to the same pane, or onto a pane that already has a trace with the
+ * same expression, changes nothing (a copy is then dropped). Cursors follow a
+ * moved trace.
+ */
+export function moveTrace(s: ViewState, traceId: string, toPane: string, copy = false, index?: number): ViewState {
+  const hit = findTrace(s, traceId);
+  const dest = s.panes.find((p) => p.id === toPane);
+  if (!hit || !dest) return s;
+  if (hit.pane.id === toPane) {
+    if (copy || index === undefined) return s;
+    // Reorder within the pane.
+    const rest = dest.traces.filter((t) => t.id !== traceId);
+    const at = Math.max(0, Math.min(index, rest.length));
+    rest.splice(at, 0, hit.trace);
+    return updatePane(s, toPane, (p) => ({ ...p, traces: rest }));
+  }
+  if (dest.traces.some((t) => t.name.toLowerCase() === hit.trace.name.toLowerCase())) return s;
+  const moved: TraceRef = copy ? { ...hit.trace, id: newId("t"), color: nextColor(s) } : hit.trace;
+  let st = s;
+  if (!copy) st = updatePane(st, hit.pane.id, (p) => ({ ...p, traces: p.traces.filter((t) => t.id !== traceId) }));
+  st = updatePane(st, toPane, (p) => {
+    const traces = [...p.traces];
+    traces.splice(index === undefined ? traces.length : Math.max(0, Math.min(index, traces.length)), 0, moved);
+    return { ...p, traces };
+  });
+  const cursors = copy ? s.cursors : (s.cursors.map((c) => (c && c.traceId === traceId ? { ...c, paneId: toPane } : c)) as ViewState["cursors"]);
+  return { ...st, cursors, activeTrace: moved.id, activePane: toPane };
+}
+
 /**
  * Keep only traces whose names `exists`; drop cursors on removed traces.
  * Used when a re-run replaces the dataset.
@@ -209,8 +340,27 @@ export function setSyncX(s: ViewState, on: boolean): ViewState {
 
 /** Set the x range of a pane (all panes when synchronized). */
 export function setX(s: ViewState, paneId: string, x: Range | null): ViewState {
+  const pane = s.panes.find((p) => p.id === paneId);
+  if (pane?.complexMode === "nyquist") return updatePane(s, paneId, (p) => ({ ...p, x }));
   if (s.syncX) return { ...s, x };
   return updatePane(s, paneId, (p) => ({ ...p, x }));
+}
+
+export function addAnnotation(s: ViewState, paneId: string, a: Omit<Annotation, "id">): ViewState {
+  return updatePane(s, paneId, (p) => ({ ...p, annotations: [...p.annotations, { ...a, id: newId("a") }] }));
+}
+
+export function updateAnnotation(s: ViewState, paneId: string, id: string, patch: Partial<Annotation>): ViewState {
+  return updatePane(s, paneId, (p) => ({ ...p, annotations: p.annotations.map((a) => (a.id === id ? { ...a, ...patch } : a)) }));
+}
+
+export function removeAnnotation(s: ViewState, paneId: string, id: string): ViewState {
+  return updatePane(s, paneId, (p) => ({ ...p, annotations: p.annotations.filter((a) => a.id !== id) }));
+}
+
+/** Fill in fields added after a state was created (old snapshots, `.plt` loading). */
+export function normalizePane(p: Partial<PaneState> & { id: string }): PaneState {
+  return { ...newPane(), ...p, id: p.id } as PaneState;
 }
 
 /** True if two states differ in anything undo should track. */

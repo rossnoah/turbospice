@@ -9,12 +9,17 @@ import type { WaveDataset, WaveVariable } from "../model/wave";
 import { unitForVar } from "../util/units";
 import { MinMaxPyramid, lowerBound, upperBound } from "./decimate";
 import { compileExpr, evalExpr, type CompiledExpr } from "./expr";
+import { plotDefs, wavePrefs } from "./prefs";
 
-/** How complex (AC) data is shown in a pane. */
-export type ComplexMode = "bode" | "linear" | "reim";
+/**
+ * How complex (AC) data is shown in a pane: Bode (magnitude and phase or
+ * group delay against frequency), Nyquist (imaginary against real part) or
+ * Cartesian (real and imaginary parts against frequency).
+ */
+export type ComplexMode = "bode" | "reim" | "nyquist";
 
 /** What is extracted from a (possibly complex) variable. */
-export type Quantity = "re" | "im" | "db" | "phase" | "mag";
+export type Quantity = "re" | "im" | "db" | "phase" | "mag" | "phaseU" | "gd";
 
 export function dB(re: number, im: number): number {
   return 20 * Math.log10(Math.hypot(re, im));
@@ -25,10 +30,43 @@ export function phaseDeg(re: number, im: number): number {
   return (Math.atan2(im, re) * 180) / Math.PI;
 }
 
+/** Remove ±360° jumps from a phase series (degrees), in place order. */
+export function unwrapDeg(p: Float64Array): Float64Array {
+  const out = new Float64Array(p.length);
+  let off = 0;
+  for (let i = 0; i < p.length; i++) {
+    if (i > 0 && Number.isFinite(p[i]) && Number.isFinite(p[i - 1])) {
+      const d = p[i] + off - out[i - 1];
+      if (d > 180) off -= 360 * Math.round(d / 360);
+      else if (d < -180) off += 360 * Math.round(-d / 360);
+    }
+    out[i] = p[i] + off;
+  }
+  return out;
+}
+
+/**
+ * Group delay −dφ/dω (s) from an unwrapped phase in degrees against
+ * frequency in Hz (central differences, one-sided at the ends).
+ */
+export function groupDelay(f: ArrayLike<number>, phDeg: ArrayLike<number>): Float64Array {
+  const n = f.length;
+  const out = new Float64Array(n);
+  if (n < 2) return out;
+  for (let i = 0; i < n; i++) {
+    const a = i === 0 ? 0 : i - 1;
+    const b = i === n - 1 ? n - 1 : i + 1;
+    const df = f[b] - f[a];
+    out[i] = df === 0 ? NaN : -(phDeg[b] - phDeg[a]) / (360 * df);
+  }
+  return out;
+}
+
 /** Unit of a quantity of a variable (dB and ° for magnitude/phase). */
 export function quantityUnit(v: WaveVariable, q: Quantity): string {
   if (q === "db") return "dB";
-  if (q === "phase") return "°";
+  if (q === "phase" || q === "phaseU") return "°";
+  if (q === "gd") return "s";
   return derivedUnits.get(v) ?? unitForVar(v.name, v.kind);
 }
 
@@ -66,7 +104,22 @@ function info(ds: WaveDataset): DerivedInfo {
   return d;
 }
 
-const exprKey = (s: string) => s.replace(/\s+/g, "").toLowerCase();
+/** Memo key: the normalized text plus the options that change its value (angle unit, plot.defs). */
+const exprKey = (s: string) => {
+  const p = wavePrefs.get();
+  return `${s.replace(/\s+/g, "").toLowerCase()}${p.radians ? "" : "|deg"}${p.plotDefs.trim() ? `|defs:${p.plotDefs.length}:${hashText(p.plotDefs)}` : ""}`;
+};
+
+function hashText(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
+  return h >>> 0;
+}
+
+/** Variables not yet loaded (lazy datasets); see `WaveDataset.lazy`. */
+export function isLoaded(ds: WaveDataset, idx: number): boolean {
+  return !ds.lazy || ds.lazy.loaded.has(idx);
+}
 
 /** The dataset's own variables (axis first), without derived expression variables. */
 export function fileVariables(ds: WaveDataset): WaveVariable[] {
@@ -107,11 +160,23 @@ function lookup(ds: WaveDataset, text: string): { index: number } | { error: str
 
 function compileTrace(ds: WaveDataset, text: string): CompiledExpr | string {
   try {
-    const c = compileExpr(text, fileVariables(ds));
+    const c = compileExpr(text, fileVariables(ds), { complex: ds.complex, radians: wavePrefs.get().radians, defs: plotDefs().defs });
     return c.single === 0 ? `${ds.variables[0].name} is the x axis` : c;
   } catch (e) {
     return e instanceof Error ? e.message : String(e);
   }
+}
+
+/**
+ * File variables an expression (or plain name) reads, for lazy loading; an
+ * empty list when it doesn't compile.
+ */
+export function traceUses(ds: WaveDataset, name: string): number[] {
+  const text = name.trim();
+  const plain = findPlain(ds, text.toLowerCase());
+  if (plain !== null) return isDerived(ds, plain) ? [] : [plain];
+  const c = compileTrace(ds, text);
+  return typeof c === "string" ? [] : c.uses.filter((i) => i > 0);
 }
 
 /**
@@ -135,11 +200,22 @@ export function resolveTraceChecked(ds: WaveDataset, name: string): { index: num
     di.byKey.set(key, c.single);
     return { index: c.single };
   }
+  const missing = c.uses.filter((i) => !isLoaded(ds, i));
+  // Not memoized: it works once the data is loaded.
+  if (missing.length) return { error: `Loading ${missing.map((i) => ds.variables[i].name).join(", ")}…` };
   const index = ds.variables.length;
   const v: WaveVariable = { name: text, kind: c.kind };
   derivedUnits.set(v, c.unit);
-  for (const run of ds.runs) {
-    const val = evalExpr(c, run);
+  let vals: { re: Float64Array; im?: Float64Array }[];
+  try {
+    vals = ds.runs.map((run) => evalExpr(c, run, ds.runs));
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    di.failed.set(key, msg);
+    return { error: msg };
+  }
+  for (const [r, run] of ds.runs.entries()) {
+    const val = vals[r];
     run.re = [...run.re, val.re];
     if (run.im) run.im = [...run.im, val.im ?? new Float64Array(val.re.length)];
   }
@@ -228,12 +304,50 @@ function finiteMinMax(y: Float64Array): [number, number] {
   return [mn, mx];
 }
 
+/** What a pane's horizontal axis shows. */
+export type XSource =
+  | { kind: "axis" }
+  /** Parametric plot (quantity plotted) or Nyquist: another variable's quantity. */
+  | { kind: "var"; varIdx: number; q: Quantity }
+  /** Eye diagram: time folded modulo `period × periods`, shifted by `delay`, after `start`. */
+  | { kind: "eye"; period: number; delay: number; periods: number; start: number };
+
+function xsKey(xs: XSource): string {
+  if (xs.kind === "axis") return "";
+  if (xs.kind === "var") return `x${xs.varIdx}${xs.q}`;
+  return `eye${xs.period},${xs.delay},${xs.periods},${xs.start}`;
+}
+
+/** Smallest positive finite value of a series in `[xmin, xmax]` (log axes). */
+export function positiveMin(s: Series, xmin = -Infinity, xmax = Infinity): number {
+  let m = Infinity;
+  for (let i = 0; i < s.x.length; i++) {
+    const xv = s.x[i];
+    if (xv < xmin || xv > xmax) continue;
+    const v = s.y[i];
+    if (v > 0 && v < m) m = v;
+  }
+  return m;
+}
+
 /** Caches per-run axes and derived series of one dataset. */
 export class SeriesCache {
   private axes = new Map<number, RunAxis>();
   private series = new Map<string, Series>();
 
   constructor(readonly ds: WaveDataset) {}
+
+  /**
+   * Reuse another cache's axes and series for runs whose data didn't change
+   * (marching updates of stepped runs: finished runs keep their pyramids).
+   */
+  adopt(old: SeriesCache, runs: Set<number>): void {
+    for (const [r, a] of old.axes) if (runs.has(r)) this.axes.set(r, a);
+    for (const [k, s] of old.series) {
+      const r = Number(k.slice(0, k.indexOf("|")));
+      if (runs.has(r)) this.series.set(k, s);
+    }
+  }
 
   runAxis(run: number): RunAxis {
     let a = this.axes.get(run);
@@ -252,8 +366,19 @@ export class SeriesCache {
     const ax = this.runAxis(run);
     const re = r.re[varIdx];
     const im = r.im?.[varIdx];
+    if (!re || re.length !== r.re[0].length) {
+      // Not loaded yet (lazy datasets): nothing to draw, and not cached.
+      const empty = new Float64Array(0);
+      return { x: empty, y: empty, monotonic: true, ymin: Infinity, ymax: -Infinity, pyramid: () => new MinMaxPyramid(empty) };
+    }
     let y: Float64Array;
     switch (q) {
+      case "phaseU":
+        y = unwrapDeg(this.raw(run, varIdx, "phase"));
+        break;
+      case "gd":
+        y = groupDelay(r.re[0], unwrapDeg(this.raw(run, varIdx, "phase")));
+        break;
       case "re":
         y = re;
         break;
@@ -285,6 +410,74 @@ export class SeriesCache {
       ymax,
       pyramid: () => (pyr ??= new MinMaxPyramid(yy)),
     };
+    this.series.set(key, s);
+    return s;
+  }
+
+  /** A quantity in the file's point order (not reversed). */
+  private raw(run: number, varIdx: number, q: "phase"): Float64Array {
+    const r = this.ds.runs[run];
+    const re = r.re[varIdx];
+    const im = r.im?.[varIdx];
+    const y = new Float64Array(re.length);
+    if (q === "phase") for (let i = 0; i < y.length; i++) y[i] = phaseDeg(re[i], im ? im[i] : 0);
+    return y;
+  }
+
+  /**
+   * A series plotted against something other than the dataset axis: another
+   * variable's quantity (parametric X, Nyquist) or folded time (eye diagram).
+   * Points stay in time order; `monotonic` is set only when x never decreases.
+   * Eye diagrams get NaN breaks where the time axis wraps.
+   */
+  getXY(run: number, xs: XSource, varIdx: number, q: Quantity): Series {
+    if (xs.kind === "axis") return this.get(run, varIdx, q);
+    const key = `${run}|${varIdx}|${q}|${xsKey(xs)}`;
+    let s = this.series.get(key);
+    if (s) return s;
+    const ys = this.get(run, varIdx, q);
+    let x: Float64Array;
+    let y: Float64Array;
+    if (xs.kind === "var") {
+      x = this.get(run, xs.varIdx, xs.q).y;
+      y = ys.y;
+      if (x.length !== y.length) {
+        x = new Float64Array(0);
+        y = x;
+      }
+    } else {
+      const t = ys.x;
+      const span = xs.period * Math.max(1, xs.periods);
+      const xo: number[] = [];
+      const yo: number[] = [];
+      let prev = Infinity;
+      for (let i = 0; i < t.length; i++) {
+        if (t[i] < xs.start) continue;
+        let u = (t[i] - xs.start - xs.delay) % span;
+        if (u < 0) u += span;
+        if (u < prev && xo.length) {
+          // Wrap: finish the sweep at the right edge, break, restart at the left.
+          const tPrev = t[i - 1];
+          const yPrev = ys.y[i - 1];
+          const tEdge = tPrev + (span - prev);
+          const f = t[i] === tPrev ? 0 : (tEdge - tPrev) / (t[i] - tPrev);
+          const yEdge = yPrev + (ys.y[i] - yPrev) * f;
+          xo.push(span, NaN, 0);
+          yo.push(yEdge, NaN, yEdge);
+        }
+        xo.push(u);
+        yo.push(ys.y[i]);
+        prev = u;
+      }
+      x = new Float64Array(xo);
+      y = new Float64Array(yo);
+    }
+    let mono = true;
+    for (let i = 1; i < x.length && mono; i++) if (x[i] < x[i - 1]) mono = false;
+    const [ymin, ymax] = finiteMinMax(y);
+    let pyr: MinMaxPyramid | null = null;
+    const yy = y;
+    s = { x, y: yy, monotonic: mono && xs.kind === "var", ymin, ymax, pyramid: () => (pyr ??= new MinMaxPyramid(yy)) };
     this.series.set(key, s);
     return s;
   }

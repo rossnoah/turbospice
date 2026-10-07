@@ -42,10 +42,13 @@ describe("parsing and arithmetic", () => {
   it("precedence and associativity", () => {
     expect(num("1+2*3")).toBe(7);
     expect(num("(1+2)*3")).toBe(9);
-    expect(num("2^3^2")).toBe(512);
+    expect(num("2**3**2")).toBe(512);
+    expect(num("2^3")).toBe(0); // XOR on real data (oracle)
+    expect(num("0^1")).toBe(1);
     expect(num("2**3")).toBe(8);
-    expect(num("-2^2")).toBe(-4);
-    expect(num("2^-1")).toBe(0.5);
+    expect(num("-2**2")).toBe(4); // unary minus binds tighter (oracle)
+    expect(num("0-2**2")).toBe(-4);
+    expect(num("2**-1")).toBe(0.5);
     expect(num("8/4/2")).toBe(1);
     expect(num("10-4-3")).toBe(3);
     expect(num("--3")).toBe(3);
@@ -139,7 +142,7 @@ describe("errors", () => {
     expect(err("(1+2").message).toMatch(/expected '\)'/);
     expect(err("V(a").message).toMatch(/missing '\)'/);
     expect(err("1 2").message).toMatch(/position 3/);
-    expect(err("1 ? 2").pos).toBe(2);
+    expect(err("1 ? 2").pos).toBe(5);
     expect(() => parseExpr("")).toThrow(/unexpected end/);
   });
   it("reports unknown names", () => {
@@ -166,7 +169,7 @@ describe("complex math", () => {
     re: [new Float64Array(f), new Float64Array([2, 2, 2]), new Float64Array(f.map((x) => 2 / (1 + x * x)))],
     im: [new Float64Array(3), new Float64Array(3), new Float64Array(f.map((x) => (-2 * x) / (1 + x * x)))],
   };
-  const cev = (s: string) => evalExpr(compileExpr(s, vars), r);
+  const cev = (s: string) => evalExpr(compileExpr(s, vars, { complex: true }), r);
 
   it("db and phase of a complex ratio", () => {
     const db = Array.from(cev("db(V(out)/V(in))").re);

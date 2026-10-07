@@ -220,6 +220,7 @@ fn lex(src: &str) -> Result<Vec<Tok>, String> {
             '!' => "!",
             '~' => "!",
             '%' => "%",
+            '@' => "@",
             '?' => "?",
             ':' => ":",
             '\u{2265}' => ">=",
@@ -339,12 +340,23 @@ impl P {
         Ok(l)
     }
     fn pow(&mut self) -> Result<Expr, String> {
-        // unary minus binds tighter than ** in LTspice: -2**2 = 4
-        let mut l = self.unary()?;
-        while self.peek_op() == Some("**") {
+        // unary minus binds tighter than ** in LTspice: -2**2 = 4, and ** is
+        // right-associative: 2**3**2 = 512 (oracle, re/docs/spec/answers.md)
+        let l = self.unary()?;
+        if self.peek_op() == Some("**") {
             self.i += 1;
-            let r = self.unary()?;
-            l = Expr::Binary(BinaryOp::Pow, Box::new(l), Box::new(r));
+            let r = self.pow()?;
+            return Ok(Expr::Binary(BinaryOp::Pow, Box::new(l), Box::new(r)));
+        }
+        Ok(l)
+    }
+    /// `x@k`: the data of `x` from run `k` (1-based), binding tightest.
+    fn step_sel(&mut self) -> Result<Expr, String> {
+        let mut l = self.primary()?;
+        while self.peek_op() == Some("@") {
+            self.i += 1;
+            let r = self.primary()?;
+            l = Expr::Call(STEP_SELECT.into(), vec![l, r]);
         }
         Ok(l)
     }
@@ -362,7 +374,7 @@ impl P {
                 self.i += 1;
                 Ok(Expr::Unary(UnaryOp::Not, Box::new(self.unary()?)))
             }
-            _ => self.primary(),
+            _ => self.step_sel(),
         }
     }
     fn primary(&mut self) -> Result<Expr, String> {
@@ -473,7 +485,15 @@ pub trait EvalEnv {
     fn trace(&self, name: &str) -> Option<Vec<C>>;
     /// A scalar identifier: `.meas` result, `.param`/`.step` value.
     fn scalar(&self, name: &str) -> Option<C>;
+    /// The environment of another run (0-based), for the step-selection
+    /// operator `x@k`. `None` when runs aren't available.
+    fn run_env(&self, _run: usize) -> Option<Box<dyn EvalEnv + '_>> {
+        None
+    }
 }
+
+/// Call name the parser uses for the step-selection operator `x@k`.
+pub const STEP_SELECT: &str = "@";
 
 fn bool_c(b: bool) -> C {
     C::new(if b { 1.0 } else { 0.0 }, 0.0)
@@ -594,7 +614,37 @@ pub fn eval(e: &Expr, env: &dyn EvalEnv) -> Result<Value, String> {
                 }
             }
         }
+        Expr::Call(name, args) if name == STEP_SELECT => step_select(args, env)?,
         Expr::Call(name, args) => call(name, args, env)?,
+    })
+}
+
+/// `x@k`: evaluate `x` in run `k` (1-based) and interpolate it onto this
+/// run's axis.
+fn step_select(args: &[Expr], env: &dyn EvalEnv) -> Result<Value, String> {
+    let [x, k] = args else {
+        return Err("@ needs a trace and a run number".into());
+    };
+    let k = match eval(k, env)? {
+        Value::Scalar(c) => c.re.round(),
+        Value::Series(_) => return Err("the run number after @ must be a constant".into()),
+    };
+    if k < 1.0 {
+        return Err(format!("no run {k}"));
+    }
+    let other = env
+        .run_env(k as usize - 1)
+        .ok_or_else(|| format!("no run {k}"))?;
+    let v = eval(x, other.as_ref())?;
+    let src = other.axis();
+    let dst = env.axis();
+    Ok(match v {
+        Value::Scalar(c) => Value::Scalar(c),
+        Value::Series(s) if src == dst => Value::Series(s),
+        Value::Series(s) => {
+            let s = Value::Series(s);
+            Value::Series(dst.iter().map(|&x| value_at(src, &s, x)).collect())
+        }
     })
 }
 

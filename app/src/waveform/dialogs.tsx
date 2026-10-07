@@ -13,14 +13,19 @@ export function openSelectStepsDialog(doc: WaveformController): Promise<void> {
 
 function StepsBody({ doc, close }: { doc: WaveformController; close: () => void }) {
   const runs = doc.ds.runs;
+  const paneId = doc.state.activePane;
   const [sel, setSel] = useState<boolean[]>(() => {
-    const cur = doc.runs();
+    const cur = doc.runs(paneId);
     return runs.map((_, i) => cur.includes(i));
   });
+  const [autorange, setAutorange] = useState(true);
+  const [allPanes, setAllPanes] = useState(true);
+  const [annotate, setAnnotate] = useState(doc.state.annotateSteps);
   const submit = () => {
     const chosen = sel.flatMap((on, i) => (on ? [i] : []));
     if (chosen.length === 0) return;
-    doc.setSteps(chosen);
+    doc.setSteps(chosen, { autorange, paneId: allPanes || doc.state.panes.length === 1 ? undefined : paneId });
+    if (annotate !== doc.state.annotateSteps) doc.toggleAnnotateSteps();
     close();
   };
   const count = sel.filter(Boolean).length;
@@ -63,6 +68,20 @@ function StepsBody({ doc, close }: { doc: WaveformController; close: () => void 
             <span className="wv-var-kind">#{i + 1}</span>
           </label>
         ))}
+      </div>
+      <div className="wv-radio-row">
+        <label className="wv-check">
+          <input type="checkbox" checked={autorange} onChange={(e) => setAutorange(e.target.checked)} />
+          Auto range
+        </label>
+        <label className={`wv-check${doc.state.panes.length === 1 ? " disabled" : ""}`}>
+          <input type="checkbox" disabled={doc.state.panes.length === 1} checked={allPanes} onChange={(e) => setAllPanes(e.target.checked)} />
+          Apply to all panes
+        </label>
+        <label className="wv-check">
+          <input type="checkbox" checked={annotate} onChange={(e) => setAnnotate(e.target.checked)} />
+          Annotate steps (legend)
+        </label>
       </div>
     </Dialog>
   );

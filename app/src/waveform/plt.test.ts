@@ -121,18 +121,18 @@ describe("plot settings (.plt)", () => {
     const d = tran();
     let st = addTraces(initialState(), ["V(out)", "V(out)*I(R1)"]);
     st = addTraces(addPane(st, "below"), ["I(R1)"]);
-    st = { ...st, x: { min: 0, max: 0.002 }, panes: st.panes.map((p, i) => (i === 0 ? { ...p, y: { min: 0, max: 2 } } : p)) };
+    st = { ...st, x: { min: 0, max: 0.002 }, panes: st.panes.map((p, i) => (i === 0 ? { ...p, y: { min: 0, max: 2.5 } } : p)) };
     const doc = plotSettingsFor(st, d, new SeriesCache(d));
     const text = rpc([["plt_text", { plt: doc }]])[0] as string;
     expect(text).toContain("[Transient Analysis]\n{\n   Npanes: 2\n   Active Pane: 1\n   {\n");
     expect(text).toContain('      traces: 2 {524289,0,"V(out)"} {0,0,"V(out)*I(R1)"}\n');
-    expect(text).toContain("      X: ('m',0,0,0.0002,0.002)\n");
-    expect(text).toContain("      Y[0]: (' ',1,0,0.2,2)\n");
+    expect(text).toContain("      X: ('m',1,0,0.0002,0.002)\n");
+    expect(text).toContain("      Y[0]: (' ',1,0,0.5,2.5)\n");
     expect(text).toContain("   },\n   {\n");
     const back = applyPlotSettings(initialState(), parse(text), d)!.state;
     expect(back.panes.map((p) => p.traces.map((t) => t.name))).toEqual([["V(out)", "V(out)*I(R1)"], ["I(R1)"]]);
     expect(back.x).toEqual({ min: 0, max: 0.002 });
-    expect(back.panes[0].y).toEqual({ min: 0, max: 2 });
+    expect(back.panes[0].y).toEqual({ min: 0, max: 2.5 });
   });
 
   it("replaces only its own section of an existing file", () => {

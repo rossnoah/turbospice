@@ -85,6 +85,89 @@ pub fn read_raw_file(path: impl AsRef<Path>) -> Result<RawFile, RawError> {
 
 /// Decode a `.raw` file from memory.
 pub fn read_raw(bytes: &[u8]) -> Result<RawFile, RawError> {
+    let (h, variables, mut warnings) = read_header(bytes)?;
+    let (encoding, binary, data_offset) = (h.encoding, h.binary, h.data_offset);
+    let nv = h.n_vars;
+    let complex = h.has_flag("complex");
+    let body = &bytes[data_offset.min(bytes.len())..];
+
+    // ---- decode data into one long column set
+    let mut cols = if binary {
+        decode_binary(body, &h, &mut warnings)
+    } else {
+        decode_ascii(body, encoding, nv, complex, &mut warnings)?
+    };
+
+    let analysis = analysis_of(&h, &variables)?;
+
+    // ---- transient time quirks: sign bit, Offset
+    let mut negative_time_points = Vec::new();
+    if let Columns::Real(c) = &mut cols
+        && variables.first().is_some_and(|v| v.kind == VarKind::Time)
+    {
+        for (i, t) in c[0].iter_mut().enumerate() {
+            if *t < 0.0 {
+                negative_time_points.push(i);
+            }
+            *t = t.abs() + h.offset;
+        }
+    }
+
+    // ---- split into runs
+    let stepped = h.has_flag("stepped");
+    let runs = split_runs(cols, stepped, analysis, &variables);
+    let meta = header_meta(&h, &variables);
+    let dataset = Dataset {
+        title: h.title.clone(),
+        analysis,
+        variables,
+        runs,
+        meta,
+    };
+    Ok(RawFile {
+        header: h,
+        dataset,
+        negative_time_points,
+        warnings,
+    })
+}
+
+/// The analysis a header describes (from the plot name, else guessed from the variables).
+pub fn analysis_of(h: &RawHeader, variables: &[Variable]) -> Result<AnalysisKind, RawError> {
+    AnalysisKind::from_plotname(&h.plotname)
+        .or_else(|| guess_analysis(variables, h.has_flag("complex")))
+        .ok_or_else(|| RawError::UnknownPlot(h.plotname.clone()))
+}
+
+/// `Dataset::meta` entries for a header.
+pub fn header_meta(h: &RawHeader, variables: &[Variable]) -> Vec<(String, String)> {
+    let mut meta = vec![
+        ("Plotname".to_string(), h.plotname.clone()),
+        ("Flags".to_string(), h.flags.join(" ")),
+        ("Date".to_string(), h.date.clone()),
+        ("Command".to_string(), h.command.clone()),
+        ("Offset".to_string(), cfmt::exp(h.offset, 16)),
+    ];
+    if let Some(o) = &h.output {
+        meta.push(("Output".to_string(), o.clone()));
+    }
+    for b in &h.backannotation {
+        meta.push(("Backannotation".to_string(), b.clone()));
+    }
+    if h.var_types
+        .iter()
+        .zip(variables)
+        .any(|(t, v)| v.kind.raw_type_name() != t.to_ascii_lowercase())
+    {
+        meta.push(("VarTypes".to_string(), h.var_types.join("\t")));
+    }
+    meta.extend(h.extra.iter().cloned());
+    meta
+}
+
+/// Parse only the header of a `.raw` file: fields, variables and the data
+/// offset (plus warnings). The data section is not touched.
+pub fn read_header(bytes: &[u8]) -> Result<(RawHeader, Vec<Variable>, Vec<String>), RawError> {
     let (lines, encoding, binary, data_offset) = split_header(bytes)?;
     let mut warnings = Vec::new();
     let mut h = RawHeader {
@@ -184,73 +267,7 @@ pub fn read_raw(bytes: &[u8]) -> Result<RawFile, RawError> {
         ));
         h.n_vars = variables.len();
     }
-    let nv = h.n_vars;
-    let complex = h.has_flag("complex");
-    let body = &bytes[data_offset.min(bytes.len())..];
-
-    // ---- decode data into one long column set
-    let mut cols = if binary {
-        decode_binary(body, &h, &mut warnings)
-    } else {
-        decode_ascii(body, encoding, nv, complex, &mut warnings)?
-    };
-
-    let analysis = AnalysisKind::from_plotname(&h.plotname)
-        .or_else(|| guess_analysis(&variables, complex))
-        .ok_or_else(|| RawError::UnknownPlot(h.plotname.clone()))?;
-
-    // ---- transient time quirks: sign bit, Offset
-    let mut negative_time_points = Vec::new();
-    if let Columns::Real(c) = &mut cols
-        && variables.first().is_some_and(|v| v.kind == VarKind::Time)
-    {
-        for (i, t) in c[0].iter_mut().enumerate() {
-            if *t < 0.0 {
-                negative_time_points.push(i);
-            }
-            *t = t.abs() + h.offset;
-        }
-    }
-
-    // ---- split into runs
-    let stepped = h.has_flag("stepped");
-    let runs = split_runs(cols, stepped, analysis, &variables);
-
-    let mut meta = vec![
-        ("Plotname".to_string(), h.plotname.clone()),
-        ("Flags".to_string(), h.flags.join(" ")),
-        ("Date".to_string(), h.date.clone()),
-        ("Command".to_string(), h.command.clone()),
-        ("Offset".to_string(), cfmt::exp(h.offset, 16)),
-    ];
-    if let Some(o) = &h.output {
-        meta.push(("Output".to_string(), o.clone()));
-    }
-    for b in &h.backannotation {
-        meta.push(("Backannotation".to_string(), b.clone()));
-    }
-    if h.var_types
-        .iter()
-        .zip(&variables)
-        .any(|(t, v)| v.kind.raw_type_name() != t.to_ascii_lowercase())
-    {
-        meta.push(("VarTypes".to_string(), h.var_types.join("\t")));
-    }
-    meta.extend(h.extra.iter().cloned());
-
-    let dataset = Dataset {
-        title: h.title.clone(),
-        analysis,
-        variables,
-        runs,
-        meta,
-    };
-    Ok(RawFile {
-        header: h,
-        dataset,
-        negative_time_points,
-        warnings,
-    })
+    Ok((h, variables, warnings))
 }
 
 fn guess_analysis(vars: &[Variable], complex: bool) -> Option<AnalysisKind> {

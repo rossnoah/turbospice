@@ -1,17 +1,37 @@
 /**
  * The waveform document view: stacked plot panes (with resizable splits),
- * the floating cursor readout, or an operating-point table for .op data.
+ * the cursor readout (floating or docked), the integration card, the mode
+ * chip and the right-click menus — or an operating-point table for .op data.
  */
 import { useEffect, useRef } from "react";
-import { useEmitter } from "../util/store";
-import type { WaveformController } from "./controller";
+import { Pause, Play } from "lucide-react";
+import { useEmitter, useStore } from "../util/store";
+import { WaveMenuHost, waveMenuOpen } from "./ContextMenu";
+import type { WaveformController, WaveMode } from "./controller";
 import { CursorReadout } from "./CursorReadout";
+import { IntegrateCard } from "./IntegrateCard";
 import { OpTable } from "./OpTable";
 import { PlotPane } from "./PlotPane";
+import { wavePrefs } from "./prefs";
 import "./waveform.css";
+
+const CHIPS: Partial<Record<WaveMode, string>> = {
+  zoomArea: "Zoom area: drag a rectangle",
+  delete: "Delete: click a trace or annotation",
+  text: "Place text: click in the plot",
+  line: "Draw line: drag",
+  arrow: "Draw arrow: drag",
+  box: "Draw box: drag",
+  ellipse: "Draw ellipse: drag",
+  move: "Move: drag an annotation",
+  stretch: "Stretch: drag an end point",
+  duplicate: "Duplicate: drag an annotation",
+  pan: "Pan: drag the plot",
+};
 
 export function WaveformView({ doc }: { doc: WaveformController }) {
   useEmitter(doc.view);
+  const prefs = useStore(wavePrefs);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -36,31 +56,50 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
   const models = s.panes.map((p) => doc.paneModel(p));
   const rightAxis = models.some((m) => m.axes[1] !== null);
   const total = s.panes.reduce((a, p) => a + p.weight, 0);
+  const docked = prefs.readoutDock === "right" && doc.hasCursors();
+  // Panes whose horizontal axis differs from the one below show their own labels.
+  const xLabelsFor = (i: number) => !s.syncX || i === s.panes.length - 1 || models[i].xKind === "nyquist" || models[i + 1]?.xKind === "nyquist";
 
   return (
-    <div ref={rootRef} className={cls} tabIndex={-1}>
+    <div
+      ref={rootRef}
+      className={`${cls}${docked ? " docked" : ""}`}
+      tabIndex={-1}
+      data-testid="waveform-view"
+      onKeyDown={(e) => {
+        // Arrow keys move the cursors (pan without cursors) unless a binding handled them.
+        if (e.defaultPrevented || waveMenuOpen()) return;
+        const t = e.target as HTMLElement;
+        if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT") return;
+        const key = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" }[e.key] as "left" | "right" | "up" | "down" | undefined;
+        if (!key) return;
+        e.preventDefault();
+        doc.arrowKey(key, { shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey });
+      }}
+    >
       <div className="wv-panes">
         {s.panes.map((p, i) => (
           <PaneSlot key={p.id} weight={p.weight / total}>
             {i > 0 && <Splitter doc={doc} upper={s.panes[i - 1].id} lower={p.id} />}
-            <PlotPane
-              doc={doc}
-              pane={p}
-              xLabels={!s.syncX || i === s.panes.length - 1}
-              rightAxis={rightAxis}
-              active={s.panes.length > 1 && p.id === s.activePane}
-              activeTrace={s.activeTrace}
-            />
+            <PlotPane doc={doc} pane={p} xLabels={xLabelsFor(i)} rightAxis={rightAxis} active={s.panes.length > 1 && p.id === s.activePane} activeTrace={s.activeTrace} />
           </PaneSlot>
         ))}
       </div>
       <CursorReadout doc={doc} />
-      {doc.mode !== "normal" && (
+      <IntegrateCard doc={doc} />
+      {doc.live && (
+        <button className={`wv-live-chip${doc.livePaused ? " paused" : ""}`} onClick={() => doc.setLivePaused(!doc.livePaused)} title={doc.livePaused ? "Resume plot updates" : "Pause plot updates (the simulation keeps running)"}>
+          {doc.livePaused ? <Play size={12} /> : <Pause size={12} />}
+          {doc.livePaused ? "Updates paused" : "Live"}
+        </button>
+      )}
+      {CHIPS[doc.mode] && (
         <div className="wv-mode-chip">
-          {doc.mode === "zoomArea" ? "Zoom area: drag a rectangle" : "Delete: click a trace"}
+          {CHIPS[doc.mode]}
           <span className="wv-mode-esc">Esc</span>
         </div>
       )}
+      <WaveMenuHost />
     </div>
   );
 }

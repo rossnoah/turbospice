@@ -2,28 +2,50 @@
  * One plot pane: legend strip (HTML) above a canvas. Handles pointer and
  * wheel interaction; keyboard commands come from the shell via commands.ts.
  *
- * Mouse: left-drag = box zoom (horizontal-only drag zooms x only), wheel =
- * zoom x about the mouse (Shift or over a y axis: zoom y), horizontal scroll
- * = pan x, right/middle-drag = pan, drag on an axis = pan that axis,
- * double-click = zoom to fit, click a trace = make it active, drag a cursor
- * line = move the cursor.
+ * Mouse (LTspice-compatible where LTspice has an equivalent):
+ * - plot: left-drag = box zoom (horizontal-only drag zooms x only; Esc or a
+ *   right click during the drag keeps the Δ measurement without zooming),
+ *   wheel = zoom x about the mouse (Shift or over a y axis: zoom y),
+ *   horizontal scroll = pan x, right/middle-drag or Ctrl+drag = pan
+ *   (Ctrl+Shift: horizontal only, Ctrl+Alt: vertical only), double-click =
+ *   zoom to fit, right-click = plot menu, drag a cursor = move it (snaps along
+ *   the curve in X–Y plots), hover a stepped trace = which run it is.
+ * - axes: click = axis dialog (ruler cursor), drag = pan that axis.
+ * - legend label: click = attach cursor 1, Ctrl+click = integrate, Alt+click =
+ *   highlight in schematic, right-click = trace menu, drag = move to another
+ *   pane (Ctrl: copy).
+ * - annotation tools (text, line, arrow, box, ellipse, move, stretch,
+ *   duplicate): click/drag in the plot; in normal mode annotations can be
+ *   selected and dragged directly, double-click edits text.
  */
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { themeChanged, traceColor } from "../styles/theme";
+import { themeChanged } from "../styles/theme";
+import { useStore } from "../util/store";
 import { formatEngLabel } from "./axes";
 import { openAddTraceDialog } from "./AddTraceDialog";
+import { openAnnotationDialog } from "./AnnotationDialog";
+import { openXAxisDialog, openYAxisDialog } from "./AxisDialogs";
+import { openWaveMenu } from "./ContextMenu";
 import type { WaveformController } from "./controller";
-import { interpAt, type ComplexMode } from "./data";
+import { interpAt, runLabel, type ComplexMode } from "./data";
+import { paneMenu, traceMenu } from "./menus";
 import type { PaneModel } from "./plotmodel";
-import { drawPane, hitTrace, paneGeom, scalesFor, type CursorDraw, type Geom } from "./render";
-import type { PaneState, ViewState } from "./state";
+import { plotColors, wavePrefs } from "./prefs";
+import { drawPane, hitAnnotation, hitTrace, paneGeom, scalesFor, type CursorDraw, type Geom } from "./render";
+import type { Annotation, PaneState, ViewState, YScale } from "./state";
 
 type Drag =
   | { kind: "box"; x0: number; y0: number; moved: boolean }
-  | { kind: "pan"; sx: number; sy: number; base: ViewState }
-  | { kind: "axis"; axis: "x" | 0 | 1; sx: number; sy: number; base: ViewState }
-  | { kind: "cursor"; index: 0 | 1; base: ViewState };
+  | { kind: "pan"; sx: number; sy: number; base: ViewState; lock: "x" | "y" | null; moved: boolean; button: number }
+  | { kind: "axis"; axis: "x" | 0 | 1; sx: number; sy: number; base: ViewState; moved: boolean }
+  | { kind: "cursor"; index: 0 | 1; base: ViewState }
+  | { kind: "draw"; tool: Annotation["kind"]; ax: number; ay: number; bx: number; by: number }
+  | { kind: "ann"; id: string; handle: 0 | 1 | null; sx: number; sy: number; base: ViewState; orig: Annotation; dup: boolean; moved: boolean };
+
+/** A ruler-shaped mouse cursor for the axis areas (where a click opens the axis dialog). */
+const RULER =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><rect x='1.5' y='6.5' width='17' height='7' rx='1' fill='%23fff8dc' stroke='%23333'/><path d='M4 7v3M7 7v2M10 7v3M13 7v2M16 7v3' stroke='%23333'/></svg>\") 10 10, pointer";
 
 export interface PlotPaneProps {
   doc: WaveformController;
@@ -36,16 +58,22 @@ export interface PlotPaneProps {
   activeTrace: string | null;
 }
 
+const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+const ANN_TOOLS = new Set(["text", "line", "arrow", "box", "ellipse"]);
+
 export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }: PlotPaneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const size = useRef({ w: 0, h: 0, dpr: 1 });
   const drag = useRef<Drag | null>(null);
   const frame = useRef(0);
+  const preview = useRef<Annotation | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
+  const prefs = useStore(wavePrefs);
   const state = doc.state;
   const ds = doc.ds;
-  // Recompute the pane model whenever the state or data changes.
+  // Recompute the pane model whenever the state, data or preferences change.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const model = useMemo(() => doc.paneModel(pane), [doc, pane, state, ds]);
+  const model = useMemo(() => doc.paneModel(pane), [doc, pane, state, ds, prefs]);
   const modelRef = useRef<PaneModel>(model);
   modelRef.current = model;
 
@@ -60,11 +88,24 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
       if (!c || c.paneId !== pane.id) return;
       const cl = doc.cursorLine(c);
       if (!cl) return;
+      const axisX = cl.lines[0].xs.kind === "axis";
       const points = cl.lines.map((l) => {
         const s = doc.cache.get(c.run, l.varIdx, l.quantity);
-        return { y: interpAt(s.x, s.y, c.x, doc.ds.logX), axis: l.axis };
+        const y = interpAt(s.x, s.y, c.x, doc.ds.logX);
+        if (axisX) return { y, axis: l.axis };
+        if (l.xs.kind === "var") {
+          const xs = doc.cache.get(c.run, l.xs.varIdx, l.xs.q);
+          return { x: interpAt(xs.x, xs.y, c.x, doc.ds.logX), y, axis: l.axis };
+        }
+        // Eye diagram: fold the cursor time like the data.
+        const e = l.xs;
+        if (e.kind !== "eye") return { y, axis: l.axis };
+        const span = e.period * Math.max(1, e.periods);
+        let u = (c.x - e.start - e.delay) % span;
+        if (u < 0) u += span;
+        return { x: u, y, axis: l.axis };
       });
-      out.push({ index: i as 0 | 1, x: c.x, points });
+      out.push({ index: i as 0 | 1, x: axisX ? c.x : null, points });
     });
     return out;
   }, [doc, pane.id]);
@@ -78,16 +119,26 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
     if (!ctx) return;
     const t0 = performance.now();
     const ov = doc.overlay && doc.overlay.paneId === pane.id ? doc.overlay.box : null;
-    drawPane(ctx, geom(), modelRef.current, doc.cache, {
-      grid: doc.state.grid,
-      markPoints: doc.state.markPoints,
+    const m = modelRef.current;
+    const st = doc.state;
+    const c0 = st.cursors[0];
+    const hover = doc.hoverRun && doc.hoverRun.paneId === pane.id ? doc.hoverRun : null;
+    const anns = preview.current ? [...pane.annotations.filter((a) => a.id !== preview.current!.id), preview.current] : pane.annotations;
+    drawPane(ctx, geom(), m, doc.cache, {
+      grid: st.grid,
+      markPoints: st.markPoints,
       xLabels,
       cursors: cursorDraws(),
       box: ov,
-      activeTrace: doc.state.activeTrace,
+      activeTrace: st.activeTrace,
+      cursorRun: c0 && c0.paneId === pane.id ? { traceId: c0.traceId, run: c0.run } : null,
+      hoverRun: hover,
+      stepLegend: st.annotateSteps && doc.isStepped() ? { labels: doc.ds.runs.map((r, i) => runLabel(r.params, i)) } : null,
+      annotations: anns,
+      selectedAnnotation: doc.selected?.paneId === pane.id ? doc.selected.id : null,
     });
     doc.lastFrameMs = performance.now() - t0;
-  }, [doc, pane.id, geom, xLabels, cursorDraws]);
+  }, [doc, pane, geom, xLabels, cursorDraws]);
 
   const schedule = useCallback(() => {
     if (!frame.current) frame.current = requestAnimationFrame(draw);
@@ -96,7 +147,7 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
   // Redraw on any model/option change.
   useEffect(() => {
     schedule();
-  }, [schedule, model, activeTrace, state]);
+  }, [schedule, model, activeTrace, state, prefs]);
 
   useEffect(() => {
     const a = doc.repaint.subscribe(schedule);
@@ -129,13 +180,15 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
     return () => ro.disconnect();
   }, [draw]);
 
-  // Escape (wave.escape) aborts a drag in progress.
+  // Escape (wave.escape) aborts a drag in progress. A zoom box keeps its Δ on the status bar.
   useEffect(
     () =>
       doc.abort.subscribe(() => {
         const d = drag.current;
         drag.current = null;
-        if (d && (d.kind === "pan" || d.kind === "axis" || d.kind === "cursor")) doc.setLive(d.base);
+        if (d && (d.kind === "pan" || d.kind === "axis" || d.kind === "cursor" || d.kind === "ann")) doc.setLive(d.base);
+        if (d?.kind === "box" && d.moved) doc.keepStatus(doc.statusText());
+        preview.current = null;
         doc.setOverlay(null);
       }),
     [doc],
@@ -153,23 +206,34 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
     if (x >= g.l && x <= g.r && y >= g.t && y <= g.b) return "plot";
     if (x < g.l && y >= g.t && y <= g.b) return "left";
     if (x > g.r && y >= g.t && y <= g.b && modelRef.current.axes[1]) return "right";
-    if (y > g.b && x >= g.l && x <= g.r) return "bottom";
+    if (y > g.b && x >= g.l - 20 && x <= g.r + 10) return "bottom";
     return "none";
   };
 
-  const cursorAt = (x: number, g: Geom): 0 | 1 | null => {
+  const cursorAt = (x: number, y: number, g: Geom): 0 | 1 | null => {
     const sc = scalesFor(g, modelRef.current);
     let best: 0 | 1 | null = null;
-    let bd = 6;
-    doc.state.cursors.forEach((c, i) => {
-      if (!c || c.paneId !== pane.id) return;
-      const d = Math.abs(sc.x.toPx(c.x) - x);
+    let bd = 7;
+    for (const cd of cursorDraws()) {
+      let d = Infinity;
+      if (cd.x !== null) d = Math.abs(sc.x.toPx(cd.x) - x);
+      else
+        for (const p of cd.points) {
+          const ys = sc.y[p.axis];
+          if (!ys || p.x === undefined) continue;
+          d = Math.min(d, Math.hypot(sc.x.toPx(p.x) - x, ys.toPx(p.y) - y));
+        }
       if (d <= bd) {
         bd = d;
-        best = i as 0 | 1;
+        best = cd.index;
       }
-    });
+    }
     return best;
+  };
+
+  const toData = (x: number, y: number, g: Geom) => {
+    const sc = scalesFor(g, modelRef.current);
+    return { x: sc.x.fromPx(x), y: sc.y[0] ? sc.y[0].fromPx(y) : 0 };
   };
 
   const hoverStatus = (x: number, y: number, g: Geom) => {
@@ -194,6 +258,36 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
     doc.setHover(parts.join("  ·  "));
   };
 
+  /** Run tooltip for stepped data. */
+  const hoverRun = (x: number, y: number, g: Geom) => {
+    const m = modelRef.current;
+    if (m.runs.length < 2 || region(x, y, g) !== "plot") {
+      if (doc.hoverRun?.paneId === pane.id) {
+        doc.hoverRun = null;
+        schedule();
+      }
+      setTip(null);
+      return;
+    }
+    const hit = hitTrace(m, doc.cache, scalesFor(g, m), x, y, 5);
+    const prev = doc.hoverRun;
+    if (!hit) {
+      if (prev?.paneId === pane.id) {
+        doc.hoverRun = null;
+        schedule();
+      }
+      setTip(null);
+      return;
+    }
+    if (!prev || prev.traceId !== hit.traceId || prev.run !== hit.run || prev.paneId !== pane.id) {
+      doc.hoverRun = { paneId: pane.id, traceId: hit.traceId, run: hit.run };
+      schedule();
+    }
+    const t = pane.traces.find((tr) => tr.id === hit.traceId);
+    const k = m.runs.indexOf(hit.run);
+    setTip({ x, y, text: `${t?.name ?? ""} · ${runLabel(doc.ds.runs[hit.run]?.params ?? [], hit.run)} (${k + 1}/${m.runs.length})` });
+  };
+
   // ---------------------------------------------------------------- pointer
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -203,29 +297,60 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
     const { x, y } = local(e);
     const g = geom();
     const reg = region(x, y, g);
+    const m = modelRef.current;
+    const sc = scalesFor(g, m);
     doc.setActivePane(pane.id);
+    setTip(null);
     if (e.button === 2 && drag.current?.kind === "box") {
       // Right click while box-dragging cancels the zoom (measurement only).
+      const d = drag.current;
       drag.current = null;
       doc.setOverlay(null);
+      if (d.moved) doc.keepStatus(doc.statusText());
       return;
     }
-    if (e.button === 1 || e.button === 2) {
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (e.button === 1 || e.button === 2 || (e.button === 0 && ctrl && reg === "plot" && doc.mode === "normal") || (e.button === 0 && doc.mode === "pan" && reg === "plot")) {
       if (reg === "none") return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
-      drag.current = { kind: "pan", sx: x, sy: y, base: doc.state };
-      canvas.style.cursor = "grabbing";
+      const lock = e.button === 0 && ctrl ? (e.shiftKey ? "x" : e.altKey ? "y" : null) : null;
+      drag.current = { kind: "pan", sx: x, sy: y, base: doc.state, lock, moved: false, button: e.button };
       return;
     }
     if (e.button !== 0) return;
+    const annHit = reg === "plot" ? hitAnnotation(canvas.getContext("2d"), sc, pane.annotations, x, y) : null;
     if (doc.mode === "delete") {
-      const hit = reg === "plot" ? hitTrace(modelRef.current, doc.cache, scalesFor(g, modelRef.current), x, y) : null;
+      if (annHit) {
+        doc.deleteAnnotation(pane.id, annHit.id);
+        return;
+      }
+      const hit = reg === "plot" ? hitTrace(m, doc.cache, sc, x, y) : null;
       if (hit) doc.removeTrace(hit.traceId);
       return;
     }
+    if (ANN_TOOLS.has(doc.mode) && reg === "plot") {
+      const p = toData(x, y, g);
+      if (doc.mode === "text") {
+        void openAnnotationDialog(doc, pane.id, null, { x: p.x, y: p.y });
+        doc.setMode("normal");
+        return;
+      }
+      canvas.setPointerCapture(e.pointerId);
+      drag.current = { kind: "draw", tool: doc.mode as Annotation["kind"], ax: p.x, ay: p.y, bx: p.x, by: p.y };
+      return;
+    }
+    if ((doc.mode === "move" || doc.mode === "stretch" || doc.mode === "duplicate" || doc.mode === "normal") && annHit) {
+      const orig = pane.annotations.find((a) => a.id === annHit.id)!;
+      doc.selectAnnotation({ paneId: pane.id, id: annHit.id });
+      canvas.setPointerCapture(e.pointerId);
+      const handle = doc.mode === "move" || doc.mode === "duplicate" ? null : annHit.handle;
+      drag.current = { kind: "ann", id: annHit.id, handle: doc.mode === "stretch" ? (annHit.handle ?? 1) : handle, sx: x, sy: y, base: doc.state, orig, dup: doc.mode === "duplicate" || (e.altKey && doc.mode === "normal"), moved: false };
+      return;
+    }
+    if (doc.selected) doc.selectAnnotation(null);
     if (reg === "plot" && doc.mode !== "zoomArea") {
-      const ci = cursorAt(x, g);
+      const ci = cursorAt(x, y, g);
       if (ci !== null) {
         canvas.setPointerCapture(e.pointerId);
         drag.current = { kind: "cursor", index: ci, base: doc.state };
@@ -239,7 +364,7 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
     }
     if (reg === "left" || reg === "right" || reg === "bottom") {
       canvas.setPointerCapture(e.pointerId);
-      drag.current = { kind: "axis", axis: reg === "bottom" ? "x" : reg === "left" ? 0 : 1, sx: x, sy: y, base: doc.state };
+      drag.current = { kind: "axis", axis: reg === "bottom" ? "x" : reg === "left" ? 0 : 1, sx: x, sy: y, base: doc.state, moved: false };
     }
   };
 
@@ -253,12 +378,19 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
     if (!d) {
       const reg = region(x, y, g);
       let cur = "default";
+      const sc = scalesFor(g, m);
       if (doc.mode === "delete") cur = reg === "plot" ? "not-allowed" : "default";
-      else if (reg === "plot") cur = cursorAt(x, g) !== null ? "ew-resize" : "crosshair";
-      else if (reg === "left" || reg === "right") cur = "ns-resize";
-      else if (reg === "bottom") cur = "ew-resize";
+      else if (ANN_TOOLS.has(doc.mode)) cur = reg === "plot" ? (doc.mode === "text" ? "text" : "crosshair") : "default";
+      else if (doc.mode === "pan") cur = "grab";
+      else if (reg === "plot") {
+        const ah = hitAnnotation(canvas.getContext("2d"), sc, pane.annotations, x, y);
+        if (ah) cur = ah.handle !== null && doc.mode !== "move" ? "nwse-resize" : "move";
+        else if (doc.mode === "move" || doc.mode === "stretch" || doc.mode === "duplicate") cur = "default";
+        else cur = cursorAt(x, y, g) !== null ? (m.xKind === "axis" ? "ew-resize" : "move") : e.ctrlKey || e.metaKey ? "grab" : "crosshair";
+      } else if (reg === "left" || reg === "right" || reg === "bottom") cur = RULER;
       canvas.style.cursor = cur;
       hoverStatus(x, y, g);
+      hoverRun(x, y, g);
       return;
     }
     const sc = scalesFor(g, m);
@@ -270,21 +402,62 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
       doc.setOverlay({ paneId: pane.id, box: { x0: d.x0, y0: d.y0, x1: cx, y1: cy } });
       boxStatus(d.x0, d.y0, cx, cy, g);
     } else if (d.kind === "pan") {
-      const dxT = -((x - d.sx) / (g.r - g.l)) * (sc.x.t1 - sc.x.t0);
-      let st = doc.panXFrom(d.base, pane.id, dxT);
-      for (const a of [0, 1] as const) {
-        const ys = sc.y[a];
-        if (ys) st = doc.panYFrom(st, pane.id, a, ((y - d.sy) / (g.b - g.t)) * (ys.max - ys.min));
-      }
+      if (!d.moved && Math.hypot(x - d.sx, y - d.sy) < 3) return;
+      d.moved = true;
+      canvas.style.cursor = "grabbing";
+      let st = d.base;
+      if (d.lock !== "y") st = doc.panXFrom(st, pane.id, -((x - d.sx) / (g.r - g.l)) * (sc.x.t1 - sc.x.t0));
+      if (d.lock !== "x")
+        for (const a of [0, 1] as const) {
+          const ys = sc.y[a];
+          if (ys) st = doc.panYFrom(st, pane.id, a, ((y - d.sy) / (g.b - g.t)) * (ys.t1 - ys.t0));
+        }
       doc.setLive(st);
     } else if (d.kind === "axis") {
+      if (!d.moved && Math.hypot(x - d.sx, y - d.sy) < 3) return;
+      d.moved = true;
       if (d.axis === "x") doc.setLive(doc.panXFrom(d.base, pane.id, -((x - d.sx) / (g.r - g.l)) * (sc.x.t1 - sc.x.t0)));
       else {
         const ys = sc.y[d.axis];
-        if (ys) doc.setLive(doc.panYFrom(d.base, pane.id, d.axis, ((y - d.sy) / (g.b - g.t)) * (ys.max - ys.min)));
+        if (ys) doc.setLive(doc.panYFrom(d.base, pane.id, d.axis, ((y - d.sy) / (g.b - g.t)) * (ys.t1 - ys.t0)));
       }
     } else if (d.kind === "cursor") {
-      doc.setLive(doc.moveCursorState(doc.state, d.index, sc.x.fromPx(Math.min(Math.max(x, g.l), g.r))));
+      const c = doc.state.cursors[d.index];
+      if (!c) return;
+      if (m.xKind === "axis") doc.setLive(doc.moveCursorState(doc.state, d.index, sc.x.fromPx(Math.min(Math.max(x, g.l), g.r))));
+      else {
+        const t = doc.snapCursor(c, x, y, (dx, dy, ax) => [sc.x.toPx(dx), sc.y[ax]?.toPx(dy) ?? NaN]);
+        if (t !== null) doc.setLive(doc.moveCursorState(doc.state, d.index, t));
+      }
+    } else if (d.kind === "draw") {
+      const p = toData(Math.min(Math.max(x, g.l), g.r), Math.min(Math.max(y, g.t), g.b), g);
+      d.bx = p.x;
+      d.by = p.y;
+      preview.current = { id: "__preview", kind: d.tool, x1: d.ax, y1: d.ay, x2: p.x, y2: p.y };
+      schedule();
+    } else if (d.kind === "ann") {
+      if (!d.moved && Math.hypot(x - d.sx, y - d.sy) < 3) return;
+      d.moved = true;
+      const a1 = toData(x, y, g);
+      // Move in transformed (pixel-linear) space so log axes behave.
+      const shift = (vx: number, vy: number): [number, number] => {
+        const px = sc.x.toPx(vx) + (x - d.sx);
+        const py = (sc.y[0]?.toPx(vy) ?? 0) + (y - d.sy);
+        return [sc.x.fromPx(px), sc.y[0] ? sc.y[0].fromPx(py) : vy];
+      };
+      const o = d.orig;
+      let patch: Partial<Annotation>;
+      if (d.handle === 0) patch = { x1: a1.x, y1: a1.y };
+      else if (d.handle === 1) patch = { x2: a1.x, y2: a1.y };
+      else {
+        const [x1, y1] = shift(o.x1, o.y1);
+        const [x2, y2] = shift(o.x2, o.y2);
+        patch = { x1, y1, x2, y2 };
+      }
+      if (d.dup) {
+        preview.current = { ...o, ...patch, id: "__preview" };
+        schedule();
+      } else doc.updateAnnotation(pane.id, d.id, patch, true);
     }
   };
 
@@ -322,11 +495,45 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
       doc.zoomBox(pane.id, xr, yOf(0), yOf(1));
       if (doc.mode === "zoomArea") doc.setMode("normal");
       hoverStatus(x, y, g);
-    } else if (d.kind === "pan" || d.kind === "axis") {
+    } else if (d.kind === "pan") {
       canvas.style.cursor = "crosshair";
+      if (!d.moved && d.button === 2) {
+        // Right click (no drag): the plot menu.
+        const at = region(x, y, g) === "plot" && m.xKind === "axis" ? sc.x.fromPx(x) : undefined;
+        openWaveMenu(e.clientX, e.clientY, paneMenu(doc, pane.id, at));
+        return;
+      }
+      doc.endLive(d.base, true);
+    } else if (d.kind === "axis") {
+      if (!d.moved) {
+        // Click on an axis: its dialog.
+        if (d.axis === "x") void openXAxisDialog(doc, pane.id);
+        else void openYAxisDialog(doc, pane.id, d.axis);
+        return;
+      }
       doc.endLive(d.base, true);
     } else if (d.kind === "cursor") {
       doc.endLive(d.base);
+    } else if (d.kind === "draw") {
+      preview.current = null;
+      const tooSmall = Math.hypot(sc.x.toPx(d.bx) - sc.x.toPx(d.ax), (sc.y[0]?.toPx(d.by) ?? 0) - (sc.y[0]?.toPx(d.ay) ?? 0)) < 4;
+      if (tooSmall) {
+        schedule();
+        return;
+      }
+      doc.addAnnotation(pane.id, { kind: d.tool, x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by, style: "solid" });
+    } else if (d.kind === "ann") {
+      if (d.dup) {
+        const p = preview.current;
+        preview.current = null;
+        if (p && d.moved) {
+          const { id: _id, ...rest } = p;
+          void _id;
+          doc.addAnnotation(pane.id, { ...rest, pltStyle: undefined });
+        } else schedule();
+        return;
+      }
+      if (d.moved) doc.endLive(d.base);
     }
   };
 
@@ -367,52 +574,71 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc, pane.id, rightAxis, xLabels]);
 
-  // ---------------------------------------------------------------- legend
-
-  const legendClick = (traceId: string) => {
-    if (doc.mode === "delete") doc.removeTrace(traceId);
-    else doc.setActiveTrace(traceId);
+  const onDoubleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const { x, y } = local(e);
+    const g = geom();
+    const sc = scalesFor(g, modelRef.current);
+    const ah = region(x, y, g) === "plot" ? hitAnnotation(canvas.getContext("2d"), sc, pane.annotations, x, y) : null;
+    if (ah) {
+      void openAnnotationDialog(doc, pane.id, ah.id);
+      return;
+    }
+    if (region(x, y, g) === "plot") doc.zoomFit();
   };
 
+  // ---------------------------------------------------------------- legend
+
+  const rightTraces = new Set(model.lines.filter((l) => l.axis === 1 && !doc.ds.complex).map((l) => l.trace.id));
+  const C = plotColors();
+
   return (
-    <div className={`wv-pane${active ? " active" : ""}`} onPointerDown={() => doc.setActivePane(pane.id)}>
-      <div className="wv-legend">
-        {pane.traces.map((t) => {
-          const missing = model.missing.includes(t);
-          return (
-            <span
-              key={t.id}
-              className={`wv-legend-item${t.id === activeTrace ? " active" : ""}${missing ? " missing" : ""}${doc.mode === "delete" ? " deleting" : ""}`}
-              style={{ "--c": traceColor(t.color) } as React.CSSProperties}
-              title={missing ? `${t.name} is not in this dataset` : t.id === activeTrace ? `${t.name} (active trace)` : `${t.name}: click to make active`}
-            >
-              <button className="wv-legend-name" onClick={() => legendClick(t.id)}>
-                <span className="wv-swatch" />
-                {t.name}
-              </button>
-              <button className="wv-legend-x" aria-label={`Remove ${t.name}`} title="Remove trace" onClick={() => doc.removeTrace(t.id)}>
-                <X size={11} />
-              </button>
-            </span>
-          );
-        })}
+    <div className={`wv-pane${active ? " active" : ""}`} data-pane-id={pane.id} onPointerDown={() => doc.setActivePane(pane.id)}>
+      <div className="wv-legend" role="toolbar" aria-label="Traces">
+        {pane.traces.map((t, k) => (
+          <LegendItem
+            key={t.id}
+            doc={doc}
+            paneId={pane.id}
+            index={k}
+            trace={t}
+            color={C.trace(t.color, t.rgb)}
+            active={t.id === activeTrace}
+            missing={model.missing.includes(t)}
+            right={rightTraces.has(t.id)}
+          />
+        ))}
         <span className="wv-legend-spacer" />
-        {doc.ds.complex && pane.traces.length > 0 && <ComplexModeSwitch value={pane.complexMode} onChange={(v) => doc.setComplexMode(pane.id, v)} />}
+        {doc.ds.complex && pane.traces.length > 0 && <ComplexModeSwitch mode={pane.complexMode} scale={pane.yScale} onChange={(v, s) => doc.setComplexMode(pane.id, v, s)} />}
       </div>
       <div className="wv-canvas-wrap">
         <canvas
           ref={canvasRef}
           className="wv-canvas"
+          data-testid="wave-canvas"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
           onPointerLeave={() => {
-            if (!drag.current) doc.setHover("");
+            if (!drag.current) {
+              doc.setHover("");
+              setTip(null);
+              if (doc.hoverRun?.paneId === pane.id) {
+                doc.hoverRun = null;
+                schedule();
+              }
+            }
           }}
-          onDoubleClick={() => doc.zoomFit()}
+          onDoubleClick={onDoubleClick}
           onContextMenu={(e) => e.preventDefault()}
         />
+        {tip && (
+          <div className="wv-tip" style={{ left: tip.x + 14, top: tip.y + 12 }} role="tooltip">
+            {tip.text}
+          </div>
+        )}
         {pane.traces.length === 0 && (
           <div className="wv-empty">
             <span>No traces in this pane</span>
@@ -426,20 +652,178 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
   );
 }
 
-const MODES: { id: ComplexMode; label: string; title: string }[] = [
-  { id: "bode", label: "dB ∠", title: "Bode: magnitude in dB and phase" },
-  { id: "linear", label: "|x| ∠", title: "Linear magnitude and phase" },
-  { id: "reim", label: "Re Im", title: "Real and imaginary parts" },
+/** One legend label: click/Ctrl/Alt/right-click actions and drag to another pane. */
+function LegendItem({
+  doc,
+  paneId,
+  index,
+  trace,
+  color,
+  active,
+  missing,
+  right,
+}: {
+  doc: WaveformController;
+  paneId: string;
+  index: number;
+  trace: { id: string; name: string };
+  color: string;
+  active: boolean;
+  missing: boolean;
+  right: boolean;
+}) {
+  const press = useRef<{ x: number; y: number; id: number; dragging: boolean; ghost: HTMLElement | null } | null>(null);
+  const c0 = doc.state.cursors[0]?.traceId === trace.id;
+  const c1 = doc.state.cursors[1]?.traceId === trace.id;
+
+  const click = (e: { ctrlKey: boolean; metaKey: boolean; altKey: boolean; shiftKey: boolean }) => {
+    if (doc.mode === "delete") {
+      doc.removeTrace(trace.id);
+      return;
+    }
+    // Ctrl+click integrates (Cmd on macOS, where Ctrl+click is a right click).
+    if ((isMac ? e.metaKey : e.ctrlKey) || (!isMac && e.metaKey)) {
+      doc.integrate(trace.id);
+      return;
+    }
+    if (e.altKey) {
+      doc.requestCrossProbe(trace.id);
+      return;
+    }
+    // LTspice: clicking a label attaches the 1st cursor (again: detaches it).
+    if (c0 && !c1) doc.attachCursor(trace.id, "none");
+    else doc.attachCursor(trace.id, 0);
+  };
+
+  const dropTarget = (cx: number, cy: number): { paneId: string; index?: number } | null => {
+    const el = document.elementFromPoint(cx, cy) as HTMLElement | null;
+    const paneEl = el?.closest<HTMLElement>(".wv-pane");
+    const id = paneEl?.dataset.paneId;
+    if (!paneEl || !id) return null;
+    const item = el?.closest<HTMLElement>(".wv-legend-item");
+    const idx = item?.dataset.index !== undefined ? Number(item.dataset.index) : undefined;
+    return { paneId: id, index: idx };
+  };
+
+  return (
+    <span
+      className={`wv-legend-item${active ? " active" : ""}${missing ? " missing" : ""}${doc.mode === "delete" ? " deleting" : ""}`}
+      style={{ "--c": color } as React.CSSProperties}
+      data-index={index}
+      data-trace={trace.name}
+      title={
+        missing
+          ? `${trace.name} is not in this dataset`
+          : `${trace.name}\nClick: attach cursor 1 · ${isMac ? "⌘" : "Ctrl"}+click: average/RMS · Alt+click: show in schematic\nRight-click: menu · Drag: move to another pane (${isMac ? "⌥/⌘" : "Ctrl"}: copy)`
+      }
+    >
+      <button
+        className="wv-legend-name"
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          e.stopPropagation();
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+          press.current = { x: e.clientX, y: e.clientY, id: e.pointerId, dragging: false, ghost: null };
+        }}
+        onPointerMove={(e) => {
+          const p = press.current;
+          if (!p) return;
+          if (!p.dragging && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 5) return;
+          if (!p.dragging) {
+            p.dragging = true;
+            const g = document.createElement("div");
+            g.className = "wv-drag-ghost";
+            g.textContent = trace.name;
+            g.style.setProperty("--c", color);
+            document.body.appendChild(g);
+            p.ghost = g;
+          }
+          const copy = e.ctrlKey || e.metaKey || e.altKey;
+          if (p.ghost) {
+            p.ghost.style.left = `${e.clientX + 10}px`;
+            p.ghost.style.top = `${e.clientY + 8}px`;
+            p.ghost.classList.toggle("copy", copy);
+          }
+          document.querySelectorAll(".wv-pane.drop").forEach((el) => el.classList.remove("drop"));
+          const t = dropTarget(e.clientX, e.clientY);
+          if (t) document.querySelector(`.wv-pane[data-pane-id="${t.paneId}"]`)?.classList.add("drop");
+        }}
+        onPointerUp={(e) => {
+          const p = press.current;
+          press.current = null;
+          if (!p) return;
+          p.ghost?.remove();
+          document.querySelectorAll(".wv-pane.drop").forEach((el) => el.classList.remove("drop"));
+          if (!p.dragging) {
+            click(e);
+            return;
+          }
+          const t = dropTarget(e.clientX, e.clientY);
+          if (!t) return;
+          const copy = e.ctrlKey || e.metaKey || e.altKey;
+          if (t.paneId === paneId && !copy) {
+            if (t.index !== undefined && t.index !== index) doc.moveTrace(trace.id, paneId, false, t.index);
+            return;
+          }
+          doc.moveTrace(trace.id, t.paneId, copy, t.index);
+        }}
+        onPointerCancel={() => {
+          press.current?.ghost?.remove();
+          press.current = null;
+          document.querySelectorAll(".wv-pane.drop").forEach((el) => el.classList.remove("drop"));
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            click(e);
+          } else if (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) {
+            e.preventDefault();
+            e.stopPropagation();
+            const r = e.currentTarget.getBoundingClientRect();
+            openWaveMenu(r.left, r.bottom + 2, traceMenu(doc, trace.id), trace.name);
+          }
+        }}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          doc.setActiveTrace(trace.id);
+          openWaveMenu(e.clientX, e.clientY, traceMenu(doc, trace.id), trace.name);
+        }}
+      >
+        <span className="wv-swatch" />
+        {trace.name}
+        {(c0 || c1) && <span className="wv-legend-cur">{c0 && c1 ? "1·2" : c0 ? "1" : "2"}</span>}
+        {right && (
+          <span className="wv-legend-axis" title="Plotted on the right axis">
+            ▸R
+          </span>
+        )}
+      </button>
+      <button className="wv-legend-x" aria-label={`Remove ${trace.name}`} title="Remove trace" onClick={() => doc.removeTrace(trace.id)}>
+        <X size={11} />
+      </button>
+    </span>
+  );
+}
+
+const MODES: { id: string; mode: ComplexMode; scale?: YScale; label: string; title: string }[] = [
+  { id: "db", mode: "bode", scale: "db", label: "dB ∠", title: "Bode: magnitude in dB and phase" },
+  { id: "lin", mode: "bode", scale: "lin", label: "|x| ∠", title: "Bode: linear magnitude and phase" },
+  { id: "reim", mode: "reim", label: "Re Im", title: "Cartesian: real and imaginary parts" },
+  { id: "nyq", mode: "nyquist", label: "Nyquist", title: "Nyquist: imaginary against real part" },
 ];
 
-function ComplexModeSwitch({ value, onChange }: { value: ComplexMode; onChange: (v: ComplexMode) => void }) {
+function ComplexModeSwitch({ mode, scale, onChange }: { mode: ComplexMode; scale: YScale; onChange: (v: ComplexMode, s?: YScale) => void }) {
+  const cur = MODES.find((m) => m.mode === mode && (m.mode !== "bode" || m.scale === (scale === "log" ? "lin" : scale)))?.id;
   return (
     <span className="wv-seg" role="radiogroup" aria-label="Complex display">
       {MODES.map((m) => (
-        <button key={m.id} role="radio" aria-checked={value === m.id} className={value === m.id ? "on" : ""} title={m.title} onClick={() => onChange(m.id)}>
+        <button key={m.id} role="radio" aria-checked={cur === m.id} className={cur === m.id ? "on" : ""} title={m.title} onClick={() => onChange(m.mode, m.scale)}>
           {m.label}
         </button>
       ))}
     </span>
   );
 }
+

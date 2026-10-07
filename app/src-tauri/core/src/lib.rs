@@ -167,6 +167,7 @@ pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
             let a: cmpdb::CmpArgs = parse(args)?;
             to_json(cmpdb::load(Path::new(&a.lib_root), &a.kind)?)
         }
+        c if c.starts_with("wave_") => tspice_wave::rpc::call(c, args),
         _ => Err(format!("unknown engine command {cmd:?}")),
     }
 }

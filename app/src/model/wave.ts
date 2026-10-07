@@ -37,6 +37,18 @@ export interface WaveDataset {
   path?: string;
   /** While a simulation is still running: the full X range it will cover. */
   xSpan?: { min: number; max: number };
+  /**
+   * Big files opened lazily: only the axis (variable 0) is loaded at first;
+   * other variables have empty arrays until `load` fetches them.
+   */
+  lazy?: WaveLazy;
+}
+
+export interface WaveLazy {
+  /** Variables whose data is present. */
+  loaded: Set<number>;
+  /** Fetch variables into every run (resolves when they are present). */
+  load(vars: number[]): Promise<void>;
 }
 
 export function analysisFromPlotname(plotname: string): AnalysisKind {
