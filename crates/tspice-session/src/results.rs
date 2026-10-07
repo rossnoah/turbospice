@@ -878,7 +878,9 @@ pub fn compute_stats(x: &[f64], y: &[f64]) -> Stats {
     }
     let delta = st.final_value - st.initial;
     let scale = st.peak_to_peak.max(f64::MIN_POSITIVE);
-    if delta.abs() > 1e-6 * scale && n > 2 {
+    // Step-response metrics only make sense when the signal ends somewhere
+    // else than it started (not for periodic signals).
+    if delta.abs() > 0.1 * scale && n > 2 {
         let rising = delta > 0.0;
         let l10 = st.initial + 0.1 * delta;
         let l90 = st.initial + 0.9 * delta;

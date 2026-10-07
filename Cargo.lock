@@ -675,6 +675,7 @@ dependencies = [
  "tspice-schematic",
  "tspice-session",
  "tspice-sim",
+ "tspice-units",
  "tspice-wave",
 ]
 

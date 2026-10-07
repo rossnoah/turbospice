@@ -102,9 +102,11 @@ pub struct OutputFiles {
 #[derive(Debug, Clone, Default, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct Timing {
     pub netlist_ms: f64,
-    pub parse_ms: f64,
+    /// Parse + elaborate.
     pub elaborate_ms: f64,
     pub simulate_ms: f64,
+    /// `.meas` and `.four` evaluation.
+    pub meas_ms: f64,
     pub write_ms: f64,
     pub total_ms: f64,
 }
@@ -241,7 +243,19 @@ pub fn netlist_from_schematic(
                 .with_line(d.line)
         })
         .collect();
-    let r = netlist_schematic(sch, Some(path), library, &NetlistOptions::default());
+    // `.lib <root>/cmp/standard.*` lines only make sense with an LTspice
+    // library (we do not ship ADI's model files); `.model D D` etc. stay.
+    let has_cmp = library
+        .config
+        .lib_sym_root
+        .as_ref()
+        .and_then(|r| r.parent())
+        .is_some_and(|p| p.join("cmp").is_dir());
+    let opts = NetlistOptions {
+        default_libraries: has_cmp,
+        ..Default::default()
+    };
+    let r = netlist_schematic(sch, Some(path), library, &opts);
     for d in r.diagnostics {
         diags.push(Diagnostic::warning("netlist", d).with_file(path.display().to_string()));
     }
@@ -475,6 +489,7 @@ pub fn run(
     summary.error = summary.error.take().or(failure.clone());
 
     // 4. measurements and .four
+    let t = Instant::now();
     let mut four = String::new();
     if let Some(ds) = &out.main {
         summary.analysis = Some(ds.analysis.plotname().to_string());
@@ -496,6 +511,7 @@ pub fn run(
         }
         four = four_text(&elab.circuits, ds);
     }
+    summary.timing.meas_ms = ms(t);
 
     // 5. outputs
     let t = Instant::now();

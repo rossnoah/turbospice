@@ -486,6 +486,14 @@ impl<'s> Builder<'s> {
                     {
                         own.push((key.clone(), Value::Str(w.clone()), a.span))
                     }
+                    // `mfg=NXP`, `type=silicon`: an undefined bare identifier
+                    // is a text value (vendor model libraries rely on this).
+                    ArgKind::Expr(ExprArg {
+                        src,
+                        expr: Some(tspice_expr::Expr::Ident(id)),
+                    }) if frame.lookup(id).is_none() => {
+                        own.push((key.clone(), Value::Str(src.trim().to_string()), a.span))
+                    }
                     _ => {
                         if let Ok(v) = frame.eval_arg(value, value.span) {
                             own.push((key.clone(), v, a.span));

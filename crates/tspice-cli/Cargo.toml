@@ -6,6 +6,7 @@ license.workspace = true
 
 [dependencies]
 tspice-session.workspace = true
+tspice-units.workspace = true
 tspice-netlist.workspace = true
 tspice-schematic.workspace = true
 tspice-sim.workspace = true
