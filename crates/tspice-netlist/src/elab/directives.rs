@@ -177,7 +177,11 @@ fn sweep(
             // LTspice flips an increment that points away from `stop`
             // (oracle: `.dc V1 0 1 -0.25` sweeps 0..1 in 5 points).
             let incr = if matches!(mode, StepMode::Lin) && (stop - start) * incr < 0.0 {
-                b.warn(DiagCode::BadValue, "Corrected wrong sign of increment.", incr_span);
+                b.warn(
+                    DiagCode::BadValue,
+                    "Corrected wrong sign of increment.",
+                    incr_span,
+                );
                 -incr
             } else {
                 incr

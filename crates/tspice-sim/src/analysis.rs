@@ -357,6 +357,12 @@ fn tran(
         h = h.min(spec.tstep / 100.0);
     }
     let mut hist = [h, h, h, h];
+    // Behavioral-source step control (oracle, re/docs/spec/answers.md
+    // "B-source step control"): `intent` is the planned step before the
+    // hmax cap, which keeps doubling while the actual step is capped;
+    // `trip_rest` is the step after a `tripdt` step.
+    let mut intent = h;
+    let mut trip_rest: Option<f64> = None;
     let mut order = 1usize;
     let mut first = true;
     // steps after a discontinuity whose LTE history spans the jump
@@ -466,6 +472,8 @@ fn tran(
             }
             fails_in_row += 1;
             h = hstep / 8.0;
+            intent = h;
+            trip_rest = None;
             order = 1;
             rejected += 1;
             if h < hmin || fails_in_row > 60 {
@@ -492,6 +500,16 @@ fn tran(
             continue;
         }
         fails_in_row = 0;
+        if eng.trip_trial(hstep) {
+            // a behavioral source moved by more than tripdv: retry with h/8
+            eng.states.restore();
+            eng.x.copy_from_slice(&xprev);
+            h = hstep / 8.0;
+            intent = h;
+            trip_rest = None;
+            rejected += 1;
+            continue;
+        }
         // truncation error / event control
         let mut lte = f64::INFINITY;
         if !first {
@@ -508,6 +526,8 @@ fn tran(
                 eng.states.restore();
                 eng.x.copy_from_slice(&xprev);
                 h = lte.max(hmin);
+                intent = h;
+                trip_rest = None;
                 rejected += 1;
                 continue;
             }
@@ -562,7 +582,17 @@ fn tran(
             }
             growth.min(lte)
         };
-        hnew = hnew.min(eng.step_hint(t));
+        let hint = eng.step_hint(t);
+        hnew = hnew.min(hint);
+        // planned step before the hmax cap: doubles while capped
+        let capped = !first && !hit_bp && !hit_corner && plan > hstep * (1.0 + 1e-12);
+        let mut intent_next = if capped {
+            (2.0 * intent.max(hstep)).min(lte).min(hint)
+        } else {
+            hnew
+        };
+        let intent_taken = intent.max(hstep);
+        let was_first = first;
         first = false;
         lte_skip = lte_skip.saturating_sub(1);
         if event {
@@ -581,6 +611,28 @@ fn tran(
             let gap = if nb > t { nb - t } else { hmax };
             hnew = hnew.min(0.1 * plan.min(hmax).min(gap));
         }
+        if !was_first {
+            let rest = trip_rest.take();
+            let tdt = eng.trip_plan(intent_taken, hist[1]);
+            if hnew.min(hmax) > tdt * (1.0 + 1e-9) {
+                // a behavioral source changes fast: one step of tripdt, then
+                // the rest of the planned step, at most 16 tripdt
+                trip_rest = Some((intent_next - tdt).min(16.0 * tdt));
+                hnew = tdt;
+                intent_next = tdt;
+            } else if let Some(r) = rest
+                && !hit_bp
+                && !restart
+                && r > hnew
+            {
+                hnew = r.min(lte).min(hint);
+                intent_next = hnew;
+            }
+        }
+        if hnew < hmax {
+            intent_next = hnew;
+        }
+        intent = intent_next.max(hnew);
         next_bp = next_hard(eng, t);
         next_cn = next_corner(eng, t);
         h = hnew.max(hmin);

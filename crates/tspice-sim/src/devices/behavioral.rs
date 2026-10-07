@@ -41,11 +41,17 @@ struct Behav {
     grad: Vec<f64>,
     dvals: Vec<f64>,
     scratch: Scratch,
+    /// Step control of `B` sources (`tripdv`/`tripdt`, see
+    /// [`DeviceGroup::trip_trial`]); `None` for E/F/G/H `value=` forms.
+    trip: Option<(f64, f64)>,
+    /// Output value at the last two accepted time points.
+    vacc: Option<(f64, f64)>,
 }
 
 #[derive(Debug, Default)]
 pub struct BehavioralGroup {
     devs: Vec<Behav>,
+    temp: f64,
 }
 
 impl BehavioralGroup {
@@ -78,6 +84,14 @@ impl BehavioralGroup {
                 e.name
             )));
         };
+        // LTspice defaults (oracle, re/docs/spec/answers.md "B-source step
+        // control"): tripdv = 1 (V or A), tripdt = 1 us.
+        let trip = (e.kind == ElementKind::Behavioral).then(|| {
+            (
+                param(e, &["tripdv"]).filter(|v| *v > 0.0).unwrap_or(1.0),
+                param(e, &["tripdt"]).filter(|v| *v > 0.0).unwrap_or(1e-6),
+            )
+        });
         let gpar = param(e, &["rpar"])
             .filter(|r| *r != 0.0)
             .map(|r| 1.0 / r)
@@ -99,6 +113,8 @@ impl BehavioralGroup {
             grad: Vec::new(),
             dvals: Vec::new(),
             scratch: Scratch::default(),
+            trip,
+            vacc: None,
         });
         Ok(())
     }
@@ -219,11 +235,48 @@ impl DeviceGroup for BehavioralGroup {
         }
         Ok(())
     }
+    fn accept(&mut self, x: &[f64], _st: &States, time: f64) {
+        let env = EvalEnv {
+            time,
+            temp: self.temp,
+        };
+        for d in &mut self.devs {
+            if d.trip.is_none() {
+                continue;
+            }
+            d.eval(x, &env);
+            let v = d.val;
+            d.vacc = Some((v, d.vacc.map_or(v, |(v0, _)| v0)));
+        }
+    }
+    fn trip_trial(&self, _x: &[f64], h: f64) -> bool {
+        self.devs.iter().any(|d| {
+            let (Some((tdv, tdt)), Some((v0, _))) = (d.trip, d.vacc) else {
+                return false;
+            };
+            h > tdt * (1.0 + 1e-9) && (d.val - v0).abs() > tdv
+        })
+    }
+    fn trip_plan(&self, intent: f64, h_prev: f64) -> f64 {
+        // the first tripping source in netlist order sets the step (oracle:
+        // a source with tripdt=0.5u listed after one with 1u only gets its
+        // step when the first one does not trip)
+        for d in &self.devs {
+            let (Some((tdv, tdt)), Some((v0, v1))) = (d.trip, d.vacc) else {
+                continue;
+            };
+            if (v0 - v1).abs() * intent / h_prev >= 0.5 * tdv * (1.0 - 1e-9) {
+                return tdt;
+            }
+        }
+        f64::INFINITY
+    }
     fn load(&mut self, c: &mut LoadCtx) {
         let env = EvalEnv {
             time: c.time,
             temp: c.p.temp,
         };
+        self.temp = c.p.temp;
         for d in &mut self.devs {
             d.eval(c.x, &env);
             let scale = if d.form == Form::R { 1.0 } else { c.src_factor };

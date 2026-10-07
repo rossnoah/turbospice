@@ -371,7 +371,11 @@ fn step_values(
             // LTspice flips an increment that points away from `stop`
             // (oracle: `.step param r 1k 2k -250` runs 1k..2k in 5 steps).
             let c = if matches!(mode, StepMode::Lin) && (b - a) * c < 0.0 {
-                frame.warn(DiagCode::Step, "Corrected wrong sign of increment.", incr.span);
+                frame.warn(
+                    DiagCode::Step,
+                    "Corrected wrong sign of increment.",
+                    incr.span,
+                );
                 -c
             } else {
                 c

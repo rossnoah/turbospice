@@ -1,0 +1,10 @@
+* B-source step control with the default tripdv/tripdt: a 1 V/ms ramp with
+* dTmax=100u gets a 1 us step every few capped steps. INTEG of a square only
+* matches to round-off on the same time grid.
+* tspice: tier=tolerance reltol=1e-8
+B1 a 0 V=1e3*time
+R1 a 0 1k
+.tran 0 2m 0 100u
+.options numdgt=16 plotwinsize=0
+.meas TRAN sq INTEG V(a)*V(a)
+.end

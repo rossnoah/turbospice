@@ -256,8 +256,8 @@ S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL g
   on Vt after landing is decided by round-off (`sim/buck`: ON at 20.005 µs, OFF at 10.005 µs).
 - **Current-controlled (W) switches are not event-located:** the state flips at the next time
   point (`switches/iswitch`, edge between two 1 µs points).
-- **Not reproduced:** step selection with B-sources (every 3-4 steps a halved step in
-  `behavioral/bsrc_tran`); the step shrinking towards a diode
+- **B-source step control** is now reproduced (see "B-source step control" below). **Not
+  reproduced:** the step shrinking towards a diode
   turn-off (`devices/buck_ideal` DCM onset). tspice-sim restarts with backward Euler after a
   junction turns off/on within one step, which removes trap ringing there; LTspice shows a
   few ringing samples instead.
@@ -292,8 +292,8 @@ is accepted at time `t`. tspice-sim now reproduces every one of these grids exac
   47291 / 305256 without a predictor, 47291 / 249233 with it. The predictor also makes
   `sim2/cap_q_flux` and `devices/rectifier` grid-exact.
 - **B-source with `time`** (`B1 a 0 V=sin(2*pi*1k*time)`, hmax 100 µs): steps alternate 1 µs and
-  16 µs while the source moves fast, and double (32, 64, 100 µs) near the peaks. Not
-  reproduced yet.
+  16 µs while the source moves fast, and double (32, 64, 100 µs) near the peaks. This is the
+  B-source step control below.
 
 ## MOSFET level 1 gate capacitance with Tox (accuracy agent, oracle runs)
 
@@ -337,3 +337,36 @@ Circuits: `conformance/circuits/step/wrong_sign_incr.cir` (`.step D dmod(N) 1 2 
 | dec/oct | Not affected (no sign). |
 
 turbo-spice emits a warning with the same text at the increment's span.
+
+## B-source step control (`tripdv`/`tripdt`) (accuracy agent, oracle runs, 2026-10-07)
+
+About 90 black-box runs of `B1 a 0 V=<expr>` into 1 kΩ (ramps `S*time` for S = 1e2..1e7 V/s,
+sines through `V(in)`, `V(in)^2`, `abs()`; dTmax 0.2 µs..100 ms; Tstop 20 µs..10 s; explicit
+`tripdv`/`tripdt`; two sources in one circuit), comparing the accepted time points. Circuits
+kept in the corpus: `conformance/circuits/timestep/bsrc_trip_{ramp,sine,fast}.cir`.
+
+- **Defaults:** tripdv = 1 (V for `V=`, A for `I=`), tripdt = **1 µs**, independent of Tstop
+  and dTmax. Explicit `tripdv=1 tripdt=1u` gives identical grids. Everything scales with
+  S/tripdv. `.options no_auto_tripdt` changes nothing here. An `I=` source with mA values
+  never trips.
+- **Planned trips.** Let `I` be the planned step *before* the dTmax cap (it keeps doubling
+  while the actual step is capped: 131, 262, 524 µs planned while 100 µs are taken), `dv` the
+  source's change over the last accepted step and `h_prev` the actual step before that one.
+  After an accepted point, the source trips when `|dv| * I / h_prev >= tripdv / 2`. Then the
+  next step is tripdt (only if the step would otherwise be longer), and the step after it is
+  `min(I_next - tripdt, 16 tripdt)` (the rest of the step that the trip interrupted, at most
+  16x), then the usual doubling. Examples (S = 1e3 V/s, dTmax 100 µs): 100, 100, 100, then
+  1, 16, 32, 64, 100, 100, 100, 1, ... For S·tripdt > 1/512 the check after the 16·tripdt
+  step trips again: 1, 16, 1, 16, ... (boundary seen between tripdt = 1.95 µs and 1.96 µs at
+  S = 1e3).
+- **Trial rejection.** A trial step longer than tripdt over which the source value moves by
+  more than tripdv is rejected and retried with h/8 (`1e5*time`: a planned 13.384 µs rest is
+  retried with 1.673 µs). The comparison is strict; exactly tripdv is accepted.
+- **Several sources:** the **first** tripping source in netlist order sets the step. With
+  B1 (sine, tripdt 1 µs) before B2 (ramp, tripdt 0.5 µs), the 0.5 µs steps appear only while B1
+  does not trip.
+- Steps of at most tripdt are never affected (`2e4*time` with dTmax 20 ns takes 20 ns steps
+  with 0.4 V changes, no rejection).
+
+tspice-sim reproduces all of these grids exactly (one exception: a 10 µs trial with a change
+of exactly 1.0 V is decided by round-off in LTspice).

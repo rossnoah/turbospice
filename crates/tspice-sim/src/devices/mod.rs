@@ -82,6 +82,22 @@ pub trait DeviceGroup: Send {
         false
     }
 
+    /// Behavioral-source step rejection: true if a source's value moved by
+    /// more than its `tripdv` over the trial step `h` (longer than its
+    /// `tripdt`) from the last accepted point. The trial is retried with h/8.
+    fn trip_trial(&self, _x: &[f64], _h: f64) -> bool {
+        false
+    }
+
+    /// Behavioral-source step planning after an accepted point: the
+    /// `tripdt` of the first source whose last change `dv` satisfies
+    /// `|dv| * intent / h_prev >= tripdv / 2` (`intent`: the step that was
+    /// planned before the hmax cap, `h_prev`: the step before the last one),
+    /// or infinity.
+    fn trip_plan(&self, _intent: f64, _h_prev: f64) -> f64 {
+        f64::INFINITY
+    }
+
     /// Largest acceptable step (LTE / event control) for the candidate point.
     fn trunc(&self, _c: &TruncCtx, _x: &[f64], _xprev: &[f64]) -> f64 {
         f64::INFINITY

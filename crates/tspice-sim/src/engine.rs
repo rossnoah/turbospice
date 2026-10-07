@@ -1027,6 +1027,20 @@ impl Engine {
             .fold(f64::INFINITY, f64::min)
     }
 
+    /// See [`DeviceGroup::trip_trial`].
+    pub fn trip_trial(&self, h: f64) -> bool {
+        self.groups.iter().any(|g| g.trip_trial(&self.x, h))
+    }
+
+    /// See [`DeviceGroup::trip_plan`].
+    pub fn trip_plan(&self, intent: f64, h_prev: f64) -> f64 {
+        self.groups
+            .iter()
+            .map(|g| g.trip_plan(intent, h_prev))
+            .find(|t| t.is_finite())
+            .unwrap_or(f64::INFINITY)
+    }
+
     pub fn next_corner(&self, t: f64) -> f64 {
         self.groups
             .iter()
