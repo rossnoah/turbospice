@@ -3,7 +3,9 @@
 //! Transport: newline-delimited JSON-RPC 2.0 over any `BufRead`/`Write` pair
 //! (stdio for `tspice mcp`, a local socket for attaching to the app).
 //! The tool/resource surface is supplied by a [`Backend`] implementation, so
-//! this crate knows nothing about circuits.
+//! the protocol core knows nothing about circuits. [`backend::SessionBackend`]
+//! is the turbo-spice tool surface over a `tspice-session` session, and
+//! [`rpc`] serves the same operations as a JSON-RPC daemon on a socket.
 
 pub mod backend;
 pub mod rpc;

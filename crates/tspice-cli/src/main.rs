@@ -133,6 +133,9 @@ enum Cmd {
     },
     /// MCP server over stdio.
     Mcp {
+        /// Run a private, headless session (the default).
+        #[arg(long, conflicts_with = "attach")]
+        headless: bool,
         /// Attach to a running `tspice serve` socket instead of a private session.
         #[arg(long, value_name = "SOCKET")]
         attach: Option<PathBuf>,
@@ -367,7 +370,7 @@ fn dispatch(cli: &Cli) -> R {
         }
         Cmd::Fmt { file, write, check } => cmd_fmt(cli, file, *write, *check),
         Cmd::Lib { cmd } => cmd_lib(cli, cmd),
-        Cmd::Mcp { attach, open } => cmd_mcp(cli, attach.as_deref(), open),
+        Cmd::Mcp { attach, open, .. } => cmd_mcp(cli, attach.as_deref(), open),
         Cmd::Serve { socket, tcp } => cmd_serve(cli, socket.as_deref(), tcp.as_deref()),
     }
 }

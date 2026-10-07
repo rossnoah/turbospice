@@ -742,8 +742,8 @@ impl SessionBackend {
                 if let Some(p) = str_arg(a, "path")
                     && p.to_ascii_lowercase().ends_with(".log")
                 {
-                    let bytes = std::fs::read(p).map_err(|e| format!("{p}: {e}"))?;
-                    let text = String::from_utf8_lossy(&bytes).to_string();
+                    let text = tspice_session::pipeline::read_netlist_text(Path::new(p))
+                        .map_err(|e| format!("{p}: {e}"))?;
                     return Ok(ToolResult::json(json!({"path": p, "text": text})));
                 }
                 let id = self.doc(a).map_err(se)?;
