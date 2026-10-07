@@ -1,0 +1,8 @@
+* Hysteretic core in a .dc current sweep (short at DC; flux output) with a linear inductor
+I1 0 a 0
+L1 a 0 Hc=16 Bs=.44 Br=.10 A=0.0000251 Lm=0.0198 Lg=0.0006858 N=1000 Rser=2
+L2 a b 1m
+R2 b 0 10
+.dc I1 -20m 20m 5m
+.options numdgt=16 plotwinsize=0
+.end

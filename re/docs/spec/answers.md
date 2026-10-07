@@ -336,7 +336,9 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
   for `d >= eps` and `a·d²` below, with `k = g/Ilimit`, `z = asinh(k·eps)/(2k)`,
   `a = Ilimit·tanh(k·z)/eps²` (continuous in value and slope; matches to 1e-11). Level 2 with
   Ilimit shows no settling lag in a transient.
-- **Lser** behaves as an inductor in series with the switch.
+- **Lser** behaves as an inductor in series with a level-1 switch. Level-2 switches ignore it
+  (identical waveforms with and without `Lser=1u`, `switches/adv_sw_lser_l2`); W reports it as an
+  unknown model parameter.
 - **`I(S)` in a B-source** is the reported value (n2 -> n1 for S, n1 -> n2 for W).
 - **`on` / `off` instance flags** (S and W): the initial state of a hysteretic switch for the
   operating point; the default is off. With the control inside the hysteresis band the state

@@ -316,7 +316,9 @@ impl SwitchGroup {
                 },
                 gpar: if is_w { 0.0 } else { p.gmin },
             },
-            lser: if is_w {
+            // W and level-2 switches ignore Lser (oracle: identical
+            // waveforms with and without it, switches/adv_sw_lser_l2)
+            lser: if is_w || level == 2 {
                 0.0
             } else {
                 mp(m, "lser", 0.0).max(0.0)
