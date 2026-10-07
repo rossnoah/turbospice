@@ -1,0 +1,49 @@
+# turbo-spice
+
+A modern, LTspice-compatible circuit simulator and schematic editor. The engine is written in Rust. The desktop app is React, running in Tauri on Windows, macOS and Linux. It is built to be driven by AI agents as well as people.
+
+- **Opens LTspice files directly.** Reads `.asc`, `.asy` and `.plt`. Unedited schematics save back byte-for-byte, and the netlister matches LTspice's `-netlist` output.
+- **Same netlist dialect as LTspice**, including its quirks (`M` means milli, `3k4`, `^` as XOR, hidden inductor and capacitor parasitics, and so on). See `re/docs/spec/`.
+- **Writes LTspice-compatible output:** `.raw` (binary and ASCII), `.log`, `.meas` results and the `.db` file.
+- **Measured against LTspice itself.** Every circuit under `conformance/` is checked against outputs from real LTspice 26.1.1; the results are in `conformance/REPORT.md`.
+- **Agent-first.** The `tspice` CLI has JSON output and stable exit codes. `tspice mcp` is an MCP server with 31 tools, and `tspice serve` is a JSON-RPC daemon.
+
+## Quick start
+
+```sh
+cargo build --release
+./target/release/tspice run circuit.cir            # or .asc
+./target/release/tspice query circuit.raw 'V(out)' --stats
+./target/release/tspice plot circuit.raw 'V(out)' -o out.png
+./target/release/tspice mcp                         # MCP server over stdio
+
+cd app && pnpm install && pnpm tauri dev            # desktop app
+```
+
+To use LTspice's own symbol and model library for `.asc` files, point at it with `--ltspice-lib DIR` or `$TSPICE_LTSPICE_LIB`. turbo-spice ships its own open primitive symbols in `library/sym`. Vendor-encrypted models are not supported.
+
+### Using it from an AI agent (Claude Code etc.)
+
+```sh
+claude mcp add tspice -- /path/to/turbo-spice/target/release/tspice mcp
+```
+
+## Layout
+
+| Path | What |
+|---|---|
+| `crates/tspice-units`, `tspice-expr` | numbers with LTspice suffixes; the expression language and its derivatives |
+| `crates/tspice-netlist` | parser and elaboration into a flat circuit |
+| `crates/tspice-schematic` | `.asc`/`.asy`/`.plt` files, connectivity, netlister |
+| `crates/tspice-sparse`, `tspice-sim` | sparse LU; MNA simulator, devices, analyses |
+| `crates/tspice-wave` | `.raw` I/O, results store, FFT, `.meas` |
+| `crates/tspice-session` | the single API used by the CLI, MCP and the app |
+| `crates/tspice-cli`, `tspice-mcp` | the `tspice` binary and the MCP server |
+| `app/` | Tauri + React desktop app |
+| `conformance/` | differential tests against LTspice |
+| `re/docs/` | behavioural specs from the reverse engineering (see `CLAUDE.md` for the clean-room rules) |
+| `docs/PLAN.md` | architecture and roadmap |
+
+## License
+
+MIT OR Apache-2.0
