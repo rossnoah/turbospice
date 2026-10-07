@@ -1019,6 +1019,14 @@ impl Engine {
         }
     }
 
+    /// Largest next step after the accepted point `t` (source waveforms).
+    pub fn step_hint(&self, t: f64) -> f64 {
+        self.groups
+            .iter()
+            .map(|g| g.step_hint(t))
+            .fold(f64::INFINITY, f64::min)
+    }
+
     pub fn next_corner(&self, t: f64) -> f64 {
         self.groups
             .iter()

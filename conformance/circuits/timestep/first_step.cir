@@ -1,0 +1,10 @@
+* First time step: min(dTmax*1e-5, 1 ns, Tstep/100), repeated once, then
+* doubling. The trapezoidal INTEG of the curved V(a)^3 depends on the grid.
+* tspice: tier=tolerance
+V1 a 0 PWL(0 0 1u 1 3u 0 10u 2)
+R1 a 0 1
+.tran 50n 20u
+.options numdgt=16 plotwinsize=0
+.meas TRAN i3 INTEG V(a)*V(a)*V(a)
+.meas TRAN q1 FIND V(a)*V(a)*V(a) AT 0.5u
+.end

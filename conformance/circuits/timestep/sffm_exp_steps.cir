@@ -1,0 +1,16 @@
+* Time-step limits of SFFM ((0.015 + 0.1|cos(phase)|)/(2 fcar)) and EXP
+* (tau1/10 for 5 tau1, then tau1/5; tau2/5 for 10 tau2 after Td2, then tau2)
+* sources in a resistive circuit.
+* tspice: tier=tolerance
+V1 a 0 SFFM(0 1 2k 3 200)
+V2 b 0 EXP(0 1 50u 40u 600u 25u)
+R1 a 0 1
+R2 b 0 1
+.tran 0 2m 0 1m
+.options numdgt=16 plotwinsize=0
+.meas TRAN pmax MAX V(a)*V(b)
+.meas TRAN pmin MIN V(a)*V(b)
+.meas TRAN amax MAX V(a)
+.meas TRAN amin MIN V(a)
+.meas TRAN bmax MAX V(b)*V(b)*V(b)
+.end

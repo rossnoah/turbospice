@@ -176,6 +176,12 @@ impl DeviceGroup for VSourceGroup {
             .map(|d| d.wave.next_breakpoint(t))
             .fold(f64::INFINITY, f64::min)
     }
+    fn step_hint(&self, t: f64) -> f64 {
+        self.devs
+            .iter()
+            .map(|d| d.wave.step_hint(t))
+            .fold(f64::INFINITY, f64::min)
+    }
     fn time_hints(&self) -> (f64, f64) {
         let mut f = f64::INFINITY;
         let mut m = f64::INFINITY;
@@ -298,6 +304,12 @@ impl DeviceGroup for ISourceGroup {
             .iter()
             .filter(|d| d.wave.soft_corners())
             .map(|d| d.wave.next_breakpoint(t))
+            .fold(f64::INFINITY, f64::min)
+    }
+    fn step_hint(&self, t: f64) -> f64 {
+        self.devs
+            .iter()
+            .map(|d| d.wave.step_hint(t))
             .fold(f64::INFINITY, f64::min)
     }
     fn time_hints(&self) -> (f64, f64) {

@@ -100,6 +100,12 @@ pub trait DeviceGroup: Send {
         f64::INFINITY
     }
 
+    /// Largest next step after the accepted time point `t` (curved source
+    /// waveforms limit the step, see `Waveform::step_hint`).
+    fn step_hint(&self, _t: f64) -> f64 {
+        f64::INFINITY
+    }
+
     /// Smallest waveform feature / max step hints: (min_feature, max_step).
     fn time_hints(&self) -> (f64, f64) {
         (f64::INFINITY, f64::INFINITY)

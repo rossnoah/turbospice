@@ -256,12 +256,39 @@ S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL g
   on Vt after landing is decided by round-off (`sim/buck`: ON at 20.005 µs, OFF at 10.005 µs).
 - **Current-controlled (W) switches are not event-located:** the state flips at the next time
   point (`switches/iswitch`, edge between two 1 µs points).
-- **Not reproduced:** step selection in purely resistive circuits driven by SINE sources and
-  B-sources (steps vary between 18 µs and 89 µs with no reactive element, `meas/subinterval_probe`;
-  every 3-4 steps a halved step in `behavioral/bsrc_tran`); the step shrinking towards a diode
+- **Not reproduced:** step selection with B-sources (every 3-4 steps a halved step in
+  `behavioral/bsrc_tran`); the step shrinking towards a diode
   turn-off (`devices/buck_ideal` DCM onset). tspice-sim restarts with backward Euler after a
   junction turns off/on within one step, which removes trap ringing there; LTspice shows a
   few ringing samples instead.
+
+## Source waveform step limits and the first step (accuracy agent, oracle runs)
+
+Black-box runs of single sources into a 1 Ω resistor (`numdgt=16 plotwinsize=0`), comparing the
+accepted time points. The log's `Total iterations` is exactly 2 per step in all of them, so no
+step is rejected: the limits below are applied when the next step is planned, after a point
+is accepted at time `t`. tspice-sim now reproduces every one of these grids exactly
+(conformance/circuits/timestep/).
+
+- **SINE** limits the next step to `(0.015 + 0.1·|cos φ(t)|) / Freq`, φ(t) = 2π·Freq·(t−Td) +
+  Phi. Fitted on 80 steps of `SINE(0 1 1k)`, `.tran 0 5m 0 1m`: the residual of
+  `θ = 0.03π + 0.2π·|cos φ|` (θ = 2π·Freq·h) is 1e-14. The same grid comes out with
+  amplitude 1 or 100, offset 0 or 5, `reltol=1e-4`, `trtol=1`, damping `Theta=500`, and for an
+  I source. The limit applies only from Td (a breakpoint) to the end of the last cycle; the end
+  of the cycles is **not** a breakpoint (`SINE(0 1 1k 0 0 0 1.1)` has no point at 1.1 ms).
+  Several sources: the minimum. With an R-C load the result is min(this, the LTE step).
+- **SFFM** limits the next step to `(0.015 + 0.1·|cos φ(t)|) / (2·Fcar)`, φ the full modulated
+  phase. Independent of MDI and Fsig (checked with MDI 2/5 and Fsig 100/300 Hz).
+- **EXP** limits the step to a multiple of the active time constant. Between Td1 and Td2, with
+  x = (t−Td1)/Tau1: Tau1/10 for x < 5, Tau1/5 for x < 30, then 10·Tau1. After Td2, with
+  x = (t−Td2)/Tau2: Tau2/5 for x < 10, Tau2 for x < 30, then 30·Tau2 (one run each for
+  the last two values). Td1 and Td2 are breakpoints.
+- **First step** = min(hmax·1e-5, 1 ns, Tstep/100): `.tran 0 5m 0 1m` and `.tran 0 1m 0 1m`
+  start with 1 ns; `.tran 0 10` with 1 ns (not 9.8e-8); `.tran 1p 10m` with 1e-14; `.tran 50n 1`
+  with 5e-10.
+- **B-source with `time`** (`B1 a 0 V=sin(2*pi*1k*time)`, hmax 100 µs): steps alternate 1 µs and
+  16 µs while the source moves fast, and double (32, 64, 100 µs) near the peaks. Not
+  reproduced yet.
 
 ## `.end` (lexical.md, dot-commands.md §4.8)
 

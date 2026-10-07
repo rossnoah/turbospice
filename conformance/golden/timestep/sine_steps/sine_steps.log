@@ -1,0 +1,22 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_98877_14405/sine_steps.cir
+Start Time: Wed Oct  7 11:04:18 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.069 seconds.
+Total iterations: 277
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_98877_14405/sine_steps.cir
+
+pmax: MAX(V(a)*V(b))=1.86457939238 FROM 0 TO 0.004
+pmin: MIN(V(a)*V(b))=-1.88686214638 FROM 0 TO 0.004
+cmax: MAX(V(c)*V(a))=1.62701312366 FROM 0 TO 0.004
+cmin: MIN(V(c)*V(a))=-1.15131241971 FROM 0 TO 0.004
+amax: MAX(V(a))=1.19995046459 FROM 0 TO 0.004
+bmin: MIN(V(b))=-1.90831167323 FROM 0 TO 0.004

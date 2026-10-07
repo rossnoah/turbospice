@@ -1,0 +1,22 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_98544_9668/sffm_exp_steps.cir
+Start Time: Wed Oct  7 11:04:17 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.OP point found by inspection.
+.OP point found by inspection.
+Total elapsed time: 0.080 seconds.
+Total iterations: 496
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_98544_9668/sffm_exp_steps.cir
+
+pmax: MAX(V(a)*V(b))=0.999802808536 FROM 0 TO 0.002
+pmin: MIN(V(a)*V(b))=-0.997519007608 FROM 0 TO 0.002
+amax: MAX(V(a))=0.999986599868 FROM 0 TO 0.002
+amin: MIN(V(a))=-0.999974528962 FROM 0 TO 0.002
+bmax: MAX(V(b)*V(b)*V(b))=0.999996796891 FROM 0 TO 0.002

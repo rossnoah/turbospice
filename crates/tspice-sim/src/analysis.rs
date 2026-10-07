@@ -340,7 +340,7 @@ fn tran(
     // Time-step control follows SPICE3 (Nagel 1975; Quarles 1989) as
     // observed on LTspice (oracle; re/docs/spec/answers.md, "Transient time
     // points"):
-    // * the first step is hmax*1e-5 and is repeated once (the first point is
+    // * the first step is min(hmax*1e-5, 1 ns, Tstep/100), repeated once (the first point is
     //   accepted without LTE check), both with backward Euler;
     // * after an accepted point the next step is min(2h, h_LTE), h_LTE being
     //   the divided-difference truncation-error estimate; a trial whose
@@ -350,7 +350,12 @@ fn tran(
     // * PULSE corners are only landed on: the interrupted step resumes, i.e.
     //   the growth limit after the corner is max(2h, rest of that step).
     let mut t = 0.0f64;
-    let mut h = hmax * 1e-5;
+    // First step: hmax*1e-5, but at most 1 ns and Tstep/100 (oracle:
+    // `.tran 0 5m 0 1m` starts with 1 ns, `.tran 10p 10m` with 0.1 fs).
+    let mut h = (hmax * 1e-5).min(1e-9);
+    if spec.tstep > 0.0 {
+        h = h.min(spec.tstep / 100.0);
+    }
     let mut hist = [h, h, h, h];
     let mut order = 1usize;
     let mut first = true;
@@ -542,6 +547,7 @@ fn tran(
             }
             growth.min(lte)
         };
+        hnew = hnew.min(eng.step_hint(t));
         first = false;
         lte_skip = lte_skip.saturating_sub(1);
         if event {
