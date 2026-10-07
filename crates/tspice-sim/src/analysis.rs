@@ -596,8 +596,14 @@ fn tran(
     meta.push(("Iterations".into(), eng.total_iters.to_string()));
     if std::env::var_os("TSPICE_STATS").is_some() {
         eprintln!(
-            "tran stats: {nsteps} steps accepted, {rejected} rejected, {} Newton iterations",
-            eng.total_iters
+            "tran stats: {nsteps} steps accepted, {rejected} rejected, {} Newton iterations, {} LU factorizations, {} refactorizations ({} skipped, {} columns), n={} lu_nnz={}",
+            eng.total_iters,
+            eng.lu.n_factor,
+            eng.lu.n_refactor,
+            eng.lu.n_skipped,
+            eng.lu.n_cols_refactored,
+            eng.lu.dim(),
+            eng.lu.lu_nnz()
         );
     }
     opts.report(1.0, tstop);

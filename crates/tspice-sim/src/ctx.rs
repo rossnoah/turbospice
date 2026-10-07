@@ -188,8 +188,12 @@ pub struct Integ {
     pub method: Method,
     /// 1 (backward Euler) or 2 (trapezoidal / Gear-2).
     pub order: usize,
-    /// `dq/dt ≈ ag[0] q0 + ag[1] q1 + ag[2] q2` (Gear/BE); trap uses ag[0] only.
+    /// `dq/dt ≈ ag[0] q0 + ag[1] q1 + ag[2] q2 + ci1 * i1` with `i1` the
+    /// previous point's derivative (trap: `ag = [2/h, -2/h, 0]`, `ci1 = -1`;
+    /// BE: `[1/h, -1/h, 0]`, 0; Gear-2: three terms, 0).
     pub ag: [f64; 3],
+    /// Coefficient of the previous derivative (trapezoidal only).
+    pub ci1: f64,
     /// Step sizes: `h[0]` current step, `h[1]` previous, ...
     pub h: [f64; 4],
 }
@@ -197,6 +201,7 @@ pub struct Integ {
 impl Integ {
     pub fn new(method: Method, order: usize, h: [f64; 4]) -> Self {
         let mut ag = [0.0; 3];
+        let mut ci1 = 0.0;
         match (method, order) {
             (_, 1) => {
                 ag[0] = 1.0 / h[0];
@@ -205,6 +210,7 @@ impl Integ {
             (Method::Trap, _) => {
                 ag[0] = 2.0 / h[0];
                 ag[1] = -2.0 / h[0];
+                ci1 = -1.0;
             }
             (Method::Gear, _) => {
                 let (h0, h1) = (h[0], h[1]);
@@ -217,6 +223,7 @@ impl Integ {
             method,
             order,
             ag,
+            ci1,
             h,
         }
     }
@@ -311,19 +318,21 @@ impl LoadCtx<'_> {
     /// Integrate the charge in state slot `q` (current goes to slot `q+1`).
     /// Returns `ag0` (the factor that multiplies dq/dv to get the companion
     /// conductance). In DC mode returns 0 and sets the current to 0.
+    #[inline(always)]
     pub fn integrate(&mut self, q: usize) -> f64 {
         let Some(ig) = self.integ else {
             self.st.s[0][q + 1] = 0.0;
             return 0.0;
         };
-        let q0 = self.st.s[0][q];
-        let q1 = self.st.s[1][q];
-        let i = match (ig.method, ig.order) {
-            (_, 1) => ig.ag[0] * (q0 - q1),
-            (Method::Trap, _) => ig.ag[0] * (q0 - q1) - self.st.s[1][q + 1],
-            (Method::Gear, _) => ig.ag[0] * q0 + ig.ag[1] * q1 + ig.ag[2] * self.st.s[2][q],
-        };
-        self.st.s[0][q + 1] = i;
+        let (s0, rest) = self.st.s.split_at_mut(1);
+        let (s1, s2) = (&rest[0], &rest[1]);
+        let q1 = s1[q];
+        // ag0 (q0 - q1) is the BE/trap form; Gear adds the q1/q2 terms
+        let mut i = ig.ag[0] * (s0[0][q] - q1) + ig.ci1 * s1[q + 1];
+        if ig.ag[2] != 0.0 {
+            i = ig.ag[0] * s0[0][q] + ig.ag[1] * q1 + ig.ag[2] * s2[q];
+        }
+        s0[0][q + 1] = i;
         ig.ag[0]
     }
 

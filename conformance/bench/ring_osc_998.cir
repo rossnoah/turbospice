@@ -1,0 +1,1506 @@
+* Benchmark: 499-stage CMOS ring oscillator (998 MOSFETs)
+VDD vdd 0 3.3
+MP0 s1 s0 vdd vdd pch L=1u W=4u
+MN0 s1 s0 0 0 nch L=1u W=2u
+C0 s1 0 20f
+MP1 s2 s1 vdd vdd pch L=1u W=4u
+MN1 s2 s1 0 0 nch L=1u W=2u
+C1 s2 0 20f
+MP2 s3 s2 vdd vdd pch L=1u W=4u
+MN2 s3 s2 0 0 nch L=1u W=2u
+C2 s3 0 20f
+MP3 s4 s3 vdd vdd pch L=1u W=4u
+MN3 s4 s3 0 0 nch L=1u W=2u
+C3 s4 0 20f
+MP4 s5 s4 vdd vdd pch L=1u W=4u
+MN4 s5 s4 0 0 nch L=1u W=2u
+C4 s5 0 20f
+MP5 s6 s5 vdd vdd pch L=1u W=4u
+MN5 s6 s5 0 0 nch L=1u W=2u
+C5 s6 0 20f
+MP6 s7 s6 vdd vdd pch L=1u W=4u
+MN6 s7 s6 0 0 nch L=1u W=2u
+C6 s7 0 20f
+MP7 s8 s7 vdd vdd pch L=1u W=4u
+MN7 s8 s7 0 0 nch L=1u W=2u
+C7 s8 0 20f
+MP8 s9 s8 vdd vdd pch L=1u W=4u
+MN8 s9 s8 0 0 nch L=1u W=2u
+C8 s9 0 20f
+MP9 s10 s9 vdd vdd pch L=1u W=4u
+MN9 s10 s9 0 0 nch L=1u W=2u
+C9 s10 0 20f
+MP10 s11 s10 vdd vdd pch L=1u W=4u
+MN10 s11 s10 0 0 nch L=1u W=2u
+C10 s11 0 20f
+MP11 s12 s11 vdd vdd pch L=1u W=4u
+MN11 s12 s11 0 0 nch L=1u W=2u
+C11 s12 0 20f
+MP12 s13 s12 vdd vdd pch L=1u W=4u
+MN12 s13 s12 0 0 nch L=1u W=2u
+C12 s13 0 20f
+MP13 s14 s13 vdd vdd pch L=1u W=4u
+MN13 s14 s13 0 0 nch L=1u W=2u
+C13 s14 0 20f
+MP14 s15 s14 vdd vdd pch L=1u W=4u
+MN14 s15 s14 0 0 nch L=1u W=2u
+C14 s15 0 20f
+MP15 s16 s15 vdd vdd pch L=1u W=4u
+MN15 s16 s15 0 0 nch L=1u W=2u
+C15 s16 0 20f
+MP16 s17 s16 vdd vdd pch L=1u W=4u
+MN16 s17 s16 0 0 nch L=1u W=2u
+C16 s17 0 20f
+MP17 s18 s17 vdd vdd pch L=1u W=4u
+MN17 s18 s17 0 0 nch L=1u W=2u
+C17 s18 0 20f
+MP18 s19 s18 vdd vdd pch L=1u W=4u
+MN18 s19 s18 0 0 nch L=1u W=2u
+C18 s19 0 20f
+MP19 s20 s19 vdd vdd pch L=1u W=4u
+MN19 s20 s19 0 0 nch L=1u W=2u
+C19 s20 0 20f
+MP20 s21 s20 vdd vdd pch L=1u W=4u
+MN20 s21 s20 0 0 nch L=1u W=2u
+C20 s21 0 20f
+MP21 s22 s21 vdd vdd pch L=1u W=4u
+MN21 s22 s21 0 0 nch L=1u W=2u
+C21 s22 0 20f
+MP22 s23 s22 vdd vdd pch L=1u W=4u
+MN22 s23 s22 0 0 nch L=1u W=2u
+C22 s23 0 20f
+MP23 s24 s23 vdd vdd pch L=1u W=4u
+MN23 s24 s23 0 0 nch L=1u W=2u
+C23 s24 0 20f
+MP24 s25 s24 vdd vdd pch L=1u W=4u
+MN24 s25 s24 0 0 nch L=1u W=2u
+C24 s25 0 20f
+MP25 s26 s25 vdd vdd pch L=1u W=4u
+MN25 s26 s25 0 0 nch L=1u W=2u
+C25 s26 0 20f
+MP26 s27 s26 vdd vdd pch L=1u W=4u
+MN26 s27 s26 0 0 nch L=1u W=2u
+C26 s27 0 20f
+MP27 s28 s27 vdd vdd pch L=1u W=4u
+MN27 s28 s27 0 0 nch L=1u W=2u
+C27 s28 0 20f
+MP28 s29 s28 vdd vdd pch L=1u W=4u
+MN28 s29 s28 0 0 nch L=1u W=2u
+C28 s29 0 20f
+MP29 s30 s29 vdd vdd pch L=1u W=4u
+MN29 s30 s29 0 0 nch L=1u W=2u
+C29 s30 0 20f
+MP30 s31 s30 vdd vdd pch L=1u W=4u
+MN30 s31 s30 0 0 nch L=1u W=2u
+C30 s31 0 20f
+MP31 s32 s31 vdd vdd pch L=1u W=4u
+MN31 s32 s31 0 0 nch L=1u W=2u
+C31 s32 0 20f
+MP32 s33 s32 vdd vdd pch L=1u W=4u
+MN32 s33 s32 0 0 nch L=1u W=2u
+C32 s33 0 20f
+MP33 s34 s33 vdd vdd pch L=1u W=4u
+MN33 s34 s33 0 0 nch L=1u W=2u
+C33 s34 0 20f
+MP34 s35 s34 vdd vdd pch L=1u W=4u
+MN34 s35 s34 0 0 nch L=1u W=2u
+C34 s35 0 20f
+MP35 s36 s35 vdd vdd pch L=1u W=4u
+MN35 s36 s35 0 0 nch L=1u W=2u
+C35 s36 0 20f
+MP36 s37 s36 vdd vdd pch L=1u W=4u
+MN36 s37 s36 0 0 nch L=1u W=2u
+C36 s37 0 20f
+MP37 s38 s37 vdd vdd pch L=1u W=4u
+MN37 s38 s37 0 0 nch L=1u W=2u
+C37 s38 0 20f
+MP38 s39 s38 vdd vdd pch L=1u W=4u
+MN38 s39 s38 0 0 nch L=1u W=2u
+C38 s39 0 20f
+MP39 s40 s39 vdd vdd pch L=1u W=4u
+MN39 s40 s39 0 0 nch L=1u W=2u
+C39 s40 0 20f
+MP40 s41 s40 vdd vdd pch L=1u W=4u
+MN40 s41 s40 0 0 nch L=1u W=2u
+C40 s41 0 20f
+MP41 s42 s41 vdd vdd pch L=1u W=4u
+MN41 s42 s41 0 0 nch L=1u W=2u
+C41 s42 0 20f
+MP42 s43 s42 vdd vdd pch L=1u W=4u
+MN42 s43 s42 0 0 nch L=1u W=2u
+C42 s43 0 20f
+MP43 s44 s43 vdd vdd pch L=1u W=4u
+MN43 s44 s43 0 0 nch L=1u W=2u
+C43 s44 0 20f
+MP44 s45 s44 vdd vdd pch L=1u W=4u
+MN44 s45 s44 0 0 nch L=1u W=2u
+C44 s45 0 20f
+MP45 s46 s45 vdd vdd pch L=1u W=4u
+MN45 s46 s45 0 0 nch L=1u W=2u
+C45 s46 0 20f
+MP46 s47 s46 vdd vdd pch L=1u W=4u
+MN46 s47 s46 0 0 nch L=1u W=2u
+C46 s47 0 20f
+MP47 s48 s47 vdd vdd pch L=1u W=4u
+MN47 s48 s47 0 0 nch L=1u W=2u
+C47 s48 0 20f
+MP48 s49 s48 vdd vdd pch L=1u W=4u
+MN48 s49 s48 0 0 nch L=1u W=2u
+C48 s49 0 20f
+MP49 s50 s49 vdd vdd pch L=1u W=4u
+MN49 s50 s49 0 0 nch L=1u W=2u
+C49 s50 0 20f
+MP50 s51 s50 vdd vdd pch L=1u W=4u
+MN50 s51 s50 0 0 nch L=1u W=2u
+C50 s51 0 20f
+MP51 s52 s51 vdd vdd pch L=1u W=4u
+MN51 s52 s51 0 0 nch L=1u W=2u
+C51 s52 0 20f
+MP52 s53 s52 vdd vdd pch L=1u W=4u
+MN52 s53 s52 0 0 nch L=1u W=2u
+C52 s53 0 20f
+MP53 s54 s53 vdd vdd pch L=1u W=4u
+MN53 s54 s53 0 0 nch L=1u W=2u
+C53 s54 0 20f
+MP54 s55 s54 vdd vdd pch L=1u W=4u
+MN54 s55 s54 0 0 nch L=1u W=2u
+C54 s55 0 20f
+MP55 s56 s55 vdd vdd pch L=1u W=4u
+MN55 s56 s55 0 0 nch L=1u W=2u
+C55 s56 0 20f
+MP56 s57 s56 vdd vdd pch L=1u W=4u
+MN56 s57 s56 0 0 nch L=1u W=2u
+C56 s57 0 20f
+MP57 s58 s57 vdd vdd pch L=1u W=4u
+MN57 s58 s57 0 0 nch L=1u W=2u
+C57 s58 0 20f
+MP58 s59 s58 vdd vdd pch L=1u W=4u
+MN58 s59 s58 0 0 nch L=1u W=2u
+C58 s59 0 20f
+MP59 s60 s59 vdd vdd pch L=1u W=4u
+MN59 s60 s59 0 0 nch L=1u W=2u
+C59 s60 0 20f
+MP60 s61 s60 vdd vdd pch L=1u W=4u
+MN60 s61 s60 0 0 nch L=1u W=2u
+C60 s61 0 20f
+MP61 s62 s61 vdd vdd pch L=1u W=4u
+MN61 s62 s61 0 0 nch L=1u W=2u
+C61 s62 0 20f
+MP62 s63 s62 vdd vdd pch L=1u W=4u
+MN62 s63 s62 0 0 nch L=1u W=2u
+C62 s63 0 20f
+MP63 s64 s63 vdd vdd pch L=1u W=4u
+MN63 s64 s63 0 0 nch L=1u W=2u
+C63 s64 0 20f
+MP64 s65 s64 vdd vdd pch L=1u W=4u
+MN64 s65 s64 0 0 nch L=1u W=2u
+C64 s65 0 20f
+MP65 s66 s65 vdd vdd pch L=1u W=4u
+MN65 s66 s65 0 0 nch L=1u W=2u
+C65 s66 0 20f
+MP66 s67 s66 vdd vdd pch L=1u W=4u
+MN66 s67 s66 0 0 nch L=1u W=2u
+C66 s67 0 20f
+MP67 s68 s67 vdd vdd pch L=1u W=4u
+MN67 s68 s67 0 0 nch L=1u W=2u
+C67 s68 0 20f
+MP68 s69 s68 vdd vdd pch L=1u W=4u
+MN68 s69 s68 0 0 nch L=1u W=2u
+C68 s69 0 20f
+MP69 s70 s69 vdd vdd pch L=1u W=4u
+MN69 s70 s69 0 0 nch L=1u W=2u
+C69 s70 0 20f
+MP70 s71 s70 vdd vdd pch L=1u W=4u
+MN70 s71 s70 0 0 nch L=1u W=2u
+C70 s71 0 20f
+MP71 s72 s71 vdd vdd pch L=1u W=4u
+MN71 s72 s71 0 0 nch L=1u W=2u
+C71 s72 0 20f
+MP72 s73 s72 vdd vdd pch L=1u W=4u
+MN72 s73 s72 0 0 nch L=1u W=2u
+C72 s73 0 20f
+MP73 s74 s73 vdd vdd pch L=1u W=4u
+MN73 s74 s73 0 0 nch L=1u W=2u
+C73 s74 0 20f
+MP74 s75 s74 vdd vdd pch L=1u W=4u
+MN74 s75 s74 0 0 nch L=1u W=2u
+C74 s75 0 20f
+MP75 s76 s75 vdd vdd pch L=1u W=4u
+MN75 s76 s75 0 0 nch L=1u W=2u
+C75 s76 0 20f
+MP76 s77 s76 vdd vdd pch L=1u W=4u
+MN76 s77 s76 0 0 nch L=1u W=2u
+C76 s77 0 20f
+MP77 s78 s77 vdd vdd pch L=1u W=4u
+MN77 s78 s77 0 0 nch L=1u W=2u
+C77 s78 0 20f
+MP78 s79 s78 vdd vdd pch L=1u W=4u
+MN78 s79 s78 0 0 nch L=1u W=2u
+C78 s79 0 20f
+MP79 s80 s79 vdd vdd pch L=1u W=4u
+MN79 s80 s79 0 0 nch L=1u W=2u
+C79 s80 0 20f
+MP80 s81 s80 vdd vdd pch L=1u W=4u
+MN80 s81 s80 0 0 nch L=1u W=2u
+C80 s81 0 20f
+MP81 s82 s81 vdd vdd pch L=1u W=4u
+MN81 s82 s81 0 0 nch L=1u W=2u
+C81 s82 0 20f
+MP82 s83 s82 vdd vdd pch L=1u W=4u
+MN82 s83 s82 0 0 nch L=1u W=2u
+C82 s83 0 20f
+MP83 s84 s83 vdd vdd pch L=1u W=4u
+MN83 s84 s83 0 0 nch L=1u W=2u
+C83 s84 0 20f
+MP84 s85 s84 vdd vdd pch L=1u W=4u
+MN84 s85 s84 0 0 nch L=1u W=2u
+C84 s85 0 20f
+MP85 s86 s85 vdd vdd pch L=1u W=4u
+MN85 s86 s85 0 0 nch L=1u W=2u
+C85 s86 0 20f
+MP86 s87 s86 vdd vdd pch L=1u W=4u
+MN86 s87 s86 0 0 nch L=1u W=2u
+C86 s87 0 20f
+MP87 s88 s87 vdd vdd pch L=1u W=4u
+MN87 s88 s87 0 0 nch L=1u W=2u
+C87 s88 0 20f
+MP88 s89 s88 vdd vdd pch L=1u W=4u
+MN88 s89 s88 0 0 nch L=1u W=2u
+C88 s89 0 20f
+MP89 s90 s89 vdd vdd pch L=1u W=4u
+MN89 s90 s89 0 0 nch L=1u W=2u
+C89 s90 0 20f
+MP90 s91 s90 vdd vdd pch L=1u W=4u
+MN90 s91 s90 0 0 nch L=1u W=2u
+C90 s91 0 20f
+MP91 s92 s91 vdd vdd pch L=1u W=4u
+MN91 s92 s91 0 0 nch L=1u W=2u
+C91 s92 0 20f
+MP92 s93 s92 vdd vdd pch L=1u W=4u
+MN92 s93 s92 0 0 nch L=1u W=2u
+C92 s93 0 20f
+MP93 s94 s93 vdd vdd pch L=1u W=4u
+MN93 s94 s93 0 0 nch L=1u W=2u
+C93 s94 0 20f
+MP94 s95 s94 vdd vdd pch L=1u W=4u
+MN94 s95 s94 0 0 nch L=1u W=2u
+C94 s95 0 20f
+MP95 s96 s95 vdd vdd pch L=1u W=4u
+MN95 s96 s95 0 0 nch L=1u W=2u
+C95 s96 0 20f
+MP96 s97 s96 vdd vdd pch L=1u W=4u
+MN96 s97 s96 0 0 nch L=1u W=2u
+C96 s97 0 20f
+MP97 s98 s97 vdd vdd pch L=1u W=4u
+MN97 s98 s97 0 0 nch L=1u W=2u
+C97 s98 0 20f
+MP98 s99 s98 vdd vdd pch L=1u W=4u
+MN98 s99 s98 0 0 nch L=1u W=2u
+C98 s99 0 20f
+MP99 s100 s99 vdd vdd pch L=1u W=4u
+MN99 s100 s99 0 0 nch L=1u W=2u
+C99 s100 0 20f
+MP100 s101 s100 vdd vdd pch L=1u W=4u
+MN100 s101 s100 0 0 nch L=1u W=2u
+C100 s101 0 20f
+MP101 s102 s101 vdd vdd pch L=1u W=4u
+MN101 s102 s101 0 0 nch L=1u W=2u
+C101 s102 0 20f
+MP102 s103 s102 vdd vdd pch L=1u W=4u
+MN102 s103 s102 0 0 nch L=1u W=2u
+C102 s103 0 20f
+MP103 s104 s103 vdd vdd pch L=1u W=4u
+MN103 s104 s103 0 0 nch L=1u W=2u
+C103 s104 0 20f
+MP104 s105 s104 vdd vdd pch L=1u W=4u
+MN104 s105 s104 0 0 nch L=1u W=2u
+C104 s105 0 20f
+MP105 s106 s105 vdd vdd pch L=1u W=4u
+MN105 s106 s105 0 0 nch L=1u W=2u
+C105 s106 0 20f
+MP106 s107 s106 vdd vdd pch L=1u W=4u
+MN106 s107 s106 0 0 nch L=1u W=2u
+C106 s107 0 20f
+MP107 s108 s107 vdd vdd pch L=1u W=4u
+MN107 s108 s107 0 0 nch L=1u W=2u
+C107 s108 0 20f
+MP108 s109 s108 vdd vdd pch L=1u W=4u
+MN108 s109 s108 0 0 nch L=1u W=2u
+C108 s109 0 20f
+MP109 s110 s109 vdd vdd pch L=1u W=4u
+MN109 s110 s109 0 0 nch L=1u W=2u
+C109 s110 0 20f
+MP110 s111 s110 vdd vdd pch L=1u W=4u
+MN110 s111 s110 0 0 nch L=1u W=2u
+C110 s111 0 20f
+MP111 s112 s111 vdd vdd pch L=1u W=4u
+MN111 s112 s111 0 0 nch L=1u W=2u
+C111 s112 0 20f
+MP112 s113 s112 vdd vdd pch L=1u W=4u
+MN112 s113 s112 0 0 nch L=1u W=2u
+C112 s113 0 20f
+MP113 s114 s113 vdd vdd pch L=1u W=4u
+MN113 s114 s113 0 0 nch L=1u W=2u
+C113 s114 0 20f
+MP114 s115 s114 vdd vdd pch L=1u W=4u
+MN114 s115 s114 0 0 nch L=1u W=2u
+C114 s115 0 20f
+MP115 s116 s115 vdd vdd pch L=1u W=4u
+MN115 s116 s115 0 0 nch L=1u W=2u
+C115 s116 0 20f
+MP116 s117 s116 vdd vdd pch L=1u W=4u
+MN116 s117 s116 0 0 nch L=1u W=2u
+C116 s117 0 20f
+MP117 s118 s117 vdd vdd pch L=1u W=4u
+MN117 s118 s117 0 0 nch L=1u W=2u
+C117 s118 0 20f
+MP118 s119 s118 vdd vdd pch L=1u W=4u
+MN118 s119 s118 0 0 nch L=1u W=2u
+C118 s119 0 20f
+MP119 s120 s119 vdd vdd pch L=1u W=4u
+MN119 s120 s119 0 0 nch L=1u W=2u
+C119 s120 0 20f
+MP120 s121 s120 vdd vdd pch L=1u W=4u
+MN120 s121 s120 0 0 nch L=1u W=2u
+C120 s121 0 20f
+MP121 s122 s121 vdd vdd pch L=1u W=4u
+MN121 s122 s121 0 0 nch L=1u W=2u
+C121 s122 0 20f
+MP122 s123 s122 vdd vdd pch L=1u W=4u
+MN122 s123 s122 0 0 nch L=1u W=2u
+C122 s123 0 20f
+MP123 s124 s123 vdd vdd pch L=1u W=4u
+MN123 s124 s123 0 0 nch L=1u W=2u
+C123 s124 0 20f
+MP124 s125 s124 vdd vdd pch L=1u W=4u
+MN124 s125 s124 0 0 nch L=1u W=2u
+C124 s125 0 20f
+MP125 s126 s125 vdd vdd pch L=1u W=4u
+MN125 s126 s125 0 0 nch L=1u W=2u
+C125 s126 0 20f
+MP126 s127 s126 vdd vdd pch L=1u W=4u
+MN126 s127 s126 0 0 nch L=1u W=2u
+C126 s127 0 20f
+MP127 s128 s127 vdd vdd pch L=1u W=4u
+MN127 s128 s127 0 0 nch L=1u W=2u
+C127 s128 0 20f
+MP128 s129 s128 vdd vdd pch L=1u W=4u
+MN128 s129 s128 0 0 nch L=1u W=2u
+C128 s129 0 20f
+MP129 s130 s129 vdd vdd pch L=1u W=4u
+MN129 s130 s129 0 0 nch L=1u W=2u
+C129 s130 0 20f
+MP130 s131 s130 vdd vdd pch L=1u W=4u
+MN130 s131 s130 0 0 nch L=1u W=2u
+C130 s131 0 20f
+MP131 s132 s131 vdd vdd pch L=1u W=4u
+MN131 s132 s131 0 0 nch L=1u W=2u
+C131 s132 0 20f
+MP132 s133 s132 vdd vdd pch L=1u W=4u
+MN132 s133 s132 0 0 nch L=1u W=2u
+C132 s133 0 20f
+MP133 s134 s133 vdd vdd pch L=1u W=4u
+MN133 s134 s133 0 0 nch L=1u W=2u
+C133 s134 0 20f
+MP134 s135 s134 vdd vdd pch L=1u W=4u
+MN134 s135 s134 0 0 nch L=1u W=2u
+C134 s135 0 20f
+MP135 s136 s135 vdd vdd pch L=1u W=4u
+MN135 s136 s135 0 0 nch L=1u W=2u
+C135 s136 0 20f
+MP136 s137 s136 vdd vdd pch L=1u W=4u
+MN136 s137 s136 0 0 nch L=1u W=2u
+C136 s137 0 20f
+MP137 s138 s137 vdd vdd pch L=1u W=4u
+MN137 s138 s137 0 0 nch L=1u W=2u
+C137 s138 0 20f
+MP138 s139 s138 vdd vdd pch L=1u W=4u
+MN138 s139 s138 0 0 nch L=1u W=2u
+C138 s139 0 20f
+MP139 s140 s139 vdd vdd pch L=1u W=4u
+MN139 s140 s139 0 0 nch L=1u W=2u
+C139 s140 0 20f
+MP140 s141 s140 vdd vdd pch L=1u W=4u
+MN140 s141 s140 0 0 nch L=1u W=2u
+C140 s141 0 20f
+MP141 s142 s141 vdd vdd pch L=1u W=4u
+MN141 s142 s141 0 0 nch L=1u W=2u
+C141 s142 0 20f
+MP142 s143 s142 vdd vdd pch L=1u W=4u
+MN142 s143 s142 0 0 nch L=1u W=2u
+C142 s143 0 20f
+MP143 s144 s143 vdd vdd pch L=1u W=4u
+MN143 s144 s143 0 0 nch L=1u W=2u
+C143 s144 0 20f
+MP144 s145 s144 vdd vdd pch L=1u W=4u
+MN144 s145 s144 0 0 nch L=1u W=2u
+C144 s145 0 20f
+MP145 s146 s145 vdd vdd pch L=1u W=4u
+MN145 s146 s145 0 0 nch L=1u W=2u
+C145 s146 0 20f
+MP146 s147 s146 vdd vdd pch L=1u W=4u
+MN146 s147 s146 0 0 nch L=1u W=2u
+C146 s147 0 20f
+MP147 s148 s147 vdd vdd pch L=1u W=4u
+MN147 s148 s147 0 0 nch L=1u W=2u
+C147 s148 0 20f
+MP148 s149 s148 vdd vdd pch L=1u W=4u
+MN148 s149 s148 0 0 nch L=1u W=2u
+C148 s149 0 20f
+MP149 s150 s149 vdd vdd pch L=1u W=4u
+MN149 s150 s149 0 0 nch L=1u W=2u
+C149 s150 0 20f
+MP150 s151 s150 vdd vdd pch L=1u W=4u
+MN150 s151 s150 0 0 nch L=1u W=2u
+C150 s151 0 20f
+MP151 s152 s151 vdd vdd pch L=1u W=4u
+MN151 s152 s151 0 0 nch L=1u W=2u
+C151 s152 0 20f
+MP152 s153 s152 vdd vdd pch L=1u W=4u
+MN152 s153 s152 0 0 nch L=1u W=2u
+C152 s153 0 20f
+MP153 s154 s153 vdd vdd pch L=1u W=4u
+MN153 s154 s153 0 0 nch L=1u W=2u
+C153 s154 0 20f
+MP154 s155 s154 vdd vdd pch L=1u W=4u
+MN154 s155 s154 0 0 nch L=1u W=2u
+C154 s155 0 20f
+MP155 s156 s155 vdd vdd pch L=1u W=4u
+MN155 s156 s155 0 0 nch L=1u W=2u
+C155 s156 0 20f
+MP156 s157 s156 vdd vdd pch L=1u W=4u
+MN156 s157 s156 0 0 nch L=1u W=2u
+C156 s157 0 20f
+MP157 s158 s157 vdd vdd pch L=1u W=4u
+MN157 s158 s157 0 0 nch L=1u W=2u
+C157 s158 0 20f
+MP158 s159 s158 vdd vdd pch L=1u W=4u
+MN158 s159 s158 0 0 nch L=1u W=2u
+C158 s159 0 20f
+MP159 s160 s159 vdd vdd pch L=1u W=4u
+MN159 s160 s159 0 0 nch L=1u W=2u
+C159 s160 0 20f
+MP160 s161 s160 vdd vdd pch L=1u W=4u
+MN160 s161 s160 0 0 nch L=1u W=2u
+C160 s161 0 20f
+MP161 s162 s161 vdd vdd pch L=1u W=4u
+MN161 s162 s161 0 0 nch L=1u W=2u
+C161 s162 0 20f
+MP162 s163 s162 vdd vdd pch L=1u W=4u
+MN162 s163 s162 0 0 nch L=1u W=2u
+C162 s163 0 20f
+MP163 s164 s163 vdd vdd pch L=1u W=4u
+MN163 s164 s163 0 0 nch L=1u W=2u
+C163 s164 0 20f
+MP164 s165 s164 vdd vdd pch L=1u W=4u
+MN164 s165 s164 0 0 nch L=1u W=2u
+C164 s165 0 20f
+MP165 s166 s165 vdd vdd pch L=1u W=4u
+MN165 s166 s165 0 0 nch L=1u W=2u
+C165 s166 0 20f
+MP166 s167 s166 vdd vdd pch L=1u W=4u
+MN166 s167 s166 0 0 nch L=1u W=2u
+C166 s167 0 20f
+MP167 s168 s167 vdd vdd pch L=1u W=4u
+MN167 s168 s167 0 0 nch L=1u W=2u
+C167 s168 0 20f
+MP168 s169 s168 vdd vdd pch L=1u W=4u
+MN168 s169 s168 0 0 nch L=1u W=2u
+C168 s169 0 20f
+MP169 s170 s169 vdd vdd pch L=1u W=4u
+MN169 s170 s169 0 0 nch L=1u W=2u
+C169 s170 0 20f
+MP170 s171 s170 vdd vdd pch L=1u W=4u
+MN170 s171 s170 0 0 nch L=1u W=2u
+C170 s171 0 20f
+MP171 s172 s171 vdd vdd pch L=1u W=4u
+MN171 s172 s171 0 0 nch L=1u W=2u
+C171 s172 0 20f
+MP172 s173 s172 vdd vdd pch L=1u W=4u
+MN172 s173 s172 0 0 nch L=1u W=2u
+C172 s173 0 20f
+MP173 s174 s173 vdd vdd pch L=1u W=4u
+MN173 s174 s173 0 0 nch L=1u W=2u
+C173 s174 0 20f
+MP174 s175 s174 vdd vdd pch L=1u W=4u
+MN174 s175 s174 0 0 nch L=1u W=2u
+C174 s175 0 20f
+MP175 s176 s175 vdd vdd pch L=1u W=4u
+MN175 s176 s175 0 0 nch L=1u W=2u
+C175 s176 0 20f
+MP176 s177 s176 vdd vdd pch L=1u W=4u
+MN176 s177 s176 0 0 nch L=1u W=2u
+C176 s177 0 20f
+MP177 s178 s177 vdd vdd pch L=1u W=4u
+MN177 s178 s177 0 0 nch L=1u W=2u
+C177 s178 0 20f
+MP178 s179 s178 vdd vdd pch L=1u W=4u
+MN178 s179 s178 0 0 nch L=1u W=2u
+C178 s179 0 20f
+MP179 s180 s179 vdd vdd pch L=1u W=4u
+MN179 s180 s179 0 0 nch L=1u W=2u
+C179 s180 0 20f
+MP180 s181 s180 vdd vdd pch L=1u W=4u
+MN180 s181 s180 0 0 nch L=1u W=2u
+C180 s181 0 20f
+MP181 s182 s181 vdd vdd pch L=1u W=4u
+MN181 s182 s181 0 0 nch L=1u W=2u
+C181 s182 0 20f
+MP182 s183 s182 vdd vdd pch L=1u W=4u
+MN182 s183 s182 0 0 nch L=1u W=2u
+C182 s183 0 20f
+MP183 s184 s183 vdd vdd pch L=1u W=4u
+MN183 s184 s183 0 0 nch L=1u W=2u
+C183 s184 0 20f
+MP184 s185 s184 vdd vdd pch L=1u W=4u
+MN184 s185 s184 0 0 nch L=1u W=2u
+C184 s185 0 20f
+MP185 s186 s185 vdd vdd pch L=1u W=4u
+MN185 s186 s185 0 0 nch L=1u W=2u
+C185 s186 0 20f
+MP186 s187 s186 vdd vdd pch L=1u W=4u
+MN186 s187 s186 0 0 nch L=1u W=2u
+C186 s187 0 20f
+MP187 s188 s187 vdd vdd pch L=1u W=4u
+MN187 s188 s187 0 0 nch L=1u W=2u
+C187 s188 0 20f
+MP188 s189 s188 vdd vdd pch L=1u W=4u
+MN188 s189 s188 0 0 nch L=1u W=2u
+C188 s189 0 20f
+MP189 s190 s189 vdd vdd pch L=1u W=4u
+MN189 s190 s189 0 0 nch L=1u W=2u
+C189 s190 0 20f
+MP190 s191 s190 vdd vdd pch L=1u W=4u
+MN190 s191 s190 0 0 nch L=1u W=2u
+C190 s191 0 20f
+MP191 s192 s191 vdd vdd pch L=1u W=4u
+MN191 s192 s191 0 0 nch L=1u W=2u
+C191 s192 0 20f
+MP192 s193 s192 vdd vdd pch L=1u W=4u
+MN192 s193 s192 0 0 nch L=1u W=2u
+C192 s193 0 20f
+MP193 s194 s193 vdd vdd pch L=1u W=4u
+MN193 s194 s193 0 0 nch L=1u W=2u
+C193 s194 0 20f
+MP194 s195 s194 vdd vdd pch L=1u W=4u
+MN194 s195 s194 0 0 nch L=1u W=2u
+C194 s195 0 20f
+MP195 s196 s195 vdd vdd pch L=1u W=4u
+MN195 s196 s195 0 0 nch L=1u W=2u
+C195 s196 0 20f
+MP196 s197 s196 vdd vdd pch L=1u W=4u
+MN196 s197 s196 0 0 nch L=1u W=2u
+C196 s197 0 20f
+MP197 s198 s197 vdd vdd pch L=1u W=4u
+MN197 s198 s197 0 0 nch L=1u W=2u
+C197 s198 0 20f
+MP198 s199 s198 vdd vdd pch L=1u W=4u
+MN198 s199 s198 0 0 nch L=1u W=2u
+C198 s199 0 20f
+MP199 s200 s199 vdd vdd pch L=1u W=4u
+MN199 s200 s199 0 0 nch L=1u W=2u
+C199 s200 0 20f
+MP200 s201 s200 vdd vdd pch L=1u W=4u
+MN200 s201 s200 0 0 nch L=1u W=2u
+C200 s201 0 20f
+MP201 s202 s201 vdd vdd pch L=1u W=4u
+MN201 s202 s201 0 0 nch L=1u W=2u
+C201 s202 0 20f
+MP202 s203 s202 vdd vdd pch L=1u W=4u
+MN202 s203 s202 0 0 nch L=1u W=2u
+C202 s203 0 20f
+MP203 s204 s203 vdd vdd pch L=1u W=4u
+MN203 s204 s203 0 0 nch L=1u W=2u
+C203 s204 0 20f
+MP204 s205 s204 vdd vdd pch L=1u W=4u
+MN204 s205 s204 0 0 nch L=1u W=2u
+C204 s205 0 20f
+MP205 s206 s205 vdd vdd pch L=1u W=4u
+MN205 s206 s205 0 0 nch L=1u W=2u
+C205 s206 0 20f
+MP206 s207 s206 vdd vdd pch L=1u W=4u
+MN206 s207 s206 0 0 nch L=1u W=2u
+C206 s207 0 20f
+MP207 s208 s207 vdd vdd pch L=1u W=4u
+MN207 s208 s207 0 0 nch L=1u W=2u
+C207 s208 0 20f
+MP208 s209 s208 vdd vdd pch L=1u W=4u
+MN208 s209 s208 0 0 nch L=1u W=2u
+C208 s209 0 20f
+MP209 s210 s209 vdd vdd pch L=1u W=4u
+MN209 s210 s209 0 0 nch L=1u W=2u
+C209 s210 0 20f
+MP210 s211 s210 vdd vdd pch L=1u W=4u
+MN210 s211 s210 0 0 nch L=1u W=2u
+C210 s211 0 20f
+MP211 s212 s211 vdd vdd pch L=1u W=4u
+MN211 s212 s211 0 0 nch L=1u W=2u
+C211 s212 0 20f
+MP212 s213 s212 vdd vdd pch L=1u W=4u
+MN212 s213 s212 0 0 nch L=1u W=2u
+C212 s213 0 20f
+MP213 s214 s213 vdd vdd pch L=1u W=4u
+MN213 s214 s213 0 0 nch L=1u W=2u
+C213 s214 0 20f
+MP214 s215 s214 vdd vdd pch L=1u W=4u
+MN214 s215 s214 0 0 nch L=1u W=2u
+C214 s215 0 20f
+MP215 s216 s215 vdd vdd pch L=1u W=4u
+MN215 s216 s215 0 0 nch L=1u W=2u
+C215 s216 0 20f
+MP216 s217 s216 vdd vdd pch L=1u W=4u
+MN216 s217 s216 0 0 nch L=1u W=2u
+C216 s217 0 20f
+MP217 s218 s217 vdd vdd pch L=1u W=4u
+MN217 s218 s217 0 0 nch L=1u W=2u
+C217 s218 0 20f
+MP218 s219 s218 vdd vdd pch L=1u W=4u
+MN218 s219 s218 0 0 nch L=1u W=2u
+C218 s219 0 20f
+MP219 s220 s219 vdd vdd pch L=1u W=4u
+MN219 s220 s219 0 0 nch L=1u W=2u
+C219 s220 0 20f
+MP220 s221 s220 vdd vdd pch L=1u W=4u
+MN220 s221 s220 0 0 nch L=1u W=2u
+C220 s221 0 20f
+MP221 s222 s221 vdd vdd pch L=1u W=4u
+MN221 s222 s221 0 0 nch L=1u W=2u
+C221 s222 0 20f
+MP222 s223 s222 vdd vdd pch L=1u W=4u
+MN222 s223 s222 0 0 nch L=1u W=2u
+C222 s223 0 20f
+MP223 s224 s223 vdd vdd pch L=1u W=4u
+MN223 s224 s223 0 0 nch L=1u W=2u
+C223 s224 0 20f
+MP224 s225 s224 vdd vdd pch L=1u W=4u
+MN224 s225 s224 0 0 nch L=1u W=2u
+C224 s225 0 20f
+MP225 s226 s225 vdd vdd pch L=1u W=4u
+MN225 s226 s225 0 0 nch L=1u W=2u
+C225 s226 0 20f
+MP226 s227 s226 vdd vdd pch L=1u W=4u
+MN226 s227 s226 0 0 nch L=1u W=2u
+C226 s227 0 20f
+MP227 s228 s227 vdd vdd pch L=1u W=4u
+MN227 s228 s227 0 0 nch L=1u W=2u
+C227 s228 0 20f
+MP228 s229 s228 vdd vdd pch L=1u W=4u
+MN228 s229 s228 0 0 nch L=1u W=2u
+C228 s229 0 20f
+MP229 s230 s229 vdd vdd pch L=1u W=4u
+MN229 s230 s229 0 0 nch L=1u W=2u
+C229 s230 0 20f
+MP230 s231 s230 vdd vdd pch L=1u W=4u
+MN230 s231 s230 0 0 nch L=1u W=2u
+C230 s231 0 20f
+MP231 s232 s231 vdd vdd pch L=1u W=4u
+MN231 s232 s231 0 0 nch L=1u W=2u
+C231 s232 0 20f
+MP232 s233 s232 vdd vdd pch L=1u W=4u
+MN232 s233 s232 0 0 nch L=1u W=2u
+C232 s233 0 20f
+MP233 s234 s233 vdd vdd pch L=1u W=4u
+MN233 s234 s233 0 0 nch L=1u W=2u
+C233 s234 0 20f
+MP234 s235 s234 vdd vdd pch L=1u W=4u
+MN234 s235 s234 0 0 nch L=1u W=2u
+C234 s235 0 20f
+MP235 s236 s235 vdd vdd pch L=1u W=4u
+MN235 s236 s235 0 0 nch L=1u W=2u
+C235 s236 0 20f
+MP236 s237 s236 vdd vdd pch L=1u W=4u
+MN236 s237 s236 0 0 nch L=1u W=2u
+C236 s237 0 20f
+MP237 s238 s237 vdd vdd pch L=1u W=4u
+MN237 s238 s237 0 0 nch L=1u W=2u
+C237 s238 0 20f
+MP238 s239 s238 vdd vdd pch L=1u W=4u
+MN238 s239 s238 0 0 nch L=1u W=2u
+C238 s239 0 20f
+MP239 s240 s239 vdd vdd pch L=1u W=4u
+MN239 s240 s239 0 0 nch L=1u W=2u
+C239 s240 0 20f
+MP240 s241 s240 vdd vdd pch L=1u W=4u
+MN240 s241 s240 0 0 nch L=1u W=2u
+C240 s241 0 20f
+MP241 s242 s241 vdd vdd pch L=1u W=4u
+MN241 s242 s241 0 0 nch L=1u W=2u
+C241 s242 0 20f
+MP242 s243 s242 vdd vdd pch L=1u W=4u
+MN242 s243 s242 0 0 nch L=1u W=2u
+C242 s243 0 20f
+MP243 s244 s243 vdd vdd pch L=1u W=4u
+MN243 s244 s243 0 0 nch L=1u W=2u
+C243 s244 0 20f
+MP244 s245 s244 vdd vdd pch L=1u W=4u
+MN244 s245 s244 0 0 nch L=1u W=2u
+C244 s245 0 20f
+MP245 s246 s245 vdd vdd pch L=1u W=4u
+MN245 s246 s245 0 0 nch L=1u W=2u
+C245 s246 0 20f
+MP246 s247 s246 vdd vdd pch L=1u W=4u
+MN246 s247 s246 0 0 nch L=1u W=2u
+C246 s247 0 20f
+MP247 s248 s247 vdd vdd pch L=1u W=4u
+MN247 s248 s247 0 0 nch L=1u W=2u
+C247 s248 0 20f
+MP248 s249 s248 vdd vdd pch L=1u W=4u
+MN248 s249 s248 0 0 nch L=1u W=2u
+C248 s249 0 20f
+MP249 s250 s249 vdd vdd pch L=1u W=4u
+MN249 s250 s249 0 0 nch L=1u W=2u
+C249 s250 0 20f
+MP250 s251 s250 vdd vdd pch L=1u W=4u
+MN250 s251 s250 0 0 nch L=1u W=2u
+C250 s251 0 20f
+MP251 s252 s251 vdd vdd pch L=1u W=4u
+MN251 s252 s251 0 0 nch L=1u W=2u
+C251 s252 0 20f
+MP252 s253 s252 vdd vdd pch L=1u W=4u
+MN252 s253 s252 0 0 nch L=1u W=2u
+C252 s253 0 20f
+MP253 s254 s253 vdd vdd pch L=1u W=4u
+MN253 s254 s253 0 0 nch L=1u W=2u
+C253 s254 0 20f
+MP254 s255 s254 vdd vdd pch L=1u W=4u
+MN254 s255 s254 0 0 nch L=1u W=2u
+C254 s255 0 20f
+MP255 s256 s255 vdd vdd pch L=1u W=4u
+MN255 s256 s255 0 0 nch L=1u W=2u
+C255 s256 0 20f
+MP256 s257 s256 vdd vdd pch L=1u W=4u
+MN256 s257 s256 0 0 nch L=1u W=2u
+C256 s257 0 20f
+MP257 s258 s257 vdd vdd pch L=1u W=4u
+MN257 s258 s257 0 0 nch L=1u W=2u
+C257 s258 0 20f
+MP258 s259 s258 vdd vdd pch L=1u W=4u
+MN258 s259 s258 0 0 nch L=1u W=2u
+C258 s259 0 20f
+MP259 s260 s259 vdd vdd pch L=1u W=4u
+MN259 s260 s259 0 0 nch L=1u W=2u
+C259 s260 0 20f
+MP260 s261 s260 vdd vdd pch L=1u W=4u
+MN260 s261 s260 0 0 nch L=1u W=2u
+C260 s261 0 20f
+MP261 s262 s261 vdd vdd pch L=1u W=4u
+MN261 s262 s261 0 0 nch L=1u W=2u
+C261 s262 0 20f
+MP262 s263 s262 vdd vdd pch L=1u W=4u
+MN262 s263 s262 0 0 nch L=1u W=2u
+C262 s263 0 20f
+MP263 s264 s263 vdd vdd pch L=1u W=4u
+MN263 s264 s263 0 0 nch L=1u W=2u
+C263 s264 0 20f
+MP264 s265 s264 vdd vdd pch L=1u W=4u
+MN264 s265 s264 0 0 nch L=1u W=2u
+C264 s265 0 20f
+MP265 s266 s265 vdd vdd pch L=1u W=4u
+MN265 s266 s265 0 0 nch L=1u W=2u
+C265 s266 0 20f
+MP266 s267 s266 vdd vdd pch L=1u W=4u
+MN266 s267 s266 0 0 nch L=1u W=2u
+C266 s267 0 20f
+MP267 s268 s267 vdd vdd pch L=1u W=4u
+MN267 s268 s267 0 0 nch L=1u W=2u
+C267 s268 0 20f
+MP268 s269 s268 vdd vdd pch L=1u W=4u
+MN268 s269 s268 0 0 nch L=1u W=2u
+C268 s269 0 20f
+MP269 s270 s269 vdd vdd pch L=1u W=4u
+MN269 s270 s269 0 0 nch L=1u W=2u
+C269 s270 0 20f
+MP270 s271 s270 vdd vdd pch L=1u W=4u
+MN270 s271 s270 0 0 nch L=1u W=2u
+C270 s271 0 20f
+MP271 s272 s271 vdd vdd pch L=1u W=4u
+MN271 s272 s271 0 0 nch L=1u W=2u
+C271 s272 0 20f
+MP272 s273 s272 vdd vdd pch L=1u W=4u
+MN272 s273 s272 0 0 nch L=1u W=2u
+C272 s273 0 20f
+MP273 s274 s273 vdd vdd pch L=1u W=4u
+MN273 s274 s273 0 0 nch L=1u W=2u
+C273 s274 0 20f
+MP274 s275 s274 vdd vdd pch L=1u W=4u
+MN274 s275 s274 0 0 nch L=1u W=2u
+C274 s275 0 20f
+MP275 s276 s275 vdd vdd pch L=1u W=4u
+MN275 s276 s275 0 0 nch L=1u W=2u
+C275 s276 0 20f
+MP276 s277 s276 vdd vdd pch L=1u W=4u
+MN276 s277 s276 0 0 nch L=1u W=2u
+C276 s277 0 20f
+MP277 s278 s277 vdd vdd pch L=1u W=4u
+MN277 s278 s277 0 0 nch L=1u W=2u
+C277 s278 0 20f
+MP278 s279 s278 vdd vdd pch L=1u W=4u
+MN278 s279 s278 0 0 nch L=1u W=2u
+C278 s279 0 20f
+MP279 s280 s279 vdd vdd pch L=1u W=4u
+MN279 s280 s279 0 0 nch L=1u W=2u
+C279 s280 0 20f
+MP280 s281 s280 vdd vdd pch L=1u W=4u
+MN280 s281 s280 0 0 nch L=1u W=2u
+C280 s281 0 20f
+MP281 s282 s281 vdd vdd pch L=1u W=4u
+MN281 s282 s281 0 0 nch L=1u W=2u
+C281 s282 0 20f
+MP282 s283 s282 vdd vdd pch L=1u W=4u
+MN282 s283 s282 0 0 nch L=1u W=2u
+C282 s283 0 20f
+MP283 s284 s283 vdd vdd pch L=1u W=4u
+MN283 s284 s283 0 0 nch L=1u W=2u
+C283 s284 0 20f
+MP284 s285 s284 vdd vdd pch L=1u W=4u
+MN284 s285 s284 0 0 nch L=1u W=2u
+C284 s285 0 20f
+MP285 s286 s285 vdd vdd pch L=1u W=4u
+MN285 s286 s285 0 0 nch L=1u W=2u
+C285 s286 0 20f
+MP286 s287 s286 vdd vdd pch L=1u W=4u
+MN286 s287 s286 0 0 nch L=1u W=2u
+C286 s287 0 20f
+MP287 s288 s287 vdd vdd pch L=1u W=4u
+MN287 s288 s287 0 0 nch L=1u W=2u
+C287 s288 0 20f
+MP288 s289 s288 vdd vdd pch L=1u W=4u
+MN288 s289 s288 0 0 nch L=1u W=2u
+C288 s289 0 20f
+MP289 s290 s289 vdd vdd pch L=1u W=4u
+MN289 s290 s289 0 0 nch L=1u W=2u
+C289 s290 0 20f
+MP290 s291 s290 vdd vdd pch L=1u W=4u
+MN290 s291 s290 0 0 nch L=1u W=2u
+C290 s291 0 20f
+MP291 s292 s291 vdd vdd pch L=1u W=4u
+MN291 s292 s291 0 0 nch L=1u W=2u
+C291 s292 0 20f
+MP292 s293 s292 vdd vdd pch L=1u W=4u
+MN292 s293 s292 0 0 nch L=1u W=2u
+C292 s293 0 20f
+MP293 s294 s293 vdd vdd pch L=1u W=4u
+MN293 s294 s293 0 0 nch L=1u W=2u
+C293 s294 0 20f
+MP294 s295 s294 vdd vdd pch L=1u W=4u
+MN294 s295 s294 0 0 nch L=1u W=2u
+C294 s295 0 20f
+MP295 s296 s295 vdd vdd pch L=1u W=4u
+MN295 s296 s295 0 0 nch L=1u W=2u
+C295 s296 0 20f
+MP296 s297 s296 vdd vdd pch L=1u W=4u
+MN296 s297 s296 0 0 nch L=1u W=2u
+C296 s297 0 20f
+MP297 s298 s297 vdd vdd pch L=1u W=4u
+MN297 s298 s297 0 0 nch L=1u W=2u
+C297 s298 0 20f
+MP298 s299 s298 vdd vdd pch L=1u W=4u
+MN298 s299 s298 0 0 nch L=1u W=2u
+C298 s299 0 20f
+MP299 s300 s299 vdd vdd pch L=1u W=4u
+MN299 s300 s299 0 0 nch L=1u W=2u
+C299 s300 0 20f
+MP300 s301 s300 vdd vdd pch L=1u W=4u
+MN300 s301 s300 0 0 nch L=1u W=2u
+C300 s301 0 20f
+MP301 s302 s301 vdd vdd pch L=1u W=4u
+MN301 s302 s301 0 0 nch L=1u W=2u
+C301 s302 0 20f
+MP302 s303 s302 vdd vdd pch L=1u W=4u
+MN302 s303 s302 0 0 nch L=1u W=2u
+C302 s303 0 20f
+MP303 s304 s303 vdd vdd pch L=1u W=4u
+MN303 s304 s303 0 0 nch L=1u W=2u
+C303 s304 0 20f
+MP304 s305 s304 vdd vdd pch L=1u W=4u
+MN304 s305 s304 0 0 nch L=1u W=2u
+C304 s305 0 20f
+MP305 s306 s305 vdd vdd pch L=1u W=4u
+MN305 s306 s305 0 0 nch L=1u W=2u
+C305 s306 0 20f
+MP306 s307 s306 vdd vdd pch L=1u W=4u
+MN306 s307 s306 0 0 nch L=1u W=2u
+C306 s307 0 20f
+MP307 s308 s307 vdd vdd pch L=1u W=4u
+MN307 s308 s307 0 0 nch L=1u W=2u
+C307 s308 0 20f
+MP308 s309 s308 vdd vdd pch L=1u W=4u
+MN308 s309 s308 0 0 nch L=1u W=2u
+C308 s309 0 20f
+MP309 s310 s309 vdd vdd pch L=1u W=4u
+MN309 s310 s309 0 0 nch L=1u W=2u
+C309 s310 0 20f
+MP310 s311 s310 vdd vdd pch L=1u W=4u
+MN310 s311 s310 0 0 nch L=1u W=2u
+C310 s311 0 20f
+MP311 s312 s311 vdd vdd pch L=1u W=4u
+MN311 s312 s311 0 0 nch L=1u W=2u
+C311 s312 0 20f
+MP312 s313 s312 vdd vdd pch L=1u W=4u
+MN312 s313 s312 0 0 nch L=1u W=2u
+C312 s313 0 20f
+MP313 s314 s313 vdd vdd pch L=1u W=4u
+MN313 s314 s313 0 0 nch L=1u W=2u
+C313 s314 0 20f
+MP314 s315 s314 vdd vdd pch L=1u W=4u
+MN314 s315 s314 0 0 nch L=1u W=2u
+C314 s315 0 20f
+MP315 s316 s315 vdd vdd pch L=1u W=4u
+MN315 s316 s315 0 0 nch L=1u W=2u
+C315 s316 0 20f
+MP316 s317 s316 vdd vdd pch L=1u W=4u
+MN316 s317 s316 0 0 nch L=1u W=2u
+C316 s317 0 20f
+MP317 s318 s317 vdd vdd pch L=1u W=4u
+MN317 s318 s317 0 0 nch L=1u W=2u
+C317 s318 0 20f
+MP318 s319 s318 vdd vdd pch L=1u W=4u
+MN318 s319 s318 0 0 nch L=1u W=2u
+C318 s319 0 20f
+MP319 s320 s319 vdd vdd pch L=1u W=4u
+MN319 s320 s319 0 0 nch L=1u W=2u
+C319 s320 0 20f
+MP320 s321 s320 vdd vdd pch L=1u W=4u
+MN320 s321 s320 0 0 nch L=1u W=2u
+C320 s321 0 20f
+MP321 s322 s321 vdd vdd pch L=1u W=4u
+MN321 s322 s321 0 0 nch L=1u W=2u
+C321 s322 0 20f
+MP322 s323 s322 vdd vdd pch L=1u W=4u
+MN322 s323 s322 0 0 nch L=1u W=2u
+C322 s323 0 20f
+MP323 s324 s323 vdd vdd pch L=1u W=4u
+MN323 s324 s323 0 0 nch L=1u W=2u
+C323 s324 0 20f
+MP324 s325 s324 vdd vdd pch L=1u W=4u
+MN324 s325 s324 0 0 nch L=1u W=2u
+C324 s325 0 20f
+MP325 s326 s325 vdd vdd pch L=1u W=4u
+MN325 s326 s325 0 0 nch L=1u W=2u
+C325 s326 0 20f
+MP326 s327 s326 vdd vdd pch L=1u W=4u
+MN326 s327 s326 0 0 nch L=1u W=2u
+C326 s327 0 20f
+MP327 s328 s327 vdd vdd pch L=1u W=4u
+MN327 s328 s327 0 0 nch L=1u W=2u
+C327 s328 0 20f
+MP328 s329 s328 vdd vdd pch L=1u W=4u
+MN328 s329 s328 0 0 nch L=1u W=2u
+C328 s329 0 20f
+MP329 s330 s329 vdd vdd pch L=1u W=4u
+MN329 s330 s329 0 0 nch L=1u W=2u
+C329 s330 0 20f
+MP330 s331 s330 vdd vdd pch L=1u W=4u
+MN330 s331 s330 0 0 nch L=1u W=2u
+C330 s331 0 20f
+MP331 s332 s331 vdd vdd pch L=1u W=4u
+MN331 s332 s331 0 0 nch L=1u W=2u
+C331 s332 0 20f
+MP332 s333 s332 vdd vdd pch L=1u W=4u
+MN332 s333 s332 0 0 nch L=1u W=2u
+C332 s333 0 20f
+MP333 s334 s333 vdd vdd pch L=1u W=4u
+MN333 s334 s333 0 0 nch L=1u W=2u
+C333 s334 0 20f
+MP334 s335 s334 vdd vdd pch L=1u W=4u
+MN334 s335 s334 0 0 nch L=1u W=2u
+C334 s335 0 20f
+MP335 s336 s335 vdd vdd pch L=1u W=4u
+MN335 s336 s335 0 0 nch L=1u W=2u
+C335 s336 0 20f
+MP336 s337 s336 vdd vdd pch L=1u W=4u
+MN336 s337 s336 0 0 nch L=1u W=2u
+C336 s337 0 20f
+MP337 s338 s337 vdd vdd pch L=1u W=4u
+MN337 s338 s337 0 0 nch L=1u W=2u
+C337 s338 0 20f
+MP338 s339 s338 vdd vdd pch L=1u W=4u
+MN338 s339 s338 0 0 nch L=1u W=2u
+C338 s339 0 20f
+MP339 s340 s339 vdd vdd pch L=1u W=4u
+MN339 s340 s339 0 0 nch L=1u W=2u
+C339 s340 0 20f
+MP340 s341 s340 vdd vdd pch L=1u W=4u
+MN340 s341 s340 0 0 nch L=1u W=2u
+C340 s341 0 20f
+MP341 s342 s341 vdd vdd pch L=1u W=4u
+MN341 s342 s341 0 0 nch L=1u W=2u
+C341 s342 0 20f
+MP342 s343 s342 vdd vdd pch L=1u W=4u
+MN342 s343 s342 0 0 nch L=1u W=2u
+C342 s343 0 20f
+MP343 s344 s343 vdd vdd pch L=1u W=4u
+MN343 s344 s343 0 0 nch L=1u W=2u
+C343 s344 0 20f
+MP344 s345 s344 vdd vdd pch L=1u W=4u
+MN344 s345 s344 0 0 nch L=1u W=2u
+C344 s345 0 20f
+MP345 s346 s345 vdd vdd pch L=1u W=4u
+MN345 s346 s345 0 0 nch L=1u W=2u
+C345 s346 0 20f
+MP346 s347 s346 vdd vdd pch L=1u W=4u
+MN346 s347 s346 0 0 nch L=1u W=2u
+C346 s347 0 20f
+MP347 s348 s347 vdd vdd pch L=1u W=4u
+MN347 s348 s347 0 0 nch L=1u W=2u
+C347 s348 0 20f
+MP348 s349 s348 vdd vdd pch L=1u W=4u
+MN348 s349 s348 0 0 nch L=1u W=2u
+C348 s349 0 20f
+MP349 s350 s349 vdd vdd pch L=1u W=4u
+MN349 s350 s349 0 0 nch L=1u W=2u
+C349 s350 0 20f
+MP350 s351 s350 vdd vdd pch L=1u W=4u
+MN350 s351 s350 0 0 nch L=1u W=2u
+C350 s351 0 20f
+MP351 s352 s351 vdd vdd pch L=1u W=4u
+MN351 s352 s351 0 0 nch L=1u W=2u
+C351 s352 0 20f
+MP352 s353 s352 vdd vdd pch L=1u W=4u
+MN352 s353 s352 0 0 nch L=1u W=2u
+C352 s353 0 20f
+MP353 s354 s353 vdd vdd pch L=1u W=4u
+MN353 s354 s353 0 0 nch L=1u W=2u
+C353 s354 0 20f
+MP354 s355 s354 vdd vdd pch L=1u W=4u
+MN354 s355 s354 0 0 nch L=1u W=2u
+C354 s355 0 20f
+MP355 s356 s355 vdd vdd pch L=1u W=4u
+MN355 s356 s355 0 0 nch L=1u W=2u
+C355 s356 0 20f
+MP356 s357 s356 vdd vdd pch L=1u W=4u
+MN356 s357 s356 0 0 nch L=1u W=2u
+C356 s357 0 20f
+MP357 s358 s357 vdd vdd pch L=1u W=4u
+MN357 s358 s357 0 0 nch L=1u W=2u
+C357 s358 0 20f
+MP358 s359 s358 vdd vdd pch L=1u W=4u
+MN358 s359 s358 0 0 nch L=1u W=2u
+C358 s359 0 20f
+MP359 s360 s359 vdd vdd pch L=1u W=4u
+MN359 s360 s359 0 0 nch L=1u W=2u
+C359 s360 0 20f
+MP360 s361 s360 vdd vdd pch L=1u W=4u
+MN360 s361 s360 0 0 nch L=1u W=2u
+C360 s361 0 20f
+MP361 s362 s361 vdd vdd pch L=1u W=4u
+MN361 s362 s361 0 0 nch L=1u W=2u
+C361 s362 0 20f
+MP362 s363 s362 vdd vdd pch L=1u W=4u
+MN362 s363 s362 0 0 nch L=1u W=2u
+C362 s363 0 20f
+MP363 s364 s363 vdd vdd pch L=1u W=4u
+MN363 s364 s363 0 0 nch L=1u W=2u
+C363 s364 0 20f
+MP364 s365 s364 vdd vdd pch L=1u W=4u
+MN364 s365 s364 0 0 nch L=1u W=2u
+C364 s365 0 20f
+MP365 s366 s365 vdd vdd pch L=1u W=4u
+MN365 s366 s365 0 0 nch L=1u W=2u
+C365 s366 0 20f
+MP366 s367 s366 vdd vdd pch L=1u W=4u
+MN366 s367 s366 0 0 nch L=1u W=2u
+C366 s367 0 20f
+MP367 s368 s367 vdd vdd pch L=1u W=4u
+MN367 s368 s367 0 0 nch L=1u W=2u
+C367 s368 0 20f
+MP368 s369 s368 vdd vdd pch L=1u W=4u
+MN368 s369 s368 0 0 nch L=1u W=2u
+C368 s369 0 20f
+MP369 s370 s369 vdd vdd pch L=1u W=4u
+MN369 s370 s369 0 0 nch L=1u W=2u
+C369 s370 0 20f
+MP370 s371 s370 vdd vdd pch L=1u W=4u
+MN370 s371 s370 0 0 nch L=1u W=2u
+C370 s371 0 20f
+MP371 s372 s371 vdd vdd pch L=1u W=4u
+MN371 s372 s371 0 0 nch L=1u W=2u
+C371 s372 0 20f
+MP372 s373 s372 vdd vdd pch L=1u W=4u
+MN372 s373 s372 0 0 nch L=1u W=2u
+C372 s373 0 20f
+MP373 s374 s373 vdd vdd pch L=1u W=4u
+MN373 s374 s373 0 0 nch L=1u W=2u
+C373 s374 0 20f
+MP374 s375 s374 vdd vdd pch L=1u W=4u
+MN374 s375 s374 0 0 nch L=1u W=2u
+C374 s375 0 20f
+MP375 s376 s375 vdd vdd pch L=1u W=4u
+MN375 s376 s375 0 0 nch L=1u W=2u
+C375 s376 0 20f
+MP376 s377 s376 vdd vdd pch L=1u W=4u
+MN376 s377 s376 0 0 nch L=1u W=2u
+C376 s377 0 20f
+MP377 s378 s377 vdd vdd pch L=1u W=4u
+MN377 s378 s377 0 0 nch L=1u W=2u
+C377 s378 0 20f
+MP378 s379 s378 vdd vdd pch L=1u W=4u
+MN378 s379 s378 0 0 nch L=1u W=2u
+C378 s379 0 20f
+MP379 s380 s379 vdd vdd pch L=1u W=4u
+MN379 s380 s379 0 0 nch L=1u W=2u
+C379 s380 0 20f
+MP380 s381 s380 vdd vdd pch L=1u W=4u
+MN380 s381 s380 0 0 nch L=1u W=2u
+C380 s381 0 20f
+MP381 s382 s381 vdd vdd pch L=1u W=4u
+MN381 s382 s381 0 0 nch L=1u W=2u
+C381 s382 0 20f
+MP382 s383 s382 vdd vdd pch L=1u W=4u
+MN382 s383 s382 0 0 nch L=1u W=2u
+C382 s383 0 20f
+MP383 s384 s383 vdd vdd pch L=1u W=4u
+MN383 s384 s383 0 0 nch L=1u W=2u
+C383 s384 0 20f
+MP384 s385 s384 vdd vdd pch L=1u W=4u
+MN384 s385 s384 0 0 nch L=1u W=2u
+C384 s385 0 20f
+MP385 s386 s385 vdd vdd pch L=1u W=4u
+MN385 s386 s385 0 0 nch L=1u W=2u
+C385 s386 0 20f
+MP386 s387 s386 vdd vdd pch L=1u W=4u
+MN386 s387 s386 0 0 nch L=1u W=2u
+C386 s387 0 20f
+MP387 s388 s387 vdd vdd pch L=1u W=4u
+MN387 s388 s387 0 0 nch L=1u W=2u
+C387 s388 0 20f
+MP388 s389 s388 vdd vdd pch L=1u W=4u
+MN388 s389 s388 0 0 nch L=1u W=2u
+C388 s389 0 20f
+MP389 s390 s389 vdd vdd pch L=1u W=4u
+MN389 s390 s389 0 0 nch L=1u W=2u
+C389 s390 0 20f
+MP390 s391 s390 vdd vdd pch L=1u W=4u
+MN390 s391 s390 0 0 nch L=1u W=2u
+C390 s391 0 20f
+MP391 s392 s391 vdd vdd pch L=1u W=4u
+MN391 s392 s391 0 0 nch L=1u W=2u
+C391 s392 0 20f
+MP392 s393 s392 vdd vdd pch L=1u W=4u
+MN392 s393 s392 0 0 nch L=1u W=2u
+C392 s393 0 20f
+MP393 s394 s393 vdd vdd pch L=1u W=4u
+MN393 s394 s393 0 0 nch L=1u W=2u
+C393 s394 0 20f
+MP394 s395 s394 vdd vdd pch L=1u W=4u
+MN394 s395 s394 0 0 nch L=1u W=2u
+C394 s395 0 20f
+MP395 s396 s395 vdd vdd pch L=1u W=4u
+MN395 s396 s395 0 0 nch L=1u W=2u
+C395 s396 0 20f
+MP396 s397 s396 vdd vdd pch L=1u W=4u
+MN396 s397 s396 0 0 nch L=1u W=2u
+C396 s397 0 20f
+MP397 s398 s397 vdd vdd pch L=1u W=4u
+MN397 s398 s397 0 0 nch L=1u W=2u
+C397 s398 0 20f
+MP398 s399 s398 vdd vdd pch L=1u W=4u
+MN398 s399 s398 0 0 nch L=1u W=2u
+C398 s399 0 20f
+MP399 s400 s399 vdd vdd pch L=1u W=4u
+MN399 s400 s399 0 0 nch L=1u W=2u
+C399 s400 0 20f
+MP400 s401 s400 vdd vdd pch L=1u W=4u
+MN400 s401 s400 0 0 nch L=1u W=2u
+C400 s401 0 20f
+MP401 s402 s401 vdd vdd pch L=1u W=4u
+MN401 s402 s401 0 0 nch L=1u W=2u
+C401 s402 0 20f
+MP402 s403 s402 vdd vdd pch L=1u W=4u
+MN402 s403 s402 0 0 nch L=1u W=2u
+C402 s403 0 20f
+MP403 s404 s403 vdd vdd pch L=1u W=4u
+MN403 s404 s403 0 0 nch L=1u W=2u
+C403 s404 0 20f
+MP404 s405 s404 vdd vdd pch L=1u W=4u
+MN404 s405 s404 0 0 nch L=1u W=2u
+C404 s405 0 20f
+MP405 s406 s405 vdd vdd pch L=1u W=4u
+MN405 s406 s405 0 0 nch L=1u W=2u
+C405 s406 0 20f
+MP406 s407 s406 vdd vdd pch L=1u W=4u
+MN406 s407 s406 0 0 nch L=1u W=2u
+C406 s407 0 20f
+MP407 s408 s407 vdd vdd pch L=1u W=4u
+MN407 s408 s407 0 0 nch L=1u W=2u
+C407 s408 0 20f
+MP408 s409 s408 vdd vdd pch L=1u W=4u
+MN408 s409 s408 0 0 nch L=1u W=2u
+C408 s409 0 20f
+MP409 s410 s409 vdd vdd pch L=1u W=4u
+MN409 s410 s409 0 0 nch L=1u W=2u
+C409 s410 0 20f
+MP410 s411 s410 vdd vdd pch L=1u W=4u
+MN410 s411 s410 0 0 nch L=1u W=2u
+C410 s411 0 20f
+MP411 s412 s411 vdd vdd pch L=1u W=4u
+MN411 s412 s411 0 0 nch L=1u W=2u
+C411 s412 0 20f
+MP412 s413 s412 vdd vdd pch L=1u W=4u
+MN412 s413 s412 0 0 nch L=1u W=2u
+C412 s413 0 20f
+MP413 s414 s413 vdd vdd pch L=1u W=4u
+MN413 s414 s413 0 0 nch L=1u W=2u
+C413 s414 0 20f
+MP414 s415 s414 vdd vdd pch L=1u W=4u
+MN414 s415 s414 0 0 nch L=1u W=2u
+C414 s415 0 20f
+MP415 s416 s415 vdd vdd pch L=1u W=4u
+MN415 s416 s415 0 0 nch L=1u W=2u
+C415 s416 0 20f
+MP416 s417 s416 vdd vdd pch L=1u W=4u
+MN416 s417 s416 0 0 nch L=1u W=2u
+C416 s417 0 20f
+MP417 s418 s417 vdd vdd pch L=1u W=4u
+MN417 s418 s417 0 0 nch L=1u W=2u
+C417 s418 0 20f
+MP418 s419 s418 vdd vdd pch L=1u W=4u
+MN418 s419 s418 0 0 nch L=1u W=2u
+C418 s419 0 20f
+MP419 s420 s419 vdd vdd pch L=1u W=4u
+MN419 s420 s419 0 0 nch L=1u W=2u
+C419 s420 0 20f
+MP420 s421 s420 vdd vdd pch L=1u W=4u
+MN420 s421 s420 0 0 nch L=1u W=2u
+C420 s421 0 20f
+MP421 s422 s421 vdd vdd pch L=1u W=4u
+MN421 s422 s421 0 0 nch L=1u W=2u
+C421 s422 0 20f
+MP422 s423 s422 vdd vdd pch L=1u W=4u
+MN422 s423 s422 0 0 nch L=1u W=2u
+C422 s423 0 20f
+MP423 s424 s423 vdd vdd pch L=1u W=4u
+MN423 s424 s423 0 0 nch L=1u W=2u
+C423 s424 0 20f
+MP424 s425 s424 vdd vdd pch L=1u W=4u
+MN424 s425 s424 0 0 nch L=1u W=2u
+C424 s425 0 20f
+MP425 s426 s425 vdd vdd pch L=1u W=4u
+MN425 s426 s425 0 0 nch L=1u W=2u
+C425 s426 0 20f
+MP426 s427 s426 vdd vdd pch L=1u W=4u
+MN426 s427 s426 0 0 nch L=1u W=2u
+C426 s427 0 20f
+MP427 s428 s427 vdd vdd pch L=1u W=4u
+MN427 s428 s427 0 0 nch L=1u W=2u
+C427 s428 0 20f
+MP428 s429 s428 vdd vdd pch L=1u W=4u
+MN428 s429 s428 0 0 nch L=1u W=2u
+C428 s429 0 20f
+MP429 s430 s429 vdd vdd pch L=1u W=4u
+MN429 s430 s429 0 0 nch L=1u W=2u
+C429 s430 0 20f
+MP430 s431 s430 vdd vdd pch L=1u W=4u
+MN430 s431 s430 0 0 nch L=1u W=2u
+C430 s431 0 20f
+MP431 s432 s431 vdd vdd pch L=1u W=4u
+MN431 s432 s431 0 0 nch L=1u W=2u
+C431 s432 0 20f
+MP432 s433 s432 vdd vdd pch L=1u W=4u
+MN432 s433 s432 0 0 nch L=1u W=2u
+C432 s433 0 20f
+MP433 s434 s433 vdd vdd pch L=1u W=4u
+MN433 s434 s433 0 0 nch L=1u W=2u
+C433 s434 0 20f
+MP434 s435 s434 vdd vdd pch L=1u W=4u
+MN434 s435 s434 0 0 nch L=1u W=2u
+C434 s435 0 20f
+MP435 s436 s435 vdd vdd pch L=1u W=4u
+MN435 s436 s435 0 0 nch L=1u W=2u
+C435 s436 0 20f
+MP436 s437 s436 vdd vdd pch L=1u W=4u
+MN436 s437 s436 0 0 nch L=1u W=2u
+C436 s437 0 20f
+MP437 s438 s437 vdd vdd pch L=1u W=4u
+MN437 s438 s437 0 0 nch L=1u W=2u
+C437 s438 0 20f
+MP438 s439 s438 vdd vdd pch L=1u W=4u
+MN438 s439 s438 0 0 nch L=1u W=2u
+C438 s439 0 20f
+MP439 s440 s439 vdd vdd pch L=1u W=4u
+MN439 s440 s439 0 0 nch L=1u W=2u
+C439 s440 0 20f
+MP440 s441 s440 vdd vdd pch L=1u W=4u
+MN440 s441 s440 0 0 nch L=1u W=2u
+C440 s441 0 20f
+MP441 s442 s441 vdd vdd pch L=1u W=4u
+MN441 s442 s441 0 0 nch L=1u W=2u
+C441 s442 0 20f
+MP442 s443 s442 vdd vdd pch L=1u W=4u
+MN442 s443 s442 0 0 nch L=1u W=2u
+C442 s443 0 20f
+MP443 s444 s443 vdd vdd pch L=1u W=4u
+MN443 s444 s443 0 0 nch L=1u W=2u
+C443 s444 0 20f
+MP444 s445 s444 vdd vdd pch L=1u W=4u
+MN444 s445 s444 0 0 nch L=1u W=2u
+C444 s445 0 20f
+MP445 s446 s445 vdd vdd pch L=1u W=4u
+MN445 s446 s445 0 0 nch L=1u W=2u
+C445 s446 0 20f
+MP446 s447 s446 vdd vdd pch L=1u W=4u
+MN446 s447 s446 0 0 nch L=1u W=2u
+C446 s447 0 20f
+MP447 s448 s447 vdd vdd pch L=1u W=4u
+MN447 s448 s447 0 0 nch L=1u W=2u
+C447 s448 0 20f
+MP448 s449 s448 vdd vdd pch L=1u W=4u
+MN448 s449 s448 0 0 nch L=1u W=2u
+C448 s449 0 20f
+MP449 s450 s449 vdd vdd pch L=1u W=4u
+MN449 s450 s449 0 0 nch L=1u W=2u
+C449 s450 0 20f
+MP450 s451 s450 vdd vdd pch L=1u W=4u
+MN450 s451 s450 0 0 nch L=1u W=2u
+C450 s451 0 20f
+MP451 s452 s451 vdd vdd pch L=1u W=4u
+MN451 s452 s451 0 0 nch L=1u W=2u
+C451 s452 0 20f
+MP452 s453 s452 vdd vdd pch L=1u W=4u
+MN452 s453 s452 0 0 nch L=1u W=2u
+C452 s453 0 20f
+MP453 s454 s453 vdd vdd pch L=1u W=4u
+MN453 s454 s453 0 0 nch L=1u W=2u
+C453 s454 0 20f
+MP454 s455 s454 vdd vdd pch L=1u W=4u
+MN454 s455 s454 0 0 nch L=1u W=2u
+C454 s455 0 20f
+MP455 s456 s455 vdd vdd pch L=1u W=4u
+MN455 s456 s455 0 0 nch L=1u W=2u
+C455 s456 0 20f
+MP456 s457 s456 vdd vdd pch L=1u W=4u
+MN456 s457 s456 0 0 nch L=1u W=2u
+C456 s457 0 20f
+MP457 s458 s457 vdd vdd pch L=1u W=4u
+MN457 s458 s457 0 0 nch L=1u W=2u
+C457 s458 0 20f
+MP458 s459 s458 vdd vdd pch L=1u W=4u
+MN458 s459 s458 0 0 nch L=1u W=2u
+C458 s459 0 20f
+MP459 s460 s459 vdd vdd pch L=1u W=4u
+MN459 s460 s459 0 0 nch L=1u W=2u
+C459 s460 0 20f
+MP460 s461 s460 vdd vdd pch L=1u W=4u
+MN460 s461 s460 0 0 nch L=1u W=2u
+C460 s461 0 20f
+MP461 s462 s461 vdd vdd pch L=1u W=4u
+MN461 s462 s461 0 0 nch L=1u W=2u
+C461 s462 0 20f
+MP462 s463 s462 vdd vdd pch L=1u W=4u
+MN462 s463 s462 0 0 nch L=1u W=2u
+C462 s463 0 20f
+MP463 s464 s463 vdd vdd pch L=1u W=4u
+MN463 s464 s463 0 0 nch L=1u W=2u
+C463 s464 0 20f
+MP464 s465 s464 vdd vdd pch L=1u W=4u
+MN464 s465 s464 0 0 nch L=1u W=2u
+C464 s465 0 20f
+MP465 s466 s465 vdd vdd pch L=1u W=4u
+MN465 s466 s465 0 0 nch L=1u W=2u
+C465 s466 0 20f
+MP466 s467 s466 vdd vdd pch L=1u W=4u
+MN466 s467 s466 0 0 nch L=1u W=2u
+C466 s467 0 20f
+MP467 s468 s467 vdd vdd pch L=1u W=4u
+MN467 s468 s467 0 0 nch L=1u W=2u
+C467 s468 0 20f
+MP468 s469 s468 vdd vdd pch L=1u W=4u
+MN468 s469 s468 0 0 nch L=1u W=2u
+C468 s469 0 20f
+MP469 s470 s469 vdd vdd pch L=1u W=4u
+MN469 s470 s469 0 0 nch L=1u W=2u
+C469 s470 0 20f
+MP470 s471 s470 vdd vdd pch L=1u W=4u
+MN470 s471 s470 0 0 nch L=1u W=2u
+C470 s471 0 20f
+MP471 s472 s471 vdd vdd pch L=1u W=4u
+MN471 s472 s471 0 0 nch L=1u W=2u
+C471 s472 0 20f
+MP472 s473 s472 vdd vdd pch L=1u W=4u
+MN472 s473 s472 0 0 nch L=1u W=2u
+C472 s473 0 20f
+MP473 s474 s473 vdd vdd pch L=1u W=4u
+MN473 s474 s473 0 0 nch L=1u W=2u
+C473 s474 0 20f
+MP474 s475 s474 vdd vdd pch L=1u W=4u
+MN474 s475 s474 0 0 nch L=1u W=2u
+C474 s475 0 20f
+MP475 s476 s475 vdd vdd pch L=1u W=4u
+MN475 s476 s475 0 0 nch L=1u W=2u
+C475 s476 0 20f
+MP476 s477 s476 vdd vdd pch L=1u W=4u
+MN476 s477 s476 0 0 nch L=1u W=2u
+C476 s477 0 20f
+MP477 s478 s477 vdd vdd pch L=1u W=4u
+MN477 s478 s477 0 0 nch L=1u W=2u
+C477 s478 0 20f
+MP478 s479 s478 vdd vdd pch L=1u W=4u
+MN478 s479 s478 0 0 nch L=1u W=2u
+C478 s479 0 20f
+MP479 s480 s479 vdd vdd pch L=1u W=4u
+MN479 s480 s479 0 0 nch L=1u W=2u
+C479 s480 0 20f
+MP480 s481 s480 vdd vdd pch L=1u W=4u
+MN480 s481 s480 0 0 nch L=1u W=2u
+C480 s481 0 20f
+MP481 s482 s481 vdd vdd pch L=1u W=4u
+MN481 s482 s481 0 0 nch L=1u W=2u
+C481 s482 0 20f
+MP482 s483 s482 vdd vdd pch L=1u W=4u
+MN482 s483 s482 0 0 nch L=1u W=2u
+C482 s483 0 20f
+MP483 s484 s483 vdd vdd pch L=1u W=4u
+MN483 s484 s483 0 0 nch L=1u W=2u
+C483 s484 0 20f
+MP484 s485 s484 vdd vdd pch L=1u W=4u
+MN484 s485 s484 0 0 nch L=1u W=2u
+C484 s485 0 20f
+MP485 s486 s485 vdd vdd pch L=1u W=4u
+MN485 s486 s485 0 0 nch L=1u W=2u
+C485 s486 0 20f
+MP486 s487 s486 vdd vdd pch L=1u W=4u
+MN486 s487 s486 0 0 nch L=1u W=2u
+C486 s487 0 20f
+MP487 s488 s487 vdd vdd pch L=1u W=4u
+MN487 s488 s487 0 0 nch L=1u W=2u
+C487 s488 0 20f
+MP488 s489 s488 vdd vdd pch L=1u W=4u
+MN488 s489 s488 0 0 nch L=1u W=2u
+C488 s489 0 20f
+MP489 s490 s489 vdd vdd pch L=1u W=4u
+MN489 s490 s489 0 0 nch L=1u W=2u
+C489 s490 0 20f
+MP490 s491 s490 vdd vdd pch L=1u W=4u
+MN490 s491 s490 0 0 nch L=1u W=2u
+C490 s491 0 20f
+MP491 s492 s491 vdd vdd pch L=1u W=4u
+MN491 s492 s491 0 0 nch L=1u W=2u
+C491 s492 0 20f
+MP492 s493 s492 vdd vdd pch L=1u W=4u
+MN492 s493 s492 0 0 nch L=1u W=2u
+C492 s493 0 20f
+MP493 s494 s493 vdd vdd pch L=1u W=4u
+MN493 s494 s493 0 0 nch L=1u W=2u
+C493 s494 0 20f
+MP494 s495 s494 vdd vdd pch L=1u W=4u
+MN494 s495 s494 0 0 nch L=1u W=2u
+C494 s495 0 20f
+MP495 s496 s495 vdd vdd pch L=1u W=4u
+MN495 s496 s495 0 0 nch L=1u W=2u
+C495 s496 0 20f
+MP496 s497 s496 vdd vdd pch L=1u W=4u
+MN496 s497 s496 0 0 nch L=1u W=2u
+C496 s497 0 20f
+MP497 s498 s497 vdd vdd pch L=1u W=4u
+MN497 s498 s497 0 0 nch L=1u W=2u
+C497 s498 0 20f
+MP498 s0 s498 vdd vdd pch L=1u W=4u
+MN498 s0 s498 0 0 nch L=1u W=2u
+C498 s0 0 20f
+.model nch NMOS(Level=1 Vto=0.7 Kp=100u Lambda=0.02 Cgso=0.3n Cgdo=0.3n Cbd=5f Cbs=5f)
+.model pch PMOS(Level=1 Vto=-0.7 Kp=40u Lambda=0.03 Cgso=0.3n Cgdo=0.3n Cbd=5f Cbs=5f)
+.ic V(s0)=0 V(s1)=3.3
+.tran 100n
+.options plotwinsize=0
+.meas TRAN tp1 WHEN V(s0)=1.65 RISE=1
+.end

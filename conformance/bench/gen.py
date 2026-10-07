@@ -83,3 +83,38 @@ R1 p 0 {R}
 .end
 """)
 print("written")
+
+# 5. Large: 499-stage CMOS ring oscillator (998 MOSFETs, no Meyer caps).
+lines = ["* Benchmark: 499-stage CMOS ring oscillator (998 MOSFETs)",
+         "VDD vdd 0 3.3"]
+n = 499
+for i in range(n):
+    a, b = f"s{i}", f"s{(i + 1) % n}"
+    lines.append(f"MP{i} {b} {a} vdd vdd pch L=1u W=4u")
+    lines.append(f"MN{i} {b} {a} 0 0 nch L=1u W=2u")
+    lines.append(f"C{i} {b} 0 20f")
+lines += [".model nch NMOS(Level=1 Vto=0.7 Kp=100u Lambda=0.02 Cgso=0.3n Cgdo=0.3n Cbd=5f Cbs=5f)",
+          ".model pch PMOS(Level=1 Vto=-0.7 Kp=40u Lambda=0.03 Cgso=0.3n Cgdo=0.3n Cbd=5f Cbs=5f)",
+          ".ic V(s0)=0 V(s1)=3.3",
+          ".tran 100n",
+          ".options plotwinsize=0",
+          ".meas TRAN tp1 WHEN V(s0)=1.65 RISE=1",
+          ".end", ""]
+write("ring_osc_998.cir", "\n".join(lines))
+
+# 6. Large linear: 100x100 RC mesh (10k nodes).
+lines = ["* Benchmark: 100x100 RC mesh (10k nodes)",
+         "V1 in 0 PULSE(0 1 0 1n 1n 1u 2u)",
+         "Rin in n0_0 1"]
+N = 100
+for i in range(N):
+    for j in range(N):
+        if j + 1 < N:
+            lines.append(f"Rh{i}_{j} n{i}_{j} n{i}_{j+1} 10")
+        if i + 1 < N:
+            lines.append(f"Rv{i}_{j} n{i}_{j} n{i+1}_{j} 10")
+        lines.append(f"C{i}_{j} n{i}_{j} 0 1p")
+lines += [".tran 2u", ".options plotwinsize=0", ".save V(n99_99) V(n50_50)",
+          ".meas TRAN vfar MAX V(n99_99)", ".end", ""]
+write("rc_mesh_10k.cir", "\n".join(lines))
+print("written large")

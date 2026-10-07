@@ -122,7 +122,12 @@ pub fn depletion(v: f64, cj0: f64, vj: f64, m: f64, fc: f64) -> (f64, f64) {
             let sarg = 1.0 / arg;
             (-cj0 * vj * arg.ln(), cj0 * sarg)
         } else {
-            let sarg = (-m * arg.ln()).exp();
+            // m = 0.5 (abrupt junction, the usual default) without exp/log
+            let sarg = if m == 0.5 {
+                1.0 / arg.sqrt()
+            } else {
+                (-m * arg.ln()).exp()
+            };
             (cj0 * vj * (1.0 - arg * sarg) / (1.0 - m), cj0 * sarg)
         }
     } else {
