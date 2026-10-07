@@ -308,12 +308,12 @@ impl DeviceGroup for SwitchGroup {
                 d.g * v
             };
             // LTspice reports switch current flowing from n2 to n1 (oracle)
-            out.push(-i);
+            out.push(if d.ctl.is_some() { i } else { -i });
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], _omega: f64, out: &mut Vec<Complex64>) {
         for d in &self.devs {
-            out.push(-(x[d.a] - x[d.b]) * d.di_dv);
+            out.push((x[d.a] - x[d.b]) * if d.ctl.is_some() { d.di_dv } else { -d.di_dv });
         }
     }
 }

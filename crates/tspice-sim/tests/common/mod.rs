@@ -22,6 +22,7 @@ pub fn circuit_path(name: &str) -> PathBuf {
 pub fn golden_path(name: &str, ext: &str) -> PathBuf {
     repo_root()
         .join("conformance/golden/sim")
+        .join(name)
         .join(format!("{name}.{ext}"))
 }
 

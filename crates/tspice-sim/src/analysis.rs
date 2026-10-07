@@ -115,89 +115,6 @@ pub fn op_dataset(ckt: &FlatCircuit) -> Result<Dataset, SimError> {
 
 // ------------------------------------------------------------------ sweeps
 
-/// Points of a sweep, LTspice style: linear sweeps accumulate by addition
-/// and append the stop value; log sweeps accumulate by multiplication.
-pub fn sweep_points(s: &Sweep, ac: bool) -> Vec<f64> {
-    match s {
-        Sweep::List(v) => v.clone(),
-        &Sweep::Lin { start, stop, step } => {
-            if ac {
-                // `.ac lin N f1 f2`: N points including both ends
-                let n = step.round().max(1.0) as usize;
-                if n == 1 {
-                    return vec![start];
-                }
-                return (0..n)
-                    .map(|i| start + (stop - start) * i as f64 / (n - 1) as f64)
-                    .collect();
-            }
-            let mut out = Vec::new();
-            if step == 0.0 || !step.is_finite() {
-                return vec![start];
-            }
-            let dir = (stop - start).signum();
-            let step = if dir != 0.0 && step.signum() != dir {
-                -step
-            } else {
-                step
-            };
-            let tol = step.abs() * 1e-9;
-            let mut v = start;
-            let mut n = 0;
-            while (dir >= 0.0 && v <= stop + tol) || (dir < 0.0 && v >= stop - tol) {
-                out.push(v);
-                v += step;
-                n += 1;
-                if n > 10_000_000 {
-                    break;
-                }
-                if dir == 0.0 {
-                    break;
-                }
-            }
-            if let Some(&last) = out.last()
-                && (last - stop).abs() > tol
-            {
-                out.push(stop);
-            }
-            out
-        }
-        &Sweep::Dec {
-            start,
-            stop,
-            points,
-        }
-        | &Sweep::Oct {
-            start,
-            stop,
-            points,
-        } => {
-            let base: f64 = if matches!(s, Sweep::Dec { .. }) {
-                10.0
-            } else {
-                2.0
-            };
-            let ratio = base.powf(1.0 / points.max(1.0));
-            let mut out = Vec::new();
-            let mut f = start;
-            let up = stop >= start;
-            let ratio = if up { ratio } else { 1.0 / ratio };
-            while (up && f <= stop * (1.0 + 1e-9)) || (!up && f >= stop * (1.0 - 1e-9)) {
-                out.push(f);
-                f *= ratio;
-                if out.len() > 10_000_000 {
-                    break;
-                }
-            }
-            match out.last_mut() {
-                Some(last) if ((*last - stop) / stop).abs() < 1e-6 => *last = stop,
-                _ => out.push(stop),
-            }
-            out
-        }
-    }
-}
-
 // ------------------------------------------------------------------ .dc
 
 fn dc(
@@ -209,10 +126,7 @@ fn dc(
     if sweeps.is_empty() {
         return Err(SimError::Setup(".dc without sweep".into()));
     }
-    let pts: Vec<Vec<f64>> = sweeps
-        .iter()
-        .map(|s| sweep_points(&s.sweep, false))
-        .collect();
+    let pts: Vec<Vec<f64>> = sweeps.iter().map(|s| s.sweep.points()).collect();
     for s in sweeps {
         if !s.source.eq_ignore_ascii_case("temp") && eng.dc_value_of(&s.source).is_none() {
             return Err(SimError::Setup(format!(
@@ -223,7 +137,7 @@ fn dc(
     }
     let plan = OutPlan::new(eng, &ckt.saves);
     let axis_name = if sweeps[0].source.eq_ignore_ascii_case("temp") {
-        ("temp".to_string(), VarKind::Other)
+        ("temperature".to_string(), VarKind::Other)
     } else {
         (crate::ctx::dev_display(&sweeps[0].source), VarKind::Voltage)
     };
@@ -499,7 +413,7 @@ fn tran(
             next_bp = nb;
         }
         h = hnew.max(hmin);
-        if nsteps % 256 == 0 {
+        if nsteps.is_multiple_of(256) {
             opts.report(t / tstop, t);
         }
     }
@@ -527,7 +441,8 @@ fn ac(
     opts: &SimOptions,
 ) -> Result<Dataset, SimError> {
     let m = solve_op(eng, true)?;
-    let freqs = sweep_points(sweep, true);
+    // Sweep::points() implements LTspice's point generation (oracle OQ-D2)
+    let freqs = sweep.points();
     let plan = OutPlan::new(eng, &ckt.saves);
     let mut vars = vec![Variable {
         name: "frequency".into(),
@@ -691,60 +606,4 @@ fn find_isource_nodes(ckt: &FlatCircuit, name: &str) -> Option<(usize, usize)> {
                 && e.kind == tspice_netlist::circuit::ElementKind::CurrentSource
         })
         .map(|e| (e.nodes[0] as usize, e.nodes[1] as usize))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn sweep_point_rules() {
-        let p = sweep_points(
-            &Sweep::Lin {
-                start: 0.0,
-                stop: 1.0,
-                step: 0.3,
-            },
-            false,
-        );
-        assert_eq!(p.len(), 5);
-        assert_eq!(*p.last().unwrap(), 1.0);
-        let p = sweep_points(
-            &Sweep::Dec {
-                start: 1.0,
-                stop: 1000.0,
-                points: 10.0,
-            },
-            true,
-        );
-        assert_eq!(p.len(), 31);
-        assert_eq!(*p.last().unwrap(), 1000.0);
-        let p = sweep_points(
-            &Sweep::Oct {
-                start: 1.0,
-                stop: 10.0,
-                points: 3.0,
-            },
-            true,
-        );
-        assert_eq!(p.len(), 11);
-        let p = sweep_points(
-            &Sweep::Lin {
-                start: 1.0,
-                stop: 10.0,
-                step: 10.0,
-            },
-            true,
-        );
-        assert_eq!(p.len(), 10);
-        let p = sweep_points(
-            &Sweep::Lin {
-                start: 3.5,
-                stop: 0.0,
-                step: -0.05,
-            },
-            false,
-        );
-        assert_eq!(p.len(), 71);
-    }
 }

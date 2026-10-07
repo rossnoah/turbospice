@@ -238,6 +238,7 @@ impl JfetGroup {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn stamp_matrix<T>(
     mat: &mut [T],
     h: &H,

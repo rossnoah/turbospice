@@ -671,6 +671,7 @@ dependencies = [
  "rayon",
  "serde",
  "thiserror",
+ "tspice-conformance",
  "tspice-expr",
  "tspice-netlist",
  "tspice-sparse",

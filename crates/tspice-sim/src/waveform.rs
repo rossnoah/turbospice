@@ -226,13 +226,15 @@ impl Waveform {
                 if t < td {
                     return voff + vamp * ph.sin();
                 }
-                let tt = t - td;
+                let mut tt = t - td;
                 if let Some(nc) = ncycles
                     && freq > 0.0
                     && tt > nc / freq
                 {
-                    // after the last cycle the output holds Voffset (oracle OQ-X3)
-                    return voff;
+                    // after the last cycle the output holds its final value
+                    // (verified on conformance/sources/sine_rl; with Phi=0 and
+                    // whole cycles that final value is Voffset)
+                    tt = nc / freq;
                 }
                 voff + vamp * (-tt * theta).exp() * (2.0 * PI * freq * tt + ph).sin()
             }
@@ -244,9 +246,7 @@ impl Waveform {
                 td2,
                 tau2,
             } => {
-                if t < td1 {
-                    v1
-                } else if tau1 <= 0.0 {
+                if t < td1 || tau1 <= 0.0 {
                     v1
                 } else if t < td2 || tau2 <= 0.0 {
                     v1 + (v2 - v1) * (1.0 - (-(t - td1) / tau1).exp())
@@ -397,9 +397,9 @@ impl Waveform {
     /// Upper bound on the time step this waveform needs for accuracy
     /// (curved waveforms are sampled at least ~50 times per period).
     pub fn max_step_hint(&self) -> f64 {
-        match self {
-            &Waveform::Sin { freq, .. } if freq > 0.0 => 1.0 / (freq * 50.0),
-            &Waveform::Sffm {
+        match *self {
+            Waveform::Sin { freq, .. } if freq > 0.0 => 1.0 / (freq * 50.0),
+            Waveform::Sffm {
                 fcar, fsig, mdi, ..
             } => {
                 let fmax = fcar + (mdi.abs() + 1.0) * fsig;
@@ -485,6 +485,6 @@ mod tests {
             ncycles: Some(1.25),
         };
         assert!((w.value(0.25) - 1.0).abs() < 1e-12);
-        assert!(w.value(5.0).abs() < 1e-12);
+        assert!((w.value(5.0) - 1.0).abs() < 1e-12);
     }
 }

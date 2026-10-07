@@ -123,6 +123,29 @@ pub fn simulate_plan(circuits: &[FlatCircuit], opts: &SimOptions) -> Result<Data
             cancel: opts.cancel.clone(),
         };
         let mut ds = simulate(c, an, &sub)?;
+        // A stepped .op is an "Operating Point" plot whose first vector is
+        // the innermost step value (LTspice; `temp` shows as `temperature`).
+        if matches!(an, Analysis::Op)
+            && let Some((name, v)) = c.step_params.first()
+        {
+            let name = if name.eq_ignore_ascii_case("temp") {
+                "temperature".to_string()
+            } else {
+                name.clone()
+            };
+            ds.variables.insert(
+                0,
+                tspice_wave::dataset::Variable {
+                    name,
+                    kind: tspice_wave::dataset::VarKind::Other,
+                },
+            );
+            for r in ds.runs.iter_mut() {
+                if let tspice_wave::dataset::Columns::Real(cols) = &mut r.columns {
+                    cols.insert(0, vec![*v]);
+                }
+            }
+        }
         for r in ds.runs.iter_mut() {
             let mut p = c.step_params.clone();
             p.append(&mut r.params);

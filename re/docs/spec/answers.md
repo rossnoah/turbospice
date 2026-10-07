@@ -198,3 +198,21 @@ LTspice ships these spellings in its own libraries, so they are accepted (warnin
 `TABLE {expr} ((x,y)(x,y))`; `tc = 0 -.25u 0 30p`; `tbl()` as a synonym of `table()`;
 bare flags such as `NoJacob` on B-sources; ADI's proprietary `Ö§...` elements (parsed,
 reported as unsupported only when instantiated).
+
+## Simulator-engine findings (tspice-sim agent, oracle runs; circuits in conformance/circuits/sim/)
+
+- **Thermal voltage:** k/q fits CODATA-2006 (8.6173433e-5 V/K, T = °C + 273.15) to within Newton noise. A diode with Is=1e-14 at 1 mA and 27 °C gives 0.6551189 V.
+- **Diode Is(T):** `Is·exp((T/Tnom−1)·Eg/(N·Vt) + Xti/N·ln(T/Tnom))`, with Eg clamped to ≥ 0.1 eV (`Eg=0` behaves like 0.1).
+- **Reported device currents** (e.g. `I(D1)`) come from the linearization at the last Newton iterate. In strongly nonlinear OPs they can differ from KCL by about 1e-4 relative (`sim/bjt_op`, Q2).
+- **MOSFET level 1** adds gmin between drain and source. An off NMOS at Vds=5 V draws 1.0e-11 A = 5 V·(gmin d-s + gmin bulk-drain). The bulk diodes are true exponentials: the reverse current is −Is, not SPICE3's linearized −Is/Vt·V.
+- **BJT substrate junction:** when Cjs (or Iss) is given, a gmin-shunted substrate junction exists. At DC, `Is(Q1)` = gmin·V(s,c') (`sim/bjt_ac`).
+- **VDMOS Cgd(Vgd)** = Cgdmin + (Cgdmax−Cgdmin)·f, where f0 = π/(π+2) and:
+  - for Vgd > 0: f = f0 + (1−f0)·tanh(a·Vgd);
+  - for Vgd ≤ 0: f = f0·(1 + (2/π)·atan(a·Vgd)).
+
+  This is continuous in value and slope, and matches the oracle's AC measurements to 1e-6. VDMOS vectors are `Id`, `Ig` and `Is` (there is no `Ib`).
+- **Switch current sign:** `I(S1)` is reported as the current from n2 to n1, so it is negative when conducting from n1 to n2. `I(W1)` uses the n1→n2 convention.
+- **SINE with Ncycles** holds its final value after the last cycle (damped, phase-shifted case `sources/sine_rl`). That final value equals Voffset only when Phi=0 and the cycles are whole.
+- **Inductor flux vector `L1:flux`:** at the OP it is reported as 0 for Thevenin inductors (Rser=0, e.g. in a K statement); otherwise it is L·I. In tran the mutual flux is included.
+- **.tf vectors:** `transfer_function`, `<src>#input_impedance`, `output_impedance_at_v(node)`. For a current output the last one is `<Vsrc>#Output_impedance` = 1e20.
+- **Stepped .op:** the first vector of each run is the innermost step value (`temperature` for `.temp`/`.step temp`).

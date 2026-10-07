@@ -332,7 +332,3 @@ impl DeviceGroup for ISourceGroup {
             .map(|d| d.dc_override.unwrap_or_else(|| d.wave.dc_value()))
     }
 }
-
-/// Unused helper kept for symmetry with other groups.
-#[allow(dead_code)]
-fn _unused(_: &mut UnknownAlloc) {}

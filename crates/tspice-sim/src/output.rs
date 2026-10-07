@@ -71,6 +71,10 @@ impl OutPlan {
         let keep = |name: &str| -> bool {
             if saves.is_empty() {
                 !is_hierarchical(name)
+            } else if let Some(dev) = name.strip_suffix(":flux") {
+                // the flux vector comes along with a saved inductor current
+                let i = format!("I({dev})");
+                saves.iter().any(|p| glob_match(p, &i))
             } else {
                 saves.iter().any(|p| glob_match(p, name))
             }

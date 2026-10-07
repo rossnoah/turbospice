@@ -131,4 +131,11 @@ fn corpus_through_tspice_sim() {
             }
         }
     }
+    if let Some(sim) = s.features.get("sim") {
+        assert_eq!(
+            sim.fail + sim.error,
+            0,
+            "tspice-sim's own conformance circuits must pass"
+        );
+    }
 }

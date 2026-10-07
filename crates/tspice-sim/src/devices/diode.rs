@@ -381,7 +381,6 @@ impl DeviceGroup for DiodeGroup {
                 v
             };
             let (mut id, mut gd) = d.dc(vd, gmin);
-            let _ = &mut id;
             let (q, cap) = d.charge(vd, id - gmin * vd, gd - gmin);
             d.cap = cap;
             d.gdc = gd;
