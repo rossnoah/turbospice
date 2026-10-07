@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "screenshots": "node scripts/screenshots.mjs",
+    "e2e:waveform": "node scripts/e2e-waveform.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

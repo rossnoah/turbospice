@@ -313,7 +313,11 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
     if (o.xLabels && m.xLabel) {
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText(fitText(ctx, axisTitle(m.xLabel, m.xUnit), g.l - 34), 4, g.b + 7);
+      // The corner is narrow: "Frequency (Hz)" falls back to "f (Hz)" rather than "Frequ…".
+      const full = axisTitle(m.xLabel, m.xUnit);
+      const short = m.xUnit && /^[A-Za-z]/.test(m.xLabel) ? `${m.xLabel[0].toLowerCase()} (${m.xUnit})` : full;
+      const w = g.l - 34;
+      ctx.fillText(fitText(ctx, ctx.measureText(full).width <= w ? full : short, w), 4, g.b + 7);
     }
   }
 

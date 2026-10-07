@@ -84,7 +84,8 @@ function XAxisBody({ doc, paneId, close }: { doc: WaveformController; paneId: st
   const m = doc.paneModel(pane);
   const axisName = doc.ds.variables[0]?.name ?? "time";
   const [expr, setExpr] = useState(doc.state.xExpr ?? axisName);
-  const [f, setF] = useState(rangeFields(m.x, m.xUnit, m.xTick));
+  const [f0] = useState(() => rangeFields(m.x, m.xUnit, m.xTick));
+  const [f, setF] = useState(f0);
   const [log, setLog] = useState(m.xLog);
   const [error, setError] = useState<string | null>(null);
   const exprErr = expr.trim() && expr.trim().toLowerCase() !== axisName.toLowerCase() ? traceError(doc.ds, expr) : null;
@@ -98,6 +99,14 @@ function XAxisBody({ doc, paneId, close }: { doc: WaveformController; paneId: st
     if (exprChanged) {
       // A new quantity re-fits the axis.
       const err = doc.setXAxis({ expr: expr.trim(), log, range: null });
+      if (err) setError(err);
+      else close();
+      return;
+    }
+    // Switching scale without touching the limits re-fits the axis (a linear
+    // range starting at 0 has no logarithmic equivalent).
+    if (log !== m.xLog && f.lo === f0.lo && f.hi === f0.hi) {
+      const err = doc.setXAxis({ range: null, tick: null, log, paneId });
       if (err) setError(err);
       else close();
       return;
@@ -201,10 +210,17 @@ function RealYBody({ doc, paneId, axis, close }: { doc: WaveformController; pane
   const pane = doc.state.panes.find((p) => p.id === paneId)!;
   const m = doc.paneModel(pane);
   const ax = m.axes[axis] ?? m.axes[0];
-  const [f, setF] = useState(rangeFields(ax?.range ?? { min: -1, max: 1 }, ax?.unit ?? "", ax?.tick ?? null));
+  const [f0] = useState(() => rangeFields(ax?.range ?? { min: -1, max: 1 }, ax?.unit ?? "", ax?.tick ?? null));
+  const [f, setF] = useState(f0);
   const [log, setLog] = useState(!!ax?.log);
   const [error, setError] = useState<string | null>(null);
   const submit = () => {
+    if (log !== !!ax?.log && f.lo === f0.lo && f.hi === f0.hi) {
+      // Scale change only: re-fit (a linear range through 0 has no log equivalent).
+      doc.setYAxis(paneId, axis, { range: null, tick: null, scale: log ? "log" : "lin" });
+      close();
+      return;
+    }
     const r = parseRange(f, log);
     if (typeof r === "string") {
       setError(r);
