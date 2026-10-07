@@ -594,10 +594,17 @@ fn ac(
     // Sweep::points() implements LTspice's point generation (oracle OQ-D2)
     let freqs = sweep.points();
     let plan = OutPlan::new(eng, &ckt.saves);
+    let net = match &ckt.net {
+        Some(spec) => Some(crate::netparams::NetPlan::new(ckt, eng, spec)?),
+        None => None,
+    };
     let mut vars = vec![Variable {
         name: "frequency".into(),
         kind: VarKind::Frequency,
     }];
+    if let Some(n) = &net {
+        vars.extend(n.vars());
+    }
     vars.extend(plan.vars.iter().cloned());
     let nnz = eng.pattern.nnz();
     let n = eng.n_unknowns();
@@ -609,6 +616,7 @@ fn ac(
     let mut cols: Vec<Vec<Complex64>> = vec![Vec::with_capacity(freqs.len()); vars.len()];
     let mut vals = Vec::new();
     let mut sbuf: Vec<Complex64> = Vec::new();
+    let mut scratch = vec![Complex64::new(0.0, 0.0); n];
     if let Some(s) = &opts.stream {
         s(crate::StreamEvent::Begin {
             analysis: AnalysisKind::Ac,
@@ -634,6 +642,11 @@ fn ac(
         lu.solve(&mut rhs[1..]);
         rhs[0] = Complex64::new(0.0, 0.0);
         plan.values_ac(eng, &rhs, omega, &mut vals);
+        if let Some(n) = &net {
+            let mut np = n.compute(eng, &mut lu, &mut scratch, omega);
+            np.extend_from_slice(&vals);
+            vals = np;
+        }
         cols[0].push(Complex64::new(f, 0.0));
         for (i, v) in vals.iter().enumerate() {
             cols[i + 1].push(*v);

@@ -440,9 +440,64 @@ pub(crate) fn outputs(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
                 span: s.span,
             }),
             StmtKind::Four(args) => four(b, frame, args, s.span),
+            StmtKind::Other { name, args } if name == "net" => net(b, frame, args, s.span),
             _ => {}
         }
     }
+}
+
+/// `.net [V(out[,ref])|I(Rout)] <Vin|Iin> [Rin=<val>] [Rout=<val>]`.
+fn net(b: &mut Builder, frame: &Frame, args: &[Arg], span: Span) {
+    let mut output = None;
+    let mut input = None;
+    let mut rin = None;
+    let mut rout = None;
+    for a in args {
+        if let Some((k, v)) = a.assign() {
+            let Ok(x) = frame.num(v) else { return };
+            match k {
+                "rin" => rin = Some(x),
+                "rout" => rout = Some(x),
+                _ => {
+                    b.error(
+                        DiagCode::Syntax,
+                        format!("Unknown .net parameter `{k}`"),
+                        a.span,
+                    );
+                    return;
+                }
+            }
+        } else if let Some(o) = crate::parser::output_spec(a) {
+            if output.is_some() || input.is_some() {
+                b.error(DiagCode::Syntax, "Unexpected .net output port", a.span);
+                return;
+            }
+            output = Some(output_nodes(b, &o));
+        } else if let Some(w) = a.word_folded() {
+            if input.is_some() {
+                b.error(DiagCode::Syntax, "Expected end of line here.", a.span);
+                return;
+            }
+            input = Some(w);
+        } else {
+            b.error(DiagCode::Syntax, "Unexpected .net argument", a.span);
+            return;
+        }
+    }
+    let Some(input_source) = input else {
+        b.error(
+            DiagCode::Syntax,
+            ".net [V(out[,ref])|I(Rout)] <Vin|Iin> [Rin=<val>] [Rout=<val>]",
+            span,
+        );
+        return;
+    };
+    b.c.net = Some(NetSpec {
+        output,
+        input_source,
+        rin,
+        rout,
+    });
 }
 
 fn four(b: &mut Builder, frame: &Frame, args: &[Arg], span: Span) {

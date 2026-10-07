@@ -905,3 +905,22 @@ fn model_param_validation() {
     let e = elab_err("t\n.param vhi=1\nV1 a 0 PULSE(0 vhi 0 1n 1n 1u 2u)\nR1 a 0 1\n.op\n");
     assert!(e.contains("Expected \")\" here."), "{e}");
 }
+
+#[test]
+fn net_directive() {
+    let r = elab("t\nV1 a 0 AC 1\nR1 a b 1k\nRout b 0 50\n.ac dec 1 1 10\n.net I(Rout) V1 Rin=75\n");
+    let n = r.circuits[0].net.clone().unwrap();
+    assert_eq!(n.input_source, "v1");
+    assert_eq!(n.output, Some(OutputVar::Current("rout".into())));
+    assert_eq!((n.rin, n.rout), (Some(75.0), None));
+    let r = elab("t\nI1 0 a AC 1\nR1 a 0 1k\n.ac dec 1 1 10\n.net I1\n");
+    let n = r.circuits[0].net.clone().unwrap();
+    assert_eq!((n.output, n.input_source.as_str()), (None, "i1"));
+    let r = elab("t\nV1 a 0 AC 1\nR1 a b 1k\nR2 b c 1\n.ac dec 1 1 10\n.net V(b,c) V1 Rout=10\n");
+    let c = &r.circuits[0];
+    let n = c.net.clone().unwrap();
+    let Some(OutputVar::Voltage(p, m)) = n.output else {
+        panic!()
+    };
+    assert_eq!((node(c, p), node(c, m), n.rout), ("b", "c", Some(10.0)));
+}

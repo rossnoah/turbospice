@@ -77,6 +77,14 @@ pub enum VarKind {
     Temperature,
     /// `.noise` gain trace (`gain`).
     Gain,
+    /// `.net` impedances (`Z11(V1)`, `Zin(V1)`, `H11(V1)`): `impedance`.
+    Impedance,
+    /// `.net` admittances (`Y11(V1)`, `Yin(V1)`, `H22(V1)`): `conductance`.
+    Admittance,
+    /// `.net` S-parameters: `S-parameter`.
+    SParam,
+    /// `.net` dimensionless H-parameters (`H21`, `H12`): `H-parameter`.
+    HParam,
 }
 
 impl VarKind {
@@ -93,6 +101,10 @@ impl VarKind {
             VarKind::Param => "param",
             VarKind::Temperature => "temperature",
             VarKind::Gain => "gain",
+            VarKind::Impedance => "impedance",
+            VarKind::Admittance => "conductance",
+            VarKind::SParam => "S-parameter",
+            VarKind::HParam => "H-parameter",
         }
     }
 
@@ -107,6 +119,10 @@ impl VarKind {
             "param" => VarKind::Param,
             "temperature" => VarKind::Temperature,
             "gain" => VarKind::Gain,
+            "impedance" => VarKind::Impedance,
+            "conductance" => VarKind::Admittance,
+            "s-parameter" => VarKind::SParam,
+            "h-parameter" => VarKind::HParam,
             _ => VarKind::Other,
         }
     }

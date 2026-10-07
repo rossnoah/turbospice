@@ -1,0 +1,11 @@
+* .net two-port: V source with Rser in, resistor out
+* tspice: tier=tolerance
+V1 in 0 AC 1 Rser=50
+R1 in mid 10
+C1 mid 0 1n
+L1 mid out 1u
+Rout out 0 75
+.ac dec 2 1Meg 100Meg
+.net I(Rout) V1
+.options numdgt=16 plotwinsize=0
+.end
