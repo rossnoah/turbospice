@@ -37,6 +37,7 @@ function fileMenu(ctx: Context | null): MenuSpec {
       sep,
       c("file.print"),
       ...(ctx === "waveform" ? [sep, c("wave.exportCsv", "Export Data as Text…")] : []),
+      ...(ctx === "schematic" ? [sep, c("sch.exportPng", "Export as PNG…"), c("sch.exportSvg", "Export as SVG…")] : []),
     ],
   };
 }
@@ -129,6 +130,9 @@ export function menuFor(ctx: Context | null): MenuSpec[] {
             c("sch.grid", "Show Grid"),
             c("sch.unconnPins", "Mark Unconnected Pins"),
             c("sch.anchors", "Mark Text Anchors"),
+            c("sch.showHiddenText", "Show Hidden Attribute Text"),
+            c("sch.pageView", "Page View"),
+            c("sch.infoBadges", "Show Info Badges"),
             c("sch.problems", "Show Problems"),
             sep,
             c("view.netlist"),
@@ -138,7 +142,7 @@ export function menuFor(ctx: Context | null): MenuSpec[] {
           ],
         },
         simulateMenu([c("sch.resetT0", "Clear Waveforms"), sep, c("sch.configureAnalysis", "Configure Analysis…")]),
-        toolsMenu,
+        { ...toolsMenu, items: [...toolsMenu.items, sep, c("sch.copyImage", "Copy Bitmap to Clipboard")] },
         windowMenu,
         helpMenu,
       ];

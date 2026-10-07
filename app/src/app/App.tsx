@@ -3,6 +3,8 @@ import { bridge, isTauri } from "../bridge";
 import { registerCommands } from "../commands/registry";
 import { NetlistController, netlistCommands } from "../netlist";
 import { SchematicController, schematicCommands } from "../schematic";
+import { schematicImageHost } from "../schematic/exportImage";
+import { renderCommands } from "../schematic/renderSettings";
 import { docOpener } from "../schematic/controller";
 import { symbolCommands } from "../symbol/commands";
 import { SymbolController } from "../symbol/controller";
@@ -28,6 +30,8 @@ import { registerBuiltinPanels } from "./panels/builtinPanels";
 import { Ribbon } from "./ribbon/Ribbon";
 import { TooltipHost } from "../ui/tooltip";
 
+const imageHostOf = (c: SchematicController | null) => (c ? schematicImageHost(c) : null);
+
 function active<T>(cls: abstract new (...a: never[]) => T): () => T | null {
   return () => {
     const d = workspace.activeDoc();
@@ -47,6 +51,7 @@ export function initApp(): void {
   registerBuiltinPanels();
   registerCommands(appCommands());
   registerCommands(schematicCommands(active(SchematicController)));
+  registerCommands(renderCommands(() => imageHostOf(active(SchematicController)())));
   registerCommands(waveCommands(active(WaveformController)));
   registerCommands(netlistCommands(active(NetlistController)));
   registerCommands(symbolCommands(active(SymbolController), active(SchematicController)));

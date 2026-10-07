@@ -6,6 +6,7 @@ import { allCommands, getCommand, registerCommands } from "../../commands/regist
 import { netlistCommands } from "../../netlist";
 import { schematicCommands } from "../../schematic";
 import { symbolCommands } from "../../symbol/commands";
+import { renderCommands } from "../../schematic/renderSettings";
 import { waveCommands } from "../../waveform";
 import { appCommands } from "../appCommands";
 import type { ModeInfo } from "../../schematic/editor";
@@ -22,6 +23,7 @@ beforeAll(() => {
   registerCommands(waveCommands(() => null));
   registerCommands(netlistCommands(() => null));
   registerCommands(symbolCommands(() => null, () => null));
+  registerCommands(renderCommands(() => null));
 });
 
 describe("ribbon spec", () => {

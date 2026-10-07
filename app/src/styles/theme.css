@@ -61,11 +61,14 @@
   --sch-junction: #5eead4;
   --sch-symbol: #cbd5e1;
   --sch-pin: #64748b;
-  --sch-inst: #f0abfc;
-  --sch-value: #fde68a;
+  --sch-inst: #f1f5f9; /* names and values in the text colour, like a drawing */
+  --sch-value: #e2e8f0;
   --sch-attr: #94a3b8;
-  --sch-directive: #7dd3fc;
-  --sch-comment: #86efac;
+  --sch-directive: #f5f5f5; /* LTspice convention: directives in the text colour */
+  --sch-comment: #93c5fd; /* comments in light blue */
+  --sch-fill: #2a2f3a; /* filled IC and block bodies */
+  --sch-label: #e5e7eb; /* net label and port text */
+  --sch-anchor: #e5e7eb; /* text anchor rings */
   --sch-flag: #fca5a5;
   --sch-ground: #cbd5e1;
   --sch-select: #38bdf8;
@@ -149,11 +152,14 @@
   --sch-junction: #0f766e;
   --sch-symbol: #1e293b;
   --sch-pin: #94a3b8;
-  --sch-inst: #a21caf;
-  --sch-value: #92400e;
+  --sch-inst: #111111; /* names and values near-black, like a drawing */
+  --sch-value: #1f2937;
   --sch-attr: #475569;
-  --sch-directive: #0369a1;
-  --sch-comment: #15803d;
+  --sch-directive: #111111; /* LTspice convention: directives near-black */
+  --sch-comment: #1d4ed8; /* comments blue */
+  --sch-fill: #fdf9e3; /* filled IC and block bodies */
+  --sch-label: #111111; /* net label and port text */
+  --sch-anchor: #000000; /* text anchor rings */
   --sch-flag: #b91c1c;
   --sch-ground: #1e293b;
   --sch-select: #0284c7;
