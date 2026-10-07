@@ -10,8 +10,7 @@ use clap::{Args, Parser, Subcommand};
 use serde_json::{Value, json};
 use tspice_session::results::{ComplexFormat, ExportRequest, ReadRequest, Results};
 use tspice_session::{
-    Diagnostic, FileKind, RunControl, RunOptions, RunStatus, Session, SessionConfig, pipeline,
-    plot,
+    Diagnostic, FileKind, RunControl, RunOptions, RunStatus, Session, SessionConfig, pipeline, plot,
 };
 
 /// Process exit codes.
@@ -66,9 +65,7 @@ enum Cmd {
     /// Simulate a schematic or netlist; writes .raw/.log/.op.raw/.db next to it.
     Run(RunArgs),
     /// Parse and elaborate without simulating; print diagnostics.
-    Check {
-        file: PathBuf,
-    },
+    Check { file: PathBuf },
     /// Print the SPICE netlist of a schematic (LTspice-compatible).
     Netlist {
         file: PathBuf,
@@ -280,7 +277,10 @@ fn require_file(p: &Path) -> Result<(), Fail> {
     if p.is_file() {
         Ok(())
     } else {
-        Err(Fail::new(exit::IO, format!("{}: no such file", p.display())))
+        Err(Fail::new(
+            exit::IO,
+            format!("{}: no such file", p.display()),
+        ))
     }
 }
 
@@ -479,7 +479,9 @@ fn cmd_check(cli: &Cli, file: &Path) -> R {
     let errors = diags.iter().filter(|d| d.is_error()).count();
     let warnings = diags.len() - errors;
     if cli.json {
-        print_json(&json!({"file": file, "ok": errors == 0, "errors": errors, "warnings": warnings, "diagnostics": diags}));
+        print_json(
+            &json!({"file": file, "ok": errors == 0, "errors": errors, "warnings": warnings, "diagnostics": diags}),
+        );
     } else {
         print_diags(&diags);
         println!(
@@ -515,7 +517,8 @@ fn cmd_meas(cli: &Cli, results: &Path, script: Option<&Path>, exprs: &[String]) 
     let r = Results::open(results)?;
     let mut stmts: Vec<String> = Vec::new();
     if let Some(s) = script {
-        let bytes = std::fs::read(s).map_err(|e| Fail::new(exit::IO, format!("{}: {e}", s.display())))?;
+        let bytes =
+            std::fs::read(s).map_err(|e| Fail::new(exit::IO, format!("{}: {e}", s.display())))?;
         let text = String::from_utf8_lossy(&bytes);
         // keep .meas lines and their continuations; ignore comments
         for l in text.lines() {
@@ -528,7 +531,10 @@ fn cmd_meas(cli: &Cli, results: &Path, script: Option<&Path>, exprs: &[String]) 
     }
     stmts.extend(exprs.iter().cloned());
     if stmts.is_empty() {
-        return Err(Fail::new(exit::USAGE, "no measurements: use --script FILE or -e STATEMENT"));
+        return Err(Fail::new(
+            exit::USAGE,
+            "no measurements: use --script FILE or -e STATEMENT",
+        ));
     }
     let joined = vec![stmts.join("\n")];
     let m = r.measure(&joined);
@@ -580,7 +586,10 @@ fn cmd_query(cli: &Cli, q: &QueryArgs) -> R {
         } else {
             println!(
                 "{}: {}, {} points, {} step{}, {} precision",
-                info.path.as_ref().map(|p| p.display().to_string()).unwrap_or_default(),
+                info.path
+                    .as_ref()
+                    .map(|p| p.display().to_string())
+                    .unwrap_or_default(),
                 info.analysis,
                 info.n_points,
                 info.n_steps,
@@ -589,7 +598,12 @@ fn cmd_query(cli: &Cli, q: &QueryArgs) -> R {
             );
             for s in &info.steps {
                 if info.stepped {
-                    println!("  step {}: {} points {}", s.index, s.n_points, pipeline::step_line(&s.params));
+                    println!(
+                        "  step {}: {} points {}",
+                        s.index,
+                        s.n_points,
+                        pipeline::step_line(&s.params)
+                    );
                 }
             }
             println!("x: {}", info.x_name);
@@ -628,7 +642,11 @@ fn cmd_query(cli: &Cli, q: &QueryArgs) -> R {
                     if r.main.is_complex() {
                         println!(
                             "{sig}{} at {x}: {:.9e}{:+.9e}j ({:.6} dB, {:.4} deg)",
-                            if steps.len() > 1 { format!(" step {s}") } else { String::new() },
+                            if steps.len() > 1 {
+                                format!(" step {s}")
+                            } else {
+                                String::new()
+                            },
                             z.re,
                             z.im,
                             20.0 * z.norm().log10(),
@@ -637,7 +655,11 @@ fn cmd_query(cli: &Cli, q: &QueryArgs) -> R {
                     } else {
                         println!(
                             "{sig}{} at {x}: {:.9e}",
-                            if steps.len() > 1 { format!(" step {s}") } else { String::new() },
+                            if steps.len() > 1 {
+                                format!(" step {s}")
+                            } else {
+                                String::new()
+                            },
                             z.re
                         );
                     }
@@ -663,7 +685,11 @@ fn cmd_query(cli: &Cli, q: &QueryArgs) -> R {
                 println!(
                     "{}{}: min {:.6e} max {:.6e} pp {:.6e} avg {:.6e} rms {:.6e} final {:.6e} {}",
                     st.signal,
-                    if steps.len() > 1 { format!(" step {}", st.step) } else { String::new() },
+                    if steps.len() > 1 {
+                        format!(" step {}", st.step)
+                    } else {
+                        String::new()
+                    },
                     st.min,
                     st.max,
                     st.peak_to_peak,
@@ -730,17 +756,19 @@ fn cmd_convert(cli: &Cli, input: &Path, output: &Path, ascii: bool, signals: &[S
         ds.variables = keep.iter().map(|&i| ds.variables[i].clone()).collect();
         for run in ds.runs.iter_mut() {
             run.columns = match &run.columns {
-                tspice_wave::dataset::Columns::Real(c) => {
-                    tspice_wave::dataset::Columns::Real(keep.iter().map(|&i| c[i].clone()).collect())
-                }
-                tspice_wave::dataset::Columns::Complex(c) => tspice_wave::dataset::Columns::Complex(
+                tspice_wave::dataset::Columns::Real(c) => tspice_wave::dataset::Columns::Real(
                     keep.iter().map(|&i| c[i].clone()).collect(),
                 ),
+                tspice_wave::dataset::Columns::Complex(c) => {
+                    tspice_wave::dataset::Columns::Complex(
+                        keep.iter().map(|&i| c[i].clone()).collect(),
+                    )
+                }
             };
         }
     }
-    let rows;
-    if lower.ends_with(".raw") {
+
+    let rows = if lower.ends_with(".raw") {
         let opts = tspice_wave::raw::RawWriteOptions {
             format: if ascii {
                 tspice_wave::raw::RawFormat::Ascii
@@ -752,10 +780,11 @@ fn cmd_convert(cli: &Cli, input: &Path, output: &Path, ascii: bool, signals: &[S
         };
         tspice_wave::raw::write_raw_file(output, &ds, &opts)
             .map_err(|e| Fail::new(exit::IO, e.to_string()))?;
-        rows = ds.total_points();
+        ds.total_points()
     } else if lower.ends_with(".tsw") {
-        tspice_wave::store::write_dataset(output, &ds).map_err(|e| Fail::new(exit::IO, e.to_string()))?;
-        rows = ds.total_points();
+        tspice_wave::store::write_dataset(output, &ds)
+            .map_err(|e| Fail::new(exit::IO, e.to_string()))?;
+        ds.total_points()
     } else if lower.ends_with(".csv") {
         let rr = Results::from_run(r.path.clone(), ds.clone(), None, None, r.double);
         let mut out = String::new();
@@ -776,7 +805,7 @@ fn cmd_convert(cli: &Cli, input: &Path, output: &Path, ascii: bool, signals: &[S
             }
         }
         std::fs::write(output, out)?;
-        rows = ds.total_points();
+        ds.total_points()
     } else if lower.ends_with(".sqlite") || lower.ends_with(".db") || lower.ends_with(".sqlite3") {
         let abs = std::path::absolute(output).unwrap_or_else(|_| output.to_path_buf());
         let v = r
@@ -790,7 +819,7 @@ fn cmd_convert(cli: &Cli, input: &Path, output: &Path, ascii: bool, signals: &[S
                 complex_format: ComplexFormat::Cartesian,
             })
             .map_err(|e| Fail::new(exit::FAILED, e))?;
-        rows = v["n_rows"].as_u64().unwrap_or(0) as usize;
+        v["n_rows"].as_u64().unwrap_or(0) as usize
     } else if lower.ends_with(".json") {
         let rr = Results::from_run(r.path.clone(), ds.clone(), None, None, r.double);
         let sigs = rr.signals();
@@ -802,17 +831,23 @@ fn cmd_convert(cli: &Cli, input: &Path, output: &Path, ascii: bool, signals: &[S
             })
             .map_err(|e| Fail::new(exit::FAILED, e))?;
         std::fs::write(output, serde_json::to_string(&v).unwrap_or_default())?;
-        rows = ds.total_points();
+        ds.total_points()
     } else {
         return Err(Fail::new(
             exit::USAGE,
             "output must end in .raw, .csv, .sqlite/.db, .tsw or .json",
         ));
-    }
+    };
     if cli.json {
-        print_json(&json!({"input": input, "output": output, "points": rows, "signals": ds.variables.len() - 1}));
+        print_json(
+            &json!({"input": input, "output": output, "points": rows, "signals": ds.variables.len() - 1}),
+        );
     } else {
-        println!("{} -> {} ({rows} points)", input.display(), output.display());
+        println!(
+            "{} -> {} ({rows} points)",
+            input.display(),
+            output.display()
+        );
     }
     Ok(exit::OK)
 }
@@ -825,7 +860,11 @@ fn cmd_fmt(cli: &Cli, file: &Path, write: bool, check: bool) -> R {
         tspice_schematic::Schematic::parse(&bytes).to_canonical_bytes()
     } else if lower.ends_with(".asy") {
         let sym = tspice_schematic::Symbol::parse(&bytes);
-        tspice_schematic::text::encode(&sym.to_canonical_text(), tspice_schematic::text::Encoding::Ascii).0
+        tspice_schematic::text::encode(
+            &sym.to_canonical_text(),
+            tspice_schematic::text::Encoding::Ascii,
+        )
+        .0
     } else {
         return Err(Fail::new(
             exit::UNSUPPORTED,
@@ -870,7 +909,11 @@ fn cmd_lib(cli: &Cli, cmd: &LibCmd) -> R {
                     println!("{:<40} {}", h.name.replace("\\\\", "\\"), h.path.display());
                 }
             }
-            Ok(if hits.is_empty() { exit::FAILED } else { exit::OK })
+            Ok(if hits.is_empty() {
+                exit::FAILED
+            } else {
+                exit::OK
+            })
         }
         LibCmd::Show { name } => {
             let s = session.symbol_info(name)?;

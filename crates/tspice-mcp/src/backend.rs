@@ -185,7 +185,10 @@ fn tool_defs() -> Vec<ToolDef> {
             "Open a design",
             false,
             "Opens a schematic (.asc), netlist (.cir/.net/.sp/.lib/.sub) or results file (.raw/.tsw) and makes it the active design. Returns its id, type and whether it was already open. A headless session starts with nothing open.",
-            obj(json!({"path": s("Absolute path of the file to open.")}), &["path"]),
+            obj(
+                json!({"path": s("Absolute path of the file to open.")}),
+                &["path"],
+            ),
         ),
         tool(
             "create_design",
@@ -233,7 +236,10 @@ fn tool_defs() -> Vec<ToolDef> {
             "Save a design",
             false,
             "Writes a document to disk, optionally under a new path ('save_as').",
-            obj(json!({"path": path_prop("document"), "save_as": s("Optional new absolute path.")}), &[]),
+            obj(
+                json!({"path": path_prop("document"), "save_as": s("Optional new absolute path.")}),
+                &[],
+            ),
         ),
         tool(
             "edit_schematic",
@@ -254,14 +260,20 @@ fn tool_defs() -> Vec<ToolDef> {
             "Undo",
             false,
             "Undoes the last edit of a document (saves the result unless save=false).",
-            obj(json!({"path": path_prop("document"), "save": {"type": "boolean"}}), &[]),
+            obj(
+                json!({"path": path_prop("document"), "save": {"type": "boolean"}}),
+                &[],
+            ),
         ),
         tool(
             "redo",
             "Redo",
             false,
             "Redoes the last undone edit of a document (saves the result unless save=false).",
-            obj(json!({"path": path_prop("document"), "save": {"type": "boolean"}}), &[]),
+            obj(
+                json!({"path": path_prop("document"), "save": {"type": "boolean"}}),
+                &[],
+            ),
         ),
         tool(
             "get_operation_log",
@@ -311,14 +323,20 @@ fn tool_defs() -> Vec<ToolDef> {
             "Simulation status",
             true,
             "Reports whether a simulation is running (for a design, a job id, or the whole session), its progress fraction and current x value, and the summary once finished.",
-            obj(json!({"path": path_prop("schematic or netlist"), "job": {"type": "integer"}}), &[]),
+            obj(
+                json!({"path": path_prop("schematic or netlist"), "job": {"type": "integer"}}),
+                &[],
+            ),
         ),
         tool(
             "cancel_simulation",
             "Cancel a simulation",
             false,
             "Stops a running simulation (by design path or job id).",
-            obj(json!({"path": path_prop("schematic or netlist"), "job": {"type": "integer"}}), &[]),
+            obj(
+                json!({"path": path_prop("schematic or netlist"), "job": {"type": "integer"}}),
+                &[],
+            ),
         ),
         tool(
             "get_log",
@@ -355,7 +373,8 @@ fn tool_defs() -> Vec<ToolDef> {
             {
                 let mut p = signal_read_props();
                 p["db_path"] = s("Absolute path of the SQLite file to write.");
-                p["no_overwrite"] = json!({"type": "boolean", "description": "Fail if db_path exists."});
+                p["no_overwrite"] =
+                    json!({"type": "boolean", "description": "Fail if db_path exists."});
                 p["complex_format"] = json!({"type": "string", "enum": ["cartesian", "polar"]});
                 obj(p, &["db_path"])
             },
@@ -394,7 +413,8 @@ fn tool_defs() -> Vec<ToolDef> {
                 p["width"] = json!({"type": "integer", "description": "Pixels (default 800)."});
                 p["height"] = json!({"type": "integer", "description": "Pixels (default 480)."});
                 p["title"] = s("Optional plot title.");
-                p["complex_part"] = json!({"type": "string", "enum": ["db", "mag", "phase", "real", "imag"]});
+                p["complex_part"] =
+                    json!({"type": "string", "enum": ["db", "mag", "phase", "real", "imag"]});
                 p["log_x"] = json!({"type": "boolean", "description": "Logarithmic x axis."});
                 obj(p, &["signals"])
             },
@@ -414,7 +434,10 @@ fn tool_defs() -> Vec<ToolDef> {
             "Describe a symbol",
             true,
             "Returns a library symbol's prefix, description, default attributes and pins (name and position in symbol coordinates, in SPICE order), for wiring place_symbol results.",
-            obj(json!({"name": s("Symbol name, e.g. 'res' or 'OpAmps\\\\opamp2'.")}), &["name"]),
+            obj(
+                json!({"name": s("Symbol name, e.g. 'res' or 'OpAmps\\\\opamp2'.")}),
+                &["name"],
+            ),
         ),
         tool(
             "list_reference_docs",
@@ -428,7 +451,10 @@ fn tool_defs() -> Vec<ToolDef> {
             "Read a reference doc",
             true,
             "Returns the markdown text of a reference document listed by list_reference_docs.",
-            obj(json!({"name": s("Document name from list_reference_docs.")}), &["name"]),
+            obj(
+                json!({"name": s("Document name from list_reference_docs.")}),
+                &["name"],
+            ),
         ),
     ]
 }
@@ -451,9 +477,9 @@ fn steps_arg(a: &Value) -> Result<Option<Vec<usize>>, String> {
         Some(Value::Array(v)) => v
             .iter()
             .map(|x| {
-                x.as_u64()
-                    .map(|n| n as usize)
-                    .ok_or_else(|| "'steps' must be an array of non-negative step indices".to_string())
+                x.as_u64().map(|n| n as usize).ok_or_else(|| {
+                    "'steps' must be an array of non-negative step indices".to_string()
+                })
             })
             .collect::<Result<Vec<_>, _>>()
             .map(Some),
@@ -463,7 +489,10 @@ fn steps_arg(a: &Value) -> Result<Option<Vec<usize>>, String> {
 
 fn signals_arg(a: &Value) -> Vec<String> {
     match a.get("signals") {
-        Some(Value::Array(v)) => v.iter().filter_map(|x| x.as_str().map(str::to_string)).collect(),
+        Some(Value::Array(v)) => v
+            .iter()
+            .filter_map(|x| x.as_str().map(str::to_string))
+            .collect(),
         Some(Value::String(s)) => vec![s.clone()],
         _ => Vec::new(),
     }
@@ -516,7 +545,10 @@ impl SessionBackend {
                 if Path::new(p).exists() {
                     return Err(format!("{p} already exists; use open_design"));
                 }
-                let id = self.session.create(p, str_arg(a, "text").unwrap_or("")).map_err(se)?;
+                let id = self
+                    .session
+                    .create(p, str_arg(a, "text").unwrap_or(""))
+                    .map_err(se)?;
                 let path = self.session.save(id, None).map_err(se)?;
                 ToolResult::json(json!({"id": id, "path": path, "status": "ok"}))
             }
@@ -528,7 +560,9 @@ impl SessionBackend {
             "get_active_design" => match self.session.active() {
                 Some(id) => {
                     let i = self.session.info(id).map_err(se)?;
-                    ToolResult::json(json!({"id": id, "path": i.path, "type": kind_name(i.kind), "dirty": i.dirty}))
+                    ToolResult::json(
+                        json!({"id": id, "path": i.path, "type": kind_name(i.kind), "dirty": i.dirty}),
+                    )
                 }
                 None => ToolResult::json(json!({"path": "", "type": ""})),
             },
@@ -547,7 +581,9 @@ impl SessionBackend {
                 }
                 self.session.set_text(id, text).map_err(se)?;
                 let saved = self.maybe_save(id, a).map_err(se)?;
-                ToolResult::json(json!({"status": "ok", "saved": saved, "diagnostics": self.check_json(id)}))
+                ToolResult::json(
+                    json!({"status": "ok", "saved": saved, "diagnostics": self.check_json(id)}),
+                )
             }
             "save_design" => {
                 let id = self.doc(a).map_err(se)?;
@@ -558,10 +594,9 @@ impl SessionBackend {
                 ToolResult::json(json!({"status": "ok", "path": p}))
             }
             "edit_schematic" => {
-                let ops: Vec<Operation> = serde_json::from_value(
-                    a.get("operations").cloned().unwrap_or(Value::Null),
-                )
-                .map_err(|e| format!("invalid 'operations': {e}"))?;
+                let ops: Vec<Operation> =
+                    serde_json::from_value(a.get("operations").cloned().unwrap_or(Value::Null))
+                        .map_err(|e| format!("invalid 'operations': {e}"))?;
                 let id = self.doc(a).map_err(se)?;
                 let mut effects = Vec::new();
                 let mut error = None;
@@ -643,7 +678,9 @@ impl SessionBackend {
                 };
                 let job = self.session.start_run(id, &opts).map_err(se)?;
                 if !bool_arg(a, "wait", true) {
-                    return Ok(ToolResult::json(json!({"result": true, "job": job, "status": "running"})));
+                    return Ok(ToolResult::json(
+                        json!({"result": true, "job": job, "status": "running"}),
+                    ));
                 }
                 let token = a.get("_meta").and_then(|m| m.get("progressToken")).cloned();
                 let mut last = -1.0;
@@ -690,7 +727,9 @@ impl SessionBackend {
                 match job {
                     Some(j) => {
                         let info = self.session.job(j).map_err(se)?;
-                        ToolResult::json(json!({"result": info.state == JobState::Running, "job": info}))
+                        ToolResult::json(
+                            json!({"result": info.state == JobState::Running, "job": info}),
+                        )
                     }
                     None => {
                         let jobs = self.session.jobs();
@@ -723,7 +762,10 @@ impl SessionBackend {
                     steps: steps_arg(a)?,
                     x_min: a.get("x_min").and_then(Value::as_f64),
                     x_max: a.get("x_max").and_then(Value::as_f64),
-                    max_points: a.get("max_points").and_then(Value::as_u64).map(|v| v as usize),
+                    max_points: a
+                        .get("max_points")
+                        .and_then(Value::as_u64)
+                        .map(|v| v as usize),
                     max_values: match a.get("max_values") {
                         None | Some(Value::Null) => None,
                         Some(v) => Some(v.as_i64().filter(|&n| n > 0 || n == -1).ok_or(
@@ -754,16 +796,19 @@ impl SessionBackend {
             "get_operating_point" => {
                 let id = self.doc(a).map_err(se)?;
                 let r = self.session.results(id).map_err(se)?;
-                let op = r
-                    .op_point()
-                    .ok_or("these results have no operating point (.op, or .tran/.ac without uic)")?;
+                let op = r.op_point().ok_or(
+                    "these results have no operating point (.op, or .tran/.ac without uic)",
+                )?;
                 ToolResult::json(json!({"steps": op}))
             }
             "get_signal_stats" => {
                 let id = self.doc(a).map_err(se)?;
                 let r = self.session.results(id).map_err(se)?;
                 let steps = steps_arg(a)?.unwrap_or_else(|| (0..r.main.runs.len()).collect());
-                let (x0, x1) = (a.get("x_min").and_then(Value::as_f64), a.get("x_max").and_then(Value::as_f64));
+                let (x0, x1) = (
+                    a.get("x_min").and_then(Value::as_f64),
+                    a.get("x_max").and_then(Value::as_f64),
+                );
                 let mut out = Vec::new();
                 for sig in signals_arg(a) {
                     for &k in &steps {
@@ -779,7 +824,10 @@ impl SessionBackend {
                 let id = self.doc(a).map_err(se)?;
                 let r = self.session.results(id).map_err(se)?;
                 let stmts = match a.get("statements") {
-                    Some(Value::Array(v)) => v.iter().filter_map(|x| x.as_str().map(str::to_string)).collect(),
+                    Some(Value::Array(v)) => v
+                        .iter()
+                        .filter_map(|x| x.as_str().map(str::to_string))
+                        .collect(),
                     Some(Value::String(s)) => vec![s.clone()],
                     _ => return Err("'statements' must be an array of .meas statements".into()),
                 };
@@ -804,7 +852,8 @@ impl SessionBackend {
                     req.height = h as u32;
                 }
                 if let Some(c) = str_arg(a, "complex_part") {
-                    req.complex_part = serde_json::from_value(json!(c)).map_err(|e| e.to_string())?;
+                    req.complex_part =
+                        serde_json::from_value(json!(c)).map_err(|e| e.to_string())?;
                 }
                 let png = plot::render_png(&r, &req)?;
                 ToolResult {
@@ -832,7 +881,10 @@ impl SessionBackend {
             }
             "get_symbol" => {
                 let nm = str_arg(a, "name").ok_or("missing 'name'")?;
-                ToolResult::json(serde_json::to_value(self.session.symbol_info(nm).map_err(se)?).unwrap_or_default())
+                ToolResult::json(
+                    serde_json::to_value(self.session.symbol_info(nm).map_err(se)?)
+                        .unwrap_or_default(),
+                )
             }
             "list_reference_docs" => ToolResult::json(json!({
                 "docs": REFERENCE_DOCS.iter().map(|d| json!({"docname": d.name, "summary": d.summary, "uri": format!("{DOC_SCHEME}{}", d.name)})).collect::<Vec<_>>()
@@ -843,7 +895,9 @@ impl SessionBackend {
                 let d = REFERENCE_DOCS
                     .iter()
                     .find(|d| d.name.eq_ignore_ascii_case(nm))
-                    .ok_or_else(|| format!("no reference doc named {nm}; see list_reference_docs"))?;
+                    .ok_or_else(|| {
+                        format!("no reference doc named {nm}; see list_reference_docs")
+                    })?;
                 ToolResult::json(json!({"docname": d.name, "text": d.text}))
             }
             _ => return Err(format!("unknown tool {name}")),
@@ -934,7 +988,8 @@ mod tests {
 
     #[test]
     fn errors_are_tool_errors() {
-        let mut b = SessionBackend::new(Session::new(tspice_session::SessionConfig::builtin_only()));
+        let mut b =
+            SessionBackend::new(Session::new(tspice_session::SessionConfig::builtin_only()));
         let r = b.call_tool("get_design_content", json!({}), &Quiet);
         assert!(r.is_error);
         let r = b.call_tool("open_design", json!({"path": "/no/such/file.asc"}), &Quiet);

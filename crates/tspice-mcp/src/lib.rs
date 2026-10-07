@@ -139,7 +139,6 @@ pub enum ServeError {
     Io(#[from] std::io::Error),
 }
 
-
 const PARSE_ERROR: i64 = -32700;
 const INVALID_REQUEST: i64 = -32600;
 const METHOD_NOT_FOUND: i64 = -32601;

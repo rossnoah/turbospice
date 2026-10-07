@@ -1,6 +1,8 @@
 //! Simulation results and the queries over them: signal lists, decimated
 //! reads, statistics, operating points, ad-hoc `.meas`, CSV and SQLite export.
 
+#![allow(clippy::needless_range_loop)]
+
 use std::path::{Path, PathBuf};
 
 use num_complex::Complex64;
@@ -163,7 +165,7 @@ impl Results {
                 .enumerate()
                 .map(|(i, r)| StepInfo {
                     index: i,
-                    params: r.params.iter().cloned().collect(),
+                    params: r.params.to_vec(),
                     n_points: r.len(),
                 })
                 .collect(),
@@ -186,8 +188,7 @@ impl Results {
     fn step_list(&self, steps: Option<&[usize]>) -> Result<Vec<usize>, String> {
         let n = self.main.runs.len();
         match steps {
-            None => Ok((0..n).collect()),
-            Some(v) if v.is_empty() => Ok((0..n).collect()),
+            None | Some([]) => Ok((0..n).collect()),
             Some(v) => {
                 for &s in v {
                     if s >= n {
@@ -364,7 +365,9 @@ impl Results {
 
     /// Value of a signal at `x` (linear interpolation) in one step.
     pub fn value_at(&self, signal: &str, x: f64, step: usize) -> Result<Complex64, String> {
-        let v = self.var(signal).ok_or_else(|| format!("no signal {signal}"))?;
+        let v = self
+            .var(signal)
+            .ok_or_else(|| format!("no signal {signal}"))?;
         let run = self
             .main
             .runs
@@ -416,7 +419,12 @@ impl Results {
         let mut st = compute_stats(&x, &y);
         st.signal = self.main.variables[v].name.clone();
         st.step = step;
-        st.unit = if complex { "dB" } else { unit_of(self.main.variables[v].kind) }.into();
+        st.unit = if complex {
+            "dB"
+        } else {
+            unit_of(self.main.variables[v].kind)
+        }
+        .into();
         Ok(st)
     }
 
@@ -461,7 +469,8 @@ impl Results {
                     continue;
                 }
                 let lower = t.to_ascii_lowercase();
-                if lower.starts_with(".meas") || lower.starts_with(".option") || t.starts_with('+') {
+                if lower.starts_with(".meas") || lower.starts_with(".option") || t.starts_with('+')
+                {
                     text += t;
                 } else {
                     text += ".meas ";
@@ -584,7 +593,8 @@ impl Results {
         let complex = ds.is_complex();
         let polar = req.complex_format == ComplexFormat::Polar;
         if existed {
-            std::fs::remove_file(db).map_err(|e| format!("could not overwrite '{}': {e}", db.display()))?;
+            std::fs::remove_file(db)
+                .map_err(|e| format!("could not overwrite '{}': {e}", db.display()))?;
         }
         let x_name = self.x_name();
         let q = |s: &str| format!("\"{}\"", s.replace('"', "\"\""));
@@ -642,7 +652,8 @@ impl Results {
                     rusqlite::params![k as i64, ds.variables[i].name, i as i64],
                 )?;
             }
-            let placeholders: Vec<String> = (0..cols.len() + 2).map(|k| format!("?{}", k + 1)).collect();
+            let placeholders: Vec<String> =
+                (0..cols.len() + 2).map(|k| format!("?{}", k + 1)).collect();
             {
                 let mut ins = tx.prepare(&format!(
                     "INSERT INTO samples VALUES ({})",
@@ -663,7 +674,9 @@ impl Results {
                     }
                     let x = run.axis();
                     for p in 0..x.len() {
-                        if req.x_min.is_some_and(|a| x[p] < a) || req.x_max.is_some_and(|b| x[p] > b) {
+                        if req.x_min.is_some_and(|a| x[p] < a)
+                            || req.x_max.is_some_and(|b| x[p] > b)
+                        {
                             continue;
                         }
                         let mut row: Vec<rusqlite::types::Value> =
@@ -694,8 +707,12 @@ impl Results {
             tx.commit()?;
             Ok(n_rows)
         };
-        let n_rows = write()
-            .map_err(|e| format!("failed to write the SQLite database '{}': {e}", db.display()))?;
+        let n_rows = write().map_err(|e| {
+            format!(
+                "failed to write the SQLite database '{}': {e}",
+                db.display()
+            )
+        })?;
         Ok(json!({
             "db_path": db,
             "overwritten": existed,
@@ -716,7 +733,13 @@ impl Results {
 
 /// Indices that keep each signal's min and max per x bucket (plus the ends),
 /// so a decimated trace still shows every peak.
-fn decimate_indices(ds: &Dataset, step: usize, vars: &[usize], pts: &[usize], budget: usize) -> Vec<usize> {
+fn decimate_indices(
+    ds: &Dataset,
+    step: usize,
+    vars: &[usize],
+    pts: &[usize],
+    budget: usize,
+) -> Vec<usize> {
     let run = &ds.runs[step];
     let x = run.axis();
     let nv = vars.len().max(1);
@@ -744,7 +767,9 @@ fn decimate_indices(ds: &Dataset, step: usize, vars: &[usize], pts: &[usize], bu
             f64::INFINITY
         };
         let mut end = start;
-        while end < pts.len() && (x[pts[end]] < hi || span <= 0.0 && end - start < pts.len() / buckets) {
+        while end < pts.len()
+            && (x[pts[end]] < hi || span <= 0.0 && end - start < pts.len() / buckets)
+        {
             end += 1;
         }
         if end > start {
@@ -940,7 +965,9 @@ pub struct ResultsInfo {
     pub has_op: bool,
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[derive(
+    Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
 #[serde(rename_all = "lowercase")]
 pub enum ComplexFormat {
     /// Real and imaginary parts.
@@ -1028,7 +1055,8 @@ mod tests {
                 let w = 2.0 * std::f64::consts::PI * 10e3;
                 let z = 0.3f64;
                 let wd = w * (1.0 - z * z).sqrt();
-                1.0 - (-z * w * t).exp() * ((wd * t).cos() + z / (1.0 - z * z).sqrt() * (wd * t).sin())
+                1.0 - (-z * w * t).exp()
+                    * ((wd * t).cos() + z / (1.0 - z * z).sqrt() * (wd * t).sin())
             })
             .collect();
         Dataset {
@@ -1088,13 +1116,14 @@ mod tests {
             .fold(f64::MIN, f64::max);
         let s = r.stats("V(out)", 0, None, None).unwrap();
         assert!((peak - s.max).abs() < 1e-6);
-        assert!(r
-            .read(&ReadRequest {
+        assert!(
+            r.read(&ReadRequest {
                 signals: vec!["V(out)".into()],
                 max_values: Some(10),
                 ..Default::default()
             })
-            .is_err());
+            .is_err()
+        );
         let w = r
             .read(&ReadRequest {
                 signals: vec!["V(out)".into()],
@@ -1110,7 +1139,10 @@ mod tests {
     #[test]
     fn adhoc_meas_and_csv() {
         let r = Results::from_run(None, step_ds(), None, None, true);
-        let m = r.measure(&["tran vmax MAX V(out)".into(), ".meas tran t50 WHEN V(out)=0.5".into()]);
+        let m = r.measure(&[
+            "tran vmax MAX V(out)".into(),
+            ".meas tran t50 WHEN V(out)=0.5".into(),
+        ]);
         assert!(m.errors.is_empty(), "{:?}", m.errors);
         assert_eq!(m.values.len(), 2);
         assert!(m.values[0].value.unwrap() > 1.3);

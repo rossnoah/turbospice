@@ -7,7 +7,9 @@ use serde::{Deserialize, Serialize};
 use crate::results::Results;
 
 /// Which part of complex (AC) data to plot.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[derive(
+    Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
 #[serde(rename_all = "lowercase")]
 pub enum ComplexPart {
     /// Magnitude in dB (20·log10).
@@ -309,10 +311,7 @@ pub fn render_png(res: &Results, req: &PlotRequest) -> Result<Vec<u8>, String> {
     let mut traces = Vec::new();
     let mut missing = Vec::new();
     for s in &req.signals {
-        let Some(vi) = ds
-            .var_index(s)
-            .or_else(|| ds.var_index(&format!("V({s})")))
-        else {
+        let Some(vi) = ds.var_index(s).or_else(|| ds.var_index(&format!("V({s})"))) else {
             missing.push(s.clone());
             continue;
         };
@@ -364,9 +363,13 @@ pub fn render_png(res: &Results, req: &PlotRequest) -> Result<Vec<u8>, String> {
     }
     let fin = |v: &f64| v.is_finite();
     let xs = traces.iter().flat_map(|t| t.x.iter().copied()).filter(fin);
-    let (mut x0, mut x1) = xs.fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| (a.min(v), b.max(v)));
+    let (mut x0, mut x1) = xs.fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| {
+        (a.min(v), b.max(v))
+    });
     let ys = traces.iter().flat_map(|t| t.y.iter().copied()).filter(fin);
-    let (mut y0, mut y1) = ys.fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| (a.min(v), b.max(v)));
+    let (mut y0, mut y1) = ys.fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| {
+        (a.min(v), b.max(v))
+    });
     if !x0.is_finite() || !y0.is_finite() {
         return Err("no finite data points in range".into());
     }
@@ -413,7 +416,11 @@ pub fn render_png(res: &Results, req: &PlotRequest) -> Result<Vec<u8>, String> {
     if bottom - top < 40 || right - left < 60 {
         return Err("plot area too small; increase width/height".into());
     }
-    let (lx0, lx1) = if log_x { (x0.log10(), x1.log10()) } else { (x0, x1) };
+    let (lx0, lx1) = if log_x {
+        (x0.log10(), x1.log10())
+    } else {
+        (x0, x1)
+    };
     let px = |x: f64| -> f64 {
         let v = if log_x { x.max(1e-300).log10() } else { x };
         left as f64 + (v - lx0) / (lx1 - lx0) * (right - left) as f64
@@ -435,11 +442,7 @@ pub fn render_png(res: &Results, req: &PlotRequest) -> Result<Vec<u8>, String> {
             }
             d *= 10.0;
         }
-        if v.len() < 2 {
-            ticks(x0, x1, 5)
-        } else {
-            v
-        }
+        if v.len() < 2 { ticks(x0, x1, 5) } else { v }
     } else {
         ticks(x0, x1, ((right - left) / 110).max(2) as usize)
     };

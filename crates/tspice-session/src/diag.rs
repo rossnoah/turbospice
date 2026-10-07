@@ -4,7 +4,17 @@ use serde::{Deserialize, Serialize};
 use tspice_netlist::SourceMap;
 
 #[derive(
-    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, schemars::JsonSchema,
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    schemars::JsonSchema,
 )]
 #[serde(rename_all = "lowercase")]
 pub enum Severity {
@@ -154,7 +164,9 @@ fn code_name(c: tspice_netlist::DiagCode) -> String {
 
 /// Convert many netlist diagnostics.
 pub fn from_netlist_all(ds: &[tspice_netlist::Diagnostic], sources: &SourceMap) -> Vec<Diagnostic> {
-    ds.iter().map(|d| Diagnostic::from_netlist(d, sources)).collect()
+    ds.iter()
+        .map(|d| Diagnostic::from_netlist(d, sources))
+        .collect()
 }
 
 pub fn has_errors(ds: &[Diagnostic]) -> bool {
@@ -174,10 +186,16 @@ mod tests {
             Err(e) => (e.diagnostics, e.sources),
         };
         let all = from_netlist_all(&diags, &sources);
-        let d = all.iter().find(|d| d.line.is_some()).expect("located diagnostic");
+        let d = all
+            .iter()
+            .find(|d| d.line.is_some())
+            .expect("located diagnostic");
         assert_eq!(d.file.as_deref(), Some("x.cir"));
         assert!(d.line.unwrap() >= 2);
         assert!(!d.render().is_empty());
-        assert_eq!(code_name(tspice_netlist::DiagCode::UndefinedModel), "undefined-model");
+        assert_eq!(
+            code_name(tspice_netlist::DiagCode::UndefinedModel),
+            "undefined-model"
+        );
     }
 }

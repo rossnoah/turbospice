@@ -55,8 +55,20 @@ fn run_every_conformance_circuit() {
     let mut n = 0;
     let mut ok = 0;
     for dir in [
-        "analysis", "behavioral", "controlled", "devices", "ic", "meas", "opamp", "param", "sim",
-        "sources", "step", "subckt", "switches", "temp",
+        "analysis",
+        "behavioral",
+        "controlled",
+        "devices",
+        "ic",
+        "meas",
+        "opamp",
+        "param",
+        "sim",
+        "sources",
+        "step",
+        "subckt",
+        "switches",
+        "temp",
     ] {
         for cir in circuits(dir) {
             n += 1;
@@ -120,7 +132,12 @@ fn commands_and_exit_codes() {
 
     // run (binary), outputs next to the input
     let o = tspice(&["run", c]);
-    assert_eq!(o.status.code(), Some(0), "{}", String::from_utf8_lossy(&o.stderr));
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&o.stderr)
+    );
     let stdout = String::from_utf8_lossy(&o.stdout);
     assert!(stdout.contains("4 steps"), "{stdout}");
     assert!(stdout.contains("Measurement: vmax"), "{stdout}");
@@ -137,22 +154,46 @@ fn commands_and_exit_codes() {
     assert_eq!(info["steps"][1]["params"][0][1], 2200.0);
 
     // query: value, stats, csv, data
-    let at = json_of(&tspice(&["--json", "query", r, "V(out)", "--at", "50u", "--step", "0"]));
+    let at = json_of(&tspice(&[
+        "--json", "query", r, "V(out)", "--at", "50u", "--step", "0",
+    ]));
     let v = at["values"][0]["value"].as_f64().unwrap();
     assert!(v > 0.9 && v < 1.0, "{v}");
-    let st = json_of(&tspice(&["--json", "query", r, "out", "--stats", "--step", "3"]));
+    let st = json_of(&tspice(&[
+        "--json", "query", r, "out", "--stats", "--step", "3",
+    ]));
     assert!(st["stats"][0]["max"].as_f64().unwrap() > 0.5);
     let csv = tspice(&["query", r, "V(out)", "--csv", "--step", "0"]);
     assert!(String::from_utf8_lossy(&csv.stdout).starts_with("time,V(out)\n"));
-    let data = json_of(&tspice(&["--json", "query", r, "V(out)", "--max-points", "50", "--step", "2"]));
+    let data = json_of(&tspice(&[
+        "--json",
+        "query",
+        r,
+        "V(out)",
+        "--max-points",
+        "50",
+        "--step",
+        "2",
+    ]));
     assert!(data["steps"][0]["n_points"].as_u64().unwrap() <= 50);
-    assert_eq!(tspice(&["query", r, "V(nope)", "--stats"]).status.code(), Some(1));
+    assert_eq!(
+        tspice(&["query", r, "V(nope)", "--stats"]).status.code(),
+        Some(1)
+    );
 
     // meas on existing results; a FAIL'ed measurement exits 1
-    let m = json_of(&tspice(&["--json", "meas", r, "-e", "tran vmin MIN V(out) FROM 50u TO 100u"]));
+    let m = json_of(&tspice(&[
+        "--json",
+        "meas",
+        r,
+        "-e",
+        "tran vmin MIN V(out) FROM 50u TO 100u",
+    ]));
     assert_eq!(m["values"].as_array().unwrap().len(), 4);
     assert_eq!(
-        tspice(&["meas", r, "-e", "tran nope FIND V(out) AT 1"]).status.code(),
+        tspice(&["meas", r, "-e", "tran nope FIND V(out) AT 1"])
+            .status
+            .code(),
         Some(1)
     );
     let script = d.join("m.meas");
@@ -169,7 +210,12 @@ fn commands_and_exit_codes() {
             args.push("--ascii");
         }
         let o = tspice(&args);
-        assert_eq!(o.status.code(), Some(0), "{out}: {}", String::from_utf8_lossy(&o.stderr));
+        assert_eq!(
+            o.status.code(),
+            Some(0),
+            "{out}: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
         assert!(p.exists());
     }
     let ascii = tspice_wave::raw::read_raw_file(d.join("a.raw")).unwrap();
@@ -211,7 +257,13 @@ fn commands_and_exit_codes() {
         "* slow\nV1 in 0 SINE(0 1 1k)\nR1 in out 1k\nC1 out 0 1u\n.tran 0 10 0 1u\n.end\n",
     )
     .unwrap();
-    let o = tspice(&["run", "--timeout", "0.2", "--no-store", slow.to_str().unwrap()]);
+    let o = tspice(&[
+        "run",
+        "--timeout",
+        "0.2",
+        "--no-store",
+        slow.to_str().unwrap(),
+    ]);
     assert_eq!(o.status.code(), Some(5));
 
     let _ = std::fs::remove_dir_all(&d);
@@ -221,7 +273,14 @@ fn commands_and_exit_codes() {
 fn schematic_commands() {
     let d = tmp("asc");
     let lib = repo().join("conformance/circuits/schematic");
-    for f in ["ts_rc_lowpass.asc", "ts_hier_top.asc", "ts_hamp.asc", "ts_hamp.asy", "ts_hfilt.asc", "ts_hfilt.asy"] {
+    for f in [
+        "ts_rc_lowpass.asc",
+        "ts_hier_top.asc",
+        "ts_hamp.asc",
+        "ts_hamp.asy",
+        "ts_hfilt.asc",
+        "ts_hfilt.asy",
+    ] {
         std::fs::copy(lib.join(f), d.join(f)).unwrap();
     }
     let asc = d.join("ts_rc_lowpass.asc");
@@ -230,27 +289,67 @@ fn schematic_commands() {
     let o = tspice(&["netlist", a]);
     assert_eq!(o.status.code(), Some(0));
     let ours = String::from_utf8_lossy(&o.stdout).to_string();
-    let golden = std::fs::read_to_string(repo().join("conformance/golden/netlist/ts_rc_lowpass.net")).unwrap();
-    let body = |t: &str| t.lines().skip(2).map(|l| l.trim_end().to_string()).collect::<Vec<_>>();
+    let golden =
+        std::fs::read_to_string(repo().join("conformance/golden/netlist/ts_rc_lowpass.net"))
+            .unwrap();
+    let body = |t: &str| {
+        t.lines()
+            .skip(2)
+            .map(|l| l.trim_end().to_string())
+            .collect::<Vec<_>>()
+    };
     assert_eq!(body(&ours), body(&golden));
-    let v = json_of(&tspice(&["--json", "netlist", d.join("ts_hier_top.asc").to_str().unwrap()]));
+    let v = json_of(&tspice(&[
+        "--json",
+        "netlist",
+        d.join("ts_hier_top.asc").to_str().unwrap(),
+    ]));
     assert!(v["text"].as_str().unwrap().contains(".subckt"));
 
     // fmt: canonical files are unchanged
     let o = tspice(&["fmt", "--check", a]);
     assert_eq!(o.status.code(), Some(0));
-    std::fs::write(d.join("messy.asc"), "Version 4\nSHEET 1 880 680\nTEXT 0 0 Left 2 !.op\nWIRE 0 0 16 0\n").unwrap();
+    std::fs::write(
+        d.join("messy.asc"),
+        "Version 4\nSHEET 1 880 680\nTEXT 0 0 Left 2 !.op\nWIRE 0 0 16 0\n",
+    )
+    .unwrap();
     let m = d.join("messy.asc");
-    assert_eq!(tspice(&["fmt", "--check", m.to_str().unwrap()]).status.code(), Some(1));
-    assert_eq!(tspice(&["fmt", "-w", m.to_str().unwrap()]).status.code(), Some(0));
-    assert_eq!(tspice(&["fmt", "--check", m.to_str().unwrap()]).status.code(), Some(0));
-    assert!(std::fs::read_to_string(&m).unwrap().find("WIRE") < std::fs::read_to_string(&m).unwrap().find("TEXT"));
+    assert_eq!(
+        tspice(&["fmt", "--check", m.to_str().unwrap()])
+            .status
+            .code(),
+        Some(1)
+    );
+    assert_eq!(
+        tspice(&["fmt", "-w", m.to_str().unwrap()]).status.code(),
+        Some(0)
+    );
+    assert_eq!(
+        tspice(&["fmt", "--check", m.to_str().unwrap()])
+            .status
+            .code(),
+        Some(0)
+    );
+    assert!(
+        std::fs::read_to_string(&m).unwrap().find("WIRE")
+            < std::fs::read_to_string(&m).unwrap().find("TEXT")
+    );
 
     // lib
     let v = json_of(&tspice(&["--json", "lib", "search", "res"]));
-    assert!(v["symbols"].as_array().unwrap().iter().any(|s| s["name"] == "res"));
+    assert!(
+        v["symbols"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["name"] == "res")
+    );
     let v = json_of(&tspice(&["--json", "lib", "show", "nmos"]));
     assert_eq!(v["pins"].as_array().unwrap().len(), 3);
-    assert_eq!(tspice(&["lib", "show", "no_such_symbol"]).status.code(), Some(4));
+    assert_eq!(
+        tspice(&["lib", "show", "no_such_symbol"]).status.code(),
+        Some(4)
+    );
     let _ = std::fs::remove_dir_all(&d);
 }

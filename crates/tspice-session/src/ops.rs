@@ -149,7 +149,10 @@ impl Operation {
 
     /// Whether this works on raw text rather than schematic structure.
     pub fn is_text_op(&self) -> bool {
-        matches!(self, Operation::ReplaceText { .. } | Operation::SetText { .. })
+        matches!(
+            self,
+            Operation::ReplaceText { .. } | Operation::SetText { .. }
+        )
     }
 }
 
@@ -210,9 +213,9 @@ pub fn apply_text(text: &str, op: &Operation) -> Result<(String, OpEffect), OpEr
 
 fn find_target(sch: &Schematic, t: &Target) -> Result<usize, OpError> {
     let found = match t {
-        Target::Instance { name } => sch.items.iter().position(|i| {
-            matches!(i, AscItem::Symbol(s) if s.inst_name().eq_ignore_ascii_case(name))
-        }),
+        Target::Instance { name } => sch.items.iter().position(
+            |i| matches!(i, AscItem::Symbol(s) if s.inst_name().eq_ignore_ascii_case(name)),
+        ),
         Target::Wire { a, b } => {
             let (a, b) = (Point::from(*a), Point::from(*b));
             sch.items.iter().position(|i| {
@@ -232,9 +235,10 @@ fn find_target(sch: &Schematic, t: &Target) -> Result<usize, OpError> {
             .filter(|(_, i)| matches!(i, AscItem::Text(_)))
             .nth(*index)
             .map(|(k, _)| k),
-        Target::TextMatching { contains } => sch.items.iter().position(|i| {
-            matches!(i, AscItem::Text(t) if t.text.contains(contains.as_str()))
-        }),
+        Target::TextMatching { contains } => sch
+            .items
+            .iter()
+            .position(|i| matches!(i, AscItem::Text(t) if t.text.contains(contains.as_str()))),
         Target::Item { index } => (*index < sch.items.len()).then_some(*index),
     };
     found.ok_or_else(|| OpError::NotFound(format!("no such item: {t:?}")))
@@ -245,10 +249,11 @@ pub fn next_inst_name(sch: &Schematic, prefix: &str) -> String {
     let mut used = std::collections::HashSet::new();
     for s in sch.symbols() {
         let n = s.inst_name();
-        if n.len() > prefix.len() && n[..prefix.len()].eq_ignore_ascii_case(prefix) {
-            if let Ok(k) = n[prefix.len()..].parse::<u32>() {
-                used.insert(k);
-            }
+        if n.len() > prefix.len()
+            && n[..prefix.len()].eq_ignore_ascii_case(prefix)
+            && let Ok(k) = n[prefix.len()..].parse::<u32>()
+        {
+            used.insert(k);
         }
     }
     let mut k = 1;
@@ -289,8 +294,9 @@ pub fn apply_schematic(
         } => {
             let o = match orientation.as_deref() {
                 None | Some("") => Orientation::R0,
-                Some(s) => Orientation::parse(s)
-                    .ok_or_else(|| OpError::Invalid(format!("bad orientation {s:?} (R0..R270, M0..M270)")))?,
+                Some(s) => Orientation::parse(s).ok_or_else(|| {
+                    OpError::Invalid(format!("bad orientation {s:?} (R0..R270, M0..M270)"))
+                })?,
             };
             let resolved = library.resolve(symbol, dir);
             let Some(resolved) = resolved else {
@@ -305,8 +311,13 @@ pub fn apply_schematic(
                 .map(|(_, v)| v.clone());
             let name = match given {
                 Some(n) => {
-                    if sch.symbols().any(|s| s.inst_name().eq_ignore_ascii_case(&n)) {
-                        return Err(OpError::Invalid(format!("instance name {n} is already used")));
+                    if sch
+                        .symbols()
+                        .any(|s| s.inst_name().eq_ignore_ascii_case(&n))
+                    {
+                        return Err(OpError::Invalid(format!(
+                            "instance name {n} is already used"
+                        )));
                     }
                     n
                 }
@@ -396,10 +407,11 @@ pub fn apply_schematic(
         } => {
             let i = find_target(sch, target)?;
             let mut pins: Vec<Point> = Vec::new();
-            if *drag_wires && let AscItem::Symbol(s) = &sch.items[i] {
-                if let Some(r) = library.resolve(&s.name, dir) {
-                    pins = tspice_schematic::connectivity::pin_points(s, &r.symbol);
-                }
+            if *drag_wires
+                && let AscItem::Symbol(s) = &sch.items[i]
+                && let Some(r) = library.resolve(&s.name, dir)
+            {
+                pins = tspice_schematic::connectivity::pin_points(s, &r.symbol);
             }
             match &mut sch.items[i] {
                 AscItem::Symbol(s) => shift(&mut s.pos, *dx, *dy),
@@ -441,7 +453,9 @@ pub fn apply_schematic(
         Operation::Rotate { target } | Operation::Mirror { target } => {
             let i = find_target(sch, target)?;
             let AscItem::Symbol(s) = &mut sch.items[i] else {
-                return Err(OpError::Invalid("only symbols can be rotated or mirrored".into()));
+                return Err(OpError::Invalid(
+                    "only symbols can be rotated or mirrored".into(),
+                ));
             };
             s.orientation = if matches!(op, Operation::Rotate { .. }) {
                 s.orientation.rotated_cw()
@@ -519,7 +533,13 @@ mod tests {
         // L-shaped wire became two segments
         assert_eq!(sch.wires().count(), 2);
         let r = Target::Instance { name: "r1".into() };
-        apply_schematic(&mut sch, &Operation::Rotate { target: r.clone() }, &lib, None).unwrap();
+        apply_schematic(
+            &mut sch,
+            &Operation::Rotate { target: r.clone() },
+            &lib,
+            None,
+        )
+        .unwrap();
         assert_eq!(sch.symbols().nth(1).unwrap().orientation, Orientation::R180);
         apply_schematic(
             &mut sch,
@@ -549,18 +569,20 @@ mod tests {
         assert!(text.contains("SYMATTR Value 2k"));
         apply_schematic(&mut sch, &Operation::Delete { target: r }, &lib, None).unwrap();
         assert_eq!(sch.symbols().count(), 1);
-        assert!(apply_schematic(
-            &mut sch,
-            &Operation::PlaceSymbol {
-                symbol: "no_such_symbol".into(),
-                at: Pt { x: 0, y: 0 },
-                orientation: None,
-                attrs: Default::default()
-            },
-            &lib,
-            None
-        )
-        .is_err());
+        assert!(
+            apply_schematic(
+                &mut sch,
+                &Operation::PlaceSymbol {
+                    symbol: "no_such_symbol".into(),
+                    at: Pt { x: 0, y: 0 },
+                    orientation: None,
+                    attrs: Default::default()
+                },
+                &lib,
+                None
+            )
+            .is_err()
+        );
     }
 
     #[test]
@@ -575,15 +597,17 @@ mod tests {
         )
         .unwrap();
         assert_eq!(t, "c b a");
-        assert!(apply_text(
-            "x",
-            &Operation::ReplaceText {
-                find: "zz".into(),
-                replace: "".into(),
-                count: None
-            }
-        )
-        .is_err());
+        assert!(
+            apply_text(
+                "x",
+                &Operation::ReplaceText {
+                    find: "zz".into(),
+                    replace: "".into(),
+                    count: None
+                }
+            )
+            .is_err()
+        );
     }
 
     #[test]

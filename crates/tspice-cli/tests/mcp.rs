@@ -63,7 +63,10 @@ impl Mcp {
     /// Call a tool; returns (structured result, isError, full result).
     fn tool(&mut self, name: &str, args: Value) -> (Value, bool, Value) {
         let r = self.request("tools/call", json!({"name": name, "arguments": args}));
-        let result = r.get("result").cloned().unwrap_or_else(|| panic!("{name}: {r}"));
+        let result = r
+            .get("result")
+            .cloned()
+            .unwrap_or_else(|| panic!("{name}: {r}"));
         let is_error = result["isError"].as_bool().unwrap_or(false);
         let structured = result
             .get("structuredContent")
@@ -99,7 +102,10 @@ fn tmp(name: &str) -> PathBuf {
 }
 
 fn repo() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap()
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .unwrap()
 }
 
 fn b64decode(s: &str) -> Vec<u8> {
@@ -137,7 +143,12 @@ fn scripted_session() {
         json!({"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}}),
     );
     assert_eq!(init["result"]["serverInfo"]["name"], "tspice");
-    assert!(init["result"]["instructions"].as_str().unwrap().contains("run_simulation"));
+    assert!(
+        init["result"]["instructions"]
+            .as_str()
+            .unwrap()
+            .contains("run_simulation")
+    );
     m.send(&json!({"jsonrpc": "2.0", "method": "notifications/initialized"}));
 
     // tools/list covers LTspice's surface and our extras
@@ -149,11 +160,28 @@ fn scripted_session() {
         .map(|t| t["name"].as_str().unwrap().to_string())
         .collect();
     for t in [
-        "list_designs", "open_design", "get_active_design", "get_design_content", "set_design_content",
-        "get_netlist", "run_simulation", "get_simulation_status", "get_log", "get_raw_info",
-        "read_waveforms", "export_waveforms_sqlite", "list_reference_docs", "get_reference_doc",
-        "edit_schematic", "get_connectivity", "get_operating_point", "get_signal_stats",
-        "evaluate_meas", "plot_waveforms", "undo", "redo",
+        "list_designs",
+        "open_design",
+        "get_active_design",
+        "get_design_content",
+        "set_design_content",
+        "get_netlist",
+        "run_simulation",
+        "get_simulation_status",
+        "get_log",
+        "get_raw_info",
+        "read_waveforms",
+        "export_waveforms_sqlite",
+        "list_reference_docs",
+        "get_reference_doc",
+        "edit_schematic",
+        "get_connectivity",
+        "get_operating_point",
+        "get_signal_stats",
+        "evaluate_meas",
+        "plot_waveforms",
+        "undo",
+        "redo",
     ] {
         assert!(names.iter().any(|n| n == t), "missing tool {t}");
     }
@@ -162,7 +190,10 @@ fn scripted_session() {
     let o = m.ok("open_design", json!({"path": c}));
     assert_eq!(o["type"], "netlist");
     assert_eq!(o["already_open"], false);
-    assert_eq!(m.ok("open_design", json!({"path": c}))["already_open"], true);
+    assert_eq!(
+        m.ok("open_design", json!({"path": c}))["already_open"],
+        true
+    );
     let active = m.ok("get_active_design", json!({}));
     assert!(active["path"].as_str().unwrap().ends_with("tran_all.cir"));
     let run = m.ok("run_simulation", json!({}));
@@ -184,7 +215,13 @@ fn scripted_session() {
     // results
     let info = m.ok("get_raw_info", json!({}));
     assert_eq!(info["x_name"], "time");
-    assert!(info["signals"].as_array().unwrap().iter().any(|s| s["name"] == "V(out)"));
+    assert!(
+        info["signals"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["name"] == "V(out)")
+    );
     let w = m.ok(
         "read_waveforms",
         json!({"signals": ["V(out)", "V(in)", "V(bogus)"], "max_points": 200}),
@@ -194,12 +231,21 @@ fn scripted_session() {
     assert_eq!(w["data"]["V(out)"].as_array().unwrap().len() as u64, n);
     assert_eq!(w["data"]["x"].as_array().unwrap().len() as u64, n);
     assert_eq!(w["unknown_signals"][0], "V(bogus)");
-    let (e, is_err, _) = m.tool("read_waveforms", json!({"signals": ["V(out)"], "max_values": 10}));
+    let (e, is_err, _) = m.tool(
+        "read_waveforms",
+        json!({"signals": ["V(out)"], "max_values": 10}),
+    );
     assert!(is_err);
     assert!(e["error"].as_str().unwrap().contains("max_values"));
-    let win = m.ok("read_waveforms", json!({"signals": ["V(out)"], "x_min": 1e-3, "x_max": 2e-3}));
+    let win = m.ok(
+        "read_waveforms",
+        json!({"signals": ["V(out)"], "x_min": 1e-3, "x_max": 2e-3}),
+    );
     let xs = win["data"]["x"].as_array().unwrap();
-    assert!(xs.iter().all(|x| (1e-3..=2e-3).contains(&x.as_f64().unwrap())));
+    assert!(
+        xs.iter()
+            .all(|x| (1e-3..=2e-3).contains(&x.as_f64().unwrap()))
+    );
 
     let stats = m.ok("get_signal_stats", json!({"signals": ["V(out)"]}));
     assert!((stats["stats"][0]["max"].as_f64().unwrap() - 0.9933).abs() < 1e-3);
@@ -227,7 +273,10 @@ fn scripted_session() {
     assert!(is_err);
 
     // plot
-    let (_, is_err, full) = m.tool("plot_waveforms", json!({"signals": ["V(out)", "V(in)"], "title": "tran"}));
+    let (_, is_err, full) = m.tool(
+        "plot_waveforms",
+        json!({"signals": ["V(out)", "V(in)"], "title": "tran"}),
+    );
     assert!(!is_err);
     let img = &full["content"][0];
     assert_eq!(img["type"], "image");
@@ -237,12 +286,21 @@ fn scripted_session() {
 
     // netlist editing through set_design_content, connectivity
     let content = m.ok("get_design_content", json!({}));
-    let text = content["text"].as_str().unwrap().replace("C1 out 0 100n", "C1 out 0 200n");
+    let text = content["text"]
+        .as_str()
+        .unwrap()
+        .replace("C1 out 0 100n", "C1 out 0 200n");
     assert!(text.contains("200n"));
     let set = m.ok("set_design_content", json!({"text": text}));
     assert_eq!(set["status"], "ok");
     let nets = m.ok("get_connectivity", json!({}));
-    assert!(nets["nets"].as_array().unwrap().iter().any(|n| n["name"] == "out"));
+    assert!(
+        nets["nets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|n| n["name"] == "out")
+    );
 
     // a slower run with a progress token: progress notifications arrive
     let slow = dir.join("slow.cir");
@@ -264,7 +322,11 @@ fn scripted_session() {
         .filter(|n| n["method"] == "notifications/progress")
         .collect();
     assert!(!progress.is_empty(), "no progress notifications");
-    assert!(progress.iter().all(|p| p["params"]["progressToken"] == "tok-1"));
+    assert!(
+        progress
+            .iter()
+            .all(|p| p["params"]["progressToken"] == "tok-1")
+    );
 
     // background job + status + cancel
     let j = m.ok("run_simulation", json!({"wait": false}));
@@ -300,7 +362,10 @@ fn scripted_session() {
         .count();
     assert_eq!(errors, 0, "{edit}");
     let nl = m.ok("get_netlist", json!({}));
-    assert!(nl["text"].as_str().unwrap().contains("C1 out 0 100n"), "{nl}");
+    assert!(
+        nl["text"].as_str().unwrap().contains("C1 out 0 100n"),
+        "{nl}"
+    );
     let run = m.ok("run_simulation", json!({}));
     assert_eq!(run["result"], true);
     let st = m.ok("get_signal_stats", json!({"signals": ["out"]}));
@@ -319,11 +384,25 @@ fn scripted_session() {
         json!({"operations": [{"op": "set_attribute", "target": {"kind": "instance", "name": "R1"}, "key": "Value", "value": "10k"}]}),
     );
     assert_eq!(ed["applied"], 1);
-    assert!(m.ok("get_netlist", json!({}))["text"].as_str().unwrap().contains("10k"));
+    assert!(
+        m.ok("get_netlist", json!({}))["text"]
+            .as_str()
+            .unwrap()
+            .contains("10k")
+    );
     m.ok("undo", json!({}));
-    assert!(!m.ok("get_netlist", json!({}))["text"].as_str().unwrap().contains("10k"));
+    assert!(
+        !m.ok("get_netlist", json!({}))["text"]
+            .as_str()
+            .unwrap()
+            .contains("10k")
+    );
     m.ok("redo", json!({}));
-    assert!(std::fs::read_to_string(&asc).unwrap().contains("SYMATTR Value 10k"));
+    assert!(
+        std::fs::read_to_string(&asc)
+            .unwrap()
+            .contains("SYMATTR Value 10k")
+    );
     let (bad, is_err, _) = m.tool(
         "edit_schematic",
         json!({"operations": [{"op": "delete", "target": {"kind": "instance", "name": "R99"}}]}),
@@ -345,9 +424,18 @@ fn scripted_session() {
     let docs = m.ok("list_reference_docs", json!({}));
     assert!(docs["docs"].as_array().unwrap().len() >= 5);
     let res = m.request("resources/list", json!({}));
-    let uri = res["result"]["resources"][0]["uri"].as_str().unwrap().to_string();
+    let uri = res["result"]["resources"][0]["uri"]
+        .as_str()
+        .unwrap()
+        .to_string();
     let read = m.request("resources/read", json!({"uri": uri}));
-    assert!(read["result"]["contents"][0]["text"].as_str().unwrap().len() > 100);
+    assert!(
+        read["result"]["contents"][0]["text"]
+            .as_str()
+            .unwrap()
+            .len()
+            > 100
+    );
 
     // unknown tool is a protocol error
     let r = m.request("tools/call", json!({"name": "nope", "arguments": {}}));

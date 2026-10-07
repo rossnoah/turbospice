@@ -332,10 +332,7 @@ impl Session {
         })?;
         let (content, results) = match kind {
             FileKind::Schematic => (Content::Schematic(Schematic::read(&path)?), None),
-            FileKind::Netlist => (
-                Content::Netlist(pipeline::read_netlist_text(&path)?),
-                None,
-            ),
+            FileKind::Netlist => (Content::Netlist(pipeline::read_netlist_text(&path)?), None),
             FileKind::Results => (Content::Results, Some(Arc::new(Results::open(&path)?))),
             FileKind::Symbol => {
                 return Err(SessionError::Invalid(
@@ -350,7 +347,10 @@ impl Session {
     pub fn create(&mut self, path: impl AsRef<Path>, text: &str) -> Result<DocId, SessionError> {
         let path = std::path::absolute(path.as_ref()).unwrap_or_else(|_| path.as_ref().into());
         if self.find(&path).is_some() {
-            return Err(SessionError::Invalid(format!("{} is already open", path.display())));
+            return Err(SessionError::Invalid(format!(
+                "{} is already open",
+                path.display()
+            )));
         }
         let kind = FileKind::of(&path)
             .filter(|k| matches!(k, FileKind::Schematic | FileKind::Netlist))
@@ -393,7 +393,11 @@ impl Session {
             },
         );
         self.active = Some(id);
-        self.emit(Event::DocumentOpened { doc: id, path, kind });
+        self.emit(Event::DocumentOpened {
+            doc: id,
+            path,
+            kind,
+        });
         id
     }
 
@@ -474,7 +478,10 @@ impl Session {
     }
 
     pub fn documents(&self) -> Vec<DocInfo> {
-        self.docs.keys().filter_map(|&id| self.info(id).ok()).collect()
+        self.docs
+            .keys()
+            .filter_map(|&id| self.info(id).ok())
+            .collect()
     }
 
     /// Text of a schematic or netlist document.
@@ -487,12 +494,16 @@ impl Session {
     /// Save a document (optionally under a new path).
     pub fn save(&mut self, id: DocId, path: Option<&Path>) -> Result<PathBuf, SessionError> {
         let d = self.doc_mut(id)?;
-        let target = path.map(Path::to_path_buf).unwrap_or_else(|| d.path.clone());
+        let target = path
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| d.path.clone());
         match &d.content {
             Content::Schematic(s) => s.write(&target)?,
             Content::Netlist(t) => std::fs::write(&target, t)?,
             Content::Results => {
-                return Err(SessionError::Invalid("results documents cannot be saved".into()));
+                return Err(SessionError::Invalid(
+                    "results documents cannot be saved".into(),
+                ));
             }
         }
         d.path = canon(&target);
@@ -521,19 +532,30 @@ impl Session {
                 e
             }
             Content::Results => {
-                return Err(SessionError::Invalid("results documents cannot be edited".into()));
+                return Err(SessionError::Invalid(
+                    "results documents cannot be edited".into(),
+                ));
             }
         };
         d.undo.push((before, effect.description.clone()));
         d.redo.clear();
         d.dirty = true;
-        self.log_op(id, Some(op.clone()), effect.description.clone(), Some(effect.clone()));
+        self.log_op(
+            id,
+            Some(op.clone()),
+            effect.description.clone(),
+            Some(effect.clone()),
+        );
         Ok(effect)
     }
 
     /// Apply several operations; stops at the first error (earlier ones stay
     /// applied and are individually undoable).
-    pub fn apply_all(&mut self, id: DocId, ops: &[Operation]) -> Result<Vec<OpEffect>, SessionError> {
+    pub fn apply_all(
+        &mut self,
+        id: DocId,
+        ops: &[Operation],
+    ) -> Result<Vec<OpEffect>, SessionError> {
         ops.iter().map(|op| self.apply(id, op)).collect()
     }
 
@@ -547,7 +569,13 @@ impl Session {
         )
     }
 
-    fn log_op(&mut self, doc: DocId, op: Option<Operation>, description: String, effect: Option<OpEffect>) {
+    fn log_op(
+        &mut self,
+        doc: DocId,
+        op: Option<Operation>,
+        description: String,
+        effect: Option<OpEffect>,
+    ) {
         let seq = self.oplog.len() as u64 + 1;
         self.oplog.push(OpLogEntry {
             seq,
@@ -602,9 +630,13 @@ impl Session {
     pub fn netlist(&self, id: DocId) -> Result<(String, Vec<Diagnostic>), SessionError> {
         let d = self.doc(id)?;
         match &d.content {
-            Content::Schematic(s) => Ok(pipeline::netlist_from_schematic(s, &d.path, &self.library)),
+            Content::Schematic(s) => {
+                Ok(pipeline::netlist_from_schematic(s, &d.path, &self.library))
+            }
             Content::Netlist(t) => Ok((t.clone(), Vec::new())),
-            Content::Results => Err(SessionError::Invalid("results documents have no netlist".into())),
+            Content::Results => Err(SessionError::Invalid(
+                "results documents have no netlist".into(),
+            )),
         }
     }
 
@@ -612,7 +644,12 @@ impl Session {
     pub fn check(&self, id: DocId) -> Result<Vec<Diagnostic>, SessionError> {
         let d = self.doc(id)?;
         let text = self.text(id)?;
-        Ok(pipeline::check(&d.path, Some(&text), &self.config, &self.library)?)
+        Ok(pipeline::check(
+            &d.path,
+            Some(&text),
+            &self.config,
+            &self.library,
+        )?)
     }
 
     /// Items of a schematic, with indices usable as [`Target::Item`].
@@ -630,7 +667,9 @@ impl Session {
                         "wire",
                         format!("({}, {})-({}, {})", w.a.x, w.a.y, w.b.x, w.b.y),
                     ),
-                    AscItem::Flag(f) => ("flag", format!("{} at ({}, {})", f.name, f.pos.x, f.pos.y)),
+                    AscItem::Flag(f) => {
+                        ("flag", format!("{} at ({}, {})", f.name, f.pos.x, f.pos.y))
+                    }
                     AscItem::DataFlag(f) => ("dataflag", f.expr.clone()),
                     AscItem::BusTap(_) => ("bustap", String::new()),
                     AscItem::Symbol(sy) => {
@@ -674,12 +713,18 @@ impl Session {
         match &d.content {
             Content::Schematic(s) => Ok(schematic_nets(s, &d.path, &self.library)),
             Content::Netlist(t) => netlist_nets(t, &d.path, &self.config),
-            Content::Results => Err(SessionError::Invalid("results documents have no circuit".into())),
+            Content::Results => Err(SessionError::Invalid(
+                "results documents have no circuit".into(),
+            )),
         }
     }
 
     /// Search the symbol library.
-    pub fn search_symbols(&self, query: &str, limit: usize) -> Vec<tspice_schematic::library::SymbolEntry> {
+    pub fn search_symbols(
+        &self,
+        query: &str,
+        limit: usize,
+    ) -> Vec<tspice_schematic::library::SymbolEntry> {
         self.library.search(query, limit)
     }
 
@@ -699,7 +744,9 @@ impl Session {
                 .items
                 .iter()
                 .filter_map(|i| match i {
-                    tspice_schematic::asy::AsyItem::Attr(a) => Some((a.key.clone(), a.value.clone())),
+                    tspice_schematic::asy::AsyItem::Attr(a) => {
+                        Some((a.key.clone(), a.value.clone()))
+                    }
                     _ => None,
                 })
                 .collect(),
@@ -735,8 +782,12 @@ impl Session {
         let p = pipeline::output_base(&d.path, None);
         let mut s = p.into_os_string();
         s.push(".log");
-        let bytes = std::fs::read(PathBuf::from(&s))
-            .map_err(|_| SessionError::NotFound(format!("{} (run the simulation first)", PathBuf::from(&s).display())))?;
+        let bytes = std::fs::read(PathBuf::from(&s)).map_err(|_| {
+            SessionError::NotFound(format!(
+                "{} (run the simulation first)",
+                PathBuf::from(&s).display()
+            ))
+        })?;
         Ok(tspice_netlist::decode(&bytes).0)
     }
 
@@ -745,7 +796,9 @@ impl Session {
     fn run_input(&self, id: DocId) -> Result<(PathBuf, String), SessionError> {
         let d = self.doc(id)?;
         if d.kind == FileKind::Results {
-            return Err(SessionError::Invalid("cannot simulate a results file".into()));
+            return Err(SessionError::Invalid(
+                "cannot simulate a results file".into(),
+            ));
         }
         Ok((d.path.clone(), self.text(id)?))
     }
@@ -853,7 +906,14 @@ impl Session {
                     s.progress = 1.0;
                     s.finished_at = Some(now());
                 }
-                emit(&subs, Event::JobFinished { job, doc: id, status });
+                emit(
+                    &subs,
+                    Event::JobFinished {
+                        job,
+                        doc: id,
+                        status,
+                    },
+                );
             })?;
         self.jobs.insert(
             job,
@@ -928,7 +988,11 @@ impl Session {
 
     /// The most recent job of a document.
     pub fn latest_job(&self, doc: DocId) -> Option<JobId> {
-        self.jobs.values().filter(|j| j.doc == doc).map(|j| j.id).max()
+        self.jobs
+            .values()
+            .filter(|j| j.doc == doc)
+            .map(|j| j.id)
+            .max()
     }
 
     pub fn is_running(&mut self, doc: Option<DocId>) -> bool {
@@ -948,7 +1012,11 @@ impl Session {
     }
 
     /// Block until a job finishes (or `timeout` passes); returns its status.
-    pub fn wait(&mut self, id: JobId, timeout: Option<std::time::Duration>) -> Result<JobInfo, SessionError> {
+    pub fn wait(
+        &mut self,
+        id: JobId,
+        timeout: Option<std::time::Duration>,
+    ) -> Result<JobInfo, SessionError> {
         self.wait_with(id, timeout, |_| {})
     }
 
@@ -1035,7 +1103,11 @@ fn pin_role(kind: tspice_netlist::circuit::ElementKind, i: usize, n: usize) -> S
 }
 
 /// Nets of a netlist (elaborated, flattened) with element terminals.
-pub fn netlist_nets(text: &str, path: &Path, config: &SessionConfig) -> Result<Vec<NetInfo>, SessionError> {
+pub fn netlist_nets(
+    text: &str,
+    path: &Path,
+    config: &SessionConfig,
+) -> Result<Vec<NetInfo>, SessionError> {
     let e = pipeline::elaborate_text(text, path, config);
     let Some(r) = e.result else {
         let msgs: Vec<String> = e.diagnostics.iter().map(Diagnostic::render).collect();
@@ -1135,7 +1207,10 @@ mod tests {
         assert!(s.text(id).unwrap().contains(".tran 1m"));
         assert!(s.op_log().len() >= ops.len() + 3);
         let evs: Vec<Event> = events.try_iter().collect();
-        assert!(evs.iter().any(|e| matches!(e, Event::DocumentChanged { .. })));
+        assert!(
+            evs.iter()
+                .any(|e| matches!(e, Event::DocumentChanged { .. }))
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1155,7 +1230,9 @@ mod tests {
         assert!(s.start_run(id, &RunOptions::default()).is_err());
         std::thread::sleep(std::time::Duration::from_millis(200));
         s.cancel(job).unwrap();
-        let info = s.wait(job, Some(std::time::Duration::from_secs(30))).unwrap();
+        let info = s
+            .wait(job, Some(std::time::Duration::from_secs(30)))
+            .unwrap();
         assert_eq!(info.state, JobState::Finished);
         assert_eq!(info.summary.as_ref().unwrap().status, RunStatus::Cancelled);
         let evs: Vec<Event> = rx.try_iter().collect();
@@ -1163,8 +1240,11 @@ mod tests {
         assert!(evs.iter().any(|e| matches!(e, Event::JobFinished { .. })));
 
         // a short run to completion
-        s.set_text(id, "* fast\nV1 in 0 1\nR1 in out 1k\nC1 out 0 1u\n.tran 1m\n.end\n")
-            .unwrap();
+        s.set_text(
+            id,
+            "* fast\nV1 in 0 1\nR1 in out 1k\nC1 out 0 1u\n.tran 1m\n.end\n",
+        )
+        .unwrap();
         let job = s.start_run(id, &RunOptions::default()).unwrap();
         let info = s.wait(job, None).unwrap();
         assert!(info.summary.unwrap().ok());

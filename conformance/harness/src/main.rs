@@ -36,9 +36,7 @@ fn main() -> Result<()> {
             "--circuits" => circuits = args.next().context("--circuits needs a value")?.into(),
             "--golden" => golden = args.next().context("--golden needs a value")?.into(),
             "--out" => out = args.next().context("--out needs a value")?.into(),
-            "--report" => {
-                report_path = Some(args.next().context("--report needs a path")?.into())
-            }
+            "--report" => report_path = Some(args.next().context("--report needs a path")?.into()),
             "--no-fail" => no_fail = true,
             "-h" | "--help" => {
                 println!(
@@ -77,14 +75,13 @@ fn main() -> Result<()> {
     );
     println!("report: {}", out.join("summary.md").display());
     if let Some(p) = &report_path {
-        report::write_report(p, &reports)
-            .with_context(|| format!("writing {}", p.display()))?;
+        report::write_report(p, &reports).with_context(|| format!("writing {}", p.display()))?;
         println!("report: {} (+ .json)", p.display());
     }
     if !no_fail
         && reports
-        .iter()
-        .any(|r| matches!(r.status, Status::Fail | Status::Error))
+            .iter()
+            .any(|r| matches!(r.status, Status::Fail | Status::Error))
     {
         std::process::exit(1);
     }

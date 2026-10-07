@@ -16,7 +16,12 @@ fn serve_socket_session() {
     std::fs::create_dir_all(&dir).unwrap();
     let sock = dir.join("s.sock");
     let mut child = Command::new(env!("CARGO_BIN_EXE_tspice"))
-        .args(["--no-ltspice-lib", "serve", "--socket", sock.to_str().unwrap()])
+        .args([
+            "--no-ltspice-lib",
+            "serve",
+            "--socket",
+            sock.to_str().unwrap(),
+        ])
         .stderr(Stdio::null())
         .spawn()
         .unwrap();
@@ -25,14 +30,22 @@ fn serve_socket_session() {
         if let Ok(s) = UnixStream::connect(&sock) {
             break s;
         }
-        assert!(t0.elapsed() < Duration::from_secs(20), "server did not start");
+        assert!(
+            t0.elapsed() < Duration::from_secs(20),
+            "server did not start"
+        );
         std::thread::sleep(Duration::from_millis(50));
     };
     let mut w = stream.try_clone().unwrap();
     let mut r = BufReader::new(stream);
     let mut events: Vec<Value> = Vec::new();
     let mut call = |method: &str, params: Value, id: u64, events: &mut Vec<Value>| -> Value {
-        writeln!(w, "{}", json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params})).unwrap();
+        writeln!(
+            w,
+            "{}",
+            json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params})
+        )
+        .unwrap();
         loop {
             let mut line = String::new();
             assert!(r.read_line(&mut line).unwrap() > 0);
@@ -49,7 +62,10 @@ fn serve_socket_session() {
         &cir,
     )
     .unwrap();
-    assert_eq!(call("session.subscribe", json!({}), 1, &mut events)["result"]["subscribed"], true);
+    assert_eq!(
+        call("session.subscribe", json!({}), 1, &mut events)["result"]["subscribed"],
+        true
+    );
     let o = call("open_design", json!({"path": cir}), 2, &mut events);
     assert_eq!(o["result"]["type"], "netlist", "{o}");
     let j = call("run_simulation", json!({"wait": false}), 3, &mut events);
@@ -58,7 +74,12 @@ fn serve_socket_session() {
     let mut id = 10;
     loop {
         id += 1;
-        let st = call("get_simulation_status", json!({"job": job}), id, &mut events);
+        let st = call(
+            "get_simulation_status",
+            json!({"job": job}),
+            id,
+            &mut events,
+        );
         if st["result"]["job"]["state"] == "finished" {
             assert_eq!(st["result"]["job"]["summary"]["status"], "ok");
             break;

@@ -123,7 +123,8 @@ pub fn serve_connection<R: BufRead, W: Write + Send + 'static>(
                         let out = out.clone();
                         std::thread::spawn(move || {
                             for ev in rx {
-                                let msg = json!({"jsonrpc": "2.0", "method": "event", "params": ev});
+                                let msg =
+                                    json!({"jsonrpc": "2.0", "method": "event", "params": ev});
                                 let mut o = out.lock().unwrap();
                                 if writeln!(o, "{msg}").and_then(|_| o.flush()).is_err() {
                                     break;
@@ -131,9 +132,9 @@ pub fn serve_connection<R: BufRead, W: Write + Send + 'static>(
                             }
                         });
                     }
-                    msg.get("id")
-                        .cloned()
-                        .map(|id| json!({"jsonrpc": "2.0", "id": id, "result": {"subscribed": true}}))
+                    msg.get("id").cloned().map(
+                        |id| json!({"jsonrpc": "2.0", "id": id, "result": {"subscribed": true}}),
+                    )
                 } else {
                     handle_rpc(&backend, &msg, &notifier)
                 }
@@ -214,11 +215,19 @@ mod tests {
         let out = SharedBuf::default();
         serve_connection(b, input.as_bytes(), out.clone()).unwrap();
         let text = String::from_utf8(out.0.lock().unwrap().clone()).unwrap();
-        let rs: Vec<Value> = text.lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+        let rs: Vec<Value> = text
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect();
         assert!(rs[0]["result"]["methods"].as_array().unwrap().len() > 20);
         assert!(rs[1]["result"]["designs"].is_array());
         assert_eq!(rs[2]["error"]["code"], -32000);
-        assert!(rs[2]["error"]["message"].as_str().unwrap().contains("no active design"));
+        assert!(
+            rs[2]["error"]["message"]
+                .as_str()
+                .unwrap()
+                .contains("no active design")
+        );
         assert_eq!(rs[3]["error"]["code"], -32601);
         assert!(rs[4]["result"]["tools"].is_array());
         assert_eq!(rs[5]["result"]["subscribed"], true);

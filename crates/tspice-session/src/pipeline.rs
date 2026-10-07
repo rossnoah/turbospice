@@ -324,8 +324,11 @@ pub fn check(
         && r.circuits.first().is_none_or(|c| c.analyses.is_empty())
     {
         diags.push(
-            Diagnostic::warning("no-analysis", "no simulation command (.tran, .ac, .op, ...)")
-                .with_file(path.display().to_string()),
+            Diagnostic::warning(
+                "no-analysis",
+                "no simulation command (.tran, .ac, .op, ...)",
+            )
+            .with_file(path.display().to_string()),
         );
     }
     Ok(diags)
@@ -402,10 +405,11 @@ pub fn run(
             return out;
         }
     };
-    if kind == Some(FileKind::Schematic) && opts.write_files {
-        if std::fs::write(&net_path, &net_text).is_ok() {
-            summary.files.net = Some(net_path.clone());
-        }
+    if kind == Some(FileKind::Schematic)
+        && opts.write_files
+        && std::fs::write(&net_path, &net_text).is_ok()
+    {
+        summary.files.net = Some(net_path.clone());
     }
     summary.timing.netlist_ms = ms(t);
     out.netlist = Some(net_text.clone());
@@ -438,7 +442,10 @@ pub fn run(
         return out;
     };
     let files: Vec<PathBuf> = elab.sources.files.iter().map(|f| f.path.clone()).collect();
-    let has_analysis = elab.circuits.first().is_some_and(|c| !c.analyses.is_empty());
+    let has_analysis = elab
+        .circuits
+        .first()
+        .is_some_and(|c| !c.analyses.is_empty());
     if !has_analysis {
         summary.status = RunStatus::Invalid;
         summary.error = Some("no simulation command (.tran, .ac, .dc, .op, .noise, .tf)".into());
@@ -475,7 +482,9 @@ pub fn run(
                     _ => RunStatus::Failed,
                 };
                 failure = Some(err.to_string());
-                summary.diagnostics.push(Diagnostic::error("simulation", err.to_string()));
+                summary
+                    .diagnostics
+                    .push(Diagnostic::error("simulation", err.to_string()));
             }
         }
         if out.main.is_some() && needs_op_raw(&elab.circuits) {
@@ -624,7 +633,9 @@ pub fn meas_values(report: &MeasReport) -> Vec<MeasValue> {
     let mut out = Vec::new();
     for (k, run) in report.results.iter().enumerate() {
         for r in run {
-            let v = r.value.or(r.at.map(|x| num_complex::Complex64::new(x, 0.0)));
+            let v = r
+                .value
+                .or(r.at.map(|x| num_complex::Complex64::new(x, 0.0)));
             out.push(MeasValue {
                 name: r.name.clone(),
                 step: k + 1,
@@ -718,7 +729,11 @@ fn log_text(l: &LogInput) -> String {
     };
     s += &format!("Circuit: {circuit}\n");
     s += &format!("Start Time: {}\n", l.start_time);
-    for d in l.diagnostics.iter().filter(|d| d.severity == Severity::Error) {
+    for d in l
+        .diagnostics
+        .iter()
+        .filter(|d| d.severity == Severity::Error)
+    {
         s += &d.render();
         s += "\n";
     }
@@ -751,7 +766,11 @@ fn log_text(l: &LogInput) -> String {
             tspice_netlist::circuit::IntegrationMethod::Gear => "gear",
         }
     );
-    for d in l.diagnostics.iter().filter(|d| d.severity == Severity::Warning) {
+    for d in l
+        .diagnostics
+        .iter()
+        .filter(|d| d.severity == Severity::Warning)
+    {
         s += &format!("WARNING: {}\n", d.message);
     }
     if stepped {
@@ -799,7 +818,10 @@ mod tests {
 
     #[test]
     fn kinds_and_paths() {
-        assert_eq!(FileKind::of(Path::new("a/b.ASC")), Some(FileKind::Schematic));
+        assert_eq!(
+            FileKind::of(Path::new("a/b.ASC")),
+            Some(FileKind::Schematic)
+        );
         assert_eq!(FileKind::of(Path::new("x.sp")), Some(FileKind::Netlist));
         assert_eq!(FileKind::of(Path::new("x.op.raw")), Some(FileKind::Results));
         assert_eq!(
@@ -824,7 +846,14 @@ mod tests {
         let text = "* rc\nV1 in 0 PULSE(0 1 0 1u 1u 1m 2m)\nR1 in out 1k\nC1 out 0 100n\n.tran 1m\n.meas tran vmax MAX V(out)\n.end\n";
         let cfg = SessionConfig::builtin_only();
         let lib = cfg.symbol_library();
-        let out = run(&p, Some(text), &cfg, &lib, &RunOptions::default(), &RunControl::default());
+        let out = run(
+            &p,
+            Some(text),
+            &cfg,
+            &lib,
+            &RunOptions::default(),
+            &RunControl::default(),
+        );
         assert!(out.summary.ok(), "{:?}", out.summary);
         assert_eq!(out.summary.steps, 1);
         assert!(out.summary.points > 10);
