@@ -118,6 +118,73 @@ pub fn evaluate(
         .collect()
 }
 
+/// Everything a simulator front end needs to emit LTspice-style `.meas` output.
+#[derive(Debug, Clone)]
+pub struct MeasReport {
+    pub statements: Vec<MeasStatement>,
+    /// Statements that failed to parse (LTspice reports these as syntax errors).
+    pub syntax_errors: Vec<parse::MeasSyntaxError>,
+    /// `results[run]`, in statement order (statements for other analyses omitted).
+    pub results: Vec<Vec<MeasResult>>,
+    pub options: MeasOptions,
+    /// Step parameters per run (for the `.db`).
+    pub steps: Vec<Vec<(String, f64)>>,
+    pub analysis: AnalysisKind,
+}
+
+impl MeasReport {
+    /// The `.meas` block of the `.log` (CRLF line ends, as LTspice writes it).
+    pub fn log_text(&self) -> String {
+        format::meas_log(&self.statements, &self.results, &self.options)
+    }
+
+    /// Write the `.meas` SQLite database.
+    pub fn write_db(&self, path: impl AsRef<std::path::Path>) -> rusqlite::Result<()> {
+        db::write_db(
+            path,
+            &self.statements,
+            &self.steps,
+            &self.results,
+            &self.options,
+            self.analysis == AnalysisKind::Ac,
+        )
+    }
+}
+
+/// Parse the `.meas` lines and `.options measdgt/meascplxfmt` of a netlist
+/// and evaluate them on a dataset. `params` are global `.param` values.
+pub fn measure_netlist(netlist: &str, ds: &Dataset, params: &[(String, f64)]) -> MeasReport {
+    let mut statements = Vec::new();
+    let mut syntax_errors = Vec::new();
+    for r in parse_netlist_meas(netlist) {
+        match r {
+            Ok(s) => statements.push(s),
+            Err(e) => syntax_errors.push(e),
+        }
+    }
+    let mut kv = Vec::new();
+    for l in parse::join_continuations(netlist) {
+        let t = l.trim();
+        if t.to_ascii_lowercase().starts_with(".option") {
+            for tok in t.split_whitespace().skip(1) {
+                if let Some((k, v)) = tok.split_once('=') {
+                    kv.push((k.to_string(), v.to_string()));
+                }
+            }
+        }
+    }
+    let options = MeasOptions::from_options(kv.iter().map(|(k, v)| (k.as_str(), v.as_str())));
+    let results = evaluate(&statements, ds, params);
+    MeasReport {
+        statements,
+        syntax_errors,
+        results,
+        options,
+        steps: ds.runs.iter().map(|r| r.params.clone()).collect(),
+        analysis: ds.analysis,
+    }
+}
+
 struct Evaluator<'a> {
     ds: &'a Dataset,
     run: &'a Run,
