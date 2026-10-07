@@ -1,0 +1,359 @@
+/**
+ * SchematicController: one open `.asc` document. Owns the model + undo
+ * history, the symbol cache, the editor state machine and the view
+ * transform; SchematicView renders it and forwards pointer input.
+ */
+import { basename, bridge, dirname } from "../bridge";
+import type { FileFilter } from "../bridge/types";
+import type { Context } from "../commands/registry";
+import { emptySchematic, getAttr, type Point, type Schematic, type SymbolDef, type SymbolInstance, type TextItem } from "../model/schematic";
+import { settings } from "../settings/settings";
+import { themeChanged } from "../styles/theme";
+import { parseAsc, writeAsc } from "../temp/asc";
+import { notify } from "../ui/toast";
+import { Emitter } from "../util/store";
+import { decodeText, encodeLtspiceText, type TextEncoding } from "../util/textio";
+import { DocController, type DocKind } from "../workspace/types";
+import { Editor, type EditorHost } from "./editor";
+import { rectIsEmpty, toWorld, type Rect } from "./geometry";
+import { History } from "./history";
+import { viewPrefs } from "./prefs";
+import type { ViewTransform } from "./render";
+import { buildScene, type Scene } from "./scene";
+import { SymbolLibrary } from "./symbols";
+import * as dialogs from "./dialogs";
+
+const MIN_SCALE = 0.05;
+const MAX_SCALE = 40;
+const ANALYSIS_RE = /^\s*\.(tran|ac|dc|op|noise|tf|four|fra|net)\b/i;
+
+let draftSeq = 0;
+
+export class SchematicController extends DocController implements EditorHost {
+  readonly kind: DocKind = "schematic";
+  readonly context: Context = "schematic";
+  /** Fires when the canvas needs a redraw (cheap; not a shell update). */
+  readonly repaintRequested = new Emitter();
+  readonly symbols: SymbolLibrary;
+  readonly editor: Editor;
+  private history: History<Schematic>;
+  private encoding: TextEncoding;
+  private readonly draftName: string;
+  private sceneCache: { sch: Schematic; ver: number; scene: Scene } | null = null;
+  private previewScene: { sch: Schematic; ver: number; scene: Scene } | null = null;
+  private unsubs: (() => void)[] = [];
+
+  view: ViewTransform = { scale: 1.5, ox: 200, oy: 150 };
+  private viewport = { w: 0, h: 0 };
+  private viewHistory: ViewTransform[] = [];
+  private lastWheelPush = 0;
+  /** Re-fit when symbols finish loading until the user moves the view. */
+  private autoFit = true;
+  canvas: HTMLCanvasElement | null = null;
+
+  constructor(path: string | null, sch: Schematic, encoding: TextEncoding = "windows-1252") {
+    super(path);
+    this.history = new History(sch);
+    this.encoding = encoding;
+    draftSeq += path ? 0 : 1;
+    this.draftName = `Draft${draftSeq}.asc`;
+    this.symbols = new SymbolLibrary(() => (this.path ? dirname(this.path) : null));
+    this.editor = new Editor(this);
+    this.unsubs.push(
+      this.symbols.changed.subscribe(() => {
+        if (this.autoFit) this.zoomFit(false);
+        this.repaint();
+      }),
+      themeChanged.subscribe(() => this.repaint()),
+      viewPrefs.subscribe(() => this.repaint()),
+    );
+    let paths = settings.get().symbolPaths;
+    let grid = settings.get().showGrid;
+    this.unsubs.push(
+      settings.subscribe(() => {
+        const s = settings.get();
+        if (s.symbolPaths !== paths) {
+          paths = s.symbolPaths;
+          this.symbols.invalidate();
+        }
+        if (s.showGrid !== grid) {
+          grid = s.showGrid;
+          this.repaint();
+        }
+      }),
+    );
+  }
+
+  static async open(path: string): Promise<SchematicController> {
+    const bytes = await bridge.readFile(path);
+    const { text, encoding } = decodeText(bytes);
+    return new SchematicController(path, parseAsc(text), encoding);
+  }
+
+  static createNew(): SchematicController {
+    return new SchematicController(null, emptySchematic());
+  }
+
+  // ------------------------------------------------------------ DocController
+
+  get schematic(): Schematic {
+    return this.history.present;
+  }
+
+  title(): string {
+    return this.path ? basename(this.path) : this.draftName;
+  }
+
+  isDirty(): boolean {
+    return this.history.isDirty();
+  }
+
+  saveFilters(): FileFilter[] {
+    return [{ name: "LTspice schematic", extensions: ["asc"] }];
+  }
+
+  async save(path: string): Promise<void> {
+    const text = writeAsc(this.schematic);
+    const bytes = encodeLtspiceText(text, this.encoding === "utf-8" ? undefined : this.encoding);
+    await bridge.writeFile(path, bytes);
+    const dirChanged = !this.path || dirname(this.path) !== dirname(path);
+    this.path = path;
+    this.history.markSaved();
+    if (dirChanged) this.symbols.invalidate();
+    this.changed.emit();
+  }
+
+  statusText(): string {
+    const c = this.editor.cursorPoint();
+    return c ? `${this.editor.modeLabel()}   x ${c.x}  y ${c.y}` : this.editor.modeLabel();
+  }
+
+  focus(): void {
+    this.canvas?.focus({ preventScroll: true });
+  }
+
+  dispose(): void {
+    for (const u of this.unsubs) u();
+    this.unsubs = [];
+  }
+
+  // ------------------------------------------------------------ model
+
+  commit(next: Schematic): void {
+    this.history.push(next);
+    this.changed.emit();
+    this.repaint();
+  }
+
+  canUndo(): boolean {
+    return this.history.canUndo();
+  }
+
+  canRedo(): boolean {
+    return this.history.canRedo();
+  }
+
+  undo(): void {
+    if (this.editor.hasFloat()) this.editor.escape();
+    if (this.history.undo()) {
+      this.changed.emit();
+      this.repaint();
+    }
+  }
+
+  redo(): void {
+    if (this.history.redo()) {
+      this.changed.emit();
+      this.repaint();
+    }
+  }
+
+  scene(): Scene {
+    return this.sceneOf(this.schematic);
+  }
+
+  sceneOf(s: Schematic): Scene {
+    const ver = this.symbols.changed.version;
+    if (s === this.schematic) {
+      if (!this.sceneCache || this.sceneCache.sch !== s || this.sceneCache.ver !== ver) this.sceneCache = { sch: s, ver, scene: buildScene(s, this.symbols.get) };
+      return this.sceneCache.scene;
+    }
+    if (!this.previewScene || this.previewScene.sch !== s || this.previewScene.ver !== ver) this.previewScene = { sch: s, ver, scene: buildScene(s, this.symbols.get) };
+    return this.previewScene.scene;
+  }
+
+  /** The scene currently on screen (including a floating preview). */
+  displayScene(): Scene {
+    return this.sceneOf(this.editor.display());
+  }
+
+  pinsOf = (inst: SymbolInstance): Point[] => {
+    const def = this.symbols.get(inst.name);
+    if (!def) return [];
+    return def.pins.map((p) => toWorld(inst, inst.orient, p.x, p.y));
+  };
+
+  loadSymbol(name: string): Promise<SymbolDef | null> {
+    return this.symbols.load(name);
+  }
+
+  repaint(): void {
+    this.repaintRequested.emit();
+  }
+
+  statusChanged(): void {
+    this.changed.emit();
+  }
+
+  // ------------------------------------------------------------ view
+
+  setViewport(w: number, h: number): void {
+    const first = this.viewport.w === 0;
+    this.viewport = { w, h };
+    if (first || this.autoFit) this.zoomFit(false);
+  }
+
+  toWorld(sx: number, sy: number): Point {
+    return { x: (sx - this.view.ox) / this.view.scale, y: (sy - this.view.oy) / this.view.scale };
+  }
+
+  zoomScale(): number {
+    return this.view.scale;
+  }
+
+  private pushView(): void {
+    this.viewHistory.push({ ...this.view });
+    if (this.viewHistory.length > 100) this.viewHistory.shift();
+  }
+
+  panBy(dx: number, dy: number): void {
+    this.autoFit = false;
+    this.view = { ...this.view, ox: this.view.ox + dx, oy: this.view.oy + dy };
+    this.repaint();
+  }
+
+  zoomAt(screen: Point, factor: number, fromWheel = false): void {
+    this.autoFit = false;
+    const now = Date.now();
+    if (!fromWheel || now - this.lastWheelPush > 600) this.pushView();
+    if (fromWheel) this.lastWheelPush = now;
+    const scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, this.view.scale * factor));
+    const k = scale / this.view.scale;
+    this.view = { scale, ox: screen.x - (screen.x - this.view.ox) * k, oy: screen.y - (screen.y - this.view.oy) * k };
+    this.repaint();
+  }
+
+  zoomToRect(r: Rect, pushHistory = true, margin = 0.06): void {
+    const { w, h } = this.viewport;
+    if (w <= 0 || h <= 0) return;
+    if (pushHistory) this.pushView();
+    const rw = Math.max(r.x1 - r.x0, 32);
+    const rh = Math.max(r.y1 - r.y0, 32);
+    const scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, Math.min((w * (1 - 2 * margin)) / rw, (h * (1 - 2 * margin)) / rh)));
+    const cx = (r.x0 + r.x1) / 2;
+    const cy = (r.y0 + r.y1) / 2;
+    this.view = { scale, ox: w / 2 - cx * scale, oy: h / 2 - cy * scale };
+    this.repaint();
+  }
+
+  zoomFit(pushHistory = true): void {
+    const b = this.scene().bounds;
+    if (rectIsEmpty(b)) {
+      if (pushHistory) this.pushView();
+      this.view = { scale: 1.5, ox: this.viewport.w / 2, oy: this.viewport.h / 2 };
+      this.repaint();
+      return;
+    }
+    this.zoomToRect(b, pushHistory, 0.06);
+    this.view = { ...this.view, scale: Math.min(this.view.scale, 3) };
+    const cx = (b.x0 + b.x1) / 2;
+    const cy = (b.y0 + b.y1) / 2;
+    this.view.ox = this.viewport.w / 2 - cx * this.view.scale;
+    this.view.oy = this.viewport.h / 2 - cy * this.view.scale;
+  }
+
+  userZoomFit(): void {
+    this.zoomFit(true);
+    this.autoFit = false;
+  }
+
+  zoomBack(): void {
+    const v = this.viewHistory.pop();
+    if (v) {
+      this.view = v;
+      this.autoFit = false;
+      this.repaint();
+    }
+  }
+
+  canZoomBack(): boolean {
+    return this.viewHistory.length > 0;
+  }
+
+  // ------------------------------------------------------------ dialogs / placement helpers
+
+  editSymbol(id: string, all: boolean): void {
+    void dialogs.editSymbolAttributes(this, id, all);
+  }
+
+  editText(id: string): void {
+    void dialogs.editTextItem(this, id);
+  }
+
+  editFlag(id: string): void {
+    void dialogs.editFlagName(this, id);
+  }
+
+  async placeSymbol(name: string): Promise<void> {
+    this.focus();
+    const found = await this.editor.startPlaceSymbol(name);
+    if (!found) notify(`Symbol "${name}" was not found; placing a placeholder.`, "warn");
+  }
+
+  async placeNetLabel(): Promise<void> {
+    const r = await dialogs.netLabelDialog();
+    this.focus();
+    if (!r) return;
+    if (r.kind === "ground") this.editor.startPlaceFlag("0");
+    else this.editor.startPlaceFlag(r.name, r.kind === "label" ? undefined : r.kind);
+  }
+
+  async placeText(kind: TextItem["kind"]): Promise<void> {
+    const r = await dialogs.textDialog(kind === "directive" ? "SPICE directive" : "Comment", { text: "", kind });
+    this.focus();
+    if (r && r.text.trim()) this.editor.startPlaceText(r.text, r.kind);
+  }
+
+  async placeComponent(): Promise<void> {
+    const name = await dialogs.componentDialog(this);
+    this.focus();
+    if (name) await this.placeSymbol(name);
+  }
+
+  /** The analysis directive (first `.tran`/`.ac`/... TEXT), if any. */
+  analysisText(): TextItem | undefined {
+    return this.schematic.texts.find((t) => t.kind === "directive" && t.text.split("\n").some((l) => ANALYSIS_RE.test(l)));
+  }
+
+  async configureAnalysis(): Promise<void> {
+    const existing = this.analysisText();
+    const line = existing?.text.split("\n").find((l) => ANALYSIS_RE.test(l)) ?? ".tran 1m";
+    const next = await dialogs.analysisDialog(line);
+    this.focus();
+    if (next === null || !next.trim()) return;
+    if (existing) {
+      const text = existing.text
+        .split("\n")
+        .map((l) => (l === line ? next.trim() : l))
+        .join("\n");
+      this.commit({ ...this.schematic, texts: this.schematic.texts.map((t) => (t.id === existing.id ? { ...t, text } : t)) });
+    } else {
+      this.editor.startPlaceText(next.trim(), "directive");
+    }
+  }
+
+  /** Instance name helper for dialogs. */
+  instName(inst: SymbolInstance): string {
+    return getAttr(inst.attrs, "InstName") ?? inst.name;
+  }
+}

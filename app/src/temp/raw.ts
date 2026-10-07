@@ -93,7 +93,7 @@ export function parseRaw(bytes: Uint8Array, logText?: string): WaveDataset {
 
   const re = Array.from({ length: nvars }, () => new Float64Array(npoints));
   const im = complex ? Array.from({ length: nvars }, () => new Float64Array(npoints)) : undefined;
-  let n = npoints;
+  let n: number;
   if (binary) {
     const dv = new DataView(bytes.buffer, bytes.byteOffset + dataOff, bytes.byteLength - dataOff);
     const width = (v: number) => (complex ? 16 : double || v === 0 ? 8 : 4);

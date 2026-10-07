@@ -107,10 +107,12 @@ if (!only || only === "light") {
   });
   await page.reload();
   await page.waitForSelector(".ts-app");
-  await open(join(work, "rc_ac.raw"));
   await open(join(work, "demo_rc.asc"));
-  await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyT", key: "t" })));
-  await shot("light-theme.png");
+  await open(join(work, "rc_ac.raw"));
+  await page.getByRole("button", { name: "Window" }).click();
+  await page.getByRole("button", { name: "Tile Vertically" }).click();
+  await page.mouse.move(1000, 400);
+  await shot("light-theme-tiled.png");
 }
 
 await browser.close();

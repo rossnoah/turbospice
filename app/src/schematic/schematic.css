@@ -1,0 +1,183 @@
+/* Schematic editor: canvas host and the editor's own dialog pieces. */
+.sch-view {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sch-bg);
+}
+
+.sch-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  outline: none;
+  touch-action: none;
+}
+
+.sch-attr-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 10px;
+  color: var(--fg-1);
+  font-size: 12px;
+}
+
+.sch-attr-desc {
+  flex-basis: 100%;
+  color: var(--fg-2);
+}
+
+.sch-chip {
+  padding: 1px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--fg-1);
+  font-size: 11px;
+}
+
+.sch-chip.warn {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.sch-attr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.sch-attr-table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--fg-2);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0 6px 6px;
+}
+
+.sch-attr-table td {
+  padding: 3px 6px;
+  vertical-align: middle;
+}
+
+.sch-attr-table .ts-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sch-attr-key {
+  color: var(--fg-1);
+  white-space: nowrap;
+  width: 1%;
+}
+
+.sch-attr-vis {
+  text-align: center;
+  width: 1%;
+}
+
+.sch-attr-inherited td {
+  color: var(--fg-2);
+  font-style: italic;
+}
+
+.sch-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+
+.sch-radio-group.horizontal {
+  flex-direction: row;
+  gap: 18px;
+  margin: 0 0 10px;
+}
+
+.sch-radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg-0);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sch-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 120px;
+  resize: vertical;
+}
+
+.mono,
+.sch-textarea.mono {
+  font-family: var(--font-mono);
+}
+
+.sch-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.sch-row .ts-field {
+  flex: 1;
+}
+
+.sch-hint {
+  color: var(--fg-2);
+  font-size: 12px;
+}
+
+.sch-list {
+  margin-top: 8px;
+  max-height: 300px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.sch-list-item {
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--fg-1);
+  cursor: pointer;
+}
+
+.sch-list-item.active {
+  background: var(--bg-3);
+  color: var(--fg-0);
+}
+
+.sch-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.sch-chip-btn {
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg-1);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sch-chip-btn:hover {
+  background: var(--bg-3);
+}
+
+.sch-chip-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
