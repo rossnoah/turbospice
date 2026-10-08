@@ -52,7 +52,7 @@ import { openPath, saveDoc } from "./documents";
 import { showBottomTab } from "./layout/panelLayout";
 import { clearLint, gotoNextMark, setLintDiagnostics } from "./netlistLint";
 import { openSettings } from "./settingsDialogs";
-import { clipBefore, kindOfDirective, measDataset, measSummary, siblingSources, stemOf, stoppedText } from "./simHelpers";
+import { clipBefore, formatElapsed, kindOfDirective, measDataset, measSummary, siblingSources, stemOf, stoppedText } from "./simHelpers";
 import { runOptionsFrom, simSettings, updateSimSettings } from "./simSettings";
 
 export interface SimOutcome {
@@ -470,7 +470,7 @@ async function finishRun(src: DocController, path: string, res: SessionRunResult
   if (meas) actions.push({ label: "Measurements", run: () => showBottomTab("measurements") });
   if (warnings) actions.push({ label: "Warnings", run: () => showBottomTab(src instanceof SchematicController ? "problems" : "log") });
   notify(
-    `${basename(path)} simulated in ${(res.elapsedMs / 1000).toFixed(2)} s${warnings ? ` · ${warnings} warning${warnings > 1 ? "s" : ""}` : ""}${meas ? ` · ${meas}` : ""}`,
+    `${basename(path)} simulated in ${formatElapsed(res.elapsedMs)}${warnings ? ` · ${warnings} warning${warnings > 1 ? "s" : ""}` : ""}${meas ? ` · ${meas}` : ""}`,
     "success",
     meas ? 5000 : 2500,
     actions.length ? actions : undefined,
@@ -560,7 +560,7 @@ async function runExternal(src: DocController): Promise<void> {
     const doc = await openPath(p).catch(() => null);
     if (!doc) notify(`Couldn't open ${basename(p)}`, "warn");
   }
-  notify(`${basename(r.path)} simulated by ${basename(settings.get().simulator.command)} in ${(r.res.elapsedMs / 1000).toFixed(2)} s`, "success", 2500);
+  notify(`${basename(r.path)} simulated by ${basename(settings.get().simulator.command)} in ${formatElapsed(r.res.elapsedMs)}`, "success", 2500);
 }
 
 /** Last Compare with LTspice result per source path. */

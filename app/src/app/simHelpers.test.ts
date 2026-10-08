@@ -4,6 +4,7 @@ import type { WaveDataset } from "../model/wave";
 import { marksFor } from "./netlistLint";
 import {
   clipBefore,
+  formatElapsed,
   includeFiles,
   kindOfDirective,
   logLocations,
@@ -38,6 +39,15 @@ describe("progress text", () => {
     expect(stoppedText("tran", 5.02e-3)).toBe("Stopped at t = 5.02ms");
     expect(stoppedText(null, null)).toBe("Stopped");
     expect(kindOfDirective(".AC dec 10 1 1k")).toBe("ac");
+  });
+});
+
+describe("elapsed time", () => {
+  it("reads well for fast runs", () => {
+    expect(formatElapsed(0)).toBe("under 1 ms");
+    expect(formatElapsed(3.4)).toBe("3 ms");
+    expect(formatElapsed(999)).toBe("999 ms");
+    expect(formatElapsed(1250)).toBe("1.25 s");
   });
 });
 
