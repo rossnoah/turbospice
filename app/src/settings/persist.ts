@@ -5,7 +5,7 @@
  * localStorage stays the synchronous cache the UI starts from; the file is
  * the durable copy (it survives a webview data reset and can be backed up).
  */
-import { bridge, isTauri } from "../bridge";
+import { bridge, dirname, isTauri, type EngineBridge } from "../bridge";
 import { normalizeSettings, settings, type Settings } from "./settings";
 
 export const SETTINGS_FILE = "settings.json";
@@ -42,6 +42,8 @@ const dec = new TextDecoder();
 
 /**
  * Storage the file layer talks to (the bridge in the app, a fake in tests).
+ * `read` returns null when there is no file; `write` creates missing parent
+ * folders (the app config folder does not exist on a fresh install).
  */
 export interface SettingsStorage {
   path(): Promise<string | null>;
@@ -49,29 +51,66 @@ export interface SettingsStorage {
   write(path: string, text: string): Promise<void>;
 }
 
-const bridgeStorage: SettingsStorage = {
-  path: settingsFilePath,
-  async read(path) {
-    if (!(await bridge.fileExists(path).catch(() => false))) return null;
-    return dec.decode(await bridge.readFile(path));
-  },
-  write: (path, text) => bridge.writeFile(path, enc.encode(text)),
-};
+/** A "no such file or folder" error, from either the Tauri or the dev bridge. */
+export function isNotFound(e: unknown): boolean {
+  const msg = e instanceof Error ? e.message : String(e);
+  return /ENOENT|No such file|not found|os error 2\b|cannot find the (file|path)/i.test(msg);
+}
+
+/** Settings storage over the file calls of an engine bridge. */
+export function bridgeSettingsStorage(
+  b: Pick<EngineBridge, "fileExists" | "readFile" | "writeFile" | "makeDir">,
+  path: () => Promise<string | null> = settingsFilePath,
+): SettingsStorage {
+  return {
+    path,
+    async read(p) {
+      if (!(await b.fileExists(p).catch(() => false))) return null;
+      try {
+        return dec.decode(await b.readFile(p));
+      } catch (e) {
+        if (isNotFound(e)) return null;
+        throw e;
+      }
+    },
+    async write(p, text) {
+      await b.makeDir(dirname(p));
+      await b.writeFile(p, enc.encode(text));
+    },
+  };
+}
 
 /**
  * Load the settings file over the localStorage copy, or create it from the
  * localStorage copy (migration) when there is none. Then keep it in sync.
  * Returns a function that stops syncing.
+ *
+ * A file that exists but cannot be read or parsed is left alone until the
+ * user changes a setting, so a hand-edit typo does not wipe it at startup.
  */
-export async function installSettingsFile(storage: SettingsStorage = bridgeStorage, debounceMs = 400): Promise<() => void> {
+export async function installSettingsFile(storage: SettingsStorage = bridgeSettingsStorage(bridge), debounceMs = 400): Promise<() => void> {
   const path = await storage.path();
   if (!path) return () => undefined;
+  let text: string | null = null;
+  let readable = true;
   try {
-    const text = await storage.read(path);
-    if (text) settings.set(parseSettingsFile(text));
-    else await storage.write(path, serializeSettings());
+    text = await storage.read(path);
   } catch (e) {
-    console.warn("settings file unreadable; keeping the cached settings", e);
+    if (!isNotFound(e)) {
+      readable = false;
+      console.warn("settings file unreadable; keeping the cached settings", e);
+    }
+  }
+  if (text) {
+    try {
+      settings.set(parseSettingsFile(text));
+    } catch (e) {
+      readable = false;
+      console.warn("settings file is not valid; keeping the cached settings", e);
+    }
+  } else if (readable) {
+    // First run (or the file was deleted): migrate the localStorage copy.
+    await storage.write(path, serializeSettings()).catch((e) => console.warn("creating the settings file failed", e));
   }
   let timer: ReturnType<typeof setTimeout> | null = null;
   const off = settings.subscribe(() => {

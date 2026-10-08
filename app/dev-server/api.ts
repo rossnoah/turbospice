@@ -4,7 +4,7 @@
  * DEV ONLY: it gives localhost access to the file system. Never deployed.
  */
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir, platform } from "node:os";
 import { dirname, join } from "node:path";
 import type { Connect, Plugin } from "vite";
@@ -201,6 +201,9 @@ export function tspiceDevApi(): Plugin {
           switch (ep) {
             case "exists":
               return json(existsSync(body.path));
+            case "mkdir":
+              mkdirSync(body.path, { recursive: true });
+              return json(null);
             case "delete-sim-outputs":
               return json(deleteSimOutputs(body.path));
             case "default-paths": {

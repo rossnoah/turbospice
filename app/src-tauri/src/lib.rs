@@ -122,6 +122,13 @@ fn file_exists(path: String) -> bool {
     Path::new(&path).exists()
 }
 
+/// Create a folder and any missing parents (no error if it already exists).
+/// Used for the app config folder, which does not exist on a fresh install.
+#[tauri::command]
+fn make_dir(path: String) -> Result<(), String> {
+    std::fs::create_dir_all(&path).map_err(|e| format!("{path}: {e}"))
+}
+
 /// Settings › Operation "delete .raw on close": removes `<stem>.raw` and
 /// `<stem>.op.raw` next to a schematic or netlist, and nothing else.
 #[tauri::command]
@@ -385,6 +392,7 @@ pub fn run() {
             read_file,
             write_file,
             file_exists,
+            make_dir,
             delete_sim_outputs,
             default_paths,
             engine,

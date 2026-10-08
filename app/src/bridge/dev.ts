@@ -44,6 +44,7 @@ export const devBridge: EngineBridge = {
     if (!r.ok) throw new Error(await r.text());
   },
   fileExists: (path) => api<boolean>("exists", { path }),
+  makeDir: (path) => api<null>("mkdir", { path }).then(() => undefined),
   deleteSimOutputs: (path) => api<string[]>("delete-sim-outputs", { path }),
   defaultPaths: () => api<DefaultPaths>("default-paths", {}),
   async openDialog(opts) {
