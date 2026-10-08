@@ -178,6 +178,38 @@ try {
     await page.close();
   }
 
+  if (want("ribbon")) {
+    // G-04: at 1440 px the Waveform tab folds its rightmost groups instead of running off the edge.
+    const page = await newApp({ width: 1440 });
+    await open(page, join(work, "rc_step.raw"));
+    await page.evaluate(() => window.__tspice.workspace.activeDoc().addTraces(["V(out)"]));
+    await page.locator(".rb-tab:has-text('Waveform'), [role='tab']:has-text('Waveform')").first().click();
+    await page.waitForTimeout(600);
+    const r = await page.evaluate(() => {
+      const body = document.querySelector(".rb-body").getBoundingClientRect();
+      const btns = [...document.querySelectorAll(".rb-body .rb-btn")].map((b) => b.getBoundingClientRect().right);
+      return { right: body.right, max: Math.max(...btns), folded: [...document.querySelectorAll(".rb-group[data-folded]")].map((g) => g.dataset.group) };
+    });
+    check(r.max <= r.right + 0.5, `every ribbon button is inside the window (rightmost ${Math.round(r.max)} of ${Math.round(r.right)}; folded: ${r.folded.join(", ") || "none"})`);
+    await shot(page, "g04-waveform-ribbon-1440.png");
+    if (r.folded.length) {
+      await page.locator(".rb-group[data-folded] .rb-fold-btn").last().click();
+      await page.waitForSelector(".rb-fold-pop");
+      await shot(page, "g04-folded-group-open.png");
+      const inside = await page.evaluate(() => {
+        const p = document.querySelector(".rb-fold-pop").getBoundingClientRect();
+        return p.right <= window.innerWidth && p.width > 40;
+      });
+      check(inside, "a folded group drops its buttons down inside the window");
+      await page.keyboard.press("Escape");
+    }
+    await page.setViewportSize({ width: 1800, height: 880 });
+    await page.waitForTimeout(500);
+    const wide = await page.locator(".rb-group[data-folded]").count();
+    check(wide === 0, `at 1800 px no group is folded (${wide})`);
+    await page.close();
+  }
+
   if (want("cheat")) {
     // G-07: the cheat sheet closes with Esc and sits under the backstage.
     const page = await newApp();

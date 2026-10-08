@@ -1283,3 +1283,28 @@ textarea.pp-input {
 .ts-btn.primary:hover:not(:disabled) {
   background: linear-gradient(var(--accent), var(--accent-strong));
 }
+
+/* ---- G-04: groups that don't fit fold into one button each (Office) */
+.rb-group.folded .rb-fold-btn {
+  min-width: 60px;
+}
+.rb-group.folded .rb-fold-btn .rb-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.rb-fold-pop {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  height: 96px;
+  padding: 3px 4px 0;
+  background: linear-gradient(var(--rb-top, var(--ribbon)), var(--rb-bottom, var(--ribbon)));
+  border: 1px solid var(--border-strong);
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+}
+.rb-fold-pop .rb-group {
+  border-right: 0;
+}

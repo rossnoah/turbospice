@@ -9,7 +9,7 @@ import { ChevronDown, ChevronUp, Command as CommandIcon, Moon, Pin, Sun, type Lu
 import type { IconComponent } from "./eeIcons";
 import { iconStyle } from "./iconColors";
 import { officeIcon } from "./officeIcons";
-import { Fragment, useEffect, useRef, useState, type JSX } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type JSX } from "react";
 import { createPortal } from "react-dom";
 import { formatKey, keysFor } from "../../commands/keymap";
 import { commandRan, commandsChanged, describe, getCommand, isEnabled, type Context } from "../../commands/registry";
@@ -147,6 +147,70 @@ function GroupView({ g, ctx, tool, onRun }: { g: RibbonGroup; ctx: Context | nul
   );
 }
 
+/** Width of a group folded into one button (G-04). */
+const FOLDED_W = 72;
+
+/**
+ * How many leading groups stay open when the body is `avail` px wide: the
+ * rest fold into one button each, from the right, as Office does.
+ */
+export function openGroups(widths: number[], avail: number, folded = FOLDED_W): number {
+  const n = widths.length;
+  if (widths.reduce((a, b) => a + b, 0) <= avail) return n;
+  for (let k = n - 1; k >= 0; k--) {
+    const used = widths.slice(0, k).reduce((a, b) => a + b, 0) + (n - k) * folded;
+    if (used <= avail) return k;
+  }
+  return 0;
+}
+
+/** A group folded into one large button; its buttons drop down below it. */
+function FoldedGroup({ g, ctx, tool }: { g: RibbonGroup; ctx: Context | null; tool: string | null }) {
+  // The ribbon body scrolls (overflow), so the drop-down is fixed to the window.
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const open = at !== null;
+  const setOpen = (v: boolean) => {
+    const r = ref.current?.getBoundingClientRect();
+    setAt(v && r ? { left: Math.max(4, Math.min(r.left, window.innerWidth - 8 - 420)), top: r.bottom } : null);
+  };
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("pointerdown", off, true);
+    window.addEventListener("keydown", esc, true);
+    return () => {
+      window.removeEventListener("pointerdown", off, true);
+      window.removeEventListener("keydown", esc, true);
+    };
+  }, [open]);
+  const first = g.items[0];
+  const Icon = first ? (first.icon ?? getCommand(first.command)?.icon) : undefined;
+  return (
+    <div ref={ref} className="rb-group folded" role="group" aria-label={g.label} data-group={g.id} data-folded="">
+      <div className="rb-group-body">
+        <button type="button" className={`rb-btn large rb-fold-btn${open ? " on" : ""}`} aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)} {...tipProps({ title: g.label, description: `${g.items.length} commands; the window is too narrow to show them all.` })}>
+          <span className="rb-ic">{first && <ColorIcon icon={Icon} command={first.command} size={32} />}</span>
+          <span className="rb-label">
+            {g.label} <ChevronDown size={11} />
+          </span>
+        </button>
+      </div>
+      <div className="rb-group-label">&nbsp;</div>
+      {open && (
+        <div className="rb-fold-pop" role="dialog" aria-label={g.label} style={{ left: at.left, top: at.top }}>
+          <GroupView g={g} ctx={ctx} tool={tool} onRun={() => setOpen(false)} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 const TAB_KEY = "tspice.ribbonTab";
 
 export function Ribbon(): JSX.Element {
@@ -183,6 +247,39 @@ export function Ribbon(): JSX.Element {
     setTabId(id);
   };
   const showBody = !collapsed || dropped;
+
+  // Office-style overflow (G-04): groups that don't fit fold, from the right,
+  // into one button each. Widths are measured while the groups are open.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const widths = useRef(new Map<string, number>());
+  const [fit, setFit] = useState<{ key: string; open: number } | null>(null);
+  const layoutKey = `${tab.id}|${ctx}|${tab.groups.map((g) => g.id).join(",")}`;
+  const measure = () => {
+    const body = bodyRef.current;
+    if (!body) return;
+    for (const el of body.querySelectorAll<HTMLElement>(".rb-group:not([data-folded])")) widths.current.set(`${layoutKey}|${el.dataset.group}`, el.getBoundingClientRect().width);
+    const ws = tab.groups.map((g) => widths.current.get(`${layoutKey}|${g.id}`));
+    if (ws.some((w) => w === undefined)) {
+      // Unmeasured groups: open them all once to measure.
+      if (fit?.key === layoutKey && fit.open !== tab.groups.length) setFit({ key: layoutKey, open: tab.groups.length });
+      return;
+    }
+    const cs = getComputedStyle(body);
+    const avail = body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const open = openGroups(ws as number[], avail);
+    if (fit?.key !== layoutKey || fit.open !== open) setFit({ key: layoutKey, open });
+  };
+  const measureRef = useRef(measure);
+  measureRef.current = measure;
+  useLayoutEffect(measure);
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => measureRef.current());
+    ro.observe(body);
+    return () => ro.disconnect();
+  }, [showBody]);
+  const openCount = fit?.key === layoutKey ? fit.open : tab.groups.length;
 
   return (
     <div ref={rootRef} className={`rb-root${collapsed ? " collapsed" : ""}`}>
@@ -261,10 +358,14 @@ export function Ribbon(): JSX.Element {
         </button>
       </div>
       {showBody && (
-        <div className={`rb-body${collapsed ? " dropdown" : ""}`} role="tabpanel" aria-label={tab.label}>
-          {tab.groups.map((g) => (
-            <GroupView key={g.id} g={g} ctx={ctx} tool={tool} onRun={collapsed ? () => setDropped(false) : undefined} />
-          ))}
+        <div ref={bodyRef} className={`rb-body${collapsed ? " dropdown" : ""}`} role="tabpanel" aria-label={tab.label}>
+          {tab.groups.map((g, i) =>
+            i < openCount ? (
+              <GroupView key={g.id} g={g} ctx={ctx} tool={tool} onRun={collapsed ? () => setDropped(false) : undefined} />
+            ) : (
+              <FoldedGroup key={g.id} g={g} ctx={ctx} tool={tool} />
+            ),
+          )}
         </div>
       )}
       {/* At the top of the page, over every floating panel (G-07). */}

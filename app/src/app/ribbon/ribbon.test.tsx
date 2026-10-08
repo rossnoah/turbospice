@@ -194,3 +194,13 @@ describe("ribbon icons and tooltips (P0-10)", () => {
     host.remove();
   });
 });
+
+describe("ribbon overflow (G-04)", () => {
+  it("folds groups from the right until the rest fit", async () => {
+    const { openGroups } = await import("./Ribbon");
+    expect(openGroups([100, 100, 100], 400)).toBe(3);
+    expect(openGroups([100, 100, 100], 290, 72)).toBe(2);
+    expect(openGroups([100, 100, 100], 250, 72)).toBe(1);
+    expect(openGroups([100, 100, 100], 100, 72)).toBe(0);
+  });
+});
