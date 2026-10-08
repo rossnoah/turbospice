@@ -1,0 +1,14 @@
+* bjt_ce_ac: common-emitter amp AC
+V1 in 0 DC 0 AC 1
+Vcc vcc 0 12
+.model QN NPN(Is=1e-15 Bf=180 Vaf=90 Br=4 Rb=40 Re=0.4 Rc=4 Cje=8e-12 Vje=0.75 Mje=0.33 Cjc=4e-12 Vjc=0.7 Mjc=0.4 Tf=0.35e-9 Tr=40e-9 Ikf=0.08)
+Rb1 vcc b 82e3
+Rb2 b 0 15e3
+Rc vcc c 4.7e3
+Re e 0 1e3
+Ce e 0 100e-6
+Cin in b 10e-6
+Cout c out 10e-6
+RL out 0 10e3
+.ac dec 20 1 1e9
+.end

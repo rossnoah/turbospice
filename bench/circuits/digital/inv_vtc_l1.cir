@@ -1,0 +1,9 @@
+* inv_vtc_l1: CMOS inverter VTC (l1)
+Vdd vdd 0 5
+.model NM1 NMOS(Level=1 Vto=0.7 Kp=110e-6 Gamma=0.45 Phi=0.7 Lambda=0.03 Tox=20e-9 Cgso=3e-10 Cgdo=3e-10 Cj=2e-4 Cjsw=1e-9 Mj=0.5 Mjsw=0.33 Pb=0.8)
+.model PM1 PMOS(Level=1 Vto=-0.75 Kp=45e-6 Gamma=0.5 Phi=0.7 Lambda=0.04 Tox=20e-9 Cgso=3e-10 Cgdo=3e-10 Cj=3e-4 Cjsw=1.2e-9 Mj=0.5 Mjsw=0.33 Pb=0.8)
+V1 a 0 0
+Mn0 y a 0 0 NM1 W=2e-06 L=1e-06
+Mp0 y a vdd vdd PM1 W=5e-06 L=1e-06
+.dc V1 0 5 0.01
+.end

@@ -1,0 +1,15 @@
+{
+ "analysis": "tran",
+ "category": "analog",
+ "description": "class-AB push-pull into 8 ohm",
+ "family": "bjtamp",
+ "name": "bjt_classab",
+ "probes": [
+  "v(out)"
+ ],
+ "tstop": 0.003,
+ "window": [
+  0.001,
+  0.003
+ ]
+}

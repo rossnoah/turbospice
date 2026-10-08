@@ -1,0 +1,11 @@
+{
+ "analysis": "tran",
+ "category": "analog",
+ "description": "macromodel non-inverting amp G=11, 1 kHz sine (G=11 clips)",
+ "family": "opamp",
+ "name": "opamp_noninv_g11",
+ "probes": [
+  "v(out)"
+ ],
+ "tstop": 0.003
+}

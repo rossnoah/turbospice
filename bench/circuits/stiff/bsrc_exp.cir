@@ -1,0 +1,7 @@
+* bsrc_exp: B-source exponential current (diode-like), sine drive
+V1 in 0 SIN(0 1 1e3)
+B1 out 0 I=1e-12*(exp(V(in)/0.025)-1)
+R1 out 0 1
+C1 out 0 1e-6
+.tran 1.5e-05 0.003
+.end

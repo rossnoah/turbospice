@@ -1,0 +1,25 @@
+{
+ "analysis": "ac",
+ "category": "analytic",
+ "description": "CR high-pass AC",
+ "family": "acsimple",
+ "name": "ac_rc_highpass",
+ "probes": [
+  "v(out)"
+ ],
+ "truth": [
+  {
+   "den": [
+    1.0,
+    1.0
+   ],
+   "kind": "rational",
+   "num": [
+    0.0,
+    1.0
+   ],
+   "signal": "v(out)",
+   "w0": 10000.0
+  }
+ ]
+}

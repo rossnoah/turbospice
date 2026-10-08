@@ -1,0 +1,11 @@
+{
+ "analysis": "tran",
+ "category": "analog",
+ "description": "two-stage CMOS opamp (level 1) as follower, 1 V step",
+ "family": "cmos_opamp",
+ "name": "cmos_opamp_follower",
+ "probes": [
+  "v(out)"
+ ],
+ "tstop": 1.6e-05
+}

@@ -1,0 +1,307 @@
+* invchain_l1_100: 100-stage CMOS inverter chain (l1)
+Vdd vdd 0 5
+.model NM1 NMOS(Level=1 Vto=0.7 Kp=110e-6 Gamma=0.45 Phi=0.7 Lambda=0.03 Tox=20e-9 Cgso=3e-10 Cgdo=3e-10 Cj=2e-4 Cjsw=1e-9 Mj=0.5 Mjsw=0.33 Pb=0.8)
+.model PM1 PMOS(Level=1 Vto=-0.75 Kp=45e-6 Gamma=0.5 Phi=0.7 Lambda=0.04 Tox=20e-9 Cgso=3e-10 Cgdo=3e-10 Cj=3e-4 Cjsw=1.2e-9 Mj=0.5 Mjsw=0.33 Pb=0.8)
+V1 n0 0 PULSE(0 5 1e-9 1e-10 1e-10 5e-9 10e-9)
+Mn0 n1 n0 0 0 NM1 W=2e-06 L=1e-06
+Mp0 n1 n0 vdd vdd PM1 W=5e-06 L=1e-06
+Cl0 n1 0 5e-15
+Mn1 n2 n1 0 0 NM1 W=2e-06 L=1e-06
+Mp1 n2 n1 vdd vdd PM1 W=5e-06 L=1e-06
+Cl1 n2 0 5e-15
+Mn2 n3 n2 0 0 NM1 W=2e-06 L=1e-06
+Mp2 n3 n2 vdd vdd PM1 W=5e-06 L=1e-06
+Cl2 n3 0 5e-15
+Mn3 n4 n3 0 0 NM1 W=2e-06 L=1e-06
+Mp3 n4 n3 vdd vdd PM1 W=5e-06 L=1e-06
+Cl3 n4 0 5e-15
+Mn4 n5 n4 0 0 NM1 W=2e-06 L=1e-06
+Mp4 n5 n4 vdd vdd PM1 W=5e-06 L=1e-06
+Cl4 n5 0 5e-15
+Mn5 n6 n5 0 0 NM1 W=2e-06 L=1e-06
+Mp5 n6 n5 vdd vdd PM1 W=5e-06 L=1e-06
+Cl5 n6 0 5e-15
+Mn6 n7 n6 0 0 NM1 W=2e-06 L=1e-06
+Mp6 n7 n6 vdd vdd PM1 W=5e-06 L=1e-06
+Cl6 n7 0 5e-15
+Mn7 n8 n7 0 0 NM1 W=2e-06 L=1e-06
+Mp7 n8 n7 vdd vdd PM1 W=5e-06 L=1e-06
+Cl7 n8 0 5e-15
+Mn8 n9 n8 0 0 NM1 W=2e-06 L=1e-06
+Mp8 n9 n8 vdd vdd PM1 W=5e-06 L=1e-06
+Cl8 n9 0 5e-15
+Mn9 n10 n9 0 0 NM1 W=2e-06 L=1e-06
+Mp9 n10 n9 vdd vdd PM1 W=5e-06 L=1e-06
+Cl9 n10 0 5e-15
+Mn10 n11 n10 0 0 NM1 W=2e-06 L=1e-06
+Mp10 n11 n10 vdd vdd PM1 W=5e-06 L=1e-06
+Cl10 n11 0 5e-15
+Mn11 n12 n11 0 0 NM1 W=2e-06 L=1e-06
+Mp11 n12 n11 vdd vdd PM1 W=5e-06 L=1e-06
+Cl11 n12 0 5e-15
+Mn12 n13 n12 0 0 NM1 W=2e-06 L=1e-06
+Mp12 n13 n12 vdd vdd PM1 W=5e-06 L=1e-06
+Cl12 n13 0 5e-15
+Mn13 n14 n13 0 0 NM1 W=2e-06 L=1e-06
+Mp13 n14 n13 vdd vdd PM1 W=5e-06 L=1e-06
+Cl13 n14 0 5e-15
+Mn14 n15 n14 0 0 NM1 W=2e-06 L=1e-06
+Mp14 n15 n14 vdd vdd PM1 W=5e-06 L=1e-06
+Cl14 n15 0 5e-15
+Mn15 n16 n15 0 0 NM1 W=2e-06 L=1e-06
+Mp15 n16 n15 vdd vdd PM1 W=5e-06 L=1e-06
+Cl15 n16 0 5e-15
+Mn16 n17 n16 0 0 NM1 W=2e-06 L=1e-06
+Mp16 n17 n16 vdd vdd PM1 W=5e-06 L=1e-06
+Cl16 n17 0 5e-15
+Mn17 n18 n17 0 0 NM1 W=2e-06 L=1e-06
+Mp17 n18 n17 vdd vdd PM1 W=5e-06 L=1e-06
+Cl17 n18 0 5e-15
+Mn18 n19 n18 0 0 NM1 W=2e-06 L=1e-06
+Mp18 n19 n18 vdd vdd PM1 W=5e-06 L=1e-06
+Cl18 n19 0 5e-15
+Mn19 n20 n19 0 0 NM1 W=2e-06 L=1e-06
+Mp19 n20 n19 vdd vdd PM1 W=5e-06 L=1e-06
+Cl19 n20 0 5e-15
+Mn20 n21 n20 0 0 NM1 W=2e-06 L=1e-06
+Mp20 n21 n20 vdd vdd PM1 W=5e-06 L=1e-06
+Cl20 n21 0 5e-15
+Mn21 n22 n21 0 0 NM1 W=2e-06 L=1e-06
+Mp21 n22 n21 vdd vdd PM1 W=5e-06 L=1e-06
+Cl21 n22 0 5e-15
+Mn22 n23 n22 0 0 NM1 W=2e-06 L=1e-06
+Mp22 n23 n22 vdd vdd PM1 W=5e-06 L=1e-06
+Cl22 n23 0 5e-15
+Mn23 n24 n23 0 0 NM1 W=2e-06 L=1e-06
+Mp23 n24 n23 vdd vdd PM1 W=5e-06 L=1e-06
+Cl23 n24 0 5e-15
+Mn24 n25 n24 0 0 NM1 W=2e-06 L=1e-06
+Mp24 n25 n24 vdd vdd PM1 W=5e-06 L=1e-06
+Cl24 n25 0 5e-15
+Mn25 n26 n25 0 0 NM1 W=2e-06 L=1e-06
+Mp25 n26 n25 vdd vdd PM1 W=5e-06 L=1e-06
+Cl25 n26 0 5e-15
+Mn26 n27 n26 0 0 NM1 W=2e-06 L=1e-06
+Mp26 n27 n26 vdd vdd PM1 W=5e-06 L=1e-06
+Cl26 n27 0 5e-15
+Mn27 n28 n27 0 0 NM1 W=2e-06 L=1e-06
+Mp27 n28 n27 vdd vdd PM1 W=5e-06 L=1e-06
+Cl27 n28 0 5e-15
+Mn28 n29 n28 0 0 NM1 W=2e-06 L=1e-06
+Mp28 n29 n28 vdd vdd PM1 W=5e-06 L=1e-06
+Cl28 n29 0 5e-15
+Mn29 n30 n29 0 0 NM1 W=2e-06 L=1e-06
+Mp29 n30 n29 vdd vdd PM1 W=5e-06 L=1e-06
+Cl29 n30 0 5e-15
+Mn30 n31 n30 0 0 NM1 W=2e-06 L=1e-06
+Mp30 n31 n30 vdd vdd PM1 W=5e-06 L=1e-06
+Cl30 n31 0 5e-15
+Mn31 n32 n31 0 0 NM1 W=2e-06 L=1e-06
+Mp31 n32 n31 vdd vdd PM1 W=5e-06 L=1e-06
+Cl31 n32 0 5e-15
+Mn32 n33 n32 0 0 NM1 W=2e-06 L=1e-06
+Mp32 n33 n32 vdd vdd PM1 W=5e-06 L=1e-06
+Cl32 n33 0 5e-15
+Mn33 n34 n33 0 0 NM1 W=2e-06 L=1e-06
+Mp33 n34 n33 vdd vdd PM1 W=5e-06 L=1e-06
+Cl33 n34 0 5e-15
+Mn34 n35 n34 0 0 NM1 W=2e-06 L=1e-06
+Mp34 n35 n34 vdd vdd PM1 W=5e-06 L=1e-06
+Cl34 n35 0 5e-15
+Mn35 n36 n35 0 0 NM1 W=2e-06 L=1e-06
+Mp35 n36 n35 vdd vdd PM1 W=5e-06 L=1e-06
+Cl35 n36 0 5e-15
+Mn36 n37 n36 0 0 NM1 W=2e-06 L=1e-06
+Mp36 n37 n36 vdd vdd PM1 W=5e-06 L=1e-06
+Cl36 n37 0 5e-15
+Mn37 n38 n37 0 0 NM1 W=2e-06 L=1e-06
+Mp37 n38 n37 vdd vdd PM1 W=5e-06 L=1e-06
+Cl37 n38 0 5e-15
+Mn38 n39 n38 0 0 NM1 W=2e-06 L=1e-06
+Mp38 n39 n38 vdd vdd PM1 W=5e-06 L=1e-06
+Cl38 n39 0 5e-15
+Mn39 n40 n39 0 0 NM1 W=2e-06 L=1e-06
+Mp39 n40 n39 vdd vdd PM1 W=5e-06 L=1e-06
+Cl39 n40 0 5e-15
+Mn40 n41 n40 0 0 NM1 W=2e-06 L=1e-06
+Mp40 n41 n40 vdd vdd PM1 W=5e-06 L=1e-06
+Cl40 n41 0 5e-15
+Mn41 n42 n41 0 0 NM1 W=2e-06 L=1e-06
+Mp41 n42 n41 vdd vdd PM1 W=5e-06 L=1e-06
+Cl41 n42 0 5e-15
+Mn42 n43 n42 0 0 NM1 W=2e-06 L=1e-06
+Mp42 n43 n42 vdd vdd PM1 W=5e-06 L=1e-06
+Cl42 n43 0 5e-15
+Mn43 n44 n43 0 0 NM1 W=2e-06 L=1e-06
+Mp43 n44 n43 vdd vdd PM1 W=5e-06 L=1e-06
+Cl43 n44 0 5e-15
+Mn44 n45 n44 0 0 NM1 W=2e-06 L=1e-06
+Mp44 n45 n44 vdd vdd PM1 W=5e-06 L=1e-06
+Cl44 n45 0 5e-15
+Mn45 n46 n45 0 0 NM1 W=2e-06 L=1e-06
+Mp45 n46 n45 vdd vdd PM1 W=5e-06 L=1e-06
+Cl45 n46 0 5e-15
+Mn46 n47 n46 0 0 NM1 W=2e-06 L=1e-06
+Mp46 n47 n46 vdd vdd PM1 W=5e-06 L=1e-06
+Cl46 n47 0 5e-15
+Mn47 n48 n47 0 0 NM1 W=2e-06 L=1e-06
+Mp47 n48 n47 vdd vdd PM1 W=5e-06 L=1e-06
+Cl47 n48 0 5e-15
+Mn48 n49 n48 0 0 NM1 W=2e-06 L=1e-06
+Mp48 n49 n48 vdd vdd PM1 W=5e-06 L=1e-06
+Cl48 n49 0 5e-15
+Mn49 n50 n49 0 0 NM1 W=2e-06 L=1e-06
+Mp49 n50 n49 vdd vdd PM1 W=5e-06 L=1e-06
+Cl49 n50 0 5e-15
+Mn50 n51 n50 0 0 NM1 W=2e-06 L=1e-06
+Mp50 n51 n50 vdd vdd PM1 W=5e-06 L=1e-06
+Cl50 n51 0 5e-15
+Mn51 n52 n51 0 0 NM1 W=2e-06 L=1e-06
+Mp51 n52 n51 vdd vdd PM1 W=5e-06 L=1e-06
+Cl51 n52 0 5e-15
+Mn52 n53 n52 0 0 NM1 W=2e-06 L=1e-06
+Mp52 n53 n52 vdd vdd PM1 W=5e-06 L=1e-06
+Cl52 n53 0 5e-15
+Mn53 n54 n53 0 0 NM1 W=2e-06 L=1e-06
+Mp53 n54 n53 vdd vdd PM1 W=5e-06 L=1e-06
+Cl53 n54 0 5e-15
+Mn54 n55 n54 0 0 NM1 W=2e-06 L=1e-06
+Mp54 n55 n54 vdd vdd PM1 W=5e-06 L=1e-06
+Cl54 n55 0 5e-15
+Mn55 n56 n55 0 0 NM1 W=2e-06 L=1e-06
+Mp55 n56 n55 vdd vdd PM1 W=5e-06 L=1e-06
+Cl55 n56 0 5e-15
+Mn56 n57 n56 0 0 NM1 W=2e-06 L=1e-06
+Mp56 n57 n56 vdd vdd PM1 W=5e-06 L=1e-06
+Cl56 n57 0 5e-15
+Mn57 n58 n57 0 0 NM1 W=2e-06 L=1e-06
+Mp57 n58 n57 vdd vdd PM1 W=5e-06 L=1e-06
+Cl57 n58 0 5e-15
+Mn58 n59 n58 0 0 NM1 W=2e-06 L=1e-06
+Mp58 n59 n58 vdd vdd PM1 W=5e-06 L=1e-06
+Cl58 n59 0 5e-15
+Mn59 n60 n59 0 0 NM1 W=2e-06 L=1e-06
+Mp59 n60 n59 vdd vdd PM1 W=5e-06 L=1e-06
+Cl59 n60 0 5e-15
+Mn60 n61 n60 0 0 NM1 W=2e-06 L=1e-06
+Mp60 n61 n60 vdd vdd PM1 W=5e-06 L=1e-06
+Cl60 n61 0 5e-15
+Mn61 n62 n61 0 0 NM1 W=2e-06 L=1e-06
+Mp61 n62 n61 vdd vdd PM1 W=5e-06 L=1e-06
+Cl61 n62 0 5e-15
+Mn62 n63 n62 0 0 NM1 W=2e-06 L=1e-06
+Mp62 n63 n62 vdd vdd PM1 W=5e-06 L=1e-06
+Cl62 n63 0 5e-15
+Mn63 n64 n63 0 0 NM1 W=2e-06 L=1e-06
+Mp63 n64 n63 vdd vdd PM1 W=5e-06 L=1e-06
+Cl63 n64 0 5e-15
+Mn64 n65 n64 0 0 NM1 W=2e-06 L=1e-06
+Mp64 n65 n64 vdd vdd PM1 W=5e-06 L=1e-06
+Cl64 n65 0 5e-15
+Mn65 n66 n65 0 0 NM1 W=2e-06 L=1e-06
+Mp65 n66 n65 vdd vdd PM1 W=5e-06 L=1e-06
+Cl65 n66 0 5e-15
+Mn66 n67 n66 0 0 NM1 W=2e-06 L=1e-06
+Mp66 n67 n66 vdd vdd PM1 W=5e-06 L=1e-06
+Cl66 n67 0 5e-15
+Mn67 n68 n67 0 0 NM1 W=2e-06 L=1e-06
+Mp67 n68 n67 vdd vdd PM1 W=5e-06 L=1e-06
+Cl67 n68 0 5e-15
+Mn68 n69 n68 0 0 NM1 W=2e-06 L=1e-06
+Mp68 n69 n68 vdd vdd PM1 W=5e-06 L=1e-06
+Cl68 n69 0 5e-15
+Mn69 n70 n69 0 0 NM1 W=2e-06 L=1e-06
+Mp69 n70 n69 vdd vdd PM1 W=5e-06 L=1e-06
+Cl69 n70 0 5e-15
+Mn70 n71 n70 0 0 NM1 W=2e-06 L=1e-06
+Mp70 n71 n70 vdd vdd PM1 W=5e-06 L=1e-06
+Cl70 n71 0 5e-15
+Mn71 n72 n71 0 0 NM1 W=2e-06 L=1e-06
+Mp71 n72 n71 vdd vdd PM1 W=5e-06 L=1e-06
+Cl71 n72 0 5e-15
+Mn72 n73 n72 0 0 NM1 W=2e-06 L=1e-06
+Mp72 n73 n72 vdd vdd PM1 W=5e-06 L=1e-06
+Cl72 n73 0 5e-15
+Mn73 n74 n73 0 0 NM1 W=2e-06 L=1e-06
+Mp73 n74 n73 vdd vdd PM1 W=5e-06 L=1e-06
+Cl73 n74 0 5e-15
+Mn74 n75 n74 0 0 NM1 W=2e-06 L=1e-06
+Mp74 n75 n74 vdd vdd PM1 W=5e-06 L=1e-06
+Cl74 n75 0 5e-15
+Mn75 n76 n75 0 0 NM1 W=2e-06 L=1e-06
+Mp75 n76 n75 vdd vdd PM1 W=5e-06 L=1e-06
+Cl75 n76 0 5e-15
+Mn76 n77 n76 0 0 NM1 W=2e-06 L=1e-06
+Mp76 n77 n76 vdd vdd PM1 W=5e-06 L=1e-06
+Cl76 n77 0 5e-15
+Mn77 n78 n77 0 0 NM1 W=2e-06 L=1e-06
+Mp77 n78 n77 vdd vdd PM1 W=5e-06 L=1e-06
+Cl77 n78 0 5e-15
+Mn78 n79 n78 0 0 NM1 W=2e-06 L=1e-06
+Mp78 n79 n78 vdd vdd PM1 W=5e-06 L=1e-06
+Cl78 n79 0 5e-15
+Mn79 n80 n79 0 0 NM1 W=2e-06 L=1e-06
+Mp79 n80 n79 vdd vdd PM1 W=5e-06 L=1e-06
+Cl79 n80 0 5e-15
+Mn80 n81 n80 0 0 NM1 W=2e-06 L=1e-06
+Mp80 n81 n80 vdd vdd PM1 W=5e-06 L=1e-06
+Cl80 n81 0 5e-15
+Mn81 n82 n81 0 0 NM1 W=2e-06 L=1e-06
+Mp81 n82 n81 vdd vdd PM1 W=5e-06 L=1e-06
+Cl81 n82 0 5e-15
+Mn82 n83 n82 0 0 NM1 W=2e-06 L=1e-06
+Mp82 n83 n82 vdd vdd PM1 W=5e-06 L=1e-06
+Cl82 n83 0 5e-15
+Mn83 n84 n83 0 0 NM1 W=2e-06 L=1e-06
+Mp83 n84 n83 vdd vdd PM1 W=5e-06 L=1e-06
+Cl83 n84 0 5e-15
+Mn84 n85 n84 0 0 NM1 W=2e-06 L=1e-06
+Mp84 n85 n84 vdd vdd PM1 W=5e-06 L=1e-06
+Cl84 n85 0 5e-15
+Mn85 n86 n85 0 0 NM1 W=2e-06 L=1e-06
+Mp85 n86 n85 vdd vdd PM1 W=5e-06 L=1e-06
+Cl85 n86 0 5e-15
+Mn86 n87 n86 0 0 NM1 W=2e-06 L=1e-06
+Mp86 n87 n86 vdd vdd PM1 W=5e-06 L=1e-06
+Cl86 n87 0 5e-15
+Mn87 n88 n87 0 0 NM1 W=2e-06 L=1e-06
+Mp87 n88 n87 vdd vdd PM1 W=5e-06 L=1e-06
+Cl87 n88 0 5e-15
+Mn88 n89 n88 0 0 NM1 W=2e-06 L=1e-06
+Mp88 n89 n88 vdd vdd PM1 W=5e-06 L=1e-06
+Cl88 n89 0 5e-15
+Mn89 n90 n89 0 0 NM1 W=2e-06 L=1e-06
+Mp89 n90 n89 vdd vdd PM1 W=5e-06 L=1e-06
+Cl89 n90 0 5e-15
+Mn90 n91 n90 0 0 NM1 W=2e-06 L=1e-06
+Mp90 n91 n90 vdd vdd PM1 W=5e-06 L=1e-06
+Cl90 n91 0 5e-15
+Mn91 n92 n91 0 0 NM1 W=2e-06 L=1e-06
+Mp91 n92 n91 vdd vdd PM1 W=5e-06 L=1e-06
+Cl91 n92 0 5e-15
+Mn92 n93 n92 0 0 NM1 W=2e-06 L=1e-06
+Mp92 n93 n92 vdd vdd PM1 W=5e-06 L=1e-06
+Cl92 n93 0 5e-15
+Mn93 n94 n93 0 0 NM1 W=2e-06 L=1e-06
+Mp93 n94 n93 vdd vdd PM1 W=5e-06 L=1e-06
+Cl93 n94 0 5e-15
+Mn94 n95 n94 0 0 NM1 W=2e-06 L=1e-06
+Mp94 n95 n94 vdd vdd PM1 W=5e-06 L=1e-06
+Cl94 n95 0 5e-15
+Mn95 n96 n95 0 0 NM1 W=2e-06 L=1e-06
+Mp95 n96 n95 vdd vdd PM1 W=5e-06 L=1e-06
+Cl95 n96 0 5e-15
+Mn96 n97 n96 0 0 NM1 W=2e-06 L=1e-06
+Mp96 n97 n96 vdd vdd PM1 W=5e-06 L=1e-06
+Cl96 n97 0 5e-15
+Mn97 n98 n97 0 0 NM1 W=2e-06 L=1e-06
+Mp97 n98 n97 vdd vdd PM1 W=5e-06 L=1e-06
+Cl97 n98 0 5e-15
+Mn98 n99 n98 0 0 NM1 W=2e-06 L=1e-06
+Mp98 n99 n98 vdd vdd PM1 W=5e-06 L=1e-06
+Cl98 n99 0 5e-15
+Mn99 n100 n99 0 0 NM1 W=2e-06 L=1e-06
+Mp99 n100 n99 vdd vdd PM1 W=5e-06 L=1e-06
+Cl99 n100 0 5e-15
+.tran 2e-11 30e-9
+.end

@@ -1,0 +1,12 @@
+* buck_mos1: buck with level-1 NMOS high side, floating gate drive
+Vin vin 0 12
+.model NM1 NMOS(Level=1 Vto=0.7 Kp=110e-6 Gamma=0.45 Phi=0.7 Lambda=0.03 Tox=20e-9 Cgso=3e-10 Cgdo=3e-10 Cj=2e-4 Cjsw=1e-9 Mj=0.5 Mjsw=0.33 Pb=0.8)
+.model DFAST D(Is=1e-12 N=1.0 Rs=0.01 Cjo=50e-12 Vj=0.6 M=0.5 Tt=1e-9)
+Vg g sw PULSE(0 10 0 2e-8 2e-8 4e-6 1e-5)
+M1 vin g sw sw NM1 W=20e-3 L=2e-6
+D1 0 sw DFAST
+L1 sw out 47e-6
+C1 out 0 47e-6
+RL out 0 3
+.tran 2e-7 3e-3
+.end

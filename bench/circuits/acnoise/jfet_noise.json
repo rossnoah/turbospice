@@ -1,0 +1,10 @@
+{
+ "analysis": "noise",
+ "category": "acnoise",
+ "description": "JFET CS amp noise",
+ "family": "noise",
+ "name": "jfet_noise",
+ "probes": [
+  "onoise"
+ ]
+}

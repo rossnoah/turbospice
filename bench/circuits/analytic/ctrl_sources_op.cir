@@ -1,0 +1,16 @@
+* ctrl_sources_op: E/G/F/H chain at the operating point
+V1 a 0 1.5
+R1 a b 1e3
+R2 b 0 2e3
+E1 c 0 b 0 3
+R3 c d 500
+G1 0 e d 0 2e-3
+R4 e 0 1.5e3
+Vs e f 0
+R5 f 0 750
+F1 0 g Vs 4
+R6 g 0 100
+H1 h 0 Vs 2e3
+R7 h 0 1e3
+.op
+.end

@@ -1,0 +1,10 @@
+* lc_lossy_ac: 3rd-order LC filter with lossy inductor
+V1 src 0 DC 0 AC 1
+Rs src in 50
+C1 in 0 3.18e-9
+L2 in m 15.9e-6
+R2 m n 2
+C3 n 0 3.18e-9
+RL n 0 50
+.ac dec 50 1e4 1e8
+.end

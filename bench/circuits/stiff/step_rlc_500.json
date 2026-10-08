@@ -1,0 +1,26 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "compare": "features",
+ "description": ".step of R over 500 values (RLC, pulse train)",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "step",
+ "features": [
+  {
+   "from": 0.0,
+   "kind": "max",
+   "name": "vmax",
+   "probe": "v(out)",
+   "to": 5e-06
+  }
+ ],
+ "name": "step_rlc_500",
+ "probes": [
+  "v(out)"
+ ],
+ "tight_n": 4000,
+ "tstop": 5e-06
+}

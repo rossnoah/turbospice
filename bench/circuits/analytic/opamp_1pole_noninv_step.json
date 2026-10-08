@@ -1,0 +1,48 @@
+{
+ "analysis": "tran",
+ "category": "analytic",
+ "description": "single-pole opamp model, G=10 non-inverting, step",
+ "family": "opamp",
+ "name": "opamp_1pole_noninv_step",
+ "probes": [
+  "v(out)"
+ ],
+ "truth": [
+  {
+   "kind": "modes",
+   "modes": [
+    {
+     "a0": -0.0001589682047693641,
+     "a1": 9.99900009999,
+     "poles": [
+      [
+       -62899.37106918239,
+       0.0
+      ]
+     ],
+     "res": [
+      [
+       0.0001589682047693641,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "offset": 0.0,
+   "signal": "v(out)",
+   "terms": [
+    [
+     1e-06,
+     999999.9999999991,
+     0
+    ],
+    [
+     1.1e-06,
+     -999999.9999999991,
+     0
+    ]
+   ]
+  }
+ ],
+ "tstop": 2e-05
+}

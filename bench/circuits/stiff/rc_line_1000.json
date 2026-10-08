@@ -1,0 +1,15 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "description": "1000-section RC line",
+ "family": "scaling",
+ "name": "rc_line_1000",
+ "probes": [
+  "v(n250)",
+  "v(n500)"
+ ],
+ "save": true,
+ "tight_n": 4000,
+ "timeout": 900,
+ "tstop": 3.0000000000000004e-07
+}

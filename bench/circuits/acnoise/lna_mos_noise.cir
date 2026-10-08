@@ -1,0 +1,13 @@
+* lna_mos_noise: MOS (level 3) CS LNA noise
+Vdd vdd 0 3.3
+.model NM3 NMOS(Level=3 Vto=0.65 Kp=100e-6 Gamma=0.5 Phi=0.7 Tox=15e-9 Nsub=1e16 Uo=550 Vmax=1.5e5 Theta=0.1 Eta=0.02 Kappa=0.2 Xj=0.2e-6 Ld=0.05e-6 Cgso=2.5e-10 Cgdo=2.5e-10 Cj=2e-4 Cjsw=1e-9 Pb=0.8)
+V1 in 0 DC 0 AC 1
+Rs in g0 50
+Cg g0 g 10e-12
+Rbias g bias 100e3
+Vb bias 0 1.0
+M1 d g 0 0 NM3 W=100e-6 L=0.5e-6
+Rd vdd d 1e3
+CL d 0 0.2e-12
+.noise v(d) V1 dec 20 1e4 1e10
+.end

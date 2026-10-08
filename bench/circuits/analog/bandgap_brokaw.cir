@@ -1,0 +1,13 @@
+* bandgap_brokaw: Brokaw-style bandgap with ideal amplifier, temperature sweep
+Vcc vcc 0 5
+.model QN NPN(Is=1e-15 Bf=180 Vaf=90 Br=4 Rb=40 Re=0.4 Rc=4 Cje=8e-12 Vje=0.75 Mje=0.33 Cjc=4e-12 Vjc=0.7 Mjc=0.4 Tf=0.35e-9 Tr=40e-9 Ikf=0.08)
+Q1 c1 b e1 QN
+Q2 c2 b e2 QN 8
+R1 e2 e1 600
+R2 e1 0 3.6e3
+Rc1 vcc c1 10e3
+Rc2 vcc c2 10e3
+E1 b 0 c1 c2 1e4
+Rout b 0 1e6
+.dc temp -40 125 5
+.end
