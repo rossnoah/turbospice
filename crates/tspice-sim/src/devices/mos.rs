@@ -80,6 +80,8 @@ struct MModel {
     ld: f64,
     wd: f64,
     fc: f64,
+    /// Bulk-junction transit time (levels 1-3; LTspice extension).
+    tt: f64,
     /// Kelvin.
     tnom: f64,
     /// `t_abs` / `t_rel_gobal` device-temperature overrides.
@@ -272,6 +274,11 @@ impl MModel {
             ld: mp(m, "ld", 0.0),
             wd: mp(m, "wd", mp(m, "dw", 0.0)),
             fc: mp(m, "fc", 0.5),
+            tt: if level == Level::L6 {
+                0.0
+            } else {
+                mp(m, "tt", 0.0)
+            },
             tnom,
             // level 2 ignores t_abs / t_rel_gobal (see tnom above; levels
             // 1, 3 and 6 honour them)
@@ -1051,6 +1058,11 @@ impl DeviceGroup for MosGroup {
                 let (q2, c2) = depletion(vbs, d.czbssw, d.pb, d.m.mjsw, d.m.fc);
                 (q1 + q2, c1 + c2)
             };
+            // diffusion charge tt*I of the bulk junctions, the gmin shunt
+            // included (oracle, coverage mos1_ac2: C = tt*gmin at reverse
+            // bias)
+            let (qbd, capbd) = (qbd + d.m.tt * cbd_dc, capbd + d.m.tt * gbd_dc);
+            let (qbs, capbs) = (qbs + d.m.tt * cbs_dc, capbs + d.m.tt * gbs_dc);
             let ovgs = d.m.cgso * d.weff * d.mult;
             let ovgd = d.m.cgdo * d.weff * d.mult;
             let ovgb = d.m.cgbo * d.leff * d.mult;

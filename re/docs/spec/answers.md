@@ -558,6 +558,10 @@ preprocessing, Xj, Ld, Nfs, Ucrit/Uexp, Delta, Neff, Vmax, Theta, Eta, Kappa) to
   plain device at 223/290/388 °C; `t_rel_gobal=50` that of 283/350/448 °C). Level 2 ignores
   `t_abs`, `t_rel_gobal` and `t_measured` (of these it accepts only `tnom`/`tref`):
   `t_measured=0/50/90` gives exactly the default-Tnom device.
+- **`Tt` on the bulk junctions** (levels 1–3; LTspice accepts `tt` at levels 1, 2 and 3,
+  not at level 6): the junctions carry the diffusion charge Tt·I with the gmin shunt
+  included, so even reverse-biased junctions show C = Tt·gmin in `.ac` (coverage `mos1_ac2`:
+  Tt=1n, Vbd ≈ −2 V, Im(Ib) = ω·1e-21 F·2 V from 1 kHz to 10 GHz).
 - Far above room temperature φ(T) goes negative (Kp=50u Vto=.7, about 300 °C): LTspice keeps
   running with no body term, and level 3 (Tox=50n, otherwise default) equals level 1 to 5
   digits at 250–500 °C; level 6 runs too.
