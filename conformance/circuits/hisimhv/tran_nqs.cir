@@ -1,0 +1,16 @@
+* HiSIM_HV (level 73) NQS model (CONQS=1) in a transient, next to the same device without it.
+* Gear integration (with trap LTspice's gate current rings); the gate-current spikes at the
+* edges depend on the time grid (wider limits, as hisimhv/tran).
+* tspice: tier=tolerance nrms=0.01 maxerr=0.2
+Vd d 0 2
+Vg g 0 PULSE(0 2 1n 0.1n 0.1n 5n 20n) AC 1
+Rd d dd 1k
+M1 dd g 0 0 MN L=10u W=10u
+M2 dd2 g 0 0 MQ L=10u W=10u
+Rd2 d dd2 1k
+.model MN NMOS(level=73 tox=7n conqs=1)
+.model MQ NMOS(level=73 tox=7n)
+.tran 0 12n 0 0.02n
+.options method=gear
+.options numdgt=16 plotwinsize=0
+.end

@@ -1184,7 +1184,7 @@ Oracle runs (eng-models workstream, 2026-10-08), conformance `hisimhv/` (`dc_iv`
 | Raw files | No level-73 terminal currents in the `.op`, `.dc`, `.ac` or `.tran` raw files. |
 | Small signal | Gate- and drain-driven `.ac` currents agree to 1e-5 in linear and saturation. Exception: with Vds = 8 V (saturation, drift resistance, body tied to a source) the imaginary part of the bulk current is 0.46 times HiSIM_HV 1.2.1's (C_b ~ 1.2 fF vs 2.6 fF; drain and gate currents agree). Not reproduced; `ac_drain` does not compare I(Vb). |
 | Transient | With the default trapezoidal integration LTspice's gate current rings after each gate edge (alternating sign from step to step); with `method=gear` the waveforms agree, except the gate-current spikes at the edges, which depend on the time grid (max error 0.18 of the signal range). |
-| NQS | `CONQS=1` is not supported in turbo-spice (reported as unsupported). |
+| NQS | `CONQS=1` is HiSIM_HV 1.2.1's NQS model (the carrier charges `qi_nqs`, `qb_nqs` as two extra unknowns per device). DC is unchanged (`coverage/models/hisimhv/hisimhv_dcauto1`); the transient (`hisimhv/tran_nqs`, gate pulse into a 10u/10u device, Gear) and `.ac` up to 100 GHz (`hisimhv/ac_nqs`, within 0.35%) agree with LTspice. |
 | Noise | hsmhvnoi.c's sources (`rd`, `rs`, `id`, `1ovf`, `ign`; drift-resistance noise only with CORSRD=1 or 3). In the `.noise` raw the level-73 vectors come after the resistors (other MOSFETs come before them) (`hisimhv/noise`, agrees to 4e-4). |
 
 ## Mextram (BJT level 504 and level 2, models.md level table)

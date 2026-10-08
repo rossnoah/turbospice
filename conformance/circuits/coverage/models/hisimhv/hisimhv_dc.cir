@@ -1,5 +1,5 @@
 * MOSFET HiSIM-HV (level 73), dc bench: tox nsubc vfbc muecb0 rd rs
-* tspice: tier=known-diff reason="unsupported: HiSIM-HV (level 73) not implemented"
+* tspice: tier=known-diff reason="small-diff: HiSIM-HV I(Vd) 1% off in one run (run 5)"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -0.5

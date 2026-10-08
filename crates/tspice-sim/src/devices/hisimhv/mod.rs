@@ -38,8 +38,7 @@
 //! * [`acld`]: small signal (`hsmhvacld.c`);
 //! * [`util`]: the macro functions.
 //!
-//! Not included: the NQS model (`CONQS = 1` is rejected), device bypass and
-//! the predictor. LTspice writes no terminal currents for level 73.
+//! Not included: device bypass and the predictor. LTspice writes no terminal currents for level 73.
 
 pub mod acld;
 pub mod defs;
@@ -106,12 +105,6 @@ impl HisimHvGroup {
             model.tnom = p.tnom;
         }
         setup::setup_model(&mut model);
-        if model.conqs != 0.0 {
-            return Err(SimError::Unsupported(format!(
-                "{}: HiSIM_HV NQS model (CONQS=1)",
-                e.name
-            )));
-        }
         let mut here = Inst::default();
         for (k, v) in &e.params {
             let k = k.to_ascii_lowercase();
@@ -288,7 +281,18 @@ impl DeviceGroup for HisimHvGroup {
             if here.coselfheat <= 0.0 {
                 here.tempNode = 0;
             }
-            let base = a.states(defs::NUM_STATES);
+            // NQS (CONQS=1): the carrier charges are two extra unknowns
+            // (hsmhvset.c `qi_nqs`, `qb_nqs`)
+            if model.conqs != 0.0 {
+                here.qiNode = a.internal_node(format!("{name}#qi_nqs"));
+                here.qbNode = a.internal_node(format!("{name}#qb_nqs"));
+            }
+            // the NQS states follow the 29 QS ones (hsmhvdef.h `HSMHVqi_nqs` = +30 .. +33)
+            let base = a.states(if model.conqs != 0.0 {
+                34
+            } else {
+                defs::NUM_STATES
+            });
             here.set_states(base);
         }
         Ok(())
