@@ -1,0 +1,14 @@
+* library: generic sharply saturating ferrite drum-core inductor (ind_hardsat), library/sub/inductors.sub
+* Parameter targets: L0 = 10 uH, 30 % drop at Isat = 3 A, DCR 30 mOhm.
+* check: l10k#1 9.5u 10.5u
+* check: l10k#2 6.7u 7.3u
+* check: rdc#1 29m 31m
+I1 0 a DC {Ib} AC 1
+X1 a 0 ind_hardsat L0=10u Isat=3 DCR=30m Cpar=5p
+.lib inductors.sub
+.step param Ib list 0 3
+.ac dec 20 10 10Meg
+.meas ac l10k FIND im(V(a))/(2*pi*10k) AT=10k
+.meas ac rdc FIND re(V(a)) AT=10
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,21 @@
+* library: neon glow lamp, LTspice neonbulb-compatible interface, library/sub/neonbulb.sub
+* tspice: edge_level=nan edge_tol=5e-4 nrms=0.03 reason="strike/extinguish instants differ by about one time step"
+* Relaxation oscillator: 150 V through 1 Meg into 100 nF across the lamp
+* (Vstrike 100, Vhold 50, Zon 2k, Ihold 200u: extinguishes at 50.4 V).
+* Target (analytic): period ~ R*C*ln((150-50.4)/(150-100)) = 68.9 ms   +-5 %
+* Oracle comparison with LTspice's own neonbulb.sub (loaded from its library
+* at run time, same parameters): period 70.74 ms, peak 100.05 V
+* (ours 70.30 ms, 99.99 V).
+*   plus the short glow discharge; lamp strikes at 100 V +-2 %.
+* check: period 65.5m 72.4m
+* check: vpk 98 102
+V1 v 0 PWL(0 0 1m 150)
+R1 v a 1Meg
+C1 a 0 100n
+X1 a 0 neonbulb
+.lib neonbulb.sub
+.tran 0 400m 0 20u
+.meas tran period TRIG V(a) VAL=75 RISE=2 TARG V(a) VAL=75 RISE=3
+.meas tran vpk MAX V(a) FROM 100m TO 400m
+.options numdgt=16 plotwinsize=0
+.end

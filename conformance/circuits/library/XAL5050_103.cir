@@ -1,0 +1,20 @@
+* library: Coilcraft XAL5050-103 (10 uH), library/sub/inductors.sub
+* Datasheet targets (electrical-specification table)        tolerance
+*   L at 0 A                    10 uH                          +-5 %
+*   L at Isat = 4.9 A           -30 % (7.0 uH)                 +-0.3 uH
+*   DCR                         40.9 mOhm typ                  39..43 mOhm
+*   SRF                         15 MHz typ                     13..17 MHz
+* check: l10k#1 9.5u 10.5u
+* check: l10k#2 6.7u 7.3u
+* check: rdc#1 39m 43m
+* check: fsrf#1 13Meg 17Meg
+I1 0 a DC {Ib} AC 1
+X1 a 0 XAL5050_103
+.lib inductors.sub
+.step param Ib list 0 4.9
+.ac dec 20 10 100Meg
+.meas ac l10k FIND im(V(a))/(2*pi*10k) AT=10k
+.meas ac rdc FIND re(V(a)) AT=10
+.meas ac fsrf WHEN im(V(a))=0
+.options numdgt=16 plotwinsize=0
+.end

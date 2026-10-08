@@ -1,0 +1,20 @@
+* library: potentiometer (linear and audio taper), library/sub/potentiometer.sub
+* 1 V across the track; wiper voltage = 1 - fraction(pin 1 .. wiper).
+* Targets (taper definitions)                                tolerance
+*   linear, pos 0.25 / 0.5      wiper at 0.75 / 0.50 V          +-0.5 %
+*   audio (A), pos 0.5          10 % at mid-rotation -> 0.90 V  +-0.5 %
+* check: vlin#1 0.745 0.755
+* check: vlin#2 0.4975 0.5025
+* check: vlog#2 0.895 0.905
+V1 a 0 1
+X1 a w1 0 potentiometer R=10k pos={p}
+X2 a w2 0 potentiometer R=10k pos={p} taper=1
+R1 w1 0 1G
+R2 w2 0 1G
+.lib potentiometer.sub
+.step param p list 0.25 0.5
+.tran 1m
+.meas tran vlin FIND V(w1) AT=1m
+.meas tran vlog FIND V(w2) AT=1m
+.options numdgt=16 plotwinsize=0
+.end

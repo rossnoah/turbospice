@@ -1,0 +1,25 @@
+* library: Vishay NTCLE100E3103 10 k NTC thermistor, library/sub/thermistors.sub
+* X1: 10 uA probe current (negligible self-heating) at ambient 0, 25, 85 C.
+* X2: 10 V across 10 k: self-heating rise = P/Dth, read back from R(T).
+* Datasheet targets                                          tolerance
+*   R at 25 C                   10.0 k                         +-1 %
+*   R at 85 C                   1.07 k (R/T table)             +-3 %
+*   R at 0 C                    32.6 k (R/T table)             +-5 % (beta model)
+*   self-heating, 10 mW         dissipation constant 7 mW/K -> about 1.4 K   1.1..1.7 K
+* check: r#1 31.0k 34.2k
+* check: r#2 9.9k 10.1k
+* check: r#3 1.038k 1.102k
+* check: dt#2 1.1 1.7
+I1 0 a 10u
+X1 a 0 NTCLE100E3103 Ta={Ta}
+V2 b 0 10
+R2 b c 1m
+X2 c 0 NTCLE100E3103 Ta={Ta}
+.lib thermistors.sub
+.step param Ta list 0 25 85
+.tran 0 150 0 0.5
+.meas tran r FIND V(a)/10u AT=150
+.meas tran r2 FIND V(c)/I(R2) AT=150
+.meas tran dt PARAM 1/(ln(r2/10k)/3977+1/298.15)-273.15-Ta
+.options numdgt=16 plotwinsize=0
+.end

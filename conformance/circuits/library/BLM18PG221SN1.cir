@@ -1,0 +1,21 @@
+* library: Murata BLM18PG221SN1 ferrite bead, library/sub/beads.sub
+* X1 is the subcircuit; L1 is the same part LTspice-style (an inductor with
+* Rser/Rpar/Cpar, what the bead picker writes from library/cmp/standard.bead).
+* Datasheet targets                                          tolerance
+*   |Z| at 100 MHz              220 ohm                        +-25 % (datasheet)
+*   DC resistance               0.10 ohm max                   0.03..0.10
+* check: z100m 165 275
+* check: zl100m 165 275
+* check: rdc 0.03 0.1
+I1 0 a AC 1
+X1 a 0 BLM18PG221SN1
+I2 0 b AC 1
+L1 b 0 0.47u Rser=50m Rpar=290 Cpar=0.65p
+.lib beads.sub
+.ac dec 50 10 3G
+.meas ac z100m FIND mag(V(a)) AT=100Meg
+.meas ac zl100m FIND mag(V(b)) AT=100Meg
+.meas ac rdc FIND mag(V(a)) AT=10
+.meas ac zpk MAX mag(V(a))
+.options numdgt=16 plotwinsize=0
+.end

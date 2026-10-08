@@ -1,0 +1,47 @@
+* TurboSpice library: loudspeaker and piezo loads (clean-room;
+* MIT OR Apache-2.0). Pins + - (electrical terminals).
+*
+* speaker: moving-coil loudspeaker from its Thiele-Small parameters
+* (textbook electrical equivalent, e.g. Small, "Direct-radiator loudspeaker
+* system analysis", JAES 1972):
+*   Re  voice-coil DC resistance (ohm), Le voice-coil inductance (H)
+*   Fs  free-air resonance (Hz), Qms mechanical Q, Qes electrical Q
+* The motional impedance is a parallel R-L-C:
+*   Res = Re*Qms/Qes, Lces = Re/(2*pi*Fs*Qes), Cmes = Qes/(2*pi*Fs*Re)
+* so |Z| peaks at Fs with Re+Res. Node cone: voltage proportional to cone
+* velocity (the motional EMF).
+.subckt speaker + - params: Re=6.4 Le=0.4m Fs=60 Qms=3.5 Qes=0.5
+R1 + 1 {Re}
+L1 1 cone {Le}
+Rm cone - {Re*Qms/Qes}
+Lm cone - {Re/(2*pi*Fs*Qes)}
+Cm cone - {Qes/(2*pi*Fs*Re)}
+.ends speaker
+
+* SPK_8R_WOOFER: generic 8 ohm nominal 6.5-inch woofer. T/S figures
+* typical of such drivers' datasheets: Re = 6.4 ohm, Le = 0.4 mH,
+* Fs = 60 Hz, Qms = 3.5, Qes = 0.5 (Qts = 0.44).
+* Expected: |Z| peak 51.2 ohm at 60 Hz; |Z| minimum above Fs near Re.
+.subckt SPK_8R_WOOFER + -
+X1 + - speaker Re=6.4 Le=0.4m Fs=60 Qms=3.5 Qes=0.5
+.ends SPK_8R_WOOFER
+
+* piezo: piezoelectric diaphragm / buzzer, Butterworth-Van Dyke circuit.
+*   C0  clamped (static) capacitance (F)
+*   Fr  series (mechanical) resonance (Hz)
+*   R1  motional resistance (ohm), keff2 ratio C1/C0
+.subckt piezo + - params: C0=10n Fr=6.3k R1=300 keff2=0.1
+C0 + - {C0}
+Lm + 1 {1/((2*pi*Fr)**2*keff2*C0)}
+Cm 1 2 {keff2*C0}
+Rm 2 - {R1}
+.ends piezo
+
+* Murata 7BB-20-6 piezo diaphragm (20 mm). Datasheet:
+*   resonant frequency 6.3 kHz +-0.6 kHz, resonant impedance <= 350 ohm,
+*   capacitance 10 nF +-30 % at 1 kHz.
+* Fit: C0 = 9.1 nF and C1 = 0.91 nF (the motional arm adds 10 % below
+*   resonance -> 10.0 nF apparent at 1 kHz), R1 = 300 ohm, Fr = 6.3 kHz.
+.subckt PIEZO_7BB_20_6 + -
+X1 + - piezo C0=9.1n Fr=6.3k R1=300 keff2=0.1
+.ends PIEZO_7BB_20_6

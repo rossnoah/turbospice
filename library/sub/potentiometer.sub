@@ -1,0 +1,18 @@
+* TurboSpice library: potentiometer (clean-room; MIT OR Apache-2.0).
+*
+* Pins: 1 (end A), W (wiper), 2 (end B).
+*   R      total track resistance (ohm)
+*   pos    wiper position, 0 (at pin 1) .. 1 (at pin 2)
+*   taper  0 = linear (B); 1 = audio/log (A): 10 % of R at mid-rotation,
+*          the common A-taper definition in pot makers' taper charts
+*          (Bourns, Alps: "15A"/"A" curves read about 10-15 % at 50 %)
+*   Rw     wiper contact resistance (ohm)
+* Fraction of R between pin 1 and the wiper:
+*   linear: f = pos;   audio: f = (exp(k*pos)-1)/(exp(k)-1), k = 2*ln(9)
+* Each section is kept >= Rmin so the ends never become ideal shorts.
+.subckt potentiometer 1 W 2 params: R=10k pos=0.5 taper=0 Rw=1 Rmin=1m
+.param f={if(taper>0.5, (exp(4.394449*pos)-1)/(exp(4.394449)-1), pos)}
+R1 1 m {max(R*f, Rmin)}
+R2 m 2 {max(R*(1-f), Rmin)}
+R3 m W {Rw}
+.ends potentiometer

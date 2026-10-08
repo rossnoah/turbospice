@@ -1,0 +1,20 @@
+* library: generic 1 uF / 63 V PET film capacitor (WIMA MKS 2 class), library/sub/capacitors.sub
+* Also the same part written LTspice-style as a capacitor with Rser/Lser
+* instance parameters (what the capacitor picker writes from standard.cap).
+* Datasheet targets                                          tolerance
+*   capacitance at 1 kHz        1 uF                           +-5 %
+*   self-resonance (5 mm pitch) about 2 MHz                    1.5..3 MHz
+* check: c1k 0.95u 1.05u
+* check: fsrf 1.5Meg 3Meg
+* check: fsrf2 1.5Meg 3Meg
+V1 a 0 AC 1
+X1 a 0 FILM_1U_63V
+V2 b 0 AC 1
+C2 b 0 1u Rser=15m Lser=6n
+.lib capacitors.sub
+.ac dec 50 100 100Meg
+.meas ac c1k FIND mag(I(V1))/(2*pi*1k) AT=1k
+.meas ac fsrf WHEN im(I(V1))=0
+.meas ac fsrf2 WHEN im(I(V2))=0
+.options numdgt=16 plotwinsize=0
+.end

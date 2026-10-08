@@ -1,0 +1,31 @@
+* TurboSpice library: chip ferrite beads (clean-room; MIT OR Apache-2.0).
+*
+* Classic bead equivalent circuit: DC resistance in series with a parallel
+* L || R || C. L sets the inductive low-frequency rise, R the resistive
+* peak (the lossy region where the bead absorbs noise), C the roll-off.
+* Fitted to the datasheet impedance figures named below (typical values).
+* Pins: A B. The same values are in library/cmp/standard.bead, for the
+* LTspice-style FerriteBead symbol (an L with Rser/Rpar/Cpar).
+*
+.subckt bead A B params: L=0.5u Rp=300 Cp=0.7p Rdc=50m
+R1 A 1 {Rdc}
+L1 1 B {L}
+R2 1 B {Rp}
+C1 1 B {Cp}
+.ends bead
+
+* Murata BLM18PG221SN1 (0603, power-line type).
+* Datasheet: Z = 220 ohm +-25 % at 100 MHz, Rdc max 0.10 ohm (typ ~0.05),
+* rated current 1.4 A; "Impedance - frequency" curve peaks near 300 ohm
+* at a few hundred MHz.  Fit: L = 0.47 uH, Rp = 290 ohm, Cp = 0.65 pF.
+.subckt BLM18PG221SN1 A B
+X1 A B bead L=0.47u Rp=290 Cp=0.65p Rdc=50m
+.ends BLM18PG221SN1
+
+* Murata BLM18AG601SN1 (0603, general-use type).
+* Datasheet: Z = 600 ohm +-25 % at 100 MHz, Rdc max 0.38 ohm (typ ~0.25),
+* rated current 0.5 A; impedance peaks near 700 ohm around 200-300 MHz.
+* Fit: L = 1.1 uH, Rp = 800 ohm, Cp = 0.6 pF.
+.subckt BLM18AG601SN1 A B
+X1 A B bead L=1.1u Rp=800 Cp=0.6p Rdc=0.25
+.ends BLM18AG601SN1

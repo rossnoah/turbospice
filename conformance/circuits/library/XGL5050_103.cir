@@ -1,0 +1,25 @@
+* library: Coilcraft XGL5050-103 (10 uH), library/sub/inductors.sub
+* Incremental inductance at a DC bias (I1 sets the DC current, AC 1 A probe).
+* Datasheet targets (electrical-specification table)        tolerance
+*   L at 0 A                    10 uH                          +-5 %
+*   L at 2.5 A                  -10 % (9.0 uH)                 +-0.3 uH
+*   L at 3.7 A                  -20 % (8.0 uH)                 +-0.3 uH
+*   L at 4.9 A                  -30 % (7.0 uH)                 +-0.3 uH
+*   DCR                         30.5 mOhm typ                  29..32 mOhm
+*   SRF                         17 MHz typ                     14..20 MHz
+* check: l10k#1 9.5u 10.5u
+* check: l10k#2 8.7u 9.3u
+* check: l10k#3 7.7u 8.3u
+* check: l10k#4 6.7u 7.3u
+* check: rdc#1 29m 32m
+* check: fsrf#1 14Meg 20Meg
+I1 0 a DC {Ib} AC 1
+X1 a 0 XGL5050_103
+.lib inductors.sub
+.step param Ib list 0 2.5 3.7 4.9
+.ac dec 20 10 100Meg
+.meas ac l10k FIND im(V(a))/(2*pi*10k) AT=10k
+.meas ac rdc FIND re(V(a)) AT=10
+.meas ac fsrf WHEN im(V(a))=0
+.options numdgt=16 plotwinsize=0
+.end

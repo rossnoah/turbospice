@@ -1,0 +1,69 @@
+* TurboSpice library: fuses and resettable PTC fuses
+* (clean-room; MIT OR Apache-2.0). Behavioural models; pins A B.
+*
+* ---------------------------------------------------------------------------
+* fuse: one-shot fuse with an I^2*t thermal state.
+*   Rcold  cold resistance (ohm)
+*   Imin   minimum melting current (A): the element melts once the
+*          normalized temperature th = I^2/Imin^2 (first-order lag) reaches 1
+*   Tau    thermal time constant of the element (s)
+* Melting time at a constant current I > Imin: t = -Tau*ln(1-(Imin/I)^2).
+* Once melted it latches open (about 50 Megohm) and stays open even as it
+* cools, like a real fuse. Node th is the normalized element temperature.
+.subckt fuse A B params: Rcold=0.1 Imin=1.8 Tau=0.5
+Vs A 1 0
+Bh 0 th I=(I(Vs)/Imin)**2
+Cth th 0 {Tau}
+Rth th 0 1
+* latch: charges once th > 1 (a steep tanh step rather than a hard
+* comparison, smoother for the solver); past 0.3 it drives itself to 1 in
+* about 1 us and holds. The element resistance only starts to rise once
+* lat > 0.5, so a slow approach to th = 1 cannot stall half-open.
+Bl 0 lat I=1m*(1-V(lat))*limit(0.5*(1+tanh(1000*(V(th)-1)))+0.5*(1+tanh(100*(V(lat)-0.3))),0,1)
+Cl lat 0 1n
+Rl lat 0 1T
+Bf 1 B I=V(1,B)/(Rcold*exp(20*limit(2*V(lat)-1,0,1)))
+.ends fuse
+
+* FUSE_F1A: 1 A fast-acting (F) 5 x 20 mm glass fuse, e.g. Littelfuse 217
+* series 0217001, to IEC 60127-2 standard sheet 1. Datasheet opening-time
+* table (multiples of the rated current):
+*   150 %: > 1 h;  210 %: < 30 min;  275 %: 10 ms .. 2 s;
+*   400 %: 3 ms .. 300 ms;  1000 %: < 20 ms.
+* Cold resistance ~0.1 ohm (datasheet table, 1 A rating).
+* Fit: Imin = 1.8 A, Tau = 0.5 s gives 1.5 A: never; 2.1 A: 0.15 s;
+*   2.75 A: 0.28 s; 4 A: 0.11 s; 10 A: 16.5 ms.
+.subckt FUSE_F1A A B
+X1 A B fuse Rcold=0.1 Imin=1.8 Tau=0.5
+.ends FUSE_F1A
+
+* ---------------------------------------------------------------------------
+* ptc_fuse: polymeric resettable fuse (PPTC) with self-heating.
+*   R0     resistance below the switching temperature (ohm)
+*   Tsw    switching temperature (C), dTsw its width (C)
+*   Rratio tripped/cold resistance ratio
+*   Rth    thermal resistance to ambient (K/W), Cth heat capacity (J/K)
+*   Ta     ambient temperature (C)
+* R(T) = R0*exp(ln(Rratio)/(1+exp(-(T-Tsw)/dTsw))). Node tj is the device
+* temperature in C. It trips once I^2*R0*Rth lifts it to Tsw, and stays
+* tripped, dissipating about (Tsw-Ta)/Rth, until the power is removed.
+.subckt ptc_fuse A B params: R0=0.6 Tsw=125 dTsw=2 Rratio=1e5 Rth=200 Cth=0.07 Ta=23
+Vs A 1 0
+Bp 0 tj I=V(A,B)*I(Vs)
+Cth tj 0 {Cth}
+Rth tj amb {Rth}
+Vamb amb 0 {Ta}
+Br 1 B I=V(1,B)/(R0*exp(ln(Rratio)/(1+exp(-(V(tj)-Tsw)/dTsw))))
+.ends ptc_fuse
+
+* Bourns MF-R050 (radial PPTC). Datasheet table, 23 C:
+*   Ihold 0.50 A, Itrip 1.00 A, Vmax 60 V, Imax 40 A,
+*   Rmin 0.41 ohm, Rmax 0.77 ohm, R1max 1.17 ohm,
+*   max time to trip 4.0 s at 2.5 A, tripped power 0.75 W (typ).
+* Fit: R0 = 0.6 ohm (between Rmin and Rmax), trip threshold
+*   sqrt((Tsw-Ta)/(R0*Rth)) = 0.92 A (between Ihold and Itrip),
+*   Cth = 0.07 J/K gives about 2 s to trip at 2.5 A.
+.subckt MF_R050 A B
+X1 A B ptc_fuse R0=0.6 Tsw=125 dTsw=2 Rratio=1e5 Rth=200 Cth=0.07 Ta=23
+.ends MF_R050
+

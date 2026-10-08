@@ -1,0 +1,29 @@
+* TurboSpice library: photovoltaic cells and panels (clean-room;
+* MIT OR Apache-2.0). Pins + -.
+*
+* solar_panel: single-diode model of Ns series cells
+* (photocurrent || diode || shunt R, then series R).
+*   Isc    short-circuit current at 1000 W/m^2 (A)
+*   G      irradiance (W/m^2); photocurrent scales linearly with G
+*   Is, n  diode saturation current (A) and per-cell ideality
+*   Ns     cells in series, Rs series and Rsh shunt resistance (ohm)
+* Photocurrent Iph = Isc*(1+Rs/Rsh)*G/1000 so that Isc is exact at STC.
+* Temperature: the diode follows the simulator temperature (default 27 C);
+* the photocurrent temperature coefficient is not modelled.
+.subckt solar_panel + - params: Isc=6 G=1000 Is=6.587e-8 n=1.29 Ns=36 Rs=0.126 Rsh=300
+Iph - 1 {Isc*(1+Rs/Rsh)*G/1000}
+D1 1 - DPV
+Rsh 1 - {Rsh}
+Rs 1 + {Rs}
+.model DPV D(Is={Is} N={n*Ns})
+.ends solar_panel
+
+* SOLAR_36C_100W: generic 100 W, 36-cell monocrystalline 12 V-class panel.
+* STC figures (1000 W/m^2, AM1.5, 25 C) typical of such panels'
+* datasheets: Voc = 22.0 V, Isc = 6.0 A, Vmp = 18.0 V, Imp = 5.56 A,
+* Pmax = 100 W. Fitted with library/tools/fit_solar (single-diode, least
+* squares on Voc, Isc, Vmp, Imp; Rsh fixed at 300 ohm): n = 1.29,
+* Rs = 0.126 ohm, Is = 6.587e-8 A.
+.subckt SOLAR_36C_100W + - params: G=1000
+X1 + - solar_panel Isc=6 G={G} Is=6.587e-8 n=1.29 Ns=36 Rs=0.126 Rsh=300
+.ends SOLAR_36C_100W

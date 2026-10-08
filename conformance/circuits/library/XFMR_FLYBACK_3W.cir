@@ -1,0 +1,27 @@
+* library: 3-winding flyback transformer (XFMR_FLYBACK_3W), library/sub/transformers.sub
+* Small-signal: X1 open-circuit (turns ratios, Lp), X2 secondary shorted (leakage).
+* Targets (model parameters, typical 5-10 W flyback transformer table):
+*   Lp at 10 kHz                         1 mH                     +-5 %
+*   open-circuit Vs/Vp                   k*Ns/Np = 0.0794         +-2 %
+*   open-circuit Va/Vp                   k*Na/Np = 0.1191         +-2 %
+*   primary leakage (sec. shorted)       1.5 % of Lp = 15 uH      +-10 %
+* check: lp 0.95m 1.05m
+* check: ns 0.0778 0.081
+* check: na 0.1167 0.1215
+* check: llk 13.5u 16.5u
+V1 p 0 AC 1
+X1 p 0 s 0 a 0 XFMR_FLYBACK_3W
+Rs s 0 1G
+Ra a 0 1G
+V2 p2 0 AC 1
+X2 p2 0 s2 0 a2 0 XFMR_FLYBACK_3W
+Rs2 s2 0 1u
+Ra2 a2 0 1G
+.lib transformers.sub
+.ac dec 20 1k 1Meg
+.meas ac lp FIND im(1/(-I(V1)))/(2*pi*10k) AT=10k
+.meas ac ns FIND mag(V(s)) AT=10k
+.meas ac na FIND mag(V(a)) AT=10k
+.meas ac llk FIND im(1/(-I(V2)))/(2*pi*100k) AT=100k
+.options numdgt=16 plotwinsize=0
+.end

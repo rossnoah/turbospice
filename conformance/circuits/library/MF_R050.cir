@@ -1,0 +1,27 @@
+* library: Bourns MF-R050 resettable PPTC fuse, library/sub/protection.sub
+* 12 V supply through series resistors setting 0.5 A (Ihold), 1.0 A
+* (Itrip) and 2.5 A (5 x Ihold, the time-to-trip test current).
+* Datasheet targets (23 C)                                   tolerance
+*   hold: 0.5 A does not trip              current still 0.5 A at 120 s
+*   trip: 1.0 A trips                      within 120 s
+*   time to trip at 2.5 A                  4.0 s max             0.5..4.0 s
+*   power when tripped                     0.75 W typ            0.4..1.0 W
+* check: ihold 0.48 0.51
+* check: t10 1 120
+* check: t25 0.5 4.0
+* check: ptrip 0.4 1.0
+V1 v 0 PWL(0 0 1u 12)
+R1 v a1 23.4
+X1 a1 0 MF_R050
+R2 v a2 11.4
+X2 a2 0 MF_R050
+R3 v a3 4.2
+X3 a3 0 MF_R050
+.lib protection.sub
+.tran 0 120 0 10m
+.meas tran ihold FIND I(R1) AT=120
+.meas tran t10 WHEN I(R2)=0.5 FALL=1
+.meas tran t25 WHEN I(R3)=1.25 FALL=1
+.meas tran ptrip FIND V(a3)*I(R3) AT=120
+.options numdgt=16 plotwinsize=0
+.end

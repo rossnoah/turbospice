@@ -1,0 +1,18 @@
+* library: generic 8 ohm woofer from Thiele-Small parameters, library/sub/transducers.sub
+* Impedance curve: 1 A AC into the terminals.
+* Targets (T/S parameters Re 6.4, Le 0.4 mH, Fs 60, Qms 3.5, Qes 0.5)   tolerance
+*   impedance peak              Re*(1+Qms/Qes) = 51.2 ohm      +-2 %
+*   peak (zero-phase) frequency 60 Hz                          +-2 %
+*   |Z| at 1 kHz                about 7 ohm (Le rise)          6.5..7.5
+* check: zmax 50.2 52.2
+* check: fres 58.8 61.2
+* check: z1k 6.5 7.5
+I1 0 a AC 1
+X1 a 0 SPK_8R_WOOFER
+.lib transducers.sub
+.ac dec 400 10 20k
+.meas ac zmax MAX mag(V(a))
+.meas ac fres WHEN im(V(a))=0 CROSS=1
+.meas ac z1k FIND mag(V(a)) AT=1k
+.options numdgt=16 plotwinsize=0
+.end

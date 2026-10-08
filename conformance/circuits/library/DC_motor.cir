@@ -1,0 +1,36 @@
+* library: brushed DC motor, LTspice DC_motor-compatible interface, library/sub/DC_motor.lib
+* tspice: signals=V(w1),V(w2),V(t1),V(e1),V(b1),I(V1),I(V2)
+* 12 V step on the default motor (R 0.5, L 1.5 m, Ke 0.05, J 250 u, B 0.1 m).
+* X2 also carries a 0.05 N*m load torque (current drawn out of m_MID).
+* Targets (analytic, from the parameters)                    tolerance
+*   no-load speed   V*Ke/(Ke^2+R*B) = 235.3 rad/s               +-1 %
+*   no-load current B*w/Ke = 0.471 A                            +-2 %
+*   loaded speed    (V*Ke-R*T)/(Ke^2+R*B) = 225.5 rad/s         +-1 %
+*   mech. time constant J*R/(Ke^2+R*B) = 49 ms (63 % of final speed)  +-15 %
+*   inrush peak     < stall current V/R = 24 A                  5..24 A
+* Oracle comparison with LTspice's own DC_motor.lib (loaded from its library
+* at run time, same parameters): w = 196.6 rad/s, I = 4.33 A, 63 % at 57.5 ms,
+* peak 21.04 A (ours 235.3 rad/s, 0.471 A, 49.3 ms, 21.02 A). LTspice's
+* model behaves as if the friction were B + 1e-3 N*m*s/rad (196.6 rad/s is
+* V*Ke/(Ke^2+R*(B+1m)) within 0.05 %); ours applies B as given. Its
+* m_MID pin is not a load-torque input like ours (the load does not change
+* its speed), so only VIN/GND/w are interchangeable.
+* check: wss 232.9 237.7
+* check: iss 0.461 0.481
+* check: wload 223.2 227.8
+* check: tau 41.7m 56.4m
+* check: ipk 5 24
+V1 v 0 PWL(0 0 1u 12)
+X1 v e1 b1 t1 m1 w1 ang1 0 DC_motor R=0.5 L=1.5m Ke=0.05 J=250u B=0.1m
+V2 v2 0 PWL(0 0 1u 12)
+X2 v2 e2 b2 t2 m2 w2 ang2 0 DC_motor R=0.5 L=1.5m Ke=0.05 J=250u B=0.1m
+I2 m2 0 0.05
+.lib DC_motor.lib
+.tran 0 0.5 0 200u
+.meas tran wss FIND V(w1) AT=0.5
+.meas tran iss FIND -I(V1) AT=0.5
+.meas tran wload FIND V(w2) AT=0.5
+.meas tran tau WHEN V(w1)=148.7 RISE=1
+.meas tran ipk MAX -I(V1)
+.options numdgt=16 plotwinsize=0
+.end

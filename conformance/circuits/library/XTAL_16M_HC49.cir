@@ -1,0 +1,23 @@
+* library: generic 16 MHz HC-49/US crystal, library/sub/resonators.sub
+* Datasheet targets (HC-49/US tables)                        tolerance
+*   load resonance (CL 18 pF)   16 MHz                         +-30 ppm
+*   fp - fs                     fs*(sqrt(1+C1/C0)-1) = 24.0 kHz   +-0.5 kHz
+*   ESR                         <= 40 ohm                      15..40
+* check: fl 15999520 16000480
+* check: dfp 23.5k 24.5k
+* check: esr 15 40
+V1 a 0 AC 1
+X1 a 0 XTAL_16M_HC49
+V2 b 0 AC 1
+CL b c 18p
+X2 c 0 XTAL_16M_HC49
+.lib resonators.sub
+.ac lin 6001 15.98Meg 16.04Meg
+.meas ac fs WHEN im(I(V1))=0 CROSS=1
+.meas ac fp WHEN im(I(V1))=0 CROSS=2
+.meas ac dfp PARAM fp-fs
+.meas ac fl WHEN im(I(V2))=0 CROSS=1
+.meas ac imax MAX mag(I(V1))
+.meas ac esr PARAM 1/imax
+.options numdgt=16 plotwinsize=0
+.end
