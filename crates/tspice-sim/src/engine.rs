@@ -33,6 +33,7 @@ use crate::devices::jfet::JfetGroup;
 use crate::devices::laplace::LaplaceGroup;
 use crate::devices::ltra::LtraGroup;
 use crate::devices::mesfet::MesfetGroup;
+use crate::devices::mextram::MextramGroup;
 use crate::devices::mos::MosGroup;
 use crate::devices::nonlinear_lc::{NlCapGroup, NlIndGroup};
 use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
@@ -195,6 +196,7 @@ impl Engine {
         let mut mesfet = MesfetGroup::default();
         let mut igbt = IgbtGroup::default();
         let mut vbic = VbicGroup::default();
+        let mut mextram = MextramGroup::default();
         let mut mos = MosGroup::default();
         let mut bsim3 = Bsim3Group::default();
         let mut bsim12 = Bsim12Group::default();
@@ -474,14 +476,10 @@ impl Engine {
                 ElementKind::Bjt => {
                     need(3)?;
                     let m = model_of(e);
-                    let level = crate::devices::mp(m, "level", 1.0).round() as i64;
                     if crate::devices::vbic::is_vbic(m) {
                         vbic.add(e, m, &p)?
-                    } else if level == 504 {
-                        return Err(SimError::Unsupported(format!(
-                            "{}: MEXTRAM (BJT level 504) is not implemented",
-                            e.name
-                        )));
+                    } else if crate::devices::mextram::is_mextram(m) {
+                        mextram.add(e, m, &p)?
                     } else {
                         bjt.add(e, m, &p)?
                     }
@@ -644,6 +642,7 @@ impl Engine {
         push!(mesfet);
         push!(igbt);
         push!(vbic);
+        push!(mextram);
         push!(mos);
         push!(bsim3);
         push!(bsim12);

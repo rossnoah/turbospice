@@ -1,0 +1,12 @@
+* Mextram 504 noise: thermal noise of the five resistances, collector and base shot and 1/f
+* noise (KF, KFN, AF), sidewall, reverse, extrinsic (EXMOD=1) and substrate currents
+* tspice: tier=tolerance
+Vcc vcc 0 5
+Vin in 0 0.78 AC 1
+Rs in b 50
+Q1 c b 0 0 QM
+Rc vcc c 1k
+.model QM NPN level=504 rcblx=5 rcbli=8 kf=1e-10 kfn=1e-9 af=1.5 xibi=0.2 exmod=1
+.noise V(c) Vin dec 5 1 10G
+.options numdgt=16 plotwinsize=0
+.end

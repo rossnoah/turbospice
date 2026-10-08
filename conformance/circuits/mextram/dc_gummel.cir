@@ -1,0 +1,20 @@
+* Mextram 504 (BJT level 504 and its synonym level 2) forward Gummel plots: default card,
+* recombination/heterojunction/sidewall options (XREC, DEG, XIBI), EXMOD=0 and EXPHI=0, AREA
+* and M scaling, a substrate card; gmin across every nonlinear branch at low bias
+* tspice: tier=tolerance
+Vc c 0 2
+Vb b 0 0.7
+Vs s 0 -1
+Q1 c b 0 s QM
+Q2 c b 0 s QX
+Q3 c b 0 s QE area=2
+Q4 c b 0 s QL2 m=3
+Q5 c b 0 s QS
+.model QM NPN level=504
+.model QX NPN level=504 xrec=0.2 deg=0.05 xibi=0.1 bf=120 ibf=1e-14 mlf=1.8 vef=30 ver=3
+.model QE NPN level=504 exmod=0 exphi=0 is=5e-17 ik=0.02 rbc=40 rbv=60 re=2
+.model QL2 NPN level=2 rcc=30 rcv=300 scrcv=2000 ihc=2m
+.model QS NPN level=504 iss=1e-17 iks=1e-4 rcblx=5 rcbli=8
+.dc Vb 0.3 1.1 0.01 Vc list 0.3 3
+.options numdgt=16 plotwinsize=0 reltol=1e-7
+.end

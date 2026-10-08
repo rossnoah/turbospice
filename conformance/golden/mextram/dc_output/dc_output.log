@@ -1,0 +1,20 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_81173_7306/dc_output.cir
+Start Time: Thu Oct  8 04:48:32 2026
+Options:numdgt=16 plotwinsize=0 reltol=1e-7
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+reltol = 1e-07
+.step Ib=1e-06 
+.step Ib=2.1e-05 
+.step Ib=4.1e-05 
+.step Ib=6.1e-05 
+Total elapsed time: 2.547 seconds.
+Total iterations: 1785
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_81173_7306/dc_output.cir
+

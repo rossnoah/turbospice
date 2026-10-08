@@ -27,7 +27,7 @@ use num_complex::Complex64;
 use tspice_netlist::circuit::{Element, Model as NetModel};
 use tspice_wave::dataset::VarKind;
 
-use super::dual::Dual;
+use super::ad::Dual;
 use super::junction::{BOLTZ, CHARGE, CTOK, EPS_SI, fetlim, limvds, pnjlim};
 use super::{DeviceGroup, has_flag, param};
 use crate::SimError;
@@ -340,10 +340,10 @@ impl Dev {
         // impact ionization
         let vib = vd - vs - 2.0 * p.ibn * vdss;
         let isub = if vib.v > 0.0 && p.iba > 0.0 {
-            let a = (-lc * t.ibb / vib).max(D::c(-35.0));
+            let a = (-lc * t.ibb / vib).max(D::cst(-35.0));
             p.iba / t.ibb * vib * a.exp() * id
         } else {
-            D::c(0.0)
+            D::cst(0.0)
         };
         // charges
         // LTspice's intrinsic charges are twice the EKV 2.6 ones (oracle,
@@ -497,9 +497,14 @@ impl Dev {
         self.gm = r.id.d[0].abs();
         // n-frame currents into d, g, s, b as duals over (vg, vd, vs)
         // (bulk-referenced); the bulk derivative is minus their sum
-        let isub_d = if r.mode > 0.0 { r.isub } else { D::c(0.0) };
-        let isub_s = if r.mode > 0.0 { D::c(0.0) } else { r.isub };
-        let cur: [D; 4] = [r.id + isub_d, D::c(0.0), -r.id + isub_s, -(isub_d + isub_s)];
+        let isub_d = if r.mode > 0.0 { r.isub } else { D::cst(0.0) };
+        let isub_s = if r.mode > 0.0 { D::cst(0.0) } else { r.isub };
+        let cur: [D; 4] = [
+            r.id + isub_d,
+            D::cst(0.0),
+            -r.id + isub_s,
+            -(isub_d + isub_s),
+        ];
         let mut g4 = [[0.0; 4]; 4];
         let mut i4 = [0.0; 4];
         for k in 0..4 {

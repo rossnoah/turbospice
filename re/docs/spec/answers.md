@@ -1130,3 +1130,18 @@ Oracle runs (eng-models workstream, 2026-10-08), conformance `hisimhv/` (`dc_iv`
 | Small signal | Gate- and drain-driven `.ac` currents agree to 1e-5 in linear and saturation. Exception: with Vds = 8 V (saturation, drift resistance, body tied to a source) the imaginary part of the bulk current is 0.46 times HiSIM_HV 1.2.1's (C_b ~ 1.2 fF vs 2.6 fF; drain and gate currents agree). Not reproduced; `ac_drain` does not compare I(Vb). |
 | Transient | With the default trapezoidal integration LTspice's gate current rings after each gate edge (alternating sign from step to step); with `method=gear` the waveforms agree, except the gate-current spikes at the edges, which depend on the time grid (max error 0.18 of the signal range). |
 | NQS | `CONQS=1` is not supported in turbo-spice (reported as unsupported). |
+
+## Mextram (BJT level 504 and level 2, models.md level table)
+
+Oracle runs (eng-models workstream, 2026-10-08), conformance `mextram/` (`dc_gummel`, `dc_output`, `dc_reverse`, `dc_temp`, `dc_pnp`, `ac`, `tran`, `noise`, `noise_avl`). Our own model cards. The equations are the Mextram Verilog-A reference code (504.12.1, NXP / Delft University of Technology / Auburn University) taken back to 504.8 with the change notes in that code and the history of the 504.11 definition document.
+
+| Question | Answer |
+|---|---|
+| Version | Mextram 504.8: LTspice's parameter set has the Zener tunneling (IZEB, NZEB, VGZEB, AVGEB, TVGEB, 504.8) and the buried-layer resistances (RCBLX, RCBLI, ACBL, 504.7) but not ICSS/ASUB (504.9), EXSUB (504.10), XQB/KE/KC (504.12). The pre-504.10 extrinsic currents (`Iex = (0.5 IK nBex - IS)/BRI` with `nBex = g1/(1+sqrt(1+g1))`) match; DC currents agree to 1e-8 with reltol=1e-7 (at the default reltol LTspice stops Newton earlier: up to 1e-3 in V(b) in quasi-saturation). |
+| Levels and terminals | `level=2` is the same model as `level=504`; `level=505` is rejected ("Undefined model"). Four terminals (substrate optional); no self-heating: RTH/CTH/ATH are accepted and change nothing, and a fifth node is read as the model name. TNOM replaces TREF (default: the `.options tnom`, 27). |
+| Substrate defaults | ISS=0, IKS=1e-12, CJS=0, VDS=0.05, PS=0.01, VGS=0.1, AS=0 (the reference code's lower bounds, not its defaults 48a, 250u, 315f, 0.62, 0.34, 1.20, 1.58). The other defaults are the reference code's. |
+| Gmin | gmin in parallel with every nonlinear current branch: B2-E1 (Ib2), B1-E1, C2-E1, B2-C2, B1-C4 (Ib3), B-C3, B1-S, B-S and S-C1 (`.op` with all saturation currents ~0: Ic = 10 gmin, Ib = -6 gmin, Ie = Is = -2 gmin at Vc=2, Vb=Vs=0). |
+| Instance parameters | AREA and M both multiply as MULT. The instance TEMP is ignored (`temp=60` gives the 27 °C result); DTA works. |
+| Small signal | With EXPHI=1 the capacitance matrix leaves out the derivative of the partitioned charge (1/3 QBE added to QBC) with respect to Vb2e1: base-driven `.ac` currents agree to 1e-4 only that way (collector drive is unaffected; EXPHI=0 agrees to 1e-5). The overlap capacitances CBEO/CBCO are in the `.ac` matrix. |
+| Raw files | `Ic`, `Ib`, `Ie`, `Is` per device in `.op`, `.dc`, `.tran` and `.ac`. |
+| Noise | Parts `Rcc`, `Rcblx`, `Rcbli`, `Rbc`, `Rbv`, `Re`, `Ic`, `IavlCC`, `IavlBB`, `IavlBC`, `Ib`, `Ibfl`, `Ib3`, `Ib3fl`, `SIb1`, `SIb1fl`, `Iex`, `Iexfl`, `XIex`, `XIexfl`, `Isub`, `XIsub` (definition document §4.13). The Ib2 and Ib3 shot noise leaves out their gmin terms. With KAVL>0, `IavlCC` = 2qIavl(3+2Gem) and `IavlBB` = 2qIavl(1+2Gem), and `IavlBC` is an uncorrelated generator of 2qIavl(2+2Gem) across C2-E1 (its output equals that density through the collector transfer function at every frequency), not the documented B-C correlation. |

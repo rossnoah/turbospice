@@ -1,0 +1,15 @@
+* Mextram 504 PNP: forward and reverse sweeps with avalanche, recombination, heterojunction and
+* Zener options; EXMOD=0/EXPHI=0 with a substrate current; AREA and M
+* tspice: tier=tolerance
+Vc c 0 -2
+Vb b 0 -0.7
+Vs s 0 0
+Q1 c b 0 s QP
+Q2 c b 0 s QP2 area=2
+Q3 c b 0 s QP3 m=3
+.model QP PNP level=504 xrec=0.2 deg=0.05 xibi=0.1 exavl=1 vavl=2 wavl=0.8u
+.model QP2 PNP level=504 exmod=0 exphi=0 iss=1e-17 iks=1e-5
+.model QP3 PNP level=2 izeb=1e-6 nzeb=10
+.dc Vb -1.1 0.8 0.01 Vc list -5 -0.2 2
+.options numdgt=16 plotwinsize=0 reltol=1e-7
+.end

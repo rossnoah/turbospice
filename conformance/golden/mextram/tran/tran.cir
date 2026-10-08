@@ -1,0 +1,18 @@
+* Mextram 504 transient: common-emitter NPN and PNP stages driven by base pulses, overlap
+* capacitances, buried layer and substrate junction
+* tspice: tier=tolerance
+Vcc vcc 0 5
+Vin in 0 PULSE(0.6 0.85 1n 0.5n 0.5n 5n 12n)
+Rb in b 200
+Q1 c b 0 0 QN
+Rc vcc c 1k
+Cl c 0 50f
+Vin2 in2 0 PULSE(4.4 4.15 2n 1n 1n 4n 12n)
+Rb2 in2 b2 300
+Q2 c2 b2 vcc 0 QP
+Rc2 c2 0 1.5k
+.model QN NPN level=504 cbeo=5f cbco=3f
+.model QP PNP level=504 rcblx=5 rcbli=8 iss=1e-17 cjs=100f
+.tran 0 25n
+.options numdgt=16 plotwinsize=0
+.end

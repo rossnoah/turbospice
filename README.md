@@ -46,7 +46,9 @@ claude mcp add tspice -- /path/to/turbo-spice/target/release/tspice mcp
 
 ## License
 
-MIT OR Apache-2.0, except the BSIM3/BSIM4 MOSFET models.
+MIT OR Apache-2.0, except the compact device models translated from third-party reference
+code (BSIM1/2/3/4, BSIMSOI, HiSIM_HV, Mextram), which keep their own terms (below and in the
+module documentation of each model).
 
 ## Acknowledgments
 
@@ -54,3 +56,24 @@ The BSIM3 and BSIM4 MOSFET models are translations of the Berkeley reference
 implementations developed by the UC Berkeley BSIM Research Group (Copyright
 Regents of the University of California). They are used under the BSIM terms
 of use; see `third_party/bsim/README.md`.
+
+The BSIM1 and BSIM2 MOSFET models are translations of the Berkeley SPICE3 sources
+(Copyright 1990 Regents of the University of California; BSD license).
+
+The BSIMSOI MOSFET model (level 9) is a translation of the BSIMSOI 3.2 reference
+implementation developed by the UC Berkeley BSIM Research Group (Copyright Regents of the
+University of California), used under the BSIM terms of use.
+
+The HiSIM_HV MOSFET model (level 73) is a translation of HiSIM_HV 1.2.1, developed by
+Hiroshima University and STARC (Semiconductor Technology Academic Research Center).
+HiSIM (Hiroshima University STARC IGFET Model) Copyright (C) 2010 Hiroshima University &
+STARC. Used under the HiSIM_HV Distribution Statement and Copyright Notice.
+
+The Mextram bipolar transistor model (level 504) was developed by NXP Semiconductors,
+Delft University of Technology and Auburn University (Copyright (c) 2000-2007 NXP
+Semiconductors, (c) 2007-2014 Delft University of Technology, (c) 2015 Auburn University).
+TurboSpice's implementation is a translation of the Mextram Verilog-A reference code, used
+under the Mextram intellectual property notice, disclaimer and license.
+
+The EKV 2.6 MOSFET model (levels 12, 44, 55) follows the EPFL-EKV model equations (EPFL) and
+the FOSS EKV 2.6 Verilog-A model (Educational Community License 2.0).

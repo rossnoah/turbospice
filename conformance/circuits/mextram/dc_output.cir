@@ -1,0 +1,14 @@
+* Mextram 504 output characteristics with a base current drive: quasi-saturation in the
+* epilayer, weak avalanche (EXAVL=0 and 1), Early effect
+* tspice: tier=tolerance
+Vc c 0 2
+Ib 0 b 1u
+Q1 c b 0 0 QM
+Vc2 c2 0 2
+Ib2 0 b2 1u
+Q2 c2 b2 0 0 QA
+.model QM NPN level=504 vavl=3 wavl=1.1u
+.model QA NPN level=504 exavl=1 vavl=2 wavl=0.8u sfh=0.5 rcv=400 ihc=1m axi=0.1
+.dc Vc 0 10 0.05 Ib 1u 61u 20u
+.options numdgt=16 plotwinsize=0 reltol=1e-7
+.end
