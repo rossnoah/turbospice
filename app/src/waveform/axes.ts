@@ -2,7 +2,7 @@
  * Axis scales, tick generation and tick-label formatting for the waveform
  * viewer. Pure module (no DOM); see axes.test.ts.
  */
-import { niceTicks, siPrefixFor } from "../util/units";
+import { cleanMultiple, engParts, niceTicks, siPrefixFor } from "../util/units";
 
 export interface Range {
   min: number;
@@ -93,7 +93,24 @@ export interface Ticks {
 
 export function linearTicks(min: number, max: number, approxCount: number): Ticks {
   const { ticks, step } = niceTicks(min, max, approxCount);
-  return { major: ticks, minor: [], step };
+  return { major: ticks, minor: linearMinors(min, max, step), step };
+}
+
+/**
+ * Minor ticks between linear majors: 5 subdivisions for 1× and 5× steps
+ * (0.2 apart), 4 for 2× steps (0.5 apart), so minors land on round values.
+ */
+export function linearMinors(min: number, max: number, step: number): number[] {
+  if (!(step > 0) || !(max > min)) return [];
+  const mant = Math.round(step / Math.pow(10, Math.floor(Math.log10(step) + 1e-9)));
+  const sub = mant === 2 ? 4 : 5;
+  const ms = step / sub;
+  const k0 = Math.ceil(min / ms - 1e-9);
+  const k1 = Math.floor(max / ms + 1e-9);
+  if (k1 - k0 > 2000) return [];
+  const out: number[] = [];
+  for (let k = k0; k <= k1; k++) if (((k % sub) + sub) % sub !== 0) out.push(cleanMultiple(k, ms));
+  return out;
 }
 
 /**
@@ -176,10 +193,9 @@ export function formatEngLabel(v: number, unit: string, digits = 3): string {
   }
   if (!Number.isFinite(v)) return `${v}${unit}`;
   if (v === 0) return `0${unit}`;
-  const { scale, prefix } = siPrefixFor(Math.abs(v));
-  let s = (v / scale).toPrecision(digits);
-  if (s.includes("e")) s = String(Number(s));
-  return `${fmtSigned(trimZeros(s))}${prefix}${unit}`;
+  // Prefix picked after rounding: 0.99998 → "1V" (never "1000mV").
+  const { mantissa, prefix } = engParts(v, digits);
+  return `${fmtSigned(mantissa)}${prefix}${unit}`;
 }
 
 /** Parse a number with an optional SI prefix and unit: `1.5ms`, `10k`, `2meg`, `-3dB`. */
