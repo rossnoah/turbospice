@@ -1286,3 +1286,18 @@ From the LTspice 26.1.1 goldens added by the coverage sweeps (`conformance/golde
 | `coverage/directives/opt_misc_accepted`: `.options baudrate=1meg delay=0 ...` | The `.raw` header has `Baudrate: 1e+06` and `Eye Diagram delay: 0` right after `Command:`. The raw writer now writes both when the dataset carries them. |
 | `coverage/directives/ac_list`: `.ac list 1k 10 2.5kHz 100` | `Flags: complex double forward linear`: a list sweep is "forward" even when its frequencies go down. |
 | `coverage/directives/dc_dec`, `dc_oct`: `.dc dec`/`.dc oct` | `Flags: real double forward log`. |
+
+## JFET and MESFET (mos-classic workstream, coverage oracle runs)
+
+- **Impact ionization (`Alpha`, `Vk`)** is the PSpice form α·Id·Vdif·exp(−Vk/Vdif),
+  Vdif = Vds − (Vgs − Vto), and it flows only in saturation. Out of saturation (linear region or
+  cut off) the circuit carries none, but LTspice keeps *reporting* the ionization current of the
+  device's last saturated evaluation in Id/Ig/Is. Coverage `jfet_dc1` (`.dc Vd -1 9 2 Vg -3 0.5
+  0.5`, `NJF(Vto=-2 Beta=1m Rd=1 Rs=1)`, Alpha 1e-5…1e-1, Vk 2…50): at Vgs = −1, Vds = ±1 the
+  reported Ig is α·2.5e-4·8.5·exp(−Vk/8.5) for every α and Vk, i.e. the value of the previous
+  sweep point (Vgs = −1.5, Vds = 9), and Id carries the same extra; I(Vg) shows only the
+  junction leakage. A device cut off after a reverse-mode saturated point keeps reporting that
+  point's current through the rest of the sweep.
+- Instance `m` multiplies the gate-junction gmin shunts like everything else (coverage
+  `jfet_dc3`, `mesfet_dc3`, `j_mult`, `z_mesfet_m`), as it does the bulk-junction and
+  drain-source gmin of MOS levels 1–3 and 6 (`mos{1,2,3}_dc*`, `m_mult`).
