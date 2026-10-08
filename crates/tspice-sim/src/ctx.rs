@@ -287,6 +287,8 @@ pub struct SimParams {
     /// Turn off the behavioral-source transition location
     /// (`TSPICE_NO_TRANSITION`, for comparisons).
     pub no_transition: bool,
+    /// Turn off the capacitor extremum landing (`TSPICE_NO_EXTREMUM`).
+    pub no_extremum: bool,
 }
 
 impl SimParams {
@@ -312,6 +314,7 @@ impl SimParams {
             noise_an: false,
             smooth_charge: false,
             no_transition: false,
+            no_extremum: false,
         }
     }
 }

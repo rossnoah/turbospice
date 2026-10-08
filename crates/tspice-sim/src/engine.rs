@@ -188,6 +188,7 @@ impl Engine {
             noise_an: false,
             smooth_charge: false,
             no_transition: std::env::var_os("TSPICE_NO_TRANSITION").is_some(),
+            no_extremum: std::env::var_os("TSPICE_NO_EXTREMUM").is_some(),
         };
         let mut res = ResistorGroup::default();
         let mut cap = CapacitorGroup::default();

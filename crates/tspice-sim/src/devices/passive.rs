@@ -255,6 +255,83 @@ struct Capacitor {
 #[derive(Debug, Default)]
 pub struct CapacitorGroup {
     devs: Vec<Capacitor>,
+    /// Extremum history of each capacitor, for [`extremum_step`].
+    ext: Vec<ExtHist>,
+}
+
+/// The last extremum of a capacitor's charge and the swings between the
+/// last three.
+#[derive(Debug, Clone, Copy)]
+struct ExtHist {
+    q: f64,
+    swings: [f64; 2],
+}
+
+/// Successive swings this close (relative) make a steady ripple.
+const EXTREMUM_STEADY: f64 = 0.25;
+
+/// A missed extremum counts when it is this fraction of the swing between
+/// successive extrema.
+const EXTREMUM_FRACTION: f64 = 0.02;
+
+/// Extremum landing, beyond LTspice: the step after which a capacitor's
+/// current changes sign is retried so that it ends on the voltage extremum.
+///
+/// The truncation-error control keeps the error of the charge within
+/// `reltol` of its value, so a small ripple on a large voltage (a converter
+/// output, 8 mV on 4.7 V) is taken in steps that cut across its peaks: the
+/// peak-to-peak value of the points is short of the waveform's (bench
+/// `buck_sync`: 7.61 mV against a converged 8.24 mV). With the current
+/// linear across the step, the peak is at `tau = h i0 / (i0 - i1)` and the
+/// points miss it by `min(|i0| tau, |i1| (h - tau)) / 2C`. When that is more
+/// than `EXTREMUM_FRACTION` of the swing since the previous extremum (and
+/// more than 10 vntol) the step is retried with `tau`. The swing must be at
+/// least `reltol` of the voltage (smaller wiggles are numerical noise).
+///
+/// Only a steady ripple counts: the last two swings and this one agree to
+/// `EXTREMUM_STEADY`, so the wiggles of a transient (whose points LTspice
+/// places the same way as tspice) are left alone. So are peaks approached
+/// other than smoothly (the current fell towards zero over the step before;
+/// not trapezoidal ringing) and peaks near an end of the step (the points
+/// nearly hold them).
+fn extremum_step(c: &TruncCtx, q: usize, cap: f64, hist: &ExtHist) -> f64 {
+    let [s1, s2] = hist.swings;
+    if !(s1.is_finite() && s2.is_finite()) || (s1 - s2).abs() > EXTREMUM_STEADY * s2 {
+        return f64::INFINITY;
+    }
+    let s = &c.st.s;
+    let h = c.integ.h[0];
+    let (im, i0, i1) = (s[2][q + 1], s[1][q + 1], s[0][q + 1]);
+    // a smooth approach: the current fell towards zero over the last step
+    let smooth = im * i0 > 0.0 && im.abs() > i0.abs();
+    if !(i0 * i1 < 0.0) || !smooth || cap == 0.0 {
+        return f64::INFINITY;
+    }
+    let tau = h * i0 / (i0 - i1);
+    if tau < 0.2 * h || tau > 0.8 * h {
+        // near an end of the step the points nearly hold the peak
+        return f64::INFINITY;
+    }
+    let peak = s[1][q] + 0.5 * i0 * tau;
+    let miss = (i0 * tau).abs().min((i1 * (h - tau)).abs()) * 0.5 / cap.abs();
+    let swing_q = (peak - hist.q).abs();
+    if (swing_q - s1).abs() > EXTREMUM_STEADY * s1 {
+        return f64::INFINITY;
+    }
+    let swing = swing_q / cap.abs();
+    // a ripple at least as large as the truncation-error tolerance of the
+    // voltage it rides on (smaller wiggles are numerical noise)
+    let level = peak.abs().max(hist.q.abs()) / cap.abs();
+    if miss > EXTREMUM_FRACTION * swing
+        && swing > c.p.reltol * level
+        && miss > 10.0 * c.p.vntol
+        && tau > c.hmin
+    {
+        c.reject.set(true);
+        tau
+    } else {
+        f64::INFINITY
+    }
 }
 
 impl CapacitorGroup {
@@ -482,13 +559,41 @@ impl DeviceGroup for CapacitorGroup {
     }
     fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
         let mut dt = f64::INFINITY;
-        for d in &self.devs {
+        for (k, d) in self.devs.iter().enumerate() {
             dt = dt.min(c.charge_step(d.q));
             if d.cpar != 0.0 {
                 dt = dt.min(c.charge_step(d.qpar));
             }
+            if !c.p.no_extremum
+                && let Some(e) = self.ext.get(k)
+            {
+                dt = dt.min(extremum_step(c, d.q, d.c, e));
+            }
         }
         dt
+    }
+    fn accept(&mut self, _x: &[f64], st: &States, _time: f64) {
+        if self.ext.len() != self.devs.len() {
+            // first point of a run: the first swing is measured from here
+            self.ext = self
+                .devs
+                .iter()
+                .map(|d| ExtHist {
+                    q: st.s[2][d.q],
+                    swings: [f64::NAN; 2],
+                })
+                .collect();
+        }
+        for (d, e) in self.devs.iter().zip(self.ext.iter_mut()) {
+            let (i0, i1) = (st.s[2][d.q + 1], st.s[1][d.q + 1]);
+            if i0 * i1 < 0.0 || (i1 == 0.0 && i0 != 0.0) {
+                let (q0, q1) = (st.s[2][d.q], st.s[1][d.q]);
+                // the extreme one of the two points around the extremum
+                let q = if (i0 > 0.0) == (q1 > q0) { q1 } else { q0 };
+                e.swings = [(q - e.q).abs(), e.swings[0]];
+                e.q = q;
+            }
+        }
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {
         for d in &self.devs {

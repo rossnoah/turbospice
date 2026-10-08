@@ -749,6 +749,7 @@ fn tran(
     // a step retried with gmin stepping after Newton failures (see below)
     let mut rescue = false;
     let mut rescue_at: Option<f64> = None;
+    let no_rescue = std::env::var_os("TSPICE_NO_RESCUE").is_some();
     let debug = std::env::var_os("TSPICE_DEBUG_TRAN").is_some();
     while t < tstop * (1.0 - 1e-12) {
         if opts.cancelled() {
@@ -876,7 +877,7 @@ fn tran(
                 intent = h;
                 continue;
             }
-            if give_up && rescue_at != Some(t) {
+            if give_up && rescue_at != Some(t) && !no_rescue {
                 // Beyond LTspice: the steps are collapsing onto a point
                 // where Newton finds no solution near the last one, as at
                 // the fold of a comparator with positive feedback once the
