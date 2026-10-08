@@ -120,6 +120,8 @@ function Card({ icon: Icon, cmd, title, children, actions }: { icon: typeof File
   );
 }
 
+const recentCount = (n: number) => (n === 0 ? "No files yet" : n === 1 ? "1 file" : `${n} files`);
+
 const fileIcon = (p: string) => (/\.asc$/i.test(p) ? CircuitBoard : /\.asy$/i.test(p) ? Shapes : /\.(raw|plt)$/i.test(p) ? LineChart : FileText);
 
 export function RecentList({ onOpen, limit }: { onOpen?: () => void; limit?: number }): JSX.Element {
@@ -153,13 +155,13 @@ export function RecentList({ onOpen, limit }: { onOpen?: () => void; limit?: num
         </button>
         <span className="bs-recent-tools">
           <button className={`bs-icon${isPinned ? " on" : ""}`} aria-label={isPinned ? `Unpin ${basename(p)}` : `Pin ${basename(p)}`} title={isPinned ? "Unpin from the top of the list" : "Pin to the top of the list"} onClick={() => togglePinned(p)}>
-            {isPinned ? <PinOff size={13} /> : <Pin size={13} />}
+            {isPinned ? <PinOff size={15} /> : <Pin size={15} />}
           </button>
           <button className="bs-icon" aria-label={`Show ${basename(p)} in its folder`} title="Show in folder" onClick={() => void revealPath(p)}>
-            <FolderSearch size={13} />
+            <FolderSearch size={15} />
           </button>
           <button className="bs-icon" aria-label={`Remove ${basename(p)} from the list`} title="Remove from the list" onClick={() => removeRecent(p)}>
-            <X size={13} />
+            <X size={15} />
           </button>
         </span>
       </div>
@@ -219,7 +221,7 @@ function InfoPage({ doc, close }: { doc: DocController; close: () => void }): JS
           title="Location"
           actions={[
             { cmd: "tab.copyPath", label: "Copy path" },
-            { cmd: "file.saveAs", label: "Save a copy…" },
+            { cmd: "file.saveAs", label: "Save As…" },
           ]}
         >
           {doc.path ? <code>{doc.path}</code> : <span className="bs-dim">This document has no file yet.</span>}
@@ -373,23 +375,23 @@ export function Backstage(): JSX.Element {
               <h1>Open</h1>
               <button className="bs-place active">
                 <ColorIcon icon={Clock} command="file.open" size={22} />
-                <span>
+                <span className="bs-place-text">
                   <b>Recent</b>
-                  <small>{settings.get().recentFiles.length} files</small>
+                  <small>{recentCount(settings.get().recentFiles.length)}</small>
                 </span>
               </button>
               <button className="bs-place" onClick={() => run("file.openExamples")}>
                 <ColorIcon icon={Library} command="file.openExamples" size={22} />
-                <span>
+                <span className="bs-place-text">
                   <b>Examples</b>
                   <small>Bundled circuits</small>
                 </span>
               </button>
               <button className="bs-place" onClick={() => run("file.open")} data-command="file.open">
                 <ColorIcon icon={FolderOpen} command="file.open" size={22} />
-                <span>
+                <span className="bs-place-text">
                   <b>Browse…</b>
-                  <small>.asc .asy .cir .net .raw .plt .lib .log</small>
+                  <small title=".asc .asy .cir .net .raw .plt .lib .log">Schematics, netlists, waveforms</small>
                 </span>
                 {keyOf("file.open") && <kbd>{keyOf("file.open")}</kbd>}
               </button>

@@ -5,6 +5,12 @@
  * own title row (the ribbon's title bar, or a slim strip in classic mode).
  * The row leaves room for the traffic lights and is a window drag region.
  *
+ * `trafficLightPosition.y` is not the buttons' top inset: tao grows the
+ * title-bar container to (button height + y) and keeps the buttons' own
+ * bottom offset (9 px on macOS 26). Measured with an offscreen NSWindow:
+ * y = 19 puts the 14 px buttons' top at 10 px, centred in our 34 px row
+ * (y = 16 left them 3 px high). Not yet checked on a launched native window.
+ *
  * `?macOverlay` in the URL turns the same layout on in a browser, for
  * screenshots and e2e tests.
  */

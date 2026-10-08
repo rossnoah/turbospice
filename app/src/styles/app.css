@@ -1097,3 +1097,23 @@ code {
     display: none;
   }
 }
+
+/* Settings keeps one size while panes switch and lists filter, so the
+   dialog doesn't jump around under the pointer. */
+.ts-dialog.ts-settings-dialog {
+  height: min(720px, calc(100vh - 60px));
+}
+.ts-settings-dialog .ts-dialog-body {
+  flex: 1;
+  min-height: 0;
+}
+
+/* With a dialog open, toasts move to the top centre so they never cover its
+   footer buttons. */
+body:has(.ts-modal-backdrop) .ts-toasts {
+  top: 12px;
+  bottom: auto;
+  right: 50%;
+  transform: translateX(50%);
+  align-items: center;
+}

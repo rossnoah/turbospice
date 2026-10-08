@@ -138,6 +138,31 @@ const ICONS: Record<string, OfficeIcon> = {
       </text>
     </>,
   ),
+  // Image exports: a page with a small picture, badged with the format in
+  // its own colour so PNG, SVG and PDF read apart at a glance.
+  exportPng: pic(
+    <>
+      {page}
+      <path d="M7 4.8h6v5.4H7z" fill={C.blueLight} stroke={C.blueDark} strokeWidth=".7" />
+      <path d="M7.3 9.9l2-2.2 1.4 1.4 1-1 1.1 1.8" fill={C.green} stroke={C.greenDark} strokeWidth=".6" />
+      <rect x="2" y="12" width="15" height="7.5" rx="1.2" fill={C.green} stroke={C.greenDark} strokeWidth=".9" />
+      <text x="9.5" y="18" textAnchor="middle" fontSize="6" fontWeight="700" fontFamily="Arial, sans-serif" fill="#fff">
+        PNG
+      </text>
+    </>,
+  ),
+  exportSvg: pic(
+    <>
+      {page}
+      <path d="M7 9.8C8 5 12 5 13.2 9.8" stroke={C.purple} strokeWidth="1" />
+      <rect x="6.2" y="9" width="1.6" height="1.6" fill={C.paper} stroke={C.purpleDark} strokeWidth=".6" />
+      <rect x="12.4" y="9" width="1.6" height="1.6" fill={C.paper} stroke={C.purpleDark} strokeWidth=".6" />
+      <rect x="2" y="12" width="15" height="7.5" rx="1.2" fill={C.orange} stroke={C.brown} strokeWidth=".9" />
+      <text x="9.5" y="18" textAnchor="middle" fontSize="6" fontWeight="700" fontFamily="Arial, sans-serif" fill="#fff">
+        SVG
+      </text>
+    </>,
+  ),
   run: pic(
     <>
       <path d="M5.5 3.2v17.6c0 .8.9 1.3 1.6.8l13.2-8.8c.6-.4.6-1.2 0-1.6L7.1 2.4c-.7-.5-1.6 0-1.6.8z" fill={C.green} stroke={C.greenDark} strokeWidth="1.2" />
@@ -764,8 +789,6 @@ const ALIAS: Record<string, string> = {
   syncBlockSymbol: "pinTable",
   exportSubckt: "saveAs",
   copyImage: "paste",
-  exportPng: "exportPdf",
-  exportSvg: "exportPdf",
   createSheet: "openSheet",
   lineStyle: "drawLine",
   gotoDefinition: "gotoLine",
