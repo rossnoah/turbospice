@@ -1,9 +1,10 @@
 import { Grid3x3, Keyboard, MousePointer2, Move3d, Search } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { profileInfo } from "../commands/presets";
-import { CONTEXT_LABELS } from "../commands/registry";
+import { CONTEXT_LABELS, executeCommand } from "../commands/registry";
 import { SchematicController } from "../schematic/controller";
 import { ProblemsIndicator } from "../schematic/ProblemsPanel";
+import { ModeHint } from "../schematic/ViewChrome";
 import { settings } from "../settings/settings";
 import { formatKey, keysFor } from "../commands/keymap";
 import { statusPrompt } from "../commands/statusPrompt";
@@ -28,13 +29,17 @@ function SchematicStatus({ doc }: { doc: SchematicController }) {
   const showHover = hover && !hover.startsWith(doc.editor.modeLabel());
   return (
     <>
-      <span className={`ts-status-item mode${info.kind !== "none" ? " active" : ""}`} title="Current tool (Esc returns to Select)">
+      <span
+        className={`ts-status-item mode${info.kind !== "none" ? " active link" : ""}`}
+        title={info.kind !== "none" ? "Click or press Esc to leave this mode" : "Current tool"}
+        onClick={info.kind !== "none" ? () => executeCommand("sch.escape") : undefined}
+      >
         <MousePointer2 size={12} /> {info.kind === "none" ? "Select" : info.label}
       </span>
       <span className="ts-status-item mono coords" title="Cursor position (schematic units)">
         <Move3d size={12} /> {c ? `${c.x}, ${c.y}` : "—"}
       </span>
-      <span className="ts-status-item grow mono">{showHover ? hover : ""}</span>
+      <ModeHint doc={doc} hover={showHover ? hover : ""} />
       <span className="ts-status-item">{sel ? `1 ${sel.kind} selected` : "No selection"}</span>
       <ProblemsIndicator doc={doc} />
       <span className="ts-status-item link" onClick={() => runDeduped("sch.grid")} title={keyTitle("Toggle the grid", "sch.grid")}>
@@ -63,7 +68,7 @@ export function StatusBar() {
         <SchematicStatus key={doc.id} doc={doc} />
       ) : (
         <>
-          <span className="ts-status-item grow mono">{doc?.statusText() || (doc ? "" : "Ready")}</span>
+          <span className="ts-status-item grow">{doc?.statusText() || (doc ? "" : "Ready")}</span>
           {doc && <span className="ts-status-item">{CONTEXT_LABELS[doc.context]}</span>}
         </>
       )}

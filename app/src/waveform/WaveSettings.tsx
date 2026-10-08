@@ -97,7 +97,7 @@ export function WaveformSettingsPane(_props: { doc?: WaveformController | null }
             label="Cursor readout"
             value={p.readoutDock}
             options={[
-              { value: "right", label: "Docked at right" },
+              { value: "right", label: "Docked below plot" },
               { value: "float", label: "Floating" },
             ]}
             onChange={(v) => updateWavePrefs({ readoutDock: v })}

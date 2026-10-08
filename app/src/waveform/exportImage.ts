@@ -10,7 +10,7 @@
 import { interpAt, runLabel } from "./data";
 import type { WaveformController } from "./controller";
 import { plotColors, type PlotColors, type PlotThemeId } from "./prefs";
-import { drawPane, paneGeom, plotFont, lineDash, stepKeyColor, traceLabelColor, type CursorDraw } from "./render";
+import { drawPane, legendParts, paneGeom, plotFont, lineDash, stepKeyColor, traceLabelColor, type CursorDraw } from "./render";
 import { RecordingContext, toPdf, toSvg } from "./vector";
 
 /** Colours of an exported image: as on screen, a plot theme, or the app look on white ("print"). */
@@ -27,7 +27,7 @@ export interface PlotImageOptions {
   /** Look of the image (default: as on screen). */
   palette?: ImageTheme;
   format: "png" | "svg" | "pdf";
-  /** Include cursors (default true). */
+  /** Include cursors (default false: an exported figure carries none). */
   cursors?: boolean;
 }
 
@@ -234,16 +234,23 @@ function drawAll(ctx: CanvasRenderingContext2D, doc: WaveformController, L: Layo
     const multi = stepped && lineTraces.length > 1;
     const phased = new Set(m.lines.filter((l) => l.dashed).map((l) => l.trace.id));
     const boxed = C.style.legend === "boxed";
-    const entries = pane.traces.map((t) => {
+    const entries = pane.traces.flatMap((t): LegendEntry[] => {
       const k = Math.max(0, lineTraces.indexOf(t.id));
       const styled = multi || (boxed && !!C.style.traceDashes);
-      return {
-        name: t.name,
-        color: traceLabelColor(C, t, stepped),
-        dash: styled ? lineDash(k, false, multi, C.style) : null,
-        phaseDash: styled && phased.has(t.id) ? lineDash(k, true, multi, C.style) : null,
-        line: stepped && !t.rgb ? C.fg : C.trace(t.color, t.rgb),
-      };
+      const color = traceLabelColor(C, t, stepped);
+      const line = stepped && !t.rgb ? C.fg : C.trace(t.color, t.rgb);
+      // A figure legend gives each curve of a complex trace its own entry.
+      const parts = boxed && styled ? legendParts(m, t.id, t.name) : null;
+      if (parts) return parts.map((p) => ({ name: p.label, color, dash: lineDash(k, p.phase, multi, C.style), phaseDash: null, line }));
+      return [
+        {
+          name: t.name,
+          color,
+          dash: styled ? lineDash(k, false, multi, C.style) : null,
+          phaseDash: styled && phased.has(t.id) ? lineDash(k, true, multi, C.style) : null,
+          line,
+        },
+      ];
     });
     // Legend strip (a figure's boxed legend goes inside the plot instead).
     ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * top);
@@ -264,7 +271,7 @@ function drawAll(ctx: CanvasRenderingContext2D, doc: WaveformController, L: Layo
       grid: s.grid,
       markPoints: s.markPoints,
       xLabels,
-      cursors: o.cursors === false ? [] : cursorDraws(doc, pane.id),
+      cursors: o.cursors === true ? cursorDraws(doc, pane.id) : [],
       // Off-scale badges are screen aids, not part of a figure.
       badges: !boxed,
       box: null,

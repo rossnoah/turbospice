@@ -39,6 +39,20 @@ describe("ribbon spec", () => {
     const wave = ribbonTabs("waveform");
     expect(wave.map((t) => t.id)).toContain("waveform");
     expect(wave.find((t) => t.id === "waveform")?.contextual).toBe("waveform");
+    // Insert only where its commands apply; no fully disabled schematic groups elsewhere.
+    expect(wave.map((t) => t.id)).not.toContain("insert");
+    expect(ribbonTabs(null).map((t) => t.id)).not.toContain("insert");
+    expect(ribbonTabs("symbol").map((t) => t.id)).toContain("insert");
+    const tools = (ctx: "schematic" | "waveform") => ribbonTabs(ctx).find((t) => t.id === "tools")!.groups.flatMap((g) => g.items.map((b) => b.command));
+    expect(tools("waveform")).not.toContain("sch.upToParent");
+    expect(tools("waveform")).toContain("file.newSymbol");
+    expect(tools("schematic")).toContain("sch.upToParent");
+  });
+
+  it("keeps .plt open/save apart from the exports", () => {
+    const wave = ribbonTabs("waveform").find((t) => t.id === "waveform")!;
+    expect(wave.groups.find((g) => g.id === "export")!.items.map((b) => b.command)).not.toContain("wave.openPlt");
+    expect(wave.groups.find((g) => g.id === "plotSettings")!.items.map((b) => b.command)).toEqual(["wave.savePlt", "wave.openPlt"]);
   });
 
   it("puts Component… as a big button and the basic parts in Insert", () => {

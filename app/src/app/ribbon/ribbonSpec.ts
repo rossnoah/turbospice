@@ -347,36 +347,51 @@ const waveformTab: RibbonTab = {
       S("wave.deletePane", "Delete Pane", PanelTopClose),
       S("wave.syncX", "Sync X Axes", Link2),
     ),
-    group("axes", "Axes", L("wave.autorangeY", "Autoscale", MoveVertical), S("wave.manualLimits", "Manual Limits", SlidersHorizontal), S("wave.logAxes", "Log Axes", ChartSpline)),
+    // Fit (Home › Zoom) fits both axes; this rescales Y only.
+    group("axes", "Axes", L("wave.autorangeY", "Autoscale Y", MoveVertical), S("wave.manualLimits", "Manual Limits", SlidersHorizontal), S("wave.logAxes", "Log Axes", ChartSpline)),
     group("analysis", "Analysis", L("wave.fft", "FFT", AudioWaveform)),
     group("style", "Style", { command: PLOT_STYLE_COMMANDS[0], label: "Plot Style", size: "large", menu: PLOT_STYLE_COMMANDS }),
-    group("export", "Export", L("wave.exportImage", "Export Image"), L("wave.exportCsv", "Export Data", FileSpreadsheet), S("wave.copyImage", "Copy Image"), S("wave.savePlt", "Save .plt", Save), S("wave.openPlt", "Open .plt", FolderOpen)),
+    group("export", "Export", L("wave.exportImage", "Export Image"), L("wave.exportCsv", "Export Data", FileSpreadsheet), S("wave.copyImage", "Copy Image")),
+    group("plotSettings", "Plot Settings", S("wave.savePlt", "Save .plt", Save), S("wave.openPlt", "Open .plt", FolderOpen)),
   ],
 };
 
-const toolsTab: RibbonTab = {
-  id: "tools",
-  label: "Tools",
-  groups: [
-    group("settings", "Options", L("app.settings", "Settings", Settings), L("app.keymap", "Keyboard Shortcuts", Keyboard)),
-    group("print", "Print", L("file.print", "Print", Printer), S("file.printPreview", "Print Preview", Eye), S("file.exportPdf", "Export PDF", FileDown)),
-    group("help", "Help", L("help.contents", "Help", HelpCircle), S("help.cheatSheet", "Cheat Sheet", Keyboard), S("file.openExamples", "Examples", BookOpen), L("app.connectAi", "AI Assistant", Bot)),
-    group("symbol", "Symbols", L("file.newSymbol", "Symbol Editor", Shapes), S("sch.openSheetSymbol", "This Sheet's Symbol", Shapes)),
-    group(
-      "hierarchy",
-      "Hierarchy",
-      S("sch.upToParent", "Up to Parent", ArrowUpToLine),
-      S("sch.syncBlockSymbol", "Update Symbol", RefreshCcw),
-      S("sch.exportSubckt", "Export Subcircuit", FileOutput),
-    ),
-  ],
-};
+function toolsTab(ctx: Context | null): RibbonTab {
+  return {
+    id: "tools",
+    label: "Tools",
+    groups: [
+      group("settings", "Options", L("app.settings", "Settings", Settings), L("app.keymap", "Keyboard Shortcuts", Keyboard)),
+      group("print", "Print", L("file.print", "Print", Printer), S("file.printPreview", "Print Preview", Eye), S("file.exportPdf", "Export PDF", FileDown)),
+      group("help", "Help", L("help.contents", "Help", HelpCircle), S("help.cheatSheet", "Cheat Sheet", Keyboard), S("file.openExamples", "Examples", BookOpen), L("app.connectAi", "AI Assistant", Bot)),
+      // This Sheet's Symbol and the hierarchy tools act on a schematic; elsewhere they would only show disabled.
+      group("symbol", "Symbols", L("file.newSymbol", "Symbol Editor", Shapes), ...(ctx === "schematic" ? [S("sch.openSheetSymbol", "This Sheet's Symbol", Shapes)] : [])),
+      ...(ctx === "schematic"
+        ? [
+            group(
+              "hierarchy",
+              "Hierarchy",
+              S("sch.upToParent", "Up to Parent", ArrowUpToLine),
+              S("sch.syncBlockSymbol", "Update Symbol", RefreshCcw),
+              S("sch.exportSubckt", "Export Subcircuit", FileOutput),
+            ),
+          ]
+        : []),
+    ],
+  };
+}
 
-/** The ribbon tabs for the active editor (File is the backstage, not listed here). */
+/**
+ * The ribbon tabs for the active editor (File is the backstage, not listed
+ * here). Like Office's contextual tabs, Insert appears only where its
+ * commands apply (schematics and symbols), instead of fully disabled.
+ */
 export function ribbonTabs(ctx: Context | null): RibbonTab[] {
-  const tabs = [homeTab(ctx), insertTab(ctx), simulateTab, viewTab(ctx)];
+  const tabs = [homeTab(ctx)];
+  if (ctx === "schematic" || ctx === "symbol") tabs.push(insertTab(ctx));
+  tabs.push(simulateTab, viewTab(ctx));
   if (ctx === "waveform") tabs.push(waveformTab);
-  tabs.push(toolsTab);
+  tabs.push(toolsTab(ctx));
   return tabs;
 }
 

@@ -361,7 +361,7 @@
 .wv-readout {
   position: absolute;
   z-index: 5;
-  min-width: 240px;
+  width: max-content;
   background: color-mix(in srgb, var(--bg-2) 94%, transparent);
   backdrop-filter: blur(6px);
   border: 1px solid var(--border-strong);
@@ -404,7 +404,6 @@
 .wv-readout-grid {
   border-collapse: collapse;
   margin: 2px 0 4px;
-  width: 100%;
 }
 .wv-readout-grid th,
 .wv-readout-grid td {
@@ -446,8 +445,8 @@
 .wv-readout-grid tr.wv-rg-delta > * {
   border-top: 1px solid var(--border);
 }
-.wv-readout-grid tr.wv-rg-rate td,
-.wv-readout-grid tr.wv-rg-rate th {
+.wv-readout-grid tr.wv-rg-freq > *,
+.wv-readout-grid tr.wv-rg-slope > * {
   color: var(--fg-1);
   font-weight: 400;
   font-size: 11px;
@@ -692,12 +691,6 @@
 .wv-root[data-plot-theme="ltspice"] .wv-pane.active::before {
   background: transparent;
 }
-.wv-root[data-plot-theme="ltspice"] .wv-legend-cur {
-  color: var(--plot-fg);
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--plot-fg) 55%, transparent);
-  line-height: 12px;
-}
 .wv-root[data-plot-theme="ltspice"] .wv-legend-axis {
   color: var(--plot-text);
   border-color: color-mix(in srgb, var(--plot-text) 55%, transparent);
@@ -706,7 +699,6 @@
   background: color-mix(in srgb, var(--plot-fg) 14%, transparent);
 }
 /* A figure legend shows names and line styles only (cursor and axis tags stay in the readout). */
-.wv-legend.boxed .wv-legend-cur,
 .wv-legend.boxed .wv-legend-axis {
   display: none;
 }

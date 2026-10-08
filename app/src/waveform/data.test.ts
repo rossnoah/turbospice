@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WaveDataset } from "../model/wave";
-import { readoutGrid } from "./CursorReadout";
+import { fmtReadout, readoutGrid } from "./CursorReadout";
 import { SeriesCache, dB, defaultTraces, interpAt, nearestIndex, phaseDeg, resolveTrace, runLabel, seriesRangeIn } from "./data";
 
 describe("complex conversions", () => {
@@ -79,15 +79,24 @@ describe("dataset helpers", () => {
 });
 
 describe("cursor readout grid", () => {
-  it("transient: Time | Value, with Δ and 1/Δt + slope rows", () => {
+  it("transient: Time | Value, with Δ, Freq and Slope rows", () => {
     const a = { index: 0 as const, traceName: "V(out)", color: 0, x: 1e-3, xUnit: "s", values: [{ label: "y", value: 1, unit: "V" }], runLabel: null, run: 0, runIndex: 0, runCount: 1 };
     const b = { ...a, index: 1 as const, x: 3e-3, values: [{ label: "y", value: 2, unit: "V" }] };
     const g = readoutGrid(a, b);
     expect(g.cols).toEqual(["Time", "Value"]);
-    expect(g.rows.map((r) => r.kind)).toEqual(["cursor", "cursor", "delta", "rate"]);
-    expect(g.rows[0].cells).toEqual(["1ms", "1V"]);
-    expect(g.rows[2].cells).toEqual(["2ms", "1V"]);
-    expect(g.rows[3].cells).toEqual(["500Hz", "500V/s"]);
+    expect(g.rows.map((r) => r.kind)).toEqual(["cursor", "cursor", "delta", "freq", "slope"]);
+    expect(g.rows.map((r) => r.label)).toEqual(["1", "2", "Δ", "Freq", "Slope"]);
+    expect(g.rows[0].cells).toEqual(["1\u2009ms", "1\u2009V"]);
+    expect(g.rows[2].cells).toEqual(["2\u2009ms", "1\u2009V"]);
+    expect(g.rows[3].cells).toEqual(["500\u2009Hz", ""]);
+    expect(g.rows[4].cells).toEqual(["", "500\u2009V/s"]);
+  });
+  it("readout values: 5 significant digits, thin space before the unit", () => {
+    expect(fmtReadout(1 / 1.5e-3, "Hz")).toBe("666.67\u2009Hz");
+    expect(fmtReadout(-0.5114, "dB")).toBe("−0.511\u2009dB");
+    expect(fmtReadout(-19.46, "°")).toBe("−19.46°");
+    expect(fmtReadout(0, "V")).toBe("0\u2009V");
+    expect(fmtReadout(NaN, "V")).toBe("");
   });
   it("AC: Freq | Mag | Phase, group delay only on request", () => {
     const base = { traceName: "V(out)", color: 0, xUnit: "Hz", runLabel: null, run: 0, runIndex: 0, runCount: 1 };
@@ -101,7 +110,7 @@ describe("cursor readout grid", () => {
     const g = readoutGrid(a, b);
     expect(g.cols).toEqual(["Freq", "Mag", "Phase"]);
     expect(g.rows.map((r) => r.kind)).toEqual(["cursor", "cursor", "delta"]);
-    expect(g.rows[2].cells).toEqual(["90Hz", "−20dB", "−45°"]);
+    expect(g.rows[2].cells).toEqual(["90\u2009Hz", "−20\u2009dB", "−45°"]);
     expect(readoutGrid(a, b, { groupDelay: true }).cols).toEqual(["Freq", "Mag", "Phase", "Grp delay"]);
   });
   it("one cursor: just its row", () => {
