@@ -1,0 +1,10 @@
+* coverage: .nodeset selects the state of a bistable circuit (dot-commands.md 5.2)
+V1 vcc 0 5
+B1 a 0 V=5*(1-buf(V(b)/5))
+R1 a x 1k
+R2 x 0 1Meg
+B2 b 0 V=5*(1-buf(V(x)/5))
+.nodeset V(x)=5 V(b)=0
+.op
+.options numdgt=16 plotwinsize=0
+.end

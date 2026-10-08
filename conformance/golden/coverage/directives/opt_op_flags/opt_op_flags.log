@@ -1,0 +1,24 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_71522_415/opt_op_flags.cir
+Start Time: Thu Oct  8 04:22:11 2026
+Options:noopiter gminsteps=0 srcsteps=0 itl6=0 ptrantau=0.2 ptranmax=0 mindeltagmin=1e-5 itl1=200 itl2=100 numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+MinDeltaGmin = 1e-05
+noOpIter = true
+Direct Newton iteration for .op point skipped.
+Gmin stepping method for .op point skipped.
+Source stepping method for .op point skipped.
+Direct Newton iteration for .op point skipped.
+Gmin stepping method for .op point skipped.
+Source stepping method for .op point skipped.
+Pseudo Transient succeeded in finding the operating point at 655.36 ms
+Total elapsed time: 0.758 seconds.
+Total iterations: 57
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_71522_415/opt_op_flags.cir
+

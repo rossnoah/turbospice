@@ -1,0 +1,20 @@
+* coverage: .meas AC with mag() ph() re() im() db() and complex PARAM arithmetic (expressions.md 8)
+* tspice: tier=tolerance
+V1 in 0 AC 1
+R1 in out 1k
+C1 out 0 159.155n
+.ac dec 20 10 100k
+.meas AC m1 FIND mag(V(out)) AT 1k
+.meas AC p1 FIND ph(V(out)) AT 1k
+.meas AC r1 FIND re(V(out)) AT 1k
+.meas AC i1 FIND im(V(out)) AT 1k
+.meas AC d1 FIND db(V(out)) AT 1k
+.meas AC c1 FIND V(out) AT 1k
+.meas AC c2 PARAM c1*2
+.meas AC c3 PARAM mag(c1)
+.meas AC c4 PARAM re(c1)+im(c1)
+.meas AC bw WHEN mag(V(out))=1/sqrt(2)
+.meas AC mx MAX mag(V(out))
+.meas AC mn MIN db(V(out))
+.options numdgt=16 plotwinsize=0
+.end

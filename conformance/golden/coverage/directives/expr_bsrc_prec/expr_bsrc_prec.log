@@ -1,0 +1,22 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_11277_2226/expr_bsrc_prec.cir
+Start Time: Thu Oct  8 04:27:20 2026
+Options:numdgt=16 plotwinsize=0
+C:\work\job_11277_2226\expr_bsrc_prec.cir(28): Note: The caret character means XOR in this context. If you wish to silence this warning, use the xor() function instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+B22 b22 0 V=V(a)^V(c)
+                ^
+C:\work\job_11277_2226\expr_bsrc_prec.cir(31): Note: The caret character means XOR in this context. If you wish to silence this warning, use the xor() function instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+B25 b25 0 V=1|V(h)^1
+                  ^
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.665 seconds.
+Total iterations: 4
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_11277_2226/expr_bsrc_prec.cir
+

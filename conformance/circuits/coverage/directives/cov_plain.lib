@@ -1,0 +1,5 @@
+* library without sections: only definitions are taken
+.subckt cl p
+R1 p 0 5k
+.ends cl
+R77 in 0 1

@@ -1,0 +1,11 @@
+* coverage: .options defl defw defad defas set MOSFET defaults (options.md defl/defw/defad/defas)
+V1 d 0 2
+V2 g 0 2
+M1 d g 0 0 nm
+V3 d2 0 2
+M2 d2 g 0 0 nm L=10u W=10u
+.model nm NMOS(Kp=2e-5 Vto=0.5 Lambda=0.01 Cj=1e-4)
+.options defl=20u defw=40u defad=1e-10 defas=2e-10
+.op
+.options numdgt=16 plotwinsize=0
+.end

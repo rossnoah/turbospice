@@ -1,0 +1,10 @@
+* coverage: .meas OP FIND and PARAM (dot-commands.md 3.1)
+V1 a 0 3
+R1 a b 1k
+R2 b 0 2k
+.op
+.meas OP vb FIND V(b)
+.meas OP ib FIND I(R1)
+.meas OP pp PARAM vb*ib
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,41 @@
+* coverage: param-context transcendental functions incl. real-part edge values (expressions.md 3)
+* tspice: tier=exact
+V01 n01 0 {abs(-3.5)}
+V02 n02 0 {fabs(-2)}
+V03 n03 0 {acos(0.3)}
+V04 n04 0 {arccos(-0.4)}
+V05 n05 0 {acosh(2.5)}
+V06 n06 0 {asin(0.2)}
+V07 n07 0 {arcsin(-0.7)}
+V08 n08 0 {asinh(1.5)}
+V09 n09 0 {atan(2)}
+V10 n10 0 {arctan(-0.5)}
+V11 n11 0 {atan2(1,-1)}
+V12 n12 0 {atan2(-1,-1)}
+V13 n13 0 {atanh(0.5)}
+V14 n14 0 {cos(1)}
+V15 n15 0 {sin(1)}
+V16 n16 0 {tan(1)}
+V17 n17 0 {cosh(1.2)}
+V18 n18 0 {sinh(1.2)}
+V19 n19 0 {tanh(0.3)}
+V20 n20 0 {exp(2.5)}
+V21 n21 0 {ln(10)}
+V22 n22 0 {log(10)}
+V23 n23 0 {log10(1234)}
+V24 n24 0 {sqrt(2)}
+V25 n25 0 {cbrt(27)}
+V26 n26 0 {cbrt(-8)}
+V27 n27 0 {hypot(3,4)}
+V28 n28 0 {acos(-5)}
+V29 n29 0 {asin(-5)}
+V30 n30 0 {acosh(0.5)}
+V31 n31 0 {sqrt(-4)}
+V32 n32 0 {atan2(0,-1)}
+V33 n33 0 {asin(5)}
+V34 n34 0 {acos(5)}
+V35 n35 0 {exp(-50)*1e20}
+V36 n36 0 {tanh(50)}
+.op
+.options numdgt=16 plotwinsize=0
+.end

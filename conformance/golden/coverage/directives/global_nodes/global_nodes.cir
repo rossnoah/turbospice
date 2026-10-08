@@ -1,0 +1,14 @@
+* coverage: .global nodes and $G_ names inside subcircuits (dot-commands.md 4.7)
+.global vcc
+.subckt load out
+R1 vcc out 1k
+R2 $G_bus out 1k
+R3 out 0 1k
+.ends
+V1 vcc 0 3
+V2 $G_bus 0 6
+X1 o1 load
+X2 o2 load
+.op
+.options numdgt=16 plotwinsize=0
+.end

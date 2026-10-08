@@ -1,0 +1,7 @@
+* coverage: E-source table={expr} with node voltages (elements.md E table)
+* tspice: tier=known-diff reason="E table={V(a)} pairs: we reject V(a) in the table= expression (param context)"
+V1 a 0 2
+E1 e1 0 table={V(a)} (0,0) (1,10) (3,20)
+.op
+.options numdgt=16 plotwinsize=0
+.end

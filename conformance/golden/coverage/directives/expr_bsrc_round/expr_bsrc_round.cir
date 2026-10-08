@@ -1,0 +1,41 @@
+* coverage: behavioral (B-source) rounding/logic/limit/table functions (expressions.md 2.2, 3)
+* tspice: tier=exact
+V1 a 0 2
+V2 c 0 3
+V3 h 0 0.5
+V4 m 0 -2.5
+B01 b01 0 V=int(V(m))
+B02 b02 0 V=round(V(m))
+B03 b03 0 V=round(V(h))
+B04 b04 0 V=floor(V(m))
+B05 b05 0 V=ceil(V(m))
+B06 b06 0 V=sgn(V(m))
+B07 b07 0 V=sgn(V(a)-2)
+B08 b08 0 V=u(V(a)-2)
+B09 b09 0 V=u(V(a))
+B10 b10 0 V=uramp(V(m))
+B11 b11 0 V=uramp(V(a))
+B12 b12 0 V=buf(V(h)-0.01)
+B13 b13 0 V=inv(0.7)
+B14 b14 0 V=min(V(a),V(m))
+B15 b15 0 V=max(V(a),V(m))
+B16 b16 0 V=limit(V(c)*2,1,V(c))
+B17 b17 0 V=limit(V(m),V(a),V(c))
+B18 b18 0 V=mod(V(m)*2-2,V(c))
+B19 b19 0 V=mod(5.5,V(a))
+B20 b20 0 V=if(V(h)-0.1,1,0)
+B21 b21 0 V=xor(V(h),0)
+B22 b22 0 V=xor(V(a),1)
+B23 b23 0 V=xor(0,0)
+B24 b24 0 V=table(V(m),0,0,1,10,2,15)
+B25 b25 0 V=table(V(c),0,0,1,10,2,15)
+B26 b26 0 V=table(V(h),0,0,1,10,2,15)
+B27 b27 0 V=dnlim(V(a),5,1)
+B28 b28 0 V=dnlim(V(a),-5,1)
+B29 b29 0 V=dnlim(V(a),2.2,1)
+B30 b30 0 V=uplim(V(a),5,1)
+B31 b31 0 V=uplim(V(a),-5,1)
+B32 b32 0 V=uplim(V(a),1.8,1)
+.op
+.options numdgt=16 plotwinsize=0
+.end

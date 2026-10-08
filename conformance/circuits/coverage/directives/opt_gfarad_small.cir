@@ -1,0 +1,8 @@
+* coverage: .options gfarad below the default (options.md gfarad)
+I1 0 a 1u
+C1 a 0 1
+R1 a 0 1G
+.options gfarad=1e-14
+.op
+.options numdgt=16 plotwinsize=0
+.end

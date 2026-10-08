@@ -1,0 +1,10 @@
+* coverage: .options gshunt adds conductance from every node to ground (options.md gshunt)
+V1 a 0 1
+R1 a b 1Meg
+R2 b 0 1Meg
+I1 0 c 1u
+R3 c 0 1G
+.options gshunt=1e-6
+.op
+.options numdgt=16 plotwinsize=0
+.end

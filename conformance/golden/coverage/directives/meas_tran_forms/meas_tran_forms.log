@@ -1,0 +1,30 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_18181_4841/meas_tran_forms.cir
+Start Time: Thu Oct  8 04:27:47 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.OP point found by inspection.
+.OP point found by inspection.
+Total elapsed time: 0.121 seconds.
+Total iterations: 2034
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_18181_4841/meas_tran_forms.cir
+
+w1: V(out)=0.2 AT 0.00112724245442
+w2: V(out)=0.2 AT 0.00455133589988
+w3: V(out)=V(in) AT 0.00133928874962
+f1: V(in)=-0.531984418647 at 0.00158928896533
+f2: V(out)=0.820958091647 at 0.0033
+d1: V(out)=4487.26097881 at 0.001
+p1: PP(V(out))=1.69325584719 FROM 0.001 TO 0.005
+r1: RMS(V(in))=0.707048623475 FROM 0.001 TO 0.004
+i1: INTEG(V(in)*V(in))=0.000499917755975 FROM 0.001 TO 0.002
+tt=0.000106495736565 FROM 0.00108334381058 TO 0.00118983954714
+tl=0.002 FROM 0.00249999993331 TO 0.00449999993331
+pm: w2-w1=0.00342409344546
+lng: MAX(V(out))=0.862139179909 FROM 0 TO 0.005

@@ -1,0 +1,17 @@
+* coverage: .param inside .subckt is local and visible to nested instances; top-level value elsewhere (dot-commands.md 4.1, 4.3)
+* tspice: tier=known-diff reason="a .param set inside a subckt is not seen by a nested instance of a subckt defined at top level (LTspice: lexical scope, leaf sees v=1); we pass v=5 down"
+.param v=1
+.subckt leaf o
+V1 o 0 {v*2}
+.ends
+.subckt mid o1 o2
+.param v=5
+X1 o1 leaf
+V2 o2 0 {v}
+.ends
+X1 n1 n2 mid
+X2 n3 leaf
+V3 n4 0 {v}
+.op
+.options numdgt=16 plotwinsize=0
+.end

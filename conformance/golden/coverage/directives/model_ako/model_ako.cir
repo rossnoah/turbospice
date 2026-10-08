@@ -1,0 +1,13 @@
+* coverage: .model ako: inherits and overrides parameters (dot-commands.md 4.4)
+.model base D(Is=1e-14 N=1 Rs=10)
+.model kid ako:base D(N=2)
+.model kid2 ako: base (Rs=100)
+I1 0 a 1m
+D1 a 0 base
+I2 0 b 1m
+D2 b 0 kid
+I3 0 c 10m
+D3 c 0 kid2
+.op
+.options numdgt=16 plotwinsize=0
+.end

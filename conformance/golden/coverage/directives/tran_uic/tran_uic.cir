@@ -1,0 +1,13 @@
+* coverage: .tran uic with device ic= and .ic (dot-commands.md 1.6, 5.1)
+* tspice: tier=known-diff reason="uic: LTspice's t=0 row holds the V-source value in I(V1); we write 0"
+V1 in 0 1
+R1 in out 1k
+C1 out 0 100n ic=3
+R2 in o2 1k
+C2 o2 0 100n
+L1 o3 0 1m ic=1m
+R3 o3 0 100
+.ic V(o2)=-1
+.tran 0 0.5m 0 2u uic
+.options numdgt=16 plotwinsize=0
+.end

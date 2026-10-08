@@ -1,0 +1,19 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_56179_28744/dc_mixed.cir
+Start Time: Thu Oct  8 04:21:03 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.step I1=1e-06 
+.step I1=1e-05 
+.step I1=0.0001 
+.step I1=0.001 
+Total elapsed time: 0.094 seconds.
+Total iterations: 20
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_56179_28744/dc_mixed.cir
+

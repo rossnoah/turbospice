@@ -1,0 +1,8 @@
+* coverage: .options numdgt below 7 stores float32 data (options.md numdgt)
+V1 a 0 {1/3}
+R1 a b 1k
+R2 b 0 {2k/7}
+.tran 0 1u 0 0.25u
+.meas TRAN vb FIND V(b) AT 0.5u
+.options numdgt=6 plotwinsize=0
+.end

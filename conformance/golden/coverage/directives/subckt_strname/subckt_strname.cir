@@ -1,0 +1,16 @@
+* coverage: subcircuit instance named by a string expression (dot-commands.md 4.3)
+.param which="half"
+.subckt half in out
+R1 in out 1k
+R2 out 0 1k
+.ends
+.subckt third in out
+R1 in out 2k
+R2 out 0 1k
+.ends
+V1 in 0 3
+X1 in o1 {which}
+X2 in o2 {"thi"+"rd"}
+.op
+.options numdgt=16 plotwinsize=0
+.end

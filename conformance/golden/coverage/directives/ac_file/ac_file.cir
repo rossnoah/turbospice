@@ -1,0 +1,7 @@
+* coverage: .ac file= frequency list with comments, commas, suffixes (dot-commands.md 1.1)
+V1 in 0 AC 1
+R1 in out 1k
+C1 out 0 100n
+.ac file=ac_freqs.inc
+.options numdgt=16 plotwinsize=0
+.end

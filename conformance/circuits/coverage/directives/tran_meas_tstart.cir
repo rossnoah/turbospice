@@ -1,0 +1,10 @@
+* coverage: .tran Tstart with .meas over saved data (dot-commands.md 1.6, 3.1)
+V1 in 0 PULSE(0 1 0.1m 10u 10u 0.4m 1m)
+R1 in out 1k
+C1 out 0 100n
+.tran 0 3m 1m 5u
+.meas TRAN mx MAX V(out)
+.meas TRAN av AVG V(out)
+.meas TRAN t1 WHEN V(out)=0.5 RISE=1
+.options numdgt=16 plotwinsize=0
+.end

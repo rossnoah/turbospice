@@ -1,0 +1,8 @@
+* coverage: .options referencenode keeps outputs referred to node 0 (options.md referencenode)
+V1 a 0 3
+R1 a b 1k
+R2 b 0 2k
+.options referencenode=b
+.op
+.options numdgt=16 plotwinsize=0
+.end

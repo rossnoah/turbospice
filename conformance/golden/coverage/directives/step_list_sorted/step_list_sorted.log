@@ -1,0 +1,24 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_73420_3877/step_list_sorted.cir
+Start Time: Thu Oct  8 04:22:31 2026
+Options:numdgt=16 plotwinsize=0
+
+.step r=1000
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+
+.step r=2000
+Direct Newton iteration succeeded in finding operating point.
+
+.step r=3000
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.539 seconds.
+Total iterations: 39
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_73420_3877/step_list_sorted.cir
+

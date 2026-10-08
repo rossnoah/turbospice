@@ -1,0 +1,36 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_13851_29274/expr_meas_wave.cir
+Start Time: Thu Oct  8 04:27:31 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.OP point found by inspection.
+.OP point found by inspection.
+Total elapsed time: 0.111 seconds.
+Total iterations: 2082
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_13851_29274/expr_meas_wave.cir
+
+v1: V(in)=1 at 0.0005
+p01: sqrt(v1)+abs(-v1)=2
+p02: exp(v1)+ln(v1)+log10(100)=4.71828182846
+p05: sinh(v1)+cosh(v1)+tanh(v1)=3.47987598441
+p06: pow(2,v1+2)+pwr(-2,2)+pwrs(-2,2)=8
+p07: min(v1,3)+max(v1,3)+limit(5,v1,3)=7
+p08: int(2.7)+floor(-1.5)+ceil(1.2)+round(2.5)=5
+p09: sgn(-v1)+u(v1)+uramp(-v1)+buf(0.7)+inv(0.7)=1
+p10: if(v1>0.5,10,20)+(v1==1)+(v1>=1)*100=111
+p11: E=2.71828182846
+p12: K*1e23=1.3806503
+p13: Q*1e19=1.602176462
+p14: pi=3.14159265359
+p15: -2**2+2**3**2=516
+p16: hypot(3,4)=5
+p17: 7%3=1
+p18: 1|0&0=0
+p19: v1>0.5?3:4=3
+p20: log(E)=1

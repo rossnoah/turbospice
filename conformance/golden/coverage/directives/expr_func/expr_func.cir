@@ -1,0 +1,27 @@
+* coverage: .func with 0/1/2 args, nesting, dynamic scoping in subcircuits, use in B-sources (dot-commands.md 4.2)
+* tspice: tier=exact
+.param voltage=1
+.func doubled() {2*voltage}
+.func Pythag(x,y) {sqrt(x*x+y*y)}
+.func sq(x) {x*x}
+.func quad(x) {sq(sq(x))}
+.func mix(a,b) {a*voltage+b}
+.subckt s1 out
+.param voltage=10
+V1 out 0 {doubled()}
+.ends s1
+.subckt s2 out
+.func doubled() {3*voltage}
+V1 out 0 {doubled()+mix(1,2)}
+.ends s2
+X1 n01 s1
+X2 n02 s2
+V03 n03 0 {doubled()}
+V04 n04 0 {Pythag(3,4)}
+V05 n05 0 {quad(2)}
+V06 n06 0 {mix(2,1)}
+B07 n07 0 V=Pythag(V(n04),1)
+B08 n08 0 V=sq(V(n05))+doubled()
+.op
+.options numdgt=16 plotwinsize=0
+.end

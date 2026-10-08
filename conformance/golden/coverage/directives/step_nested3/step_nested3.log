@@ -1,0 +1,39 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_74800_10953/step_nested3.cir
+Start Time: Thu Oct  8 04:22:36 2026
+Options:numdgt=16 plotwinsize=0
+
+.step a=1 b=1 c=5
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+
+.step a=2 b=1 c=5
+Direct Newton iteration succeeded in finding operating point.
+
+.step a=1 b=2 c=5
+Direct Newton iteration succeeded in finding operating point.
+
+.step a=2 b=2 c=5
+Direct Newton iteration succeeded in finding operating point.
+
+.step a=1 b=1 c=4
+Direct Newton iteration succeeded in finding operating point.
+
+.step a=2 b=1 c=4
+Direct Newton iteration succeeded in finding operating point.
+
+.step a=1 b=2 c=4
+Direct Newton iteration succeeded in finding operating point.
+
+.step a=2 b=2 c=4
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.202 seconds.
+Total iterations: 39
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_74800_10953/step_nested3.cir
+

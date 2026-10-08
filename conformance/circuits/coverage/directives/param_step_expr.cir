@@ -1,0 +1,9 @@
+* coverage: .step param drives dependent params and .func (dot-commands.md 2.1, 4.1)
+.param a=1 b=a*2+1
+.func f(x) {x*b}
+V1 n1 0 {f(a)}
+R1 n1 0 1k
+.step param a list 1 2 3
+.op
+.options numdgt=16 plotwinsize=0
+.end

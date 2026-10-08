@@ -1,0 +1,8 @@
+* coverage: rand() random() white() in B-sources (expressions.md 3)
+* tspice: tier=known-diff reason="rand()/random()/white() generator differs from LTspice (rand(0)=0.5 in LTspice)"
+B1 r1 0 V=rand(time*10k)
+B2 r2 0 V=random(time*10k)
+B3 r3 0 V=white(time*10k)
+.tran 0 1m 0 5u
+.options numdgt=16 plotwinsize=0
+.end

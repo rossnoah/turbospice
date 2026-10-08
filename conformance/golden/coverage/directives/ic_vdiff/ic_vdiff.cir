@@ -1,0 +1,11 @@
+* coverage: .ic with several nodes and an inductor current on one line (dot-commands.md 5.1)
+V1 in 0 1
+R1 in a 1k
+C1 a b 1u
+R2 b 0 1k
+L1 b c 1m
+R3 c 0 10
+.ic V(a)=2 V(b)=0.5 I(L1)=10m
+.tran 0 0.5m 0 2u
+.options numdgt=16 plotwinsize=0
+.end

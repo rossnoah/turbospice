@@ -1,0 +1,10 @@
+* coverage: .op with nonlinear devices (dot-commands.md 1.4)
+V1 a 0 5
+R1 a b 1k
+D1 b 0 dd
+.model dd D(Is=1e-14 Rs=2)
+I1 0 c 2m
+R2 c 0 1k
+.op
+.options numdgt=16 plotwinsize=0
+.end

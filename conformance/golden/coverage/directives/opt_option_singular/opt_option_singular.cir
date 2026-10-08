@@ -1,0 +1,9 @@
+* coverage: .option (singular) and several .options lines combine (options.md)
+I1 0 a 1m
+D1 a 0 dd
+.model dd D(Is=1e-14)
+.option temp=40
+.options tnom=10
+.op
+.options numdgt=16 plotwinsize=0
+.end

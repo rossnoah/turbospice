@@ -1,0 +1,10 @@
+* coverage: .meas TRIG with TD landing exactly on a crossing, and CROSS=LAST at the last sample (dot-commands.md 3.1.2)
+* tspice: tier=known-diff reason="a crossing interpolated a hair before TD (2m - 7e-11) on the sample at TD counts in LTspice; we skip it"
+V1 in 0 SIN(0 1 1k)
+R1 in 0 1k
+.tran 0 5m 0 5u
+.meas TRAN tl TRIG V(in)=0 TD=2m CROSS=1 TARG V(in)=0 CROSS=LAST
+.meas TRAN tr WHEN V(in)=0 TD=2m CROSS=1
+.meas TRAN tz WHEN V(in)=0 CROSS=LAST
+.options numdgt=16 plotwinsize=0
+.end

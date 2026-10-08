@@ -1,0 +1,8 @@
+* coverage: .options autognd=1 keeps results referred to node 0 (options.md autognd)
+V1 a 0 3
+R1 a b 1k
+R2 b 0 2k
+.options autognd=1
+.op
+.options numdgt=16 plotwinsize=0
+.end

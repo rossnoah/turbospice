@@ -1,0 +1,14 @@
+* coverage: .meas DC point, WHEN, range and DERIV forms (dot-commands.md 3.1)
+V1 a 0 1
+R1 a b 1k
+D1 b 0 dd
+.model dd D(Is=1e-14)
+.dc V1 0 2 0.01
+.meas DC vb FIND V(b) AT 1
+.meas DC vth WHEN V(b)=0.5
+.meas DC dv DERIV V(b) AT 1.5
+.meas DC mx MAX I(D1)
+.meas DC av AVG V(b) FROM 0.5 TO 1.5
+.meas DC ig INTEG I(D1)
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,12 @@
+* coverage: param-context overflow limits: results above 1e200, exp() and log() limits (expressions.md 2.4)
+* tspice: tier=known-diff reason="LTspice clamps values above 1e200 in magnitude to +-1e200 (1e300*10, 1e250, -1e250); we keep the full double range (exp/log limits match)"
+V01 n01 0 {1e300*10}
+V02 n02 0 {exp(700)/1e300}
+V03 n03 0 {log10(1e-300)}
+V04 n04 0 {ln(1e-200)}
+V05 n05 0 {exp(300)/1e100}
+V06 n06 0 {1e250}
+V07 n07 0 {-1e250}
+.op
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,9 @@
+* coverage: .options maxstep limits the transient step (options.md maxstep)
+* tspice: points=0.2
+V1 in 0 SIN(0 1 1k)
+R1 in out 1k
+C1 out 0 100n
+.options maxstep=10u
+.tran 2m
+.options numdgt=16 plotwinsize=0
+.end

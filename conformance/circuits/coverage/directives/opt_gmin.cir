@@ -1,0 +1,14 @@
+* coverage: .options gmin changes the junction shunt conductance (options.md gmin)
+V1 a 0 0.6
+R1 a b 10
+D1 b 0 dd
+.model dd D(Is=1e-14 Cjo=1p)
+I1 0 r 1u
+D2 r 0 dd
+V2 c 0 -5
+R2 c d 1
+D3 d 0 dd
+.options gmin=1e-6
+.op
+.options numdgt=16 plotwinsize=0
+.end

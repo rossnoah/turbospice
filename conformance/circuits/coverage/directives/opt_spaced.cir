@@ -1,0 +1,8 @@
+* coverage: .options with spaces around = and mixed case names (options.md)
+I1 0 a 1m
+D1 a 0 dd
+.model dd D(Is=1e-14)
+.options TEMP = 60 Gmin= 1e-10
+.op
+.options numdgt=16 plotwinsize=0
+.end

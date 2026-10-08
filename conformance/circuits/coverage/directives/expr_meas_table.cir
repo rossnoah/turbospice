@@ -1,0 +1,9 @@
+* coverage: table() in .meas expressions (expressions.md 3)
+* tspice: tier=known-diff reason="table() is not available in our .meas expressions (unknown function)"
+V1 in 0 PWL(0 0 1m 2)
+R1 in 0 1k
+.tran 1m
+.meas TRAN t1 PARAM table(1.5,1,10,2,20)
+.meas TRAN t2 FIND table(V(in),0,0,1,10,2,15) AT 0.25m
+.options numdgt=16 plotwinsize=0
+.end

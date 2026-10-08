@@ -1,0 +1,20 @@
+* coverage: .meas TRAN WHEN/FIND/TD/CROSS/LAST/TRIG-TARG/PP/RMS/INTEG (dot-commands.md 3.1)
+V1 in 0 SIN(0 1 1k)
+R1 in out 1k
+C1 out 0 100n
+.tran 0 5m 0 5u
+.meas TRAN w1 WHEN V(out)=0.2 CROSS=3
+.meas TRAN w2 WHEN V(out)=0.2 FALL=LAST
+.meas TRAN w3 WHEN V(out)=V(in) TD=1m RISE=1
+.meas TRAN f1 FIND V(in) WHEN V(out)=0 FALL=2
+.meas TRAN f2 FIND V(out) AT 3.3m
+.meas TRAN d1 DERIV V(out) AT 1m
+.meas TRAN p1 PP V(out) FROM 1m TO 5m
+.meas TRAN r1 RMS V(in) FROM 1m TO 4m
+.meas TRAN i1 INTEG V(in)*V(in) FROM 1m TO 2m
+.meas TRAN tt TRIG V(in) VAL=0.5 RISE=2 TARG V(out) VAL=0.5 RISE=2
+.meas TRAN tl TRIG V(in)=0 TD=2.2m CROSS=1 TARG V(in)=0 CROSS=LAST
+.meas TRAN pm PARAM w2-w1
+.measure tran lng MAX V(out)
+.options numdgt=16 plotwinsize=0
+.end

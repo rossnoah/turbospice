@@ -1,0 +1,8 @@
+* coverage: lines after .end are ignored (dot-commands.md 4.8)
+V1 a 0 1
+R1 a 0 1k
+.op
+.options numdgt=16 plotwinsize=0
+.end
+R2 a 0 1
+.tran 1m

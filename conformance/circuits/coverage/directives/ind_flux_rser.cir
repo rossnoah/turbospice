@@ -1,0 +1,8 @@
+* coverage: inductor flux vector in .op with explicit Rser (options.md thev_induc)
+I1 0 a 1
+L1 a 0 1m Rser=5m
+I2 0 b 1
+L2 b 0 2m Rser=1
+.op
+.options numdgt=16 plotwinsize=0
+.end

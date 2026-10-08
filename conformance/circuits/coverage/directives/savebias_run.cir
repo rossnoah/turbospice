@@ -1,0 +1,9 @@
+* coverage: .savebias does not change the run (dot-commands.md 5.3)
+V1 a 0 2
+R1 a b 1k
+D1 b 0 dd
+.model dd D(Is=1e-14)
+.savebias cov_savebias_out.txt internal
+.op
+.options numdgt=16 plotwinsize=0
+.end

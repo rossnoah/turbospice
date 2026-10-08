@@ -1,0 +1,8 @@
+* coverage: .net input-only form on a V source with Rser (dot-commands.md 3.5)
+V1 in 0 AC 1 Rser=50
+R1 in a 100
+C1 a 0 1n
+.net V1
+.ac dec 5 1k 10meg
+.options numdgt=16 plotwinsize=0
+.end

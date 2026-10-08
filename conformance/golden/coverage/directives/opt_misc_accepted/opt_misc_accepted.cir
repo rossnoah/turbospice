@@ -1,0 +1,9 @@
+* coverage: options accepted with no effect here: pivrel pivtol itl4 srcstepmethod sstol ststclocks ststdelay solver baudrate delay flagloads trytocompact topologycheck allow_ambiguous_models reject_number_tails (options.md)
+V1 a 0 PULSE(0 1 0 1u 1u 10u 20u)
+R1 a b 1k
+C1 b 0 1n
+R2 b 0 2k
+.options pivrel=1e-2 pivtol=1e-14 itl4=50 srcstepmethod=1 sstol=1e-2 ststclocks=5 ststdelay=1u solver=norm baudrate=1meg delay=0 flagloads trytocompact=0 topologycheck=1 allow_ambiguous_models reject_number_tails
+.tran 0 40u 0 0.2u
+.options numdgt=16 plotwinsize=0
+.end

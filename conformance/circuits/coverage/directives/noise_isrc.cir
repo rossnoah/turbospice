@@ -1,0 +1,8 @@
+* coverage: .noise referred to a current source input (dot-commands.md 1.3)
+I1 0 in AC 1
+R1 in 0 1k
+R2 in out 3k
+R3 out 0 2k
+.noise V(out) I1 dec 3 10 100k
+.options numdgt=16 plotwinsize=0
+.end

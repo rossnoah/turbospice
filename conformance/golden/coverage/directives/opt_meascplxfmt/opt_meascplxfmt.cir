@@ -1,0 +1,10 @@
+* coverage: .options meascplxfmt=cartesian and measdgt=8 (options.md)
+V1 in 0 AC 1
+R1 in out 1k
+C1 out 0 100n
+.ac list 1k 2k
+.meas AC g FIND V(out) AT 1k
+.meas AC gm MAX mag(V(out))
+.options meascplxfmt=cartesian measdgt=8
+.options numdgt=16 plotwinsize=0
+.end

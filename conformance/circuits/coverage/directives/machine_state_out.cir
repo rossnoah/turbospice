@@ -1,0 +1,13 @@
+* coverage: .machine one rule driven by time-varying input, output uses state (dot-commands.md 6.2)
+* tspice: tier=known-diff reason=".machine outputs are not driven (always 0)"
+V1 clk 0 PWL(0 0 1m 1)
+R1 o 0 1k
+.machine
+.state S0 0
+.state S1 1
+.rule S0 S1 V(clk)>0.5
+.output (o) state*1m
+.endmachine
+.tran 0 1m 0 10u
+.options numdgt=16 plotwinsize=0
+.end

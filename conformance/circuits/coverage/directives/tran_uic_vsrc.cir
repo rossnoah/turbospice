@@ -1,0 +1,8 @@
+* coverage: first time point of a .tran uic run with a voltage source (dot-commands.md 1.6)
+* tspice: tier=known-diff reason="uic: LTspice's t=0 row holds the V-source value in I(V1); we write 0"
+V1 in 0 2
+R1 in out 1k
+C1 out 0 100n
+.tran 0 0.2m 0 2u uic
+.options numdgt=16 plotwinsize=0
+.end

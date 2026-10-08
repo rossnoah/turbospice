@@ -1,0 +1,10 @@
+* coverage: .tf around a nonlinear operating point (dot-commands.md 1.5)
+V1 in 0 2
+R1 in a 1k
+D1 a 0 dd
+.model dd D(Is=1e-14)
+R2 a out 1k
+R3 out 0 1k
+.tf V(out) V1
+.options numdgt=16 plotwinsize=0
+.end

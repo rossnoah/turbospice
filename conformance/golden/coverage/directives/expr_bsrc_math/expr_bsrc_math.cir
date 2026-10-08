@@ -1,0 +1,44 @@
+* coverage: behavioral (B-source) math functions and edge values (expressions.md 3)
+* tspice: tier=exact
+V1 a 0 2
+V2 c 0 3
+V3 h 0 0.5
+V4 m 0 -2.5
+B01 b01 0 V=abs(V(m))
+B02 b02 0 V=acos(V(h)*0.6)
+B03 b03 0 V=arccos(-V(h))
+B04 b04 0 V=acosh(V(a)+0.5)
+B05 b05 0 V=asin(V(h)*0.4)
+B06 b06 0 V=arcsin(-V(h))
+B07 b07 0 V=asinh(V(a))
+B08 b08 0 V=atan(V(a))
+B09 b09 0 V=arctan(-V(h))
+B10 b10 0 V=atan2(V(a),-V(c))
+B11 b11 0 V=atanh(V(h))
+B12 b12 0 V=cos(V(a))
+B13 b13 0 V=sin(V(a))
+B14 b14 0 V=tan(V(h))
+B15 b15 0 V=cosh(V(h))
+B16 b16 0 V=sinh(V(h))
+B17 b17 0 V=tanh(V(h))
+B18 b18 0 V=exp(V(a))
+B19 b19 0 V=ln(V(c))
+B20 b20 0 V=log(V(c))
+B21 b21 0 V=log10(V(c)*100)
+B22 b22 0 V=sqrt(V(c))
+B23 b23 0 V=cbrt(-V(c)*9)
+B24 b24 0 V=hypot(V(c),4)
+B25 b25 0 V=square(V(m))
+B26 b26 0 V=acos(-V(a)*2.5)
+B27 b27 0 V=asin(-V(a)*2.5)
+B28 b28 0 V=acosh(V(h))
+B29 b29 0 V=sqrt(-V(a))
+B30 b30 0 V=pow(V(m),3)
+B31 b31 0 V=pow(V(m),0.5)
+B32 b32 0 V=pwr(V(m),0.5)
+B33 b33 0 V=pwrs(V(m),0.5)
+B34 b34 0 V=V(m)**2
+B35 b35 0 V=V(m)**1.5
+.op
+.options numdgt=16 plotwinsize=0
+.end

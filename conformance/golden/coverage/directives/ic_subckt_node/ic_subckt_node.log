@@ -1,0 +1,19 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_14819_28946/ic_subckt_node.cir
+Start Time: Thu Oct  8 04:27:35 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.184 seconds.
+Total iterations: 537
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_14819_28946/ic_subckt_node.cir
+
+C:\work\job_14819_28946\ic_subckt_node.cir(10): Voltage not found.
+.meas TRAN v0 FIND V(x1:n) AT 0
+                   ^^^^^^^

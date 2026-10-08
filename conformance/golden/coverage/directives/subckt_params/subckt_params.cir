@@ -1,0 +1,17 @@
+* coverage: .subckt params: defaults, instance overrides, .ends name, nested instances (dot-commands.md 4.3)
+.subckt div in out params: top=1k bot=1k
+R1 in out {top}
+R2 out 0 {bot}
+.ends div
+.subckt two in out
+X1 in mid div top=2k
+X2 mid out div bot=3k
+.ends
+V1 in 0 10
+X1 in o1 div
+X2 in o2 div top=9k
+X3 in o3 div top=1k bot={1k*3}
+X4 in o4 two
+.op
+.options numdgt=16 plotwinsize=0
+.end

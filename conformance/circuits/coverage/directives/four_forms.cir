@@ -1,0 +1,13 @@
+* coverage: .four with default harmonics, explicit Nharmonics and Nperiods=-1 (dot-commands.md 3.2)
+V1 in 0 SIN(0 1 1k)
+R1 in a 1k
+D1 a 0 dd
+.model dd D(Is=1e-14)
+R2 a 0 10k
+.tran 0 3m 0 1u
+.four 1k V(a)
+.four 1k 4 V(in) V(a)
+.four 1k 3 -1 V(a)
+.four 1k 5 2 I(R1)
+.options numdgt=16 plotwinsize=0
+.end

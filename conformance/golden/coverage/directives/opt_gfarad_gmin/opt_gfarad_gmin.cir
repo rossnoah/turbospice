@@ -1,0 +1,9 @@
+* coverage: capacitor leakage gfarad*C is limited by gmin (options.md gfarad, gmin)
+* tspice: tier=known-diff reason="LTspice limits capacitor leakage gfarad*C to gmin; we apply gfarad*C unlimited"
+I1 0 a 1u
+C1 a 0 1
+R1 a 0 1G
+.options gfarad=1e-3 gmin=1e-9
+.op
+.options numdgt=16 plotwinsize=0
+.end

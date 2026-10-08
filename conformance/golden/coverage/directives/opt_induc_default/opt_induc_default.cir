@@ -1,0 +1,8 @@
+* coverage: default inductor Rser is 1 mOhm without thev_induc (options.md thev_induc)
+I1 0 a 1
+L1 a 0 1m
+I2 0 b 1
+L2 b 0 1m Rser=0
+.op
+.options numdgt=16 plotwinsize=0
+.end

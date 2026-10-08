@@ -1,0 +1,8 @@
+* coverage: compression with plotwinsize>0 (options.md plotwinsize, plotreltol, plotvntol, plotabstol)
+* tspice: tier=tolerance nrms=1e-2 maxerr=5e-2
+V1 in 0 SIN(0 1 1k)
+R1 in out 1k
+C1 out 0 100n
+.tran 0 3m 0 1u
+.options numdgt=16 plotwinsize=100 plotreltol=0.01 plotvntol=1m plotabstol=1u
+.end

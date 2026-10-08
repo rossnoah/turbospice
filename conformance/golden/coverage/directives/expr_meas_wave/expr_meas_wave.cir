@@ -1,0 +1,26 @@
+* coverage: waveform-context .meas PARAM expressions: functions, constants E/K/Q, comparisons (expressions.md 3, 4)
+* tspice: tier=tolerance
+V1 in 0 PWL(0 0 1m 2)
+R1 in 0 1k
+.tran 1m
+.meas TRAN v1 FIND V(in) AT 0.5m
+.meas TRAN p01 PARAM sqrt(v1)+abs(-v1)
+.meas TRAN p02 PARAM exp(v1)+ln(v1)+log10(100)
+.meas TRAN p05 PARAM sinh(v1)+cosh(v1)+tanh(v1)
+.meas TRAN p06 PARAM pow(2,v1+2)+pwr(-2,2)+pwrs(-2,2)
+.meas TRAN p07 PARAM min(v1,3)+max(v1,3)+limit(5,v1,3)
+.meas TRAN p08 PARAM int(2.7)+floor(-1.5)+ceil(1.2)+round(2.5)
+.meas TRAN p09 PARAM sgn(-v1)+u(v1)+uramp(-v1)+buf(0.7)+inv(0.7)
+.meas TRAN p10 PARAM if(v1>0.5,10,20)+(v1==1)+(v1>=1)*100
+.meas TRAN p11 PARAM E
+.meas TRAN p12 PARAM K*1e23
+.meas TRAN p13 PARAM Q*1e19
+.meas TRAN p14 PARAM pi
+.meas TRAN p15 PARAM -2**2+2**3**2
+.meas TRAN p16 PARAM hypot(3,4)
+.meas TRAN p17 PARAM 7%3
+.meas TRAN p18 PARAM 1|0&0
+.meas TRAN p19 PARAM v1>0.5?3:4
+.meas TRAN p20 PARAM log(E)
+.options numdgt=16 plotwinsize=0
+.end

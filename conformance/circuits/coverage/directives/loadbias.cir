@@ -1,0 +1,11 @@
+* coverage: .loadbias reads .nodeset statements from a file (dot-commands.md 5.4)
+* tspice: tier=known-diff reason=".loadbias is ignored; LTspice applies the .nodeset lines of the file"
+V1 vcc 0 5
+B1 a 0 V=5*(1-buf(V(b)/5))
+R1 a x 1k
+R2 x 0 1Meg
+B2 b 0 V=5*(1-buf(V(x)/5))
+.loadbias cov_bias.inc
+.op
+.options numdgt=16 plotwinsize=0
+.end

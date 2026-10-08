@@ -1,0 +1,14 @@
+* coverage: .subckt defined inside another .subckt (dot-commands.md 4.3)
+.subckt outer a
+.subckt inner p
+R1 p 0 2k
+.ends inner
+X1 a inner
+R2 a 0 2k
+.ends outer
+V1 in 0 1
+R1 in a 1k
+X1 a outer
+.op
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,8 @@
+* coverage: .tf I(Vload) w.r.t. a current source (dot-commands.md 1.5)
+I1 0 in 1m
+R1 in 0 1k
+R2 in a 2k
+Vload a 0 0
+.tf I(Vload) I1
+.options numdgt=16 plotwinsize=0
+.end

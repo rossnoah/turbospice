@@ -1,0 +1,10 @@
+* coverage: default capacitor leakage (gfarad 1e-12 per farad) seen at DC (options.md gfarad)
+I1 0 a 1u
+C1 a 0 1
+R1 a 0 1G
+I2 0 b 1u
+C2 b 0 1m
+R2 b 0 1G
+.op
+.options numdgt=16 plotwinsize=0
+.end

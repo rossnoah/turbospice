@@ -1,0 +1,17 @@
+* coverage: engineering suffixes inside expressions (lexical.md 6)
+* tspice: tier=exact
+.param p1=1k*2 p2=3k4+1 p3=1meg/1k p4=2m*1000 p5=10u*1e5 p6=1.5e-3k
+V01 n01 0 {p1}
+V02 n02 0 {p2}
+V03 n03 0 {p3}
+V04 n04 0 {p4}
+V05 n05 0 {p5}
+V06 n06 0 {p6}
+V07 n07 0 {2*10V}
+V08 n08 0 {1n*1G}
+V09 n09 0 {5p*1T}
+V10 n10 0 {7f*1e15}
+V11 n11 0 {1mil*1e5}
+.op
+.options numdgt=16 plotwinsize=0
+.end

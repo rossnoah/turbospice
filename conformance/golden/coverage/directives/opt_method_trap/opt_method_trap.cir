@@ -1,0 +1,11 @@
+* coverage: .options method=trap (options.md method)
+* tspice: tier=tolerance nrms=2e-2 maxerr=1e-1
+V1 in 0 PULSE(0 1 0 1u 1u 1 2)
+R1 in a 10
+L1 a out 1m Rser=0
+C1 out 0 1u
+R2 out 0 1k
+.options method=trap
+.tran 0 1m 0 2u
+.options numdgt=16 plotwinsize=0
+.end

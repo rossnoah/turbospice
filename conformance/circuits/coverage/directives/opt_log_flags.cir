@@ -1,0 +1,11 @@
+* coverage: logging/GUI flags do not change results: list logparams logopinfo debugtran nomarch fastaccess no_caret_warning (options.md)
+V1 a 0 PULSE(0 1 0 1u 1u 10u 20u)
+R1 a b 1k
+C1 b 0 1n
+D1 b 0 dd
+.model dd D(Is=1e-14)
+.param p=2
+.options list logparams logopinfo debugtran nomarch fastaccess no_caret_warning
+.tran 0 40u 0 0.2u
+.options numdgt=16 plotwinsize=0
+.end
