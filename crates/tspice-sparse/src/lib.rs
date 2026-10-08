@@ -981,6 +981,11 @@ mod tests {
         }
     }
 
+    /// Fill limit for `large_ladder_is_fast`: about twice the 1.15 M
+    /// entries of the current ordering (the natural order of the band
+    /// would give about 4 M).
+    const FILL_LIMIT: usize = 2_500_000;
+
     #[test]
     fn large_ladder_is_fast() {
         // 20k-node RC ladder-like grid with a few dense-ish rows.
@@ -1020,6 +1025,18 @@ mod tests {
         let res = ax.iter().map(|v| (v - 1.0).abs()).fold(0.0, f64::max);
         assert!(res < 1e-9, "residual {res}");
         let el = t0.elapsed();
-        assert!(el.as_secs_f64() < 20.0, "too slow: {el:?}");
+        // The cost of factor/refactor/solve is proportional to the fill, so
+        // the check is on the fill (deterministic, independent of machine
+        // load); a bad ordering of this banded grid fills in a
+        // multiple of this.
+        let fill = lu.lu_nnz();
+        eprintln!("large ladder: nnz {} lu_nnz {fill} in {el:?}", pat.nnz());
+        assert!(fill < FILL_LIMIT, "fill {fill}");
+        // wall clock only as a backstop against a pathological slowdown,
+        // and only in optimized builds (a loaded machine running the
+        // debug test suite in parallel is far slower)
+        if !cfg!(debug_assertions) {
+            assert!(el.as_secs_f64() < 60.0, "too slow: {el:?}");
+        }
     }
 }

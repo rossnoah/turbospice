@@ -24,8 +24,8 @@ use tspice_wave::dataset::VarKind;
 use super::{DeviceGroup, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, States, UnknownAlloc,
-    dev_display,
+    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, States, TruncCtx,
+    UnknownAlloc, dev_display,
 };
 use crate::expr::{CompiledExpr, DepRef, EvalEnv, Scratch};
 
@@ -85,11 +85,17 @@ struct Behav {
     trip: Option<(f64, f64)>,
     /// Output value at the last two accepted time points.
     vacc: Option<(f64, f64)>,
+    /// `tripdv` or `tripdt` given on the instance: its step control is
+    /// LTspice's only (no transition location, see [`transition_step`]).
+    trip_explicit: bool,
 }
 
 #[derive(Debug, Default)]
 pub struct BehavioralGroup {
     devs: Vec<Behav>,
+    /// Scratch for the transition check in `trunc` (expression buffers and
+    /// the interpolated dependency values).
+    tscratch: std::cell::RefCell<(Scratch, Vec<f64>)>,
 }
 
 impl BehavioralGroup {
@@ -166,6 +172,7 @@ impl BehavioralGroup {
             hidden: e.flags.iter().any(|f| f == "__hidden"),
             trip,
             vacc: None,
+            trip_explicit: param(e, &["tripdv"]).is_some() || param(e, &["tripdt"]).is_some(),
         });
         Ok(())
     }
@@ -182,6 +189,142 @@ fn p_law(v: f64, vprx: f64) -> (f64, f64) {
     } else {
         (1.0 / v, -1.0 / (v * v))
     }
+}
+
+/// Samples per trial step in the transition check.
+const TRANSITION_SAMPLES: usize = 16;
+
+/// Transition location for comparator-like sources, beyond LTspice.
+///
+/// A `V=`/`I=` source such as `0.5+0.5*tanh(200*(V(a)-V(b)))` switches in a
+/// fraction of a nanosecond. The truncation-error estimate of the charges it
+/// drives does not see *when* inside a step that happened, so a long step
+/// across the switching instant moves the edge by up to the step size, a
+/// different amount at every edge. In a closed loop that timing noise
+/// becomes low-frequency wander: the showcase synchronous buck's output
+/// ripple at default settings was 7.36 mV against a converged 5.29 mV, with
+/// every single cycle right (5.2-5.4 mV) and the level drifting.
+///
+/// The check treats such a source like a switch (see the `SW` event
+/// location): the dependencies are interpolated linearly across the trial
+/// step and the expression is sampled at `TRANSITION_SAMPLES` points. When
+/// more than half of the source's total variation over the step falls in
+/// one sample interval, the step is rejected and retried up to the start of
+/// that interval, so the transition is crossed in short steps. Steps down
+/// to `min(1 ns, dTmax/100)` (the switch crossing step) are accepted.
+/// Smooth sources (a sine, a square law) never trigger it: their variation
+/// is spread over the samples. Sources with time functions (`ddt`, `idt`,
+/// `delay`...), device-current probes or the `R=`/`P=` laws are skipped, and
+/// so are sources with an explicit `tripdv`/`tripdt` (their step control is
+/// the one asked for).
+/// `TSPICE_NO_TRANSITION=1` turns it off.
+fn transition_step(
+    devs: &[Behav],
+    scratch: &std::cell::RefCell<(Scratch, Vec<f64>)>,
+    c: &TruncCtx,
+    x: &[f64],
+    xp: &[f64],
+) -> f64 {
+    let h = c.integ.h[0];
+    let hcross = (1e-9f64).min(c.hmin * 100.0);
+    if h <= hcross * (1.0 + 1e-9) || c.p.no_transition {
+        return f64::INFINITY;
+    }
+    let mut guard = scratch.borrow_mut();
+    let (s, vals) = &mut *guard;
+    let mut dt = f64::INFINITY;
+    for d in devs {
+        if !matches!(d.form, Form::V | Form::I) || d.trip_explicit {
+            continue;
+        }
+        let Some(expr) = &d.expr else { continue };
+        if expr.has_dynamic() || d.deps.iter().any(|s| matches!(s, Src::Probe(_))) {
+            continue;
+        }
+        let dep = |s: &Src, v: &[f64]| match *s {
+            Src::X(u) => v[u],
+            Src::Probe(_) => 0.0,
+        };
+        let eval_at = |th: f64, vals: &mut Vec<f64>, s: &mut Scratch| -> f64 {
+            vals.clear();
+            vals.extend(d.deps.iter().map(|k| {
+                let (a, b) = (dep(k, xp), dep(k, x));
+                a + (b - a) * th
+            }));
+            let env = EvalEnv {
+                time: c.time + h * th,
+                temp: c.p.temp,
+                h,
+                smallsig: false,
+                noise: false,
+            };
+            expr.eval_value_with(vals, &env, s)
+        };
+        let f0 = eval_at(0.0, vals, s);
+        let f1 = eval_at(1.0, vals, s);
+        if !f0.is_finite() || !f1.is_finite() {
+            continue;
+        }
+        let abs = if d.form == Form::V {
+            c.p.vntol
+        } else {
+            c.p.abstol
+        };
+        let tol = 10.0 * (c.p.reltol * f0.abs().max(f1.abs()) + abs);
+        let df = f1 - f0;
+        if df.abs() <= tol {
+            continue;
+        }
+        // Cheap pre-check for sources that do not depend on time: a source
+        // that is close to linear over the step (its linearization at the
+        // trial point reproduces the start value) has no transition in it.
+        if !expr.uses_time() && d.grad.len() == d.deps.len() {
+            let lin = d
+                .deps
+                .iter()
+                .zip(&d.grad)
+                .map(|(k, g)| g * (dep(k, xp) - dep(k, x)))
+                .sum::<f64>();
+            if lin.is_finite() && (f0 - (f1 + lin)).abs() <= 0.25 * df.abs() {
+                continue;
+            }
+        }
+        let n = TRANSITION_SAMPLES;
+        let mut prev = f0;
+        let mut tv = 0.0f64;
+        let (mut kmax, mut mmax) = (0usize, 0.0f64);
+        for k in 1..=n {
+            let f = if k == n {
+                f1
+            } else {
+                eval_at(k as f64 / n as f64, vals, s)
+            };
+            let m = (f - prev).abs();
+            if !m.is_finite() {
+                tv = 0.0;
+                break;
+            }
+            tv += m;
+            if m > mmax {
+                mmax = m;
+                kmax = k - 1;
+            }
+            prev = f;
+        }
+        if tv <= tol || mmax <= 0.5 * tv {
+            continue;
+        }
+        // land at the start of the interval holding the transition (or
+        // cross it in a sixteenth of the step when it starts right away)
+        let want = if kmax > 0 {
+            h * kmax as f64 / n as f64
+        } else {
+            h / n as f64
+        };
+        dt = dt.min(want.max(hcross));
+        c.reject.set(true);
+    }
+    dt
 }
 
 impl Behav {
@@ -334,6 +477,9 @@ impl DeviceGroup for BehavioralGroup {
             }
         }
         f64::INFINITY
+    }
+    fn trunc(&self, c: &TruncCtx, x: &[f64], xp: &[f64]) -> f64 {
+        transition_step(&self.devs, &self.tscratch, c, x, xp)
     }
     fn load(&mut self, c: &mut LoadCtx) {
         let env = EvalEnv {

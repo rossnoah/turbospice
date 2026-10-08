@@ -284,6 +284,9 @@ pub struct SimParams {
     /// `devices::mos_charge::charges`). Off unless the run would otherwise
     /// abort with a too-small time step.
     pub smooth_charge: bool,
+    /// Turn off the behavioral-source transition location
+    /// (`TSPICE_NO_TRANSITION`, for comparisons).
+    pub no_transition: bool,
 }
 
 impl SimParams {
@@ -308,6 +311,7 @@ impl SimParams {
             smallsig: false,
             noise_an: false,
             smooth_charge: false,
+            no_transition: false,
         }
     }
 }

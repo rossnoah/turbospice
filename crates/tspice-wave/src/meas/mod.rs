@@ -968,7 +968,12 @@ mod tests {
     }
 
     fn two_sines(n: usize) -> Dataset {
-        let t: Vec<f64> = (0..n).map(|i| i as f64 * 1e-7).collect();
+        two_sines_dt(n, 1e-7)
+    }
+
+    /// [`two_sines`] with `n` points `dt` apart.
+    fn two_sines_dt(n: usize, dt: f64) -> Dataset {
+        let t: Vec<f64> = (0..n).map(|i| i as f64 * dt).collect();
         let a: Vec<f64> = t.iter().map(|&t| (2e4 * PI * t).sin()).collect();
         let b: Vec<f64> = t
             .iter()
@@ -996,10 +1001,11 @@ mod tests {
     use std::f64::consts::PI;
 
     /// Two-signal (nonlinear) expressions used to cost O(n) per point.
+    /// Checked by how the cost scales with the run length (8x the points
+    /// must cost well under 64x the time), not by wall-clock time, so a
+    /// loaded machine or a debug build does not fail it.
     #[test]
     fn nonlinear_meas_is_fast_on_long_runs() {
-        let n = 100_000;
-        let ds = two_sines(n);
         let stmts: Vec<_> = [
             ".meas tran p AVG V(a)*V(b)",
             ".meas tran m MAX V(a)*V(b)",
@@ -1009,17 +1015,36 @@ mod tests {
         .iter()
         .map(|l| parse_meas(l).unwrap())
         .collect();
-        let t0 = std::time::Instant::now();
-        let r = evaluate_run(&stmts, &ds, 0, &[]);
-        let dt = t0.elapsed();
+        // fastest of a few runs: load on the machine only adds time
+        // the same 10 ms span either way, so every measurement does the
+        // same work per point
+        let cost = |n: usize| {
+            let ds = two_sines_dt(n, 1e-2 / n as f64);
+            let mut best = f64::INFINITY;
+            let mut res = Vec::new();
+            for _ in 0..5 {
+                let t0 = std::time::Instant::now();
+                res = evaluate_run(&stmts, &ds, 0, &[]);
+                best = best.min(t0.elapsed().as_secs_f64());
+            }
+            (best, res)
+        };
+        let (t_small, _) = cost(12_500);
+        let (t_big, r) = cost(100_000);
         // 0.5 cos(0.3) / 2 over whole periods
         let avg = 0.25 * 0.3f64.cos();
         assert!((r[0].value.unwrap().re - avg).abs() < 1e-3, "{r:?}");
         assert!(r[1].value.unwrap().re > 0.36 && r[1].value.unwrap().re <= 0.5);
         assert!(r[2].success && r[3].success);
-        // was ~60 s; ~25 ms in release. Generous for debug builds.
-        let limit = if cfg!(debug_assertions) { 3.0 } else { 0.1 };
-        assert!(dt.as_secs_f64() < limit, "took {dt:?}");
+        // linear: 8x (about 20x in release builds, where the nonlinear
+        // WHEN's crossing scan grows faster than its arithmetic); the old
+        // O(n) per point: 64x
+        let ratio = t_big / t_small.max(1e-9);
+        eprintln!("meas cost: {t_small:e} s -> {t_big:e} s ({ratio:.1}x)");
+        assert!(
+            ratio < 32.0,
+            "8x the points took {ratio:.1}x the time ({t_small:e} s -> {t_big:e} s)"
+        );
     }
 
     /// The blocked evaluation agrees with point-by-point interpolation,
