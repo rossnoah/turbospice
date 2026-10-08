@@ -116,9 +116,12 @@ most point counts towards LTspice's, at a run-time cost on the flyback cases: fl
 2.21 M points in 9.0 s (was 0.90 M in 3.35 s; LTspice 2.16 M in 8.45 s), flyback_k098_snub
 1.59 M in 8.5 s (0.93 M in 4.6 s), pfc_boost 791 k in 4.7 s (754 k in 3.9 s). voltage_doubler
 moved away from LTspice (3 089 points, was 2 754; LTspice 1 916). A fresh tanh-comparator
-relaxation oscillator (`B1 o 0 V=5*tanh(1e5*(V(p)-V(n)))`, 10k/10k divider, 10k/1n RC) still
-aborts at reltol ≤ 2.5e-7 near the comparator's fold (Newton has no nearby solution once the
-high state disappears), where LTspice completes.
+relaxation oscillator (`B1 o 0 V=5*tanh(1e5*(V(p)-V(n)))`, 10k/10k divider, 10k/1n RC) aborted
+at reltol ≤ 2.5e-7 near the comparator's fold (Newton has no nearby solution once the high
+state disappears), where LTspice completes (oracle: `tfall` 20 at 475.764 µs, 8 162 iterations).
+Fixed 2026-10-08: when the steps collapse on Newton failures, the step at which the failures began
+is retried once with gmin stepping, which lands on the surviving branch; the run completes with
+half periods of RC ln 3 (`crates/tspice-sim/tests/accuracy.rs`).
 
 **Issue 3 (ring step rejections) is not a controller defect.** On the 11-stage ring the two
 engines' point densities are identical (805 points per 10 ns) until about 90 ns. Then LTspice's
