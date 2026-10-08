@@ -99,11 +99,16 @@ export function includeRange(lineText: string): { from: number; to: number; file
  * re/docs/formats/netlist-and-log.md A.4). The simulator ignores both.
  */
 export function netlisterMarkers(lineText: string): {
-  section: { at: number; element: string; inst: string } | null;
+  /** `elide`: the instance name already starts with the element letter (`X§X1`), so the
+   *  view can show just `X1`. Otherwise (`R§Load`) dropping the prefix would change the
+   *  element type when read as SPICE, so the full token must stay visible. */
+  section: { at: number; element: string; inst: string; elide: boolean } | null;
   annotation: { from: number; to: number; kind: string; items: string[] } | null;
 } {
   const s = /^\s*([A-Za-z])§(\S+)/.exec(lineText);
-  const section = s ? { at: s[0].indexOf("§"), element: `${s[1]}§${s[2]}`, inst: s[2] } : null;
+  const section = s
+    ? { at: s[0].indexOf("§"), element: `${s[1]}§${s[2]}`, inst: s[2], elide: s[2][0].toLowerCase() === s[1].toLowerCase() }
+    : null;
   const a = /\s*;§(\w+)\s*(.*)$/.exec(lineText);
   const annotation = a
     ? {

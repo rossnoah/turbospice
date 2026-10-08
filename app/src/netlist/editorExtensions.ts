@@ -130,8 +130,9 @@ function markerDecorations(view: EditorView, readOnly: boolean): DecorationSet {
         if (m.section) {
           const at = line.from + m.section.at;
           const tip = SECTION_TIP(m.section.element, m.section.inst);
-          if (readOnly) {
+          if (readOnly && m.section.elide) {
             // Generated netlist: show the schematic name (`X1`); the file keeps `X§X1` for LTspice.
+            // `R§Load` keeps its prefix: `Load` alone would read as an inductor.
             b.add(at - 1, at + 1, Decoration.replace({}));
             b.add(at + 1, at + 1 + m.section.inst.length, Decoration.mark({ class: "cm-section-inst", attributes: { title: tip } }));
           } else b.add(at, at + 1, Decoration.mark({ class: "cm-section-sign", attributes: { title: tip } }));

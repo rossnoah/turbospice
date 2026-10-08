@@ -150,7 +150,16 @@ function NetlistLine({ text }: { text: string }): JSX.Element {
   const body = text.slice(0, end);
   // `X§X1` reads as the schematic name `X1`; the file keeps the § for LTspice.
   const head =
-    section && section.at < end ? (
+    section && section.at < end && !section.elide ? (
+      // `R§Load`: keep the prefix (`Load` alone is an inductor in SPICE); just explain the §.
+      <>
+        {body.slice(0, section.at)}
+        <span className="nl-section-sign" title={`The schematic part ${section.inst}, written to the file as ${section.element}: LTspice's netlister marks schematic instance names with §. Results call it ${section.inst}.`}>
+          §
+        </span>
+        {body.slice(section.at + 1)}
+      </>
+    ) : section && section.at < end ? (
       <>
         {body.slice(0, section.at - 1)}
         <span className="nl-section" title={`The schematic part ${section.inst}, written to the file as ${section.element}: LTspice's netlister marks schematic instance names with §. Results call it ${section.inst}.`}>
