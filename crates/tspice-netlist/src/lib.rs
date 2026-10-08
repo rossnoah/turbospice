@@ -14,6 +14,7 @@ pub mod circuit;
 pub mod corpus;
 pub mod diag;
 pub mod elab;
+pub mod kicad;
 pub mod lines;
 pub mod parser;
 pub mod source;

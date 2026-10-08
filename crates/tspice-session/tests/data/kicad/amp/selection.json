@@ -1,0 +1,291 @@
+{
+  "format": "tspice.kicad-handoff/1",
+  "id": "amp-sel",
+  "source": {
+    "tool": "kicad",
+    "tool_version": "E",
+    "project": "/tmp/project",
+    "scope": "selection",
+    "scope_label": "C4, R1, R2, U1"
+  },
+  "spice": {
+    "dialect": "kicad-ngspice",
+    "path": "kicad.cir"
+  },
+  "parts": [
+    {
+      "ref": "C4",
+      "uuid": "b642e2d6-2462-45a4-9319-95e038264eed",
+      "lib_id": "Device:C",
+      "value": "10p",
+      "in_scope": true,
+      "status": "inferred",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "passive",
+          "net": "/OUT"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "type": "passive",
+          "net": "/FB"
+        }
+      ],
+      "tunable": "Value"
+    },
+    {
+      "ref": "C5",
+      "uuid": "1b41e907-5d1f-438f-8a67-69a3a0c4f7c0",
+      "lib_id": "Device:C",
+      "value": "100n",
+      "in_scope": false,
+      "status": "inferred",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "passive",
+          "net": "+5V"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "type": "passive",
+          "net": "GND"
+        }
+      ],
+      "tunable": "Value"
+    },
+    {
+      "ref": "D2",
+      "uuid": "c9bdf9f3-667c-47e0-81b1-a519f843076c",
+      "lib_id": "Device:D",
+      "value": "1N4148",
+      "in_scope": false,
+      "status": "modeled",
+      "pins": [
+        {
+          "number": "1",
+          "name": "K",
+          "type": "passive",
+          "net": "+5V"
+        },
+        {
+          "number": "2",
+          "name": "A",
+          "type": "passive",
+          "net": "/OUT"
+        }
+      ],
+      "sim": {
+        "device": "D",
+        "pins": "1=K 2=A",
+        "params": "is=4n n=1.9 rs=0.6"
+      }
+    },
+    {
+      "ref": "R1",
+      "uuid": "82c7e835-4c1b-4212-92df-cf2b64f019c6",
+      "lib_id": "Device:R",
+      "value": "10k",
+      "in_scope": true,
+      "status": "inferred",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "passive",
+          "net": "/OUT"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "type": "passive",
+          "net": "/FB"
+        }
+      ],
+      "tunable": "Value"
+    },
+    {
+      "ref": "R2",
+      "uuid": "357221de-c54a-4249-b2a7-76edd68181bc",
+      "lib_id": "Device:R",
+      "value": "10k",
+      "in_scope": true,
+      "status": "inferred",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "passive",
+          "net": "/FB"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "type": "passive",
+          "net": "GND"
+        }
+      ],
+      "tunable": "Value"
+    },
+    {
+      "ref": "R6",
+      "uuid": "f96d0aaa-020a-44bd-bf9f-95a6da3cc5a1",
+      "lib_id": "Device:R",
+      "value": "100k",
+      "in_scope": false,
+      "status": "inferred",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "passive",
+          "net": "/SIG"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "type": "passive",
+          "net": "/IN"
+        }
+      ],
+      "tunable": "Value"
+    },
+    {
+      "ref": "U1",
+      "uuid": "bb521363-942c-412e-9522-c953677c3148 a9bd6744-f773-4af7-8627-fe0d74912cad 8cb943f2-a87c-4531-af62-8f9c73882861",
+      "lib_id": "Amplifier_Operational:LM358",
+      "value": "LM358",
+      "in_scope": true,
+      "status": "unmodeled",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "output",
+          "net": "/OUT"
+        },
+        {
+          "number": "2",
+          "name": "-",
+          "type": "input",
+          "net": "/FB"
+        },
+        {
+          "number": "3",
+          "name": "+",
+          "type": "input",
+          "net": "/IN"
+        },
+        {
+          "number": "4",
+          "name": "V-",
+          "type": "power_in",
+          "net": "GND"
+        },
+        {
+          "number": "5",
+          "name": "+",
+          "type": "input",
+          "net": "GND"
+        },
+        {
+          "number": "6",
+          "name": "-",
+          "type": "input",
+          "net": "/BFB"
+        },
+        {
+          "number": "7",
+          "name": "",
+          "type": "output",
+          "net": "/BFB"
+        },
+        {
+          "number": "8",
+          "name": "V+",
+          "type": "power_in",
+          "net": "+5V"
+        }
+      ]
+    },
+    {
+      "ref": "V1",
+      "uuid": "ac256ea6-ffc3-4a28-a635-967c467219b6",
+      "lib_id": "Simulation_SPICE:VDC",
+      "value": "1",
+      "in_scope": false,
+      "status": "modeled",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "passive",
+          "net": "/SIG"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "type": "passive",
+          "net": "GND"
+        }
+      ],
+      "sim": {
+        "device": "V",
+        "type": "DC",
+        "pins": "1=+ 2=-"
+      }
+    }
+  ],
+  "nets": [
+    {
+      "kicad": "+5V",
+      "spice": "+5V",
+      "kind": "power",
+      "rail": {
+        "voltage": 5.0
+      }
+    },
+    {
+      "kicad": "/BFB",
+      "spice": "/BFB",
+      "kind": "signal"
+    },
+    {
+      "kicad": "/FB",
+      "spice": "/FB",
+      "kind": "signal"
+    },
+    {
+      "kicad": "/IN",
+      "spice": "/IN",
+      "kind": "signal"
+    },
+    {
+      "kicad": "/OUT",
+      "spice": "/OUT",
+      "kind": "signal"
+    },
+    {
+      "kicad": "/SIG",
+      "spice": "/SIG",
+      "kind": "signal"
+    },
+    {
+      "kicad": "GND",
+      "spice": "GND",
+      "kind": "ground"
+    }
+  ],
+  "ports": [
+    {
+      "net": "/IN",
+      "role": "input",
+      "drive": "DC 1"
+    }
+  ]
+}

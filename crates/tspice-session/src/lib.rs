@@ -15,6 +15,7 @@
 
 pub mod config;
 pub mod diag;
+pub mod kicad;
 pub mod measure;
 pub mod ops;
 pub mod pipeline;
@@ -39,6 +40,7 @@ pub use diag::{Diagnostic, Severity};
 pub use ops::{OpEffect, OpError, Operation, Pt, Target};
 pub use pipeline::{FileKind, RunControl, RunOptions, RunOutput, RunStatus, RunSummary};
 pub use results::Results;
+pub use tspice_netlist::kicad::Dialect;
 pub use tspice_schematic::library::SymbolLibrary;
 
 pub type DocId = u64;

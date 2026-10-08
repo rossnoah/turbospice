@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://turbospice.dev/schemas/kicad-handoff-1.json",
+  "title": "tspice.kicad-handoff/1",
+  "description": "Hand-off bundle written by Cathode (or a KiCad script) and read by `tspice kicad import` / MCP `import_kicad`. Readers reject unknown majors and ignore unknown fields. See docs/integration/CATHODE.md section 5.1.",
+  "type": "object",
+  "required": ["format", "id", "source", "spice", "parts", "nets", "ports"],
+  "properties": {
+    "format": { "const": "tspice.kicad-handoff/1" },
+    "id": { "type": "string", "description": "Random id; echoed in the testbench header (`* tspice-handoff <id>`), the link file and backanno.json." },
+    "source": {
+      "type": "object",
+      "required": ["tool", "project", "scope"],
+      "properties": {
+        "tool": { "enum": ["cathode", "kicad"] },
+        "tool_version": { "type": "string" },
+        "project": { "type": "string", "description": "Absolute project directory." },
+        "schematic": { "type": "string" },
+        "variant": { "type": "string" },
+        "scope": { "enum": ["design", "sheet", "block", "selection"] },
+        "scope_label": { "type": "string", "description": "e.g. 'block ldo' or 'R3, C2, U1'." },
+        "design_hash": { "type": "string", "description": "Hash of .cathode/sync-base.json at export." },
+        "created": { "type": "string", "format": "date-time" }
+      }
+    },
+    "spice": {
+      "type": "object",
+      "required": ["dialect"],
+      "properties": {
+        "dialect": { "const": "kicad-ngspice" },
+        "path": { "type": "string", "description": "KiCad's SPICE export of the whole design (job export, OPTION_SIM_COMMAND). Absolute, or relative to the bundle's folder." },
+        "text": { "type": "string", "description": "Inline alternative to path." }
+      },
+      "oneOf": [{ "required": ["path"] }, { "required": ["text"] }]
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref", "in_scope", "status", "pins"],
+        "properties": {
+          "ref": { "type": "string" },
+          "uuid": { "type": "string", "description": "KiCad symbol KIID." },
+          "lib_id": { "type": "string" },
+          "value": { "type": "string", "description": "KiCad Value field as shown (SI notation)." },
+          "in_scope": { "type": "boolean" },
+          "status": { "enum": ["inferred", "modeled", "unmodeled", "unsupported", "excluded"] },
+          "locked": { "type": "boolean", "description": "Locked for AI in Cathode." },
+          "sim": {
+            "type": "object",
+            "description": "Raw Sim.* field text, unparsed.",
+            "properties": {
+              "device": { "type": "string" },
+              "type": { "type": "string" },
+              "pins": { "type": "string" },
+              "params": { "type": "string" },
+              "library": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          },
+          "pins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["number", "net"],
+              "properties": {
+                "number": { "type": "string" },
+                "name": { "type": "string" },
+                "type": { "type": "string", "description": "KiCad electrical type: input, output, bidirectional, tri_state, passive, power_in, power_out, open_collector, open_emitter, no_connect, unspecified, free." },
+                "net": { "type": ["string", "null"], "description": "SPICE net name; null for no-connect." }
+              }
+            }
+          },
+          "tunable": { "type": "string", "description": "Where the value lives, if it may be back-annotated: 'Value' or 'Sim.Params:<key>'." },
+          "standin": { "type": "string", "description": "Requested stand-in id: 'led', 'ldo', 'opamp', 'ferrite', 'remove' or 'stub' (leave open). TurboSpice picks one if absent; `tspice kicad formats` lists them." }
+        }
+      }
+    },
+    "nets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kicad", "spice", "kind"],
+        "properties": {
+          "kicad": { "type": "string" },
+          "spice": { "type": "string" },
+          "kind": { "enum": ["ground", "power", "signal"] },
+          "cut": { "type": "boolean" },
+          "rail": {
+            "type": "object",
+            "properties": { "voltage": { "type": "number" }, "max_current": { "type": "number" } }
+          }
+        }
+      }
+    },
+    "ports": {
+      "type": "array",
+      "description": "Explicit ports, in DUT pin order. TurboSpice infers a role for every other cut net (and for power nets with no source in the scope) and appends them.",
+      "items": {
+        "type": "object",
+        "required": ["net", "role"],
+        "properties": {
+          "net": { "type": "string", "description": "SPICE net name." },
+          "role": { "enum": ["ground", "supply", "input", "output", "bidir"] },
+          "why": { "type": "string", "description": "Inference rationale, shown to the agent." },
+          "drive": { "type": "string", "description": "Source spec for supply/input, e.g. 'DC 3.3', 'PULSE(0 3.3 0 1n 1n 5u 10u)', 'DC 0 AC 1'." },
+          "series_r": { "type": "string", "description": "Source resistance (default '10m' for supply; none for input)." },
+          "load": { "type": "string", "description": "Load for outputs, e.g. 'R=10k', 'C=10p', 'R=100 C=1u', 'I=100m' (a current sink)." }
+        }
+      }
+    },
+    "analyses": { "type": "array", "items": { "type": "string" }, "description": "e.g. ['.tran 1m'], ['.ac dec 50 10 10meg']." },
+    "directives": { "type": "array", "items": { "type": "string" }, "description": "Extra lines for the testbench (.param, .step, .meas, .options)." },
+    "probes": { "type": "array", "items": { "type": "string" }, "description": "Signals of interest, SPICE names." }
+  }
+}

@@ -1,0 +1,12 @@
+.title KiCad schematic
+D1 __D1
+J1 __J1
+C2 +3V3 GND 22u
+R3 +3V3 /LED_A 1.5k
+R5 /FILT GND 1Meg
+R4 +3V3 /FILT 4.7k
+C3 /FILT GND 100n
+U1 __U1
+C1 /VIN GND 4.7u
+FB1 __FB1
+.end

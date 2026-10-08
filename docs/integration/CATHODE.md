@@ -3,6 +3,10 @@
 Status: design proposal, 2026-10-07. It covers TODO item 3: "Move circuits, or parts of them, into
 the simulator, and let cathode's agent use the simulator tools."
 
+Slice 1 on the TurboSpice side (the `kicad` dialect, `tspice kicad import`, `import_kicad`, the
+schemas in `schemas/`) is implemented; what the Cathode side calls is in
+[`CATHODE-SLICE-1.md`](CATHODE-SLICE-1.md).
+
 Snapshots read: cathode `108f75d` (desktop submodule `5485965bf5`), turbo-spice `bad49cd`.
 Nothing in either repository was changed. The probes in §1.7 were run in `/tmp` copies.
 

@@ -353,3 +353,74 @@ fn schematic_commands() {
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn kicad_formats_and_import() {
+    let f = tspice(&["--json", "kicad", "formats"]);
+    assert!(f.status.success());
+    let v = json_of(&f);
+    assert_eq!(v["handoff"][0], "tspice.kicad-handoff/1");
+
+    let dir = tmp("kicad");
+    let src = repo().join("crates/tspice-session/tests/data/kicad/ldo");
+    for f in ["block.json", "design.json", "kicad.cir"] {
+        std::fs::copy(src.join(f), dir.join(f)).unwrap();
+    }
+    let b = dir.join("block.json");
+    let o = tspice(&["--json", "kicad", "import", b.to_str().unwrap()]);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&o.stdout)
+    );
+    let v = json_of(&o);
+    assert_eq!(v["ok"], true);
+    assert!(dir.join("dut.sub").is_file());
+    assert!(dir.join("testbench.tspice-link.json").is_file());
+    let tb = dir.join("testbench.cir");
+    let run = tspice(&["--json", "run", tb.to_str().unwrap()]);
+    assert_eq!(run.status.code(), Some(0));
+    // human output
+    let o = tspice(&[
+        "kicad",
+        "import",
+        dir.join("design.json").to_str().unwrap(),
+        "-o",
+        dir.join("design").to_str().unwrap(),
+    ]);
+    assert_eq!(o.status.code(), Some(0));
+    let text = String::from_utf8_lossy(&o.stdout);
+    assert!(text.contains("stand-in J1 -> remove"), "{text}");
+    assert!(text.contains("port VBUS"), "{text}");
+
+    // KiCad's raw export: unmodeled parts are unsupported (exit 3), unless
+    // the LTspice dialect is forced (then the placeholders are node-count errors)
+    let cir = dir.join("kicad.cir");
+    let c = tspice(&["--json", "check", cir.to_str().unwrap()]);
+    assert_eq!(c.status.code(), Some(3));
+    let v = json_of(&c);
+    assert!(
+        v["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["code"] == "unmodeled-part" && d["element"] == "U1")
+    );
+    let c = tspice(&["check", "--dialect", "ltspice", cir.to_str().unwrap()]);
+    assert_eq!(c.status.code(), Some(1));
+    let r = tspice(&["run", "--dialect", "kicad", cir.to_str().unwrap()]);
+    assert_eq!(r.status.code(), Some(3));
+
+    // missing bundle: exit 4; bad bundle: exit 1
+    let o = tspice(&["kicad", "import", dir.join("nope.json").to_str().unwrap()]);
+    assert_eq!(o.status.code(), Some(4));
+    std::fs::write(
+        dir.join("bad.json"),
+        "{\"format\": \"tspice.kicad-handoff/9\"}",
+    )
+    .unwrap();
+    let o = tspice(&["kicad", "import", dir.join("bad.json").to_str().unwrap()]);
+    assert_eq!(o.status.code(), Some(1));
+    let _ = std::fs::remove_dir_all(&dir);
+}

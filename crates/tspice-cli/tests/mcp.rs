@@ -183,6 +183,7 @@ fn scripted_session() {
         "plot_waveforms",
         "undo",
         "redo",
+        "import_kicad",
     ] {
         assert!(names.iter().any(|n| n == t), "missing tool {t}");
     }
@@ -441,5 +442,68 @@ fn scripted_session() {
     // unknown tool is a protocol error
     let r = m.request("tools/call", json!({"name": "nope", "arguments": {}}));
     assert!(r.get("error").is_some());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn import_kicad_then_simulate() {
+    let dir = tmp("kicad");
+    let src = repo().join("crates/tspice-session/tests/data/kicad/ldo");
+    for f in ["block.json", "kicad.cir"] {
+        std::fs::copy(src.join(f), dir.join(f)).unwrap();
+    }
+    let mut m = Mcp::start();
+    m.request(
+        "initialize",
+        json!({"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}}),
+    );
+    m.send(&json!({"jsonrpc": "2.0", "method": "notifications/initialized"}));
+    let bundle = dir.join("block.json");
+    let r = m.ok(
+        "import_kicad",
+        json!({"bundle_path": bundle.to_str().unwrap(), "out_dir": dir.join("sim").to_str().unwrap()}),
+    );
+    assert_eq!(r["ok"], true, "{r}");
+    assert_eq!(r["format"], "tspice.kicad-import/1");
+    assert_eq!(r["testbench_written"], true);
+    let roles: Vec<(String, String)> = r["ports"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| {
+            (
+                p["net"].as_str().unwrap().to_string(),
+                p["role"].as_str().unwrap().to_string(),
+            )
+        })
+        .collect();
+    assert!(
+        roles.contains(&("/VIN".into(), "supply".into())),
+        "{roles:?}"
+    );
+    assert!(
+        roles.contains(&("+3V3".into(), "output".into())),
+        "{roles:?}"
+    );
+    assert_eq!(r["standins"][1]["standin"], "ldo");
+    assert_eq!(r["tunables"][1]["param"], "R3");
+    // the testbench is now the active design
+    let active = m.ok("get_active_design", json!({}));
+    assert!(active["path"].as_str().unwrap().ends_with("testbench.cir"));
+    let run = m.ok("run_simulation", json!({}));
+    assert_eq!(run["result"], true, "{run}");
+    let stats = m.ok(
+        "get_signal_stats",
+        json!({"signals": ["V(+3v3)", "V(xdut:/led_a)"]}),
+    );
+    let v = stats["stats"][0]["max"].as_f64().unwrap();
+    assert!((v - 3.3).abs() < 1e-3, "{stats}");
+    // a missing bundle is a tool error
+    let (e, is_err, _) = m.tool(
+        "import_kicad",
+        json!({"bundle_path": "/no/such/handoff.json"}),
+    );
+    assert!(is_err);
+    assert!(e["error"].as_str().unwrap().contains("handoff.json"));
     let _ = std::fs::remove_dir_all(&dir);
 }

@@ -1,0 +1,14 @@
+# TurboSpice test design: op-amp gain stage with a clamp diode, plus a modeled source.
+block amp "Non-inverting amplifier" {
+  U1 = "Amplifier_Operational:LM358" fp="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" { 1: OUT, 2: FB, 3: IN, 4: GND, 5: GND, 6: BFB, 7: BFB, 8: +5V }
+  R1 = res 10k 0402 (OUT, FB)
+  R2 = res 10k 0402 (FB, GND)
+  R6 = res 100k 0402 (SIG, IN)
+  C4 = cap 10p 0402 (OUT, FB)
+  D2 = "Device:D" value=1N4148 fp="Diode_SMD:D_SOD-123" Sim.Pins="1=K 2=A" { K: +5V, A: OUT }
+}
+
+block bias "Input source and supply" {
+  V1 = "Simulation_SPICE:VDC" { 1: SIG, 2: GND }
+  C5 = cap 100n 0402 (+5V, GND)
+}

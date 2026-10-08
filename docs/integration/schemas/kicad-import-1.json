@@ -1,0 +1,391 @@
+{
+  "$defs": {
+    "Diagnostic": {
+      "description": "One problem, located when possible (1-based line and column).",
+      "properties": {
+        "code": {
+          "description": "Machine-readable category (`syntax`, `undefined-model`, `simulation`, ...).",
+          "type": "string"
+        },
+        "col": {
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "element": {
+          "description": "The circuit element the problem is about (`K1`, `x1:Q3`), when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "end_col": {
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end_line": {
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "line": {
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "source": {
+          "description": "The source line, for display.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "severity",
+        "code",
+        "message"
+      ],
+      "type": "object"
+    },
+    "ImportStatus": {
+      "description": "Overall outcome of an import.",
+      "oneOf": [
+        {
+          "const": "ok",
+          "description": "Files written and the testbench checks clean (warnings allowed).",
+          "type": "string"
+        },
+        {
+          "const": "invalid",
+          "description": "Files written, but the testbench has errors.",
+          "type": "string"
+        },
+        {
+          "const": "unsupported",
+          "description": "Files written, but constructs the simulator does not support remain.",
+          "type": "string"
+        }
+      ]
+    },
+    "NetMap": {
+      "properties": {
+        "kicad": {
+          "type": "string"
+        },
+        "spice": {
+          "type": "string"
+        },
+        "vector": {
+          "description": "The vector in testbench results: `V(net)` for ports, `V(xdut:net)`\ninside the DUT, absent for ground.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kicad",
+        "spice"
+      ],
+      "type": "object"
+    },
+    "PortOut": {
+      "description": "One DUT port as generated.",
+      "properties": {
+        "drive": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kicad": {
+          "description": "KiCad net name.",
+          "type": "string"
+        },
+        "load": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "net": {
+          "description": "SPICE net name.",
+          "type": "string"
+        },
+        "origin": {
+          "description": "`bundle` (from the bundle's `ports`) or `inferred`.",
+          "type": "string"
+        },
+        "pin": {
+          "description": "Whether the net is a pin of the DUT subcircuit (ground is node 0, not a pin).",
+          "type": "boolean"
+        },
+        "role": {
+          "$ref": "#/$defs/PortRole"
+        },
+        "series_r": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vector": {
+          "description": "The vector to read in results, e.g. `V(+3v3)`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "why": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "net",
+        "kicad",
+        "role",
+        "pin",
+        "origin",
+        "why"
+      ],
+      "type": "object"
+    },
+    "PortRole": {
+      "enum": [
+        "ground",
+        "supply",
+        "input",
+        "output",
+        "bidir"
+      ],
+      "type": "string"
+    },
+    "Severity": {
+      "enum": [
+        "note",
+        "warning",
+        "error"
+      ],
+      "type": "string"
+    },
+    "StandinUse": {
+      "properties": {
+        "elements": {
+          "description": "Element names generated for it in `dut.sub`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "note": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "standin": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "standin",
+        "note",
+        "elements"
+      ],
+      "type": "object"
+    },
+    "Stub": {
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "Tunable": {
+      "properties": {
+        "element": {
+          "description": "The element in `dut.sub`.",
+          "type": "string"
+        },
+        "field": {
+          "description": "Where the value lives in KiCad (`Value`, `Sim.Params:<key>`).",
+          "type": "string"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "original": {
+          "description": "KiCad's Value text (SI notation).",
+          "type": "string"
+        },
+        "param": {
+          "description": "The `.subckt DUT` parameter (the reference).",
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "spice_value": {
+          "description": "The value as KiCad exported it (SPICE notation, e.g. `1Meg`).",
+          "type": "string"
+        },
+        "value": {
+          "description": "The numeric value.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "param",
+        "ref",
+        "element",
+        "original",
+        "spice_value",
+        "value",
+        "field"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://turbospice.dev/schemas/kicad-import-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Result of `tspice --json kicad import` and of the MCP tool `import_kicad` (which adds `design_id`). Generated from tspice_session::kicad::ImportResult.",
+  "properties": {
+    "analyses": {
+      "description": "Analyses in a newly written testbench.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "diagnostics": {
+      "items": {
+        "$ref": "#/$defs/Diagnostic"
+      },
+      "type": "array"
+    },
+    "dut": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string"
+    },
+    "handoff_id": {
+      "type": "string"
+    },
+    "instance": {
+      "type": "string"
+    },
+    "link": {
+      "type": "string"
+    },
+    "nets": {
+      "items": {
+        "$ref": "#/$defs/NetMap"
+      },
+      "type": "array"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "ports": {
+      "items": {
+        "$ref": "#/$defs/PortOut"
+      },
+      "type": "array"
+    },
+    "standins": {
+      "items": {
+        "$ref": "#/$defs/StandinUse"
+      },
+      "type": "array"
+    },
+    "status": {
+      "$ref": "#/$defs/ImportStatus"
+    },
+    "stubbed": {
+      "items": {
+        "$ref": "#/$defs/Stub"
+      },
+      "type": "array"
+    },
+    "subckt": {
+      "type": "string"
+    },
+    "testbench": {
+      "type": "string"
+    },
+    "testbench_written": {
+      "description": "Whether testbench.cir was (re)written by this import.",
+      "type": "boolean"
+    },
+    "tunables": {
+      "items": {
+        "$ref": "#/$defs/Tunable"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "format",
+    "ok",
+    "status",
+    "handoff_id",
+    "dut",
+    "testbench",
+    "link",
+    "testbench_written",
+    "subckt",
+    "instance",
+    "ports",
+    "standins",
+    "stubbed",
+    "tunables",
+    "nets",
+    "analyses",
+    "diagnostics"
+  ],
+  "title": "tspice.kicad-import/1",
+  "type": "object"
+}

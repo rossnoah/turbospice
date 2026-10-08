@@ -1201,3 +1201,13 @@ Oracle runs (eng-models workstream, 2026-10-08), conformance `mextram/` (`dc_gum
 | Small signal | With EXPHI=1 the capacitance matrix leaves out the derivative of the partitioned charge (1/3 QBE added to QBC) with respect to Vb2e1: base-driven `.ac` currents agree to 1e-4 only that way (collector drive is unaffected; EXPHI=0 agrees to 1e-5). The overlap capacitances CBEO/CBCO are in the `.ac` matrix. |
 | Raw files | `Ic`, `Ib`, `Ie`, `Is` per device in `.op`, `.dc`, `.tran` and `.ac`. |
 | Noise | Parts `Rcc`, `Rcblx`, `Rcbli`, `Rbc`, `Rbv`, `Re`, `Ic`, `IavlCC`, `IavlBB`, `IavlBC`, `Ib`, `Ibfl`, `Ib3`, `Ib3fl`, `SIb1`, `SIb1fl`, `Iex`, `Iexfl`, `XIex`, `XIexfl`, `Isub`, `XIsub` (definition document §4.13). The Ib2 and Ib3 shot noise leaves out their gmin terms. With KAVL>0, `IavlCC` = 2qIavl(3+2Gem) and `IavlBB` = 2qIavl(1+2Gem), and `IavlBC` is an uncorrelated generator of 2qIavl(2+2Gem) across C2-E1 (its output equals that density through the collector transfer function at every frequency), not the documented B-C correlation. |
+## `.subckt` without pins (KiCad hand-off, 2026-10-08)
+
+Oracle runs (LTspice 26.1.1). A self-contained KiCad design imported with `scope: "design"` has no ports, and the importer used to write a pin-less `.subckt DUT`.
+
+| Circuit | Result |
+|---|---|
+| `.subckt DUT` / `V1 in 0 DC 1` / `R1 in 0 1k` / `.ends DUT` / `Xdut DUT` / `.op` | Rejected: `b.cir(2): Expected device instantiation or directive here.` under `.subckt DUT`, and the same under `.ends DUT`; no simulation. The same with `params: R2=1k` on the header. |
+| `.subckt DUT tspice_tie params: R2=1k` with a body that never uses `tspice_tie`, instantiated as `Xdut 0 DUT R2=1k` | Runs; no floating-node warning (the pin is node 0 outside). |
+
+turbo-spice accepts a pin-less `.subckt` but now warns that LTspice rejects it. `tspice kicad import` gives a port-less DUT the placeholder pin `tspice_tie`, tied to node 0 in the testbench.

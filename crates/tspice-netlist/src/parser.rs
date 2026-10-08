@@ -1532,6 +1532,15 @@ impl<'a> Cursor<'a> {
                 )),
             }
         }
+        if def.ports.is_empty() {
+            // LTspice 26.1.1 rejects `.subckt NAME` with no pins ("Expected
+            // device instantiation or directive here", re/docs/spec/answers.md).
+            d.push(Diagnostic::warning(
+                DiagCode::NodeCount,
+                format!(".subckt {name} has no pins; LTspice rejects a subcircuit without pins"),
+                Some(def.name_span),
+            ));
+        }
         Some(def)
     }
 
@@ -1900,6 +1909,16 @@ mod tests {
         assert!(n.diagnostics[0].message.contains("missing .ends"));
         let n = parse("t\n.ends\n");
         assert_eq!(n.diagnostics.len(), 1);
+    }
+
+    #[test]
+    fn subckt_without_pins_warns() {
+        // LTspice rejects it (answers.md); we warn and still accept it
+        let n = parse("t\n.subckt dut params: r=1k\nR1 a 0 {r}\n.ends dut\nXd dut\n");
+        assert_eq!(n.diagnostics.len(), 1, "{:?}", n.diagnostics);
+        assert_eq!(n.diagnostics[0].severity, crate::diag::Severity::Warning);
+        assert!(n.diagnostics[0].message.contains("no pins"));
+        assert!(parse("t\n.subckt dut p\n.ends\n").diagnostics.is_empty());
     }
 
     #[test]
