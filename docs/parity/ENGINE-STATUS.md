@@ -1,0 +1,108 @@
+# Engine parity status
+
+Measured 2026-10-07 on `main` after the 13-branch merge (ea4-2..7, fd9-1..7), with a release build
+(`target/release/tspice`). LTspice 26.1.1 (headless, via `re/scripts/ltspice-run`) is the oracle.
+
+## Summary
+
+| Measure | Result |
+|---|---|
+| Conformance harness | 289 tests: **281 pass, 7 known-diff, 1 fail**, 0 error (`conformance/REPORT.md`) |
+| Educational examples (all 82 top-level `.asc`) | **80 / 82 run** (97.6%) |
+| Applications examples (60 chosen at random, seed 20261007) | **15 / 60 run** (25%). 44 of the 45 failures use ADI binary models, which only LTspice can run |
+| Applications, not counting binary-model circuits | 15 / 16 run |
+| All 142 examples | 95 run (66.9%). Not counting binary models: 95 / 97 (97.9%) |
+| Oracle comparisons (10 of the circuits that ran) | 10 / 10 agree on the key waveform or `.meas`. 1 of them, `LT1761-3`, matches but takes about 40x as many time points |
+
+How the examples were run: each `.asc` was copied into a temp folder and run with
+`tspice run --no-store --timeout 180 --ltspice-lib re/extract/lib/lib`, 6 at a time.
+Exit code 0 counts as success.
+
+## Conformance
+
+The only failure is `bjt/pushpull_tran`, worst error `Ib(Q2) max` 0.255 against a limit of 0.08.
+The ea4-7 transient predictor causes it: the test passes with `TSPICE_NO_PREDICT=1`. All the error
+is in a ringing stretch around 23.7 µs, where tspice accepts a step that LTspice rejects.
+
+The 7 known differences haven't changed: `diode/extras_tran`, `ltra/ltra_rc`, `ltra/txl_rlc`,
+`sim2/sw_ilimit`, `switches/adv_csw_hyst`, `tline/adv_tline_zero` and `vbic/qco_tran`. The reasons
+are in `conformance/REPORT.md`.
+
+## Failure groups (47 of 142 runs)
+
+| # | Cause | Count | Examples | Fixable? |
+|---|---|---|---|---|
+| 1 | **ADI binary model.** `.lib X.sub` is a `<Binary File>` model, so the subcircuit is unknown | 45 (44 Applications + Educational `Royer`) | AD4022, ADG633, LT1720, LTC3444, LTM4624, MAX6037_ADJ, Royer (LT1184F), ... | No. The clean-room rule says never decrypt vendor-encrypted models. tspice reports the error clearly |
+| 2 | **Capacitor `xN` parallel count is not parsed.** `C4 Vout 0 560µ x2 Rser=.1` gives "Unknown parameter" | 2 (LT8312, LTC1553L; both also fail on a binary model) | | Yes. See the oracle finding below |
+| 3 | **Z element `nigbt` (IGBT) not supported.** Exit 3 | 1 (Educational `IGBT`) | | Yes. A new device model |
+| 4 | **Transient stalls.** No result after 180 s; LTspice needs 0.09 s and 3,467 iterations | 1 (Applications `LT3007-2.5`, an LT3008 macromodel from `LT3009.lib` with A-device SCHMITT/AND/VARISTOR, G `table()` sources, `D(Ron/Roff)` and VDMOS) | | Yes. Progress reaches only about 18% of the 1 s `.tran` in 20 s, so the time step collapses |
+
+In group 2, both circuits also need a binary model, so they are counted once, under group 1.
+
+### Oracle finding: capacitor `xN`
+
+Circuit: `V1 in 0 PULSE(0 1 0 1n 1n 1 2)`, `R1 in out 1k`, `C1 out 0 1u x2 Rser=.1`,
+`.tran 0 5m 0 1u`, `.meas tran vt FIND V(out) AT 1m`.
+
+LTspice prints `vt: V(out)=0.393484340753 at 0.001`, which is 1 − e^(−0.5). So `1u x2` means two
+1 µF capacitors in parallel (C = 2 µF). tspice rejects the line with "Unknown parameter".
+
+## Oracle comparisons
+
+Each `.asc` was also run directly in LTspice, which netlists it itself and uses its own library. The
+tspice `.raw` was then read, interpolated onto the LTspice axis (or compared point by point for
+`.op` and nested `.dc`), and compared on the signal listed.
+
+| Example | Analysis | Signal / measurement | Result |
+|---|---|---|---|
+| Educational/MeasureBW | `.ac` + `.meas` | `bw` | 81931.6681 vs LTspice 81931.6687 (7e-9 relative). `MAX(mag(V(out)))` 43.27618 dB in both. Waveform max error 1.8e-6 dB |
+| Educational/noise | `.noise` + `.meas` | `INTEG(V(onoise))` | 2.8329906e-5 vs 2.8329910e-5. Waveform max error 5e-6 of span |
+| Educational/2ndOrderLowpass | `.ac` | `V(2)` | max error 1e-13 dB |
+| Educational/BandGaps | `.dc temp` | `V(a)..V(d)` | max relative error 7e-7 (float32 precision) |
+| Educational/curvetrace | nested `.dc V1 ... I1 ...` | `Ic(Q1)` | max relative error 2.3e-7 |
+| Educational/DCopPnt | `.op` | every node and current | max relative error 7e-7 |
+| Educational/NE555 | `.tran 30m` | `V(3)` rising edges at 7 V | 36 edges in both. Period 711.410 µs vs 711.397 µs (18 ppm). The last edge is 0.48 µs late |
+| Educational/TwoTau | `.tran` | `V(c)` | max error 0.12% of span. Final value −0.67166 vs −0.67037 |
+| Applications/ADA4627 | `.tran` | `V(out)` | max error 0.024% of span |
+| Applications/LT1761-3 | `.tran` | `V(out)` | max error 0.09% of span, final value equal. But tspice writes 44,364 points where LTspice writes 1,115 (see performance) |
+
+## Other differences found
+
+- **Naming of subcircuit pin currents for schematic instances.** LTspice writes `Ix(u1:1)` for
+  the netlist instance `X§U1`, but tspice writes `Ix(x§u1:1)`. Seen in ADA4627 and LT1761-3. A
+  `.raw` consumer or `.meas` that refers to `Ix(U1:...)` won't find the signal.
+- **Extra vector:** in 2ndOrderLowpass, tspice writes an `L1:flux` vector that LTspice doesn't
+  have.
+- **Performance on long transients.** These times were measured with tspice running alone:
+
+  | Example | tspice | LTspice |
+  |---|---|---|
+  | ADG5248F `.tran 40m` | 16.7 s | 1.0 s |
+  | MC1648 | 7.5 s | 4.1 s |
+  | LT1761-3 | 1.07 s | 0.08 s |
+
+  These were measured during the 6-way parallel sweep, so the tspice times are inflated:
+
+  | Example | tspice | LTspice |
+  |---|---|---|
+  | Electrometer | 29 s | 19 s |
+  | P2 | 18 s | 7.6 s |
+
+  For LT1761-3 and ADG5248F, tspice takes many more time steps than LTspice, which points to
+  step control in macromodels with behavioural or switch elements. LT3007-2.5 (failure group 4)
+  is the extreme case of the same problem.
+
+## Missing features and open work, by priority
+
+1. `bjt/pushpull_tran`: make the transient predictor reject the step at the 23.7 µs ringing, as
+   LTspice does.
+2. Fix the step-size collapse in A-device and `table()` macromodels (LT3007-2.5, which uses the
+   LT3008 model in LT3009.lib). Also look at excess time points in LT1761-3 and ADG5248F.
+3. Accept the passive-component parallel count `xN` (`560µ x2`), confirmed on the oracle as N in
+   parallel. Inductors and resistors may need the same; check them on the oracle.
+4. Add the IGBT Z element (`NIGBT`/`PIGBT` models).
+5. Name subcircuit pin currents of `X§`-prefixed schematic instances the way LTspice does
+   (`Ix(u1:pin)`).
+6. Decide whether the `L:flux` vector should be in the `.raw` file.
+7. Out of scope: ADI binary or encrypted models (44 of the 60 circuits in the Applications sample, 73%). tspice
+   detects them and reports them clearly.
