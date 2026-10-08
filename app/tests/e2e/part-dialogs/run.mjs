@@ -14,7 +14,7 @@
  *
  * Uses only our own circuits and the bundled library (no LTspice library).
  */
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,6 +71,14 @@ await page.waitForSelector(".ts-app");
 // ---------------------------------------------------------------- helpers
 
 const sleep = (ms) => page.waitForTimeout(ms);
+/** SHOTS=1: save screenshots to docs/screenshots/parts/ for review. */
+const shotsDir = join(root, "docs/screenshots/parts");
+const shot = async (name) => {
+  if (!process.env.SHOTS) return;
+  mkdirSync(shotsDir, { recursive: true });
+  await sleep(200);
+  await page.screenshot({ path: join(shotsDir, name) });
+};
 const open = async (p) => {
   await page.evaluate((path) => window.dispatchEvent(new CustomEvent("tspice:open", { detail: path })), p);
   await page.waitForFunction((path) => window.__tspice.workspace.activeDoc()?.path === path, p, { timeout: 60000 });
@@ -204,6 +212,10 @@ test("fresh resistor: typing replaces the default R (R1-01)", async () => {
     return s?.attrs.find(([k]) => k === "InstName")?.[1] ?? null;
   });
   expect(name, "a second resistor was placed");
+  await editPart(name);
+  await shot("resistor-value-selected.png");
+  await press("Escape");
+  await page.waitForSelector(".ts-dialog", { state: "detached" });
   const l = await typeValue(name, "10k", "Resistance");
   eq(toks(l)[3], "10k", `${name} value in "${l}"`);
 });
@@ -230,6 +242,7 @@ test("source: voltage sine + AC writes no placeholder V, and AC shows on the sch
   await page.fill(".src-fn-body input[aria-label='Amplitude']", "2");
   await page.fill(".src-right input[aria-label='Amplitude']", "1");
   eq(await page.$eval(".src-extra input", (e) => e.value), "", "Other options still empty");
+  await shot("voltage-sine-ac.png");
   const preview = await page.$eval(".src-line", (e) => e.textContent);
   expect(!/\sV(\s|$)/.test(preview.replace(/^V1/, "")), `no stray V in the preview "${preview}"`);
   await page.locator(".ts-dialog .ts-btn.primary", { hasText: "OK" }).click();
@@ -242,6 +255,7 @@ test("source: voltage sine + AC writes no placeholder V, and AC shows on the sch
     return d.scene().symbolById.get(s.id).texts.filter((t) => !t.hidden).map((t) => t.text);
   });
   expect(shown.includes("AC 1"), `AC 1 is visible on the schematic (${shown})`);
+  await shot("schematic-ac-value.png");
 });
 
 test("source: DC values typed into voltage and current dialogs", async () => {
@@ -405,6 +419,7 @@ test("symbol: bundled symbol saves as a copy in my symbols; Prefix box readable"
   await page.waitForSelector(".ts-dialog input[aria-label='Prefix']");
   const w = await page.$eval(".ts-dialog input[aria-label='Prefix']", (e) => e.getBoundingClientRect().width);
   expect(w >= 80, `Prefix box is ${w}px wide`);
+  await shot("symbol-attributes.png");
   const f = await focused();
   eq([f.label, f.all], ["Prefix", true], "Prefix focused and selected");
   await press("Escape");
@@ -415,6 +430,7 @@ test("symbol: bundled symbol saves as a copy in my symbols; Prefix box readable"
   void page.evaluate(() => import("/src/app/documents.ts").then((m) => m.saveDoc(window.__tspice.workspace.activeDoc())));
   const btn = page.locator(".ts-dialog button", { hasText: "Save a copy to my symbols" });
   await btn.waitFor({ timeout: 5000 });
+  await shot("bundled-symbol-save-copy.png");
   await btn.click();
   await page.waitForFunction((p) => window.__tspice.workspace.activeDoc()?.path === p, target, { timeout: 10000 });
   expect(existsSync(target), "the copy was written");
@@ -434,6 +450,7 @@ test("hierarchy: block pin labels clear the block name", async () => {
     return { n: names.length, p: pins.length, bad: names.flatMap((n) => pins.filter((p) => hit(n.box, p.box)).map((p) => `${n.text}/${p.text}`)) };
   });
   expect(overlaps.n === 1 && overlaps.p === 2, `block texts found (${JSON.stringify(overlaps)})`);
+  await shot("hier-block.png");
   eq(overlaps.bad, [], "overlapping block texts");
 });
 
