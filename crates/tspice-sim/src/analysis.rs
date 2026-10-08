@@ -596,8 +596,10 @@ fn tran(
             // (oracle, coverage/directives/tran_uic, tran_uic_vsrc)
             vals.clear();
             vals.resize(plan_out.vars.len(), 0.0);
+            // (with `startup` the sources start from 0: the row stays 0,
+            // coverage/directives/tran_modifiers_mixed)
             for (v, var) in vals.iter_mut().zip(&plan_out.vars) {
-                if var.kind != VarKind::DeviceCurrent {
+                if spec.startup || var.kind != VarKind::DeviceCurrent {
                     continue;
                 }
                 let Some(dev) = var

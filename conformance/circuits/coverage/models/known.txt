@@ -20,7 +20,6 @@ bsim4_ac5 tier=known-diff reason="unsupported: instance acnqsmod=1 (AC NQS) not 
 bsim4_dc12 tier=known-diff reason="small-diff: rsh>0 with nrd/nrs: off-state leakage Is 13% off (pA level)"
 bsim4_dc13 tier=known-diff reason="small-diff: instance nrd/nrs with rsh=10: off-state leakage Is 13% off (pA level)"
 # Capacitor
-cap_ac3 tier=known-diff reason="unsupported: capacitor instance lser (and rlshunt, which needs lser) ignored in .ac; 4% at 1 MHz with lser=1u"
 cap_tran_vc1 tier=known-diff reason="wrong-result: CAP model vc1 (linear voltage coefficient) charge differs; node voltage off by up to 0.76 V"
 cap_tran_vc2 tier=known-diff reason="wrong-result: CAP model vc2 (quadratic voltage coefficient) charge differs; off by up to 0.27 V"
 # Transmission lines
