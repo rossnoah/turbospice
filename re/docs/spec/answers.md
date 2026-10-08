@@ -1055,3 +1055,14 @@ Oracle runs (devices workstream, 2026-10-07). Base circuit: `Z1 c g 0 MI`, `V1 c
 | Temperature | Only the thermal voltage, `KP*(300.15/T)^1.5` and `Vt(T) = Vt - 1.2076e-4 (T-300.15) - 1.5 (k/q)(T ln T - 300.15 ln 300.15)` change (fitted at -50..200 degC to 1e-6 V; independent of `Vt` and `NB`). Mobilities, `Tau` and `ni` are constant (the `Jsne=0` regression at 127 degC gives the same `b` and `Dp Tau/vt`; DC currents at 127 degC match to 1e-4 with ni = 1.45e10). `tnom=50` changes nothing. |
 | Instance parameters | `m=2` doubles every current. Instance `area` replaces the model's area, in m^2 (`Z1 c g 0 MI 2` behaves like `area=2`, not 2e-5); the channel does not scale with area. `PIGBT` is the polarity mirror (agrees to 1e-6). |
 | Capacitances | Small-signal (`.ac` at 1 MHz, Vge = 0): Ciss 6.82e-10 F at Vce = 10 V, which is `Cgs*(area-Agd)` plus the Hefner gate-drain capacitance (so `Cgs` multiplies `area-Agd`, not `area`). Coss 1.23e-10 F and Crss 5.6e-11 F at 10 V need a large emitter-base capacitance: the depletion charge `Qbi - sqrt(2 q NB eps A^2 (Vbi - Veb))` added to the diffusion charge reproduces them within 10-20% (0.01-100 V); the remaining difference is open. With reverse collector voltage LTspice's Coss is a constant 2.35e-10 F (-0.1..-30 V); not reproduced. On-state AC (gate and collector drive) and resistive/inductive switching match (conformance `igbt/`). |
+
+## `.subckt` without pins (KiCad hand-off, 2026-10-08)
+
+Oracle runs (LTspice 26.1.1). A self-contained KiCad design imported with `scope: "design"` has no ports, and the importer used to write a pin-less `.subckt DUT`.
+
+| Circuit | Result |
+|---|---|
+| `.subckt DUT` / `V1 in 0 DC 1` / `R1 in 0 1k` / `.ends DUT` / `Xdut DUT` / `.op` | Rejected: `b.cir(2): Expected device instantiation or directive here.` under `.subckt DUT`, and the same under `.ends DUT`; no simulation. The same with `params: R2=1k` on the header. |
+| `.subckt DUT tspice_tie params: R2=1k` with a body that never uses `tspice_tie`, instantiated as `Xdut 0 DUT R2=1k` | Runs; no floating-node warning (the pin is node 0 outside). |
+
+turbo-spice accepts a pin-less `.subckt` but now warns that LTspice rejects it. `tspice kicad import` gives a port-less DUT the placeholder pin `tspice_tie`, tied to node 0 in the testbench.

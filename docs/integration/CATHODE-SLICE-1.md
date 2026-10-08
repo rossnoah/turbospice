@@ -16,7 +16,7 @@ Nothing in this slice needs a change to KiCad's C++ or to the TurboSpice app.
 | `--dialect auto\|ltspice\|kicad` on `tspice check` and `tspice run` | `crates/tspice-cli` |
 | `tspice kicad formats` | lists the formats and stand-ins this build knows |
 | `tspice kicad import BUNDLE [-o DIR] [--no-standins] [--refresh-testbench]` | `crates/tspice-session/src/kicad/` |
-| Stand-ins `led`, `ldo`, `opamp`, `ferrite`, `remove` | `crates/tspice-session/src/kicad/standins.rs` |
+| Stand-ins `led`, `ldo`, `opamp`, `ferrite`, `remove`, plus `stub` (leave the part open) | `crates/tspice-session/src/kicad/standins.rs` |
 | MCP tool `import_kicad` (also a `tspice serve` method) | `crates/tspice-mcp/src/backend.rs` |
 | JSON Schemas | `docs/integration/schemas/` (below) |
 | Tests on bundles from our own KiCad designs | `crates/tspice-session/tests/kicad_import.rs`, `kicad_schemas.rs`, `crates/tspice-cli/tests/{cli,mcp}.rs`, `conformance/circuits/kicad/` (generated testbenches checked against LTspice) |
@@ -83,11 +83,19 @@ registered and fail softly ("TurboSpice not found / too old").
    | `id` | random; keep it stable across re-exports of the same `<name>` so the testbench header still matches |
    | `source.tool` | `"cathode"` |
    | `source.project`, `schematic`, `scope`, `scope_label`, `design_hash`, `created` | the project, `.kicad_sch` path, scope kind, a label like `"block ldo"`, the hash of `.cathode/sync-base.json` |
+   | `spice.dialect` | required; always `"kicad-ngspice"` (without it the bundle is invalid: `missing field "dialect"`, exit 1) |
    | `spice.path` | `"kicad.cir"` (relative paths resolve against the bundle's folder), or put the text in `spice.text` |
    | `parts[]` | **every** symbol in the design (not just the scope): `ref`, `uuid`, `lib_id`, `value`, `in_scope`, `status`, `locked` (`ai.lock`), `sim` (raw `Sim.*` fields), `pins[]` (`number`, `name`, electrical `type`, SPICE `net` or `null` for no-connect), `tunable` (`"Value"` for R/C/L whose value is the Value field), optional `standin` |
-   | `nets[]` | `kicad` name, `spice` name (KiCad's `/sheet/NET`, `+3V3`, `GND` as in `kicad.cir`), `kind` (`ground` for GND/`power:GND*` nets, `power` for other power-symbol nets, else `signal`), `rail.voltage` from `powerTree` |
+   | `nets[]` | `kicad` name, `spice` name (KiCad's `/sheet/NET`, `+3V3`, `GND` as in `kicad.cir`), `kind` (`ground` for GND/`power:GND*` nets, `power` for other power-symbol nets, else `signal`), `rail.voltage` from `powerTree`. Always send `kind`: it decides whether a net is a supply (see §4, "Ports") |
    | `ports[]` | only ports the agent or user asked for (`sim_export.ports`); may be `[]` |
    | `analyses`, `directives`, `probes` | from `sim_export.analysis` / `directives` |
+
+   **Net names.** KiCad's SPICE exporter rewrites whitespace, `(` and `)` in net names to `_`:
+   `netlist()` says `Net-(D1-A)`, `kicad.cir` says `Net-_D1-A_`. Either form may go into
+   `pins[].net`, `nets[].spice` and `ports[].net`; the importer applies the same rewrite (note
+   `net-name`) and keeps KiCad's name in the net map. Any other difference (a renamed net, a
+   stale `kicad.cir`) splits the DUT into two nets: the import warns `net-name-mismatch` for
+   every net of a modeled part that `kicad.cir` doesn't contain.
 
    `status` per part: `excluded` if excluded from simulation; `unmodeled` if `kicad.cir` has
    the placeholder `REF __REF`; `unsupported` for XSPICE/IBIS models; `modeled` when it has
@@ -114,8 +122,12 @@ Exit codes of `kicad import`:
 |---:|---|---|
 | 0 | files written; the testbench checks clean (notes/warnings possible) | `ok` |
 | 1 | files written but the testbench has errors (`port-voltage-unknown`, `net-case-collision`, netlist errors), **or** the bundle is invalid (no files; `{"error": ...}`) | `invalid` |
-| 3 | files written but unsupported constructs remain | `unsupported` |
+| 3 | files written but the testbench check reports constructs the simulator does not support (reserved; the current checks report none, see below) | `unsupported` |
 | 4 | a file is missing or unreadable (bundle, `spice.path`) or the output folder isn't writable (`{"error": ...}`) | – |
+
+Parts the simulator can't model (XSPICE, IBIS, no model) are not exit 3: they get a stand-in,
+or are left open with a `stubbed-part` warning and an entry in `stubbed[]`, and the import
+exits 0. Check `stubbed[]` to tell the agent what is missing.
 
 These are the CLI's existing codes (3 = unsupported, 4 = files). `CATHODE.md` §5.3 had 3 and 4
 the other way round; the CLI's codes win.
@@ -215,7 +227,9 @@ All three files go into the bundle's folder unless `-o`/`out_dir` says otherwise
 - KiCad's `.model`/`.include`/`.lib`/`.param`/`.func`/`.subckt` lines, kept global;
 - the stand-in definitions (`TSPICE_LDO`, `TSPICE_LDO_ADJ`, `TSPICE_OPAMP`, `TSPICE_LED_<vf>`);
 - `.subckt DUT <port nets…> params: R3=1.5k C2=22u …`, then the in-scope element lines as KiCad
-  wrote them. Ground nets are rewritten to `0`, and simple R/C/L values become `{<ref>}`.
+  wrote them. A DUT without ports (a self-contained design with its own sources) gets the
+  placeholder pin `tspice_tie`, which the testbench ties to node 0 (`Xdut 0 DUT …`): LTspice
+  rejects a subcircuit without pins. Ground nets are rewritten to `0`, and simple R/C/L values become `{<ref>}`.
 
 **`testbench.cir`, created once.** After that it belongs to the user and the agent.
 
@@ -262,7 +276,8 @@ is `GND` or `0` (any case); and nets with an explicit `ground` port. They become
 names (`GNDA`, `AGND`) are ordinary nets unless the bundle marks them ground.
 
 **Ports.** Every explicit `ports[]` entry is used as given, in order. For a supply port without
-`drive`, the voltage comes from `nets[].rail.voltage`, then from the name. If neither gives
+`drive`, the voltage comes from `nets[].rail.voltage`, then from the name (here any `VBUS_*` is
+5 V). If neither gives
 one, the import reports error `port-voltage-unknown`. TurboSpice then appends, in net-name
 order:
 
@@ -274,11 +289,16 @@ order:
 Roles are inferred in order:
 
 1. **Ground.**
-2. **Supply:** a rail voltage, `kind: "power"`, a rail-like name, or a `power_out` pin outside
-   the scope. This rule is skipped when a kept pin drives the net, so an LDO's `+3V3` output
-   is an *output*, not a supply.
+2. **Supply:** a rail voltage, `kind: "power"`, a `power_out` pin outside the scope, or, only
+   for nets the bundle gives no `kind`, a rail-like name. An explicit `kind: "signal"` wins
+   over the name, so a filtered `/VBUS_F` behind a ferrite stays an internal net. This rule is
+   skipped when a kept pin drives the net, so an LDO's `+3V3` output is an *output*, not a
+   supply.
+   - Rail-like names: `+3V3`, `-12V`, `VCC`, `VDD`, `VBUS`, `VBAT`, ... alone, or with a
+     voltage or domain suffix (`VCC_3V3`, `VDD_1V8`, `AVDD_IO`). A rail prefix with another
+     suffix (`VCC_EN`, `VBUS_DET`, `VDD_SENSE`) is a signal.
    - Voltage comes from `rail.voltage`, then from the name: `+3V3` is 3.3, `+5V` is 5, `-12V`
-     is -12, `VCC_1V8` is 1.8, `VBUS` is 5.
+     is -12, `VCC_1V8` is 1.8, `VBUS` is 5 (and `VBUS_*` for `kind: "power"` nets).
 3. **Input:** an outside pin of type output, tri_state, bidirectional, open-collector or
    open-emitter. The default drive is `DC 0 AC 1`.
 4. **Output:** everything else.
@@ -297,7 +317,7 @@ open. Otherwise TurboSpice picks one by library and pins:
 | `remove` | `Connector*:`, `TestPoint`, `MountingHole`, `Mechanical:`, refs J/P/CN/TP/H/MH | removed; its nets become ports |
 | `led` | `Device:LED*`, `D` refs whose library or value says LED | Shockley diode, N=2, Rs=2 Ω, Vf at 10 mA by colour in the value: IR 1.3, red 1.9, orange/amber 2.0, yellow 2.05, green 2.1, blue/white/UV 3.0 V; otherwise 2.0 V with a note. Pins A/K by name, else KiCad's 1=K, 2=A. |
 | `ldo` | `Regulator_Linear:*`, or parts with input (VI/VIN/IN), output (VO/VOUT/OUT) and ground pins | `Vout = min(Vset, Vin − 1 V)` behind 10 mΩ. The input supplies the load current plus 5 mA. Vset comes from the value or name (`AMS1117-3.3`, `LM7805`, `MCP1700-3302`, `3V3`). Adjustable parts (`ADJ`) regulate `V(ADJ) + 1.25 V`. Enable pins are ignored. An unknown Vset means the part is left open, with the reason. |
-| `opamp` | `Amplifier_Operational:*`, or parts with +/− input pins | one section per (+, −, output) triple, paired by pin number: Aol 100 dB, GBW 1 MHz, output clamped to the rails, 50 Ω. No slew limit and no supply current. |
+| `opamp` | `Amplifier_Operational:*`, or parts with +/− input pins | one section per (+, −, output) triple, paired by pin number: Aol 100 dB, GBW 1 MHz, output clamped to the rails, 50 Ω. No slew limit and no supply current. A section whose inputs are both no-connect is left out (the note says so). |
 | `ferrite` | `*Ferrite*`, `FB` refs | 50 mΩ in series with R‖L, which reaches the rated impedance at the rated frequency (`600R@100MHz`; default 100 Ω at 100 MHz). |
 
 Anything else is left open ("stubbed"): it is reported, and its pins stay unconnected.
@@ -320,9 +340,10 @@ Anything else is left open ("stubbed"): it is reported, and its pins stay unconn
   part must be in the bundle.
 - **Lower case.** Results use lower-case vectors (`V(+3v3)`, `V(xdut:/led_a)`). Map names
   case-insensitively.
-- **Names that look odd still work.** Net names such as `+3V3`, `/LED_A` and `/sheet/NET`
-  work as nodes and as subcircuit pins in TurboSpice and in LTspice. The generated files also
-  run unchanged in LTspice 26.1.1: `conformance/circuits/kicad/` checks this against the oracle.
+- **Names that look odd still work.** Net names such as `+3V3`, `/LED_A`, `/sheet/NET` and
+  `Net-_D1-A_` work as nodes and as subcircuit pins in TurboSpice and in LTspice; names with
+  `(`, `)` or spaces do not (see "Net names" in §2.2). The generated files also run unchanged
+  in LTspice 26.1.1: `conformance/circuits/kicad/` checks this against the oracle.
 
 ---
 
@@ -338,8 +359,10 @@ Anything else is left open ("stubbed"): it is reported, and its pins stay unconn
   3. Run `tspice --json kicad import`.
   4. Add `I=100m` as the `+3V3` load and `.tran 2m`, then run.
   5. Expect V(+3v3) ≈ 3.3 V. Expect `.meas tran vripple PP V(+3v3)` to be printed.
-- **Exit-code handling.** Cover 0, 1 (`port-voltage-unknown` when a supply has no voltage), 3
-  and 4 (missing `kicad.cir`).
+- **Exit-code handling.** Cover 0 (also with an XSPICE part left open: check `stubbed[]`),
+  1 (`port-voltage-unknown` when a supply has no voltage, or a bundle without
+  `spice.dialect`) and 4 (missing `kicad.cir`). Handle 3 like 1, but no current input
+  produces it.
 
 ---
 
@@ -353,5 +376,5 @@ Anything else is left open ("stubbed"): it is reported, and its pins stay unconn
   `--dialect`.
 - **Generic tools:** `extract_subcircuit` / `tspice extract` (P2).
 - **App and stand-in coverage:** the app hand-off (`sim_open`, `*.tspice-link.json` in the app),
-  and stand-ins beyond the five above (comparators, MOSFET drivers, switching regulators).
+  and stand-ins beyond the five models above (`led`, `ldo`, `opamp`, `ferrite`, `remove`; `stub` only leaves a part open): comparators, MOSFET drivers, switching regulators.
 - **Tunable values beyond plain R/C/L:** values that live in `Sim.Params`, and source values.

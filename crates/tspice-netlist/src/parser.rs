@@ -1912,6 +1912,16 @@ mod tests {
     }
 
     #[test]
+    fn subckt_without_pins_warns() {
+        // LTspice rejects it (answers.md); we warn and still accept it
+        let n = parse("t\n.subckt dut params: r=1k\nR1 a 0 {r}\n.ends dut\nXd dut\n");
+        assert_eq!(n.diagnostics.len(), 1, "{:?}", n.diagnostics);
+        assert_eq!(n.diagnostics[0].severity, crate::diag::Severity::Warning);
+        assert!(n.diagnostics[0].message.contains("no pins"));
+        assert!(parse("t\n.subckt dut p\n.ends\n").diagnostics.is_empty());
+    }
+
+    #[test]
     fn models() {
         let n = parse(
             "t\n.model D1 D(Is=1e-14 N=1.05)\n.MODEL BS170 NMOS (Level=3 W=200u)\n.MODEL DN1 D   IS=1P KF=5.00N AF=1\n.model POX PMOS (LEVEL=2,KP=4.00E-05,VTO=-0.7)\n.model SLOW ako:NORMAL D(tt=10n)\n.model P2 AKO: P1 PNP IS =14.0E-18\n.model X VDMOS(pchan Rd=1 noiseless)\n",
