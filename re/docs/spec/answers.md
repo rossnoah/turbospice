@@ -1323,6 +1323,9 @@ From the LTspice 26.1.1 goldens of `coverage/models/diode_ideal/diode_ideal_ac`,
 | Instance `n=2/3/5` (idealized `Ron=1 Vfwd=0.3`) | n identical diodes in series: at 1 V, n=2 gives (0.5-0.3)/1 = 0.2 A, n=3 gives 0.0333 A; the off-state current is halved for n=2. Berkeley diodes the same (`d_series_n`: n=3 at 1 mA is three junction drops) |
 | Instance `mfactor=3`, `mfact=2` | same as `m=3`, `m=2` |
 | Instance `rpar=10/1k/1e6` with `Rs=10` | a resistor across the junction, inside Rs: at -5 V the current is -5/(10+rpar) |
+| `Tt` in `.ac` at reverse bias (`diode_ac1`, -3 V, `Tt=1n/100n/10u`) | The diffusion capacitance is `Tt·(gd + gmin)`: 6.283e-18 A at 1 kHz with `Tt=1n`, i.e. C = 1e-21 F = 1n·1e-12. |
+| Model `t_abs` (`diode_temp3`, `.step temp list -40 27 125`) | The device temperature (degC) regardless of `.temp`; an instance `temp=` wins. |
+| Model `t_rel_gobal` (`diode_temp3`) | The device runs at T(degC) = Tcircuit + 273.15 + t_rel_gobal (LTspice adds the Kelvin offset): at -40 degC with `t_rel_gobal=-10` the current at 0.5 V (Rs=10) is 0.010579 A, the same as `temp=223.15` (0.0105786 in tspice). `t_rel_local` has no effect. |
 
 ## Diode level 2 (power-devices workstream, 2026-10-08)
 

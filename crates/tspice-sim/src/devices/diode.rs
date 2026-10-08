@@ -244,6 +244,11 @@ struct Diode {
     /// (oracle: diode_dc5, Rs=10 rpar=10 draws V/20 in reverse).
     grpar: f64,
     temp: Option<f64>,
+    /// Model `t_rel_gobal`: the device runs at the circuit temperature
+    /// plus 273.15 plus this (in degC; LTspice adds the Kelvin offset,
+    /// oracle: diode_temp3 at -40 degC with `t_rel_gobal=-10` behaves like
+    /// `temp=223.15`).
+    trel: Option<f64>,
     off: bool,
     mp: DiodeModelParams,
     // temperature-adjusted
@@ -278,7 +283,10 @@ const S_REG: usize = 5;
 
 impl Diode {
     fn update_temp(&mut self, global_temp: f64) {
-        let t = self.temp.unwrap_or(global_temp) + junction::CTOK;
+        let t = self
+            .temp
+            .unwrap_or_else(|| global_temp + self.trel.map_or(0.0, |r| r + junction::CTOK))
+            + junction::CTOK;
         let mp = &self.mp;
         let tnom = mp.tnom;
         let vt = junction::vt(t);
@@ -505,7 +513,14 @@ impl DiodeGroup {
             grpar: param(e, &["rpar"])
                 .filter(|r| *r > 0.0)
                 .map_or(0.0, |r| 1.0 / r),
-            temp: param(e, &["temp"]),
+            // device temperature: instance `temp`, else the model's
+            // `t_abs`, else from `t_rel_gobal` (see `trel`) (oracle:
+            // coverage/models/diode/diode_temp3; `t_rel_local` has no
+            // effect)
+            temp: param(e, &["temp"]).or_else(|| model.and_then(|m| super::lookup(m, "t_abs"))),
+            trel: model.and_then(|m| {
+                super::lookup(m, "t_rel_gobal").or_else(|| super::lookup(m, "t_rel_global"))
+            }),
             off: has_flag(e, "off"),
             mp,
             is: 0.0,
@@ -634,7 +649,13 @@ impl DeviceGroup for DiodeGroup {
                 v
             };
             let (mut id, mut gd) = d.dc(vd, gmin);
-            let (q, cap) = d.charge(vd, id - gmin * vd, gd - gmin);
+            let (q, mut cap) = d.charge(vd, id - gmin * vd, gd - gmin);
+            if d.mp.level2.is_none() {
+                // the small-signal diffusion capacitance includes gmin:
+                // Tt*(gd + gmin) (oracle: coverage/models/diode/diode_ac1,
+                // 6.28e-18 A at 1 kHz with Tt=1n at -3 V)
+                cap += d.mp.tt * gmin;
+            }
             if d.grpar > 0.0 {
                 // per junction: the string voltage is nser*vd
                 id += d.grpar * d.nser * vd;
