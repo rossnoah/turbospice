@@ -12,11 +12,12 @@ import { renderCommands } from "../schematic/renderSettings";
 import { DEFAULT_SETTINGS, normalizeSettings, settings, updateSettings } from "../settings/settings";
 import { symbolCommands } from "../symbol/commands";
 import { waveCommands } from "../waveform";
-import { activeConflicts, effectiveBindings, findConflicts, formatKey, presetBindings, RESERVED_SAME_MEANING, reservedChord, resolveConflict, setBinding, toAccelerator, type Binding } from "./keymap";
+import { menuFor, type MenuItemSpec } from "../app/menuSpec";
+import { activeConflicts, effectiveBindings, findConflicts, formatKey, menuKey, presetBindings, RESERVED_SAME_MEANING, reservedChord, resolveConflict, resolveKey, setBinding, toAccelerator, type Binding } from "./keymap";
 import { parseKeymap, serializeKeymap } from "./keymapFile";
 import { LTSPICE_ACTIONS, plannedCommandIds } from "./ltspiceActions";
 import { PROFILE_IDS, type Platform } from "./presets";
-import { getCommand, registerCommands } from "./registry";
+import { getCommand, registerCommands, type Context } from "./registry";
 
 const PLATFORMS: Platform[] = ["mac", "windows", "linux"];
 
@@ -55,6 +56,48 @@ describe.each(PROFILE_IDS)("profile %s", (profile) => {
 
   it("gives every modified key a native menu accelerator", () => {
     for (const b of presetBindings(profile, "windows")) for (const k of b.keys) if (/^(Ctrl|Alt)\+/.test(k)) expect(toAccelerator(k), k).toMatch(/^(CmdOrCtrl|Alt|Ctrl)/);
+  });
+});
+
+describe("native menu accelerators match the in-app bindings", () => {
+  const menuCommands = (ctx: Context | null): string[] => {
+    const out: string[] = [];
+    const walk = (items: MenuItemSpec[]) => {
+      for (const it of items) {
+        if ("command" in it) out.push(it.command);
+        else if ("submenu" in it) walk(it.items);
+      }
+    };
+    for (const m of menuFor(ctx)) walk(m.items);
+    return out;
+  };
+  it.each(PROFILE_IDS.flatMap((p) => PLATFORMS.map((pl) => [p, pl] as const)))("%s on %s", (profile, platform) => {
+    const b = presetBindings(profile, platform);
+    const wrong: string[] = [];
+    let shown = 0;
+    for (const ctx of [null, "schematic", "symbol", "waveform", "netlist"] as (Context | null)[]) {
+      const here: Context = ctx ?? "global";
+      for (const id of menuCommands(ctx)) {
+        const { key, accelerator } = menuKey(id, here, b);
+        if (!key) continue;
+        shown++;
+        // The key the menu shows runs the same command in the editor.
+        if (resolveKey(b, here, key) !== id) wrong.push(`${here}: ${id} shows ${key} which runs ${resolveKey(b, here, key)}`);
+        if (accelerator && !/^(CmdOrCtrl|Ctrl|Alt|Shift|F\d)/.test(accelerator)) wrong.push(`${id}: bad accelerator ${accelerator}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(shown).toBeGreaterThan(20);
+  });
+
+  it("shows ⌘-accelerators on macOS from the same canonical key", () => {
+    const b = presetBindings("turbospice", "mac");
+    expect(menuKey("sch.redo", "schematic", b)).toEqual({ key: "Ctrl+Shift+Z", accelerator: "CmdOrCtrl+Shift+Z" });
+    expect(menuKey("sch.redo", "schematic", presetBindings("turbospice", "windows"))).toEqual({ key: "Ctrl+Y", accelerator: "CmdOrCtrl+Y" });
+    expect(menuKey("app.settings", "global", b).accelerator).toBe("CmdOrCtrl+Comma");
+    expect(menuKey("file.close", "global", b).accelerator).toBe("CmdOrCtrl+W");
+    // LTspice's symbol editor gives Ctrl+W to Attribute Window, so Close shows no accelerator there.
+    expect(menuKey("file.close", "symbol", presetBindings("ltspice26", "windows")).key).toBeUndefined();
   });
 });
 

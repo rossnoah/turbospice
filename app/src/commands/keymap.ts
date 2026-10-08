@@ -185,6 +185,32 @@ function lookupMap(): Map<string, string> {
   return map;
 }
 
+/** `lookupKey` over an explicit binding list (tests, other profiles). */
+export function resolveKey(bindings: Binding[], context: Context, key: string): string | undefined {
+  return bindings.find((b) => b.context === context && b.keys.includes(key))?.command ?? bindings.find((b) => b.context === "global" && b.keys.includes(key))?.command;
+}
+
+/** Keys of a command in a binding list, preferring the given context (as `keysFor`). */
+export function keysIn(bindings: Binding[], command: string, context?: Context): string[] {
+  const bs = bindings.filter((b) => b.command === command);
+  const pick = bs.find((b) => b.context === context && b.keys.length) ?? bs.find((b) => b.context === "global" && b.keys.length) ?? bs.find((b) => b.keys.length) ?? bs[0];
+  return pick?.keys ?? [];
+}
+
+/**
+ * The key a native menu item shows for a command: the first of its keys
+ * that can be a real accelerator (so ⌘⇧Z, not a hint), else the first key
+ * as a label hint. The same key the in-app dispatcher answers to.
+ */
+export function menuKey(command: string, context?: Context, bindings: Binding[] = effectiveBindings()): { key?: string; accelerator?: string } {
+  // Only keys that do this command here: a menu accelerator for a key the
+  // editor gives to another command would steal it (Ctrl+W in LTspice's
+  // symbol editor is Attribute Window, not Close).
+  const keys = keysIn(bindings, command, context).filter((k) => resolveKey(bindings, context ?? "global", k) === command);
+  const key = keys.find((k) => toAccelerator(k)) ?? keys[0];
+  return { key, accelerator: key ? toAccelerator(key) : undefined };
+}
+
 /** Find the command bound to `key` in `context`, falling back to global. */
 export function lookupKey(context: Context, key: string): string | undefined {
   const m = lookupMap();
