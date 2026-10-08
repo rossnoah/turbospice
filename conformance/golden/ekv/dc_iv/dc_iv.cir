@@ -1,0 +1,31 @@
+* EKV 2.6 (levels 12, 44, 55) DC: default card, a short-channel card with charge sharing (LETA,
+* WETA), channel-length modulation and velocity saturation, mobility reduction (E0), reverse
+* short-channel effect (Q0, LK) with impact ionization (IBA, IBB, IBN), the THETA card (ignored
+* while E0 has its default), a PMOS; body bias steps and reverse mode
+* tspice: tier=tolerance
+Vd d 0 1
+Vg g 0 1
+Vb b 0 0
+M1 d g 0 b E0 W=10u L=1u
+M2 d g 0 b E1 W=10u L=0.5u
+M3 d g 0 b E2 W=10u L=1u
+M4 d g 0 b E3 W=2u L=0.3u
+M5 dp gp 0 bp P1 W=20u L=0.8u
+Vdp dp 0 {-1}
+Vgp gp 0 {-1.2}
+Vbp bp 0 {-vbp}
+.param vbp=0
+M6 dr g 0 b E1 W=10u L=0.5u
+Vdr dr 0 -0.3
+.model E0 NMOS level=12
+.model E1 NMOS level=44 vto=0.6 gamma=0.7 phi=0.8 kp=150u e0=200Meg ucrit=2.3Meg lambda=0.8
++ leta=0.3 weta=0.2 xj=0.15u cox=3.45m dl=-0.05u dw=-0.1u
+.model E2 NMOS level=55 vto=0.6 gamma=0.7 phi=0.8 kp=150u theta=0.1 ucrit=2.3Meg
+.model E3 NMOS level=12 vto=0.6 gamma=0.7 phi=0.8 kp=150u e0=200Meg ucrit=2.3Meg lambda=0.8 leta=0.3
++ weta=0.2 xj=0.15u cox=3.45m q0=230u lk=0.4u iba=2e8 ibb=2e8 ibn=0.6
+.model P1 PMOS level=12 vto=-0.55 gamma=0.6 phi=0.75 kp=50u e0=150Meg ucrit=4Meg lambda=0.6 leta=0.2
++ weta=0.1 cox=3.45m
+.dc Vg 0 2 0.05 Vd list 0.1 0.6 1.1 1.6 2.1
+.step Vb list -1 0
+.options numdgt=16 plotwinsize=0
+.end

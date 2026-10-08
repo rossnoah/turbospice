@@ -1,0 +1,17 @@
+* EKV 2.6 transient: gate ramps into resistor-loaded NMOS and PMOS stages with overlap and
+* junction capacitances; the gate current follows the intrinsic charges (twice the documented
+* EKV 2.6 charges in LTspice)
+* tspice: tier=tolerance
+Vdd vdd 0 2
+Vin in 0 PWL(0 0 1u 2 2u 2 3u 0)
+M1 o1 in 0 0 N1 W=10u L=2u AD=20p AS=20p PD=24u PS=24u
+R1 vdd o1 20k
+M2 o2 in vdd vdd P1 W=20u L=2u AD=40p AS=40p PD=44u PS=44u
+R2 o2 0 20k
+.model N1 NMOS level=12 vto=0.5 gamma=0.7 phi=0.7 kp=100u ucrit=2.3Meg lambda=0.5 cox=1m
++ cgso=1e-10 cgdo=1e-10 cgbo=1e-10 cj=1e-4 cjsw=1e-10
+.model P1 PMOS level=12 vto=-0.5 gamma=0.6 phi=0.7 kp=40u ucrit=3Meg lambda=0.5 cox=1m
++ cgso=1e-10 cgdo=1e-10 cj=1e-4
+.tran 0 3u 0 5n
+.options numdgt=16 plotwinsize=0
+.end

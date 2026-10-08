@@ -1,0 +1,23 @@
+* EKV 2.6 DC: junctions (IS, JS with AS/AD, linear reverse characteristic with Gmin) at the
+* external drain and source, series-resistance parameters that LTspice ignores (RS, RD, RSH,
+* RSC, RDC), temperature (TCV, BEX, UCEX, IBBT, Phi(T)) and TNOM
+* tspice: tier=tolerance
+Vd d 0 1
+Vg g 0 1.2
+Vb b 0 0
+Vs s 0 0
+M1 d g s b E1 W=10u L=1u
+M2 d2 g s b E2 W=10u L=1u AD=20p AS=20p PD=24u PS=24u
+Vd2 d2 0 1
+M3 d3 g s b E3 W=10u L=1u NRD=3 NRS=2
+Vd3 d3 0 1
+M4 d4 g s b E4 W=10u L=1u
+Vd4 d4 0 1
+.model E1 NMOS level=12 vto=0.6 gamma=0.7 phi=0.8 kp=150u ucrit=2.3Meg iba=2e8 ibb=2.5e8
+.model E2 NMOS level=12 vto=0.6 gamma=0.7 phi=0.8 kp=150u ucrit=2.3Meg js=1e-4 jsw=1e-9 n=1.5
+.model E3 NMOS level=12 vto=0.6 gamma=0.7 phi=0.8 kp=150u ucrit=2.3Meg rs=100 rd=200 rsh=50 is=1e-12
+.model E4 NMOS level=12 vto=0.6 gamma=0.7 phi=0.8 kp=150u ucrit=2.3Meg tnom=50 tcv=2m bex=-1.2 ucex=1
+.dc Vb -1 0.7 0.05
+.step temp list -20 27 85
+.options numdgt=16 plotwinsize=0
+.end

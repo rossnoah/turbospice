@@ -1070,8 +1070,11 @@ fn ac(
     let no_ac: Vec<String> = ckt
         .elements
         .iter()
-        // no MOS6, BSIM1 or BSIMSOI terminal currents in the .ac raw (oracle)
-        .filter(|e| matches!(mos_level(e), Some(l) if l == 6.0 || l == 4.0 || l == 9.0))
+        // no MOS6, BSIM1, BSIMSOI or EKV terminal currents in the .ac raw (oracle)
+        .filter(|e| {
+            matches!(mos_level(e), Some(l) if l == 6.0 || l == 4.0 || l == 9.0
+                || crate::devices::ekv::supports_level(l))
+        })
         .map(|e| element_display(ckt, &e.name))
         .collect();
     // A-devices have no input-pin currents (I1, I2) in the .ac raw (oracle,

@@ -170,7 +170,6 @@ impl BsimSoiGroup {
         self.devs.push(d);
         Ok(())
     }
-
 }
 
 impl Dev {

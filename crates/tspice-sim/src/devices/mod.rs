@@ -37,6 +37,8 @@ pub mod bsimsoi;
 pub mod chan;
 pub mod controlled;
 pub mod diode;
+pub mod dual;
+pub mod ekv;
 pub mod fra;
 pub mod ichold;
 pub mod igbt;
