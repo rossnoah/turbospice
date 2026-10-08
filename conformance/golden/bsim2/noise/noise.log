@@ -1,0 +1,22 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_77249_16422/noise.cir
+Start Time: Thu Oct  8 09:49:15 2026
+Options:numdgt=16 plotwinsize=0
+C:\work\job_77249_16422\noise.cir(11): Ignoring unknown model parameter. This may or may not be a problem.
++ tox=0.02 vbb=-5 kf=3e-26 af=1)
+                  ^^^^^^^^
+C:\work\job_77249_16422\noise.cir(11): Ignoring unknown model parameter. This may or may not be a problem.
++ tox=0.02 vbb=-5 kf=3e-26 af=1)
+                           ^^^^
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.118 seconds.
+Total iterations: 5
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_77249_16422/noise.cir
+

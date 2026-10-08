@@ -176,8 +176,6 @@ struct Intr {
     isub: D,
     /// Charges of the actual drain, gate, source and bulk.
     q: [D; 4],
-    /// Equivalent conductance for thermal noise (beta*|qi|) and gm.
-    gn: f64,
     mode: f64,
 }
 
@@ -205,8 +203,9 @@ struct Dev {
     c4: [[f64; 4]; 4],
     /// Static terminal currents (into d, g, s, b) of the last load.
     i4: [f64; 4],
-    gn: f64,
+    /// |gm| and |Id| of the last load (noise).
     gm: f64,
+    id: f64,
 }
 
 impl Dev {
@@ -368,7 +367,6 @@ impl Dev {
             id: id * mode,
             isub,
             q: [qdr, qg, qsr, qbb],
-            gn: (beta * qi.abs()).v,
             mode,
         }
     }
@@ -493,8 +491,8 @@ impl Dev {
         ];
         // intrinsic: bulk-referenced (n-frame)
         let r = self.intrinsic(vgs - vbs, vds - vbs, -vbs);
-        self.gn = r.gn;
         self.gm = r.id.d[0].abs();
+        self.id = r.id.v.abs();
         // n-frame currents into d, g, s, b as duals over (vg, vd, vs)
         // (bulk-referenced); the bulk derivative is minus their sum
         let isub_d = if r.mode > 0.0 { r.isub } else { D::cst(0.0) };
@@ -709,7 +707,7 @@ impl EkvGroup {
             g4: [[0.0; 4]; 4],
             c4: [[0.0; 4]; 4],
             i4: [0.0; 4],
-            gn: 0.0,
+            id: 0.0,
             gm: 0.0,
         };
         d.set_temp(
@@ -760,29 +758,36 @@ impl DeviceGroup for EkvGroup {
             }
         }
     }
+    /// LTspice's EKV noise (oracle, conformance `ekv/noise`, answers.md):
+    /// not the EKV 2.6 report's expressions but SPICE level-1 ones. `sid`
+    /// is 4kT * 2/3 * gm (gmb and gds don't count, in saturation or linear);
+    /// `fid` is KF * |Id|^AF / (COX * Leff^2 * f), with `EF` and the width
+    /// ignored; `rd` and `rs` are written but always zero (RD and RS have
+    /// no effect on the model).
     fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
         for d in &self.devs {
             let m = d.mult;
             let p = &d.p;
-            let weff = d.w + p.dw;
             let leff = d.l + p.dl;
-            let fl = if c.freq > 0.0 && p.kf != 0.0 {
-                p.kf * d.gm * d.gm / (weff * leff * p.cox * c.freq.powf(p.af))
+            let fl = if c.freq > 0.0 && p.kf != 0.0 && d.id > 0.0 {
+                p.kf * d.id.powf(p.af) / (p.cox * leff * leff * c.freq)
             } else {
                 0.0
             };
-            out.push(NoiseSrc {
-                dev: d.name.clone(),
-                part: "id",
-                port: NoisePort::Current(d.n[0], d.n[2]),
-                psd: m * c.thermal(d.gn),
-            });
-            out.push(NoiseSrc {
-                dev: d.name.clone(),
-                part: "1overf",
-                port: NoisePort::Current(d.n[0], d.n[2]),
-                psd: m * fl,
-            });
+            let (dn, sn) = (d.n[0], d.n[2]);
+            for (part, psd) in [
+                ("rd", 0.0),
+                ("rs", 0.0),
+                ("sid", m * c.thermal(2.0 / 3.0 * d.gm)),
+                ("fid", m * fl),
+            ] {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part,
+                    port: NoisePort::Current(dn, sn),
+                    psd,
+                });
+            }
         }
     }
     fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {

@@ -27,8 +27,8 @@ use super::junction::{fetlim, limvds, pnjlim};
 use super::{DeviceGroup, has_flag, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, InitMode, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams,
-    States, TruncCtx, UnknownAlloc, dev_display,
+    AcCtx, InitMode, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc,
+    dev_display,
 };
 
 /// Thermal voltage at 27 degC that the BSIM1/BSIM2 shell and BSIM1's
@@ -162,7 +162,6 @@ struct Dev {
     w: f64,
     delta_l: f64,
     delta_w: f64,
-    cox: f64,
     drain_area: f64,
     source_area: f64,
     drain_perimeter: f64,
@@ -179,8 +178,6 @@ struct Dev {
     cgbo: f64,
     gdpr: f64,
     gspr: f64,
-    kf: f64,
-    af: f64,
     ic: [f64; 3],
     off: bool,
     mult: f64,
@@ -319,9 +316,6 @@ impl Bsim12Group {
                     .map_err(|m| SimError::Setup(format!("{}: {m}", e.name)))?,
             ))
         };
-        let (tox_d, wdf_d) = if level == 5 { (0.03, 10.0) } else { (0.0, 0.0) };
-        let _ = wdf_d;
-        let tox = card.get("tox", tox_d);
         let rsh = card.get("rsh", 0.0);
         let nrd = pi("nrd", 1.0);
         let nrs = pi("nrs", 1.0);
@@ -347,7 +341,6 @@ impl Bsim12Group {
             w,
             delta_l: card.get("dl", 0.0),
             delta_w: card.get("dw", 0.0),
-            cox: 3.453e-13 / (tox * 1.0e-4),
             drain_area: pi("ad", 0.0),
             source_area: pi("as", 0.0),
             drain_perimeter: pi("pd", 0.0),
@@ -364,8 +357,6 @@ impl Bsim12Group {
             cgbo: card.get("cgbo", 0.0),
             gdpr: conductance(nrd),
             gspr: conductance(nrs),
-            kf: card.get("kf", 0.0),
-            af: card.get("af", 1.0),
             ic: [
                 param(e, &["icvds", "ic1", "vds"]).unwrap_or(0.0),
                 param(e, &["icvgs", "ic2", "vgs"]).unwrap_or(0.0),
@@ -875,29 +866,9 @@ impl DeviceGroup for Bsim12Group {
             ck.mat[h[SPS]] -= gs;
         }
     }
-    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
-        for d in &self.devs {
-            let m = d.mult;
-            let mut push = |part: &'static str, a: usize, b: usize, psd: f64| {
-                out.push(NoiseSrc {
-                    dev: d.name.clone(),
-                    part,
-                    port: NoisePort::Current(a, b),
-                    psd,
-                })
-            };
-            push("rd", d.dp, d.d, c.thermal(d.gdpr * m));
-            push("rs", d.sp, d.s, c.thermal(d.gspr * m));
-            push("id", d.dp, d.sp, c.thermal(2.0 / 3.0 * (d.op.gm * m).abs()));
-            let fl = if c.freq > 0.0 && d.kf != 0.0 {
-                d.kf * m * (d.af * d.op.cd.abs().max(1e-38).ln()).exp()
-                    / (c.freq * d.eff_w() * d.eff_l() * d.cox * d.cox)
-            } else {
-                0.0
-            };
-            push("1overf", d.dp, d.sp, fl);
-        }
-    }
+    // No `noise`: LTspice's BSIM1 and BSIM2 are noiseless, with no
+    // vectors in the `.noise` raw, not even for the RSH*NRD/NRS series
+    // resistances (oracle, conformance `bsim1/noise`, `bsim2/noise`).
     fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
         let mut dt = f64::INFINITY;
         for d in &self.devs {

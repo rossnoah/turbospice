@@ -1089,6 +1089,7 @@ Oracle runs (eng-models workstream, 2026-10-08), conformance `bsim1/` and `bsim2
 | Reported currents | `Id = type*(cd - cbd)` where `cd` already holds `-cbd` (the drain junction current is subtracted twice) and without the drain charge current; `Is` closes the sum, so it carries the drain charge current. BSIM1: `Ig`, `Ib` are the gate and bulk charge currents in the n-type frame (not sign-flipped for PMOS); `Ib` has no junction current, so it is 0 in DC. BSIM2: `Ig`, `Ib` are physical (`Ib` includes the junctions). |
 | `.ac` raw | No BSIM1 terminal currents at all; BSIM2 writes only `Id` and `Is`. |
 | Transient | BSIM1's charge model is discontinuous: an inverter with a capacitive load stops with "Time step too small" in LTspice (and in turbo-spice at the same time, 6.66 ns in our test circuit); resistor-loaded stages run. |
+| Noise | Levels 4 and 5 are noiseless: the `.noise` raw has no vectors for them, not even for the RSH*NRD/NRS series resistances, with KF/AF given (`bsim1/noise`, `bsim2/noise`: `onoise` equals the load resistor's noise). |
 
 ## BSIMSOI (level 9, models.md level table)
 
@@ -1103,6 +1104,7 @@ Oracle runs (eng-models workstream, 2026-10-08), conformance `bsimsoi/` (`dc_iv`
 | capMod=3 | The gate capacitance leaves out the `QovCox*dCoxeff/dVg` term (Cgg and Cdg higher by exactly that term otherwise; all biases, partitions and `dtoxcv` values tested). With other level-9 instances of the same L/W (or other instances in accumulation) in the circuit, a capMod=3 instance's small-signal Cgg/Cdg also grows by an amount that depends on those instances' bias and accumulates over the instances evaluated before it (three identical devices: +0, +3.94e-10, +7.88e-10 S at 1 MHz); not reproduced, the tests keep capMod=3 devices alone. capMod=2 has no such effect. |
 | Floating body at default tolerances | LTspice stops the Newton iteration earlier: the drain current of a floating-body device differs by up to 1e-4 relatively at reltol=1e-3; with reltol=1e-7 both agree to 1e-8 (`dc_float`). |
 | Self-heating | Rth = Rth0*nseg/(Weff+Wth0), Cth = Cth0*(Weff+Wth0)/nseg. Operating points agree to 1e-10 (`op_selfheat`); in a `.dc` sweep LTspice's temperature node falls short of its converged value from the second point on (Id 3e-4 relatively high; the same sweep point evaluated twice gives two values), so the test uses separate operating points. With an unrealistically large Rth (rth0=2e4 at W=2u) LTspice's transient fails ("Time step too small"). |
+| Noise | b3soinoi.c's sources in its order and names (`rd`, `rs`, `rg`, `id`, `1overf`, `fb`, `igs`, `igd`, `igb`), TNOIMOD 0/1, FNOIMOD 0/1, NOIF and gate tunneling shot noise; agree to 1e-5 (`bsimsoi/noise`). |
 
 ## EKV 2.6 (levels 12, 44, 55, models.md level table)
 
@@ -1117,6 +1119,7 @@ Oracle runs (eng-models workstream, 2026-10-08), conformance `ekv/` (`dc_iv`, `d
 | Intrinsic capacitances | Only the gate row of the charge model is used: three capacitors g-d, g-s, g-b equal to twice -dQG/dVx (the `.ac` capacitance matrix is symmetric with zero d-s, d-b, s-b entries), integrated Meyer-style in a transient (the average of the present and previous capacitance times the voltage step). The gate current of a ramped gate agrees to 1e-4. |
 | Small signal with CLM | With `LAMBDA > 0` and velocity saturation LTspice's gm and gmb are not the derivatives of its DC current (gds is): at Vds = 50 mV gm has the opposite sign (-4.47e-5 vs 4.54e-5 S), in saturation it is 2 % higher. Not reproduced (`ac_clm` is known-diff). |
 | Raw files | The `.ac` raw has no EKV terminal currents. |
+| Noise | Not the EKV 2.6 report's noise model but SPICE level-1-style sources, named `rd`, `rs` (always 0: RD/RS have no effect), `sid` and `fid`. Probe: an NMOS with its drain behind a 1 ohm load, so `gain` is gm and the noise is the drain current noise; Vg 0.4/0.8/1.5/1.6 V, Vd 0.05/0.1/2 V, with and without body bias. `sid^2 = 4kT * 2/3 * gm` in weak, strong, linear and saturation (gmb and gds don't count). `fid^2 = KF * |Id|^AF / (COX * Leff^2 * f)`: AF is the current exponent (checked with AF = 1.3), the frequency exponent is 1 (EF = 1.2 is ignored), Leff = L + DL, no width dependence. `ekv/noise` agrees to 2e-3 (the gain, from the LAMBDA > 0 gm difference below). |
 
 ## HiSIM_HV (level 73, models.md level table)
 
@@ -1130,6 +1133,7 @@ Oracle runs (eng-models workstream, 2026-10-08), conformance `hisimhv/` (`dc_iv`
 | Small signal | Gate- and drain-driven `.ac` currents agree to 1e-5 in linear and saturation. Exception: with Vds = 8 V (saturation, drift resistance, body tied to a source) the imaginary part of the bulk current is 0.46 times HiSIM_HV 1.2.1's (C_b ~ 1.2 fF vs 2.6 fF; drain and gate currents agree). Not reproduced; `ac_drain` does not compare I(Vb). |
 | Transient | With the default trapezoidal integration LTspice's gate current rings after each gate edge (alternating sign from step to step); with `method=gear` the waveforms agree, except the gate-current spikes at the edges, which depend on the time grid (max error 0.18 of the signal range). |
 | NQS | `CONQS=1` is not supported in turbo-spice (reported as unsupported). |
+| Noise | hsmhvnoi.c's sources (`rd`, `rs`, `id`, `1ovf`, `ign`; drift-resistance noise only with CORSRD=1 or 3). In the `.noise` raw the level-73 vectors come after the resistors (other MOSFETs come before them) (`hisimhv/noise`, agrees to 4e-4). |
 
 ## Mextram (BJT level 504 and level 2, models.md level table)
 
