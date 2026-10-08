@@ -1,0 +1,9 @@
+* sallenkey_step: unity-gain Sallen-Key LP, step
+V1 in 0 PWL(0 0 1e-05 0 1.1e-05 1)
+R1 in a 10000
+R2 a b 10000
+C1 a out 2.2e-09
+C2 b 0 1e-09
+E1 out 0 b 0 1
+.tran 1.5e-06 0.0003
+.end

@@ -1,0 +1,26 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "compare": "both",
+ "description": "RC driven by a sine, 2000 periods",
+ "family": "long",
+ "features": [
+  {
+   "from": 0.19,
+   "kind": "pp",
+   "name": "amp",
+   "probe": "v(out)",
+   "to": 0.2
+  }
+ ],
+ "name": "long_sine_rc",
+ "probes": [
+  "v(out)"
+ ],
+ "tight_n": 400000,
+ "tstop": 0.2,
+ "window": [
+  0.199,
+  0.2
+ ]
+}

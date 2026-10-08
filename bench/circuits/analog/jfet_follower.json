@@ -1,0 +1,11 @@
+{
+ "analysis": "tran",
+ "category": "analog",
+ "description": "JFET source follower",
+ "family": "jfet",
+ "name": "jfet_follower",
+ "probes": [
+  "v(s)"
+ ],
+ "tstop": 0.0003
+}

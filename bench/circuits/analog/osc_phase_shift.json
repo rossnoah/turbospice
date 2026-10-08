@@ -1,0 +1,30 @@
+{
+ "analysis": "tran",
+ "category": "analog",
+ "compare": "features",
+ "description": "RC phase-shift oscillator with macromodel",
+ "family": "osc",
+ "features": [
+  {
+   "edge": "rise",
+   "from": 0.025,
+   "kind": "period",
+   "level": 0.0,
+   "name": "period",
+   "probe": "v(out)",
+   "to": 0.04
+  }
+ ],
+ "name": "osc_phase_shift",
+ "physics": [
+  {
+   "feature": "period",
+   "kind": "periodicity",
+   "probe": "v(out)"
+  }
+ ],
+ "probes": [
+  "v(out)"
+ ],
+ "tstop": 0.04
+}

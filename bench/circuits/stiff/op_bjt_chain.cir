@@ -1,0 +1,36 @@
+* op_bjt_chain: 10 direct-coupled BJT stages with a global feedback ring .op
+Vcc vcc 0 15
+.model QN NPN(Is=1e-15 Bf=180 Vaf=90 Br=4 Rb=40 Re=0.4 Rc=4 Cje=8e-12 Vje=0.75 Mje=0.33 Cjc=4e-12 Vjc=0.7 Mjc=0.4 Tf=0.35e-9 Tr=40e-9 Ikf=0.08)
+Q0 c0 b0 0 QN
+Rc0 vcc c0 10e3
+Rf0 c9 b0 100e3
+Q1 c1 b1 0 QN
+Rc1 vcc c1 10e3
+Rf1 c0 b1 100e3
+Q2 c2 b2 0 QN
+Rc2 vcc c2 10e3
+Rf2 c1 b2 100e3
+Q3 c3 b3 0 QN
+Rc3 vcc c3 10e3
+Rf3 c2 b3 100e3
+Q4 c4 b4 0 QN
+Rc4 vcc c4 10e3
+Rf4 c3 b4 100e3
+Q5 c5 b5 0 QN
+Rc5 vcc c5 10e3
+Rf5 c4 b5 100e3
+Q6 c6 b6 0 QN
+Rc6 vcc c6 10e3
+Rf6 c5 b6 100e3
+Q7 c7 b7 0 QN
+Rc7 vcc c7 10e3
+Rf7 c6 b7 100e3
+Q8 c8 b8 0 QN
+Rc8 vcc c8 10e3
+Rf8 c7 b8 100e3
+Q9 c9 b9 0 QN
+Rc9 vcc c9 10e3
+Rf9 c8 b9 100e3
+Rbx b0 0 1e3
+.op
+.end

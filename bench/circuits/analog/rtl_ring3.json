@@ -1,0 +1,30 @@
+{
+ "analysis": "tran",
+ "category": "analog",
+ "compare": "features",
+ "description": "3-stage RTL ring oscillator",
+ "family": "osc",
+ "features": [
+  {
+   "edge": "rise",
+   "from": 1e-06,
+   "kind": "period",
+   "level": 2.0,
+   "name": "period",
+   "probe": "v(c0)",
+   "to": 4e-06
+  }
+ ],
+ "name": "rtl_ring3",
+ "physics": [
+  {
+   "feature": "period",
+   "kind": "periodicity",
+   "probe": "v(c0)"
+  }
+ ],
+ "probes": [
+  "v(c0)"
+ ],
+ "tstop": 4e-06
+}

@@ -1,0 +1,96 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "ideal-switch boost, CCM",
+ "family": "boost",
+ "features": [
+  {
+   "from": 0.0038,
+   "kind": "avg",
+   "name": "vout_avg",
+   "probe": "v(out)",
+   "to": 0.004
+  },
+  {
+   "from": 0.0038,
+   "kind": "avg",
+   "name": "il_avg",
+   "probe": "i(vl)",
+   "to": 0.004
+  }
+ ],
+ "name": "boost_ideal_ccm",
+ "physics": [
+  {
+   "from": 0.002,
+   "kind": "energy",
+   "stored": [
+    {
+     "i": "i(vl)",
+     "l": 4.7e-05
+    },
+    {
+     "a": "out",
+     "b": "0",
+     "c": 0.0001
+    }
+   ],
+   "terms": [
+    {
+     "a": "vin",
+     "b": "0",
+     "coef": 1.0,
+     "i": "i(vl)",
+     "source": true
+    },
+    {
+     "a": "s1",
+     "b": "0",
+     "coef": -1.0,
+     "i": "i(vs)"
+    },
+    {
+     "a": "d1",
+     "b": "out",
+     "coef": -1.0,
+     "i": "i(vd)"
+    },
+    {
+     "a": "out",
+     "b": "0",
+     "coef": -1.0,
+     "r": 20.0
+    }
+   ]
+  },
+  {
+   "kind": "periodicity",
+   "period": 1e-05,
+   "probe": "v(sw)"
+  },
+  {
+   "kind": "kcl",
+   "terms": [
+    {
+     "coef": 1.0,
+     "i": "i(vl)"
+    },
+    {
+     "coef": -1.0,
+     "i": "i(vs)"
+    },
+    {
+     "coef": -1.0,
+     "i": "i(vd)"
+    }
+   ]
+  }
+ ],
+ "probes": [
+  "v(out)",
+  "i(vl)"
+ ],
+ "tol": 0.003,
+ "tstop": 0.004
+}

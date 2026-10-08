@@ -1,0 +1,27 @@
+{
+ "analysis": "op",
+ "category": "analytic",
+ "description": "E/G/F/H chain at the operating point",
+ "family": "rgrid",
+ "name": "ctrl_sources_op",
+ "probes": [
+  "v(b)",
+  "v(c)",
+  "v(e)",
+  "v(g)",
+  "v(h)"
+ ],
+ "tol": 1e-06,
+ "truth": [
+  {
+   "kind": "op",
+   "values": {
+    "v(b)": 1.0,
+    "v(c)": 3.0,
+    "v(e)": 3.0,
+    "v(g)": 1.6,
+    "v(h)": 8.0
+   }
+  }
+ ]
+}

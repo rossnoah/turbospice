@@ -1,0 +1,10 @@
+{
+ "analysis": "dc",
+ "category": "digital",
+ "description": "CMOS NAND2 VTC (input B)",
+ "family": "vtc",
+ "name": "nand2_vtc",
+ "probes": [
+  "v(y)"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "analysis": "ac",
+ "category": "analog",
+ "description": "three-opamp state-variable filter (HP/BP/LP)",
+ "family": "filter",
+ "name": "state_variable_ac",
+ "probes": [
+  "v(lp)",
+  "v(bp)",
+  "v(hp)"
+ ]
+}

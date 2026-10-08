@@ -1,0 +1,13 @@
+* osc_colpitts: BJT Colpitts oscillator (~1.8 MHz)
+Vcc vcc 0 PULSE(0 10 0 1e-7 1e-7 1 2)
+.model QN NPN(Is=1e-15 Bf=180 Vaf=90 Br=4 Rb=40 Re=0.4 Rc=4 Cje=8e-12 Vje=0.75 Mje=0.33 Cjc=4e-12 Vjc=0.7 Mjc=0.4 Tf=0.35e-9 Tr=40e-9 Ikf=0.08)
+Q1 c b e QN
+Rb1 vcc b 47e3
+Rb2 b 0 22e3
+Re e 0 1e3
+Lc vcc c 10e-6
+C1 c e 1e-9
+C2 e 0 3.3e-9
+Cb b 0 100e-9
+.tran 3e-07 6e-05
+.end

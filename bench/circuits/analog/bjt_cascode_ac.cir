@@ -1,0 +1,15 @@
+* bjt_cascode_ac: BJT cascode AC
+Vcc vcc 0 10
+.model QN NPN(Is=1e-15 Bf=180 Vaf=90 Br=4 Rb=40 Re=0.4 Rc=4 Cje=8e-12 Vje=0.75 Mje=0.33 Cjc=4e-12 Vjc=0.7 Mjc=0.4 Tf=0.35e-9 Tr=40e-9 Ikf=0.08)
+V1 in 0 DC 0 AC 1
+Vb1 b1 0 1.6
+Cin in b1x 1e-6
+Rbx b1x b1 1e3
+Q1 m b1x e QN
+Re e 0 470
+Vb2 b2 0 4
+Q2 c b2 m QN
+Rc vcc c 5e3
+CL c 0 2e-12
+.ac dec 20 100 1e10
+.end

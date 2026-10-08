@@ -1,0 +1,30 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "rectified-sine fixed-duty boost (PFC-like), 40 ms",
+ "family": "pfc",
+ "features": [
+  {
+   "from": 0.03,
+   "kind": "avg",
+   "name": "vout_avg",
+   "probe": "v(out)",
+   "to": 0.04
+  },
+  {
+   "from": 0.03,
+   "kind": "rms",
+   "name": "il_rms",
+   "probe": "i(vl)",
+   "to": 0.04
+  }
+ ],
+ "name": "pfc_boost",
+ "probes": [
+  "v(out)",
+  "i(vl)"
+ ],
+ "tol": 0.005,
+ "tstop": 0.04
+}

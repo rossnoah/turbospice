@@ -1,0 +1,9 @@
+* rlc_series_q0p49: series RLC step, Q=0.49
+V1 in 0 PWL(0 0 1e-07 0 1.05e-07 1)
+R1 in a 204.081632653
+L1 a out 1e-05
+C1 out 0 1e-09
+Vs out x 0
+Rx x 0 1e12
+.tran 2.098e-08 4.196e-06
+.end

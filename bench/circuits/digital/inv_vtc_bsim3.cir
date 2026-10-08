@@ -1,0 +1,9 @@
+* inv_vtc_bsim3: CMOS inverter VTC (bsim3)
+Vdd vdd 0 1.2
+.model NB3 NMOS(Level=8 Tox=4.1e-9 Vth0=0.42 K1=0.55 K2=-0.02 U0=0.042 Ua=-1e-9 Ub=2.5e-18 Vsat=1e5 Rdsw=150 Nch=2.3e17 Xj=1e-7 Pclm=1.2 Cgso=3e-10 Cgdo=3e-10 Cj=1e-3 Cjsw=2e-10 Capmod=3)
+.model PB3 PMOS(Level=8 Tox=4.1e-9 Vth0=-0.42 K1=0.55 K2=-0.02 U0=0.011 Ua=1e-9 Ub=1e-18 Vsat=8e4 Rdsw=300 Nch=4e17 Xj=1e-7 Pclm=1.0 Cgso=3e-10 Cgdo=3e-10 Cj=1.1e-3 Cjsw=2.2e-10 Capmod=3)
+V1 a 0 0
+Mn0 y a 0 0 NB3 W=5e-07 L=1.3e-07
+Mp0 y a vdd vdd PB3 W=1.2e-06 L=1.3e-07
+.dc V1 0 1.2 0.0024
+.end

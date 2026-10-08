@@ -1,0 +1,6 @@
+* noise_rdivider: resistor divider output noise = sqrt(4kT R1||R2)
+V1 in 0 DC 0 AC 1
+R1 in out 3e3
+R2 out 0 6e3
+.noise v(out) V1 dec 5 1 1e6
+.end

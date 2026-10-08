@@ -1,0 +1,14 @@
+* osc_wien: Wien-bridge oscillator, tanh-limited macromodel (~1.6 kHz)
+R1 out a 10e3
+C1 a b 10e-9
+R2 b 0 10e3
+C2 b 0 10e-9
+Rg inm 0 10e3
+Rf out inm 21e3
+G1 0 1_p b inm 0.2
+Rp1 1_p 0 1000000
+Cp1 1_p 0 1.59154943092e-10
+B1 1_o 0 V=5*tanh(V(1_p)/5)
+Ro1 1_o out 50
+.tran 0.00015 0.03
+.end
