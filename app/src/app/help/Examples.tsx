@@ -1,13 +1,14 @@
 /**
  * File > Open Examples…: a gallery of our own example circuits (repo
- * `examples/`, bundled into the app) with rendered thumbnails. "Open a copy"
- * opens an unsaved copy, so the example itself never changes. An installed
+ * `examples/`, bundled into the app) with rendered thumbnails. An example
+ * opens as an untitled document (like an Office template): nothing is written
+ * until Save, which asks where; Run simulates it in a temp folder. An installed
  * LTspice examples folder, when one is found next to the configured LTspice
  * library, is offered to browse and open in place.
  */
 import { FolderOpen, Play } from "lucide-react";
 import { useEffect, useState, type JSX } from "react";
-import { bridge, dirname } from "../../bridge";
+import { basename, bridge, dirname } from "../../bridge";
 import { parseSchematic } from "../../bridge/engine";
 import { SchematicController } from "../../schematic";
 import { settings } from "../../settings/settings";
@@ -37,7 +38,7 @@ export function exampleSource(file: string): string | undefined {
   return key ? SOURCES[key] : undefined;
 }
 
-/** Open an unsaved copy of an example, titled after it. */
+/** Open an example as an untitled document, titled after it. */
 export async function openExampleCopy(e: ExampleEntry): Promise<SchematicController | null> {
   const text = exampleSource(e.file);
   if (!text) return null;
@@ -46,10 +47,20 @@ export async function openExampleCopy(e: ExampleEntry): Promise<SchematicControl
   // Replace an untouched blank draft instead of piling up tabs.
   if (current instanceof SchematicController && !current.path && !current.isDirty() && current.isEmpty()) workspace.close(current.id);
   const doc = new SchematicController(null, sch);
-  const base = e.file.replace(/\.asc$/, "");
-  doc.title = () => `${base} (copy)`;
+  // The example's name until it's saved somewhere, then the file's.
+  doc.title = () => (doc.path ? basename(doc.path) : e.title);
+  doc.suggestedName = e.file;
   workspace.open(doc);
   return doc;
+}
+
+/** Open an example (as an untitled document) and focus it; errors become a toast. */
+export async function openExampleEntry(e: ExampleEntry): Promise<void> {
+  const doc = await openExampleCopy(e).catch((err: unknown) => {
+    notify(`Couldn't open ${e.title}: ${err instanceof Error ? err.message : String(err)}`, "error");
+    return null;
+  });
+  doc?.focus();
 }
 
 /** Where an installed LTspice keeps its examples, if a library root is configured. */
@@ -60,23 +71,43 @@ export function ltspiceExamplesDir(lib: string = settings.get().ltspiceLib): str
   return `${base}/examples`;
 }
 
-function Thumb({ e }: { e: ExampleEntry }) {
+const thumbs = new Map<string, Promise<string>>();
+
+/** A rendered preview (PNG data URL) of an example's schematic, rendered once per session. */
+export function exampleThumb(file: string): Promise<string> {
+  let p = thumbs.get(file);
+  if (!p) {
+    const text = exampleSource(file);
+    p = text
+      ? parseSchematic(text)
+          // The circuit, without its title comment (which would shrink it to a sliver).
+          .then((sch) => renderSchematicImage({ ...sch, texts: sch.texts.filter((t) => t.kind !== "comment") }, { scale: 1.2, maxPx: 640 }))
+          .then((c) => c.toDataURL("image/png"))
+      : Promise.reject(new Error(`no example ${file}`));
+    p.catch(() => thumbs.delete(file));
+    thumbs.set(file, p);
+  }
+  return p;
+}
+
+/** The preview of an example, once rendered (null until then). */
+export function useExampleThumb(file: string): string | null {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    const text = exampleSource(e.file);
-    if (!text)
-      return () => {
-        live = false;
-      };
-    void parseSchematic(text)
-      .then((sch) => renderSchematicImage(sch, { scale: 1.2, maxPx: 640 }))
-      .then((c) => live && setSrc(c.toDataURL("image/png")))
-      .catch(() => undefined);
+    exampleThumb(file).then(
+      (u) => live && setSrc(u),
+      () => undefined,
+    );
     return () => {
       live = false;
     };
-  }, [e.file]);
+  }, [file]);
+  return src;
+}
+
+function Thumb({ e }: { e: ExampleEntry }) {
+  const src = useExampleThumb(e.file);
   return <div className="ts-ex-thumb">{src ? <img src={src} alt={`${e.title} schematic`} /> : <span className="ts-dim">Rendering…</span>}</div>;
 }
 
@@ -113,7 +144,7 @@ function Gallery({ close }: { close: () => void }): JSX.Element {
               <FolderOpen size={14} /> Installed LTspice examples…
             </button>
           ) : (
-            <span className="ts-dim grow">Examples open as unsaved copies; use Save As to keep your changes.</span>
+            <span className="grow" />
           )}
           <button className="ts-btn" onClick={close}>
             Close
@@ -138,16 +169,12 @@ function Gallery({ close }: { close: () => void }): JSX.Element {
             </div>
             <button
               className="ts-btn primary"
-              onClick={async () => {
+              onClick={() => {
                 close();
-                const doc = await openExampleCopy(e).catch((err) => {
-                  notify(`Couldn't open ${e.title}: ${err instanceof Error ? err.message : String(err)}`, "error");
-                  return null;
-                });
-                doc?.focus();
+                void openExampleEntry(e);
               }}
             >
-              <Play size={13} /> Open a copy
+              <Play size={13} /> Open
             </button>
           </div>
         ))}

@@ -46,7 +46,8 @@ impl RpcBackend for SessionBackend {
 /// A backend shared by all connections.
 pub type Shared<B = SessionBackend> = Arc<Mutex<B>>;
 
-/// Called with +1 when a connection is authenticated and -1 when it closes.
+/// Called with +1 when a connection starts working (its first call beyond
+/// the MCP handshake) and -1 when that connection closes.
 pub type ConnectionHook = Arc<dyn Fn(i32) + Send + Sync>;
 
 /// Server settings.
@@ -153,6 +154,23 @@ where
     serve_connection_with(backend, input, output, &ServeOptions::default())
 }
 
+/// Calls every MCP client makes as soon as it starts, used or not: an agent
+/// that only did these isn't working on anything yet. (MCP clients start
+/// their servers with each session and keep them connected while idle.)
+fn is_handshake(method: &str) -> bool {
+    matches!(
+        method,
+        "initialize"
+            | "ping"
+            | "tools/list"
+            | "resources/list"
+            | "resources/templates/list"
+            | "prompts/list"
+            | "session.auth"
+            | "session.subscribe"
+    ) || method.starts_with("notifications/")
+}
+
 /// Releases a connection's count however its loop ends.
 struct Counted(Option<ConnectionHook>);
 
@@ -187,9 +205,6 @@ where
             counted.0 = Some(h.clone());
         }
     };
-    if authed {
-        count(&mut counted);
-    }
     for line in input.lines() {
         let line = line?;
         if line.trim().is_empty() {
@@ -200,15 +215,17 @@ where
             Ok(msg) => {
                 let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
                 let id = msg.get("id").cloned();
+                if authed && counted.0.is_none() && !method.is_empty() && !is_handshake(method) {
+                    count(&mut counted);
+                }
                 if method == "session.auth" {
                     let given = msg["params"]["token"].as_str().unwrap_or("");
                     let ok = match &opts.token {
                         None => true,
                         Some(t) => crate::discovery::token_eq(t, given),
                     };
-                    if ok && !authed {
+                    if ok {
                         authed = true;
-                        count(&mut counted);
                     }
                     id.map(|id| {
                         if ok {
@@ -427,6 +444,78 @@ mod tests {
         // Counted once authenticated, released at EOF.
         assert_eq!(peak.load(Ordering::SeqCst), 1);
         assert_eq!(n.load(Ordering::SeqCst), 0);
+    }
+
+    fn counter() -> (Arc<AtomicI32>, ServeOptions) {
+        let n = Arc::new(AtomicI32::new(0));
+        let n2 = n.clone();
+        let opts = ServeOptions {
+            token: Some("t".into()),
+            on_connection: Some(Arc::new(move |d| {
+                n2.fetch_add(d, Ordering::SeqCst);
+            })),
+        };
+        (n, opts)
+    }
+
+    #[test]
+    fn idle_mcp_clients_are_not_counted() {
+        // What an MCP client sends when its session starts, then nothing.
+        let input = concat!(
+            r#"{"jsonrpc":"2.0","id":"a","method":"session.auth","params":{"token":"t"}}"#,
+            "\n",
+            r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#,
+            "\n",
+            r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#,
+            "\n",
+            r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#,
+            "\n",
+        );
+        let (n, mut opts) = counter();
+        let seen = Arc::new(AtomicI32::new(0));
+        let s2 = seen.clone();
+        let inner = opts.on_connection.take().unwrap();
+        opts.on_connection = Some(Arc::new(move |d| {
+            s2.fetch_add(1, Ordering::SeqCst);
+            inner(d);
+        }));
+        serve_connection_with(backend(), input.as_bytes(), SharedBuf::default(), &opts).unwrap();
+        assert_eq!(seen.load(Ordering::SeqCst), 0);
+        assert_eq!(n.load(Ordering::SeqCst), 0);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn working_connection_counts_until_it_disconnects() {
+        use std::io::{BufRead, BufReader};
+        use std::os::unix::net::UnixStream;
+        let (n, opts) = counter();
+        let (mut client, server) = UnixStream::pair().unwrap();
+        let reader = BufReader::new(server.try_clone().unwrap());
+        let t = std::thread::spawn(move || serve_connection_with(backend(), reader, server, &opts));
+        let mut replies = BufReader::new(client.try_clone().unwrap());
+        let mut send = |line: &str| {
+            writeln!(client, "{line}").unwrap();
+            let mut r = String::new();
+            replies.read_line(&mut r).unwrap();
+        };
+        send(r#"{"jsonrpc":"2.0","id":1,"method":"session.auth","params":{"token":"t"}}"#);
+        send(r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#);
+        assert_eq!(
+            n.load(Ordering::SeqCst),
+            0,
+            "handshake only: not working yet"
+        );
+        send(
+            r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_designs","arguments":{}}}"#,
+        );
+        assert_eq!(n.load(Ordering::SeqCst), 1);
+        send(r#"{"jsonrpc":"2.0","id":4,"method":"list_designs"}"#);
+        assert_eq!(n.load(Ordering::SeqCst), 1, "counted once per connection");
+        drop(send);
+        client.shutdown(std::net::Shutdown::Both).unwrap();
+        t.join().unwrap().unwrap();
+        assert_eq!(n.load(Ordering::SeqCst), 0, "released on disconnect");
     }
 
     #[derive(Clone, Default)]
