@@ -176,6 +176,7 @@ pub(crate) fn element<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &Element
         'o' => semi(b, inst, el, span, ElementKind::Ltra, 4, 4),
         'u' => semi(b, inst, el, span, ElementKind::Urc, 3, 3),
         'y' => semi(b, inst, el, span, ElementKind::Txl, 4, 4),
+        'p' => cpl(b, inst, el, span),
         'w' => cswitch(b, inst, el, span),
         't' => simple(b, inst, el, span, ElementKind::TLine, 4, false),
         'a' => simple(b, inst, el, span, ElementKind::Special, 8, true),
@@ -994,6 +995,42 @@ fn semi<'s>(
             _ => b.error(DiagCode::Syntax, "Unknown parameter", a.span),
         }
     }
+    b.push(e, disp, span);
+}
+
+/// `P name in1 .. inN ref_in out1 .. outN ref_out model [length=..]`:
+/// KSPICE coupled lossy lines.
+fn cpl<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span: Span) {
+    let (pos, named) = split(&el.args);
+    if pos.len() < 5 || pos.len() % 2 == 0 {
+        b.error(
+            DiagCode::NodeCount,
+            format!("{}: Even number of nodes expected.", el.name),
+            el.name_span,
+        );
+        return;
+    }
+    let k = pos.len() - 1;
+    let (mut e, disp) = b.new_element(inst, el, ElementKind::Cpl);
+    let Some(ns) = nodes(b, inst, &pos[..k]) else {
+        return;
+    };
+    e.nodes = ns;
+    for (key, v) in &named {
+        apply_named(b, inst, &mut e, key, v);
+    }
+    let Ok(mname) = inst.frame.text(pos[k]) else {
+        return;
+    };
+    let Some((mflat, _)) = b.model(inst, &mname, 'p', pos[k].span) else {
+        b.error(
+            DiagCode::UndefinedModel,
+            format!("Missing model name in CPL statement \"{}\".", fold(&mname)),
+            pos[k].span,
+        );
+        return;
+    };
+    e.model = Some(mflat);
     b.push(e, disp, span);
 }
 

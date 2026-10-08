@@ -1278,3 +1278,16 @@ Oracle: the coverage goldens `bjt_temp5`, `diode_temp3`, `jfet_temp1`, `mos1_tem
 Oracle: `Q c b 0` with Vb = 0.6 V fixed, Vc swept 0..8 V, models `NPN`, `NPN(bvcbo=5)`, `NPN(bvcbo=5 nbvcbo=1)` (no series resistances). The extra collector current is Ic0*(M-1) with M-1 = r/(1-r), r = (Vcb/BVcbo)^nBVcbo, below BVcbo to 1e-6. At and above BVcbo M-1 is constant: 2.0e6 with nBVcbo=5 and 1.0e7 with nBVcbo=1, i.e. LTspice limits Vcb/BVcbo to 1-1e-7 before raising it to nBVcbo. The extra current leaves through the base.
 
 With Rb=100, Rc=5, Re=1 and Vc=5 V, bvcbo=5 latches (the avalanche current raises the internal base through Rb); in the nested sweep `.dc Vb 0.3 1.3 0.1 Vc -1 5 3` LTspice finds the low branch at Vb=0.3 V and the latched one from 0.4 V, turbo-spice the other way round (`coverage/models/bjt/bjt_dc7`, known-diff).
+
+## `P` element: KSPICE coupled lossy lines (options workstream, 2026-10-08)
+
+Oracle: `P1 in1 in2 0 out1 out2 0 pmod` with `.model pmod CPL R=.. L=.. G=.. C=.. length=..`, 50 ohm terminations, compared with LTspice 26.1.1 and with ngspice 45 (`ngspice -b`), which carries the same KSPICE code (coverage `elements/p_cpl`, `models/cpl/cpl_tran_length`, `cpl_tran_dimension`, and DC probes with R=1 2 3, R=1 0 3, R=4, length=1).
+
+| Question | Answer |
+|---|---|
+| Syntax | N input nodes, the input reference, N output nodes, the output reference, the model. `R`, `L`, `G`, `C` list the upper triangle of the symmetric N x N matrices (`R=1 0 3` is R11=1, R12=0, R22=3); a matrix with too few values reads the missing ones as 0. `dimension=` on the model card is "Ignoring unknown model parameter". |
+| Operating point | Each conductor is its own resistance R_ii*length between input and output, without coupling (R=1 2 3 and R=1 0 3 both give 1 ohm on conductor 1 and no current in conductor 2). |
+| Transient | The KSPICE modal Pade algorithm, including its DC offsets: with R=1 2 3, length=1 the settled transient has 0.1193 V across conductor 1 (13.5 ohm) and +-11 mV on conductor 2, not the OP values; ngspice gives 0.1188 V and +-10 mV. turbo-spice ports ngspice's cplsetup.c/cplload.c (`crates/tspice-sim/src/devices/cpl.rs`). |
+| Time step | `Reducing max time step to 1.7e-11 for the CPL line(s).`: the maximum step is the shortest modal delay. |
+| Raw files | No device currents. |
+| Accuracy | `cpl_tran_length` and `cpl_tran_dimension` agree to 2e-3 of the signal; in `p_cpl` the 0.76 mV far-end crosstalk differs by up to 36% of its range at the delay edge (the time grids differ) and the 40 uV residual after the pulse is 19 uV (ngspice: -7 uV), so `p_cpl` stays known-diff. |

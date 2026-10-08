@@ -10,7 +10,7 @@ use crate::lines::{LogicalLine, split};
 use crate::source::{FileId, SourceFile, SourceMap, Span, decode};
 
 /// Element letters LTspice documents (lexical.md §2).
-pub const ELEMENT_LETTERS: &str = "abcdefghijklmoqrstuvwxyz@&";
+pub const ELEMENT_LETTERS: &str = "abcdefghijklmopqrstuvwxyz@&";
 
 /// Parse netlist text. The first line is the title.
 pub fn parse_str(text: &str, path: impl Into<PathBuf>) -> Netlist {
@@ -261,10 +261,7 @@ impl StmtParser {
             }));
         }
         if !ELEMENT_LETTERS.contains(letter) {
-            let msg = if letter == 'p' {
-                // LTspice knows this letter (KSPICE CPL) but we don't support it.
-                format!("Expected nodes here. (unsupported element type `{first}` in `{name}`)")
-            } else if first.is_alphabetic() {
+            let msg = if first.is_alphabetic() {
                 format!(
                     "Expected device instantiation or directive here. (unknown element type `{first}` in `{name}`)"
                 )

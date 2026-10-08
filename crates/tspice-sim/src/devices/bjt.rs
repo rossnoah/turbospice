@@ -1008,6 +1008,7 @@ mod tests {
             name: "Q1".into(),
             area: 1.0,
             temp: None,
+            dtemp: 0.0,
             off: false,
             m,
             t: TempParams::default(),

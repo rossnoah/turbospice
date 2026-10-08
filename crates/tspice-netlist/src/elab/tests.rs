@@ -1089,3 +1089,21 @@ fn capacitor_parallel_count() {
         assert!(e.contains("Unknown parameter"), "{v}: {e}");
     }
 }
+
+#[test]
+fn cpl_element_and_matrix_model() {
+    let r = elab(
+        "t\nP1 in1 in2 0 out1 out2 0 pmod\n\
+         .model pmod CPL R=0.2 0 0.2 L=9e-9 1e-9 9e-9 G=0 0 0 C=4e-12 -1e-12 4e-12 length=0.1\n.tran 1n\n",
+    );
+    let c = &r.circuits[0];
+    let e = el(c, "p1");
+    assert_eq!(e.kind, ElementKind::Cpl);
+    assert_eq!(e.nodes.len(), 6);
+    let m = &c.models[e.model.as_ref().unwrap()];
+    assert_eq!(m.params["c"], 4e-12);
+    assert_eq!(m.params["c#1"], -1e-12);
+    assert_eq!(m.params["c#2"], 4e-12);
+    assert_eq!(m.params["r#1"], 0.0);
+    assert_eq!(m.params["length"], 0.1);
+}

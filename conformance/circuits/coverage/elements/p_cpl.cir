@@ -1,5 +1,5 @@
 * P coupled lossy lines (undocumented KSPICE CPL model), two conductors
-* tspice: tier=known-diff reason="P (CPL coupled lines) is not supported by tspice: the P letter is rejected at parse time"
+* tspice: tier=known-diff reason="small-diff: the KSPICE CPL transient depends on the time grid: the far-end crosstalk V(out2) (0.76 mV) differs up to 36% of its range at the delay edge and the residual .meas v1 after the pulse (4e-5 V) is 1.9e-5 V here; the waveforms agree to 1e-3 of the signal (ngspice's copy of the algorithm differs from LTspice by as much)"
 V1 a 0 PULSE(0 1 0 1n 1n 5n 100n)
 R1 a in1 50
 R3 0 in2 50

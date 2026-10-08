@@ -36,6 +36,7 @@ pub mod bsim_common;
 pub mod bsimsoi;
 pub mod chan;
 pub mod controlled;
+pub mod cpl;
 pub mod diode;
 pub mod ekv;
 pub mod fra;

@@ -110,6 +110,15 @@ fn dc_edges(e: &Element) -> Vec<(usize, usize)> {
             v
         }
         ElementKind::Urc => pair(0, 1),
+        ElementKind::Cpl => {
+            // inputs 0..n, reference n, outputs n+1..2n+1, reference 2n+1
+            let k = n.len() / 2 - 1;
+            let mut v = Vec::new();
+            for m in 0..k {
+                v.push((n[m], n[k + 1 + m]));
+            }
+            v
+        }
         ElementKind::TLine | ElementKind::Ltra | ElementKind::Txl => {
             let mut v = pair(0, 2);
             v.extend(pair(1, 3));
