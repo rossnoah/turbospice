@@ -1,0 +1,22 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_56502_17815/inductor_roundoff_floor.cir
+Start Time: Thu Oct  8 01:45:02 2026
+Options:reltol=2.5e-7 vntol=2.5e-10 chgtol=1e-16 trtol=1 numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+reltol = 2.5e-07
+chgtol = 1e-16
+trtol = 1
+volttol = 2.5e-10
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.616 seconds.
+Total iterations: 10481
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_56502_17815/inductor_roundoff_floor.cir
+
+vpk: MAX(V(d))=558557.489877 FROM 0 TO 0.00015
+ilast: I(L1)=-299.315151475 at 0.00015

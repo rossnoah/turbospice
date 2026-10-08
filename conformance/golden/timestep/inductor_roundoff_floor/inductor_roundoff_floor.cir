@@ -1,0 +1,20 @@
+* 10 mH carrying 600 A at reference tolerances, then opened into an RC snubber (bench issue 6)
+* tspice: tier=tolerance signals=V(d),I(L1) nrms=2e-2 maxerr=0.2 points=0.05 reason="the kick is a fast ring after the switch opens; edges of a few ns move the samples"
+* At 30 ns steps the inductor's branch equation holds terms of L/h * I = 1e13 V, so the node
+* voltages in it are known only to a few 1e-3 V (eps times that) and Newton dithered by an ulp
+* forever against reltol*V = 3e-6 V: the step cycled 10..80 ps and the run wrote 38 M points.
+V1 vdd 0 12
+.model SWM SW(Ron=0.02 Roff=1e7 Vt=2.5 Vh=0)
+Vg g 0 PULSE(5 0 50u 1e-9 1e-9 1 2)
+L1 vdd x 10e-3 Rser=0
+Vl x d 0
+S1 d 0 g 0 SWM
+Cs d s 10e-9
+Rs s 0 100
+Cp d 0 10e-12
+.tran 3e-8 150u 0 3e-8
+.options reltol=2.5e-7 vntol=2.5e-10 chgtol=1e-16 trtol=1 numdgt=16 plotwinsize=0
+.save V(d) I(L1)
+.meas tran vpk max V(d)
+.meas tran ilast find I(L1) at=150u
+.end

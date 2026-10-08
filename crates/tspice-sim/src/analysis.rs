@@ -691,6 +691,15 @@ fn tran(
     let mut next_cn = next_corner(eng, t);
     let itl4 = eng.opts.itl4.max(10);
     let mut fails_in_row = 0u32;
+    // Stall guard: a window of accepted steps in which Newton keeps failing
+    // while the time hardly moves ends the run like a too-small step (bench
+    // issue 6 wrote 38 M points: the step cycled 10..80 ps, failing Newton
+    // every fourth step, without ever falling below hmin)
+    const STALL_WINDOW: u64 = 10_000;
+    let mut stall_t0 = t;
+    let mut stall_n0 = 0u64;
+    let mut stall_fails = 0u64;
+    let mut stalled = false;
     let debug = std::env::var_os("TSPICE_DEBUG_TRAN").is_some();
     while t < tstop * (1.0 - 1e-12) {
         if opts.cancelled() {
@@ -768,12 +777,13 @@ fn tran(
                 });
             }
             fails_in_row += 1;
+            stall_fails += 1;
             h = hstep / 8.0;
             intent = h;
             trip_rest = None;
             order = 1;
             rejected += 1;
-            if h < hmin || fails_in_row > 60 {
+            if h < hmin || fails_in_row > 60 || stalled {
                 let error = SimError::TimestepTooSmall {
                     time: t,
                     culprit: eng
@@ -848,6 +858,12 @@ fn tran(
             t + hstep
         };
         nsteps += 1;
+        if nsteps - stall_n0 >= STALL_WINDOW {
+            stalled = stall_fails * 5 >= STALL_WINDOW && t - stall_t0 < (tstop - t_begin) * 1e-3;
+            stall_t0 = t;
+            stall_n0 = nsteps;
+            stall_fails = 0;
+        }
         eng.states.rotate();
         let tnow = t;
         let mut event = false;

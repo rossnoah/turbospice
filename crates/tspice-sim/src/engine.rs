@@ -113,6 +113,11 @@ pub struct Engine {
     probe_idx: Vec<usize>,
     probe_vals: Vec<f64>,
     out_buf: Vec<f64>,
+    /// Matrix entries in branch-equation rows, (handle, row, column).
+    branch_terms: Vec<(usize, usize, usize)>,
+    /// Scratch for the convergence test's round-off floor.
+    row_max: Vec<f64>,
+    vfloor: Vec<f64>,
 }
 
 fn opt_f64(opts: &tspice_netlist::circuit::Options, key: &str, default: f64) -> f64 {
@@ -700,6 +705,14 @@ impl Engine {
         // node held only by a 1e16 ohm resistor, Educational/S-param.asc);
         // only (numerically) zero pivots are singular.
         lu.pivtol = o.pivtol * 1e-17;
+        // entries of the branch-equation rows (handle, row, column)
+        let kinds = &ua.kinds;
+        let branch_terms: Vec<(usize, usize, usize)> = (0..nnz)
+            .filter_map(|h| {
+                let (r, c) = pattern.position(h);
+                (kinds[r + 1] == UnknownKind::Current).then_some((h + 1, r + 1, c + 1))
+            })
+            .collect();
         let method = match o.method {
             IntegrationMethod::Gear => Method::Gear,
             _ => Method::Trap,
@@ -736,6 +749,9 @@ impl Engine {
             probe_vals: vec![0.0; probe_idx.len()],
             probe_idx,
             out_buf: Vec::new(),
+            branch_terms,
+            row_max: vec![0.0; n],
+            vfloor: vec![0.0; n],
         })
     }
 
@@ -838,7 +854,34 @@ impl Engine {
         Ok(())
     }
 
-    fn converged(&self) -> bool {
+    /// Round-off floor of the node voltages set by branch equations: a
+    /// branch row whose terms are huge (an inductor's L/h times its current
+    /// at a tiny step: 1e8 * 600 A) fixes the voltages in it only to about
+    /// eps times that term, so Newton dithers there by a few ulps forever
+    /// (bench issue 6: 3e-5 V on a 12 V node against a 3e-6 V tolerance).
+    fn branch_voltage_floor(&mut self) {
+        self.row_max.iter_mut().for_each(|v| *v = 0.0);
+        self.vfloor.iter_mut().for_each(|v| *v = 0.0);
+        for &(h, r, c) in &self.branch_terms {
+            let t = (self.mat[h] * self.xnew[c]).abs();
+            if t > self.row_max[r] {
+                self.row_max[r] = t;
+            }
+        }
+        for &(h, r, c) in &self.branch_terms {
+            let a = self.mat[h].abs();
+            // incidence (unit) coefficients of node voltages only
+            if self.kinds[c] == UnknownKind::Voltage && a >= 0.5 {
+                let f = self.row_max[r].max(self.rhs[r].abs()) / a;
+                if f > self.vfloor[c] {
+                    self.vfloor[c] = f;
+                }
+            }
+        }
+    }
+
+    fn converged(&mut self) -> bool {
+        self.branch_voltage_floor();
         let (rt, vn, at) = (self.p.reltol, self.p.vntol, self.p.abstol);
         // Branch currents of stiff circuits (huge companion conductances at
         // tiny steps) carry round-off noise of about eps * G * V; do not
@@ -856,7 +899,7 @@ impl Engine {
             let (a, b) = (self.xnew[i], self.x[i]);
             let tol = rt * a.abs().max(b.abs())
                 + if self.kinds[i] == UnknownKind::Voltage {
-                    vn
+                    vn.max(8.0 * f64::EPSILON * self.vfloor[i])
                 } else {
                     at
                 };
