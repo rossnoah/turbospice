@@ -1277,9 +1277,16 @@ R1 in+ in- 1Meg\n\
         let r = scan(&a);
         assert!(r[0].error.is_none(), "{:?}", r[0].error);
         assert_eq!(r[0].subckts[0].name, "opamp");
-        let b = r[1..].iter().find(|f| f.file == "opamp.sub").expect("bundled opamp.sub");
+        let b = r[1..]
+            .iter()
+            .find(|f| f.file == "opamp.sub")
+            .expect("bundled opamp.sub");
         assert_eq!(b.subckts[0].pins, ["invin", "noninvin", "out"]);
-        let names: Vec<_> = b.subckts[0].params.iter().map(|p| p.name.as_str()).collect();
+        let names: Vec<_> = b.subckts[0]
+            .params
+            .iter()
+            .map(|p| p.name.as_str())
+            .collect();
         assert_eq!(names, ["Aol", "GBW"]);
         assert!(bundled_sub_files(None).is_empty());
     }

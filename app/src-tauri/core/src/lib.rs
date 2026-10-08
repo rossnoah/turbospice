@@ -631,7 +631,9 @@ mod tests {
         let sym = bundled_sym_dir().expect("bundled library");
         let asy = sym.join("OpAmps/opamp.asy");
         assert!(is_shipped_library_path(&asy));
-        assert!(is_shipped_library_path(&sym.with_file_name("sym-iec").join("res.asy")));
+        assert!(is_shipped_library_path(
+            &sym.with_file_name("sym-iec").join("res.asy")
+        ));
         // `..` spellings and not-yet-existing targets inside it.
         assert!(is_shipped_library_path(&sym.join("OpAmps/../res.asy")));
         assert!(is_shipped_library_path(&sym.join("new/dir/mine.asy")));
@@ -651,14 +653,22 @@ mod tests {
             assert!(is_shipped_library_path(Path::new(&upper)));
         }
         assert!(!is_shipped_library_path(&tmp.join("opamp.asy")));
-        assert!(!is_shipped_library_path(&sym.with_file_name("symbols-of-mine").join("x.asy")));
+        assert!(!is_shipped_library_path(
+            &sym.with_file_name("symbols-of-mine").join("x.asy")
+        ));
         // The save command refuses it.
         let sym_text = std::fs::read_to_string(&asy).unwrap();
         let parsed = call("symbol_parse", serde_json::json!({ "text": sym_text })).unwrap();
         #[cfg(unix)]
         {
-            let r = call("symbol_save", serde_json::json!({ "path": link.join("OpAmps/opamp.asy"), "symbol": parsed }));
-            assert!(r.is_err(), "saving into the bundled library through a symlink must fail");
+            let r = call(
+                "symbol_save",
+                serde_json::json!({ "path": link.join("OpAmps/opamp.asy"), "symbol": parsed }),
+            );
+            assert!(
+                r.is_err(),
+                "saving into the bundled library through a symlink must fail"
+            );
         }
         let _ = parsed;
         std::fs::remove_dir_all(&tmp).ok();
