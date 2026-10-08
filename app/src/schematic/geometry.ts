@@ -320,11 +320,14 @@ export function fitScale(
   // With the overlay's width known, the band is only reserved when the
   // fitted drawing would actually run under it (bottom-right corner): short
   // tiles keep their full height for a drawing that sits clear of it.
+  // (Only when that makes the drawing bigger: a drawing at the zoom cap stays put.)
   if (opts.overlayW && opts.bottom) {
     const free = fitScale(r, w, h, { ...opts, bottom: 0, overlayW: 0 })!;
+    const reserved = fitScale(r, w, h, { ...opts, overlayW: 0 })!;
     const right = free.ox + r.x1 * free.scale;
     const lower = free.oy + r.y1 * free.scale;
-    if (right <= w - opts.overlayW || lower <= h - opts.bottom) return free;
+    const clear = right <= w - opts.overlayW || lower <= h - opts.bottom;
+    return clear && free.scale > reserved.scale * 1.001 ? free : reserved;
   }
   const margin = opts.margin ?? 0.06;
   const cap = opts.cap ?? FIT_AUTO_CAP;
