@@ -113,11 +113,8 @@ pub struct Engine {
     probe_idx: Vec<usize>,
     probe_vals: Vec<f64>,
     out_buf: Vec<f64>,
-    /// Matrix entries in branch-equation rows, (handle, row, column).
-    branch_terms: Vec<(usize, usize, usize)>,
-    /// Scratch for the convergence test's round-off floor.
-    row_max: Vec<f64>,
-    vfloor: Vec<f64>,
+    /// Scratch for the iterative refinement.
+    refine_buf: Vec<f64>,
 }
 
 fn opt_f64(opts: &tspice_netlist::circuit::Options, key: &str, default: f64) -> f64 {
@@ -705,14 +702,6 @@ impl Engine {
         // node held only by a 1e16 ohm resistor, Educational/S-param.asc);
         // only (numerically) zero pivots are singular.
         lu.pivtol = o.pivtol * 1e-17;
-        // entries of the branch-equation rows (handle, row, column)
-        let kinds = &ua.kinds;
-        let branch_terms: Vec<(usize, usize, usize)> = (0..nnz)
-            .filter_map(|h| {
-                let (r, c) = pattern.position(h);
-                (kinds[r + 1] == UnknownKind::Current).then_some((h + 1, r + 1, c + 1))
-            })
-            .collect();
         let method = match o.method {
             IntegrationMethod::Gear => Method::Gear,
             _ => Method::Trap,
@@ -749,9 +738,7 @@ impl Engine {
             probe_vals: vec![0.0; probe_idx.len()],
             probe_idx,
             out_buf: Vec::new(),
-            branch_terms,
-            row_max: vec![0.0; n],
-            vfloor: vec![0.0; n],
+            refine_buf: Vec::new(),
         })
     }
 
@@ -854,34 +841,33 @@ impl Engine {
         Ok(())
     }
 
-    /// Round-off floor of the node voltages set by branch equations: a
-    /// branch row whose terms are huge (an inductor's L/h times its current
-    /// at a tiny step: 1e8 * 600 A) fixes the voltages in it only to about
-    /// eps times that term, so Newton dithers there by a few ulps forever
-    /// (bench issue 6: 3e-5 V on a 12 V node against a 3e-6 V tolerance).
-    fn branch_voltage_floor(&mut self) {
-        self.row_max.iter_mut().for_each(|v| *v = 0.0);
-        self.vfloor.iter_mut().for_each(|v| *v = 0.0);
-        for &(h, r, c) in &self.branch_terms {
-            let t = (self.mat[h] * self.xnew[c]).abs();
-            if t > self.row_max[r] {
-                self.row_max[r] = t;
+    /// One step of iterative refinement of the last solve (same
+    /// precision, same factors): `xnew += J^-1 (b - J xnew)`. Pivoting on
+    /// a branch row with huge terms (an inductor's L/h at a 1 ps step)
+    /// computes the node voltages in it as differences of 1e7-sized
+    /// numbers, so the solution dithers by a few ulps of those from one
+    /// Newton iteration to the next and never meets vntol (bench issue 7:
+    /// 3.7e-9 V on the switch node of a buck). One refinement step makes
+    /// the solve componentwise accurate (Skeel 1980).
+    fn refine(&mut self) {
+        let n = self.x.len();
+        let mut r = std::mem::take(&mut self.refine_buf);
+        r.clear();
+        r.resize(n - 1, 0.0);
+        self.pattern.matvec(&self.mat[1..], &self.xnew[1..], &mut r);
+        for (i, v) in r.iter_mut().enumerate() {
+            *v = self.rhs[i + 1] - *v;
+        }
+        self.lu.solve(&mut r);
+        if r.iter().all(|v| v.is_finite()) {
+            for (x, d) in self.xnew[1..].iter_mut().zip(&r) {
+                *x += d;
             }
         }
-        for &(h, r, c) in &self.branch_terms {
-            let a = self.mat[h].abs();
-            // incidence (unit) coefficients of node voltages only
-            if self.kinds[c] == UnknownKind::Voltage && a >= 0.5 {
-                let f = self.row_max[r].max(self.rhs[r].abs()) / a;
-                if f > self.vfloor[c] {
-                    self.vfloor[c] = f;
-                }
-            }
-        }
+        self.refine_buf = r;
     }
 
-    fn converged(&mut self) -> bool {
-        self.branch_voltage_floor();
+    fn converged(&self) -> bool {
         let (rt, vn, at) = (self.p.reltol, self.p.vntol, self.p.abstol);
         // Branch currents of stiff circuits (huge companion conductances at
         // tiny steps) carry round-off noise of about eps * G * V; do not
@@ -899,11 +885,17 @@ impl Engine {
             let (a, b) = (self.xnew[i], self.x[i]);
             let tol = rt * a.abs().max(b.abs())
                 + if self.kinds[i] == UnknownKind::Voltage {
-                    vn.max(8.0 * f64::EPSILON * self.vfloor[i])
+                    vn
                 } else {
                     at
                 };
             if (a - b).abs() > tol {
+                if self.debug_newton {
+                    eprintln!(
+                        "  not converged: {} {b:e} -> {a:e} (tol {tol:e})",
+                        self.names[i]
+                    );
+                }
                 return false;
             }
         }
@@ -939,7 +931,16 @@ impl Engine {
                 self.t_solve += t1.elapsed();
             }
             solved?;
-            let conv = init == InitMode::Float && noncon == 0 && iter > 0 && self.converged();
+            if iter >= 2 {
+                // Newton is taking a while: make sure it is not dithering
+                // in the round-off of the linear solve
+                self.refine();
+            }
+            let conv = init == InitMode::Float
+                && (noncon == 0 || self.debug_newton)
+                && iter > 0
+                && self.converged()
+                && noncon == 0;
             if self.debug_newton {
                 let (mut wi, mut wd) = (0, 0.0f64);
                 for i in 1..self.x.len() {
@@ -953,6 +954,28 @@ impl Engine {
                     "newton it={iter} noncon={noncon} maxdelta={wd:e} at {} -> {:e}",
                     self.names[wi], self.xnew[wi]
                 );
+                if std::env::var_os("TSPICE_DEBUG_MAT").is_some() {
+                    for h in 1..self.mat.len() {
+                        let (r, c) = self.pattern.position(h - 1);
+                        eprintln!(
+                            "    M {} {} {:.17e}",
+                            self.names[r + 1],
+                            self.names[c + 1],
+                            self.mat[h]
+                        );
+                    }
+                    for i in 1..self.x.len() {
+                        eprintln!("    B {} {:.17e}", self.names[i], self.rhs[i]);
+                    }
+                }
+                if std::env::var_os("TSPICE_DEBUG_X").is_some() {
+                    for i in 1..self.x.len() {
+                        eprintln!(
+                            "    {} {:.17e} -> {:.17e}",
+                            self.names[i], self.x[i], self.xnew[i]
+                        );
+                    }
+                }
             }
             if conv && ctl.integ.is_some() {
                 // In transient LTspice keeps the point of the last
