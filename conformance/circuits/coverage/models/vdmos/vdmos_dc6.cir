@@ -1,5 +1,4 @@
 * VDMOS, dc bench: gdsnoi m off l w
-* tspice: tier=known-diff reason="wrong-result: VDMOS instance l/w/m: LTspice ignores l/w; m=0.5 gives 0.25x body-diode current there"
 Vd d 0 0
 Vg g 0 0
 Mbase d g 0 MB

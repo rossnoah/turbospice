@@ -661,6 +661,36 @@ Circuits: `conformance/circuits/bsim3/`, `conformance/circuits/bsim4/`.
   not given); nlev 0/1: Kf·Id^Af/(f·Cox'·L²); nlev 3: channel noise
   8kT/3·β·Vgst·(1+a+a²)/(1+a)·Gdsnoi with a = 1 − Vds/Vgst in the linear region
   (otherwise 8kT·gm/3).
+
+### VDMOS l, w, m, polarity flags and the gate current at `.op` (power-devices workstream, 2026-10-08)
+
+Oracle runs on `coverage/models/vdmos/vdmos_dc4`, `vdmos_dc6`, `vdmos_ac1`, `vdmos_ac2`,
+`coverage/models/types/types_vdmos`, `types_vdmos_np`, plus small circuits with separate
+sources per device (`V a 0 -0.6 AC 1` straight on the drain, gate at 0).
+
+- **Polarity:** `pchannel` is a synonym of `pchan` (MV6 `VDMOS(pchannel vto=-3 ...)` gives the
+  same currents as MV4 `VDMOS(pchan vto=-3 ...)`). Model types `NVDMOS` and `PVDMOS` are VDMOS
+  n- and p-channel.
+- **Model `l`/`w`** behave like the instance ones: once either is given the other defaults to
+  defl/defw (model `l=1u` alone: W/L = 100; `w=1u` alone: W/L = 0.01). W/L scales only the
+  channel: the body diode (Vg = 0, Vd = -0.8 V) is identical with any `l`/`w`.
+- **Instance `m`** scales the channel, Rd/Rs/Rg/Rb (conductances), Cgs/Cgd and the body diode's
+  `Is` and `Cjo`, but not `Ibv` (in breakdown at 6 V with `bv=5 ibv=1m nbv=2` the source supplies
+  248556 A for m=1 and m=2). Two LTspice peculiarities on top:
+  - In `.ac` the body diode's admittance is multiplied by m once more: at -0.6 V forward,
+    `tt=100n`, m=2 draws 4.00x the AC current of m=1 (real and imaginary parts, with and without
+    Rb; the DC current is 2.00x). With `cjo=1n` in reverse breakdown the capacitive part is 4x
+    and the breakdown conductance 2x.
+  - With `Rb = 0` the reported `Id`/`Is` count the body-diode current m times too often: m=2 at
+    -0.6 V reports Id = -4.749e-4 while its own source supplies 2.374e-4 (m=1: 1.187e-4); the
+    gmin leakage in the diode is not scaled (Vd = 1.8 V, m=0.5: Id = 0.5·(0.5·1e-14 + 1.8e-12)).
+    With Rb = 0.1 the reported and supplied currents agree. Also in transient (m=2 reports twice
+    the source current).
+- **Gate current at a stand-alone operating point:** `.op`, and the `.op.raw` of `.ac`, report
+  `Ig = -Cgd(Vgd)·(1 V/s)` and `Id` larger by the same amount, for both polarities; `Is`, the
+  node voltages and `I(Vg)` are unaffected (Cgdmax=1n Cgdmin=10p A=1 at Vgd = 3.41 V:
+  Ig = -9.99163e-10; Cgdmax=10n: -9.99155e-9; Cgs alone gives 0). The `.dc` sweep and the OP of
+  `.tran` report Ig = 0.
 ## Resistor and capacitor `.model` cards (models.md §11.2, oracle-answers OQ-M6)
 
 Oracle runs (2026-10-07); the circuits are `conformance/circuits/rcmodel/*.cir`, two temperatures (27, 77 °C) each.

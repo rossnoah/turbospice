@@ -34,7 +34,7 @@ fn run_analysis(
     opts: &SimOptions,
 ) -> Result<Dataset, SimError> {
     match an {
-        Analysis::Op => op(ckt, eng),
+        Analysis::Op => op(ckt, eng, true),
         Analysis::Dc { sweeps } => dc(ckt, eng, sweeps, opts),
         &Analysis::Tran {
             tstep,
@@ -249,11 +249,17 @@ pub fn solve_op(eng: &mut Engine, use_ic: bool) -> Result<OpMethod, SimError> {
 
 // ------------------------------------------------------------------ .op
 
-fn op(ckt: &FlatCircuit, eng: &mut Engine) -> Result<Dataset, SimError> {
+fn op(ckt: &FlatCircuit, eng: &mut Engine, op_report: bool) -> Result<Dataset, SimError> {
     let m = solve_op(eng, true)?;
     let plan = OutPlan::new(eng, &ckt.saves);
     let mut vals = Vec::new();
+    for g in eng.groups.iter_mut() {
+        g.set_op_report(op_report);
+    }
     plan.values(eng, &mut vals);
+    for g in eng.groups.iter_mut() {
+        g.set_op_report(false);
+    }
     let cols = vals.iter().map(|v| vec![*v]).collect();
     Ok(dataset(
         ckt,
@@ -280,7 +286,12 @@ pub fn op_dataset(ckt: &FlatCircuit) -> Result<Dataset, SimError> {
         eng.src_scale = 0.0;
     }
     eng.ichold.exact_single = matches!(ckt.analyses.first(), Some(Analysis::Tran { .. }));
-    op(ckt, &mut eng)
+    // the OP before a transient (or a .dc) is reported like a sweep point
+    let op_report = !matches!(
+        ckt.analyses.first(),
+        Some(Analysis::Tran { .. } | Analysis::Dc { .. })
+    );
+    op(ckt, &mut eng, op_report)
 }
 
 // ------------------------------------------------------------------ sweeps

@@ -566,6 +566,10 @@ impl<'s> Builder<'s> {
 
     fn model_kind(&self, inst: &Inst<'s, '_>, m: &ModelStmt, depth: usize) -> Option<String> {
         if let Some(k) = &m.kind {
+            // NVDMOS/PVDMOS are VDMOS (see build_model)
+            if k == "nvdmos" || k == "pvdmos" {
+                return Some("vdmos".into());
+            }
             return Some(k.clone());
         }
         let base = m.ako.as_ref()?;
@@ -604,6 +608,12 @@ impl<'s> Builder<'s> {
             params: BTreeMap::new(),
             text: BTreeMap::new(),
         };
+        // NVDMOS/PVDMOS are VDMOS with the polarity in the type (oracle:
+        // coverage/models/types/types_vdmos_np)
+        let pvdmos = model.kind == "pvdmos";
+        if pvdmos || model.kind == "nvdmos" {
+            model.kind = "vdmos".into();
+        }
         if let Some(base) = &stmt.ako {
             if depth > 20 {
                 self.error(DiagCode::Other, "AKO model chain too deep", span);
@@ -637,6 +647,9 @@ impl<'s> Builder<'s> {
             model.kind = b.kind;
             model.params = b.params;
             model.text = b.text;
+        }
+        if pvdmos {
+            model.params.insert("pchan".into(), 1.0);
         }
         // Collect (key, value, span) first: the level decides the table.
         let mut own: Vec<(String, Value, Span)> = Vec::new();

@@ -106,13 +106,7 @@ vbic_dc1 tier=known-diff reason="small-diff: VBIC is=1e-14 high-injection curren
 vbic_dc6 tier=known-diff reason="wrong-result: VBIC quasi-saturation (vo/gamm with rci) collector current up to 80% off"
 vbic_temp4 tier=known-diff reason="wrong-result: VBIC xvo temperature scaling of vo differs (Ic 24%)"
 # VDMOS
-vdmos_ac1 tier=known-diff reason="wrong-result: VDMOS cgdmax/cgdmin/a gate-drain capacitance in .ac: Ig off up to 90%"
-vdmos_ac2 tier=known-diff reason="wrong-result: VDMOS instance m=0.5: LTspice scales capacitances/currents differently (body diode ~m^2?)"
-vdmos_dc4 tier=known-diff reason="wrong-result: VDMOS model l/w scale the body diode here (1/l); LTspice ignores l/w for VDMOS"
-vdmos_dc6 tier=known-diff reason="wrong-result: VDMOS instance l/w/m: LTspice ignores l/w; m=0.5 gives 0.25x body-diode current there"
 vdmos_temp1 tier=known-diff reason="small-diff: gate current I(Vg) at fA noise level (1e-14) differs"
-types_vdmos tier=known-diff reason="wrong-result: VDMOS(pchannel ...) treated as p-channel here and blows up (8.6e12 A); LTspice does not recognise pchannel"
-types_vdmos_np tier=known-diff reason="error-vs-ok: model types NVDMOS/PVDMOS not recognised (undefined model)"
 types_bjt_lateral tier=known-diff reason="error-vs-ok: model types LNPN/LPNP not recognised (4-terminal Q with substrate treated as model name)"
 # Unimplemented models (skipped as unsupported by the harness)
 b3soi_ac tier=known-diff reason="unsupported: B3SOI (level 9) not implemented"
