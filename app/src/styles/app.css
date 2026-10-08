@@ -1010,6 +1010,11 @@ code {
   font-size: 15px;
   color: var(--fg-0);
 }
+/* The palette itself is the focused surface: no focus box around its search field. */
+.ts-palette-input input:focus,
+.ts-palette-input input:focus-visible {
+  outline: none;
+}
 .ts-palette-list {
   max-height: 50vh;
   overflow: auto;
