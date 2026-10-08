@@ -77,7 +77,6 @@ mos2_dc1 tier=known-diff reason="wrong-result: MOS2 lambda=0.3 saturation curren
 mos2_dc2 tier=known-diff reason="wrong-result: MOS2 nsub=1e14 drain current 2x off"
 mos2_dc9 tier=known-diff reason="wrong-result: instance m does not scale the bulk-junction gmin leakage"
 mos2_noise_nlev tier=known-diff reason="wrong-result: nlev=1 flicker noise sqrt(10) factor off"
-mos2_temp1 tier=known-diff reason="unsupported: t_measured on MOS2 handled differently (Id 12% off, bulk leakage 94x)"
 mos2_tran_cgdo tier=known-diff reason="wrong-result: MOS2 transient (Meyer gate caps) differs even for the base card"
 mos2_tran_cgso tier=known-diff reason="wrong-result: MOS2 transient (Meyer gate caps) differs even for the base card"
 mos2_tran_tox tier=known-diff reason="wrong-result: MOS2 transient (Meyer gate caps) differs even for the base card"

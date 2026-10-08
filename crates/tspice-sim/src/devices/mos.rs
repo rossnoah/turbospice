@@ -146,7 +146,14 @@ impl MModel {
         } else {
             1.0
         };
-        let tnom = mp(m, "tnom", p.tnom) + junction::CTOK;
+        // level 2 has its own `tnom`/`tref` and ignores the generic
+        // `t_measured` (oracle, coverage mos2_temp1)
+        let tnom = if level == Level::L2 {
+            m.and_then(|m| m.params.get("tnom").or_else(|| m.params.get("tref")).copied())
+                .unwrap_or(p.tnom)
+        } else {
+            mp(m, "tnom", p.tnom)
+        } + junction::CTOK;
         let vtnom = KOQ * tnom;
         let egfet1 = egfet(tnom);
         // oxide: levels 2/3 default Tox = 1e-7, levels 1/6 have none
@@ -742,8 +749,17 @@ impl MosGroup {
             ps,
             gdpr: if rd > 0.0 { mult / rd } else { 0.0 },
             gspr: if rs > 0.0 { mult / rs } else { 0.0 },
-            temp: super::dev_temp(e, model),
-            dtemp: super::dev_dtemp(model),
+            // level 2 ignores the generic t_abs/t_rel_gobal (oracle, mos2_temp1)
+            temp: if mm.level == Level::L2 {
+                param(e, &["temp"])
+            } else {
+                super::dev_temp(e, model)
+            },
+            dtemp: if mm.level == Level::L2 {
+                0.0
+            } else {
+                super::dev_dtemp(model)
+            },
             off: has_flag(e, "off"),
             ic,
             m: mm,
