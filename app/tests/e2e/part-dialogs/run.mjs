@@ -437,6 +437,10 @@ test("symbol: bundled symbol saves as a copy in my symbols; Prefix box readable"
   const asy = join(bundled, "OpAmps/opamp.asy");
   const before = readFileSync(asy);
   await open(asy);
+  // The dialog covers the middle of the canvas: pan the symbol into view
+  // beside it so the review screenshots show what is being edited.
+  await doc((d) => d.panBy(-(d.viewportSize().w / 2 - 110), 0));
+  await sleep(150);
   // Attributes dialog: the Prefix text box isn't squashed.
   await page.evaluate(() => import("/src/commands/registry.ts").then((m) => m.executeCommand("sym.attributes")));
   await page.waitForSelector(".ts-dialog input[aria-label='Prefix']");
