@@ -67,8 +67,8 @@ export function traceCoverage(m: PaneModel, cache: SeriesCache, g: Geom, r: Rect
 }
 
 /**
- * The corner of the first pane where a card of size `w × h` covers the
- * least data, as a position from the view's top-right.
+ * The spot of the first pane (a corner, else along the top or bottom edge)
+ * where a card of size `w × h` covers the least data, as a position from the view's top-right.
  */
 export function quietCorner(doc: WaveformController, view: HTMLElement, w: number, h: number): FloatPos {
   const paneEl = view.querySelector<HTMLElement>(".wv-pane");
@@ -86,6 +86,12 @@ export function quietCorner(doc: WaveformController, view: HTMLElement, w: numbe
     { x: g.r - w - pad, y: g.b - h - pad, w, h },
     { x: g.l + pad, y: g.b - h - pad, w, h },
   ];
+  // Then positions along the top and bottom edges (corners win ties).
+  const free = Math.max(0, g.r - g.l - w - 2 * pad);
+  for (let k = 1; k < 6; k++) {
+    const x = g.l + pad + (free * k) / 6;
+    corners.push({ x, y: g.t + pad, w, h }, { x, y: g.b - h - pad, w, h });
+  }
   let best = corners[0];
   let bestCov = Infinity;
   for (const c of corners) {

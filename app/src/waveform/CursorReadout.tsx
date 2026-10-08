@@ -9,7 +9,7 @@
 import { ChevronLeft, ChevronRight, Copy, GripHorizontal, PanelRight, PanelRightClose, X } from "lucide-react";
 import { useStore } from "../util/store";
 import { notify } from "../ui/toast";
-import { formatEngLabel } from "./axes";
+import { asciiMinus, formatEngLabel, formatEngLabel as fmtEng } from "./axes";
 import type { CursorReading, WaveformController } from "./controller";
 import { useFloating } from "./floating";
 import { plotColors, updateWavePrefs, wavePrefs } from "./prefs";
@@ -145,6 +145,7 @@ export function CursorReadout({ doc }: { doc: WaveformController }) {
  */
 function LtReadout({ a, b, doc }: { a: CursorReading | null; b: CursorReading | null; doc: WaveformController }) {
   const na = "--  N/A  --";
+  const formatEngLabel = (v: number, unit: string, digits: number) => asciiMinus(fmtEng(v, unit, digits));
   const field = (label: string, value: string | null) => (
     <span className="lt-field">
       <span className="lt-label">{label}:</span>
