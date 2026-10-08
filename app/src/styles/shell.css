@@ -230,6 +230,30 @@
 .rb-group:last-child {
   border-right: 0;
 }
+/* A group folded into a drop-down (narrow windows, G-04) and its pop-up. */
+.rb-collapsed-btn .rb-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.rb-collapsed-btn.on {
+  background: var(--selected, var(--hover));
+}
+.rb-group-popup {
+  position: fixed;
+  z-index: 70;
+  display: flex;
+  padding: 3px 0 0;
+  background: linear-gradient(var(--rb-top, var(--ribbon)), var(--rb-bottom, var(--ribbon)));
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+}
+.rb-group-popup > .rb-group {
+  height: 92px;
+  border-right: 0;
+  box-shadow: none;
+}
 .rb-group-body {
   flex: 1;
   display: flex;
