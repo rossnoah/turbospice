@@ -134,6 +134,8 @@ export class WaveformController extends DocController {
   hoverRun: { paneId: string; traceId: string; run: number } | null = null;
 
   private _state: ViewState = S.initialState();
+  /** Net names of the source schematic's labels (null: no schematic), for the auto-plot. */
+  netLabels: readonly string[] | null = null;
   private undoStack: ViewState[] = [];
   private redoStack: ViewState[] = [];
   private zoomStack: ZoomSnap[] = [];
@@ -142,10 +144,15 @@ export class WaveformController extends DocController {
   /** Text the status bar keeps after Esc cancels a zoom box (the Δ measurement). */
   private sticky = "";
 
-  constructor(ds: WaveDataset, path: string | null) {
+  /**
+   * `labels`: net names of the source schematic's labels, for the
+   * "plot labelled nets" auto-plot (see `labelledTraces`).
+   */
+  constructor(ds: WaveDataset, path: string | null, labels?: readonly string[] | null) {
     super(path);
     this.ds = ds;
     this.cache = new SeriesCache(ds);
+    this.netLabels = labels ?? null;
     if (!this.isOp()) this.autoPlot(false);
     this.undoStack = [];
   }
@@ -222,8 +229,8 @@ export class WaveformController extends DocController {
     return plotSettingsFor(this._state, this.ds, this.cache, existing);
   }
 
-  static fromDataset(ds: WaveDataset, path: string | null): WaveformController {
-    return new WaveformController(ds, path ?? ds.path ?? null);
+  static fromDataset(ds: WaveDataset, path: string | null, labels?: readonly string[] | null): WaveformController {
+    return new WaveformController(ds, path ?? ds.path ?? null, labels);
   }
 
   // ------------------------------------------------------------ doc basics
@@ -448,13 +455,13 @@ export class WaveformController extends DocController {
   /**
    * Results with nothing plotted (REVIEW-1 R1-03): LTspice opens an empty
    * plot and waits for the user to probe, and so do we by default. With
-   * Settings › Waveforms › "Plot labelled nets", the nets the user named
-   * (not N001-style ones) are plotted instead. A .plt next to the results
+   * Settings › Waveforms › "Plot labelled nets", the nets the user
+   * labelled (the schematic's FLAGs, see `labelledTraces`) are plotted instead. A .plt next to the results
    * still wins (applied after this).
    */
   autoPlot(undoable = true): void {
     if (wavePrefs.get().autoPlot !== "labelled") return;
-    const names = labelledTraces(this.ds);
+    const names = labelledTraces(this.ds, 6, this.netLabels);
     if (names.length === 0) return;
     const next = S.addTraces(this._state, names);
     if (undoable) this.commit(next);

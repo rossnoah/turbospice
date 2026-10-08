@@ -666,6 +666,12 @@ export function plotComparison(name: string): void {
   workspace.activate(wave.id);
 }
 
+/** Net names of a schematic's labels (FLAGs, in drawing order), for the auto-plot; null for a netlist. */
+export function netLabels(src: DocController): string[] | null {
+  if (!(src instanceof SchematicController)) return null;
+  return [...new Set(src.schematic.flags.filter((f) => !f.pin && f.name !== "0").map((f) => f.name))];
+}
+
 async function showResults(src: DocController, rawPath: string, opRawPath: string | null, cut?: number): Promise<void> {
   let ds = await bridge.openWaveform(rawPath).catch((e: unknown) => {
     notify(`Couldn't read results: ${e instanceof Error ? e.message : String(e)}`, "error");
@@ -691,11 +697,12 @@ async function showResults(src: DocController, rawPath: string, opRawPath: strin
   const existingId = waveOf.get(src.id);
   const existing = existingId ? workspace.docs.get(existingId) : undefined;
   if (existing instanceof WaveformController) {
+    existing.netLabels = netLabels(src);
     existing.setDataset(ds);
     connectProbes(src, existing);
     return;
   }
-  const wave = WaveformController.fromDataset(ds, rawPath);
+  const wave = WaveformController.fromDataset(ds, rawPath, netLabels(src));
   await wave.applyDefaultPlotSettings();
   waveOf.set(src.id, wave.id);
   sourceOf.set(wave.id, src.id);
@@ -713,7 +720,7 @@ function showLive(src: DocController, ds: WaveDataset): void {
     existing.setLiveData(ds);
     return;
   }
-  const wave = WaveformController.fromDataset(ds, withExt(src.path!, ".raw"));
+  const wave = WaveformController.fromDataset(ds, withExt(src.path!, ".raw"), netLabels(src));
   wave.live = true;
   void wave.applyDefaultPlotSettings();
   waveOf.set(src.id, wave.id);

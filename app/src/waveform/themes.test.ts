@@ -162,6 +162,27 @@ describe("auto-plot and labels", () => {
   it("labelled nets skip N### nets", () => {
     expect(labelledTraces(stepped())).toEqual(["V(out)"]);
   });
+  /** V(out) signal, V(vcc) constant rail, V(n1) user label, V(1) netlist node, V(n002) generated. */
+  const rails = (): WaveDataset => {
+    const t = Float64Array.from({ length: 11 }, (_, i) => i);
+    const names = ["V(out)", "V(vcc)", "V(n1)", "V(1)", "V(n002)"];
+    return {
+      title: "",
+      analysis: "tran",
+      complex: false,
+      logX: false,
+      variables: [{ name: "time", kind: "time" }, ...names.map((name) => ({ name, kind: "voltage" as const }))],
+      runs: [{ params: [], points: t.length, re: [t, Float64Array.from(t, Math.sin), Float64Array.from(t, () => 5), Float64Array.from(t, Math.cos), Float64Array.from(t, (x) => x), Float64Array.from(t, (x) => -x)] }],
+      meta: {},
+    };
+  };
+  it("without a schematic: skips generated and numeric nodes and constant rails", () => {
+    expect(labelledTraces(rails())).toEqual(["V(out)"]);
+  });
+  it("with a schematic: plots exactly its labelled nets, even one named N1", () => {
+    expect(labelledTraces(rails(), 6, ["n1", "OUT", "vcc", "missing", "0"])).toEqual(["V(n1)", "V(out)"]);
+    expect(labelledTraces(rails(), 6, [])).toEqual([]);
+  });
   it("FFT results describe themselves as FFT, not ac", () => {
     const ds = stepped();
     expect(describeAnalysis(ds)).toBe("Transient");
