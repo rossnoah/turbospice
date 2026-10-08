@@ -179,7 +179,28 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
       draw();
     });
     ro.observe(canvas);
-    return () => ro.disconnect();
+    // Moving the window to a screen with another pixel density changes devicePixelRatio
+    // without a resize: re-measure so lines stay one device pixel crisp.
+    let mq: MediaQueryList | null = null;
+    const onDpr = () => {
+      mq?.removeEventListener("change", onDpr);
+      mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      mq.addEventListener("change", onDpr);
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      size.current = { w: rect.width, h: rect.height, dpr };
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      draw();
+    };
+    if (typeof window.matchMedia === "function") {
+      mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      mq.addEventListener("change", onDpr);
+    }
+    return () => {
+      ro.disconnect();
+      mq?.removeEventListener("change", onDpr);
+    };
   }, [draw]);
 
   // Escape (wave.escape) aborts a drag in progress. A zoom box keeps its Δ on the status bar.
@@ -648,7 +669,7 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
         )}
         {pane.traces.length === 0 && (
           <div className="wv-empty">
-            <span>No traces in this pane</span>
+            <span>{doc.state.panes.length === 1 ? "Click a wire or part in the schematic to plot it" : "No traces in this pane"}</span>
             <button className="wv-empty-btn" onClick={() => void openAddTraceDialog(doc)}>
               Add traces…
             </button>

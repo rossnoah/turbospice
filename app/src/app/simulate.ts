@@ -631,6 +631,12 @@ export async function compareWithLtspice(doc: DocController | null = workspace.a
     const refs = names.map((n) => `${n}${REF_SUFFIX}`).filter((n) => c.ds.variables.some((v) => v.name.toLowerCase() === n.toLowerCase()));
     if (refs.length) ours.addTraces(refs, i);
   });
+  // Nothing plotted yet (results open empty): show the vector that differs most, with its twin.
+  if (plotted.every((p) => p.length === 0) && c.rows[0]) {
+    const n = c.rows[0].name;
+    const ref = `${n}${REF_SUFFIX}`;
+    ours.addTraces(c.ds.variables.some((v) => v.name.toLowerCase() === ref.toLowerCase()) ? [n, ref] : [n], 0);
+  }
   comparisons.set(path, { ...c, source: path, ltspiceRaw: rawPath, at: Date.now() });
   compareChanged.emit();
   showBottomTab("compare");
