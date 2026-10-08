@@ -101,7 +101,9 @@
   flex: 1;
   height: 26px;
 }
+.ts-row > .ts-input.ts-keyctx,
 .ts-keyctx {
+  flex: none;
   width: 150px;
   height: 26px;
 }

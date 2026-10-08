@@ -100,7 +100,7 @@ function ProfilePicker({ value, onPick, compact }: { value: KeymapPresetId; onPi
           <span className="ts-profile-head">
             <span className="ts-profile-dot" />
             <b>{p.label}</b>
-            {p.id === "turbospice" && <span className="ts-badge">recommended</span>}
+            {p.id === "turbospice" && <span className="ts-badge">default</span>}
           </span>
           <span className="ts-profile-blurb">{p.blurb}</span>
           <span className="ts-profile-sample">

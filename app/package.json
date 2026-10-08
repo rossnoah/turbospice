@@ -15,6 +15,7 @@
     "screenshots": "node scripts/screenshots.mjs",
     "test:visual": "node scripts/visual-test.mjs",
     "e2e:waveform": "node scripts/e2e-waveform.mjs",
+    "e2e:keys": "node scripts/keys-e2e.mjs",
     "tauri": "tauri"
   },
   "dependencies": {
