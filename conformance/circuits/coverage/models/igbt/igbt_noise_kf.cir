@@ -1,5 +1,5 @@
 * IGBT NIGBT (Hefner): noise vs kf (1e-16, 1e-14, 1e-12)
-* tspice: tier=known-diff reason="unsupported: IGBT noise sources (v(Z.sid)/v(Z.fid), kf) not modelled; gain 5% off"
+* tspice: tier=known-diff reason="small-diff: kf=1e-16 (near-off device): small-signal gain 10% low below 1 kHz and 5% high above 10 kHz (off-state capacitances, see ENGINE-STATUS); the noise vectors match"
 Vcc vcc 0 20
 Vg g 0 7
 Rc vcc c 100

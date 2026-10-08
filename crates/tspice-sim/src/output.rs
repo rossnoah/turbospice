@@ -97,6 +97,12 @@ fn is_hierarchical(name: &str) -> bool {
         // pin current of a top-level instance: `Ix(x1:a)`
         return inner.matches(':').count() > 1;
     }
+    // an IGBT's internal parts, `I(cdg:Z1)`, `Id(m1:Z1)`: the device is
+    // after the colon (oracle, coverage/models/igbt)
+    let inner = inner
+        .strip_prefix("cdg:")
+        .or_else(|| inner.strip_prefix("m1:"))
+        .unwrap_or(inner);
     inner.contains(':')
 }
 

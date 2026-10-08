@@ -1311,6 +1311,7 @@ fn noise_type_rank(
     kind: tspice_netlist::circuit::ElementKind,
     level: Option<f64>,
     has_model: bool,
+    igbt: bool,
 ) -> Option<usize> {
     use tspice_netlist::circuit::ElementKind as K;
     Some(match kind {
@@ -1323,6 +1324,9 @@ fn noise_type_rank(
         K::Diode => 50,
         K::Inductor => 60,
         K::Jfet => 70,
+        // IGBTs (Z with NIGBT/PIGBT) come after the resistors (oracle:
+        // coverage/models/igbt/igbt_noise_*: v(Rc) before v(Z1.sid))
+        K::Mesfet if igbt => 92,
         K::Mesfet => 80,
         // a resistor with a RES model comes after the plain ones (oracle:
         // coverage/models/res/res_noise_*: v(R2) before v(R1 MN))
@@ -1391,7 +1395,15 @@ fn noise(
                     .cloned()
                     .unwrap_or_else(|| e.name.clone()),
                 (
-                    noise_type_rank(e.kind, level, e.model.is_some()),
+                    noise_type_rank(
+                        e.kind,
+                        level,
+                        e.model.is_some(),
+                        e.model
+                            .as_ref()
+                            .and_then(|m| ckt.models.get(m))
+                            .is_some_and(|m| m.kind.to_ascii_lowercase().ends_with("igbt")),
+                    ),
                     model_pos,
                     i,
                 ),
