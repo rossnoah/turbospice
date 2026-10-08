@@ -85,11 +85,38 @@ struct Behav {
     trip: Option<(f64, f64)>,
     /// Output value at the last two accepted time points.
     vacc: Option<(f64, f64)>,
+    /// `ic=` of a `V=`/`I=` B source (see [`BehavioralGroup::ic_weight`]).
+    ic: Option<f64>,
 }
 
 #[derive(Debug, Default)]
 pub struct BehavioralGroup {
     devs: Vec<Behav>,
+    /// A transient analysis is set up (`ic=` applies), with this maximum
+    /// step.
+    ic_hmax: Option<f64>,
+    /// `ic=` suspended (the engine's "found by inspection" probe).
+    ic_off: bool,
+}
+
+impl BehavioralGroup {
+    /// Weight of `ic=` in a B source's output (oracle, coverage/elements/
+    /// b_ic_ddt and re/docs/spec/answers.md "B-source ic="): the output is
+    /// `ic` at the transient's operating point and up to t1 = 5e-4*hmax,
+    /// then blends linearly into the expression until t2 = 1.5e-3*hmax
+    /// (`.tran 0 3u 0 10n`: 0.25 up to 5 ps, 86% of the way back at
+    /// 6.4 ps, gone at 15 ps).
+    fn ic_weight(&self, tran: bool, time: f64) -> f64 {
+        let Some(hmax) = self.ic_hmax else { return 0.0 };
+        if self.ic_off {
+            return 0.0;
+        }
+        if !tran {
+            return 1.0;
+        }
+        let (t1, t2) = (5e-4 * hmax, 1.5e-3 * hmax);
+        ((t2 - time) / (t2 - t1)).clamp(0.0, 1.0)
+    }
 }
 
 impl BehavioralGroup {
@@ -166,6 +193,11 @@ impl BehavioralGroup {
             hidden: e.flags.iter().any(|f| f == "__hidden"),
             trip,
             vacc: None,
+            ic: if matches!(form, Form::V | Form::I) && e.kind == ElementKind::Behavioral {
+                param(e, &["ic"])
+            } else {
+                None
+            },
         });
         Ok(())
     }
@@ -343,8 +375,17 @@ impl DeviceGroup for BehavioralGroup {
             smallsig: c.p.smallsig,
             noise: c.p.noise_an,
         };
+        let w_ic = self.ic_weight(c.is_tran(), c.time);
         for d in &mut self.devs {
             d.eval(c.x, c.probes, &env);
+            if let Some(ic) = d.ic
+                && w_ic > 0.0
+            {
+                d.val = w_ic * ic + (1.0 - w_ic) * d.val;
+                for g in d.grad.iter_mut() {
+                    *g *= 1.0 - w_ic;
+                }
+            }
             let scale = if matches!(d.form, Form::R | Form::P) {
                 1.0
             } else {
@@ -403,6 +444,13 @@ impl DeviceGroup for BehavioralGroup {
     }
     fn time_hints(&self) -> (f64, f64) {
         (f64::INFINITY, f64::INFINITY)
+    }
+    fn resolve_tran(&mut self, hmax: f64, _tstop: f64) {
+        self.ic_hmax = self.devs.iter().any(|d| d.ic.is_some()).then_some(hmax);
+    }
+    fn suspend_ics(&mut self, off: bool) -> bool {
+        self.ic_off = off;
+        self.ic_hmax.is_some()
     }
     fn load_ac(&mut self, c: &mut AcCtx) {
         for d in &mut self.devs {

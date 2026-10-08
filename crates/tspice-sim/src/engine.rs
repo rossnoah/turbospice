@@ -1177,6 +1177,29 @@ impl Engine {
             (vec![0.0; self.x.len()], None)
         };
         let mut last_fail = NewtonFail::NoConvergence;
+        // 0. B-source `ic=` forces the output at the operating point, except
+        // when the circuit is zero without it: LTspice then reports the OP
+        // "found by inspection" and everything is 0 (oracle,
+        // coverage/elements/b_ic_ddt)
+        let mut forced = false;
+        for g in self.groups.iter_mut() {
+            forced |= g.suspend_ics(true);
+        }
+        if forced && !self.opts.noopiter && !self.no_inspection && st0.is_none() {
+            self.x.copy_from_slice(&x0);
+            self.states.s[0].iter_mut().for_each(|v| *v = 0.0);
+            let zero = self.newton(&base).is_ok() && self.x.iter().all(|v| v.abs() < 1e-24);
+            for g in self.groups.iter_mut() {
+                g.suspend_ics(false);
+            }
+            if zero {
+                return Ok(OpMethod::Inspection);
+            }
+        } else {
+            for g in self.groups.iter_mut() {
+                g.suspend_ics(false);
+            }
+        }
         // 1. direct Newton
         if !self.opts.noopiter {
             self.x.copy_from_slice(&x0);
