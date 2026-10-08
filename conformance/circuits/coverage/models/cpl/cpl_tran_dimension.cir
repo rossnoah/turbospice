@@ -1,0 +1,25 @@
+* CPL coupled lines, tran bench: dimension
+* tspice: tier=known-diff reason="unsupported: CPL coupled line (P element) not implemented"
+V1 a 0 PULSE(0 1 0 0.2n 0.2n 5n 20n)
+Rs a i 50
+Rq q 0 50
+Pbase i q 0 obase pbase 0 MB
+Rbase obase 0 50
+Rpbase pbase 0 50
+Pdimension0 i q 0 odimension0 pdimension0 0 Mdimension0
+Rdimension0 odimension0 0 50
+Rpdimension0 pdimension0 0 50
+Pdimension1 i q 0 odimension1 pdimension1 0 Mdimension1
+Rdimension1 odimension1 0 50
+Rpdimension1 pdimension1 0 50
+Pdimension2 i q 0 odimension2 pdimension2 0 Mdimension2
+Rdimension2 odimension2 0 50
+Rpdimension2 pdimension2 0 50
+.model MB CPL(R=0.5 0.5 L=2.5e-7 5e-8 2.5e-7 G=0 0 C=1e-10 -1e-11 1e-10 length=0.2)
+.model Mdimension0 CPL(R=0.5 0.5 L=2.5e-7 5e-8 2.5e-7 G=0 0 C=1e-10 -1e-11 1e-10 length=0.2 dimension=2)
+.model Mdimension1 CPL(R=0.5 0.5 L=2.5e-7 5e-8 2.5e-7 G=0 0 C=1e-10 -1e-11 1e-10 length=0.2 dimension=2)
+.model Mdimension2 CPL(R=0.5 0.5 L=2.5e-7 5e-8 2.5e-7 G=0 0 C=1e-10 -1e-11 1e-10 length=0.2 dimension=2)
+.save V(obase) V(pbase) V(odimension0) V(pdimension0) V(odimension1) V(pdimension1) V(odimension2) V(pdimension2)
+.tran 20n
+.options numdgt=16 plotwinsize=0
+.end

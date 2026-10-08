@@ -1,0 +1,129 @@
+* MOSFET BSIM4 (level 14), dcbin bench: pkt1 pkt1l pkt2 pku0 pku0we pkvth0 pkvth0we plambda plp plpe0 plpeb pminv pminvcv pmoin pndep pnfactor pngate pnigbacc pnigbinv pnigc
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=0.5u W=5u
+Mpkt10 d g 0 b Mpkt10 L=0.5u W=5u
+Mpkt11 d g 0 b Mpkt11 L=0.5u W=5u
+Mpkt12 d g 0 b Mpkt12 L=0.5u W=5u
+Mpkt1l0 d g 0 b Mpkt1l0 L=0.5u W=5u
+Mpkt1l1 d g 0 b Mpkt1l1 L=0.5u W=5u
+Mpkt1l2 d g 0 b Mpkt1l2 L=0.5u W=5u
+Mpkt20 d g 0 b Mpkt20 L=0.5u W=5u
+Mpkt21 d g 0 b Mpkt21 L=0.5u W=5u
+Mpkt22 d g 0 b Mpkt22 L=0.5u W=5u
+Mpku00 d g 0 b Mpku00 L=0.5u W=5u
+Mpku01 d g 0 b Mpku01 L=0.5u W=5u
+Mpku02 d g 0 b Mpku02 L=0.5u W=5u
+Mpku0we0 d g 0 b Mpku0we0 L=0.5u W=5u
+Mpku0we1 d g 0 b Mpku0we1 L=0.5u W=5u
+Mpku0we2 d g 0 b Mpku0we2 L=0.5u W=5u
+Mpkvth00 d g 0 b Mpkvth00 L=0.5u W=5u
+Mpkvth01 d g 0 b Mpkvth01 L=0.5u W=5u
+Mpkvth02 d g 0 b Mpkvth02 L=0.5u W=5u
+Mpkvth0we0 d g 0 b Mpkvth0we0 L=0.5u W=5u
+Mpkvth0we1 d g 0 b Mpkvth0we1 L=0.5u W=5u
+Mpkvth0we2 d g 0 b Mpkvth0we2 L=0.5u W=5u
+Mplambda0 d g 0 b Mplambda0 L=0.5u W=5u
+Mplambda1 d g 0 b Mplambda1 L=0.5u W=5u
+Mplambda2 d g 0 b Mplambda2 L=0.5u W=5u
+Mplp0 d g 0 b Mplp0 L=0.5u W=5u
+Mplp1 d g 0 b Mplp1 L=0.5u W=5u
+Mplp2 d g 0 b Mplp2 L=0.5u W=5u
+Mplpe00 d g 0 b Mplpe00 L=0.5u W=5u
+Mplpe01 d g 0 b Mplpe01 L=0.5u W=5u
+Mplpe02 d g 0 b Mplpe02 L=0.5u W=5u
+Mplpeb0 d g 0 b Mplpeb0 L=0.5u W=5u
+Mplpeb1 d g 0 b Mplpeb1 L=0.5u W=5u
+Mplpeb2 d g 0 b Mplpeb2 L=0.5u W=5u
+Mpminv0 d g 0 b Mpminv0 L=0.5u W=5u
+Mpminv1 d g 0 b Mpminv1 L=0.5u W=5u
+Mpminv2 d g 0 b Mpminv2 L=0.5u W=5u
+Mpminvcv0 d g 0 b Mpminvcv0 L=0.5u W=5u
+Mpminvcv1 d g 0 b Mpminvcv1 L=0.5u W=5u
+Mpminvcv2 d g 0 b Mpminvcv2 L=0.5u W=5u
+Mpmoin0 d g 0 b Mpmoin0 L=0.5u W=5u
+Mpmoin1 d g 0 b Mpmoin1 L=0.5u W=5u
+Mpmoin2 d g 0 b Mpmoin2 L=0.5u W=5u
+Mpndep0 d g 0 b Mpndep0 L=0.5u W=5u
+Mpndep1 d g 0 b Mpndep1 L=0.5u W=5u
+Mpndep2 d g 0 b Mpndep2 L=0.5u W=5u
+Mpnfactor0 d g 0 b Mpnfactor0 L=0.5u W=5u
+Mpnfactor1 d g 0 b Mpnfactor1 L=0.5u W=5u
+Mpnfactor2 d g 0 b Mpnfactor2 L=0.5u W=5u
+Mpngate0 d g 0 b Mpngate0 L=0.5u W=5u
+Mpngate1 d g 0 b Mpngate1 L=0.5u W=5u
+Mpngate2 d g 0 b Mpngate2 L=0.5u W=5u
+Mpnigbacc0 d g 0 b Mpnigbacc0 L=0.5u W=5u
+Mpnigbacc1 d g 0 b Mpnigbacc1 L=0.5u W=5u
+Mpnigbacc2 d g 0 b Mpnigbacc2 L=0.5u W=5u
+Mpnigbinv0 d g 0 b Mpnigbinv0 L=0.5u W=5u
+Mpnigbinv1 d g 0 b Mpnigbinv1 L=0.5u W=5u
+Mpnigbinv2 d g 0 b Mpnigbinv2 L=0.5u W=5u
+Mpnigc0 d g 0 b Mpnigc0 L=0.5u W=5u
+Mpnigc1 d g 0 b Mpnigc1 L=0.5u W=5u
+Mpnigc2 d g 0 b Mpnigc2 L=0.5u W=5u
+.model MB NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10)
+.model Mpkt10 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkt1=1.5e-14)
+.model Mpkt11 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkt1=7.5e-14)
+.model Mpkt12 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkt1=1.5e-13)
+.model Mpkt1l0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkt1l=5e-22)
+.model Mpkt1l1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkt1l=2.5e-21)
+.model Mpkt1l2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkt1l=5e-21)
+.model Mpkt20 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkt2=1.1e-15)
+.model Mpkt21 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkt2=5.5e-15)
+.model Mpkt22 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkt2=1.1e-14)
+.model Mpku00 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pku0=5e-21)
+.model Mpku01 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pku0=2.5e-20)
+.model Mpku02 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pku0=5e-20)
+.model Mpku0we0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pku0we=5e-16)
+.model Mpku0we1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pku0we=2.5e-15)
+.model Mpku0we2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pku0we=5e-15)
+.model Mpkvth00 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkvth0=5e-21)
+.model Mpkvth01 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkvth0=2.5e-20)
+.model Mpkvth02 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkvth0=5e-20)
+.model Mpkvth0we0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkvth0we=5e-16)
+.model Mpkvth0we1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkvth0we=2.5e-15)
+.model Mpkvth0we2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pkvth0we=5e-15)
+.model Mplambda0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 plambda=5e-14)
+.model Mplambda1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 plambda=2.5e-13)
+.model Mplambda2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 plambda=5e-13)
+.model Mplp0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 plp=5e-21)
+.model Mplp1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 plp=2.5e-20)
+.model Mplp2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 plp=5e-20)
+.model Mplpe00 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 plpe0=2.5e-20)
+.model Mplpe01 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 plpe0=1.25e-19)
+.model Mplpe02 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 plpe0=2.5e-19)
+.model Mplpeb0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 plpeb=5e-21)
+.model Mplpeb1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 plpeb=2.5e-20)
+.model Mplpeb2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 plpeb=5e-20)
+.model Mpminv0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pminv=5e-14)
+.model Mpminv1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pminv=2.5e-13)
+.model Mpminv2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pminv=5e-13)
+.model Mpminvcv0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pminvcv=5e-14)
+.model Mpminvcv1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pminvcv=2.5e-13)
+.model Mpminvcv2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pminvcv=5e-13)
+.model Mpmoin0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pmoin=7.5e-13)
+.model Mpmoin1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pmoin=3.75e-12)
+.model Mpmoin2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pmoin=7.5e-12)
+.model Mpndep0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pndep=-1e+05)
+.model Mpndep1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pndep=5e+04)
+.model Mpndep2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pndep=1e+05)
+.model Mpnfactor0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pnfactor=-6e-13)
+.model Mpnfactor1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pnfactor=3e-13)
+.model Mpnfactor2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pnfactor=6e-13)
+.model Mpngate0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pngate=5e+07)
+.model Mpngate1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pngate=2.5e+08)
+.model Mpngate2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pngate=5e+08)
+.model Mpnigbacc0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pnigbacc=5e-14)
+.model Mpnigbacc1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pnigbacc=2.5e-13)
+.model Mpnigbacc2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pnigbacc=5e-13)
+.model Mpnigbinv0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pnigbinv=1.5e-13)
+.model Mpnigbinv1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pnigbinv=7.5e-13)
+.model Mpnigbinv2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pnigbinv=1.5e-12)
+.model Mpnigc0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pnigc=5e-14)
+.model Mpnigc1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pnigc=2.5e-13)
+.model Mpnigc2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 pnigc=5e-13)
+.dc Vd 0 3 1 Vg 0 3 0.75
+.options numdgt=16 plotwinsize=0
+.end

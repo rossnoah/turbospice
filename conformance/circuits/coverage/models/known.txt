@@ -1,6 +1,6 @@
 # Known differences for the model-parameter coverage sweep (coverage/models).
 # Format: <file stem> <`* tspice:` header text>. gen.py copies these into the
-# netlists. Reasons start with a class: crash | error-vs-ok | wrong-result |
+# netlists (a key ending in `*` matches every stem with that prefix). Reasons start with a class: crash | error-vs-ok | wrong-result |
 # unsupported | small-diff. The failing instance names point at the parameter.
 #
 # BJT (Gummel-Poon)
@@ -136,3 +136,12 @@ mextram_ac tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not impl
 mextram_dc1 tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
 mextram_dc2 tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
 mextram_temp tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
+b3soi_dcauto* tier=known-diff reason="unsupported: B3SOI (level 9) not implemented"
+bsim1_dcauto* tier=known-diff reason="unsupported: BSIM1 (level 4) not implemented"
+bsim2_dcauto* tier=known-diff reason="unsupported: BSIM2 (level 5) not implemented"
+ekv_dcauto* tier=known-diff reason="unsupported: EKV (level 12) not implemented"
+hisimhv_dcauto* tier=known-diff reason="unsupported: HiSIM-HV (level 73) not implemented"
+mextram_dcauto* tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
+cpl_tran_dimension tier=known-diff reason="unsupported: CPL coupled line (P element) not implemented"
+cap_ac7 tier=known-diff reason="unsupported: capacitor instance tc= (temperature coefficient) ignored; only the 27 C run matches"
+res_temp7 tier=known-diff reason="error-vs-ok: resistor instance mfg=/pn= string values rejected (LTspice accepts and ignores)"

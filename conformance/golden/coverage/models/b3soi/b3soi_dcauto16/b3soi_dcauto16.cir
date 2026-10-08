@@ -1,0 +1,46 @@
+* MOSFET B3SOI (level 9), dcauto bench: xpart xrcrg1 xrcrg2 xrec xt xtun
+* tspice: tier=known-diff reason="unsupported: B3SOI (level 9) not implemented"
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=0.5u W=5u
+Mxpart0 d g 0 b Mxpart0 L=0.5u W=5u
+Mxpart1 d g 0 b Mxpart1 L=0.5u W=5u
+Mxpart2 d g 0 b Mxpart2 L=0.5u W=5u
+Mxrcrg10 d g 0 b Mxrcrg10 L=0.5u W=5u
+Mxrcrg11 d g 0 b Mxrcrg11 L=0.5u W=5u
+Mxrcrg12 d g 0 b Mxrcrg12 L=0.5u W=5u
+Mxrcrg20 d g 0 b Mxrcrg20 L=0.5u W=5u
+Mxrcrg21 d g 0 b Mxrcrg21 L=0.5u W=5u
+Mxrcrg22 d g 0 b Mxrcrg22 L=0.5u W=5u
+Mxrec0 d g 0 b Mxrec0 L=0.5u W=5u
+Mxrec1 d g 0 b Mxrec1 L=0.5u W=5u
+Mxrec2 d g 0 b Mxrec2 L=0.5u W=5u
+Mxt0 d g 0 b Mxt0 L=0.5u W=5u
+Mxt1 d g 0 b Mxt1 L=0.5u W=5u
+Mxt2 d g 0 b Mxt2 L=0.5u W=5u
+Mxtun0 d g 0 b Mxtun0 L=0.5u W=5u
+Mxtun1 d g 0 b Mxtun1 L=0.5u W=5u
+Mxtun2 d g 0 b Mxtun2 L=0.5u W=5u
+.model MB NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7)
+.model Mxpart0 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xpart=0)
+.model Mxpart1 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xpart=1e-9)
+.model Mxpart2 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xpart=1e-7)
+.model Mxrcrg10 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xrcrg1=6)
+.model Mxrcrg11 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xrcrg1=12)
+.model Mxrcrg12 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xrcrg1=24)
+.model Mxrcrg20 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xrcrg2=0.5)
+.model Mxrcrg21 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xrcrg2=1)
+.model Mxrcrg22 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xrcrg2=2)
+.model Mxrec0 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xrec=0.5)
+.model Mxrec1 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xrec=1)
+.model Mxrec2 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xrec=2)
+.model Mxt0 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xt=7.75e-08)
+.model Mxt1 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xt=1.55e-07)
+.model Mxt2 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xt=3.1e-07)
+.model Mxtun0 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xtun=0)
+.model Mxtun1 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xtun=1e-9)
+.model Mxtun2 NMOS(level=9 vth0=0.5 tox=5n tsi=1e-7 tbox=3e-7 xtun=1e-7)
+.dc Vd 0 3 1 Vg 0 3 1
+.options numdgt=16 plotwinsize=0
+.end

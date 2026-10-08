@@ -1,0 +1,69 @@
+* MOSFET EKV (level 12), dcauto bench: tnom tr1 tr2 tt ucex vds weta wmax wmin xti
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=0.5u W=5u
+Mtnom0 d g 0 b Mtnom0 L=0.5u W=5u
+Mtnom1 d g 0 b Mtnom1 L=0.5u W=5u
+Mtnom2 d g 0 b Mtnom2 L=0.5u W=5u
+Mtr10 d g 0 b Mtr10 L=0.5u W=5u
+Mtr11 d g 0 b Mtr11 L=0.5u W=5u
+Mtr12 d g 0 b Mtr12 L=0.5u W=5u
+Mtr20 d g 0 b Mtr20 L=0.5u W=5u
+Mtr21 d g 0 b Mtr21 L=0.5u W=5u
+Mtr22 d g 0 b Mtr22 L=0.5u W=5u
+Mtt0 d g 0 b Mtt0 L=0.5u W=5u
+Mtt1 d g 0 b Mtt1 L=0.5u W=5u
+Mtt2 d g 0 b Mtt2 L=0.5u W=5u
+Mucex0 d g 0 b Mucex0 L=0.5u W=5u
+Mucex1 d g 0 b Mucex1 L=0.5u W=5u
+Mucex2 d g 0 b Mucex2 L=0.5u W=5u
+Mvds0 d g 0 b Mvds0 L=0.5u W=5u
+Mvds1 d g 0 b Mvds1 L=0.5u W=5u
+Mvds2 d g 0 b Mvds2 L=0.5u W=5u
+Mweta0 d g 0 b Mweta0 L=0.5u W=5u
+Mweta1 d g 0 b Mweta1 L=0.5u W=5u
+Mweta2 d g 0 b Mweta2 L=0.5u W=5u
+Mwmax0 d g 0 b Mwmax0 L=0.5u W=5u
+Mwmax1 d g 0 b Mwmax1 L=0.5u W=5u
+Mwmax2 d g 0 b Mwmax2 L=0.5u W=5u
+Mwmin0 d g 0 b Mwmin0 L=0.5u W=5u
+Mwmin1 d g 0 b Mwmin1 L=0.5u W=5u
+Mwmin2 d g 0 b Mwmin2 L=0.5u W=5u
+Mxti0 d g 0 b Mxti0 L=0.5u W=5u
+Mxti1 d g 0 b Mxti1 L=0.5u W=5u
+Mxti2 d g 0 b Mxti2 L=0.5u W=5u
+.model MB NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4)
+.model Mtnom0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tnom=25)
+.model Mtnom1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tnom=27)
+.model Mtnom2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tnom=30)
+.model Mtr10 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tr1=0)
+.model Mtr11 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tr1=1e-9)
+.model Mtr12 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tr1=1e-7)
+.model Mtr20 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tr2=0)
+.model Mtr21 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tr2=1e-9)
+.model Mtr22 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tr2=1e-7)
+.model Mtt0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tt=0)
+.model Mtt1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tt=1e-9)
+.model Mtt2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tt=1e-7)
+.model Mucex0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ucex=0.4)
+.model Mucex1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ucex=0.8)
+.model Mucex2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ucex=1.6)
+.model Mvds0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 vds=0)
+.model Mvds1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 vds=1e-9)
+.model Mvds2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 vds=1e-7)
+.model Mweta0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 weta=0.125)
+.model Mweta1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 weta=0.25)
+.model Mweta2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 weta=0.5)
+.model Mwmax0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 wmax=0)
+.model Mwmax1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 wmax=1e-9)
+.model Mwmax2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 wmax=1e-7)
+.model Mwmin0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 wmin=0)
+.model Mwmin1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 wmin=1e-9)
+.model Mwmin2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 wmin=1e-7)
+.model Mxti0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 xti=1.5)
+.model Mxti1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 xti=3)
+.model Mxti2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 xti=6)
+.dc Vd 0 3 1 Vg 0 3 1
+.options numdgt=16 plotwinsize=0
+.end

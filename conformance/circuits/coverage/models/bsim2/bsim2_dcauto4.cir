@@ -1,0 +1,40 @@
+* MOSFET level 5 (BSIM2), dcauto bench: wvglow wvof0 wvofb wvofd xpart
+* tspice: tier=known-diff reason="unsupported: BSIM2 (level 5) not implemented"
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=0.5u W=5u
+Mwvglow0 d g 0 b Mwvglow0 L=0.5u W=5u
+Mwvglow1 d g 0 b Mwvglow1 L=0.5u W=5u
+Mwvglow2 d g 0 b Mwvglow2 L=0.5u W=5u
+Mwvof00 d g 0 b Mwvof00 L=0.5u W=5u
+Mwvof01 d g 0 b Mwvof01 L=0.5u W=5u
+Mwvof02 d g 0 b Mwvof02 L=0.5u W=5u
+Mwvofb0 d g 0 b Mwvofb0 L=0.5u W=5u
+Mwvofb1 d g 0 b Mwvofb1 L=0.5u W=5u
+Mwvofb2 d g 0 b Mwvofb2 L=0.5u W=5u
+Mwvofd0 d g 0 b Mwvofd0 L=0.5u W=5u
+Mwvofd1 d g 0 b Mwvofd1 L=0.5u W=5u
+Mwvofd2 d g 0 b Mwvofd2 L=0.5u W=5u
+Mxpart0 d g 0 b Mxpart0 L=0.5u W=5u
+Mxpart1 d g 0 b Mxpart1 L=0.5u W=5u
+Mxpart2 d g 0 b Mxpart2 L=0.5u W=5u
+.model MB NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mwvglow0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvglow=-1.5e-07)
+.model Mwvglow1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvglow=7.5e-08)
+.model Mwvglow2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvglow=1.5e-07)
+.model Mwvof00 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvof0=-1.8e-06)
+.model Mwvof01 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvof0=9e-07)
+.model Mwvof02 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvof0=1.8e-06)
+.model Mwvofb0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvofb=0)
+.model Mwvofb1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvofb=1e-9)
+.model Mwvofb2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvofb=1e-7)
+.model Mwvofd0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvofd=0)
+.model Mwvofd1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvofd=1e-9)
+.model Mwvofd2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvofd=1e-7)
+.model Mxpart0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 xpart=0)
+.model Mxpart1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 xpart=1e-9)
+.model Mxpart2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 xpart=1e-7)
+.dc Vd 0 3 1 Vg 0 3 1
+.options numdgt=16 plotwinsize=0
+.end

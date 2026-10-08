@@ -1,0 +1,249 @@
+* MOSFET HiSIM-HV (level 73), dcauto bench: rth0 rth0nf rth0r rth0w rth0wp rthtemp1 rthtemp2 saref sbref sc1 sc2 sc3 sc4 scp1 scp2 scp21 scp22 scp3 scsti1 scsti2 show slg slgl slglp sub1 sub1l sub1lp sub2 sub2l subld1 subld2 svbs svbsl svbslp svds svgs svgsl svgslp svgsw svgswp
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=2u W=5u
+Mrth00 d g 0 b Mrth00 L=2u W=5u
+Mrth01 d g 0 b Mrth01 L=2u W=5u
+Mrth02 d g 0 b Mrth02 L=2u W=5u
+Mrth0nf0 d g 0 b Mrth0nf0 L=2u W=5u
+Mrth0nf1 d g 0 b Mrth0nf1 L=2u W=5u
+Mrth0nf2 d g 0 b Mrth0nf2 L=2u W=5u
+Mrth0r0 d g 0 b Mrth0r0 L=2u W=5u
+Mrth0r1 d g 0 b Mrth0r1 L=2u W=5u
+Mrth0r2 d g 0 b Mrth0r2 L=2u W=5u
+Mrth0w0 d g 0 b Mrth0w0 L=2u W=5u
+Mrth0w1 d g 0 b Mrth0w1 L=2u W=5u
+Mrth0w2 d g 0 b Mrth0w2 L=2u W=5u
+Mrth0wp0 d g 0 b Mrth0wp0 L=2u W=5u
+Mrth0wp1 d g 0 b Mrth0wp1 L=2u W=5u
+Mrth0wp2 d g 0 b Mrth0wp2 L=2u W=5u
+Mrthtemp10 d g 0 b Mrthtemp10 L=2u W=5u
+Mrthtemp11 d g 0 b Mrthtemp11 L=2u W=5u
+Mrthtemp12 d g 0 b Mrthtemp12 L=2u W=5u
+Mrthtemp20 d g 0 b Mrthtemp20 L=2u W=5u
+Mrthtemp21 d g 0 b Mrthtemp21 L=2u W=5u
+Mrthtemp22 d g 0 b Mrthtemp22 L=2u W=5u
+Msaref0 d g 0 b Msaref0 L=2u W=5u
+Msaref1 d g 0 b Msaref1 L=2u W=5u
+Msaref2 d g 0 b Msaref2 L=2u W=5u
+Msbref0 d g 0 b Msbref0 L=2u W=5u
+Msbref1 d g 0 b Msbref1 L=2u W=5u
+Msbref2 d g 0 b Msbref2 L=2u W=5u
+Msc10 d g 0 b Msc10 L=2u W=5u
+Msc11 d g 0 b Msc11 L=2u W=5u
+Msc12 d g 0 b Msc12 L=2u W=5u
+Msc20 d g 0 b Msc20 L=2u W=5u
+Msc21 d g 0 b Msc21 L=2u W=5u
+Msc22 d g 0 b Msc22 L=2u W=5u
+Msc30 d g 0 b Msc30 L=2u W=5u
+Msc31 d g 0 b Msc31 L=2u W=5u
+Msc32 d g 0 b Msc32 L=2u W=5u
+Msc40 d g 0 b Msc40 L=2u W=5u
+Msc41 d g 0 b Msc41 L=2u W=5u
+Msc42 d g 0 b Msc42 L=2u W=5u
+Mscp10 d g 0 b Mscp10 L=2u W=5u
+Mscp11 d g 0 b Mscp11 L=2u W=5u
+Mscp12 d g 0 b Mscp12 L=2u W=5u
+Mscp20 d g 0 b Mscp20 L=2u W=5u
+Mscp21 d g 0 b Mscp21 L=2u W=5u
+Mscp22 d g 0 b Mscp22 L=2u W=5u
+Mscp210 d g 0 b Mscp210 L=2u W=5u
+Mscp211 d g 0 b Mscp211 L=2u W=5u
+Mscp212 d g 0 b Mscp212 L=2u W=5u
+Mscp220 d g 0 b Mscp220 L=2u W=5u
+Mscp221 d g 0 b Mscp221 L=2u W=5u
+Mscp222 d g 0 b Mscp222 L=2u W=5u
+Mscp30 d g 0 b Mscp30 L=2u W=5u
+Mscp31 d g 0 b Mscp31 L=2u W=5u
+Mscp32 d g 0 b Mscp32 L=2u W=5u
+Mscsti10 d g 0 b Mscsti10 L=2u W=5u
+Mscsti11 d g 0 b Mscsti11 L=2u W=5u
+Mscsti12 d g 0 b Mscsti12 L=2u W=5u
+Mscsti20 d g 0 b Mscsti20 L=2u W=5u
+Mscsti21 d g 0 b Mscsti21 L=2u W=5u
+Mscsti22 d g 0 b Mscsti22 L=2u W=5u
+Mshow0 d g 0 b Mshow0 L=2u W=5u
+Mshow1 d g 0 b Mshow1 L=2u W=5u
+Mshow2 d g 0 b Mshow2 L=2u W=5u
+Mslg0 d g 0 b Mslg0 L=2u W=5u
+Mslg1 d g 0 b Mslg1 L=2u W=5u
+Mslg2 d g 0 b Mslg2 L=2u W=5u
+Mslgl0 d g 0 b Mslgl0 L=2u W=5u
+Mslgl1 d g 0 b Mslgl1 L=2u W=5u
+Mslgl2 d g 0 b Mslgl2 L=2u W=5u
+Mslglp0 d g 0 b Mslglp0 L=2u W=5u
+Mslglp1 d g 0 b Mslglp1 L=2u W=5u
+Mslglp2 d g 0 b Mslglp2 L=2u W=5u
+Msub10 d g 0 b Msub10 L=2u W=5u
+Msub11 d g 0 b Msub11 L=2u W=5u
+Msub12 d g 0 b Msub12 L=2u W=5u
+Msub1l0 d g 0 b Msub1l0 L=2u W=5u
+Msub1l1 d g 0 b Msub1l1 L=2u W=5u
+Msub1l2 d g 0 b Msub1l2 L=2u W=5u
+Msub1lp0 d g 0 b Msub1lp0 L=2u W=5u
+Msub1lp1 d g 0 b Msub1lp1 L=2u W=5u
+Msub1lp2 d g 0 b Msub1lp2 L=2u W=5u
+Msub20 d g 0 b Msub20 L=2u W=5u
+Msub21 d g 0 b Msub21 L=2u W=5u
+Msub22 d g 0 b Msub22 L=2u W=5u
+Msub2l0 d g 0 b Msub2l0 L=2u W=5u
+Msub2l1 d g 0 b Msub2l1 L=2u W=5u
+Msub2l2 d g 0 b Msub2l2 L=2u W=5u
+Msubld10 d g 0 b Msubld10 L=2u W=5u
+Msubld11 d g 0 b Msubld11 L=2u W=5u
+Msubld12 d g 0 b Msubld12 L=2u W=5u
+Msubld20 d g 0 b Msubld20 L=2u W=5u
+Msubld21 d g 0 b Msubld21 L=2u W=5u
+Msubld22 d g 0 b Msubld22 L=2u W=5u
+Msvbs0 d g 0 b Msvbs0 L=2u W=5u
+Msvbs1 d g 0 b Msvbs1 L=2u W=5u
+Msvbs2 d g 0 b Msvbs2 L=2u W=5u
+Msvbsl0 d g 0 b Msvbsl0 L=2u W=5u
+Msvbsl1 d g 0 b Msvbsl1 L=2u W=5u
+Msvbsl2 d g 0 b Msvbsl2 L=2u W=5u
+Msvbslp0 d g 0 b Msvbslp0 L=2u W=5u
+Msvbslp1 d g 0 b Msvbslp1 L=2u W=5u
+Msvbslp2 d g 0 b Msvbslp2 L=2u W=5u
+Msvds0 d g 0 b Msvds0 L=2u W=5u
+Msvds1 d g 0 b Msvds1 L=2u W=5u
+Msvds2 d g 0 b Msvds2 L=2u W=5u
+Msvgs0 d g 0 b Msvgs0 L=2u W=5u
+Msvgs1 d g 0 b Msvgs1 L=2u W=5u
+Msvgs2 d g 0 b Msvgs2 L=2u W=5u
+Msvgsl0 d g 0 b Msvgsl0 L=2u W=5u
+Msvgsl1 d g 0 b Msvgsl1 L=2u W=5u
+Msvgsl2 d g 0 b Msvgsl2 L=2u W=5u
+Msvgslp0 d g 0 b Msvgslp0 L=2u W=5u
+Msvgslp1 d g 0 b Msvgslp1 L=2u W=5u
+Msvgslp2 d g 0 b Msvgslp2 L=2u W=5u
+Msvgsw0 d g 0 b Msvgsw0 L=2u W=5u
+Msvgsw1 d g 0 b Msvgsw1 L=2u W=5u
+Msvgsw2 d g 0 b Msvgsw2 L=2u W=5u
+Msvgswp0 d g 0 b Msvgswp0 L=2u W=5u
+Msvgswp1 d g 0 b Msvgswp1 L=2u W=5u
+Msvgswp2 d g 0 b Msvgswp2 L=2u W=5u
+.model MB NMOS(level=73 tox=7n)
+.model Mrth00 NMOS(level=73 tox=7n rth0=0.05)
+.model Mrth01 NMOS(level=73 tox=7n rth0=0.1)
+.model Mrth02 NMOS(level=73 tox=7n rth0=0.2)
+.model Mrth0nf0 NMOS(level=73 tox=7n rth0nf=0)
+.model Mrth0nf1 NMOS(level=73 tox=7n rth0nf=1e-9)
+.model Mrth0nf2 NMOS(level=73 tox=7n rth0nf=1e-7)
+.model Mrth0r0 NMOS(level=73 tox=7n rth0r=0)
+.model Mrth0r1 NMOS(level=73 tox=7n rth0r=1e-9)
+.model Mrth0r2 NMOS(level=73 tox=7n rth0r=1e-7)
+.model Mrth0w0 NMOS(level=73 tox=7n rth0w=0)
+.model Mrth0w1 NMOS(level=73 tox=7n rth0w=1e-9)
+.model Mrth0w2 NMOS(level=73 tox=7n rth0w=1e-7)
+.model Mrth0wp0 NMOS(level=73 tox=7n rth0wp=0.5)
+.model Mrth0wp1 NMOS(level=73 tox=7n rth0wp=1)
+.model Mrth0wp2 NMOS(level=73 tox=7n rth0wp=2)
+.model Mrthtemp10 NMOS(level=73 tox=7n rthtemp1=0)
+.model Mrthtemp11 NMOS(level=73 tox=7n rthtemp1=1e-9)
+.model Mrthtemp12 NMOS(level=73 tox=7n rthtemp1=1e-7)
+.model Mrthtemp20 NMOS(level=73 tox=7n rthtemp2=0)
+.model Mrthtemp21 NMOS(level=73 tox=7n rthtemp2=1e-9)
+.model Mrthtemp22 NMOS(level=73 tox=7n rthtemp2=1e-7)
+.model Msaref0 NMOS(level=73 tox=7n saref=5e-07)
+.model Msaref1 NMOS(level=73 tox=7n saref=1e-06)
+.model Msaref2 NMOS(level=73 tox=7n saref=2e-06)
+.model Msbref0 NMOS(level=73 tox=7n sbref=5e-07)
+.model Msbref1 NMOS(level=73 tox=7n sbref=1e-06)
+.model Msbref2 NMOS(level=73 tox=7n sbref=2e-06)
+.model Msc10 NMOS(level=73 tox=7n sc1=0.5)
+.model Msc11 NMOS(level=73 tox=7n sc1=1)
+.model Msc12 NMOS(level=73 tox=7n sc1=2)
+.model Msc20 NMOS(level=73 tox=7n sc2=0.5)
+.model Msc21 NMOS(level=73 tox=7n sc2=1)
+.model Msc22 NMOS(level=73 tox=7n sc2=2)
+.model Msc30 NMOS(level=73 tox=7n sc3=0)
+.model Msc31 NMOS(level=73 tox=7n sc3=1e-9)
+.model Msc32 NMOS(level=73 tox=7n sc3=1e-7)
+.model Msc40 NMOS(level=73 tox=7n sc4=0)
+.model Msc41 NMOS(level=73 tox=7n sc4=1e-9)
+.model Msc42 NMOS(level=73 tox=7n sc4=1e-7)
+.model Mscp10 NMOS(level=73 tox=7n scp1=0.5)
+.model Mscp11 NMOS(level=73 tox=7n scp1=1)
+.model Mscp12 NMOS(level=73 tox=7n scp1=2)
+.model Mscp20 NMOS(level=73 tox=7n scp2=0.05)
+.model Mscp21 NMOS(level=73 tox=7n scp2=0.1)
+.model Mscp22 NMOS(level=73 tox=7n scp2=0.2)
+.model Mscp210 NMOS(level=73 tox=7n scp21=0)
+.model Mscp211 NMOS(level=73 tox=7n scp21=1e-9)
+.model Mscp212 NMOS(level=73 tox=7n scp21=1e-7)
+.model Mscp220 NMOS(level=73 tox=7n scp22=0)
+.model Mscp221 NMOS(level=73 tox=7n scp22=1e-9)
+.model Mscp222 NMOS(level=73 tox=7n scp22=1e-7)
+.model Mscp30 NMOS(level=73 tox=7n scp3=0)
+.model Mscp31 NMOS(level=73 tox=7n scp3=1e-9)
+.model Mscp32 NMOS(level=73 tox=7n scp3=1e-7)
+.model Mscsti10 NMOS(level=73 tox=7n scsti1=0)
+.model Mscsti11 NMOS(level=73 tox=7n scsti1=1e-9)
+.model Mscsti12 NMOS(level=73 tox=7n scsti1=1e-7)
+.model Mscsti20 NMOS(level=73 tox=7n scsti2=0)
+.model Mscsti21 NMOS(level=73 tox=7n scsti2=1e-9)
+.model Mscsti22 NMOS(level=73 tox=7n scsti2=1e-7)
+.model Mshow0 NMOS(level=73 tox=7n show=0)
+.model Mshow1 NMOS(level=73 tox=7n show=1e-9)
+.model Mshow2 NMOS(level=73 tox=7n show=1e-7)
+.model Mslg0 NMOS(level=73 tox=7n slg=1.5e-08)
+.model Mslg1 NMOS(level=73 tox=7n slg=3e-08)
+.model Mslg2 NMOS(level=73 tox=7n slg=6e-08)
+.model Mslgl0 NMOS(level=73 tox=7n slgl=0)
+.model Mslgl1 NMOS(level=73 tox=7n slgl=1e-9)
+.model Mslgl2 NMOS(level=73 tox=7n slgl=1e-7)
+.model Mslglp0 NMOS(level=73 tox=7n slglp=0.5)
+.model Mslglp1 NMOS(level=73 tox=7n slglp=1)
+.model Mslglp2 NMOS(level=73 tox=7n slglp=2)
+.model Msub10 NMOS(level=73 tox=7n sub1=0.025)
+.model Msub11 NMOS(level=73 tox=7n sub1=0.05)
+.model Msub12 NMOS(level=73 tox=7n sub1=0.1)
+.model Msub1l0 NMOS(level=73 tox=7n sub1l=0.00125)
+.model Msub1l1 NMOS(level=73 tox=7n sub1l=0.0025)
+.model Msub1l2 NMOS(level=73 tox=7n sub1l=0.005)
+.model Msub1lp0 NMOS(level=73 tox=7n sub1lp=0.5)
+.model Msub1lp1 NMOS(level=73 tox=7n sub1lp=1)
+.model Msub1lp2 NMOS(level=73 tox=7n sub1lp=2)
+.model Msub20 NMOS(level=73 tox=7n sub2=50)
+.model Msub21 NMOS(level=73 tox=7n sub2=100)
+.model Msub22 NMOS(level=73 tox=7n sub2=200)
+.model Msub2l0 NMOS(level=73 tox=7n sub2l=1e-06)
+.model Msub2l1 NMOS(level=73 tox=7n sub2l=2e-06)
+.model Msub2l2 NMOS(level=73 tox=7n sub2l=4e-06)
+.model Msubld10 NMOS(level=73 tox=7n subld1=0)
+.model Msubld11 NMOS(level=73 tox=7n subld1=1e-9)
+.model Msubld12 NMOS(level=73 tox=7n subld1=1e-7)
+.model Msubld20 NMOS(level=73 tox=7n subld2=0)
+.model Msubld21 NMOS(level=73 tox=7n subld2=1e-9)
+.model Msubld22 NMOS(level=73 tox=7n subld2=1e-7)
+.model Msvbs0 NMOS(level=73 tox=7n svbs=0.25)
+.model Msvbs1 NMOS(level=73 tox=7n svbs=0.5)
+.model Msvbs2 NMOS(level=73 tox=7n svbs=1)
+.model Msvbsl0 NMOS(level=73 tox=7n svbsl=0)
+.model Msvbsl1 NMOS(level=73 tox=7n svbsl=1e-9)
+.model Msvbsl2 NMOS(level=73 tox=7n svbsl=1e-7)
+.model Msvbslp0 NMOS(level=73 tox=7n svbslp=0.5)
+.model Msvbslp1 NMOS(level=73 tox=7n svbslp=1)
+.model Msvbslp2 NMOS(level=73 tox=7n svbslp=2)
+.model Msvds0 NMOS(level=73 tox=7n svds=0.4)
+.model Msvds1 NMOS(level=73 tox=7n svds=0.8)
+.model Msvds2 NMOS(level=73 tox=7n svds=1.6)
+.model Msvgs0 NMOS(level=73 tox=7n svgs=0.4)
+.model Msvgs1 NMOS(level=73 tox=7n svgs=0.8)
+.model Msvgs2 NMOS(level=73 tox=7n svgs=1.6)
+.model Msvgsl0 NMOS(level=73 tox=7n svgsl=0)
+.model Msvgsl1 NMOS(level=73 tox=7n svgsl=1e-9)
+.model Msvgsl2 NMOS(level=73 tox=7n svgsl=1e-7)
+.model Msvgslp0 NMOS(level=73 tox=7n svgslp=0.5)
+.model Msvgslp1 NMOS(level=73 tox=7n svgslp=1)
+.model Msvgslp2 NMOS(level=73 tox=7n svgslp=2)
+.model Msvgsw0 NMOS(level=73 tox=7n svgsw=0)
+.model Msvgsw1 NMOS(level=73 tox=7n svgsw=1e-9)
+.model Msvgsw2 NMOS(level=73 tox=7n svgsw=1e-7)
+.model Msvgswp0 NMOS(level=73 tox=7n svgswp=0.5)
+.model Msvgswp1 NMOS(level=73 tox=7n svgswp=1)
+.model Msvgswp2 NMOS(level=73 tox=7n svgswp=2)
+.dc Vd 0 3 1 Vg 0 3 1
+.options numdgt=16 plotwinsize=0
+.end

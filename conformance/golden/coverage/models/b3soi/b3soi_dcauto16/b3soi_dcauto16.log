@@ -1,0 +1,57 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_19986_28945/b3soi_dcauto16.cir
+Start Time: Thu Oct  8 09:56:12 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Mbase: Warning: Pd = 0 is less than W.
+Mbase: Warning: Ps = 0 is less than W.
+Mxpart0: Warning: Pd = 0 is less than W.
+Mxpart0: Warning: Ps = 0 is less than W.
+Mxpart1: Warning: Pd = 0 is less than W.
+Mxpart1: Warning: Ps = 0 is less than W.
+Mxpart2: Warning: Pd = 0 is less than W.
+Mxpart2: Warning: Ps = 0 is less than W.
+Mxrcrg10: Warning: Pd = 0 is less than W.
+Mxrcrg10: Warning: Ps = 0 is less than W.
+Mxrcrg11: Warning: Pd = 0 is less than W.
+Mxrcrg11: Warning: Ps = 0 is less than W.
+Mxrcrg12: Warning: Pd = 0 is less than W.
+Mxrcrg12: Warning: Ps = 0 is less than W.
+Mxrcrg20: Warning: Pd = 0 is less than W.
+Mxrcrg20: Warning: Ps = 0 is less than W.
+Mxrcrg21: Warning: Pd = 0 is less than W.
+Mxrcrg21: Warning: Ps = 0 is less than W.
+Mxrcrg22: Warning: Pd = 0 is less than W.
+Mxrcrg22: Warning: Ps = 0 is less than W.
+Mxrec0: Warning: Pd = 0 is less than W.
+Mxrec0: Warning: Ps = 0 is less than W.
+Mxrec1: Warning: Pd = 0 is less than W.
+Mxrec1: Warning: Ps = 0 is less than W.
+Mxrec2: Warning: Pd = 0 is less than W.
+Mxrec2: Warning: Ps = 0 is less than W.
+Mxt0: Warning: Pd = 0 is less than W.
+Mxt0: Warning: Ps = 0 is less than W.
+Mxt1: Warning: Pd = 0 is less than W.
+Mxt1: Warning: Ps = 0 is less than W.
+Mxt2: Warning: Pd = 0 is less than W.
+Mxt2: Warning: Ps = 0 is less than W.
+Mxtun0: Warning: Pd = 0 is less than W.
+Mxtun0: Warning: Ps = 0 is less than W.
+Mxtun1: Warning: Pd = 0 is less than W.
+Mxtun1: Warning: Ps = 0 is less than W.
+Mxtun2: Warning: Pd = 0 is less than W.
+Mxtun2: Warning: Ps = 0 is less than W.
+.step Vg=0 
+.step Vg=1 
+.step Vg=2 
+.step Vg=3 
+Total elapsed time: 0.133 seconds.
+Total iterations: 68
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_19986_28945/b3soi_dcauto16.cir
+
