@@ -166,14 +166,14 @@ function ExportImageBody({ doc, close, initial }: { doc: WaveformController; clo
   const [width, setWidth] = useState(String(start.width));
   const [height, setHeight] = useState(String(start.height));
   const [sizeTouched, setSizeTouched] = useState(false);
-  const usePreset = (p: { width: number; height: number }) => {
+  const applyPreset = (p: { width: number; height: number }) => {
     setWidth(String(p.width));
     setHeight(String(p.height));
   };
   // Publication style starts at one journal column unless a size was already chosen (G-11).
   const choosePalette = (p: ImageTheme) => {
     setPalette(p);
-    if (!sizeTouched) usePreset(presets[p === "publication" || (p === "screen" && wavePrefs.get().plotTheme === "publication") ? 0 : 2]);
+    if (!sizeTouched) applyPreset(presets[p === "publication" || (p === "screen" && wavePrefs.get().plotTheme === "publication") ? 0 : 2]);
   };
   const [dpi, setDpi] = useState("300");
   const [cursorChoice, setCursors] = useState<boolean | null>(null);
@@ -252,7 +252,7 @@ function ExportImageBody({ doc, close, initial }: { doc: WaveformController; clo
               className={`ts-btn small${w === p.width && h === p.height ? " primary" : ""}`}
               onClick={() => {
                 setSizeTouched(true);
-                usePreset(p);
+                applyPreset(p);
               }}
             >
               {p.label}
