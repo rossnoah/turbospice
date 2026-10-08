@@ -250,7 +250,15 @@ export function appCommands(): CommandDef[] {
       context: "global",
       keywords: "ltspice menu toolbar ribbon compact",
       checked: () => settings.get().uiMode === "classic",
-      run: () => updateSettings({ uiMode: settings.get().uiMode === "classic" ? "ribbon" : "classic" }),
+      run: () => {
+        const toClassic = settings.get().uiMode !== "classic";
+        updateSettings({ uiMode: toClassic ? "classic" : "ribbon" });
+        if (toClassic) {
+          notify("Switched to the classic toolbar. Use “Show Ribbon” at the right of the toolbar to switch back.", "info", 10000, [
+            { label: "Undo", run: () => updateSettings({ uiMode: "ribbon" }) },
+          ]);
+        }
+      },
     },
     {
       id: "view.componentsPanel",
