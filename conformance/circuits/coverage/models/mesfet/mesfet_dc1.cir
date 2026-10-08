@@ -1,5 +1,4 @@
 * MESFET NMF (Statz), dc bench: vto vt0 beta b alpha lambda rd rs
-* tspice: tier=known-diff reason="small-diff: rd=0: reported source current Is at Vds<0 differs (LTspice 0, ours 16 mA)"
 Vd d 0 0
 Vg g 0 0
 Zbase d g 0 MB

@@ -379,9 +379,14 @@ impl DeviceGroup for MesfetGroup {
     fn eval_outputs(&self, _x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             let i = &d.k.itot;
-            out.push(d.ext(i, TD));
-            out.push(d.ext(i, TG));
-            out.push(d.ext(i, TS));
+            let (id, ig) = (d.ext(i, TD), d.ext(i, TG));
+            out.push(id);
+            out.push(ig);
+            // Is = -(Id + Ig), not the source-terminal current: they differ
+            // only by round-off, which matters when the gate diode carries
+            // 1e15 A (oracle, coverage mesfet_dc1: rd=0, Vgd = 1.75 V,
+            // LTspice reports Is = -0)
+            out.push(-(id + ig));
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], w: f64, out: &mut Vec<Complex64>) {
