@@ -710,6 +710,7 @@ async function showResults(src: DocController, rawPath: string, opRawPath: strin
   waveOf.set(src.id, wave.id);
   sourceOf.set(wave.id, src.id);
   // LTspice shows the plot above the schematic.
+  if (src instanceof SchematicController) src.fitToNextTile();
   workspace.openSplit(wave, src.id, "column", true);
   workspace.activate(src.id);
   connectProbes(src, wave);
@@ -728,6 +729,7 @@ function showLive(src: DocController, ds: WaveDataset): void {
   void wave.applyDefaultPlotSettings();
   waveOf.set(src.id, wave.id);
   sourceOf.set(wave.id, src.id);
+  if (src instanceof SchematicController) src.fitToNextTile();
   workspace.openSplit(wave, src.id, "column", true);
   workspace.activate(src.id);
   connectProbes(src, wave);

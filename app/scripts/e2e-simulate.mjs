@@ -411,6 +411,36 @@ await flow("hier-probe", async () => {
   check("…and the re-run has the subcircuit signals", vars.some((v) => v.startsWith("i(") && v.includes("x1:r1")), vars.join(" "));
 });
 
+await flow("tile-fit", async () => {
+  await open(join(work, "compare_rc.asc"));
+  await focusCanvas();
+  // Zoom far in first: the run must still frame the drawing in its new tile.
+  await page.evaluate(() => window.__tspice.workspace.allDocs().find((d) => d.kind === "schematic").zoomBy(3));
+  await page.keyboard.press("Alt+R");
+  await page.waitForSelector(".ts-tab:has-text('compare_rc.raw')", { timeout: 60000 });
+  await page.waitForTimeout(800);
+  const fit = await page.evaluate(() => {
+    const d = window.__tspice.workspace.allDocs().find((x) => x.kind === "schematic");
+    const b = d.scene().bounds;
+    const s = d.zoomScale();
+    const tl = { x: b.x0 * s + d.view.ox, y: b.y0 * s + d.view.oy };
+    const br = { x: b.x1 * s + d.view.ox, y: b.y1 * s + d.view.oy };
+    return { s, vp: d.viewportSize(), tl, br };
+  });
+  const inside = fit.tl.x >= 0 && fit.tl.y >= 0 && fit.br.x <= fit.vp.w && fit.br.y <= fit.vp.h;
+  const fills = (fit.br.y - fit.tl.y) / fit.vp.h > 0.7 || (fit.br.x - fit.tl.x) / fit.vp.w > 0.7;
+  check("after the run tiles the window, the schematic is fitted to its tile", inside && fills, JSON.stringify(fit));
+  await shot("tile-fit.png");
+  // A new sheet in the short tile opens at a usable zoom.
+  await page.evaluate(async () => {
+    const { executeCommand } = await import("/src/commands/registry.ts");
+    executeCommand("file.new");
+  });
+  await page.waitForTimeout(800);
+  const s = await page.evaluate(() => window.__tspice.workspace.activeDoc().zoomScale());
+  check("…and a new sheet in that tile isn't zoomed out to a speck", s >= 0.8, `scale ${s.toFixed(2)}`);
+});
+
 await flow("hier-op-names", async () => {
   await open(join(work, "hier_op.asc"));
   await focusCanvas();

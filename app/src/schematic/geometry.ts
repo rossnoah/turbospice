@@ -290,17 +290,45 @@ export const FIT_AUTO_CAP = 1.25;
  */
 export const FIT_OVERLAY_BOTTOM = 46;
 
+/** Width (CSS px) of the floating zoom control plus its right margin. */
+export const FIT_OVERLAY_RIGHT = 210;
+
+/**
+ * Smallest zoom an automatic fit (on open, after a run tiles the window)
+ * goes down to: below this, part labels are unreadable, so a big drawing in
+ * a short tile is shown centred and cropped instead. Explicit Zoom to Fit
+ * still shows everything.
+ */
+export const FIT_AUTO_MIN = 0.4;
+
+/** Zoom of a new, empty sheet: the whole SHEET only when that is at least this big. */
+export const FIT_EMPTY_MIN = 0.8;
+
 /**
  * View transform that fits `r` (world units) centred in a `w`×`h` viewport
  * with `margin` (fraction of the viewport) on each side, at no more than
  * `cap` px per unit and no less than `min`. `bottom` px at the bottom of the
  * viewport are reserved (overlay controls) and excluded from the fit area.
  */
-export function fitScale(r: Rect, w: number, h: number, opts: { margin?: number; cap?: number; min?: number; bottom?: number } = {}): { scale: number; ox: number; oy: number } | null {
+export function fitScale(
+  r: Rect,
+  w: number,
+  h: number,
+  opts: { margin?: number; cap?: number; min?: number; bottom?: number; overlayW?: number } = {},
+): { scale: number; ox: number; oy: number } | null {
+  if (!(w > 0 && h > 0) || rectIsEmpty(r) || ![r.x0, r.y0, r.x1, r.y1].every(Number.isFinite)) return null;
+  // With the overlay's width known, the band is only reserved when the
+  // fitted drawing would actually run under it (bottom-right corner): short
+  // tiles keep their full height for a drawing that sits clear of it.
+  if (opts.overlayW && opts.bottom) {
+    const free = fitScale(r, w, h, { ...opts, bottom: 0, overlayW: 0 })!;
+    const right = free.ox + r.x1 * free.scale;
+    const lower = free.oy + r.y1 * free.scale;
+    if (right <= w - opts.overlayW || lower <= h - opts.bottom) return free;
+  }
   const margin = opts.margin ?? 0.06;
   const cap = opts.cap ?? FIT_AUTO_CAP;
   const min = opts.min ?? 0.02;
-  if (!(w > 0 && h > 0) || rectIsEmpty(r) || ![r.x0, r.y0, r.x1, r.y1].every(Number.isFinite)) return null;
   // Only reserve the overlay band when the viewport is tall enough to spare it.
   const bottom = Math.max(0, Math.min(opts.bottom ?? 0, h * 0.25));
   const ah = h - bottom;

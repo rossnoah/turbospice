@@ -20,7 +20,10 @@ import { Editor, type EditorHost, type PointerInput } from "./editor";
 import {
   distToSegment,
   FIT_AUTO_CAP,
+  FIT_AUTO_MIN,
+  FIT_EMPTY_MIN,
   FIT_OVERLAY_BOTTOM,
+  FIT_OVERLAY_RIGHT,
   fitScale,
   rectIsEmpty,
   rectUnion,
@@ -157,7 +160,7 @@ export class SchematicController extends DocController implements EditorHost {
     this.diagnostics = new LiveDiagnostics(this);
     this.unsubs.push(
       this.symbols.changed.subscribe(() => {
-        if (this.autoFit) this.zoomFit(false);
+        if (this.autoFit) this.zoomFit(false, FIT_AUTO_CAP, FIT_AUTO_MIN);
         this.repaint();
       }),
       themeChanged.subscribe(() => this.repaint()),
@@ -709,7 +712,7 @@ export class SchematicController extends DocController implements EditorHost {
     const first = this.viewport.w < 32 || this.viewport.h < 32;
     this.viewport = { w, h };
     if (w < 32 || h < 32) return;
-    if (first || this.autoFit) this.zoomFit(false);
+    if (first || this.autoFit) this.zoomFit(false, FIT_AUTO_CAP, FIT_AUTO_MIN);
   }
 
   viewportSize(): { w: number; h: number } {
@@ -793,14 +796,19 @@ export class SchematicController extends DocController implements EditorHost {
    * Fit the drawn content (never the SHEET rectangle), centred, at no more
    * than `cap` px per unit (render: FIT_AUTO_CAP keeps text LTspice-sized).
    */
-  zoomFit(pushHistory = true, cap = FIT_AUTO_CAP): void {
+  zoomFit(pushHistory = true, cap = FIT_AUTO_CAP, min = MIN_SCALE): void {
     const b = this.scene().bounds;
     if (rectIsEmpty(b) || ![b.x0, b.y0, b.x1, b.y1].every(Number.isFinite)) {
-      // Nothing drawn: show the whole sheet.
-      this.zoomToRect(this.sheetRect(), pushHistory, 0.05);
+      // Nothing drawn: the whole sheet, but never so small that a first part is a few pixels tall (short tiles).
+      const r = this.sheetRect();
+      const v = fitScale(r, this.viewport.w, this.viewport.h, { margin: 0.05, cap: FIT_AUTO_CAP, min: Math.max(min, FIT_EMPTY_MIN) });
+      if (!v) return;
+      if (pushHistory) this.pushView();
+      this.view = v;
+      this.repaint();
       return;
     }
-    const next = fitScale(b, this.viewport.w, this.viewport.h, { margin: 0.06, cap, min: MIN_SCALE, bottom: FIT_OVERLAY_BOTTOM });
+    const next = fitScale(b, this.viewport.w, this.viewport.h, { margin: 0.06, cap, min, bottom: FIT_OVERLAY_BOTTOM, overlayW: FIT_OVERLAY_RIGHT });
     if (!next) return;
     const v = this.view;
     const same = Math.abs(v.scale - next.scale) < 1e-6 && Math.abs(v.ox - next.ox) < 0.5 && Math.abs(v.oy - next.oy) < 0.5;
@@ -808,6 +816,15 @@ export class SchematicController extends DocController implements EditorHost {
     if (pushHistory && !same) this.pushView();
     this.view = next;
     this.repaint();
+  }
+
+  /**
+   * The window is about to be re-tiled around this sheet (a run opens the
+   * plot above it): fit the drawing to the new tile once it has its size,
+   * as on open, whatever zoom the full-size view had.
+   */
+  fitToNextTile(): void {
+    this.autoFit = true;
   }
 
   /** Explicit Zoom to Fit: the same capped fit as on open, so repeating it never changes the view. */
