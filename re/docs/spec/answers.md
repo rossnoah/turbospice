@@ -570,7 +570,7 @@ Oracle runs (2026-10-07); circuits in `conformance/circuits/vbic/`. tspice ports
 | Reported currents, DC/transient | `Ic` = Irci − Ibep (gmin terms included), `Ib` = Irbx, `Ie` = Ire, `Is` = Irs, all in the NPN frame: for a PNP the signs are those of the normalized device (Ib(Q1) = −26.788 mA where the base terminal current is +26.786 mA). |
 | Reported currents, AC | The true terminal currents (`Ic` equals the current of the collector load), physical sign for PNP. |
 | Noise | Sources named `rc rci rb rbi re rbp ic ib ibep 1overfbe 1overfbep rs iccp` (no Ibex term). The `rbp` thermal noise (with Rbp's conductance) sits across Re (E–EI), not across Rbp. The Ibep shot and flicker noise use Ibep including its gmin term. Flicker: `m·Kfn·(|I|/m)^Afn / f^Bfn`. |
-| Transient with `Qco > 0` | Not reproduced: LTspice's transient settles to a different steady state than its own `.op` (`vbic/qco_tran`: V(c) 0.33 V vs 0.05 V in `.op`, independent of the time step). Recorded as known-diff. |
+| Transient with `Qco > 0` | Not reproduced (an LTspice artifact). Circuit `vbic/qco_tran` (`Vin` ramps 0.6 -> 0.82 V in 1 us through 100 Ohm into the base, 1 kOhm collector load from 5 V, `Qco=1e-13 Gamm=1e-10 Rci=30 Vo=2`): LTspice's `.op` at 0.82 V gives V(c) = 0.29815 V, but its transient settles at a value that depends on the maximum time step (0.3076, 0.3213, 0.3607 V for 100 ns, 10 ns, 1 ns) and on Qco (0.2991, 0.3032, 0.3213, 0.3607 V for 1e-15 ... 1e-12 at 10 ns) and stays there (20 us run). A physical steady state cannot depend on the step, so tspice settles to the `.op` (known-diff). The earlier circuit (10 ns ramp to 1 V) is not a valid golden: LTspice stops with "Time step too small" at 6.34 ns and the `.raw` holds only those 29 points. |
 ## Hysteretic core (elements.md §12.5; oracle runs, circuit conformance/circuits/devices/ind_hysteretic.cir)
 
 - Lm and A are required; Lg defaults to 0 and N to 1. Rser follows the linear-inductor default.
@@ -705,8 +705,10 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
   trip without landing first (control 0.70007 V after a 4.56 ns step for a 0.7 V trip). tspice
   always lands on the estimated crossing and crosses with a 1 ns step (LTspice uses 1 ns
   also with dTmax = 0.2 µs and 0.5 µs; tspice shortens it only for dTmax below 100 ns), so
-  edges can be offset by up to one crossing step (known-diff `sim2/sw_ilimit`,
-  `switches/adv_csw_hyst`).
+  edges can be offset by up to one crossing step. In `sim2/sw_ilimit` and
+  `switches/adv_csw_hyst` the edges agree in number and land within 0.4 ns (2.5e-6 of the
+  span) of LTspice's, with matching levels (nrms < 5e-3); both are compared by edge timing
+  (tolerance passes since 2026-10-07, previously known-diffs).
 - **Step control through a smooth transition (not reproduced):** with a level-2 switch driven
   by a 10 ns edge, LTspice takes steps of 0.32, 0.64, 0.16, 0.32, 0.64, 1.28 ns through the
   transition (cut, then doubled) where tspice doubles straight through (2.56 -> 5.12 -> 10 ns);
@@ -733,10 +735,11 @@ Oracle runs; circuits in `conformance/circuits/tline/`, `ltra/`, `urc/`.
 - **T `IC=v1,i1,v2,i2`:** used only with `.tran ... uic`; before `t = Td` the delayed port
   values are the IC values (`V1 - Z0 I1 = v2 + Z0 i2`, `V2 - Z0 I2 = v1 + Z0 i1`). Without uic
   they are ignored (all-zero response). `tline/tline_ic`.
-- **T without `Td` and `F`** (also with `NL` alone) is accepted: a zero-delay line. With resistive
-  terminations it settles like a wire, but during edges LTspice's delayed values lag (`V(b)` of a
-  matched line starts 0.26 ns after `V(a)`); tspice simulates it as a wire (known-diff
-  `tline/adv_tline_zero`). Missing `Z0` is an error: "T1: transmission line Z0 must be given".
+- **T without `Td` and `F`** (also with `NL` alone) is accepted: `F` defaults to 1 GHz, so
+  `Td = NL/1GHz` = 0.25 ns (0.5 ns with `NL=0.5`). A matched line's far end starts exactly
+  0.25 ns after the near end, and the delayed values match `Vin(t - 0.25n)` to 1e-9
+  (`tline/adv_tline_zero`, devices workstream 2026-10-07; formerly read as a lagging
+  zero-delay line). Missing `Z0` is an error: "T1: transmission line Z0 must be given".
 - **K coefficient outside [-1, 1]** is accepted silently and clamped: `K1 L1 L2 1.5` gives the
   same waveforms as `K1 L1 L2 1` (`magnetics/adv_k_clamp`, also -2 -> -1). tspice warns.
 - **URC without `L=`**: "URC instance U1: Length must be positive definite."
@@ -752,9 +755,13 @@ Oracle runs; circuits in `conformance/circuits/tline/`, `ltra/`, `urc/`.
   also with `trytocompact=0`) and **RG in `.ac` fails** with "Matrix is singular"; RG transient
   and DC work (algebraic line). Output currents `Ia..Id(O1)` as for T.
 - **Y (KSPICE TXL)** lines are accepted (`Y1 a 0 b 0 m`, `.model m txl R= L= G= C= length=`);
-  no device currents are saved. LTspice's TXL is an approximate algorithm: the same line as
-  O/LTRA differs from Y by ~4% after the first reflection. tspice simulates Y with the exact
-  LTRA solver (known-diff `ltra/txl_rlc`).
+  no device currents are saved. LTspice runs the KSPICE TXL algorithm (third-order Pade fits of
+  the characteristic admittance and the propagation function, recursive convolution, integer
+  picosecond history, lossless shortcut when `R/L < 5e5` and `G < 1e-2`): ngspice's copy of that
+  code agrees with LTspice to 0.2%, and tspice's port of it (`devices/txl.rs`) to 3.7e-4 of span
+  (`ltra/txl_rlc`) and 1e-12 (`ltra/txl_g_lossless`, a G line). A fit whose elimination finds no
+  pivot is an error, "TXL: can not choose a pivot" (`R=5 L=250n G=2m C=100p length=0.3`; with
+  `G=0.2m` it runs). The DC operating point is the exact line (series R).
 - **U (URC):** the SPICE3 expansion. Model defaults are K = 1.5 (not 2.0 as in the help
   table), Fmax = 1G, Rperl = 1k, Cperl = 1p. The lump count is
   `max(3, int(ln(2 pi Fmax R C ((K-1)/K)^2)/ln K))`, 3 when `2 pi Fmax R C < 35`; `N=` overrides
@@ -957,3 +964,19 @@ Answered from the existing oracle logs (`conformance/golden/**/*.log` and `confo
 | `.dc` (stepped or not) | 1 in total | `meas/dc`, `step/oct_dc` (4 steps → 1 line) |
 
 `meas/stepped.log` lays it out as `.step r=1000`, the solver header, two inspection lines, a blank line, `.step r=2000`, two inspection lines, and so on. turbo-spice's log already matches this layout, so it stays as it is. Its `Start Time:` is now local time, as in LTspice; it was UTC before.
+
+## IGBT (`NIGBT`/`PIGBT`, models.md §7.2)
+
+Oracle runs (devices workstream, 2026-10-07). Base circuit: `Z1 c g 0 MI`, `V1 c 0`, `V2 g 0`, `.model MI NIGBT(...)`, `.dc V1 0 25 0.01 V2 list ...`, `.options numdgt=16 plotwinsize=0`, with the variations listed. The internal MOS drain voltage was recovered from `Id(m1:Z1)` (LTspice writes the sub-device currents `I(cdg:Z1)`, `Id/Ig/Is(m1:Z1)`) by inverting the triode law. The model is the published Hefner model (Hefner & Diebolt, IEEE TPEL 9(5) 1994, as reproduced in the MathWorks "SPICE NIGBT" reference).
+
+| Question | Answer |
+|---|---|
+| Channel law | `KF*KP'*(Vgst*Vds - KF*Vds^2/2)` below `Vds = Vgst/KF`, `KP'*Vgst^2/2` above, `KP' = KP/(1+Theta*Vgst)`, plus `gmin*Vds`. Saturation current at Vge = 10, 15, 20 V: 4.8256, 16.714, 34.056 A (defaults). `KF=0.7` (`dc_params`) confirms the KF placement. |
+| `subthres` | `Vgst` is replaced by `subthres*ln(1+exp(Vgst/subthres))`: at `Vge = Vt` the channel current is 3.650e-5 A (default 0.02) and 9.116e-4 A (`subthres=0.1`); `subthres=0` gives a hard cut-off. |
+| Constants | `eps_si = 1.05e-12 F/cm`, `Vbi = 0.6 V` in `Wbcj = sqrt(2 eps (Vbc+Vbi)/(q NB))` (the fitted built-in voltage is 0.5999-0.6007 over Vbc = 0..14 V); `ni = 1.45e10 cm^-3`. |
+| Bipolar part | Hefner's `Ibss = Q/Tau + (Q/QB)^2 4NB^2/ni^2 Isne`, `Icss = IT/(1+b) + b/(1+b) 4Dp Q/W^2` (`Jsne=0` and `Tau=1` runs isolate each term; the ratio `It/Imos - 1` is linear in `1/W^2` with slope `4 Dp Tau` and intercept `1/b` to 2e-5). |
+| Emitter-base law | `Veb = vt ln((P0/ni^2 + 1/NB)(NB+P0)) - (Dc/MUN) ln((P0+NB)/NB)` with `P0 = Q/(q A L tanh(W/2L))`, and `Vae = Veb + IT*Rb`, `Rb = W/(q mueff A neff)`, `mueff = MUN + MUP Q/(Q+QB)`, `neff = (W/2L) s / atanh(s tanh(W/2L)/(NB + a tanh(W/2L)))`, `s = sqrt(NB^2+a^2)`, `a = P0 csch(W/L)`. Residual 5e-6 V (`Tau=1`) to 2e-4 V. The low-charge depletion law (`Veb = min(Vebj, Vebd)` for `0 <= Q < Qbi`) is not used in DC: with it the current at `Vce = 0.1 V, Vge = 5 V` would be 4.3e-5 A instead of the observed 2.588e-9 A. |
+| Avalanche and generation | `M = 1/(1-(Vbc/BVcb)^BVN)`, `BVcb = BVF*5.34e13*NB^-0.75`, `Imult = (M-1)(Imos+Icss) + M*Igen`, `Igen = q ni A sqrt(2 eps Vbc/(q NB))/Tau` (`BVF=0.06`: matches to 2e-5 up to 50 V with the gate on). With the gate off, LTspice's leakage near open-base breakdown (`BVF=0.06`, 30 V) is 13% below this law and turns negative past the breakdown (38 V); not reproduced. |
+| Temperature | Only the thermal voltage, `KP*(300.15/T)^1.5` and `Vt(T) = Vt - 1.2076e-4 (T-300.15) - 1.5 (k/q)(T ln T - 300.15 ln 300.15)` change (fitted at -50..200 degC to 1e-6 V; independent of `Vt` and `NB`). Mobilities, `Tau` and `ni` are constant (the `Jsne=0` regression at 127 degC gives the same `b` and `Dp Tau/vt`; DC currents at 127 degC match to 1e-4 with ni = 1.45e10). `tnom=50` changes nothing. |
+| Instance parameters | `m=2` doubles every current. Instance `area` replaces the model's area, in m^2 (`Z1 c g 0 MI 2` behaves like `area=2`, not 2e-5); the channel does not scale with area. `PIGBT` is the polarity mirror (agrees to 1e-6). |
+| Capacitances | Small-signal (`.ac` at 1 MHz, Vge = 0): Ciss 6.82e-10 F at Vce = 10 V, which is `Cgs*(area-Agd)` plus the Hefner gate-drain capacitance (so `Cgs` multiplies `area-Agd`, not `area`). Coss 1.23e-10 F and Crss 5.6e-11 F at 10 V need a large emitter-base capacitance: the depletion charge `Qbi - sqrt(2 q NB eps A^2 (Vbi - Veb))` added to the diffusion charge reproduces them within 10-20% (0.01-100 V); the remaining difference is open. With reverse collector voltage LTspice's Coss is a constant 2.35e-10 F (-0.1..-30 V); not reproduced. On-state AC (gate and collector drive) and resistive/inductive switching match (conformance `igbt/`). |

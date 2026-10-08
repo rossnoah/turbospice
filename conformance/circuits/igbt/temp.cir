@@ -1,0 +1,12 @@
+* IGBT temperature dependence (KP ~ T^-1.5, Vt shift; Tnom accepted and ignored)
+* tspice: tier=tolerance signals=Ic(Z1)
+Z1 c g 0 NI
+Z2 c g 0 NJ temp=75
+V1 c 0 0
+V2 g 0 0
+.model NI NIGBT(tnom=50)
+.model NJ NIGBT
+.dc V1 0.05 20 0.05 V2 list 5 10 20
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

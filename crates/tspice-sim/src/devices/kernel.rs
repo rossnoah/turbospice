@@ -30,6 +30,10 @@ pub struct Kernel<const N: usize> {
     /// Bit `k` set: charge branch `k` is left out of the small-signal
     /// (AC) capacitance matrix.
     pub no_ac: u64,
+    /// Bit `k` set: terminal `k` is left out of the current convergence
+    /// test (internal nodes whose net current is a cancellation of large
+    /// branch currents).
+    pub no_check: u64,
     h: Vec<usize>,
     /// First state slot: `ctrl.len()` limited control voltages, then
     /// (charge, current) per charge branch.
@@ -61,6 +65,7 @@ impl<const N: usize> Kernel<N> {
             ctrl,
             qbr,
             no_ac: 0,
+            no_check: 0,
             h: Vec::new(),
             st: 0,
             g: vec![0.0; nt * nt],
@@ -148,6 +153,9 @@ impl<const N: usize> Kernel<N> {
         let mut conv = true;
         if check && self.have_last {
             for k in 0..nt {
+                if self.no_check & (1 << k) != 0 {
+                    continue;
+                }
                 let mut ihat = self.last_i[k];
                 for m in 0..nc {
                     ihat += self.last_di[k][m] * (u_raw[m] - self.last_u[m]);

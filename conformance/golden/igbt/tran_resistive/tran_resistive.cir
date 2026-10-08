@@ -1,0 +1,11 @@
+* IGBT switching a resistive load: gate charge, Miller plateau and the bipolar current tail
+* tspice: tier=tolerance reltol=5e-3 signals=V(c),V(g),Ic(Z1),Ig(Z1)
+Z1 c g 0 MI
+Rl vcc c 10
+Vcc vcc 0 100
+Vg in 0 PULSE(0 15 1u 50n 50n 10u 30u)
+Rg in g 20
+.model MI NIGBT
+.tran 0 30u 0 10n
+.options numdgt=16 plotwinsize=0
+.end

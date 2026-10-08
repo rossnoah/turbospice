@@ -1,11 +1,11 @@
-* VBIC transient with the epi charge Qco: LTspice's transient settles to a different steady state than its own .op
-* tspice: tier=known-diff reason="LTspice transient with Qco>0 settles away from its own DC solution (V(c) 0.33 V vs .op 0.05 V; independent of the time step); tspice settles to the DC solution"
+* VBIC transient into quasi-saturation with the epi charge Qco
+* tspice: tier=known-diff reason="LTspice artifact: with Qco>0 its transient settles to a steady state that depends on the time step and on Qco (V(c) 0.3076/0.3213/0.3607 V at 100n/10n/1n max step; Qco=1e-15/1e-14/1e-13/1e-12 give 0.2991/0.3032/0.3213/0.3607 V) while its own .op gives 0.2982 V; tspice settles to the .op. (The former circuit, a 10 ns ramp to 1 V, makes LTspice fail with time step too small at 6.3 ns.)"
 Vcc vcc 0 5
-Vin in 0 PWL(0 0.6 10n 1.0)
+Vin in 0 PWL(0 0.6 1u 0.82)
 Rb in b 100
 Rc vcc c 1k
 Q1 c b 0 QS
 .model QS NPN(level=9 Is=1e-16 Ibei=1e-18 Qco=1e-13 Gamm=1e-10 Rci=30 Vo=2)
-.tran 0 1u 0 10n
+.tran 0 3u 0 10n
 .options numdgt=16 plotwinsize=0
 .end

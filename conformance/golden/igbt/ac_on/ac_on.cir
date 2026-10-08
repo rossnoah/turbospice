@@ -1,0 +1,11 @@
+* IGBT small-signal at on-state bias points up to 1 MHz (dynamic base charge; above that the redistribution/depletion capacitances differ by a few %)
+* tspice: tier=tolerance signals=Ic(Z1),Ig(Z1)
+Z1 c g 0 MI
+V1 c 0 {vc} AC 1
+V2 g 0 {vg}
+.param vc=2 vg=12
+.model MI NIGBT
+.ac dec 10 1k 1Meg
+.step param vc list 1 3 10
+.options numdgt=16 plotwinsize=0
+.end

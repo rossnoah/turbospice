@@ -61,15 +61,12 @@ impl TLineGroup {
         let z0 = param(e, &["zo", "z0"]).ok_or_else(|| {
             SimError::Setup(format!("{}: transmission line Z0 must be given", e.name))
         })?;
-        // no Td and no F: Td = 0 (NL alone is ignored the same way), which
-        // LTspice runs. tspice treats it as a wire between the ports, also
-        // in a transient; this matches LTspice with resistive terminations
-        // (with a reactive one LTspice's zero-delay history lags erratically;
-        // oracle: tline/adv_tline_zero)
+        // no Td and no F: F defaults to 1 GHz, so Td = NL/1GHz (NL default
+        // 0.25, i.e. Td = 0.25 ns) (oracle: tline/adv_tline_zero, where the
+        // far end starts 0.25 ns and 0.5 ns (NL=0.5) after the near end)
         let td = match (param(e, &["td"]), param(e, &["f"])) {
             (Some(td), _) => td,
-            (None, Some(f)) => param(e, &["nl"]).unwrap_or(0.25) / f,
-            (None, None) => 0.0,
+            (None, f) => param(e, &["nl"]).unwrap_or(0.25) / f.unwrap_or(1e9),
         };
         if !(td >= 0.0 && z0 > 0.0) {
             return Err(SimError::Setup(format!(

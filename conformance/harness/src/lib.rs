@@ -229,8 +229,16 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
         }
     }
     // initial operating point (optional on our side)
+    // (restricted to the `signals=` list when there is one: LTspice also
+    // writes sub-device currents such as `Id(m1:Z1)` of an IGBT)
     if let (Some(g), Some(o)) = (&golden.op, &ours.op) {
-        checks.extend(compare::compare_points("op", o, g, l));
+        checks.extend(compare::compare_points_only(
+            "op",
+            o,
+            g,
+            l,
+            &case.meta.signals,
+        ));
     }
     // .meas against LTspice's database, evaluated by tspice-wave on our data
     if let (Some(dbp), Some(o)) = (case.golden_db(), &ours.main)
