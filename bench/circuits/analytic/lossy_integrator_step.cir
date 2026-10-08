@@ -1,0 +1,8 @@
+* lossy_integrator_step: inverting lossy integrator, E-source opamp A=1e5
+V1 in 0 PWL(0 0 0.001 0 0.0011 0.1)
+R1 in inm 10000
+R2 inm out 1000000
+C1 inm out 1e-08
+E1 out 0 0 inm 100000
+.tran 0.0003 0.06
+.end

@@ -1,0 +1,6 @@
+* long_sine_rc: RC driven by a sine, 2000 periods
+V1 in 0 SIN(0 1 1e4)
+R1 in out 1e3
+C1 out 0 15.9e-9
+.tran 1e-6 0.2
+.end

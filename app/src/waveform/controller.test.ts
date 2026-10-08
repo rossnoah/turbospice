@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseRaw } from "../temp/raw";
 import { WaveformController } from "./controller";
+import { updateWavePrefs } from "./prefs";
 import { activePane } from "./state";
 
 const fixtures = join(__dirname, "../../fixtures");
@@ -11,17 +12,36 @@ function readLog(name: string): string {
   return b[1] === 0 ? b.toString("utf16le") : b.toString("utf8");
 }
 const load = (name: string, log?: string) => parseRaw(new Uint8Array(readFileSync(join(fixtures, name))), log ? readLog(log) : undefined);
+/** A results tab with V(out) probed (results open empty, as in LTspice). */
+function probed(name: string, path: string | null = null, log?: string): WaveformController {
+  const d = WaveformController.fromDataset(load(name, log), path);
+  d.addTraces(["V(out)"]);
+  return d;
+}
 
 describe("WaveformController", () => {
-  it("auto-plots V(out) and titles by file name", () => {
+  it("opens empty like LTspice and titles by file name (R1-03)", () => {
     const d = WaveformController.fromDataset(load("rc_tran.raw"), "/x/rc_tran.raw");
     expect(d.title()).toBe("rc_tran.raw");
-    expect(d.state.panes[0].traces.map((t) => t.name)).toEqual(["V(out)"]);
+    expect(d.hasTraces()).toBe(false);
     expect(d.canUndo()).toBe(false);
   });
 
+  it("optionally plots the labelled nets, never N001-style ones", () => {
+    updateWavePrefs({ autoPlot: "labelled" });
+    try {
+      const d = WaveformController.fromDataset(load("rc_tran.raw"), null);
+      const names = d.state.panes[0].traces.map((t) => t.name);
+      expect(names).toContain("V(out)");
+      expect(names.some((n) => /^V\(n\d+\)$/i.test(n))).toBe(false);
+      expect(d.canUndo()).toBe(false);
+    } finally {
+      updateWavePrefs({ autoPlot: "none" });
+    }
+  });
+
   it("setDataset keeps panes and traces whose names still exist", () => {
-    const d = WaveformController.fromDataset(load("rc_tran.raw"), null);
+    const d = probed("rc_tran.raw");
     d.addTraces(["V(in)", "I(R1)", "V(nope)"]);
     d.addPane("below");
     d.addTraces(["I(D1)"]);
@@ -38,7 +58,7 @@ describe("WaveformController", () => {
   });
 
   it("undo/redo of view changes; selection is not an undo step", () => {
-    const d = WaveformController.fromDataset(load("rc_tran.raw"), null);
+    const d = probed("rc_tran.raw");
     d.addTraces(["V(in)"]);
     d.toggleGrid();
     const ids = d.state.panes[0].traces.map((t) => t.id);
@@ -66,7 +86,7 @@ describe("WaveformController", () => {
   });
 
   it("places two cursors and reads values", () => {
-    const d = WaveformController.fromDataset(load("rc_tran.raw"), null);
+    const d = probed("rc_tran.raw");
     d.placeCursor();
     d.placeCursor();
     const a = d.cursorReading(0)!;
@@ -80,7 +100,7 @@ describe("WaveformController", () => {
   });
 
   it("Bode readout for AC data", () => {
-    const d = WaveformController.fromDataset(load("rc_ac.raw"), null);
+    const d = probed("rc_ac.raw");
     const m = d.paneModel(activePane(d.state));
     expect(m.xLog).toBe(true);
     expect(m.axes[0]!.unit).toBe("dB");
@@ -94,7 +114,7 @@ describe("WaveformController", () => {
   });
 
   it("stepped data: select steps and cursor run switching", () => {
-    const d = WaveformController.fromDataset(load("rc_step.raw", "rc_step.log"), null);
+    const d = probed("rc_step.raw", null, "rc_step.log");
     expect(d.isStepped()).toBe(true);
     expect(d.ds.runs.length).toBe(3);
     d.setSteps([0, 2]);

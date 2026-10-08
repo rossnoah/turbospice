@@ -1,0 +1,24 @@
+{
+ "analysis": "ac",
+ "category": "analytic",
+ "description": "single-pole opamp model, G=10 non-inverting, AC",
+ "family": "opamp",
+ "name": "opamp_1pole_noninv_ac",
+ "probes": [
+  "v(out)"
+ ],
+ "truth": [
+  {
+   "den": [
+    1.0,
+    1.0
+   ],
+   "kind": "rational",
+   "num": [
+    9.99900009999
+   ],
+   "signal": "v(out)",
+   "w0": 62899.37106918239
+  }
+ ]
+}

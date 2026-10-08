@@ -1,0 +1,7 @@
+* mc_rc: Monte Carlo RC step (100 runs): spread of V(out) at 1 ms
+V1 in 0 PULSE(0 1 0 1e-9 1e-9 1 2)
+R1 in out {mc(1k,0.1)}
+C1 out 0 {mc(1u,0.1)}
+.step param run 1 100 1
+.tran 2.5e-05 0.005
+.end

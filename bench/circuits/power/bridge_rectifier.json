@@ -1,0 +1,31 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "description": "diode bridge + 1 mF reservoir, 50 Hz",
+ "family": "rectifier",
+ "features": [
+  {
+   "from": 0.1,
+   "kind": "avg",
+   "name": "vavg",
+   "probe": "v(p,n)",
+   "to": 0.2
+  },
+  {
+   "from": 0.1,
+   "kind": "pp",
+   "name": "ripple",
+   "probe": "v(p,n)",
+   "to": 0.2
+  }
+ ],
+ "name": "bridge_rectifier",
+ "probes": [
+  "v(p,n)"
+ ],
+ "tstop": 0.2,
+ "window": [
+  0.1,
+  0.2
+ ]
+}

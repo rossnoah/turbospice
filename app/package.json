@@ -9,12 +9,15 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e:edit": "node tests/e2e/schematic-edit/run.mjs",
+    "test:e2e:parts": "node tests/e2e/part-dialogs/run.mjs",
     "test:watch": "vitest",
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "screenshots": "node scripts/screenshots.mjs",
     "test:visual": "node scripts/visual-test.mjs",
+    "test:visual:plot": "node scripts/plot-visual-test.mjs",
     "e2e:waveform": "node scripts/e2e-waveform.mjs",
+    "e2e:keys": "node scripts/keys-e2e.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

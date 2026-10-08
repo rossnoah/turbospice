@@ -1,0 +1,30 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "compare": "features",
+ "description": "relaxation oscillator with gain-1e6 comparator (no pole)",
+ "family": "relax",
+ "features": [
+  {
+   "edge": "rise",
+   "from": 0.0002,
+   "kind": "period",
+   "level": 0.0,
+   "name": "period",
+   "probe": "v(a)",
+   "to": 0.001
+  }
+ ],
+ "name": "relax_hardcomp",
+ "physics": [
+  {
+   "feature": "period",
+   "kind": "periodicity",
+   "probe": "v(a)"
+  }
+ ],
+ "probes": [
+  "v(a)"
+ ],
+ "tstop": 0.001
+}

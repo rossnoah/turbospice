@@ -83,6 +83,98 @@
   padding: 3px 12px 0 72px;
   font-size: 12px;
 }
+/* LTspice look: trace names in their colour, spread evenly across the top, no swatches. */
+.wv-legend.spread {
+  justify-content: space-around;
+  padding-left: 76px;
+  padding-right: 16px;
+}
+.wv-legend.spread .wv-swatch {
+  display: none;
+}
+.wv-legend.spread .wv-legend-name {
+  font-weight: inherit;
+}
+.wv-root[data-plot-theme="publication"] .wv-legend-item {
+  color: var(--plot-fg);
+}
+.wv-root[data-plot-theme="publication"] .wv-legend-item .wv-swatch {
+  height: 2px;
+  width: 18px;
+}
+.wv-root[data-plot-theme="ltspice"] .wv-legend-item:hover,
+.wv-root[data-plot-theme="publication"] .wv-legend-item:hover {
+  background: color-mix(in srgb, var(--plot-fg) 12%, transparent);
+}
+.wv-root[data-plot-theme="ltspice"] .wv-empty,
+.wv-root[data-plot-theme="publication"] .wv-empty {
+  color: var(--plot-text);
+}
+.wv-swatch-dash line {
+  stroke: var(--plot-fg, currentColor);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.wv-swatch-dash line.phase {
+  stroke-width: 1.6;
+}
+.wv-swatch-dash.custom line {
+  stroke: var(--c);
+}
+
+/* ---- .step colour key (R1-04): outside the plot, one chip per step */
+.wv-stepkey {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 1px 2px;
+  padding: 0 12px 2px 72px;
+  font-size: 11px;
+  color: var(--plot-text, var(--fg-1));
+  overflow: hidden;
+}
+/* Expanded ("+N more"): wraps, but never past three rows. */
+.wv-stepkey.open {
+  flex-wrap: wrap;
+  max-height: 58px;
+  overflow: auto;
+}
+.wv-stepkey-title {
+  margin-right: 4px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.75;
+}
+.wv-stepkey-item {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.wv-stepkey-item:hover {
+  background: color-mix(in srgb, var(--plot-fg, var(--fg-0)) 12%, transparent);
+}
+.wv-stepkey-item.off {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+.wv-stepkey-line {
+  width: 14px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--c);
+}
+.wv-stepkey-item.more {
+  font-style: italic;
+}
+
 .wv-legend-spacer {
   flex: 1;
 }
@@ -562,4 +654,39 @@
   font-weight: 600;
   color: var(--accent);
   border-bottom: none;
+}
+
+/* LTspice style (REVIEW-2): no app-coloured widgets on the black plot. The
+   active pane, cursor badges, right-axis tag and complex display switch use
+   the plot's own greys, as LTspice's plain pane chrome does. */
+.wv-root[data-plot-theme="ltspice"] .wv-pane.active::before {
+  background: transparent;
+}
+.wv-root[data-plot-theme="ltspice"] .wv-legend-cur {
+  color: var(--plot-fg);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--plot-fg) 55%, transparent);
+  line-height: 12px;
+}
+.wv-root[data-plot-theme="ltspice"] .wv-legend-axis {
+  color: var(--plot-text);
+  border-color: color-mix(in srgb, var(--plot-text) 55%, transparent);
+}
+.wv-root[data-plot-theme="ltspice"] .wv-seg {
+  border-color: var(--plot-axis);
+  background: transparent;
+}
+.wv-root[data-plot-theme="ltspice"] .wv-seg button {
+  color: var(--plot-text);
+}
+.wv-root[data-plot-theme="ltspice"] .wv-seg button + button {
+  border-left-color: var(--plot-axis);
+}
+.wv-root[data-plot-theme="ltspice"] .wv-seg button:hover,
+.wv-root[data-plot-theme="ltspice"] .wv-seg button.on {
+  color: var(--plot-fg);
+  background: color-mix(in srgb, var(--plot-fg) 18%, transparent);
+}
+.wv-root[data-plot-theme="ltspice"] .wv-stepkey-item:hover {
+  background: color-mix(in srgb, var(--plot-fg) 14%, transparent);
 }

@@ -352,6 +352,15 @@ const waveformTab: RibbonTab = {
     group("cursors", "Cursors", L("wave.placeCursor", "Place Cursor", Crosshair), S("wave.clearCursors", "Clear", Eraser), S("wave.labelCursor", "Label", Tag)),
     group("analysis", "Analysis", L("wave.fft", "FFT", AudioWaveform)),
     group("axes", "Axes", L("wave.autorangeY", "Autoscale", MoveVertical), S("wave.manualLimits", "Manual Limits", SlidersHorizontal), S("wave.logAxes", "Log Axes", ChartSpline), S("wave.grid", "Grid", Grid3x3)),
+    group(
+      "plotStyle",
+      "Plot Style",
+      S("wave.plotTheme.app", "TurboSpice"),
+      S("wave.plotTheme.ltspice", "LTspice Style"),
+      S("wave.plotTheme.publication", "Publication"),
+      S("wave.autoPlotLabelled", "Auto-plot Labels"),
+    ),
+    group("image", "Image", L("wave.exportImage", "Export Image"), S("wave.copyImage", "Copy Image"), S("wave.exportPdf", "Export PDF")),
     group("export", "Export", L("wave.exportCsv", "Export Data", FileSpreadsheet), S("wave.savePlt", "Save .plt", Save), S("wave.openPlt", "Open .plt", FolderOpen)),
   ],
 };

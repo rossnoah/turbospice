@@ -63,6 +63,23 @@
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
+/* LTspice netlister markers in the live netlist (see netlisterMarkers). */
+.nl-section {
+  opacity: 0.45;
+  cursor: help;
+}
+.nl-backanno {
+  margin-left: 1.2ch;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-2);
+  color: var(--fg-2);
+  font-size: 0.85em;
+  font-style: italic;
+  cursor: help;
+}
+
 /* Bottom panel output tabs. */
 .op-wrap {
   display: flex;

@@ -1,0 +1,28 @@
+{
+ "analysis": "ac",
+ "category": "analytic",
+ "description": "4-section RC ladder AC",
+ "family": "ladder",
+ "name": "rc_ladder_ac_4",
+ "probes": [
+  "v(n4)",
+  "v(n2)"
+ ],
+ "truth": [
+  {
+   "den": [
+    0.06666666666666665,
+    0.6666666666666665,
+    1.0,
+    0.46666666666666656,
+    0.06666666666666665
+   ],
+   "kind": "rational",
+   "num": [
+    0.06666666666666665
+   ],
+   "signal": "v(n4)",
+   "w0": 999999.9999999999
+  }
+ ]
+}

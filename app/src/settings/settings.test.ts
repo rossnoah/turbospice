@@ -10,6 +10,7 @@ import {
   expandPath,
   iecSymDir,
   libArgs,
+  isShippedLibraryPath,
   normalizeSettings,
   setBundledSymDir,
   setSymbolStyle,
@@ -41,6 +42,28 @@ describe("namespaced settings", () => {
     expect(s.pinnedRecent).toEqual([]);
     expect(s.ext).toEqual({});
   });
+
+  it("recognises files of the shipped symbol library", () => {
+    const b = "/Apps/TurboSpice/library/sym";
+    expect(isShippedLibraryPath("/Apps/TurboSpice/library/sym/OpAmps/opamp.asy", b)).toBe(true);
+    expect(isShippedLibraryPath("/Apps/TurboSpice/library/sym-iec/res.asy", b)).toBe(true);
+    expect(isShippedLibraryPath("C:\\Apps\\TurboSpice\\library\\sym\\res.asy", "C:\\Apps\\TurboSpice\\library\\sym")).toBe(true);
+    expect(isShippedLibraryPath("/Users/x/sym/opamp.asy", b)).toBe(false);
+    expect(isShippedLibraryPath("/Apps/TurboSpice/library/symbols.asy", b)).toBe(false);
+    expect(isShippedLibraryPath("/a/opamp.asy", null)).toBe(false);
+  });
+
+  it("drops library paths inside the re/extract tree (clean-room rule)", () => {
+    const s = normalizeSettings({
+      ltspiceLib: "/Users/x/turbo-spice/re/extract/lib/lib",
+      ltspiceLibDetected: true,
+      symbolPaths: ["/Users/x/syms", "C:\\tree\\re\\extract\\lib\\lib\\sym"],
+    });
+    expect(s.ltspiceLib).toBe("");
+    expect(s.ltspiceLibDetected).toBe(false);
+    expect(s.symbolPaths).toEqual(["/Users/x/syms"]);
+    expect(normalizeSettings({ ltspiceLib: "/Users/x/Library/LTspice/lib" }).ltspiceLib).toBe("/Users/x/Library/LTspice/lib");
+  });
 });
 
 describe("settings file", () => {
@@ -60,9 +83,9 @@ describe("settings file", () => {
     const { files, storage } = fake(null);
     const off = await installSettingsFile(storage, 0);
     expect(parseSettingsFile(files.get("/cfg/settings.json")!).theme).toBe("dark");
-    updateSettings({ keymapPreset: "classic" });
+    updateSettings({ keymapPreset: "ltspiceClassic" });
     await new Promise((r) => setTimeout(r, 5));
-    expect(parseSettingsFile(files.get("/cfg/settings.json")!).keymapPreset).toBe("classic");
+    expect(parseSettingsFile(files.get("/cfg/settings.json")!).keymapPreset).toBe("ltspiceClassic");
     off();
   });
 

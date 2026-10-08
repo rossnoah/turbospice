@@ -1,0 +1,6 @@
+* ac_rc_lowpass: RC low-pass AC
+V1 in 0 DC 0 AC 1
+R1 in out 1e3
+C1 out 0 1e-7
+.ac dec 20 1 1e9
+.end

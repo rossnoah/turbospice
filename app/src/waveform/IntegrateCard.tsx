@@ -7,7 +7,10 @@ import { notify } from "../ui/toast";
 import { formatEngLabel } from "./axes";
 import type { WaveformController } from "./controller";
 import type { IntegrateResult, IntegrateRow } from "./integrate";
-import { plotColors } from "./prefs";
+import { useFloating } from "./floating";
+import { plotColors, wavePrefs } from "./prefs";
+import { traceLabelColor } from "./render";
+import { useStore } from "../util/store";
 import { findTrace } from "./state";
 
 function cols(r: IntegrateResult): { key: keyof IntegrateRow; label: string; unit: string }[] {
@@ -41,15 +44,27 @@ function fmt(v: number | null | undefined, unit: string): string {
 
 export function IntegrateCard({ doc }: { doc: WaveformController }) {
   const card = doc.integration;
+  const prefs = useStore(wavePrefs);
+  const docked = prefs.readoutDock === "right";
+  const float = useFloating(doc, "integratePos", !docked && !!card);
   if (!card) return null;
+  const pos = float.pos;
   const r = card.result;
   const hit = findTrace(doc.state, card.traceId);
-  const color = hit ? plotColors().trace(hit.trace.color, hit.trace.rgb) : undefined;
+  const color = hit ? traceLabelColor(plotColors(), hit.trace, doc.isStepped()) : undefined;
   const xUnit = doc.paneModel(hit?.pane ?? doc.state.panes[0]).xUnit;
   const c = cols(r);
   return (
-    <div className="wv-integrate" role="dialog" aria-label={`Integration of ${r.trace}`} onPointerDown={(e) => e.stopPropagation()}>
-      <div className="wv-integrate-head">
+    <div
+      ref={float.ref}
+      className={`wv-integrate${docked ? " docked" : ""}`}
+      role="dialog"
+      aria-label={`Integration of ${r.trace}`}
+      data-testid="integrate-card"
+      style={docked ? undefined : pos ? { right: pos.right, top: pos.top } : { right: 14, top: 40, visibility: "hidden" }}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      <div className="wv-integrate-head" {...(docked ? {} : float.handlers)}>
         <Sigma size={14} color="#0f9aa6" />
         <span className="wv-integrate-trace" style={{ color }}>
           {r.trace}

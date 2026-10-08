@@ -21,6 +21,7 @@ import {
   parseSourceSpec,
   sampleSource,
   type ArgFn,
+  type FormattedSource,
   type SourceFn,
   type SourceSamples,
   type PwlOptions,
@@ -127,6 +128,22 @@ function newWindowPos(wins: AttrWindow[]): { x: number; y: number; just: string 
 }
 
 const norm = (s: string) => s.trim().replace(/\s+/g, " ");
+
+/**
+ * The attribute texts OK will leave on the part. An unchanged spec writes
+ * nothing, so the attributes keep their text (a fresh source's placeholder
+ * `V`/`I` included), and the preview must show that text, not the spec's.
+ */
+export function writtenSourceAttrs(inst: SymbolInstance, def: SymbolDef | null | undefined, initial: SourceSpec, spec: SourceSpec): FormattedSource {
+  if (JSON.stringify(spec) !== JSON.stringify(initial)) return formatSourceSpec(spec);
+  const t = (k: VisKey) => attrText(inst, def, k).trim() || null;
+  return { value: t("Value") ?? "", value2: t("Value2"), spiceLine: t("SpiceLine") };
+}
+
+/** The netlist line the dialog previews (nodes shown as n+ n-). */
+export function sourcePreviewLine(name: string, written: FormattedSource): string {
+  return [name || "?", "n+ n-", written.value, written.value2, written.spiceLine].map((x) => (x ?? "").trim()).filter(Boolean).join(" ");
+}
 
 /** Build the attribute edit, touching only attributes whose text changed. */
 export function applySourceEdit(
@@ -241,7 +258,7 @@ function SourceDialog(props: {
   };
 
   const samples = useMemo(() => sampleSource(spec), [spec]);
-  const out = formatSourceSpec(spec);
+  const out = writtenSourceAttrs(inst, def, initial, spec);
   const result = (): AttributeEdit => {
     const e = applySourceEdit(inst, def, initial, spec, vis);
     const before = getAttr(inst.attrs, "InstName") ?? "";
@@ -285,7 +302,7 @@ function SourceDialog(props: {
           <input className="ts-input mono" value={name} spellCheck={false} aria-label="Instance name" onChange={(e) => setName(e.target.value)} />
         </label>
         <code className="src-line" title="The netlist line this source writes">
-          {[name || "?", "n+ n-", out.value, out.value2, out.spiceLine].filter(Boolean).join(" ")}
+          {sourcePreviewLine(name, out)}
         </code>
       </div>
       <div className="src-dlg">

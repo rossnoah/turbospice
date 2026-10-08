@@ -19,7 +19,12 @@ import {
   Crosshair,
   Eraser,
   Eye,
+  FileDown,
   FileImage,
+  Palette,
+  Monitor,
+  BookOpenText,
+  Sparkles,
   FileSpreadsheet,
   FolderOpen,
   Grid3x3,
@@ -73,7 +78,8 @@ import { copyPlotImage } from "./exportImage";
 import { openFftDialog } from "./FftDialog";
 import { activePane, findTrace, paneIndex } from "./state";
 import { openTraceEditDialog } from "./TraceEditDialog";
-import { openWaveSettingsDialog, resetTraceColors } from "./WaveSettings";
+import { openWaveSettingsDialog, resetTraceColors, setWaveSettingsTarget } from "./WaveSettings";
+import { updateWavePrefs, wavePrefs, type PlotThemeId } from "./prefs";
 
 /** Modifiers of the key event that triggered a command (arrow keys: 1/10/100 samples). */
 function keyMods(): { shift: boolean; ctrl: boolean } {
@@ -87,6 +93,7 @@ export function waveCommands(getActive: () => WaveformController | null): Comman
     const d = getActive();
     return d && !d.isOp() ? d : null;
   };
+  setWaveSettingsTarget(plot);
   const has = () => plot() !== null;
   const hasTraces = () => !!plot()?.hasTraces();
   const run = (fn: (d: WaveformController) => void) => () => {
@@ -217,6 +224,28 @@ export function waveCommands(getActive: () => WaveformController | null): Comman
     }),
     cmd("wave.exportPng", "Export Image (PNG)…", "Plot Settings", FileImage, run((d) => void openExportImageDialog(d, "png")), { keywords: "picture bitmap save plot" }),
     cmd("wave.exportSvg", "Export Image (SVG)…", "Plot Settings", Image, run((d) => void openExportImageDialog(d, "svg")), { keywords: "vector picture save plot" }),
+    cmd("wave.exportPdf", "Export Image (PDF)…", "Plot Settings", FileDown, run((d) => void openExportImageDialog(d, "pdf")), { keywords: "vector document save plot publication" }),
+    cmd("wave.exportImage", "Export Plot Image…", "Plot Settings", FileImage, run((d) => void openExportImageDialog(d, "png")), {
+      keywords: "png svg pdf dpi picture save plot publication",
+    }),
+    ...(
+      [
+        ["app", "TurboSpice Plot Style", Palette, "app theme default"],
+        ["ltspice", "LTspice Plot Style", Monitor, "black classic screenshot look"],
+        ["publication", "Publication Plot Style", BookOpenText, "white paper figure print journal"],
+      ] as [PlotThemeId, string, CommandDef["icon"], string][]
+    ).map(([id, title, icon, kw]) =>
+      cmd(`wave.plotTheme.${id}`, title, "Plot Settings", icon, () => updateWavePrefs({ plotTheme: id }), {
+        enabled: () => true,
+        checked: () => wavePrefs.get().plotTheme === id,
+        keywords: `theme look colours ${kw}`,
+      }),
+    ),
+    cmd("wave.autoPlotLabelled", "Plot Labelled Nets After a Run", "Plot Settings", Sparkles, () => updateWavePrefs({ autoPlot: wavePrefs.get().autoPlot === "labelled" ? "none" : "labelled" }), {
+      enabled: () => true,
+      checked: () => wavePrefs.get().autoPlot === "labelled",
+      keywords: "auto plot default traces empty",
+    }),
     cmd(
       "wave.copyImage",
       "Copy Plot Image",

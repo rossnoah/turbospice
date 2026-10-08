@@ -1,0 +1,26 @@
+{
+ "analysis": "ac",
+ "category": "analytic",
+ "description": "series RLC band-pass (output across R), Q=1",
+ "family": "acsimple",
+ "name": "ac_rlc_bandpass_q1",
+ "probes": [
+  "v(out)"
+ ],
+ "truth": [
+  {
+   "den": [
+    1.0,
+    1.0,
+    0.9999999999999999
+   ],
+   "kind": "rational",
+   "num": [
+    0.0,
+    1.0
+   ],
+   "signal": "v(out)",
+   "w0": 999999.9999999999
+  }
+ ]
+}

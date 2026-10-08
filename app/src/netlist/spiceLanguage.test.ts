@@ -1,6 +1,7 @@
-import { StringStream } from "@codemirror/language";
-import { describe, expect, it } from "vitest";
-import { spiceParser } from "./spiceLanguage";
+import { ensureSyntaxTree, StringStream } from "@codemirror/language";
+import { EditorState } from "@codemirror/state";
+import { describe, expect, it, vi } from "vitest";
+import { spiceLanguage, spiceParser } from "./spiceLanguage";
 
 function tokens(line: string): [string, string | null][] {
   const st = spiceParser.startState!(2);
@@ -15,6 +16,14 @@ function tokens(line: string): [string, string | null][] {
 }
 
 describe("spice highlighting", () => {
+  it("highlights a deck without Lezer tag warnings", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const state = EditorState.create({ doc: "* t\nR§Load in 0 {2*k}\nV1 in 0 PULSE(0 1 0)\n.tran 1m\n", extensions: [spiceLanguage] });
+    expect(ensureSyntaxTree(state, state.doc.length, 5000)).not.toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it("marks comment lines", () => {
     expect(tokens("* hello world")).toEqual([["* hello world", "comment"]]);
   });

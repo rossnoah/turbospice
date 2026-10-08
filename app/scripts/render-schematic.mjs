@@ -29,9 +29,9 @@ const flag = (name) => {
   if (i >= 0) args.splice(i, 1);
   return i >= 0;
 };
-const localLib = resolve(root, "../../../../re/extract/lib/lib/sym");
-const mainLib = resolve(root, "../re/extract/lib/lib/sym");
-const sym = opt("--sym") ?? [localLib, mainLib].find((p) => existsSync(p)) ?? "";
+// Our bundled library by default; pass --sym for extra symbol folders
+// (never the re/extract tree: clean-room rule).
+const sym = opt("--sym") ?? "";
 const [w, h] = (opt("--size") ?? "1200x800").split("x").map(Number);
 const light = flag("--light");
 const freePort = () =>

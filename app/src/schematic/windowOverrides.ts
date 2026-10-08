@@ -98,6 +98,11 @@ function bodyRect(def: SymbolDef): Rect {
   return r;
 }
 
+/** Windows stacked under the value of a rotated two-pin part: Value2, SpiceLine. */
+const EXTRA_IDS = [123, 39] as const;
+/** Line pitch of those stacked windows (the symbols' own window spacing). */
+const EXTRA_STEP = 28;
+
 /** Spacing between stacked attribute lines in the generic fallback. */
 const LINE_STEP = 32;
 
@@ -124,6 +129,16 @@ export function standardOverrides(name: string, def: SymbolDef, orient: Orient):
     const out: AttrWindow[] = [];
     if (w0) out.push(quarter ? win(0, frame.x0, frame.ym, "VBottom", size0) : win(0, frame.x1, frame.ym, "VTop", size0));
     if (w3) out.push(quarter ? win(3, frame.x1, frame.ym, "VTop", size3) : win(3, frame.x0, frame.ym, "VBottom", size3));
+    // Value2 and SpiceLine (sources show AC and Rser): stacked under the
+    // value, horizontal like it, instead of rotating into the wiring beside
+    // the body. Our own layout (not in the LTspice table above).
+    let k = 1;
+    for (const id of EXTRA_IDS) {
+      const w = defaultWindow(def, id);
+      if (!w || parseJust(w.just).hidden || w.size === 0) continue;
+      out.push(quarter ? win(id, frame.x1 + k * EXTRA_STEP, frame.ym, "VTop", w.size) : win(id, frame.x0 - k * EXTRA_STEP, frame.ym, "VBottom", w.size));
+      k++;
+    }
     return out;
   }
   // Generic fallback: horizontal, left-aligned lines stacked beside the rotated body.
@@ -165,10 +180,33 @@ function atStandard(inst: SymbolInstance, expected: AttrWindow[]): boolean {
  */
 export function reorientWindows(inst: SymbolInstance, def: SymbolDef | null | undefined, from: Orient): AttrWindow[] {
   if (!def || from === inst.orient) return inst.windows;
-  if (!atStandard(inst, standardOverrides(inst.name, def, from))) return inst.windows;
+  const old = standardOverrides(inst.name, def, from);
   const next = standardOverrides(inst.name, def, inst.orient);
-  const rest = inst.windows.filter((w) => w.id !== 0 && w.id !== 3);
-  return [...next, ...rest];
+  const main = atStandard(inst, old) ? next.filter((w) => w.id === 0 || w.id === 3) : inst.windows.filter((w) => w.id === 0 || w.id === 3);
+  // Value2/SpiceLine follow one by one: only while at their standard place
+  // (a hidden or hand-moved window stays as it is).
+  const extra = (id: number) => {
+    const have = inst.windows.find((w) => w.id === id);
+    const want = old.find((w) => w.id === id);
+    const standard = have && want ? sameWin(have, want) : !have && !want;
+    return standard ? next.find((w) => w.id === id) : have;
+  };
+  const isExtra = (id: number) => (EXTRA_IDS as readonly number[]).includes(id);
+  const rest: AttrWindow[] = [];
+  for (const w of inst.windows) {
+    if (w.id === 0 || w.id === 3) continue;
+    if (!isExtra(w.id)) rest.push(w);
+    else {
+      const e = extra(w.id);
+      if (e) rest.push(e);
+    }
+  }
+  for (const id of EXTRA_IDS) {
+    if (inst.windows.some((w) => w.id === id)) continue;
+    const e = extra(id);
+    if (e) rest.push(e);
+  }
+  return [...main, ...rest];
 }
 
 // ---------------------------------------------------------------- moving one window (P1-12)

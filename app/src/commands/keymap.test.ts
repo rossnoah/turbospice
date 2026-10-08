@@ -31,7 +31,7 @@ describe("keymap", () => {
   });
 
   it("has a classic preset", () => {
-    const classic = effectiveBindings("classic", []);
+    const classic = effectiveBindings("ltspiceClassic", []);
     const wire = classic.find((b) => b.context === "schematic" && b.command === "sch.wire");
     expect(wire?.keys).toEqual(["F3"]);
     const undo = classic.find((b) => b.context === "schematic" && b.command === "sch.undo");
@@ -39,7 +39,7 @@ describe("keymap", () => {
   });
 
   it("applies user overrides", () => {
-    const b = effectiveBindings("default", [{ context: "schematic", command: "sch.wire", keys: ["F3"] }]);
+    const b = effectiveBindings("ltspice26", [{ context: "schematic", command: "sch.wire", keys: ["F3"] }]);
     expect(b.find((x) => x.command === "sch.wire")?.keys).toEqual(["F3"]);
   });
 
@@ -72,19 +72,19 @@ describe("macOS key conflicts (P1-65)", () => {
   });
 
   it("moves presets off Spotlight and Hide on macOS", () => {
-    const mac = presetBindings("default", true);
+    const mac = presetBindings("ltspice26", true);
     expect(find(mac, "waveform", "wave.reloadPlt")).toEqual(["Ctrl+Shift+Space"]);
-    const macClassic = presetBindings("classic", true);
+    const macClassic = presetBindings("ltspiceClassic", true);
     expect(find(macClassic, "schematic", "sim.stop")).toEqual(["Control+H"]);
     // Windows/Linux keep LTspice's keys.
-    expect(find(presetBindings("default", false), "waveform", "wave.reloadPlt")).toEqual(["Ctrl+Space"]);
-    expect(find(presetBindings("classic", false), "schematic", "sim.stop")).toEqual(["Ctrl+H"]);
+    expect(find(presetBindings("ltspice26", false), "waveform", "wave.reloadPlt")).toEqual(["Ctrl+Space"]);
+    expect(find(presetBindings("ltspiceClassic", false), "schematic", "sim.stop")).toEqual(["Ctrl+H"]);
   });
 
   it("switches tabs with Control+Tab and Cmd+Shift+] / [", () => {
-    expect(find(presetBindings("default", true), "global", "window.nextTab")).toEqual(["Control+Tab", "Ctrl+Shift+]"]);
-    expect(find(presetBindings("default", true), "global", "window.prevTab")).toEqual(["Control+Shift+Tab", "Ctrl+Shift+["]);
-    expect(find(presetBindings("default", false), "global", "window.nextTab")).toEqual(["Ctrl+Tab", "Ctrl+Shift+]"]);
+    expect(find(presetBindings("ltspice26", true), "global", "window.nextTab")).toEqual(["Control+Tab", "Ctrl+Shift+]"]);
+    expect(find(presetBindings("ltspice26", true), "global", "window.prevTab")).toEqual(["Control+Shift+Tab", "Ctrl+Shift+["]);
+    expect(find(presetBindings("ltspice26", false), "global", "window.nextTab")).toEqual(["Ctrl+Tab", "Ctrl+Shift+]"]);
   });
 
   it("flags OS-reserved chords for the keyboard editor", () => {
@@ -96,12 +96,12 @@ describe("macOS key conflicts (P1-65)", () => {
 
   it("shows the physical Control key as a caret symbol on macOS", () => {
     expect(formatKey("Control+H", true)).toBe("\u2303H");
-    expect(formatKey("Ctrl+Shift+Z", true)).toBe("\u2318\u21e7Z");
+    expect(formatKey("Ctrl+Shift+Z", true)).toBe("\u21e7\u2318Z");
     expect(formatKey("Ctrl+Shift+Z", false)).toBe("Ctrl+Shift+Z");
   });
 
   it("moves help to F1 and keeps About off it", () => {
-    const b = effectiveBindings("default", [], false);
+    const b = effectiveBindings("ltspice26", [], false);
     expect(b.find((x) => x.command === "help.contents")?.keys).toEqual(["F1", "Shift+F1"]);
     expect(b.find((x) => x.command === "help.about")).toBeUndefined();
   });

@@ -1,0 +1,19 @@
+* ldo_1u: LDO (PMOS pass + macromodel amp), load step 1->100 mA, CL=1e-06
+Vin vin 0 5
+.model PM1 PMOS(Level=1 Vto=-0.75 Kp=45e-6 Gamma=0.5 Phi=0.7 Lambda=0.04 Tox=20e-9 Cgso=3e-10 Cgdo=3e-10 Cj=3e-4 Cjsw=1.2e-9 Mj=0.5 Mjsw=0.33 Pb=0.8)
+Vref ref 0 1.2
+M1 out g vin vin PM1 W=20e-3 L=1e-6
+R1 out fb 18e3
+R2 fb 0 12e3
+CL out 0 1e-06
+Resr out 0 1e6
+Iload out 0 PULSE(1e-3 100e-3 200e-6 1e-6 1e-6 200e-6 1)
+G1 0 1_p fb ref 0.01
+Rp1 1_p 0 1000000
+Cp1 1_p 0 1.59154943092e-10
+B1 1_o 0 V=2.5*tanh(V(1_p)/2.5)
+Ro1 1_o ge 1000
+Rge ge 0 1e6
+Bg g 0 V=2.5+V(ge)
+.tran 1e-6 600e-6
+.end

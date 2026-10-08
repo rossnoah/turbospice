@@ -1,0 +1,11 @@
+{
+ "analysis": "tran",
+ "category": "analog",
+ "description": "emitter follower",
+ "family": "bjtamp",
+ "name": "bjt_follower",
+ "probes": [
+  "v(out)"
+ ],
+ "tstop": 0.0003
+}

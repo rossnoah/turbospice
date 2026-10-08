@@ -8,7 +8,7 @@ import { useEffect, useState, type JSX } from "react";
 import { basename } from "../bridge";
 import { useStore } from "../util/store";
 import { runDeduped } from "./keyboard";
-import { progressText } from "./simHelpers";
+import { formatElapsed, progressText } from "./simHelpers";
 import { simState, stoppedLabel } from "./simulate";
 import "./simulate.css";
 
@@ -62,7 +62,7 @@ export function SimStatusSegment(): JSX.Element {
     }
     return s.last.ok ? (
       <span className="ts-status-item ok link sim-seg" data-testid="sim-status" onClick={() => runDeduped("view.log")} title="Show the log">
-        <CheckCircle2 size={13} /> Done in {(s.last.elapsedMs / 1000).toFixed(2)} s{by}
+        <CheckCircle2 size={13} /> Done in {formatElapsed(s.last.elapsedMs)}{by}
         {s.last.warnings ? <span className="sim-warn">{s.last.warnings} warning{s.last.warnings > 1 ? "s" : ""}</span> : null}
         {run}
         {more}

@@ -169,6 +169,11 @@ function unquoteParens(text: string): string | null {
   return text.slice(open + 1, -1);
 }
 
+/** The placeholder Value of a fresh voltage/current/load symbol (V, I). */
+export function isPlaceholderToken(text: string): boolean {
+  return /^[VI]$/i.test(text.trim());
+}
+
 /**
  * Parse the attribute texts of an independent source. All three strings are
  * read as one token stream (LTspice concatenates them into the netlist line).
@@ -226,6 +231,9 @@ export function parseSourceSpec(value: string, value2?: string, spiceLine?: stri
     } else if (!dcSeen && spec.fn === "none" && spec.dc === "" && isNumberLike(text)) {
       spec.dc = text;
       dcSeen = true;
+    } else if (tok.src === 0 && isPlaceholderToken(text)) {
+      // The symbol's placeholder Value (V, I) isn't a SPICE token: it must not
+      // survive as an "other option" once the user sets a value.
     } else {
       extra.push(text);
     }

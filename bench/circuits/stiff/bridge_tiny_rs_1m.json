@@ -1,0 +1,29 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "compare": "features",
+ "description": "mains diode bridge, Rs=0.001, 2.2 mF",
+ "family": "bridge",
+ "features": [
+  {
+   "from": 0.06,
+   "kind": "avg",
+   "name": "vavg",
+   "probe": "v(p2,n)",
+   "to": 0.1
+  },
+  {
+   "from": 0.06,
+   "kind": "pp",
+   "name": "ripple",
+   "probe": "v(p2,n)",
+   "to": 0.1
+  }
+ ],
+ "name": "bridge_tiny_rs_1m",
+ "probes": [
+  "v(p2,n)"
+ ],
+ "tol": 0.005,
+ "tstop": 0.1
+}

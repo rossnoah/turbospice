@@ -1,0 +1,9 @@
+* rlc_series_q2p0: series RLC step, Q=2.0
+V1 in 0 PWL(0 0 1e-07 0 1.05e-07 1)
+R1 in a 50
+L1 a out 1e-05
+C1 out 0 1e-09
+Vs out x 0
+Rx x 0 1e12
+.tran 2.4e-08 4.8e-06
+.end

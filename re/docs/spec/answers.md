@@ -973,3 +973,14 @@ Oracle runs with our own circuits; each answer is covered by the conformance cas
 | `Trigger=` on a current source | Not accepted: `Unknown parameter` under `Trigger=… tripdv=…` (to the end of the line). |
 
 Observed LTspice anomaly, not reproduced: with a descending range as the innermost `.step` and another `.step` outside it (`.step param r 3 1 -1` + `.step param q list 1 2`, `.op`), the stepped OP plot's axis is sorted (1, 2, 3) but the data stay in the written order (the row labelled r=1 holds the r=3 solution), and `.meas` follows the rows. Alone (no outer step), or with `list` values, the data are sorted with the axis. turbo-spice keeps axis and data together.
+## How often the log prints ".OP point found by inspection." (flow workstream, REVIEW-1 P2)
+
+Answered from the existing oracle logs (`conformance/golden/**/*.log` and `conformance/circuits/questions/*.log`, LTspice 26.1.1); no new run was needed. REVIEW-1 asked for the line once per step. The oracle says otherwise.
+
+| Analysis | Lines per step | Evidence |
+|---|---|---|
+| `.tran`, `.ac`, `.noise`, `.op` (unstepped) | 2 | 70 `.tran`, 22 `.ac`, 10 `.noise` and 3 `.op` logs all print it twice |
+| the same, stepped | 2 per step | `meas/stepped` (3 steps → 6 lines), `step/param_list` (4 → 8), `analysis/four_stepped` (2 → 4) |
+| `.dc` (stepped or not) | 1 in total | `meas/dc`, `step/oct_dc` (4 steps → 1 line) |
+
+`meas/stepped.log` lays it out as `.step r=1000`, the solver header, two inspection lines, a blank line, `.step r=2000`, two inspection lines, and so on. turbo-spice's log already matches this layout, so it stays as it is. Its `Start Time:` is now local time, as in LTspice; it was UTC before.

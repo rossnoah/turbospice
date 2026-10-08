@@ -49,7 +49,7 @@ function fileMenu(ctx: Context | null): MenuSpec {
       c("file.close"),
       sep,
       ...printItems,
-      ...(wave ? [sep, c("wave.exportCsv", "Export Data as Text…"), c("wave.runMeasScript", "Execute .meas Script…"), c("wave.convertFastAccess", "Convert to Fast Access")] : []),
+      ...(wave ? [sep, c("wave.exportCsv", "Export Data as Text…"), c("sim.runMeasFile", "Execute .meas Script…"), c("wave.convertFastAccess", "Convert to Fast Access")] : []),
       ...(ctx === "schematic" ? [sep, c("sch.exportPng", "Export as PNG…"), c("sch.exportSvg", "Export as SVG…")] : []),
       sep,
       c("file.exit"),
@@ -74,9 +74,9 @@ const simulateMenu = (extra: MenuItemSpec[] = []): MenuSpec => ({
 function toolsMenu(ctx: Context | null): MenuSpec {
   const image: MenuItemSpec[] =
     ctx === "schematic"
-      ? [c("sch.copyImage", "Copy Image to Clipboard"), c("sch.exportImage", "Export Image…")]
+      ? [c("sch.copyImage", "Copy Image to Clipboard"), c("sch.exportPng", "Export Image (PNG)…"), c("sch.exportSvg", "Export Image (SVG)…")]
       : ctx === "waveform"
-        ? [c("wave.copyImage", "Copy Plot Image to Clipboard"), c("wave.exportImage", "Export Plot Image…")]
+        ? [c("wave.copyImage", "Copy Plot Image to Clipboard"), c("wave.exportPng", "Export Plot Image (PNG)…"), c("wave.exportSvg", "Export Plot Image (SVG)…")]
         : ctx === "symbol"
           ? [c("sym.copyImage", "Copy Image to Clipboard")]
           : [];
@@ -184,7 +184,6 @@ function schematicMenus(): MenuSpec[] {
         c("sch.openSheetSymbol", "Open or Generate This Sheet's Symbol"),
         c("sch.newBlankSymbol", "Create a New Blank Symbol"),
         c("file.new", "Create a New Blank Sheet"),
-        c("sch.generateSubcktNetlist", "Generate Subcircuit Netlist"),
         sep,
         c("sch.upToParent", "Up to Parent Sheet"),
         c("sch.syncBlockSymbol", "Update Symbol from Sheet Ports"),
@@ -251,6 +250,8 @@ function symbolMenus(): MenuSpec[] {
         c("sym.mirror", "Mirror"),
         c("sym.delete", "Delete"),
         c("sym.duplicate", "Duplicate"),
+        sep,
+        c("sym.selectAll", "Select All"),
       ],
     },
     { label: "Hierarchy", items: [c("sym.openSheet", "Open Schematic"), c("sym.createSheet", "Create Schematic for This Symbol")] },
@@ -320,20 +321,19 @@ function waveformMenus(): MenuSpec[] {
         c("wave.grid", "Grid"),
         c("wave.resetColors", "Reset Colors"),
         c("wave.markPoints", "Mark Data Points"),
-        sub("Eye Diagram", c("wave.eyeEnable", "Enable"), c("wave.eyeProperties", "Properties…")),
+        c("wave.eye", "Eye Diagram…"),
         sep,
         c("wave.undo", "Undo"),
         c("wave.redo", "Redo"),
         sep,
         c("wave.autorangeY", "Autorange Y-axis"),
         c("wave.manualLimits", "Manual Limits…"),
-        c("wave.autoranging", "Autoranging"),
+        c("wave.autorange", "Autoranging"),
         sep,
         sub(
           "Notes & Annotations",
           c("wave.labelCursor", "Label Cursor Position"),
-          c("wave.annotatePhaseMargin", "Annotate Phase Margin"),
-          c("wave.annotateGainMargin", "Annotate Gain Margin"),
+          c("wave.margins", "Annotate Gain and Phase Margins"),
           c("wave.annotateSteps", "Annotate Steps"),
           c("wave.placeText", "Place Text"),
           c("wave.drawArrow", "Draw Arrow"),
@@ -350,7 +350,7 @@ function waveformMenus(): MenuSpec[] {
         c("wave.openPlt", "Open Plot Settings File…"),
         c("wave.reloadPlt", "Reload Plot Settings"),
         sep,
-        c("wave.editPlotDefs", "Edit Plot Defs File"),
+        c("wave.plotDefs", "Edit Plot Defs File"),
       ],
     },
     { ...simulateMenu([sub("Marching Waveforms", c("sim.marchStart", "(Re-)Start"), c("sim.marchPause", "Pause"))]), label: "Simulation" },
@@ -500,7 +500,7 @@ export function contextMenuFor(kind: ContextMenuKind): MenuItemSpec[] {
           sub("Bill of Materials", c("sch.bomShow", "Show on Schematic"), c("sch.bomCopy", "Copy to Clipboard")),
           sep,
           c("sch.copyImage", "Copy Image to Clipboard"),
-          c("sch.exportImage", "Export Image…"),
+          c("sch.exportPng", "Export Image (PNG)…"), c("sch.exportSvg", "Export Image (SVG)…"),
         ),
         sub("Edit", c("sch.move", "Move"), c("sch.drag", "Stretch"), c("sch.delete", "Delete"), c("sch.duplicate", "Duplicate"), c("sch.paste", "Paste"), c("sch.undo", "Undo"), c("sch.redo", "Redo")),
         sub(
@@ -544,9 +544,9 @@ export function contextMenuFor(kind: ContextMenuKind): MenuItemSpec[] {
           c("wave.resetColors", "Reset Colors"),
           c("wave.fft", "FFT…"),
           c("view.log"),
-          c("wave.editPlotDefs", "Plot Defs File"),
+          c("wave.plotDefs", "Plot Defs File"),
           c("wave.copyImage", "Copy Image to Clipboard"),
-          c("wave.exportImage", "Export Image…"),
+          c("wave.exportPng", "Export Image (PNG)…"), c("wave.exportSvg", "Export Image (SVG)…"),
           c("wave.recenter", "Recenter"),
         ),
         c("wave.addTrace", "Add Traces…"),
@@ -562,8 +562,7 @@ export function contextMenuFor(kind: ContextMenuKind): MenuItemSpec[] {
         sub(
           "Notes & Annotations",
           c("wave.labelCursor", "Cursor Position"),
-          c("wave.annotatePhaseMargin", "Annotate Phase Margin"),
-          c("wave.annotateGainMargin", "Annotate Gain Margin"),
+          c("wave.margins", "Annotate Gain and Phase Margins"),
           c("wave.annotateSteps", "Annotate Steps"),
           c("wave.placeText", "Text"),
           c("wave.drawArrow", "Arrow"),
@@ -588,7 +587,7 @@ export function contextMenuFor(kind: ContextMenuKind): MenuItemSpec[] {
           c("file.printPreview", "Print Preview…"),
           sep,
           c("wave.exportCsv", "Export Data as Text…"),
-          c("wave.runMeasScript", "Execute .meas Script…"),
+          c("sim.runMeasFile", "Execute .meas Script…"),
           c("wave.convertFastAccess", "Convert to Fast Access"),
         ),
         c("window.float", "Float Window"),
@@ -641,7 +640,7 @@ export function contextMenuFor(kind: ContextMenuKind): MenuItemSpec[] {
         c("window.float", "Float Window"),
       ];
     case "log":
-      return [c("net.find", "Find…"), c("sim.plotStepMeas", "Plot .step'ed .meas Data"), sep, c("file.close", "Close")];
+      return [c("net.find", "Find…"), c("sim.plotMeas", "Plot .step'ed .meas Data"), sep, c("file.close", "Close")];
     case "generatedNetlist":
       return [c("net.find", "Find…"), c("net.editAsNetlist", "Edit as Independent Netlist"), sep, c("net.expandedListing", "Generate Expanded Listing"), sep, c("net.openInclude", "Open .inc/.lib File"), sep, c("file.close", "Close")];
     case "recent":

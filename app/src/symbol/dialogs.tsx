@@ -261,7 +261,7 @@ function AttributesBody({ initial, ctx, close }: { initial: AttributesResult; ct
     if (lk === "prefix") {
       return (
         <div className="sym-picker">
-          {input({ list: "sym-prefixes", style: { width: 70 } })}
+          {input({ list: "sym-prefixes", className: "ts-input mono sym-prefix-input" })}
           <select className="ts-input" aria-label="Prefix picker" value={PREFIXES.some((p) => p.prefix === val(k).toUpperCase()) ? val(k).toUpperCase() : val(k)} onChange={(e) => setVal(k, e.target.value)}>
             <option value="">(none: hierarchical block)</option>
             {val(k) && !PREFIXES.some((p) => p.prefix === val(k).toUpperCase()) && <option value={val(k)}>{val(k)} (custom)</option>}

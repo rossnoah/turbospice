@@ -497,6 +497,75 @@ pub struct Elaborated {
 
 /// Parse and elaborate netlist text whose file is (or would be) at `path`.
 pub fn elaborate_text(text: &str, path: &Path, config: &SessionConfig) -> Elaborated {
+    let e = elaborate_once(text, path, config);
+    // A bundled symbol's subcircuit (e.g. `opamp`) called without a `.lib`:
+    // include our own clean-room model for it, so the part works without an
+    // LTspice installation, and say so.
+    let missing = undefined_subckts(&e);
+    if missing.is_empty() {
+        return e;
+    }
+    let files: Vec<(String, PathBuf)> = missing
+        .iter()
+        .filter_map(|n| config.builtin_subckt_file(n).map(|f| (n.clone(), f)))
+        .collect();
+    if files.is_empty() {
+        return e;
+    }
+    let lines: String = files
+        .iter()
+        .map(|(_, f)| format!(".lib \"{}\"\n", f.display()))
+        .collect();
+    let mut retry = elaborate_once(&insert_before_end(text, &lines), path, config);
+    for (n, f) in &files {
+        retry.diagnostics.push(Diagnostic::new(
+            Severity::Note,
+            "builtin-model",
+            format!(
+                "subcircuit \"{n}\" isn't defined; using turbo-spice's ideal model {}",
+                f.display()
+            ),
+        ));
+    }
+    retry
+}
+
+/// Names of subcircuits that elaboration reported as undefined.
+fn undefined_subckts(e: &Elaborated) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for d in &e.diagnostics {
+        if d.code != "undefined-subckt" {
+            continue;
+        }
+        let name = d.message.rsplit('`').nth(1).map(str::to_string);
+        if let Some(n) = name.filter(|n| !n.is_empty())
+            && !out.iter().any(|o| o.eq_ignore_ascii_case(&n))
+        {
+            out.push(n);
+        }
+    }
+    out
+}
+
+/// `text` with `lines` inserted before its final `.end` (or appended), so the
+/// line numbers of the original text are unchanged.
+fn insert_before_end(text: &str, lines: &str) -> String {
+    let mut off = 0;
+    let mut end_at = None;
+    for l in text.split_inclusive('\n') {
+        if l.trim().eq_ignore_ascii_case(".end") {
+            end_at = Some(off);
+        }
+        off += l.len();
+    }
+    match end_at {
+        Some(i) => format!("{}{}{}", &text[..i], lines, &text[i..]),
+        None if text.ends_with('\n') || text.is_empty() => format!("{text}{lines}"),
+        None => format!("{text}\n{lines}"),
+    }
+}
+
+fn elaborate_once(text: &str, path: &Path, config: &SessionConfig) -> Elaborated {
     let abs = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
     let n = tspice_netlist::parse_str(text, &abs);
     let opts = config.elab_options(abs.parent());
@@ -1638,6 +1707,50 @@ mod tests {
             &opts,
             &RunControl::default(),
         )
+    }
+
+    #[test]
+    fn bundled_opamp_model_is_used_without_a_lib_line() {
+        // The bundled `opamp` symbol's subcircuit, called with no `.lib`.
+        let text = "* inv amp\nV1 in 0 1\nR1 in n 1k\nR2 n out 10k\nX1 n 0 out opamp Aol=100K GBW=10Meg\n.op\n.end\n";
+        let out = run_text("/tmp/opamp_builtin.cir", text);
+        assert!(out.summary.ok(), "{:?}", out.summary.diagnostics);
+        assert!(
+            out.summary
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "builtin-model" && d.message.contains("opamp.sub")),
+            "{:?}",
+            out.summary.diagnostics
+        );
+        let ds = out.main.expect("op dataset");
+        let v = ds.runs[0]
+            .columns
+            .get(ds.var_index("V(out)").expect("V(out)"), 0)
+            .re;
+        assert!((v + 10.0).abs() < 0.01, "V(out) = {v}");
+        // An explicit `.lib opamp.sub` also resolves to ours without LTspice.
+        let text = "* inv amp\nV1 in 0 1\nR1 in n 1k\nR2 n out 10k\nX1 n 0 out opamp\n.lib opamp.sub\n.op\n.end\n";
+        let out = run_text("/tmp/opamp_lib.cir", text);
+        assert!(out.summary.ok(), "{:?}", out.summary.diagnostics);
+        // An unknown subcircuit still fails.
+        let out = run_text(
+            "/tmp/x.cir",
+            "* t\nX1 a 0 nosuchamp\nR1 a 0 1k\n.op\n.end\n",
+        );
+        assert!(!out.summary.ok());
+    }
+
+    #[test]
+    fn insert_before_end_keeps_line_numbers() {
+        assert_eq!(
+            insert_before_end("t\nR1 a 0 1\n.end\n", ".lib x\n"),
+            "t\nR1 a 0 1\n.lib x\n.end\n"
+        );
+        assert_eq!(
+            insert_before_end("t\nR1 a 0 1", ".lib x\n"),
+            "t\nR1 a 0 1\n.lib x\n"
+        );
     }
 
     #[test]

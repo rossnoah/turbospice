@@ -1,0 +1,20 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "description": "4-stage Dickson charge pump",
+ "family": "rectifier",
+ "features": [
+  {
+   "from": 0.0048,
+   "kind": "avg",
+   "name": "vfinal",
+   "probe": "v(n5)",
+   "to": 0.005
+  }
+ ],
+ "name": "dickson_pump",
+ "probes": [
+  "v(n5)"
+ ],
+ "tstop": 0.005
+}

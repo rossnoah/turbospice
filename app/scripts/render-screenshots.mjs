@@ -49,8 +49,9 @@ const local = join(root, "test-results/render-local");
 mkdirSync(local, { recursive: true });
 const circuits = resolve(repo, "conformance/circuits/schematic");
 const look = join(root, "tests/visual/fixtures/ts_render_look.asc");
-// The gitignored extract lives in the main checkout; a worktree reaches it three levels up.
-const ne555 = [resolve(repo, "re/extract/examples/examples/Educational/NE555.asc"), resolve(repo, "../../../re/extract/examples/examples/Educational/NE555.asc")].find((p) => existsSync(p));
+// A third-party example schematic is rendered only when given explicitly
+// (NE555_ASC=/path/to/NE555.asc); nothing is read from re/extract.
+const ne555 = [process.env.NE555_ASC].find((p) => p && existsSync(p));
 
 const server = await createServer({ root, configFile: join(root, "vite.config.ts"), server: { port, strictPort: true }, logLevel: "warn" });
 await server.listen();

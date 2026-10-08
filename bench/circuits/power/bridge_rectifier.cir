@@ -1,0 +1,13 @@
+* bridge_rectifier: diode bridge + 1 mF reservoir, 50 Hz
+V1 a b SIN(0 17 50)
+Rg b 0 1e6
+.model DMOD D(Is=2e-14 N=1.05 Rs=0.05 Cjo=20e-12 Vj=0.7 M=0.4 Tt=4e-9 Bv=150 Ibv=1e-6)
+D1 a p DMOD
+D2 b p DMOD
+D3 n a DMOD
+D4 n b DMOD
+Rn n 0 0.01
+C1 p n 1000e-6
+RL p n 100
+.tran 0.001 0.2
+.end

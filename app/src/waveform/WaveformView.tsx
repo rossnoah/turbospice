@@ -57,7 +57,9 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
   const models = s.panes.map((p) => doc.paneModel(p));
   const rightAxis = models.some((m) => m.axes[1] !== null);
   const total = s.panes.reduce((a, p) => a + p.weight, 0);
-  const docked = prefs.readoutDock === "right" && doc.hasCursors();
+  // Docked: the readout and integrate card live in a rail beside the plot, never over the data.
+  const docked = prefs.readoutDock === "right" && (doc.hasCursors() || !!doc.integration);
+  const C = plotColors();
   // Panes whose horizontal axis differs from the one below show their own labels.
   const xLabelsFor = (i: number) => !s.syncX || i === s.panes.length - 1 || models[i].xKind === "nyquist" || models[i + 1]?.xKind === "nyquist";
 
@@ -65,7 +67,8 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
     <div
       ref={rootRef}
       className={`${cls}${docked ? " docked" : ""}`}
-      style={{ background: plotColors().bg }}
+      style={{ background: C.bg, "--plot-bg": C.bg, "--plot-fg": C.fg, "--plot-text": C.text, "--plot-axis": C.axis } as React.CSSProperties}
+      data-plot-theme={C.style.theme}
       tabIndex={-1}
       data-testid="waveform-view"
       onKeyDown={(e) => {
@@ -87,8 +90,17 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
           </PaneSlot>
         ))}
       </div>
-      <CursorReadout doc={doc} />
-      <IntegrateCard doc={doc} />
+      {docked ? (
+        <div className="wv-rail" data-testid="readout-rail">
+          <CursorReadout doc={doc} />
+          <IntegrateCard doc={doc} />
+        </div>
+      ) : (
+        <>
+          <CursorReadout doc={doc} />
+          <IntegrateCard doc={doc} />
+        </>
+      )}
       {doc.live && (
         <button className={`wv-live-chip${doc.livePaused ? " paused" : ""}`} onClick={() => doc.setLivePaused(!doc.livePaused)} title={doc.livePaused ? "Resume plot updates" : "Pause plot updates (the simulation keeps running)"}>
           {doc.livePaused ? <Play size={12} /> : <Pause size={12} />}

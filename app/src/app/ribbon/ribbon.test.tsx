@@ -87,6 +87,16 @@ describe("active tool and hint bar", () => {
     expect(place.hint).toContain("Esc");
     expect(modeHint(info({}), key).active).toBe(false);
   });
+  it("doesn't promise repeats for a comment or directive, and says when placing also runs", () => {
+    const key = () => "";
+    const text = modeHint(info({ kind: "place", label: "Place directive", place: "text", placeName: "directive", floating: true }), key);
+    expect(text.hint).not.toMatch(/repeats/);
+    expect(text.hint).toMatch(/Esc or right-click to cancel/);
+    const run = modeHint(info({ kind: "place", label: "Place directive", place: "text", placeName: "directive", floating: true, placeThen: "start the simulation" }), key);
+    expect(run.hint).toMatch(/Click to place it and start the simulation/);
+    expect(run.hint).toMatch(/cancel \(no simulation\)/);
+    expect(modeHint(info({ kind: "place", label: "Place res", place: "symbol", floating: true }), key).hint).toMatch(/repeats/);
+  });
 });
 
 describe("ribbon component", () => {

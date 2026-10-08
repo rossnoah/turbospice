@@ -1,0 +1,28 @@
+* state_variable_ac: three-opamp state-variable filter (HP/BP/LP)
+V1 in 0 DC 0 AC 1
+R1 in s 10e3
+R2 hp s 10e3
+R3 lp s 10e3
+R4 bp q 10e3
+R5 q 0 10e3
+G1 0 1_p q s 0.1
+Rp1 1_p 0 1000000
+Cp1 1_p 0 7.95774715459e-09
+B1 1_o 0 V=12*tanh(V(1_p)/12)
+Ro1 1_o hp 50
+Ri1 hp i1 10e3
+Ci1 i1 bp 1e-9
+G2 0 2_p 0 i1 0.1
+Rp2 2_p 0 1000000
+Cp2 2_p 0 7.95774715459e-09
+B2 2_o 0 V=12*tanh(V(2_p)/12)
+Ro2 2_o bp 50
+Ri2 bp i2 10e3
+Ci2 i2 lp 1e-9
+G3 0 3_p 0 i2 0.1
+Rp3 3_p 0 1000000
+Cp3 3_p 0 7.95774715459e-09
+B3 3_o 0 V=12*tanh(V(3_p)/12)
+Ro3 3_o lp 50
+.ac dec 40 100 1e6
+.end

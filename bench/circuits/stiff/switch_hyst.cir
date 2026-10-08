@@ -1,0 +1,9 @@
+* switch_hyst: voltage switch with hysteresis driven by a sine
+V1 in 0 SIN(0 3 1e3)
+.model SWH SW(Ron=1 Roff=1e6 Vt=0 Vh=0.5)
+S1 out 0 in 0 SWH
+R1 vdd out 1e3
+Vdd vdd 0 5
+C1 out 0 1e-9
+.tran 2.5e-05 0.005
+.end

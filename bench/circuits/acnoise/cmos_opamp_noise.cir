@@ -1,0 +1,21 @@
+* cmos_opamp_noise: two-stage CMOS opamp, G=10, output noise
+Vdd vdd 0 5
+.model NM1 NMOS(Level=1 Vto=0.7 Kp=110e-6 Gamma=0.45 Phi=0.7 Lambda=0.03 Tox=20e-9 Cgso=3e-10 Cgdo=3e-10 Cj=2e-4 Cjsw=1e-9 Mj=0.5 Mjsw=0.33 Pb=0.8)
+.model PM1 PMOS(Level=1 Vto=-0.75 Kp=45e-6 Gamma=0.5 Phi=0.7 Lambda=0.04 Tox=20e-9 Cgso=3e-10 Cgdo=3e-10 Cj=3e-4 Cjsw=1.2e-9 Mj=0.5 Mjsw=0.33 Pb=0.8)
+V1 inp 0 DC 2.5 AC 1
+M1 d1 fb tail 0 NM1 W=20e-6 L=2e-6
+M2 d2 inp tail 0 NM1 W=20e-6 L=2e-6
+M3 d1 d1 vdd vdd PM1 W=40e-6 L=2e-6
+M4 d2 d1 vdd vdd PM1 W=40e-6 L=2e-6
+M5 tail bn 0 0 NM1 W=20e-6 L=2e-6
+M6 out d2 vdd vdd PM1 W=160e-6 L=2e-6
+M7 out bn 0 0 NM1 W=40e-6 L=2e-6
+Cc d2 cz 3e-12
+Rz cz out 2e3
+Ib vdd bn 20e-6
+M8 bn bn 0 0 NM1 W=20e-6 L=2e-6
+Rf out fb 90e3
+Rg fb 0 10e3
+CL out 0 5e-12
+.noise v(out) V1 dec 10 10 1e8
+.end

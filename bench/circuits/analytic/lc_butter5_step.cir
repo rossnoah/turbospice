@@ -1,0 +1,11 @@
+* lc_butter5_step: butter LC ladder n=5, step
+V1 src 0 PWL(0 0 1e-07 0 1.2e-07 2)
+Rs src in 50
+C1 in 0 1.96726328617e-09
+L2 in n2 1.287590537e-05
+C3 n2 0 6.36619772368e-09
+L4 n2 n4 1.287590537e-05
+C5 n4 0 1.96726328617e-09
+RL n4 0 50
+.tran 4e-08 8e-06
+.end

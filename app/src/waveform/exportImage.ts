@@ -1,33 +1,38 @@
 /**
- * Plot images: every pane with its legend, rendered off-screen at 2× (or any
- * scale) in the screen or print colours, as PNG, SVG or for the clipboard.
- * `renderPlotImage` is also what printing uses (the app's print pipeline
- * draws the returned image).
+ * Plot images: every pane with its legend (and the `.step` colour key),
+ * rendered off-screen in any plot theme as PNG (at a chosen DPI), SVG or
+ * PDF, or copied to the clipboard. `renderPlotImage` is also what printing
+ * uses (the app's print pipeline draws the returned image).
  *
- * SVG output runs the same `drawPane` code against `SvgContext`, a recording
- * stand-in for the subset of CanvasRenderingContext2D the renderer uses.
+ * SVG and PDF run the same `drawPane` code against `RecordingContext`
+ * (vector.ts), so vector output matches the screen.
  */
-import { runLabel } from "./data";
+import { interpAt, runLabel } from "./data";
 import type { WaveformController } from "./controller";
-import { interpAt } from "./data";
-import { plotColors, type PlotColors } from "./prefs";
-import { drawPane, paneGeom, type CursorDraw } from "./render";
+import { plotColors, type PlotColors, type PlotThemeId } from "./prefs";
+import { drawPane, paneGeom, plotFont, lineDash, stepKeyColor, traceLabelColor, type CursorDraw } from "./render";
+import { RecordingContext, toPdf, toSvg } from "./vector";
+
+/** Colours of an exported image: as on screen, a plot theme, or the app look on white ("print"). */
+export type ImageTheme = "screen" | "print" | PlotThemeId;
 
 export interface PlotImageOptions {
-  /** CSS size of the image (default 1200 × 400 per pane, max 1600 high). */
+  /** Size of the image in CSS px (1 px = 1/96 in; default 1200 × 400 per pane, max 1600 high). */
   width?: number;
   height?: number;
-  /** Pixel scale for PNG (default 2). */
+  /** PNG pixels per CSS px (default 2). Overridden by `dpi`. */
   scale?: number;
-  /** Screen colours, or print colours (white background). */
-  palette?: "screen" | "print";
-  format: "png" | "svg";
+  /** PNG resolution: dots per inch (96 = one pixel per CSS px). */
+  dpi?: number;
+  /** Look of the image (default: as on screen). */
+  palette?: ImageTheme;
+  format: "png" | "svg" | "pdf";
   /** Include cursors (default true). */
   cursors?: boolean;
 }
 
 const LEGEND_H = 22;
-const FONT = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
+const STEPKEY_H = 18;
 
 interface Layout {
   w: number;
@@ -35,10 +40,14 @@ interface Layout {
   panes: { top: number; h: number }[];
 }
 
+export function defaultImageHeight(panes: number): number {
+  return Math.min(1600, 120 + 340 * panes);
+}
+
 function layout(doc: WaveformController, o: PlotImageOptions): Layout {
   const s = doc.state;
   const w = o.width ?? 1200;
-  const h = o.height ?? Math.min(1600, 120 + 340 * s.panes.length);
+  const h = o.height ?? defaultImageHeight(s.panes.length);
   const total = s.panes.reduce((a, p) => a + p.weight, 0);
   let top = 0;
   const panes = s.panes.map((p) => {
@@ -48,6 +57,12 @@ function layout(doc: WaveformController, o: PlotImageOptions): Layout {
     return r;
   });
   return { w, h, panes };
+}
+
+export function imageColors(theme: ImageTheme = "screen"): PlotColors {
+  if (theme === "screen") return plotColors();
+  if (theme === "print") return plotColors("white");
+  return plotColors(theme);
 }
 
 function cursorDraws(doc: WaveformController, paneId: string): CursorDraw[] {
@@ -71,37 +86,151 @@ function cursorDraws(doc: WaveformController, paneId: string): CursorDraw[] {
   return out;
 }
 
+interface LegendEntry {
+  name: string;
+  color: string;
+  /** Line style of a trace in a stepped pane with several traces (null: plain swatch). */
+  dash: number[] | null;
+  /** Its phase curve's line style, when one is drawn. */
+  phaseDash: number[] | null;
+  /** Swatch colour (stepped: neutral unless the trace has a custom colour). */
+  line: string;
+}
+
+/** A short line sample (and the phase sample under it) for a stepped pane's legend. */
+function drawSample(ctx: CanvasRenderingContext2D, n: LegendEntry, x: number): void {
+  const y = LEGEND_H / 2;
+  ctx.strokeStyle = n.line;
+  ctx.lineCap = "round";
+  ctx.lineWidth = 2;
+  ctx.setLineDash(n.dash ?? []);
+  ctx.beginPath();
+  ctx.moveTo(x, n.phaseDash ? y - 2.5 : y);
+  ctx.lineTo(x + 18, n.phaseDash ? y - 2.5 : y);
+  ctx.stroke();
+  if (n.phaseDash) {
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash(n.phaseDash);
+    ctx.beginPath();
+    ctx.moveTo(x, y + 2.5);
+    ctx.lineTo(x + 18, y + 2.5);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.lineCap = "butt";
+}
+
+/** The legend strip: swatch + name (TurboSpice, Publication) or names spread in trace colour (LTspice). */
+function drawLegend(ctx: CanvasRenderingContext2D, names: LegendEntry[], w: number, C: PlotColors): void {
+  const S = C.style;
+  ctx.font = plotFont(S, S.legendSize, S.legendWeight);
+  ctx.textBaseline = "middle";
+  const y = LEGEND_H / 2 + 0.5;
+  if (S.legend === "spread") {
+    const left = 76;
+    const span = (w - left - 16) / Math.max(1, names.length);
+    names.forEach((n, i) => {
+      const cx = left + span * (i + 0.5);
+      ctx.fillStyle = n.color;
+      if (n.dash) {
+        // Stepped pane: the line style tells the traces apart.
+        const tw = ctx.measureText(n.name).width;
+        const x0 = cx - (tw + 23) / 2;
+        drawSample(ctx, n, x0);
+        ctx.textAlign = "left";
+        ctx.fillText(n.name, x0 + 23, y);
+      } else {
+        ctx.textAlign = "center";
+        ctx.fillText(n.name, cx, y);
+      }
+    });
+    return;
+  }
+  ctx.textAlign = "left";
+  let x = 76;
+  for (const n of names) {
+    drawSample(ctx, n, x);
+    ctx.fillStyle = S.theme === "publication" ? C.fg : n.color;
+    ctx.fillText(n.name, x + 23, y);
+    x += 23 + ctx.measureText(n.name).width + 18;
+  }
+}
+
+/** The `.step` colour key row: a short line in each step's hue and its label. */
+function drawStepKey(ctx: CanvasRenderingContext2D, labels: { label: string; run: number }[], w: number, C: PlotColors): void {
+  const S = C.style;
+  ctx.font = plotFont(S, Math.max(9, S.legendSize - 1));
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  const y = STEPKEY_H / 2;
+  let x = 76;
+  for (const { label, run } of labels) {
+    const tw = ctx.measureText(label).width;
+    if (x + 20 + tw > w - 8) {
+      ctx.fillStyle = C.text;
+      ctx.fillText("…", x, y);
+      break;
+    }
+    ctx.strokeStyle = stepKeyColor(C, run);
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 14, y);
+    ctx.stroke();
+    ctx.fillStyle = C.text;
+    ctx.fillText(label, x + 18, y + 0.5);
+    x += 18 + tw + 14;
+  }
+}
+
 /** Draw the whole plot (legends + panes) into a 2D context of CSS size `L.w × L.h`. */
 function drawAll(ctx: CanvasRenderingContext2D, doc: WaveformController, L: Layout, C: PlotColors, dpr: number, o: PlotImageOptions): void {
   const s = doc.state;
   const rightAxis = s.panes.some((p) => doc.paneModel(p).axes[1] !== null);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = C.bg;
+  ctx.fillRect(0, 0, L.w, L.h);
   s.panes.forEach((pane, i) => {
     const { top, h } = L.panes[i];
     const m = doc.paneModel(pane);
+    // Stepped data: hues belong to the steps (also when only one is shown).
+    const stepped = m.stepCount > 1;
+    const lineTraces = [...new Set(m.lines.map((l) => l.trace.id))];
+    const multi = stepped && lineTraces.length > 1;
+    const phased = new Set(m.lines.filter((l) => l.dashed).map((l) => l.trace.id));
     // Legend strip.
     ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * top);
-    ctx.fillStyle = C.bg;
-    ctx.fillRect(0, 0, L.w, LEGEND_H);
-    ctx.font = `600 12px ${FONT}`;
-    ctx.textBaseline = "middle";
-    ctx.textAlign = "left";
-    let x = 76;
-    for (const t of pane.traces) {
-      const col = C.trace(t.color, t.rgb);
-      ctx.fillStyle = col;
-      ctx.fillRect(x, LEGEND_H / 2 - 1.5, 12, 3);
-      ctx.fillText(t.name, x + 16, LEGEND_H / 2 + 0.5);
-      x += 16 + ctx.measureText(t.name).width + 18;
+    drawLegend(
+      ctx,
+      pane.traces.map((t) => {
+        const k = Math.max(0, lineTraces.indexOf(t.id));
+        return {
+          name: t.name,
+          color: traceLabelColor(C, t, stepped),
+          dash: multi ? lineDash(k, false, true) : null,
+          phaseDash: multi && phased.has(t.id) ? lineDash(k, true, true) : null,
+          line: stepped && !t.rgb ? C.fg : C.trace(t.color, t.rgb),
+        };
+      }),
+      L.w,
+      C,
+    );
+    let head = LEGEND_H;
+    if (stepped && pane.traces.length) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * (top + LEGEND_H));
+      drawStepKey(ctx, m.runs.map((r) => ({ run: r, label: runLabel(doc.ds.runs[r]?.params ?? [], r) })), L.w, C);
+      head += STEPKEY_H;
     }
     // Pane.
-    const ph = h - LEGEND_H;
-    const g = paneGeom(L.w, ph, dpr, rightAxis, !s.syncX || i === s.panes.length - 1);
+    const ph = h - head;
+    const xLabels = !s.syncX || i === s.panes.length - 1;
+    const g = paneGeom(L.w, ph, dpr, rightAxis, xLabels, C.style);
     // drawPane resets the transform to (dpr, 0, 0, dpr, 0, 0); shift by translating the context state.
-    const shifted = translated(ctx, dpr * (top + LEGEND_H));
+    const shifted = translated(ctx, dpr * (top + head));
     drawPane(shifted, g, m, doc.cache, {
       grid: s.grid,
       markPoints: s.markPoints,
-      xLabels: !s.syncX || i === s.panes.length - 1,
+      xLabels,
       cursors: o.cursors === false ? [] : cursorDraws(doc, pane.id),
       box: null,
       activeTrace: null,
@@ -130,263 +259,102 @@ function translated(ctx: CanvasRenderingContext2D, dy: number): CanvasRenderingC
   });
 }
 
-/** Render the plot as an image (PNG or SVG blob). */
-export async function renderPlotImage(doc: WaveformController, o: PlotImageOptions): Promise<Blob> {
+/** Record the plot as a vector display list. */
+export function recordPlot(doc: WaveformController, o: PlotImageOptions): RecordingContext {
   const L = layout(doc, o);
-  const C = plotColors(o.palette === "print" ? "white" : undefined);
-  if (o.format === "svg") {
-    const svg = new SvgContext(L.w, L.h);
-    drawAll(svg as unknown as CanvasRenderingContext2D, doc, L, C, 1, o);
-    return new Blob([svg.toString()], { type: "image/svg+xml" });
-  }
-  const scale = o.scale ?? 2;
+  const rec = new RecordingContext(L.w, L.h);
+  drawAll(rec as unknown as CanvasRenderingContext2D, doc, L, imageColors(o.palette), 1, o);
+  return rec;
+}
+
+/** PNG pixels per CSS px for the options (DPI wins over `scale`). */
+export function pngScale(o: Pick<PlotImageOptions, "dpi" | "scale">): number {
+  if (o.dpi && o.dpi > 0) return o.dpi / 96;
+  return o.scale ?? 2;
+}
+
+/** Render the plot as an image (PNG, SVG or PDF blob). */
+export async function renderPlotImage(doc: WaveformController, o: PlotImageOptions): Promise<Blob> {
+  if (o.format === "svg") return new Blob([toSvg(recordPlot(doc, o))], { type: "image/svg+xml" });
+  if (o.format === "pdf") return new Blob([toPdf(recordPlot(doc, o), doc.title()) as BlobPart], { type: "application/pdf" });
+  const L = layout(doc, o);
+  const scale = pngScale(o);
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(L.w * scale);
   canvas.height = Math.round(L.h * scale);
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("No 2D canvas");
-  drawAll(ctx, doc, L, C, scale, o);
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG encoding failed"))), "image/png"));
+  ctx.imageSmoothingEnabled = true;
+  drawAll(ctx, doc, L, imageColors(o.palette), scale, o);
+  const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG encoding failed"))), "image/png"));
+  const dpi = o.dpi ?? scale * 96;
+  return withPngDpi(blob, dpi);
 }
 
-/** Copy the plot to the clipboard as a PNG image. */
-export async function copyPlotImage(doc: WaveformController, palette: "screen" | "print" = "screen"): Promise<void> {
-  const blob = await renderPlotImage(doc, { format: "png", palette });
+/** Copy the plot to the clipboard: a 2× PNG, plus SVG where the clipboard takes it. */
+export async function copyPlotImage(doc: WaveformController, palette: ImageTheme = "screen"): Promise<void> {
   if (!navigator.clipboard || typeof ClipboardItem === "undefined") throw new Error("The clipboard isn't available here");
-  await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+  // WebKit only allows clipboard writes inside the user gesture: build the item now with promised blobs.
+  const items: Record<string, Promise<Blob>> = { "image/png": renderPlotImage(doc, { format: "png", palette, dpi: 192 }) };
+  const supports = (ClipboardItem as unknown as { supports?: (t: string) => boolean }).supports;
+  if (supports?.("image/svg+xml")) items["image/svg+xml"] = renderPlotImage(doc, { format: "svg", palette });
+  await navigator.clipboard.write([new ClipboardItem(items)]);
 }
 
-// ---------------------------------------------------------------- SVG recording context
+// ---------------------------------------------------------------- PNG resolution (pHYs)
 
-type M = [number, number, number, number, number, number];
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
 
-const mul = (m: M, n: M): M => [
-  m[0] * n[0] + m[2] * n[1],
-  m[1] * n[0] + m[3] * n[1],
-  m[0] * n[2] + m[2] * n[3],
-  m[1] * n[2] + m[3] * n[3],
-  m[0] * n[4] + m[2] * n[5] + m[4],
-  m[1] * n[4] + m[3] * n[5] + m[5],
-];
-
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const n2 = (v: number) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : 0);
-
-let measurer: CanvasRenderingContext2D | null = null;
-
-interface SvgState {
-  m: M;
-  fillStyle: string;
-  strokeStyle: string;
-  lineWidth: number;
-  dash: number[];
-  font: string;
-  textAlign: CanvasTextAlign;
-  textBaseline: CanvasTextBaseline;
-  globalAlpha: number;
-  clip: string | null;
+function crc32(bytes: Uint8Array): number {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
 }
 
 /**
- * Records the Canvas 2D calls the plot renderer makes and writes SVG.
- * Supports paths (moveTo, lineTo, arc, arcTo, ellipse, rect, closePath),
- * fill/stroke, rectangles, text, dashes, transforms, alpha and rect clips.
+ * Write the resolution into a PNG (a `pHYs` chunk after IHDR), so word
+ * processors place a 300 DPI export at its physical size.
  */
-export class SvgContext {
-  private out: string[] = [];
-  private defs: string[] = [];
-  private path: string[] = [];
-  private st: SvgState = { m: [1, 0, 0, 1, 0, 0], fillStyle: "#000", strokeStyle: "#000", lineWidth: 1, dash: [], font: "10px sans-serif", textAlign: "start", textBaseline: "alphabetic", globalAlpha: 1, clip: null };
-  private stack: SvgState[] = [];
-  private clipSeq = 0;
-  lineJoin: CanvasLineJoin = "round";
-  lineCap: CanvasLineCap = "round";
+export function setPngDpi(png: Uint8Array, dpi: number): Uint8Array {
+  const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+  if (png.length < 33 || sig.some((b, i) => png[i] !== b)) return png;
+  const ppm = Math.round(dpi / 0.0254);
+  const chunk = new Uint8Array(21);
+  const dv = new DataView(chunk.buffer);
+  dv.setUint32(0, 9);
+  chunk.set([0x70, 0x48, 0x59, 0x73], 4); // "pHYs"
+  dv.setUint32(8, ppm);
+  dv.setUint32(12, ppm);
+  chunk[16] = 1; // metre
+  dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+  // Drop an existing pHYs, insert ours after IHDR (8 + 25 bytes).
+  const parts: Uint8Array[] = [png.subarray(0, 33), chunk];
+  let p = 33;
+  while (p + 8 <= png.length) {
+    const len = new DataView(png.buffer, png.byteOffset + p).getUint32(0);
+    const type = String.fromCharCode(...png.subarray(p + 4, p + 8));
+    const end = p + 12 + len;
+    if (type !== "pHYs") parts.push(png.subarray(p, end));
+    p = end;
+  }
+  const out = new Uint8Array(parts.reduce((a, b) => a + b.length, 0));
+  let o = 0;
+  for (const b of parts) {
+    out.set(b, o);
+    o += b.length;
+  }
+  return out;
+}
 
-  constructor(
-    readonly width: number,
-    readonly height: number,
-  ) {}
-
-  // -- state properties
-  get fillStyle() {
-    return this.st.fillStyle;
-  }
-  set fillStyle(v: string) {
-    this.st.fillStyle = String(v);
-  }
-  get strokeStyle() {
-    return this.st.strokeStyle;
-  }
-  set strokeStyle(v: string) {
-    this.st.strokeStyle = String(v);
-  }
-  get lineWidth() {
-    return this.st.lineWidth;
-  }
-  set lineWidth(v: number) {
-    this.st.lineWidth = v;
-  }
-  get font() {
-    return this.st.font;
-  }
-  set font(v: string) {
-    this.st.font = v;
-  }
-  get textAlign() {
-    return this.st.textAlign;
-  }
-  set textAlign(v: CanvasTextAlign) {
-    this.st.textAlign = v;
-  }
-  get textBaseline() {
-    return this.st.textBaseline;
-  }
-  set textBaseline(v: CanvasTextBaseline) {
-    this.st.textBaseline = v;
-  }
-  get globalAlpha() {
-    return this.st.globalAlpha;
-  }
-  set globalAlpha(v: number) {
-    this.st.globalAlpha = v;
-  }
-  setLineDash(d: number[]) {
-    this.st.dash = [...d];
-  }
-
-  // -- transforms
-  setTransform(a: number, b: number, c: number, d: number, e: number, f: number) {
-    this.st.m = [a, b, c, d, e, f];
-  }
-  translate(x: number, y: number) {
-    this.st.m = mul(this.st.m, [1, 0, 0, 1, x, y]);
-  }
-  rotate(t: number) {
-    this.st.m = mul(this.st.m, [Math.cos(t), Math.sin(t), -Math.sin(t), Math.cos(t), 0, 0]);
-  }
-  scale(x: number, y: number) {
-    this.st.m = mul(this.st.m, [x, 0, 0, y, 0, 0]);
-  }
-  save() {
-    this.stack.push({ ...this.st, dash: [...this.st.dash] });
-  }
-  restore() {
-    const s = this.stack.pop();
-    if (s) this.st = s;
-  }
-
-  private pt(x: number, y: number): [number, number] {
-    const m = this.st.m;
-    return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
-  }
-  private scaleFactor(): number {
-    const m = this.st.m;
-    return Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) || 1;
-  }
-
-  // -- paths
-  beginPath() {
-    this.path = [];
-  }
-  moveTo(x: number, y: number) {
-    const [a, b] = this.pt(x, y);
-    this.path.push(`M${n2(a)} ${n2(b)}`);
-  }
-  lineTo(x: number, y: number) {
-    const [a, b] = this.pt(x, y);
-    this.path.push(`L${n2(a)} ${n2(b)}`);
-  }
-  closePath() {
-    this.path.push("Z");
-  }
-  rect(x: number, y: number, w: number, h: number) {
-    this.moveTo(x, y);
-    this.lineTo(x + w, y);
-    this.lineTo(x + w, y + h);
-    this.lineTo(x, y + h);
-    this.closePath();
-  }
-  arc(x: number, y: number, r: number, a0: number, a1: number) {
-    this.ellipse(x, y, r, r, 0, a0, a1);
-  }
-  ellipse(x: number, y: number, rx: number, ry: number, _rot: number, a0: number, a1: number) {
-    const full = Math.abs(a1 - a0) >= Math.PI * 2 - 1e-9;
-    const steps = full ? 48 : Math.max(4, Math.ceil((Math.abs(a1 - a0) / (Math.PI * 2)) * 48));
-    for (let i = 0; i <= steps; i++) {
-      const t = a0 + ((a1 - a0) * i) / steps;
-      const px = x + rx * Math.cos(t);
-      const py = y + ry * Math.sin(t);
-      if (i === 0 && (this.path.length === 0 || full)) this.moveTo(px, py);
-      else this.lineTo(px, py);
-    }
-    if (full) this.closePath();
-  }
-  arcTo(x1: number, y1: number) {
-    this.lineTo(x1, y1);
-  }
-  clip() {
-    const id = `c${++this.clipSeq}`;
-    this.defs.push(`<clipPath id="${id}"><path d="${this.path.join("")}"/></clipPath>`);
-    this.st.clip = id;
-  }
-
-  private attrs(kind: "fill" | "stroke"): string {
-    const s = this.st;
-    const alpha = s.globalAlpha < 1 ? ` opacity="${s.globalAlpha}"` : "";
-    const clip = s.clip ? ` clip-path="url(#${s.clip})"` : "";
-    if (kind === "fill") return `fill="${esc(s.fillStyle)}" stroke="none"${alpha}${clip}`;
-    const k = this.scaleFactor();
-    const dash = s.dash.length ? ` stroke-dasharray="${s.dash.map((d) => n2(d * k)).join(" ")}"` : "";
-    return `fill="none" stroke="${esc(s.strokeStyle)}" stroke-width="${n2(s.lineWidth * k)}" stroke-linejoin="${this.lineJoin}" stroke-linecap="${this.lineCap}"${dash}${alpha}${clip}`;
-  }
-  fill() {
-    if (this.path.length) this.out.push(`<path d="${this.path.join("")}" ${this.attrs("fill")}/>`);
-  }
-  stroke() {
-    if (this.path.length) this.out.push(`<path d="${this.path.join("")}" ${this.attrs("stroke")}/>`);
-  }
-  fillRect(x: number, y: number, w: number, h: number) {
-    const saved = this.path;
-    this.beginPath();
-    this.rect(x, y, w, h);
-    this.fill();
-    this.path = saved;
-  }
-  strokeRect(x: number, y: number, w: number, h: number) {
-    const saved = this.path;
-    this.beginPath();
-    this.rect(x, y, w, h);
-    this.stroke();
-    this.path = saved;
-  }
-  clearRect() {}
-
-  // -- text
-  measureText(text: string): TextMetrics {
-    if (!measurer && typeof document !== "undefined") measurer = document.createElement("canvas").getContext("2d");
-    if (measurer) {
-      measurer.font = this.st.font;
-      return measurer.measureText(text);
-    }
-    const px = Number(/(\d+(?:\.\d+)?)px/.exec(this.st.font)?.[1] ?? 10);
-    return { width: text.length * px * 0.55 } as TextMetrics;
-  }
-  fillText(text: string, x: number, y: number) {
-    const s = this.st;
-    const m = s.m;
-    const anchor = s.textAlign === "center" ? "middle" : s.textAlign === "right" || s.textAlign === "end" ? "end" : "start";
-    const base = s.textBaseline === "middle" ? "central" : s.textBaseline === "top" ? "hanging" : s.textBaseline === "bottom" ? "text-after-edge" : "alphabetic";
-    const size = Number(/(\d+(?:\.\d+)?)px/.exec(s.font)?.[1] ?? 10);
-    const weight = /\b(600|700|bold)\b/.exec(s.font)?.[1] ?? "normal";
-    const tf = `matrix(${m.map(n2).join(" ")})`;
-    const alpha = s.globalAlpha < 1 ? ` opacity="${s.globalAlpha}"` : "";
-    const clip = s.clip ? ` clip-path="url(#${s.clip})"` : "";
-    this.out.push(
-      `<text transform="${tf}" x="${n2(x)}" y="${n2(y)}" fill="${esc(s.fillStyle)}" font-family="${esc(FONT)}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="${base}"${alpha}${clip}>${esc(text)}</text>`,
-    );
-  }
-
-  toString(): string {
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${this.width}" height="${this.height}" viewBox="0 0 ${this.width} ${this.height}"><defs>${this.defs.join("")}</defs>${this.out.join("\n")}</svg>\n`;
-  }
+async function withPngDpi(blob: Blob, dpi: number): Promise<Blob> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  return new Blob([setPngDpi(bytes, dpi) as BlobPart], { type: "image/png" });
 }

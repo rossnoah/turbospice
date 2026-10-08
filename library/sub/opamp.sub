@@ -1,0 +1,16 @@
+* turbo-spice ideal single-pole op amp (clean-room; MIT OR Apache-2.0).
+*
+* Pins match library/sym/OpAmps/opamp.asy: invin (-), noninvin (+), out.
+* Parameters (set on the symbol's SpiceLine):
+*   Aol  open-loop DC gain (V/V)
+*   GBW  gain-bandwidth product (Hz)
+* The output is an ideal voltage source (no rails, no slew limit, no supply
+* pins), so it suits textbook circuits: amplifiers, filters, integrators.
+* Textbook model: a transconductance Aol into 1 ohm, with a capacitor that
+* puts the dominant pole at GBW/Aol, buffered by a unity-gain VCVS.
+.subckt opamp invin noninvin out params: Aol=100K GBW=10Meg
+G1 0 pole noninvin invin {Aol}
+R1 pole 0 1
+C1 pole 0 {Aol/(6.283185307179586*GBW)}
+E1 out 0 pole 0 1
+.ends opamp

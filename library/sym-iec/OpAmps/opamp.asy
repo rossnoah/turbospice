@@ -13,7 +13,7 @@ SYMATTR Prefix X
 SYMATTR Value opamp
 SYMATTR SpiceLine Aol=100K
 SYMATTR SpiceLine2 GBW=10Meg
-SYMATTR Description Single-pole op amp macromodel; needs a .subckt named by Value (e.g. .lib opamp.sub)
+SYMATTR Description Single-pole op amp (Aol, GBW). Uses the bundled ideal model library/sub/opamp.sub unless a .subckt named by Value is included
 PIN -32 48 NONE 0
 PINATTR PinName invin
 PINATTR SpiceOrder 1

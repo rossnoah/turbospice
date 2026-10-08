@@ -6,9 +6,9 @@
  */
 import { linter, lintGutter, type Diagnostic as CmDiagnostic } from "@codemirror/lint";
 import { Compartment, EditorState, RangeSetBuilder, type Extension, type Text } from "@codemirror/state";
-import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from "@codemirror/view";
+import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from "@codemirror/view";
 import type { RunDiagnostic } from "../bridge/engine";
-import { includeRange } from "./netlistText";
+import { includeRange, netlisterMarkers } from "./netlistText";
 
 /** Lint delay after the last keystroke (the acceptance target is < 1 s end to end). */
 export const LINT_DELAY_MS = 350;
@@ -88,6 +88,85 @@ export const includeLinks = ViewPlugin.fromClass(
   { decorations: (v) => v.decorations },
 );
 
+// ---------------------------------------------------------------- netlister markers
+
+const SECTION_TIP = (element: string, inst: string) =>
+  `${element} is the schematic part ${inst}. LTspice's netlister writes the § to mark a schematic instance name; results call it ${inst} (${/^x/i.test(element) ? `Ix(${inst}:pin)` : `I(${inst})`}).`;
+const ANNOTATION_TIP = (items: string[]) =>
+  `Back-annotation comment written by the netlister (;§pnba): the symbol's pin names in node order${items.length ? ` (${items.join(", ")})` : ""}. The simulator ignores it.`;
+
+/** The `;§pnba …` comment of a read-only netlist, shown as a small "pins: …" chip. */
+class AnnotationChip extends WidgetType {
+  constructor(
+    readonly kind: string,
+    readonly items: string[],
+  ) {
+    super();
+  }
+  eq(o: AnnotationChip): boolean {
+    return o.kind === this.kind && o.items.join(")") === this.items.join(")");
+  }
+  toDOM(): HTMLElement {
+    const el = document.createElement("span");
+    el.className = "cm-backanno";
+    el.title = ANNOTATION_TIP(this.items);
+    el.textContent = this.kind === "pnba" ? `pins: ${this.items.join(" · ")}` : `;§${this.kind}`;
+    return el;
+  }
+  ignoreEvent(): boolean {
+    return false;
+  }
+}
+
+function markerDecorations(view: EditorView, readOnly: boolean): DecorationSet {
+  const b = new RangeSetBuilder<Decoration>();
+  for (const { from, to } of view.visibleRanges) {
+    let pos = from;
+    while (pos <= to) {
+      const line = view.state.doc.lineAt(pos);
+      if (line.text.includes("§")) {
+        const m = netlisterMarkers(line.text);
+        if (m.section) {
+          const at = line.from + m.section.at;
+          b.add(at, at + 1, Decoration.mark({ class: "cm-section-sign", attributes: { title: SECTION_TIP(m.section.element, m.section.inst) } }));
+        }
+        if (m.annotation) {
+          const a = m.annotation;
+          b.add(
+            line.from + a.from,
+            line.from + a.to,
+            readOnly
+              ? Decoration.replace({ widget: new AnnotationChip(a.kind, a.items) })
+              : Decoration.mark({ class: "cm-backanno-text", attributes: { title: ANNOTATION_TIP(a.items) } }),
+          );
+        }
+      }
+      pos = line.to + 1;
+    }
+  }
+  return b.finish();
+}
+
+/**
+ * Explain LTspice's netlister markers: a tooltip on the `§` of `X§X1`, and
+ * the `;§pnba` pin-name comment folded into a "pins: …" chip in read-only
+ * (generated) netlists, dimmed with a tooltip in editable ones.
+ */
+export function netlisterMarkerView(readOnly: boolean): Extension {
+  return ViewPlugin.fromClass(
+    class {
+      decorations: DecorationSet;
+      constructor(view: EditorView) {
+        this.decorations = markerDecorations(view, readOnly);
+      }
+      update(u: ViewUpdate) {
+        if (u.docChanged || u.viewportChanged) this.decorations = markerDecorations(u.view, readOnly);
+      }
+    },
+    { decorations: (v) => v.decorations },
+  );
+}
+
 export interface ClickActions {
   /** Ctrl/⌘+click at a document position; return true if handled. */
   modClick(view: EditorView, pos: number): boolean;
@@ -145,4 +224,17 @@ export const linkTheme = EditorView.baseTheme({
   ".cm-inc-link": { textDecoration: "underline dotted", textUnderlineOffset: "3px" },
   "&.cm-mod-held .cm-inc-link": { textDecoration: "underline", color: "var(--accent)", cursor: "pointer" },
   ".cm-lintRange-error": { textDecorationColor: "var(--err, #d13438)" },
+  ".cm-section-sign": { opacity: "0.45", cursor: "help" },
+  ".cm-backanno-text": { opacity: "0.55", cursor: "help" },
+  ".cm-backanno": {
+    marginLeft: "1.2ch",
+    padding: "0 5px",
+    borderRadius: "3px",
+    border: "1px solid var(--border, #c8c8c8)",
+    background: "var(--bg-2, #f3f3f3)",
+    color: "var(--fg-2, #6b6b6b)",
+    fontSize: "0.85em",
+    fontStyle: "italic",
+    cursor: "help",
+  },
 });
