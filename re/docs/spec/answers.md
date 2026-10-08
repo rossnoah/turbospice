@@ -531,6 +531,17 @@ preprocessing, Xj, Ld, Nfs, Ucrit/Uexp, Delta, Neff, Vmax, Theta, Eta, Kappa) to
   Vgs=Vds=5: Id 1.91046e-3, gm 5.4585e-4, gds 1.8875e-4 (numerical dId/dVd: 5.05e-5));
 - level 3 at Vds=0 in weak inversion: gds = β·(Vgsx−Vth) without SPICE's exp factor;
 - level 2: when the Grove-Frohman Vdsat is clamped at 0 the derivatives are 0 too.
+- level 2 punch-through (SPICE3's limited length, `xleff < xwb`, xwb = Xd·√Pb or 0.25 µm
+  without Nsub): LTspice keeps SPICE3's limited xleff and **adds** the saturation current of a
+  channel of length xwb, (Kp·W/xwb)·((Vgs−Vbin−η·Vdsat/2)·Vdsat − γ·body(Vdsat)/1.5), in both
+  regions while the limit is active. Oracle (`Vg=3 Vb=-1`, `NMOS(Level=2 Kp=50u Vto=.7
+  Tox=50n Nsub=1e14)` W=20u): the extra 7.6885e-4 A is the same for L = 1…4 µm and for Vds =
+  0.01…5 V; it equals our own L=100µm device scaled to W/L = 20/xwb at Vds = Vdsat. With
+  `Lambda=0.3` (no Nsub, L=2u, Vg=5) the difference from SPICE3 starts exactly where
+  2µm·(1−0.3·Vds) < 0.25µm. Coverage `mos2_dc1`, `mos2_dc2`; circuits `/tmp`-only probes
+  `ns2`/`ns6`/`lm` (Nsub 1e14/1e15, L 1–6 µm, Vb 0/−1/−3) all match to 1e-6 after the fix.
+- Observed with these probes: with `.dc` and `.step param vb list 0 -0.5 -1 -2`, LTspice runs
+  the steps in the written order (run 1 has V(b)=0), while tspice sorts them ascending.
 - `Wd` narrows the channel of levels 1, 2 and 3 (W−2·Wd); `Rds` sits between the internal
   drain and source (in series with Rd and Rs): with Rds=10k Rd=100 Rs=50 the off current at
   3 V is 3/10150.

@@ -371,7 +371,8 @@ pub fn moseq2(p: &Mos2Par, lvgs: f64, lvds: f64, lvbs: f64, vt: f64) -> ChanOut 
     if p.nsub == 0.0 {
         xwb = 0.25e-6;
     }
-    if xleff < xwb {
+    let punch = xleff < xwb;
+    if punch {
         xleff = xwb / (1.0 + (deltal - xld) / xwb);
         clfact = xleff / leff;
         let dfact = xleff * xleff / (xwb * xwb);
@@ -431,23 +432,39 @@ pub fn moseq2(p: &Mos2Par, lvgs: f64, lvds: f64, lvbs: f64, vt: f64) -> ChanOut 
         out.gmbs = gbson * expg - out.gm * dodvbs - tmp * dxndvb;
         return out;
     }
+    // At punch-through (the limited xleff above) LTspice adds the
+    // saturation current of a channel of length xwb, in the linear and the
+    // saturation region alike (oracle: coverage mos2_dc1 lambda=0.3 and
+    // mos2_dc2 nsub=1e14; the extra is independent of L and Vds and equals
+    // kp*W/xwb times the saturation body term at vdsat).
+    if punch {
+        let beta_x = p.beta * ufact * leff / xwb;
+        let cdx = beta_x * ((lvgs - vbin - eta * vdsat / 2.0) * vdsat - gammad * bodys / 1.5);
+        let t = beta_x * (lvgs - vbin - eta * vdsat - gammad * bsarg);
+        out.cdrain += cdx;
+        out.gm += cdx * dudvgs / ufact + beta_x * vdsat + t * dsdvgs;
+        out.gds += cdx * dudvds / ufact - beta_x * dgdvds * bodys / 1.5;
+        out.gmbs += cdx * dudvbs / ufact
+            - beta_x * (gdbdvs + dgdvbs * bodys / 1.5 - factor * vdsat)
+            + t * dsdvbs;
+    }
     if lvds <= vdsat {
         // linear region
         let cd = beta1 * ((lvgs - vbin - eta * lvds / 2.0) * lvds - gammad * body / 1.5);
-        out.cdrain = cd;
-        out.gm = cd * (dudvgs / ufact - dldvgs / clfact) + beta1 * lvds;
-        out.gds = cd * (dudvds / ufact - dldvds / clfact)
+        out.cdrain += cd;
+        out.gm += cd * (dudvgs / ufact - dldvgs / clfact) + beta1 * lvds;
+        out.gds += cd * (dudvds / ufact - dldvds / clfact)
             + beta1 * (lvgs - vbin - eta * lvds - gammad * barg - dgdvds * body / 1.5);
-        out.gmbs = cd * (dudvbs / ufact - dldvbs / clfact)
+        out.gmbs += cd * (dudvbs / ufact - dldvbs / clfact)
             - beta1 * (gdbdv + dgdvbs * body / 1.5 - factor * lvds);
     } else {
         // saturation region
         let cd = beta1 * ((lvgs - vbin - eta * vdsat / 2.0) * vdsat - gammad * bodys / 1.5);
-        out.cdrain = cd;
+        out.cdrain += cd;
         let t = beta1 * (lvgs - vbin - eta * vdsat - gammad * bsarg);
-        out.gm = cd * (dudvgs / ufact - dldvgs / clfact) + beta1 * vdsat + t * dsdvgs;
-        out.gds = -cd * dldvds / clfact - beta1 * dgdvds * bodys / 1.5;
-        out.gmbs = cd * (dudvbs / ufact - dldvbs / clfact)
+        out.gm += cd * (dudvgs / ufact - dldvgs / clfact) + beta1 * vdsat + t * dsdvgs;
+        out.gds += -cd * dldvds / clfact - beta1 * dgdvds * bodys / 1.5;
+        out.gmbs += cd * (dudvbs / ufact - dldvbs / clfact)
             - beta1 * (gdbdvs + dgdvbs * bodys / 1.5 - factor * vdsat)
             + t * dsdvbs;
     }

@@ -1,5 +1,4 @@
 * MOSFET level 2, dc bench: vto vt0 kp gamma phi lambda u0 uo
-* tspice: tier=known-diff reason="wrong-result: MOS2 lambda=0.3 saturation current 6.5x off"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -1

@@ -70,8 +70,6 @@ types_jfet_mesfet tier=known-diff reason="small-diff: source current Is(J1)/Is(Z
 mos1_ac2 tier=known-diff reason="unsupported: tt (bulk diode transit time) on MOS1 body diodes ignored in .ac"
 mos1_temp1 tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
 mos1_tran_tox tier=known-diff reason="wrong-result: tox=5n gate capacitance (Meyer) transient differs (5.3 V vs 0.5 V at edge)"
-mos2_dc1 tier=known-diff reason="wrong-result: MOS2 lambda=0.3 saturation current 6.5x off"
-mos2_dc2 tier=known-diff reason="wrong-result: MOS2 nsub=1e14 drain current 2x off"
 mos2_temp1 tier=known-diff reason="unsupported: t_measured on MOS2 handled differently (Id 12% off, bulk leakage 94x)"
 mos2_tran_cgdo tier=known-diff reason="wrong-result: MOS2 transient (Meyer gate caps) differs even for the base card"
 mos2_tran_cgso tier=known-diff reason="wrong-result: MOS2 transient (Meyer gate caps) differs even for the base card"
