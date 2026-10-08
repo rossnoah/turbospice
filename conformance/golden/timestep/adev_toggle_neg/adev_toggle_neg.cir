@@ -1,0 +1,12 @@
+* Toggle flip-flop with negative logic levels and Trise (D from /Q): /Q
+* starts at vlow at the operating point and ramps on its own from there;
+* D is read at the new point. LTspice's ramps ring (trapezoidal) and its
+* first edge lands 0.7 ns earlier, hence maxerr=0.1.
+* tspice: tier=tolerance points=0.1 signals=V(q),V(qb) maxerr=0.1 nrms=0.01
+V3 clk 0 pulse(-5 0 0 10n 10n .5u 1u)
+A1 qb 0 clk 0 0 qb q 0 DFLOP Vhigh=0 Vlow=-5 Trise=10n
+R1 q 0 1Meg
+R2 qb 0 1Meg
+.tran 5u
+.options numdgt=16 plotwinsize=0
+.end

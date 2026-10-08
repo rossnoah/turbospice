@@ -16,6 +16,9 @@
 
 use num_complex::Complex64;
 
+/// Largest number of terminals of a kernel device.
+const MAXT: usize = 16;
+
 use super::ad::Dual;
 use crate::ctx::{AcCtx, LoadCtx, MatrixAlloc, States, TruncCtx, UnknownAlloc};
 
@@ -34,6 +37,11 @@ pub struct Kernel<const N: usize> {
     /// test (internal nodes whose net current is a cancellation of large
     /// branch currents).
     pub no_check: u64,
+    /// In a transient the current convergence test looks at the first
+    /// `n_check` terminals only (the external ones; an internal node's net
+    /// current is only a KCL residual, and testing it costs LTspice's
+    /// iteration counts an extra iteration per step: bjt/pushpull_tran).
+    pub n_check: usize,
     h: Vec<usize>,
     /// First state slot: `ctrl.len()` limited control voltages, then
     /// (charge, current) per charge branch.
@@ -60,12 +68,14 @@ impl<const N: usize> Kernel<N> {
     pub fn new(term: Vec<usize>, ctrl: Vec<(usize, usize)>, qbr: Vec<(usize, usize)>) -> Self {
         assert!(ctrl.len() <= N);
         let nt = term.len();
+        assert!(nt <= MAXT);
         Self {
             term,
             ctrl,
             qbr,
             no_ac: 0,
             no_check: 0,
+            n_check: nt,
             h: Vec::new(),
             st: 0,
             g: vec![0.0; nt * nt],
@@ -152,7 +162,13 @@ impl<const N: usize> Kernel<N> {
         // convergence test against the linear prediction of the last load
         let mut conv = true;
         if check && self.have_last {
-            for k in 0..nt {
+            // at an operating point every terminal is tested
+            let ncheck = if ck.is_tran() {
+                self.n_check.min(nt)
+            } else {
+                nt
+            };
+            for k in 0..ncheck {
                 if self.no_check & (1 << k) != 0 {
                     continue;
                 }
@@ -175,12 +191,18 @@ impl<const N: usize> Kernel<N> {
         for m in 0..nc {
             ck.st.s[0][self.st + m] = u[m];
         }
-        // terminal currents and Jacobian wrt controls
-        let mut itot: Vec<f64> = i.iter().map(|x| x.v).collect();
-        let mut jac: Vec<[f64; N]> = i.iter().map(|x| x.d).collect();
-        let mut gdc = vec![[0.0f64; N]; nt];
-        gdc.copy_from_slice(&jac);
-        let mut cq = vec![[0.0f64; N]; nt];
+        // terminal currents and Jacobian wrt controls (stack buffers: this
+        // runs for every device in every Newton iteration)
+        let mut itot = [0.0f64; MAXT];
+        let mut jac = [[0.0f64; N]; MAXT];
+        for k in 0..nt {
+            itot[k] = i[k].v;
+            jac[k] = i[k].d;
+            self.idc[k] = i[k].v;
+        }
+        // the small-signal matrices are only needed at an operating point
+        let small_signal = !ck.is_tran();
+        let mut cq = [[0.0f64; N]; MAXT];
         for (k, &(p, n)) in self.qbr.iter().enumerate() {
             let slot = self.q_slot(k);
             ck.st.s[0][slot] = q[k].v;
@@ -189,15 +211,17 @@ impl<const N: usize> Kernel<N> {
             self.iq[k] = iq;
             itot[p] += iq;
             itot[n] -= iq;
-            let ac = self.no_ac & (1 << k) == 0;
+            let ac = small_signal && self.no_ac & (1 << k) == 0;
             for m in 0..nc {
                 let dq = q[k].d[m];
                 if ac {
                     cq[p][m] += dq;
                     cq[n][m] -= dq;
                 }
-                jac[p][m] += ag0 * dq;
-                jac[n][m] -= ag0 * dq;
+                if ag0 != 0.0 {
+                    jac[p][m] += ag0 * dq;
+                    jac[n][m] -= ag0 * dq;
+                }
             }
         }
         // stamp
@@ -208,24 +232,30 @@ impl<const N: usize> Kernel<N> {
             }
             ck.rhs[self.term[k]] -= rhs;
         }
-        self.g.iter_mut().for_each(|x| *x = 0.0);
-        self.c.iter_mut().for_each(|x| *x = 0.0);
         for k in 0..nt {
+            let row = &self.h[k * nt..(k + 1) * nt];
             for (m, &(a, b)) in self.ctrl.iter().enumerate() {
                 let j = jac[k][m];
                 if j != 0.0 {
-                    ck.mat[self.h[k * nt + a]] += j;
-                    ck.mat[self.h[k * nt + b]] -= j;
+                    ck.mat[row[a]] += j;
+                    ck.mat[row[b]] -= j;
                 }
-                self.g[k * nt + a] += gdc[k][m];
-                self.g[k * nt + b] -= gdc[k][m];
-                self.c[k * nt + a] += cq[k][m];
-                self.c[k * nt + b] -= cq[k][m];
             }
         }
-        self.idc
-            .copy_from_slice(&i.iter().map(|x| x.v).collect::<Vec<_>>());
-        self.itot = itot;
+        if small_signal {
+            self.g.iter_mut().for_each(|x| *x = 0.0);
+            self.c.iter_mut().for_each(|x| *x = 0.0);
+            for k in 0..nt {
+                let gk = &i[k].d;
+                for (m, &(a, b)) in self.ctrl.iter().enumerate() {
+                    self.g[k * nt + a] += gk[m];
+                    self.g[k * nt + b] -= gk[m];
+                    self.c[k * nt + a] += cq[k][m];
+                    self.c[k * nt + b] -= cq[k][m];
+                }
+            }
+        }
+        self.itot.copy_from_slice(&itot[..nt]);
         conv
     }
 

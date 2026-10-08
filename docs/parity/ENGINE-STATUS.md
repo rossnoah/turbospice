@@ -18,6 +18,40 @@ How the examples were run: each `.asc` was copied into a temp folder and run wit
 `tspice run --no-store --timeout 180 --ltspice-lib re/extract/lib/lib`, 6 at a time.
 Exit code 0 counts as success.
 
+## Update: time-step control and performance (2026-10-07, later)
+
+Release build, each circuit run alone; LTspice times are its own "Total elapsed time".
+
+| Example | tspice points | LTspice points | tspice | LTspice | Agreement |
+|---|---:|---:|---:|---:|---|
+| LT3007-2.5 (was: stalls) | 1,136 | 1,253 | 0.06 s | 0.11 s | V(out) max error 2.7% of span at the 0.18 s start-up edge, rms 0.2% |
+| LT1761-3 | 1,109 | 1,115 | 0.04 s | 0.10 s | V(out) max 0.2% |
+| ADG5248F | 16,117 | 16,985 | 0.70 s | 1.75 s | median rms 0.04% over all nodes |
+| MC1648 | 220,782 | 223,412 | 5.9 s | 6.4 s | oscillation period within 0.02% |
+| Electrometer | 807,001 | 818,788 | 30 s | 36 s | V(out) rms 1e-4, median node rms 0.09% |
+| P2 | 220,866 | 218,459 | 10.2 s | 12.4 s | period within 0.01% |
+
+What changed (details and oracle circuits in `re/docs/spec/answers.md`, "A-device and
+ideal-diode time steps"):
+
+- `bjt/pushpull_tran` passes: the predictor follows the integration order, and the grid around
+  23.7 µs matches LTspice's step for step.
+- A-devices no longer locate logic thresholds and keep the trapezoidal rule across a decision.
+  Gates and flip-flops with Trise/Tfall reject a step that flips them while it is longer than
+  about half the transition, restart at dur/8, and lag the ramp by half the next step; pin 6
+  ramps on its own; Trise and Tfall default to each other; flip-flops are reset at the operating
+  point with /Q the complement of 0 V. This fixed the LT3007-2.5 stall and the Electrometer
+  toggle phase.
+- Ideal diodes: knees are not located; a region change that makes a node jump by more than 1 V
+  is cut with h/8.
+- The conformance harness checks transient point counts (`points=` in a circuit header).
+  New circuits: `timestep/adev_*`, `timestep/ideal_*`, `timestep/ldo_macro` (an original reduced
+  LDO macromodel), `behavioral/adev_flop_op`. 302 tests: 295 pass, 7 known-diff, 0 fail.
+
+Still different: the output of an A-device with Trise/Tfall into a load. LTspice's ramp ends in
+trapezoidal ringing or an exponential tail, and its level into a resistive load depends on Trise
+and Rout (0.5 V into 1 kΩ with Trise=200u). tspice uses a linear ramp behind Rout.
+
 ## Conformance
 
 The only failure is `bjt/pushpull_tran`, worst error `Ib(Q2) max` 0.255 against a limit of 0.08.
@@ -100,10 +134,9 @@ tspice `.raw` was then read, interpolated onto the LTspice axis (or compared poi
 
 ## Missing features and open work, by priority
 
-1. `bjt/pushpull_tran`: make the transient predictor reject the step at the 23.7 µs ringing, as
-   LTspice does.
-2. Fix the step-size collapse in A-device and `table()` macromodels (LT3007-2.5, which uses the
-   LT3008 model in LT3009.lib). Also look at excess time points in LT1761-3 and ADG5248F.
+1. Done: `bjt/pushpull_tran` (see the update above).
+2. Done: the LT3007-2.5 stall and the excess time points (see the update above). Open: the
+   output dynamics and load level of A-devices with Trise/Tfall.
 3. ~~Accept the passive-component parallel count `xN`~~ Done: capacitors only (R and L reject it on
    the oracle), see `re/docs/spec/answers.md` § Netlist and output naming parity.
 4. ~~Add the IGBT Z element (`NIGBT`/`PIGBT` models).~~ Done (Hefner model). Open: off-state

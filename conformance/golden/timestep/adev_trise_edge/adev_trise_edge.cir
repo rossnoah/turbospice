@@ -1,0 +1,13 @@
+* A-device with Trise/Tfall: a trial step in which its output decision flips
+* is rejected (h/6) while longer than half the transition time; the ramp
+* restarts at dur/8. Rising and falling edges, no load on the gate output.
+* The steps after the decision differ (LTspice's ramp carries its own
+* truncation error), so the falling edge lands about 3 us (6% of Tfall) off.
+* tspice: tier=tolerance points=0.05 signals=V(out) maxerr=0.1
+V1 in 0 PWL(0 0 0.5 5 1 0)
+A1 in 0 0 0 0 0 n1 0 SCHMITT Vt=1.8 Vh=1m
+A2 0 n1 0 0 0 0 out 0 AND Trise=200u Tfall=50u
+R1 out 0 1Meg
+.tran 1
+.options numdgt=16 plotwinsize=0
+.end

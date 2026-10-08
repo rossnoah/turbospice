@@ -1,0 +1,26 @@
+* Reduced LDO macromodel (original): an enable comparator into a gate with
+* Trise, table() transconductors and a VARISTOR clamp on the error amp.
+* The output must start up when the enable ramp crosses 1.8 V.
+* tspice: tier=tolerance points=0.15 signals=V(out),V(on),V(ref)
+V1 in 0 PWL(0 0 1 10)
+A1 in 0 0 0 0 0 en 0 SCHMITT Vt=1.8 Vh=1m
+A2 0 en 0 0 0 0 on 0 AND Trise=200u
+G1 0 ref on 0 table(0 0 1 1m)
+R1 ref 0 1.2k
+C1 ref 0 100n
+G2 0 g ref fb 1m
+R2 g 0 1Meg
+C2 g 0 20p
+V2 cl 0 3
+A3 cl 0 0 0 0 0 g 0 VARISTOR
+G3 gate in g 0 table(-3 0 3 2m)
+R3 in gate 2k
+M1 out gate in in PM
+.model PM VDMOS(Kp=50m Vto=-1 pchan)
+R4 out fb 100k
+R5 fb 0 92k
+C3 out 0 1u
+Rl out 0 250
+.tran 1
+.options numdgt=16 plotwinsize=0
+.end

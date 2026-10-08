@@ -1,5 +1,5 @@
 * PIGBT (polarity mirror), instance area (m^2, replaces the model value) and m
-* tspice: tier=tolerance signals=Ic(Z1),Ic(Z2),Ic(Z3)
+* tspice: tier=tolerance vars=any signals=Ic(Z1),Ic(Z2),Ic(Z3)
 Z1 c g 0 PI
 Z2 c2 g2 0 NI 2e-5
 Z3 c2 g2 0 NI m=3

@@ -93,7 +93,7 @@ const S_A: usize = 1; // clock input value (DFLOP, S/H, COUNTER, PHASEDET a) / f
 const S_C: usize = 2; // COUNTER count / PHASEDET DN
 const S_Q6: usize = 3; // Cout charge pin 6 (+1 current)
 const S_Q7: usize = 5; // Cout charge pin 7 (+1 current)
-const S_B: usize = 7; // PHASEDET b input value
+const S_B: usize = 7; // PHASEDET b input value / DFLOP D input value
 const NST: usize = 8;
 
 /// Noise density of an OTA: constant or expression of `freq` (and nodes).
@@ -208,6 +208,11 @@ struct ADev {
     tr: [Option<(f64, f64, f64, f64)>; 2],
     /// logic of pins 7 and 6 at the last transition (NaN before the first)
     last_l: [f64; 2],
+    /// A transition without Td lags its accepted point by half of the next
+    /// step, which is not known until that step is accepted
+    lag_pending: [bool; 2],
+    /// Breakpoint of a transition without Td (0.9 of its duration)
+    tbp: [f64; 2],
     /// output currents of pins 6 and 7 at the last load (into the device)
     i6: f64,
     i7: f64,
@@ -222,6 +227,11 @@ struct ADev {
 pub struct ADevGroup {
     devs: Vec<ADev>,
     event: bool,
+    /// Step after an accepted point that started a timed transition
+    /// (Trise/Tfall without Td): duration/8 (oracle).
+    restart_step: Option<f64>,
+    /// Time of the last accepted point.
+    prev_time: f64,
 }
 
 impl ADevGroup {
@@ -288,7 +298,9 @@ impl ADevGroup {
         let vlow = p("vlow").unwrap_or(vl_def);
         let rout = p("rout");
         let rdig = rout.unwrap_or(1.0);
-        let trise = p("trise").unwrap_or(0.0);
+        // either time defaults to the other (oracle: XOR with Tfall=5u only
+        // also rises in 5 us)
+        let trise = p("trise").or(p("tfall")).unwrap_or(0.0);
         let tau = p("tau").unwrap_or(0.0);
         let cout = p("cout").unwrap_or(0.0)
             + if tau > 0.0 && !ota && !pd {
@@ -346,6 +358,8 @@ impl ADevGroup {
             hdep: [[[0; 2]; 5]; 2],
             tr: [None, None],
             last_l: [f64::NAN; 2],
+            lag_pending: [false; 2],
+            tbp: [f64::NAN; 2],
             i6: 0.0,
             i7: 0.0,
             g6: 0.0,
@@ -418,7 +432,18 @@ impl ADev {
             Kind::Dflop => {
                 let clk_prev = s1[self.st + S_A] >= self.vref;
                 let clk = hi(2);
-                let mut q = if clk && !clk_prev { hi(0) } else { prev };
+                // Without Trise/Tfall/Td, D is sampled at the last accepted
+                // point: with D fed back from the flop's own output (a
+                // toggle) the value at the edge would otherwise depend on
+                // the decision itself and Newton could not converge. A
+                // timed output only starts to move after the step, so D is
+                // read at the new point (oracle: timestep/adev_toggle_neg)
+                let d_prev = if tran && !self.timed() {
+                    self.used[0] && s1[self.st + S_B] >= self.vref
+                } else {
+                    hi(0)
+                };
+                let mut q = if clk && !clk_prev { d_prev } else { prev };
                 if hi(3) {
                     q = true;
                 }
@@ -481,6 +506,11 @@ impl ADev {
                 }
             }
             Some((start, from, to, dur)) => {
+                let start = if self.lag_pending[pin] && t > start {
+                    start + 0.5 * (t - start)
+                } else {
+                    start
+                };
                 if t <= start {
                     from
                 } else if dur <= 0.0 || t >= start + dur {
@@ -628,20 +658,39 @@ impl DeviceGroup for ADevGroup {
             let mut iext7 = 0.0;
             match d.kind {
                 k if k.digital() => {
-                    let (l, cnt) = d.decide(x, &c.st.s[1], tran);
+                    let (mut l, cnt) = d.decide(x, &c.st.s[1], tran);
+                    // At the operating point a flip-flop is reset whatever
+                    // its inputs, and its /Q pin is the logic complement of
+                    // 0 V rather than of Q (oracle: vhigh <= 0 gives /Q at
+                    // vlow, as in Educational/Electrometer)
+                    let flop = matches!(d.kind, Kind::Dflop | Kind::Srflop);
+                    if flop && !tran {
+                        l = 0.0;
+                    }
                     c.st.s[0][st + S_L] = l;
                     c.st.s[0][st + S_C] = cnt;
                     c.st.s[0][st + S_A] = match d.kind {
                         Kind::Counter => d.v(x, 0),
                         _ => d.v(x, 2),
                     };
+                    if d.kind == Kind::Dflop {
+                        c.st.s[0][st + S_B] = d.v(x, 0);
+                    }
                     let lg = d.pins_logic(l, cnt);
                     if !tran {
                         d.last_l = [b2f(lg[0]), b2f(lg[1])];
                     }
                     v7 = d.level(0, lg[0], c.time, tran);
-                    v6 = if d.kind == Kind::Counter {
+                    // a timed device's pin 6 ramps on its own, with Tfall
+                    // when it falls (oracle: BUF Td=20u Trise=50u Tfall=10u),
+                    // a flip-flop's /Q from its operating-point level
+                    // (timestep/adev_toggle_neg)
+                    v6 = if d.kind == Kind::Counter || (tran && d.timed()) {
                         d.level(1, lg[1], c.time, tran)
+                    } else if flop && !tran {
+                        let v = if 0.0 >= d.vref { d.vlow } else { d.vhigh };
+                        d.last_l[1] = b2f(v == d.vhigh);
+                        v
                     } else {
                         d.vhigh + d.vlow - v7
                     };
@@ -736,9 +785,20 @@ impl DeviceGroup for ADevGroup {
                         iext7 = -(v + vc) * gc;
                         g7 = gc;
                     }
-                    // the clamp level depends on V(1,2): ignore that
-                    // (control inputs change slowly)
+                    // the clamp level follows V(1,2): linearize that too,
+                    // otherwise Newton turns into a fixed-point iteration
+                    // that can cycle when V(1,2) is itself set by the
+                    // clamped current (LT1761 macromodel)
                     if g7 > 0.0 {
+                        let vin = d.v(x, 0) - if d.used[1] { d.v(x, 1) } else { 0.0 };
+                        let s = if vin >= 0.0 { 1.0 } else { -1.0 };
+                        // current into pin 7 = g7*(±vc - vp7): d/dV(1) = ±g7*s
+                        let dv = if v > vc { gc * s } else { -gc * s };
+                        d.dep7[0] = dv;
+                        if d.used[1] {
+                            d.dep7[1] = -dv;
+                        }
+                        d.dep7[4] = -d.dep7[0] - d.dep7[1];
                         // Norton: I = -g7*(v - vlim) -> internal level vlim
                         v7 = v + iext7 / g7;
                         iext7 = 0.0;
@@ -785,7 +845,11 @@ impl DeviceGroup for ADevGroup {
             // stamp the dependent source part for pin 7 (OTA/S&H/PHASEDET)
             let dep_i0 =
                 iext7 - (0..4).map(|k| d.dep7[k] * x[d.n[k]]).sum::<f64>() - d.dep7[4] * x[com];
-            if matches!(d.kind, Kind::Ota | Kind::SampleHold | Kind::PhaseDet) && p7 != com {
+            if matches!(
+                d.kind,
+                Kind::Ota | Kind::SampleHold | Kind::PhaseDet | Kind::Varistor
+            ) && p7 != com
+            {
                 for k in 0..5 {
                     if d.dep7[k] != 0.0 {
                         // current into node p7 = dep7[k]*V(k): matrix gets -dep
@@ -856,7 +920,17 @@ impl DeviceGroup for ADevGroup {
         }
     }
     fn accept(&mut self, _x: &[f64], st: &States, time: f64) {
+        self.restart_step = None;
         for d in &mut self.devs {
+            for pin in 0..2 {
+                if d.lag_pending[pin]
+                    && let Some(tr) = &mut d.tr[pin]
+                    && time > tr.0
+                {
+                    tr.0 += 0.5 * (time - tr.0);
+                    d.lag_pending[pin] = false;
+                }
+            }
             if !d.kind.stateful() {
                 continue;
             }
@@ -872,38 +946,97 @@ impl DeviceGroup for ADevGroup {
             let now = d.pins_logic(st.s[1][s + S_L], st.s[1][s + S_C]);
             let before = d.pins_logic(st.s[2][s + S_L], st.s[2][s + S_C]);
             // pins with their own transition tracker: 7, and 6 for COUNTER
-            let npins = if d.kind == Kind::Counter { 2 } else { 1 };
+            // and timed devices (a flip-flop's /Q may start apart from Q)
+            let flop6 = d.kind.digital() && d.kind != Kind::Counter && d.timed();
+            let npins = if d.kind == Kind::Counter || flop6 {
+                2
+            } else {
+                1
+            };
             for pin in 0..npins {
                 if d.last_l[pin].is_nan() {
                     d.last_l[pin] = b2f(before[pin]);
                 }
-                if now[pin] == before[pin] {
+                let was = if flop6 && pin == 1 {
+                    d.last_l[1] > 0.5
+                } else {
+                    before[pin]
+                };
+                if now[pin] == was {
                     continue;
                 }
                 if !d.timed() {
                     self.event = true;
                 } else {
                     let lv = |l: bool| if l { d.vhigh } else { d.vlow };
-                    let from = d.level(pin, before[pin], time, true);
+                    let from = d.level(pin, was, time, true);
                     let to = lv(now[pin]);
                     let dur = if to > from { d.trise } else { d.tfall };
                     // ramp over the full swing: scale by the remaining part
                     let swing = (d.vhigh - d.vlow).abs().max(1e-30);
                     let dur = dur * ((to - from).abs() / swing);
-                    d.tr[pin] = Some((time + d.td, from, to, dur));
+                    if now[pin] == before[pin] {
+                        // no decision change: /Q leaves its operating-point
+                        // level from the previous point on (oracle:
+                        // Educational/Electrometer, /Q tracks a clock with
+                        // the same rise time from t=0)
+                        d.tr[pin] = Some((self.prev_time, from, to, dur));
+                        d.lag_pending[pin] = false;
+                        d.tbp[pin] = f64::NAN;
+                    } else if d.td == 0.0 && dur > 0.0 {
+                        // Without Td the ramp lags the accepted point by
+                        // half of the step that follows it (dur/8 or the
+                        // step limit: trapezoidal integration of the slew)
+                        // and the integration restarts at 0.9 dur (oracle:
+                        // timestep/adev_trise_edge, adev_glitch)
+                        d.tr[pin] = Some((time, from, to, dur));
+                        d.lag_pending[pin] = true;
+                        if d.kind == Kind::Counter {
+                            // no breakpoint and no step limit (oracle)
+                            d.tbp[pin] = f64::INFINITY;
+                        } else {
+                            d.tbp[pin] = time + 0.9 * dur;
+                            // the step after the decision: dur/8, at most
+                            // the opposite transition time (oracle)
+                            let other = if to > from { d.tfall } else { d.trise };
+                            let first = (dur / 8.0).min(if other > 0.0 { other } else { dur });
+                            let r = self.restart_step.map_or(first, |r| r.min(first));
+                            self.restart_step = Some(r);
+                        }
+                    } else {
+                        d.tr[pin] = Some((time + d.td, from, to, dur));
+                        d.lag_pending[pin] = false;
+                        d.tbp[pin] = f64::NAN;
+                    }
                 }
                 d.last_l[pin] = b2f(now[pin]);
             }
         }
+        self.prev_time = time;
     }
-    fn take_event(&mut self) -> bool {
+    // A decision change does not restart the integration with backward
+    // Euler: LTspice keeps the trapezoidal rule, and its ringing, across it
+    // (oracle: timestep/adev_clock_edge, 10 pF on a 1 ohm output)
+    fn take_restart(&mut self) -> bool {
         std::mem::take(&mut self.event)
+    }
+    fn step_hint(&self, _t: f64) -> f64 {
+        self.restart_step.unwrap_or(f64::INFINITY)
     }
     fn next_breakpoint(&self, t: f64) -> f64 {
         let mut b = f64::INFINITY;
         for d in &self.devs {
-            for (start, _, _, dur) in d.tr.iter().flatten() {
-                for x in [*start, start + dur] {
+            for (pin, &(start, _, _, dur)) in
+                d.tr.iter()
+                    .enumerate()
+                    .filter_map(|(k, t)| Some((k, t.as_ref()?)))
+            {
+                let pts = if !d.tbp[pin].is_nan() {
+                    [d.tbp[pin], f64::INFINITY]
+                } else {
+                    [start, start + dur]
+                };
+                for x in pts {
                     if x > t * (1.0 + 1e-12) + 1e-21 {
                         b = b.min(x);
                     }
@@ -922,54 +1055,56 @@ impl DeviceGroup for ADevGroup {
         }
         (f64::INFINITY, m)
     }
-    fn trunc(&self, c: &TruncCtx, x: &[f64], xp: &[f64]) -> f64 {
+    fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
+        // Logic thresholds are not located: a decision changes at the
+        // accepted point after the crossing and restarts the step at 16x
+        // (see `take_restart`), like a current-controlled switch (oracle:
+        // timestep/adev_clock_edge, behavioral/adev_srflop_schmitt grids).
+        // Devices with Trise/Tfall do bound the crossing: a trial step in
+        // which their output decision changes is rejected and retried with
+        // about h/6 while it is longer than about half the transition time
+        // (oracle: timestep/adev_trise_edge, adev_toggle_neg).
         let h = c.integ.h[0];
         let mut dt = f64::INFINITY;
         for d in &self.devs {
-            let mut lte = |slot: usize| dt = dt.min(c.charge_step(d.st + slot));
             if d.cout > 0.0 {
-                lte(S_Q6);
-                lte(S_Q7);
+                dt = dt.min(c.charge_step(d.st + S_Q6));
+                dt = dt.min(c.charge_step(d.st + S_Q7));
             }
-            if !d.kind.stateful() {
+            // a COUNTER's transitions do not bound the step (oracle: a
+            // Trise=2u counter is stepped over at hmax 1.95 us)
+            if !d.kind.stateful() || matches!(d.kind, Kind::PhaseDet | Kind::Counter) || !d.timed()
+            {
                 continue;
             }
-            let s0 = &c.st.s[0];
-            let s1 = &c.st.s[1];
-            let changed = (s0[d.st + S_L] > 0.5) != (s1[d.st + S_L] > 0.5)
-                || (matches!(d.kind, Kind::Counter | Kind::PhaseDet)
-                    && s0[d.st + S_C] != s1[d.st + S_C]);
-            if !changed {
-                continue;
-            }
-            c.event.set(true);
-            // earliest crossing among the watched inputs
-            let thr: Vec<(usize, f64)> = match d.kind {
-                Kind::Schmitt => {
-                    let l0 = s0[d.st + S_L];
-                    vec![(0, if l0 > 0.5 { d.vt + d.vh } else { d.vt - d.vh })]
-                }
-                Kind::Dflop => vec![(2, d.vref), (3, d.vref), (4, d.vref)],
-                Kind::Srflop | Kind::PhaseDet => vec![(0, d.vref), (1, d.vref)],
-                Kind::Counter => vec![(0, d.vref)],
-                _ => (0..5).map(|k| (k, d.vref)).collect(),
-            };
-            let mut frac = 1.0f64;
-            for (k, th) in thr {
-                if !d.used[k] {
+            let s0 = &c.st.s[0][d.st..];
+            let s1 = &c.st.s[1][d.st..];
+            let now = d.pins_logic(s0[S_L], s0[S_C]);
+            let before = d.pins_logic(s1[S_L], s1[S_C]);
+            let npins = if d.kind == Kind::Counter { 2 } else { 1 };
+            for pin in 0..npins {
+                if now[pin] == before[pin] {
                     continue;
                 }
-                let (a, b) = (d.input(xp, k) - th, d.input(x, k) - th);
-                if (a <= 0.0) != (b <= 0.0) && b != a {
-                    frac = frac.min((a / (a - b)).clamp(0.0, 1.0));
+                let (dur, other) = if now[pin] {
+                    (d.trise, d.tfall)
+                } else {
+                    (d.tfall, d.trise)
+                };
+                if dur <= 0.0 || h <= c.hmin {
+                    continue;
+                }
+                // fitted on the oracle grids (Trise/Tfall 10n..1m, equal and
+                // unequal): steps up to 0.458 dur were accepted, from 0.472
+                // dur rejected; the retry factor 1/6 shifts by a tenth of
+                // the relative difference of the two times
+                let sum = dur + other.max(0.0);
+                if h > 0.465 * dur {
+                    c.reject.set(true);
+                    let k = (1.0 + 0.1 * (2.0 * dur - sum) / sum) / 6.0;
+                    dt = dt.min((h * k).max(c.hmin));
                 }
             }
-            let est = frac * h;
-            if h - est <= 0.01 * h || h <= c.hmin * 10.0 {
-                continue; // crossing near the end of the step: accept
-            }
-            dt = dt.min((est * 1.005).max(c.hmin));
-            c.reject.set(true);
         }
         dt
     }

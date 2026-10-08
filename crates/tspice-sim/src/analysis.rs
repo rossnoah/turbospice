@@ -615,6 +615,11 @@ fn tran(
     let mut xprev = eng.x.clone();
     let mut xprev2 = eng.x.clone();
     let mut have_prev2 = false;
+    let mut xprev3 = eng.x.clone();
+    let mut have_prev3 = false;
+    // accepted points since the last corner, breakpoint or event (the
+    // point on it counts): the quadratic predictor needs three of them
+    let mut since_corner = 0u32;
     let predict = std::env::var_os("TSPICE_NO_PREDICT").is_none();
     let mut nsteps = 0u64;
     let mut rejected = 0u64;
@@ -719,9 +724,22 @@ fn tran(
         if spec.startup {
             eng.src_scale = ((t + hstep) / STARTUP_RAMP).min(1.0);
         }
-        if predict && have_prev2 && order >= 2 {
-            // linear extrapolation of the last two accepted points as the
-            // Newton starting point
+        // Newton starting point: the predictor polynomial has the order of
+        // the integration (oracle, re/docs/spec/answers.md "Transient
+        // predictor"): backward Euler steps extrapolate the last two points
+        // linearly, trapezoidal steps quadratically through the last three,
+        // unless those reach back across a corner or breakpoint.
+        if predict && have_prev3 && order >= 2 && since_corner >= 3 {
+            // Lagrange through the points at 0, -h1, -h1-h2 (relative to
+            // the last one), evaluated at +h
+            let (h1, h2, h) = (hist[0], hist[1], hstep);
+            let l0 = (h + h1) * (h + h1 + h2) / (h1 * (h1 + h2));
+            let l1 = -h * (h + h1 + h2) / (h1 * h2);
+            let l2 = h * (h + h1) / ((h1 + h2) * h2);
+            for (((x, &a), &b), &c) in eng.x.iter_mut().zip(&xprev).zip(&xprev2).zip(&xprev3) {
+                *x = l0 * a + l1 * b + l2 * c;
+            }
+        } else if predict && have_prev2 {
             let r = hstep / hist[0];
             for ((x, &a), &b) in eng.x.iter_mut().zip(&xprev).zip(&xprev2) {
                 *x = a + (a - b) * r;
@@ -813,7 +831,10 @@ fn tran(
             if order == 1 && maxord >= 2 {
                 let integ2 = Integ::new(method, 2, hs);
                 let (lte2, _) = eng.trunc(integ2, hmin_event, t, &xprev);
-                if lte2 > 1.05 * hstep {
+                // without any truncation-error estimate (no reactive
+                // element) the order stays 1, so does the linear predictor
+                // (oracle: sim2/sw_ilimit_ring)
+                if lte2 > 1.05 * hstep && lte2.is_finite() {
                     order = 2;
                     lte = lte2;
                 }
@@ -857,9 +878,16 @@ fn tran(
                 crate::steady::SteadyEvent::None => {}
             }
         }
+        std::mem::swap(&mut xprev2, &mut xprev3);
         std::mem::swap(&mut xprev, &mut xprev2);
         xprev.copy_from_slice(&eng.x);
+        have_prev3 = have_prev2;
         have_prev2 = true;
+        since_corner = if hit_bp || hit_corner {
+            1
+        } else {
+            since_corner.saturating_add(1)
+        };
         hist = [hstep, hist[0], hist[1], hist[2]];
         let mut hnew = if first {
             hstep
@@ -874,6 +902,11 @@ fn tran(
             growth.min(lte)
         };
         let hint = eng.step_hint(t);
+        if debug {
+            eprintln!(
+                "tran: accepted t={t:e} hnew={hnew:e} hint={hint:e} event={event} restart={restart}"
+            );
+        }
         hnew = hnew.min(hint);
         // planned step before the hmax cap: doubles while capped
         let capped = !first && !hit_bp && !hit_corner && plan > hstep * (1.0 + 1e-12);
@@ -889,12 +922,13 @@ fn tran(
         if event {
             // discontinuity: restart with backward Euler (no trap ringing)
             order = 1;
+            since_corner = 1;
             lte_skip = 1;
         }
         if restart {
             // after a located switch event: 16x the crossing step (oracle),
             // then the usual doubling
-            hnew = 16.0 * hstep;
+            hnew = (16.0 * hstep).min(hint);
         }
         if hit_bp {
             order = 1;
@@ -986,14 +1020,16 @@ fn tran(
     meta.push(("Iterations".into(), eng.total_iters.to_string()));
     if std::env::var_os("TSPICE_STATS").is_some() {
         eprintln!(
-            "tran stats: {nsteps} steps accepted, {rejected} rejected, {} Newton iterations, {} LU factorizations, {} refactorizations ({} skipped, {} columns), n={} lu_nnz={}",
+            "tran stats: {nsteps} steps accepted, {rejected} rejected, {} Newton iterations, {} LU factorizations, {} refactorizations ({} skipped, {} columns), n={} lu_nnz={}, load {:.3} s, solve {:.3} s",
             eng.total_iters,
             eng.lu.n_factor,
             eng.lu.n_refactor,
             eng.lu.n_skipped,
             eng.lu.n_cols_refactored,
             eng.lu.dim(),
-            eng.lu.lu_nnz()
+            eng.lu.lu_nnz(),
+            eng.t_load.as_secs_f64(),
+            eng.t_solve.as_secs_f64()
         );
     }
     opts.report(1.0, tstop);

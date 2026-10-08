@@ -687,7 +687,7 @@ impl BjtGroup {
         );
         let m = BjtModel::new(model, p);
         let (sub_ref, sub_ext) = if m.lateral { (TBI, TB) } else { (TCI, TC) };
-        let k = Kernel::new(
+        let mut k = Kernel::new(
             vec![c, b, em, s, c, b, em, c],
             vec![
                 (TBI, TEI),
@@ -713,6 +713,7 @@ impl BjtGroup {
                 (TB, TC),
             ],
         );
+        k.n_check = 4;
         let mut d = Bjt {
             name: e.name.clone(),
             area,
@@ -834,8 +835,8 @@ impl DeviceGroup for BjtGroup {
                 v: pol * x.v,
                 d: x.d,
             };
-            let i: Vec<D> = ev.i.iter().map(|&x| pz(x)).collect();
-            let q: Vec<D> = ev.q.iter().map(|&x| pz(x)).collect();
+            let i = ev.i.map(pz);
+            let q = ev.q.map(pz);
             let up: [f64; NC] = std::array::from_fn(|k| pol * u[k]);
             let ur: [f64; NC] = std::array::from_fn(|k| pol * u_raw[k]);
             let conv = d.k.load(ck, &ur, &up, &i, &q, check);

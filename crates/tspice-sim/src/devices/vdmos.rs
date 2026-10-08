@@ -549,7 +549,13 @@ impl DeviceGroup for VdmosGroup {
                     vds = -limvds(-vds, -vds_o);
                     vgs = vgd + vds;
                 }
-                let (vb, lim) = pnjlim(vbd, vbd_o, d.m.n * d.vt, d.vcrit);
+                // `Is=0` removes the forward body diode: nothing to limit
+                // (limiting would only crawl towards the solution)
+                let (vb, lim) = if d.t_is > 0.0 {
+                    pnjlim(vbd, vbd_o, d.m.n * d.vt, d.vcrit)
+                } else {
+                    (vbd, false)
+                };
                 vbd = vb;
                 let cdhat =
                     s0[st + CD] + s0[st + GM] * (vgs - vgs_o) + s0[st + GDS] * (vds - vds_o);

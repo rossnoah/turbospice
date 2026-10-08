@@ -1,0 +1,13 @@
+* DFLOP toggle (D fed from /Q): D is sampled at the last accepted point, so
+* the clock edge does not make Newton chase its own decision. The decision
+* change keeps the trapezoidal rule: 10 pF on the 1 ohm output rings, so the
+* capacitor current (a pure ringing artifact) is not compared.
+* tspice: tier=tolerance points=0.02 signals=V(q),V(qb)
+V1 clk 0 PULSE(0 1 10u 10n 10n 5u 10u)
+A1 qb 0 clk 0 0 qb q 0 DFLOP
+R1 q 0 10k
+R2 qb 0 10k
+C1 q 0 10p
+.tran 100u
+.options numdgt=16 plotwinsize=0
+.end

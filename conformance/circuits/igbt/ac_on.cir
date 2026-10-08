@@ -1,5 +1,5 @@
 * IGBT small-signal at on-state bias points up to 1 MHz (dynamic base charge; above that the redistribution/depletion capacitances differ by a few %)
-* tspice: tier=tolerance signals=Ic(Z1),Ig(Z1)
+* tspice: tier=tolerance vars=any signals=Ic(Z1),Ig(Z1)
 Z1 c g 0 MI
 V1 c 0 {vc} AC 1
 V2 g 0 {vg}

@@ -227,6 +227,30 @@ pub struct EdgeMetrics {
     pub mean_dt: f64,
 }
 
+/// Drops pairs of opposite crossings between which the signal never leaves
+/// `level +- band` (a glitch on the level, not an edge).
+fn debounce(x: &[f64], y: &[f64], level: f64, band: f64, cs: Vec<(f64, Edge)>) -> Vec<(f64, Edge)> {
+    let mut out: Vec<(f64, Edge)> = Vec::with_capacity(cs.len());
+    for c in cs {
+        if let Some(&(t0, d0)) = out.last()
+            && d0 != c.1
+        {
+            let i0 = x.partition_point(|&v| v <= t0);
+            let i1 = x.partition_point(|&v| v < c.0);
+            let excursion = y[i0..i1.max(i0)]
+                .iter()
+                .map(|v| (v - level).abs())
+                .fold(0.0, f64::max);
+            if excursion < band {
+                out.pop();
+                continue;
+            }
+        }
+        out.push(c);
+    }
+    out
+}
+
 pub fn edge_metrics(
     gx: &[f64],
     gy: &[f64],
@@ -237,17 +261,18 @@ pub fn edge_metrics(
     if gx.len() < 2 || ox.len() < 2 {
         return None;
     }
+    let (mn, mx) = gy.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |a, &v| {
+        (a.0.min(v), a.1.max(v))
+    });
     let level = match level {
         Some(l) if l.is_finite() => l,
-        _ => {
-            let (mn, mx) = gy.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |a, &v| {
-                (a.0.min(v), a.1.max(v))
-            });
-            0.5 * (mn + mx)
-        }
+        _ => 0.5 * (mn + mx),
     };
-    let ge = interp::crossings(gx, gy, level);
-    let oe = interp::crossings(ox, oy, level);
+    // ringing of less than 1% of the golden swing around the level is not
+    // an edge (numerical trap ringing on a slow ramp through the level)
+    let band = 0.01 * (mx - mn).abs();
+    let ge = debounce(gx, gy, level, band, interp::crossings(gx, gy, level));
+    let oe = debounce(ox, oy, level, band, interp::crossings(ox, oy, level));
     let span = (gx[gx.len() - 1] - gx[0]).abs().max(1e-300);
     // match edges in order, by direction
     let mut dts = Vec::new();
@@ -355,6 +380,24 @@ pub fn compare_waves(ours: &Dataset, golden: &Dataset, meta: &CaseMeta) -> Vec<C
                     format!("ours {o0:e}..{o1:e} vs LTspice {g0:e}..{g1:e}"),
                 ));
             }
+        }
+    }
+    if l.points.is_finite() && golden.analysis == tspice_wave::dataset::AnalysisKind::Transient {
+        for (r, (gr, or)) in golden.runs.iter().zip(&ours.runs).enumerate() {
+            let (g, o) = (gr.axis().len(), or.axis().len());
+            let ratio = o.max(g) as f64 / o.min(g).max(1) as f64 - 1.0;
+            let name = if golden.runs.len() > 1 {
+                format!("run {} time points", r + 1)
+            } else {
+                "time points".into()
+            };
+            out.push(check(
+                "points",
+                name,
+                ratio,
+                l.points,
+                format!("{o} points vs LTspice {g}"),
+            ));
         }
     }
     let switching = meta.edge_level.is_some();
@@ -696,6 +739,23 @@ pub fn compare_fra(file: &str, ours: &Dataset, golden: &Dataset, l: &Limits) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ringing_on_a_ramp_is_one_edge() {
+        // a 0..1 ramp; ours zigzags by 3e-3 around it, so it crosses the
+        // mid level five times
+        let gx: Vec<f64> = (0..=1000).map(|i| i as f64 * 1e-3 + 3e-4).collect();
+        let gy = gx.clone();
+        let oy: Vec<f64> = gx
+            .iter()
+            .enumerate()
+            .map(|(i, &x)| x + if i % 2 == 0 { 3e-3 } else { -3e-3 })
+            .collect();
+        assert_eq!(interp::crossings(&gx, &oy, 0.5).len(), 5);
+        let e = edge_metrics(&gx, &gy, &gx, &oy, None).unwrap();
+        assert_eq!((e.golden_edges, e.our_edges), (1, 1));
+        assert!(e.max_dt < 5e-3, "{e:?}");
+    }
 
     #[test]
     fn wave_and_edges() {

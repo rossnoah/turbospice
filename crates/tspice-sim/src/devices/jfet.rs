@@ -300,11 +300,12 @@ impl JfetGroup {
             e.nodes[1] as usize,
             e.nodes[2] as usize,
         );
-        let k = Kernel::new(
+        let mut k = Kernel::new(
             vec![d, g, s, d, s],
             vec![(TG, TSI), (TG, TDI), (TD, TDI), (TS, TSI)],
             vec![(TG, TSI), (TG, TDI)],
         );
+        k.n_check = 3;
         let mut dev = Jfet {
             name: e.name.clone(),
             area: param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0),
@@ -389,8 +390,8 @@ impl DeviceGroup for JfetGroup {
                 v: pol * x.v,
                 d: x.d,
             };
-            let i: Vec<D> = i.iter().map(|&x| pz(x)).collect();
-            let q: Vec<D> = q.iter().map(|&x| pz(x)).collect();
+            let i = i.map(pz);
+            let q = q.map(pz);
             let up: [f64; NC] = std::array::from_fn(|k| pol * u[k]);
             let ur: [f64; NC] = std::array::from_fn(|k| pol * u_raw[k]);
             let conv = d.k.load(ck, &ur, &up, &i, &q, check);

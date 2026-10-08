@@ -261,6 +261,43 @@ fn ideal_region(p: &Ideal, v: f64) -> f64 {
     }
 }
 
+/// Newton limiting of an ideal diode moving up into its quadratic
+/// (`epsilon`) onset: tangent Newton on `I ~ x^2` from just above the knee
+/// overshoots by up to (root/start)^2 and then only halves the error per
+/// iteration. The step is cut back to the voltage at which the true
+/// characteristic carries the linearized current `ilin` (the current the
+/// rest of the circuit asked for), which solves a pure quadratic onset in
+/// one step. Only the forward onset without `Ilimit` is limited.
+fn ideal_limit(p: &Ideal, area: f64, vnew: f64, vold: f64, ilin: f64) -> f64 {
+    if vnew <= vold || p.eps <= 0.0 || p.ilimit.is_finite() {
+        return vnew;
+    }
+    let (goff, c) = (p.goff * area, (p.gon - p.goff) * area);
+    if c <= 0.0 {
+        return vnew;
+    }
+    // invert the forward branch: I = goff*v + c*q(v - vfwd)
+    let i_knee = goff * p.vfwd;
+    let i_top = goff * (p.vfwd + p.eps) + c * p.eps / 2.0;
+    let v = if ilin <= i_knee {
+        return vnew;
+    } else if ilin < i_top {
+        // (c/2eps) x^2 + goff x - (I - goff vfwd) = 0
+        let a = c / (2.0 * p.eps);
+        let r = ilin - i_knee;
+        let x = 2.0 * r / (goff + (goff * goff + 4.0 * a * r).sqrt());
+        p.vfwd + x
+    } else {
+        (ilin + c * (p.vfwd + p.eps / 2.0)) / (goff + c)
+    };
+    // small cuts are left alone so that Newton can converge
+    if v > vold && vnew - v > 1e-6 + 1e-3 * v.abs() {
+        v
+    } else {
+        vnew
+    }
+}
+
 fn ideal_iv(p: &Ideal, v: f64, area: f64) -> (f64, f64) {
     // off-region line through the origin with conductance goff
     let goff = p.goff * area;
@@ -451,8 +488,14 @@ impl DeviceGroup for DiodeGroup {
                 } else {
                     d.vcrit
                 }
-            } else if d.mp.ideal.is_some() {
-                vnew
+            } else if let Some(ip) = &d.mp.ideal {
+                let vold = c.st.s[0][s + S_VD];
+                let ilin = c.st.s[0][s + S_ID] + c.st.s[0][s + S_GD] * (vnew - vold);
+                let v = ideal_limit(ip, d.area, vnew, vold, ilin);
+                if v != vnew {
+                    c.noncon += 1;
+                }
+                v
             } else {
                 let vold = c.st.s[0][s + S_VD];
                 // device-level convergence test on the unlimited voltage
@@ -546,27 +589,22 @@ impl DeviceGroup for DiodeGroup {
             push("fid", d.ai, d.k, c.flicker(d.mp.kf, d.mp.af, id));
         }
     }
-    fn trunc(&self, c: &TruncCtx, x: &[f64], xp: &[f64]) -> f64 {
+    fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
         let mut dt = f64::INFINITY;
         let h = c.integ.h[0];
         for d in &self.devs {
-            if let Some(ip) = &d.mp.ideal {
-                // locate region changes of the piecewise-linear diode
-                let (r0, r1) = (c.st.s[0][d.s + S_REG], c.st.s[1][d.s + S_REG]);
-                if r0 != r1 {
-                    let v0 = xp[d.ai] - xp[d.k];
-                    let v1 = x[d.ai] - x[d.k];
-                    let thr = if r0 == 1.0 || r1 == 1.0 {
-                        ip.vfwd
-                    } else {
-                        -ip.vrev
-                    };
-                    let frac = if v1 != v0 {
-                        ((thr - v0) / (v1 - v0)).clamp(0.0, 1.0)
-                    } else {
-                        1.0
-                    };
-                    dt = dt.min((frac * h * (1.0 - 1e-3)).max(c.hmin));
+            // The knees of the idealized diode are not located: LTspice's
+            // grid steps straight over them while the diode voltage moves
+            // smoothly (oracle: timestep/ideal_kink, ideal_breakdown). A
+            // region change that makes the voltage jump by more than a volt
+            // (a node the diode leaves floating, or catches) is cut down,
+            // h/8 per retry (oracle: timestep/ideal_bridge_dcm).
+            if d.mp.ideal.is_some() {
+                let s0 = &c.st.s[0][d.s..];
+                let s1 = &c.st.s[1][d.s..];
+                if s0[S_REG] != s1[S_REG] && (s0[S_VD] - s1[S_VD]).abs() > 1.0 && h > 8.0 * c.hmin {
+                    c.reject.set(true);
+                    dt = dt.min(h / 8.0);
                 }
             }
             if d.cap != 0.0 || d.cj != 0.0 || d.mp.tt != 0.0 {
@@ -578,9 +616,9 @@ impl DeviceGroup for DiodeGroup {
     fn accept(&mut self, _x: &[f64], st: &States, _time: f64) {
         for d in &self.devs {
             if d.mp.ideal.is_some() {
-                if st.s[1][d.s + S_REG] != st.s[2][d.s + S_REG] {
-                    self.event = true;
-                }
+                // a region change keeps the trapezoidal rule (see `trunc`):
+                // LTspice rings on a node the diode leaves floating, too
+                // (oracle: timestep/ideal_bridge_dcm, sim/buck)
                 continue;
             }
             // A junction that turns off (or on) within one step is a

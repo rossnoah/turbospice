@@ -36,6 +36,15 @@ pub struct Limits {
     /// `.fra` results at the highest frequency (the first, ramped group).
     #[serde(default)]
     pub fra_first_tol: f64,
+    /// Transient time points: largest relative difference of the point
+    /// count from LTspice's (`points=0.1`: within 10%). Unchecked if
+    /// infinite.
+    #[serde(default = "inf")]
+    pub points: f64,
+}
+
+fn inf() -> f64 {
+    f64::INFINITY
 }
 
 impl Limits {
@@ -49,6 +58,7 @@ impl Limits {
                 edge_tol: 1e-9,
                 fra_tol: 1e-9,
                 fra_first_tol: 1e-9,
+                points: f64::INFINITY,
             },
             Tier::Tolerance | Tier::KnownDiff => Limits {
                 reltol: 1e-3,
@@ -58,6 +68,7 @@ impl Limits {
                 edge_tol: 1e-4,
                 fra_tol: 2e-2,
                 fra_first_tol: 1.5e-1,
+                points: f64::INFINITY,
             },
         }
     }
@@ -144,6 +155,7 @@ impl CaseMeta {
                 "nrms" => m.limits.nrms = num(v).unwrap_or(m.limits.nrms),
                 "maxerr" => m.limits.maxerr = num(v).unwrap_or(m.limits.maxerr),
                 "edge_tol" => m.limits.edge_tol = num(v).unwrap_or(m.limits.edge_tol),
+                "points" => m.limits.points = num(v).unwrap_or(m.limits.points),
                 "fra_tol" => m.limits.fra_tol = num(v).unwrap_or(m.limits.fra_tol),
                 "fra_first_tol" => {
                     m.limits.fra_first_tol = num(v).unwrap_or(m.limits.fra_first_tol)

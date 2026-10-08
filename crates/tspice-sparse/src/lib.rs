@@ -333,8 +333,12 @@ pub struct LuSolver<T: Scalar> {
     flag: Vec<usize>,
     stack: Vec<(usize, usize)>,
     topo: Vec<usize>,
-    /// Values of the last factorization in CSC order (`last[p]` for CSC
-    /// position `p`), for partial refactorization.
+    /// Matrix entries in elimination order (column `q[k]` for step `k`,
+    /// entries `ek_ptr[k]..ek_ptr[k+1]`): value handle, pivot position of
+    /// the row, and the value at the last (re)factorization.
+    ek_ptr: Vec<usize>,
+    ek_handle: Vec<usize>,
+    ek_pos: Vec<usize>,
     last: Vec<T>,
     /// Statistics.
     pub n_factor: u64,
@@ -378,6 +382,9 @@ impl<T: Scalar> LuSolver<T> {
             flag: vec![UNSET; n],
             stack: Vec::new(),
             topo: Vec::new(),
+            ek_ptr: Vec::new(),
+            ek_handle: Vec::new(),
+            ek_pos: Vec::new(),
             last: Vec::new(),
             n_factor: 0,
             n_refactor: 0,
@@ -520,8 +527,20 @@ impl<T: Scalar> LuSolver<T> {
         for r in self.l_idx.iter_mut() {
             *r = self.pinv[*r];
         }
+        self.ek_ptr.clear();
+        self.ek_handle.clear();
+        self.ek_pos.clear();
         self.last.clear();
-        self.last.extend(pat.handle.iter().map(|&h| vals[h]));
+        self.ek_ptr.push(0);
+        for k in 0..n {
+            let col = self.q[k];
+            for p in pat.col_ptr[col]..pat.col_ptr[col + 1] {
+                self.ek_handle.push(pat.handle[p]);
+                self.ek_pos.push(self.pinv[pat.row_idx[p]]);
+                self.last.push(vals[pat.handle[p]]);
+            }
+            self.ek_ptr.push(self.ek_handle.len());
+        }
         self.factored = true;
         Ok(())
     }
@@ -564,19 +583,17 @@ impl<T: Scalar> LuSolver<T> {
         }
         self.n_refactor += 1;
         let n = self.n;
-        let pat = Arc::clone(&self.pattern);
-        // First column (in elimination order) whose entries changed; the
+        // First step (in elimination order) whose column changed; the
         // factors of the columns before it are still valid.
         let mut k0 = n;
         for k in 0..n {
-            let col = self.q[k];
             let mut changed = false;
-            for p in pat.col_ptr[col]..pat.col_ptr[col + 1] {
-                let v = vals[pat.handle[p]];
+            for e in self.ek_ptr[k]..self.ek_ptr[k + 1] {
+                let v = vals[self.ek_handle[e]];
                 // `!=` also catches NaN, which the numeric pass rejects
                 #[allow(clippy::float_cmp)]
-                if v != self.last[p] {
-                    self.last[p] = v;
+                if v != self.last[e] {
+                    self.last[e] = v;
                     changed = true;
                 }
             }
@@ -589,61 +606,60 @@ impl<T: Scalar> LuSolver<T> {
             return Ok(());
         }
         self.n_cols_refactored += (n - k0) as u64;
+        let pivrel_inv = if self.pivrel > 0.0 {
+            1.0 / self.pivrel
+        } else {
+            f64::INFINITY
+        };
+        let work = &mut self.work[..n];
         for k in k0..n {
-            let col = self.q[k];
-            for p in pat.col_ptr[col]..pat.col_ptr[col + 1] {
-                let r = pat.row_idx[p];
-                let v = vals[pat.handle[p]];
+            for e in self.ek_ptr[k]..self.ek_ptr[k + 1] {
+                let v = self.last[e];
                 if !v.is_finite_val() {
-                    self.clear_work_col(k);
+                    work.iter_mut().for_each(|w| *w = T::zero());
                     self.factored = false;
-                    return Err(LuError::NonFinite { col });
+                    return Err(LuError::NonFinite { col: self.q[k] });
                 }
-                self.work[self.pinv[r]] += v;
+                work[self.ek_pos[e]] += v;
             }
             for pu in self.u_ptr[k]..self.u_ptr[k + 1] {
                 let j = self.u_idx[pu];
-                let xj = self.work[j];
+                let xj = work[j];
                 self.u_val[pu] = xj;
-                self.work[j] = T::zero();
-                for pl in self.l_ptr[j]..self.l_ptr[j + 1] {
-                    let i = self.l_idx[pl];
-                    let l = self.l_val[pl];
-                    self.work[i] -= l * xj;
+                work[j] = T::zero();
+                if xj == T::zero() {
+                    continue;
+                }
+                let (a, b) = (self.l_ptr[j], self.l_ptr[j + 1]);
+                for (&i, &l) in self.l_idx[a..b].iter().zip(&self.l_val[a..b]) {
+                    work[i] -= l * xj;
                 }
             }
-            let pivot = self.work[k];
-            self.work[k] = T::zero();
+            let pivot = work[k];
+            work[k] = T::zero();
             let pm = pivot.magnitude();
-            let mut maxv = pm;
-            for pl in self.l_ptr[k]..self.l_ptr[k + 1] {
-                let m = self.work[self.l_idx[pl]].magnitude();
-                if m > maxv {
-                    maxv = m;
-                }
-            }
-            if pm <= self.pivtol || pm < self.pivrel * maxv || !pm.is_finite() {
-                for pl in self.l_ptr[k]..self.l_ptr[k + 1] {
-                    let i = self.l_idx[pl];
-                    self.work[i] = T::zero();
+            let (a, b) = (self.l_ptr[k], self.l_ptr[k + 1]);
+            if pm <= self.pivtol || !pm.is_finite() {
+                for &i in &self.l_idx[a..b] {
+                    work[i] = T::zero();
                 }
                 self.factored = false;
-                return Err(LuError::PivotTooSmall { col });
+                return Err(LuError::PivotTooSmall { col: self.q[k] });
+            }
+            // |l| > 1/pivrel  <=>  |pivot| < pivrel * |entry|
+            let mut lmax = 0.0f64;
+            for (&i, l) in self.l_idx[a..b].iter().zip(&mut self.l_val[a..b]) {
+                *l = work[i] / pivot;
+                work[i] = T::zero();
+                lmax = lmax.max(l.magnitude());
+            }
+            if lmax > pivrel_inv {
+                self.factored = false;
+                return Err(LuError::PivotTooSmall { col: self.q[k] });
             }
             self.u_diag[k] = pivot;
-            for pl in self.l_ptr[k]..self.l_ptr[k + 1] {
-                let i = self.l_idx[pl];
-                self.l_val[pl] = self.work[i] / pivot;
-                self.work[i] = T::zero();
-            }
         }
         Ok(())
-    }
-
-    fn clear_work_col(&mut self, _k: usize) {
-        for v in self.work.iter_mut() {
-            *v = T::zero();
-        }
     }
 
     /// Solve `A x = b` in place (`b` in original row order, result in original

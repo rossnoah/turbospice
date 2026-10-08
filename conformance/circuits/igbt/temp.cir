@@ -1,5 +1,5 @@
 * IGBT temperature dependence (KP ~ T^-1.5, Vt shift; Tnom accepted and ignored)
-* tspice: tier=tolerance signals=Ic(Z1)
+* tspice: tier=tolerance vars=any signals=Ic(Z1)
 Z1 c g 0 NI
 Z2 c g 0 NJ temp=75
 V1 c 0 0
