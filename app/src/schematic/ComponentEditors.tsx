@@ -22,7 +22,7 @@ import { AlertTriangle, Check, ChevronDown, ChevronRight, ListFilter, Loader2, P
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { dirname } from "../bridge";
 import { openSchematic, type CmpKind, type CmpPart } from "../bridge/engine";
-import { componentParts, e96Resistors, findSubckt, includedFiles, myParts, saveMyPart, scanLibraries, type PartsSource, type ScannedFile, type SubcktDef } from "../bridge/library";
+import { componentParts, e96Resistors, findSubckt, includedFiles, myParts, saveMyPart, scanBundled, scanLibraries, type PartsSource, type ScannedFile, type SubcktDef } from "../bridge/library";
 import { getAttr, type AttrWindow, type Schematic, type SymbolDef, type SymbolInstance } from "../model/schematic";
 import { Dialog, openModal, promptDialog } from "../ui/modal";
 import { notify } from "../ui/toast";
@@ -1256,9 +1256,21 @@ function SubcktEditor(props: { inst: SymbolInstance; def: SymbolDef | null | und
     return out;
   }, [def]); // eslint-disable-line react-hooks/exhaustive-deps
   const files = useMemo(() => (block ? [] : rule === "modelfile" ? (s.modelFile.trim() ? [s.modelFile.trim()] : []) : includedFiles(ctx.sch)), [block, rule, s.modelFile, ctx.sch]);
-  const { scanned, loading } = useIncluded(files, ctx.schematicDir ?? null);
+  const { scanned: included, loading } = useIncluded(files, ctx.schematicDir ?? null);
+  // Our bundled models (library/sub) back Value-named subcircuits that no .lib defines.
+  const [bundled, setBundled] = useState<ScannedFile[]>([]);
+  useEffect(() => {
+    if (block || rule !== "value") return;
+    let live = true;
+    void scanBundled().then((b) => live && setBundled(b));
+    return () => {
+      live = false;
+    };
+  }, [block, rule]);
+  const scanned = useMemo(() => [...included, ...bundled], [included, bundled]);
   const names = useMemo(() => [...new Set(scanned.flatMap((f) => f.subckts.map((x) => x.name)))], [scanned]);
   const found = useMemo(() => findSubckt(scanned, s.name), [scanned, s.name]);
+  const isBundled = (f: ScannedFile) => bundled.includes(f);
   // Block sheets: their .param values are the defaults.
   const [sheetParams, setSheetParams] = useState<{ name: string; default: string; description: string }[]>([]);
   useEffect(() => {
@@ -1349,11 +1361,15 @@ function SubcktEditor(props: { inst: SymbolInstance; def: SymbolDef | null | und
                 {loading
                   ? "Reading the library…"
                   : found
-                    ? `Defined in ${found.file.file}${found.def.pins.length ? ` · pins ${found.def.pins.join(" ")}` : ""}`
-                    : names.length
-                      ? `${names.length} subcircuits in ${files.join(", ")}`
-                      : files.length
-                        ? scanned.find((f) => f.error)?.error ?? "No subcircuits found"
+                    ? isBundled(found.file)
+                      ? `TurboSpice bundled model (library/sub/${found.file.file}), used when no .lib defines it${found.def.pins.length ? ` · pins ${found.def.pins.join(" ")}` : ""}`
+                      : `Defined in ${found.file.file}${found.def.pins.length ? ` · pins ${found.def.pins.join(" ")}` : ""}`
+                    : files.length
+                      ? included.some((f) => f.subckts.length)
+                        ? `${new Set(included.flatMap((f) => f.subckts.map((x) => x.name))).size} subcircuits in ${files.join(", ")}`
+                        : (included.find((f) => f.error)?.error ?? "No subcircuits found")
+                      : bundled.length
+                        ? "Not a bundled model: add a .lib or .inc directive that defines it"
                         : "Add a .lib or .inc directive to list subcircuits"}
               </span>
             </label>

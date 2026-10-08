@@ -142,6 +142,10 @@ pub(crate) struct ScanArgs {
     pub files: Vec<String>,
     #[serde(default)]
     pub schematic_dir: Option<String>,
+    /// Also scan every model file in our bundled `library/sub` (the models
+    /// the netlister uses when a bundled symbol's subcircuit isn't included).
+    #[serde(default)]
+    pub bundled: bool,
     #[serde(flatten)]
     pub lib: crate::LibArgs,
 }
@@ -186,7 +190,7 @@ pub struct ScannedFile {
 
 /// Find a library file the way the netlister does: absolute, then the
 /// schematic's folder, the extra search paths, the LTspice `sub/` and `cmp/`
-/// folders, then our starter `cmp/`.
+/// folders, then our starter `cmp/` and `sub/`.
 fn resolve_lib_file(file: &str, a: &ScanArgs) -> Option<PathBuf> {
     let f = file.trim().trim_matches('"').trim_matches('\'');
     if f.is_empty() {
@@ -214,14 +218,21 @@ fn resolve_lib_file(file: &str, a: &ScanArgs) -> Option<PathBuf> {
     }
     if let Some(r) = starter_root() {
         dirs.push(r.join("cmp"));
+        dirs.push(r.join("sub"));
     }
     dirs.into_iter().map(|d| d.join(&p)).find(|c| c.is_file())
 }
 
 /// Scan library files for `.subckt` and `.model` definitions.
 pub fn scan(a: &ScanArgs) -> Vec<ScannedFile> {
+    let bundled = if a.bundled {
+        bundled_sub_files(starter_root().map(|r| r.join("sub")).as_deref())
+    } else {
+        Vec::new()
+    };
     a.files
         .iter()
+        .chain(bundled.iter())
         .map(|file| {
             let mut out = ScannedFile {
                 file: file.clone(),
@@ -246,6 +257,21 @@ pub fn scan(a: &ScanArgs) -> Vec<ScannedFile> {
             out
         })
         .collect()
+}
+
+/// The model files in our bundled `sub/` folder, by name, sorted.
+fn bundled_sub_files(dir: Option<&Path>) -> Vec<String> {
+    let Some(rd) = dir.and_then(|d| std::fs::read_dir(d).ok()) else {
+        return Vec::new();
+    };
+    let mut out: Vec<String> = rd
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.is_file() && p.extension().is_some_and(|x| x.eq_ignore_ascii_case("sub")))
+        .filter_map(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
+        .collect();
+    out.sort();
+    out
 }
 
 /// `.subckt` and `.model` definitions in SPICE library text. Parameter
@@ -1223,6 +1249,7 @@ R1 in+ in- 1Meg\n\
         let a = ScanArgs {
             files: vec!["x.lib".into(), "missing.lib".into()],
             schematic_dir: None,
+            bundled: false,
             lib: crate::LibArgs {
                 search_paths: vec![],
                 lib_root: Some(lib.to_string_lossy().into_owned()),
@@ -1232,6 +1259,29 @@ R1 in+ in- 1Meg\n\
         assert_eq!(r[0].subckts[0].name, "foo");
         assert!(r[1].error.is_some());
         std::fs::remove_dir_all(&lib).ok();
+    }
+
+    #[test]
+    fn scan_lists_bundled_models() {
+        // Our own op amp (library/sub/opamp.sub): listed with `bundled`, and
+        // `.lib opamp.sub` resolves to it with no LTspice library, as when netlisting.
+        let a = ScanArgs {
+            files: vec!["opamp.sub".into()],
+            schematic_dir: None,
+            bundled: true,
+            lib: crate::LibArgs {
+                search_paths: vec![],
+                lib_root: None,
+            },
+        };
+        let r = scan(&a);
+        assert!(r[0].error.is_none(), "{:?}", r[0].error);
+        assert_eq!(r[0].subckts[0].name, "opamp");
+        let b = r[1..].iter().find(|f| f.file == "opamp.sub").expect("bundled opamp.sub");
+        assert_eq!(b.subckts[0].pins, ["invin", "noninvin", "out"]);
+        let names: Vec<_> = b.subckts[0].params.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["Aol", "GBW"]);
+        assert!(bundled_sub_files(None).is_empty());
     }
 
     #[test]

@@ -336,6 +336,12 @@ test("op amp: the bundled symbol netlists with its defaults", async () => {
   await closeAll();
   await open(join(work, "parts.asc"));
   await editPart("U1");
+  // No .lib on the sheet: the dialog names the bundled model, not "add a .lib" (R2 fix).
+  const hintEl = page.locator(".ts-dialog label:has(input[aria-label='Subcircuit name']) > .ce-hint");
+  await page.waitForFunction(() => /bundled/.test(document.querySelector(".ts-dialog label:has(input[aria-label='Subcircuit name']) > .ce-hint")?.textContent ?? ""), null, { timeout: 5000 }).catch(() => undefined);
+  const hint = await hintEl.textContent();
+  expect(/bundled model \(library\/sub\/opamp\.sub\)/.test(hint ?? ""), `U1 hint: "${hint}"`);
+  expect(!/Add a \.lib/.test(hint ?? ""), `U1 hint still asks for a .lib: "${hint}"`);
   await submit();
   const l = await lineOf("XU1");
   eq(toks(l).slice(-3), ["opamp", "Aol=100K", "GBW=10Meg"], `U1 line "${l}"`);

@@ -89,10 +89,28 @@ export function scanLibraries(files: string[], schematicDir: string | null): Pro
   );
 }
 
+let bundledCache: Promise<ScannedFile[]> | null = null;
+
+/**
+ * Our bundled model files (`library/sub`, e.g. `opamp.sub`): the netlister
+ * uses them when a bundled symbol's subcircuit isn't defined by a `.lib`.
+ */
+export function scanBundled(): Promise<ScannedFile[]> {
+  if (!bundledCache) {
+    const p = bridge.engine<ScannedFile[]>("library_scan", { files: [], schematicDir: null, bundled: true, ...libArgs() }).catch((): ScannedFile[] => {
+      bundledCache = null;
+      return [];
+    });
+    bundledCache = p;
+  }
+  return bundledCache;
+}
+
 /** Forget cached parts and scans (a library changed on disk). */
 export function forgetLibraries(): void {
   partsCache.clear();
   scanCache.clear();
+  bundledCache = null;
 }
 
 /** Files named by `.lib`, `.inc` and `.include` directives in a schematic (in order, without duplicates). */
