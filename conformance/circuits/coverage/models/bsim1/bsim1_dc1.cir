@@ -1,5 +1,4 @@
 * MOSFET level 4 (BSIM1), dc bench: vfb phi k1 k2 muz tox eta u0
-* tspice: tier=known-diff reason="unsupported: BSIM1 (level 4) not implemented"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -0.5

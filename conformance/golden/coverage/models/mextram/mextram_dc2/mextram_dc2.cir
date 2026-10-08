@@ -1,5 +1,5 @@
 * BJT Mextram (level 504), dc bench: re exmod exphi exavl
-* tspice: tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
+* tspice: tier=known-diff reason="wrong-result: Mextram Ib(Qexmod2) off (exmod=2)"
 Vb b 0 0
 Vc c 0 0
 Qbase c b 0 MB

@@ -1,6 +1,6 @@
 LTspice 26.1.1 for MacOS
-Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_11511_27068/mextram_dc1.cir
-Start Time: Thu Oct  8 04:27:21 2026
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_51581_24132/mextram_dc1.cir
+Start Time: Thu Oct  8 15:42:13 2026
 Options:numdgt=16 plotwinsize=0
 solver = Normal
 Maximum thread count: 18
@@ -10,9 +10,9 @@ method = trap
 .step Vc=-1 
 .step Vc=2 
 .step Vc=5 
-Total elapsed time: 0.144 seconds.
+Total elapsed time: 0.316 seconds.
 Total iterations: 144
 
 Files loaded:
-/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_11511_27068/mextram_dc1.cir
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_51581_24132/mextram_dc1.cir
 

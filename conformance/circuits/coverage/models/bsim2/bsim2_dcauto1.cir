@@ -1,5 +1,4 @@
 * MOSFET level 5 (BSIM2), dcauto bench: aib bib cgbo cj cjsw dell dl dw eta0 etab js lai0 laib lbi0 lbib leta0 letab lk1 lk2 lmax lmin lmu0b lmu20 lmu2b lmu2g lmu30 lmu3b lmu3g lmu40 lmu4b lmu4g lmus0 lmusb ln0 lnb lnd lphi lu10 lu1b lu1d
-* tspice: tier=known-diff reason="unsupported: BSIM2 (level 5) not implemented"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -0.5

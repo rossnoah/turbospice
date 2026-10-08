@@ -1,5 +1,4 @@
 * MOSFET B3SOI (level 9), dc bench: vth0 tox tsi tbox u0 k1 nch vsat
-* tspice: tier=known-diff reason="unsupported: B3SOI (level 9) not implemented"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -0.5

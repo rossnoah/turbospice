@@ -1,5 +1,4 @@
 * MOSFET EKV (level 12), dc bench: xj e0
-* tspice: tier=known-diff reason="unsupported: EKV (level 12) not implemented"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -0.5

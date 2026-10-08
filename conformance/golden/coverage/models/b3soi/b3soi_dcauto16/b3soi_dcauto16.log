@@ -1,6 +1,6 @@
 LTspice 26.1.1 for MacOS
-Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_19986_28945/b3soi_dcauto16.cir
-Start Time: Thu Oct  8 09:56:12 2026
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_35366_3299/b3soi_dcauto16.cir
+Start Time: Thu Oct  8 15:37:01 2026
 Options:numdgt=16 plotwinsize=0
 solver = Normal
 Maximum thread count: 18
@@ -49,9 +49,9 @@ Mxtun2: Warning: Ps = 0 is less than W.
 .step Vg=1 
 .step Vg=2 
 .step Vg=3 
-Total elapsed time: 0.133 seconds.
+Total elapsed time: 1.470 seconds.
 Total iterations: 68
 
 Files loaded:
-/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_19986_28945/b3soi_dcauto16.cir
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_35366_3299/b3soi_dcauto16.cir
 

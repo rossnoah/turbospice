@@ -1,5 +1,4 @@
 * MOSFET level 5 (BSIM2), dc bench: vghigh vglow
-* tspice: tier=known-diff reason="unsupported: BSIM2 (level 5) not implemented"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -0.5
