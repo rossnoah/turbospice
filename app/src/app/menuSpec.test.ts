@@ -44,7 +44,7 @@ type Status = "done" | "partial" | "planned" | "excluded" | "unmapped";
 
 const reachable = () => new Set([...allMenuCommands(), ...allRibbonCommands()]);
 
-function bound(a: LtAction, preset: "default" | "classic", key: string | undefined): boolean {
+function bound(a: LtAction, preset: "ltspice26" | "ltspiceClassic", key: string | undefined): boolean {
   if (!key) return true;
   return effectiveBindings(preset, [], false).some((b) => b.command === a.command && (b.context === a.context || b.context === "global") && b.keys.includes(key));
 }
@@ -54,7 +54,7 @@ export function statusOf(a: LtAction, reach: Set<string> = reachable()): Status 
   if (a.status) return a.status;
   if (!a.command) return "unmapped";
   if (!getCommand(a.command)) return "planned";
-  if (a.kind === "key") return bound(a, "default", a.key) && bound(a, "classic", a.classic) ? "done" : "partial";
+  if (a.kind === "key") return bound(a, "ltspice26", a.key) && bound(a, "ltspiceClassic", a.classic) ? "done" : "partial";
   return reach.has(a.command) ? "done" : "partial";
 }
 

@@ -60,9 +60,9 @@ describe("settings file", () => {
     const { files, storage } = fake(null);
     const off = await installSettingsFile(storage, 0);
     expect(parseSettingsFile(files.get("/cfg/settings.json")!).theme).toBe("dark");
-    updateSettings({ keymapPreset: "classic" });
+    updateSettings({ keymapPreset: "ltspiceClassic" });
     await new Promise((r) => setTimeout(r, 5));
-    expect(parseSettingsFile(files.get("/cfg/settings.json")!).keymapPreset).toBe("classic");
+    expect(parseSettingsFile(files.get("/cfg/settings.json")!).keymapPreset).toBe("ltspiceClassic");
     off();
   });
 

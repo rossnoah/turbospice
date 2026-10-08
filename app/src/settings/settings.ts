@@ -10,7 +10,8 @@
 import { Store } from "../util/store";
 
 export type ThemePref = "dark" | "light" | "system";
-export type KeymapPresetId = "default" | "classic";
+/** Keyboard profile (see commands/presets.ts). */
+export type KeymapPresetId = "turbospice" | "ltspice26" | "ltspiceClassic" | "kicad";
 /** American (ANSI zigzag resistors) or European (IEC box resistors) symbols. */
 export type SymbolStyle = "ansi" | "iec";
 
@@ -47,6 +48,8 @@ export interface Settings {
   /** Mark unconnected pins and other problems on the schematic. */
   liveDiagnostics: boolean;
   keymapPreset: KeymapPresetId;
+  /** The user picked a keyboard profile (the first-run choice is done). */
+  keymapChosen: boolean;
   keyOverrides: KeyOverride[];
   recentFiles: string[];
   /** Recent files pinned to the top of the list. */
@@ -90,7 +93,8 @@ export const DEFAULT_SETTINGS: Settings = {
   symbolStyle: "ansi",
   recentParts: [],
   liveDiagnostics: true,
-  keymapPreset: "default",
+  keymapPreset: "turbospice",
+  keymapChosen: false,
   keyOverrides: [],
   recentFiles: [],
   pinnedRecent: [],
@@ -115,7 +119,18 @@ export function normalizeSettings(raw: unknown): Settings {
   const obj = raw && typeof raw === "object" ? (raw as Partial<Settings>) : {};
   const out = { ...DEFAULT_SETTINGS, ...obj };
   out.ext = { ...(obj.ext ?? {}) };
+  out.keymapPreset = normalizeProfileId(obj.keymapPreset);
+  if (!Array.isArray(out.keyOverrides)) out.keyOverrides = [];
   return out;
+}
+
+const PROFILE_IDS: KeymapPresetId[] = ["turbospice", "ltspice26", "ltspiceClassic", "kicad"];
+
+/** A keyboard profile id, accepting the ids older settings used ("default" = LTspice 26, "classic"). */
+export function normalizeProfileId(id: unknown): KeymapPresetId {
+  if (id === "default") return "ltspice26";
+  if (id === "classic") return "ltspiceClassic";
+  return PROFILE_IDS.includes(id as KeymapPresetId) ? (id as KeymapPresetId) : DEFAULT_SETTINGS.keymapPreset;
 }
 
 function load(): Settings {
