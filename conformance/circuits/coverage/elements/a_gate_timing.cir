@@ -1,0 +1,18 @@
+* A gate timing: Td, Trise/Tfall, Tau, Cout on gates driven by a PULSE
+* tspice: tier=known-diff reason="A-device switching lag: LTspice changes a Td/untimed output one accepted point after the threshold crossing and starts Trise ramps from that point; tspice acts at the crossing (timing differs by ~1-6 ns)"
+V1 in 0 PULSE(0 1 1u 10n 10n 4u 10u 2)
+A1 in 0 0 0 0 0 o_td 0 BUF Td=500n
+A2 in 0 0 0 0 0 o_tr 0 BUF Trise=1u Tfall=200n
+A3 in 0 0 0 0 0 o_tau 0 BUF Tau=300n
+A4 in 0 0 0 0 0 o_cout 0 BUF Cout=1n Rout=200
+A5 in 0 0 0 0 o_inv 0 0 BUF Td=100n Trise=50n
+.tran 0 20u 0 20n
+.meas TRAN td_rise WHEN V(o_td)=0.5 RISE=1
+.meas TRAN td_fall WHEN V(o_td)=0.5 FALL=1
+.meas TRAN tr_mid WHEN V(o_tr)=0.5 RISE=1
+.meas TRAN tf_mid WHEN V(o_tr)=0.5 FALL=1
+.meas TRAN tau_v FIND V(o_tau) AT 1.3u
+.meas TRAN cout_v FIND V(o_cout) AT 1.2u
+.meas TRAN inv_mid WHEN V(o_inv)=0.5 RISE=1
+.options numdgt=16 plotwinsize=0
+.end

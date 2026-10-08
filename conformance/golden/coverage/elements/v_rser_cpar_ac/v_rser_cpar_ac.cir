@@ -1,0 +1,11 @@
+* V Rser instance param, AC magnitude and phase, DC keyword
+V1 a 0 DC 1 AC 2 30 Rser=50
+R1 a 0 50
+V2 b 0 AC=1 Rser=10
+R2 b 0 10
+.ac dec 10 1k 100Meg
+.meas AC m1 FIND mag(V(a)) AT 1Meg
+.meas AC p1 FIND ph(V(a)) AT 1Meg
+.meas AC m2 FIND mag(V(b)) AT 1Meg
+.options numdgt=16 plotwinsize=0
+.end

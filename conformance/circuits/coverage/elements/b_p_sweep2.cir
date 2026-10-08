@@ -1,0 +1,6 @@
+* B P= power source with vprx, swept (second source swept via the first)
+V1 a 0 0
+B2 a 0 P=1m vprx=0.5
+.dc V1 -2 2 0.05
+.options numdgt=16 plotwinsize=0
+.end

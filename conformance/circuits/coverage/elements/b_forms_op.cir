@@ -1,0 +1,20 @@
+* B source forms at the OP: V=, I=, R=, P= (with and without vprx), Rpar on I= and R=
+V1 a 0 3
+B1 bv 0 V=V(a)*2+1
+R1 bv 0 1k
+B2 0 bi I=V(a)*1m
+R2 bi 0 1k
+B3 bi2 0 I=2m Rpar=500
+B4 a br R=V(a)*100
+R4 br 0 200
+B5 a brp R=1k Rpar=2k
+R5 brp 0 1k
+B6 pp 0 P=10m
+R6 pp 0 100
+V7 b 0 0.05
+B7 b 0 P=1m vprx=0.2
+B8 c 0 P=1m
+V8 c 0 2
+.op
+.options numdgt=16 plotwinsize=0
+.end

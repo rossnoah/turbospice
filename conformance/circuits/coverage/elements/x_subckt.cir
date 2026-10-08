@@ -1,0 +1,18 @@
+* X instances: default params, overrides, string-expression subckt name, nesting
+.subckt div in out gnd top=1k bot=1k
+R1 in out {top}
+R2 out gnd {bot}
+.ends
+.subckt two in out
+X1 in m 0 div top=2k
+X2 m out 0 div
+.ends
+.param name="div"
+V1 a 0 10
+X1 a o1 0 div
+X2 a o2 0 div top=9k bot=1k
+X3 a o3 0 {name} top=3k
+X4 a o4 two
+.op
+.options numdgt=16 plotwinsize=0
+.end

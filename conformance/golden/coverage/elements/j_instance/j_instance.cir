@@ -1,0 +1,20 @@
+* J instance params: area, off, temp, IC with uic, PJF polarity
+.model JN NJF(Beta=1m Vto=-2 Lambda=0.01 Is=1e-14 Cgs=2p Cgd=1p)
+.model JP PJF(Beta=1m Vto=-2 Lambda=0.01)
+VDD d 0 5
+VG g 0 -0.5
+J1 d g s1 JN
+R1 s1 0 100
+J2 d g s2 JN 3
+R2 s2 0 100
+J3 d g s3 JN temp=80
+R3 s3 0 100
+J4 d g s4 JN off
+R4 s4 0 100
+VSS ns 0 -5
+VGP gp 0 0.5
+J5 ns gp sp JP
+R5 sp 0 100
+.op
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,11 @@
+* O lossy transmission line (LTRA RLC) driven by a pulse
+.model LOSSY LTRA(R=10 L=250n C=100p len=1)
+V1 a 0 PULSE(0 1 0 1n 1n 20n 100n)
+R1 a in 50
+O1 in 0 out 0 LOSSY
+R2 out 0 50
+.tran 0 60n 0 0.1n
+.meas TRAN tout WHEN V(out)=0.2 RISE=1
+.meas TRAN vout FIND V(out) AT 20n
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,11 @@
+* C instance parasitics in AC: Rser, Rpar, Cpar, m
+V1 a 0 AC 1
+R0 a b 10
+C1 b 0 1u Rser=0.1
+C2 b 0 100n Rpar=1k Cpar=10p
+C4 b 0 2.2n m=3
+.ac dec 20 1k 100Meg
+.meas AC vmin MIN mag(V(b))
+.meas AC fmin WHEN mag(V(b))=0.01 FALL=1
+.options numdgt=16 plotwinsize=0
+.end

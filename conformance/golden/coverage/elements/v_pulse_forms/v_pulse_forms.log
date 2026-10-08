@@ -1,0 +1,31 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_65048_10656/v_pulse_forms.cir
+Start Time: Thu Oct  8 04:21:38 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+C:\work\job_65048_10656\v_pulse_forms.cir(8): Limiting rise time to 1e-07.
+
+V4 d 0 PULSE(0 1 1u 0 0 1u 4u)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\work\job_65048_10656\v_pulse_forms.cir(8): Limiting fall time to 1e-07.
+
+V4 d 0 PULSE(0 1 1u 0 0 1u 4u)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.111 seconds.
+Total iterations: 1067
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_65048_10656/v_pulse_forms.cir
+
+a1: V(a)=0.5 at 1.05e-06
+a2: V(a)=0.666666666667 at 3.2e-06
+a3: V(a)=1 at 7.1e-06
+b1: V(b)=-1 at 7e-06
+c1: V(c)=0.5 at 2.5e-06
+c2: V(c)=0 at 1.4e-05
+d1: V(d)=0.5 AT 5.05e-06

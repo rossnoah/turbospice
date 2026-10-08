@@ -1,0 +1,10 @@
+* @ FRA device (pp0, tsettle) in a loop (RC lowpass, inverting gain 0.5) with a & probe across the RC
+* tspice: nrms=0.02 maxerr=0.1
+@1 out x fstart=1k fend=8k oct=1 pp0=10m tsettle=1m
+R1 x y 1k
+C1 y 0 100n
+E1 out 0 y 0 -0.5
+&1 y 0 x 0
+.fra
+.options numdgt=16 plotwinsize=0
+.end

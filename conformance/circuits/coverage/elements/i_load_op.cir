@@ -1,0 +1,10 @@
+* I source load flag and flagloads at the OP
+I1 a 0 1m load
+R1 a 0 300
+I2 b 0 1m
+R2 b 0 300
+V3 c 0 -0.2
+I3 c 0 2m load
+.op
+.options numdgt=16 plotwinsize=0
+.end

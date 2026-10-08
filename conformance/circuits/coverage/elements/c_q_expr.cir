@@ -1,0 +1,12 @@
+* C nonlinear charge Q= with x, and ic=
+V1 a 0 SINE(0 2 100k)
+R1 a b 1k
+C1 b 0 Q=x*if(x<0,100p,300p)
+C3 e 0 Q=1n*x ic=1.5
+R3 e 0 1k
+.tran 0 20u 0 50n
+.meas TRAN bmax MAX V(b)
+.meas TRAN bmin MIN V(b)
+.meas TRAN e1 FIND V(e) AT 1u
+.options numdgt=16 plotwinsize=0
+.end

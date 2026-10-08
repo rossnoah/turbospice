@@ -1,0 +1,25 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_61992_27685/i_waveforms.cir
+Start Time: Thu Oct  8 04:21:31 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.274 seconds.
+Total iterations: 877
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_61992_27685/i_waveforms.cir
+
+p1: V(p)=0.5 at 1.05e-06
+p2: V(p)=0 at 1.3e-05
+s1: V(s)=1 at 1e-06
+s2: V(s)=1.03172330122 at 1.23e-05
+s3: V(s)=-0.19614635779 at 1.9e-05
+e1: V(e)=1.72930828711 at 5e-06
+e2: V(e)=0.375940340725 at 1.5e-05
+f1: V(f)=-0.972713544122 at 7.3e-06
+w1: V(w)=3.88578058619e-16 at 5e-06

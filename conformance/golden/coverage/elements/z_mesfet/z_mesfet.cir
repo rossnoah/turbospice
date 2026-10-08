@@ -1,0 +1,13 @@
+* Z MESFET instance params: area, off (temp= is rejected by LTspice)
+.model MF NMF(Vto=-1.5 Beta=10m Lambda=0.05 Alpha=2 B=0.3)
+VDD d 0 3
+VG g 0 -0.5
+Z1 d g s1 MF
+R1 s1 0 10
+Z2 d g s2 MF 2
+R2 s2 0 10
+Z5 d g s5 MF off
+R5 s5 0 10
+.op
+.options numdgt=16 plotwinsize=0
+.end

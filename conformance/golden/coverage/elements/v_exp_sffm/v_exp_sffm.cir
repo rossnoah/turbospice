@@ -1,0 +1,11 @@
+* V EXP (all six parameters) and SFFM
+V1 a 0 EXP(0 1 1u 2u 8u 1u)
+V3 c 0 SFFM(0.5 1 500k 3 50k)
+R1 a 0 1k
+R3 c 0 1k
+.tran 0 20u 0 40n
+.meas TRAN a1 FIND V(a) AT 5u
+.meas TRAN a2 FIND V(a) AT 10u
+.meas TRAN c1 FIND V(c) AT 3.33u
+.options numdgt=16 plotwinsize=0
+.end

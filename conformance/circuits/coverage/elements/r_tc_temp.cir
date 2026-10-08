@@ -1,0 +1,10 @@
+* R tc= list (three terms), tc1/tc2 keywords, temp=, .temp global
+V1 a 0 1
+R1 a 0 1k tc=0.01,1e-4,1e-6 temp=77
+R2 a 0 1k tc1=0.002 tc2=1e-5 temp=-20
+R3 a 0 1k tc=0.003
+R4 a 0 2k
+.temp 50
+.op
+.options numdgt=16 plotwinsize=0
+.end

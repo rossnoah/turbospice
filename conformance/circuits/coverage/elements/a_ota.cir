@@ -1,0 +1,11 @@
+* A OTA: G, Iout, Isink, linear, asym, Rout, Vhigh/Vlow, ref; .dc sweep of the input
+* tspice: signals=V(o1),V(o2),V(o3),V(o4),V(o5)
+V1 inp 0 0
+A1 inp 0 0 0 0 0 o1 0 OTA G=1m Iout=100u Rout=10k Vhigh=10 Vlow=-10
+A2 inp 0 0 0 0 0 o2 0 OTA G=1m Iout=100u Rout=10k linear Vhigh=10 Vlow=-10
+A3 inp 0 0 0 0 0 o3 0 OTA G=1m Iout=100u Isink=-50u asym Rout=10k Vhigh=10 Vlow=-10
+A4 inp 0 0 0 0 0 o4 0 OTA G=1m Iout=100u Rout=10k Vhigh=0.5 Vlow=-0.3
+A5 inp 0 0 0 0 0 o5 0 OTA G=1m Iout=100u Rout=10k ref=0.1 Vhigh=10 Vlow=-10
+.dc V1 -0.5 0.5 0.01
+.options numdgt=16 plotwinsize=0
+.end

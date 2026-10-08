@@ -1,0 +1,8 @@
+* .options thev_induc=1 removes the default inductor Rser
+.options thev_induc=1
+V1 a 0 1m
+R1 a b 1
+L1 b 0 1u
+.op
+.options numdgt=16 plotwinsize=0
+.end

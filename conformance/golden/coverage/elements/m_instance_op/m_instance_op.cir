@@ -1,0 +1,22 @@
+* M level 1 instance params: L, W, AD/AS/PD/PS, NRD/NRS (with RSH), temp, defl/defw default
+.model NM NMOS(level=1 Kp=50u Vto=0.7 Lambda=0.02 Rsh=20 Cj=1e-4 Cjsw=1e-10 Js=1e-6)
+.model PM PMOS(level=1 Kp=20u Vto=-0.7 Lambda=0.02)
+VDD d 0 3
+VG g 0 1.5
+M1 d g s1 0 NM L=2u W=10u
+R1 s1 0 100
+M3 d g s3 0 NM L=2u W=10u NRD=2 NRS=3
+R3 s3 0 100
+M4 d g s4 0 NM L=2u W=10u AD=20p AS=20p PD=24u PS=24u
+R4 s4 0 100
+M5 d g s5 0 NM L=2u W=10u temp=90
+R5 s5 0 100
+M6 d g s6 0 NM
+R6 s6 0 100
+VSS ns 0 -3
+VGP gp 0 -1.5
+M7 ns gp sp sp PM L=1u W=5u
+R7 sp 0 100
+.op
+.options numdgt=16 plotwinsize=0
+.end

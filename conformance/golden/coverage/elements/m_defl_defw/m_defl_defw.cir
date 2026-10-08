@@ -1,0 +1,10 @@
+* M default L/W from .options defl/defw
+.options defl=4u defw=8u
+.model NM NMOS(level=1 Kp=50u Vto=0.7)
+VDD d 0 3
+VG g 0 1.5
+M1 d g s 0 NM
+R1 s 0 100
+.op
+.options numdgt=16 plotwinsize=0
+.end

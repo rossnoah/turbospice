@@ -1,0 +1,12 @@
+* Y lossy transmission line (undocumented KSPICE TXL model) driven by a pulse
+* tspice: tier=known-diff reason="TXL lossy line: V(out) differs by 0.7% (meas v1 -1.4247e-3 vs -1.4345e-3 V)"
+V1 a 0 PULSE(0 1 0 1n 1n 5n 100n)
+R1 a in 50
+Y1 in 0 out 0 ymod
+R2 out 0 50
+.model ymod TXL R=12.45 L=8.972e-9 G=0 C=0.468e-12 length=1
+.tran 0 20n 0 0.05n
+.meas TRAN v1 FIND V(out) AT 10n
+.meas TRAN t1 WHEN V(out)=0.2 RISE=1
+.options numdgt=16 plotwinsize=0
+.end

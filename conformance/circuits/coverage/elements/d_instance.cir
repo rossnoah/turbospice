@@ -1,0 +1,17 @@
+* D instance params: area, m, temp, off
+.model DX D(Is=1e-14 N=1.2 Rs=0.5 Cjo=1p)
+I1 0 a 1m
+D1 a 0 DX
+I2 0 b 1m
+D2 b 0 DX 4
+I3 0 c 1m
+D3 c 0 DX m=3
+I5 0 e 1m
+D5 e 0 DX temp=100
+I6 0 f 1m
+D6 f 0 DX off
+I7 0 g 1m
+D7 g 0 DX 2 m=2 temp=-20
+.op
+.options numdgt=16 plotwinsize=0
+.end

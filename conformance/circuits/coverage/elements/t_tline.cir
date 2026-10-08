@@ -1,0 +1,11 @@
+* T lossless line Zo/Td: mismatched termination reflection
+V1 a 0 PULSE(0 1 0 1n 1n 5n 100n)
+R1 a in 50
+T1 in 0 out 0 Zo=50 Td=10n
+R2 out 0 150
+.tran 0 40n 0 0.05n
+.meas TRAN tout WHEN V(out)=0.5 RISE=1
+.meas TRAN vout FIND V(out) AT 13n
+.meas TRAN vin FIND V(in) AT 23n
+.options numdgt=16 plotwinsize=0
+.end

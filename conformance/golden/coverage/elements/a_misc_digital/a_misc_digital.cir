@@ -1,0 +1,25 @@
+* A SRFLOP, COUNTER, PHASEDET, SAMPLEHOLD and a differential SCHMITT
+* tspice: tier=known-diff reason="A-device switching lag: COUNTER/SCHMITT outputs change one accepted point later in LTspice"
+Vs s 0 PULSE(0 1 1u 10n 10n 1u 8u 1)
+Vr r 0 PULSE(0 1 4u 10n 10n 1u 8u 1)
+A1 s r 0 0 0 nq q 0 SRFLOP
+Vc clk 0 PULSE(0 1 0.5u 10n 10n 0.5u 1u)
+A2 clk 0 0 0 0 p2 p1 0 COUNTER cycles=4
+Va pa 0 PULSE(0 1 0 10n 10n 0.5u 1u)
+Vb pb 0 PULSE(0 1 0.2u 10n 10n 0.5u 1u)
+A3 pa pb 0 0 0 0 pd 0 PHASEDET
+Vin sin 0 SINE(0 1 100k)
+A4 sin 0 clk 0 0 0 sh 0 SAMPLEHOLD
+Vp dp 0 PWL(0 0 10u 1)
+Vn dn 0 0.5
+A5 dp dn 0 0 0 0 dq 0 SCHMITT Vt=0.0123 Vh=0.1
+.tran 0 10u 0 10n
+.meas TRAN q1 FIND V(q) AT 3u
+.meas TRAN q2 FIND V(q) AT 6u
+.meas TRAN c1 FIND V(p1) AT 2.7u
+.meas TRAN c2 FIND V(p2) AT 2.7u
+.meas TRAN pdavg AVG V(pd) FROM 2u TO 8u
+.meas TRAN sh1 FIND V(sh) AT 3.3u
+.meas TRAN dq1 WHEN V(dq)=0.5 RISE=1
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,8 @@
+* A BUF with tripdt limiting the step across a state change
+V1 in 0 PWL(0 0 10u 1)
+A1 in 0 0 0 0 0 o 0 BUF tripdt=10n
+R1 o 0 1k
+.tran 0 10u
+.meas TRAN t1 WHEN V(o)=0.5 RISE=1
+.options numdgt=16 plotwinsize=0
+.end

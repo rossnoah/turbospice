@@ -1,0 +1,20 @@
+* A gates at the operating point: AND/OR/XOR/BUF (inverter = pin 6), Vhigh/Vlow/Ref, complementary output, Rout/Rhigh/Rlow
+V1 h 0 0.8
+V2 l 0 0.2
+V3 m 0 1.4
+A1 h h 0 0 0 0 and1 0 AND
+A2 h l 0 0 0 nand2 0 0 AND
+A3 l l h 0 0 0 or3 0 OR
+A4 h h 0 0 0 0 xor2 0 XOR
+A5 h h h 0 0 0 xor3 0 XOR
+A6 h 0 0 0 0 inv1 0 0 BUF
+A7 m 0 0 0 0 buf1 nbuf1 0 BUF Vhigh=3 Vlow=-1 Ref=1.2
+A8 m 0 0 0 0 0 buf2 0 BUF Vhigh=5 Rout=10
+R8 buf2 0 40
+A9 h 0 0 0 0 0 buf3 0 BUF Vhigh=2 Rhigh=30 Rlow=5
+R9 buf3 0 70
+A10 l 0 0 0 0 0 buf4 0 BUF Vhigh=2 Vlow=-2 Rhigh=30 Rlow=5
+R10 buf4 0 15
+.op
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,15 @@
+* C ic= (OP constraint) and m=0 removal; Rser on a charged cap
+C1 a 0 1u ic=2
+R1 a 0 1k
+C2 b 0 1u ic=-1 Rser=100
+R2 b 0 1k
+V3 c 0 1
+R3 c d 1k
+C3 d 0 1u m=0
+C4 d 0 1n
+.tran 0 2m 0 10u
+.meas TRAN a1 FIND V(a) AT 1m
+.meas TRAN b1 FIND V(b) AT 1m
+.meas TRAN d1 FIND V(d) AT 10u
+.options numdgt=16 plotwinsize=0
+.end

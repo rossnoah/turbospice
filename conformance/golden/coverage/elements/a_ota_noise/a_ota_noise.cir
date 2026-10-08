@@ -1,0 +1,8 @@
+* A OTA input noise densities en/enk and in/ink in .noise
+V1 inp 0 0 AC 1
+R1 inp n1 10k
+A1 n1 0 0 0 0 0 o 0 OTA G=1m Iout=1m Rout=10k linear Vhigh=10 Vlow=-10 en=10n enk=1k in=1p ink=100
+.noise V(o) V1 dec 5 10 100k
+.meas NOISE n1k FIND V(onoise) AT 1k
+.options numdgt=16 plotwinsize=0
+.end

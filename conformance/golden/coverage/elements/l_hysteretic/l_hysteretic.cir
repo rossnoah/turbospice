@@ -1,0 +1,9 @@
+* L hysteretic core (Hc, Bs, Br, A, Lm, Lg, N) driven by a sine current
+I1 0 a SINE(0 2 1k)
+L1 a 0 Hc=16 Bs=0.44 Br=0.10 A=1.26e-4 Lm=0.0198 Lg=0.0006858 N=50
+R1 a 0 1Meg
+.tran 0 2m 0 2u
+.meas TRAN vmax MAX V(a) FROM 1m TO 2m
+.meas TRAN vmin MIN V(a) FROM 1m TO 2m
+.options numdgt=16 plotwinsize=0
+.end

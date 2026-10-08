@@ -1,0 +1,7 @@
+* A OTA: output compliance clamp (Vhigh/Vlow, Rclamp, epsilon) swept at DC
+* tspice: signals=V(o1) reason="in the clamp region LTspice reports an OTA output pin current I7(A1) of ~1e-8 A although nothing else connects to the node; tspice reports ~1e-13 A"
+V1 inp 0 0
+A1 inp 0 0 0 0 0 o1 0 OTA G=1m Iout=1m Rout=100k Vhigh=1 Vlow=-1 Rclamp=10 epsilon=0.1
+.dc V1 -0.1 0.1 0.002
+.options numdgt=16 plotwinsize=0
+.end

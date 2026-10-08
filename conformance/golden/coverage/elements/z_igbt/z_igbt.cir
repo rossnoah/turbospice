@@ -1,0 +1,12 @@
+* Z IGBT (NIGBT) instance area factor, gate voltage swept
+* tspice: vars=any signals=V(e1),V(e2),Ic(Z1),Ic(Z2),Ig(Z1),Ig(Z2) reason="LTspice also writes the IGBT internal vectors (I(cdg:Z1), Id(m1:Z1), ...) to the .op.raw; tspice does not"
+.model IG NIGBT(Tau=200n Kp=5 Vt=4.5 Agd=5e-6 Area=1e-5)
+VCC c 0 10
+VG g 0 6
+Z1 c g e1 IG
+R1 e1 0 1
+Z2 c g e2 IG 2
+R2 e2 0 1
+.dc VG 4 8 0.1
+.options numdgt=16 plotwinsize=0
+.end

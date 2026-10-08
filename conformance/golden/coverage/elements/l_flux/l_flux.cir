@@ -1,0 +1,8 @@
+* L behavioral Flux= (x = current) driven by a sine current
+I1 0 a SINE(0 20m 10k)
+L1 a 0 Flux=1m*tanh(50*x)
+R1 a 0 1Meg
+.tran 0 200u 0 500n
+.meas TRAN amax MAX V(a) FROM 100u TO 200u
+.options numdgt=16 plotwinsize=0
+.end

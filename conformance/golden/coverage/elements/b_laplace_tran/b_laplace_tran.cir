@@ -1,0 +1,10 @@
+* B source laplace= in transient (step into a first-order lowpass), window/nfft given on one
+V1 a 0 PULSE(0 1 1u 1n 1n 50u 100u)
+B1 o1 0 V=V(a) laplace=1/(1+s*5u)
+B2 o2 0 V=V(a) laplace=1/(1+s*5u) window=200u nfft=4096
+.tran 0 40u 0 100n
+.meas TRAN v1 FIND V(o1) AT 6u
+.meas TRAN v2 FIND V(o2) AT 6u
+.meas TRAN v3 FIND V(o1) AT 30u
+.options numdgt=16 plotwinsize=0
+.end

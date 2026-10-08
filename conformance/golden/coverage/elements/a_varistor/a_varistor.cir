@@ -1,0 +1,8 @@
+* A VARISTOR: breakdown voltage between terminals 1-2, rclamp; .dc sweep
+V1 a 0 0
+R1 a b 100
+Vbk ref 0 5
+A1 ref 0 0 0 0 0 b 0 VARISTOR rclamp=2
+.dc V1 -20 20 0.5
+.options numdgt=16 plotwinsize=0
+.end

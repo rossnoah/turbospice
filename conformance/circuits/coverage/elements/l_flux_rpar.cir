@@ -1,0 +1,12 @@
+* L behavioral Flux= with Rpar=100 vs the same with an external 100 ohm
+* tspice: tier=known-diff reason="Rpar on a Flux= inductor is ignored by tspice"
+I2 0 b SINE(0 20m 10k)
+L2 b 0 Flux=1m*tanh(50*x) Rpar=100
+I3 0 c SINE(0 20m 10k)
+L3 c 0 Flux=1m*tanh(50*x)
+R3 c 0 100
+.tran 0 200u 0 500n
+.meas TRAN bmax MAX V(b) FROM 100u TO 200u
+.meas TRAN cmax MAX V(c) FROM 100u TO 200u
+.options numdgt=16 plotwinsize=0
+.end

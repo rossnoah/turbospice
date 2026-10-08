@@ -1,0 +1,7 @@
+* .options flagloads makes plain current sources loads
+.options flagloads
+I1 a 0 1m
+R1 a 0 300
+.op
+.options numdgt=16 plotwinsize=0
+.end

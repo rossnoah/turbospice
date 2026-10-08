@@ -1,0 +1,12 @@
+* R values: braces expression, engineering forms (3k4, 1Meg, 1M=milli, trailing letters), m= parallel
+.param rr=2k
+V1 a 0 1
+R1 a 0 {rr*2}
+R2 a 0 3k4
+R3 a 0 1Meg
+R4 a 0 1M
+R5 a 0 10kOhm
+R6 a 0 1k m=4
+.op
+.options numdgt=16 plotwinsize=0
+.end

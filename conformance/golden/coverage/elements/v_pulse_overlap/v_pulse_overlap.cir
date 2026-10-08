@@ -1,0 +1,10 @@
+* V PULSE whose Trise+Ton+Tfall exceeds Tperiod
+* tspice: tier=known-diff reason="PULSE with Trise+Ton+Tfall > Tperiod: LTspice stretches the period to Trise+Ton+Tfall; tspice restarts at Tperiod and cuts the fall"
+V1 a 0 PULSE(0 1 0 2u 2u 3u 5u)
+R1 a 0 1k
+.tran 0 20u 0 50n
+.meas TRAN a1 FIND V(a) AT 4u
+.meas TRAN a2 FIND V(a) AT 6u
+.meas TRAN a3 FIND V(a) AT 11.5u
+.options numdgt=16 plotwinsize=0
+.end

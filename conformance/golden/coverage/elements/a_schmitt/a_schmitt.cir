@@ -1,0 +1,14 @@
+* A SCHMITT as buffer (pin 7) and inverter (pin 6) with Vt/Vh on a triangle
+V1 in 0 PWL(0 0 10u 2 20u 0)
+A1 in 0 0 0 0 nq q 0 SCHMITT Vt=1 Vh=0.3
+A2 in 0 0 0 0 0 qb 0 SCHMITT Vt=0.8 Vh=0.1 Vhigh=3
+A3 in 0 0 0 0 qi 0 0 SCHMITT Vt=1.2 Vh=0.2
+.tran 0 20u 0 50n
+.meas TRAN up1 WHEN V(q)=0.5 RISE=1
+.meas TRAN dn1 WHEN V(q)=0.5 FALL=1
+.meas TRAN up2 WHEN V(qb)=1.5 RISE=1
+.meas TRAN dn2 WHEN V(qb)=1.5 FALL=1
+.meas TRAN up3 WHEN V(qi)=0.5 FALL=1
+.meas TRAN dn3 WHEN V(qi)=0.5 RISE=1
+.options numdgt=16 plotwinsize=0
+.end

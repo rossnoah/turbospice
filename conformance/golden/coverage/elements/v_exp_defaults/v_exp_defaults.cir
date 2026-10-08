@@ -1,0 +1,9 @@
+* V EXP with Td2 and Tau2 omitted
+* tspice: tier=known-diff reason="EXP with omitted Td2/Tau2: LTspice uses tiny defaults (fit: about 40 ps each with .tran 0 20u 0 40n), so V jumps to 5 V and decays back to 2 V; tspice never starts the second exponential"
+V2 b 0 EXP(2 -1 0 3u)
+R2 b 0 1k
+.tran 0 20u 0 40n
+.meas TRAN b1 FIND V(b) AT 4u
+.meas TRAN b2 FIND V(b) AT 1n
+.options numdgt=16 plotwinsize=0
+.end
