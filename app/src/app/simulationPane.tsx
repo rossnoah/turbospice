@@ -1,6 +1,6 @@
 /**
- * Settings › Simulator: solver defaults, `.save` defaults, output files and
- * marching waveforms. Everything here becomes default `.options`/save flags
+ * Settings › Simulator: solver defaults, `.save` defaults and output files
+ * (marching waveforms are switched in Settings › Waveforms). Everything here becomes default `.options`/save flags
  * for each run; the netlist's own `.options`/`.save` lines still win.
  */
 import type { JSX } from "react";
@@ -69,7 +69,6 @@ export function SimulationPane(): JSX.Element {
       <PrefGroup title="Results">
         <PrefSwitch label="Compress transient data" tip="Off: plotwinsize=0" checked={s.compress} onChange={(compress) => set({ compress })} />
         <PrefSwitch label="ASCII .raw files" checked={s.ascii} onChange={(ascii) => set({ ascii })} />
-        <PrefSwitch label="Marching waveforms" tip="Plot traces while the run computes them" checked={s.marching} onChange={(marching) => set({ marching })} />
         <PrefRow label="Results folder" wide>
           <input className="ts-input mono path" value={s.outDir} placeholder="Next to the input file" aria-label="Results folder" onChange={(e) => set({ outDir: e.target.value })} />
           <button

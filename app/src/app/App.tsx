@@ -76,7 +76,6 @@ export function initApp(): void {
         const kept = s.symbolPaths.filter((p) => p.replace(/[\\/]+$/, "") !== sym);
         if (kept.length !== s.symbolPaths.length) patch.symbolPaths = kept;
       }
-      if (!s.simulator.command && d.dev_simulator) patch.simulator = { command: d.dev_simulator, args: [] };
       if (Object.keys(patch).length) updateSettings(patch);
     })
     .catch(() => undefined);

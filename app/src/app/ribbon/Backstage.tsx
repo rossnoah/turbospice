@@ -3,15 +3,16 @@
  * coloured command column on the left and dense pages on the right:
  *
  * - Info: the document's path and file links, big action cards (Simulate,
- *   Check, Print and export) beside a Properties panel, plus recent files;
- * - New: template tiles and the examples;
- * - Open: places (Recent, Examples, Browse) beside the recent list, with
- *   pinned files first and per-row pin/reveal/remove buttons (on hover);
- * - Export: formats grouped by kind.
+ *   Check) beside a Properties panel;
+ * - New: blank template tiles;
+ * - Open: places (Recent, Examples, Browse) beside the recent list (the only
+ *   place it is shown), with pinned files first and per-row pin/reveal/remove
+ *   buttons (on hover);
+ * - Export: formats grouped by kind, only those that apply to the active
+ *   document.
  */
 import {
   ArrowLeft,
-  BookOpen,
   CircuitBoard,
   Clock,
   FileCode2,
@@ -70,6 +71,22 @@ const keyOf = (cmd: string) => {
   const k = keysFor(cmd)[0];
   return k ? formatKey(k) : undefined;
 };
+
+/** A row of export tiles: only the formats that apply to the active document; nothing when none do. */
+function TileGroup({ title, tiles }: { title: string; tiles: { icon: typeof FileText; title: string; cmd: string }[] }) {
+  const live = tiles.filter((t) => getCommand(t.cmd) && isEnabled(t.cmd));
+  if (!live.length) return null;
+  return (
+    <>
+      <div className="bs-section">{title}</div>
+      <div className="bs-tiles">
+        {live.map((t) => (
+          <Tile key={t.cmd} {...t} />
+        ))}
+      </div>
+    </>
+  );
+}
 
 /** A template or export tile: picture, title, key. */
 function Tile({ icon: Icon, title, cmd }: { icon: typeof FileText; title: string; cmd: string }) {
@@ -197,13 +214,12 @@ function properties(doc: DocController): [string, string][] {
   return rows;
 }
 
-function InfoPage({ doc, close }: { doc: DocController; close: () => void }): JSX.Element {
+function InfoPage({ doc }: { doc: DocController }): JSX.Element {
   const schematic = doc.context === "schematic";
   const links = [
     { cmd: "tab.reveal", label: "Show in folder" },
     { cmd: "tab.copyPath", label: "Copy path" },
-    { cmd: "file.saveAs", label: "Save As…" },
-  ].filter((a) => getCommand(a.cmd));
+  ].filter((a) => getCommand(a.cmd) && doc.path);
   return (
     <div className="bs-info-cols">
       <div className="bs-info-main">
@@ -213,14 +229,16 @@ function InfoPage({ doc, close }: { doc: DocController; close: () => void }): JS
           <div>
             <b>{doc.title()}</b>
             {doc.path ? <code title={doc.path}>{doc.path}</code> : <span className="bs-dim">Not saved</span>}
-            <div className="bs-card-links">
-              {links.map((a) => (
+            {links.length > 0 && (
+              <div className="bs-card-links">
+                {links.map((a) => (
                 <button key={a.cmd} className="bs-link" disabled={!isEnabled(a.cmd)} onClick={() => run(a.cmd)}>
                   {a.label}
-                  {keyOf(a.cmd) && <kbd>{keyOf(a.cmd)}</kbd>}
-                </button>
-              ))}
-            </div>
+                    {keyOf(a.cmd) && <kbd>{keyOf(a.cmd)}</kbd>}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
         {schematic && (
@@ -236,21 +254,6 @@ function InfoPage({ doc, close }: { doc: DocController; close: () => void }): JS
           />
         )}
         {schematic && <Card icon={ShieldCheck} cmd="sch.problems" title="Check" actions={[{ cmd: "sch.unconnPins", label: "Mark unconnected pins" }]} />}
-        <Card
-          icon={Printer}
-          cmd="file.print"
-          title="Print and export"
-          actions={[
-            { cmd: "file.exportPdf", label: "PDF…" },
-            { cmd: "sch.exportPng", label: "PNG…" },
-            { cmd: "sch.exportSvg", label: "SVG…" },
-            { cmd: "wave.exportCsv", label: "Waveform data…" },
-          ]}
-        />
-        <h2>
-          <Clock size={14} /> Recent files
-        </h2>
-        <RecentList onOpen={close} limit={8} />
       </div>
       <aside className="bs-props" aria-label="Properties">
         <h3>Properties</h3>
@@ -313,7 +316,6 @@ export function Backstage(): JSX.Element {
         <Act cmd="file.saveAs" icon={FileDown} label="Save As" />
         <Nav id="export" icon={FileSpreadsheet} label="Export" />
         <Act cmd="file.print" icon={Printer} label="Print" />
-        <Act cmd="file.exportPdf" icon={FileDown} label="Export PDF" />
         <div className="bs-sep" />
         <Act cmd="file.close" icon={X} label="Close" />
         <div className="bs-fill" />
@@ -323,7 +325,7 @@ export function Backstage(): JSX.Element {
         <Act cmd="file.exit" icon={X} label="Exit" />
       </nav>
       <main className="bs-main">
-        {page === "info" && doc && <InfoPage doc={doc} close={close} />}
+        {page === "info" && doc && <InfoPage doc={doc} />}
         {page === "new" && (
           <>
             <h1>New</h1>
@@ -333,15 +335,6 @@ export function Backstage(): JSX.Element {
               <Tile icon={FileText} title="Netlist" cmd="file.newNetlist" />
               <Tile icon={Shapes} title="Symbol" cmd="file.newSymbol" />
             </div>
-            <div className="bs-section">Examples</div>
-            <div className="bs-tiles">
-              <Tile icon={BookOpen} title="RC low-pass" cmd="file.example" />
-              <Tile icon={Library} title="All examples…" cmd="file.openExamples" />
-            </div>
-            <h2>
-              <Clock size={14} /> Recent files
-            </h2>
-            <RecentList onOpen={close} limit={6} />
           </>
         )}
         {page === "open" && (
@@ -386,25 +379,31 @@ export function Backstage(): JSX.Element {
         {page === "export" && (
           <>
             <h1>Export</h1>
-            <div className="bs-section">Netlist</div>
-            <div className="bs-tiles">
-              <Tile icon={FileCode2} title="SPICE netlist" cmd="view.netlist" />
-              <Tile icon={FileCode2} title="Subcircuit (.sub)" cmd="sch.exportSubckt" />
-            </div>
-            <div className="bs-section">Drawing</div>
-            <div className="bs-tiles">
-              <Tile icon={FileDown} title="PDF" cmd="file.exportPdf" />
-              <Tile icon={FileImage} title="PNG image" cmd="sch.exportPng" />
-              <Tile icon={FileImage} title="SVG image" cmd="sch.exportSvg" />
-              <Tile icon={Printer} title="Print…" cmd="file.print" />
-            </div>
-            <div className="bs-section">Waveforms</div>
-            <div className="bs-tiles">
-              <Tile icon={FileSpreadsheet} title="Data (.txt, .csv)" cmd="wave.exportCsv" />
-              <Tile icon={FileImage} title="Plot image (PNG)" cmd="wave.exportPng" />
-              <Tile icon={FileImage} title="Plot image (SVG)" cmd="wave.exportSvg" />
-              <Tile icon={Save} title="Plot settings (.plt)" cmd="wave.savePlt" />
-            </div>
+            <TileGroup
+              title="Netlist"
+              tiles={[
+                { icon: FileCode2, title: "SPICE netlist", cmd: "view.netlist" },
+                { icon: FileCode2, title: "Subcircuit (.sub)", cmd: "sch.exportSubckt" },
+              ]}
+            />
+            <TileGroup
+              title="Drawing"
+              tiles={[
+                { icon: FileDown, title: "PDF", cmd: "file.exportPdf" },
+                { icon: FileImage, title: "PNG image", cmd: "sch.exportPng" },
+                { icon: FileImage, title: "SVG image", cmd: "sch.exportSvg" },
+                { icon: Printer, title: "Print…", cmd: "file.print" },
+              ]}
+            />
+            <TileGroup
+              title="Waveforms"
+              tiles={[
+                { icon: FileSpreadsheet, title: "Data (.txt, .csv)", cmd: "wave.exportCsv" },
+                { icon: FileImage, title: "Plot image (PNG)", cmd: "wave.exportPng" },
+                { icon: FileImage, title: "Plot image (SVG)", cmd: "wave.exportSvg" },
+                { icon: Save, title: "Plot settings (.plt)", cmd: "wave.savePlt" },
+              ]}
+            />
           </>
         )}
       </main>

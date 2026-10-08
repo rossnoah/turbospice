@@ -1,14 +1,13 @@
 /**
  * Schematic Drafting settings (P1-14), after LTspice's Drafting Options page:
- * pin shorts, auto-scroll, anchors, unconnected pins, grid, orthogonal wires
- * and stretch, cutting angled wires, undo depth, wheel direction and cursor
- * style, plus the two Office/LTspice choices (right-click on a part, drag on
- * empty space). Part of Settings › Drafting; Tools > Drafting Options opens
- * that pane.
+ * pin shorts, auto-scroll, orthogonal wires and stretch, cutting angled
+ * wires, undo depth, wheel direction and cursor style, plus the two
+ * Office/LTspice choices (right-click on a part, drag on empty space). The
+ * view toggles (grid, anchors, unconnected pins) are on the View ribbon only.
+ * Part of Settings › Drafting; Tools > Drafting Options opens that pane.
  */
 import type { JSX } from "react";
 import { PrefGroup, PrefRow, PrefSelect, PrefSwitch } from "../settings/prefs";
-import { settings, updateSettings } from "../settings/settings";
 import { useStore } from "../util/store";
 import { setViewPrefs, viewPrefs, type CursorStyle, type DragEmpty, type RightClickPart, type SchematicViewPrefs } from "./prefs";
 
@@ -33,14 +32,8 @@ const check = (p: SchematicViewPrefs, i: number) => {
 /** Schematic editing options (LTspice's Drafting Options), shown in Settings › Drafting. */
 export function SchematicDraftingPane(): JSX.Element {
   const p = useStore(viewPrefs);
-  const s = useStore(settings);
   return (
     <div className="pf">
-      <PrefGroup title="Show">
-        <PrefSwitch label="Grid points" checked={s.showGrid} onChange={(showGrid) => updateSettings({ showGrid })} />
-        {check(p, 2)}
-        {check(p, 3)}
-      </PrefGroup>
       <PrefGroup title="Wires">
         {check(p, 4)}
         {check(p, 5)}

@@ -21,6 +21,8 @@ export interface PanelDef {
   render: () => ReactNode;
   /** Small extra in the panel header / tab (counts, buttons). */
   badge?: () => ReactNode;
+  /** True when the panel has nothing for the active document; the dock then shrinks it to its header (left/right) or folds the bottom dock. */
+  idle?: () => boolean;
 }
 
 const panels = new Map<string, PanelDef>();

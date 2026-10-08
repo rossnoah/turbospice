@@ -61,11 +61,8 @@ export function Welcome() {
           <section>
             <h2>Start</h2>
             <Action label="New schematic" command="file.new" />
-            <Action label="New netlist" command="file.newNetlist" />
-            <Action label="Open file…" command="file.open" />
-            <Action label="Open an example…" command="file.openExamples" />
-            <Action label="Help" command="help.contents" />
-            <Action label="Command palette" command="app.commandPalette" />
+            <Action label="Open…" command="file.open" />
+            <Action label="Examples…" command="file.openExamples" />
           </section>
           <section>
             <h2>Recent</h2>
@@ -88,7 +85,7 @@ export function Welcome() {
                   {names.get(p) ?? basename(p)}
                   {s.pinnedRecent.includes(p) && <span className="ts-badge">pinned</span>}
                 </span>
-                <span className="dir">{dirname(p)}</span>
+                <span className="dir">{basename(dirname(p))}</span>
               </button>
             ))}
           </section>

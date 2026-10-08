@@ -1,10 +1,11 @@
 /**
  * The Settings dialog: a searchable list of panes from the settings-pane
- * registry (settings/panes.ts), each with a Reset button. Platform registers
- * General, Simulator, Search Paths, Operation and Keyboard here; other areas
- * register theirs from their own files.
+ * registry (settings/panes.ts), each with a Reset button; settings file
+ * Export/Import and Reset all are in the footer's "…" menu. Platform registers
+ * General, Simulator, Search Paths and Keyboard here; other areas register
+ * theirs from their own files.
  */
-import { ArrowUp, Download, FolderOpen, Keyboard, Plus, RotateCcw, Search, SlidersHorizontal, Trash2, Upload, Wrench, X, Zap, Folders, Palette, PenLine } from "lucide-react";
+import { ArrowUp, Download, FolderOpen, Keyboard, MoreHorizontal, Plus, RotateCcw, Search, SlidersHorizontal, Trash2, Upload, Wrench, X, Zap, Folders, Palette, PenLine } from "lucide-react";
 import { ColorsPane, DraftingPane } from "../schematic/colorsPane";
 import { SchematicDraftingPane } from "../schematic/draftingPane";
 import { resetDraftingPrefs } from "../schematic/prefs";
@@ -13,7 +14,8 @@ import { useEffect, useState } from "react";
 import { bridge } from "../bridge";
 import { resetBindings } from "../commands/keymap";
 import { panesChanged, registerSettingsPane, searchPanes, settingsPanes, getSettingsPane } from "../settings/panes";
-import { exportSettings, importSettings, settingsFilePath } from "../settings/persist";
+import { exportSettings, importSettings } from "../settings/persist";
+import { openContextMenu } from "../ui/contextMenu";
 import {
   DEFAULT_SETTINGS,
   expandPath,
@@ -31,10 +33,50 @@ import { resetSimSettings } from "./simSettings";
 import { SimulationPane } from "./simulationPane";
 import { FIXED_INPUTS, KeyboardPane } from "./keyboardPane";
 
-/** A pane id (`general`, `simulator`, `paths`, `operation`, `keyboard`, or one registered elsewhere). */
+/** A pane id (`general`, `simulator`, `paths`, `keyboard`, or one registered elsewhere). */
 export type SettingsTab = string;
 
-const ALIASES: Record<string, string> = { library: "paths" };
+const ALIASES: Record<string, string> = { library: "paths", operation: "simulator" };
+
+/** The footer "…" menu: the settings file and Reset all. */
+function settingsFileMenu(e: React.MouseEvent<HTMLElement>) {
+  const r = e.currentTarget.getBoundingClientRect();
+  openContextMenu(
+    { x: r.left, y: r.top - 4 - 3 * 28 },
+    [
+      {
+        label: "Export Settings…",
+        icon: Download,
+        run: async () => {
+          const p = await exportSettings().catch((err) => (notify(String(err), "error"), null));
+          if (p) notify("Settings exported", "success", 1600);
+        },
+      },
+      {
+        label: "Import Settings…",
+        icon: Upload,
+        run: async () => {
+          const p = await importSettings().catch((err) => (notify(`Import failed: ${err instanceof Error ? err.message : String(err)}`, "error"), null));
+          if (p) notify("Settings imported", "success", 1600);
+        },
+      },
+      { separator: true },
+      {
+        label: "Reset All Settings…",
+        icon: RotateCcw,
+        run: async () => {
+          const ok = await confirmDialog("Reset all settings", "Reset every setting, including keyboard shortcuts and paths?", [
+            { key: "cancel", label: "Cancel" },
+            { key: "reset", label: "Reset everything", danger: true },
+          ], "cancel");
+          const s = settings.get();
+          if (ok === "reset") settings.set({ ...structuredClone(DEFAULT_SETTINGS), recentFiles: s.recentFiles, pinnedRecent: s.pinnedRecent });
+        },
+      },
+    ],
+    { label: "Settings file" },
+  );
+}
 
 export function openSettings(tab: SettingsTab = "general"): Promise<void> {
   const id = ALIASES[tab] ?? tab;
@@ -59,6 +101,9 @@ function SettingsDialog({ initial, onClose }: { initial: string; onClose: () => 
         <>
           <button className="ts-btn" disabled={!pane?.reset} onClick={() => pane?.reset?.()} title="Put this page's settings back to their defaults">
             <RotateCcw size={14} /> Reset {pane?.title ?? ""}
+          </button>
+          <button className="ts-icon-btn" aria-label="More settings actions" title="Export, import, reset all" onClick={settingsFileMenu}>
+            <MoreHorizontal size={16} />
           </button>
           <span className="grow" />
           <button className="ts-btn primary" onClick={onClose}>
@@ -197,44 +242,63 @@ function ExternalSimulator() {
       .catch(() => setDev(null));
   }, []);
   const set = (patch: Partial<typeof sim>) => updateSettings({ simulator: { ...sim, ...patch } });
+  const on = !!sim.useExternal;
   return (
-    <PrefGroup title="External simulator" tip="For A/B comparison: Run saves the file and calls this command with its path as the last argument; it must write <name>.raw next to it">
-      <PrefSwitch label="Use instead of the built-in engine" checked={!!sim.useExternal} onChange={(useExternal) => set({ useExternal })} />
-      <PrefRow label="Command" wide>
-        <input className="ts-input mono path" value={sim.command} placeholder="/path/to/LTspice" aria-label="Simulator command" onChange={(e) => set({ command: e.target.value })} />
-        {dev && dev !== sim.command && (
-          <button className="ts-btn" title={dev} onClick={() => set({ command: dev, args: [] })}>
-            Use local LTspice
-          </button>
-        )}
-        <button
-          className="ts-btn"
-          onClick={async () => {
-            const p = await bridge.openDialog({ title: "Choose simulator executable" });
-            if (p?.[0]) set({ command: p[0] });
-          }}
-        >
-          Browse…
-        </button>
-      </PrefRow>
-      <PrefRow label="Arguments" tip="Placed before the file path">
-        <input
-          className="ts-input mono"
-          style={{ width: 220 }}
-          value={sim.args.join(" ")}
-          placeholder="-ascii"
-          aria-label="Simulator arguments"
-          onChange={(e) => set({ args: e.target.value.split(/\s+/).filter(Boolean) })}
+    <PrefGroup title="Engine">
+      <PrefRow label="External simulator" tip="Run another simulator (e.g. LTspice) instead of the built-in engine, to compare results">
+        <PrefSelect<"off" | "on">
+          label="External simulator"
+          value={on ? "on" : "off"}
+          onChange={(v) => set({ useExternal: v === "on" })}
+          options={[
+            { value: "off", label: "Off" },
+            { value: "on", label: "On" },
+          ]}
         />
       </PrefRow>
+      {on && (
+        <>
+          <PrefRow label="Command" tip="Called with the file path last; must write <name>.raw next to it" wide>
+            <input className="ts-input mono path" value={sim.command} aria-label="Simulator command" onChange={(e) => set({ command: e.target.value })} />
+            {dev && !sim.command && (
+              <button className="ts-btn" title={dev} onClick={() => set({ command: dev, args: [] })}>
+                Use local LTspice
+              </button>
+            )}
+            <button
+              className="ts-btn"
+              onClick={async () => {
+                const p = await bridge.openDialog({ title: "Choose simulator executable" });
+                if (p?.[0]) set({ command: p[0] });
+              }}
+            >
+              Browse…
+            </button>
+          </PrefRow>
+          <PrefRow label="Arguments" tip="Placed before the file path">
+            <input
+              className="ts-input mono"
+              style={{ width: 220 }}
+              value={sim.args.join(" ")}
+              aria-label="Simulator arguments"
+              onChange={(e) => set({ args: e.target.value.split(/\s+/).filter(Boolean) })}
+            />
+          </PrefRow>
+        </>
+      )}
     </PrefGroup>
   );
 }
 
 function SimulatorPane() {
+  const s = useStore(settings);
   return (
     <div className="pf">
       <SimulationPane />
+      <PrefGroup title="Running">
+        <PrefSwitch label="Save all files before a run" checked={s.saveBeforeRun} onChange={(saveBeforeRun) => updateSettings({ saveBeforeRun })} />
+        <PrefSwitch label="Delete .raw files when a schematic closes" checked={s.deleteRawOnClose} onChange={(deleteRawOnClose) => updateSettings({ deleteRawOnClose })} />
+      </PrefGroup>
       <ExternalSimulator />
     </div>
   );
@@ -247,7 +311,7 @@ async function browseFolder(title: string): Promise<string | null> {
   return p?.[0] ?? null;
 }
 
-/** A group box listing folders, one row each, with an add row at the bottom. */
+/** A group box listing folders, one row each; the heading's + browses for another. */
 function PathList({
   title,
   tip,
@@ -255,7 +319,6 @@ function PathList({
   disabled,
   onChange,
   onToggle,
-  placeholder,
 }: {
   title: string;
   tip?: string;
@@ -263,51 +326,38 @@ function PathList({
   disabled?: string[];
   onChange: (paths: string[]) => void;
   onToggle?: (path: string, enabled: boolean) => void;
-  placeholder: string;
 }) {
-  const [draft, setDraft] = useState("");
-  const add = (p: string) => {
-    const v = p.trim();
+  const add = async () => {
+    const v = (await browseFolder(`Add a folder to ${title}`))?.trim();
     if (v) onChange([...paths.filter((x) => x !== v), v]);
-    setDraft("");
   };
   return (
-    <PrefGroup title={title} tip={tip}>
-      <>
-        {paths.map((p, i) => {
-          const off = disabled?.includes(p);
-          const expanded = expandPath(p);
-          return (
-            <div key={p} className={`pf-row pf-path${off ? " off" : ""}`}>
-              {onToggle && <input type="checkbox" checked={!off} onChange={(e) => onToggle(p, e.target.checked)} aria-label={`Search ${p}`} title="Search this folder" />}
-              <code title={expanded !== p ? expanded : p}>{p}</code>
-              <button className="ts-icon-btn" title="Move up" aria-label={`Move ${p} up`} disabled={i === 0} onClick={() => onChange([...paths.slice(0, i - 1), p, paths[i - 1], ...paths.slice(i + 1)])}>
-                <ArrowUp size={13} />
-              </button>
-              <button className="ts-icon-btn" title="Remove" aria-label={`Remove ${p}`} onClick={() => onChange(paths.filter((_, j) => j !== i))}>
-                <Trash2 size={13} />
-              </button>
-            </div>
-          );
-        })}
-      </>
-      <div className="pf-row">
-        <span className="pf-ctl" style={{ flex: 1 }}>
-          <input className="ts-input mono path" placeholder={placeholder} value={draft} aria-label={`Add to ${title}`} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add(draft)} />
-          <button className="ts-btn" disabled={!draft.trim()} onClick={() => add(draft)}>
-            <Plus size={13} /> Add
-          </button>
-          <button
-            className="ts-btn"
-            onClick={async () => {
-              const p = await browseFolder(`Add a folder to ${title}`);
-              if (p) add(p);
-            }}
-          >
-            <FolderOpen size={13} /> Browse…
-          </button>
-        </span>
-      </div>
+    <PrefGroup
+      title={title}
+      tip={tip}
+      action={
+        <button className="ts-icon-btn" title="Add a folder" aria-label={`Add to ${title}`} onClick={() => void add()}>
+          <Plus size={14} />
+        </button>
+      }
+    >
+      {paths.length === 0 && <div className="pf-row pf-empty">None</div>}
+      {paths.map((p, i) => {
+        const off = disabled?.includes(p);
+        const expanded = expandPath(p);
+        return (
+          <div key={p} className={`pf-row pf-path${off ? " off" : ""}`}>
+            {onToggle && <input type="checkbox" checked={!off} onChange={(e) => onToggle(p, e.target.checked)} aria-label={`Search ${p}`} title="Search this folder" />}
+            <code title={expanded !== p ? expanded : p}>{p}</code>
+            <button className="ts-icon-btn" title="Move up" aria-label={`Move ${p} up`} disabled={i === 0} onClick={() => onChange([...paths.slice(0, i - 1), p, paths[i - 1], ...paths.slice(i + 1)])}>
+              <ArrowUp size={13} />
+            </button>
+            <button className="ts-icon-btn" title="Remove" aria-label={`Remove ${p}`} onClick={() => onChange(paths.filter((_, j) => j !== i))}>
+              <Trash2 size={13} />
+            </button>
+          </div>
+        );
+      })}
     </PrefGroup>
   );
 }
@@ -331,7 +381,7 @@ function PathsPane() {
     <div className="pf">
       <PrefGroup title="Folders" tip="Lookup order: the schematic's folder, your files, symbol folders, TurboSpice's library, the LTspice library. Paths may use $HOME, $VAR or %VAR%">
         <PrefRow label="Your files" wide>
-          <input className="ts-input mono path" placeholder="~/Documents/TurboSpice" value={s.userFilesDir} aria-label="User files folder" onChange={(e) => updateSettings({ userFilesDir: e.target.value })} />
+          <input className="ts-input mono path" placeholder="Default" title={s.userFilesDir ? undefined : "~/Documents/TurboSpice"} value={s.userFilesDir} aria-label="User files folder" onChange={(e) => updateSettings({ userFilesDir: e.target.value })} />
           <button
             className="ts-btn"
             onClick={async () => {
@@ -345,7 +395,7 @@ function PathsPane() {
         <PrefRow label="LTspice library" tip="An installed LTspice lib folder (with sym and cmp)" wide>
           <input
             className="ts-input mono path"
-            placeholder="/path/to/LTspice/lib"
+            placeholder="None"
             value={libDraft}
             aria-label="LTspice library folder"
             onChange={(e) => setLibDraft(e.target.value)}
@@ -377,63 +427,10 @@ function PathsPane() {
         title="Symbol folders"
         paths={s.symbolPaths}
         disabled={s.disabledSymbolPaths}
-        placeholder="/path/to/symbols"
         onChange={(symbolPaths) => updateSettings({ symbolPaths, disabledSymbolPaths: s.disabledSymbolPaths.filter((p) => symbolPaths.includes(p)) })}
         onToggle={(p, on) => updateSettings({ disabledSymbolPaths: on ? s.disabledSymbolPaths.filter((x) => x !== p) : [...s.disabledSymbolPaths, p], symbolPaths: [...s.symbolPaths] })}
       />
-      <PathList title="Library folders" tip=".include and .lib files without a full path" paths={s.libraryPaths} placeholder="/path/to/models" onChange={(libraryPaths) => updateSettings({ libraryPaths })} />
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------- Operation
-
-function OperationPane() {
-  const s = useStore(settings);
-  const [file, setFile] = useState<string | null>(null);
-  useEffect(() => {
-    void settingsFilePath().then(setFile);
-  }, []);
-  return (
-    <div className="pf">
-      <PrefGroup title="Running">
-        <PrefSwitch label="Save all files before a run" checked={s.saveBeforeRun} onChange={(saveBeforeRun) => updateSettings({ saveBeforeRun })} />
-        <PrefSwitch label="Delete .raw files when a schematic closes" checked={s.deleteRawOnClose} onChange={(deleteRawOnClose) => updateSettings({ deleteRawOnClose })} />
-      </PrefGroup>
-      <PrefGroup title="Settings file">
-        <PrefRow label={file ? <code title={file}>{file}</code> : "Browser storage"}>
-          <button
-            className="ts-btn"
-            onClick={async () => {
-              const p = await exportSettings().catch((e) => (notify(String(e), "error"), null));
-              if (p) notify("Settings exported", "success", 1600);
-            }}
-          >
-            <Download size={13} /> Export…
-          </button>
-          <button
-            className="ts-btn"
-            onClick={async () => {
-              const p = await importSettings().catch((e) => (notify(`Import failed: ${e instanceof Error ? e.message : String(e)}`, "error"), null));
-              if (p) notify("Settings imported", "success", 1600);
-            }}
-          >
-            <Upload size={13} /> Import…
-          </button>
-          <button
-            className="ts-btn danger"
-            onClick={async () => {
-              const ok = await confirmDialog("Reset all settings", "Reset every setting, including keyboard shortcuts and paths?", [
-                { key: "cancel", label: "Cancel" },
-                { key: "reset", label: "Reset everything", danger: true },
-              ], "cancel");
-              if (ok === "reset") settings.set({ ...structuredClone(DEFAULT_SETTINGS), recentFiles: s.recentFiles, pinnedRecent: s.pinnedRecent });
-            }}
-          >
-            <RotateCcw size={13} /> Reset all…
-          </button>
-        </PrefRow>
-      </PrefGroup>
+      <PathList title="Library folders" tip=".include and .lib files without a full path" paths={s.libraryPaths} onChange={(libraryPaths) => updateSettings({ libraryPaths })} />
     </div>
   );
 }
@@ -464,12 +461,12 @@ registerSettingsPane({
   title: "Simulator",
   icon: Zap,
   order: 20,
-  keywords: "engine external ltspice a/b compare command integration method trapezoidal gear tolerances reltol abstol vntol chgtol trtol gmin threads save defaults currents compress ascii raw folder marching noopiter gminsteps srcsteps",
-  searchText: ["Integration method", "Tolerances", "Threads", "Direct Newton", "Gmin stepping", "Source stepping", "Device currents", "Subcircuit node voltages", "Subcircuit device currents", "Compress transient data", "ASCII .raw files", "Results folder", "Marching waveforms", "External simulator", "Command", "Arguments"],
+  keywords: "engine external ltspice a/b compare command integration method trapezoidal gear tolerances reltol abstol vntol chgtol trtol gmin threads save defaults currents compress ascii raw folder noopiter gminsteps srcsteps operation save before run delete raw close",
+  searchText: ["Integration method", "Tolerances", "Threads", "Direct Newton", "Gmin stepping", "Source stepping", "Device currents", "Subcircuit node voltages", "Subcircuit device currents", "Compress transient data", "ASCII .raw files", "Results folder", "Save all files before a run", "Delete .raw files", "External simulator", "Command", "Arguments"],
   render: () => <SimulatorPane />,
   reset: () => {
     resetSimSettings();
-    resetSettings(["simulator"]);
+    resetSettings(["simulator", "saveBeforeRun", "deleteRawOnClose"]);
   },
 });
 registerSettingsPane({
@@ -477,8 +474,8 @@ registerSettingsPane({
   title: "Drafting",
   icon: PenLine,
   order: 30,
-  keywords: "font bold pen thickness page view hidden attribute text info badges schematic drafting options grid anchors unconnected pins ortho orthogonal wires stretch pin shorts auto scroll wheel zoom right-click drag cursor crosshair undo",
-  searchText: ["Grid points", "Text anchor points", "Unconnected pins", "Orthogonal wires", "Orthogonal stretch", "Cut angled wires in Stretch", "Allow direct pin shorts", "Right-click on a part", "Drag on empty space", "Cursor", "Reverse wheel zoom", "Auto-scroll at the edge", "Undo levels", "Font", "Pen thickness", "Page view", "Hidden attribute text", "Info badges"],
+  keywords: "font text size bold pen thickness schematic drafting options ortho orthogonal wires stretch pin shorts auto scroll wheel zoom right-click drag cursor crosshair undo",
+  searchText: ["Orthogonal wires", "Orthogonal stretch", "Cut angled wires in Stretch", "Allow direct pin shorts", "Right-click on a part", "Drag on empty space", "Cursor", "Reverse wheel zoom", "Auto-scroll at the edge", "Undo levels", "Font", "Text size", "Bold text", "Pen thickness"],
   render: () => (
     <div className="pf">
       <SchematicDraftingPane />
@@ -487,9 +484,8 @@ registerSettingsPane({
   ),
   reset: () => {
     resetDraftingPrefs();
-    resetSettings(["showGrid"]);
     const d = DEFAULT_RENDER_SETTINGS;
-    updateRenderSettings({ font: d.font, penThickness: d.penThickness, pageView: d.pageView, showHiddenText: d.showHiddenText, infoBadges: d.infoBadges });
+    updateRenderSettings({ font: d.font, penThickness: d.penThickness });
   },
 });
 registerSettingsPane({
@@ -511,16 +507,6 @@ registerSettingsPane({
   searchText: ["Your files", "Symbol folders", "Library folders", "LTspice library"],
   render: () => <PathsPane />,
   reset: () => resetSettings(["userFilesDir", "symbolPaths", "disabledSymbolPaths", "libraryPaths"]),
-});
-registerSettingsPane({
-  id: "operation",
-  title: "Operation",
-  icon: SlidersHorizontal,
-  order: 80,
-  keywords: "save before run delete raw close export import settings file reset",
-  searchText: ["Save all files before a run", "Delete .raw files", "Export", "Import", "Reset all"],
-  render: () => <OperationPane />,
-  reset: () => resetSettings(["saveBeforeRun", "deleteRawOnClose"]),
 });
 registerSettingsPane({
   id: "keyboard",

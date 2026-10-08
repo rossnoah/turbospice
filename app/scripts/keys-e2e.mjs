@@ -172,7 +172,7 @@ const focusCanvas = async (p) => {
   await page.locator('[aria-label="Search shortcuts"]').fill("");
   const h2 = await page.locator(".ts-settings-dialog").evaluate((el) => el.getBoundingClientRect().top);
   check(Math.abs(h1 - h2) < 1, `Settings dialog doesn't jump while filtering (${h1} vs ${h2})`);
-  await keyMenu(page, "Reset Custom Keys");
+  await page.locator(".ts-dialog-footer button", { hasText: "Reset Keyboard" }).click();
 
   // Make a conflict: W on Place Capacitor too ("Keep both"), then resolve it.
   await page.locator('[aria-label="Search shortcuts"]').fill("capacitor");
@@ -195,7 +195,7 @@ const focusCanvas = async (p) => {
   await page.waitForTimeout(600);
   const exported = existsSync(keysPath) ? JSON.parse(readFileSync(keysPath, "utf8")) : null;
   check(exported?.format === "turbospice-keys" && exported.profile === "turbospice" && exported.overrides.length >= 1, "Export writes the profile and overrides as JSON");
-  await keyMenu(page, "Reset Custom Keys");
+  await page.locator(".ts-dialog-footer button", { hasText: "Reset Keyboard" }).click();
   await profileSel.selectOption("ltspiceClassic");
   answers.push(keysPath);
   await keyMenu(page, "Import…");

@@ -12,13 +12,16 @@
 import type { JSX, ReactNode } from "react";
 import "./prefs.css";
 
-export function PrefGroup({ title, tip, children, cols }: { title?: string; tip?: string; children: ReactNode; cols?: 2 }): JSX.Element {
+export function PrefGroup({ title, tip, children, cols, action }: { title?: string; tip?: string; children: ReactNode; cols?: 2; action?: ReactNode }): JSX.Element {
   return (
     <section className="pf-group">
       {title && (
-        <h4 className="pf-head" title={tip}>
-          {title}
-        </h4>
+        <div className="pf-headrow">
+          <h4 className="pf-head" title={tip}>
+            {title}
+          </h4>
+          {action}
+        </div>
       )}
       <div className={`pf-box${cols === 2 ? " cols2" : ""}`}>{children}</div>
     </section>

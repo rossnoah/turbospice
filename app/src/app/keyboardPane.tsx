@@ -17,7 +17,6 @@ import {
   presetBindings,
   reservedChord,
   resetBinding,
-  resetBindings,
   resolveConflict,
   setBinding,
   setProfile,
@@ -217,8 +216,6 @@ export function KeyboardPane(): JSX.Element {
         { label: "Export…", icon: Download, run: () => void exportFile() },
         { separator: true },
         { label: "Cheat Sheet…", icon: Printer, run: () => void openPrintableCheatSheet() },
-        { separator: true },
-        { label: "Reset Custom Keys", icon: RotateCcw, disabled: s.keyOverrides.length === 0, run: resetBindings },
       ],
       { label: "Keyboard actions" },
     );

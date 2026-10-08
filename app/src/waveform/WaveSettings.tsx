@@ -1,10 +1,11 @@
 /**
- * Settings › Waveforms: plot style, colours, line widths, the cursor
+ * Settings › Waveforms: plot style, colors, line widths, the cursor
  * readout, what to plot after a run, expression options (radians,
  * plot.defs) and live updates, as label + control rows.
  * `WaveformSettingsPane` is a page of the app's Settings dialog;
  * `openWaveSettingsDialog` shows it on its own.
  */
+import { updateSimSettings } from "../app/simSettings";
 import { useStore } from "../util/store";
 import { Dialog, openModal } from "../ui/modal";
 import type { WaveformController } from "./controller";
@@ -30,7 +31,7 @@ function Slider({ id, min, max, step, value, onChange, text }: { id: string; min
   );
 }
 
-export function WaveformSettingsPane({ doc }: { doc?: WaveformController | null }) {
+export function WaveformSettingsPane(_props: { doc?: WaveformController | null }) {
   const p = useStore(wavePrefs);
   // plotDefs() caches on the text, so this re-parses only when it changes.
   const defs = plotDefs();
@@ -55,7 +56,7 @@ export function WaveformSettingsPane({ doc }: { doc?: WaveformController | null 
             />
           </span>
         </PrefRow>
-        <PrefRow label="Trace colours" tip="TurboSpice style only">
+        <PrefRow label="Trace colors" tip="TurboSpice style only">
           <span className={own ? undefined : "wv-off"}>
             <PrefSelect<PaletteId>
               label="Trace palette"
@@ -63,14 +64,11 @@ export function WaveformSettingsPane({ doc }: { doc?: WaveformController | null 
               options={[
                 { value: "theme", label: "TurboSpice" },
                 { value: "classic", label: "Classic" },
-                { value: "colorblind", label: "Colour-blind safe" },
+                { value: "colorblind", label: "Color-blind safe" },
               ]}
               onChange={(v) => updateWavePrefs({ palette: v })}
             />
           </span>
-          <button className="ts-btn small" disabled={!doc} onClick={() => doc && resetTraceColors(doc)} title="Recolour the open plot's traces in palette order">
-            Reset
-          </button>
         </PrefRow>
         <PrefRow label="Trace width">
           <Slider id="wv-tw" min={0.75} max={4} step={0.25} value={p.traceWidth} onChange={(v) => updateWavePrefs({ traceWidth: v })} text={`${p.traceWidth.toFixed(2)} px`} />
@@ -82,7 +80,7 @@ export function WaveformSettingsPane({ doc }: { doc?: WaveformController | null 
           <Slider id="wv-gc" min={0} max={1} step={0.05} value={p.gridContrast} onChange={(v) => updateWavePrefs({ gridContrast: v })} text={`${Math.round(p.gridContrast * 100)}%`} />
         </PrefRow>
       </PrefGroup>
-      <PrefGroup title="Behaviour">
+      <PrefGroup title="Behavior">
         <PrefRow label="After a run" tip="When the results have no saved .plt">
           <PrefSelect<AutoPlot>
             label="After a run"
@@ -116,7 +114,14 @@ export function WaveformSettingsPane({ doc }: { doc?: WaveformController | null 
             onChange={(v) => updateWavePrefs({ radians: v === "rad" })}
           />
         </PrefRow>
-        <PrefSwitch label="Update plots while simulating" checked={p.marching} onChange={(v) => updateWavePrefs({ marching: v })} />
+        <PrefSwitch
+          label="Update plots while simulating"
+          checked={p.marching}
+          onChange={(v) => {
+            updateWavePrefs({ marching: v });
+            updateSimSettings({ marching: v });
+          }}
+        />
       </PrefGroup>
       <PrefGroup title="Plot definitions (plot.defs)" tip="Functions and constants for trace expressions, one per line">
         <textarea
@@ -156,7 +161,7 @@ registerSettingsPane({
     "LTspice",
     "Publication",
     "Background",
-    "Trace colours",
+    "Trace colors",
     "Trace width",
     "Cursor width",
     "Grid contrast",

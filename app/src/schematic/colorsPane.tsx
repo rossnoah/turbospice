@@ -124,7 +124,7 @@ function SampleSchematic({ onPick, active }: { onPick: (role: string) => void; a
       ref={ref}
       className="cp-sample"
       style={{ width: W, height: H }}
-      title="Click an item to choose its colour"
+      title="Click an item to choose its color"
       data-active={active}
       onClick={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
@@ -215,7 +215,7 @@ function SamplePlot({ onPick }: { onPick: (role: string) => void }): JSX.Element
       ref={ref}
       className="cp-sample"
       style={{ width: PLOT.w, height: PLOT.h }}
-      title="Click an item to choose its colour"
+      title="Click an item to choose its color"
       onClick={(e) => {
         const rc = e.currentTarget.getBoundingClientRect();
         const x = e.clientX - rc.left;
@@ -284,7 +284,7 @@ export interface ColorsFile {
 
 export function parseColorsFile(text: string): ColorsFile {
   const v = JSON.parse(text) as Partial<ColorsFile>;
-  if (v.kind !== "turbospice-colors" || typeof v.colors !== "object" || !v.colors) throw new Error("not a TurboSpice colours file");
+  if (v.kind !== "turbospice-colors" || typeof v.colors !== "object" || !v.colors) throw new Error("not a TurboSpice colors file");
   const known = new Set(COLOR_ROLES.map((r) => r.name));
   const colors: Record<string, string> = {};
   for (const [k, c] of Object.entries(v.colors)) if (known.has(k) && typeof c === "string" && parseColor(c)) colors[k] = c;
@@ -312,21 +312,21 @@ export function ColorsPane(): JSX.Element {
 
   const exportFile = async () => {
     const file: ColorsFile = { kind: "turbospice-colors", version: 1, palette: s.palette, colors: Object.fromEntries(COLOR_ROLES.map((r) => [r.name, exportedRoleColor(r.name)])) };
-    const path = await bridge.saveDialog({ title: "Export colours", defaultPath: "colors.json", filters: [{ name: "Colours", extensions: ["json"] }] });
+    const path = await bridge.saveDialog({ title: "Export colors", defaultPath: "colors.json", filters: [{ name: "Colors", extensions: ["json"] }] });
     if (!path) return;
     await bridge.writeFile(path, new TextEncoder().encode(JSON.stringify(file, null, 2)));
-    notify("Colours exported", "info");
+    notify("Colors exported", "info");
   };
   const importFile = async () => {
-    const paths = await bridge.openDialog({ title: "Import colours", filters: [{ name: "Colours", extensions: ["json"] }] });
+    const paths = await bridge.openDialog({ title: "Import colors", filters: [{ name: "Colors", extensions: ["json"] }] });
     if (!paths?.length) return;
     try {
       const f = parseColorsFile(new TextDecoder().decode(await bridge.readFile(paths[0])));
       const k = overrideKey(f.palette, resolvedTheme());
       updateRenderSettings({ palette: f.palette, overrides: { ...renderSettings.get().overrides, [k]: f.colors } });
-      notify("Colours imported", "info");
+      notify("Colors imported", "info");
     } catch (e) {
-      notify(`Couldn't import colours: ${String(e)}`, "warn");
+      notify(`Couldn't import colors: ${String(e)}`, "warn");
     }
   };
 
@@ -336,7 +336,7 @@ export function ColorsPane(): JSX.Element {
         <PrefRow label="Palette">
           <PrefSelect<PaletteId> label="Palette" value={s.palette} options={palettes} onChange={(palette) => updateRenderSettings({ palette })} />
         </PrefRow>
-        <PrefRow label="Colours file">
+        <PrefRow label="Colors file">
           <button className="ts-btn" onClick={() => void importFile()}>
             <Upload size={13} /> Import…
           </button>
@@ -366,7 +366,7 @@ export function ColorsPane(): JSX.Element {
         <div className="cp-right">
           <PrefGroup>
             <PrefRow label="Item">
-              <select className="ts-input" value={current.name} onChange={(e) => setRoleSel(e.target.value)} aria-label="Colour item">
+              <select className="ts-input" value={current.name} onChange={(e) => setRoleSel(e.target.value)} aria-label="Color item">
                 {roles.map((r) => (
                   <option key={r.name} value={r.name}>
                     {r.label}
@@ -375,10 +375,10 @@ export function ColorsPane(): JSX.Element {
                 ))}
               </select>
             </PrefRow>
-            <PrefRow label="Colour">
-              <input type="color" className="cp-swatch" value={hex} aria-label={`${current.label} colour`} onChange={(e) => setRole(current.name, e.target.value)} />
-              <input className="ts-input mono cp-hex" value={hex} aria-label="Hex colour" onChange={(e) => parseColor(e.target.value) && setRole(current.name, e.target.value)} />
-              <button className="ts-icon-btn" disabled={!overridden} onClick={() => setRole(current.name, null)} title="Palette colour" aria-label="Reset item">
+            <PrefRow label="Color">
+              <input type="color" className="cp-swatch" value={hex} aria-label={`${current.label} color`} onChange={(e) => setRole(current.name, e.target.value)} />
+              <input className="ts-input mono cp-hex" value={hex} aria-label="Hex color" onChange={(e) => parseColor(e.target.value) && setRole(current.name, e.target.value)} />
+              <button className="ts-icon-btn" disabled={!overridden} onClick={() => setRole(current.name, null)} title="Palette color" aria-label="Reset item">
                 <RotateCcw size={13} />
               </button>
             </PrefRow>
@@ -393,13 +393,21 @@ export function ColorsPane(): JSX.Element {
 
 const FONT_FACES = ["Arial", "Helvetica", "Liberation Sans", "Segoe UI", "Verdana", "Tahoma", "DejaVu Sans"];
 
+const FONT_SCALES = [0.75, 0.9, 1, 1.15, 1.25, 1.5, 1.75, 2];
+
+/** Text size choices as percentages of the file's sizes; an odd stored value stays listed. */
+function fontScaleOptions(cur: number): { value: number; label: string }[] {
+  const list = FONT_SCALES.includes(cur) ? FONT_SCALES : [...FONT_SCALES, cur].sort((a, b) => a - b);
+  return list.map((v) => ({ value: v, label: `${Math.round(v * 100)}%${v === 1 ? " (default)" : ""}` }));
+}
+
 export function DraftingPane(): JSX.Element {
   const s = useStore(renderSettings);
   const f = s.font;
   return (
     <div className="pf cp-pane">
-      <PrefGroup title="Schematic font">
-        <PrefRow label="Face">
+      <PrefGroup title="Drawing">
+        <PrefRow label="Font">
           <select className="ts-input" aria-label="Font face" value={FONT_FACES.includes(f.family) ? f.family : ""} onChange={(e) => updateRenderSettings({ font: { ...f, family: e.target.value || f.family } })}>
             {FONT_FACES.map((n) => (
               <option key={n} value={n}>
@@ -409,24 +417,16 @@ export function DraftingPane(): JSX.Element {
             {!FONT_FACES.includes(f.family) && <option value="">{f.family}</option>}
           </select>
         </PrefRow>
-        <PrefRow label="Size" tip="Scale of the file's text sizes">
-          <input
-            className="ts-input num"
-            type="number"
-            min={0.5}
-            max={2}
-            step={0.05}
-            aria-label="Font size"
+        <PrefRow label="Text size" tip="Scale of the file's text sizes">
+          <PrefSelect<number>
+            label="Font size"
             value={f.sizeScale}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              if (v >= 0.5 && v <= 2) updateRenderSettings({ font: { ...f, sizeScale: v } });
-            }}
+            onChange={(sizeScale) => updateRenderSettings({ font: { ...f, sizeScale } })}
+            width={130}
+            options={fontScaleOptions(f.sizeScale)}
           />
         </PrefRow>
-        <PrefSwitch label="Bold" checked={f.bold} onChange={(bold) => updateRenderSettings({ font: { ...f, bold } })} />
-      </PrefGroup>
-      <PrefGroup title="Drawing">
+        <PrefSwitch label="Bold text" checked={f.bold} onChange={(bold) => updateRenderSettings({ font: { ...f, bold } })} />
         <PrefRow label="Pen thickness" tip="Wide shapes are drawn twice as thick">
           <PrefSelect<number>
             label="Pen thickness"
@@ -436,9 +436,6 @@ export function DraftingPane(): JSX.Element {
             options={Array.from({ length: 10 }, (_, i) => ({ value: i + 1, label: `${i + 1} px` }))}
           />
         </PrefRow>
-        <PrefSwitch label="Page view" tip="Draw the sheet as a page on a desk" checked={s.pageView} onChange={(pageView) => updateRenderSettings({ pageView })} />
-        <PrefSwitch label="Hidden attribute text" tip="Shown dimmed" checked={s.showHiddenText} onChange={(showHiddenText) => updateRenderSettings({ showHiddenText })} />
-        <PrefSwitch label="Info badges" tip="Info-level problem badges on the schematic" checked={s.infoBadges} onChange={(infoBadges) => updateRenderSettings({ infoBadges })} />
       </PrefGroup>
     </div>
   );

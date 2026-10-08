@@ -399,7 +399,6 @@ function SchematicProps({ doc }: { doc: SchematicController }) {
           <div className="pp-dim">No analysis yet. Use Configure… to add .tran, .ac, .dc or .op.</div>
         )}
       </Section>
-      <div className="pp-tip">Click a part, wire or label on the schematic to see its properties here.</div>
     </>
   );
 }
@@ -443,6 +442,6 @@ export function PropertiesPanel(): JSX.Element {
         <Field label="File" value={doc.title()} />
       </Section>
     );
-  return <div className="cp-note">Open a document to see its properties.</div>;
+  return <div className="cp-note">None</div>;
 }
 
