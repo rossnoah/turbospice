@@ -745,8 +745,23 @@ fn tran(
             let l0 = (h + h1) * (h + h1 + h2) / (h1 * (h1 + h2));
             let l1 = -h * (h + h1 + h2) / (h1 * h2);
             let l2 = h * (h + h1) / ((h1 + h2) * h2);
+            let r = h / h1;
             for (((x, &a), &b), &c) in eng.x.iter_mut().zip(&xprev).zip(&xprev2).zip(&xprev3) {
-                *x = l0 * a + l1 * b + l2 * c;
+                let quad = l0 * a + l1 * b + l2 * c;
+                let lin = a + (a - b) * r;
+                // A quadratic through a jump overshoots backwards: after
+                // -5, +5, +5 (a comparator that just flipped) it predicts
+                // -5 and Newton lands in the other state of a bistable
+                // circuit, which then flips at every step (bench
+                // relax_hardcomp). Where the quadratic term is as large as
+                // the swing of the three points, extrapolate linearly.
+                let lo = a.min(b).min(c);
+                let hi = a.max(b).max(c);
+                *x = if (quad - lin).abs() > 0.75 * (hi - lo) {
+                    lin
+                } else {
+                    quad
+                };
             }
         } else if predict && have_prev2 {
             let r = hstep / hist[0];

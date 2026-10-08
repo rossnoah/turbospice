@@ -936,11 +936,7 @@ impl Engine {
                 // in the round-off of the linear solve
                 self.refine();
             }
-            let conv = init == InitMode::Float
-                && (noncon == 0 || self.debug_newton)
-                && iter > 0
-                && self.converged()
-                && noncon == 0;
+            let conv = init == InitMode::Float && noncon == 0 && iter > 0 && self.converged();
             if self.debug_newton {
                 let (mut wi, mut wd) = (0, 0.0f64);
                 for i in 1..self.x.len() {
