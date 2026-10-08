@@ -423,6 +423,11 @@ These were run in both the `.param` and B-source contexts (`q022_expr_param.cir`
 - `.dc V1 0 1 0.3`: 0, .3, .6, .8999999999999999, **1.0**. Values accumulate by addition, and stop is appended.
 - Negative increments work.
 - `.step param x 0 1 0.1`: 11 points (accumulated, 0.30000000000000004).
+- Correction (power-devices workstream, 2026-10-08): linear points are `start + i*step`, not
+  accumulated (the two cases above can't tell them apart). `.dc Vc -2 3 0.05`
+  (`coverage/models/sw/sw_dc`) and `.step param x -2 0.6 0.05` with `.op` give 0.25,
+  0.30000000000000027, 0.3500000000000001, ..., 0.5 exactly, i.e. `-2 + i*0.05`; accumulation would
+  give 0.5000000000000012. The appended stop is exact (0.6).
 - `.step dec param x 1 100 3`: 7 points.
 
 **OQ-D3 Nesting** (`q088*.cir`)

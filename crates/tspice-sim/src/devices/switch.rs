@@ -30,7 +30,7 @@ use num_complex::Complex64;
 use tspice_netlist::circuit::{Element, ElementKind, Model};
 use tspice_wave::dataset::VarKind;
 
-use super::{DeviceGroup, has_flag, mflag, mp, mpa};
+use super::{DeviceGroup, has_flag, mflag, mgiven, mp, mpa};
 use crate::SimError;
 use crate::ctx::{
     AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams, States,
@@ -244,18 +244,23 @@ impl SwitchGroup {
     ) -> Result<(), SimError> {
         let m = model;
         let is_w = e.kind == ElementKind::ISwitch;
-        let (vt, vh) = if is_w {
+        // PSpice VSWITCH (von/voff) and ISWITCH (ion/ioff) compatibility:
+        // either one given selects the smooth switch between the two
+        // (defaults von=1 voff=0, ion=1m ioff=0) and overrides Vt/Vh or
+        // It/Ih (oracle, answers.md "Switches").
+        let (on_key, off_key, on_def) = if is_w {
+            ("ion", "ioff", 1e-3)
+        } else {
+            ("von", "voff", 1.0)
+        };
+        let (vt, vh) = if mgiven(m, on_key) || mgiven(m, off_key) {
+            let von = mp(m, on_key, on_def);
+            let voff = mp(m, off_key, 0.0);
+            ((von + voff) / 2.0, -(von - voff).abs() / 2.0)
+        } else if is_w {
             (mpa(m, &["it"], 0.0), mpa(m, &["ih"], 0.0))
         } else {
-            // PSpice VSWITCH (von/voff) compatibility
-            if let (Some(von), Some(voff)) = (
-                m.and_then(|m| m.params.get("von").copied()),
-                m.and_then(|m| m.params.get("voff").copied()),
-            ) {
-                ((von + voff) / 2.0, -(von - voff).abs() / 2.0)
-            } else {
-                (mp(m, "vt", 0.0), mp(m, "vh", 0.0))
-            }
+            (mp(m, "vt", 0.0), mp(m, "vh", 0.0))
         };
         let ron = mp(m, "ron", 1.0);
         let roff = mp(m, "roff", 1.0 / p.gmin);
@@ -267,7 +272,10 @@ impl SwitchGroup {
             mp(m, "ilimit", if level == 2 { 10.0 } else { f64::INFINITY })
         };
         let vser = if is_w { 0.0 } else { mp(m, "vser", 0.0) };
-        let oneway = level == 2 && (vser != 0.0 || mflag(m, "oneway"));
+        // a positive epsilon also makes a level-2 switch one-way (oracle,
+        // answers.md "Switches"; epsilon=0 stays bidirectional)
+        let oneway =
+            level == 2 && (vser != 0.0 || mflag(m, "oneway") || mp(m, "epsilon", 0.0) > 0.0);
         if level == 2 && vh >= 0.0 {
             return Err(SimError::Setup(format!(
                 "{}: Missing negative hysteresis in model {}",

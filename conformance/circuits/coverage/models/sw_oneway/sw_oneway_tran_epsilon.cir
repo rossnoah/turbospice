@@ -1,6 +1,5 @@
 * Voltage-controlled switch SW (level 2), tran bench: epsilon
 * tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(nbase),V(nepsilon0),V(nepsilon1),V(nepsilon2)
-* tspice: tier=known-diff reason="wrong-result: SW level=2 epsilon=1e-3: ours sits half-on (0.48 V) for 1 ms where LTspice is fully off (1 V)"
 V1 a 0 1
 Vc c 0 PWL(0 -2 1m 3 2m -2)
 Rbase a nbase 1k

@@ -1,5 +1,5 @@
 * Voltage-controlled switch SW (level 1), dc bench: ron vt vh von voff ilimit
-* tspice: tier=known-diff reason="small-diff: in .dc the SW switch is on at exactly V=vt (sweep point 0.5 with vt=0.5); LTspice keeps it off (strict >)"
+* tspice: tier=known-diff reason="small-diff: at Vc=vt=-1 exactly (Mvt0) LTspice is on, ours off; at Vc=vt=0.5 and 2 both are off (strict >)"
 V1 a 0 1
 Vc c 0 0
 Rbase a nbase 1k

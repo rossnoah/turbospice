@@ -290,8 +290,9 @@ pub enum Sweep {
 
 impl Sweep {
     /// The sweep points, generated the way LTspice does (oracle,
-    /// re/docs/spec/oracle-answers.md OQ-D2): linear sweeps accumulate by
-    /// addition and log sweeps by multiplication; a stop value that is not
+    /// re/docs/spec/oracle-answers.md OQ-D2): linear sweep point i is
+    /// `start + i*step` (not accumulated) and log sweeps accumulate by
+    /// multiplication; a stop value that is not
     /// hit exactly is appended (`0 1 0.3` -> 0, .3, .6, .9, 1). `.ac lin N`
     /// is represented as `Lin` with `step = (stop-start)/(N-1)`.
     pub fn points(&self) -> Vec<f64> {
@@ -313,7 +314,7 @@ impl Sweep {
                     }
                 {
                     out.push(v);
-                    v += step;
+                    v = start + out.len() as f64 * step;
                 }
                 out.push(stop);
             }

@@ -797,6 +797,15 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
 - **gmin:** every S switch has gmin (1e-12) in parallel; for level 1 it acts on `V + Vser`. W has none.
 - **CSW** only knows `It`, `Ih`, `Ron`, `Roff`; `Ilimit`, `Vser`, `level`, `epsilon` give "Ignoring
   unknown model parameter". `oneway` on a level-1 SW is a syntax error.
+- **`Ion`/`Ioff` (CSW/ISWITCH) and `Von`/`Voff` (SW/VSWITCH)** (power-devices workstream,
+  2026-10-08; `coverage/models/csw/csw_tran_ion`, `csw_tran_ioff`, plus a run with only one of
+  them given: `W ... CSW(ron=1 roff=1e6 it=0.5m ion=2m)`, `CSW(... it=0.5m ioff=-1m)`,
+  `SW(ron=1 roff=1e6 vt=0.5 von=2)`, control ramped through the band). Giving either one of a pair
+  selects the smooth switch with `Vt = (on+off)/2`, `Vh = -|on-off|/2` and overrides `It`/`Vt`;
+  the missing one takes its default (`ion=1m ioff=0`, `von=1 voff=0`). Observed: `ion=2m` alone
+  gives the same waveform as `von=2` alone against a control scaled by 1000 (V(n) = 0.703 at
+  control 0.917 of 1, i.e. R = 2.37 kOhm, log-conductance smoothstep), and `ioff=-1m` alone is
+  that waveform shifted by -1m.
 - **Level 1 Ilimit is a hard clamp** of `g·(V+Vser)` at ±Ilimit (DC sweep exact, no tanh).
   In a transient the clamp lags: once limited, LTspice's current settles as
   `e[n+1] = e[n] - e[n-1]/2` (R load with `Ilimit·R/V = 1`) or `0.3(2e[n] - e[n-1])`
@@ -812,6 +821,12 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
   for `d >= eps` and `a·d²` below, with `k = g/Ilimit`, `z = asinh(k·eps)/(2k)`,
   `a = Ilimit·tanh(k·z)/eps²` (continuous in value and slope; matches to 1e-11). Level 2 with
   Ilimit shows no settling lag in a transient.
+- **Level 2 `epsilon > 0` makes the switch one-way** even without `oneway` or `Vser`
+  (power-devices workstream, 2026-10-08; `coverage/models/sw_oneway/sw_oneway_tran_epsilon` and
+  a run with `epsilon=0` and a reversed `epsilon=0.1` switch): with `V(n1) - V(n2) = +1 V` and
+  `epsilon=1e-3`, `0.1` or `1` the switch never conducts (node stays at 1 V while the control
+  sweeps through Vt); `epsilon=0` is identical to no epsilon (bidirectional); the reversed
+  `epsilon=0.1` switch conducts n2 -> n1.
 - **Lser** behaves as an inductor in series with a level-1 switch. Level-2 switches ignore it
   (identical waveforms with and without `Lser=1u`, `switches/adv_sw_lser_l2`); W reports it as an
   unknown model parameter.
