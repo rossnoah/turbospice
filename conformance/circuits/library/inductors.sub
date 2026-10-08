@@ -1,0 +1,61 @@
+* TurboSpice library: real-world inductors (clean-room; MIT OR Apache-2.0).
+*
+* Our own models, fitted to the public datasheet figures named next to each
+* part. Typical-value models, not vendor models. Pins: A B.
+*
+* ---------------------------------------------------------------------------
+* ind_softsat: power inductor with DCR, winding capacitance and soft
+* saturation (powder/metal-composite cores roll off gradually).
+*   L0    inductance at 0 A (H)
+*   Ik    current at which L has halved (A)
+*   DCR   winding resistance (ohm), Cpar winding capacitance (F)
+* The core is a flux-defined inductor (LTspice-style Flux= law) with
+*   L(i) = L0/(1+(i/Ik)^2)   =>   Flux(i) = L0*Ik*atan(i/Ik)
+* For this law the current at a fractional drop d is Ik*sqrt(d/(1-d)):
+*   10 % at 0.333*Ik, 20 % at 0.5*Ik, 30 % at 0.655*Ik.
+.subckt ind_softsat A B params: L0=10u Ik=7.5 DCR=30m Cpar=5p
+L1 A 1 Flux=L0*Ik*atan(x/Ik)
+R1 1 B {DCR}
+C1 A B {Cpar}
+.ends ind_softsat
+
+* ind_hardsat: ferrite drum-core inductor that saturates sharply.
+*   L(i) = L0*sech(i/I0)^2   =>   Flux(i) = L0*I0*tanh(i/I0)
+*   Isat  current at which L has dropped 30 % (A): I0 = Isat/0.6057
+.subckt ind_hardsat A B params: L0=10u Isat=3 DCR=30m Cpar=5p
+L1 A 1 Flux=L0*(Isat/0.6057)*tanh(x/(Isat/0.6057))
+R1 1 B {DCR}
+C1 A B {Cpar}
+.ends ind_hardsat
+
+* Coilcraft XGL5050-103: 10 uH molded power inductor, 5.5 x 5.3 mm.
+* Datasheet electrical-specification table (typical values):
+*   L = 10 uH, DCR typ 30.5 mOhm, SRF typ 17 MHz,
+*   Isat 2.5 A (10 % drop), 3.7 A (20 % drop), 4.9 A (30 % drop).
+* Fit of L(i) = L0/(1+(i/Ik)^2) to the three Isat points: exponent 2.0 and
+*   Ik = 4.9/sqrt(0.3/0.7) = 7.48 A (gives 10.0 %, 19.7 %, 30.0 %).
+*   Cpar = 1/((2*pi*17MHz)^2*10uH) = 8.8 pF.
+.subckt XGL5050_103 A B
+X1 A B ind_softsat L0=10u Ik=7.48 DCR=30.5m Cpar=8.8p
+.ends XGL5050_103
+
+* Coilcraft XAL5050-103: 10 uH molded power inductor.
+* Datasheet table: DCR typ 40.9 mOhm, SRF 15 MHz, Isat 4.9 A (30 % drop).
+*   Ik = 7.48 A as above; Cpar = 1/((2*pi*15MHz)^2*10uH) = 11.3 pF.
+.subckt XAL5050_103 A B
+X1 A B ind_softsat L0=10u Ik=7.48 DCR=40.9m Cpar=11.3p
+.ends XAL5050_103
+
+* ---------------------------------------------------------------------------
+* EE25_N87_50T: 50 turns on a TDK/EPCOS E 25/13/7 core in N87 ferrite with
+* a 0.5 mm air gap, using the hysteretic Chan core (LTspice inductor with
+* Hc/Bs/Br; Kundert-style Chan model).
+*   TDK N87 material datasheet, 25 C: Bs = 490 mT (at 1200 A/m),
+*     Br = 164 mT, Hc = 21 A/m (typical, "B-H loop" figure)
+*   TDK E 25/13/7 core datasheet: Ae = 52.5 mm^2, le = 57.5 mm
+* Expected: L ~ mu0*N^2*Ae/lg = 330 uH (gap-dominated), saturation near
+* B = Bs, i.e. I ~ Bs*lg/(mu0*N) ~ 3.9 A plus the small core share.
+.subckt EE25_N87_50T A B params: N=50 Gap=0.5m DCR=50m
+L1 A 1 Hc=21 Bs=0.49 Br=0.164 A=52.5u Lm=57.5m Lg={Gap} N={N}
+R1 1 B {DCR}
+.ends EE25_N87_50T

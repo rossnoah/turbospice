@@ -1,0 +1,17 @@
+* library: generic 1000 uF / 16 V low-ESR aluminium electrolytic, library/sub/capacitors.sub
+* Datasheet targets (low-impedance series tables, 10x20 mm, 16 V 1000 uF rows)
+*   capacitance at 120 Hz       1000 uF +-20 %
+*   impedance at 100 kHz        0.026 .. 0.04 ohm (table maximum, 20 C)
+*   self-resonance              ~ 1/(2*pi*sqrt(15 nH*1000 uF)) = 41 kHz   30..55 kHz
+* check: c120 800u 1200u
+* check: z100k 0.026 0.04
+* check: fsrf 30k 55k
+V1 a 0 DC 16 AC 1
+X1 a 0 ALU_1000U_16V
+.lib capacitors.sub
+.ac dec 50 10 10Meg
+.meas ac c120 FIND mag(I(V1))/(2*pi*120) AT=120
+.meas ac z100k FIND 1/mag(I(V1)) AT=100k
+.meas ac fsrf WHEN im(I(V1))=0
+.options numdgt=16 plotwinsize=0
+.end

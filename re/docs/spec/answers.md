@@ -1220,3 +1220,15 @@ Oracle runs (library workstream, 2026-10-08, LTspice 26.1.1, `.tran` with `.opti
 | p-channel `VDMOS` (`pchan`, `BV=55 Rb=1.6 Is=1.6e-10 N=1.2`) held in body-diode breakdown: `Ibv 0 bv -250u`, `Mbv bv 0 0 M` | No operating point (Gmin, source stepping and pseudo-transient all fail). Feeding it from -80 V through 100 kOhm also fails; ramping the current from 0 in 0.2 us gets past the OP but stops with "Time step too small ... trouble with instance Mbv" at 3.1 us. The n-channel mirror (same model without `pchan`, +250 uA) converges directly. turbo-spice converges in all three. |
 | Ideal voltage source straight on a power `VDMOS` drain with the gate tied to the source (`Vda da 0 24`, `Vca g 0 0`, `M da g 0 IRF3205-like`) | "Simulation tolerance relaxed" warnings from t = 2.4 ps on, then no progress until the 300 s run timeout. `Rser=1m` on the source fixes it. |
 | Ideal source reverse-biasing a 27 V zener at 18.9 V (`Vlk lk 0 18.9`, `D 0 lk BV=27 IBV=5m NBV=6.9 Cjo=100p`) | The OP converges, then the transient makes no progress until the run timeout. `Rser=1m` fixes it. Other zeners of the same family (other `BV`, `NBV`) run normally. |
+## Schematic netlisting of A-device symbols: unconnected and absent pins (library workstream, 2026-10-08)
+
+Oracle: LTspice 26.1.1 `-netlist` on two schematics. (1) `Digital\and` with only pins a, Q and com labelled (`a0`, `q0`, `c0`), and `Digital\buf` with in and Q labelled and com left open. (2) Every Digital and SpecialFunctions A-device symbol with a label on every pin it has.
+
+| Case | LTspice output |
+|---|---|
+| AND, pins b..e and _Q unconnected, com on `c0` | `A§U0 a0 c0 c0 c0 c0 c0 q0 c0 AND` |
+| BUF, com unconnected | `A§U1 a1 0 0 0 0 0 q1 0 BUF` |
+| BUF (pins 1, 6, 7, 8 only), all labelled | `A§U1 n_in n_com n_com n_com n_com n_Qb n_Q n_com BUF`: absent SpiceOrder slots 2..5 take the com net |
+| diffschmtinv (no Q pin 7) | pin 7 gets the com net |
+
+So every A-device node slot without a connected pin, whether the pin is unconnected or the symbol has no pin with that SpiceOrder, is written as the net of pin 8 (com). When com itself is unconnected, they are written as `0`. turbo-spice's netlister writes `0` for these in all cases (crates/tspice-schematic/src/netlist.rs). This doesn't matter when com is grounded, which is the usual case, but it changes the circuit when com is a separate net.

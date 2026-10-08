@@ -1,0 +1,52 @@
+* TurboSpice library: coupled transformers (clean-room; MIT OR Apache-2.0).
+*
+* Linear coupled-inductor models (K statement) with winding resistance and
+* leakage. Leakage inductance referred to the primary is Lp*(1-k^2).
+* These are generic parts: the figures are typical of the device class
+* (named below), not one vendor's part.
+*
+* ---------------------------------------------------------------------------
+* XFMR_GDT_1T1: 1:1 gate-drive transformer (pins P1 P2 S1 S2; dots on P1, S1).
+* Typical of small toroidal / EP7 gate-drive transformers (e.g. the
+* Coilcraft GA35xx / Wurth 750xxx gate-drive class datasheet tables):
+*   Lm = 1.5 mH, leakage = 1 uH, DCR = 0.3 ohm per winding,
+*   volt-second rating >= 60 V*us.
+.subckt XFMR_GDT_1T1 P1 P2 S1 S2 params: Lm=1.5m Llk=1u Rdc=0.3
+L1 P1 1 {Lm}
+L2 S1 2 {Lm}
+R1 1 P2 {Rdc}
+R2 2 S2 {Rdc}
+K1 L1 L2 {sqrt(1-Llk/Lm)}
+.ends XFMR_GDT_1T1
+
+* XFMR_FLYBACK_3W: flyback transformer with primary, secondary and auxiliary
+* (bias) windings (pins P1 P2 S1 S2 A1 A2; dots on P1, S1, A1).
+* Typical of 5 W .. 10 W offline flyback transformers (EE16/EFD20 class):
+*   Lp = 1 mH, Np:Ns:Na = 100:8:12, primary leakage 1.5 % of Lp,
+*   DCR: Rp = 1.2 ohm, Rs = 40 mOhm, Ra = 0.3 ohm.
+.subckt XFMR_FLYBACK_3W P1 P2 S1 S2 A1 A2 params: Lp=1m Ns=0.08 Na=0.12 k=0.9925 Rp=1.2 Rs=40m Ra=0.3
+L1 P1 1 {Lp}
+L2 S1 2 {Lp*Ns*Ns}
+L3 A1 3 {Lp*Na*Na}
+R1 1 P2 {Rp}
+R2 2 S2 {Rs}
+R3 3 A2 {Ra}
+K1 L1 L2 L3 {k}
+.ends XFMR_FLYBACK_3W
+
+* XFMR_MAINS_230_12: 50/60 Hz EI-core mains transformer, 230 V : 12 V,
+* 10 VA (pins P1 P2 S1 S2; dots on P1, S1).
+* Typical of 10 VA PCB-mount EI 42 transformer datasheets (e.g. Block,
+* Myrrha, Hahn tables): rated 12 V at 0.83 A, no-load voltage about
+* 1.2 x rated (regulation ~20 %), magnetizing current a few % of rated.
+*   no-load ratio 230 : 14.4  -> n = 0.0626
+*   regulation: 2.4 V drop at 0.83 A -> 2.88 ohm referred to the secondary,
+*     split evenly: Rs = 1.44 ohm, Rp = 1.44/n^2 = 367 ohm
+*   magnetizing current ~20 mA at 230 V 50 Hz -> Lp = 230/(2*pi*50*20m) = 36.6 H
+.subckt XFMR_MAINS_230_12 P1 P2 S1 S2 params: Lp=36.6 n=0.0626 Rp=367 Rs=1.44 k=0.9995
+L1 P1 1 {Lp}
+L2 S1 2 {Lp*n*n}
+R1 1 P2 {Rp}
+R2 2 S2 {Rs}
+K1 L1 L2 {k}
+.ends XFMR_MAINS_230_12

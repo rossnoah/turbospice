@@ -1,0 +1,17 @@
+* library: generic 4 MHz ceramic resonator, library/sub/resonators.sub
+* Targets (equivalent constants, Murata CERALOCK application-manual class)
+*   fs = 1/(2*pi*sqrt(L1*C1))   3.866 MHz                      +-0.5 %
+*   fp = fs*sqrt(1+C1/C0)       4.089 MHz                      +-0.5 %
+*   fp/fs                       1.058 (ceramic: 4..7 %)        1.04..1.07
+* check: fs 3.847Meg 3.885Meg
+* check: fp 4.069Meg 4.109Meg
+* check: ratio 1.04 1.07
+V1 a 0 AC 1
+X1 a 0 CERRES_4M
+.lib resonators.sub
+.ac lin 5001 3.7Meg 4.2Meg
+.meas ac fs WHEN im(I(V1))=0 CROSS=1
+.meas ac fp WHEN im(I(V1))=0 CROSS=2
+.meas ac ratio PARAM fp/fs
+.options numdgt=16 plotwinsize=0
+.end

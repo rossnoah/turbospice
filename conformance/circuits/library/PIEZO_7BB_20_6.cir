@@ -1,0 +1,18 @@
+* library: Murata 7BB-20-6 piezo diaphragm, library/sub/transducers.sub
+* Datasheet targets                                          tolerance
+*   capacitance at 1 kHz        10 nF                          +-30 % (datasheet)
+*   resonant frequency          6.3 kHz                        +-0.6 kHz (datasheet)
+*   resonant impedance          <= 350 ohm                     100..350
+* check: c1k 7n 13n
+* check: fr 5.7k 6.9k
+* check: zr 100 350
+V1 a 0 AC 1
+X1 a 0 PIEZO_7BB_20_6
+.lib transducers.sub
+.ac dec 500 100 100k
+.meas ac c1k FIND mag(I(V1))/(2*pi*1k) AT=1k
+.meas ac fr WHEN im(I(V1))=0 CROSS=1
+.meas ac imax MAX mag(I(V1))
+.meas ac zr PARAM 1/imax
+.options numdgt=16 plotwinsize=0
+.end

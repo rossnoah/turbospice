@@ -1,0 +1,22 @@
+* library: 1:1 gate-drive transformer (XFMR_GDT_1T1), library/sub/transformers.sub
+* +-12 V, 100 kHz square drive (60 ns edges) from 0 V (the .op is at 0 A).
+* The magnetizing current starts with a DC offset that decays with
+* Lm/Rdc = 5 ms; its peak-to-peak value does not depend on the offset.
+* X1 drives a 1 k load, X2 is unloaded.
+* Targets (model parameters, typical gate-drive transformer tables):
+*   secondary amplitude, 1 k load        12 V less the IR + leakage drop    11.5..12.1 V
+*   magnetizing current p-p, no load     V*T/(2*Lm) = 12*10u/(2*1.5m) = 40 mA   +-10 %
+* check: vspk 11.5 12.1
+* check: impp 36m 44m
+B1 p 0 V=12*tanh(50*sin(2*pi*100k*time))
+X1 p 0 s 0 XFMR_GDT_1T1
+R1 s 0 1k
+B2 p2 0 V=12*tanh(50*sin(2*pi*100k*time))
+X2 p2 0 s2 0 XFMR_GDT_1T1
+R2 s2 0 1Meg
+.lib transformers.sub
+.tran 0 200u 0 20n
+.meas tran vspk MAX V(s) FROM 150u TO 200u
+.meas tran impp PP I(B2) FROM 150u TO 200u
+.options numdgt=16 plotwinsize=0
+.end

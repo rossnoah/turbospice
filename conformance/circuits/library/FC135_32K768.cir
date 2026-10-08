@@ -1,0 +1,25 @@
+* library: Epson FC-135 32.768 kHz crystal, library/sub/resonators.sub
+* X1 alone: series (fs) and parallel (fp) resonance from the susceptance
+* zero crossings. X1b with the 12.5 pF load capacitance in series: the load
+* resonance, the frequency the part is marked with.
+* Datasheet targets                                          tolerance
+*   load resonance (CL 12.5 pF) 32768 Hz                       +-20 ppm (datasheet)
+*   fp = fs*sqrt(1+C1/C0)       32819.6 Hz (C1 3.4 fF, C0 1 pF) +-1 Hz
+*   ESR                         <= 70 kOhm                     30..70 k
+* check: fl 32767.35 32768.66
+* check: fp 32818.6 32820.6
+* check: esr 30k 70k
+V1 a 0 AC 1
+X1 a 0 FC135_32K768
+V2 b 0 AC 1
+CL b c 12.5p
+X2 c 0 FC135_32K768
+.lib resonators.sub
+.ac lin 4001 32700 32900
+.meas ac fs WHEN im(I(V1))=0 CROSS=1
+.meas ac fp WHEN im(I(V1))=0 CROSS=2
+.meas ac fl WHEN im(I(V2))=0 CROSS=1
+.meas ac imax MAX mag(I(V1))
+.meas ac esr PARAM 1/imax
+.options numdgt=16 plotwinsize=0
+.end

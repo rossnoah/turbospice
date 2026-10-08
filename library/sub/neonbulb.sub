@@ -1,0 +1,24 @@
+* TurboSpice library: neon glow lamp (clean-room; MIT OR Apache-2.0).
+*
+* Interface-compatible with LTspice's Misc/neonbulb symbol (subcircuit
+* "neonbulb", pins 1 2, parameters Vstrike Vhold Zon Ihold Tau), so an .asc
+* using that symbol simulates with this model. Our own behavioural model of
+* a glow discharge (e.g. the NE-2 class: strikes at 65..90 V, maintains
+* 55..60 V, ~0.5 mA):
+*   off: essentially open (1 Teraohm);
+*   strikes when |V| exceeds Vstrike;
+*   on: |V| = Vhold + Zon*|I| (either polarity);
+*   extinguishes when |I| falls below Ihold, i.e. |V| < Vhold + Zon*Ihold;
+*   the ionization state follows the on/off target with time constant Tau.
+* Node lat is the set/reset latch (1 ns), node s the ionization state
+* (0 = dark, 1 = glowing) that follows it with time constant Tau.
+.subckt neonbulb 1 2 params: Vstrike=100 Vhold=50 Zon=2K Ihold=200u Tau=100u
+Bl 0 lat I=if(abs(V(1,2))>Vstrike, 1, if(abs(V(1,2))<Vhold+Zon*Ihold, 0, if(V(lat)>0.5, 1, 0)))-V(lat)
+Cl lat 0 1n
+Rl lat 0 1e12
+Bs 0 s I=V(lat)-V(s)
+Cs s 0 {Tau}
+Rs s 0 1e12
+B1 1 2 I=limit(V(s),0,1)*sgn(V(1,2))*max(abs(V(1,2))-Vhold,0)/Zon
+R1 1 2 1e12
+.ends neonbulb

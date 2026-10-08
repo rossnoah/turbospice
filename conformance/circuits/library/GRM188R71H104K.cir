@@ -1,0 +1,22 @@
+* library: Murata GRM188R71H104KA93 (100 nF 50 V X7R 0603), model in library/sub/capacitors.sub
+* Datasheet targets (typical, see the model comments)       tolerance
+*   C at 0 V, 1 kHz             100 nF                         +-5 %
+*   C at 50 V / C at 0 V        0.60 (about -40 %)             +-0.10
+*   self-resonance              about 20 MHz                   15..25 MHz
+*   |Z| at resonance            about 25 mOhm                  15..40 mOhm
+* Small-signal C at a DC bias is dQ/dV of the charge law, read from |I| at 1 kHz.
+* check: c1k#1 95n 105n        C(0 V)
+* check: c1k#3 50n 70n         C(50 V): -40 % +-10 points
+* check: zmin#1 15m 40m        |Z| at SRF
+* check: fsrf#1 15Meg 25Meg    SRF
+V1 a 0 DC {Vb} AC 1
+X1 a 0 GRM188R71H104K
+.lib capacitors.sub
+.step param Vb list 0 25 50
+.ac dec 40 1k 1G
+.meas ac c1k FIND mag(I(V1))/(2*pi*1k) AT=1k
+.meas ac imax MAX mag(I(V1))
+.meas ac zmin PARAM 1/imax
+.meas ac fsrf WHEN im(I(V1))=0
+.options numdgt=16 plotwinsize=0
+.end

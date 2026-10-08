@@ -1,0 +1,37 @@
+* TurboSpice library: batteries (clean-room; MIT OR Apache-2.0).
+* Pins + -.
+*
+* liion: lithium-ion cell, equivalent-circuit model (Thevenin model:
+* SOC-dependent open-circuit voltage, series resistance R0 and one R1||C1
+* polarization branch; e.g. Chen & Rincon-Mora, IEEE Trans. Energy Conv.
+* 2006).
+*   Ah     capacity (A*h)
+*   SOC0   state of charge at t = 0 (0..1)
+*   R0     ohmic resistance (ohm); R1, C1 polarization branch (ohm, F)
+* Node soc is the state of charge (V = fraction); it integrates the cell
+* current during a transient (charging raises it). The .op treats the cell
+* as sitting at SOC0. The OCV curve is a typical NCA/NMC 18650 curve,
+* read from public discharge curves at low rate; it continues below
+* SOC = 0 so a discharge reaches a 2.5 V cut-off.
+.subckt liion + - params: Ah=3.25 SOC0=1 R0=40m R1=20m C1=1k
+Vs + 1 0
+R0 1 2 {R0}
+R1 2 3 {R1}
+C1 2 3 {C1}
+Bq 0 q I=I(Vs)*(time>0)
+Cq q 0 {Ah*3600}
+Rq q 0 1e15
+Bsoc soc 0 V=SOC0+V(q)
+Bocv 3 - V=table(V(soc), -0.08,2.0, 0,3.0, 0.05,3.3, 0.1,3.42, 0.2,3.5, 0.3,3.56, 0.4,3.61, 0.5,3.67, 0.6,3.75, 0.7,3.85, 0.8,3.95, 0.9,4.05, 1,4.19, 1.05,4.35)
+.ends liion
+
+* Panasonic NCR18650B (3350 mAh NCA 18650 cell). Datasheet:
+*   rated capacity min 3200 mAh / typ 3350 mAh (0.2C discharge to 2.5 V),
+*   nominal voltage 3.6 V, charge 4.2 V CC-CV, discharge cut-off 2.5 V.
+*   Internal resistance ~40 mOhm (typical published AC impedance for the
+*   cell class; not a guaranteed figure).
+* Fit: Ah = 3.25 so that a 0.2C (0.67 A) discharge to 2.5 V delivers about
+*   3.35 Ah (the cut-off falls a little below SOC = 0).
+.subckt NCR18650B + - params: SOC0=1
+X1 + - liion Ah=3.25 SOC0={SOC0} R0=40m R1=20m C1=1k
+.ends NCR18650B

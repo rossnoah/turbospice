@@ -1,0 +1,23 @@
+* TurboSpice library: metal-oxide varistors (clean-room; MIT OR Apache-2.0).
+* Behavioural models; pins A B.
+*
+* varistor: metal-oxide varistor, I = 1 mA*(|V|/Vn)^alpha, symmetric.
+*   Vn     varistor voltage at 1 mA (V)
+*   alpha  nonlinearity exponent
+*   C      body capacitance (F)
+* LTspice's Misc/xvaristor symbol (Value "varistor") resolves to this model
+* (the file is named after the subcircuit, so it is found without a .lib);
+* set Vn/alpha/C on its SpiceLine.
+.subckt varistor A B params: Vn=430 alpha=21.6 C=430p
+B1 A B I=1m*sgn(V(A,B))*(abs(V(A,B))/Vn)**alpha
+C1 A B {C}
+R1 A B 1G
+.ends varistor
+
+* TDK (EPCOS) SIOV S14K275 disc varistor, 275 Vrms / 350 Vdc.
+* Datasheet table: V(1 mA) = 430 V +-10 %, max clamping voltage 710 V at
+* 50 A (8/20 us class current); typical capacitance about 0.43 nF.
+* Fit: alpha = ln(50 A/1 mA)/ln(710/430) = 21.6.
+.subckt S14K275 A B
+X1 A B varistor Vn=430 alpha=21.6 C=430p
+.ends S14K275

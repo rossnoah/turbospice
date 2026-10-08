@@ -1,0 +1,21 @@
+* library: Murata GRM31CR71E106KA12 (10 uF 25 V X7R 1206), model in library/sub/capacitors.sub
+* Datasheet targets (typical, see the model comments)       tolerance
+*   C at 0 V, 1 kHz             10 uF                          +-5 %
+*   C at 25 V                   about -55 %                    +-10 points
+*   self-resonance              about 1.6 MHz                  1.2..2.2 MHz
+*   |Z| at resonance            about 4 mOhm                   2..8 mOhm
+* check: c1k#1 9.5u 10.5u
+* check: c1k#3 3.5u 5.5u
+* check: fsrf#1 1.2Meg 2.2Meg
+* check: zmin#1 2m 8m
+V1 a 0 DC {Vb} AC 1
+X1 a 0 GRM31CR71E106K
+.lib capacitors.sub
+.step param Vb list 0 12.5 25
+.ac dec 40 1k 100Meg
+.meas ac c1k FIND mag(I(V1))/(2*pi*1k) AT=1k
+.meas ac imax MAX mag(I(V1))
+.meas ac zmin PARAM 1/imax
+.meas ac fsrf WHEN im(I(V1))=0
+.options numdgt=16 plotwinsize=0
+.end

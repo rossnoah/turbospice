@@ -1,0 +1,23 @@
+* library: 10 VA 230 V : 12 V mains transformer (XFMR_MAINS_230_12), library/sub/transformers.sub
+* 230 Vrms 50 Hz from 0 V (the .op is at 0 A); the start-up flux offset
+* decays with Lp/Rp = 0.1 s, so the readings are taken at 0.96..1 s.
+* Targets (typical 10 VA EI 42 datasheet figures)            tolerance
+*   no-load secondary                    14.4 Vrms (1.2 x rated)  +-3 %
+*   secondary at rated load (14.4 ohm)   12.0 Vrms                +-5 %
+*   magnetizing current, no load         about 20 mArms           +-15 %
+* check: vnl 13.97 14.83
+* check: vfl 11.4 12.6
+* check: imag 17m 23m
+V1 p 0 SINE(0 325.27 50)
+X1 p 0 s 0 XFMR_MAINS_230_12
+R1 s 0 1Meg
+V2 p2 0 SINE(0 325.27 50)
+X2 p2 0 s2 0 XFMR_MAINS_230_12
+R2 s2 0 14.4
+.lib transformers.sub
+.tran 0 1 0.9 20u
+.meas tran vnl RMS V(s) FROM 0.96 TO 1
+.meas tran vfl RMS V(s2) FROM 0.96 TO 1
+.meas tran imag RMS I(V1) FROM 0.96 TO 1
+.options numdgt=16 plotwinsize=0
+.end

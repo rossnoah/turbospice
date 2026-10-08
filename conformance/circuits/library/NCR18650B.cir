@@ -1,0 +1,24 @@
+* library: Panasonic NCR18650B Li-ion cell, library/sub/battery.sub
+* X1: 0.2C (0.67 A) constant-current discharge from full to the 2.5 V cut-off.
+* X2: 1C (3.35 A) load step at 10 s (ohmic drop).
+* Datasheet targets                                          tolerance
+*   capacity at 0.2C to 2.5 V   3350 mAh typ, 3200 mAh min     3.20..3.45 Ah
+*   nominal (average) voltage   3.6 V                          +-0.1 V
+*   1C step drop                I*R0 ~ 3.35 A*40 mOhm = 0.13 V   0.08..0.2 V
+* check: cap 3.2 3.45
+* check: vavg 3.5 3.7
+* check: dv 0.08 0.2
+X1 p 0 NCR18650B
+I1 p 0 0.67
+X2 q 0 NCR18650B
+I2 q 0 PWL(0 0 10 0 10.001 3.35)
+.lib battery.sub
+.tran 0 19800 0 10
+.meas tran tcut WHEN V(p)=2.5 FALL=1
+.meas tran cap PARAM 0.67*tcut/3600
+.meas tran vavg AVG V(p) FROM 0 TO 17000
+.meas tran v0 FIND V(q) AT=9.9
+.meas tran v1 FIND V(q) AT=10.1
+.meas tran dv PARAM v0-v1
+.options numdgt=16 plotwinsize=0
+.end

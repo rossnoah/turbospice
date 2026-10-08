@@ -1,0 +1,37 @@
+* TurboSpice library: electromechanical relays (clean-room; MIT OR Apache-2.0).
+*
+* relay_spdt: single-pole changeover relay.
+* Pins: A1 A2 (coil, either polarity), COM, NO, NC.
+*   Rcoil, Lcoil  coil resistance (ohm) and inductance (H)
+*   Ipull         coil current that pulls the armature in (A)
+*   Idrop         coil current below which it drops out (A)
+*   Tmech         armature (mechanical) time constant (s): the contacts
+*                 follow the coil current through a first-order lag
+*   Ron, Roff     contact resistance closed / open (ohm)
+* The contacts are hysteretic voltage-controlled switches (LTspice SW with
+* Vt/Vh) driven by the lagged coil current in mA, so pull-in and drop-out
+* happen at different coil voltages as on the datasheet. No contact bounce.
+.subckt relay_spdt A1 A2 COM NO NC params: Rcoil=167 Lcoil=0.1 Ipull=21m Idrop=6m Tmech=1m Ron=50m Roff=1G
+Vs A1 1 0
+L1 1 2 {Lcoil}
+R1 2 A2 {Rcoil}
+Bi i 0 V=1000*abs(I(Vs))
+Rm i lag 1k
+Cm lag 0 {Tmech/1k}
+Bnc nc 0 V=1000-V(lag)
+S1 COM NO lag 0 RNO
+S2 COM NC nc 0 RNC
+.model RNO SW(Ron={Ron} Roff={Roff} Vt={500*(Ipull+Idrop)} Vh={500*(Ipull-Idrop)})
+.model RNC SW(Ron={Ron} Roff={Roff} Vt={1000-500*(Ipull+Idrop)} Vh={500*(Ipull-Idrop)})
+.ends relay_spdt
+
+* Omron G5V-1 DC5: 5 V signal relay, SPDT. Datasheet coil table:
+*   rated current 30 mA, coil resistance 167 ohm (150 mW),
+*   must-operate voltage <= 80 % (4.0 V; distributor tables give 3.5 V),
+*   must-release voltage >= 10 % (0.5 V), operate time <= 5 ms,
+*   release time <= 5 ms, contact resistance <= 100 mOhm.
+* Fit: pull-in 21 mA (3.5 V), drop-out 6 mA (1.0 V), Lcoil = 0.1 H
+*   (coil L/R = 0.6 ms), Tmech = 1 ms -> operate ~2 ms, release ~2 ms.
+.subckt G5V_1_DC5 A1 A2 COM NO NC
+X1 A1 A2 COM NO NC relay_spdt Rcoil=167 Lcoil=0.1 Ipull=21m Idrop=6m Tmech=1m Ron=50m Roff=1G
+.ends G5V_1_DC5

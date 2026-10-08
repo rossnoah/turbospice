@@ -1,0 +1,38 @@
+* TurboSpice library: brushed DC motor (clean-room; MIT OR Apache-2.0).
+*
+* Interface-compatible with LTspice's GeneralPurpose/Motor/DCMotor/DC_motor
+* symbol (same subcircuit name, pin order and parameter names), so an .asc
+* drawn with that symbol simulates with this model. The model itself is the
+* textbook armature/shaft equivalent circuit (e.g. Krause, "Analysis of
+* Electric Machinery"):
+*
+*   electrical:  VIN -[R]- e_MID -[L]- back_EMF -[ Ke*w ]- GND
+*   torque:      Te = Ke*Ia  (SI units: Kt = Ke)
+*   mechanical:  J*dw/dt = Te - B*w - Tload
+*
+* Pins (all voltages to GND):
+*   VIN       armature + terminal          GND      armature - terminal
+*   e_MID     node between R and L          back_EMF node after L (= Ke*w + GND)
+*   torque    V = electromagnetic torque Te (N*m)
+*   m_MID     shaft node of the mechanical analog (V = speed in rad/s,
+*             current = torque). Pull a current out of it to apply a load
+*             torque (A = N*m), or load it with a resistor for viscous drag.
+*   w         buffered copy of the shaft speed (rad/s)
+*   angle     shaft angle (rad), integrated from t = 0
+* Parameters: R (ohm), L (H), Ke (V*s/rad = N*m/A), J (kg*m^2),
+*   B (viscous friction, N*m*s/rad).
+* Steady state at voltage V, no load: w = V*Ke/(Ke^2+R*B), I = B*w/Ke;
+* stall current V/R; mechanical time constant J*R/(Ke^2+R*B).
+.subckt DC_motor VIN e_MID back_EMF torque m_MID w angle GND params: R=0.5 L=1.5m Ke=0.05 J=250u B=0.1m
+R1 VIN e_MID {R}
+L1 e_MID back_EMF {L}
+Eb back_EMF GND m_MID GND {Ke}
+Bt torque GND V=Ke*I(Eb)
+Gm GND m_MID torque GND 1
+Cj m_MID GND {J}
+Rb m_MID GND {1/B}
+Ew w GND m_MID GND 1
+Ba GND angle I=V(m_MID,GND)*(time>0)
+Ca angle GND 1
+Ra angle GND 1e15
+.ends DC_motor

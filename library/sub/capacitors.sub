@@ -1,0 +1,72 @@
+* TurboSpice library: real-world capacitors (clean-room; MIT OR Apache-2.0).
+*
+* Our own models. Parameters come from the public datasheet figures named
+* next to each part; nothing is copied from vendor model files. They are
+* typical-value models for getting started, not guarantees.
+*
+* Pins: A B (A is + for polarized parts).
+*
+* ---------------------------------------------------------------------------
+* mlcc_dcbias: class-II (X7R/X5R) ceramic capacitor with DC-bias derating.
+*   C0    capacitance at 0 V (F)
+*   Vh    bias at which the capacitance has halved (V)
+*   Rser  ESR (ohm), Lser ESL (H), Rleak insulation resistance (ohm)
+* The dielectric is a charge-defined capacitor (LTspice-style Q= law) with
+*   C(V) = C0/(1+(V/Vh)^2)   =>   Q(V) = C0*Vh*atan(V/Vh)
+* so small-signal C at a DC bias and large-signal charge both follow it,
+* and C(V) is symmetric in the bias polarity like a real MLCC.
+.subckt mlcc_dcbias A B params: C0=1u Vh=25 Rser=10m Lser=0.5n Rleak=10G
+C1 A 1 Q=C0*Vh*atan(x/Vh)
+R1 1 2 {Rser}
+L1 2 B {Lser}
+R2 A B {Rleak}
+.ends mlcc_dcbias
+
+* Murata GRM188R71H104KA93: 100 nF, 50 V, X7R, 0603.
+* Datasheet / Murata characteristic data, typical curves:
+*   "Capacitance change - DC voltage": about -40 % at 50 V (chart reading)
+*     -> Vh = 50/sqrt(0.4/0.6) = 61.2 V
+*   "Impedance - frequency": SRF about 20 MHz, |Z|min about 25 mOhm
+*     -> Lser = 1/((2*pi*20.5MHz)^2*100nF) = 0.6 nH, Rser = 25 mOhm
+.subckt GRM188R71H104K A B
+X1 A B mlcc_dcbias C0=100n Vh=61.2 Rser=25m Lser=0.6n Rleak=10G
+.ends GRM188R71H104K
+
+* Murata GRM31CR71E106KA12: 10 uF, 25 V, X7R, 1206.
+* Datasheet / Murata characteristic data, typical curves:
+*   "Capacitance change - DC voltage": about -55 % at 25 V (chart reading)
+*     -> Vh = 25/sqrt(0.55/0.45) = 22.6 V
+*   "Impedance - frequency": SRF about 1.6 MHz, |Z|min about 4 mOhm
+*     -> Lser = 1 nH, Rser = 4 mOhm
+.subckt GRM31CR71E106K A B
+X1 A B mlcc_dcbias C0=10u Vh=22.6 Rser=4m Lser=1n Rleak=1G
+.ends GRM31CR71E106K
+
+* ---------------------------------------------------------------------------
+* cap_esr: linear capacitor with ESR, ESL and leakage (film, electrolytic).
+.subckt cap_esr A B params: C=1u Rser=10m Lser=5n Rleak=1G
+C1 A 1 {C}
+R1 1 2 {Rser}
+L1 2 B {Lser}
+R2 A B {Rleak}
+.ends cap_esr
+
+* ALU_1000U_16V: generic low-ESR radial aluminium electrolytic,
+* 1000 uF / 16 V, 10 x 20 mm. Figures typical of the low-impedance series
+* tables (e.g. Panasonic FR, Nichicon HE, 16 V 1000 uF 10x20 rows):
+*   impedance at 100 kHz / 20 C: 0.026 .. 0.04 ohm  -> Rser = 30 mOhm
+*   leakage I <= 0.01*C*V (uA, after 2 min) = 160 uA at 16 V -> Rleak = 100k
+*   ESL: radial can, 5 mm lead pitch, about 15 nH (typical figure)
+.subckt ALU_1000U_16V A B
+X1 A B cap_esr C=1000u Rser=30m Lser=15n Rleak=100k
+.ends ALU_1000U_16V
+
+* FILM_1U_63V: generic 1 uF / 63 V metallized polyester (PET) film
+* capacitor, 5 mm pitch (WIMA MKS 2 class). Datasheet figures:
+*   dissipation factor tan(d) <= 8e-3 at 1 kHz (dielectric loss, frequency
+*     dependent; modelled at 100 kHz as ESR = 15 mOhm)
+*   insulation: time constant >= 10000 s for C > 0.33 uF -> Rleak = 10G
+*   self-inductance about 1 nH per mm of lead spacing + body -> Lser = 6 nH
+.subckt FILM_1U_63V A B
+X1 A B cap_esr C=1u Rser=15m Lser=6n Rleak=10G
+.ends FILM_1U_63V

@@ -1,0 +1,29 @@
+* TurboSpice library: NTC thermistors (clean-room; MIT OR Apache-2.0).
+* Pins A B.
+*
+* ntc: beta-model NTC thermistor with self-heating.
+*   R25    resistance at 25 C (ohm)
+*   B      beta constant B25/85 (K)
+*   Ta     ambient temperature (C); use Ta={temp} to follow .temp/.step temp
+*   Dth    dissipation constant (W/K)
+*   Tau    thermal time constant (s)  -> heat capacity Dth*Tau
+* R(T) = R25*exp(B*(1/(T+273.15) - 1/298.15)), T = body temperature, which
+* is Ta plus the self-heating rise P/Dth (first-order, time constant Tau).
+* Node tb is the body temperature in C.
+.subckt ntc A B params: R25=10k B=3977 Ta=25 Dth=7m Tau=15
+Vs A 1 0
+Bp 0 tb I=V(A,B)*I(Vs)
+Cth tb amb {Dth*Tau}
+Rth tb amb {1/Dth}
+Vamb amb 0 {Ta}
+Br 1 B I=V(1,B)/(R25*exp(B*(1/(V(tb)+273.15)-1/298.15)))
+.ends ntc
+
+* Vishay NTCLE100E3103 (10 k, radial leaded). Datasheet (doc. 29049):
+*   R25 = 10 kOhm (+-3 % / +-5 % by suffix), B25/85 = 3977 K +-0.75 %,
+*   dissipation constant 7 mW/K, thermal time constant 15 s (in air),
+*   R/T table: 0 C about 32.6 k, 85 C about 1.07 k (the B25/85 model is
+*   exact at 25 C and 85 C by definition and a few % off at 0 C).
+.subckt NTCLE100E3103 A B params: Ta=25
+X1 A B ntc R25=10k B=3977 Ta={Ta} Dth=7m Tau=15
+.ends NTCLE100E3103

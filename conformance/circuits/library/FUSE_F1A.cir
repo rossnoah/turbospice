@@ -1,0 +1,35 @@
+* library: 1 A fast-acting 5x20 mm fuse (FUSE_F1A), library/sub/protection.sub
+* tspice: edge_level=nan
+* Five branches at 150 %, 210 %, 275 %, 400 % and 1000 % of the rating
+* (12 V through a series resistor; sources ramp up in 1 us).
+* Datasheet targets: IEC 60127-2 sheet 1 / Littelfuse 217 opening times
+*   150 %: does not open (> 1 h)       -> still 1.5 A after 10 s
+*   210 %: < 30 min
+*   275 %: 10 ms .. 2 s
+*   400 %: 3 ms .. 300 ms
+*   1000 %: < 20 ms
+* check: i150 1.45 1.55
+* check: t210 1m 1800
+* check: t275 10m 2
+* check: t400 3m 0.3
+* check: t1000 0.2m 20m
+V1 v 0 PWL(0 0 1u 12)
+R1 v a1 7.9
+X1 a1 0 FUSE_F1A
+R2 v a2 5.614
+X2 a2 0 FUSE_F1A
+R3 v a3 4.264
+X3 a3 0 FUSE_F1A
+R4 v a4 2.9
+X4 a4 0 FUSE_F1A
+R5 v a5 1.1
+X5 a5 0 FUSE_F1A
+.lib protection.sub
+.tran 0 10 0 1m
+.meas tran i150 FIND I(R1) AT=10
+.meas tran t210 WHEN I(R2)=1 FALL=1
+.meas tran t275 WHEN I(R3)=1 FALL=1
+.meas tran t400 WHEN I(R4)=1 FALL=1
+.meas tran t1000 WHEN I(R5)=1 FALL=1
+.options numdgt=16 plotwinsize=0
+.end

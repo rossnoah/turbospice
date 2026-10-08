@@ -1,0 +1,23 @@
+* library: generic 36-cell 100 W solar panel, library/sub/solar.sub
+* I-V sweep at 1000 W/m^2 (X1) and 500 W/m^2 (X2).
+* Datasheet targets (STC)                                    tolerance
+*   Isc                         6.0 A                          +-1 %
+*   Voc                         22.0 V                         +-1 %
+*   Pmax                        100 W                          +-2 %
+*   Isc at 500 W/m^2            3.0 A                          +-2 %
+* check: isc 5.94 6.06
+* check: voc 21.78 22.22
+* check: pmax 98 102
+* check: isc2 2.94 3.06
+V1 p 0 0
+X1 p 0 SOLAR_36C_100W
+V2 q 0 0
+X2 q 0 SOLAR_36C_100W G=500
+.lib solar.sub
+.dc V1 0 23 0.01
+.meas dc isc FIND I(V1) AT=0
+.meas dc voc WHEN I(V1)=0
+.meas dc pmax MAX V(p)*I(V1)
+.meas dc isc2 FIND I(V2) AT=0
+.options numdgt=16 plotwinsize=0
+.end
