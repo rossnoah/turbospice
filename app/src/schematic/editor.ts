@@ -1,7 +1,9 @@
 /**
  * The schematic editor's interaction state machine (LTspice verb–noun model):
- * pick a mode (wire, place, move, drag, delete...), then click objects. The
- * mode stays until Escape or a right-click. Pointer events arrive in world
+ * pick a mode (wire, place, move, drag, delete...), then click objects. With
+ * "Repeat tools after use" on (the LTspice profiles) the mode stays until
+ * Escape or a right-click; otherwise a tool returns to select after one
+ * completed action, and Shift held while completing it keeps the tool. Pointer events arrive in world
  * coordinates from SchematicView; keyboard input arrives as commands.
  *
  * The default mode also works noun–verb, Office style: click (Shift+click to
@@ -64,6 +66,8 @@ export interface ModeInfo {
   attrFloat?: boolean;
   /** What placing the floating text also does ("start the simulation"); Escape cancels that too. */
   placeThen?: string;
+  /** The tool stays on after an action (else it returns to select; Shift repeats). */
+  repeat?: boolean;
 }
 
 /** What the editor needs from its document controller. */
@@ -209,7 +213,26 @@ export class Editor {
   /** Selected items (default mode), in click order; the last one is primary. */
   private sel: Hit[] = [];
 
+  /**
+   * Whether tools stay on after one action (Settings › Drafting › Repeat
+   * tools after use). Shift held while completing an action always keeps it.
+   */
+  repeatTools: () => boolean = () => true;
+
   constructor(private readonly host: EditorHost) {}
+
+  /** Stay in the tool after a completed action. */
+  private keep(shift: boolean): boolean {
+    return shift || this.repeatTools();
+  }
+
+  /** A completed action ends the tool unless it repeats; returns true when it ended. */
+  private finishAction(shift: boolean, select?: Iterable<string>): boolean {
+    if (this.keep(shift)) return false;
+    this.setMode({ kind: "none" });
+    if (select) this.selectIds(select);
+    return true;
+  }
 
   // ------------------------------------------------------------ state queries
 
@@ -253,6 +276,7 @@ export class Editor {
       if (sp.kind === "text" && sp.then) info.placeThen = sp.then;
     }
     if (m.kind === "none") info.selected = this.selectedHits().length;
+    else info.repeat = this.repeatTools();
     if (this.activeFloat()?.attr) info.attrFloat = true;
     return info;
   }
@@ -619,6 +643,11 @@ export class Editor {
   /** Escape: cancel the in-progress step first, then leave the mode. */
   escape(): void {
     const m = this.mode;
+    // One-shot tools: Escape (or a right-click) leaves the tool at once.
+    if (m.kind !== "none" && !this.repeatTools()) {
+      this.setMode({ kind: "none" });
+      return;
+    }
     if (m.kind === "wire" && m.start) {
       m.start = null;
       m.hFirst = null;
@@ -853,16 +882,16 @@ export class Editor {
         break;
       }
       case "wire":
-        this.wireClick(m, p);
+        this.wireClick(m, p, e.shift);
         break;
       case "place":
-        this.dropPlace(m);
+        this.dropPlace(m, e.shift);
         break;
       case "move":
       case "drag":
       case "duplicate": {
         if (m.float) {
-          this.dropFloat(m);
+          this.dropFloat(m, e.shift);
           break;
         }
         const hit = hitTest(scene, e.world, this.tol());
@@ -874,8 +903,10 @@ export class Editor {
       }
       case "delete": {
         const hit = hitTest(scene, e.world, this.tol());
-        if (hit) this.host.commit(deleteItems(this.host.schematic, selectionOf(hit.id)));
-        else press.action = "rubber";
+        if (hit) {
+          this.host.commit(deleteItems(this.host.schematic, selectionOf(hit.id)));
+          if (this.finishAction(e.shift)) return;
+        } else press.action = "rubber";
         break;
       }
       case "zoomArea":
@@ -888,6 +919,7 @@ export class Editor {
           const shape = this.drawShape(m.shape, m.pts);
           m.pts = [];
           if (shape) this.host.commit({ ...this.host.schematic, shapes: [...this.host.schematic.shapes, shape] });
+          if (this.finishAction(e.shift, shape ? [shape.id] : undefined)) return;
         }
         break;
       }
@@ -952,10 +984,17 @@ export class Editor {
         const sel = itemsInRect(this.host.scene(), r, m.kind === "drag");
         if (m.kind === "none") this.selectIds(sel.ids, pr.shift);
         else if (selectionSize(sel) > 0) {
-          if (m.kind === "delete") this.host.commit(deleteItems(this.host.schematic, sel));
-          else if (m.kind === "move" || m.kind === "drag" || m.kind === "duplicate") m.float = this.pick(sel, m.kind === "drag", m.kind === "duplicate", this.cursor!);
+          if (m.kind === "delete") {
+            this.host.commit(deleteItems(this.host.schematic, sel));
+            this.finishAction(pr.shift);
+          } else if (m.kind === "move" || m.kind === "drag" || m.kind === "duplicate") m.float = this.pick(sel, m.kind === "drag", m.kind === "duplicate", this.cursor!);
         }
       } else if (m.kind === "none" && !pr.shift) this.select(null);
+      else if (m.kind === "delete" || m.kind === "move" || m.kind === "drag" || m.kind === "duplicate") {
+        // A click on empty canvas with nothing picked up ends the tool.
+        this.setMode({ kind: "none" });
+        return;
+      }
     } else if (pr.action === "probe" && pr.probe) {
       this.finishProbe(pr.probe, pr.moved, e);
     } else if (pr.action === "pan" && !pr.moved && pr.button === 0 && m.kind === "none") {
@@ -969,7 +1008,7 @@ export class Editor {
         this.commitFloat(f);
       }
     } else if (pr.action === "carry" && pr.moved && (m.kind === "move" || m.kind === "drag" || m.kind === "duplicate") && m.float) {
-      this.dropFloat(m);
+      this.dropFloat(m, pr.shift);
     }
     this.host.repaint();
   }
@@ -990,7 +1029,7 @@ export class Editor {
     if (m.kind === "wire") {
       m.start = null;
       m.hFirst = null;
-      this.host.repaint();
+      if (!this.finishAction(e.shift)) this.host.repaint();
       return;
     }
     if (m.kind !== "none") return;
@@ -1165,24 +1204,25 @@ export class Editor {
     this.host.commit(f.attr ? next : this.tidy(next, f.sel, f.stretch));
   }
 
-  private dropFloat(m: { kind: "move" | "drag" | "duplicate"; float: Float | null }): void {
+  private dropFloat(m: { kind: "move" | "drag" | "duplicate"; float: Float | null }, shift = false): void {
     const f = m.float;
     if (!f) return;
     this.commitFloat(f);
     m.float = null;
-    if (f.once) {
+    if (f.once || !this.keep(shift)) {
       this.setMode({ kind: "none" });
       if (!f.attr) this.selectIds(f.sel.ids);
     }
   }
 
-  private dropPlace(m: { kind: "place"; spec: PlaceSpec; float: Float }): void {
+  private dropPlace(m: { kind: "place"; spec: PlaceSpec; float: Float }, shift = false): void {
     this.host.commit(this.tidy(this.preview(m.float), m.float.sel, false));
     if (m.spec.kind === "text") {
       this.setMode({ kind: "none" });
       m.spec.onPlaced?.();
       return;
     }
+    if (this.finishAction(shift, m.float.sel.ids)) return;
     this.startPlace(m.spec, m.float.mat);
   }
 
@@ -1198,7 +1238,7 @@ export class Editor {
     ];
   }
 
-  private wireClick(m: { kind: "wire"; start: Point | null; hFirst: boolean | null }, p: Point): void {
+  private wireClick(m: { kind: "wire"; start: Point | null; hFirst: boolean | null }, p: Point, shift = false): void {
     if (!m.start) {
       m.start = p;
       m.hFirst = null;
@@ -1206,6 +1246,7 @@ export class Editor {
     }
     if (p.x === m.start.x && p.y === m.start.y) {
       m.start = null;
+      this.finishAction(shift);
       return;
     }
     const segs = this.wireSegments(m.start, p, this.diagonalWires());
@@ -1213,6 +1254,8 @@ export class Editor {
     this.host.commit(addWires(this.host.schematic, segs, this.host.pinsOf, { allowPinShorts: viewPrefs.get().allowPinShorts }));
     m.start = endsOnConnection ? null : p;
     m.hFirst = null;
+    // A wire ending on a pin or another wire is finished.
+    if (endsOnConnection) this.finishAction(shift);
   }
 
   private drawShape(type: ShapeType, pts: Point[]): Shape | null {

@@ -387,6 +387,15 @@ const ICONS: Record<string, OfficeIcon> = {
       <circle cx="12" cy="12" r="1.8" fill={C.blue} />
     </>,
   ),
+  // A wave in a shaded range with its peak (green) and trough (red) marked.
+  minMaxCursors: pic(
+    <>
+      <rect x="4" y="2.5" width="16" height="19" fill={C.blueLight} stroke={C.blue} strokeWidth="1" strokeDasharray="2 1.5" />
+      <path d="M2 13c2.5-9 5-9 7.5 0s5 9 7.5 0 3-6 5-4" stroke={C.blueDark} strokeWidth="1.7" />
+      <circle cx="5.8" cy="6.3" r="2.2" fill={C.green} stroke="#fff" strokeWidth="0.9" />
+      <circle cx="13.3" cy="19.7" r="2.2" fill={C.red} stroke="#fff" strokeWidth="0.9" />
+    </>,
+  ),
   fft: pic(
     <>
       <path d="M2.5 21.5h19" stroke={C.gray} strokeWidth="1.2" />

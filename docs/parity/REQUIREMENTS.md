@@ -18,3 +18,6 @@
 8. **Compact data tables.** Readouts are grids (rows = cursors/Δ, columns = quantities), as in LTspice's cursor window. Never long vertical label/value lists.
 9. **Plot styles follow the LTspice structure,** the one the user finds readable. The Publication style is a standard journal figure.
 10. **De-slop means removing text, never actions.** Keep every ribbon/menu action. Consolidating related toggles into one dropdown is fine; deleting buttons for real actions (Add Trace, Directive, Grid, Zoom, theme, settings, colors…) is not. The user wants the UI dense with actions and light on prose. "Way sparser" is a regression.
+11. **Commands hit the window you mean.** Schematic commands target the visible schematic and waveform commands the visible plot, whatever was clicked last. Shortcuts go to the pane under the mouse. The focused pane is clearly marked.
+12. **No Esc treadmill.** In the TurboSpice profile tools finish after one action (Shift repeats). Starting a new tool replaces the current one, and modes end when the context changes. Sticky LTspice-style tools are a setting, on in the LTspice profiles.
+13. **Cursor readout sits to the RIGHT of the plot,** never under it. It is a readable, modern compact table (Cur 1 / Cur 2 / Δ rows, quantity columns, tabular numbers) and is hidden when there are no cursors.

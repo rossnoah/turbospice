@@ -45,7 +45,9 @@ function useRibbonRefresh(): void {
 
 /** The command of the editor's active tool (lit in the ribbon). */
 function activeTool(): string | null {
-  const d = workspace.activeDoc();
+  const a = workspace.activeDoc();
+  // The focused schematic or symbol, else the visible schematic the buttons act on.
+  const d = a instanceof SchematicController ? a : workspace.targetDoc("schematic");
   if (!(d instanceof SchematicController)) return null;
   return activeToolCommand(d.editor.modeInfo(), d.kind === "symbol" ? "sym" : "sch");
 }
@@ -177,13 +179,14 @@ function GroupView({ g, ctx, tool, onRun }: { g: RibbonGroup; ctx: Context | nul
     if (b.size === "large" || !last || last[0].size === "large" || last.length >= 3) cols.push([b]);
     else last.push(b);
   }
+  const bctx = g.companion ?? ctx;
   return (
-    <div className="rb-group" role="group" aria-label={g.label} data-group={g.id}>
+    <div className={`rb-group${g.companion ? ` rb-companion ${g.companion}` : ""}`} role="group" aria-label={g.label} data-group={g.id} data-companion={g.companion}>
       <div className="rb-group-body">
         {cols.map((c, i) => (
           <div key={i} className={`rb-col${c[0].size === "large" ? " large" : ""}`}>
             {c.map((b) => (
-              <RibbonButtonView key={b.command + (b.label ?? "")} b={b} ctx={ctx} tool={tool} onRun={onRun} />
+              <RibbonButtonView key={b.command + (b.label ?? "")} b={b} ctx={bctx} tool={tool} onRun={onRun} />
             ))}
           </div>
         ))}
@@ -200,7 +203,8 @@ export function Ribbon(): JSX.Element {
   const s = useStore(settings);
   const bs = useStore(backstageOpen);
   const ctx = workspace.activeDoc()?.context ?? null;
-  const tabs = ribbonTabs(ctx);
+  // Every visible editor keeps its tools on the ribbon; each button acts on its own document.
+  const tabs = ribbonTabs(ctx, workspace.visibleContexts());
   const [tabId, setTabId] = useState<RibbonTabId>(() => (sessionStorage.getItem(TAB_KEY) as RibbonTabId) || "home");
   const [dropped, setDropped] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -212,6 +216,23 @@ export function Ribbon(): JSX.Element {
 
   useEffect(() => {
     sessionStorage.setItem(TAB_KEY, tab.id);
+  }, [tab.id]);
+
+  // The Waveform tab lights up while the pointer is over a plot, and after a
+  // run produces new results, until it is opened.
+  const hovered = useStore(workspace.hovered);
+  const plotHovered = !!hovered && workspace.docs.get(hovered)?.context === "waveform";
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => {
+    let was = simState.get().running;
+    return simState.subscribe(() => {
+      const s = simState.get();
+      if (was && !s.running && s.last?.ok) setFresh(true);
+      was = s.running;
+    });
+  }, []);
+  useEffect(() => {
+    if (tab.id === "waveform") setFresh(false);
   }, [tab.id]);
 
   // A collapsed ribbon drops down until you click elsewhere.
@@ -282,7 +303,7 @@ export function Ribbon(): JSX.Element {
             <button
               role="tab"
               aria-selected={t.id === tab.id && showBody}
-              className={`rb-tab${t.id === tab.id && showBody ? " active" : ""}${t.contextual ? " contextual" : ""}`}
+              className={`rb-tab${t.id === tab.id && showBody ? " active" : ""}${t.contextual ? " contextual" : ""}${t.id === "waveform" && t.id !== tab.id && (plotHovered || fresh) ? " hinted" : ""}${t.id === "waveform" && fresh && t.id !== tab.id ? " fresh" : ""}`}
               onClick={() => pick(t.id)}
               onDoubleClick={() => updateSettings({ ribbonCollapsed: !collapsed })}
               data-tab={t.id}
@@ -309,7 +330,7 @@ export function Ribbon(): JSX.Element {
       {showBody && (
         <div className={`rb-body${collapsed ? " dropdown" : ""}`} role="tabpanel" aria-label={tab.label}>
           {tab.groups.map((g) => (
-            <GroupView key={g.id} g={g} ctx={ctx} tool={tool} onRun={collapsed ? () => setDropped(false) : undefined} />
+            <GroupView key={g.id} g={g} ctx={(tab.contextual as Context | undefined) ?? ctx} tool={tool} onRun={collapsed ? () => setDropped(false) : undefined} />
           ))}
         </div>
       )}

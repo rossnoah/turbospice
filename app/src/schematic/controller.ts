@@ -10,7 +10,7 @@ import { emptySchematic, getAttr, newId, setAttr, type DataFlag, type Point, typ
 import { resultElementName } from "../model/wave";
 import { dataflagText, opHoverText, type OpValues } from "./opData";
 import { probeTargetAt } from "./probe";
-import { addRecentPart, libArgs, settings } from "../settings/settings";
+import { addRecentPart, libArgs, repeatToolsOn, settings } from "../settings/settings";
 import { themeChanged } from "../styles/theme";
 import { confirmDialog } from "../ui/modal";
 import { notify } from "../ui/toast";
@@ -158,6 +158,7 @@ export class SchematicController extends DocController implements EditorHost {
     this.draftName = `Draft${draftSeq}.asc`;
     this.symbols = new SymbolLibrary(() => (this.path ? dirname(this.path) : null));
     this.editor = new Editor(this);
+    this.editor.repeatTools = () => repeatToolsOn();
     this.diagnostics = new LiveDiagnostics(this);
     trackPointer();
     this.unsubs.push(
@@ -258,6 +259,11 @@ export class SchematicController extends DocController implements EditorHost {
 
   focus(): void {
     this.canvas?.focus({ preventScroll: true });
+  }
+
+  endMode(): void {
+    // A floating comment or directive is kept (Run and new text ask about it).
+    if (this.editor.modeKind !== "none" && !this.editor.pendingText()) this.editor.reset();
   }
 
   dispose(): void {

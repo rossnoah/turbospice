@@ -185,35 +185,90 @@
   white-space: nowrap;
 }
 
-/* ---- docked readout: a strip under the plot, sized to its content, never over the data */
-.wv-root.docked {
-  flex-direction: column;
-}
-.wv-root.docked .wv-panes {
+/* ---- docked readout: a column right of the plot (resizable, foldable), never over the data */
+.wv-body {
   flex: 1;
   min-height: 0;
-}
-.wv-rail {
-  flex: 0 0 auto;
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
-  max-height: 40%;
-  overflow: auto;
-  background: var(--bg-2);
-  border-top: 1px solid var(--border-strong);
+}
+.wv-body > .wv-panes {
+  flex: 1;
+  min-width: 0;
+}
+.wv-rail {
+  position: relative;
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: min(var(--rail-w, 256px), 42%);
+  max-width: 42%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-1);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: inset 1px 0 3px var(--well-shadow, rgba(0, 0, 0, 0.06));
   z-index: 3;
+}
+.wv-rail-cards {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+}
+.wv-rail-resize {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 4;
+}
+.wv-rail-resize:hover {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.wv-rail.collapsed {
+  width: 24px;
+  min-width: 0;
+  align-items: stretch;
+}
+.wv-rail-expand {
+  all: unset;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-1);
+  cursor: pointer;
+}
+.wv-rail-expand span {
+  writing-mode: vertical-rl;
+}
+.wv-rail-expand:hover {
+  background: var(--bg-2);
+  color: var(--fg-0);
 }
 .wv-readout.docked {
   position: relative;
   flex: 0 0 auto;
+  width: auto;
   min-width: 0;
-  border-radius: 0;
-  border-width: 0 1px 0 0;
-  box-shadow: none;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   backdrop-filter: none;
-  background: transparent;
-  overflow: visible;
+  background: var(--bg-2);
+  overflow-x: auto;
+}
+.wv-readout.docked .wv-readout-grid {
+  width: 100%;
 }
 .wv-integrate.docked {
   position: relative;
@@ -223,14 +278,13 @@
   max-width: none;
   max-height: none;
   flex: 0 0 auto;
-  border-radius: 0;
-  border-width: 0 1px 0 0;
-  box-shadow: none;
-  background: transparent;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  background: var(--bg-2);
   overflow-x: auto;
 }
 .wv-integrate.docked .wv-integrate-head {
-  border-radius: 0;
+  border-radius: 6px 6px 0 0;
   flex-wrap: wrap;
 }
 .wv-integrate:not(.docked) .wv-integrate-head {
@@ -238,14 +292,9 @@
 }
 .wv-readout.docked .wv-readout-head {
   cursor: default;
-  background: linear-gradient(var(--head-top), var(--head-bottom));
 }
 .wv-readout-head {
   background: linear-gradient(var(--head-top), var(--head-bottom));
-}
-.wv-rg-trace .wv-readout-run {
-  display: flex;
-  margin-left: 0;
 }
 
 /* ---- integrate card */
@@ -671,50 +720,63 @@
   cursor: text;
 }
 
-/* ---- LTspice style: the same readout grid in LTspice's window colours */
+/* ---- LTspice style: the readout as a dark panel matching the black plot */
+.wv-rail.lt {
+  background: #101010;
+  border-left-color: #3a3a3a;
+}
+.wv-rail.lt .wv-rail-expand {
+  color: #c8c8c8;
+}
+.wv-rail.lt .wv-rail-expand:hover {
+  background: #1e1e1e;
+  color: #fff;
+}
 .wv-readout.lt {
-  background: #f0f0f0;
-  color: #000;
-  border: 1px solid #a0a0a0;
-  border-radius: 0;
+  background: #1a1a1a;
+  color: #e6e6e6;
+  border: 1px solid #444;
+  border-radius: 4px;
   backdrop-filter: none;
   box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.45);
-  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-}
-.wv-readout.lt .wv-readout-head {
-  background: #fff;
-  color: #333;
-  font-weight: 400;
-  border-bottom: 1px solid #d0d0d0;
-}
-.wv-readout.lt .wv-readout-close:hover {
-  background: #e0e0e0;
-  color: #000;
 }
 .wv-readout.lt.docked {
-  border-width: 0 1px 0 0;
+  background: #1a1a1a;
   box-shadow: none;
+}
+.wv-readout.lt .wv-readout-head {
+  background: linear-gradient(#2a2a2a, #222);
+  color: #f0f0f0;
+  border-bottom-color: #3a3a3a;
+}
+.wv-readout.lt .wv-readout-close {
+  color: #aaa;
+}
+.wv-readout.lt .wv-readout-close:hover {
+  background: #333;
+  color: #fff;
 }
 .wv-readout.lt .wv-readout-grid thead th,
 .wv-readout.lt .wv-readout-grid .wv-rg-tag,
-.wv-readout.lt .wv-readout-grid tr.wv-rg-freq > *,
-.wv-readout.lt .wv-readout-grid tr.wv-rg-slope > * {
-  color: #333;
+.wv-readout.lt .wv-readout-grid .wv-rg-derived > tr > * {
+  color: #a8a8a8;
 }
 .wv-readout.lt .wv-readout-grid td {
-  color: #000;
+  color: #f4f4f4;
 }
-.wv-readout.lt .wv-readout-grid tr.wv-rg-delta > * {
-  border-top-color: #c8c8c8;
+.wv-readout.lt .wv-readout-grid tbody + tbody > tr:first-child > * {
+  border-top-color: #333;
+}
+.wv-readout.lt .wv-readout-grid .wv-rg-delta > tr > * {
+  border-top-color: #555;
+}
+.wv-readout.lt .wv-readout-run {
+  color: #aaa;
 }
 .wv-readout.lt .wv-readout-tag {
   color: #000;
-  border: 1px solid #7a7a7a;
-  background: #fff !important;
 }
-.wv-readout.lt .wv-readout-run {
-  color: #333;
-}
+
 .wv-settings .wv-range {
   min-width: 200px;
 }
@@ -727,4 +789,69 @@
 }
 .wv-off {
   opacity: 0.5;
+}
+
+/* ---- plot tools strip: the most-used plot actions, always visible above the panes */
+.wv-strip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  height: 24px;
+  padding: 0 4px;
+  background: linear-gradient(var(--head-top, var(--bg-2)), var(--head-bottom, var(--bg-1)));
+  border-bottom: 1px solid var(--border);
+  font: 11px var(--font-ui);
+  color: var(--fg-1);
+  overflow: hidden;
+  white-space: nowrap;
+  z-index: 3;
+}
+.wv-strip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px 0 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+.wv-strip-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-2));
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+.wv-strip-btn.on {
+  background: color-mix(in srgb, var(--accent) 20%, var(--bg-2));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+.wv-strip-btn:disabled {
+  opacity: 0.45;
+}
+.wv-strip-sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 4px;
+  background: var(--border-strong);
+}
+.wv-strip-styles {
+  display: inline-flex;
+  gap: 1px;
+}
+/* Narrow panes: the plot styles go icon-only first, then every button (names stay in the tooltips). */
+.wv-root {
+  container-type: inline-size;
+}
+@container (max-width: 620px) {
+  .wv-strip-styles .wv-strip-btn span {
+    display: none;
+  }
+}
+@container (max-width: 420px) {
+  .wv-strip-btn span {
+    display: none;
+  }
 }

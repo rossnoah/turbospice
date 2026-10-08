@@ -2,7 +2,8 @@
  * The MDI-style workspace: open documents arranged in tab groups that can be
  * split and tiled horizontally or vertically.
  */
-import { Emitter } from "../util/store";
+import type { Context } from "../commands/registry";
+import { Emitter, Store } from "../util/store";
 import type { DocController } from "./types";
 
 export interface TabGroup {
@@ -32,6 +33,10 @@ export class Workspace {
   readonly changed = new Emitter();
   layout: Layout;
   private docUnsubs = new Map<string, () => void>();
+  /** Doc ids, most recently focused first (command targeting). */
+  private mru: string[] = [];
+  /** The document pane under the mouse pointer (keyboard shortcuts go there). */
+  readonly hovered = new Store<string | null>(null);
 
   constructor() {
     const g = newGroup();
@@ -39,8 +44,58 @@ export class Workspace {
   }
 
   private commit(layout: Layout) {
+    const before = this.activeDoc();
     this.layout = layout;
+    const after = this.activeDoc();
+    if (after) this.mru = [after.id, ...this.mru.filter((id) => id !== after.id)];
+    // Switching documents, tabs or tiles ends the tool the old one was in.
+    if (before && before !== after && this.docs.has(before.id)) before.endMode();
     this.changed.emit();
+  }
+
+  /** The doc shown in each group (tiles and the active tab of each), in layout order. */
+  visibleDocs(): DocController[] {
+    const out: DocController[] = [];
+    for (const g of this.layout.groups) {
+      const d = g.active ? this.docs.get(g.active) : undefined;
+      if (d) out.push(d);
+    }
+    return out;
+  }
+
+  /** Editor kinds with a visible document. */
+  visibleContexts(): Context[] {
+    return [...new Set(this.visibleDocs().map((d) => d.context))];
+  }
+
+  /**
+   * The document a command of `context` acts on: the focused doc when it is
+   * that kind, else the most recently focused visible doc of that kind
+   * (else any visible one); null when none is visible. Global commands act
+   * on the focused doc.
+   */
+  targetDoc(context: Context): DocController | null {
+    const active = this.activeDoc();
+    if (context === "global" || active?.context === context) return active;
+    const visible = this.visibleDocs().filter((d) => d.context === context);
+    if (!visible.length) return null;
+    const rank = (d: DocController) => {
+      const i = this.mru.indexOf(d.id);
+      return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+    };
+    return visible.reduce((a, b) => (rank(b) < rank(a) ? b : a));
+  }
+
+  /** The visible doc under the mouse pointer, if any. */
+  hoveredDoc(): DocController | null {
+    const id = this.hovered.get();
+    if (!id) return null;
+    return this.visibleDocs().find((d) => d.id === id) ?? null;
+  }
+
+  /** Track the pane under the pointer (WorkspaceView). */
+  setHovered(docId: string | null): void {
+    this.hovered.set(docId);
   }
 
   get activeGroup(): TabGroup {
@@ -116,6 +171,8 @@ export class Workspace {
     this.docUnsubs.get(docId)?.();
     this.docUnsubs.delete(docId);
     this.docs.delete(docId);
+    this.mru = this.mru.filter((id) => id !== docId);
+    if (this.hovered.get() === docId) this.hovered.set(null);
     let groups = this.layout.groups.map((g) => {
       if (!g.tabs.includes(docId)) return g;
       const i = g.tabs.indexOf(docId);

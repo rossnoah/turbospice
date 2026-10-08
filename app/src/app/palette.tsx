@@ -59,15 +59,17 @@ function PaletteBody({ onRun }: { onRun: (id: string) => void }) {
   const recent = settings.get().recentFiles;
 
   const items = useMemo<Item[]>(() => {
+    const visible = workspace.visibleContexts();
     const cmds: Item[] = allCommands()
-      .filter((c) => !c.hidden && (c.context === "global" || c.context === ctx))
+      // Commands of every visible editor (each acts on its own document).
+      .filter((c) => !c.hidden && (c.context === "global" || c.context === ctx || visible.includes(c.context)))
       .map((c) => ({
         key: c.id,
         title: c.title,
         subtitle: c.category + (c.context !== "global" ? ` · ${CONTEXT_LABELS[c.context]}` : ""),
         description: describe(c.id),
         command: c.id,
-        hint: keysFor(c.id, ctx)
+        hint: keysFor(c.id, c.context === "global" ? ctx : c.context)
           .map((k) => formatKey(k))
           .join("  "),
         icon: c.icon,

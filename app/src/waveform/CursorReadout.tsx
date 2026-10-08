@@ -1,14 +1,14 @@
 /**
  * Cursor readout: a compact grid like LTspice's cursor window. Rows are
- * cursor 1, cursor 2 and their difference (Δ, plus Freq = 1/Δt and Slope
+ * cursor 1, cursor 2 and their difference (Δ, plus 1/Δt and Slope
  * for time data); columns follow the data: Time | Value for transients,
  * Freq | Mag | Phase for AC (group delay optional, from the readout menu).
- * Each cursor row shows its trace name in the trace colour once. Docked
- * under the plot or floating; stepped datasets get a run switcher per
+ * Each cursor shows its trace name in the trace colour over its values. Docked
+ * in a column right of the plot or floating; stepped datasets get a run switcher per
  * cursor. Every plot style uses the same grid; the LTspice style only
  * changes its colours and font.
  */
-import { ChevronLeft, ChevronRight, Copy, Ellipsis, GripHorizontal, PanelBottom, PanelBottomClose, Timer, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, Ellipsis, GripHorizontal, PanelRight, PanelRightClose, Timer, X } from "lucide-react";
 import { useStore } from "../util/store";
 import { notify } from "../ui/toast";
 import { formatEngLabel } from "./axes";
@@ -119,7 +119,7 @@ export function CursorReadout({ doc }: { doc: WaveformController }) {
   const prefs = useStore(wavePrefs);
   const a = doc.cursorReading(0);
   const b = doc.cursorReading(1);
-  // The stored value "right" predates docking under the plot; it means "docked".
+  // The stored value "right" means docked in the column right of the plot.
   const docked = prefs.readoutDock === "right";
   const float = useFloating(doc, "readoutPos", !docked && !!(a || b));
   if (!a && !b) return null;
@@ -153,8 +153,8 @@ export function CursorReadout({ doc }: { doc: WaveformController }) {
               { id: "copy", label: "Copy Values", icon: Copy, onClick: copy },
               {
                 id: "dock",
-                label: docked ? "Float Readout" : "Dock Below Plot",
-                icon: docked ? PanelBottomClose : PanelBottom,
+                label: docked ? "Float Readout" : "Dock Right of Plot",
+                icon: docked ? PanelRightClose : PanelRight,
                 onClick: () => updateWavePrefs({ readoutDock: docked ? "float" : "right" }),
               },
             ]);
@@ -162,6 +162,11 @@ export function CursorReadout({ doc }: { doc: WaveformController }) {
         >
           <Ellipsis size={14} />
         </button>
+        {docked && (
+          <button className="wv-readout-close" title="Fold the readout" aria-label="Fold the readout" onClick={() => updateWavePrefs({ readoutCollapsed: true })}>
+            <PanelRightClose size={13} />
+          </button>
+        )}
         <button className="wv-readout-close" title="Clear cursors" aria-label="Clear cursors" onClick={() => doc.clearCursors()}>
           <X size={13} />
         </button>
@@ -186,52 +191,69 @@ function RunSwitch({ r, doc }: { r: CursorReading; doc: WaveformController }) {
   );
 }
 
-/** The grid: a header row of quantities, then cursor 1, cursor 2, Δ (and 1/Δt with slope). */
+const DERIVED: Record<string, string> = { freq: "1/Δt", slope: "Slope" };
+
+/**
+ * The grid: a header row of quantities; each cursor as its chip with the
+ * trace name (in the trace colour) over its values; Δ; then the derived
+ * values (1/Δt, slope) as one small group.
+ */
 function ReadoutTable({ grid, readings, doc }: { grid: ReadoutGrid; readings: CursorReading[]; doc: WaveformController }) {
   const C = plotColors();
   const stepped = doc.isStepped();
+  const n = grid.cols.length;
+  const main = grid.rows.filter((r) => r.kind === "cursor" || r.kind === "delta");
+  const derived = grid.rows.filter((r) => r.kind === "freq" || r.kind === "slope");
   return (
     <table className="wv-readout-grid" data-testid="readout-grid">
       <thead>
         <tr>
           <th className="wv-rg-tag" />
-          <th className="wv-rg-trace" />
           {grid.cols.map((c) => (
             <th key={c}>{c}</th>
           ))}
         </tr>
       </thead>
-      <tbody>
-        {grid.rows.map((row) => {
-          const r = row.kind === "cursor" ? readings.find((x) => x.index === row.index) : undefined;
-          return (
-            <tr key={row.kind + row.label} className={`wv-rg-${row.kind}`} title={row.kind === "freq" ? "1/Δt" : row.kind === "slope" ? "Δ/Δt" : undefined}>
-              <th className="wv-rg-tag">
-                {r ? (
-                  <span className="wv-readout-tag" style={{ background: C.cursor[r.index] }}>
+      {main.map((row) => {
+        const r = row.kind === "cursor" ? readings.find((x) => x.index === row.index) : undefined;
+        return (
+          <tbody key={row.kind + row.label} className={`wv-rg-${row.kind}`}>
+            {r && (
+              <tr className="wv-rg-name">
+                <th className="wv-rg-tag" rowSpan={2}>
+                  <span className="wv-readout-tag" style={{ background: C.cursor[r.index] }} title={`Cursor ${row.label}`}>
                     {row.label}
                   </span>
-                ) : (
-                  row.label
-                )}
-              </th>
-              <td className="wv-rg-trace">
-                {r && (
-                  <>
-                    <span className="wv-readout-trace" style={{ color: stepped && !r.rgb ? C.step(r.run) : C.trace(r.color, r.rgb) }} title={r.traceName}>
-                      {r.traceName}
-                    </span>
-                    <RunSwitch r={r} doc={doc} />
-                  </>
-                )}
-              </td>
+                </th>
+                <td className="wv-rg-trace" colSpan={n}>
+                  <span className="wv-readout-trace" style={{ color: stepped && !r.rgb ? C.step(r.run) : C.trace(r.color, r.rgb) }} title={r.traceName}>
+                    {r.traceName}
+                  </span>
+                  <RunSwitch r={r} doc={doc} />
+                </td>
+              </tr>
+            )}
+            <tr className="wv-rg-values">
+              {!r && <th className="wv-rg-tag">{row.label}</th>}
               {row.cells.map((c, i) => (
                 <td key={i}>{c}</td>
               ))}
             </tr>
-          );
-        })}
-      </tbody>
+          </tbody>
+        );
+      })}
+      {derived.length > 0 && (
+        <tbody className="wv-rg-derived">
+          {derived.map((row) => (
+            <tr key={row.kind} className={`wv-rg-${row.kind}`} title={row.kind === "freq" ? "1/Δt" : "Δ/Δt"}>
+              <th className="wv-rg-tag">{DERIVED[row.kind]}</th>
+              {row.cells.map((c, i) => (
+                <td key={i}>{c}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      )}
     </table>
   );
 }

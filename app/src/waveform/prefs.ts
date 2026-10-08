@@ -37,7 +37,7 @@ export interface WavePrefs {
   radians: boolean;
   /** User functions and parameters for expressions (LTspice `plot.defs`). */
   plotDefs: string;
-  /** Cursor readout: floating card, or docked under the plot (never over the data; "right" is the legacy name). */
+  /** Cursor readout: floating card, or docked in a column right of the plot (never over the data). */
   readoutDock: "float" | "right";
   /** Update plots while a simulation runs (marching waveforms). */
   marching: boolean;
@@ -52,6 +52,9 @@ export interface WavePrefs {
   readoutGroupDelay: boolean;
   /** Where the floating cursor readout / integrate card were last dragged (px from the view's top-right). */
   readoutPos: FloatPos | null;
+  /** Docked readout column: width (px) and whether it is folded to a thin strip. */
+  readoutWidth: number;
+  readoutCollapsed: boolean;
   integratePos: FloatPos | null;
 }
 
@@ -74,6 +77,8 @@ export const DEFAULT_PREFS: WavePrefs = {
   autoPlot: "none",
   readoutGroupDelay: false,
   readoutPos: null,
+  readoutWidth: 256,
+  readoutCollapsed: false,
   integratePos: null,
 };
 

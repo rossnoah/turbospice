@@ -289,6 +289,8 @@ function turbospicePatch(p: Platform): RawBinding[] {
       ["waveform", "wave.redo", redo],
       // Ctrl+Y is redo off macOS; autorange gets Y.
       ["waveform", "wave.autorangeY", ["Y"]],
+      // Min/Max Cursors (an app tool).
+      ["waveform", "wave.minMaxCursors", ["Shift+M"]],
       ["netlist", "net.redo", redo],
     ]),
   ];

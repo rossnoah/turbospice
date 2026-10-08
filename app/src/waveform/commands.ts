@@ -9,6 +9,7 @@ import {
   ArrowRight,
   ArrowUp,
   AudioWaveform,
+  ChevronsUpDown,
   BetweenHorizontalEnd,
   BetweenHorizontalStart,
   ChartSpline,
@@ -111,8 +112,16 @@ export function waveCommands(getActive: () => WaveformController | null): Comman
       if (id) fn(d, id);
       else notify("Plot a trace first", "info");
     });
-  const mode = (m: WaveformController["mode"]) => run((d) => d.setMode(d.mode === m ? "normal" : m));
+  // Tool toggles: starting one replaces the current tool.
+  const modeRuns = new WeakSet<() => void>();
+  const mode = (m: WaveformController["mode"]) => {
+    const fn = run((d) => d.setMode(d.mode === m ? "normal" : m));
+    modeRuns.add(fn);
+    return fn;
+  };
   const inMode = (m: WaveformController["mode"]) => () => plot()?.mode === m;
+  /** Commands that work inside a tool without ending it. */
+  const keepsMode = new Set(["wave.escape", "wave.undo", "wave.redo"]);
 
   const cmd = (
     id: string,
@@ -121,7 +130,23 @@ export function waveCommands(getActive: () => WaveformController | null): Comman
     icon: CommandDef["icon"],
     runFn: () => void | Promise<void>,
     extra: Partial<CommandDef> = {},
-  ): CommandDef => ({ id, title, category, context: "waveform", icon, run: runFn, enabled: has, ...extra });
+  ): CommandDef => ({
+    id,
+    title,
+    category,
+    context: "waveform",
+    icon,
+    // Any other command ends the current tool first (no Esc needed).
+    run:
+      modeRuns.has(runFn) || keepsMode.has(id)
+        ? runFn
+        : () => {
+            plot()?.endMode();
+            return runFn();
+          },
+    enabled: has,
+    ...extra,
+  });
 
   return [
     // ---- View
@@ -286,6 +311,11 @@ export function waveCommands(getActive: () => WaveformController | null): Comman
 
     // ---- Cursors
     cmd("wave.placeCursor", "Place Cursor on Active Trace", "Cursors", Crosshair, run((d) => d.placeCursor()), { enabled: hasTraces }),
+    cmd("wave.minMaxCursors", "Min/Max Cursors", "Cursors", ChevronsUpDown, mode("minmax"), {
+      enabled: () => !!plot()?.hasTraces(),
+      checked: inMode("minmax"),
+      keywords: "peak to peak minimum maximum range extreme pk-pk",
+    }),
     cmd("wave.clearCursors", "Clear All Cursors", "Cursors", Trash, run((d) => d.clearCursors()), { enabled: () => !!plot()?.hasCursors() }),
     cmd("wave.labelCursor", "Label Cursor Position", "Cursors", Tag, run((d) => d.labelCursor()), { enabled: () => !!plot()?.hasCursors() }),
     cmd("wave.cursorLeft", "Cursor Left", "Cursors", ArrowLeft, run((d) => d.arrowKey("left", keyMods())), { keywords: "move cursor previous sample pan" }),

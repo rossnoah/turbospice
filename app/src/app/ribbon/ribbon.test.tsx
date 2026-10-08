@@ -45,6 +45,22 @@ describe("ribbon spec", () => {
     expect(ribbonTabs("symbol").map((t) => t.id)).toContain("insert");
   });
 
+  it("shows the tools of every visible editor: Waveform tab and a Plot group beside a focused schematic", () => {
+    const tabs = ribbonTabs("schematic", ["schematic", "waveform"]);
+    expect(tabs.map((t) => t.id)).toContain("waveform");
+    const home = tabs.find((t) => t.id === "home")!;
+    const plot = home.groups.find((g) => g.companion === "waveform")!;
+    expect(plot.items.map((b) => b.command)).toContain("wave.addTrace");
+    // Schematic groups stay first.
+    expect(home.groups.some((g) => g.id === "draw")).toBe(true);
+    // And the other way round: a compact Schematic group beside a focused plot.
+    const wHome = ribbonTabs("waveform", ["schematic", "waveform"]).find((t) => t.id === "home")!;
+    expect(wHome.groups.find((g) => g.companion === "schematic")!.items.map((b) => b.command)).toContain("sch.wire");
+    // Nothing extra when only one editor is visible.
+    expect(ribbonTabs("schematic", ["schematic"]).find((t) => t.id === "home")!.groups.some((g) => g.companion)).toBe(false);
+    expect(ribbonTabs("schematic", ["schematic"]).map((t) => t.id)).not.toContain("waveform");
+  });
+
   it("keeps .plt open/save apart from the exports", () => {
     const wave = ribbonTabs("waveform").find((t) => t.id === "waveform")!;
     expect(wave.groups.find((g) => g.id === "export")!.items.map((b) => b.command)).not.toContain("wave.openPlt");
@@ -72,13 +88,10 @@ describe("ribbon spec", () => {
     expect(iconStyle("sch.delete").color).toBe("#d13438");
   });
 
-  it("has one Plot Style dropdown on the Waveform tab and keeps every action in the ribbon", () => {
+  it("has the three plot style buttons on the Waveform tab and keeps every action in the ribbon", () => {
     const wave = ribbonTabs("waveform").find((t) => t.id === "waveform")!;
-    const items = wave.groups.flatMap((g) => g.items);
-    const style = items.find((b) => b.menu);
-    expect(style?.label).toBe("Plot Style");
-    expect(style?.menu).toEqual(["wave.plotTheme.app", "wave.plotTheme.ltspice", "wave.plotTheme.publication"]);
-    expect(items.filter((b) => b.command.startsWith("wave.plotTheme")).length).toBe(1);
+    const ids = wave.groups.flatMap((g) => g.items.map((b) => b.command));
+    for (const id of ["wave.plotTheme.app", "wave.plotTheme.ltspice", "wave.plotTheme.publication"]) expect(ids).toContain(id);
     const all = allRibbonCommands();
     // De-slop removes text, never actions (REQUIREMENTS rule 10).
     for (const id of [

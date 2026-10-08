@@ -474,8 +474,8 @@ registerSettingsPane({
   title: "Drafting",
   icon: PenLine,
   order: 30,
-  keywords: "font text size bold pen thickness schematic drafting options ortho orthogonal wires stretch pin shorts auto scroll wheel zoom right-click drag cursor crosshair undo",
-  searchText: ["Orthogonal wires", "Orthogonal stretch", "Cut angled wires in Stretch", "Allow direct pin shorts", "Right-click on a part", "Drag on empty space", "Cursor", "Reverse wheel zoom", "Auto-scroll at the edge", "Undo levels", "Font", "Text size", "Bold text", "Pen thickness"],
+  keywords: "font text size bold pen thickness schematic drafting options ortho orthogonal wires stretch pin shorts auto scroll wheel zoom right-click drag cursor crosshair undo repeat sticky tools escape",
+  searchText: ["Repeat tools after use", "Orthogonal wires", "Orthogonal stretch", "Cut angled wires in Stretch", "Allow direct pin shorts", "Right-click on a part", "Drag on empty space", "Cursor", "Reverse wheel zoom", "Auto-scroll at the edge", "Undo levels", "Font", "Text size", "Bold text", "Pen thickness"],
   render: () => (
     <div className="pf">
       <SchematicDraftingPane />
@@ -484,6 +484,7 @@ registerSettingsPane({
   ),
   reset: () => {
     resetDraftingPrefs();
+    resetSettings(["repeatTools"]);
     const d = DEFAULT_RENDER_SETTINGS;
     updateRenderSettings({ font: d.font, penThickness: d.penThickness });
   },

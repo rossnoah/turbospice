@@ -8,6 +8,7 @@
  */
 import type { JSX } from "react";
 import { PrefGroup, PrefRow, PrefSelect, PrefSwitch } from "../settings/prefs";
+import { repeatToolsOn, settings, updateSettings, type RepeatTools } from "../settings/settings";
 import { useStore } from "../util/store";
 import { setViewPrefs, viewPrefs, type CursorStyle, type DragEmpty, type RightClickPart, type SchematicViewPrefs } from "./prefs";
 
@@ -32,6 +33,7 @@ const check = (p: SchematicViewPrefs, i: number) => {
 /** Schematic editing options (LTspice's Drafting Options), shown in Settings › Drafting. */
 export function SchematicDraftingPane(): JSX.Element {
   const p = useStore(viewPrefs);
+  const s = useStore(settings);
   return (
     <div className="pf">
       <PrefGroup title="Wires">
@@ -79,6 +81,18 @@ export function SchematicDraftingPane(): JSX.Element {
         {check(p, 1)}
       </PrefGroup>
       <PrefGroup title="Editing">
+        <PrefRow label="Repeat tools after use" tip="Off: a tool returns to Select after one action; Shift+click repeats it">
+          <PrefSelect<RepeatTools>
+            label="Repeat tools after use"
+            value={s.repeatTools}
+            onChange={(repeatTools) => updateSettings({ repeatTools })}
+            options={[
+              { value: "profile", label: `Keyboard profile (${repeatToolsOn({ ...s, repeatTools: "profile" }) ? "on" : "off"})` },
+              { value: "on", label: "On" },
+              { value: "off", label: "Off" },
+            ]}
+          />
+        </PrefRow>
         <PrefRow label="Undo levels">
           <input
             className="ts-input num"

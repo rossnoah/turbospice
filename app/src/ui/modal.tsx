@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
-import { Store, useStore } from "../util/store";
+import { Emitter, Store, useStore } from "../util/store";
 
 interface ModalEntry {
   id: number;
@@ -17,8 +17,11 @@ interface ModalEntry {
 
 const modals = new Store<ModalEntry[]>([]);
 let seq = 0;
+/** Fires when a dialog opens (the shell ends editor tools then). */
+export const modalOpened = new Emitter();
 
 export function openModal<T>(render: (close: (value: T) => void) => ReactNode): Promise<T> {
+  modalOpened.emit();
   return new Promise<T>((resolve) => {
     const id = ++seq;
     const close = (v: T) => {

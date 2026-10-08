@@ -198,3 +198,17 @@ describe("settings search", () => {
     expect(searchPanes("zzz", panes)).toEqual([]);
   });
 });
+
+describe("repeat tools after use", () => {
+  it("follows the keyboard profile unless overridden", async () => {
+    const { repeatToolsOn, normalizeSettings } = await import("./settings");
+    expect(repeatToolsOn({ repeatTools: "profile", keymapPreset: "turbospice" })).toBe(false);
+    expect(repeatToolsOn({ repeatTools: "profile", keymapPreset: "kicad" })).toBe(false);
+    expect(repeatToolsOn({ repeatTools: "profile", keymapPreset: "ltspice26" })).toBe(true);
+    expect(repeatToolsOn({ repeatTools: "profile", keymapPreset: "ltspiceClassic" })).toBe(true);
+    expect(repeatToolsOn({ repeatTools: "on", keymapPreset: "turbospice" })).toBe(true);
+    expect(repeatToolsOn({ repeatTools: "off", keymapPreset: "ltspice26" })).toBe(false);
+    expect(normalizeSettings({}).repeatTools).toBe("profile");
+    expect(normalizeSettings({ repeatTools: "bogus" }).repeatTools).toBe("profile");
+  });
+});
