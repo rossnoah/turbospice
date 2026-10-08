@@ -129,36 +129,45 @@ const ICONS: Record<string, OfficeIcon> = {
       <circle cx="13.5" cy="13.5" r="4.3" fill={C.blueLight} stroke={C.blueDark} strokeWidth="1.5" />
     </>,
   ),
-  // Plot styles: a small chart in each theme's own colours.
+  // Plot styles: each a different object, so they read apart at a glance.
+  // TurboSpice: an app window (blue title bar) holding a chart.
   "plotTheme.app": pic(
     <>
-      <rect x="2.5" y="3.5" width="19" height="17" rx="2" fill="#1d2633" stroke={C.ink} strokeWidth="1" />
-      <path d="M5 16.5c3-7 5-9 7-6s4 2 7-5" stroke="#4fc3f7" strokeWidth="1.8" />
-      <path d="M5 18c3-3 6-4 9-3s3 0 5-2" stroke={C.gold} strokeWidth="1.5" />
+      <rect x="2" y="3" width="20" height="18" rx="2" fill={C.blueLight} stroke={C.blueDark} strokeWidth="1.1" />
+      <path d="M2 5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2.5H2z" fill={C.blue} stroke={C.blueDark} strokeWidth="1.1" />
+      <circle cx="4.8" cy="5.2" r=".8" fill="#fff" />
+      <circle cx="7.2" cy="5.2" r=".8" fill="#fff" />
+      <path d="M4.5 18c2.5-6 4.5-8 6.5-5.5s3.5 2 8-5" stroke={C.blueDark} strokeWidth="1.9" />
+      <path d="M4.5 19c3-2.5 6-3 8.5-2s3.5.3 6.5-2" stroke={C.orange} strokeWidth="1.6" />
     </>,
   ),
+  // LTspice style: the classic black plot with a bright green trace and grey grid.
   "plotTheme.ltspice": pic(
     <>
-      <rect x="2.5" y="3.5" width="19" height="17" fill="#000000" stroke={C.gray} strokeWidth="1" />
-      <path d="M2.5 9.5h19M2.5 15h19M9 3.5v17M15 3.5v17" stroke="#808080" strokeWidth=".6" strokeDasharray="1 1" />
-      <path d="M4 17.5c3-8 5-10 8-6s4 1 8-6" stroke="#00ff00" strokeWidth="1.7" />
-      <path d="M4 18.5c4-2 8-3 16-1" stroke="#3b6dff" strokeWidth="1.4" />
+      <rect x="2" y="3" width="20" height="18" rx=".5" fill="#000000" stroke={C.gray} strokeWidth="1.1" />
+      <path d="M2 9h20M2 15h20M8.7 3v18M15.3 3v18" stroke="#9a9a9a" strokeWidth=".7" strokeDasharray="1 1.2" />
+      <path d="M3.5 18c3.5-10 5.5-12 8.5-7s4.5 1 8.5-7" stroke="#22e33a" strokeWidth="2.2" />
+      <path d="M3.5 19.5c4-2 9-3 17-1" stroke="#4d7dff" strokeWidth="1.6" />
     </>,
   ),
+  // Publication: a printed page with a black-framed figure.
   "plotTheme.publication": pic(
     <>
-      <rect x="2.5" y="3.5" width="19" height="17" fill={C.paper} stroke={C.ink} strokeWidth="1.2" />
-      <path d="M2.5 8.5h1.5M2.5 13h1.5M2.5 17.5h1.5M8 20.5V19M13 20.5V19M18 20.5V19" stroke={C.ink} strokeWidth=".9" />
-      <path d="M5 17c3-7 5-9 7-6s4 2 7-5" stroke="#0072b2" strokeWidth="1.7" />
-      <path d="M5 18c3-3 6-4 9-3s3 0 5-2" stroke="#d55e00" strokeWidth="1.5" />
+      {page}
+      <path d="M7.5 9v9.5h9.5" stroke={C.ink} strokeWidth="1.3" />
+      <path d="M7.5 11.5h1M7.5 15h1M11 18.5v-1M14.5 18.5v-1" stroke={C.ink} strokeWidth=".9" />
+      <path d="M8.5 16.5c2-4.5 3.5-5.5 4.5-3.5s2.5 1 4-3.5" stroke="#0072b2" strokeWidth="1.5" />
+      <path d="M8.5 17.5c2-1.5 4-2 6-1.2" stroke="#d55e00" strokeWidth="1.3" />
     </>,
   ),
+  // Auto-plot labels: a big gold net label (tag) with a green waveform coming off it.
   autoPlotLabelled: pic(
     <>
-      <rect x="2.5" y="8" width="19" height="13" rx="1.5" fill="#1d2633" stroke={C.ink} strokeWidth="1" />
-      <path d="M4.5 18c3-6 5-7 7-4.5s4 1.5 8-4" stroke="#7fd68b" strokeWidth="1.6" />
-      <path d="M3 2.5h8l2.5 2.5L11 7.5H3z" fill={C.gold} stroke={C.goldDark} strokeWidth="1" />
-      <circle cx="5" cy="5" r="1" fill={C.goldDark} />
+      <path d="M2.5 4.5h11l4 4.5-4 4.5h-11z" fill={C.gold} stroke={C.goldDark} strokeWidth="1.2" />
+      <circle cx="5.5" cy="9" r="1.3" fill="#fff" stroke={C.goldDark} strokeWidth=".9" />
+      <path d="M8 7.8h4M8 10.2h3" stroke={C.brown} strokeWidth="1" />
+      <path d="M9 20.5c2-5 3.5-6 5-3.5s2.5 2 7-6" stroke={C.green} strokeWidth="2.2" />
+      <path d="M20 4l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill={C.purple} />
     </>,
   ),
   exportImage: pic(
