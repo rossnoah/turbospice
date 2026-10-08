@@ -18,6 +18,7 @@ import { viewPrefs } from "../../schematic/prefs";
 import { SchematicController } from "../../schematic/controller";
 import { settings, updateSettings } from "../../settings/settings";
 import { resolvedTheme } from "../../styles/theme";
+import { openContextMenu } from "../../ui/contextMenu";
 import { tipProps } from "../../ui/tooltip";
 import { useEmitter, useStore } from "../../util/store";
 import { workspace } from "../../workspace/workspace";
@@ -87,7 +88,53 @@ function shortcutFor(command: string, ctx: Context | null): string {
   return k ? formatKey(k) : "";
 }
 
+/** A dropdown button (e.g. Plot Style): shows the checked choice's picture and opens the choices as a menu. */
+function RibbonMenuButton({ b, ctx, onRun }: { b: RibbonButton; ctx: Context | null; onRun?: () => void }): JSX.Element {
+  const items = b.menu ?? [];
+  const current = items.find((id) => getCommand(id)?.checked?.()) ?? b.command;
+  const enabled = items.some((id) => isEnabled(id));
+  const large = b.size === "large";
+  const label = b.label ?? buttonLabel({ command: current });
+  const choice = getCommand(current)?.title.replace(/ Plot Style$/, "").replace(/…$/, "") ?? "";
+  return (
+    <button
+      type="button"
+      className={`rb-btn ${large ? "large" : "small"} rb-menu-btn`}
+      disabled={!enabled}
+      aria-haspopup="menu"
+      aria-label={label}
+      data-command={b.command}
+      data-menu={items.join(" ")}
+      onClick={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        openContextMenu(
+          { x: r.left, y: r.bottom + 2 },
+          items.map((id) => ({
+            command: id,
+            label: getCommand(id)?.title.replace(/ Plot Style$/, "").replace(/…$/, ""),
+            run: () => {
+              runDeduped(id);
+              onRun?.();
+            },
+          })),
+          { context: ctx ?? undefined, label },
+        );
+      }}
+      {...tipProps({ title: label, description: choice })}
+    >
+      <span className="rb-ic">
+        <ColorIcon icon={getCommand(current)?.icon} command={current} size={large ? 32 : 16} />
+      </span>
+      <span className="rb-label">
+        {label}
+        <ChevronDown size={10} className="rb-caret" style={{ verticalAlign: "middle", marginLeft: 2 }} />
+      </span>
+    </button>
+  );
+}
+
 export function RibbonButtonView({ b, ctx, tool, onRun }: { b: RibbonButton; ctx: Context | null; tool: string | null; onRun?: () => void }): JSX.Element | null {
+  if (b.menu) return <RibbonMenuButton b={b} ctx={ctx} onRun={onRun} />;
   const cmd = getCommand(b.command);
   const Icon = b.icon ?? cmd?.icon;
   const label = buttonLabel(b);

@@ -6,7 +6,7 @@
  * exportImage.ts), with an SVG-recording context for vector output.
  */
 import { cleanMultiple } from "../util/units";
-import { Scale, asciiMinus, formatEngLabel, formatLinearTicks, linearMinors, linearTicks, logTicks, type Ticks } from "./axes";
+import { Scale, asciiMinus, formatEngLabel, formatLinearTicks, formatScaledTicks, isPlainUnit, linearMinors, linearTicks, logTicks, siPrefixFor, type Ticks } from "./axes";
 import { interpAt, runLabel, type SeriesCache } from "./data";
 import { decimate } from "./decimate";
 import type { PaneModel, PlotLine } from "./plotmodel";
@@ -179,10 +179,49 @@ const LT_PHASE_DASH = [2, 2];
  * phase curve. `multi`: a stepped pane with more than one trace, where
  * traces are told apart by line style alone.
  */
-export function lineDash(i: number, phase: boolean, multi: boolean, theme?: string): number[] {
+export function lineDash(i: number, phase: boolean, multi: boolean, style?: string | PlotStyle): number[] {
   if (multi) return (phase ? PHASE_DASHES : TRACE_DASHES)[i % TRACE_DASHES.length];
+  const st = typeof style === "object" ? style : null;
+  const theme = st ? st.theme : style;
+  if (st?.traceDashes) {
+    // Figure styles: every trace has its own line style (greyscale-safe); phases dotted.
+    const k = Math.max(0, i);
+    return phase ? PHASE_DASHES[k % PHASE_DASHES.length] : st.traceDashes[k % st.traceDashes.length];
+  }
   if (!phase) return [];
-  return theme === "ltspice" ? LT_PHASE_DASH : DASH;
+  return theme === "ltspice" || theme === "app" ? LT_PHASE_DASH : DASH;
+}
+
+/** Legend text of one curve of a complex trace: "|V(out)| (dB)", "∠V(out) (°)", "Re V(out)". */
+export function curveLabel(name: string, q: PlotLine["quantity"], unit: string): string {
+  const u = unit ? ` (${unit})` : "";
+  switch (q) {
+    case "db":
+    case "mag":
+      return `|${name}|${u}`;
+    case "phase":
+    case "phaseU":
+      return `∠${name}${u}`;
+    case "gd":
+      return `τg ${name}${u}`;
+    case "re":
+      return `Re ${name}`;
+    case "im":
+      return `Im ${name}`;
+    default:
+      return name;
+  }
+}
+
+/**
+ * Figure legend entries of a trace drawn as two curves (magnitude and
+ * phase, or real and imaginary): one per curve with its own line style,
+ * so the reader can tell which curve is which. Null for a single curve.
+ */
+export function legendParts(m: PaneModel, traceId: string, name: string): { label: string; phase: boolean }[] | null {
+  const lines = m.lines.filter((l) => l.trace.id === traceId);
+  if (lines.length < 2) return null;
+  return lines.map((l) => ({ label: curveLabel(name, l.quantity, l.unit), phase: l.dashed }));
 }
 
 /** Dash pattern of the `i`-th trace of a stepped pane (solid when not stepped). */
@@ -215,7 +254,23 @@ export function yTicks(min: number, max: number, g: Geom, log = false, tick: num
   return linearTicks(min, max, n);
 }
 
+/**
+ * SI prefix of an axis whose unit goes in the title (publication): the
+ * tick labels are divided by `scale` and the title reads "Time (ms)".
+ */
+export function axisPrefix(t: Ticks, unit: string, log: boolean): { scale: number; prefix: string } {
+  if (log || isPlainUnit(unit)) return { scale: 1, prefix: "" };
+  const maxAbs = t.major.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  return siPrefixFor(Math.max(maxAbs, t.step));
+}
+
 export function tickLabels(t: Ticks, unit: string, log: boolean, style?: PlotStyle): string[] {
+  if (style?.unitInTitle) {
+    // Log axes keep SI prefixes on the numbers (10, 100, 1k, 10k); the title has the bare unit.
+    if (log || t.step === 0) return t.major.map((v) => (isPlainUnit(unit) ? formatEngLabel(v, unit, 3).slice(0, unit ? -unit.length : undefined) : formatEngLabel(v, "x", 3).slice(0, -1)));
+    const { scale } = axisPrefix(t, unit, log);
+    return formatScaledTicks(t.major, t.step, scale);
+  }
   const lt = !!style?.ltspiceTicks;
   if (log || t.step === 0) return t.major.map((v) => (lt ? asciiMinus(formatEngLabel(v, unit, 3)) : formatEngLabel(v, unit, 3)));
   return formatLinearTicks(t.major, t.step, unit, { ltspice: lt });
@@ -392,10 +447,11 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
       ctx.fillText(fitText(ctx, text, g.b - g.t - 4), 0, 0);
       ctx.restore();
     };
-    if (ax0) vtitle(axisTitle(ax0.label, ax0.unit), centred ? 9 : 8);
-    if (ax1) vtitle(axisTitle(ax1.label, ax1.unit), g.w - (centred ? 9 : 8));
+    const unitOf = (t: Ticks | null, unit: string, log: boolean) => (S.unitInTitle && t ? axisPrefix(t, unit, log).prefix + unit : unit);
+    if (ax0) vtitle(axisTitle(ax0.label, unitOf(yt0, ax0.unit, ax0.log)), centred ? 9 : 8);
+    if (ax1) vtitle(axisTitle(ax1.label, unitOf(yt1, ax1.unit, ax1.log)), g.w - (centred ? 9 : 8));
     if (o.xLabels && m.xLabel) {
-      const full = axisTitle(m.xLabel, m.xUnit);
+      const full = axisTitle(m.xLabel, unitOf(xt, m.xUnit, m.xLog));
       if (centred) {
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
@@ -430,7 +486,7 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
     const focus = hover ?? (o.cursorRun && o.cursorRun.traceId === line.trace.id && m.runs.length > 1 ? o.cursorRun : null);
     // The focused run last (on top).
     const order = focus ? [...m.runs.filter((r) => r !== focus.run), focus.run].filter((r) => m.runs.includes(r)) : m.runs;
-    const dash = lineDash(traceIds.indexOf(line.trace.id), !!line.dashed, stepped && traceIds.length > 1, S.theme);
+    const dash = lineDash(traceIds.indexOf(line.trace.id), !!line.dashed, stepped && traceIds.length > 1, S);
     for (const run of order) {
       let color = stepColor(C, line, run, m.stepCount);
       let width = (line.trace.id === o.activeTrace && !stepped ? traceW * 1.28 : traceW) * dpr;
@@ -602,73 +658,93 @@ function drawCursor(ctx: CanvasRenderingContext2D, g: Geom, sc: Scales, c: Curso
   const color = C.cursor[c.index];
   const bg = C.bg;
   const S = C.style;
-  const lt = S.theme === "ltspice";
+  const label = String(c.index + 1);
   const xpx = (p: { x?: number }) => (p.x !== undefined ? sc.x.toPx(p.x) : c.x !== null ? sc.x.toPx(c.x) : NaN);
-  ctx.lineWidth = width;
+  const crisp = (v: number) => (Math.round(v * g.dpr) + 0.5) / g.dpr;
+  // Figure cursors are hairlines; screen cursors use the preference width.
+  ctx.lineWidth = S.cursorMarker === "ring" ? Math.min(width, 0.75) : width;
+  ctx.strokeStyle = color;
+  ctx.setLineDash(S.cursorDash);
   let tagX = c.x !== null ? sc.x.toPx(c.x) : NaN;
+  ctx.beginPath();
   if (c.x !== null) {
     const px = sc.x.toPx(c.x);
-    if (px < g.l - 0.5 || px > g.r + 0.5) return;
-    const cx = (Math.round(px * g.dpr) + 0.5) / g.dpr;
-    ctx.strokeStyle = color;
-    ctx.setLineDash(S.cursorDash);
-    ctx.beginPath();
-    ctx.moveTo(cx, g.t);
-    ctx.lineTo(cx, g.b);
-    ctx.stroke();
+    if (px < g.l - 0.5 || px > g.r + 0.5) {
+      ctx.setLineDash([]);
+      return;
+    }
+    ctx.moveTo(crisp(px), g.t);
+    ctx.lineTo(crisp(px), g.b);
   }
-  // Horizontal crosshair at each y (and a vertical one per point for parametric plots).
-  ctx.strokeStyle = color;
-  ctx.setLineDash(lt ? S.cursorDash : [2, 4]);
-  ctx.globalAlpha = lt ? 1 : 0.7;
-  ctx.beginPath();
+  // Crosshair: a horizontal line through each crossing (and a vertical one per point for parametric plots).
   for (const p of c.points) {
     const ys = sc.y[p.axis];
     if (!ys || !Number.isFinite(p.y)) continue;
     const py = ys.toPx(p.y);
     if (py < g.t || py > g.b) continue;
-    const yy = (Math.round(py * g.dpr) + 0.5) / g.dpr;
-    ctx.moveTo(g.l, yy);
-    ctx.lineTo(g.r, yy);
+    if (S.cursorHorizontal) {
+      ctx.moveTo(g.l, crisp(py));
+      ctx.lineTo(g.r, crisp(py));
+    }
     if (c.x === null) {
       const px = xpx(p);
       if (px >= g.l && px <= g.r) {
-        ctx.moveTo(px, g.t);
-        ctx.lineTo(px, g.b);
+        ctx.moveTo(crisp(px), g.t);
+        ctx.lineTo(crisp(px), g.b);
         tagX = px;
       }
     }
   }
   ctx.stroke();
-  ctx.globalAlpha = 1;
   ctx.setLineDash([]);
-  // Markers.
+  // Markers at the crossings.
   for (const p of c.points) {
     const ys = sc.y[p.axis];
     if (!ys || !Number.isFinite(p.y)) continue;
     const py = ys.toPx(p.y);
     const px = xpx(p);
     if (py < g.t - 4 || py > g.b + 4 || !Number.isFinite(px)) continue;
-    if (lt) {
+    if (S.cursorMarker === "number") {
       // LTspice look: a plain crosshair; the cursor number sits beside the crossing.
       ctx.font = plotFont(S, 11, 700);
       ctx.fillStyle = color;
       ctx.textAlign = "left";
       ctx.textBaseline = "bottom";
-      ctx.fillText(String(c.index + 1), px + 4, py - 2);
+      ctx.fillText(label, px + 4, py - 2);
       continue;
     }
+    if (S.cursorMarker === "tag") {
+      // A filled, numbered tag up and to the right of the crossing (kept inside the plot).
+      ctx.font = `700 11px ${font}`;
+      const w = 15;
+      const h = 15;
+      const tx = px + 5 + w > g.r ? px - 5 - w : px + 5;
+      const ty = Math.min(Math.max(py - 5 - h, g.t + 1), g.b - h - 1);
+      ctx.fillStyle = color;
+      roundRect(ctx, tx, ty, w, h, 3);
+      ctx.fill();
+      ctx.fillStyle = bg;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, tx + w / 2, ty + h / 2 + 0.5);
+      continue;
+    }
+    // Figure: a small hollow ring with the cursor number beside it.
     ctx.beginPath();
-    ctx.arc(px, py, 4, 0, Math.PI * 2);
+    ctx.arc(px, py, 3.5, 0, Math.PI * 2);
     ctx.fillStyle = bg;
     ctx.fill();
-    ctx.lineWidth = 1.75;
+    ctx.lineWidth = 1;
     ctx.strokeStyle = color;
     ctx.stroke();
+    ctx.font = plotFont(S, 10);
+    ctx.fillStyle = mixColor(color, "#000000", 0.35);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(label, px + 5, py - 3);
   }
   if (!Number.isFinite(tagX) || !S.cursorTags) return;
   // Numbered tag at the top.
-  const label = String(c.index + 1);
   ctx.font = `600 10px ${font}`;
   const w = 14;
   const h = 14;

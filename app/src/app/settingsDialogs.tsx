@@ -1,17 +1,21 @@
 /**
  * The Settings dialog: a searchable list of panes from the settings-pane
- * registry (settings/panes.ts), each with a Reset button. Platform registers
- * General, Simulator, Search Paths, Operation and Keyboard here; other areas
- * register theirs from their own files.
+ * registry (settings/panes.ts), each with a Reset button; settings file
+ * Export/Import and Reset all are in the footer's "…" menu. Platform registers
+ * General, Simulator, Search Paths and Keyboard here; other areas register
+ * theirs from their own files.
  */
-import { Download, FolderOpen, Keyboard, Plus, RotateCcw, Search, SlidersHorizontal, Trash2, Upload, Wrench, X, Zap, Folders, Palette, PenLine } from "lucide-react";
+import { ArrowUp, Download, FolderOpen, Keyboard, MoreHorizontal, Plus, RotateCcw, Search, SlidersHorizontal, Trash2, Upload, Wrench, X, Zap, Folders, Palette, PenLine } from "lucide-react";
 import { ColorsPane, DraftingPane } from "../schematic/colorsPane";
+import { SchematicDraftingPane } from "../schematic/draftingPane";
+import { resetDraftingPrefs } from "../schematic/prefs";
 import { DEFAULT_RENDER_SETTINGS, updateRenderSettings } from "../schematic/renderSettings";
 import { useEffect, useState } from "react";
 import { bridge } from "../bridge";
-import { formatKey, resetBindings } from "../commands/keymap";
+import { resetBindings } from "../commands/keymap";
 import { panesChanged, registerSettingsPane, searchPanes, settingsPanes, getSettingsPane } from "../settings/panes";
-import { exportSettings, importSettings, settingsFilePath } from "../settings/persist";
+import { exportSettings, importSettings } from "../settings/persist";
+import { openContextMenu } from "../ui/contextMenu";
 import {
   DEFAULT_SETTINGS,
   expandPath,
@@ -24,13 +28,55 @@ import {
 import { confirmDialog, Dialog, openModal } from "../ui/modal";
 import { notify } from "../ui/toast";
 import { useEmitter, useStore } from "../util/store";
+import { PrefGroup, PrefRow, PrefSelect, PrefSwitch } from "../settings/prefs";
+import { resetSimSettings } from "./simSettings";
 import { SimulationPane } from "./simulationPane";
 import { FIXED_INPUTS, KeyboardPane } from "./keyboardPane";
 
-/** A pane id (`general`, `simulator`, `paths`, `operation`, `keyboard`, or one registered elsewhere). */
+/** A pane id (`general`, `simulator`, `paths`, `keyboard`, or one registered elsewhere). */
 export type SettingsTab = string;
 
-const ALIASES: Record<string, string> = { library: "paths" };
+const ALIASES: Record<string, string> = { library: "paths", operation: "simulator" };
+
+/** The footer "…" menu: the settings file and Reset all. */
+function settingsFileMenu(e: React.MouseEvent<HTMLElement>) {
+  const r = e.currentTarget.getBoundingClientRect();
+  openContextMenu(
+    { x: r.left, y: r.top - 4 - 3 * 28 },
+    [
+      {
+        label: "Export Settings…",
+        icon: Download,
+        run: async () => {
+          const p = await exportSettings().catch((err) => (notify(String(err), "error"), null));
+          if (p) notify("Settings exported", "success", 1600);
+        },
+      },
+      {
+        label: "Import Settings…",
+        icon: Upload,
+        run: async () => {
+          const p = await importSettings().catch((err) => (notify(`Import failed: ${err instanceof Error ? err.message : String(err)}`, "error"), null));
+          if (p) notify("Settings imported", "success", 1600);
+        },
+      },
+      { separator: true },
+      {
+        label: "Reset All Settings…",
+        icon: RotateCcw,
+        run: async () => {
+          const ok = await confirmDialog("Reset all settings", "Reset every setting, including keyboard shortcuts and paths?", [
+            { key: "cancel", label: "Cancel" },
+            { key: "reset", label: "Reset everything", danger: true },
+          ], "cancel");
+          const s = settings.get();
+          if (ok === "reset") settings.set({ ...structuredClone(DEFAULT_SETTINGS), recentFiles: s.recentFiles, pinnedRecent: s.pinnedRecent });
+        },
+      },
+    ],
+    { label: "Settings file" },
+  );
+}
 
 export function openSettings(tab: SettingsTab = "general"): Promise<void> {
   const id = ALIASES[tab] ?? tab;
@@ -55,6 +101,9 @@ function SettingsDialog({ initial, onClose }: { initial: string; onClose: () => 
         <>
           <button className="ts-btn" disabled={!pane?.reset} onClick={() => pane?.reset?.()} title="Put this page's settings back to their defaults">
             <RotateCcw size={14} /> Reset {pane?.title ?? ""}
+          </button>
+          <button className="ts-icon-btn" aria-label="More settings actions" title="Export, import, reset all" onClick={settingsFileMenu}>
+            <MoreHorizontal size={16} />
           </button>
           <span className="grow" />
           <button className="ts-btn primary" onClick={onClose}>
@@ -97,163 +146,161 @@ function SettingsDialog({ initial, onClose }: { initial: string; onClose: () => 
 
 // ---------------------------------------------------------------- General
 
+const clampInt = (v: string, lo: number, hi: number, def: number) => Math.max(lo, Math.min(hi, Math.round(Number(v)) || def));
+
 function GeneralPane() {
   const s = useStore(settings);
-  const themes: { id: ThemePref; label: string }[] = [
-    { id: "light", label: "Light" },
-    { id: "dark", label: "Dark" },
-    { id: "system", label: "Follow the system" },
-  ];
+  const classic = s.uiMode === "classic";
   return (
-    <>
-      <h3>Appearance</h3>
-      <div className="ts-segmented" role="radiogroup" aria-label="Theme">
-        {themes.map((t) => (
-          <button key={t.id} role="radio" aria-checked={s.theme === t.id} className={s.theme === t.id ? "active" : ""} onClick={() => updateSettings({ theme: t.id })}>
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <h3>Symbol style</h3>
-      <p className="ts-hint">Which resistor drawing TurboSpice&apos;s own library uses. Other symbols are the same in both styles.</p>
-      <div className="ts-segmented" role="radiogroup" aria-label="Symbol style">
-        <button role="radio" aria-checked={s.symbolStyle === "ansi"} className={s.symbolStyle === "ansi" ? "active" : ""} onClick={() => setSymbolStyle("ansi")} data-style="ansi">
-          <ZigzagGlyph /> American (ANSI)
-        </button>
-        <button role="radio" aria-checked={s.symbolStyle === "iec"} className={s.symbolStyle === "iec" ? "active" : ""} onClick={() => setSymbolStyle("iec")} data-style="iec">
-          <BoxGlyph /> European (IEC)
-        </button>
-      </div>
-      <h3>Layout</h3>
-      <label className="ts-check">
-        <input type="checkbox" checked={s.uiMode === "ribbon"} onChange={(e) => updateSettings({ uiMode: e.target.checked ? "ribbon" : "classic" })} />
-        Ribbon (otherwise a compact menu bar and toolbar)
-      </label>
-      <label className="ts-check">
-        <input type="checkbox" checked={s.showToolbar} onChange={(e) => updateSettings({ showToolbar: e.target.checked })} />
-        Show toolbar (classic layout)
-      </label>
-      <label className="ts-check">
-        <input type="checkbox" checked={s.showStatusBar} onChange={(e) => updateSettings({ showStatusBar: e.target.checked })} />
-        Show status bar
-      </label>
-      <label className="ts-check">
-        <input type="checkbox" checked={s.showTabs} onChange={(e) => updateSettings({ showTabs: e.target.checked })} />
-        Show document tabs
-      </label>
-      <h3>Schematic</h3>
-      <label className="ts-check">
-        <input type="checkbox" checked={s.liveDiagnostics} onChange={(e) => updateSettings({ liveDiagnostics: e.target.checked })} />
-        Check the schematic while editing (unconnected pins, missing models, directive typos…)
-      </label>
-      <label className="ts-check">
-        <input type="checkbox" checked={s.saveBeforeRun} onChange={(e) => updateSettings({ saveBeforeRun: e.target.checked })} />
-        Save all open files before simulating (off: edited sheets and symbols are simulated without saving)
-      </label>
-      <h3>Netlist editor</h3>
-      <div className="ts-row" style={{ gap: 16, flexWrap: "wrap" }}>
-        <label className="ts-field" style={{ width: 120 }}>
-          <span>Font size</span>
-          <input className="ts-input" type="number" min={8} max={32} value={s.netlistFontSize} onChange={(e) => updateSettings({ netlistFontSize: Math.max(8, Math.min(32, Number(e.target.value) || 13)) })} />
-        </label>
-        <label className="ts-field" style={{ width: 120 }}>
-          <span>Tab width</span>
-          <input className="ts-input" type="number" min={1} max={16} value={s.netlistTabWidth} onChange={(e) => updateSettings({ netlistTabWidth: Math.max(1, Math.min(16, Number(e.target.value) || 8)) })} />
-        </label>
-      </div>
-      <label className="ts-check">
-        <input type="checkbox" checked={s.netlistWrap} onChange={(e) => updateSettings({ netlistWrap: e.target.checked })} />
-        Wrap long lines
-      </label>
-    </>
+    <div className="pf">
+      <PrefGroup title="Appearance">
+        <PrefRow label="Theme">
+          <PrefSelect<ThemePref>
+            label="Theme"
+            value={s.theme}
+            onChange={(theme) => updateSettings({ theme })}
+            options={[
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+              { value: "system", label: "System" },
+            ]}
+          />
+        </PrefRow>
+        <PrefRow label="Resistor symbol" tip="TurboSpice's own library; other symbols are the same in both styles">
+          <PrefSelect<"ansi" | "iec">
+            label="Symbol style"
+            value={s.symbolStyle}
+            onChange={(v) => setSymbolStyle(v)}
+            options={[
+              { value: "ansi", label: "American (ANSI)", tip: "Zigzag resistor" },
+              { value: "iec", label: "European (IEC)", tip: "Box resistor" },
+            ]}
+          />
+        </PrefRow>
+      </PrefGroup>
+      <PrefGroup title="Window">
+        <PrefRow label="Commands">
+          <PrefSelect<"ribbon" | "classic">
+            label="Layout"
+            value={s.uiMode}
+            onChange={(uiMode) => updateSettings({ uiMode })}
+            options={[
+              { value: "ribbon", label: "Ribbon" },
+              { value: "classic", label: "Menu bar and toolbar" },
+            ]}
+          />
+        </PrefRow>
+        {classic ? (
+          <PrefSwitch label="Toolbar" checked={s.showToolbar} onChange={(showToolbar) => updateSettings({ showToolbar })} />
+        ) : (
+          <PrefRow label="Ribbon icons">
+            <PrefSelect<"large" | "small">
+              label="Icon size"
+              value={s.iconSize}
+              onChange={(iconSize) => updateSettings({ iconSize })}
+              options={[
+                { value: "large", label: "Large" },
+                { value: "small", label: "Small" },
+              ]}
+            />
+          </PrefRow>
+        )}
+        <PrefSwitch label="Document tabs" checked={s.showTabs} onChange={(showTabs) => updateSettings({ showTabs })} />
+        <PrefSwitch label="Status bar" checked={s.showStatusBar} onChange={(showStatusBar) => updateSettings({ showStatusBar })} />
+      </PrefGroup>
+      <PrefGroup title="Schematic">
+        <PrefSwitch
+          label="Check while editing"
+          tip="Unconnected pins, missing models, directive typos"
+          checked={s.liveDiagnostics}
+          onChange={(liveDiagnostics) => updateSettings({ liveDiagnostics })}
+        />
+      </PrefGroup>
+      <PrefGroup title="Netlist editor">
+        <PrefRow label="Font size">
+          <input className="ts-input num" type="number" min={8} max={32} aria-label="Font size" value={s.netlistFontSize} onChange={(e) => updateSettings({ netlistFontSize: clampInt(e.target.value, 8, 32, 13) })} />
+        </PrefRow>
+        <PrefRow label="Tab width">
+          <input className="ts-input num" type="number" min={1} max={16} aria-label="Tab width" value={s.netlistTabWidth} onChange={(e) => updateSettings({ netlistTabWidth: clampInt(e.target.value, 1, 16, 8) })} />
+        </PrefRow>
+        <PrefSwitch label="Wrap long lines" checked={s.netlistWrap} onChange={(netlistWrap) => updateSettings({ netlistWrap })} />
+      </PrefGroup>
+    </div>
   );
 }
 
-const ZigzagGlyph = () => (
-  <svg width="28" height="12" viewBox="0 0 28 12" aria-hidden="true">
-    <path d="M0 6h5l2-5 3 10 3-10 3 10 3-10 2 5h7" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-  </svg>
-);
-const BoxGlyph = () => (
-  <svg width="28" height="12" viewBox="0 0 28 12" aria-hidden="true">
-    <path d="M0 6h6M22 6h6" stroke="currentColor" strokeWidth="1.4" />
-    <rect x="6" y="2" width="16" height="8" fill="none" stroke="currentColor" strokeWidth="1.4" />
-  </svg>
-);
-
 // ---------------------------------------------------------------- Simulator
 
-function SimulatorPane() {
+function ExternalSimulator() {
   const s = useStore(settings);
+  const sim = s.simulator;
   const [dev, setDev] = useState<string | null>(null);
-  const [advanced, setAdvanced] = useState(false);
   useEffect(() => {
     bridge
       .defaultPaths()
       .then((d) => setDev(d.dev_simulator))
       .catch(() => setDev(null));
   }, []);
+  const set = (patch: Partial<typeof sim>) => updateSettings({ simulator: { ...sim, ...patch } });
+  const on = !!sim.useExternal;
   return (
-    <>
-      <SimulationPane />
-
-      {!advanced ? (
-        <button className="ts-btn" onClick={() => setAdvanced(true)}>
-          Advanced: compare with LTspice…
-        </button>
-      ) : (
+    <PrefGroup title="Engine">
+      <PrefRow label="External simulator" tip="Run another simulator (e.g. LTspice) instead of the built-in engine, to compare results">
+        <PrefSelect<"off" | "on">
+          label="External simulator"
+          value={on ? "on" : "off"}
+          onChange={(v) => set({ useExternal: v === "on" })}
+          options={[
+            { value: "off", label: "Off" },
+            { value: "on", label: "On" },
+          ]}
+        />
+      </PrefRow>
+      {on && (
         <>
-          <h3>External simulator (A/B comparison)</h3>
-          <label className="ts-check">
-            <input type="checkbox" checked={!!s.simulator.useExternal} onChange={(e) => updateSettings({ simulator: { ...s.simulator, useExternal: e.target.checked } })} />
-            Use LTspice (or another external command) as the simulator
-          </label>
-          <p className="ts-hint">
-            Run then saves the document and calls this command with the file path as its last argument. It must write{" "}
-            <code>&lt;name&gt;.raw</code> (and optionally <code>.log</code>) next to the input.
-          </p>
-          <label className="ts-field">
-            <span>Command</span>
-            <div className="ts-row">
-              <input
-                className="ts-input mono"
-                value={s.simulator.command}
-                placeholder="/path/to/simulator"
-                onChange={(e) => updateSettings({ simulator: { ...s.simulator, command: e.target.value } })}
-              />
-              <button
-                className="ts-btn"
-                onClick={async () => {
-                  const p = await bridge.openDialog({ title: "Choose simulator executable" });
-                  if (p?.[0]) updateSettings({ simulator: { ...s.simulator, command: p[0] } });
-                }}
-              >
-                Browse…
+          <PrefRow label="Command" tip="Called with the file path last; must write <name>.raw next to it" wide>
+            <input className="ts-input mono path" value={sim.command} aria-label="Simulator command" onChange={(e) => set({ command: e.target.value })} />
+            {dev && !sim.command && (
+              <button className="ts-btn" title={dev} onClick={() => set({ command: dev, args: [] })}>
+                Use local LTspice
               </button>
-            </div>
-          </label>
-          <label className="ts-field">
-            <span>Extra arguments (before the file path)</span>
+            )}
+            <button
+              className="ts-btn"
+              onClick={async () => {
+                const p = await bridge.openDialog({ title: "Choose simulator executable" });
+                if (p?.[0]) set({ command: p[0] });
+              }}
+            >
+              Browse…
+            </button>
+          </PrefRow>
+          <PrefRow label="Arguments" tip="Placed before the file path">
             <input
               className="ts-input mono"
-              value={s.simulator.args.join(" ")}
-              placeholder="e.g. -ascii"
-              onChange={(e) => updateSettings({ simulator: { ...s.simulator, args: e.target.value.split(/\s+/).filter(Boolean) } })}
+              style={{ width: 220 }}
+              value={sim.args.join(" ")}
+              aria-label="Simulator arguments"
+              onChange={(e) => set({ args: e.target.value.split(/\s+/).filter(Boolean) })}
             />
-          </label>
-          {dev && dev !== s.simulator.command && (
-            <div className="ts-callout">
-              <span>
-                Local LTspice oracle found: <code>{dev}</code>
-              </span>
-              <button className="ts-btn primary" onClick={() => updateSettings({ simulator: { ...s.simulator, command: dev, args: [] } })}>
-                Use it
-              </button>
-            </div>
-          )}
+          </PrefRow>
         </>
       )}
-    </>
+    </PrefGroup>
+  );
+}
+
+function SimulatorPane() {
+  const s = useStore(settings);
+  return (
+    <div className="pf">
+      <SimulationPane />
+      <PrefGroup title="Running">
+        <PrefSwitch label="Save all files before a run" checked={s.saveBeforeRun} onChange={(saveBeforeRun) => updateSettings({ saveBeforeRun })} />
+        <PrefSwitch label="Delete .raw files when a schematic closes" checked={s.deleteRawOnClose} onChange={(deleteRawOnClose) => updateSettings({ deleteRawOnClose })} />
+      </PrefGroup>
+      <ExternalSimulator />
+    </div>
   );
 }
 
@@ -264,64 +311,54 @@ async function browseFolder(title: string): Promise<string | null> {
   return p?.[0] ?? null;
 }
 
+/** A group box listing folders, one row each; the heading's + browses for another. */
 function PathList({
-  label,
+  title,
+  tip,
   paths,
   disabled,
   onChange,
   onToggle,
-  placeholder,
 }: {
-  label: string;
+  title: string;
+  tip?: string;
   paths: string[];
   disabled?: string[];
   onChange: (paths: string[]) => void;
   onToggle?: (path: string, enabled: boolean) => void;
-  placeholder: string;
 }) {
-  const [draft, setDraft] = useState("");
-  const add = (p: string) => {
-    const v = p.trim();
+  const add = async () => {
+    const v = (await browseFolder(`Add a folder to ${title}`))?.trim();
     if (v) onChange([...paths.filter((x) => x !== v), v]);
-    setDraft("");
   };
   return (
-    <>
-      <div className="ts-pathlist" aria-label={label}>
-        {paths.length === 0 && <div className="ts-empty">No folders.</div>}
-        {paths.map((p, i) => {
-          const off = disabled?.includes(p);
-          const expanded = expandPath(p);
-          return (
-            <div key={p} className={`ts-pathrow${off ? " off" : ""}`}>
-              {onToggle && <input type="checkbox" checked={!off} onChange={(e) => onToggle(p, e.target.checked)} aria-label={`Search ${p}`} title="Search this folder" />}
-              <code title={expanded !== p ? expanded : undefined}>{p}</code>
-              <button className="ts-icon-btn" title="Move up" disabled={i === 0} onClick={() => onChange([...paths.slice(0, i - 1), p, paths[i - 1], ...paths.slice(i + 1)])}>
-                ↑
-              </button>
-              <button className="ts-icon-btn" title="Remove" onClick={() => onChange(paths.filter((_, j) => j !== i))}>
-                <Trash2 size={14} />
-              </button>
-            </div>
-          );
-        })}
-      </div>
-      <div className="ts-row">
-        <input className="ts-input mono" placeholder={placeholder} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add(draft)} />
-        <button className="ts-btn" disabled={!draft.trim()} onClick={() => add(draft)}>
-          <Plus size={14} /> Add
+    <PrefGroup
+      title={title}
+      tip={tip}
+      action={
+        <button className="ts-icon-btn" title="Add a folder" aria-label={`Add to ${title}`} onClick={() => void add()}>
+          <Plus size={14} />
         </button>
-        <button
-          className="ts-btn"
-          onClick={async () => {
-            const p = await browseFolder(`Add a folder to ${label}`);
-            if (p) add(p);
-          }}
-        >
-          <FolderOpen size={14} /> Browse…
-        </button>
-      </div>
-    </>
+      }
+    >
+      {paths.length === 0 && <div className="pf-row pf-empty">None</div>}
+      {paths.map((p, i) => {
+        const off = disabled?.includes(p);
+        const expanded = expandPath(p);
+        return (
+          <div key={p} className={`pf-row pf-path${off ? " off" : ""}`}>
+            {onToggle && <input type="checkbox" checked={!off} onChange={(e) => onToggle(p, e.target.checked)} aria-label={`Search ${p}`} title="Search this folder" />}
+            <code title={expanded !== p ? expanded : p}>{p}</code>
+            <button className="ts-icon-btn" title="Move up" aria-label={`Move ${p} up`} disabled={i === 0} onClick={() => onChange([...paths.slice(0, i - 1), p, paths[i - 1], ...paths.slice(i + 1)])}>
+              <ArrowUp size={13} />
+            </button>
+            <button className="ts-icon-btn" title="Remove" aria-label={`Remove ${p}`} onClick={() => onChange(paths.filter((_, j) => j !== i))}>
+              <Trash2 size={13} />
+            </button>
+          </div>
+        );
+      })}
+    </PrefGroup>
   );
 }
 
@@ -335,164 +372,66 @@ function PathsPane() {
       .then((d) => setFound(d.lib_roots))
       .catch(() => setFound([]));
   }, []);
+  const pickLib = (p: string) => {
+    setLibDraft(p);
+    updateSettings({ ltspiceLib: p });
+  };
+  const others = found.filter((f) => f !== s.ltspiceLib);
   return (
-    <>
-      <p className="ts-hint">
-        Symbols and libraries are looked up in this order: the schematic&apos;s own folder, your files folder, the symbol folders below, TurboSpice&apos;s own
-        library, then the LTspice library. Paths may use <code>$HOME</code>, <code>$VAR</code> or <code>%VAR%</code>.
-      </p>
-      <h3>Your files</h3>
-      <div className="ts-row">
-        <input
-          className="ts-input mono"
-          placeholder="e.g. ~/Documents/TurboSpice"
-          value={s.userFilesDir}
-          aria-label="User files folder"
-          onChange={(e) => updateSettings({ userFilesDir: e.target.value })}
-        />
-        <button
-          className="ts-btn"
-          onClick={async () => {
-            const p = await browseFolder("Choose your files folder");
-            if (p) updateSettings({ userFilesDir: p });
-          }}
-        >
-          <FolderOpen size={14} /> Browse…
-        </button>
-      </div>
-      <h3>Symbol folders</h3>
+    <div className="pf">
+      <PrefGroup title="Folders" tip="Lookup order: the schematic's folder, your files, symbol folders, TurboSpice's library, the LTspice library. Paths may use $HOME, $VAR or %VAR%">
+        <PrefRow label="Your files" wide>
+          <input className="ts-input mono path" placeholder="Default" title={s.userFilesDir ? undefined : "~/Documents/TurboSpice"} value={s.userFilesDir} aria-label="User files folder" onChange={(e) => updateSettings({ userFilesDir: e.target.value })} />
+          <button
+            className="ts-btn"
+            onClick={async () => {
+              const p = await browseFolder("Choose your files folder");
+              if (p) updateSettings({ userFilesDir: p });
+            }}
+          >
+            <FolderOpen size={13} /> Browse…
+          </button>
+        </PrefRow>
+        <PrefRow label="LTspice library" tip="An installed LTspice lib folder (with sym and cmp)" wide>
+          <input
+            className="ts-input mono path"
+            placeholder="None"
+            value={libDraft}
+            aria-label="LTspice library folder"
+            onChange={(e) => setLibDraft(e.target.value)}
+            onBlur={() => updateSettings({ ltspiceLib: libDraft.trim() })}
+            onKeyDown={(e) => e.key === "Enter" && updateSettings({ ltspiceLib: libDraft.trim() })}
+          />
+          {others.length > 0 && (
+            <select className="ts-input" style={{ width: 90, minWidth: 0 }} aria-label="Detected LTspice libraries" value="" onChange={(e) => e.target.value && pickLib(e.target.value)}>
+              <option value="">Found…</option>
+              {others.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+          )}
+          <button
+            className="ts-btn"
+            onClick={async () => {
+              const p = await browseFolder("Choose the LTspice library folder");
+              if (p) pickLib(p);
+            }}
+          >
+            <FolderOpen size={13} /> Browse…
+          </button>
+        </PrefRow>
+      </PrefGroup>
       <PathList
-        label="Symbol folders"
+        title="Symbol folders"
         paths={s.symbolPaths}
         disabled={s.disabledSymbolPaths}
-        placeholder="/path/to/symbols"
         onChange={(symbolPaths) => updateSettings({ symbolPaths, disabledSymbolPaths: s.disabledSymbolPaths.filter((p) => symbolPaths.includes(p)) })}
         onToggle={(p, on) => updateSettings({ disabledSymbolPaths: on ? s.disabledSymbolPaths.filter((x) => x !== p) : [...s.disabledSymbolPaths, p], symbolPaths: [...s.symbolPaths] })}
       />
-      <h3>Library folders (.include / .lib)</h3>
-      <p className="ts-hint">Model files named in <code>.include</code> and <code>.lib</code> without a full path are also looked for here.</p>
-      <PathList label="Library folders" paths={s.libraryPaths} placeholder="/path/to/models" onChange={(libraryPaths) => updateSettings({ libraryPaths })} />
-      <h3>LTspice library</h3>
-      <p className="ts-hint">
-        An installed LTspice library folder (the one containing <code>sym</code> and <code>cmp</code>). Its symbols and component lists are used in place.
-      </p>
-      <div className="ts-row">
-        <input
-          className="ts-input mono"
-          placeholder="/path/to/LTspice/lib"
-          value={libDraft}
-          aria-label="LTspice library folder"
-          onChange={(e) => setLibDraft(e.target.value)}
-          onBlur={() => updateSettings({ ltspiceLib: libDraft.trim() })}
-          onKeyDown={(e) => e.key === "Enter" && updateSettings({ ltspiceLib: libDraft.trim() })}
-        />
-        <button
-          className="ts-btn"
-          onClick={async () => {
-            const p = await browseFolder("Choose the LTspice library folder");
-            if (p) {
-              setLibDraft(p);
-              updateSettings({ ltspiceLib: p });
-            }
-          }}
-        >
-          <FolderOpen size={14} /> Browse…
-        </button>
-        {s.ltspiceLib && (
-          <button
-            className="ts-icon-btn"
-            title="Don't use an LTspice library"
-            onClick={() => {
-              setLibDraft("");
-              updateSettings({ ltspiceLib: "" });
-            }}
-          >
-            <Trash2 size={14} />
-          </button>
-        )}
-      </div>
-      {found
-        .filter((f) => f !== s.ltspiceLib)
-        .map((f) => (
-          <div key={f} className="ts-pathrow">
-            <code>{f}</code>
-            <button
-              className="ts-btn"
-              onClick={() => {
-                setLibDraft(f);
-                updateSettings({ ltspiceLib: f });
-              }}
-            >
-              Use
-            </button>
-          </div>
-        ))}
-    </>
-  );
-}
-
-// ---------------------------------------------------------------- Operation
-
-function OperationPane() {
-  const s = useStore(settings);
-  const [file, setFile] = useState<string | null>(null);
-  useEffect(() => {
-    void settingsFilePath().then(setFile);
-  }, []);
-  return (
-    <>
-      <h3>Running</h3>
-      <label className="ts-check">
-        <input type="checkbox" checked={s.saveBeforeRun} onChange={(e) => updateSettings({ saveBeforeRun: e.target.checked })} />
-        Save all modified documents before a run
-      </label>
-      <label className="ts-check">
-        <input type="checkbox" checked={s.deleteRawOnClose} onChange={(e) => updateSettings({ deleteRawOnClose: e.target.checked })} />
-        Delete a schematic's .raw waveform files when it closes
-      </label>
-      <h3>Ribbon</h3>
-      <div className="ts-segmented" role="radiogroup" aria-label="Icon size">
-        {(["large", "small"] as const).map((v) => (
-          <button key={v} role="radio" aria-checked={s.iconSize === v} className={s.iconSize === v ? "active" : ""} onClick={() => updateSettings({ iconSize: v })}>
-            {v === "large" ? "Large icons" : "Small icons"}
-          </button>
-        ))}
-      </div>
-      <h3>Settings file</h3>
-      <p className="ts-hint">{file ? <>Stored in <code>{file}</code>.</> : "In the browser, settings are kept in this browser's storage."}</p>
-      <div className="ts-row">
-        <button
-          className="ts-btn"
-          onClick={async () => {
-            const p = await exportSettings().catch((e) => (notify(String(e), "error"), null));
-            if (p) notify("Settings exported", "success", 1600);
-          }}
-        >
-          <Download size={14} /> Export…
-        </button>
-        <button
-          className="ts-btn"
-          onClick={async () => {
-            const p = await importSettings().catch((e) => (notify(`Import failed: ${e instanceof Error ? e.message : String(e)}`, "error"), null));
-            if (p) notify("Settings imported", "success", 1600);
-          }}
-        >
-          <Upload size={14} /> Import…
-        </button>
-        <button
-          className="ts-btn danger"
-          onClick={async () => {
-            const ok = await confirmDialog("Reset all settings", "Put every setting, including keyboard shortcuts and paths, back to its default?", [
-              { key: "cancel", label: "Cancel" },
-              { key: "reset", label: "Reset everything", danger: true },
-            ], "cancel");
-            if (ok === "reset") settings.set({ ...structuredClone(DEFAULT_SETTINGS), recentFiles: s.recentFiles, pinnedRecent: s.pinnedRecent });
-          }}
-        >
-          <RotateCcw size={14} /> Reset all…
-        </button>
-      </div>
-    </>
+      <PathList title="Library folders" tip=".include and .lib files without a full path" paths={s.libraryPaths} onChange={(libraryPaths) => updateSettings({ libraryPaths })} />
+    </div>
   );
 }
 
@@ -509,11 +448,11 @@ registerSettingsPane({
   title: "General",
   icon: Wrench,
   order: 10,
-  keywords: "theme dark light appearance symbol style american european ansi iec zigzag resistor ribbon toolbar status bar tabs diagnostics",
-  searchText: ["Theme", "Symbol style", "American (ANSI)", "European (IEC)", "Ribbon", "Toolbar", "Status bar", "Document tabs", "Check the schematic while editing"],
+  keywords: "theme dark light appearance symbol style american european ansi iec zigzag resistor ribbon toolbar status bar tabs diagnostics icon size netlist editor font tab wrap",
+  searchText: ["Theme", "Resistor symbol", "American (ANSI)", "European (IEC)", "Ribbon", "Ribbon icons", "Toolbar", "Status bar", "Document tabs", "Check while editing", "Font size", "Tab width", "Wrap long lines"],
   render: () => <GeneralPane />,
   reset: () => {
-    resetSettings(["theme", "uiMode", "showToolbar", "showStatusBar", "showTabs", "liveDiagnostics"]);
+    resetSettings(["theme", "uiMode", "showToolbar", "showStatusBar", "showTabs", "liveDiagnostics", "iconSize", "netlistFontSize", "netlistTabWidth", "netlistWrap"]);
     setSymbolStyle("ansi");
   },
 });
@@ -522,22 +461,31 @@ registerSettingsPane({
   title: "Simulator",
   icon: Zap,
   order: 20,
-  keywords: "engine external ltspice a/b compare command",
-  searchText: ["External simulator", "Command", "Extra arguments"],
+  keywords: "engine external ltspice a/b compare command integration method trapezoidal gear tolerances reltol abstol vntol chgtol trtol gmin threads save defaults currents compress ascii raw folder noopiter gminsteps srcsteps operation save before run delete raw close",
+  searchText: ["Integration method", "Tolerances", "Threads", "Direct Newton", "Gmin stepping", "Source stepping", "Device currents", "Subcircuit node voltages", "Subcircuit device currents", "Compress transient data", "ASCII .raw files", "Results folder", "Save all files before a run", "Delete .raw files", "External simulator", "Command", "Arguments"],
   render: () => <SimulatorPane />,
-  reset: () => resetSettings(["simulator"]),
+  reset: () => {
+    resetSimSettings();
+    resetSettings(["simulator", "saveBeforeRun", "deleteRawOnClose"]);
+  },
 });
 registerSettingsPane({
   id: "drafting",
   title: "Drafting",
   icon: PenLine,
   order: 30,
-  keywords: "font bold pen thickness page view hidden attribute text info badges schematic",
-  searchText: ["Font", "Pen thickness", "Page view", "Show hidden attribute text", "Info badges"],
-  render: () => <DraftingPane />,
+  keywords: "font text size bold pen thickness schematic drafting options ortho orthogonal wires stretch pin shorts auto scroll wheel zoom right-click drag cursor crosshair undo",
+  searchText: ["Orthogonal wires", "Orthogonal stretch", "Cut angled wires in Stretch", "Allow direct pin shorts", "Right-click on a part", "Drag on empty space", "Cursor", "Reverse wheel zoom", "Auto-scroll at the edge", "Undo levels", "Font", "Text size", "Bold text", "Pen thickness"],
+  render: () => (
+    <div className="pf">
+      <SchematicDraftingPane />
+      <DraftingPane />
+    </div>
+  ),
   reset: () => {
+    resetDraftingPrefs();
     const d = DEFAULT_RENDER_SETTINGS;
-    updateRenderSettings({ font: d.font, penThickness: d.penThickness, pageView: d.pageView, showHiddenText: d.showHiddenText, infoBadges: d.infoBadges });
+    updateRenderSettings({ font: d.font, penThickness: d.penThickness });
   },
 });
 registerSettingsPane({
@@ -561,22 +509,12 @@ registerSettingsPane({
   reset: () => resetSettings(["userFilesDir", "symbolPaths", "disabledSymbolPaths", "libraryPaths"]),
 });
 registerSettingsPane({
-  id: "operation",
-  title: "Operation",
-  icon: SlidersHorizontal,
-  order: 80,
-  keywords: "save before run icon size export import settings file reset",
-  searchText: ["Save all modified documents before a run", "Icon size", "Export", "Import", "Reset all"],
-  render: () => <OperationPane />,
-  reset: () => resetSettings(["saveBeforeRun", "deleteRawOnClose", "iconSize"]),
-});
-registerSettingsPane({
   id: "keyboard",
   title: "Keyboard",
   icon: Keyboard,
   order: 90,
   keywords: "shortcuts keys bindings profile classic preset hotkeys mouse kicad eeschema ltspice turbospice conflicts cheat sheet import export",
-  searchText: ["TurboSpice", "LTspice 26", "LTspice classic (XVII/IV)", "KiCad (eeschema)", "Record key", "Cheat sheet", "Mouse and fixed keys"],
+  searchText: ["Keyboard profile", "TurboSpice", "LTspice 26", "LTspice classic (XVII/IV)", "KiCad (eeschema)", "Record key", "Cheat sheet", "Mouse and fixed keys"],
   render: () => <KeyboardPane />,
   reset: () => resetBindings(),
 });
@@ -595,10 +533,7 @@ export function openAbout(): Promise<void> {
         </div>
         <div>
           <h2>TurboSpice</h2>
-          <p className="ts-dim">v0.1.0 · LTspice-compatible simulator and schematic editor</p>
-          <p>
-            Press <kbd>{formatKey("Ctrl+K")}</kbd> for the command palette and <kbd>F1</kbd> for help. Keyboard presets and paths live in Settings.
-          </p>
+          <p className="ts-dim">Version 0.1.0</p>
         </div>
       </div>
     </Dialog>

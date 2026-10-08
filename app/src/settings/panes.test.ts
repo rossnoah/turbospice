@@ -5,7 +5,7 @@ import { LTSPICE_SETTINGS_TABS } from "./panes";
 
 describe("settings panes", () => {
   it("registers platform's panes", () => {
-    expect(registeredPaneIds()).toEqual(expect.arrayContaining(["general", "simulator", "paths", "operation", "keyboard"]));
+    expect(registeredPaneIds()).toEqual(expect.arrayContaining(["general", "simulator", "paths", "keyboard"]));
   });
 
   it("maps every LTspice Settings tab to a pane or an exclusion", () => {

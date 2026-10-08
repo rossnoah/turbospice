@@ -1010,6 +1010,11 @@ code {
   font-size: 15px;
   color: var(--fg-0);
 }
+/* The palette itself is the focused surface: no focus box around its search field. */
+.ts-palette-input input:focus,
+.ts-palette-input input:focus-visible {
+  outline: none;
+}
 .ts-palette-list {
   max-height: 50vh;
   overflow: auto;
@@ -1116,4 +1121,15 @@ body:has(.ts-modal-backdrop) .ts-toasts {
   right: 50%;
   transform: translateX(50%);
   align-items: center;
+}
+
+/* Labelled way back from the classic layout to the ribbon. */
+.ts-back-to-ribbon {
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--accent, #2b6cd4);
+  border-color: color-mix(in srgb, var(--accent, #2b6cd4) 45%, transparent);
+}
+.ts-toolbar-min {
+  min-height: 30px;
 }

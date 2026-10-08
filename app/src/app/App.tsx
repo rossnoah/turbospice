@@ -23,7 +23,7 @@ import { MenuBar } from "./MenuBar";
 import { installNativeMenu } from "./nativeMenu";
 import { CommandPalette } from "./palette";
 import { StatusBar } from "./StatusBar";
-import { Toolbar } from "./Toolbar";
+import { BackToRibbon, Toolbar } from "./Toolbar";
 import { WorkspaceView } from "./WorkspaceView";
 import { DockLayout } from "./layout/DockLayout";
 import { registerBuiltinPanels } from "./panels/builtinPanels";
@@ -76,7 +76,6 @@ export function initApp(): void {
         const kept = s.symbolPaths.filter((p) => p.replace(/[\\/]+$/, "") !== sym);
         if (kept.length !== s.symbolPaths.length) patch.symbolPaths = kept;
       }
-      if (!s.simulator.command && d.dev_simulator) patch.simulator = { command: d.dev_simulator, args: [] };
       if (Object.keys(patch).length) updateSettings(patch);
     })
     .catch(() => undefined);
@@ -177,7 +176,14 @@ export function App() {
         <>
           {macOverlayTitlebar && <OverlayTitle />}
           {!isTauri && <MenuBar />}
-          {s.showToolbar && <Toolbar />}
+          {s.showToolbar ? (
+            <Toolbar />
+          ) : (
+            <div className="ts-toolbar ts-toolbar-min" role="toolbar">
+              <div className="ts-toolbar-fill" />
+              <BackToRibbon />
+            </div>
+          )}
         </>
       ) : (
         <Ribbon />

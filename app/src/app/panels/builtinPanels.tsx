@@ -11,6 +11,7 @@ import { PropertiesPanel } from "./PropertiesPanel";
 
 let done = false;
 
+
 export function registerBuiltinPanels(): void {
   if (done) return;
   done = true;

@@ -247,7 +247,7 @@ function IncludeBody({ initial, docPath, close }: { initial: string | null; docP
         </button>
       </div>
       <label className="ts-field">
-        <span>File</span>
+        <span title="A relative file is looked up next to this netlist, then on the library search paths">File</span>
         <div className="ts-row">
           <input className="ts-input mono" value={file} placeholder="models.lib" onChange={(e) => setFile(e.target.value)} />
           <button className="ts-btn" onClick={() => void browse()}>
@@ -261,7 +261,6 @@ function IncludeBody({ initial, docPath, close }: { initial: string | null; docP
           <input className="ts-input mono" value={section} placeholder="tt" onChange={(e) => setSection(e.target.value)} />
         </label>
       )}
-      <p className="ts-hint">A relative file is looked up next to this netlist, then on the library search paths.</p>
       <Preview text={line} />
     </Dialog>
   );
@@ -313,13 +312,12 @@ function StatementBody({ initial, close }: { initial: string | null; close: (v: 
     <Dialog title=".param / .ic / .options Statement" onClose={() => close(null)} onSubmit={ok} width={560} footer={<Footer ok={ok} cancel={() => close(null)} okEnabled={!!line} />}>
       <label className="ts-field">
         <span>Statement</span>
-        <select className="ts-input" value={dir} onChange={(e) => setDir(e.target.value)}>
+        <select className="ts-input" value={dir} title={spec.hint} onChange={(e) => setDir(e.target.value)}>
           {STATEMENTS.map((s) => (
             <option key={s.dir}>{s.dir}</option>
           ))}
         </select>
       </label>
-      <p className="ts-hint">{spec.hint}</p>
       <label className="ts-field">
         <span>Contents</span>
         <input className="ts-input mono" value={body} placeholder={spec.example} onChange={(e) => setBody(e.target.value)} />

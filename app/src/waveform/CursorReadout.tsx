@@ -1,68 +1,116 @@
 /**
- * Readout for the two attached cursors: x and y (or magnitude, phase and
- * group delay) at each cursor, plus differences, 1/Δx, slope and — for
- * complex data — the ratio of the two values (dB and Δphase). Floating
- * (draggable by its header, kept off the plot's centre) or docked at the
- * right edge; stepped datasets get a run switcher (run i/N) per cursor.
- * Values can be copied as text.
+ * Cursor readout: a compact grid like LTspice's cursor window. Rows are
+ * cursor 1, cursor 2 and their difference (Δ, plus Freq = 1/Δt and Slope
+ * for time data); columns follow the data: Time | Value for transients,
+ * Freq | Mag | Phase for AC (group delay optional, from the readout menu).
+ * Each cursor row shows its trace name in the trace colour once. Docked
+ * under the plot or floating; stepped datasets get a run switcher per
+ * cursor. Every plot style uses the same grid; the LTspice style only
+ * changes its colours and font.
  */
-import { ChevronLeft, ChevronRight, Copy, GripHorizontal, PanelRight, PanelRightClose, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, Ellipsis, GripHorizontal, PanelBottom, PanelBottomClose, Timer, X } from "lucide-react";
 import { useStore } from "../util/store";
 import { notify } from "../ui/toast";
-import { asciiMinus, formatEngLabel, formatEngLabel as fmtEng } from "./axes";
+import { formatEngLabel } from "./axes";
+import { openWaveMenu } from "./ContextMenu";
 import type { CursorReading, WaveformController } from "./controller";
 import { useFloating } from "./floating";
 import { plotColors, updateWavePrefs, wavePrefs } from "./prefs";
 
-export interface Diff {
+const DIGITS = 5;
+const GROUP_DELAY = "Group delay";
+
+export interface ReadoutRow {
+  kind: "cursor" | "delta" | "freq" | "slope";
+  /** 0 or 1 for cursor rows. */
+  index?: 0 | 1;
   label: string;
-  text: string;
+  cells: string[];
 }
 
-/** Difference rows between two cursor readings (pure; tested). */
-export function cursorDiffs(a: CursorReading, b: CursorReading): Diff[] {
-  const out: Diff[] = [];
-  const dx = b.x - a.x;
-  out.push({ label: "Δx", text: formatEngLabel(dx, a.xUnit, 5) });
-  if (a.xUnit === "s" && dx !== 0) out.push({ label: "1/Δx", text: formatEngLabel(1 / Math.abs(dx), "Hz", 5) });
-  if (a.xValue && b.xValue && a.xValue.unit === b.xValue.unit) out.push({ label: "Δ" + a.xValue.label, text: formatEngLabel(b.xValue.value - a.xValue.value, a.xValue.unit, 5) });
-  const n = Math.min(a.values.length, b.values.length);
-  for (let i = 0; i < n; i++) {
-    const va = a.values[i];
-    const vb = b.values[i];
-    if (va.unit !== vb.unit || va.label !== vb.label) continue;
-    const dy = vb.value - va.value;
-    const name = a.values.length > 1 ? `Δ${va.label}` : "Δy";
-    out.push({ label: name, text: formatEngLabel(dy, va.unit, 5) });
-    if (a.values.length === 1 && dx !== 0) {
-      const unit = va.unit && a.xUnit ? `${va.unit}/${a.xUnit}` : "";
-      out.push({ label: "Slope", text: formatEngLabel(dy / dx, unit, 5) });
-    }
-  }
-  if (a.complex && b.complex) {
-    // Ratio of the complex values at the two cursors: gain (dB) and phase difference.
-    const den = a.complex.re * a.complex.re + a.complex.im * a.complex.im;
-    if (den > 0) {
-      const re = (b.complex.re * a.complex.re + b.complex.im * a.complex.im) / den;
-      const im = (b.complex.im * a.complex.re - b.complex.re * a.complex.im) / den;
-      out.push({ label: "Ratio", text: `${formatEngLabel(20 * Math.log10(Math.hypot(re, im)), "dB", 5)} ∠ ${formatEngLabel((Math.atan2(im, re) * 180) / Math.PI, "°", 5)}` });
-    }
-  }
-  return out;
+export interface ReadoutGrid {
+  cols: string[];
+  rows: ReadoutRow[];
 }
 
-/** Plain-text copy of the readout. */
-export function readoutText(readings: CursorReading[], diffs: Diff[]): string {
-  const lines: string[] = [];
-  for (const r of readings) {
-    lines.push(`Cursor ${r.index + 1}: ${r.traceName}${r.runLabel ? ` (${r.runLabel}, run ${r.runIndex + 1}/${r.runCount})` : ""}`);
-    lines.push(`  x = ${formatEngLabel(r.x, r.xUnit, 6)}`);
-    if (r.xValue) lines.push(`  ${r.xValue.label} = ${formatEngLabel(r.xValue.value, r.xValue.unit, 6)}`);
-    for (const v of r.values) lines.push(`  ${v.label} = ${formatEngLabel(v.value, v.unit, 6)}`);
+const COL_NAMES: Record<string, string> = { y: "Value", [GROUP_DELAY]: "Grp delay" };
+
+function xHeader(unit: string): string {
+  return unit === "s" ? "Time" : unit === "Hz" ? "Freq" : "X";
+}
+
+/**
+ * A readout value: 5 significant digits with a thin space before the unit
+ * ("666.67 Hz", "−0.511 dB"); degrees stay attached ("−19.46°").
+ */
+export function fmtReadout(v: number | undefined, unit: string): string {
+  if (v === undefined || !Number.isFinite(v)) return "";
+  const s = formatEngLabel(v, unit, DIGITS);
+  const m = /^([−-]?[\d.]+(?:e[-+]?\d+)?)(.+)$/.exec(s);
+  if (!m || m[2] === "°") return s;
+  return `${m[1]}\u2009${m[2]}`;
+}
+
+/**
+ * The readout grid for one or two cursor readings (pure; tested). Values
+ * that can't be compared (different units, missing) are left blank.
+ */
+export function readoutGrid(a: CursorReading | null, b: CursorReading | null, opts: { groupDelay?: boolean } = {}): ReadoutGrid {
+  const readings = [a, b].filter((r): r is CursorReading => !!r);
+  if (!readings.length) return { cols: [], rows: [] };
+  const first = readings[0];
+  const labels: string[] = [];
+  for (const r of readings) for (const v of r.values) if (!labels.includes(v.label) && (opts.groupDelay || v.label !== GROUP_DELAY)) labels.push(v.label);
+  const xv = readings.find((r) => r.xValue)?.xValue;
+  const cols = [xHeader(first.xUnit), ...(xv ? [xv.label === "x" ? "X value" : xv.label] : []), ...labels.map((l) => COL_NAMES[l] ?? l)];
+  const f = fmtReadout;
+  const val = (r: CursorReading, l: string) => r.values.find((v) => v.label === l);
+  const rows: ReadoutRow[] = readings.map((r) => ({
+    kind: "cursor",
+    index: r.index,
+    label: String(r.index + 1),
+    cells: [f(r.x, r.xUnit), ...(xv ? [f(r.xValue?.value, r.xValue?.unit ?? "")] : []), ...labels.map((l) => f(val(r, l)?.value, val(r, l)?.unit ?? ""))],
+  }));
+  if (a && b) {
+    const dx = b.x - a.x;
+    const same = (l: string) => {
+      const va = val(a, l);
+      const vb = val(b, l);
+      return va && vb && va.unit === vb.unit ? { d: vb.value - va.value, unit: va.unit } : null;
+    };
+    const dxv = a.xValue && b.xValue && a.xValue.unit === b.xValue.unit ? b.xValue.value - a.xValue.value : undefined;
+    rows.push({
+      kind: "delta",
+      label: "Δ",
+      cells: [f(dx, a.xUnit), ...(xv ? [f(dxv, a.xValue?.unit ?? "")] : []), ...labels.map((l) => f(same(l)?.d, same(l)?.unit ?? ""))],
+    });
+    if (a.xUnit === "s" && dx !== 0 && !xv) {
+      // LTspice's Freq (1/Δt) under Time and Slope (Δ/Δt) under each value, on their own labelled rows.
+      const blank = labels.map(() => "");
+      rows.push({ kind: "freq", label: "Freq", cells: [f(1 / Math.abs(dx), "Hz"), ...blank] });
+      rows.push({
+        kind: "slope",
+        label: "Slope",
+        cells: [
+          "",
+          ...labels.map((l) => {
+            const d = same(l);
+            return d ? f(d.d / dx, d.unit ? `${d.unit}/s` : "") : "";
+          }),
+        ],
+      });
+    }
   }
-  if (diffs.length) {
-    lines.push("Difference:");
-    for (const d of diffs) lines.push(`  ${d.label} = ${d.text}`);
+  return { cols, rows };
+}
+
+/** Tab-separated copy of the readout grid. */
+export function readoutText(readings: CursorReading[], grid: ReadoutGrid): string {
+  const name = (i: 0 | 1 | undefined) => readings.find((r) => r.index === i)?.traceName ?? "";
+  const lines = [["", "Trace", ...grid.cols].join("\t")];
+  for (const row of grid.rows) {
+    const label = row.kind === "cursor" ? `Cursor ${row.label}` : row.kind === "delta" ? "Diff" : row.label;
+    lines.push([label, row.kind === "cursor" ? name(row.index) : "", ...row.cells.map((c) => c.replace(/\u2009/g, " "))].join("\t"));
   }
   return lines.join("\n");
 }
@@ -71,13 +119,16 @@ export function CursorReadout({ doc }: { doc: WaveformController }) {
   const prefs = useStore(wavePrefs);
   const a = doc.cursorReading(0);
   const b = doc.cursorReading(1);
+  // The stored value "right" predates docking under the plot; it means "docked".
   const docked = prefs.readoutDock === "right";
   const float = useFloating(doc, "readoutPos", !docked && !!(a || b));
   if (!a && !b) return null;
   const readings = [a, b].filter((r): r is CursorReading => !!r);
-  const diffs = a && b ? cursorDiffs(a, b) : [];
+  const grid = readoutGrid(a, b, { groupDelay: prefs.readoutGroupDelay });
   const lt = prefs.plotTheme === "ltspice";
   const pos = float.pos;
+  const complex = readings.some((r) => r.complex);
+  const copy = () => void navigator.clipboard?.writeText(readoutText(readings, grid)).then(() => notify("Cursor values copied", "success", 1200));
 
   return (
     <div
@@ -92,162 +143,95 @@ export function CursorReadout({ doc }: { doc: WaveformController }) {
         <span>Cursors</span>
         <button
           className="wv-readout-close"
-          title="Copy values"
-          aria-label="Copy cursor values"
-          onClick={() => void navigator.clipboard?.writeText(readoutText(readings, diffs)).then(() => notify("Cursor values copied", "success", 1200))}
+          title="Readout options"
+          aria-label="Readout options"
+          data-testid="readout-menu"
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            openWaveMenu(r.left, r.bottom + 2, [
+              ...(complex ? [{ id: "gd", label: "Group Delay Column", icon: Timer, checked: prefs.readoutGroupDelay, onClick: () => updateWavePrefs({ readoutGroupDelay: !prefs.readoutGroupDelay }) }] : []),
+              { id: "copy", label: "Copy Values", icon: Copy, onClick: copy },
+              {
+                id: "dock",
+                label: docked ? "Float Readout" : "Dock Below Plot",
+                icon: docked ? PanelBottomClose : PanelBottom,
+                onClick: () => updateWavePrefs({ readoutDock: docked ? "float" : "right" }),
+              },
+            ]);
+          }}
         >
-          <Copy size={13} />
-        </button>
-        <button
-          className="wv-readout-close"
-          title={docked ? "Float the readout" : "Dock the readout at the right edge"}
-          aria-label={docked ? "Float readout" : "Dock readout"}
-          onClick={() => updateWavePrefs({ readoutDock: docked ? "float" : "right" })}
-        >
-          {docked ? <PanelRightClose size={13} /> : <PanelRight size={13} />}
+          <Ellipsis size={14} />
         </button>
         <button className="wv-readout-close" title="Clear cursors" aria-label="Clear cursors" onClick={() => doc.clearCursors()}>
           <X size={13} />
         </button>
       </div>
-      {lt ? (
-        <LtReadout a={a} b={b} doc={doc} />
-      ) : (
-      <table className="wv-readout-table">
-        <tbody>
-          {readings.map((r) => (
-            <ReadingRows key={r.index} r={r} doc={doc} />
-          ))}
-          {diffs.length > 0 && (
-            <>
-              <tr className="wv-readout-sep">
-                <td colSpan={2}>Difference</td>
-              </tr>
-              {diffs.map((d) => (
-                <tr key={d.label}>
-                  <th>{d.label}</th>
-                  <td>{d.text}</td>
-                </tr>
-              ))}
-            </>
-          )}
-        </tbody>
-      </table>
-      )}
+      <ReadoutTable grid={grid} readings={readings} doc={doc} />
     </div>
   );
 }
 
-/**
- * LTspice-style layout (plot theme "LTspice style"): a group per cursor with
- * the trace name and Horz/Vert fields, then the Cursor2 − Cursor1 group with
- * Horz, Vert, Freq (1/Δx) and Slope.
- */
-function LtReadout({ a, b, doc }: { a: CursorReading | null; b: CursorReading | null; doc: WaveformController }) {
-  const na = "--  N/A  --";
-  const formatEngLabel = (v: number, unit: string, digits: number) => asciiMinus(fmtEng(v, unit, digits));
-  const field = (label: string, value: string | null) => (
-    <span className="lt-field">
-      <span className="lt-label">{label}:</span>
-      <span className={`lt-box${value === null ? " na" : ""}`}>{value ?? na}</span>
+function RunSwitch({ r, doc }: { r: CursorReading; doc: WaveformController }) {
+  if (!r.runLabel) return null;
+  return (
+    <span className="wv-readout-run" title={`Run ${r.runIndex + 1} of ${r.runCount}`}>
+      <button aria-label="Previous step" onClick={() => doc.cursorRun(r.index, -1)}>
+        <ChevronLeft size={12} />
+      </button>
+      {r.runLabel}
+      <button aria-label="Next step" onClick={() => doc.cursorRun(r.index, 1)}>
+        <ChevronRight size={12} />
+      </button>
     </span>
   );
-  const group = (r: CursorReading | null, i: 0 | 1) => (
-    <div className="lt-group" key={i}>
-      <div className="lt-title">Cursor {i + 1}</div>
-      <div className="lt-trace">
-        {r?.traceName ?? ""}
-        {r?.runLabel && (
-          <span className="wv-readout-run">
-            <button aria-label="Previous step" onClick={() => doc.cursorRun(r.index, -1)}>
-              <ChevronLeft size={12} />
-            </button>
-            {r.runLabel}
-            <button aria-label="Next step" onClick={() => doc.cursorRun(r.index, 1)}>
-              <ChevronRight size={12} />
-            </button>
-          </span>
-        )}
-      </div>
-      <div className="lt-row">
-        {field("Horz", r ? formatEngLabel(r.x, r.xUnit, 6) : null)}
-        {field("Vert", r && r.values[0] ? formatEngLabel(r.values[0].value, r.values[0].unit, 7) : null)}
-      </div>
-      {r?.values.slice(1).map((v) => (
-        <div className="lt-row" key={v.label}>
-          {field(v.label, formatEngLabel(v.value, v.unit, 6))}
-        </div>
-      ))}
-    </div>
-  );
-  const dx = a && b ? b.x - a.x : null;
-  const dy = a && b && a.values[0] && b.values[0] && a.values[0].unit === b.values[0].unit ? b.values[0].value - a.values[0].value : null;
-  const unit = a?.values[0]?.unit ?? "";
-  return (
-    <div className="lt-readout">
-      {group(a, 0)}
-      {group(b, 1)}
-      <div className="lt-group">
-        <div className="lt-title">Diff (Cursor2 − Cursor1)</div>
-        <div className="lt-row">
-          {field("Horz", dx !== null && a ? formatEngLabel(dx, a.xUnit, 6) : null)}
-          {field("Vert", dy !== null ? formatEngLabel(dy, unit, 6) : null)}
-        </div>
-        <div className="lt-row">
-          {field("Freq", dx && a?.xUnit === "s" ? formatEngLabel(1 / Math.abs(dx), "Hz", 6) : null)}
-          {field("Slope", dx && dy !== null ? formatEngLabel(dy / dx, a && unit && a.xUnit ? `${unit}/${a.xUnit}` : "", 4) : null)}
-        </div>
-      </div>
-    </div>
-  );
 }
 
-function ReadingRows({ r, doc }: { r: CursorReading; doc: WaveformController }) {
+/** The grid: a header row of quantities, then cursor 1, cursor 2, Δ (and 1/Δt with slope). */
+function ReadoutTable({ grid, readings, doc }: { grid: ReadoutGrid; readings: CursorReading[]; doc: WaveformController }) {
   const C = plotColors();
-  const color = C.cursor[r.index];
+  const stepped = doc.isStepped();
   return (
-    <>
-      <tr className="wv-readout-cursor">
-        <td colSpan={2}>
-          <span className="wv-readout-tag" style={{ background: color }}>
-            {r.index + 1}
-          </span>
-          <span className="wv-readout-trace" style={{ color: doc.isStepped() && !r.rgb ? C.step(r.run) : C.trace(r.color, r.rgb) }}>
-            {r.traceName}
-          </span>
-          {r.runLabel && (
-            <span className="wv-readout-run">
-              <button aria-label="Previous step" onClick={() => doc.cursorRun(r.index, -1)}>
-                <ChevronLeft size={12} />
-              </button>
-              <span title={`Run ${r.runIndex + 1} of ${r.runCount} shown`}>
-                {r.runLabel} <small>
-                  ({r.runIndex + 1}/{r.runCount})
-                </small>
-              </span>
-              <button aria-label="Next step" onClick={() => doc.cursorRun(r.index, 1)}>
-                <ChevronRight size={12} />
-              </button>
-            </span>
-          )}
-        </td>
-      </tr>
-      <tr>
-        <th>{r.xValue ? r.xUnit === "s" ? "time" : "x" : "x"}</th>
-        <td>{formatEngLabel(r.x, r.xUnit, 5)}</td>
-      </tr>
-      {r.xValue && (
+    <table className="wv-readout-grid" data-testid="readout-grid">
+      <thead>
         <tr>
-          <th>{r.xValue.label}</th>
-          <td>{formatEngLabel(r.xValue.value, r.xValue.unit, 5)}</td>
+          <th className="wv-rg-tag" />
+          <th className="wv-rg-trace" />
+          {grid.cols.map((c) => (
+            <th key={c}>{c}</th>
+          ))}
         </tr>
-      )}
-      {r.values.map((v) => (
-        <tr key={v.label}>
-          <th>{v.label}</th>
-          <td>{formatEngLabel(v.value, v.unit, 5)}</td>
-        </tr>
-      ))}
-    </>
+      </thead>
+      <tbody>
+        {grid.rows.map((row) => {
+          const r = row.kind === "cursor" ? readings.find((x) => x.index === row.index) : undefined;
+          return (
+            <tr key={row.kind + row.label} className={`wv-rg-${row.kind}`} title={row.kind === "freq" ? "1/Δt" : row.kind === "slope" ? "Δ/Δt" : undefined}>
+              <th className="wv-rg-tag">
+                {r ? (
+                  <span className="wv-readout-tag" style={{ background: C.cursor[r.index] }}>
+                    {row.label}
+                  </span>
+                ) : (
+                  row.label
+                )}
+              </th>
+              <td className="wv-rg-trace">
+                {r && (
+                  <>
+                    <span className="wv-readout-trace" style={{ color: stepped && !r.rgb ? C.step(r.run) : C.trace(r.color, r.rgb) }} title={r.traceName}>
+                      {r.traceName}
+                    </span>
+                    <RunSwitch r={r} doc={doc} />
+                  </>
+                )}
+              </td>
+              {row.cells.map((c, i) => (
+                <td key={i}>{c}</td>
+              ))}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }

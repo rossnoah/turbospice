@@ -331,7 +331,6 @@ function PrintDialog({ doc, onClose }: { doc: DocController; onClose: () => void
             <input type="checkbox" checked={opts.titleBlock} onChange={(e) => set({ titleBlock: e.target.checked })} />
             Title block (file, date)
           </label>
-          <p className="ts-hint">The whole drawing is scaled to fit one page. Export PDF gives the same result on every platform.</p>
         </div>
         <div className="ts-print-preview" aria-label="Print preview">
           {preview.map((src, i) => (
