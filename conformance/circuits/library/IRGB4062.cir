@@ -12,7 +12,7 @@
 * tspice: tier=tolerance vars=any signals=V(co),V(th),V(gq)
 .model IRGB4062 NIGBT(Area=1.5e-5 Agd=5e-6 Kp=4 Vt=5.3 Tau=1e-6 Wb=9e-5 Nb=2e14 Cgs=1e-8 Coxd=3.5e-8)
 * VCE(on) at IC = 24 A, VGE = 15 V
-Vgo go 0 15
+Vgo go 0 15 Rser=1m
 Ico 0 co 24
 Zo co go 0 IRGB4062
 * VGE(th): gate tied to collector, IC = 0.0007 A

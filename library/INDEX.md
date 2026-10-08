@@ -205,7 +205,7 @@ checked within ±5 to 35% depending on the quantity, and limits are checked as l
 | 2N7002 | MOSFET N | onsemi | `cmp/standard.mos` | `nmos` | onsemi 2N7000/2N7002/NDS7002A (NDS7002A/D, Rev. 3) | pass 17/17 | 2N7002 |
 | BS170 | MOSFET N | onsemi | `cmp/standard.mos` | `nmos` | onsemi BS170/MMBF170 | pass 14/14 |  |
 | BSS138 | MOSFET N | onsemi | `cmp/standard.mos` | `nmos` | onsemi BSS138 (BSS138/D) | pass 16/16 |  |
-| BSS84 | MOSFET P | onsemi | `cmp/standard.mos` | `pmos` | onsemi BSS84 (BSS84/D, Rev. 5) | pass 11/11 | BSS84 |
+| BSS84 | MOSFET P | onsemi | `cmp/standard.mos` | `pmos` | onsemi BSS84 (BSS84/D, Rev. 5) | pass 10/10 | BSS84 |
 | AO3400A | MOSFET N | AOS | `cmp/standard.mos` | `nmos` | Alpha & Omega AO3400A (Rev 3.1, July 2023) | pass 17/17 |  |
 | AO3400 | MOSFET N | AOS | `cmp/standard.mos` | `nmos` | Alpha & Omega AO3400A (Rev 3.1, July 2023) | pass 17/17 |  |
 | IRLML6344 | MOSFET N | Infineon | `cmp/standard.mos` | `nmos` | Infineon/IR IRLML6344TRPbF (2014-12-19) | pass 13/13 | IRLML6344 |
@@ -215,8 +215,8 @@ checked within ±5 to 35% depending on the quantity, and limits are checked as l
 | IRLZ44N | MOSFET N | Infineon | `cmp/standard.mos` | `nmos` | Infineon/IR IRLZ44NPbF | pass 13/13 |  |
 | IRF3205 | MOSFET N | Infineon | `cmp/standard.mos` | `nmos` | Infineon/IR IRF3205PbF | pass 11/11 |  |
 | FQP30N06L | MOSFET N | onsemi | `cmp/standard.mos` | `nmos` | onsemi FQP30N06L | pass 17/17 |  |
-| IRF9540N | MOSFET P | Infineon | `cmp/standard.mos` | `pmos` | Infineon/IR IRF9540NPbF | pass 11/11 |  |
-| IRF4905 | MOSFET P | Infineon | `cmp/standard.mos` | `pmos` | Infineon/IR IRF4905PbF | pass 11/11 |  |
+| IRF9540N | MOSFET P | Infineon | `cmp/standard.mos` | `pmos` | Infineon/IR IRF9540NPbF | pass 10/10 |  |
+| IRF4905 | MOSFET P | Infineon | `cmp/standard.mos` | `pmos` | Infineon/IR IRF4905PbF | pass 10/10 |  |
 | EPC2045 | MOSFET N | EPC | `cmp/standard.mos` | `nmos` | EPC EPC2045 eGaN FET (rev. 2025-02-04) | pass 15/15 |  |
 | IRGB4062 | IGBT | Infineon | `models/igbt.lib` | `Misc\nigbt` | Infineon/IR IRGB4062DPbF (2013-07-17), IGBT section only (the co-packed diode is not modelled) | pass 5/5 |  |
 <!-- discretes:end -->

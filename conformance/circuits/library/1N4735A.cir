@@ -24,7 +24,7 @@ Dka 0 ka 1N4735A
 Ikb 0 kb 0.0011
 Dkb 0 kb 1N4735A
 * leakage at VR = 3 V
-Vlk lk 0 3
+Vlk lk 0 3 Rser=1m
 Dlk 0 lk 1N4735A
 Ifm 0 fm 0.2
 Dfm fm 0 1N4735A

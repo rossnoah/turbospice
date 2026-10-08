@@ -24,7 +24,7 @@ Dka 0 ka BZX84C18
 Ikb 0 kb 0.0011
 Dkb 0 kb BZX84C18
 * leakage at VR = 12.6 V
-Vlk lk 0 12.6
+Vlk lk 0 12.6 Rser=1m
 Dlk 0 lk BZX84C18
 Ifm 0 fm 0.01
 Dfm fm 0 BZX84C18

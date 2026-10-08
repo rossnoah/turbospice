@@ -211,7 +211,9 @@ def zener_test(z: dict) -> T:
     t.check("zzt", "max", [z["zzt"]], f"ZZT at IZT (limit {g(z['zzt'])} ohm)")
     t.check("zzk", "max", [z["zzk"]], f"ZZK at IZK = {g(izk)} A (limit {g(z['zzk'])} ohm)")
     t.add(f"* leakage at VR = {g(z['vr'])} V")
-    t.add(f"Vlk lk 0 {g(z['vr'])}", f"Dlk 0 lk {n}")
+    # Rser: LTspice 26.1.1 hangs in the transient with an ideal source straight
+    # across some zeners (seen with BZX84C27); 1 mOhm changes nothing measurable.
+    t.add(f"Vlk lk 0 {g(z['vr'])} Rser=1m", f"Dlk 0 lk {n}")
     t.m("ilk find I(Vlk) at=0.5u")
     t.m("ir param abs(ilk)")
     t.check("ir", "max", [z["ir"]], f"IR at VR = {g(z['vr'])} V (limit)")
@@ -440,20 +442,28 @@ def mos_test(m: dict) -> T:
         t.check("vsd", "max", [vsd_max], f"VSD at IS = {g(isd)} A (limit)")
     if vsd_typ is not None:
         t.check("vsd", "typ", [vsd_typ, 0.1], f"VSD at IS = {g(isd)} A (typical)")
-    t.add(f"Ibv 0 bv {g(s * 250e-6)}", f"Mbv bv 0 0 {n}")
-    t.m("vbr0 find V(bv) at=0.5u")
-    t.m("vbr param abs(vbr0)")
-    t.check("vbr", "min", [m["vds"]], "V(BR)DSS at ID = 250 uA (limit)")
+    if s > 0:
+        t.add(f"Ibv 0 bv {g(s * 250e-6)}", f"Mbv bv 0 0 {n}")
+        t.m("vbr0 find V(bv) at=0.5u")
+        t.m("vbr param abs(vbr0)")
+        t.check("vbr", "min", [m["vds"]], "V(BR)DSS at ID = 250 uA (limit)")
+    else:
+        # LTspice 26.1.1 finds no operating point for a p-channel VDMOS held
+        # in body-diode breakdown (forced current or resistor feed; the
+        # n-channel mirror converges), so the circuit could not get a golden.
+        t.add("* (no V(BR)DSS fixture: LTspice finds no operating point for a p-channel VDMOS in breakdown)")
     caps = m["caps"]
     vc = caps["vds"]
     slope = 1e6
     t.add(f"* capacitances at VDS = {g(vc)} V, VGS = 0 (ramps of 1 V/us)")
-    t.add(f"Vca ga2 0 0", f"Vda da 0 PWL(0 {g(s * (vc - 1))} 1u {g(s * (vc - 1))} 3u {g(s * (vc + 1))})", f"Mca da ga2 0 {n}")
+    # Rser on the drain sources: with an ideal source straight on the drain,
+    # LTspice stops with "timestep too small" a few ps into the run, or hangs.
+    t.add(f"Vca ga2 0 0", f"Vda da 0 PWL(0 {g(s * (vc - 1))} 1u {g(s * (vc - 1))} 3u {g(s * (vc + 1))}) Rser=1m", f"Mca da ga2 0 {n}")
     t.m(f"igr find I(Vca) when V(da)={g(s * vc)}")
     t.m(f"idr find I(Vda) when V(da)={g(s * vc)}")
     t.m(f"crss param abs(igr)/{g(slope)}")
     t.m(f"coss param abs(idr)/{g(slope)}")
-    t.add(f"Vdb db 0 {g(s * vc)}", f"Vgi gi 0 PWL(0 {g(-s)} 1u {g(-s)} 3u {g(s)})", f"Mci db gi 0 {n}")
+    t.add(f"Vdb db 0 {g(s * vc)} Rser=1m", f"Vgi gi 0 PWL(0 {g(-s)} 1u {g(-s)} 3u {g(s)})", f"Mci db gi 0 {n}")
     t.m("igi find I(Vgi) when V(gi)=0")
     t.m(f"ciss param abs(igi)/{g(slope)}")
     for c in ("ciss", "coss", "crss"):
@@ -489,7 +499,9 @@ def igbt_test(i: dict) -> T:
     n = i["name"]
     ic, vge, typ, mx = i["vce_on"]
     t.add(f"* VCE(on) at IC = {g(ic)} A, VGE = {g(vge)} V")
-    t.add(f"Vgo go 0 {g(vge)}", f"Ico 0 co {g(ic)}", f"Zo co go 0 {n}")
+    # Rser: with an ideal gate source here, LTspice stalls ("tolerance
+    # relaxed") once the gate-charge fixture below starts switching.
+    t.add(f"Vgo go 0 {g(vge)} Rser=1m", f"Ico 0 co {g(ic)}", f"Zo co go 0 {n}")
     t.m("vceon find V(co) at=0.5u")
     t.check("vceon", "typ", [typ, 0.1], "VCE(on) (typical)")
     t.check("vceon", "max", [mx], "VCE(on) (limit)")

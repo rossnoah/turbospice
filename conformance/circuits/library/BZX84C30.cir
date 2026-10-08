@@ -24,7 +24,7 @@ Dka 0 ka BZX84C30
 Ikb 0 kb 0.0011
 Dkb 0 kb BZX84C30
 * leakage at VR = 21 V
-Vlk lk 0 21
+Vlk lk 0 21 Rser=1m
 Dlk 0 lk BZX84C30
 Ifm 0 fm 0.01
 Dfm fm 0 BZX84C30

@@ -24,7 +24,7 @@ Dka 0 ka 1N4743A
 Ikb 0 kb 0.000275
 Dkb 0 kb 1N4743A
 * leakage at VR = 9.9 V
-Vlk lk 0 9.9
+Vlk lk 0 9.9 Rser=1m
 Dlk 0 lk 1N4743A
 Ifm 0 fm 0.2
 Dfm fm 0 1N4743A

@@ -45,9 +45,9 @@ Ibv 0 bv 0.00025
 Mbv bv 0 0 FQP30N06L
 * capacitances at VDS = 25 V, VGS = 0 (ramps of 1 V/us)
 Vca ga2 0 0
-Vda da 0 PWL(0 24 1u 24 3u 26)
+Vda da 0 PWL(0 24 1u 24 3u 26) Rser=1m
 Mca da ga2 0 FQP30N06L
-Vdb db 0 25
+Vdb db 0 25 Rser=1m
 Vgi gi 0 PWL(0 -1 1u -1 3u 1)
 Mci db gi 0 FQP30N06L
 * gate charge: constant gate current, resistive load VDD = 48 V, ID = 32 A
