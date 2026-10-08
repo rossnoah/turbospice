@@ -449,12 +449,23 @@ fn opamp(p: &BundlePart, node: &NodeOf) -> Result<Built, String> {
     };
     let sections = plus.len();
     let mut lines = Vec::new();
+    let mut unused = Vec::new();
     for k in 0..sections {
         let suffix = if sections == 1 {
             String::new()
         } else {
             format!("_{}", (b'A' + k as u8) as char)
         };
+        // An unused section (both inputs no-connect) is left out: its inputs
+        // would float (LTspice warns and needs Gmin stepping).
+        if plus[k].net.is_none() && minus[k].net.is_none() {
+            unused.push(if sections == 1 {
+                "the only section".to_string()
+            } else {
+                format!("section {}", (b'A' + k as u8) as char)
+            });
+            continue;
+        }
         lines.push(format!(
             "{} {} {} {} {} {} TSPICE_OPAMP",
             elem('X', &p.reference, &suffix),
@@ -470,11 +481,19 @@ fn opamp(p: &BundlePart, node: &NodeOf) -> Result<Built, String> {
         lines,
         defs: vec![OPAMP_DEF.to_string()],
         note: format!(
-            "generic op-amp{}: Aol 100 dB, GBW 1 MHz, rail-to-rail output, 50 Ohm, no slew limit or supply current",
+            "generic op-amp{}: Aol 100 dB, GBW 1 MHz, rail-to-rail output, 50 Ohm, no slew limit or supply current{}",
             if sections > 1 {
                 format!(" x{sections}")
             } else {
                 String::new()
+            },
+            if unused.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    "; {} unused (inputs not connected), left out",
+                    unused.join(", ")
+                )
             }
         ),
     })
@@ -694,6 +713,33 @@ mod tests {
                 "XU2_B pb nb +5V 0 ob TSPICE_OPAMP"
             ]
         );
+    }
+
+    #[test]
+    fn unused_opamp_section_is_left_out() {
+        let mut p = part(
+            "U2",
+            "Amplifier_Operational:LM358",
+            "LM358",
+            &[
+                ("1", "", "output", "oa"),
+                ("2", "-", "input", "oa"),
+                ("3", "+", "input", "pa"),
+                ("4", "V-", "power_in", "0"),
+                ("5", "+", "input", "-"),
+                ("6", "-", "input", "-"),
+                ("7", "", "output", "-"),
+                ("8", "V+", "power_in", "+5V"),
+            ],
+        );
+        for q in &mut p.pins {
+            if q.net.as_deref() == Some("-") {
+                q.net = None;
+            }
+        }
+        let b = build("opamp", &p, &node).unwrap();
+        assert_eq!(b.lines, vec!["XU2_A pa oa +5V 0 oa TSPICE_OPAMP"]);
+        assert!(b.note.contains("section B unused"), "{}", b.note);
     }
 
     #[test]

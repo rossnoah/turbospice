@@ -41,6 +41,9 @@ pub const IMPORT_RESULT_FORMAT: &str = "tspice.kicad-import/1";
 pub const DUT_NAME: &str = "DUT";
 /// Instance name of the DUT in the testbench.
 pub const DUT_INSTANCE: &str = "Xdut";
+/// The pin a DUT without ports gets: LTspice rejects a `.subckt` with no
+/// pins, so the testbench ties this unused pin to node 0.
+pub const DUT_TIE_PIN: &str = "tspice_tie";
 
 // ---------------------------------------------------------------- bundle
 
@@ -483,11 +486,12 @@ pub fn is_ground_name(net: &str) -> bool {
 }
 
 /// Supply voltage implied by a rail name: `+3V3` 3.3, `+5V` 5, `-12V` -12,
-/// `VCC_1V8` 1.8, `VBUS` 5. `None` when the name says nothing.
+/// `VCC_1V8` 1.8, `VBUS` 5. `None` when the name says nothing. Names such as
+/// `VBUS_DET` or `VCC_EN` say nothing: they are usually signals.
 pub fn rail_voltage_from_name(net: &str) -> Option<f64> {
     let n = last_component(net).trim();
     let up = n.to_ascii_uppercase();
-    if up == "VBUS" || up.starts_with("VBUS_") || up == "USB_VBUS" {
+    if up == "VBUS" || up == "USB_VBUS" {
         return Some(5.0);
     }
     let (neg, body) = match n.strip_prefix('-') {
@@ -502,7 +506,24 @@ pub fn rail_voltage_from_name(net: &str) -> Option<f64> {
     Some(if neg { -v } else { v })
 }
 
-/// Whether a net name looks like a supply rail.
+/// Supply voltage of a net already known to be a supply (an explicit supply
+/// port, or `kind: "power"`): [`rail_voltage_from_name`], plus `VBUS_*`
+/// (a filtered or switched VBUS) at 5 V.
+pub fn supply_voltage_from_name(net: &str) -> Option<f64> {
+    rail_voltage_from_name(net).or_else(|| {
+        last_component(net)
+            .to_ascii_uppercase()
+            .starts_with("VBUS_")
+            .then_some(5.0)
+    })
+}
+
+/// Whether a net name looks like a supply rail. Only consulted for nets the
+/// bundle gives no kind for: an explicit `kind: "signal"` wins.
+///
+/// `VCC`, `+3V3`, `VDD_1V8`, `VCC_3V3`, `AVDD_IO` look like rails;
+/// `VCC_EN`, `VBUS_DET`, `VDD_SENSE` do not (a rail prefix with a suffix
+/// that is neither a voltage nor a rail domain is usually a signal).
 pub fn looks_like_supply(net: &str) -> bool {
     let n = last_component(net).to_ascii_uppercase();
     if (n.starts_with('+') || n.starts_with('-'))
@@ -513,10 +534,61 @@ pub fn looks_like_supply(net: &str) -> bool {
     const RAILS: &[&str] = &[
         "VBUS", "VCC", "VDD", "VEE", "VBAT", "VSYS", "VDDA", "AVDD", "DVDD", "VCCA", "V+", "V-",
     ];
-    RAILS
-        .iter()
-        .any(|r| n == *r || n.starts_with(&format!("{r}_")))
-        || rail_voltage_from_name(net).is_some() && (n.starts_with('V') || n.starts_with('+'))
+    const DOMAINS: &[&str] = &[
+        "A", "D", "IO", "CORE", "MCU", "PLL", "USB", "ANA", "ANALOG", "DIG", "DIGITAL", "RF",
+    ];
+    let rail_suffix = |rest: &str| {
+        DOMAINS.contains(&rest)
+            || rest.starts_with(|c: char| c.is_ascii_digit())
+                && standins::regulator_vout(rest).is_some()
+    };
+    RAILS.iter().any(|r| {
+        n == *r
+            || n.strip_prefix(r)
+                .and_then(|x| x.strip_prefix('_'))
+                .is_some_and(rail_suffix)
+    }) || rail_voltage_from_name(net).is_some() && (n.starts_with('V') || n.starts_with('+'))
+}
+
+/// A net name as KiCad's SPICE exporter writes it: whitespace, `(` and `)`
+/// become `_` (`Net-(D1-A)` -> `Net-_D1-A_`).
+pub fn spice_net_name(net: &str) -> String {
+    net.chars()
+        .map(|c| {
+            if c.is_whitespace() || c == '(' || c == ')' {
+                '_'
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
+/// The bundle with every net name (pins, `nets[].spice`, `ports[].net`) in
+/// its SPICE form, and the renamed nets (SPICE name -> name as given).
+fn spice_net_names(b: &Bundle) -> (Bundle, BTreeMap<String, String>) {
+    let mut b = b.clone();
+    let mut renamed = BTreeMap::new();
+    let mut fix = |n: &mut String| {
+        let s = spice_net_name(n);
+        if s != *n {
+            renamed.insert(s.clone(), std::mem::replace(n, s));
+        }
+    };
+    for p in &mut b.parts {
+        for pin in &mut p.pins {
+            if let Some(n) = &mut pin.net {
+                fix(n);
+            }
+        }
+    }
+    for n in &mut b.nets {
+        fix(&mut n.spice);
+    }
+    for p in &mut b.ports {
+        fix(&mut p.net);
+    }
+    (b, renamed)
 }
 
 /// The spice vector name for a node in a testbench.
@@ -628,6 +700,23 @@ pub fn import_bundle(
     config: &SessionConfig,
 ) -> Result<ImportResult, ImportError> {
     let mut diags: Vec<Diagnostic> = Vec::new();
+    // KiCad's SPICE exporter writes `Net-(D1-A)` as `Net-_D1-A_`; use the
+    // names kicad.cir uses, and remember KiCad's for the net map.
+    let (b, renamed) = spice_net_names(b);
+    let b = &b;
+    if !renamed.is_empty() {
+        diags.push(note(
+            "net-name",
+            format!(
+                "net names rewritten as KiCad's SPICE export writes them (`(`, `)` and spaces become `_`): {}",
+                renamed
+                    .iter()
+                    .map(|(s, k)| format!("{k} -> {s}"))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+        ));
+    }
     let out_dir = opts.out_dir.clone().unwrap_or_else(|| dir.to_path_buf());
     let out_dir = std::path::absolute(&out_dir).unwrap_or(out_dir);
     std::fs::create_dir_all(&out_dir).map_err(io_err(&out_dir))?;
@@ -763,6 +852,7 @@ pub fn import_bundle(
     let mut tunables: Vec<Tunable> = Vec::new();
     let mut link_parts: BTreeMap<String, LinkPart> = BTreeMap::new();
     let mut has_line: BTreeSet<String> = BTreeSet::new();
+    let mut cir_tokens: BTreeSet<String> = BTreeSet::new();
     let mut i = 0;
     while i < stmts.len() {
         let st = &stmts[i];
@@ -803,6 +893,7 @@ pub fn import_bundle(
             i += 1;
             continue;
         };
+        cir_tokens.extend(toks.iter().skip(1).map(|t| t.to_ascii_uppercase()));
         match owner(name, &by_ref) {
             None => {
                 if design_scope {
@@ -860,6 +951,43 @@ pub fn import_bundle(
             }
         }
         i += 1;
+    }
+
+    // Nets of parts that KiCad's netlist models must appear in it; a net
+    // that doesn't is named differently in the bundle and in kicad.cir, and
+    // the DUT would be split into two nets.
+    {
+        let mut missing: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for p in &b.parts {
+            let up = p.reference.to_ascii_uppercase();
+            if !p.in_scope
+                || !matches!(p.status, PartStatus::Inferred | PartStatus::Modeled)
+                || !has_line.contains(&up)
+                || placeholders.contains(&up)
+            {
+                continue;
+            }
+            for pin in &p.pins {
+                if let Some(n) = &pin.net
+                    && !ground.contains(&n.to_ascii_uppercase())
+                    && !cir_tokens.contains(&n.to_ascii_uppercase())
+                {
+                    missing
+                        .entry(n.clone())
+                        .or_default()
+                        .push(format!("{}.{}", p.reference, pin.number));
+                }
+            }
+        }
+        for (n, pins) in missing {
+            diags.push(warn(
+                "net-name-mismatch",
+                format!(
+                    "net `{n}` (on {}) does not appear in KiCad's netlist; the bundle's `pins[].net`/`nets[].spice` must use the names kicad.cir uses, or the DUT is split into two nets",
+                    pins.join(", ")
+                ),
+            ));
+        }
     }
 
     // 5. in-scope parts without a usable line: stand-ins or stubs
@@ -1020,6 +1148,7 @@ pub fn import_bundle(
         bundle_net
             .get(&n.to_ascii_uppercase())
             .map(|x| x.kicad.clone())
+            .or_else(|| renamed.get(n).cloned())
             .unwrap_or_else(|| n.to_string())
     };
     for bp in &b.ports {
@@ -1065,7 +1194,7 @@ pub fn import_bundle(
                 .get(&up)
                 .and_then(|n| n.rail.as_ref())
                 .and_then(|r| r.voltage)
-                .or_else(|| rail_voltage_from_name(&bp.net));
+                .or_else(|| supply_voltage_from_name(&bp.net));
             match v {
                 Some(v) => po.drive = Some(format!("DC {v}")),
                 None => {
@@ -1167,6 +1296,13 @@ pub fn import_bundle(
     }
     dut += "\n";
     let mut header = format!(".subckt {DUT_NAME}");
+    if pins.is_empty() {
+        dut += &format!(
+            "* No ports: {DUT_TIE_PIN} is a placeholder pin (LTspice rejects a subcircuit without pins); the testbench ties it to node 0.\n"
+        );
+        header += " ";
+        header += DUT_TIE_PIN;
+    }
     for p in &pins {
         header += " ";
         header += &p.net;
@@ -1394,13 +1530,23 @@ fn infer_port(
     let inside_drives = info.inside.iter().any(|x| drives(x.0, x.1));
     let rail_v = bnet.and_then(|n| n.rail.as_ref()).and_then(|r| r.voltage);
     let power_out = outside_refs(&|t| t == "power_out");
-    let rail_like = rail_v.is_some()
-        || bnet.is_some_and(|n| n.kind == NetKind::Power)
-        || looks_like_supply(net)
-        || !power_out.is_empty();
+    // The bundle's net kind wins over the name: a `signal` net named
+    // `VBUS_F` or `VCC_EN` is not a rail, a `power` net always is.
+    let kind = bnet.map(|n| n.kind);
+    let by_name = match kind {
+        Some(NetKind::Power) => true,
+        Some(_) => false,
+        None => looks_like_supply(net),
+    };
+    let rail_like = rail_v.is_some() || by_name || !power_out.is_empty();
     if rail_like && !inside_drives {
         p.role = PortRole::Supply;
-        let v = rail_v.or_else(|| rail_voltage_from_name(net));
+        // (a `signal` net gets here only through a rail voltage or an
+        // outside `power_out` pin)
+        let v = rail_v.or_else(|| match kind {
+            Some(NetKind::Power) => supply_voltage_from_name(net),
+            _ => rail_voltage_from_name(net),
+        });
         p.why = match (&rail_v, power_out.is_empty()) {
             _ if info.outside.is_empty() => "power net with no source in the scope".into(),
             (Some(v), _) => format!("supply rail at {v} V (from the design's rail intent)"),
@@ -1546,6 +1692,10 @@ fn testbench_text(
     }
     let pins: Vec<&PortOut> = ports.iter().filter(|p| p.pin).collect();
     let mut inst: Vec<String> = pins.iter().map(|p| p.net.clone()).collect();
+    if inst.is_empty() {
+        // the DUT's placeholder pin (DUT_TIE_PIN)
+        inst.push("0".into());
+    }
     inst.push(DUT_NAME.into());
     inst.extend(tunables.iter().map(|x| format!("{0}={{{0}}}", x.param)));
     t += &wrap(DUT_INSTANCE, inst);
@@ -1654,6 +1804,17 @@ mod tests {
         assert!(looks_like_supply("VCC_3V3"));
         assert!(!looks_like_supply("/FILT"));
         assert!(!looks_like_supply("/VIN"));
+        // a rail prefix with a signal-like suffix is not a rail
+        assert!(looks_like_supply("AVDD_IO"));
+        assert!(looks_like_supply("VDD_1V8"));
+        assert!(!looks_like_supply("/VCC_EN"));
+        assert!(!looks_like_supply("/VBUS_DET"));
+        assert!(!looks_like_supply("/VDD_SENSE"));
+        assert_eq!(rail_voltage_from_name("/VBUS_DET"), None);
+        assert_eq!(supply_voltage_from_name("/VBUS_F"), Some(5.0));
+        assert_eq!(supply_voltage_from_name("+3V3A"), Some(3.3));
+        assert_eq!(spice_net_name("Net-(D1-A)"), "Net-_D1-A_");
+        assert_eq!(spice_net_name("/my net"), "/my_net");
         assert!(is_ground_name("GND"));
         assert!(is_ground_name("/sub/gnd"));
         assert!(!is_ground_name("GNDA"));

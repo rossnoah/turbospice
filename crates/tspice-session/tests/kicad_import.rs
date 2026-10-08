@@ -430,3 +430,146 @@ fn formats_list() {
     assert_eq!(f.handoff, vec!["tspice.kicad-handoff/1"]);
     assert!(f.standins.contains(&"ldo".to_string()));
 }
+
+/// Rewrite a fixture's net name in its bundle and kicad.cir.
+fn rename_net(dir: &Path, bundle: &str, from: &str, to: &str) {
+    for f in [bundle, "kicad.cir"] {
+        let p = dir.join(f);
+        let t = std::fs::read_to_string(&p).unwrap();
+        std::fs::write(&p, t.replace(from, to)).unwrap();
+    }
+}
+
+#[test]
+fn signal_kind_beats_rail_like_names() {
+    // The ferrite's load side named like a rail but marked `signal`: it is
+    // internal, so VBUS alone supplies the LDO through the ferrite.
+    let d = scratch("vbus-f", "ldo");
+    rename_net(&d, "design.json", "/VIN", "/VBUS_F");
+    let r = import(&d.join("design.json"), &ImportOptions::default());
+    assert!(r.ok, "{:#?}", r.diagnostics);
+    assert!(
+        !r.ports.iter().any(|p| p.net == "/VBUS_F"),
+        "{:#?}",
+        r.ports
+    );
+    assert_eq!(port(&r, "VBUS").role, PortRole::Supply);
+    let out = run(&r.testbench);
+    assert!((op(&out, "V(xdut:+3v3)") - 3.3).abs() < 1e-3);
+    let vf = op(&out, "V(xdut:/vbus_f)");
+    assert!(vf < 5.0 && vf > 4.9, "{vf}");
+
+    // Signal nets with rail prefixes, cut by a resistor: outputs, not supplies.
+    let d = scratch("rail-prefix", "ldo");
+    let spice = ".title KiCad schematic\nR1 /VCC_EN /VBUS_DET 10k\nR2 /VBUS_DET GND 10k\nR3 /VDD_SENSE /VCC_EN 1k\nV1 /VDD_SENSE GND DC 2\n.end\n";
+    let parts = serde_json::json!([
+        {"ref": "R1", "in_scope": true, "status": "inferred",
+         "pins": [pin("1", "", "passive", "/VCC_EN"), pin("2", "", "passive", "/VBUS_DET")]},
+        {"ref": "R2", "in_scope": true, "status": "inferred",
+         "pins": [pin("1", "", "passive", "/VBUS_DET"), pin("2", "", "passive", "GND")]},
+        {"ref": "R3", "in_scope": false, "status": "inferred",
+         "pins": [pin("1", "", "passive", "/VDD_SENSE"), pin("2", "", "passive", "/VCC_EN")]},
+        {"ref": "V1", "in_scope": false, "status": "modeled",
+         "pins": [pin("1", "", "passive", "/VDD_SENSE"), pin("2", "", "passive", "GND")]}
+    ]);
+    let mut b: serde_json::Value =
+        serde_json::from_str(&inline_bundle(spice, parts, serde_json::json!([]))).unwrap();
+    b["nets"] = serde_json::json!([
+        {"kicad": "/VCC_EN", "spice": "/VCC_EN", "kind": "signal"},
+        {"kicad": "/VBUS_DET", "spice": "/VBUS_DET", "kind": "signal"},
+        {"kicad": "GND", "spice": "GND", "kind": "ground"}
+    ]);
+    let bp = d.join("sig.json");
+    std::fs::write(&bp, b.to_string()).unwrap();
+    let r = import(&bp, &ImportOptions::default());
+    assert!(r.ok, "{:#?}", r.diagnostics);
+    assert_eq!(port(&r, "/VCC_EN").role, PortRole::Output);
+    assert!(!r.ports.iter().any(|p| p.net == "/VBUS_DET"));
+}
+
+#[test]
+fn self_contained_design_gets_a_tie_pin() {
+    let d = scratch("self-contained", "ldo");
+    let spice =
+        ".title KiCad schematic\nV1 /IN GND DC 1\nR1 /IN /OUT 1k\nR2 /OUT GND 1k\n.op\n.end\n";
+    let parts = serde_json::json!([
+        {"ref": "V1", "in_scope": true, "status": "modeled",
+         "pins": [pin("1", "", "passive", "/IN"), pin("2", "", "passive", "GND")]},
+        {"ref": "R1", "in_scope": true, "status": "inferred",
+         "pins": [pin("1", "", "passive", "/IN"), pin("2", "", "passive", "/OUT")]},
+        {"ref": "R2", "in_scope": true, "status": "inferred",
+         "pins": [pin("1", "", "passive", "/OUT"), pin("2", "", "passive", "GND")]}
+    ]);
+    let mut b: serde_json::Value =
+        serde_json::from_str(&inline_bundle(spice, parts, serde_json::json!([]))).unwrap();
+    b["source"]["scope"] = "design".into();
+    let bp = d.join("sc.json");
+    std::fs::write(&bp, b.to_string()).unwrap();
+    let r = import(&bp, &ImportOptions::default());
+    assert!(r.ok, "{:#?}", r.diagnostics);
+    assert!(r.ports.iter().all(|p| !p.pin), "{:#?}", r.ports);
+    let dut = std::fs::read_to_string(&r.dut).unwrap();
+    assert!(
+        dut.contains(&format!(".subckt DUT {} params:", kicad::DUT_TIE_PIN)),
+        "{dut}"
+    );
+    let tb = std::fs::read_to_string(&r.testbench).unwrap();
+    assert!(tb.contains("Xdut 0 DUT R1={R1} R2={R2}"), "{tb}");
+    // no "subckt without pins" warning from the check
+    assert!(
+        !r.diagnostics.iter().any(|d| d.message.contains("no pins")),
+        "{:#?}",
+        r.diagnostics
+    );
+    let out = run(&r.testbench);
+    assert!((op(&out, "V(xdut:/out)") - 0.5).abs() < 1e-9);
+}
+
+#[test]
+fn kicad_auto_net_names_are_rewritten_like_the_exporter() {
+    // KiCad's netlist() name is `Net-(D1-A)`; its SPICE export writes `Net-_D1-A_`.
+    let d = scratch("paren-nets", "ldo");
+    let spice = ".title KiCad schematic\nV1 /IN GND DC 5\nR1 /IN Net-_D1-A_ 1k\nD1 __D1\n.end\n";
+    let parts = serde_json::json!([
+        {"ref": "V1", "in_scope": true, "status": "modeled",
+         "pins": [pin("1", "", "passive", "/IN"), pin("2", "", "passive", "GND")]},
+        {"ref": "R1", "in_scope": true, "status": "inferred",
+         "pins": [pin("1", "", "passive", "/IN"), pin("2", "", "passive", "Net-(D1-A)")]},
+        {"ref": "D1", "in_scope": true, "status": "unmodeled", "lib_id": "Device:LED", "value": "red",
+         "pins": [pin("1", "K", "passive", "GND"), pin("2", "A", "passive", "Net-(D1-A)")]}
+    ]);
+    let mut b: serde_json::Value =
+        serde_json::from_str(&inline_bundle(spice, parts, serde_json::json!([]))).unwrap();
+    b["source"]["scope"] = "design".into();
+    b["nets"] = serde_json::json!([
+        {"kicad": "Net-(D1-A)", "spice": "Net-(D1-A)", "kind": "signal"}
+    ]);
+    let bp = d.join("paren.json");
+    std::fs::write(&bp, b.to_string()).unwrap();
+    let r = import(&bp, &ImportOptions::default());
+    assert!(r.ok, "{:#?}", r.diagnostics);
+    assert!(r.diagnostics.iter().any(|d| d.code == "net-name"));
+    assert!(!r.diagnostics.iter().any(|d| d.code == "net-name-mismatch"));
+    let dut = std::fs::read_to_string(&r.dut).unwrap();
+    assert!(dut.contains("D1 Net-_D1-A_ 0 TSPICE_LED_"), "{dut}");
+    let n = r.nets.iter().find(|n| n.spice == "Net-_D1-A_").unwrap();
+    assert_eq!(n.kicad, "Net-(D1-A)");
+    let out = run(&r.testbench);
+    let va = op(&out, "V(xdut:net-_d1-a_)");
+    assert!(va > 1.7 && va < 2.1, "{va}");
+
+    // a bundle name that kicad.cir doesn't use is reported
+    let spice2 = spice.replace("Net-_D1-A_", "/LED");
+    let mut b2 = b.clone();
+    b2["spice"]["text"] = spice2.into();
+    let bp2 = d.join("mismatch.json");
+    std::fs::write(&bp2, b2.to_string()).unwrap();
+    let r = import(&bp2, &ImportOptions::default());
+    let m = r
+        .diagnostics
+        .iter()
+        .find(|d| d.code == "net-name-mismatch")
+        .unwrap_or_else(|| panic!("{:#?}", r.diagnostics));
+    assert!(m.message.contains("Net-_D1-A_"), "{}", m.message);
+    assert!(m.message.contains("R1.2"), "{}", m.message);
+}

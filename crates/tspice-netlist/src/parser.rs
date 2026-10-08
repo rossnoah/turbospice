@@ -1532,6 +1532,15 @@ impl<'a> Cursor<'a> {
                 )),
             }
         }
+        if def.ports.is_empty() {
+            // LTspice 26.1.1 rejects `.subckt NAME` with no pins ("Expected
+            // device instantiation or directive here", re/docs/spec/answers.md).
+            d.push(Diagnostic::warning(
+                DiagCode::NodeCount,
+                format!(".subckt {name} has no pins; LTspice rejects a subcircuit without pins"),
+                Some(def.name_span),
+            ));
+        }
         Some(def)
     }
 
