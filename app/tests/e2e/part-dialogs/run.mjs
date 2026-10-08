@@ -358,38 +358,50 @@ test("clean-room: library auto-detection never offers re/extract (R1-08)", async
 });
 
 test("library: the bundled op amp simulates with no .lib and no LTspice library (R1-08)", async () => {
+  // Inverting amplifier, gain -R2/R1 = -10: U1 at (32,0) has invin (0,48),
+  // noninvin (0,80) and out (64,64). R1 (R90 at -16,32) runs -112,48 → -32,48;
+  // R2 (R90 at 112,-48) runs 16,-32 → 96,-32; V1 (+ at -192,48, - at -192,128).
   const asc = [
     "Version 4",
     "SHEET 1 880 680",
-    "WIRE -96 48 -160 48",
-    "WIRE 32 48 -96 48",
-    "WIRE -96 -32 -96 48",
-    "WIRE 32 -32 -96 -32",
-    "WIRE 112 -32 128 -32",
+    "WIRE -112 48 -192 48",
+    "WIRE 0 48 -32 48",
+    "WIRE 0 -32 0 48",
+    "WIRE 16 -32 0 -32",
+    "WIRE 128 -32 96 -32",
     "WIRE 128 64 128 -32",
-    "WIRE 128 64 64 64",
-    "WIRE 160 64 128 64",
-    "FLAG 32 80 0",
-    "FLAG -240 48 0",
-    "FLAG 160 64 out",
+    "WIRE 64 64 128 64",
+    "FLAG 0 80 0",
+    "FLAG -192 128 0",
+    "FLAG 128 64 out",
     "SYMBOL OpAmps\\\\opamp 32 0 R0",
     "SYMATTR InstName U1",
-    "SYMBOL res -64 32 R90",
+    "SYMBOL res -16 32 R90",
     "SYMATTR InstName R1",
     "SYMATTR Value 1k",
-    "SYMBOL res 128 -48 R90",
+    "SYMBOL res 112 -48 R90",
     "SYMATTR InstName R2",
     "SYMATTR Value 10k",
-    "SYMBOL voltage -144 48 R90",
+    "SYMBOL voltage -192 32 R0",
     "SYMATTR InstName V1",
     "SYMATTR Value 1",
-    "TEXT -240 160 Left 2 !.op",
+    "TEXT -240 160 Left 2 !.tran 100u",
+    "TEXT -240 192 Left 2 !.meas tran vout FIND V(out) AT 90u",
     "",
   ].join("\r\n");
   const path = join(work, "inv_amp.asc");
   writeFileSync(path, asc);
   await closeAll();
   await open(path);
+  // Wired as intended: every pin on a real net, R2 from the inverting input to out.
+  const net = await netlist();
+  const line = (n) => toks(net.split(/\r?\n/).find((l) => (l.split(/\s+/)[0] ?? "").replace("§", "").toUpperCase() === n) ?? "");
+  const u1 = line("XU1");
+  eq(u1.slice(2, 4), ["0", "out"], `U1 noninvin on ground, out on "out" (${u1.join(" ")})`);
+  const inv = u1[1];
+  expect(!/^NC_/i.test(inv), `U1 invin is connected (${u1.join(" ")})`);
+  eq(line("R2").slice(1, 3).sort(), [inv, "out"].sort(), "R2 is the feedback resistor");
+  expect(line("R1").slice(1, 3).includes(inv), `R1 drives the inverting input (${line("R1").join(" ")})`);
   const r = await page.evaluate(async (p) => {
     const { libArgs } = await import("/src/settings/settings.ts");
     const { sessionRun } = await import("/src/bridge/engine.ts");
@@ -402,6 +414,11 @@ test("library: the bundled op amp simulates with no .lib and no LTspice library 
   const log = readFileSync(join(work, "inv_amp.log"));
   const text = log[1] === 0 ? log.toString("utf16le") : log.toString("utf8");
   expect(!/re[\\/]extract/.test(text), "the log never mentions re/extract");
+  expect(!/floating/i.test(text), `no floating nodes:\n${text}`);
+  // Closed-loop gain -10 with Aol = 100k: V(out) = -10 / (1 + 11/1e5).
+  const m = (r.measurements ?? []).find((x) => x.name.toLowerCase() === "vout");
+  expect(m?.ok && typeof m.value === "number", `vout measured: ${JSON.stringify(r.measurements)}`);
+  expect(Math.abs(m.value - -10 / (1 + 11 / 1e5)) < 1e-3, `V(out) = ${m.value}, expected about -10 V`);
 });
 
 test("symbol: bundled symbol saves as a copy in my symbols; Prefix box readable", async () => {
