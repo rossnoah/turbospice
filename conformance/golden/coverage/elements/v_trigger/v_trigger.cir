@@ -1,0 +1,14 @@
+* V Trigger= restarts PULSE/PWL sequences on false->true edges
+* tspice: tier=known-diff reason="time grid after a Trigger restart differs; values agree at common points, linear interpolation between them does not"
+Vt t 0 PULSE(0 1 2u 10n 10n 3u 8u)
+V1 a 0 PWL(0 0 1u 1) Trigger=V(t)>0.5
+R1 a 0 1k
+V2 b 0 PULSE(0 1 0.5u 10n 10n 0.5u 1u) Trigger=V(t)
+R2 b 0 1k
+.tran 0 16u 0 40n
+.meas TRAN a1 FIND V(a) AT 1u
+.meas TRAN a2 FIND V(a) AT 2.5u
+.meas TRAN a3 FIND V(a) AT 6u
+.meas TRAN b1 FIND V(b) AT 2.7u
+.options numdgt=16 plotwinsize=0
+.end

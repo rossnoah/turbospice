@@ -1,0 +1,13 @@
+* L default Rser=1m at the OP (V source across the inductor), K-coupled inductor gets none
+V1 a 0 1m
+R1 a b 1
+L1 b 0 1u
+V2 c 0 1m
+R2 c d 1
+L2 d 0 1u
+L3 e 0 1u
+R3 e 0 1
+K1 L2 L3 0.5
+.op
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,10 @@
+* V PWL FILE= with SPICE suffixes and comments, plus scale factors
+V1 a 0 PWL FILE=cov_pwl.pwl
+V2 b 0 PWL VALUE_SCALE_FACTOR=-1 FILE=cov_pwl.pwl
+R1 a 0 1k
+R2 b 0 1k
+.tran 0 5u 0 10n
+.meas TRAN a1 FIND V(a) AT 1.5u
+.meas TRAN b1 FIND V(b) AT 2.5u
+.options numdgt=16 plotwinsize=0
+.end

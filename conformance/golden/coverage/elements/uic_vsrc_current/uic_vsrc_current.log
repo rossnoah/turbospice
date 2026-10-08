@@ -1,0 +1,18 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_57274_1487/uic_vsrc_current.cir
+Start Time: Thu Oct  8 04:30:05 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Per .tran options, skipping operating point for transient analysis.
+Total elapsed time: 0.561 seconds.
+Total iterations: 250
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_57274_1487/uic_vsrc_current.cir
+
+i0: I(V1)=3 at 0
+i1: I(V1)=-0.003 at 5e-07

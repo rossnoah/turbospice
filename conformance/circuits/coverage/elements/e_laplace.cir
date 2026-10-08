@@ -1,0 +1,9 @@
+* E Laplace= in AC: second-order lowpass, window/nfft parameters accepted
+V1 a 0 AC 1
+E1 o1 0 a 0 Laplace=1/(1+s/6.2832e5+(s/6.2832e5)**2)
+E2 o2 0 a 0 Laplace=1/(1+s*1u) window=1m nfft=1024
+.ac dec 10 1k 10Meg
+.meas AC m1 FIND mag(V(o1)) AT 100k
+.meas AC m2 FIND mag(V(o2)) AT 100k
+.options numdgt=16 plotwinsize=0
+.end

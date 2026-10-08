@@ -1,0 +1,8 @@
+* .tran startup: top-level sources ramp up in the first 20us
+V1 a 0 5
+R1 a 0 1k
+.tran 0 40u 0 100n startup
+.meas TRAN a1 FIND V(a) AT 5u
+.meas TRAN a2 FIND V(a) AT 30u
+.options numdgt=16 plotwinsize=0
+.end

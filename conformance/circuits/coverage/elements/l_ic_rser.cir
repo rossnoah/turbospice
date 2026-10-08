@@ -1,0 +1,16 @@
+* L ic= initial current; default 1 mOhm Rser vs explicit Rser=0 vs K-coupled (no default Rser)
+L1 a 0 1m ic=10m
+R1 a 0 10
+V2 b 0 1m
+L2 b 0 1m
+V3 c 0 1m
+L3 c 0 1m Rser=0.5
+L4 d 0 1m ic=2m Rser=0
+R4 d 0 5
+.tran 0 200u 0 1u
+.meas TRAN i1 FIND I(L1) AT 100u
+.meas TRAN i2 FIND I(L2) AT 200u
+.meas TRAN i3 FIND I(L3) AT 200u
+.meas TRAN i4 FIND I(L4) AT 100u
+.options numdgt=16 plotwinsize=0
+.end

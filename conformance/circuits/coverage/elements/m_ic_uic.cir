@@ -1,0 +1,12 @@
+* M IC=Vds,Vgs,Vbs with .tran uic
+* tspice: signals=V(d),V(g)
+.model NM NMOS(level=1 Kp=50u Vto=0.7 Cgso=1n Cgdo=1n)
+VDD vdd 0 3
+RD vdd d 1k
+RG g 0 10k
+M1 d g 0 0 NM L=1u W=10u IC=1,2,0
+.tran 0 10u 0 10n uic
+.meas TRAN vgmax MAX V(g)
+.meas TRAN vd1 FIND V(d) AT 1u
+.options numdgt=16 plotwinsize=0
+.end

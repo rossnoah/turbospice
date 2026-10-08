@@ -1,0 +1,12 @@
+* X instance with the PSpice params: keyword and with m= (undocumented in the help)
+.subckt div in out top=1k bot=1k
+R1 in out {top}
+R2 out 0 {bot}
+.ends
+V1 a 0 10
+X1 a o1 div params: top=3k
+X2 a o2 div m=2
+R9 o2 0 1k
+.op
+.options numdgt=16 plotwinsize=0
+.end

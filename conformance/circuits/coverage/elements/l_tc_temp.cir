@@ -1,0 +1,12 @@
+* L tc1/tc2 and instance temp= (AC magnitude of an RL divider)
+* tspice: tier=known-diff reason="inductor tc1/tc2 (with temp=) are ignored by tspice"
+V1 a 0 AC 1
+R1 a b 100
+L1 b 0 1m tc1=0.01 tc2=1e-4 temp=77
+R2 a c 100
+L2 c 0 1m tc1=0.01
+.ac list 10k
+.meas AC vb FIND mag(V(b)) AT 10k
+.meas AC vc FIND mag(V(c)) AT 10k
+.options numdgt=16 plotwinsize=0
+.end

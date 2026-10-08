@@ -1,0 +1,9 @@
+* B source ic= on a V= with ddt(): LTspice starts the derivative at ic
+* tspice: tier=known-diff reason="B-source ic= is ignored: LTspice starts ddt() at the ic value (V(d)=0.25 for the first steps)"
+V1 a 0 PULSE(0 1 1u 1u 1u 3u 10u)
+B1 d 0 V=ddt(V(a))*1u ic=0.25
+R1 d 0 1k
+.tran 0 3u 0 10n
+.meas TRAN d1 FIND V(d) AT 1.5u
+.options numdgt=16 plotwinsize=0
+.end

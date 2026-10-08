@@ -1,0 +1,13 @@
+* V and I wavefile= with chan= (our own 2-channel 16-bit .wav)
+V1 a 0 wavefile=cov_tone.wav
+V2 b 0 wavefile=cov_tone.wav chan=1
+I3 0 c wavefile=cov_tone.wav chan=1
+R1 a 0 1k
+R2 b 0 1k
+R3 c 0 1k
+.tran 0 2m 0 10u
+.meas TRAN a1 FIND V(a) AT 0.3m
+.meas TRAN b1 FIND V(b) AT 0.7m
+.meas TRAN c1 FIND V(c) AT 0.7m
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,10 @@
+* A OTA: Rclamp/epsilon compliance clamp, Cout load, AC gain
+* tspice: vars=any reason="in .ac LTspice omits the OTA input-pin currents I1(A1)/I2(A1) from the .raw; tspice writes them"
+V1 inp 0 0 AC 1
+A1 inp 0 0 0 0 0 o1 0 OTA G=1m Iout=1m Rout=100k Vhigh=1 Vlow=-1 Rclamp=10 epsilon=0.1
+A2 inp 0 0 0 0 0 o2 0 OTA G=1m Iout=1m Rout=10k Cout=1n linear Vhigh=10 Vlow=-10
+.ac dec 10 1k 1Meg
+.meas AC g1 FIND mag(V(o2)) AT 1k
+.meas AC f3 WHEN mag(V(o2))=7.07 FALL=1
+.options numdgt=16 plotwinsize=0
+.end

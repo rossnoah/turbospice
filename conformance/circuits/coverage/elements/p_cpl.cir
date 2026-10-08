@@ -1,0 +1,14 @@
+* P coupled lossy lines (undocumented KSPICE CPL model), two conductors
+* tspice: tier=known-diff reason="P (CPL coupled lines) is not supported by tspice: the P letter is rejected at parse time"
+V1 a 0 PULSE(0 1 0 1n 1n 5n 100n)
+R1 a in1 50
+R3 0 in2 50
+P1 in1 in2 0 out1 out2 0 pmod
+R2 out1 0 50
+R4 out2 0 50
+.model pmod CPL R=0.2 0 0.2 L=9e-9 1e-9 9e-9 G=0 0 0 C=4e-12 -1e-12 4e-12 length=0.1
+.tran 0 20n 0 0.05n
+.meas TRAN v1 FIND V(out1) AT 10n
+.meas TRAN v2 MAX V(out2)
+.options numdgt=16 plotwinsize=0
+.end

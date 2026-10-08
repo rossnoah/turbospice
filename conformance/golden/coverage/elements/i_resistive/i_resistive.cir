@@ -1,0 +1,7 @@
+* I source R= form: the element is a resistor
+* tspice: tier=known-diff reason="I source R= form: tspice gives zero current, LTspice a 500 ohm resistor"
+I2 b 0 R=500
+V2 b 0 1
+.op
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,11 @@
+* B source V= with ddt(), and I= into a capacitor
+V1 a 0 PULSE(0 1 1u 1u 1u 3u 10u)
+B1 d 0 V=ddt(V(a))*1u
+R1 d 0 1k
+B2 0 c I=1m*V(a)
+C2 c 0 1n
+.tran 0 10u 0 10n
+.meas TRAN d_at2 FIND V(d) AT 1.5u
+.meas TRAN c_end FIND V(c) AT 10u
+.options numdgt=16 plotwinsize=0
+.end

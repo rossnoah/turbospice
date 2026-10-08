@@ -1,0 +1,10 @@
+* A DFLOP: D fed from /Q (toggle), clock PULSE, Trise on outputs
+* tspice: tier=known-diff reason="A-device Trise ramp lags 0.5-1 ns behind LTspice (ramp starts at a different accepted point)"
+V1 clk 0 PULSE(0 1 1u 10n 10n 1u 2u 5)
+A1 nq 0 clk 0 0 nq q 0 DFLOP Trise=10n
+.tran 0 12u 0 40n
+.meas TRAN t1 WHEN V(q)=0.5 RISE=1
+.meas TRAN t2 WHEN V(q)=0.5 FALL=1
+.meas TRAN t3 WHEN V(q)=0.5 RISE=2
+.options numdgt=16 plotwinsize=0
+.end

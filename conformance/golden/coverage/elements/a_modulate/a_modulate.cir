@@ -1,0 +1,10 @@
+* A MODULATE: VCO with mark/space; FM input stepped from 0 to 1 V
+Vfm fm 0 PWL(0 0 50u 0 50.001u 1)
+A1 fm 0 0 0 0 0 out 0 MODULATOR mark=100k space=20k
+R1 out 0 1k
+.tran 0 100u 0 50n
+.meas TRAN c_lo WHEN V(out)=0 CROSS=2
+.meas TRAN c_hi WHEN V(out)=0 CROSS=20
+.meas TRAN vmax MAX V(out) FROM 0 TO 50u
+.options numdgt=16 plotwinsize=0
+.end

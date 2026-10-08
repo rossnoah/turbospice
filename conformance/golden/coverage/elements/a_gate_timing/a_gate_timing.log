@@ -1,0 +1,23 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_45902_6582/a_gate_timing.cir
+Start Time: Thu Oct  8 04:29:14 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.144 seconds.
+Total iterations: 2190
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_45902_6582/a_gate_timing.cir
+
+td_rise: V(o_td)=0.5 AT 1.5075e-06
+td_fall: V(o_td)=0.5 AT 5.515e-06
+tr_mid: V(o_tr)=0.5 AT 1.51500460056e-06
+tf_mid: V(o_tr)=0.5 AT 5.13e-06
+tau_v: V(o_tau)=0.625810897687 at 1.3e-06
+cout_v: V(o_cout)=0.622472757271 at 1.2e-06
+inv_mid: V(o_inv)=0.5 AT 5.1445e-06

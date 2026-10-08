@@ -1,0 +1,10 @@
+* Z MESFET m=3 (parallel devices), including the gate leakage at the OP
+* tspice: tier=known-diff reason="MESFET m= does not scale the gate-junction gmin leakage in tspice (Ig 4e-12 vs 1.3e-11 A)"
+.model MF NMF(Vto=-1.5 Beta=10m Lambda=0.05 Alpha=2 B=0.3)
+VDD d 0 3
+VG g 0 -0.5
+Z3 d g s3 MF m=3
+R3 s3 0 10
+.op
+.options numdgt=16 plotwinsize=0
+.end

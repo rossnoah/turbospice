@@ -1,0 +1,16 @@
+* J IC=Vds,Vgs and Q IC=Vbe,Vce with .tran uic
+.model JN NJF(Beta=1m Vto=-2 Cgs=10p Cgd=10p)
+.model QN NPN(Is=1e-15 Bf=100 Cje=10p Cjc=10p)
+R1 d 0 1k
+RG g 0 1k
+J1 d g 0 JN IC=1,-0.5
+R2 c 0 1k
+RB b 0 1k
+Q1 c b 0 QN IC=0.6,2
+.tran 0 200n 0 1n uic
+.meas TRAN vd0 FIND V(d) AT 1n
+.meas TRAN vg0 FIND V(g) AT 1n
+.meas TRAN vc0 FIND V(c) AT 1n
+.meas TRAN vb0 FIND V(b) AT 1n
+.options numdgt=16 plotwinsize=0
+.end

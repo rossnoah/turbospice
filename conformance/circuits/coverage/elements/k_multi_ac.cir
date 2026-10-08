@@ -1,0 +1,20 @@
+* K with three inductors on one line, a negative coefficient, a pairwise statement
+V1 a 0 AC 1
+R1 a p 10
+L1 p 0 100u
+L2 s 0 400u
+L3 t 0 25u
+K1 L1 L2 L3 0.95
+R2 s 0 1k
+R3 t 0 50
+L4 p q 10u
+L5 r 0 10u
+K2 L4 L5 -0.8
+R4 q 0 10
+R5 r 0 10
+.ac dec 10 1k 1Meg
+.meas AC vs FIND mag(V(s)) AT 10k
+.meas AC vt FIND mag(V(t)) AT 10k
+.meas AC pr FIND ph(V(r)) AT 10k
+.options numdgt=16 plotwinsize=0
+.end

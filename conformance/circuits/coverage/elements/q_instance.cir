@@ -1,0 +1,22 @@
+* Q instance params: area, substrate node, off, temp, IC=
+.model QN NPN(Is=1e-15 Bf=100 Vaf=50 Rb=10 Cjs=1p)
+.model QP PNP(Is=1e-15 Bf=80 Vaf=40)
+VCC c 0 5
+VB b 0 0.7
+Q1 c b e1 QN
+R1 e1 0 10
+Q2 c b e2 QN 2.5
+R2 e2 0 10
+Q3 c b e3 0 QN
+R3 e3 0 10
+Q4 c b e4 QN temp=60
+R4 e4 0 10
+Q5 c b e5 QN off
+R5 e5 0 10
+VEE ne 0 -5
+VBP bp 0 -0.7
+Q6 ne bp ep QP
+R6 ep 0 10
+.op
+.options numdgt=16 plotwinsize=0
+.end

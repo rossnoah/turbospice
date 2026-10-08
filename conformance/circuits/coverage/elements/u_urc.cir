@@ -1,0 +1,12 @@
+* U uniform RC line: L= and N= (explicit and automatic lumps)
+.model RCL URC(Rperl=1k Cperl=1p K=2 Fmax=1G)
+V1 a 0 PULSE(0 1 0 1n 1n 1m 2m)
+U1 a b 0 RCL L=1m N=6
+R1 b 0 1Meg
+U2 a c 0 RCL L=1m
+R2 c 0 1Meg
+.tran 0 5n 0 20p
+.meas TRAN vb FIND V(b) AT 2n
+.meas TRAN vc FIND V(c) AT 2n
+.options numdgt=16 plotwinsize=0
+.end

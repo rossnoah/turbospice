@@ -1,0 +1,12 @@
+* C temp= with tc1/tc2 from a CAP .model (dt from tnom)
+.model CM CAP tc1=0.01 tc2=1e-4
+V1 a 0 AC 1
+R1 a b 1k
+C1 b 0 CM 1n temp=77
+R2 a c 1k
+C2 c 0 CM 1n
+.ac list 159.155k
+.meas AC vb FIND mag(V(b)) AT 159.155k
+.meas AC vc FIND mag(V(c)) AT 159.155k
+.options numdgt=16 plotwinsize=0
+.end

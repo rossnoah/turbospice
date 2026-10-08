@@ -1,0 +1,17 @@
+* V SINE: offset/amp/freq, delay, damping theta, phase, Ncycles (non-integer), SIN alias
+V1 a 0 SINE(1 2 100k)
+V2 b 0 SINE(0 1 100k 3u 5e4 45)
+V3 c 0 SINE(0 1 100k 0 0 90 2.25)
+V4 d 0 SIN(0.5 1 50k)
+R1 a 0 1k
+R2 b 0 1k
+R3 c 0 1k
+R4 d 0 1k
+.tran 0 40u 0 100n
+.meas TRAN a1 FIND V(a) AT 2.6u
+.meas TRAN b0 FIND V(b) AT 1u
+.meas TRAN b1 FIND V(b) AT 7.7u
+.meas TRAN c1 FIND V(c) AT 30u
+.meas TRAN d1 FIND V(d) AT 13u
+.options numdgt=16 plotwinsize=0
+.end

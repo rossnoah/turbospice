@@ -1,0 +1,12 @@
+* W current switch: It/Ih hysteresis, sensed through a V source
+.model CS CSW(Ron=1 Roff=1Meg It=1m Ih=0.3m)
+I1 0 x PWL(0 0 10u 2m 20u 0)
+Vs x 0 0
+V2 a 0 1
+W1 a o Vs CS
+R1 o 0 1k
+.tran 0 20u 0 50n
+.meas TRAN up1 WHEN V(o)=0.5 RISE=1
+.meas TRAN dn1 WHEN V(o)=0.5 FALL=1
+.options numdgt=16 plotwinsize=0
+.end

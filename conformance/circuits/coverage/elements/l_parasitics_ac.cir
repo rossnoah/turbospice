@@ -1,0 +1,13 @@
+* L instance parasitics in AC: Rser, Rpar, Cpar, m
+V1 a 0 AC 1
+R0 a b 50
+L1 b c 10u Rser=2 Rpar=10k Cpar=10p
+R1 c 0 50
+R2 a d 50
+L2 d e 10u m=4
+R3 e 0 50
+.ac dec 20 10k 100Meg
+.meas AC vres MAX mag(V(b,c))
+.meas AC ve FIND mag(V(e)) AT 1Meg
+.options numdgt=16 plotwinsize=0
+.end

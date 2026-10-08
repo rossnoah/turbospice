@@ -1,0 +1,22 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_47804_24157/c_lser_rlshunt.cir
+Start Time: Thu Oct  8 04:29:28 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+C1: Increased Cpar to 1e-14
+C2: Increased Cpar to 1e-14
+.OP point found by inspection.
+.OP point found by inspection.
+Total elapsed time: 0.280 seconds.
+Total iterations: 0
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_47804_24157/c_lser_rlshunt.cir
+
+b1: mag(V(b))=(-15.962510105dB,0°) at 5000000
+b2: mag(V(b))=(-59.1010812613dB,0°) at 7100000
+c1: mag(V(c))=(-18.3783211245dB,0°) at 7100000

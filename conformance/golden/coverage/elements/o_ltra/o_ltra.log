@@ -1,0 +1,20 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_44688_5788/o_ltra.cir
+Start Time: Thu Oct  8 04:18:47 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+lossy: using linear interpolation because trytocompact option specified
+.OP point found by inspection.
+.OP point found by inspection.
+Total elapsed time: 1.281 seconds.
+Total iterations: 1234
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_44688_5788/o_ltra.cir
+
+tout: V(out)=0.2 AT 5.44197121125e-09
+vout: V(out)=0.454567354914 at 2e-08

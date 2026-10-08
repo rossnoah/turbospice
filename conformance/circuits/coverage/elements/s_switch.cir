@@ -1,0 +1,23 @@
+* S voltage switch: Vt/Vh hysteresis, smooth (Vh<0), on/off initial state flags
+* tspice: tier=known-diff edge_level=mid edge_signals=V(o1),I(R1),I(S1),I(V2) reason="hysteretic S switch: tspice places a time point exactly on the Vt-Vh threshold and switches one point (0.5 ns) later; LTspice lands 8 ps past it and switches there (falling edge 7 ns apart after interpolation)"
+.model SH SW(Ron=1 Roff=1Meg Vt=1.0123 Vh=0.3)
+.model SS SW(Ron=10 Roff=100k Vt=1 Vh=-0.5)
+V1 c 0 PWL(0 0 10u 2 20u 0)
+V2 a 0 1
+S1 a o1 c 0 SH
+R1 o1 0 1k
+S2 a o2 c 0 SS
+R2 o2 0 1k
+Vk k 0 1
+S3 a o3 k 0 SH on
+R3 o3 0 1k
+S4 a o4 k 0 SH off
+R4 o4 0 1k
+.tran 0 20u 0 50n
+.meas TRAN up1 WHEN V(o1)=0.5 RISE=1
+.meas TRAN dn1 WHEN V(o1)=0.5 FALL=1
+.meas TRAN s2 FIND V(o2) AT 5u
+.meas TRAN o3 FIND V(o3) AT 1u
+.meas TRAN o4 FIND V(o4) AT 1u
+.options numdgt=16 plotwinsize=0
+.end

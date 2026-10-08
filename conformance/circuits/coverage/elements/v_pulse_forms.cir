@@ -1,0 +1,19 @@
+* V PULSE: full form, Ncycles, 5-argument form (Ton/Tperiod omitted), zero rise/fall
+V1 a 0 PULSE(0 1 1u 100n 300n 2u 5u)
+R1 a 0 1k
+V2 b 0 PULSE(-1 2 0 200n 200n 1u 3u 2)
+R2 b 0 1k
+V3 c 0 PULSE(0 1 2u 1u 1u)
+R3 c 0 1k
+V4 d 0 PULSE(0 1 1u 0 0 1u 4u)
+R4 d 0 1k
+.tran 0 15u 0 30n
+.meas TRAN a1 FIND V(a) AT 1.05u
+.meas TRAN a2 FIND V(a) AT 3.2u
+.meas TRAN a3 FIND V(a) AT 7.1u
+.meas TRAN b1 FIND V(b) AT 7u
+.meas TRAN c1 FIND V(c) AT 2.5u
+.meas TRAN c2 FIND V(c) AT 14u
+.meas TRAN d1 WHEN V(d)=0.5 RISE=2
+.options numdgt=16 plotwinsize=0
+.end
