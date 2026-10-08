@@ -6,7 +6,7 @@ import { setPngDpi } from "./exportImage";
 import { cardSpots, traceCoverage } from "./floating";
 import { buildPaneModel } from "./plotmodel";
 import { LTSPICE_TRACES, PUBLICATION_TRACES, plotColors, stepPalette } from "./prefs";
-import { axisPrefix, drawPane, lineDash, paneGeom, stepColor, tickLabels, traceDash, traceLabelColor } from "./render";
+import { axisPrefix, curveLabel, drawPane, lineDash, paneGeom, stepColor, tickLabels, traceDash, traceLabelColor } from "./render";
 import * as S from "./state";
 import { RecordingContext, parseCss, parseFont, pdfText, toPdf, toSvg } from "./vector";
 import { linearTicks, logTicks } from "./axes";
@@ -38,7 +38,7 @@ describe("plot themes", () => {
     const C = plotColors("ltspice");
     expect(C.bg).toBe("#000000");
     expect(C.trace(0)).toBe(LTSPICE_TRACES[0]);
-    expect(C.trace(1)).toBe("#0000ff");
+    expect(C.trace(1)).toBe("#5078ff");
     expect(C.trace(2)).toBe("#ff0000");
     expect(C.style.titleSize).toBeNull();
     expect(C.style.tickWeight).toBe(700);
@@ -61,6 +61,8 @@ describe("plot themes", () => {
     // Publication: plain numbers on the ticks, the (prefixed) unit in the axis title.
     expect(tickLabels(linearTicks(-20, 0, 2), "dB", false, P)[0]).toBe("−20");
     expect(tickLabels(linearTicks(0, 5e-3, 5), "s", false, P)).toEqual(["0", "1", "2", "3", "4", "5"]);
+    // Every tick has the step's decimals (journal style).
+    expect(tickLabels(linearTicks(0, 1, 5), "V", false, P)).toEqual(["0.0", "0.2", "0.4", "0.6", "0.8", "1.0"]);
     expect(axisPrefix(linearTicks(0, 5e-3, 5), "s", false).prefix).toBe("m");
     expect(tickLabels(logTicks(10, 1e6, 6), "Hz", true, P)).toContain("1k");
   });
@@ -70,8 +72,20 @@ describe("plot themes", () => {
     expect(C.style.titleSize).toBeNull();
     expect(C.style.gridDash.length).toBeGreaterThan(0);
     expect(C.style.ltspiceTicks).toBe(true);
-    expect(C.style.cursorMarker).toBe("number");
+    expect(C.style.cursorMarker).toBe("tag");
+    expect(C.style.cursorHorizontal).toBe(true);
     expect(C.trace(0)).not.toBe(LTSPICE_TRACES[0]);
+  });
+  it("Publication cursors are solid grey hairlines without horizontal lines", () => {
+    const C = plotColors("publication");
+    expect(C.style.cursorDash).toEqual([]);
+    expect(C.style.cursorHorizontal).toBe(false);
+    expect(C.cursor[0]).toBe(C.cursor[1]);
+  });
+  it("complex traces get one figure-legend entry per curve", () => {
+    expect(curveLabel("V(out)", "db", "dB")).toBe("|V(out)| (dB)");
+    expect(curveLabel("V(out)", "phase", "°")).toBe("∠V(out) (°)");
+    expect(curveLabel("V(out)", "im", "V")).toBe("Im V(out)");
   });
   it("Publication: boxed legend and a distinct line style per trace", () => {
     const P = plotColors("publication").style;

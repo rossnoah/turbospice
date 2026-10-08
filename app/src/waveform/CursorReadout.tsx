@@ -1,16 +1,17 @@
 /**
  * Cursor readout: a compact grid like LTspice's cursor window. Rows are
- * cursor 1, cursor 2 and their difference (Δ, plus 1/Δt and slope for
- * time data); columns follow the data: Time | Value for transients,
+ * cursor 1, cursor 2 and their difference (Δ, plus Freq = 1/Δt and Slope
+ * for time data); columns follow the data: Time | Value for transients,
  * Freq | Mag | Phase for AC (group delay optional, from the readout menu).
- * Each cursor row shows its trace name in the trace colour once. Docked at
- * the right edge or floating; stepped datasets get a run switcher per cursor.
- * The LTspice plot style uses LTspice's own field layout.
+ * Each cursor row shows its trace name in the trace colour once. Docked
+ * under the plot or floating; stepped datasets get a run switcher per
+ * cursor. Every plot style uses the same grid; the LTspice style only
+ * changes its colours and font.
  */
-import { ChevronLeft, ChevronRight, Copy, Ellipsis, GripHorizontal, PanelRight, PanelRightClose, Timer, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, Ellipsis, GripHorizontal, PanelBottom, PanelBottomClose, Timer, X } from "lucide-react";
 import { useStore } from "../util/store";
 import { notify } from "../ui/toast";
-import { asciiMinus, formatEngLabel as fmtEng } from "./axes";
+import { formatEngLabel } from "./axes";
 import { openWaveMenu } from "./ContextMenu";
 import type { CursorReading, WaveformController } from "./controller";
 import { useFloating } from "./floating";
@@ -20,7 +21,7 @@ const DIGITS = 5;
 const GROUP_DELAY = "Group delay";
 
 export interface ReadoutRow {
-  kind: "cursor" | "delta" | "rate";
+  kind: "cursor" | "delta" | "freq" | "slope";
   /** 0 or 1 for cursor rows. */
   index?: 0 | 1;
   label: string;
@@ -39,6 +40,18 @@ function xHeader(unit: string): string {
 }
 
 /**
+ * A readout value: 5 significant digits with a thin space before the unit
+ * ("666.67 Hz", "−0.511 dB"); degrees stay attached ("−19.46°").
+ */
+export function fmtReadout(v: number | undefined, unit: string): string {
+  if (v === undefined || !Number.isFinite(v)) return "";
+  const s = formatEngLabel(v, unit, DIGITS);
+  const m = /^([−-]?[\d.]+(?:e[-+]?\d+)?)(.+)$/.exec(s);
+  if (!m || m[2] === "°") return s;
+  return `${m[1]}\u2009${m[2]}`;
+}
+
+/**
  * The readout grid for one or two cursor readings (pure; tested). Values
  * that can't be compared (different units, missing) are left blank.
  */
@@ -50,7 +63,7 @@ export function readoutGrid(a: CursorReading | null, b: CursorReading | null, op
   for (const r of readings) for (const v of r.values) if (!labels.includes(v.label) && (opts.groupDelay || v.label !== GROUP_DELAY)) labels.push(v.label);
   const xv = readings.find((r) => r.xValue)?.xValue;
   const cols = [xHeader(first.xUnit), ...(xv ? [xv.label === "x" ? "X value" : xv.label] : []), ...labels.map((l) => COL_NAMES[l] ?? l)];
-  const f = (v: number | undefined, unit: string) => (v === undefined || !Number.isFinite(v) ? "" : fmtEng(v, unit, DIGITS));
+  const f = fmtReadout;
   const val = (r: CursorReading, l: string) => r.values.find((v) => v.label === l);
   const rows: ReadoutRow[] = readings.map((r) => ({
     kind: "cursor",
@@ -72,11 +85,14 @@ export function readoutGrid(a: CursorReading | null, b: CursorReading | null, op
       cells: [f(dx, a.xUnit), ...(xv ? [f(dxv, a.xValue?.unit ?? "")] : []), ...labels.map((l) => f(same(l)?.d, same(l)?.unit ?? ""))],
     });
     if (a.xUnit === "s" && dx !== 0 && !xv) {
+      // LTspice's Freq (1/Δt) under Time and Slope (Δ/Δt) under each value, on their own labelled rows.
+      const blank = labels.map(() => "");
+      rows.push({ kind: "freq", label: "Freq", cells: [f(1 / Math.abs(dx), "Hz"), ...blank] });
       rows.push({
-        kind: "rate",
-        label: "/Δt",
+        kind: "slope",
+        label: "Slope",
         cells: [
-          f(1 / Math.abs(dx), "Hz"),
+          "",
           ...labels.map((l) => {
             const d = same(l);
             return d ? f(d.d / dx, d.unit ? `${d.unit}/s` : "") : "";
@@ -93,8 +109,8 @@ export function readoutText(readings: CursorReading[], grid: ReadoutGrid): strin
   const name = (i: 0 | 1 | undefined) => readings.find((r) => r.index === i)?.traceName ?? "";
   const lines = [["", "Trace", ...grid.cols].join("\t")];
   for (const row of grid.rows) {
-    const label = row.kind === "cursor" ? `Cursor ${row.label}` : row.kind === "delta" ? "Diff" : "1/Δt, slope";
-    lines.push([label, row.kind === "cursor" ? name(row.index) : "", ...row.cells].join("\t"));
+    const label = row.kind === "cursor" ? `Cursor ${row.label}` : row.kind === "delta" ? "Diff" : row.label;
+    lines.push([label, row.kind === "cursor" ? name(row.index) : "", ...row.cells.map((c) => c.replace(/\u2009/g, " "))].join("\t"));
   }
   return lines.join("\n");
 }
@@ -103,6 +119,7 @@ export function CursorReadout({ doc }: { doc: WaveformController }) {
   const prefs = useStore(wavePrefs);
   const a = doc.cursorReading(0);
   const b = doc.cursorReading(1);
+  // The stored value "right" predates docking under the plot; it means "docked".
   const docked = prefs.readoutDock === "right";
   const float = useFloating(doc, "readoutPos", !docked && !!(a || b));
   if (!a && !b) return null;
@@ -136,8 +153,8 @@ export function CursorReadout({ doc }: { doc: WaveformController }) {
               { id: "copy", label: "Copy Values", icon: Copy, onClick: copy },
               {
                 id: "dock",
-                label: docked ? "Float Readout" : "Dock at Right Edge",
-                icon: docked ? PanelRightClose : PanelRight,
+                label: docked ? "Float Readout" : "Dock Below Plot",
+                icon: docked ? PanelBottomClose : PanelBottom,
                 onClick: () => updateWavePrefs({ readoutDock: docked ? "float" : "right" }),
               },
             ]);
@@ -149,7 +166,7 @@ export function CursorReadout({ doc }: { doc: WaveformController }) {
           <X size={13} />
         </button>
       </div>
-      {lt ? <LtReadout a={a} b={b} doc={doc} /> : <ReadoutTable grid={grid} readings={readings} doc={doc} />}
+      <ReadoutTable grid={grid} readings={readings} doc={doc} />
     </div>
   );
 }
@@ -188,7 +205,7 @@ function ReadoutTable({ grid, readings, doc }: { grid: ReadoutGrid; readings: Cu
         {grid.rows.map((row) => {
           const r = row.kind === "cursor" ? readings.find((x) => x.index === row.index) : undefined;
           return (
-            <tr key={row.kind + row.label} className={`wv-rg-${row.kind}`} title={row.kind === "rate" ? "1/Δt and slope (Δ/Δt)" : undefined}>
+            <tr key={row.kind + row.label} className={`wv-rg-${row.kind}`} title={row.kind === "freq" ? "1/Δt" : row.kind === "slope" ? "Δ/Δt" : undefined}>
               <th className="wv-rg-tag">
                 {r ? (
                   <span className="wv-readout-tag" style={{ background: C.cursor[r.index] }}>
@@ -218,68 +235,3 @@ function ReadoutTable({ grid, readings, doc }: { grid: ReadoutGrid; readings: Cu
     </table>
   );
 }
-
-/**
- * LTspice-style layout (plot theme "LTspice style"): a group per cursor with
- * the trace name and Horz/Vert fields, then the Cursor2 − Cursor1 group with
- * Horz, Vert, Freq (1/Δx) and Slope.
- */
-function LtReadout({ a, b, doc }: { a: CursorReading | null; b: CursorReading | null; doc: WaveformController }) {
-  const na = "--  N/A  --";
-  const formatEngLabel = (v: number, unit: string, digits: number) => asciiMinus(fmtEng(v, unit, digits));
-  const field = (label: string, value: string | null) => (
-    <span className="lt-field">
-      <span className="lt-label">{label}:</span>
-      <span className={`lt-box${value === null ? " na" : ""}`}>{value ?? na}</span>
-    </span>
-  );
-  const group = (r: CursorReading | null, i: 0 | 1) => (
-    <div className="lt-group" key={i}>
-      <div className="lt-title">Cursor {i + 1}</div>
-      <div className="lt-trace">
-        {r?.traceName ?? ""}
-        {r?.runLabel && (
-          <span className="wv-readout-run">
-            <button aria-label="Previous step" onClick={() => doc.cursorRun(r.index, -1)}>
-              <ChevronLeft size={12} />
-            </button>
-            {r.runLabel}
-            <button aria-label="Next step" onClick={() => doc.cursorRun(r.index, 1)}>
-              <ChevronRight size={12} />
-            </button>
-          </span>
-        )}
-      </div>
-      <div className="lt-row">
-        {field("Horz", r ? formatEngLabel(r.x, r.xUnit, 6) : null)}
-        {field("Vert", r && r.values[0] ? formatEngLabel(r.values[0].value, r.values[0].unit, 7) : null)}
-      </div>
-      {r?.values.slice(1).map((v) => (
-        <div className="lt-row" key={v.label}>
-          {field(v.label, formatEngLabel(v.value, v.unit, 6))}
-        </div>
-      ))}
-    </div>
-  );
-  const dx = a && b ? b.x - a.x : null;
-  const dy = a && b && a.values[0] && b.values[0] && a.values[0].unit === b.values[0].unit ? b.values[0].value - a.values[0].value : null;
-  const unit = a?.values[0]?.unit ?? "";
-  return (
-    <div className="lt-readout">
-      {group(a, 0)}
-      {group(b, 1)}
-      <div className="lt-group">
-        <div className="lt-title">Diff (Cursor2 − Cursor1)</div>
-        <div className="lt-row">
-          {field("Horz", dx !== null && a ? formatEngLabel(dx, a.xUnit, 6) : null)}
-          {field("Vert", dy !== null ? formatEngLabel(dy, unit, 6) : null)}
-        </div>
-        <div className="lt-row">
-          {field("Freq", dx && a?.xUnit === "s" ? formatEngLabel(1 / Math.abs(dx), "Hz", 6) : null)}
-          {field("Slope", dx && dy !== null ? formatEngLabel(dy / dx, a && unit && a.xUnit ? `${unit}/${a.xUnit}` : "", 4) : null)}
-        </div>
-      </div>
-    </div>
-  );
-}
-

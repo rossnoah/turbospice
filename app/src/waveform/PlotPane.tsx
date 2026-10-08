@@ -32,7 +32,7 @@ import { interpAt, runLabel, type ComplexMode } from "./data";
 import { paneMenu, traceMenu } from "./menus";
 import type { PaneModel } from "./plotmodel";
 import { plotColors, wavePrefs } from "./prefs";
-import { drawPane, hitAnnotation, hitTrace, paneGeom, scalesFor, lineDash, stepKeyColor, traceLabelColor, RIGHT_MARGIN, RIGHT_MARGIN_AXIS, type CursorDraw, type Geom } from "./render";
+import { drawPane, hitAnnotation, hitTrace, paneGeom, scalesFor, legendParts, lineDash, stepKeyColor, traceLabelColor, RIGHT_MARGIN, RIGHT_MARGIN_AXIS, type CursorDraw, type Geom } from "./render";
 import { openSelectStepsDialog } from "./dialogs";
 import { fitChips } from "./stepkey";
 import type { Annotation, PaneState, ViewState, YScale } from "./state";
@@ -624,25 +624,25 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
   const boxed = C.style.legend === "boxed";
   // Figure styles give every trace its own line style; stepped panes tell traces apart by line style.
   const styled = multi || (boxed && !!C.style.traceDashes);
-  const items = pane.traces.map((t, k) => {
+  const items = pane.traces.flatMap((t, k) => {
     const li = Math.max(0, lineTraces.indexOf(t.id));
-    return (
-      <LegendItem
-        key={t.id}
-        doc={doc}
-        paneId={pane.id}
-        index={k}
-        trace={t}
-        color={boxed ? C.fg : traceLabelColor(C, t, stepped)}
-        lineColor={boxed && !(stepped && !t.rgb) ? C.trace(t.color, t.rgb) : undefined}
-        dash={styled ? lineDash(li, false, multi, C.style) : null}
-        phaseDash={styled && phased.has(t.id) ? lineDash(li, true, multi, C.style) : null}
-        stepped={stepped}
-        active={t.id === activeTrace}
-        missing={model.missing.includes(t)}
-        right={rightTraces.has(t.id)}
-      />
-    );
+    const common = {
+      doc,
+      paneId: pane.id,
+      index: k,
+      trace: t,
+      color: boxed ? C.fg : traceLabelColor(C, t, stepped),
+      lineColor: boxed && !(stepped && !t.rgb) ? C.trace(t.color, t.rgb) : undefined,
+      stepped,
+      active: t.id === activeTrace,
+      missing: model.missing.includes(t),
+      right: rightTraces.has(t.id),
+    };
+    // A figure legend gives a complex trace's two curves an entry each (|V(out)| (dB), ∠V(out) (°)).
+    const parts = boxed && styled ? legendParts(model, t.id, t.name) : null;
+    if (parts)
+      return parts.map((p) => <LegendItem key={`${t.id}:${p.phase ? "p" : "m"}`} {...common} label={p.label} dash={lineDash(li, p.phase, multi, C.style)} phaseDash={null} />);
+    return [<LegendItem key={t.id} {...common} dash={styled ? lineDash(li, false, multi, C.style) : null} phaseDash={styled && phased.has(t.id) ? lineDash(li, true, multi, C.style) : null} />];
   });
   const complexSwitch = doc.ds.complex && pane.traces.length > 0 && <ComplexModeSwitch mode={pane.complexMode} scale={pane.yScale} onChange={(v, s) => doc.setComplexMode(pane.id, v, s)} />;
 
@@ -713,6 +713,7 @@ function LegendItem({
   paneId,
   index,
   trace,
+  label,
   color,
   lineColor,
   dash,
@@ -726,6 +727,8 @@ function LegendItem({
   paneId: string;
   index: number;
   trace: { id: string; name: string; color: number; rgb?: string };
+  /** Text shown instead of the trace name (one curve of a complex trace). */
+  label?: string;
   color: string;
   /** Colour of the line sample (boxed legend), when it differs from the label colour. */
   lineColor?: string;
@@ -874,8 +877,7 @@ function LegendItem({
         ) : (
           <span className="wv-swatch" />
         )}
-        {trace.name}
-        {(c0 || c1) && <span className="wv-legend-cur">{c0 && c1 ? "1·2" : c0 ? "1" : "2"}</span>}
+        {label ?? trace.name}
         {right && (
           <span className="wv-legend-axis" title="Plotted on the right axis">
             ▸R

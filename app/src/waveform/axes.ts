@@ -61,7 +61,12 @@ export function panRange(r: Range, deltaT: number, log: boolean): Range {
   return { min: r.min + deltaT, max: r.max + deltaT };
 }
 
-/** Expand a data range to nice tick boundaries (for autoscaled y axes). */
+/**
+ * Expand a data range to nice tick boundaries (for autoscaled y axes). Data
+ * that would lie on (or within 1 % of) the frame gets one more tick of
+ * headroom, so a trace never merges with the frame: 0 … 1 V becomes
+ * −0.2 … 1.2 V, while 0.03 … 0.97 V stays 0 … 1 V.
+ */
 export function niceRange(min: number, max: number, approxTicks = 6): Range {
   if (!Number.isFinite(min) || !Number.isFinite(max)) return { min: -1, max: 1 };
   if (max < min) [min, max] = [max, min];
@@ -71,9 +76,12 @@ export function niceRange(min: number, max: number, approxTicks = 6): Range {
     max += pad;
   }
   const { step } = niceTicks(min, max, approxTicks);
-  const lo = Math.floor(min / step + 1e-9) * step;
-  const hi = Math.ceil(max / step - 1e-9) * step;
-  return { min: lo, max: hi > lo ? hi : lo + step };
+  const near = (max - min) * 0.01;
+  let lo = Math.floor(min / step + 1e-9) * step;
+  let hi = Math.ceil(max / step - 1e-9) * step;
+  if (min - lo < near) lo -= step;
+  if (hi - max < near) hi += step;
+  return { min: cleanMultiple(Math.round(lo / step), step), max: cleanMultiple(Math.round(hi / step), step) };
 }
 
 /** Log axis range expanded to whole decades. */
@@ -193,10 +201,14 @@ export function isPlainUnit(unit: string): boolean {
   return PLAIN_UNITS.has(unit);
 }
 
-/** Plain-number labels for linear ticks divided by `scale` (the unit and prefix go in the axis title). */
+/**
+ * Plain-number labels for linear ticks divided by `scale` (the unit and
+ * prefix go in the axis title). Every label has the decimals of the step,
+ * as in a journal figure: 0.0, 0.2 … 1.0.
+ */
 export function formatScaledTicks(ticks: number[], step: number, scale: number): string[] {
   const dec = Math.max(0, Math.min(9, -Math.floor(Math.log10(step / scale) + 1e-9)));
-  return ticks.map((t) => (Math.abs(t) < step * 1e-6 ? "0" : fmtSigned(trimZeros((t / scale).toFixed(dec)))));
+  return ticks.map((t) => (Math.abs(t) < step * 1e-6 ? (0).toFixed(dec) : fmtSigned((t / scale).toFixed(dec))));
 }
 
 /** A hyphen-minus instead of "−" (LTspice look). */

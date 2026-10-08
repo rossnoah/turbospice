@@ -1,8 +1,8 @@
 /**
- * Chrome around the schematic canvas: the mode/hint bar above it, the
- * empty-state card on blank sheets and the zoom controls in the corner.
+ * Chrome around the schematic canvas: the mode hint (shown in the status
+ * bar), the empty-state card on blank sheets and the zoom controls in the corner.
  */
-import { Cpu, FolderOpen, Maximize, Minus, MousePointer2, Plus, Spline, Undo2, ZoomIn } from "lucide-react";
+import { Cpu, FolderOpen, Maximize, Minus, Plus, Spline, Undo2, ZoomIn } from "lucide-react";
 import { useSyncExternalStore, type JSX } from "react";
 import { formatKey, keysFor } from "../commands/keymap";
 import { executeCommand } from "../commands/registry";
@@ -30,26 +30,21 @@ function useRepaintSnapshot<T extends string | number | boolean>(doc: SchematicC
   );
 }
 
-/** "Wire · Click to start a wire…" above the canvas. */
-export function ModeBar({ doc }: { doc: SchematicController }): JSX.Element {
-  const text = useRepaintSnapshot(doc, () => {
+/**
+ * The current mode's hint ("Click to start · Esc to exit") for the status
+ * bar, the one place it is shown. `hover` (what the mouse is over, a
+ * diagnostic) takes its place while there is one.
+ */
+export function ModeHint({ doc, hover }: { doc: SchematicController; hover?: string }): JSX.Element {
+  const hint = useRepaintSnapshot(doc, () => {
     // A document kind may describe its modes itself (the symbol editor does).
     const own = (doc as { modeHintOverride?: (key: (cmd: string) => string) => ReturnType<typeof modeHint> }).modeHintOverride;
-    const h = own ? own.call(doc, keyOf) : modeHint(doc.editor.modeInfo(), keyOf, doc.probing());
-    return `${h.active ? 1 : 0}\u0000${h.mode}\u0000${h.hint}`;
+    return (own ? own.call(doc, keyOf) : modeHint(doc.editor.modeInfo(), keyOf, doc.probing())).hint;
   });
-  const [active, mode, hint] = text.split("\u0000");
-  const on = active === "1";
   return (
-    <div className={`sch-modebar${on ? " active" : ""}`} role="status" aria-live="polite">
-      <span className="sch-mode-badge">{on ? null : <MousePointer2 size={12} />}{mode}</span>
-      <span className="sch-mode-hint">{hint}</span>
-      {on && (
-        <button className="sch-mode-exit" onClick={() => executeCommand("sch.escape")} title="Leave this mode (Esc)">
-          Done <kbd>Esc</kbd>
-        </button>
-      )}
-    </div>
+    <span className="ts-status-item grow sch-mode-hint" role="status" aria-live="polite">
+      {hover || hint}
+    </span>
   );
 }
 

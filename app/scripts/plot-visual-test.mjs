@@ -226,7 +226,7 @@ try {
   const ic = await rectOf(p2, '[data-testid="integrate-card"]');
   if (!ro || !ic) fail("readout or integrate card missing");
   else if (overlap(area, ro) || overlap(area, ic)) fail(`docked readout/integrate overlap the plot ${JSON.stringify({ area, ro, ic })}`);
-  else ok("docked readout and integrate card sit beside the plot (R1-05)");
+  else ok("docked readout and integrate card sit under the plot, off the data (R1-05)");
   await p2.screenshot({ path: join(outDir, "docked-rail.png") });
   // Step key click hides a step.
   await p2.locator('[data-testid="step-key"] .wv-stepkey-item[data-run="1"]').click();

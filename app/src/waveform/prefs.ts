@@ -37,7 +37,7 @@ export interface WavePrefs {
   radians: boolean;
   /** User functions and parameters for expressions (LTspice `plot.defs`). */
   plotDefs: string;
-  /** Cursor readout: floating card, or docked at the right edge (never over the data). */
+  /** Cursor readout: floating card, or docked under the plot (never over the data; "right" is the legacy name). */
   readoutDock: "float" | "right";
   /** Update plots while a simulation runs (marching waveforms). */
   marching: boolean;
@@ -196,8 +196,14 @@ export interface PlotStyle {
   cursorDash: number[];
   /** Cursor number tags at the top of the plot. */
   cursorTags: boolean;
-  /** Where a cursor crosses its trace: the cursor number beside a plain crosshair (LTspice), or a ring. */
-  cursorMarker: "number" | "ring";
+  /**
+   * Where a cursor crosses its trace: the cursor number beside a plain
+   * crosshair (LTspice), the number in a filled tag (TurboSpice), or a
+   * small numbered ring (figure).
+   */
+  cursorMarker: "number" | "tag" | "ring";
+  /** Draw the horizontal line of the crosshair through each crossing. */
+  cursorHorizontal: boolean;
   /** Line style per trace (unstepped panes), so traces differ without colour; null: all solid. */
   traceDashes: number[][] | null;
   /** Tick labels are plain numbers; the unit (with its SI prefix) goes in the axis title. */
@@ -232,7 +238,8 @@ export const APP_STYLE: PlotStyle = {
   ltspiceTicks: true,
   cursorDash: [4, 3],
   cursorTags: false,
-  cursorMarker: "number",
+  cursorMarker: "tag",
+  cursorHorizontal: true,
   traceDashes: null,
   unitInTitle: false,
 };
@@ -257,6 +264,7 @@ export const LTSPICE_STYLE: PlotStyle = {
   cursorDash: [3, 3],
   cursorTags: false,
   cursorMarker: "number",
+  cursorHorizontal: true,
   traceDashes: null,
   unitInTitle: false,
 };
@@ -281,15 +289,17 @@ export const PUBLICATION_STYLE: PlotStyle = {
   mirrorTicks: true,
   traceWidth: 1.5,
   ltspiceTicks: false,
-  cursorDash: [4, 3],
+  // Solid grey hairlines, vertical only: never mistaken for a trace's dash pattern.
+  cursorDash: [],
   cursorTags: false,
   cursorMarker: "ring",
+  cursorHorizontal: false,
   traceDashes: PUBLICATION_DASHES,
   unitInTitle: true,
 };
 
-/** LTspice-style trace colour order on black: green, blue, red, teal, magenta, grey, … */
-export const LTSPICE_TRACES = ["#00ff00", "#0000ff", "#ff0000", "#00b4b4", "#ff00ff", "#909090", "#c8c800", "#008c00", "#8080ff", "#c85000"];
+/** LTspice-style trace colour order on black: green, blue (lightened to read on black), red, teal, magenta, grey, … */
+export const LTSPICE_TRACES = ["#00ff00", "#5078ff", "#ff0000", "#00b4b4", "#ff00ff", "#909090", "#c8c800", "#008c00", "#8080ff", "#c85000"];
 /**
  * Publication: black first, then dark, well-separated hues (colour-blind
  * safe Okabe–Ito picks, darkened); with the per-trace dashes they stay
@@ -369,7 +379,7 @@ function fixedColors(id: "ltspice" | "publication"): PlotColors {
     axis: "#000000",
     text: "#000000",
     fg: "#000000",
-    cursor: ["#444444", "#b0306a"],
+    cursor: ["#a6a6a6", "#a6a6a6"],
     accent: "#0072b2",
     dark: false,
     trace: (i, rgb) => rgb || PUBLICATION_TRACES[((i % 10) + 10) % 10],
