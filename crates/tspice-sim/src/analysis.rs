@@ -1375,7 +1375,19 @@ fn noise(
                     .get(&e.name)
                     .cloned()
                     .unwrap_or_else(|| e.name.clone()),
-                (noise_type_rank(e.kind, level), model_pos, i),
+                (
+                    // resistors with a RES model come after the plain ones
+                    // (oracle, coverage res_noise_*)
+                    if e.kind == tspice_netlist::circuit::ElementKind::Resistor
+                        && e.model.is_some()
+                    {
+                        Some(91)
+                    } else {
+                        noise_type_rank(e.kind, level)
+                    },
+                    model_pos,
+                    i,
+                ),
             )
         })
         .collect();

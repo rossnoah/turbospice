@@ -33,6 +33,11 @@ struct Resistor {
     m: f64,
     g: f64,
     noiseless: bool,
+    /// Model flicker noise `kf*|I|^af / (f^ef * L^lf * W^wf)` (oracle,
+    /// coverage res_noise_*): (kf, af, ef, L^lf * W^wf).
+    flicker: Option<(f64, f64, f64, f64)>,
+    /// Model `noise=0`: the resistor is noiseless but keeps its vector.
+    model_quiet: bool,
     h: [usize; 4],
 }
 
@@ -125,6 +130,26 @@ impl ResistorGroup {
             m: param(e, &["m"]).unwrap_or(1.0),
             g: 0.0,
             noiseless: super::has_flag(e, "noiseless"),
+            flicker: {
+                let kf = mp(model, "kf", 0.0);
+                (kf > 0.0).then(|| {
+                    // L only when given (defl, alias l), W defaults to 10 um
+                    let l = param(e, &["l"]).unwrap_or(mp(model, "defl", 0.0));
+                    let w = param(e, &["w"]).unwrap_or(mp(model, "defw", 1e-5));
+                    let lpart = if l > 0.0 {
+                        l.powf(mp(model, "lf", 1.0))
+                    } else {
+                        1.0
+                    };
+                    let wpart = if w > 0.0 {
+                        w.powf(mp(model, "wf", 1.0))
+                    } else {
+                        1.0
+                    };
+                    (kf, mp(model, "af", 2.0), mp(model, "ef", 1.0), lpart * wpart)
+                })
+            },
+            model_quiet: model.is_some() && mgiven(model, "noise") && mp(model, "noise", 1.0) == 0.0,
             h: [0; 4],
         };
         d.update(p.temp, p.tnom);
@@ -191,12 +216,37 @@ impl DeviceGroup for ResistorGroup {
                 Some(t) => super::junction::BOLTZ * (t + super::junction::CTOK),
                 None => c.kt(),
             };
-            out.push(NoiseSrc {
-                dev: d.name.clone(),
-                part: "",
-                port: NoisePort::Current(d.a, d.b),
-                psd: 4.0 * kt * d.g.abs(),
-            });
+            let quiet = if d.model_quiet { 0.0 } else { 1.0 };
+            let thermal = 4.0 * kt * d.g.abs() * quiet;
+            match d.flicker {
+                Some((kf, af, ef, geom)) => {
+                    // named `r` and `fid` next to the total (oracle)
+                    out.push(NoiseSrc {
+                        dev: d.name.clone(),
+                        part: "r",
+                        port: NoisePort::Current(d.a, d.b),
+                        psd: thermal,
+                    });
+                    let i = (c.x[d.a] - c.x[d.b]) * d.g;
+                    let fl = if c.freq > 0.0 {
+                        kf * i.abs().max(1e-38).powf(af) / (c.freq.powf(ef) * geom)
+                    } else {
+                        0.0
+                    };
+                    out.push(NoiseSrc {
+                        dev: d.name.clone(),
+                        part: "fid",
+                        port: NoisePort::Current(d.a, d.b),
+                        psd: fl * quiet,
+                    });
+                }
+                None => out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part: "",
+                    port: NoisePort::Current(d.a, d.b),
+                    psd: thermal,
+                }),
+            }
         }
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {

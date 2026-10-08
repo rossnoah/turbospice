@@ -85,13 +85,6 @@ mos3_tran_cgso tier=known-diff reason="wrong-result: MOS3 transient (Meyer gate 
 mos3_tran_tox tier=known-diff reason="wrong-result: MOS3 transient (Meyer gate caps) differs even for the base card"
 mos6_tran_tox tier=known-diff reason="wrong-result: MOS6 tox=10n/30n gate-cap transient differs"
 # Resistor
-res_noise_af tier=known-diff reason="unsupported: resistor flicker noise (kf/af, v(R.fid)) not modelled; noise vectors v(R.r)/v(R.fid) missing"
-res_noise_ef tier=known-diff reason="unsupported: resistor flicker noise (ef) not modelled"
-res_noise_kf tier=known-diff reason="unsupported: resistor flicker noise (kf) not modelled"
-res_noise_lf tier=known-diff reason="unsupported: resistor flicker noise (lf) not modelled"
-res_noise_wf tier=known-diff reason="unsupported: resistor flicker noise (wf) not modelled"
-res_noise_noise tier=known-diff reason="unsupported: RES model noise=0 (noiseless) ignored; vector set differs"
-res_noise_ipnoise tier=known-diff reason="small-diff: instance noise=0: noise vector set differs (LTspice drops v(R1))"
 # VBIC
 vbic_ac5 tier=known-diff reason="small-diff: the .ac substrate current Is (gmin across the reverse-biased substrate junction, 1e-10 A) of the m=7 instance is 1.7% lower in LTspice (m=2: 0.2%); the other currents, including those of area instances, agree"
 vbic_dc1 tier=known-diff reason="small-diff (LTspice convergence): is=1e-13 at Vc=5 V, Vb=1.1 and 1.2 V: LTspice Ic is not monotonic (0.3092, 0.3056, 0.3121 A) where tspice gives 0.3115, 0.3121, 0.3121 A; the points before and after agree to 1e-14"

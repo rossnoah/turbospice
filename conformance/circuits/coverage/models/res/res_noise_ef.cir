@@ -1,5 +1,4 @@
 * Resistor RES model: noise vs ef (0.5, 1, 2)
-* tspice: tier=known-diff reason="unsupported: resistor flicker noise (ef) not modelled"
 V1 a 0 1
 R1 a n MN 1k
 R2 n 0 1k
