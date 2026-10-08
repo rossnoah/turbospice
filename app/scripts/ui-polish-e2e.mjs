@@ -178,6 +178,37 @@ try {
     await page.close();
   }
 
+  if (want("cheat")) {
+    // G-07: the cheat sheet closes with Esc and sits under the backstage.
+    const page = await newApp();
+    await open(page, join(work, "demo_rc.asc"));
+    const cmd = (id) =>
+      page.evaluate(async (c) => {
+        const { executeCommand } = await import("/src/commands/registry.ts");
+        executeCommand(c);
+      }, id);
+    await cmd("help.cheatSheet");
+    await page.waitForSelector(".ts-cheat");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(200);
+    check((await page.locator(".ts-cheat").count()) === 0, "Esc closes the cheat sheet");
+    await cmd("help.cheatSheet");
+    await page.waitForSelector(".ts-cheat");
+    await page.locator("button:has-text('File')").first().click();
+    await page.waitForSelector(".bs-root");
+    const top = await page.evaluate(() => {
+      const r = document.querySelector(".ts-cheat").getBoundingClientRect();
+      const el = document.elementFromPoint(r.left + r.width / 2, r.top + 40);
+      return el?.closest(".bs-root") ? "backstage" : el?.closest(".ts-cheat") ? "cheat" : el?.className;
+    });
+    check(top === "backstage", `the backstage covers the cheat sheet (${top})`);
+    await shot(page, "g07-backstage-over-cheat.png");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(200);
+    check((await page.locator(".ts-cheat").count()) === 1, "Esc closes the backstage first, the cheat sheet stays");
+    await page.close();
+  }
+
   if (want("rail")) {
     // G-06: the docked cursor rail keeps its width when a symbol opens in the tile below.
     const page = await newApp();

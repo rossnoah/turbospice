@@ -366,9 +366,8 @@ export class SchematicController extends DocController implements EditorHost {
    */
   tracedNets(): Map<string, string> | null {
     if (!this.probing()) return null;
-    let top: SchematicController = this;
-    while (top.instance) top = top.instance.parent;
-    const list = top.probeSink?.plotted?.() ?? [];
+    const root = (c: SchematicController): SchematicController => (c.instance ? root(c.instance.parent) : c);
+    const list = root(this).probeSink?.plotted?.() ?? [];
     const out = new Map<string, string>();
     for (const t of list) {
       const m = /^\s*V\(\s*([^,()\s]+)\s*\)\s*$/i.exec(t.name);

@@ -98,6 +98,8 @@
   border-radius: 8px;
 }
 .ts-cheat {
+  /* Under the File backstage (60) and modal dialogs (100): G-07. */
+  z-index: 50;
   top: 110px;
   right: 30px;
   width: 360px;
