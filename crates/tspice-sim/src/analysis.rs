@@ -1054,23 +1054,38 @@ fn ac(
     // Sweep::points() implements LTspice's point generation (oracle OQ-D2)
     let freqs = sweep.points();
     // level-6 MOSFETs have no small-signal model in LTspice: their
-    // currents aren't in the .ac raw (oracle, mos/charge_ac)
+    // currents aren't in the .ac raw (oracle, mos/charge_ac); neither are
+    // BSIM1's (level 4), and BSIM2 (level 5) only has Id and Is (oracle,
+    // bsim1/ac_caps, bsim2/ac_caps)
+    let mos_level = |e: &tspice_netlist::circuit::Element| {
+        if e.kind != tspice_netlist::circuit::ElementKind::Mosfet {
+            return None;
+        }
+        e.model
+            .as_ref()
+            .and_then(|m| ckt.models.get(m))
+            .filter(|m| !m.kind.eq_ignore_ascii_case("vdmos"))
+            .and_then(|m| m.params.get("level").copied())
+    };
     let no_ac: Vec<String> = ckt
         .elements
         .iter()
-        .filter(|e| {
-            e.kind == tspice_netlist::circuit::ElementKind::Mosfet
-                && e.model
-                    .as_ref()
-                    .and_then(|m| ckt.models.get(m))
-                    .and_then(|m| m.params.get("level"))
-                    == Some(&6.0)
-        })
+        .filter(|e| matches!(mos_level(e), Some(l) if l == 6.0 || l == 4.0))
         .map(|e| element_display(ckt, &e.name))
+        .collect();
+    let no_ac_names: Vec<String> = ckt
+        .elements
+        .iter()
+        .filter(|e| mos_level(e) == Some(5.0))
+        .flat_map(|e| {
+            let n = element_display(ckt, &e.name);
+            [format!("Ib({n})"), format!("Ig({n})")]
+        })
         .collect();
     let plan = OutPlan::new(eng, &ckt.saves)
         .without_flux()
-        .without_devices(&no_ac);
+        .without_devices(&no_ac)
+        .without_names(&no_ac_names);
     let specs: Vec<&tspice_netlist::circuit::NetSpec> = if ckt.nets.is_empty() {
         ckt.net.iter().collect()
     } else {

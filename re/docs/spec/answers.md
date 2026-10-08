@@ -1055,3 +1055,16 @@ Oracle runs (devices workstream, 2026-10-07). Base circuit: `Z1 c g 0 MI`, `V1 c
 | Temperature | Only the thermal voltage, `KP*(300.15/T)^1.5` and `Vt(T) = Vt - 1.2076e-4 (T-300.15) - 1.5 (k/q)(T ln T - 300.15 ln 300.15)` change (fitted at -50..200 degC to 1e-6 V; independent of `Vt` and `NB`). Mobilities, `Tau` and `ni` are constant (the `Jsne=0` regression at 127 degC gives the same `b` and `Dp Tau/vt`; DC currents at 127 degC match to 1e-4 with ni = 1.45e10). `tnom=50` changes nothing. |
 | Instance parameters | `m=2` doubles every current. Instance `area` replaces the model's area, in m^2 (`Z1 c g 0 MI 2` behaves like `area=2`, not 2e-5); the channel does not scale with area. `PIGBT` is the polarity mirror (agrees to 1e-6). |
 | Capacitances | Small-signal (`.ac` at 1 MHz, Vge = 0): Ciss 6.82e-10 F at Vce = 10 V, which is `Cgs*(area-Agd)` plus the Hefner gate-drain capacitance (so `Cgs` multiplies `area-Agd`, not `area`). Coss 1.23e-10 F and Crss 5.6e-11 F at 10 V need a large emitter-base capacitance: the depletion charge `Qbi - sqrt(2 q NB eps A^2 (Vbi - Veb))` added to the diffusion charge reproduces them within 10-20% (0.01-100 V); the remaining difference is open. With reverse collector voltage LTspice's Coss is a constant 2.35e-10 F (-0.1..-30 V); not reproduced. On-state AC (gate and collector drive) and resistive/inductive switching match (conformance `igbt/`). |
+
+## BSIM1 and BSIM2 MOSFETs (levels 4 and 5, models.md level table)
+
+Oracle runs (eng-models workstream, 2026-10-08), conformance `bsim1/` and `bsim2/` (`dc_iv`, `ac_caps`, `tran`). Our own model cards; the equations are the Berkeley SPICE3 `b1eval.c`/`b2eval.c` ones (BSD).
+
+| Question | Answer |
+|---|---|
+| Equations | LTspice's levels 4 and 5 are SPICE3's BSIM1 and BSIM2, including the shell (Meyer-free charge model, `B1mosCap` overlaps with drawn width in the load and effective width in `.ac`, `max(js*AD, 1e-15)` junction currents, the SPICE3 limiting). DC currents and `.ac` currents agree to 1e-9. |
+| Thermal voltage | `Vt` at 27 degC from the CODATA constants (k/q * 300.15 K), not SPICE3's 1.3806226e-23/1.6021918e-19: BSIM1's subthreshold limit current `4.5 Vt^2 beta0` is 2.9e-5 relatively higher, which `dc_iv` resolves. BSIM2 keeps its own `Vtm = 8.625e-5 (Temp + 273)` (model `temp`). |
+| BSIM2 defaults | SPICE3's: `Vbb = 5` clamps `Vbs >= 2*Vbb = 10` with the default card, so a card without `vbb` behaves like a forward-biased body (`N2D` in `bsim2/dc_iv`). |
+| Reported currents | `Id = type*(cd - cbd)` where `cd` already holds `-cbd` (the drain junction current is subtracted twice) and without the drain charge current; `Is` closes the sum, so it carries the drain charge current. BSIM1: `Ig`, `Ib` are the gate and bulk charge currents in the n-type frame (not sign-flipped for PMOS); `Ib` has no junction current, so it is 0 in DC. BSIM2: `Ig`, `Ib` are physical (`Ib` includes the junctions). |
+| `.ac` raw | No BSIM1 terminal currents at all; BSIM2 writes only `Id` and `Is`. |
+| Transient | BSIM1's charge model is discontinuous: an inverter with a capacitive load stops with "Time step too small" in LTspice (and in turbo-spice at the same time, 6.66 ns in our test circuit); resistor-loaded stages run. |
