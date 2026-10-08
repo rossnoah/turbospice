@@ -11,3 +11,9 @@
 - The Components panel thumbnails for res/res2 still show the IEC box; the zigzag symbols are on main, so a stale library is being cached or resolved.
 - The macOS title bar shows "turbo-spice" (the dev binary or bundle name). Set the window title and productName so it shows TurboSpice.
 - The settings toggle for symbol style (American/European, library/sym-iec) isn't done yet.
+
+## De-slop rules (user, 2026-10-08)
+6. **No explanatory filler.** No tip lines explaining what the app is, no blurbs on option cards, no paragraphs under settings. Hints are a few words; details go in tooltips.
+7. **One control over many.** Use a dropdown, not cards or a group of toggles. Settings look like a macOS pane: a label and a control per row. Cut options with no real use.
+8. **Compact data tables.** Readouts are grids (rows = cursors/Δ, columns = quantities), as in LTspice's cursor window. Never long vertical label/value lists.
+9. **Plot styles follow the LTspice structure,** the one the user finds readable. The Publication style is a standard journal figure.
