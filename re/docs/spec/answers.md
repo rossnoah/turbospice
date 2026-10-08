@@ -551,6 +551,16 @@ preprocessing, Xj, Ld, Nfs, Ucrit/Uexp, Delta, Neff, Vmax, Theta, Eta, Kappa) to
   `Lambda=0.3` (no Nsub, L=2u, Vg=5) the difference from SPICE3 starts exactly where
   2µm·(1−0.3·Vds) < 0.25µm. Coverage `mos2_dc1`, `mos2_dc2`; `conformance/circuits/mos/l2_punch`
   (Nsub 1e14/1e15 with and without Lambda, Lambda=0.3 alone, L 1–6 µm) matches to 1e-6.
+- **Device temperature overrides** (coverage `mos{1,2,3,6}_temp1`, `jfet_temp1`; `Vd=3 Vg=0
+  Vb=-1`, `.step temp list -40 27 125`): `t_abs` sets the device temperature in °C for levels
+  1, 3, 6 and the JFET. `t_rel_gobal` is applied as if it were absolute: T = Tglobal +
+  t_rel_gobal + 273.15 (the bulk leakage of `t_rel_gobal=-10` at −40/27/125 °C is that of a
+  plain device at 223/290/388 °C; `t_rel_gobal=50` that of 283/350/448 °C). Level 2 ignores
+  `t_abs`, `t_rel_gobal` and `t_measured` (of these it accepts only `tnom`/`tref`):
+  `t_measured=0/50/90` gives exactly the default-Tnom device.
+- Far above room temperature φ(T) goes negative (Kp=50u Vto=.7, about 300 °C): LTspice keeps
+  running with no body term, and level 3 (Tox=50n, otherwise default) equals level 1 to 5
+  digits at 250–500 °C; level 6 runs too.
 - Observed with these probes: with `.dc` and `.step param vb list 0 -0.5 -1 -2`, LTspice runs
   the steps in the written order (run 1 has V(b)=0), while tspice sorts them ascending.
 - `Wd` narrows the channel of levels 1, 2 and 3 (W−2·Wd); `Rds` sits between the internal

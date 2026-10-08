@@ -82,6 +82,8 @@ struct MModel {
     fc: f64,
     /// Kelvin.
     tnom: f64,
+    /// `t_abs` / `t_rel_gobal` device-temperature overrides.
+    mtemp: (Option<f64>, f64),
     kf: f64,
     af: f64,
     /// Noise model selector `nlev` (default 2) and `gdsnoi`.
@@ -150,7 +152,16 @@ impl MModel {
         } else {
             1.0
         };
-        let tnom = mp(m, "tnom", p.tnom) + junction::CTOK;
+        // At level 2 LTspice accepts `tnom` (alias `tref`) but not
+        // `t_measured`, `t_abs` or `t_rel_gobal`: those are ignored there
+        // (oracle, coverage mos2_temp1)
+        let tnom = if level == Level::L2 {
+            m.and_then(|m| m.params.get("tnom").or_else(|| m.params.get("tref")))
+                .copied()
+                .unwrap_or(p.tnom)
+        } else {
+            mp(m, "tnom", p.tnom)
+        } + junction::CTOK;
         let vtnom = KOQ * tnom;
         let egfet1 = egfet(tnom);
         // oxide: levels 2/3 default Tox = 1e-7, levels 1/6 have none
@@ -262,6 +273,13 @@ impl MModel {
             wd: mp(m, "wd", mp(m, "dw", 0.0)),
             fc: mp(m, "fc", 0.5),
             tnom,
+            // level 2 ignores t_abs / t_rel_gobal (see tnom above; levels
+            // 1, 3 and 6 honour them)
+            mtemp: if level == Level::L2 {
+                (None, 0.0)
+            } else {
+                super::model_temp(m)
+            },
             kf: mp(m, "kf", 0.0),
             af: mp(m, "af", 1.0),
             nlev: mp(m, "nlev", 2.0),
@@ -474,7 +492,7 @@ fn qmeyer(vgs: f64, vgd: f64, von: f64, vdsat: f64, phi: f64, cox: f64) -> (f64,
 
 impl Mos {
     fn update_temp(&mut self, global: f64) {
-        let t = self.temp.unwrap_or(global) + junction::CTOK;
+        let t = super::device_temp(self.temp, self.m.mtemp, global) + junction::CTOK;
         let m = &self.m;
         let tnom = m.tnom;
         let vt = KOQ * t;
@@ -503,7 +521,9 @@ impl Mos {
         };
         self.phi = phi_t;
         self.vbi = vbi;
-        self.vto = vbi + m.pol * m.gamma * phi_t.sqrt();
+        // phi(T) < 0 far above room temperature: no body term (instead of
+        // NaN; oracle: levels 3 and 6 run at 300-500 C)
+        self.vto = vbi + m.pol * m.gamma * phi_t.max(0.0).sqrt();
         let isfac = if same {
             1.0
         } else {

@@ -38,6 +38,8 @@ const URS: usize = 3; // s-si
 #[derive(Debug, Clone)]
 struct JModel {
     pol: f64,
+    /// `t_abs` / `t_rel_gobal` device-temperature overrides.
+    mtemp: (Option<f64>, f64),
     vto: f64,
     beta: f64,
     lambda: f64,
@@ -103,7 +105,7 @@ struct Jfet {
 
 impl Jfet {
     fn update_temp(&mut self, global: f64) {
-        let t = self.temp.unwrap_or(global) + junction::CTOK;
+        let t = super::device_temp(self.temp, self.m.mtemp, global) + junction::CTOK;
         let m = &self.m;
         let dt = t - m.tnom;
         self.vt = junction::vt(t);
@@ -272,6 +274,7 @@ impl JfetGroup {
         };
         let jm = JModel {
             pol,
+            mtemp: super::model_temp(mm),
             vto: mp(mm, "vto", -2.0),
             beta: mp(mm, "beta", 1e-4),
             lambda: mp(mm, "lambda", 0.0),
