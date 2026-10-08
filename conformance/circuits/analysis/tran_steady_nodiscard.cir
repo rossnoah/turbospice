@@ -1,0 +1,12 @@
+* .tran steady nodiscard with ststclocks=5 and sstol=1e-2: the whole run is kept; it
+* stops 5 clock cycles after detection (detected at the 0.25 ms block edge)
+* tspice: tier=tolerance signals=V(comp),V(fb)
+Vclk clk 0 PULSE(0 1 0 10n 10n 5u 10u)
+A1 clk 0 0 0 0 0 ck 0 BUF
+Rck ck 0 1k
+Vfb fb 0 EXP(0.1 0 0 100u 1 1)
+A2 0 fb 0 0 0 0 comp 0 OTA G=1m Iout=1m Vhigh=10 Vlow=-10 EAclk=A1
+Rc comp 0 1k
+.tran 0 20m steady nodiscard
+.options plotwinsize=0 numdgt=16 sstol=1e-2 ststclocks=5
+.end

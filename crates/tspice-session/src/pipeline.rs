@@ -1436,7 +1436,12 @@ fn log_text(l: &LogInput) -> String {
                 s += &format!("{v}\n");
             }
             "Fra" => s += &format!("{v}\n"),
-            "SteadyInfo" => s += "\nSteady state detection information:\n",
+            "SteadyInfo" => {
+                s += "\nSteady state detection information:\n";
+                if !v.is_empty() {
+                    s += &format!("{v}\n");
+                }
+            }
             "Warning" => s += &format!("WARNING: {v}\n"),
             "StateLoaded" => s += &format!("State file \"{v}\" loaded successfully.\n"),
             "StateSaved" => s += &format!("\nSimulation state saved to file {v}\n"),

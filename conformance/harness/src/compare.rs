@@ -306,6 +306,26 @@ pub fn compare_waves(ours: &Dataset, golden: &Dataset, meta: &CaseMeta) -> Vec<C
         ));
         return out;
     }
+    // A transient must cover the same time span (a `.tran steady` run stops
+    // early and may keep only its last cycles).
+    if golden.analysis == tspice_wave::dataset::AnalysisKind::Transient {
+        for (r, (gr, or)) in golden.runs.iter().zip(&ours.runs).enumerate() {
+            let (gx, ox) = (gr.axis(), or.axis());
+            if let (Some(&g0), Some(&g1), Some(&o0), Some(&o1)) =
+                (gx.first(), gx.last(), ox.first(), ox.last())
+            {
+                let span = (g1 - g0).abs().max(1e-300);
+                let err = ((o0 - g0).abs()).max((o1 - g1).abs()) / span;
+                out.push(check(
+                    "struct",
+                    format!("run {} time span", r + 1),
+                    err,
+                    1e-3,
+                    format!("ours {o0:e}..{o1:e} vs LTspice {g0:e}..{g1:e}"),
+                ));
+            }
+        }
+    }
     let switching = meta.edge_level.is_some();
     for (gi, gv) in golden.variables.iter().enumerate().skip(1) {
         if !meta.signals.is_empty()

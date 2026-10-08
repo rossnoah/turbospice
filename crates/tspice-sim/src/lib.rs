@@ -30,6 +30,7 @@ pub mod expr;
 pub mod netparams;
 pub mod output;
 pub mod state;
+pub mod steady;
 pub mod topology;
 pub mod wav;
 pub mod waveform;

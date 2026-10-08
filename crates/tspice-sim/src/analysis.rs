@@ -46,7 +46,7 @@ fn run_analysis(
             steady,
         } => {
             let detector = steady_state_check(ckt, steady)?;
-            let mut ds = tran(
+            tran(
                 ckt,
                 eng,
                 TranSpec {
@@ -56,13 +56,10 @@ fn run_analysis(
                     tmaxstep,
                     uic,
                     startup,
+                    steady: detector,
                 },
                 opts,
-            )?;
-            if detector {
-                ds.meta.push(("SteadyInfo".into(), String::new()));
-            }
-            Ok(ds)
+            )
         }
         &Analysis::Fra {
             tstep,
@@ -112,6 +109,7 @@ fn run_analysis(
                     tmaxstep,
                     uic,
                     startup,
+                    steady: false,
                 },
                 opts,
             )?;
@@ -137,8 +135,7 @@ fn run_analysis(
 /// SMPS macromodels) for both; otherwise nothing is simulated (oracle,
 /// re/docs/spec/answers.md). Returns whether the detector is in use.
 ///
-/// The detection criterion itself is not reproduced: the transient runs
-/// to Tstop, which is what LTspice does while no steady state is found.
+/// The detection itself is in `crate::steady`.
 fn steady_state_check(ckt: &FlatCircuit, steady: bool) -> Result<bool, SimError> {
     use tspice_netlist::circuit::ElementKind;
     let step = ckt.options.other.contains_key("tran_step");
@@ -156,13 +153,7 @@ fn steady_state_check(ckt: &FlatCircuit, steady: bool) -> Result<bool, SimError>
                 .into(),
         ));
     }
-    let detector = ckt.elements.iter().any(|e| {
-        e.kind == ElementKind::Special
-            && e.model
-                .as_deref()
-                .is_some_and(|m| m.starts_with("ota") || m.starts_with("mota"))
-            && e.extra.iter().any(|x| x.starts_with("eaclk="))
-    });
+    let detector = ckt.elements.iter().any(crate::steady::is_detector);
     if !detector {
         return Err(SimError::Setup(
             "Don't know how to detect this circuit's steady state.".into(),
@@ -417,6 +408,9 @@ pub struct TranSpec {
     /// `.tran ... startup`: independent sources ramp linearly from 0 over
     /// the first 20 us (oracle OQ-A5); the OP is solved with them at 0.
     pub startup: bool,
+    /// `.tran ... steady` with a detector (an OTA with `EAclk=`): stop
+    /// `ststclocks` cycles after steady state (see `crate::steady`).
+    pub steady: bool,
 }
 
 /// Duration of the `.tran startup` source ramp (oracle OQ-A5).
@@ -526,6 +520,28 @@ fn tran(
         }
         col.push(Some(t_begin), &vals);
         opts.stream_point(t_begin, &vals, &mut sbuf);
+    }
+    // `.tran ... steady`: the detector watches the OTA current and its clock
+    let mut steady = if spec.steady {
+        crate::steady::SteadySpec::find(ckt).and_then(|s| {
+            let plan = OutPlan::new(eng, &[format!("I7({})", s.ota)]);
+            (plan.vars.len() == 1).then(|| (crate::steady::SteadyState::new(s), plan))
+        })
+    } else {
+        None
+    };
+    let mut steady_buf = Vec::new();
+    let mut steady_point =
+        |eng: &Engine, t: f64, st: &mut crate::steady::SteadyState, plan: &OutPlan| {
+            plan.values(eng, &mut steady_buf);
+            let v = eng.x[st.spec.clk_out] - eng.x[st.spec.clk_com];
+            st.point(t, steady_buf[0], v)
+        };
+    // (index of the detection point in the output, detection time)
+    let mut steady_found: Option<(usize, f64)> = None;
+    let mut steady_end: Option<(usize, f64)> = None;
+    if let Some((st, plan)) = &mut steady {
+        steady_point(eng, t_begin, st, plan);
     }
 
     // Maximum step: dTmax / `.options maxstep`, else Tstop/1024 (oracle
@@ -811,6 +827,18 @@ fn tran(
             col.push(Some(t), &vals);
             opts.stream_point(t, &vals, &mut sbuf);
         }
+        if let Some((st, plan)) = &mut steady {
+            match steady_point(eng, t, st, plan) {
+                crate::steady::SteadyEvent::Detected(td) => {
+                    steady_found = Some((col.len().saturating_sub(1), td));
+                }
+                crate::steady::SteadyEvent::Done(te) => {
+                    steady_end = Some((col.len().saturating_sub(1), te));
+                    break;
+                }
+                crate::steady::SteadyEvent::None => {}
+            }
+        }
         std::mem::swap(&mut xprev, &mut xprev2);
         xprev.copy_from_slice(&eng.x);
         have_prev2 = true;
@@ -905,6 +933,33 @@ fn tran(
             "StateSaved".into(),
             format!("{} at time {}", s.0.display(), tspice_wave::cfmt::g(t, 6)),
         ));
+    }
+    if spec.steady {
+        let mut info = String::new();
+        if let (Some((id, td)), Some((ie, te)), Some((st, _))) = (steady_found, steady_end, &steady)
+        {
+            let n = st.spec.n;
+            let first = id.saturating_sub(1);
+            let t_first = col.cols[0].get(first).copied().unwrap_or(td);
+            let span = te - t_first;
+            info = format!(
+                "Continuous switching mode steady state detected at time {}s. {n}/{n} clock cycles processed.\nTime span: {}s\nSwitching frequency: {}Hz",
+                crate::steady::repr(td),
+                crate::steady::repr(span),
+                crate::steady::repr(n as f64 / span),
+            );
+            if !ckt.options.other.contains_key("tran_nodiscard") {
+                // keep the detected cycles only, from the point before the
+                // detection edge to the one before the last edge
+                for c in col.cols.iter_mut() {
+                    c.truncate(ie);
+                    c.drain(..first.min(c.len()));
+                }
+                meta.retain(|(k, _)| k != "Offset");
+                meta.push(("Offset".into(), format!("{t_first:e}")));
+            }
+        }
+        meta.push(("SteadyInfo".into(), info));
     }
     meta.push((
         "Steps".into(),
