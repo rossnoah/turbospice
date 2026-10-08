@@ -1120,3 +1120,14 @@ body:has(.ts-modal-backdrop) .ts-toasts {
   transform: translateX(50%);
   align-items: center;
 }
+
+/* Labelled way back from the classic layout to the ribbon. */
+.ts-back-to-ribbon {
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--accent, #2b6cd4);
+  border-color: color-mix(in srgb, var(--accent, #2b6cd4) 45%, transparent);
+}
+.ts-toolbar-min {
+  min-height: 30px;
+}
