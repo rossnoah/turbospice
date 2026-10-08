@@ -1,8 +1,9 @@
 [
-  { "file": "rc_lowpass_ac.asc", "title": "RC low-pass (AC)", "category": "Filters", "description": "Bode plot of a first-order RC filter with a 1.6 kHz corner." },
-  { "file": "lc_resonance.asc", "title": "Series RLC resonance", "category": "Filters", "description": "AC sweep of a series RLC; the capacitor voltage peaks near 5 kHz." },
-  { "file": "halfwave_rectifier.asc", "title": "Half-wave rectifier", "category": "Power", "description": "A diode and a smoothing capacitor turn a 50 Hz sine into ripple DC." },
-  { "file": "divider_op.asc", "title": "Voltage divider (.op)", "category": "Basics", "description": "DC operating point of a resistive divider; hover nets to read voltages." },
-  { "file": "rc_step_sweep.asc", "title": "RC step sweep (.step)", "category": "Basics", "description": "Step response of an RC for three resistor values in one run." },
-  { "file": "ce_amplifier.asc", "title": "Common-emitter amplifier", "category": "Amplifiers", "description": "A biased NPN stage with a gain of about -4.7." }
+  {"file": "rc_lowpass_ac.asc", "title": "RC low-pass (AC)", "category": "Filters", "description": "Bode plot of a first-order RC filter with a 1.6 kHz corner."},
+  {"file": "lc_resonance.asc", "title": "Series RLC resonance", "category": "Filters", "description": "AC sweep of a series RLC; the capacitor voltage peaks near 5 kHz."},
+  {"file": "halfwave_rectifier.asc", "title": "Half-wave rectifier", "category": "Power", "description": "A diode and a smoothing capacitor turn a 50 Hz sine into ripple DC."},
+  {"file": "fullbridge_rectifier.asc", "title": "Full-bridge rectifier", "category": "Power", "description": "Four-diode bridge from a floating 12 V / 60 Hz source into a 470 uF reservoir and 100 ohm load; .meas reports average output and ripple."},
+  {"file": "divider_op.asc", "title": "Voltage divider (.op)", "category": "Basics", "description": "DC operating point of a resistive divider; hover nets to read voltages."},
+  {"file": "rc_step_sweep.asc", "title": "RC step sweep (.step)", "category": "Basics", "description": "Step response of an RC for three resistor values in one run."},
+  {"file": "ce_amplifier.asc", "title": "Common-emitter amplifier", "category": "Amplifiers", "description": "A biased NPN stage with a gain of about -4.7."}
 ]
