@@ -110,6 +110,10 @@ fn dc_edges(e: &Element) -> Vec<(usize, usize)> {
             v
         }
         ElementKind::Urc => pair(0, 1),
+        // `.machine` outputs are voltage sources between node pairs
+        ElementKind::Machine => (0..n.len() / 2)
+            .flat_map(|k| pair(2 * k, 2 * k + 1))
+            .collect(),
         ElementKind::TLine | ElementKind::Ltra | ElementKind::Txl => {
             let mut v = pair(0, 2);
             v.extend(pair(1, 3));

@@ -226,6 +226,7 @@ impl Engine {
         let mut chan = ChanGroup::default();
         let mut urc = UrcGroup::default();
         let mut ltra = LtraGroup::default();
+        let mut machine = crate::devices::machine::MachineGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
                 .as_ref()
@@ -555,6 +556,7 @@ impl Engine {
                     need(3)?;
                     urc.add(e, model_of(e), &p)?
                 }
+                ElementKind::Machine => machine.add(e)?,
             }
         }
         let nonlinear_l: Vec<String> = renamed
@@ -665,6 +667,7 @@ impl Engine {
         push!(chan);
         push!(urc);
         push!(ltra);
+        push!(machine);
         push!(amm);
         push!(fra);
 
