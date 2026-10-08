@@ -940,20 +940,31 @@ pub fn run(
         }
         // A stopped run's partial data isn't measured (LTspice doesn't either).
         if summary.status != RunStatus::Cancelled {
+            let mut missing = None;
             let report = match plan {
                 Some(p) => {
                     let r =
                         meas::measure_statements(p.statements, p.syntax_errors, p.options, ds, &[]);
-                    summary
-                        .diagnostics
-                        .extend(crate::measure::failure_warnings(&r, &p.locations));
+                    missing = crate::measure::missing_trace(&r, &p.locations);
+                    if missing.is_none() {
+                        summary
+                            .diagnostics
+                            .extend(crate::measure::failure_warnings(&r, &p.locations));
+                    }
                     r
                 }
                 None => meas::measure_netlist(&net_text, ds, &[]),
             };
-            summary.measurements = meas_values(&report);
-            if !report.statements.is_empty() || !report.syntax_errors.is_empty() {
-                out.meas = Some(report);
+            if let Some(d) = missing {
+                // LTspice: a .meas naming a vector that isn't in the results
+                // is an error that suppresses every measurement of the run
+                // (empty .db); the .raw is still written
+                summary.diagnostics.push(d);
+            } else {
+                summary.measurements = meas_values(&report);
+                if !report.statements.is_empty() || !report.syntax_errors.is_empty() {
+                    out.meas = Some(report);
+                }
             }
             four = four_text(&elab.circuits, ds);
             if matches!(
@@ -1551,6 +1562,21 @@ mod tests {
         let back = raw::read_raw_file(out.summary.files.raw.as_ref().unwrap()).unwrap();
         assert_eq!(back.dataset.total_points(), out.summary.points);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Oracle: a `.meas` naming a missing vector is "Voltage not found." and
+    /// no measurement of the run is reported; the waveforms still are.
+    #[test]
+    fn missing_meas_vector_suppresses_all_measurements() {
+        let out = run_text(
+            "mm.cir",
+            "* mm\nV1 a 0 SINE(0 1 1k)\nR1 a 0 1k\n.tran 0 1m\n.meas tran m1 MAX V(a)\n.meas tran m2 MAX V(nonexist)\n.meas tran m4 MAX I(Rnone)\n.end\n",
+        );
+        assert!(out.summary.measurements.is_empty());
+        assert!(out.main.is_some());
+        assert!(out.log.contains("Voltage not found."), "{}", out.log);
+        assert!(!out.log.contains("Current not found."), "{}", out.log);
+        assert!(!out.log.contains("m1:"), "{}", out.log);
     }
 
     fn run_text(name: &str, text: &str) -> RunOutput {

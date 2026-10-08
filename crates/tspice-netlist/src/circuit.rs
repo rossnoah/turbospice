@@ -144,6 +144,11 @@ pub struct SubcktPin {
     /// `(index into FlatCircuit::elements, index into Element::nodes)`,
     /// including terminals of nested instances.
     pub terminals: Vec<(u32, u32)>,
+    /// Symbol pin name from the schematic netlister's `;§pnba IN+)IN-)OUT`
+    /// comment on the instance line (lower-case). LTspice lists it as an alias
+    /// of the pin current (`Ix(u1:p)` is also `Ix(u1:in+)`, in the `.raw`
+    /// variable list and in `.meas`; oracle).
+    pub alias: Option<String>,
 }
 
 #[derive(Debug, Clone)]

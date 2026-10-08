@@ -1,0 +1,18 @@
+* Schematic pin names: `;§pnba IN+)OUT` on an instance line makes Ix(u1:in+) an alias of
+* Ix(u1:p) (4th column of the .raw variable list; usable in .meas)
+* tspice: tier=tolerance vars=exact
+V1 in 0 SINE(0 1 1k)
+R1 in a 1k
+X§U1 a out sub ;§pnba IN+)OUT
+X2 a out2 sub ;§pnba A)B
+Rl out 0 1k
+Rl2 out2 0 1k
+.subckt sub p q
+R1 p q 1k
+.ends
+.tran 0 1m
+.meas tran m1 MAX Ix(u1:IN+)
+.meas tran m2 MAX Ix(u1:p)
+.meas tran m3 MAX Ix(x2:a)
+.options plotwinsize=0 numdgt=16
+.end

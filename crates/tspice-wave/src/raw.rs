@@ -52,6 +52,9 @@ pub struct RawHeader {
     pub command: String,
     pub output: Option<String>,
     pub backannotation: Vec<String>,
+    /// Fourth `Variables:` column: (vector, alias), e.g. (`Ix(u1:p)`,
+    /// `Ix(u1:in+)`) for a schematic instance with symbol pin names.
+    pub aliases: Vec<(String, String)>,
     /// Raw `Variables:` triples (index order): name and type string.
     pub var_types: Vec<String>,
     /// Header keys we don't interpret.
@@ -154,6 +157,9 @@ pub fn header_meta(h: &RawHeader, variables: &[Variable]) -> Vec<(String, String
     for b in &h.backannotation {
         meta.push(("Backannotation".to_string(), b.clone()));
     }
+    for (v, a) in &h.aliases {
+        meta.push(("Alias".to_string(), format!("{v}\t{a}")));
+    }
     if h.var_types
         .iter()
         .zip(variables)
@@ -182,6 +188,7 @@ pub fn read_header(bytes: &[u8]) -> Result<(RawHeader, Vec<Variable>, Vec<String
         output: None,
         backannotation: Vec::new(),
         var_types: Vec::new(),
+        aliases: Vec::new(),
         extra: Vec::new(),
         encoding,
         binary,
@@ -203,6 +210,9 @@ pub fn read_header(bytes: &[u8]) -> Result<(RawHeader, Vec<Variable>, Vec<String
             };
             if toks.len() >= 2 {
                 let ty = toks.get(2).copied().unwrap_or("").to_string();
+                if let Some(a) = toks.get(3) {
+                    h.aliases.push((toks[1].to_string(), a.to_string()));
+                }
                 variables.push(Variable {
                     name: toks[1].to_string(),
                     kind: VarKind::from_raw_type_name(&ty),
@@ -787,7 +797,10 @@ pub fn write_raw(ds: &Dataset, opts: &RawWriteOptions) -> Vec<u8> {
     }
     h += "Variables:\n";
     for (i, (v, t)) in ds.variables.iter().zip(&var_types).enumerate() {
-        h += &format!("\t{}\t{}\t{}\n", i, v.name, t);
+        match ds.alias_of(&v.name) {
+            Some(a) => h += &format!("\t{}\t{}\t{}\t{}\n", i, v.name, t, a),
+            None => h += &format!("\t{}\t{}\t{}\n", i, v.name, t),
+        }
     }
 
     let is_time = ds

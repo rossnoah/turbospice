@@ -56,6 +56,8 @@ pub(crate) struct Builder<'s> {
     /// inner node). Inner nodes are temporary and removed by
     /// [`Builder::collapse_pins`].
     pins: Vec<(String, String, NodeId, NodeId)>,
+    /// Symbol pin names (`;§pnba`) by (instance path, pin).
+    pin_alias: HashMap<(String, String), String>,
 }
 
 /// Model types acceptable for each element letter.
@@ -105,6 +107,7 @@ impl<'s> Builder<'s> {
             model_overrides: Vec::new(),
             sink,
             pins: Vec::new(),
+            pin_alias: HashMap::new(),
         }
     }
 
@@ -274,8 +277,9 @@ impl<'s> Builder<'s> {
             return;
         }
         let child_path = inst.flat(crate::circuit::strip_section_sign(&el.name));
+        let aliases = pin_names(self.sources, span);
         let mut ports = HashMap::new();
-        for ((pname, _), a) in sub.ports.iter().zip(&pos) {
+        for (k, ((pname, _), a)) in sub.ports.iter().zip(&pos).enumerate() {
             let local = match &a.kind {
                 ArgKind::Word(w) => w.clone(),
                 _ => match inst.frame.text(a) {
@@ -288,6 +292,10 @@ impl<'s> Builder<'s> {
             // Every pin gets its own temporary inner node so that element
             // terminals can be attributed to it (see collapse_pins).
             let pin = fold(pname);
+            if let Some(a) = aliases.get(k).filter(|a| !a.is_empty()) {
+                self.pin_alias
+                    .insert((child_path.clone(), pin.clone()), a.clone());
+            }
             if let std::collections::hash_map::Entry::Occupied(mut e) = ports.entry(pin.clone()) {
                 e.insert(flat);
                 continue;
@@ -358,6 +366,7 @@ impl<'s> Builder<'s> {
                 pin: pin.clone(),
                 node: 0,
                 terminals: Vec::new(),
+                alias: self.pin_alias.get(&(inst.clone(), pin.clone())).cloned(),
             })
             .collect();
         for (ei, e) in self.c.elements.iter().enumerate() {
@@ -901,6 +910,22 @@ impl<'s> Builder<'s> {
             display,
         )
     }
+}
+
+/// Symbol pin names of an instance line from its `;§pnba A)B)C` comment.
+fn pin_names(sources: &SourceMap, span: Span) -> Vec<String> {
+    let text = &sources.get(span.file).text;
+    let start = (span.end as usize).min(text.len());
+    let rest = &text[start..];
+    let line = &rest[..rest.find('\n').unwrap_or(rest.len())];
+    let Some(i) = line.find(";\u{a7}pnba") else {
+        return Vec::new();
+    };
+    line[i + ";\u{a7}pnba".len()..]
+        .trim()
+        .split(')')
+        .map(|s| s.trim().to_ascii_lowercase())
+        .collect()
 }
 
 fn root_of<'a>(f: &'a Frame<'a>) -> &'a Frame<'a> {

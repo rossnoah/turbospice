@@ -267,10 +267,14 @@ pub fn compare_var_names(
     ours: Option<&Dataset>,
     golden: Option<&Dataset>,
 ) -> Option<Check> {
+    // with the alias column (`Ix(u1:p)=Ix(u1:in+)`)
     let names = |d: &Dataset| {
         d.variables
             .iter()
-            .map(|v| v.name.clone())
+            .map(|v| match d.alias_of(&v.name) {
+                Some(a) => format!("{}={a}", v.name),
+                None => v.name.clone(),
+            })
             .collect::<Vec<_>>()
     };
     let detail = match (ours, golden) {

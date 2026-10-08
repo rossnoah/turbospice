@@ -170,6 +170,14 @@ fn dataset(
     mut meta: Vec<(String, String)>,
 ) -> Dataset {
     meta.extend(backannotation(ckt));
+    // symbol pin names of schematic instances (`;§pnba`)
+    for p in ckt.subckt_pins.iter().filter(|p| !p.instance.contains(':')) {
+        let Some(a) = &p.alias else { continue };
+        let name = format!("Ix({}:{})", p.instance, p.pin);
+        if vars.iter().any(|v| v.name == name) {
+            meta.push(("Alias".into(), format!("{name}\tIx({}:{a})", p.instance)));
+        }
+    }
     Dataset {
         title: ckt.title.clone(),
         analysis: kind,

@@ -227,11 +227,28 @@ pub struct Dataset {
 }
 
 impl Dataset {
+    /// The alias of a vector (meta `Alias` = `<vector>\t<alias>`): LTspice
+    /// names a schematic instance's pin current also by its symbol pin,
+    /// `Ix(u1:p)` = `Ix(u1:in+)`.
+    pub fn alias_of(&self, name: &str) -> Option<&str> {
+        self.meta.iter().find_map(|(k, v)| {
+            let (n, a) = v.split_once('\t')?;
+            (k == "Alias" && n == name).then_some(a)
+        })
+    }
+
     pub fn var_index(&self, name: &str) -> Option<usize> {
         let found = self
             .variables
             .iter()
-            .position(|v| v.name.eq_ignore_ascii_case(name));
+            .position(|v| v.name.eq_ignore_ascii_case(name))
+            .or_else(|| {
+                let target = self.meta.iter().find_map(|(k, v)| {
+                    let (n, a) = v.split_once('\t')?;
+                    (k == "Alias" && a.eq_ignore_ascii_case(name)).then_some(n)
+                })?;
+                self.variables.iter().position(|v| v.name == target)
+            });
         if found.is_none() && name.contains('§') {
             // `I(R§LOAD)` / `Ix(X§U1:p)`: the netlist name of a schematic
             // instance; LTspice names its vectors `I(LOAD)` / `Ix(u1:p)`.
