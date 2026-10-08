@@ -1,5 +1,4 @@
 * Capacitor CAP model, tran bench: vc1
-* tspice: tier=known-diff reason="wrong-result: CAP model vc1 (linear voltage coefficient) charge differs; node voltage off by up to 0.76 V"
 V1 a 0 PULSE(-5 5 0 1u 1u 3u 8u)
 Rbase a nbase 1k
 Cbase nbase 0 MB 1n

@@ -42,19 +42,17 @@ pub struct ResistorGroup {
 }
 
 /// Instance tempco list: `tc1`, `tc2`, ... as stored by the front end.
+/// A missing lower order is 0 (`tc2=` alone is a pure quadratic tempco;
+/// oracle coverage/models/res/res_temp3).
 fn instance_tcs(e: &Element) -> Vec<f64> {
-    let mut tc = Vec::new();
-    for i in 1.. {
-        match e.params.get(&format!("tc{i}")) {
-            Some(v) => tc.push(*v),
-            None if i == 1 => match e.params.get("tc") {
-                Some(v) => tc.push(*v),
-                None => break,
-            },
-            None => break,
-        }
-    }
-    tc
+    let get = |i: usize| {
+        e.params
+            .get(&format!("tc{i}"))
+            .or_else(|| if i == 1 { e.params.get("tc") } else { None })
+            .copied()
+    };
+    let n = (1..=16).rev().find(|&i| get(i).is_some()).unwrap_or(0);
+    (1..=n).map(|i| get(i).unwrap_or(0.0)).collect()
 }
 
 /// Polynomial tempco factor `1 + tc1 dt + tc2 dt^2 + ...`.
@@ -124,7 +122,8 @@ impl ResistorGroup {
             ],
             tnom: model.and_then(|m| mgiven(Some(m), "tnom").then(|| mp(Some(m), "tnom", 27.0))),
             temp: param(e, &["temp"]),
-            m: param(e, &["m"]).unwrap_or(1.0),
+            // `mfactor`/`mfact` are aliases of `m` (oracle: res_temp4)
+            m: param(e, &["m", "mfactor", "mfact"]).unwrap_or(1.0),
             g: 0.0,
             noiseless: super::has_flag(e, "noiseless"),
             h: [0; 4],
@@ -230,12 +229,30 @@ struct Capacitor {
     a: usize,
     b: usize,
     /// Internal node after Rser (== a without Rser).
+    al: usize,
+    /// Node of the capacitance itself: after Lser (== al without Lser).
     ai: usize,
     c: f64,
+    /// Series inductance `Lser` (between al and ai) and its shunt
+    /// conductance 1/`RLshunt`.
+    lser: f64,
+    grlsh: f64,
+    /// Lser branch current and flux state.
+    lbr: usize,
+    flux: usize,
+    hl: [usize; 5],
+    hlsh: [usize; 4],
     /// Capacitance at the reference temperature (model tempcos).
     c0: f64,
     /// Model tempcos `tc1`, `tc2` and their reference temperature.
     tc: [f64; 2],
+    /// Instance polynomial tempcos (`tc=` / `tc1=`, `tc2=`; oracle
+    /// coverage/models/cap/cap_ac7), multiplying the model factor.
+    itc: Vec<f64>,
+    /// Model voltage coefficients `vc1`, `vc2`: C(V) = C (1 + vc1 V + vc2 V^2).
+    vc: [f64; 2],
+    /// Small-signal capacitance at the operating point (for .ac).
+    cop: f64,
     tnom: Option<f64>,
     temp: Option<f64>,
     gleak: f64,
@@ -285,22 +302,42 @@ impl CapacitorGroup {
         let tc = [mp(model, "tc1", 0.0), mp(model, "tc2", 0.0)];
         let tnom = model.and_then(|m| mgiven(Some(m), "tnom").then(|| mp(Some(m), "tnom", 27.0)));
         let temp = param(e, &["temp"]);
+        let itc = instance_tcs(e);
         let c0 = c;
-        let c = if tc == [0.0; 2] {
+        let c = if tc == [0.0; 2] && itc.is_empty() {
             c
         } else {
             let dt = temp.unwrap_or(p.temp) - tnom.unwrap_or(p.tnom);
-            c0 * poly_tc(&tc, dt)
+            c0 * poly_tc(&tc, dt) * poly_tc(&itc, dt)
         };
         let rpar = param(e, &["rpar"]);
+        let lser = param(e, &["lser"]).unwrap_or(0.0).max(0.0) / m;
+        let mut cpar = param(e, &["cpar"]).unwrap_or(0.0) * m;
+        if lser > 0.0 {
+            // LTspice raises Cpar to C*1e-6 when Lser is given (log:
+            // "Increased Cpar to ..."; oracle coverage/elements/c_lser_rlshunt)
+            cpar = cpar.max(c.abs() * 1e-6);
+        }
         self.devs.push(Capacitor {
             name: e.name.clone(),
             a: e.nodes[0] as usize,
             b: e.nodes[1] as usize,
+            al: e.nodes[0] as usize,
             ai: e.nodes[0] as usize,
             c,
+            lser,
+            grlsh: param(e, &["rlshunt"])
+                .filter(|r| *r > 0.0 && lser > 0.0)
+                .map_or(0.0, |r| m / r),
+            lbr: 0,
+            flux: 0,
+            hl: [0; 5],
+            hlsh: [0; 4],
             c0,
             tc,
+            itc,
+            vc: [mp(model, "vc1", 0.0), mp(model, "vc2", 0.0)],
+            cop: c,
             tnom,
             temp,
             // Implicit leak C*gfarad (DC/tran only); an explicit Rpar replaces it.
@@ -311,7 +348,7 @@ impl CapacitorGroup {
             },
             rser: param(e, &["rser"]).unwrap_or(0.0) / m,
             gpar: rpar.filter(|r| *r != 0.0).map(|r| m / r).unwrap_or(0.0),
-            cpar: param(e, &["cpar"]).unwrap_or(0.0) * m,
+            cpar,
             ic: param(e, &["ic"]),
             q: 0,
             qpar: 0,
@@ -322,6 +359,43 @@ impl CapacitorGroup {
             hic: [0; 5],
         });
         Ok(())
+    }
+}
+
+impl Capacitor {
+    /// Charge and incremental capacitance at voltage `v`.
+    fn charge(&self, v: f64) -> (f64, f64) {
+        let [a, b] = self.vc;
+        if a == 0.0 && b == 0.0 {
+            return (self.c * v, self.c);
+        }
+        // the capacitance does not go negative: C(V) = C max(0, 1 + vc1 V +
+        // vc2 V^2) (oracle: vc1=0.2 driven to -5 V settles at the source
+        // voltage instead of running away; coverage/models/cap/cap_tran_vc1)
+        let qp = |v: f64| v * (1.0 + a * v / 2.0 + b * v * v / 3.0);
+        let f = |v: f64| 1.0 + a * v + b * v * v;
+        // roots of f between 0 and v (f(0) = 1 > 0), in order from 0
+        let mut roots: Vec<f64> = if b == 0.0 {
+            vec![-1.0 / a]
+        } else {
+            let disc = a * a - 4.0 * b;
+            if disc < 0.0 {
+                Vec::new()
+            } else {
+                let sq = disc.sqrt();
+                vec![(-a - sq) / (2.0 * b), (-a + sq) / (2.0 * b)]
+            }
+        };
+        roots.retain(|r| {
+            r.is_finite() && *r != 0.0 && r.signum() == v.signum() && r.abs() < v.abs()
+        });
+        roots.sort_by(|x, y| x.abs().total_cmp(&y.abs()));
+        let q = match roots.as_slice() {
+            [] => qp(v),
+            [r] => qp(*r),
+            [r1, r2, ..] => qp(*r1) + qp(v) - qp(*r2),
+        };
+        (self.c * q, self.c * f(v).max(0.0))
     }
 }
 
@@ -344,9 +418,9 @@ impl DeviceGroup for CapacitorGroup {
     }
     fn set_temp(&mut self, temp: f64, p: &SimParams) {
         for d in &mut self.devs {
-            if d.tc != [0.0; 2] {
+            if d.tc != [0.0; 2] || !d.itc.is_empty() {
                 let dt = d.temp.unwrap_or(temp) - d.tnom.unwrap_or(p.tnom);
-                d.c = d.c0 * poly_tc(&d.tc, dt);
+                d.c = d.c0 * poly_tc(&d.tc, dt) * poly_tc(&d.itc, dt);
             }
         }
     }
@@ -356,7 +430,13 @@ impl DeviceGroup for CapacitorGroup {
     fn alloc_unknowns(&mut self, a: &mut UnknownAlloc) -> Result<(), SimError> {
         for d in &mut self.devs {
             if d.rser > 0.0 {
-                d.ai = a.internal_node(format!("{}#ser", d.name));
+                d.al = a.internal_node(format!("{}#ser", d.name));
+            }
+            d.ai = d.al;
+            if d.lser > 0.0 {
+                d.ai = a.internal_node(format!("{}#lser", d.name));
+                d.lbr = a.branch(format!("{}#lser", d.name), None);
+                d.flux = a.states(2);
             }
             d.q = a.states(2);
             if d.cpar != 0.0 {
@@ -371,8 +451,21 @@ impl DeviceGroup for CapacitorGroup {
     fn alloc_matrix(&mut self, m: &mut MatrixAlloc) -> Result<(), SimError> {
         for d in &mut self.devs {
             d.h = m.conductance(d.ai, d.b);
-            if d.ai != d.a {
-                d.hser = m.conductance(d.a, d.ai);
+            if d.al != d.a {
+                d.hser = m.conductance(d.a, d.al);
+            }
+            if d.lser > 0.0 {
+                let br = d.lbr;
+                d.hl = [
+                    m.entry(d.al, br),
+                    m.entry(d.ai, br),
+                    m.entry(br, d.al),
+                    m.entry(br, d.ai),
+                    m.entry(br, br),
+                ];
+                if d.grlsh > 0.0 {
+                    d.hlsh = m.conductance(d.al, d.ai);
+                }
             }
             d.hab = m.conductance(d.a, d.b);
             if d.icbr != 0 {
@@ -389,19 +482,37 @@ impl DeviceGroup for CapacitorGroup {
         Ok(())
     }
     fn load(&mut self, c: &mut LoadCtx) {
-        for d in &self.devs {
+        for d in &mut self.devs {
             let v = c.x[d.ai] - c.x[d.b];
-            c.st.s[0][d.q] = d.c * v;
+            let (q, cv) = d.charge(v);
+            d.cop = cv;
+            c.st.s[0][d.q] = q;
             let ag0 = c.integrate(d.q);
             if ag0 != 0.0 {
-                let geq = ag0 * d.c;
+                let geq = ag0 * cv;
                 let ceq = c.st.s[0][d.q + 1] - geq * v;
                 c.stamp_g(&d.h, geq);
                 c.stamp_i(d.ai, d.b, ceq);
             }
             c.stamp_g(&d.h, d.gleak);
-            if d.ai != d.a {
+            if d.al != d.a {
                 c.stamp_g(&d.hser, 1.0 / d.rser);
+            }
+            if d.lser > 0.0 {
+                // V(al) - V(ai) = dflux/dt, flux = Lser i
+                let i = c.x[d.lbr];
+                c.st.s[0][d.flux] = d.lser * i;
+                let ag0 = c.integrate(d.flux);
+                c.add(d.hl[0], 1.0);
+                c.add(d.hl[1], -1.0);
+                c.add(d.hl[2], 1.0);
+                c.add(d.hl[3], -1.0);
+                c.add(d.hl[4], -ag0 * d.lser);
+                let veq = c.st.s[0][d.flux + 1];
+                c.rhs[d.lbr] += veq - ag0 * d.lser * i;
+                if d.grlsh > 0.0 {
+                    c.stamp_g(&d.hlsh, d.grlsh);
+                }
             }
             if d.gpar != 0.0 {
                 c.stamp_g(&d.hab, d.gpar);
@@ -434,9 +545,19 @@ impl DeviceGroup for CapacitorGroup {
     }
     fn load_ac(&mut self, c: &mut AcCtx) {
         for d in &self.devs {
-            c.stamp_c(&d.h, d.c);
-            if d.ai != d.a {
+            c.stamp_c(&d.h, d.cop);
+            if d.al != d.a {
                 c.stamp_g(&d.hser, 1.0 / d.rser);
+            }
+            if d.lser > 0.0 {
+                c.add_re(d.hl[0], 1.0);
+                c.add_re(d.hl[1], -1.0);
+                c.add_re(d.hl[2], 1.0);
+                c.add_re(d.hl[3], -1.0);
+                c.add(d.hl[4], Complex64::new(0.0, -c.omega * d.lser));
+                if d.grlsh > 0.0 {
+                    c.stamp_g(&d.hlsh, d.grlsh);
+                }
             }
             if d.gpar != 0.0 {
                 c.stamp_g(&d.hab, d.gpar);
@@ -451,11 +572,11 @@ impl DeviceGroup for CapacitorGroup {
     }
     fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
         for d in &self.devs {
-            if d.ai != d.a {
+            if d.al != d.a {
                 out.push(NoiseSrc {
                     dev: d.name.clone(),
                     part: "",
-                    port: NoisePort::Current(d.a, d.ai),
+                    port: NoisePort::Current(d.a, d.al),
                     psd: c.thermal(1.0 / d.rser),
                 });
             }
@@ -472,8 +593,12 @@ impl DeviceGroup for CapacitorGroup {
     fn init_uic(&mut self, x: &[f64], st: &mut States) {
         for d in &self.devs {
             let v = d.ic.unwrap_or(x[d.ai] - x[d.b]);
-            st.s[0][d.q] = d.c * v;
+            st.s[0][d.q] = d.charge(v).0;
             st.s[0][d.q + 1] = 0.0;
+            if d.lser > 0.0 {
+                st.s[0][d.flux] = d.lser * x[d.lbr];
+                st.s[0][d.flux + 1] = 0.0;
+            }
             if d.cpar != 0.0 {
                 st.s[0][d.qpar] = d.cpar * (x[d.a] - x[d.b]);
                 st.s[0][d.qpar + 1] = 0.0;
@@ -484,6 +609,9 @@ impl DeviceGroup for CapacitorGroup {
         let mut dt = f64::INFINITY;
         for d in &self.devs {
             dt = dt.min(c.charge_step(d.q));
+            if d.lser > 0.0 {
+                dt = dt.min(c.charge_step(d.flux));
+            }
             if d.cpar != 0.0 {
                 dt = dt.min(c.charge_step(d.qpar));
             }
@@ -516,7 +644,7 @@ impl DeviceGroup for CapacitorGroup {
         for d in &self.devs {
             let vin = x[d.ai] - x[d.b];
             let vab = x[d.a] - x[d.b];
-            out.push(vin * (j * d.c) + vab * (j * d.cpar + d.gpar));
+            out.push(vin * (j * d.cop) + vab * (j * d.cpar + d.gpar));
         }
     }
 }

@@ -705,6 +705,11 @@ Oracle runs (2026-10-07); the circuits are `conformance/circuits/rcmodel/*.cir`,
 | `m=` | Divides the resistance (parallel copies). |
 | Capacitor model (`CAP` or `C`) | `C` and `scale` both multiply the instance value. Geometric: `C = cj·Leff·Weff + cjsw·2·(Leff + Weff)` with the same `narrow` rule. `tc1`/`tc2` relative to the model `tnom`; instance `temp=` honoured. Instance `tc1=` on a capacitor is `Unknown parameter`. |
 | Model `short` | Not a parameter ("Ignoring unknown model parameter"). |
+| Resistor instance `tc2=` alone (power-devices workstream, 2026-10-08; `coverage/models/res/res_temp3`) | A pure quadratic tempco: the missing `tc1` is 0. |
+| Resistor instance `mfactor=`, `mfact=` (`res_temp4`) | Aliases of `m`. |
+| Capacitor instance `tc=` (`coverage/models/cap/cap_ac7`, `.model MB CAP`, 1n, `tc=1e-3/2e-3/5e-3`, temp -40/27/125) | Linear tempco relative to tnom: C(-40) = 1n·(1 - 67e-3) with `tc=1e-3`. It multiplies the model factor. |
+| CAP model `vc1`, `vc2` (`cap_tran_vc1`, `cap_tran_vc2`) | C(V) = C·(1 + vc1·V + vc2·V²) with charge its integral; the capacitance does not go negative: with `vc1=0.2` driven to -5 V through 1k the node settles at the source voltage (C = 0 there) instead of running away. |
+| Capacitor instance `Lser`, `RLshunt` (`cap_ac3`, `coverage/elements/c_lser_rlshunt`, `library/FILM_1U_63V`) | A series inductance (after Rser) with `RLshunt` across it. When `Lser` is given LTspice raises Cpar to C·1e-6 and logs "C1: Increased Cpar to 1e-14" (10n), 1e-15 (1n), 1e-12 (1u). |
 
 ## VBIC (BJT level 9 / 4) (models.md §4.3)
 
