@@ -61,7 +61,7 @@ igbt_noise_kf tier=known-diff reason="unsupported: IGBT noise sources (v(Z.sid)/
 igbt_noise_kfn tier=known-diff reason="unsupported: IGBT noise sources (v(Z.sid)/v(Z.fid), kfn) not modelled"
 types_igbt tier=known-diff reason="wrong-result: IGBT reverse conduction (Vc=-15 V) and PIGBT differ: LTspice 9.5 A, ours ~0"
 # JFET / MESFET
-mesfet_tran_cgs tier=known-diff reason="wrong-result: MESFET cgs (with large value) transient differs 10x at the switching edge"
+mesfet_tran_cgs tier=known-diff reason="wrong-result: step control at the switching edges: after the 50 ns breakpoint LTspice keeps the 0.5 ns maxstep (trapezoidal) where the MESFET gate charges limit tspice to 0.17 ns; at the falling edge LTspice does cut the step (0.24 ns). Statz charges match quasi-statically (slow-ramp Ig to 1e-7)"
 types_jfet_mesfet tier=known-diff reason="small-diff: source current Is(J1)/Is(Z1) at exactly Vds=0 differs (LTspice 2.9 mA/7.7 mA, ours 0)"
 # MOSFET levels 1-3, 6
 mos2_tran_cgdo tier=known-diff reason="wrong-result: trapezoidal ringing on the drain after turn-off (Qd constant, the companion current alternates); its amplitude and the 0.5 ns grid it is sampled on depend on the Newton iterates at the edge, so a few-ps time shift fails the interpolated nrms. A single device (one MOS per circuit) follows LTspice's grid exactly"
@@ -70,7 +70,7 @@ mos2_tran_tox tier=known-diff reason="wrong-result: trapezoidal ringing on the d
 mos3_tran_cgdo tier=known-diff reason="wrong-result: trapezoidal ringing on the drain after turn-off (Qd constant, the companion current alternates); its amplitude and the 0.5 ns grid it is sampled on depend on the Newton iterates at the edge, so a few-ps time shift fails the interpolated nrms. A single device (one MOS per circuit) follows LTspice's grid exactly"
 mos3_tran_cgso tier=known-diff reason="wrong-result: trapezoidal ringing on the drain after turn-off (Qd constant, the companion current alternates); its amplitude and the 0.5 ns grid it is sampled on depend on the Newton iterates at the edge, so a few-ps time shift fails the interpolated nrms. A single device (one MOS per circuit) follows LTspice's grid exactly"
 mos3_tran_tox tier=known-diff reason="wrong-result: trapezoidal ringing on the drain after turn-off (Qd constant, the companion current alternates); its amplitude and the 0.5 ns grid it is sampled on depend on the Newton iterates at the edge, so a few-ps time shift fails the interpolated nrms. A single device (one MOS per circuit) follows LTspice's grid exactly"
-mos6_tran_tox tier=known-diff reason="wrong-result: MOS6 Meyer transient with tox: a single device leaves LTspice's grid at the first edge step (h 5.524492e-11 vs 5.524475e-11, V 2e-5 apart), then a 1.3 ps step cascade at the sat/linear transition"
+mos6_tran_tox tier=known-diff reason="wrong-result: MOS6 Meyer transient with tox: a single device leaves LTspice's grid at the first edge step (h 5.524492e-11 vs 5.524474e-11, then V 1e-5 apart) whatever the predictor or the set of charges in the step control; the four-device bench then drifts"
 # Resistor
 res_noise_af tier=known-diff reason="unsupported: resistor flicker noise (kf/af, v(R.fid)) not modelled; noise vectors v(R.r)/v(R.fid) missing"
 res_noise_ef tier=known-diff reason="unsupported: resistor flicker noise (ef) not modelled"

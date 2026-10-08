@@ -1,6 +1,6 @@
 * MESFET NMF (Statz), tran bench: cgs
 * tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dcgs0),V(dcgs1),V(dcgs2)
-* tspice: tier=known-diff reason="wrong-result: MESFET cgs (with large value) transient differs 10x at the switching edge"
+* tspice: tier=known-diff reason="wrong-result: step control at the switching edges: after the 50 ns breakpoint LTspice keeps the 0.5 ns maxstep (trapezoidal) where the MESFET gate charges limit tspice to 0.17 ns; at the falling edge LTspice does cut the step (0.24 ns). Statz charges match quasi-statically (slow-ramp Ig to 1e-7)"
 Vdd vdd 0 5
 Vg g 0 PULSE(-3 0 50n 2n 2n 200n 500n)
 Rgbase g gbase 100
