@@ -41,7 +41,7 @@ Ibv 0 bv 0.00025
 Mbv bv 0 0 EPC2045
 * capacitances at VDS = 50 V, VGS = 0 (ramps of 1 V/us)
 Vca ga2 0 0
-Vda da 0 PWL(0 49 1u 49 3u 51) Rser=1
+Vda da 0 PWL(0 0 0.5u 49 1u 49 3u 51) Rser=1
 Mca da ga2 0 EPC2045
 Vdb db 0 50 Rser=1
 Vgi gi 0 PWL(0 -1 1u -1 3u 1)

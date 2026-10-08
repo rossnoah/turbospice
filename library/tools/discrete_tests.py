@@ -131,6 +131,29 @@ def cap_ramp(t: T, tag: str, part: str, vr: float, inst: str, pol: int = 1, slop
     t.m(f"{tag} param abs(i{tag})/{g(slope)}")
 
 
+def time_grid(t: T, start: float, span: float, dt: float):
+    """Time steps of at most `dt` from `start` for `span`, for a switching-time
+    measurement: a PWL source with a corner every 2.5 dt. Both engines stop on
+    PWL corners and restart at a tenth of the gap, doubling (0.1, 0.3, 0.7, 1),
+    so the steps there are at most 0.4 of the corner spacing.
+
+    A .meas across an edge interpolates linearly between time points; with the
+    default step control the grid there is up to Tstop/1024 apart and the two
+    engines' grids differ, so trr or ts would compare interpolation error, not
+    the device (LTspice 1N4148 trr 3.07 ns, 2.992 ns with 5 ps steps; tspice
+    3.02 / 2.992 ns). A global maxstep would do the same at 100x the points,
+    and a PULSE train limits the step from t = 0 (its corners repeat before
+    Td)."""
+    gap = 2.5 * dt
+    n = max(2, math.ceil(span / gap) + 1)
+    pts = [f"{start + k * gap:.12g} {k % 2}" for k in range(n)]
+    lines = [f"Vgrid grid 0 PWL({' '.join(pts[:8])}"]
+    for k in range(8, n, 8):
+        lines.append("+ " + " ".join(pts[k:k + 8]))
+    lines[-1] += ")"
+    t.add(f"* time grid: a PWL corner every {g(gap)} s from {g(start)} s, so the edge is resolved", *lines, "Rgrid grid 0 1k")
+
+
 def vf_at(pts, i):
     """Forward voltage at i, interpolated in log(I) between datasheet points."""
     pts = sorted(pts)
@@ -191,6 +214,7 @@ def diode_test(d: dict) -> T:
         t.m(f"trr trig I(Drr) val=0 fall=1 targ I(Drr) val={g(-irr)} rise=1")
         t.check("trr", "max", [tr["max"]], f"trr, IF = {g(i_f)} A, IR = {g(i_r)} A, Irr = {g(irr)} A (limit)")
         t.check("trr", "typ", [tr["typ"], 0.35], "trr (typical)")
+        time_grid(t, t0, 2 * tr["max"], tr["typ"] / 200)
         t.tstop = t0 + 12 * tr["max"]
     return t
 
@@ -337,6 +361,7 @@ def bjt_fixtures(t: T, b: dict, part: str, inst: str = "Q"):
         t.check("ts", "max", [sw["ts_max"]], f"storage time ts (limit), VCC = {g(vcc)} V, IC = {g(ic)} A, IB1 = IB2 = {g(ib1)} A")
         if "ts_typ" in sw:
             t.check("ts", "typ", [sw["ts_typ"], 0.35], "storage time ts (typical)")
+        time_grid(t, 10e-9 + ton, 2 * sw["ts_max"], sw["ts_max"] / 500)
         t.tstop = 10e-9 + ton + 3 * sw["ts_max"]
 
 
@@ -461,8 +486,11 @@ def mos_test(m: dict) -> T:
     # Rser on the drain sources: with an ideal source straight on the drain,
     # LTspice stops with "timestep too small" a few ps into the run, or hangs.
     # 1 Ohm rather than 1 mOhm keeps the sub-nA operating-point current out of
-    # the round-off of V/Rser (see the zener leakage fixture).
-    t.add(f"Vca ga2 0 0", f"Vda da 0 PWL(0 {g(s * (vc - 1))} 1u {g(s * (vc - 1))} 3u {g(s * (vc + 1))}) Rser=1", f"Mca da ga2 0 {n}")
+    # the round-off of V/Rser (see the zener leakage fixture). The drain ramp
+    # starts from 0 V: at the off-state operating point the drain current is
+    # 1e-10 A behind the model's Rd node (a few kS), where V/Rd round-off in the
+    # linear solve is 1e-11 A in tspice and absent in LTspice (EPC2045, 17%).
+    t.add(f"Vca ga2 0 0", f"Vda da 0 PWL(0 0 0.5u {g(s * (vc - 1))} 1u {g(s * (vc - 1))} 3u {g(s * (vc + 1))}) Rser=1", f"Mca da ga2 0 {n}")
     t.m(f"igr find I(Vca) when V(da)={g(s * vc)}")
     t.m(f"idr find I(Vda) when V(da)={g(s * vc)}")
     t.m(f"crss param abs(igr)/{g(slope)}")
