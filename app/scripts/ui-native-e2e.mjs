@@ -12,7 +12,7 @@
  *
  * Uses only our own fixture circuits.
  */
-import { copyFileSync, mkdirSync, mkdtempSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,6 +23,7 @@ const out = join(root, "docs/screenshots/ui-native");
 mkdirSync(out, { recursive: true });
 const work = mkdtempSync(join(tmpdir(), "tspice-uinative-"));
 for (const f of ["demo_rc.asc", "demo_block.asy", "hier_top.asc", "hier_div.asc", "hier_div.asy"]) copyFileSync(join(root, "fixtures", f), join(work, f));
+writeFileSync(join(work, "demo_rc_load.asc"), readFileSync(join(root, "fixtures/demo_rc.asc"), "utf8").replace("SYMATTR InstName R1", "SYMATTR InstName Load"));
 
 const port = Number(process.env.PORT ?? 1482);
 let server = null;
@@ -84,6 +85,68 @@ if (!only || only === "g10") {
   await shot("g10-configure-from-plot.png");
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
+
+  // .step Sweep from the plot: OK brings the schematic forward with the new line floating, and a click places it.
+  await page.locator(".ts-tab:has-text('demo_rc.raw')").first().click();
+  await page.locator(".rb-tab:has-text('Simulate')").click();
+  await page.waitForTimeout(200);
+  await page.locator('.rb-body button:has-text(".step Sweep")').first().click();
+  await page.waitForSelector(".ts-dialog", { timeout: 5000 });
+  await page.locator(".ts-dialog-footer button:has-text('OK')").first().click();
+  await page.waitForTimeout(500);
+  const placing = await page.evaluate(() => {
+    const d = window.__tspice.workspace.activeDoc();
+    return { kind: d?.kind, mode: d?.editor?.modeKind ?? null };
+  });
+  check(placing.kind === "schematic" && placing.mode !== "none" && placing.mode !== null, `G-10 .step from the plot brings the schematic forward to place the line (${JSON.stringify(placing)})`);
+  await shot("g10-step-placing.png");
+  const canvas = page.locator(".ts-group.active canvas.sch-canvas, canvas.sch-canvas").first();
+  const box = await canvas.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.7);
+  await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.7);
+  await page.waitForTimeout(400);
+  const placed = await page.evaluate(() => window.__tspice.workspace.activeDoc()?.schematic?.texts.some((t) => /^\s*\.step\b/im.test(t.text)) ?? false);
+  check(placed, "G-10 the .step line lands on the schematic");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => window.__tspice.workspace.activeDoc()?.undo?.());
+  await page.waitForTimeout(300);
+}
+
+if (!only || only === "g02") {
+  // G-02/G-07: a focused text field keeps Cmd/Ctrl+A/C/V and its Esc.
+  await page.locator(".ts-tab:has-text('demo_rc.asc')").first().click();
+  await page.waitForTimeout(300);
+  const field = page.locator('input[placeholder*="Search parts" i]').first();
+  if (await field.count()) {
+    await field.click();
+    await field.fill("resistor");
+    const prevented = await field.evaluate((el) =>
+      ["a", "c", "v"].map((k) => {
+        const ev = new KeyboardEvent("keydown", { key: k, code: `Key${k.toUpperCase()}`, metaKey: navigator.platform.includes("Mac"), ctrlKey: !navigator.platform.includes("Mac"), bubbles: true, cancelable: true });
+        el.dispatchEvent(ev);
+        return ev.defaultPrevented;
+      }),
+    );
+    check(prevented.every((p) => !p), `G-02 Cmd/Ctrl+A/C/V in a text field stay with the field (${prevented})`);
+    await page.keyboard.press("ControlOrMeta+A");
+    const sel = await page.evaluate(() => window.__tspice.workspace.activeDoc()?.editor?.hasSelection?.() ?? false);
+    check(!sel, "G-02 Cmd/Ctrl+A in the search field doesn't select the schematic");
+    await page.locator("canvas.sch-canvas").first().click({ position: { x: 60, y: 60 } });
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("ControlOrMeta+/");
+    await page.waitForSelector(".ts-cheat");
+    await field.click();
+    const escPrevented = await field.evaluate((el) => {
+      let seen = false;
+      el.addEventListener("keydown", (e) => (seen = seen || e.key === "Escape"), { once: true });
+      el.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+      return seen;
+    });
+    check(escPrevented, "G-07 Esc in a text field reaches the field while the cheat sheet is open");
+    await page.waitForTimeout(200);
+    check((await page.locator(".ts-cheat").count()) === 0, "G-07 an Esc the field didn't use still closes the cheat sheet");
+    await field.fill("");
+  } else check(false, "G-02 found the Search parts field");
 }
 
 if (!only || only === "g04") {
@@ -135,6 +198,17 @@ if (!only || only === "g06") {
   });
   check(!!rail && rail.w >= 200 && rail.right <= rail.hostRight + 1, `G-06 cursor rail keeps its width (${rail ? Math.round(rail.w) : "none"} px, right ${rail ? Math.round(rail.right) : "-"} / tile ${rail ? Math.round(rail.hostRight) : "-"})`);
   await shot("g06-rail-with-symbol-below.png");
+  // In a narrow window the plot keeps its room: the readout floats instead of docking.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.waitForTimeout(500);
+  const narrow = await page.evaluate(() => {
+    const v = [...document.querySelectorAll("[data-testid=waveform-view]")].find((e) => e.getBoundingClientRect().width > 0);
+    return { w: v ? Math.round(v.getBoundingClientRect().width) : null, rail: !!document.querySelector("[data-testid=readout-rail]"), readout: !!document.querySelector("[data-testid=cursor-readout]") };
+  });
+  check(narrow.w !== null && narrow.w < 640 ? !narrow.rail && narrow.readout : narrow.rail, `G-06 a narrow plot floats the readout instead of the rail (${JSON.stringify(narrow)})`);
+  await shot("g06-narrow-plot-floating-readout.png");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(400);
 }
 
 if (!only || only === "g07") {
@@ -199,6 +273,13 @@ if (!only || only === "g03") {
   await page.waitForTimeout(1500);
   const txt = await page.evaluate(() => [...document.querySelectorAll(".cm-content")].map((e) => e.textContent).join("\n"));
   check(!txt.includes("§"), "G-03 the netlist view shows no §");
+  // A resistor named Load keeps its R§ prefix (Load alone would read as an inductor).
+  await open(join(work, "demo_rc_load.asc"));
+  await page.waitForTimeout(500);
+  await run("view.netlist");
+  await page.waitForTimeout(1500);
+  const lines = await page.evaluate(() => [...document.querySelectorAll(".cm-line")].map((e) => e.textContent));
+  check(lines.some((l) => /^R§Load\s/.test(l)) && !lines.some((l) => /^Load\s/.test(l)), "G-03 R§Load keeps its element letter in the netlist view");
   await shot("g03-netlist-view.png");
 }
 
