@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { bridge, isTauri } from "../bridge";
-import { registerCommands } from "../commands/registry";
+import { executeCommand, registerCommands } from "../commands/registry";
 import { NetlistController, netlistCommands } from "../netlist";
 import { SchematicController, schematicCommands } from "../schematic";
 import { schematicImageHost } from "../schematic/exportImage";
@@ -65,7 +65,7 @@ export function initApp(): void {
   registerCommands(netlistCommands(active(NetlistController)));
   registerCommands(symbolCommands(active(SymbolController), active(SchematicController)));
   // Dev builds: let Playwright scripts reach the workspace (scripts/screenshots.mjs).
-  if (import.meta.env.DEV) (window as unknown as { __tspice: unknown }).__tspice = { workspace };
+  if (import.meta.env.DEV) (window as unknown as { __tspice: unknown }).__tspice = { workspace, executeCommand };
   // First run: pick up detected symbol folders and (on dev machines) the oracle.
   bridge
     .defaultPaths()

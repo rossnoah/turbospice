@@ -14,14 +14,16 @@ import { settings } from "../../settings/settings";
 import { Store, useEmitter, useStore } from "../../util/store";
 import { workspace } from "../../workspace/workspace";
 import { runDeduped } from "../keyboard";
+import { backstageOpen } from "../ribbon/Backstage";
 import { ColorIcon } from "../ribbon/Ribbon";
 import { openSettings } from "../settingsDialogs";
 import { openPrintableCheatSheet } from "./cheatSheetPrint";
+import { cheatSheetOpen } from "./cheatSheetState";
 import { findTopic, helpTopics, searchTopics, topicForDialog, topicForDirective, type HelpTopic } from "./topics";
 import { platformText } from "../../commands/platformText";
 
 export const helpState = new Store<{ open: boolean; topic: string }>({ open: false, topic: "start" });
-export const cheatSheetOpen = new Store(false);
+export { cheatSheetOpen };
 
 /** The topic for whatever has focus right now. */
 export function contextTopic(): HelpTopic {
@@ -159,9 +161,11 @@ export function cheatSheetRows(ctx: Context): { category: string; rows: { comman
 
 export function CheatSheet(): JSX.Element | null {
   const open = useStore(cheatSheetOpen);
+  // The File backstage covers the window: the sheet steps aside until it closes (G-07).
+  const backstage = useStore(backstageOpen);
   useEmitter(workspace.changed);
   useStore(settings);
-  if (!open) return null;
+  if (!open || backstage) return null;
   const ctx: Context = workspace.activeDoc()?.context ?? "global";
   const groups = cheatSheetRows(ctx);
   return (
@@ -176,7 +180,7 @@ export function CheatSheet(): JSX.Element | null {
         <button className="ts-link" data-action="cheat-print" onClick={() => void openPrintableCheatSheet()}>
           <Printer size={12} /> Print…
         </button>
-        <button className="ts-icon-btn" aria-label="Close cheat sheet" onClick={() => cheatSheetOpen.set(false)}>
+        <button className="ts-icon-btn" aria-label="Close cheat sheet" title="Close (Esc)" onClick={() => cheatSheetOpen.set(false)}>
           <X size={14} />
         </button>
       </div>

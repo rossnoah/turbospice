@@ -204,8 +204,9 @@
 }
 /* The rail beside the plot that holds the docked readout and integrate card (R1-05). */
 .wv-rail {
-  flex: 0 0 272px;
-  min-width: 0;
+  /* Gives way a little in a narrow plot, but never so much that the x/y values clip (G-06). */
+  flex: 0 1 272px;
+  min-width: 216px;
   display: flex;
   flex-direction: column;
   overflow: auto;

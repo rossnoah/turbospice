@@ -7,6 +7,7 @@ import { executeCommand, getCommand } from "../commands/registry";
 import { contextMenuOpen } from "../ui/contextMenu";
 import { anyModalOpen } from "../ui/modal";
 import { workspace } from "../workspace/workspace";
+import { cheatSheetOpen } from "./help/cheatSheetState";
 import { paletteOpen } from "./palette";
 
 let last = { id: "", t: 0 };
@@ -47,6 +48,13 @@ export function installKeyboard(): () => void {
     // Help works on top of dialogs too (it opens at the dialog's topic).
     if ((anyModalOpen() && lookupKey("global", key) !== "help.contents") || contextMenuOpen()) return;
     if (paletteOpen.get() && key !== "Ctrl+K") return;
+    // Esc closes the keyboard cheat sheet first; the next Esc reaches the editor (G-07).
+    if (key === "Escape" && cheatSheetOpen.get() && !document.querySelector(".bs-root")) {
+      e.preventDefault();
+      e.stopPropagation();
+      cheatSheetOpen.set(false);
+      return;
+    }
     const editable = isEditable(e.target);
     const fkey = /(^|\+)F\d+$/.test(key);
     if (editable && !hasModifier(key) && !fkey) return;
