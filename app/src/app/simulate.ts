@@ -44,6 +44,7 @@ import { dismissToast, notify, type ToastAction } from "../ui/toast";
 import { Emitter, Store } from "../util/store";
 import { WaveformController } from "../waveform";
 import { LiveDataset } from "../waveform/live";
+import { plotColors } from "../waveform/prefs";
 import type { DocController } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
 import { compareDatasets, isReference, type Comparison } from "./compare";
@@ -136,6 +137,18 @@ function sourceGuess(path: string): string | null {
     if (d && simulatable(d) === d) return p;
   }
   return null;
+}
+
+/**
+ * The open source document (root schematic or netlist) a document belongs
+ * to: itself, the source of a results view or generated netlist, or an open
+ * sibling source of a results file (`x.raw` → `x.asc`). Null if none is open.
+ */
+export function sourceDocOf(doc: DocController | null): DocController | null {
+  const src = simulatable(doc);
+  if (src) return src;
+  const p = doc?.path && (doc instanceof WaveformController || (doc instanceof NetlistController && /\.(log|net)$/i.test(doc.path))) ? sourceGuess(doc.path) : null;
+  return p ? (workspace.findByPath(p) ?? null) : null;
 }
 
 /** The last simulation log for a document (or its source), if this session ran it. */
@@ -769,6 +782,8 @@ function showLive(src: DocController, ds: WaveDataset): void {
   connectProbes(src, wave);
 }
 
+const probeRepaint = new WeakMap<SchematicController, () => void>();
+
 /** Clicking the schematic plots into its results view (while that view is open). */
 export function connectProbes(src: DocController, wave: WaveformController): void {
   if (!(src instanceof SchematicController)) return;
@@ -780,8 +795,15 @@ export function connectProbes(src: DocController, wave: WaveformController): voi
     if (expr && offerSubcircuitSaves(src, expr)) return errors.filter((e) => !hier.includes(e));
     return errors;
   };
+  // Plotted nets are drawn in their trace colours: repaint when the plot changes.
+  probeRepaint.get(src)?.();
+  probeRepaint.set(src, wave.changed.subscribe(() => src.repaint()));
   src.setProbeSink({
     active: () => workspace.docs.get(wave.id) === wave && !wave.isOp(),
+    plotted: () => {
+      const C = plotColors();
+      return wave.state.panes.flatMap((p) => p.traces.map((t) => ({ name: t.name, color: C.trace(t.color, t.rgb) })));
+    },
     add: (exprs) => withSubcircuitOffer(exprs, wave.addTraces(exprs)),
     // Probing the same target twice: plot it alone in the active pane (P1-17).
     replace: (exprs) => {

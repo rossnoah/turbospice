@@ -104,6 +104,55 @@ try {
     check(tab === 1, "the example opens as an unsaved copy");
     await page.close();
   }
+  if (want("probe") || want("project")) {
+    // G-14: plotted nets in their trace colours; G-13: results nest under their source.
+    const page = await newApp({ width: 1440, height: 880 });
+    await open(page, join(work, "demo_rc.asc"));
+    await page.evaluate(async () => {
+      const { executeCommand } = await import("/src/commands/registry.ts");
+      executeCommand("sim.run");
+    });
+    await page.waitForFunction(() => window.__tspice.workspace.allDocs().some((d) => d.kind === "waveform" && d.ds.runs[0]?.points > 0), null, { timeout: 120000 });
+    await page.waitForTimeout(800);
+    const nets = await page.evaluate(() => {
+      const w = window.__tspice.workspace.allDocs().find((d) => d.kind === "waveform");
+      return w.ds.variables.filter((v) => /^V\(/i.test(v.name)).map((v) => v.name);
+    });
+    const sch = () => "window.__tspice.workspace.allDocs().find((d) => d.kind === 'schematic')";
+    const pick = nets.filter((n) => !/V\(in\)/i.test(n)).slice(0, 2);
+    for (const n of pick) await page.evaluate(([s, expr]) => new Function(`return ${s}`)().probe(expr), [sch(), n]);
+    await page.waitForTimeout(600);
+    const traced = await page.evaluate((s) => {
+      const d = new Function(`return ${s}`)();
+      const o = d.editor.overlay();
+      return [...new Set(o.traceNet.values())];
+    }, sch());
+    check(traced.length === pick.length && pick.length >= 2, `probed nets ${pick.join(", ")} drawn in ${traced.length} trace colours ${traced.join(" ")}`);
+    await page.evaluate((s) => new Function(`return ${s}`)().focus?.(), sch());
+    await page.waitForTimeout(400);
+    await shot(page, "g14-probed-nets.png");
+
+    // G-13: open a second design; each design is its own tree.
+    await open(page, join(work, "hier_top.asc"));
+    await page.waitForTimeout(1500);
+    const rows = await page.locator(".pj-root .pj-row").evaluateAll((els) => els.map((e) => ({ text: e.textContent.trim(), pad: parseFloat(e.style.paddingLeft) })));
+    const raw = rows.find((r) => /demo_rc\.raw/.test(r.text));
+    const top = rows.find((r) => /demo_rc\.asc/.test(r.text));
+    const hier = rows.find((r) => /hier_top/.test(r.text));
+    check(!!raw && !!top && raw.pad > top.pad, `demo_rc.raw nests under demo_rc.asc (${JSON.stringify(rows.map((r) => `${r.pad}:${r.text}`))})`);
+    check(!!hier && hier.pad === top.pad, "hier_top.asc is a separate root");
+    await shot(page, "g13-project-tree.png");
+    await page.evaluate(() => {
+      const ws = window.__tspice.workspace;
+      const w = ws.allDocs().find((d) => d.kind === "waveform");
+      ws.activate(w.id);
+    });
+    await page.waitForTimeout(500);
+    const crumbs = await page.locator(".pj-crumbs").innerText().catch(() => "");
+    check(/demo_rc/.test(crumbs), `with the waveform active the path row stays: "${crumbs.replace(/\s+/g, " ")}"`);
+    await shot(page, "g13-project-waveform-active.png");
+    await page.close();
+  }
 } finally {
   await browser.close();
   await server.close();
