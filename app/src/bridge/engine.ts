@@ -231,6 +231,8 @@ export interface RunOptions {
   ascii?: boolean;
   /** Output folder instead of the input's folder. */
   outDir?: string | null;
+  /** Unsaved contents of other open documents (`path → text`). */
+  overlays?: Record<string, string>;
 }
 
 /**

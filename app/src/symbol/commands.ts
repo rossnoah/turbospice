@@ -14,6 +14,7 @@ import {
   Minus,
   Move,
   Pin,
+  PenLine,
   Rainbow,
   Redo2,
   RotateCw,
@@ -40,6 +41,7 @@ import { notify } from "../ui/toast";
 import { workspace } from "../workspace/workspace";
 import { SymbolController } from "./controller";
 import { generateBlockSymbol, sheetPorts } from "./generate";
+import { hierarchyCommands, installHierarchy, newBlankSheetSymbol, symbolsChangedOnDisk } from "./hierarchy";
 
 export function newSymbol(): void {
   workspace.open(SymbolController.createNew());
@@ -70,10 +72,15 @@ export async function openSheetSymbol(c: SchematicController): Promise<void> {
     msg,
     [
       { key: "cancel", label: "Cancel" },
+      { key: "blank", label: "Blank symbol" },
       { key: "create", label: "Create symbol", primary: true },
     ],
     "cancel",
   );
+  if (choice === "blank") {
+    await newBlankSheetSymbol(c);
+    return;
+  }
   if (choice !== "create") return;
   if (/\s/.test(name)) notify("Sheet names used as blocks can't contain spaces; rename the schematic before using the symbol.", "warn", 6000);
   try {
@@ -82,7 +89,7 @@ export async function openSheetSymbol(c: SchematicController): Promise<void> {
     notify(`Couldn't write ${name}.asy: ${e instanceof Error ? e.message : String(e)}`, "error");
     return;
   }
-  for (const d of workspace.allDocs()) if (d instanceof SchematicController && !(d instanceof SymbolController)) d.symbols.invalidate();
+  symbolsChangedOnDisk();
   await openPath(asy);
 }
 
@@ -101,6 +108,7 @@ async function openSymbolSheet(c: SymbolController): Promise<void> {
 }
 
 export function symbolCommands(getSymbol: () => SymbolController | null, getSchematic: () => SchematicController | null): CommandDef[] {
+  installHierarchy();
   const enabled = () => getSymbol() !== null;
   const cmd = (
     id: string,
@@ -161,6 +169,7 @@ export function symbolCommands(getSymbol: () => SymbolController | null, getSche
     cmd("sym.drawCircle", "Draw Ellipse", "Draw", (c) => c.editor.startDraw("CIRCLE"), { icon: Circle, keywords: "circle" }),
     cmd("sym.drawArc", "Draw Arc", "Draw", (c) => c.editor.startDraw("ARC"), { icon: Rainbow }),
     cmd("sym.text", "Draw Text…", "Draw", (c) => c.addText(), { icon: Type, keywords: "label comment" }),
+    cmd("sym.lineStyle", "Line Style…", "Draw", (c) => c.chooseLineStyle(), { icon: PenLine, keywords: "dash dot solid width line style" }),
 
     // ---- View
     cmd("sym.zoomArea", "Zoom to Rectangle", "View", (c) => c.editor.startZoomArea(), { icon: ZoomIn }),
@@ -172,5 +181,6 @@ export function symbolCommands(getSymbol: () => SymbolController | null, getSche
 
     // ---- Hierarchy
     cmd("sym.openSheet", "Open Schematic", "Hierarchy", (c) => openSymbolSheet(c), { keywords: "hierarchy sheet asc" }),
+    ...hierarchyCommands(),
   ];
 }

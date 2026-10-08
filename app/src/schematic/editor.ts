@@ -644,6 +644,17 @@ export class Editor {
     return this.altHeld ? "power" : "current";
   }
 
+  /** Nets highlighted by the last probe (the array is replaced on each probe). */
+  probedNets(): readonly string[] {
+    return this.probed;
+  }
+
+  /** Highlight `nets` as if just probed (a parent's probe carried into a block's sheet). */
+  setProbed(nets: readonly string[]): void {
+    this.probed = [...nets];
+    this.host.repaint();
+  }
+
   /** Forget the probe highlight (Escape in the default mode). */
   clearProbe(): boolean {
     this.lastProbe = null;

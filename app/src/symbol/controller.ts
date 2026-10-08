@@ -15,13 +15,17 @@ import type { FileFilter } from "../bridge/types";
 import type { NetMap } from "../bridge/engine";
 import type { Context } from "../commands/registry";
 import { emptySymbolDoc, symbolDocFromRust, symbolToRust } from "../model/interop";
-import type { Schematic } from "../model/schematic";
+import type { Point, Schematic, Shape } from "../model/schematic";
+import type { PointerInput } from "../schematic/editor";
+import { hitTest } from "../schematic/hit";
 import { SchematicController } from "../schematic/controller";
 import { attrName, windowLabel } from "../schematic/scene";
 import { notify } from "../ui/toast";
 import type { DocKind } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
-import { attributesDialog, bodyTextDialog, pinDialog, pinTableDialog, windowEditDialog, windowPickDialog } from "./dialogs";
+import type { ModeHint } from "../schematic/modeHint";
+import { symbolModeHint } from "./symbolHints";
+import { attributesDialog, bodyTextDialog, lineStyleDialog, pinDialog, pinTableDialog, windowEditDialog, windowPickDialog, type LineStyle } from "./dialogs";
 import { maxPinOrder, normalizeSymbolDoc, reorderPins, setSymbolAttr, setSymbolAttrs, updatePin, type PendingPin, type PendingWindow } from "./symbolOps";
 
 let symbolDraftSeq = 0;
@@ -32,11 +36,26 @@ export class SymbolController extends SchematicController {
   private readonly symbolDraftName: string;
   private pendingPin: PendingPin | null = null;
   private pendingWindow: PendingWindow | null = null;
+  /** Line style for shapes drawn next (Draw › Line Style). */
+  lineStyle: LineStyle = { style: 0, width: "Normal" };
 
   constructor(path: string | null, sch: Schematic) {
     super(path, sch.symbol ? sch : { ...sch, symbol: emptySymbolDoc().symbol });
     symbolDraftSeq += path ? 0 : 1;
     this.symbolDraftName = `Symbol${symbolDraftSeq}.asy`;
+  }
+
+  /**
+   * Right-click on empty space in the default mode opens the symbol editor's
+   * menu; on an item it still edits that item, and in any other mode it
+   * leaves the mode.
+   */
+  override contextMenuAt(e: PointerInput, client: Point, forceMenu = false): void {
+    if (this.editor.modeKind !== "none" || hitTest(this.scene(), e.world, 6 / this.zoomScale())) {
+      super.contextMenuAt(e, client, forceMenu);
+      return;
+    }
+    void import("./symbolMenu").then((m) => m.showSymbolMenu(this, client.x, client.y));
   }
 
   static async open(path: string): Promise<SymbolController> {
@@ -78,7 +97,23 @@ export class SymbolController extends SchematicController {
   commit(next: Schematic): void {
     const r = normalizeSymbolDoc(this.schematic, next, this.pendingPin, this.pendingWindow);
     if (r.usedWindow) this.pendingWindow = null;
-    super.commit(r.sch);
+    super.commit(this.editor.modeKind === "draw" ? applyLineStyle(this.schematic, r.sch, this.lineStyle) : r.sch);
+  }
+
+  /** Draw › Line Style: for the selected shape (if any) and the shapes drawn next. */
+  async chooseLineStyle(): Promise<void> {
+    const sel = this.editor.selection();
+    const shape = sel?.kind === "shape" ? this.schematic.shapes.find((s) => s.id === sel.id) : undefined;
+    const r = await lineStyleDialog(shape ? { style: shape.style ?? 0, width: shape.width } : this.lineStyle);
+    this.focus();
+    if (!r) return;
+    this.lineStyle = r;
+    if (shape) this.commit({ ...this.schematic, shapes: this.schematic.shapes.map((s) => (s.id === shape.id ? withStyle(s, r) : s)) });
+  }
+
+  /** Mode-bar text for the symbol editor (used by the canvas chrome instead of the schematic's). */
+  modeHintOverride(key: (command: string) => string): ModeHint {
+    return symbolModeHint(this.editor.modeInfo(), key, this.pendingWindow !== null);
   }
 
   /** Symbols aren't circuits: no probing. */
@@ -167,7 +202,11 @@ export class SymbolController extends SchematicController {
   async editAttributes(): Promise<void> {
     const info = this.schematic.symbol;
     if (!info) return;
-    const r = await attributesDialog({ type: info.type, attrs: info.attrs.map((a) => ({ key: a.key, value: a.value })) });
+    const pins = [...this.schematic.flags].filter((f) => f.pin).sort((a, b) => a.pin!.order - b.pin!.order).map((f) => f.name);
+    const r = await attributesDialog(
+      { type: info.type, attrs: info.attrs.map((a) => ({ key: a.key, value: a.value })) },
+      { pins, dir: this.path ? dirname(this.path) : null, name: this.path ? basename(this.path).replace(/\.asy$/i, "") : undefined },
+    );
     this.focus();
     if (!r) return;
     const next = setSymbolAttrs(this.schematic, r.type, r.attrs);
@@ -198,4 +237,25 @@ export class SymbolController extends SchematicController {
     const next = reorderPins(this.schematic, ids);
     if (next.flags.some((f, i) => f !== this.schematic.flags[i])) this.commit(next);
   }
+}
+
+function withStyle(s: Shape, ls: LineStyle): Shape {
+  const style = ls.style || undefined;
+  if ((s.style ?? undefined) === style && s.width === ls.width) return s;
+  return { ...s, width: ls.width, style };
+}
+
+/** Give shapes that `next` adds (drawn just now) the current line style. */
+export function applyLineStyle(prev: Schematic, next: Schematic, ls: LineStyle): Schematic {
+  if (!ls.style && ls.width === "Normal") return next;
+  if (next.shapes === prev.shapes) return next;
+  const old = new Set(prev.shapes.map((s) => s.id));
+  let changed = false;
+  const shapes = next.shapes.map((s) => {
+    if (old.has(s.id)) return s;
+    const t = withStyle(s, ls);
+    changed ||= t !== s;
+    return t;
+  });
+  return changed ? { ...next, shapes } : next;
 }

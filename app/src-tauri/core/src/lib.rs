@@ -24,6 +24,7 @@ use tspice_schematic::{
 
 mod cmpdb;
 pub mod external;
+mod netlist_tools;
 mod sim;
 mod symindex;
 
@@ -149,6 +150,10 @@ pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
             Ok(Value::Null)
         }
         "schematic_netlist" => to_json(schematic_netlist(parse(args)?)),
+        "netlist_subckts" => to_json(netlist_tools::subckts(parse(args)?)?),
+        "netlist_check" => to_json(netlist_tools::check(parse(args)?)),
+        "netlist_resolve" => to_json(netlist_tools::resolve(parse(args)?)),
+        "schematic_subckt" => to_json(netlist_tools::schematic_subckt(parse(args)?)),
         "schematic_nets" => to_json(schematic_nets(parse(args)?)),
         "plt_open" => {
             let a: PathArgs = parse(args)?;

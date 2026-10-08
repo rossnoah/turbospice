@@ -54,6 +54,63 @@ export function sheetPorts(sch: Schematic): SheetPort[] {
 
 const snapUp = (v: number, step: number) => Math.ceil(v / step) * step;
 
+/**
+ * Update Symbol from Sheet Ports: make a block symbol's pins match the
+ * sheet's ports while keeping the user's drawing. Pins whose name is still a
+ * port stay exactly where they are (and keep their netlist position); pins
+ * without a port are removed; new ports get a pin below the last pin on
+ * their side (inputs left, outputs right), the body rectangle growing
+ * downwards if they don't fit. Returns `sym` itself when nothing changes.
+ */
+export function syncSymbolPins(sym: Schematic, sheet: Schematic): Schematic {
+  const ports = sheetPorts(sheet);
+  const want = new Set(ports.map((p) => p.name.toLowerCase()));
+  const kept = sym.flags.filter((f) => !f.pin || want.has(f.name.toLowerCase()));
+  const have = new Set(kept.filter((f) => f.pin).map((f) => f.name.toLowerCase()));
+  const missing = ports.filter((p) => !have.has(p.name.toLowerCase()));
+  if (!missing.length && kept.length === sym.flags.length) return sym;
+
+  const pins = sym.flags.filter((f) => f.pin);
+  const rect = sym.shapes.find((s) => s.type === "RECTANGLE");
+  const xs = [...pins.map((p) => p.x), ...(rect ? [rect.pts[0], rect.pts[2]] : [])];
+  const ys = [...pins.map((p) => p.y), ...(rect ? [rect.pts[1], rect.pts[3]] : [])];
+  const minX = xs.length ? Math.min(...xs) : 0;
+  const maxX = xs.length ? Math.max(...xs) : 4 * GRID;
+  const top = ys.length ? Math.min(...ys) : 0;
+  const isLeft = (f: Flag) => f.pin?.just.toUpperCase() === "LEFT" || (f.pin?.just.toUpperCase() !== "RIGHT" && f.x <= (minX + maxX) / 2);
+  const lastY = { left: top, right: top };
+  for (const f of kept) {
+    if (!f.pin) continue;
+    const side = isLeft(f) ? "left" : "right";
+    lastY[side] = Math.max(lastY[side], f.y);
+  }
+  let order = Math.max(0, ...kept.map((f) => f.pin?.order ?? 0));
+  const added: Flag[] = [];
+  for (const p of missing) {
+    const y = snapUp(lastY[p.side] + PIN_PITCH, GRID);
+    lastY[p.side] = y;
+    order += 1;
+    added.push({ id: newId("p"), x: p.side === "left" ? minX : maxX, y, name: p.name, pin: { just: p.side === "left" ? "LEFT" : "RIGHT", offset: 8, order } });
+  }
+  // Renumber the kept pins' netlist positions without gaps, keeping their relative order.
+  const all = [...kept, ...added];
+  const ordered = all.filter((f) => f.pin).sort((a, b) => a.pin!.order - b.pin!.order);
+  const renum = new Map(ordered.map((f, i) => [f.id, i + 1]));
+  const flags = all.map((f) => (f.pin && renum.get(f.id) !== f.pin.order ? { ...f, pin: { ...f.pin, order: renum.get(f.id)! } } : f));
+  let shapes = sym.shapes;
+  const bottom = Math.max(lastY.left, lastY.right) + PIN_PITCH;
+  if (rect && added.length && bottom > Math.max(rect.pts[1], rect.pts[3])) {
+    shapes = sym.shapes.map((s) => {
+      if (s !== rect) return s;
+      const pts = [...s.pts];
+      if (pts[3] >= pts[1]) pts[3] = bottom;
+      else pts[1] = bottom;
+      return { ...s, pts };
+    });
+  }
+  return { ...sym, flags, shapes };
+}
+
 /** Build the block symbol for sheet `name` from its ports, as an `.asy` document. */
 export function generateBlockSymbol(sch: Schematic, name: string): RsSymbol {
   const ports = sheetPorts(sch);

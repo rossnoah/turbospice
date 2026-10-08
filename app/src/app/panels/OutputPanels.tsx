@@ -3,6 +3,8 @@ import { ChartLine, ClipboardCopy, FileInput, FileText, GitCompareArrows } from 
 import { useEffect, useState, type JSX } from "react";
 import { basename, dirname } from "../../bridge";
 import { netlistSchematic } from "../../bridge/engine";
+import { NetlistController } from "../../netlist";
+import { NetlistProblems } from "../../netlist/NetlistProblems";
 import { SchematicController } from "../../schematic/controller";
 import { formatOp, opRows, opText } from "../../schematic/opData";
 import { ProblemsList } from "../../schematic/ProblemsPanel";
@@ -53,7 +55,8 @@ function PanelBar({ children }: { children: React.ReactNode }) {
 export function ProblemsTab(): JSX.Element {
   useEmitter(workspace.changed);
   const d = workspace.activeDoc();
-  if (!(d instanceof SchematicController) || d.kind !== "schematic") return <Note>Problems are listed for the active schematic. Netlist problems are marked in the editor (F8 jumps to the next).</Note>;
+  if (d instanceof NetlistController && !d.readOnly) return <NetlistProblems doc={d} />;
+  if (!(d instanceof SchematicController) || (d.kind !== "schematic" && d.kind !== "symbol")) return <Note>Problems are listed for the active schematic, symbol or netlist.</Note>;
   return <ProblemsList doc={d} />;
 }
 

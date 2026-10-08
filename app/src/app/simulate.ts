@@ -39,6 +39,8 @@ import {
 import { cleanRunMessage, runHint } from "../schematic/diagnostics";
 import { opValuesFrom } from "../schematic/opData";
 import { libArgs, settings } from "../settings/settings";
+import { collectRunOverlays, resolveInclude } from "../bridge/netlistTools";
+import { includeOnLine } from "../netlist/actions";
 import { notify, type ToastAction } from "../ui/toast";
 import { Emitter, Store } from "../util/store";
 import { WaveformController } from "../waveform";
@@ -50,7 +52,7 @@ import { openPath, saveDoc } from "./documents";
 import { showBottomTab } from "./layout/panelLayout";
 import { clearLint, gotoNextMark, setLintDiagnostics } from "./netlistLint";
 import { openSettings } from "./settingsDialogs";
-import { clipBefore, includeFiles, kindOfDirective, measDataset, measSummary, resolveAgainst, siblingSources, stemOf, stoppedText } from "./simHelpers";
+import { clipBefore, kindOfDirective, measDataset, measSummary, siblingSources, stemOf, stoppedText } from "./simHelpers";
 import { runOptionsFrom, simSettings, updateSimSettings } from "./simSettings";
 
 export interface SimOutcome {
@@ -165,7 +167,7 @@ let externalRunning = false;
 function simulatable(doc: DocController | null): DocController | null {
   if (!doc || doc.kind === "symbol") return null;
   if (doc instanceof SchematicController) return doc.instance ? doc.instance.parent : doc;
-  if (doc instanceof NetlistController && !doc.readOnly) return doc;
+  if (doc instanceof NetlistController && !doc.readOnly && !doc.isLibrary) return doc;
   if (doc instanceof NetlistController) {
     const gen = generatedFrom.get(doc.id);
     return gen ? (workspace.docs.get(gen) ?? null) : null;
@@ -352,6 +354,11 @@ async function runSession(src: DocController): Promise<void> {
   // Outputs go next to the input, so it needs a path; unsaved edits are simulated as they are.
   if (!src.path && !(await saveDoc(src))) return;
   const path = src.path!;
+  // Edited sheets and symbols: saved first (the default), or simulated from their unsaved text.
+  let overlays: Record<string, string> = {};
+  if (settings.get().saveBeforeRun) {
+    for (const d of workspace.allDocs()) if (d.path && d.isDirty() && ["schematic", "symbol", "netlist"].includes(d.kind) && !(await saveDoc(d))) return;
+  } else overlays = await collectRunOverlays(workspace.allDocs(), src);
   let prep: Prepared | null;
   try {
     prep = await prepareRun(src);
@@ -396,7 +403,7 @@ async function runSession(src: DocController): Promise<void> {
   }, 120);
   let res: SessionRunResult;
   try {
-    res = await sessionRun(path, prep.text, libArgs(), { ...runOptionsFrom(ss), analysis: prep.analysis });
+    res = await sessionRun(path, prep.text, libArgs(), { ...runOptionsFrom(ss), analysis: prep.analysis, overlays });
   } catch (e) {
     clearInterval(poll);
     setRun(path, { running: false, progress: null, paused: false });
@@ -923,22 +930,27 @@ export async function refreshGenerated(doc: DocController | null = workspace.act
   if (info.source) return viewNetlist(info.source);
 }
 
-/** Open the file an `.include`/`.lib` line refers to (the one under the cursor, else the first). */
+/**
+ * Open the file an `.include`/`.lib` line refers to (the one under the
+ * cursor, else the first), resolved like the simulator does (next to the
+ * circuit, then the library search paths). A generated netlist resolves
+ * against its source schematic.
+ */
 export async function openInclude(doc: DocController | null = workspace.activeDoc()): Promise<void> {
   if (!(doc instanceof NetlistController)) return;
-  const text = doc.text();
-  const cur = doc.view.state.doc.lineAt(doc.view.state.selection.main.head).text;
-  const names = [...includeFiles(cur), ...includeFiles(text)];
-  if (!names.length) {
+  let inc = includeOnLine(doc, doc.cursorLine());
+  const lines = doc.view.state.doc.lines;
+  for (let n = 1; !inc && n <= lines; n++) inc = includeOnLine(doc, n);
+  if (!inc) {
     notify("This netlist has no .include or .lib lines.", "info");
     return;
   }
-  const src = generatedFrom.get(doc.id) ? workspace.docs.get(generatedFrom.get(doc.id)!) : null;
+  const genSrc = generatedFrom.get(doc.id);
+  const src = genSrc ? workspace.docs.get(genSrc) : null;
   const base = src?.path ?? doc.path;
-  const dir = base ? dirname(base) : null;
-  const path = dir ? resolveAgainst(dir, names[0]) : names[0];
-  if (!(await bridge.fileExists(path).catch(() => false))) {
-    notify(`${names[0]} wasn't found next to the circuit (library includes resolve through the search paths).`, "warn");
+  const path = await resolveInclude(base, inc.file, inc.kind === "lib", libArgs()).catch(() => null);
+  if (!path) {
+    notify(`Couldn't find ${inc.file} next to ${base ? basename(base) : "this netlist"} or on the library search paths.`, "warn", 5000);
     return;
   }
   await openPath(path);

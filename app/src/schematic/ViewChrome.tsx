@@ -33,7 +33,9 @@ function useRepaintSnapshot<T extends string | number | boolean>(doc: SchematicC
 /** "Wire · Click to start a wire…" above the canvas. */
 export function ModeBar({ doc }: { doc: SchematicController }): JSX.Element {
   const text = useRepaintSnapshot(doc, () => {
-    const h = modeHint(doc.editor.modeInfo(), keyOf, doc.probing());
+    // A document kind may describe its modes itself (the symbol editor does).
+    const own = (doc as { modeHintOverride?: (key: (cmd: string) => string) => ReturnType<typeof modeHint> }).modeHintOverride;
+    const h = own ? own.call(doc, keyOf) : modeHint(doc.editor.modeInfo(), keyOf, doc.probing());
     return `${h.active ? 1 : 0}\u0000${h.mode}\u0000${h.hint}`;
   });
   const [active, mode, hint] = text.split("\u0000");

@@ -80,6 +80,25 @@ function GeneralTab() {
         <input type="checkbox" checked={s.liveDiagnostics} onChange={(e) => updateSettings({ liveDiagnostics: e.target.checked })} />
         Check the schematic while editing (unconnected pins, missing models, directive typos…)
       </label>
+      <label className="ts-check">
+        <input type="checkbox" checked={s.saveBeforeRun} onChange={(e) => updateSettings({ saveBeforeRun: e.target.checked })} />
+        Save all open files before simulating (off: edited sheets and symbols are simulated without saving)
+      </label>
+      <h3>Netlist editor</h3>
+      <div className="ts-row" style={{ gap: 16, flexWrap: "wrap" }}>
+        <label className="ts-field" style={{ width: 120 }}>
+          <span>Font size</span>
+          <input className="ts-input" type="number" min={8} max={32} value={s.netlistFontSize} onChange={(e) => updateSettings({ netlistFontSize: Math.max(8, Math.min(32, Number(e.target.value) || 13)) })} />
+        </label>
+        <label className="ts-field" style={{ width: 120 }}>
+          <span>Tab width</span>
+          <input className="ts-input" type="number" min={1} max={16} value={s.netlistTabWidth} onChange={(e) => updateSettings({ netlistTabWidth: Math.max(1, Math.min(16, Number(e.target.value) || 8)) })} />
+        </label>
+      </div>
+      <label className="ts-check">
+        <input type="checkbox" checked={s.netlistWrap} onChange={(e) => updateSettings({ netlistWrap: e.target.checked })} />
+        Wrap long lines
+      </label>
     </>
   );
 }

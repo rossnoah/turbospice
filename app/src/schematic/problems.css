@@ -190,3 +190,12 @@
 .sch-prob-status.open {
   background: var(--bg-2);
 }
+
+/* One-click repair next to a problem (e.g. "Update symbol"): a compact button that fits the 24px row. */
+.sch-prob-row .sch-prob-fix {
+  flex: none;
+  height: 19px;
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 17px;
+}

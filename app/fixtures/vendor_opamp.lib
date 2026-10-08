@@ -1,0 +1,20 @@
+* turbo-spice test library in the style of a vendor model file (our own content).
+* Not a real part: a single-pole op amp macromodel for exercising Create Symbol.
+
+* OPA_TEST: generic op amp, single pole, rail-powered
+* pins: non-inverting input, inverting input, output, positive supply, negative supply
+.subckt OPA_TEST inp inn out vcc vee params: gbw=1Meg avol=1e5
+Rin inp inn 10Meg
+Gm 0 n1 inp inn 1m
+Rp n1 0 {avol*1k}
+Cp n1 0 {1m/(6.2832*gbw)}
+Eo out 0 n1 0 1
+Rq vcc vee 100k
+.ends OPA_TEST
+
+* DIODE_PAIR: two back-to-back diodes
+.subckt DIODE_PAIR a k
+D1 a k dpair
+D2 k a dpair
+.model dpair D(Is=1e-14)
+.ends DIODE_PAIR

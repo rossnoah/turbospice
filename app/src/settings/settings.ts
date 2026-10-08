@@ -37,6 +37,12 @@ export interface Settings {
   uiMode: "ribbon" | "classic";
   /** Ribbon shows only its tab names (Ctrl+F1). */
   ribbonCollapsed: boolean;
+  /** Run saves every modified open file first; off: unsaved sheets and symbols are simulated from the editor. */
+  saveBeforeRun: boolean;
+  /** Netlist editor: font size (px), tab width, soft wrap. */
+  netlistFontSize: number;
+  netlistTabWidth: number;
+  netlistWrap: boolean;
 }
 
 const KEY = "tspice.settings.v1";
@@ -57,6 +63,10 @@ export const DEFAULT_SETTINGS: Settings = {
   showStatusBar: true,
   uiMode: "ribbon",
   ribbonCollapsed: false,
+  saveBeforeRun: true,
+  netlistFontSize: 13,
+  netlistTabWidth: 8,
+  netlistWrap: false,
 };
 
 function load(): Settings {

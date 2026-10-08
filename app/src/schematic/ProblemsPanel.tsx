@@ -6,6 +6,7 @@
 import { ChevronDown, ChevronRight, CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react";
 import { useState, type JSX } from "react";
 import { settings, updateSettings } from "../settings/settings";
+import { notify } from "../ui/toast";
 import { useEmitter, useStore } from "../util/store";
 import type { SchematicController } from "./controller";
 import { countBySeverity, problemCategory, type Problem, type Severity } from "./diagnostics";
@@ -60,7 +61,7 @@ export function ProblemsList(props: { doc: SchematicController }): JSX.Element {
   if (!problems.length) {
     return (
       <div className="sch-prob-empty">
-        <CircleCheck size={15} className="sch-prob-ic ok" /> No problems found in this schematic.
+        <CircleCheck size={15} className="sch-prob-ic ok" /> No problems found in this {doc.kind === "symbol" ? "symbol" : "schematic"}.
       </div>
     );
   }
@@ -96,6 +97,19 @@ export function ProblemsList(props: { doc: SchematicController }): JSX.Element {
                   >
                     <SeverityIcon severity={p.severity} size={13} />
                     <span className="sch-prob-msg">{p.message}</span>
+                    {p.fix && (
+                      <button
+                        className="ts-btn sch-prob-fix"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void Promise.resolve()
+                            .then(() => p.fix!.run())
+                            .catch((err: unknown) => notify(`${p.fix!.label} failed: ${err instanceof Error ? err.message : String(err)}`, "error"));
+                        }}
+                      >
+                        {p.fix.label}
+                      </button>
+                    )}
                     <span className="sch-prob-cat">{problemCategory(p.kind)}</span>
                   </div>
                 ))}
