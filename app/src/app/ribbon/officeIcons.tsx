@@ -129,6 +129,45 @@ const ICONS: Record<string, OfficeIcon> = {
       <circle cx="13.5" cy="13.5" r="4.3" fill={C.blueLight} stroke={C.blueDark} strokeWidth="1.5" />
     </>,
   ),
+  // Plot styles: a small chart in each theme's own colours.
+  "plotTheme.app": pic(
+    <>
+      <rect x="2.5" y="3.5" width="19" height="17" rx="2" fill="#1d2633" stroke={C.ink} strokeWidth="1" />
+      <path d="M5 16.5c3-7 5-9 7-6s4 2 7-5" stroke="#4fc3f7" strokeWidth="1.8" />
+      <path d="M5 18c3-3 6-4 9-3s3 0 5-2" stroke={C.gold} strokeWidth="1.5" />
+    </>,
+  ),
+  "plotTheme.ltspice": pic(
+    <>
+      <rect x="2.5" y="3.5" width="19" height="17" fill="#000000" stroke={C.gray} strokeWidth="1" />
+      <path d="M2.5 9.5h19M2.5 15h19M9 3.5v17M15 3.5v17" stroke="#808080" strokeWidth=".6" strokeDasharray="1 1" />
+      <path d="M4 17.5c3-8 5-10 8-6s4 1 8-6" stroke="#00ff00" strokeWidth="1.7" />
+      <path d="M4 18.5c4-2 8-3 16-1" stroke="#3b6dff" strokeWidth="1.4" />
+    </>,
+  ),
+  "plotTheme.publication": pic(
+    <>
+      <rect x="2.5" y="3.5" width="19" height="17" fill={C.paper} stroke={C.ink} strokeWidth="1.2" />
+      <path d="M2.5 8.5h1.5M2.5 13h1.5M2.5 17.5h1.5M8 20.5V19M13 20.5V19M18 20.5V19" stroke={C.ink} strokeWidth=".9" />
+      <path d="M5 17c3-7 5-9 7-6s4 2 7-5" stroke="#0072b2" strokeWidth="1.7" />
+      <path d="M5 18c3-3 6-4 9-3s3 0 5-2" stroke="#d55e00" strokeWidth="1.5" />
+    </>,
+  ),
+  autoPlotLabelled: pic(
+    <>
+      <rect x="2.5" y="8" width="19" height="13" rx="1.5" fill="#1d2633" stroke={C.ink} strokeWidth="1" />
+      <path d="M4.5 18c3-6 5-7 7-4.5s4 1.5 8-4" stroke="#7fd68b" strokeWidth="1.6" />
+      <path d="M3 2.5h8l2.5 2.5L11 7.5H3z" fill={C.gold} stroke={C.goldDark} strokeWidth="1" />
+      <circle cx="5" cy="5" r="1" fill={C.goldDark} />
+    </>,
+  ),
+  exportImage: pic(
+    <>
+      <rect x="2.5" y="4" width="19" height="16" rx="1.5" fill={C.blueLight} stroke={C.blueDark} strokeWidth="1.2" />
+      <path d="M2.5 17l5.5-5.5 4 4 3-3 6.5 6.5" fill={C.green} stroke={C.greenDark} strokeWidth="1" />
+      <circle cx="16.5" cy="8.5" r="2" fill={C.gold} stroke={C.goldDark} strokeWidth=".8" />
+    </>,
+  ),
   exportPdf: pic(
     <>
       {page}

@@ -5,7 +5,7 @@ export { WaveformView } from "./WaveformView";
 export { waveCommands, waveToolbar } from "./commands";
 export { openAddTraceDialog } from "./AddTraceDialog";
 export { makeSyntheticDataset } from "./synthetic";
-export { resolveTrace, resolveTraceChecked, traceError, fileVariables } from "./data";
+export { resolveTrace, resolveTraceChecked, traceError, fileVariables, describeAnalysis } from "./data";
 export { ExprError, parseExpr, compileExpr } from "./expr";
 /** Plot images for export and printing (the platform print pipeline draws these). */
 export { renderPlotImage, copyPlotImage } from "./exportImage";

@@ -63,6 +63,10 @@ function App() {
         ? WaveformController.open(path)
         : Promise.reject(new Error("Pass ?path=/abs/file.raw or ?synthetic=5e6"));
     p.then((d) => {
+      // Results open empty (as in LTspice): `&plot=V(a),V(b)` probes traces; synthetic data plots its first.
+      const plot = params.get("plot");
+      if (plot) d.addTraces(plot.split(","));
+      else if (syn && !d.hasTraces()) d.addTraces([d.ds.variables[1].name]);
       active = d;
       window.__wave = d;
       setDoc(d);

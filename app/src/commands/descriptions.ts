@@ -210,7 +210,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "wave.move": "Move plot notes and drawings.",
   "wave.stretch": "Stretch plot drawings.",
   "wave.copyImage": "Copy a picture of the plot to the clipboard.",
-  "wave.exportImage": "Save the plot as a PNG or SVG image.",
+  "wave.exportImage": "Save the plot as a PNG (at a chosen DPI), SVG or PDF image.",
   "wave.settings": "Change trace width, cursor style and other waveform options.",
 
   // ---- Netlist
@@ -295,6 +295,11 @@ export const DESCRIPTIONS: Record<string, string> = {
   "wave.restart": "Run the simulation again and replot its results here.",
   "wave.exportPng": "Save the plot as a PNG image.",
   "wave.exportSvg": "Save the plot as a scalable SVG vector image.",
+  "wave.exportPdf": "Save the plot as a vector PDF figure.",
+  "wave.plotTheme.app": "Draw plots in the TurboSpice style, following the app theme.",
+  "wave.plotTheme.ltspice": "Draw plots like LTspice: black background, dotted grid, bold labels.",
+  "wave.plotTheme.publication": "Draw plots as clean white figures for papers and reports.",
+  "wave.autoPlotLabelled": "After a run with no .plt, plot the nets you labelled instead of opening an empty plot.",
   "wave.plotDefs": "Edit the user functions and constants available in trace expressions.",
   "wave.editTrace": "Edit the expression, colour and axis of the selected trace.",
   "wave.integrate": "Show the average and RMS of the active trace over the visible range.",

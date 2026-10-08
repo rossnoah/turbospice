@@ -8,7 +8,7 @@
 import { useStore } from "../util/store";
 import { Dialog, openModal } from "../ui/modal";
 import type { WaveformController } from "./controller";
-import { DEFAULT_PREFS, plotColors, plotDefs, resetWavePrefs, updateWavePrefs, wavePrefs, type PaletteId, type PlotBackground } from "./prefs";
+import { DEFAULT_PREFS, PLOT_THEMES, plotColors, plotDefs, resetWavePrefs, updateWavePrefs, wavePrefs, type PaletteId, type PlotBackground } from "./prefs";
 import * as S from "./state";
 
 /** Give every trace of a document palette colours in order, dropping custom colours. */
@@ -25,6 +25,18 @@ export function WaveformSettingsPane({ doc }: { doc?: WaveformController | null 
   const C = plotColors();
   return (
     <div className="wv-settings">
+      <fieldset className="wv-fieldset">
+        <legend>Plot style</legend>
+        <div className="wv-radio-row" role="radiogroup" aria-label="Plot style">
+          {PLOT_THEMES.map((t) => (
+            <label key={t.id} className="wv-radio" title={t.hint}>
+              <input type="radio" name="wv-theme" checked={p.plotTheme === t.id} onChange={() => updateWavePrefs({ plotTheme: t.id })} />
+              {t.label}
+            </label>
+          ))}
+        </div>
+        <p className="wv-dialog-hint">{PLOT_THEMES.find((t) => t.id === p.plotTheme)?.hint}. Background, palette and grid contrast below apply to the TurboSpice style.</p>
+      </fieldset>
       <fieldset className="wv-fieldset">
         <legend>Lines</legend>
         <div className="wv-axis-grid two">
@@ -92,6 +104,10 @@ export function WaveformSettingsPane({ doc }: { doc?: WaveformController | null 
         <label className="wv-check">
           <input type="checkbox" checked={p.readoutDock === "right"} onChange={(e) => updateWavePrefs({ readoutDock: e.target.checked ? "right" : "float" })} />
           Dock the cursor readout at the right edge (never over the data)
+        </label>
+        <label className="wv-check">
+          <input type="checkbox" checked={p.autoPlot === "labelled"} onChange={(e) => updateWavePrefs({ autoPlot: e.target.checked ? "labelled" : "none" })} />
+          After a run with no .plt, plot the nets you labelled (else open an empty plot, as LTspice does)
         </label>
         <label className="wv-check">
           <input type="checkbox" checked={p.marching} onChange={(e) => updateWavePrefs({ marching: e.target.checked })} />

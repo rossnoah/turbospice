@@ -612,3 +612,22 @@ function fmtParam(v: number): string {
   }
   return String(v);
 }
+
+const ANALYSIS_NAMES: Record<string, string> = {
+  tran: "Transient",
+  ac: "AC (small signal)",
+  dc: "DC sweep",
+  noise: "Noise",
+  op: "Operating point",
+  tf: "Transfer function",
+};
+
+/**
+ * What a dataset is, for the Properties panel: "Transient", "AC (small
+ * signal)", or for an FFT result "FFT (spectrum of a transient)" (its
+ * `analysis` is "ac" only because the spectrum is complex data over frequency).
+ */
+export function describeAnalysis(ds: WaveDataset): string {
+  if (ds.meta.Plotname === "FFT") return "FFT (spectrum of a transient)";
+  return ANALYSIS_NAMES[ds.analysis] ?? ds.analysis;
+}
