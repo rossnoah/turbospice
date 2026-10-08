@@ -1,0 +1,10 @@
+* BUF with Td and unequal Trise/Tfall: pin 6 ramps on its own, falling
+* with Tfall while pin 7 rises with Trise.
+* tspice: tier=tolerance points=0.05 signals=V(y),V(yb)
+V1 a 0 PULSE(0 1 100u 1u 1u 300u 600u)
+A1 a 0 0 0 0 yb y 0 BUF Td=20u Trise=50u Tfall=10u
+R1 y 0 100k
+R2 yb 0 100k
+.tran 2m
+.options numdgt=16 plotwinsize=0
+.end

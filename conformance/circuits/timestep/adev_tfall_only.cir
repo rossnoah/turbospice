@@ -1,0 +1,11 @@
+* XOR with only Tfall: Trise defaults to Tfall (both edges take 5 us).
+* LTspice's ramps end in an exponential tail that tspice does not model.
+* tspice: tier=tolerance points=0.05 signals=V(y),V(z) maxerr=0.15 nrms=0.01
+V1 a 0 PULSE(0 1 0 1u 1u 49u 100u)
+V2 b 0 PULSE(0 1 13u 1u 1u 51u 104u)
+A1 a b 0 0 0 0 y 0 XOR Tfall=5u
+R1 y z 1k
+C1 z 0 2n
+.tran 1m
+.options numdgt=16 plotwinsize=0
+.end

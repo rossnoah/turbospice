@@ -281,10 +281,20 @@ Our circuits, all with `.options numdgt=16 plotwinsize=0`; the ramps are `V1 in 
   Trise = Tfall: 976.56 → 162.76 µs; 6.383 for 50 µ/200 µ; 5.546 for 200 µ/20 µ). The step
   after the accepted crossing is dur/8 (25 µs for 200 µs, 2.5 µs for 20 µs), at most the
   opposite transition time (20 µs for Trise=200 µ Tfall=20 µ). The ramp is linear but lags
-  the accepted point by dur/16, half of that first step (0.0625 V after 25 µs with Trise=200 µ
-  into 1 MΩ), and a breakpoint falls at 0.9·dur. After it LTspice's output rings (±0.5 %), i.e. the
-  ramp carries its own trapezoidal state; tspice does not reproduce that ringing nor the
-  output level into a load (0.5 V into 1 kΩ with Trise=200 µ, 0.1 V with Trise=1 m).
+  the accepted point by half of the step that follows it (0.0625 V after 25 µs with Trise=200 µ
+  into 1 MΩ; 0.73 µs when that step is the 1.46 µs step limit, `adev_glitch`), and a breakpoint
+  falls at 0.9·dur. The slope is the full swing over Trise/Tfall, also when a transition turns
+  back half-way. Near its end LTspice's output rings (±0.5 %) or decays exponentially
+  (τ ≈ T/16..T/20), i.e. the ramp carries its own trapezoidal state; tspice does not reproduce
+  that tail nor the output level into a load (0.5 V into 1 kΩ with Trise=200 µ, 0.1 V with
+  Trise=1 m, 0.227 V into 1 kΩ with Trise=40 µ Rout=100).
+- **Either of Trise/Tfall defaults to the other** (XOR with only Tfall=5u rises in 5 µs too,
+  `adev_tfall_only`).
+- **Pin 6 of a timed device ramps on its own**: a BUF with Td=20u Trise=50u Tfall=10u has pin 7
+  rising over 50 µs and pin 6 falling over 10 µs, both from 20 µs after the decision
+  (`adev_td_pin6`).
+- **COUNTER transitions with Trise do not bound the step** and add no breakpoint (stepped over
+  at the 1.95 µs step limit with Trise=2u, `adev_counter_trise`); the ramp lag is the same.
 - **Flip-flops at the operating point** (DFLOP, SRFLOP) are reset whatever S/PRE say, and /Q is
   the logic complement of 0 V instead of Q: Vhigh=0 Vlow=-5 gives Q = /Q = −5; Vhigh=2 Vlow=−1
   gives −1 / 2; Vhigh=−1 Vlow=−3 gives −3 / −3. Gates (BUF) are not affected. With Trise, /Q
@@ -292,9 +302,13 @@ Our circuits, all with `.options numdgt=16 plotwinsize=0`; the ramps are `V1 in 
   point (`adev_toggle_neg`: toggles at the 5.05 ns clock crossing with /Q at −2.478 V).
 - **Ideal diodes (Ron/Roff/Vfwd/Vrev)**: knees are not located and do not restart the
   integration; a rectifier on `SINE(0 5 1k)` and a triangle through Vfwd and Vrev give the
-  identical grid (`ideal_kink`, `ideal_breakdown`). At DCM onset (`sim/buck`) LTspice cuts
-  the step to ~42 ns and then sub-ns steps while V(sw) rings once; tspice instead restarts
-  with backward Euler when a region change comes with a jump of more than 1 V.
+  identical grid (`ideal_kink`, `ideal_breakdown`). When the region change makes the node
+  jump (the diode catches or releases a floating node: a bridge into an LC filter,
+  `ideal_bridge_dcm`; DCM onset in `sim/buck`) LTspice cuts the step (48.8 → 12.6 → 3.1 µs
+  before the bridge diodes catch the node) and the node then rings under the trapezoidal rule
+  (31, 19, 29, 22, 26, 25.06 V) while the steps shrink. tspice rejects a trial whose region
+  change comes with a jump of more than 1 V with h/8 and keeps the trapezoidal rule; the
+  ringing sequence is then nearly the same (32, 18, 32, 19, 30, 22, 26, 25.06 V).
 
 ## Source waveform step limits and the first step (accuracy agent, oracle runs)
 

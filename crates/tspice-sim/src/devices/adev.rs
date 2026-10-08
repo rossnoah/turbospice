@@ -208,6 +208,11 @@ struct ADev {
     tr: [Option<(f64, f64, f64, f64)>; 2],
     /// logic of pins 7 and 6 at the last transition (NaN before the first)
     last_l: [f64; 2],
+    /// A transition without Td lags its accepted point by half of the next
+    /// step, which is not known until that step is accepted
+    lag_pending: [bool; 2],
+    /// Breakpoint of a transition without Td (0.9 of its duration)
+    tbp: [f64; 2],
     /// output currents of pins 6 and 7 at the last load (into the device)
     i6: f64,
     i7: f64,
@@ -293,7 +298,9 @@ impl ADevGroup {
         let vlow = p("vlow").unwrap_or(vl_def);
         let rout = p("rout");
         let rdig = rout.unwrap_or(1.0);
-        let trise = p("trise").unwrap_or(0.0);
+        // either time defaults to the other (oracle: XOR with Tfall=5u only
+        // also rises in 5 us)
+        let trise = p("trise").or(p("tfall")).unwrap_or(0.0);
         let tau = p("tau").unwrap_or(0.0);
         let cout = p("cout").unwrap_or(0.0)
             + if tau > 0.0 && !ota && !pd {
@@ -351,6 +358,8 @@ impl ADevGroup {
             hdep: [[[0; 2]; 5]; 2],
             tr: [None, None],
             last_l: [f64::NAN; 2],
+            lag_pending: [false; 2],
+            tbp: [f64::NAN; 2],
             i6: 0.0,
             i7: 0.0,
             g6: 0.0,
@@ -497,6 +506,11 @@ impl ADev {
                 }
             }
             Some((start, from, to, dur)) => {
+                let start = if self.lag_pending[pin] && t > start {
+                    start + 0.5 * (t - start)
+                } else {
+                    start
+                };
                 if t <= start {
                     from
                 } else if dur <= 0.0 || t >= start + dur {
@@ -667,9 +681,11 @@ impl DeviceGroup for ADevGroup {
                         d.last_l = [b2f(lg[0]), b2f(lg[1])];
                     }
                     v7 = d.level(0, lg[0], c.time, tran);
-                    // a timed flip-flop's /Q ramps on its own from the
-                    // operating-point level (oracle: timestep/adev_toggle_neg)
-                    v6 = if d.kind == Kind::Counter || (flop && tran && d.timed()) {
+                    // a timed device's pin 6 ramps on its own, with Tfall
+                    // when it falls (oracle: BUF Td=20u Trise=50u Tfall=10u),
+                    // a flip-flop's /Q from its operating-point level
+                    // (timestep/adev_toggle_neg)
+                    v6 = if d.kind == Kind::Counter || (tran && d.timed()) {
                         d.level(1, lg[1], c.time, tran)
                     } else if flop && !tran {
                         let v = if 0.0 >= d.vref { d.vlow } else { d.vhigh };
@@ -906,6 +922,15 @@ impl DeviceGroup for ADevGroup {
     fn accept(&mut self, _x: &[f64], st: &States, time: f64) {
         self.restart_step = None;
         for d in &mut self.devs {
+            for pin in 0..2 {
+                if d.lag_pending[pin]
+                    && let Some(tr) = &mut d.tr[pin]
+                    && time > tr.0
+                {
+                    tr.0 += 0.5 * (time - tr.0);
+                    d.lag_pending[pin] = false;
+                }
+            }
             if !d.kind.stateful() {
                 continue;
             }
@@ -921,8 +946,8 @@ impl DeviceGroup for ADevGroup {
             let now = d.pins_logic(st.s[1][s + S_L], st.s[1][s + S_C]);
             let before = d.pins_logic(st.s[2][s + S_L], st.s[2][s + S_C]);
             // pins with their own transition tracker: 7, and 6 for COUNTER
-            // and timed flip-flops (whose /Q may start apart from Q)
-            let flop6 = matches!(d.kind, Kind::Dflop | Kind::Srflop) && d.timed();
+            // and timed devices (a flip-flop's /Q may start apart from Q)
+            let flop6 = d.kind.digital() && d.kind != Kind::Counter && d.timed();
             let npins = if d.kind == Kind::Counter || flop6 {
                 2
             } else {
@@ -956,20 +981,32 @@ impl DeviceGroup for ADevGroup {
                         // Educational/Electrometer, /Q tracks a clock with
                         // the same rise time from t=0)
                         d.tr[pin] = Some((self.prev_time, from, to, dur));
+                        d.lag_pending[pin] = false;
+                        d.tbp[pin] = f64::NAN;
                     } else if d.td == 0.0 && dur > 0.0 {
                         // Without Td the ramp lags the accepted point by
-                        // dur/16 (half of the dur/8 step that follows it)
+                        // half of the step that follows it (dur/8 or the
+                        // step limit: trapezoidal integration of the slew)
                         // and the integration restarts at 0.9 dur (oracle:
-                        // timestep/adev_trise_edge)
-                        d.tr[pin] = Some((time + dur / 16.0, from, to, dur));
-                        // the step after the decision: dur/8, at most the
-                        // opposite transition time (oracle)
-                        let other = if to > from { d.tfall } else { d.trise };
-                        let first = (dur / 8.0).min(if other > 0.0 { other } else { dur });
-                        let r = self.restart_step.map_or(first, |r| r.min(first));
-                        self.restart_step = Some(r);
+                        // timestep/adev_trise_edge, adev_glitch)
+                        d.tr[pin] = Some((time, from, to, dur));
+                        d.lag_pending[pin] = true;
+                        if d.kind == Kind::Counter {
+                            // no breakpoint and no step limit (oracle)
+                            d.tbp[pin] = f64::INFINITY;
+                        } else {
+                            d.tbp[pin] = time + 0.9 * dur;
+                            // the step after the decision: dur/8, at most
+                            // the opposite transition time (oracle)
+                            let other = if to > from { d.tfall } else { d.trise };
+                            let first = (dur / 8.0).min(if other > 0.0 { other } else { dur });
+                            let r = self.restart_step.map_or(first, |r| r.min(first));
+                            self.restart_step = Some(r);
+                        }
                     } else {
                         d.tr[pin] = Some((time + d.td, from, to, dur));
+                        d.lag_pending[pin] = false;
+                        d.tbp[pin] = f64::NAN;
                     }
                 }
                 d.last_l[pin] = b2f(now[pin]);
@@ -989,9 +1026,13 @@ impl DeviceGroup for ADevGroup {
     fn next_breakpoint(&self, t: f64) -> f64 {
         let mut b = f64::INFINITY;
         for d in &self.devs {
-            for &(start, _, _, dur) in d.tr.iter().flatten() {
-                let pts = if d.td == 0.0 && dur > 0.0 {
-                    [start + (0.9 - 1.0 / 16.0) * dur, f64::INFINITY]
+            for (pin, &(start, _, _, dur)) in
+                d.tr.iter()
+                    .enumerate()
+                    .filter_map(|(k, t)| Some((k, t.as_ref()?)))
+            {
+                let pts = if !d.tbp[pin].is_nan() {
+                    [d.tbp[pin], f64::INFINITY]
                 } else {
                     [start, start + dur]
                 };
@@ -1030,7 +1071,10 @@ impl DeviceGroup for ADevGroup {
                 dt = dt.min(c.charge_step(d.st + S_Q6));
                 dt = dt.min(c.charge_step(d.st + S_Q7));
             }
-            if !d.kind.stateful() || d.kind == Kind::PhaseDet || !d.timed() {
+            // a COUNTER's transitions do not bound the step (oracle: a
+            // Trise=2u counter is stepped over at hmax 1.95 us)
+            if !d.kind.stateful() || matches!(d.kind, Kind::PhaseDet | Kind::Counter) || !d.timed()
+            {
                 continue;
             }
             let s0 = &c.st.s[0][d.st..];

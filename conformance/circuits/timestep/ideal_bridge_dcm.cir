@@ -1,0 +1,17 @@
+* Ideal-diode bridge into an LC filter: the diodes catch the floating node
+* with a jump, the step is cut (h/8 per retry), and the node rings under
+* the trapezoidal rule as in LTspice (the ringing itself is not compared).
+* tspice: tier=tolerance points=0.1 signals=V(o),I(L1)
+V1 a b SINE(0 20 60)
+R0 b 0 1Meg
+D1 a p DI
+D2 b p DI
+D3 0 a DI
+D4 0 b DI
+L1 p o 10m
+C1 o 0 100u
+R1 o 0 50
+.model DI D(Ron=50m Roff=10Meg Vfwd=0.7)
+.tran 50m
+.options numdgt=16 plotwinsize=0
+.end

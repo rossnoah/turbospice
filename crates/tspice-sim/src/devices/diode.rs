@@ -591,10 +591,22 @@ impl DeviceGroup for DiodeGroup {
     }
     fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
         let mut dt = f64::INFINITY;
+        let h = c.integ.h[0];
         for d in &self.devs {
-            // The knees of the idealized diode are not located and do not
-            // restart the integration: LTspice's grid steps straight over
-            // them (oracle: timestep/ideal_kink, timestep/ideal_rect).
+            // The knees of the idealized diode are not located: LTspice's
+            // grid steps straight over them while the diode voltage moves
+            // smoothly (oracle: timestep/ideal_kink, ideal_breakdown). A
+            // region change that makes the voltage jump by more than a volt
+            // (a node the diode leaves floating, or catches) is cut down,
+            // h/8 per retry (oracle: timestep/ideal_bridge_dcm).
+            if d.mp.ideal.is_some() {
+                let s0 = &c.st.s[0][d.s..];
+                let s1 = &c.st.s[1][d.s..];
+                if s0[S_REG] != s1[S_REG] && (s0[S_VD] - s1[S_VD]).abs() > 1.0 && h > 8.0 * c.hmin {
+                    c.reject.set(true);
+                    dt = dt.min(h / 8.0);
+                }
+            }
             if d.cap != 0.0 || d.cj != 0.0 || d.mp.tt != 0.0 {
                 dt = dt.min(c.charge_step(d.s + S_Q));
             }
@@ -604,17 +616,9 @@ impl DeviceGroup for DiodeGroup {
     fn accept(&mut self, _x: &[f64], st: &States, _time: f64) {
         for d in &self.devs {
             if d.mp.ideal.is_some() {
-                // a region change is not located (see `trunc`) and keeps the
-                // trapezoidal rule while the diode voltage moves smoothly
-                // through the knee (timestep/ideal_kink); a jump of more than
-                // a volt across it (the diode leaves a node floating, DCM
-                // onset in sim/buck) restarts with backward Euler, otherwise
-                // the trapezoidal rule rings on that node for good
-                let (r1, r2) = (st.s[1][d.s + S_REG], st.s[2][d.s + S_REG]);
-                let jump = (st.s[1][d.s + S_VD] - st.s[2][d.s + S_VD]).abs();
-                if r1 != r2 && jump > 1.0 {
-                    self.event = true;
-                }
+                // a region change keeps the trapezoidal rule (see `trunc`):
+                // LTspice rings on a node the diode leaves floating, too
+                // (oracle: timestep/ideal_bridge_dcm, sim/buck)
                 continue;
             }
             // A junction that turns off (or on) within one step is a

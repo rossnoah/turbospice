@@ -1,0 +1,11 @@
+* COUNTER with Trise clocked by an untimed Schmitt: its transitions neither
+* cut the step nor add breakpoints.
+* tspice: tier=tolerance points=0.02 signals=V(c),V(cb),V(clk) maxerr=0.01
+V1 a 0 SINE(0 1 10k)
+A1 a 0 0 0 0 0 clk 0 SCHMITT Vt=0 Vh=0.2
+A2 clk 0 0 0 0 cb c 0 COUNTER cycles=6 Trise=2u
+R1 c 0 10k
+R2 cb 0 10k
+.tran 2m
+.options numdgt=16 plotwinsize=0
+.end

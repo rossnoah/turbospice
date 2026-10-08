@@ -1,0 +1,11 @@
+* A pulse shorter than Trise: the ramp lags its accepted point by half the
+* next step (here the step limit, not dur/8) and turns back mid-way at the
+* full-swing Tfall slope. LTspice's ramp ends in an exponential tail
+* (about T/16) that tspice does not model, hence the looser limits.
+* tspice: tier=tolerance points=0.05 signals=V(y) maxerr=0.1 nrms=0.015
+V1 a 0 PULSE(0 1 100u 1u 1u 30u 400u)
+A1 0 a 0 0 0 0 y 0 AND Trise=100u Tfall=60u
+R1 y 0 100k
+.tran 1.5m
+.options numdgt=16 plotwinsize=0
+.end
