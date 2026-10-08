@@ -1,0 +1,22 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_16084_753/cmos_ring_tight.cir
+Start Time: Thu Oct  8 01:35:12 2026
+Options:reltol=3e-5 numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+reltol = 3e-05
+Model "nm3": Oxide thickness thinner than recommended for a level 3 MOSFET.
+Model "pm3": Oxide thickness thinner than recommended for a level 3 MOSFET.
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.608 seconds.
+Total iterations: 75778
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_16084_753/cmos_ring_tight.cir
+
+t1: V(n0)=1.65 AT 8.3219315109e-09
+t2: V(n0)=1.65 AT 4.93751145958e-08
+period: (t2-t1)/20=2.05265915424e-09

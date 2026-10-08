@@ -254,6 +254,13 @@ S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL g
   before) the crossing, then takes a 1 ns step across, then restarts with 16× that step
   (1.6e-8 after 1e-9; 1.339e-7 after an 8.37e-9 crossing step) and doubles. A control exactly
   on Vt after landing is decided by round-off (`sim/buck`: ON at 20.005 µs, OFF at 10.005 µs).
+  tspice (Vh = 0) treats a landing step that ends exactly on Vt like LTspice's OFF case: it
+  lands just before and crosses with 1 ns (`switches/sw_edge_on_vt`: a 5 ns step from the
+  PULSE corner to the 2.5 V point of a 10 ns gate fall; LTspice's V(sw) falls 0.47 ns after the
+  threshold, crossing inside the 5 ns step put it 2.7 ns early with an inductive load). This
+  matches 6 of the first 12 V(sw) edges of `sim/buck` to < 1e-11 s (previously 2); in the
+  others LTspice's round-off put the state change into the landing step. Hysteretic switches keep landing steps of up to 16 ns as the crossing
+  (`switches/adv_csw_hyst`: an 11.3 ns landing step matches LTspice).
 - **Current-controlled (W) switches are not event-located:** the state flips at the next time
   point (`switches/iswitch`, edge between two 1 µs points).
 - **B-source step control** is now reproduced (see "B-source step control" below). **Not
@@ -505,6 +512,18 @@ with Vto=−.7 γ=.4 φ=.65 has vfb = +0.2725 in n-normalized voltages), K1 = mo
   Qg = Cox(vgs−vfb−φ−½(vds−T3)), Qd = ¼CoxA(2vds−T1−3T3), Qs = ¼CoxA(T3−T1−2vds).
 - In inversion the body bias is clamped at 0 but the vbs derivatives of the clamped point are
   kept (the AC matrix at vbs>0 equals the one at vbs=0). `Xqc` is ignored.
+- **Transient charge under forward body bias** (oracle, `mos/charge_fwd_body`: level 1, bulk
+  ramped −0.3 → +0.3 V in 1 µs, gate current read): in depletion and accumulation the gate
+  charge follows vgb through vbs = 0 unchanged. In inversion it is linear in vbs > 0 with about
+  1/7 (0.142–0.143) of its slope at vbs = 0⁻, for vgs = 2/3/4 V, saturation and triode, K1 =
+  0.25/0.5, φ = 0.7/0.9 (`I(Vg)` 2.03e-8 → 2.88e-9 A at Vgs = 3 V). Under forward bias the
+  inversion charge therefore no longer meets the depletion charge at threshold: the charge
+  steps there. Newton cannot converge on a charge step at small time steps, which is why
+  CMOS rings and latches abort at `reltol` ≤ 1e-5 in LTspice (5-stage level-3 ring: "time step
+  too small … Mp4"; SR latch at 1e-5: "… instance Mpa1"; at 3e-6 it runs > 90 s) and did in
+  tspice (bench issues 2 and 4). **tspice deviates on purpose:** its transient charge uses the
+  unclamped body bias (vbs ≤ 0.9 φ), which is continuous and identical for vbs ≤ 0; the AC
+  matrix keeps the clamped form.
 - The 16-element capacitance matrix matches to 1e-9 for NMOS/PMOS, levels 1–3.
 - Transient step control uses the gate and drain charges (and the junction charges), not the
   bulk charge: the accepted time points of `charge_tran` match LTspice exactly.

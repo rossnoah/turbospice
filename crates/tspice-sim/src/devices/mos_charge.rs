@@ -147,6 +147,11 @@ pub struct ChargePar {
     pub vbi: f64,
     pub phi: f64,
     pub k1: f64,
+    /// Exact derivatives at a clamped (forward) body bias: zero in vbs.
+    /// The small-signal matrix keeps LTspice's derivative of the clamped
+    /// point; the transient Jacobian must match the charge function, or
+    /// Newton cycles when a junction is slightly forward biased.
+    pub exact: bool,
 }
 
 /// Charges in normal-mode coordinates (`vds >= 0`, n-channel polarity).
@@ -159,10 +164,27 @@ pub fn charges(p: &ChargePar, vgs: f64, vds: f64, vbs: f64) -> Charges {
     let vgb = g - bs;
     let (qg, qd, qb);
     // inversion test uses the body bias clamped at 0 (with the derivative
-    // of the clamped point)
-    let bsc = D {
-        v: vbs.min(0.0),
-        d: [0.0, 0.0, 1.0],
+    // of the clamped point). That makes the charge jump at the
+    // depletion/inversion boundary under forward body bias (the depletion
+    // charge follows vgb), which LTspice shares (oracle: its inversion
+    // charge is linear in vbs > 0 with about 1/7 of the slope at 0, while
+    // the depletion charge follows vgb). A charge step defeats Newton at
+    // small time steps (CMOS outputs overshooting a rail put the source
+    // junction of the off device in forward bias), so the transient model
+    // (`exact`) uses the unclamped body bias instead: continuous
+    // everywhere, identical for vbs <= 0. The floor keeps sqrt(x) away from
+    // 0 at extreme forward bias.
+    let bsc = if p.exact {
+        let lim = 0.9 * p.phi;
+        D {
+            v: vbs.min(lim),
+            d: [0.0, 0.0, if vbs < lim { 1.0 } else { 0.0 }],
+        }
+    } else {
+        D {
+            v: vbs.min(0.0),
+            d: [0.0, 0.0, 1.0],
+        }
     };
     let x = -bsc + p.phi;
     let sq = x.sqrt();
@@ -212,6 +234,7 @@ mod tests {
         vbi: 1.0 - 0.5 * 0.836_660_026_534_075_6,
         phi: 0.7,
         k1: 0.25,
+        exact: false,
     };
 
     #[test]
@@ -228,6 +251,31 @@ mod tests {
         // depletion: Cgg = 1/sqrt(1 + 4 (vgb - vfb)/K1^2)
         let c = charges(&P, 0.0, 1.0, 0.0);
         assert!((c.c[0][0] - 0.341_53).abs() < 1e-4, "{c:?}");
+    }
+
+    #[test]
+    fn transient_charge_continuous_under_forward_bias() {
+        // the depletion/inversion boundary: the charge must not jump when
+        // vbs > 0 (it does with the clamped body bias of the AC model)
+        let p = ChargePar { exact: true, ..P };
+        for vbs in [0.02, 0.1, 0.3] {
+            let x: f64 = P.phi - vbs;
+            let vth = P.vbi + P.k1 * x.sqrt();
+            let lo = charges(&p, vth - 1e-9, 1.0, vbs);
+            let hi = charges(&p, vth + 1e-9, 1.0, vbs);
+            for k in 0..3 {
+                assert!((lo.q[k] - hi.q[k]).abs() < 1e-7, "{vbs} {k}: {lo:?} {hi:?}");
+            }
+            // the clamped (small-signal) model does jump there
+            let vth_c = P.vbi + P.k1 * P.phi.sqrt();
+            let lo_c = charges(&P, vth_c - 1e-9, 1.0, vbs);
+            let hi_c = charges(&P, vth_c + 1e-9, 1.0, vbs);
+            assert!((hi_c.q[0] - lo_c.q[0]).abs() > 1e-3, "{vbs}");
+        }
+        // unchanged for vbs <= 0
+        let a = charges(&p, 2.0, 0.3, -0.5);
+        let b = charges(&P, 2.0, 0.3, -0.5);
+        assert_eq!(a, b);
     }
 
     #[test]

@@ -228,6 +228,9 @@ struct Switch {
 pub struct SwitchGroup {
     devs: Vec<Switch>,
     event: bool,
+    /// Rejected steps that ended exactly on a threshold, since the last
+    /// accepted point.
+    landings: std::cell::Cell<u32>,
 }
 
 impl SwitchGroup {
@@ -539,6 +542,7 @@ impl DeviceGroup for SwitchGroup {
     }
     fn accept(&mut self, _x: &[f64], st: &States, _time: f64) {
         // after rotation s[1] is the accepted point and s[2] the one before
+        self.landings.set(0);
         for d in &mut self.devs {
             if d.law.hard() && d.ctl.is_none() && (st.s[1][d.s] > 0.5) != (st.s[2][d.s] > 0.5) {
                 self.event = true;
@@ -639,8 +643,25 @@ impl DeviceGroup for SwitchGroup {
             };
             let est = frac * h;
             let on_crossing = h - est <= 1e-9 * h;
-            if h <= hcross * (1.0 + 1e-9) || (on_crossing && h <= 16.0 * hcross) {
+            // Without hysteresis a step that ends on the threshold is a
+            // crossing step only if it is 1 ns: a longer one (a PULSE edge
+            // whose Vt point the secant lands on exactly) would put the
+            // state change into that long step, and the edge early by half
+            // of it (bench issue 1: 5 ns step, the edge of an inductive
+            // load 3 ns early). LTspice lands just before the threshold and
+            // crosses in 1 ns (oracle: `switches/sw_edge_on_vt`). Hysteretic
+            // switches keep a landing step of up to 16 ns as the crossing
+            // (oracle: `switches/adv_csw_hyst`). A few retries at most, in
+            // case a nonlinear control keeps the landing past the threshold.
+            let retry = on_crossing
+                && d.law.vh == 0.0
+                && h > hcross * (1.0 + 1e-9)
+                && self.landings.get() < 4;
+            if h <= hcross * (1.0 + 1e-9) || (on_crossing && h <= 16.0 * hcross && !retry) {
                 continue; // crossing step, or a short step landing on it
+            }
+            if on_crossing {
+                self.landings.set(self.landings.get() + 1);
             }
             // land on the estimated crossing (secant refinement; just
             // before it after a long step); if the state has not changed

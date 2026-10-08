@@ -102,6 +102,7 @@ pub struct Engine {
     /// Unknown that failed to converge in the last failed Newton solve.
     pub last_trouble: Option<String>,
     debug_newton: bool,
+    jac_check_on: bool,
     /// LTspice never reports an OP "found by inspection" when the circuit
     /// has A-devices, even with every source zero (oracle).
     no_inspection: bool,
@@ -728,6 +729,7 @@ impl Engine {
             warnings,
             last_trouble: None,
             debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
+            jac_check_on: std::env::var_os("TSPICE_JACCHECK").is_some(),
             no_inspection: ckt.elements.iter().any(|e| e.kind == ElementKind::Special),
             src_scale: 1.0,
             uic_inductor_ics,
@@ -874,7 +876,18 @@ impl Engine {
         };
         for iter in 0..ctl.max_iter.max(2) {
             let t0 = self.timing.then(std::time::Instant::now);
+            // TSPICE_JACCHECK: compare the transient Jacobian with finite
+            // differences once Newton needs more than three iterations
+            let jc = self.jac_check_on && iter >= 3 && ctl.integ.is_some();
+            let s0_before = if jc {
+                Some(self.states.s[0].clone())
+            } else {
+                None
+            };
             let noncon = self.load(ctl, init);
+            if let Some(sb) = s0_before {
+                self.jac_check(ctl, init, &sb);
+            }
             self.total_iters += 1;
             let t1 = self.timing.then(std::time::Instant::now);
             let solved = self.solve_linear();
@@ -927,6 +940,55 @@ impl Engine {
             None
         };
         Err(NewtonFail::NoConvergence)
+    }
+
+    fn residual(&self) -> Vec<f64> {
+        let n = self.x.len();
+        let mut y = vec![0.0; n - 1];
+        self.pattern.matvec(&self.mat[1..], &self.x[1..], &mut y);
+        (0..n - 1).map(|i| y[i] - self.rhs[i + 1]).collect()
+    }
+
+    /// Debug aid: print the Jacobian entries that differ from forward
+    /// differences of the residual by more than 0.1 % (device states are
+    /// reset to `s0_before` for every perturbed load).
+    fn jac_check(&mut self, ctl: &NewtonCtl, init: InitMode, s0_before: &[f64]) {
+        let mat0 = self.mat.clone();
+        let rhs0 = self.rhs.clone();
+        let s0_after = self.states.s[0].clone();
+        let x0 = self.x.clone();
+        let f0 = self.residual();
+        let n = self.x.len();
+        // analytic Jacobian, dense (debug only)
+        let mut jm = vec![0.0; (n - 1) * (n - 1)];
+        for (h, &v) in mat0.iter().enumerate().skip(1) {
+            let (r, c) = self.pattern.position(h - 1);
+            jm[r * (n - 1) + c] += v;
+        }
+        for j in 1..n {
+            let d = 1e-7 * self.x[j].abs().max(1e-3);
+            self.states.s[0].copy_from_slice(s0_before);
+            self.x.copy_from_slice(&x0);
+            self.x[j] += d;
+            self.load(ctl, init);
+            let f1 = self.residual();
+            for i in 0..n - 1 {
+                let fd = (f1[i] - f0[i]) / d;
+                let jij = jm[i * (n - 1) + j - 1];
+                let sc = fd.abs().max(jij.abs());
+                if (fd - jij).abs() > 1e-3 * sc && sc > 1e-9 {
+                    eprintln!(
+                        "JAC row {} col {}: analytic {jij:e} fd {fd:e}",
+                        self.names[i + 1],
+                        self.names[j]
+                    );
+                }
+            }
+        }
+        self.x.copy_from_slice(&x0);
+        self.states.s[0].copy_from_slice(&s0_after);
+        self.mat.copy_from_slice(&mat0);
+        self.rhs.copy_from_slice(&rhs0);
     }
 
     pub fn singular_name(&self, idx: usize) -> String {
