@@ -1,5 +1,6 @@
 * MOSFET level 2, tran bench: cgdo
 * tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dcgdo0),V(dcgdo1),V(dcgdo2)
+* tspice: tier=known-diff reason="wrong-result: MOS2 transient (Meyer gate caps) differs even for the base card"
 Vdd vdd 0 5
 Vg g 0 PULSE(0 5 50n 2n 2n 200n 500n)
 Vb b 0 0

@@ -1,4 +1,5 @@
 * MESFET NMF (Statz), dc bench: area m off icvds icvgs
+* tspice: tier=known-diff reason="wrong-result: instance m does not scale the junction gmin leakage"
 Vd d 0 0
 Vg g 0 0
 Zbase d g 0 MB

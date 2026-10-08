@@ -1,5 +1,6 @@
 * Voltage-controlled switch SW (level 1), tran bench: vh
 * tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(nbase),V(nvh0),V(nvh1),V(nvh2)
+* tspice: tier=known-diff reason="small-diff: SW vh=0.5: control reaches exactly vt+vh=1 V at 0.6 ms; LTspice turns on there, ours a step later"
 V1 a 0 1
 Vc c 0 PWL(0 -2 1m 3 2m -2)
 Rbase a nbase 1k

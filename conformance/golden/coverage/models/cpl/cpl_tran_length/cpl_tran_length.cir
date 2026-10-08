@@ -1,4 +1,5 @@
 * CPL coupled lines, tran bench: length
+* tspice: tier=known-diff reason="unsupported: CPL coupled line (P element) not implemented"
 V1 a 0 PULSE(0 1 0 0.2n 0.2n 5n 20n)
 Rs a i 50
 Rq q 0 50

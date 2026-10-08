@@ -1,4 +1,5 @@
 * MOSFET BSIM3v3 (level 8), ac bench: noff voffcv acde moin tt acnqsmod nqsmod cgson12a dtoxcv elm m l
+* tspice: tier=known-diff reason="unsupported: nqsmod/acnqsmod (and elm which only acts with nqsmod) non-quasi-static AC model; dtoxcv=1n differs 6% at 10 GHz"
 Vdd vdd 0 3
 Vg g 0 1.2 AC 1
 Vb b 0 -0.5

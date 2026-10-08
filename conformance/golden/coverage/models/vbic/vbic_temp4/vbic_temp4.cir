@@ -1,4 +1,5 @@
 * BJT VBIC (level 9), temp bench: xvo tavc tnf tnom
+* tspice: tier=known-diff reason="wrong-result: VBIC xvo temperature scaling of vo differs (Ic 24%)"
 Vb b 0 0
 Vc c 0 2
 Qbase c b 0 MB

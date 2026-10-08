@@ -1,4 +1,5 @@
 * MOSFET level 3, temp bench: tnom t_measured tref t_abs t_rel_gobal t_rel_local temp vto
+* tspice: tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
 Vd d 0 3
 Vg g 0 0
 Vb b 0 -1

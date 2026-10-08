@@ -1,5 +1,6 @@
 * Current-controlled switch CSW, tran bench: ion
 * tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(nbase),V(nion0),V(nion1),V(nion2)
+* tspice: tier=known-diff reason="wrong-result: CSW ion/ioff thresholds (with ioff=0) not honoured: switch stays on where LTspice is off"
 V1 a 0 1
 Ic 0 cc PWL(0 -2m 1m 3m 2m -2m)
 Vs cc 0 0

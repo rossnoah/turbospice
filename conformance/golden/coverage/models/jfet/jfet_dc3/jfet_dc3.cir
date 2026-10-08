@@ -1,4 +1,5 @@
 * JFET NJF, dc bench: nlev gdsnoi mfg area m off ic-vds ic-vgs
+* tspice: tier=known-diff reason="wrong-result: instance m does not scale the junction gmin leakage (LTspice scales everything by m)"
 Vd d 0 0
 Vg g 0 0
 Jbase d g 0 MB

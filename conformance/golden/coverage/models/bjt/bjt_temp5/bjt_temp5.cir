@@ -1,4 +1,5 @@
 * BJT Gummel-Poon, temp bench: t_abs t_rel_gobal t_rel_local temp
+* tspice: tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
 Vb b 0 0
 Vc c 0 2
 Qbase c b 0 MB

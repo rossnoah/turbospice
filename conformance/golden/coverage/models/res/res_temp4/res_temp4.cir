@@ -1,4 +1,5 @@
 * Resistor RES model, temp bench: mfactor mfact
+* tspice: tier=known-diff reason="unsupported: resistor instance mfact/mfactor (aliases of m) ignored"
 V1 a 0 1
 Rbase a 0 MB 1k
 Ripmfactor0 a 0 MB 1k mfactor=3

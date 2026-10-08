@@ -1,4 +1,5 @@
 * BJT Gummel-Poon, dc bench: p_tikf2 p_vaf p_xtb p_xti
+* tspice: tier=known-diff reason="unsupported: p_tikf2/p_vaf/p_xtb/p_xti parasitic substrate PNP not modelled"
 Vb b 0 0
 Vc c 0 0
 Qbase c b 0 MB

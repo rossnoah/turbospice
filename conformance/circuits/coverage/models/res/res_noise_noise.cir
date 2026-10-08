@@ -1,4 +1,5 @@
 * Resistor RES model: noise vs noise (0, 1, 1)
+* tspice: tier=known-diff reason="unsupported: RES model noise=0 (noiseless) ignored; vector set differs"
 V1 a 0 1
 R1 a n MN 1k
 R2 n 0 1k

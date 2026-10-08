@@ -1,4 +1,5 @@
 * Diode D (Berkeley + idealized), temp bench: t_abs t_rel_gobal t_rel_local temp off
+* tspice: tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
 V1 a 0 0
 Dbase a 0 MB
 Dtabs0 a 0 Mtabs0

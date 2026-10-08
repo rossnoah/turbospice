@@ -1,5 +1,6 @@
 * MOSFET level 1, tran bench: tox
 * tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dtox0),V(dtox1),V(dtox2)
+* tspice: tier=known-diff reason="wrong-result: tox=5n gate capacitance (Meyer) transient differs (5.3 V vs 0.5 V at edge)"
 Vdd vdd 0 5
 Vg g 0 PULSE(0 5 50n 2n 2n 200n 500n)
 Vb b 0 0

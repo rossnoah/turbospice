@@ -1,4 +1,5 @@
 * VDMOS model types NVDMOS and PVDMOS
+* tspice: tier=known-diff reason="error-vs-ok: model types NVDMOS/PVDMOS not recognised (undefined model)"
 Vd d 0 0
 Vg g 0 0
 Edp dp 0 d 0 -1

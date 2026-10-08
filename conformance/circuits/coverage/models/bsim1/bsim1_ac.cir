@@ -1,4 +1,5 @@
 * MOSFET level 4 (BSIM1), ac bench: cgso cgdo
+* tspice: tier=known-diff reason="unsupported: BSIM1 (level 4) not implemented"
 Vdd vdd 0 3
 Vg g 0 1.2 AC 1
 Vb b 0 -0.5

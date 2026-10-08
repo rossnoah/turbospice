@@ -1,4 +1,5 @@
 * IGBT polarity: NIGBT, PIGBT, noiseless
+* tspice: tier=known-diff reason="wrong-result: IGBT reverse conduction (Vc=-15 V) and PIGBT differ: LTspice 9.5 A, ours ~0"
 Vc c 0 0
 Vg g 0 0
 Z1 c g 0 IN

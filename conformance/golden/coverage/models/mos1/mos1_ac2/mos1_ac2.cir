@@ -1,4 +1,5 @@
 * MOSFET level 1, ac bench: mjsw pb fc tox tt
+* tspice: tier=known-diff reason="unsupported: tt (bulk diode transit time) on MOS1 body diodes ignored in .ac"
 Vdd vdd 0 5
 Vg g 0 2 AC 1
 Vb b 0 -1

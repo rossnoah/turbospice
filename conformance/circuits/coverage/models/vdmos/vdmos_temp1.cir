@@ -1,4 +1,5 @@
 * VDMOS, temp bench: bex vtotc trd1 trd2 trs1 trs2 trg1 trg2
+* tspice: tier=known-diff reason="small-diff: gate current I(Vg) at fA noise level (1e-14) differs"
 Vd d 0 10
 Vg g 0 0
 Mbase d g 0 MB

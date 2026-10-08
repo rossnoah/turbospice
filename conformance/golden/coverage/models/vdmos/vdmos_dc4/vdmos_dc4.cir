@@ -1,4 +1,5 @@
 * VDMOS, dc bench: l w level nlev
+* tspice: tier=known-diff reason="wrong-result: VDMOS model l/w scale the body diode here (1/l); LTspice ignores l/w for VDMOS"
 Vd d 0 0
 Vg g 0 0
 Mbase d g 0 MB

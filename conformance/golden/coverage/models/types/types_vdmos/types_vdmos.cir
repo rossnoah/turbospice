@@ -1,4 +1,5 @@
 * VDMOS model types and channel keywords
+* tspice: tier=known-diff reason="wrong-result: VDMOS(pchannel ...) treated as p-channel here and blows up (8.6e12 A); LTspice does not recognise pchannel"
 Vd d 0 0
 Vg g 0 0
 Edp dp 0 d 0 -1

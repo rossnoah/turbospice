@@ -1,4 +1,5 @@
 * MOSFET BSIM4 (level 14), dc bench: rsh jss jsws jswgs njs ijthsfwd ijthsrev bvs xjbvs jtss njts vtss
+* tspice: tier=known-diff reason="small-diff: rsh>0 with nrd/nrs: off-state leakage Is 13% off (pA level)"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -0.5

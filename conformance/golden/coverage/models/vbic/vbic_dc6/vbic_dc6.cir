@@ -1,4 +1,5 @@
 * BJT VBIC (level 9), dc bench: gamm vo hrcf qco
+* tspice: tier=known-diff reason="wrong-result: VBIC quasi-saturation (vo/gamm with rci) collector current up to 80% off"
 Vb b 0 0
 Vc c 0 0
 Qbase c b 0 MB

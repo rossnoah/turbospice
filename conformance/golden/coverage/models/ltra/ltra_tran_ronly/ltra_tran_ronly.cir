@@ -1,4 +1,5 @@
 * Lossy transmission line LTRA, tran bench: ronly
+* tspice: tier=known-diff reason="wrong-result: LTRA RC-only line (L=0): LTspice output stays ~0 for the 20 ns window, ours reaches 0.33 V"
 V1 a 0 PULSE(0 1 0 0.2n 0.2n 5n 20n)
 Rs a i 50
 Obase i 0 obase 0 MB

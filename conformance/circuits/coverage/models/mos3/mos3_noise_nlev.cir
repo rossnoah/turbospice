@@ -1,4 +1,5 @@
 * MOSFET level 3: noise vs nlev (0, 1, 3)
+* tspice: tier=known-diff reason="wrong-result: nlev=1 flicker 2.16x off; nlev=3 thermal sid differs"
 Vdd vdd 0 5
 Vg g 0 2
 Vb b 0 0

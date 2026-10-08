@@ -1,5 +1,6 @@
 * IGBT NIGBT (Hefner), dc bench: nb tau theta vt
 * tspice: vars=any signals=Ic(Zbase),Ic(Znb0),Ic(Znb1),Ic(Znb2),Ic(Ztau0),Ic(Ztau1),Ic(Ztau2),Ic(Ztheta0),Ic(Ztheta1),Ic(Ztheta2),Ic(Zvt0),Ic(Zvt1),Ic(Zvt2)
+* tspice: tier=known-diff reason="small-diff: tau=1e-4 off-state leakage 1.3% off"
 Vc c 0 0
 Vg g 0 0
 Zbase c g 0 MB

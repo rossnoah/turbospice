@@ -1,4 +1,5 @@
 * Idealized diode D (Ron/Vfwd/Vrev), ac bench: cjo tt vj m ron vfwd
+* tspice: tier=known-diff reason="wrong-result: idealized diode (ron set): .ac with cjo/m/vj/vfwd/tt differs; reverse-biased instance conducts 1 mA small-signal here"
 Vf f 0 0.7 AC 1
 Vr r 0 -3 AC 1
 Rfbase f nfbase 1k

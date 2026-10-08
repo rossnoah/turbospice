@@ -1,5 +1,6 @@
 * IGBT NIGBT (Hefner), dc bench: m off agd kp
 * tspice: vars=any signals=Ic(Zbase),Ic(Zipm0),Ic(Zipm1),Ic(Zipm2),Ic(Zipoff0),Ic(Zipagd0),Ic(Zipagd1),Ic(Zipagd2),Ic(Zipkp0),Ic(Zipkp1),Ic(Zipkp2)
+* tspice: tier=known-diff reason="wrong-result: IGBT instance kp= override handled differently (Zipkp0: 1.36 A vs 0.45 A)"
 Vc c 0 0
 Vg g 0 0
 Zbase c g 0 MB

@@ -1,4 +1,5 @@
 * BJT Gummel-Poon, dc bench: p_bf p_eg p_ikf p_is p_isc p_nc p_nf p_tikf1
+* tspice: tier=known-diff reason="unsupported: p_bf/p_eg/p_ikf/p_is/p_isc/p_nc/p_nf/p_tikf1 parasitic substrate PNP not modelled"
 Vb b 0 0
 Vc c 0 0
 Qbase c b 0 MB

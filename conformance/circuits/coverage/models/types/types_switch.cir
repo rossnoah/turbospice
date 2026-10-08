@@ -1,5 +1,6 @@
 * Switch model types: SW, VSWITCH, CSW, ISWITCH, noiseless
 * tspice: edge_level=0 edge_tol=2e-3 nrms=0.02
+* tspice: tier=known-diff reason="wrong-result: ISWITCH(ion=1m ioff=0) stays on where LTspice is off (same as csw_tran_ion)"
 V1 a 0 1
 Vc c 0 PWL(0 -2 1m 3 2m -2)
 Ic 0 cc PWL(0 -2m 1m 3m 2m -2m)

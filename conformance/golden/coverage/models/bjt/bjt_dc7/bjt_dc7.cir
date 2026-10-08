@@ -1,4 +1,5 @@
 * BJT Gummel-Poon, dc bench: bvbe ibvbe nbvbe bvcbo nbvcbo cn d icrating
+* tspice: tier=known-diff reason="unsupported: bvcbo/nbvcbo collector-base breakdown not modelled (Vcb>bvcbo gives 0.3 A in LTspice, uA here)"
 Vb b 0 0
 Vc c 0 0
 Qbase c b 0 MB

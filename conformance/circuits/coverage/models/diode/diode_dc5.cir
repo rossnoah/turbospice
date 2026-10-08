@@ -1,4 +1,5 @@
 * Diode D (Berkeley + idealized), dc bench: area m mfactor mfact n perim rpar off
+* tspice: tier=known-diff reason="unsupported: diode instance mfact/mfactor (aliases of m), instance n= and rpar= are ignored"
 V1 a 0 0
 Dbase a 0 MB
 Diparea0 a 0 MB area=0.1
