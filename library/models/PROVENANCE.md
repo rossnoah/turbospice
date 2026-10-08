@@ -1,103 +1,66 @@
-# Starter model library: provenance
+# Model library: provenance
 
-TurboSpice ships a small clean-room library of discrete semiconductor models so the
-component pickers and the simulator work without an LTspice installation.
+TurboSpice ships a clean-room library of discrete semiconductor models, so the component
+pickers and the simulator work without an LTspice installation. `library/INDEX.md` lists every
+part, with its datasheet and the result of its datasheet test.
 
-- **What ships:** `library/cmp/standard.dio`, `standard.bjt`, `standard.mos` and
-  `standard.jft`. They are SPICE `.model` text, plus the catalog parameters the pickers show
-  (`mfg`, `type`, `Vpk`, `Iave`, `Vceo`, `Icrating`, `Vds`, `Ron`, `Qg`). The file names
-  follow the netlister's convention: it adds `.lib <library>/cmp/standard.dio` (and the
-  others) when a schematic uses D, Q, J or M devices. That is how a part picked by name, such
-  as `2N3904`, finds its model.
+- **What ships:**
+  - `library/cmp/standard.dio`, `standard.bjt`, `standard.mos` and `standard.jft`: SPICE
+    `.model` text, plus the catalog parameters the pickers show (`mfg`, `type`, `Vpk`, `Iave`,
+    `Vceo`, `Icrating`, `Vds`, `Ron`, `Qg`). The netlister adds `.lib <library>/cmp/standard.dio`
+    (and the others) when a schematic uses D, Q, J or M devices. That is how a part picked by
+    name, such as `2N3904`, finds its model.
+  - `library/sub/<part>.sub`: darlington transistors.
+  - `library/models/igbt.lib`: IGBTs.
 - **When it's used:** only when no LTspice library is configured. With an LTspice library,
   its own `cmp/` folder takes over, for both the pickers and the netlist.
 - **How it was made:** `library/tools/fit_models.py` fits each model from the datasheet figures
-  in `datasheet_figures.json`, using first-order textbook relations (below). Nothing is copied
-  from vendor SPICE models or from LTspice's component database. These are approximations
-  for getting started. For accurate results, use the manufacturer's model.
+  in `datasheet_figures.json`, using first-order SPICE relations (below). Each entry there
+  names its datasheet (`ds`) and the table or figure the numbers came from (`fig`). Nothing
+  is copied from vendor SPICE models or from LTspice's component database. These models are
+  good for design work at room temperature. For exact results, use the manufacturer's model.
+- **How it's checked:** `library/tools/discrete_tests.py` writes one test circuit per part
+  (`conformance/circuits/library/<part>.cir`). Each circuit measures the datasheet quantities
+  and lists the datasheet value and tolerance for each one. `discrete_tests.py check` runs
+  the circuits through `tspice`. The conformance harness also compares them against LTspice
+  goldens (the same circuit and model run on LTspice), which tests the simulator rather than
+  the model.
+- **Comparison with LTspice's own models:** where LTspice ships a model of the same part,
+  `discrete_tests.py oracle` runs the test circuit with LTspice's model, loaded from its own
+  library at run time. Only the measured numbers are kept (`oracle_compare.json`), and they
+  appear as a comment in the test circuit. No LTspice model text is stored.
 
 ## Fitting method
 
 | Device | Datasheet figures used | Parameters |
 |---|---|---|
-| Diode | Forward voltage at three currents, total capacitance, reverse recovery time, VRRM (or Vz, Izt and Zzt for zeners), average current | N and Is from the two low-current points (`I = Is·exp(V/(N·Vt))`), Rs from the high-current point, Cjo = Ct, Tt = trr / ln 2, BV = 1.1·VRRM (zeners: BV = Vz, IBV = Izt, NBV from Zzt) |
-| BJT | Typical hFE, VBE(on) at a collector current, fT, Cobo, Cibo, Early voltage (from hoe or output curves), VCE(sat), storage time, VCEO, Ic | Is from VBE(on), Bf = 1.1·hFE, Cjc and Cje referred to zero bias, Tf from fT minus the junction-charging term, Rc from VCE(sat), Tr = ts |
-| MOSFET (VDMOS) | Rds(on) at VGS, VGS(th), gfs at ID, Ciss, Coss, Crss, Qg, body-diode VSD | Kp = gfs²/(2·ID), Rd + Rs = Rds(on) − 1/(Kp·(VGS − Vth)), Cgs = Ciss − Crss, Cgdmax = 4·Crss, Cgdmin = Crss/2, body diode from Coss and VSD |
-| JFET | VGS(off), IDSS, Ciss, Crss | Vto = VGS(off), Beta = IDSS/Vto², Cgs = Ciss − Crss, Cgd from Crss referred to zero bias |
+| Diode | VF at three currents (typical curve), CT at a bias, trr with its test currents, VRRM | Is, N and Rs solved through the three VF points; Cjo = CT·(1 + VR/Vj)^M; Tt = trr/ln(1 + IF/IR) (charge control; 1N4148/1N914 set by simulating the trr circuit); BV = 1.1·VRRM |
+| Zener | VZ at IZT, ZZT, ZZK at IZK, IR at VR, VF limit | BV = VZ − Rs·IZT and IBV = IZT. NBV is the steepest of three slopes: ZZT (typ ≈ 0.6 × limit), ZZK (typ ≈ 0.6 × limit) and the IR limit (aims at ¼ of it) |
+| TVS | VBR window at IT, VC at IPP, IR at VRWM, VF at 50 A | LTspice's piecewise-linear diode (Vrev, Rrev, Roff, Vfwd, Ron): VBR centred, VC 15% inside its limit, leakage 1/5 of its limit |
+| Varactor | CT at a bias, tuning ratio, Q | M from the ratio (Vj = 0.75 V), Cjo from CT, Rs from Q = 1/(2πfCRs) |
+| BJT | hFE points (typical, or limits scaled by the typical/limit ratio at the anchor point), VBE(on), VCE(sat), VBE(sat), fT, Cobo, Cibo, ts | Bf, Ikf and Ise least-squares fitted to the hFE points with the Gummel-Poon DC equations; Is from VBE(on); Rc from VCE(sat); Rb from VBE(sat); Cjc and Cje referred to zero bias; Tf from fT; Tr from ts by charge control |
+| Darlington | hFE, VBE(on), VCE(sat), Cob, internal resistors from the datasheet schematic | Two Gummel-Poon transistors (the driver at a fraction of the area), Is from VBE(on) at 80% of its limit, Bf from the composite hFE typical |
+| JFET | IDSS and gfs (or VGS(off) and rDS(on) for switch types) | Vto = −2·IDSS/gfs, Beta = IDSS/Vto², or Beta = 1/(2·abs(Vto)·rDS) |
+| MOSFET (VDMOS) | VGS(th), RDS(on) at one or two VGS, gfs or the transfer curve, Ciss, Coss, Crss, Qg, VSD, Qrr | Kp and Rd + Rs from two RDS(on) points (else from gfs); Vto from VGS(th) at its test current; Cgs = Ciss − Crss; Cgdmin, Cgdmax and A from Crss and the total gate charge; Cjo from Coss − Crss; body diode from VSD; Tt = Qrr/IF |
+| IGBT (NIGBT) | VCE(on), VGE(th), Qg, Cies | Hefner-model Area, Kp, Vt, Cgs and Tau set by simulating the datasheet conditions; other parameters at their defaults |
 
-## Sources
-
-Every part's figures come from the manufacturer's public datasheet, named by vendor and part
-number below. "Generic" LEDs use figures typical of 5 mm indicator LEDs, taken from several
-vendors' datasheets.
-
-### Diodes (`standard.dio`, 23 parts)
-
-| Part | Datasheet |
-|---|---|
-| 1N4148, 1N914 | onsemi 1N914/1N4148 small-signal diode datasheet |
-| BAV99 | Nexperia BAV99 high-speed switching diode datasheet |
-| 1N4001, 1N4004, 1N4007 | Diodes Incorporated 1N4001–1N4007 rectifier datasheet |
-| 1N5408 | Diodes Incorporated 1N5400–1N5408 rectifier datasheet |
-| UF4007 | Vishay UF4001–UF4007 ultrafast rectifier datasheet |
-| MUR160 | onsemi MUR160 ultrafast rectifier datasheet |
-| 1N5817, 1N5819 | Diodes Incorporated 1N5817–1N5819 Schottky datasheet |
-| 1N5822 | Diodes Incorporated 1N5820–1N5822 Schottky datasheet |
-| SS14 | Vishay SS12–SS16 Schottky datasheet |
-| BAT54 | Nexperia BAT54 Schottky datasheet |
-| BAT85 | Vishay BAT85 Schottky datasheet |
-| 1N5711 | Vishay 1N5711 small-signal Schottky datasheet |
-| 1N4733A, 1N4742A | Vishay 1N4728A–1N4764A zener datasheet |
-| BZX84C3V3, BZX84C5V1 | Nexperia BZX84 series zener datasheet |
-| LED_Red, LED_Green, LED_Blue | Typical 5 mm indicator LED datasheets (multiple vendors) |
-
-### Bipolar transistors (`standard.bjt`, 14 NPN and 10 PNP)
-
-| Part | Datasheet |
-|---|---|
-| 2N3904 / 2N3906 | onsemi 2N3904 and 2N3906 datasheets |
-| 2N2222A, PN2222A / 2N2907A | onsemi P2N2222A/PN2222A and 2N2907A datasheets |
-| 2N4401 / 2N4403 | onsemi 2N4401 and 2N4403 datasheets |
-| BC546B, BC547B / BC557B | onsemi BC546–BC548 and BC556–BC558 datasheets |
-| BC337-25 / BC327-25 | onsemi BC337 and BC327 datasheets |
-| BC817-25 / BC807-25 | Nexperia BC817 and BC807 datasheets |
-| 2N5551 / 2N5401 | onsemi 2N5551 and 2N5401 datasheets |
-| MPSA06 | onsemi MPSA05/MPSA06 datasheet |
-| MPSA42 / MPSA92 | onsemi MPSA42 and MPSA92 datasheets |
-| BD139 / BD140 | STMicroelectronics BD135–BD140 datasheet |
-| TIP31C / TIP32C | onsemi TIP31 and TIP32 series datasheets |
-| 2N3055 | onsemi 2N3055 datasheet |
-
-### MOSFETs (`standard.mos`, 10 N-channel and 3 P-channel)
-
-| Part | Datasheet |
-|---|---|
-| 2N7000, 2N7002, BS170 | onsemi 2N7000/2N7002 and BS170 datasheets |
-| BSS138, BSS84 | onsemi BSS138 and BSS84 datasheets |
-| AO3400 | Alpha & Omega Semiconductor AO3400 datasheet |
-| IRF530N, IRF540N, IRLZ44N, IRF3205 | Infineon (International Rectifier) HEXFET datasheets |
-| IRF9540N, IRF4905 | Infineon (International Rectifier) P-channel HEXFET datasheets |
-| FQP30N06L | onsemi FQP30N06L datasheet |
-
-### JFETs (`standard.jft`, 7 N-channel and 3 P-channel)
-
-| Part | Datasheet |
-|---|---|
-| J310, J113, J175 | onsemi J309–J310, J111–J113 and J174–J177 datasheets |
-| 2N5457, 2N5484, 2N5460 | onsemi 2N5457, 2N5484 and 2N5460 datasheets |
-| MPF102 | onsemi MPF102 datasheet |
-| 2N4416, J270 | Vishay Siliconix 2N4416 and J270 datasheets |
-| BF245A | NXP BF245 series datasheet |
+Where a datasheet gives only a limit, the fit uses a fraction of it. The fraction is stated
+in the fitting code: 0.8 × the limit for RDS(on), 0.75 × for Qg, and 0.5 × for VCE(sat). The
+test then checks the limit itself.
 
 ## Regenerating
 
 ```
 python3 library/tools/fit_models.py
+python3 library/tools/discrete_tests.py gen
+python3 library/tools/discrete_tests.py check
+python3 library/tools/discrete_tests.py index
+conformance/generate-goldens.sh -j 2 library/     # LTspice goldens (dev machines only)
 ```
 
-Edit the figures in `datasheet_figures.json` (and add a row here for any new part), then
-rerun the tool. The app's tests check that each picker lists at least 10 starter parts and
-that a 2N3904 circuit simulates.
+To add a part, add its figures (with `ds` and `fig`) to `datasheet_figures.json`, or add a
+`same_as` entry for a package variant, then run the steps above. The app's tests check that
+each picker lists at least 10 parts and that a 2N3904 circuit simulates.
 
 ## Ideal op amp (`library/sub/opamp.sub`)
 

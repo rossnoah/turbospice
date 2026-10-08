@@ -1,0 +1,9 @@
+* MPSA13: NPN darlington. TurboSpice clean-room model, fitted by
+* library/tools/fit_models.py from the datasheet figures in
+* library/models/datasheet_figures.json (onsemi MPSA13/MPSA14 (MPSA13/D)).
+* Vceo=30 Icrating=0.5 mfg=onsemi
+.subckt MPSA13 C B E
+Q1 C B M MPSA13_Q 0.2
+Q2 C M E MPSA13_Q
+.model MPSA13_Q NPN(Is=7.387e-16 Bf=121 Nf=1 Vaf=100 Ikf=2 Ise=1.477e-15 Ne=1.5 Br=2 Rb=10 Rc=4.5 Cje=1.926e-11 Cjc=9.631e-12 Tf=2e-9 Tr=1e-7)
+.ends MPSA13

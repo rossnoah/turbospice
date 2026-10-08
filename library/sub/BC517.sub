@@ -1,0 +1,9 @@
+* BC517: NPN darlington. TurboSpice clean-room model, fitted by
+* library/tools/fit_models.py from the datasheet figures in
+* library/models/datasheet_figures.json (onsemi BC517 (BC517/D)).
+* Vceo=30 Icrating=1 mfg=onsemi
+.subckt BC517 C B E
+Q1 C B M BC517_Q 0.2
+Q2 C M E BC517_Q
+.model BC517_Q NPN(Is=4.98e-13 Bf=369.8 Nf=1 Vaf=100 Ikf=0.4 Ise=9.96e-13 Ne=1.5 Br=2 Rb=10 Rc=3 Cje=1.926e-11 Cjc=9.631e-12 Tf=2e-9 Tr=1e-7)
+.ends BC517

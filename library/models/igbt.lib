@@ -1,0 +1,7 @@
+* TurboSpice clean-room models (IGBTs).
+* Fitted by library/tools/fit_models.py from public datasheet figures
+* (library/models/datasheet_figures.json); see library/models/PROVENANCE.md
+* and library/INDEX.md. Not vendor models: for exact results use the
+* manufacturer's model.
+* Use with a Z element (symbol Misc/nigbt): Z1 C G E <name>
+.model IRGB4062 NIGBT(Area=1.5e-5 Agd=5e-6 Kp=4 Vt=5.3 Tau=1e-6 Wb=9e-5 Nb=2e14 Cgs=1e-8 Coxd=3.5e-8)

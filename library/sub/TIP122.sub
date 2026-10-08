@@ -1,0 +1,13 @@
+* TIP122: NPN darlington. TurboSpice clean-room model, fitted by
+* library/tools/fit_models.py from the datasheet figures in
+* library/models/datasheet_figures.json (onsemi TIP120-TIP127 (TIP120/D, Rev. 9)).
+* Vceo=100 Icrating=5 mfg=onsemi
+.subckt TIP122 C B E
+Q1 C B M TIP122_Q 0.05
+Q2 C M E TIP122_Q
+R1 B M 8000
+R2 M E 120
+D1 E C TIP122_D
+.model TIP122_D D(Is=1e-12 N=1.5 Rs=0.05 Tt=1e-6 Cjo=100p BV=110)
+.model TIP122_Q NPN(Is=3.6e-17 Bf=65.11 Nf=1 Vaf=100 Ikf=12 Ise=7.2e-17 Ne=1.5 Br=2 Rb=1 Rc=0.2 Cje=9.631e-10 Cjc=4.815e-10 Tf=2e-8 Tr=1e-6)
+.ends TIP122
