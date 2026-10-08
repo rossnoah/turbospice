@@ -5,7 +5,7 @@
  * resolution for crisp lines. The same code renders image exports (see
  * exportImage.ts), with an SVG-recording context for vector output.
  */
-import { cleanMultiple } from "../util/units";
+import { cleanMultiple, siPrefixFor } from "../util/units";
 import { Scale, asciiMinus, formatEngLabel, formatLinearTicks, linearMinors, linearTicks, logTicks, type Ticks } from "./axes";
 import { interpAt, runLabel, type SeriesCache } from "./data";
 import { decimate } from "./decimate";
@@ -215,7 +215,27 @@ export function yTicks(min: number, max: number, g: Geom, log = false, tick: num
   return linearTicks(min, max, n);
 }
 
+/**
+ * Publication style factors the SI prefix out of a linear axis, as journals
+ * do: title "Time (ms)" over plain ticks "0 1 2", rather than "Time (s)"
+ * over "0ms 1ms 2ms" (REVIEW-2 G-11). Returns the shared scale and prefix,
+ * or null when the axis keeps engineering tick labels.
+ */
+export function factoredPrefix(t: Ticks | null, unit: string, log: boolean, style?: PlotStyle): { scale: number; prefix: string } | null {
+  if (!t || style?.theme !== "publication" || log || !(t.step > 0) || !unit || ["dB", "°", "deg", "%"].includes(unit)) return null;
+  const maxAbs = t.major.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  return siPrefixFor(Math.max(maxAbs, t.step));
+}
+
+/** An axis title with the unit its tick labels use ("Time (ms)" when publication ticks factor out the prefix). */
+export function axisTitleFor(label: string, unit: string, t: Ticks | null, log: boolean, style?: PlotStyle): string {
+  const f = factoredPrefix(t, unit, log, style);
+  return axisTitle(label, f ? `${f.prefix}${unit}` : unit);
+}
+
 export function tickLabels(t: Ticks, unit: string, log: boolean, style?: PlotStyle): string[] {
+  const f = factoredPrefix(t, unit, log, style);
+  if (f) return formatLinearTicks(t.major.map((v) => v / f.scale), t.step / f.scale, "");
   const lt = !!style?.ltspiceTicks;
   if (log || t.step === 0) return t.major.map((v) => (lt ? asciiMinus(formatEngLabel(v, unit, 3)) : formatEngLabel(v, unit, 3)));
   return formatLinearTicks(t.major, t.step, unit, { ltspice: lt });
@@ -392,10 +412,10 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
       ctx.fillText(fitText(ctx, text, g.b - g.t - 4), 0, 0);
       ctx.restore();
     };
-    if (ax0) vtitle(axisTitle(ax0.label, ax0.unit), centred ? 9 : 8);
-    if (ax1) vtitle(axisTitle(ax1.label, ax1.unit), g.w - (centred ? 9 : 8));
+    if (ax0) vtitle(axisTitleFor(ax0.label, ax0.unit, yt0, ax0.log, S), centred ? 9 : 8);
+    if (ax1) vtitle(axisTitleFor(ax1.label, ax1.unit, yt1, ax1.log, S), g.w - (centred ? 9 : 8));
     if (o.xLabels && m.xLabel) {
-      const full = axisTitle(m.xLabel, m.xUnit);
+      const full = axisTitleFor(m.xLabel, m.xUnit, xt, m.xLog, S);
       if (centred) {
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
