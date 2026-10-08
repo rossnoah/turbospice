@@ -171,7 +171,7 @@ fn operation_schema() -> Value {
     })
 }
 
-fn tool_defs() -> Vec<ToolDef> {
+pub(crate) fn tool_defs() -> Vec<ToolDef> {
     vec![
         tool(
             "list_designs",
@@ -459,15 +459,15 @@ fn tool_defs() -> Vec<ToolDef> {
     ]
 }
 
-fn err(e: impl std::fmt::Display) -> ToolResult {
+pub(crate) fn err(e: impl std::fmt::Display) -> ToolResult {
     ToolResult::error(json!({"error": e.to_string()}).to_string())
 }
 
-fn str_arg<'a>(a: &'a Value, k: &str) -> Option<&'a str> {
+pub(crate) fn str_arg<'a>(a: &'a Value, k: &str) -> Option<&'a str> {
     a.get(k).and_then(Value::as_str)
 }
 
-fn bool_arg(a: &Value, k: &str, default: bool) -> bool {
+pub(crate) fn bool_arg(a: &Value, k: &str, default: bool) -> bool {
     a.get(k).and_then(Value::as_bool).unwrap_or(default)
 }
 
@@ -498,7 +498,7 @@ fn signals_arg(a: &Value) -> Vec<String> {
     }
 }
 
-fn kind_name(k: FileKind) -> &'static str {
+pub(crate) fn kind_name(k: FileKind) -> &'static str {
     match k {
         FileKind::Schematic => "schematic",
         FileKind::Netlist => "netlist",
@@ -913,19 +913,18 @@ fn complex_format(a: &Value) -> Result<tspice_session::results::ComplexFormat, S
     }
 }
 
+pub(crate) const INSTRUCTIONS: &str = "TurboSpice: an LTspice-compatible circuit simulator. Typical flow: open_design (or create_design) -> \
+edit_schematic / set_design_content -> run_simulation -> get_raw_info -> read_waveforms / get_signal_stats / \
+evaluate_meas / plot_waveforms. Paths are absolute; tools default to the active design. Edits are undoable. \
+Consult list_reference_docs for directive, element and model syntax.";
+
 impl Backend for SessionBackend {
     fn server_name(&self) -> &str {
         "tspice"
     }
 
     fn instructions(&self) -> Option<String> {
-        Some(
-            "TurboSpice: an LTspice-compatible circuit simulator. Typical flow: open_design (or create_design) -> \
-edit_schematic / set_design_content -> run_simulation -> get_raw_info -> read_waveforms / get_signal_stats / \
-evaluate_meas / plot_waveforms. Paths are absolute; tools default to the active design. Edits are undoable. \
-Consult list_reference_docs for directive, element and model syntax."
-                .into(),
-        )
+        Some(INSTRUCTIONS.into())
     }
 
     fn tools(&self) -> Vec<ToolDef> {

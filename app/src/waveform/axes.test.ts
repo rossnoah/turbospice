@@ -37,6 +37,8 @@ describe("linear ticks and labels", () => {
   });
   it("niceRange expands to tick boundaries", () => {
     expect(niceRange(0.03, 0.97)).toEqual({ min: 0, max: 1 });
+    // Data on a tick boundary gets a tick of headroom, so it never lies on the frame.
+    expect(niceRange(0, 1)).toEqual({ min: -0.2, max: 1.2 });
     const r = niceRange(5, 5);
     expect(r.min).toBeLessThan(5);
     expect(r.max).toBeGreaterThan(5);

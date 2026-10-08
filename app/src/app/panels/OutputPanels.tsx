@@ -57,7 +57,7 @@ export function ProblemsTab(): JSX.Element {
   useEmitter(workspace.changed);
   const d = workspace.activeDoc();
   if (d instanceof NetlistController && !d.readOnly) return <NetlistProblems doc={d} />;
-  if (!(d instanceof SchematicController) || (d.kind !== "schematic" && d.kind !== "symbol")) return <Note>Problems are listed for the active schematic, symbol or netlist.</Note>;
+  if (!(d instanceof SchematicController) || (d.kind !== "schematic" && d.kind !== "symbol")) return <Note>None</Note>;
   return <ProblemsList doc={d} />;
 }
 

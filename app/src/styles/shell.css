@@ -417,6 +417,10 @@
 .dk-panel:last-child {
   border-bottom: 0;
 }
+.dk-panel.idle {
+  flex: none;
+  min-height: 0;
+}
 .dk-head {
   display: flex;
   align-items: center;
@@ -819,15 +823,6 @@ textarea.pp-input {
 .pp-desc {
   margin: 4px 10px 0;
   color: var(--fg-2);
-  font-size: 12px;
-  line-height: 1.4;
-}
-.pp-tip {
-  margin: 10px;
-  padding: 8px 10px;
-  border-radius: 4px;
-  background: var(--accent-soft);
-  color: var(--fg-1);
   font-size: 12px;
   line-height: 1.4;
 }

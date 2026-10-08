@@ -120,10 +120,33 @@ const netlistWritten = new Map<string, string>();
 /** Fires when a run stores a new log. */
 export const logsChanged = new Emitter();
 
+/**
+ * Untitled documents (new drafts, examples) simulate in a private temp
+ * folder: doc id -> the input path their run uses there.
+ */
+const scratch = new Map<string, string>();
+
+/** The path a document's runs are keyed by: its file, or its temp input when untitled. */
+export function runPathOf(doc: DocController): string | null {
+  return doc.path ?? scratch.get(doc.id) ?? null;
+}
+
+/** The temp input path for an untitled document (created on first use). */
+async function scratchPathFor(doc: DocController): Promise<string> {
+  const known = scratch.get(doc.id);
+  if (known) return known;
+  const dir = await bridge.engine<string>("scratch_dir", { key: doc.id });
+  const stem = doc.title().replace(/\.(asc|cir|net|sp|spi|txt)$/i, "").replace(/[\\/:*?"<>|]+/g, "_").trim() || "untitled";
+  const path = `${dir}/${stem}${doc instanceof SchematicController ? ".asc" : ".cir"}`;
+  scratch.set(doc.id, path);
+  return path;
+}
+
 /** The source path a document belongs to (itself, or the schematic/netlist a view came from). */
 function sourcePathOf(doc: DocController | null): string | null {
   const src = simulatable(doc);
-  if (src?.path) return src.path;
+  const own = src && runPathOf(src);
+  if (own) return own;
   if (doc instanceof NetlistController && doc.path && /\.(log|net)$/i.test(doc.path)) return sourceGuess(doc.path);
   if (doc instanceof WaveformController && doc.path) return sourceGuess(doc.path);
   return doc?.path ?? null;
@@ -178,6 +201,11 @@ function simulatable(doc: DocController | null): DocController | null {
     return src ? (workspace.docs.get(src) ?? null) : null;
   }
   return null;
+}
+
+/** The schematic or netlist a document simulates (itself, or the source of a results view). */
+export function sourceDocOf(doc: DocController | null): DocController | null {
+  return simulatable(doc);
 }
 
 /**
@@ -259,7 +287,7 @@ export async function runActive(): Promise<void> {
     return;
   }
   // Run while this document is simulating: Pause / Resume, as in LTspice.
-  if (isRunning(src.path)) return togglePause(src.path);
+  if (isRunning(runPathOf(src))) return togglePause(runPathOf(src));
   if (settings.get().simulator.useExternal && !settings.get().simulator.command.trim()) {
     notify("No external simulator command configured.", "warn");
     openSettings("simulator");
@@ -280,7 +308,7 @@ const runOnPlace = new Set<string>();
 
 /** Run `src` with the configured simulator (what Run does once the source is known). */
 function runSource(src: DocController): Promise<void> {
-  return usesExternalSimulator() ? runExternal(src) : runSession(src);
+  return usesExternalSimulator() ? runExternal(src) : runSession(src).then(() => undefined);
 }
 
 /**
@@ -289,17 +317,23 @@ function runSource(src: DocController): Promise<void> {
  * (the run starts when it is placed, so this returns null); with several,
  * the user picks one.
  */
-async function prepareRun(src: DocController): Promise<Prepared | null> {
+async function prepareRun(src: DocController, agent = false): Promise<Prepared | null> {
+  // An agent's run never opens dialogs: what would ask the user is an error for the agent.
+  const noAnalysis = "no analysis directive (.tran, .ac, .dc, .op, .noise or .tf): add one first";
   if (src instanceof SchematicController) {
     // A directive still floating: place it (then run), drop it, or keep placing (no run).
     if (src.editor.pendingText()) {
+      if (agent) throw new Error("a directive is being placed in the app; place or cancel it first");
       runOnPlace.delete(src.id);
       if (!(await src.settlePendingText("run"))) return null;
     }
     let sch = src.schematic;
     const list = schematicAnalyses(sch.texts);
     let analysis: string | null = null;
-    if (!list.length) {
+    if (agent) {
+      if (!list.length) throw new Error(noAnalysis);
+      if (list.length > 1) analysis = analysisChoice.get(src.id) ?? null;
+    } else if (!list.length) {
       // As in LTspice: the new analysis directive floats on the cursor and
       // the run starts once it is placed (Escape cancels both).
       const seeds = sch.texts.filter((t) => t.kind === "directive").flatMap((t) => commentedAnalyses(t.text));
@@ -339,7 +373,10 @@ async function prepareRun(src: DocController): Promise<Prepared | null> {
     let text = src.text();
     const list = netlistAnalyses(text);
     let analysis: string | null = null;
-    if (!list.length) {
+    if (agent) {
+      if (!list.length) throw new Error(noAnalysis);
+      if (list.length > 1) analysis = analysisChoice.get(src.id) ?? null;
+    } else if (!list.length) {
       if (!(await noAnalysisDialog(src.title()))) return null;
       const line = await configureAnalysisDialog(".tran 1m", { sources: [], nets: [], seeds: commentedAnalyses(text) });
       if (!line) return null;
@@ -372,24 +409,40 @@ function replaceText(doc: NetlistController, text: string): void {
 
 // ---------------------------------------------------------------- run
 
-async function runSession(src: DocController): Promise<void> {
-  // Outputs go next to the input, so it needs a path; unsaved edits are simulated as they are.
-  if (!src.path && !(await saveDoc(src))) return;
-  const path = src.path!;
+/** Save without prompts (an agent's run): bundled library files are left alone. */
+async function saveQuietly(d: DocController): Promise<boolean> {
+  if (!d.path || (await d.isShippedLibraryFile())) return true;
+  await d.save(d.path);
+  return true;
+}
+
+/**
+ * Run `src` with the built-in engine. Returns the run's result (null if the
+ * user cancelled a prompt). For an agent (`agent`), nothing prompts: what
+ * would is thrown as an error instead.
+ */
+async function runSession(src: DocController, agent = false): Promise<SessionRunResult | null> {
+  // Outputs go next to the input; an untitled document's go to a temp folder.
+  // Unsaved edits are simulated as they are.
+  const path = src.path ?? (await scratchPathFor(src));
   // Edited sheets and symbols: saved first (the default), or simulated from their unsaved text.
   let overlays: Record<string, string> = {};
   if (settings.get().saveBeforeRun) {
-    for (const d of workspace.allDocs()) if (d.path && d.isDirty() && ["schematic", "symbol", "netlist"].includes(d.kind) && !(await saveDoc(d))) return;
+    for (const d of workspace.allDocs()) if (d.path && d.isDirty() && ["schematic", "symbol", "netlist"].includes(d.kind) && !(await (agent ? saveQuietly(d) : saveDoc(d)))) return null;
   } else overlays = await collectRunOverlays(workspace.allDocs(), src);
   let prep: Prepared | null;
   try {
-    prep = await prepareRun(src);
+    prep = await prepareRun(src, agent);
   } catch (e) {
+    if (agent) throw e;
     notify(`Couldn't prepare ${basename(path)}: ${e instanceof Error ? e.message : String(e)}`, "error");
-    return;
+    return null;
   }
-  if (!prep) return;
-  if (isRunning(path)) return;
+  if (!prep) return null;
+  if (isRunning(path)) {
+    if (agent) throw new Error(`${basename(path)} is already simulating`);
+    return null;
+  }
   const startedAt = Date.now();
   const runNumber = (runCount.get(path) ?? 0) + 1;
   runCount.set(path, runNumber);
@@ -429,11 +482,25 @@ async function runSession(src: DocController): Promise<void> {
   } catch (e) {
     clearInterval(poll);
     setRun(path, { running: false, progress: null, paused: false });
+    if (agent) throw e;
     notify(`Simulation failed to start: ${e instanceof Error ? e.message : String(e)}`, "error");
-    return;
+    return null;
   }
   clearInterval(poll);
   await finishRun(src, path, res, live, kindOfDirective(res.selectedAnalysis) ?? kind);
+  return res;
+}
+
+/**
+ * Run a document for an agent (MCP): the same run as the Run command (the
+ * waveforms open here), without dialogs. Resolves when the run has finished.
+ */
+export async function runForAgent(doc: DocController): Promise<SessionRunResult> {
+  const src = simulatable(doc);
+  if (!src) throw new Error(`${doc.title()} can't be simulated`);
+  const res = await runSession(src, true);
+  if (!res) throw new Error("the run did not start");
+  return res;
 }
 
 function firstKind(src: DocController): AnalysisKind | null {
@@ -722,7 +789,8 @@ async function showResults(src: DocController, rawPath: string, opRawPath: strin
   }
   // .op and .tf results are a table: the bottom panel, not a plot split.
   if (ds.analysis === "op" || ds.analysis === "tf") {
-    if (src.path) opResults.set(src.path, ds);
+    const key = runPathOf(src);
+    if (key) opResults.set(key, ds);
     opChanged.emit();
     showBottomTab("op");
     const existing = workspace.docs.get(waveOf.get(src.id) ?? "");
@@ -757,7 +825,7 @@ function showLive(src: DocController, ds: WaveDataset): void {
     existing.setLiveData(ds);
     return;
   }
-  const wave = WaveformController.fromDataset(ds, withExt(src.path!, ".raw"), netLabels(src));
+  const wave = WaveformController.fromDataset(ds, withExt(runPathOf(src)!, ".raw"), netLabels(src));
   wave.live = true;
   void wave.applyDefaultPlotSettings();
   waveOf.set(src.id, wave.id);
@@ -770,6 +838,19 @@ function showLive(src: DocController, ds: WaveDataset): void {
 }
 
 /** Clicking the schematic plots into its results view (while that view is open). */
+/**
+ * Show signals an agent plotted in the waveform view of `doc`'s results
+ * (traces already shown aren't added again). Returns the errors.
+ */
+export function plotForAgent(doc: DocController, signals: string[]): string[] {
+  const src = simulatable(doc);
+  const wave = doc instanceof WaveformController ? doc : workspace.docs.get(waveOf.get(src?.id ?? "") ?? "");
+  if (!(wave instanceof WaveformController) || wave.isOp()) return [];
+  const shown = new Set(wave.state.panes.flatMap((p) => p.traces.map((t) => t.name.toLowerCase())));
+  const add = signals.filter((s) => s.trim() && !shown.has(s.trim().toLowerCase()));
+  return add.length ? wave.addTraces(add) : [];
+}
+
 export function connectProbes(src: DocController, wave: WaveformController): void {
   if (!(src instanceof SchematicController)) return;
   // Signals inside subcircuits are missing because they weren't saved:
@@ -856,7 +937,7 @@ export function clearWaveforms(): void {
   const x = runs.get(path)?.x;
   if (x === null || x === undefined) return;
   clearedAt.set(path, x);
-  const src = workspace.allDocs().find((d) => d.path === path);
+  const src = workspace.allDocs().find((d) => runPathOf(d) === path);
   const wave = src ? workspace.docs.get(waveOf.get(src.id) ?? "") : undefined;
   if (wave instanceof WaveformController && wave.live) wave.setLiveData(clipBefore(wave.ds, x));
 }

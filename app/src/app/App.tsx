@@ -16,6 +16,7 @@ import { ToastHost } from "../ui/toast";
 import { useEmitter, useStore } from "../util/store";
 import { WaveformController, waveCommands } from "../waveform";
 import { workspace } from "../workspace/workspace";
+import { startAgentBridge } from "./agent";
 import { appCommands } from "./appCommands";
 import { closeAll, openPath } from "./documents";
 import { installKeyboard, runDeduped } from "./keyboard";
@@ -76,7 +77,6 @@ export function initApp(): void {
         const kept = s.symbolPaths.filter((p) => p.replace(/[\\/]+$/, "") !== sym);
         if (kept.length !== s.symbolPaths.length) patch.symbolPaths = kept;
       }
-      if (!s.simulator.command && d.dev_simulator) patch.simulator = { command: d.dev_simulator, args: [] };
       if (Object.keys(patch).length) updateSettings(patch);
     })
     .catch(() => undefined);
@@ -132,6 +132,17 @@ export function App() {
     };
     update();
     return workspace.changed.subscribe(update);
+  }, []);
+
+  // Agents attached over MCP work on these documents.
+  useEffect(() => {
+    let stop: (() => void) | null = null;
+    let gone = false;
+    void startAgentBridge().then((s) => (gone ? s() : (stop = s)));
+    return () => {
+      gone = true;
+      stop?.();
+    };
   }, []);
 
   // Desktop: drag & drop files, and confirm closing with unsaved changes.

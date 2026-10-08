@@ -131,14 +131,20 @@ enum Cmd {
         #[command(subcommand)]
         cmd: LibCmd,
     },
-    /// MCP server over stdio.
+    /// MCP server over stdio. Works on the running TurboSpice app's documents
+    /// when the app is open, else on a private headless session.
     Mcp {
-        /// Run a private, headless session (the default).
+        /// Always run a private, headless session, even when the app is running.
         #[arg(long, conflicts_with = "attach")]
         headless: bool,
-        /// Attach to a running `tspice serve` socket instead of a private session.
+        /// Attach to this socket (the app's, or a `tspice serve` daemon's)
+        /// instead of discovering the app.
         #[arg(long, value_name = "SOCKET")]
         attach: Option<PathBuf>,
+        /// Token for --attach (default: the app's discovery file, or
+        /// $TSPICE_TOKEN; `tspice serve` needs none).
+        #[arg(long, requires = "attach")]
+        token: Option<String>,
         /// Open these designs at startup.
         #[arg(long)]
         open: Vec<PathBuf>,
@@ -378,7 +384,12 @@ fn dispatch(cli: &Cli) -> R {
         }
         Cmd::Fmt { file, write, check } => cmd_fmt(cli, file, *write, *check),
         Cmd::Lib { cmd } => cmd_lib(cli, cmd),
-        Cmd::Mcp { attach, open, .. } => cmd_mcp(cli, attach.as_deref(), open),
+        Cmd::Mcp {
+            headless,
+            attach,
+            token,
+            open,
+        } => cmd_mcp(cli, *headless, attach.as_deref(), token.as_deref(), open),
         Cmd::Serve { socket, tcp } => cmd_serve(cli, socket.as_deref(), tcp.as_deref()),
     }
 }
@@ -960,9 +971,32 @@ fn cmd_lib(cli: &Cli, cmd: &LibCmd) -> R {
     }
 }
 
-fn cmd_mcp(cli: &Cli, attach: Option<&Path>, open: &[PathBuf]) -> R {
+fn cmd_mcp(
+    cli: &Cli,
+    headless: bool,
+    attach: Option<&Path>,
+    token: Option<&str>,
+    open: &[PathBuf],
+) -> R {
+    use tspice_mcp::discovery;
     if let Some(sock) = attach {
-        return attach_stdio(sock);
+        let mut stream = discovery::connect_socket(sock)
+            .map_err(|e| Fail::new(exit::IO, format!("{}: {e}", sock.display())))?;
+        let token = token
+            .map(str::to_string)
+            .or_else(|| std::env::var("TSPICE_TOKEN").ok())
+            .or_else(|| discovery::dir().and_then(|d| discovery::token_for_socket(&d, sock)));
+        if let Some(t) = token {
+            discovery::authenticate(&mut stream, &t)
+                .map_err(|e| Fail::new(exit::IO, format!("{}: {e}", sock.display())))?;
+        }
+        return attach_stdio(stream, open);
+    }
+    // The app is running: work on its live documents.
+    if !headless
+        && let Some((_, stream)) = discovery::dir().and_then(|d| discovery::connect_live(&d))
+    {
+        return attach_stdio(stream, open);
     }
     let mut session = Session::new(config(cli));
     for p in open {
@@ -975,34 +1009,38 @@ fn cmd_mcp(cli: &Cli, attach: Option<&Path>, open: &[PathBuf]) -> R {
     Ok(exit::OK)
 }
 
-#[cfg(unix)]
-fn attach_stdio(sock: &Path) -> R {
+/// Pipe stdio to an attached server, after opening `open` there.
+fn attach_stdio(mut stream: tspice_mcp::discovery::Stream, open: &[PathBuf]) -> R {
     use std::io::{BufRead, BufReader};
-    let stream = std::os::unix::net::UnixStream::connect(sock)
-        .map_err(|e| Fail::new(exit::IO, format!("{}: {e}", sock.display())))?;
-    let reader = stream.try_clone()?;
-    let t = std::thread::spawn(move || {
-        let mut out = std::io::stdout();
-        for line in BufReader::new(reader).lines() {
-            let Ok(l) = line else { break };
-            if writeln!(out, "{l}").and_then(|_| out.flush()).is_err() {
-                break;
+    if !open.is_empty() {
+        let mut reader = BufReader::new(stream.try_clone()?);
+        for (k, p) in open.iter().enumerate() {
+            let id = format!("tspice-open-{k}");
+            let abs = std::path::absolute(p).unwrap_or_else(|_| p.clone());
+            writeln!(
+                stream,
+                "{}",
+                json!({"jsonrpc": "2.0", "id": id, "method": "open_design", "params": {"path": abs}})
+            )?;
+            loop {
+                let mut line = String::new();
+                if reader.read_line(&mut line)? == 0 {
+                    return Err(Fail::new(exit::IO, "the server closed the connection"));
+                }
+                let v: Value = serde_json::from_str(&line).unwrap_or(Value::Null);
+                if v["id"] == json!(id) {
+                    if let Some(e) = v.get("error") {
+                        let msg = e["message"].as_str().unwrap_or("failed");
+                        return Err(Fail::new(exit::IO, format!("{}: {msg}", p.display())));
+                    }
+                    break;
+                }
             }
         }
-    });
-    let mut w = stream;
-    for line in std::io::stdin().lock().lines() {
-        let l = line?;
-        writeln!(w, "{l}")?;
     }
-    let _ = w.shutdown(std::net::Shutdown::Write);
-    let _ = t.join();
+    let stdin = std::io::stdin();
+    tspice_mcp::discovery::proxy(stream, stdin.lock(), std::io::stdout())?;
     Ok(exit::OK)
-}
-
-#[cfg(not(unix))]
-fn attach_stdio(_sock: &Path) -> R {
-    Err(Fail::new(exit::UNSUPPORTED, "--attach needs Unix sockets"))
 }
 
 fn cmd_serve(cli: &Cli, socket: Option<&Path>, tcp: Option<&str>) -> R {

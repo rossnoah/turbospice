@@ -8,6 +8,8 @@
 //! [`rpc`] serves the same operations as a JSON-RPC daemon on a socket.
 
 pub mod backend;
+pub mod discovery;
+pub mod live;
 pub mod rpc;
 
 use std::io::{BufRead, Write};

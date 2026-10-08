@@ -85,12 +85,8 @@ function ConnectAiDialog({ close }: { close: () => void }): JSX.Element {
   }, []);
   return (
     <Dialog title="Connect AI Assistant" onClose={close} width={760} className="ts-ai" footer={<button className="ts-btn primary" onClick={close}>Done</button>}>
-      <p className="ts-hint">
-        TurboSpice includes an MCP server. Connected assistants can open and edit schematics and netlists, run simulations and read logs and
-        waveforms. It runs on your computer over standard input/output; nothing is sent anywhere by TurboSpice.
-      </p>
       <label className="ts-field">
-        <span>TurboSpice command-line tool</span>
+        <span title="TurboSpice's MCP server runs locally over stdio; nothing is sent anywhere">TurboSpice command-line tool</span>
         <input className="ts-input mono" value={command} onChange={(e) => setCommand(e.target.value)} aria-label="tspice command" />
       </label>
       {mcpConfigs(command).map((c) => (

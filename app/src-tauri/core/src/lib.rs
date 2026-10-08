@@ -25,7 +25,7 @@ use tspice_schematic::{
 mod cmpdb;
 pub mod external;
 mod netlist_tools;
-mod sim;
+pub mod sim;
 mod symindex;
 
 /// Read an LTspice-format `.raw` file (with `.step` values from the sibling
@@ -209,6 +209,8 @@ pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
         }
         "library_scan" => to_json(cmpdb::scan(&parse(args)?)),
         "examples_using" => to_json(symindex::examples_using(&parse(args)?)),
+        "files_stat" => to_json(files_stat(parse(args)?)),
+        "scratch_dir" => to_json(scratch_dir(parse(args)?)?),
         c if c.starts_with("wave_") => tspice_wave::rpc::call(c, args),
         _ => Err(format!("unknown engine command {cmd:?}")),
     }
@@ -228,6 +230,64 @@ fn parse_or_default<T: for<'de> Deserialize<'de> + Default>(v: Value) -> Result<
 
 fn to_json<T: Serialize>(v: T) -> Result<Value, String> {
     serde_json::to_value(v).map_err(|e| e.to_string())
+}
+
+#[derive(Deserialize)]
+struct PathsArgs {
+    paths: Vec<String>,
+}
+
+/// Whether a file exists, and when it was last modified.
+#[derive(Serialize, Debug, PartialEq)]
+struct FileStat {
+    exists: bool,
+    /// Milliseconds since the Unix epoch.
+    modified: Option<f64>,
+}
+
+/// Existence and modification time of each path (the Recent list).
+fn files_stat(a: PathsArgs) -> Vec<FileStat> {
+    a.paths
+        .iter()
+        .map(|p| match std::fs::metadata(p) {
+            Ok(m) => FileStat {
+                exists: true,
+                modified: m
+                    .modified()
+                    .ok()
+                    .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                    .map(|d| d.as_secs_f64() * 1000.0),
+            },
+            Err(_) => FileStat {
+                exists: false,
+                modified: None,
+            },
+        })
+        .collect()
+}
+
+#[derive(Deserialize)]
+struct ScratchArgs {
+    /// A name unique to the document (letters, digits, `-`, `_`).
+    key: String,
+}
+
+/// A private temporary folder for an untitled document's simulation outputs
+/// (`<temp>/TurboSpice/untitled-<key>`), created if needed.
+fn scratch_dir(a: ScratchArgs) -> Result<String, String> {
+    let key: String = a
+        .key
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+        .collect();
+    if key.is_empty() {
+        return Err("bad scratch key".into());
+    }
+    let dir = std::env::temp_dir()
+        .join("TurboSpice")
+        .join(format!("untitled-{}-{key}", std::process::id()));
+    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    Ok(dir.to_string_lossy().into_owned())
 }
 
 #[derive(Deserialize)]
@@ -624,6 +684,25 @@ fn schematic_nets(a: NetsArgs) -> NetsResult {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn files_stat_and_scratch_dir() {
+        use super::call;
+        use serde_json::json;
+        let dir = call("scratch_dir", json!({"key": "t-1/../x"})).unwrap();
+        let dir = dir.as_str().unwrap().to_string();
+        assert!(dir.contains("untitled-") && !dir.contains(".."));
+        let f = std::path::Path::new(&dir).join("a.asc");
+        std::fs::write(&f, "x").unwrap();
+        let missing = std::path::Path::new(&dir).join("missing.asc");
+        let r = call("files_stat", json!({"paths": [f, missing]})).unwrap();
+        assert_eq!(r[0]["exists"], true);
+        assert!(r[0]["modified"].as_f64().unwrap() > 1.6e12);
+        assert_eq!(r[1]["exists"], false);
+        assert!(r[1]["modified"].is_null());
+        assert!(call("scratch_dir", json!({"key": "../"})).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn shipped_library_guard_sees_through_path_spellings() {
         use super::{bundled_sym_dir, call, is_shipped_library_path};

@@ -119,6 +119,22 @@ describe("history", () => {
     h.push(9);
     expect(h.canRedo()).toBe(false);
   });
+
+  it("labels follow their step through undo and redo", () => {
+    const h = new History(0);
+    h.push(1);
+    h.push(2, "Agent: place R1");
+    expect(h.undoLabel()).toBe("Agent: place R1");
+    h.undo();
+    expect(h.undoLabel()).toBe("");
+    expect(h.redoLabel()).toBe("Agent: place R1");
+    h.redo();
+    expect(h.undoLabel()).toBe("Agent: place R1");
+    h.setLimit(1);
+    h.undo();
+    expect(h.canUndo()).toBe(false);
+    expect(h.redoLabel()).toBe("Agent: place R1");
+  });
 });
 
 describe("move and drag", () => {
