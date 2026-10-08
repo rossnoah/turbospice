@@ -1,0 +1,10 @@
+{
+ "analysis": "ac",
+ "category": "acnoise",
+ "description": "uniform RC line (URC, 8 lumps) AC",
+ "family": "urc",
+ "name": "urc_ac",
+ "probes": [
+  "v(b)"
+ ]
+}

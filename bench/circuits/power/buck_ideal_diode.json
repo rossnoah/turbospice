@@ -1,0 +1,42 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "ideal-switch buck with an ideal (Ron/Roff/Vfwd) diode",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "buck",
+ "features": [
+  {
+   "from": 0.0019000000000000002,
+   "kind": "avg",
+   "name": "vout_avg",
+   "probe": "v(out)",
+   "to": 0.002
+  },
+  {
+   "from": 0.0019000000000000002,
+   "kind": "avg",
+   "name": "il_avg",
+   "probe": "i(vl)",
+   "to": 0.002
+  },
+  {
+   "from": 0.001975,
+   "kind": "pp",
+   "name": "vout_ripple",
+   "probe": "v(out)",
+   "scale": 0.001,
+   "to": 0.002
+  }
+ ],
+ "name": "buck_ideal_diode",
+ "probes": [
+  "v(out)",
+  "i(vl)"
+ ],
+ "tol": 0.003,
+ "tstop": 0.002
+}

@@ -1,0 +1,40 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "magnetizing inrush of a hysteretic (Chan) core inductor",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "magnetics",
+ "features": [
+  {
+   "from": 0.0,
+   "kind": "max",
+   "name": "i_peak",
+   "probe": "i(l1)",
+   "to": 0.04
+  },
+  {
+   "from": 0.06,
+   "kind": "rms",
+   "name": "i_rms",
+   "probe": "i(l1)",
+   "to": 0.1
+  },
+  {
+   "from": 0.06,
+   "kind": "avg",
+   "name": "i_avg",
+   "probe": "i(l1)",
+   "to": 0.1
+  }
+ ],
+ "name": "chan_core_inrush",
+ "probes": [
+  "i(l1)"
+ ],
+ "tol": 0.005,
+ "tstop": 0.1
+}

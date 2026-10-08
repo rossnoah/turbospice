@@ -1,0 +1,44 @@
+{
+ "analysis": "tran",
+ "category": "digital",
+ "compare": "features",
+ "description": "4-bit ripple counter of A-device DFLOPs with a resistor DAC",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "adev",
+ "features": [
+  {
+   "edge": "rise",
+   "kind": "cross",
+   "level": 0.5,
+   "n": 1,
+   "name": "t_q3",
+   "probe": "v(q3)",
+   "scale": 1e-09
+  },
+  {
+   "edge": "fall",
+   "kind": "cross",
+   "level": 0.5,
+   "n": 1,
+   "name": "t_q3_fall",
+   "probe": "v(q3)",
+   "scale": 1e-09
+  },
+  {
+   "from": 5e-08,
+   "kind": "avg",
+   "name": "dac_avg",
+   "probe": "v(dac)",
+   "to": 3.25e-06
+  }
+ ],
+ "name": "adev_ripple_counter4",
+ "probes": [
+  "v(dac)"
+ ],
+ "tol": 0.003,
+ "tstop": 3.4e-06
+}

@@ -1,0 +1,37 @@
+{
+ "analysis": "tran",
+ "category": "digital",
+ "compare": "features",
+ "description": "5-stage MESFET (Statz) resistor-load ring oscillator",
+ "family": "ring",
+ "features": [
+  {
+   "edge": "rise",
+   "from": 1.5e-09,
+   "kind": "period",
+   "level": 0.75,
+   "name": "period",
+   "probe": "v(n0)",
+   "to": 4e-09
+  },
+  {
+   "from": 2e-09,
+   "kind": "pp",
+   "name": "swing",
+   "probe": "v(n0)",
+   "to": 4e-09
+  }
+ ],
+ "name": "ring_mesfet_5",
+ "physics": [
+  {
+   "feature": "period",
+   "kind": "periodicity",
+   "probe": "v(n0)"
+  }
+ ],
+ "probes": [
+  "v(n0)"
+ ],
+ "tstop": 4e-09
+}

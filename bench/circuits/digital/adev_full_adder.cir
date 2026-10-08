@@ -1,0 +1,15 @@
+* adev_full_adder: 1-bit full adder from A-device XOR/AND/OR gates with delays
+Va a 0 PULSE(0 1 10e-9 1e-9 1e-9 99e-9 200e-9)
+Vb b 0 PULSE(0 1 10e-9 1e-9 1e-9 199e-9 400e-9)
+Vc ci 0 PULSE(0 1 10e-9 1e-9 1e-9 399e-9 800e-9)
+A1 a b 0 0 0 0 p 0 XOR Td=2e-9 Trise=1e-9
+A2 p ci 0 0 0 0 s 0 XOR Td=2e-9 Trise=1e-9
+A3 a b 0 0 0 0 g 0 AND Td=1.5e-9 Trise=1e-9
+A4 p ci 0 0 0 0 t 0 AND Td=1.5e-9 Trise=1e-9
+A5 g t 0 0 0 0 co 0 OR Td=1e-9 Trise=1e-9
+Rs s 0 10e3
+Rco co 0 10e3
+Cs s 0 0.1e-12
+Cco co 0 0.1e-12
+.tran 0.1e-9 800e-9
+.end

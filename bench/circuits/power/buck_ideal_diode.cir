@@ -1,0 +1,13 @@
+* buck_ideal_diode: ideal-switch buck with an ideal (Ron/Roff/Vfwd) diode
+Vin vin 0 12
+.model SWM SW(Ron=0.02 Roff=1e7 Vt=2.5 Vh=0)
+.model DI D(Ron=5e-3 Roff=1e6 Vfwd=0.4)
+Vg g 0 PULSE(0 5 0 5e-9 5e-9 2e-06 5e-06)
+S1 vin sw g 0 SWM
+D1 0 sw DI
+L1 sw lo 22e-6
+Vl lo out 0
+C1 out 0 47e-6
+RL out 0 2
+.tran 1e-07 0.002
+.end

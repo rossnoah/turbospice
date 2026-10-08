@@ -1,0 +1,10 @@
+{
+ "analysis": "ac",
+ "category": "acnoise",
+ "description": "MESFET (Statz) common-source amplifier AC",
+ "family": "mesfet",
+ "name": "mesfet_cs_ac",
+ "probes": [
+  "v(d)"
+ ]
+}

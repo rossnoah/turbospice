@@ -1,0 +1,41 @@
+{
+ "analysis": "tran",
+ "category": "digital",
+ "compare": "features",
+ "description": "A-device SCHMITT RC relaxation oscillator (Td=100n), T ~ 2RC ln(7/3) + delays",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "adev",
+ "features": [
+  {
+   "edge": "rise",
+   "from": 4e-05,
+   "kind": "period",
+   "level": 0.5,
+   "name": "period",
+   "probe": "v(c)",
+   "to": 0.0002
+  },
+  {
+   "from": 4e-05,
+   "kind": "max",
+   "name": "c_max",
+   "probe": "v(c)",
+   "to": 0.0002
+  }
+ ],
+ "name": "adev_schmitt_relax",
+ "physics": [
+  {
+   "feature": "period",
+   "kind": "periodicity",
+   "probe": "v(c)"
+  }
+ ],
+ "probes": [
+  "v(c)"
+ ],
+ "tstop": 0.0002
+}

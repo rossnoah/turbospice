@@ -1,0 +1,11 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "description": "uniform RC line (URC, 8 lumps), pulse train",
+ "family": "urc",
+ "name": "urc_pulse",
+ "probes": [
+  "v(b)"
+ ],
+ "tstop": 6e-06
+}

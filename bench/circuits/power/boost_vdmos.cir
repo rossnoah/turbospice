@@ -1,0 +1,12 @@
+* boost_vdmos: boost with a VDMOS low side
+Vin vin 0 5
+.model DFAST D(Is=1e-12 N=1.0 Rs=0.01 Cjo=50e-12 Vj=0.6 M=0.5 Tt=1e-9)
+.model VDN VDMOS(Rg=1 Rd=5e-3 Rs=3e-3 Vto=2 Kp=30 Cgdmax=0.5e-9 Cgdmin=20e-12 Cgs=0.6e-9 Cjo=0.3e-9 Is=1e-12 Rb=5e-3)
+Vg g 0 PULSE(0 10 0 2e-8 2e-8 5e-6 1e-5)
+L1 vin sw 47e-6
+M1 sw g 0 VDN
+D1 sw out DFAST
+C1 out 0 100e-6
+RL out 0 20
+.tran 2e-7 4e-3
+.end

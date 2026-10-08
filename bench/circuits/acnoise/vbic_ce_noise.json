@@ -1,0 +1,10 @@
+{
+ "analysis": "noise",
+ "category": "acnoise",
+ "description": "VBIC common-emitter amplifier output noise",
+ "family": "vbic",
+ "name": "vbic_ce_noise",
+ "probes": [
+  "onoise"
+ ]
+}

@@ -1,0 +1,8 @@
+* ltra_ac: lossy LTRA line, mismatched ends, AC
+V1 src 0 DC 0 AC 1
+Rs src a 25
+O1 a 0 b 0 LOSSY
+RL b 0 200
+.model LOSSY LTRA(R=2 L=250e-9 C=100e-12 Len=2)
+.ac dec 100 1e5 1e9
+.end

@@ -1,0 +1,8 @@
+* urc_ac: uniform RC line (URC, 8 lumps) AC
+V1 in 0 DC 0 AC 1
+R1 in a 100
+U1 a b 0 URCM L=1e-3 N=8
+R2 b 0 1e6
+.model URCM URC(Rperl=10e6 Cperl=1e-9)
+.ac dec 20 1e2 1e9
+.end

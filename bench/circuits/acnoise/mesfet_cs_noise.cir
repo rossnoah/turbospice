@@ -1,0 +1,13 @@
+* mesfet_cs_noise: MESFET (Statz) common-source amplifier noise (thermal and 1/f)
+V1 src 0 DC 0 AC 1
+Vdd vdd 0 5
+.model MF NMF(Vto=-1.2 Beta=8e-3 B=0.3 Alpha=2.5 Lambda=0.06 Rd=4 Rs=3 Cgs=0.6e-12 Cgd=0.15e-12 Pb=0.8 Is=1e-14 Kf=1e-16 Af=1)
+Vg gb 0 -0.4
+Rg gb g 1e6
+Cin in g 10e-12
+Rs src in 50
+Z1 d g 0 MF
+Rd vdd d 500
+Cl d 0 0.2e-12
+.noise V(d) V1 dec 10 1e3 1e10
+.end

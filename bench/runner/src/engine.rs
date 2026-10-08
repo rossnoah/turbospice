@@ -235,6 +235,28 @@ fn timestep_like(text: &str) -> bool {
         || l.contains("no convergence")
 }
 
+/// The LTspice log without the operating-point fallbacks that were recovered from: LTspice logs
+/// "Direct Newton iteration failed", "Gmin stepping failed", "Source stepping failed" and
+/// then, often, "Source stepping succeeded in finding the operating point" or "Pseudo
+/// Transient succeeded". Those runs are fine and must not count as failures.
+fn ltspice_unrecovered(log: &str) -> String {
+    let recovered = log.contains("succeeded in finding the operating point")
+        || log.contains("Pseudo Transient succeeded");
+    if !recovered {
+        return log.to_string();
+    }
+    log.lines()
+        .filter(|l| {
+            let l = l.to_ascii_lowercase();
+            !(l.contains("direct newton iteration failed")
+                || l.contains("gmin stepping failed")
+                || l.contains("source stepping failed")
+                || l.contains("could not converge to dc"))
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 fn first_error_lines(text: &str) -> String {
     let lines: Vec<&str> = text
         .lines()
@@ -370,7 +392,8 @@ pub fn run(
             // LTspice's own clock: no Wine start-up, no copying in and out of the bottle.
             r.wall_s = r.engine_s.unwrap_or(wall);
             let raw = dir.join(format!("{stem}.raw"));
-            let fatal = timestep_like(&log) || log.to_ascii_lowercase().contains("error");
+            let log_fatal = ltspice_unrecovered(&log);
+            let fatal = timestep_like(&log_fatal) || log_fatal.to_ascii_lowercase().contains("error");
             // A run that LTspice finished always logs its elapsed time; without it the .raw is
             // partial (the oracle script's alarm stopped LTspice).
             let finished = log.contains("Total elapsed time");
@@ -380,12 +403,12 @@ pub fn run(
             } else if raw.is_file() && !fatal && finished {
                 r.status = Status::Ok;
             } else {
-                r.status = if timestep_like(&log) {
+                r.status = if timestep_like(&log_fatal) {
                     Status::Timestep
                 } else {
                     Status::Fail
                 };
-                r.message = first_error_lines(&log);
+                r.message = first_error_lines(&log_fatal);
                 if r.message.is_empty() {
                     r.message = "no .raw written".into();
                 }
@@ -482,5 +505,30 @@ fn kill_wine_job(file: &str) {
         {
             let _ = Command::new("kill").arg(pid).status();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recovered_operating_point_is_not_a_failure() {
+        let log = "Direct Newton iteration failed to find operating point.\nStarting Gmin stepping\n\
+                   Gmin stepping failed to find operating point.\n\
+                   Source stepping succeeded in finding the operating point.\nTotal elapsed time: 0.161 seconds.\n";
+        assert!(!timestep_like(&ltspice_unrecovered(log)));
+        let pseudo = "Gmin stepping failed to find operating point.\nSource stepping failed to find operating point.\n\
+                      Pseudo Transient succeeded in finding the operating point at 475.127 ms\n";
+        assert!(!timestep_like(&ltspice_unrecovered(pseudo)));
+        let bad = "Direct Newton iteration failed to find operating point.\nGmin stepping failed to find operating point.\n";
+        assert!(timestep_like(&ltspice_unrecovered(bad)));
+    }
+
+    #[test]
+    fn elapsed_time_parsed() {
+        let log = "Total elapsed time: 0.360 seconds.\nTotal iterations: 2099\n";
+        assert_eq!(grab_f64(log, "Total elapsed time:"), Some(0.36));
+        assert_eq!(grab_f64(log, "Total iterations:"), Some(2099.0));
     }
 }

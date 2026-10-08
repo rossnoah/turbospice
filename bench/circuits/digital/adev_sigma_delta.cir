@@ -1,0 +1,14 @@
+* adev_sigma_delta: first-order sigma-delta modulator (G-C integrator, DFLOP quantizer), bit density 0.3
+Vin in 0 PULSE(0 0.3 1e-6 1e-7 1e-7 1 2)
+Vclk clk 0 PULSE(0 1 0.5e-6 5e-9 5e-9 0.5e-6 1e-6)
+G1 0 int in 0 1e-4
+G2 int 0 q 0 1e-4
+Cint int 0 100e-12
+Rleak int 0 1e9
+A1 int 0 clk 0 0 qb q 0 DFLOP
+Rq q 0 100e3
+Rqb qb 0 100e3
+Rf q f 20e3
+Cf f 0 1e-9
+.tran 1e-8 300e-6
+.end

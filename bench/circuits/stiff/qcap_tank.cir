@@ -1,0 +1,8 @@
+* qcap_tank: LC tank with a charge-defined (Q=) nonlinear capacitor C(v) = 1n (1 + 0.1 v^2), sine drive
+V1 a 0 SIN(0 2 1.2e6)
+R1 a b 50
+L1 b c 10e-6
+C1 c 0 Q=1e-9*(x+0.1*x*x*x/3)
+Rp c 0 10e3
+.tran 1e-9 20e-6
+.end

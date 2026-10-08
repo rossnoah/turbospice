@@ -1,0 +1,8 @@
+* ota_gmc_biquad_ac: gm-C two-integrator biquad with linear A-device OTAs (exact)
+V1 in 0 DC 0 AC 1
+A1 out in 0 0 0 0 n1 0 OTA G=0.001 linear Vhigh=100 Vlow=-100
+C1 n1 0 2e-09
+A2 out n1 0 0 0 0 out 0 OTA G=0.002 linear Vhigh=100 Vlow=-100
+C2 out 0 5e-10
+.ac dec 40 1e3 1e9
+.end

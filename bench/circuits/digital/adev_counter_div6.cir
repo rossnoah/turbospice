@@ -1,0 +1,9 @@
+* adev_counter_div6: A-device COUNTER cycles=6 as a clock divider, RC-filtered output
+Vclk clk 0 PULSE(0 1 0 5e-9 5e-9 45e-9 100e-9)
+A1 clk 0 0 0 0 p2 p1 0 COUNTER cycles=6 Trise=5e-9
+R1 p1 0 10e3
+R2 p2 0 10e3
+Rf p1 f 10e3
+Cf f 0 50e-12
+.tran 1e-9 6e-6
+.end

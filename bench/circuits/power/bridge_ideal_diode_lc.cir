@@ -1,0 +1,14 @@
+* bridge_ideal_diode_lc: ideal-diode bridge into an LC filter, 50 Hz
+V1 a b SIN(0 20 50)
+Rg b 0 1e6
+.model DI D(Ron=10e-3 Roff=1e7 Vfwd=0.7)
+D1 a p DI
+D2 b p DI
+D3 n a DI
+D4 n b DI
+Rn n 0 1e-3
+L1 p x 10e-3
+C1 x n 470e-6
+RL x n 50
+.tran 0.001 0.2
+.end

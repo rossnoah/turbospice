@@ -1,0 +1,8 @@
+* txl_pulse: TXL lossy line (Y element), pulse train
+V1 in 0 PULSE(0 1 1e-9 1e-9 1e-9 20e-9 60e-9)
+R1 in a 50
+Y1 a 0 b 0 ymod
+R2 b 0 50
+.model ymod txl R=10 L=9e-9 G=0 C=0.5e-12 length=12
+.tran 1e-10 120e-9
+.end

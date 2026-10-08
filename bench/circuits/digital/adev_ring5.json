@@ -1,0 +1,41 @@
+{
+ "analysis": "tran",
+ "category": "digital",
+ "compare": "features",
+ "description": "ring of 5 inverting A-device buffers, Td=5n, RC between stages",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "adev",
+ "features": [
+  {
+   "edge": "rise",
+   "from": 5e-07,
+   "kind": "period",
+   "level": 0.5,
+   "name": "period",
+   "probe": "v(n0)",
+   "to": 2e-06
+  },
+  {
+   "from": 1e-06,
+   "kind": "pp",
+   "name": "swing",
+   "probe": "v(n0)",
+   "to": 2e-06
+  }
+ ],
+ "name": "adev_ring5",
+ "physics": [
+  {
+   "feature": "period",
+   "kind": "periodicity",
+   "probe": "v(n0)"
+  }
+ ],
+ "probes": [
+  "v(n0)"
+ ],
+ "tstop": 2e-06
+}

@@ -1,0 +1,44 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "IGBT resistive switching (turn-off current tail)",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "igbt",
+ "features": [
+  {
+   "edge": "rise",
+   "kind": "cross",
+   "level": 50.0,
+   "n": 1,
+   "name": "t_off",
+   "probe": "v(c)",
+   "scale": 1e-07
+  },
+  {
+   "edge": "fall",
+   "kind": "cross",
+   "level": 50.0,
+   "n": 2,
+   "name": "t_on2",
+   "probe": "v(c)",
+   "scale": 1e-07
+  },
+  {
+   "from": 3.5e-05,
+   "kind": "avg",
+   "name": "vc_on",
+   "probe": "v(c)",
+   "scale": 1.0,
+   "to": 4e-05
+  }
+ ],
+ "name": "igbt_resistive",
+ "probes": [
+  "v(c)"
+ ],
+ "tstop": 6e-05
+}

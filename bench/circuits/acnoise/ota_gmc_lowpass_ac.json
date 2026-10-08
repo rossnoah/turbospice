@@ -1,0 +1,28 @@
+{
+ "analysis": "ac",
+ "category": "acnoise",
+ "description": "gm-C low-pass with a linear A-device OTA (exact)",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "ota",
+ "name": "ota_gmc_lowpass_ac",
+ "probes": [
+  "v(out)"
+ ],
+ "truth": [
+  {
+   "den": [
+    1.0,
+    1.0
+   ],
+   "kind": "rational",
+   "num": [
+    1.0
+   ],
+   "signal": "v(out)",
+   "w0": 1000000.0
+  }
+ ]
+}

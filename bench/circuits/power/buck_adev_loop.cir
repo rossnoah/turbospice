@@ -1,0 +1,21 @@
+* buck_adev_loop: closed-loop buck: A-device OTA error amp + SCHMITT PWM comparator (Vout = 5 V)
+Vin vin 0 12
+.model SWM SW(Ron=0.02 Roff=1e7 Vt=2.5 Vh=0)
+.model DFAST D(Is=1e-12 N=1.0 Rs=0.01 Cjo=50e-12 Vj=0.6 M=0.5 Tt=1e-9)
+Vref ref 0 1.25
+Vramp ramp 0 PULSE(0 1 0 9.99e-06 1e-8 0 1e-05)
+A1 fb ref 0 0 0 0 comp 0 OTA G=1e-4 Iout=100e-6 Vhigh=1.2 Vlow=-0.2
+Rc comp cz 50e3
+Cc cz 0 2e-9
+Cp comp 0 20e-12
+A2 comp ramp 0 0 0 0 pwm 0 SCHMITT Vt=0 Vh=1e-3 Vhigh=5 Vlow=0
+S1 vin sw pwm 0 SWM
+D1 0 sw DFAST
+L1 sw lo 33e-6
+Vl lo out 0
+C1 out 0 100e-6
+RL out 0 2
+R1 out fb 3e3
+R2 fb 0 1e3
+.tran 2e-07 0.004
+.end

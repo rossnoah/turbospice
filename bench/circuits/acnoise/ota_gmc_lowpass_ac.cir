@@ -1,0 +1,6 @@
+* ota_gmc_lowpass_ac: gm-C low-pass with a linear A-device OTA (exact)
+V1 in 0 DC 0 AC 1
+A1 out in 0 0 0 0 out 0 OTA G=0.001 linear Vhigh=100 Vlow=-100
+C1 out 0 1e-09
+.ac dec 20 1e3 1e9
+.end

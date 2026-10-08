@@ -1,0 +1,29 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "compare": "both",
+ "description": "LC tank with a charge-defined (Q=) nonlinear capacitor C(v) = 1n (1 + 0.1 v^2), sine drive",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "nonlinear",
+ "features": [
+  {
+   "from": 1.5e-05,
+   "kind": "pp",
+   "name": "vc_pp",
+   "probe": "v(c)",
+   "to": 2e-05
+  }
+ ],
+ "name": "qcap_tank",
+ "probes": [
+  "v(c)"
+ ],
+ "tstop": 2e-05,
+ "window": [
+  1e-05,
+  2e-05
+ ]
+}
