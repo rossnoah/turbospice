@@ -946,3 +946,26 @@ Oracle run (simulate workstream, 2026-10-07). `desc.cir`: `V1 a 0 1`, `R1 a 0 {r
 | In which order? | Ascending (`.step r=1000`, `r=2000`, `r=3000` in the log and the `.raw`), not 3k→1k. |
 
 turbo-spice applies the correction in `tspice-session` (`prep::fix_step_signs`) before elaboration, with a `step-sign` warning located at the increment token; the elaborated steps are already ascending. Covered by `crates/tspice-session/tests/run_control.rs` and the conformance case `conformance/circuits/step/descending_sign.cir`.
+
+## Netlist and output naming parity (engine workstream, 2026-10-07)
+
+Oracle runs with our own circuits; each answer is covered by the conformance case named in brackets.
+
+| Question | Answer |
+|---|---|
+| Capacitor `xN` (`C1 a b 1u x2`) | N capacitors in parallel, a synonym for `m=N`; the later of `xN` and `m=` wins. Only decimal digits count: `x02` is 2; `x2.5`, `x2k`, `x2e1`, `x3abc` are `Unknown parameter` with the caret under the characters after the digits; `x{1+1}` and `X 2` are `Unknown parameter`. `R` and `L` reject `xN`. [`devices/cap_parallel_xn`] |
+| Section-sign names (`R§LOAD`, `X§U1`) | The vector names drop the prefix: `I(LOAD)`, `Ix(u1:p)`, `I(u1:u2:RI)`; a plain `X3` stays `Ix(x3:p)`. [`output/section_sign_names`, `output/section_sign_refs`] |
+| Which subcircuit pins get `Ix` | By default the pins of top-level instances that carry current; pins that only feed E/G/S controlling inputs or B expressions get none. [`output/pin_currents_control_only`] |
+| `.save Ix(...)` | The pattern matches **instance** names, wildcards not crossing `:`. `Ix(*)`, `Ix(u*)`, `Ix(U?)`, `Ix(u1)` keep `u1`'s pins; `Ix(u1:*)`, `Ix(*:*)`, `Ix(u1:u?)` keep the pins of the nested `u1:u2` (`Ix(u1:u2:p)`, never written by default) and not `u1`'s own; `Ix(u1:p)`, `Ix(u1:u2:p)`, `Ix(*:p)` save nothing. `I(u1:*:*)` gives `I(u1:u2:RI)`. [`output/save_pin_currents`, `output/save_pin_currents_nested`] |
+| `L:flux` vectors | Written in `.op`, `.dc`, `.tran` raws (and in the `.op.raw` of an `.ac`), not in the `.ac` raw. With `.save`, `L1:flux` comes with a saved `I(L1)`. [`output/flux_by_analysis`] |
+| Pin-name aliases (`;§pnba IN+)OUT`) | 4th column of the `Variables:` list: `Ix(u1:p)` … `Ix(u1:in+)`; `.meas` accepts both names. [`output/pin_aliases`] |
+| `.meas` on a vector that isn't saved | `Voltage not found.` / `Current not found.` with a caret under the vector, printed after `Files loaded:`; every measurement of the run is suppressed (empty `.db`); the `.raw` is still written. |
+| `.tf` vector types | `transfer_function` is `transfer`, `<src>#input_impedance` and `output_impedance_at_v(o)` / `V2#Output_impedance` are `impedance`. The output current must be a voltage source's: `.tf I(Ro) V1` gives `.TF output instance "Ro" must be a voltage source.` and an empty Transfer Function raw. `.tf` prints the OP line (`Direct Newton iteration succeeded…`). [`output/tf_types`] |
+| One model name, two types (`.model DX D`, `.model DX NPN`) | Both are kept; the instance letter picks the type (`D1 … DX` is the diode, `Q1 … DX` the NPN). [`devices/model_name_two_types`] |
+| Unicode `≠ ≥ ≤` after a number | They end the number: `V=2≠3` is 1, `(3≥2)+(1≤0)*10` is 1. `exp(240)` = 9.51465968657605e100, `log(-1)` = -8.74900289913205e99, `ln(0)` = -231.124863945902. [`behavioral/unicode_ops_exp_limit`] |
+| `.meas` precision | Without `numdgt>6` the measurements see the single-precision stored data (the axis stays double): `FIND V(a)` of 1/3 prints 0.333333343267. [`meas/single_precision`] |
+| `.meas` on a stepped `.op` | Measured on the stepped "Operating Point" plot: the first `.step` (sorted ascending) is the axis, one result row per outer step. `FIND V(a)` without `AT` reports the first point with `at <axis value>`. [`meas/stepped_op_plot`] |
+| Trivial OP with A-devices | With every source zero, a circuit with an A-device still reports `Direct Newton iteration succeeded in finding operating point.`, never `found by inspection`. [`sim/adevice_no_inspection`] |
+| `Trigger=` on a current source | Not accepted: `Unknown parameter` under `Trigger=… tripdv=…` (to the end of the line). |
+
+Observed LTspice anomaly, not reproduced: with a descending range as the innermost `.step` and another `.step` outside it (`.step param r 3 1 -1` + `.step param q list 1 2`, `.op`), the stepped OP plot's axis is sorted (1, 2, 3) but the data stay in the written order (the row labelled r=1 holds the r=3 solution), and `.meas` follows the rows. Alone (no outer step), or with `list` values, the data are sorted with the axis. turbo-spice keeps axis and data together.

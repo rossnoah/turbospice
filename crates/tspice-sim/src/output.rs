@@ -72,11 +72,19 @@ fn terminal_current_device(name: &str) -> Option<&str> {
 }
 
 /// Whether the pin currents `Ix(<instance>:<pin>)` are saved. By default
-/// those of top-level instances are. With `.save`, only `Ix(*)` keeps them
-/// (oracle: a named `Ix(x1:p)` or `Ix(x1:*)` saves nothing).
+/// those of top-level instances are. With `.save`, `Ix(<pattern>)` keeps
+/// every pin of the instances whose name matches the pattern, wildcards not
+/// crossing the hierarchy (oracle: `Ix(*)` and `Ix(u*)` keep the top-level
+/// `u1`, `Ix(u1:*)` and `Ix(*:*)` the nested `u1:u2`; `Ix(u1:p)` names an
+/// instance `u1:p` and saves nothing).
 pub(crate) fn keep_pin_current(saves: &[String], instance: &str) -> bool {
-    !instance.contains(':')
-        && (saves.is_empty() || saves.iter().any(|p| p.eq_ignore_ascii_case("Ix(*)")))
+    if saves.is_empty() {
+        return !instance.contains(':');
+    }
+    let name = format!("Ix({instance})");
+    saves
+        .iter()
+        .any(|p| p.get(..3).is_some_and(|h| h.eq_ignore_ascii_case("ix(")) && glob_match(p, &name))
 }
 
 fn is_hierarchical(name: &str) -> bool {
@@ -245,6 +253,16 @@ mod tests {
         let named = ["V(a)".to_string(), "Ix(x1:p)".into(), "Ix(x1:*)".into()];
         assert!(!keep_pin_current(&named, "x1"));
         assert!(keep_pin_current(&["ix(*)".to_string()], "x1"));
+        assert!(!keep_pin_current(&["ix(*)".to_string()], "x1:x2"));
+        let s = |p: &str| vec![p.to_string()];
+        assert!(keep_pin_current(&s("Ix(u*)"), "u1"));
+        assert!(keep_pin_current(&s("Ix(U1)"), "u1"));
+        assert!(!keep_pin_current(&s("Ix(u1:*)"), "u1"));
+        assert!(keep_pin_current(&s("Ix(u1:*)"), "u1:u2"));
+        assert!(keep_pin_current(&s("Ix(*:*)"), "u1:u2"));
+        assert!(keep_pin_current(&s("Ix(u1:u?)"), "u1:u2"));
+        assert!(!keep_pin_current(&s("Ix(u1:p)"), "u1"));
+        assert!(!keep_pin_current(&s("I(*)"), "u1"));
     }
 
     #[test]

@@ -207,6 +207,7 @@ impl Case {
             op: read(self.golden_file("op.raw"))?,
             log,
             files: self.golden_extra_files(),
+            meas: None,
         })
     }
 

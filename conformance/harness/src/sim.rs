@@ -30,6 +30,9 @@ pub struct SimOutput {
     pub log: Option<String>,
     /// Other output files (`.wav`, `.fra_*.raw`, ...).
     pub files: Vec<PathBuf>,
+    /// The simulator's own `.meas` results (`[run][statement]`), if it
+    /// reports them; otherwise the harness measures `main` itself.
+    pub meas: Option<Vec<Vec<tspice_wave::meas::MeasResult>>>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -168,6 +171,7 @@ impl Simulator for CommandSimulator {
             op: read(&opp)?,
             log,
             files,
+            meas: None,
         })
     }
 }
@@ -232,6 +236,7 @@ impl Simulator for SessionSimulator {
                 op: out.op,
                 log: Some(out.log),
                 files: out.summary.files.extra.clone(),
+                meas: out.meas.as_ref().map(|m| m.results.clone()),
             }),
             RunStatus::Unsupported => Err(SimError::Unsupported(msg())),
             RunStatus::Invalid => Err(SimError::Unsupported(format!("elaboration: {}", msg()))),

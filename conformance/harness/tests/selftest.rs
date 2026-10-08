@@ -59,6 +59,7 @@ fn perturbed_results_fail() {
             op: g.op.map(|d| scaled(&d, 1.01)),
             log: None,
             files: Vec::new(),
+            meas: None,
         })
     });
     for c in cases(&[

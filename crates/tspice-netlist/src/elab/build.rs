@@ -497,11 +497,23 @@ impl<'s> Builder<'s> {
                 self.sink.borrow_mut().push(d);
                 return None;
             }
-            let flat = if lvl == 0 || inst.path.is_empty() {
+            let mut flat = if lvl == 0 || inst.path.is_empty() {
                 name.clone()
             } else {
                 format!("{}:{name}", inst.path)
             };
+            // One name may stand for models of different types (`DX` as D
+            // and as NPN; the instance letter picks one, oracle OQ-M1): each
+            // type gets its own entry.
+            if !types.is_empty()
+                && self
+                    .c
+                    .models
+                    .get(&flat)
+                    .is_some_and(|m| !types.contains(&m.kind.as_str()))
+            {
+                flat = format!("{flat}#{letter}");
+            }
             let frame = if lvl == 0 { None } else { Some(inst.frame) };
             let (stmt, sp, _) = **first;
             if !self.models_done.contains(&flat) {

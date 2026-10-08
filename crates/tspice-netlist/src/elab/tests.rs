@@ -1076,4 +1076,16 @@ fn capacitor_parallel_count() {
     assert_eq!(p(el(c, "c4"), "m"), 2.0);
     assert!(elab_err("t\nV1 a 0 1\nR1 a 0 1k x2\n.op\n").contains("Unknown parameter"));
     assert!(elab_err("t\nV1 a 0 1\nL1 a 0 1m x2\n.op\n").contains("Unknown parameter"));
+    // only decimal digits (oracle: x02 is 2; x2.5, x2k, x2e1 are errors)
+    assert_eq!(
+        p(
+            el(&elab("t\nV1 a 0 1\nC1 a 0 1u x02\n.op\n").circuits[0], "c1"),
+            "m"
+        ),
+        2.0
+    );
+    for v in ["x2.5", "x2k", "x2e1", "x3abc"] {
+        let e = elab_err(&format!("t\nV1 a 0 1\nC1 a 0 1u {v}\n.op\n"));
+        assert!(e.contains("Unknown parameter"), "{v}: {e}");
+    }
 }

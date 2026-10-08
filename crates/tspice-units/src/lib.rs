@@ -62,9 +62,12 @@ const MULTIPLIERS: &[(&str, f64)] = &[
     ("f", 1e-15),
 ];
 
-/// True for characters that can continue an identifier / number tail.
+/// True for characters that can continue an identifier / number tail. The
+/// Unicode operators `−` `≥` `≤` `≠` end a number (oracle: `V=2≠3` is 1).
 pub fn is_tail_char(c: char) -> bool {
-    c.is_alphanumeric() || c == '_' || (!c.is_ascii() && !c.is_whitespace() && c != '\u{2212}')
+    c.is_alphanumeric()
+        || c == '_'
+        || (!c.is_ascii() && !c.is_whitespace() && !matches!(c, '\u{2212}' | '≥' | '≤' | '≠'))
 }
 
 /// Multiply by an engineering multiplier with correct decimal rounding
@@ -413,6 +416,14 @@ mod tests {
         assert_eq!(p("3.3k"), 3300.0);
         assert_eq!(p("2.2meg"), 2.2e6);
         assert_eq!(p("0.1p"), 1e-13);
+    }
+
+    #[test]
+    fn unicode_operators_end_a_number() {
+        for op in ['≠', '≥', '≤', '\u{2212}'] {
+            assert!(!is_tail_char(op));
+        }
+        assert!(is_tail_char('µ'));
     }
 
     #[test]

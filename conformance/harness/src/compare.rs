@@ -267,13 +267,26 @@ pub fn compare_var_names(
     ours: Option<&Dataset>,
     golden: Option<&Dataset>,
 ) -> Option<Check> {
-    // with the alias column (`Ix(u1:p)=Ix(u1:in+)`)
+    // with the type column as the .raw has it (`transfer_function:transfer`)
+    // and the alias column (`Ix(u1:p)=Ix(u1:in+)`)
     let names = |d: &Dataset| {
+        let types: Vec<String> = match d.meta_get("VarTypes") {
+            Some(t) => t.split('\t').map(str::to_ascii_lowercase).collect(),
+            None => d
+                .variables
+                .iter()
+                .map(|v| v.kind.raw_type_name().to_ascii_lowercase())
+                .collect(),
+        };
         d.variables
             .iter()
-            .map(|v| match d.alias_of(&v.name) {
-                Some(a) => format!("{}={a}", v.name),
-                None => v.name.clone(),
+            .enumerate()
+            .map(|(i, v)| {
+                let ty = types.get(i).map_or("", String::as_str);
+                match d.alias_of(&v.name) {
+                    Some(a) => format!("{}:{ty}={a}", v.name),
+                    None => format!("{}:{ty}", v.name),
+                }
             })
             .collect::<Vec<_>>()
     };

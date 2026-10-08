@@ -98,11 +98,17 @@ tspice `.raw` was then read, interpolated onto the LTspice axis (or compared poi
    LTspice does.
 2. Fix the step-size collapse in A-device and `table()` macromodels (LT3007-2.5, which uses the
    LT3008 model in LT3009.lib). Also look at excess time points in LT1761-3 and ADG5248F.
-3. Accept the passive-component parallel count `xN` (`560µ x2`), confirmed on the oracle as N in
-   parallel. Inductors and resistors may need the same; check them on the oracle.
+3. ~~Accept the passive-component parallel count `xN`~~ Done: capacitors only (R and L reject it on
+   the oracle), see `re/docs/spec/answers.md` § Netlist and output naming parity.
 4. Add the IGBT Z element (`NIGBT`/`PIGBT` models).
-5. Name subcircuit pin currents of `X§`-prefixed schematic instances the way LTspice does
-   (`Ix(u1:pin)`).
-6. Decide whether the `L:flux` vector should be in the `.raw` file.
-7. Out of scope: ADI binary or encrypted models (44 of the 60 circuits in the Applications sample, 73%). tspice
+5. ~~Name subcircuit pin currents of `X§` instances like LTspice~~ Done (`Ix(u1:pin)`, pin-name
+   aliases, `.save Ix(...)` instance patterns).
+6. ~~Decide whether the `L:flux` vector should be in the `.raw` file~~ Done: not in `.ac` raws,
+   like LTspice.
+7. Time grid around A-device clock edges (seen with `.tran steady`, ststclocks=20): tspice puts a
+   point at the BUF threshold crossing inside a 10 ns PULSE edge and restarts at a ~10 ns step;
+   LTspice steps edge-end to edge-end (first step 160 ns, then doubling). Steady state is detected
+   on the same cycle, but the reported time is half a rise time earlier and the kept cycles have
+   441 points against 281.
+8. Out of scope: ADI binary or encrypted models (44 of the 60 circuits in the Applications sample, 73%). tspice
    detects them and reports them clearly.

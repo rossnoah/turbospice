@@ -108,8 +108,20 @@ pub fn evaluate_run_with(
     active.iter().map(|s| ev.measure(s)).collect()
 }
 
-/// Evaluate measurements over every run.
+/// Evaluate measurements over every run. A stepped `.op` is measured as
+/// LTspice's stepped "Operating Point" plot (see [`stepped_op_plot`]).
 pub fn evaluate(
+    stmts: &[MeasStatement],
+    ds: &Dataset,
+    params: &[(String, f64)],
+) -> Vec<Vec<MeasResult>> {
+    match stepped_op_plot(ds) {
+        Some(g) => evaluate_runs(stmts, &g, params),
+        None => evaluate_runs(stmts, ds, params),
+    }
+}
+
+fn evaluate_runs(
     stmts: &[MeasStatement],
     ds: &Dataset,
     params: &[(String, f64)],
@@ -117,6 +129,69 @@ pub fn evaluate(
     (0..ds.runs.len())
         .map(|r| evaluate_run(stmts, ds, r, params))
         .collect()
+}
+
+/// A stepped `.op` (one single-point run per step, the innermost step value
+/// as a `param`/`temperature` first vector) regrouped as LTspice's stepped
+/// "Operating Point" plot, which `.meas` sees: one run per combination of the
+/// outer steps, its points sorted by the innermost step value (oracle
+/// OQ-D3). Without the outer step parameters (data read back from a `.raw`)
+/// a new group starts wherever the axis restarts. `None` when `ds` is not a stepped `.op`.
+pub fn stepped_op_plot(ds: &Dataset) -> Option<Dataset> {
+    use crate::dataset::{Columns, VarKind};
+    if ds.analysis != AnalysisKind::Operating
+        || ds.total_points() < 2
+        || !matches!(
+            ds.variables.first().map(|v| v.kind),
+            Some(VarKind::Param | VarKind::Temperature)
+        )
+    {
+        return None;
+    }
+    let by_params =
+        ds.runs.len() > 1 && ds.runs.iter().all(|r| r.len() == 1 && r.params.len() >= 2);
+    type Group = (Vec<(String, f64)>, Vec<Vec<f64>>);
+    let mut groups: Vec<Group> = Vec::new();
+    let mut last = f64::INFINITY;
+    for r in &ds.runs {
+        let Columns::Real(cols) = &r.columns else {
+            return None;
+        };
+        for k in 0..r.len() {
+            let point: Vec<f64> = cols.iter().map(|c| c[k]).collect();
+            if by_params {
+                let outer = r.params[1..].to_vec();
+                match groups.iter_mut().find(|(o, _)| *o == outer) {
+                    Some((_, pts)) => pts.push(point),
+                    None => groups.push((outer, vec![point])),
+                }
+            } else {
+                if point[0] <= last {
+                    groups.push((Vec::new(), Vec::new()));
+                }
+                last = point[0];
+                groups.last_mut()?.1.push(point);
+            }
+        }
+    }
+    if !by_params && groups.len() == ds.runs.len() {
+        return None; // already one run per outer step
+    }
+    let n = ds.variables.len();
+    let mut out = ds.clone();
+    out.runs = groups
+        .into_iter()
+        .map(|(outer, mut pts)| {
+            pts.sort_by(|a, b| a[0].total_cmp(&b[0]));
+            Run {
+                params: outer,
+                columns: Columns::Real(
+                    (0..n).map(|i| pts.iter().map(|p| p[i]).collect()).collect(),
+                ),
+            }
+        })
+        .collect();
+    Some(out)
 }
 
 /// Everything a simulator front end needs to emit LTspice-style `.meas` output.
@@ -187,7 +262,9 @@ pub fn measure_statements(
     ds: &Dataset,
     params: &[(String, f64)],
 ) -> MeasReport {
-    let results = evaluate(&statements, ds, params);
+    let grouped = stepped_op_plot(ds);
+    let ds = grouped.as_ref().unwrap_or(ds);
+    let results = evaluate_runs(&statements, ds, params);
     MeasReport {
         statements,
         syntax_errors,
@@ -619,7 +696,8 @@ impl Evaluator<'_> {
                 };
                 *self.cursor.borrow_mut() = Some(x);
                 res.value = Some(v);
-                res.at = Some(if op_like { 0.0 } else { x });
+                // an operating point prints the value of its first vector
+                res.at = Some(x);
                 res.complex = self.ac();
             }
             MeasKind::Range {

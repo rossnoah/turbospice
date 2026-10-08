@@ -257,7 +257,7 @@ mod tests {
                 break;
             }
             let phase = (k % 100) as f64;
-            let v = if phase >= 1.0 && phase < 51.0 {
+            let v = if (1.0..51.0).contains(&phase) {
                 1.0
             } else {
                 0.0

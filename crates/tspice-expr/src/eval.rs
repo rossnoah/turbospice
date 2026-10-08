@@ -328,8 +328,9 @@ pub fn dnlim_fn(x: f64, y: f64, z: f64) -> (f64, f64) {
 }
 
 /// Above this argument LTspice's `exp()` continues linearly
-/// (oracle: exp(240) = 9.5147e100, exp(710) = 4.2072e102).
-pub const EXP_LIMIT: f64 = 230.124_875;
+/// (oracle: exp(240) = 9.51465968657605e100, exp(710) = 4.20717795945782e102,
+/// log(-1) = -8.74900289913205e99, ln(0) = -231.124863945902).
+pub const EXP_LIMIT: f64 = 230.124_863_945_901_84;
 /// Lower clamp of `ln()` (oracle: ln(0) = -231.1249).
 pub const LN_FLOOR: f64 = -(EXP_LIMIT + 1.0);
 

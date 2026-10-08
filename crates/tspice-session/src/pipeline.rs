@@ -941,6 +941,15 @@ pub fn run(
         // A stopped run's partial data isn't measured (LTspice doesn't either).
         if summary.status != RunStatus::Cancelled {
             let mut missing = None;
+            // LTspice measures the stored data: single precision unless
+            // numdgt > 6 (the time/frequency axis stays double; oracle)
+            let single;
+            let ds = if summary.precision == "single" && has_meas(&plan) {
+                single = single_precision(ds);
+                &single
+            } else {
+                ds
+            };
             let report = match plan {
                 Some(p) => {
                     let r =
@@ -1270,6 +1279,37 @@ fn needs_op_raw(circuits: &[FlatCircuit]) -> bool {
         )
 }
 
+fn has_meas(plan: &Option<crate::measure::MeasPlan>) -> bool {
+    plan.as_ref().is_none_or(|p| !p.statements.is_empty())
+}
+
+/// The data as a single-precision `.raw` holds it: every real value rounded
+/// to f32 except the time/frequency/sweep axis.
+fn single_precision(ds: &Dataset) -> Dataset {
+    use tspice_wave::dataset::{AnalysisKind, Columns, VarKind};
+    let mut out = ds.clone();
+    // a stepped .op's step-value axis stays double too (oracle)
+    let skip = usize::from(
+        !matches!(
+            ds.analysis,
+            AnalysisKind::Operating | AnalysisKind::TransferFunction
+        ) || matches!(
+            ds.variables.first().map(|v| v.kind),
+            Some(VarKind::Param | VarKind::Temperature)
+        ),
+    );
+    for r in out.runs.iter_mut() {
+        if let Columns::Real(cols) = &mut r.columns {
+            for c in cols.iter_mut().skip(skip) {
+                for v in c.iter_mut() {
+                    *v = *v as f32 as f64;
+                }
+            }
+        }
+    }
+    out
+}
+
 /// `.four` blocks for every run: one `Fourier components of` line per trace,
 /// then (stepped) one `step k` block per run, like LTspice.
 fn four_text(circuits: &[FlatCircuit], ds: &Dataset) -> String {
@@ -1355,10 +1395,13 @@ fn log_text(l: &LogInput) -> String {
     };
     s += &format!("Circuit: {circuit}\n");
     s += &format!("Start Time: {}\n", l.start_time);
+    // a .meas naming a missing vector is reported where the measurements
+    // would be, after "Files loaded:" (oracle)
+    let late = |d: &&Diagnostic| d.code == "meas-missing-trace";
     for d in l
         .diagnostics
         .iter()
-        .filter(|d| d.severity == Severity::Error)
+        .filter(|d| d.severity == Severity::Error && !late(d))
     {
         s += &d.render();
         s += "\n";
@@ -1486,6 +1529,10 @@ fn log_text(l: &LogInput) -> String {
     s += l.fra;
     if let Some(m) = l.meas {
         s += &m.log_text();
+    }
+    for d in l.diagnostics.iter().filter(late) {
+        s += &d.render();
+        s += "\n\n";
     }
     if !l.four.is_empty() {
         s += "\n";

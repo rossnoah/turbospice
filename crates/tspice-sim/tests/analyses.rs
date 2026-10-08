@@ -239,3 +239,30 @@ C1 out 0 1u
     assert_eq!(ds.runs.len(), 2);
     assert_eq!(ds.runs[1].columns.complex(0)[0].re, 2000.0);
 }
+
+/// Oracle: with every source zero the OP is "found by inspection", except
+/// when the circuit has an A-device (then "Direct Newton iteration").
+#[test]
+fn op_by_inspection_unless_a_device() {
+    let method = |ds: &Dataset| ds.meta_get("OpMethod").unwrap_or("").to_string();
+    let plain = run("t\nV1 a 0 0\nR1 a o 1k\nR2 o 0 1k\n.op\n");
+    assert_eq!(method(&plain), ".OP point found by inspection.");
+    let adev = run("t\nV1 a 0 0\nA1 a 0 0 0 0 0 o 0 OTA G=1m\nR1 o 0 1k\n.op\n");
+    assert!(
+        method(&adev).starts_with("Direct Newton"),
+        "{}",
+        method(&adev)
+    );
+}
+
+/// Oracle: `.tf` types its vectors transfer / impedance / impedance and
+/// rejects a non-voltage-source output current.
+#[test]
+fn tf_vector_types() {
+    let ds = run("t\nV1 in 0 1\nR1 in a 1k\nV2 a b 0\nR2 b 0 2k\n.tf I(V2) V1\n");
+    assert_eq!(
+        ds.meta_get("VarTypes"),
+        Some("transfer\timpedance\timpedance")
+    );
+    assert_eq!(ds.variables[2].name, "V2#Output_impedance");
+}

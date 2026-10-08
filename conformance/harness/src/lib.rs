@@ -252,7 +252,12 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
             .into_iter()
             .filter_map(Result::ok)
             .collect();
-        let mut results = meas::evaluate(&stmts, o, &[]);
+        // the simulator's own results when it has them (they see the data
+        // as LTspice's measurements do: stepped .op plot, stored precision)
+        let mut results = match &ours.meas {
+            Some(r) if !r.is_empty() => r.clone(),
+            _ => meas::evaluate(&stmts, o, &[]),
+        };
         // `.fra` margins (LTspice stores them as measurements)
         if results.is_empty() {
             results.push(Vec::new());

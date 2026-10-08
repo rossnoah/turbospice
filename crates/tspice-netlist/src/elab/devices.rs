@@ -189,13 +189,16 @@ pub(crate) fn element<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &Element
     }
 }
 
-/// `x2` / `X3`: a capacitor's parallel count.
-fn parallel_count(w: &str) -> Option<f64> {
+/// `x2` / `X3`: a capacitor's parallel count, and the length of the
+/// `x<digits>` prefix.
+fn parallel_count(w: &str) -> Option<(f64, usize)> {
     let rest = w.strip_prefix(['x', 'X'])?;
-    if rest.is_empty() || !rest.starts_with(|c: char| c.is_ascii_digit() || c == '.') {
+    let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+    if digits == 0 {
         return None;
     }
-    tspice_units::parse_number(rest).ok()
+    let n = rest[..digits].parse::<f64>().ok()?;
+    Some((n, 1 + digits))
 }
 
 fn passive<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span: Span) {
@@ -252,8 +255,16 @@ fn passive<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span:
                 ArgKind::Word(w) if FLAGS.contains(&fold(w).as_str()) => e.flags.push(fold(w)),
                 // `C1 a b 1u x2`: parallel count, a synonym for m= on capacitors
                 // only (oracle: R and L reject it; the later of xN and m= wins).
+                // Only decimal digits count: `x2.5`, `x2k` and `x2e1` are
+                // "Unknown parameter" at the characters after the digits.
                 ArgKind::Word(w) if el.letter == 'c' && parallel_count(w).is_some() => {
-                    xcount = parallel_count(w).map(|n| (n, extra.span.start));
+                    let (n, len) = parallel_count(w).unwrap_or_default();
+                    xcount = Some((n, extra.span.start));
+                    if len < w.len() {
+                        let mut sp = extra.span;
+                        sp.start += len as u32;
+                        b.error(DiagCode::Syntax, "Unknown parameter", sp);
+                    }
                 }
                 _ => b.error(DiagCode::Syntax, "Unknown parameter", extra.span),
             }

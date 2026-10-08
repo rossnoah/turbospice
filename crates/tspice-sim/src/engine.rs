@@ -97,6 +97,9 @@ pub struct Engine {
     /// Unknown that failed to converge in the last failed Newton solve.
     pub last_trouble: Option<String>,
     debug_newton: bool,
+    /// LTspice never reports an OP "found by inspection" when the circuit
+    /// has A-devices, even with every source zero (oracle).
+    no_inspection: bool,
     /// Global factor on all independent sources (`.tran startup`).
     pub src_scale: f64,
     pub uic_inductor_ics: Vec<(usize, f64)>,
@@ -712,6 +715,7 @@ impl Engine {
             warnings,
             last_trouble: None,
             debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
+            no_inspection: ckt.elements.iter().any(|e| e.kind == ElementKind::Special),
             src_scale: 1.0,
             uic_inductor_ics,
             probe_vals: vec![0.0; probe_idx.len()],
@@ -984,11 +988,13 @@ impl Engine {
             };
             match self.newton(&ctl) {
                 Ok(_) => {
-                    return Ok(if self.x.iter().all(|v| v.abs() < 1e-24) {
-                        OpMethod::Inspection
-                    } else {
-                        OpMethod::DirectNewton
-                    });
+                    return Ok(
+                        if !self.no_inspection && self.x.iter().all(|v| v.abs() < 1e-24) {
+                            OpMethod::Inspection
+                        } else {
+                            OpMethod::DirectNewton
+                        },
+                    );
                 }
                 Err(e) => last_fail = e,
             }

@@ -1,0 +1,9 @@
+* All sources zero but an A-device present: LTspice solves the OP by Newton
+* ("Direct Newton iteration succeeded"), never "found by inspection"
+* tspice: tier=tolerance
+V1 a 0 0
+A1 a 0 0 0 0 0 o 0 OTA G=1m Vhigh=10 Vlow=-10
+R1 o 0 1k
+.tran 1u
+.options plotwinsize=0 numdgt=16
+.end

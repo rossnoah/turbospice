@@ -1162,7 +1162,8 @@ fn noise(
     lu.pivrel = eng.opts.pivrel;
     lu.pivtol = 0.0;
     // device order: type, then model definition order, then netlist order
-    let order: std::collections::HashMap<String, (Option<usize>, (u32, u32), usize)> = ckt
+    type Key = (Option<usize>, (u32, u32), usize);
+    let order: std::collections::HashMap<String, Key> = ckt
         .elements
         .iter()
         .enumerate()
@@ -1366,7 +1367,7 @@ fn tf(
     output: &OutputVar,
     input: &str,
 ) -> Result<Dataset, SimError> {
-    solve_op(eng, true)?;
+    let method = solve_op(eng, true)?;
     // The last load linearized the circuit at the OP: factor that Jacobian.
     let jac = eng.mat.clone();
     let n = eng.n_unknowns();
@@ -1405,9 +1406,17 @@ fn tf(
             (b[p] - b[m], name)
         }
         OutputVar::Current(dev) => {
-            let br = eng
-                .branch_of(dev)
-                .ok_or_else(|| SimError::Setup(format!(".tf: unknown current I({dev})")))?;
+            // LTspice: only a voltage source's current can be the output
+            let is_vsource = ckt.elements.iter().any(|e| {
+                e.name.eq_ignore_ascii_case(dev)
+                    && e.kind == tspice_netlist::circuit::ElementKind::VoltageSource
+            });
+            let br = eng.branch_of(dev).filter(|_| is_vsource).ok_or_else(|| {
+                SimError::Setup(format!(
+                    ".TF output instance \"{}\" must be a voltage source.",
+                    element_display(ckt, dev)
+                ))
+            })?;
             (b[br], format!("i({})", dev.to_lowercase()))
         }
     };
@@ -1438,7 +1447,7 @@ fn tf(
         },
         Variable {
             name: format!("{}#input_impedance", element_display(ckt, input)),
-            kind: VarKind::Other,
+            kind: VarKind::Impedance,
         },
         Variable {
             name: match output {
@@ -1447,9 +1456,15 @@ fn tf(
                     format!("{}#Output_impedance", element_display(ckt, dev))
                 }
             },
-            kind: VarKind::Other,
+            kind: VarKind::Impedance,
         },
     ];
+    // LTspice types the gain `transfer` (oracle)
+    let mut meta = vec![(
+        "VarTypes".to_string(),
+        "transfer\timpedance\timpedance".to_string(),
+    )];
+    meta.extend(op_meta(method));
     Ok(dataset(
         ckt,
         AnalysisKind::TransferFunction,
@@ -1458,7 +1473,7 @@ fn tf(
             params: vec![],
             columns: Columns::Real(vec![vec![gain], vec![zin], vec![zout]]),
         }],
-        vec![],
+        meta,
     ))
 }
 
