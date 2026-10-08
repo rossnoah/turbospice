@@ -24,8 +24,7 @@ cap_ac6 tier=known-diff reason="error-vs-ok: capacitor instance type=X7R/C0G and
 cap_tran_vc1 tier=known-diff reason="wrong-result: CAP model vc1 (linear voltage coefficient) charge differs; node voltage off by up to 0.76 V"
 cap_tran_vc2 tier=known-diff reason="wrong-result: CAP model vc2 (quadratic voltage coefficient) charge differs; off by up to 0.27 V"
 # Transmission lines
-ltra_tran_len tier=known-diff reason="wrong-result: LTRA delay/edge timing differs (output rises ~0.05 ns before LTspice's delay)"
-ltra_tran_ronly tier=known-diff reason="wrong-result: LTRA RC-only line (L=0): LTspice output stays ~0 for the 20 ns window, ours reaches 0.33 V"
+ltra_tran_ronly tier=known-diff reason="wrong-result (LTspice anomaly): with an RC-only LTRA line (L=0) on the shared input node LTspice holds every output near 0 (1e-6 V, the RLC base line too), as if the RC line shorted the input; LTspice also diverges on RC lines alone (ltra/ltra_rc); tspice gives the RLC line its normal 0.2 V"
 # Switches
 csw_tran_ion tier=known-diff reason="wrong-result: CSW ion/ioff thresholds (with ioff=0) not honoured: switch stays on where LTspice is off"
 csw_tran_ioff tier=known-diff reason="wrong-result: CSW ion/ioff thresholds not honoured: switch stays on where LTspice is off"

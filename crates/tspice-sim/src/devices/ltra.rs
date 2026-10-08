@@ -763,7 +763,9 @@ impl DeviceGroup for LtraGroup {
             .filter(|d| !d.no_step_limit)
             .map(|d| match &d.ktxl {
                 Some(k) => k.max_step(),
-                None => d.delay(),
+                // half the delay (oracle: three LTRA lines with delays
+                // 0.25, 1 and 5 ns step every 125 ps, coverage ltra_tran_len)
+                None => 0.5 * d.delay(),
             })
             .filter(|t| *t > 0.0)
             .fold(f64::INFINITY, f64::min);
