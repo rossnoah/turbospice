@@ -238,10 +238,24 @@ test("source: voltage sine + AC writes no placeholder V, and AC shows on the sch
   await open(join(work, "parts.asc"));
   await editPart("V1");
   eq(await page.$eval(".src-extra input", (e) => e.value), "", "Other options is empty for a fresh source");
+  // Unchanged, OK keeps the symbol's placeholder: the preview says so.
+  eq(await page.$eval(".src-line", (e) => e.textContent), "V1 n+ n- V", "fresh source preview");
   await page.locator(".src-seg-btn", { hasText: "Sine" }).click();
   await page.fill(".src-fn-body input[aria-label='Amplitude']", "2");
   await page.fill(".src-right input[aria-label='Amplitude']", "1");
   eq(await page.$eval(".src-extra input", (e) => e.value), "", "Other options still empty");
+  // The focus ring is the field's (around the unit too), not the input's own outline.
+  await page.focus(".src-right input[aria-label='Amplitude']");
+  const ring = await page.$eval(".src-right input[aria-label='Amplitude']", (e) => ({ outline: getComputedStyle(e).outlineStyle, wrap: getComputedStyle(e.parentElement).boxShadow }));
+  eq(ring.outline, "none", "AC amplitude input draws no inner outline");
+  expect(ring.wrap !== "none", "the field draws the ring");
+  // Other options sits under the waveform fields, not at the bottom of an empty band.
+  const gap = await page.evaluate(() => {
+    const fields = [...document.querySelectorAll(".src-fn-body .src-field")];
+    const last = Math.max(...fields.map((f) => f.getBoundingClientRect().bottom));
+    return document.querySelector(".src-extra").getBoundingClientRect().top - last;
+  });
+  expect(gap < 40, `gap above Other options is ${gap}px`);
   await shot("voltage-sine-ac.png");
   const preview = await page.$eval(".src-line", (e) => e.textContent);
   expect(!/\sV(\s|$)/.test(preview.replace(/^V1/, "")), `no stray V in the preview "${preview}"`);
