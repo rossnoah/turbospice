@@ -2,9 +2,10 @@
  * Keyboard profiles.
  *
  * - **TurboSpice** (the default): LTspice 26's single-letter keys plus the
- *   conventions of the platform (⌘⇧Z / Ctrl+Y redo, Select All, Ctrl+D
- *   duplicate, ⌘Q / Ctrl+Q quit, Ctrl+F4 close on Windows…), with the
- *   LTspice chords that fight those conventions moved aside.
+ *   conventions of the platform (⌘C copy, ⌘D duplicate, ⌘⇧Z / Ctrl+Y redo,
+ *   Select All, ⌘G / F3 find next, ⌘Q / Ctrl+Q quit, Ctrl+F4 close on
+ *   Windows…), with the LTspice chords that fight those conventions moved
+ *   aside. See `turbospicePatch` for the audit.
  * - **LTspice 26** and **LTspice classic (XVII/IV)**: LTspice's two built-in
  *   key sets, as observed in LTspice 26's UI and its published shortcut
  *   list (interop facts only).
@@ -35,12 +36,12 @@ export const PROFILES: ProfileInfo[] = [
   {
     id: "turbospice",
     label: "TurboSpice",
-    blurb: "LTspice 26's one-key tools with your platform's standard shortcuts for undo, redo, select all and quit.",
+    blurb: "LTspice 26's one-key tools with your platform's standard shortcuts for copy, paste, undo, redo, find, select all and quit.",
     sample: [
       { label: "Wire", key: "W" },
       { label: "Resistor", key: "R" },
-      { label: "Redo", key: "Ctrl+Shift+Z" },
-      { label: "Select all", key: "Ctrl+A" },
+      { label: "Copy", key: "Ctrl+C" },
+      { label: "Duplicate", key: "Ctrl+D" },
     ],
   },
   {
@@ -104,6 +105,8 @@ export const LTSPICE_TABLE: PresetEntry[] = [
   e("global", "help.contents", ["F1", "Shift+F1"], ["F1", "Shift+F1"]),
   e("global", "help.cheatSheet", ["Ctrl+/"], ["Ctrl+/"]), // app
   e("global", "edit.find", ["Ctrl+F"], ["Ctrl+F"]),
+  e("global", "edit.findNext", [], []), // app
+  e("global", "edit.findPrevious", [], []), // app
   e("global", "file.print", ["Ctrl+P"], ["Ctrl+P"]),
   e("global", "file.new", ["Ctrl+N"], ["Ctrl+N"]),
   e("global", "file.open", ["Ctrl+O"], ["Ctrl+O"]),
@@ -194,6 +197,9 @@ export const LTSPICE_TABLE: PresetEntry[] = [
   e("symbol", "sym.grid", ["Ctrl+G"], ["Ctrl+G"]), // app
   e("symbol", "sym.escape", ["Escape"], ["Escape"]), // app: leave the current mode
   e("symbol", "sym.selectAll", [], []), // app
+  e("symbol", "sym.copy", [], []), // app (Ctrl+C is LTspice's Duplicate)
+  e("symbol", "sym.cut", [], []), // app
+  e("symbol", "sym.paste", [], []), // app
 
   // ---- Waveform viewer (RawKeyBoardShortCut)
   e("waveform", "wave.zoomFit", ["Space"], ["Ctrl+E"]),
@@ -267,31 +273,73 @@ function platformGlobals(p: Platform): RawBinding[] {
   ]);
 }
 
-/** TurboSpice: LTspice 26 plus platform conventions. Rows replace the LTspice 26 keys of that command. */
+/**
+ * TurboSpice: LTspice 26 plus platform conventions. Rows replace the LTspice 26 keys of that command.
+ *
+ * Native-shortcut audit (mac / Windows / Linux), REVIEW-2 G-02:
+ * - Copy / Cut / Paste are ⌘C ⌘X ⌘V (Ctrl+C/X/V, plus Ctrl+Insert,
+ *   Shift+Delete and Shift+Insert on Windows) in every editor. LTspice's
+ *   Ctrl+C Duplicate mode moves to ⌘D / Ctrl+D (Finder, Keynote, Figma, KiCad).
+ *   In the waveform viewer Copy copies the plot image.
+ * - Find Next / Previous are ⌘G / ⇧⌘G on macOS and F3 / Shift+F3 elsewhere;
+ *   the grid toggles move to ⌘' / Ctrl+' (Illustrator's Show Grid), and the
+ *   netlist's Go to Line is ⌃G on macOS (Ctrl+G stays elsewhere).
+ * - Collapse Ribbon is ⌥⌘R on macOS (Office for Mac) and Ctrl+F1 elsewhere
+ *   (Office for Windows).
+ * - Stop is also ⌘. on macOS (the system-wide "cancel" chord).
+ * - Next / previous tab also take Ctrl+PageDown / Ctrl+PageUp off macOS
+ *   (browsers, Office, VS Code).
+ * - Kept as LTspice muscle memory, with no conflicting platform meaning in a
+ *   drawing editor: ⌘R rotate (Preview's Rotate), ⌘E mirror (⌘E "use
+ *   selection for Find" only applies to text), ⌘L SPICE log, ⌘U unconnected
+ *   pins, and the one-letter tools.
+ */
 function turbospicePatch(p: Platform): RawBinding[] {
   const redo = redoKeys(p);
+  const mac = p === "mac";
+  const win = p === "windows";
+  const grid = ["Ctrl+'"];
+  const stop = mac ? ["Alt+S", "Ctrl+."] : ["Alt+S"];
   return [
     ...platformGlobals(p),
     ...RAW([
+      ["global", "edit.findNext", mac ? ["Ctrl+G"] : ["F3"]],
+      ["global", "edit.findPrevious", mac ? ["Ctrl+Shift+G"] : ["Shift+F3"]],
+      ["global", "view.ribbon", mac ? ["Ctrl+Alt+R"] : ["Ctrl+F1"]],
+      ["global", "window.nextTab", mac ? ["Control+Tab", "Ctrl+Shift+]"] : ["Control+Tab", "Ctrl+PageDown", "Ctrl+Shift+]"]],
+      ["global", "window.prevTab", mac ? ["Control+Shift+Tab", "Ctrl+Shift+["] : ["Control+Shift+Tab", "Ctrl+PageUp", "Ctrl+Shift+["]],
       ["schematic", "sch.redo", redo],
       ["schematic", "sch.selectAll", ["Ctrl+A"]],
       // Ctrl+A is Select All here; text anchors move to ⌘⇧A / Ctrl+Shift+A.
       ["schematic", "sch.anchors", ["Ctrl+Shift+A"]],
-      // LTspice's Ctrl+C Duplicate copies to the clipboard too; Ctrl+D is the common duplicate key.
-      ["schematic", "sch.duplicate", p === "mac" ? ["Ctrl+C", "Ctrl+D"] : ["Ctrl+C", "Ctrl+D", "Ctrl+Insert"]],
+      // Native clipboard keys; LTspice's Ctrl+C Duplicate moves to Ctrl+D.
+      ["schematic", "sch.copy", win ? ["Ctrl+C", "Ctrl+Insert"] : ["Ctrl+C"]],
+      ["schematic", "sch.duplicate", ["Ctrl+D"]],
+      ["schematic", "sch.grid", grid],
+      ["schematic", "sim.stop", stop],
       ["symbol", "sym.redo", redo],
-      ["symbol", "sym.duplicate", ["Ctrl+C", "Ctrl+D"]],
+      ["symbol", "sym.copy", win ? ["Ctrl+C", "Ctrl+Insert"] : ["Ctrl+C"]],
+      ["symbol", "sym.cut", win ? ["Ctrl+X", "Shift+Delete"] : ["Ctrl+X"]],
+      ["symbol", "sym.paste", win ? ["Ctrl+V", "Shift+Insert"] : ["Ctrl+V"]],
+      ["symbol", "sym.duplicate", ["Ctrl+D"]],
+      ["symbol", "sym.grid", grid],
       // Ctrl+A is Select All in every editor; symbol attributes move to ⌘⇧A / Ctrl+Shift+A.
       ["symbol", "sym.selectAll", ["Ctrl+A"]],
       ["symbol", "sym.attributes", ["Ctrl+Shift+A"]],
       // Ctrl+W closes the document everywhere; the attribute window gets W.
       ["symbol", "sym.attrWindow", ["W"]],
       ["waveform", "wave.redo", redo],
+      ["waveform", "wave.copyImage", win ? ["Ctrl+C", "Ctrl+Insert"] : ["Ctrl+C"]],
+      ["waveform", "wave.duplicate", ["Ctrl+D"]],
+      ["waveform", "wave.grid", grid],
+      ["waveform", "sim.stop", stop],
       // Ctrl+Y is redo off macOS; autorange gets Y.
       ["waveform", "wave.autorangeY", ["Y"]],
       // Min/Max Cursors (an app tool).
       ["waveform", "wave.minMaxCursors", ["Shift+M"]],
       ["netlist", "net.redo", redo],
+      ["netlist", "net.gotoLine", mac ? ["Control+G"] : ["Ctrl+G"]],
+      ["netlist", "sim.stop", stop],
     ]),
   ];
 }

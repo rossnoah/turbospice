@@ -27,6 +27,8 @@ export const DESCRIPTIONS: Record<string, string> = {
 
   // ---- Edit / global
   "edit.find": "Search the active document for a part, net label, directive or text.",
+  "edit.findNext": "Go to the next match of the last search in the active document.",
+  "edit.findPrevious": "Go to the previous match of the last search in the active document.",
   "app.commandPalette": "Search every command by name and run it.",
   "app.settings": "Change appearance, drafting, simulation, search path and keyboard options.",
   "app.keymap": "See and change keyboard shortcuts (LTspice 26 or classic keys).",
@@ -243,6 +245,9 @@ export const DESCRIPTIONS: Record<string, string> = {
   "sym.mirror": "Mirror the items following the cursor.",
   "sym.delete": "Delete mode: click items or drag a box around them.",
   "sym.duplicate": "Copy shapes and pins.",
+  "sym.copy": "Copy the selected shapes, pins and text to the symbol clipboard.",
+  "sym.cut": "Copy the selection to the symbol clipboard, then delete it.",
+  "sym.paste": "Paste what was last copied in any symbol; click to drop it.",
   "sym.selectAll": "Select every shape, pin and text of the symbol.",
   "sym.escape": "Leave the current tool and go back to selecting.",
   "sym.drawLine": "Draw lines on the symbol body.",

@@ -37,6 +37,7 @@ import { drawPane, hitAnnotation, hitTrace, paneGeom, scalesFor, legendParts, li
 import { openSelectStepsDialog } from "./dialogs";
 import { fitChips } from "./stepkey";
 import type { Annotation, PaneState, ViewState, YScale } from "./state";
+import { platformText } from "../commands/platformText";
 
 type Drag =
   | { kind: "box"; x0: number; y0: number; moved: boolean }
@@ -840,7 +841,7 @@ function LegendItem({
       title={
         missing
           ? `${trace.name} is not in this dataset`
-          : `${trace.name}\nClick: attach cursor 1 · ${isMac ? "⌘" : "Ctrl"}+click: average/RMS · Alt+click: show in schematic\nRight-click: menu · Drag: move to another pane (${isMac ? "⌥/⌘" : "Ctrl"}: copy)`
+          : `${trace.name}\n${platformText("Click: attach cursor 1 · Ctrl+click: average/RMS · Alt+click: show in schematic")}\nRight-click: menu · Drag: move to another pane (${isMac ? "⌥/⌘" : "Ctrl"}: copy)`
       }
     >
       <button
@@ -1006,7 +1007,7 @@ function StepKey({ doc, paneId, shown, colors }: { doc: WaveformController; pane
             className={`wv-stepkey-item${on ? "" : " off"}`}
             style={{ "--c": stepKeyColor(colors, i) } as React.CSSProperties}
             data-run={i}
-            title={`${label} (step ${i + 1} of ${runs.length})\nClick: show/hide · Alt+click: show only this step`}
+            title={`${label} (step ${i + 1} of ${runs.length})\n${platformText("Click: show/hide · Alt+click: show only this step")}`}
             onClick={(e) => toggle(i, e.altKey)}
           >
             <span className="wv-stepkey-line" />

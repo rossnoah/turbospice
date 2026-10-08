@@ -3,7 +3,7 @@
  * the cursor readout (floating or docked), the integration card, the mode
  * chip and the right-click menus — or an operating-point table for .op data.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PanelRightOpen, Pause, Play } from "lucide-react";
 import { useEmitter, useStore } from "../util/store";
 import { WaveMenuHost, waveMenuOpen } from "./ContextMenu";
@@ -14,6 +14,7 @@ import { OpTable } from "./OpTable";
 import { PlotPane } from "./PlotPane";
 import { PlotStrip } from "./PlotStrip";
 import { plotColors, updateWavePrefs, wavePrefs } from "./prefs";
+import { railFits } from "./railFit";
 import "./waveform.css";
 import "./waveform-tools.css";
 
@@ -36,6 +37,15 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
   useEmitter(doc.view);
   const prefs = useStore(wavePrefs);
   const rootRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [doc]);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -60,7 +70,9 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
   const rightAxis = models.some((m) => m.axes[1] !== null);
   const total = s.panes.reduce((a, p) => a + p.weight, 0);
   // Docked: the readout and integrate card live in a rail beside the plot, never over the data.
-  const docked = prefs.readoutDock === "right" && (doc.hasCursors() || !!doc.integration);
+  // In a narrow plot the rail would squeeze the data away, so the cards float there instead.
+  const dockPref = prefs.readoutDock === "right" && railFits(width);
+  const docked = dockPref && (doc.hasCursors() || !!doc.integration);
   const C = plotColors();
   // Panes whose horizontal axis differs from the one below show their own labels.
   const xLabelsFor = (i: number) => !s.syncX || i === s.panes.length - 1 || models[i].xKind === "nyquist" || models[i + 1]?.xKind === "nyquist";
@@ -98,8 +110,8 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
       </div>
       {!docked && (
         <>
-          <CursorReadout doc={doc} />
-          <IntegrateCard doc={doc} />
+          <CursorReadout doc={doc} docked={dockPref} />
+          <IntegrateCard doc={doc} docked={dockPref} />
         </>
       )}
       {doc.live && (

@@ -227,3 +227,13 @@ export function resolveAgainst(dir: string, name: string): string {
   const sep = dir.includes("\\") && !dir.includes("/") ? "\\" : "/";
   return `${dir.replace(/[\\/]$/, "")}${sep}${name}`;
 }
+
+/**
+ * The SPICE log as the log panel shows it. LTspice writes
+ * `.OP point found by inspection.` twice per solve (re/docs/spec/answers.md,
+ * "How often the log prints…"), and the `.log` file keeps that for
+ * compatibility; the panel shows the line once. Other lines are untouched.
+ */
+export function logForDisplay(text: string): string {
+  return text.replace(/^(\.OP point found by inspection\.)(\r?\n\1)+$/gm, "$1");
+}

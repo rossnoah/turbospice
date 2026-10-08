@@ -9,6 +9,7 @@ import { executeCommand } from "../commands/registry";
 import { useEmitter } from "../util/store";
 import type { SchematicController } from "./controller";
 import { modeHint } from "./modeHint";
+import { platformText } from "../commands/platformText";
 
 const keyOf = (cmd: string) => {
   const k = keysFor(cmd, "schematic")[0];
@@ -39,7 +40,7 @@ export function ModeHint({ doc, hover }: { doc: SchematicController; hover?: str
   const hint = useRepaintSnapshot(doc, () => {
     // A document kind may describe its modes itself (the symbol editor does).
     const own = (doc as { modeHintOverride?: (key: (cmd: string) => string) => ReturnType<typeof modeHint> }).modeHintOverride;
-    return (own ? own.call(doc, keyOf) : modeHint(doc.editor.modeInfo(), keyOf, doc.probing())).hint;
+    return platformText((own ? own.call(doc, keyOf) : modeHint(doc.editor.modeInfo(), keyOf, doc.probing())).hint);
   });
   return (
     <span className="ts-status-item grow sch-mode-hint" role="status" aria-live="polite">

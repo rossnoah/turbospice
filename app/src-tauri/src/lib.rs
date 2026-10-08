@@ -123,6 +123,13 @@ fn file_exists(path: String) -> bool {
     Path::new(&path).exists()
 }
 
+/// Create a folder and any missing parents (no error if it already exists).
+/// Used for the app config folder, which does not exist on a fresh install.
+#[tauri::command]
+fn make_dir(path: String) -> Result<(), String> {
+    std::fs::create_dir_all(&path).map_err(|e| format!("{path}: {e}"))
+}
+
 /// Settings › Operation "delete .raw on close": removes `<stem>.raw` and
 /// `<stem>.op.raw` next to a schematic or netlist, and nothing else.
 #[tauri::command]
@@ -396,6 +403,7 @@ pub fn run() {
             read_file,
             write_file,
             file_exists,
+            make_dir,
             delete_sim_outputs,
             default_paths,
             engine,
@@ -448,5 +456,25 @@ mod sim_output_tests {
         assert!(sim_output_paths(&dir.join("amp.raw")).is_empty());
         assert!(sim_output_paths(&dir.join("amp.asy")).is_empty());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// G-01: on a fresh install the config folder (e.g. `~/Library/Application
+    /// Support/dev.turbospice.app`) doesn't exist; `make_dir` creates it with its
+    /// parents so the first settings.json can be written, and is a no-op after.
+    #[test]
+    fn make_dir_creates_a_missing_config_folder() {
+        let root = std::env::temp_dir().join(format!("tspice-cfg-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let cfg = root.join("Application Support").join("dev.turbospice.app");
+        let path = cfg.to_string_lossy().into_owned();
+        make_dir(path.clone()).unwrap();
+        assert!(cfg.is_dir());
+        std::fs::write(cfg.join("settings.json"), b"{}").unwrap();
+        make_dir(path).unwrap();
+        assert!(cfg.join("settings.json").is_file());
+        // A file in the way is reported, not ignored.
+        let blocked = cfg.join("settings.json").join("x");
+        assert!(make_dir(blocked.to_string_lossy().into_owned()).is_err());
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

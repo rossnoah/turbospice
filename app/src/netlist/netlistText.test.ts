@@ -144,7 +144,7 @@ describe("netlister markers", () => {
   it("finds X§ and the ;§pnba pin list", () => {
     const line = "X§X1 N001 0 out opamp Aol=100K GBW=10Meg ;§pnba invin)noninvin)out";
     const m = netlisterMarkers(line);
-    expect(m.section).toEqual({ at: 1, element: "X§X1", inst: "X1" });
+    expect(m.section).toEqual({ at: 1, element: "X§X1", inst: "X1", elide: true });
     expect(m.annotation?.kind).toBe("pnba");
     expect(m.annotation?.items).toEqual(["invin", "noninvin", "out"]);
     expect(line.slice(0, m.annotation!.from)).toBe("X§X1 N001 0 out opamp Aol=100K GBW=10Meg");
@@ -153,5 +153,13 @@ describe("netlister markers", () => {
   it("ignores ordinary lines", () => {
     expect(netlisterMarkers("R1 a b 1k ; a comment")).toEqual({ section: null, annotation: null });
     expect(netlisterMarkers("R§load a 0 1k").section?.inst).toBe("load");
+  });
+
+  it("only lets the view drop the prefix when the name already starts with the element letter", () => {
+    // `R§Load` shown as `Load` would read as an inductor named `oad`.
+    expect(netlisterMarkers("R§Load out N001 1k").section).toMatchObject({ inst: "Load", elide: false });
+    expect(netlisterMarkers("R§R1 out N001 1k").section?.elide).toBe(true);
+    expect(netlisterMarkers("x§X7 a b sub").section?.elide).toBe(true);
+    expect(netlisterMarkers("X§U1 a b sub").section?.elide).toBe(false);
   });
 });

@@ -46,6 +46,29 @@ export function defaultImageHeight(panes: number): number {
   return Math.min(1600, 120 + 340 * panes);
 }
 
+/** An export size preset (CSS px at 96 per inch). */
+export interface ImageSizePreset {
+  id: "column" | "twoColumn" | "screen";
+  label: string;
+  title: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * Size presets (REVIEW-2 G-11): journal one-column (3.5 in) and two-column
+ * (7 in) figures, where the plot's text comes out at about 8 pt, and the
+ * on-screen 1200 px size. Heights grow with the pane count.
+ */
+export function imageSizePresets(panes: number): ImageSizePreset[] {
+  const n = Math.max(1, Math.min(4, panes));
+  return [
+    { id: "column", label: "1 column", title: "One journal column: 3.5 in wide", width: 336, height: Math.min(1600, 40 + 200 * n) },
+    { id: "twoColumn", label: "2 columns", title: "Two journal columns: 7 in wide", width: 672, height: Math.min(1600, 60 + 260 * n) },
+    { id: "screen", label: "Screen", title: "1200 px wide, as large as a screen", width: 1200, height: defaultImageHeight(panes) },
+  ];
+}
+
 function layout(doc: WaveformController, o: PlotImageOptions): Layout {
   const s = doc.state;
   const w = o.width ?? 1200;

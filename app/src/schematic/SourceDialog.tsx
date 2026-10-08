@@ -28,6 +28,7 @@ import {
   type SourceSpec,
 } from "./sources";
 import "./sourceDialog.css";
+import { platformText } from "../commands/platformText";
 
 type Kind = "V" | "I";
 
@@ -281,7 +282,7 @@ function SourceDialog(props: {
       footer={
         <>
           {onAll && (
-            <button className="ts-btn" onClick={() => onAll(result())} title="Every attribute, with visibility (Ctrl+right-click)">
+            <button className="ts-btn" onClick={() => onAll(result())} title={platformText("Every attribute, with visibility (Ctrl+right-click)")}>
               <Settings2 size={14} /> All attributes…
             </button>
           )}

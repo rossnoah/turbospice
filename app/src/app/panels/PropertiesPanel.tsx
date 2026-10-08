@@ -26,6 +26,7 @@ import { generatedInfo, generatedLocation } from "../simulate";
 import { useEmitter } from "../../util/store";
 import { WaveformController, describeAnalysis } from "../../waveform";
 import { workspace } from "../../workspace/workspace";
+import { platformText } from "../../commands/platformText";
 
 const ANALYSIS = /^\s*\.(tran|ac|dc|op|noise|tf|four|fra|step|meas|param)\b/i;
 
@@ -215,7 +216,7 @@ function SymbolProps({ doc, inst }: { doc: SchematicController; inst: SymbolInst
       <Section
         title="Attributes"
         action={
-          <button className="pp-link" onClick={() => doc.editSymbol(inst.id, true)} title="All attributes (Ctrl+right-click)">
+          <button className="pp-link" onClick={() => doc.editSymbol(inst.id, true)} title={platformText("All attributes (Ctrl+right-click)")}>
             <Settings2 size={12} /> All…
           </button>
         }

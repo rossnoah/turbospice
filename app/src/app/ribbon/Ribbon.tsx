@@ -9,7 +9,7 @@ import { ChevronDown, ChevronUp, Command as CommandIcon, Moon, Pin, Sun, type Lu
 import type { IconComponent } from "./eeIcons";
 import { iconStyle } from "./iconColors";
 import { officeIcon } from "./officeIcons";
-import { Fragment, useEffect, useRef, useState, type JSX } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type JSX } from "react";
 import { formatKey, keysFor } from "../../commands/keymap";
 import { commandRan, commandsChanged, describe, getCommand, isEnabled, type Context } from "../../commands/registry";
 import { wavePrefs } from "../../waveform/prefs";
@@ -196,6 +196,92 @@ function GroupView({ g, ctx, tool, onRun }: { g: RibbonGroup; ctx: Context | nul
   );
 }
 
+/**
+ * A group folded into one drop-down button, as Office does when the window
+ * is too narrow for the whole tab (REVIEW-2 G-04). The button opens the
+ * group's buttons in a pop-up under it.
+ */
+function CollapsedGroupView({ g, ctx, tool, onRun }: { g: RibbonGroup; ctx: Context | null; tool: string | null; onRun?: () => void }) {
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!at) return;
+    const off = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setAt(null);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      setAt(null);
+    };
+    window.addEventListener("pointerdown", off, true);
+    window.addEventListener("keydown", esc, true);
+    return () => {
+      window.removeEventListener("pointerdown", off, true);
+      window.removeEventListener("keydown", esc, true);
+    };
+  }, [at]);
+  const first = g.items[0];
+  const enabled = g.items.some((b) => !!getCommand(b.command) && isEnabled(b.command));
+  return (
+    <div ref={ref} className="rb-group collapsed" role="group" aria-label={g.label} data-group={g.id}>
+      <div className="rb-group-body">
+        <div className="rb-col large">
+          <button
+            type="button"
+            className={`rb-btn large rb-collapsed-btn${at ? " on" : ""}`}
+            aria-haspopup="true"
+            aria-expanded={!!at}
+            disabled={!enabled}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setAt(at ? null : { x: Math.max(4, Math.min(r.left, window.innerWidth - 8)), y: r.bottom + 2 });
+            }}
+            {...tipProps({ title: g.label, description: g.items.map((b) => buttonLabel(b)).join(", ") })}
+          >
+            <span className="rb-ic">
+              <ColorIcon icon={first ? (first.icon ?? getCommand(first.command)?.icon) : undefined} command={first?.command ?? g.id} size={32} />
+            </span>
+            <span className="rb-label">
+              {g.label} <ChevronDown size={10} className="rb-fold-chev" />
+            </span>
+          </button>
+        </div>
+      </div>
+      {/* The button already carries the group's name. */}
+      <div className="rb-group-label" aria-hidden="true" />
+      {at && (
+        <div className="rb-group-popup" style={{ left: at.x, top: at.y }} role="dialog" aria-label={g.label}>
+          <GroupView
+            g={g}
+            ctx={ctx}
+            tool={tool}
+            onRun={() => {
+              setAt(null);
+              onRun?.();
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Width a folded group takes (its drop-down button), before it has been measured. */
+const FOLDED_W = 76;
+
+/**
+ * How many of the rightmost groups to fold so the tab fits `avail` pixels,
+ * from the groups' natural widths (Office folds from the right).
+ */
+export function groupsToFold(widths: readonly number[], avail: number, folded: number = FOLDED_W): number {
+  let k = 0;
+  const total = (n: number) => widths.slice(0, widths.length - n).reduce((a, b) => a + b, 0) + n * folded;
+  while (k < widths.length && total(k) > avail) k++;
+  return k;
+}
+
 const TAB_KEY = "tspice.ribbonTab";
 
 export function Ribbon(): JSX.Element {
@@ -208,6 +294,12 @@ export function Ribbon(): JSX.Element {
   const [tabId, setTabId] = useState<RibbonTabId>(() => (sessionStorage.getItem(TAB_KEY) as RibbonTabId) || "home");
   const [dropped, setDropped] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // Natural widths of each group (per editor context and tab), and how many to fold.
+  const groupWidths = useRef(new Map<string, number>());
+  const foldedWidth = useRef(FOLDED_W);
+  const [fold, setFold] = useState(0);
+  const [bodyWidth, setBodyWidth] = useState(0);
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
   const tool = activeTool();
   const collapsed = s.ribbonCollapsed;
@@ -234,6 +326,38 @@ export function Ribbon(): JSX.Element {
   useEffect(() => {
     if (tab.id === "waveform") setFresh(false);
   }, [tab.id]);
+
+  const showBodyNow = !collapsed || dropped;
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setBodyWidth(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [showBodyNow]);
+
+  // Fold the rightmost groups into drop-downs when the tab doesn't fit (G-04).
+  useLayoutEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    const key = (id: string) => `${ctx}|${tab.id}|${id}`;
+    for (const n of el.querySelectorAll<HTMLElement>(":scope > .rb-group")) {
+      const cs = getComputedStyle(n);
+      const w = n.getBoundingClientRect().width + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight);
+      if (n.classList.contains("collapsed")) foldedWidth.current = w;
+      else if (n.dataset.group) groupWidths.current.set(key(n.dataset.group), w);
+    }
+    const widths = tab.groups.map((g) => groupWidths.current.get(key(g.id)));
+    if (widths.some((w) => w === undefined)) {
+      // Measure every group unfolded first (this re-render happens before paint).
+      if (fold !== 0) setFold(0);
+      return;
+    }
+    const cs = getComputedStyle(el);
+    const avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const k = groupsToFold(widths as number[], avail, foldedWidth.current);
+    if (k !== fold) setFold(k);
+  }, [ctx, tab.id, tab.groups, fold, bodyWidth, showBodyNow]);
 
   // A collapsed ribbon drops down until you click elsewhere.
   useEffect(() => {
@@ -328,10 +452,16 @@ export function Ribbon(): JSX.Element {
         </button>
       </div>
       {showBody && (
-        <div className={`rb-body${collapsed ? " dropdown" : ""}`} role="tabpanel" aria-label={tab.label}>
-          {tab.groups.map((g) => (
-            <GroupView key={g.id} g={g} ctx={(tab.contextual as Context | undefined) ?? ctx} tool={tool} onRun={collapsed ? () => setDropped(false) : undefined} />
-          ))}
+        <div ref={bodyRef} className={`rb-body${collapsed ? " dropdown" : ""}`} role="tabpanel" aria-label={tab.label} data-width={bodyWidth}>
+          {tab.groups.map((g, i) => {
+            const gctx = (tab.contextual as Context | undefined) ?? ctx;
+            const onRun = collapsed ? () => setDropped(false) : undefined;
+            return i >= tab.groups.length - fold ? (
+              <CollapsedGroupView key={g.id} g={g} ctx={gctx} tool={tool} onRun={onRun} />
+            ) : (
+              <GroupView key={g.id} g={g} ctx={gctx} tool={tool} onRun={onRun} />
+            );
+          })}
         </div>
       )}
       {bs && <Backstage />}

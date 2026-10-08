@@ -7,6 +7,8 @@ import {
   ArrowLeftRight,
   Anchor,
   Circle,
+  ClipboardCopy,
+  ClipboardPaste,
   Copy,
   FilePlus2,
   Grid3x3,
@@ -19,6 +21,7 @@ import {
   Rainbow,
   Redo2,
   RotateCw,
+  Scissors,
   Shapes,
   Square,
   StretchHorizontal,
@@ -35,6 +38,7 @@ import { saveSymbolDoc } from "../bridge/engine";
 import type { CommandDef } from "../commands/registry";
 import { openPath } from "../app/documents";
 import { SchematicController } from "../schematic/controller";
+import { symbolClipboard } from "../schematic/clipboard";
 import { toggleViewPref, viewPrefs } from "../schematic/prefs";
 import { settings, updateSettings } from "../settings/settings";
 import { confirmDialog } from "../ui/modal";
@@ -162,6 +166,9 @@ export function symbolCommands(getSymbol: () => SymbolController | null, getSche
     cmd("sym.mirror", "Mirror", "Edit", (c) => void c.editor.mirror(), { icon: ArrowLeftRight, enabled: floating }),
     cmd("sym.delete", "Delete", "Edit", (c) => c.editor.startDelete(), { icon: Trash, keywords: "remove cut" }),
     cmd("sym.duplicate", "Duplicate", "Edit", (c) => c.editor.startDuplicate(), { icon: Copy, keywords: "copy" }),
+    cmd("sym.cut", "Cut", "Edit", (c) => void c.cut(), { icon: Scissors, enabled: () => !!getSymbol()?.editor.hasSelection() }),
+    cmd("sym.copy", "Copy", "Edit", (c) => void c.copy(), { icon: ClipboardCopy, enabled: () => !!getSymbol()?.editor.hasSelection() }),
+    cmd("sym.paste", "Paste", "Edit", (c) => void c.paste(), { icon: ClipboardPaste, enabled: () => !!getSymbol() && symbolClipboard.get() !== null }),
     cmd("sym.selectAll", "Select All", "Edit", (c) => c.editor.selectAll(), { icon: ListChecks }),
     cmd("sym.escape", "Leave Mode", "Edit", (c) => c.editor.escape(), { hidden: true }),
 

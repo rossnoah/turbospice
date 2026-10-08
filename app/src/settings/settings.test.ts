@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import { searchPanes, type SettingsPane } from "./panes";
-import { installSettingsFile, parseSettingsFile, serializeSettings, type SettingsStorage } from "./persist";
+import { bridgeSettingsStorage, installSettingsFile, parseSettingsFile, serializeSettings, type SettingsStorage } from "./persist";
 import { formatModified, orderedRecent, recentLabels, shortDir } from "./recent";
 import {
   addRecentFile,
@@ -87,6 +87,85 @@ describe("settings file", () => {
     await new Promise((r) => setTimeout(r, 5));
     expect(parseSettingsFile(files.get("/cfg/settings.json")!).keymapPreset).toBe("ltspiceClassic");
     off();
+  });
+
+  // A fake file system with folders: writes fail when the parent folder is missing (as on disk).
+  const fakeFs = () => {
+    const dirs = new Set<string>(["/home"]);
+    const files = new Map<string, Uint8Array>();
+    const parent = (p: string) => p.slice(0, p.lastIndexOf("/"));
+    const enoent = (p: string) => new Error(`${p}: No such file or directory (os error 2)`);
+    const fs = {
+      dirs,
+      files,
+      fileExists: async (p: string) => files.has(p) || dirs.has(p),
+      readFile: async (p: string) => {
+        const f = files.get(p);
+        if (!f) throw enoent(p);
+        return f;
+      },
+      writeFile: async (p: string, data: Uint8Array) => {
+        if (!dirs.has(parent(p))) throw enoent(p);
+        files.set(p, data);
+      },
+      makeDir: async (p: string) => {
+        for (let d = p; d && !dirs.has(d); d = parent(d)) dirs.add(d);
+      },
+    };
+    return fs;
+  };
+
+  it("creates the config folder and the first settings file on a fresh install", async () => {
+    updateSettings({ theme: "dark", keymapPreset: "ltspice26" });
+    const fs = fakeFs();
+    const path = "/home/Library/Application Support/dev.turbospice.app/settings.json";
+    const warn = console.warn;
+    const warnings: unknown[] = [];
+    console.warn = (...a: unknown[]) => void warnings.push(a);
+    try {
+      const off = await installSettingsFile(bridgeSettingsStorage(fs, async () => path), 0);
+      expect(fs.dirs.has("/home/Library/Application Support/dev.turbospice.app")).toBe(true);
+      const first = parseSettingsFile(new TextDecoder().decode(fs.files.get(path)!));
+      expect(first.theme).toBe("dark");
+      expect(first.keymapPreset).toBe("ltspice26");
+      // Later changes are saved too, even if the folder disappears meanwhile.
+      fs.dirs.delete("/home/Library/Application Support/dev.turbospice.app");
+      updateSettings({ theme: "light" });
+      await new Promise((r) => setTimeout(r, 5));
+      expect(parseSettingsFile(new TextDecoder().decode(fs.files.get(path)!)).theme).toBe("light");
+      off();
+    } finally {
+      console.warn = warn;
+    }
+    expect(warnings).toEqual([]);
+  });
+
+  it("treats a read that reports a missing file as no file", async () => {
+    updateSettings({ theme: "dark" });
+    const files = new Map<string, string>();
+    const storage: SettingsStorage = {
+      path: async () => "/cfg/settings.json",
+      read: async (p) => {
+        throw new Error(`${p}: No such file or directory (os error 2)`);
+      },
+      write: async (p, t) => void files.set(p, t),
+    };
+    const off = await installSettingsFile(storage, 0);
+    expect(parseSettingsFile(files.get("/cfg/settings.json")!).theme).toBe("dark");
+    off();
+  });
+
+  it("does not overwrite a settings file it cannot parse at startup", async () => {
+    const { files, storage } = fake("{ not json");
+    const warn = console.warn;
+    console.warn = () => undefined;
+    try {
+      const off = await installSettingsFile(storage, 0);
+      expect(files.get("/cfg/settings.json")).toBe("{ not json");
+      off();
+    } finally {
+      console.warn = warn;
+    }
   });
 
   it("loads the file over the cached copy", async () => {

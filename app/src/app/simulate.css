@@ -64,9 +64,13 @@
 }
 
 /* LTspice netlister markers in the live netlist (see netlisterMarkers). */
-.nl-section {
+.nl-section-sign {
   opacity: 0.45;
   cursor: help;
+}
+.nl-section {
+  cursor: help;
+  text-decoration: underline dotted color-mix(in srgb, currentColor 40%, transparent);
 }
 .nl-backanno {
   margin-left: 1.2ch;

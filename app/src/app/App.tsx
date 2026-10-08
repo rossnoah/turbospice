@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { bridge, isTauri } from "../bridge";
-import { registerCommands, type Context } from "../commands/registry";
+import { executeCommand, registerCommands, type Context } from "../commands/registry";
 import { modalOpened } from "../ui/modal";
-import { simState } from "./simulate";
+import { setupSchematic, simState } from "./simulate";
 import { backstageOpen } from "./ribbon/Backstage";
 import { NetlistController, netlistCommands } from "../netlist";
 import { SchematicController, schematicCommands } from "../schematic";
@@ -61,7 +61,15 @@ export function initApp(): void {
   registerBuiltinPanels();
   registerCommands(appCommands());
   const schematic = target(SchematicController, "schematic");
-  registerCommands(schematicCommands(schematic));
+  registerCommands(
+    schematicCommands(
+      schematic,
+      // Setup commands (Configure Analysis, .step, Directive) act on the visible
+      // schematic, or the source schematic of the active plot or netlist.
+      () => schematic() ?? setupSchematic(),
+      (c) => workspace.activate(c.id),
+    ),
+  );
   registerCommands(renderCommands(() => imageHostOf(schematic())));
   registerCommands(waveCommands(target(WaveformController, "waveform")));
   registerCommands(netlistCommands(target(NetlistController, "netlist")));
@@ -77,7 +85,7 @@ export function initApp(): void {
     wasRunning = running;
   });
   // Dev builds: let Playwright scripts reach the workspace (scripts/screenshots.mjs).
-  if (import.meta.env.DEV) (window as unknown as { __tspice: unknown }).__tspice = { workspace };
+  if (import.meta.env.DEV) (window as unknown as { __tspice: unknown }).__tspice = { workspace, executeCommand };
   // First run: pick up detected symbol folders and (on dev machines) the oracle.
   bridge
     .defaultPaths()

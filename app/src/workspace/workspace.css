@@ -79,6 +79,7 @@
 .ts-help,
 .ts-cheat {
   position: fixed;
+  /* Help opens from dialogs too, so it stays above them. */
   z-index: 1800;
   display: flex;
   flex-direction: column;
@@ -95,6 +96,9 @@
   border-radius: 8px;
 }
 .ts-cheat {
+  /* Above the workspace and ribbon pop-ups (50), below the File backstage (60),
+     dialogs (100) and menus, which must cover it (REVIEW-2 G-07). */
+  z-index: 58;
   top: 110px;
   right: 30px;
   width: 360px;

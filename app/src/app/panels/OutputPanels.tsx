@@ -13,7 +13,7 @@ import { libArgs } from "../../settings/settings";
 import { notify } from "../../ui/toast";
 import { useEmitter } from "../../util/store";
 import { workspace } from "../../workspace/workspace";
-import { logLocations, measValueText, steppedMeasNames } from "../simHelpers";
+import { logForDisplay, logLocations, measValueText, steppedMeasNames } from "../simHelpers";
 import {
   compareChanged,
   compareWithLtspice,
@@ -32,6 +32,7 @@ import {
 } from "../simulate";
 import { parseMeasurements } from "./measLog";
 import "../simulate.css";
+import { platformText } from "../../commands/platformText";
 
 function activeSchematic(): SchematicController | null {
   const d = workspace.activeDoc();
@@ -84,7 +85,7 @@ export function LogTab(): JSX.Element {
   useEmitter(workspace.changed);
   useEmitter(logsChanged);
   const log = logFor(workspace.activeDoc());
-  if (!log) return <Note>Run a simulation (Alt+R) to see the SPICE output log here.</Note>;
+  if (!log) return <Note>{platformText("Run a simulation ([[sim.run]]) to see the SPICE output log here.", undefined, "schematic")}</Note>;
   return (
     <div className="op-wrap" data-testid="log-tab">
       <PanelBar>
@@ -96,7 +97,7 @@ export function LogTab(): JSX.Element {
         </button>
       </PanelBar>
       <pre className="op-pre">
-        <LogText text={log} />
+        <LogText text={logForDisplay(log)} />
       </pre>
     </div>
   );
@@ -140,21 +141,31 @@ export function NetlistTab(): JSX.Element {
   );
 }
 
-/** A netlist line with LTspice's `§` markers explained: `X§X1` dims the `§`, `;§pnba` becomes a "pins: …" chip. */
+/** A netlist line with LTspice's `§` markers explained: `X§X1` shows as `X1`, `;§pnba` becomes a "pins: …" chip. */
 function NetlistLine({ text }: { text: string }): JSX.Element {
   if (!text) return <>{" "}</>;
   if (!text.includes("§")) return <>{text}</>;
   const { section, annotation } = netlisterMarkers(text);
   const end = annotation ? annotation.from : text.length;
   const body = text.slice(0, end);
+  // `X§X1` reads as the schematic name `X1`; the file keeps the § for LTspice.
   const head =
-    section && section.at < end ? (
+    section && section.at < end && !section.elide ? (
+      // `R§Load`: keep the prefix (`Load` alone is an inductor in SPICE); just explain the §.
       <>
         {body.slice(0, section.at)}
-        <span className="nl-section" title={`${section.element} is the schematic part ${section.inst}; results call it ${section.inst.toLowerCase()}.`}>
+        <span className="nl-section-sign" title={`The schematic part ${section.inst}, written to the file as ${section.element}: LTspice's netlister marks schematic instance names with §. Results call it ${section.inst}.`}>
           §
         </span>
         {body.slice(section.at + 1)}
+      </>
+    ) : section && section.at < end ? (
+      <>
+        {body.slice(0, section.at - 1)}
+        <span className="nl-section" title={`The schematic part ${section.inst}, written to the file as ${section.element}: LTspice's netlister marks schematic instance names with §. Results call it ${section.inst}.`}>
+          {section.inst}
+        </span>
+        {body.slice(section.at + 1 + section.inst.length)}
       </>
     ) : (
       body

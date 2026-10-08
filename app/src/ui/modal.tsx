@@ -152,6 +152,8 @@ export function confirmDialog<K extends string>(
     <Dialog
       title={title}
       onClose={() => close(cancelKey)}
+      // Three long choices don't fit the default width (REVIEW-2 G-05); the footer also wraps.
+      width={buttons.length >= 3 ? 560 : undefined}
       footer={buttons.map((b) => (
         <button
           key={b.key}

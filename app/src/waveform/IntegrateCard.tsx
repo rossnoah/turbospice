@@ -42,10 +42,11 @@ function fmt(v: number | null | undefined, unit: string): string {
   return formatEngLabel(v, unit, 5);
 }
 
-export function IntegrateCard({ doc }: { doc: WaveformController }) {
+/** `docked`: shown in the plot's rail (default: the dock preference; a narrow plot floats it, G-06). */
+export function IntegrateCard({ doc, docked: dockedProp }: { doc: WaveformController; docked?: boolean }) {
   const card = doc.integration;
   const prefs = useStore(wavePrefs);
-  const docked = prefs.readoutDock === "right";
+  const docked = dockedProp ?? prefs.readoutDock === "right";
   const float = useFloating(doc, "integratePos", !docked && !!card);
   if (!card) return null;
   const pos = float.pos;

@@ -8,6 +8,7 @@ import type { DocController } from "../workspace/types";
 import { contextMenuOpen } from "../ui/contextMenu";
 import { anyModalOpen } from "../ui/modal";
 import { workspace } from "../workspace/workspace";
+import { cheatSheetOpen } from "./help/cheatSheetState";
 import { paletteOpen } from "./palette";
 
 let last = { id: "", t: 0 };
@@ -34,6 +35,17 @@ export function isEditable(t: EventTarget | null): boolean {
     return !["checkbox", "radio", "button", "submit", "range", "color"].includes(type);
   }
   return false;
+}
+
+/**
+ * Keys a focused text field keeps for itself, as native apps do: typing,
+ * and the standard editing chords (select all, clipboard, undo/redo) in
+ * every keymap profile (G-02). F-keys and other chords still reach commands.
+ */
+export function fieldOwnsKey(key: string): boolean {
+  if (/(^|\+)F\d+$/.test(key)) return false;
+  if (!hasModifier(key)) return true;
+  return /^Ctrl\+(A|C|V|X|Z|Y|Shift\+Z)$/.test(key);
 }
 
 export function activeContext() {
@@ -70,8 +82,15 @@ export function installKeyboard(): () => void {
     if ((anyModalOpen() && lookupKey("global", key) !== "help.contents") || contextMenuOpen()) return;
     if (paletteOpen.get() && key !== "Ctrl+K") return;
     const editable = isEditable(e.target);
-    const fkey = /(^|\+)F\d+$/.test(key);
-    if (editable && !hasModifier(key) && !fkey) return;
+    // Esc closes the keyboard cheat sheet first; the next Esc reaches the editor (G-07).
+    // A focused text field gets its Esc first (the bubble-phase fallback below closes the sheet if the field didn't use it).
+    if (key === "Escape" && cheatSheetOpen.get() && !editable && !document.querySelector(".bs-root")) {
+      e.preventDefault();
+      e.stopPropagation();
+      cheatSheetOpen.set(false);
+      return;
+    }
+    if (editable && fieldOwnsKey(key)) return;
     // Keys go to the pane under the mouse (W draws a wire on the schematic
     // you point at, even if the plot was clicked last).
     const r = routeKey(key);
@@ -94,10 +113,18 @@ export function installKeyboard(): () => void {
     e.preventDefault();
     runDeduped(id);
   };
+  // Esc in a text field that didn't use it (no preventDefault) still closes the cheat sheet.
+  const onKeyBubble = (e: KeyboardEvent) => {
+    if (e.key !== "Escape" || e.defaultPrevented || !cheatSheetOpen.get() || !isEditable(e.target)) return;
+    if (anyModalOpen() || contextMenuOpen() || document.querySelector(".bs-root")) return;
+    cheatSheetOpen.set(false);
+  };
   window.addEventListener("keydown", onKey, true);
+  window.addEventListener("keydown", onKeyBubble);
   for (const t of ["copy", "cut", "paste"] as const) document.addEventListener(t, onClip);
   return () => {
     window.removeEventListener("keydown", onKey, true);
+    window.removeEventListener("keydown", onKeyBubble);
     for (const t of ["copy", "cut", "paste"] as const) document.removeEventListener(t, onClip);
   };
 }

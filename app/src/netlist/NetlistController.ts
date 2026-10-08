@@ -1,7 +1,7 @@
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, undo } from "@codemirror/commands";
 import { bracketMatching, foldGutter, indentOnInput } from "@codemirror/language";
 import { forceLinting } from "@codemirror/lint";
-import { highlightSelectionMatches, openSearchPanel, search, searchKeymap } from "@codemirror/search";
+import { findNext, findPrevious, getSearchQuery, highlightSelectionMatches, openSearchPanel, search, searchKeymap } from "@codemirror/search";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import {
   crosshairCursor,
@@ -269,6 +269,16 @@ export class NetlistController extends DocController {
 
   find(): void {
     openSearchPanel(this.view);
+  }
+
+  /** Find Next / Previous with the search panel's query (opens the panel when there is none). */
+  findNext(dir: 1 | -1): void {
+    if (!getSearchQuery(this.view.state).search) {
+      openSearchPanel(this.view);
+      return;
+    }
+    if (dir === 1) findNext(this.view);
+    else findPrevious(this.view);
   }
 
   gotoLine(n: number): void {

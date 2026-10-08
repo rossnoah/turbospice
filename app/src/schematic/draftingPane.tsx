@@ -11,6 +11,7 @@ import { PrefGroup, PrefRow, PrefSelect, PrefSwitch } from "../settings/prefs";
 import { repeatToolsOn, settings, updateSettings, type RepeatTools } from "../settings/settings";
 import { useStore } from "../util/store";
 import { setViewPrefs, viewPrefs, type CursorStyle, type DragEmpty, type RightClickPart, type SchematicViewPrefs } from "./prefs";
+import { platformText } from "../commands/platformText";
 
 type BoolKey = { [K in keyof SchematicViewPrefs]: SchematicViewPrefs[K] extends boolean ? K : never }[keyof SchematicViewPrefs];
 
@@ -27,7 +28,7 @@ const CHECKS: { key: BoolKey; label: string; hint: string }[] = [
 
 const check = (p: SchematicViewPrefs, i: number) => {
   const c = CHECKS[i];
-  return <PrefSwitch key={c.key} label={c.label} tip={c.hint} checked={p[c.key]} onChange={(v) => setViewPrefs({ [c.key]: v })} />;
+  return <PrefSwitch key={c.key} label={c.label} tip={platformText(c.hint)} checked={p[c.key]} onChange={(v) => setViewPrefs({ [c.key]: v })} />;
 };
 
 /** Schematic editing options (LTspice's Drafting Options), shown in Settings › Drafting. */

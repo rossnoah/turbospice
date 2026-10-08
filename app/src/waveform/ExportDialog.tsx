@@ -10,8 +10,8 @@ import { Dialog, openModal } from "../ui/modal";
 import type { WaveformController } from "./controller";
 import { fileVariables, runLabel } from "./data";
 import { exportData, plottedTraces } from "./export";
-import { copyPlotImage, defaultImageHeight, renderPlotImage, type ImageTheme, type PlotImageOptions } from "./exportImage";
-import { PLOT_THEMES } from "./prefs";
+import { copyPlotImage, imageSizePresets, renderPlotImage, type ImageTheme, type PlotImageOptions } from "./exportImage";
+import { PLOT_THEMES, wavePrefs } from "./prefs";
 
 export function openExportDataDialog(doc: WaveformController): Promise<void> {
   if (doc.isOp()) return Promise.resolve();
@@ -151,8 +151,21 @@ export function exportSizeNote(format: ImageFormat, w: number, h: number, dpi: n
 function ExportImageBody({ doc, close, initial }: { doc: WaveformController; close: () => void; initial: ImageFormat }) {
   const [format, setFormat] = useState<ImageFormat>(initial);
   const [palette, setPalette] = useState<ImageTheme>("screen");
-  const [width, setWidth] = useState("1200");
-  const [height, setHeight] = useState(String(defaultImageHeight(doc.state.panes.length)));
+  const presets = imageSizePresets(doc.state.panes.length);
+  // A plot already in publication style starts at one journal column (G-11).
+  const start = presets[wavePrefs.get().plotTheme === "publication" ? 0 : 2];
+  const [width, setWidth] = useState(String(start.width));
+  const [height, setHeight] = useState(String(start.height));
+  const [sizeTouched, setSizeTouched] = useState(false);
+  const applyPreset = (p: { width: number; height: number }) => {
+    setWidth(String(p.width));
+    setHeight(String(p.height));
+  };
+  // Publication style starts at one journal column unless a size was already chosen (G-11).
+  const choosePalette = (p: ImageTheme) => {
+    setPalette(p);
+    if (!sizeTouched) applyPreset(presets[p === "publication" || (p === "screen" && wavePrefs.get().plotTheme === "publication") ? 0 : 2]);
+  };
   const [dpi, setDpi] = useState("300");
   // A figure carries no interactive cursors unless asked for.
   const [cursors, setCursors] = useState(false);
@@ -213,17 +226,58 @@ function ExportImageBody({ doc, close, initial }: { doc: WaveformController; clo
           <option value="pdf">PDF (vector)</option>
         </select>
         <label htmlFor="wv-x-theme">Style</label>
-        <select id="wv-x-theme" className="ts-input" value={palette} onChange={(e) => setPalette(e.target.value as ImageTheme)} aria-label="Style">
+        <select id="wv-x-theme" className="ts-input" value={palette} onChange={(e) => choosePalette(e.target.value as ImageTheme)} aria-label="Style">
           {THEMES.map((t) => (
             <option key={t.id} value={t.id}>
               {t.label}
             </option>
           ))}
         </select>
+        <label htmlFor="wv-x-size">Size</label>
+        <select
+          id="wv-x-size"
+          className="ts-input"
+          data-testid="export-size-presets"
+          aria-label="Size"
+          value={presets.find((p) => w === p.width && h === p.height)?.id ?? "custom"}
+          onChange={(e) => {
+            const p = presets.find((q) => q.id === e.target.value);
+            if (!p) return;
+            setSizeTouched(true);
+            applyPreset(p);
+          }}
+        >
+          {presets.map((p) => (
+            <option key={p.id} value={p.id} title={p.title}>
+              {p.label}
+            </option>
+          ))}
+          <option value="custom" disabled>
+            Custom
+          </option>
+        </select>
         <label htmlFor="wv-x-w">Width (px at 96/in)</label>
-        <input id="wv-x-w" className="ts-input" value={width} onChange={(e) => setWidth(e.target.value)} aria-label="Width" />
+        <input
+          id="wv-x-w"
+          className="ts-input"
+          value={width}
+          onChange={(e) => {
+            setSizeTouched(true);
+            setWidth(e.target.value);
+          }}
+          aria-label="Width"
+        />
         <label htmlFor="wv-x-h">Height (px at 96/in)</label>
-        <input id="wv-x-h" className="ts-input" value={height} onChange={(e) => setHeight(e.target.value)} aria-label="Height" />
+        <input
+          id="wv-x-h"
+          className="ts-input"
+          value={height}
+          onChange={(e) => {
+            setSizeTouched(true);
+            setHeight(e.target.value);
+          }}
+          aria-label="Height"
+        />
         {format === "png" && (
           <>
             <label htmlFor="wv-x-dpi">Resolution (DPI)</label>

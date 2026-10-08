@@ -40,7 +40,7 @@ import { attrName, attrValue, buildScene, type Scene } from "./scene";
 import { describeHit, type Hit } from "./hit";
 import { netItems } from "./connectivity";
 import { deleteItems, selectionOf } from "./ops";
-import { clipboardFragment, copySelection, fragmentSize, setClipboard } from "./clipboard";
+import { clipboardFragment, copySelection, fragmentSize, setClipboard, type Fragment } from "./clipboard";
 import { contextMenuFor } from "./contextMenus";
 import { openContextMenu, type ContextItem } from "../ui/contextMenu";
 import { findMatches, type FindMatch } from "./findBar";
@@ -120,6 +120,12 @@ export interface FindState {
   query: string;
   matches: FindMatch[];
   index: number;
+}
+
+/** Options for the setup commands run on a schematic that may not be in front (REVIEW-2 G-10). */
+export interface SetupOpts {
+  /** Called just before a new directive starts floating on this schematic's canvas. */
+  beforePlace?: () => void;
 }
 
 export class SchematicController extends DocController implements EditorHost {
@@ -585,8 +591,18 @@ export class SchematicController extends DocController implements EditorHost {
     if (!ids.size) return false;
     const f = copySelection(this.schematic, { ids, wireEnds: new Map() });
     if (!fragmentSize(f)) return false;
-    setClipboard(f);
+    this.putClipboard(f);
     return true;
+  }
+
+  /** Where Copy puts a fragment (the symbol editor has its own clipboard). */
+  protected putClipboard(f: Fragment): void {
+    setClipboard(f);
+  }
+
+  /** What Paste inserts (see `clipboardFragment`). */
+  protected takeClipboard(osText?: string | null): Fragment | null {
+    return clipboardFragment(osText);
   }
 
   /** Copy, then delete the selection (one undo step). */
@@ -597,9 +613,9 @@ export class SchematicController extends DocController implements EditorHost {
 
   /** Float the clipboard on the cursor (or at `at`); a click drops it. */
   paste(at?: Point, osText?: string | null): boolean {
-    const f = clipboardFragment(osText);
+    const f = this.takeClipboard(osText);
     if (!f) {
-      notify("Nothing to paste: copy or duplicate something in a schematic first.", "info", 1800);
+      notify(`Nothing to paste: copy or duplicate something in a ${this.kind === "symbol" ? "symbol" : "schematic"} first.`, "info", 1800);
       return false;
     }
     this.focus();
@@ -1044,19 +1060,22 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   /** Edit a line of a directive in place, or place a new directive when there's no target. */
-  private replaceDirectiveLine(target: TextItem | undefined, line: string | undefined, next: string): void {
+  private replaceDirectiveLine(target: TextItem | undefined, line: string | undefined, next: string, opts: SetupOpts = {}): void {
     if (target && line !== undefined) {
       const lines = target.text.split("\n");
       const i = lines.indexOf(line);
       if (i >= 0) lines[i] = next.trim();
       this.commit({ ...this.schematic, texts: this.schematic.texts.map((t) => (t.id === target.id ? { ...t, text: lines.join("\n") } : t)) });
     } else {
+      // The new directive floats on this canvas: when run from a plot, bring the schematic to the front first.
+      opts.beforePlace?.();
       this.editor.startPlaceText(next.trim(), "directive");
+      this.focus();
     }
   }
 
   /** Configure Analysis: edits the schematic's analysis directive (or `textId`'s), or places a new one. */
-  async configureAnalysis(textId?: string): Promise<void> {
+  async configureAnalysis(textId?: string, opts: SetupOpts = {}): Promise<void> {
     const existing = textId ? this.schematic.texts.find((t) => t.id === textId) : this.analysisText();
     const line = existing?.text.split("\n").find((l) => ANALYSIS_RE.test(l));
     // Other tabs start from analyses that were commented out earlier.
@@ -1068,17 +1087,17 @@ export class SchematicController extends DocController implements EditorHost {
       // A different analysis type keeps the old line as a `;` comment.
       const text = replaceAnalysisLine(existing.text, line, next);
       this.commit({ ...this.schematic, texts: this.schematic.texts.map((t) => (t.id === existing.id ? { ...t, text } : t)) });
-    } else this.replaceDirectiveLine(existing, line, next);
+    } else this.replaceDirectiveLine(existing, line, next, opts);
   }
 
   /** The `.step` helper: edits `textId`'s `.step` line, or places a new one. */
-  async editStep(textId?: string): Promise<void> {
+  async editStep(textId?: string, opts: SetupOpts = {}): Promise<void> {
     const existing = textId ? this.schematic.texts.find((t) => t.id === textId) : undefined;
     const line = existing?.text.split("\n").find((l) => /^\s*\.step\b/i.test(l));
     const next = await stepDialog(line ?? null, this.dialogContext());
     this.focus();
     if (next === null || !next.trim()) return;
-    this.replaceDirectiveLine(existing, line, next);
+    this.replaceDirectiveLine(existing, line, next, opts);
   }
 
   /** Instance name helper for dialogs. */

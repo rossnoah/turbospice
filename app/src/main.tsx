@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App, initApp } from "./app/App";
+import "./commands/platformText";
 import { FloatApp } from "./app/WorkspaceView";
 import { floatParam } from "./workspace/float";
 import "./styles/theme.css";

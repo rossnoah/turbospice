@@ -16,6 +16,7 @@ export const tauriBridge: EngineBridge = {
     await invoke("write_file", data, { headers: { "x-path": encodeURIComponent(path) } });
   },
   fileExists: (path) => invoke<boolean>("file_exists", { path }),
+  makeDir: (path) => invoke<void>("make_dir", { path }),
   deleteSimOutputs: (path) => invoke<string[]>("delete_sim_outputs", { path }),
   defaultPaths: () => invoke<DefaultPaths>("default_paths"),
   async openDialog(opts) {

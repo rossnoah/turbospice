@@ -115,12 +115,13 @@ export function readoutText(readings: CursorReading[], grid: ReadoutGrid): strin
   return lines.join("\n");
 }
 
-export function CursorReadout({ doc }: { doc: WaveformController }) {
+/** `docked`: shown in the plot's rail (default: the dock preference; a narrow plot floats it, G-06). */
+export function CursorReadout({ doc, docked: dockedProp }: { doc: WaveformController; docked?: boolean }) {
   const prefs = useStore(wavePrefs);
   const a = doc.cursorReading(0);
   const b = doc.cursorReading(1);
   // The stored value "right" means docked in the column right of the plot.
-  const docked = prefs.readoutDock === "right";
+  const docked = dockedProp ?? prefs.readoutDock === "right";
   const float = useFloating(doc, "readoutPos", !docked && !!(a || b));
   if (!a && !b) return null;
   const readings = [a, b].filter((r): r is CursorReading => !!r);

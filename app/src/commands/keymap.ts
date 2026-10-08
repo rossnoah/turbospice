@@ -375,7 +375,8 @@ export function formatKey(key: string, mac: boolean | Platform = isMac): string 
     const mods = MAC_ORDER.filter((m) => parts.includes(m)).map((m) => MAC_SYMBOLS[m]);
     return mods.join("") + (MAC_NAMES[name] ?? name);
   }
-  return [...parts, PC_NAMES[name] ?? name].join("+");
+  // Off macOS the physical Control key is Ctrl.
+  return [...new Set(parts.map((m) => (m === "Control" ? "Ctrl" : m))), PC_NAMES[name] ?? name].join("+");
 }
 
 /**

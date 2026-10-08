@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { WaveDataset } from "../model/wave";
 import { describeAnalysis, labelledTraces, SeriesCache } from "./data";
 import { exportSizeNote } from "./ExportDialog";
-import { setPngDpi } from "./exportImage";
+import { imageSizePresets, setPngDpi } from "./exportImage";
 import { cardSpots, traceCoverage } from "./floating";
 import { buildPaneModel } from "./plotmodel";
 import { LTSPICE_TRACES, PUBLICATION_TRACES, plotColors, stepPalette } from "./prefs";
-import { axisPrefix, curveLabel, drawPane, lineDash, paneGeom, stepColor, tickLabels, traceDash, traceLabelColor } from "./render";
+import { axisPrefix, axisTitleFor, curveLabel, drawPane, lineDash, paneGeom, stepColor, tickLabels, traceDash, traceLabelColor } from "./render";
 import * as S from "./state";
 import { RecordingContext, parseCss, parseFont, pdfText, toPdf, toSvg } from "./vector";
 import { linearTicks, logTicks } from "./axes";
@@ -93,6 +93,29 @@ describe("plot themes", () => {
     const d = [0, 1, 2, 3].map((i) => lineDash(i, false, false, P).join(","));
     expect(new Set(d).size).toBe(4);
     expect(d[0]).toBe("");
+  });
+  it("publication ticks factor the SI prefix into the axis title (G-11)", () => {
+    const P = plotColors("publication").style;
+    const t = linearTicks(0, 5e-3, 5);
+    expect(tickLabels(t, "s", false, P)).toEqual(["0", "1", "2", "3", "4", "5"]);
+    expect(axisTitleFor("Time", "s", t, false, P)).toBe("Time (ms)");
+    const v = linearTicks(0, 0.6, 3);
+    expect(axisTitleFor("Voltage", "V", v, false, P)).toBe("Voltage (mV)");
+    expect(tickLabels(v, "V", false, P).at(-1)).toBe("600");
+    // Volts stay volts; dB and log axes keep their own labels.
+    expect(axisTitleFor("Voltage", "V", linearTicks(0, 5, 5), false, P)).toBe("Voltage (V)");
+    expect(axisTitleFor("Magnitude", "dB", linearTicks(-20, 0, 2), false, P)).toBe("Magnitude (dB)");
+    // Other styles keep engineering ticks under a plain unit.
+    const S2 = plotColors("ltspice").style;
+    expect(axisTitleFor("Time", "s", t, false, S2)).toBe("Time (s)");
+    expect(tickLabels(t, "s", false, S2)[1]).toBe("1ms");
+  });
+  it("export size presets include journal one- and two-column widths (G-11)", () => {
+    const [col, two, screen] = imageSizePresets(1);
+    expect(col.width / 96).toBeCloseTo(3.5, 2);
+    expect(two.width / 96).toBeCloseTo(7, 2);
+    expect(screen.width).toBe(1200);
+    expect(imageSizePresets(2)[0].height).toBeGreaterThan(col.height);
   });
   it("publication geometry leaves room for a centred x title", () => {
     expect(paneGeom(800, 400, 1, false, true, plotColors("publication").style).b).toBeLessThan(paneGeom(800, 400, 1, false, true, plotColors("ltspice").style).b);

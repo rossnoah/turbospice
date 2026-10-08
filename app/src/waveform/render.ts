@@ -266,6 +266,10 @@ export function axisPrefix(t: Ticks, unit: string, log: boolean): { scale: numbe
   return siPrefixFor(Math.max(maxAbs, t.step));
 }
 
+/** An axis title with the unit its tick labels use ("Time (ms)" when the style puts the unit in the title). */
+export function axisTitleFor(label: string, unit: string, t: Ticks | null, log: boolean, style?: PlotStyle): string {
+  return axisTitle(label, style?.unitInTitle && t ? axisPrefix(t, unit, log).prefix + unit : unit);
+}
 export function tickLabels(t: Ticks, unit: string, log: boolean, style?: PlotStyle): string[] {
   if (style?.unitInTitle) {
     // Log axes keep SI prefixes on the numbers (10, 100, 1k, 10k); the title has the bare unit.
@@ -449,11 +453,10 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
       ctx.fillText(fitText(ctx, text, g.b - g.t - 4), 0, 0);
       ctx.restore();
     };
-    const unitOf = (t: Ticks | null, unit: string, log: boolean) => (S.unitInTitle && t ? axisPrefix(t, unit, log).prefix + unit : unit);
-    if (ax0) vtitle(axisTitle(ax0.label, unitOf(yt0, ax0.unit, ax0.log)), centred ? 9 : 8);
-    if (ax1) vtitle(axisTitle(ax1.label, unitOf(yt1, ax1.unit, ax1.log)), g.w - (centred ? 9 : 8));
+    if (ax0) vtitle(axisTitleFor(ax0.label, ax0.unit, yt0, ax0.log, S), centred ? 9 : 8);
+    if (ax1) vtitle(axisTitleFor(ax1.label, ax1.unit, yt1, ax1.log, S), g.w - (centred ? 9 : 8));
     if (o.xLabels && m.xLabel) {
-      const full = axisTitle(m.xLabel, unitOf(xt, m.xUnit, m.xLog));
+      const full = axisTitleFor(m.xLabel, m.xUnit, xt, m.xLog, S);
       if (centred) {
         ctx.textAlign = "center";
         ctx.textBaseline = "top";

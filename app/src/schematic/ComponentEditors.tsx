@@ -56,6 +56,7 @@ import { SimResultsCard } from "./SimResultsCard";
 import { SymbolPreview } from "./SymbolPreview";
 import { classifyValue, parseSpiceNumber, siText, valueHint, type TrapKind } from "./units";
 import "./componentEditors.css";
+import { platformText } from "../commands/platformText";
 
 export { componentKind, type ComponentKind };
 
@@ -203,7 +204,7 @@ function Shell({ title, inst, def, ed, ctx, onClose, onSubmit, onAll, children, 
       className="ce-dialog"
       footer={
         <>
-          <button className="ts-btn" onClick={onAll} title="Every attribute, with visibility (Ctrl+right-click)">
+          <button className="ts-btn" onClick={onAll} title={platformText("Every attribute, with visibility (Ctrl+right-click)")}>
             <Settings2 size={14} /> All attributes…
           </button>
           <span style={{ flex: 1 }} />

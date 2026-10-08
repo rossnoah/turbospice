@@ -49,7 +49,7 @@ import { workspace } from "../workspace/workspace";
 import { closeAll, closeDoc, newNetlist, newSchematic, openExample, openPath, openWithDialog, saveDoc } from "./documents";
 import { panelLayout, resetLayout, showBottomTab, toggleDock } from "./layout/panelLayout";
 import { openAbout, openSettings } from "./settingsDialogs";
-import { canRun, canStop, runActive, showLog, stopSimulation, viewNetlist } from "./simulate";
+import { canRun, canStop, runActive, setupSchematic, showLog, stopSimulation, viewNetlist } from "./simulate";
 import { simCommands } from "./simCommands";
 import { SchematicController } from "../schematic";
 import { paletteOpen } from "./palette";
@@ -166,6 +166,21 @@ export function appCommands(): CommandDef[] {
         else notify("Find works in schematics and netlists", "info");
       },
     },
+    ...([1, -1] as const).map((dir) => ({
+      id: dir === 1 ? "edit.findNext" : "edit.findPrevious",
+      title: dir === 1 ? "Find Next" : "Find Previous",
+      category: "Edit",
+      context: "global" as const,
+      keywords: "search again match",
+      run: () => {
+        const d = workspace.activeDoc();
+        if (d instanceof NetlistController) d.findNext(dir);
+        else if (d instanceof SchematicController && d.kind === "schematic") {
+          if (d.find.get()) d.findStep(dir);
+          else d.openFind();
+        } else notify("Find works in schematics and netlists", "info");
+      },
+    })),
     {
       id: "app.commandPalette",
       title: "Command Palette…",
@@ -304,8 +319,9 @@ export function appCommands(): CommandDef[] {
       context: "global",
       icon: FileText,
       keywords: "netlist spice export",
-      enabled: () => workspace.activeDoc()?.kind === "schematic" && workspace.activeDoc() instanceof SchematicController,
-      run: () => viewNetlist(),
+      // A plot or generated netlist shows its source schematic's netlist (G-10).
+      enabled: () => setupSchematic() !== null,
+      run: () => viewNetlist(setupSchematic()),
     },
     { id: "view.log", title: "SPICE Output Log", category: "View", context: "global", icon: ScrollText, enabled: hasDoc, run: () => showLog() },
     {

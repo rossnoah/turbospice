@@ -243,3 +243,15 @@ describe("ribbon icons and tooltips (P0-10)", () => {
     host.remove();
   });
 });
+
+describe("ribbon groups fold from the right in a narrow window (G-04)", () => {
+  it("folds as few groups as needed", async () => {
+    const { groupsToFold } = await import("./Ribbon");
+    const w = [100, 200, 150, 120];
+    expect(groupsToFold(w, 1000, 70)).toBe(0);
+    expect(groupsToFold(w, 570, 70)).toBe(0);
+    expect(groupsToFold(w, 569, 70)).toBe(1);
+    expect(groupsToFold(w, 310, 70)).toBe(3);
+    expect(groupsToFold(w, 10, 70)).toBe(4);
+  });
+});

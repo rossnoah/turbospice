@@ -19,6 +19,7 @@ import type { Point, Schematic, Shape } from "../model/schematic";
 import type { PointerInput } from "../schematic/editor";
 import { hitTest } from "../schematic/hit";
 import { SchematicController } from "../schematic/controller";
+import { setSymbolClipboard, symbolClipboard, type Fragment } from "../schematic/clipboard";
 import { attrName, windowLabel } from "../schematic/scene";
 import { notify } from "../ui/toast";
 import type { DocKind } from "../workspace/types";
@@ -89,6 +90,17 @@ export class SymbolController extends SchematicController {
     this.changed.emit();
     // Open schematics may use this symbol: reload their symbol caches.
     for (const d of workspace.allDocs()) if (d instanceof SchematicController && !(d instanceof SymbolController)) d.symbols.invalidate();
+  }
+
+  // ------------------------------------------------------------ clipboard
+
+  /** Symbols copy to their own clipboard (pins and windows don't paste into schematics). */
+  protected override putClipboard(f: Fragment): void {
+    setSymbolClipboard(f);
+  }
+
+  protected override takeClipboard(): Fragment | null {
+    return symbolClipboard.get()?.fragment ?? null;
   }
 
   /** The sheet this symbol stands for (`<name>.asc` next to it), for Hierarchy > Open Schematic. */

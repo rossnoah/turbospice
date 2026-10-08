@@ -259,7 +259,7 @@ test("paste: copy two parts from sheet A and paste into sheet B with fresh names
   await clickAt(r1.x, r1.y);
   await clickAt(c1.x, c1.y, { modifiers: ["Shift"] });
   eq(await doc((d) => d.editor.selectedIds().size), 2, "two selected");
-  await press("ControlOrMeta+C"); // LTspice Duplicate: copies to the clipboard and floats a copy
+  await press("ControlOrMeta+C"); // Copy (TurboSpice profile; LTspice profiles: Duplicate, which copies too)
   await press("Escape");
   await open(join(work, "rc_filter.asc"));
   const before = await doc((d) => d.schematic.symbols.length);

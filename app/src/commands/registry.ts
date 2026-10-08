@@ -71,8 +71,16 @@ export function allCommands(): CommandDef[] {
 }
 
 /** The command's one-line description (its own, else the central table). */
+let describeFilter: (text: string) => string = (t) => t;
+
+/** Set how descriptions are shown (platformText installs platform key names). */
+export function setDescribeFilter(f: (text: string) => string): void {
+  describeFilter = f;
+}
+
 export function describe(id: string): string | undefined {
-  return commands.get(id)?.description ?? DESCRIPTIONS[id];
+  const d = commands.get(id)?.description ?? DESCRIPTIONS[id];
+  return d === undefined ? undefined : describeFilter(d);
 }
 
 export function isEnabled(id: string): boolean {
