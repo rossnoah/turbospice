@@ -1,55 +1,68 @@
 # Benchmark findings and engine issues
 
-From the full run in [REPORT.md](REPORT.md) (158 cases; TurboSpice built from `main` at 8c2d0d9,
+From the full run in [REPORT.md](REPORT.md) (191 cases; TurboSpice built from `main` at 39bed01,
 LTspice 26.1.1, ngspice 47). The methodology is in [METHODOLOGY.md](METHODOLOGY.md). Every issue
 has a self-contained repro netlist in `bench/repros/`. Each repro's header gives the observed
 numbers for every engine.
 
 ## Summary
 
+**What changed since the 158-case run.** 33 new circuits (A-devices, OTA gm-C filters, IGBT,
+VBIC, MESFET, LTRA/TXL/URC lines, Laplace sources, `Flux=`/`Q=`/Chan elements), so the digital,
+power, stiff and acnoise categories are no longer thin. LTspice is now timed by its own elapsed
+time, and speed against it is a bracket (as run on this Mac / estimated native x86; Rosetta
+factor 1.53 from `CALIBRATION.json`). LTspice runs that log "Gmin stepping failed" and then find
+the operating point by source stepping are no longer counted as failures (the old issue 9 was
+that misclassification and has been dropped).
+
 **Where TurboSpice wins**
 
-- **Accuracy.** It is at least as accurate as LTspice on 97 % of the 151 cases scored against
-  both: 12 wins, 135 ties and 4 losses. The sign test (p = 0.038) passes the pre-registered "better"
-  bar, but only just. Against ngspice it is clearly better: 50 / 87 / 8, p < 0.001. Most ties with
-  LTspice are exact: TurboSpice reproduces LTspice's default stepping point for point on the
-  linear, BJT and level-1 circuits.
-- **Robustness.** All 158 default runs succeed. LTspice fails 2 (the LDO operating point, issue 9)
-  and ngspice fails 2 (issue 10 and the PFC boost).
-- **Speed.** TurboSpice is faster than LTspice in 99 % of cases. The geometric-mean wall-time ratio
-  is 0.07 (0.02 on the engines' own reported times, which for small circuits is mostly LTspice's
-  fixed cost). It is faster than ngspice in 90 % of cases (ratio 0.55 wall, 0.88 engine time). The
-  scaling cases show the sparse solver: the 100×100 RC mesh (10k nodes) takes 2.2 s, against 106 s
-  in LTspice and 136 s in ngspice. A 500-run `.step` takes 0.13 s, against 4.7 s in LTspice.
-- **Physics checks.** Against LTspice: 8 wins, 31 ties, 3 losses. Against ngspice: 14 / 24 / 4.
+- **Accuracy.** At least as accurate as LTspice on 95 % of the 185 cases scored against both:
+  17 wins, 158 ties, 10 losses. That meets the "at least as good" bar but not the "better" bar
+  (the old run's p = 0.038 does not survive the new cases). Against ngspice it is clearly better:
+  50 / 95 / 11, p < 0.001. Most ties with LTspice are exact: TurboSpice reproduces LTspice's
+  default stepping point for point on the linear, BJT and level-1 circuits.
+- **Speed.** Faster than LTspice in 99 % of cases. Geometric-mean time ratio 0.08 as run, 0.12 as
+  a native-x86 estimate; on the 74 heavy cases (slower engine at least 0.1 s) 0.09 / 0.13. Both
+  ends of the bracket are far below 1. Faster than ngspice in 92 % of cases (0.47 wall, 0.81 on
+  engine-reported time). The 100x100 RC mesh (10k nodes) takes 1.7 s, against 72 s in LTspice and
+  113 s in ngspice. A 500-run `.step` takes 0.09 s, against 5.1 s in LTspice.
+- **Physics checks.** Against LTspice: 9 wins, 34 ties, 2 losses. Against ngspice: 14 / 24 / 4.
   KCL at the converter switch nodes typically holds to about 1e-14, where LTspice gets about 1e-10.
 
 **Where TurboSpice loses**
 
-- **Absolute "good enough" verdict: not yet met.** 79 % of cases are within tolerance (the bar is
+- **Robustness against LTspice.** One default-run failure, against none for LTspice: the
+  closed-loop buck with an A-device OTA error amplifier and a SCHMITT PWM comparator has no
+  operating point in TurboSpice (issue 9). ngspice fails 2 (issue 10 and the PFC boost).
+- **Absolute "good enough" verdict: not met.** 77 % of cases are within tolerance (the bar is
   80 %) and 92 % within 10x tolerance (the bar is 95 %). Three analytic cases are more than 10x
-  out: the LC tanks over 100 and 1000 periods, and the Q = 20 RLC. In every one of these
-  TurboSpice's numbers equal LTspice's, so this is LTspice-compatible default step control rather
-  than a TurboSpice-only defect (issue 8). LTspice fails the same bar (119 of 151).
-- **Hard switching.** The 4 losses to LTspice are an ideal-switch buck (issue 1), the snubbed
-  inductive kick, the PFC boost and a step-capped fallback reference. Most of the 8 losses to
-  ngspice are converter averages: on buck_mos1/pmos1/vdmos TurboSpice and LTspice share a 0.3 %
-  default-stepping bias that ngspice (which caps the step at the print step) doesn't have, and the
-  VDMOS buck differs from LTspice too (issue 5).
-- **Ring oscillators are slow.** Against ngspice they take 2–4x as long, and the 51-stage ring
-  takes 1.39x as long as in LTspice. The cause is too many time steps and a 31 % step-rejection
-  rate (issue 3). The PFC boost is 4.3x slower than ngspice.
-- **Tight tolerances.** TurboSpice aborts or stalls on 15 of its reference-level runs, mostly CMOS
-  circuits and switching converters (issues 2, 4, 6 and 7). LTspice has the same problem on 22 and
-  ngspice on 38, so this is common, but issue 6 (a stall, not an abort) is TurboSpice-only.
+  out: the LC tanks over 100 and 1000 periods, and the Q = 20 RLC. In each TurboSpice equals
+  LTspice, so this is LTspice-compatible default step control (issue 8). LTspice also fails the
+  bar (144 of 186). Most of the out-of-tolerance digital cases are oscillators whose phase drifts
+  over many periods in every engine.
+- **Hard switching.** Most of the 10 losses to LTspice are switching circuits: the ideal-switch
+  buck (issue 1), the snubbed inductive kick, the PFC boost, the VDMOS boost, the saturating
+  inductor buck and the hard-comparator relaxation oscillator, plus three A-device cases (SCHMITT
+  relaxation oscillator, full adder, ripple counter) whose references are LTspice alone and
+  partly unconverged. Most of the 11 losses to ngspice are converter averages: TurboSpice and
+  LTspice share a 0.3 % default-stepping bias that ngspice (which caps the step at the print
+  step) doesn't have, and the VDMOS buck differs from LTspice too (issue 5).
+- **Ring oscillators are slow.** Against ngspice level-1 rings take about 3x as long, and the
+  51-stage ring takes 1.14x (as run) to 1.75x (native estimate) as long as LTspice. The cause is
+  too many time steps and a high step-rejection rate (issue 3). On the digital category as a
+  whole TurboSpice and ngspice are level (ratio 1.00).
+- **Tight tolerances.** TurboSpice aborts or times out on 21 of its 429 reference-level runs
+  (tight, tight2 and capped), mostly CMOS circuits and switching converters (issues 2, 4, 6 and 7). LTspice and ngspice have the same
+  problem, ngspice the most, so this is common, but issue 6 (a stall, not an abort) is
+  TurboSpice-only.
 
-**About the method itself.** On the 61 cases with an exact answer, every engine's converged
+**About the method itself.** On the 65 cases with an exact answer, every engine's converged
 reference run is within tol/10 of the truth in 97 % of cases. The exceptions are the long LC
-tanks, and the Richardson check already flags those as unconverged. Three cases are *contested*:
-the other engines' references disagree, so they are not scored (sr_latch, buck_ideal_long,
-flyback_k0999). Level-3 and level-1 MOSFET circuits show a model-level disagreement: ngspice's
-ring periods differ from LTspice and TurboSpice by 3–7 %, while LTspice and TurboSpice agree
-to 0.1 %. That is a model-definition difference, not a numerical one (see the note at the end).
+tanks, and the Richardson check already flags those as unconverged. Level-3 and level-1 MOSFET
+circuits show a model-level disagreement: ngspice's ring periods differ from LTspice and
+TurboSpice by 3–7 %, while LTspice and TurboSpice agree to 0.1 %. That is a model-definition
+difference, not a numerical one (see the note at the end).
 
 ## Top 10 issues
 
@@ -63,7 +76,7 @@ to 0.1 %. That is a model-definition difference, not a numerical one (see the no
 | 6 | TurboSpice | robustness | Time-step collapse **without abort**: >38 M points in 64 s | `06_kick_snubber_step_collapse.cir` |
 | 7 | TurboSpice | robustness | Synchronous buck aborts at `reltol=1e-6` (I(Vs2)) where LTspice completes | `07_sync_buck_tight_timestep.cir` |
 | 8 | TurboSpice = LTspice | accuracy | Default integrator drifts energy in a lossless LC: 17 % over 1000 periods (ngspice: 1e-12) | `08_lc_tank_energy_drift.cir` |
-| 9 | LTspice | robustness | LDO operating point fails (Newton and gmin stepping); TurboSpice and ngspice solve it | `09_ltspice_ldo_op_failure.cir` |
+| 9 | TurboSpice | robustness | No operating point for a closed-loop buck with an A-device OTA (Vhigh/Vlow clamp) and SCHMITT PWM; LTspice finds it by direct Newton | `11_tspice_adev_loop_op.cir` |
 | 10 | ngspice | robustness | Mains bridge with 1 µΩ diode Rs aborts at 10.3 ms; TurboSpice and LTspice agree | `10_ngspice_bridge_timestep.cir` |
 
 ### 1. Ideal switch turns off early under inductive load (TurboSpice)
@@ -137,13 +150,19 @@ not a bug. But it is the main reason TurboSpice fails the absolute "good enough"
 analytic cases are more than 10x out of tolerance. Options to consider are an opt-in pure-trap
 (`method=trap` without damping) or a tighter LTE default for high-Q circuits.
 
-### 9. LTspice can't find the LDO operating point
+### 9. No operating point for an A-device control loop (TurboSpice)
 
-A PMOS pass device with a behavioral (tanh) error amplifier. LTspice 26.1.1 reports "Direct Newton
-iteration failed … Gmin stepping failed" at default and at every reference setting. TurboSpice and
-ngspice both converge to V(out) = 3.000 V and agree on the load-step response (final value within
-2e-4). TurboSpice is *more* robust than the engine it emulates here. This is worth keeping as a
-regression test.
+The closed-loop buck (`power/buck_adev_loop`) uses a linear A-device OTA as the error amplifier,
+with an output compliance clamp (`Vhigh=1.2 Vlow=-0.2`), driving a SCHMITT comparator that
+switches an ideal `SW`. LTspice 26.1.1 finds the operating point by direct Newton (V(out) =
+11.88 V, V(comp) = 1.2 V: the loop starts saturated, with the switch on) and runs the transient.
+TurboSpice reports "failed to converge (direct Newton, gmin stepping, source stepping and
+pseudo-transient all failed)". It converges when the OTA clamp is widened (`Vhigh=100
+Vlow=-100`) or the switch is replaced by a resistor; widening the Schmitt hysteresis or using a
+B-source comparator does not help. So the likely cause is the OTA's clamp characteristic (its
+derivative at the clamp edge, or how it limits) interacting with the switch's discontinuity.
+This is the only default-run failure of TurboSpice in the suite. (The previous issue 9, an LTspice
+LDO "failure", was LTspice recovering by source stepping; the runner now counts that as a pass.)
 
 ### 10. ngspice aborts on a mains bridge with a 1 µΩ diode Rs
 

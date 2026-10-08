@@ -167,7 +167,7 @@ run (there is no time discretization; the tolerances only affect the nonlinear D
 
 For each case, in this order of preference:
 
-1. **Analytic truth** (59 cases). Exact solutions are evaluated by the runner at any x:
+1. **Analytic truth** (65 cases). Exact solutions are evaluated by the runner at any x:
    linear circuits driven by piecewise-linear sources are written as
    `y(t) = offset + Σ_j Δslope_j · G(t − t_j)`, where `G = L⁻¹{H(s)/s²}` is expanded into
    poles and residues by the generator (Durand–Kerner with Newton polishing, checked by
