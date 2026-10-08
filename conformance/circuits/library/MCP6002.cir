@@ -16,10 +16,12 @@ Vsa ina 0 PULSE(0.5 4.5 5u 10n 10n 40u 80u)
 XA ina outa vdd 0 outa MCP6002
 RLa outa half 10k
 CLa outa 0 60p
-* B: gain 1001 around mid-supply -> offset
-XB half nb vdd 0 outb MCP6002
+* B: gain 1001 on split +-2.5 V supplies (same 5 V span) -> offset
+Vbp vbp 0 2.5
+Vbn vbn 0 -2.5
+XB 0 nb vbp vbn outb MCP6002
 Rfb outb nb 1Meg
-Rgb nb half 1k
+Rgb nb 0 1k
 * C/D: open loop, RL = 10k to VDD/2 -> output swing
 Vhi hi 0 3
 XC hi half vdd 0 outc MCP6002
@@ -42,7 +44,7 @@ Vsc outg 0 0
 .meas tran t1 when V(outa)=1 rise=1
 .meas tran t2 when V(outa)=4 rise=1
 .meas tran sr param 3/(t2-t1)
-.meas tran vos find (V(outb)-2.5)/1001 at=4u
+.meas tran vos find V(outb)/1001 at=4u
 .meas tran voh find V(outc) at=4u
 .meas tran vol find V(outd) at=4u
 .meas tran vcmhi find V(oute) at=4u
