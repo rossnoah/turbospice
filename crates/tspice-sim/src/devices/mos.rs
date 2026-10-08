@@ -385,6 +385,8 @@ struct Mos {
     gdpr: f64,
     gspr: f64,
     temp: Option<f64>,
+    /// Model `t_rel_gobal`: offset from the circuit temperature.
+    dtemp: f64,
     off: bool,
     ic: [Option<f64>; 3],
     m: MModel,
@@ -469,7 +471,7 @@ fn qmeyer(vgs: f64, vgd: f64, von: f64, vdsat: f64, phi: f64, cox: f64) -> (f64,
 
 impl Mos {
     fn update_temp(&mut self, global: f64) {
-        let t = self.temp.unwrap_or(global) + junction::CTOK;
+        let t = self.temp.unwrap_or(global + self.dtemp) + junction::CTOK;
         let m = &self.m;
         let tnom = m.tnom;
         let vt = KOQ * t;
@@ -498,7 +500,14 @@ impl Mos {
         };
         self.phi = phi_t;
         self.vbi = vbi;
-        self.vto = vbi + m.pol * m.gamma * phi_t.sqrt();
+        // without body effect the surface potential does not enter Vto
+        // (it goes negative above ~280 degC; oracle: mos3_temp1 at up to
+        // 448 degC through t_rel_gobal agrees to 1e-6)
+        self.vto = if m.gamma == 0.0 {
+            vbi
+        } else {
+            vbi + m.pol * m.gamma * phi_t.sqrt()
+        };
         let isfac = if same {
             1.0
         } else {
@@ -733,7 +742,8 @@ impl MosGroup {
             ps,
             gdpr: if rd > 0.0 { mult / rd } else { 0.0 },
             gspr: if rs > 0.0 { mult / rs } else { 0.0 },
-            temp: param(e, &["temp"]),
+            temp: super::dev_temp(e, model),
+            dtemp: super::dev_dtemp(model),
             off: has_flag(e, "off"),
             ic,
             m: mm,

@@ -331,6 +331,8 @@ struct Bjt {
     name: String,
     area: f64,
     temp: Option<f64>,
+    /// Model `t_rel_gobal`: offset from the circuit temperature.
+    dtemp: f64,
     off: bool,
     m: BjtModel,
     t: TempParams,
@@ -347,7 +349,7 @@ fn r_temp(r: f64, tc: (f64, f64), dt: f64) -> f64 {
 
 impl Bjt {
     fn update_temp(&mut self, global: f64) {
-        let t = self.temp.unwrap_or(global) + junction::CTOK;
+        let t = self.temp.unwrap_or(global + self.dtemp) + junction::CTOK;
         let m = &self.m;
         let tnom = m.tnom;
         let dt = t - tnom;
@@ -717,7 +719,8 @@ impl BjtGroup {
         let mut d = Bjt {
             name: e.name.clone(),
             area,
-            temp: param(e, &["temp"]),
+            temp: super::dev_temp(e, model),
+            dtemp: super::dev_dtemp(model),
             off: has_flag(e, "off"),
             m,
             t: TempParams::default(),

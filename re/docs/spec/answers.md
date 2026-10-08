@@ -1261,3 +1261,14 @@ Oracle: LTspice 26.1.1, `.op` with `.options numdgt=16`. Circuits are the `cover
 | node named in the warning, from `C1 x 0; R2 x y; C2 y 0` (y), `C1 b z; R2 z y; R3 y x; C2 x 0` (x), `V1 b a 1; R1 b a; R2 a z` (a) | | the last node in the group of the last element touching it, taking capacitors first, then the other elements, then current sources, then voltage sources |
 
 `topologycheck=0` (`opt_topologycheck0`: `C1 b c 1n; R2 c d 1k; C2 d 0 1n`): no gfloat, LTspice solves V(c)=V(d)=0.5 from the 1e-21 S leakages alone.
+
+## `t_abs` and `t_rel_gobal` (options workstream, 2026-10-08)
+
+Oracle: the coverage goldens `bjt_temp5`, `diode_temp3`, `jfet_temp1`, `mos1_temp1`, `mos3_temp1`, `mos6_temp1` (`.step temp list -40 27 125`, one model card per value).
+
+| Parameter | Observed |
+|---|---|
+| `t_abs` (model) | The device runs at this temperature (degC) whatever `.temp` is; an instance `temp=` wins over it. |
+| `t_rel_gobal` (model, LTspice's spelling) | Not a plain offset: the device runs at temp + t_rel_gobal + 273.15 degC. A diode with t_rel_gobal=-10 at temp=-40 has a reverse current of 1.05e-6 A at -10 V (Is=1e-14), which is Is at 496 K; every device and every step agrees with this to 1e-6. |
+| `t_rel_local` | No effect at the top level. |
+| MOS levels 1/3/6 above ~280 degC | The temperature-scaled surface potential (SPICE `fact2*phio + pbfact`) goes negative; with GAMMA=0 Vto is just Vbi and LTspice's currents are reproduced to 1e-6 (no clamping of phi). |

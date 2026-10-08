@@ -10,7 +10,6 @@ bjt_dc7 tier=known-diff reason="unsupported: bvcbo/nbvcbo collector-base breakdo
 bjt_dc8 tier=known-diff reason="unsupported: p_renode (parasitic substrate PNP options) ignored; substrate current Is(Q) is 19 mA in LTspice, 0 here"
 bjt_dc9 tier=known-diff reason="unsupported: p_bf/p_eg/p_ikf/p_is/p_isc/p_nc/p_nf/p_tikf1 parasitic substrate PNP not modelled"
 bjt_dc10 tier=known-diff reason="unsupported: p_tikf2/p_vaf/p_xtb/p_xti parasitic substrate PNP not modelled"
-bjt_temp5 tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
 # BSIM3 / BSIM4
 bsim3_ac3 tier=known-diff reason="unsupported: nqsmod/acnqsmod (and elm which only acts with nqsmod) non-quasi-static AC model; dtoxcv=1n differs 6% at 10 GHz"
 bsim3_dc10 tier=known-diff reason="small-diff: instance nrd with rsh=10 (Mipnrd*) drain current 0.9% low in saturation"
@@ -40,7 +39,6 @@ types_switch tier=known-diff reason="wrong-result: ISWITCH(ion=1m ioff=0) stays 
 diode_ac1 tier=known-diff reason="small-diff: reverse-biased diode diffusion capacitance tt*gd omitted (LTspice keeps it; fA-level currents at -3 V)"
 diode_ac2 tier=known-diff reason="unsupported: diode vp (soft-recovery) ignored in .ac (big change at GHz); also ffcs 5%"
 diode_dc5 tier=known-diff reason="unsupported: diode instance mfact/mfactor (aliases of m), instance n= and rpar= are ignored"
-diode_temp3 tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
 diode_tran_tt tier=known-diff reason="wrong-result: tt=1n reverse recovery: LTspice node goes below source during turn-off (-0.73 V vs -1.75 V at 201 ns)"
 diode_tran_vp tier=known-diff reason="unsupported: diode vp (soft-recovery) ignored in transient"
 diode2_dc1 tier=known-diff reason="unsupported: diode level=2 (tunnelling: jf/jr/ef/er/tox/l/w) treated as level 1; LTspice gives kA-scale reverse current at -10 V"
@@ -63,7 +61,6 @@ types_igbt tier=known-diff reason="wrong-result: IGBT reverse conduction (Vc=-15
 # JFET / MESFET
 jfet_dc1 tier=known-diff reason="unsupported: JFET impact-ionisation gate current alpha/vk not modelled (Ig nA vs pA); alpha=1e-2 also moves Id 6%"
 jfet_dc3 tier=known-diff reason="wrong-result: instance m does not scale the junction gmin leakage (LTspice scales everything by m)"
-jfet_temp1 tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
 mesfet_dc1 tier=known-diff reason="small-diff: rd=0: reported source current Is at Vds<0 differs (LTspice 0, ours 16 mA)"
 mesfet_dc3 tier=known-diff reason="wrong-result: instance m does not scale the junction gmin leakage"
 mesfet_tran_cgs tier=known-diff reason="wrong-result: MESFET cgs (with large value) transient differs 10x at the switching edge"
@@ -75,7 +72,6 @@ mos1_noise_af tier=known-diff reason="wrong-result: MOS1 without tox: flicker no
 mos1_noise_gdsnoi tier=known-diff reason="wrong-result: MOS1 without tox: flicker noise is 0 here (LTspice uses a nonzero default Cox)"
 mos1_noise_kf tier=known-diff reason="wrong-result: MOS1 without tox: flicker noise is 0 here (LTspice uses a nonzero default Cox)"
 mos1_noise_nlev tier=known-diff reason="wrong-result: MOS1 without tox: flicker noise is 0 here (LTspice uses a nonzero default Cox)"
-mos1_temp1 tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
 mos1_tran_tox tier=known-diff reason="wrong-result: tox=5n gate capacitance (Meyer) transient differs (5.3 V vs 0.5 V at edge)"
 mos2_dc1 tier=known-diff reason="wrong-result: MOS2 lambda=0.3 saturation current 6.5x off"
 mos2_dc2 tier=known-diff reason="wrong-result: MOS2 nsub=1e14 drain current 2x off"
@@ -88,11 +84,9 @@ mos2_tran_tox tier=known-diff reason="wrong-result: MOS2 transient (Meyer gate c
 mos3_dc9 tier=known-diff reason="wrong-result: instance m does not scale the bulk-junction gmin leakage"
 mos3_noise_gdsnoi tier=known-diff reason="wrong-result: MOS3 thermal noise sid with gdsnoi differs (different channel-noise formula)"
 mos3_noise_nlev tier=known-diff reason="wrong-result: nlev=1 flicker 2.16x off; nlev=3 thermal sid differs"
-mos3_temp1 tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
 mos3_tran_cgdo tier=known-diff reason="wrong-result: MOS3 transient (Meyer gate caps) differs even for the base card"
 mos3_tran_cgso tier=known-diff reason="wrong-result: MOS3 transient (Meyer gate caps) differs even for the base card"
 mos3_tran_tox tier=known-diff reason="wrong-result: MOS3 transient (Meyer gate caps) differs even for the base card"
-mos6_temp1 tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
 mos6_tran_tox tier=known-diff reason="wrong-result: MOS6 tox=10n/30n gate-cap transient differs"
 # Resistor
 res_noise_af tier=known-diff reason="unsupported: resistor flicker noise (kf/af, v(R.fid)) not modelled; noise vectors v(R.r)/v(R.fid) missing"

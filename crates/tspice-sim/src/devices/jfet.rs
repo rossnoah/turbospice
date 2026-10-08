@@ -83,6 +83,8 @@ struct Jfet {
     name: String,
     area: f64,
     temp: Option<f64>,
+    /// Model `t_rel_gobal`: offset from the circuit temperature.
+    dtemp: f64,
     off: bool,
     m: JModel,
     vt: f64,
@@ -100,7 +102,7 @@ struct Jfet {
 
 impl Jfet {
     fn update_temp(&mut self, global: f64) {
-        let t = self.temp.unwrap_or(global) + junction::CTOK;
+        let t = self.temp.unwrap_or(global + self.dtemp) + junction::CTOK;
         let m = &self.m;
         let dt = t - m.tnom;
         self.vt = junction::vt(t);
@@ -309,7 +311,8 @@ impl JfetGroup {
         let mut dev = Jfet {
             name: e.name.clone(),
             area: param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0),
-            temp: param(e, &["temp"]),
+            temp: super::dev_temp(e, model),
+            dtemp: super::dev_dtemp(model),
             off: has_flag(e, "off"),
             m: jm,
             vt: 0.0,

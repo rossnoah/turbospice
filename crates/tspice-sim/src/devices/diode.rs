@@ -154,6 +154,8 @@ struct Diode {
     ai: usize,
     area: f64,
     temp: Option<f64>,
+    /// Model `t_rel_gobal`: offset from the circuit temperature.
+    dtemp: f64,
     off: bool,
     mp: DiodeModelParams,
     // temperature-adjusted
@@ -188,7 +190,7 @@ const S_REG: usize = 5;
 
 impl Diode {
     fn update_temp(&mut self, global_temp: f64) {
-        let t = self.temp.unwrap_or(global_temp) + junction::CTOK;
+        let t = self.temp.unwrap_or(global_temp + self.dtemp) + junction::CTOK;
         let mp = &self.mp;
         let tnom = mp.tnom;
         let vt = junction::vt(t);
@@ -396,7 +398,8 @@ impl DiodeGroup {
             k: e.nodes[1] as usize,
             ai: e.nodes[0] as usize,
             area,
-            temp: param(e, &["temp"]),
+            temp: super::dev_temp(e, model),
+            dtemp: super::dev_dtemp(model),
             off: has_flag(e, "off"),
             mp,
             is: 0.0,
