@@ -30,16 +30,6 @@ import gen_primitives as gp  # noqa: E402
 Sym = gpm.Sym
 
 
-class AnsiSym(Sym):
-    def save(self, name):
-        """Windows-1252, as LTspice writes symbols whose text is all 8-bit
-        (the odev prefix is U+00D6)."""
-        lines = ["Version 4", f"SymbolType {self.kind}"] + self.g + self.t + self.w + self.a + self.p
-        path = gp.OUT / f"{name}.asy"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(("\r\n".join(lines) + "\r\n").encode("cp1252"))
-
-
 def label(s, x, y, txt, just="Left"):
     s.text(x, y, just, txt, 0)
 
@@ -328,7 +318,7 @@ def varistor():
 
 
 def odev(name, minus_y):
-    s = AnsiSym()
+    s = Sym()
     s.poly((-16, -28), (32, 0), (-16, 28), (-16, -28))
     s.line(0, -32, 0, -19).line(0, 32, 0, 19)
     s.line(32, 0, 48, 0)

@@ -86,8 +86,8 @@ of the same name; the drawings are ours. Top level: `FerriteBead`,
 `EuropeanResistor`, `Epoly`, `Gpoly`, `urc`, `urc2`, `PIGBT`, `neonbulb`,
 `xvaristor`, `DIAC`, `SCR`, `TRIAC`, `triode`, `tetrode`, `pentode`, `DIP8`,
 `DIP10`, `DIP14`, `DIP16`, `DIP20`. `GeneralPurpose/Motor/DCMotor/DC_motor`.
-`SpecialFunctions/odev`, `odev2` (the U+00D6 transconductance device, written
-in Windows-1252 as LTspice does; `tools/gen_adevices.py`).
+`SpecialFunctions/odev`, `odev2` (the U+00D6 transconductance device, UTF-8 like
+`fraprobe`; `tools/gen_adevices.py`).
 
 Pending: the A-device symbols (`Digital/` `and`, `or`, `xor`, `buf`, `buf1`,
 `inv`, `schmitt`, `schmtbuf`, `schmtinv`, `diffschmitt`, `diffschmtbuf`,

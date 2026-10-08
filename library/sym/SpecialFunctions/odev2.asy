@@ -13,7 +13,7 @@ TEXT -12 -16 Left 0 +
 TEXT 4 0 Left 0 gm
 WINDOW 0 16 -32 Left 2
 WINDOW 3 16 32 Left 2
-SYMATTR Prefix Ö
+SYMATTR Prefix Ã–
 SYMATTR Description Transconductance device. Parameters: Gm1 (linear transconductance), Gm2 (second-order term), Ibias (quiescent supply current)
 PIN 48 0 NONE 0
 PINATTR PinName OUT
