@@ -1,0 +1,18 @@
+* .noise vectors: by device type, then by model definition order, then netlist order
+* (Q2 uses QA, defined first; D2 uses DA, defined before DB)
+* tspice: tier=tolerance vars=exact
+V1 in 0 1 AC 1
+R1 in b 10k
+Q1 c b 0 QB
+Q2 c b 0 QA
+Q3 c b 0 QB
+D1 c d DB
+D2 d 0 DA
+Rc c 0 1k
+.model QA NPN(Bf=100)
+.model DA D
+.model QB NPN(Bf=50)
+.model DB D(Is=1e-13)
+.noise V(c) V1 dec 1 1k 10k
+.options numdgt=16 plotwinsize=0
+.end

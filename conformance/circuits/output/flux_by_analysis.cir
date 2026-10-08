@@ -1,0 +1,14 @@
+* L1:flux is written for .op/.dc/.tran (and the .op.raw of an .ac) but not in the .ac raw
+* tspice: tier=tolerance vars=exact
+V1 in 0 1 AC 1
+R1 in a 1k
+L1 a b 1m
+C1 b 0 1u
+X1 b c sub
+Rc c 0 1k
+.subckt sub p q
+L1 p q 1m
+.ends
+.ac dec 5 1k 100k
+.options numdgt=16 plotwinsize=0
+.end

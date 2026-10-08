@@ -1,6 +1,6 @@
 LTspice 26.1.1 for MacOS
-Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_2753_23994/caps_temp_ac.cir
-Start Time: Wed Oct  7 16:14:26 2026
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_72645_2418/caps_temp_ac.cir
+Start Time: Wed Oct  7 17:56:26 2026
 Options:numdgt=16 plotwinsize=0
 
 .step temp=-30°
@@ -16,9 +16,9 @@ Direct Newton iteration succeeded in finding operating point.
 
 .step temp=120°
 Direct Newton iteration succeeded in finding operating point.
-Total elapsed time: 0.089 seconds.
+Total elapsed time: 0.105 seconds.
 Total iterations: 9
 
 Files loaded:
-/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_2753_23994/caps_temp_ac.cir
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_72645_2418/caps_temp_ac.cir
 

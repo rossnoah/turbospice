@@ -260,6 +260,41 @@ pub fn edge_metrics(
 }
 
 /// Compare multi-point datasets (transient, AC, DC, noise) signal by signal.
+/// `vars=exact`: the vector names of one file must match LTspice's exactly
+/// (names, case and order), and the file must exist on both sides or neither.
+pub fn compare_var_names(
+    file: &str,
+    ours: Option<&Dataset>,
+    golden: Option<&Dataset>,
+) -> Option<Check> {
+    let names = |d: &Dataset| {
+        d.variables
+            .iter()
+            .map(|v| v.name.clone())
+            .collect::<Vec<_>>()
+    };
+    let detail = match (ours, golden) {
+        (None, None) => return None,
+        (Some(_), None) => format!("we write a {file}; LTspice does not"),
+        (None, Some(_)) => format!("LTspice writes a {file}; we do not"),
+        (Some(o), Some(g)) => {
+            let (a, b) = (names(o), names(g));
+            if a == b {
+                return Some(Check {
+                    kind: "struct".into(),
+                    name: format!("{file} vectors"),
+                    pass: true,
+                    error: 0.0,
+                    limit: 0.0,
+                    detail: format!("{} vectors", a.len()),
+                });
+            }
+            format!("ours [{}] vs LTspice [{}]", a.join(" "), b.join(" "))
+        }
+    };
+    Some(fail("struct", format!("{file} vectors"), detail))
+}
+
 pub fn compare_waves(ours: &Dataset, golden: &Dataset, meta: &CaseMeta) -> Vec<Check> {
     let l = &meta.limits;
     let mut out = Vec::new();

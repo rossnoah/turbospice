@@ -887,6 +887,14 @@ pub fn run(
         }
         if out.main.is_some() && needs_op_raw(&elab.circuits) {
             out.op = tspice_sim::simulate_op(&elab.circuits[0]).ok();
+            // Stepped: the first step's operating point, flagged `stepped`
+            // (oracle: `Flags: real stepped`, one point).
+            if elab.circuits.len() > 1
+                && let Some(op) = &mut out.op
+            {
+                let flags = op.meta_get("Flags").unwrap_or("").to_string();
+                op.meta_set("Flags", format!("{flags} stepped").trim().to_string());
+            }
         }
     }
     if let Some(w) = watchdog {
@@ -1236,14 +1244,17 @@ fn write_waves(base: &Path, c: &FlatCircuit, ds: &Dataset, summary: &mut RunSumm
     }
 }
 
-/// LTspice writes `<name>.op.raw` for the operating point that precedes an
-/// unstepped `.tran` (without `uic`) or `.ac`.
+/// LTspice writes `<name>.op.raw` for the operating point that precedes a
+/// `.tran` (without `uic`), `.ac`, `.noise`, `.tf` or `.fra`; when stepped, the
+/// first step's.
 fn needs_op_raw(circuits: &[FlatCircuit]) -> bool {
-    circuits.len() == 1
+    !circuits.is_empty()
         && matches!(
             circuits[0].analyses.first(),
             Some(Analysis::Tran { uic: false, .. })
                 | Some(Analysis::Ac { .. })
+                | Some(Analysis::Noise { .. })
+                | Some(Analysis::Tf { .. })
                 | Some(Analysis::Fra { uic: false, .. })
         )
 }

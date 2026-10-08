@@ -273,7 +273,7 @@ impl<'s> Builder<'s> {
             );
             return;
         }
-        let child_path = inst.flat(&el.name);
+        let child_path = inst.flat(crate::circuit::strip_section_sign(&el.name));
         let mut ports = HashMap::new();
         for ((pname, _), a) in sub.ports.iter().zip(&pos) {
             let local = match &a.kind {
@@ -499,6 +499,9 @@ impl<'s> Builder<'s> {
                 self.models_done.insert(flat.clone());
                 let m = self.build_model(inst, stmt, *sp, &flat, frame, 0)?;
                 self.c.models.insert(flat.clone(), m);
+                self.c
+                    .model_order
+                    .insert(flat.clone(), (sp.file.0, sp.start));
             }
             let kind = self
                 .c
@@ -874,11 +877,12 @@ impl<'s> Builder<'s> {
         el: &ElementStmt,
         kind: ElementKind,
     ) -> (Element, String) {
-        let name = inst.flat(&el.name);
+        let leaf = crate::circuit::strip_section_sign(&el.name);
+        let name = inst.flat(leaf);
         let display = if inst.path.is_empty() {
-            el.name.clone()
+            leaf.to_string()
         } else {
-            format!("{}:{}", inst.path, el.name)
+            format!("{}:{}", inst.path, leaf)
         };
         (
             Element {

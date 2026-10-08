@@ -189,6 +189,15 @@ pub(crate) fn element<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &Element
     }
 }
 
+/// `x2` / `X3`: a capacitor's parallel count.
+fn parallel_count(w: &str) -> Option<f64> {
+    let rest = w.strip_prefix(['x', 'X'])?;
+    if rest.is_empty() || !rest.starts_with(|c: char| c.is_ascii_digit() || c == '.') {
+        return None;
+    }
+    tspice_units::parse_number(rest).ok()
+}
+
 fn passive<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span: Span) {
     let (kind, vkey, bkey) = match el.letter {
         'r' => (ElementKind::Resistor, "r", ""),
@@ -226,6 +235,7 @@ fn passive<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span:
         rest = &rest[1..];
     }
     let mut have_value = false;
+    let mut xcount: Option<(f64, u32)> = None;
     if let Some(a) = rest.first() {
         match value(b, inst, a, &[]) {
             Some(Val::Num(x)) => {
@@ -240,11 +250,24 @@ fn passive<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span:
         for extra in &rest[1..] {
             match &extra.kind {
                 ArgKind::Word(w) if FLAGS.contains(&fold(w).as_str()) => e.flags.push(fold(w)),
+                // `C1 a b 1u x2`: parallel count, a synonym for m= on capacitors
+                // only (oracle: R and L reject it; the later of xN and m= wins).
+                ArgKind::Word(w) if el.letter == 'c' && parallel_count(w).is_some() => {
+                    xcount = parallel_count(w).map(|n| (n, extra.span.start));
+                }
                 _ => b.error(DiagCode::Syntax, "Unknown parameter", extra.span),
             }
         }
     }
+    if let Some((n, at)) = xcount
+        && !named.iter().any(|(k, v)| *k == "m" && v.span.start > at)
+    {
+        e.params.insert("m".into(), n);
+    }
     for (k, v) in named {
+        if k == "m" && xcount.is_some_and(|(_, at)| v.span.start < at) {
+            continue;
+        }
         if k == vkey || (k == "value" && !have_value) {
             match value(b, inst, v, &[]) {
                 Some(Val::Num(x)) => {

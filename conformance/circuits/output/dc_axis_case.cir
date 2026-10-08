@@ -1,0 +1,12 @@
+* The .dc axis vector takes the source's case from its element line (Vin), not from .dc vIN
+* tspice: tier=tolerance vars=exact
+Vin in 0 1
+R1 in a 1k
+X1 a o sub
+Ro o 0 1k
+.subckt sub p q
+R1 p q 1k
+.ends
+.dc vIN 0 1 0.5
+.options numdgt=16 plotwinsize=0
+.end

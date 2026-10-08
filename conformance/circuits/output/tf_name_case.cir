@@ -1,0 +1,10 @@
+* .tf: `Vin#input_impedance` takes the case of the element line; a .op.raw is written too
+* tspice: tier=tolerance vars=exact
+Vin in 0 1
+R1 in a 1k
+R2 a 0 1k
+L1 a b 1m
+Rb b 0 1k
+.tf V(a) vIN
+.options numdgt=16 plotwinsize=0
+.end

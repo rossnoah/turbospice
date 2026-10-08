@@ -72,8 +72,16 @@ pub struct FlatCircuit {
     /// simulator report LTspice's pin currents `Ix(x1:pin)` (positive into
     /// the subcircuit).
     pub subckt_pins: Vec<SubcktPin>,
+    /// Where each model of `models` is defined: (file id, byte offset).
+    /// LTspice lists `.noise` contributions model by model in definition
+    /// order (oracle).
+    pub model_order: BTreeMap<String, (u32, u32)>,
     /// `.net` request (network parameters computed during `.ac`).
     pub net: Option<NetSpec>,
+    /// Every `.net` request in netlist order (`net` is the last one). LTspice
+    /// computes each and writes their vectors one block after another
+    /// (oracle, Educational/S-param.asc).
+    pub nets: Vec<NetSpec>,
     /// `.wave` requests (write `.wav` files from `.tran` results).
     pub waves: Vec<WaveSpec>,
     /// `.savestate` / `.tran ... savestate` requests.
@@ -493,5 +501,24 @@ impl Default for Options {
             pivtol: 1e-13,
             other: BTreeMap::new(),
         }
+    }
+}
+
+/// The name of an element written with a section-sign prefix.
+///
+/// LTspice's schematic netlister writes `R§LOAD` for a resistor whose
+/// InstName (`LOAD`) does not start with the element letter, and `X§U1`
+/// for a subcircuit instance `U1`. The letter before `§` only selects the
+/// element type: the element *is* called `LOAD` / `U1`. Output vectors are
+/// `I(LOAD)` and `Ix(u1:pin)`, internal names are `u1:n1`, and references
+/// (`K1 LOAD ...`, `F1 0 a VIN 1`, `I(LOAD)` in expressions) must use the bare
+/// name; `I(R§LOAD)` is "No such instance." (oracle, LTspice 26.1.1).
+pub fn strip_section_sign(name: &str) -> &str {
+    let mut it = name.char_indices();
+    match (it.next(), it.next()) {
+        (Some((_, c)), Some((i, '§'))) if c.is_ascii_alphabetic() && name.len() > i + 2 => {
+            &name[i + '§'.len_utf8()..]
+        }
+        _ => name,
     }
 }

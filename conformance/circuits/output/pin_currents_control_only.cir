@@ -1,0 +1,28 @@
+* Pins that only feed E/G/S controlling inputs, B expressions or nothing get no Ix vector;
+* a pin wired to a nested instance does (Ix(x1:mc)) even if that only controls an E source
+* tspice: tier=tolerance vars=exact
+V1 in 0 SINE(0 1 1k)
+R1 in a 1k
+X1 a a a a a a a a o sub
+Ro o 0 1k
+.subckt sub ce ge un rr sc bx cc mc o
+E1 o1 0 ce 0 1
+G1 0 o2 ge 0 1m
+R1 rr 0 1k
+S1 o3 0 sc 0 SW
+B1 o4 0 V=V(bx)
+C1 cc 0 1n
+X2 mc 0 inner
+R2 o1 o 1k
+R3 o2 o 1k
+R4 o3 o 1k
+R5 o4 o 1k
+.model SW SW(Ron=1 Roff=1Meg Vt=0.5)
+.ends
+.subckt inner p q
+E1 x 0 p q 1
+R1 x 0 1k
+.ends
+.tran 0 1m
+.options numdgt=16 plotwinsize=0
+.end

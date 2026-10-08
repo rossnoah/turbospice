@@ -176,8 +176,9 @@ fn dataset(
     kind: AnalysisKind,
     vars: Vec<Variable>,
     runs: Vec<Run>,
-    meta: Vec<(String, String)>,
+    mut meta: Vec<(String, String)>,
 ) -> Dataset {
+    meta.extend(backannotation(ckt));
     Dataset {
         title: ckt.title.clone(),
         analysis: kind,
@@ -185,6 +186,30 @@ fn dataset(
         runs,
         meta,
     }
+}
+
+/// `.raw` header lines `Backannotation: <instance> <port> ...`, one per
+/// top-level subcircuit instance, which let a viewer map symbol pins to the
+/// `Ix(inst:port)` vectors. LTspice writes them for every analysis unless
+/// `.save` is used (oracle); its line order looks like hash order, so we use
+/// netlist order.
+fn backannotation(ckt: &FlatCircuit) -> Vec<(String, String)> {
+    if !ckt.saves.is_empty() {
+        return Vec::new();
+    }
+    let mut out: Vec<(String, String)> = Vec::new();
+    let mut cur: Option<&str> = None;
+    for p in ckt.subckt_pins.iter().filter(|p| !p.instance.contains(':')) {
+        if cur != Some(p.instance.as_str()) {
+            cur = Some(p.instance.as_str());
+            out.push(("Backannotation".into(), p.instance.clone()));
+        }
+        if let Some(last) = out.last_mut() {
+            last.1.push(' ');
+            last.1.push_str(&p.pin);
+        }
+    }
+    out
 }
 
 /// The OP report lines (LTspice prints "found by inspection" twice).
@@ -263,6 +288,15 @@ pub fn op_dataset(ckt: &FlatCircuit) -> Result<Dataset, SimError> {
 
 // ------------------------------------------------------------------ .dc
 
+/// An element's name as LTspice writes it in vector names (the case of its
+/// netlist line, not of the `.dc`/`.tf` reference; oracle).
+fn element_display(ckt: &FlatCircuit, name: &str) -> String {
+    ckt.display_names
+        .get(&name.to_ascii_lowercase())
+        .cloned()
+        .unwrap_or_else(|| name.to_string())
+}
+
 fn dc(
     ckt: &FlatCircuit,
     eng: &mut Engine,
@@ -285,7 +319,7 @@ fn dc(
     let axis_name = if sweeps[0].source.eq_ignore_ascii_case("temp") {
         ("temperature".to_string(), VarKind::Other)
     } else {
-        (crate::ctx::dev_display(&sweeps[0].source), VarKind::Voltage)
+        (element_display(ckt, &sweeps[0].source), VarKind::Voltage)
     };
     let mut vars = vec![Variable {
         name: axis_name.0,
@@ -910,16 +944,21 @@ fn ac(
     let m = solve_op(eng, true)?;
     // Sweep::points() implements LTspice's point generation (oracle OQ-D2)
     let freqs = sweep.points();
-    let plan = OutPlan::new(eng, &ckt.saves);
-    let net = match &ckt.net {
-        Some(spec) => Some(crate::netparams::NetPlan::new(ckt, eng, spec)?),
-        None => None,
+    let plan = OutPlan::new(eng, &ckt.saves).without_flux();
+    let specs: Vec<&tspice_netlist::circuit::NetSpec> = if ckt.nets.is_empty() {
+        ckt.net.iter().collect()
+    } else {
+        ckt.nets.iter().collect()
     };
+    let nets = specs
+        .into_iter()
+        .map(|spec| crate::netparams::NetPlan::new(ckt, eng, spec))
+        .collect::<Result<Vec<_>, _>>()?;
     let mut vars = vec![Variable {
         name: "frequency".into(),
         kind: VarKind::Frequency,
     }];
-    if let Some(n) = &net {
+    for n in &nets {
         vars.extend(n.vars());
     }
     vars.extend(plan.vars.iter().cloned());
@@ -959,8 +998,11 @@ fn ac(
         lu.solve(&mut rhs[1..]);
         rhs[0] = Complex64::new(0.0, 0.0);
         plan.values_ac(eng, &rhs, omega, &mut vals);
-        if let Some(n) = &net {
-            let mut np = n.compute(eng, &mut lu, &mut scratch, omega);
+        if !nets.is_empty() {
+            let mut np = Vec::new();
+            for n in &nets {
+                np.extend(n.compute(eng, &mut lu, &mut scratch, omega));
+            }
             np.extend_from_slice(&vals);
             vals = np;
         }
@@ -984,11 +1026,43 @@ fn ac(
             params: vec![],
             columns: Columns::Complex(cols),
         }],
-        op_meta(m),
+        with_spacing(op_meta(m), sweep),
     ))
 }
 
+/// The `.raw` `log`/`linear` flag of a frequency sweep: from the sweep type,
+/// since two points alone cannot tell (`dec 1 1k 10k` is `log`; oracle).
+fn with_spacing(mut meta: Vec<(String, String)>, sweep: &Sweep) -> Vec<(String, String)> {
+    match sweep {
+        Sweep::Dec { .. } | Sweep::Oct { .. } => meta.push(("Flags".into(), "log".into())),
+        Sweep::Lin { .. } => meta.push(("Flags".into(), "linear".into())),
+        Sweep::List(_) => {}
+    }
+    meta
+}
+
 // ------------------------------------------------------------------ .noise
+
+/// `.noise` vector order by element type (B, Q, M, C, W, D, L, J, Z, R, S,
+/// V); `None` for the others, which fall back to the name's letter.
+fn noise_type_rank(kind: tspice_netlist::circuit::ElementKind) -> Option<usize> {
+    use tspice_netlist::circuit::ElementKind as K;
+    Some(match kind {
+        K::Behavioral => 0,
+        K::Bjt => 1,
+        K::Mosfet => 2,
+        K::Capacitor => 3,
+        K::ISwitch => 4,
+        K::Diode => 5,
+        K::Inductor => 6,
+        K::Jfet => 7,
+        K::Mesfet => 8,
+        K::Resistor => 9,
+        K::VSwitch => 10,
+        K::VoltageSource => 11,
+        _ => return None,
+    })
+}
 
 /// Small-signal noise analysis (SPICE2/3 method: every device noise
 /// generator is referred to the output through the adjoint network,
@@ -1024,18 +1098,23 @@ fn noise(
     let mut lu = LuSolver::<Complex64>::with_order(eng.pattern.clone(), eng.lu.order().to_vec());
     lu.pivrel = eng.opts.pivrel;
     lu.pivtol = 0.0;
-    // device order = netlist order
-    let order: std::collections::HashMap<String, usize> = ckt
+    // device order: type, then model definition order, then netlist order
+    let order: std::collections::HashMap<String, (Option<usize>, (u32, u32), usize)> = ckt
         .elements
         .iter()
         .enumerate()
         .map(|(i, e)| {
+            let model_pos = e
+                .model
+                .as_ref()
+                .and_then(|m| ckt.model_order.get(m).copied())
+                .unwrap_or((u32::MAX, u32::MAX));
             (
                 ckt.display_names
                     .get(&e.name)
                     .cloned()
                     .unwrap_or_else(|| e.name.clone()),
-                i,
+                (noise_type_rank(e.kind), model_pos, i),
             )
         })
         .collect();
@@ -1118,9 +1197,14 @@ fn noise(
         opts.report((k + 1) as f64 / freqs.len() as f64, f);
     }
     // LTspice order (oracle, sim2/noise_mix and analysis/noise_order): by
-    // device type B, Q, M, C, W, D, L, J, R, S, V, then netlist order; a
-    // semiconductor's mechanisms precede its total.
+    // device type B, Q, M, C, W, D, L, J, R, S, V, then model definition
+    // order (Q5 2N3904, Q4 2N3904, Q6 2N3906, Q7 2N2219A in
+    // Educational/noise), then netlist order; a semiconductor's mechanisms
+    // precede its total.
     let rank = |dev: &str| -> usize {
+        if let Some((Some(r), _, _)) = order.get(dev) {
+            return *r;
+        }
         let leaf = dev.rsplit(':').next().unwrap_or(dev);
         match leaf.chars().next().map(|c| c.to_ascii_lowercase()) {
             Some('b') => 0,
@@ -1142,11 +1226,12 @@ fn noise(
     // stable sort keeps the mechanisms in emission order
     idx.sort_by_key(|&i| {
         let (d, part) = &keys[i];
-        (
-            rank(d),
-            order.get(d).copied().unwrap_or(usize::MAX),
-            part.is_empty(),
-        )
+        let (_, model_pos, i) =
+            order
+                .get(d)
+                .copied()
+                .unwrap_or((None, (u32::MAX, u32::MAX), usize::MAX));
+        (rank(d), model_pos, i, part.is_empty())
     });
     let mut vars = vec![
         Variable {
@@ -1206,7 +1291,7 @@ fn noise(
             params: vec![],
             columns: Columns::Real(cols),
         }],
-        op_meta(m),
+        with_spacing(op_meta(m), sweep),
     ))
 }
 
@@ -1289,14 +1374,14 @@ fn tf(
             kind: VarKind::Other,
         },
         Variable {
-            name: format!("{}#input_impedance", crate::ctx::dev_display(input)),
+            name: format!("{}#input_impedance", element_display(ckt, input)),
             kind: VarKind::Other,
         },
         Variable {
             name: match output {
                 OutputVar::Voltage(..) => format!("output_impedance_at_{out_name}"),
                 OutputVar::Current(dev) => {
-                    format!("{}#Output_impedance", crate::ctx::dev_display(dev))
+                    format!("{}#Output_impedance", element_display(ckt, dev))
                 }
             },
             kind: VarKind::Other,

@@ -1,0 +1,22 @@
+* Capacitor parallel count `xN` (schematic values like `560µ x2`): a synonym for m=N.
+* The later of xN and m= wins; x0 removes the capacitor. R and L reject xN.
+* tspice: tier=tolerance
+V1 in 0 PULSE(0 1 0 1n 1n 1 2)
+R1 in out1 1k
+C1 out1 0 1u x3
+R2 in out2 1k
+C2 out2 0 1u m=2 x3
+R3 in out3 1k
+C3 out3 0 1u x3 m=2
+R4 in out4 1k
+C4 out4 0 1u X2 Rser=.1
+R5 in out5 1k
+C5 out5 0 1u x0
+.tran 0 5m 0 1u
+.meas tran i1 FIND I(C1) AT 1m
+.meas tran i2 FIND I(C2) AT 1m
+.meas tran i3 FIND I(C3) AT 1m
+.meas tran i4 FIND I(C4) AT 1m
+.meas tran i5 FIND I(C5) AT 1m
+.options numdgt=16 plotwinsize=0
+.end

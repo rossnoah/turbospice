@@ -117,6 +117,26 @@ fn tspice_units_parse(s: &str) -> Option<f64> {
     s.trim().parse::<f64>().ok()
 }
 
+/// Whether LTspice reports a pin current for this subcircuit pin: some
+/// element line of the subcircuit body connects to it through a terminal
+/// that carries current, or a nested instance does. A pin that only feeds
+/// the controlling inputs of E/G sources or switches (the inputs of
+/// LTspice's `opamp` model), or nothing at all, gets no `Ix` vector (oracle).
+fn pin_conducts(ckt: &FlatCircuit, pin: &tspice_netlist::circuit::SubcktPin) -> bool {
+    pin.terminals.iter().any(|&(ei, ti)| {
+        let e = &ckt.elements[ei as usize];
+        let parent = e.name.rsplit_once(':').map_or("", |(p, _)| p);
+        if parent != pin.instance {
+            return true; // through a nested instance's pin
+        }
+        let control_only = matches!(
+            e.kind,
+            ElementKind::Vcvs | ElementKind::Vccs | ElementKind::VSwitch
+        ) && ti >= 2;
+        !control_only
+    })
+}
+
 impl Engine {
     pub fn new(ckt: &FlatCircuit) -> Result<Self, SimError> {
         let o = &ckt.options;
@@ -281,14 +301,8 @@ impl Engine {
         let mut pin_wires: Vec<(usize, usize)> = Vec::new();
         for pin in &ckt.subckt_pins {
             let name = format!("Ix({}:{})", pin.instance, pin.pin);
-            let wanted = if ckt.saves.is_empty() {
-                !pin.instance.contains(':')
-            } else {
-                ckt.saves
-                    .iter()
-                    .any(|p| crate::output::glob_match(p, &name))
-            };
-            if !wanted {
+            let wanted = crate::output::keep_pin_current(&ckt.saves, &pin.instance);
+            if !wanted || !pin_conducts(ckt, pin) {
                 continue;
             }
             let Some(&(e0, t0)) = pin.terminals.first() else {

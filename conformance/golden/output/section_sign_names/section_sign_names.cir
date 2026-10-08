@@ -1,0 +1,32 @@
+* Schematic netlist names with a section sign: `R§LOAD` is the resistor LOAD, `X§U1` the
+* instance u1. Vectors are I(LOAD), I(L1), L1:flux, Ib(Q1), Ix(u1:p); plain X3 stays Ix(x3:p).
+* tspice: tier=tolerance vars=exact
+V1 in 0 SINE(0 1 1k)
+R§LOAD in a 1k
+C§C1 a 0 1u
+L§L1 a b 1m
+R2 b 0 10
+X§U1 a out sub ;§pnba IN)OUT
+X§U2 a out2 sub
+X3 a out3 sub
+Q§Q1 c a 0 QN
+Rc in c 1k
+D§D1 c 0 DD
+B§B1 bb 0 V=V(a)
+Rbb bb 0 1k
+E§E1 ee 0 a 0 2
+Ree ee 0 1k
+.model QN NPN
+.model DD D
+.subckt sub p q
+R1 p n1 1k
+R2 n1 q 1k
+X§U9 n1 0 sub2
+L§L2 q 0 1m
+.ends
+.subckt sub2 a b
+R1 a b 1k
+.ends
+.tran 0 1m
+.options numdgt=16 plotwinsize=0
+.end

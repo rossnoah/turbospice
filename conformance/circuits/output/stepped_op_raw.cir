@@ -1,0 +1,15 @@
+* A stepped .tran writes a .op.raw with the first step's operating point (Flags: real stepped)
+* tspice: tier=tolerance vars=exact signals=V(a),V(o),I(R1),I(R2),Ix(x1:p)
+V1 in 0 1
+R1 in a {r}
+R2 a 0 1k
+C1 a 0 1n
+X1 a o sub
+Ro o 0 1k
+.subckt sub p q
+R1 p q 1k
+.ends
+.step param r list 1k 2k 3k
+.tran 0 1u
+.options numdgt=16 plotwinsize=0
+.end

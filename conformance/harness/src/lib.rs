@@ -232,6 +232,18 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
     if let (Some(g), Some(o)) = (&golden.op, &ours.op) {
         checks.extend(compare::compare_points("op", o, g, l));
     }
+    if case.meta.exact_vars {
+        checks.extend(compare::compare_var_names(
+            "raw",
+            ours.main.as_ref(),
+            golden.main.as_ref(),
+        ));
+        checks.extend(compare::compare_var_names(
+            "op.raw",
+            ours.op.as_ref(),
+            golden.op.as_ref(),
+        ));
+    }
     // .meas against LTspice's database, evaluated by tspice-wave on our data
     if let (Some(dbp), Some(o)) = (case.golden_db(), &ours.main)
         && let Ok((_, rows)) = meas::db::read_db(&dbp)

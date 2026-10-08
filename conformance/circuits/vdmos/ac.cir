@@ -1,4 +1,6 @@
 * VDMOS AC with all capacitances, gate resistance, N- and P-channel
+* The .op.raw (first step's OP) has LTspice gate leakage of ~1e-10 A that we don't model
+* tspice: abstol=1e-9
 * tspice: tier=tolerance signals=V(d1),V(d2),Id(M1),Ig(M1),Is(M1),Id(M2),Ig(M2),Is(M2),I(Vin)
 Vdd vdd 0 10
 Vin in 0 3 AC 1
