@@ -262,6 +262,40 @@ S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL g
   junction turns off/on within one step, which removes trap ringing there; LTspice shows a
   few ringing samples instead.
 
+## A-device and ideal-diode time steps (timestep agent, oracle runs, 2026-10-07)
+
+Our circuits, all with `.options numdgt=16 plotwinsize=0`; the ramps are `V1 in 0 PWL(0 0 1 10)`
+(`.tran 1`, hmax 976.5625 µs) into `A1 in 0 0 0 0 0 n1 0 SCHMITT Vt=1.8 Vh=1m`. Kept in
+`conformance/circuits/timestep/` and `behavioral/adev_flop_op.cir`.
+
+- **Thresholds of untimed A-devices are not located.** A SCHMITT/BUF without Trise driving
+  1k: the step goes 0.179759513 → 0.180736076 (one hmax) straight over the 1.801 V crossing,
+  the output jumps at the first point past it. The integration stays trapezoidal: a DFLOP
+  output with 10 pF on its 1 Ω Rout rings ±2 mA at every step from the first edge on
+  (`adev_clock_edge`, grid equal to the point).
+- **Timed devices (Trise/Tfall, no Td) bound the crossing.** `A2 0 n1 0 0 0 0 out 0 AND
+  Trise=…`: a trial step in which the gate's output decision flips is rejected while h is
+  longer than about 0.465·dur (accepted up to 0.458·dur, rejected from 0.472·dur over
+  Trise/Tfall = 10 ns..1 ms) and retried with h·(1 + 0.1·(dur − other)/(dur + other))/6,
+  dur the time of the transition being made and other the opposite one (exactly h/6 for
+  Trise = Tfall: 976.56 → 162.76 µs; 6.383 for 50 µ/200 µ; 5.546 for 200 µ/20 µ). The step
+  after the accepted crossing is dur/8 (25 µs for 200 µs, 2.5 µs for 20 µs), at most the
+  opposite transition time (20 µs for Trise=200 µ Tfall=20 µ). The ramp is linear but lags
+  the accepted point by dur/16, half of that first step (0.0625 V after 25 µs with Trise=200 µ
+  into 1 MΩ), and a breakpoint falls at 0.9·dur. After it LTspice's output rings (±0.5 %), i.e. the
+  ramp carries its own trapezoidal state; tspice does not reproduce that ringing nor the
+  output level into a load (0.5 V into 1 kΩ with Trise=200 µ, 0.1 V with Trise=1 m).
+- **Flip-flops at the operating point** (DFLOP, SRFLOP) are reset whatever S/PRE say, and /Q is
+  the logic complement of 0 V instead of Q: Vhigh=0 Vlow=-5 gives Q = /Q = −5; Vhigh=2 Vlow=−1
+  gives −1 / 2; Vhigh=−1 Vlow=−3 gives −3 / −3. Gates (BUF) are not affected. With Trise, /Q
+  then ramps from that level from t=0 on; a timed DFLOP reads D (here its own /Q) at the new
+  point (`adev_toggle_neg`: toggles at the 5.05 ns clock crossing with /Q at −2.478 V).
+- **Ideal diodes (Ron/Roff/Vfwd/Vrev)**: knees are not located and do not restart the
+  integration; a rectifier on `SINE(0 5 1k)` and a triangle through Vfwd and Vrev give the
+  identical grid (`ideal_kink`, `ideal_breakdown`). At DCM onset (`sim/buck`) LTspice cuts
+  the step to ~42 ns and then sub-ns steps while V(sw) rings once; tspice instead restarts
+  with backward Euler when a region change comes with a jump of more than 1 V.
+
 ## Source waveform step limits and the first step (accuracy agent, oracle runs)
 
 Black-box runs of single sources into a 1 Ω resistor (`numdgt=16 plotwinsize=0`), comparing the
