@@ -12,6 +12,29 @@ LTspice library is configured, LTspice's `cmp/` files take over the pickers and 
 | `models/` | Other model files, the datasheet figures the models are fitted from, provenance notes and test results. |
 | `tools/` | Generators and checks: `fit_models.py` (discrete models), `discrete_tests.py` (discrete datasheet tests), `gen_primitives.py` (primitive symbols), `gen_ics.py` + `ic_symbols.py` (op amp and comparator models, all IC symbols), `check_ics.py` (datasheet checks for the IC models), `gen_passives_misc.py` + `gen_adevices.py` (passive and misc models, symbols and databases), `check_library.py` (datasheet checks for the passive and misc parts; `--oracle` runs LTspice instead), `fit_solar.py`. |
 
+## Summary
+
+240 modelled parts, each with a test circuit in `conformance/circuits/library/`.
+
+| Category | Parts | Breakdown |
+|---|---:|---|
+| [Discretes](#discretes) | 173 | 55 Zener, 42 BJT (24 NPN, 18 PNP), 17 JFET (14 N, 3 P), 17 MOSFET (14 N, 3 P), 13 rectifier and signal diodes (2 fast), 8 Schottky, 7 Darlington (5 NPN, 2 PNP), 6 TVS, 4 LED, 3 varactor, 1 IGBT |
+| [ICs](#ics) | 25 | 6 op amps, 2 comparators, 5 digital, 5 power, 2 references, 2 analog switches, 1 optocoupler, 2 misc (555, crystal) |
+| [Passives and misc](#passives-and-misc) | 42 | 27 named parts and 15 generic models: capacitors, inductors and cores, transformers, beads, fuses and PPTCs, varistor, NTC, potentiometer, relay, crystals and resonator, speaker, piezo, Li-ion cell, solar panel, DC motor, neon bulb |
+| **Total** | **240** | |
+
+Picker databases add 14 capacitors, 6 inductors, 2 beads and the E96 resistor series
+(`cmp/`, see [Component databases](#component-databases-cmp)). There are 126 symbols in
+`sym/` and 100 in `sym-iec/`.
+
+**Test circuits (2026-10-08, release build).** All 231 circuits in
+`conformance/circuits/library/` run with `tspice run` (exit 0). One `.meas` fails inside a run:
+`FILM_1U_63V` `fsrf2`, because the engine ignores capacitor `Lser` in `.ac`. Against the LTspice
+goldens, 195 match and 36 differ by more than the harness tolerance: diode trr, BJT storage
+time, zener leakage near breakdown, VDMOS sub-nA currents, IRGB4062 gate charge and
+`FILM_1U_63V`. The engine causes are listed in `docs/parity/COVERAGE.md`. Every discrete
+part passes its datasheet checks (last `discrete_tests.py check` run, table below).
+
 ## Discretes
 
 All discrete models are fitted by `tools/fit_models.py` from figures in
