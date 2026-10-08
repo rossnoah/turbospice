@@ -32,7 +32,8 @@ import { interpAt, runLabel, type ComplexMode } from "./data";
 import { paneMenu, traceMenu } from "./menus";
 import type { PaneModel } from "./plotmodel";
 import { plotColors, wavePrefs } from "./prefs";
-import { drawPane, hitAnnotation, hitTrace, paneGeom, scalesFor, type CursorDraw, type Geom } from "./render";
+import { drawPane, hitAnnotation, hitTrace, paneGeom, scalesFor, stepKeyColor, traceDash, type CursorDraw, type Geom } from "./render";
+import { openSelectStepsDialog } from "./dialogs";
 import type { Annotation, PaneState, ViewState, YScale } from "./state";
 
 type Drag =
@@ -79,8 +80,9 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
 
   const geom = useCallback((): Geom => {
     const s = size.current;
-    return paneGeom(s.w, s.h, s.dpr, rightAxis, xLabels);
-  }, [rightAxis, xLabels]);
+    return paneGeom(s.w, s.h, s.dpr, rightAxis, xLabels, plotColors().style);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rightAxis, xLabels, prefs.plotTheme]);
 
   const cursorDraws = useCallback((): CursorDraw[] => {
     const out: CursorDraw[] = [];
@@ -547,7 +549,7 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
       const s = size.current;
-      const g = paneGeom(s.w, s.h, s.dpr, rightAxis, xLabels);
+      const g = paneGeom(s.w, s.h, s.dpr, rightAxis, xLabels, plotColors().style);
       const m = modelRef.current;
       const sc = scalesFor(g, m);
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
@@ -592,10 +594,12 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
 
   const rightTraces = new Set(model.lines.filter((l) => l.axis === 1 && !doc.ds.complex).map((l) => l.trace.id));
   const C = plotColors();
+  const stepped = model.runs.length > 1;
+  const spread = C.style.legend === "spread";
 
   return (
     <div className={`wv-pane${active ? " active" : ""}`} data-pane-id={pane.id} onPointerDown={() => doc.setActivePane(pane.id)}>
-      <div className="wv-legend" role="toolbar" aria-label="Traces">
+      <div className={`wv-legend ${spread ? "spread" : "swatch"}`} role="toolbar" aria-label="Traces" style={{ fontFamily: C.style.font, fontWeight: C.style.legendWeight }}>
         {pane.traces.map((t, k) => (
           <LegendItem
             key={t.id}
@@ -604,14 +608,17 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
             index={k}
             trace={t}
             color={C.trace(t.color, t.rgb)}
+            dash={stepped && pane.traces.length > 1 ? traceDash(k, true) : null}
+            stepped={stepped}
             active={t.id === activeTrace}
             missing={model.missing.includes(t)}
             right={rightTraces.has(t.id)}
           />
         ))}
-        <span className="wv-legend-spacer" />
+        {!spread && <span className="wv-legend-spacer" />}
         {doc.ds.complex && pane.traces.length > 0 && <ComplexModeSwitch mode={pane.complexMode} scale={pane.yScale} onChange={(v, s) => doc.setComplexMode(pane.id, v, s)} />}
       </div>
+      {doc.isStepped() && pane.traces.length > 0 && <StepKey doc={doc} paneId={pane.id} shown={model.runs} colors={C} />}
       <div className="wv-canvas-wrap">
         <canvas
           ref={canvasRef}
@@ -659,6 +666,8 @@ function LegendItem({
   index,
   trace,
   color,
+  dash,
+  stepped,
   active,
   missing,
   right,
@@ -668,6 +677,10 @@ function LegendItem({
   index: number;
   trace: { id: string; name: string };
   color: string;
+  /** Line style that identifies the trace in a stepped pane (null: solid swatch). */
+  dash: number[] | null;
+  /** Steps take the hues, so the swatch is neutral. */
+  stepped: boolean;
   active: boolean;
   missing: boolean;
   right: boolean;
@@ -791,7 +804,13 @@ function LegendItem({
           openWaveMenu(e.clientX, e.clientY, traceMenu(doc, trace.id), trace.name);
         }}
       >
-        <span className="wv-swatch" />
+        {stepped ? (
+          <svg className="wv-swatch-dash" width="22" height="6" aria-hidden>
+            <line x1="1" y1="3" x2="21" y2="3" strokeDasharray={dash?.length ? dash.join(" ") : undefined} />
+          </svg>
+        ) : (
+          <span className="wv-swatch" />
+        )}
         {trace.name}
         {(c0 || c1) && <span className="wv-legend-cur">{c0 && c1 ? "1·2" : c0 ? "1" : "2"}</span>}
         {right && (
@@ -804,6 +823,51 @@ function LegendItem({
         <X size={11} />
       </button>
     </span>
+  );
+}
+
+/**
+ * Colour key for `.step` runs (REVIEW-1 R1-04), outside the plot area:
+ * one chip per step in its hue. Click a chip to show or hide that step,
+ * Alt+click to show only it; "Select…" opens the full step selection.
+ */
+function StepKey({ doc, paneId, shown, colors }: { doc: WaveformController; paneId: string; shown: number[]; colors: ReturnType<typeof plotColors> }) {
+  const runs = doc.ds.runs;
+  const MAX = 24;
+  const list = runs.slice(0, MAX);
+  const toggle = (i: number, solo: boolean) => {
+    let next: number[];
+    if (solo) next = shown.length === 1 && shown[0] === i ? runs.map((_, k) => k) : [i];
+    else next = shown.includes(i) ? shown.filter((r) => r !== i) : [...shown, i].sort((a, b) => a - b);
+    if (next.length === 0) return;
+    doc.setSteps(next, { paneId: doc.state.panes.length > 1 && doc.state.panes.find((p) => p.id === paneId)?.steps ? paneId : undefined });
+  };
+  return (
+    <div className="wv-stepkey" role="group" aria-label="Step colours" data-testid="step-key" style={{ fontFamily: colors.style.font }}>
+      <span className="wv-stepkey-title">Steps</span>
+      {list.map((r, i) => {
+        const on = shown.includes(i);
+        const label = runLabel(r.params, i);
+        return (
+          <button
+            key={i}
+            className={`wv-stepkey-item${on ? "" : " off"}`}
+            style={{ "--c": stepKeyColor(colors, i) } as React.CSSProperties}
+            data-run={i}
+            title={`${label} (step ${i + 1} of ${runs.length})\nClick: show/hide · Alt+click: show only this step`}
+            onClick={(e) => toggle(i, e.altKey)}
+          >
+            <span className="wv-stepkey-line" />
+            {label}
+          </button>
+        );
+      })}
+      {runs.length > MAX && (
+        <button className="wv-stepkey-item more" onClick={() => void openSelectStepsDialog(doc)}>
+          +{runs.length - MAX} more…
+        </button>
+      )}
+    </div>
   );
 }
 

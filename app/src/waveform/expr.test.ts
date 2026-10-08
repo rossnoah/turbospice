@@ -268,7 +268,7 @@ describe("resolveTrace with expressions", () => {
   });
   it("controller adds expression traces and keeps them across re-runs", () => {
     const doc = WaveformController.fromDataset(dataset(), null);
-    expect(doc.addTraces(["V(a,b)", "V(n001)*I(R1)", "V(zz)"])).toEqual(["V(zz): Unknown variable 'V(zz)'"]);
+    expect(doc.addTraces(["V(a)", "V(a,b)", "V(n001)*I(R1)", "V(zz)"])).toEqual(["V(zz): Unknown variable 'V(zz)'"]);
     const names = () => doc.state.panes[0].traces.map((t) => t.name);
     expect(names()).toEqual(["V(a)", "V(a,b)", "V(n001)*I(R1)"]);
     const line = doc.paneModel(doc.state.panes[0]).lines.find((l) => l.trace.name === "V(n001)*I(R1)")!;

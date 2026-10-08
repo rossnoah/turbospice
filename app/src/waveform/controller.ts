@@ -14,11 +14,11 @@ import { formatEngLabel, panRange, zoomRange, type Range } from "./axes";
 import {
   SeriesCache,
   dB,
-  defaultTraces,
   groupDelay,
   interpAt,
   isDerived,
   isLoaded,
+  labelledTraces,
   nearestIndex,
   phaseDeg,
   resolveTrace,
@@ -146,7 +146,7 @@ export class WaveformController extends DocController {
     super(path);
     this.ds = ds;
     this.cache = new SeriesCache(ds);
-    if (!this.isOp()) this.autoPlot();
+    if (!this.isOp()) this.autoPlot(false);
     this.undoStack = [];
   }
 
@@ -445,9 +445,16 @@ export class WaveformController extends DocController {
     this.changed.emit();
   }
 
-  /** Plot something sensible when nothing is plotted. */
+  /**
+   * Results with nothing plotted (REVIEW-1 R1-03): LTspice opens an empty
+   * plot and waits for the user to probe, and so do we by default. With
+   * Settings › Waveforms › "Plot labelled nets", the nets the user named
+   * (not N001-style ones) are plotted instead. A .plt next to the results
+   * still wins (applied after this).
+   */
   autoPlot(undoable = true): void {
-    const names = defaultTraces(this.ds);
+    if (wavePrefs.get().autoPlot !== "labelled") return;
+    const names = labelledTraces(this.ds);
     if (names.length === 0) return;
     const next = S.addTraces(this._state, names);
     if (undoable) this.commit(next);

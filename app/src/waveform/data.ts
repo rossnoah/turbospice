@@ -261,6 +261,29 @@ export function defaultTraces(ds: WaveDataset): string[] {
   return [pick.name];
 }
 
+/** Nets the netlister named itself (N001, n012): never "labelled". */
+const AUTO_NET = /^n\d+$/i;
+
+/**
+ * Nets the user named (net labels such as `out`, `vin`), for the optional
+ * "plot labelled nets" auto-plot: every node voltage whose net isn't an
+ * auto-generated N###, a differential pair, ground or a subcircuit-internal
+ * node, in file order, at most `max`.
+ */
+export function labelledTraces(ds: WaveDataset, max = 6): string[] {
+  const out: string[] = [];
+  for (const v of fileVariables(ds).slice(1)) {
+    if (!(v.kind === "voltage" || /^V\(/i.test(v.name))) continue;
+    const m = /^V\(([^)]*)\)$/i.exec(v.name);
+    if (!m) continue;
+    const net = m[1];
+    if (!net || net === "0" || net.includes(",") || net.includes(":") || net.includes("§") || AUTO_NET.test(net)) continue;
+    out.push(v.name);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- series cache
 
 export interface Series {

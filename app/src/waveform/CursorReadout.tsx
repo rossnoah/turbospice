@@ -6,12 +6,12 @@
  * right edge; stepped datasets get a run switcher (run i/N) per cursor.
  * Values can be copied as text.
  */
-import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Copy, GripHorizontal, PanelRight, PanelRightClose, X } from "lucide-react";
 import { useStore } from "../util/store";
 import { notify } from "../ui/toast";
 import { formatEngLabel } from "./axes";
 import type { CursorReading, WaveformController } from "./controller";
+import { useFloating } from "./floating";
 import { plotColors, updateWavePrefs, wavePrefs } from "./prefs";
 
 export interface Diff {
@@ -71,30 +71,23 @@ export function CursorReadout({ doc }: { doc: WaveformController }) {
   const prefs = useStore(wavePrefs);
   const a = doc.cursorReading(0);
   const b = doc.cursorReading(1);
-  // Default spot: top right, away from where traces usually are.
-  const [pos, setPos] = useState<{ right: number; top: number }>({ right: 14, top: 40 });
-  const drag = useRef<{ sx: number; sy: number; right: number; top: number } | null>(null);
+  const docked = prefs.readoutDock === "right";
+  const float = useFloating(doc, "readoutPos", !docked && !!(a || b));
   if (!a && !b) return null;
   const readings = [a, b].filter((r): r is CursorReading => !!r);
   const diffs = a && b ? cursorDiffs(a, b) : [];
-  const docked = prefs.readoutDock === "right";
+  const lt = prefs.plotTheme === "ltspice";
+  const pos = float.pos;
 
   return (
-    <div className={`wv-readout${docked ? " docked" : ""}`} style={docked ? undefined : { right: pos.right, top: pos.top }} onPointerDown={(e) => e.stopPropagation()} data-testid="cursor-readout">
-      <div
-        className="wv-readout-head"
-        onPointerDown={(e) => {
-          if (docked || (e.target as HTMLElement).closest("button")) return;
-          (e.target as HTMLElement).setPointerCapture(e.pointerId);
-          drag.current = { sx: e.clientX, sy: e.clientY, ...pos };
-        }}
-        onPointerMove={(e) => {
-          const d = drag.current;
-          if (!d) return;
-          setPos({ right: Math.max(0, d.right - (e.clientX - d.sx)), top: Math.max(0, d.top + (e.clientY - d.sy)) });
-        }}
-        onPointerUp={() => (drag.current = null)}
-      >
+    <div
+      ref={float.ref}
+      className={`wv-readout${docked ? " docked" : ""}${lt ? " lt" : ""}`}
+      style={docked ? undefined : pos ? { right: pos.right, top: pos.top } : { right: 14, top: 40, visibility: "hidden" }}
+      onPointerDown={(e) => e.stopPropagation()}
+      data-testid="cursor-readout"
+    >
+      <div className="wv-readout-head" {...(docked ? {} : float.handlers)}>
         {!docked && <GripHorizontal size={13} className="wv-readout-grip" />}
         <span>Cursors</span>
         <button
@@ -117,6 +110,9 @@ export function CursorReadout({ doc }: { doc: WaveformController }) {
           <X size={13} />
         </button>
       </div>
+      {lt ? (
+        <LtReadout a={a} b={b} doc={doc} />
+      ) : (
       <table className="wv-readout-table">
         <tbody>
           {readings.map((r) => (
@@ -137,6 +133,70 @@ export function CursorReadout({ doc }: { doc: WaveformController }) {
           )}
         </tbody>
       </table>
+      )}
+    </div>
+  );
+}
+
+/**
+ * LTspice-style layout (plot theme "LTspice style"): a group per cursor with
+ * the trace name and Horz/Vert fields, then the Cursor2 − Cursor1 group with
+ * Horz, Vert, Freq (1/Δx) and Slope.
+ */
+function LtReadout({ a, b, doc }: { a: CursorReading | null; b: CursorReading | null; doc: WaveformController }) {
+  const na = "--  N/A  --";
+  const field = (label: string, value: string | null) => (
+    <span className="lt-field">
+      <span className="lt-label">{label}:</span>
+      <span className={`lt-box${value === null ? " na" : ""}`}>{value ?? na}</span>
+    </span>
+  );
+  const group = (r: CursorReading | null, i: 0 | 1) => (
+    <div className="lt-group" key={i}>
+      <div className="lt-title">Cursor {i + 1}</div>
+      <div className="lt-trace">
+        {r?.traceName ?? ""}
+        {r?.runLabel && (
+          <span className="wv-readout-run">
+            <button aria-label="Previous step" onClick={() => doc.cursorRun(r.index, -1)}>
+              <ChevronLeft size={12} />
+            </button>
+            {r.runLabel}
+            <button aria-label="Next step" onClick={() => doc.cursorRun(r.index, 1)}>
+              <ChevronRight size={12} />
+            </button>
+          </span>
+        )}
+      </div>
+      <div className="lt-row">
+        {field("Horz", r ? formatEngLabel(r.x, r.xUnit, 6) : null)}
+        {field("Vert", r && r.values[0] ? formatEngLabel(r.values[0].value, r.values[0].unit, 7) : null)}
+      </div>
+      {r?.values.slice(1).map((v) => (
+        <div className="lt-row" key={v.label}>
+          {field(v.label, formatEngLabel(v.value, v.unit, 6))}
+        </div>
+      ))}
+    </div>
+  );
+  const dx = a && b ? b.x - a.x : null;
+  const dy = a && b && a.values[0] && b.values[0] && a.values[0].unit === b.values[0].unit ? b.values[0].value - a.values[0].value : null;
+  const unit = a?.values[0]?.unit ?? "";
+  return (
+    <div className="lt-readout">
+      {group(a, 0)}
+      {group(b, 1)}
+      <div className="lt-group">
+        <div className="lt-title">Diff (Cursor2 − Cursor1)</div>
+        <div className="lt-row">
+          {field("Horz", dx !== null && a ? formatEngLabel(dx, a.xUnit, 6) : null)}
+          {field("Vert", dy !== null ? formatEngLabel(dy, unit, 6) : null)}
+        </div>
+        <div className="lt-row">
+          {field("Freq", dx && a?.xUnit === "s" ? formatEngLabel(1 / Math.abs(dx), "Hz", 6) : null)}
+          {field("Slope", dx && dy !== null ? formatEngLabel(dy / dx, a && unit && a.xUnit ? `${unit}/${a.xUnit}` : "", 4) : null)}
+        </div>
+      </div>
     </div>
   );
 }

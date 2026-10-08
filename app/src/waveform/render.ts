@@ -5,12 +5,13 @@
  * resolution for crisp lines. The same code renders image exports (see
  * exportImage.ts), with an SVG-recording context for vector output.
  */
-import { Scale, formatEngLabel, formatLinearTicks, linearTicks, logTicks, type Ticks } from "./axes";
+import { cleanMultiple } from "../util/units";
+import { Scale, asciiMinus, formatEngLabel, formatLinearTicks, linearMinors, linearTicks, logTicks, type Ticks } from "./axes";
 import { interpAt, runLabel, type SeriesCache } from "./data";
 import { decimate } from "./decimate";
 import type { PaneModel, PlotLine } from "./plotmodel";
 import { lineSeries } from "./plotmodel";
-import { plotColors, wavePrefs, type PlotColors } from "./prefs";
+import { APP_STYLE, plotColors, wavePrefs, type PlotColors, type PlotStyle } from "./prefs";
 import type { Annotation, LineStyle } from "./state";
 
 export interface Geom {
@@ -29,12 +30,20 @@ export const LEFT_MARGIN = 76;
 export const RIGHT_MARGIN_AXIS = 74;
 export const RIGHT_MARGIN = 16;
 export const X_LABEL_HEIGHT = 22;
+/** Extra room under the x tick labels for a centred x-axis title (publication style). */
+export const X_TITLE_HEIGHT = 18;
 
-export function paneGeom(w: number, h: number, dpr: number, rightAxis: boolean, xLabels: boolean): Geom {
+/** True when the style puts the x-axis title centred under the axis (else in the bottom-left corner). */
+export function centredXTitle(style: PlotStyle): boolean {
+  return style.theme === "publication";
+}
+
+export function paneGeom(w: number, h: number, dpr: number, rightAxis: boolean, xLabels: boolean, style: PlotStyle = APP_STYLE): Geom {
   const l = LEFT_MARGIN;
   const r = Math.max(l + 10, w - (rightAxis ? RIGHT_MARGIN_AXIS : RIGHT_MARGIN));
   const t = 10;
-  const b = Math.max(t + 10, h - (xLabels ? X_LABEL_HEIGHT + 4 : 10));
+  const below = xLabels ? X_LABEL_HEIGHT + 4 + (centredXTitle(style) ? X_TITLE_HEIGHT : 0) : 10;
+  const b = Math.max(t + 10, h - below);
   return { w, h, dpr, l, t, r, b };
 }
 
@@ -122,22 +131,30 @@ export function runColor(base: string, k: number, n: number, toward: string): st
   return mixColor(base, toward, (k / (n - 1)) * 0.45);
 }
 
-/** Most runs that get their own palette hue (more runs share the trace hue with varied lightness). */
-export const DISTINCT_RUNS = 10;
-
 /**
- * Colour of run `k` (of `n` shown) of a trace. A pane with one stepped trace
- * and few runs gives every run its own hue so steps are easy to tell apart.
+ * Colour of a `.step` run (REVIEW-1 R1-04). As in LTspice, every step gets
+ * its own palette hue, keyed by the run number so a step keeps its colour
+ * when other steps are hidden, and the same in every trace (one step key
+ * serves the whole plot; traces are told apart by line style, see
+ * `traceDash`). A trace with a custom colour keeps it, with varied lightness.
  */
-export function stepColor(colors: PlotColors, line: PlotLine, k: number, n: number, distinct: boolean): string {
-  if (distinct && n > 1 && !line.trace.rgb) return colors.trace(line.trace.color + k);
-  return runColor(colors.trace(line.trace.color, line.trace.rgb), k, n, colors.fg);
+export function stepColor(colors: PlotColors, line: PlotLine, run: number, k: number, n: number): string {
+  if (n <= 1) return colors.trace(line.trace.color, line.trace.rgb);
+  if (line.trace.rgb) return runColor(line.trace.rgb, k, n, colors.fg);
+  return colors.trace(run);
 }
 
-/** True when a pane's runs get distinct hues (one trace, few runs). */
-export function distinctRuns(m: PaneModel): boolean {
-  const traces = new Set(m.lines.map((l) => l.trace.id));
-  return traces.size === 1 && m.runs.length > 1 && m.runs.length <= DISTINCT_RUNS;
+/** Colour of step `run` in the step key (traces without custom colours). */
+export function stepKeyColor(colors: PlotColors, run: number): string {
+  return colors.trace(run);
+}
+
+/** Line styles that tell traces apart in a stepped pane (all of whose steps share hues). */
+export const TRACE_DASHES: number[][] = [[], [8, 4], [2, 3], [8, 3, 2, 3], [14, 4]];
+
+/** Dash pattern of the `i`-th trace of a stepped pane (solid when not stepped). */
+export function traceDash(i: number, stepped: boolean): number[] {
+  return stepped ? TRACE_DASHES[i % TRACE_DASHES.length] : [];
 }
 
 // ---------------------------------------------------------------- ticks
@@ -147,8 +164,8 @@ export function stepTicks(min: number, max: number, step: number): Ticks {
   if (!(step > 0) || (max - min) / step > 200) return linearTicks(min, max, 6);
   const major: number[] = [];
   const first = Math.ceil(min / step - 1e-9);
-  for (let k = first; k * step <= max + step * 1e-9; k++) major.push(Math.abs(k * step) < step * 1e-9 ? 0 : k * step);
-  return { major, minor: [], step };
+  for (let k = first; k * step <= max + step * 1e-9; k++) major.push(k === 0 ? 0 : cleanMultiple(k, step));
+  return { major, minor: linearMinors(min, max, step), step };
 }
 
 export function xTicks(m: PaneModel, g: Geom): Ticks {
@@ -165,9 +182,15 @@ export function yTicks(min: number, max: number, g: Geom, log = false, tick: num
   return linearTicks(min, max, n);
 }
 
-function tickLabels(t: Ticks, unit: string, log: boolean): string[] {
-  if (log) return t.major.map((v) => formatEngLabel(v, unit, 3));
-  return formatLinearTicks(t.major, t.step, unit);
+export function tickLabels(t: Ticks, unit: string, log: boolean, style?: PlotStyle): string[] {
+  const lt = !!style?.ltspiceTicks;
+  if (log || t.step === 0) return t.major.map((v) => (lt ? asciiMinus(formatEngLabel(v, unit, 3)) : formatEngLabel(v, unit, 3)));
+  return formatLinearTicks(t.major, t.step, unit, { ltspice: lt });
+}
+
+/** Canvas font string for a plot style. */
+export function plotFont(style: PlotStyle, size: number, weight = 400): string {
+  return `${weight === 400 ? "" : `${weight} `}${size}px ${style.font}`;
 }
 
 // ---------------------------------------------------------------- drawing
@@ -179,9 +202,10 @@ const DASHES: Record<LineStyle, number[]> = { solid: [], dash: [7, 4], dot: [1.5
 export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, cache: SeriesCache, o: DrawOptions): void {
   const dpr = g.dpr;
   const C = o.colors ?? plotColors();
+  const S = C.style;
   const prefs = wavePrefs.get();
-  const traceW = o.traceWidth ?? prefs.traceWidth;
-  const font = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
+  const traceW = o.traceWidth ?? S.traceWidth ?? prefs.traceWidth;
+  const font = S.font;
   const sc = scalesFor(g, m);
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -196,43 +220,52 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
 
   // Grid (snapped to device pixels for crisp 1px lines).
   const crisp = (v: number) => (Math.round(v * dpr) + 0.5) / dpr;
+  const inside = (p: number, lo: number, hi: number) => p > lo + 0.5 && p < hi - 0.5;
   if (o.grid) {
-    ctx.lineWidth = 1 / dpr;
-    ctx.strokeStyle = C.grid;
-    ctx.beginPath();
-    for (const v of xt.major) {
-      const p = crisp(sc.x.toPx(v));
-      ctx.moveTo(p, g.t);
-      ctx.lineTo(p, g.b);
-    }
-    if (yt0 && sc.y[0])
-      for (const v of yt0.major) {
-        const p = crisp(sc.y[0].toPx(v));
-        ctx.moveTo(g.l, p);
-        ctx.lineTo(g.r, p);
-      }
-    ctx.stroke();
+    // Minor gridlines first (under the majors).
+    const minorX = S.minorGrid === "all" || (S.minorGrid === "log" && m.xLog);
+    const minorY = S.minorGrid === "all" || (S.minorGrid === "log" && !!ax0?.log);
     const minors: [number, number, number, number][] = [];
-    for (const v of xt.minor) {
-      const p = crisp(sc.x.toPx(v));
-      minors.push([p, g.t, p, g.b]);
-    }
-    if (yt0 && sc.y[0])
+    if (minorX)
+      for (const v of xt.minor) {
+        const p = crisp(sc.x.toPx(v));
+        if (inside(p, g.l, g.r)) minors.push([p, g.t, p, g.b]);
+      }
+    if (minorY && yt0 && sc.y[0])
       for (const v of yt0.minor) {
         const p = crisp(sc.y[0].toPx(v));
-        minors.push([g.l, p, g.r, p]);
+        if (inside(p, g.t, g.b)) minors.push([g.l, p, g.r, p]);
       }
     if (minors.length) {
-      ctx.strokeStyle = withAlpha(C.grid, 0.6);
-      ctx.setLineDash([2, 3]);
+      ctx.lineWidth = 1 / dpr;
+      ctx.strokeStyle = S.minorAlpha >= 1 ? C.grid : mixColor(C.grid, C.bg, 1 - S.minorAlpha);
+      ctx.setLineDash(S.minorDash);
       ctx.beginPath();
       for (const [a, b, c, d] of minors) {
         ctx.moveTo(a, b);
         ctx.lineTo(c, d);
       }
       ctx.stroke();
-      ctx.setLineDash([]);
     }
+    ctx.lineWidth = 1 / dpr;
+    ctx.strokeStyle = C.grid;
+    ctx.setLineDash(S.gridDash);
+    ctx.beginPath();
+    for (const v of xt.major) {
+      const p = crisp(sc.x.toPx(v));
+      if (!inside(p, g.l, g.r)) continue;
+      ctx.moveTo(p, g.t);
+      ctx.lineTo(p, g.b);
+    }
+    if (yt0 && sc.y[0])
+      for (const v of yt0.major) {
+        const p = crisp(sc.y[0].toPx(v));
+        if (!inside(p, g.t, g.b)) continue;
+        ctx.moveTo(g.l, p);
+        ctx.lineTo(g.r, p);
+      }
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
 
   // Frame.
@@ -240,64 +273,82 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
   ctx.strokeStyle = C.axis;
   ctx.strokeRect(crisp(g.l), crisp(g.t), Math.round((g.r - g.l) * dpr) / dpr, Math.round((g.b - g.t) * dpr) / dpr);
 
-  // Tick marks + labels.
-  ctx.font = `11px ${font}`;
-  ctx.fillStyle = C.text;
+  // Tick marks: out of the frame (screen) or into it (publication), optionally mirrored.
+  const dir = S.tickDir === "in" ? -1 : 1;
+  const MAJ = 4;
+  const MIN = S.tickDir === "in" ? 2.5 : 2;
   ctx.strokeStyle = C.axis;
   ctx.beginPath();
-  for (const v of xt.major) {
+  const xTick = (v: number, len: number) => {
     const p = crisp(sc.x.toPx(v));
+    if (p < g.l - 0.5 || p > g.r + 0.5) return;
     ctx.moveTo(p, g.b);
-    ctx.lineTo(p, g.b + 4);
-  }
-  for (const v of xt.minor) {
-    const p = crisp(sc.x.toPx(v));
-    ctx.moveTo(p, g.b);
-    ctx.lineTo(p, g.b + 2);
-  }
-  for (const [yt, ys, x0, x1] of [
-    [yt0, sc.y[0], g.l - 4, g.l],
-    [yt1, sc.y[1], g.r, g.r + 4],
-  ] as const) {
-    if (!yt || !ys) continue;
-    for (const v of yt.major) {
-      const p = crisp(ys.toPx(v));
-      ctx.moveTo(x0, p);
-      ctx.lineTo(x1, p);
+    ctx.lineTo(p, g.b + dir * len);
+    if (S.mirrorTicks) {
+      ctx.moveTo(p, g.t);
+      ctx.lineTo(p, g.t - dir * len);
     }
+  };
+  for (const v of xt.major) xTick(v, MAJ);
+  for (const v of xt.minor) xTick(v, MIN);
+  const yTick = (ys: Scale, v: number, len: number, side: "l" | "r") => {
+    const p = crisp(ys.toPx(v));
+    if (p < g.t - 0.5 || p > g.b + 0.5) return;
+    const x = side === "l" ? g.l : g.r;
+    const out = side === "l" ? -1 : 1;
+    ctx.moveTo(x, p);
+    ctx.lineTo(x + out * dir * len, p);
+  };
+  if (yt0 && sc.y[0]) {
+    for (const v of yt0.major) yTick(sc.y[0], v, MAJ, "l");
+    if (S.tickDir === "in") for (const v of yt0.minor) yTick(sc.y[0], v, MIN, "l");
+    if (S.mirrorTicks && !(yt1 && sc.y[1])) {
+      for (const v of yt0.major) yTick(sc.y[0], v, MAJ, "r");
+      if (S.tickDir === "in") for (const v of yt0.minor) yTick(sc.y[0], v, MIN, "r");
+    }
+  }
+  if (yt1 && sc.y[1]) {
+    for (const v of yt1.major) yTick(sc.y[1], v, MAJ, "r");
+    if (S.tickDir === "in") for (const v of yt1.minor) yTick(sc.y[1], v, MIN, "r");
   }
   ctx.stroke();
 
+  // Tick labels.
+  ctx.font = plotFont(S, S.tickSize, S.tickWeight);
+  ctx.fillStyle = C.text;
+  const labelGap = S.tickDir === "in" ? 4 : 7;
   if (o.xLabels) {
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    const labels = tickLabels(xt, m.xUnit, m.xLog);
+    const labels = tickLabels(xt, m.xUnit, m.xLog, S);
     let lastRight = -Infinity;
     xt.major.forEach((v, i) => {
       const p = sc.x.toPx(v);
+      if (p < g.l - 0.5 || p > g.r + 0.5) return;
       const w = ctx.measureText(labels[i]).width;
       let cx = p;
       if (cx - w / 2 < g.l - 30) cx = g.l - 30 + w / 2;
       if (cx + w / 2 > g.w - 2) cx = g.w - 2 - w / 2;
       if (cx - w / 2 < lastRight + 8) return;
-      ctx.fillText(labels[i], cx, g.b + 7);
+      ctx.fillText(labels[i], cx, g.b + labelGap);
       lastRight = cx + w / 2;
     });
   }
   ctx.textBaseline = "middle";
   if (yt0 && sc.y[0] && ax0) {
     ctx.textAlign = "right";
-    drawYLabels(ctx, yt0, sc.y[0], ax0.unit, ax0.log, g.l - 7, g);
+    drawYLabels(ctx, yt0, sc.y[0], ax0.unit, ax0.log, g.l - labelGap, g, S);
   }
   if (yt1 && sc.y[1] && ax1) {
     ctx.textAlign = "left";
-    drawYLabels(ctx, yt1, sc.y[1], ax1.unit, ax1.log, g.r + 7, g);
+    drawYLabels(ctx, yt1, sc.y[1], ax1.unit, ax1.log, g.r + labelGap, g, S);
   }
 
-  // Axis titles (P2-43).
-  if (o.titles !== false) {
-    ctx.font = `600 10px ${font}`;
-    ctx.fillStyle = withAlpha(C.text, 0.85);
+  // Axis titles (P2-43); LTspice has none.
+  if (o.titles !== false && S.titleSize !== null) {
+    const centred = centredXTitle(S);
+    ctx.font = plotFont(S, S.titleSize, centred ? 400 : 600);
+    ctx.fillStyle = centred ? C.text : withAlpha(C.text, 0.85);
     const vtitle = (text: string, x: number) => {
       if (!text) return;
       ctx.save();
@@ -308,16 +359,22 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
       ctx.fillText(fitText(ctx, text, g.b - g.t - 4), 0, 0);
       ctx.restore();
     };
-    if (ax0) vtitle(axisTitle(ax0.label, ax0.unit), 8);
-    if (ax1) vtitle(axisTitle(ax1.label, ax1.unit), g.w - 8);
+    if (ax0) vtitle(axisTitle(ax0.label, ax0.unit), centred ? 9 : 8);
+    if (ax1) vtitle(axisTitle(ax1.label, ax1.unit), g.w - (centred ? 9 : 8));
     if (o.xLabels && m.xLabel) {
-      ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-      // The corner is narrow: "Frequency (Hz)" falls back to "f (Hz)" rather than "Frequ…".
       const full = axisTitle(m.xLabel, m.xUnit);
-      const short = m.xUnit && /^[A-Za-z]/.test(m.xLabel) ? `${m.xLabel[0].toLowerCase()} (${m.xUnit})` : full;
-      const w = g.l - 34;
-      ctx.fillText(fitText(ctx, ctx.measureText(full).width <= w ? full : short, w), 4, g.b + 7);
+      if (centred) {
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(fitText(ctx, full, g.r - g.l), (g.l + g.r) / 2, g.b + labelGap + S.tickSize + 6);
+      } else {
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        // The corner is narrow: "Frequency (Hz)" falls back to "f (Hz)" rather than "Frequ…".
+        const short = m.xUnit && /^[A-Za-z]/.test(m.xLabel) ? `${m.xLabel[0].toLowerCase()} (${m.xUnit})` : full;
+        const w = g.l - 34;
+        ctx.fillText(fitText(ctx, ctx.measureText(full).width <= w ? full : short, w), 4, g.b + 7);
+      }
     }
   }
 
@@ -330,7 +387,8 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
   const n = m.runs.length;
-  const distinct = distinctRuns(m);
+  const stepped = n > 1;
+  const traceIds = [...new Set(m.lines.map((l) => l.trace.id))];
   // Inactive traces first, then the active trace on top.
   const ordered = [...m.lines].sort((a, b) => Number(a.trace.id === o.activeTrace) - Number(b.trace.id === o.activeTrace));
   for (const line of ordered) {
@@ -339,15 +397,16 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
     const focus = (o.hoverRun && o.hoverRun.traceId === line.trace.id ? o.hoverRun : null) ?? (o.cursorRun && o.cursorRun.traceId === line.trace.id && n > 1 ? o.cursorRun : null);
     // The focused run last (on top).
     const order = focus ? [...m.runs.filter((r) => r !== focus.run), focus.run].filter((r) => m.runs.includes(r)) : m.runs;
+    const dash = line.dashed ? (S.theme === "ltspice" ? LT_PHASE_DASH : DASH) : traceDash(traceIds.indexOf(line.trace.id), stepped && traceIds.length > 1);
     for (const run of order) {
       const k = m.runs.indexOf(run);
-      let color = stepColor(C, line, k, n, distinct);
-      let width = (line.trace.id === o.activeTrace ? traceW * 1.28 : traceW) * dpr;
+      let color = stepColor(C, line, run, k, n);
+      let width = (line.trace.id === o.activeTrace && !stepped ? traceW * 1.28 : traceW) * dpr;
       if (focus) {
         if (run === focus.run) width *= 1.9;
         else color = withAlpha(mixColor(color, C.bg, 0.25), 0.45);
       }
-      drawSeries(ctx, cache, line, run, sc.x, ys, g, color, o.markPoints, width);
+      drawSeries(ctx, cache, line, run, sc.x, ys, g, color, o.markPoints, width, dash);
     }
   }
   ctx.restore();
@@ -360,8 +419,8 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
   // Off-scale badges (P2-50).
   if (o.badges !== false) drawBadges(ctx, g, sc, m, cache, C, font);
 
-  // .step legend (P1-40).
-  if (o.stepLegend && m.runs.length > 1 && m.lines.length) drawStepLegend(ctx, g, m, C, distinct, o.stepLegend.labels, font);
+  // .step legend inside the plot (Annotate Steps, P1-40).
+  if (o.stepLegend && m.runs.length > 1 && m.lines.length) drawStepLegend(ctx, g, m, C, o.stepLegend.labels, font);
 
   // Cursors.
   for (const c of o.cursors) drawCursor(ctx, g, sc, c, font, C, o.cursorWidth ?? prefs.cursorWidth);
@@ -395,8 +454,8 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, maxW: number): str
   return `${s}…`;
 }
 
-function drawYLabels(ctx: CanvasRenderingContext2D, t: Ticks, s: Scale, unit: string, log: boolean, x: number, g: Geom): void {
-  const labels = tickLabels(t, unit, log);
+function drawYLabels(ctx: CanvasRenderingContext2D, t: Ticks, s: Scale, unit: string, log: boolean, x: number, g: Geom, style: PlotStyle): void {
+  const labels = tickLabels(t, unit, log, style);
   let last = Infinity;
   t.major.forEach((v, i) => {
     let p = s.toPx(v);
@@ -409,6 +468,8 @@ function drawYLabels(ctx: CanvasRenderingContext2D, t: Ticks, s: Scale, unit: st
 }
 
 const DASH = [6, 4];
+/** LTspice draws the phase (right axis) as a dotted line. */
+const LT_PHASE_DASH = [2, 2];
 
 function drawSeries(
   ctx: CanvasRenderingContext2D,
@@ -421,6 +482,7 @@ function drawSeries(
   color: string,
   markPoints: boolean,
   width: number,
+  dash: number[],
 ): void {
   const dpr = g.dpr;
   const s = lineSeries(cache, line, run);
@@ -472,7 +534,7 @@ function drawSeries(
   ctx.lineJoin = raw ? "round" : "bevel";
   ctx.lineCap = raw ? "round" : "butt";
   ctx.lineWidth = width;
-  ctx.setLineDash(line.dashed ? DASH.map((d) => d * dpr) : []);
+  ctx.setLineDash(dash.map((d) => d * dpr));
   ctx.beginPath();
   let pen = false;
   for (let i = 0; i < count; i++) {
@@ -508,6 +570,8 @@ function drawSeries(
 function drawCursor(ctx: CanvasRenderingContext2D, g: Geom, sc: Scales, c: CursorDraw, font: string, C: PlotColors, width: number): void {
   const color = C.cursor[c.index];
   const bg = C.bg;
+  const S = C.style;
+  const lt = S.theme === "ltspice";
   const xpx = (p: { x?: number }) => (p.x !== undefined ? sc.x.toPx(p.x) : c.x !== null ? sc.x.toPx(c.x) : NaN);
   ctx.lineWidth = width;
   let tagX = c.x !== null ? sc.x.toPx(c.x) : NaN;
@@ -516,7 +580,7 @@ function drawCursor(ctx: CanvasRenderingContext2D, g: Geom, sc: Scales, c: Curso
     if (px < g.l - 0.5 || px > g.r + 0.5) return;
     const cx = (Math.round(px * g.dpr) + 0.5) / g.dpr;
     ctx.strokeStyle = color;
-    ctx.setLineDash([5, 4]);
+    ctx.setLineDash(S.cursorDash);
     ctx.beginPath();
     ctx.moveTo(cx, g.t);
     ctx.lineTo(cx, g.b);
@@ -524,8 +588,8 @@ function drawCursor(ctx: CanvasRenderingContext2D, g: Geom, sc: Scales, c: Curso
   }
   // Horizontal crosshair at each y (and a vertical one per point for parametric plots).
   ctx.strokeStyle = color;
-  ctx.setLineDash([2, 4]);
-  ctx.globalAlpha = 0.7;
+  ctx.setLineDash(lt ? S.cursorDash : [2, 4]);
+  ctx.globalAlpha = lt ? 1 : 0.7;
   ctx.beginPath();
   for (const p of c.points) {
     const ys = sc.y[p.axis];
@@ -554,6 +618,15 @@ function drawCursor(ctx: CanvasRenderingContext2D, g: Geom, sc: Scales, c: Curso
     const py = ys.toPx(p.y);
     const px = xpx(p);
     if (py < g.t - 4 || py > g.b + 4 || !Number.isFinite(px)) continue;
+    if (lt) {
+      // LTspice look: a plain crosshair; the cursor number sits beside the crossing.
+      ctx.font = plotFont(S, 11, 700);
+      ctx.fillStyle = color;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(String(c.index + 1), px + 4, py - 2);
+      continue;
+    }
     ctx.beginPath();
     ctx.arc(px, py, 4, 0, Math.PI * 2);
     ctx.fillStyle = bg;
@@ -562,7 +635,7 @@ function drawCursor(ctx: CanvasRenderingContext2D, g: Geom, sc: Scales, c: Curso
     ctx.strokeStyle = color;
     ctx.stroke();
   }
-  if (!Number.isFinite(tagX)) return;
+  if (!Number.isFinite(tagX) || !S.cursorTags) return;
   // Numbered tag at the top.
   const label = String(c.index + 1);
   ctx.font = `600 10px ${font}`;
@@ -777,7 +850,7 @@ function drawBadges(ctx: CanvasRenderingContext2D, g: Geom, _sc: Scales, m: Pane
   }
 }
 
-function drawStepLegend(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, C: PlotColors, distinct: boolean, labels: string[], font: string): void {
+function drawStepLegend(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, C: PlotColors, labels: string[], font: string): void {
   const line = m.lines[0];
   const n = m.runs.length;
   const shown = m.runs.slice(0, 24);
@@ -798,7 +871,7 @@ function drawStepLegend(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, C:
   ctx.textBaseline = "middle";
   shown.forEach((r, k) => {
     const cy = y + 5 + rowH * k + rowH / 2;
-    ctx.strokeStyle = stepColor(C, line, k, n, distinct);
+    ctx.strokeStyle = stepColor(C, line, r, k, n);
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x + 7, cy);

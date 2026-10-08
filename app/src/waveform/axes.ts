@@ -160,22 +160,35 @@ function trimZeros(s: string): string {
   return s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s;
 }
 
+/** Tick-label options: LTspice keeps the shared prefix on zero ("0ms"), fixed decimals ("0.0V") and a hyphen. */
+export interface TickFormat {
+  ltspice?: boolean;
+}
+
 /**
  * Labels for linear ticks with a shared SI prefix: `[0, 5e-4, 1e-3]` with
  * unit "s" → `["0s", "0.5ms", "1ms"]`. Plain units (dB, °) use decimals only.
+ * With `ltspice`: `["0.0ms", "0.5ms", "1.0ms"]`.
  */
-export function formatLinearTicks(ticks: number[], step: number, unit: string): string[] {
+export function formatLinearTicks(ticks: number[], step: number, unit: string, f: TickFormat = {}): string[] {
+  const trim = f.ltspice ? (s: string) => s : trimZeros;
+  const sign = f.ltspice ? (s: string) => s : fmtSigned;
   if (PLAIN_UNITS.has(unit)) {
     const dec = Math.max(0, Math.min(6, -Math.floor(Math.log10(step) + 1e-9)));
-    return ticks.map((t) => `${fmtSigned(trimZeros((Math.abs(t) < step * 1e-6 ? 0 : t).toFixed(dec)))}${unit}`);
+    return ticks.map((t) => `${sign(trim((Math.abs(t) < step * 1e-6 ? 0 : t).toFixed(dec)))}${unit}`);
   }
   const maxAbs = ticks.reduce((m, t) => Math.max(m, Math.abs(t)), 0);
   const { scale, prefix } = siPrefixFor(Math.max(maxAbs, step));
   const dec = Math.max(0, Math.min(9, -Math.floor(Math.log10(step / scale) + 1e-9)));
   return ticks.map((t) => {
-    if (Math.abs(t) < step * 1e-6) return `0${unit}`;
-    return `${fmtSigned(trimZeros((t / scale).toFixed(dec)))}${prefix}${unit}`;
+    if (Math.abs(t) < step * 1e-6) return f.ltspice ? `${(0).toFixed(dec)}${prefix}${unit}` : `0${unit}`;
+    return `${sign(trim((t / scale).toFixed(dec)))}${prefix}${unit}`;
   });
+}
+
+/** A hyphen-minus instead of "−" (LTspice look). */
+export function asciiMinus(s: string): string {
+  return s.replace(/−/g, "-");
 }
 
 /** Use a real minus sign for negative numbers (better typography). */

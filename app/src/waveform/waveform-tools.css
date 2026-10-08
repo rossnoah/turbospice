@@ -202,13 +202,49 @@
   flex: 1;
   min-width: 0;
 }
+/* The rail beside the plot that holds the docked readout and integrate card (R1-05). */
+.wv-rail {
+  flex: 0 0 264px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: var(--bg-2);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: -4px 0 12px var(--dock-shadow);
+  z-index: 3;
+}
 .wv-readout.docked {
   position: relative;
-  flex: 0 0 240px;
+  flex: 0 0 auto;
+  min-width: 0;
   border-radius: 0;
-  border-width: 0 0 0 1px;
-  box-shadow: -4px 0 12px var(--dock-shadow);
-  overflow: auto;
+  border-width: 0 0 1px 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  background: transparent;
+  overflow: visible;
+}
+.wv-integrate.docked {
+  position: relative;
+  right: auto;
+  top: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  flex: 0 0 auto;
+  border-radius: 0;
+  border-width: 0 0 1px 0;
+  box-shadow: none;
+  background: transparent;
+  overflow-x: auto;
+}
+.wv-integrate.docked .wv-integrate-head {
+  border-radius: 0;
+  flex-wrap: wrap;
+}
+.wv-integrate:not(.docked) .wv-integrate-head {
+  cursor: grab;
 }
 .wv-readout.docked .wv-readout-head {
   cursor: default;
@@ -224,8 +260,6 @@
 /* ---- integrate card */
 .wv-integrate {
   position: absolute;
-  left: 84px;
-  top: 34px;
   z-index: 6;
   min-width: 280px;
   max-width: 520px;
@@ -659,4 +693,87 @@
 /* ---- mode cursors */
 .wv-root.mode-text .wv-canvas {
   cursor: text;
+}
+
+/* ---- LTspice-style cursor readout (plot theme "LTspice style") */
+.wv-readout.lt {
+  background: #f0f0f0;
+  color: #000;
+  border: 1px solid #a0a0a0;
+  border-radius: 0;
+  backdrop-filter: none;
+  box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.45);
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  min-width: 290px;
+}
+.wv-readout.lt .wv-readout-head {
+  background: #fff;
+  color: #333;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  border-bottom: 1px solid #d0d0d0;
+}
+.wv-readout.lt .wv-readout-close:hover {
+  background: #e0e0e0;
+  color: #000;
+}
+.wv-readout.lt.docked {
+  border-width: 0 0 1px 0;
+  box-shadow: none;
+}
+.lt-readout {
+  padding: 2px 6px 6px;
+  font-size: 12px;
+}
+.lt-group + .lt-group {
+  border-top: 1px solid #c8c8c8;
+  margin-top: 4px;
+}
+.lt-title {
+  padding: 3px 2px 1px;
+  color: #000;
+}
+.lt-trace {
+  text-align: center;
+  min-height: 15px;
+  color: #000;
+}
+.lt-row {
+  display: flex;
+  gap: 8px;
+  padding: 2px 0;
+}
+.lt-field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.lt-label {
+  flex: 0 0 34px;
+  text-align: right;
+  color: #000;
+}
+.lt-box {
+  flex: 1;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #7a7a7a;
+  padding: 1px 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+}
+.lt-box.na {
+  background: #f0f0f0;
+  border-color: #b8b8b8;
+  color: #8a8a8a;
+}
+.wv-readout.lt .wv-readout-run {
+  color: #333;
 }
