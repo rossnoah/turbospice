@@ -24,9 +24,15 @@ The only failure is `bjt/pushpull_tran`, worst error `Ib(Q2) max` 0.255 against 
 The ea4-7 transient predictor causes it: the test passes with `TSPICE_NO_PREDICT=1`. All the error
 is in a ringing stretch around 23.7 µs, where tspice accepts a step that LTspice rejects.
 
-The 7 known differences haven't changed: `diode/extras_tran`, `ltra/ltra_rc`, `ltra/txl_rlc`,
-`sim2/sw_ilimit`, `switches/adv_csw_hyst`, `tline/adv_tline_zero` and `vbic/qco_tran`. The reasons
-are in `conformance/REPORT.md`.
+Update (devices workstream, 2026-10-07): 297 tests, 293 pass, 1 fail (`bjt/pushpull_tran`), 3
+known-diff. Four of the seven known differences are now passes: `ltra/txl_rlc` (Y lines run the
+KSPICE TXL algorithm, as LTspice does), `tline/adv_tline_zero` (a T line without Td or F has
+F = 1 GHz, so Td = NL/1GHz), and `sim2/sw_ilimit` and `switches/adv_csw_hyst` (switch edges compared
+by timing; they land within 0.4 ns). Three remain, each an LTspice numerical artifact:
+`diode/extras_tran` (LTspice's stored-charge recovery rings), `ltra/ltra_rc` (LTspice diverges on RC
+LTRA lines) and `vbic/qco_tran` (LTspice's transient steady state depends on the time step when
+Qco > 0; the previous golden was a failed run). The IGBT (`igbt/`, 7 circuits) passes. The reasons
+are in `conformance/REPORT.md` and `re/docs/spec/answers.md`.
 
 ## Failure groups (47 of 142 runs)
 
@@ -34,7 +40,7 @@ are in `conformance/REPORT.md`.
 |---|---|---|---|---|
 | 1 | **ADI binary model.** `.lib X.sub` is a `<Binary File>` model, so the subcircuit is unknown | 45 (44 Applications + Educational `Royer`) | AD4022, ADG633, LT1720, LTC3444, LTM4624, MAX6037_ADJ, Royer (LT1184F), ... | No. The clean-room rule says never decrypt vendor-encrypted models. tspice reports the error clearly |
 | 2 | **Capacitor `xN` parallel count is not parsed.** `C4 Vout 0 560µ x2 Rser=.1` gives "Unknown parameter" | 2 (LT8312, LTC1553L; both also fail on a binary model) | | Yes. See the oracle finding below |
-| 3 | **Z element `nigbt` (IGBT) not supported.** Exit 3 | 1 (Educational `IGBT`) | | Yes. A new device model |
+| 3 | **Z element `nigbt` (IGBT) not supported.** Exit 3 | 1 (Educational `IGBT`) | | Fixed: Hefner IGBT model; Educational/IGBT matches the oracle to 2.3e-5 of span |
 | 4 | **Transient stalls.** No result after 180 s; LTspice needs 0.09 s and 3,467 iterations | 1 (Applications `LT3007-2.5`, an LT3008 macromodel from `LT3009.lib` with A-device SCHMITT/AND/VARISTOR, G `table()` sources, `D(Ron/Roff)` and VDMOS) | | Yes. Progress reaches only about 18% of the 1 s `.tran` in 20 s, so the time step collapses |
 
 In group 2, both circuits also need a binary model, so they are counted once, under group 1.
@@ -100,7 +106,9 @@ tspice `.raw` was then read, interpolated onto the LTspice axis (or compared poi
    LT3008 model in LT3009.lib). Also look at excess time points in LT1761-3 and ADG5248F.
 3. Accept the passive-component parallel count `xN` (`560µ x2`), confirmed on the oracle as N in
    parallel. Inductors and resistors may need the same; check them on the oracle.
-4. Add the IGBT Z element (`NIGBT`/`PIGBT` models).
+4. ~~Add the IGBT Z element (`NIGBT`/`PIGBT` models).~~ Done (Hefner model). Open: off-state
+   output and reverse capacitances (Coss/Crss within 10-20%), and the gate-off leakage near
+   open-base breakdown.
 5. Name subcircuit pin currents of `X§`-prefixed schematic instances the way LTspice does
    (`Ix(u1:pin)`).
 6. Decide whether the `L:flux` vector should be in the `.raw` file.

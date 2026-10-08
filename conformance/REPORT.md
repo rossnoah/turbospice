@@ -14,8 +14,9 @@ Simulator: `tspice-session`
 | diode | 5 | 4 | 0 | 1 | 0 | 0 | 80% |
 | fra | 7 | 7 | 0 | 0 | 0 | 0 | 100% |
 | ic | 8 | 8 | 0 | 0 | 0 | 0 | 100% |
+| igbt | 7 | 7 | 0 | 0 | 0 | 0 | 100% |
 | jfet | 5 | 5 | 0 | 0 | 0 | 0 | 100% |
-| ltra | 10 | 8 | 0 | 2 | 0 | 0 | 80% |
+| ltra | 11 | 10 | 0 | 1 | 0 | 0 | 91% |
 | magnetics | 8 | 8 | 0 | 0 | 0 | 0 | 100% |
 | meas | 16 | 16 | 0 | 0 | 0 | 0 | 100% |
 | mesfet | 5 | 5 | 0 | 0 | 0 | 0 | 100% |
@@ -26,19 +27,19 @@ Simulator: `tspice-session`
 | param | 3 | 3 | 0 | 0 | 0 | 0 | 100% |
 | rcmodel | 5 | 5 | 0 | 0 | 0 | 0 | 100% |
 | sim | 20 | 20 | 0 | 0 | 0 | 0 | 100% |
-| sim2 | 21 | 20 | 0 | 1 | 0 | 0 | 95% |
+| sim2 | 21 | 21 | 0 | 0 | 0 | 0 | 100% |
 | sources | 14 | 14 | 0 | 0 | 0 | 0 | 100% |
 | state | 2 | 2 | 0 | 0 | 0 | 0 | 100% |
 | step | 9 | 9 | 0 | 0 | 0 | 0 | 100% |
 | subckt | 4 | 4 | 0 | 0 | 0 | 0 | 100% |
-| switches | 13 | 12 | 0 | 1 | 0 | 0 | 92% |
+| switches | 13 | 13 | 0 | 0 | 0 | 0 | 100% |
 | temp | 1 | 1 | 0 | 0 | 0 | 0 | 100% |
 | timestep | 7 | 7 | 0 | 0 | 0 | 0 | 100% |
-| tline | 8 | 7 | 0 | 1 | 0 | 0 | 88% |
+| tline | 8 | 8 | 0 | 0 | 0 | 0 | 100% |
 | urc | 5 | 5 | 0 | 0 | 0 | 0 | 100% |
 | vbic | 7 | 6 | 0 | 1 | 0 | 0 | 86% |
 | vdmos | 19 | 19 | 0 | 0 | 0 | 0 | 100% |
-| **total** | 289 | 281 | 1 | 7 | 0 | 0 | 97% |
+| **total** | 297 | 293 | 1 | 3 | 0 | 0 | 99% |
 
 ## Failures and known differences
 
@@ -59,7 +60,7 @@ Simulator: `tspice-session`
 
 ### `diode/extras_tran` (KnownDiff, known-diff)
 
-Known difference: reverse-recovery snap edge timing; the plain Berkeley diode (no extras) differs the same way
+Known difference: reverse-recovery snap: edges agree in count but V(a) lands 0.7 ns (8.9e-5 of span) apart and nrms is 9e-3. Not inferable: LTspice's stored-charge recovery is itself unstable here (the same diode without Cjo rings after the snap, V(a) swinging -6..-9 V, and with 0.1 ns steps sits at -12.4 V with +88 mA forward current), so its edge timing depends on numerical ringing
 
 - wave `V(a) nrms`: error 9.221e-3 > limit 5.0e-3. nrms 9.221e-3, max 7.927e-1 (scale 6.1310e0, 1118 pts)
 - wave `V(a) max`: error 7.927e-1 > limit 5.0e-2. nrms 9.221e-3, max 7.927e-1 (scale 6.1310e0, 1118 pts)
@@ -87,61 +88,14 @@ Known difference: LTspice 26.1.1 diverges on every RC LTRA transient tried (valu
 - wave `I(V1) nrms`: error inf > limit 5.0e-3. nrms inf, max 1.000e0 (scale 3.1493e306, 1049 pts)
 - wave `I(V1) max`: error 1.000e0 > limit 5.0e-2. nrms inf, max 1.000e0 (scale 3.1493e306, 1049 pts)
 
-### `ltra/txl_rlc` (KnownDiff, known-diff)
-
-Known difference: tspice solves Y with the exact LTRA convolution; LTspice's TXL algorithm is an approximation that differs by ~4% after the first reflection (the same line as O/LTRA in LTspice matches tspice)
-
-- wave `V(a) nrms`: error 1.047e-2 > limit 5.0e-3. nrms 1.047e-2, max 1.762e-2 (scale 8.5595e-1, 1046 pts)
-- wave `V(b) nrms`: error 4.116e-2 > limit 5.0e-3. nrms 4.116e-2, max 6.615e-2 (scale 1.8113e-1, 1046 pts)
-- wave `V(b) max`: error 6.615e-2 > limit 5.0e-2. nrms 4.116e-2, max 6.615e-2 (scale 1.8113e-1, 1046 pts)
-- wave `I(R1) nrms`: error 4.247e-2 > limit 5.0e-3. nrms 4.247e-2, max 7.146e-2 (scale 4.2200e-3, 1046 pts)
-- wave `I(R1) max`: error 7.146e-2 > limit 5.0e-2. nrms 4.247e-2, max 7.146e-2 (scale 4.2200e-3, 1046 pts)
-- wave `I(R2) nrms`: error 4.116e-2 > limit 5.0e-3. nrms 4.116e-2, max 6.615e-2 (scale 3.6226e-3, 1046 pts)
-- wave `I(R2) max`: error 6.615e-2 > limit 5.0e-2. nrms 4.116e-2, max 6.615e-2 (scale 3.6226e-3, 1046 pts)
-- wave `I(V1) nrms`: error 4.247e-2 > limit 5.0e-3. nrms 4.247e-2, max 7.146e-2 (scale 4.2200e-3, 1046 pts)
-- wave `I(V1) max`: error 7.146e-2 > limit 5.0e-2. nrms 4.247e-2, max 7.146e-2 (scale 4.2200e-3, 1046 pts)
-
-### `sim2/sw_ilimit` (KnownDiff, known-diff)
-
-Known difference: Ilimit statics and settling match; the turn-on edges are offset by the landing point (LTspice lands 0.39 ns before the S1 trip, tspice on it) and LTspice cuts the step to 8 ns in the S2 transition where tspice doubles; max error on the edge
-
-- wave `V(out) max`: error 3.855e-1 > limit 5.0e-2. nrms 9.832e-4, max 3.855e-1 (scale 3.0000e0, 1052 pts)
-- wave `I(R1) max`: error 3.855e-1 > limit 5.0e-2. nrms 9.832e-4, max 3.855e-1 (scale 3.0000e-1, 1052 pts)
-- wave `I(S1) max`: error 3.855e-1 > limit 5.0e-2. nrms 9.831e-4, max 3.855e-1 (scale 3.0000e-1, 1052 pts)
-- wave `I(V1) max`: error 1.446e-1 > limit 5.0e-2. nrms 3.792e-4, max 1.446e-1 (scale 8.0043e-1, 1052 pts)
-
-### `switches/adv_csw_hyst` (KnownDiff, known-diff)
-
-Known difference: switch edges land differently: LTspice lands just before a hysteretic trip and sometimes switches at the landing point (control 0.49999997 for a 0.5 trip); tspice lands on the estimated crossing and crosses with a 1 ns step. Levels between edges match (nrms < 5e-3)
-
-- wave `V(d) max`: error 6.898e-2 > limit 5.0e-2. nrms 1.936e-4, max 6.898e-2 (scale 4.9950e0, 637 pts)
-- wave `I(R3) max`: error 6.898e-2 > limit 5.0e-2. nrms 1.936e-4, max 6.898e-2 (scale 4.9950e-3, 637 pts)
-- wave `I(S1) max`: error 6.898e-2 > limit 5.0e-2. nrms 1.936e-4, max 6.898e-2 (scale 4.9950e-3, 637 pts)
-
-### `tline/adv_tline_zero` (KnownDiff, known-diff)
-
-Known difference: LTspice runs a Td=0 line with lagging delayed values during edges (V(b) starts 0.26 ns late and lags by about a step); tspice treats it as a wire. Flat portions match exactly
-
-- wave `V(a) nrms`: error 2.794e-2 > limit 5.0e-3. nrms 2.794e-2, max 1.260e-1 (scale 6.6754e-1, 1044 pts)
-- wave `V(a) max`: error 1.260e-1 > limit 5.0e-2. nrms 2.794e-2, max 1.260e-1 (scale 6.6754e-1, 1044 pts)
-- wave `V(b) nrms`: error 5.846e-2 > limit 5.0e-3. nrms 5.846e-2, max 2.525e-1 (scale 6.6961e-1, 1044 pts)
-- wave `V(b) max`: error 2.525e-1 > limit 5.0e-2. nrms 5.846e-2, max 2.525e-1 (scale 6.6961e-1, 1044 pts)
-- wave `V(c) nrms`: error 1.392e-2 > limit 5.0e-3. nrms 1.392e-2, max 6.972e-2 (scale 6.4627e-1, 1044 pts)
-- wave `V(c) max`: error 6.972e-2 > limit 5.0e-2. nrms 1.392e-2, max 6.972e-2 (scale 6.4627e-1, 1044 pts)
-- wave `V(d) nrms`: error 1.077e-1 > limit 5.0e-3. nrms 1.077e-1, max 4.926e-1 (scale 6.6217e-1, 1044 pts)
-- wave `V(d) max`: error 4.926e-1 > limit 5.0e-2. nrms 1.077e-1, max 4.926e-1 (scale 6.6217e-1, 1044 pts)
-- wave `I(R1) nrms`: error 4.476e-2 > limit 5.0e-3. nrms 4.476e-2, max 2.018e-1 (scale 8.3333e-3, 1044 pts)
-- wave `I(R1) max`: error 2.018e-1 > limit 5.0e-2. nrms 4.476e-2, max 2.018e-1 (scale 8.3333e-3, 1044 pts)
-- wave `I(R2) nrms`: error 5.846e-2 > limit 5.0e-3. nrms 5.846e-2, max 2.525e-1 (scale 6.6961e-3, 1044 pts)
-- wave `I(R2) max`: error 2.525e-1 > limit 5.0e-2. nrms 5.846e-2, max 2.525e-1 (scale 6.6961e-3, 1044 pts)
-
 ### `vbic/qco_tran` (KnownDiff, known-diff)
 
-Known difference: LTspice transient with Qco>0 settles away from its own DC solution (V(c) 0.33 V vs .op 0.05 V; independent of the time step); tspice settles to the DC solution
+Known difference: LTspice artifact: with Qco>0 its transient settles to a steady state that depends on the time step and on Qco (V(c) 0.3076/0.3213/0.3607 V at 100n/10n/1n max step; Qco=1e-15/1e-14/1e-13/1e-12 give 0.2991/0.3032/0.3213/0.3607 V) while its own .op gives 0.2982 V; tspice settles to the .op. (The former circuit, a 10 ns ramp to 1 V, makes LTspice fail with time step too small at 6.3 ns.)
 
-- wave `Ib(Q1) nrms`: error 1.290e-1 > limit 5.0e-3. nrms 1.290e-1, max 8.518e-1 (scale 2.2707e-4, 29 pts)
-- wave `Ib(Q1) max`: error 8.518e-1 > limit 5.0e-2. nrms 1.290e-1, max 8.518e-1 (scale 2.2707e-4, 29 pts)
-- wave `Ic(Q1) nrms`: error 5.324e-3 > limit 5.0e-3. nrms 5.324e-3, max 3.242e-2 (scale 4.8663e-3, 29 pts)
+- wave `I(Rb) nrms`: error 1.931e-2 > limit 5.0e-3. nrms 1.931e-2, max 2.551e-2 (scale 5.5697e-5, 321 pts)
+- wave `I(Vin) nrms`: error 1.931e-2 > limit 5.0e-3. nrms 1.931e-2, max 2.573e-2 (scale 5.5689e-5, 321 pts)
+- wave `Ib(Q1) nrms`: error 3.562e-2 > limit 5.0e-3. nrms 3.562e-2, max 7.738e-2 (scale 5.4767e-5, 321 pts)
+- wave `Ib(Q1) max`: error 7.738e-2 > limit 5.0e-2. nrms 3.562e-2, max 7.738e-2 (scale 5.4767e-5, 321 pts)
 
 
 ## All tests
@@ -164,31 +118,31 @@ Known difference: LTspice transient with Qco>0 settles away from its own DC solu
 | `analysis/noise_rc` | Tolerance | pass | 12 | meas `ntot` 3.62e-8 (limit 1e-3) |
 | `analysis/tf_current` | Exact | pass | 3 | tf `transfer_function` 5.65e-16 (limit 1e-9) |
 | `analysis/tf_divider` | Exact | pass | 3 | tf `Vin#input_impedance` 1.52e-16 (limit 1e-9) |
-| `behavioral/adev_counter` | Tolerance | pass | 41 | wave `V(p2) nrms` 3.97e-2 (limit 5e-2) |
+| `behavioral/adev_counter` | Tolerance | pass | 18 | wave `V(p2) nrms` 3.97e-2 (limit 5e-2) |
 | `behavioral/adev_ota_limits` | Tolerance | pass | 8 | wave `V(o3) nrms` 6.32e-5 (limit 5e-3) |
 | `behavioral/adev_ota_noise` | Tolerance | pass | 26 | wave `v(R2) nrms` 3.72e-8 (limit 5e-3) |
-| `behavioral/adev_phasedet` | Tolerance | pass | 78 | wave `V(q4) nrms` 1.48e-2 (limit 3e-2) |
-| `behavioral/adev_srflop_schmitt` | Tolerance | pass | 56 | wave `V(db) nrms` 1.31e-2 (limit 3e-2) |
+| `behavioral/adev_phasedet` | Tolerance | pass | 24 | wave `V(q4) nrms` 1.48e-2 (limit 3e-2) |
+| `behavioral/adev_srflop_schmitt` | Tolerance | pass | 21 | wave `V(db) nrms` 1.31e-2 (limit 3e-2) |
 | `behavioral/adev_threshold` | Tolerance | pass | 43 | op `V(o6)` 4.75e-8 (limit 1e-3) |
 | `behavioral/bsrc_ac_dynamic` | Tolerance | pass | 63 | wave `V(dl) nrms` 3.89e-15 (limit 5e-3) |
 | `behavioral/bsrc_dc` | Tolerance | pass | 16 | wave `I(R1) nrms` 1.59e-4 (limit 5e-3) |
-| `behavioral/bsrc_idtmod` | Tolerance | pass | 13 | wave `V(f) nrms` 1.74e-4 (limit 5e-3) |
+| `behavioral/bsrc_idtmod` | Tolerance | pass | 9 | wave `V(f) nrms` 1.74e-4 (limit 5e-3) |
 | `behavioral/bsrc_power` | Tolerance | pass | 26 | wave `V(c) nrms` 1.34e-5 (limit 5e-3) |
 | `behavioral/bsrc_quasistatic` | Tolerance | pass | 42 | wave `I(R3) max` 4.40e-3 (limit 5e-2) |
 | `behavioral/bsrc_timefuncs` | Tolerance | pass | 68 | wave `V(y) max` 1.50e-4 (limit 5e-2) |
 | `behavioral/bsrc_tran` | Tolerance | pass | 35 | meas `cavg` 2.67e-5 (limit 1e-3) |
 | `behavioral/laplace_bsrc_ac` | Tolerance | pass | 42 | wave `I(R5) nrms` 1.56e-16 (limit 5e-3) |
-| `behavioral/laplace_fft_tran` | Tolerance | pass | 27 | wave `V(c) max` 4.29e-3 (limit 5e-2) |
+| `behavioral/laplace_fft_tran` | Tolerance | pass | 15 | wave `V(c) max` 4.29e-3 (limit 5e-2) |
 | `bjt/breakdown_dc` | Tolerance | pass | 96 | wave `run 2 Ic(Q1) nrms` 9.60e-5 (limit 5e-3) |
 | `bjt/excess_phase_ac` | Tolerance | pass | 36 | wave `V(vcc) nrms` 1.85e-3 (limit 5e-3) |
 | `bjt/excess_phase_tran` | Tolerance | pass | 36 | op `Ie(Q1)` 1.32e-6 (limit 1e-3) |
 | `bjt/parasitic_pnp_dc` | Tolerance | pass | 60 | wave `Ie(Q2) nrms` 1.54e-6 (limit 5e-3) |
 | `bjt/pushpull_tran` | Tolerance | **FAIL** | 87 | wave `Ib(Q2) max` 2.55e-1 (limit 8e-2) |
 | `bjt/quasisat_dc` | Tolerance | pass | 40 | wave `V(b2) nrms` 7.49e-8 (limit 5e-3) |
-| `bjt/quasisat_tran` | Tolerance | pass | 20 | wave `V(b) max` 8.65e-3 (limit 5e-2) |
+| `bjt/quasisat_tran` | Tolerance | pass | 12 | wave `V(b) max` 8.65e-3 (limit 5e-2) |
 | `bjt/substrate_ac` | Tolerance | pass | 126 | op `Is(Q1)` 2.04e-5 (limit 1e-3) |
 | `bjt/tempco_op` | Tolerance | pass | 264 | op `run 1 Ib(Q1)` 2.30e-6 (limit 1e-3) |
-| `bjt/xcjc2_ibe_ac` | Tolerance | pass | 42 | op `Ib(Q2)` 1.34e-6 (limit 1e-3) |
+| `bjt/xcjc2_ibe_ac` | Tolerance | pass | 30 | op `Ib(Q2)` 1.34e-6 (limit 1e-3) |
 | `bsim3/ac_caps` | Tolerance | pass | 6120 | wave `run 44 V(d5) nrms` 5.55e-5 (limit 5e-3) |
 | `bsim3/binning` | Tolerance | pass | 572 | wave `run 2 Is(M3) nrms` 8.49e-15 (limit 5e-3) |
 | `bsim3/dc_basic` | Tolerance | pass | 784 | wave `run 4 I(Edp) max` 4.92e-4 (limit 5e-2) |
@@ -212,7 +166,7 @@ Known difference: LTspice transient with Qco>0 settles away from its own DC solu
 | `devices/bjt_ce` | Tolerance | pass | 13 | op `Ib(Q1)` 3.18e-8 (limit 1e-3) |
 | `devices/buck_ideal` | Tolerance | pass | 14 | wave `V(sw) nrms` 8.13e-3 (limit 1e-2) |
 | `devices/cmos_inverter` | Tolerance | pass | 27 | wave `Is(M2) max` 1.38e-3 (limit 5e-2) |
-| `devices/ind_hysteretic` | Tolerance | pass | 18 | wave `V(a) max` 7.75e-4 (limit 5e-2) |
+| `devices/ind_hysteretic` | Tolerance | pass | 12 | wave `V(a) max` 7.75e-4 (limit 5e-2) |
 | `devices/rectifier` | Tolerance | pass | 20 | wave `I(D1) max` 9.78e-4 (limit 5e-2) |
 | `diode/breakdown_dc` | Tolerance | pass | 66 | wave `run 1 I(D2) max` 2.81e-5 (limit 5e-2) |
 | `diode/extras_tran` | KnownDiff | known-diff | 15 | wave `V(a) max` 7.93e-1 (limit 5e-2) |
@@ -223,7 +177,7 @@ Known difference: LTspice transient with Qco>0 settles away from its own DC solu
 | `fra/fra_loop` | Tolerance | pass | 33 | fra `fra_loop.fra_1.raw gain_1 (first group)` 6.49e-2 (limit 1e-1) |
 | `fra/fra_margin` | Tolerance | pass | 30 | wave `V(a) nrms` 2.42e-2 (limit 5e-2) |
 | `fra/fra_multitone` | Tolerance | pass | 31 | wave `I(C1) max` 3.72e-1 (limit 4e-1) |
-| `fra/fra_tstop` | Tolerance | pass | 27 | fra `fra_tstop.fra_1.raw gain_1 (first group)` 6.51e-2 (limit 1e-1) |
+| `fra/fra_tstop` | Tolerance | pass | 22 | fra `fra_tstop.fra_1.raw gain_1 (first group)` 6.51e-2 (limit 1e-1) |
 | `fra/fra_two` | Tolerance | pass | 59 | wave `V(a) nrms` 4.04e-2 (limit 5e-2) |
 | `fra/fra_zm` | Tolerance | pass | 20 | wave `I(@1) nrms` 4.53e-3 (limit 5e-3) |
 | `ic/ic_diff_op` | Tolerance | pass | 32 | op `run 1 I(R2)` 4.33e-15 (limit 1e-3) |
@@ -234,6 +188,13 @@ Known difference: LTspice transient with Qco>0 settles away from its own DC solu
 | `ic/ic_op` | Tolerance | pass | 20 | wave `I(C1) max` 5.30e-8 (limit 5e-2) |
 | `ic/nodeset_latch` | Tolerance | pass | 18 | op `V(c1)` 6.01e-8 (limit 1e-3) |
 | `ic/uic_discharge` | Tolerance | pass | 15 | wave `I(R1) max` 5.60e-8 (limit 5e-2) |
+| `igbt/ac_on` | Tolerance | pass | 12 | wave `run 3 Ic(Z1) nrms` 1.16e-3 (limit 5e-3) |
+| `igbt/dc_default` | Tolerance | pass | 20 | wave `run 1 Ic(Z1) max` 1.62e-2 (limit 5e-2) |
+| `igbt/dc_params` | Tolerance | pass | 16 | wave `run 2 Ic(Z1) nrms` 7.22e-5 (limit 5e-3) |
+| `igbt/pigbt_area` | Tolerance | pass | 12 | wave `run 1 Ic(Z1) nrms` 1.77e-5 (limit 5e-3) |
+| `igbt/temp` | Tolerance | pass | 18 | wave `run 1 Ic(Z1) max` 7.91e-4 (limit 5e-2) |
+| `igbt/tran_inductive` | Tolerance | pass | 12 | wave `V(c) nrms` 2.66e-3 (limit 5e-3) |
+| `igbt/tran_resistive` | Tolerance | pass | 12 | wave `Ic(Z1) max` 3.97e-2 (limit 5e-2) |
 | `jfet/caps_temp_ac` | Tolerance | pass | 90 | wave `run 1 V(d2) nrms` 2.98e-4 (limit 5e-3) |
 | `jfet/diffpair_tran` | Tolerance | pass | 75 | wave `Ig(J3) nrms` 2.27e-6 (limit 5e-3) |
 | `jfet/ionization_dc` | Tolerance | pass | 34 | wave `Is(J2) nrms` 3.12e-9 (limit 5e-3) |
@@ -248,15 +209,16 @@ Known difference: LTspice transient with Qco>0 settles away from its own DC solu
 | `ltra/ltra_rg` | Tolerance | pass | 30 | wave `I(R4) nrms` 7.14e-14 (limit 5e-3) |
 | `ltra/ltra_rlc` | Tolerance | pass | 30 | wave `V(b) nrms` 4.35e-5 (limit 5e-3) |
 | `ltra/ltra_rlc_lossy` | Tolerance | pass | 63 | wave `I(C2) max` 8.11e-3 (limit 5e-2) |
-| `ltra/txl_rlc` | KnownDiff | known-diff | 18 | wave `I(V1) max` 7.15e-2 (limit 5e-2) |
+| `ltra/txl_g_lossless` | Tolerance | pass | 42 | wave `V(d) max` 1.36e-8 (limit 5e-2) |
+| `ltra/txl_rlc` | Tolerance | pass | 18 | wave `V(b) max` 3.74e-4 (limit 5e-2) |
 | `magnetics/adv_chan_ac_sub` | Tolerance | pass | 51 | op `V(a)` 2.81e-13 (limit 1e-3) |
 | `magnetics/adv_chan_dc` | Tolerance | pass | 16 | wave `L2:flux nrms` 7.97e-13 (limit 5e-3) |
 | `magnetics/adv_chan_tran_k` | Tolerance | pass | 30 | wave `V(a) nrms` 1.17e-7 (limit 5e-3) |
 | `magnetics/adv_k_clamp` | Tolerance | pass | 54 | wave `V(c) nrms` 8.54e-8 (limit 5e-3) |
-| `magnetics/adv_nl_flux_op` | Tolerance | pass | 26 | wave `V(b) nrms` 3.04e-4 (limit 5e-3) |
+| `magnetics/adv_nl_flux_op` | Tolerance | pass | 21 | wave `V(b) nrms` 3.04e-4 (limit 5e-3) |
 | `magnetics/chan_gapped` | Tolerance | pass | 36 | wave `L1:flux nrms` 2.57e-4 (limit 5e-3) |
-| `magnetics/chan_loops` | Tolerance | pass | 8 | wave `L1:flux max` 3.16e-13 (limit 5e-2) |
-| `magnetics/chan_reversals` | Tolerance | pass | 8 | wave `L1:flux nrms` 2.31e-17 (limit 5e-3) |
+| `magnetics/chan_loops` | Tolerance | pass | 6 | wave `L1:flux max` 3.16e-13 (limit 5e-2) |
+| `magnetics/chan_reversals` | Tolerance | pass | 6 | wave `L1:flux nrms` 2.31e-17 (limit 5e-3) |
 | `meas/ac_bode` | Tolerance | pass | 25 | meas `gavg` 1.53e-14 (limit 1e-3) |
 | `meas/ac_cartesian` | Tolerance | pass | 18 | meas `g1k` 1.47e-16 (limit 1e-3) |
 | `meas/ac_polar` | Tolerance | pass | 19 | meas `g1k` 1.47e-16 (limit 1e-3) |
@@ -309,26 +271,26 @@ Known difference: LTspice transient with Qco>0 settles away from its own DC solu
 | `rcmodel/tnom_cap_ac` | Tolerance | pass | 40 | wave `run 2 I(R4) nrms` 1.54e-16 (limit 5e-3) |
 | `sim/bjt_ac` | Tolerance | pass | 60 | op `V(c)` 2.95e-8 (limit 1e-3) |
 | `sim/bjt_op` | Tolerance | pass | 19 | op `Ie(Q2)` 1.13e-4 (limit 1e-3) |
-| `sim/bjt_switch` | Tolerance | pass | 21 | wave `V(b) max` 2.05e-2 (limit 5e-2) |
-| `sim/buck` | Tolerance | pass | 18 | wave `V(sw) max` 1.03e0 (limit 1e0) |
+| `sim/bjt_switch` | Tolerance | pass | 12 | wave `V(b) max` 2.05e-2 (limit 5e-2) |
+| `sim/buck` | Tolerance | pass | 9 | wave `V(sw) max` 1.03e0 (limit 1e0) |
 | `sim/ctrl_op` | Tolerance | pass | 31 | op `I(Rh)` 3.79e-16 (limit 1e-3) |
 | `sim/diode_op` | Tolerance | pass | 18 | op `V(b)` 8.98e-8 (limit 1e-3) |
 | `sim/diode_rect` | Tolerance | pass | 18 | wave `I(C1) max` 3.77e-3 (limit 5e-2) |
 | `sim/jfet_op` | Tolerance | pass | 20 | op `Id(J1)` 5.85e-9 (limit 1e-3) |
 | `sim/mos_inv_dc` | Tolerance | pass | 28 | wave `Is(M1) nrms` 5.14e-5 (limit 5e-3) |
-| `sim/mos_tran` | Tolerance | pass | 19 | wave `I(Rd) max` 9.77e-3 (limit 5e-2) |
+| `sim/mos_tran` | Tolerance | pass | 9 | wave `I(Rd) max` 9.77e-3 (limit 5e-2) |
 | `sim/rc_tran` | Tolerance | pass | 15 | wave `V(out) max` 6.41e-12 (limit 5e-2) |
 | `sim/rl_tran` | Tolerance | pass | 18 | wave `L1:flux max` 6.38e-11 (limit 5e-2) |
 | `sim/rlc_ac` | Tolerance | pass | 34 | wave `I(R2) nrms` 1.50e-14 (limit 5e-3) |
 | `sim/rlc_tran` | Tolerance | pass | 27 | wave `I(C1) nrms` 9.23e-11 (limit 5e-3) |
-| `sim/switch_hyst` | Tolerance | pass | 22 | edge `V(out)` 2.95e-4 (limit 5e-4) |
+| `sim/switch_hyst` | Tolerance | pass | 12 | edge `V(out)` 2.95e-4 (limit 5e-4) |
 | `sim/tf_i` | Tolerance | pass | 3 | tf `I1#input_impedance` 3.10e-5 (limit 1e-3) |
 | `sim/tf_v` | Tolerance | pass | 3 | tf `V1#input_impedance` 1.52e-16 (limit 1e-3) |
 | `sim/vdmos_dc` | Tolerance | pass | 168 | wave `run 1 Is(M1) max` 7.17e-5 (limit 5e-2) |
-| `sim/vdmos_switch` | Tolerance | pass | 21 | wave `V(g) max` 2.89e-2 (limit 5e-2) |
+| `sim/vdmos_switch` | Tolerance | pass | 9 | wave `V(g) max` 2.89e-2 (limit 5e-2) |
 | `sim/xfmr_tran` | Tolerance | pass | 36 | wave `L2:flux max` 4.82e-9 (limit 5e-2) |
-| `sim2/adev_gates` | Tolerance | pass | 115 | wave `V(o6n) nrms` 2.25e-2 (limit 3e-2) |
-| `sim2/adev_misc` | Tolerance | pass | 68 | wave `V(q1n) nrms` 7.87e-3 (limit 3e-2) |
+| `sim2/adev_gates` | Tolerance | pass | 48 | wave `V(o6n) nrms` 2.25e-2 (limit 3e-2) |
+| `sim2/adev_misc` | Tolerance | pass | 21 | wave `V(q1n) nrms` 7.87e-3 (limit 3e-2) |
 | `sim2/adev_ota` | Tolerance | pass | 164 | wave `I8(A10) max` 8.82e-3 (limit 5e-2) |
 | `sim2/bsrc_limits` | Tolerance | pass | 16 | wave `I(R1) nrms` 1.99e-5 (limit 5e-3) |
 | `sim2/cap_q_flux` | Tolerance | pass | 27 | wave `I(C1) max` 3.97e-6 (limit 5e-2) |
@@ -337,14 +299,14 @@ Known difference: LTspice transient with Qco>0 settles away from its own DC solu
 | `sim2/laplace_delay` | Tolerance | pass | 24 | wave `I(R2) nrms` 6.95e-3 (limit 1e-2) |
 | `sim2/laplace_tran` | Tolerance | pass | 24 | wave `I(R2) nrms` 1.09e-3 (limit 5e-3) |
 | `sim2/mos23_dc` | Tolerance | pass | 128 | wave `run 1 Is(M3) nrms` 4.08e-9 (limit 5e-3) |
-| `sim2/mos23_tran` | Tolerance | pass | 28 | wave `I(R1) max` 1.74e-2 (limit 5e-2) |
+| `sim2/mos23_tran` | Tolerance | pass | 15 | wave `I(R1) max` 1.74e-2 (limit 5e-2) |
 | `sim2/noise_bjt` | Tolerance | pass | 31 | meas `nin1k` 8.84e-8 (limit 1e-3) |
 | `sim2/noise_diode` | Tolerance | pass | 20 | meas `n10` 3.56e-6 (limit 1e-3) |
 | `sim2/noise_jfet` | Tolerance | pass | 22 | wave `v(J1.sig) nrms` 1.80e-6 (limit 5e-3) |
 | `sim2/noise_mix` | Tolerance | pass | 84 | wave `v(R5) nrms` 9.35e-8 (limit 5e-3) |
 | `sim2/noise_mos` | Tolerance | pass | 24 | wave `v(M1.rd) nrms` 3.62e-8 (limit 5e-3) |
 | `sim2/noise_passive` | Tolerance | pass | 14 | wave `v(R3) nrms` 3.61e-8 (limit 5e-3) |
-| `sim2/sw_ilimit` | KnownDiff | known-diff | 30 | wave `I(S1) max` 3.86e-1 (limit 5e-2) |
+| `sim2/sw_ilimit` | Tolerance | pass | 30 | wave `V(out) nrms` 9.83e-4 (limit 5e-3) |
 | `sim2/sw_ilimit_ring` | Tolerance | pass | 24 | wave `I(S2) max` 8.10e-4 (limit 5e-2) |
 | `sim2/tline` | Tolerance | pass | 48 | wave `V(c) max` 2.27e-11 (limit 5e-2) |
 | `sim2/tran_startup` | Tolerance | pass | 24 | wave `I(I1) max` 2.83e-8 (limit 5e-2) |
@@ -377,7 +339,7 @@ Known difference: LTspice transient with Qco>0 settles away from its own DC solu
 | `subckt/adv_sw_sub` | Tolerance | pass | 30 | wave `Ix(x4:b) max` 1.19e-8 (limit 5e-2) |
 | `subckt/hier_tran` | Tolerance | pass | 34 | wave `Ix(x3:b) nrms` 5.05e-6 (limit 5e-3) |
 | `subckt/params` | Exact | pass | 13 | op `V(o3)` 1.97e-16 (limit 1e-9) |
-| `switches/adv_csw_hyst` | KnownDiff | known-diff | 60 | wave `I(S1) max` 6.90e-2 (limit 5e-2) |
+| `switches/adv_csw_hyst` | Tolerance | pass | 60 | wave `I(W2) nrms` 3.89e-3 (limit 5e-3) |
 | `switches/adv_sw_ac` | Tolerance | pass | 48 | op `I(S2)` 1.86e-15 (limit 1e-3) |
 | `switches/adv_sw_lser_l2` | Tolerance | pass | 33 | wave `I(V1) max` 1.37e-4 (limit 5e-2) |
 | `switches/iswitch` | Tolerance | pass | 31 | wave `V(b) max` 1.08e-4 (limit 5e-2) |
@@ -399,7 +361,7 @@ Known difference: LTspice transient with Qco>0 settles away from its own DC solu
 | `timestep/sffm_exp_steps` | Tolerance | pass | 23 | wave `I(V1) nrms` 1.03e-10 (limit 5e-3) |
 | `timestep/sine_steps` | Tolerance | pass | 33 | meas `cmax` 1.02e-9 (limit 1e-3) |
 | `tline/adv_tline_step` | Tolerance | pass | 44 | wave `run 2 I(C1) max` 2.15e-10 (limit 5e-2) |
-| `tline/adv_tline_zero` | KnownDiff | known-diff | 57 | wave `Id(T2) max` 4.93e-1 (limit 5e-2) |
+| `tline/adv_tline_zero` | Tolerance | pass | 57 | wave `Id(T2) max` 2.54e-10 (limit 5e-2) |
 | `tline/tline_ac` | Tolerance | pass | 48 | op `I(R2)` 4.71e-13 (limit 1e-3) |
 | `tline/tline_floating` | Tolerance | pass | 66 | wave `V(s) max` 1.11e-4 (limit 5e-2) |
 | `tline/tline_freq` | Tolerance | pass | 54 | wave `Id(T2) max` 6.55e-11 (limit 5e-2) |
@@ -411,11 +373,11 @@ Known difference: LTspice transient with Qco>0 settles away from its own DC solu
 | `urc/urc_isperl` | Tolerance | pass | 138 | wave `I(U1#dlo1) max` 2.05e-2 (limit 5e-2) |
 | `urc/urc_isperl_ac` | Tolerance | pass | 138 | op `V(b)` 3.11e-11 (limit 1e-3) |
 | `urc/urc_tran` | Tolerance | pass | 177 | wave `I(U1#clo1) max` 2.71e-8 (limit 5e-2) |
-| `vbic/caps_ac` | Tolerance | pass | 48 | op `I(Vsub)` 1.36e-6 (limit 1e-3) |
+| `vbic/caps_ac` | Tolerance | pass | 36 | op `Is(Q1)` 8.51e-7 (limit 1e-3) |
 | `vbic/noise` | Tolerance | pass | 38 | wave `v(Q1.rs) nrms` 3.96e-8 (limit 5e-3) |
 | `vbic/output_dc` | Tolerance | pass | 616 | wave `run 3 Ib(Q5) nrms` 2.18e-4 (limit 5e-3) |
 | `vbic/pnp_dc` | Tolerance | pass | 144 | wave `run 1 V(e) nrms` 8.69e-5 (limit 5e-3) |
-| `vbic/qco_tran` | KnownDiff | known-diff | 36 | wave `Ib(Q1) max` 8.52e-1 (limit 5e-2) |
+| `vbic/qco_tran` | KnownDiff | known-diff | 36 | wave `Ib(Q1) max` 7.74e-2 (limit 5e-2) |
 | `vbic/switch_tran` | Tolerance | pass | 39 | wave `Is(Q1) max` 1.97e-2 (limit 5e-2) |
 | `vbic/temp_dc` | Tolerance | pass | 96 | wave `run 3 Ib(Q1) max` 2.95e-4 (limit 5e-2) |
 | `vdmos/ac` | Tolerance | pass | 36 | wave `run 2 V(d1) nrms` 3.21e-10 (limit 5e-3) |
