@@ -975,6 +975,29 @@ mod tests {
     }
 
     #[test]
+    fn trig_in_degrees_table_and_crossing_rules() {
+        let r = run(&[
+            ".meas tran a PARAM sin(30)",
+            ".meas tran b PARAM atan(1)",
+            ".meas tran c PARAM table(1.5,1,10,2,20)",
+            ".meas tran d FIND table(V(out),0,0,1,10) AT 0.5",
+            // ending on the level counts (oracle: meas_when_endpoint)
+            ".meas tran e WHEN V(out)=0 CROSS=LAST",
+            // a crossing up to 7.2% of its sample interval before TD
+            // counts (oracle: .meas TD slack)
+            ".meas tran f WHEN V(out)=0.6 TD=0.61",
+            ".meas tran g WHEN V(out)=0.6 TD=0.62",
+        ]);
+        assert!((r[0].value.unwrap().re - 0.5).abs() < 1e-12);
+        assert!((r[1].value.unwrap().re - 45.0).abs() < 1e-12);
+        assert!((r[2].value.unwrap().re - 15.0).abs() < 1e-12);
+        assert!((r[3].value.unwrap().re - 5.0).abs() < 1e-12);
+        assert_eq!(r[4].at, Some(2.0));
+        assert!((r[5].at.unwrap() - 0.6).abs() < 1e-12);
+        assert!((r[6].at.unwrap() - 1.4).abs() < 1e-12);
+    }
+
+    #[test]
     fn forward_reference_and_param_cursor() {
         let r = run(&[
             ".meas tran p PARAM later*10",

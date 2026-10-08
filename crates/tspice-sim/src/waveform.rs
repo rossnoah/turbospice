@@ -704,4 +704,77 @@ mod tests {
             f64::INFINITY
         );
     }
+
+    fn exp(v: [f64; 6], hmax: f64) -> Waveform {
+        let mut w = Waveform::from_spec(&SourceSpec::Exp {
+            v1: v[0],
+            v2: v[1],
+            td1: v[2],
+            tau1: v[3],
+            td2: v[4],
+            tau2: v[5],
+        })
+        .unwrap();
+        w.resolve_tran(hmax, 1.0);
+        w
+    }
+
+    #[test]
+    fn exp_omitted_td2_tau2() {
+        // oracle values (`.tran 0 5u 0 10n`, hmax 10 ns)
+        // (the oracle values are .meas FIND AT readings, linearly
+        // interpolated between time points)
+        let close = |a: f64, b: f64| (a - b).abs() < 2e-5;
+        let a = exp([0.0, 1.0, 0.0, 1e-6, 0.0, 0.0], 1e-8);
+        assert!(close(a.value(0.5e-6), -0.606530659713));
+        let b = exp([0.0, 1.0, 1e-6, 1e-6, 0.0, 0.0], 1e-8);
+        assert_eq!(b.value(0.5e-6), 0.0);
+        assert!(close(b.value(2e-6), -0.367879441171));
+        // Td2 < Td1 with Tau2 omitted: the taus trade places
+        let c = exp([0.0, 1.0, 1e-6, 1e-6, 0.5e-6, 0.0], 1e-8);
+        assert!(close(c.value(0.7e-6), -0.181263714737));
+        assert!(close(c.value(2e-6), 0.223130160148));
+        // all given: plain formula
+        let f = exp([0.0, 1.0, 1e-6, 1e-6, 0.5e-6, 2e-6], 1e-8);
+        assert!(close(f.value(0.7e-6), -0.0951597543456));
+        // EXP(0 1 1u): zero at all times
+        let e = exp([0.0, 1.0, 1e-6, 0.0, 0.0, 0.0], 1e-8);
+        assert_eq!(e.value(0.5e-6), 0.0);
+        assert!(e.value(2e-6).abs() < 1e-12);
+    }
+
+    #[test]
+    fn pulse_period_stretch_and_halfsine() {
+        // Trise+Ton+Tfall = 7u > Tperiod = 5u: the period becomes 7u
+        let w = Waveform::from_spec(&SourceSpec::Pulse {
+            v1: 0.0,
+            v2: 1.0,
+            td: 0.0,
+            tr: 2e-6,
+            tf: 2e-6,
+            ton: 3e-6,
+            tper: 5e-6,
+            ncycles: None,
+        })
+        .unwrap();
+        assert!((w.value(6e-6) - 0.5).abs() < 1e-12);
+        assert!((w.value(11.5e-6) - 1.0).abs() < 1e-12);
+        let mut h = Waveform::from_spec(&SourceSpec::Pulse {
+            v1: 0.0,
+            v2: 1.0,
+            td: 1e-6,
+            tr: 1e-6,
+            tf: 1e-6,
+            ton: 2e-6,
+            tper: 6e-6,
+            ncycles: None,
+        })
+        .unwrap();
+        if let Waveform::Pulse { halfsine, .. } = &mut h {
+            *halfsine = true;
+        }
+        // a quarter into the rise: (1 - cos(pi/4))/2 (oracle 0.1465)
+        assert!((h.value(1.25e-6) - 0.1464466094).abs() < 1e-9);
+        assert!((h.value(4.5e-6) - 0.5).abs() < 1e-12);
+    }
 }

@@ -1090,3 +1090,119 @@ fn capacitor_parallel_count() {
         assert!(e.contains("Unknown parameter"), "{v}: {e}");
     }
 }
+
+#[test]
+fn vendor_text_values_and_model_types() {
+    // mfg/pn/type text values are kept and ignored (oracle)
+    let r = elab("t\nV1 a 0 1\nR1 a 0 1k mfg=Acme pn=x\nC1 a 0 1n type=X7R mfg=A\n.op\n");
+    let c = &r.circuits[0];
+    assert!(el(c, "r1").extra.contains(&"mfg=Acme".to_string()));
+    assert!(el(c, "c1").extra.contains(&"type=X7R".to_string()));
+    // a numeric parameter still needs a defined value
+    let e = elab_err("t\nV1 a 0 1\nR1 a 0 1k tc1=foo\n.op\n");
+    assert!(e.contains("No such parameter defined"), "{e}");
+    // NVDMOS/PVDMOS are VDMOS; LNPN is accepted for Q
+    let r = elab(
+        "t\nV1 d 0 1\nM1 d d 0 MN\nM2 d d 0 MP\nQ1 d d 0 s QL\n.model MN NVDMOS(vto=3)\n.model MP PVDMOS(vto=-3)\n.model QL LNPN(bf=80)\n.op\n",
+    );
+    let c = &r.circuits[0];
+    assert_eq!(c.models["mn"].kind, "vdmos");
+    assert_eq!(c.models["mp"].kind, "vdmos");
+    assert_eq!(c.models["mp"].params["pchan"], 1.0);
+    assert_eq!(c.models["ql"].kind, "lnpn");
+    assert_eq!(el(c, "q1").nodes.len(), 4);
+}
+
+#[test]
+fn quoted_braces_and_e_table_expression() {
+    let r = elab("t\n.param a=3\nV1 n1 0 {'a+2'}\n.op\n");
+    match &el(&r.circuits[0], "v1").source {
+        Some(SourceSpec::Dc(v)) => assert_eq!(*v, 5.0),
+        s => panic!("{s:?}"),
+    }
+    let r = elab("t\nV1 a 0 2\nE1 e 0 table={V(a)} (0,0) (1,10) (3,20)\n.op\n");
+    let e = el(&r.circuits[0], "e1");
+    assert!(
+        matches!(&e.exprs["value"], tspice_expr::Expr::Call(n, args) if n == "table" && args.len() == 7)
+    );
+}
+
+#[test]
+fn pwl_repeat_from_zero_joins() {
+    let r = elab("t\nV1 a 0 PWL REPEAT FOR 3 (0 0 1u 1 2u 0) ENDREPEAT\n.tran 8u\n");
+    let Some(SourceSpec::Pwl { points }) = &el(&r.circuits[0], "v1").source else {
+        panic!()
+    };
+    assert_eq!(points.len(), 7);
+    assert_eq!(points[3], (3e-6, 1.0));
+    // the joined values must agree (oracle messages)
+    let e = elab_err("t\nV1 a 0 PWL REPEAT FOR 3 (0 1 1u 0) ENDREPEAT\n.tran 5u\n");
+    assert!(e.contains("Last value differs from first value"), "{e}");
+    let e = elab_err("t\nV1 a 0 PWL 0 0 1u 2 REPEAT FOR 2 (0 1 1u 0) ENDREPEAT\n.tran 5u\n");
+    assert!(e.contains("differs from the previous value (2)"), "{e}");
+}
+
+#[test]
+fn current_source_resistor_form() {
+    let r = elab("t\nI2 b 0 R=500\nV2 b 0 1\n.op\n");
+    let e = el(&r.circuits[0], "i2");
+    assert!(matches!(
+        &e.exprs["i"],
+        tspice_expr::Expr::Binary(tspice_expr::BinaryOp::Div, ..)
+    ));
+}
+
+#[test]
+fn options_inside_subckt_rejected() {
+    let e = elab_err(
+        "t\nV1 a 0 1\nX1 a 0 S\n.subckt S p n\n.options gmin=1e-10\nR1 p n 1k\n.ends\n.op\n",
+    );
+    assert!(e.contains("Expected a sequence"), "{e}");
+}
+
+#[test]
+fn subckt_params_are_lexical() {
+    // a subcircuit defined at top level sees the top-level .param, not the
+    // one of the subcircuit that instantiates it (oracle)
+    let r = elab(
+        "t\n.param v=1\n.subckt leaf o\nV1 o 0 {v*2}\n.ends\n.subckt mid o1\n.param v=5\nX1 o1 leaf\n.ends\nX1 n1 mid\n.op\n",
+    );
+    match &el(&r.circuits[0], "x1:x1:v1").source {
+        Some(SourceSpec::Dc(v)) => assert_eq!(*v, 2.0),
+        s => panic!("{s:?}"),
+    }
+}
+
+#[test]
+fn instance_values_are_limited() {
+    let r = elab("t\n.param a=1e250\nV1 a 0 {1e250}\nV2 b 0 {a/1e100}\n.op\n");
+    let c = &r.circuits[0];
+    let dc = |n: &str| match &el(c, n).source {
+        Some(SourceSpec::Dc(v)) => *v,
+        s => panic!("{s:?}"),
+    };
+    assert_eq!(dc("v1"), 1e200);
+    assert_eq!(dc("v2"), 1e150);
+}
+
+#[test]
+fn machine_block_elaborates() {
+    let r = elab(
+        "t\nV1 clk 0 1\nR1 o 0 1k\n.machine 1u\n.state S0 0\n.state S1 1\n.rule S0 S1 V(clk)>0.5\n.rule * S0 V(clk)<0.1\n.output (o) state*1m\n.endmachine\n.tran 1m\n",
+    );
+    let c = &r.circuits[0];
+    let m = c
+        .elements
+        .iter()
+        .find(|e| e.kind == ElementKind::Machine)
+        .expect("machine element");
+    assert_eq!(p(m, "nstate"), 2.0);
+    assert_eq!(p(m, "state1"), 1.0);
+    assert_eq!(p(m, "tripdt"), 1e-6);
+    // the wildcard rule is checked first
+    assert_eq!(p(m, "rule0from"), -1.0);
+    assert_eq!(p(m, "rule1from"), 0.0);
+    assert_eq!(p(m, "rule1to"), 1.0);
+    assert_eq!(m.nodes.len(), 2);
+    assert_eq!(node(c, m.nodes[0]), "o");
+}
