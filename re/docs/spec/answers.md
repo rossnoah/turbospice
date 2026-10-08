@@ -1287,3 +1287,18 @@ From the LTspice 26.1.1 goldens added by the coverage sweeps (`conformance/golde
 | `coverage/directives/opt_misc_accepted`: `.options baudrate=1meg delay=0 ...` | The `.raw` header has `Baudrate: 1e+06` and `Eye Diagram delay: 0` right after `Command:`. The raw writer now writes both when the dataset carries them. |
 | `coverage/directives/ac_list`: `.ac list 1k 10 2.5kHz 100` | `Flags: complex double forward linear`: a list sweep is "forward" even when its frequencies go down. |
 | `coverage/directives/dc_dec`, `dc_oct`: `.dc dec`/`.dc oct` | `Flags: real double forward log`. |
+
+## Diode instance parameters and the idealized diode's ignored parameters (power-devices workstream, 2026-10-08)
+
+From the LTspice 26.1.1 goldens of `coverage/models/diode_ideal/diode_ideal_ac`, `diode_ideal_dc2`,
+`diode_ideal_tran_cjo`, `diode_ideal_tran_tt`, `coverage/models/diode/diode_dc5` and
+`coverage/elements/d_series_n`.
+
+| Case | Observed |
+|---|---|
+| Idealized diode (`Ron` given) with `cjo`, `vj`, `m`, `tt` (up to `cjo=1n`, `tt=10u`) | `.ac` currents are purely real and equal to the diode without them; in a transient the node switches from 0.51 V to -2 V with no charge storage. The idealized diode has no capacitance. |
+| Idealized diode with `rs=1/10/100` | identical to no `rs` |
+| Idealized diode, instance `area=0.1/2/10` | identical to no `area`; instance `m=2` doubles the current |
+| Instance `n=2/3/5` (idealized `Ron=1 Vfwd=0.3`) | n identical diodes in series: at 1 V, n=2 gives (0.5-0.3)/1 = 0.2 A, n=3 gives 0.0333 A; the off-state current is halved for n=2. Berkeley diodes the same (`d_series_n`: n=3 at 1 mA is three junction drops) |
+| Instance `mfactor=3`, `mfact=2` | same as `m=3`, `m=2` |
+| Instance `rpar=10/1k/1e6` with `Rs=10` | a resistor across the junction, inside Rs: at -5 V the current is -5/(10+rpar) |

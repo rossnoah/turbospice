@@ -85,6 +85,9 @@ impl DiodeModelParams {
 
     fn from_model(m: Option<&Model>, p: &SimParams) -> Self {
         let ideal_keys = ["ron", "roff", "vfwd", "vrev", "rrev"];
+        // the idealized diode has no junction capacitance or stored charge:
+        // Cjo, Vj, M and Tt have no effect in .ac or .tran (oracle:
+        // coverage/models/diode_ideal/diode_ideal_ac, _tran_cjo, _tran_tt)
         let ideal = if ideal_keys.iter().any(|k| mgiven(m, k)) {
             let ron = mp(m, "ron", 1e-3);
             let roff = mp(m, "roff", 1.0 / p.gmin);
@@ -103,20 +106,25 @@ impl DiodeModelParams {
         } else {
             None
         };
+        let no_charge = ideal.is_some();
         Self {
             is: mp(m, "is", 1e-14),
             n: mp(m, "n", 1.0),
-            rs: mp(m, "rs", 0.0),
-            tt: mp(m, "tt", 0.0),
-            cjo: m
-                .and_then(|m| {
+            // ... nor a series resistance (oracle: diode_ideal_dc2)
+            rs: if no_charge { 0.0 } else { mp(m, "rs", 0.0) },
+            tt: if no_charge { 0.0 } else { mp(m, "tt", 0.0) },
+            cjo: if no_charge {
+                0.0
+            } else {
+                m.and_then(|m| {
                     m.params
                         .get("cjo")
                         .or(m.params.get("cj0"))
                         .or(m.params.get("cj"))
                         .copied()
                 })
-                .unwrap_or(0.0),
+                .unwrap_or(0.0)
+            },
             vj: mp(m, "vj", 1.0),
             m: mp(m, "m", 0.5),
             fc: mp(m, "fc", 0.5),
@@ -153,6 +161,12 @@ struct Diode {
     k: usize,
     ai: usize,
     area: f64,
+    /// Instance `n`: number of identical diodes in series (the junction
+    /// voltage is V/n, Rs is n*Rs; oracle: coverage/elements/d_series_n).
+    nser: f64,
+    /// Instance `rpar`: conductance across the junction(s), inside Rs
+    /// (oracle: diode_dc5, Rs=10 rpar=10 draws V/20 in reverse).
+    grpar: f64,
     temp: Option<f64>,
     off: bool,
     mp: DiodeModelParams,
@@ -207,7 +221,7 @@ impl Diode {
         self.ibvl = mp.ibvl * area;
         self.vtbvl = mp.nbvl * vt;
         self.ikf = mp.ikf * (1.0 + mp.tikf * dt) * area;
-        let rs = mp.rs * (1.0 + mp.trs1 * dt + mp.trs2 * dt * dt) / area;
+        let rs = mp.rs * (1.0 + mp.trs1 * dt + mp.trs2 * dt * dt) / area * self.nser;
         self.grs = if rs > 0.0 { 1.0 / rs } else { 0.0 };
         self.vcrit = junction::vcrit(self.vte, self.is);
     }
@@ -377,10 +391,17 @@ impl DiodeGroup {
         model: Option<&Model>,
         p: &SimParams,
     ) -> Result<(), SimError> {
-        let area = param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0);
+        // `mfactor`/`mfact` are aliases of `m` (oracle: diode_dc5)
+        let mult = param(e, &["m", "mfactor", "mfact"]).unwrap_or(1.0);
         let mp = DiodeModelParams::from_model(model, p);
-        let perim = param(e, &["perim"]).unwrap_or(mp_or(model, "perim", 0.0))
-            * param(e, &["m"]).unwrap_or(1.0);
+        // the idealized diode ignores `area` (oracle: diode_ideal_dc2)
+        let area = if mp.ideal.is_some() {
+            mult
+        } else {
+            param(e, &["area"]).unwrap_or(1.0) * mult
+        };
+        let nser = param(e, &["n"]).filter(|n| *n > 0.0).unwrap_or(1.0);
+        let perim = param(e, &["perim"]).unwrap_or(mp_or(model, "perim", 0.0)) * mult;
         let sidewall = if mp.ideal.is_none()
             && perim > 0.0
             && (mp_or(model, "isw", 0.0) > 0.0 || mp_or(model, "cjsw", 0.0) > 0.0)
@@ -396,6 +417,10 @@ impl DiodeGroup {
             k: e.nodes[1] as usize,
             ai: e.nodes[0] as usize,
             area,
+            nser,
+            grpar: param(e, &["rpar"])
+                .filter(|r| *r > 0.0)
+                .map_or(0.0, |r| 1.0 / r),
             temp: param(e, &["temp"]),
             off: has_flag(e, "off"),
             mp,
@@ -481,7 +506,8 @@ impl DeviceGroup for DiodeGroup {
             // the sidewall junction shares the main junction's gmin (oracle)
             let gmin = if d.parent.is_some() { 0.0 } else { c.p.gmin };
             let s = d.s;
-            let vnew = c.x[d.ai] - c.x[d.k];
+            // one of the `nser` identical junctions in series
+            let vnew = (c.x[d.ai] - c.x[d.k]) / d.nser;
             let vd = if c.init == InitMode::Junction {
                 if d.off || d.mp.ideal.is_some() {
                     0.0
@@ -490,7 +516,8 @@ impl DeviceGroup for DiodeGroup {
                 }
             } else if let Some(ip) = &d.mp.ideal {
                 let vold = c.st.s[0][s + S_VD];
-                let ilin = c.st.s[0][s + S_ID] + c.st.s[0][s + S_GD] * (vnew - vold);
+                let ilin = c.st.s[0][s + S_ID] + c.st.s[0][s + S_GD] * (vnew - vold)
+                    - d.grpar * d.nser * vnew;
                 let v = ideal_limit(ip, d.area, vnew, vold, ilin);
                 if v != vnew {
                     c.noncon += 1;
@@ -502,6 +529,7 @@ impl DeviceGroup for DiodeGroup {
                 let id_old = c.st.s[0][s + S_ID];
                 let gd_old = c.st.s[0][s + S_GD];
                 let (ilin, _) = d.dc(vnew, gmin);
+                let ilin = ilin + d.grpar * d.nser * vnew;
                 let ihat = id_old + gd_old * (vnew - vold);
                 if !c.current_converged(ihat, ilin) {
                     c.noncon += 1;
@@ -521,6 +549,11 @@ impl DeviceGroup for DiodeGroup {
             };
             let (mut id, mut gd) = d.dc(vd, gmin);
             let (q, cap) = d.charge(vd, id - gmin * vd, gd - gmin);
+            if d.grpar > 0.0 {
+                // per junction: the string voltage is nser*vd
+                id += d.grpar * d.nser * vd;
+                gd += d.grpar * d.nser;
+            }
             d.cap = cap;
             d.gdc = gd;
             c.st.s[0][s + S_Q] = q;
@@ -536,7 +569,8 @@ impl DeviceGroup for DiodeGroup {
                 id += iq;
                 gd += ag0 * cap;
             }
-            c.stamp_g(&d.h, gd);
+            // in terms of the total voltage n*vd: conductance gd/n
+            c.stamp_g(&d.h, gd / d.nser);
             c.stamp_i(d.ai, d.k, id - gd * vd);
             if d.ai != d.a {
                 c.stamp_g(&d.hrs, d.grs);
@@ -545,7 +579,7 @@ impl DeviceGroup for DiodeGroup {
     }
     fn load_ac(&mut self, c: &mut AcCtx) {
         for d in &self.devs {
-            c.stamp_y(&d.h, Complex64::new(d.gdc, c.omega * d.cap));
+            c.stamp_y(&d.h, Complex64::new(d.gdc, c.omega * d.cap) / d.nser);
             if d.ai != d.a {
                 c.stamp_g(&d.hrs, d.grs);
             }
@@ -566,7 +600,7 @@ impl DeviceGroup for DiodeGroup {
             if d.mp.ideal.is_some() {
                 // idealized diode: `rs` is the thermal noise of the present
                 // region's resistance (Ron/Roff/Rrev), `sid` plain shot noise
-                let vd = c.x[d.ai] - c.x[d.k];
+                let vd = (c.x[d.ai] - c.x[d.k]) / d.nser;
                 let (_, g) = d.dc(vd, 0.0);
                 push("rs", d.ai, d.k, c.thermal(g));
                 push("sid", d.ai, d.k, c.shot(id));
@@ -660,7 +694,7 @@ impl DeviceGroup for DiodeGroup {
     }
     fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {
         for d in &self.devs {
-            let i = (x[d.ai] - x[d.k]) * Complex64::new(d.gdc, omega * d.cap);
+            let i = (x[d.ai] - x[d.k]) * Complex64::new(d.gdc, omega * d.cap) / d.nser;
             if d.parent.is_some() {
                 *out.last_mut().expect("main junction precedes") += i;
             } else {

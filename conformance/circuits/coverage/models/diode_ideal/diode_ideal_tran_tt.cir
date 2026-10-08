@@ -1,5 +1,4 @@
 * Idealized diode D (Ron/Vfwd/Vrev), tran bench: tt
-* tspice: tier=known-diff reason="wrong-result: idealized diode with tt: transient turn-off differs (LTspice 0.51 V, ours -2 V)"
 V1 a 0 PULSE(1 -2 200n 2n 2n 400n 1u)
 Rbase a nbase 50
 Dbase nbase 0 MB

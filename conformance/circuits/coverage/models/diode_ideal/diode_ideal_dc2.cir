@@ -1,5 +1,4 @@
 * Idealized diode D (Ron/Vfwd/Vrev), dc bench: revepsilon rs is n area m n
-* tspice: tier=known-diff reason="wrong-result: idealized diode: instance area (LTspice ignores it), instance n, and rs combine differently"
 V1 a 0 0
 Dbase a 0 MB
 Drevepsilon0 a 0 Mrevepsilon0
