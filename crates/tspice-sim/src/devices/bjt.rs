@@ -493,7 +493,10 @@ impl Bjt {
         if t.bvcbo.is_finite() && t.bvcbo > 0.0 {
             let vcb = -vbc;
             if vcb.v > 0.0 {
-                let r = (vcb / t.bvcbo).powf(m.nbvcbo).minf(0.999);
+                // LTspice limits Vcb/BVcbo (not the power) just below 1:
+                // at and above BVcbo M-1 is 2e6 with nBVcbo=5 and 1e7
+                // with nBVcbo=1 (oracle, re/docs/spec/answers.md)
+                let r = (vcb / t.bvcbo).minf(1.0 - 1e-7).powf(m.nbvcbo);
                 let mm1 = r / (1.0 - r);
                 let iav = itr * mm1;
                 cc += iav;

@@ -1272,3 +1272,9 @@ Oracle: the coverage goldens `bjt_temp5`, `diode_temp3`, `jfet_temp1`, `mos1_tem
 | `t_rel_gobal` (model, LTspice's spelling) | Not a plain offset: the device runs at temp + t_rel_gobal + 273.15 degC. A diode with t_rel_gobal=-10 at temp=-40 has a reverse current of 1.05e-6 A at -10 V (Is=1e-14), which is Is at 496 K; every device and every step agrees with this to 1e-6. |
 | `t_rel_local` | No effect at the top level. |
 | MOS levels 1/3/6 above ~280 degC | The temperature-scaled surface potential (SPICE `fact2*phio + pbfact`) goes negative; with GAMMA=0 Vto is just Vbi and LTspice's currents are reproduced to 1e-6 (no clamping of phi). |
+
+## BJT `BVcbo` avalanche multiplication above breakdown (options workstream, 2026-10-08)
+
+Oracle: `Q c b 0` with Vb = 0.6 V fixed, Vc swept 0..8 V, models `NPN`, `NPN(bvcbo=5)`, `NPN(bvcbo=5 nbvcbo=1)` (no series resistances). The extra collector current is Ic0*(M-1) with M-1 = r/(1-r), r = (Vcb/BVcbo)^nBVcbo, below BVcbo to 1e-6. At and above BVcbo M-1 is constant: 2.0e6 with nBVcbo=5 and 1.0e7 with nBVcbo=1, i.e. LTspice limits Vcb/BVcbo to 1-1e-7 before raising it to nBVcbo. The extra current leaves through the base.
+
+With Rb=100, Rc=5, Re=1 and Vc=5 V, bvcbo=5 latches (the avalanche current raises the internal base through Rb); in the nested sweep `.dc Vb 0.3 1.3 0.1 Vc -1 5 3` LTspice finds the low branch at Vb=0.3 V and the latched one from 0.4 V, turbo-spice the other way round (`coverage/models/bjt/bjt_dc7`, known-diff).
