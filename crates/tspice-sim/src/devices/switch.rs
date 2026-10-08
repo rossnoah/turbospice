@@ -648,8 +648,12 @@ impl DeviceGroup for SwitchGroup {
             // whose Vt point the secant lands on exactly) would put the
             // state change into that long step, and the edge early by half
             // of it (bench issue 1: 5 ns step, the edge of an inductive
-            // load 3 ns early). LTspice lands just before the threshold and
-            // crosses in 1 ns (oracle: `switches/sw_edge_on_vt`). Hysteretic
+            // load 3 ns early). LTspice lands on the threshold too, and
+            // whether it has toggled there is decided by round-off of the
+            // landing time; it had not at 117 of 134 such landings
+            // (oracle: six ideal-switch bucks; `switches/sw_edge_on_vt`,
+            // `switches/sw_edge_on_vt_multi`), so tspice lands just before
+            // and crosses in 1 ns. Hysteretic
             // switches keep a landing step of up to 16 ns as the crossing
             // (oracle: `switches/adv_csw_hyst`). A few retries at most, in
             // case a nonlinear control keeps the landing past the threshold.

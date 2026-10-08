@@ -434,6 +434,60 @@ pub struct TranSpec {
 /// Duration of the `.tran startup` source ramp (oracle OQ-A5).
 const STARTUP_RAMP: f64 = 20e-6;
 
+/// Stall guard of the transient loop: 50 windows in a row of accepted
+/// steps in which Newton keeps failing while the time hardly moves end the
+/// run like a too-small step (bench issue 6 wrote 38 M points: the step
+/// cycled 10..80 ps, failing Newton every fourth step, without ever falling
+/// below hmin). A single window is not enough: a mains bridge with 1 uOhm
+/// diodes at reltol=1e-6 crawls like that for 10k steps at a diode
+/// turn-off and then recovers (bench bridge_tiny_rs_1u, 1.2 M points in
+/// total). A window is slow only if at least 20 % of its steps failed
+/// Newton: a long run that is merely slow (small steps that converge) never
+/// trips it, however little of the span a window covers.
+struct StallGuard {
+    span: f64,
+    t0: f64,
+    steps: u64,
+    fails: u64,
+    run: u32,
+}
+
+impl StallGuard {
+    const WINDOW: u64 = 10_000;
+    const WINDOWS: u32 = 50;
+
+    fn new(t: f64, span: f64) -> Self {
+        Self {
+            span,
+            t0: t,
+            steps: 0,
+            fails: 0,
+            run: 0,
+        }
+    }
+    /// A Newton failure (the step is retried).
+    fn fail(&mut self) {
+        self.fails += 1;
+    }
+    /// An accepted step ending at `t`.
+    fn accepted(&mut self, t: f64) {
+        self.steps += 1;
+        if self.steps >= Self::WINDOW {
+            let slow = self.fails * 5 >= Self::WINDOW && t - self.t0 < self.span * 1e-3;
+            self.run = if slow { self.run + 1 } else { 0 };
+            self.t0 = t;
+            self.steps = 0;
+            self.fails = 0;
+        }
+    }
+    fn stalled(&self) -> bool {
+        self.run >= Self::WINDOWS
+    }
+    fn reset(&mut self) {
+        self.run = 0;
+    }
+}
+
 fn tran(
     ckt: &FlatCircuit,
     eng: &mut Engine,
@@ -689,21 +743,9 @@ fn tran(
     let mut next_cn = next_corner(eng, t);
     let itl4 = eng.opts.itl4.max(10);
     let mut fails_in_row = 0u32;
-    // Stall guard: 50 windows in a row of accepted steps in which Newton
-    // keeps failing while the time hardly moves end the run like a
-    // too-small step (bench issue 6 wrote 38 M points: the step cycled
-    // 10..80 ps, failing Newton every fourth step, without ever falling
-    // below hmin). A single window is not enough: a mains bridge with
-    // 1 uOhm diodes at reltol=1e-6 crawls like that for 10k steps at a
-    // diode turn-off and then recovers (bench bridge_tiny_rs_1u, 1.2 M
-    // points in total).
-    const STALL_WINDOW: u64 = 10_000;
-    const STALL_WINDOWS: u32 = 50;
-    let mut stall_t0 = t;
-    let mut stall_n0 = 0u64;
-    let mut stall_fails = 0u64;
-    let mut stall_run = 0u32;
-    let mut stalled = false;
+    // the step tried when the current run of Newton failures began
+    let mut h_fail0 = 0.0f64;
+    let mut stall = StallGuard::new(t, tstop - t_begin);
     let debug = std::env::var_os("TSPICE_DEBUG_TRAN").is_some();
     while t < tstop * (1.0 - 1e-12) {
         if opts.cancelled() {
@@ -795,14 +837,37 @@ fn tran(
                     node: eng.singular_name(i),
                 });
             }
+            if fails_in_row == 0 {
+                h_fail0 = hstep;
+            }
             fails_in_row += 1;
-            stall_fails += 1;
+            stall.fail();
             h = hstep / 8.0;
             intent = h;
             trip_rest = None;
             order = 1;
             rejected += 1;
-            if h < hmin || fails_in_row > 60 || stalled {
+            let give_up = h < hmin || fails_in_row > 60 || stall.stalled();
+            if give_up && !eng.p.smooth_charge && eng.groups.iter().any(|g| g.kind() == "M") {
+                // Convergence fallback, beyond LTspice: under forward body
+                // bias the level 1-3 gate charge steps at threshold, which
+                // LTspice keeps and which can stop Newton at any step size
+                // (LTspice aborts there too: bench issues 2 and 4). Retry
+                // the rest of the run with the step smoothed out. Runs
+                // that LTspice completes never get here, so they keep its
+                // charge exactly (the ringing it causes included).
+                eng.p.smooth_charge = true;
+                eng.warnings.push(format!(
+                    "Time step too small at t={t:e}: MOS gate charge smoothed at threshold \
+                     under forward body bias for the rest of the run"
+                ));
+                fails_in_row = 0;
+                stall.reset();
+                h = h_fail0;
+                intent = h;
+                continue;
+            }
+            if give_up {
                 let error = SimError::TimestepTooSmall {
                     time: t,
                     culprit: eng
@@ -880,14 +945,7 @@ fn tran(
             t + hstep
         };
         nsteps += 1;
-        if nsteps - stall_n0 >= STALL_WINDOW {
-            let slow = stall_fails * 5 >= STALL_WINDOW && t - stall_t0 < (tstop - t_begin) * 1e-3;
-            stall_run = if slow { stall_run + 1 } else { 0 };
-            stalled = stall_run >= STALL_WINDOWS;
-            stall_t0 = t;
-            stall_n0 = nsteps;
-            stall_fails = 0;
-        }
+        stall.accepted(t);
         eng.states.rotate();
         let tnow = t;
         let mut event = false;
@@ -1586,4 +1644,65 @@ fn find_isource_nodes(ckt: &FlatCircuit, name: &str) -> Option<(usize, usize)> {
                 && e.kind == tspice_netlist::circuit::ElementKind::CurrentSource
         })
         .map(|e| (e.nodes[0] as usize, e.nodes[1] as usize))
+}
+
+#[cfg(test)]
+mod stall_tests {
+    use super::StallGuard;
+
+    /// Feed `windows` windows of accepted steps, each advancing the time by
+    /// `dt` and with `fails` Newton failures per window.
+    fn feed(g: &mut StallGuard, t: &mut f64, windows: u32, dt: f64, fails: u64) {
+        for _ in 0..windows {
+            for k in 0..StallGuard::WINDOW {
+                if k < fails {
+                    g.fail();
+                }
+                *t += dt;
+                g.accepted(*t);
+            }
+        }
+    }
+
+    #[test]
+    fn crawling_newton_failures_stall_after_50_windows() {
+        // bench issue 6: 1e-4 of the span per window, every fourth step failing
+        let span = 1e-3;
+        let (mut g, mut t) = (StallGuard::new(0.0, span), 0.0);
+        let dt = span * 1e-4 / StallGuard::WINDOW as f64;
+        feed(&mut g, &mut t, 49, dt, 2_500);
+        assert!(!g.stalled());
+        feed(&mut g, &mut t, 1, dt, 2_500);
+        assert!(g.stalled());
+        g.reset();
+        assert!(!g.stalled());
+    }
+
+    #[test]
+    fn slow_but_converging_run_never_stalls() {
+        // a 1 MHz converter over 100 ms: each 10k-step window covers less
+        // than 1e-3 of the span, but Newton rarely fails
+        let span = 0.1;
+        let (mut g, mut t) = (StallGuard::new(0.0, span), 0.0);
+        let dt = span * 0.9e-3 / StallGuard::WINDOW as f64;
+        feed(&mut g, &mut t, 200, dt, 1_999);
+        assert!(!g.stalled());
+    }
+
+    #[test]
+    fn a_recovering_window_restarts_the_count() {
+        // bench bridge_tiny_rs_1u: slow windows broken by a fast one
+        let span = 1e-3;
+        let (mut g, mut t) = (StallGuard::new(0.0, span), 0.0);
+        let slow = span * 1e-4 / StallGuard::WINDOW as f64;
+        let fast = span * 1e-2 / StallGuard::WINDOW as f64;
+        for _ in 0..5 {
+            feed(&mut g, &mut t, 40, slow, 3_000);
+            feed(&mut g, &mut t, 1, fast, 3_000);
+        }
+        assert!(!g.stalled());
+        // and failures that keep the time moving are not a stall either
+        feed(&mut g, &mut t, 100, fast, 5_000);
+        assert!(!g.stalled());
+    }
 }

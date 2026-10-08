@@ -1,0 +1,17 @@
+* Gate charge under forward body bias through threshold: the gates ramp across vth while the
+* bulk is forward biased (NMOS +0.3 V, PMOS 0.3 V below its source)
+* tspice: tier=tolerance signals=I(Vg),I(Vg2) nrms=0.1 maxerr=0.15 reason="LTspice's gate charge steps at the depletion/inversion boundary under forward bias and trap rings on that step until the end (the ringing is sensitive to time-point placement); tspice keeps the step (its smoothing is only a fallback for runs that would otherwise abort)"
+Vd d 0 5
+Vb b 0 0.3
+Vg g 0 PWL(0 0 1u 2)
+M1 d g 0 b NM W=1m L=1u
+Vd2 d2 0 -3.3
+Vb2 b2 0 1.7
+Vg2 g2 0 PWL(0 2 1u 0)
+M2 d2 g2 2 b2 PM W=1m L=1u
+Vs2 2 0 2
+.model NM NMOS(Level=1 Vto=0.7 Kp=110e-6 Gamma=0.45 Phi=0.7 Tox=20e-9)
+.model PM PMOS(Level=1 Vto=-0.7 Kp=50e-6 Gamma=0.45 Phi=0.7 Tox=20e-9)
+.tran 0 1u
+.options numdgt=16 plotwinsize=0
+.end

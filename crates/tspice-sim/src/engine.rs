@@ -181,6 +181,7 @@ impl Engine {
             ),
             smallsig: false,
             noise_an: false,
+            smooth_charge: false,
         };
         let mut res = ResistorGroup::default();
         let mut cap = CapacitorGroup::default();

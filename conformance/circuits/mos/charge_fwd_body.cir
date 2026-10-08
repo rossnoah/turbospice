@@ -1,5 +1,5 @@
 * Gate charge of levels 1-3 under forward body bias: the bulk ramps -0.3 -> +0.3 V
-* tspice: tier=tolerance signals=I(Vg1),I(Vg2),I(Vg3) reason="in inversion LTspice's gate charge uses the body bias clamped at 0, while its depletion charge follows vgb, so the charge steps at the depletion/inversion boundary under forward bias; tspice keeps that and only fades the step out over the first 0.1 V of inversion (bench issue 2), which these gate voltages do not reach"
+* tspice: tier=tolerance signals=I(Vg1),I(Vg2),I(Vg3) reason="in inversion LTspice's gate charge uses the body bias clamped at 0, while its depletion charge follows vgb, so the charge steps at the depletion/inversion boundary under forward bias; tspice keeps that (see mos/charge_fwd_threshold)"
 Vd d 0 5
 Vb b 0 PWL(0 -0.3 1u 0.3)
 Vg1 g1 0 0.3

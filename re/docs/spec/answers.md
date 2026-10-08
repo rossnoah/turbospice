@@ -254,12 +254,18 @@ S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL g
   before) the crossing, then takes a 1 ns step across, then restarts with 16× that step
   (1.6e-8 after 1e-9; 1.339e-7 after an 8.37e-9 crossing step) and doubles. A control exactly
   on Vt after landing is decided by round-off (`sim/buck`: ON at 20.005 µs, OFF at 10.005 µs).
-  tspice (Vh = 0) treats a landing step that ends exactly on Vt like LTspice's OFF case: it
+  Over six fresh ideal-switch bucks (PULSE gates with 5–30 ns edges, Vt = 2–5 V, 100 µs, edges
+  read at V(sw) = 6 V) LTspice had **not** toggled at 117 of 134 exact landings. tspice (Vh = 0)
+  therefore always takes the not-toggled case: it
   lands just before and crosses with 1 ns (`switches/sw_edge_on_vt`: a 5 ns step from the
   PULSE corner to the 2.5 V point of a 10 ns gate fall; LTspice's V(sw) falls 0.47 ns after the
   threshold, crossing inside the 5 ns step put it 2.7 ns early with an inductive load). This
   matches 6 of the first 12 V(sw) edges of `sim/buck` to < 1e-11 s (previously 2); in the
-  others LTspice's round-off put the state change into the landing step. Hysteretic switches keep landing steps of up to 16 ns as the crossing
+  others LTspice's round-off put the state change into the landing step, and tspice's edge is
+  2–3 ns late there (`sim/buck` V(sw) nrms 0.080, was 0.032). On the six bucks the summed edge
+  error against LTspice is 5.3/27/2.2/5.3/6.8 ns and 941 ns (a DCM case) with this rule, against
+  26/76/26/37/13 ns and 33 µs (edges lost) when tspice's own round-off decides, as on `main`
+  (`switches/sw_edge_on_vt_multi`: 39 of 40 edges within 0.01 ns, one 1.8 ns late). Hysteretic switches keep landing steps of up to 16 ns as the crossing
   (`switches/adv_csw_hyst`: an 11.3 ns landing step matches LTspice).
   The 16× restart is still subject to the truncation-error check, with divided differences
   that span the jump: when the switch opens an inductor into a clamp (`timestep/switch_event_lte`,
@@ -539,14 +545,18 @@ with Vto=−.7 γ=.4 φ=.65 has vfb = +0.2725 in n-normalized voltages), K1 = mo
   steps there. Newton cannot converge on a charge step at small time steps, which is why
   CMOS rings and latches abort at `reltol` ≤ 1e-5 in LTspice (5-stage level-3 ring: "time step
   too small … Mp4"; SR latch at 1e-5: "… instance Mpa1"; at 3e-6 it runs > 90 s) and did in
-  tspice (bench issues 2 and 4). **tspice deviates on purpose, near threshold only:** its
-  transient charge keeps LTspice's form but adds the size of the step, cox·k1·(√((√φ + k1/2)² −
-  vbs) − k1/2 − √φ), to qg (and takes it from qb) at vgs = vth, fading quadratically to zero
-  0.1 V into inversion. The charge is continuous, identical for vbs ≤ 0 and beyond 0.1 V of
-  inversion; the AC matrix keeps the clamped form. An earlier version used the unclamped body
-  bias everywhere in inversion: that also converged, but moved the converged period of an
-  11-stage level-1 ring by +3.2e-4 (bench ring_l1_11 at reltol 2.5e-7: LTspice 1.4988567 ns,
-  tspice now 1.4988565 ns, unclamped 1.4993422 ns).
+  tspice (bench issues 2 and 4). The step also sets off trapezoidal ringing in the gate current
+  that lasts for the rest of the run (`mos/charge_fwd_threshold`: level 1 NMOS with the bulk at
+  +0.3 V and a PMOS mirror, gates ramped 0 → 2 V over 1 µs: I(Vg) rings at ±1.8e-4 A until
+  1 µs). tspice keeps LTspice's charge and reproduces that ringing. **Only as a convergence
+  fallback** (a run that would otherwise abort with a too-small step, which LTspice does too)
+  tspice switches, for the rest of the run, to a smoothed charge: it adds the size of the step,
+  cox·k1·(√((√φ + k1/2)² − vbs) − k1/2 − √φ), to qg (and takes it from qb) at vgs = vth, fading
+  quadratically to zero 0.1 V into inversion, and differentiates the clamp exactly. It logs a
+  warning when it does. A first version used the smoothed charge in every transient: the charge
+  values were LTspice's away from threshold, but the ringing was gone (I(Vg) peaks 100× smaller,
+  waveform nrms 0.86 against 0.05). An unclamped body bias everywhere in inversion also
+  converged, but moved the converged period of an 11-stage level-1 ring by +3.2e-4.
 - The 16-element capacitance matrix matches to 1e-9 for NMOS/PMOS, levels 1–3.
 - Transient step control uses the gate and drain charges (and the junction charges), not the
   bulk charge: the accepted time points of `charge_tran` match LTspice exactly.

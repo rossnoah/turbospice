@@ -1040,7 +1040,7 @@ impl DeviceGroup for MosGroup {
                         vbi: vfb + d.phi,
                         phi: d.phi,
                         k1: d.m.k1,
-                        exact: tran,
+                        exact: tran && ck.p.smooth_charge,
                     };
                     if !rev {
                         let ch = charges(&p, vgs, vds, vbs);

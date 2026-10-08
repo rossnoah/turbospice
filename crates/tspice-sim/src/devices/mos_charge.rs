@@ -147,10 +147,11 @@ pub struct ChargePar {
     pub vbi: f64,
     pub phi: f64,
     pub k1: f64,
-    /// Transient form: exact derivatives of the clamped body bias (zero
-    /// in vbs under forward bias) and no charge step at the
-    /// depletion/inversion boundary (see [`charges`]). The small-signal
-    /// matrix keeps LTspice's form (`false`).
+    /// Smoothed form: exact derivatives of the clamped body bias (zero in
+    /// vbs under forward bias) and no charge step at the
+    /// depletion/inversion boundary (see [`charges`]). Only a transient
+    /// convergence fallback (`SimParams::smooth_charge`): LTspice keeps the
+    /// step, and the trap ringing it sets off (`mos/charge_fwd_threshold`).
     pub exact: bool,
 }
 
@@ -170,9 +171,10 @@ pub fn charges(p: &ChargePar, vgs: f64, vds: f64, vbs: f64) -> Charges {
     // charge is linear in vbs > 0 with about 1/7 of the slope at 0, while
     // the depletion charge follows vgb). A charge step defeats Newton at
     // small time steps (CMOS outputs overshooting a rail put the source
-    // junction of the off device in forward bias), so the transient model
-    // (`exact`) differentiates the clamp exactly and fades the step out
-    // over the first `BLEND` volts of inversion (below).
+    // junction of the off device in forward bias). When a run would abort
+    // on that, the smoothed model (`exact`) differentiates the clamp
+    // exactly and fades the step out over the first `BLEND` volts of
+    // inversion (below).
     let bsc = if p.exact && vbs > 0.0 {
         D::c(0.0)
     } else {
@@ -221,7 +223,9 @@ pub fn charges(p: &ChargePar, vgs: f64, vds: f64, vbs: f64) -> Charges {
         // one cox*k1*(sqrt((sqrt(phi) + k1/2)^2 - vbs) - k1/2). Their
         // difference is added to qg (and taken from qb, so no charge is
         // created) and decays quadratically to 0 over BLEND volts of vgst.
-        // Identical to LTspice for vbs <= 0 and away from threshold.
+        // The charge is LTspice's for vbs <= 0 and beyond BLEND, but the
+        // waveform is not: LTspice's trap rings on the step for the rest
+        // of the run, so this is a fallback only.
         const BLEND: f64 = 0.1;
         let u = (g - vth) * (1.0 / BLEND);
         if u.v < 1.0 {
