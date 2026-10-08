@@ -266,3 +266,38 @@ fn tf_vector_types() {
     );
     assert_eq!(ds.variables[2].name, "V2#Output_impedance");
 }
+
+/// A 5-stage level-3 CMOS ring at reltol=1e-5 (bench issue 2): the gate
+/// charge steps at threshold under forward body bias and the step becomes
+/// too small (LTspice aborts too). The run completes with the smoothed
+/// charge as a fallback and says so; at the default reltol the fallback is
+/// not needed and LTspice's charge is kept.
+#[test]
+fn mos_charge_smoothing_is_a_fallback_only() {
+    let ring = |reltol: &str| {
+        let mut s = String::from(
+            "ring\nVdd vdd 0 3.3\n\
+             .model NM3 NMOS(Level=3 Vto=0.65 Kp=100e-6 Gamma=0.5 Phi=0.7 Tox=15e-9 Nsub=1e16 Uo=550 Vmax=1.5e5 Theta=0.1 Eta=0.02 Kappa=0.2 Xj=0.2e-6 Ld=0.05e-6 Cgso=2.5e-10 Cgdo=2.5e-10 Cj=2e-4 Cjsw=1e-9 Pb=0.8)\n\
+             .model PM3 PMOS(Level=3 Vto=-0.7 Kp=40e-6 Gamma=0.55 Phi=0.7 Tox=15e-9 Nsub=1.5e16 Uo=200 Vmax=1.2e5 Theta=0.12 Eta=0.02 Kappa=0.2 Xj=0.2e-6 Ld=0.05e-6 Cgso=2.5e-10 Cgdo=2.5e-10 Cj=3e-4 Cjsw=1.2e-9 Pb=0.8)\n",
+        );
+        for k in 0..5 {
+            let (a, b) = (format!("n{k}"), format!("n{}", (k + 1) % 5));
+            s += &format!(
+                "Mn{k} {b} {a} 0 0 NM3 W=2e-06 L=1e-06\nMp{k} {b} {a} vdd vdd PM3 W=5e-06 L=1e-06\nCl{k} {b} 0 10e-15\n"
+            );
+        }
+        s += &format!(".ic V(n0)=0\n.tran 1.2e-10 3e-8\n.options reltol={reltol}\n.end\n");
+        run(&s)
+    };
+    let smoothed = |ds: &Dataset| {
+        ds.meta
+            .iter()
+            .any(|(k, v)| k == "Warning" && v.contains("gate charge smoothed"))
+    };
+    let tight = ring("1e-5");
+    assert!(smoothed(&tight), "{:?}", tight.meta);
+    let t = real(&tight, "time", 0);
+    assert!((t.last().unwrap() - 3e-8).abs() < 1e-15);
+    let normal = ring("1e-3");
+    assert!(!smoothed(&normal), "{:?}", normal.meta);
+}

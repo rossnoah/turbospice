@@ -434,6 +434,60 @@ pub struct TranSpec {
 /// Duration of the `.tran startup` source ramp (oracle OQ-A5).
 const STARTUP_RAMP: f64 = 20e-6;
 
+/// Stall guard of the transient loop: 50 windows in a row of accepted
+/// steps in which Newton keeps failing while the time hardly moves end the
+/// run like a too-small step (bench issue 6 wrote 38 M points: the step
+/// cycled 10..80 ps, failing Newton every fourth step, without ever falling
+/// below hmin). A single window is not enough: a mains bridge with 1 uOhm
+/// diodes at reltol=1e-6 crawls like that for 10k steps at a diode
+/// turn-off and then recovers (bench bridge_tiny_rs_1u, 1.2 M points in
+/// total). A window is slow only if at least 20 % of its steps failed
+/// Newton: a long run that is merely slow (small steps that converge) never
+/// trips it, however little of the span a window covers.
+struct StallGuard {
+    span: f64,
+    t0: f64,
+    steps: u64,
+    fails: u64,
+    run: u32,
+}
+
+impl StallGuard {
+    const WINDOW: u64 = 10_000;
+    const WINDOWS: u32 = 50;
+
+    fn new(t: f64, span: f64) -> Self {
+        Self {
+            span,
+            t0: t,
+            steps: 0,
+            fails: 0,
+            run: 0,
+        }
+    }
+    /// A Newton failure (the step is retried).
+    fn fail(&mut self) {
+        self.fails += 1;
+    }
+    /// An accepted step ending at `t`.
+    fn accepted(&mut self, t: f64) {
+        self.steps += 1;
+        if self.steps >= Self::WINDOW {
+            let slow = self.fails * 5 >= Self::WINDOW && t - self.t0 < self.span * 1e-3;
+            self.run = if slow { self.run + 1 } else { 0 };
+            self.t0 = t;
+            self.steps = 0;
+            self.fails = 0;
+        }
+    }
+    fn stalled(&self) -> bool {
+        self.run >= Self::WINDOWS
+    }
+    fn reset(&mut self) {
+        self.run = 0;
+    }
+}
+
 fn tran(
     ckt: &FlatCircuit,
     eng: &mut Engine,
@@ -610,8 +664,6 @@ fn tran(
     let mut trip_rest: Option<f64> = None;
     let mut order = 1usize;
     let mut first = true;
-    // steps after a discontinuity whose LTE history spans the jump
-    let mut lte_skip = 0u32;
     let mut xprev = eng.x.clone();
     let mut xprev2 = eng.x.clone();
     let mut have_prev2 = false;
@@ -691,6 +743,9 @@ fn tran(
     let mut next_cn = next_corner(eng, t);
     let itl4 = eng.opts.itl4.max(10);
     let mut fails_in_row = 0u32;
+    // the step tried when the current run of Newton failures began
+    let mut h_fail0 = 0.0f64;
+    let mut stall = StallGuard::new(t, tstop - t_begin);
     let debug = std::env::var_os("TSPICE_DEBUG_TRAN").is_some();
     while t < tstop * (1.0 - 1e-12) {
         if opts.cancelled() {
@@ -736,8 +791,23 @@ fn tran(
             let l0 = (h + h1) * (h + h1 + h2) / (h1 * (h1 + h2));
             let l1 = -h * (h + h1 + h2) / (h1 * h2);
             let l2 = h * (h + h1) / ((h1 + h2) * h2);
+            let r = h / h1;
             for (((x, &a), &b), &c) in eng.x.iter_mut().zip(&xprev).zip(&xprev2).zip(&xprev3) {
-                *x = l0 * a + l1 * b + l2 * c;
+                let quad = l0 * a + l1 * b + l2 * c;
+                let lin = a + (a - b) * r;
+                // A quadratic through a jump overshoots backwards: after
+                // -5, +5, +5 (a comparator that just flipped) it predicts
+                // -5 and Newton lands in the other state of a bistable
+                // circuit, which then flips at every step (bench
+                // relax_hardcomp). Where the quadratic term is as large as
+                // the swing of the three points, extrapolate linearly.
+                let lo = a.min(b).min(c);
+                let hi = a.max(b).max(c);
+                *x = if (quad - lin).abs() > 0.75 * (hi - lo) {
+                    lin
+                } else {
+                    quad
+                };
             }
         } else if predict && have_prev2 {
             let r = hstep / hist[0];
@@ -767,13 +837,37 @@ fn tran(
                     node: eng.singular_name(i),
                 });
             }
+            if fails_in_row == 0 {
+                h_fail0 = hstep;
+            }
             fails_in_row += 1;
+            stall.fail();
             h = hstep / 8.0;
             intent = h;
             trip_rest = None;
             order = 1;
             rejected += 1;
-            if h < hmin || fails_in_row > 60 {
+            let give_up = h < hmin || fails_in_row > 60 || stall.stalled();
+            if give_up && !eng.p.smooth_charge && eng.groups.iter().any(|g| g.kind() == "M") {
+                // Convergence fallback, beyond LTspice: under forward body
+                // bias the level 1-3 gate charge steps at threshold, which
+                // LTspice keeps and which can stop Newton at any step size
+                // (LTspice aborts there too: bench issues 2 and 4). Retry
+                // the rest of the run with the step smoothed out. Runs
+                // that LTspice completes never get here, so they keep its
+                // charge exactly (the ringing it causes included).
+                eng.p.smooth_charge = true;
+                eng.warnings.push(format!(
+                    "Time step too small at t={t:e}: MOS gate charge smoothed at threshold \
+                     under forward body bias for the rest of the run"
+                ));
+                fails_in_row = 0;
+                stall.reset();
+                h = h_fail0;
+                intent = h;
+                continue;
+            }
+            if give_up {
                 let error = SimError::TimestepTooSmall {
                     time: t,
                     culprit: eng
@@ -815,10 +909,13 @@ fn tran(
             if debug {
                 eprintln!("tran: t={t:e} h={hstep:e} order={order} lte_dt={lte:e}");
             }
-            if lte_skip > 0 && !force {
-                // the divided differences still include the discontinuity
-                lte = f64::INFINITY;
-            }
+            // The step after a switch or junction event keeps its
+            // truncation-error check although the divided differences
+            // span the jump, as LTspice does: a switch opening an
+            // inductor into a clamp is followed by ps steps there (bench
+            // flyback_k098_snub: 1.59 M points against LTspice's 1.58 M,
+            // V(d) peak 64.876 V against 64.885 V; skipping the check
+            // gave 0.94 M points and 65.77 V)
             if (lte < 0.9 * hstep || (force && lte < hstep)) && hstep > hmin * 2.0 {
                 eng.states.restore();
                 eng.x.copy_from_slice(&xprev);
@@ -848,6 +945,7 @@ fn tran(
             t + hstep
         };
         nsteps += 1;
+        stall.accepted(t);
         eng.states.rotate();
         let tnow = t;
         let mut event = false;
@@ -918,12 +1016,10 @@ fn tran(
         let intent_taken = intent.max(hstep);
         let was_first = first;
         first = false;
-        lte_skip = lte_skip.saturating_sub(1);
         if event {
             // discontinuity: restart with backward Euler (no trap ringing)
             order = 1;
             since_corner = 1;
-            lte_skip = 1;
         }
         if restart {
             // after a located switch event: 16x the crossing step (oracle),
@@ -1548,4 +1644,65 @@ fn find_isource_nodes(ckt: &FlatCircuit, name: &str) -> Option<(usize, usize)> {
                 && e.kind == tspice_netlist::circuit::ElementKind::CurrentSource
         })
         .map(|e| (e.nodes[0] as usize, e.nodes[1] as usize))
+}
+
+#[cfg(test)]
+mod stall_tests {
+    use super::StallGuard;
+
+    /// Feed `windows` windows of accepted steps, each advancing the time by
+    /// `dt` and with `fails` Newton failures per window.
+    fn feed(g: &mut StallGuard, t: &mut f64, windows: u32, dt: f64, fails: u64) {
+        for _ in 0..windows {
+            for k in 0..StallGuard::WINDOW {
+                if k < fails {
+                    g.fail();
+                }
+                *t += dt;
+                g.accepted(*t);
+            }
+        }
+    }
+
+    #[test]
+    fn crawling_newton_failures_stall_after_50_windows() {
+        // bench issue 6: 1e-4 of the span per window, every fourth step failing
+        let span = 1e-3;
+        let (mut g, mut t) = (StallGuard::new(0.0, span), 0.0);
+        let dt = span * 1e-4 / StallGuard::WINDOW as f64;
+        feed(&mut g, &mut t, 49, dt, 2_500);
+        assert!(!g.stalled());
+        feed(&mut g, &mut t, 1, dt, 2_500);
+        assert!(g.stalled());
+        g.reset();
+        assert!(!g.stalled());
+    }
+
+    #[test]
+    fn slow_but_converging_run_never_stalls() {
+        // a 1 MHz converter over 100 ms: each 10k-step window covers less
+        // than 1e-3 of the span, but Newton rarely fails
+        let span = 0.1;
+        let (mut g, mut t) = (StallGuard::new(0.0, span), 0.0);
+        let dt = span * 0.9e-3 / StallGuard::WINDOW as f64;
+        feed(&mut g, &mut t, 200, dt, 1_999);
+        assert!(!g.stalled());
+    }
+
+    #[test]
+    fn a_recovering_window_restarts_the_count() {
+        // bench bridge_tiny_rs_1u: slow windows broken by a fast one
+        let span = 1e-3;
+        let (mut g, mut t) = (StallGuard::new(0.0, span), 0.0);
+        let slow = span * 1e-4 / StallGuard::WINDOW as f64;
+        let fast = span * 1e-2 / StallGuard::WINDOW as f64;
+        for _ in 0..5 {
+            feed(&mut g, &mut t, 40, slow, 3_000);
+            feed(&mut g, &mut t, 1, fast, 3_000);
+        }
+        assert!(!g.stalled());
+        // and failures that keep the time moving are not a stall either
+        feed(&mut g, &mut t, 100, fast, 5_000);
+        assert!(!g.stalled());
+    }
 }

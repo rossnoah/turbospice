@@ -1,0 +1,24 @@
+* Synchronous ideal-switch buck at reference tolerances (bench issue 7)
+* tspice: tier=tolerance signals=V(out),I(L1),V(sw) edge_level=6 edge_signals=V(sw) nrms=2e-2 reason="hard switching: edges are compared by timing"
+* At 1 ps steps after a switch event the inductor's branch row holds L/h * I = 1e7 V terms; with
+* the switch-node voltage pivoted on that row the solve returned it only to ~4e-9 V and Newton
+* dithered against vntol=1e-9 until "time step too small ... I(Vs2)". LTspice completes.
+Vin vin 0 12
+.model SWM SW(Ron=0.02 Roff=1e7 Vt=2.5 Vh=0)
+.model DFAST D(Is=1e-12 N=1.0 Rs=0.01 Cjo=50e-12 Vj=0.6 M=0.5 Tt=1e-9)
+Vg g 0 PULSE(0 5 0 4e-09 4e-09 1.596e-06 4e-06)
+S1 vin sw g 0 SWM
+Vd 0 dk 0
+D1 dk sw DFAST
+L1 sw lo 1.5e-05 Rser=0
+Vl lo out 0
+C1 out 0 4.7e-05
+RL out 0 1.5
+Vgn gn 0 PULSE(5 0 0 4e-09 4e-09 1.596e-06 4e-06)
+Vs2 sw s2 0
+S2 s2 0 gn 0 SWM
+.tran 8e-8 400e-6 0 6e-8
+.options reltol=1e-6 vntol=1e-9 chgtol=1e-16 trtol=1 numdgt=16 plotwinsize=0
+.save V(out) V(sw) I(L1)
+.meas tran vavg avg V(out) from=350u to=400u
+.end

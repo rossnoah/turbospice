@@ -1,0 +1,21 @@
+* Ideal switch (Vh=0) opening an inductive load, the gate edge's Vt point landed on exactly
+* tspice: tier=tolerance signals=V(sw),V(out),I(L1) edge_level=6 edge_signals=V(sw) nrms=0.02 edge_tol=2e-5 reason="hard switching: edges are compared by timing; the falling edge must not come early (bench issue 1)"
+* The secant estimate of the 2.5 V crossing of the 10 ns gate fall lands exactly on it after a
+* 5 ns step; LTspice lands just before and crosses with a 1 ns step, so V(sw) falls 0.47 ns after
+* the threshold. Crossing inside the 5 ns step put the edge 2.7 ns early.
+Vin vin 0 12
+.model SWM SW(Ron=0.02 Roff=1e7 Vt=2.5 Vh=0)
+.model DFAST D(Is=1e-12 N=1.0 Rs=0.01 Cjo=50e-12 Vj=0.6 M=0.5 Tt=1e-9)
+Vg g 0 PULSE(0 5 0 1e-08 1e-08 4.19e-06 1e-05)
+S1 vin sw g 0 SWM
+D1 0 sw DFAST
+L1 sw out 4.7e-05 Rser=0
+C1 out 0 4.7e-05
+RL out 0 2
+.tran 2e-7 100u
+.options numdgt=16 plotwinsize=0
+.meas tran tf1 when V(sw)=6 fall=1
+.meas tran tf5 when V(sw)=6 fall=5
+.meas tran tf10 when V(sw)=6 fall=10
+.meas tran tr10 when V(sw)=6 rise=10
+.end

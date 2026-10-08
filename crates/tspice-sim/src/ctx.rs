@@ -279,6 +279,11 @@ pub struct SimParams {
     pub smallsig: bool,
     /// A `.noise` analysis is being done (B-source `noise()`).
     pub noise_an: bool,
+    /// Transient convergence fallback: MOS levels 1-3 smooth the gate-charge
+    /// step at threshold under forward body bias (see
+    /// `devices::mos_charge::charges`). Off unless the run would otherwise
+    /// abort with a too-small time step.
+    pub smooth_charge: bool,
 }
 
 impl SimParams {
@@ -302,6 +307,7 @@ impl SimParams {
             small_signal: false,
             smallsig: false,
             noise_an: false,
+            smooth_charge: false,
         }
     }
 }

@@ -147,6 +147,12 @@ pub struct ChargePar {
     pub vbi: f64,
     pub phi: f64,
     pub k1: f64,
+    /// Smoothed form: exact derivatives of the clamped body bias (zero in
+    /// vbs under forward bias) and no charge step at the
+    /// depletion/inversion boundary (see [`charges`]). Only a transient
+    /// convergence fallback (`SimParams::smooth_charge`): LTspice keeps the
+    /// step, and the trap ringing it sets off (`mos/charge_fwd_threshold`).
+    pub exact: bool,
 }
 
 /// Charges in normal-mode coordinates (`vds >= 0`, n-channel polarity).
@@ -159,10 +165,23 @@ pub fn charges(p: &ChargePar, vgs: f64, vds: f64, vbs: f64) -> Charges {
     let vgb = g - bs;
     let (qg, qd, qb);
     // inversion test uses the body bias clamped at 0 (with the derivative
-    // of the clamped point)
-    let bsc = D {
-        v: vbs.min(0.0),
-        d: [0.0, 0.0, 1.0],
+    // of the clamped point). That makes the charge jump at the
+    // depletion/inversion boundary under forward body bias (the depletion
+    // charge follows vgb), which LTspice shares (oracle: its inversion
+    // charge is linear in vbs > 0 with about 1/7 of the slope at 0, while
+    // the depletion charge follows vgb). A charge step defeats Newton at
+    // small time steps (CMOS outputs overshooting a rail put the source
+    // junction of the off device in forward bias). When a run would abort
+    // on that, the smoothed model (`exact`) differentiates the clamp
+    // exactly and fades the step out over the first `BLEND` volts of
+    // inversion (below).
+    let bsc = if p.exact && vbs > 0.0 {
+        D::c(0.0)
+    } else {
+        D {
+            v: vbs.min(0.0),
+            d: [0.0, 0.0, 1.0],
+        }
     };
     let x = -bsc + p.phi;
     let sq = x.sqrt();
@@ -197,6 +216,29 @@ pub fn charges(p: &ChargePar, vgs: f64, vds: f64, vbs: f64) -> Charges {
             qb = -(qg + qd + t4 * t8);
         }
     }
+    let (mut qg, mut qb) = (qg, qb);
+    if p.exact && vbs > 0.0 && vgb.v - vfb > 0.0 && vgs > vth.v {
+        // Fade-out of the charge step under forward bias: at vgs = vth
+        // the inversion gate charge is cox*k1*sqrt(phi) and the depletion
+        // one cox*k1*(sqrt((sqrt(phi) + k1/2)^2 - vbs) - k1/2). Their
+        // difference is added to qg (and taken from qb, so no charge is
+        // created) and decays quadratically to 0 over BLEND volts of vgst.
+        // The charge is LTspice's for vbs <= 0 and beyond BLEND, but the
+        // waveform is not: LTspice's trap rings on the step for the rest
+        // of the run, so this is a fallback only.
+        const BLEND: f64 = 0.1;
+        let u = (g - vth) * (1.0 / BLEND);
+        if u.v < 1.0 {
+            let t1 = 0.5 * k1;
+            let s0 = p.phi.sqrt() + t1;
+            let depl = ((-bs + s0 * s0).sqrt() - t1) * (p.cox * k1);
+            let delta = depl - p.cox * k1 * p.phi.sqrt();
+            let w = (D::c(1.0) - u) * (D::c(1.0) - u);
+            let corr = delta * w;
+            qg = qg + corr;
+            qb = qb - corr;
+        }
+    }
     Charges {
         q: [qg.v, qd.v, qb.v],
         c: [qg.d, qd.d, qb.d],
@@ -212,6 +254,7 @@ mod tests {
         vbi: 1.0 - 0.5 * 0.836_660_026_534_075_6,
         phi: 0.7,
         k1: 0.25,
+        exact: false,
     };
 
     #[test]
@@ -231,6 +274,40 @@ mod tests {
     }
 
     #[test]
+    fn transient_charge_continuous_under_forward_bias() {
+        // the depletion/inversion boundary: the charge must not jump when
+        // vbs > 0 (it does with the clamped body bias of the AC model)
+        let p = ChargePar { exact: true, ..P };
+        for vbs in [0.02, 0.1, 0.3] {
+            let vth = P.vbi + P.k1 * P.phi.sqrt();
+            for vds in [1.0, 1e-3] {
+                let lo = charges(&p, vth - 1e-9, vds, vbs);
+                let hi = charges(&p, vth + 1e-9, vds, vbs);
+                for k in 0..3 {
+                    assert!((lo.q[k] - hi.q[k]).abs() < 1e-7, "{vbs} {k}: {lo:?} {hi:?}");
+                }
+            }
+            // and the fade-out ends without a step: 0.1 V into inversion
+            // the charges are LTspice's again
+            let end = vth + 0.1;
+            let a = charges(&p, end + 1e-9, 1.0, vbs);
+            let b = charges(&P, end + 1e-9, 1.0, vbs);
+            for k in 0..3 {
+                assert!((a.q[k] - b.q[k]).abs() < 1e-9, "{vbs} {k}: {a:?} {b:?}");
+            }
+            // the clamped (small-signal) model does jump there
+            let vth_c = P.vbi + P.k1 * P.phi.sqrt();
+            let lo_c = charges(&P, vth_c - 1e-9, 1.0, vbs);
+            let hi_c = charges(&P, vth_c + 1e-9, 1.0, vbs);
+            assert!((hi_c.q[0] - lo_c.q[0]).abs() > 1e-3, "{vbs}");
+        }
+        // unchanged for vbs <= 0
+        let a = charges(&p, 2.0, 0.3, -0.5);
+        let b = charges(&P, 2.0, 0.3, -0.5);
+        assert_eq!(a, b);
+    }
+
+    #[test]
     fn derivatives_match_finite_differences() {
         let h = 1e-7;
         for &(g, d, b) in &[
@@ -246,6 +323,29 @@ mod tests {
                 let m = charges(&P, g - dv[0], d - dv[1], b - dv[2]);
                 for i in 0..3 {
                     let fd = (p.q[i] - m.q[i]) / (2.0 * h);
+                    assert!((fd - c.c[i][j]).abs() < 1e-6, "{i}{j} at {g},{d},{b}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn transient_derivatives_match_under_forward_bias() {
+        let p = ChargePar { exact: true, ..P };
+        let vth = P.vbi + P.k1 * P.phi.sqrt();
+        let h = 1e-7;
+        for &(g, d, b) in &[
+            (vth + 0.03, 0.5, 0.2),
+            (vth + 0.07, 0.01, 0.4),
+            (vth - 0.1, 1.0, 0.3),
+            (vth + 0.5, 0.3, 0.1),
+        ] {
+            let c = charges(&p, g, d, b);
+            for (j, dv) in [(0, [h, 0.0, 0.0]), (1, [0.0, h, 0.0]), (2, [0.0, 0.0, h])] {
+                let hi = charges(&p, g + dv[0], d + dv[1], b + dv[2]);
+                let lo = charges(&p, g - dv[0], d - dv[1], b - dv[2]);
+                for i in 0..3 {
+                    let fd = (hi.q[i] - lo.q[i]) / (2.0 * h);
                     assert!((fd - c.c[i][j]).abs() < 1e-6, "{i}{j} at {g},{d},{b}");
                 }
             }

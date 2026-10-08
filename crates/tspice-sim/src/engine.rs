@@ -102,6 +102,7 @@ pub struct Engine {
     /// Unknown that failed to converge in the last failed Newton solve.
     pub last_trouble: Option<String>,
     debug_newton: bool,
+    jac_check_on: bool,
     /// LTspice never reports an OP "found by inspection" when the circuit
     /// has A-devices, even with every source zero (oracle).
     no_inspection: bool,
@@ -112,6 +113,10 @@ pub struct Engine {
     probe_idx: Vec<usize>,
     probe_vals: Vec<f64>,
     out_buf: Vec<f64>,
+    /// Scratch for the iterative refinement.
+    refine_buf: Vec<f64>,
+    /// The Newton iterate before the current one (two-cycle check).
+    cycle_buf: Vec<f64>,
 }
 
 fn opt_f64(opts: &tspice_netlist::circuit::Options, key: &str, default: f64) -> f64 {
@@ -176,6 +181,7 @@ impl Engine {
             ),
             smallsig: false,
             noise_an: false,
+            smooth_charge: false,
         };
         let mut res = ResistorGroup::default();
         let mut cap = CapacitorGroup::default();
@@ -728,12 +734,15 @@ impl Engine {
             warnings,
             last_trouble: None,
             debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
+            jac_check_on: std::env::var_os("TSPICE_JACCHECK").is_some(),
             no_inspection: ckt.elements.iter().any(|e| e.kind == ElementKind::Special),
             src_scale: 1.0,
             uic_inductor_ics,
             probe_vals: vec![0.0; probe_idx.len()],
             probe_idx,
             out_buf: Vec::new(),
+            refine_buf: Vec::new(),
+            cycle_buf: Vec::new(),
         })
     }
 
@@ -836,6 +845,56 @@ impl Engine {
         Ok(())
     }
 
+    /// One step of iterative refinement of the last solve (same
+    /// precision, same factors): `xnew += J^-1 (b - J xnew)`. Pivoting on
+    /// a branch row with huge terms (an inductor's L/h at a 1 ps step)
+    /// computes the node voltages in it as differences of 1e7-sized
+    /// numbers, so the solution dithers by a few ulps of those from one
+    /// Newton iteration to the next and never meets vntol (bench issue 7:
+    /// 3.7e-9 V on the switch node of a buck). One refinement step makes
+    /// the solve componentwise accurate (Skeel 1980).
+    fn refine(&mut self) {
+        let n = self.x.len();
+        let mut r = std::mem::take(&mut self.refine_buf);
+        r.clear();
+        r.resize(n - 1, 0.0);
+        self.pattern.matvec(&self.mat[1..], &self.xnew[1..], &mut r);
+        for (i, v) in r.iter_mut().enumerate() {
+            *v = self.rhs[i + 1] - *v;
+        }
+        self.lu.solve(&mut r);
+        if r.iter().all(|v| v.is_finite()) {
+            for (x, d) in self.xnew[1..].iter_mut().zip(&r) {
+                *x += d;
+            }
+        }
+        self.refine_buf = r;
+    }
+
+    /// Newton caught in a two-cycle (the new iterate returns to the one
+    /// before the current, the step reverses) is moved to the midpoint.
+    /// A gain-1e6 tanh comparator at its flip alternates between the
+    /// saturated branch (zero slope) and the linear one at reltol=2.5e-7
+    /// (bench relax_hardcomp tight2), the step shrinking to hmin around it.
+    /// Converging iterations never trigger this: with an error ratio r per
+    /// iteration |xnew - xold| / |xnew - x| = |1 + r|, small only near r = -1.
+    fn break_two_cycle(&mut self) {
+        let n = self.x.len();
+        if self.cycle_buf.len() != n {
+            return;
+        }
+        let (mut step, mut back) = (0.0f64, 0.0f64);
+        for i in 1..n {
+            step = step.max((self.xnew[i] - self.x[i]).abs());
+            back = back.max((self.xnew[i] - self.cycle_buf[i]).abs());
+        }
+        if step > 0.0 && back < 0.1 * step {
+            for i in 1..n {
+                self.xnew[i] = 0.5 * (self.x[i] + self.xnew[i]);
+            }
+        }
+    }
+
     fn converged(&self) -> bool {
         let (rt, vn, at) = (self.p.reltol, self.p.vntol, self.p.abstol);
         // Branch currents of stiff circuits (huge companion conductances at
@@ -859,6 +918,12 @@ impl Engine {
                     at
                 };
             if (a - b).abs() > tol {
+                if self.debug_newton {
+                    eprintln!(
+                        "  not converged: {} {b:e} -> {a:e} (tol {tol:e})",
+                        self.names[i]
+                    );
+                }
                 return false;
             }
         }
@@ -872,9 +937,23 @@ impl Engine {
         } else {
             InitMode::Float
         };
+        if self.cycle_buf.len() != self.x.len() {
+            self.cycle_buf = vec![0.0; self.x.len()];
+        }
         for iter in 0..ctl.max_iter.max(2) {
             let t0 = self.timing.then(std::time::Instant::now);
+            // TSPICE_JACCHECK: compare the transient Jacobian with finite
+            // differences once Newton needs more than three iterations
+            let jc = self.jac_check_on && iter >= 3 && ctl.integ.is_some();
+            let s0_before = if jc {
+                Some(self.states.s[0].clone())
+            } else {
+                None
+            };
             let noncon = self.load(ctl, init);
+            if let Some(sb) = s0_before {
+                self.jac_check(ctl, init, &sb);
+            }
             self.total_iters += 1;
             let t1 = self.timing.then(std::time::Instant::now);
             let solved = self.solve_linear();
@@ -883,6 +962,14 @@ impl Engine {
                 self.t_solve += t1.elapsed();
             }
             solved?;
+            if iter >= 2 {
+                // Newton is taking a while: make sure it is not dithering
+                // in the round-off of the linear solve
+                self.refine();
+            }
+            if iter >= 3 {
+                self.break_two_cycle();
+            }
             let conv = init == InitMode::Float && noncon == 0 && iter > 0 && self.converged();
             if self.debug_newton {
                 let (mut wi, mut wd) = (0, 0.0f64);
@@ -897,6 +984,28 @@ impl Engine {
                     "newton it={iter} noncon={noncon} maxdelta={wd:e} at {} -> {:e}",
                     self.names[wi], self.xnew[wi]
                 );
+                if std::env::var_os("TSPICE_DEBUG_MAT").is_some() {
+                    for h in 1..self.mat.len() {
+                        let (r, c) = self.pattern.position(h - 1);
+                        eprintln!(
+                            "    M {} {} {:.17e}",
+                            self.names[r + 1],
+                            self.names[c + 1],
+                            self.mat[h]
+                        );
+                    }
+                    for i in 1..self.x.len() {
+                        eprintln!("    B {} {:.17e}", self.names[i], self.rhs[i]);
+                    }
+                }
+                if std::env::var_os("TSPICE_DEBUG_X").is_some() {
+                    for i in 1..self.x.len() {
+                        eprintln!(
+                            "    {} {:.17e} -> {:.17e}",
+                            self.names[i], self.x[i], self.xnew[i]
+                        );
+                    }
+                }
             }
             if conv && ctl.integ.is_some() {
                 // In transient LTspice keeps the point of the last
@@ -906,7 +1015,10 @@ impl Engine {
                 // limit")
                 return Ok(iter + 1);
             }
+            // x <- new iterate; the previous one is kept for the
+            // two-cycle check
             std::mem::swap(&mut self.x, &mut self.xnew);
+            std::mem::swap(&mut self.xnew, &mut self.cycle_buf);
             if conv {
                 return Ok(iter + 1);
             }
@@ -927,6 +1039,55 @@ impl Engine {
             None
         };
         Err(NewtonFail::NoConvergence)
+    }
+
+    fn residual(&self) -> Vec<f64> {
+        let n = self.x.len();
+        let mut y = vec![0.0; n - 1];
+        self.pattern.matvec(&self.mat[1..], &self.x[1..], &mut y);
+        (0..n - 1).map(|i| y[i] - self.rhs[i + 1]).collect()
+    }
+
+    /// Debug aid: print the Jacobian entries that differ from forward
+    /// differences of the residual by more than 0.1 % (device states are
+    /// reset to `s0_before` for every perturbed load).
+    fn jac_check(&mut self, ctl: &NewtonCtl, init: InitMode, s0_before: &[f64]) {
+        let mat0 = self.mat.clone();
+        let rhs0 = self.rhs.clone();
+        let s0_after = self.states.s[0].clone();
+        let x0 = self.x.clone();
+        let f0 = self.residual();
+        let n = self.x.len();
+        // analytic Jacobian, dense (debug only)
+        let mut jm = vec![0.0; (n - 1) * (n - 1)];
+        for (h, &v) in mat0.iter().enumerate().skip(1) {
+            let (r, c) = self.pattern.position(h - 1);
+            jm[r * (n - 1) + c] += v;
+        }
+        for j in 1..n {
+            let d = 1e-7 * self.x[j].abs().max(1e-3);
+            self.states.s[0].copy_from_slice(s0_before);
+            self.x.copy_from_slice(&x0);
+            self.x[j] += d;
+            self.load(ctl, init);
+            let f1 = self.residual();
+            for i in 0..n - 1 {
+                let fd = (f1[i] - f0[i]) / d;
+                let jij = jm[i * (n - 1) + j - 1];
+                let sc = fd.abs().max(jij.abs());
+                if (fd - jij).abs() > 1e-3 * sc && sc > 1e-9 {
+                    eprintln!(
+                        "JAC row {} col {}: analytic {jij:e} fd {fd:e}",
+                        self.names[i + 1],
+                        self.names[j]
+                    );
+                }
+            }
+        }
+        self.x.copy_from_slice(&x0);
+        self.states.s[0].copy_from_slice(&s0_after);
+        self.mat.copy_from_slice(&mat0);
+        self.rhs.copy_from_slice(&rhs0);
     }
 
     pub fn singular_name(&self, idx: usize) -> String {

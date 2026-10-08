@@ -254,8 +254,39 @@ S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL g
   before) the crossing, then takes a 1 ns step across, then restarts with 16× that step
   (1.6e-8 after 1e-9; 1.339e-7 after an 8.37e-9 crossing step) and doubles. A control exactly
   on Vt after landing is decided by round-off (`sim/buck`: ON at 20.005 µs, OFF at 10.005 µs).
+  Over six fresh ideal-switch bucks (PULSE gates with 5–30 ns edges, Vt = 2–5 V, 100 µs, edges
+  read at V(sw) = 6 V) LTspice had **not** toggled at 117 of 134 exact landings. tspice (Vh = 0)
+  therefore always takes the not-toggled case: it
+  lands just before and crosses with 1 ns (`switches/sw_edge_on_vt`: a 5 ns step from the
+  PULSE corner to the 2.5 V point of a 10 ns gate fall; LTspice's V(sw) falls 0.47 ns after the
+  threshold, crossing inside the 5 ns step put it 2.7 ns early with an inductive load). This
+  matches 6 of the first 12 V(sw) edges of `sim/buck` to < 1e-11 s (previously 2); in the
+  others LTspice's round-off put the state change into the landing step, and tspice's edge is
+  2–3 ns late there (`sim/buck` V(sw) nrms 0.080, was 0.032). On the six bucks the summed edge
+  error against LTspice is 5.3/27/2.2/5.3/6.8 ns and 941 ns (a DCM case) with this rule, against
+  26/76/26/37/13 ns and 33 µs (edges lost) when tspice's own round-off decides, as on `main`
+  (`switches/sw_edge_on_vt_multi`: 39 of 40 edges within 0.01 ns, one 1.8 ns late). Hysteretic switches keep landing steps of up to 16 ns as the crossing
+  (`switches/adv_csw_hyst`: an 11.3 ns landing step matches LTspice).
+  The 16× restart is still subject to the truncation-error check, with divided differences
+  that span the jump: when the switch opens an inductor into a clamp (`timestep/switch_event_lte`,
+  a flyback with an RCD clamp) LTspice's step after a 0.9 ns crossing is 1.7 ps, then doubles.
+  tspice skipped that check for one step and took 2–5 ns over the spike (26001 points against
+  LTspice's 40945 in 100 µs); with the check it takes 40711.
 - **Current-controlled (W) switches are not event-located:** the state flips at the next time
   point (`switches/iswitch`, edge between two 1 µs points).
+- **Newton failure at a hard-switching edge (bench issue 5)**: a VDMOS (`Vto=3 Kp=20`, Rg 2 Ω)
+  switching 12 V through 5 Ω, gate `PULSE(0 10 1u 20n …)`, `.tran … 1.5e-7` max step: LTspice
+  lands on the 1 µs corner (a 53.392 ns step) and its next point is 0.2235680 ns later, then it
+  doubles. The step after the corner is exactly 0.004·h_landing + 0.0005·h_trial (h_trial = the
+  distance to the next corner: 10/20/40 ns rise → 0.218568/0.223568/0.233568 ns; a 68.928 ns
+  landing → 0.285712 ns). It is a Newton failure: with `.options itl4=20` (or a 50 Ω load,
+  Vin = 1 V, or Kp = 0.2) LTspice takes the whole 20 ns edge in one step, as tspice does
+  (Newton converges there in 7 iterations). Without Cgd and Cjo the cut is the same, so it is
+  not a truncation-error rejection. In the bench's VDMOS buck this cut is what resolves
+  LTspice's turn-on edges: V(out) averaged over 2.8–3 ms is 4.38265 V (itl4=10) and 4.41222 V
+  (itl4=20) in LTspice, 4.38596 / 4.38693 V in tspice, against 4.3815–4.3818 V for both engines
+  at a 5 ns or 1 ns cap. Not reproduced: it depends on LTspice's exact Newton iteration count
+  (`vdmos/buck_fine_step` checks the converged waveform instead).
 - **B-source step control** is now reproduced (see "B-source step control" below). **Not
   reproduced:** the step shrinking towards a diode
   turn-off (`devices/buck_ideal` DCM onset). tspice-sim restarts with backward Euler after a
@@ -505,6 +536,27 @@ with Vto=−.7 γ=.4 φ=.65 has vfb = +0.2725 in n-normalized voltages), K1 = mo
   Qg = Cox(vgs−vfb−φ−½(vds−T3)), Qd = ¼CoxA(2vds−T1−3T3), Qs = ¼CoxA(T3−T1−2vds).
 - In inversion the body bias is clamped at 0 but the vbs derivatives of the clamped point are
   kept (the AC matrix at vbs>0 equals the one at vbs=0). `Xqc` is ignored.
+- **Transient charge under forward body bias** (oracle, `mos/charge_fwd_body`: level 1, bulk
+  ramped −0.3 → +0.3 V in 1 µs, gate current read): in depletion and accumulation the gate
+  charge follows vgb through vbs = 0 unchanged. In inversion it is linear in vbs > 0 with about
+  1/7 (0.142–0.143) of its slope at vbs = 0⁻, for vgs = 2/3/4 V, saturation and triode, K1 =
+  0.25/0.5, φ = 0.7/0.9 (`I(Vg)` 2.03e-8 → 2.88e-9 A at Vgs = 3 V). Under forward bias the
+  inversion charge therefore no longer meets the depletion charge at threshold: the charge
+  steps there. Newton cannot converge on a charge step at small time steps, which is why
+  CMOS rings and latches abort at `reltol` ≤ 1e-5 in LTspice (5-stage level-3 ring: "time step
+  too small … Mp4"; SR latch at 1e-5: "… instance Mpa1"; at 3e-6 it runs > 90 s) and did in
+  tspice (bench issues 2 and 4). The step also sets off trapezoidal ringing in the gate current
+  that lasts for the rest of the run (`mos/charge_fwd_threshold`: level 1 NMOS with the bulk at
+  +0.3 V and a PMOS mirror, gates ramped 0 → 2 V over 1 µs: I(Vg) rings at ±1.8e-4 A until
+  1 µs). tspice keeps LTspice's charge and reproduces that ringing. **Only as a convergence
+  fallback** (a run that would otherwise abort with a too-small step, which LTspice does too)
+  tspice switches, for the rest of the run, to a smoothed charge: it adds the size of the step,
+  cox·k1·(√((√φ + k1/2)² − vbs) − k1/2 − √φ), to qg (and takes it from qb) at vgs = vth, fading
+  quadratically to zero 0.1 V into inversion, and differentiates the clamp exactly. It logs a
+  warning when it does. A first version used the smoothed charge in every transient: the charge
+  values were LTspice's away from threshold, but the ringing was gone (I(Vg) peaks 100× smaller,
+  waveform nrms 0.86 against 0.05). An unclamped body bias everywhere in inversion also
+  converged, but moved the converged period of an 11-stage level-1 ring by +3.2e-4.
 - The 16-element capacitance matrix matches to 1e-9 for NMOS/PMOS, levels 1–3.
 - Transient step control uses the gate and drain charges (and the junction charges), not the
   bulk charge: the accepted time points of `charge_tran` match LTspice exactly.

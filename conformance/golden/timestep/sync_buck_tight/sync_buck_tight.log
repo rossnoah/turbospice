@@ -1,0 +1,21 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_20634_26720/sync_buck_tight.cir
+Start Time: Thu Oct  8 02:02:30 2026
+Options:reltol=1e-6 vntol=1e-9 chgtol=1e-16 trtol=1 numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+reltol = 1e-06
+chgtol = 1e-16
+trtol = 1
+volttol = 1e-09
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.419 seconds.
+Total iterations: 82692
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_20634_26720/sync_buck_tight.cir
+
+vavg: AVG(V(out))=4.63896016525 FROM 0.00035 TO 0.0004

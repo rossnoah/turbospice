@@ -51,6 +51,80 @@ flyback_k0999). Level-3 and level-1 MOSFET circuits show a model-level disagreem
 ring periods differ from LTspice and TurboSpice by 3–7 %, while LTspice and TurboSpice agree
 to 0.1 %. That is a model-definition difference, not a numerical one (see the note at the end).
 
+## Status after the engine fixes (2026-10-08)
+
+The TurboSpice-side issues were worked on after this run. "Before" is `main` at 39bed01, "after"
+is the fix branch. LTspice is 26.1.1, run in the same session. Each fix has an oracle-golden
+conformance circuit (named in the table), and the findings are in `re/docs/spec/answers.md`.
+
+**Repros** (`bench/repros/`, default settings unless the repro sets tolerances):
+
+| # | before | after | LTspice | what changed | conformance |
+|---|---|---|---|---|---|
+| 1 | tf = 2.49420234 ms (3.1 ns early), 9 965 points | tf = 2.49420546913 ms, 14 096 points | 2.49420546909 ms, 13 791 points | the switch lands just before a crossing that falls exactly on Vt; the step after an event keeps its LTE check | `switches/sw_edge_on_vt`, `timestep/switch_event_lte` |
+| 2 | aborts at 1.37 ns, I(Vdd) | completes (1 370 points) | aborts (Mp4) | a run that would abort switches to a smoothed MOS gate charge (the step at threshold under forward body bias fades out over 0.1 V) for the rest of the run, with a warning; runs LTspice completes keep its charge and its ringing | `mos/cmos_ring_tight`, `mos/charge_fwd_body`, `mos/charge_fwd_threshold` |
+| 3 | 21 281 points, 96 696 iterations | 21 281 points, 94 768 iterations | 19 011 points, 85 581 iterations | not a controller defect (see below) | |
+| 4 | aborts at 1.40 ns, I(Vdd) | completes (8 630 points) | hangs | as 2 | |
+| 5 | 4.38596 V | 4.38384 V | 4.38265 V | the rest is LTspice's Newton failure at the turn-on edge (see below) | `vdmos/buck_fine_step` |
+| 6 | > 38 M points in 60 s (killed) | 40 178 points, 0.05 s | 40 222 points | one step of iterative refinement once Newton needs a third iteration; a stall guard as a backstop | `timestep/inductor_roundoff_floor` |
+| 7 | aborts at 137.6 µs, I(Vs2) | completes (52 420 points) | completes (92 911 points) | as 6 | `timestep/sync_buck_tight` |
+
+**Benchmark** (all 158 cases re-run with TurboSpice; LTspice and ngspice results from the cache):
+
+- Reference-level runs that fail: **15 → 0**. All the `tight`/`tight2` failures listed under
+  issues 2, 4, 6 and 7 complete now: ring_l3_5, ring_l3_11, invchain_l3_20, sr_latch, buck_sync,
+  boost_ideal_ccm, flyback_k0999, pfc_boost (LTspice times out on pfc_boost `tight2`) and
+  inductive_kick_snubber.
+- Accuracy against LTspice: W/T/L 12/135/4 (151 scored) → **14/129/5** (148 scored), sign test
+  p = 0.038 → 0.032. Physics checks 8/31/3 → **7/35/0**. Within tolerance: 79 % (unchanged).
+- Notable cases (error/tol): buck_ideal_ccm_100k 24.1 → **1.02** (LTspice 20.0),
+  inductive_kick_snubber 1.38 → **0.10** (LTspice 0.21, point count now equal to LTspice's
+  1 061), pfc_boost 0.79 → 0.58 (LTspice 0.70), flyback_k098_snub 0.86 → 0.79 with 1.59 M points
+  against LTspice's 1.58 M (was 0.95 M).
+- New losses: buck_sync (25.5) and buck_ideal_ccm_500k (11.3) lose only on `vout_ripple`, the
+  peak-to-peak of the default output points (see "Peak features" below); their averages are now
+  exact to 1e-6 (buck_sync `vout_avg` error 1.4e-4 → 0). bridge_tiny_rs_1u and rtl_ring3 lose
+  within tolerance (0.11 and 0.20).
+
+**Two regressions on `main` found and fixed on the way:**
+
+- relax_hardcomp (`capped`) never finished on `main` since e0b9e97: the quadratic predictor through
+  a comparator flip (−5, +5, +5) predicts −5, and Newton lands in the other state of the
+  bistable loop, so the output flipped at every step. Unknowns whose quadratic term exceeds 0.75 of
+  the swing of the three points now extrapolate linearly (20 023 points, as LTspice;
+  `timestep/predictor_latch`). At `tight2` Newton then alternated between the saturated and the
+  linear branch of the tanh; a detected two-cycle now moves to the midpoint
+  (`timestep/latch_newton_cycle`).
+- A first version of the stall guard (one slow window) aborted bridge_tiny_rs_1u `tight`; it now
+  needs 50 slow windows in a row.
+
+**Costs and open points.** Keeping the truncation-error check on the step after an event moves
+most point counts towards LTspice's, at a run-time cost on the flyback cases: flyback_k0999
+2.21 M points in 9.0 s (was 0.90 M in 3.35 s; LTspice 2.16 M in 8.45 s), flyback_k098_snub
+1.59 M in 8.5 s (0.93 M in 4.6 s), pfc_boost 791 k in 4.7 s (754 k in 3.9 s). voltage_doubler
+moved away from LTspice (3 089 points, was 2 754; LTspice 1 916). A fresh tanh-comparator
+relaxation oscillator (`B1 o 0 V=5*tanh(1e5*(V(p)-V(n)))`, 10k/10k divider, 10k/1n RC) still
+aborts at reltol ≤ 2.5e-7 near the comparator's fold (Newton has no nearby solution once the
+high state disappears), where LTspice completes.
+
+**Issue 3 (ring step rejections) is not a controller defect.** On the 11-stage ring the two
+engines' point densities are identical (805 points per 10 ns) until about 90 ns. Then LTspice's
+waveform stops being periodic (its peaks jitter by 2 mV and the period drifts from 1.5023 to
+1.5044 ns) and its steps grow to 2.9e-11 s, while TurboSpice stays periodic. The onset is at
+85–90 ns whether Tstop is 264 or 528 ns and whether Tstep is 0.264 or 0.1 ns. With Tstop = 88 ns
+both engines leave the periodic regime, at 30 and 50 ns. So the extra steps come from LTspice's
+solution degrading, not from a difference in step control. The 31 % rejection rate is the SPICE3
+rule (retry with exactly h_LTE), which LTspice shares. The 51-stage ring, run in the same
+loaded session: TurboSpice 8.7 s (98 608 points, 439 638 iterations; `main` 10.9 s, 449 203),
+LTspice 10.8 s (78 148 points, 352 147 iterations).
+
+**Issue 5 (VDMOS buck) is mostly LTspice's Newton failure.** The VDMOS turn-on step from the
+PULSE corner needs more than `itl4=10` iterations in LTspice. LTspice then cuts the step to
+0.004·h_landing + 0.0005·h_trial and resolves the edge, while TurboSpice converges in 7 and steps
+over it. With `itl4=20` LTspice also steps over the edge, and its average moves +0.67 %. With
+5 ns or 1 ns caps both engines give 4.3815–4.3818 V. The default (uncapped) case is chaotic in
+both engines: 4.4152 V (TurboSpice) against 4.4009 V (LTspice), converged 4.3816 V.
+
 ## Top 10 issues
 
 | # | engine | severity | issue | repro |

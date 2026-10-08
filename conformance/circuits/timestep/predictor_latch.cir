@@ -1,0 +1,17 @@
+* Relaxation oscillator with a gain-1e6 comparator (bench relax_hardcomp, step capped at 50 ns)
+* tspice: tier=tolerance signals=V(a) edge_level=0 edge_signals=V(out) edge_tol=3e-4 nrms=2e-2 points=0.02 reason="the comparator flips within one step and tspice flips one 50 ns step before LTspice, whose flip step first lands at -5.0155 V; edges are compared to one step and the waveform on V(a)"
+* The comparator is bistable around its flips. A quadratic Newton predictor through a flip
+* (-5, +5, +5) predicts -5 and Newton converged to the other state, so the output flipped at
+* every step from 99 us on and the run never finished. LTspice holds the 50 ns cap throughout.
+R1 out a 10e3
+C1 a 0 1e-9
+R2 out b 10e3
+R3 b 0 10e3
+Ik 0 b PULSE(0 1e-5 0 1e-8 1e-8 1e-7 1)
+B1 o 0 V=5*tanh(1e6*(V(b)-V(a)))
+Ro o out 1
+.tran 5e-8 200u 0 5e-8
+.options numdgt=16 plotwinsize=0
+.meas tran tfall when V(out)=0 fall=5
+.meas tran trise when V(out)=0 rise=5
+.end

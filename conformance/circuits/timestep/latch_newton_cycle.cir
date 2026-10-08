@@ -1,0 +1,18 @@
+* Relaxation oscillator with a gain-1e6 comparator at reference tolerances (bench relax_hardcomp tight2)
+* tspice: tier=tolerance signals=V(a) edge_level=0 edge_signals=V(out) edge_tol=3e-3 nrms=0.15 maxerr=1.2 reltol=3e-3 points=0.05 reason="each half period starts with an exponentially growing departure from the unstable tracking state, so the period is set by tolerance-level differences: 21.973 us here against LTspice 21.923 us (+0.23 %, the same before this fix); at default tolerances the grids are identical (predictor_latch). The check is that the run completes with the right number of points and periods"
+* At a flip Newton alternated between the saturated branch of the tanh (zero slope) and its
+* linear part, and the step fell to hmin at 429 us ("trouble with node o"). A detected
+* two-cycle now moves the iterate to the midpoint.
+R1 out a 10e3
+C1 a 0 1e-9
+R2 out b 10e3
+R3 b 0 10e3
+Ik 0 b PULSE(0 1e-5 0 1e-8 1e-8 1e-7 1)
+B1 o 0 V=5*tanh(1e6*(V(b)-V(a)))
+Ro o out 1
+.tran 2.5e-8 500u 0 2.5e-8
+.options numdgt=16 plotwinsize=0
+.options reltol=2.5e-7 vntol=2.5e-10 chgtol=1e-16 trtol=1
+.save V(a) V(out)
+.meas tran tfall when V(out)=0 fall=20
+.end

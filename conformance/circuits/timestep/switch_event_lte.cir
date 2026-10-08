@@ -1,0 +1,27 @@
+* Flyback whose switch opens the primary into an RCD clamp (bench flyback_k098_snub, output precharged, 100 us)
+* tspice: tier=tolerance signals=V(out) reltol=1e-2 points=0.05 reason="the drain rings at a few MHz after each opening and the ringing's phase drifts, so V(d) is checked through its peak (.meas) and the point count only: 40711 points against LTspice 40945, peak 64.457 V against 64.223 V (before: 26001 points, 65.203 V)"
+* After a located switch event LTspice keeps the truncation-error check on the next step,
+* although its divided differences span the jump: the clamp's charge then cuts that step to ps.
+* tspice skipped the check for one step and took 2..5 ns steps over the spike (0.59x LTspice's
+* point count over 4 ms, V(d) peak +0.9 %).
+Vin vin 0 24
+.model SWM SW(Ron=0.02 Roff=1e7 Vt=2.5 Vh=0)
+.model DFAST D(Is=1e-12 N=1.0 Rs=0.01 Cjo=50e-12 Vj=0.6 M=0.5 Tt=1e-9)
+.model DMOD D(Is=2e-14 N=1.05 Rs=0.05 Cjo=20e-12 Vj=0.7 M=0.4 Tt=4e-9 Bv=150 Ibv=1e-6)
+Vg g 0 PULSE(0 5 0 1e-8 1e-8 3e-6 1e-5)
+Lp vin d 100e-6
+Ls 0 sx 25e-6
+K1 Lp Ls 0.98
+S1 d 0 g 0 SWM
+D1 sx out DFAST
+C1 out 0 47e-6
+RL out 0 20
+Dc d cl DMOD
+Cs cl vin 10e-9
+Rs cl vin 10e3
+.ic V(out)=6.62 V(cl)=60
+.tran 2e-7 100u
+.options numdgt=16 plotwinsize=0
+.save V(d) V(out)
+.meas tran vdmax max V(d) from=90u to=100u
+.end
