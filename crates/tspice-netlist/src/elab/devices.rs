@@ -170,7 +170,7 @@ pub(crate) fn element<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &Element
         'd' => semi(b, inst, el, span, ElementKind::Diode, 2, 2),
         'q' => semi(b, inst, el, span, ElementKind::Bjt, 3, 4),
         'j' => semi(b, inst, el, span, ElementKind::Jfet, 3, 3),
-        'm' => semi(b, inst, el, span, ElementKind::Mosfet, 3, 4),
+        'm' => semi(b, inst, el, span, ElementKind::Mosfet, 3, 6), // up to 7 terminals (BSIMSOI d g s e p b t)
         'z' => semi(b, inst, el, span, ElementKind::Mesfet, 3, 3),
         's' => semi(b, inst, el, span, ElementKind::VSwitch, 4, 4),
         'o' => semi(b, inst, el, span, ElementKind::Ltra, 4, 4),

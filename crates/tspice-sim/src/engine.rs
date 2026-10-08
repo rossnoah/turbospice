@@ -20,6 +20,7 @@ use crate::devices::bjt::BjtGroup;
 use crate::devices::bsim3::Bsim3Group;
 use crate::devices::bsim4::Bsim4Group;
 use crate::devices::bsim12::Bsim12Group;
+use crate::devices::bsimsoi::BsimSoiGroup;
 use crate::devices::chan::ChanGroup;
 use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
@@ -195,6 +196,7 @@ impl Engine {
         let mut mos = MosGroup::default();
         let mut bsim3 = Bsim3Group::default();
         let mut bsim12 = Bsim12Group::default();
+        let mut bsimsoi = BsimSoiGroup::default();
         let mut bsim4 = Bsim4Group::default();
         let mut vdmos = VdmosGroup::default();
         let mut nlc = NlCapGroup::default();
@@ -509,6 +511,8 @@ impl Engine {
                         vdmos.add(e, m, &p)?
                     } else if [7.0, 8.0, 49.0].contains(&level) {
                         bsim3.add(e, m, &p)?
+                    } else if level == 9.0 {
+                        bsimsoi.add(e, m, &p)?
                     } else if [14.0, 54.0].contains(&level) {
                         bsim4.add(e, m, &p)?
                     } else if crate::devices::bsim12::supports_level(level) {
@@ -635,6 +639,7 @@ impl Engine {
         push!(mos);
         push!(bsim3);
         push!(bsim12);
+        push!(bsimsoi);
         push!(bsim4);
         push!(vdmos);
         push!(nlc);
