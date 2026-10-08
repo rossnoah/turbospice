@@ -265,6 +265,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "sch.showHiddenText": "Show attribute text that is set to invisible, dimmed (Ctrl+Alt+Shift+U).",
   "sch.pageView": "Draw the drawing sheet as a page on a desk instead of an endless canvas.",
   "sch.infoBadges": "Show informational hints from live diagnostics on the canvas, not just warnings and errors.",
+  "sch.declutter": "Move part names and values off wires and other labels on screen; the saved schematic keeps their positions.",
   "sch.exportPng": "Save a picture of the whole schematic as a PNG image.",
   "sch.exportSvg": "Save the whole schematic as a scalable SVG vector image.",
   "net.gotoDefinition": "Jump to the .subckt, .model or .param the name at the cursor refers to (F12, or Ctrl+click).",

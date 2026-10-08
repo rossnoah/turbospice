@@ -37,6 +37,7 @@ import {
 import type { SymbolLookup } from "./symbols";
 import { renderSettings } from "./renderSettings";
 import { blockSize, fontSizeScale, overbarText } from "./text";
+import { declutterLabels } from "./declutter";
 
 export type TextRole = "inst" | "value" | "attr" | "symtext" | "pinname" | "directive" | "comment" | "flag" | "dataflag";
 
@@ -52,6 +53,8 @@ export interface PlacedText {
   overbar?: boolean;
   /** An invisible attribute window shown by "Show hidden attribute text". */
   hidden?: boolean;
+  /** Moved off a wire or another label for display (G-16); the window itself is unchanged. */
+  nudged?: { dx: number; dy: number };
 }
 
 export interface SymbolGeom {
@@ -429,6 +432,8 @@ export function buildScene(sch: Schematic, lookup: SymbolLookup, dataText?: (d: 
     return { flag: d, text, box: rectAdd({ ...text.box }, d.x, d.y) };
   });
   const texts = sch.texts.map((t) => ({ item: t, placed: sch.symbol && t.window !== undefined ? windowPlacement(t, sch) : textItemPlacement(t) }));
+  // Attribute labels step off wires, net/data labels and other parts' text (G-16).
+  if (!sch.symbol && renderSettings.get().declutter) declutterLabels(symbols, sch.wires, [...flags.map((f) => f.box), ...dataflags.map((d) => d.box), ...texts.map((t) => t.placed.box)]);
   const bounds = emptyRect();
   for (const g of symbols) {
     rectUnion(bounds, g.body);

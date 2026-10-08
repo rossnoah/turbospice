@@ -24,7 +24,7 @@ const only = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--port"
 const out = join(root, "test-results/ui-polish");
 mkdirSync(out, { recursive: true });
 const work = mkdtempSync(join(tmpdir(), "tspice-polish-"));
-for (const f of ["demo_rc.asc", "hier_top.asc", "hier_div.asc", "hier_div.asy", "rc_tran.cir", "rc_ac.raw", "rc_step.raw"]) copyFileSync(join(root, "fixtures", f), join(work, f));
+for (const f of ["demo_rc.asc", "hier_top.asc", "hier_div.asc", "hier_div.asy", "rc_tran.cir", "rc_ac.raw", "rc_step.raw", "inverting_amp.asc"]) copyFileSync(join(root, "fixtures", f), join(work, f));
 
 let failures = 0;
 const fail = (m) => {
@@ -151,6 +151,43 @@ try {
     const crumbs = await page.locator(".pj-crumbs").innerText().catch(() => "");
     check(/demo_rc/.test(crumbs), `with the waveform active the path row stays: "${crumbs.replace(/\s+/g, " ")}"`);
     await shot(page, "g13-project-waveform-active.png");
+    await page.close();
+  }
+  if (want("labels")) {
+    // G-16: attribute labels step off wires and data labels (display only).
+    const page = await newApp({ width: 1200, height: 800 });
+    const files = [join(work, "hier_top.asc"), join(work, "inverting_amp.asc"), join(work, "demo_rc.asc"), ...["ce_amplifier.asc", "halfwave_rectifier.asc", "lc_resonance.asc"].map((f) => join(root, "../examples", f))];
+    for (const f of files) {
+      await open(page, f);
+      await page.waitForTimeout(1200);
+      const name = f.split("/").pop().replace(/\.asc$/, "");
+      if (name === "hier_top") {
+        // Run .op so the data label shows, as in REVIEW-2 shot 43.
+        await page.evaluate(async () => {
+          const { executeCommand } = await import("/src/commands/registry.ts");
+          executeCommand("sim.run");
+        });
+        await page.waitForTimeout(3000);
+        await page.evaluate(() => {
+          const ws = window.__tspice.workspace;
+          const d = ws.allDocs().find((x) => x.kind === "schematic" && /hier_top/.test(x.path ?? ""));
+          ws.activate(d.id);
+        });
+        await page.waitForTimeout(800);
+      }
+      const info = await page.evaluate(() => {
+        const d = window.__tspice.workspace.activeDoc();
+        const sc = d.scene();
+        return sc.symbols.flatMap((g) => g.texts.filter((t) => t.nudged).map((t) => `${t.text}:${t.nudged.dx},${t.nudged.dy}`));
+      });
+      console.log(`     ${name}: nudged ${info.length ? info.join(" ") : "none"}`);
+      if (name === "hier_top") check(info.some((s) => s.startsWith("V1:")), "hier_top: V1 steps off the wire and data label");
+      await page.evaluate(async () => {
+        const { executeCommand } = await import("/src/commands/registry.ts");
+        executeCommand("sch.zoomFit");
+      });
+      await shot(page, `g16-${name}.png`);
+    }
     await page.close();
   }
 } finally {
