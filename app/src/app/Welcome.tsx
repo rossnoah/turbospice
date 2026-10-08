@@ -10,8 +10,7 @@ import { openContextMenu } from "../workspace/ContextMenu";
 import { openPath } from "./documents";
 import { contextMenuFor } from "./menuSpec";
 import { ColorIcon } from "./ribbon/Ribbon";
-import { ProfilePicker } from "./keyboardPane";
-import { profileInfo } from "../commands/presets";
+import { ProfileSelect } from "./keyboardPane";
 import { updateSettings } from "../settings/settings";
 import { Keyboard } from "lucide-react";
 
@@ -35,17 +34,13 @@ function Action({ label, command }: { label: string; command: string }) {
 function KeyProfileChoice() {
   const s = useStore(settings);
   return (
-    <section className="ts-welcome-keys" aria-label="Choose your keyboard shortcuts" data-testid="welcome-keys">
-      <div className="ts-welcome-keys-head">
-        <Keyboard size={16} />
-        <h2>Which shortcuts do your hands know?</h2>
-        <span className="ts-dim">Pick a profile; you can change it or any single key later in Settings › Keyboard.</span>
-        <span className="grow" />
-        <button className="ts-btn small primary" data-action="keep-profile" onClick={() => updateSettings({ keymapChosen: true })}>
-          Use {profileInfo(s.keymapPreset).label}
-        </button>
-      </div>
-      <ProfilePicker value={s.keymapPreset} onPick={(id) => updateSettings({ keymapPreset: id })} />
+    <section className="ts-welcome-keys" aria-label="Keyboard profile" data-testid="welcome-keys">
+      <Keyboard size={16} />
+      <span>Keyboard profile</span>
+      <ProfileSelect value={s.keymapPreset} onPick={(id) => updateSettings({ keymapPreset: id })} />
+      <button className="ts-btn small primary" data-action="keep-profile" onClick={() => updateSettings({ keymapChosen: true })}>
+        OK
+      </button>
     </section>
   );
 }
@@ -59,10 +54,7 @@ export function Welcome() {
       <div className="ts-welcome-inner">
         <div className="ts-welcome-brand">
           <div className="ts-logo" />
-          <div>
-            <h1>TurboSpice</h1>
-            <p>Schematic capture, simulation and waveforms, with a built-in SPICE engine.</p>
-          </div>
+          <h1>TurboSpice</h1>
         </div>
         {!s.keymapChosen && <KeyProfileChoice />}
         <div className="ts-welcome-cols">
@@ -77,7 +69,7 @@ export function Welcome() {
           </section>
           <section>
             <h2>Recent</h2>
-            {recent.length === 0 && <p className="ts-dim">Files you open will show up here.</p>}
+            {recent.length === 0 && <p className="ts-dim">None</p>}
             {recent.slice(0, 10).map((p) => (
               <button
                 key={p}
@@ -101,9 +93,6 @@ export function Welcome() {
             ))}
           </section>
         </div>
-        <p className="ts-welcome-note">
-          Simulations run in TurboSpice&apos;s own engine. Press <kbd>F1</kbd> for help, or right-click a recent file to pin, reveal or remove it.
-        </p>
       </div>
     </div>
   );

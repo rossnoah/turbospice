@@ -271,7 +271,6 @@ function SourceDialog(props: {
   };
   const setOpts = (patch: Partial<PwlOptions>) => update({ pwlOpts: { repeat: "", timeScale: "", valueScale: "", ...spec.pwlOpts, ...patch } });
   const funcs = initial.fn === "raw" ? [...FUNCS, { fn: "raw" as SourceFn, label: "Custom", blurb: "A form this editor doesn't model; edit its text directly." }] : FUNCS;
-  const blurb = funcs.find((f) => f.fn === (spec.fn === "scopedata" ? "pwlfile" : spec.fn))?.blurb;
 
   return (
     <Dialog
@@ -315,13 +314,14 @@ function SourceDialog(props: {
                 aria-checked={spec.fn === f.fn || (f.fn === "pwlfile" && spec.fn === "scopedata")}
                 className={`src-seg-btn${spec.fn === f.fn || (f.fn === "pwlfile" && spec.fn === "scopedata") ? " on" : ""}`}
                 onClick={() => pick(f.fn)}
+                title={f.blurb}
               >
                 {f.label}
               </button>
             ))}
           </div>
           <div className="src-fn-head">
-            <p className="src-blurb">{blurb}</p>
+            <span style={{ flex: 1 }} />
             <label className="ts-check src-vis">
               <input type="checkbox" checked={vis.Value} onChange={(e) => setVis({ ...vis, Value: e.target.checked })} />
               Show on schematic
@@ -343,13 +343,10 @@ function SourceDialog(props: {
                     <FolderOpen size={14} className="src-ic-amber" /> Browse…
                   </button>
                 </div>
-                <label className="ts-check">
+                <label className="ts-check" title="Plain numbers only; repeated times are averaged">
                   <input type="checkbox" checked={spec.fn === "scopedata"} onChange={(e) => update({ fn: e.target.checked ? "scopedata" : "pwlfile" })} />
-                  Tolerant reader (SCOPEDATA): plain numbers only, repeated times averaged
+                  Tolerant reader (SCOPEDATA)
                 </label>
-                <p className="ts-hint src-note">
-                  A path relative to the schematic&apos;s folder, or absolute. The file holds time/value pairs separated by spaces, commas or new lines.
-                </p>
               </div>
             )}
             {(spec.fn === "pwl" || spec.fn === "pwlfile" || spec.fn === "scopedata") && (
@@ -406,7 +403,6 @@ function SourceDialog(props: {
               <div className="src-params">
                 <Field label="DC value" unit={unit} value={spec.dc} placeholder="none" onChange={(dc) => update({ dc })} />
               </div>
-              <p className="ts-hint src-note">Optional. Written in front of the waveform as DC …</p>
             </section>
           )}
           <section className="src-section">
@@ -453,11 +449,10 @@ function SourceDialog(props: {
               <header>
                 <h4>Active load</h4>
               </header>
-              <label className="ts-check">
+              <label className="ts-check" title="The current falls to zero as the voltage across the source collapses, so it never delivers power">
                 <input type="checkbox" checked={spec.load} onChange={(e) => update({ load: e.target.checked })} />
                 Behave as a load
               </label>
-              <p className="ts-hint src-note">The current falls to zero as the voltage across the source collapses, so it never delivers power.</p>
             </section>
           )}
         </div>
@@ -596,9 +591,7 @@ function PwlTable({ points, unit, onChange, xLabel = "Time (s)", relative = true
         <button className="ts-btn" onClick={() => onChange([...points, ["", ""]])}>
           <Plus size={14} /> Add point
         </button>
-        <span className="ts-hint">
-          Paste two columns from a spreadsheet or text file.{relative && <> A time starting with <code>+</code> is relative to the previous point.</>}
-        </span>
+        <span className="ts-hint">Paste two columns{relative && <>; <code>+</code>time is relative</>}</span>
       </div>
     </div>
   );

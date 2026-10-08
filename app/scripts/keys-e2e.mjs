@@ -3,11 +3,11 @@
  * Keyboard profiles and platform polish, end to end (browser dev mode, real
  * dev-server bridge):
  *
- * - first run: the Welcome page offers the four profiles; picking KiCad makes
- *   `A` open the part browser, TurboSpice makes `P` do it;
- * - Settings › Keyboard: profile cards, search by text and by pressing a key,
- *   an override that clashes, the conflict list and its resolution,
- *   Export/Import as JSON, the printable cheat sheet;
+ * - first run: the Welcome page offers the profile dropdown; picking KiCad
+ *   makes `A` open the part browser, TurboSpice makes `P` do it;
+ * - Settings › Keyboard: profile dropdown, search by text and by pressing a
+ *   key, an override that clashes, the conflict list and its resolution,
+ *   Export/Import as JSON and the cheat sheet from the "…" menu;
  * - platform display: ⇧⌘Z on macOS, Ctrl+Y on Windows;
  * - the macOS overlay title bar layout (?macOverlay), the File backstage and
  *   the analysis dialog's tab strip (no stray scrollbar).
@@ -75,6 +75,17 @@ const openFile = async (p, path) => {
   await p.evaluate((x) => window.dispatchEvent(new CustomEvent("tspice:open", { detail: x })), path);
   await p.waitForTimeout(900);
 };
+/** Pick an item of the Keyboard pane's "…" menu. */
+const keyMenu = async (p, label) => {
+  await p.locator('[aria-label="More keyboard actions"]').click();
+  await p.locator(".ts-cm-item", { hasText: label }).click();
+};
+/** Click a row tool (shown on hover). */
+const rowTool = async (p, label) => {
+  const btn = p.locator(`[aria-label="${label}"]`);
+  await btn.locator("xpath=ancestor::div[contains(@class,'ts-keyrow')]").hover();
+  await btn.click();
+};
 const focusCanvas = async (p) => {
   const c = p.locator("canvas").first();
   const box = await c.boundingBox();
@@ -89,9 +100,9 @@ const focusCanvas = async (p) => {
 
   // ---- First run: the Welcome page asks which shortcuts your hands know.
   await page.waitForSelector('[data-testid="welcome-keys"]');
-  check((await page.locator('[data-testid="welcome-keys"] .ts-profile').count()) === 4, "first run offers four keyboard profiles");
+  check((await page.locator('[data-testid="welcome-keys"] select[aria-label="Keyboard profile"] option').count()) === 4, "first run offers four keyboard profiles");
   await shot(page, "01-welcome-profiles.png");
-  await page.locator('[data-testid="welcome-keys"] [data-profile="kicad"]').click();
+  await page.locator('[data-testid="welcome-keys"] select[aria-label="Keyboard profile"]').selectOption("kicad");
   await page.locator('[data-action="keep-profile"]').click();
   check((await page.locator('[data-testid="welcome-keys"]').count()) === 0, "choosing a profile hides the first-run card");
   const status = await page.locator(".ts-status-item.link").innerText();
@@ -114,10 +125,11 @@ const focusCanvas = async (p) => {
   await page.waitForSelector(".ts-settings");
   await page.locator('.ts-settings-nav [data-pane="keyboard"]').click();
   await page.waitForSelector(".ts-keypane");
-  check((await page.locator(".ts-keypane .ts-profile").count()) === 4, "Keyboard pane shows the four profile cards");
-  check((await page.locator('.ts-keypane [data-profile="kicad"][aria-checked="true"]').count()) === 1, "KiCad card is selected");
+  const profileSel = page.locator('.ts-keypane select[aria-label="Keyboard profile"]');
+  check((await profileSel.locator("option").count()) === 4, "Keyboard pane offers the four profiles");
+  check((await profileSel.inputValue()) === "kicad", "KiCad is selected");
   await shot(page, "02-keyboard-kicad.png");
-  await page.locator('.ts-keypane [data-profile="turbospice"]').click();
+  await profileSel.selectOption("turbospice");
   await page.waitForTimeout(150);
 
   // Search by text.
@@ -127,7 +139,7 @@ const focusCanvas = async (p) => {
   check(wireRows === 1 && allRows < 20, `search narrows the list (${allRows} rows)`);
   // Search by pressing the key.
   await page.locator('[aria-label="Search shortcuts"]').fill("");
-  await page.getByRole("button", { name: /Record key/ }).click();
+  await page.locator('[aria-label="Record key"]').click();
   await page.locator('[aria-label="Search shortcuts"]').focus();
   await page.keyboard.press("Meta+Shift+Z");
   const q = await page.locator('[aria-label="Search shortcuts"]').inputValue();
@@ -136,7 +148,7 @@ const focusCanvas = async (p) => {
   await shot(page, "03-keyboard-record-search.png");
   await page.locator('[aria-label="Clear search"]').click();
   // A one-letter key finds only the commands on that key, not every title with an R in it.
-  await page.getByRole("button", { name: /Record key/ }).click();
+  await page.locator('[aria-label="Record key"]').click();
   await page.locator('[aria-label="Search shortcuts"]').focus();
   await page.keyboard.press("r");
   const rRows = await page.locator(".ts-keyrow").evaluateAll((els) => els.map((e) => [e.getAttribute("data-command"), [...e.querySelectorAll(".ts-keychip kbd")].map((k) => k.textContent)]));
@@ -146,7 +158,7 @@ const focusCanvas = async (p) => {
   // Moving a key in the waveform viewer takes it off the waveform's Run, not the schematic's.
   await page.locator('.ts-keypane select[aria-label="Editor"]').selectOption("waveform");
   await page.locator('[aria-label="Search shortcuts"]').fill("add traces");
-  await page.locator('[aria-label="Add a key to Add Traces…"]').click();
+  await rowTool(page, "Add a key to Add Traces…");
   await page.keyboard.press("Alt+r");
   await page.waitForSelector('.ts-dialog[aria-label="Key already in use"]');
   await page.getByRole("button", { name: "Move the key" }).click();
@@ -160,11 +172,11 @@ const focusCanvas = async (p) => {
   await page.locator('[aria-label="Search shortcuts"]').fill("");
   const h2 = await page.locator(".ts-settings-dialog").evaluate((el) => el.getBoundingClientRect().top);
   check(Math.abs(h1 - h2) < 1, `Settings dialog doesn't jump while filtering (${h1} vs ${h2})`);
-  await page.getByRole("button", { name: /Reset custom keys/ }).click();
+  await keyMenu(page, "Reset Custom Keys");
 
   // Make a conflict: W on Place Capacitor too ("Keep both"), then resolve it.
   await page.locator('[aria-label="Search shortcuts"]').fill("capacitor");
-  await page.locator('[aria-label="Add a key to Place Capacitor"]').click();
+  await rowTool(page, "Add a key to Place Capacitor");
   await page.keyboard.press("w");
   await page.waitForSelector('.ts-dialog[aria-label="Key already in use"]');
   await page.getByRole("button", { name: "Keep both" }).click();
@@ -174,22 +186,22 @@ const focusCanvas = async (p) => {
   check(/1 key conflict/.test(conflictText) && /Draw Wire/.test(conflictText), `conflict list shows W: ${JSON.stringify(conflictText.slice(0, 120))}`);
   await shot(page, "04-keyboard-conflict.png");
   await page.locator('[data-testid="key-conflicts"] [data-keep="sch.capacitor"]').click();
-  check((await page.locator('[data-testid="key-conflicts"]').count()) === 0 && /unbound/.test(await page.locator('.ts-keyrow[data-command="sch.wire"]').innerText()), "Keep Place Capacitor resolves the conflict and unbinds W from Draw Wire");
+  check((await page.locator('[data-testid="key-conflicts"]').count()) === 0 && (await page.locator('.ts-keyrow[data-command="sch.wire"] .ts-keychip').count()) === 0, "Keep Place Capacitor resolves the conflict and unbinds W from Draw Wire");
 
   // Export, reset, import.
   const keysPath = join(work, "my-keys.json");
   answers.push(keysPath);
-  await page.getByRole("button", { name: /Export…/ }).click();
+  await keyMenu(page, "Export…");
   await page.waitForTimeout(600);
   const exported = existsSync(keysPath) ? JSON.parse(readFileSync(keysPath, "utf8")) : null;
   check(exported?.format === "turbospice-keys" && exported.profile === "turbospice" && exported.overrides.length >= 1, "Export writes the profile and overrides as JSON");
-  await page.getByRole("button", { name: /Reset custom keys/ }).click();
-  await page.locator('.ts-keypane [data-profile="ltspiceClassic"]').click();
+  await keyMenu(page, "Reset Custom Keys");
+  await profileSel.selectOption("ltspiceClassic");
   answers.push(keysPath);
-  await page.getByRole("button", { name: /Import…/ }).click();
+  await keyMenu(page, "Import…");
   await page.waitForTimeout(600);
-  check((await page.locator('.ts-keypane [data-profile="turbospice"][aria-checked="true"]').count()) === 1, "Import restores the profile");
-  check(/custom key/.test(await page.locator(".ts-keyactions").innerText()), "Import restores the custom keys");
+  check((await profileSel.inputValue()) === "turbospice", "Import restores the profile");
+  check(/Customized \(\d+\)/.test(await page.locator('.ts-keypane select[aria-label="Show"]').innerText()), "Import restores the custom keys");
 
   // Printable cheat sheet.
   await page.evaluate(() => {
@@ -198,7 +210,7 @@ const focusCanvas = async (p) => {
       window.__printed++;
     };
   });
-  await page.getByRole("button", { name: /Cheat sheet…/ }).click();
+  await keyMenu(page, "Cheat Sheet…");
   await page.waitForSelector(".ts-cheatprint");
   const sections = await page.locator(".ts-cheatprint section").count();
   check(sections >= 4, `printable cheat sheet has every editor (${sections} sections)`);
@@ -290,12 +302,12 @@ const focusCanvas = async (p) => {
   await page.waitForSelector('[data-testid="welcome-keys"]');
   const pos = await page.evaluate(() => {
     const pane = document.querySelector(".ts-welcome").getBoundingClientRect();
-    const h = document.querySelector('[data-testid="welcome-keys"] h2').getBoundingClientRect();
+    const h = document.querySelector('[data-testid="welcome-keys"]').getBoundingClientRect();
     return { pane: Math.round(pane.top), heading: Math.round(h.top) };
   });
   check(pos.heading >= pos.pane, `first-run card starts inside the Welcome pane, not above it (${JSON.stringify(pos)})`);
   await page.locator('[data-action="keep-profile"]').click();
-  check((await page.locator('[data-testid="welcome-keys"]').count()) === 0, "Use TurboSpice is reachable in a 1100×700 window");
+  check((await page.locator('[data-testid="welcome-keys"]').count()) === 0, "the first-run OK is reachable in a 1100×700 window");
   await shot(page, "12-welcome-small-window.png");
 }
 

@@ -557,14 +557,14 @@ await flow("settings", async () => {
     executeCommand("sim.settings");
   });
   await page.waitForSelector('[data-testid="simulation-pane"]');
-  await page.locator('[data-testid="simulation-pane"] input[type=radio]').nth(3).check();
+  await page.locator('[data-testid="simulation-pane"] select[aria-label="Integration method"]').selectOption("gear");
   await page.locator('[data-testid="simulation-pane"] input[aria-label="Reltol"]').fill("1e-4");
   await page.waitForTimeout(200);
   const box = await page.locator(".ts-dialog").boundingBox();
   await shot("settings-simulation.png", box);
-  const preview = await page.locator(".sp-preview code").innerText();
+  const preview = (await page.locator('[data-testid="simulation-pane"]').getAttribute("data-options")) ?? "";
   check("Simulation settings produce default options", preview.includes("method=gear") && preview.includes("reltol=1e-4"), preview);
-  await page.locator('[data-testid="simulation-pane"] button', { hasText: "Reset to defaults" }).click();
+  await page.locator(".ts-dialog-footer button", { hasText: "Reset Simulator" }).click();
   await page.keyboard.press("Escape");
 });
 

@@ -1,12 +1,12 @@
 /**
  * Settings panes owned by the schematic renderer:
  *  - Colors: palette (Modern / Classic), a clickable sample schematic and
- *    sample plot, a picker and red/green/blue sliders per colour role, Reset
- *    and import/export. Changes apply live and persist (renderSettings).
+ *    sample plot, a picker and hex value per colour role, Reset and
+ *    import/export. Changes apply live and persist (renderSettings).
  *  - Drafting: schematic font (face, size, bold), pen thickness, page view,
  *    hidden attribute text and info badges.
  */
-import { Download, Palette, RotateCcw, Upload } from "lucide-react";
+import { Download, RotateCcw, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { bridge } from "../bridge";
 import { emptySchematic, newId, type Schematic, type SymbolDef } from "../model/schematic";
@@ -17,7 +17,8 @@ import { builtinSymbol } from "./builtinSymbols";
 import { distToSegment, fitScale, rectContainsPoint } from "./geometry";
 import { hitTest } from "./hit";
 import { emptyOverlay, parseColor, renderScene, toHex } from "./render";
-import { clampPen, DEFAULT_FONT, renderSettings, updateRenderSettings, type PaletteId } from "./renderSettings";
+import { PrefGroup, PrefRow, PrefSelect, PrefSwitch, type PrefOption } from "../settings/prefs";
+import { clampPen, renderSettings, updateRenderSettings, type PaletteId } from "./renderSettings";
 import { buildScene, type Scene } from "./scene";
 import "./schematic.css";
 
@@ -298,16 +299,15 @@ export function ColorsPane(): JSX.Element {
   const roles = COLOR_ROLES.filter((r) => r.group === group);
   const current = COLOR_ROLES.find((r) => r.name === role) ?? roles[0];
   const hex = roleHex(current.name);
-  const rgb = parseColor(hex) ?? [0, 0, 0, 1];
   const key = overrideKey(s.palette, resolvedTheme());
   const overridden = !!s.overrides[key]?.[current.name];
   const pick = (r: string) => {
     setRoleSel(r);
     setGroup(r.startsWith("sch-") ? "schematic" : "waveform");
   };
-  const palettes: { id: PaletteId; label: string; hint: string }[] = [
-    { id: "modern", label: "Modern", hint: "Follows the light or dark theme" },
-    { id: "classic", label: "Classic", hint: "Grey page, blue wires, navy parts, black bold text" },
+  const palettes: PrefOption<PaletteId>[] = [
+    { value: "modern", label: "Modern", tip: "Follows the light or dark theme" },
+    { value: "classic", label: "Classic", tip: "Grey page, blue wires, navy parts, black bold text" },
   ];
 
   const exportFile = async () => {
@@ -331,15 +331,20 @@ export function ColorsPane(): JSX.Element {
   };
 
   return (
-    <div className="cp-pane">
-      <h3>Palette</h3>
-      <div className="ts-segmented" role="radiogroup" aria-label="Palette">
-        {palettes.map((p) => (
-          <button key={p.id} role="radio" aria-checked={s.palette === p.id} className={s.palette === p.id ? "active" : ""} title={p.hint} onClick={() => updateRenderSettings({ palette: p.id })}>
-            <Palette size={14} /> {p.label}
+    <div className="pf cp-pane">
+      <PrefGroup>
+        <PrefRow label="Palette">
+          <PrefSelect<PaletteId> label="Palette" value={s.palette} options={palettes} onChange={(palette) => updateRenderSettings({ palette })} />
+        </PrefRow>
+        <PrefRow label="Colours file">
+          <button className="ts-btn" onClick={() => void importFile()}>
+            <Upload size={13} /> Import…
           </button>
-        ))}
-      </div>
+          <button className="ts-btn" onClick={() => void exportFile()}>
+            <Download size={13} /> Export…
+          </button>
+        </PrefRow>
+      </PrefGroup>
       <div className="cp-tabs" role="tablist">
         {(["schematic", "waveform"] as const).map((g) => (
           <button
@@ -357,61 +362,27 @@ export function ColorsPane(): JSX.Element {
         ))}
       </div>
       <div className="cp-body">
-        <div className="cp-left">
-          {group === "schematic" ? <SampleSchematic onPick={pick} active={current.name} /> : <SamplePlot onPick={pick} />}
-          <div className="cp-caption">Click an item in the sample to pick its colour.</div>
-        </div>
+        <div className="cp-left">{group === "schematic" ? <SampleSchematic onPick={pick} active={current.name} /> : <SamplePlot onPick={pick} />}</div>
         <div className="cp-right">
-          <label className="ts-field">
-            <span>Item</span>
-            <select className="ts-input" value={current.name} onChange={(e) => setRoleSel(e.target.value)} aria-label="Colour item">
-              {roles.map((r) => (
-                <option key={r.name} value={r.name}>
-                  {r.label}
-                  {s.overrides[key]?.[r.name] ? " •" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="cp-pick">
-            <input type="color" value={hex} aria-label={`${current.label} colour`} onChange={(e) => setRole(current.name, e.target.value)} />
-            <input className="ts-input mono cp-hex" value={hex} aria-label="Hex colour" onChange={(e) => parseColor(e.target.value) && setRole(current.name, e.target.value)} />
-          </div>
-          <fieldset className="cp-mix">
-            <legend>Colour mix</legend>
-            {(["Red", "Green", "Blue"] as const).map((n, i) => (
-              <label key={n} className="cp-slider">
-                <span>{n}</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={255}
-                  value={rgb[i]}
-                  aria-label={n}
-                  onChange={(e) => {
-                    const c = [rgb[0], rgb[1], rgb[2]];
-                    c[i] = Number(e.target.value);
-                    setRole(current.name, toHex(c[0], c[1], c[2]));
-                  }}
-                />
-                <span className="mono">{rgb[i]}</span>
-              </label>
-            ))}
-          </fieldset>
-          <div className="cp-buttons">
-            <button className="ts-btn" disabled={!overridden} onClick={() => setRole(current.name, null)} title="Back to the palette's colour for this item">
-              <RotateCcw size={14} /> Reset item
-            </button>
-            <button className="ts-btn" onClick={() => updateRenderSettings({ overrides: { ...s.overrides, [key]: {} } })} title="Back to the palette's colours">
-              <RotateCcw size={14} /> Reset all
-            </button>
-            <button className="ts-btn" onClick={() => void importFile()}>
-              <Upload size={14} /> Import…
-            </button>
-            <button className="ts-btn" onClick={() => void exportFile()}>
-              <Download size={14} /> Export…
-            </button>
-          </div>
+          <PrefGroup>
+            <PrefRow label="Item">
+              <select className="ts-input" value={current.name} onChange={(e) => setRoleSel(e.target.value)} aria-label="Colour item">
+                {roles.map((r) => (
+                  <option key={r.name} value={r.name}>
+                    {r.label}
+                    {s.overrides[key]?.[r.name] ? " •" : ""}
+                  </option>
+                ))}
+              </select>
+            </PrefRow>
+            <PrefRow label="Colour">
+              <input type="color" className="cp-swatch" value={hex} aria-label={`${current.label} colour`} onChange={(e) => setRole(current.name, e.target.value)} />
+              <input className="ts-input mono cp-hex" value={hex} aria-label="Hex colour" onChange={(e) => parseColor(e.target.value) && setRole(current.name, e.target.value)} />
+              <button className="ts-icon-btn" disabled={!overridden} onClick={() => setRole(current.name, null)} title="Palette colour" aria-label="Reset item">
+                <RotateCcw size={13} />
+              </button>
+            </PrefRow>
+          </PrefGroup>
         </div>
       </div>
     </div>
@@ -426,12 +397,10 @@ export function DraftingPane(): JSX.Element {
   const s = useStore(renderSettings);
   const f = s.font;
   return (
-    <div className="cp-pane">
-      <h3>Schematic font</h3>
-      <div className="cp-row">
-        <label className="ts-field">
-          <span>Face</span>
-          <select className="ts-input" value={FONT_FACES.includes(f.family) ? f.family : ""} onChange={(e) => updateRenderSettings({ font: { ...f, family: e.target.value || f.family } })}>
+    <div className="pf cp-pane">
+      <PrefGroup title="Schematic font">
+        <PrefRow label="Face">
+          <select className="ts-input" aria-label="Font face" value={FONT_FACES.includes(f.family) ? f.family : ""} onChange={(e) => updateRenderSettings({ font: { ...f, family: e.target.value || f.family } })}>
             {FONT_FACES.map((n) => (
               <option key={n} value={n}>
                 {n}
@@ -439,55 +408,38 @@ export function DraftingPane(): JSX.Element {
             ))}
             {!FONT_FACES.includes(f.family) && <option value="">{f.family}</option>}
           </select>
-        </label>
-        <label className="ts-field">
-          <span>Size</span>
+        </PrefRow>
+        <PrefRow label="Size" tip="Scale of the file's text sizes">
           <input
-            className="ts-input"
+            className="ts-input num"
             type="number"
             min={0.5}
             max={2}
             step={0.05}
+            aria-label="Font size"
             value={f.sizeScale}
             onChange={(e) => {
               const v = Number(e.target.value);
               if (v >= 0.5 && v <= 2) updateRenderSettings({ font: { ...f, sizeScale: v } });
             }}
           />
-        </label>
-        <label className="ts-check cp-bold">
-          <input type="checkbox" checked={f.bold} onChange={(e) => updateRenderSettings({ font: { ...f, bold: e.target.checked } })} />
-          Bold
-        </label>
-        <button className="ts-btn" onClick={() => updateRenderSettings({ font: DEFAULT_FONT })} title="Arial, size 1.0, bold">
-          <RotateCcw size={14} /> Default
-        </button>
-      </div>
-      <h3>Lines</h3>
-      <label className="ts-field cp-narrow">
-        <span>Pen thickness (pixels)</span>
-        <select className="ts-input" value={s.penThickness} onChange={(e) => updateRenderSettings({ penThickness: clampPen(Number(e.target.value)) })}>
-          {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p className="ts-hint">Shapes drawn with the Wide style are twice as thick.</p>
-      <h3>View</h3>
-      <label className="ts-check">
-        <input type="checkbox" checked={s.pageView} onChange={(e) => updateRenderSettings({ pageView: e.target.checked })} />
-        Page view: draw the sheet as a page on a desk
-      </label>
-      <label className="ts-check">
-        <input type="checkbox" checked={s.showHiddenText} onChange={(e) => updateRenderSettings({ showHiddenText: e.target.checked })} />
-        Show hidden attribute text (dimmed)
-      </label>
-      <label className="ts-check">
-        <input type="checkbox" checked={s.infoBadges} onChange={(e) => updateRenderSettings({ infoBadges: e.target.checked })} />
-        Show info-level problem badges on the schematic
-      </label>
+        </PrefRow>
+        <PrefSwitch label="Bold" checked={f.bold} onChange={(bold) => updateRenderSettings({ font: { ...f, bold } })} />
+      </PrefGroup>
+      <PrefGroup title="Drawing">
+        <PrefRow label="Pen thickness" tip="Wide shapes are drawn twice as thick">
+          <PrefSelect<number>
+            label="Pen thickness"
+            value={s.penThickness}
+            onChange={(n) => updateRenderSettings({ penThickness: clampPen(n) })}
+            width={90}
+            options={Array.from({ length: 10 }, (_, i) => ({ value: i + 1, label: `${i + 1} px` }))}
+          />
+        </PrefRow>
+        <PrefSwitch label="Page view" tip="Draw the sheet as a page on a desk" checked={s.pageView} onChange={(pageView) => updateRenderSettings({ pageView })} />
+        <PrefSwitch label="Hidden attribute text" tip="Shown dimmed" checked={s.showHiddenText} onChange={(showHiddenText) => updateRenderSettings({ showHiddenText })} />
+        <PrefSwitch label="Info badges" tip="Info-level problem badges on the schematic" checked={s.infoBadges} onChange={(infoBadges) => updateRenderSettings({ infoBadges })} />
+      </PrefGroup>
     </div>
   );
 }

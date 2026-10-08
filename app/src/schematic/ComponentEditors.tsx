@@ -773,8 +773,8 @@ function PassiveEditor({ spec, inst, def, ctx, close, onAll }: { spec: PassiveSp
         </div>
       )}
       {rserBlank && (
-        <div className="ce-banner" role="note">
-          With Rser blank the simulator adds a 1 mΩ series resistance to this inductor. Enter 0 for an ideal inductor.
+        <div className="ce-banner" role="note" title="The simulator adds this series resistance when Rser is blank">
+          Rser blank: 1 mΩ is added. Enter 0 for an ideal inductor.
         </div>
       )}
       <div className="ce-grid">
