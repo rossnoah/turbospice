@@ -1291,3 +1291,24 @@ Oracle: `P1 in1 in2 0 out1 out2 0 pmod` with `.model pmod CPL R=.. L=.. G=.. C=.
 | Time step | `Reducing max time step to 1.7e-11 for the CPL line(s).`: the maximum step is the shortest modal delay. |
 | Raw files | No device currents. |
 | Accuracy | `cpl_tran_length` and `cpl_tran_dimension` agree to 2e-3 of the signal; in `p_cpl` the 0.76 mV far-end crosstalk differs by up to 36% of its range at the delay edge (the time grids differ) and the 40 uV residual after the pulse is 19 uV (ngspice: -7 uV), so `p_cpl` stays known-diff. |
+
+## Coverage-sweep answers (options workstream, 2026-10-08)
+
+From the LTspice 26.1.1 goldens of `conformance/circuits/coverage/` (circuit named in each row).
+
+| Question | Answer |
+|---|---|
+| VBIC `HRCF` default (`vbic_dc6`, `vbic_temp4`) | 1, not infinite: with `vo` set the quasi-saturation current keeps growing with Vrci (derf = Iohm*RCI/VO / (1 + 0.5*sqrt(Vrci^2+0.01)/(VO*HRCF))); with HRCF infinite it would saturate at VO/RCI (0.01 A for vo=0.5, rci=50; LTspice 0.049 A). |
+| VBIC `.ac` device currents with `area` (`vbic_ac5`) | Ic, Ib, Ie, Is in the `.ac` raw are the terminal currents divided by the instance area (area=0.1: ten times the collector load current); `m` is not divided out. The node voltages are not affected. |
+| MOS level 2 temperature parameters (`mos2_temp1`) | `tnom`/`tref` are honored; `t_measured`, `t_abs` and `t_rel_gobal` are ignored (every such instance equals the base card at every `.temp`). Levels 1, 3 and 6 honor `t_abs`/`t_rel_gobal`. |
+| Mextram `exmod=2` (`mextram_dc2`) | Same currents as exmod=1. |
+| Diode instance `n=` (`diode_dc5`, `d_series_n`) | A string of n identical diodes: the current at V is one diode's at V/n, gmin and Rs included (n=2 at -10 V gives the base diode's current at -5 V). |
+| Diode instance `rpar=` (`diode_dc5`) | A resistance across the junction, behind Rs: with Rs=10, rpar=10 the reverse current at -10 V is 0.5 A. It is part of I(D). |
+| `mfact=`, `mfactor=` on R and D (`res_temp4`, `diode_dc5`) | Aliases of `m`. |
+| Resistor instance `tc2=` alone (`res_temp3`) | The quadratic coefficient with tc1 = 0: R = R0 (1 + tc2 dt^2). |
+| Capacitor instance `tc=` (`cap_ac7`) | C = C0 (1 + tc dt), dt from 27 degC (no model tnom). |
+| Capacitor `Rpar` and floating nodes (`c_rpar_gfarad`) | An explicit Rpar is a DC path: a 1 F capacitor with Rpar=1e15 fed by 1 nA sits at 1e6 V (no gfloat). |
+| Resistor flicker noise (`res_noise_*`) | With a RES model with `kf` > 0 the noise current density is kf*|I|^af / (f^ef * L^lf * W^wf), I the DC current; af defaults to 2, ef, lf and wf to 1; L is the model `l` (otherwise no length factor), W the model `w` (default 10 um). The `.noise` raw then has `v(R.r)` (thermal), `v(R.fid)` and the total `v(R)`. |
+| RES `noise=0` (`res_noise_noise`) | The resistor is noiseless but `v(R)` stays in the raw (zero). An instance `noise=0` is ignored. |
+| `.noise` order of resistors with a model | After the resistors without a model (`v(R2)` before `v(R1.r)` when only R1 has a RES card). |
+| LTRA maximum time step (`ltra_tran_len`) | Half the shortest line delay: lines with delays 0.25, 1 and 5 ns step every 125 ps. |
