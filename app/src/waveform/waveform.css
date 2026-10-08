@@ -655,3 +655,38 @@
   color: var(--accent);
   border-bottom: none;
 }
+
+/* LTspice style (REVIEW-2): no app-coloured widgets on the black plot. The
+   active pane, cursor badges, right-axis tag and complex display switch use
+   the plot's own greys, as LTspice's plain pane chrome does. */
+.wv-root[data-plot-theme="ltspice"] .wv-pane.active::before {
+  background: transparent;
+}
+.wv-root[data-plot-theme="ltspice"] .wv-legend-cur {
+  color: var(--plot-fg);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--plot-fg) 55%, transparent);
+  line-height: 12px;
+}
+.wv-root[data-plot-theme="ltspice"] .wv-legend-axis {
+  color: var(--plot-text);
+  border-color: color-mix(in srgb, var(--plot-text) 55%, transparent);
+}
+.wv-root[data-plot-theme="ltspice"] .wv-seg {
+  border-color: var(--plot-axis);
+  background: transparent;
+}
+.wv-root[data-plot-theme="ltspice"] .wv-seg button {
+  color: var(--plot-text);
+}
+.wv-root[data-plot-theme="ltspice"] .wv-seg button + button {
+  border-left-color: var(--plot-axis);
+}
+.wv-root[data-plot-theme="ltspice"] .wv-seg button:hover,
+.wv-root[data-plot-theme="ltspice"] .wv-seg button.on {
+  color: var(--plot-fg);
+  background: color-mix(in srgb, var(--plot-fg) 18%, transparent);
+}
+.wv-root[data-plot-theme="ltspice"] .wv-stepkey-item:hover {
+  background: color-mix(in srgb, var(--plot-fg) 14%, transparent);
+}

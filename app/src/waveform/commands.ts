@@ -78,7 +78,7 @@ import { copyPlotImage } from "./exportImage";
 import { openFftDialog } from "./FftDialog";
 import { activePane, findTrace, paneIndex } from "./state";
 import { openTraceEditDialog } from "./TraceEditDialog";
-import { openWaveSettingsDialog, resetTraceColors } from "./WaveSettings";
+import { openWaveSettingsDialog, resetTraceColors, setWaveSettingsTarget } from "./WaveSettings";
 import { updateWavePrefs, wavePrefs, type PlotThemeId } from "./prefs";
 
 /** Modifiers of the key event that triggered a command (arrow keys: 1/10/100 samples). */
@@ -93,6 +93,7 @@ export function waveCommands(getActive: () => WaveformController | null): Comman
     const d = getActive();
     return d && !d.isOp() ? d : null;
   };
+  setWaveSettingsTarget(plot);
   const has = () => plot() !== null;
   const hasTraces = () => !!plot()?.hasTraces();
   const run = (fn: (d: WaveformController) => void) => () => {

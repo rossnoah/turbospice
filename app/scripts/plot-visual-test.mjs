@@ -233,6 +233,31 @@ try {
   const runs = await p2.evaluate(() => window.__wave.runs());
   if (JSON.stringify(runs) === "[0,2]") ok("clicking a step chip hides that step");
   else fail(`step chip toggle: runs ${JSON.stringify(runs)}`);
+  // A step keeps its hue when it is the only one left (Alt+click its chip),
+  // and trace names stay neutral (the hues belong to the steps).
+  const keyHue = await p2.locator('[data-testid="step-key"] .wv-stepkey-item[data-run="2"]').evaluate((e) => getComputedStyle(e).getPropertyValue("--c").trim());
+  await p2.locator('[data-testid="step-key"] .wv-stepkey-item[data-run="2"]').click({ modifiers: ["Alt"] });
+  const solo = await p2.evaluate(async () => {
+    const r = await import("/src/waveform/render.ts");
+    const p = await import("/src/waveform/prefs.ts");
+    const doc = window.__wave;
+    const m = doc.paneModel(doc.state.panes[0]);
+    const C = p.plotColors();
+    return { runs: m.runs, colors: m.lines.map((l) => r.stepColor(C, l, 2, m.stepCount)), fg: C.fg };
+  });
+  if (JSON.stringify(solo.runs) === "[2]" && solo.colors.every((c) => c === keyHue)) ok(`a lone step keeps its key hue ${keyHue}`);
+  else fail(`lone step colours ${JSON.stringify(solo)} vs key ${keyHue}`);
+  const legend = await p2.locator(".wv-legend-item").evaluateAll((els) => els.map((e) => getComputedStyle(e).color));
+  const fgRgb = await p2.evaluate((fg) => {
+    const d = document.createElement("span");
+    d.style.color = fg;
+    document.body.appendChild(d);
+    const c = getComputedStyle(d).color;
+    d.remove();
+    return c;
+  }, solo.fg);
+  if (legend.length && legend.every((c) => c === fgRgb)) ok("trace names are neutral in a stepped plot");
+  else fail(`stepped legend colours ${JSON.stringify(legend)} (want ${fgRgb})`);
   await p2.close();
 
   // Floating readout picks a corner with no data and remembers a drag.
@@ -240,19 +265,29 @@ try {
   p3.on("pageerror", (e) => fail(`page error ${e.message}`));
   await openScene(p3, { ...SCENES[1], cursor: true }, THEMES[0], { readoutDock: "float" });
   await p3.waitForTimeout(300);
-  const cov = await p3.evaluate(async () => {
+  // The card sits inside one pane's plot area (off axes, tick labels,
+  // legends and pane dividers) and covers almost no data there.
+  const place = await p3.evaluate(async () => {
     const f = await import("/src/waveform/floating.ts");
     const r = await import("/src/waveform/render.ts");
     const p = await import("/src/waveform/prefs.ts");
     const el = document.querySelector('[data-testid="cursor-readout"]').getBoundingClientRect();
-    const c = document.querySelector("canvas.wv-canvas").getBoundingClientRect();
     const doc = window.__wave;
-    const m = doc.paneModel(doc.state.panes[0]);
-    const g = r.paneGeom(c.width, c.height, 1, m.axes[1] !== null, true, p.plotColors().style);
-    return f.traceCoverage(m, doc.cache, g, { x: el.left - c.left, y: el.top - c.top, w: el.width, h: el.height });
+    for (const pe of document.querySelectorAll(".wv-pane")) {
+      const c = pe.querySelector("canvas.wv-canvas").getBoundingClientRect();
+      const m = doc.paneModel(doc.state.panes.find((q) => q.id === pe.dataset.paneId));
+      const g = r.paneGeom(c.width, c.height, 1, m.axes[1] !== null, true, p.plotColors().style);
+      const inside = el.left >= c.left + g.l - 0.5 && el.top >= c.top + g.t - 0.5 && el.right <= c.left + g.r + 0.5 && el.bottom <= c.top + g.b + 0.5;
+      if (inside) return { inside, cov: f.traceCoverage(m, doc.cache, g, { x: el.left - c.left, y: el.top - c.top, w: el.width, h: el.height }) };
+    }
+    return { inside: false, cov: 1 };
   });
+  if (place.inside) ok("floating readout sits inside one pane's plot area (off axes, labels and dividers)");
+  else fail("floating readout overlaps axes, tick labels or a pane divider");
+  const cov = place.cov;
   if (cov <= 0.03) ok(`floating readout placed off the data (coverage ${(cov * 100).toFixed(1)}%)`);
   else fail(`floating readout covers ${(cov * 100).toFixed(1)}% of the trace samples`);
+  await p3.screenshot({ path: join(outDir, "floating-readout-placed.png") });
   const head = p3.locator('[data-testid="cursor-readout"] .wv-readout-head');
   const hb = await head.boundingBox();
   await p3.mouse.move(hb.x + 40, hb.y + 8);

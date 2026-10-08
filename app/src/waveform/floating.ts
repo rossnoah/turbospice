@@ -67,44 +67,53 @@ export function traceCoverage(m: PaneModel, cache: SeriesCache, g: Geom, r: Rect
 }
 
 /**
- * The spot of the first pane (a corner, else along the top or bottom edge)
- * where a card of size `w × h` covers the least data, as a position from the view's top-right.
+ * Candidate spots for a `w × h` card inside the plot area `g`: the corners,
+ * then positions along the top and bottom edges (corners win ties). Empty
+ * when the card doesn't fit inside the plot area: it would cover the axes,
+ * tick labels or the next pane.
  */
-export function quietCorner(doc: WaveformController, view: HTMLElement, w: number, h: number): FloatPos {
-  const paneEl = view.querySelector<HTMLElement>(".wv-pane");
-  const canvas = paneEl?.querySelector<HTMLCanvasElement>("canvas");
-  const pane = doc.state.panes.find((p) => p.id === paneEl?.dataset.paneId) ?? doc.state.panes[0];
-  if (!canvas || !pane) return { right: 14, top: 40 };
-  const vr = view.getBoundingClientRect();
-  const cr = canvas.getBoundingClientRect();
-  const m = doc.paneModel(pane);
-  const g = paneGeom(cr.width, cr.height, 1, m.axes[1] !== null, true, plotColors().style);
-  const pad = 8;
-  const corners: Rect[] = [
+export function cardSpots(g: Geom, w: number, h: number, pad = 8): Rect[] {
+  if (w + 2 * pad > g.r - g.l || h + 2 * pad > g.b - g.t) return [];
+  const out: Rect[] = [
     { x: g.r - w - pad, y: g.t + pad, w, h },
     { x: g.l + pad, y: g.t + pad, w, h },
     { x: g.r - w - pad, y: g.b - h - pad, w, h },
     { x: g.l + pad, y: g.b - h - pad, w, h },
   ];
-  // Then positions along the top and bottom edges (corners win ties).
   const free = Math.max(0, g.r - g.l - w - 2 * pad);
   for (let k = 1; k < 6; k++) {
     const x = g.l + pad + (free * k) / 6;
-    corners.push({ x, y: g.t + pad, w, h }, { x, y: g.b - h - pad, w, h });
+    out.push({ x, y: g.t + pad, w, h }, { x, y: g.b - h - pad, w, h });
   }
-  let best = corners[0];
-  let bestCov = Infinity;
-  for (const c of corners) {
-    const cov = traceCoverage(m, doc.cache, g, c);
-    if (cov < bestCov - 1e-9) {
-      bestCov = cov;
-      best = c;
+  return out;
+}
+
+/**
+ * The spot, in any pane, where a card of size `w × h` covers the least data
+ * without leaving that pane's plot area (so it never sits on axes, tick
+ * labels or a pane divider), as a position from the view's top-right. When
+ * the card fits in no plot area, the top-right corner of the tallest pane.
+ */
+export function quietCorner(doc: WaveformController, view: HTMLElement, w: number, h: number): FloatPos {
+  const vr = view.getBoundingClientRect();
+  let best: { left: number; top: number; cov: number } | null = null;
+  let tallest: { left: number; top: number; h: number } | null = null;
+  for (const paneEl of view.querySelectorAll<HTMLElement>(".wv-pane")) {
+    const canvas = paneEl.querySelector<HTMLCanvasElement>("canvas");
+    const pane = doc.state.panes.find((p) => p.id === paneEl.dataset.paneId);
+    if (!canvas || !pane) continue;
+    const cr = canvas.getBoundingClientRect();
+    const m = doc.paneModel(pane);
+    const g = paneGeom(cr.width, cr.height, 1, m.axes[1] !== null, true, plotColors().style);
+    if (!tallest || g.b - g.t > tallest.h) tallest = { left: cr.left - vr.left + g.r - w - 8, top: cr.top - vr.top + g.t + 8, h: g.b - g.t };
+    for (const c of cardSpots(g, w, h)) {
+      const cov = traceCoverage(m, doc.cache, g, c);
+      if (!best || cov < best.cov - 1e-9) best = { left: cr.left - vr.left + c.x, top: cr.top - vr.top + c.y, cov };
     }
   }
-  // Canvas px → view coordinates (from the right edge).
-  const left = cr.left - vr.left + best.x;
-  const top = cr.top - vr.top + best.y;
-  return { right: Math.max(0, vr.width - left - w), top: Math.max(0, top) };
+  const spot = best ?? tallest;
+  if (!spot) return { right: 14, top: 40 };
+  return { right: Math.max(0, vr.width - spot.left - w), top: Math.max(0, spot.top) };
 }
 
 /** Keep a position inside the view (after a resize the card stays reachable). */

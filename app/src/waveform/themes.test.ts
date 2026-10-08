@@ -3,7 +3,7 @@ import type { WaveDataset } from "../model/wave";
 import { describeAnalysis, labelledTraces, SeriesCache } from "./data";
 import { exportSizeNote } from "./ExportDialog";
 import { setPngDpi } from "./exportImage";
-import { traceCoverage } from "./floating";
+import { cardSpots, traceCoverage } from "./floating";
 import { buildPaneModel } from "./plotmodel";
 import { LTSPICE_TRACES, PUBLICATION_TRACES, plotColors, stepPalette } from "./prefs";
 import { drawPane, lineDash, paneGeom, stepColor, tickLabels, traceDash, traceLabelColor } from "./render";
@@ -248,5 +248,22 @@ describe("PNG resolution", () => {
   it("describes the output size", () => {
     expect(exportSizeNote("png", 960, 480, 300)).toMatch(/^3000 × 1500 px · 10.00 × 5.00 in/);
     expect(exportSizeNote("pdf", 960, 480, 300)).toMatch(/^720 × 360 pt/);
+  });
+});
+
+describe("floating card spots", () => {
+  const g = paneGeom(800, 300, 1, true, true, plotColors("app").style);
+  it("stay inside the plot area (off axes, tick labels and other panes)", () => {
+    const spots = cardSpots(g, 220, 120);
+    expect(spots.length).toBeGreaterThan(4);
+    for (const r of spots) {
+      expect(r.x).toBeGreaterThanOrEqual(g.l);
+      expect(r.y).toBeGreaterThanOrEqual(g.t);
+      expect(r.x + r.w).toBeLessThanOrEqual(g.r);
+      expect(r.y + r.h).toBeLessThanOrEqual(g.b);
+    }
+  });
+  it("are none when the card is taller than the plot area", () => {
+    expect(cardSpots(g, 220, g.b - g.t)).toEqual([]);
   });
 });

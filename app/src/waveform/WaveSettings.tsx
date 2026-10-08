@@ -10,6 +10,8 @@ import { Dialog, openModal } from "../ui/modal";
 import type { WaveformController } from "./controller";
 import { DEFAULT_PREFS, PLOT_THEMES, plotColors, plotDefs, resetWavePrefs, updateWavePrefs, wavePrefs, type PaletteId, type PlotBackground } from "./prefs";
 import * as S from "./state";
+import { LineChart } from "lucide-react";
+import { registerSettingsPane } from "../settings/panes";
 
 /** Give every trace of a document palette colours in order, dropping custom colours. */
 export function resetTraceColors(doc: WaveformController): void {
@@ -129,6 +131,39 @@ export function WaveformSettingsPane({ doc }: { doc?: WaveformController | null 
     </div>
   );
 }
+
+/** The focused plot, for "Reset Trace Colours" in Settings › Waveforms (set by `waveCommands`). */
+let activePlot: () => WaveformController | null = () => null;
+export function setWaveSettingsTarget(get: () => WaveformController | null): void {
+  activePlot = get;
+}
+
+registerSettingsPane({
+  id: "waveforms",
+  title: "Waveforms",
+  icon: LineChart,
+  order: 50,
+  keywords: "waveform plot style ltspice publication trace width cursor grid background palette radians readout dock auto-plot labelled nets marching plot.defs",
+  searchText: [
+    "Plot style",
+    "TurboSpice",
+    "LTspice style",
+    "Publication",
+    "Trace width",
+    "Cursor width",
+    "Grid contrast",
+    "Plot background",
+    "Trace palette",
+    "Reset Trace Colours",
+    "Radians in trace expressions",
+    "Dock the cursor readout",
+    "Plot the nets you labelled",
+    "Marching waveforms",
+    "Plot definitions (plot.defs)",
+  ],
+  render: () => <WaveformSettingsPane doc={activePlot()} />,
+  reset: () => resetWavePrefs(),
+});
 
 export function openWaveSettingsDialog(doc: WaveformController | null): Promise<void> {
   return openModal<void>((close) => (
