@@ -583,9 +583,17 @@ with Vto=−.7 γ=.4 φ=.65 has vfb = +0.2725 in n-normalized voltages), K1 = mo
   bulk charge: the accepted time points of `charge_tran` match LTspice exactly.
 - **Noise (levels 1-3):** `nlev` defaults to 2: flicker Kf·gm²/(f^Af·Cox'·W·Leff); nlev 0/1:
   SPICE2 Kf·Id^Af/(f·Cox'·Leff²); nlev 3: channel noise 8kT/3·β·Vgst·(1+a+a²)/(1+a)·Gdsnoi
-  (a = 1 − Vds/Vgst in the linear region) for levels 1 and 2, and no channel noise at all for
-  level 3. With `m=2` the densities are those of two parallel devices
-  (`conformance/circuits/mos/noise_nlev{0,3}`).
+  (a = 1 − Vds/Vgst in the linear region) for levels 1 and 2; level 3 uses the same form in the
+  linear region and has no channel noise in saturation. With `m=2` the densities are those of
+  two parallel devices (`conformance/circuits/mos/noise_nlev{0,3}`).
+  - Level 3, nlev=3 (oracle: `Vg=2`, `Rd=10k` from `Vdd`, `L=2u W=20u`, `kp=50u vto=0.7
+    tox=50n gdsnoi=1`, `.step` Vdd 0.5…15): v(M1.sid) matches the level-2 formula to 4e-8 for
+    Vdd ≤ 5 (linear, 4.53e-9…1.09e-8 V/√Hz at the output) and is exactly 0 for Vdd ≥ 6
+    (saturation). Coverage `mos3_noise_gdsnoi`: sid ∝ gdsnoi.
+  - nlev=1 is the area form Kf·Id^Af/(f·Cox'·Weff·Leff), not nlev 0's Leff² (coverage
+    `mos{1,2,3}_noise_nlev`, W/L = 10: PSD exactly 10x the nlev=0 value).
+  - Without Tox (level 1) the flicker formulas use the default Tox = 1e-7 for Cox', although the
+    capacitances stay off (coverage `mos1_noise_kf`/`af`/`gdsnoi`/`nlev`).
 - Level 6 uses Meyer capacitances in transient (C/Cox = 1, 2/3, … as SPICE3) but has **no
   small-signal model at all**: every AC terminal current is 0.
 

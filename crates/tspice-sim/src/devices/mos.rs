@@ -73,6 +73,10 @@ struct MModel {
     cox_a: f64,
     /// Intrinsic capacitances enabled.
     caps: bool,
+    /// Cox' used by the flicker-noise formulas: the table default Tox=1e-7
+    /// applies here even when it does not enable the capacitances
+    /// (oracle, coverage mos1_noise_kf).
+    noise_cox_a: f64,
     ld: f64,
     wd: f64,
     fc: f64,
@@ -253,6 +257,7 @@ impl MModel {
             mjsw: mp(m, "mjsw", mjsw_default),
             cox_a,
             caps: cox_a > 0.0,
+            noise_cox_a: EPS_OX / tox.unwrap_or(1e-7),
             ld: mp(m, "ld", 0.0),
             wd: mp(m, "wd", mp(m, "dw", 0.0)),
             fc: mp(m, "fc", 0.5),
@@ -1293,11 +1298,16 @@ impl DeviceGroup for MosGroup {
             );
             // channel noise: 8kT*gm/3, or with nlev=3 the HSPICE form
             // 8kT/3*beta*Vgst*(1+a+a^2)/(1+a)*gdsnoi, a = 1 - Vds/Vgst in the
-            // linear region (LTspice's level 3 has none then; oracle)
+            // linear region (LTspice's level 3 has it only in the linear
+            // region; oracle)
             let sid = if d.m.nlev == 3.0 {
                 match &d.chan {
                     Chan::L1 { beta } => nlev3(c, *beta, o, d.m.gdsnoi),
                     Chan::L2(p) => nlev3(c, p.beta, o, d.m.gdsnoi),
+                    // level 3: the same form in the linear region, nothing
+                    // in saturation (oracle, coverage mos3_noise_gdsnoi and
+                    // conformance/mos/noise_nlev3)
+                    Chan::L3(p) if o.nvds < o.nvgs - o.von => nlev3(c, p.beta, o, d.m.gdsnoi),
                     Chan::L3(_) => 0.0,
                     Chan::L6(_) => 8.0 / 3.0 * c.kt() * o.gm.abs(),
                 }
@@ -1305,13 +1315,18 @@ impl DeviceGroup for MosGroup {
                 8.0 / 3.0 * c.kt() * o.gm.abs()
             };
             push("sid", d.di, d.si, sid);
-            let coxa = d.m.cox_a;
+            let coxa = d.m.noise_cox_a;
             let fl = if coxa <= 0.0 || d.leff <= 0.0 || c.freq <= 0.0 || d.m.kf == 0.0 {
                 0.0
-            } else if d.m.nlev < 2.0 {
+            } else if d.m.nlev < 1.0 {
                 // SPICE2: kf*Id^af/(f*Cox'*Leff^2) (oracle)
                 d.mult * d.m.kf * (o.ich.abs() / d.mult).powf(d.m.af)
                     / (c.freq * coxa * d.leff * d.leff)
+            } else if d.m.nlev < 2.0 {
+                // nlev=1: the area form kf*Id^af/(f*Cox'*Weff*Leff) (oracle,
+                // coverage mos{1,2,3}_noise_nlev: W/L = 10 gives exactly 10x)
+                d.mult * d.m.kf * (o.ich.abs() / d.mult).powf(d.m.af)
+                    / (c.freq * coxa * d.weff * d.leff)
             } else {
                 d.m.kf * o.gm * o.gm / (d.mult * coxa * d.weff * d.leff * c.freq.powf(d.m.af))
             };
