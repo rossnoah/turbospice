@@ -980,7 +980,10 @@ impl DeviceGroup for ADevGroup {
                 }
             }
             let est = frac * h;
-            if h - est <= 0.01 * h || h <= c.hmin * 10.0 {
+            // crossings are located down to the event step floor (oracle: the
+            // 10 ns clock edge of a DFLOP is split at 1.25 ns resolution
+            // with hmax/1e4 = 1.46 ns, Educational/Electrometer)
+            if h - est <= 0.01 * h || h <= c.hmin {
                 continue; // crossing near the end of the step: accept
             }
             dt = dt.min((est * 1.005).max(c.hmin));

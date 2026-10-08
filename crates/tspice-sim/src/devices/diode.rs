@@ -261,6 +261,43 @@ fn ideal_region(p: &Ideal, v: f64) -> f64 {
     }
 }
 
+/// Newton limiting of an ideal diode moving up into its quadratic
+/// (`epsilon`) onset: tangent Newton on `I ~ x^2` from just above the knee
+/// overshoots by up to (root/start)^2 and then only halves the error per
+/// iteration. The step is cut back to the voltage at which the true
+/// characteristic carries the linearized current `ilin` (the current the
+/// rest of the circuit asked for), which solves a pure quadratic onset in
+/// one step. Only the forward onset without `Ilimit` is limited.
+fn ideal_limit(p: &Ideal, area: f64, vnew: f64, vold: f64, ilin: f64) -> f64 {
+    if vnew <= vold || p.eps <= 0.0 || p.ilimit.is_finite() {
+        return vnew;
+    }
+    let (goff, c) = (p.goff * area, (p.gon - p.goff) * area);
+    if c <= 0.0 {
+        return vnew;
+    }
+    // invert the forward branch: I = goff*v + c*q(v - vfwd)
+    let i_knee = goff * p.vfwd;
+    let i_top = goff * (p.vfwd + p.eps) + c * p.eps / 2.0;
+    let v = if ilin <= i_knee {
+        return vnew;
+    } else if ilin < i_top {
+        // (c/2eps) x^2 + goff x - (I - goff vfwd) = 0
+        let a = c / (2.0 * p.eps);
+        let r = ilin - i_knee;
+        let x = 2.0 * r / (goff + (goff * goff + 4.0 * a * r).sqrt());
+        p.vfwd + x
+    } else {
+        (ilin + c * (p.vfwd + p.eps / 2.0)) / (goff + c)
+    };
+    // small cuts are left alone so that Newton can converge
+    if v > vold && vnew - v > 1e-6 + 1e-3 * v.abs() {
+        v
+    } else {
+        vnew
+    }
+}
+
 fn ideal_iv(p: &Ideal, v: f64, area: f64) -> (f64, f64) {
     // off-region line through the origin with conductance goff
     let goff = p.goff * area;
@@ -451,8 +488,14 @@ impl DeviceGroup for DiodeGroup {
                 } else {
                     d.vcrit
                 }
-            } else if d.mp.ideal.is_some() {
-                vnew
+            } else if let Some(ip) = &d.mp.ideal {
+                let vold = c.st.s[0][s + S_VD];
+                let ilin = c.st.s[0][s + S_ID] + c.st.s[0][s + S_GD] * (vnew - vold);
+                let v = ideal_limit(ip, d.area, vnew, vold, ilin);
+                if v != vnew {
+                    c.noncon += 1;
+                }
+                v
             } else {
                 let vold = c.st.s[0][s + S_VD];
                 // device-level convergence test on the unlimited voltage

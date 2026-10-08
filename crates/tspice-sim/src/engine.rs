@@ -90,6 +90,10 @@ pub struct Engine {
     pub node_diag: Vec<usize>,
     pub method: Method,
     pub total_iters: u64,
+    /// Time spent in device loads and in the linear solves (TSPICE_STATS).
+    pub t_load: std::time::Duration,
+    pub t_solve: std::time::Duration,
+    timing: bool,
     /// Diagonal handles of floating nodes (get `gfloat` to ground).
     pub float_diag: Vec<usize>,
     /// Setup warnings (topology check).
@@ -694,6 +698,9 @@ impl Engine {
             node_diag,
             method,
             total_iters: 0,
+            t_load: std::time::Duration::ZERO,
+            t_solve: std::time::Duration::ZERO,
+            timing: std::env::var_os("TSPICE_STATS").is_some(),
             float_diag,
             warnings,
             last_trouble: None,
@@ -767,7 +774,11 @@ impl Engine {
             probes: &self.probe_vals,
         };
         for g in self.groups.iter_mut() {
+            let before = c.noncon;
             g.load(&mut c);
+            if self.debug_newton && c.noncon > before {
+                eprintln!("  noncon +{} from {}", c.noncon - before, g.kind());
+            }
         }
         self.ichold.load(&mut c);
         let noncon = c.noncon;
@@ -838,9 +849,16 @@ impl Engine {
             InitMode::Float
         };
         for iter in 0..ctl.max_iter.max(2) {
+            let t0 = self.timing.then(std::time::Instant::now);
             let noncon = self.load(ctl, init);
             self.total_iters += 1;
-            self.solve_linear()?;
+            let t1 = self.timing.then(std::time::Instant::now);
+            let solved = self.solve_linear();
+            if let (Some(t0), Some(t1)) = (t0, t1) {
+                self.t_load += t1 - t0;
+                self.t_solve += t1.elapsed();
+            }
+            solved?;
             let conv = init == InitMode::Float && noncon == 0 && iter > 0 && self.converged();
             if self.debug_newton {
                 let (mut wi, mut wd) = (0, 0.0f64);
