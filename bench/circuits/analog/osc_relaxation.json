@@ -1,0 +1,38 @@
+{
+ "analysis": "tran",
+ "category": "analog",
+ "compare": "features",
+ "description": "opamp relaxation (astable) oscillator",
+ "family": "osc",
+ "features": [
+  {
+   "edge": "rise",
+   "from": 0.001,
+   "kind": "period",
+   "level": 0.0,
+   "name": "period",
+   "probe": "v(a)",
+   "to": 0.005
+  },
+  {
+   "from": 0.002,
+   "kind": "pp",
+   "name": "amplitude",
+   "probe": "v(a)",
+   "to": 0.005
+  }
+ ],
+ "name": "osc_relaxation",
+ "physics": [
+  {
+   "feature": "period",
+   "kind": "periodicity",
+   "probe": "v(a)"
+  }
+ ],
+ "probes": [
+  "v(a)",
+  "v(out)"
+ ],
+ "tstop": 0.005
+}

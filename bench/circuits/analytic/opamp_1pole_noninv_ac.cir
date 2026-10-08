@@ -1,0 +1,10 @@
+* opamp_1pole_noninv_ac: single-pole opamp model, G=10 non-inverting, AC
+V1 inp 0 DC 0 AC 1
+G1 0 p inp inm 0.001
+Rp p 0 100000000
+Cp p 0 1.59e-09
+E2 out 0 p 0 1
+Rf out inm 9000
+Rg inm 0 1000
+.ac dec 20 1 1e8
+.end

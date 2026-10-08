@@ -1,0 +1,9 @@
+* inv_vtc_l3: CMOS inverter VTC (l3)
+Vdd vdd 0 3.3
+.model NM3 NMOS(Level=3 Vto=0.65 Kp=100e-6 Gamma=0.5 Phi=0.7 Tox=15e-9 Nsub=1e16 Uo=550 Vmax=1.5e5 Theta=0.1 Eta=0.02 Kappa=0.2 Xj=0.2e-6 Ld=0.05e-6 Cgso=2.5e-10 Cgdo=2.5e-10 Cj=2e-4 Cjsw=1e-9 Pb=0.8)
+.model PM3 PMOS(Level=3 Vto=-0.7 Kp=40e-6 Gamma=0.55 Phi=0.7 Tox=15e-9 Nsub=1.5e16 Uo=200 Vmax=1.2e5 Theta=0.12 Eta=0.02 Kappa=0.2 Xj=0.2e-6 Ld=0.05e-6 Cgso=2.5e-10 Cgdo=2.5e-10 Cj=3e-4 Cjsw=1.2e-9 Pb=0.8)
+V1 a 0 0
+Mn0 y a 0 0 NM3 W=2e-06 L=1e-06
+Mp0 y a vdd vdd PM3 W=5e-06 L=1e-06
+.dc V1 0 3.3 0.0066
+.end

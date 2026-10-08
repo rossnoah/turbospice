@@ -1,0 +1,24 @@
+{
+ "analysis": "ac",
+ "category": "analytic",
+ "description": "RC low-pass AC",
+ "family": "acsimple",
+ "name": "ac_rc_lowpass",
+ "probes": [
+  "v(out)"
+ ],
+ "truth": [
+  {
+   "den": [
+    1.0,
+    1.0
+   ],
+   "kind": "rational",
+   "num": [
+    1.0
+   ],
+   "signal": "v(out)",
+   "w0": 10000.0
+  }
+ ]
+}

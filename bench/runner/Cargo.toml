@@ -1,0 +1,20 @@
+[package]
+name = "tspice-bench"
+description = "Multi-engine simulator benchmark: TurboSpice vs LTspice vs ngspice"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "tspice-bench"
+path = "src/main.rs"
+
+[dependencies]
+tspice-wave.workspace = true
+num-complex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+rayon.workspace = true

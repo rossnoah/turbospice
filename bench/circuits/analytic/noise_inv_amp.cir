@@ -1,0 +1,7 @@
+* noise_inv_amp: inverting amp (E, A=1e5): resistor noise at the output
+V1 in 0 DC 0 AC 1
+R1 in inm 2000
+R2 inm out 20000
+E1 out 0 0 inm 100000
+.noise v(out) V1 dec 5 1 1e6
+.end

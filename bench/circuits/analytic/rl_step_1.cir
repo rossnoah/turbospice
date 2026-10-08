@@ -1,0 +1,6 @@
+* rl_step_1: RL step, tau=1e-08
+V1 in 0 PWL(0 0 1e-09 0 1.01e-09 1)
+L1 in out 1e-05
+R1 out 0 1000
+.tran 4e-10 8e-08
+.end

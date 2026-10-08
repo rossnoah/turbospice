@@ -1,0 +1,15 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "description": "100x100 RC mesh (10000 nodes)",
+ "family": "scaling",
+ "name": "rc_mesh_100",
+ "probes": [
+  "v(m50_50)",
+  "v(m99_99)"
+ ],
+ "save": true,
+ "tight_n": 4000,
+ "timeout": 900,
+ "tstop": 2.0100000000000002e-06
+}

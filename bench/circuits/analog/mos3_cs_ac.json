@@ -1,0 +1,10 @@
+{
+ "analysis": "ac",
+ "category": "analog",
+ "description": "level-3 MOSFET common-source AC",
+ "family": "mosamp",
+ "name": "mos3_cs_ac",
+ "probes": [
+  "v(d)"
+ ]
+}

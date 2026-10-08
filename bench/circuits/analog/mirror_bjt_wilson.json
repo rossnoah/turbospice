@@ -1,0 +1,10 @@
+{
+ "analysis": "dc",
+ "category": "analog",
+ "description": "current mirror (bjt_wilson), output sweep",
+ "family": "mirror",
+ "name": "mirror_bjt_wilson",
+ "probes": [
+  "i(vo)"
+ ]
+}

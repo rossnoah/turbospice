@@ -1,0 +1,13 @@
+* lc_butter7_ac: butter LC ladder n=7, AC
+V1 src 0 DC 0 AC 1
+Rs src in 50
+C1 in 0 1.41661226322e-09
+L2 in n2 9.92314839332e-06
+C3 n2 0 5.73574595594e-09
+L4 n2 n4 1.59154943092e-05
+C5 n4 0 5.73574595594e-09
+L6 n4 n6 9.92314839332e-06
+C7 n6 0 1.41661226322e-09
+RL n6 0 50
+.ac dec 50 1e4 1e8
+.end

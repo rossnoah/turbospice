@@ -1,0 +1,19 @@
+* bjt_classab: class-AB push-pull into 8 ohm
+Vcc vcc 0 12
+Vee vee 0 -12
+.model QN NPN(Is=1e-15 Bf=180 Vaf=90 Br=4 Rb=40 Re=0.4 Rc=4 Cje=8e-12 Vje=0.75 Mje=0.33 Cjc=4e-12 Vjc=0.7 Mjc=0.4 Tf=0.35e-9 Tr=40e-9 Ikf=0.08)
+.model QP PNP(Is=1.2e-15 Bf=120 Vaf=60 Br=3 Rb=60 Re=0.6 Rc=6 Cje=10e-12 Vje=0.75 Mje=0.33 Cjc=6e-12 Vjc=0.7 Mjc=0.4 Tf=0.6e-9 Tr=60e-9 Ikf=0.05)
+.model DMOD D(Is=2e-14 N=1.05 Rs=0.05 Cjo=20e-12 Vj=0.7 M=0.4 Tt=4e-9 Bv=150 Ibv=1e-6)
+V1 in 0 SIN(0 8 1e3)
+Rb in b 1e3
+D1 bn b DMOD
+D2 b bp DMOD
+I1 vcc bn 2e-3
+I2 bp vee 2e-3
+Q1 vcc bn e1 QN
+Q2 vee bp e2 QP
+Re1 e1 out 0.5
+Re2 out e2 0.5
+RL out 0 8
+.tran 1.5e-05 0.003
+.end

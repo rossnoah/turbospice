@@ -1,0 +1,15 @@
+* osc_phase_shift: RC phase-shift oscillator with macromodel
+C1 out a 10e-9
+R1 a 0 10e3
+C2 a b 10e-9
+R2 b 0 10e3
+C3 b c 10e-9
+Rin c inm 10e3
+Rf inm out 300e3
+G1 0 1_p 0 inm 0.2
+Rp1 1_p 0 1000000
+Cp1 1_p 0 1.59154943092e-10
+B1 1_o 0 V=5*tanh(V(1_p)/5)
+Ro1 1_o out 50
+.tran 0.0002 0.04
+.end

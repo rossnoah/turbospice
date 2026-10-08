@@ -1,0 +1,10 @@
+* step_rlc_500: .step of R over 500 values (RLC, pulse train)
+V1 in 0 PULSE(0 1 0 1e-9 1e-9 0.5e-6 1e-6)
+R1 in out {R}
+C1 out 0 100e-12
+L1 out x 10e-6
+R2 x 0 50
+.param R=100
+.step param R 10 5000 10
+.tran 2.5e-08 5e-06
+.end

@@ -1,0 +1,17 @@
+* lna_bjt_ac: BJT LNA (CE, emitter degeneration) AC
+Vcc vcc 0 5
+.model QN NPN(Is=1e-15 Bf=180 Vaf=90 Br=4 Rb=40 Re=0.4 Rc=4 Cje=8e-12 Vje=0.75 Mje=0.33 Cjc=4e-12 Vjc=0.7 Mjc=0.4 Tf=0.35e-9 Tr=40e-9 Ikf=0.08)
+V1 in 0 DC 0 AC 1
+Rs in a 50
+Ca a b 1e-9
+Rb1 vcc b 30e3
+Rb2 b 0 6.8e3
+Q1 c b e QN
+Le e 0 2e-9
+Re e 0 100
+Ce e 0 1e-9
+Rc vcc c 1e3
+Cc c out 1e-9
+RL out 0 1e3
+.ac dec 20 1e5 1e10
+.end

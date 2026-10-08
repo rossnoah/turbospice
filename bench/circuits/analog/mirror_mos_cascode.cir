@@ -1,0 +1,12 @@
+* mirror_mos_cascode: current mirror (mos_cascode), output sweep
+Vcc vcc 0 10
+Vo out 0 5
+.model QN NPN(Is=1e-15 Bf=180 Vaf=90 Br=4 Rb=40 Re=0.4 Rc=4 Cje=8e-12 Vje=0.75 Mje=0.33 Cjc=4e-12 Vjc=0.7 Mjc=0.4 Tf=0.35e-9 Tr=40e-9 Ikf=0.08)
+.model NM1 NMOS(Level=1 Vto=0.7 Kp=110e-6 Gamma=0.45 Phi=0.7 Lambda=0.03 Tox=20e-9 Cgso=3e-10 Cgdo=3e-10 Cj=2e-4 Cjsw=1e-9 Mj=0.5 Mjsw=0.33 Pb=0.8)
+M1 a a 0 0 NM1 W=20e-6 L=4e-6
+M2 out2 a 0 0 NM1 W=20e-6 L=4e-6
+M3 b b a 0 NM1 W=20e-6 L=4e-6
+M4 out b out2 0 NM1 W=20e-6 L=4e-6
+Iref vcc b 50e-6
+.dc Vo 0 10 0.05
+.end

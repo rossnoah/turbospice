@@ -1,0 +1,41 @@
+{
+ "analysis": "tran",
+ "category": "analog",
+ "compare": "features",
+ "description": "BJT Colpitts oscillator (~1.8 MHz)",
+ "family": "osc",
+ "features": [
+  {
+   "edge": "rise",
+   "from": 4e-05,
+   "kind": "period",
+   "level": 10.0,
+   "name": "period",
+   "probe": "v(c)",
+   "to": 6e-05
+  },
+  {
+   "from": 5e-05,
+   "kind": "pp",
+   "name": "amplitude",
+   "probe": "v(c)",
+   "to": 6e-05
+  }
+ ],
+ "name": "osc_colpitts",
+ "physics": [
+  {
+   "feature": "period",
+   "kind": "periodicity",
+   "probe": "v(c)"
+  }
+ ],
+ "probes": [
+  "v(c)"
+ ],
+ "tstop": 6e-05,
+ "window": [
+  4e-05,
+  6e-05
+ ]
+}

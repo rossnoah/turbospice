@@ -1,0 +1,24 @@
+{
+ "analysis": "tran",
+ "category": "digital",
+ "description": "20-stage CMOS inverter chain (bsim3)",
+ "family": "invchain",
+ "features": [
+  {
+   "edge": "either",
+   "kind": "cross",
+   "level": 0.6,
+   "n": 2,
+   "name": "t_edge2",
+   "probe": "v(n20)",
+   "scale": 1e-09
+  }
+ ],
+ "name": "invchain_bsim3_20",
+ "probes": [
+  "v(n20)"
+ ],
+ "save": true,
+ "tol": 0.003,
+ "tstop": 3e-08
+}

@@ -1,0 +1,57 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "description": "1 ps and 1 s time constants (buffered cascade)",
+ "family": "stifflin",
+ "name": "stiff_two_tau",
+ "probes": [
+  "v(out)",
+  "v(a)"
+ ],
+ "truth": [
+  {
+   "kind": "modes",
+   "modes": [
+    {
+     "a0": -1.000000000001,
+     "a1": 1.0,
+     "poles": [
+      [
+       -1000000000000.0001,
+       0.0
+      ],
+      [
+       -0.9999999999999999,
+       0.0
+      ]
+     ],
+     "res": [
+      [
+       -1.000000000001e-24,
+       -0.0
+      ],
+      [
+       1.000000000001,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "offset": 0.0,
+   "signal": "v(out)",
+   "terms": [
+    [
+     0.001,
+     1000000.0000000842,
+     0
+    ],
+    [
+     0.001001,
+     -1000000.0000000842,
+     0
+    ]
+   ]
+  }
+ ],
+ "tstop": 3.0
+}

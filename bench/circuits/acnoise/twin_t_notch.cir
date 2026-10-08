@@ -1,0 +1,11 @@
+* twin_t_notch: twin-T notch
+V1 in 0 DC 0 AC 1
+R1 in a 10e3
+R2 a b 10e3
+C1 a 0 2e-9
+C2 in x 1e-9
+C3 x b 1e-9
+R3 x 0 5e3
+Rl b 0 1e6
+.ac dec 100 100 1e6
+.end

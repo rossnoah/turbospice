@@ -1,0 +1,471 @@
+//! Running the engines and collecting results (status, timing, counters, waveforms).
+
+use crate::case::Case;
+use crate::dialect::{self, Mode};
+use crate::wave::{self, Signals};
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+pub const ALL_ENGINES: [&str; 4] = ["tspice", "ltspice", "ngspice", "xyce"];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Status {
+    Ok,
+    /// The engine reported a time-step-too-small / convergence abort.
+    Timestep,
+    /// Any other error (nonzero exit, missing output, parse error).
+    Fail,
+    Timeout,
+}
+
+impl Status {
+    pub fn ok(self) -> bool {
+        self == Status::Ok
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RunResult {
+    pub engine: String,
+    pub mode: String,
+    pub status: Status,
+    /// Wall time of the engine process (LTspice: minus the measured Wine start-up).
+    pub wall_s: f64,
+    /// The engine's own reported analysis time, when it prints one.
+    pub engine_s: Option<f64>,
+    pub points: usize,
+    pub iterations: Option<u64>,
+    pub message: String,
+    pub signals: Signals,
+}
+
+#[derive(Debug, Clone)]
+pub struct EngineInfo {
+    pub name: String,
+    pub available: bool,
+    pub version: String,
+    /// Fixed per-run overhead subtracted from wall time (LTspice under Wine).
+    pub overhead_s: f64,
+    pub note: String,
+}
+
+pub struct Ctx {
+    pub root: PathBuf,
+    pub tspice: PathBuf,
+    pub work: PathBuf,
+}
+
+impl Ctx {
+    pub fn ltspice_script(&self) -> PathBuf {
+        self.root.join("re/scripts/ltspice-run")
+    }
+}
+
+fn which(bin: &str) -> Option<PathBuf> {
+    let path = std::env::var_os("PATH")?;
+    std::env::split_paths(&path)
+        .map(|d| d.join(bin))
+        .find(|p| p.is_file())
+}
+
+pub fn detect(ctx: &Ctx, name: &str) -> EngineInfo {
+    let mut info = EngineInfo {
+        name: name.into(),
+        available: false,
+        version: String::new(),
+        overhead_s: 0.0,
+        note: String::new(),
+    };
+    match name {
+        "tspice" => {
+            info.available = ctx.tspice.is_file();
+            if let Ok(o) = Command::new(&ctx.tspice).arg("--version").output() {
+                info.version = String::from_utf8_lossy(&o.stdout).trim().to_string();
+            }
+            if !info.available {
+                info.note = format!(
+                    "{} not built (cargo build --release -p tspice-cli)",
+                    ctx.tspice.display()
+                );
+            }
+        }
+        "ltspice" => {
+            let rt = ctx.root.join("re/runtime");
+            info.available = ctx.ltspice_script().is_file() && rt.is_dir();
+            info.version = "LTspice 26.1.1 (Wine/CrossOver)".into();
+            if !info.available {
+                info.note = "re/runtime (local LTspice oracle) not present".into();
+            }
+        }
+        "ngspice" => {
+            if let Some(p) = which("ngspice") {
+                info.available = true;
+                if let Ok(o) = Command::new(p).arg("--version").output() {
+                    let s = String::from_utf8_lossy(&o.stdout);
+                    info.version = s
+                        .lines()
+                        .find(|l| l.contains("ngspice-"))
+                        .map(|l| l.trim_matches(|c| c == '*' || c == ' ').to_string())
+                        .unwrap_or_default();
+                }
+            } else {
+                info.note = "ngspice not on PATH (brew install ngspice)".into();
+            }
+        }
+        "xyce" => {
+            info.available = false;
+            info.note = if which("Xyce").is_some() {
+                "Xyce found but no adapter yet".into()
+            } else {
+                "not installable here: no Homebrew/conda package for macOS arm64; a source build needs Trilinos".into()
+            };
+        }
+        _ => info.note = "unknown engine".into(),
+    }
+    info
+}
+
+/// Run a child with a timeout; returns (exit ok, stdout, stderr, wall, timed_out).
+fn run_child(mut cmd: Command, timeout: f64) -> Result<(bool, String, String, f64, bool)> {
+    let out_path =
+        std::env::temp_dir().join(format!("tsb_{}_{}.out", std::process::id(), rand_u64()));
+    let err_path = out_path.with_extension("err");
+    cmd.stdout(Stdio::from(std::fs::File::create(&out_path)?));
+    cmd.stderr(Stdio::from(std::fs::File::create(&err_path)?));
+    cmd.stdin(Stdio::null());
+    let t0 = Instant::now();
+    let mut child = cmd.spawn().context("spawning engine")?;
+    let mut timed_out = false;
+    let status = loop {
+        if let Some(s) = child.try_wait()? {
+            break Some(s);
+        }
+        if t0.elapsed().as_secs_f64() > timeout {
+            let _ = child.kill();
+            let _ = child.wait();
+            timed_out = true;
+            break None;
+        }
+        std::thread::sleep(Duration::from_millis(2));
+    };
+    let wall = t0.elapsed().as_secs_f64();
+    let stdout =
+        String::from_utf8_lossy(&std::fs::read(&out_path).unwrap_or_default()).into_owned();
+    let stderr =
+        String::from_utf8_lossy(&std::fs::read(&err_path).unwrap_or_default()).into_owned();
+    let _ = std::fs::remove_file(&out_path);
+    let _ = std::fs::remove_file(&err_path);
+    Ok((
+        status.is_some_and(|s| s.success()),
+        stdout,
+        stderr,
+        wall,
+        timed_out,
+    ))
+}
+
+fn rand_u64() -> u64 {
+    use std::hash::{BuildHasher, Hasher};
+    let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+    h.write_u128(Instant::now().elapsed().as_nanos());
+    h.finish()
+}
+
+fn read_log(path: &Path) -> String {
+    let b = std::fs::read(path).unwrap_or_default();
+    if b.len() > 1 && b[1] == 0 {
+        let u: Vec<u16> = b
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|c| u16::from_le_bytes(*c))
+            .collect();
+        String::from_utf16_lossy(&u)
+    } else {
+        String::from_utf8_lossy(&b).into_owned()
+    }
+}
+
+fn grab_f64(text: &str, key: &str) -> Option<f64> {
+    let i = text.find(key)?;
+    text[i + key.len()..]
+        .split_whitespace()
+        .next()?
+        .trim_end_matches(|c: char| !c.is_ascii_digit())
+        .parse()
+        .ok()
+}
+
+fn timestep_like(text: &str) -> bool {
+    let l = text.to_ascii_lowercase();
+    l.contains("time step too small")
+        || l.contains("timestep too small")
+        || l.contains("convergence failed")
+        || l.contains("gmin stepping failed")
+        || l.contains("source stepping failed")
+        || l.contains("singular matrix")
+        || l.contains("iteration limit")
+        || l.contains("no convergence")
+}
+
+fn first_error_lines(text: &str) -> String {
+    let lines: Vec<&str> = text
+        .lines()
+        .filter(|l| {
+            let l = l.to_ascii_lowercase();
+            l.contains("error")
+                || l.contains("too small")
+                || l.contains("fail")
+                || l.contains("singular")
+                || l.contains("unknown")
+                || l.contains("abort")
+        })
+        .take(3)
+        .collect();
+    lines.join(" | ").chars().take(300).collect()
+}
+
+/// Run one engine on one case in one mode.
+pub fn run(
+    ctx: &Ctx,
+    info: &EngineInfo,
+    case: &Case,
+    mode: Mode,
+    timeout: f64,
+) -> Result<RunResult> {
+    let net = dialect::translate(&info.name, mode, case);
+    let dir = ctx
+        .work
+        .join(&info.name)
+        .join(format!("{}__{}", case.name(), mode.name()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir)?;
+    let stem = format!("{}__{}", case.name(), mode.name());
+    let cir = dir.join(format!("{stem}.cir"));
+    std::fs::write(&cir, &net)?;
+    let wanted = case.needed_signals();
+    let mut r = RunResult {
+        engine: info.name.clone(),
+        mode: mode.name().into(),
+        status: Status::Fail,
+        wall_s: 0.0,
+        engine_s: None,
+        points: 0,
+        iterations: None,
+        message: String::new(),
+        signals: Signals::new(),
+    };
+    match info.name.as_str() {
+        "tspice" => {
+            let mut cmd = Command::new(&ctx.tspice);
+            cmd.args([
+                "run",
+                "--json",
+                "--no-store",
+                "--no-ltspice-lib",
+                "--timeout",
+            ])
+            .arg(format!("{}", timeout.ceil()))
+            .arg(&cir)
+            .env("TSPICE_STATS", "1");
+            let (ok, stdout, stderr, wall, to) = run_child(cmd, timeout + 10.0)?;
+            r.wall_s = wall;
+            let js: serde_json::Value = serde_json::from_str(&stdout).unwrap_or_default();
+            r.engine_s = js
+                .pointer("/timing/simulate_ms")
+                .and_then(|v| v.as_f64())
+                .map(|ms| ms / 1e3);
+            r.points = js.get("points").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+            let iters: u64 = stderr
+                .lines()
+                .filter_map(|l| {
+                    let i = l.find(" Newton iterations")?;
+                    l[..i]
+                        .rsplit(|c: char| !c.is_ascii_digit())
+                        .next()?
+                        .parse::<u64>()
+                        .ok()
+                })
+                .sum();
+            r.iterations = (iters > 0).then_some(iters);
+            let raw = dir.join(format!("{stem}.raw"));
+            let diag = js
+                .get("diagnostics")
+                .map(|d| d.to_string())
+                .unwrap_or_default();
+            let all = format!("{stdout}\n{stderr}");
+            if to || js.get("status").and_then(|s| s.as_str()) == Some("timeout") {
+                r.status = Status::Timeout;
+                r.message = "timeout".into();
+            } else if ok && raw.is_file() {
+                r.status = Status::Ok;
+            } else {
+                r.status = if timestep_like(&all) {
+                    Status::Timestep
+                } else {
+                    Status::Fail
+                };
+                r.message = format!(
+                    "{} {}",
+                    first_error_lines(&all),
+                    diag.chars().take(200).collect::<String>()
+                );
+            }
+            if raw.is_file() {
+                match wave::read_lt_raw(&raw, &wanted) {
+                    Ok((s, _)) => r.signals = s,
+                    Err(e) if r.status.ok() => {
+                        r.status = Status::Fail;
+                        r.message = format!("raw: {e}");
+                    }
+                    Err(_) => {}
+                }
+            }
+        }
+        "ltspice" => {
+            let mut cmd = Command::new(ctx.ltspice_script());
+            cmd.arg(&cir)
+                .env("LTSPICE_TIMEOUT", format!("{}", timeout.ceil() as u64));
+            let (_ok, _so, _se, wall, to) = run_child(cmd, timeout + 30.0)?;
+            if to || wall > timeout {
+                kill_wine_job(&format!("{stem}.cir"));
+            }
+            r.wall_s = (wall - info.overhead_s).max(0.0);
+            let log = read_log(&dir.join(format!("{stem}.log")));
+            r.engine_s = grab_f64(&log, "Total elapsed time:");
+            r.iterations = grab_f64(&log, "Total iterations:").map(|v| v as u64);
+            if let Some(es) = r.engine_s {
+                r.wall_s = r.wall_s.max(es);
+            }
+            let raw = dir.join(format!("{stem}.raw"));
+            let fatal = timestep_like(&log) || log.to_ascii_lowercase().contains("error");
+            if to || wall > timeout + 25.0 {
+                r.status = Status::Timeout;
+                r.message = "timeout".into();
+            } else if raw.is_file() && !fatal {
+                r.status = Status::Ok;
+            } else {
+                r.status = if timestep_like(&log) {
+                    Status::Timestep
+                } else {
+                    Status::Fail
+                };
+                r.message = first_error_lines(&log);
+                if r.message.is_empty() {
+                    r.message = "no .raw written".into();
+                }
+            }
+            if raw.is_file() {
+                match wave::read_lt_raw(&raw, &wanted) {
+                    Ok((s, pts)) => {
+                        r.signals = s;
+                        r.points = pts;
+                    }
+                    Err(e) if r.status.ok() => {
+                        r.status = Status::Fail;
+                        r.message = format!("raw: {e}");
+                    }
+                    Err(_) => {}
+                }
+            }
+        }
+        "ngspice" => {
+            let raw = dir.join("out.raw");
+            let mut cmd = Command::new("ngspice");
+            cmd.arg("-b")
+                .arg("-r")
+                .arg(&raw)
+                .arg(&cir)
+                .current_dir(&dir);
+            let (ok, stdout, stderr, wall, to) = run_child(cmd, timeout)?;
+            r.wall_s = wall;
+            let all = format!("{stdout}\n{stderr}");
+            r.engine_s = grab_f64(&all, "Total analysis time (seconds) =");
+            r.iterations = grab_f64(&all, "Total iterations =").map(|v| v as u64);
+            let aborted = all.contains("simulation(s) aborted")
+                || all.contains("run simulation(s) aborted")
+                || all.to_ascii_lowercase().contains("timestep too small")
+                || all.contains("Error:");
+            if to {
+                r.status = Status::Timeout;
+                r.message = "timeout".into();
+            } else if ok && raw.is_file() && !aborted {
+                r.status = Status::Ok;
+            } else {
+                r.status = if timestep_like(&all) {
+                    Status::Timestep
+                } else {
+                    Status::Fail
+                };
+                r.message = first_error_lines(&all);
+            }
+            if raw.is_file() {
+                match wave::read_ngspice_raw(&raw, &wanted) {
+                    Ok((s, pts)) => {
+                        r.signals = s;
+                        r.points = pts;
+                    }
+                    Err(e) if r.status.ok() => {
+                        r.status = Status::Fail;
+                        r.message = format!("raw: {e}");
+                    }
+                    Err(_) => {}
+                }
+            }
+        }
+        other => anyhow::bail!("engine {other} has no runner"),
+    }
+    if r.status.ok() {
+        let missing: Vec<&String> = wanted
+            .iter()
+            .filter(|w| !r.signals.contains_key(*w))
+            .collect();
+        if !missing.is_empty() {
+            r.status = Status::Fail;
+            r.message = format!("missing signals {missing:?}");
+        }
+    }
+    if r.status.ok() {
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+    Ok(r)
+}
+
+/// `ltspice-run`'s alarm only stops the Wine launcher; the LTspice.exe process for that job
+/// keeps running. Kill it by its (unique) netlist name. Never `pkill -f LTspice.exe`: that
+/// also matches other processes that name the executable.
+fn kill_wine_job(file: &str) {
+    let Ok(o) = Command::new("ps").args(["-axo", "pid=,command="]).output() else {
+        return;
+    };
+    for line in String::from_utf8_lossy(&o.stdout).lines() {
+        let l = line.trim();
+        if l.contains("C:\\work\\job_")
+            && l.ends_with(file)
+            && let Some(pid) = l.split_whitespace().next()
+        {
+            let _ = Command::new("kill").arg(pid).status();
+        }
+    }
+}
+
+/// LTspice's fixed cost per run under Wine: median wall time of a trivial circuit.
+pub fn measure_ltspice_overhead(ctx: &Ctx) -> Result<f64> {
+    let dir = ctx.work.join("ltspice_overhead");
+    std::fs::create_dir_all(&dir)?;
+    let cir = dir.join("trivial.cir");
+    std::fs::write(&cir, "* trivial\nV1 a 0 1\nR1 a 0 1k\n.op\n.end\n")?;
+    let mut times = Vec::new();
+    for _ in 0..5 {
+        let mut cmd = Command::new(ctx.ltspice_script());
+        cmd.arg(&cir);
+        let (_, _, _, wall, _) = run_child(cmd, 120.0)?;
+        times.push(wall);
+    }
+    times.sort_by(f64::total_cmp);
+    Ok(times[times.len() / 2])
+}
