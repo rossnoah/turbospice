@@ -440,6 +440,21 @@ fn tool_defs() -> Vec<ToolDef> {
             ),
         ),
         tool(
+            "import_kicad",
+            "Import from KiCad",
+            false,
+            "Builds a simulation from a KiCad/Cathode hand-off bundle (tspice.kicad-handoff/1): writes dut.sub (the in-scope circuit as a subcircuit whose ports are the cut nets and whose simple R/C/L values are parameters named after their references), a testbench.cir that drives the ports (created once; never overwritten unless refresh_testbench), and testbench.tspice-link.json (the map back to KiCad refs and nets). Unmodeled parts get generic stand-ins (led, ldo, opamp, ferrite; connectors removed) or are left open, all listed in the result with the ports (net, role, drive, why), tunables, net-to-vector map (internal nets read as V(xdut:<net>)) and diagnostics from checking the testbench. Opens the testbench as the active design.",
+            obj(
+                json!({
+                    "bundle_path": s("Absolute path of handoff.json."),
+                    "out_dir": s("Folder for dut.sub/testbench.cir (default: the bundle's)."),
+                    "standins": {"type": "boolean", "description": "Use generic stand-ins for unmodeled parts (default true)."},
+                    "refresh_testbench": {"type": "boolean", "description": "Regenerate testbench.cir even if it exists (default false)."}
+                }),
+                &["bundle_path"],
+            ),
+        ),
+        tool(
             "list_reference_docs",
             "List reference docs",
             true,
@@ -886,6 +901,34 @@ impl SessionBackend {
                         .unwrap_or_default(),
                 )
             }
+            "import_kicad" => {
+                use tspice_session::kicad;
+                let bundle = str_arg(a, "bundle_path").ok_or("missing 'bundle_path'")?;
+                let opts = kicad::ImportOptions {
+                    out_dir: str_arg(a, "out_dir")
+                        .filter(|d| !d.trim().is_empty())
+                        .map(PathBuf::from),
+                    standins: bool_arg(a, "standins", true),
+                    refresh_testbench: bool_arg(a, "refresh_testbench", false),
+                };
+                let r = kicad::import(Path::new(bundle), &opts, &self.session.config)
+                    .map_err(|e| e.to_string())?;
+                let (id, already) = self.session.open(&r.testbench).map_err(se)?;
+                if already && r.testbench_written {
+                    // Show the regenerated testbench (pending edits are kept).
+                    if !self.session.info(id).map_err(se)?.dirty
+                        && let Ok(text) = std::fs::read_to_string(&r.testbench)
+                        && self.session.text(id).map_err(se)? != text
+                    {
+                        self.session.set_text(id, &text).map_err(se)?;
+                        self.session.save(id, None).map_err(se)?;
+                    }
+                }
+                self.session.set_active(id).map_err(se)?;
+                let mut v = serde_json::to_value(&r).unwrap_or_default();
+                v["design_id"] = json!(id);
+                ToolResult::json(v)
+            }
             "list_reference_docs" => ToolResult::json(json!({
                 "docs": REFERENCE_DOCS.iter().map(|d| json!({"docname": d.name, "summary": d.summary, "uri": format!("{DOC_SCHEME}{}", d.name)})).collect::<Vec<_>>()
             })),
@@ -923,7 +966,8 @@ impl Backend for SessionBackend {
             "TurboSpice: an LTspice-compatible circuit simulator. Typical flow: open_design (or create_design) -> \
 edit_schematic / set_design_content -> run_simulation -> get_raw_info -> read_waveforms / get_signal_stats / \
 evaluate_meas / plot_waveforms. Paths are absolute; tools default to the active design. Edits are undoable. \
-Consult list_reference_docs for directive, element and model syntax."
+Consult list_reference_docs for directive, element and model syntax. KiCad designs come in through \
+import_kicad (a hand-off bundle -> dut.sub + testbench.cir)."
                 .into(),
         )
     }
