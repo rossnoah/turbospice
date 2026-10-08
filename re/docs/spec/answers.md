@@ -391,6 +391,17 @@ is accepted at time `t`. tspice-sim now reproduces every one of these grids exac
   `bench/ring_osc_50` without Tox: LTspice 47293 steps / 235522 iterations; tspice-sim
   47291 / 305256 without a predictor, 47291 / 249233 with it. The predictor also makes
   `sim2/cap_q_flux` and `devices/rectifier` grid-exact.
+- **MOSFET levels 1-3/6 linearize the first Newton iteration of a step at the linear
+  extrapolation of their own voltages** (SPICE's device-level predictor), whatever the node
+  predictor is. A single level-2 inverter driven through 1 kΩ (`mos/tran_edge_l2`) follows
+  LTspice's time grid point for point only this way (nrms 2.5e-6); with the quadratic node
+  predictor the first sharp corner lands 4.4e-4 V apart (an equally converged Newton path)
+  and the grid drifts. Level 1 with Tox (`mos/tran_edge_l1tox`, coverage `mos1_tran_tox`)
+  also needs the bulk charge in the step control, which levels 2/3 leave out.
+- Several MOSFETs in one circuit (coverage `mos{2,3}_tran_*`, four inverters) still leave
+  the grid after a few dozen points: LTspice stops Newton where tspice's drain-current test
+  (`|cdhat − Id(new)|`) asks for one more iteration (2 of 2 cases examined were consistent
+  with LTspice having no drain-current test at all for levels 1-3; not adopted).
 - **B-source with `time`** (`B1 a 0 V=sin(2*pi*1k*time)`, hmax 100 µs): steps alternate 1 µs and
   16 µs while the source moves fast, and double (32, 64, 100 µs) near the peaks. This is the
   B-source step control below.
@@ -538,8 +549,8 @@ preprocessing, Xj, Ld, Nfs, Ucrit/Uexp, Delta, Neff, Vmax, Theta, Eta, Kappa) to
   Tox=50n Nsub=1e14)` W=20u): the extra 7.6885e-4 A is the same for L = 1…4 µm and for Vds =
   0.01…5 V; it equals our own L=100µm device scaled to W/L = 20/xwb at Vds = Vdsat. With
   `Lambda=0.3` (no Nsub, L=2u, Vg=5) the difference from SPICE3 starts exactly where
-  2µm·(1−0.3·Vds) < 0.25µm. Coverage `mos2_dc1`, `mos2_dc2`; circuits `/tmp`-only probes
-  `ns2`/`ns6`/`lm` (Nsub 1e14/1e15, L 1–6 µm, Vb 0/−1/−3) all match to 1e-6 after the fix.
+  2µm·(1−0.3·Vds) < 0.25µm. Coverage `mos2_dc1`, `mos2_dc2`; `conformance/circuits/mos/l2_punch`
+  (Nsub 1e14/1e15 with and without Lambda, Lambda=0.3 alone, L 1–6 µm) matches to 1e-6.
 - Observed with these probes: with `.dc` and `.step param vb list 0 -0.5 -1 -2`, LTspice runs
   the steps in the written order (run 1 has V(b)=0), while tspice sorts them ascending.
 - `Wd` narrows the channel of levels 1, 2 and 3 (W−2·Wd); `Rds` sits between the internal

@@ -1,0 +1,15 @@
+* MOSFET level 2 inverter switched through a gate resistor (charge model,
+* default Tox): the time grid follows LTspice's only when the first Newton
+* iteration of a step is linearized at the linear extrapolation of the
+* device voltages (the trapezoidal ringing after turn-off included)
+* tspice: tier=tolerance
+Vdd vdd 0 5
+Vg g 0 PULSE(0 5 50n 2n 2n 200n 500n)
+Vb b 0 0
+Rg g gi 1k
+M1 d gi 0 b MB L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rd vdd d 10k
+.model MB NMOS(level=2 kp=50u vto=0.7 tox=50n)
+.tran 0 500n 0 0.5n
+.options numdgt=16 plotwinsize=0
+.end

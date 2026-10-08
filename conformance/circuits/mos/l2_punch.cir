@@ -1,0 +1,24 @@
+* MOSFET level 2 punch-through (SPICE3's limited effective length, xleff <
+* xwb): LTspice adds the saturation current of an xwb-long channel, so the
+* drain current jumps at Vds = 0+ for short channels with low Nsub, and
+* Lambda=0.3 (no Nsub, xwb = 0.25 um) gains (Kp*W/xwb)*f(Vdsat) once
+* L*(1 - Lambda*Vds) < xwb
+* tspice: tier=tolerance
+Vd d 0 0
+Vg g 0 {vg}
+Vb b 0 -1
+M1 d g 0 b N14 L=2u W=20u
+M2 d g 0 b N14 L=6u W=20u
+M3 d g 0 b N15 L=1.5u W=20u
+M4 d g 0 b N15 L=2.5u W=20u
+M5 d g 0 b N15L L=2u W=20u
+M6 d g 0 b L3 L=2u W=20u
+M7 d g 0 b L3 L=1u W=20u
+.model N14 NMOS(level=2 kp=50u vto=0.7 tox=50n nsub=1e14)
+.model N15 NMOS(level=2 kp=50u vto=0.7 tox=50n nsub=1e15)
+.model N15L NMOS(level=2 kp=50u vto=0.7 tox=50n nsub=1e15 lambda=0.2)
+.model L3 NMOS(level=2 kp=50u vto=0.7 tox=50n lambda=0.3)
+.step param vg list 1 3 5
+.dc Vd 0 8 0.1
+.options numdgt=16 plotwinsize=0
+.end

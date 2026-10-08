@@ -1,0 +1,24 @@
+* MOSFET level 3 with nlev=3: the HSPICE channel noise
+* 8kT/3*beta*Vgst*(1+a+a^2)/(1+a)*gdsnoi in the linear region, none in
+* saturation (Vdd steps the drain from triode into saturation); nlev=1
+* flicker is Kf*Id^Af/(f*Cox'*Weff*Leff); level 1 without Tox uses Cox' of
+* the default Tox=1e-7 for flicker noise. Instances, models and
+* levels are in the same order: the noise-vector order of mixed levels differs
+* (LTspice: by level or model name; tspice: by .model order)
+* tspice: tier=tolerance
+Vdd vdd 0 {vd}
+Vg g 0 2
+Rd vdd d 10k
+M1 d g 0 0 MN0 L=2u W=20u
+Rd2 vdd d2 10k
+M2 d2 g 0 0 MN1 L=2u W=20u
+Rd3 vdd d3 10k
+M3 d3 g 0 0 MN3 L=2u W=20u
+E1 out 0 value={V(d)+2*V(d2)+4*V(d3)}
+.model MN0 NMOS(level=1 kp=50u vto=0.7 kf=1e-25 af=1.2)
+.model MN1 NMOS(level=2 kp=50u vto=0.7 tox=50n nlev=1 kf=1e-25)
+.model MN3 NMOS(level=3 kp=50u vto=0.7 tox=50n nlev=3 kf=1e-25 gdsnoi=1.5)
+.step param vd list 1 3 5 6 10
+.noise V(out) Vg dec 3 1 100k
+.options numdgt=16 plotwinsize=0
+.end

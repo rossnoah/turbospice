@@ -1,6 +1,6 @@
 * MOSFET level 6, tran bench: tox
 * tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dtox0),V(dtox1),V(dtox2)
-* tspice: tier=known-diff reason="wrong-result: MOS6 tox=10n/30n gate-cap transient differs"
+* tspice: tier=known-diff reason="wrong-result: MOS6 Meyer transient with tox: a single device leaves LTspice's grid at the first edge step (h 5.524492e-11 vs 5.524475e-11, V 2e-5 apart), then a 1.3 ps step cascade at the sat/linear transition"
 Vdd vdd 0 5
 Vg g 0 PULSE(0 5 50n 2n 2n 200n 500n)
 Vb b 0 0

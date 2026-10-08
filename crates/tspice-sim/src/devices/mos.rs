@@ -908,7 +908,12 @@ impl DeviceGroup for MosGroup {
             let gmin = ck.p.gmin * d.mult;
             let pol = d.m.pol;
             let st = d.st;
-            let x = ck.x;
+            // the first iteration of a time step is linearized at the
+            // linear extrapolation of the device voltages, not at the node
+            // predictor (oracle: single-device level 1/2 transients follow
+            // LTspice's time grid exactly this way, with the quadratic node
+            // predictor they leave it at the first sharp corner)
+            let x = ck.x_lin.unwrap_or(ck.x);
             let mut vbs = pol * (x[d.bi] - x[d.si]);
             let mut vgs = pol * (x[d.gi] - x[d.si]);
             let mut vds = pol * (x[d.di] - x[d.si]);
@@ -1392,8 +1397,10 @@ impl DeviceGroup for MosGroup {
         let mut dt = f64::INFINITY;
         for d in &self.devs {
             // charge model: LTspice's step control uses the gate and drain
-            // charges (not the bulk charge; oracle time points)
-            let qs: &[usize] = if d.op.charge {
+            // charges, and the bulk charge only for level 1 (oracle time
+            // points: level 2 charge_tran without it, a level-1 Tox=10n
+            // inverter with it)
+            let qs: &[usize] = if d.op.charge && d.m.level != Level::L1 {
                 &[QBD, QBS, QGS, QGD]
             } else {
                 &[QBD, QBS, QGS, QGD, QGB]

@@ -122,6 +122,14 @@ pub struct Engine {
     refine_buf: Vec<f64>,
     /// The Newton iterate before the current one (two-cycle check).
     cycle_buf: Vec<f64>,
+    /// Linear extrapolation of the last two accepted transient points, set
+    /// by the transient loop when `lin_pred` is true. MOSFET levels 1-3/6
+    /// linearize their first Newton iteration of a time step there (the
+    /// SPICE device-level predictor) whatever the node predictor is.
+    pub x_lin: Vec<f64>,
+    pub lin_pred: bool,
+    /// The load in progress is the first Newton iteration.
+    first_iter: bool,
 }
 
 fn opt_f64(opts: &tspice_netlist::circuit::Options, key: &str, default: f64) -> f64 {
@@ -762,6 +770,9 @@ impl Engine {
             out_buf: Vec::new(),
             refine_buf: Vec::new(),
             cycle_buf: Vec::new(),
+            x_lin: Vec::new(),
+            lin_pred: false,
+            first_iter: false,
         })
     }
 
@@ -824,6 +835,11 @@ impl Engine {
             use_ic: ctl.use_ic,
             uic: false,
             probes: &self.probe_vals,
+            x_lin: if self.first_iter && self.lin_pred && self.x_lin.len() == self.x.len() {
+                Some(&self.x_lin)
+            } else {
+                None
+            },
         };
         for g in self.groups.iter_mut() {
             let before = c.noncon;
@@ -969,7 +985,9 @@ impl Engine {
             } else {
                 None
             };
+            self.first_iter = iter == 0 && ctl.integ.is_some();
             let noncon = self.load(ctl, init);
+            self.first_iter = false;
             if let Some(sb) = s0_before {
                 self.jac_check(ctl, init, &sb);
             }
