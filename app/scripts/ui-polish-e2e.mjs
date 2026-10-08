@@ -153,6 +153,31 @@ try {
     await shot(page, "g13-project-waveform-active.png");
     await page.close();
   }
+  if (want("export")) {
+    // G-11: a publication figure starts one column wide; presets switch sizes.
+    const page = await newApp();
+    await page.evaluate(() => localStorage.setItem("tspice.wave.v1", JSON.stringify({ plotTheme: "publication" })));
+    await page.reload();
+    await page.waitForSelector(".ts-app");
+    await open(page, join(work, "rc_step.raw"));
+    await page.evaluate(() => window.__tspice.workspace.activeDoc().addTraces(["V(out)"]));
+    await page.waitForTimeout(600);
+    await page.evaluate(async () => {
+      const { executeCommand } = await import("/src/commands/registry.ts");
+      executeCommand("wave.exportImage");
+    });
+    await page.waitForSelector('[data-testid="export-size"]');
+    const w = await page.locator("#wv-x-w").inputValue();
+    const note = await page.locator('[data-testid="export-size"]').innerText();
+    check(w === "336", `publication export starts one column wide (${w} px, ${note})`);
+    await shot(page, "g11-export-dialog.png");
+    await page.locator('[data-preset="two-column"]').click();
+    check((await page.locator("#wv-x-w").inputValue()) === "687", "2 columns preset: 7.16 in");
+    await page.locator("#wv-x-theme").selectOption("ltspice");
+    check((await page.locator("#wv-x-w").inputValue()) === "687", "a picked size stays when the style changes");
+    await page.close();
+  }
+
   if (want("labels")) {
     // G-16: attribute labels step off wires and data labels (display only).
     const page = await newApp({ width: 1200, height: 800 });
