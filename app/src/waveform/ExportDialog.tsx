@@ -149,6 +149,30 @@ export function defaultIncludeCursors(palette: ImageTheme, plotTheme: PlotThemeI
   return palette !== "publication" && !(palette === "screen" && plotTheme === "publication");
 }
 
+/** Figure size presets (CSS px at 96/in): journal columns and the screen default. */
+export type SizePreset = "column" | "two-column" | "slide" | "screen";
+export const SIZE_PRESETS: { id: SizePreset; label: string; hint: string }[] = [
+  { id: "column", label: "1 column", hint: "3.5 in wide: a single journal or IEEE column" },
+  { id: "two-column", label: "2 columns", hint: "7.16 in wide: across both columns of a page" },
+  { id: "slide", label: "Slide", hint: "10 in wide: a 16:9 presentation slide" },
+  { id: "screen", label: "Screen", hint: "1200 px wide: as large as a maximised plot window" },
+];
+
+/** Width × height (CSS px, 96/in) of a size preset for a plot with `panes` panes. */
+export function presetSize(preset: SizePreset, panes: number): { w: number; h: number } {
+  const n = Math.max(1, panes);
+  const inch = (v: number) => Math.round(v * 96);
+  if (preset === "column") return { w: inch(3.5), h: inch(Math.min(9, 0.6 + 2 * n)) };
+  if (preset === "two-column") return { w: inch(7.16), h: inch(Math.min(9, 0.6 + 2.2 * n)) };
+  if (preset === "slide") return { w: inch(10), h: inch(Math.min(5.6, 0.8 + 2.4 * n)) };
+  return { w: 1200, h: defaultImageHeight(n) };
+}
+
+/** The preset a style starts with: a one-column figure for the publication style, else the screen size. */
+export function defaultPreset(palette: ImageTheme, plotTheme: PlotThemeId): SizePreset {
+  return palette === "publication" || (palette === "screen" && plotTheme === "publication") ? "column" : "screen";
+}
+
 /** Image size of an export at `dpi` (PNG pixels) or in points (PDF). */
 export function exportSizeNote(format: ImageFormat, w: number, h: number, dpi: number): string {
   const inch = (px: number) => (px / 96).toFixed(2);
@@ -160,8 +184,21 @@ export function exportSizeNote(format: ImageFormat, w: number, h: number, dpi: n
 function ExportImageBody({ doc, close, initial }: { doc: WaveformController; close: () => void; initial: ImageFormat }) {
   const [format, setFormat] = useState<ImageFormat>(initial);
   const [palette, setPalette] = useState<ImageTheme>("screen");
-  const [width, setWidth] = useState("1200");
-  const [height, setHeight] = useState(String(defaultImageHeight(doc.state.panes.length)));
+  const panes = doc.state.panes.length;
+  const first = presetSize(defaultPreset("screen", wavePrefs.get().plotTheme), panes);
+  const [width, setWidth] = useState(String(first.w));
+  const [height, setHeight] = useState(String(first.h));
+  // The size follows the style's preset until the user picks or types one.
+  const [sizeTouched, setSizeTouched] = useState(false);
+  const applyPreset = (id: SizePreset) => {
+    const z = presetSize(id, panes);
+    setWidth(String(z.w));
+    setHeight(String(z.h));
+  };
+  const changePalette = (v: ImageTheme) => {
+    setPalette(v);
+    if (!sizeTouched) applyPreset(defaultPreset(v, wavePrefs.get().plotTheme));
+  };
   const [dpi, setDpi] = useState("300");
   const [cursorChoice, setCursors] = useState<boolean | null>(null);
   const cursors = cursorChoice ?? defaultIncludeCursors(palette, wavePrefs.get().plotTheme);
@@ -222,17 +259,58 @@ function ExportImageBody({ doc, close, initial }: { doc: WaveformController; clo
           <option value="pdf">PDF (vector)</option>
         </select>
         <label htmlFor="wv-x-theme">Style</label>
-        <select id="wv-x-theme" className="ts-input" value={palette} onChange={(e) => setPalette(e.target.value as ImageTheme)} aria-label="Style">
+        <select id="wv-x-theme" className="ts-input" value={palette} onChange={(e) => changePalette(e.target.value as ImageTheme)} aria-label="Style">
           {THEMES.map((t) => (
             <option key={t.id} value={t.id}>
               {t.label}
             </option>
           ))}
         </select>
+        <label>Size</label>
+        <span className="wv-radio-row" role="group" aria-label="Size presets">
+          {SIZE_PRESETS.map((p) => {
+            const z = presetSize(p.id, panes);
+            const on = z.w === w && z.h === h;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                className={`ts-btn small${on ? " primary" : ""}`}
+                title={`${p.hint} (${(z.w / 96).toFixed(2)} × ${(z.h / 96).toFixed(2)} in)`}
+                aria-pressed={on}
+                data-preset={p.id}
+                onClick={() => {
+                  setSizeTouched(true);
+                  applyPreset(p.id);
+                }}
+              >
+                {p.label}
+              </button>
+            );
+          })}
+        </span>
         <label htmlFor="wv-x-w">Width (px at 96/in)</label>
-        <input id="wv-x-w" className="ts-input" value={width} onChange={(e) => setWidth(e.target.value)} aria-label="Width" />
+        <input
+          id="wv-x-w"
+          className="ts-input"
+          value={width}
+          onChange={(e) => {
+            setSizeTouched(true);
+            setWidth(e.target.value);
+          }}
+          aria-label="Width"
+        />
         <label htmlFor="wv-x-h">Height (px at 96/in)</label>
-        <input id="wv-x-h" className="ts-input" value={height} onChange={(e) => setHeight(e.target.value)} aria-label="Height" />
+        <input
+          id="wv-x-h"
+          className="ts-input"
+          value={height}
+          onChange={(e) => {
+            setSizeTouched(true);
+            setHeight(e.target.value);
+          }}
+          aria-label="Height"
+        />
         {format === "png" && (
           <>
             <label htmlFor="wv-x-dpi">Resolution (DPI)</label>

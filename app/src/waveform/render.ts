@@ -6,7 +6,7 @@
  * exportImage.ts), with an SVG-recording context for vector output.
  */
 import { cleanMultiple } from "../util/units";
-import { Scale, asciiMinus, formatEngLabel, formatLinearTicks, linearMinors, linearTicks, logTicks, type Ticks } from "./axes";
+import { Scale, asciiMinus, axisPrefix, formatEngLabel, formatLinearTicks, formatPlainTicks, linearMinors, linearTicks, logTicks, type Ticks } from "./axes";
 import { interpAt, runLabel, type SeriesCache } from "./data";
 import { decimate } from "./decimate";
 import type { PaneModel, PlotLine } from "./plotmodel";
@@ -259,6 +259,7 @@ export function yTicks(min: number, max: number, g: Geom, log = false, tick: num
 }
 
 export function tickLabels(t: Ticks, unit: string, log: boolean, style?: PlotStyle): string[] {
+  if (style?.unitInTitle) return formatPlainTicks(t.major, t.step, axisPrefix(t.major, t.step, unit, log).scale, log);
   const lt = !!style?.ltspiceTicks;
   if (log || t.step === 0) return t.major.map((v) => (lt ? asciiMinus(formatEngLabel(v, unit, 3)) : formatEngLabel(v, unit, 3)));
   return formatLinearTicks(t.major, t.step, unit, { ltspice: lt });
@@ -438,10 +439,13 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
       ctx.fillText(fitText(ctx, text, g.b - g.t - 4), 0, 0);
       ctx.restore();
     };
-    if (ax0) vtitle(axisTitle(ax0.label, ax0.unit), centred ? 9 : 8);
-    if (ax1) vtitle(axisTitle(ax1.label, ax1.unit), g.w - (centred ? 9 : 8));
+    // With the unit in the title, it carries the ticks' SI prefix too ("Time (ms)").
+    const unitOf = (t: Ticks | null, unit: string, log: boolean) => (S.unitInTitle && t ? axisPrefix(t.major, t.step, unit, log).prefix + unit : unit);
+    if (ax0) vtitle(axisTitle(ax0.label, unitOf(yt0, ax0.unit, ax0.log)), centred ? 9 : 8);
+    if (ax1) vtitle(axisTitle(ax1.label, unitOf(yt1, ax1.unit, ax1.log)), g.w - (centred ? 9 : 8));
     if (o.xLabels && m.xLabel) {
-      const full = axisTitle(m.xLabel, m.xUnit);
+      const xUnit = unitOf(xt, m.xUnit, m.xLog);
+      const full = axisTitle(m.xLabel, xUnit);
       if (centred) {
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
@@ -450,7 +454,7 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
         // The corner is narrow: "Frequency (Hz)" falls back to "f (Hz)" rather than "Frequ…".
-        const short = m.xUnit && /^[A-Za-z]/.test(m.xLabel) ? `${m.xLabel[0].toLowerCase()} (${m.xUnit})` : full;
+        const short = xUnit && /^[A-Za-z]/.test(m.xLabel) ? `${m.xLabel[0].toLowerCase()} (${xUnit})` : full;
         const w = g.l - 34;
         ctx.fillText(fitText(ctx, ctx.measureText(full).width <= w ? full : short, w), 4, g.b + 7);
       }

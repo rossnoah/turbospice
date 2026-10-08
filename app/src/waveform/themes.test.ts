@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { WaveDataset } from "../model/wave";
 import { describeAnalysis, labelledTraces, SeriesCache } from "./data";
-import { exportSizeNote } from "./ExportDialog";
+import { defaultPreset, exportSizeNote, presetSize } from "./ExportDialog";
 import { setPngDpi } from "./exportImage";
 import { cardSpots, traceCoverage } from "./floating";
 import { buildPaneModel } from "./plotmodel";
@@ -58,7 +58,7 @@ describe("plot themes", () => {
     expect(tickLabels(linearTicks(0, 3, 10), "V", false, S2).slice(0, 3)).toEqual(["0.0V", "0.2V", "0.4V"]);
     expect(tickLabels(linearTicks(-20, 0, 2), "dB", false, S2)[0]).toBe("-20dB");
     const P = plotColors("publication").style;
-    expect(tickLabels(linearTicks(-20, 0, 2), "dB", false, P)[0]).toBe("−20dB");
+    expect(tickLabels(linearTicks(-20, 0, 2), "dB", false, P)[0]).toBe("−20");
   });
   it("publication geometry leaves room for a centred x title", () => {
     expect(paneGeom(800, 400, 1, false, true, plotColors("publication").style).b).toBeLessThan(paneGeom(800, 400, 1, false, true, plotColors("ltspice").style).b);
@@ -295,5 +295,36 @@ describe("floating card spots", () => {
   });
   it("are none when the card is taller than the plot area", () => {
     expect(cardSpots(g, 220, g.b - g.t)).toEqual([]);
+  });
+});
+
+describe("publication export defaults (G-11)", () => {
+  it("starts a publication figure one column wide", () => {
+    expect(defaultPreset("publication", "app")).toBe("column");
+    expect(defaultPreset("screen", "publication")).toBe("column");
+    expect(defaultPreset("screen", "app")).toBe("screen");
+    expect(presetSize("column", 1).w / 96).toBeCloseTo(3.5, 1);
+    expect(presetSize("two-column", 1).w / 96).toBeCloseTo(7.16, 1);
+    expect(presetSize("column", 2).h).toBeGreaterThan(presetSize("column", 1).h);
+  });
+  it("keeps tick and title units consistent: plain ticks under Time (ms)", () => {
+    const t = linearTicks(0, 0.005, 6);
+    const labels = tickLabels(t, "s", false, plotColors("publication").style);
+    expect(labels.every((l) => /^[−\d.]+$/.test(l))).toBe(true);
+    expect(labels).toContain("5");
+    // Other styles keep the unit on every tick.
+    expect(tickLabels(t, "s", false, plotColors("app").style)).toContain("5ms");
+    const ds = stepped();
+    const cache = new SeriesCache(ds);
+    let st = S.initialState();
+    st = S.addTraces(st, ["V(out)"]);
+    const m = buildPaneModel(ds, cache, st, st.panes[0]);
+    const rec = new RecordingContext(600, 300);
+    const C = plotColors("publication");
+    drawPane(rec as unknown as CanvasRenderingContext2D, paneGeom(600, 300, 1, false, true, C.style), m, cache, { grid: true, markPoints: false, xLabels: true, cursors: [], box: null, activeTrace: null, colors: C });
+    const svg = toSvg(rec);
+    expect(svg).toContain("(ms)<");
+    expect(svg).not.toContain("(s)<");
+    expect(svg).not.toMatch(/>[\d.]+ms</);
   });
 });

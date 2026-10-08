@@ -203,6 +203,12 @@ export interface PlotStyle {
    * for the legend row above the canvas.
    */
   legendBand: number | null;
+  /**
+   * Units (with their SI prefix) only in the axis titles, plain numbers on
+   * the ticks: "Time (ms)" over 0, 1, 2 (publication figures), never ms
+   * ticks under a "Time (s)" title.
+   */
+  unitInTitle: boolean;
 }
 
 /** Theme choices for menus and settings. */
@@ -241,6 +247,7 @@ export const APP_STYLE: PlotStyle = {
   fitMargins: false,
   pixelTraces: false,
   legendBand: null,
+  unitInTitle: false,
 };
 
 export const LTSPICE_STYLE: PlotStyle = {
@@ -270,6 +277,7 @@ export const LTSPICE_STYLE: PlotStyle = {
   fitMargins: true,
   pixelTraces: true,
   legendBand: 17.5,
+  unitInTitle: false,
 };
 
 export const PUBLICATION_STYLE: PlotStyle = {
@@ -299,6 +307,7 @@ export const PUBLICATION_STYLE: PlotStyle = {
   fitMargins: false,
   pixelTraces: false,
   legendBand: null,
+  unitInTitle: true,
 };
 
 /** LTspice-style trace colour order on black: green, blue, red, teal, magenta, grey, … */

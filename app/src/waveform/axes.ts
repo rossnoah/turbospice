@@ -186,6 +186,32 @@ export function formatLinearTicks(ticks: number[], step: number, unit: string, f
   });
 }
 
+/**
+ * The SI prefix shared by a linear axis's ticks, for a unit carried by the
+ * axis title ("ms" in "Time (ms)"). Empty for log axes and plain units.
+ */
+export function axisPrefix(ticks: number[], step: number, unit: string, log: boolean): { scale: number; prefix: string } {
+  if (log || PLAIN_UNITS.has(unit) || !(step > 0)) return { scale: 1, prefix: "" };
+  const maxAbs = ticks.reduce((m, t) => Math.max(m, Math.abs(t)), 0);
+  return siPrefixFor(Math.max(maxAbs, step));
+}
+
+/** Tick labels as plain numbers, scaled by `scale` (the unit and prefix live in the axis title). */
+export function formatPlainTicks(ticks: number[], step: number, scale: number, log: boolean): string[] {
+  if (log || step === 0)
+    return ticks.map((v) => {
+      if (v === 0 || !Number.isFinite(v)) return String(v);
+      // Log ticks span decades: SI prefixes without the unit ("10", "1k", "1M").
+      const { mantissa, prefix } = engParts(v, 3);
+      return fmtSigned(mantissa) + prefix;
+    });
+  return formatLinearTicks(
+    ticks.map((t) => t / scale),
+    step / scale,
+    "",
+  );
+}
+
 /** A hyphen-minus instead of "−" (LTspice look). */
 export function asciiMinus(s: string): string {
   return s.replace(/−/g, "-");
