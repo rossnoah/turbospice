@@ -51,7 +51,7 @@ import { openPath, saveDoc } from "./documents";
 import { panelLayout, showBottomTab, toggleDock } from "./layout/panelLayout";
 import { clearLint, gotoNextMark, setLintDiagnostics } from "./netlistLint";
 import { openSettings } from "./settingsDialogs";
-import { clipBefore, formatElapsed, kindOfDirective, measDataset, measSummary, siblingSources, stemOf, stoppedText } from "./simHelpers";
+import { clipBefore, formatElapsed, kindOfDirective, logForDisplay, measDataset, measSummary, siblingSources, stemOf, stoppedText } from "./simHelpers";
 import { runOptionsFrom, simSettings, updateSimSettings } from "./simSettings";
 
 export interface SimOutcome {
@@ -1063,6 +1063,7 @@ export async function showLogDocument(doc: DocController | null = workspace.acti
       return;
     }
   }
+  text = logForDisplay(text);
   const open = workspace.allDocs().find((d) => d instanceof NetlistController && d.readOnly && d.path === logPath);
   if (open instanceof NetlistController) {
     open.setText(text);

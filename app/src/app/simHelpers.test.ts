@@ -7,6 +7,7 @@ import {
   formatElapsed,
   includeFiles,
   kindOfDirective,
+  logForDisplay,
   logLocations,
   measDataset,
   measSummary,
@@ -125,5 +126,15 @@ describe("netlist lint markers", () => {
     expect(text.slice(m[0].from, m[0].to)).toBe("R1 a 0 1k");
     expect(text.slice(m[1].from, m[1].to)).toBe("1k");
     expect(m[1].severity).toBe("warning");
+  });
+});
+
+describe("log panel text (G-09)", () => {
+  it("shows the doubled inspection line once per step and leaves the rest", () => {
+    const log = [".step r=1000", "solver = Normal", ".OP point found by inspection.", ".OP point found by inspection.", "", ".step r=2000", ".OP point found by inspection.", ".OP point found by inspection.", "Done"].join("\n");
+    expect(logForDisplay(log)).toBe([".step r=1000", "solver = Normal", ".OP point found by inspection.", "", ".step r=2000", ".OP point found by inspection.", "Done"].join("\n"));
+    expect(logForDisplay("a\r\n.OP point found by inspection.\r\n.OP point found by inspection.\r\nb")).toBe("a\r\n.OP point found by inspection.\r\nb");
+    // A .dc prints it once; other repeated lines stay.
+    expect(logForDisplay(".OP point found by inspection.\nx\nx")).toBe(".OP point found by inspection.\nx\nx");
   });
 });

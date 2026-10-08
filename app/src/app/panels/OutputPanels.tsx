@@ -13,7 +13,7 @@ import { libArgs } from "../../settings/settings";
 import { notify } from "../../ui/toast";
 import { useEmitter } from "../../util/store";
 import { workspace } from "../../workspace/workspace";
-import { logLocations, measValueText, steppedMeasNames } from "../simHelpers";
+import { logForDisplay, logLocations, measValueText, steppedMeasNames } from "../simHelpers";
 import {
   compareChanged,
   compareWithLtspice,
@@ -97,7 +97,7 @@ export function LogTab(): JSX.Element {
         </button>
       </PanelBar>
       <pre className="op-pre">
-        <LogText text={log} />
+        <LogText text={logForDisplay(log)} />
       </pre>
     </div>
   );
