@@ -20,7 +20,6 @@ bsim4_ac5 tier=known-diff reason="unsupported: instance acnqsmod=1 (AC NQS) not 
 bsim4_dc12 tier=known-diff reason="small-diff: rsh>0 with nrd/nrs: off-state leakage Is 13% off (pA level)"
 bsim4_dc13 tier=known-diff reason="small-diff: instance nrd/nrs with rsh=10: off-state leakage Is 13% off (pA level)"
 # Capacitor
-cap_ac6 tier=known-diff reason="error-vs-ok: capacitor instance type=X7R/C0G and mfg=/pn= string values rejected (LTspice accepts and ignores)"
 # Transmission lines
 cpl_tran_length tier=known-diff reason="unsupported: CPL coupled line (P element) not implemented"
 ltra_tran_len tier=known-diff reason="wrong-result: LTRA delay/edge timing differs (output rises ~0.05 ns before LTspice's delay)"
@@ -111,4 +110,3 @@ ekv_dcauto* tier=known-diff reason="unsupported: EKV (level 12) not implemented"
 hisimhv_dcauto* tier=known-diff reason="unsupported: HiSIM-HV (level 73) not implemented"
 mextram_dcauto* tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
 cpl_tran_dimension tier=known-diff reason="unsupported: CPL coupled line (P element) not implemented"
-res_temp7 tier=known-diff reason="error-vs-ok: resistor instance mfg=/pn= string values rejected (LTspice accepts and ignores)"

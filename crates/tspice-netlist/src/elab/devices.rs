@@ -104,6 +104,15 @@ pub(crate) fn apply_named<'s>(
         ArgKind::Word(w) if !tspice_units::is_number(w) && frame.lookup(&fold(w)).is_none() => {
             el.extra.push(format!("{key}={w}"))
         }
+        // `mfg=Vishay`, `pn=x`, `type=X7R`: annotation text; an undefined
+        // bare identifier is kept as text (oracle: LTspice accepts and
+        // ignores them, coverage/models/cap/cap_ac6, res/res_temp7)
+        ArgKind::Expr(ea)
+            if matches!(key, "mfg" | "pn" | "type")
+                && matches!(&ea.expr, Some(tspice_expr::Expr::Ident(id)) if frame.lookup(id).is_none()) =>
+        {
+            el.extra.push(format!("{key}={}", ea.src.trim()))
+        }
         ArgKind::Group(_) | ArgKind::Call { .. } => b.warn(
             DiagCode::Syntax,
             format!("Unexpected value for `{key}` (ignored)"),

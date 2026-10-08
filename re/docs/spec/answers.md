@@ -707,6 +707,7 @@ Oracle runs (2026-10-07); the circuits are `conformance/circuits/rcmodel/*.cir`,
 | Model `short` | Not a parameter ("Ignoring unknown model parameter"). |
 | Resistor instance `tc2=` alone (power-devices workstream, 2026-10-08; `coverage/models/res/res_temp3`) | A pure quadratic tempco: the missing `tc1` is 0. |
 | Resistor instance `mfactor=`, `mfact=` (`res_temp4`) | Aliases of `m`. |
+| Instance `mfg=Acme`, `pn=x` on R and C, `type=X7R` on C (`res_temp7`, `cap_ac6`) | Accepted and ignored (bare undefined identifiers as text); results equal the plain part. |
 | Capacitor instance `tc=` (`coverage/models/cap/cap_ac7`, `.model MB CAP`, 1n, `tc=1e-3/2e-3/5e-3`, temp -40/27/125) | Linear tempco relative to tnom: C(-40) = 1n·(1 - 67e-3) with `tc=1e-3`. It multiplies the model factor. |
 | CAP model `vc1`, `vc2` (`cap_tran_vc1`, `cap_tran_vc2`) | C(V) = C·(1 + vc1·V + vc2·V²) with charge its integral; the capacitance does not go negative: with `vc1=0.2` driven to -5 V through 1k the node settles at the source voltage (C = 0 there) instead of running away. |
 | RES model flicker noise (`coverage/models/res/res_noise_kf`, `_af`, `_ef`, `_lf`, `_wf`; 1k RES from 1 V into 1k, so I = 0.5 mA and 500 Ohm at the output) | With `kf` the resistor has two mechanisms, `v(R1.r)` (thermal) and `v(R1.fid)`, and `S = kf·|I|^af / (f^ef·W^wf·L^lf)` with defaults `af=2`, `ef=1`, `wf=1`, `lf=1`, W = 10u (defw) and no length factor without `l` (kf=1e-12 at 1 Hz: S = 1e-12·2.5e-7/1e-5 = 2.5e-14; `l=10u lf=1`: S = 2.5e-9). |
