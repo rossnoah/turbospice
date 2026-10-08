@@ -36,6 +36,11 @@ const BY_CONTEXT: Record<string, string[]> = {
   ],
 };
 
+const COMPANION: Record<string, string[]> = {
+  schematic: ["sch.wire", "sch.component", "sch.ground", "sch.zoomFit"],
+  waveform: ["wave.addTrace", "wave.zoomFit", "wave.placeCursor"],
+};
+
 function ToolButton({ id, ctx }: { id: string; ctx: string }) {
   const cmd = getCommand(id);
   if (!cmd) return null;
@@ -61,7 +66,9 @@ export function Toolbar() {
   useStore(simState);
   const s = useStore(settings);
   const ctx = workspace.activeDoc()?.context ?? "global";
-  const ids = [...COMMON, ...(BY_CONTEXT[ctx] ?? [])];
+  // A few tools of each other visible editor (they act on that editor's document).
+  const others = workspace.visibleContexts().filter((c) => c !== ctx && COMPANION[c]);
+  const ids = [...COMMON, ...(BY_CONTEXT[ctx] ?? []), ...others.flatMap((c) => ["|", ...COMPANION[c]])];
   const dark = resolvedTheme() === "dark";
   return (
     <div className="ts-toolbar" role="toolbar">

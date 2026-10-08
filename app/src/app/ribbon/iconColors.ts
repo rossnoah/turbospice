@@ -87,6 +87,7 @@ const BY_NAME: Record<string, [Hue, boolean]> = {
   addTrace: ["green", true],
   selectSteps: ["orange", true],
   placeCursor: ["orange", true],
+  minMaxCursors: ["orange", true],
   addPaneAbove: ["blue", true],
   addPaneBelow: ["blue", true],
   syncX: ["teal", false],

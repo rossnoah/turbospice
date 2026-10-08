@@ -1,6 +1,9 @@
 import { useEffect } from "react";
 import { bridge, isTauri } from "../bridge";
-import { registerCommands } from "../commands/registry";
+import { registerCommands, type Context } from "../commands/registry";
+import { modalOpened } from "../ui/modal";
+import { simState } from "./simulate";
+import { backstageOpen } from "./ribbon/Backstage";
 import { NetlistController, netlistCommands } from "../netlist";
 import { SchematicController, schematicCommands } from "../schematic";
 import { schematicImageHost } from "../schematic/exportImage";
@@ -35,9 +38,13 @@ import { DRAG_REGION, macOverlayTitlebar, useFullscreen } from "./titlebar";
 
 const imageHostOf = (c: SchematicController | null) => (c ? schematicImageHost(c) : null);
 
-function active<T>(cls: abstract new (...a: never[]) => T): () => T | null {
+/**
+ * The document a `context` command acts on: the focused doc when it is that
+ * kind, else the most recently focused visible one (workspace.targetDoc).
+ */
+function target<T>(cls: abstract new (...a: never[]) => T, context: Context): () => T | null {
   return () => {
-    const d = workspace.activeDoc();
+    const d = workspace.targetDoc(context);
     return d instanceof cls ? (d as T) : null;
   };
 }
@@ -53,11 +60,22 @@ export function initApp(): void {
   applyTheme();
   registerBuiltinPanels();
   registerCommands(appCommands());
-  registerCommands(schematicCommands(active(SchematicController)));
-  registerCommands(renderCommands(() => imageHostOf(active(SchematicController)())));
-  registerCommands(waveCommands(active(WaveformController)));
-  registerCommands(netlistCommands(active(NetlistController)));
-  registerCommands(symbolCommands(active(SymbolController), active(SchematicController)));
+  const schematic = target(SchematicController, "schematic");
+  registerCommands(schematicCommands(schematic));
+  registerCommands(renderCommands(() => imageHostOf(schematic())));
+  registerCommands(waveCommands(target(WaveformController, "waveform")));
+  registerCommands(netlistCommands(target(NetlistController, "netlist")));
+  registerCommands(symbolCommands(target(SymbolController, "symbol"), schematic));
+  // Opening a dialog or the backstage, or starting a run, ends every tool.
+  const endModes = () => workspace.allDocs().forEach((d) => d.endMode());
+  modalOpened.subscribe(endModes);
+  backstageOpen.subscribe(() => backstageOpen.get() && endModes());
+  let wasRunning = false;
+  simState.subscribe(() => {
+    const running = simState.get().running;
+    if (running && !wasRunning) endModes();
+    wasRunning = running;
+  });
   // Dev builds: let Playwright scripts reach the workspace (scripts/screenshots.mjs).
   if (import.meta.env.DEV) (window as unknown as { __tspice: unknown }).__tspice = { workspace };
   // First run: pick up detected symbol folders and (on dev machines) the oracle.

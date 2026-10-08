@@ -51,6 +51,8 @@ function Group({ group, active, single }: { group: TabGroup; active: boolean; si
   return (
     <div
       className={`ts-group${active && !single ? " active" : ""}`}
+      data-focused={active ? "true" : undefined}
+      data-group={group.id}
       onMouseDownCapture={() => workspace.focusGroup(group.id)}
     >
       {group.tabs.length > 0 && showTabs && (
@@ -119,6 +121,14 @@ function Group({ group, active, single }: { group: TabGroup; active: boolean; si
       <div
         className="ts-group-body"
         data-doc-view={doc?.id}
+        // Keys go to the pane under the pointer (keyboard.ts).
+        onPointerEnter={() => workspace.setHovered(doc?.id ?? null)}
+        onPointerMove={() => {
+          if (workspace.hovered.get() !== (doc?.id ?? null)) workspace.setHovered(doc?.id ?? null);
+        }}
+        onPointerLeave={() => {
+          if (workspace.hovered.get() === (doc?.id ?? null)) workspace.setHovered(null);
+        }}
         onContextMenu={
           doc
             ? undefined
@@ -169,7 +179,7 @@ export function WorkspaceView() {
   };
 
   return (
-    <div ref={ref} className={`ts-workspace ${row ? "row" : "column"}`}>
+    <div ref={ref} className={`ts-workspace ${row ? "row" : "column"}${layout.groups.length > 1 ? " tiled" : ""}`}>
       {layout.groups.map((g, i) => (
         <Fragment key={g.id}>
           {i > 0 && <div className={`ts-splitter ${row ? "v" : "h"}`} onPointerDown={(e) => startResize(i - 1, e)} />}

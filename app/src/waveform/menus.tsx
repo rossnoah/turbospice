@@ -10,6 +10,7 @@ import {
   BetweenHorizontalStart,
   ChartSpline,
   Copy,
+  ChevronsUpDown,
   Crosshair,
   Eraser,
   FileSpreadsheet,
@@ -197,6 +198,7 @@ export function paneMenu(doc: WaveformController, paneId: string, at?: number): 
       iconColor: IC.gold,
       submenu: [
         { label: "Place Cursor", shortcut: "C", disabled: !pane.traces.length, onClick: () => doc.placeCursor() },
+        { label: "Min/Max Cursors", icon: ChevronsUpDown, shortcut: "Shift+M", disabled: !pane.traces.length, onClick: () => doc.setMode("minmax") },
         { label: "Clear Cursors", shortcut: "Shift+C", disabled: !doc.hasCursors(), onClick: () => doc.clearCursors() },
         { label: "Label Cursor Position", icon: Tag, shortcut: "L", disabled: !doc.hasCursors(), onClick: () => doc.labelCursor() },
       ],

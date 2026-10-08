@@ -180,6 +180,43 @@
 .rb-tabs-fill {
   flex: 1;
 }
+/* Waveform tab while a plot is under the pointer, or with new results. */
+.rb-tab.contextual.hinted {
+  background: color-mix(in srgb, #8a3ffc 20%, transparent);
+  box-shadow: inset 0 -2px 0 #8a3ffc;
+}
+.rb-tab.contextual.fresh::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8a3ffc;
+}
+/* Companion group: tools of another visible editor (Plot beside a schematic), banded like a contextual tab. */
+.rb-group.rb-companion {
+  --companion: var(--accent);
+  position: relative;
+  background: color-mix(in srgb, var(--companion) 6%, transparent);
+}
+.rb-group.rb-companion.waveform {
+  --companion: #8a3ffc;
+}
+.rb-group.rb-companion::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: var(--companion);
+}
+.rb-group.rb-companion .rb-group-label {
+  color: var(--companion);
+  font-weight: 600;
+}
 .rb-collapse {
   display: inline-flex;
   align-items: center;
@@ -1277,4 +1314,29 @@ textarea.pp-input {
 }
 .ts-btn.primary:hover:not(:disabled) {
   background: linear-gradient(var(--accent), var(--accent-strong));
+}
+
+/* ---------- tiled documents: the focused tile is framed in the accent colour ---------- */
+.ts-workspace.tiled .ts-group::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 1;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.ts-workspace.tiled .ts-group.active::after {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.ts-workspace.tiled .ts-group.active .ts-tabs {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 16%, var(--head-top)), color-mix(in srgb, var(--accent) 26%, var(--head-bottom)));
+}
+.ts-workspace.tiled .ts-group:not(.active) .ts-tab.active {
+  color: var(--fg-2);
+  box-shadow:
+    inset 0 2px 0 var(--border-strong),
+    1px 0 0 var(--border),
+    -1px 0 0 var(--border);
 }

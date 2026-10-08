@@ -48,6 +48,12 @@ export interface Settings {
   /** Mark unconnected pins and other problems on the schematic. */
   liveDiagnostics: boolean;
   keymapPreset: KeymapPresetId;
+  /**
+   * Tools stay on after use (LTspice) or return to select after one action
+   * (Shift keeps them). "profile" follows the keyboard profile: on for the
+   * LTspice profiles, off otherwise.
+   */
+  repeatTools: RepeatTools;
   /** The user picked a keyboard profile (the first-run choice is done). */
   keymapChosen: boolean;
   keyOverrides: KeyOverride[];
@@ -94,6 +100,7 @@ export const DEFAULT_SETTINGS: Settings = {
   recentParts: [],
   liveDiagnostics: true,
   keymapPreset: "turbospice",
+  repeatTools: "profile",
   keymapChosen: false,
   keyOverrides: [],
   recentFiles: [],
@@ -131,10 +138,23 @@ export function normalizeSettings(raw: unknown): Settings {
   }
   out.keymapPreset = normalizeProfileId(obj.keymapPreset);
   if (!Array.isArray(out.keyOverrides)) out.keyOverrides = [];
+  if (!["profile", "on", "off"].includes(out.repeatTools)) out.repeatTools = "profile";
   // Settings from before the first-run profile choice: a stored profile or
   // custom keys mean the user already set up their keys.
   if (typeof obj.keymapChosen !== "boolean") out.keymapChosen = obj.keymapPreset !== undefined || out.keyOverrides.length > 0;
   return out;
+}
+
+export type RepeatTools = "profile" | "on" | "off";
+
+/** Profiles whose tools stay on after use, as in LTspice. */
+const STICKY_PROFILES: KeymapPresetId[] = ["ltspice26", "ltspiceClassic"];
+
+/** Whether tools stay on after one action (Settings › Drafting › Repeat tools after use). */
+export function repeatToolsOn(s: Pick<Settings, "repeatTools" | "keymapPreset"> = settings.get()): boolean {
+  if (s.repeatTools === "on") return true;
+  if (s.repeatTools === "off") return false;
+  return STICKY_PROFILES.includes(s.keymapPreset);
 }
 
 /** A path inside the repo's reverse-engineering extract (`re/extract/...`). */

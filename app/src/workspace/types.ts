@@ -50,5 +50,11 @@ export abstract class DocController {
   }
   /** Called when the tab gains focus (e.g. to focus a canvas). */
   focus(): void {}
+  /**
+   * End the current tool mode (wire, place, delete, zoom box…), as when the
+   * user switches documents, opens a dialog or starts a run. A floating
+   * directive waiting to be placed is kept.
+   */
+  endMode(): void {}
   dispose(): void {}
 }

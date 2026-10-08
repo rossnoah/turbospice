@@ -194,6 +194,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "wave.fft": "Show the spectrum of the active trace.",
   "wave.logAxes": "Logarithmic axes (AC analyses use a log frequency axis automatically).",
   "wave.placeCursor": "Attach a measurement cursor to the active trace.",
+  "wave.minMaxCursors": "Drag across a range: cursor 1 goes to the minimum and cursor 2 to the maximum there (Δ = peak-to-peak).",
   "wave.clearCursors": "Remove all cursors.",
   "wave.labelCursor": "Write the cursor's position on the plot as a note.",
   "wave.annotatePhaseMargin": "Mark the phase margin on a loop-gain plot.",

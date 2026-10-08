@@ -21,6 +21,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { themeChanged } from "../styles/theme";
+import { notify } from "../ui/toast";
 import { useStore } from "../util/store";
 import { formatEngLabel } from "./axes";
 import { openAddTraceDialog } from "./AddTraceDialog";
@@ -39,6 +40,7 @@ import type { Annotation, PaneState, ViewState, YScale } from "./state";
 
 type Drag =
   | { kind: "box"; x0: number; y0: number; moved: boolean }
+  | { kind: "minmax"; x0: number; traceId: string; moved: boolean }
   | { kind: "pan"; sx: number; sy: number; base: ViewState; lock: "x" | "y" | null; moved: boolean; button: number }
   | { kind: "axis"; axis: "x" | 0 | 1; sx: number; sy: number; base: ViewState; moved: boolean }
   | { kind: "cursor"; index: 0 | 1; base: ViewState }
@@ -133,6 +135,7 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
       xLabels,
       cursors: cursorDraws(),
       box: ov,
+      marks: doc.overlay && doc.overlay.paneId === pane.id ? doc.overlay.marks : undefined,
       activeTrace: st.activeTrace,
       cursorRun: c0 && c0.paneId === pane.id ? { traceId: c0.traceId, run: c0.run } : null,
       hoverRun: hover,
@@ -347,10 +350,27 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
     if (doc.mode === "delete") {
       if (annHit) {
         doc.deleteAnnotation(pane.id, annHit.id);
+        doc.finishTool(e.shiftKey);
         return;
       }
       const hit = reg === "plot" ? hitTrace(m, doc.cache, sc, x, y) : null;
-      if (hit) doc.removeTrace(hit.traceId);
+      if (hit) {
+        doc.removeTrace(hit.traceId);
+        doc.finishTool(e.shiftKey);
+      } else doc.setMode("normal"); // a click on empty plot ends the tool
+      return;
+    }
+    if (doc.mode === "minmax") {
+      if (reg !== "plot") return;
+      // The trace under the pointer, else the selected or first one.
+      const traceId = hitTrace(m, doc.cache, sc, x, y)?.traceId ?? doc.minMaxTrace(pane.id);
+      if (!traceId || m.xKind !== "axis") {
+        notify(traceId ? "Min/Max Cursors works on plots against time or frequency" : "Plot a trace first", "info");
+        doc.setMode("normal");
+        return;
+      }
+      canvas.setPointerCapture(e.pointerId);
+      drag.current = { kind: "minmax", x0: x, traceId, moved: false };
       return;
     }
     if (ANN_TOOLS.has(doc.mode) && reg === "plot") {
@@ -373,6 +393,11 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
       return;
     }
     if (doc.selected) doc.selectAnnotation(null);
+    if (reg === "plot" && (doc.mode === "move" || doc.mode === "stretch" || doc.mode === "duplicate")) {
+      // A click on empty plot with nothing picked up ends the tool.
+      doc.setMode("normal");
+      return;
+    }
     if (reg === "plot" && doc.mode !== "zoomArea") {
       const ci = cursorAt(x, y, g);
       if (ci !== null) {
@@ -418,6 +443,22 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
       return;
     }
     const sc = scalesFor(g, m);
+    if (d.kind === "minmax") {
+      const cx = Math.min(Math.max(x, g.l), g.r);
+      if (!d.moved && Math.abs(x - d.x0) < 3) return;
+      d.moved = true;
+      const r = doc.minMaxIn(d.traceId, sc.x.fromPx(Math.min(d.x0, cx)), sc.x.fromPx(Math.max(d.x0, cx)));
+      const ys = r ? sc.y[r.axis] : null;
+      const marks =
+        r && ys
+          ? [
+              { x: sc.x.toPx(r.mm.min.x), y: ys.toPx(r.mm.min.y), label: "min" as const },
+              { x: sc.x.toPx(r.mm.max.x), y: ys.toPx(r.mm.max.y), label: "max" as const },
+            ]
+          : undefined;
+      doc.setOverlay({ paneId: pane.id, box: { x0: d.x0, y0: g.t, x1: cx, y1: g.b }, marks });
+      return;
+    }
     if (d.kind === "box") {
       const cx = Math.min(Math.max(x, g.l), g.r);
       const cy = Math.min(Math.max(y, g.t), g.b);
@@ -495,6 +536,15 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
     const g = geom();
     const m = modelRef.current;
     const sc = scalesFor(g, m);
+    if (d.kind === "minmax") {
+      doc.setOverlay(null);
+      // A click without a drag measures the visible range.
+      const cx = Math.min(Math.max(x, g.l), g.r);
+      const [a, b] = d.moved ? [sc.x.fromPx(Math.min(d.x0, cx)), sc.x.fromPx(Math.max(d.x0, cx))] : [m.x.min, m.x.max];
+      if (!doc.minMaxCursors(d.traceId, a, b)) notify("No samples in that range", "info");
+      doc.finishTool(e.shiftKey);
+      return;
+    }
     if (d.kind === "box") {
       doc.setOverlay(null);
       if (!d.moved) {
@@ -546,6 +596,7 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
         return;
       }
       doc.addAnnotation(pane.id, { kind: d.tool, x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by, style: "solid" });
+      doc.finishTool(e.shiftKey);
     } else if (d.kind === "ann") {
       if (d.dup) {
         const p = preview.current;
@@ -554,10 +605,14 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
           const { id: _id, ...rest } = p;
           void _id;
           doc.addAnnotation(pane.id, { ...rest, pltStyle: undefined });
+          doc.finishTool(e.shiftKey);
         } else schedule();
         return;
       }
-      if (d.moved) doc.endLive(d.base);
+      if (d.moved) {
+        doc.endLive(d.base);
+        doc.finishTool(e.shiftKey);
+      }
     }
   };
 
@@ -749,6 +804,7 @@ function LegendItem({
   const click = (e: { ctrlKey: boolean; metaKey: boolean; altKey: boolean; shiftKey: boolean }) => {
     if (doc.mode === "delete") {
       doc.removeTrace(trace.id);
+      doc.finishTool(e.shiftKey);
       return;
     }
     // Ctrl+click integrates (Cmd on macOS, where Ctrl+click is a right click).

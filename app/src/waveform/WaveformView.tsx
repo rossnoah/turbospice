@@ -4,7 +4,7 @@
  * chip and the right-click menus — or an operating-point table for .op data.
  */
 import { useEffect, useRef } from "react";
-import { Pause, Play } from "lucide-react";
+import { PanelRightOpen, Pause, Play } from "lucide-react";
 import { useEmitter, useStore } from "../util/store";
 import { WaveMenuHost, waveMenuOpen } from "./ContextMenu";
 import type { WaveformController, WaveMode } from "./controller";
@@ -12,7 +12,8 @@ import { CursorReadout } from "./CursorReadout";
 import { IntegrateCard } from "./IntegrateCard";
 import { OpTable } from "./OpTable";
 import { PlotPane } from "./PlotPane";
-import { plotColors, wavePrefs } from "./prefs";
+import { PlotStrip } from "./PlotStrip";
+import { plotColors, updateWavePrefs, wavePrefs } from "./prefs";
 import "./waveform.css";
 import "./waveform-tools.css";
 
@@ -28,6 +29,7 @@ const CHIPS: Partial<Record<WaveMode, string>> = {
   stretch: "Stretch: drag an end point",
   duplicate: "Duplicate: drag an annotation",
   pan: "Pan: drag the plot",
+  minmax: "Min/Max: drag across a range",
 };
 
 export function WaveformView({ doc }: { doc: WaveformController }) {
@@ -82,20 +84,19 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
         doc.arrowKey(key, { shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey });
       }}
     >
-      <div className="wv-panes">
-        {s.panes.map((p, i) => (
-          <PaneSlot key={p.id} weight={p.weight / total}>
-            {i > 0 && <Splitter doc={doc} upper={s.panes[i - 1].id} lower={p.id} />}
-            <PlotPane doc={doc} pane={p} xLabels={xLabelsFor(i)} rightAxis={rightAxis} active={s.panes.length > 1 && p.id === s.activePane} activeTrace={s.activeTrace} />
-          </PaneSlot>
-        ))}
-      </div>
-      {docked ? (
-        <div className="wv-rail" data-testid="readout-rail">
-          <CursorReadout doc={doc} />
-          <IntegrateCard doc={doc} />
+      <PlotStrip doc={doc} />
+      <div className="wv-body">
+        <div className="wv-panes">
+          {s.panes.map((p, i) => (
+            <PaneSlot key={p.id} weight={p.weight / total}>
+              {i > 0 && <Splitter doc={doc} upper={s.panes[i - 1].id} lower={p.id} />}
+              <PlotPane doc={doc} pane={p} xLabels={xLabelsFor(i)} rightAxis={rightAxis} active={s.panes.length > 1 && p.id === s.activePane} activeTrace={s.activeTrace} />
+            </PaneSlot>
+          ))}
         </div>
-      ) : (
+        {docked && <ReadoutRail doc={doc} lt={C.style.theme === "ltspice"} />}
+      </div>
+      {!docked && (
         <>
           <CursorReadout doc={doc} />
           <IntegrateCard doc={doc} />
@@ -114,6 +115,53 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
         </div>
       )}
       <WaveMenuHost />
+    </div>
+  );
+}
+
+const RAIL_MIN = 180;
+const RAIL_MAX = 520;
+
+/**
+ * The docked readout column right of the plot: the cursor card and the
+ * integrate card, resizable from its left edge and foldable to a thin strip
+ * (both remembered). Only shown while there are cursors or an integration.
+ */
+function ReadoutRail({ doc, lt }: { doc: WaveformController; lt: boolean }) {
+  const prefs = useStore(wavePrefs);
+  const drag = useRef<{ sx: number; w: number } | null>(null);
+  if (prefs.readoutCollapsed) {
+    return (
+      <div className={`wv-rail collapsed${lt ? " lt" : ""}`} data-testid="readout-rail">
+        <button className="wv-rail-expand" onClick={() => updateWavePrefs({ readoutCollapsed: false })} title="Show the cursor readout" aria-label="Show the cursor readout">
+          <PanelRightOpen size={14} />
+          <span>Cursors</span>
+        </button>
+      </div>
+    );
+  }
+  const width = Math.max(RAIL_MIN, Math.min(RAIL_MAX, prefs.readoutWidth));
+  return (
+    // The column is at least the chosen width and grows to fit its table (AC has three columns), up to the CSS cap.
+    <div className={`wv-rail${lt ? " lt" : ""}`} data-testid="readout-rail" style={{ "--rail-w": `${width}px` } as React.CSSProperties}>
+      <div
+        className="wv-rail-resize"
+        title="Drag to resize"
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          drag.current = { sx: e.clientX, w: width };
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (d) updateWavePrefs({ readoutWidth: Math.round(Math.max(RAIL_MIN, Math.min(RAIL_MAX, d.w - (e.clientX - d.sx)))) });
+        }}
+        onPointerUp={() => (drag.current = null)}
+        onDoubleClick={() => updateWavePrefs({ readoutWidth: 256 })}
+      />
+      <div className="wv-rail-cards">
+        <CursorReadout doc={doc} />
+        <IntegrateCard doc={doc} />
+      </div>
     </div>
   );
 }

@@ -19,6 +19,7 @@ import {
   ClipboardList,
   Copy,
   Cpu,
+  ChevronsUpDown,
   Crosshair,
   Eraser,
   FileCode2,
@@ -136,6 +137,12 @@ export interface RibbonGroup {
   id: string;
   label: string;
   items: RibbonButton[];
+  /**
+   * A companion group for another visible editor (Home shows a compact Plot
+   * group while you work in the schematic beside a waveform); its buttons
+   * act on that editor's document.
+   */
+  companion?: Context;
 }
 
 export type RibbonTabId = "home" | "insert" | "simulate" | "view" | "waveform" | "tools";
@@ -179,7 +186,27 @@ function undoGroup(ctx: Context | null): RibbonGroup {
 
 const simulateQuick = group("run", "Simulate", L("sim.run", "Run", Play), S("sim.pause", "Pause", Pause), S("sim.stop", "Stop", Square), S("sch.configureAnalysis", "Analysis", Settings2));
 
-function homeTab(ctx: Context | null): RibbonTab {
+/**
+ * Compact groups for an editor that is visible beside the focused one (its
+ * buttons act on that editor's visible document).
+ */
+const COMPANIONS: Partial<Record<Context, RibbonGroup>> = {
+  schematic: {
+    ...group("schQuick", "Schematic", L("sch.wire", "Wire", Spline), L("sch.component", "Component", Cpu), S("sch.ground", "Ground", GroundIcon), S("sch.netname", "Net Label", Tag), S("sch.zoomFit", "Fit Sheet", Maximize)),
+    companion: "schematic",
+  },
+  waveform: {
+    ...group("plotQuick", "Plot", L("wave.addTrace", "Add Trace", ListPlus), S("wave.zoomFit", "Fit Plot", Maximize), S("wave.placeCursor", "Cursor", Crosshair), S("wave.deleteMode", "Delete Traces", Eraser)),
+    companion: "waveform",
+  },
+};
+
+/** Companion groups for the visible editors other than the focused one. */
+export function companionGroups(ctx: Context | null, visible: readonly Context[]): RibbonGroup[] {
+  return visible.filter((v) => v !== ctx && COMPANIONS[v]).map((v) => COMPANIONS[v]!);
+}
+
+function homeTab(ctx: Context | null, visible: readonly Context[] = []): RibbonTab {
   const groups: RibbonGroup[] = [];
   switch (ctx) {
     case "symbol":
@@ -197,7 +224,7 @@ function homeTab(ctx: Context | null): RibbonTab {
         undoGroup(ctx),
         group("traces", "Traces", L("wave.addTrace", "Add Trace", ListPlus), S("wave.deleteMode", "Delete Traces", Eraser), S("wave.selectSteps", "Select Steps", Layers)),
         group("zoom", "Zoom", L("wave.zoomFit", "Fit", Maximize), S("wave.zoomArea", "Zoom Area", ZoomIn), S("wave.zoomBack", "Zoom Back", ZoomOut)),
-        group("cursors", "Cursors", L("wave.placeCursor", "Cursor", Crosshair), S("wave.clearCursors", "Clear Cursors", Eraser), S("wave.labelCursor", "Label Cursor", Tag)),
+        group("cursors", "Cursors", L("wave.placeCursor", "Cursor", Crosshair), S("wave.minMaxCursors", "Min/Max", ChevronsUpDown), S("wave.clearCursors", "Clear Cursors", Eraser), S("wave.labelCursor", "Label Cursor", Tag)),
         group("run", "Simulate", L("sim.run", "Run", Play), S("sim.stop", "Stop", Square), S("view.log", "Log", ScrollText)),
       );
       break;
@@ -237,6 +264,7 @@ function homeTab(ctx: Context | null): RibbonTab {
         group("help", "Help", L("help.contents", "Help", HelpCircle), S("help.cheatSheet", "Cheat Sheet", Keyboard), S("app.connectAi", "AI Assistant", Bot)),
       );
   }
+  groups.push(...companionGroups(ctx, visible));
   return { id: "home", label: "Home", groups };
 }
 
@@ -359,7 +387,7 @@ const waveformTab: RibbonTab = {
     ),
     // Fit (Home › Zoom) fits both axes; this rescales Y only.
     group("axes", "Axes", L("wave.autorangeY", "Autoscale Y", MoveVertical), S("wave.manualLimits", "Manual Limits", SlidersHorizontal), S("wave.logAxes", "Log Axes", ChartSpline), S("wave.grid", "Grid", Grid3x3)),
-    group("cursors", "Cursors", L("wave.placeCursor", "Place Cursor", Crosshair), S("wave.clearCursors", "Clear", Eraser), S("wave.labelCursor", "Label", Tag)),
+    group("cursors", "Cursors", L("wave.placeCursor", "Place Cursor", Crosshair), S("wave.minMaxCursors", "Min/Max", ChevronsUpDown), S("wave.clearCursors", "Clear", Eraser), S("wave.labelCursor", "Label", Tag)),
     group("analysis", "Analysis", L("wave.fft", "FFT", AudioWaveform)),
     group("style", "Style", { command: PLOT_STYLE_COMMANDS[0], label: "Plot Style", size: "large", menu: PLOT_STYLE_COMMANDS }),
     group("export", "Export", L("wave.exportImage", "Export Image"), L("wave.exportCsv", "Export Data", FileSpreadsheet), S("wave.copyImage", "Copy Image")),
@@ -389,10 +417,14 @@ function toolsTab(_ctx: Context | null): RibbonTab {
   };
 }
 
-/** The ribbon tabs for the active editor (File is the backstage, not listed here). */
-export function ribbonTabs(ctx: Context | null): RibbonTab[] {
-  const tabs = [homeTab(ctx), insertTab(ctx), simulateTab, viewTab(ctx)];
-  if (ctx === "waveform") tabs.push(waveformTab);
+/**
+ * The ribbon tabs for the focused editor (File is the backstage, not listed
+ * here), plus what the other visible editors need: Home gets a compact group
+ * for each, and the Waveform tab stays while any plot is visible.
+ */
+export function ribbonTabs(ctx: Context | null, visible: readonly Context[] = []): RibbonTab[] {
+  const tabs = [homeTab(ctx, visible), insertTab(ctx), simulateTab, viewTab(ctx)];
+  if (ctx === "waveform" || visible.includes("waveform")) tabs.push(waveformTab);
   tabs.push(toolsTab(ctx));
   return tabs;
 }

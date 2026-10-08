@@ -6,6 +6,7 @@
 import { basename, withExt } from "../bridge";
 import { openWaveformLazy } from "../bridge/wave";
 import { notify } from "../ui/toast";
+import { repeatToolsOn } from "../settings/settings";
 import { openPlotSettings, savePlotSettings } from "../bridge/engine";
 import type { WaveDataset } from "../model/wave";
 import { Emitter } from "../util/store";
@@ -28,6 +29,7 @@ import {
   unwrapDeg,
 } from "./data";
 import { integrateTrace, type IntegrateResult } from "./integrate";
+import { minMaxInRange, type MinMax } from "./minmax";
 import { buildPaneModel, fitAxis, fullX, lineSeries, selectedRuns, type PaneModel, type PlotLine } from "./plotmodel";
 import { applyPlotSettings, plotSettingsFor, type PlotSettingsDoc } from "./plt";
 import { wavePrefs } from "./prefs";
@@ -36,12 +38,14 @@ import type { Annotation, AnnotationKind, CursorState, EyeState, PaneState, Phas
 import type { ComplexMode } from "./data";
 
 export type AnnotationTool = AnnotationKind;
-export type WaveMode = "normal" | "zoomArea" | "delete" | "pan" | "move" | "stretch" | "duplicate" | AnnotationTool;
+export type WaveMode = "normal" | "zoomArea" | "delete" | "pan" | "move" | "stretch" | "duplicate" | "minmax" | AnnotationTool;
 
 /** Transient drawing overlay (box zoom rectangle), in CSS px of the pane canvas. */
 export interface Overlay {
   paneId: string;
   box: { x0: number; y0: number; x1: number; y1: number };
+  /** Min/Max Cursors preview markers (CSS px). */
+  marks?: { x: number; y: number; label: "min" | "max" }[];
 }
 
 export interface CursorValue {
@@ -97,7 +101,11 @@ const MODE_HINTS: Partial<Record<WaveMode, string>> = {
   stretch: "Stretch: drag an end point · Esc to exit",
   duplicate: "Duplicate: drag an annotation · Esc to exit",
   pan: "Pan: drag the plot · Esc to exit",
+  minmax: "Min/Max: drag across a range · Esc to cancel",
 };
+
+/** Tools that end after one action unless tools repeat (Settings) or Shift is held. */
+const ONE_SHOT = new Set<WaveMode>(["delete", "minmax", "line", "arrow", "box", "ellipse", "move", "stretch", "duplicate"]);
 
 export class WaveformController extends DocController {
   readonly kind = "waveform" as const;
@@ -242,7 +250,7 @@ export class WaveformController extends DocController {
 
   statusText(): string {
     const m = MODE_HINTS[this.mode];
-    if (m) return m;
+    if (m) return ONE_SHOT.has(this.mode) && !repeatToolsOn() ? m.replace(" · Esc", " · Shift repeats · Esc") : m;
     return this.hover || this.sticky || HINT;
   }
 
@@ -345,6 +353,23 @@ export class WaveformController extends DocController {
     this.mode = mode;
     this.view.emit();
     this.changed.emit();
+  }
+
+  /**
+   * A tool finished one action (deleted a trace, drew an annotation): back
+   * to normal unless tools repeat (Settings) or Shift was held.
+   */
+  finishTool(shift: boolean): void {
+    if (this.mode === "normal" || shift || repeatToolsOn()) return;
+    this.setMode("normal");
+  }
+
+  endMode(): void {
+    if (this.mode === "normal" && !this.overlay) return;
+    this.abort.emit();
+    this.overlay = null;
+    this.setMode("normal");
+    this.repaint.emit();
   }
 
   /** Escape: cancel modes, drags, the integration card and the annotation selection. */
@@ -933,6 +958,51 @@ export class WaveformController extends DocController {
     // Parametric: a fraction of the run's own axis.
     const ax = this.cache.runAxis(run).x;
     return ax.length ? ax[Math.min(ax.length - 1, Math.floor(f * (ax.length - 1)))] : 0;
+  }
+
+  /**
+   * Min and max of a trace over [x0, x1] on its true samples (the run its
+   * cursor is on, else the first selected step; magnitude/dB for AC data
+   * as plotted). `axis` is the y axis the trace is drawn on.
+   */
+  minMaxIn(traceId: string, x0: number, x1: number): { mm: MinMax; axis: 0 | 1; paneId: string; run: number } | null {
+    const s = this._state;
+    const hit = S.findTrace(s, traceId);
+    if (!hit) return null;
+    const runs = this.runs(hit.pane.id);
+    const old = s.cursors.find((c) => c && c.traceId === traceId);
+    const run = old && runs.includes(old.run) ? old.run : (runs[0] ?? 0);
+    const cl = this.cursorLine({ paneId: hit.pane.id, traceId, run, x: x0 });
+    if (!cl) return null;
+    const line = cl.lines[0];
+    const y = lineSeries(this.cache, line, run).y;
+    const ax = this.cache.runAxis(run).x;
+    if (y.length !== ax.length) return null;
+    const mm = minMaxInRange(ax, y, x0, x1);
+    return mm ? { mm, axis: line.axis, paneId: hit.pane.id, run } : null;
+  }
+
+  /**
+   * Min/Max Cursors: cursor 1 on the trace's minimum and cursor 2 on its
+   * maximum within [x0, x1] (created or moved, attached to the trace), so Δ
+   * reads peak-to-peak. Null when the range has no samples.
+   */
+  minMaxCursors(traceId: string, x0: number, x1: number): MinMax | null {
+    const r = this.minMaxIn(traceId, x0, x1);
+    if (!r) return null;
+    const mk = (x: number): CursorState => ({ paneId: r.paneId, traceId, run: r.run, x });
+    this.activeCursor = 1;
+    this.commit({ ...this._state, activeTrace: traceId, activePane: r.paneId, cursors: [mk(r.mm.min.x), mk(r.mm.max.x)] });
+    return r.mm;
+  }
+
+  /** The trace Min/Max Cursors measures: the active trace, else the pane's first. */
+  minMaxTrace(paneId: string): string | null {
+    const s = this._state;
+    const pane = s.panes.find((p) => p.id === paneId);
+    if (!pane) return null;
+    if (pane.traces.some((t) => t.id === s.activeTrace)) return s.activeTrace;
+    return pane.traces[0]?.id ?? null;
   }
 
   /**

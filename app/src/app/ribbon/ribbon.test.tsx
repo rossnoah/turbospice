@@ -45,6 +45,22 @@ describe("ribbon spec", () => {
     expect(ribbonTabs("symbol").map((t) => t.id)).toContain("insert");
   });
 
+  it("shows the tools of every visible editor: Waveform tab and a Plot group beside a focused schematic", () => {
+    const tabs = ribbonTabs("schematic", ["schematic", "waveform"]);
+    expect(tabs.map((t) => t.id)).toContain("waveform");
+    const home = tabs.find((t) => t.id === "home")!;
+    const plot = home.groups.find((g) => g.companion === "waveform")!;
+    expect(plot.items.map((b) => b.command)).toContain("wave.addTrace");
+    // Schematic groups stay first.
+    expect(home.groups.some((g) => g.id === "draw")).toBe(true);
+    // And the other way round: a compact Schematic group beside a focused plot.
+    const wHome = ribbonTabs("waveform", ["schematic", "waveform"]).find((t) => t.id === "home")!;
+    expect(wHome.groups.find((g) => g.companion === "schematic")!.items.map((b) => b.command)).toContain("sch.wire");
+    // Nothing extra when only one editor is visible.
+    expect(ribbonTabs("schematic", ["schematic"]).find((t) => t.id === "home")!.groups.some((g) => g.companion)).toBe(false);
+    expect(ribbonTabs("schematic", ["schematic"]).map((t) => t.id)).not.toContain("waveform");
+  });
+
   it("keeps .plt open/save apart from the exports", () => {
     const wave = ribbonTabs("waveform").find((t) => t.id === "waveform")!;
     expect(wave.groups.find((g) => g.id === "export")!.items.map((b) => b.command)).not.toContain("wave.openPlt");

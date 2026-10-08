@@ -375,10 +375,10 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 4px 3px 8px;
-  font-size: 11.5px;
+  padding: 4px 4px 4px 10px;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--fg-1);
+  color: var(--fg-0);
   border-bottom: 1px solid var(--border);
   cursor: grab;
 }
@@ -400,27 +400,28 @@
   background: var(--bg-3);
   color: var(--fg-0);
 }
-/* The grid: rows = cursors and Δ, columns = quantities. */
+/* The grid: rows = cursors and Δ, columns = quantities; numbers right-aligned and tabular. */
 .wv-readout-grid {
   border-collapse: collapse;
-  margin: 2px 0 4px;
+  margin: 0 0 4px;
 }
 .wv-readout-grid th,
 .wv-readout-grid td {
-  padding: 2px 8px 2px 12px;
+  padding: 2px 6px 2px 4px;
   white-space: nowrap;
   text-align: right;
 }
 .wv-readout-grid thead th {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--fg-2);
-  padding-top: 3px;
-  padding-bottom: 1px;
+  padding-top: 5px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border);
 }
 .wv-readout-grid td {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--fg-0);
   user-select: text;
@@ -428,40 +429,56 @@
 .wv-readout-grid .wv-rg-tag {
   width: 1px;
   padding-left: 8px;
-  padding-right: 6px;
-  text-align: center;
+  padding-right: 4px;
+  text-align: left;
+  vertical-align: middle;
   font-weight: 700;
+  font-size: 12px;
   color: var(--fg-1);
 }
-.wv-readout-grid .wv-rg-trace {
-  padding-left: 0;
+/* Each block (cursor 1, cursor 2, Δ) is separated by a subtle rule. */
+.wv-readout-grid tbody + tbody > tr:first-child > * {
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+.wv-readout-grid .wv-rg-delta > tr > * {
+  border-top: 1px solid var(--border-strong);
+  font-weight: 600;
+}
+.wv-readout-grid tr.wv-rg-name > td.wv-rg-trace {
+  padding-top: 4px;
+  padding-bottom: 0;
   text-align: left;
   font-family: var(--font-ui);
   font-size: 12px;
-  max-width: 120px;
+  max-width: 1px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.wv-readout-grid tr.wv-rg-delta > * {
-  border-top: 1px solid var(--border);
+.wv-readout-grid tr.wv-rg-values > td {
+  padding-bottom: 4px;
 }
-.wv-readout-grid tr.wv-rg-freq > *,
-.wv-readout-grid tr.wv-rg-slope > * {
+.wv-readout-grid .wv-rg-derived > tr > * {
   color: var(--fg-1);
   font-weight: 400;
   font-size: 11px;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+.wv-readout-grid .wv-rg-derived > tr > th {
+  font-weight: 600;
+  color: var(--fg-2);
 }
 .wv-readout-tag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   border-radius: 3px;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
   color: #fff;
-  vertical-align: -2px;
+  vertical-align: -3px;
 }
 .wv-readout-trace {
   font-weight: 600;
@@ -485,7 +502,6 @@
   background: var(--bg-3);
   color: var(--fg-0);
 }
-
 
 /* ---- dialogs */
 .wv-filter {

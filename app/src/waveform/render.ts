@@ -76,6 +76,8 @@ export interface DrawOptions {
   xLabels: boolean;
   cursors: CursorDraw[];
   box: { x0: number; y0: number; x1: number; y1: number } | null;
+  /** Min/Max Cursors preview markers (CSS px). */
+  marks?: { x: number; y: number; label: "min" | "max" }[];
   /** Highlight this trace id (active trace). */
   activeTrace: string | null;
   /** Run (and trace) the first cursor sits on: drawn thicker, the trace's other runs dimmed. */
@@ -529,6 +531,22 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
     ctx.setLineDash([4, 3]);
     ctx.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(w), Math.round(h));
     ctx.setLineDash([]);
+  }
+
+  // Min/Max Cursors preview: a ring on each extreme with its label.
+  for (const mk of o.marks ?? []) {
+    ctx.strokeStyle = C.accent;
+    ctx.fillStyle = withAlpha(C.accent, 0.25);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(mk.x, mk.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = font;
+    ctx.fillStyle = C.accent;
+    ctx.textBaseline = mk.label === "max" ? "bottom" : "top";
+    ctx.textAlign = "center";
+    ctx.fillText(mk.label, mk.x, mk.label === "max" ? mk.y - 7 : mk.y + 7);
   }
 }
 
