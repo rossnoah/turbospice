@@ -121,7 +121,7 @@ fn mcp_attaches_to_the_running_app() {
     let fe = start_app(&dir);
     let mut m = Mcp::start(&dir, &[]);
     let tools = m.request("tools/list", json!({}));
-    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 31);
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 32);
     let p = dir.join("amp.asc");
     m.tool("create_design", json!({"path": p}));
     let e = m.tool(

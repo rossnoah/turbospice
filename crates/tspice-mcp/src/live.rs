@@ -1102,7 +1102,7 @@ mod tests {
                 .map(|t| t.name)
                 .collect();
         assert_eq!(live, headless);
-        assert_eq!(live.len(), 31);
+        assert_eq!(live.len(), 32);
     }
 
     #[test]
