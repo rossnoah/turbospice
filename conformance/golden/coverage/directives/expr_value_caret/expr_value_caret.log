@@ -1,0 +1,25 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_14419_10155/expr_value_caret.cir
+Start Time: Thu Oct  8 04:27:33 2026
+Options:numdgt=16 plotwinsize=0
+C:\work\job_14419_10155\expr_value_caret.cir(4): Note: The caret character means exponentiation in this context. If you wish to silence this warning, use the "**" operator instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+E1 e1 0 value={2^3}
+                ^
+C:\work\job_14419_10155\expr_value_caret.cir(5): Note: The caret character means exponentiation in this context. If you wish to silence this warning, use the "**" operator instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+E2 e2 0 value={V(a)^3}
+                   ^
+C:\work\job_14419_10155\expr_value_caret.cir(6): Note: The caret character means XOR in this context. If you wish to silence this warning, use the xor() function instead or add ".OPTIONS NO_CARET_WARNING" to your netlist.
+B1 b1 0 V=V(a)^3
+              ^
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.491 seconds.
+Total iterations: 4
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_14419_10155/expr_value_caret.cir
+

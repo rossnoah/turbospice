@@ -1,0 +1,12 @@
+* coverage: several .save lines accumulate; wildcards and device currents (dot-commands.md 3.3)
+V1 in 0 PULSE(0 1 0 0.2u 0.2u 0.3u 1u)
+R1 in a 1k
+R2 a b 1k
+R3 b 0 1k
+C1 b 0 1n
+.save V(a)
+.save I(R2) V(b?)
+.save I(C*)
+.tran 0 2u 0 10n
+.options numdgt=16 plotwinsize=0
+.end

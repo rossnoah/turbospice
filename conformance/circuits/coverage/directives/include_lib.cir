@@ -1,0 +1,13 @@
+* coverage: .include/.inc and .lib with and without a section (dot-commands.md 4.5, 4.6)
+.include "cov_inc.inc"
+.inc cov_inc2.inc
+.lib cov_plain.lib
+.lib "cov_sect.lib" fast
+V1 in 0 1
+R1 in a {rinc}
+R2 a 0 {rinc2}
+X1 a cl
+D1 a 0 dsect
+.op
+.options numdgt=16 plotwinsize=0
+.end

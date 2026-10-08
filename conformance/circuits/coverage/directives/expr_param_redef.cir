@@ -1,0 +1,9 @@
+* coverage: built-in param constants can be redefined (dot-commands.md 4.1)
+* tspice: tier=exact
+.param pi=3 kelvin=-273 gmin=2
+V01 n01 0 {pi}
+V02 n02 0 {kelvin}
+V03 n03 0 {gmin}
+.op
+.options numdgt=16 plotwinsize=0
+.end

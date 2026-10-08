@@ -1,0 +1,34 @@
+* coverage: behavioral (B-source) operator precedence, caret XOR, booleans, ternary (expressions.md 2)
+* tspice: tier=exact
+V1 a 0 2
+V2 c 0 3
+V3 h 0 0.5
+V4 m 0 -2.5
+B01 b01 0 V=-V(a)**2
+B02 b02 0 V=0-V(a)**2
+B03 b03 0 V=V(a)**-1
+B04 b04 0 V=V(a)**3**V(a)
+B05 b05 0 V=1|0&0
+B06 b06 0 V=0&V(a)|1
+B07 b07 0 V=V(a)+1>V(c)
+B08 b08 0 V=V(a)>1?V(c):10
+B09 b09 0 V=0?1:V(h)>0.4?7:8
+B10 b10 0 V=V(a)+V(c)*4
+B11 b11 0 V=10-V(c)-V(a)
+B12 b12 0 V=100/V(a)/5
+B13 b13 0 V=7%V(c)
+B14 b14 0 V=V(a)==2
+B15 b15 0 V=V(a)!=2
+B16 b16 0 V=V(a)<>3
+B17 b17 0 V=V(c)>=3
+B18 b18 0 V=V(c)<=2
+B19 b19 0 V=~V(a)
+B20 b20 0 V=-(-V(a))
+B21 b21 0 V=V(a)*-V(c)
+B22 b22 0 V=V(a)^V(c)
+B23 b23 0 V=V(a)*V(c)**2
+B24 b24 0 V=V(a)/V(c)*V(c)
+B25 b25 0 V=1|V(h)^1
+.op
+.options numdgt=16 plotwinsize=0
+.end

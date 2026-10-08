@@ -1,0 +1,17 @@
+* coverage: string params as model names: literal, concatenation, select(), string table() (dot-commands.md 4.1)
+.model dhi D(Is=1e-9)
+.model dlo D(Is=1e-15)
+.param m1="dhi" m2="d"+"lo" m3=select(1,"dlo","dhi") m4=table(2,1,"dhi",2,"dlo") v="d" m5=v+"hi"
+I1 0 a 1m
+D1 a 0 {m1}
+I2 0 b 1m
+D2 b 0 {m2}
+I3 0 c 1m
+D3 c 0 {m3}
+I4 0 d 1m
+D4 d 0 {m4}
+I5 0 e 1m
+D5 e 0 {m5}
+.op
+.options numdgt=16 plotwinsize=0
+.end

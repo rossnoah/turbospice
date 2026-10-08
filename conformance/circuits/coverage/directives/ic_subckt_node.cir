@@ -1,0 +1,13 @@
+* coverage: .ic on a node inside a subcircuit V(x1:n) (dot-commands.md 5.1)
+.subckt rc in
+R1 in n 1k
+C1 n 0 100n
+.ends
+V1 in 0 0
+X1 in rc
+.ic V(x1:n)=1
+.tran 0 0.5m 0 2u
+.meas TRAN v0 FIND V(x1:n) AT 0
+.meas TRAN v1 FIND V(x1:n) AT 0.1m
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,8 @@
+* coverage: .dc temp sweep (dot-commands.md 1.2)
+I1 0 a 1m
+D1 a 0 dd
+.model dd D(Is=1e-14)
+R1 a 0 100k
+.dc temp -25 75 25
+.options numdgt=16 plotwinsize=0
+.end

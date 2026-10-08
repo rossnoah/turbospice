@@ -1,0 +1,9 @@
+* coverage: .tf V(a,b) w.r.t. a voltage source (dot-commands.md 1.5)
+V1 in 0 1
+R1 in a 1k
+R2 a b 2k
+R3 b 0 3k
+R4 a 0 4k
+.tf V(a,b) V1
+.options numdgt=16 plotwinsize=0
+.end

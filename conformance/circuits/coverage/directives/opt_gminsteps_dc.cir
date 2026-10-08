@@ -1,0 +1,9 @@
+* coverage: .dc with gminsteps=0 srcsteps=0 (options.md gminsteps)
+V1 a 0 0
+R1 a b 100
+D1 b 0 dd
+.model dd D(Is=1e-14)
+.options gminsteps=0 srcsteps=0
+.dc V1 0 1 0.1
+.options numdgt=16 plotwinsize=0
+.end

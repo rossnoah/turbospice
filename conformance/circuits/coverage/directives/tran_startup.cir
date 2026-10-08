@@ -1,0 +1,9 @@
+* coverage: .tran startup ramps top-level sources over 20us (dot-commands.md 1.6)
+V1 in 0 1
+R1 in out 1k
+C1 out 0 1n
+I1 0 o2 1m
+R2 o2 0 1k
+.tran 0 50u 0 0.2u startup
+.options numdgt=16 plotwinsize=0
+.end

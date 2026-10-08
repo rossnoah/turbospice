@@ -1,0 +1,8 @@
+* coverage: temp param follows .options temp (dot-commands.md 4.1, options.md temp)
+* tspice: tier=exact
+V01 n01 0 {temp}
+V02 n02 0 {temp*2+1}
+.options temp=50
+.op
+.options numdgt=16 plotwinsize=0
+.end

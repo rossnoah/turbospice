@@ -1,0 +1,8 @@
+* coverage: .ic is ignored by .dc (dot-commands.md 1.2, 5.1)
+V1 in 0 1
+R1 in out 1k
+R2 out 0 1k
+.ic V(out)=3
+.dc V1 0 2 1
+.options numdgt=16 plotwinsize=0
+.end

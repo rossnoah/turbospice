@@ -1,0 +1,8 @@
+* coverage: .meas WHEN whose condition is met exactly at the last sweep point (dot-commands.md 3.1.2)
+* tspice: tier=known-diff reason="WHEN condition met exactly at the last sweep point: LTspice reports it, we report not met"
+V1 a 0 1
+R1 a 0 1k
+.dc V1 0 2 0.5
+.meas DC vx WHEN V(a)=2
+.options numdgt=16 plotwinsize=0
+.end

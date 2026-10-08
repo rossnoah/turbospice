@@ -1,0 +1,9 @@
+* coverage: undocumented options LTspice accepts (crates/tspice-netlist/params.json): maxord trapdamp threads itl5 bypass
+V1 a 0 PULSE(0 1 0 1u 1u 10u 20u)
+R1 a b 1k
+C1 b 0 1n
+R2 b 0 2k
+.options maxord=2 trapdamp=0 threads=1 itl5=0 bypass=1
+.tran 0 40u 0 0.2u
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,14 @@
+* coverage: built-in param constants pi boltz echarge planck kelvin gmin temp (dot-commands.md 4.1)
+* tspice: tier=exact
+V01 n01 0 {pi}
+V02 n02 0 {boltz*1e23}
+V03 n03 0 {echarge*1e19}
+V04 n04 0 {planck*1e34}
+V05 n05 0 {kelvin}
+V06 n06 0 {gmin*1e12}
+V07 n07 0 {temp}
+V08 n08 0 {PI*2}
+V09 n09 0 {Boltz*300/ECharge}
+.op
+.options numdgt=16 plotwinsize=0
+.end

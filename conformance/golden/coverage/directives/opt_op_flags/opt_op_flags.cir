@@ -1,0 +1,13 @@
+* coverage: OP strategy options noopiter gminsteps srcsteps itl6 ptrantau ptranmax mindeltagmin itl1 itl2 (options.md)
+V1 a 0 5
+R1 a b 1k
+D1 b c dd
+D2 c 0 dd
+.model dd D(Is=1e-14 Rs=1)
+Q1 e b 0 qn
+R2 a e 2k
+.model qn NPN(Bf=100 Is=1e-15)
+.options noopiter gminsteps=0 srcsteps=0 itl6=0 ptrantau=0.2 ptranmax=0 mindeltagmin=1e-5 itl1=200 itl2=100
+.op
+.options numdgt=16 plotwinsize=0
+.end

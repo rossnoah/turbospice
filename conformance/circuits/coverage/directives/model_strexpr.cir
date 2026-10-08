@@ -1,0 +1,8 @@
+* coverage: .model with a string-expression name (dot-commands.md 4.4)
+.param dn="dd" suffix="2"
+.model {dn+suffix} D(Is=1e-12)
+I1 0 a 1m
+D1 a 0 {dn+suffix}
+.op
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,5 @@
+* coverage: idtmod(x, ic, modulus, offset) in a B-source (expressions.md 3)
+B1 im 0 V=idtmod(1k,0,0.3,0.1)
+.tran 0 2m 0 2u
+.options numdgt=16 plotwinsize=0
+.end

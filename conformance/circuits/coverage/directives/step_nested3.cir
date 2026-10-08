@@ -1,0 +1,10 @@
+* coverage: three nested .step lines with .tran (dot-commands.md 2.1)
+V1 in 0 {a+b*10+c*100}
+R1 in 0 1k
+.param a=0 b=0 c=0
+.step param a list 2 1
+.step param b 1 2 1
+.step param c list 5 4
+.tran 0 1u 0 1u
+.options numdgt=16 plotwinsize=0
+.end

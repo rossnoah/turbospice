@@ -1,0 +1,11 @@
+* coverage: .meas DC WHEN and MAX with .step (dot-commands.md 3.1.5)
+V1 a 0 1
+R1 a b {r}
+R2 b 0 1k
+.param r=1k
+.step param r list 1k 3k
+.dc V1 0 5 0.1
+.meas DC vx WHEN V(b)=1
+.meas DC mx MAX V(b)
+.options numdgt=16 plotwinsize=0
+.end

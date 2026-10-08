@@ -1,0 +1,9 @@
+* coverage: .dc dec sweep (dot-commands.md 1.2)
+V1 a 0 1
+I1 0 b 1m
+R1 a o 1k
+R2 o 0 2k
+R3 b o 3k
+.dc dec V1 0.01 10 3
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,7 @@
+* coverage: .tran with uic and startup together; modifiers are order-free (dot-commands.md 1.6)
+V1 in 0 1
+R1 in out 1k
+C1 out 0 1n ic=0.5
+.tran 0 30u 0 0.1u startup UIC
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,10 @@
+* coverage: .meas TF on a .tf vector whose name contains # (dot-commands.md 3.1.1)
+* tspice: tier=known-diff reason=".meas cannot reference .tf vectors named with # (v1#input_impedance)"
+V1 in 0 1
+R1 in a 1k
+R2 a 0 3k
+.tf V(a) V1
+.meas TF zi FIND v1#input_impedance
+.meas TF zo FIND output_impedance_at_V(a)
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,10 @@
+* coverage: more accepted options at their default values (crates/tspice-netlist/params.json)
+V1 a 0 PULSE(0 1 0 1u 1u 10u 20u)
+R1 a b 1k
+C1 b 0 1n
+D1 b 0 dd
+.model dd D(Is=1e-14)
+.options acct list opts nomod noecho nopage
+.tran 0 40u 0 0.2u
+.options numdgt=16 plotwinsize=0
+.end

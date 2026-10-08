@@ -1,0 +1,10 @@
+* coverage: unicode comparison operators in B-sources (expressions.md 1)
+* tspice: tier=exact
+V1 a 0 2
+B1 b1 0 V=V(a)≥2
+B2 b2 0 V=V(a)≤1
+B3 b3 0 V=V(a)≠2
+B4 b4 0 V=(V(a)≥2)+(V(a)≤3)*10+(V(a)≠1)*100
+.op
+.options numdgt=16 plotwinsize=0
+.end

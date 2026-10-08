@@ -1,0 +1,7 @@
+* coverage: .lib with a single-quoted file name and a section (dot-commands.md 4.6)
+.lib 'cov_sect.lib' slow
+I1 0 a 1m
+D1 a 0 dsect
+.op
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,10 @@
+* coverage: .ic constrains the initial OP of .tran (dot-commands.md 5.1)
+V1 in 0 1
+R1 in out 1k
+C1 out 0 100n
+L1 in l 1m
+R2 l 0 100
+.ic V(out)=2.5 I(L1)=3m
+.tran 0 0.5m 0 2u
+.options numdgt=16 plotwinsize=0
+.end

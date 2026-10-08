@@ -1,0 +1,15 @@
+* coverage: behavioral time functions: time, delay/absdelay, ddt, idt/sdt with ic and reset (expressions.md 3)
+* tspice: tier=tolerance nrms=2e-3
+V1 in 0 SIN(0 1 1k)
+V2 rst 0 PULSE(0 1 2.5m 1u 1u 0.2m 10)
+B1 t 0 V=time*1k
+B2 d1 0 V=delay(V(in),0.25m)
+B3 d2 0 V=absdelay(V(in),0.1m,1m)
+B4 dd 0 V=ddt(V(in))/6283
+B5 i1 0 V=idt(V(in))*1k
+B6 i2 0 V=idt(V(in),0.5)*1k
+B7 i3 0 V=idt(V(in),0,V(rst))*1k
+B8 i4 0 V=sdt(V(in),0.2)*1k
+.tran 0 4m 0 2u
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,15 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_56189_519/dc_neg.cir
+Start Time: Thu Oct  8 04:21:03 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Total elapsed time: 0.091 seconds.
+Total iterations: 17
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_56189_519/dc_neg.cir
+

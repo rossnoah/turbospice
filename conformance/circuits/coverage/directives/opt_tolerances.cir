@@ -1,0 +1,12 @@
+* coverage: .options reltol abstol vntol chgtol trtol accepted and applied (options.md)
+* tspice: tier=tolerance nrms=1e-2 maxerr=5e-2
+V1 in 0 PULSE(0 1 0 10u 10u 0.5m 1m)
+R1 in a 1k
+D1 a out dd
+.model dd D(Is=1e-14 Cjo=10p)
+C1 out 0 100n
+R2 out 0 10k
+.options reltol=1e-4 abstol=1e-13 vntol=1e-7 chgtol=1e-15 trtol=1
+.tran 0 3m 0 5u
+.options numdgt=16 plotwinsize=0
+.end

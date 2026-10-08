@@ -1,0 +1,9 @@
+* coverage: smallsig() and noise() switch a B-source between OP and AC (expressions.md 3)
+V1 in 0 1 AC 1
+B1 a 0 V=V(in)*(1+smallsig())
+B2 b 0 V=V(in)*(2+noise())
+B3 c 0 V=V(in)*(1+10*smallsig())+3*smallsig()
+R1 a 0 1k
+.ac list 1k
+.options numdgt=16 plotwinsize=0
+.end

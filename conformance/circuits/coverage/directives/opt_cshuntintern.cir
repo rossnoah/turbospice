@@ -1,0 +1,10 @@
+* coverage: .options cshuntintern with a diode internal node (options.md cshuntintern)
+* tspice: tier=known-diff reason=".options cshuntintern is ignored"
+V1 in 0 PULSE(0 1 0 1n 1n 1u 2u)
+R1 in a 100
+D1 a 0 dd
+.model dd D(Is=1e-14 Rs=100)
+.options cshuntintern=1n
+.tran 0 3u 0 5n
+.options numdgt=16 plotwinsize=0
+.end

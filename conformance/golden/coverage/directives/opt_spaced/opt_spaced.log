@@ -1,0 +1,17 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_96813_23227/opt_spaced.cir
+Start Time: Thu Oct  8 04:33:03 2026
+Options:TEMP = 60 Gmin= 1e-10 numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 60
+method = trap
+gmin = 1e-10
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.117 seconds.
+Total iterations: 7
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_96813_23227/opt_spaced.cir
+

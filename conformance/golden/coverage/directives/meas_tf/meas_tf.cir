@@ -1,0 +1,8 @@
+* coverage: .meas TF on a .tf result (dot-commands.md 3.1.1)
+V1 in 0 1
+R1 in a 1k
+R2 a 0 3k
+.tf V(a) V1
+.meas TF g FIND transfer_function
+.options numdgt=16 plotwinsize=0
+.end

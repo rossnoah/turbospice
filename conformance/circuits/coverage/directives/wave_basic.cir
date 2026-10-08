@@ -1,0 +1,7 @@
+* coverage: .wave writes a .wav file of one trace (dot-commands.md 3.4)
+V1 in 0 SIN(0 0.5 1k)
+R1 in 0 1k
+.tran 0 3m 0 10u
+.wave wave_basic.wav 16 8k V(in)
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,7 @@
+* coverage: current source into a node with only a capacitor (options.md gfloat)
+* tspice: tier=known-diff reason="gfloat (1e-12 to ground on nodes with no DC path) is not added"
+I1 0 a 1u
+C1 a 0 1
+.op
+.options numdgt=16 plotwinsize=0
+.end

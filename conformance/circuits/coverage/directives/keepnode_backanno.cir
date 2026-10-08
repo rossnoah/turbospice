@@ -1,0 +1,10 @@
+* coverage: .keepnode and .backanno are accepted without changing results (dot-commands.md 3.6, 6.3)
+V1 in 0 1 AC 1
+R1 in a 1k
+R2 a b 1k
+R3 b 0 1k
+.keepnode a, b
+.backanno
+.ac list 1k
+.options numdgt=16 plotwinsize=0
+.end

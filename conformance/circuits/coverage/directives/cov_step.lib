@@ -1,0 +1,3 @@
+* library holding a .step
+.param r=1k
+.step param r list 1k 2k

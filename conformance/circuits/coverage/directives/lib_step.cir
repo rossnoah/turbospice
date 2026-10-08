@@ -1,0 +1,8 @@
+* coverage: .step inside a .lib file (dot-commands.md 2.1, 4.6)
+* tspice: tier=known-diff reason=".step inside a .lib file is applied by LTspice 26.1.1; we ignore it"
+.lib cov_step.lib
+V1 in 0 1
+R1 in 0 {r}
+.op
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,10 @@
+* coverage: .noise oct (dot-commands.md 1.3)
+V1 in 0 AC 1
+R1 in out 1k
+R2 out 0 3k
+C1 out 0 1n
+R3 out o2 2k
+R4 o2 0 5k
+.noise V(o2) V1 oct 2 100 3.3k
+.options numdgt=16 plotwinsize=0
+.end

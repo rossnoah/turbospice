@@ -1,0 +1,7 @@
+* coverage: .tran Tstep Tstop Tstart dTmax (dot-commands.md 1.6)
+V1 in 0 PULSE(0 1 0.1m 10u 10u 0.4m 1m)
+R1 in out 1k
+C1 out 0 100n
+.tran 10u 2m 0.5m 5u
+.options numdgt=16 plotwinsize=0
+.end
