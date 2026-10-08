@@ -46,6 +46,12 @@ export interface CommandDef {
 
 const commands = new Map<string, CommandDef>();
 export const commandsChanged = new Emitter();
+/**
+ * Fires after any command runs (and again when an async command settles), so
+ * views that show enabled/checked state can refresh even when the state lives
+ * in a store they don't subscribe to.
+ */
+export const commandRan = new Emitter();
 
 export function registerCommands(defs: CommandDef[]): () => void {
   for (const d of defs) commands.set(d.id, d);
@@ -83,6 +89,9 @@ export function executeCommand(id: string): boolean {
   const c = commands.get(id);
   if (!c || !isEnabled(id)) return false;
   const r = c.run();
-  if (r instanceof Promise) r.catch((e) => console.error(`command ${id} failed`, e));
+  if (r instanceof Promise) {
+    r.catch((e) => console.error(`command ${id} failed`, e)).finally(() => commandRan.emit());
+  }
+  commandRan.emit();
   return true;
 }

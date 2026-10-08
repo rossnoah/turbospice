@@ -11,7 +11,8 @@ import { iconStyle } from "./iconColors";
 import { officeIcon } from "./officeIcons";
 import { Fragment, useEffect, useRef, useState, type JSX } from "react";
 import { formatKey, keysFor } from "../../commands/keymap";
-import { commandsChanged, describe, getCommand, isEnabled, type Context } from "../../commands/registry";
+import { commandRan, commandsChanged, describe, getCommand, isEnabled, type Context } from "../../commands/registry";
+import { wavePrefs } from "../../waveform/prefs";
 import { problemsPanelOpen } from "../../schematic/liveDiagnostics";
 import { viewPrefs } from "../../schematic/prefs";
 import { SchematicController } from "../../schematic/controller";
@@ -32,6 +33,8 @@ import { DRAG_REGION } from "../titlebar";
 function useRibbonRefresh(): void {
   useEmitter(workspace.changed);
   useEmitter(commandsChanged);
+  useEmitter(commandRan);
+  useStore(wavePrefs);
   useStore(simState);
   useStore(settings);
   useStore(panelLayout);
