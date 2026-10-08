@@ -16,6 +16,8 @@ export abstract class DocController {
   /** Fires when anything the shell shows (title, dirty, status) changes. */
   readonly changed = new Emitter();
   path: string | null;
+  /** Untitled documents (e.g. opened from an example): the file name Save suggests. */
+  suggestedName: string | null = null;
 
   constructor(path: string | null) {
     DocController.seq += 1;

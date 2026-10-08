@@ -120,10 +120,33 @@ const netlistWritten = new Map<string, string>();
 /** Fires when a run stores a new log. */
 export const logsChanged = new Emitter();
 
+/**
+ * Untitled documents (new drafts, examples) simulate in a private temp
+ * folder: doc id -> the input path their run uses there.
+ */
+const scratch = new Map<string, string>();
+
+/** The path a document's runs are keyed by: its file, or its temp input when untitled. */
+export function runPathOf(doc: DocController): string | null {
+  return doc.path ?? scratch.get(doc.id) ?? null;
+}
+
+/** The temp input path for an untitled document (created on first use). */
+async function scratchPathFor(doc: DocController): Promise<string> {
+  const known = scratch.get(doc.id);
+  if (known) return known;
+  const dir = await bridge.engine<string>("scratch_dir", { key: doc.id });
+  const stem = doc.title().replace(/\.(asc|cir|net|sp|spi|txt)$/i, "").replace(/[\\/:*?"<>|]+/g, "_").trim() || "untitled";
+  const path = `${dir}/${stem}${doc instanceof SchematicController ? ".asc" : ".cir"}`;
+  scratch.set(doc.id, path);
+  return path;
+}
+
 /** The source path a document belongs to (itself, or the schematic/netlist a view came from). */
 function sourcePathOf(doc: DocController | null): string | null {
   const src = simulatable(doc);
-  if (src?.path) return src.path;
+  const own = src && runPathOf(src);
+  if (own) return own;
   if (doc instanceof NetlistController && doc.path && /\.(log|net)$/i.test(doc.path)) return sourceGuess(doc.path);
   if (doc instanceof WaveformController && doc.path) return sourceGuess(doc.path);
   return doc?.path ?? null;
@@ -264,7 +287,7 @@ export async function runActive(): Promise<void> {
     return;
   }
   // Run while this document is simulating: Pause / Resume, as in LTspice.
-  if (isRunning(src.path)) return togglePause(src.path);
+  if (isRunning(runPathOf(src))) return togglePause(runPathOf(src));
   if (settings.get().simulator.useExternal && !settings.get().simulator.command.trim()) {
     notify("No external simulator command configured.", "warn");
     openSettings("simulator");
@@ -399,12 +422,9 @@ async function saveQuietly(d: DocController): Promise<boolean> {
  * would is thrown as an error instead.
  */
 async function runSession(src: DocController, agent = false): Promise<SessionRunResult | null> {
-  // Outputs go next to the input, so it needs a path; unsaved edits are simulated as they are.
-  if (!src.path) {
-    if (agent) throw new Error("the design has no file yet: save it first");
-    if (!(await saveDoc(src))) return null;
-  }
-  const path = src.path!;
+  // Outputs go next to the input; an untitled document's go to a temp folder.
+  // Unsaved edits are simulated as they are.
+  const path = src.path ?? (await scratchPathFor(src));
   // Edited sheets and symbols: saved first (the default), or simulated from their unsaved text.
   let overlays: Record<string, string> = {};
   if (settings.get().saveBeforeRun) {
@@ -769,7 +789,8 @@ async function showResults(src: DocController, rawPath: string, opRawPath: strin
   }
   // .op and .tf results are a table: the bottom panel, not a plot split.
   if (ds.analysis === "op" || ds.analysis === "tf") {
-    if (src.path) opResults.set(src.path, ds);
+    const key = runPathOf(src);
+    if (key) opResults.set(key, ds);
     opChanged.emit();
     showBottomTab("op");
     const existing = workspace.docs.get(waveOf.get(src.id) ?? "");
@@ -804,7 +825,7 @@ function showLive(src: DocController, ds: WaveDataset): void {
     existing.setLiveData(ds);
     return;
   }
-  const wave = WaveformController.fromDataset(ds, withExt(src.path!, ".raw"), netLabels(src));
+  const wave = WaveformController.fromDataset(ds, withExt(runPathOf(src)!, ".raw"), netLabels(src));
   wave.live = true;
   void wave.applyDefaultPlotSettings();
   waveOf.set(src.id, wave.id);
@@ -916,7 +937,7 @@ export function clearWaveforms(): void {
   const x = runs.get(path)?.x;
   if (x === null || x === undefined) return;
   clearedAt.set(path, x);
-  const src = workspace.allDocs().find((d) => d.path === path);
+  const src = workspace.allDocs().find((d) => runPathOf(d) === path);
   const wave = src ? workspace.docs.get(waveOf.get(src.id) ?? "") : undefined;
   if (wave instanceof WaveformController && wave.live) wave.setLiveData(clipBefore(wave.ds, x));
 }

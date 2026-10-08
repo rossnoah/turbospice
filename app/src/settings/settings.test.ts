@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { searchPanes, type SettingsPane } from "./panes";
 import { installSettingsFile, parseSettingsFile, serializeSettings, type SettingsStorage } from "./persist";
-import { orderedRecent, recentLabels } from "./recent";
+import { formatModified, orderedRecent, recentLabels, shortDir } from "./recent";
 import {
   addRecentFile,
   DEFAULT_SETTINGS,
@@ -153,6 +153,25 @@ describe("recent files", () => {
 
   it("orders pinned files first", () => {
     expect(orderedRecent(["/a", "/b", "/c"], ["/c"])).toEqual(["/c", "/a", "/b"]);
+  });
+
+  it("lists each file once", () => {
+    expect(orderedRecent(["/x/a.asc", "/x//a.asc", "/b.asc", "/x/a.asc"], [])).toEqual(["/x/a.asc", "/b.asc"]);
+  });
+
+  it("shortens the home folder to ~", () => {
+    expect(shortDir("/Users/me/Downloads", "/Users/me")).toBe("~/Downloads");
+    expect(shortDir("/Users/me", "/Users/me/")).toBe("~");
+    expect(shortDir("/Users/meow/x", "/Users/me")).toBe("/Users/meow/x");
+    expect(shortDir("/tmp", null)).toBe("/tmp");
+  });
+
+  it("formats modified times relative to today", () => {
+    const now = new Date(2026, 9, 8, 15, 0).getTime();
+    expect(formatModified(new Date(2026, 9, 8, 9, 5).getTime(), now)).toMatch(/^Today /);
+    expect(formatModified(new Date(2026, 9, 7, 23, 0).getTime(), now)).toMatch(/^Yesterday /);
+    expect(formatModified(new Date(2026, 2, 1).getTime(), now)).not.toMatch(/2026/);
+    expect(formatModified(new Date(2024, 2, 1).getTime(), now)).toMatch(/2024/);
   });
 
   it("tells apart files with the same name by their folder", () => {
