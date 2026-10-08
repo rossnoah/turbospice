@@ -116,6 +116,8 @@ const sourceOf = new Map<string, string>();
 const generatedFrom = new Map<string, string>();
 /** Last log per source path. */
 const logs = new Map<string, string>();
+/** The `.net` the last run of a schematic wrote, per source path. */
+const netlistWritten = new Map<string, string>();
 /** Fires when a run stores a new log. */
 export const logsChanged = new Emitter();
 
@@ -422,6 +424,7 @@ function firstKind(src: DocController): AnalysisKind | null {
 
 async function finishRun(src: DocController, path: string, res: SessionRunResult, live: LiveDataset | null, kind: AnalysisKind | null): Promise<void> {
   logs.set(path, res.log);
+  if (res.netlistPath) netlistWritten.set(path, res.netlistPath);
   lastMeas.set(path, res.measurements ?? []);
   logsChanged.emit();
   const stopped = res.status === "cancelled";
@@ -876,6 +879,25 @@ export function generatedInfo(doc: NetlistController): { source: DocController |
   if (t.includes("expanded")) return { source, kind: "listing" };
   if (t.endsWith(".net")) return { source, kind: "netlist" };
   return { source, kind: "other" };
+}
+
+/**
+ * Where a read-only text document lives on disk, for the Properties panel:
+ * a generated netlist is the `.net` the last run wrote next to the schematic
+ * (or will write), a log is its `.log`, a listing is never written.
+ */
+export function generatedLocation(doc: NetlistController): { path: string | null; note: string } {
+  const info = generatedInfo(doc);
+  const srcPath = info.source?.path ?? null;
+  if (info.kind === "netlist") {
+    const written = srcPath ? netlistWritten.get(srcPath) : undefined;
+    if (written) return { path: written, note: "Written by the last run" };
+    if (srcPath) return { path: `${stemOf(srcPath)}.net`, note: "Written there when you run" };
+    return { path: null, note: "Not written: save the schematic first" };
+  }
+  if (info.kind === "listing") return { path: null, note: "Shown only, not written to disk" };
+  if (doc.path) return { path: doc.path, note: "" };
+  return { path: null, note: "Not saved yet" };
 }
 
 /** Edit as Netlist: save the generated netlist as a `.cir` and open it for editing. */

@@ -4,7 +4,7 @@
  * Rust code) and lazy opening of big `.raw` files (desktop only).
  */
 import { invoke } from "@tauri-apps/api/core";
-import type { WaveDataset, WaveLazy } from "../model/wave";
+import { cleanVariableNames, type WaveDataset, type WaveLazy } from "../model/wave";
 import { bridge, isTauri } from "./index";
 import { decodeWaveBin } from "./wavebin";
 
@@ -85,8 +85,7 @@ export async function openWaveformLazy(path: string): Promise<WaveDataset> {
   if (!isTauri) return bridge.openWaveform(path);
   const buf = await invoke<ArrayBuffer>("wave_open_lazy", { path });
   const header = peekHeader(buf);
-  if (!header.lazy) return decodeWaveBin(buf, path);
-  return decodeLazy(buf, path);
+  return cleanVariableNames(header.lazy ? decodeLazy(buf, path) : decodeWaveBin(buf, path));
 }
 
 function peekHeader(buf: ArrayBuffer): { lazy?: boolean } {

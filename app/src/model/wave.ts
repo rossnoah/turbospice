@@ -54,6 +54,23 @@ export interface WaveLazy {
   load(vars: number[]): Promise<void>;
 }
 
+/**
+ * A vector name without the netlister's `X§` instance marker: a schematic's
+ * `X1` is netlisted as `X§X1` (re/docs/formats/netlist-and-log.md A.4), and
+ * the engine names its pin currents `Ix(x§x1:in)`. People (and the probe,
+ * `schematic/probe.ts`) know it as `Ix(x1:in)`, the form LTspice's own
+ * `.raw` files use for subcircuit instances (`Ix(u1:OUT)`, formats/raw.md).
+ */
+export function cleanVectorName(name: string): string {
+  return name.includes("§") ? name.replace(/(^|[(:,\s])x§/gi, "$1") : name;
+}
+
+/** Clean every variable name in place (see `cleanVectorName`); returns the same object. */
+export function cleanVariableNames<T extends { variables: WaveVariable[] }>(ds: T): T {
+  for (const v of ds.variables) v.name = cleanVectorName(v.name);
+  return ds;
+}
+
 export function analysisFromPlotname(plotname: string): AnalysisKind {
   const p = plotname.toLowerCase();
   if (p.startsWith("transient")) return "tran";
