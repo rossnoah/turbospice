@@ -1,5 +1,5 @@
 * C Lser and RLshunt (series inductance and its shunt) in AC; LTspice also adds Cpar=C*1e-6 when Lser is given
-* tspice: tier=known-diff reason="capacitor Lser and RLshunt are ignored by tspice-sim; LTspice also adds Cpar=C*1e-6 when Lser is given (log: Increased Cpar)"
+* tspice: tier=tolerance
 V1 a 0 AC 1
 R0 a b 10
 C1 b 0 10n Lser=50n

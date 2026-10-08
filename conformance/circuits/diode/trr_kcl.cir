@@ -1,0 +1,14 @@
+* Diode current right after a reverse-recovery edge: a 0.1 ns step with 2/h*Tt*gd of 16 S.
+* Newton must also converge on the charge current (SPICE3 DIOconvTest), else I(D1) is the
+* state of the previous iterate and disagrees with KCL (I(R1)) by 3%
+* tspice: tier=tolerance
+.model DT D(Is=8.957e-11 N=1.474 Rs=1.358 Cjo=2e-12 M=0.33 Vj=0.7 Tt=3.05e-9 BV=110 IBV=1e-5)
+V1 in 0 PULSE(2.72 -1.28 2u 0.1n 0.1n 1 2)
+R1 in a 200
+D1 a 0 DT
+.tran 0 2.006u 0
+.save V(a) I(D1) I(R1)
+.meas tran id1 find I(D1) at=2.0001u
+.meas tran ir1 find I(R1) at=2.0001u
+.options numdgt=16 plotwinsize=0
+.end

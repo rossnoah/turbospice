@@ -1,0 +1,14 @@
+* Diode reverse recovery with default step control: the current snaps from -3.7 mA to 0 within
+* about 1 ns. LTspice keeps integrating with the trapezoidal rule and its usual steps there; a
+* backward-Euler restart at the snap (as for a junction without transit time) cut the step to 3 ps.
+* trr itself is linear interpolation across 0.5 ns steps (LTspice 3.07 ns, 2.992 ns with 5 ps
+* steps), so the point count over the recovery is checked instead
+* tspice: tier=tolerance points=0.01 signals=I(D1)
+.model DT D(Is=8.957e-11 N=1.474 Rs=1.358 Cjo=2e-12 M=0.33 Vj=0.7 Tt=3.05e-9 BV=110 IBV=1e-5)
+V1 in 0 PULSE(2.72 -1.28 2u 0.1n 0.1n 1 2)
+R1 in a 200
+D1 a 0 DT
+.tran 0 2.048u 1.999u
+.save V(a) I(D1)
+.options numdgt=16 plotwinsize=0
+.end
