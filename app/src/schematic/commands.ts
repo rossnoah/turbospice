@@ -80,8 +80,25 @@ export const SCH_DESCRIPTIONS: Record<string, string> = {
   "sch.busTap": "Place a bus tap: a short angled stub from a bus to a wire.",
 };
 
-export function schematicCommands(getActive: () => SchematicController | null): CommandDef[] {
+/**
+ * `getSetup` is the schematic the simulation setup commands (Configure
+ * Analysis, .step, Directive) act on: the active schematic, or the source
+ * schematic of the active plot or generated netlist (REVIEW-2 G-10).
+ * `activate` brings it to the front for commands that need its canvas.
+ */
+export function schematicCommands(
+  getActive: () => SchematicController | null,
+  getSetup: () => SchematicController | null = getActive,
+  activate: (c: SchematicController) => void = () => undefined,
+): CommandDef[] {
   const enabled = () => getActive() !== null;
+  const setupEnabled = () => getSetup() !== null;
+  const onSetup = (run: (c: SchematicController) => void | Promise<void>, front = false) => () => {
+    const c = getSetup();
+    if (!c) return;
+    if (front && c !== getActive()) activate(c);
+    return run(c);
+  };
   const cmd = (
     id: string,
     title: string,
@@ -114,14 +131,22 @@ export function schematicCommands(getActive: () => SchematicController | null): 
 
   return [
     // ---- Simulate
-    cmd("sch.configureAnalysis", "Configure Analysis…", "Simulate", (c) => c.configureAnalysis(), {
-      icon: Settings2,
-      keywords: "tran ac dc op noise simulation command",
-    }),
-    cmd("sch.step", "Parameter Sweep (.step)…", "Simulate", (c) => c.editStep(), {
-      icon: Repeat,
-      keywords: "step sweep param temperature list",
-    }),
+    {
+      ...cmd("sch.configureAnalysis", "Configure Analysis…", "Simulate", () => undefined, {
+        icon: Settings2,
+        keywords: "tran ac dc op noise simulation command",
+        enabled: setupEnabled,
+      }),
+      run: onSetup((c) => c.configureAnalysis()),
+    },
+    {
+      ...cmd("sch.step", "Parameter Sweep (.step)…", "Simulate", () => undefined, {
+        icon: Repeat,
+        keywords: "step sweep param temperature list",
+        enabled: setupEnabled,
+      }),
+      run: onSetup((c) => c.editStep()),
+    },
     cmd("sch.opLabel", "Place .op Data Label", "Place", (c) => c.placeOpLabel(), {
       icon: Tag,
       keywords: "operating point value dataflag annotate",
@@ -169,10 +194,15 @@ export function schematicCommands(getActive: () => SchematicController | null): 
     place("sch.current", "Place Current Source", "current", Circle, "i source"),
     cmd("sch.component", "Place Component…", "Place", (c) => c.placeComponent(), { icon: Cpu, keywords: "symbol part library" }),
     cmd("sch.comment", "Place Comment…", "Place", (c) => c.placeText("comment"), { icon: Type, keywords: "text note" }),
-    cmd("sch.directive", "Place SPICE Directive…", "Place", (c) => c.placeText("directive"), {
-      icon: TextCursorInput,
-      keywords: "dot command .param .model .tran",
-    }),
+    {
+      ...cmd("sch.directive", "Place SPICE Directive…", "Place", () => undefined, {
+        icon: TextCursorInput,
+        keywords: "dot command .param .model .tran",
+        enabled: setupEnabled,
+      }),
+      // The directive floats on the schematic's canvas, so the schematic comes to the front.
+      run: onSetup((c) => c.placeText("directive"), true),
+    },
     cmd("sch.busTap", "Place Bus Tap", "Place", (c) => c.editor.startPlaceBusTap(), { icon: Cable, keywords: "bus tap" }),
     cmd("sch.drawLine", "Draw Line", "Draw", (c) => c.editor.startDraw("LINE"), { icon: Minus, keywords: "annotation" }),
     cmd("sch.drawRect", "Draw Rectangle", "Draw", (c) => c.editor.startDraw("RECTANGLE"), { icon: Square, keywords: "annotation box" }),

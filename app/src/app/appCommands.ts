@@ -49,7 +49,7 @@ import { workspace } from "../workspace/workspace";
 import { closeAll, closeDoc, newNetlist, newSchematic, openExample, openPath, openWithDialog, saveDoc } from "./documents";
 import { panelLayout, resetLayout, showBottomTab, toggleDock } from "./layout/panelLayout";
 import { openAbout, openSettings } from "./settingsDialogs";
-import { canRun, canStop, runActive, showLog, stopSimulation, viewNetlist } from "./simulate";
+import { canRun, canStop, runActive, setupSchematic, showLog, stopSimulation, viewNetlist } from "./simulate";
 import { simCommands } from "./simCommands";
 import { SchematicController } from "../schematic";
 import { paletteOpen } from "./palette";
@@ -311,8 +311,9 @@ export function appCommands(): CommandDef[] {
       context: "global",
       icon: FileText,
       keywords: "netlist spice export",
-      enabled: () => workspace.activeDoc()?.kind === "schematic" && workspace.activeDoc() instanceof SchematicController,
-      run: () => viewNetlist(),
+      // A plot or generated netlist shows its source schematic's netlist (G-10).
+      enabled: () => setupSchematic() !== null,
+      run: () => viewNetlist(setupSchematic()),
     },
     { id: "view.log", title: "SPICE Output Log", category: "View", context: "global", icon: ScrollText, enabled: hasDoc, run: () => showLog() },
     {

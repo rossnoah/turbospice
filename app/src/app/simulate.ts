@@ -165,6 +165,16 @@ export function runStateFor(doc: DocController | null): SimState | null {
 /** Which engine the external run uses (only one external run at a time). */
 let externalRunning = false;
 
+/**
+ * The schematic the simulation setup commands edit for `doc`: the schematic
+ * itself, or the source schematic of a plot or generated netlist.
+ */
+export function setupSchematic(doc: DocController | null = workspace.activeDoc()): SchematicController | null {
+  if (doc instanceof SchematicController) return doc.kind === "symbol" ? null : doc;
+  const src = simulatable(doc);
+  return src instanceof SchematicController && src.kind !== "symbol" ? src : null;
+}
+
 function simulatable(doc: DocController | null): DocController | null {
   if (!doc || doc.kind === "symbol") return null;
   if (doc instanceof SchematicController) return doc.instance ? doc.instance.parent : doc;

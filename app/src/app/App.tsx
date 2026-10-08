@@ -16,6 +16,7 @@ import { ToastHost } from "../ui/toast";
 import { useEmitter, useStore } from "../util/store";
 import { WaveformController, waveCommands } from "../waveform";
 import { workspace } from "../workspace/workspace";
+import { setupSchematic } from "./simulate";
 import { appCommands } from "./appCommands";
 import { closeAll, openPath } from "./documents";
 import { installKeyboard, runDeduped } from "./keyboard";
@@ -52,7 +53,13 @@ export function initApp(): void {
   applyTheme();
   registerBuiltinPanels();
   registerCommands(appCommands());
-  registerCommands(schematicCommands(active(SchematicController)));
+  registerCommands(
+    schematicCommands(
+      active(SchematicController),
+      () => setupSchematic(),
+      (c) => workspace.activate(c.id),
+    ),
+  );
   registerCommands(renderCommands(() => imageHostOf(active(SchematicController)())));
   registerCommands(waveCommands(active(WaveformController)));
   registerCommands(netlistCommands(active(NetlistController)));
