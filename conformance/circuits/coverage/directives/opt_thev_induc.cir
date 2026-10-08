@@ -1,5 +1,4 @@
 * coverage: .options thev_induc=1 gives inductors Rser=0 by default (options.md thev_induc)
-* tspice: tier=known-diff reason="with thev_induc=1 LTspice reports L:flux = 0 for every inductor in .op; we report L*I when Rser>0"
 I1 0 a 1
 L1 a 0 1m
 I2 0 b 1

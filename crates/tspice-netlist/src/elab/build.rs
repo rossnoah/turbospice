@@ -24,6 +24,11 @@ pub(crate) struct Inst<'s, 'f> {
     /// Lexical chain of definition scopes, innermost last.
     pub chain: Vec<&'s Scope>,
     pub frame: &'f Frame<'f>,
+    /// Parameter frame of each `chain` level (the last is `frame`). A
+    /// subcircuit's frame is a child of the frame where it is defined:
+    /// LTspice scopes `.param` lexically (oracle,
+    /// coverage/directives/subckt_param_scope).
+    pub frames: Vec<&'f Frame<'f>>,
     pub depth: usize,
 }
 
@@ -306,8 +311,9 @@ impl<'s> Builder<'s> {
                 .push((child_path.clone(), pin.clone(), outer, inner));
             ports.insert(pin, inner_name);
         }
-        // Child frame: instance values > params: defaults > local .param.
-        let mut frame = inst.frame.child();
+        // Child frame: instance values > params: defaults > local .param;
+        // its parent is the frame of the scope that defines the subcircuit.
+        let mut frame = inst.frames[lvl].child();
         for (k, v) in named {
             if let Ok(val) = inst.frame.eval_arg(v, v.span) {
                 frame.values.insert(k.to_string(), val);
@@ -326,11 +332,14 @@ impl<'s> Builder<'s> {
         }
         let mut chain: Vec<&'s Scope> = inst.chain[..=lvl].to_vec();
         chain.push(&sub.scope);
+        let mut frames: Vec<&Frame> = inst.frames[..=lvl].to_vec();
+        frames.push(&frame);
         let child = Inst {
             path: child_path,
             ports,
             chain,
             frame: &frame,
+            frames,
             depth: inst.depth + 1,
         };
         self.instantiate(&child);
@@ -514,7 +523,11 @@ impl<'s> Builder<'s> {
             {
                 flat = format!("{flat}#{letter}");
             }
-            let frame = if lvl == 0 { None } else { Some(inst.frame) };
+            let frame = if lvl == 0 {
+                None
+            } else {
+                Some(inst.frames[lvl])
+            };
             let (stmt, sp, _) = **first;
             if !self.models_done.contains(&flat) {
                 self.models_done.insert(flat.clone());

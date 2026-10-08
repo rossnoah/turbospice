@@ -483,6 +483,7 @@ fn build_run(
         ports: Default::default(),
         chain: vec![root],
         frame: &frame,
+        frames: vec![&frame],
         depth: 0,
     };
     b.instantiate(&inst);

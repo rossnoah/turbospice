@@ -370,8 +370,28 @@ fn run_step(c: &FlatCircuit, sub: &SimOptions, stepped: bool) -> Result<Dataset,
         } else {
             (name.clone(), VarKind::Param)
         };
+        // A stepped model parameter `dd(n)` is the vector `n`, typed with the
+        // model type (`d`, `npn`; oracle, coverage/directives/step_model).
+        let model_step = name
+            .strip_suffix(')')
+            .and_then(|s| s.split_once('('))
+            .and_then(|(m, p)| c.models.get(m).map(|md| (p.to_string(), md.kind.clone())));
+        let name = match &model_step {
+            Some((p, _)) => p.clone(),
+            None => name,
+        };
         ds.variables
             .insert(0, tspice_wave::dataset::Variable { name, kind });
+        if let Some((_, mtype)) = model_step {
+            let types: Vec<String> = std::iter::once(mtype.to_ascii_lowercase())
+                .chain(
+                    ds.variables[1..]
+                        .iter()
+                        .map(|v| v.kind.raw_type_name().to_string()),
+                )
+                .collect();
+            ds.meta_set("VarTypes", types.join("\t"));
+        }
         for r in ds.runs.iter_mut() {
             if let tspice_wave::dataset::Columns::Real(cols) = &mut r.columns {
                 cols.insert(0, vec![*v]);

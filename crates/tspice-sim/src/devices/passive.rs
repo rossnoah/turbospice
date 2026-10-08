@@ -576,6 +576,9 @@ pub struct InductorGroup {
     fluxes: Vec<f64>,
     /// Last load was a DC (OP) load.
     dc_mode: bool,
+    /// `.options thev_induc`: every inductor reports zero flux at the OP
+    /// (oracle, coverage/directives/opt_thev_induc, also with Rser given).
+    thev: bool,
 }
 
 impl InductorGroup {
@@ -680,6 +683,7 @@ impl InductorGroup {
             }
         }
         self.fluxes = vec![0.0; self.devs.len()];
+        self.thev = p.thev_induc;
         Ok(())
     }
 
@@ -911,7 +915,7 @@ impl DeviceGroup for InductorGroup {
         }
         for d in &self.devs {
             // LTspice reports zero flux at the OP for Thevenin (Rser=0) inductors
-            if self.dc_mode && d.rser == 0.0 {
+            if self.dc_mode && (d.rser == 0.0 || self.thev) {
                 out.push(0.0);
             } else {
                 out.push(st.s[0][d.flux]);

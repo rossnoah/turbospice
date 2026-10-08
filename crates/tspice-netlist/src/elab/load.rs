@@ -267,11 +267,11 @@ impl<'o> Loader<'o> {
                 let section = section.clone();
                 let span = *path_span;
                 self.nested(&p, span, true, |this, stmts| match &section {
-                    None => this.add(scope, stmts, Mode::Lib, false),
+                    None => this.add(scope, stmts, Mode::Lib, top),
                     Some(sec) => {
                         let found = find_section(stmts, sec);
                         match found {
-                            Some(body) => this.add(scope, body, Mode::Lib, false),
+                            Some(body) => this.add(scope, body, Mode::Lib, top),
                             None => this.diags.push(Diagnostic::error(
                                 DiagCode::FileNotFound,
                                 format!("Library section `{sec}` not found in {}", p.display()),
@@ -286,6 +286,9 @@ impl<'o> Loader<'o> {
             StmtKind::End => {}
             // reported where the subcircuit is defined
             StmtKind::Options(_) if !top && mode == Mode::Full => {}
+            // LTspice 26.1.1 applies a `.step` found in a library read at
+            // the top level (oracle, coverage/directives/lib_step)
+            StmtKind::Step(_) if mode == Mode::Lib && top => scope.directives.push(s.clone()),
             _ => {
                 if mode == Mode::Full && top {
                     scope.directives.push(s.clone());
@@ -296,8 +299,8 @@ impl<'o> Loader<'o> {
                         Some(s.span),
                     ));
                 }
-                // In libraries, everything but definitions is ignored
-                // (`.step` in `.lib` files: changelog XVII 02/05/19).
+                // In libraries, everything but definitions (and a top-level
+                // `.step`, above) is ignored.
             }
         }
     }
