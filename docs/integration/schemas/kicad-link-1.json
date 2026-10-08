@@ -1,0 +1,290 @@
+{
+  "$defs": {
+    "BundleSource": {
+      "properties": {
+        "created": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "design_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "project": {
+          "type": "string"
+        },
+        "schematic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "description": "`design`, `sheet`, `block` or `selection`.",
+          "type": "string"
+        },
+        "scope_label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool": {
+          "description": "`cathode` or `kicad`.",
+          "type": "string"
+        },
+        "tool_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tool",
+        "project",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "LinkPart": {
+      "properties": {
+        "original": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "param": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ref": {
+          "type": "string"
+        },
+        "standin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tunable": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uuid": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "type": "object"
+    },
+    "PortOut": {
+      "description": "One DUT port as generated.",
+      "properties": {
+        "drive": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kicad": {
+          "description": "KiCad net name.",
+          "type": "string"
+        },
+        "load": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "net": {
+          "description": "SPICE net name.",
+          "type": "string"
+        },
+        "origin": {
+          "description": "`bundle` (from the bundle's `ports`) or `inferred`.",
+          "type": "string"
+        },
+        "pin": {
+          "description": "Whether the net is a pin of the DUT subcircuit (ground is node 0, not a pin).",
+          "type": "boolean"
+        },
+        "role": {
+          "$ref": "#/$defs/PortRole"
+        },
+        "series_r": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vector": {
+          "description": "The vector to read in results, e.g. `V(+3v3)`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "why": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "net",
+        "kicad",
+        "role",
+        "pin",
+        "origin",
+        "why"
+      ],
+      "type": "object"
+    },
+    "PortRole": {
+      "enum": [
+        "ground",
+        "supply",
+        "input",
+        "output",
+        "bidir"
+      ],
+      "type": "string"
+    },
+    "Tunable": {
+      "properties": {
+        "element": {
+          "description": "The element in `dut.sub`.",
+          "type": "string"
+        },
+        "field": {
+          "description": "Where the value lives in KiCad (`Value`, `Sim.Params:<key>`).",
+          "type": "string"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "original": {
+          "description": "KiCad's Value text (SI notation).",
+          "type": "string"
+        },
+        "param": {
+          "description": "The `.subckt DUT` parameter (the reference).",
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "spice_value": {
+          "description": "The value as KiCad exported it (SPICE notation, e.g. `1Meg`).",
+          "type": "string"
+        },
+        "value": {
+          "description": "The numeric value.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "param",
+        "ref",
+        "element",
+        "original",
+        "spice_value",
+        "value",
+        "field"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://turbospice.dev/schemas/kicad-link-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "testbench.tspice-link.json, written beside the testbench on every import. Generated from tspice_session::kicad::LinkFile.",
+  "properties": {
+    "bundle": {
+      "type": "string"
+    },
+    "dut": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string"
+    },
+    "handoff_id": {
+      "type": "string"
+    },
+    "instance": {
+      "type": "string"
+    },
+    "nets": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "SPICE net name -> KiCad net name.",
+      "type": "object"
+    },
+    "parts": {
+      "additionalProperties": {
+        "$ref": "#/$defs/LinkPart"
+      },
+      "description": "DUT element name -> the KiCad part it came from.",
+      "type": "object"
+    },
+    "ports": {
+      "items": {
+        "$ref": "#/$defs/PortOut"
+      },
+      "type": "array"
+    },
+    "source": {
+      "$ref": "#/$defs/BundleSource"
+    },
+    "subckt": {
+      "type": "string"
+    },
+    "testbench": {
+      "type": "string"
+    },
+    "tunables": {
+      "description": "Tunable parameters, as in the import result.",
+      "items": {
+        "$ref": "#/$defs/Tunable"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "format",
+    "handoff_id",
+    "bundle",
+    "dut",
+    "testbench",
+    "source",
+    "subckt",
+    "instance",
+    "ports",
+    "parts",
+    "tunables",
+    "nets"
+  ],
+  "title": "tspice.kicad-link/1",
+  "type": "object"
+}

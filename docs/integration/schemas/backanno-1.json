@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://turbospice.dev/schemas/backanno-1.json",
+  "title": "tspice.backanno/1",
+  "description": "Back-annotation written by TurboSpice for Cathode (docs/integration/CATHODE.md section 5.2). Contract only: the writer (`tspice kicad backanno`, MCP `get_backannotation`) is a later slice.",
+  "type": "object",
+  "required": ["format", "handoff_id", "changes"],
+  "properties": {
+    "format": { "const": "tspice.backanno/1" },
+    "handoff_id": { "type": "string" },
+    "testbench": { "type": "string", "description": "Absolute path of the testbench the values come from." },
+    "created": { "type": "string", "format": "date-time" },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref", "field", "from", "to"],
+        "properties": {
+          "ref": { "type": "string" },
+          "uuid": { "type": "string" },
+          "field": { "type": "string", "description": "'Value' or 'Sim.Params:<key>' (from parts[].tunable)." },
+          "from": { "type": "string", "description": "Original KiCad text (SI)." },
+          "to": { "type": "string", "description": "New KiCad text (SI notation; never 'Meg')." },
+          "to_si": { "type": "number", "description": "Numeric value, for checking." },
+          "note": { "type": "string", "description": "e.g. 'chosen from .step R3 list 470 1k 2.2k by .meas vripple'." }
+        }
+      }
+    },
+    "skipped": {
+      "type": "array",
+      "items": { "type": "object", "properties": { "ref": { "type": "string" }, "reason": { "type": "string" } } }
+    }
+  }
+}
