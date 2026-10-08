@@ -122,7 +122,7 @@ export async function saveDoc(doc: DocController, as = false): Promise<boolean> 
     if (choice !== "copy") return false;
   }
   if (!path || as || copy) {
-    const defaultPath = copy ? `${mySymbolsDir()}/${doc.title()}` : (path ?? doc.title());
+    const defaultPath = copy ? `${mySymbolsDir()}/${doc.title()}` : (path ?? doc.suggestedName ?? doc.title());
     path = await bridge.saveDialog({ title: copy ? "Save a copy to my symbols" : as ? "Save As" : "Save", filters, defaultPath });
     if (!path) return false;
     const ext = filters[0].extensions[0];
