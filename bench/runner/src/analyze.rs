@@ -36,7 +36,13 @@ pub struct EngineScore {
     pub engine: String,
     pub status: Status,
     pub message: String,
+    /// Time used for the speed comparison (see `RunResult::wall_s`).
     pub wall_s: f64,
+    /// Whole-process wall time (LTspice: including Wine start-up).
+    #[serde(default)]
+    pub proc_s: Option<f64>,
+    #[serde(default)]
+    pub load1: Option<f64>,
     pub engine_s: Option<f64>,
     pub points: usize,
     pub iterations: Option<u64>,
@@ -408,6 +414,8 @@ pub fn score_case(case: &Case, runs: &Runs, engines: &[String]) -> CaseReport {
             status: d.status,
             message: d.message.clone(),
             wall_s: d.wall_s,
+            proc_s: d.proc_s,
+            load1: d.load1,
             engine_s: d.engine_s,
             points: d.points,
             iterations: d.iterations,

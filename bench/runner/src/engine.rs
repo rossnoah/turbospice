@@ -33,8 +33,17 @@ pub struct RunResult {
     pub engine: String,
     pub mode: String,
     pub status: Status,
-    /// Wall time of the engine process (LTspice: minus the measured Wine start-up).
+    /// The time the speed comparison uses. TurboSpice and ngspice: wall time of the whole
+    /// process. LTspice: its own "Total elapsed time" from the .log (excludes the Wine and
+    /// LTspice process start-up); the process wall time when the log has none.
     pub wall_s: f64,
+    /// Wall time of the whole engine process as launched (LTspice: including the Wine
+    /// start-up, the job copy in and out of the bottle and Rosetta translation).
+    #[serde(default)]
+    pub proc_s: Option<f64>,
+    /// 1-minute load average of the machine when the run started (timed runs only).
+    #[serde(default)]
+    pub load1: Option<f64>,
     /// The engine's own reported analysis time, when it prints one.
     pub engine_s: Option<f64>,
     pub points: usize,
@@ -48,8 +57,9 @@ pub struct EngineInfo {
     pub name: String,
     pub available: bool,
     pub version: String,
-    /// Fixed per-run overhead subtracted from wall time (LTspice under Wine).
-    pub overhead_s: f64,
+    /// Slow-down of this engine's code from running emulated (LTspice: x86-64 under
+    /// Rosetta 2), from the calibration (docs/bench/CALIBRATION.json); 1 when native.
+    pub emulation: Option<f64>,
     pub note: String,
 }
 
@@ -77,7 +87,7 @@ pub fn detect(ctx: &Ctx, name: &str) -> EngineInfo {
         name: name.into(),
         available: false,
         version: String::new(),
-        overhead_s: 0.0,
+        emulation: None,
         note: String::new(),
     };
     match name {
@@ -168,6 +178,19 @@ fn run_child(mut cmd: Command, timeout: f64) -> Result<(bool, String, String, f6
     ))
 }
 
+/// The machine's 1-minute load average (macOS `vm.loadavg`, else /proc/loadavg).
+pub fn load_average() -> Option<f64> {
+    let text = Command::new("sysctl")
+        .args(["-n", "vm.loadavg"])
+        .output()
+        .ok()
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+        .filter(|t| !t.trim().is_empty())
+        .or_else(|| std::fs::read_to_string("/proc/loadavg").ok())?;
+    text.split_whitespace()
+        .find_map(|t| t.parse::<f64>().ok())
+}
+
 fn rand_u64() -> u64 {
     use std::hash::{BuildHasher, Hasher};
     let mut h = std::collections::hash_map::RandomState::new().build_hasher();
@@ -253,6 +276,8 @@ pub fn run(
         mode: mode.name().into(),
         status: Status::Fail,
         wall_s: 0.0,
+        proc_s: None,
+        load1: (mode == Mode::Default).then(load_average).flatten(),
         engine_s: None,
         points: 0,
         iterations: None,
@@ -274,6 +299,7 @@ pub fn run(
             .env("TSPICE_STATS", "1");
             let (ok, stdout, stderr, wall, to) = run_child(cmd, timeout + 10.0)?;
             r.wall_s = wall;
+            r.proc_s = Some(wall);
             let js: serde_json::Value = serde_json::from_str(&stdout).unwrap_or_default();
             r.engine_s = js
                 .pointer("/timing/simulate_ms")
@@ -337,13 +363,12 @@ pub fn run(
             if to || wall > timeout {
                 kill_wine_job(&format!("{stem}.cir"));
             }
-            r.wall_s = (wall - info.overhead_s).max(0.0);
+            r.proc_s = Some(wall);
             let log = read_log(&dir.join(format!("{stem}.log")));
             r.engine_s = grab_f64(&log, "Total elapsed time:");
             r.iterations = grab_f64(&log, "Total iterations:").map(|v| v as u64);
-            if let Some(es) = r.engine_s {
-                r.wall_s = r.wall_s.max(es);
-            }
+            // LTspice's own clock: no Wine start-up, no copying in and out of the bottle.
+            r.wall_s = r.engine_s.unwrap_or(wall);
             let raw = dir.join(format!("{stem}.raw"));
             let fatal = timestep_like(&log) || log.to_ascii_lowercase().contains("error");
             // A run that LTspice finished always logs its elapsed time; without it the .raw is
@@ -389,6 +414,7 @@ pub fn run(
                 .current_dir(&dir);
             let (ok, stdout, stderr, wall, to) = run_child(cmd, timeout)?;
             r.wall_s = wall;
+            r.proc_s = Some(wall);
             let all = format!("{stdout}\n{stderr}");
             r.engine_s = grab_f64(&all, "Total analysis time (seconds) =");
             r.iterations = grab_f64(&all, "Total iterations =").map(|v| v as u64);
@@ -457,21 +483,4 @@ fn kill_wine_job(file: &str) {
             let _ = Command::new("kill").arg(pid).status();
         }
     }
-}
-
-/// LTspice's fixed cost per run under Wine: median wall time of a trivial circuit.
-pub fn measure_ltspice_overhead(ctx: &Ctx) -> Result<f64> {
-    let dir = ctx.work.join("ltspice_overhead");
-    std::fs::create_dir_all(&dir)?;
-    let cir = dir.join("trivial.cir");
-    std::fs::write(&cir, "* trivial\nV1 a 0 1\nR1 a 0 1k\n.op\n.end\n")?;
-    let mut times = Vec::new();
-    for _ in 0..5 {
-        let mut cmd = Command::new(ctx.ltspice_script());
-        cmd.arg(&cir);
-        let (_, _, _, wall, _) = run_child(cmd, 120.0)?;
-        times.push(wall);
-    }
-    times.sort_by(f64::total_cmp);
-    Ok(times[times.len() / 2])
 }
