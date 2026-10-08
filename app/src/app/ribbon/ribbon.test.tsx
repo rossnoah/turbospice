@@ -72,13 +72,10 @@ describe("ribbon spec", () => {
     expect(iconStyle("sch.delete").color).toBe("#d13438");
   });
 
-  it("has one Plot Style dropdown on the Waveform tab and keeps every action in the ribbon", () => {
+  it("has the three plot style buttons on the Waveform tab and keeps every action in the ribbon", () => {
     const wave = ribbonTabs("waveform").find((t) => t.id === "waveform")!;
-    const items = wave.groups.flatMap((g) => g.items);
-    const style = items.find((b) => b.menu);
-    expect(style?.label).toBe("Plot Style");
-    expect(style?.menu).toEqual(["wave.plotTheme.app", "wave.plotTheme.ltspice", "wave.plotTheme.publication"]);
-    expect(items.filter((b) => b.command.startsWith("wave.plotTheme")).length).toBe(1);
+    const ids = wave.groups.flatMap((g) => g.items.map((b) => b.command));
+    for (const id of ["wave.plotTheme.app", "wave.plotTheme.ltspice", "wave.plotTheme.publication"]) expect(ids).toContain(id);
     const all = allRibbonCommands();
     // De-slop removes text, never actions (REQUIREMENTS rule 10).
     for (const id of [
