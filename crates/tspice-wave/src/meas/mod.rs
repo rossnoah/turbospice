@@ -642,7 +642,9 @@ impl Evaluator<'_> {
     fn in_range(&self, x: f64) -> bool {
         let (a, b) = (self.axis[0], self.axis[self.axis.len() - 1]);
         let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
-        x >= lo && x <= hi
+        // LTspice accepts AT = tstop when the last sample lands an ulp or so short of it.
+        let tol = (hi - lo).abs() * 1e-12;
+        x >= lo - tol && x <= hi + tol
     }
 
     fn measure_inner(&self, s: &MeasStatement) -> Result<MeasResult, String> {

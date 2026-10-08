@@ -681,7 +681,12 @@ pub fn raw_flags(ds: &Dataset, opts: &RawWriteOptions) -> Vec<&'static str> {
     );
     if axis_kind {
         let axis = ds.runs.first().map(|r| r.axis()).unwrap_or_default();
-        let reverse = axis.len() > 1 && axis[axis.len() - 1] < axis[0];
+        // A read file keeps its direction (`.ac list` is "forward" whatever the order).
+        let reverse = if has("forward") || has("reverse") {
+            has("reverse")
+        } else {
+            axis.len() > 1 && axis[axis.len() - 1] < axis[0]
+        };
         direction = Some(if reverse { "reverse" } else { "forward" });
         spacing = match ds.analysis {
             AnalysisKind::Ac | AnalysisKind::Noise => Some(if has("linear") {
@@ -691,7 +696,8 @@ pub fn raw_flags(ds: &Dataset, opts: &RawWriteOptions) -> Vec<&'static str> {
             } else {
                 "linear"
             }),
-            AnalysisKind::DcSweep => Some("linear"),
+            // `.dc dec`/`.dc oct` sweeps are written as "log".
+            AnalysisKind::DcSweep => Some(if has("log") { "log" } else { "linear" }),
             _ => None,
         };
     }
@@ -796,6 +802,13 @@ pub fn write_raw(ds: &Dataset, opts: &RawWriteOptions) -> Vec<u8> {
     h += &format!("No. Points: {:>12}\n", npts);
     h += &format!("Offset: {}\n", cfmt::exp_width(offset, 25, 16));
     h += &format!("Command: {}\n", command);
+    // `.options baudrate=` and `delay=` (eye diagram) add header lines after
+    // Command (LTspice).
+    for key in ["Baudrate", "Eye Diagram delay"] {
+        if let Some(v) = ds.meta_get(key) {
+            h += &format!("{key}: {v}\n");
+        }
+    }
     for (k, v) in &ds.meta {
         if k.eq_ignore_ascii_case("Backannotation") {
             h += &format!("Backannotation: {}\n", v);

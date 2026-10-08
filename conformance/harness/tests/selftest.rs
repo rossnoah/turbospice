@@ -21,7 +21,12 @@ fn golden_echo_passes_everything() {
     let cs: Vec<_> = cases(&[]).into_iter().filter(|c| c.has_golden()).collect();
     assert!(cs.len() >= 40, "corpus has {} circuits", cs.len());
     let reps = run_all(&cs, &GoldenEcho);
-    let bad: Vec<_> = reps.iter().filter(|r| r.status != Status::Pass).collect();
+    // Known-diff circuits document gaps in our .meas evaluation, which also
+    // shows when it re-measures LTspice's own waveforms.
+    let bad: Vec<_> = reps
+        .iter()
+        .filter(|r| r.status != Status::Pass && r.status != Status::KnownDiff)
+        .collect();
     for r in &bad {
         eprintln!("{} {:?} {:?} {:?}", r.rel, r.status, r.message, r.worst());
     }

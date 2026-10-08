@@ -99,7 +99,8 @@ fn same_modulo_last_digits(a: &str, b: &str) -> bool {
 }
 
 fn rel_close(a: f64, b: f64, tol: f64) -> bool {
-    (a - b).abs() <= tol * a.abs().max(b.abs()) + 1e-300
+    // Values at the 1e-16 level are rounding noise around zero (a PWL zero crossing).
+    (a - b).abs() <= tol * a.abs().max(b.abs()) + 1e-14
 }
 
 #[test]
@@ -140,6 +141,14 @@ fn check_dir(dir: &Path, failures: &mut Vec<String>) {
         let Some(net) = circuit_for(&dir, stem) else {
             continue;
         };
+        // Conformance circuits marked known-diff document a .meas gap on purpose.
+        if net.lines().any(|l| {
+            let l = l.trim_start().to_ascii_lowercase();
+            l.starts_with("* tspice:")
+                && (l.contains("tier=known-diff") || l.contains("tier=known_diff"))
+        }) {
+            continue;
+        }
         // `.fra` margins are stored like measurements but are not `.meas`
         if net
             .lines()

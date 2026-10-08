@@ -1232,3 +1232,13 @@ Oracle: LTspice 26.1.1 `-netlist` on two schematics. (1) `Digital\and` with only
 | diffschmtinv (no Q pin 7) | pin 7 gets the com net |
 
 So every A-device node slot without a connected pin, whether the pin is unconnected or the symbol has no pin with that SpiceOrder, is written as the net of pin 8 (com). When com itself is unconnected, they are written as `0`. turbo-spice's netlister writes `0` for these in all cases (crates/tspice-schematic/src/netlist.rs). This doesn't matter when com is grounded, which is the usual case, but it changes the circuit when com is a separate net.
+## `.meas ... AT=tstop` and raw header lines from `.options` (merge of the coverage sweeps, 2026-10-08)
+
+From the LTspice 26.1.1 goldens added by the coverage sweeps (`conformance/golden/coverage/`).
+
+| Circuit | Observed |
+|---|---|
+| `coverage/elements/b_ic_tran`: `.tran 0 10u 0 10n`, `.meas TRAN c_end FIND V(c) AT 10u` | The last time point in the `.raw` is 9.999999999999999e-6, one ulp short of 10u, and LTspice still reports `c_end: V(c)=3.999999974 at 1e-05`. turbo-spice now accepts an AT within 1e-12 of the sweep span past either end (`crates/tspice-wave/src/meas/mod.rs`). `coverage/elements/l_ic_rser` (`AT 200u` with `.tran 0 200u`) is the same case. |
+| `coverage/directives/opt_misc_accepted`: `.options baudrate=1meg delay=0 ...` | The `.raw` header has `Baudrate: 1e+06` and `Eye Diagram delay: 0` right after `Command:`. The raw writer now writes both when the dataset carries them. |
+| `coverage/directives/ac_list`: `.ac list 1k 10 2.5kHz 100` | `Flags: complex double forward linear`: a list sweep is "forward" even when its frequencies go down. |
+| `coverage/directives/dc_dec`, `dc_oct`: `.dc dec`/`.dc oct` | `Flags: real double forward log`. |
