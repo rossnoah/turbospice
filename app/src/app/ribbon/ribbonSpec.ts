@@ -32,7 +32,6 @@ import {
   Layers,
   ListPlus,
   Maximize,
-  Moon,
   Move,
   MoveVertical,
   PanelBottom,
@@ -97,11 +96,8 @@ import {
   Bot,
   ClipboardPaste,
   AppWindow,
-  PanelTop,
-  Palette,
   Printer,
   FileDown,
-  Contrast,
   type LucideIcon,
 } from "lucide-react";
 import type { Context } from "../../commands/registry";
@@ -125,6 +121,11 @@ export interface RibbonButton {
   label?: string;
   size?: RibbonSize;
   icon?: LucideIcon | IconComponent;
+  /**
+   * A dropdown button: clicking opens these commands as a menu (checked one
+   * marked); the button shows the checked command's picture.
+   */
+  menu?: string[];
 }
 
 export interface RibbonGroup {
@@ -191,8 +192,8 @@ function homeTab(ctx: Context | null): RibbonTab {
       groups.push(
         undoGroup(ctx),
         group("traces", "Traces", L("wave.addTrace", "Add Trace", ListPlus), S("wave.deleteMode", "Delete Traces", Eraser), S("wave.selectSteps", "Select Steps", Layers)),
-        group("zoom", "Zoom", L("wave.zoomFit", "Fit", Maximize), S("wave.zoomArea", "Zoom Area", ZoomIn), S("wave.zoomBack", "Zoom Back", ZoomOut), S("wave.autorangeY", "Autoscale Y", MoveVertical)),
-        group("cursors", "Cursors", L("wave.placeCursor", "Cursor", Crosshair), S("wave.clearCursors", "Clear Cursors", Eraser)),
+        group("zoom", "Zoom", L("wave.zoomFit", "Fit", Maximize), S("wave.zoomArea", "Zoom Area", ZoomIn), S("wave.zoomBack", "Zoom Back", ZoomOut)),
+        group("cursors", "Cursors", L("wave.placeCursor", "Cursor", Crosshair), S("wave.clearCursors", "Clear Cursors", Eraser), S("wave.labelCursor", "Label Cursor", Tag)),
         group("run", "Simulate", L("sim.run", "Run", Play), S("sim.stop", "Stop", Square), S("view.log", "Log", ScrollText)),
       );
       break;
@@ -218,8 +219,8 @@ function homeTab(ctx: Context | null): RibbonTab {
     case "schematic":
       groups.push(
         undoGroup(ctx),
-        group("clipboard", "Clipboard", L("sch.duplicate", "Duplicate", Copy), S("sch.delete", "Delete", Trash2)),
-        group("edit", "Edit", S("sch.move", "Move", Move), S("sch.drag", "Drag", StretchHorizontal), S("sch.rotate", "Rotate", RotateCw), S("sch.mirror", "Mirror", ArrowLeftRight), S("sch.paste", "Paste", ClipboardPaste), S("edit.find", "Find", Search)),
+        group("clipboard", "Clipboard", L("sch.paste", "Paste", ClipboardPaste), S("sch.duplicate", "Duplicate", Copy), S("sch.delete", "Delete", Trash2)),
+        group("edit", "Edit", S("sch.move", "Move", Move), S("sch.drag", "Drag", StretchHorizontal), S("sch.rotate", "Rotate", RotateCw), S("sch.mirror", "Mirror", ArrowLeftRight), S("edit.find", "Find", Search)),
         group("draw", "Draw", L("sch.wire", "Wire", Spline), L("sch.component", "Component", Cpu), S("sch.ground", "Ground", GroundIcon), S("sch.netname", "Net Label", Tag), S("sch.directive", "Directive", DirectiveIcon)),
         simulateQuick,
         group("zoom", "Zoom", L("sch.zoomFit", "Fit", Maximize), S("sch.zoomArea", "Zoom Area", ZoomIn), S("sch.zoomBack", "Zoom Back", ZoomOut)),
@@ -280,15 +281,13 @@ const simulateTab: RibbonTab = {
       L("sch.configureAnalysis", "Configure Analysis", Settings2),
       S("sch.step", ".step Sweep", Repeat),
       S("sim.makeActive", "Make Active", ListChecks),
-      S("sch.directive", "Directive", DirectiveIcon),
     ),
     group("output", "Output", L("view.netlist", "Netlist", FileCode2), S("sim.expandedListing", "Expanded Listing", ListTree), S("view.log", "SPICE Log", ScrollText), S("view.panelMeas", "Measurements", Ruler), S("view.panelOp", "Operating Point", Gauge), S("sim.plotMeas", "Plot .meas", ChartLine)),
-    group("engine", "Engine", L("sim.compare", "Compare with LTspice", GitCompareArrows), S("sim.settings", "Simulator Settings", Settings), S("view.panelCompare", "Comparison", Columns2)),
+    group("engine", "Compare", L("sim.compare", "Compare with LTspice", GitCompareArrows), S("view.panelCompare", "Comparison", Columns2)),
   ],
 };
 
 function viewTab(ctx: Context | null): RibbonTab {
-  const p = ctx === "symbol" ? "sym" : ctx === "waveform" ? "wave" : "sch";
   const show: RibbonButton[] =
     ctx === "waveform"
       ? [S("wave.grid", "Grid", Grid3x3), S("wave.markPoints", "Data Points", Hash)]
@@ -306,7 +305,6 @@ function viewTab(ctx: Context | null): RibbonTab {
     id: "view",
     label: "View",
     groups: [
-      group("zoom", "Zoom", L(`${p}.zoomFit`, "Zoom to Fit", Maximize), S(`${p}.zoomArea`, "Zoom Area", ZoomIn), S(`${p}.zoomBack`, "Zoom Back", ZoomOut)),
       group("show", "Show", ...show),
       ...(ctx === "schematic"
         ? [group("image", "Image", L("sch.copyImage", "Copy Image", ClipboardCopy), S("sch.exportPng", "Export PNG", ImageIcon), S("sch.exportSvg", "Export SVG", FileImage))]
@@ -327,20 +325,20 @@ function viewTab(ctx: Context | null): RibbonTab {
         S("window.tileV", "Tile Vertically", Columns2),
         S("window.cascade", "Merge Tabs", Layers),
         S("window.float", "Float Window", AppWindow),
-        S("view.windowTabs", "Document Tabs", PanelTop),
-        S("view.statusbar", "Status Bar", PanelBottom),
       ),
-      group("theme", "Appearance", L("view.toggleTheme", "Dark / Light", Moon), S("view.ribbon", "Collapse Ribbon", PanelTopClose)),
     ],
   };
 }
 
+/** Plot styles, as one dropdown (the button shows the current style). */
+export const PLOT_STYLE_COMMANDS = ["wave.plotTheme.app", "wave.plotTheme.ltspice", "wave.plotTheme.publication"];
+
+// Traces, cursors and zoom are on Home; this tab has the plot's layout, look and output.
 const waveformTab: RibbonTab = {
   id: "waveform",
   label: "Waveform",
   contextual: "waveform",
   groups: [
-    group("traces", "Traces", L("wave.addTrace", "Add Trace", ListPlus), S("wave.deleteMode", "Delete Traces", Eraser), S("wave.selectSteps", "Select Steps", Layers)),
     group(
       "panes",
       "Panes",
@@ -349,19 +347,10 @@ const waveformTab: RibbonTab = {
       S("wave.deletePane", "Delete Pane", PanelTopClose),
       S("wave.syncX", "Sync X Axes", Link2),
     ),
-    group("cursors", "Cursors", L("wave.placeCursor", "Place Cursor", Crosshair), S("wave.clearCursors", "Clear", Eraser), S("wave.labelCursor", "Label", Tag)),
+    group("axes", "Axes", L("wave.autorangeY", "Autoscale", MoveVertical), S("wave.manualLimits", "Manual Limits", SlidersHorizontal), S("wave.logAxes", "Log Axes", ChartSpline)),
     group("analysis", "Analysis", L("wave.fft", "FFT", AudioWaveform)),
-    group("axes", "Axes", L("wave.autorangeY", "Autoscale", MoveVertical), S("wave.manualLimits", "Manual Limits", SlidersHorizontal), S("wave.logAxes", "Log Axes", ChartSpline), S("wave.grid", "Grid", Grid3x3)),
-    group(
-      "plotStyle",
-      "Plot Style",
-      S("wave.plotTheme.app", "TurboSpice"),
-      S("wave.plotTheme.ltspice", "LTspice Style"),
-      S("wave.plotTheme.publication", "Publication"),
-      S("wave.autoPlotLabelled", "Auto-plot Labels"),
-    ),
-    group("image", "Image", L("wave.exportImage", "Export Image"), S("wave.copyImage", "Copy Image"), S("wave.exportPdf", "Export PDF")),
-    group("export", "Export", L("wave.exportCsv", "Export Data", FileSpreadsheet), S("wave.savePlt", "Save .plt", Save), S("wave.openPlt", "Open .plt", FolderOpen)),
+    group("style", "Style", { command: PLOT_STYLE_COMMANDS[0], label: "Plot Style", size: "large", menu: PLOT_STYLE_COMMANDS }),
+    group("export", "Export", L("wave.exportImage", "Export Image"), L("wave.exportCsv", "Export Data", FileSpreadsheet), S("wave.copyImage", "Copy Image"), S("wave.savePlt", "Save .plt", Save), S("wave.openPlt", "Open .plt", FolderOpen)),
   ],
 };
 
@@ -369,8 +358,8 @@ const toolsTab: RibbonTab = {
   id: "tools",
   label: "Tools",
   groups: [
-    group("settings", "Options", L("app.settings", "Settings", Settings), L("app.keymap", "Keyboard Shortcuts", Keyboard), S("app.colorPreferences", "Colors", Palette)),
-    group("print", "Print", L("file.print", "Print", Printer), S("file.printPreview", "Print Preview", Eye), S("file.exportPdf", "Export PDF", FileDown), S("file.printMonochrome", "Black & White", Contrast)),
+    group("settings", "Options", L("app.settings", "Settings", Settings), L("app.keymap", "Keyboard Shortcuts", Keyboard)),
+    group("print", "Print", L("file.print", "Print", Printer), S("file.printPreview", "Print Preview", Eye), S("file.exportPdf", "Export PDF", FileDown)),
     group("help", "Help", L("help.contents", "Help", HelpCircle), S("help.cheatSheet", "Cheat Sheet", Keyboard), S("file.openExamples", "Examples", BookOpen), L("app.connectAi", "AI Assistant", Bot)),
     group("symbol", "Symbols", L("file.newSymbol", "Symbol Editor", Shapes), S("sch.openSheetSymbol", "This Sheet's Symbol", Shapes)),
     group(
@@ -380,7 +369,6 @@ const toolsTab: RibbonTab = {
       S("sch.syncBlockSymbol", "Update Symbol", RefreshCcw),
       S("sch.exportSubckt", "Export Subcircuit", FileOutput),
     ),
-    group("commands", "Commands", L("app.commandPalette", "All Commands", Search), S("view.classicToolbar", "Classic Toolbar", Rows2)),
   ],
 };
 
@@ -396,7 +384,7 @@ export function ribbonTabs(ctx: Context | null): RibbonTab[] {
 export function allRibbonCommands(): string[] {
   const ids = new Set<string>();
   for (const ctx of [null, "schematic", "symbol", "waveform", "netlist"] as const) {
-    for (const t of ribbonTabs(ctx)) for (const g of t.groups) for (const b of g.items) ids.add(b.command);
+    for (const t of ribbonTabs(ctx)) for (const g of t.groups) for (const b of g.items) for (const id of [b.command, ...(b.menu ?? [])]) ids.add(id);
     for (const b of quickAccess(ctx)) ids.add(b.command);
   }
   return [...ids];

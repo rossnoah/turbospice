@@ -33,6 +33,8 @@ export interface PlotImageOptions {
 
 const LEGEND_H = 22;
 const STEPKEY_H = 18;
+/** Top margin of a pane whose legend is boxed inside the plot. */
+const BOXED_TOP = 8;
 
 interface Layout {
   w: number;
@@ -120,13 +122,13 @@ function drawSample(ctx: CanvasRenderingContext2D, n: LegendEntry, x: number): v
   ctx.lineCap = "butt";
 }
 
-/** The legend strip: swatch + name (TurboSpice, Publication) or names spread in trace colour (LTspice). */
+/** The legend strip: names spread in trace colour (TurboSpice, LTspice). */
 function drawLegend(ctx: CanvasRenderingContext2D, names: LegendEntry[], w: number, C: PlotColors): void {
   const S = C.style;
   ctx.font = plotFont(S, S.legendSize, S.legendWeight);
   ctx.textBaseline = "middle";
   const y = LEGEND_H / 2 + 0.5;
-  if (S.legend === "spread") {
+  {
     const left = 76;
     const span = (w - left - 16) / Math.max(1, names.length);
     names.forEach((n, i) => {
@@ -144,16 +146,49 @@ function drawLegend(ctx: CanvasRenderingContext2D, names: LegendEntry[], w: numb
         ctx.fillText(n.name, cx, y);
       }
     });
-    return;
   }
+}
+
+/** Figure legend (publication): a white box with a black border in the plot's top-right corner, a line sample per trace. */
+function drawBoxedLegend(ctx: CanvasRenderingContext2D, names: LegendEntry[], right: number, top: number, C: PlotColors): void {
+  if (!names.length) return;
+  const S = C.style;
+  ctx.font = plotFont(S, S.legendSize, S.legendWeight);
+  const rowH = S.legendSize + 6;
+  const textW = Math.max(...names.map((n) => ctx.measureText(n.name).width));
+  const w = Math.ceil(10 + 26 + 6 + textW + 10);
+  const h = names.length * rowH + 8;
+  const x = Math.round(right - w - 8) + 0.5;
+  const y = Math.round(top + 8) + 0.5;
+  ctx.fillStyle = C.bg;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = C.axis;
+  ctx.lineWidth = 0.75;
+  ctx.setLineDash([]);
+  ctx.strokeRect(x, y, w, h);
   ctx.textAlign = "left";
-  let x = 76;
-  for (const n of names) {
-    drawSample(ctx, n, x);
-    ctx.fillStyle = S.theme === "publication" ? C.fg : n.color;
-    ctx.fillText(n.name, x + 23, y);
-    x += 23 + ctx.measureText(n.name).width + 18;
-  }
+  ctx.textBaseline = "middle";
+  names.forEach((n, i) => {
+    const cy = y + 4 + rowH * i + rowH / 2;
+    ctx.strokeStyle = n.line;
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = "butt";
+    ctx.setLineDash(n.dash ?? []);
+    ctx.beginPath();
+    ctx.moveTo(x + 10, n.phaseDash ? cy - 2 : cy);
+    ctx.lineTo(x + 36, n.phaseDash ? cy - 2 : cy);
+    ctx.stroke();
+    if (n.phaseDash) {
+      ctx.setLineDash(n.phaseDash);
+      ctx.beginPath();
+      ctx.moveTo(x + 10, cy + 2.5);
+      ctx.lineTo(x + 36, cy + 2.5);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.fillStyle = C.fg;
+    ctx.fillText(n.name, x + 42, cy + 0.5);
+  });
 }
 
 /** The `.step` colour key row: a short line in each step's hue and its label. */
@@ -198,24 +233,22 @@ function drawAll(ctx: CanvasRenderingContext2D, doc: WaveformController, L: Layo
     const lineTraces = [...new Set(m.lines.map((l) => l.trace.id))];
     const multi = stepped && lineTraces.length > 1;
     const phased = new Set(m.lines.filter((l) => l.dashed).map((l) => l.trace.id));
-    // Legend strip.
+    const boxed = C.style.legend === "boxed";
+    const entries = pane.traces.map((t) => {
+      const k = Math.max(0, lineTraces.indexOf(t.id));
+      const styled = multi || (boxed && !!C.style.traceDashes);
+      return {
+        name: t.name,
+        color: traceLabelColor(C, t, stepped),
+        dash: styled ? lineDash(k, false, multi, C.style) : null,
+        phaseDash: styled && phased.has(t.id) ? lineDash(k, true, multi, C.style) : null,
+        line: stepped && !t.rgb ? C.fg : C.trace(t.color, t.rgb),
+      };
+    });
+    // Legend strip (a figure's boxed legend goes inside the plot instead).
     ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * top);
-    drawLegend(
-      ctx,
-      pane.traces.map((t) => {
-        const k = Math.max(0, lineTraces.indexOf(t.id));
-        return {
-          name: t.name,
-          color: traceLabelColor(C, t, stepped),
-          dash: multi ? lineDash(k, false, true) : null,
-          phaseDash: multi && phased.has(t.id) ? lineDash(k, true, true) : null,
-          line: stepped && !t.rgb ? C.fg : C.trace(t.color, t.rgb),
-        };
-      }),
-      L.w,
-      C,
-    );
-    let head = LEGEND_H;
+    if (!boxed) drawLegend(ctx, entries, L.w, C);
+    let head = boxed ? BOXED_TOP : LEGEND_H;
     if (stepped && pane.traces.length) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * (top + LEGEND_H));
       drawStepKey(ctx, m.runs.map((r) => ({ run: r, label: runLabel(doc.ds.runs[r]?.params ?? [], r) })), L.w, C);
@@ -232,12 +265,18 @@ function drawAll(ctx: CanvasRenderingContext2D, doc: WaveformController, L: Layo
       markPoints: s.markPoints,
       xLabels,
       cursors: o.cursors === false ? [] : cursorDraws(doc, pane.id),
+      // Off-scale badges are screen aids, not part of a figure.
+      badges: !boxed,
       box: null,
       activeTrace: null,
       stepLegend: s.annotateSteps && doc.isStepped() ? { labels: doc.ds.runs.map((r, k) => runLabel(r.params, k)) } : null,
       annotations: pane.annotations,
       colors: C,
     });
+    if (boxed) {
+      shifted.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawBoxedLegend(shifted, entries, g.r, g.t, C);
+    }
   });
 }
 

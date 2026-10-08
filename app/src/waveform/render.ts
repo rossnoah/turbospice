@@ -6,7 +6,7 @@
  * exportImage.ts), with an SVG-recording context for vector output.
  */
 import { cleanMultiple } from "../util/units";
-import { Scale, asciiMinus, formatEngLabel, formatLinearTicks, linearMinors, linearTicks, logTicks, type Ticks } from "./axes";
+import { Scale, asciiMinus, formatEngLabel, formatLinearTicks, formatScaledTicks, isPlainUnit, linearMinors, linearTicks, logTicks, siPrefixFor, type Ticks } from "./axes";
 import { interpAt, runLabel, type SeriesCache } from "./data";
 import { decimate } from "./decimate";
 import type { PaneModel, PlotLine } from "./plotmodel";
@@ -179,10 +179,17 @@ const LT_PHASE_DASH = [2, 2];
  * phase curve. `multi`: a stepped pane with more than one trace, where
  * traces are told apart by line style alone.
  */
-export function lineDash(i: number, phase: boolean, multi: boolean, theme?: string): number[] {
+export function lineDash(i: number, phase: boolean, multi: boolean, style?: string | PlotStyle): number[] {
   if (multi) return (phase ? PHASE_DASHES : TRACE_DASHES)[i % TRACE_DASHES.length];
+  const st = typeof style === "object" ? style : null;
+  const theme = st ? st.theme : style;
+  if (st?.traceDashes) {
+    // Figure styles: every trace has its own line style (greyscale-safe); phases dotted.
+    const k = Math.max(0, i);
+    return phase ? PHASE_DASHES[k % PHASE_DASHES.length] : st.traceDashes[k % st.traceDashes.length];
+  }
   if (!phase) return [];
-  return theme === "ltspice" ? LT_PHASE_DASH : DASH;
+  return theme === "ltspice" || theme === "app" ? LT_PHASE_DASH : DASH;
 }
 
 /** Dash pattern of the `i`-th trace of a stepped pane (solid when not stepped). */
@@ -215,7 +222,23 @@ export function yTicks(min: number, max: number, g: Geom, log = false, tick: num
   return linearTicks(min, max, n);
 }
 
+/**
+ * SI prefix of an axis whose unit goes in the title (publication): the
+ * tick labels are divided by `scale` and the title reads "Time (ms)".
+ */
+export function axisPrefix(t: Ticks, unit: string, log: boolean): { scale: number; prefix: string } {
+  if (log || isPlainUnit(unit)) return { scale: 1, prefix: "" };
+  const maxAbs = t.major.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  return siPrefixFor(Math.max(maxAbs, t.step));
+}
+
 export function tickLabels(t: Ticks, unit: string, log: boolean, style?: PlotStyle): string[] {
+  if (style?.unitInTitle) {
+    // Log axes keep SI prefixes on the numbers (10, 100, 1k, 10k); the title has the bare unit.
+    if (log || t.step === 0) return t.major.map((v) => (isPlainUnit(unit) ? formatEngLabel(v, unit, 3).slice(0, unit ? -unit.length : undefined) : formatEngLabel(v, "x", 3).slice(0, -1)));
+    const { scale } = axisPrefix(t, unit, log);
+    return formatScaledTicks(t.major, t.step, scale);
+  }
   const lt = !!style?.ltspiceTicks;
   if (log || t.step === 0) return t.major.map((v) => (lt ? asciiMinus(formatEngLabel(v, unit, 3)) : formatEngLabel(v, unit, 3)));
   return formatLinearTicks(t.major, t.step, unit, { ltspice: lt });
@@ -392,10 +415,11 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
       ctx.fillText(fitText(ctx, text, g.b - g.t - 4), 0, 0);
       ctx.restore();
     };
-    if (ax0) vtitle(axisTitle(ax0.label, ax0.unit), centred ? 9 : 8);
-    if (ax1) vtitle(axisTitle(ax1.label, ax1.unit), g.w - (centred ? 9 : 8));
+    const unitOf = (t: Ticks | null, unit: string, log: boolean) => (S.unitInTitle && t ? axisPrefix(t, unit, log).prefix + unit : unit);
+    if (ax0) vtitle(axisTitle(ax0.label, unitOf(yt0, ax0.unit, ax0.log)), centred ? 9 : 8);
+    if (ax1) vtitle(axisTitle(ax1.label, unitOf(yt1, ax1.unit, ax1.log)), g.w - (centred ? 9 : 8));
     if (o.xLabels && m.xLabel) {
-      const full = axisTitle(m.xLabel, m.xUnit);
+      const full = axisTitle(m.xLabel, unitOf(xt, m.xUnit, m.xLog));
       if (centred) {
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
@@ -430,7 +454,7 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
     const focus = hover ?? (o.cursorRun && o.cursorRun.traceId === line.trace.id && m.runs.length > 1 ? o.cursorRun : null);
     // The focused run last (on top).
     const order = focus ? [...m.runs.filter((r) => r !== focus.run), focus.run].filter((r) => m.runs.includes(r)) : m.runs;
-    const dash = lineDash(traceIds.indexOf(line.trace.id), !!line.dashed, stepped && traceIds.length > 1, S.theme);
+    const dash = lineDash(traceIds.indexOf(line.trace.id), !!line.dashed, stepped && traceIds.length > 1, S);
     for (const run of order) {
       let color = stepColor(C, line, run, m.stepCount);
       let width = (line.trace.id === o.activeTrace && !stepped ? traceW * 1.28 : traceW) * dpr;
@@ -602,7 +626,7 @@ function drawCursor(ctx: CanvasRenderingContext2D, g: Geom, sc: Scales, c: Curso
   const color = C.cursor[c.index];
   const bg = C.bg;
   const S = C.style;
-  const lt = S.theme === "ltspice";
+  const lt = S.cursorMarker === "number";
   const xpx = (p: { x?: number }) => (p.x !== undefined ? sc.x.toPx(p.x) : c.x !== null ? sc.x.toPx(c.x) : NaN);
   ctx.lineWidth = width;
   let tagX = c.x !== null ? sc.x.toPx(c.x) : NaN;

@@ -62,6 +62,26 @@ describe("ribbon spec", () => {
     expect(iconStyle("sch.delete").color).toBe("#d13438");
   });
 
+  it("has one Plot Style dropdown on the Waveform tab and keeps settings out of the ribbon", () => {
+    const wave = ribbonTabs("waveform").find((t) => t.id === "waveform")!;
+    const items = wave.groups.flatMap((g) => g.items);
+    const style = items.find((b) => b.menu);
+    expect(style?.label).toBe("Plot Style");
+    expect(style?.menu).toEqual(["wave.plotTheme.app", "wave.plotTheme.ltspice", "wave.plotTheme.publication"]);
+    expect(items.filter((b) => b.command.startsWith("wave.plotTheme")).length).toBe(1);
+    const all = allRibbonCommands();
+    for (const id of ["wave.autoPlotLabelled", "app.colorPreferences", "sim.settings", "file.printMonochrome", "view.classicToolbar", "view.windowTabs"]) expect(all, id).not.toContain(id);
+  });
+
+  it("shows each command once per editor's tab set", () => {
+    for (const ctx of [null, "schematic", "symbol", "waveform", "netlist"] as const) {
+      for (const t of ribbonTabs(ctx)) {
+        const ids = t.groups.flatMap((g) => g.items.map((b) => b.command));
+        expect(ids.length, `${ctx}/${t.id}`).toBe(new Set(ids).size);
+      }
+    }
+  });
+
   it("binds Ctrl+F1 to collapse the ribbon", async () => {
     const { keysFor } = await import("../../commands/keymap");
     expect(keysFor("view.ribbon")).toContain("Ctrl+F1");
@@ -80,22 +100,23 @@ describe("active tool and hint bar", () => {
   });
   it("explains each mode with its keys", () => {
     const key = (c: string) => ({ "sch.rotate": "Ctrl+R", "sch.mirror": "Ctrl+E" })[c] ?? "";
-    expect(modeHint(info({ kind: "wire" }), key).hint).toMatch(/Click to start a wire/);
+    expect(modeHint(info({ kind: "wire" }), key).hint).toBe("Click to start · Esc to exit");
     const place = modeHint(info({ kind: "place", label: "Place res", floating: true }), key);
     expect(place.mode).toBe("Place res");
     expect(place.hint).toContain("Ctrl+R rotate");
     expect(place.hint).toContain("Esc");
     expect(modeHint(info({}), key).active).toBe(false);
   });
-  it("doesn't promise repeats for a comment or directive, and says when placing also runs", () => {
+  it("keeps every hint to a few words, and says when placing also runs", () => {
     const key = () => "";
     const text = modeHint(info({ kind: "place", label: "Place directive", place: "text", placeName: "directive", floating: true }), key);
-    expect(text.hint).not.toMatch(/repeats/);
-    expect(text.hint).toMatch(/Esc or right-click to cancel/);
+    expect(text.hint).toMatch(/Esc to cancel/);
     const run = modeHint(info({ kind: "place", label: "Place directive", place: "text", placeName: "directive", floating: true, placeThen: "start the simulation" }), key);
     expect(run.hint).toMatch(/Click to place it and start the simulation/);
-    expect(run.hint).toMatch(/cancel \(no simulation\)/);
-    expect(modeHint(info({ kind: "place", label: "Place res", place: "symbol", floating: true }), key).hint).toMatch(/repeats/);
+    expect(modeHint(info({ kind: "place", label: "Place res", place: "symbol", floating: true }), key).hint).toMatch(/Esc to stop/);
+    const kinds: Partial<ModeInfo>[] = [{}, { kind: "wire" }, { kind: "wire", started: true }, { kind: "move" }, { kind: "move", floating: true }, { kind: "delete" }, { kind: "zoomArea" }, { kind: "draw", shape: "ARC" }];
+    for (const p of kinds) expect(modeHint(info(p), key).hint.split(/\s+/).length, JSON.stringify(p)).toBeLessThanOrEqual(10);
+    expect(modeHint(info({}), key, true).hint).toBe("Click a wire or part · Esc to exit");
   });
 });
 

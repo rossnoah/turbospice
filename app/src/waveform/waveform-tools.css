@@ -204,8 +204,10 @@
 }
 /* The rail beside the plot that holds the docked readout and integrate card (R1-05). */
 .wv-rail {
-  flex: 0 0 272px;
-  min-width: 0;
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: 272px;
+  max-width: 460px;
   display: flex;
   flex-direction: column;
   overflow: auto;
@@ -253,8 +255,9 @@
 .wv-readout-head {
   background: linear-gradient(var(--head-top), var(--head-bottom));
 }
-.wv-readout-run small {
-  opacity: 0.75;
+.wv-rg-trace .wv-readout-run {
+  display: flex;
+  margin-left: 0;
 }
 
 /* ---- integrate card */
@@ -321,12 +324,6 @@
 .wv-integrate-table tr + tr td {
   border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
 }
-.wv-integrate-foot {
-  padding: 5px 10px 7px;
-  font-size: 10.5px;
-  color: var(--fg-2);
-}
-
 /* ---- live chip */
 .wv-live-chip {
   all: unset;
@@ -670,15 +667,6 @@
   flex: 1;
   accent-color: var(--accent);
 }
-.wv-palette-preview {
-  display: flex;
-  gap: 3px;
-}
-.wv-palette-preview span {
-  width: 16px;
-  height: 10px;
-  border-radius: 2px;
-}
 .wv-defs {
   width: 100%;
   box-sizing: border-box;
@@ -720,6 +708,7 @@
 }
 .wv-readout.lt.docked {
   min-width: 0;
+  width: 290px;
   border-width: 0 0 1px 0;
   box-shadow: none;
 }
@@ -778,4 +767,17 @@
 }
 .wv-readout.lt .wv-readout-run {
   color: #333;
+}
+.wv-settings .wv-range {
+  min-width: 200px;
+}
+.wv-settings .wv-defs {
+  display: block;
+  min-height: 76px;
+  border: 0;
+  border-radius: 7px;
+  resize: vertical;
+}
+.wv-off {
+  opacity: 0.5;
 }

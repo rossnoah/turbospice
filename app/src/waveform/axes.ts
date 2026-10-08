@@ -186,6 +186,19 @@ export function formatLinearTicks(ticks: number[], step: number, unit: string, f
   });
 }
 
+export { siPrefixFor };
+
+/** True for units shown without SI prefixes (dB, degrees, none). */
+export function isPlainUnit(unit: string): boolean {
+  return PLAIN_UNITS.has(unit);
+}
+
+/** Plain-number labels for linear ticks divided by `scale` (the unit and prefix go in the axis title). */
+export function formatScaledTicks(ticks: number[], step: number, scale: number): string[] {
+  const dec = Math.max(0, Math.min(9, -Math.floor(Math.log10(step / scale) + 1e-9)));
+  return ticks.map((t) => (Math.abs(t) < step * 1e-6 ? "0" : fmtSigned(trimZeros((t / scale).toFixed(dec)))));
+}
+
 /** A hyphen-minus instead of "−" (LTspice look). */
 export function asciiMinus(s: string): string {
   return s.replace(/−/g, "-");

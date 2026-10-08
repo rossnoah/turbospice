@@ -6,10 +6,10 @@ import { setPngDpi } from "./exportImage";
 import { cardSpots, traceCoverage } from "./floating";
 import { buildPaneModel } from "./plotmodel";
 import { LTSPICE_TRACES, PUBLICATION_TRACES, plotColors, stepPalette } from "./prefs";
-import { drawPane, lineDash, paneGeom, stepColor, tickLabels, traceDash, traceLabelColor } from "./render";
+import { axisPrefix, drawPane, lineDash, paneGeom, stepColor, tickLabels, traceDash, traceLabelColor } from "./render";
 import * as S from "./state";
 import { RecordingContext, parseCss, parseFont, pdfText, toPdf, toSvg } from "./vector";
-import { linearTicks } from "./axes";
+import { linearTicks, logTicks } from "./axes";
 
 function stepped(): WaveDataset {
   const t = Float64Array.from({ length: 101 }, (_, i) => i * 1e-5);
@@ -44,7 +44,7 @@ describe("plot themes", () => {
     expect(C.style.tickWeight).toBe(700);
     expect(C.style.legend).toBe("spread");
   });
-  it("Publication style: white, colour-blind palette, inward mirrored ticks, axis titles", () => {
+  it("Publication style: white, black first, inward mirrored ticks, axis titles", () => {
     const C = plotColors("publication");
     expect(C.bg).toBe("#ffffff");
     expect(C.trace(0)).toBe(PUBLICATION_TRACES[0]);
@@ -58,7 +58,27 @@ describe("plot themes", () => {
     expect(tickLabels(linearTicks(0, 3, 10), "V", false, S2).slice(0, 3)).toEqual(["0.0V", "0.2V", "0.4V"]);
     expect(tickLabels(linearTicks(-20, 0, 2), "dB", false, S2)[0]).toBe("-20dB");
     const P = plotColors("publication").style;
-    expect(tickLabels(linearTicks(-20, 0, 2), "dB", false, P)[0]).toBe("−20dB");
+    // Publication: plain numbers on the ticks, the (prefixed) unit in the axis title.
+    expect(tickLabels(linearTicks(-20, 0, 2), "dB", false, P)[0]).toBe("−20");
+    expect(tickLabels(linearTicks(0, 5e-3, 5), "s", false, P)).toEqual(["0", "1", "2", "3", "4", "5"]);
+    expect(axisPrefix(linearTicks(0, 5e-3, 5), "s", false).prefix).toBe("m");
+    expect(tickLabels(logTicks(10, 1e6, 6), "Hz", true, P)).toContain("1k");
+  });
+  it("TurboSpice style follows the LTspice structure in its own colours", () => {
+    const C = plotColors("app");
+    expect(C.style.legend).toBe("spread");
+    expect(C.style.titleSize).toBeNull();
+    expect(C.style.gridDash.length).toBeGreaterThan(0);
+    expect(C.style.ltspiceTicks).toBe(true);
+    expect(C.style.cursorMarker).toBe("number");
+    expect(C.trace(0)).not.toBe(LTSPICE_TRACES[0]);
+  });
+  it("Publication: boxed legend and a distinct line style per trace", () => {
+    const P = plotColors("publication").style;
+    expect(P.legend).toBe("boxed");
+    const d = [0, 1, 2, 3].map((i) => lineDash(i, false, false, P).join(","));
+    expect(new Set(d).size).toBe(4);
+    expect(d[0]).toBe("");
   });
   it("publication geometry leaves room for a centred x title", () => {
     expect(paneGeom(800, 400, 1, false, true, plotColors("publication").style).b).toBeLessThan(paneGeom(800, 400, 1, false, true, plotColors("ltspice").style).b);

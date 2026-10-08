@@ -69,7 +69,7 @@ export function IntegrateCard({ doc }: { doc: WaveformController }) {
         <span className="wv-integrate-trace" style={{ color }}>
           {r.trace}
         </span>
-        <span className="wv-integrate-range">
+        <span className="wv-integrate-range" title="Over the visible range: zoom, then Ctrl+click the label again to update">
           {formatEngLabel(r.from, xUnit, 4)} … {formatEngLabel(r.to, xUnit, 4)}
         </span>
         <button
@@ -108,7 +108,6 @@ export function IntegrateCard({ doc }: { doc: WaveformController }) {
           ))}
         </tbody>
       </table>
-      <div className="wv-integrate-foot">Over the visible range. Zoom, then Ctrl+click the label again to update.</div>
     </div>
   );
 }

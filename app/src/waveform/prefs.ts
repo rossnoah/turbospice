@@ -12,11 +12,13 @@ import { parsePlotDefs, type PlotDefs } from "./expr";
 export type PlotBackground = "theme" | "dark" | "white";
 export type PaletteId = "theme" | "classic" | "colorblind";
 /**
- * Plot look: "app" follows the app theme (with the background and palette
- * preferences); "ltspice" looks like LTspice's waveform window (black,
- * dotted grid, bold labels, coloured trace names spread above the plot);
- * "publication" is a clean white figure (black frame, inward ticks, light
- * grid, colour-blind-safe palette, axis titles).
+ * Plot look. "app" (TurboSpice) has LTspice's layout (trace names spread
+ * above the plot in their colour, dotted grid, unit-suffixed tick labels,
+ * no axis titles, crosshair cursors) in our own colours, following the app
+ * theme. "ltspice" is LTspice's black window. "publication" is a journal
+ * figure: white, black frame with inward ticks on all sides, faint grid,
+ * axis titles carrying the units, a boxed legend inside the plot, and line
+ * styles that survive greyscale printing.
  */
 export type PlotThemeId = "app" | "ltspice" | "publication";
 /** What to plot when results open with no saved plot settings (.plt). */
@@ -46,6 +48,8 @@ export interface WavePrefs {
    * "labelled" plots the nets the user named (not N001-style nets).
    */
   autoPlot: AutoPlot;
+  /** Cursor readout: show the group delay column for AC data. */
+  readoutGroupDelay: boolean;
   /** Where the floating cursor readout / integrate card were last dragged (px from the view's top-right). */
   readoutPos: FloatPos | null;
   integratePos: FloatPos | null;
@@ -68,6 +72,7 @@ export const DEFAULT_PREFS: WavePrefs = {
   marching: true,
   plotTheme: "app",
   autoPlot: "none",
+  readoutGroupDelay: false,
   readoutPos: null,
   integratePos: null,
 };
@@ -118,6 +123,12 @@ export function plotDefs(): { defs: PlotDefs | null; errors: string[] } {
 
 // ---------------------------------------------------------------- colours
 
+/** TurboSpice trace colours: saturated, well separated, readable on white (light) or near-black (dark). */
+export const TURBO_TRACES = {
+  light: ["#1565c0", "#d32f2f", "#2e7d32", "#e65100", "#7b1fa2", "#00838f", "#c2185b", "#6d4c41", "#455a64", "#9e9d24"],
+  dark: ["#4fc3f7", "#ff6b6b", "#7ee07e", "#ffb74d", "#ce93d8", "#4dd0e1", "#f48fb1", "#bcaaa4", "#b0bec5", "#e6ee9c"],
+};
+
 /** Palettes other than the theme's (our own picks). */
 const PALETTES: Record<Exclude<PaletteId, "theme">, { dark: string[]; light: string[] }> = {
   // Bright primaries on black, the classic oscilloscope look.
@@ -165,8 +176,8 @@ export interface PlotStyle {
   /** Legend (trace names). */
   legendSize: number;
   legendWeight: number;
-  /** Legend layout: names spread across the top in trace colour (LTspice), or line swatch + name. */
-  legend: "spread" | "swatch";
+  /** Legend: names spread across the top in trace colour (LTspice), or a box of line samples + names inside the plot (figure). */
+  legend: "spread" | "boxed";
   /** Major grid dash pattern (CSS px; [] = solid). */
   gridDash: number[];
   /** Minor gridlines: on every axis, only on log axes, or none. */
@@ -185,13 +196,19 @@ export interface PlotStyle {
   cursorDash: number[];
   /** Cursor number tags at the top of the plot. */
   cursorTags: boolean;
+  /** Where a cursor crosses its trace: the cursor number beside a plain crosshair (LTspice), or a ring. */
+  cursorMarker: "number" | "ring";
+  /** Line style per trace (unstepped panes), so traces differ without colour; null: all solid. */
+  traceDashes: number[][] | null;
+  /** Tick labels are plain numbers; the unit (with its SI prefix) goes in the axis title. */
+  unitInTitle: boolean;
 }
 
 /** Theme choices for menus and settings. */
-export const PLOT_THEMES: { id: PlotThemeId; label: string; hint: string }[] = [
-  { id: "app", label: "TurboSpice", hint: "Follows the app theme, with your background and palette choices" },
-  { id: "ltspice", label: "LTspice style", hint: "Black plot, dotted grid, bold labels: screenshots look like LTspice" },
-  { id: "publication", label: "Publication", hint: "White figure: black frame, inward ticks, light grid, axis titles" },
+export const PLOT_THEMES: { id: PlotThemeId; label: string }[] = [
+  { id: "app", label: "TurboSpice" },
+  { id: "ltspice", label: "LTspice" },
+  { id: "publication", label: "Publication" },
 ];
 
 const SANS = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
@@ -199,22 +216,25 @@ const SANS = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
 export const APP_STYLE: PlotStyle = {
   theme: "app",
   font: SANS,
-  tickSize: 11,
-  tickWeight: 400,
-  titleSize: 10,
-  legendSize: 12,
+  tickSize: 12,
+  tickWeight: 600,
+  titleSize: null,
+  legendSize: 12.5,
   legendWeight: 600,
-  legend: "swatch",
-  gridDash: [],
-  minorGrid: "all",
-  minorDash: [2, 3],
-  minorAlpha: 0.5,
+  legend: "spread",
+  gridDash: [1, 2],
+  minorGrid: "log",
+  minorDash: [1, 3],
+  minorAlpha: 0.7,
   tickDir: "out",
   mirrorTicks: false,
   traceWidth: null,
-  ltspiceTicks: false,
-  cursorDash: [5, 4],
-  cursorTags: true,
+  ltspiceTicks: true,
+  cursorDash: [4, 3],
+  cursorTags: false,
+  cursorMarker: "number",
+  traceDashes: null,
+  unitInTitle: false,
 };
 
 export const LTSPICE_STYLE: PlotStyle = {
@@ -236,7 +256,13 @@ export const LTSPICE_STYLE: PlotStyle = {
   ltspiceTicks: true,
   cursorDash: [3, 3],
   cursorTags: false,
+  cursorMarker: "number",
+  traceDashes: null,
+  unitInTitle: false,
 };
+
+/** Publication line styles: solid, dashed, dotted, dash-dot, long dash, … (greyscale-safe). */
+export const PUBLICATION_DASHES: number[][] = [[], [7, 3], [1.5, 2.5], [8, 3, 1.5, 3], [14, 4], [3, 3], [8, 3, 1.5, 3, 1.5, 3]];
 
 export const PUBLICATION_STYLE: PlotStyle = {
   theme: "publication",
@@ -246,23 +272,30 @@ export const PUBLICATION_STYLE: PlotStyle = {
   titleSize: 12,
   legendSize: 11,
   legendWeight: 400,
-  legend: "swatch",
+  legend: "boxed",
   gridDash: [],
-  minorGrid: "all",
+  minorGrid: "none",
   minorDash: [],
-  minorAlpha: 0.45,
+  minorAlpha: 0,
   tickDir: "in",
   mirrorTicks: true,
   traceWidth: 1.5,
   ltspiceTicks: false,
   cursorDash: [4, 3],
-  cursorTags: true,
+  cursorTags: false,
+  cursorMarker: "ring",
+  traceDashes: PUBLICATION_DASHES,
+  unitInTitle: true,
 };
 
 /** LTspice-style trace colour order on black: green, blue, red, teal, magenta, grey, … */
 export const LTSPICE_TRACES = ["#00ff00", "#0000ff", "#ff0000", "#00b4b4", "#ff00ff", "#909090", "#c8c800", "#008c00", "#8080ff", "#c85000"];
-/** Publication: Okabe–Ito order (colour-blind safe on white). */
-export const PUBLICATION_TRACES = ["#0072b2", "#d55e00", "#009e73", "#cc79a7", "#e69f00", "#56b4e9", "#000000", "#7a5195", "#999999", "#117733"];
+/**
+ * Publication: black first, then dark, well-separated hues (colour-blind
+ * safe Okabe–Ito picks, darkened); with the per-trace dashes they stay
+ * apart in greyscale.
+ */
+export const PUBLICATION_TRACES = ["#000000", "#0072b2", "#c0392b", "#009e73", "#7a3e9d", "#d55e00", "#555555", "#56b4e9", "#b8860b", "#cc79a7"];
 
 /** OKLCH (L 0..1, C, hue in degrees) to an sRGB hex colour, reducing chroma until it fits the gamut. */
 export function oklch(l: number, c: number, h: number): string {
@@ -332,11 +365,11 @@ function fixedColors(id: "ltspice" | "publication"): PlotColors {
     };
   return {
     bg: "#ffffff",
-    grid: "#d0d0d0",
+    grid: "#e3e3e3",
     axis: "#000000",
-    text: "#111111",
+    text: "#000000",
     fg: "#000000",
-    cursor: ["#333333", "#b0306a"],
+    cursor: ["#444444", "#b0306a"],
     accent: "#0072b2",
     dark: false,
     trace: (i, rgb) => rgb || PUBLICATION_TRACES[((i % 10) + 10) % 10],
@@ -385,15 +418,15 @@ export function plotColors(override?: PlotBackground | PlotThemeId, prefs: WaveP
   const themeDark = luminance(themeBg) < 0.5;
   const bg = bgPref === "dark" ? "#0b0e14" : bgPref === "white" ? "#ffffff" : themeBg;
   const dark = luminance(bg) < 0.5;
+  // LTspice-like contrast: dark labels on white, light labels on dark.
+  const text = dark ? "#cfd6e0" : "#1f2733";
+  const axis = dark ? "#6b7586" : "#8a94a3";
+  const fg = dark ? "#e6e9ef" : "#111827";
+  // Dotted grid: from faint to clearly visible against the background.
+  const grid = mix(bg, dark ? "#ffffff" : "#000000", 0.12 + 0.4 * Math.min(1, Math.max(0, prefs.gridContrast)));
   const sameAsTheme = bgPref === "theme" || dark === themeDark;
-  const text = sameAsTheme ? cssVar("--wave-text") : dark ? "#a3acbd" : "#3d4756";
-  const axis = sameAsTheme ? cssVar("--wave-axis") : dark ? "#3a4458" : "#9aa5b5";
-  const fg = dark ? "#e6e9ef" : "#1b2230";
-  // Grid: from barely visible to clearly visible against the background.
-  const grid = mix(bg, dark ? "#ffffff" : "#000000", 0.05 + 0.2 * Math.min(1, Math.max(0, prefs.gridContrast)));
   const cursor: [string, string] = sameAsTheme ? [cssVar("--wave-cursor-1"), cssVar("--wave-cursor-2")] : dark ? ["#fbbf24", "#f472b6"] : ["#b45309", "#be185d"];
-  const pal = prefs.palette === "theme" ? null : PALETTES[prefs.palette][dark ? "dark" : "light"];
-  const themeTraces = sameAsTheme ? null : PALETTES.classic[dark ? "dark" : "light"];
+  const pal = prefs.palette === "theme" ? TURBO_TRACES[dark ? "dark" : "light"] : PALETTES[prefs.palette][dark ? "dark" : "light"];
   return {
     bg,
     grid,
@@ -405,10 +438,7 @@ export function plotColors(override?: PlotBackground | PlotThemeId, prefs: WaveP
     dark,
     trace(i: number, rgb?: string) {
       if (rgb) return rgb;
-      const k = ((i % 10) + 10) % 10;
-      if (pal) return pal[k];
-      if (themeTraces) return themeTraces[k];
-      return cssVar(`--trace-${k}`);
+      return pal[((i % 10) + 10) % 10];
     },
     step: (i) => stepPalette(i, dark),
     style: APP_STYLE,

@@ -32,7 +32,7 @@ import { interpAt, runLabel, type ComplexMode } from "./data";
 import { paneMenu, traceMenu } from "./menus";
 import type { PaneModel } from "./plotmodel";
 import { plotColors, wavePrefs } from "./prefs";
-import { drawPane, hitAnnotation, hitTrace, paneGeom, scalesFor, lineDash, stepKeyColor, traceLabelColor, type CursorDraw, type Geom } from "./render";
+import { drawPane, hitAnnotation, hitTrace, paneGeom, scalesFor, lineDash, stepKeyColor, traceLabelColor, RIGHT_MARGIN, RIGHT_MARGIN_AXIS, type CursorDraw, type Geom } from "./render";
 import { openSelectStepsDialog } from "./dialogs";
 import { fitChips } from "./stepkey";
 import type { Annotation, PaneState, ViewState, YScale } from "./state";
@@ -621,30 +621,41 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
   const lineTraces = [...new Set(model.lines.map((l) => l.trace.id))];
   const multi = stepped && lineTraces.length > 1;
   const phased = new Set(model.lines.filter((l) => l.dashed).map((l) => l.trace.id));
-  const spread = C.style.legend === "spread";
+  const boxed = C.style.legend === "boxed";
+  // Figure styles give every trace its own line style; stepped panes tell traces apart by line style.
+  const styled = multi || (boxed && !!C.style.traceDashes);
+  const items = pane.traces.map((t, k) => {
+    const li = Math.max(0, lineTraces.indexOf(t.id));
+    return (
+      <LegendItem
+        key={t.id}
+        doc={doc}
+        paneId={pane.id}
+        index={k}
+        trace={t}
+        color={boxed ? C.fg : traceLabelColor(C, t, stepped)}
+        lineColor={boxed && !(stepped && !t.rgb) ? C.trace(t.color, t.rgb) : undefined}
+        dash={styled ? lineDash(li, false, multi, C.style) : null}
+        phaseDash={styled && phased.has(t.id) ? lineDash(li, true, multi, C.style) : null}
+        stepped={stepped}
+        active={t.id === activeTrace}
+        missing={model.missing.includes(t)}
+        right={rightTraces.has(t.id)}
+      />
+    );
+  });
+  const complexSwitch = doc.ds.complex && pane.traces.length > 0 && <ComplexModeSwitch mode={pane.complexMode} scale={pane.yScale} onChange={(v, s) => doc.setComplexMode(pane.id, v, s)} />;
 
   return (
     <div className={`wv-pane${active ? " active" : ""}`} data-pane-id={pane.id} onPointerDown={() => doc.setActivePane(pane.id)}>
-      <div className={`wv-legend ${spread ? "spread" : "swatch"}`} role="toolbar" aria-label="Traces" style={{ fontFamily: C.style.font, fontWeight: C.style.legendWeight }}>
-        {pane.traces.map((t, k) => (
-          <LegendItem
-            key={t.id}
-            doc={doc}
-            paneId={pane.id}
-            index={k}
-            trace={t}
-            color={traceLabelColor(C, t, stepped)}
-            dash={multi ? lineDash(Math.max(0, lineTraces.indexOf(t.id)), false, true) : null}
-            phaseDash={multi && phased.has(t.id) ? lineDash(Math.max(0, lineTraces.indexOf(t.id)), true, true) : null}
-            stepped={stepped}
-            active={t.id === activeTrace}
-            missing={model.missing.includes(t)}
-            right={rightTraces.has(t.id)}
-          />
-        ))}
-        {!spread && <span className="wv-legend-spacer" />}
-        {doc.ds.complex && pane.traces.length > 0 && <ComplexModeSwitch mode={pane.complexMode} scale={pane.yScale} onChange={(v, s) => doc.setComplexMode(pane.id, v, s)} />}
-      </div>
+      {boxed ? (
+        complexSwitch && <div className="wv-legend-bar">{complexSwitch}</div>
+      ) : (
+        <div className="wv-legend spread" role="toolbar" aria-label="Traces" style={{ fontFamily: C.style.font, fontWeight: C.style.legendWeight }}>
+          {items}
+          {complexSwitch}
+        </div>
+      )}
       {doc.isStepped() && pane.traces.length > 0 && <StepKey doc={doc} paneId={pane.id} shown={model.runs} colors={C} />}
       <div className="wv-canvas-wrap">
         <canvas
@@ -668,6 +679,16 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
           onDoubleClick={onDoubleClick}
           onContextMenu={(e) => e.preventDefault()}
         />
+        {boxed && pane.traces.length > 0 && (
+          <div
+            className="wv-legend boxed"
+            role="toolbar"
+            aria-label="Traces"
+            style={{ fontFamily: C.style.font, fontSize: C.style.legendSize, right: (rightAxis ? RIGHT_MARGIN_AXIS : RIGHT_MARGIN) + 8, top: 18 }}
+          >
+            {items}
+          </div>
+        )}
         {tip && (
           <div className="wv-tip" style={{ left: tip.x + 14, top: tip.y + 12 }} role="tooltip">
             {tip.text}
@@ -693,6 +714,7 @@ function LegendItem({
   index,
   trace,
   color,
+  lineColor,
   dash,
   phaseDash,
   stepped,
@@ -705,6 +727,8 @@ function LegendItem({
   index: number;
   trace: { id: string; name: string; color: number; rgb?: string };
   color: string;
+  /** Colour of the line sample (boxed legend), when it differs from the label colour. */
+  lineColor?: string;
   /** Line style that identifies the trace in a stepped pane (null: solid swatch). */
   dash: number[] | null;
   /** Line style of the trace's phase curve in a stepped pane (null: none drawn). */
@@ -834,8 +858,16 @@ function LegendItem({
           openWaveMenu(e.clientX, e.clientY, traceMenu(doc, trace.id), trace.name);
         }}
       >
-        {stepped ? (
-          <svg className={`wv-swatch-dash${trace.rgb ? " custom" : ""}`} width="24" height={phaseDash ? 10 : 6} aria-hidden data-dash={dash?.join(" ") ?? ""} data-phase-dash={phaseDash?.join(" ") ?? undefined}>
+        {stepped || dash ? (
+          <svg
+            className={`wv-swatch-dash${trace.rgb || lineColor ? " custom" : ""}`}
+            style={lineColor ? ({ "--c": lineColor } as React.CSSProperties) : undefined}
+            width="24"
+            height={phaseDash ? 10 : 6}
+            aria-hidden
+            data-dash={dash?.join(" ") ?? ""}
+            data-phase-dash={phaseDash?.join(" ") ?? undefined}
+          >
             <line x1="2" y1={phaseDash ? 2.5 : 3} x2="22" y2={phaseDash ? 2.5 : 3} strokeDasharray={dash?.length ? dash.join(" ") : undefined} />
             {phaseDash && <line className="phase" x1="2" y1="7.5" x2="22" y2="7.5" strokeDasharray={phaseDash.join(" ")} />}
           </svg>
@@ -944,22 +976,31 @@ function StepKey({ doc, paneId, shown, colors }: { doc: WaveformController; pane
 }
 
 const MODES: { id: string; mode: ComplexMode; scale?: YScale; label: string; title: string }[] = [
-  { id: "db", mode: "bode", scale: "db", label: "dB ∠", title: "Bode: magnitude in dB and phase" },
-  { id: "lin", mode: "bode", scale: "lin", label: "|x| ∠", title: "Bode: linear magnitude and phase" },
-  { id: "reim", mode: "reim", label: "Re Im", title: "Cartesian: real and imaginary parts" },
-  { id: "nyq", mode: "nyquist", label: "Nyquist", title: "Nyquist: imaginary against real part" },
+  { id: "db", mode: "bode", scale: "db", label: "Bode (dB)", title: "Magnitude in dB and phase" },
+  { id: "lin", mode: "bode", scale: "lin", label: "Bode (linear)", title: "Linear magnitude and phase" },
+  { id: "reim", mode: "reim", label: "Re / Im", title: "Real and imaginary parts" },
+  { id: "nyq", mode: "nyquist", label: "Nyquist", title: "Imaginary against real part" },
 ];
 
 function ComplexModeSwitch({ mode, scale, onChange }: { mode: ComplexMode; scale: YScale; onChange: (v: ComplexMode, s?: YScale) => void }) {
-  const cur = MODES.find((m) => m.mode === mode && (m.mode !== "bode" || m.scale === (scale === "log" ? "lin" : scale)))?.id;
+  const cur = MODES.find((m) => m.mode === mode && (m.mode !== "bode" || m.scale === (scale === "log" ? "lin" : scale)))?.id ?? "db";
   return (
-    <span className="wv-seg" role="radiogroup" aria-label="Complex display">
+    <select
+      className="wv-complex-select"
+      aria-label="Complex display"
+      title={MODES.find((m) => m.id === cur)?.title}
+      value={cur}
+      onPointerDown={(e) => e.stopPropagation()}
+      onChange={(e) => {
+        const m = MODES.find((x) => x.id === e.target.value);
+        if (m) onChange(m.mode, m.scale);
+      }}
+    >
       {MODES.map((m) => (
-        <button key={m.id} role="radio" aria-checked={cur === m.id} className={cur === m.id ? "on" : ""} title={m.title} onClick={() => onChange(m.mode, m.scale)}>
+        <option key={m.id} value={m.id}>
           {m.label}
-        </button>
+        </option>
       ))}
-    </span>
+    </select>
   );
 }
-
