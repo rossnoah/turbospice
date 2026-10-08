@@ -8,7 +8,7 @@
 import { FolderOpen, Play } from "lucide-react";
 import { useEffect, useState, type JSX } from "react";
 import { bridge, dirname } from "../../bridge";
-import { parseSchematic } from "../../bridge/engine";
+import { openSchematic, parseSchematic } from "../../bridge/engine";
 import { SchematicController } from "../../schematic";
 import { settings } from "../../settings/settings";
 import { Dialog, openModal } from "../../ui/modal";
@@ -60,24 +60,52 @@ export function ltspiceExamplesDir(lib: string = settings.get().ltspiceLib): str
   return `${base}/examples`;
 }
 
-function Thumb({ e }: { e: ExampleEntry }) {
-  const [src, setSrc] = useState<string | null>(null);
+// Rendered thumbnails by key ("example:<file>" or a file path), shared by the
+// gallery and the File backstage so each schematic renders once per session.
+const thumbs = new Map<string, Promise<string | null>>();
+
+function thumbnail(key: string, load: () => Promise<Parameters<typeof renderSchematicImage>[0] | null>): Promise<string | null> {
+  let p = thumbs.get(key);
+  if (!p) {
+    p = load()
+      .then((sch) => (sch ? renderSchematicImage(sch, { scale: 1.2, maxPx: 640 }) : null))
+      .then((c) => (c ? c.toDataURL("image/png") : null))
+      .catch(() => null);
+    thumbs.set(key, p);
+  }
+  return p;
+}
+
+/** Thumbnail of a bundled example (data URL), or null when it can't be drawn. */
+export function exampleThumbnail(file: string): Promise<string | null> {
+  return thumbnail(`example:${file}`, async () => {
+    const text = exampleSource(file);
+    return text ? parseSchematic(text) : null;
+  });
+}
+
+/** Thumbnail of a schematic on disk (pinned and recent files). */
+export function fileThumbnail(path: string): Promise<string | null> {
+  if (!/\.asc$/i.test(path)) return Promise.resolve(null);
+  return thumbnail(path, () => openSchematic(path));
+}
+
+/** A thumbnail box: the image when ready, else `fallback` (or "Rendering…"). */
+export function ThumbImage({ id, load, alt, fallback, className = "ts-ex-thumb" }: { id: string; load: () => Promise<string | null>; alt: string; fallback?: JSX.Element; className?: string }): JSX.Element {
+  const [src, setSrc] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
-    const text = exampleSource(e.file);
-    if (!text)
-      return () => {
-        live = false;
-      };
-    void parseSchematic(text)
-      .then((sch) => renderSchematicImage(sch, { scale: 1.2, maxPx: 640 }))
-      .then((c) => live && setSrc(c.toDataURL("image/png")))
-      .catch(() => undefined);
+    void load().then((v) => live && setSrc(v));
     return () => {
       live = false;
     };
-  }, [e.file]);
-  return <div className="ts-ex-thumb">{src ? <img src={src} alt={`${e.title} schematic`} /> : <span className="ts-dim">Rendering…</span>}</div>;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+  return <div className={className}>{src ? <img src={src} alt={alt} /> : src === null && fallback ? fallback : <span className="ts-dim">{src === null ? "No preview" : "Rendering…"}</span>}</div>;
+}
+
+function Thumb({ e }: { e: ExampleEntry }) {
+  return <ThumbImage id={e.file} load={() => exampleThumbnail(e.file)} alt={`${e.title} schematic`} />;
 }
 
 function Gallery({ close }: { close: () => void }): JSX.Element {

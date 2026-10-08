@@ -1,0 +1,113 @@
+#!/usr/bin/env node
+/**
+ * REVIEW-2 group B checks (G-11 … G-17) in headless Chromium against the
+ * browser dev build (real dev-server bridge), with screenshots in
+ * test-results/ui-polish/. Our own fixtures and examples only.
+ *
+ *   node scripts/ui-polish-e2e.mjs [--port N] [only]
+ */
+import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { createServer } from "vite";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const opt = (name) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+const port = Number(opt("--port") ?? process.env.PORT ?? 1483);
+const only = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--port");
+const out = join(root, "test-results/ui-polish");
+mkdirSync(out, { recursive: true });
+const work = mkdtempSync(join(tmpdir(), "tspice-polish-"));
+for (const f of ["demo_rc.asc", "hier_top.asc", "hier_div.asc", "hier_div.asy", "rc_tran.cir", "rc_ac.raw", "rc_step.raw"]) copyFileSync(join(root, "fixtures", f), join(work, f));
+
+let failures = 0;
+const fail = (m) => {
+  failures++;
+  console.log("FAIL", m);
+};
+const ok = (m) => console.log("ok  ", m);
+const check = (cond, m) => (cond ? ok(m) : fail(m));
+
+const server = await createServer({ root, configFile: join(root, "vite.config.ts"), server: { port, strictPort: true }, logLevel: "warn" });
+await server.listen();
+const browser = await chromium.launch();
+
+async function newApp({ recent = [], pinned = [], theme = "light", width = 1440, height = 880, chosen = true } = {}) {
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+  page.on("pageerror", (e) => fail(`page error: ${e.message}`));
+  await page.addInitScript(
+    ([recentFiles, pinnedRecent, th, keymapChosen]) => {
+      if (!localStorage.getItem("tspice.settings.v1"))
+        localStorage.setItem(
+          "tspice.settings.v1",
+          JSON.stringify({ theme: th, symbolPaths: [], ltspiceLib: "", ltspiceLibDetected: true, recentFiles, pinnedRecent, keymapChosen }),
+        );
+    },
+    [recent, pinned, theme, chosen],
+  );
+  await page.goto(`http://localhost:${port}/`);
+  await page.waitForSelector(".ts-app");
+  return page;
+}
+const open = async (page, p) => {
+  await page.evaluate((path) => window.dispatchEvent(new CustomEvent("tspice:open", { detail: path })), p);
+  await page.waitForTimeout(900);
+};
+const shot = async (page, name) => {
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: join(out, name) });
+  console.log("     saved", name);
+};
+const want = (name) => !only || only === name;
+
+try {
+  if (want("first-run")) {
+    // G-15: with no document the output panel stays folded to its tab strip.
+    const page = await newApp({ chosen: false });
+    const body = await page.locator(".dk-bottom-body").count();
+    check(body === 0, "first run: the output panel is folded (no document open)");
+    const help = await page.locator(".ts-welcome-action:has-text('Help')").last().boundingBox().catch(() => null);
+    const vh = page.viewportSize().height;
+    check(!help || help.y + help.height < vh - 80, `first run: Help sits clear of the bottom edge (${help ? Math.round(help.y) : "?"})`);
+    await shot(page, "g15-first-run.png");
+    await open(page, join(work, "demo_rc.asc"));
+    check((await page.locator(".dk-bottom-body").count()) === 1, "the output panel comes back when a document opens");
+    await page.close();
+  }
+
+  if (want("backstage")) {
+    // G-17: the backstage fills with pinned files and a template gallery.
+    const recent = [join(work, "demo_rc.asc"), join(work, "hier_top.asc"), join(work, "rc_tran.cir"), join(work, "rc_ac.raw")];
+    const page = await newApp({ recent, pinned: [recent[0], recent[1]] });
+    await open(page, join(work, "demo_rc.asc"));
+    await page.locator("button:has-text('File')").first().click();
+    await page.waitForSelector(".bs-root");
+    await page.waitForTimeout(1500);
+    const pinnedCards = await page.locator('[data-testid="pinned-cards"] .bs-gcard').count();
+    check(pinnedCards === 2, `Info page: ${pinnedCards} pinned cards`);
+    const thumbs = await page.locator('[data-testid="template-gallery"] .bs-gthumb img').count();
+    check(thumbs >= 3, `Info page: template gallery with ${thumbs} rendered thumbnails`);
+    await shot(page, "g17-backstage-info.png");
+    await page.locator('.bs-nav-item[data-page="new"]').click();
+    await page.waitForTimeout(1200);
+    await shot(page, "g17-backstage-new.png");
+    await page.locator('[data-testid="template-gallery"] [data-example]').first().click();
+    await page.waitForTimeout(1200);
+    check((await page.locator(".bs-root").count()) === 0, "clicking an example closes the backstage");
+    const tab = await page.locator(".ts-tab:has-text('(copy)')").count();
+    check(tab === 1, "the example opens as an unsaved copy");
+    await page.close();
+  }
+} finally {
+  await browser.close();
+  await server.close();
+}
+writeFileSync(join(out, "result.txt"), failures ? `${failures} failure(s)\n` : "ok\n");
+console.log(failures ? `\n${failures} failure(s). Screens in ${out}` : `\nAll UI polish checks passed. Screens in ${out}`);
+process.exit(failures ? 1 : 0);

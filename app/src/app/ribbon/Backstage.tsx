@@ -56,6 +56,8 @@ import { workspace } from "../../workspace/workspace";
 import { openPath } from "../documents";
 import { contextMenuFor } from "../menuSpec";
 import { copyText, revealPath } from "../platformOps";
+import { exampleEntries, exampleThumbnail, fileThumbnail, openExampleCopy, openExamplesGallery, ThumbImage } from "../help/Examples";
+import { notify } from "../../ui/toast";
 import { ColorIcon } from "./Ribbon";
 import "./backstage.css";
 
@@ -177,6 +179,126 @@ export function RecentList({ onOpen, limit }: { onOpen?: () => void; limit?: num
   );
 }
 
+/** A blank-document tile in the gallery: a sheet with the document type's picture. */
+function BlankCard({ icon: Icon, title, sub, cmd, close }: { icon: typeof FileText; title: string; sub: string; cmd: string; close: () => void }) {
+  if (!getCommand(cmd)) return null;
+  return (
+    <button
+      className="bs-gcard"
+      data-command={cmd}
+      onClick={() => {
+        close();
+        setTimeout(() => executeCommand(cmd), 0);
+      }}
+      title={sub}
+    >
+      <div className="bs-gthumb blank">
+        <ColorIcon icon={Icon} command={cmd} size={30} />
+      </div>
+      <b>{title}</b>
+      <small>{sub}</small>
+    </button>
+  );
+}
+
+/**
+ * Templates and examples with rendered thumbnails (Office's "New" gallery):
+ * blank documents first, then every bundled example; `limit` trims the
+ * examples for the Info page and adds a "More" card.
+ */
+export function TemplateGallery({ close, limit }: { close: () => void; limit?: number }): JSX.Element {
+  const all = exampleEntries();
+  const shown = limit === undefined ? all : all.slice(0, limit);
+  return (
+    <div className="bs-gallery" data-testid="template-gallery">
+      <BlankCard icon={CircuitBoard} title="Blank schematic" sub="Draw a circuit and simulate it" cmd="file.new" close={close} />
+      <BlankCard icon={FileText} title="Blank netlist" sub="Write a SPICE deck by hand" cmd="file.newNetlist" close={close} />
+      {limit === undefined && <BlankCard icon={Shapes} title="Blank symbol" sub="Draw a symbol" cmd="file.newSymbol" close={close} />}
+      {shown.map((e) => (
+        <button
+          key={e.file}
+          className="bs-gcard"
+          data-example={e.file}
+          title={e.description}
+          onClick={() => {
+            close();
+            void openExampleCopy(e)
+              .then((d) => d?.focus())
+              .catch((err: unknown) => notify(`Couldn't open ${e.title}: ${err instanceof Error ? err.message : String(err)}`, "error"));
+          }}
+        >
+          <ThumbImage id={e.file} className="bs-gthumb" load={() => exampleThumbnail(e.file)} alt={`${e.title} schematic`} />
+          <b>{e.title}</b>
+          <small>{e.category}</small>
+        </button>
+      ))}
+      {limit !== undefined && all.length > shown.length && (
+        <button
+          className="bs-gcard more"
+          onClick={() => {
+            close();
+            void openExamplesGallery();
+          }}
+        >
+          <div className="bs-gthumb blank">
+            <Library size={30} />
+          </div>
+          <b>More examples…</b>
+          <small>{all.length - shown.length} more in the gallery</small>
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Pinned files as cards with a preview (schematics) or the file type's picture. */
+export function PinnedCards({ onOpen }: { onOpen?: () => void }): JSX.Element {
+  const s = useStore(settings);
+  const pinned = s.pinnedRecent.filter((p) => s.recentFiles.includes(p));
+  const names = recentLabels(pinned);
+  if (!pinned.length)
+    return (
+      <p className="bs-dim bs-pin-hint">
+        <Pin size={13} /> Pin the files you use most (the pin beside a recent file) and they stay here, at the top of every list.
+      </p>
+    );
+  return (
+    <div className="bs-gallery" data-testid="pinned-cards">
+      {pinned.map((p) => {
+        const Icon = fileIcon(p);
+        return (
+          <div key={p} className="bs-gcard pinned" data-pinned={p} title={p}>
+            <button
+              className="bs-gcard-open"
+              onClick={() => {
+                onOpen?.();
+                void openPath(p);
+              }}
+            >
+              <ThumbImage
+                id={p}
+                className="bs-gthumb"
+                load={() => fileThumbnail(p)}
+                alt={`${basename(p)} preview`}
+                fallback={
+                  <span className="bs-gthumb-ic">
+                    <Icon size={30} />
+                  </span>
+                }
+              />
+              <b>{names.get(p) ?? basename(p)}</b>
+              <small>{dirname(p)}</small>
+            </button>
+            <button className="bs-icon bs-gcard-unpin" aria-label={`Unpin ${basename(p)}`} title="Unpin" onClick={() => togglePinned(p)}>
+              <PinOff size={13} />
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 const KIND_LABEL: Record<string, string> = { schematic: "Schematic (.asc)", symbol: "Symbol (.asy)", waveform: "Waveform (.raw)", netlist: "Netlist", log: "SPICE log", welcome: "Start page" };
 
 /** Properties panel rows for a document (counts for schematics). */
@@ -262,6 +384,14 @@ function InfoPage({ doc, close }: { doc: DocController; close: () => void }): JS
           <Clock size={14} /> Recent files
         </h2>
         <RecentList onOpen={close} limit={8} />
+        <h2>
+          <Pin size={14} /> Pinned
+        </h2>
+        <PinnedCards onOpen={close} />
+        <h2>
+          <FilePlus2 size={14} /> New from a template
+        </h2>
+        <TemplateGallery close={close} limit={4} />
       </div>
       <aside className="bs-props" aria-label="Properties">
         <h3>Properties</h3>
@@ -352,21 +482,26 @@ export function Backstage(): JSX.Element {
         {page === "new" && (
           <>
             <h1>New</h1>
-            <div className="bs-section">Blank documents</div>
+            <div className="bs-section">Templates and examples</div>
+            <TemplateGallery close={close} />
             <div className="bs-tiles">
-              <Tile icon={CircuitBoard} title="Blank schematic" sub="Draw a circuit and simulate it" cmd="file.new" />
-              <Tile icon={FileText} title="Blank netlist" sub="Write a SPICE deck by hand" cmd="file.newNetlist" />
-              <Tile icon={Shapes} title="Blank symbol" sub="Draw a symbol in the symbol editor" cmd="file.newSymbol" />
+              <Tile icon={BookOpen} title="RC low-pass" sub="The demo circuit, ready to run" cmd="file.example" />
+              <Tile icon={Library} title="Examples gallery…" sub="Every bundled example, by category" cmd="file.openExamples" />
             </div>
-            <div className="bs-section">Start from an example</div>
-            <div className="bs-tiles">
-              <Tile icon={BookOpen} title="RC low-pass" sub="A small circuit, ready to run" cmd="file.example" />
-              <Tile icon={Library} title="Examples gallery…" sub="Every bundled example, with previews" cmd="file.openExamples" />
+            <div className="bs-new-cols">
+              <div>
+                <h2>
+                  <Pin size={14} /> Pinned
+                </h2>
+                <PinnedCards onOpen={close} />
+              </div>
+              <div>
+                <h2>
+                  <Clock size={14} /> Recent files
+                </h2>
+                <RecentList onOpen={close} limit={6} />
+              </div>
             </div>
-            <h2>
-              <Clock size={14} /> Recent files
-            </h2>
-            <RecentList onOpen={close} limit={6} />
           </>
         )}
         {page === "open" && (

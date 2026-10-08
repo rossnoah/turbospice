@@ -4,10 +4,11 @@
  * that reopens them. Sizes and visibility persist (panelLayout).
  */
 import { ChevronLeft, ChevronRight, ChevronDown, X } from "lucide-react";
-import { useRef, type JSX, type ReactNode } from "react";
+import { useRef, useState, type JSX, type ReactNode } from "react";
 import { useEmitter, useStore } from "../../util/store";
 import { panelLayout, setDock, setLeftSplit, showBottomTab, toggleDock, type DockId } from "./panelLayout";
 import { panelsChanged, panelsIn, type PanelDef } from "./panelRegistry";
+import { workspace } from "../../workspace/workspace";
 
 function Splitter({ dir, onDrag, onEnd }: { dir: "v" | "h"; onDrag: (d: number) => void; onEnd?: () => void }) {
   const start = useRef(0);
@@ -97,8 +98,15 @@ function SideDock({ dock }: { dock: "left" | "right" }) {
 
 function BottomDock() {
   const l = useStore(panelLayout);
+  useEmitter(workspace.changed);
+  // G-15: with no document open (first run, everything closed) the output
+  // panel stays folded to its tab strip, whatever its saved state, unless a
+  // tab is clicked; it comes back as saved when a document opens.
+  const [wanted, setWanted] = useState(false);
   const list = panelsIn("bottom");
   if (!list.length) return null;
+  const noDocs = workspace.docs.size === 0;
+  const open = l.bottom.open && (!noDocs || wanted);
   const cur = list.find((p) => p.id === l.bottom.tab) ?? list[0];
   const tabs = (
     <div className="dk-tabs" role="tablist">
@@ -106,9 +114,12 @@ function BottomDock() {
         <button
           key={p.id}
           role="tab"
-          aria-selected={l.bottom.open && p.id === cur.id}
-          className={`dk-tab${l.bottom.open && p.id === cur.id ? " active" : ""}`}
-          onClick={() => showBottomTab(p.id, true)}
+          aria-selected={open && p.id === cur.id}
+          className={`dk-tab${open && p.id === cur.id ? " active" : ""}`}
+          onClick={() => {
+            setWanted(true);
+            showBottomTab(p.id, open);
+          }}
           data-panel={p.id}
         >
           {p.icon && <p.icon size={13} />}
@@ -117,12 +128,26 @@ function BottomDock() {
         </button>
       ))}
       <span className="dk-fill" />
-      <button className="dk-x" onClick={() => toggleDock("bottom")} title={l.bottom.open ? "Hide the output panel" : "Show the output panel"} aria-label="Toggle output panel">
-        {l.bottom.open ? <X size={14} /> : <ChevronDown size={14} style={{ transform: "rotate(180deg)" }} />}
+      <button
+        className="dk-x"
+        onClick={() => {
+          if (open) {
+            setWanted(false);
+            // Folded only for lack of a document: keep the saved state.
+            if (!noDocs) toggleDock("bottom", false);
+          } else {
+            setWanted(true);
+            toggleDock("bottom", true);
+          }
+        }}
+        title={open ? "Hide the output panel" : "Show the output panel"}
+        aria-label="Toggle output panel"
+      >
+        {open ? <X size={14} /> : <ChevronDown size={14} style={{ transform: "rotate(180deg)" }} />}
       </button>
     </div>
   );
-  if (!l.bottom.open) return <div className="dk-bottom closed">{tabs}</div>;
+  if (!open) return <div className="dk-bottom closed">{tabs}</div>;
   return (
     <>
       <Splitter dir="h" onDrag={(d) => setDock("bottom", { size: panelLayout.get().bottom.size - d })} />
