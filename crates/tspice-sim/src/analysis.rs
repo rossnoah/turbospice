@@ -691,14 +691,20 @@ fn tran(
     let mut next_cn = next_corner(eng, t);
     let itl4 = eng.opts.itl4.max(10);
     let mut fails_in_row = 0u32;
-    // Stall guard: a window of accepted steps in which Newton keeps failing
-    // while the time hardly moves ends the run like a too-small step (bench
-    // issue 6 wrote 38 M points: the step cycled 10..80 ps, failing Newton
-    // every fourth step, without ever falling below hmin)
+    // Stall guard: 50 windows in a row of accepted steps in which Newton
+    // keeps failing while the time hardly moves end the run like a
+    // too-small step (bench issue 6 wrote 38 M points: the step cycled
+    // 10..80 ps, failing Newton every fourth step, without ever falling
+    // below hmin). A single window is not enough: a mains bridge with
+    // 1 uOhm diodes at reltol=1e-6 crawls like that for 10k steps at a
+    // diode turn-off and then recovers (bench bridge_tiny_rs_1u, 1.2 M
+    // points in total).
     const STALL_WINDOW: u64 = 10_000;
+    const STALL_WINDOWS: u32 = 50;
     let mut stall_t0 = t;
     let mut stall_n0 = 0u64;
     let mut stall_fails = 0u64;
+    let mut stall_run = 0u32;
     let mut stalled = false;
     let debug = std::env::var_os("TSPICE_DEBUG_TRAN").is_some();
     while t < tstop * (1.0 - 1e-12) {
@@ -874,7 +880,9 @@ fn tran(
         };
         nsteps += 1;
         if nsteps - stall_n0 >= STALL_WINDOW {
-            stalled = stall_fails * 5 >= STALL_WINDOW && t - stall_t0 < (tstop - t_begin) * 1e-3;
+            let slow = stall_fails * 5 >= STALL_WINDOW && t - stall_t0 < (tstop - t_begin) * 1e-3;
+            stall_run = if slow { stall_run + 1 } else { 0 };
+            stalled = stall_run >= STALL_WINDOWS;
             stall_t0 = t;
             stall_n0 = nsteps;
             stall_fails = 0;
