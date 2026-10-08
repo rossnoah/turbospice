@@ -11,7 +11,7 @@ import type { WaveformController } from "./controller";
 import { fileVariables, runLabel } from "./data";
 import { exportData, plottedTraces } from "./export";
 import { copyPlotImage, defaultImageHeight, renderPlotImage, type ImageTheme, type PlotImageOptions } from "./exportImage";
-import { PLOT_THEMES, wavePrefs, type PlotThemeId } from "./prefs";
+import { PLOT_THEMES } from "./prefs";
 
 export function openExportDataDialog(doc: WaveformController): Promise<void> {
   if (doc.isOp()) return Promise.resolve();
@@ -140,15 +140,6 @@ const THEMES: { id: ImageTheme; label: string }[] = [
   { id: "print", label: "TurboSpice on white" },
 ];
 
-/**
- * Whether an image export includes the cursors unless the user says
- * otherwise: not in a publication figure (the Publication style, or the
- * screen style while the plot uses it).
- */
-export function defaultIncludeCursors(palette: ImageTheme, plotTheme: PlotThemeId): boolean {
-  return palette !== "publication" && !(palette === "screen" && plotTheme === "publication");
-}
-
 /** Image size of an export at `dpi` (PNG pixels) or in points (PDF). */
 export function exportSizeNote(format: ImageFormat, w: number, h: number, dpi: number): string {
   const inch = (px: number) => (px / 96).toFixed(2);
@@ -163,8 +154,8 @@ function ExportImageBody({ doc, close, initial }: { doc: WaveformController; clo
   const [width, setWidth] = useState("1200");
   const [height, setHeight] = useState(String(defaultImageHeight(doc.state.panes.length)));
   const [dpi, setDpi] = useState("300");
-  const [cursorChoice, setCursors] = useState<boolean | null>(null);
-  const cursors = cursorChoice ?? defaultIncludeCursors(palette, wavePrefs.get().plotTheme);
+  // A figure carries no interactive cursors unless asked for.
+  const [cursors, setCursors] = useState(false);
   const [busy, setBusy] = useState(false);
   const w = Math.round(Number(width));
   const h = Math.round(Number(height));

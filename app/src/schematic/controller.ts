@@ -268,8 +268,9 @@ export class SchematicController extends DocController implements EditorHost {
 
   // ------------------------------------------------------------ model
 
-  commit(next: Schematic): void {
-    this.history.push(next);
+  /** Make `next` the document, as one undo step (`label` names it, e.g. "Agent: place R1"). */
+  commit(next: Schematic, label?: string): void {
+    this.history.push(next, label);
     this.changed.emit();
     this.repaint();
   }
@@ -280,6 +281,15 @@ export class SchematicController extends DocController implements EditorHost {
 
   canRedo(): boolean {
     return this.history.canRedo();
+  }
+
+  /** Name of the step Undo would revert ("" when unlabelled). */
+  undoLabel(): string {
+    return this.history.undoLabel();
+  }
+
+  redoLabel(): string {
+    return this.history.redoLabel();
   }
 
   undo(): void {

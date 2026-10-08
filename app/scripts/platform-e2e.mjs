@@ -152,7 +152,7 @@ await shot("settings-general.png");
 await page.locator('[aria-label="Search settings"]').fill("symbol");
 await shot("settings-search.png");
 await page.locator('[aria-label="Search settings"]').fill("");
-for (const id of ["paths", "operation", "keyboard", "simulator"]) {
+for (const id of ["paths", "keyboard", "simulator"]) {
   await page.locator(`.ts-settings-nav [data-pane="${id}"]`).click();
   await shot(`settings-${id}.png`);
 }

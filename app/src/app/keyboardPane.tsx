@@ -1,10 +1,11 @@
 /**
- * Settings > Keyboard: profile picker, a searchable shortcut editor with
- * per-binding overrides, conflict detection and resolution, Import/Export
- * as JSON, and the printable cheat sheet.
+ * Settings > Keyboard: the profile dropdown, a searchable shortcut editor
+ * with per-binding overrides (add/clear/reset on row hover or right-click),
+ * conflict detection and resolution, and a "…" menu with Import/Export as
+ * JSON and the printable cheat sheet.
  */
-import { AlertTriangle, Download, Eraser, Keyboard, MousePointer2, Plus, Printer, RotateCcw, Search, Upload, X } from "lucide-react";
-import { useMemo, useState, type JSX } from "react";
+import { AlertTriangle, Download, Eraser, Keyboard, MoreHorizontal, MousePointer2, Plus, Printer, RotateCcw, Search, Upload, X } from "lucide-react";
+import { useMemo, useState, type JSX, type MouseEvent as ReactMouseEvent } from "react";
 import { bridge } from "../bridge";
 import {
   conflictingBindings,
@@ -16,7 +17,6 @@ import {
   presetBindings,
   reservedChord,
   resetBinding,
-  resetBindings,
   resolveConflict,
   setBinding,
   setProfile,
@@ -28,6 +28,7 @@ import { PROFILES, profileInfo } from "../commands/presets";
 import { allCommands, CONTEXT_LABELS, CONTEXTS, getCommand, type Context } from "../commands/registry";
 import { settings, updateSettings, type KeymapPresetId } from "../settings/settings";
 import { confirmDialog } from "../ui/modal";
+import { openContextMenu } from "../ui/contextMenu";
 import { notify } from "../ui/toast";
 import { useStore } from "../util/store";
 import { openPrintableCheatSheet } from "./help/cheatSheetPrint";
@@ -90,38 +91,29 @@ export async function assignKey(context: Context, command: string, key: string, 
   setBinding(context, command, [...current.filter((k) => k !== key), key]);
 }
 
-function ProfilePicker({ value, onPick, compact }: { value: KeymapPresetId; onPick: (id: KeymapPresetId) => void; compact?: boolean }): JSX.Element {
+/** The keyboard profile dropdown; each profile's description is the item's tooltip. */
+export function ProfileSelect({ value, onPick }: { value: KeymapPresetId; onPick: (id: KeymapPresetId) => void }): JSX.Element {
+  const tip = (id: KeymapPresetId) => {
+    const p = profileInfo(id);
+    return `${p.blurb}\n${p.sample.map((x) => `${formatKey(x.key)} ${x.label}`).join(" · ")}`;
+  };
   return (
-    <div className={`ts-profiles${compact ? " compact" : ""}`} role="radiogroup" aria-label="Keyboard profile">
+    <select className="ts-input ts-keyprofile" aria-label="Keyboard profile" value={value} title={tip(value)} onChange={(e) => onPick(e.target.value as KeymapPresetId)}>
       {PROFILES.map((p) => (
-        <button key={p.id} role="radio" aria-checked={value === p.id} className={`ts-profile${value === p.id ? " active" : ""}`} data-profile={p.id} onClick={() => onPick(p.id)}>
-          <span className="ts-profile-head">
-            <span className="ts-profile-dot" />
-            <b>{p.label}</b>
-            {p.id === "turbospice" && <span className="ts-badge">default</span>}
-          </span>
-          <span className="ts-profile-blurb">{p.blurb}</span>
-          <span className="ts-profile-sample">
-            {p.sample.map((x) => (
-              <span key={x.label}>
-                <kbd>{formatKey(x.key)}</kbd> {x.label}
-              </span>
-            ))}
-          </span>
-        </button>
+        <option key={p.id} value={p.id} title={tip(p.id)} data-profile={p.id}>
+          {p.label}
+        </option>
       ))}
-    </div>
+    </select>
   );
 }
-
-export { ProfilePicker };
 
 function ConflictList({ list }: { list: KeyConflict[] }): JSX.Element | null {
   if (!list.length) return null;
   return (
     <div className="ts-conflicts" role="alert" data-testid="key-conflicts">
-      <div className="ts-conflicts-head">
-        <AlertTriangle size={14} /> {list.length === 1 ? "1 key conflict" : `${list.length} key conflicts`}: one key runs only the first command listed. Pick the one that keeps it.
+      <div className="ts-conflicts-head" title="A key bound twice runs only the first command; keep it on one">
+        <AlertTriangle size={14} /> {list.length === 1 ? "1 key conflict" : `${list.length} key conflicts`}
       </div>
       {list.map((c) => (
         <div key={`${c.context}|${c.key}`} className="ts-conflict" data-key={c.key} data-context={c.context}>
@@ -140,6 +132,7 @@ function ConflictList({ list }: { list: KeyConflict[] }): JSX.Element | null {
 }
 
 type Row = { context: Context; command: string; title: string; category: string; keys: string[] };
+type KeyFilter = "all" | "custom" | "conflicts";
 
 export function KeyboardPane(): JSX.Element {
   const s = useStore(settings);
@@ -151,8 +144,7 @@ export function KeyboardPane(): JSX.Element {
     setRecordedKey(null);
   };
   const [ctxFilter, setCtxFilter] = useState<Context | "all">("all");
-  const [onlyCustom, setOnlyCustom] = useState(false);
-  const [onlyConflicts, setOnlyConflicts] = useState(false);
+  const [show, setShow] = useState<KeyFilter>("all");
   const [recording, setRecording] = useState(false);
   const [capture, setCapture] = useState<{ context: Context; command: string } | null>(null);
   const bindings = useMemo(() => effectiveBindings(s.keymapPreset, s.keyOverrides), [s.keymapPreset, s.keyOverrides]);
@@ -182,8 +174,8 @@ export function KeyboardPane(): JSX.Element {
     const f = filter.trim().toLowerCase();
     return list.filter((r) => {
       if (ctxFilter !== "all" && r.context !== ctxFilter) return false;
-      if (onlyCustom && !overridden.has(`${r.context}|${r.command}`)) return false;
-      if (onlyConflicts && !r.keys.some((k) => clashKeys.has(`${r.context}|${r.command}|${k}`))) return false;
+      if (show === "custom" && !overridden.has(`${r.context}|${r.command}`)) return false;
+      if (show === "conflicts" && !r.keys.some((k) => clashKeys.has(`${r.context}|${r.command}|${k}`))) return false;
       if (recordedKey) return r.keys.includes(recordedKey);
       if (!f) return true;
       return (
@@ -195,7 +187,7 @@ export function KeyboardPane(): JSX.Element {
     });
     // overridden is derived from s.keyOverrides, which `bindings` already tracks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bindings, filter, recordedKey, ctxFilter, onlyCustom, onlyConflicts, clashKeys]);
+  }, [bindings, filter, recordedKey, ctxFilter, show, clashKeys]);
 
   const exportFile = async () => {
     const path = await bridge.saveDialog({ title: "Export Keyboard Shortcuts", filters: KEY_FILTERS, defaultPath: `turbospice-keys-${s.keymapPreset}.json` });
@@ -215,16 +207,44 @@ export function KeyboardPane(): JSX.Element {
       notify(`Import failed: ${e instanceof Error ? e.message : String(e)}`, "error");
     }
   };
+  const moreMenu = (e: ReactMouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    openContextMenu(
+      { x: r.right - 240, y: r.bottom + 2 },
+      [
+        { label: "Import…", icon: Upload, run: () => void importFile() },
+        { label: "Export…", icon: Download, run: () => void exportFile() },
+        { separator: true },
+        { label: "Cheat Sheet…", icon: Printer, run: () => void openPrintableCheatSheet() },
+      ],
+      { label: "Keyboard actions" },
+    );
+  };
+  const rowMenu = (e: ReactMouseEvent, row: Row, custom: boolean) => {
+    e.preventDefault();
+    openContextMenu({ x: e.clientX, y: e.clientY }, [
+      { label: "Add Key…", icon: Plus, run: () => setCapture({ context: row.context, command: row.command }) },
+      { label: "Clear Keys", icon: Eraser, disabled: !row.keys.length, run: () => setBinding(row.context, row.command, []) },
+      { label: "Reset to Profile", icon: RotateCcw, disabled: !custom, run: () => resetBinding(row.context, row.command) },
+    ]);
+  };
 
   return (
     <div className="ts-keypane">
-      <ProfilePicker value={s.keymapPreset} onPick={setProfile} />
-      <div className="ts-row spread ts-keytools">
+      <div className="ts-keyhead">
+        <span className="ts-keyhead-label">Keyboard profile</span>
+        <ProfileSelect value={s.keymapPreset} onPick={setProfile} />
+        <span className="grow" />
+        <button className="ts-icon-btn ts-keymore" aria-label="More keyboard actions" title="Import, export, cheat sheet" onClick={moreMenu}>
+          <MoreHorizontal size={16} />
+        </button>
+      </div>
+      <div className="ts-keytools">
         <div className="ts-keysearch">
           <Search size={13} />
           <input
             className="ts-input"
-            placeholder={recording ? "Press a key to find what it does…" : "Search commands, categories or keys…"}
+            placeholder={recording ? "Press a key…" : "Search commands or keys"}
             value={recordedKey ? formatKey(recordedKey) : filter}
             data-key={recordedKey ?? undefined}
             aria-label="Search shortcuts"
@@ -247,8 +267,8 @@ export function KeyboardPane(): JSX.Element {
               <X size={12} />
             </button>
           )}
-          <button className={`ts-btn small${recording ? " active" : ""}`} aria-pressed={recording} title="Search by pressing the key itself" onClick={() => setRecording(!recording)}>
-            <Keyboard size={13} /> {recording ? "Press a key…" : "Record key"}
+          <button className={`ts-icon-btn${recording ? " active" : ""}`} aria-pressed={recording} aria-label="Record key" title="Search by pressing the key" onClick={() => setRecording(!recording)}>
+            <Keyboard size={14} />
           </button>
         </div>
         <select className="ts-input ts-keyctx" aria-label="Editor" value={ctxFilter} onChange={(e) => setCtxFilter(e.target.value as Context | "all")}>
@@ -259,30 +279,11 @@ export function KeyboardPane(): JSX.Element {
             </option>
           ))}
         </select>
-        <label className="ts-check">
-          <input type="checkbox" checked={onlyCustom} onChange={(e) => setOnlyCustom(e.target.checked)} /> Custom
-        </label>
-        <label className="ts-check">
-          <input type="checkbox" checked={onlyConflicts} onChange={(e) => setOnlyConflicts(e.target.checked)} /> Conflicts
-        </label>
-      </div>
-      <div className="ts-row ts-keyactions">
-        <button className="ts-btn small" title="Save the profile and your custom keys to a JSON file" onClick={() => void exportFile()}>
-          <Download size={13} /> Export…
-        </button>
-        <button className="ts-btn small" title="Load a profile and custom keys from a JSON file" onClick={() => void importFile()}>
-          <Upload size={13} /> Import…
-        </button>
-        <button className="ts-btn small" onClick={() => void openPrintableCheatSheet()} title="A one-page cheat sheet of every editor's keys">
-          <Printer size={13} /> Cheat sheet…
-        </button>
-        <span className="grow" />
-        <span className="ts-dim">
-          {s.keyOverrides.length ? `${s.keyOverrides.length} custom key${s.keyOverrides.length === 1 ? "" : "s"} on top of ${profileInfo(s.keymapPreset).label}` : `${profileInfo(s.keymapPreset).label}, unchanged`}
-        </span>
-        <button className="ts-btn small" onClick={resetBindings} disabled={s.keyOverrides.length === 0}>
-          <RotateCcw size={13} /> Reset custom keys
-        </button>
+        <select className="ts-input ts-keyshow" aria-label="Show" value={show} onChange={(e) => setShow(e.target.value as KeyFilter)}>
+          <option value="all">All commands</option>
+          <option value="custom">Customized{s.keyOverrides.length ? ` (${s.keyOverrides.length})` : ""}</option>
+          <option value="conflicts">Conflicts{clashes.length ? ` (${clashes.length})` : ""}</option>
+        </select>
       </div>
       <ConflictList list={clashes} />
       <div className="ts-keytable">
@@ -297,21 +298,36 @@ export function KeyboardPane(): JSX.Element {
                 const custom = overridden.has(`${row.context}|${row.command}`);
                 const profileKeys = base.find((b) => b.context === row.context && b.command === row.command)?.keys ?? [];
                 return (
-                  <div key={`${row.context}|${row.command}`} className={`ts-keyrow${custom ? " custom" : ""}`} data-command={row.command} data-context={row.context}>
-                    <span className="title">
-                      {row.title}
-                      <span className="ts-keycat">{row.category}</span>
+                  <div
+                    key={`${row.context}|${row.command}`}
+                    className={`ts-keyrow${custom ? " custom" : ""}${isCap ? " capturing" : ""}`}
+                    data-command={row.command}
+                    data-context={row.context}
+                    onContextMenu={(e) => rowMenu(e, row, custom)}
+                  >
+                    <span className="title" title={custom ? `Customized. Profile: ${profileKeys.map((k) => formatKey(k)).join(", ") || "none"}` : row.category}>
+                      {row.title.replace(/…$/, "")}
+                    </span>
+                    <span className="ts-keyrow-tools">
+                      <button className="ts-icon-btn" title="Add a key" aria-label={`Add a key to ${row.title}`} onClick={() => setCapture({ context: row.context, command: row.command })}>
+                        <Plus size={13} />
+                      </button>
+                      {row.keys.length > 0 && (
+                        <button className="ts-icon-btn" title="Clear keys" aria-label={`Clear keys of ${row.title}`} onClick={() => setBinding(row.context, row.command, [])}>
+                          <Eraser size={13} />
+                        </button>
+                      )}
                       {custom && (
-                        <span className="ts-badge" title={`Profile: ${profileKeys.map((k) => formatKey(k)).join(", ") || "unbound"}`}>
-                          custom
-                        </span>
+                        <button className="ts-icon-btn" title="Reset to the profile" aria-label={`Reset keys of ${row.title}`} onClick={() => resetBinding(row.context, row.command)}>
+                          <RotateCcw size={13} />
+                        </button>
                       )}
                     </span>
                     <span className="keys">
                       {row.keys.map((k) => {
                         const clash = clashKeys.has(`${row.context}|${row.command}|${k}`);
                         return (
-                          <span key={k} className={`ts-keychip${clash ? " clash" : ""}`} title={clash ? "This key is also bound to another command here" : undefined}>
+                          <span key={k} className={`ts-keychip${clash ? " clash" : ""}`} title={clash ? "Also bound to another command here" : undefined}>
                             <kbd>{formatKey(k)}</kbd>
                             <button
                               className="ts-keychip-x"
@@ -329,13 +345,13 @@ export function KeyboardPane(): JSX.Element {
                           </span>
                         );
                       })}
-                      {!row.keys.length && !isCap && <span className="ts-dim">unbound</span>}
-                      {isCap ? (
+                      {isCap && (
                         <input
                           className="ts-input capture"
                           autoFocus
                           readOnly
-                          value="Press a key… (Esc cancels)"
+                          value="Press a key…"
+                          title="Esc cancels"
                           onBlur={() => setCapture(null)}
                           onKeyDown={(e) => {
                             e.preventDefault();
@@ -347,17 +363,7 @@ export function KeyboardPane(): JSX.Element {
                             void assignKey(row.context, row.command, k, row.keys);
                           }}
                         />
-                      ) : (
-                        <button className="ts-icon-btn" title="Add a key: click, then press it" aria-label={`Add a key to ${row.title}`} onClick={() => setCapture({ context: row.context, command: row.command })}>
-                          <Plus size={13} />
-                        </button>
                       )}
-                      <button className="ts-icon-btn" title="Remove every key of this command" aria-label={`Clear keys of ${row.title}`} disabled={!row.keys.length} onClick={() => setBinding(row.context, row.command, [])}>
-                        <Eraser size={13} />
-                      </button>
-                      <button className="ts-icon-btn" title="Back to the profile's keys" aria-label={`Reset keys of ${row.title}`} disabled={!custom} onClick={() => resetBinding(row.context, row.command)}>
-                        <RotateCcw size={13} />
-                      </button>
                     </span>
                   </div>
                 );
@@ -365,8 +371,8 @@ export function KeyboardPane(): JSX.Element {
             </div>
           );
         })}
-        {!rows.length && <div className="ts-keyempty ts-dim">No command matches.</div>}
-        {ctxFilter === "all" && !onlyCustom && !onlyConflicts && !filter && (
+        {!rows.length && <div className="ts-keyempty ts-dim">No matches</div>}
+        {ctxFilter === "all" && show === "all" && !filter && (
           <div>
             <div className="ts-keytable-head">
               <MousePointer2 size={12} /> Mouse and fixed keys

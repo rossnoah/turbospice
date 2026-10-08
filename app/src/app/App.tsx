@@ -16,6 +16,7 @@ import { ToastHost } from "../ui/toast";
 import { useEmitter, useStore } from "../util/store";
 import { WaveformController, waveCommands } from "../waveform";
 import { workspace } from "../workspace/workspace";
+import { startAgentBridge } from "./agent";
 import { appCommands } from "./appCommands";
 import { closeAll, openPath } from "./documents";
 import { installKeyboard, runDeduped } from "./keyboard";
@@ -23,7 +24,7 @@ import { MenuBar } from "./MenuBar";
 import { installNativeMenu } from "./nativeMenu";
 import { CommandPalette } from "./palette";
 import { StatusBar } from "./StatusBar";
-import { Toolbar } from "./Toolbar";
+import { BackToRibbon, Toolbar } from "./Toolbar";
 import { WorkspaceView } from "./WorkspaceView";
 import { DockLayout } from "./layout/DockLayout";
 import { registerBuiltinPanels } from "./panels/builtinPanels";
@@ -76,7 +77,6 @@ export function initApp(): void {
         const kept = s.symbolPaths.filter((p) => p.replace(/[\\/]+$/, "") !== sym);
         if (kept.length !== s.symbolPaths.length) patch.symbolPaths = kept;
       }
-      if (!s.simulator.command && d.dev_simulator) patch.simulator = { command: d.dev_simulator, args: [] };
       if (Object.keys(patch).length) updateSettings(patch);
     })
     .catch(() => undefined);
@@ -134,6 +134,17 @@ export function App() {
     return workspace.changed.subscribe(update);
   }, []);
 
+  // Agents attached over MCP work on these documents.
+  useEffect(() => {
+    let stop: (() => void) | null = null;
+    let gone = false;
+    void startAgentBridge().then((s) => (gone ? s() : (stop = s)));
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  }, []);
+
   // Desktop: drag & drop files, and confirm closing with unsaved changes.
   useEffect(() => {
     if (!isTauri) return;
@@ -177,7 +188,14 @@ export function App() {
         <>
           {macOverlayTitlebar && <OverlayTitle />}
           {!isTauri && <MenuBar />}
-          {s.showToolbar && <Toolbar />}
+          {s.showToolbar ? (
+            <Toolbar />
+          ) : (
+            <div className="ts-toolbar ts-toolbar-min" role="toolbar">
+              <div className="ts-toolbar-fill" />
+              <BackToRibbon />
+            </div>
+          )}
         </>
       ) : (
         <Ribbon />

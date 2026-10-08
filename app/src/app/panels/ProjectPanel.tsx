@@ -294,7 +294,7 @@ export function ProjectPanel(): JSX.Element {
   const active = workspace.activeDoc();
   // Block instances appear under their root sheet's design tree.
   const roots = docs.filter((d) => !(d instanceof SchematicController && d.instance));
-  if (!docs.length) return <div className="cp-note">No open files. Use File → Open or New.</div>;
+  if (!docs.length) return <div className="cp-note">None</div>;
   return (
     <div className="pj-panel">
       <Breadcrumb active={active} />

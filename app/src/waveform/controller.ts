@@ -82,21 +82,21 @@ export interface IntegrationCard {
   result: IntegrateResult;
 }
 
-const HINT = "Drag: zoom box · Wheel: zoom X (Shift/axis: Y) · Right-drag or Ctrl+drag: pan · Click an axis: edit it · Right-click: menu";
+const HINT = "Drag: zoom · Wheel: zoom X · Right-drag: pan · Right-click: menu";
 const COALESCE_MS = 600;
 
 const MODE_HINTS: Partial<Record<WaveMode, string>> = {
-  zoomArea: "Zoom area: drag a rectangle (Esc to cancel)",
-  delete: "Delete: click a trace, label or annotation (Esc to finish)",
-  text: "Place text: click where the text goes (Esc to cancel)",
-  line: "Draw line: drag from start to end (Esc to finish)",
-  arrow: "Draw arrow: drag from tail to head (Esc to finish)",
-  box: "Draw box: drag a rectangle (Esc to finish)",
-  ellipse: "Draw ellipse: drag its bounding box (Esc to finish)",
-  move: "Move: drag an annotation (Esc to finish)",
-  stretch: "Stretch: drag an annotation's end point (Esc to finish)",
-  duplicate: "Duplicate: drag an annotation to copy it (Esc to finish)",
-  pan: "Pan: drag the plot (Esc to finish)",
+  zoomArea: "Zoom: drag a rectangle · Esc to cancel",
+  delete: "Delete: click a trace or label · Esc to exit",
+  text: "Text: click to place · Esc to cancel",
+  line: "Line: drag · Esc to exit",
+  arrow: "Arrow: drag tail to head · Esc to exit",
+  box: "Box: drag · Esc to exit",
+  ellipse: "Ellipse: drag · Esc to exit",
+  move: "Move: drag an annotation · Esc to exit",
+  stretch: "Stretch: drag an end point · Esc to exit",
+  duplicate: "Duplicate: drag an annotation · Esc to exit",
+  pan: "Pan: drag the plot · Esc to exit",
 };
 
 export class WaveformController extends DocController {

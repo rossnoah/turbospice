@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WaveDataset } from "../model/wave";
-import { cursorDiffs } from "./CursorReadout";
+import { fmtReadout, readoutGrid } from "./CursorReadout";
 import { SeriesCache, dB, defaultTraces, interpAt, nearestIndex, phaseDeg, resolveTrace, runLabel, seriesRangeIn } from "./data";
 
 describe("complex conversions", () => {
@@ -78,21 +78,45 @@ describe("dataset helpers", () => {
   });
 });
 
-describe("cursor diffs", () => {
-  it("computes Δx, 1/Δx, Δy and slope", () => {
+describe("cursor readout grid", () => {
+  it("transient: Time | Value, with Δ, Freq and Slope rows", () => {
     const a = { index: 0 as const, traceName: "V(out)", color: 0, x: 1e-3, xUnit: "s", values: [{ label: "y", value: 1, unit: "V" }], runLabel: null, run: 0, runIndex: 0, runCount: 1 };
     const b = { ...a, index: 1 as const, x: 3e-3, values: [{ label: "y", value: 2, unit: "V" }] };
-    const d = Object.fromEntries(cursorDiffs(a, b).map((r) => [r.label, r.text]));
-    expect(d["Δx"]).toBe("2ms");
-    expect(d["1/Δx"]).toBe("500Hz");
-    expect(d["Δy"]).toBe("1V");
-    expect(d["Slope"]).toBe("500V/s");
+    const g = readoutGrid(a, b);
+    expect(g.cols).toEqual(["Time", "Value"]);
+    expect(g.rows.map((r) => r.kind)).toEqual(["cursor", "cursor", "delta", "freq", "slope"]);
+    expect(g.rows.map((r) => r.label)).toEqual(["1", "2", "Δ", "Freq", "Slope"]);
+    expect(g.rows[0].cells).toEqual(["1\u2009ms", "1\u2009V"]);
+    expect(g.rows[2].cells).toEqual(["2\u2009ms", "1\u2009V"]);
+    expect(g.rows[3].cells).toEqual(["500\u2009Hz", ""]);
+    expect(g.rows[4].cells).toEqual(["", "500\u2009V/s"]);
   });
-  it("complex ratio in dB and Δphase", () => {
-    const base = { traceName: "V(out)", color: 0, xUnit: "Hz", runLabel: null, run: 0, runIndex: 0, runCount: 1, values: [] };
-    const a = { ...base, index: 0 as const, x: 10, complex: { re: 1, im: 0 } };
-    const b = { ...base, index: 1 as const, x: 100, complex: { re: 0, im: 0.1 } };
-    const d = Object.fromEntries(cursorDiffs(a, b).map((r) => [r.label, r.text]));
-    expect(d["Ratio"]).toBe("-20dB ∠ 90°".replace("-", "−"));
+  it("readout values: 5 significant digits, thin space before the unit", () => {
+    expect(fmtReadout(1 / 1.5e-3, "Hz")).toBe("666.67\u2009Hz");
+    expect(fmtReadout(-0.5114, "dB")).toBe("−0.511\u2009dB");
+    expect(fmtReadout(-19.46, "°")).toBe("−19.46°");
+    expect(fmtReadout(0, "V")).toBe("0\u2009V");
+    expect(fmtReadout(NaN, "V")).toBe("");
+  });
+  it("AC: Freq | Mag | Phase, group delay only on request", () => {
+    const base = { traceName: "V(out)", color: 0, xUnit: "Hz", runLabel: null, run: 0, runIndex: 0, runCount: 1 };
+    const vals = (m: number, p: number) => [
+      { label: "Mag", value: m, unit: "dB" },
+      { label: "Phase", value: p, unit: "°" },
+      { label: "Group delay", value: 1e-6, unit: "s" },
+    ];
+    const a = { ...base, index: 0 as const, x: 10, values: vals(0, -10), complex: { re: 1, im: 0 } };
+    const b = { ...base, index: 1 as const, x: 100, values: vals(-20, -55), complex: { re: 0, im: 0.1 } };
+    const g = readoutGrid(a, b);
+    expect(g.cols).toEqual(["Freq", "Mag", "Phase"]);
+    expect(g.rows.map((r) => r.kind)).toEqual(["cursor", "cursor", "delta"]);
+    expect(g.rows[2].cells).toEqual(["90\u2009Hz", "−20\u2009dB", "−45°"]);
+    expect(readoutGrid(a, b, { groupDelay: true }).cols).toEqual(["Freq", "Mag", "Phase", "Grp delay"]);
+  });
+  it("one cursor: just its row", () => {
+    const a = { index: 1 as const, traceName: "I(R1)", color: 0, x: 0.5, xUnit: "s", values: [{ label: "y", value: 2e-3, unit: "A" }], runLabel: null, run: 0, runIndex: 0, runCount: 1 };
+    const g = readoutGrid(null, a);
+    expect(g.rows).toHaveLength(1);
+    expect(g.rows[0].label).toBe("2");
   });
 });

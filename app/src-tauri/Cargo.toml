@@ -27,6 +27,8 @@ serde_json = "1"
 num-complex = "0.4"
 tspice-wave = { path = "../../crates/tspice-wave" }
 tspice-app-core = { path = "core" }
+tspice-mcp = { path = "../../crates/tspice-mcp" }
+tspice-session = { path = "../../crates/tspice-session" }
 
 [profile.dev.package."*"]
 opt-level = 2

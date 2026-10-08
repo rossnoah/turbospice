@@ -18,7 +18,7 @@ import { viewPrefs } from "./prefs";
 import { wireCurrent } from "./probe";
 import { renderScene } from "./render";
 import { drawDiagnostics } from "./diagnosticsOverlay";
-import { EmptyState, ModeBar, ZoomControls } from "./ViewChrome";
+import { EmptyState, ZoomControls } from "./ViewChrome";
 import { PART_DND } from "./dnd";
 import "./schematic.css";
 import "./edit.css";
@@ -350,7 +350,6 @@ export function SchematicView(props: { doc: SchematicController }): JSX.Element 
 
   return (
     <div className="sch-host">
-      <ModeBar doc={doc} />
       <div ref={wrapRef} className="sch-view">
         <canvas ref={canvasRef} className="sch-canvas" tabIndex={0} aria-label={`Schematic ${doc.title()}`} />
         {doc.kind === "schematic" && <EmptyState doc={doc} />}

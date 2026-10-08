@@ -148,7 +148,7 @@ function PaletteBody({ onRun }: { onRun: (id: string) => void }) {
                 <span className="title">
                   {it.title} <span className="cat">{it.subtitle}</span>
                 </span>
-                <span className="sub">{it.description ?? it.subtitle}</span>
+                {it.description && it.description !== it.subtitle && <span className="sub">{it.description}</span>}
               </span>
               {it.hint && <kbd>{it.hint}</kbd>}
               {idx === sel && <CornerDownLeft size={14} className="enter" />}

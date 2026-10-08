@@ -577,6 +577,41 @@ impl Session {
         ops.iter().map(|op| self.apply(id, op)).collect()
     }
 
+    /// Replace the content to mirror an editor that owns the document (the
+    /// app): not an edit, so no undo entry, no log entry and no event.
+    /// `dirty` is set to the editor's state.
+    pub fn sync_text(&mut self, id: DocId, text: &str, dirty: bool) -> Result<(), SessionError> {
+        let d = self.doc_mut(id)?;
+        match &mut d.content {
+            Content::Schematic(s) => {
+                if s.to_text() != text {
+                    *s = Schematic::parse_str(text);
+                }
+            }
+            Content::Netlist(t) => {
+                if t != text {
+                    *t = text.to_string();
+                }
+            }
+            Content::Results => {
+                return Err(SessionError::Invalid(
+                    "results documents have no text".into(),
+                ));
+            }
+        }
+        d.dirty = dirty;
+        Ok(())
+    }
+
+    /// Drop cached results (and the last run's log) so the next read loads
+    /// them again from disk, e.g. after another process re-simulated.
+    pub fn forget_results(&mut self, id: DocId) -> Result<(), SessionError> {
+        let d = self.doc_mut(id)?;
+        d.results = None;
+        d.last_log = None;
+        Ok(())
+    }
+
     /// Replace the whole content (undoable).
     pub fn set_text(&mut self, id: DocId, text: &str) -> Result<OpEffect, SessionError> {
         self.apply(

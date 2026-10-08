@@ -165,7 +165,6 @@ export function ComponentsPanel(): JSX.Element {
         <Search size={13} />
         <input placeholder="Search parts (e.g. opamp, 1N4148)" value={q} onChange={(e) => setQ(e.target.value)} spellCheck={false} autoCorrect="off" aria-label="Search parts" />
       </label>
-      {!doc && <div className="cp-note">Open a schematic to place parts.</div>}
       <div className="cp-scroll">
         {error && <div className="cp-note err">Library unavailable: {error}</div>}
         {!loaded && !error && (

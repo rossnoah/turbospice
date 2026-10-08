@@ -1,4 +1,4 @@
-import { Command, Moon, Settings, Sun } from "lucide-react";
+import { Command, LayoutPanelTop, Moon, Settings, Sun } from "lucide-react";
 import { formatKey, keysFor } from "../commands/keymap";
 import { commandsChanged, getCommand, isEnabled } from "../commands/registry";
 import { settings } from "../settings/settings";
@@ -67,6 +67,7 @@ export function Toolbar() {
     <div className="ts-toolbar" role="toolbar">
       {ids.map((id, i) => (id === "|" ? <span key={i} className="ts-tool-sep" /> : <ToolButton key={id} id={id} ctx={ctx} />))}
       <div className="ts-toolbar-fill" />
+      <BackToRibbon />
       <button className="ts-palette-btn" onClick={() => runDeduped("app.commandPalette")}>
         <Command size={13} />
         <span>Search commands</span>
@@ -79,5 +80,22 @@ export function Toolbar() {
         <Settings size={16} strokeWidth={1.75} />
       </button>
     </div>
+  );
+}
+
+/**
+ * Always-visible, labelled way out of the classic layout, so a user who
+ * switched by accident can get the ribbon back without knowing the menus.
+ */
+export function BackToRibbon() {
+  return (
+    <button
+      className="ts-palette-btn ts-back-to-ribbon"
+      onClick={() => runDeduped("view.classicToolbar")}
+      title="Switch back to the ribbon toolbar (View › Classic Toolbar)"
+    >
+      <LayoutPanelTop size={14} strokeWidth={1.9} color="#2b6cd4" />
+      <span>Show Ribbon</span>
+    </button>
   );
 }
