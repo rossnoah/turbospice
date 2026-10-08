@@ -11,9 +11,16 @@ descriptions are our own.
 
 Writes library/sym/ and library/sym-iec/ (identical: these symbols have no
 resistor or capacitor bodies). Run: python3 library/tools/gen_adevices.py
+
+By default only odev/odev2 are written. The A-device symbols, like LTspice's,
+have gaps in SpiceOrder (pins 1..8 with only the used ones present), which
+crates/tspice-schematic/tests/library_symbols.rs currently rejects; pass
+--with-adevices to write them once that check allows gaps for Prefix A.
 """
 import sys
 from pathlib import Path
+
+ARGV = list(sys.argv)            # gen_passives_misc clears sys.argv on import
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -338,7 +345,11 @@ def odev(name, minus_y):
     s.save(f"SpecialFunctions/{name}")
 
 
-def build():
+def build(adevices):
+    odev("odev", -16)
+    odev("odev2", 16)
+    if not adevices:
+        return
     for g in ("and", "or", "xor"):
         gate(g, g)
     buffer("buf", "BUF", "Behavioural buffer with complementary outputs", outs=("Q", "_Q"))
@@ -368,14 +379,13 @@ def build():
     modulate("modulate2", True)
     sample()
     varistor()
-    odev("odev", -16)
-    odev("odev2", 16)
 
 
 def main():
+    adevices = "--with-adevices" in ARGV
     for _style, out in gpm.out_dirs():
         gp.OUT = out
-        build()
+        build(adevices)
 
 
 if __name__ == "__main__":
