@@ -9,10 +9,42 @@ function split(p: string): string[] {
   return p.split(/[\\/]+/).filter(Boolean);
 }
 
-/** Pinned first (in pin order), then the rest in recency order. */
+/** A path's identity for de-duplication: separators and trailing slashes don't count. */
+export function samePathKey(p: string): string {
+  return p.replace(/\\/g, "/").replace(/\/{2,}/g, "/").replace(/\/+$/, "");
+}
+
+/** Pinned first (in pin order), then the rest in recency order; each file once. */
 export function orderedRecent(recent: string[] = settings.get().recentFiles, pinned: string[] = settings.get().pinnedRecent): string[] {
   const pins = pinned.filter((p) => recent.includes(p));
-  return [...pins, ...recent.filter((p) => !pins.includes(p))];
+  const seen = new Set<string>();
+  return [...pins, ...recent.filter((p) => !pins.includes(p))].filter((p) => {
+    const k = samePathKey(p);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+/** A folder for display: the home folder as `~`. */
+export function shortDir(dir: string, home: string | null): string {
+  const d = samePathKey(dir);
+  const h = home ? samePathKey(home) : "";
+  if (h && (d === h || d.startsWith(`${h}/`))) return `~${d.slice(h.length)}`;
+  return d || "/";
+}
+
+/** A modified time for the Recent list: time today, "Yesterday", the date this year, else the full date. */
+export function formatModified(ms: number, now: number = Date.now()): string {
+  const d = new Date(ms);
+  const n = new Date(now);
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((day(n) - day(d)) / 86_400_000);
+  const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  if (days === 0) return `Today ${time}`;
+  if (days === 1) return `Yesterday ${time}`;
+  if (d.getFullYear() === n.getFullYear()) return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
 export function removeRecent(path: string): void {
