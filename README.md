@@ -6,7 +6,8 @@ A modern, LTspice-compatible circuit simulator and schematic editor. The engine 
 - **Same netlist dialect as LTspice**, including its quirks (`M` means milli, `3k4`, `^` as XOR, hidden inductor and capacitor parasitics, and so on). See `re/docs/spec/`.
 - **Writes LTspice-compatible output:** `.raw` (binary and ASCII), `.log`, `.meas` results and the `.db` file.
 - **Measured against LTspice itself.** Every circuit under `conformance/` is checked against outputs from real LTspice 26.1.1; the results are in `conformance/REPORT.md`.
-- **Agent-first.** The `tspice` CLI has JSON output and stable exit codes. `tspice mcp` is an MCP server with 31 tools, and `tspice serve` is a JSON-RPC daemon.
+- **Agent-first.** The `tspice` CLI has JSON output and stable exit codes. `tspice mcp` is an MCP server with 32 tools, and `tspice serve` is a JSON-RPC daemon.
+- **Takes circuits from KiCad.** KiCad's SPICE exports are recognised and lowered, and `tspice kicad import` turns a KiCad/Cathode hand-off bundle into a subcircuit plus testbench, with generic stand-ins for parts that have no model (`docs/integration/`).
 
 ## Quick start
 
