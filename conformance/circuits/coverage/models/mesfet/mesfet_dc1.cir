@@ -1,0 +1,57 @@
+* MESFET NMF (Statz), dc bench: vto vt0 beta b alpha lambda rd rs
+* tspice: tier=known-diff reason="small-diff: rd=0: reported source current Is at Vds<0 differs (LTspice 0, ours 16 mA)"
+Vd d 0 0
+Vg g 0 0
+Zbase d g 0 MB
+Zvto0 d g 0 Mvto0
+Zvto1 d g 0 Mvto1
+Zvto2 d g 0 Mvto2
+Zvt00 d g 0 Mvt00
+Zvt01 d g 0 Mvt01
+Zvt02 d g 0 Mvt02
+Zbeta0 d g 0 Mbeta0
+Zbeta1 d g 0 Mbeta1
+Zbeta2 d g 0 Mbeta2
+Zb0 d g 0 Mb0
+Zb1 d g 0 Mb1
+Zb2 d g 0 Mb2
+Zalpha0 d g 0 Malpha0
+Zalpha1 d g 0 Malpha1
+Zalpha2 d g 0 Malpha2
+Zlambda0 d g 0 Mlambda0
+Zlambda1 d g 0 Mlambda1
+Zlambda2 d g 0 Mlambda2
+Zrd0 d g 0 Mrd0
+Zrd1 d g 0 Mrd1
+Zrd2 d g 0 Mrd2
+Zrs0 d g 0 Mrs0
+Zrs1 d g 0 Mrs1
+Zrs2 d g 0 Mrs2
+.model MB NMF(vto=-2 beta=2.5e-3 rd=1 rs=1)
+.model Mvto0 NMF(vto=-4 beta=2.5e-3 rd=1 rs=1)
+.model Mvto1 NMF(vto=-1 beta=2.5e-3 rd=1 rs=1)
+.model Mvto2 NMF(vto=0.5 beta=2.5e-3 rd=1 rs=1)
+.model Mvt00 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 vt0=-3)
+.model Mvt01 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 vt0=-1.5)
+.model Mvt02 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 vt0=-0.5)
+.model Mbeta0 NMF(vto=-2 beta=1e-4 rd=1 rs=1)
+.model Mbeta1 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1)
+.model Mbeta2 NMF(vto=-2 beta=1e-1 rd=1 rs=1)
+.model Mb0 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 b=0)
+.model Mb1 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 b=0.3)
+.model Mb2 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 b=3)
+.model Malpha0 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 alpha=0.5)
+.model Malpha1 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 alpha=2)
+.model Malpha2 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 alpha=10)
+.model Mlambda0 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 lambda=0)
+.model Mlambda1 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 lambda=0.05)
+.model Mlambda2 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 lambda=0.5)
+.model Mrd0 NMF(vto=-2 beta=2.5e-3 rd=0 rs=1)
+.model Mrd1 NMF(vto=-2 beta=2.5e-3 rd=10 rs=1)
+.model Mrd2 NMF(vto=-2 beta=2.5e-3 rd=1000 rs=1)
+.model Mrs0 NMF(vto=-2 beta=2.5e-3 rd=1 rs=0)
+.model Mrs1 NMF(vto=-2 beta=2.5e-3 rd=1 rs=10)
+.model Mrs2 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1000)
+.dc Vd -1.25 6 0.5 Vg -3 0.5 0.5
+.options numdgt=16 plotwinsize=0
+.end

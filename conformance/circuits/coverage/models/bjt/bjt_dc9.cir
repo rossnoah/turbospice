@@ -1,0 +1,57 @@
+* BJT Gummel-Poon, dc bench: p_bf p_eg p_ikf p_is p_isc p_nc p_nf p_tikf1
+* tspice: tier=known-diff reason="unsupported: p_bf/p_eg/p_ikf/p_is/p_isc/p_nc/p_nf/p_tikf1 parasitic substrate PNP not modelled"
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qpbf0 c b 0 Mpbf0
+Qpbf1 c b 0 Mpbf1
+Qpbf2 c b 0 Mpbf2
+Qpeg0 c b 0 Mpeg0
+Qpeg1 c b 0 Mpeg1
+Qpeg2 c b 0 Mpeg2
+Qpikf0 c b 0 Mpikf0
+Qpikf1 c b 0 Mpikf1
+Qpikf2 c b 0 Mpikf2
+Qpis0 c b 0 Mpis0
+Qpis1 c b 0 Mpis1
+Qpis2 c b 0 Mpis2
+Qpisc0 c b 0 Mpisc0
+Qpisc1 c b 0 Mpisc1
+Qpisc2 c b 0 Mpisc2
+Qpnc0 c b 0 Mpnc0
+Qpnc1 c b 0 Mpnc1
+Qpnc2 c b 0 Mpnc2
+Qpnf0 c b 0 Mpnf0
+Qpnf1 c b 0 Mpnf1
+Qpnf2 c b 0 Mpnf2
+Qptikf10 c b 0 Mptikf10
+Qptikf11 c b 0 Mptikf11
+Qptikf12 c b 0 Mptikf12
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mpbf0 NPN(Rb=100 Rc=5 Re=1 p_bf=1)
+.model Mpbf1 NPN(Rb=100 Rc=5 Re=1 p_bf=10)
+.model Mpbf2 NPN(Rb=100 Rc=5 Re=1 p_bf=100)
+.model Mpeg0 NPN(Rb=100 Rc=5 Re=1 p_eg=0.5)
+.model Mpeg1 NPN(Rb=100 Rc=5 Re=1 p_eg=1.1)
+.model Mpeg2 NPN(Rb=100 Rc=5 Re=1 p_eg=1.5)
+.model Mpikf0 NPN(Rb=100 Rc=5 Re=1 p_ikf=1e-3)
+.model Mpikf1 NPN(Rb=100 Rc=5 Re=1 p_ikf=1e-2)
+.model Mpikf2 NPN(Rb=100 Rc=5 Re=1 p_ikf=1)
+.model Mpis0 NPN(Rb=100 Rc=5 Re=1 p_is=1e-17)
+.model Mpis1 NPN(Rb=100 Rc=5 Re=1 p_is=1e-16)
+.model Mpis2 NPN(Rb=100 Rc=5 Re=1 p_is=1e-15)
+.model Mpisc0 NPN(Rb=100 Rc=5 Re=1 p_isc=1e-15)
+.model Mpisc1 NPN(Rb=100 Rc=5 Re=1 p_isc=1e-14)
+.model Mpisc2 NPN(Rb=100 Rc=5 Re=1 p_isc=1e-13)
+.model Mpnc0 NPN(Rb=100 Rc=5 Re=1 p_nc=1)
+.model Mpnc1 NPN(Rb=100 Rc=5 Re=1 p_nc=2)
+.model Mpnc2 NPN(Rb=100 Rc=5 Re=1 p_nc=3)
+.model Mpnf0 NPN(Rb=100 Rc=5 Re=1 p_nf=1)
+.model Mpnf1 NPN(Rb=100 Rc=5 Re=1 p_nf=1.1)
+.model Mpnf2 NPN(Rb=100 Rc=5 Re=1 p_nf=1.5)
+.model Mptikf10 NPN(Rb=100 Rc=5 Re=1 p_tikf1=-1e-3)
+.model Mptikf11 NPN(Rb=100 Rc=5 Re=1 p_tikf1=0)
+.model Mptikf12 NPN(Rb=100 Rc=5 Re=1 p_tikf1=1e-3)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

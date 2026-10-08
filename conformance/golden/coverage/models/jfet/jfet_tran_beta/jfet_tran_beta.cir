@@ -1,0 +1,24 @@
+* JFET NJF, tran bench: beta
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dbeta0),V(dbeta1),V(dbeta2)
+Vdd vdd 0 10
+Vg g 0 PULSE(-3 0 50n 2n 2n 200n 500n)
+Rgbase g gbase 100
+Jbase dbase gbase 0 MB
+Rbase vdd dbase 1k
+Rgbeta0 g gbeta0 100
+Jbeta0 dbeta0 gbeta0 0 Mbeta0
+Rbeta0 vdd dbeta0 1k
+Rgbeta1 g gbeta1 100
+Jbeta1 dbeta1 gbeta1 0 Mbeta1
+Rbeta1 vdd dbeta1 1k
+Rgbeta2 g gbeta2 100
+Jbeta2 dbeta2 gbeta2 0 Mbeta2
+Rbeta2 vdd dbeta2 1k
+.model MB NJF(vto=-2 beta=1e-3 rd=1 rs=1)
+.model Mbeta0 NJF(vto=-2 beta=1e-4 rd=1 rs=1)
+.model Mbeta1 NJF(vto=-2 beta=1e-3 rd=1 rs=1)
+.model Mbeta2 NJF(vto=-2 beta=1e-2 rd=1 rs=1)
+.save V(gbase) V(dbase) V(gbeta0) V(dbeta0) V(gbeta1) V(dbeta1) V(gbeta2) V(dbeta2)
+.tran 0 500n 0 0.5n
+.options numdgt=16 plotwinsize=0
+.end

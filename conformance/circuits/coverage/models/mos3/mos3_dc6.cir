@@ -1,0 +1,45 @@
+* MOSFET level 3, dc bench: lmax wmin wmax rb rg rds
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mlmax0 d g 0 b Mlmax0 L=2u W=20u
+Mlmax1 d g 0 b Mlmax1 L=2u W=20u
+Mlmax2 d g 0 b Mlmax2 L=2u W=20u
+Mwmin0 d g 0 b Mwmin0 L=2u W=20u
+Mwmin1 d g 0 b Mwmin1 L=2u W=20u
+Mwmin2 d g 0 b Mwmin2 L=2u W=20u
+Mwmax0 d g 0 b Mwmax0 L=2u W=20u
+Mwmax1 d g 0 b Mwmax1 L=2u W=20u
+Mwmax2 d g 0 b Mwmax2 L=2u W=20u
+Mrb0 d g 0 b Mrb0 L=2u W=20u
+Mrb1 d g 0 b Mrb1 L=2u W=20u
+Mrb2 d g 0 b Mrb2 L=2u W=20u
+Mrg0 d g 0 b Mrg0 L=2u W=20u
+Mrg1 d g 0 b Mrg1 L=2u W=20u
+Mrg2 d g 0 b Mrg2 L=2u W=20u
+Mrds0 d g 0 b Mrds0 L=2u W=20u
+Mrds1 d g 0 b Mrds1 L=2u W=20u
+Mrds2 d g 0 b Mrds2 L=2u W=20u
+.model MB NMOS(level=3 kp=50u vto=0.7 tox=50n)
+.model Mlmax0 NMOS(level=3 kp=50u vto=0.7 tox=50n lmax=1)
+.model Mlmax1 NMOS(level=3 kp=50u vto=0.7 tox=50n lmax=1)
+.model Mlmax2 NMOS(level=3 kp=50u vto=0.7 tox=50n lmax=1)
+.model Mwmin0 NMOS(level=3 kp=50u vto=0.7 tox=50n wmin=0)
+.model Mwmin1 NMOS(level=3 kp=50u vto=0.7 tox=50n wmin=1u)
+.model Mwmin2 NMOS(level=3 kp=50u vto=0.7 tox=50n wmin=1u)
+.model Mwmax0 NMOS(level=3 kp=50u vto=0.7 tox=50n wmax=1)
+.model Mwmax1 NMOS(level=3 kp=50u vto=0.7 tox=50n wmax=1)
+.model Mwmax2 NMOS(level=3 kp=50u vto=0.7 tox=50n wmax=1)
+.model Mrb0 NMOS(level=3 kp=50u vto=0.7 tox=50n rb=0)
+.model Mrb1 NMOS(level=3 kp=50u vto=0.7 tox=50n rb=10)
+.model Mrb2 NMOS(level=3 kp=50u vto=0.7 tox=50n rb=1000)
+.model Mrg0 NMOS(level=3 kp=50u vto=0.7 tox=50n rg=0)
+.model Mrg1 NMOS(level=3 kp=50u vto=0.7 tox=50n rg=10)
+.model Mrg2 NMOS(level=3 kp=50u vto=0.7 tox=50n rg=1000)
+.model Mrds0 NMOS(level=3 kp=50u vto=0.7 tox=50n rds=1e3)
+.model Mrds1 NMOS(level=3 kp=50u vto=0.7 tox=50n rds=1e6)
+.model Mrds2 NMOS(level=3 kp=50u vto=0.7 tox=50n rds=1e9)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

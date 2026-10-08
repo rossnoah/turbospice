@@ -1,0 +1,15 @@
+* Resistor RES model, temp bench: mfg pn
+* tspice: tier=known-diff reason="error-vs-ok: resistor instance mfg=/pn= string values rejected (LTspice accepts and ignores)"
+V1 a 0 1
+Rbase a 0 MB 1k
+Ripmfg0 a 0 MB 1k mfg=Acme
+Ripmfg1 a 0 MB 1k mfg=X
+Ripmfg2 a 0 MB 1k mfg=none
+Rippn0 a 0 MB 1k pn=x
+Rippn1 a 0 MB 1k pn=y
+Rippn2 a 0 MB 1k pn=z
+.model MB RES
+.dc V1 1 2 1
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

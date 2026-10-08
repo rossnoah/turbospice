@@ -1,0 +1,37 @@
+* Capacitor CAP model geometry (cj/cjsw), geo bench: cj cjsw defw narrow l w
+V1 a 0 1 AC 1
+Cbase a 0 MB l=10u w=2u
+Ccj0 a 0 Mcj0 l=10u w=2u
+Ccj1 a 0 Mcj1 l=10u w=2u
+Ccj2 a 0 Mcj2 l=10u w=2u
+Ccjsw0 a 0 Mcjsw0 l=10u w=2u
+Ccjsw1 a 0 Mcjsw1 l=10u w=2u
+Ccjsw2 a 0 Mcjsw2 l=10u w=2u
+Cdefw0 a 0 Mdefw0 l=10u w=2u
+Cdefw1 a 0 Mdefw1 l=10u w=2u
+Cdefw2 a 0 Mdefw2 l=10u w=2u
+Cnarrow0 a 0 Mnarrow0 l=10u w=2u
+Cnarrow1 a 0 Mnarrow1 l=10u w=2u
+Cnarrow2 a 0 Mnarrow2 l=10u w=2u
+Cipl0 a 0 MB l=10u w=2u l=1u
+Cipl1 a 0 MB l=10u w=2u l=10u
+Cipl2 a 0 MB l=10u w=2u l=100u
+Cipw0 a 0 MB l=10u w=2u w=0.5u
+Cipw1 a 0 MB l=10u w=2u w=2u
+Cipw2 a 0 MB l=10u w=2u w=20u
+.model MB CAP(cj=1e-3)
+.model Mcj0 CAP(cj=1e-4)
+.model Mcj1 CAP(cj=1e-3)
+.model Mcj2 CAP(cj=1e-2)
+.model Mcjsw0 CAP(cj=1e-3 cjsw=1e-10)
+.model Mcjsw1 CAP(cj=1e-3 cjsw=1e-9)
+.model Mcjsw2 CAP(cj=1e-3 cjsw=1e-8)
+.model Mdefw0 CAP(cj=1e-3 defw=1u)
+.model Mdefw1 CAP(cj=1e-3 defw=10u)
+.model Mdefw2 CAP(cj=1e-3 defw=100u)
+.model Mnarrow0 CAP(cj=1e-3 narrow=0)
+.model Mnarrow1 CAP(cj=1e-3 narrow=0.5u)
+.model Mnarrow2 CAP(cj=1e-3 narrow=1u)
+.ac lin 3 1e5 1e6
+.options numdgt=16 plotwinsize=0
+.end

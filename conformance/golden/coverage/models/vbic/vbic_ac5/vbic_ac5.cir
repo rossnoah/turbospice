@@ -1,0 +1,46 @@
+* BJT VBIC (level 9), ac bench: rth cth area m
+* tspice: tier=known-diff reason="wrong-result: VBIC instance area=0.1 in .ac: LTspice small-signal currents 10x ours (area not applied in AC there?)"
+Vcc vcc 0 5
+Vb b 0 0.75 AC 1
+Qbase cbase b 0 MB
+Rcbase vcc cbase 1k
+Qrth0 crth0 b 0 Mrth0
+Rcrth0 vcc crth0 1k
+Qrth1 crth1 b 0 Mrth1
+Rcrth1 vcc crth1 1k
+Qrth2 crth2 b 0 Mrth2
+Rcrth2 vcc crth2 1k
+Qcth0 ccth0 b 0 Mcth0
+Rccth0 vcc ccth0 1k
+Qcth1 ccth1 b 0 Mcth1
+Rccth1 vcc ccth1 1k
+Qcth2 ccth2 b 0 Mcth2
+Rccth2 vcc ccth2 1k
+Qiparea0 ciparea0 b 0 Miparea0 area=0.1
+Rciparea0 vcc ciparea0 1k
+Qiparea1 ciparea1 b 0 Miparea1 area=2
+Rciparea1 vcc ciparea1 1k
+Qiparea2 ciparea2 b 0 Miparea2 area=10
+Rciparea2 vcc ciparea2 1k
+Qipm0 cipm0 b 0 Mipm0 m=0.5
+Rcipm0 vcc cipm0 1k
+Qipm1 cipm1 b 0 Mipm1 m=2
+Rcipm1 vcc cipm1 1k
+Qipm2 cipm2 b 0 Mipm2 m=7
+Rcipm2 vcc cipm2 1k
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mrth0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cth=1n rth=0)
+.model Mrth1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cth=1n rth=100)
+.model Mrth2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cth=1n rth=1000)
+.model Mcth0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 rth=100 cth=1p)
+.model Mcth1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 rth=100 cth=1n)
+.model Mcth2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 rth=100 cth=1u)
+.model Miparea0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p cjc=1p tf=100p)
+.model Miparea1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p cjc=1p tf=100p)
+.model Miparea2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p cjc=1p tf=100p)
+.model Mipm0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p tf=100p)
+.model Mipm1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p tf=100p)
+.model Mipm2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p tf=100p)
+.ac dec 3 10k 10G
+.options numdgt=16 plotwinsize=0
+.end

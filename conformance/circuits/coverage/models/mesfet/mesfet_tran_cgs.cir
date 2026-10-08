@@ -1,0 +1,25 @@
+* MESFET NMF (Statz), tran bench: cgs
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dcgs0),V(dcgs1),V(dcgs2)
+* tspice: tier=known-diff reason="wrong-result: MESFET cgs (with large value) transient differs 10x at the switching edge"
+Vdd vdd 0 5
+Vg g 0 PULSE(-3 0 50n 2n 2n 200n 500n)
+Rgbase g gbase 100
+Zbase dbase gbase 0 MB
+Rbase vdd dbase 1k
+Rgcgs0 g gcgs0 100
+Zcgs0 dcgs0 gcgs0 0 Mcgs0
+Rcgs0 vdd dcgs0 1k
+Rgcgs1 g gcgs1 100
+Zcgs1 dcgs1 gcgs1 0 Mcgs1
+Rcgs1 vdd dcgs1 1k
+Rgcgs2 g gcgs2 100
+Zcgs2 dcgs2 gcgs2 0 Mcgs2
+Rcgs2 vdd dcgs2 1k
+.model MB NMF(vto=-2 beta=2.5e-3 rd=1 rs=1)
+.model Mcgs0 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=0.5p)
+.model Mcgs1 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=5p)
+.model Mcgs2 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=50p)
+.save V(gbase) V(dbase) V(gcgs0) V(dcgs0) V(gcgs1) V(dcgs1) V(gcgs2) V(dcgs2)
+.tran 0 500n 0 0.5n
+.options numdgt=16 plotwinsize=0
+.end

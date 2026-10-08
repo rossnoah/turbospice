@@ -1,0 +1,249 @@
+* MOSFET level 5 (BSIM2), dcauto bench: vgg vof0 vofb vofd wai0 waib wbi0 wbib wdf weta0 wetab wk1 wk2 wmax wmin wmu0b wmu20 wmu2b wmu2g wmu30 wmu3b wmu3g wmu40 wmu4b wmu4g wmus0 wmusb wn0 wnb wnd wphi wu10 wu1b wu1d wua0 wuab wub0 wubb wvfb wvghigh
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=0.5u W=5u
+Mvgg0 d g 0 b Mvgg0 L=0.5u W=5u
+Mvgg1 d g 0 b Mvgg1 L=0.5u W=5u
+Mvgg2 d g 0 b Mvgg2 L=0.5u W=5u
+Mvof00 d g 0 b Mvof00 L=0.5u W=5u
+Mvof01 d g 0 b Mvof01 L=0.5u W=5u
+Mvof02 d g 0 b Mvof02 L=0.5u W=5u
+Mvofb0 d g 0 b Mvofb0 L=0.5u W=5u
+Mvofb1 d g 0 b Mvofb1 L=0.5u W=5u
+Mvofb2 d g 0 b Mvofb2 L=0.5u W=5u
+Mvofd0 d g 0 b Mvofd0 L=0.5u W=5u
+Mvofd1 d g 0 b Mvofd1 L=0.5u W=5u
+Mvofd2 d g 0 b Mvofd2 L=0.5u W=5u
+Mwai00 d g 0 b Mwai00 L=0.5u W=5u
+Mwai01 d g 0 b Mwai01 L=0.5u W=5u
+Mwai02 d g 0 b Mwai02 L=0.5u W=5u
+Mwaib0 d g 0 b Mwaib0 L=0.5u W=5u
+Mwaib1 d g 0 b Mwaib1 L=0.5u W=5u
+Mwaib2 d g 0 b Mwaib2 L=0.5u W=5u
+Mwbi00 d g 0 b Mwbi00 L=0.5u W=5u
+Mwbi01 d g 0 b Mwbi01 L=0.5u W=5u
+Mwbi02 d g 0 b Mwbi02 L=0.5u W=5u
+Mwbib0 d g 0 b Mwbib0 L=0.5u W=5u
+Mwbib1 d g 0 b Mwbib1 L=0.5u W=5u
+Mwbib2 d g 0 b Mwbib2 L=0.5u W=5u
+Mwdf0 d g 0 b Mwdf0 L=0.5u W=5u
+Mwdf1 d g 0 b Mwdf1 L=0.5u W=5u
+Mwdf2 d g 0 b Mwdf2 L=0.5u W=5u
+Mweta00 d g 0 b Mweta00 L=0.5u W=5u
+Mweta01 d g 0 b Mweta01 L=0.5u W=5u
+Mweta02 d g 0 b Mweta02 L=0.5u W=5u
+Mwetab0 d g 0 b Mwetab0 L=0.5u W=5u
+Mwetab1 d g 0 b Mwetab1 L=0.5u W=5u
+Mwetab2 d g 0 b Mwetab2 L=0.5u W=5u
+Mwk10 d g 0 b Mwk10 L=0.5u W=5u
+Mwk11 d g 0 b Mwk11 L=0.5u W=5u
+Mwk12 d g 0 b Mwk12 L=0.5u W=5u
+Mwk20 d g 0 b Mwk20 L=0.5u W=5u
+Mwk21 d g 0 b Mwk21 L=0.5u W=5u
+Mwk22 d g 0 b Mwk22 L=0.5u W=5u
+Mwmax0 d g 0 b Mwmax0 L=0.5u W=5u
+Mwmax1 d g 0 b Mwmax1 L=0.5u W=5u
+Mwmax2 d g 0 b Mwmax2 L=0.5u W=5u
+Mwmin0 d g 0 b Mwmin0 L=0.5u W=5u
+Mwmin1 d g 0 b Mwmin1 L=0.5u W=5u
+Mwmin2 d g 0 b Mwmin2 L=0.5u W=5u
+Mwmu0b0 d g 0 b Mwmu0b0 L=0.5u W=5u
+Mwmu0b1 d g 0 b Mwmu0b1 L=0.5u W=5u
+Mwmu0b2 d g 0 b Mwmu0b2 L=0.5u W=5u
+Mwmu200 d g 0 b Mwmu200 L=0.5u W=5u
+Mwmu201 d g 0 b Mwmu201 L=0.5u W=5u
+Mwmu202 d g 0 b Mwmu202 L=0.5u W=5u
+Mwmu2b0 d g 0 b Mwmu2b0 L=0.5u W=5u
+Mwmu2b1 d g 0 b Mwmu2b1 L=0.5u W=5u
+Mwmu2b2 d g 0 b Mwmu2b2 L=0.5u W=5u
+Mwmu2g0 d g 0 b Mwmu2g0 L=0.5u W=5u
+Mwmu2g1 d g 0 b Mwmu2g1 L=0.5u W=5u
+Mwmu2g2 d g 0 b Mwmu2g2 L=0.5u W=5u
+Mwmu300 d g 0 b Mwmu300 L=0.5u W=5u
+Mwmu301 d g 0 b Mwmu301 L=0.5u W=5u
+Mwmu302 d g 0 b Mwmu302 L=0.5u W=5u
+Mwmu3b0 d g 0 b Mwmu3b0 L=0.5u W=5u
+Mwmu3b1 d g 0 b Mwmu3b1 L=0.5u W=5u
+Mwmu3b2 d g 0 b Mwmu3b2 L=0.5u W=5u
+Mwmu3g0 d g 0 b Mwmu3g0 L=0.5u W=5u
+Mwmu3g1 d g 0 b Mwmu3g1 L=0.5u W=5u
+Mwmu3g2 d g 0 b Mwmu3g2 L=0.5u W=5u
+Mwmu400 d g 0 b Mwmu400 L=0.5u W=5u
+Mwmu401 d g 0 b Mwmu401 L=0.5u W=5u
+Mwmu402 d g 0 b Mwmu402 L=0.5u W=5u
+Mwmu4b0 d g 0 b Mwmu4b0 L=0.5u W=5u
+Mwmu4b1 d g 0 b Mwmu4b1 L=0.5u W=5u
+Mwmu4b2 d g 0 b Mwmu4b2 L=0.5u W=5u
+Mwmu4g0 d g 0 b Mwmu4g0 L=0.5u W=5u
+Mwmu4g1 d g 0 b Mwmu4g1 L=0.5u W=5u
+Mwmu4g2 d g 0 b Mwmu4g2 L=0.5u W=5u
+Mwmus00 d g 0 b Mwmus00 L=0.5u W=5u
+Mwmus01 d g 0 b Mwmus01 L=0.5u W=5u
+Mwmus02 d g 0 b Mwmus02 L=0.5u W=5u
+Mwmusb0 d g 0 b Mwmusb0 L=0.5u W=5u
+Mwmusb1 d g 0 b Mwmusb1 L=0.5u W=5u
+Mwmusb2 d g 0 b Mwmusb2 L=0.5u W=5u
+Mwn00 d g 0 b Mwn00 L=0.5u W=5u
+Mwn01 d g 0 b Mwn01 L=0.5u W=5u
+Mwn02 d g 0 b Mwn02 L=0.5u W=5u
+Mwnb0 d g 0 b Mwnb0 L=0.5u W=5u
+Mwnb1 d g 0 b Mwnb1 L=0.5u W=5u
+Mwnb2 d g 0 b Mwnb2 L=0.5u W=5u
+Mwnd0 d g 0 b Mwnd0 L=0.5u W=5u
+Mwnd1 d g 0 b Mwnd1 L=0.5u W=5u
+Mwnd2 d g 0 b Mwnd2 L=0.5u W=5u
+Mwphi0 d g 0 b Mwphi0 L=0.5u W=5u
+Mwphi1 d g 0 b Mwphi1 L=0.5u W=5u
+Mwphi2 d g 0 b Mwphi2 L=0.5u W=5u
+Mwu100 d g 0 b Mwu100 L=0.5u W=5u
+Mwu101 d g 0 b Mwu101 L=0.5u W=5u
+Mwu102 d g 0 b Mwu102 L=0.5u W=5u
+Mwu1b0 d g 0 b Mwu1b0 L=0.5u W=5u
+Mwu1b1 d g 0 b Mwu1b1 L=0.5u W=5u
+Mwu1b2 d g 0 b Mwu1b2 L=0.5u W=5u
+Mwu1d0 d g 0 b Mwu1d0 L=0.5u W=5u
+Mwu1d1 d g 0 b Mwu1d1 L=0.5u W=5u
+Mwu1d2 d g 0 b Mwu1d2 L=0.5u W=5u
+Mwua00 d g 0 b Mwua00 L=0.5u W=5u
+Mwua01 d g 0 b Mwua01 L=0.5u W=5u
+Mwua02 d g 0 b Mwua02 L=0.5u W=5u
+Mwuab0 d g 0 b Mwuab0 L=0.5u W=5u
+Mwuab1 d g 0 b Mwuab1 L=0.5u W=5u
+Mwuab2 d g 0 b Mwuab2 L=0.5u W=5u
+Mwub00 d g 0 b Mwub00 L=0.5u W=5u
+Mwub01 d g 0 b Mwub01 L=0.5u W=5u
+Mwub02 d g 0 b Mwub02 L=0.5u W=5u
+Mwubb0 d g 0 b Mwubb0 L=0.5u W=5u
+Mwubb1 d g 0 b Mwubb1 L=0.5u W=5u
+Mwubb2 d g 0 b Mwubb2 L=0.5u W=5u
+Mwvfb0 d g 0 b Mwvfb0 L=0.5u W=5u
+Mwvfb1 d g 0 b Mwvfb1 L=0.5u W=5u
+Mwvfb2 d g 0 b Mwvfb2 L=0.5u W=5u
+Mwvghigh0 d g 0 b Mwvghigh0 L=0.5u W=5u
+Mwvghigh1 d g 0 b Mwvghigh1 L=0.5u W=5u
+Mwvghigh2 d g 0 b Mwvghigh2 L=0.5u W=5u
+.model MB NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mvgg0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vgg=2.5)
+.model Mvgg1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vgg=5)
+.model Mvgg2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vgg=10)
+.model Mvof00 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vof0=0.9)
+.model Mvof01 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vof0=1.8)
+.model Mvof02 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vof0=3.6)
+.model Mvofb0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vofb=0)
+.model Mvofb1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vofb=1e-9)
+.model Mvofb2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vofb=1e-7)
+.model Mvofd0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vofd=0)
+.model Mvofd1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vofd=1e-9)
+.model Mvofd2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vofd=1e-7)
+.model Mwai00 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wai0=-1e-07)
+.model Mwai01 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wai0=5e-08)
+.model Mwai02 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wai0=1e-07)
+.model Mwaib0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 waib=0)
+.model Mwaib1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 waib=1e-9)
+.model Mwaib2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 waib=1e-7)
+.model Mwbi00 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wbi0=-1e-07)
+.model Mwbi01 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wbi0=5e-08)
+.model Mwbi02 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wbi0=1e-07)
+.model Mwbib0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wbib=0)
+.model Mwbib1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wbib=1e-9)
+.model Mwbib2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wbib=1e-7)
+.model Mwdf0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wdf=0)
+.model Mwdf1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wdf=1e-9)
+.model Mwdf2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wdf=1e-7)
+.model Mweta00 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 weta0=0)
+.model Mweta01 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 weta0=1e-9)
+.model Mweta02 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 weta0=1e-7)
+.model Mwetab0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wetab=0)
+.model Mwetab1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wetab=1e-9)
+.model Mwetab2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wetab=1e-7)
+.model Mwk10 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wk1=-6e-07)
+.model Mwk11 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wk1=3e-07)
+.model Mwk12 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wk1=6e-07)
+.model Mwk20 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wk2=-2e-07)
+.model Mwk21 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wk2=1e-07)
+.model Mwk22 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wk2=2e-07)
+.model Mwmax0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmax=0)
+.model Mwmax1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmax=1e-9)
+.model Mwmax2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmax=1e-7)
+.model Mwmin0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmin=0)
+.model Mwmin1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmin=1e-9)
+.model Mwmin2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmin=1e-7)
+.model Mwmu0b0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu0b=0)
+.model Mwmu0b1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu0b=1e-9)
+.model Mwmu0b2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu0b=1e-7)
+.model Mwmu200 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu20=-1.5e-06)
+.model Mwmu201 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu20=7.5e-07)
+.model Mwmu202 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu20=1.5e-06)
+.model Mwmu2b0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu2b=0)
+.model Mwmu2b1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu2b=1e-9)
+.model Mwmu2b2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu2b=1e-7)
+.model Mwmu2g0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu2g=0)
+.model Mwmu2g1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu2g=1e-9)
+.model Mwmu2g2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu2g=1e-7)
+.model Mwmu300 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu30=-1e-05)
+.model Mwmu301 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu30=5e-06)
+.model Mwmu302 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu30=1e-05)
+.model Mwmu3b0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu3b=0)
+.model Mwmu3b1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu3b=1e-9)
+.model Mwmu3b2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu3b=1e-7)
+.model Mwmu3g0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu3g=0)
+.model Mwmu3g1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu3g=1e-9)
+.model Mwmu3g2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu3g=1e-7)
+.model Mwmu400 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu40=0)
+.model Mwmu401 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu40=1e-9)
+.model Mwmu402 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu40=1e-7)
+.model Mwmu4b0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu4b=0)
+.model Mwmu4b1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu4b=1e-9)
+.model Mwmu4b2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu4b=1e-7)
+.model Mwmu4g0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu4g=0)
+.model Mwmu4g1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu4g=1e-9)
+.model Mwmu4g2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmu4g=1e-7)
+.model Mwmus00 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmus0=-0.0005)
+.model Mwmus01 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmus0=0.00025)
+.model Mwmus02 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmus0=0.0005)
+.model Mwmusb0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmusb=0)
+.model Mwmusb1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmusb=1e-9)
+.model Mwmusb2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wmusb=1e-7)
+.model Mwn00 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wn0=-1.4e-06)
+.model Mwn01 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wn0=7e-07)
+.model Mwn02 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wn0=1.4e-06)
+.model Mwnb0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wnb=-5e-07)
+.model Mwnb1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wnb=2.5e-07)
+.model Mwnb2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wnb=5e-07)
+.model Mwnd0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wnd=0)
+.model Mwnd1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wnd=1e-9)
+.model Mwnd2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wnd=1e-7)
+.model Mwphi0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wphi=-8e-07)
+.model Mwphi1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wphi=4e-07)
+.model Mwphi2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wphi=8e-07)
+.model Mwu100 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wu10=-1e-07)
+.model Mwu101 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wu10=5e-08)
+.model Mwu102 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wu10=1e-07)
+.model Mwu1b0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wu1b=0)
+.model Mwu1b1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wu1b=1e-9)
+.model Mwu1b2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wu1b=1e-7)
+.model Mwu1d0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wu1d=0)
+.model Mwu1d1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wu1d=1e-9)
+.model Mwu1d2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wu1d=1e-7)
+.model Mwua00 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wua0=-2e-07)
+.model Mwua01 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wua0=1e-07)
+.model Mwua02 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wua0=2e-07)
+.model Mwuab0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wuab=0)
+.model Mwuab1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wuab=1e-9)
+.model Mwuab2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wuab=1e-7)
+.model Mwub00 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wub0=0)
+.model Mwub01 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wub0=1e-9)
+.model Mwub02 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wub0=1e-7)
+.model Mwubb0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wubb=0)
+.model Mwubb1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wubb=1e-9)
+.model Mwubb2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wubb=1e-7)
+.model Mwvfb0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvfb=-9e-07)
+.model Mwvfb1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvfb=4.5e-07)
+.model Mwvfb2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvfb=9e-07)
+.model Mwvghigh0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvghigh=-2e-07)
+.model Mwvghigh1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvghigh=1e-07)
+.model Mwvghigh2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 wvghigh=2e-07)
+.dc Vd 0 3 1 Vg 0 3 1
+.options numdgt=16 plotwinsize=0
+.end

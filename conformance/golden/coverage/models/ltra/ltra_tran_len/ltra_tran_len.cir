@@ -1,0 +1,20 @@
+* Lossy transmission line LTRA, tran bench: len
+* tspice: tier=known-diff reason="wrong-result: LTRA delay/edge timing differs (output rises ~0.05 ns before LTspice's delay)"
+V1 a 0 PULSE(0 1 0 0.2n 0.2n 5n 20n)
+Rs a i 50
+Obase i 0 obase 0 MB
+Rbase obase 0 50
+Olen0 i 0 olen0 0 Mlen0
+Rlen0 olen0 0 50
+Olen1 i 0 olen1 0 Mlen1
+Rlen1 olen1 0 50
+Olen2 i 0 olen2 0 Mlen2
+Rlen2 olen2 0 50
+.model MB LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10)
+.model Mlen0 LTRA(len=0.05 R=0.5 L=2.5e-7 C=1e-10)
+.model Mlen1 LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10)
+.model Mlen2 LTRA(len=1 R=0.5 L=2.5e-7 C=1e-10)
+.save V(obase) V(olen0) V(olen1) V(olen2)
+.tran 0 20n 0 0.2n
+.options numdgt=16 plotwinsize=0
+.end

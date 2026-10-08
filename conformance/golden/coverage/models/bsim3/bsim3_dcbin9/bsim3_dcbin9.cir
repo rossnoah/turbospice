@@ -1,0 +1,129 @@
+* MOSFET BSIM3v3 (level 8), dcbin bench: wa0 wa1 wa2 wacde wags walpha0 walpha1 wat wb0 wb1 wbeta0 wcdsc wcdscb wcdscd wcf wcgdl wcgsl wcit wckappa wclc
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=0.5u W=5u
+Mwa00 d g 0 b Mwa00 L=0.5u W=5u
+Mwa01 d g 0 b Mwa01 L=0.5u W=5u
+Mwa02 d g 0 b Mwa02 L=0.5u W=5u
+Mwa10 d g 0 b Mwa10 L=0.5u W=5u
+Mwa11 d g 0 b Mwa11 L=0.5u W=5u
+Mwa12 d g 0 b Mwa12 L=0.5u W=5u
+Mwa20 d g 0 b Mwa20 L=0.5u W=5u
+Mwa21 d g 0 b Mwa21 L=0.5u W=5u
+Mwa22 d g 0 b Mwa22 L=0.5u W=5u
+Mwacde0 d g 0 b Mwacde0 L=0.5u W=5u
+Mwacde1 d g 0 b Mwacde1 L=0.5u W=5u
+Mwacde2 d g 0 b Mwacde2 L=0.5u W=5u
+Mwags0 d g 0 b Mwags0 L=0.5u W=5u
+Mwags1 d g 0 b Mwags1 L=0.5u W=5u
+Mwags2 d g 0 b Mwags2 L=0.5u W=5u
+Mwalpha00 d g 0 b Mwalpha00 L=0.5u W=5u
+Mwalpha01 d g 0 b Mwalpha01 L=0.5u W=5u
+Mwalpha02 d g 0 b Mwalpha02 L=0.5u W=5u
+Mwalpha10 d g 0 b Mwalpha10 L=0.5u W=5u
+Mwalpha11 d g 0 b Mwalpha11 L=0.5u W=5u
+Mwalpha12 d g 0 b Mwalpha12 L=0.5u W=5u
+Mwat0 d g 0 b Mwat0 L=0.5u W=5u
+Mwat1 d g 0 b Mwat1 L=0.5u W=5u
+Mwat2 d g 0 b Mwat2 L=0.5u W=5u
+Mwb00 d g 0 b Mwb00 L=0.5u W=5u
+Mwb01 d g 0 b Mwb01 L=0.5u W=5u
+Mwb02 d g 0 b Mwb02 L=0.5u W=5u
+Mwb10 d g 0 b Mwb10 L=0.5u W=5u
+Mwb11 d g 0 b Mwb11 L=0.5u W=5u
+Mwb12 d g 0 b Mwb12 L=0.5u W=5u
+Mwbeta00 d g 0 b Mwbeta00 L=0.5u W=5u
+Mwbeta01 d g 0 b Mwbeta01 L=0.5u W=5u
+Mwbeta02 d g 0 b Mwbeta02 L=0.5u W=5u
+Mwcdsc0 d g 0 b Mwcdsc0 L=0.5u W=5u
+Mwcdsc1 d g 0 b Mwcdsc1 L=0.5u W=5u
+Mwcdsc2 d g 0 b Mwcdsc2 L=0.5u W=5u
+Mwcdscb0 d g 0 b Mwcdscb0 L=0.5u W=5u
+Mwcdscb1 d g 0 b Mwcdscb1 L=0.5u W=5u
+Mwcdscb2 d g 0 b Mwcdscb2 L=0.5u W=5u
+Mwcdscd0 d g 0 b Mwcdscd0 L=0.5u W=5u
+Mwcdscd1 d g 0 b Mwcdscd1 L=0.5u W=5u
+Mwcdscd2 d g 0 b Mwcdscd2 L=0.5u W=5u
+Mwcf0 d g 0 b Mwcf0 L=0.5u W=5u
+Mwcf1 d g 0 b Mwcf1 L=0.5u W=5u
+Mwcf2 d g 0 b Mwcf2 L=0.5u W=5u
+Mwcgdl0 d g 0 b Mwcgdl0 L=0.5u W=5u
+Mwcgdl1 d g 0 b Mwcgdl1 L=0.5u W=5u
+Mwcgdl2 d g 0 b Mwcgdl2 L=0.5u W=5u
+Mwcgsl0 d g 0 b Mwcgsl0 L=0.5u W=5u
+Mwcgsl1 d g 0 b Mwcgsl1 L=0.5u W=5u
+Mwcgsl2 d g 0 b Mwcgsl2 L=0.5u W=5u
+Mwcit0 d g 0 b Mwcit0 L=0.5u W=5u
+Mwcit1 d g 0 b Mwcit1 L=0.5u W=5u
+Mwcit2 d g 0 b Mwcit2 L=0.5u W=5u
+Mwckappa0 d g 0 b Mwckappa0 L=0.5u W=5u
+Mwckappa1 d g 0 b Mwckappa1 L=0.5u W=5u
+Mwckappa2 d g 0 b Mwckappa2 L=0.5u W=5u
+Mwclc0 d g 0 b Mwclc0 L=0.5u W=5u
+Mwclc1 d g 0 b Mwclc1 L=0.5u W=5u
+Mwclc2 d g 0 b Mwclc2 L=0.5u W=5u
+.model MB NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10)
+.model Mwa00 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wa0=1e-07)
+.model Mwa01 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wa0=5e-07)
+.model Mwa02 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wa0=1e-06)
+.model Mwa10 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wa1=1e-08)
+.model Mwa11 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wa1=5e-08)
+.model Mwa12 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wa1=1e-07)
+.model Mwa20 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wa2=8e-08)
+.model Mwa21 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wa2=4e-07)
+.model Mwa22 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wa2=8e-07)
+.model Mwacde0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wacde=1e-07)
+.model Mwacde1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wacde=5e-07)
+.model Mwacde2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wacde=1e-06)
+.model Mwags0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wags=1e-07)
+.model Mwags1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wags=5e-07)
+.model Mwags2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wags=1e-06)
+.model Mwalpha00 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 walpha0=1e-12)
+.model Mwalpha01 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 walpha0=5e-12)
+.model Mwalpha02 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 walpha0=1e-11)
+.model Mwalpha10 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 walpha1=1e-07)
+.model Mwalpha11 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 walpha1=5e-07)
+.model Mwalpha12 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 walpha1=1e-06)
+.model Mwat0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wat=0.0033)
+.model Mwat1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wat=0.0165)
+.model Mwat2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wat=0.033)
+.model Mwb00 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wb0=1e-13)
+.model Mwb01 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wb0=5e-13)
+.model Mwb02 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wb0=1e-12)
+.model Mwb10 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wb1=1e-13)
+.model Mwb11 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wb1=5e-13)
+.model Mwb12 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wb1=1e-12)
+.model Mwbeta00 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wbeta0=3e-06)
+.model Mwbeta01 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wbeta0=1.5e-05)
+.model Mwbeta02 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wbeta0=3e-05)
+.model Mwcdsc0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcdsc=1e-10)
+.model Mwcdsc1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcdsc=5e-10)
+.model Mwcdsc2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcdsc=1e-09)
+.model Mwcdscb0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcdscb=1e-11)
+.model Mwcdscb1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcdscb=5e-11)
+.model Mwcdscb2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcdscb=1e-10)
+.model Mwcdscd0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcdscd=1e-10)
+.model Mwcdscd1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcdscd=5e-10)
+.model Mwcdscd2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcdscd=1e-09)
+.model Mwcf0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcf=1e-17)
+.model Mwcf1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcf=5e-17)
+.model Mwcf2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcf=1e-16)
+.model Mwcgdl0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcgdl=1e-17)
+.model Mwcgdl1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcgdl=5e-17)
+.model Mwcgdl2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcgdl=1e-16)
+.model Mwcgsl0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcgsl=1e-17)
+.model Mwcgsl1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcgsl=5e-17)
+.model Mwcgsl2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcgsl=1e-16)
+.model Mwcit0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcit=1e-10)
+.model Mwcit1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcit=5e-10)
+.model Mwcit2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wcit=1e-09)
+.model Mwckappa0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wckappa=6e-08)
+.model Mwckappa1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wckappa=3e-07)
+.model Mwckappa2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wckappa=6e-07)
+.model Mwclc0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wclc=1e-14)
+.model Mwclc1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wclc=5e-14)
+.model Mwclc2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 wclc=1e-13)
+.dc Vd 0 3 1 Vg 0 3 0.75
+.options numdgt=16 plotwinsize=0
+.end

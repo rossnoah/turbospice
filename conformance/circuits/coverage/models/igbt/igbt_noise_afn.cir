@@ -1,0 +1,11 @@
+* IGBT NIGBT (Hefner): noise vs afn (0.5, 1, 2)
+* tspice: tier=known-diff reason="unsupported: IGBT noise sources (v(Z.sid)/v(Z.fid), kfn/afn) not modelled"
+Vcc vcc 0 20
+Vg g 0 7
+Rc vcc c 100
+Z1 c g 0 MN
+.model MN NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5 kfn=1e-14 afn={pv})
+.step param pv list 0.5 1 2
+.noise V(c) Vg dec 5 1 100k
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,51 @@
+* MOSFET level 1, dc bench: as pd ps nrd nrs nrb nrg
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mas0 d g 0 b Mas0 L=2u W=20u
+Mas1 d g 0 b Mas1 L=2u W=20u
+Mas2 d g 0 b Mas2 L=2u W=20u
+Mpd0 d g 0 b Mpd0 L=2u W=20u
+Mpd1 d g 0 b Mpd1 L=2u W=20u
+Mpd2 d g 0 b Mpd2 L=2u W=20u
+Mps0 d g 0 b Mps0 L=2u W=20u
+Mps1 d g 0 b Mps1 L=2u W=20u
+Mps2 d g 0 b Mps2 L=2u W=20u
+Mnrd0 d g 0 b Mnrd0 L=2u W=20u
+Mnrd1 d g 0 b Mnrd1 L=2u W=20u
+Mnrd2 d g 0 b Mnrd2 L=2u W=20u
+Mnrs0 d g 0 b Mnrs0 L=2u W=20u
+Mnrs1 d g 0 b Mnrs1 L=2u W=20u
+Mnrs2 d g 0 b Mnrs2 L=2u W=20u
+Mnrb0 d g 0 b Mnrb0 L=2u W=20u
+Mnrb1 d g 0 b Mnrb1 L=2u W=20u
+Mnrb2 d g 0 b Mnrb2 L=2u W=20u
+Mnrg0 d g 0 b Mnrg0 L=2u W=20u
+Mnrg1 d g 0 b Mnrg1 L=2u W=20u
+Mnrg2 d g 0 b Mnrg2 L=2u W=20u
+.model MB NMOS(level=1 kp=50u vto=0.7)
+.model Mas0 NMOS(level=1 kp=50u vto=0.7 as=0)
+.model Mas1 NMOS(level=1 kp=50u vto=0.7 as=10p)
+.model Mas2 NMOS(level=1 kp=50u vto=0.7 as=100p)
+.model Mpd0 NMOS(level=1 kp=50u vto=0.7 pd=0)
+.model Mpd1 NMOS(level=1 kp=50u vto=0.7 pd=10u)
+.model Mpd2 NMOS(level=1 kp=50u vto=0.7 pd=100u)
+.model Mps0 NMOS(level=1 kp=50u vto=0.7 ps=0)
+.model Mps1 NMOS(level=1 kp=50u vto=0.7 ps=10u)
+.model Mps2 NMOS(level=1 kp=50u vto=0.7 ps=100u)
+.model Mnrd0 NMOS(level=1 kp=50u vto=0.7 nrd=0)
+.model Mnrd1 NMOS(level=1 kp=50u vto=0.7 nrd=1)
+.model Mnrd2 NMOS(level=1 kp=50u vto=0.7 nrd=5)
+.model Mnrs0 NMOS(level=1 kp=50u vto=0.7 nrs=0)
+.model Mnrs1 NMOS(level=1 kp=50u vto=0.7 nrs=1)
+.model Mnrs2 NMOS(level=1 kp=50u vto=0.7 nrs=5)
+.model Mnrb0 NMOS(level=1 kp=50u vto=0.7 nrb=0)
+.model Mnrb1 NMOS(level=1 kp=50u vto=0.7 nrb=1)
+.model Mnrb2 NMOS(level=1 kp=50u vto=0.7 nrb=5)
+.model Mnrg0 NMOS(level=1 kp=50u vto=0.7 nrg=0)
+.model Mnrg1 NMOS(level=1 kp=50u vto=0.7 nrg=1)
+.model Mnrg2 NMOS(level=1 kp=50u vto=0.7 nrg=5)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

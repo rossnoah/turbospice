@@ -1,0 +1,44 @@
+* MOSFET level 2, dc bench: l w m off nrd nrs ad as
+* tspice: tier=known-diff reason="wrong-result: instance m does not scale the bulk-junction gmin leakage"
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mipl0 d g 0 b MB L=2u W=20u l=0.5u
+Mipl1 d g 0 b MB L=2u W=20u l=2u
+Mipl2 d g 0 b MB L=2u W=20u l=20u
+Mipw0 d g 0 b MB L=2u W=20u w=1u
+Mipw1 d g 0 b MB L=2u W=20u w=20u
+Mipw2 d g 0 b MB L=2u W=20u w=200u
+Mipm0 d g 0 b MB L=2u W=20u m=0.5
+Mipm1 d g 0 b MB L=2u W=20u m=2
+Mipm2 d g 0 b MB L=2u W=20u m=7
+Mipoff0 d g 0 b MB L=2u W=20u off
+Mipnrd0 d g 0 b Mipnrd0 L=2u W=20u nrd=0
+Mipnrd1 d g 0 b Mipnrd1 L=2u W=20u nrd=1
+Mipnrd2 d g 0 b Mipnrd2 L=2u W=20u nrd=10
+Mipnrs0 d g 0 b Mipnrs0 L=2u W=20u nrs=0
+Mipnrs1 d g 0 b Mipnrs1 L=2u W=20u nrs=1
+Mipnrs2 d g 0 b Mipnrs2 L=2u W=20u nrs=10
+Mipad0 d g 0 b Mipad0 L=2u W=20u ad=0
+Mipad1 d g 0 b Mipad1 L=2u W=20u ad=40p
+Mipad2 d g 0 b Mipad2 L=2u W=20u ad=400p
+Mipas0 d g 0 b Mipas0 L=2u W=20u as=0
+Mipas1 d g 0 b Mipas1 L=2u W=20u as=40p
+Mipas2 d g 0 b Mipas2 L=2u W=20u as=400p
+.model MB NMOS(level=2 kp=50u vto=0.7 tox=50n)
+.model Mipnrd0 NMOS(level=2 kp=50u vto=0.7 tox=50n rsh=10)
+.model Mipnrd1 NMOS(level=2 kp=50u vto=0.7 tox=50n rsh=10)
+.model Mipnrd2 NMOS(level=2 kp=50u vto=0.7 tox=50n rsh=10)
+.model Mipnrs0 NMOS(level=2 kp=50u vto=0.7 tox=50n rsh=10)
+.model Mipnrs1 NMOS(level=2 kp=50u vto=0.7 tox=50n rsh=10)
+.model Mipnrs2 NMOS(level=2 kp=50u vto=0.7 tox=50n rsh=10)
+.model Mipad0 NMOS(level=2 kp=50u vto=0.7 tox=50n js=1e-4)
+.model Mipad1 NMOS(level=2 kp=50u vto=0.7 tox=50n js=1e-4)
+.model Mipad2 NMOS(level=2 kp=50u vto=0.7 tox=50n js=1e-4)
+.model Mipas0 NMOS(level=2 kp=50u vto=0.7 tox=50n js=1e-4)
+.model Mipas1 NMOS(level=2 kp=50u vto=0.7 tox=50n js=1e-4)
+.model Mipas2 NMOS(level=2 kp=50u vto=0.7 tox=50n js=1e-4)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,46 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_13596_11275/mos1_dc3.cir
+Start Time: Thu Oct  8 04:27:29 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Instance "Mbase": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mld0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mld1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mld2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrd0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrd1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrd2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrs0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrs1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrs2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrsh0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrsh1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrsh2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mis0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mis1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mis2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mjs0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mjs1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mjs2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mn0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mn1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mn2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mlmin0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mlmin1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mlmin2": Length shorter than recommended for a level 1 MOSFET.
+.step Vg=0 
+.step Vg=1 
+.step Vg=2 
+.step Vg=3 
+.step Vg=4 
+.step Vg=5 
+Total elapsed time: 0.311 seconds.
+Total iterations: 104
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_13596_11275/mos1_dc3.cir
+

@@ -1,0 +1,56 @@
+* Resistor RES model, temp bench: r scale tc1 tc1r tc2 tc2r tce tnom
+V1 a 0 1
+Rbase a 0 MB 1k
+Rr0 a 0 Mr0 1k
+Rr1 a 0 Mr1 1k
+Rr2 a 0 Mr2 1k
+Rscale0 a 0 Mscale0 1k
+Rscale1 a 0 Mscale1 1k
+Rscale2 a 0 Mscale2 1k
+Rtc10 a 0 Mtc10 1k
+Rtc11 a 0 Mtc11 1k
+Rtc12 a 0 Mtc12 1k
+Rtc1r0 a 0 Mtc1r0 1k
+Rtc1r1 a 0 Mtc1r1 1k
+Rtc1r2 a 0 Mtc1r2 1k
+Rtc20 a 0 Mtc20 1k
+Rtc21 a 0 Mtc21 1k
+Rtc22 a 0 Mtc22 1k
+Rtc2r0 a 0 Mtc2r0 1k
+Rtc2r1 a 0 Mtc2r1 1k
+Rtc2r2 a 0 Mtc2r2 1k
+Rtce0 a 0 Mtce0 1k
+Rtce1 a 0 Mtce1 1k
+Rtce2 a 0 Mtce2 1k
+Rtnom0 a 0 Mtnom0 1k
+Rtnom1 a 0 Mtnom1 1k
+Rtnom2 a 0 Mtnom2 1k
+.model MB RES
+.model Mr0 RES(r=0.5)
+.model Mr1 RES(r=2)
+.model Mr2 RES(r=10)
+.model Mscale0 RES(scale=0.5)
+.model Mscale1 RES(scale=2)
+.model Mscale2 RES(scale=10)
+.model Mtc10 RES(tc1=-1e-2)
+.model Mtc11 RES(tc1=3e-3)
+.model Mtc12 RES(tc1=1e-2)
+.model Mtc1r0 RES(tc1r=-1e-3)
+.model Mtc1r1 RES(tc1r=1e-3)
+.model Mtc1r2 RES(tc1r=5e-3)
+.model Mtc20 RES(tc2=-1e-4)
+.model Mtc21 RES(tc2=1e-5)
+.model Mtc22 RES(tc2=1e-4)
+.model Mtc2r0 RES(tc2r=-1e-5)
+.model Mtc2r1 RES(tc2r=2e-5)
+.model Mtc2r2 RES(tc2r=5e-5)
+.model Mtce0 RES(tce=-1)
+.model Mtce1 RES(tce=0.5)
+.model Mtce2 RES(tce=2)
+.model Mtnom0 RES(tnom=-20)
+.model Mtnom1 RES(tnom=50)
+.model Mtnom2 RES(tnom=100)
+.dc V1 1 2 1
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

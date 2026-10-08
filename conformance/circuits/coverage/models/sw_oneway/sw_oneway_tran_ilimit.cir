@@ -1,0 +1,20 @@
+* Voltage-controlled switch SW (level 2), tran bench: ilimit
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(nbase),V(nilimit0),V(nilimit1),V(nilimit2)
+V1 a 0 1
+Vc c 0 PWL(0 -2 1m 3 2m -2)
+Rbase a nbase 1k
+Sbase nbase 0 c 0 MB
+Rilimit0 a nilimit0 1k
+Silimit0 nilimit0 0 c 0 Milimit0
+Rilimit1 a nilimit1 1k
+Silimit1 nilimit1 0 c 0 Milimit1
+Rilimit2 a nilimit2 1k
+Silimit2 nilimit2 0 c 0 Milimit2
+.model MB SW(level=2 ron=1 roff=1e6 vt=0.5 vh=-0.1)
+.model Milimit0 SW(level=2 ron=1 roff=1e6 vt=0.5 vh=-0.1 ilimit=1e-4)
+.model Milimit1 SW(level=2 ron=1 roff=1e6 vt=0.5 vh=-0.1 ilimit=1e-3)
+.model Milimit2 SW(level=2 ron=1 roff=1e6 vt=0.5 vh=-0.1 ilimit=10)
+.save V(nbase) V(nilimit0) V(nilimit1) V(nilimit2)
+.tran 0 2m 0 1u
+.options numdgt=16 plotwinsize=0
+.end

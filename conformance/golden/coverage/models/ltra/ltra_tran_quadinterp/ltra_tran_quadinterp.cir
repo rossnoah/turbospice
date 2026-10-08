@@ -1,0 +1,13 @@
+* Lossy transmission line LTRA, tran bench: quadinterp
+V1 a 0 PULSE(0 1 0 0.2n 0.2n 5n 20n)
+Rs a i 50
+Obase i 0 obase 0 MB
+Rbase obase 0 50
+Oquadinterp0 i 0 oquadinterp0 0 Mquadinterp0
+Rquadinterp0 oquadinterp0 0 50
+.model MB LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10)
+.model Mquadinterp0 LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10 quadinterp)
+.save V(obase) V(oquadinterp0)
+.tran 0 20n 0 0.2n
+.options numdgt=16 plotwinsize=0
+.end

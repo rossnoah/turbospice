@@ -1,0 +1,248 @@
+* BJT Mextram (level 504), dcauto bench: ab ac acbl ae aepi aex af aqbo as ath avgeb axi bri cbco cbeo cjs cth dais deg dvgbf dvgbr dvgte ibr ihc iks iss izeb kavl kf kfn mc mlf mtau nzeb pc pe ps rbc rcbli rcblx
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qab0 c b 0 Mab0
+Qab1 c b 0 Mab1
+Qab2 c b 0 Mab2
+Qac0 c b 0 Mac0
+Qac1 c b 0 Mac1
+Qac2 c b 0 Mac2
+Qacbl0 c b 0 Macbl0
+Qacbl1 c b 0 Macbl1
+Qacbl2 c b 0 Macbl2
+Qae0 c b 0 Mae0
+Qae1 c b 0 Mae1
+Qae2 c b 0 Mae2
+Qaepi0 c b 0 Maepi0
+Qaepi1 c b 0 Maepi1
+Qaepi2 c b 0 Maepi2
+Qaex0 c b 0 Maex0
+Qaex1 c b 0 Maex1
+Qaex2 c b 0 Maex2
+Qaf0 c b 0 Maf0
+Qaf1 c b 0 Maf1
+Qaf2 c b 0 Maf2
+Qaqbo0 c b 0 Maqbo0
+Qaqbo1 c b 0 Maqbo1
+Qaqbo2 c b 0 Maqbo2
+Qas0 c b 0 Mas0
+Qas1 c b 0 Mas1
+Qas2 c b 0 Mas2
+Qath0 c b 0 Math0
+Qath1 c b 0 Math1
+Qath2 c b 0 Math2
+Qavgeb0 c b 0 Mavgeb0
+Qavgeb1 c b 0 Mavgeb1
+Qavgeb2 c b 0 Mavgeb2
+Qaxi0 c b 0 Maxi0
+Qaxi1 c b 0 Maxi1
+Qaxi2 c b 0 Maxi2
+Qbri0 c b 0 Mbri0
+Qbri1 c b 0 Mbri1
+Qbri2 c b 0 Mbri2
+Qcbco0 c b 0 Mcbco0
+Qcbco1 c b 0 Mcbco1
+Qcbco2 c b 0 Mcbco2
+Qcbeo0 c b 0 Mcbeo0
+Qcbeo1 c b 0 Mcbeo1
+Qcbeo2 c b 0 Mcbeo2
+Qcjs0 c b 0 Mcjs0
+Qcjs1 c b 0 Mcjs1
+Qcjs2 c b 0 Mcjs2
+Qcth0 c b 0 Mcth0
+Qcth1 c b 0 Mcth1
+Qcth2 c b 0 Mcth2
+Qdais0 c b 0 Mdais0
+Qdais1 c b 0 Mdais1
+Qdais2 c b 0 Mdais2
+Qdeg0 c b 0 Mdeg0
+Qdeg1 c b 0 Mdeg1
+Qdeg2 c b 0 Mdeg2
+Qdvgbf0 c b 0 Mdvgbf0
+Qdvgbf1 c b 0 Mdvgbf1
+Qdvgbf2 c b 0 Mdvgbf2
+Qdvgbr0 c b 0 Mdvgbr0
+Qdvgbr1 c b 0 Mdvgbr1
+Qdvgbr2 c b 0 Mdvgbr2
+Qdvgte0 c b 0 Mdvgte0
+Qdvgte1 c b 0 Mdvgte1
+Qdvgte2 c b 0 Mdvgte2
+Qibr0 c b 0 Mibr0
+Qibr1 c b 0 Mibr1
+Qibr2 c b 0 Mibr2
+Qihc0 c b 0 Mihc0
+Qihc1 c b 0 Mihc1
+Qihc2 c b 0 Mihc2
+Qiks0 c b 0 Miks0
+Qiks1 c b 0 Miks1
+Qiks2 c b 0 Miks2
+Qiss0 c b 0 Miss0
+Qiss1 c b 0 Miss1
+Qiss2 c b 0 Miss2
+Qizeb0 c b 0 Mizeb0
+Qizeb1 c b 0 Mizeb1
+Qizeb2 c b 0 Mizeb2
+Qkavl0 c b 0 Mkavl0
+Qkavl1 c b 0 Mkavl1
+Qkavl2 c b 0 Mkavl2
+Qkf0 c b 0 Mkf0
+Qkf1 c b 0 Mkf1
+Qkf2 c b 0 Mkf2
+Qkfn0 c b 0 Mkfn0
+Qkfn1 c b 0 Mkfn1
+Qkfn2 c b 0 Mkfn2
+Qmc0 c b 0 Mmc0
+Qmc1 c b 0 Mmc1
+Qmc2 c b 0 Mmc2
+Qmlf0 c b 0 Mmlf0
+Qmlf1 c b 0 Mmlf1
+Qmlf2 c b 0 Mmlf2
+Qmtau0 c b 0 Mmtau0
+Qmtau1 c b 0 Mmtau1
+Qmtau2 c b 0 Mmtau2
+Qnzeb0 c b 0 Mnzeb0
+Qnzeb1 c b 0 Mnzeb1
+Qnzeb2 c b 0 Mnzeb2
+Qpc0 c b 0 Mpc0
+Qpc1 c b 0 Mpc1
+Qpc2 c b 0 Mpc2
+Qpe0 c b 0 Mpe0
+Qpe1 c b 0 Mpe1
+Qpe2 c b 0 Mpe2
+Qps0 c b 0 Mps0
+Qps1 c b 0 Mps1
+Qps2 c b 0 Mps2
+Qrbc0 c b 0 Mrbc0
+Qrbc1 c b 0 Mrbc1
+Qrbc2 c b 0 Mrbc2
+Qrcbli0 c b 0 Mrcbli0
+Qrcbli1 c b 0 Mrcbli1
+Qrcbli2 c b 0 Mrcbli2
+Qrcblx0 c b 0 Mrcblx0
+Qrcblx1 c b 0 Mrcblx1
+Qrcblx2 c b 0 Mrcblx2
+.model MB NPN(level=504)
+.model Mab0 NPN(level=504 ab=0.5)
+.model Mab1 NPN(level=504 ab=1)
+.model Mab2 NPN(level=504 ab=2)
+.model Mac0 NPN(level=504 ac=1)
+.model Mac1 NPN(level=504 ac=2)
+.model Mac2 NPN(level=504 ac=4)
+.model Macbl0 NPN(level=504 acbl=1)
+.model Macbl1 NPN(level=504 acbl=2)
+.model Macbl2 NPN(level=504 acbl=4)
+.model Mae0 NPN(level=504 ae=0)
+.model Mae1 NPN(level=504 ae=1e-9)
+.model Mae2 NPN(level=504 ae=1e-7)
+.model Maepi0 NPN(level=504 aepi=1.25)
+.model Maepi1 NPN(level=504 aepi=2.5)
+.model Maepi2 NPN(level=504 aepi=5)
+.model Maex0 NPN(level=504 aex=0.31)
+.model Maex1 NPN(level=504 aex=0.62)
+.model Maex2 NPN(level=504 aex=1.24)
+.model Maf0 NPN(level=504 af=1)
+.model Maf1 NPN(level=504 af=2)
+.model Maf2 NPN(level=504 af=4)
+.model Maqbo0 NPN(level=504 aqbo=0.15)
+.model Maqbo1 NPN(level=504 aqbo=0.3)
+.model Maqbo2 NPN(level=504 aqbo=0.6)
+.model Mas0 NPN(level=504 as=0)
+.model Mas1 NPN(level=504 as=1e-9)
+.model Mas2 NPN(level=504 as=1e-7)
+.model Math0 NPN(level=504 ath=0)
+.model Math1 NPN(level=504 ath=1e-9)
+.model Math2 NPN(level=504 ath=1e-7)
+.model Mavgeb0 NPN(level=504 avgeb=0.0002365)
+.model Mavgeb1 NPN(level=504 avgeb=0.000473)
+.model Mavgeb2 NPN(level=504 avgeb=0.000946)
+.model Maxi0 NPN(level=504 axi=0.15)
+.model Maxi1 NPN(level=504 axi=0.3)
+.model Maxi2 NPN(level=504 axi=0.6)
+.model Mbri0 NPN(level=504 bri=3.5)
+.model Mbri1 NPN(level=504 bri=7)
+.model Mbri2 NPN(level=504 bri=14)
+.model Mcbco0 NPN(level=504 cbco=0)
+.model Mcbco1 NPN(level=504 cbco=1e-9)
+.model Mcbco2 NPN(level=504 cbco=1e-7)
+.model Mcbeo0 NPN(level=504 cbeo=0)
+.model Mcbeo1 NPN(level=504 cbeo=1e-9)
+.model Mcbeo2 NPN(level=504 cbeo=1e-7)
+.model Mcjs0 NPN(level=504 cjs=0)
+.model Mcjs1 NPN(level=504 cjs=1e-9)
+.model Mcjs2 NPN(level=504 cjs=1e-7)
+.model Mcth0 NPN(level=504 cth=0)
+.model Mcth1 NPN(level=504 cth=1e-9)
+.model Mcth2 NPN(level=504 cth=1e-7)
+.model Mdais0 NPN(level=504 dais=0)
+.model Mdais1 NPN(level=504 dais=1e-9)
+.model Mdais2 NPN(level=504 dais=1e-7)
+.model Mdeg0 NPN(level=504 deg=0)
+.model Mdeg1 NPN(level=504 deg=1e-9)
+.model Mdeg2 NPN(level=504 deg=1e-7)
+.model Mdvgbf0 NPN(level=504 dvgbf=0.025)
+.model Mdvgbf1 NPN(level=504 dvgbf=0.05)
+.model Mdvgbf2 NPN(level=504 dvgbf=0.1)
+.model Mdvgbr0 NPN(level=504 dvgbr=0.0225)
+.model Mdvgbr1 NPN(level=504 dvgbr=0.045)
+.model Mdvgbr2 NPN(level=504 dvgbr=0.09)
+.model Mdvgte0 NPN(level=504 dvgte=0.025)
+.model Mdvgte1 NPN(level=504 dvgte=0.05)
+.model Mdvgte2 NPN(level=504 dvgte=0.1)
+.model Mibr0 NPN(level=504 ibr=5e-16)
+.model Mibr1 NPN(level=504 ibr=1e-15)
+.model Mibr2 NPN(level=504 ibr=2e-15)
+.model Mihc0 NPN(level=504 ihc=0.002)
+.model Mihc1 NPN(level=504 ihc=0.004)
+.model Mihc2 NPN(level=504 ihc=0.008)
+.model Miks0 NPN(level=504 iks=5e-13)
+.model Miks1 NPN(level=504 iks=1e-12)
+.model Miks2 NPN(level=504 iks=2e-12)
+.model Miss0 NPN(level=504 iss=0)
+.model Miss1 NPN(level=504 iss=1e-9)
+.model Miss2 NPN(level=504 iss=1e-7)
+.model Mizeb0 NPN(level=504 izeb=0)
+.model Mizeb1 NPN(level=504 izeb=1e-9)
+.model Mizeb2 NPN(level=504 izeb=1e-7)
+.model Mkavl0 NPN(level=504 kavl=0)
+.model Mkavl1 NPN(level=504 kavl=1e-9)
+.model Mkavl2 NPN(level=504 kavl=1e-7)
+.model Mkf0 NPN(level=504 kf=1e-11)
+.model Mkf1 NPN(level=504 kf=2e-11)
+.model Mkf2 NPN(level=504 kf=4e-11)
+.model Mkfn0 NPN(level=504 kfn=1e-11)
+.model Mkfn1 NPN(level=504 kfn=2e-11)
+.model Mkfn2 NPN(level=504 kfn=4e-11)
+.model Mmc0 NPN(level=504 mc=0.25)
+.model Mmc1 NPN(level=504 mc=0.5)
+.model Mmc2 NPN(level=504 mc=1)
+.model Mmlf0 NPN(level=504 mlf=1)
+.model Mmlf1 NPN(level=504 mlf=2)
+.model Mmlf2 NPN(level=504 mlf=4)
+.model Mmtau0 NPN(level=504 mtau=0.5)
+.model Mmtau1 NPN(level=504 mtau=1)
+.model Mmtau2 NPN(level=504 mtau=2)
+.model Mnzeb0 NPN(level=504 nzeb=11)
+.model Mnzeb1 NPN(level=504 nzeb=22)
+.model Mnzeb2 NPN(level=504 nzeb=44)
+.model Mpc0 NPN(level=504 pc=0.25)
+.model Mpc1 NPN(level=504 pc=0.5)
+.model Mpc2 NPN(level=504 pc=1)
+.model Mpe0 NPN(level=504 pe=0.2)
+.model Mpe1 NPN(level=504 pe=0.4)
+.model Mpe2 NPN(level=504 pe=0.8)
+.model Mps0 NPN(level=504 ps=0.005)
+.model Mps1 NPN(level=504 ps=0.01)
+.model Mps2 NPN(level=504 ps=0.02)
+.model Mrbc0 NPN(level=504 rbc=11.5)
+.model Mrbc1 NPN(level=504 rbc=23)
+.model Mrbc2 NPN(level=504 rbc=46)
+.model Mrcbli0 NPN(level=504 rcbli=0)
+.model Mrcbli1 NPN(level=504 rcbli=1e-9)
+.model Mrcbli2 NPN(level=504 rcbli=1e-7)
+.model Mrcblx0 NPN(level=504 rcblx=0)
+.model Mrcblx1 NPN(level=504 rcblx=1e-9)
+.model Mrcblx2 NPN(level=504 rcblx=1e-7)
+.dc Vb 0.3 1.3 0.25 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,26 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_91769_797/bsim3_noise_em.cir
+Start Time: Thu Oct  8 04:25:32 2026
+Options:numdgt=16 plotwinsize=0
+
+.step pv=10000000
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Warning: Pd = 0 is less than W.
+Warning: Ps = 0 is less than W.
+Direct Newton iteration succeeded in finding operating point.
+
+.step pv=41000000
+Direct Newton iteration succeeded in finding operating point.
+
+.step pv=100000000
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.146 seconds.
+Total iterations: 4
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_91769_797/bsim3_noise_em.cir
+

@@ -1,0 +1,57 @@
+* BJT VBIC (level 9), temp bench: xikf xrbi xrbx xrci xrcx xre xrs xrbp
+Vb b 0 0
+Vc c 0 2
+Qbase c b 0 MB
+Qxikf0 c b 0 Mxikf0
+Qxikf1 c b 0 Mxikf1
+Qxikf2 c b 0 Mxikf2
+Qxrbi0 c b 0 Mxrbi0
+Qxrbi1 c b 0 Mxrbi1
+Qxrbi2 c b 0 Mxrbi2
+Qxrbx0 c b 0 Mxrbx0
+Qxrbx1 c b 0 Mxrbx1
+Qxrbx2 c b 0 Mxrbx2
+Qxrci0 c b 0 Mxrci0
+Qxrci1 c b 0 Mxrci1
+Qxrci2 c b 0 Mxrci2
+Qxrcx0 c b 0 Mxrcx0
+Qxrcx1 c b 0 Mxrcx1
+Qxrcx2 c b 0 Mxrcx2
+Qxre0 c b 0 Mxre0
+Qxre1 c b 0 Mxre1
+Qxre2 c b 0 Mxre2
+Qxrs0 c b 0 Mxrs0
+Qxrs1 c b 0 Mxrs1
+Qxrs2 c b 0 Mxrs2
+Qxrbp0 c b 0 Mxrbp0
+Qxrbp1 c b 0 Mxrbp1
+Qxrbp2 c b 0 Mxrbp2
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mxikf0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ikf=1e-3 xikf=-1)
+.model Mxikf1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ikf=1e-3 xikf=0)
+.model Mxikf2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ikf=1e-3 xikf=2)
+.model Mxrbi0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xrbi=-1)
+.model Mxrbi1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xrbi=0)
+.model Mxrbi2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xrbi=2)
+.model Mxrbx0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xrbx=-1)
+.model Mxrbx1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xrbx=0)
+.model Mxrbx2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xrbx=2)
+.model Mxrci0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xrci=-1)
+.model Mxrci1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xrci=0)
+.model Mxrci2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xrci=2)
+.model Mxrcx0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xrcx=-1)
+.model Mxrcx1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xrcx=0)
+.model Mxrcx2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xrcx=2)
+.model Mxre0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xre=-1)
+.model Mxre1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xre=0)
+.model Mxre2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xre=2)
+.model Mxrs0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 xrs=-1)
+.model Mxrs1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 xrs=0)
+.model Mxrs2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 xrs=2)
+.model Mxrbp0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 xrbp=-1)
+.model Mxrbp1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 xrbp=0)
+.model Mxrbp2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 xrbp=2)
+.dc Vb 0.3 1.2 0.05
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

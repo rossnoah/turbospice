@@ -1,0 +1,19 @@
+* Diode D (Berkeley + idealized), tran bench: vp
+* tspice: tier=known-diff reason="unsupported: diode vp (soft-recovery) ignored in transient"
+V1 a 0 PULSE(1 -2 200n 2n 2n 400n 1u)
+Rbase a nbase 50
+Dbase nbase 0 MB
+Rvp0 a nvp0 50
+Dvp0 nvp0 0 Mvp0
+Rvp1 a nvp1 50
+Dvp1 nvp1 0 Mvp1
+Rvp2 a nvp2 50
+Dvp2 nvp2 0 Mvp2
+.model MB D(Rs=10 cjo=1p)
+.model Mvp0 D(Rs=10 cjo=1p tt=30n vp=0.1)
+.model Mvp1 D(Rs=10 cjo=1p tt=30n vp=0.65)
+.model Mvp2 D(Rs=10 cjo=1p tt=30n vp=2)
+.save V(nbase) V(nvp0) V(nvp1) V(nvp2)
+.tran 0 1u 0 1n
+.options numdgt=16 plotwinsize=0
+.end

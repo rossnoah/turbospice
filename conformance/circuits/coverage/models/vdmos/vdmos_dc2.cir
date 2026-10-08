@@ -1,0 +1,32 @@
+* VDMOS, dc bench: rd rs rg rb
+Vd d 0 0
+Vg g 0 0
+Mbase d g 0 MB
+Mrd0 d g 0 Mrd0
+Mrd1 d g 0 Mrd1
+Mrd2 d g 0 Mrd2
+Mrs0 d g 0 Mrs0
+Mrs1 d g 0 Mrs1
+Mrs2 d g 0 Mrs2
+Mrg0 d g 0 Mrg0
+Mrg1 d g 0 Mrg1
+Mrg2 d g 0 Mrg2
+Mrb0 d g 0 Mrb0
+Mrb1 d g 0 Mrb1
+Mrb2 d g 0 Mrb2
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mrd0 VDMOS(vto=3 kp=5 rd=1m rs=5m rg=1 lambda=0.01)
+.model Mrd1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mrd2 VDMOS(vto=3 kp=5 rd=1 rs=5m rg=1 lambda=0.01)
+.model Mrs0 VDMOS(vto=3 kp=5 rd=10m rs=1m rg=1 lambda=0.01)
+.model Mrs1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mrs2 VDMOS(vto=3 kp=5 rd=10m rs=1 rg=1 lambda=0.01)
+.model Mrg0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=0.1 lambda=0.01)
+.model Mrg1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mrg2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=10 lambda=0.01)
+.model Mrb0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rb=0.01)
+.model Mrb1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rb=0.1)
+.model Mrb2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rb=10)
+.dc Vd -0.8 20 2.6 Vg 0 10 2.5
+.options numdgt=16 plotwinsize=0
+.end

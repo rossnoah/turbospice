@@ -1,0 +1,36 @@
+* Capacitor CAP model, ac bench: m rser rpar cpar lser rlshunt capacitance v
+* tspice: tier=known-diff reason="unsupported: capacitor instance lser (and rlshunt, which needs lser) ignored in .ac; 4% at 1 MHz with lser=1u"
+V1 a 0 1 AC 1
+Cbase a 0 MB 1n
+Cipm0 a 0 MB 1n m=0.5
+Cipm1 a 0 MB 1n m=2
+Cipm2 a 0 MB 1n m=7
+Ciprser0 a 0 MB 1n rser=0.1
+Ciprser1 a 0 MB 1n rser=10
+Ciprser2 a 0 MB 1n rser=1k
+Ciprpar0 a 0 MB 1n rpar=1k
+Ciprpar1 a 0 MB 1n rpar=1e6
+Ciprpar2 a 0 MB 1n rpar=1e9
+Cipcpar0 a 0 MB 1n cpar=1p
+Cipcpar1 a 0 MB 1n cpar=100p
+Cipcpar2 a 0 MB 1n cpar=1n
+Ciplser0 a 0 MB 1n lser=1n
+Ciplser1 a 0 MB 1n lser=1u
+Ciplser2 a 0 MB 1n lser=1m
+Ciprlshunt0 a 0 Miprlshunt0 1n rlshunt=1 lser=1u
+Ciprlshunt1 a 0 Miprlshunt1 1n rlshunt=100 lser=1u
+Ciprlshunt2 a 0 Miprlshunt2 1n rlshunt=1e4 lser=1u
+Cipcapacitance0 a 0 MB 1n capacitance=1n
+Cipcapacitance1 a 0 MB 1n capacitance=2n
+Cipcapacitance2 a 0 MB 1n capacitance=5n
+Cipv0 a 0 MB 1n v=10
+Cipv1 a 0 MB 1n v=50
+Cipv2 a 0 MB 1n v=100
+.model MB CAP
+.model Miprlshunt0 CAP(c=1 tc1=0)
+.model Miprlshunt1 CAP(c=1 tc1=0)
+.model Miprlshunt2 CAP(c=1 tc1=0)
+.ac lin 3 1e5 1e6
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

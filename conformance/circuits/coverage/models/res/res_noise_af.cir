@@ -1,0 +1,10 @@
+* Resistor RES model: noise vs af (1, 2, 3)
+* tspice: tier=known-diff reason="unsupported: resistor flicker noise (kf/af, v(R.fid)) not modelled; noise vectors v(R.r)/v(R.fid) missing"
+V1 a 0 1
+R1 a n MN 1k
+R2 n 0 1k
+.model MN RES(kf=1e-12 af={pv})
+.step param pv list 1 2 3
+.noise V(n) V1 dec 5 1 100k
+.options numdgt=16 plotwinsize=0
+.end

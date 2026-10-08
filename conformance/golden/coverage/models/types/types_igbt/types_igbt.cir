@@ -1,0 +1,13 @@
+* IGBT polarity: NIGBT, PIGBT, noiseless
+* tspice: tier=known-diff reason="wrong-result: IGBT reverse conduction (Vc=-15 V) and PIGBT differ: LTspice 9.5 A, ours ~0"
+Vc c 0 0
+Vg g 0 0
+Z1 c g 0 IN
+Z2 c g 0 IP
+Z3 c g 0 IQ
+.model IN NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5)
+.model IP PIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5)
+.model IQ NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5 noiseless)
+.dc Vc -15 15 1 Vg -15 15 5
+.options numdgt=16 plotwinsize=0
+.end

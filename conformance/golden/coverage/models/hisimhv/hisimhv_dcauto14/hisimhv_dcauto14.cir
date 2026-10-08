@@ -1,0 +1,250 @@
+* MOSFET HiSIM-HV (level 73), dcauto bench: wnpext wnsti wnsubc wnsubp wnsubpsti1 wnsubpsti2 wnsubpsti3 wpgd1 wpgd3 wpowrat wpthrou wrd wrd22 wrd23 wrd24 wrdict1 wrdov13 wrdslp1 wrdvb wrdvd wrdvg11 wrs wrth0 wsc1 wsc2 wsc3 wscp1 wscp2 wscp3 wscsti1 wscsti2 wsti wstil wstilp wstiw wstiwp wsub1 wsub2 wsvbs wsvds
+* tspice: tier=known-diff reason="unsupported: HiSIM-HV (level 73) not implemented"
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=2u W=5u
+Mwnpext0 d g 0 b Mwnpext0 L=2u W=5u
+Mwnpext1 d g 0 b Mwnpext1 L=2u W=5u
+Mwnpext2 d g 0 b Mwnpext2 L=2u W=5u
+Mwnsti0 d g 0 b Mwnsti0 L=2u W=5u
+Mwnsti1 d g 0 b Mwnsti1 L=2u W=5u
+Mwnsti2 d g 0 b Mwnsti2 L=2u W=5u
+Mwnsubc0 d g 0 b Mwnsubc0 L=2u W=5u
+Mwnsubc1 d g 0 b Mwnsubc1 L=2u W=5u
+Mwnsubc2 d g 0 b Mwnsubc2 L=2u W=5u
+Mwnsubp0 d g 0 b Mwnsubp0 L=2u W=5u
+Mwnsubp1 d g 0 b Mwnsubp1 L=2u W=5u
+Mwnsubp2 d g 0 b Mwnsubp2 L=2u W=5u
+Mwnsubpsti10 d g 0 b Mwnsubpsti10 L=2u W=5u
+Mwnsubpsti11 d g 0 b Mwnsubpsti11 L=2u W=5u
+Mwnsubpsti12 d g 0 b Mwnsubpsti12 L=2u W=5u
+Mwnsubpsti20 d g 0 b Mwnsubpsti20 L=2u W=5u
+Mwnsubpsti21 d g 0 b Mwnsubpsti21 L=2u W=5u
+Mwnsubpsti22 d g 0 b Mwnsubpsti22 L=2u W=5u
+Mwnsubpsti30 d g 0 b Mwnsubpsti30 L=2u W=5u
+Mwnsubpsti31 d g 0 b Mwnsubpsti31 L=2u W=5u
+Mwnsubpsti32 d g 0 b Mwnsubpsti32 L=2u W=5u
+Mwpgd10 d g 0 b Mwpgd10 L=2u W=5u
+Mwpgd11 d g 0 b Mwpgd11 L=2u W=5u
+Mwpgd12 d g 0 b Mwpgd12 L=2u W=5u
+Mwpgd30 d g 0 b Mwpgd30 L=2u W=5u
+Mwpgd31 d g 0 b Mwpgd31 L=2u W=5u
+Mwpgd32 d g 0 b Mwpgd32 L=2u W=5u
+Mwpowrat0 d g 0 b Mwpowrat0 L=2u W=5u
+Mwpowrat1 d g 0 b Mwpowrat1 L=2u W=5u
+Mwpowrat2 d g 0 b Mwpowrat2 L=2u W=5u
+Mwpthrou0 d g 0 b Mwpthrou0 L=2u W=5u
+Mwpthrou1 d g 0 b Mwpthrou1 L=2u W=5u
+Mwpthrou2 d g 0 b Mwpthrou2 L=2u W=5u
+Mwrd0 d g 0 b Mwrd0 L=2u W=5u
+Mwrd1 d g 0 b Mwrd1 L=2u W=5u
+Mwrd2 d g 0 b Mwrd2 L=2u W=5u
+Mwrd220 d g 0 b Mwrd220 L=2u W=5u
+Mwrd221 d g 0 b Mwrd221 L=2u W=5u
+Mwrd222 d g 0 b Mwrd222 L=2u W=5u
+Mwrd230 d g 0 b Mwrd230 L=2u W=5u
+Mwrd231 d g 0 b Mwrd231 L=2u W=5u
+Mwrd232 d g 0 b Mwrd232 L=2u W=5u
+Mwrd240 d g 0 b Mwrd240 L=2u W=5u
+Mwrd241 d g 0 b Mwrd241 L=2u W=5u
+Mwrd242 d g 0 b Mwrd242 L=2u W=5u
+Mwrdict10 d g 0 b Mwrdict10 L=2u W=5u
+Mwrdict11 d g 0 b Mwrdict11 L=2u W=5u
+Mwrdict12 d g 0 b Mwrdict12 L=2u W=5u
+Mwrdov130 d g 0 b Mwrdov130 L=2u W=5u
+Mwrdov131 d g 0 b Mwrdov131 L=2u W=5u
+Mwrdov132 d g 0 b Mwrdov132 L=2u W=5u
+Mwrdslp10 d g 0 b Mwrdslp10 L=2u W=5u
+Mwrdslp11 d g 0 b Mwrdslp11 L=2u W=5u
+Mwrdslp12 d g 0 b Mwrdslp12 L=2u W=5u
+Mwrdvb0 d g 0 b Mwrdvb0 L=2u W=5u
+Mwrdvb1 d g 0 b Mwrdvb1 L=2u W=5u
+Mwrdvb2 d g 0 b Mwrdvb2 L=2u W=5u
+Mwrdvd0 d g 0 b Mwrdvd0 L=2u W=5u
+Mwrdvd1 d g 0 b Mwrdvd1 L=2u W=5u
+Mwrdvd2 d g 0 b Mwrdvd2 L=2u W=5u
+Mwrdvg110 d g 0 b Mwrdvg110 L=2u W=5u
+Mwrdvg111 d g 0 b Mwrdvg111 L=2u W=5u
+Mwrdvg112 d g 0 b Mwrdvg112 L=2u W=5u
+Mwrs0 d g 0 b Mwrs0 L=2u W=5u
+Mwrs1 d g 0 b Mwrs1 L=2u W=5u
+Mwrs2 d g 0 b Mwrs2 L=2u W=5u
+Mwrth00 d g 0 b Mwrth00 L=2u W=5u
+Mwrth01 d g 0 b Mwrth01 L=2u W=5u
+Mwrth02 d g 0 b Mwrth02 L=2u W=5u
+Mwsc10 d g 0 b Mwsc10 L=2u W=5u
+Mwsc11 d g 0 b Mwsc11 L=2u W=5u
+Mwsc12 d g 0 b Mwsc12 L=2u W=5u
+Mwsc20 d g 0 b Mwsc20 L=2u W=5u
+Mwsc21 d g 0 b Mwsc21 L=2u W=5u
+Mwsc22 d g 0 b Mwsc22 L=2u W=5u
+Mwsc30 d g 0 b Mwsc30 L=2u W=5u
+Mwsc31 d g 0 b Mwsc31 L=2u W=5u
+Mwsc32 d g 0 b Mwsc32 L=2u W=5u
+Mwscp10 d g 0 b Mwscp10 L=2u W=5u
+Mwscp11 d g 0 b Mwscp11 L=2u W=5u
+Mwscp12 d g 0 b Mwscp12 L=2u W=5u
+Mwscp20 d g 0 b Mwscp20 L=2u W=5u
+Mwscp21 d g 0 b Mwscp21 L=2u W=5u
+Mwscp22 d g 0 b Mwscp22 L=2u W=5u
+Mwscp30 d g 0 b Mwscp30 L=2u W=5u
+Mwscp31 d g 0 b Mwscp31 L=2u W=5u
+Mwscp32 d g 0 b Mwscp32 L=2u W=5u
+Mwscsti10 d g 0 b Mwscsti10 L=2u W=5u
+Mwscsti11 d g 0 b Mwscsti11 L=2u W=5u
+Mwscsti12 d g 0 b Mwscsti12 L=2u W=5u
+Mwscsti20 d g 0 b Mwscsti20 L=2u W=5u
+Mwscsti21 d g 0 b Mwscsti21 L=2u W=5u
+Mwscsti22 d g 0 b Mwscsti22 L=2u W=5u
+Mwsti0 d g 0 b Mwsti0 L=2u W=5u
+Mwsti1 d g 0 b Mwsti1 L=2u W=5u
+Mwsti2 d g 0 b Mwsti2 L=2u W=5u
+Mwstil0 d g 0 b Mwstil0 L=2u W=5u
+Mwstil1 d g 0 b Mwstil1 L=2u W=5u
+Mwstil2 d g 0 b Mwstil2 L=2u W=5u
+Mwstilp0 d g 0 b Mwstilp0 L=2u W=5u
+Mwstilp1 d g 0 b Mwstilp1 L=2u W=5u
+Mwstilp2 d g 0 b Mwstilp2 L=2u W=5u
+Mwstiw0 d g 0 b Mwstiw0 L=2u W=5u
+Mwstiw1 d g 0 b Mwstiw1 L=2u W=5u
+Mwstiw2 d g 0 b Mwstiw2 L=2u W=5u
+Mwstiwp0 d g 0 b Mwstiwp0 L=2u W=5u
+Mwstiwp1 d g 0 b Mwstiwp1 L=2u W=5u
+Mwstiwp2 d g 0 b Mwstiwp2 L=2u W=5u
+Mwsub10 d g 0 b Mwsub10 L=2u W=5u
+Mwsub11 d g 0 b Mwsub11 L=2u W=5u
+Mwsub12 d g 0 b Mwsub12 L=2u W=5u
+Mwsub20 d g 0 b Mwsub20 L=2u W=5u
+Mwsub21 d g 0 b Mwsub21 L=2u W=5u
+Mwsub22 d g 0 b Mwsub22 L=2u W=5u
+Mwsvbs0 d g 0 b Mwsvbs0 L=2u W=5u
+Mwsvbs1 d g 0 b Mwsvbs1 L=2u W=5u
+Mwsvbs2 d g 0 b Mwsvbs2 L=2u W=5u
+Mwsvds0 d g 0 b Mwsvds0 L=2u W=5u
+Mwsvds1 d g 0 b Mwsvds1 L=2u W=5u
+Mwsvds2 d g 0 b Mwsvds2 L=2u W=5u
+.model MB NMOS(level=73 tox=7n)
+.model Mwnpext0 NMOS(level=73 tox=7n wnpext=-1e+11)
+.model Mwnpext1 NMOS(level=73 tox=7n wnpext=5e+10)
+.model Mwnpext2 NMOS(level=73 tox=7n wnpext=1e+11)
+.model Mwnsti0 NMOS(level=73 tox=7n wnsti=-1e+11)
+.model Mwnsti1 NMOS(level=73 tox=7n wnsti=5e+10)
+.model Mwnsti2 NMOS(level=73 tox=7n wnsti=1e+11)
+.model Mwnsubc0 NMOS(level=73 tox=7n wnsubc=-3e+11)
+.model Mwnsubc1 NMOS(level=73 tox=7n wnsubc=1.5e+11)
+.model Mwnsubc2 NMOS(level=73 tox=7n wnsubc=3e+11)
+.model Mwnsubp0 NMOS(level=73 tox=7n wnsubp=-1e+11)
+.model Mwnsubp1 NMOS(level=73 tox=7n wnsubp=5e+10)
+.model Mwnsubp2 NMOS(level=73 tox=7n wnsubp=1e+11)
+.model Mwnsubpsti10 NMOS(level=73 tox=7n wnsubpsti1=0)
+.model Mwnsubpsti11 NMOS(level=73 tox=7n wnsubpsti1=1e-9)
+.model Mwnsubpsti12 NMOS(level=73 tox=7n wnsubpsti1=1e-7)
+.model Mwnsubpsti20 NMOS(level=73 tox=7n wnsubpsti2=0)
+.model Mwnsubpsti21 NMOS(level=73 tox=7n wnsubpsti2=1e-9)
+.model Mwnsubpsti22 NMOS(level=73 tox=7n wnsubpsti2=1e-7)
+.model Mwnsubpsti30 NMOS(level=73 tox=7n wnsubpsti3=-1e-06)
+.model Mwnsubpsti31 NMOS(level=73 tox=7n wnsubpsti3=5e-07)
+.model Mwnsubpsti32 NMOS(level=73 tox=7n wnsubpsti3=1e-06)
+.model Mwpgd10 NMOS(level=73 tox=7n wpgd1=0)
+.model Mwpgd11 NMOS(level=73 tox=7n wpgd1=1e-9)
+.model Mwpgd12 NMOS(level=73 tox=7n wpgd1=1e-7)
+.model Mwpgd30 NMOS(level=73 tox=7n wpgd3=-8e-07)
+.model Mwpgd31 NMOS(level=73 tox=7n wpgd3=4e-07)
+.model Mwpgd32 NMOS(level=73 tox=7n wpgd3=8e-07)
+.model Mwpowrat0 NMOS(level=73 tox=7n wpowrat=-1e-06)
+.model Mwpowrat1 NMOS(level=73 tox=7n wpowrat=5e-07)
+.model Mwpowrat2 NMOS(level=73 tox=7n wpowrat=1e-06)
+.model Mwpthrou0 NMOS(level=73 tox=7n wpthrou=0)
+.model Mwpthrou1 NMOS(level=73 tox=7n wpthrou=1e-9)
+.model Mwpthrou2 NMOS(level=73 tox=7n wpthrou=1e-7)
+.model Mwrd0 NMOS(level=73 tox=7n wrd=-1e-07)
+.model Mwrd1 NMOS(level=73 tox=7n wrd=5e-08)
+.model Mwrd2 NMOS(level=73 tox=7n wrd=1e-07)
+.model Mwrd220 NMOS(level=73 tox=7n wrd22=0)
+.model Mwrd221 NMOS(level=73 tox=7n wrd22=1e-9)
+.model Mwrd222 NMOS(level=73 tox=7n wrd22=1e-7)
+.model Mwrd230 NMOS(level=73 tox=7n wrd23=-5e-09)
+.model Mwrd231 NMOS(level=73 tox=7n wrd23=2.5e-09)
+.model Mwrd232 NMOS(level=73 tox=7n wrd23=5e-09)
+.model Mwrd240 NMOS(level=73 tox=7n wrd24=0)
+.model Mwrd241 NMOS(level=73 tox=7n wrd24=1e-9)
+.model Mwrd242 NMOS(level=73 tox=7n wrd24=1e-7)
+.model Mwrdict10 NMOS(level=73 tox=7n wrdict1=-1e-06)
+.model Mwrdict11 NMOS(level=73 tox=7n wrdict1=5e-07)
+.model Mwrdict12 NMOS(level=73 tox=7n wrdict1=1e-06)
+.model Mwrdov130 NMOS(level=73 tox=7n wrdov13=-1e-06)
+.model Mwrdov131 NMOS(level=73 tox=7n wrdov13=5e-07)
+.model Mwrdov132 NMOS(level=73 tox=7n wrdov13=1e-06)
+.model Mwrdslp10 NMOS(level=73 tox=7n wrdslp1=0)
+.model Mwrdslp11 NMOS(level=73 tox=7n wrdslp1=1e-9)
+.model Mwrdslp12 NMOS(level=73 tox=7n wrdslp1=1e-7)
+.model Mwrdvb0 NMOS(level=73 tox=7n wrdvb=0)
+.model Mwrdvb1 NMOS(level=73 tox=7n wrdvb=1e-9)
+.model Mwrdvb2 NMOS(level=73 tox=7n wrdvb=1e-7)
+.model Mwrdvd0 NMOS(level=73 tox=7n wrdvd=-7e-08)
+.model Mwrdvd1 NMOS(level=73 tox=7n wrdvd=3.5e-08)
+.model Mwrdvd2 NMOS(level=73 tox=7n wrdvd=7e-08)
+.model Mwrdvg110 NMOS(level=73 tox=7n wrdvg11=0)
+.model Mwrdvg111 NMOS(level=73 tox=7n wrdvg11=1e-9)
+.model Mwrdvg112 NMOS(level=73 tox=7n wrdvg11=1e-7)
+.model Mwrs0 NMOS(level=73 tox=7n wrs=-1e-08)
+.model Mwrs1 NMOS(level=73 tox=7n wrs=5e-09)
+.model Mwrs2 NMOS(level=73 tox=7n wrs=1e-08)
+.model Mwrth00 NMOS(level=73 tox=7n wrth0=-1e-07)
+.model Mwrth01 NMOS(level=73 tox=7n wrth0=5e-08)
+.model Mwrth02 NMOS(level=73 tox=7n wrth0=1e-07)
+.model Mwsc10 NMOS(level=73 tox=7n wsc1=-1e-06)
+.model Mwsc11 NMOS(level=73 tox=7n wsc1=5e-07)
+.model Mwsc12 NMOS(level=73 tox=7n wsc1=1e-06)
+.model Mwsc20 NMOS(level=73 tox=7n wsc2=-1e-06)
+.model Mwsc21 NMOS(level=73 tox=7n wsc2=5e-07)
+.model Mwsc22 NMOS(level=73 tox=7n wsc2=1e-06)
+.model Mwsc30 NMOS(level=73 tox=7n wsc3=0)
+.model Mwsc31 NMOS(level=73 tox=7n wsc3=1e-9)
+.model Mwsc32 NMOS(level=73 tox=7n wsc3=1e-7)
+.model Mwscp10 NMOS(level=73 tox=7n wscp1=-1e-06)
+.model Mwscp11 NMOS(level=73 tox=7n wscp1=5e-07)
+.model Mwscp12 NMOS(level=73 tox=7n wscp1=1e-06)
+.model Mwscp20 NMOS(level=73 tox=7n wscp2=-1e-07)
+.model Mwscp21 NMOS(level=73 tox=7n wscp2=5e-08)
+.model Mwscp22 NMOS(level=73 tox=7n wscp2=1e-07)
+.model Mwscp30 NMOS(level=73 tox=7n wscp3=0)
+.model Mwscp31 NMOS(level=73 tox=7n wscp3=1e-9)
+.model Mwscp32 NMOS(level=73 tox=7n wscp3=1e-7)
+.model Mwscsti10 NMOS(level=73 tox=7n wscsti1=0)
+.model Mwscsti11 NMOS(level=73 tox=7n wscsti1=1e-9)
+.model Mwscsti12 NMOS(level=73 tox=7n wscsti1=1e-7)
+.model Mwscsti20 NMOS(level=73 tox=7n wscsti2=0)
+.model Mwscsti21 NMOS(level=73 tox=7n wscsti2=1e-9)
+.model Mwscsti22 NMOS(level=73 tox=7n wscsti2=1e-7)
+.model Mwsti0 NMOS(level=73 tox=7n wsti=0)
+.model Mwsti1 NMOS(level=73 tox=7n wsti=1e-9)
+.model Mwsti2 NMOS(level=73 tox=7n wsti=1e-7)
+.model Mwstil0 NMOS(level=73 tox=7n wstil=0)
+.model Mwstil1 NMOS(level=73 tox=7n wstil=1e-9)
+.model Mwstil2 NMOS(level=73 tox=7n wstil=1e-7)
+.model Mwstilp0 NMOS(level=73 tox=7n wstilp=0.5)
+.model Mwstilp1 NMOS(level=73 tox=7n wstilp=1)
+.model Mwstilp2 NMOS(level=73 tox=7n wstilp=2)
+.model Mwstiw0 NMOS(level=73 tox=7n wstiw=0)
+.model Mwstiw1 NMOS(level=73 tox=7n wstiw=1e-9)
+.model Mwstiw2 NMOS(level=73 tox=7n wstiw=1e-7)
+.model Mwstiwp0 NMOS(level=73 tox=7n wstiwp=0.5)
+.model Mwstiwp1 NMOS(level=73 tox=7n wstiwp=1)
+.model Mwstiwp2 NMOS(level=73 tox=7n wstiwp=2)
+.model Mwsub10 NMOS(level=73 tox=7n wsub1=-5e-08)
+.model Mwsub11 NMOS(level=73 tox=7n wsub1=2.5e-08)
+.model Mwsub12 NMOS(level=73 tox=7n wsub1=5e-08)
+.model Mwsub20 NMOS(level=73 tox=7n wsub2=-0.0001)
+.model Mwsub21 NMOS(level=73 tox=7n wsub2=5e-05)
+.model Mwsub22 NMOS(level=73 tox=7n wsub2=0.0001)
+.model Mwsvbs0 NMOS(level=73 tox=7n wsvbs=-5e-07)
+.model Mwsvbs1 NMOS(level=73 tox=7n wsvbs=2.5e-07)
+.model Mwsvbs2 NMOS(level=73 tox=7n wsvbs=5e-07)
+.model Mwsvds0 NMOS(level=73 tox=7n wsvds=-8e-07)
+.model Mwsvds1 NMOS(level=73 tox=7n wsvds=4e-07)
+.model Mwsvds2 NMOS(level=73 tox=7n wsvds=8e-07)
+.dc Vd 0 3 1 Vg 0 3 1
+.options numdgt=16 plotwinsize=0
+.end

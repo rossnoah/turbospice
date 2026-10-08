@@ -1,0 +1,44 @@
+* Idealized diode D (Ron/Vfwd/Vrev), dc bench: revepsilon rs is n area m n
+* tspice: tier=known-diff reason="wrong-result: idealized diode: instance area (LTspice ignores it), instance n, and rs combine differently"
+V1 a 0 0
+Dbase a 0 MB
+Drevepsilon0 a 0 Mrevepsilon0
+Drevepsilon1 a 0 Mrevepsilon1
+Drevepsilon2 a 0 Mrevepsilon2
+Drs0 a 0 Mrs0
+Drs1 a 0 Mrs1
+Drs2 a 0 Mrs2
+Dis0 a 0 Mis0
+Dis1 a 0 Mis1
+Dis2 a 0 Mis2
+Dn0 a 0 Mn0
+Dn1 a 0 Mn1
+Dn2 a 0 Mn2
+Diparea0 a 0 MB area=0.1
+Diparea1 a 0 MB area=2
+Diparea2 a 0 MB area=10
+Dipm0 a 0 MB m=0.5
+Dipm1 a 0 MB m=2
+Dipm2 a 0 MB m=7
+Dipn0 a 0 Mipn0 n=2
+Dipn1 a 0 Mipn1 n=3
+Dipn2 a 0 Mipn2 n=5
+.model MB D(Ron=1)
+.model Mrevepsilon0 D(Ron=1 vrev=3 revepsilon=0.01)
+.model Mrevepsilon1 D(Ron=1 vrev=3 revepsilon=0.2)
+.model Mrevepsilon2 D(Ron=1 vrev=3 revepsilon=1)
+.model Mrs0 D(Ron=1 rs=1)
+.model Mrs1 D(Ron=1 rs=10)
+.model Mrs2 D(Ron=1 rs=100)
+.model Mis0 D(Ron=1 is=1e-16)
+.model Mis1 D(Ron=1 is=1e-14)
+.model Mis2 D(Ron=1 is=1e-12)
+.model Mn0 D(Ron=1 n=1)
+.model Mn1 D(Ron=1 n=2)
+.model Mn2 D(Ron=1 n=3)
+.model Mipn0 D(Ron=1 vfwd=0.3)
+.model Mipn1 D(Ron=1 vfwd=0.3)
+.model Mipn2 D(Ron=1 vfwd=0.3)
+.dc V1 -10 1.5 0.125
+.options numdgt=16 plotwinsize=0
+.end

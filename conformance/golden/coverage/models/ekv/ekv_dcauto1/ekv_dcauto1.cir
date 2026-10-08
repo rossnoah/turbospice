@@ -1,0 +1,250 @@
+* MOSFET EKV (level 12), dcauto bench: af bex cbd cbs cgbo cj cjsw dl dw ekvint fc iba ibb ibbt ibn is js jsw kf leta lk lmax lmin mfg mj mjsw n nqs pb pbsw q0 qg rd rdc ron rs rsc rsh satlim tcv
+* tspice: tier=known-diff reason="wrong-result: I(Vd) is not minus the sum of the reported Id(M) in LTspice (1.1e-10 vs 5.9e-10 A at Vd=3 V, 121 devices; every Id(M) agrees): its drain-junction gmin is in Id but not in the circuit"
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=0.5u W=5u
+Maf0 d g 0 b Maf0 L=0.5u W=5u
+Maf1 d g 0 b Maf1 L=0.5u W=5u
+Maf2 d g 0 b Maf2 L=0.5u W=5u
+Mbex0 d g 0 b Mbex0 L=0.5u W=5u
+Mbex1 d g 0 b Mbex1 L=0.5u W=5u
+Mbex2 d g 0 b Mbex2 L=0.5u W=5u
+Mcbd0 d g 0 b Mcbd0 L=0.5u W=5u
+Mcbd1 d g 0 b Mcbd1 L=0.5u W=5u
+Mcbd2 d g 0 b Mcbd2 L=0.5u W=5u
+Mcbs0 d g 0 b Mcbs0 L=0.5u W=5u
+Mcbs1 d g 0 b Mcbs1 L=0.5u W=5u
+Mcbs2 d g 0 b Mcbs2 L=0.5u W=5u
+Mcgbo0 d g 0 b Mcgbo0 L=0.5u W=5u
+Mcgbo1 d g 0 b Mcgbo1 L=0.5u W=5u
+Mcgbo2 d g 0 b Mcgbo2 L=0.5u W=5u
+Mcj0 d g 0 b Mcj0 L=0.5u W=5u
+Mcj1 d g 0 b Mcj1 L=0.5u W=5u
+Mcj2 d g 0 b Mcj2 L=0.5u W=5u
+Mcjsw0 d g 0 b Mcjsw0 L=0.5u W=5u
+Mcjsw1 d g 0 b Mcjsw1 L=0.5u W=5u
+Mcjsw2 d g 0 b Mcjsw2 L=0.5u W=5u
+Mdl0 d g 0 b Mdl0 L=0.5u W=5u
+Mdl1 d g 0 b Mdl1 L=0.5u W=5u
+Mdl2 d g 0 b Mdl2 L=0.5u W=5u
+Mdw0 d g 0 b Mdw0 L=0.5u W=5u
+Mdw1 d g 0 b Mdw1 L=0.5u W=5u
+Mdw2 d g 0 b Mdw2 L=0.5u W=5u
+Mekvint0 d g 0 b Mekvint0 L=0.5u W=5u
+Mekvint1 d g 0 b Mekvint1 L=0.5u W=5u
+Mekvint2 d g 0 b Mekvint2 L=0.5u W=5u
+Mfc0 d g 0 b Mfc0 L=0.5u W=5u
+Mfc1 d g 0 b Mfc1 L=0.5u W=5u
+Mfc2 d g 0 b Mfc2 L=0.5u W=5u
+Miba0 d g 0 b Miba0 L=0.5u W=5u
+Miba1 d g 0 b Miba1 L=0.5u W=5u
+Miba2 d g 0 b Miba2 L=0.5u W=5u
+Mibb0 d g 0 b Mibb0 L=0.5u W=5u
+Mibb1 d g 0 b Mibb1 L=0.5u W=5u
+Mibb2 d g 0 b Mibb2 L=0.5u W=5u
+Mibbt0 d g 0 b Mibbt0 L=0.5u W=5u
+Mibbt1 d g 0 b Mibbt1 L=0.5u W=5u
+Mibbt2 d g 0 b Mibbt2 L=0.5u W=5u
+Mibn0 d g 0 b Mibn0 L=0.5u W=5u
+Mibn1 d g 0 b Mibn1 L=0.5u W=5u
+Mibn2 d g 0 b Mibn2 L=0.5u W=5u
+Mis0 d g 0 b Mis0 L=0.5u W=5u
+Mis1 d g 0 b Mis1 L=0.5u W=5u
+Mis2 d g 0 b Mis2 L=0.5u W=5u
+Mjs0 d g 0 b Mjs0 L=0.5u W=5u
+Mjs1 d g 0 b Mjs1 L=0.5u W=5u
+Mjs2 d g 0 b Mjs2 L=0.5u W=5u
+Mjsw0 d g 0 b Mjsw0 L=0.5u W=5u
+Mjsw1 d g 0 b Mjsw1 L=0.5u W=5u
+Mjsw2 d g 0 b Mjsw2 L=0.5u W=5u
+Mkf0 d g 0 b Mkf0 L=0.5u W=5u
+Mkf1 d g 0 b Mkf1 L=0.5u W=5u
+Mkf2 d g 0 b Mkf2 L=0.5u W=5u
+Mleta0 d g 0 b Mleta0 L=0.5u W=5u
+Mleta1 d g 0 b Mleta1 L=0.5u W=5u
+Mleta2 d g 0 b Mleta2 L=0.5u W=5u
+Mlk0 d g 0 b Mlk0 L=0.5u W=5u
+Mlk1 d g 0 b Mlk1 L=0.5u W=5u
+Mlk2 d g 0 b Mlk2 L=0.5u W=5u
+Mlmax0 d g 0 b Mlmax0 L=0.5u W=5u
+Mlmax1 d g 0 b Mlmax1 L=0.5u W=5u
+Mlmax2 d g 0 b Mlmax2 L=0.5u W=5u
+Mlmin0 d g 0 b Mlmin0 L=0.5u W=5u
+Mlmin1 d g 0 b Mlmin1 L=0.5u W=5u
+Mlmin2 d g 0 b Mlmin2 L=0.5u W=5u
+Mmfg0 d g 0 b Mmfg0 L=0.5u W=5u
+Mmfg1 d g 0 b Mmfg1 L=0.5u W=5u
+Mmfg2 d g 0 b Mmfg2 L=0.5u W=5u
+Mmj0 d g 0 b Mmj0 L=0.5u W=5u
+Mmj1 d g 0 b Mmj1 L=0.5u W=5u
+Mmj2 d g 0 b Mmj2 L=0.5u W=5u
+Mmjsw0 d g 0 b Mmjsw0 L=0.5u W=5u
+Mmjsw1 d g 0 b Mmjsw1 L=0.5u W=5u
+Mmjsw2 d g 0 b Mmjsw2 L=0.5u W=5u
+Mn0 d g 0 b Mn0 L=0.5u W=5u
+Mn1 d g 0 b Mn1 L=0.5u W=5u
+Mn2 d g 0 b Mn2 L=0.5u W=5u
+Mnqs0 d g 0 b Mnqs0 L=0.5u W=5u
+Mnqs1 d g 0 b Mnqs1 L=0.5u W=5u
+Mnqs2 d g 0 b Mnqs2 L=0.5u W=5u
+Mpb0 d g 0 b Mpb0 L=0.5u W=5u
+Mpb1 d g 0 b Mpb1 L=0.5u W=5u
+Mpb2 d g 0 b Mpb2 L=0.5u W=5u
+Mpbsw0 d g 0 b Mpbsw0 L=0.5u W=5u
+Mpbsw1 d g 0 b Mpbsw1 L=0.5u W=5u
+Mpbsw2 d g 0 b Mpbsw2 L=0.5u W=5u
+Mq00 d g 0 b Mq00 L=0.5u W=5u
+Mq01 d g 0 b Mq01 L=0.5u W=5u
+Mq02 d g 0 b Mq02 L=0.5u W=5u
+Mqg0 d g 0 b Mqg0 L=0.5u W=5u
+Mqg1 d g 0 b Mqg1 L=0.5u W=5u
+Mqg2 d g 0 b Mqg2 L=0.5u W=5u
+Mrd0 d g 0 b Mrd0 L=0.5u W=5u
+Mrd1 d g 0 b Mrd1 L=0.5u W=5u
+Mrd2 d g 0 b Mrd2 L=0.5u W=5u
+Mrdc0 d g 0 b Mrdc0 L=0.5u W=5u
+Mrdc1 d g 0 b Mrdc1 L=0.5u W=5u
+Mrdc2 d g 0 b Mrdc2 L=0.5u W=5u
+Mron0 d g 0 b Mron0 L=0.5u W=5u
+Mron1 d g 0 b Mron1 L=0.5u W=5u
+Mron2 d g 0 b Mron2 L=0.5u W=5u
+Mrs0 d g 0 b Mrs0 L=0.5u W=5u
+Mrs1 d g 0 b Mrs1 L=0.5u W=5u
+Mrs2 d g 0 b Mrs2 L=0.5u W=5u
+Mrsc0 d g 0 b Mrsc0 L=0.5u W=5u
+Mrsc1 d g 0 b Mrsc1 L=0.5u W=5u
+Mrsc2 d g 0 b Mrsc2 L=0.5u W=5u
+Mrsh0 d g 0 b Mrsh0 L=0.5u W=5u
+Mrsh1 d g 0 b Mrsh1 L=0.5u W=5u
+Mrsh2 d g 0 b Mrsh2 L=0.5u W=5u
+Msatlim0 d g 0 b Msatlim0 L=0.5u W=5u
+Msatlim1 d g 0 b Msatlim1 L=0.5u W=5u
+Msatlim2 d g 0 b Msatlim2 L=0.5u W=5u
+Mtcv0 d g 0 b Mtcv0 L=0.5u W=5u
+Mtcv1 d g 0 b Mtcv1 L=0.5u W=5u
+Mtcv2 d g 0 b Mtcv2 L=0.5u W=5u
+.model MB NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4)
+.model Maf0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 af=0.5)
+.model Maf1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 af=1)
+.model Maf2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 af=2)
+.model Mbex0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 bex=0.75)
+.model Mbex1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 bex=1.5)
+.model Mbex2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 bex=3)
+.model Mcbd0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cbd=0)
+.model Mcbd1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cbd=1e-9)
+.model Mcbd2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cbd=1e-7)
+.model Mcbs0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cbs=0)
+.model Mcbs1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cbs=1e-9)
+.model Mcbs2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cbs=1e-7)
+.model Mcgbo0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cgbo=0)
+.model Mcgbo1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cgbo=1e-9)
+.model Mcgbo2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cgbo=1e-7)
+.model Mcj0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cj=0)
+.model Mcj1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cj=1e-9)
+.model Mcj2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cj=1e-7)
+.model Mcjsw0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cjsw=0)
+.model Mcjsw1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cjsw=1e-9)
+.model Mcjsw2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 cjsw=1e-7)
+.model Mdl0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 dl=0)
+.model Mdl1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 dl=1e-9)
+.model Mdl2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 dl=1e-7)
+.model Mdw0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 dw=0)
+.model Mdw1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 dw=1e-9)
+.model Mdw2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 dw=1e-7)
+.model Mekvint0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ekvint=0)
+.model Mekvint1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ekvint=1e-9)
+.model Mekvint2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ekvint=1e-7)
+.model Mfc0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 fc=0.25)
+.model Mfc1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 fc=0.5)
+.model Mfc2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 fc=1)
+.model Miba0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 iba=0)
+.model Miba1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 iba=1e-9)
+.model Miba2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 iba=1e-7)
+.model Mibb0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ibb=1.5e+08)
+.model Mibb1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ibb=3e+08)
+.model Mibb2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ibb=6e+08)
+.model Mibbt0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ibbt=0.00045)
+.model Mibbt1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ibbt=0.0009)
+.model Mibbt2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ibbt=0.0018)
+.model Mibn0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ibn=0.5)
+.model Mibn1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ibn=1)
+.model Mibn2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ibn=2)
+.model Mis0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 is=5e-15)
+.model Mis1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 is=1e-14)
+.model Mis2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 is=2e-14)
+.model Mjs0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 js=0)
+.model Mjs1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 js=1e-9)
+.model Mjs2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 js=1e-7)
+.model Mjsw0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 jsw=0)
+.model Mjsw1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 jsw=1e-9)
+.model Mjsw2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 jsw=1e-7)
+.model Mkf0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 kf=0)
+.model Mkf1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 kf=1e-9)
+.model Mkf2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 kf=1e-7)
+.model Mleta0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 leta=0.05)
+.model Mleta1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 leta=0.1)
+.model Mleta2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 leta=0.2)
+.model Mlk0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 lk=1.45e-07)
+.model Mlk1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 lk=2.9e-07)
+.model Mlk2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 lk=5.8e-07)
+.model Mlmax0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 lmax=0)
+.model Mlmax1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 lmax=1e-9)
+.model Mlmax2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 lmax=1e-7)
+.model Mlmin0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 lmin=0)
+.model Mlmin1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 lmin=1e-9)
+.model Mlmin2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 lmin=1e-7)
+.model Mmfg0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 mfg=Acme)
+.model Mmfg1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 mfg=X)
+.model Mmfg2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 mfg=none)
+.model Mmj0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 mj=0.25)
+.model Mmj1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 mj=0.5)
+.model Mmj2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 mj=1)
+.model Mmjsw0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 mjsw=0.165)
+.model Mmjsw1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 mjsw=0.33)
+.model Mmjsw2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 mjsw=0.66)
+.model Mn0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 n=0)
+.model Mn1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 n=1e-9)
+.model Mn2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 n=1e-7)
+.model Mnqs0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 nqs=0)
+.model Mnqs1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 nqs=1e-9)
+.model Mnqs2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 nqs=1e-7)
+.model Mpb0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 pb=0.4)
+.model Mpb1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 pb=0.8)
+.model Mpb2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 pb=1.6)
+.model Mpbsw0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 pbsw=0)
+.model Mpbsw1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 pbsw=1e-9)
+.model Mpbsw2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 pbsw=1e-7)
+.model Mq00 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 q0=0)
+.model Mq01 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 q0=1e-9)
+.model Mq02 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 q0=1e-7)
+.model Mqg0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 qg=0)
+.model Mqg1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 qg=1e-9)
+.model Mqg2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 qg=1e-7)
+.model Mrd0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rd=0)
+.model Mrd1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rd=1e-9)
+.model Mrd2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rd=1e-7)
+.model Mrdc0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rdc=0)
+.model Mrdc1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rdc=1e-9)
+.model Mrdc2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rdc=1e-7)
+.model Mron0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ron=0)
+.model Mron1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ron=1e-9)
+.model Mron2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ron=1e-7)
+.model Mrs0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rs=0)
+.model Mrs1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rs=1e-9)
+.model Mrs2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rs=1e-7)
+.model Mrsc0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rsc=0)
+.model Mrsc1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rsc=1e-9)
+.model Mrsc2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rsc=1e-7)
+.model Mrsh0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rsh=0)
+.model Mrsh1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rsh=1e-9)
+.model Mrsh2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 rsh=1e-7)
+.model Msatlim0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 satlim=0)
+.model Msatlim1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 satlim=1e-9)
+.model Msatlim2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 satlim=1e-7)
+.model Mtcv0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tcv=0.0005)
+.model Mtcv1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tcv=0.001)
+.model Mtcv2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 tcv=0.002)
+.dc Vd 0 3 1 Vg 0 3 1
+.options numdgt=16 plotwinsize=0
+.end

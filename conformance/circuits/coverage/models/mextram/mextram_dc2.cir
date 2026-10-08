@@ -1,0 +1,33 @@
+* BJT Mextram (level 504), dc bench: re exmod exphi exavl
+* tspice: tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qre0 c b 0 Mre0
+Qre1 c b 0 Mre1
+Qre2 c b 0 Mre2
+Qexmod0 c b 0 Mexmod0
+Qexmod1 c b 0 Mexmod1
+Qexmod2 c b 0 Mexmod2
+Qexphi0 c b 0 Mexphi0
+Qexphi1 c b 0 Mexphi1
+Qexphi2 c b 0 Mexphi2
+Qexavl0 c b 0 Mexavl0
+Qexavl1 c b 0 Mexavl1
+Qexavl2 c b 0 Mexavl2
+.model MB NPN(level=504)
+.model Mre0 NPN(level=504 re=1)
+.model Mre1 NPN(level=504 re=5)
+.model Mre2 NPN(level=504 re=20)
+.model Mexmod0 NPN(level=504 exmod=0)
+.model Mexmod1 NPN(level=504 exmod=1)
+.model Mexmod2 NPN(level=504 exmod=2)
+.model Mexphi0 NPN(level=504 exphi=0)
+.model Mexphi1 NPN(level=504 exphi=1)
+.model Mexphi2 NPN(level=504 exphi=1)
+.model Mexavl0 NPN(level=504 exavl=0)
+.model Mexavl1 NPN(level=504 exavl=1)
+.model Mexavl2 NPN(level=504 exavl=1)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

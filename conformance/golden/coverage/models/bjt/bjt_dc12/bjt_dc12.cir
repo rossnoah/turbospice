@@ -1,0 +1,20 @@
+* BJT Gummel-Poon, dc bench: ibe ibc
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qibe0 c b 0 Mibe0
+Qibe1 c b 0 Mibe1
+Qibe2 c b 0 Mibe2
+Qibc0 c b 0 Mibc0
+Qibc1 c b 0 Mibc1
+Qibc2 c b 0 Mibc2
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mibe0 NPN(Rb=100 Rc=5 Re=1 ibe=1e-16)
+.model Mibe1 NPN(Rb=100 Rc=5 Re=1 ibe=1e-15)
+.model Mibe2 NPN(Rb=100 Rc=5 Re=1 ibe=1e-13)
+.model Mibc0 NPN(Rb=100 Rc=5 Re=1 ibc=1e-16)
+.model Mibc1 NPN(Rb=100 Rc=5 Re=1 ibc=1e-15)
+.model Mibc2 NPN(Rb=100 Rc=5 Re=1 ibc=1e-13)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

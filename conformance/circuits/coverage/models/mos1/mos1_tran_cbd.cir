@@ -1,0 +1,25 @@
+* MOSFET level 1, tran bench: cbd
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dcbd0),V(dcbd1),V(dcbd2)
+Vdd vdd 0 5
+Vg g 0 PULSE(0 5 50n 2n 2n 200n 500n)
+Vb b 0 0
+Rgbase g gbase 1k
+Mbase dbase gbase 0 b MB L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rbase vdd dbase 10k
+Rgcbd0 g gcbd0 1k
+Mcbd0 dcbd0 gcbd0 0 b Mcbd0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcbd0 vdd dcbd0 10k
+Rgcbd1 g gcbd1 1k
+Mcbd1 dcbd1 gcbd1 0 b Mcbd1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcbd1 vdd dcbd1 10k
+Rgcbd2 g gcbd2 1k
+Mcbd2 dcbd2 gcbd2 0 b Mcbd2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcbd2 vdd dcbd2 10k
+.model MB NMOS(level=1 kp=50u vto=0.7)
+.model Mcbd0 NMOS(level=1 kp=50u vto=0.7 cbd=1p)
+.model Mcbd1 NMOS(level=1 kp=50u vto=0.7 cbd=10p)
+.model Mcbd2 NMOS(level=1 kp=50u vto=0.7 cbd=100p)
+.save V(gbase) V(dbase) V(gcbd0) V(dcbd0) V(gcbd1) V(dcbd1) V(gcbd2) V(dcbd2)
+.tran 0 500n 0 0.5n
+.options numdgt=16 plotwinsize=0
+.end

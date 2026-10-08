@@ -1,0 +1,23 @@
+* Capacitor CAP model, ac bench: t_rel_gobal t_rel_local temp
+V1 a 0 1 AC 1
+Cbase a 0 MB 1n
+Ctrelgobal0 a 0 Mtrelgobal0 1n
+Ctrelgobal1 a 0 Mtrelgobal1 1n
+Ctrelgobal2 a 0 Mtrelgobal2 1n
+Ctrellocal0 a 0 Mtrellocal0 1n
+Ctrellocal1 a 0 Mtrellocal1 1n
+Ctrellocal2 a 0 Mtrellocal2 1n
+Ciptemp0 a 0 MB 1n temp=-40
+Ciptemp1 a 0 MB 1n temp=60
+Ciptemp2 a 0 MB 1n temp=150
+.model MB CAP
+.model Mtrelgobal0 CAP(t_rel_gobal=-10)
+.model Mtrelgobal1 CAP(t_rel_gobal=10)
+.model Mtrelgobal2 CAP(t_rel_gobal=50)
+.model Mtrellocal0 CAP(t_rel_local=-10)
+.model Mtrellocal1 CAP(t_rel_local=10)
+.model Mtrellocal2 CAP(t_rel_local=50)
+.ac lin 3 1e5 1e6
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

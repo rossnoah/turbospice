@@ -1,0 +1,24 @@
+* BJT Gummel-Poon, tran bench: quasimod
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(cbase),V(cquasimod0),V(cquasimod1),V(cquasimod2)
+Vcc vcc 0 5
+Vb b 0 PULSE(0 1.2 50n 2n 2n 200n 500n)
+Rbbase b bbase 1k
+Qbase cbase bbase 0 MB
+Rcbase vcc cbase 1k
+Rbquasimod0 b bquasimod0 1k
+Qquasimod0 cquasimod0 bquasimod0 0 Mquasimod0
+Rcquasimod0 vcc cquasimod0 1k
+Rbquasimod1 b bquasimod1 1k
+Qquasimod1 cquasimod1 bquasimod1 0 Mquasimod1
+Rcquasimod1 vcc cquasimod1 1k
+Rbquasimod2 b bquasimod2 1k
+Qquasimod2 cquasimod2 bquasimod2 0 Mquasimod2
+Rcquasimod2 vcc cquasimod2 1k
+.model MB NPN(Rb=100 Rc=5 Re=1 cje=0.5p cjc=0.3p)
+.model Mquasimod0 NPN(Rb=100 Rc=5 Re=1 cje=0.5p cjc=0.3p rco=50 vo=2 qco=1e-12 quasimod=1)
+.model Mquasimod1 NPN(Rb=100 Rc=5 Re=1 cje=0.5p cjc=0.3p rco=50 vo=2 qco=1e-12 quasimod=1)
+.model Mquasimod2 NPN(Rb=100 Rc=5 Re=1 cje=0.5p cjc=0.3p rco=50 vo=2 qco=1e-12 quasimod=1)
+.save V(bbase) V(cbase) V(bquasimod0) V(cquasimod0) V(bquasimod1) V(cquasimod1) V(bquasimod2) V(cquasimod2)
+.tran 0 500n 0 0.5n
+.options numdgt=16 plotwinsize=0
+.end

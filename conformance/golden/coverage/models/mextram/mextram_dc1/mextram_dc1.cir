@@ -1,0 +1,57 @@
+* BJT Mextram (level 504), dc bench: is bf ibf vef ver ik rcc rbv
+* tspice: tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qis0 c b 0 Mis0
+Qis1 c b 0 Mis1
+Qis2 c b 0 Mis2
+Qbf0 c b 0 Mbf0
+Qbf1 c b 0 Mbf1
+Qbf2 c b 0 Mbf2
+Qibf0 c b 0 Mibf0
+Qibf1 c b 0 Mibf1
+Qibf2 c b 0 Mibf2
+Qvef0 c b 0 Mvef0
+Qvef1 c b 0 Mvef1
+Qvef2 c b 0 Mvef2
+Qver0 c b 0 Mver0
+Qver1 c b 0 Mver1
+Qver2 c b 0 Mver2
+Qik0 c b 0 Mik0
+Qik1 c b 0 Mik1
+Qik2 c b 0 Mik2
+Qrcc0 c b 0 Mrcc0
+Qrcc1 c b 0 Mrcc1
+Qrcc2 c b 0 Mrcc2
+Qrbv0 c b 0 Mrbv0
+Qrbv1 c b 0 Mrbv1
+Qrbv2 c b 0 Mrbv2
+.model MB NPN(level=504)
+.model Mis0 NPN(level=504 is=1e-18)
+.model Mis1 NPN(level=504 is=2.2e-17)
+.model Mis2 NPN(level=504 is=1e-15)
+.model Mbf0 NPN(level=504 bf=50)
+.model Mbf1 NPN(level=504 bf=215)
+.model Mbf2 NPN(level=504 bf=1000)
+.model Mibf0 NPN(level=504 ibf=1e-16)
+.model Mibf1 NPN(level=504 ibf=2.7e-15)
+.model Mibf2 NPN(level=504 ibf=1e-13)
+.model Mvef0 NPN(level=504 vef=10)
+.model Mvef1 NPN(level=504 vef=44)
+.model Mvef2 NPN(level=504 vef=200)
+.model Mver0 NPN(level=504 ver=1)
+.model Mver1 NPN(level=504 ver=2.5)
+.model Mver2 NPN(level=504 ver=10)
+.model Mik0 NPN(level=504 ik=1e-3)
+.model Mik1 NPN(level=504 ik=0.1)
+.model Mik2 NPN(level=504 ik=1)
+.model Mrcc0 NPN(level=504 rcc=1)
+.model Mrcc1 NPN(level=504 rcc=12)
+.model Mrcc2 NPN(level=504 rcc=100)
+.model Mrbv0 NPN(level=504 rbv=5)
+.model Mrbv1 NPN(level=504 rbv=18)
+.model Mrbv2 NPN(level=504 rbv=100)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

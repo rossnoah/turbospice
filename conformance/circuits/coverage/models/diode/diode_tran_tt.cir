@@ -1,0 +1,19 @@
+* Diode D (Berkeley + idealized), tran bench: tt
+* tspice: tier=known-diff reason="wrong-result: tt=1n reverse recovery: LTspice node goes below source during turn-off (-0.73 V vs -1.75 V at 201 ns)"
+V1 a 0 PULSE(1 -2 200n 2n 2n 400n 1u)
+Rbase a nbase 50
+Dbase nbase 0 MB
+Rtt0 a ntt0 50
+Dtt0 ntt0 0 Mtt0
+Rtt1 a ntt1 50
+Dtt1 ntt1 0 Mtt1
+Rtt2 a ntt2 50
+Dtt2 ntt2 0 Mtt2
+.model MB D(Rs=10 cjo=1p)
+.model Mtt0 D(Rs=10 cjo=1p tt=1n)
+.model Mtt1 D(Rs=10 cjo=1p tt=30n)
+.model Mtt2 D(Rs=10 cjo=1p tt=300n)
+.save V(nbase) V(ntt0) V(ntt1) V(ntt2)
+.tran 0 1u 0 1n
+.options numdgt=16 plotwinsize=0
+.end

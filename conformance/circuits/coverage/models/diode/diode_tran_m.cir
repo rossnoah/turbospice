@@ -1,0 +1,18 @@
+* Diode D (Berkeley + idealized), tran bench: m
+V1 a 0 PULSE(1 -2 200n 2n 2n 400n 1u)
+Rbase a nbase 50
+Dbase nbase 0 MB
+Rm0 a nm0 50
+Dm0 nm0 0 Mm0
+Rm1 a nm1 50
+Dm1 nm1 0 Mm1
+Rm2 a nm2 50
+Dm2 nm2 0 Mm2
+.model MB D(Rs=10 cjo=1p)
+.model Mm0 D(Rs=10 cjo=100p m=0.2)
+.model Mm1 D(Rs=10 cjo=100p m=0.5)
+.model Mm2 D(Rs=10 cjo=100p m=0.9)
+.save V(nbase) V(nm0) V(nm1) V(nm2)
+.tran 0 1u 0 1n
+.options numdgt=16 plotwinsize=0
+.end

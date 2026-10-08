@@ -1,0 +1,71 @@
+* Diode D (Berkeley + idealized), ac bench: rs area m temp
+Vf f 0 0.7 AC 1
+Vr r 0 -3 AC 1
+Rfbase f nfbase 1k
+Dfbase nfbase 0 MB
+Rrbase r nrbase 1k
+Drbase nrbase 0 MB
+Rfrs0 f nfrs0 1k
+Dfrs0 nfrs0 0 Mrs0
+Rrrs0 r nrrs0 1k
+Drrs0 nrrs0 0 Mrs0
+Rfrs1 f nfrs1 1k
+Dfrs1 nfrs1 0 Mrs1
+Rrrs1 r nrrs1 1k
+Drrs1 nrrs1 0 Mrs1
+Rfrs2 f nfrs2 1k
+Dfrs2 nfrs2 0 Mrs2
+Rrrs2 r nrrs2 1k
+Drrs2 nrrs2 0 Mrs2
+Rfiparea0 f nfiparea0 1k
+Dfiparea0 nfiparea0 0 Miparea0 area=0.1
+Rriparea0 r nriparea0 1k
+Driparea0 nriparea0 0 Miparea0 area=0.1
+Rfiparea1 f nfiparea1 1k
+Dfiparea1 nfiparea1 0 Miparea1 area=2
+Rriparea1 r nriparea1 1k
+Driparea1 nriparea1 0 Miparea1 area=2
+Rfiparea2 f nfiparea2 1k
+Dfiparea2 nfiparea2 0 Miparea2 area=10
+Rriparea2 r nriparea2 1k
+Driparea2 nriparea2 0 Miparea2 area=10
+Rfipm0 f nfipm0 1k
+Dfipm0 nfipm0 0 Mipm0 m=0.5
+Rripm0 r nripm0 1k
+Dripm0 nripm0 0 Mipm0 m=0.5
+Rfipm1 f nfipm1 1k
+Dfipm1 nfipm1 0 Mipm1 m=2
+Rripm1 r nripm1 1k
+Dripm1 nripm1 0 Mipm1 m=2
+Rfipm2 f nfipm2 1k
+Dfipm2 nfipm2 0 Mipm2 m=7
+Rripm2 r nripm2 1k
+Dripm2 nripm2 0 Mipm2 m=7
+Rfiptemp0 f nfiptemp0 1k
+Dfiptemp0 nfiptemp0 0 Miptemp0 temp=-40
+Rriptemp0 r nriptemp0 1k
+Driptemp0 nriptemp0 0 Miptemp0 temp=-40
+Rfiptemp1 f nfiptemp1 1k
+Dfiptemp1 nfiptemp1 0 Miptemp1 temp=27
+Rriptemp1 r nriptemp1 1k
+Driptemp1 nriptemp1 0 Miptemp1 temp=27
+Rfiptemp2 f nfiptemp2 1k
+Dfiptemp2 nfiptemp2 0 Miptemp2 temp=125
+Rriptemp2 r nriptemp2 1k
+Driptemp2 nriptemp2 0 Miptemp2 temp=125
+.model MB D(Rs=10)
+.model Mrs0 D(rs=0.1)
+.model Mrs1 D(rs=100)
+.model Mrs2 D(rs=1e4)
+.model Miparea0 D(Rs=10 cjo=10p)
+.model Miparea1 D(Rs=10 cjo=10p)
+.model Miparea2 D(Rs=10 cjo=10p)
+.model Mipm0 D(Rs=10 cjo=10p)
+.model Mipm1 D(Rs=10 cjo=10p)
+.model Mipm2 D(Rs=10 cjo=10p)
+.model Miptemp0 D(Rs=10 cjo=10p tt=10n)
+.model Miptemp1 D(Rs=10 cjo=10p tt=10n)
+.model Miptemp2 D(Rs=10 cjo=10p tt=10n)
+.ac dec 3 1k 10G
+.options numdgt=16 plotwinsize=0
+.end

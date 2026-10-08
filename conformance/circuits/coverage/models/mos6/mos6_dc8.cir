@@ -1,0 +1,15 @@
+* MOSFET level 6, dc bench: icvgs icvbs
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mipicvgs0 d g 0 b MB L=2u W=20u icvgs=1
+Mipicvgs1 d g 0 b MB L=2u W=20u icvgs=2
+Mipicvgs2 d g 0 b MB L=2u W=20u icvgs=3
+Mipicvbs0 d g 0 b MB L=2u W=20u icvbs=-1
+Mipicvbs1 d g 0 b MB L=2u W=20u icvbs=0
+Mipicvbs2 d g 0 b MB L=2u W=20u icvbs=0.2
+.model MB NMOS(level=6 kc=5e-5 vto=0.7)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

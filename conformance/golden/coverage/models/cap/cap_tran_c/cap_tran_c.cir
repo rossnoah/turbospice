@@ -1,0 +1,18 @@
+* Capacitor CAP model, tran bench: c
+V1 a 0 PULSE(-5 5 0 1u 1u 3u 8u)
+Rbase a nbase 1k
+Cbase nbase 0 MB 1n
+Rc0 a nc0 1k
+Cc0 nc0 0 Mc0 1n
+Rc1 a nc1 1k
+Cc1 nc1 0 Mc1 1n
+Rc2 a nc2 1k
+Cc2 nc2 0 Mc2 1n
+.model MB CAP
+.model Mc0 CAP(c=0.5)
+.model Mc1 CAP(c=2)
+.model Mc2 CAP(c=10)
+.save V(nbase) V(nc0) V(nc1) V(nc2)
+.tran 0 8u 0 8n
+.options numdgt=16 plotwinsize=0
+.end

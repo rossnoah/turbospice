@@ -1,0 +1,57 @@
+* BJT VBIC (level 9), temp bench: tref vers vref tnbbe tvbbe1 tvbbe2 dtemp rth
+Vb b 0 0
+Vc c 0 2
+Qbase c b 0 MB
+Qtref0 c b 0 Mtref0
+Qtref1 c b 0 Mtref1
+Qtref2 c b 0 Mtref2
+Qvers0 c b 0 Mvers0
+Qvers1 c b 0 Mvers1
+Qvers2 c b 0 Mvers2
+Qvref0 c b 0 Mvref0
+Qvref1 c b 0 Mvref1
+Qvref2 c b 0 Mvref2
+Qtnbbe0 c b 0 Mtnbbe0
+Qtnbbe1 c b 0 Mtnbbe1
+Qtnbbe2 c b 0 Mtnbbe2
+Qtvbbe10 c b 0 Mtvbbe10
+Qtvbbe11 c b 0 Mtvbbe11
+Qtvbbe12 c b 0 Mtvbbe12
+Qtvbbe20 c b 0 Mtvbbe20
+Qtvbbe21 c b 0 Mtvbbe21
+Qtvbbe22 c b 0 Mtvbbe22
+Qdtemp0 c b 0 Mdtemp0
+Qdtemp1 c b 0 Mdtemp1
+Qdtemp2 c b 0 Mdtemp2
+Qrth0 c b 0 Mrth0
+Qrth1 c b 0 Mrth1
+Qrth2 c b 0 Mrth2
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mtref0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tref=0)
+.model Mtref1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tref=50)
+.model Mtref2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tref=90)
+.model Mvers0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vers=0.8)
+.model Mvers1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vers=1.2)
+.model Mvers2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vers=1.5)
+.model Mvref0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vref=0.5)
+.model Mvref1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vref=1)
+.model Mvref2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vref=2)
+.model Mtnbbe0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-6 tnbbe=-1e-3)
+.model Mtnbbe1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-6 tnbbe=0)
+.model Mtnbbe2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-6 tnbbe=1e-3)
+.model Mtvbbe10 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-6 tvbbe1=-1e-3)
+.model Mtvbbe11 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-6 tvbbe1=0)
+.model Mtvbbe12 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-6 tvbbe1=1e-3)
+.model Mtvbbe20 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-6 tvbbe2=-1e-5)
+.model Mtvbbe21 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-6 tvbbe2=0)
+.model Mtvbbe22 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-6 tvbbe2=1e-5)
+.model Mdtemp0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 dtemp=-10)
+.model Mdtemp1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 dtemp=10)
+.model Mdtemp2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 dtemp=40)
+.model Mrth0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 rth=10)
+.model Mrth1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 rth=300)
+.model Mrth2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 rth=3000)
+.dc Vb 0.3 1.2 0.05
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

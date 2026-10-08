@@ -1,0 +1,56 @@
+* Diode D (Berkeley + idealized), temp bench: eg xti tnom t_measured tref trs1 trs2 tbv1
+V1 a 0 0
+Dbase a 0 MB
+Deg0 a 0 Meg0
+Deg1 a 0 Meg1
+Deg2 a 0 Meg2
+Dxti0 a 0 Mxti0
+Dxti1 a 0 Mxti1
+Dxti2 a 0 Mxti2
+Dtnom0 a 0 Mtnom0
+Dtnom1 a 0 Mtnom1
+Dtnom2 a 0 Mtnom2
+Dtmeasured0 a 0 Mtmeasured0
+Dtmeasured1 a 0 Mtmeasured1
+Dtmeasured2 a 0 Mtmeasured2
+Dtref0 a 0 Mtref0
+Dtref1 a 0 Mtref1
+Dtref2 a 0 Mtref2
+Dtrs10 a 0 Mtrs10
+Dtrs11 a 0 Mtrs11
+Dtrs12 a 0 Mtrs12
+Dtrs20 a 0 Mtrs20
+Dtrs21 a 0 Mtrs21
+Dtrs22 a 0 Mtrs22
+Dtbv10 a 0 Mtbv10
+Dtbv11 a 0 Mtbv11
+Dtbv12 a 0 Mtbv12
+.model MB D(Rs=10)
+.model Meg0 D(Rs=10 eg=0.6)
+.model Meg1 D(Rs=10 eg=1.11)
+.model Meg2 D(Rs=10 eg=1.5)
+.model Mxti0 D(Rs=10 xti=0)
+.model Mxti1 D(Rs=10 xti=3)
+.model Mxti2 D(Rs=10 xti=10)
+.model Mtnom0 D(Rs=10 tnom=-20)
+.model Mtnom1 D(Rs=10 tnom=27)
+.model Mtnom2 D(Rs=10 tnom=100)
+.model Mtmeasured0 D(Rs=10 t_measured=0)
+.model Mtmeasured1 D(Rs=10 t_measured=50)
+.model Mtmeasured2 D(Rs=10 t_measured=90)
+.model Mtref0 D(Rs=10 tref=-10)
+.model Mtref1 D(Rs=10 tref=40)
+.model Mtref2 D(Rs=10 tref=80)
+.model Mtrs10 D(Rs=10 trs1=-1e-2)
+.model Mtrs11 D(Rs=10 trs1=1e-3)
+.model Mtrs12 D(Rs=10 trs1=1e-2)
+.model Mtrs20 D(Rs=10 trs2=-1e-4)
+.model Mtrs21 D(Rs=10 trs2=1e-5)
+.model Mtrs22 D(Rs=10 trs2=1e-4)
+.model Mtbv10 D(Rs=10 bv=5 tbv1=-1e-3)
+.model Mtbv11 D(Rs=10 bv=5 tbv1=1e-4)
+.model Mtbv12 D(Rs=10 bv=5 tbv1=1e-3)
+.dc V1 -10 1.5 0.25
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

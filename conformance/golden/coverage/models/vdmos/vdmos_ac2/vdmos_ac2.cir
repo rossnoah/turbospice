@@ -1,0 +1,46 @@
+* VDMOS, ac bench: vj fc tt m
+* tspice: tier=known-diff reason="wrong-result: VDMOS instance m=0.5: LTspice scales capacitances/currents differently (body diode ~m^2?)"
+Vdd vdd 0 20
+Vg g 0 3.5 AC 1
+Mbase dbase g 0 MB
+Rbase vdd dbase 100
+Mvj0 dvj0 g 0 Mvj0
+Rvj0 vdd dvj0 100
+Mvj1 dvj1 g 0 Mvj1
+Rvj1 vdd dvj1 100
+Mvj2 dvj2 g 0 Mvj2
+Rvj2 vdd dvj2 100
+Mfc0 dfc0 g 0 Mfc0
+Rfc0 vdd dfc0 100
+Mfc1 dfc1 g 0 Mfc1
+Rfc1 vdd dfc1 100
+Mfc2 dfc2 g 0 Mfc2
+Rfc2 vdd dfc2 100
+Mtt0 dtt0 g 0 Mtt0
+Rtt0 vdd dtt0 100
+Mtt1 dtt1 g 0 Mtt1
+Rtt1 vdd dtt1 100
+Mtt2 dtt2 g 0 Mtt2
+Rtt2 vdd dtt2 100
+Mipm0 dipm0 g 0 Mipm0 m=0.5
+Ripm0 vdd dipm0 100
+Mipm1 dipm1 g 0 Mipm1 m=2
+Ripm1 vdd dipm1 100
+Mipm2 dipm2 g 0 Mipm2 m=7
+Ripm2 vdd dipm2 100
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mvj0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cjo=1n vj=0.3)
+.model Mvj1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cjo=1n vj=1)
+.model Mvj2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cjo=1n vj=2)
+.model Mfc0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cjo=1n fc=0.1)
+.model Mfc1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cjo=1n fc=0.5)
+.model Mfc2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cjo=1n fc=0.95)
+.model Mtt0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 tt=1n)
+.model Mtt1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 tt=30n)
+.model Mtt2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 tt=300n)
+.model Mipm0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgs=1n)
+.model Mipm1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgs=1n)
+.model Mipm2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgs=1n)
+.ac dec 3 1k 1G
+.options numdgt=16 plotwinsize=0
+.end

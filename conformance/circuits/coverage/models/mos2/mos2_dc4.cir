@@ -1,0 +1,27 @@
+* MOSFET level 2, dc bench: dw k1 xqc
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mdw0 d g 0 b Mdw0 L=2u W=20u
+Mdw1 d g 0 b Mdw1 L=2u W=20u
+Mdw2 d g 0 b Mdw2 L=2u W=20u
+Mk10 d g 0 b Mk10 L=2u W=20u
+Mk11 d g 0 b Mk11 L=2u W=20u
+Mk12 d g 0 b Mk12 L=2u W=20u
+Mxqc0 d g 0 b Mxqc0 L=2u W=20u
+Mxqc1 d g 0 b Mxqc1 L=2u W=20u
+Mxqc2 d g 0 b Mxqc2 L=2u W=20u
+.model MB NMOS(level=2 kp=50u vto=0.7 tox=50n)
+.model Mdw0 NMOS(level=2 kp=50u vto=0.7 tox=50n dw=0)
+.model Mdw1 NMOS(level=2 kp=50u vto=0.7 tox=50n dw=0.5u)
+.model Mdw2 NMOS(level=2 kp=50u vto=0.7 tox=50n dw=2u)
+.model Mk10 NMOS(level=2 kp=50u vto=0.7 tox=50n k1=0)
+.model Mk11 NMOS(level=2 kp=50u vto=0.7 tox=50n k1=0.25)
+.model Mk12 NMOS(level=2 kp=50u vto=0.7 tox=50n k1=1)
+.model Mxqc0 NMOS(level=2 kp=50u vto=0.7 tox=50n xqc=0)
+.model Mxqc1 NMOS(level=2 kp=50u vto=0.7 tox=50n xqc=0.4)
+.model Mxqc2 NMOS(level=2 kp=50u vto=0.7 tox=50n xqc=1)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

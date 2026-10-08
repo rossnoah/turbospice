@@ -1,0 +1,19 @@
+* Lossy transmission line LTRA, tran bench: choprel
+V1 a 0 PULSE(0 1 0 0.2n 0.2n 5n 20n)
+Rs a i 50
+Obase i 0 obase 0 MB
+Rbase obase 0 50
+Ochoprel0 i 0 ochoprel0 0 Mchoprel0
+Rchoprel0 ochoprel0 0 50
+Ochoprel1 i 0 ochoprel1 0 Mchoprel1
+Rchoprel1 ochoprel1 0 50
+Ochoprel2 i 0 ochoprel2 0 Mchoprel2
+Rchoprel2 ochoprel2 0 50
+.model MB LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10)
+.model Mchoprel0 LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10 choprel=1e-9)
+.model Mchoprel1 LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10 choprel=1e-6)
+.model Mchoprel2 LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10 choprel=1e-3)
+.save V(obase) V(ochoprel0) V(ochoprel1) V(ochoprel2)
+.tran 0 20n 0 0.2n
+.options numdgt=16 plotwinsize=0
+.end

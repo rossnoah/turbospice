@@ -1,0 +1,11 @@
+* BJT VBIC (level 9): noise vs afn (0.5, 1, 2)
+Vcc vcc 0 5
+Vb b 0 0.7
+Rb b bb 10k
+Rc vcc c 1k
+Q1 c bb 0 MN
+.model MN NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 kfn=1e-14 afn={pv})
+.step param pv list 0.5 1 2
+.noise V(c) Vb dec 5 1 100k
+.options numdgt=16 plotwinsize=0
+.end

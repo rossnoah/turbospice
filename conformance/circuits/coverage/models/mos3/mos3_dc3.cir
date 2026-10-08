@@ -1,0 +1,57 @@
+* MOSFET level 3, dc bench: eta theta kappa vmax nfs xj xd alpha
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Meta0 d g 0 b Meta0 L=2u W=20u
+Meta1 d g 0 b Meta1 L=2u W=20u
+Meta2 d g 0 b Meta2 L=2u W=20u
+Mtheta0 d g 0 b Mtheta0 L=2u W=20u
+Mtheta1 d g 0 b Mtheta1 L=2u W=20u
+Mtheta2 d g 0 b Mtheta2 L=2u W=20u
+Mkappa0 d g 0 b Mkappa0 L=2u W=20u
+Mkappa1 d g 0 b Mkappa1 L=2u W=20u
+Mkappa2 d g 0 b Mkappa2 L=2u W=20u
+Mvmax0 d g 0 b Mvmax0 L=2u W=20u
+Mvmax1 d g 0 b Mvmax1 L=2u W=20u
+Mvmax2 d g 0 b Mvmax2 L=2u W=20u
+Mnfs0 d g 0 b Mnfs0 L=2u W=20u
+Mnfs1 d g 0 b Mnfs1 L=2u W=20u
+Mnfs2 d g 0 b Mnfs2 L=2u W=20u
+Mxj0 d g 0 b Mxj0 L=2u W=20u
+Mxj1 d g 0 b Mxj1 L=2u W=20u
+Mxj2 d g 0 b Mxj2 L=2u W=20u
+Mxd0 d g 0 b Mxd0 L=2u W=20u
+Mxd1 d g 0 b Mxd1 L=2u W=20u
+Mxd2 d g 0 b Mxd2 L=2u W=20u
+Malpha0 d g 0 b Malpha0 L=2u W=20u
+Malpha1 d g 0 b Malpha1 L=2u W=20u
+Malpha2 d g 0 b Malpha2 L=2u W=20u
+.model MB NMOS(level=3 kp=50u vto=0.7 tox=50n)
+.model Meta0 NMOS(level=3 kp=50u vto=0.7 tox=50n eta=0)
+.model Meta1 NMOS(level=3 kp=50u vto=0.7 tox=50n eta=0.5)
+.model Meta2 NMOS(level=3 kp=50u vto=0.7 tox=50n eta=2)
+.model Mtheta0 NMOS(level=3 kp=50u vto=0.7 tox=50n theta=0)
+.model Mtheta1 NMOS(level=3 kp=50u vto=0.7 tox=50n theta=0.1)
+.model Mtheta2 NMOS(level=3 kp=50u vto=0.7 tox=50n theta=0.5)
+.model Mkappa0 NMOS(level=3 kp=50u vto=0.7 tox=50n kappa=0.05)
+.model Mkappa1 NMOS(level=3 kp=50u vto=0.7 tox=50n kappa=0.2)
+.model Mkappa2 NMOS(level=3 kp=50u vto=0.7 tox=50n kappa=2)
+.model Mvmax0 NMOS(level=3 kp=50u vto=0.7 tox=50n vmax=1e4)
+.model Mvmax1 NMOS(level=3 kp=50u vto=0.7 tox=50n vmax=5e4)
+.model Mvmax2 NMOS(level=3 kp=50u vto=0.7 tox=50n vmax=1e6)
+.model Mnfs0 NMOS(level=3 kp=50u vto=0.7 tox=50n nfs=1e10)
+.model Mnfs1 NMOS(level=3 kp=50u vto=0.7 tox=50n nfs=1e11)
+.model Mnfs2 NMOS(level=3 kp=50u vto=0.7 tox=50n nfs=1e12)
+.model Mxj0 NMOS(level=3 kp=50u vto=0.7 tox=50n nsub=1e16 xj=0.1u)
+.model Mxj1 NMOS(level=3 kp=50u vto=0.7 tox=50n nsub=1e16 xj=0.5u)
+.model Mxj2 NMOS(level=3 kp=50u vto=0.7 tox=50n nsub=1e16 xj=1u)
+.model Mxd0 NMOS(level=3 kp=50u vto=0.7 tox=50n xd=10n)
+.model Mxd1 NMOS(level=3 kp=50u vto=0.7 tox=50n xd=100n)
+.model Mxd2 NMOS(level=3 kp=50u vto=0.7 tox=50n xd=1u)
+.model Malpha0 NMOS(level=3 kp=50u vto=0.7 tox=50n alpha=0)
+.model Malpha1 NMOS(level=3 kp=50u vto=0.7 tox=50n alpha=1)
+.model Malpha2 NMOS(level=3 kp=50u vto=0.7 tox=50n alpha=5)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

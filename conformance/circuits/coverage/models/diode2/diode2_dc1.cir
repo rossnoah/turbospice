@@ -1,0 +1,56 @@
+* Second diode model (level=2), dc bench: level jf jr ef er tox l w
+* tspice: tier=known-diff reason="unsupported: diode level=2 (tunnelling: jf/jr/ef/er/tox/l/w) treated as level 1; LTspice gives kA-scale reverse current at -10 V"
+V1 a 0 0
+Dbase a 0 MB
+Dlevel0 a 0 Mlevel0
+Dlevel1 a 0 Mlevel1
+Dlevel2 a 0 Mlevel2
+Djf0 a 0 Mjf0
+Djf1 a 0 Mjf1
+Djf2 a 0 Mjf2
+Djr0 a 0 Mjr0
+Djr1 a 0 Mjr1
+Djr2 a 0 Mjr2
+Def0 a 0 Mef0
+Def1 a 0 Mef1
+Def2 a 0 Mef2
+Der0 a 0 Mer0
+Der1 a 0 Mer1
+Der2 a 0 Mer2
+Dtox0 a 0 Mtox0
+Dtox1 a 0 Mtox1
+Dtox2 a 0 Mtox2
+Dl0 a 0 Ml0
+Dl1 a 0 Ml1
+Dl2 a 0 Ml2
+Dw0 a 0 Mw0
+Dw1 a 0 Mw1
+Dw2 a 0 Mw2
+.model MB D(level=2 Rs=10)
+.model Mlevel0 D(level=1 Rs=10)
+.model Mlevel1 D(level=2 Rs=10)
+.model Mlevel2 D(level=2 Rs=10)
+.model Mjf0 D(level=2 Rs=10 jf=1e-12)
+.model Mjf1 D(level=2 Rs=10 jf=1e-10)
+.model Mjf2 D(level=2 Rs=10 jf=1e-8)
+.model Mjr0 D(level=2 Rs=10 jr=1e-12)
+.model Mjr1 D(level=2 Rs=10 jr=1e-10)
+.model Mjr2 D(level=2 Rs=10 jr=1e-8)
+.model Mef0 D(level=2 Rs=10 ef=1e8)
+.model Mef1 D(level=2 Rs=10 ef=1e10)
+.model Mef2 D(level=2 Rs=10 ef=1e12)
+.model Mer0 D(level=2 Rs=10 er=1e8)
+.model Mer1 D(level=2 Rs=10 er=1e10)
+.model Mer2 D(level=2 Rs=10 er=1e12)
+.model Mtox0 D(level=2 Rs=10 tox=2n)
+.model Mtox1 D(level=2 Rs=10 tox=10n)
+.model Mtox2 D(level=2 Rs=10 tox=100n)
+.model Ml0 D(level=2 Rs=10 l=1u)
+.model Ml1 D(level=2 Rs=10 l=10u)
+.model Ml2 D(level=2 Rs=10 l=100u)
+.model Mw0 D(level=2 Rs=10 w=1u)
+.model Mw1 D(level=2 Rs=10 w=10u)
+.model Mw2 D(level=2 Rs=10 w=100u)
+.dc V1 -10 1.5 0.125
+.options numdgt=16 plotwinsize=0
+.end

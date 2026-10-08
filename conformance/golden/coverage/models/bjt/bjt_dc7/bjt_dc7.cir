@@ -1,0 +1,57 @@
+* BJT Gummel-Poon, dc bench: bvbe ibvbe nbvbe bvcbo nbvcbo cn d icrating
+* tspice: tier=known-diff reason="unsupported: bvcbo/nbvcbo collector-base breakdown not modelled (Vcb>bvcbo gives 0.3 A in LTspice, uA here)"
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qbvbe0 c b 0 Mbvbe0
+Qbvbe1 c b 0 Mbvbe1
+Qbvbe2 c b 0 Mbvbe2
+Qibvbe0 c b 0 Mibvbe0
+Qibvbe1 c b 0 Mibvbe1
+Qibvbe2 c b 0 Mibvbe2
+Qnbvbe0 c b 0 Mnbvbe0
+Qnbvbe1 c b 0 Mnbvbe1
+Qnbvbe2 c b 0 Mnbvbe2
+Qbvcbo0 c b 0 Mbvcbo0
+Qbvcbo1 c b 0 Mbvcbo1
+Qbvcbo2 c b 0 Mbvcbo2
+Qnbvcbo0 c b 0 Mnbvcbo0
+Qnbvcbo1 c b 0 Mnbvcbo1
+Qnbvcbo2 c b 0 Mnbvcbo2
+Qcn0 c b 0 Mcn0
+Qcn1 c b 0 Mcn1
+Qcn2 c b 0 Mcn2
+Qd0 c b 0 Md0
+Qd1 c b 0 Md1
+Qd2 c b 0 Md2
+Qicrating0 c b 0 Micrating0
+Qicrating1 c b 0 Micrating1
+Qicrating2 c b 0 Micrating2
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mbvbe0 NPN(Rb=100 Rc=5 Re=1 bvbe=2)
+.model Mbvbe1 NPN(Rb=100 Rc=5 Re=1 bvbe=5)
+.model Mbvbe2 NPN(Rb=100 Rc=5 Re=1 bvbe=20)
+.model Mibvbe0 NPN(Rb=100 Rc=5 Re=1 bvbe=5 ibvbe=1e-6)
+.model Mibvbe1 NPN(Rb=100 Rc=5 Re=1 bvbe=5 ibvbe=1e-4)
+.model Mibvbe2 NPN(Rb=100 Rc=5 Re=1 bvbe=5 ibvbe=1e-2)
+.model Mnbvbe0 NPN(Rb=100 Rc=5 Re=1 bvbe=5 nbvbe=0.5)
+.model Mnbvbe1 NPN(Rb=100 Rc=5 Re=1 bvbe=5 nbvbe=1)
+.model Mnbvbe2 NPN(Rb=100 Rc=5 Re=1 bvbe=5 nbvbe=5)
+.model Mbvcbo0 NPN(Rb=100 Rc=5 Re=1 bvcbo=4)
+.model Mbvcbo1 NPN(Rb=100 Rc=5 Re=1 bvcbo=5)
+.model Mbvcbo2 NPN(Rb=100 Rc=5 Re=1 bvcbo=20)
+.model Mnbvcbo0 NPN(Rb=100 Rc=5 Re=1 bvcbo=5 nbvcbo=1)
+.model Mnbvcbo1 NPN(Rb=100 Rc=5 Re=1 bvcbo=5 nbvcbo=5)
+.model Mnbvcbo2 NPN(Rb=100 Rc=5 Re=1 bvcbo=5 nbvcbo=10)
+.model Mcn0 NPN(Rb=100 Rc=5 Re=1 cn=1)
+.model Mcn1 NPN(Rb=100 Rc=5 Re=1 cn=2.4)
+.model Mcn2 NPN(Rb=100 Rc=5 Re=1 cn=4)
+.model Md0 NPN(Rb=100 Rc=5 Re=1 d=0.1)
+.model Md1 NPN(Rb=100 Rc=5 Re=1 d=0.87)
+.model Md2 NPN(Rb=100 Rc=5 Re=1 d=2)
+.model Micrating0 NPN(Rb=100 Rc=5 Re=1 icrating=0.1)
+.model Micrating1 NPN(Rb=100 Rc=5 Re=1 icrating=1)
+.model Micrating2 NPN(Rb=100 Rc=5 Re=1 icrating=10)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,23 @@
+* VDMOS model types and channel keywords
+* tspice: tier=known-diff reason="wrong-result: VDMOS(pchannel ...) treated as p-channel here and blows up (8.6e12 A); LTspice does not recognise pchannel"
+Vd d 0 0
+Vg g 0 0
+Edp dp 0 d 0 -1
+Egp gp 0 g 0 -1
+MV1 d g 0 V1x
+MV4 dp gp 0 V4x
+MV5 d g 0 V5x
+MV6 dp gp 0 V6x
+MV7 d g 0 V7x
+MV8 d g 0 V8x
+MV9 d g 0 V9x
+.model V1x VDMOS(vto=3 kp=5 rd=10m rs=5m)
+.model V4x VDMOS(pchan vto=-3 kp=5 rd=10m rs=5m)
+.model V5x VDMOS(nchan vto=3 kp=5 rd=10m rs=5m)
+.model V6x VDMOS(pchannel vto=-3 kp=5 rd=10m rs=5m)
+.model V7x VDMOS(nchannel vto=3 kp=5 rd=10m rs=5m)
+.model V8x VDMOS(oneway vto=3 kp=5 rd=10m rs=5m)
+.model V9x VDMOS(noiseless vto=3 kp=5 rd=10m rs=5m)
+.dc Vd -0.8 10 0.8 Vg 0 10 2.5
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,24 @@
+* BJT Gummel-Poon, tran bench: tr
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(cbase),V(ctr0),V(ctr1),V(ctr2)
+Vcc vcc 0 5
+Vb b 0 PULSE(0 1.2 50n 2n 2n 200n 500n)
+Rbbase b bbase 1k
+Qbase cbase bbase 0 MB
+Rcbase vcc cbase 1k
+Rbtr0 b btr0 1k
+Qtr0 ctr0 btr0 0 Mtr0
+Rctr0 vcc ctr0 1k
+Rbtr1 b btr1 1k
+Qtr1 ctr1 btr1 0 Mtr1
+Rctr1 vcc ctr1 1k
+Rbtr2 b btr2 1k
+Qtr2 ctr2 btr2 0 Mtr2
+Rctr2 vcc ctr2 1k
+.model MB NPN(Rb=100 Rc=5 Re=1 cje=0.5p cjc=0.3p)
+.model Mtr0 NPN(Rb=100 Rc=5 Re=1 cje=0.5p cjc=0.3p tr=1n)
+.model Mtr1 NPN(Rb=100 Rc=5 Re=1 cje=0.5p cjc=0.3p tr=10n)
+.model Mtr2 NPN(Rb=100 Rc=5 Re=1 cje=0.5p cjc=0.3p tr=100n)
+.save V(bbase) V(cbase) V(btr0) V(ctr0) V(btr1) V(ctr1) V(btr2) V(ctr2)
+.tran 0 500n 0 0.5n
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,58 @@
+* MOSFET level 4 (BSIM1), dc bench: vfb phi k1 k2 muz tox eta u0
+* tspice: tier=known-diff reason="unsupported: BSIM1 (level 4) not implemented"
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=0.5u W=5u
+Mvfb0 d g 0 b Mvfb0 L=0.5u W=5u
+Mvfb1 d g 0 b Mvfb1 L=0.5u W=5u
+Mvfb2 d g 0 b Mvfb2 L=0.5u W=5u
+Mphi0 d g 0 b Mphi0 L=0.5u W=5u
+Mphi1 d g 0 b Mphi1 L=0.5u W=5u
+Mphi2 d g 0 b Mphi2 L=0.5u W=5u
+Mk10 d g 0 b Mk10 L=0.5u W=5u
+Mk11 d g 0 b Mk11 L=0.5u W=5u
+Mk12 d g 0 b Mk12 L=0.5u W=5u
+Mk20 d g 0 b Mk20 L=0.5u W=5u
+Mk21 d g 0 b Mk21 L=0.5u W=5u
+Mk22 d g 0 b Mk22 L=0.5u W=5u
+Mmuz0 d g 0 b Mmuz0 L=0.5u W=5u
+Mmuz1 d g 0 b Mmuz1 L=0.5u W=5u
+Mmuz2 d g 0 b Mmuz2 L=0.5u W=5u
+Mtox0 d g 0 b Mtox0 L=0.5u W=5u
+Mtox1 d g 0 b Mtox1 L=0.5u W=5u
+Mtox2 d g 0 b Mtox2 L=0.5u W=5u
+Meta0 d g 0 b Meta0 L=0.5u W=5u
+Meta1 d g 0 b Meta1 L=0.5u W=5u
+Meta2 d g 0 b Meta2 L=0.5u W=5u
+Mu00 d g 0 b Mu00 L=0.5u W=5u
+Mu01 d g 0 b Mu01 L=0.5u W=5u
+Mu02 d g 0 b Mu02 L=0.5u W=5u
+.model MB NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mvfb0 NMOS(level=4 vfb=-1.2 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mvfb1 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mvfb2 NMOS(level=4 vfb=-0.6 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mphi0 NMOS(level=4 vfb=-0.9 phi=0.6 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mphi1 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mphi2 NMOS(level=4 vfb=-0.9 phi=1 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mk10 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.3 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mk11 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mk12 NMOS(level=4 vfb=-0.9 phi=0.8 k1=1 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mk20 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mk21 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mk22 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.2 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mmuz0 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=300 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mmuz1 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mmuz2 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=800 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mtox0 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.01 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mtox1 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mtox2 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.05 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Meta0 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3 eta=0)
+.model Meta1 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3 eta=0.01)
+.model Meta2 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3 eta=0.05)
+.model Mu00 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mu01 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mu02 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.2 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.dc Vd 0 3 0.5 Vg 0 3 0.75
+.options numdgt=16 plotwinsize=0
+.end

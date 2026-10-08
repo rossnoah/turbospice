@@ -1,0 +1,21 @@
+* Voltage-controlled switch SW (level 1), tran bench: lser
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(nbase),V(nlser0),V(nlser1),V(nlser2)
+* tspice: tier=known-diff reason="unsupported: SW lser=1m series inductance: LTspice output rings to 1.5 V at turn-off, ours ignores lser"
+V1 a 0 1
+Vc c 0 PWL(0 -2 1m 3 2m -2)
+Rbase a nbase 1k
+Sbase nbase 0 c 0 MB
+Rlser0 a nlser0 1k
+Slser0 nlser0 0 c 0 Mlser0
+Rlser1 a nlser1 1k
+Slser1 nlser1 0 c 0 Mlser1
+Rlser2 a nlser2 1k
+Slser2 nlser2 0 c 0 Mlser2
+.model MB SW(ron=1 roff=1e6 vt=0.5)
+.model Mlser0 SW(ron=1 roff=1e6 vt=0.5 lser=1n)
+.model Mlser1 SW(ron=1 roff=1e6 vt=0.5 lser=1u)
+.model Mlser2 SW(ron=1 roff=1e6 vt=0.5 lser=1m)
+.save V(nbase) V(nlser0) V(nlser1) V(nlser2)
+.tran 0 2m 0 1u
+.options numdgt=16 plotwinsize=0
+.end

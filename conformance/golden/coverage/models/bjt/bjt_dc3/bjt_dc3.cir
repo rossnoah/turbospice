@@ -1,0 +1,56 @@
+* BJT Gummel-Poon, dc bench: ikf ik ikr vaf va var vb nk
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qikf0 c b 0 Mikf0
+Qikf1 c b 0 Mikf1
+Qikf2 c b 0 Mikf2
+Qik0 c b 0 Mik0
+Qik1 c b 0 Mik1
+Qik2 c b 0 Mik2
+Qikr0 c b 0 Mikr0
+Qikr1 c b 0 Mikr1
+Qikr2 c b 0 Mikr2
+Qvaf0 c b 0 Mvaf0
+Qvaf1 c b 0 Mvaf1
+Qvaf2 c b 0 Mvaf2
+Qva0 c b 0 Mva0
+Qva1 c b 0 Mva1
+Qva2 c b 0 Mva2
+Qvar0 c b 0 Mvar0
+Qvar1 c b 0 Mvar1
+Qvar2 c b 0 Mvar2
+Qvb0 c b 0 Mvb0
+Qvb1 c b 0 Mvb1
+Qvb2 c b 0 Mvb2
+Qnk0 c b 0 Mnk0
+Qnk1 c b 0 Mnk1
+Qnk2 c b 0 Mnk2
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mikf0 NPN(Rb=100 Rc=5 Re=1 ikf=1e-4)
+.model Mikf1 NPN(Rb=100 Rc=5 Re=1 ikf=1e-2)
+.model Mikf2 NPN(Rb=100 Rc=5 Re=1 ikf=1)
+.model Mik0 NPN(Rb=100 Rc=5 Re=1 ik=1e-3)
+.model Mik1 NPN(Rb=100 Rc=5 Re=1 ik=3e-2)
+.model Mik2 NPN(Rb=100 Rc=5 Re=1 ik=3)
+.model Mikr0 NPN(Rb=100 Rc=5 Re=1 ikr=1e-4)
+.model Mikr1 NPN(Rb=100 Rc=5 Re=1 ikr=1e-2)
+.model Mikr2 NPN(Rb=100 Rc=5 Re=1 ikr=1)
+.model Mvaf0 NPN(Rb=100 Rc=5 Re=1 vaf=5)
+.model Mvaf1 NPN(Rb=100 Rc=5 Re=1 vaf=50)
+.model Mvaf2 NPN(Rb=100 Rc=5 Re=1 vaf=500)
+.model Mva0 NPN(Rb=100 Rc=5 Re=1 va=10)
+.model Mva1 NPN(Rb=100 Rc=5 Re=1 va=100)
+.model Mva2 NPN(Rb=100 Rc=5 Re=1 va=1000)
+.model Mvar0 NPN(Rb=100 Rc=5 Re=1 var=2)
+.model Mvar1 NPN(Rb=100 Rc=5 Re=1 var=20)
+.model Mvar2 NPN(Rb=100 Rc=5 Re=1 var=200)
+.model Mvb0 NPN(Rb=100 Rc=5 Re=1 vb=3)
+.model Mvb1 NPN(Rb=100 Rc=5 Re=1 vb=30)
+.model Mvb2 NPN(Rb=100 Rc=5 Re=1 vb=300)
+.model Mnk0 NPN(Rb=100 Rc=5 Re=1 ikf=1e-3 nk=0.3)
+.model Mnk1 NPN(Rb=100 Rc=5 Re=1 ikf=1e-3 nk=0.5)
+.model Mnk2 NPN(Rb=100 Rc=5 Re=1 ikf=1e-3 nk=1)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

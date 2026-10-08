@@ -1,0 +1,45 @@
+* BJT VBIC (level 9), ac bench: cjep cjcp ps ms
+Vcc vcc 0 5
+Vb b 0 0.75 AC 1
+Qbase cbase b 0 MB
+Rcbase vcc cbase 1k
+Qcjep0 ccjep0 b 0 Mcjep0
+Rccjep0 vcc ccjep0 1k
+Qcjep1 ccjep1 b 0 Mcjep1
+Rccjep1 vcc ccjep1 1k
+Qcjep2 ccjep2 b 0 Mcjep2
+Rccjep2 vcc ccjep2 1k
+Qcjcp0 ccjcp0 b 0 Mcjcp0
+Rccjcp0 vcc ccjcp0 1k
+Qcjcp1 ccjcp1 b 0 Mcjcp1
+Rccjcp1 vcc ccjcp1 1k
+Qcjcp2 ccjcp2 b 0 Mcjcp2
+Rccjcp2 vcc ccjcp2 1k
+Qps0 cps0 b 0 Mps0
+Rcps0 vcc cps0 1k
+Qps1 cps1 b 0 Mps1
+Rcps1 vcc cps1 1k
+Qps2 cps2 b 0 Mps2
+Rcps2 vcc cps2 1k
+Qms0 cms0 b 0 Mms0
+Rcms0 vcc cms0 1k
+Qms1 cms1 b 0 Mms1
+Rcms1 vcc cms1 1k
+Qms2 cms2 b 0 Mms2
+Rcms2 vcc cms2 1k
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mcjep0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjep=0.1p)
+.model Mcjep1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjep=1p)
+.model Mcjep2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjep=10p)
+.model Mcjcp0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjcp=0.1p)
+.model Mcjcp1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjcp=1p)
+.model Mcjcp2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjcp=10p)
+.model Mps0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjcp=1p ps=0.4)
+.model Mps1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjcp=1p ps=0.75)
+.model Mps2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjcp=1p ps=1.2)
+.model Mms0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjcp=1p ms=0.2)
+.model Mms1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjcp=1p ms=0.33)
+.model Mms2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjcp=1p ms=0.6)
+.ac dec 3 10k 10G
+.options numdgt=16 plotwinsize=0
+.end

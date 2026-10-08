@@ -1,0 +1,19 @@
+* Lossy transmission line LTRA, tran bench: compactrel
+V1 a 0 PULSE(0 1 0 0.2n 0.2n 5n 20n)
+Rs a i 50
+Obase i 0 obase 0 MB
+Rbase obase 0 50
+Ocompactrel0 i 0 ocompactrel0 0 Mcompactrel0
+Rcompactrel0 ocompactrel0 0 50
+Ocompactrel1 i 0 ocompactrel1 0 Mcompactrel1
+Rcompactrel1 ocompactrel1 0 50
+Ocompactrel2 i 0 ocompactrel2 0 Mcompactrel2
+Rcompactrel2 ocompactrel2 0 50
+.model MB LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10)
+.model Mcompactrel0 LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10 compactrel=1e-9)
+.model Mcompactrel1 LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10 compactrel=1e-6)
+.model Mcompactrel2 LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10 compactrel=1e-3)
+.save V(obase) V(ocompactrel0) V(ocompactrel1) V(ocompactrel2)
+.tran 0 20n 0 0.2n
+.options numdgt=16 plotwinsize=0
+.end

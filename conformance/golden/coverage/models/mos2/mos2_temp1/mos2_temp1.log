@@ -1,0 +1,126 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_32229_9376/mos2_temp1.cir
+Start Time: Thu Oct  8 04:39:05 2026
+Options:numdgt=16 plotwinsize=0
+C:\work\job_32229_9376\mos2_temp1.cir(34): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtmeasured0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_measured=0)
+                                                       ^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(35): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtmeasured1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_measured=50)
+                                                       ^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(36): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtmeasured2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_measured=90)
+                                                       ^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(40): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtabs0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_abs=-20)
+                                                  ^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(41): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtabs1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_abs=50)
+                                                  ^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(42): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtabs2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_abs=100)
+                                                  ^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(43): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrelgobal0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_gobal=-10)
+                                                       ^^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(44): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrelgobal1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_gobal=10)
+                                                       ^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(45): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrelgobal2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_gobal=50)
+                                                       ^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(46): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrellocal0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_local=-10)
+                                                       ^^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(47): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrellocal1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_local=10)
+                                                       ^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(48): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrellocal2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_local=50)
+                                                       ^^^^^^^^^^^^^^
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = -40
+method = trap
+.step temp=-40°
+C:\work\job_32229_9376\mos2_temp1.cir(34): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtmeasured0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_measured=0)
+                                                       ^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(35): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtmeasured1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_measured=50)
+                                                       ^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(36): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtmeasured2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_measured=90)
+                                                       ^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(40): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtabs0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_abs=-20)
+                                                  ^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(41): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtabs1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_abs=50)
+                                                  ^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(42): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtabs2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_abs=100)
+                                                  ^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(43): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrelgobal0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_gobal=-10)
+                                                       ^^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(44): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrelgobal1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_gobal=10)
+                                                       ^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(45): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrelgobal2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_gobal=50)
+                                                       ^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(46): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrellocal0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_local=-10)
+                                                       ^^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(47): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrellocal1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_local=10)
+                                                       ^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(48): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrellocal2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_local=50)
+                                                       ^^^^^^^^^^^^^^
+.step temp=27°
+C:\work\job_32229_9376\mos2_temp1.cir(34): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtmeasured0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_measured=0)
+                                                       ^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(35): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtmeasured1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_measured=50)
+                                                       ^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(36): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtmeasured2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_measured=90)
+                                                       ^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(40): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtabs0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_abs=-20)
+                                                  ^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(41): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtabs1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_abs=50)
+                                                  ^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(42): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtabs2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_abs=100)
+                                                  ^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(43): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrelgobal0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_gobal=-10)
+                                                       ^^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(44): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrelgobal1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_gobal=10)
+                                                       ^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(45): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrelgobal2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_gobal=50)
+                                                       ^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(46): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrellocal0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_local=-10)
+                                                       ^^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(47): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrellocal1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_local=10)
+                                                       ^^^^^^^^^^^^^^
+C:\work\job_32229_9376\mos2_temp1.cir(48): Ignoring unknown model parameter. This may or may not be a problem.
+.model Mtrellocal2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_local=50)
+                                                       ^^^^^^^^^^^^^^
+.step temp=125°
+Total elapsed time: 1.214 seconds.
+Total iterations: 45
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_32229_9376/mos2_temp1.cir
+

@@ -1,0 +1,56 @@
+* MOSFET level 1, ac bench: mjsw pb fc tox tt
+* tspice: tier=known-diff reason="unsupported: tt (bulk diode transit time) on MOS1 body diodes ignored in .ac"
+Vdd vdd 0 5
+Vg g 0 2 AC 1
+Vb b 0 -1
+Mbase dbase g 0 b MB L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rbase vdd dbase 10k
+Mmjsw0 dmjsw0 g 0 b Mmjsw0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rmjsw0 vdd dmjsw0 10k
+Mmjsw1 dmjsw1 g 0 b Mmjsw1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rmjsw1 vdd dmjsw1 10k
+Mmjsw2 dmjsw2 g 0 b Mmjsw2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rmjsw2 vdd dmjsw2 10k
+Mpb0 dpb0 g 0 b Mpb0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rpb0 vdd dpb0 10k
+Mpb1 dpb1 g 0 b Mpb1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rpb1 vdd dpb1 10k
+Mpb2 dpb2 g 0 b Mpb2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rpb2 vdd dpb2 10k
+Mfc0 dfc0 g 0 b Mfc0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rfc0 vdd dfc0 10k
+Mfc1 dfc1 g 0 b Mfc1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rfc1 vdd dfc1 10k
+Mfc2 dfc2 g 0 b Mfc2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rfc2 vdd dfc2 10k
+Mtox0 dtox0 g 0 b Mtox0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rtox0 vdd dtox0 10k
+Mtox1 dtox1 g 0 b Mtox1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rtox1 vdd dtox1 10k
+Mtox2 dtox2 g 0 b Mtox2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rtox2 vdd dtox2 10k
+Mtt0 dtt0 g 0 b Mtt0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rtt0 vdd dtt0 10k
+Mtt1 dtt1 g 0 b Mtt1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rtt1 vdd dtt1 10k
+Mtt2 dtt2 g 0 b Mtt2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rtt2 vdd dtt2 10k
+.model MB NMOS(level=1 kp=50u vto=0.7)
+.model Mmjsw0 NMOS(level=1 kp=50u vto=0.7 cjsw=1e-10 mjsw=0.2)
+.model Mmjsw1 NMOS(level=1 kp=50u vto=0.7 cjsw=1e-10 mjsw=0.33)
+.model Mmjsw2 NMOS(level=1 kp=50u vto=0.7 cjsw=1e-10 mjsw=0.8)
+.model Mpb0 NMOS(level=1 kp=50u vto=0.7 cj=2e-4 pb=0.4)
+.model Mpb1 NMOS(level=1 kp=50u vto=0.7 cj=2e-4 pb=0.8)
+.model Mpb2 NMOS(level=1 kp=50u vto=0.7 cj=2e-4 pb=1.2)
+.model Mfc0 NMOS(level=1 kp=50u vto=0.7 cj=2e-4 fc=0.1)
+.model Mfc1 NMOS(level=1 kp=50u vto=0.7 cj=2e-4 fc=0.5)
+.model Mfc2 NMOS(level=1 kp=50u vto=0.7 cj=2e-4 fc=0.95)
+.model Mtox0 NMOS(level=1 kp=50u vto=0.7 tox=5n)
+.model Mtox1 NMOS(level=1 kp=50u vto=0.7 tox=20n)
+.model Mtox2 NMOS(level=1 kp=50u vto=0.7 tox=100n)
+.model Mtt0 NMOS(level=1 kp=50u vto=0.7 tt=1n)
+.model Mtt1 NMOS(level=1 kp=50u vto=0.7 tt=10n)
+.model Mtt2 NMOS(level=1 kp=50u vto=0.7 tt=100n)
+.ac dec 3 1k 10G
+.options numdgt=16 plotwinsize=0
+.end

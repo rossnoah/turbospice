@@ -1,0 +1,82 @@
+* MOSFET level 6, ac bench: cgso cgdo cgbo cbd cbs cj mj cjsw
+Vdd vdd 0 5
+Vg g 0 2 AC 1
+Vb b 0 -1
+Mbase dbase g 0 b MB L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rbase vdd dbase 10k
+Mcgso0 dcgso0 g 0 b Mcgso0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcgso0 vdd dcgso0 10k
+Mcgso1 dcgso1 g 0 b Mcgso1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcgso1 vdd dcgso1 10k
+Mcgso2 dcgso2 g 0 b Mcgso2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcgso2 vdd dcgso2 10k
+Mcgdo0 dcgdo0 g 0 b Mcgdo0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcgdo0 vdd dcgdo0 10k
+Mcgdo1 dcgdo1 g 0 b Mcgdo1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcgdo1 vdd dcgdo1 10k
+Mcgdo2 dcgdo2 g 0 b Mcgdo2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcgdo2 vdd dcgdo2 10k
+Mcgbo0 dcgbo0 g 0 b Mcgbo0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcgbo0 vdd dcgbo0 10k
+Mcgbo1 dcgbo1 g 0 b Mcgbo1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcgbo1 vdd dcgbo1 10k
+Mcgbo2 dcgbo2 g 0 b Mcgbo2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcgbo2 vdd dcgbo2 10k
+Mcbd0 dcbd0 g 0 b Mcbd0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcbd0 vdd dcbd0 10k
+Mcbd1 dcbd1 g 0 b Mcbd1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcbd1 vdd dcbd1 10k
+Mcbd2 dcbd2 g 0 b Mcbd2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcbd2 vdd dcbd2 10k
+Mcbs0 dcbs0 g 0 b Mcbs0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcbs0 vdd dcbs0 10k
+Mcbs1 dcbs1 g 0 b Mcbs1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcbs1 vdd dcbs1 10k
+Mcbs2 dcbs2 g 0 b Mcbs2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcbs2 vdd dcbs2 10k
+Mcj0 dcj0 g 0 b Mcj0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcj0 vdd dcj0 10k
+Mcj1 dcj1 g 0 b Mcj1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcj1 vdd dcj1 10k
+Mcj2 dcj2 g 0 b Mcj2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcj2 vdd dcj2 10k
+Mmj0 dmj0 g 0 b Mmj0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rmj0 vdd dmj0 10k
+Mmj1 dmj1 g 0 b Mmj1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rmj1 vdd dmj1 10k
+Mmj2 dmj2 g 0 b Mmj2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rmj2 vdd dmj2 10k
+Mcjsw0 dcjsw0 g 0 b Mcjsw0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcjsw0 vdd dcjsw0 10k
+Mcjsw1 dcjsw1 g 0 b Mcjsw1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcjsw1 vdd dcjsw1 10k
+Mcjsw2 dcjsw2 g 0 b Mcjsw2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcjsw2 vdd dcjsw2 10k
+.model MB NMOS(level=6 kc=5e-5 vto=0.7)
+.model Mcgso0 NMOS(level=6 kc=5e-5 vto=0.7 cgso=1e-10)
+.model Mcgso1 NMOS(level=6 kc=5e-5 vto=0.7 cgso=1e-9)
+.model Mcgso2 NMOS(level=6 kc=5e-5 vto=0.7 cgso=1e-8)
+.model Mcgdo0 NMOS(level=6 kc=5e-5 vto=0.7 cgdo=1e-10)
+.model Mcgdo1 NMOS(level=6 kc=5e-5 vto=0.7 cgdo=1e-9)
+.model Mcgdo2 NMOS(level=6 kc=5e-5 vto=0.7 cgdo=1e-8)
+.model Mcgbo0 NMOS(level=6 kc=5e-5 vto=0.7 cgbo=1e-10)
+.model Mcgbo1 NMOS(level=6 kc=5e-5 vto=0.7 cgbo=1e-9)
+.model Mcgbo2 NMOS(level=6 kc=5e-5 vto=0.7 cgbo=1e-8)
+.model Mcbd0 NMOS(level=6 kc=5e-5 vto=0.7 cbd=0.1p)
+.model Mcbd1 NMOS(level=6 kc=5e-5 vto=0.7 cbd=1p)
+.model Mcbd2 NMOS(level=6 kc=5e-5 vto=0.7 cbd=10p)
+.model Mcbs0 NMOS(level=6 kc=5e-5 vto=0.7 cbs=0.1p)
+.model Mcbs1 NMOS(level=6 kc=5e-5 vto=0.7 cbs=1p)
+.model Mcbs2 NMOS(level=6 kc=5e-5 vto=0.7 cbs=10p)
+.model Mcj0 NMOS(level=6 kc=5e-5 vto=0.7 cj=1e-5)
+.model Mcj1 NMOS(level=6 kc=5e-5 vto=0.7 cj=2e-4)
+.model Mcj2 NMOS(level=6 kc=5e-5 vto=0.7 cj=2e-3)
+.model Mmj0 NMOS(level=6 kc=5e-5 vto=0.7 cj=2e-4 mj=0.2)
+.model Mmj1 NMOS(level=6 kc=5e-5 vto=0.7 cj=2e-4 mj=0.5)
+.model Mmj2 NMOS(level=6 kc=5e-5 vto=0.7 cj=2e-4 mj=0.8)
+.model Mcjsw0 NMOS(level=6 kc=5e-5 vto=0.7 cjsw=1e-11)
+.model Mcjsw1 NMOS(level=6 kc=5e-5 vto=0.7 cjsw=1e-10)
+.model Mcjsw2 NMOS(level=6 kc=5e-5 vto=0.7 cjsw=1e-9)
+.ac dec 3 1k 10G
+.options numdgt=16 plotwinsize=0
+.end

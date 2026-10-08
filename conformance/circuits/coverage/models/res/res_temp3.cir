@@ -1,0 +1,42 @@
+* Resistor RES model, temp bench: t_rel_local tc temp tc1 tc2 tce tc m
+* tspice: tier=known-diff reason="unsupported: resistor instance tc2= (without tc1) ignored"
+V1 a 0 1
+Rbase a 0 MB 1k
+Rtrellocal0 a 0 Mtrellocal0 1k
+Rtrellocal1 a 0 Mtrellocal1 1k
+Rtrellocal2 a 0 Mtrellocal2 1k
+Rtc0 a 0 Mtc0 1k
+Rtc1 a 0 Mtc1 1k
+Rtc2 a 0 Mtc2 1k
+Riptemp0 a 0 MB 1k temp=-40
+Riptemp1 a 0 MB 1k temp=60
+Riptemp2 a 0 MB 1k temp=150
+Riptc10 a 0 Miptc10 1k tc1=-1e-2
+Riptc11 a 0 Miptc11 1k tc1=1e-3
+Riptc12 a 0 Miptc12 1k tc1=1e-2
+Riptc20 a 0 MB 1k tc2=-1e-4
+Riptc21 a 0 MB 1k tc2=1e-5
+Riptc22 a 0 MB 1k tc2=1e-4
+Riptce0 a 0 MB 1k tce=-1
+Riptce1 a 0 MB 1k tce=0.5
+Riptce2 a 0 MB 1k tce=2
+Riptc0 a 0 MB 1k tc=1e-3
+Riptc1 a 0 MB 1k tc=2e-3
+Riptc2 a 0 MB 1k tc=5e-3
+Ripm0 a 0 MB 1k m=0.5
+Ripm1 a 0 MB 1k m=2
+Ripm2 a 0 MB 1k m=7
+.model MB RES
+.model Mtrellocal0 RES(t_rel_local=-10)
+.model Mtrellocal1 RES(t_rel_local=10)
+.model Mtrellocal2 RES(t_rel_local=50)
+.model Mtc0 RES(tc=1e-3)
+.model Mtc1 RES(tc=2e-3)
+.model Mtc2 RES(tc=5e-3)
+.model Miptc10 RES(tc1=1e-3)
+.model Miptc11 RES(tc1=1e-3)
+.model Miptc12 RES(tc1=1e-3)
+.dc V1 1 2 1
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,56 @@
+* MOSFET level 2, temp bench: tnom t_measured tref t_abs t_rel_gobal t_rel_local temp vto
+* tspice: tier=known-diff reason="unsupported: t_measured on MOS2 handled differently (Id 12% off, bulk leakage 94x)"
+Vd d 0 3
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mtnom0 d g 0 b Mtnom0 L=2u W=20u
+Mtnom1 d g 0 b Mtnom1 L=2u W=20u
+Mtnom2 d g 0 b Mtnom2 L=2u W=20u
+Mtmeasured0 d g 0 b Mtmeasured0 L=2u W=20u
+Mtmeasured1 d g 0 b Mtmeasured1 L=2u W=20u
+Mtmeasured2 d g 0 b Mtmeasured2 L=2u W=20u
+Mtref0 d g 0 b Mtref0 L=2u W=20u
+Mtref1 d g 0 b Mtref1 L=2u W=20u
+Mtref2 d g 0 b Mtref2 L=2u W=20u
+Mtabs0 d g 0 b Mtabs0 L=2u W=20u
+Mtabs1 d g 0 b Mtabs1 L=2u W=20u
+Mtabs2 d g 0 b Mtabs2 L=2u W=20u
+Mtrelgobal0 d g 0 b Mtrelgobal0 L=2u W=20u
+Mtrelgobal1 d g 0 b Mtrelgobal1 L=2u W=20u
+Mtrelgobal2 d g 0 b Mtrelgobal2 L=2u W=20u
+Mtrellocal0 d g 0 b Mtrellocal0 L=2u W=20u
+Mtrellocal1 d g 0 b Mtrellocal1 L=2u W=20u
+Mtrellocal2 d g 0 b Mtrellocal2 L=2u W=20u
+Miptemp0 d g 0 b MB L=2u W=20u temp=-40
+Miptemp1 d g 0 b MB L=2u W=20u temp=60
+Miptemp2 d g 0 b MB L=2u W=20u temp=150
+Mvto0 d g 0 b Mvto0 L=2u W=20u
+Mvto1 d g 0 b Mvto1 L=2u W=20u
+Mvto2 d g 0 b Mvto2 L=2u W=20u
+.model MB NMOS(level=2 kp=50u vto=0.7 tox=50n)
+.model Mtnom0 NMOS(level=2 kp=50u vto=0.7 tox=50n tnom=-20)
+.model Mtnom1 NMOS(level=2 kp=50u vto=0.7 tox=50n tnom=27)
+.model Mtnom2 NMOS(level=2 kp=50u vto=0.7 tox=50n tnom=100)
+.model Mtmeasured0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_measured=0)
+.model Mtmeasured1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_measured=50)
+.model Mtmeasured2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_measured=90)
+.model Mtref0 NMOS(level=2 kp=50u vto=0.7 tox=50n tref=-10)
+.model Mtref1 NMOS(level=2 kp=50u vto=0.7 tox=50n tref=40)
+.model Mtref2 NMOS(level=2 kp=50u vto=0.7 tox=50n tref=80)
+.model Mtabs0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_abs=-20)
+.model Mtabs1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_abs=50)
+.model Mtabs2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_abs=100)
+.model Mtrelgobal0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_gobal=-10)
+.model Mtrelgobal1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_gobal=10)
+.model Mtrelgobal2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_gobal=50)
+.model Mtrellocal0 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_local=-10)
+.model Mtrellocal1 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_local=10)
+.model Mtrellocal2 NMOS(level=2 kp=50u vto=0.7 tox=50n t_rel_local=50)
+.model Mvto0 NMOS(level=2 kp=50u vto=0.3 tox=50n)
+.model Mvto1 NMOS(level=2 kp=50u vto=0.7 tox=50n)
+.model Mvto2 NMOS(level=2 kp=50u vto=1.2 tox=50n)
+.dc Vg 0 5 0.25
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

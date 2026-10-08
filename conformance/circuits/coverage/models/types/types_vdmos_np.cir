@@ -1,0 +1,13 @@
+* VDMOS model types NVDMOS and PVDMOS
+* tspice: tier=known-diff reason="error-vs-ok: model types NVDMOS/PVDMOS not recognised (undefined model)"
+Vd d 0 0
+Vg g 0 0
+Edp dp 0 d 0 -1
+Egp gp 0 g 0 -1
+MV2 d g 0 V2x
+MV3 dp gp 0 V3x
+.model V2x NVDMOS(vto=3 kp=5 rd=10m rs=5m)
+.model V3x PVDMOS(vto=-3 kp=5 rd=10m rs=5m)
+.dc Vd -0.8 10 0.8 Vg 0 10 2.5
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,12 @@
+* Capacitor CAP model, ac bench: tc
+* tspice: tier=known-diff reason="unsupported: capacitor instance tc= (temperature coefficient) ignored; only the 27 C run matches"
+V1 a 0 1 AC 1
+Cbase a 0 MB 1n
+Ciptc0 a 0 MB 1n tc=1e-3
+Ciptc1 a 0 MB 1n tc=2e-3
+Ciptc2 a 0 MB 1n tc=5e-3
+.model MB CAP
+.ac lin 3 1e5 1e6
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

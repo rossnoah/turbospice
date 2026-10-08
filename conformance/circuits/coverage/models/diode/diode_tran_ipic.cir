@@ -1,0 +1,15 @@
+* Diode D (Berkeley + idealized), tran bench: ic
+V1 a 0 PULSE(1 -2 200n 2n 2n 400n 1u)
+Rbase a nbase 50
+Dbase nbase 0 MB
+Ripic0 a nipic0 50
+Dipic0 nipic0 0 MB ic=-1
+Ripic1 a nipic1 50
+Dipic1 nipic1 0 MB ic=0.3
+Ripic2 a nipic2 50
+Dipic2 nipic2 0 MB ic=0.6
+.model MB D(Rs=10 cjo=1p)
+.save V(nbase) V(nipic0) V(nipic1) V(nipic2)
+.tran 0 1u 0 1n
+.options numdgt=16 plotwinsize=0
+.end

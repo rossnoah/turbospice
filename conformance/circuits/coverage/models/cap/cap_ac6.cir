@@ -1,0 +1,18 @@
+* Capacitor CAP model, ac bench: type mfg pn
+* tspice: tier=known-diff reason="error-vs-ok: capacitor instance type=X7R/C0G and mfg=/pn= string values rejected (LTspice accepts and ignores)"
+V1 a 0 1 AC 1
+Cbase a 0 MB 1n
+Ciptype0 a 0 MB 1n type=X7R
+Ciptype1 a 0 MB 1n type=C0G
+Ciptype2 a 0 MB 1n type=Y5V
+Cipmfg0 a 0 MB 1n mfg=A
+Cipmfg1 a 0 MB 1n mfg=B
+Cipmfg2 a 0 MB 1n mfg=C
+Cippn0 a 0 MB 1n pn=x
+Cippn1 a 0 MB 1n pn=y
+Cippn2 a 0 MB 1n pn=z
+.model MB CAP
+.ac lin 3 1e5 1e6
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

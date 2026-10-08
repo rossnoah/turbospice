@@ -1,0 +1,33 @@
+* MOSFET level 1, dc bench: nsub nss tpg k1
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mnsub0 d g 0 b Mnsub0 L=2u W=20u
+Mnsub1 d g 0 b Mnsub1 L=2u W=20u
+Mnsub2 d g 0 b Mnsub2 L=2u W=20u
+Mnss0 d g 0 b Mnss0 L=2u W=20u
+Mnss1 d g 0 b Mnss1 L=2u W=20u
+Mnss2 d g 0 b Mnss2 L=2u W=20u
+Mtpg0 d g 0 b Mtpg0 L=2u W=20u
+Mtpg1 d g 0 b Mtpg1 L=2u W=20u
+Mtpg2 d g 0 b Mtpg2 L=2u W=20u
+Mk10 d g 0 b Mk10 L=2u W=20u
+Mk11 d g 0 b Mk11 L=2u W=20u
+Mk12 d g 0 b Mk12 L=2u W=20u
+.model MB NMOS(level=1 kp=50u vto=0.7)
+.model Mnsub0 NMOS(level=1 kp=50u vto=0.7 tox=20n nsub=1e14)
+.model Mnsub1 NMOS(level=1 kp=50u vto=0.7 tox=20n nsub=1e16)
+.model Mnsub2 NMOS(level=1 kp=50u vto=0.7 tox=20n nsub=1e18)
+.model Mnss0 NMOS(level=1 kp=50u vto=0.7 nsub=1e16 tox=20n nss=0)
+.model Mnss1 NMOS(level=1 kp=50u vto=0.7 nsub=1e16 tox=20n nss=1e10)
+.model Mnss2 NMOS(level=1 kp=50u vto=0.7 nsub=1e16 tox=20n nss=1e12)
+.model Mtpg0 NMOS(level=1 kp=50u vto=0.7 nsub=1e16 tox=20n tpg=-1)
+.model Mtpg1 NMOS(level=1 kp=50u vto=0.7 nsub=1e16 tox=20n tpg=0)
+.model Mtpg2 NMOS(level=1 kp=50u vto=0.7 nsub=1e16 tox=20n tpg=1)
+.model Mk10 NMOS(level=1 kp=50u vto=0.7 k1=0)
+.model Mk11 NMOS(level=1 kp=50u vto=0.7 k1=0.25)
+.model Mk12 NMOS(level=1 kp=50u vto=0.7 k1=1)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,14 @@
+* VDMOS, dc bench: icvds icvgs
+Vd d 0 0
+Vg g 0 0
+Mbase d g 0 MB
+Mipicvds0 d g 0 MB icvds=1
+Mipicvds1 d g 0 MB icvds=5
+Mipicvds2 d g 0 MB icvds=10
+Mipicvgs0 d g 0 MB icvgs=1
+Mipicvgs1 d g 0 MB icvgs=5
+Mipicvgs2 d g 0 MB icvgs=10
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.dc Vd -0.8 20 2.6 Vg 0 10 2.5
+.options numdgt=16 plotwinsize=0
+.end

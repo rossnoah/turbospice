@@ -1,0 +1,21 @@
+* IGBT NIGBT (Hefner), dc bench: tau wb ic-vce ic-vge
+* tspice: vars=any signals=Ic(Zbase),Ic(Ziptau0),Ic(Ziptau1),Ic(Ziptau2),Ic(Zipwb0),Ic(Zipwb1),Ic(Zipwb2),Ic(Zipicvce0),Ic(Zipicvce1),Ic(Zipicvce2),Ic(Zipicvge0),Ic(Zipicvge1),Ic(Zipicvge2)
+Vc c 0 0
+Vg g 0 0
+Zbase c g 0 MB
+Ziptau0 c g 0 MB tau=1e-7
+Ziptau1 c g 0 MB tau=1e-6
+Ziptau2 c g 0 MB tau=1e-5
+Zipwb0 c g 0 MB wb=3e-5
+Zipwb1 c g 0 MB wb=9e-5
+Zipwb2 c g 0 MB wb=2e-4
+Zipicvce0 c g 0 MB ic-vce=1
+Zipicvce1 c g 0 MB ic-vce=5
+Zipicvce2 c g 0 MB ic-vce=10
+Zipicvge0 c g 0 MB ic-vge=5
+Zipicvge1 c g 0 MB ic-vge=10
+Zipicvge2 c g 0 MB ic-vge=15
+.model MB NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5)
+.dc Vc 0 15 1.5 Vg 0 15 3
+.options numdgt=16 plotwinsize=0
+.end

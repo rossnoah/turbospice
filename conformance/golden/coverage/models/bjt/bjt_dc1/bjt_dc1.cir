@@ -1,0 +1,56 @@
+* BJT Gummel-Poon, dc bench: is bf br nf nr ise c2 ne
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qis0 c b 0 Mis0
+Qis1 c b 0 Mis1
+Qis2 c b 0 Mis2
+Qbf0 c b 0 Mbf0
+Qbf1 c b 0 Mbf1
+Qbf2 c b 0 Mbf2
+Qbr0 c b 0 Mbr0
+Qbr1 c b 0 Mbr1
+Qbr2 c b 0 Mbr2
+Qnf0 c b 0 Mnf0
+Qnf1 c b 0 Mnf1
+Qnf2 c b 0 Mnf2
+Qnr0 c b 0 Mnr0
+Qnr1 c b 0 Mnr1
+Qnr2 c b 0 Mnr2
+Qise0 c b 0 Mise0
+Qise1 c b 0 Mise1
+Qise2 c b 0 Mise2
+Qc20 c b 0 Mc20
+Qc21 c b 0 Mc21
+Qc22 c b 0 Mc22
+Qne0 c b 0 Mne0
+Qne1 c b 0 Mne1
+Qne2 c b 0 Mne2
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mis0 NPN(Rb=100 Rc=5 Re=1 is=1e-18)
+.model Mis1 NPN(Rb=100 Rc=5 Re=1 is=1e-15)
+.model Mis2 NPN(Rb=100 Rc=5 Re=1 is=1e-12)
+.model Mbf0 NPN(Rb=100 Rc=5 Re=1 bf=10)
+.model Mbf1 NPN(Rb=100 Rc=5 Re=1 bf=100)
+.model Mbf2 NPN(Rb=100 Rc=5 Re=1 bf=1000)
+.model Mbr0 NPN(Rb=100 Rc=5 Re=1 br=0.1)
+.model Mbr1 NPN(Rb=100 Rc=5 Re=1 br=1)
+.model Mbr2 NPN(Rb=100 Rc=5 Re=1 br=20)
+.model Mnf0 NPN(Rb=100 Rc=5 Re=1 nf=0.8)
+.model Mnf1 NPN(Rb=100 Rc=5 Re=1 nf=1.2)
+.model Mnf2 NPN(Rb=100 Rc=5 Re=1 nf=2)
+.model Mnr0 NPN(Rb=100 Rc=5 Re=1 nr=0.8)
+.model Mnr1 NPN(Rb=100 Rc=5 Re=1 nr=1.2)
+.model Mnr2 NPN(Rb=100 Rc=5 Re=1 nr=2)
+.model Mise0 NPN(Rb=100 Rc=5 Re=1 ise=1e-16)
+.model Mise1 NPN(Rb=100 Rc=5 Re=1 ise=1e-14)
+.model Mise2 NPN(Rb=100 Rc=5 Re=1 ise=1e-12)
+.model Mc20 NPN(Rb=100 Rc=5 Re=1 c2=1e-15)
+.model Mc21 NPN(Rb=100 Rc=5 Re=1 c2=1e-13)
+.model Mc22 NPN(Rb=100 Rc=5 Re=1 c2=1e-11)
+.model Mne0 NPN(Rb=100 Rc=5 Re=1 ise=1e-14 ne=1.2)
+.model Mne1 NPN(Rb=100 Rc=5 Re=1 ise=1e-14 ne=1.5)
+.model Mne2 NPN(Rb=100 Rc=5 Re=1 ise=1e-14 ne=3)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

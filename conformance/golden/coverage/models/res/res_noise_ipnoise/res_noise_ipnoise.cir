@@ -1,0 +1,10 @@
+* Resistor RES model: noise vs noise (0, 1, 1)
+* tspice: tier=known-diff reason="small-diff: instance noise=0: noise vector set differs (LTspice drops v(R1))"
+V1 a 0 1
+R1 a n MB 1k noise={pv}
+R2 n 0 1k
+.model MB RES
+.step param pv list 0 1
+.noise V(n) V1 dec 5 1 100k
+.options numdgt=16 plotwinsize=0
+.end

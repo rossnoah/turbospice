@@ -1,0 +1,57 @@
+* MOSFET level 6, dc bench: vto vt0 kc nc kv nv nvth gamma
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mvto0 d g 0 b Mvto0 L=2u W=20u
+Mvto1 d g 0 b Mvto1 L=2u W=20u
+Mvto2 d g 0 b Mvto2 L=2u W=20u
+Mvt00 d g 0 b Mvt00 L=2u W=20u
+Mvt01 d g 0 b Mvt01 L=2u W=20u
+Mvt02 d g 0 b Mvt02 L=2u W=20u
+Mkc0 d g 0 b Mkc0 L=2u W=20u
+Mkc1 d g 0 b Mkc1 L=2u W=20u
+Mkc2 d g 0 b Mkc2 L=2u W=20u
+Mnc0 d g 0 b Mnc0 L=2u W=20u
+Mnc1 d g 0 b Mnc1 L=2u W=20u
+Mnc2 d g 0 b Mnc2 L=2u W=20u
+Mkv0 d g 0 b Mkv0 L=2u W=20u
+Mkv1 d g 0 b Mkv1 L=2u W=20u
+Mkv2 d g 0 b Mkv2 L=2u W=20u
+Mnv0 d g 0 b Mnv0 L=2u W=20u
+Mnv1 d g 0 b Mnv1 L=2u W=20u
+Mnv2 d g 0 b Mnv2 L=2u W=20u
+Mnvth0 d g 0 b Mnvth0 L=2u W=20u
+Mnvth1 d g 0 b Mnvth1 L=2u W=20u
+Mnvth2 d g 0 b Mnvth2 L=2u W=20u
+Mgamma0 d g 0 b Mgamma0 L=2u W=20u
+Mgamma1 d g 0 b Mgamma1 L=2u W=20u
+Mgamma2 d g 0 b Mgamma2 L=2u W=20u
+.model MB NMOS(level=6 kc=5e-5 vto=0.7)
+.model Mvto0 NMOS(level=6 kc=5e-5 vto=-0.5)
+.model Mvto1 NMOS(level=6 kc=5e-5 vto=0.7)
+.model Mvto2 NMOS(level=6 kc=5e-5 vto=2)
+.model Mvt00 NMOS(level=6 kc=5e-5 vto=0.7 vt0=0)
+.model Mvt01 NMOS(level=6 kc=5e-5 vto=0.7 vt0=0.5)
+.model Mvt02 NMOS(level=6 kc=5e-5 vto=0.7 vt0=1.5)
+.model Mkc0 NMOS(level=6 kc=5e-6 vto=0.7)
+.model Mkc1 NMOS(level=6 kc=5e-5 vto=0.7)
+.model Mkc2 NMOS(level=6 kc=5e-4 vto=0.7)
+.model Mnc0 NMOS(level=6 kc=5e-5 vto=0.7 nc=0.8)
+.model Mnc1 NMOS(level=6 kc=5e-5 vto=0.7 nc=1)
+.model Mnc2 NMOS(level=6 kc=5e-5 vto=0.7 nc=1.5)
+.model Mkv0 NMOS(level=6 kc=5e-5 vto=0.7 kv=0.5)
+.model Mkv1 NMOS(level=6 kc=5e-5 vto=0.7 kv=2)
+.model Mkv2 NMOS(level=6 kc=5e-5 vto=0.7 kv=6)
+.model Mnv0 NMOS(level=6 kc=5e-5 vto=0.7 nv=0.2)
+.model Mnv1 NMOS(level=6 kc=5e-5 vto=0.7 nv=0.5)
+.model Mnv2 NMOS(level=6 kc=5e-5 vto=0.7 nv=1.5)
+.model Mnvth0 NMOS(level=6 kc=5e-5 vto=0.7 nvth=0.2)
+.model Mnvth1 NMOS(level=6 kc=5e-5 vto=0.7 nvth=0.5)
+.model Mnvth2 NMOS(level=6 kc=5e-5 vto=0.7 nvth=1.5)
+.model Mgamma0 NMOS(level=6 kc=5e-5 vto=0.7 gamma=0)
+.model Mgamma1 NMOS(level=6 kc=5e-5 vto=0.7 gamma=0.5)
+.model Mgamma2 NMOS(level=6 kc=5e-5 vto=0.7 gamma=2)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

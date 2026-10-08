@@ -1,0 +1,57 @@
+* JFET NJF, dc bench: vto vt0 beta lambda b alpha vk is
+* tspice: tier=known-diff reason="unsupported: JFET impact-ionisation gate current alpha/vk not modelled (Ig nA vs pA); alpha=1e-2 also moves Id 6%"
+Vd d 0 0
+Vg g 0 0
+Jbase d g 0 MB
+Jvto0 d g 0 Mvto0
+Jvto1 d g 0 Mvto1
+Jvto2 d g 0 Mvto2
+Jvt00 d g 0 Mvt00
+Jvt01 d g 0 Mvt01
+Jvt02 d g 0 Mvt02
+Jbeta0 d g 0 Mbeta0
+Jbeta1 d g 0 Mbeta1
+Jbeta2 d g 0 Mbeta2
+Jlambda0 d g 0 Mlambda0
+Jlambda1 d g 0 Mlambda1
+Jlambda2 d g 0 Mlambda2
+Jb0 d g 0 Mb0
+Jb1 d g 0 Mb1
+Jb2 d g 0 Mb2
+Jalpha0 d g 0 Malpha0
+Jalpha1 d g 0 Malpha1
+Jalpha2 d g 0 Malpha2
+Jvk0 d g 0 Mvk0
+Jvk1 d g 0 Mvk1
+Jvk2 d g 0 Mvk2
+Jis0 d g 0 Mis0
+Jis1 d g 0 Mis1
+Jis2 d g 0 Mis2
+.model MB NJF(vto=-2 beta=1e-3 rd=1 rs=1)
+.model Mvto0 NJF(vto=-4 beta=1e-3 rd=1 rs=1)
+.model Mvto1 NJF(vto=-1 beta=1e-3 rd=1 rs=1)
+.model Mvto2 NJF(vto=0.5 beta=1e-3 rd=1 rs=1)
+.model Mvt00 NJF(vto=-2 beta=1e-3 rd=1 rs=1 vt0=-3)
+.model Mvt01 NJF(vto=-2 beta=1e-3 rd=1 rs=1 vt0=-1.5)
+.model Mvt02 NJF(vto=-2 beta=1e-3 rd=1 rs=1 vt0=-0.5)
+.model Mbeta0 NJF(vto=-2 beta=1e-5 rd=1 rs=1)
+.model Mbeta1 NJF(vto=-2 beta=1e-3 rd=1 rs=1)
+.model Mbeta2 NJF(vto=-2 beta=1e-1 rd=1 rs=1)
+.model Mlambda0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 lambda=0)
+.model Mlambda1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 lambda=0.02)
+.model Mlambda2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 lambda=0.5)
+.model Mb0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 b=0.1)
+.model Mb1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 b=1)
+.model Mb2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 b=5)
+.model Malpha0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 vk=10 alpha=1e-5)
+.model Malpha1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 vk=10 alpha=1e-3)
+.model Malpha2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 vk=10 alpha=1e-1)
+.model Mvk0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 alpha=1e-3 vk=2)
+.model Mvk1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 alpha=1e-3 vk=10)
+.model Mvk2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 alpha=1e-3 vk=50)
+.model Mis0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 is=1e-16)
+.model Mis1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 is=1e-14)
+.model Mis2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 is=1e-10)
+.dc Vd -1 9 2 Vg -3 0.5 0.5
+.options numdgt=16 plotwinsize=0
+.end

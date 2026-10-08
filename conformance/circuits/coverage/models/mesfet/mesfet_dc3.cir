@@ -1,0 +1,22 @@
+* MESFET NMF (Statz), dc bench: area m off icvds icvgs
+* tspice: tier=known-diff reason="wrong-result: instance m does not scale the junction gmin leakage"
+Vd d 0 0
+Vg g 0 0
+Zbase d g 0 MB
+Ziparea0 d g 0 MB area=0.1
+Ziparea1 d g 0 MB area=2
+Ziparea2 d g 0 MB area=10
+Zipm0 d g 0 MB m=0.5
+Zipm1 d g 0 MB m=2
+Zipm2 d g 0 MB m=7
+Zipoff0 d g 0 MB off
+Zipicvds0 d g 0 MB icvds=1
+Zipicvds1 d g 0 MB icvds=2
+Zipicvds2 d g 0 MB icvds=3
+Zipicvgs0 d g 0 MB icvgs=-1
+Zipicvgs1 d g 0 MB icvgs=-0.5
+Zipicvgs2 d g 0 MB icvgs=0
+.model MB NMF(vto=-2 beta=2.5e-3 rd=1 rs=1)
+.dc Vd -1.25 6 0.5 Vg -3 0.5 0.5
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,45 @@
+* BJT VBIC (level 9), ac bench: vtf itf tr td
+Vcc vcc 0 5
+Vb b 0 0.75 AC 1
+Qbase cbase b 0 MB
+Rcbase vcc cbase 1k
+Qvtf0 cvtf0 b 0 Mvtf0
+Rcvtf0 vcc cvtf0 1k
+Qvtf1 cvtf1 b 0 Mvtf1
+Rcvtf1 vcc cvtf1 1k
+Qvtf2 cvtf2 b 0 Mvtf2
+Rcvtf2 vcc cvtf2 1k
+Qitf0 citf0 b 0 Mitf0
+Rcitf0 vcc citf0 1k
+Qitf1 citf1 b 0 Mitf1
+Rcitf1 vcc citf1 1k
+Qitf2 citf2 b 0 Mitf2
+Rcitf2 vcc citf2 1k
+Qtr0 ctr0 b 0 Mtr0
+Rctr0 vcc ctr0 1k
+Qtr1 ctr1 b 0 Mtr1
+Rctr1 vcc ctr1 1k
+Qtr2 ctr2 b 0 Mtr2
+Rctr2 vcc ctr2 1k
+Qtd0 ctd0 b 0 Mtd0
+Rctd0 vcc ctd0 1k
+Qtd1 ctd1 b 0 Mtd1
+Rctd1 vcc ctd1 1k
+Qtd2 ctd2 b 0 Mtd2
+Rctd2 vcc ctd2 1k
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mvtf0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tf=100p xtf=1 vtf=0.5)
+.model Mvtf1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tf=100p xtf=1 vtf=2)
+.model Mvtf2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tf=100p xtf=1 vtf=20)
+.model Mitf0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tf=100p xtf=1 itf=1e-4)
+.model Mitf1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tf=100p xtf=1 itf=1e-2)
+.model Mitf2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tf=100p xtf=1 itf=1)
+.model Mtr0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tr=1n)
+.model Mtr1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tr=10n)
+.model Mtr2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tr=1u)
+.model Mtd0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tf=100p td=1p)
+.model Mtd1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tf=100p td=20p)
+.model Mtd2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 tf=100p td=200p)
+.ac dec 3 10k 10G
+.options numdgt=16 plotwinsize=0
+.end

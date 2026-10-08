@@ -1,0 +1,19 @@
+* TXL lossy line, tran bench: len
+V1 a 0 PULSE(0 1 0 0.2n 0.2n 5n 20n)
+Rs a i 50
+Ybase i 0 obase 0 MB
+Rbase obase 0 50
+Ylen0 i 0 olen0 0 Mlen0
+Rlen0 olen0 0 50
+Ylen1 i 0 olen1 0 Mlen1
+Rlen1 olen1 0 50
+Ylen2 i 0 olen2 0 Mlen2
+Rlen2 olen2 0 50
+.model MB TXL(R=0.5 L=2.5e-7 G=0 C=1e-10 length=0.2)
+.model Mlen0 TXL(R=0.5 L=2.5e-7 G=0 C=1e-10 length=0.2 len=0.05)
+.model Mlen1 TXL(R=0.5 L=2.5e-7 G=0 C=1e-10 length=0.2 len=0.3)
+.model Mlen2 TXL(R=0.5 L=2.5e-7 G=0 C=1e-10 length=0.2 len=1)
+.save V(obase) V(olen0) V(olen1) V(olen2)
+.tran 0 20n 0 0.2n
+.options numdgt=16 plotwinsize=0
+.end

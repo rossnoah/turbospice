@@ -1,0 +1,14 @@
+* MESFET NMF (Statz), dc bench: is
+Vd d 0 0
+Vg g 0 0
+Zbase d g 0 MB
+Zis0 d g 0 Mis0
+Zis1 d g 0 Mis1
+Zis2 d g 0 Mis2
+.model MB NMF(vto=-2 beta=2.5e-3 rd=1 rs=1)
+.model Mis0 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 is=1e-16)
+.model Mis1 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 is=1e-14)
+.model Mis2 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 is=1e-10)
+.dc Vd -1.25 6 0.5 Vg -3 0.5 0.5
+.options numdgt=16 plotwinsize=0
+.end

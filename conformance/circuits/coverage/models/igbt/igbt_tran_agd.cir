@@ -1,0 +1,24 @@
+* IGBT NIGBT (Hefner), tran bench: agd
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(cbase),V(cagd0),V(cagd1),V(cagd2)
+Vcc vcc 0 50
+Vg g 0 PULSE(0 15 1u 50n 50n 10u 25u)
+Rgbase g gbase 10
+Zbase cbase gbase 0 MB
+Rbase vcc cbase 10
+Rgagd0 g gagd0 10
+Zagd0 cagd0 gagd0 0 Magd0
+Ragd0 vcc cagd0 10
+Rgagd1 g gagd1 10
+Zagd1 cagd1 gagd1 0 Magd1
+Ragd1 vcc cagd1 10
+Rgagd2 g gagd2 10
+Zagd2 cagd2 gagd2 0 Magd2
+Ragd2 vcc cagd2 10
+.model MB NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5)
+.model Magd0 NIGBT(agd=1e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5)
+.model Magd1 NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5)
+.model Magd2 NIGBT(agd=9e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5)
+.save V(gbase) V(cbase) V(gagd0) V(cagd0) V(gagd1) V(cagd1) V(gagd2) V(cagd2)
+.tran 0 25u 0 25n
+.options numdgt=16 plotwinsize=0
+.end

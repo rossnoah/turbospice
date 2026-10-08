@@ -1,0 +1,50 @@
+* Second diode model (level=2), dc bench: l w tnom t_abs t_measured tref t_rel_gobal t_rel_local
+* tspice: tier=known-diff reason="unsupported: diode level=2 treated as level 1"
+V1 a 0 0
+Dbase a 0 MB
+Dipl0 a 0 MB l=1u
+Dipl1 a 0 MB l=10u
+Dipl2 a 0 MB l=100u
+Dipw0 a 0 MB w=1u
+Dipw1 a 0 MB w=10u
+Dipw2 a 0 MB w=100u
+Dtnom0 a 0 Mtnom0
+Dtnom1 a 0 Mtnom1
+Dtnom2 a 0 Mtnom2
+Dtabs0 a 0 Mtabs0
+Dtabs1 a 0 Mtabs1
+Dtabs2 a 0 Mtabs2
+Dtmeasured0 a 0 Mtmeasured0
+Dtmeasured1 a 0 Mtmeasured1
+Dtmeasured2 a 0 Mtmeasured2
+Dtref0 a 0 Mtref0
+Dtref1 a 0 Mtref1
+Dtref2 a 0 Mtref2
+Dtrelgobal0 a 0 Mtrelgobal0
+Dtrelgobal1 a 0 Mtrelgobal1
+Dtrelgobal2 a 0 Mtrelgobal2
+Dtrellocal0 a 0 Mtrellocal0
+Dtrellocal1 a 0 Mtrellocal1
+Dtrellocal2 a 0 Mtrellocal2
+.model MB D(level=2 Rs=10)
+.model Mtnom0 D(level=2 Rs=10 tnom=0)
+.model Mtnom1 D(level=2 Rs=10 tnom=27)
+.model Mtnom2 D(level=2 Rs=10 tnom=80)
+.model Mtabs0 D(level=2 Rs=10 t_abs=0)
+.model Mtabs1 D(level=2 Rs=10 t_abs=50)
+.model Mtabs2 D(level=2 Rs=10 t_abs=100)
+.model Mtmeasured0 D(level=2 Rs=10 t_measured=0)
+.model Mtmeasured1 D(level=2 Rs=10 t_measured=50)
+.model Mtmeasured2 D(level=2 Rs=10 t_measured=90)
+.model Mtref0 D(level=2 Rs=10 tref=0)
+.model Mtref1 D(level=2 Rs=10 tref=40)
+.model Mtref2 D(level=2 Rs=10 tref=80)
+.model Mtrelgobal0 D(level=2 Rs=10 t_rel_gobal=-10)
+.model Mtrelgobal1 D(level=2 Rs=10 t_rel_gobal=10)
+.model Mtrelgobal2 D(level=2 Rs=10 t_rel_gobal=50)
+.model Mtrellocal0 D(level=2 Rs=10 t_rel_local=-10)
+.model Mtrellocal1 D(level=2 Rs=10 t_rel_local=10)
+.model Mtrellocal2 D(level=2 Rs=10 t_rel_local=50)
+.dc V1 -10 1.5 0.125
+.options numdgt=16 plotwinsize=0
+.end

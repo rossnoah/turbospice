@@ -1,0 +1,82 @@
+* BJT Gummel-Poon, ac bench: cjs ccs vjs ps mjs ms xcjs fc
+* tspice: tier=known-diff reason="wrong-result: xcjs<1 with subs=-1 (Mxcjs0/1) substrate cap split differs; Is/Ic at 1-10 GHz off"
+Vcc vcc 0 5
+Vb b 0 0.75 AC 1
+Qbase cbase b 0 MB
+Rcbase vcc cbase 1k
+Qcjs0 ccjs0 b 0 Mcjs0
+Rccjs0 vcc ccjs0 1k
+Qcjs1 ccjs1 b 0 Mcjs1
+Rccjs1 vcc ccjs1 1k
+Qcjs2 ccjs2 b 0 Mcjs2
+Rccjs2 vcc ccjs2 1k
+Qccs0 cccs0 b 0 Mccs0
+Rcccs0 vcc cccs0 1k
+Qccs1 cccs1 b 0 Mccs1
+Rcccs1 vcc cccs1 1k
+Qccs2 cccs2 b 0 Mccs2
+Rcccs2 vcc cccs2 1k
+Qvjs0 cvjs0 b 0 Mvjs0
+Rcvjs0 vcc cvjs0 1k
+Qvjs1 cvjs1 b 0 Mvjs1
+Rcvjs1 vcc cvjs1 1k
+Qvjs2 cvjs2 b 0 Mvjs2
+Rcvjs2 vcc cvjs2 1k
+Qps0 cps0 b 0 Mps0
+Rcps0 vcc cps0 1k
+Qps1 cps1 b 0 Mps1
+Rcps1 vcc cps1 1k
+Qps2 cps2 b 0 Mps2
+Rcps2 vcc cps2 1k
+Qmjs0 cmjs0 b 0 Mmjs0
+Rcmjs0 vcc cmjs0 1k
+Qmjs1 cmjs1 b 0 Mmjs1
+Rcmjs1 vcc cmjs1 1k
+Qmjs2 cmjs2 b 0 Mmjs2
+Rcmjs2 vcc cmjs2 1k
+Qms0 cms0 b 0 Mms0
+Rcms0 vcc cms0 1k
+Qms1 cms1 b 0 Mms1
+Rcms1 vcc cms1 1k
+Qms2 cms2 b 0 Mms2
+Rcms2 vcc cms2 1k
+Qxcjs0 cxcjs0 b 0 Mxcjs0
+Rcxcjs0 vcc cxcjs0 1k
+Qxcjs1 cxcjs1 b 0 Mxcjs1
+Rcxcjs1 vcc cxcjs1 1k
+Qxcjs2 cxcjs2 b 0 Mxcjs2
+Rcxcjs2 vcc cxcjs2 1k
+Qfc0 cfc0 b 0 Mfc0
+Rcfc0 vcc cfc0 1k
+Qfc1 cfc1 b 0 Mfc1
+Rcfc1 vcc cfc1 1k
+Qfc2 cfc2 b 0 Mfc2
+Rcfc2 vcc cfc2 1k
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mcjs0 NPN(Rb=100 Rc=5 Re=1 cjs=0.1p)
+.model Mcjs1 NPN(Rb=100 Rc=5 Re=1 cjs=1p)
+.model Mcjs2 NPN(Rb=100 Rc=5 Re=1 cjs=10p)
+.model Mccs0 NPN(Rb=100 Rc=5 Re=1 ccs=0.1p)
+.model Mccs1 NPN(Rb=100 Rc=5 Re=1 ccs=1p)
+.model Mccs2 NPN(Rb=100 Rc=5 Re=1 ccs=10p)
+.model Mvjs0 NPN(Rb=100 Rc=5 Re=1 cjs=1p vjs=0.4)
+.model Mvjs1 NPN(Rb=100 Rc=5 Re=1 cjs=1p vjs=0.75)
+.model Mvjs2 NPN(Rb=100 Rc=5 Re=1 cjs=1p vjs=1.2)
+.model Mps0 NPN(Rb=100 Rc=5 Re=1 cjs=1p ps=0.4)
+.model Mps1 NPN(Rb=100 Rc=5 Re=1 cjs=1p ps=0.75)
+.model Mps2 NPN(Rb=100 Rc=5 Re=1 cjs=1p ps=1.2)
+.model Mmjs0 NPN(Rb=100 Rc=5 Re=1 cjs=1p mjs=0.2)
+.model Mmjs1 NPN(Rb=100 Rc=5 Re=1 cjs=1p mjs=0.33)
+.model Mmjs2 NPN(Rb=100 Rc=5 Re=1 cjs=1p mjs=0.6)
+.model Mms0 NPN(Rb=100 Rc=5 Re=1 cjs=1p ms=0.2)
+.model Mms1 NPN(Rb=100 Rc=5 Re=1 cjs=1p ms=0.33)
+.model Mms2 NPN(Rb=100 Rc=5 Re=1 cjs=1p ms=0.6)
+.model Mxcjs0 NPN(Rb=100 Rc=5 Re=1 cjs=1p subs=-1 xcjs=0)
+.model Mxcjs1 NPN(Rb=100 Rc=5 Re=1 cjs=1p subs=-1 xcjs=0.5)
+.model Mxcjs2 NPN(Rb=100 Rc=5 Re=1 cjs=1p subs=-1 xcjs=1)
+.model Mfc0 NPN(Rb=100 Rc=5 Re=1 cje=1p cjc=1p fc=0.1)
+.model Mfc1 NPN(Rb=100 Rc=5 Re=1 cje=1p cjc=1p fc=0.5)
+.model Mfc2 NPN(Rb=100 Rc=5 Re=1 cje=1p cjc=1p fc=0.95)
+.ac dec 3 10k 10G
+.options numdgt=16 plotwinsize=0
+.end

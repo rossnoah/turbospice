@@ -1,0 +1,22 @@
+* MOSFET level 5 (BSIM2), dc bench: vghigh vglow
+* tspice: tier=known-diff reason="unsupported: BSIM2 (level 5) not implemented"
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=0.5u W=5u
+Mvghigh0 d g 0 b Mvghigh0 L=0.5u W=5u
+Mvghigh1 d g 0 b Mvghigh1 L=0.5u W=5u
+Mvghigh2 d g 0 b Mvghigh2 L=0.5u W=5u
+Mvglow0 d g 0 b Mvglow0 L=0.5u W=5u
+Mvglow1 d g 0 b Mvglow1 L=0.5u W=5u
+Mvglow2 d g 0 b Mvglow2 L=0.5u W=5u
+.model MB NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mvghigh0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vghigh=0.1)
+.model Mvghigh1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vghigh=0.2)
+.model Mvghigh2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vghigh=0.4)
+.model Mvglow0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vglow=-0.3)
+.model Mvglow1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vglow=-0.15)
+.model Mvglow2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 vglow=-0.05)
+.dc Vd 0 3 0.5 Vg 0 3 0.75
+.options numdgt=16 plotwinsize=0
+.end

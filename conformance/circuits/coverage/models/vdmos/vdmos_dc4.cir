@@ -1,0 +1,33 @@
+* VDMOS, dc bench: l w level nlev
+* tspice: tier=known-diff reason="wrong-result: VDMOS model l/w scale the body diode here (1/l); LTspice ignores l/w for VDMOS"
+Vd d 0 0
+Vg g 0 0
+Mbase d g 0 MB
+Ml0 d g 0 Ml0
+Ml1 d g 0 Ml1
+Ml2 d g 0 Ml2
+Mw0 d g 0 Mw0
+Mw1 d g 0 Mw1
+Mw2 d g 0 Mw2
+Mlevel0 d g 0 Mlevel0
+Mlevel1 d g 0 Mlevel1
+Mlevel2 d g 0 Mlevel2
+Mnlev0 d g 0 Mnlev0
+Mnlev1 d g 0 Mnlev1
+Mnlev2 d g 0 Mnlev2
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Ml0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 l=1u)
+.model Ml1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 l=10u)
+.model Ml2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 l=100u)
+.model Mw0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 w=1u)
+.model Mw1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 w=10u)
+.model Mw2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 w=100u)
+.model Mlevel0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 level=1)
+.model Mlevel1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 level=1)
+.model Mlevel2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 level=1)
+.model Mnlev0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 nlev=0)
+.model Mnlev1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 nlev=1)
+.model Mnlev2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 nlev=3)
+.dc Vd -0.8 20 2.6 Vg 0 10 2.5
+.options numdgt=16 plotwinsize=0
+.end

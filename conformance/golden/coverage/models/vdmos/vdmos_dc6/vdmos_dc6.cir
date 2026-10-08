@@ -1,0 +1,25 @@
+* VDMOS, dc bench: gdsnoi m off l w
+* tspice: tier=known-diff reason="wrong-result: VDMOS instance l/w/m: LTspice ignores l/w; m=0.5 gives 0.25x body-diode current there"
+Vd d 0 0
+Vg g 0 0
+Mbase d g 0 MB
+Mgdsnoi0 d g 0 Mgdsnoi0
+Mgdsnoi1 d g 0 Mgdsnoi1
+Mgdsnoi2 d g 0 Mgdsnoi2
+Mipm0 d g 0 MB m=0.5
+Mipm1 d g 0 MB m=2
+Mipm2 d g 0 MB m=7
+Mipoff0 d g 0 MB off
+Mipl0 d g 0 MB l=1u
+Mipl1 d g 0 MB l=10u
+Mipl2 d g 0 MB l=100u
+Mipw0 d g 0 MB w=1u
+Mipw1 d g 0 MB w=10u
+Mipw2 d g 0 MB w=100u
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mgdsnoi0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 gdsnoi=0.5)
+.model Mgdsnoi1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 gdsnoi=1)
+.model Mgdsnoi2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 gdsnoi=2)
+.dc Vd -0.8 20 2.6 Vg 0 10 2.5
+.options numdgt=16 plotwinsize=0
+.end

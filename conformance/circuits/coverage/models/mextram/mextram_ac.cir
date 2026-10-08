@@ -1,0 +1,46 @@
+* BJT Mextram (level 504), ac bench: cje cjc taue taub
+* tspice: tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
+Vcc vcc 0 5
+Vb b 0 0.75 AC 1
+Qbase cbase b 0 MB
+Rcbase vcc cbase 1k
+Qcje0 ccje0 b 0 Mcje0
+Rccje0 vcc ccje0 1k
+Qcje1 ccje1 b 0 Mcje1
+Rccje1 vcc ccje1 1k
+Qcje2 ccje2 b 0 Mcje2
+Rccje2 vcc ccje2 1k
+Qcjc0 ccjc0 b 0 Mcjc0
+Rccjc0 vcc ccjc0 1k
+Qcjc1 ccjc1 b 0 Mcjc1
+Rccjc1 vcc ccjc1 1k
+Qcjc2 ccjc2 b 0 Mcjc2
+Rccjc2 vcc ccjc2 1k
+Qtaue0 ctaue0 b 0 Mtaue0
+Rctaue0 vcc ctaue0 1k
+Qtaue1 ctaue1 b 0 Mtaue1
+Rctaue1 vcc ctaue1 1k
+Qtaue2 ctaue2 b 0 Mtaue2
+Rctaue2 vcc ctaue2 1k
+Qtaub0 ctaub0 b 0 Mtaub0
+Rctaub0 vcc ctaub0 1k
+Qtaub1 ctaub1 b 0 Mtaub1
+Rctaub1 vcc ctaub1 1k
+Qtaub2 ctaub2 b 0 Mtaub2
+Rctaub2 vcc ctaub2 1k
+.model MB NPN(level=504)
+.model Mcje0 NPN(level=504 cje=1e-14)
+.model Mcje1 NPN(level=504 cje=7.3e-14)
+.model Mcje2 NPN(level=504 cje=1e-12)
+.model Mcjc0 NPN(level=504 cjc=1e-14)
+.model Mcjc1 NPN(level=504 cjc=7.8e-14)
+.model Mcjc2 NPN(level=504 cjc=1e-12)
+.model Mtaue0 NPN(level=504 taue=1e-13)
+.model Mtaue1 NPN(level=504 taue=2e-12)
+.model Mtaue2 NPN(level=504 taue=1e-11)
+.model Mtaub0 NPN(level=504 taub=1e-12)
+.model Mtaub1 NPN(level=504 taub=4.2e-12)
+.model Mtaub2 NPN(level=504 taub=2e-11)
+.ac dec 3 10k 10G
+.options numdgt=16 plotwinsize=0
+.end

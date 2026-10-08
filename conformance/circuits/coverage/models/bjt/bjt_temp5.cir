@@ -1,0 +1,31 @@
+* BJT Gummel-Poon, temp bench: t_abs t_rel_gobal t_rel_local temp
+* tspice: tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
+Vb b 0 0
+Vc c 0 2
+Qbase c b 0 MB
+Qtabs0 c b 0 Mtabs0
+Qtabs1 c b 0 Mtabs1
+Qtabs2 c b 0 Mtabs2
+Qtrelgobal0 c b 0 Mtrelgobal0
+Qtrelgobal1 c b 0 Mtrelgobal1
+Qtrelgobal2 c b 0 Mtrelgobal2
+Qtrellocal0 c b 0 Mtrellocal0
+Qtrellocal1 c b 0 Mtrellocal1
+Qtrellocal2 c b 0 Mtrellocal2
+Qiptemp0 c b 0 MB temp=-40
+Qiptemp1 c b 0 MB temp=60
+Qiptemp2 c b 0 MB temp=150
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mtabs0 NPN(Rb=100 Rc=5 Re=1 t_abs=-20)
+.model Mtabs1 NPN(Rb=100 Rc=5 Re=1 t_abs=50)
+.model Mtabs2 NPN(Rb=100 Rc=5 Re=1 t_abs=100)
+.model Mtrelgobal0 NPN(Rb=100 Rc=5 Re=1 t_rel_gobal=-10)
+.model Mtrelgobal1 NPN(Rb=100 Rc=5 Re=1 t_rel_gobal=10)
+.model Mtrelgobal2 NPN(Rb=100 Rc=5 Re=1 t_rel_gobal=50)
+.model Mtrellocal0 NPN(Rb=100 Rc=5 Re=1 t_rel_local=-10)
+.model Mtrellocal1 NPN(Rb=100 Rc=5 Re=1 t_rel_local=10)
+.model Mtrellocal2 NPN(Rb=100 Rc=5 Re=1 t_rel_local=50)
+.dc Vb 0.3 1.2 0.05
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

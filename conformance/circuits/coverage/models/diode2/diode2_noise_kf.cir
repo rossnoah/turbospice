@@ -1,0 +1,10 @@
+* Second diode model (level=2): noise vs kf (1e-16, 1e-14, 1e-12)
+* tspice: tier=known-diff reason="unsupported: diode level=2 treated as level 1"
+V1 a 0 0.8
+R1 a n 1k
+D1 n 0 MN
+.model MN D(level=2 Rs=10 kf={pv})
+.step param pv list 1e-16 1e-14 1e-12
+.noise V(n) V1 dec 5 1 100k
+.options numdgt=16 plotwinsize=0
+.end

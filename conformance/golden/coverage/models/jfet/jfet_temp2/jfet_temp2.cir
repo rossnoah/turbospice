@@ -1,0 +1,18 @@
+* JFET NJF, temp bench: t_rel_local temp
+Vd d 0 5
+Vg g 0 0
+Jbase d g 0 MB
+Jtrellocal0 d g 0 Mtrellocal0
+Jtrellocal1 d g 0 Mtrellocal1
+Jtrellocal2 d g 0 Mtrellocal2
+Jiptemp0 d g 0 MB temp=-40
+Jiptemp1 d g 0 MB temp=60
+Jiptemp2 d g 0 MB temp=150
+.model MB NJF(vto=-2 beta=1e-3 rd=1 rs=1)
+.model Mtrellocal0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 t_rel_local=-10)
+.model Mtrellocal1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 t_rel_local=10)
+.model Mtrellocal2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 t_rel_local=50)
+.dc Vg -3 0.5 0.25
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

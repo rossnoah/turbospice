@@ -1,0 +1,18 @@
+* Uniform RC line URC, tran bench: k
+V1 a 0 PULSE(0 1 0 1n 1n 50n 100n)
+Ubase a obase 0 MB L=1m
+Rbase obase 0 1k
+Uk0 a ok0 0 Mk0 L=1m
+Rk0 ok0 0 1k
+Uk1 a ok1 0 Mk1 L=1m
+Rk1 ok1 0 1k
+Uk2 a ok2 0 Mk2 L=1m
+Rk2 ok2 0 1k
+.model MB URC(Rperl=1k Cperl=1p)
+.model Mk0 URC(Rperl=1k Cperl=1p k=1.2)
+.model Mk1 URC(Rperl=1k Cperl=1p k=1.5)
+.model Mk2 URC(Rperl=1k Cperl=1p k=3)
+.save V(obase) V(ok0) V(ok1) V(ok2)
+.tran 0 100n 0 0.1n
+.options numdgt=16 plotwinsize=0
+.end

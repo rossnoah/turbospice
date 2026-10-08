@@ -1,0 +1,54 @@
+* BJT Gummel-Poon, ac bench: tf tr xtf vtf itf
+Vcc vcc 0 5
+Vb b 0 0.75 AC 1
+Qbase cbase b 0 MB
+Rcbase vcc cbase 1k
+Qtf0 ctf0 b 0 Mtf0
+Rctf0 vcc ctf0 1k
+Qtf1 ctf1 b 0 Mtf1
+Rctf1 vcc ctf1 1k
+Qtf2 ctf2 b 0 Mtf2
+Rctf2 vcc ctf2 1k
+Qtr0 ctr0 b 0 Mtr0
+Rctr0 vcc ctr0 1k
+Qtr1 ctr1 b 0 Mtr1
+Rctr1 vcc ctr1 1k
+Qtr2 ctr2 b 0 Mtr2
+Rctr2 vcc ctr2 1k
+Qxtf0 cxtf0 b 0 Mxtf0
+Rcxtf0 vcc cxtf0 1k
+Qxtf1 cxtf1 b 0 Mxtf1
+Rcxtf1 vcc cxtf1 1k
+Qxtf2 cxtf2 b 0 Mxtf2
+Rcxtf2 vcc cxtf2 1k
+Qvtf0 cvtf0 b 0 Mvtf0
+Rcvtf0 vcc cvtf0 1k
+Qvtf1 cvtf1 b 0 Mvtf1
+Rcvtf1 vcc cvtf1 1k
+Qvtf2 cvtf2 b 0 Mvtf2
+Rcvtf2 vcc cvtf2 1k
+Qitf0 citf0 b 0 Mitf0
+Rcitf0 vcc citf0 1k
+Qitf1 citf1 b 0 Mitf1
+Rcitf1 vcc citf1 1k
+Qitf2 citf2 b 0 Mitf2
+Rcitf2 vcc citf2 1k
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mtf0 NPN(Rb=100 Rc=5 Re=1 tf=1p)
+.model Mtf1 NPN(Rb=100 Rc=5 Re=1 tf=100p)
+.model Mtf2 NPN(Rb=100 Rc=5 Re=1 tf=10n)
+.model Mtr0 NPN(Rb=100 Rc=5 Re=1 tr=1n)
+.model Mtr1 NPN(Rb=100 Rc=5 Re=1 tr=10n)
+.model Mtr2 NPN(Rb=100 Rc=5 Re=1 tr=1u)
+.model Mxtf0 NPN(Rb=100 Rc=5 Re=1 tf=100p xtf=0.1)
+.model Mxtf1 NPN(Rb=100 Rc=5 Re=1 tf=100p xtf=1)
+.model Mxtf2 NPN(Rb=100 Rc=5 Re=1 tf=100p xtf=10)
+.model Mvtf0 NPN(Rb=100 Rc=5 Re=1 tf=100p xtf=1 vtf=0.5)
+.model Mvtf1 NPN(Rb=100 Rc=5 Re=1 tf=100p xtf=1 vtf=2)
+.model Mvtf2 NPN(Rb=100 Rc=5 Re=1 tf=100p xtf=1 vtf=20)
+.model Mitf0 NPN(Rb=100 Rc=5 Re=1 tf=100p xtf=1 itf=1e-4)
+.model Mitf1 NPN(Rb=100 Rc=5 Re=1 tf=100p xtf=1 itf=1e-2)
+.model Mitf2 NPN(Rb=100 Rc=5 Re=1 tf=100p xtf=1 itf=1)
+.ac dec 3 10k 10G
+.options numdgt=16 plotwinsize=0
+.end

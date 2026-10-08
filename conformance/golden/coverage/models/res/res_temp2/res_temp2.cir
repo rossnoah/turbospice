@@ -1,0 +1,32 @@
+* Resistor RES model, temp bench: tref t_measured t_abs t_rel_gobal
+V1 a 0 1
+Rbase a 0 MB 1k
+Rtref0 a 0 Mtref0 1k
+Rtref1 a 0 Mtref1 1k
+Rtref2 a 0 Mtref2 1k
+Rtmeasured0 a 0 Mtmeasured0 1k
+Rtmeasured1 a 0 Mtmeasured1 1k
+Rtmeasured2 a 0 Mtmeasured2 1k
+Rtabs0 a 0 Mtabs0 1k
+Rtabs1 a 0 Mtabs1 1k
+Rtabs2 a 0 Mtabs2 1k
+Rtrelgobal0 a 0 Mtrelgobal0 1k
+Rtrelgobal1 a 0 Mtrelgobal1 1k
+Rtrelgobal2 a 0 Mtrelgobal2 1k
+.model MB RES
+.model Mtref0 RES(tref=-10)
+.model Mtref1 RES(tref=40)
+.model Mtref2 RES(tref=80)
+.model Mtmeasured0 RES(t_measured=0)
+.model Mtmeasured1 RES(t_measured=50)
+.model Mtmeasured2 RES(t_measured=90)
+.model Mtabs0 RES(t_abs=-20)
+.model Mtabs1 RES(t_abs=50)
+.model Mtabs2 RES(t_abs=100)
+.model Mtrelgobal0 RES(t_rel_gobal=-10)
+.model Mtrelgobal1 RES(t_rel_gobal=10)
+.model Mtrelgobal2 RES(t_rel_gobal=50)
+.dc V1 1 2 1
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

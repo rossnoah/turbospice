@@ -1,0 +1,46 @@
+* MOSFET HiSIM-HV (level 73), dc bench: tox nsubc vfbc muecb0 rd rs
+* tspice: tier=known-diff reason="unsupported: HiSIM-HV (level 73) not implemented"
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=2u W=5u
+Mtox0 d g 0 b Mtox0 L=2u W=5u
+Mtox1 d g 0 b Mtox1 L=2u W=5u
+Mtox2 d g 0 b Mtox2 L=2u W=5u
+Mnsubc0 d g 0 b Mnsubc0 L=2u W=5u
+Mnsubc1 d g 0 b Mnsubc1 L=2u W=5u
+Mnsubc2 d g 0 b Mnsubc2 L=2u W=5u
+Mvfbc0 d g 0 b Mvfbc0 L=2u W=5u
+Mvfbc1 d g 0 b Mvfbc1 L=2u W=5u
+Mvfbc2 d g 0 b Mvfbc2 L=2u W=5u
+Mmuecb00 d g 0 b Mmuecb00 L=2u W=5u
+Mmuecb01 d g 0 b Mmuecb01 L=2u W=5u
+Mmuecb02 d g 0 b Mmuecb02 L=2u W=5u
+Mrd0 d g 0 b Mrd0 L=2u W=5u
+Mrd1 d g 0 b Mrd1 L=2u W=5u
+Mrd2 d g 0 b Mrd2 L=2u W=5u
+Mrs0 d g 0 b Mrs0 L=2u W=5u
+Mrs1 d g 0 b Mrs1 L=2u W=5u
+Mrs2 d g 0 b Mrs2 L=2u W=5u
+.model MB NMOS(level=73 tox=7n)
+.model Mtox0 NMOS(level=73 tox=3n)
+.model Mtox1 NMOS(level=73 tox=7n)
+.model Mtox2 NMOS(level=73 tox=20n)
+.model Mnsubc0 NMOS(level=73 tox=7n nsubc=1e17)
+.model Mnsubc1 NMOS(level=73 tox=7n nsubc=3e17)
+.model Mnsubc2 NMOS(level=73 tox=7n nsubc=1e18)
+.model Mvfbc0 NMOS(level=73 tox=7n vfbc=-1.2)
+.model Mvfbc1 NMOS(level=73 tox=7n vfbc=-1)
+.model Mvfbc2 NMOS(level=73 tox=7n vfbc=-0.8)
+.model Mmuecb00 NMOS(level=73 tox=7n muecb0=100)
+.model Mmuecb01 NMOS(level=73 tox=7n muecb0=300)
+.model Mmuecb02 NMOS(level=73 tox=7n muecb0=1000)
+.model Mrd0 NMOS(level=73 tox=7n rd=0)
+.model Mrd1 NMOS(level=73 tox=7n rd=0.05)
+.model Mrd2 NMOS(level=73 tox=7n rd=0.1)
+.model Mrs0 NMOS(level=73 tox=7n rs=0)
+.model Mrs1 NMOS(level=73 tox=7n rs=0.005)
+.model Mrs2 NMOS(level=73 tox=7n rs=0.01)
+.dc Vd 0 3 0.5 Vg 0 3 0.75
+.options numdgt=16 plotwinsize=0
+.end
