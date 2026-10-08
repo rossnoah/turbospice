@@ -1,0 +1,8 @@
+* rc_ladder_tran_2: 2-section RC ladder step
+V1 n0 0 PWL(0 0 1e-06 0 1.1e-06 1)
+R1 n0 n1 1000
+C1 n1 0 1e-09
+R2 n1 n2 1000
+C2 n2 0 1e-09
+.tran 9e-08 1.8e-05
+.end

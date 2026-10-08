@@ -1,0 +1,10 @@
+{
+ "analysis": "noise",
+ "category": "acnoise",
+ "description": "two-stage CMOS opamp, G=10, output noise",
+ "family": "noise",
+ "name": "cmos_opamp_noise",
+ "probes": [
+  "onoise"
+ ]
+}

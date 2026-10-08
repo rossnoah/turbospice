@@ -1,0 +1,39 @@
+{
+ "analysis": "tran",
+ "category": "analytic",
+ "description": "lossless T line Z0=50 Td=1n, Rs=50 RL=1e+09",
+ "family": "tline",
+ "name": "tline_open",
+ "probes": [
+  "v(out)"
+ ],
+ "tol": 0.003,
+ "truth": [
+  {
+   "kind": "modes",
+   "modes": [
+    {
+     "a0": 0.0,
+     "a1": 1.0,
+     "poles": [],
+     "res": []
+    }
+   ],
+   "offset": 0.0,
+   "signal": "v(out)",
+   "terms": [
+    [
+     1.2e-09,
+     3333333166.666675,
+     0
+    ],
+    [
+     1.5000000000000002e-09,
+     -3333333166.666675,
+     0
+    ]
+   ]
+  }
+ ],
+ "tstop": 2e-08
+}

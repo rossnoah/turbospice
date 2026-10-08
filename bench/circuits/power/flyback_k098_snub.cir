@@ -1,0 +1,18 @@
+* flyback_k098_snub: flyback, coupled inductors k=0.98
+Vin vin 0 24
+.model SWM SW(Ron=0.02 Roff=1e7 Vt=2.5 Vh=0)
+.model DFAST D(Is=1e-12 N=1.0 Rs=0.01 Cjo=50e-12 Vj=0.6 M=0.5 Tt=1e-9)
+.model DMOD D(Is=2e-14 N=1.05 Rs=0.05 Cjo=20e-12 Vj=0.7 M=0.4 Tt=4e-9 Bv=150 Ibv=1e-6)
+Vg g 0 PULSE(0 5 0 1e-8 1e-8 3e-6 1e-5)
+Lp vin d 100e-6
+Ls 0 sx 25e-6
+K1 Lp Ls 0.98
+S1 d 0 g 0 SWM
+D1 sx out DFAST
+C1 out 0 47e-6
+RL out 0 20
+.tran 2e-7 4e-3
+Dc d cl DMOD
+Cs cl vin 10e-9
+Rs cl vin 10e3
+.end

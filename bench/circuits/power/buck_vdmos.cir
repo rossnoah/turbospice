@@ -1,0 +1,12 @@
+* buck_vdmos: buck with a VDMOS high side
+Vin vin 0 12
+.model DFAST D(Is=1e-12 N=1.0 Rs=0.01 Cjo=50e-12 Vj=0.6 M=0.5 Tt=1e-9)
+.model VDM VDMOS(Rg=2 Rd=10e-3 Rs=5e-3 Vto=3 Kp=20 Cgdmax=1e-9 Cgdmin=50e-12 Cgs=1e-9 Cjo=0.5e-9 Is=1e-12 Rb=5e-3)
+Vg g sw PULSE(0 10 0 2e-8 2e-8 4e-6 1e-5)
+M1 vin g sw VDM
+D1 0 sw DFAST
+L1 sw out 47e-6
+C1 out 0 47e-6
+RL out 0 3
+.tran 2e-7 3e-3
+.end

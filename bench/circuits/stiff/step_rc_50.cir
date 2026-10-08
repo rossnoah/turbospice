@@ -1,0 +1,8 @@
+* step_rc_50: .step of R over 50 values (exact per run)
+V1 in 0 PWL(0 0 1e-06 0 1.1e-06 1)
+R1 in out {R}
+C1 out 0 1e-07
+.param R=1k
+.step param R 100 5000 100
+.tran 2e-05 0.004
+.end

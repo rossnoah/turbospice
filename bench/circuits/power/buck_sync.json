@@ -1,0 +1,70 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "synchronous ideal-switch buck",
+ "family": "buck",
+ "features": [
+  {
+   "from": 0.00112,
+   "kind": "avg",
+   "name": "vout_avg",
+   "probe": "v(out)",
+   "to": 0.0012
+  },
+  {
+   "from": 0.0011799999999999998,
+   "kind": "pp",
+   "name": "vout_ripple",
+   "probe": "v(out)",
+   "scale": 0.001,
+   "to": 0.0012
+  },
+  {
+   "from": 0.00112,
+   "kind": "avg",
+   "name": "il_avg",
+   "probe": "i(vl)",
+   "to": 0.0012
+  }
+ ],
+ "name": "buck_sync",
+ "physics": [
+  {
+   "kind": "periodicity",
+   "period": 4e-06,
+   "probe": "v(sw)"
+  },
+  {
+   "kind": "kcl",
+   "terms": [
+    {
+     "coef": -1.0,
+     "i": "i(vin)"
+    },
+    {
+     "coef": 1.0,
+     "i": "i(vd)"
+    },
+    {
+     "coef": -1.0,
+     "i": "i(vl)"
+    },
+    {
+     "coef": -1.0,
+     "i": "i(vs2)"
+    }
+   ]
+  }
+ ],
+ "probes": [
+  "v(out)",
+  "i(vl)"
+ ],
+ "tol": 0.003,
+ "tstop": 0.0012,
+ "window": [
+  0.0009599999999999999,
+  0.0012
+ ]
+}

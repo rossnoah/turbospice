@@ -1,0 +1,37 @@
+{
+ "analysis": "tran",
+ "category": "analog",
+ "compare": "features",
+ "description": "Wien-bridge oscillator, tanh-limited macromodel (~1.6 kHz)",
+ "family": "osc",
+ "features": [
+  {
+   "edge": "rise",
+   "from": 0.02,
+   "kind": "period",
+   "level": 0.0,
+   "name": "period",
+   "probe": "v(out)",
+   "to": 0.03
+  },
+  {
+   "from": 0.025,
+   "kind": "pp",
+   "name": "amplitude",
+   "probe": "v(out)",
+   "to": 0.03
+  }
+ ],
+ "name": "osc_wien",
+ "physics": [
+  {
+   "feature": "period",
+   "kind": "periodicity",
+   "probe": "v(out)"
+  }
+ ],
+ "probes": [
+  "v(out)"
+ ],
+ "tstop": 0.03
+}

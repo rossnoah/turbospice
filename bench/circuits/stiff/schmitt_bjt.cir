@@ -1,0 +1,14 @@
+* schmitt_bjt: emitter-coupled BJT Schmitt trigger
+Vcc vcc 0 5
+.model QN NPN(Is=1e-15 Bf=180 Vaf=90 Br=4 Rb=40 Re=0.4 Rc=4 Cje=8e-12 Vje=0.75 Mje=0.33 Cjc=4e-12 Vjc=0.7 Mjc=0.4 Tf=0.35e-9 Tr=40e-9 Ikf=0.08)
+V1 in 0 SIN(2.5 2.5 1e3)
+Rb in b1 10e3
+Q1 c1 b1 e QN
+Q2 c2 b2 e QN
+Rc1 vcc c1 1e3
+Rc2 vcc c2 1.5e3
+Re e 0 100
+R1 c1 b2 8e3
+R2 b2 0 10e3
+.tran 1.5e-05 0.003
+.end

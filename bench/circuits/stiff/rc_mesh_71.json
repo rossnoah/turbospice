@@ -1,0 +1,15 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "description": "71x71 RC mesh (5041 nodes)",
+ "family": "scaling",
+ "name": "rc_mesh_71",
+ "probes": [
+  "v(m35_35)",
+  "v(m70_70)"
+ ],
+ "save": true,
+ "tight_n": 4000,
+ "timeout": 900,
+ "tstop": 1.0181999999999998e-06
+}

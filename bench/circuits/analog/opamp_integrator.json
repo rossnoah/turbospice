@@ -1,0 +1,11 @@
+{
+ "analysis": "tran",
+ "category": "analog",
+ "description": "macromodel integrator, square in -> triangle out",
+ "family": "opamp",
+ "name": "opamp_integrator",
+ "probes": [
+  "v(out)"
+ ],
+ "tstop": 0.005
+}

@@ -1,0 +1,10 @@
+{
+ "analysis": "ac",
+ "category": "acnoise",
+ "description": "3rd-order LC filter with lossy inductor",
+ "family": "ac",
+ "name": "lc_lossy_ac",
+ "probes": [
+  "v(n)"
+ ]
+}

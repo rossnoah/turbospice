@@ -1,0 +1,24 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "compare": "stats",
+ "description": "Monte Carlo RC step (100 runs): spread of V(out) at 1 ms",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "montecarlo",
+ "name": "mc_rc",
+ "probes": [
+  "v(out)"
+ ],
+ "stats": {
+  "at": 0.001,
+  "mean": 0.6333430981806317,
+  "n": 100,
+  "probe": "v(out)",
+  "std": 0.030026049388281788
+ },
+ "tight": false,
+ "tstop": 0.005
+}

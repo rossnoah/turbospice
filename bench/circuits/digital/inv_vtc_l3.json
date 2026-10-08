@@ -1,0 +1,11 @@
+{
+ "analysis": "dc",
+ "category": "digital",
+ "description": "CMOS inverter VTC (l3)",
+ "family": "vtc",
+ "name": "inv_vtc_l3",
+ "probes": [
+  "v(y)"
+ ],
+ "tol": 0.001
+}

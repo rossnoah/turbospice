@@ -1,0 +1,9 @@
+* jfet_follower: JFET source follower
+Vdd vdd 0 15
+.model NJ NJF(Vto=-2 Beta=1.3e-3 Lambda=0.01 Rd=5 Rs=5 Cgs=3e-12 Cgd=1.5e-12 Is=1e-14)
+V1 in 0 SIN(0 0.5 10e3)
+Rg in g 1e6
+J1 vdd g s NJ
+Rs s 0 2e3
+.tran 1.5e-06 0.0003
+.end

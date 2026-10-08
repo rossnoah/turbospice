@@ -1,0 +1,9 @@
+* lc_cheby3_ac: cheby LC ladder n=3, AC
+V1 src 0 DC 0 AC 1
+Rs src in 50
+C1 in 0 5.08128055951e-09
+L2 in n2 8.72710767931e-06
+C3 n2 0 5.08128055951e-09
+RL n2 0 50
+.ac dec 50 1e4 1e8
+.end

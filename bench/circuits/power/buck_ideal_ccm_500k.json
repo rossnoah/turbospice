@@ -1,0 +1,108 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "ideal-switch buck, CCM, 500 kHz",
+ "family": "buck",
+ "features": [
+  {
+   "from": 0.00056,
+   "kind": "avg",
+   "name": "vout_avg",
+   "probe": "v(out)",
+   "to": 0.0006
+  },
+  {
+   "from": 0.0005899999999999999,
+   "kind": "pp",
+   "name": "vout_ripple",
+   "probe": "v(out)",
+   "scale": 0.001,
+   "to": 0.0006
+  },
+  {
+   "from": 0.00056,
+   "kind": "avg",
+   "name": "il_avg",
+   "probe": "i(vl)",
+   "to": 0.0006
+  }
+ ],
+ "name": "buck_ideal_ccm_500k",
+ "physics": [
+  {
+   "kind": "periodicity",
+   "period": 2e-06,
+   "probe": "v(sw)"
+  },
+  {
+   "kind": "kcl",
+   "terms": [
+    {
+     "coef": -1.0,
+     "i": "i(vin)"
+    },
+    {
+     "coef": 1.0,
+     "i": "i(vd)"
+    },
+    {
+     "coef": -1.0,
+     "i": "i(vl)"
+    }
+   ]
+  },
+  {
+   "from": 0.0003,
+   "kind": "energy",
+   "stored": [
+    {
+     "i": "i(vl)",
+     "l": 1e-05
+    },
+    {
+     "a": "out",
+     "b": "0",
+     "c": 2.2e-05
+    }
+   ],
+   "terms": [
+    {
+     "a": "vin",
+     "b": "0",
+     "coef": -1.0,
+     "i": "i(vin)",
+     "source": true
+    },
+    {
+     "a": "vin",
+     "b": "sw",
+     "coef": 1.0,
+     "i": "i(vin)"
+    },
+    {
+     "a": "dk",
+     "b": "sw",
+     "coef": -1.0,
+     "i": "i(vd)"
+    },
+    {
+     "a": "out",
+     "b": "0",
+     "coef": -1.0,
+     "r": 1.0
+    }
+   ]
+  }
+ ],
+ "probes": [
+  "v(out)",
+  "i(vl)"
+ ],
+ "tol": 0.003,
+ "tstop": 0.0006,
+ "window": [
+  0.00047999999999999996,
+  0.0006
+ ]
+}

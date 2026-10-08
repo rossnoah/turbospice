@@ -1,0 +1,7 @@
+* ac_rlc_bandpass_q10: series RLC band-pass (output across R), Q=10
+V1 in 0 DC 0 AC 1
+L1 in a 0.001
+C1 a out 1e-09
+R1 out 0 100
+.ac dec 200 1e4 1e6
+.end

@@ -1,0 +1,7 @@
+* rlc_parallel_1: parallel RLC, current step, Q=10.0
+I1 0 out PWL(0 0 3.16227766017e-05 0 3.7947331922e-05 0.001)
+R1 out 0 316.227766017
+L1 out 0 0.001
+C1 out 0 1e-06
+.tran 2.21359436212e-05 0.00442718872424
+.end

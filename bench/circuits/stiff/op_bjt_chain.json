@@ -1,0 +1,13 @@
+{
+ "analysis": "op",
+ "category": "stiff",
+ "description": "10 direct-coupled BJT stages with a global feedback ring .op",
+ "family": "hardop",
+ "name": "op_bjt_chain",
+ "probes": [
+  "v(c0)",
+  "v(c5)",
+  "v(c9)"
+ ],
+ "tight": false
+}

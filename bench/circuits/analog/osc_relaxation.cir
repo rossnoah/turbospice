@@ -1,0 +1,12 @@
+* osc_relaxation: opamp relaxation (astable) oscillator
+R1 out a 10e3
+C1 a 0 10e-9
+R2 out b 100e3
+R3 b 0 100e3
+G1 0 1_p b a 0.1
+Rp1 1_p 0 1000000
+Cp1 1_p 0 1.59154943092e-11
+B1 1_o 0 V=5*tanh(V(1_p)/5)
+Ro1 1_o out 10
+.tran 2.5e-05 0.005
+.end

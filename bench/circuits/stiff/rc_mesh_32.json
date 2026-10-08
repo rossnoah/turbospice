@@ -1,0 +1,15 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "description": "32x32 RC mesh (1024 nodes)",
+ "family": "scaling",
+ "name": "rc_mesh_32",
+ "probes": [
+  "v(m16_16)",
+  "v(m31_31)"
+ ],
+ "save": true,
+ "tight_n": 4000,
+ "timeout": 900,
+ "tstop": 2.1480000000000002e-07
+}

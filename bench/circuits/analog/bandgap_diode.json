@@ -1,0 +1,11 @@
+{
+ "analysis": "dc",
+ "category": "analog",
+ "description": "diode Delta-Vbe bandgap (behavioral sum), temperature sweep",
+ "family": "bandgap",
+ "name": "bandgap_diode",
+ "probes": [
+  "v(ref)",
+  "v(a)"
+ ]
+}
