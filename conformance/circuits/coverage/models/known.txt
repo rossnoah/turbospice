@@ -26,7 +26,7 @@ ltra_tran_len tier=known-diff reason="wrong-result: LTRA delay/edge timing diffe
 ltra_tran_ronly tier=known-diff reason="wrong-result: LTRA RC-only line (L=0): LTspice output stays ~0 for the 20 ns window, ours reaches 0.33 V"
 # Switches
 sw_dc tier=known-diff reason="small-diff: at Vc=vt=-1 exactly (Mvt0) LTspice is on, ours off; at Vc=vt=0.5 and 2 both are off (strict >)"
-sw_tran_lser tier=known-diff reason="unsupported: SW lser=1m series inductance: LTspice output rings to 1.5 V at turn-off, ours ignores lser"
+sw_tran_lser tier=known-diff reason="small-diff: SW Lser: LTspice steps over the rising Vt crossing at 0.5 ms without locating it (point 0.48 ns past it), so its Lser=1u rings 100x less than ours after turn-on; the turn-off ringing matches"
 sw_tran_vh tier=known-diff reason="small-diff: SW vh=0.5: control reaches exactly vt+vh=1 V at 0.6 ms; LTspice turns on there, ours a step later"
 # Diode
 diode_ac1 tier=known-diff reason="small-diff: reverse-biased diode diffusion capacitance tt*gd omitted (LTspice keeps it; fA-level currents at -3 V)"

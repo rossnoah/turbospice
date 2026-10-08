@@ -557,8 +557,13 @@ impl DeviceGroup for SwitchGroup {
             }
         }
     }
+    // A located switch event restarts the step size (`take_restart`) but
+    // keeps the integration order: LTspice stays trapezoidal, and an Lser
+    // that the switch opens into Roff rings from step to step (oracle:
+    // coverage/models/sw/sw_tran_lser, V = 0.334, 1.516, 0.542, 1.428 ...
+    // after the 1 ns crossing step and 16, 32, 64 ns steps).
     fn take_event(&mut self) -> bool {
-        self.event
+        false
     }
     fn take_restart(&mut self) -> bool {
         std::mem::take(&mut self.event)
@@ -627,7 +632,12 @@ impl DeviceGroup for SwitchGroup {
         let hcross = (1e-9f64).min(c.hmin * 100.0);
         for d in &self.devs {
             if d.lser > 0.0 {
-                dt = dt.min(c.charge_step(d.fl));
+                // Lser does not limit the step: LTspice steps 1 ns, 16 ns,
+                // 32 ns ... after the switch opens a 1 mH Lser into Roff
+                // (L/R = 1 ns) and rings with the trapezoidal rule
+                // (coverage/models/sw/sw_tran_lser). Its estimate still lets
+                // the order rise to 2.
+                dt = dt.min(c.charge_step(d.fl) * 1e12);
             }
             // W switches are not event-located (oracle: the state just
             // changes at the next time point)

@@ -869,6 +869,13 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
 - **Lser** behaves as an inductor in series with a level-1 switch. Level-2 switches ignore it
   (identical waveforms with and without `Lser=1u`, `switches/adv_sw_lser_l2`); W reports it as an
   unknown model parameter.
+- **Lser at a located switch event** (power-devices workstream, 2026-10-08;
+  `coverage/models/sw/sw_tran_lser`, `Lser=1m`, R = 1k from 1 V, Roff = 1e6): after the switch
+  opens, LTspice steps 1 ns, 16 ns, 32 ns, 64 ns ... and the node alternates 0.334, 1.516, 0.542,
+  1.428, 0.583, 1.408 ... (trapezoidal ringing of L/R = 1 ns): the Lser flux does not limit the
+  step and the event does not switch to backward Euler. tspice now does the same (0.3339, 1.508,
+  0.5459, 1.426 ...). The rising crossing at 0.5 ms is stepped over without being located (first
+  point 0.48 ns past it), so LTspice's `Lser=1u` barely rings after turn-on while tspice's does.
 - **`I(S)` in a B-source** is the reported value (n2 -> n1 for S, n1 -> n2 for W).
 - **`on` / `off` instance flags** (S and W): the initial state of a hysteretic switch for the
   operating point; the default is off. With the control inside the hysteresis band the state
