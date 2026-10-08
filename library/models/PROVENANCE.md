@@ -98,3 +98,15 @@ python3 library/tools/fit_models.py
 Edit the figures in `datasheet_figures.json` (and add a row here for any new part), then
 rerun the tool. The app's tests check that each picker lists at least 10 starter parts and
 that a 2N3904 circuit simulates.
+
+## Ideal op amp (`library/sub/opamp.sub`)
+
+- **What ships:** one subcircuit, `opamp` (pins `invin noninvin out`, parameters `Aol` and
+  `GBW`), matching the bundled `OpAmps/opamp` symbol.
+- **When it's used:** `library/sub` is searched by `.lib` after an LTspice library, so
+  `.lib opamp.sub` finds it when no LTspice library is configured. If a netlist calls a
+  subcircuit that isn't defined and `library/sub/<name>.sub` exists, the session includes it
+  and adds a note to the run's diagnostics, so the op amp works without any `.lib` line.
+- **How it was made:** written from the textbook single-pole model: a transconductance `Aol`
+  into 1 Ω with a capacitor `Aol/(2π·GBW)` (dominant pole at `GBW/Aol`), buffered by a
+  unity-gain VCVS. Nothing is copied from LTspice's library.
