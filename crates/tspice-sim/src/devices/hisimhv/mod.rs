@@ -53,7 +53,9 @@ use tspice_netlist::circuit::{Element, Model as NetModel};
 
 use super::{DeviceGroup, has_flag, param};
 use crate::SimError;
-use crate::ctx::{AcCtx, LoadCtx, MatrixAlloc, SimParams, TruncCtx, UnknownAlloc};
+use crate::ctx::{
+    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, SimParams, TruncCtx, UnknownAlloc,
+};
 pub use defs::H;
 use defs::{Binning, HereMks, Inst, Model, ModelMks};
 
@@ -398,6 +400,74 @@ impl DeviceGroup for HisimHvGroup {
     fn load_ac(&mut self, ck: &mut AcCtx) {
         for d in &self.devs {
             acld::ac_load(&d.model, &d.here, &d.h, ck.omega, ck.mat);
+        }
+    }
+    /// Noise sources of `hsmhvnoi.c` (the densities already include the
+    /// instance multiplier).
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        for d in &self.devs {
+            let (model, here) = (&*d.model, &*d.here);
+            let mut ttemp = c.p.temp + super::junction::CTOK;
+            if here.dtemp_Given {
+                ttemp += here.dtemp;
+            }
+            if here.s_deltemp != 0 {
+                ttemp += c.st.s[0][here.s_deltemp];
+            }
+            let kt4 = 4.0 * util::C_KB * ttemp;
+            let mut push = |part: &'static str, a: usize, b: usize, psd: f64| {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part,
+                    port: NoisePort::Current(a, b),
+                    psd,
+                })
+            };
+            let rsrd = model.corsrd == 1.0 || model.corsrd == 3.0;
+            let (dp, sp) = (here.dNodePrime, here.sNodePrime);
+            push(
+                "rd",
+                dp,
+                here.dNode,
+                if rsrd {
+                    kt4 * here.drainConductance
+                } else {
+                    0.0
+                },
+            );
+            push(
+                "rs",
+                sp,
+                here.sNode,
+                if rsrd {
+                    kt4 * here.sourceConductance
+                } else {
+                    0.0
+                },
+            );
+            let on = model.noise == 1.0;
+            push("id", dp, sp, if on { kt4 * here.noithrml } else { 0.0 });
+            let f = c.freq;
+            push(
+                "1ovf",
+                dp,
+                sp,
+                if on && f > 0.0 {
+                    here.noiflick / f.powf(model.falph)
+                } else {
+                    0.0
+                },
+            );
+            push(
+                "ign",
+                dp,
+                sp,
+                if on {
+                    here.noiigate * here.noicross * here.noicross * f * f
+                } else {
+                    0.0
+                },
+            );
         }
     }
     fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {

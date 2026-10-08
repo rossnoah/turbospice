@@ -60,7 +60,8 @@ use tspice_wave::dataset::VarKind;
 use super::{DeviceGroup, has_flag, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc, dev_display,
+    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams, States,
+    TruncCtx, UnknownAlloc, dev_display,
 };
 pub use defs::H;
 use defs::{Inst, Model, SizeDep};
@@ -385,6 +386,122 @@ impl DeviceGroup for BsimSoiGroup {
             for (k, &(hh, _, _)) in d.hrc.iter().enumerate() {
                 d.yval[k] = ck.mat[hh] - d.yval[k];
             }
+        }
+    }
+    /// Noise sources of `b3soinoi.c` (LTspice's names and order).
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        const N_MINLOG: f64 = 1.0e-38;
+        const CHARGE: f64 = super::bsim_common::CHARGE;
+        const BOLTZ: f64 = super::bsim_common::CONSTboltz;
+        let temp = c.p.temp + super::junction::CTOK;
+        for d in &self.devs {
+            let (model, here, pp) = (&*d.model, &*d.here, &*d.pp);
+            let m = d.mult;
+            let mut push = |part: &'static str, a: usize, b: usize, psd: f64| {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part,
+                    port: NoisePort::Current(a, b),
+                    psd: m * psd,
+                })
+            };
+            push(
+                "rd",
+                here.dNodePrime,
+                here.dNode,
+                c.thermal(here.drainConductance),
+            );
+            push(
+                "rs",
+                here.sNodePrime,
+                here.sNode,
+                c.thermal(here.sourceConductance),
+            );
+            let rg = here.rgateMod as i32;
+            let (ga, gb, gg) = match rg {
+                1 | 2 => (here.gNode, here.gNodeExt, here.grgeltd),
+                3 => (here.gNodeMid, here.gNodeExt, here.grgeltd),
+                _ => (here.gNode, here.gNodeExt, 0.0),
+            };
+            push("rg", ga, gb, c.thermal(gg));
+            let gth = if model.tnoiMod as i32 == 1 {
+                let t0 = here.gm + here.gmbs + here.gds;
+                let t0 = t0 * t0;
+                let esat = 2.0 * pp.vsattemp / here.ueff;
+                let t5 = here.Vgsteff / esat / pp.leff;
+                let t5 = t5 * t5;
+                let npart_beta = model.rnoia * (1.0 + t5 * model.tnoia * pp.leff);
+                let npart_theta = model.rnoib * (1.0 + t5 * model.tnoib * pp.leff);
+                let igsquare = npart_theta * npart_theta * t0 * here.Vdseff / here.cd;
+                let t1 = npart_beta * (here.gm + here.gmbs) + here.gds;
+                let t2 = t1 * t1 * here.Vdseff / here.cd;
+                t2 - igsquare
+            } else {
+                here.ueff
+                    * (here.qinv / (pp.leff * pp.leff + here.ueff * here.qinv.abs() * here.rds))
+                        .abs()
+                    * model.ntnoi
+            };
+            push("id", here.dNodePrime, here.sNodePrime, c.thermal(gth));
+            let freq = c.freq;
+            let fl = if freq <= 0.0 {
+                0.0
+            } else if model.fnoiMod as i32 == 1 {
+                let vds = c.st.s[0][here.vds].abs();
+                let cd = here.cd.abs();
+                let esat = 2.0 * pp.vsattemp / here.ueff;
+                let del_clm = if model.em <= 0.0 {
+                    0.0
+                } else {
+                    let t0 = ((vds - here.Vdseff) / pp.litl + model.em) / esat;
+                    pp.litl * t0.max(N_MINLOG).ln()
+                };
+                let eff_freq = freq.powf(model.ef);
+                let t1 = CHARGE * CHARGE * BOLTZ * cd * temp * here.ueff;
+                let t2 = 1.0e10 * eff_freq * here.Abulk * model.cox * pp.leff * pp.leff;
+                let n0 = model.cox * here.Vgsteff / CHARGE;
+                let nl =
+                    model.cox * here.Vgsteff * (1.0 - here.AbovVgst2Vtm * here.Vdseff) / CHARGE;
+                let t3 = model.oxideTrapDensityA
+                    * ((n0 + here.nstar) / (nl + here.nstar)).max(N_MINLOG).ln();
+                let t4 = model.oxideTrapDensityB * (n0 - nl);
+                let t5 = model.oxideTrapDensityC * 0.5 * (n0 * n0 - nl * nl);
+                let t6 = BOLTZ * temp * cd * cd;
+                let t7 = 1.0e10 * eff_freq * pp.leff * pp.leff * pp.weff;
+                let t8 = model.oxideTrapDensityA
+                    + model.oxideTrapDensityB * nl
+                    + model.oxideTrapDensityC * nl * nl;
+                let t9 = (nl + here.nstar) * (nl + here.nstar);
+                let ssi = t1 / t2 * (t3 + t4 + t5) + t6 / t7 * del_clm * t8 / t9;
+                let t10 = model.oxideTrapDensityA * BOLTZ * temp;
+                let t11 = pp.weff * pp.leff * eff_freq * 1.0e10 * here.nstar * here.nstar;
+                let swi = t10 / t11 * here.cd * here.cd;
+                let t1 = swi + ssi;
+                if t1 > 0.0 { ssi * swi / t1 } else { 0.0 }
+            } else {
+                model.kf * (model.af * here.cd.abs().max(N_MINLOG).ln()).exp()
+                    / (freq.powf(model.ef) * pp.leff * pp.leff * model.cox)
+            };
+            push("1overf", here.dNodePrime, here.sNodePrime, fl);
+            push(
+                "fb",
+                here.sNodePrime,
+                here.bNode,
+                c.shot(2.0 * model.noif * here.ibs),
+            );
+            push(
+                "igs",
+                here.gNode,
+                here.sNodePrime,
+                c.shot(here.Igs + here.Igcs),
+            );
+            push(
+                "igd",
+                here.gNode,
+                here.dNodePrime,
+                c.shot(here.Igd + here.Igcd),
+            );
+            push("igb", here.gNode, here.bNode, c.shot(here.ig));
         }
     }
     fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
