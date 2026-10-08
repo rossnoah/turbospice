@@ -1,0 +1,9 @@
+* ltra_pulse: lossy LTRA line, mismatched ends, pulse train
+V1 in 0 PULSE(0 1 2e-9 0.5e-9 0.5e-9 30e-9 100e-9)
+R1 in a 20
+O1 a 0 b 0 LOSSY
+R2 b 0 500
+C2 b 0 5e-12
+.model LOSSY LTRA(R=20 L=300e-9 C=120e-12 Len=2)
+.tran 1e-10 400e-9
+.end

@@ -11,35 +11,87 @@ Everything here is implemented in `bench/` and is reproducible with one command:
 ```
 python3 bench/gen/gen.py                       # regenerate the circuits (deterministic)
 cargo build --release -p tspice-cli
+cargo build --release -p tspice-cli --target x86_64-apple-darwin   # for the calibration only
+python3 bench/calib/calibrate.py               # Rosetta/Wine calibration -> docs/bench/CALIBRATION.json
 cargo run --release -p tspice-bench -- \
-    --engines tspice,ltspice,ngspice --report docs/bench/REPORT.md
+    --engines tspice,ltspice,ngspice --timing-reps 3 --report docs/bench/REPORT.md
 ```
 
 Useful flags: `--filter rc_,buck` (substring of `category/name`), `--no-tight` (skip the reference
-runs), `--force tspice` (ignore the cache for one engine), `--tspice path/to/binary`,
-`--jobs N` / `--lt-jobs N` (parallelism of the reference runs), `--plots N`.
+runs), `--force tspice` (ignore the cache for one engine), `--force-default all` (re-run only the
+timed default runs and keep the cached reference runs: re-measures speed), `--timing-reps N` (run
+each timed run N times, keep the fastest), `--tspice path/to/binary`, `--jobs N` / `--lt-jobs N`
+(parallelism of the reference runs; keep `--lt-jobs` at 2 or less), `--plots N`.
 
 ## 1. Engines
 
 | engine | how it is run | status |
 |---|---|---|
 | TurboSpice | `tspice run --json --no-store --no-ltspice-lib`, `TSPICE_STATS=1` for Newton-iteration counts | used |
-| LTspice 26.1.1 | `re/scripts/ltspice-run` (headless, CrossOver/Wine bottle). At most 3 concurrent runs | used |
+| LTspice 26.1.1 | `re/scripts/ltspice-run` (headless, CrossOver/Wine bottle; the Windows x86-64 build, translated by Rosetta 2). At most 2 concurrent runs | used |
 | ngspice 47 | `ngspice -b -r out.raw` (Homebrew build, KLU available, SPARSE used by default) | used |
 | Xyce | — | **unavailable**: no Homebrew or conda-forge package for macOS arm64, and a source build needs Trilinos. The runner detects a `Xyce` binary on `PATH` and reports it, but has no adapter yet |
 | QSPICE | — | **skipped**: Windows-only. It could in principle run in the existing CrossOver bottle (install `QSPICE64.exe` from Qorvo into the bottle, then call `QSPICE64.exe -binary netlist.cir` through `bin/wine --bottle=default` exactly as `ltspice-run` does; it writes a `.qraw` that would need its own reader). That needs a vendor download with a login and a new raw reader, so it is out of scope for this round |
 
 ### Timing
 
-- TurboSpice and ngspice: wall time of the whole process (parse, simulate, write output).
-- LTspice: wall time minus the fixed Wine start-up cost, measured once per session as the
-  median of five runs of a trivial `.op` circuit (cached in `bench/.cache/ltspice_overhead.json`).
-  The result is floored at LTspice's own "Total elapsed time" from the `.log`.
-- The report also gives the ratio of the engines' *self-reported* analysis times (TurboSpice
-  `simulate_ms`, LTspice "Total elapsed time", ngspice "Total analysis time"), which excludes
-  process start-up. Neither number is perfect; both are reported.
-- Default-mode runs (the ones that are timed) run **one at a time** so engines don't compete
-  for cores. Reference runs (untimed) run in parallel.
+What is timed:
+
+- **TurboSpice and ngspice**: wall time of the whole process (parse, simulate, write the .raw).
+  Both run natively (arm64).
+- **LTspice**: its own "Total elapsed time" from the .log. LTspice is a Windows x86-64 program;
+  here it runs under Wine (CrossOver) with Rosetta 2 translating its code. The elapsed time leaves
+  out the Wine start-up, the copy of the job into and out of the bottle, and LTspice's process
+  start-up (together about 1.5 s per run; see `CALIBRATION.json` and the Speed section of the
+  report), but not the emulation of the simulation itself. The process wall time is kept as well
+  (`proc_s` in REPORT.json) and the Wine overhead is reported from it.
+  (Before this change, LTspice was timed as process wall time minus a once-measured Wine start-up;
+  that estimate carried about ±0.1 s of noise, which dominated every small case.)
+- TurboSpice's time includes its process start-up and output writing; LTspice's elapsed time
+  doesn't include its process start-up. That favours LTspice slightly, and only matters on cases
+  of a few milliseconds.
+
+**Emulation calibration** (`bench/calib/calibrate.py`, result in `docs/bench/CALIBRATION.json`).
+To estimate what LTspice would take on native x86 hardware as fast as this Mac, the same code is
+built for arm64 and for x86-64 and both builds run on this machine, the x86-64 one under Rosetta 2:
+
+1. four C kernels (`bench/calib/kernels.c`): dense LU, banded LU of a mesh matrix, junction-model
+   evaluation (exp/log/pow/sqrt/tanh) and branchy integer code (sort, hash, pointer chasing), each
+   timed inside the program;
+2. TurboSpice itself, built with `--target x86_64-apple-darwin`, on eight benchmark circuits
+   (RC mesh and line, level-1 ring and inverter chain, ideal-switch boost, flyback, PFC boost,
+   BSIM4 inverter chain).
+
+Ratio = x86-64 time / arm64 time, the fastest of 5 alternating runs each. The **emulation factor**
+used in the report is the geometric mean over the TurboSpice circuits: a whole SPICE engine is the
+closest available stand-in for LTspice's mix of matrix, device-model and bookkeeping code. The C
+kernels give the spread (transcendental-heavy device evaluation suffers most under Rosetta).
+Wine itself is not an emulator: Windows code runs as ordinary x86-64 code under Rosetta, so the
+per-instruction cost is the same as for a macOS x86-64 binary. Calls into Wine's Windows API
+(file I/O for the .raw) may cost more than natively; they are inside LTspice's elapsed time and
+are not corrected for.
+
+**The bracket.** Every speed ratio against LTspice is reported twice: *as run* (LTspice's elapsed
+time on this Mac) and *native x86 estimate* (LTspice's time divided by the emulation factor, i.e.
+the as-run ratio times the factor). A real x86 PC of similar single-thread speed would sit near
+the second number. The estimate assumes that LTspice's code suffers from Rosetta as much as
+TurboSpice's x86-64 build does; hand-vectorized AVX code or a different mix of transcendental
+functions could move it either way.
+
+**Run order and load.** Default-mode runs (the timed ones) run one at a time and are interleaved
+case by case (TurboSpice, LTspice, ngspice on one circuit, then the next circuit), so every engine
+sees about the same machine load on the same circuit. With `--timing-reps N` each timed run is
+repeated N times and the fastest is kept (runs over 30 s are not repeated). The 1-minute load
+average at the start of every timed run is recorded and its median is printed in the report: the
+machine is shared with other jobs, so absolute times carry noise; ratios are more stable.
+Reference runs (untimed) run in parallel afterwards.
+
+**Summaries.** Per pair: the geometric mean of the per-case time ratios over all cases both engines
+ran; the same over the *heavy* cases only (the slower engine took at least 0.1 s, where compute
+dominates fixed per-run costs such as LTspice's elapsed-time floor of several tens of
+milliseconds); the ratio of the engines' self-reported times (TurboSpice `simulate_ms`, LTspice
+"Total elapsed time", ngspice "Total analysis time"); the ratio against LTspice's whole-process
+wall time (what a user of this Mac waits for); and the share of cases where TurboSpice was faster.
 
 ## 2. Circuit set
 
@@ -52,10 +104,10 @@ switching frequency, Q, ...), so sizes scale by editing one list.
 |---|---|
 | `analytic` | RC/RL/RLC steps (ramp-step inputs, exact solution), lossless LC tanks over 100 and 1000 periods, RC ladders (transient and AC), doubly terminated Butterworth/Chebyshev LC ladders (AC and step), Sallen-Key with an exact buffer, finite-gain opamp circuits, lossless transmission lines (lattice-diagram solution), diode I-V (current-driven and through a resistor), random resistor grids (`.op`), E/F/G/H at DC, and noise of resistor and RC networks (generalized Nyquist: S = 4kT Re Z) |
 | `analog` | macromodel opamp amplifiers, integrator, active filters (Sallen-Key, MFB, state-variable), two-stage CMOS opamp (level 1) closed- and open-loop, current mirrors (BJT simple/Wilson/Widlar, MOS cascode), bandgaps over temperature, oscillators (Colpitts, Wien, relaxation, phase-shift, astable multivibrator, RTL ring), BJT/JFET/MOS amplifiers |
-| `power` | buck (ideal switch, CCM/DCM, 2000 periods, synchronous, level-1 NMOS/PMOS, VDMOS), boost, inverting buck-boost, Cuk, flyback with coupled inductors, LDO load steps, bridge rectifier, voltage doubler, Dickson pump, PFC-like rectified-sine boost |
-| `digital` | CMOS inverter chains (5/20/100 stages; level 1, level 3, BSIM3, BSIM4), ring oscillators (5–51 stages), inverter and NAND VTCs, SR latch |
-| `stiff` | mains diode bridges with 1 mΩ and 1 µΩ diode Rs, BJT Schmitt trigger, relaxation oscillator with a gain-1e6 comparator, inductive kick (clamped and snubbed), 1 ps + 1 s time constants (exact), RC meshes 32×32 / 71×71 / 100×100 (1k–10k nodes), RC lines (1000 and 5000 sections), 2000-period sine run, PNPN latch, bistable and ring-feedback `.op`, B-source exponential, hysteretic switch, `.step` (50 runs with exact answers, 500 runs), Monte Carlo (400-run divider and 100-run RC against the analytic distribution) |
-| `acnoise` | BJT and MOS LNAs (noise and AC), differential pair noise, JFET noise, twin-T notch, gyrator, lossy LC filter, CMOS opamp noise |
+| `power` | buck (ideal switch, CCM/DCM, 2000 periods, synchronous, level-1 NMOS/PMOS, VDMOS, ideal diode, saturating `Flux=` inductor, closed loop with an A-device OTA error amp and SCHMITT PWM comparator), boost (ideal switch, VDMOS), inverting buck-boost, Cuk, flyback with coupled inductors, LDO load steps, bridge rectifiers (diode; ideal diode into an LC filter), voltage doubler, Dickson pump, PFC-like rectified-sine boost, IGBT chopper and resistive switch, hysteretic (Chan) core inrush |
+| `digital` | CMOS inverter chains (5/20/100 stages; level 1, level 3, BSIM3, BSIM4), ring oscillators (5–51 stages, and a MESFET ring), inverter and NAND VTCs, SR latch; A-device circuits: inverter ring, 4-bit DFLOP ripple counter with a DAC, COUNTER divider, SCHMITT relaxation oscillators (Td and Trise), XOR phase detector, first-order sigma-delta modulator, gate-level full adder |
+| `stiff` | mains diode bridges with 1 mΩ and 1 µΩ diode Rs, BJT Schmitt trigger, relaxation oscillator with a gain-1e6 comparator, inductive kick (clamped and snubbed), 1 ps + 1 s time constants (exact), RC meshes 32×32 / 71×71 / 100×100 (1k–10k nodes), RC lines (1000 and 5000 sections), 2000-period sine run, PNPN latch, bistable and ring-feedback `.op`, B-source exponential, hysteretic switch, `.step` (50 runs with exact answers, 500 runs), Monte Carlo (400-run divider and 100-run RC against the analytic distribution); LTRA, TXL and URC lines under pulse trains, a Laplace step (exact; LTspice evaluates Laplace sources through an FFT impulse response), an LC tank with a `Q=` nonlinear capacitor, a VBIC saturating inverter |
+| `acnoise` | BJT and MOS LNAs (noise and AC), differential pair noise, JFET noise, twin-T notch, gyrator, lossy LC filter, CMOS opamp noise; gm-C low-pass and biquad from linear A-device OTAs (exact), OTA input noise, VBIC and MESFET (Statz) amplifiers (AC and noise), a Laplace E-source (exact), LTRA and URC lines (AC) |
 
 ### Portable dialect and the adapter
 
@@ -72,9 +124,13 @@ SPICE parameter names). `bench/runner/src/dialect.rs` then applies the per-engin
   its lossy waveform compression, which measures the file format rather than the solver.
 - **Counters.** ngspice gets `.options acct` (iterations, time points, analysis time).
 - **`.save`.** For the large meshes and chains only the needed signals are saved.
-- **Engine-specific features.** `.step` and `mc()` aren't available in ngspice batch syntax.
-  Those cases carry `"engines": ["tspice", "ltspice"]` and are not run (and not counted) on
-  ngspice.
+- **VBIC.** LTspice selects VBIC with `Level=9` on an NPN/PNP card, ngspice with `level=4`; the
+  parameter names are the same, so the adapter only renumbers the level for ngspice.
+- **Engine-specific features.** `.step`, `mc()`, A-devices, the IGBT (`NIGBT`), ideal diodes
+  (`Ron/Roff/Vfwd`), `Flux=` inductors, `Q=` capacitors, Chan cores and Laplace sources aren't
+  available in ngspice (or use another syntax). Those cases carry `"engines": ["tspice",
+  "ltspice"]` and are not run (and not counted) on ngspice. With two engines the leave-one-out
+  reference of each is the other engine's converged run, unless the case has an exact answer.
 
 Everything else is left at each engine's defaults: integration method (LTspice's modified
 trapezoidal, ngspice's trapezoidal, TurboSpice's own), `reltol`, `trtol`, `gmin`, time-step
@@ -111,7 +167,7 @@ run (there is no time discretization; the tolerances only affect the nonlinear D
 
 For each case, in this order of preference:
 
-1. **Analytic truth** (59 cases). Exact solutions are evaluated by the runner at any x:
+1. **Analytic truth** (65 cases). Exact solutions are evaluated by the runner at any x:
    linear circuits driven by piecewise-linear sources are written as
    `y(t) = offset + Σ_j Δslope_j · G(t − t_j)`, where `G = L⁻¹{H(s)/s²}` is expanded into
    poles and residues by the generator (Durand–Kerner with Newton polishing, checked by
@@ -185,14 +241,19 @@ physics residuals uses the same rule as accuracy (factor 2, floor 1e-4).
 
 Each default run is classified as `ok`, `timestep` (time step too small, convergence or
 singular-matrix abort), `fail` (any other error, missing output or signals) or `timeout`.
+LTspice logs "Direct Newton iteration failed" and "Gmin stepping failed" before it falls back to
+source stepping or a pseudo-transient; when the log then says the operating point was found, the
+run is not a failure. (The previous report counted two such LDO runs as LTspice failures.)
 A run that reports success but is more than 10x tolerance from the reference is graded
 **wrong** ("silently wrong"), which is worse than failing loudly.
 
 ### Speed
 
-Per case, `t_TurboSpice / t_other` on cases where both succeeded; summarized as a geometric
-mean per category and overall, plus the share of cases where TurboSpice was faster.
-Time points and Newton iterations are reported where the engine prints them.
+Per case, `t_TurboSpice / t_other` on cases where both succeeded (times as defined in
+"Timing" above); summarized as a geometric mean per category and overall, plus the share of
+cases where TurboSpice was faster. Against LTspice the ratio is given as a bracket: as run on
+this Mac, and the native-x86 estimate (as-run ratio times the emulation factor). Time points and
+Newton iterations are reported where the engine prints them.
 
 ## 6. Verdict criteria
 
@@ -213,7 +274,8 @@ Fixed in advance (constants in `bench/runner/src/report.rs`):
   on the cases both support.
 - **Good enough (absolute)**: ≥ 80 % of scored cases within tol, ≥ 95 % within 10·tol, and
   no *wrong* result on an analytic case.
-- **Speed**: geometric-mean time ratio < 1 means TurboSpice is faster.
+- **Speed**: geometric-mean time ratio < 1 means TurboSpice is faster. Against LTspice the claim
+  is made only if both ends of the bracket (as run and native-x86 estimate) are below 1.
 - The same tables are produced **per category** (scorecards), so a strong category can't hide a
   weak one.
 
@@ -234,6 +296,10 @@ recomputed from the cache on every invocation.
 - Default-run accuracy partly reflects defaults (e.g. ngspice limits the step to the `.tran`
   print step, LTspice and TurboSpice don't), not just algorithm quality. That is intended:
   defaults are what users get. The reference runs remove that difference.
-- LTspice timing includes Wine overhead estimation error (± ~0.1 s), so LTspice speed ratios
-  for sub-second cases are noisy; the engine-reported time ratio is the fairer number there.
+- LTspice runs emulated. Its elapsed time removes the Wine start-up, but the native-x86 figure is
+  an *estimate* from TurboSpice's own Rosetta slow-down (see `CALIBRATION.json`); a real x86 PC
+  would also have a different clock and memory system. The bracket is the honest answer; neither
+  end is a measurement of LTspice on native hardware.
+- The machine is shared with other jobs while the suite runs; the load average is recorded and
+  printed. Timing repetitions (fastest of 3) reduce, but don't remove, that noise.
 - Xyce and QSPICE are not included (see Engines).

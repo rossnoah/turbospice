@@ -1,0 +1,33 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "closed-loop buck: A-device OTA error amp + SCHMITT PWM comparator (Vout = 5 V)",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "buck",
+ "features": [
+  {
+   "from": 0.0035,
+   "kind": "avg",
+   "name": "vout_avg",
+   "probe": "v(out)",
+   "to": 0.004
+  },
+  {
+   "from": 0.0,
+   "kind": "max",
+   "name": "vout_max",
+   "probe": "v(out)",
+   "to": 0.002
+  }
+ ],
+ "name": "buck_adev_loop",
+ "probes": [
+  "v(out)"
+ ],
+ "tol": 0.003,
+ "tstop": 0.004
+}

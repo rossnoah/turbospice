@@ -1,0 +1,8 @@
+* urc_pulse: uniform RC line (URC, 8 lumps), pulse train
+V1 in 0 PULSE(0 1 0 1e-9 1e-9 1e-6 2e-6)
+R1 in a 100
+U1 a b 0 URCM L=1e-3 N=8
+R2 b 0 1e6
+.model URCM URC(Rperl=10e6 Cperl=1e-9)
+.tran 1e-9 6e-6
+.end

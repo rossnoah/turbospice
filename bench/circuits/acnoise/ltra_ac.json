@@ -1,0 +1,10 @@
+{
+ "analysis": "ac",
+ "category": "acnoise",
+ "description": "lossy LTRA line, mismatched ends, AC",
+ "family": "ltra",
+ "name": "ltra_ac",
+ "probes": [
+  "v(b)"
+ ]
+}

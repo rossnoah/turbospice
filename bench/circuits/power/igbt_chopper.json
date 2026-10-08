@@ -1,0 +1,41 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "IGBT chopper (NIGBT, Hefner) with inductive load and freewheeling diode, 20 kHz",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "igbt",
+ "features": [
+  {
+   "from": 0.0004,
+   "kind": "avg",
+   "name": "il_avg",
+   "probe": "i(l1)",
+   "to": 0.0005
+  },
+  {
+   "from": 0.0004,
+   "kind": "pp",
+   "name": "il_pp",
+   "probe": "i(l1)",
+   "to": 0.0005
+  },
+  {
+   "from": 0.0004,
+   "kind": "max",
+   "name": "vc_max",
+   "probe": "v(c)",
+   "to": 0.0005
+  }
+ ],
+ "name": "igbt_chopper",
+ "probes": [
+  "v(c)",
+  "i(l1)"
+ ],
+ "tol": 0.005,
+ "tstop": 0.0005
+}

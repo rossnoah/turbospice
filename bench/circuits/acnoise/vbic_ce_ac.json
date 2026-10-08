@@ -1,0 +1,10 @@
+{
+ "analysis": "ac",
+ "category": "acnoise",
+ "description": "VBIC common-emitter amplifier AC",
+ "family": "vbic",
+ "name": "vbic_ce_ac",
+ "probes": [
+  "v(c)"
+ ]
+}

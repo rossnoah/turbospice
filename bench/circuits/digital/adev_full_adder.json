@@ -1,0 +1,45 @@
+{
+ "analysis": "tran",
+ "category": "digital",
+ "compare": "features",
+ "description": "1-bit full adder from A-device XOR/AND/OR gates with delays",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "adev",
+ "features": [
+  {
+   "edge": "either",
+   "kind": "cross",
+   "level": 0.5,
+   "n": 3,
+   "name": "t_s3",
+   "probe": "v(s)",
+   "scale": 1e-09
+  },
+  {
+   "edge": "either",
+   "kind": "cross",
+   "level": 0.5,
+   "n": 2,
+   "name": "t_co2",
+   "probe": "v(co)",
+   "scale": 1e-09
+  },
+  {
+   "from": 1e-08,
+   "kind": "avg",
+   "name": "s_avg",
+   "probe": "v(s)",
+   "to": 8.1e-07
+  }
+ ],
+ "name": "adev_full_adder",
+ "probes": [
+  "v(s)",
+  "v(co)"
+ ],
+ "tol": 0.003,
+ "tstop": 8e-07
+}

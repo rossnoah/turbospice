@@ -1,0 +1,9 @@
+* igbt_resistive: IGBT resistive switching (turn-off current tail)
+Vcc vcc 0 100
+.model MI NIGBT(Tau=2e-6)
+Z1 c g 0 MI
+Rl vcc c 20
+Vg in 0 PULSE(0 15 1e-6 50e-9 50e-9 10e-6 30e-6)
+Rg in g 20
+.tran 1e-8 60e-6
+.end

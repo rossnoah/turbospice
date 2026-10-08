@@ -1,0 +1,8 @@
+* adev_xor_phase: A-device XOR phase detector, RC-averaged (avg = 0.4 V)
+Va a 0 PULSE(0 1 0 2e-9 2e-9 498e-9 1e-6)
+Vb b 0 PULSE(0 1 200e-9 2e-9 2e-9 498e-9 1e-6)
+A1 a b 0 0 0 0 x 0 XOR Trise=5e-9
+R1 x f 10e3
+C1 f 0 1e-9
+.tran 1e-9 100e-6
+.end

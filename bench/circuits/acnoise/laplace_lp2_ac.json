@@ -1,0 +1,29 @@
+{
+ "analysis": "ac",
+ "category": "acnoise",
+ "description": "Laplace E-source, 2nd-order low-pass Q=2 (exact)",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "laplace",
+ "name": "laplace_lp2_ac",
+ "probes": [
+  "v(out)"
+ ],
+ "truth": [
+  {
+   "den": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "kind": "rational",
+   "num": [
+    1.0
+   ],
+   "signal": "v(out)",
+   "w0": 628318.5307179586
+  }
+ ]
+}

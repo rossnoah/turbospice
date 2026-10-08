@@ -1,0 +1,32 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "ideal-diode bridge into an LC filter, 50 Hz",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "rectifier",
+ "features": [
+  {
+   "from": 0.1,
+   "kind": "avg",
+   "name": "vavg",
+   "probe": "v(x,n)",
+   "to": 0.2
+  },
+  {
+   "from": 0.1,
+   "kind": "pp",
+   "name": "ripple",
+   "probe": "v(x,n)",
+   "to": 0.2
+  }
+ ],
+ "name": "bridge_ideal_diode_lc",
+ "probes": [
+  "v(x,n)"
+ ],
+ "tstop": 0.2
+}

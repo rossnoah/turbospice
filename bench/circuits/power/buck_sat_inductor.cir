@@ -1,0 +1,14 @@
+* buck_sat_inductor: buck with a saturating inductor (Flux = L0*Isat*tanh(I/Isat))
+Vin vin 0 12
+.model SWM SW(Ron=0.02 Roff=1e7 Vt=2.5 Vh=0)
+.model DFAST D(Is=1e-12 N=1.0 Rs=0.01 Cjo=50e-12 Vj=0.6 M=0.5 Tt=1e-9)
+Vg g 0 PULSE(0 5 0 1e-8 1e-8 5e-06 1e-05)
+S1 vin sw g 0 SWM
+Vd 0 dk 0
+D1 dk sw DFAST
+L1 sw lo Flux=30e-6*4*tanh(x/4) Rser=0
+Vl lo out 0
+C1 out 0 47e-6
+RL out 0 3
+.tran 2e-7 3e-3
+.end

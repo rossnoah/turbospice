@@ -841,6 +841,222 @@ def acnoise():
     case("cmos_opamp_noise", cat, "noise", "two-stage CMOS opamp, G=10, output noise", lines, "noise", probes=["onoise"])
 
 
+# ================================================================= NEWER MODELS AND A-DEVICES
+# A-devices (LTspice special functions), the IGBT, ideal diodes, Flux=/Q= elements, the Chan
+# core and Laplace sources are LTspice-only syntax, so those cases run on TurboSpice and
+# LTspice. VBIC, MESFET, LTRA, TXL and URC exist in ngspice too (VBIC is level=9 in LTspice
+# and level=4 in ngspice; the dialect adapter renames it).
+QV = ".model QV NPN(Level=9 Is=2e-16 Ibei=1e-18 Nei=1 Cje=0.4e-12 Cjc=0.2e-12 Cjcp=0.1e-12 Tf=40e-12 Tr=4e-9 Rci=40 Vo=2 Gamm=1e-11 Rbi=60 Rbx=10 Re=1.5 Rcx=8 Vef=50 Ver=4 Ikf=30e-3 Bfn=1)"
+MF = ".model MF NMF(Vto=-1.2 Beta=8e-3 B=0.3 Alpha=2.5 Lambda=0.06 Rd=4 Rs=3 Cgs=0.6e-12 Cgd=0.15e-12 Pb=0.8 Is=1e-14 Kf=1e-16 Af=1)"
+MFE = ".model MFE NMF(Vto=0.15 Beta=4e-3 B=0.5 Alpha=3 Lambda=0.05 Rd=2 Rs=2 Cgs=40e-15 Cgd=10e-15 Pb=0.7 Is=1e-15)"
+AGATE = "Vhigh=1 Vlow=0"
+
+
+def newmodels():
+    # ---------------------------------------------------------------- digital: A-devices
+    cat = "digital"
+    # Ring of five inverting A-device buffers (pin 6 = complement) with RC between stages.
+    lines = []
+    for k in range(5):
+        lines += ["A%d n%d 0 0 0 0 o%d 0 0 BUF Td=5e-9" % (k, k, k), "R%d o%d n%d 1e3" % (k, k, (k + 1) % 5), "C%d n%d 0 10e-12" % (k, (k + 1) % 5)]
+    lines += [".ic V(n0)=0 V(n1)=1 V(n2)=0 V(n3)=1 V(n4)=0", ".tran 1e-9 2e-6"]
+    case("adev_ring5", cat, "adev", "ring of 5 inverting A-device buffers, Td=5n, RC between stages", lines, "tran", tstop=2e-6,
+         probes=["v(n0)"], compare="features", engines=LT_ONLY,
+         features=[{"name": "period", "kind": "period", "probe": "v(n0)", "level": 0.5, "edge": "rise", "from": 0.5e-6, "to": 2e-6},
+                   {"name": "swing", "kind": "pp", "probe": "v(n0)", "from": 1e-6, "to": 2e-6}],
+         physics=[{"kind": "periodicity", "probe": "v(n0)", "feature": "period"}])
+    # 4-bit ripple counter: DFLOPs toggled through /Q -> D, each clocked by the previous Q; a
+    # binary-weighted resistor DAC sums the outputs into a staircase.
+    lines = ["Vclk clk 0 PULSE(0 1 50e-9 2e-9 2e-9 48e-9 100e-9)"]
+    prev = "clk"
+    for k in range(4):
+        lines += ["A%d qb%d 0 %s 0 0 qb%d q%d 0 DFLOP Trise=2e-9" % (k, k, prev, k, k), "Rq%d q%d 0 100e3" % (k, k), "Rqb%d qb%d 0 100e3" % (k, k)]
+        prev = "qb%d" % k
+    lines += ["Rd0 q0 dac 80e3", "Rd1 q1 dac 40e3", "Rd2 q2 dac 20e3", "Rd3 q3 dac 10e3", "Rdac dac 0 10e3", ".tran 1e-9 3.4e-6"]
+    case("adev_ripple_counter4", cat, "adev", "4-bit ripple counter of A-device DFLOPs with a resistor DAC", lines, "tran", tstop=3.4e-6,
+         probes=["v(dac)"], compare="features", engines=LT_ONLY, tol=3e-3,
+         features=[{"name": "t_q3", "kind": "cross", "probe": "v(q3)", "level": 0.5, "edge": "rise", "n": 1, "scale": 1e-9},
+                   {"name": "t_q3_fall", "kind": "cross", "probe": "v(q3)", "level": 0.5, "edge": "fall", "n": 1, "scale": 1e-9},
+                   {"name": "dac_avg", "kind": "avg", "probe": "v(dac)", "from": 0.05e-6, "to": 3.25e-6}])
+    # COUNTER as a divide-by-6 prescaler
+    lines = ["Vclk clk 0 PULSE(0 1 0 5e-9 5e-9 45e-9 100e-9)", "A1 clk 0 0 0 0 p2 p1 0 COUNTER cycles=6 Trise=5e-9", "R1 p1 0 10e3", "R2 p2 0 10e3",
+             "Rf p1 f 10e3", "Cf f 0 50e-12", ".tran 1e-9 6e-6"]
+    case("adev_counter_div6", cat, "adev", "A-device COUNTER cycles=6 as a clock divider, RC-filtered output", lines, "tran", tstop=6e-6,
+         probes=["v(f)"], compare="features", engines=LT_ONLY,
+         features=[{"name": "period", "kind": "period", "probe": "v(p1)", "level": 0.5, "edge": "rise", "from": 1e-6, "to": 6e-6},
+                   {"name": "f_avg", "kind": "avg", "probe": "v(f)", "from": 3e-6, "to": 6e-6}])
+    # Schmitt-trigger RC relaxation oscillators: output delayed (Td) or slewed (Trise). (With
+    # neither, both LTspice and TurboSpice stop with "time step too small" at the first trip.)
+    for name, extra, desc in [("adev_schmitt_relax", " Td=100e-9", "Td=100n"), ("adev_schmitt_relax_trise", " Trise=200e-9", "Trise=200n")]:
+        lines = ["A1 c 0 0 0 0 o x 0 SCHMITT Vt=0.5 Vh=0.2" + extra, "Rx x 0 1e6", "R1 o c 10e3", "C1 c 0 1e-9", ".ic V(c)=0", ".tran 1e-8 200e-6"]
+        case(name, cat, "adev", "A-device SCHMITT RC relaxation oscillator (%s), T ~ 2RC ln(7/3) + delays" % desc, lines, "tran", tstop=200e-6,
+             probes=["v(c)"], compare="features", engines=LT_ONLY,
+             features=[{"name": "period", "kind": "period", "probe": "v(c)", "level": 0.5, "edge": "rise", "from": 40e-6, "to": 200e-6},
+                       {"name": "c_max", "kind": "max", "probe": "v(c)", "from": 40e-6, "to": 200e-6}],
+             physics=[{"kind": "periodicity", "probe": "v(c)", "feature": "period"}])
+    # XOR phase detector of two 1 MHz clocks, RC-averaged: avg = 2 * delay / period
+    lines = ["Va a 0 PULSE(0 1 0 2e-9 2e-9 498e-9 1e-6)", "Vb b 0 PULSE(0 1 200e-9 2e-9 2e-9 498e-9 1e-6)", "A1 a b 0 0 0 0 x 0 XOR Trise=5e-9",
+             "R1 x f 10e3", "C1 f 0 1e-9", ".tran 1e-9 100e-6"]
+    case("adev_xor_phase", cat, "adev", "A-device XOR phase detector, RC-averaged (avg = 0.4 V)", lines, "tran", tstop=100e-6,
+         probes=["v(f)"], compare="features", engines=LT_ONLY,
+         features=[{"name": "f_avg", "kind": "avg", "probe": "v(f)", "from": 80e-6, "to": 100e-6},
+                   {"name": "f_ripple", "kind": "pp", "probe": "v(f)", "from": 90e-6, "to": 100e-6, "scale": 1e-2}])
+    # First-order sigma-delta modulator: G-C integrator, DFLOP quantizer clocked at 1 MHz.
+    lines = ["Vin in 0 PULSE(0 0.3 1e-6 1e-7 1e-7 1 2)", "Vclk clk 0 PULSE(0 1 0.5e-6 5e-9 5e-9 0.5e-6 1e-6)", "G1 0 int in 0 1e-4", "G2 int 0 q 0 1e-4",
+             "Cint int 0 100e-12", "Rleak int 0 1e9", "A1 int 0 clk 0 0 qb q 0 DFLOP", "Rq q 0 100e3", "Rqb qb 0 100e3", "Rf q f 20e3", "Cf f 0 1e-9", ".tran 1e-8 300e-6"]
+    case("adev_sigma_delta", cat, "adev", "first-order sigma-delta modulator (G-C integrator, DFLOP quantizer), bit density 0.3", lines, "tran", tstop=300e-6,
+         probes=["v(f)"], compare="features", engines=LT_ONLY,
+         features=[{"name": "q_avg", "kind": "avg", "probe": "v(q)", "from": 100e-6, "to": 300e-6},
+                   {"name": "f_avg", "kind": "avg", "probe": "v(f)", "from": 200e-6, "to": 300e-6}])
+    # One-bit full adder from A-device gates (XOR/AND/OR with delays)
+    lines = ["Va a 0 PULSE(0 1 10e-9 1e-9 1e-9 99e-9 200e-9)", "Vb b 0 PULSE(0 1 10e-9 1e-9 1e-9 199e-9 400e-9)", "Vc ci 0 PULSE(0 1 10e-9 1e-9 1e-9 399e-9 800e-9)",
+             "A1 a b 0 0 0 0 p 0 XOR Td=2e-9 Trise=1e-9", "A2 p ci 0 0 0 0 s 0 XOR Td=2e-9 Trise=1e-9",
+             "A3 a b 0 0 0 0 g 0 AND Td=1.5e-9 Trise=1e-9", "A4 p ci 0 0 0 0 t 0 AND Td=1.5e-9 Trise=1e-9", "A5 g t 0 0 0 0 co 0 OR Td=1e-9 Trise=1e-9",
+             "Rs s 0 10e3", "Rco co 0 10e3", "Cs s 0 0.1e-12", "Cco co 0 0.1e-12", ".tran 0.1e-9 800e-9"]
+    case("adev_full_adder", cat, "adev", "1-bit full adder from A-device XOR/AND/OR gates with delays", lines, "tran", tstop=800e-9,
+         probes=["v(s)", "v(co)"], compare="features", engines=LT_ONLY, tol=3e-3,
+         features=[{"name": "t_s3", "kind": "cross", "probe": "v(s)", "level": 0.5, "edge": "either", "n": 3, "scale": 1e-9},
+                   {"name": "t_co2", "kind": "cross", "probe": "v(co)", "level": 0.5, "edge": "either", "n": 2, "scale": 1e-9},
+                   {"name": "s_avg", "kind": "avg", "probe": "v(s)", "from": 10e-9, "to": 810e-9}])
+    # 5-stage ring of enhancement MESFET (Statz) inverters with resistor loads (all engines)
+    lines = ["Vdd vdd 0 1.5", MFE]
+    for k in range(5):
+        lines += ["Z%d n%d n%d 0 MFE" % (k, (k + 1) % 5, k), "Rl%d vdd n%d 3e3" % (k, (k + 1) % 5), "Cl%d n%d 0 20e-15" % (k, (k + 1) % 5)]
+    lines += [".ic V(n0)=0", ".tran 2e-12 4e-9"]
+    case("ring_mesfet_5", cat, "ring", "5-stage MESFET (Statz) resistor-load ring oscillator", lines, "tran", tstop=4e-9, probes=["v(n0)"],
+         compare="features",
+         features=[{"name": "period", "kind": "period", "probe": "v(n0)", "level": 0.75, "edge": "rise", "from": 1.5e-9, "to": 4e-9},
+                   {"name": "swing", "kind": "pp", "probe": "v(n0)", "from": 2e-9, "to": 4e-9}],
+         physics=[{"kind": "periodicity", "probe": "v(n0)", "feature": "period"}])
+
+    # ---------------------------------------------------------------- acnoise: OTA, VBIC, MESFET, Laplace, LTRA, URC
+    cat = "acnoise"
+    # gm-C low-pass with a linear OTA: H = 1/(1 + s C/g). OTA output current = G*V(2,1).
+    g, c = 1e-3, 1e-9
+    lines = ["V1 in 0 DC 0 AC 1", "A1 out in 0 0 0 0 out 0 OTA G=%s linear Vhigh=100 Vlow=-100" % f(g), "C1 out 0 %s" % f(c), ".ac dec 20 1e3 1e9"]
+    case("ota_gmc_lowpass_ac", cat, "ota", "gm-C low-pass with a linear A-device OTA (exact)", lines, "ac", probes=["v(out)"], engines=LT_ONLY,
+         truth=[T.ac_truth([1.0], [1.0, c / g], "v(out)")])
+    # gm-C biquad (two-integrator loop): H = 1/(1 + s C1/g1 + s^2 C1 C2/(g1 g2))
+    g1, g2, c1, c2 = 1e-3, 2e-3, 2e-9, 0.5e-9
+    lines = ["V1 in 0 DC 0 AC 1", "A1 out in 0 0 0 0 n1 0 OTA G=%s linear Vhigh=100 Vlow=-100" % f(g1), "C1 n1 0 %s" % f(c1),
+             "A2 out n1 0 0 0 0 out 0 OTA G=%s linear Vhigh=100 Vlow=-100" % f(g2), "C2 out 0 %s" % f(c2), ".ac dec 40 1e3 1e9"]
+    case("ota_gmc_biquad_ac", cat, "ota", "gm-C two-integrator biquad with linear A-device OTAs (exact)", lines, "ac", probes=["v(out)", "v(n1)"],
+         engines=LT_ONLY, truth=[T.ac_truth([1.0], [1.0, c1 / g1, c1 * c2 / (g1 * g2)], "v(out)")])
+    # OTA input noise (en with a 1/f corner, in) through the gm-C low-pass
+    lines = ["V1 in 0 DC 0 AC 1", "Rs in a 10e3", "A1 out a 0 0 0 0 out 0 OTA G=1e-3 linear Vhigh=100 Vlow=-100 en=20e-9 enk=1e3 in=1e-12",
+             "C1 out 0 1e-9", ".noise V(out) V1 dec 10 10 1e8"]
+    case("ota_noise", cat, "ota", "A-device OTA voltage and current noise (1/f corner) through a gm-C low-pass", lines, "noise", probes=["onoise"],
+         engines=LT_ONLY)
+    # VBIC common-emitter amplifier, AC and noise
+    vb = ["Vcc vcc 0 5", QV, "Rb1 vcc b 47e3", "Rb2 b 0 10e3", "Rc vcc c 2e3", "Re e 0 200", "Ce e 0 10e-9", "Cin in b 1e-9", "Rs src in 50", "Q1 c b e QV"]
+    case("vbic_ce_ac", cat, "vbic", "VBIC common-emitter amplifier AC", ["V1 src 0 DC 0 AC 1"] + vb + [".ac dec 20 1e3 1e10"], "ac", probes=["v(c)"])
+    case("vbic_ce_noise", cat, "vbic", "VBIC common-emitter amplifier output noise", ["V1 src 0 DC 0 AC 1"] + vb + [".noise V(c) V1 dec 10 1e3 1e10"], "noise",
+         probes=["onoise"])
+    # MESFET common-source amplifier, AC and noise
+    mf = ["Vdd vdd 0 5", MF, "Vg gb 0 -0.4", "Rg gb g 1e6", "Cin in g 10e-12", "Rs src in 50", "Z1 d g 0 MF", "Rd vdd d 500", "Cl d 0 0.2e-12"]
+    case("mesfet_cs_ac", cat, "mesfet", "MESFET (Statz) common-source amplifier AC", ["V1 src 0 DC 0 AC 1"] + mf + [".ac dec 20 1e5 1e11"], "ac", probes=["v(d)"])
+    case("mesfet_cs_noise", cat, "mesfet", "MESFET (Statz) common-source amplifier noise (thermal and 1/f)", ["V1 src 0 DC 0 AC 1"] + mf + [".noise V(d) V1 dec 10 1e3 1e10"],
+         "noise", probes=["onoise"])
+    # Laplace source: second-order low-pass, exact AC
+    w0, q = 2 * math.pi * 1e5, 2.0
+    a1, a2 = 1 / (w0 * q), 1 / (w0 * w0)
+    lines = ["V1 in 0 DC 0 AC 1", "E1 out 0 in 0 Laplace=1/(1+%s*s+%s*s*s)" % (f(a1), f(a2)), "R1 out 0 1e3", ".ac dec 40 1e3 1e7"]
+    case("laplace_lp2_ac", cat, "laplace", "Laplace E-source, 2nd-order low-pass Q=2 (exact)", lines, "ac", probes=["v(out)"], engines=LT_ONLY,
+         truth=[T.ac_truth([1.0], [1.0, a1, a2], "v(out)")])
+    # LTRA lossy line AC with mismatched terminations
+    lines = ["V1 src 0 DC 0 AC 1", "Rs src a 25", "O1 a 0 b 0 LOSSY", "RL b 0 200", ".model LOSSY LTRA(R=2 L=250e-9 C=100e-12 Len=2)", ".ac dec 100 1e5 1e9"]
+    case("ltra_ac", cat, "ltra", "lossy LTRA line, mismatched ends, AC", lines, "ac", probes=["v(b)"])
+    # URC distributed RC line AC
+    lines = ["V1 in 0 DC 0 AC 1", "R1 in a 100", "U1 a b 0 URCM L=1e-3 N=8", "R2 b 0 1e6", ".model URCM URC(Rperl=10e6 Cperl=1e-9)", ".ac dec 20 1e2 1e9"]
+    case("urc_ac", cat, "urc", "uniform RC line (URC, 8 lumps) AC", lines, "ac", probes=["v(b)"])
+
+    # ---------------------------------------------------------------- power: IGBT, ideal diodes, nonlinear L, Chan core, closed loop
+    cat = "power"
+    lines = ["Vcc vcc 0 300", ".model MI NIGBT(Tau=1e-6)", ".model DF D(Is=1e-12 Rs=5e-3 Cjo=200e-12 Tt=50e-9)", "Z1 c g 0 MI", "L1 vcc x 500e-6", "Rl x c 2",
+             "D1 c vcc DF", "Vg in 0 PULSE(0 15 2e-6 100e-9 100e-9 20e-6 50e-6)", "Rg in g 10", ".tran 1e-8 500e-6"]
+    case("igbt_chopper", cat, "igbt", "IGBT chopper (NIGBT, Hefner) with inductive load and freewheeling diode, 20 kHz", lines, "tran", tstop=500e-6,
+         probes=["v(c)", "i(l1)"], compare="features", engines=LT_ONLY, tol=5e-3,
+         features=[{"name": "il_avg", "kind": "avg", "probe": "i(l1)", "from": 400e-6, "to": 500e-6},
+                   {"name": "il_pp", "kind": "pp", "probe": "i(l1)", "from": 400e-6, "to": 500e-6},
+                   {"name": "vc_max", "kind": "max", "probe": "v(c)", "from": 400e-6, "to": 500e-6}])
+    lines = ["Vcc vcc 0 100", ".model MI NIGBT(Tau=2e-6)", "Z1 c g 0 MI", "Rl vcc c 20", "Vg in 0 PULSE(0 15 1e-6 50e-9 50e-9 10e-6 30e-6)", "Rg in g 20", ".tran 1e-8 60e-6"]
+    case("igbt_resistive", cat, "igbt", "IGBT resistive switching (turn-off current tail)", lines, "tran", tstop=60e-6, probes=["v(c)"], compare="features", engines=LT_ONLY,
+         features=[{"name": "t_off", "kind": "cross", "probe": "v(c)", "level": 50.0, "edge": "rise", "n": 1, "scale": 1e-7},
+                   {"name": "t_on2", "kind": "cross", "probe": "v(c)", "level": 50.0, "edge": "fall", "n": 2, "scale": 1e-7},
+                   {"name": "vc_on", "kind": "avg", "probe": "v(c)", "from": 35e-6, "to": 40e-6, "scale": 1.0}])
+    # buck with an ideal (piecewise-linear) diode
+    per = 5e-6
+    lines = ["Vin vin 0 12", SWM, ".model DI D(Ron=5e-3 Roff=1e6 Vfwd=0.4)", "Vg g 0 PULSE(0 5 0 5e-9 5e-9 %s %s)" % (f(0.4 * per), f(per)), "S1 vin sw g 0 SWM",
+             "D1 0 sw DI", "L1 sw lo 22e-6", "Vl lo out 0", "C1 out 0 47e-6", "RL out 0 2", ".tran %s %s" % (f(per / 50), f(400 * per))]
+    case("buck_ideal_diode", cat, "buck", "ideal-switch buck with an ideal (Ron/Roff/Vfwd) diode", lines, "tran", tstop=400 * per, probes=["v(out)", "i(vl)"],
+         compare="features", engines=LT_ONLY, tol=3e-3,
+         features=[{"name": "vout_avg", "kind": "avg", "probe": "v(out)", "from": 380 * per, "to": 400 * per},
+                   {"name": "il_avg", "kind": "avg", "probe": "i(vl)", "from": 380 * per, "to": 400 * per},
+                   {"name": "vout_ripple", "kind": "pp", "probe": "v(out)", "from": 395 * per, "to": 400 * per, "scale": 1e-3}])
+    # ideal-diode bridge into an LC filter (DCM: the bridge catches and releases the node)
+    lines = ["V1 a b SIN(0 20 50)", "Rg b 0 1e6", ".model DI D(Ron=10e-3 Roff=1e7 Vfwd=0.7)", "D1 a p DI", "D2 b p DI", "D3 n a DI", "D4 n b DI", "Rn n 0 1e-3",
+             "L1 p x 10e-3", "C1 x n 470e-6", "RL x n 50", tran(0.2)]
+    case("bridge_ideal_diode_lc", cat, "rectifier", "ideal-diode bridge into an LC filter, 50 Hz", lines, "tran", tstop=0.2, probes=["v(x,n)"], compare="features",
+         engines=LT_ONLY,
+         features=[{"name": "vavg", "kind": "avg", "probe": "v(x,n)", "from": 0.1, "to": 0.2}, {"name": "ripple", "kind": "pp", "probe": "v(x,n)", "from": 0.1, "to": 0.2}])
+    # buck with a saturating (Flux=) inductor
+    lines = ["Vin vin 0 12", SWM, DFAST, "Vg g 0 PULSE(0 5 0 1e-8 1e-8 %s %s)" % (f(0.5 * 1e-5), f(1e-5)), "S1 vin sw g 0 SWM", "Vd 0 dk 0", "D1 dk sw DFAST",
+             "L1 sw lo Flux=30e-6*4*tanh(x/4) Rser=0", "Vl lo out 0", "C1 out 0 47e-6", "RL out 0 3", ".tran 2e-7 3e-3"]
+    case("buck_sat_inductor", cat, "buck", "buck with a saturating inductor (Flux = L0*Isat*tanh(I/Isat))", lines, "tran", tstop=3e-3, probes=["v(out)", "i(vl)"],
+         compare="features", engines=LT_ONLY, tol=3e-3,
+         features=[{"name": "vout_avg", "kind": "avg", "probe": "v(out)", "from": 2.8e-3, "to": 3e-3},
+                   {"name": "il_max", "kind": "max", "probe": "i(vl)", "from": 2.8e-3, "to": 3e-3}])
+    # transformer inrush with a hysteretic (Chan) core
+    lines = ["V1 a 0 SIN(0 50 50 2e-3)", "Rs a b 0.5", "L1 b 0 Hc=40 Bs=1.5 Br=1.0 A=4e-4 Lm=0.15 Lg=0 N=300", "Rp b 0 5e3", ".tran 1e-5 0.1"]
+    case("chan_core_inrush", cat, "magnetics", "magnetizing inrush of a hysteretic (Chan) core inductor", lines, "tran", tstop=0.1, probes=["i(l1)"], compare="features",
+         engines=LT_ONLY, tol=5e-3,
+         features=[{"name": "i_peak", "kind": "max", "probe": "i(l1)", "from": 0.0, "to": 0.04},
+                   {"name": "i_rms", "kind": "rms", "probe": "i(l1)", "from": 0.06, "to": 0.1},
+                   {"name": "i_avg", "kind": "avg", "probe": "i(l1)", "from": 0.06, "to": 0.1}])
+    # VDMOS boost (all engines)
+    lines = ["Vin vin 0 5", DFAST, ".model VDN VDMOS(Rg=1 Rd=5e-3 Rs=3e-3 Vto=2 Kp=30 Cgdmax=0.5e-9 Cgdmin=20e-12 Cgs=0.6e-9 Cjo=0.3e-9 Is=1e-12 Rb=5e-3)",
+             "Vg g 0 PULSE(0 10 0 2e-8 2e-8 5e-6 1e-5)", "L1 vin sw 47e-6", "M1 sw g 0 VDN", "D1 sw out DFAST", "C1 out 0 100e-6", "RL out 0 20", ".tran 2e-7 4e-3"]
+    case("boost_vdmos", cat, "boost", "boost with a VDMOS low side", lines, "tran", tstop=4e-3, probes=["v(out)"], compare="features", tol=5e-3,
+         features=[{"name": "vout_avg", "kind": "avg", "probe": "v(out)", "from": 3.8e-3, "to": 4e-3}])
+    # closed-loop buck: OTA error amplifier, SCHMITT PWM comparator against a ramp, ideal switch
+    per = 1e-5
+    lines = ["Vin vin 0 12", SWM, DFAST, "Vref ref 0 1.25", "Vramp ramp 0 PULSE(0 1 0 %s 1e-8 0 %s)" % (f(per - 1e-8), f(per)),
+             "A1 fb ref 0 0 0 0 comp 0 OTA G=1e-4 Iout=100e-6 Vhigh=1.2 Vlow=-0.2", "Rc comp cz 50e3", "Cc cz 0 2e-9", "Cp comp 0 20e-12",
+             "A2 comp ramp 0 0 0 0 pwm 0 SCHMITT Vt=0 Vh=1e-3 Vhigh=5 Vlow=0", "S1 vin sw pwm 0 SWM", "D1 0 sw DFAST", "L1 sw lo 33e-6", "Vl lo out 0",
+             "C1 out 0 100e-6", "RL out 0 2", "R1 out fb 3e3", "R2 fb 0 1e3", ".tran %s %s" % (f(per / 50), f(400 * per))]
+    case("buck_adev_loop", cat, "buck", "closed-loop buck: A-device OTA error amp + SCHMITT PWM comparator (Vout = 5 V)", lines, "tran", tstop=400 * per,
+         probes=["v(out)"], compare="features", engines=LT_ONLY, tol=3e-3,
+         features=[{"name": "vout_avg", "kind": "avg", "probe": "v(out)", "from": 350 * per, "to": 400 * per},
+                   {"name": "vout_max", "kind": "max", "probe": "v(out)", "from": 0.0, "to": 200 * per}])
+
+    # ---------------------------------------------------------------- stiff: lines, Laplace transient, Q= capacitor, VBIC switching
+    cat = "stiff"
+    lines = ["V1 in 0 PULSE(0 1 2e-9 0.5e-9 0.5e-9 30e-9 100e-9)", "R1 in a 20", "O1 a 0 b 0 LOSSY", "R2 b 0 500", "C2 b 0 5e-12",
+             ".model LOSSY LTRA(R=20 L=300e-9 C=120e-12 Len=2)", ".tran 1e-10 400e-9"]
+    case("ltra_pulse", cat, "ltra", "lossy LTRA line, mismatched ends, pulse train", lines, "tran", tstop=400e-9, probes=["v(b)"], tol=3e-3)
+    lines = ["V1 in 0 PULSE(0 1 1e-9 1e-9 1e-9 20e-9 60e-9)", "R1 in a 50", "Y1 a 0 b 0 ymod", "R2 b 0 50",
+             ".model ymod txl R=10 L=9e-9 G=0 C=0.5e-12 length=12", ".tran 1e-10 120e-9"]
+    case("txl_pulse", cat, "txl", "TXL lossy line (Y element), pulse train", lines, "tran", tstop=120e-9, probes=["v(b)"], tol=3e-3)
+    lines = ["V1 in 0 PULSE(0 1 0 1e-9 1e-9 1e-6 2e-6)", "R1 in a 100", "U1 a b 0 URCM L=1e-3 N=8", "R2 b 0 1e6", ".model URCM URC(Rperl=10e6 Cperl=1e-9)", ".tran 1e-9 6e-6"]
+    case("urc_pulse", cat, "urc", "uniform RC line (URC, 8 lumps), pulse train", lines, "tran", tstop=6e-6, probes=["v(b)"])
+    # Laplace step: exact answer; LTspice evaluates Laplace sources by FFT impulse response
+    pts = step_points(1.0, 2e-6, 0.1e-6)
+    lines = ["V1 in 0 " + pwl(pts), "E1 out 0 in 0 Laplace=1/(1+%s*s+%s*s*s)" % (f(a1), f(a2)), "R1 out 0 1e3", tran(60e-6)]
+    case("laplace_lp2_step", cat, "laplace", "Laplace E-source, 2nd-order low-pass Q=2, step (exact)", lines, "tran", tstop=60e-6, probes=["v(out)"], engines=LT_ONLY,
+         truth=[T.lti_pwl_truth([1.0], [1.0, a1, a2], pts, "v(out)")])
+    # charge-defined (Q=) varactor in a driven LC tank
+    lines = ["V1 a 0 SIN(0 2 1.2e6)", "R1 a b 50", "L1 b c 10e-6", "C1 c 0 Q=1e-9*(x+0.1*x*x*x/3)", "Rp c 0 10e3", ".tran 1e-9 20e-6"]
+    case("qcap_tank", cat, "nonlinear", "LC tank with a charge-defined (Q=) nonlinear capacitor C(v) = 1n (1 + 0.1 v^2), sine drive", lines, "tran", tstop=20e-6, probes=["v(c)"],
+         window=[10e-6, 20e-6], engines=LT_ONLY, compare="both",
+         features=[{"name": "vc_pp", "kind": "pp", "probe": "v(c)", "from": 15e-6, "to": 20e-6}])
+    # VBIC saturating inverter (storage time)
+    lines = ["Vcc vcc 0 5", QV, "Vin in 0 PULSE(0 2 10e-9 1e-9 1e-9 40e-9 100e-9)", "Rb in b 2e3", "Rc vcc c 1e3", "Q1 c b 0 QV", "CL c 0 1e-12", ".tran 1e-10 300e-9"]
+    case("vbic_switch", cat, "vbic", "VBIC saturating inverter, pulse train (storage time)", lines, "tran", tstop=300e-9, probes=["v(c)"], compare="features",
+         features=[{"name": "t_fall2", "kind": "cross", "probe": "v(c)", "level": 2.5, "edge": "fall", "n": 2, "scale": 1e-9},
+                   {"name": "t_rise2", "kind": "cross", "probe": "v(c)", "level": 2.5, "edge": "rise", "n": 2, "scale": 1e-9},
+                   {"name": "vc_low", "kind": "min", "probe": "v(c)", "from": 120e-9, "to": 150e-9, "scale": 0.1}])
+
+
 def main():
     analytic()
     analog()
@@ -848,6 +1064,7 @@ def main():
     digital()
     stiff()
     acnoise()
+    newmodels()
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     names = set()

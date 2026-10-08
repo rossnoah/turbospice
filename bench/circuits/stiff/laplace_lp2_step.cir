@@ -1,0 +1,6 @@
+* laplace_lp2_step: Laplace E-source, 2nd-order low-pass Q=2, step (exact)
+V1 in 0 PWL(0 0 2e-06 0 2.1e-06 1)
+E1 out 0 in 0 Laplace=1/(1+7.95774715459e-07*s+2.53302959106e-12*s*s)
+R1 out 0 1e3
+.tran 3e-07 6e-05
+.end

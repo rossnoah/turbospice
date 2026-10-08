@@ -1,0 +1,10 @@
+{
+ "analysis": "noise",
+ "category": "acnoise",
+ "description": "MESFET (Statz) common-source amplifier noise (thermal and 1/f)",
+ "family": "mesfet",
+ "name": "mesfet_cs_noise",
+ "probes": [
+  "onoise"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "description": "TXL lossy line (Y element), pulse train",
+ "family": "txl",
+ "name": "txl_pulse",
+ "probes": [
+  "v(b)"
+ ],
+ "tol": 0.003,
+ "tstop": 1.2e-07
+}

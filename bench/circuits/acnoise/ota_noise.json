@@ -1,0 +1,14 @@
+{
+ "analysis": "noise",
+ "category": "acnoise",
+ "description": "A-device OTA voltage and current noise (1/f corner) through a gm-C low-pass",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "ota",
+ "name": "ota_noise",
+ "probes": [
+  "onoise"
+ ]
+}

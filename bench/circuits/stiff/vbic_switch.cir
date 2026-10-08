@@ -1,0 +1,10 @@
+* vbic_switch: VBIC saturating inverter, pulse train (storage time)
+Vcc vcc 0 5
+.model QV NPN(Level=9 Is=2e-16 Ibei=1e-18 Nei=1 Cje=0.4e-12 Cjc=0.2e-12 Cjcp=0.1e-12 Tf=40e-12 Tr=4e-9 Rci=40 Vo=2 Gamm=1e-11 Rbi=60 Rbx=10 Re=1.5 Rcx=8 Vef=50 Ver=4 Ikf=30e-3 Bfn=1)
+Vin in 0 PULSE(0 2 10e-9 1e-9 1e-9 40e-9 100e-9)
+Rb in b 2e3
+Rc vcc c 1e3
+Q1 c b 0 QV
+CL c 0 1e-12
+.tran 1e-10 300e-9
+.end

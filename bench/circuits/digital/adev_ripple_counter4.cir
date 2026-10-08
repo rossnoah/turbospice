@@ -1,0 +1,21 @@
+* adev_ripple_counter4: 4-bit ripple counter of A-device DFLOPs with a resistor DAC
+Vclk clk 0 PULSE(0 1 50e-9 2e-9 2e-9 48e-9 100e-9)
+A0 qb0 0 clk 0 0 qb0 q0 0 DFLOP Trise=2e-9
+Rq0 q0 0 100e3
+Rqb0 qb0 0 100e3
+A1 qb1 0 qb0 0 0 qb1 q1 0 DFLOP Trise=2e-9
+Rq1 q1 0 100e3
+Rqb1 qb1 0 100e3
+A2 qb2 0 qb1 0 0 qb2 q2 0 DFLOP Trise=2e-9
+Rq2 q2 0 100e3
+Rqb2 qb2 0 100e3
+A3 qb3 0 qb2 0 0 qb3 q3 0 DFLOP Trise=2e-9
+Rq3 q3 0 100e3
+Rqb3 qb3 0 100e3
+Rd0 q0 dac 80e3
+Rd1 q1 dac 40e3
+Rd2 q2 dac 20e3
+Rd3 q3 dac 10e3
+Rdac dac 0 10e3
+.tran 1e-9 3.4e-6
+.end

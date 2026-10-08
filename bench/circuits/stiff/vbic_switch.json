@@ -1,0 +1,40 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "compare": "features",
+ "description": "VBIC saturating inverter, pulse train (storage time)",
+ "family": "vbic",
+ "features": [
+  {
+   "edge": "fall",
+   "kind": "cross",
+   "level": 2.5,
+   "n": 2,
+   "name": "t_fall2",
+   "probe": "v(c)",
+   "scale": 1e-09
+  },
+  {
+   "edge": "rise",
+   "kind": "cross",
+   "level": 2.5,
+   "n": 2,
+   "name": "t_rise2",
+   "probe": "v(c)",
+   "scale": 1e-09
+  },
+  {
+   "from": 1.2e-07,
+   "kind": "min",
+   "name": "vc_low",
+   "probe": "v(c)",
+   "scale": 0.1,
+   "to": 1.5e-07
+  }
+ ],
+ "name": "vbic_switch",
+ "probes": [
+  "v(c)"
+ ],
+ "tstop": 3e-07
+}

@@ -1,0 +1,30 @@
+{
+ "analysis": "ac",
+ "category": "acnoise",
+ "description": "gm-C two-integrator biquad with linear A-device OTAs (exact)",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "ota",
+ "name": "ota_gmc_biquad_ac",
+ "probes": [
+  "v(out)",
+  "v(n1)"
+ ],
+ "truth": [
+  {
+   "den": [
+    0.3535533905932738,
+    1.0,
+    0.3535533905932738
+   ],
+   "kind": "rational",
+   "num": [
+    0.3535533905932738
+   ],
+   "signal": "v(out)",
+   "w0": 1414213.562373095
+  }
+ ]
+}

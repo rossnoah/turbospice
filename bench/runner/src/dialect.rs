@@ -57,6 +57,10 @@ pub fn translate(engine: &str, mode: Mode, case: &Case) -> String {
             out.push(format!("{t} Rser=0"));
             continue;
         }
+        if i > 0 && engine == "ngspice" && is_vbic_model(t) {
+            out.push(vbic_level_ngspice(t));
+            continue;
+        }
         if i > 0 && mode != Mode::Default && t.to_ascii_lowercase().starts_with(".tran") {
             out.push(tight_tran(t, mode, case));
             continue;
@@ -86,6 +90,28 @@ pub fn translate(engine: &str, mode: Mode, case: &Case) -> String {
     }
     out.push(".end".into());
     out.join("\n") + "\n"
+}
+
+/// A bipolar `.model` card that selects VBIC with LTspice's number (`Level=9`).
+fn is_vbic_model(line: &str) -> bool {
+    let l = line.to_ascii_lowercase().replace(' ', "");
+    l.starts_with(".model") && (l.contains("npn(") || l.contains("pnp(")) && l.contains("level=9")
+}
+
+/// ngspice numbers VBIC `level=4` (LTspice: 9); the parameter names are the same.
+fn vbic_level_ngspice(line: &str) -> String {
+    let lower = line.to_ascii_lowercase();
+    let Some(i) = lower.find("level") else {
+        return line.to_string();
+    };
+    let rest = &lower[i + 5..];
+    let eq = rest.find('=').map_or(0, |e| e + 1);
+    let digits_from = i + 5 + eq + (rest[eq..].len() - rest[eq..].trim_start().len());
+    let digits_to = digits_from
+        + lower[digits_from..]
+            .find(|c: char| !c.is_ascii_digit())
+            .unwrap_or(lower.len() - digits_from);
+    format!("{}4{}", &line[..digits_from], &line[digits_to..])
 }
 
 /// `.tran tstep tstop [tstart [tmax]] [uic]` with tmax = span/N (Tight) or span/2N (Tight2).
@@ -152,6 +178,19 @@ mod tests {
         assert!(ng.contains("L1 a b 1e-6\n"));
         assert!(ng.contains(".options acct"));
         assert!(ng.trim_end().ends_with(".end"));
+    }
+
+    #[test]
+    fn vbic_level_renumbered_for_ngspice() {
+        let c = case("* t\n.model QV NPN(Level=9 Is=1e-16)\nQ1 c b 0 QV\n.tran 1e-6 1e-3\n.end\n");
+        let ng = translate("ngspice", Mode::Default, &c);
+        assert!(ng.contains(".model QV NPN(Level=4 Is=1e-16)"), "{ng}");
+        let lt = translate("ltspice", Mode::Default, &c);
+        assert!(lt.contains("Level=9"));
+        assert_eq!(
+            vbic_level_ngspice(".model Q NPN(level = 9)"),
+            ".model Q NPN(level = 4)"
+        );
     }
 
     #[test]

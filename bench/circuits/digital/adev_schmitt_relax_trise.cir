@@ -1,0 +1,8 @@
+* adev_schmitt_relax_trise: A-device SCHMITT RC relaxation oscillator (Trise=200n), T ~ 2RC ln(7/3) + delays
+A1 c 0 0 0 0 o x 0 SCHMITT Vt=0.5 Vh=0.2 Trise=200e-9
+Rx x 0 1e6
+R1 o c 10e3
+C1 c 0 1e-9
+.ic V(c)=0
+.tran 1e-8 200e-6
+.end

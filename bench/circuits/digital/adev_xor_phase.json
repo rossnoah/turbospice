@@ -1,0 +1,33 @@
+{
+ "analysis": "tran",
+ "category": "digital",
+ "compare": "features",
+ "description": "A-device XOR phase detector, RC-averaged (avg = 0.4 V)",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "adev",
+ "features": [
+  {
+   "from": 8e-05,
+   "kind": "avg",
+   "name": "f_avg",
+   "probe": "v(f)",
+   "to": 0.0001
+  },
+  {
+   "from": 9e-05,
+   "kind": "pp",
+   "name": "f_ripple",
+   "probe": "v(f)",
+   "scale": 0.01,
+   "to": 0.0001
+  }
+ ],
+ "name": "adev_xor_phase",
+ "probes": [
+  "v(f)"
+ ],
+ "tstop": 0.0001
+}

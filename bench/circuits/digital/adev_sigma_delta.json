@@ -1,0 +1,32 @@
+{
+ "analysis": "tran",
+ "category": "digital",
+ "compare": "features",
+ "description": "first-order sigma-delta modulator (G-C integrator, DFLOP quantizer), bit density 0.3",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "adev",
+ "features": [
+  {
+   "from": 0.0001,
+   "kind": "avg",
+   "name": "q_avg",
+   "probe": "v(q)",
+   "to": 0.0003
+  },
+  {
+   "from": 0.0002,
+   "kind": "avg",
+   "name": "f_avg",
+   "probe": "v(f)",
+   "to": 0.0003
+  }
+ ],
+ "name": "adev_sigma_delta",
+ "probes": [
+  "v(f)"
+ ],
+ "tstop": 0.0003
+}

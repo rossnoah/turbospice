@@ -56,6 +56,17 @@ struct Args {
     /// Ignore the cache for these engines (or "all").
     #[arg(long, value_delimiter = ',')]
     force: Vec<String>,
+    /// Ignore the cache for the default (timed) runs of these engines (or "all"); the
+    /// reference runs stay cached. Use it to re-measure speed.
+    #[arg(long, value_delimiter = ',')]
+    force_default: Vec<String>,
+    /// Run each timed default run this many times and keep the fastest (runs over 30 s
+    /// are not repeated).
+    #[arg(long, default_value_t = 1)]
+    timing_reps: usize,
+    /// Timing calibration written by bench/calib/calibrate.py (emulation factor of LTspice).
+    #[arg(long, default_value = "docs/bench/CALIBRATION.json")]
+    calibration: PathBuf,
     /// Number of worst cases to plot.
     #[arg(long, default_value_t = 8)]
     plots: usize,
@@ -194,24 +205,18 @@ fn main() -> Result<()> {
         .filter(|e| infos.iter().any(|i| &i.name == *e && i.available))
         .cloned()
         .collect();
-    // LTspice Wine start-up overhead
-    if engines.iter().any(|e| e == "ltspice") {
-        let p = cache.dir.join("ltspice_overhead.json");
-        let cached: Option<f64> = std::fs::read_to_string(&p)
-            .ok()
-            .and_then(|s| s.trim().parse().ok());
-        let oh = match cached {
-            Some(v) if !args.force.iter().any(|f| f == "ltspice" || f == "all") => v,
-            _ => {
-                let v = engine::measure_ltspice_overhead(&ctx)?;
-                std::fs::create_dir_all(&cache.dir)?;
-                std::fs::write(&p, format!("{v}"))?;
-                v
-            }
-        };
-        eprintln!("LTspice overhead per run: {oh:.3} s");
+    // Emulation factor of LTspice (x86-64 under Rosetta 2), from the calibration run.
+    let calibration: Option<serde_json::Value> = std::fs::read_to_string(abs(&args.calibration))
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok());
+    if let Some(f) = calibration
+        .as_ref()
+        .and_then(|c| c.pointer("/summary/emulation_factor"))
+        .and_then(|v| v.as_f64())
+    {
+        eprintln!("LTspice emulation factor (Rosetta 2): {f:.2}");
         for i in infos.iter_mut().filter(|i| i.name == "ltspice") {
-            i.overhead_s = oh;
+            i.emulation = Some(f);
         }
     }
     let info_of = |e: &str| infos.iter().find(|i| i.name == e).unwrap().clone();
@@ -244,7 +249,9 @@ fn main() -> Result<()> {
             let info = info_of(e);
             for &m in &modes {
                 let key = job_key(&info, &stamps[e], c, m);
-                let forced = args.force.iter().any(|f| f == e || f == "all");
+                let forced = args.force.iter().any(|f| f == e || f == "all")
+                    || (m == Mode::Default
+                        && args.force_default.iter().any(|f| f == e || f == "all"));
                 if !forced && let Some(r) = cache.get(e, c.name(), m.name(), &key) {
                     results
                         .entry(c.name().to_string())
@@ -304,17 +311,28 @@ fn main() -> Result<()> {
         }
     };
 
-    // Phase A: default runs, one at a time per engine (clean timings).
-    for e in &engines {
-        let info = info_of(e);
+    // Phase A: default runs, one at a time (clean timings). Interleaved case by case, so
+    // every engine sees about the same machine load on the same circuit.
+    for c in &cases {
         for j in todo
             .iter()
-            .filter(|j| &j.engine == e && j.mode == Mode::Default)
+            .filter(|j| j.mode == Mode::Default && j.case.name() == c.name())
         {
-            record(
-                j,
-                engine::run(&ctx, &info, j.case, j.mode, j.case.meta.timeout()),
-            );
+            let info = info_of(&j.engine);
+            let timeout = j.case.meta.timeout();
+            let mut r = engine::run(&ctx, &info, j.case, j.mode, timeout);
+            for _ in 1..args.timing_reps.max(1) {
+                let Ok(best) = r.as_mut() else { break };
+                if !best.status.ok() || best.wall_s > 30.0 {
+                    break;
+                }
+                if let Ok(again) = engine::run(&ctx, &info, j.case, j.mode, timeout)
+                    && again.status.ok()
+                {
+                    keep_fastest(best, &again);
+                }
+            }
+            record(j, r);
         }
     }
     // Phase B: reference runs in parallel (LTspice in its own small pool).
@@ -426,6 +444,7 @@ fn main() -> Result<()> {
         machine: machine_string(),
         plots,
         total_cases: cases.len(),
+        calibration: calibration.as_ref(),
     };
     let md = report::markdown(&inp);
     std::fs::write(&report_path, &md)?;
@@ -452,11 +471,23 @@ fn main() -> Result<()> {
         machine: inp.machine.clone(),
         engines: infos
             .iter()
-            .map(|i| serde_json::json!({"name": i.name, "available": i.available, "version": i.version, "overhead_s": i.overhead_s, "note": i.note}))
+            .map(|i| serde_json::json!({"name": i.name, "available": i.available, "version": i.version, "emulation": i.emulation, "note": i.note}))
             .collect(),
-        pairs: engines.iter().filter(|e| *e != "tspice").map(|o| report::pair_stats(&all, "tspice", o)).collect(),
+        pairs: engines
+            .iter()
+            .filter(|e| *e != "tspice")
+            .map(|o| {
+                report::pair_stats(
+                    &all,
+                    "tspice",
+                    o,
+                    report::emulation_between(&infos, "tspice", o),
+                )
+            })
+            .collect(),
         categories,
         cases: &reports,
+        calibration: calibration.clone(),
     };
     std::fs::write(
         report_path.with_extension("json"),
@@ -465,14 +496,30 @@ fn main() -> Result<()> {
     eprintln!("wrote {}", report_path.display());
     // console headline
     for o in engines.iter().filter(|e| *e != "tspice") {
-        let p = report::pair_stats(&all, "tspice", o);
+        let p = report::pair_stats(
+            &all,
+            "tspice",
+            o,
+            report::emulation_between(&infos, "tspice", o),
+        );
         let (a, r) = report::verdict(&p);
         eprintln!(
-            "tspice vs {o}: accuracy {a}; robustness {r}; speed ratio {:?}",
-            p.speed_ratio
+            "tspice vs {o}: accuracy {a}; robustness {r}; speed ratio {:?} (native estimate {:?})",
+            p.speed_ratio, p.speed_ratio_native
         );
     }
     Ok(())
+}
+
+/// Keep the fastest of repeated timed runs (the waveforms of the first run are kept).
+fn keep_fastest(best: &mut RunResult, again: &RunResult) {
+    let min_opt = |a: Option<f64>, b: Option<f64>| match (a, b) {
+        (Some(x), Some(y)) => Some(x.min(y)),
+        (x, y) => x.or(y),
+    };
+    best.wall_s = best.wall_s.min(again.wall_s);
+    best.proc_s = min_opt(best.proc_s, again.proc_s);
+    best.engine_s = min_opt(best.engine_s, again.engine_s);
 }
 
 /// Overlay of every engine's default run (first probe, first run) and the reference.

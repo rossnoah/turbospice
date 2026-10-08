@@ -1,0 +1,12 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "description": "lossy LTRA line, mismatched ends, pulse train",
+ "family": "ltra",
+ "name": "ltra_pulse",
+ "probes": [
+  "v(b)"
+ ],
+ "tol": 0.003,
+ "tstop": 4e-07
+}
