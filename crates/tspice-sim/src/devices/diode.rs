@@ -122,6 +122,8 @@ struct DiodeModelParams {
     tbv2: f64,
     kf: f64,
     af: f64,
+    /// Soft-recovery parameter `Vp` (with `Tt`, see `Diode::vp_tau`).
+    vp: f64,
     ideal: Option<Ideal>,
     level2: Option<Level2>,
 }
@@ -140,12 +142,17 @@ impl DiodeModelParams {
             cjo: mp(m, "cjsw", 0.0),
             vj: mp(m, "vjsw", self.vj),
             m: mp(m, "mjsw", 0.33),
-            fc: mp(m, "fcs", self.fc),
+            // `fcs=0` means the default, Fc (oracle: diode_ac2 Mfcs0 gives
+            // the same capacitance as fcs=Fc=0.5)
+            fc: Some(mp(m, "fcs", 0.0))
+                .filter(|v| *v != 0.0)
+                .unwrap_or(self.fc),
             bv: f64::INFINITY,
             ibvl: 0.0,
             isr: 0.0,
             ikf: f64::INFINITY,
             kf: 0.0,
+            vp: 0.0,
             ideal: None,
             level2: None,
             ..self.clone()
@@ -184,6 +191,16 @@ impl DiodeModelParams {
             // (level 2 has no Rs either: 4.5 kA flow through `Rs=10`)
             rs: if no_charge || level2 {
                 0.0
+            } else if mp(m, "vp", 0.0) > 0.0 && mp(m, "tt", 0.0) > 0.0 {
+                // soft recovery needs the internal node: Rs defaults to
+                // 1 mOhm and a given Rs <= 0 becomes 1 uOhm (oracle: with
+                // Vp=1 Tt=10n, no Rs matches Rs=1m and Rs=0 matches Rs=1u
+                // to all printed digits)
+                match m.and_then(|m| super::lookup(m, "rs")) {
+                    None => 1e-3,
+                    Some(r) if r <= 0.0 => 1e-6,
+                    Some(r) => r,
+                }
             } else {
                 mp(m, "rs", 0.0)
             },
@@ -221,6 +238,11 @@ impl DiodeModelParams {
             tbv2: mp(m, "tbv2", 0.0),
             kf: mp(m, "kf", 0.0),
             af: mp(m, "af", 1.0),
+            vp: if no_charge || level2 {
+                0.0
+            } else {
+                mp(m, "vp", 0.0).max(0.0)
+            },
             ideal,
             level2: level2.then(|| Level2::from_model(m)),
         }
@@ -240,6 +262,19 @@ struct Diode {
     /// Instance `n`: number of identical diodes in series (the junction
     /// voltage is V/n, Rs is n*Rs; oracle: coverage/elements/d_series_n).
     nser: f64,
+    /// Soft recovery (`Vp > 0`, `Tt > 0`): tau_v = Tt*Vp. The stored charge
+    /// lags its quasi-static value, tau_v dq/dt + q = Q(Vj), and Rs carries
+    /// a series inductance Rs*tau_v (oracle: the small-signal impedance of
+    /// coverage/models/diode/diode_ac2 is Rs + jw Rs tau_v + [gd ||
+    /// (C in series with tau_v/C)] for Rs = 1, 10, 100 and Tt = 10n, 50n;
+    /// re/docs/spec/answers.md "Diode soft recovery").
+    vp_tau: f64,
+    /// Rs branch current (vp mode) and the charge unknown z = q/Tt.
+    br: usize,
+    zi: usize,
+    /// [a,br], [ai,br], [br,a], [br,ai], [br,br], [z,z], [z,ai], [z,k],
+    /// [ai,z], [k,z]
+    hv: [usize; 10],
     /// Instance `rpar`: conductance across the junction(s), inside Rs
     /// (oracle: diode_dc5, Rs=10 rpar=10 draws V/20 in reverse).
     grpar: f64,
@@ -280,6 +315,8 @@ const S_GD: usize = 2;
 const S_Q: usize = 3;
 /// Region of the ideal diode (0 off, 1 forward, -1 reverse breakdown).
 const S_REG: usize = 5;
+/// Soft recovery: flux of the Rs inductance (and its current).
+const S_FL: usize = 6;
 
 impl Diode {
     fn update_temp(&mut self, global_temp: f64) {
@@ -341,6 +378,45 @@ impl Diode {
             }
         }
         (i.v + gmin * vd, i.d[0] + gmin)
+    }
+
+    /// Soft-recovery load (see `vp_tau`): the Rs branch with its series
+    /// inductance and the lagged charge q = Tt z.
+    fn load_vp(&self, c: &mut LoadCtx, vd: f64, id: f64, gd: f64, q_qs: f64, cap: f64) {
+        let s = self.s;
+        let tt = self.mp.tt;
+        let tv = self.vp_tau;
+        let rs = 1.0 / self.grs;
+        let h = self.hv;
+        // Rs branch: V(a) - V(ai) = Rs i + d(Rs tv i)/dt
+        let i = c.x[self.br];
+        c.st.s[0][s + S_FL] = rs * tv * i;
+        let agl = c.integrate(s + S_FL);
+        let hl = c.st.s[0][s + S_FL + 1] - agl * rs * tv * i;
+        c.add(h[0], 1.0);
+        c.add(h[1], -1.0);
+        c.add(h[2], 1.0);
+        c.add(h[3], -1.0);
+        c.add(h[4], -(rs + agl * rs * tv));
+        c.rhs[self.br] += hl;
+        // lagged charge: Tt z + tv dq/dt - Q(vj) = 0 (scaled by 1/Tt)
+        let z = c.x[self.zi];
+        c.st.s[0][s + S_Q] = tt * z;
+        let ag0 = c.integrate(s + S_Q);
+        let iq = c.st.s[0][s + S_Q + 1];
+        let hq = iq - ag0 * tt * z;
+        c.add(h[5], 1.0 + tv * ag0);
+        c.add(h[6], -cap / tt);
+        c.add(h[7], cap / tt);
+        c.rhs[self.zi] += (-tv * hq + q_qs - cap * vd) / tt;
+        // junction current Idc(vj) + dq/dt
+        c.st.s[0][s + S_VD] = vd;
+        c.st.s[0][s + S_ID] = id;
+        c.st.s[0][s + S_GD] = gd;
+        c.stamp_g(&self.h, gd);
+        c.stamp_i(self.ai, self.k, id + hq - gd * vd);
+        c.add(h[8], ag0 * tt);
+        c.add(h[9], -ag0 * tt);
     }
 
     fn charge(&self, vd: f64, id: f64, gd: f64) -> (f64, f64) {
@@ -510,6 +586,10 @@ impl DiodeGroup {
             ai: e.nodes[0] as usize,
             area,
             nser,
+            vp_tau: mp.vp * mp.tt,
+            br: 0,
+            zi: 0,
+            hv: [0; 10],
             grpar: param(e, &["rpar"])
                 .filter(|r| *r > 0.0)
                 .map_or(0.0, |r| 1.0 / r),
@@ -550,6 +630,7 @@ impl DiodeGroup {
             w.name = format!("{}#sw", d.name);
             w.area = perim;
             w.mp = mp;
+            w.vp_tau = 0.0;
             w.update_temp(p.temp);
             w
         });
@@ -587,14 +668,32 @@ impl DeviceGroup for DiodeGroup {
             if d.grs > 0.0 {
                 d.ai = a.internal_node(format!("{}#anode", d.name));
             }
-            d.s = a.states(6);
+            if d.vp_tau > 0.0 {
+                d.br = a.branch(format!("{}#rs", d.name), None);
+                d.zi = a.branch(format!("{}#q", d.name), None);
+            }
+            d.s = a.states(8);
         }
         Ok(())
     }
     fn alloc_matrix(&mut self, m: &mut MatrixAlloc) -> Result<(), SimError> {
         for d in &mut self.devs {
             d.h = m.conductance(d.ai, d.k);
-            if d.ai != d.a {
+            if d.vp_tau > 0.0 {
+                let (br, z) = (d.br, d.zi);
+                d.hv = [
+                    m.entry(d.a, br),
+                    m.entry(d.ai, br),
+                    m.entry(br, d.a),
+                    m.entry(br, d.ai),
+                    m.entry(br, br),
+                    m.entry(z, z),
+                    m.entry(z, d.ai),
+                    m.entry(z, d.k),
+                    m.entry(d.ai, z),
+                    m.entry(d.k, z),
+                ];
+            } else if d.ai != d.a {
                 d.hrs = m.conductance(d.a, d.ai);
             }
         }
@@ -663,6 +762,10 @@ impl DeviceGroup for DiodeGroup {
             }
             d.cap = cap;
             d.gdc = gd;
+            if d.vp_tau > 0.0 {
+                d.load_vp(c, vd, id, gd, q, cap);
+                continue;
+            }
             c.st.s[0][s + S_Q] = q;
             if let Some(ip) = &d.mp.ideal {
                 c.st.s[0][s + S_REG] = ideal_region(ip, vd);
@@ -686,6 +789,24 @@ impl DeviceGroup for DiodeGroup {
     }
     fn load_ac(&mut self, c: &mut AcCtx) {
         for d in &self.devs {
+            if d.vp_tau > 0.0 {
+                let h = &d.hv;
+                let w = c.omega;
+                let rs = 1.0 / d.grs;
+                c.add_re(h[0], 1.0);
+                c.add_re(h[1], -1.0);
+                c.add_re(h[2], 1.0);
+                c.add_re(h[3], -1.0);
+                c.add(h[4], Complex64::new(-rs, -w * rs * d.vp_tau));
+                c.stamp_g(&d.h, d.gdc);
+                // (1 + jw tau_v) z - (C/Tt) vj = 0; junction current jw Tt z
+                c.add(h[5], Complex64::new(1.0, w * d.vp_tau));
+                c.add_re(h[6], -d.cap / d.mp.tt);
+                c.add_re(h[7], d.cap / d.mp.tt);
+                c.add(h[8], Complex64::new(0.0, w * d.mp.tt));
+                c.add(h[9], Complex64::new(0.0, -w * d.mp.tt));
+                continue;
+            }
             c.stamp_y(&d.h, Complex64::new(d.gdc, c.omega * d.cap) / d.nser);
             if d.ai != d.a {
                 c.stamp_g(&d.hrs, d.grs);
@@ -794,9 +915,13 @@ impl DeviceGroup for DiodeGroup {
             });
         }
     }
-    fn eval_outputs(&self, _x: &[f64], st: &States, out: &mut Vec<f64>) {
+    fn eval_outputs(&self, x: &[f64], st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
-            let i = st.s[0][d.s + S_ID] + st.s[0][d.s + S_Q + 1];
+            let i = if d.vp_tau > 0.0 {
+                x[d.br]
+            } else {
+                st.s[0][d.s + S_ID] + st.s[0][d.s + S_Q + 1]
+            };
             if d.parent.is_some() {
                 // sidewall junction: add to its main junction (pushed last)
                 *out.last_mut().expect("main junction precedes") += i;
@@ -807,7 +932,11 @@ impl DeviceGroup for DiodeGroup {
     }
     fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {
         for d in &self.devs {
-            let i = (x[d.ai] - x[d.k]) * Complex64::new(d.gdc, omega * d.cap) / d.nser;
+            let i = if d.vp_tau > 0.0 {
+                x[d.br]
+            } else {
+                (x[d.ai] - x[d.k]) * Complex64::new(d.gdc, omega * d.cap) / d.nser
+            };
             if d.parent.is_some() {
                 *out.last_mut().expect("main junction precedes") += i;
             } else {

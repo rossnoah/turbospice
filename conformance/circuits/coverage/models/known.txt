@@ -29,9 +29,7 @@ sw_dc tier=known-diff reason="small-diff: at Vc=vt=-1 exactly (Mvt0) LTspice is 
 sw_tran_lser tier=known-diff reason="small-diff: SW Lser: LTspice steps over the rising Vt crossing at 0.5 ms without locating it (point 0.48 ns past it), so its Lser=1u rings 100x less than ours after turn-on; the turn-off ringing matches"
 sw_tran_vh tier=known-diff reason="small-diff: SW vh=0.5: control reaches exactly vt+vh=1 V at 0.6 ms; LTspice turns on there, ours a step later"
 # Diode
-diode_ac2 tier=known-diff reason="unsupported: diode vp (soft-recovery) ignored in .ac (big change at GHz); also ffcs 5%"
 diode_tran_tt tier=known-diff reason="wrong-result: tt=1n reverse recovery: LTspice node goes below source during turn-off (-0.73 V vs -1.75 V at 201 ns)"
-diode_tran_vp tier=known-diff reason="unsupported: diode vp (soft-recovery) ignored in transient"
 # IGBT
 igbt_dc2 tier=known-diff reason="small-diff: tau=1e-4 off-state leakage 1.3% off"
 igbt_dc3 tier=known-diff reason="wrong-result (oracle anomaly): at Vg=0 LTspice drops the Vc=4.5 V point and continues on a non-physical branch (Ic=-2.8 A, area=2: 1e5 A); ours stays at 1e-7 A"

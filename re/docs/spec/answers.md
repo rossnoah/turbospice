@@ -1327,6 +1327,29 @@ From the LTspice 26.1.1 goldens of `coverage/models/diode_ideal/diode_ideal_ac`,
 | Model `t_abs` (`diode_temp3`, `.step temp list -40 27 125`) | The device temperature (degC) regardless of `.temp`; an instance `temp=` wins. |
 | Model `t_rel_gobal` (`diode_temp3`) | The device runs at T(degC) = Tcircuit + 273.15 + t_rel_gobal (LTspice adds the Kelvin offset): at -40 degC with `t_rel_gobal=-10` the current at 0.5 V (Rs=10) is 0.010579 A, the same as `temp=223.15` (0.0105786 in tspice). `t_rel_local` has no effect. |
 
+## Diode soft recovery `Vp` (power-devices workstream, 2026-10-08)
+
+Oracle runs: `coverage/models/diode/diode_ac2` (`Rs=10 cjo=10p tt=10n`, `vp=0.1/0.65/2`, 1 kOhm
+from a 1 V AC source, biased at 0.7 V and at -3 V) and a run with `Rs=1/100`, `tt=50n` and no `Rs`
+(`vp=0.5`, -3 V). The diode impedance, recovered as Z = 1k·V/(1-V), is exactly
+
+  Z = Rs + jω·Rs·τv + [ gd || (C in series with τv/C) ],   τv = Tt·Vp,
+
+with gd and C (depletion plus Tt·gd) the usual small-signal values: at -3 V, `vp=0.1`, C = 5 pF,
+the series resistance is 10 + 200 Ohm and the inductance 1e-8 H; `vp=2`: 10 + 4000 Ohm, 2e-7 H;
+`Rs=1`, `vp=0.5`: 1 + 1000 Ohm, 5e-9 H; `Rs=100`: 100 + 1000 Ohm, 5e-7 H; `tt=50n`: 5010 Ohm,
+2.5e-7 H; no Rs: 1000 Ohm and 5e-12 H (Rs = 1 mOhm). Forward (gd = 3.97e-3 S) the high-frequency
+resistance is Rs + (τv/C || 1/gd), matching too.
+
+tspice implements this as a large-signal model: the stored charge lags its quasi-static value,
+`τv dq/dt + q = Qdep(Vj) + Tt·Id(Vj)`, the junction current is `Id(Vj) + dq/dt`, and Rs has the
+series inductance `Rs·τv`. The transient `coverage/models/diode/diode_tran_vp` (1 V to -2 V step
+through 50 Ohm, `tt=30n`, `vp=0.1/0.65/2`) then matches LTspice (the node dips to -0.39, -1.63,
+-2.02 V right after the edge and recovers over tens of ns).
+
+Sidewall `fcs=0` (`diode_ac2`, `Mfcs0`) behaves like the default `fcs = Fc` (13.37 pF at 0.597 V
+with `cjsw=10p`, `mjsw=0.33`, i.e. the linear extension above Fc·Vjsw = 0.5 V).
+
 ## Diode level 2 (power-devices workstream, 2026-10-08)
 
 From the LTspice 26.1.1 goldens of `coverage/models/diode2/` (`.dc` from -10 V to 1.5 V straight

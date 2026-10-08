@@ -1,5 +1,4 @@
 * Diode D (Berkeley + idealized), ac bench: cjsw vjsw mjsw fcs vp
-* tspice: tier=known-diff reason="unsupported: diode vp (soft-recovery) ignored in .ac (big change at GHz); also ffcs 5%"
 Vf f 0 0.7 AC 1
 Vr r 0 -3 AC 1
 Rfbase f nfbase 1k
