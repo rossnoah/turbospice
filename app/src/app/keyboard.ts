@@ -36,6 +36,17 @@ export function isEditable(t: EventTarget | null): boolean {
   return false;
 }
 
+/**
+ * Keys a focused text field keeps for itself, as native apps do: typing,
+ * and the standard editing chords (select all, clipboard, undo/redo) in
+ * every keymap profile (G-02). F-keys and other chords still reach commands.
+ */
+export function fieldOwnsKey(key: string): boolean {
+  if (/(^|\+)F\d+$/.test(key)) return false;
+  if (!hasModifier(key)) return true;
+  return /^Ctrl\+(A|C|V|X|Z|Y|Shift\+Z)$/.test(key);
+}
+
 export function activeContext() {
   return workspace.activeDoc()?.context ?? "global";
 }
@@ -48,16 +59,16 @@ export function installKeyboard(): () => void {
     // Help works on top of dialogs too (it opens at the dialog's topic).
     if ((anyModalOpen() && lookupKey("global", key) !== "help.contents") || contextMenuOpen()) return;
     if (paletteOpen.get() && key !== "Ctrl+K") return;
+    const editable = isEditable(e.target);
     // Esc closes the keyboard cheat sheet first; the next Esc reaches the editor (G-07).
-    if (key === "Escape" && cheatSheetOpen.get() && !document.querySelector(".bs-root")) {
+    // A focused text field gets its Esc first (the bubble-phase fallback below closes the sheet if the field didn't use it).
+    if (key === "Escape" && cheatSheetOpen.get() && !editable && !document.querySelector(".bs-root")) {
       e.preventDefault();
       e.stopPropagation();
       cheatSheetOpen.set(false);
       return;
     }
-    const editable = isEditable(e.target);
-    const fkey = /(^|\+)F\d+$/.test(key);
-    if (editable && !hasModifier(key) && !fkey) return;
+    if (editable && fieldOwnsKey(key)) return;
     const ctx = activeContext();
     const id = lookupKey(ctx, key);
     if (!id) return;
@@ -80,10 +91,18 @@ export function installKeyboard(): () => void {
     e.preventDefault();
     runDeduped(id);
   };
+  // Esc in a text field that didn't use it (no preventDefault) still closes the cheat sheet.
+  const onKeyBubble = (e: KeyboardEvent) => {
+    if (e.key !== "Escape" || e.defaultPrevented || !cheatSheetOpen.get() || !isEditable(e.target)) return;
+    if (anyModalOpen() || contextMenuOpen() || document.querySelector(".bs-root")) return;
+    cheatSheetOpen.set(false);
+  };
   window.addEventListener("keydown", onKey, true);
+  window.addEventListener("keydown", onKeyBubble);
   for (const t of ["copy", "cut", "paste"] as const) document.addEventListener(t, onClip);
   return () => {
     window.removeEventListener("keydown", onKey, true);
+    window.removeEventListener("keydown", onKeyBubble);
     for (const t of ["copy", "cut", "paste"] as const) document.removeEventListener(t, onClip);
   };
 }

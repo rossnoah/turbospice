@@ -93,10 +93,13 @@ export function schematicCommands(
 ): CommandDef[] {
   const enabled = () => getActive() !== null;
   const setupEnabled = () => getSetup() !== null;
+  const toFront = (c: SchematicController) => {
+    if (c !== getActive()) activate(c);
+  };
   const onSetup = (run: (c: SchematicController) => void | Promise<void>, front = false) => () => {
     const c = getSetup();
     if (!c) return;
-    if (front && c !== getActive()) activate(c);
+    if (front) toFront(c);
     return run(c);
   };
   const cmd = (
@@ -137,7 +140,8 @@ export function schematicCommands(
         keywords: "tran ac dc op noise simulation command",
         enabled: setupEnabled,
       }),
-      run: onSetup((c) => c.configureAnalysis()),
+      // A new analysis line floats on the schematic's canvas, so it comes to the front then.
+      run: onSetup((c) => c.configureAnalysis(undefined, { beforePlace: () => toFront(c) })),
     },
     {
       ...cmd("sch.step", "Parameter Sweep (.step)…", "Simulate", () => undefined, {
@@ -145,7 +149,7 @@ export function schematicCommands(
         keywords: "step sweep param temperature list",
         enabled: setupEnabled,
       }),
-      run: onSetup((c) => c.editStep()),
+      run: onSetup((c) => c.editStep(undefined, { beforePlace: () => toFront(c) })),
     },
     cmd("sch.opLabel", "Place .op Data Label", "Place", (c) => c.placeOpLabel(), {
       icon: Tag,
