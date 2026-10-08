@@ -57,6 +57,19 @@ describe("parseSourceSpec / formatSourceSpec", () => {
     roundTrip("PULSE(0 1 0 1n 1n 1u 2u) Trigger=V(en)>0.5");
   });
 
+  it("drops the symbol placeholder Value (R1-02)", () => {
+    for (const ph of ["V", "I", "v"]) {
+      const s = parseSourceSpec(ph);
+      expect(s.extra).toBe("");
+      expect(s.dc).toBe("");
+      s.fn = "sine";
+      s.args = ["0", "1", "1k"];
+      expect(formatSourceSpec(s).value).toBe("SINE(0 1 1k)");
+    }
+    // A real option token is kept.
+    expect(parseSourceSpec("5 Trigger=V(en)>0.5").extra).toBe("Trigger=V(en)>0.5");
+  });
+
   it("parses functions and options", () => {
     const s = parseSourceSpec("pulse (0, 5, 0, 1n, 1n, 1m, 2m)", "AC 2 45", "Rser = 1 Cpar=10p");
     expect(s.fn).toBe("pulse");

@@ -1434,9 +1434,10 @@ function lightSpec(kind: ComponentKind, prefix: string, def: SymbolDef | null | 
         const m = /^\s*([VIRvir])\s*=\s*([\s\S]*)$/.exec(v);
         if (!m) return null;
         const body = m[2].trim();
-        return { type: m[1].toUpperCase(), expr: body };
+        // The symbol's placeholder (V=F(...)) is not an expression.
+        return { type: m[1].toUpperCase(), expr: body === "F(...)" ? "" : body };
       },
-      format: (f) => `${f.type}=${f.expr.trim()}`,
+      format: (f) => `${f.type}=${f.expr.trim() || "F(...)"}`,
       fields: [
         {
           key: "type",
@@ -1546,6 +1547,8 @@ function LightEditor(props: { spec: LightSpec; inst: SymbolInstance; def: Symbol
   const env = useMemo(() => paramEnv(ctx.sch), [ctx.sch]);
   const value = fields ? spec.format(fields) : raw;
   const models = useMemo(() => schematicModels(ctx.sch).map((m) => m.name), [ctx.sch]);
+  // The value field gets the focus (pre-selected), not the instance name.
+  const focusKey = spec.fields.find((f) => !f.options)?.key;
   const result = () => ed.finish({ Value: value.trim(), SpiceLine: extra.trim() });
   return (
     <Shell title={spec.title} inst={inst} def={def} ed={ed} ctx={ctx} onClose={() => close(null)} onSubmit={() => close(result())} onAll={() => onAll(result())} width={600}>
@@ -1566,7 +1569,7 @@ function LightEditor(props: { spec: LightSpec; inst: SymbolInstance; def: Symbol
             ) : f.key === "model" ? (
               <label key={f.key} className="ce-field">
                 <span className="ce-label">{f.label}</span>
-                <input className="ts-input mono" list={`ce-models-${inst.id}`} value={fields.model ?? ""} placeholder={f.placeholder} aria-label={f.label} onChange={(e) => setFields({ ...fields, model: e.target.value })} />
+                <input className="ts-input mono" list={`ce-models-${inst.id}`} value={fields.model ?? ""} placeholder={f.placeholder} aria-label={f.label} autoFocus={f.key === focusKey} onChange={(e) => setFields({ ...fields, model: e.target.value })} />
                 <datalist id={`ce-models-${inst.id}`}>
                   {models.map((m) => (
                     <option key={m} value={m} />
@@ -1575,13 +1578,13 @@ function LightEditor(props: { spec: LightSpec; inst: SymbolInstance; def: Symbol
               </label>
             ) : (
               <div key={f.key} style={f.wide ? { gridColumn: "1 / -1" } : undefined}>
-                <ValueField label={f.label} unit={f.unit} value={fields[f.key] ?? ""} placeholder={f.placeholder} numeric={f.numeric !== false} env={env} wide={f.wide} onChange={(v) => setFields({ ...fields, [f.key]: v })} />
+                <ValueField label={f.label} unit={f.unit} value={fields[f.key] ?? ""} placeholder={f.placeholder} numeric={f.numeric !== false} env={env} wide={f.wide} autoFocus={f.key === focusKey} onChange={(v) => setFields({ ...fields, [f.key]: v })} />
               </div>
             ),
           )}
         </div>
       ) : (
-        <ValueField label="Value" value={raw} onChange={setRaw} numeric={false} wide hint="This form isn't modelled by the editor; it is kept as written." />
+        <ValueField label="Value" value={raw} onChange={setRaw} numeric={false} wide autoFocus hint="This form isn't modelled by the editor; it is kept as written." />
       )}
       <p className="ce-hint">{spec.help}</p>
       <div className="ce-row">

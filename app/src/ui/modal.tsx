@@ -58,6 +58,9 @@ export interface DialogProps {
   className?: string;
 }
 
+/** Input types whose text can be selected (`select()` is a no-op or throws on others). */
+const SELECTABLE = new Set(["text", "search", "url", "tel", "password", ""]);
+
 /** Multi-line editors where plain Enter inserts a newline (Ctrl/Cmd+Enter submits). */
 function isMultiline(t: EventTarget | null): boolean {
   if (t instanceof HTMLTextAreaElement) return true;
@@ -71,7 +74,11 @@ export function Dialog({ title, children, footer, onClose, onSubmit, width, clas
     if (!el) return;
     // A field that focused itself (React autoFocus) wins; otherwise the first field.
     const active = document.activeElement;
-    if (active instanceof HTMLElement && active !== el && el.contains(active) && !active.closest(".ts-dialog-header")) return;
+    if (active instanceof HTMLElement && active !== el && el.contains(active) && !active.closest(".ts-dialog-header")) {
+      // As in LTspice, the focused value is pre-selected, so typing replaces it.
+      if (active instanceof HTMLInputElement && SELECTABLE.has(active.type)) active.select();
+      return;
+    }
     const first =
       el.querySelector<HTMLElement>(".ts-dialog-body :is(input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable=true])") ??
       el.querySelector<HTMLElement>(".ts-dialog-footer .primary, .ts-dialog-body button, .ts-dialog-footer button");
