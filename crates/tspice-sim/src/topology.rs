@@ -154,19 +154,7 @@ pub fn analyze(
             owner.push((a, b, e.name.as_str()));
         }
     }
-    // DC connectivity
-    let mut dsu = Dsu((0..n_nodes).collect());
-    for &n in grounded {
-        dsu.union(0, n);
-    }
-    for &(a, b) in wires {
-        dsu.union(a, b);
-    }
-    for e in elements {
-        for (a, b) in dc_edges(e) {
-            dsu.union(a, b);
-        }
-    }
+    let mut dsu = dc_groups(elements, wires, grounded, n_nodes);
     // Floating groups (oracle runs, re/docs/spec/answers.md "gfloat"): a DC
     // group gets `gfloat` to ground at one of its nodes when it has a
     // capacitor straight to ground, touches a current source, or is not
@@ -275,6 +263,51 @@ pub fn analyze(
         }
     }
     Ok(topo)
+}
+
+/// DC connectivity: groups of nodes joined by DC-conducting elements.
+fn dc_groups(
+    elements: &[Element],
+    wires: &[(usize, usize)],
+    grounded: &[usize],
+    n_nodes: usize,
+) -> Dsu {
+    let mut dsu = Dsu((0..n_nodes).collect());
+    for &n in grounded {
+        dsu.union(0, n);
+    }
+    for &(a, b) in wires {
+        dsu.union(a, b);
+    }
+    for e in elements {
+        for (a, b) in dc_edges(e) {
+            dsu.union(a, b);
+        }
+    }
+    dsu
+}
+
+/// Capacitors (indices into `elements`) with a terminal in a group of
+/// nodes that has no DC path to ground (for topologycheck=0, where no
+/// gfloat is added and only the capacitor leakage holds those nodes).
+pub fn floating_caps(
+    elements: &[Element],
+    wires: &[(usize, usize)],
+    grounded: &[usize],
+    n_nodes: usize,
+) -> Vec<usize> {
+    let mut dsu = dc_groups(elements, wires, grounded, n_nodes);
+    let g = dsu.find(0);
+    elements
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| e.kind == ElementKind::Capacitor && e.nodes.len() >= 2)
+        .filter(|(_, e)| {
+            let (a, b) = (e.nodes[0] as usize, e.nodes[1] as usize);
+            dsu.find(a) != g || dsu.find(b) != g
+        })
+        .map(|(i, _)| i)
+        .collect()
 }
 
 /// The node of a floating group that gets `gfloat` (LTspice names it in

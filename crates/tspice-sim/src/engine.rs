@@ -601,6 +601,25 @@ impl Engine {
             }
             float_nodes = topo.float_nodes;
             warnings = topo.warnings;
+        } else {
+            // no gfloat: scale the leakages around floating groups up to
+            // gmin together (their ratios set the voltages)
+            let fc = crate::topology::floating_caps(&renamed, &pin_wires, &[], n_nodes);
+            let cis: Vec<usize> = fc
+                .iter()
+                .filter_map(|ei| cap_of_elem.get(ei).copied())
+                .collect();
+            let lmin = cis
+                .iter()
+                .map(|&ci| cap.leak(ci))
+                .filter(|&g| g > 0.0)
+                .fold(f64::INFINITY, f64::min);
+            let target = o.gmin.max(1e-15);
+            if lmin.is_finite() && lmin < target {
+                for &ci in &cis {
+                    cap.scale_leak(ci, target / lmin);
+                }
+            }
         }
         let mut ichold = IcHoldGroup::default();
         let mut uic_inductor_ics = Vec::new();

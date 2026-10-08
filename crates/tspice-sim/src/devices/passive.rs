@@ -239,6 +239,9 @@ struct Capacitor {
     tnom: Option<f64>,
     temp: Option<f64>,
     gleak: f64,
+    /// Factor on the leakage in the matrix only (topologycheck=0, see
+    /// `CapacitorGroup::scale_leak`); the reported current uses `gleak`.
+    gleak_k: f64,
     rser: f64,
     gpar: f64,
     cpar: f64,
@@ -309,6 +312,7 @@ impl CapacitorGroup {
             } else {
                 (c * p.gfarad).abs()
             },
+            gleak_k: 1.0,
             rser: param(e, &["rser"]).unwrap_or(0.0) / m,
             gpar: rpar.filter(|r| *r != 0.0).map(|r| m / r).unwrap_or(0.0),
             cpar: param(e, &["cpar"]).unwrap_or(0.0) * m,
@@ -334,6 +338,23 @@ impl CapacitorGroup {
             && d.gpar == 0.0
         {
             d.gleak = g;
+        }
+    }
+
+    /// DC leakage of capacitor `i`.
+    pub fn leak(&self, i: usize) -> f64 {
+        self.devs.get(i).map_or(0.0, |d| d.gleak)
+    }
+
+    /// Multiply the leakage of capacitor `i` by `k` in the matrix only. With
+    /// topologycheck=0 a node held only by 1e-21 S leakages next to a 1 mS
+    /// resistor is exactly singular in double precision; scaling every
+    /// leakage around such nodes by one factor keeps their voltages (ratios
+    /// of leakages) and makes them solvable, as LTspice does
+    /// (coverage opt_topologycheck0).
+    pub fn scale_leak(&mut self, i: usize, k: f64) {
+        if let Some(d) = self.devs.get_mut(i) {
+            d.gleak_k = k;
         }
     }
 }
@@ -399,7 +420,7 @@ impl DeviceGroup for CapacitorGroup {
                 c.stamp_g(&d.h, geq);
                 c.stamp_i(d.ai, d.b, ceq);
             }
-            c.stamp_g(&d.h, d.gleak);
+            c.stamp_g(&d.h, d.gleak * d.gleak_k);
             if d.ai != d.a {
                 c.stamp_g(&d.hser, 1.0 / d.rser);
             }
