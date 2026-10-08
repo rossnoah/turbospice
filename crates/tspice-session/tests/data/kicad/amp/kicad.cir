@@ -1,0 +1,14 @@
+.title KiCad schematic
+.model __D2 D
++           is=4n
++           rs=0.6
++           n=1.9
+R1 /OUT /FB 10k
+R2 /FB GND 10k
+U1 __U1
+D2 +5V /OUT __D2
+R6 /SIG /IN 100k
+C5 +5V GND 100n
+C4 /OUT /FB 10p
+V1 /SIG GND DC 1 
+.end

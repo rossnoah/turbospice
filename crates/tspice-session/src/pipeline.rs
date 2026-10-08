@@ -9,6 +9,7 @@ use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
 use tspice_netlist::circuit::{Analysis, FlatCircuit};
+use tspice_netlist::kicad::{self, Dialect};
 use tspice_schematic::Schematic;
 use tspice_schematic::library::SymbolLibrary;
 use tspice_schematic::netlist::{NetlistOptions, netlist as netlist_schematic};
@@ -585,18 +586,68 @@ fn elaborate_once(text: &str, path: &Path, config: &SessionConfig) -> Elaborated
 }
 
 /// Get netlist text for any input: generated for schematics, read for netlists.
+/// KiCad SPICE exports are detected and lowered (see [`netlist_for_dialect`]).
 pub fn netlist_for(
     path: &Path,
     text: Option<&str>,
     library: &SymbolLibrary,
 ) -> std::io::Result<(String, Vec<Diagnostic>)> {
+    netlist_for_dialect(path, text, library, Dialect::Auto)
+}
+
+/// [`netlist_for`] with an explicit netlist dialect. A KiCad netlist is
+/// lowered with [`tspice_netlist::kicad::lower`]; the text keeps its line
+/// count, and what the lowering did comes back as diagnostics.
+pub fn netlist_for_dialect(
+    path: &Path,
+    text: Option<&str>,
+    library: &SymbolLibrary,
+    dialect: Dialect,
+) -> std::io::Result<(String, Vec<Diagnostic>)> {
     match FileKind::of(path) {
         Some(FileKind::Schematic) => netlist_schematic_text(path, text, library),
-        _ => match text {
-            Some(t) => Ok((t.to_string(), Vec::new())),
-            None => Ok((read_netlist_text(path)?, Vec::new())),
-        },
+        _ => {
+            let t = match text {
+                Some(t) => t.to_string(),
+                None => read_netlist_text(path)?,
+            };
+            if dialect.is_kicad_for(&t) {
+                let l = kicad::lower(&t, kicad::LowerOptions::default());
+                let diags = lowering_diagnostics(&l, &t, path);
+                Ok((l.text, diags))
+            } else {
+                Ok((t, Vec::new()))
+            }
+        }
     }
+}
+
+/// Diagnostics for what [`kicad::lower`] did to `original` (the file at `path`).
+pub fn lowering_diagnostics(l: &kicad::Lowered, original: &str, path: &Path) -> Vec<Diagnostic> {
+    l.notes
+        .iter()
+        .map(|n| {
+            let sev = match n.severity {
+                kicad::LowerSeverity::Note => Severity::Note,
+                kicad::LowerSeverity::Warning => Severity::Warning,
+                kicad::LowerSeverity::Error => Severity::Error,
+            };
+            let mut d = Diagnostic::new(sev, n.code, n.message.clone())
+                .with_file(path.display().to_string())
+                .with_line(n.line);
+            d.source = original.lines().nth(n.line - 1).map(str::to_string);
+            d.element = n.element.clone();
+            d
+        })
+        .collect()
+}
+
+/// Whether diagnostics include constructs the KiCad lowering could not
+/// handle (unmodeled parts, XSPICE): the run is `Unsupported`.
+pub fn has_unsupported_kicad(diags: &[Diagnostic]) -> bool {
+    diags
+        .iter()
+        .any(|d| d.is_error() && (d.code == "unmodeled-part" || d.code == "unsupported-xspice"))
 }
 
 /// Parse + elaborate without simulating (`tspice check`).
@@ -606,7 +657,7 @@ pub fn check(
     config: &SessionConfig,
     library: &SymbolLibrary,
 ) -> std::io::Result<Vec<Diagnostic>> {
-    let (net, mut diags) = netlist_for(path, text, library)?;
+    let (net, mut diags) = netlist_for_dialect(path, text, library, config.dialect)?;
     let net_path = netlist_path_for(path, None);
     let e = elaborate_text(&net, &net_path, config);
     diags.extend(e.diagnostics);
@@ -638,7 +689,7 @@ pub fn expanded_listing(
     config: &SessionConfig,
     library: &SymbolLibrary,
 ) -> std::io::Result<(String, Vec<Diagnostic>)> {
-    let (net, mut diags) = netlist_for(path, text, library)?;
+    let (net, mut diags) = netlist_for_dialect(path, text, library, config.dialect)?;
     let (net, _) = crate::prep::fix_step_signs(&net);
     let e = elaborate_text(&net, &netlist_path_for(path, None), config);
     diags.extend(e.diagnostics);
@@ -708,7 +759,7 @@ pub fn run(
     let t = Instant::now();
     let kind = FileKind::of(&input);
     let net_path = netlist_path_for(&input, opts.out_dir.as_deref());
-    let net_text = match netlist_for(&input, text, library) {
+    let net_text = match netlist_for_dialect(&input, text, library, config.dialect) {
         Ok((n, d)) => {
             summary.diagnostics.extend(d);
             n
@@ -775,11 +826,22 @@ pub fn run(
     if let Some(p) = &plan {
         summary.diagnostics.extend(p.diagnostics.iter().cloned());
     }
-    let elab = if meas_errors { None } else { e.result };
+    let kicad_unsupported = has_unsupported_kicad(&summary.diagnostics);
+    let elab = if meas_errors || kicad_unsupported {
+        None
+    } else {
+        e.result
+    };
     let Some(elab) = elab else {
-        summary.status = RunStatus::Invalid;
+        summary.status = if kicad_unsupported {
+            RunStatus::Unsupported
+        } else {
+            RunStatus::Invalid
+        };
         summary.error = Some(
-            if meas_errors {
+            if kicad_unsupported {
+                "KiCad parts without a usable SPICE model (see diagnostics)"
+            } else if meas_errors {
                 ".meas syntax errors"
             } else {
                 "netlist errors"

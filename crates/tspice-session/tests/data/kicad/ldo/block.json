@@ -1,0 +1,294 @@
+{
+  "format": "tspice.kicad-handoff/1",
+  "id": "ldo-block",
+  "source": {
+    "tool": "kicad",
+    "tool_version": "E",
+    "project": "/tmp/project",
+    "scope": "selection",
+    "scope_label": "block ldo"
+  },
+  "spice": {
+    "dialect": "kicad-ngspice",
+    "path": "kicad.cir"
+  },
+  "parts": [
+    {
+      "ref": "C1",
+      "uuid": "d2f76b62-e4ed-4864-9940-156705d93022",
+      "lib_id": "Device:C",
+      "value": "4.7u",
+      "in_scope": false,
+      "status": "inferred",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "passive",
+          "net": "/VIN"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "type": "passive",
+          "net": "GND"
+        }
+      ],
+      "tunable": "Value"
+    },
+    {
+      "ref": "C2",
+      "uuid": "3faf7b88-84ce-473f-a702-ea54e06e1038",
+      "lib_id": "Device:C",
+      "value": "22u",
+      "in_scope": true,
+      "status": "inferred",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "passive",
+          "net": "+3V3"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "type": "passive",
+          "net": "GND"
+        }
+      ],
+      "tunable": "Value"
+    },
+    {
+      "ref": "C3",
+      "uuid": "a22b685b-5101-4c13-8de3-9cd11cfd161f",
+      "lib_id": "Device:C",
+      "value": "100n",
+      "in_scope": false,
+      "status": "inferred",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "passive",
+          "net": "/FILT"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "type": "passive",
+          "net": "GND"
+        }
+      ],
+      "tunable": "Value"
+    },
+    {
+      "ref": "D1",
+      "uuid": "13106dd7-bb50-4eba-86f5-9f136250a0d6",
+      "lib_id": "Device:LED",
+      "value": "red",
+      "in_scope": true,
+      "status": "unmodeled",
+      "pins": [
+        {
+          "number": "1",
+          "name": "K",
+          "type": "passive",
+          "net": "GND"
+        },
+        {
+          "number": "2",
+          "name": "A",
+          "type": "passive",
+          "net": "/LED_A"
+        }
+      ],
+      "sim": {
+        "pins": "1=K 2=A"
+      }
+    },
+    {
+      "ref": "FB1",
+      "uuid": "ef610209-af2c-4cb3-b0fc-e473790dbb83",
+      "lib_id": "Device:FerriteBead",
+      "value": "600R@100MHz",
+      "in_scope": false,
+      "status": "unmodeled",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "passive",
+          "net": "VBUS"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "type": "passive",
+          "net": "/VIN"
+        }
+      ]
+    },
+    {
+      "ref": "J1",
+      "uuid": "3072b476-e487-49a3-bd31-14db03481234",
+      "lib_id": "Connector:Conn_01x02_Pin",
+      "value": "Conn_01x02_Pin",
+      "in_scope": false,
+      "status": "unmodeled",
+      "pins": [
+        {
+          "number": "1",
+          "name": "Pin_1",
+          "type": "passive",
+          "net": "VBUS"
+        },
+        {
+          "number": "2",
+          "name": "Pin_2",
+          "type": "passive",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "R3",
+      "uuid": "6532b3a1-1830-46fd-8baf-78c24a6f351d",
+      "lib_id": "Device:R",
+      "value": "1.5k",
+      "in_scope": true,
+      "status": "inferred",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "passive",
+          "net": "+3V3"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "type": "passive",
+          "net": "/LED_A"
+        }
+      ],
+      "tunable": "Value"
+    },
+    {
+      "ref": "R4",
+      "uuid": "93f5c3dd-8aab-43d8-9ee5-3d275c417b26",
+      "lib_id": "Device:R",
+      "value": "4k7",
+      "in_scope": false,
+      "status": "inferred",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "passive",
+          "net": "+3V3"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "type": "passive",
+          "net": "/FILT"
+        }
+      ],
+      "tunable": "Value"
+    },
+    {
+      "ref": "R5",
+      "uuid": "7fa7c6bb-f28c-4c81-af74-81217e7ff1a4",
+      "lib_id": "Device:R",
+      "value": "1M",
+      "in_scope": false,
+      "status": "inferred",
+      "pins": [
+        {
+          "number": "1",
+          "name": "",
+          "type": "passive",
+          "net": "/FILT"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "type": "passive",
+          "net": "GND"
+        }
+      ],
+      "tunable": "Value"
+    },
+    {
+      "ref": "U1",
+      "uuid": "c9145cff-c0a1-425c-adc0-dcc74e812646",
+      "lib_id": "Regulator_Linear:AMS1117-3.3",
+      "value": "AMS1117-3.3",
+      "in_scope": true,
+      "status": "unmodeled",
+      "pins": [
+        {
+          "number": "1",
+          "name": "GND",
+          "type": "power_in",
+          "net": "GND"
+        },
+        {
+          "number": "2",
+          "name": "VO",
+          "type": "power_out",
+          "net": "+3V3"
+        },
+        {
+          "number": "3",
+          "name": "VI",
+          "type": "power_in",
+          "net": "/VIN"
+        }
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "kicad": "+3V3",
+      "spice": "+3V3",
+      "kind": "power"
+    },
+    {
+      "kicad": "/FILT",
+      "spice": "/FILT",
+      "kind": "signal"
+    },
+    {
+      "kicad": "/LED_A",
+      "spice": "/LED_A",
+      "kind": "signal"
+    },
+    {
+      "kicad": "/VIN",
+      "spice": "/VIN",
+      "kind": "signal"
+    },
+    {
+      "kicad": "GND",
+      "spice": "GND",
+      "kind": "ground"
+    },
+    {
+      "kicad": "VBUS",
+      "spice": "VBUS",
+      "kind": "power"
+    }
+  ],
+  "ports": [
+    {
+      "net": "/VIN",
+      "role": "supply",
+      "drive": "DC 5"
+    }
+  ],
+  "analyses": [
+    ".tran 2m"
+  ]
+}

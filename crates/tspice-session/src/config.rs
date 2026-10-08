@@ -18,6 +18,11 @@ pub struct SessionConfig {
     pub symbol_paths: Vec<PathBuf>,
     /// Extra `.include`/`.lib` search folders.
     pub search_paths: Vec<PathBuf>,
+    /// Netlist dialect of input netlists. `Auto` lowers KiCad SPICE exports
+    /// (first line `.title KiCad schematic`); see [`tspice_netlist::kicad`].
+    #[serde(skip)]
+    #[schemars(skip)]
+    pub dialect: tspice_netlist::kicad::Dialect,
 }
 
 impl SessionConfig {
@@ -32,6 +37,7 @@ impl SessionConfig {
             ltspice_lib: find_ltspice_lib(),
             symbol_paths: Vec::new(),
             search_paths: Vec::new(),
+            dialect: Default::default(),
         }
     }
 

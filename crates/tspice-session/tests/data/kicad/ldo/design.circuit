@@ -1,0 +1,19 @@
+# TurboSpice test design: 5 V in, 3.3 V LDO, indicator LED, RC filter.
+block input "Power input" {
+  J1 = "Connector:Conn_01x02_Pin" fp="Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical" { 1: VBUS, 2: GND }
+  FB1 = "Device:FerriteBead" fp="Inductor_SMD:L_0603_1608Metric" value="600R@100MHz" { 1: VBUS, 2: VIN }
+  C1 = cap 4.7u 0805 (VIN, GND)
+}
+
+block ldo "3.3 V regulator" {
+  U1 = "Regulator_Linear:AMS1117-3.3" fp="Package_TO_SOT_SMD:SOT-223-3_TabPin2" { VI: VIN, VO: +3V3, GND: GND }
+  C2 = cap 22u 0805 (+3V3, GND)
+  R3 = res 1.5k 0402 (+3V3, LED_A)
+  D1 = led red 0603 { A: LED_A, K: GND }
+}
+
+block filt "RC filter" {
+  R4 = res 4k7 0402 (+3V3, FILT)
+  C3 = cap 100n 0402 (FILT, GND)
+  R5 = res 1M 0402 (FILT, GND)
+}
