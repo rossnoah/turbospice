@@ -1,5 +1,4 @@
 * D instance n= (number of series devices)
-* tspice: tier=known-diff reason="diode instance n= (series count) is ignored by tspice"
 .model DX D(Is=1e-14 N=1.2 Rs=0.5)
 I4 0 d 1m
 D4 d 0 DX n=3

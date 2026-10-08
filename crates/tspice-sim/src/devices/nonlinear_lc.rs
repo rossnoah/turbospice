@@ -65,6 +65,12 @@ struct NlDev {
     hkcl: [usize; 4],
     hrser: usize,
     rser: f64,
+    /// Charge multiplier: `m=` on a `Q=` capacitor (oracle,
+    /// coverage/elements/c_q_m: LTspice scales the charge by m).
+    scale: f64,
+    /// Parallel conductance 1/Rpar (inductors) and its matrix handles.
+    gpar: f64,
+    hpar: [usize; 4],
     /// State slots: q (or flux), i (or v).
     st: usize,
     // linearization
@@ -94,6 +100,9 @@ fn new_dev(e: &Element, key: &str) -> Result<NlDev, SimError> {
         hkcl: [0; 4],
         hrser: 0,
         rser: 0.0,
+        scale: 1.0,
+        gpar: 0.0,
+        hpar: [0; 4],
         st: 0,
         q: 0.0,
         grad: Vec::new(),
@@ -149,11 +158,9 @@ impl NlDev {
             self.dvals[k] = s.value(x);
         }
         let q = expr.eval_grad(&self.dvals, env, &mut self.scratch, &mut self.grad);
-        self.q = if q.is_finite() { q } else { 0.0 };
+        self.q = if q.is_finite() { q * self.scale } else { 0.0 };
         for g in self.grad.iter_mut() {
-            if !g.is_finite() {
-                *g = 0.0;
-            }
+            *g = if g.is_finite() { *g * self.scale } else { 0.0 };
         }
         let miss = match &self.prev {
             Some((q0, g0, d0)) => {
@@ -186,7 +193,9 @@ pub struct NlCapGroup {
 
 impl NlCapGroup {
     pub fn add(&mut self, e: &Element) -> Result<(), SimError> {
-        self.devs.push(new_dev(e, "q")?);
+        let mut d = new_dev(e, "q")?;
+        d.scale = param(e, &["m"]).unwrap_or(1.0);
+        self.devs.push(d);
         Ok(())
     }
 }
@@ -312,6 +321,12 @@ impl NlIndGroup {
         // no default series resistance, unlike a linear inductor (oracle:
         // 5 mA DC through `Flux=1m*tanh(x/10m)` gives exactly 0 V)
         d.rser = param(e, &["rser"]).unwrap_or(0.0);
+        // Rpar: a parallel resistor, its current included in I(L) like a
+        // linear inductor's (oracle, coverage/elements/l_flux_rpar)
+        d.gpar = match param(e, &["rpar"]) {
+            Some(r) if r > 0.0 && r.is_finite() => 1.0 / r,
+            _ => 0.0,
+        };
         self.devs.push(d);
         Ok(())
     }
@@ -341,6 +356,9 @@ impl DeviceGroup for NlIndGroup {
                 m.entry(d.br, d.b),
             ];
             d.hrser = m.entry(d.br, d.br);
+            if d.gpar != 0.0 {
+                d.hpar = m.conductance(d.a, d.b);
+            }
             d.h = d
                 .deps
                 .iter()
@@ -367,6 +385,9 @@ impl DeviceGroup for NlIndGroup {
             c.add(d.hkcl[2], 1.0);
             c.add(d.hkcl[3], -1.0);
             c.add(d.hrser, -d.rser);
+            if d.gpar != 0.0 {
+                c.stamp_g(&d.hpar, d.gpar);
+            }
             let miss = d.eval(c.x, &env);
             c.st.s[0][d.st] = d.q;
             let ag0 = c.integrate(d.st);
@@ -396,6 +417,9 @@ impl DeviceGroup for NlIndGroup {
             c.add_re(d.hkcl[2], 1.0);
             c.add_re(d.hkcl[3], -1.0);
             c.add_re(d.hrser, -d.rser);
+            if d.gpar != 0.0 {
+                c.stamp_g(&d.hpar, d.gpar);
+            }
             for (k, s) in d.deps.iter().enumerate() {
                 let z = Complex64::new(0.0, c.omega * d.grad[k]);
                 for (j, (_, sign)) in s.parts().into_iter().enumerate() {
@@ -432,7 +456,7 @@ impl DeviceGroup for NlIndGroup {
     }
     fn eval_outputs(&self, x: &[f64], st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
-            out.push(x[d.br]);
+            out.push(x[d.br] + d.gpar * (x[d.a] - x[d.b]));
             // reported as 0 at the operating point (oracle, as for the
             // hysteretic core)
             out.push(if self.dc_mode { 0.0 } else { st.s[0][d.st] });
@@ -440,7 +464,7 @@ impl DeviceGroup for NlIndGroup {
     }
     fn eval_outputs_ac(&self, x: &[Complex64], _omega: f64, out: &mut Vec<Complex64>) {
         for d in &self.devs {
-            out.push(x[d.br]);
+            out.push(x[d.br] + (x[d.a] - x[d.b]) * d.gpar);
             let mut f = Complex64::new(0.0, 0.0);
             for (k, s) in d.deps.iter().enumerate() {
                 f += s.value_c(x) * d.grad[k];

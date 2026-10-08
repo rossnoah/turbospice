@@ -38,7 +38,6 @@ types_switch tier=known-diff reason="wrong-result: ISWITCH(ion=1m ioff=0) stays 
 # Diode
 diode_ac1 tier=known-diff reason="small-diff: reverse-biased diode diffusion capacitance tt*gd omitted (LTspice keeps it; fA-level currents at -3 V)"
 diode_ac2 tier=known-diff reason="unsupported: diode vp (soft-recovery) ignored in .ac (big change at GHz); also ffcs 5%"
-diode_dc5 tier=known-diff reason="unsupported: diode instance mfact/mfactor (aliases of m), instance n= and rpar= are ignored"
 diode_temp3 tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
 diode_tran_tt tier=known-diff reason="wrong-result: tt=1n reverse recovery: LTspice node goes below source during turn-off (-0.73 V vs -1.75 V at 201 ns)"
 diode_tran_vp tier=known-diff reason="unsupported: diode vp (soft-recovery) ignored in transient"
@@ -101,8 +100,6 @@ res_noise_lf tier=known-diff reason="unsupported: resistor flicker noise (lf) no
 res_noise_wf tier=known-diff reason="unsupported: resistor flicker noise (wf) not modelled"
 res_noise_noise tier=known-diff reason="unsupported: RES model noise=0 (noiseless) ignored; vector set differs"
 res_noise_ipnoise tier=known-diff reason="small-diff: instance noise=0: noise vector set differs (LTspice drops v(R1))"
-res_temp3 tier=known-diff reason="unsupported: resistor instance tc2= (without tc1) ignored"
-res_temp4 tier=known-diff reason="unsupported: resistor instance mfact/mfactor (aliases of m) ignored"
 # VBIC
 vbic_ac5 tier=known-diff reason="wrong-result: VBIC instance area=0.1 in .ac: LTspice small-signal currents 10x ours (area not applied in AC there?)"
 vbic_dc1 tier=known-diff reason="small-diff: VBIC is=1e-14 high-injection current 2% off"
@@ -140,4 +137,3 @@ ekv_dcauto* tier=known-diff reason="unsupported: EKV (level 12) not implemented"
 hisimhv_dcauto* tier=known-diff reason="unsupported: HiSIM-HV (level 73) not implemented"
 mextram_dcauto* tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
 cpl_tran_dimension tier=known-diff reason="unsupported: CPL coupled line (P element) not implemented"
-cap_ac7 tier=known-diff reason="unsupported: capacitor instance tc= (temperature coefficient) ignored; only the 27 C run matches"

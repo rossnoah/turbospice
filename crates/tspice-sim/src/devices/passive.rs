@@ -42,17 +42,19 @@ pub struct ResistorGroup {
 }
 
 /// Instance tempco list: `tc1`, `tc2`, ... as stored by the front end.
+/// A missing lower order counts as 0 (oracle, models/res/res_temp3:
+/// `tc2=` alone is honoured).
 fn instance_tcs(e: &Element) -> Vec<f64> {
-    let mut tc = Vec::new();
-    for i in 1.. {
-        match e.params.get(&format!("tc{i}")) {
-            Some(v) => tc.push(*v),
-            None if i == 1 => match e.params.get("tc") {
-                Some(v) => tc.push(*v),
-                None => break,
-            },
-            None => break,
-        }
+    let mut tc: Vec<f64> = (1..=9)
+        .map(|i| e.params.get(&format!("tc{i}")).copied().unwrap_or(0.0))
+        .collect();
+    if !e.params.contains_key("tc1")
+        && let Some(v) = e.params.get("tc")
+    {
+        tc[0] = *v;
+    }
+    while tc.last() == Some(&0.0) {
+        tc.pop();
     }
     tc
 }
@@ -124,7 +126,8 @@ impl ResistorGroup {
             ],
             tnom: model.and_then(|m| mgiven(Some(m), "tnom").then(|| mp(Some(m), "tnom", 27.0))),
             temp: param(e, &["temp"]),
-            m: param(e, &["m"]).unwrap_or(1.0),
+            // `mfactor`/`mfact` are aliases of `m` (oracle, models/res/res_temp4)
+            m: param(e, &["m", "mfactor", "mfact"]).unwrap_or(1.0),
             g: 0.0,
             noiseless: super::has_flag(e, "noiseless"),
             h: [0; 4],
@@ -236,6 +239,9 @@ struct Capacitor {
     c0: f64,
     /// Model tempcos `tc1`, `tc2` and their reference temperature.
     tc: [f64; 2],
+    /// Instance tempcos (`tc=`, `tc1=`, ...; oracle, models/cap/cap_ac7),
+    /// multiplying the model factor.
+    itc: Vec<f64>,
     tnom: Option<f64>,
     temp: Option<f64>,
     gleak: f64,
@@ -285,12 +291,13 @@ impl CapacitorGroup {
         let tc = [mp(model, "tc1", 0.0), mp(model, "tc2", 0.0)];
         let tnom = model.and_then(|m| mgiven(Some(m), "tnom").then(|| mp(Some(m), "tnom", 27.0)));
         let temp = param(e, &["temp"]);
+        let itc = instance_tcs(e);
         let c0 = c;
-        let c = if tc == [0.0; 2] {
+        let c = if tc == [0.0; 2] && itc.is_empty() {
             c
         } else {
             let dt = temp.unwrap_or(p.temp) - tnom.unwrap_or(p.tnom);
-            c0 * poly_tc(&tc, dt)
+            c0 * poly_tc(&tc, dt) * poly_tc(&itc, dt)
         };
         let rpar = param(e, &["rpar"]);
         self.devs.push(Capacitor {
@@ -301,6 +308,7 @@ impl CapacitorGroup {
             c,
             c0,
             tc,
+            itc,
             tnom,
             temp,
             // Implicit leak C*gfarad (DC/tran only); an explicit Rpar replaces it.
@@ -344,9 +352,9 @@ impl DeviceGroup for CapacitorGroup {
     }
     fn set_temp(&mut self, temp: f64, p: &SimParams) {
         for d in &mut self.devs {
-            if d.tc != [0.0; 2] {
+            if d.tc != [0.0; 2] || !d.itc.is_empty() {
                 let dt = d.temp.unwrap_or(temp) - d.tnom.unwrap_or(p.tnom);
-                d.c = d.c0 * poly_tc(&d.tc, dt);
+                d.c = d.c0 * poly_tc(&d.tc, dt) * poly_tc(&d.itc, dt);
             }
         }
     }
@@ -529,6 +537,12 @@ struct Inductor {
     a: usize,
     b: usize,
     l: f64,
+    /// Inductance before the temperature factor (already divided by m).
+    l0: f64,
+    /// Instance polynomial tempcos (`tc1`, `tc2`, ...) and `temp=`
+    /// (oracle, coverage/elements/l_tc_temp: L*(1 + tc1 dt + tc2 dt^2)).
+    tc: Vec<f64>,
+    temp: Option<f64>,
     rser: f64,
     /// Rser was given explicitly (the implicit 1 mOhm is noiseless).
     rser_given: bool,
@@ -547,6 +561,7 @@ struct Inductor {
 struct Coupling {
     i: usize,
     j: usize,
+    k: f64,
     m: f64,
     hij: usize,
     hji: usize,
@@ -564,16 +579,22 @@ pub struct InductorGroup {
 }
 
 impl InductorGroup {
-    pub fn add(&mut self, e: &Element, _p: &SimParams) -> Result<(), SimError> {
+    pub fn add(&mut self, e: &Element, p: &SimParams) -> Result<(), SimError> {
         let l = param(e, &["l", "value", "inductance"])
             .ok_or_else(|| SimError::Setup(format!("{}: missing inductance", e.name)))?;
         let m = param(e, &["m"]).unwrap_or(1.0);
         let rpar = param(e, &["rpar"]);
+        let tc = instance_tcs(e);
+        let temp = param(e, &["temp"]);
+        let lt = l / m * poly_tc(&tc, temp.unwrap_or(p.temp) - p.tnom);
         self.devs.push(Inductor {
             name: e.name.clone(),
             a: e.nodes[0] as usize,
             b: e.nodes[1] as usize,
-            l: l / m,
+            l: lt,
+            l0: l / m,
+            tc,
+            temp,
             // NaN marks "not given": resolved in `finish` (default 1 mΩ).
             rser: param(e, &["rser"]).map(|r| r / m).unwrap_or(f64::NAN),
             rser_given: param(e, &["rser"]).is_some(),
@@ -645,6 +666,7 @@ impl InductorGroup {
                     self.couplings.push(Coupling {
                         i,
                         j,
+                        k,
                         m,
                         hij: 0,
                         hji: 0,
@@ -687,6 +709,17 @@ impl InductorGroup {
 impl DeviceGroup for InductorGroup {
     fn kind(&self) -> &'static str {
         "L"
+    }
+    fn set_temp(&mut self, temp: f64, p: &SimParams) {
+        if self.devs.iter().all(|d| d.tc.is_empty()) {
+            return;
+        }
+        for d in &mut self.devs {
+            d.l = d.l0 * poly_tc(&d.tc, d.temp.unwrap_or(temp) - p.tnom);
+        }
+        for c in &mut self.couplings {
+            c.m = c.k * (self.devs[c.i].l * self.devs[c.j].l).sqrt();
+        }
     }
     fn len(&self) -> usize {
         self.devs.len()

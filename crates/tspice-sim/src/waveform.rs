@@ -20,6 +20,9 @@ pub enum Waveform {
         ton: f64,
         tper: f64,
         ncycles: Option<f64>,
+        /// `halfsine` instance flag: half-cosine edges instead of linear
+        /// ones (oracle: 0.1465 a quarter into the rise = (1-cos(pi/4))/2).
+        halfsine: bool,
     },
     Sin {
         voff: f64,
@@ -103,6 +106,7 @@ impl Waveform {
                     ton,
                     tper,
                     ncycles,
+                    halfsine: false,
                 }
             }
             &SourceSpec::Sin {
@@ -215,10 +219,18 @@ impl Waveform {
                 ton,
                 tper,
                 ncycles,
+                halfsine,
             } => {
                 if t < td {
                     return v1;
                 }
+                let shape = |u: f64| {
+                    if halfsine {
+                        0.5 - 0.5 * (std::f64::consts::PI * u).cos()
+                    } else {
+                        u
+                    }
+                };
                 let mut tt = t - td;
                 if tper > 0.0 {
                     let cycle = (tt / tper).floor();
@@ -239,7 +251,7 @@ impl Waveform {
                 }
                 if tt < tr {
                     if tr > 0.0 {
-                        v1 + (v2 - v1) * tt / tr
+                        v1 + (v2 - v1) * shape(tt / tr)
                     } else {
                         v2
                     }
@@ -247,7 +259,7 @@ impl Waveform {
                     v2
                 } else if tt < tr + ton + tf {
                     if tf > 0.0 {
-                        v2 + (v1 - v2) * (tt - tr - ton) / tf
+                        v2 + (v1 - v2) * shape((tt - tr - ton) / tf)
                     } else {
                         v1
                     }
@@ -606,6 +618,7 @@ mod tests {
             ton: 2.0,
             tper: 10.0,
             ncycles: Some(2.0),
+            halfsine: false,
         };
         assert_eq!(w.value(0.5), 0.0);
         assert_eq!(w.value(1.5), 0.5);
