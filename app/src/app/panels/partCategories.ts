@@ -26,7 +26,7 @@ export const LABELS: Readonly<Record<string, string>> = {
   ind: "Inductor",
   ind2: "Inductor (dot)",
   ferritebead: "Ferrite bead",
-  ferritebead2: "Bead (solid)",
+  ferritebead2: "Bead (alt)",
   xtal: "Crystal",
   voltage: "Voltage",
   current: "Current",

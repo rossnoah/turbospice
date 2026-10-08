@@ -11,6 +11,8 @@ describe("Components panel categories", () => {
   it("gives well-known symbols friendly names", () => {
     expect(tileLabel("res")).toBe("Resistor");
     expect(tileLabel("ind2")).toBe("Inductor (dot)");
+    // The second bead symbol: "(alt)" like res2, with no claim about how it looks.
+    expect(tileLabel("ferritebead2")).toBe("Bead (alt)");
     expect(tileLabel("LT1001")).toBe("LT1001");
   });
   it("orders tiles in the curated order, then by name", () => {
