@@ -132,20 +132,15 @@ fn evaluate_runs(
 }
 
 /// A stepped `.op` (one single-point run per step, the innermost step value
-/// as a `param`/`temperature` first vector) regrouped as LTspice's stepped
+/// as first vector) regrouped as LTspice's stepped
 /// "Operating Point" plot, which `.meas` sees: one run per combination of the
 /// outer steps, its points sorted by the innermost step value (oracle
 /// OQ-D3). Without the outer step parameters (data read back from a `.raw`)
 /// a new group starts wherever the axis restarts. `None` when `ds` is not a stepped `.op`.
 pub fn stepped_op_plot(ds: &Dataset) -> Option<Dataset> {
-    use crate::dataset::{Columns, VarKind};
-    if ds.analysis != AnalysisKind::Operating
-        || ds.total_points() < 2
-        || !matches!(
-            ds.variables.first().map(|v| v.kind),
-            Some(VarKind::Param | VarKind::Temperature)
-        )
-    {
+    use crate::dataset::Columns;
+    // only a stepped .op has more than one operating point
+    if ds.analysis != AnalysisKind::Operating || ds.total_points() < 2 {
         return None;
     }
     let by_params =

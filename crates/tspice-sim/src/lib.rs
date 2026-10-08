@@ -356,6 +356,17 @@ fn run_step(c: &FlatCircuit, sub: &SimOptions, stepped: bool) -> Result<Dataset,
         // typed `param` / `temperature` in the .raw (oracle)
         let (name, kind) = if name.eq_ignore_ascii_case("temp") {
             ("temperature".to_string(), VarKind::Temperature)
+        } else if c.stepped_sources.contains(name) {
+            let current = c.elements.iter().any(|e| {
+                e.name.eq_ignore_ascii_case(name)
+                    && e.kind == tspice_netlist::circuit::ElementKind::CurrentSource
+            });
+            let kind = if current {
+                VarKind::Current
+            } else {
+                VarKind::Voltage
+            };
+            (name.clone(), kind)
         } else {
             (name.clone(), VarKind::Param)
         };

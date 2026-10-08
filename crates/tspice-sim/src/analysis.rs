@@ -315,10 +315,20 @@ fn dc(
         }
     }
     let plan = OutPlan::new(eng, &ckt.saves);
+    // typed `temperature` / `voltage` / `current` in the .raw (oracle)
     let axis_name = if sweeps[0].source.eq_ignore_ascii_case("temp") {
-        ("temperature".to_string(), VarKind::Other)
+        ("temperature".to_string(), VarKind::Temperature)
     } else {
-        (element_display(ckt, &sweeps[0].source), VarKind::Voltage)
+        let current = ckt.elements.iter().any(|e| {
+            e.name.eq_ignore_ascii_case(&sweeps[0].source)
+                && e.kind == tspice_netlist::circuit::ElementKind::CurrentSource
+        });
+        let kind = if current {
+            VarKind::Current
+        } else {
+            VarKind::Voltage
+        };
+        (element_display(ckt, &sweeps[0].source), kind)
     };
     let mut vars = vec![Variable {
         name: axis_name.0,
@@ -1007,7 +1017,24 @@ fn ac(
     let m = solve_op(eng, true)?;
     // Sweep::points() implements LTspice's point generation (oracle OQ-D2)
     let freqs = sweep.points();
-    let plan = OutPlan::new(eng, &ckt.saves).without_flux();
+    // level-6 MOSFETs have no small-signal model in LTspice: their
+    // currents aren't in the .ac raw (oracle, mos/charge_ac)
+    let no_ac: Vec<String> = ckt
+        .elements
+        .iter()
+        .filter(|e| {
+            e.kind == tspice_netlist::circuit::ElementKind::Mosfet
+                && e.model
+                    .as_ref()
+                    .and_then(|m| ckt.models.get(m))
+                    .and_then(|m| m.params.get("level"))
+                    == Some(&6.0)
+        })
+        .map(|e| element_display(ckt, &e.name))
+        .collect();
+    let plan = OutPlan::new(eng, &ckt.saves)
+        .without_flux()
+        .without_devices(&no_ac);
     let specs: Vec<&tspice_netlist::circuit::NetSpec> = if ckt.nets.is_empty() {
         ckt.net.iter().collect()
     } else {

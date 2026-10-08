@@ -949,7 +949,7 @@ turbo-spice applies the correction in `tspice-session` (`prep::fix_step_signs`) 
 
 ## Netlist and output naming parity (engine workstream, 2026-10-07)
 
-Oracle runs with our own circuits; each answer is covered by the conformance case named in brackets.
+Oracle runs with our own circuits; each answer is covered by the conformance case named in brackets. The harness now checks every case's vector names, types and aliases against the golden `.raw`/`.op.raw` (`vars=any` opts out); the only remaining difference is `ltra/ltra_rc`, where LTspice's own output is unstable (a fresh run of the same netlist writes `I(C6)`, which the golden lacks, and sometimes aborts with "Time step too small").
 
 | Question | Answer |
 |---|---|
@@ -965,6 +965,9 @@ Oracle runs with our own circuits; each answer is covered by the conformance cas
 | Unicode `≠ ≥ ≤` after a number | They end the number: `V=2≠3` is 1, `(3≥2)+(1≤0)*10` is 1. `exp(240)` = 9.51465968657605e100, `log(-1)` = -8.74900289913205e99, `ln(0)` = -231.124863945902. [`behavioral/unicode_ops_exp_limit`] |
 | `.meas` precision | Without `numdgt>6` the measurements see the single-precision stored data (the axis stays double): `FIND V(a)` of 1/3 prints 0.333333343267. [`meas/single_precision`] |
 | `.meas` on a stepped `.op` | Measured on the stepped "Operating Point" plot: the first `.step` (sorted ascending) is the axis, one result row per outer step. `FIND V(a)` without `AT` reports the first point with `at <axis value>`. [`meas/stepped_op_plot`] |
+| Axis vector types | `.dc temp` axis `temperature`; `.dc I1` axis `current` (a V source: `voltage`); a stepped `.op` axis is `param`, `temperature`, or for `.step V1 …` / `.step I1 …` `voltage` / `current` (`.step param v1` stays `param`). [`analysis/dc_temp_diode`, `magnetics/adv_chan_dc`, `step/source_value`] |
+| Pins wired only to a URC (`U`) line | No `Ix` vector (pins to `T` or `O` lines do get one). [`subckt/adv_lines_sub`] |
+| Level-6 MOSFETs in `.ac` | Their terminal currents are not in the `.ac` raw (no small-signal model); they are in its `.op.raw`. [`mos/charge_ac`] |
 | Trivial OP with A-devices | With every source zero, a circuit with an A-device still reports `Direct Newton iteration succeeded in finding operating point.`, never `found by inspection`. [`sim/adevice_no_inspection`] |
 | `Trigger=` on a current source | Not accepted: `Unknown parameter` under `Trigger=… tripdv=…` (to the end of the line). |
 

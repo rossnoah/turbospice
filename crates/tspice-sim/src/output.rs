@@ -164,12 +164,21 @@ impl OutPlan {
 
     /// Without the inductor `L1:flux` vectors: LTspice writes them in the
     /// `.op`, `.dc` and `.tran` raws but not in `.ac` ones (oracle).
-    pub fn without_flux(mut self) -> Self {
-        let keep: Vec<bool> = self
-            .vars
-            .iter()
-            .map(|v| !v.name.ends_with(":flux"))
-            .collect();
+    pub fn without_flux(self) -> Self {
+        self.without(|n| n.ends_with(":flux"))
+    }
+
+    /// Without the terminal currents (`Id(M5)`, ...) of these devices
+    /// (display names).
+    pub fn without_devices(self, devices: &[String]) -> Self {
+        if devices.is_empty() {
+            return self;
+        }
+        self.without(|n| terminal_current_device(n).is_some_and(|d| devices.iter().any(|x| x == d)))
+    }
+
+    fn without(mut self, drop: impl Fn(&str) -> bool) -> Self {
+        let keep: Vec<bool> = self.vars.iter().map(|v| !drop(&v.name)).collect();
         let mut k = keep.iter();
         self.vars.retain(|_| *k.next().unwrap());
         let mut k = keep.iter();

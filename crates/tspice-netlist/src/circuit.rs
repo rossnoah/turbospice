@@ -64,6 +64,10 @@ pub struct FlatCircuit {
     /// `[("rload", 10.0), ("temp", 27.0)]`. Empty when nothing is stepped.
     /// Names: param name, `temp`, source name, or `model(param)`.
     pub step_params: Vec<(String, f64)>,
+    /// The `step_params` names that step an independent source's value
+    /// (`.step V1 1 5 1`), as opposed to a parameter, `temp` or a model
+    /// parameter.
+    pub stepped_sources: Vec<String>,
     /// LTspice display names for elements, keyed by `Element::name`:
     /// instance path lower-case, leaf as written (`xtop:x2:Rq`), which is how
     /// LTspice names device currents in the `.raw` file.

@@ -75,8 +75,9 @@ pub struct CaseMeta {
     pub edge_level: Option<f64>,
     /// Signals whose edges are compared (default: every compared signal when edge_level is set).
     pub edge_signals: Vec<String>,
-    /// `vars=exact`: the `.raw`/`.op.raw` vector names must equal LTspice's,
-    /// in order and case (normally extra vectors on our side are ignored).
+    /// The `.raw`/`.op.raw` vector names (with type and alias columns) must
+    /// equal LTspice's, in order and case. On by default; `vars=any` turns it
+    /// off (extra vectors on our side are then ignored).
     #[serde(default)]
     pub exact_vars: bool,
 }
@@ -126,7 +127,7 @@ impl CaseMeta {
             signals: Vec::new(),
             edge_level: None,
             edge_signals: Vec::new(),
-            exact_vars: false,
+            exact_vars: true,
         };
         let num = |v: &str| v.parse::<f64>().ok();
         let list = |v: &str| {
@@ -150,7 +151,7 @@ impl CaseMeta {
                 "edge_level" => m.edge_level = Some(num(v).unwrap_or(f64::NAN)),
                 "edge_signals" => m.edge_signals = list(v),
                 "signals" => m.signals = list(v),
-                "vars" => m.exact_vars = v.eq_ignore_ascii_case("exact"),
+                "vars" => m.exact_vars = !v.eq_ignore_ascii_case("any"),
                 _ => {}
             }
         }

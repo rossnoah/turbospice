@@ -136,7 +136,9 @@ fn pin_conducts(ckt: &FlatCircuit, pin: &tspice_netlist::circuit::SubcktPin) -> 
             e.kind,
             ElementKind::Vcvs | ElementKind::Vccs | ElementKind::VSwitch
         ) && ti >= 2;
-        !control_only
+        // a URC line's terminals give no pin current either (oracle,
+        // subckt/adv_lines_sub)
+        !control_only && e.kind != ElementKind::Urc
     })
 }
 

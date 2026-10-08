@@ -1286,17 +1286,14 @@ fn has_meas(plan: &Option<crate::measure::MeasPlan>) -> bool {
 /// The data as a single-precision `.raw` holds it: every real value rounded
 /// to f32 except the time/frequency/sweep axis.
 fn single_precision(ds: &Dataset) -> Dataset {
-    use tspice_wave::dataset::{AnalysisKind, Columns, VarKind};
+    use tspice_wave::dataset::{AnalysisKind, Columns};
     let mut out = ds.clone();
     // a stepped .op's step-value axis stays double too (oracle)
     let skip = usize::from(
         !matches!(
             ds.analysis,
             AnalysisKind::Operating | AnalysisKind::TransferFunction
-        ) || matches!(
-            ds.variables.first().map(|v| v.kind),
-            Some(VarKind::Param | VarKind::Temperature)
-        ),
+        ) || (ds.analysis == AnalysisKind::Operating && ds.total_points() > 1),
     );
     for r in out.runs.iter_mut() {
         if let Columns::Real(cols) = &mut r.columns {
