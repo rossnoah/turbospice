@@ -212,7 +212,7 @@ export function tspiceDevApi(): Plugin {
                 join(h, "Library/Application Support/LTspice/lib"),
                 join(h, "Documents/LTspice/lib"),
                 join(h, "AppData/Local/LTspice/lib"),
-                dev ? join(dev, "re/extract/lib/lib") : undefined,
+                // Never the reverse-engineering extract under re/ (clean-room rule).
               ].filter((p): p is string => !!p && existsSync(join(p, "sym")));
               return json({
                 home: h,

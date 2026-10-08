@@ -115,7 +115,22 @@ export function normalizeSettings(raw: unknown): Settings {
   const obj = raw && typeof raw === "object" ? (raw as Partial<Settings>) : {};
   const out = { ...DEFAULT_SETTINGS, ...obj };
   out.ext = { ...(obj.ext ?? {}) };
+  // Clean-room rule: never resolve symbols or models from the
+  // reverse-engineering extract (`re/extract`), even if an older build
+  // auto-detected it.
+  if (isReExtract(out.ltspiceLib)) {
+    out.ltspiceLib = "";
+    out.ltspiceLibDetected = false;
+  }
+  for (const k of ["symbolPaths", "disabledSymbolPaths", "libraryPaths"] as const) {
+    if (Array.isArray(out[k])) out[k] = out[k].filter((p) => !isReExtract(p));
+  }
   return out;
+}
+
+/** A path inside the repo's reverse-engineering extract (`re/extract/...`). */
+export function isReExtract(p: string | undefined): boolean {
+  return !!p && /(^|[\\/])re[\\/]extract([\\/]|$)/.test(p);
 }
 
 function load(): Settings {

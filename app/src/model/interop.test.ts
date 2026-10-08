@@ -132,7 +132,8 @@ describe("Rust <-> editing model mapping", () => {
 
 // Real-file round trip through the editing model. The corpus is local-only
 // and never copied into the repo.
-const CORPUS_DIRS = ["/Users/noah/Code/turbo-spice/re/extract/examples/examples", "/Users/noah/Documents/LTspice"].filter((d) => existsSync(d));
+// The user's own LTspice files only (never the re/extract tree: clean-room rule).
+const CORPUS_DIRS = [process.env.TSPICE_INTEROP_CORPUS ?? "", "/Users/noah/Documents/LTspice"].filter((d) => existsSync(d));
 
 function collect(dir: string, out: string[], limit: number): void {
   if (out.length >= limit) return;

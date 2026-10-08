@@ -41,6 +41,18 @@ describe("namespaced settings", () => {
     expect(s.pinnedRecent).toEqual([]);
     expect(s.ext).toEqual({});
   });
+
+  it("drops library paths inside the re/extract tree (clean-room rule)", () => {
+    const s = normalizeSettings({
+      ltspiceLib: "/Users/x/turbo-spice/re/extract/lib/lib",
+      ltspiceLibDetected: true,
+      symbolPaths: ["/Users/x/syms", "C:\\tree\\re\\extract\\lib\\lib\\sym"],
+    });
+    expect(s.ltspiceLib).toBe("");
+    expect(s.ltspiceLibDetected).toBe(false);
+    expect(s.symbolPaths).toEqual(["/Users/x/syms"]);
+    expect(normalizeSettings({ ltspiceLib: "/Users/x/Library/LTspice/lib" }).ltspiceLib).toBe("/Users/x/Library/LTspice/lib");
+  });
 });
 
 describe("settings file", () => {
