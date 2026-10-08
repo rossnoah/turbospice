@@ -1211,3 +1211,12 @@ Oracle runs (LTspice 26.1.1). A self-contained KiCad design imported with `scope
 | `.subckt DUT tspice_tie params: R2=1k` with a body that never uses `tspice_tie`, instantiated as `Xdut 0 DUT R2=1k` | Runs; no floating-node warning (the pin is node 0 outside). |
 
 turbo-spice accepts a pin-less `.subckt` but now warns that LTspice rejects it. `tspice kicad import` gives a port-less DUT the placeholder pin `tspice_tie`, tied to node 0 in the testbench.
+## Oracle convergence limits seen while making the discrete-library goldens
+
+Oracle runs (library workstream, 2026-10-08, LTspice 26.1.1, `.tran` with `.options numdgt=16 plotwinsize=0`). These are LTspice failures, not behaviour to copy; the datasheet test circuits under `conformance/circuits/library/` avoid them.
+
+| Circuit | Observed |
+|---|---|
+| p-channel `VDMOS` (`pchan`, `BV=55 Rb=1.6 Is=1.6e-10 N=1.2`) held in body-diode breakdown: `Ibv 0 bv -250u`, `Mbv bv 0 0 M` | No operating point (Gmin, source stepping and pseudo-transient all fail). Feeding it from -80 V through 100 kOhm also fails; ramping the current from 0 in 0.2 us gets past the OP but stops with "Time step too small ... trouble with instance Mbv" at 3.1 us. The n-channel mirror (same model without `pchan`, +250 uA) converges directly. turbo-spice converges in all three. |
+| Ideal voltage source straight on a power `VDMOS` drain with the gate tied to the source (`Vda da 0 24`, `Vca g 0 0`, `M da g 0 IRF3205-like`) | "Simulation tolerance relaxed" warnings from t = 2.4 ps on, then no progress until the 300 s run timeout. `Rser=1m` on the source fixes it. |
+| Ideal source reverse-biasing a 27 V zener at 18.9 V (`Vlk lk 0 18.9`, `D 0 lk BV=27 IBV=5m NBV=6.9 Cjo=100p`) | The OP converges, then the transient makes no progress until the run timeout. `Rser=1m` fixes it. Other zeners of the same family (other `BV`, `NBV`) run normally. |

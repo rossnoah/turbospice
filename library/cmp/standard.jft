@@ -1,14 +1,22 @@
-* TurboSpice clean-room starter models (JFETs).
+* TurboSpice clean-room models (JFETs).
 * Fitted by library/tools/fit_models.py from public datasheet figures
-* (library/models/datasheet_figures.json); see library/models/PROVENANCE.md.
-* First-order fits for getting started, not vendor models.
-.model J310 NJF(Vto=-3 Beta=0.003889 Lambda=0.02 Rd=1 Rs=1 Cgs=2.5e-12 Cgd=1.051e-11 Pb=0.6 Is=1e-14 mfg=onsemi)
-.model J113 NJF(Vto=-1.5 Beta=0.002667 Lambda=0.02 Rd=1 Rs=1 Cgs=4e-12 Cgd=1.261e-11 Pb=0.6 Is=1e-14 mfg=onsemi)
-.model 2N5457 NJF(Vto=-1.8 Beta=0.0009259 Lambda=0.004 Rd=1 Rs=1 Cgs=3e-12 Cgd=6.305e-12 Pb=0.6 Is=1e-14 mfg=onsemi)
-.model 2N5484 NJF(Vto=-1.2 Beta=0.001736 Lambda=0.004 Rd=1 Rs=1 Cgs=4e-12 Cgd=4.203e-12 Pb=0.6 Is=1e-14 mfg=onsemi)
-.model 2N4416 NJF(Vto=-2.5 Beta=0.0016 Lambda=0.01 Rd=1 Rs=1 Cgs=3.2e-12 Cgd=3.363e-12 Pb=0.6 Is=1e-14 mfg=Vishay)
-.model MPF102 NJF(Vto=-3 Beta=0.0008889 Lambda=0.01 Rd=1 Rs=1 Cgs=4e-12 Cgd=1.261e-11 Pb=0.6 Is=1e-14 mfg=onsemi)
-.model BF245A NJF(Vto=-1.2 Beta=0.002778 Lambda=0.01 Rd=1 Rs=1 Cgs=2.9e-12 Cgd=4.623e-12 Pb=0.6 Is=1e-14 mfg=NXP)
-.model J175 PJF(Vto=4.5 Beta=0.001235 Lambda=0.02 Rd=1 Rs=1 Cgs=7e-12 Cgd=2.102e-11 Pb=0.6 Is=1e-14 mfg=onsemi)
-.model J270 PJF(Vto=1.2 Beta=0.004167 Lambda=0.02 Rd=1 Rs=1 Cgs=1.2e-11 Cgd=1.261e-11 Pb=0.6 Is=1e-14 mfg=Vishay)
-.model 2N5460 PJF(Vto=2 Beta=0.00075 Lambda=0.01 Rd=1 Rs=1 Cgs=4e-12 Cgd=4.203e-12 Pb=0.6 Is=1e-14 mfg=onsemi)
+* (library/models/datasheet_figures.json); see library/models/PROVENANCE.md
+* and library/INDEX.md. Not vendor models: for exact results use the
+* manufacturer's model.
+.model J310 NJF(Vto=-3 Beta=0.003241 Lambda=0.02 Rd=1 Rs=1 Cgs=4e-12 Cgd=7.566e-12 Pb=0.6 Is=1e-14 mfg=onsemi)
+.model MMBFJ310 NJF(Vto=-3 Beta=0.003241 Lambda=0.02 Rd=1 Rs=1 Cgs=4e-12 Cgd=7.566e-12 Pb=0.6 Is=1e-14 mfg=onsemi)
+.model J111 NJF(Vto=-4.5 Beta=0.006173 Lambda=0.02 Rd=1 Rs=1 Cgs=5e-12 Cgd=2.102e-11 Pb=0.6 Is=1e-14 mfg=onsemi)
+.model J112 NJF(Vto=-2.5 Beta=0.006061 Lambda=0.02 Rd=1 Rs=1 Cgs=5e-12 Cgd=2.102e-11 Pb=0.6 Is=1e-14 mfg=onsemi)
+.model J113 NJF(Vto=-1.5 Beta=0.004902 Lambda=0.02 Rd=1 Rs=1 Cgs=5e-12 Cgd=2.102e-11 Pb=0.6 Is=1e-14 mfg=onsemi)
+.model 2N5457 NJF(Vto=-2 Beta=0.0007075 Lambda=0.004 Rd=1 Rs=1 Cgs=3e-12 Cgd=6.305e-12 Pb=0.6 Is=1e-14 mfg=onsemi)
+.model 2N5458 NJF(Vto=-3.429 Beta=0.0004815 Lambda=0.004 Rd=1 Rs=1 Cgs=3e-12 Cgd=6.305e-12 Pb=0.6 Is=1e-14 mfg=onsemi)
+.model 2N5459 NJF(Vto=-4.5 Beta=0.0004193 Lambda=0.004 Rd=1 Rs=1 Cgs=3e-12 Cgd=6.305e-12 Pb=0.6 Is=1e-14 mfg=onsemi)
+.model 2N5484 NJF(Vto=-1.111 Beta=0.00191 Lambda=0.004 Rd=1 Rs=1 Cgs=4e-12 Cgd=4.203e-12 Pb=0.6 Is=1e-14 mfg=onsemi)
+.model 2N4416 NJF(Vto=-3.333 Beta=0.0007826 Lambda=0.01 Rd=1 Rs=1 Cgs=3e-12 Cgd=2.942e-12 Pb=0.6 Is=1e-14 mfg=Vishay)
+.model MMBF4416 NJF(Vto=-3.333 Beta=0.0007826 Lambda=0.01 Rd=1 Rs=1 Cgs=3e-12 Cgd=2.942e-12 Pb=0.6 Is=1e-14 mfg=onsemi)
+.model 2N3819 NJF(Vto=-4 Beta=0.0005435 Lambda=0.01 Rd=1 Rs=1 Cgs=4e-12 Cgd=8.406e-12 Pb=0.6 Is=1e-14 mfg=Fairchild)
+.model MPF102 NJF(Vto=-4 Beta=0.0005435 Lambda=0.01 Rd=1 Rs=1 Cgs=4e-12 Cgd=8.406e-12 Pb=0.6 Is=1e-14 mfg=onsemi)
+.model BF245A NJF(Vto=-2 Beta=0.0008696 Lambda=0.01 Rd=1 Rs=1 Cgs=3e-12 Cgd=4.623e-12 Pb=0.6 Is=1e-14 mfg=NXP)
+.model J175 PJF(Vto=-4.5 Beta=0.001425 Lambda=0.02 Rd=1 Rs=1 Cgs=6e-12 Cgd=2.102e-11 Pb=0.6 Is=1e-14 mfg=onsemi)
+.model J270 PJF(Vto=-1.2 Beta=0.003205 Lambda=0.02 Rd=1 Rs=1 Cgs=1.2e-11 Cgd=1.261e-11 Pb=0.6 Is=1e-14 mfg=Vishay)
+.model 2N5460 PJF(Vto=-2.4 Beta=0.0004529 Lambda=0.01 Rd=1 Rs=1 Cgs=4e-12 Cgd=4.203e-12 Pb=0.6 Is=1e-14 mfg=onsemi)
