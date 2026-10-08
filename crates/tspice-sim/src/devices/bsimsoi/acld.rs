@@ -31,6 +31,7 @@ pub fn ac_load(
     mult: f64,
     st0: &[f64],
     omega: f64,
+    gmin: f64,
     mat: &mut [Complex64],
 ) {
     let mut selfheat: f64 = 0.0;

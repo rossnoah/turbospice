@@ -1,0 +1,23 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_67908_28691/op_selfheat.cir
+Start Time: Thu Oct  8 02:59:46 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+M1: Warning: Pd = 0 is less than W.
+M1: Warning: Ps = 0 is less than W.
+M2: Warning: Pd = 0 is less than W.
+M2: Warning: Ps = 0 is less than W.
+Direct Newton iteration succeeded in finding operating point.
+Direct Newton iteration succeeded in finding operating point.
+Direct Newton iteration succeeded in finding operating point.
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.168 seconds.
+Total iterations: 9
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_67908_28691/op_selfheat.cir
+

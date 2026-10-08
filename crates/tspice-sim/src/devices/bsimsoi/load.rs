@@ -4774,7 +4774,10 @@ pub fn load(model: &Model, pParam: &SizeDep, here: &mut Inst, h: &H, mult: f64, 
             Cgb1 = CoxWLcen * (T5 * dVdseffCV_dVb + T6 * dAbulkCV_dVb)
                 + Cgg1 * dVgsteff_dVb
                 + QovCox * dCoxeff_dVb;
-            Cgg1 = Cgg1 * dVgsteff_dVg + QovCox * dCoxeff_dVg;
+            // LTspice leaves the Coxeff term out of the gate capacitance
+            // (`+ QovCox * dCoxeff_dVg` of b3soild.c; oracle, conformance
+            // bsimsoi/ac_caps: Cgg and Cdg are higher by exactly that term)
+            Cgg1 = Cgg1 * dVgsteff_dVg;
 
             // v3.1
             if here.soiMod == 2.0 {

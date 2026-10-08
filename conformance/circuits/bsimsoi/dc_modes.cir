@@ -1,0 +1,24 @@
+* BSIMSOI (level 9) DC: soiMod=1 (unified PD/FD) and soiMod=2 (ideal FD, no body node),
+* gate-to-body tunneling (igbMod=1) and gate-to-channel tunneling (igcMod=1), a 6-terminal
+* device with body resistance (M d g s e p b), a temperature step; tight tolerances for the
+* small body-contact current
+* tspice: tier=tolerance
+Vd d 0 1
+Vg g 0 1
+Ve e 0 0.5
+M1 d g 0 e 0 F1 L=0.25u W=3u
+M2 d g 0 e F2 L=0.25u W=3u
+M4 d g 0 e 0 G1 L=0.35u W=4u
+M5 d g 0 e p b6 R1 L=0.35u W=4u
+Vp p 0 0.2
+.model F1 NMOS(level=9 soimod=1 tox=3n tsi=40n tbox=100n nch=8e16 vth0=0.35 u0=350 vsat=9e4
++ rdsw=200 vbsa=0 nofffd=1.2 vofffd=0.1 k1b=1 dk2b=1 dvbd0=0.5 dvbd1=1 moinfd=1.2)
+.model F2 NMOS(level=9 soimod=2 tox=3n tsi=20n tbox=100n nch=5e16 vth0=0.3 u0=330 vsat=9e4 rdsw=200)
+.model G1 NMOS(level=9 igbmod=1 igcmod=1 tox=1.8n toxqm=1.8n tsi=80n tbox=150n vth0=0.4 u0=300
++ vsat=9e4 rdsw=200 aigc=0.43 bigc=0.054 cigc=0.075 nigc=1 pigcd=1)
+.model R1 NMOS(level=9 tox=4n tsi=80n tbox=150n vth0=0.42 u0=380 vsat=9e4 rdsw=250 rbody=1e3
++ rbsh=10 alpha0=1e-7 beta0=12)
+.dc Vg 0 1.5 0.05 Vd 0.5 1.5 0.5
+.step temp list 27 85
+.options numdgt=16 plotwinsize=0 reltol=1e-7 vntol=1e-12 abstol=1e-18
+.end

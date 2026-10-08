@@ -1,0 +1,16 @@
+* BSIMSOI (level 9) DC: floating-body NMOS (M d g s e) with impact ionization, diode and
+* tunneling currents setting the body; substrate bias; tight tolerances (the floating body
+* node is solved to the default reltol only, and both simulators stop at different iterates)
+* tspice: tier=tolerance
+Vd d 0 1
+Vg g 0 1
+Ve e 0 0
+M1 d g 0 e N1 L=0.35u W=4u
+Ve2 e2 0 -2
+M2 d g 0 e2 N1 L=0.35u W=4u
+.model N1 NMOS(level=9 tox=4n tsi=80n tbox=150n nch=1.5e17 vth0=0.42 k1=0.5 u0=380 vsat=9e4
++ rdsw=250 dvt0=2 eta0=0.06 pclm=1.2 nfactor=1.2 voff=-0.09 alpha0=1e-7 beta0=12
++ isbjt=1e-6 isdif=1e-7 isrec=1e-5 istun=1e-6 ndiode=1.05 nrecf0=2 nrecr0=8 vrec0=0.5)
+.dc Vd 0 2 0.05 Vg 0.5 1.5 0.5
+.options numdgt=16 plotwinsize=0 reltol=1e-7 vntol=1e-12 abstol=1e-18
+.end

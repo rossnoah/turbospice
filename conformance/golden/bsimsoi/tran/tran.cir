@@ -1,0 +1,26 @@
+* BSIMSOI (level 9) transient: CMOS inverter of body-tied devices driving a load, a floating-body
+* NMOS pass stage, a gate-substrate overlap capacitance in forward and reverse mode, and
+* a self-heating device (thermal capacitance)
+* tspice: tier=tolerance
+Vdd vdd 0 1.5
+Ve e 0 0
+Vin in 0 PULSE(0 1.5 1n 0.2n 0.2n 3n 8n)
+Mn out in 0 e 0 N1 L=0.25u W=2u
+Mp out in vdd e vdd P1 L=0.25u W=4u
+Cl out 0 20f
+Mf o2 in mid e N1 L=0.25u W=2u
+Rm mid 0 5k
+Rl vdd o2 5k
+Mg vdd in s3 e 0 N1 L=0.25u W=2u
+Rs3 s3 0 2k
+Mh vdd in s4 e 0 H1 L=0.25u W=2u
+Rs4 s4 0 2k
+.model N1 NMOS(level=9 tox=3n tsi=60n tbox=150n vth0=0.4 u0=350 vsat=9e4 rdsw=250 cgso=2e-10
++ cgdo=2e-10 cgeo=1e-10 cjswg=1e-10 alpha0=1e-7 beta0=12 isbjt=1e-6 isdif=1e-7)
+.model P1 PMOS(level=9 tox=3n tsi=60n tbox=150n vth0=-0.42 u0=120 vsat=8e4 rdsw=500 cgso=2e-10
++ cgdo=2e-10 cgeo=1e-10)
+.model H1 NMOS(level=9 shmod=1 rth0=0.005 cth0=1e-10 tox=3n tsi=60n tbox=150n vth0=0.4 u0=350
++ vsat=9e4 rdsw=250 ute=-1.5)
+.tran 0 16n
+.options numdgt=16 plotwinsize=0
+.end

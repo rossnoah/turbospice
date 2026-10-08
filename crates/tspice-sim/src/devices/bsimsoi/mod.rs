@@ -170,6 +170,7 @@ impl BsimSoiGroup {
         self.devs.push(d);
         Ok(())
     }
+
 }
 
 impl Dev {
@@ -379,6 +380,7 @@ impl DeviceGroup for BsimSoiGroup {
                 d.mult,
                 &ck.st.s[0],
                 ck.omega,
+                ck.p.gmin,
                 ck.mat,
             );
             for (k, &(hh, _, _)) in d.hrc.iter().enumerate() {
