@@ -24,9 +24,9 @@ const ACTIONS: { command: string; label: string }[] = [
 ];
 
 const STYLES: { command: string; label: string }[] = [
-  { command: "wave.plotTheme.app", label: "App" },
+  { command: "wave.plotTheme.app", label: "TurboSpice" },
   { command: "wave.plotTheme.ltspice", label: "LTspice" },
-  { command: "wave.plotTheme.publication", label: "Paper" },
+  { command: "wave.plotTheme.publication", label: "Publication" },
 ];
 
 function StripIcon({ command }: { command: string }): JSX.Element | null {
