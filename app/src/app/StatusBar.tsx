@@ -1,5 +1,6 @@
 import { Grid3x3, Keyboard, MousePointer2, Move3d, Search } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { profileInfo } from "../commands/presets";
 import { CONTEXT_LABELS } from "../commands/registry";
 import { SchematicController } from "../schematic/controller";
 import { ProblemsIndicator } from "../schematic/ProblemsPanel";
@@ -68,7 +69,7 @@ export function StatusBar() {
       )}
       <SimStatusSegment />
       <span className="ts-status-item link" onClick={() => runDeduped("app.keymap")} title="Keyboard shortcuts">
-        <Keyboard size={13} /> {s.keymapPreset === "default" ? "LTspice 26 keys" : "LTspice classic keys"}
+        <Keyboard size={13} /> {profileInfo(s.keymapPreset).label} keys
       </span>
     </div>
   );

@@ -242,6 +242,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "sym.mirror": "Mirror the items following the cursor.",
   "sym.delete": "Delete mode: click items or drag a box around them.",
   "sym.duplicate": "Copy shapes and pins.",
+  "sym.selectAll": "Select every shape, pin and text of the symbol.",
   "sym.escape": "Leave the current tool and go back to selecting.",
   "sym.drawLine": "Draw lines on the symbol body.",
   "sym.drawRect": "Draw a rectangle on the symbol body.",
