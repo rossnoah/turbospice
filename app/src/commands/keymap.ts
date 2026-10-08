@@ -247,9 +247,27 @@ export function setProfile(id: KeymapPresetId): void {
 
 /** Commands in `context` (or global) already bound to `key`. */
 export function conflicts(context: Context, key: string, except?: string): string[] {
-  return effectiveBindings()
-    .filter((b) => b.command !== except && b.keys.includes(key) && (b.context === context || b.context === "global" || context === "global"))
-    .map((b) => b.command);
+  return conflictingBindings(context, key, except).map((b) => b.command);
+}
+
+/**
+ * Bindings that would clash with `key` in `context`: the same context, the
+ * global context, or (for a global key) every context. Each comes with the
+ * context of its own binding, so moving the key takes it off the right one
+ * (sim.run exists in the schematic, waveform and netlist editors).
+ */
+export function conflictingBindings(context: Context, key: string, except?: string, bindings: Binding[] = effectiveBindings()): { context: Context; command: string }[] {
+  return bindings
+    .filter((b) => !(b.command === except && b.context === context) && b.keys.includes(key) && (b.context === context || b.context === "global" || context === "global"))
+    .map((b) => ({ context: b.context, command: b.command }));
+}
+
+/** Take `key` off each of `targets` (as user overrides). */
+export function takeKeyOff(targets: { context: Context; command: string }[], key: string): void {
+  for (const t of targets) {
+    const cur = effectiveBindings().find((x) => x.context === t.context && x.command === t.command);
+    if (cur && cur.keys.includes(key)) setBinding(t.context, t.command, cur.keys.filter((k) => k !== key));
+  }
 }
 
 /** Two or more commands answering the same key in one context. */

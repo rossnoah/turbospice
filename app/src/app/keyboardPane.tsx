@@ -7,7 +7,7 @@ import { AlertTriangle, Download, Eraser, Keyboard, MousePointer2, Plus, Printer
 import { useMemo, useState, type JSX } from "react";
 import { bridge } from "../bridge";
 import {
-  conflicts,
+  conflictingBindings,
   effectiveBindings,
   eventToKey,
   findConflicts,
@@ -20,6 +20,7 @@ import {
   resolveConflict,
   setBinding,
   setProfile,
+  takeKeyOff,
   type KeyConflict,
 } from "../commands/keymap";
 import { parseKeymap, serializeKeymap } from "../commands/keymapFile";
@@ -68,9 +69,9 @@ export async function assignKey(context: Context, command: string, key: string, 
     );
     if (r !== "use") return;
   }
-  const clash = conflicts(context, key, command);
+  const clash = conflictingBindings(context, key, command);
   if (clash.length) {
-    const names = clash.map(titleOf).join(", ");
+    const names = [...new Set(clash.map((c) => titleOf(c.command)))].join(", ");
     const r = await confirmDialog(
       "Key already in use",
       `${formatKey(key)} is assigned to ${names}. Move it to ${titleOf(command)}, or keep both (the conflict stays listed until you resolve it)?`,
@@ -82,12 +83,9 @@ export async function assignKey(context: Context, command: string, key: string, 
       "cancel",
     );
     if (r === "cancel") return;
-    if (r === "move") {
-      for (const c of clash) {
-        const b = effectiveBindings().find((x) => x.command === c && x.keys.includes(key));
-        if (b) setBinding(b.context, b.command, b.keys.filter((x) => x !== key));
-      }
-    }
+    // Off the exact (context, command) bindings that clash, not the first
+    // context that happens to have the command.
+    if (r === "move") takeKeyOff(clash, key);
   }
   setBinding(context, command, [...current.filter((k) => k !== key), key]);
 }
@@ -145,7 +143,13 @@ type Row = { context: Context; command: string; title: string; category: string;
 
 export function KeyboardPane(): JSX.Element {
   const s = useStore(settings);
-  const [filter, setFilter] = useState("");
+  const [filter, setFilterText] = useState("");
+  /** A key found with Record key: rows are filtered by that key alone. */
+  const [recordedKey, setRecordedKey] = useState<string | null>(null);
+  const setFilter = (t: string) => {
+    setFilterText(t);
+    setRecordedKey(null);
+  };
   const [ctxFilter, setCtxFilter] = useState<Context | "all">("all");
   const [onlyCustom, setOnlyCustom] = useState(false);
   const [onlyConflicts, setOnlyConflicts] = useState(false);
@@ -180,6 +184,7 @@ export function KeyboardPane(): JSX.Element {
       if (ctxFilter !== "all" && r.context !== ctxFilter) return false;
       if (onlyCustom && !overridden.has(`${r.context}|${r.command}`)) return false;
       if (onlyConflicts && !r.keys.some((k) => clashKeys.has(`${r.context}|${r.command}|${k}`))) return false;
+      if (recordedKey) return r.keys.includes(recordedKey);
       if (!f) return true;
       return (
         r.title.toLowerCase().includes(f) ||
@@ -190,7 +195,7 @@ export function KeyboardPane(): JSX.Element {
     });
     // overridden is derived from s.keyOverrides, which `bindings` already tracks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bindings, filter, ctxFilter, onlyCustom, onlyConflicts, clashKeys]);
+  }, [bindings, filter, recordedKey, ctxFilter, onlyCustom, onlyConflicts, clashKeys]);
 
   const exportFile = async () => {
     const path = await bridge.saveDialog({ title: "Export Keyboard Shortcuts", filters: KEY_FILTERS, defaultPath: `turbospice-keys-${s.keymapPreset}.json` });
@@ -220,7 +225,8 @@ export function KeyboardPane(): JSX.Element {
           <input
             className="ts-input"
             placeholder={recording ? "Press a key to find what it does…" : "Search commands, categories or keys…"}
-            value={filter}
+            value={recordedKey ? formatKey(recordedKey) : filter}
+            data-key={recordedKey ?? undefined}
             aria-label="Search shortcuts"
             readOnly={recording}
             onChange={(e) => setFilter(e.target.value)}
@@ -230,12 +236,13 @@ export function KeyboardPane(): JSX.Element {
               e.stopPropagation();
               const k = eventToKey(e.nativeEvent);
               if (k) {
-                setFilter(k);
+                setFilterText(formatKey(k));
+                setRecordedKey(k);
                 setRecording(false);
               }
             }}
           />
-          {filter && (
+          {(filter || recordedKey) && (
             <button className="ts-icon-btn" aria-label="Clear search" onClick={() => setFilter("")}>
               <X size={12} />
             </button>

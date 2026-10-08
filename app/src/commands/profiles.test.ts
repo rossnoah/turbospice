@@ -13,7 +13,7 @@ import { DEFAULT_SETTINGS, normalizeSettings, settings, updateSettings } from ".
 import { symbolCommands } from "../symbol/commands";
 import { waveCommands } from "../waveform";
 import { menuFor, type MenuItemSpec } from "../app/menuSpec";
-import { activeConflicts, effectiveBindings, findConflicts, formatKey, menuKey, presetBindings, RESERVED_SAME_MEANING, reservedChord, resolveConflict, resolveKey, setBinding, toAccelerator, type Binding } from "./keymap";
+import { activeConflicts, conflictingBindings, effectiveBindings, findConflicts, formatKey, menuKey, presetBindings, RESERVED_SAME_MEANING, reservedChord, resolveConflict, resolveKey, setBinding, takeKeyOff, toAccelerator, type Binding } from "./keymap";
 import { parseKeymap, serializeKeymap } from "./keymapFile";
 import { LTSPICE_ACTIONS, plannedCommandIds } from "./ltspiceActions";
 import { PROFILE_IDS, type Platform } from "./presets";
@@ -159,6 +159,50 @@ describe("TurboSpice profile: platform conventions", () => {
     expect(cmdAt(b, "waveform", "Ctrl+Y")).toEqual(["wave.redo"]);
     expect(cmdAt(b, "waveform", "Y")).toEqual(["wave.autorangeY"]);
   });
+
+  it.each(PLATFORMS)("makes Ctrl+A Select All in the schematic and symbol editors on %s", (platform) => {
+    const b = presetBindings("turbospice", platform);
+    expect(cmdAt(b, "schematic", "Ctrl+A")).toEqual(["sch.selectAll"]);
+    expect(cmdAt(b, "symbol", "Ctrl+A")).toEqual(["sym.selectAll"]);
+    expect(keysOf(b, "symbol", "sym.attributes")).toEqual(["Ctrl+Shift+A"]);
+  });
+});
+
+describe("Windows-only keys stay off macOS", () => {
+  it.each(PROFILE_IDS)("%s has no Insert, Shift+Delete cut or Alt+Backspace undo on macOS", (profile) => {
+    const mac = presetBindings(profile, "mac");
+    const bad = mac.flatMap((b) => b.keys.filter((k) => /Insert$/.test(k) || (k === "Shift+Delete" && b.command.endsWith(".cut")) || (k === "Alt+Backspace" && b.command.endsWith(".undo"))).map((k) => `${b.context} ${b.command} ${k}`));
+    expect(bad).toEqual([]);
+    expect(keysOf(mac, "global", "help.contents")).toContain("Ctrl+Shift+/");
+  });
+
+  it("keeps them on Windows", () => {
+    const win = presetBindings("ltspice26", "windows");
+    expect(keysOf(win, "schematic", "sch.paste")).toContain("Shift+Insert");
+    expect(keysOf(win, "schematic", "sch.undo")).toContain("Alt+Backspace");
+    expect(keysOf(presetBindings("turbospice", "windows"), "schematic", "sch.duplicate")).toContain("Ctrl+Insert");
+  });
+});
+
+describe("moving a key takes it off the clashing context", () => {
+  it("moves Alt+R in the waveform viewer off the waveform's Run, not the schematic's", () => {
+    updateSettings({ keymapPreset: "ltspice26" });
+    const clash = conflictingBindings("waveform", "Alt+R", "wave.addTrace");
+    expect(clash).toEqual([{ context: "waveform", command: "sim.run" }]);
+    takeKeyOff(clash, "Alt+R");
+    setBinding("waveform", "wave.addTrace", ["A", "Alt+R"]);
+    const b = effectiveBindings();
+    expect(keysOf(b, "schematic", "sim.run")).toEqual(["Alt+R"]);
+    expect(keysOf(b, "netlist", "sim.run")).toEqual(["Alt+R"]);
+    expect(keysOf(b, "waveform", "sim.run")).toEqual([]);
+    expect(activeConflicts()).toEqual([]);
+  });
+
+  it("a global key clashes with the same key in every editor", () => {
+    updateSettings({ keymapPreset: "ltspice26" });
+    const clash = conflictingBindings("global", "Alt+R", "file.new");
+    expect(clash.map((c) => c.context).sort()).toEqual(["netlist", "schematic", "waveform"]);
+  });
 });
 
 describe("KiCad profile", () => {
@@ -252,5 +296,12 @@ describe("overrides, conflicts and files", () => {
     expect(normalizeSettings({ keymapPreset: "nonsense" }).keymapPreset).toBe("turbospice");
     expect(normalizeSettings({}).keymapPreset).toBe("turbospice");
     expect(normalizeSettings({}).keymapChosen).toBe(false);
+  });
+
+  it("treats settings saved before the first-run choice as already chosen", () => {
+    expect(normalizeSettings({ keymapPreset: "default", keyOverrides: [{ context: "schematic", command: "sch.wire", keys: ["F3"] }] }).keymapChosen).toBe(true);
+    expect(normalizeSettings({ keymapPreset: "classic" }).keymapChosen).toBe(true);
+    expect(normalizeSettings({ keyOverrides: [{ context: "schematic", command: "sch.wire", keys: ["F3"] }] }).keymapChosen).toBe(true);
+    expect(normalizeSettings({ keymapPreset: "turbospice", keymapChosen: false }).keymapChosen).toBe(false);
   });
 });

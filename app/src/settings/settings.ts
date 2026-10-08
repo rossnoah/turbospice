@@ -121,6 +121,9 @@ export function normalizeSettings(raw: unknown): Settings {
   out.ext = { ...(obj.ext ?? {}) };
   out.keymapPreset = normalizeProfileId(obj.keymapPreset);
   if (!Array.isArray(out.keyOverrides)) out.keyOverrides = [];
+  // Settings from before the first-run profile choice: a stored profile or
+  // custom keys mean the user already set up their keys.
+  if (typeof obj.keymapChosen !== "boolean") out.keymapChosen = obj.keymapPreset !== undefined || out.keyOverrides.length > 0;
   return out;
 }
 

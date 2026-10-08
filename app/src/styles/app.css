@@ -437,9 +437,9 @@ code {
 
 /* ---------- welcome ---------- */
 .ts-welcome {
+  /* Centred with auto margins on the inner box, not justify/align-content:
+     those push a taller-than-the-pane card above the scroll origin. */
   display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: auto;
   background:
     radial-gradient(1200px 500px at 10% -10%, color-mix(in srgb, var(--accent) 9%, transparent), transparent),
@@ -447,6 +447,7 @@ code {
 }
 .ts-welcome-inner {
   width: min(760px, 92%);
+  margin: auto;
   padding: 32px 0;
 }
 .ts-welcome-brand {

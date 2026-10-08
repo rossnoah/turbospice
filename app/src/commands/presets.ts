@@ -193,6 +193,7 @@ export const LTSPICE_TABLE: PresetEntry[] = [
   e("symbol", "sym.zoomBack", ["Shift+Z"], ["Ctrl+B"]),
   e("symbol", "sym.grid", ["Ctrl+G"], ["Ctrl+G"]), // app
   e("symbol", "sym.escape", ["Escape"], ["Escape"]), // app: leave the current mode
+  e("symbol", "sym.selectAll", [], []), // app
 
   // ---- Waveform viewer (RawKeyBoardShortCut)
   e("waveform", "wave.zoomFit", ["Space"], ["Ctrl+E"]),
@@ -277,9 +278,12 @@ function turbospicePatch(p: Platform): RawBinding[] {
       // Ctrl+A is Select All here; text anchors move to ⌘⇧A / Ctrl+Shift+A.
       ["schematic", "sch.anchors", ["Ctrl+Shift+A"]],
       // LTspice's Ctrl+C Duplicate copies to the clipboard too; Ctrl+D is the common duplicate key.
-      ["schematic", "sch.duplicate", ["Ctrl+C", "Ctrl+D", "Ctrl+Insert"]],
+      ["schematic", "sch.duplicate", p === "mac" ? ["Ctrl+C", "Ctrl+D"] : ["Ctrl+C", "Ctrl+D", "Ctrl+Insert"]],
       ["symbol", "sym.redo", redo],
       ["symbol", "sym.duplicate", ["Ctrl+C", "Ctrl+D"]],
+      // Ctrl+A is Select All in every editor; symbol attributes move to ⌘⇧A / Ctrl+Shift+A.
+      ["symbol", "sym.selectAll", ["Ctrl+A"]],
+      ["symbol", "sym.attributes", ["Ctrl+Shift+A"]],
       // Ctrl+W closes the document everywhere; the attribute window gets W.
       ["symbol", "sym.attrWindow", ["W"]],
       ["waveform", "wave.redo", redo],
@@ -380,8 +384,25 @@ const KICAD_RESERVED: Record<Context, string[]> = {
 
 export type ProfileTable = (p: Platform) => RawBinding[];
 
+/**
+ * Windows-only secondary accelerators that make no sense on a Mac keyboard:
+ * there is no Insert key, Shift+Delete is not Cut, and ⌥⌫ deletes a word.
+ */
+export function windowsOnlyKey(command: string, key: string): boolean {
+  if (/(^|\+)Insert$/.test(key)) return true;
+  if (key === "Shift+Delete" && /\.cut$/.test(command)) return true;
+  if (key === "Alt+Backspace" && /\.undo$/.test(command)) return true;
+  return false;
+}
+
 function ltspice(which: "lt26" | "classic"): ProfileTable {
-  return () => LTSPICE_TABLE.map((r) => ({ context: r.context, command: r.command, keys: [...r[which]] }));
+  return (p) =>
+    LTSPICE_TABLE.map((r) => {
+      let keys = r[which].filter((k) => p !== "mac" || !windowsOnlyKey(r.command, k));
+      // macOS help is ⌘? as well as LTspice's F1 / Shift+F1.
+      if (p === "mac" && r.command === "help.contents") keys = [...keys, "Ctrl+Shift+/"];
+      return { context: r.context, command: r.command, keys };
+    });
 }
 
 /** `base` with rows of `patch` replacing the keys of the same (context, command). */

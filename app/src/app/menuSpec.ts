@@ -250,6 +250,8 @@ function symbolMenus(): MenuSpec[] {
         c("sym.mirror", "Mirror"),
         c("sym.delete", "Delete"),
         c("sym.duplicate", "Duplicate"),
+        sep,
+        c("sym.selectAll", "Select All"),
       ],
     },
     { label: "Hierarchy", items: [c("sym.openSheet", "Open Schematic"), c("sym.createSheet", "Create Schematic for This Symbol")] },
