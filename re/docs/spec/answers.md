@@ -969,6 +969,7 @@ Oracle runs with our own circuits; each answer is covered by the conformance cas
 | Pins wired only to a URC (`U`) line | No `Ix` vector (pins to `T` or `O` lines do get one). [`subckt/adv_lines_sub`] |
 | Level-6 MOSFETs in `.ac` | Their terminal currents are not in the `.ac` raw (no small-signal model); they are in its `.op.raw`. [`mos/charge_ac`] |
 | Trivial OP with A-devices | With every source zero, a circuit with an A-device still reports `Direct Newton iteration succeeded in finding operating point.`, never `found by inspection`. [`sim/adevice_no_inspection`] |
+| A triggered `SINE` before it fires | Doesn't limit the time step: the grid is the untriggered circuit's until the trigger fires; afterwards the SINE step limit runs in the source's local time. [`timestep/trigger_sine_hint`] |
 | `Trigger=` on a current source | Not accepted: `Unknown parameter` under `Trigger=… tripdv=…` (to the end of the line). |
 
 Observed LTspice anomaly, not reproduced: with a descending range as the innermost `.step` and another `.step` outside it (`.step param r 3 1 -1` + `.step param q list 1 2`, `.op`), the stepped OP plot's axis is sorted (1, 2, 3) but the data stay in the written order (the row labelled r=1 holds the r=3 solution), and `.meas` follows the rows. Alone (no outer step), or with `list` values, the data are sorted with the axis. turbo-spice keeps axis and data together.

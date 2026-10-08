@@ -364,9 +364,10 @@ impl DeviceGroup for VSourceGroup {
             .fold(f64::INFINITY, f64::min)
     }
     fn step_hint(&self, t: f64) -> f64 {
+        // in the source's local time; none while a trigger holds it off
         self.devs
             .iter()
-            .map(|d| d.wave.step_hint(t))
+            .map(|d| d.local(t).map_or(f64::INFINITY, |l| d.wave.step_hint(l)))
             .fold(f64::INFINITY, f64::min)
     }
     fn time_hints(&self) -> (f64, f64) {
