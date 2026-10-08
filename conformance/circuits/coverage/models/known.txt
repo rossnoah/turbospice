@@ -78,13 +78,6 @@ mos3_tran_tox tier=known-diff reason="wrong-result: MOS3 transient (Meyer gate c
 mos6_temp1 tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
 mos6_tran_tox tier=known-diff reason="wrong-result: MOS6 tox=10n/30n gate-cap transient differs"
 # Resistor
-res_noise_af tier=known-diff reason="unsupported: resistor flicker noise (kf/af, v(R.fid)) not modelled; noise vectors v(R.r)/v(R.fid) missing"
-res_noise_ef tier=known-diff reason="unsupported: resistor flicker noise (ef) not modelled"
-res_noise_kf tier=known-diff reason="unsupported: resistor flicker noise (kf) not modelled"
-res_noise_lf tier=known-diff reason="unsupported: resistor flicker noise (lf) not modelled"
-res_noise_wf tier=known-diff reason="unsupported: resistor flicker noise (wf) not modelled"
-res_noise_noise tier=known-diff reason="unsupported: RES model noise=0 (noiseless) ignored; vector set differs"
-res_noise_ipnoise tier=known-diff reason="small-diff: instance noise=0: noise vector set differs (LTspice drops v(R1))"
 # VBIC
 vbic_ac5 tier=known-diff reason="wrong-result: VBIC instance area=0.1 in .ac: LTspice small-signal currents 10x ours (area not applied in AC there?)"
 vbic_dc1 tier=known-diff reason="small-diff: VBIC is=1e-14 high-injection current 2% off"

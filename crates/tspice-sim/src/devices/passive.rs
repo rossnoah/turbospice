@@ -33,6 +33,9 @@ struct Resistor {
     m: f64,
     g: f64,
     noiseless: bool,
+    /// Flicker noise `kf |I|^af / (f^ef W^wf L^lf)` (RES model): kf, af,
+    /// ef, and the precomputed geometry factor W^wf L^lf.
+    flicker: Option<(f64, f64, f64, f64)>,
     h: [usize; 4],
 }
 
@@ -125,7 +128,31 @@ impl ResistorGroup {
             // `mfactor`/`mfact` are aliases of `m` (oracle: res_temp4)
             m: param(e, &["m", "mfactor", "mfact"]).unwrap_or(1.0),
             g: 0.0,
-            noiseless: super::has_flag(e, "noiseless"),
+            // a model `noise=0` makes it noiseless; an instance `noise=0`
+            // has no effect (oracle: res_noise_noise, res_noise_ipnoise)
+            noiseless: super::has_flag(e, "noiseless")
+                || (mgiven(model, "noise") && mp(model, "noise", 1.0) == 0.0),
+            flicker: (mp(model, "kf", 0.0) != 0.0).then(|| {
+                // oracle (coverage/models/res/res_noise_*): af defaults to
+                // 2, ef/wf/lf to 1, W to the model defw (10u); without an
+                // L the length factor is 1
+                let w = param(e, &["w"])
+                    .or_else(|| model.and_then(|m| super::lookup(m, "w")))
+                    .unwrap_or_else(|| mp(model, "defw", 1e-5));
+                let l = param(e, &["l"])
+                    .or_else(|| model.and_then(|m| super::lookup(m, "l")))
+                    .unwrap_or_else(|| mp(model, "defl", 0.0));
+                let mut geo = w.powf(mp(model, "wf", 1.0));
+                if l > 0.0 {
+                    geo *= l.powf(mp(model, "lf", 1.0));
+                }
+                (
+                    mp(model, "kf", 0.0),
+                    mp(model, "af", 2.0),
+                    mp(model, "ef", 1.0),
+                    geo,
+                )
+            }),
             h: [0; 4],
         };
         d.update(p.temp, p.tnom);
@@ -192,11 +219,33 @@ impl DeviceGroup for ResistorGroup {
                 Some(t) => super::junction::BOLTZ * (t + super::junction::CTOK),
                 None => c.kt(),
             };
+            let thermal = 4.0 * kt * d.g.abs();
+            let Some((kf, af, ef, geo)) = d.flicker else {
+                out.push(NoiseSrc {
+                    dev: d.name.clone(),
+                    part: "",
+                    port: NoisePort::Current(d.a, d.b),
+                    psd: thermal,
+                });
+                continue;
+            };
+            // with flicker noise the mechanisms are `r` and `fid`
             out.push(NoiseSrc {
                 dev: d.name.clone(),
-                part: "",
+                part: "r",
                 port: NoisePort::Current(d.a, d.b),
-                psd: 4.0 * kt * d.g.abs(),
+                psd: thermal,
+            });
+            let i = ((c.x[d.a] - c.x[d.b]) * d.g).abs();
+            out.push(NoiseSrc {
+                dev: d.name.clone(),
+                part: "fid",
+                port: NoisePort::Current(d.a, d.b),
+                psd: if c.freq > 0.0 {
+                    kf * i.powf(af) / (c.freq.powf(ef) * geo)
+                } else {
+                    0.0
+                },
             });
         }
     }

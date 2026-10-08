@@ -418,6 +418,10 @@ fn merge_step(merged: &mut Option<Dataset>, ds: Dataset, k: usize) -> Result<(),
         None => *merged = Some(ds),
         Some(m) => {
             if m.variables != ds.variables {
+                if m.analysis == tspice_wave::dataset::AnalysisKind::Noise {
+                    merge_noise_vars(m, ds)?;
+                    return Ok(());
+                }
                 return Err(SimError::Setup(
                     "stepped runs produced different variables".into(),
                 ));
@@ -431,6 +435,56 @@ fn merge_step(merged: &mut Option<Dataset>, ds: Dataset, k: usize) -> Result<(),
                     .map(|(key, v)| (format!("Step{k}.{key}"), v)),
             );
         }
+    }
+    Ok(())
+}
+
+/// Stepped `.noise` runs whose noise sources differ (a resistor with
+/// `noise={p}` stepped between 0 and 1): the vector set is the union, the
+/// first run's order with later devices inserted before `v(onoise)`, and a
+/// device's vector is 0 in the runs where it has no noise (oracle:
+/// coverage/models/res/res_noise_ipnoise lists v(R2) before v(R1)).
+fn merge_noise_vars(m: &mut Dataset, ds: Dataset) -> Result<(), SimError> {
+    use tspice_wave::dataset::Columns;
+    let same = |a: &str, b: &str| a.eq_ignore_ascii_case(b);
+    for v in &ds.variables {
+        if !m.variables.iter().any(|x| same(&x.name, &v.name)) {
+            let at = m
+                .variables
+                .iter()
+                .position(|x| same(&x.name, "v(onoise)"))
+                .unwrap_or(m.variables.len());
+            m.variables.insert(at, v.clone());
+            for r in &mut m.runs {
+                match &mut r.columns {
+                    Columns::Real(c) => {
+                        let n = c.first().map_or(0, |c| c.len());
+                        c.insert(at, vec![0.0; n]);
+                    }
+                    Columns::Complex(c) => {
+                        let n = c.first().map_or(0, |c| c.len());
+                        c.insert(at, vec![Default::default(); n]);
+                    }
+                }
+            }
+        }
+    }
+    for mut r in ds.runs {
+        let Columns::Real(cols) = &mut r.columns else {
+            return Err(SimError::Setup(
+                "stepped runs produced different variables".into(),
+            ));
+        };
+        let n = cols.first().map_or(0, |c| c.len());
+        let mut out = Vec::with_capacity(m.variables.len());
+        for v in &m.variables {
+            match ds.variables.iter().position(|x| same(&x.name, &v.name)) {
+                Some(i) => out.push(std::mem::take(&mut cols[i])),
+                None => out.push(vec![0.0; n]),
+            }
+        }
+        r.columns = Columns::Real(out);
+        m.runs.push(r);
     }
     Ok(())
 }

@@ -1310,6 +1310,7 @@ fn with_spacing(mut meta: Vec<(String, String)>, sweep: &Sweep) -> Vec<(String, 
 fn noise_type_rank(
     kind: tspice_netlist::circuit::ElementKind,
     level: Option<f64>,
+    has_model: bool,
 ) -> Option<usize> {
     use tspice_netlist::circuit::ElementKind as K;
     Some(match kind {
@@ -1323,6 +1324,9 @@ fn noise_type_rank(
         K::Inductor => 60,
         K::Jfet => 70,
         K::Mesfet => 80,
+        // a resistor with a RES model comes after the plain ones (oracle:
+        // coverage/models/res/res_noise_*: v(R2) before v(R1 MN))
+        K::Resistor if has_model => 91,
         K::Resistor => 90,
         K::VSwitch => 100,
         K::VoltageSource => 110,
@@ -1386,7 +1390,11 @@ fn noise(
                     .get(&e.name)
                     .cloned()
                     .unwrap_or_else(|| e.name.clone()),
-                (noise_type_rank(e.kind, level), model_pos, i),
+                (
+                    noise_type_rank(e.kind, level, e.model.is_some()),
+                    model_pos,
+                    i,
+                ),
             )
         })
         .collect();

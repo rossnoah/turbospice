@@ -709,6 +709,9 @@ Oracle runs (2026-10-07); the circuits are `conformance/circuits/rcmodel/*.cir`,
 | Resistor instance `mfactor=`, `mfact=` (`res_temp4`) | Aliases of `m`. |
 | Capacitor instance `tc=` (`coverage/models/cap/cap_ac7`, `.model MB CAP`, 1n, `tc=1e-3/2e-3/5e-3`, temp -40/27/125) | Linear tempco relative to tnom: C(-40) = 1n·(1 - 67e-3) with `tc=1e-3`. It multiplies the model factor. |
 | CAP model `vc1`, `vc2` (`cap_tran_vc1`, `cap_tran_vc2`) | C(V) = C·(1 + vc1·V + vc2·V²) with charge its integral; the capacitance does not go negative: with `vc1=0.2` driven to -5 V through 1k the node settles at the source voltage (C = 0 there) instead of running away. |
+| RES model flicker noise (`coverage/models/res/res_noise_kf`, `_af`, `_ef`, `_lf`, `_wf`; 1k RES from 1 V into 1k, so I = 0.5 mA and 500 Ohm at the output) | With `kf` the resistor has two mechanisms, `v(R1.r)` (thermal) and `v(R1.fid)`, and `S = kf·|I|^af / (f^ef·W^wf·L^lf)` with defaults `af=2`, `ef=1`, `wf=1`, `lf=1`, W = 10u (defw) and no length factor without `l` (kf=1e-12 at 1 Hz: S = 1e-12·2.5e-7/1e-5 = 2.5e-14; `l=10u lf=1`: S = 2.5e-9). |
+| RES model `noise=0` (`res_noise_noise`, stepped 0/1) | Noiseless: `v(R1)` is 0 in that run. An instance `noise=0` (`res_noise_ipnoise`) has no effect. |
+| Noise vector order with RES models | A resistor with a model comes after plain resistors (`v(R2)` before `v(R1)` with `R1 a n MN 1k`, `R2 n 0 1k`). In stepped runs where a device is noiseless in the first run its vector is added before `v(onoise)`. |
 | Capacitor instance `Lser`, `RLshunt` (`cap_ac3`, `coverage/elements/c_lser_rlshunt`, `library/FILM_1U_63V`) | A series inductance (after Rser) with `RLshunt` across it. When `Lser` is given LTspice raises Cpar to C·1e-6 and logs "C1: Increased Cpar to 1e-14" (10n), 1e-15 (1n), 1e-12 (1u). |
 
 ## VBIC (BJT level 9 / 4) (models.md §4.3)
