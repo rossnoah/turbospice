@@ -1,0 +1,44 @@
+* UCC27517 gate driver model (library/sub/UCC27517.sub): datasheet checks
+* tspice: tier=tolerance edge_signals=V(outa),V(outb),V(outc) signals=V(outa),V(outb),V(outc) nrms=0.03 edge_tol=5e-4 edge_level=mid reltol=1e-2 abstol=1e-9
+* Datasheet: TI UCC27517 (SLUSAY0), VDD = 12 V, CLOAD = 1.8 nF, typical values.
+* expect: tdon 13n 30%      turn-on delay, IN+ crossing VIN_H to OUT 10 % (13 ns typ)
+* expect: tdoff 13n 30%     turn-off delay, IN+ crossing VIN_L to OUT 90 % (13 ns typ)
+* expect: trise 9n 30%      rise time 10-90 % (9 ns typ)
+* expect: tfall 7n 30%      fall time 90-10 % (7 ns typ)
+* expect: vinh 2.2 0.1      rising input threshold (2.2 V typ)
+* expect: vinl 1.2 0.1      falling input threshold (1.2 V typ)
+* expect: uvlo 4.2 0.1      UVLO rising threshold (4.2 V typ)
+.lib UCC27517.sub
+Vdd vdd 0 12
+* A: switching into 1.8 nF
+Va ina 0 PULSE(0 5 20n 1n 1n 100n 300n)
+XA vdd 0 ina 0 outa UCC27517
+CLa outa 0 1.8n
+* B: slow triangle on IN+ -> thresholds
+Vb inb 0 PWL(0 0 2u 3 4u 0)
+XB vdd 0 inb 0 outb UCC27517
+CLb outb 0 1.8n
+* C: VDD ramped with IN+ high -> UVLO
+Vdc vddc 0 PWL(0 0 4u 6)
+XC vddc 0 vdd 0 outc UCC27517
+Rc outc 0 10k
+.save V(outa) V(outb) V(outc) V(ina) V(inb) V(vddc)
+.tran 0 4u 0 0.1n
+.options numdgt=16 plotwinsize=0
+.meas tran ti1 when V(ina)=2.2 rise=1
+.meas tran to1 when V(outa)=1.2 rise=1
+.meas tran tdon param to1-ti1
+.meas tran ti2 when V(ina)=1.2 fall=1
+.meas tran to2 when V(outa)=10.8 fall=1
+.meas tran tdoff param to2-ti2
+.meas tran t90r when V(outa)=10.8 rise=1
+.meas tran trise param t90r-to1
+.meas tran t10f when V(outa)=1.2 fall=1
+.meas tran tfall param t10f-to2
+.meas tran tbr when V(outb)=6 rise=1
+.meas tran vinh find V(inb) at=tbr
+.meas tran tbf when V(outb)=6 fall=1
+.meas tran vinl find V(inb) at=tbf
+.meas tran tu when V(outc)=2 rise=1
+.meas tran uvlo find V(vddc) at=tu
+.end

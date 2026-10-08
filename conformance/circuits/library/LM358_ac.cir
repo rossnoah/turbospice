@@ -1,0 +1,25 @@
+* LM358 op amp model (library/sub/LM358.sub): open-loop gain and bandwidth
+* tspice: tier=tolerance signals=V(out),V(n)
+* Datasheet: TI LM358 (SLOS068), VCC = 30 V, typical values.
+* The loop is closed at DC (gain 101); the open-loop response is
+* Aol(f) = V(out)/(V(inp)-V(inn)).
+* expect: aol 100k 10%      AVD (datasheet 100 V/mV typ, 25 V/mV min)
+* expect: fu 0.7Meg 15%     unity-gain bandwidth (datasheet 0.7 MHz typ)
+* expect: f3db 6.93k 15%    closed-loop -3 dB at gain 101 (= GBW/101)
+.lib LM358.sub
+Vp vp 0 15
+Vn vn 0 -15
+Vin in 0 AC 1
+X1 in n vp vn out LM358
+Rf out n 100k
+Rg n 0 1k
+RL out 0 10k
+.save V(out) V(n) V(in)
+.ac dec 50 1 100Meg
+.options numdgt=16 plotwinsize=0
+.meas ac aol find mag(V(out)/(V(in)-V(n))) at=1
+.meas ac fu when mag(V(out)/(V(in)-V(n)))=1
+.meas ac g0 find mag(V(out)) at=1
+.meas ac f3db when mag(V(out))=g0/sqrt(2)
+.meas ac pm find 180+ph(V(out)/(V(in)-V(n))) at=fu
+.end

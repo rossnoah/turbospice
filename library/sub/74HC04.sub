@@ -1,0 +1,29 @@
+* TurboSpice 74HC04: high-speed CMOS inverter (one gate of the hex package).
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Nexperia/NXP 74HC04 datasheet, static and dynamic characteristics,
+* typical values at VCC = 4.5 V, Tamb = 25 C:
+*   switching threshold about VCC/2 (VIH 3.15 V min, VIL 1.35 V max),
+*   VOH 4.32 V at IO = -4 mA, VOL 0.15 V at IO = 4 mA (output R 45/37 ohm),
+*   tpd 9 ns (CL = 50 pF), output transition time 7 ns, CI 3.5 pF.
+* Structure (shared by the TurboSpice 74HC family): inputs are normalised to
+* V(in)/V(VCC), so thresholds track the supply; an LTspice-compatible A-device
+* does the logic and the propagation delay; a push-pull output stage with
+* separate pull-up/pull-down resistances draws its current from VCC.
+* Delays are fitted at VCC = 4.5 V and do not scale with the supply.
+* Not modelled: supply-dependent delay, quiescent and dynamic (CPD) supply
+* current, output current saturation.
+*
+* Pins: A Y VCC GND
+.subckt 74HC04 a y vcc gnd params: Td=5n Tr=5n Rp=45 Rn=37
+Bna na 0 V=V(a,gnd)/max(V(vcc,gnd),0.5)
+A1 na 0 0 0 0 l 0 0 BUF Vhigh=1 Vlow=0 Td={Td} Trise={Tr}
+Bup vcc y I=V(l)*V(vcc,y)/Rp
+Bdn y gnd I=(1-V(l))*V(y,gnd)/Rn
+Ci a gnd 3.5p
+D1 a vcc 74HC04_DIN
+D2 gnd a 74HC04_DIN
+D3 y vcc 74HC04_DIN
+D4 gnd y 74HC04_DIN
+.model 74HC04_DIN D(Is=1e-15 Rs=10)
+.ends 74HC04

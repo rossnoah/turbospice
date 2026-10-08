@@ -1,0 +1,24 @@
+* TurboSpice REF3025: 2.5 V low-dropout series voltage reference, behavioural.
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Texas Instruments REF30xx datasheet (SBAS284), REF3025, TA = 25 C:
+*   output 2.5 V (initial accuracy 0.2 % max), quiescent current 42 uA typ
+*   (50 uA max), output current +-25 mA (sources 25 mA, sinks 10 mA here),
+*   dropout 1 mV at light load (front-page figure), input range to 5.5 V.
+* Assumed (not from a table): load regulation 50 uV/mA (Ro = 50 mohm),
+*   line regulation 20 ppm/V, pass resistance 4 ohm in dropout.
+* Not modelled: noise, temperature drift, start-up time.
+*
+* Pins: IN OUT GND
+.subckt REF3025 in out gnd params: Vout=2.5 Ro=50m Iq=42u Rdo=4 Isrc=25m Isnk=10m
+* target voltage: nominal (with line regulation) or the input minus 1 mV
+Bt t 0 V=V(gnd)+min(Vout*(1+20u*(V(in,gnd)-5)),V(in,gnd)-1m-Rdo*max(V(io),0))
+* output current (Norton), limited; mirrored on io for the supply accounting
+Bio io 0 V=limit((V(t)-V(out))/Ro,-Isnk,Isrc)
+Bo gnd out I=V(io)
+* sourced current comes from IN
+Bsup in gnd I=max(V(io),0)
+* quiescent current once the input is above ~1 V
+Bq in gnd I=Iq*0.5*(1+tanh((V(in,gnd)-1)/0.2))
+Cout out gnd 10p
+.ends REF3025

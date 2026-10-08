@@ -1,0 +1,53 @@
+* MCP6002 op amp model (library/sub/MCP6002.sub): transient datasheet checks
+* tspice: tier=tolerance signals=V(outa),V(outb),V(nb),V(outc),V(outd),V(oute),V(outf)
+* Datasheet: Microchip MCP6001/2/4 (DS20001733), VDD = 5 V, typical values.
+* expect: sr 0.6e6 25%      SR, G = +1 (datasheet 0.6 V/us)
+* expect: vos 0 4.5m        VOS (datasheet +-4.5 mV max)
+* expect: voh 4.985 0.015   VOH, RL = 10k to VDD/2 (datasheet VDD - 25 mV min)
+* expect: vol 0.015 0.015   VOL, RL = 10k to VDD/2 (datasheet VSS + 25 mV max)
+* expect: vcmhi 4.95 0.01   follower at VIN = 4.95 V: rail-to-rail input (CMR to VDD + 0.3 V)
+* expect: iq 100u 20%       IQ per amplifier (datasheet 100 uA typ)
+* expect: isc 23m 25%       ISC (datasheet +-23 mA at 5.5 V)
+.lib MCP6002.sub
+Vdd vdd 0 5
+Vh half 0 2.5
+* A: follower, 4 V step -> slew rate
+Vsa ina 0 PULSE(0.5 4.5 5u 10n 10n 40u 80u)
+XA ina outa vdd 0 outa MCP6002
+RLa outa half 10k
+CLa outa 0 60p
+* B: gain 1001 on split +-2.5 V supplies (same 5 V span) -> offset
+Vbp vbp 0 2.5
+Vbn vbn 0 -2.5
+XB 0 nb vbp vbn outb MCP6002
+Rfb outb nb 1Meg
+Rgb nb 0 1k
+* C/D: open loop, RL = 10k to VDD/2 -> output swing
+Vhi hi 0 3
+XC hi half vdd 0 outc MCP6002
+RLc outc half 10k
+XD half hi vdd 0 outd MCP6002
+RLd outd half 10k
+* E: follower at the top of the input range
+Vcm cm 0 4.95
+XE cm oute vdd 0 oute MCP6002
+RLe oute half 100k
+* F: idle follower on its own supply -> IQ
+Vddf vddf 0 5
+XF half outf vddf 0 outf MCP6002
+* G: follower driven high, output shorted to ground -> ISC
+XG hi outg vdd 0 outg MCP6002
+Vsc outg 0 0
+.save V(outa) V(outb) V(nb) V(outc) V(outd) V(oute) V(outf) I(Vddf) I(Vsc)
+.tran 0 20u 0 5n
+.options numdgt=16 plotwinsize=0
+.meas tran t1 when V(outa)=1 rise=1
+.meas tran t2 when V(outa)=4 rise=1
+.meas tran sr param 3/(t2-t1)
+.meas tran vos find V(outb)/1001 at=4u
+.meas tran voh find V(outc) at=4u
+.meas tran vol find V(outd) at=4u
+.meas tran vcmhi find V(oute) at=4u
+.meas tran iq find -I(Vddf) at=4u
+.meas tran isc find I(Vsc) at=4u
+.end

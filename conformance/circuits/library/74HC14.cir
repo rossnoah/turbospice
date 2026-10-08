@@ -1,0 +1,28 @@
+* 74HC14 Schmitt inverter model (library/sub/74HC14.sub): datasheet checks
+* tspice: tier=tolerance edge_signals=V(outa),V(outb) signals=V(outa),V(outb) nrms=0.03 edge_tol=5e-4 edge_level=mid reltol=1e-2 abstol=1e-9
+* Datasheet: Nexperia 74HC14, VCC = 4.5 V, Tamb = 25 C, typical (approximate).
+* expect: vtp 2.35 0.3      positive-going threshold VT+
+* expect: vtn 1.6 0.3       negative-going threshold VT-
+* expect: vhys 0.75 0.25    hysteresis VT+ - VT-
+* expect: tphl 15n 40%      propagation delay, CL = 50 pF (about 15 ns)
+.lib 74HC14.sub
+Vcc vcc 0 4.5
+* A: slow triangle -> thresholds
+Va ina 0 PWL(0 0 2u 4.5 4u 0)
+XA ina outa vcc 0 74HC14
+* B: pulse into 50 pF
+Vb inb 0 PULSE(0 4.5 20n 6n 6n 50n 120n)
+XB inb outb vcc 0 74HC14
+CLb outb 0 50p
+.save V(outa) V(outb) V(ina) V(inb)
+.tran 0 4u 0 0.1n
+.options numdgt=16 plotwinsize=0
+.meas tran t1 when V(outa)=2.25 fall=1
+.meas tran vtp find V(ina) at=t1
+.meas tran t2 when V(outa)=2.25 rise=1
+.meas tran vtn find V(ina) at=t2
+.meas tran vhys param vtp-vtn
+.meas tran ti when V(inb)=2.25 rise=1
+.meas tran to when V(outb)=2.25 fall=1
+.meas tran tphl param to-ti
+.end

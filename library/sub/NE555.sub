@@ -1,0 +1,54 @@
+* TurboSpice NE555: bipolar 555 timer, behavioural model.
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Texas Instruments NE555/SA555/SE555 datasheet (SLFS022), Electrical
+* Characteristics (TA = 25 C, typical column):
+*   threshold 2/3 VCC, trigger 1/3 VCC (internal 5k/5k/5k divider on CV),
+*   reset threshold 0.7 V, output VOH = VCC - 1.7 V at 100 mA (15 V: 13.3 V)
+*   and 12.5 V at 200 mA, VOL 0.1 V at 10 mA, 0.4 V at 50 mA, 2 V at 100 mA,
+*   2.5 V at 200 mA (VCC = 15 V), discharge saturation about 0.18 V at 15 mA,
+*   supply current (output low, no load) 3 mA at 5 V and 10 mA at 15 V,
+*   output rise/fall 100 ns.
+* Behaviour: trigger (set) dominates threshold (reset); RST low overrides both
+* and turns the discharge transistor on. Astable f = 1.44/((RA+2RB)C).
+* Not modelled: supply current change with output state, temperature drift.
+*
+* Pins (same order as the NE555 symbol): GND TRIG OUT RST CV THRS DIS VCC
+.subckt NE555 gnd trig out rst cv thrs dis vcc
+* reference divider (CV = 2/3 VCC, lower tap = 1/3 VCC)
+R1 vcc cv 5k
+R2 cv lo 5k
+R3 lo gnd 5k
+* bias current, scaled with VCC (3 mA at 5 V, 10 mA at 15 V including the divider)
+Bbias vcc gnd I=max(V(vcc,gnd)-0.8,0)/1.57k
+* comparators (soft, 1 mV wide) and reset detector
+Bs s 0 V=0.5*(1+tanh((V(lo)-V(trig))/1m))
+Br r 0 V=0.5*(1+tanh((V(thrs)-V(cv))/1m))
+Brk rk 0 V=0.5*(1+tanh((V(rst,gnd)-0.7)/20m))
+* bistable latch: q = sharpen(enable*(set + (1-set)*(1-reset)*state)), with a
+* fast state node ql (1 ns). The output and the discharge transistor follow a
+* re-sharpened, 40 ns-filtered copy qd, so they do not move until the latch
+* has decided (otherwise the discharge current could balance the timing
+* resistor at the threshold). It starts reset (output low) at the operating point.
+Bq q 0 V=0.5*(1+tanh(60*((time>0)*V(rk)*(V(s)+(1-V(s))*(1-V(r))*V(ql))-0.5)))
+Rql q ql 1k
+Cql ql 0 1p
+Bqs qs 0 V=0.5*(1+tanh(100*(V(ql)-0.5)))
+Rq qs qd 1k
+Cq qd 0 40p
+* trigger/threshold input currents (0.5 uA, 30 nA typ)
+Itr trig gnd 0.5u
+Ith thrs gnd 30n
+* output stage: Darlington pull-up and saturating pull-down (tables from the
+* VOH/VOL figures above); currents come from VCC and return to GND
+Bsrc vcc out I=V(qd)*table(V(vcc,out),1.0,0,1.3,2m,1.7,100m,2.5,200m,5,500m)
+Bsnk out gnd I=(1-V(qd))*table(V(out,gnd),0,0,0.1,10m,0.4,50m,2,100m,2.5,200m,5,300m)
+Cout out gnd 10p
+* substrate/ESD clamps
+D1 gnd out NE555_DCL
+D2 gnd dis NE555_DCL
+.model NE555_DCL D(Is=1e-14 Rs=1)
+* discharge transistor (on while the output is low)
+Bdis dis gnd I=(1-V(qd))*50m*tanh(V(dis,gnd)/0.58)
+Rdis dis gnd 1G
+.ends NE555

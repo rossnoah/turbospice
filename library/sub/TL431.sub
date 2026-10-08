@@ -1,0 +1,31 @@
+* TurboSpice TL431: adjustable precision shunt regulator, behavioural model.
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Texas Instruments TL431/TL432 datasheet (SLVS543), Electrical
+* Characteristics, TL431 (non-A) grade, TA = 25 C, typical column:
+*   Vref 2.495 V (2.440-2.550 V), dVref/dVka -1.4 mV/V (Vka = Vref..10 V),
+*   Iref 2 uA, Imin 0.4 mA (1 mA max), Ioff 0.1 uA, |Zka| 0.2 ohm
+*   (Ika = 1-100 mA, f <= 1 kHz), cathode range Vref..36 V, Ika up to 100 mA.
+* Reference impedance vs frequency figure: |Zka| rises above ~20 kHz
+*   (an error-amplifier pole at 20 kHz here).
+* Not modelled: temperature drift, the capacitive-load stability boundaries,
+*   reverse (anode above cathode) conduction beyond a substrate diode.
+*
+* Pins: K A REF (cathode, anode, reference), the TLV431 symbol order.
+.subckt TL431 k a ref params: Vref=2.495 Zka=0.2 Imin=0.4m Iref=2u
+* reference input current
+Iref ref a {Iref}
+* error amplifier (Vref is specified at Ika = 10 mA) with the cathode-voltage
+* dependence of Vref; pole at 20 kHz
+Be 0 e I=V(ref,a)-(Vref-Zka*10m-1.4m*max(V(k,a)-Vref,0))
+Re e 0 1
+Ce e 0 {1/(2*pi*20k)}
+* internal bias: Imin flows whenever the cathode is above ~1 V
+Bb k a I=Imin*0.5*(1+tanh((V(k,a)-1)/0.2))
+* output (Darlington) sink, gm = 1/Zka, 0.5 A limit, needs about 2 V of headroom
+Bo k a I=limit(V(e)/Zka,0,0.5)*0.5*(1+tanh((V(k,a)-1.9)/0.1))
+* off-state leakage and the anode-cathode substrate diode
+Roff k a 360Meg
+Dsub a k TL431_DSUB
+.model TL431_DSUB D(Is=1e-14 Rs=0.5)
+.ends TL431

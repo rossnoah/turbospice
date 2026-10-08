@@ -1,0 +1,22 @@
+* GenericOpAmp model (library/sub/GenericOpAmp.sub): gain and bandwidth
+* tspice: tier=tolerance signals=V(out),V(n),V(out2),V(n2)
+* expect: aol 1Meg 10%      default Aol = 1Meg (120 dB)
+* expect: fu 10Meg 10%      default GBW = 10 MHz
+* expect: fu2 1Meg 10%      instance override GBW=1Meg
+.lib GenericOpAmp.sub
+Vp vp 0 5
+Vn vn 0 -5
+Vin in 0 AC 1
+X1 in n vp vn out GenericOpAmp
+Rf out n 100k
+Rg n 0 1k
+X2 in n2 vp vn out2 GenericOpAmp GBW=1Meg
+Rf2 out2 n2 100k
+Rg2 n2 0 1k
+.save V(out) V(n) V(out2) V(n2) V(in)
+.ac dec 50 0.1 1G
+.options numdgt=16 plotwinsize=0
+.meas ac aol find mag(V(out)/(V(in)-V(n))) at=0.1
+.meas ac fu when mag(V(out)/(V(in)-V(n)))=1
+.meas ac fu2 when mag(V(out2)/(V(in)-V(n2)))=1
+.end

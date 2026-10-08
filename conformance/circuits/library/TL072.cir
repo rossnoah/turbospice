@@ -1,0 +1,45 @@
+* TL072 op amp model (library/sub/TL072.sub): transient datasheet checks
+* tspice: tier=tolerance signals=V(outa),V(outb),V(nb),V(outc),V(outd),V(oute),V(outf)
+* Datasheet: TI TL07x (SLOS080), VCC = +-15 V, typical values at TA = 25 C.
+* expect: sr 13e6 25%       SR, unity gain, RL = 2k, CL = 100 pF (datasheet 13 V/us)
+* expect: vos 3m 10%        VIO (datasheet 3 mV typ)
+* expect: voh10k 13.5 0.3   VOM+, RL = 10k (datasheet +13.5 V typ, +12 V min)
+* expect: vol10k -13.5 0.3  VOM-, RL = 10k (datasheet -13.5 V typ)
+* expect: voh2k 12 0.4      VOM+, RL = 2k (datasheet +12 V typ, +10 V min)
+* expect: icc 1.4m 20%      ICC per amplifier, no load (datasheet 1.4 mA typ, 2.5 mA max)
+.lib TL072.sub
+Vp vp 0 15
+Vn vn 0 -15
+* A: unity-gain follower, 10 V step -> slew rate
+Vsa ina 0 PULSE(-5 5 2u 10n 10n 10u 20u)
+XA ina outa vp vn outa TL072
+RLa outa 0 2k
+CLa outa 0 100p
+* B: non-inverting gain 1001, input grounded -> offset
+XB 0 nb vp vn outb TL072
+Rfb outb nb 1Meg
+Rgb nb 0 1k
+* C/D/E: open loop -> output swing
+Vone one 0 1
+XC one 0 vp vn outc TL072
+RLc outc 0 10k
+XD 0 one vp vn outd TL072
+RLd outd 0 10k
+XE one 0 vp vn oute TL072
+RLe oute 0 2k
+* F: idle follower on its own supplies -> supply current
+Vpf vpf 0 15
+Vnf vnf 0 -15
+XF 0 outf vpf vnf outf TL072
+.save V(outa) V(outb) V(nb) V(outc) V(outd) V(oute) V(outf) I(Vpf)
+.tran 0 8u 0 2n
+.options numdgt=16 plotwinsize=0
+.meas tran t1 when V(outa)=-4 rise=1
+.meas tran t2 when V(outa)=4 rise=1
+.meas tran sr param 8/(t2-t1)
+.meas tran vos find V(outb)/1001 at=1.5u
+.meas tran voh10k find V(outc) at=1.5u
+.meas tran vol10k find V(outd) at=1.5u
+.meas tran voh2k find V(oute) at=1.5u
+.meas tran icc find -I(Vpf) at=1.5u
+.end

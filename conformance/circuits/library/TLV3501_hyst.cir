@@ -1,0 +1,21 @@
+* TLV3501 comparator model (library/sub/TLV3501.sub): input hysteresis
+* tspice: tier=tolerance edge_signals=V(outb) signals=V(outb) nrms=0.03 edge_tol=5e-4 edge_level=mid reltol=1e-2 abstol=1e-9
+* Datasheet: TI TLV3501 (SBOS321), VS = 5 V, TA = 25 C, typical values.
+* A slow (2 mV/us) triangle on In+ around the 2.5 V reference: the propagation
+* delay adds only about 0.01 mV to each trip point.
+* expect: hyst 6m 1.5m      input hysteresis (6 mV typ)
+.lib TLV3501.sub
+Vs vs 0 5
+Vref ref 0 2.5
+Vb inb 0 PWL(0 2.48 20u 2.52 40u 2.48)
+XB inb ref vs 0 outb TLV3501
+CLb outb 0 17p
+.save V(outb) V(inb)
+.tran 0 40u 0 10n
+.options numdgt=16 plotwinsize=0
+.meas tran tup when V(outb)=2.5 rise=1
+.meas tran tdn when V(outb)=2.5 fall=1
+.meas tran vup find V(inb) at=tup
+.meas tran vdn find V(inb) at=tdn
+.meas tran hyst param vup-vdn
+.end

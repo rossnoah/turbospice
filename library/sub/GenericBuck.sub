@@ -1,0 +1,53 @@
+* TurboSpice GenericBuck: peak-current-mode PWM buck regulator, behavioural.
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Generic part (no single datasheet). Typical of 4.5-36 V, 3 A, 500 kHz
+* non-synchronous buck regulators with an integrated high-side switch:
+*   fixed-frequency peak current mode, set at the start of each cycle by the
+*   clock, reset when Ri*I(switch) + slope compensation reaches V(COMP);
+*   transconductance error amplifier (Gm, COMP pin for the external R-C),
+*   0.8 V reference with a soft-start ramp (Tss), cycle-by-cycle current
+*   limit (Ilim), maximum duty cycle (Dmax), 50 ns leading-edge blanking,
+*   enable (EN > 1.2 V) and input undervoltage lockout (UVLO).
+* The catch diode is external (asynchronous buck). Vout = Vref*(1 + Rtop/Rbot).
+* Not modelled: bootstrap supply, pulse skipping at light load, thermal limits.
+*
+* Pins: VIN EN FB COMP SW GND
+.subckt GenericBuck vin en fb comp sw gnd params: Fsw=500k Vref=0.8 Gm=1m Iea=100u Ri=0.25
++ Vslope=0.4 Ron=0.1 Ilim=3 Dmax=0.9 Tss=1m UVLO=4 Iq=1m
+* enable and undervoltage lockout (smooth logic levels, 0..1 V)
+Bon on 0 V=0.5*(1+tanh((V(en,gnd)-1.2)/0.05))*0.5*(1+tanh((V(vin,gnd)-UVLO)/0.1))
+* clock: set pulse (also the blanking time), slope ramp, maximum-duty reset
+Vclk clk 0 PULSE(0 1 0 1n 1n 50n {1/Fsw})
+Vrmp rmp 0 PULSE(0 1 0 {1/Fsw-2n} 1n 0 {1/Fsw})
+Vmd md 0 PULSE(0 1 {Dmax/Fsw} 1n 1n {(1-Dmax)/Fsw-3n} {1/Fsw})
+* soft start: ss charges toward 1.2*Vref and reaches Vref at Tss (restarts on EN)
+Bss 0 ss I=(time>0)*(V(on)*(1.2*Vref-V(ss))*1n*1.792/Tss-(1-V(on))*V(ss)*1m)
+Css ss 0 1n
+Rss ss 0 1G
+* transconductance error amplifier into COMP, clamped to 0..2.5 V
+Bea gnd comp I=limit(Gm*(min(V(ss),Vref)-V(fb,gnd)),-Iea,Iea)
+Dch comp ch GenericBuck_DCL
+Vch ch gnd 2.5
+Dcl gnd comp GenericBuck_DCL
+Rfb fb gnd 100Meg
+* switch current sense and the reset conditions (PWM, current limit, max duty)
+Bi isw 0 V=V(g)*V(vin,sw)/Ron
+Brp rp 0 V=0.5*(1+tanh((Ri*V(isw)+Vslope*V(rmp)-V(comp,gnd))/5m))
+Bri ri 0 V=0.5*(1+tanh((V(isw)-Ilim)/10m))
+Br r 0 V=1-(1-V(rp))*(1-V(ri))*(1-V(md))
+* PWM latch (sharp), fast state node ql
+Bq q 0 V=0.5*(1+tanh(60*((time>0)*(V(clk)+(1-V(clk))*(1-V(r))*V(ql))-0.5)))
+Rql q ql 1k
+Cql ql 0 1p
+* gate drive: re-sharpened, gated by EN/UVLO, 5 ns edges
+Bgs gs 0 V=V(on)*0.5*(1+tanh(100*(V(ql)-0.5)))
+Rg gs g 1k
+Cg g 0 5p
+* high-side switch
+Bhs vin sw I=V(g)*V(vin,sw)/Ron
+Rsw vin sw 100Meg
+* quiescent current
+Bqi vin gnd I=Iq*0.5*(1+tanh((V(vin,gnd)-2)/0.2))
+.model GenericBuck_DCL D(Is=1e-14 N=0.5)
+.ends GenericBuck

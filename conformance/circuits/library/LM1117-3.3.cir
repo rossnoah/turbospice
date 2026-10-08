@@ -1,0 +1,43 @@
+* LM1117-3.3 LDO model (library/sub/LM1117-3.3.sub): datasheet checks
+* tspice: tier=tolerance signals=V(outa),V(outb),V(outc),V(outd)
+* Datasheet: TI LM1117 (SNOS412), TJ = 25 C, typical values.
+* expect: vout 3.3 1%       VOUT at 10 mA, VIN = 5 V (3.267..3.333 V)
+* expect: vdo800 1.2 0.1    dropout at 800 mA, VOUT down 1 % (1.20 V typ, 1.30 V max)
+* expect: vdo100 1.1 0.1    dropout at 100 mA (1.10 V typ)
+* expect: dvload 0 10m      VOUT change 10 mA -> 800 mA at VIN = 5 V (10 mV max)
+* expect: ilim 1.2 25%      current limit, output shorted (1.2 A typ, 0.8 A min)
+* expect: iq 5m 20%         quiescent current, no load (5 mA typ, 10 mA max)
+.lib LM1117-3.3.sub
+* A/B: input swept, 800 mA and 100 mA loads
+Vin in 0 5
+XA in outa 0 LM1117-3.3
+Ia outa 0 800m
+Ca outa 0 10u
+XB in outb 0 LM1117-3.3
+Ib outb 0 100m
+* C/D: VIN = 5 V, 10 mA and 800 mA loads
+V5 v5 0 5
+XC v5 outc 0 LM1117-3.3
+Ic outc 0 10m
+XD v5 outd 0 LM1117-3.3
+Id outd 0 800m
+* E: output shorted, VIN = 8.3 V (VIN - VOUT(nom) = 5 V)
+V83 v83 0 8.3
+XE v83 oute 0 LM1117-3.3
+Vsc oute 0 0
+* F: no load on its own supply -> quiescent current
+V5f v5f 0 5
+XF v5f outf 0 LM1117-3.3
+.save V(outa) V(outb) V(outc) V(outd) I(Vsc) I(V5f)
+.dc Vin 0 6 1m
+.options numdgt=16 plotwinsize=0
+.meas dc vout find V(outc) at=5
+.meas dc vin800 when V(outa)=3.267 rise=1
+.meas dc vdo800 param vin800-3.267
+.meas dc vin100 when V(outb)=3.267 rise=1
+.meas dc vdo100 param vin100-3.267
+.meas dc v800 find V(outd) at=5
+.meas dc dvload param v800-vout
+.meas dc ilim find I(Vsc) at=5
+.meas dc iq find -I(V5f) at=5
+.end

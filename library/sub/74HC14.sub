@@ -1,0 +1,24 @@
+* TurboSpice 74HC14: high-speed CMOS Schmitt-trigger inverter (one gate of six).
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Nexperia/NXP 74HC14 datasheet, typical values at VCC = 4.5 V,
+* Tamb = 25 C (approximate, read from the transfer-characteristics table):
+*   positive-going threshold VT+ about 2.35 V, negative-going VT- about
+*   1.6 V (hysteresis about 0.75 V); thresholds scale with VCC;
+*   VOH 4.32 V at -4 mA, VOL 0.15 V at 4 mA, tpd about 15 ns (CL = 50 pF).
+* Same structure as the TurboSpice 74HC04 (normalised inputs, A-device logic,
+* push-pull output from VCC); delays fitted at VCC = 4.5 V.
+*
+* Pins: A Y VCC GND
+.subckt 74HC14 a y vcc gnd params: Td=11n Tr=5n Rp=45 Rn=37 Vt=0.44 Vh=0.083
+Bna na 0 V=V(a,gnd)/max(V(vcc,gnd),0.5)
+A1 na 0 0 0 0 l 0 0 SCHMITT Vhigh=1 Vlow=0 Vt={Vt} Vh={Vh} Td={Td} Trise={Tr}
+Bup vcc y I=V(l)*V(vcc,y)/Rp
+Bdn y gnd I=(1-V(l))*V(y,gnd)/Rn
+Ci a gnd 3.5p
+D1 a vcc 74HC14_DIN
+D2 gnd a 74HC14_DIN
+D3 y vcc 74HC14_DIN
+D4 gnd y 74HC14_DIN
+.model 74HC14_DIN D(Is=1e-15 Rs=10)
+.ends 74HC14

@@ -1,0 +1,34 @@
+* OPA100M generic fast op amp model (library/sub/OPA100M.sub): transient checks
+* tspice: tier=tolerance signals=V(outa),V(outs),V(outc),V(outf)
+* Targets are the model's own specification (generic part, see the .sub header).
+* expect: sr 300e6 25%      SR, G = +1, 4 V step, RL = 1k
+* expect: voh 3.76 0.1      output high, +-5 V, RL = 1k (1.2 V from the rail + Ro*I)
+* expect: iq 6m 10%         supply current
+* expect: ovs 0 0.1         overshoot of a 100 mV follower step, as a fraction (well damped)
+.lib OPA100M.sub
+Vp vp 0 5
+Vn vn 0 -5
+Vsa ina 0 PULSE(-2 2 10n 0.1n 0.1n 50n 100n)
+XA ina outa vp vn outa OPA100M
+RLa outa 0 1k
+Vss ins 0 PULSE(0 0.1 10n 0.1n 0.1n 50n 100n)
+XS ins outs vp vn outs OPA100M
+RLs outs 0 1k
+Vone one 0 1
+XC one 0 vp vn outc OPA100M
+RLc outc 0 1k
+Vpf vpf 0 5
+Vnf vnf 0 -5
+XF 0 outf vpf vnf outf OPA100M
+.save V(outa) V(outs) V(outc) V(outf) I(Vpf)
+.tran 0 60n 0 0.02n
+.options numdgt=16 plotwinsize=0
+.meas tran t1 when V(outa)=-1.5 rise=1
+.meas tran t2 when V(outa)=1.5 rise=1
+.meas tran sr param 3/(t2-t1)
+.meas tran pk max V(outs) from=10n to=60n
+.meas tran v0s find V(outs) at=59n
+.meas tran ovs param (pk-v0s)/0.1
+.meas tran voh find V(outc) at=5n
+.meas tran iq find -I(Vpf) at=5n
+.end

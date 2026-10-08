@@ -1,0 +1,26 @@
+* XTAL4 crystal model (library/sub/XTAL4.sub): resonances and ESR
+* tspice: tier=tolerance signals=V(xa),V(xb),V(xc) vars=any reason="pin-current vectors Ix(x:pin) differ from LTspice (pins seen only by B-source expressions, pins shorted to ground inside)"
+* Targets follow from the model's parameters (generic 16 MHz part):
+*   fs = F, |Z(fs)| = ESR, fa = F*sqrt(1 + C1/(C0 + Ccase)) with X2 and the
+*   case grounded, and the load resonance with CL = 18 pF in series:
+*   fL = F*(1 + C1/(2*(C0 + Ccase + CL))).
+* expect: fs 16Meg 10        series resonance (Hz)
+* expect: zs 30 5%          impedance at series resonance = ESR
+* expect: fa 16.0128Meg 200 parallel (anti-) resonance (Hz)
+* expect: fl 16.00156Meg 50 load resonance with CL = 18 pF (Hz)
+.lib XTAL4.sub
+* A: impedance of the crystal, X2 and the case grounded
+Ia 0 xa AC 1
+XA xa 0 0 0 XTAL4
+* B: crystal in series with an 18 pF load capacitor
+Ib 0 xb AC 1
+XB xb 0 xc 0 XTAL4
+CL xc 0 18p
+.save V(xa) V(xb) V(xc)
+.ac lin 40001 15.99Meg 16.03Meg
+.options numdgt=16 plotwinsize=0
+.meas ac fs when ph(V(xa))=0 cross=1
+.meas ac zs find mag(V(xa)) at=fs
+.meas ac fa when ph(V(xa))=0 cross=2
+.meas ac fl when ph(V(xb))=0 cross=1
+.end

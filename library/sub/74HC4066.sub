@@ -1,0 +1,28 @@
+* TurboSpice 74HC4066: high-speed CMOS bilateral analog switch (one of four).
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Nexperia/NXP 74HC4066 datasheet, typical values at Tamb = 25 C
+* (approximate): ON resistance at VCC = 4.5 V, IS = 1 mA: about 54 ohm at
+* mid-supply (RON peak) and about 42 ohm at the rails; RON falls as VCC
+* rises; enable E active high with CMOS thresholds (about VCC/2); switch
+* leakage 0.1 uA max; channel capacitance about 8 pF; turn-on/off about 15 ns.
+* RON model: Ron(VIS) = Rrail + (Rpeak - Rrail)*(1 - x^2), x = (2*VIS - VCC)/VCC,
+* scaled by 3.5 V/(VCC - 1 V) for other supplies.
+* Not modelled: charge injection, distortion beyond the RON(VIS) curve,
+* bandwidth limits other than the channel capacitance.
+*
+* Pins: Y Z E VCC GND
+.subckt 74HC4066 y z e vcc gnd params: Rpeak=54 Rrail=42 Ton=15n
+* enable, normalised to VCC and sharpened; a 15 ns RC delay, re-sharpened
+Bg g 0 V=0.5*(1+tanh((V(e,gnd)/max(V(vcc,gnd),0.5)-0.5)*20))
+Rg g gr 1k
+Cg gr 0 {Ton/0.69/1k}
+Bgd gd 0 V=0.5*(1+tanh(20*(V(gr)-0.5)))
+* switch: conductance follows the gate and the RON(VIS) curve
+Bx x 0 V=(V(y,gnd)+V(z,gnd)-V(vcc,gnd))/max(V(vcc,gnd),0.5)
+Bsw y z I=V(gd)*V(y,z)/((Rrail+(Rpeak-Rrail)*max(1-V(x)*V(x),0))*3.5/max(V(vcc,gnd)-1,0.3))
+Roff y z 10G
+Cy y gnd 8p
+Cz z gnd 8p
+Ce e gnd 3.5p
+.ends 74HC4066

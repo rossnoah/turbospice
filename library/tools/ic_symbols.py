@@ -1,0 +1,274 @@
+"""Symbols for turbo-spice's IC models (library/sub/*.sub). Called by gen_ics.py.
+
+The artwork is our own. Where LTspice ships a standard symbol of the same name
+(Misc/NE555), the pin positions, names, SpiceOrder and netlisting attributes
+match it so existing .asc files connect and netlist the same way. Every other
+symbol is new and follows the same conventions: Prefix X, Value = part name,
+SpiceModel = <part>.sub (the netlister adds `.lib <part>.sub`, found in
+library/sub), Value2 = the subcircuit name; parameters go on SpiceLine.
+"""
+from gen_primitives import Sym, triangle
+
+
+def part(s, name, desc, spiceline=None, spiceline2=None):
+    s.attr("Value", name).attr("Prefix", "X").attr("SpiceModel", f"{name}.sub").attr("Value2", name)
+    if spiceline:
+        s.attr("SpiceLine", spiceline)
+    if spiceline2:
+        s.attr("SpiceLine2", spiceline2)
+    s.attr("Description", desc)
+
+
+def box_pins(s, pins):
+    """pins: (x, y, name, order, side); draws a stub from the pin to the box edge."""
+    for x, y, name, order, side in pins:
+        if side == "L":
+            s.line(x, y, x + 16, y)
+        elif side == "R":
+            s.line(x, y, x - 16, y)
+        elif side == "T":
+            s.line(x, y, x, y + 16)
+        else:
+            s.line(x, y, x, y - 16)
+    for x, y, name, order, side in pins:
+        just = {"L": "LEFT", "R": "RIGHT", "T": "TOP", "B": "BOTTOM"}[side]
+        s.pin(x, y, name, order, just, 20 if side in "LR" else 18)
+
+
+# ---------------------------------------------------------------- op amps, comparators
+def amp5(path, name, desc, comparator=False, spiceline=None, spiceline2=None):
+    """5-pin amplifier, pins as LTspice's opamp2: In+ In- V+ V- OUT."""
+    s = Sym()
+    triangle(s, -24, 32, 24, 104)
+    s.line(-32, 80, -24, 80).line(-32, 48, -24, 48)
+    s.line(0, 32, 0, 37).line(0, 91, 0, 96)
+    s.text(-18, 48, "Left", "-", 1).text(-18, 80, "Left", "+", 1)
+    if comparator:
+        # hysteresis glyph inside the body
+        s.poly((-6, 70), (2, 70), (2, 58), (10, 58))
+        s.poly((-2, 70), (6, 70), (6, 58), (14, 58))
+    s.win(0, 24, 16).win(3, 24, 112)
+    part(s, name, desc, spiceline, spiceline2)
+    s.pin(-32, 80, "In+", 1).pin(-32, 48, "In-", 2).pin(0, 32, "V+", 3).pin(0, 96, "V-", 4)
+    s.pin(32, 64, "OUT", 5)
+    s.save(f"{path}/{name}")
+
+
+# ---------------------------------------------------------------- 555 (LTspice-compatible pins)
+def ne555():
+    s = Sym()
+    s.rect(-96, -128, 96, 128)
+    s.arc(-16, -144, 16, -112, 16, -128, -16, -128)        # pin-1 notch
+    box_pins(s, [(-112, -96, "GND", 1, "L"), (-112, -32, "TRIG", 2, "L"), (-112, 32, "OUT", 3, "L"),
+                 (-112, 96, "RST", 4, "L"), (112, 96, "CV", 5, "R"), (112, 32, "THRS", 6, "R"),
+                 (112, -32, "DIS", 7, "R"), (112, -96, "Vcc", 8, "R")])
+    s.text(0, 0, "Center", "555", 2)
+    s.win(0, 0, -152, "Center").win(3, 0, 152, "Center")
+    part(s, "NE555", "555 timer (bipolar NE555, behavioural): thresholds 2/3 and 1/3 VCC, "
+         "reset, open-collector discharge, 200 mA output")
+    s.save("Misc/NE555")
+
+
+# ---------------------------------------------------------------- crystal
+def xtal4():
+    s = Sym()
+    s.rect(-12, 20, 12, 44)                                # quartz blank
+    s.line(-20, 16, -20, 48).line(20, 16, 20, 48)           # electrodes
+    s.line(-32, 32, -20, 32).line(20, 32, 32, 32)
+    s.rect(-28, 4, 28, 60)                                  # metal lid (dashed would be nicer)
+    s.line(-16, 60, -16, 64).line(16, 60, 16, 64)
+    s.win(0, 0, -12, "Center").win(3, 0, 88, "Center")
+    part(s, "XTAL4", "Quartz crystal, 4-pad SMD package with case pins (Butterworth-Van Dyke)",
+         "F=16Meg ESR=30 C1=4f C0=2p Ccase=0.5p")
+    s.pin(-32, 32, "X1", 1).pin(-16, 64, "CASE1", 2).pin(32, 32, "X2", 3).pin(16, 64, "CASE2", 4)
+    s.save("Misc/XTAL4")
+
+
+# ---------------------------------------------------------------- references
+def tl431():
+    s = Sym()
+    s.line(0, -48, 0, -10).line(0, 10, 0, 48)
+    s.poly((-14, 10), (14, 10), (0, -10), (-14, 10))      # diode, cathode on top
+    s.poly((-14, -14), (-14, -10), (14, -10), (14, -6))
+    s.line(-48, 0, -7, 0)                                   # reference input
+    s.win(0, 24, -24).win(3, 24, 24)
+    part(s, "TL431", "Adjustable shunt regulator, 2.495 V reference (TL431-class, behavioural)")
+    s.pin(0, -48, "K", 1).pin(0, 48, "A", 2).pin(-48, 0, "REF", 3)
+    s.save("References/TL431")
+
+
+def ref3025():
+    s = Sym()
+    s.rect(-48, -32, 48, 32)
+    box_pins(s, [(-64, 0, "IN", 1, "L"), (64, 0, "OUT", 2, "R"), (0, 48, "GND", 3, "B")])
+    s.win(0, 0, -40, "Bottom").win(3, 0, 64, "Top")
+    part(s, "REF3025", "2.5 V series voltage reference, 42 uA, 1 mV dropout (REF30xx-class)")
+    s.save("References/REF3025")
+
+
+# ---------------------------------------------------------------- power
+def regulator(name, desc, third="GND"):
+    s = Sym()
+    s.rect(-48, -32, 48, 32)
+    pins = [(-64, 0, "IN", 1, "L"), (64, 0, "OUT", 2, "R"), (0, 48, third, 3, "B")]
+    if third == "ADJ":                                      # LM317 order: IN ADJ OUT
+        pins = [(-64, 0, "IN", 1, "L"), (0, 48, "ADJ", 2, "B"), (64, 0, "OUT", 3, "R")]
+    box_pins(s, pins)
+    s.win(0, 0, -40, "Bottom").win(3, 0, 64, "Top")
+    part(s, name, desc)
+    s.save(f"PowerProducts/{name}")
+
+
+def buck():
+    s = Sym()
+    s.rect(-64, -64, 64, 64)
+    box_pins(s, [(-80, -32, "VIN", 1, "L"), (-80, 32, "EN", 2, "L"), (80, 32, "FB", 3, "R"),
+                 (0, 80, "COMP", 4, "B"), (80, -32, "SW", 5, "R"), (-32, 80, "GND", 6, "B")])
+    s.win(0, 0, -72, "Bottom").win(3, 0, 104, "Top")
+    part(s, "GenericBuck", "Peak-current-mode PWM buck regulator, 500 kHz, 3 A switch (generic, "
+         "behavioural; external catch diode)", "Fsw=500k Vref=0.8 Ilim=3 Tss=1m")
+    s.save("PowerProducts/GenericBuck")
+
+
+def gate_driver():
+    s = Sym()
+    triangle(s, -32, 32, 16, 112)
+    s.line(-48, 48, -32, 48).line(-48, 80, -32, 80).line(32, 64, 48, 64)
+    s.circle(-40, 76, -32, 84)                              # inverting enable bubble
+    s.line(0, 0, 0, 32).line(0, 96, 0, 128)
+    s.text(-26, 48, "Left", "+", 1).text(-26, 80, "Left", "-", 1)
+    s.win(0, 40, 8).win(3, 40, 120)
+    part(s, "UCC27517", "4 A/4 A low-side gate driver, 13 ns, TTL inputs with hysteresis "
+         "(UCC27517-class)")
+    s.pin(0, 0, "VDD", 1).pin(0, 128, "GND", 2).pin(-48, 48, "IN+", 3).pin(-48, 80, "IN-", 4)
+    s.pin(48, 64, "OUT", 5)
+    s.save("PowerProducts/UCC27517")
+
+
+# ---------------------------------------------------------------- optocoupler
+def opto():
+    s = Sym()
+    s.rect(-80, -80, 80, 80)
+    s.line(-96, -48, -48, -48).line(-48, -48, -48, -12).line(-48, 12, -48, 48).line(-48, 48, -96, 48)
+    s.poly((-62, -12), (-34, -12), (-48, 12), (-62, -12))   # LED, anode on top
+    s.line(-62, 12, -34, 12)
+    s.poly((-22, -8), (-6, 4)).poly((-22, 4), (-6, 16))     # light
+    s.poly((-12, 4), (-6, 4), (-8, -2)).poly((-12, 16), (-6, 16), (-8, 10))
+    s.line(24, -24, 24, 24)                                 # phototransistor base bar
+    s.poly((24, -8), (48, -32), (48, -48), (96, -48))
+    s.poly((24, 8), (48, 32), (48, 48), (96, 48))
+    s.poly((38, 30), (48, 32), (44, 22))                    # emitter arrow
+    s.win(0, 0, -88, "Bottom").win(3, 0, 88, "Top")
+    part(s, "LTV817", "Phototransistor optocoupler, CTR parameter (default 100 %), PC817-class",
+         "CTR=1")
+    s.pin(-96, -48, "A", 1).pin(-96, 48, "K", 2).pin(96, -48, "C", 3).pin(96, 48, "E", 4)
+    s.save("Optos/LTV817")
+
+
+# ---------------------------------------------------------------- logic
+def logic_gate(name, kind, desc):
+    """Gate with VCC on top and GND at the bottom; output at (96, 32)."""
+    s = Sym()
+    if kind in ("inv", "schmitt"):
+        triangle(s, 16, 64, 0, 64)
+        s.circle(64, 28, 72, 36)
+        s.line(0, 32, 16, 32)
+        if kind == "schmitt":
+            s.poly((26, 38), (34, 38), (34, 26), (42, 26))
+            s.poly((30, 38), (38, 38), (38, 26), (46, 26))
+        ins = [(0, 32, "A", 1)]
+    elif kind == "nand":
+        s.line(16, 0, 16, 64).line(16, 0, 40, 0).line(16, 64, 40, 64)
+        s.arc(8, 0, 72, 64, 40, 64, 40, 0)
+        s.circle(72, 28, 80, 36)
+        s.line(0, 16, 16, 16).line(0, 48, 16, 48)
+        ins = [(0, 16, "A", 1), (0, 48, "B", 2)]
+    else:  # nor
+        s.arc(-8, 0, 24, 64, 16, 0, 16, 64)
+        s.arc(-40, 0, 72, 128, 72, 32, 16, 0)
+        s.arc(-40, -64, 72, 64, 16, 64, 72, 32)
+        s.circle(72, 28, 80, 36)
+        s.line(0, 16, 21, 16).line(0, 48, 21, 48)
+        ins = [(0, 16, "A", 1), (0, 48, "B", 2)]
+    out_x = 80 if kind in ("nand", "nor") else 72
+    s.line(out_x, 32, 96, 32)
+    s.line(48, -16, 48, 8 if kind in ("inv", "schmitt") else 0)
+    s.line(48, 80, 48, 56 if kind in ("inv", "schmitt") else 64)
+    s.win(0, 64, -16).win(3, 64, 80)
+    part(s, name, desc)
+    for x, y, n, o in ins:
+        s.pin(x, y, n, o)
+    k = len(ins)
+    s.pin(96, 32, "Y", k + 1).pin(48, -16, "VCC", k + 2).pin(48, 80, "GND", k + 3)
+    s.save(f"Digital/{name}")
+
+
+def dflop():
+    s = Sym()
+    s.rect(-48, -48, 48, 80)
+    s.poly((-48, 24), (-40, 32), (-48, 40))                # clock wedge
+    box_pins(s, [(-64, 0, "D", 1, "L"), (-64, 32, "CP", 2, "L"), (0, -64, "SD", 3, "T"),
+                 (0, 96, "RD", 4, "B"), (64, 0, "Q", 5, "R"), (64, 48, "QN", 6, "R"),
+                 (-32, -64, "VCC", 7, "T"), (-32, 96, "GND", 8, "B")])
+    s.win(0, 56, -56).win(3, 56, 96)
+    part(s, "74HC74", "D flip-flop, positive edge, active-low set/reset (74HC74-class, one of two)")
+    s.save("Digital/74HC74")
+
+
+# ---------------------------------------------------------------- analog switches
+def switch4066():
+    s = Sym()
+    s.rect(-48, -32, 48, 48)
+    s.circle(-20, -4, -12, 4).circle(12, -4, 20, 4)
+    s.line(-12, -2, 14, -14)                                 # open contact
+    s.line(0, 32, 0, -6)                                     # actuator (dashed in spirit)
+    box_pins(s, [(-64, 0, "Y", 1, "L"), (64, 0, "Z", 2, "R"), (0, 64, "E", 3, "B"),
+                 (-32, -48, "VCC", 4, "T"), (32, -48, "GND", 5, "T")])
+    s.win(0, 56, -40).win(3, 56, 56)
+    part(s, "74HC4066", "Bilateral analog switch, about 54 ohm at 4.5 V (74HC4066-class, one of four)")
+    s.save("Switches/74HC4066")
+
+
+def mux4051():
+    s = Sym()
+    s.rect(-64, -144, 64, 160)
+    pins = [(-80, -128 + 32 * k, f"Y{k}", k + 1, "L") for k in range(8)]
+    pins += [(80, -128, "Z", 9, "R"), (80, -32, "S0", 10, "R"), (80, 0, "S1", 11, "R"),
+             (80, 32, "S2", 12, "R"), (80, 96, "E", 13, "R"), (-32, -160, "VCC", 14, "T"),
+             (32, 176, "VEE", 15, "B"), (-32, 176, "GND", 16, "B")]
+    box_pins(s, pins)
+    s.win(0, 0, -168, "Bottom").win(3, 72, 176, "Left")
+    part(s, "74HC4051", "8-channel analog multiplexer/demultiplexer (74HC4051-class)")
+    s.save("Switches/74HC4051")
+
+
+def main():
+    amp5("OpAmps", "GenericOpAmp", "Generic op amp macromodel with supply pins: set Aol, GBW, "
+         "slew, offset, swing, supply current and output current on the SpiceLines",
+         spiceline="Aol=1Meg GBW=10Meg SR=1G", spiceline2="Vos=0 Iq=0 Vhi=0 Vlo=0")
+    amp5("OpAmps", "LM358", "Single-supply bipolar op amp, 0.7 MHz, 0.3 V/us (LM358-class, one of two)")
+    amp5("OpAmps", "TL072", "JFET-input op amp, 3 MHz, 13 V/us (TL07x-class, one of two)")
+    amp5("OpAmps", "MCP6002", "Rail-to-rail I/O CMOS op amp, 1 MHz, 100 uA, 1.8-6 V "
+         "(MCP600x-class, one of two)")
+    amp5("OpAmps", "OPA100M", "Fast voltage-feedback op amp, 100 MHz GBW, 300 V/us (generic)")
+    amp5("Comparators", "LM393", "Open-collector comparator, 1.3 us at 5 mV overdrive "
+         "(LM393-class, one of two)", comparator=True)
+    amp5("Comparators", "TLV3501", "Push-pull comparator, 4.5 ns, 6 mV hysteresis "
+         "(TLV3501-class)", comparator=True)
+    ne555()
+    xtal4()
+    tl431()
+    ref3025()
+    regulator("LM1117-3.3", "800 mA LDO, fixed 3.3 V, 1.2 V dropout (LM1117-class)")
+    regulator("LM1117-5.0", "800 mA LDO, fixed 5.0 V, 1.2 V dropout (LM1117-class)")
+    regulator("LM317", "1.5 A adjustable regulator, 1.25 V reference (LM317-class)", third="ADJ")
+    buck()
+    gate_driver()
+    opto()
+    logic_gate("74HC04", "inv", "CMOS inverter (74HC04-class, one of six)")
+    logic_gate("74HC14", "schmitt", "CMOS Schmitt-trigger inverter (74HC14-class, one of six)")
+    logic_gate("74HC00", "nand", "CMOS 2-input NAND (74HC00-class, one of four)")
+    logic_gate("74HC02", "nor", "CMOS 2-input NOR (74HC02-class, one of four)")
+    dflop()
+    switch4066()
+    mux4051()

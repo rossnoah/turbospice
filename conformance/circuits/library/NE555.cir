@@ -1,0 +1,64 @@
+* NE555 timer model (library/sub/NE555.sub): datasheet checks
+* tspice: tier=tolerance edge_signals=V(outa),V(outb),V(outc) signals=V(outa),V(ca),V(outb),V(cb),V(outc),V(cc),V(oute),V(cvf) nrms=0.03 edge_tol=5e-4 edge_level=mid reltol=1e-2 abstol=1e-9 nrms=0.05 vars=any reason="pin-current vectors Ix(x:pin) differ from LTspice (pins seen only by B-source expressions, pins shorted to ground inside)"
+* Datasheet: TI NE555 (SLFS022), TA = 25 C, typical values.
+* expect: freq 6857 5%      astable, RA = 1k, RB = 10k, C = 10 nF: f = 1.44/((RA+2RB)C)
+* expect: duty 0.524 0.03   astable duty (RA+RB)/(RA+2RB)
+* expect: tmono 110u 5%     monostable pulse 1.1*R*C, R = 10k, C = 10 nF
+* expect: vrst 0 0.2        output while RST is held low (forced low)
+* expect: voh100 13.3 0.4   VOH, VCC = 15 V, 100 mA source (13.3 V typ, 12.75 V min)
+* expect: vol10 0.1 0.1     VOL, VCC = 15 V, 10 mA sink (0.1 V typ, 0.25 V max)
+* expect: icc5 3m 30%       supply current, VCC = 5 V, output low (3 mA typ, 6 mA max)
+* expect: icc15 10m 20%     supply current, VCC = 15 V, output low (10 mA typ, 15 mA max)
+* expect: vcv 3.333 1%      control voltage, VCC = 5 V (2/3 VCC)
+.lib NE555.sub
+V5 v5 0 5
+* A: astable
+XA 0 ca outa v5 cva ca da v5 NE555
+RA v5 da 1k
+RB da ca 10k
+CA ca 0 10n
+CVa cva 0 10n
+RLa outa 0 10k
+* B: monostable, triggered low for 1 us at 10 us
+Vtrg trgb 0 PULSE(5 0 10u 10n 10n 1u 1)
+XB 0 trgb outb v5 cvb cb cb v5 NE555
+RB1 v5 cb 10k
+CB cb 0 10n
+CVb cvb 0 10n
+RLb outb 0 10k
+* C: astable with RST pulled low from 300 us to 600 us
+Vrst rstc 0 PWL(0 5 300u 5 300.1u 0 600u 0 600.1u 5)
+XC 0 cc outc rstc cvc cc dc v5 NE555
+RAc v5 dc 1k
+RBc dc cc 10k
+CC cc 0 10n
+RLc outc 0 10k
+* D/E: VCC = 15 V, output held high (TRIG low) with 100 mA load, and held low with 10 mA
+V15 v15 0 15
+XD 0 0 outd v15 cvd 0 dd v15 NE555
+Id outd 0 100m
+XE 0 v15 oute v15 cve v15 de v15 NE555
+Ie v15 oute 10m
+* F: supply current with the output low (THRS high, TRIG high), own supplies
+V5f v5f 0 5
+XF 0 v5f outf v5f cvf v5f df v5f NE555
+V15g v15g 0 15
+XG 0 v15g outg v15g cvg v15g dg v15g NE555
+.save V(outa) V(ca) V(outb) V(cb) V(outc) V(cc) V(oute) V(cvf) V(outd) I(V5f) I(V15g)
+.tran 0 1m 0 0.2u
+.options numdgt=16 plotwinsize=0
+.meas tran tr1 when V(outa)=2.5 rise=2
+.meas tran tr2 when V(outa)=2.5 rise=3
+.meas tran tf2 when V(outa)=2.5 fall=2
+.meas tran freq param 1/(tr2-tr1)
+.meas tran duty param (tf2-tr1)/(tr2-tr1)
+.meas tran tmr when V(outb)=2.5 rise=1
+.meas tran tmf when V(outb)=2.5 fall=1
+.meas tran tmono param tmf-tmr
+.meas tran vrst max V(outc) from=310u to=590u
+.meas tran voh100 find V(outd) at=50u
+.meas tran vol10 find V(oute) at=50u
+.meas tran icc5 find -I(V5f) at=50u
+.meas tran icc15 find -I(V15g) at=50u
+.meas tran vcv find V(cvf) at=50u
+.end

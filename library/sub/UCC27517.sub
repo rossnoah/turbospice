@@ -1,0 +1,40 @@
+* TurboSpice UCC27517: 4 A / 4 A single-channel low-side gate driver, behavioural.
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Texas Instruments UCC27517 datasheet (SLUSAY0), features list and
+* Electrical/Switching Characteristics (VDD = 12 V, TA = 25 C, typical):
+*   4 A peak source and sink, 13 ns propagation delay, 9 ns rise and 7 ns
+*   fall time into 1.8 nF, input thresholds VIN_H 2.2 V / VIN_L 1.2 V
+*   (TTL/CMOS compatible, independent of VDD, hysteretic), non-inverting
+*   IN+ with inverting enable IN-, UVLO 4.2 V rising / 3.9 V falling with the
+*   output held low, 4.5-18 V supply.
+* Fitted here: peak currents and output resistances so the 1.8 nF edges match.
+* Assumed: supply current 0.2 mA plus the gate charge drawn from VDD.
+* Not modelled: input negative-voltage handling, thermal behaviour.
+*
+* Pins: VDD GND IN+ IN- OUT (datasheet pin order 1-5)
+.subckt UCC27517 vdd gnd inp inn out params: Ipk=4 Roh=1.9 Rol=1.2 Td=10.5n
+* hysteretic input comparators (thresholds 2.2 V rising, 1.2 V falling)
+Bp ap 0 V=0.5*(1+tanh((V(inp,gnd)-2.2+V(apd))/20m))
+Rp ap apd 1k
+Cp apd 0 1p
+Bn an 0 V=0.5*(1+tanh((V(inn,gnd)-2.2+V(nd))/20m))
+Rn an nd 1k
+Cn nd 0 1p
+* UVLO: on above 4.2 V, off below 3.9 V
+Bu u 0 V=0.5*(1+tanh((V(vdd,gnd)-4.2+0.3*V(ud))/20m))
+Ru u ud 1k
+Cu ud 0 1p
+* logic, propagation delay (RC + re-sharpen) and output drive level
+Bl l 0 V=V(apd)*(1-V(nd))*V(ud)
+Rl l ld 1k
+Cl ld 0 {Td/0.69/1k}
+Bd d 0 V=0.5*(1+tanh(40*(V(ld)-0.5)))
+Rd d dd 1k
+Cd dd 0 1p
+* output stage: saturating pull-up from VDD and pull-down to GND
+Bsrc vdd out I=V(dd)*Ipk*tanh(V(vdd,out)/(Ipk*Roh))
+Bsnk out gnd I=(1-V(dd))*Ipk*tanh(V(out,gnd)/(Ipk*Rol))
+Rout out gnd 1Meg
+Iq vdd gnd 0.2m
+.ends UCC27517
