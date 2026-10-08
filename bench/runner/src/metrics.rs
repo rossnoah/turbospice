@@ -315,9 +315,11 @@ pub fn physics(s: &Signals, ph: &Value, feature_vals: &[(String, f64)]) -> Optio
             let i = sig(s, ph["i"].as_str()?, run)?;
             let (c, l) = (ph["c"].as_f64()?, ph["l"].as_f64()?);
             let from = ph["from"].as_f64().unwrap_or(0.0);
+            // DC drive current through L (the tank oscillates around it)
+            let i0 = ph["i0"].as_f64().unwrap_or(0.0);
             let e: Vec<f64> = v
                 .range(from, tend)
-                .map(|k| 0.5 * c * v.re[k].powi(2) + 0.5 * l * i.at_re(v.x[k]).powi(2))
+                .map(|k| 0.5 * c * v.re[k].powi(2) + 0.5 * l * (i.at_re(v.x[k]) - i0).powi(2))
                 .collect();
             if e.is_empty() {
                 return None;

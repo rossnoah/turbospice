@@ -127,7 +127,7 @@ def analytic():
              ["I1 0 out " + pwl(pts), "L1 out m " + f(l), "Vl m 0 0", "C1 out 0 " + f(c), ".tran %s %s" % (f(per / 50), f(tstop))],
              "tran", tstop=tstop, probes=["v(out)"], window=[tstop - 5 * per, tstop],
              truth=[T.lti_pwl_truth([0.0, l], [1.0, 0.0, l * c], pts, "v(out)")],
-             physics=[{"kind": "lc_energy", "c": c, "v": "v(out)", "l": l, "i": "i(vl)", "from": 2 * per}],
+             physics=[{"kind": "lc_energy", "c": c, "v": "v(out)", "l": l, "i": "i(vl)", "i0": 1e-3, "from": 2 * per}],
              tight_n=200 * n_per, tol=1e-2)
     # ---- RC ladders (unloaded): transient
     for n in (2, 3, 5, 8):
@@ -450,13 +450,14 @@ def analog():
          features=[{"name": "period", "kind": "period", "probe": "v(c)", "level": 10.0, "edge": "rise", "from": 40e-6, "to": 60e-6},
                    {"name": "amplitude", "kind": "pp", "probe": "v(c)", "from": 50e-6, "to": 60e-6}],
          physics=[{"kind": "periodicity", "probe": "v(c)", "feature": "period"}])
-    lines = ["R1 out a 10e3", "C1 a b 10e-9", "R2 b 0 10e3", "C2 b 0 10e-9", "Rg inm 0 10e3", "Rf out inm 21e3"] + opamp_b("1", "b", "inm", "out", a=2e5, vsat=5.0, fp=1e3) + [tran(30e-3)]
+    # Ik: a 2 us current kick; without it the DC equilibrium is exact and no engine starts oscillating
+    lines = ["R1 out a 10e3", "C1 a b 10e-9", "R2 b 0 10e3", "C2 b 0 10e-9", "Rg inm 0 10e3", "Rf out inm 21e3", "Ik 0 b PULSE(0 1e-4 0 1e-7 1e-7 2e-6 1)"] + opamp_b("1", "b", "inm", "out", a=2e5, vsat=5.0, fp=1e3) + [tran(30e-3)]
     case("osc_wien", cat, "osc", "Wien-bridge oscillator, tanh-limited macromodel (~1.6 kHz)", lines, "tran", tstop=30e-3, probes=["v(out)"],
          compare="features",
          features=[{"name": "period", "kind": "period", "probe": "v(out)", "level": 0.0, "edge": "rise", "from": 20e-3, "to": 30e-3},
                    {"name": "amplitude", "kind": "pp", "probe": "v(out)", "from": 25e-3, "to": 30e-3}],
          physics=[{"kind": "periodicity", "probe": "v(out)", "feature": "period"}])
-    lines = ["R1 out a 10e3", "C1 a 0 10e-9", "R2 out b 100e3", "R3 b 0 100e3"] + opamp_b("1", "b", "a", "out", a=1e5, vsat=5.0, fp=1e4, rout=10) + [tran(5e-3)]
+    lines = ["R1 out a 10e3", "C1 a 0 10e-9", "R2 out b 100e3", "R3 b 0 100e3", "Ik 0 b PULSE(0 1e-5 0 1e-7 1e-7 2e-6 1)"] + opamp_b("1", "b", "a", "out", a=1e5, vsat=5.0, fp=1e4, rout=10) + [tran(5e-3)]
     case("osc_relaxation", cat, "osc", "opamp relaxation (astable) oscillator", lines, "tran", tstop=5e-3, probes=["v(a)", "v(out)"],
          compare="features",
          features=[{"name": "period", "kind": "period", "probe": "v(a)", "level": 0.0, "edge": "rise", "from": 1e-3, "to": 5e-3},
@@ -468,7 +469,7 @@ def analog():
          features=[{"name": "period", "kind": "period", "probe": "v(c1)", "level": 2.5, "edge": "rise", "from": 1.5e-3, "to": 5e-3},
                    {"name": "high", "kind": "max", "probe": "v(c1)", "from": 2e-3, "to": 5e-3}],
          physics=[{"kind": "periodicity", "probe": "v(c1)", "feature": "period"}])
-    lines = ["C1 out a 10e-9", "R1 a 0 10e3", "C2 a b 10e-9", "R2 b 0 10e3", "C3 b c 10e-9", "Rin c inm 10e3", "Rf inm out 300e3"] + opamp_b("1", "0", "inm", "out", a=2e5, vsat=5.0, fp=1e3) + [tran(40e-3)]
+    lines = ["C1 out a 10e-9", "R1 a 0 10e3", "C2 a b 10e-9", "R2 b 0 10e3", "C3 b c 10e-9", "Rin c inm 10e3", "Rf inm out 300e3", "Ik 0 a PULSE(0 1e-4 0 1e-7 1e-7 2e-6 1)"] + opamp_b("1", "0", "inm", "out", a=2e5, vsat=5.0, fp=1e3) + [tran(40e-3)]
     case("osc_phase_shift", cat, "osc", "RC phase-shift oscillator with macromodel", lines, "tran", tstop=40e-3, probes=["v(out)"], compare="features",
          features=[{"name": "period", "kind": "period", "probe": "v(out)", "level": 0.0, "edge": "rise", "from": 25e-3, "to": 40e-3}],
          physics=[{"kind": "periodicity", "probe": "v(out)", "feature": "period"}])
@@ -595,7 +596,10 @@ def power():
     for name, cl in [("ldo_1u", 1e-6), ("ldo_10u", 10e-6)]:
         lines = ["Vin vin 0 5", PM1, "Vref ref 0 1.2", "M1 out g vin vin PM1 W=20e-3 L=1e-6", "R1 out fb 18e3", "R2 fb 0 12e3", "CL out 0 " + f(cl), "Resr out 0 1e6",
                  "Iload out 0 PULSE(1e-3 100e-3 200e-6 1e-6 1e-6 200e-6 1)"] + opamp_b("1", "fb", "ref", "ge", a=1e4, vsat=2.5, fp=1e3, rout=1e3) + ["Rge ge 0 1e6", "Bg g 0 V=2.5+V(ge)", ".tran 1e-6 600e-6"]
+        # compared on features: the loop rings for many cycles after the step, so a point-wise
+        # comparison mostly measures the ringing phase
         case(name, cat, "ldo", "LDO (PMOS pass + macromodel amp), load step 1->100 mA, CL=%g" % cl, lines, "tran", tstop=600e-6, probes=["v(out)"],
+             compare="features",
              features=[{"name": "vout_final", "kind": "avg", "probe": "v(out)", "from": 350e-6, "to": 400e-6},
                        {"name": "undershoot", "kind": "min", "probe": "v(out)", "from": 190e-6, "to": 300e-6}])
     # rectifiers and charge pumps
@@ -692,7 +696,7 @@ def stiff():
     case("schmitt_bjt", cat, "schmitt", "emitter-coupled BJT Schmitt trigger", lines, "tran", tstop=3e-3, probes=["v(c2)"], compare="features",
          features=[{"name": "t_up", "kind": "cross", "probe": "v(c2)", "level": 3.0, "edge": "rise", "n": 2, "scale": 1e-6},
                    {"name": "t_dn", "kind": "cross", "probe": "v(c2)", "level": 3.0, "edge": "fall", "n": 2, "scale": 1e-6}])
-    lines = ["R1 out a 10e3", "C1 a 0 1e-9", "R2 out b 10e3", "R3 b 0 10e3", "B1 o 0 V=5*tanh(1e6*(V(b)-V(a)))", "Ro o out 1", tran(1e-3)]
+    lines = ["R1 out a 10e3", "C1 a 0 1e-9", "R2 out b 10e3", "R3 b 0 10e3", "Ik 0 b PULSE(0 1e-5 0 1e-8 1e-8 1e-7 1)", "B1 o 0 V=5*tanh(1e6*(V(b)-V(a)))", "Ro o out 1", tran(1e-3)]
     case("relax_hardcomp", cat, "relax", "relaxation oscillator with gain-1e6 comparator (no pole)", lines, "tran", tstop=1e-3, probes=["v(a)"], compare="features",
          features=[{"name": "period", "kind": "period", "probe": "v(a)", "level": 0.0, "edge": "rise", "from": 2e-4, "to": 1e-3}],
          physics=[{"kind": "periodicity", "probe": "v(a)", "feature": "period"}])

@@ -101,7 +101,7 @@ the ideal-switch converters (observed: >12 minutes on a run that takes 2.6 s wit
 Hard-switching circuits also often abort with "time step too small" at `reltol=1e-6` in *every*
 engine; for those the `capped` run is the reference candidate and the label says
 `(step-capped fallback)`. Reference runs get a timeout of 100x the engine's own default run,
-clamped to [60 s, 3x the case timeout].
+clamped to [120 s, 3x the case timeout].
 
 `tight2` refines both the step cap and the local-truncation-error tolerance by the factor a
 second-order integrator needs to cut its error by 4. For non-transient analyses only `tight` is
@@ -173,7 +173,7 @@ Computed from each engine's own default-run output:
   diode and load losses (from sensed currents and node voltages) minus the change of stored
   energy in L and C, divided by the source energy, over the second half of the run.
 - **KCL at the switch node** (converters): max |Σ sensed branch currents| / max branch current.
-- **LC energy invariant** (lossless tanks): (max − min) of `½CV² + ½LI²` after the drive,
+- **LC energy invariant** (lossless tanks): (max − min) of `½CV² + ½L(I − I_dc)²` after the drive (the tank oscillates around the DC drive current),
   relative to its initial value. Trapezoidal integration preserves it; a damped method doesn't.
 - **Periodicity** (oscillators, converters): RMS of `v(t) − v(t − T)` over the last period,
   relative to the swing, with T from the measured period or the switching period.

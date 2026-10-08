@@ -1,6 +1,7 @@
 {
  "analysis": "tran",
  "category": "power",
+ "compare": "features",
  "description": "LDO (PMOS pass + macromodel amp), load step 1->100 mA, CL=1e-06",
  "family": "ldo",
  "features": [

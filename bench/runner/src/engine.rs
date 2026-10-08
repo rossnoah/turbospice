@@ -298,7 +298,10 @@ pub fn run(
                 .map(|d| d.to_string())
                 .unwrap_or_default();
             let all = format!("{stdout}\n{stderr}");
-            if to || js.get("status").and_then(|s| s.as_str()) == Some("timeout") {
+            let cancelled = js.get("status").and_then(|s| s.as_str()) == Some("timeout")
+                || stdout.contains("\"stopped\"")
+                || stdout.contains("cancelled");
+            if to || cancelled {
                 r.status = Status::Timeout;
                 r.message = "timeout".into();
             } else if ok && raw.is_file() {
@@ -343,10 +346,13 @@ pub fn run(
             }
             let raw = dir.join(format!("{stem}.raw"));
             let fatal = timestep_like(&log) || log.to_ascii_lowercase().contains("error");
-            if to || wall > timeout + 25.0 {
+            // A run that LTspice finished always logs its elapsed time; without it the .raw is
+            // partial (the oracle script's alarm stopped LTspice).
+            let finished = log.contains("Total elapsed time");
+            if to || (!finished && wall >= timeout) {
                 r.status = Status::Timeout;
                 r.message = "timeout".into();
-            } else if raw.is_file() && !fatal {
+            } else if raw.is_file() && !fatal && finished {
                 r.status = Status::Ok;
             } else {
                 r.status = if timestep_like(&log) {

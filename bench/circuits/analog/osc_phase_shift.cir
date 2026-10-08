@@ -6,6 +6,7 @@ R2 b 0 10e3
 C3 b c 10e-9
 Rin c inm 10e3
 Rf inm out 300e3
+Ik 0 a PULSE(0 1e-4 0 1e-7 1e-7 2e-6 1)
 G1 0 1_p 0 inm 0.2
 Rp1 1_p 0 1000000
 Cp1 1_p 0 1.59154943092e-10

@@ -3,6 +3,7 @@ R1 out a 10e3
 C1 a 0 1e-9
 R2 out b 10e3
 R3 b 0 10e3
+Ik 0 b PULSE(0 1e-5 0 1e-8 1e-8 1e-7 1)
 B1 o 0 V=5*tanh(1e6*(V(b)-V(a)))
 Ro o out 1
 .tran 5e-06 0.001

@@ -62,6 +62,9 @@ struct Args {
     /// TurboSpice binary.
     #[arg(long, default_value = "target/release/tspice")]
     tspice: PathBuf,
+    /// Don't run anything: score only what is already in the cache.
+    #[arg(long)]
+    cached_only: bool,
     /// Only run the engines (fill the cache); don't write a report.
     #[arg(long)]
     no_report: bool,
@@ -249,6 +252,9 @@ fn main() -> Result<()> {
                         .insert((e.clone(), m), r);
                     continue;
                 }
+                if args.cached_only {
+                    continue;
+                }
                 todo.push(Job {
                     case: c,
                     engine: e.clone(),
@@ -312,14 +318,14 @@ fn main() -> Result<()> {
         }
     }
     // Phase B: reference runs in parallel (LTspice in its own small pool).
-    // Reference-run timeout: 100x the engine's own default run, within [60 s, 3x case timeout].
+    // Reference-run timeout: 100x the engine's own default run, within [120 s, 3x case timeout].
     let ref_timeout = |j: &Job| -> f64 {
         let r = results.lock().unwrap();
         let d = r
             .get(j.case.name())
             .and_then(|m| m.get(&(j.engine.clone(), Mode::Default)))
             .map_or(0.0, |r| r.wall_s);
-        (100.0 * d).clamp(60.0, 3.0 * j.case.meta.timeout())
+        (100.0 * d).clamp(120.0, 3.0 * j.case.meta.timeout())
     };
     let refs: Vec<&Job> = todo.iter().filter(|j| j.mode != Mode::Default).collect();
     let (lt, native): (Vec<&Job>, Vec<&Job>) =

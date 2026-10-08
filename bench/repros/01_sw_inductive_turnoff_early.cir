@@ -1,0 +1,19 @@
+* REPRO 01: ideal SW (Vh=0) opening an inductive load turns off ~3 ns early in TurboSpice.
+* Expected (LTspice 26.1.1): tf = 2.49420546909e-3, tr = 2.49000553487e-3. TurboSpice: tf = 2.49420234094e-3 (tr matches).
+* Gate falls 5->0 V in 10 ns from 4.2 us, Vt=2.5 V: the switch should open at gate = 2.5 V. With Vh=0.1 the two engines agree.
+Vin vin 0 12
+.model SWM SW(Ron=0.02 Roff=1e7 Vt=2.5 Vh=0)
+.model DFAST D(Is=1e-12 N=1.0 Rs=0.01 Cjo=50e-12 Vj=0.6 M=0.5 Tt=1e-9)
+Vg g 0 PULSE(0 5 0 1e-08 1e-08 4.19e-06 1e-05)
+S1 vin sw g 0 SWM
+Vd 0 dk 0
+D1 dk sw DFAST
+L1 sw lo 4.7e-05 Rser=0
+Vl lo out 0
+C1 out 0 4.7e-05
+RL out 0 2
+.tran 2e-7 3e-3
+.options numdgt=16 plotwinsize=0
+.meas tran tf when V(sw)=6 fall=250
+.meas tran tr when V(sw)=6 rise=250
+.end
