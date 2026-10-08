@@ -87,7 +87,9 @@ describe("WaveformController", () => {
     expect(m.axes[1]!.unit).toBe("°");
     d.placeCursor();
     const r = d.cursorReading(0)!;
-    expect(r.values.map((v) => v.label)).toEqual(["Mag", "Phase"]);
+    expect(r.values.map((v) => v.label)).toEqual(["Mag", "Phase", "Group delay"]);
+    // a one-pole RC: group delay is positive and finite
+    expect(r.values[2].value).toBeGreaterThan(0);
     expect(r.xUnit).toBe("Hz");
   });
 

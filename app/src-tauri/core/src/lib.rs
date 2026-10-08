@@ -186,6 +186,7 @@ pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
         }
         "library_scan" => to_json(cmpdb::scan(&parse(args)?)),
         "examples_using" => to_json(symindex::examples_using(&parse(args)?)),
+        c if c.starts_with("wave_") => tspice_wave::rpc::call(c, args),
         _ => Err(format!("unknown engine command {cmd:?}")),
     }
 }

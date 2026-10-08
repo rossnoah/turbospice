@@ -361,6 +361,8 @@ pub fn run() {
             engine,
             wave_open,
             wave_live,
+            wave::wave_open_lazy,
+            wave::wave_column,
             run_simulation,
             stop_simulation,
             take_pending_opens

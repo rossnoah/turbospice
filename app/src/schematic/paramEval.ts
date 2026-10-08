@@ -111,11 +111,48 @@ export function evalParamValue(text: string, env: ParamEnv): EvalResult {
         throw new Error(`${n.name} can't be evaluated before a simulation`);
       case "neg":
         return -evalNode(n.a);
+      case "not":
+        return evalNode(n.a) > 0.5 ? 0 : 1;
       case "bin": {
         const a = evalNode(n.a);
         const b = evalNode(n.b);
-        return n.op === "+" ? a + b : n.op === "-" ? a - b : n.op === "*" ? a * b : n.op === "/" ? a / b : Math.pow(a, b);
+        switch (n.op) {
+          case "+":
+            return a + b;
+          case "-":
+            return a - b;
+          case "*":
+            return a * b;
+          case "/":
+            return a / b;
+          case "**":
+            return Math.pow(a, b);
+          case "^":
+            // Boolean XOR in .param expressions, as in the simulator
+            return a > 0.5 !== b > 0.5 ? 1 : 0;
+          case "&":
+            return a > 0.5 && b > 0.5 ? 1 : 0;
+          case "|":
+            return a > 0.5 || b > 0.5 ? 1 : 0;
+          case ">":
+            return a > b ? 1 : 0;
+          case "<":
+            return a < b ? 1 : 0;
+          case ">=":
+            return a >= b ? 1 : 0;
+          case "<=":
+            return a <= b ? 1 : 0;
+          case "==":
+            return a === b ? 1 : 0;
+          case "!=":
+            return a !== b ? 1 : 0;
+        }
+        throw new Error(`operator ${n.op as string} isn't evaluated here`);
       }
+      case "cond":
+        return evalNode(n.c) > 0.5 ? evalNode(n.a) : evalNode(n.b);
+      case "at":
+        throw new Error("@ can't be evaluated before a simulation");
       case "call": {
         const f = FN[n.fn.toLowerCase()];
         if (!f) throw new Error(`${n.fn}() isn't evaluated here`);

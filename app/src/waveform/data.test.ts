@@ -80,12 +80,19 @@ describe("dataset helpers", () => {
 
 describe("cursor diffs", () => {
   it("computes Δx, 1/Δx, Δy and slope", () => {
-    const a = { index: 0 as const, traceName: "V(out)", color: 0, x: 1e-3, xUnit: "s", values: [{ label: "y", value: 1, unit: "V" }], runLabel: null };
+    const a = { index: 0 as const, traceName: "V(out)", color: 0, x: 1e-3, xUnit: "s", values: [{ label: "y", value: 1, unit: "V" }], runLabel: null, run: 0, runIndex: 0, runCount: 1 };
     const b = { ...a, index: 1 as const, x: 3e-3, values: [{ label: "y", value: 2, unit: "V" }] };
     const d = Object.fromEntries(cursorDiffs(a, b).map((r) => [r.label, r.text]));
     expect(d["Δx"]).toBe("2ms");
     expect(d["1/Δx"]).toBe("500Hz");
     expect(d["Δy"]).toBe("1V");
     expect(d["Slope"]).toBe("500V/s");
+  });
+  it("complex ratio in dB and Δphase", () => {
+    const base = { traceName: "V(out)", color: 0, xUnit: "Hz", runLabel: null, run: 0, runIndex: 0, runCount: 1, values: [] };
+    const a = { ...base, index: 0 as const, x: 10, complex: { re: 1, im: 0 } };
+    const b = { ...base, index: 1 as const, x: 100, complex: { re: 0, im: 0.1 } };
+    const d = Object.fromEntries(cursorDiffs(a, b).map((r) => [r.label, r.text]));
+    expect(d["Ratio"]).toBe("-20dB ∠ 90°".replace("-", "−"));
   });
 });

@@ -1,13 +1,15 @@
 /**
  * Resolves a pane's state against the dataset: which series to draw on which
- * axis (Bode magnitude/phase for complex data, second unit on the right
- * axis), and the effective axis ranges (autoscale when not zoomed).
+ * axis (Bode magnitude/phase/group delay, Nyquist, Cartesian for complex
+ * data; a second unit on the right axis), what the horizontal axis shows
+ * (the dataset axis, a parametric "quantity plotted", or folded time for an
+ * eye diagram), and the effective axis ranges and scales.
  *
  * Pure module (no DOM).
  */
 import { REF_SUFFIX, type WaveDataset } from "../model/wave";
-import { niceRange, type Range } from "./axes";
-import { axisUnit, quantityUnit, resolveTrace, seriesRangeIn, type Quantity, type SeriesCache } from "./data";
+import { niceLogRange, niceRange, type Range } from "./axes";
+import { axisUnit, positiveMin, quantityUnit, resolveTrace, seriesRangeIn, type Quantity, type Series, type SeriesCache, type XSource } from "./data";
 import { paneX, type PaneState, type TraceRef, type ViewState } from "./state";
 
 export interface PlotLine {
@@ -17,14 +19,22 @@ export interface PlotLine {
   axis: 0 | 1;
   dashed: boolean;
   unit: string;
+  /** What this line is plotted against. */
+  xs: XSource;
 }
 
 export interface AxisModel {
   unit: string;
   range: Range;
-  /** Human label (e.g. "Magnitude", "Phase"). */
+  /** Human label (e.g. "Magnitude", "Phase", "Voltage"). */
   label: string;
+  log: boolean;
+  /** Explicit tick spacing, or null for automatic ticks. */
+  tick: number | null;
 }
+
+/** What the horizontal axis of a pane shows. */
+export type XKind = "axis" | "param" | "nyquist" | "eye";
 
 export interface PaneModel {
   pane: PaneState;
@@ -34,25 +44,43 @@ export interface PaneModel {
   x: Range;
   xLog: boolean;
   xUnit: string;
+  xKind: XKind;
+  /** Horizontal axis title. */
+  xLabel: string;
+  xTick: number | null;
   axes: [AxisModel | null, AxisModel | null];
   runs: number[];
 }
 
 /** Selected runs (all when no selection). */
-export function selectedRuns(ds: WaveDataset, s: ViewState): number[] {
+export function selectedRuns(ds: WaveDataset, s: ViewState, pane?: PaneState): number[] {
   const all = ds.runs.map((_, i) => i);
-  if (!s.steps) return all;
-  const sel = s.steps.filter((i) => i >= 0 && i < ds.runs.length);
+  const steps = pane?.steps ?? s.steps;
+  if (!steps) return all;
+  const sel = steps.filter((i) => i >= 0 && i < ds.runs.length);
   return sel.length ? sel : all;
 }
 
 /** Full x extent of the data (exact; log axes need positive bounds). */
-export function fullX(ds: WaveDataset, cache: SeriesCache, runs: number[]): Range {
+export function fullX(ds: WaveDataset, cache: SeriesCache, runs: number[], log = ds.logX): Range {
   if (ds.xSpan) return { ...ds.xSpan };
   const e = cache.xExtent(runs);
   if (!Number.isFinite(e.min) || !Number.isFinite(e.max)) return { min: 0, max: 1 };
-  if (ds.logX) {
-    const min = e.min > 0 ? e.min : 1;
+  if (log) {
+    let min = e.min;
+    if (!(min > 0)) {
+      // First positive sample (transient data starts at t = 0).
+      min = Infinity;
+      for (const r of runs) {
+        const x = cache.runAxis(r).x;
+        for (let i = 0; i < x.length; i++)
+          if (x[i] > 0) {
+            min = Math.min(min, x[i]);
+            break;
+          }
+      }
+      if (!Number.isFinite(min)) min = 1;
+    }
     const max = e.max > min ? e.max : min * 10;
     return { min, max };
   }
@@ -60,8 +88,50 @@ export function fullX(ds: WaveDataset, cache: SeriesCache, runs: number[]): Rang
   return e;
 }
 
+/** Title for an axis of a unit. */
+export function unitTitle(unit: string): string {
+  switch (unit) {
+    case "V":
+      return "Voltage";
+    case "A":
+      return "Current";
+    case "W":
+      return "Power";
+    case "Ω":
+      return "Resistance";
+    case "s":
+      return "Time";
+    case "Hz":
+      return "Frequency";
+    case "dB":
+      return "Magnitude";
+    case "°":
+      return "Phase";
+    default:
+      return "";
+  }
+}
+
+/** The X source of the window (parametric expression or eye diagram), or the axis. */
+export function windowXSource(ds: WaveDataset, s: ViewState): { xs: XSource; kind: XKind; label: string; unit: string } {
+  if (s.xExpr) {
+    const idx = resolveTrace(ds, s.xExpr);
+    if (idx !== null) {
+      const v = ds.variables[idx];
+      const unit = quantityUnit(v, "re");
+      return { xs: { kind: "var", varIdx: idx, q: "re" }, kind: "param", label: s.xExpr, unit };
+    }
+  }
+  if (s.eye && ds.analysis === "tran" && s.eye.period > 0) {
+    const { period, delay, periods, start } = s.eye;
+    return { xs: { kind: "eye", period, delay, periods, start }, kind: "eye", label: "Time (folded)", unit: "s" };
+  }
+  const unit = axisUnit(ds);
+  return { xs: { kind: "axis" }, kind: "axis", label: unitTitle(unit) || ds.variables[0]?.name || "", unit };
+}
+
 /** Lines to draw for a pane's traces. */
-export function paneLines(ds: WaveDataset, pane: PaneState): { lines: PlotLine[]; missing: TraceRef[] } {
+export function paneLines(ds: WaveDataset, pane: PaneState, wx: XSource = { kind: "axis" }): { lines: PlotLine[]; missing: TraceRef[] } {
   const lines: PlotLine[] = [];
   const missing: TraceRef[] = [];
   let unit0: string | null = null;
@@ -72,57 +142,116 @@ export function paneLines(ds: WaveDataset, pane: PaneState): { lines: PlotLine[]
       continue;
     }
     const v = ds.variables[varIdx];
+    // Reference vectors from Compare with LTspice are dashed.
+    const ref = v.name.endsWith(REF_SUFFIX);
     if (ds.complex) {
-      const [q0, q1, ax1]: [Quantity, Quantity, 0 | 1] =
-        pane.complexMode === "bode" ? ["db", "phase", 1] : pane.complexMode === "linear" ? ["mag", "phase", 1] : ["re", "im", 0];
-      lines.push({ trace, varIdx, quantity: q0, axis: 0, dashed: v.name.endsWith(REF_SUFFIX), unit: quantityUnit(v, q0) });
-      lines.push({ trace, varIdx, quantity: q1, axis: ax1, dashed: true, unit: quantityUnit(v, q1) });
+      if (pane.complexMode === "nyquist") {
+        lines.push({ trace, varIdx, quantity: "im", axis: 0, dashed: ref, unit: quantityUnit(v, "im"), xs: { kind: "var", varIdx, q: "re" } });
+      } else if (pane.complexMode === "reim") {
+        lines.push({ trace, varIdx, quantity: "re", axis: 0, dashed: ref, unit: quantityUnit(v, "re"), xs: wx });
+        lines.push({ trace, varIdx, quantity: "im", axis: 0, dashed: true, unit: quantityUnit(v, "im"), xs: wx });
+      } else {
+        const q0: Quantity = pane.yScale === "db" ? "db" : "mag";
+        lines.push({ trace, varIdx, quantity: q0, axis: 0, dashed: ref, unit: quantityUnit(v, q0), xs: wx });
+        if (pane.phase !== "none") {
+          const q1: Quantity = pane.phase === "groupDelay" ? "gd" : pane.unwrap ? "phaseU" : "phase";
+          lines.push({ trace, varIdx, quantity: q1, axis: 1, dashed: true, unit: quantityUnit(v, q1), xs: wx });
+        }
+      }
     } else {
       const unit = quantityUnit(v, "re");
       if (unit0 === null) unit0 = unit;
-      // Reference vectors from Compare with LTspice are dashed.
-      lines.push({ trace, varIdx, quantity: "re", axis: unit === unit0 ? 0 : 1, dashed: v.name.endsWith(REF_SUFFIX), unit });
+      lines.push({ trace, varIdx, quantity: "re", axis: unit === unit0 ? 0 : 1, dashed: ref, unit, xs: wx });
     }
   }
   return { lines, missing };
 }
 
-function axisLabel(ds: WaveDataset, pane: PaneState, axis: 0 | 1): string {
-  if (!ds.complex) return "";
+function axisLabel(ds: WaveDataset, pane: PaneState, axis: 0 | 1, unit: string): string {
+  if (!ds.complex) return unitTitle(unit);
   if (pane.complexMode === "reim") return "Re / Im";
-  return axis === 0 ? "Magnitude" : "Phase";
+  if (pane.complexMode === "nyquist") return "Imaginary";
+  if (axis === 0) return "Magnitude";
+  return pane.phase === "groupDelay" ? "Group delay" : "Phase";
+}
+
+/** The series a line draws in a run. */
+export function lineSeries(cache: SeriesCache, line: PlotLine, run: number): Series {
+  return cache.getXY(run, line.xs, line.varIdx, line.quantity);
 }
 
 /** y range covering `lines` on `axis` (data in `xr`, or all data when null). */
-export function fitAxis(cache: SeriesCache, lines: PlotLine[], axis: 0 | 1, runs: number[], xr: Range | null): Range | null {
+export function fitAxis(cache: SeriesCache, lines: PlotLine[], axis: 0 | 1, runs: number[], xr: Range | null, log = false): Range | null {
   let mn = Infinity;
   let mx = -Infinity;
   for (const l of lines) {
     if (l.axis !== axis) continue;
     for (const r of runs) {
-      const s = cache.get(r, l.varIdx, l.quantity);
-      const [a, b] = xr ? seriesRangeIn(s, xr.min, xr.max) : [s.ymin, s.ymax];
+      const s = lineSeries(cache, l, r);
+      const r0 = xr ? seriesRangeIn(s, xr.min, xr.max) : [s.ymin, s.ymax];
+      const b = r0[1];
+      const a = log ? positiveMin(s, xr?.min, xr?.max) : r0[0];
       if (a < mn) mn = a;
       if (b > mx) mx = b;
     }
   }
   if (!Number.isFinite(mn) || !Number.isFinite(mx)) return null;
+  if (log) return mx > 0 ? niceLogRange(mn, mx) : null;
   return niceRange(mn, mx);
 }
 
+/** x range covering the lines' x values (parametric, Nyquist and eye panes). */
+function fitX(cache: SeriesCache, lines: PlotLine[], runs: number[], log: boolean): Range | null {
+  let mn = Infinity;
+  let mx = -Infinity;
+  for (const l of lines)
+    for (const r of runs) {
+      const s = lineSeries(cache, l, r);
+      for (let i = 0; i < s.x.length; i++) {
+        const v = s.x[i];
+        if (!Number.isFinite(v) || (log && !(v > 0))) continue;
+        if (v < mn) mn = v;
+        if (v > mx) mx = v;
+      }
+    }
+  if (!Number.isFinite(mn)) return null;
+  return log ? niceLogRange(mn, mx) : niceRange(mn, mx);
+}
+
 export function buildPaneModel(ds: WaveDataset, cache: SeriesCache, s: ViewState, pane: PaneState): PaneModel {
-  const runs = selectedRuns(ds, s);
-  const { lines, missing } = paneLines(ds, pane);
-  const x = paneX(s, pane) ?? fullX(ds, cache, runs);
+  const runs = selectedRuns(ds, s, pane);
+  const win = windowXSource(ds, s);
+  const { lines, missing } = paneLines(ds, pane, win.xs);
+  const nyquist = ds.complex && pane.complexMode === "nyquist";
+  const xKind: XKind = nyquist ? "nyquist" : win.kind;
+  let xLog = xKind === "axis" ? (s.xLog ?? ds.logX) : xKind === "param" ? !!s.xLog : false;
+  let x: Range;
+  let xUnit = win.unit;
+  let xLabel = win.label;
+  if (xKind === "axis") {
+    x = paneX(s, pane) ?? fullX(ds, cache, runs, xLog);
+    if (xLog && !(x.min > 0)) x = fullX(ds, cache, runs, true);
+  } else if (xKind === "eye" && s.eye) {
+    x = paneX(s, pane) ?? { min: 0, max: s.eye.period * Math.max(1, s.eye.periods) };
+  } else {
+    if (nyquist) {
+      xUnit = lines[0]?.unit ?? "";
+      xLabel = "Real";
+      xLog = false;
+    }
+    x = (nyquist ? pane.x : paneX(s, pane)) ?? fitX(cache, lines, runs, xLog) ?? { min: -1, max: 1 };
+  }
   const axes: [AxisModel | null, AxisModel | null] = [null, null];
   for (const a of [0, 1] as const) {
     const on = lines.filter((l) => l.axis === a);
     if (on.length === 0) continue;
     const units = new Set(on.map((l) => l.unit));
     const unit = units.size === 1 ? on[0].unit : "";
+    const log = a === 0 ? pane.yScale === "log" && (ds.complex ? pane.complexMode === "bode" : true) : !ds.complex && pane.y2Scale === "log";
     const explicit = a === 0 ? pane.y : pane.y2;
-    const range = explicit ?? fitAxis(cache, lines, a, runs, null) ?? { min: -1, max: 1 };
-    axes[a] = { unit, range, label: axisLabel(ds, pane, a) };
+    const usable = explicit && (!log || explicit.min > 0) ? explicit : null;
+    const range = usable ?? fitAxis(cache, lines, a, runs, null, log) ?? (log ? { min: 1, max: 10 } : { min: -1, max: 1 });
+    axes[a] = { unit, range, label: axisLabel(ds, pane, a, unit), log, tick: log ? null : a === 0 ? pane.ticks.y : pane.ticks.y2 };
   }
   if (!axes[0] && axes[1]) {
     // Never leave the left axis empty.
@@ -130,6 +259,5 @@ export function buildPaneModel(ds: WaveDataset, cache: SeriesCache, s: ViewState
     axes[1] = null;
     for (const l of lines) l.axis = 0;
   }
-  return { pane, lines, missing, x, xLog: ds.logX, xUnit: axisUnit(ds), axes, runs };
+  return { pane, lines, missing, x, xLog, xUnit, xKind, xLabel, xTick: xLog ? null : pane.ticks.x, axes, runs };
 }
-

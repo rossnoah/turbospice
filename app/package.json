@@ -14,6 +14,7 @@
     "typecheck": "tsc -b",
     "screenshots": "node scripts/screenshots.mjs",
     "test:visual": "node scripts/visual-test.mjs",
+    "e2e:waveform": "node scripts/e2e-waveform.mjs",
     "tauri": "tauri"
   },
   "dependencies": {
