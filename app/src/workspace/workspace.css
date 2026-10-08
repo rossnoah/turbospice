@@ -8,9 +8,6 @@
 .ts-ai-snippet-head .grow {
   flex: 1;
 }
-.ts-welcome-action > .ts-color-ic {
-  flex: none;
-}
 .ts-status-prompt {
   color: var(--fg-0);
 }
