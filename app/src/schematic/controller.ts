@@ -11,6 +11,7 @@ import { dataflagText, opHoverText, type OpValues } from "./opData";
 import { probeTargetAt } from "./probe";
 import { addRecentPart, libArgs, settings } from "../settings/settings";
 import { themeChanged } from "../styles/theme";
+import { confirmDialog } from "../ui/modal";
 import { notify } from "../ui/toast";
 import { Emitter, Store } from "../util/store";
 import { openSchematic, saveSchematic, schematicNets, type NetMap, type RunDiagnostic } from "../bridge/engine";
@@ -915,9 +916,38 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   async placeText(kind: TextItem["kind"]): Promise<void> {
+    if (!(await this.settlePendingText())) return;
     const r = await dialogs.textDialog(kind === "directive" ? "SPICE directive" : "Comment", { text: "", kind, size: 2, just: "Left" }, true, this.textAssist());
     this.focus();
     if (r && r.text.trim()) this.editor.startPlaceText(r.text, r.kind, r.size ?? 2, r.just ?? "Left");
+  }
+
+  /**
+   * A comment or directive still floating would be lost by starting another
+   * one: ask whether to place it where it is first, discard it, or keep
+   * placing it. False means keep placing (don't open the new dialog).
+   */
+  async settlePendingText(): Promise<boolean> {
+    const pending = this.editor.pendingText();
+    if (!pending) return true;
+    const what = pending.textKind === "directive" ? "SPICE directive" : "comment";
+    const first = pending.text.split("\n")[0];
+    const shown = first.length > 60 ? `${first.slice(0, 57)}…` : first;
+    const choice = await confirmDialog(
+      `Unplaced ${what}`,
+      `“${shown}” is still waiting to be placed. Place it where it is now before starting a new one?`,
+      [
+        { key: "keep", label: "Keep placing it" },
+        { key: "discard", label: "Discard it", danger: true },
+        { key: "place", label: "Place it here", primary: true },
+      ],
+      "keep",
+    );
+    this.focus();
+    if (choice === "keep") return false;
+    if (choice === "place") this.editor.placePendingText();
+    else this.editor.escape();
+    return true;
   }
 
   async placeComponent(): Promise<void> {

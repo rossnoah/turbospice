@@ -24,7 +24,6 @@ import {
   type SessionRunResult,
 } from "../bridge/engine";
 import { REF_SUFFIX, type AnalysisKind, type WaveDataset } from "../model/wave";
-import type { TextItem } from "../model/schematic";
 import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
 import { chooseAnalysisDialog, configureAnalysisDialog, noAnalysisDialog } from "../schematic/AnalysisDialog";
@@ -266,8 +265,7 @@ export async function runActive(): Promise<void> {
     openSettings("simulator");
     return;
   }
-  if (usesExternalSimulator()) return runExternal(src);
-  return runSession(src);
+  return runSource(src);
 }
 
 // ---------------------------------------------------------------- analysis checks
@@ -277,28 +275,43 @@ interface Prepared {
   analysis: string | null;
 }
 
-/** A floating directive TEXT for running before it is placed. */
-function pendingDirective(text: string): TextItem {
-  return { id: "__pending-analysis", x: 0, y: 0, just: "Left", size: 2, kind: "directive", text };
+/** Schematics whose run waits for their new analysis directive to be placed. */
+const runOnPlace = new Set<string>();
+
+/** Run `src` with the configured simulator (what Run does once the source is known). */
+function runSource(src: DocController): Promise<void> {
+  return usesExternalSimulator() ? runExternal(src) : runSession(src);
 }
 
 /**
  * Check the analysis directives and produce the text to simulate: with
- * none, Configure Analysis opens and its directive floats for placement (the
- * run includes it at once); with several, the user picks one.
+ * none, Configure Analysis opens and its directive floats for placement
+ * (the run starts when it is placed, so this returns null); with several,
+ * the user picks one.
  */
 async function prepareRun(src: DocController): Promise<Prepared | null> {
   if (src instanceof SchematicController) {
+    // A directive still floating: place it (then run), drop it, or keep placing (no run).
+    if (src.editor.pendingText()) {
+      runOnPlace.delete(src.id);
+      if (!(await src.settlePendingText())) return null;
+    }
     let sch = src.schematic;
     const list = schematicAnalyses(sch.texts);
     let analysis: string | null = null;
     if (!list.length) {
+      // As in LTspice: the new analysis directive floats on the cursor and
+      // the run starts once it is placed (Escape cancels both).
       const seeds = sch.texts.filter((t) => t.kind === "directive").flatMap((t) => commentedAnalyses(t.text));
       const line = await configureAnalysisDialog(".tran 1m", { ...src.dialogContext(), seeds });
       if (!line) return null;
       src.focus();
-      src.editor.startPlaceText(line.trim(), "directive");
-      sch = { ...sch, texts: [...sch.texts, pendingDirective(line.trim())] };
+      runOnPlace.add(src.id);
+      src.editor.startPlaceText(line.trim(), "directive", 2, "Left", () => {
+        if (runOnPlace.delete(src.id) && workspace.docs.has(src.id)) void runSource(src);
+      });
+      notify("Click on the sheet to place the analysis directive; the simulation starts once it is placed.", "info", 4000);
+      return null;
     } else if (list.length > 1) {
       const lines = list.map((a) => a.text);
       const prev = analysisChoice.get(src.id);

@@ -119,7 +119,7 @@ export type PlaceSpec =
   | { kind: "symbol"; name: string; def: SymbolDef | null }
   | { kind: "flag"; name: string; iopin?: IoPinKind }
   | { kind: "dataflag"; expr: string }
-  | { kind: "text"; text: string; textKind: TextKind; size: number; just: string }
+  | { kind: "text"; text: string; textKind: TextKind; size: number; just: string; onPlaced?: () => void }
   | { kind: "bustap" };
 
 type Mode =
@@ -500,8 +500,23 @@ export class Editor {
     this.startPlace({ kind: "dataflag", expr }, IDENTITY);
   }
 
-  startPlaceText(text: string, textKind: TextKind, size = 2, just = "Left"): void {
-    this.startPlace({ kind: "text", text, textKind, size, just }, IDENTITY);
+  /** Float a TEXT for placement; `onPlaced` runs after the click that drops it (not on Escape). */
+  startPlaceText(text: string, textKind: TextKind, size = 2, just = "Left", onPlaced?: () => void): void {
+    this.startPlace({ kind: "text", text, textKind, size, just, onPlaced }, IDENTITY);
+  }
+
+  /** The comment or directive waiting to be placed, if one is floating. */
+  pendingText(): { text: string; textKind: TextKind } | null {
+    const m = this.mode;
+    return m.kind === "place" && m.spec.kind === "text" ? { text: m.spec.text, textKind: m.spec.textKind } : null;
+  }
+
+  /** Drop the floating comment or directive where it is now (as a click would). */
+  placePendingText(): boolean {
+    const m = this.mode;
+    if (m.kind !== "place" || m.spec.kind !== "text") return false;
+    this.dropPlace(m);
+    return true;
   }
 
   /** Bus tap: a short 45° stub from a bus to a wire (Ctrl+R turns it). */
@@ -1154,6 +1169,7 @@ export class Editor {
     this.host.commit(this.tidy(this.preview(m.float), m.float.sel, false));
     if (m.spec.kind === "text") {
       this.setMode({ kind: "none" });
+      m.spec.onPlaced?.();
       return;
     }
     this.startPlace(m.spec, m.float.mat);

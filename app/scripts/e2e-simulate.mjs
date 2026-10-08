@@ -73,6 +73,7 @@ const files = {
   "compare_rc.asc": asc([".tran 3m"]),
   "fra_rc.cir": "* FRA of an RC divider (TurboSpice e2e)\nV1 in 0 1\nR1 in a 1k\n@1 a b fstart=1k fend=8k oct=1\nR2 b 0 1k\nC1 b 0 1u\n.fra\n.end\n",
   "hier_tran.asc": readFileSync(join(root, "fixtures/hier_top.asc"), "utf8").replace("!.op", "!.tran 1m"),
+  "hier_op.asc": readFileSync(join(root, "fixtures/hier_top.asc"), "utf8"),
   "hier_div.asc": readFileSync(join(root, "fixtures/hier_div.asc"), "utf8"),
   "hier_div.asy": readFileSync(join(root, "fixtures/hier_div.asy"), "utf8"),
 };
@@ -88,6 +89,14 @@ const pageErrors = [];
 page.on("pageerror", (e) => {
   console.error("pageerror:", e.message);
   pageErrors.push(e.message);
+});
+// Dev-bridge failures show up only as console errors; every one is a bug.
+const serverErrors = [];
+page.on("response", (r) => {
+  if (r.status() >= 500 && r.url().includes("/__tspice/")) {
+    console.error("bridge error:", r.status(), r.url());
+    serverErrors.push(r.url());
+  }
 });
 let promptAnswer = null;
 page.on("dialog", (d) => (promptAnswer !== null ? d.accept(promptAnswer) : d.dismiss()));
@@ -165,11 +174,64 @@ await flow("no-analysis", async () => {
   await shot("no-analysis-configure.png");
   check("no analysis opens Configure Analysis", true);
   await page.locator(".ts-dialog .ts-btn.primary").click();
-  await page.waitForSelector(".ts-tab:has-text('no_analysis.raw')", { timeout: 60000 });
+  await page.waitForTimeout(600);
   const mode = await page.evaluate(() => window.__tspice.workspace.allDocs().find((d) => d.kind === "schematic").editor.modeInfo());
-  check("…then the directive floats for placement and the run happens", mode.kind === "place", JSON.stringify(mode.kind));
+  const early = (await docs()).some((d) => d.kind === "waveform");
+  check("…then the directive floats for placement, without running yet", mode.kind === "place" && !early, `${mode.kind}, waveform open: ${early}`);
+  await shot("no-analysis-placing.png");
+  // Placing it starts the run.
+  const canvas = page.locator("canvas.sch-canvas").first();
+  const box = await canvas.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.8);
+  await page.mouse.move(box.x + box.width * 0.3 + 4, box.y + box.height * 0.8 + 4);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForSelector(".ts-tab:has-text('no_analysis.raw')", { timeout: 60000 });
+  const after = await page.evaluate(() => {
+    const d = window.__tspice.workspace.allDocs().find((x) => x.kind === "schematic");
+    return { mode: d.editor.modeInfo().kind, texts: d.schematic.texts.filter((t) => t.kind === "directive").map((t) => t.text) };
+  });
+  check("…and placing it runs the simulation", after.mode === "none" && after.texts.some((t) => /^\.tran/.test(t)), JSON.stringify(after));
   await shot("no-analysis-ran.png");
+});
+
+await flow("no-analysis-escape", async () => {
+  await open(join(work, "no_analysis.asc"));
+  await focusCanvas();
+  await page.keyboard.press("Alt+R");
+  await page.waitForSelector(".ts-dialog:has-text('Configure analysis')", { timeout: 10000 });
+  await page.locator(".ts-dialog .ts-btn.primary").click();
+  await page.waitForTimeout(400);
   await page.keyboard.press("Escape");
+  await page.waitForTimeout(1200);
+  const open_ = (await docs()).some((d) => d.kind === "waveform");
+  check("Escape while placing the analysis cancels the run", !open_);
+});
+
+await flow("pending-directive", async () => {
+  await open(join(work, "no_analysis.asc"));
+  await focusCanvas();
+  const canvas = page.locator("canvas.sch-canvas").first();
+  const box = await canvas.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.75);
+  await page.keyboard.press(".");
+  await page.waitForSelector(".ts-dialog textarea, .ts-dialog .cm-content", { timeout: 10000 });
+  await page.keyboard.type(".lib mine.sub");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  await page.mouse.move(box.x + box.width * 0.25 + 8, box.y + box.height * 0.75 + 8);
+  const placing = await page.evaluate(() => window.__tspice.workspace.activeDoc().editor.pendingText());
+  check("a directive floats after the dialog", placing?.text === ".lib mine.sub", JSON.stringify(placing));
+  // Typing the directive key again asks instead of dropping it.
+  await page.keyboard.press(".");
+  await page.waitForSelector(".ts-dialog:has-text('Unplaced SPICE directive')", { timeout: 5000 });
+  await shot("pending-directive-ask.png");
+  await page.locator(".ts-dialog .ts-btn.primary").click();
+  await page.waitForSelector(".ts-dialog textarea, .ts-dialog .cm-content", { timeout: 5000 });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+  const texts = await page.evaluate(() => window.__tspice.workspace.activeDoc().schematic.texts.map((t) => t.text));
+  check("…and Place it here keeps it on the sheet", texts.includes(".lib mine.sub"), JSON.stringify(texts));
 });
 
 await flow("two-analyses", async () => {
@@ -349,6 +411,29 @@ await flow("hier-probe", async () => {
   check("…and the re-run has the subcircuit signals", vars.some((v) => v.startsWith("i(") && v.includes("x1:r1")), vars.join(" "));
 });
 
+await flow("hier-op-names", async () => {
+  await open(join(work, "hier_op.asc"));
+  await focusCanvas();
+  await page.keyboard.press("Alt+R");
+  await waitStatus(/Done/, 60000);
+  await page.evaluate(async () => (await import("/src/app/layout/panelLayout.ts")).showBottomTab("op"));
+  await page.waitForTimeout(400);
+  const names = await page.locator(".op-table td.mono").allInnerTexts();
+  check("the Operating Point pane shows Ix(x1:in), with no § markers", names.some((n) => n === "Ix(x1:in)") && !names.some((n) => n.includes("§")), names.join(" "));
+  await shot("hier-op-names.png");
+  // The generated netlist explains X§X1 and folds the ;§pnba comment into a chip.
+  await page.evaluate(async () => {
+    const { executeCommand } = await import("/src/commands/registry.ts");
+    executeCommand("view.netlist");
+  });
+  await page.waitForSelector('[data-testid="generated-bar"]', { timeout: 10000 });
+  await page.waitForTimeout(300);
+  const sect = await page.locator(".cm-section-sign").count();
+  check("…the netlist view marks the § of X§X1 with an explanation", sect >= 1, `${sect} marks`);
+  const loc = await page.locator(".pp-field", { hasText: "Location" }).innerText().catch(() => "");
+  check("…and its Properties give the written .net", loc.includes("hier_op.net"), loc);
+});
+
 await flow("settings", async () => {
   await page.evaluate(async () => {
     const { executeCommand } = await import("/src/commands/registry.ts");
@@ -442,6 +527,7 @@ await flow("compare", async () => {
 
 await browser.close();
 await server.close();
+check("no dev-bridge request failed (HTTP 5xx)", serverErrors.length === 0, serverErrors.slice(0, 3).join(" "));
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} checks passed${pageErrors.length ? `, ${pageErrors.length} page errors` : ""}`);
 process.exit(failed.length || pageErrors.length ? 1 : 0);
