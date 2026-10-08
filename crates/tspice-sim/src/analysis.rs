@@ -1073,13 +1073,20 @@ fn ac(
         .filter(|e| matches!(mos_level(e), Some(l) if l == 6.0 || l == 4.0))
         .map(|e| element_display(ckt, &e.name))
         .collect();
+    // A-devices have no input-pin currents (I1, I2) in the .ac raw (oracle,
+    // behavioral/adev_trise_ac)
     let no_ac_names: Vec<String> = ckt
         .elements
         .iter()
-        .filter(|e| mos_level(e) == Some(5.0))
         .flat_map(|e| {
             let n = element_display(ckt, &e.name);
-            [format!("Ib({n})"), format!("Ig({n})")]
+            if mos_level(e) == Some(5.0) {
+                vec![format!("Ib({n})"), format!("Ig({n})")]
+            } else if e.kind == tspice_netlist::circuit::ElementKind::Special {
+                vec![format!("I1({n})"), format!("I2({n})")]
+            } else {
+                Vec::new()
+            }
         })
         .collect();
     let plan = OutPlan::new(eng, &ckt.saves)

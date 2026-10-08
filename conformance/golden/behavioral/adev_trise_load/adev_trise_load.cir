@@ -1,0 +1,37 @@
+* A-device outputs with Trise/Tfall into loads: a 100 nF internal capacitance driven
+* through R = (Trise*Tfall/(Trise+Tfall))/1us, the current towards the target limited to
+* C*swing/Trise (C*swing/Tfall); a given Rout/Rhigh/Rlow is a resistance to pin 8 at that level;
+* Cout is ignored. Pin 6, a common pin off ground, negative levels.
+* The pin currents are left out: at the knee where the driver leaves its current limit,
+* LTspice reports a one-point spike in the A-device pin current (not in the node voltages).
+* tspice: tier=tolerance signals=V(o1),V(o2),V(o3),V(o4),V(o5),V(o6),V(o7),V(o8),V(o9),V(o10),V(o11),V(o12),V(o8n),I(R1),I(R2),I(R3),I(R4),I(R5),I(R6),I(R7),I(R8),I(R9),I(R10),I(R11),I(R8n),I(V9),I(C12)
+V1 in 0 PWL(0 0 1m 0 1.001m 1 4m 1 4.001m 0)
+A1 in 0 0 0 0 0 o1 0 BUF Trise=200u Tfall=200u
+R1 o1 0 1k
+A2 in 0 0 0 0 0 o2 0 BUF Trise=200u Tfall=200u
+R2 o2 0 1Meg
+A3 in 0 0 0 0 0 o3 0 BUF Trise=1m
+R3 o3 0 20k
+A4 in 0 0 0 0 0 o4 0 BUF Trise=40u Rout=100
+R4 o4 0 1k
+A5 in 0 0 0 0 0 o5 0 BUF Trise=200u Rout=1k
+R5 o5 0 1k
+A6 in 0 0 0 0 0 o6 0 BUF Trise=200u Tfall=50u Vhigh=2 Vlow=-1 Ref=0.5 Rout=500
+R6 o6 0 1k
+A7 in 0 0 0 0 0 o7 0 BUF Trise=200u Tfall=50u Vhigh=2 Vlow=-1 Ref=0.5
+R7 o7 0 1k
+A8 in 0 0 0 0 o8n o8 0 BUF Trise=200u Tfall=50u
+R8 o8 0 1Meg
+R8n o8n 0 1Meg
+A9 in 0 0 0 0 0 o9 c9 BUF Trise=200u
+R9 o9 c9 1k
+V9 c9 0 0.5
+A10 in 0 0 0 0 0 o10 0 BUF Trise=200u Vhigh=1 Vlow=-1 Ref=0.5 Rhigh=500
+R10 o10 0 1Meg
+A11 in 0 0 0 0 0 o11 0 BUF Trise=200u Vhigh=1 Vlow=-1 Ref=0.5 Rlow=500
+R11 o11 0 1Meg
+A12 in 0 0 0 0 0 o12 0 BUF Trise=200u Tfall=50u Cout=1u
+C12 o12 0 1u
+.tran 0 6m 0 5u
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,20 @@
+* Small-signal output impedance of A-device outputs with Trise: R = Trise/2us in parallel
+* with 100 nF while the driver is linear (light load); 100 nF alone while it is current-limited
+* (1k load); a given Rout in parallel; a Td-only output is the plain 1 Ohm Rout.
+* tspice: tier=tolerance
+V1 in 0 1
+A2 in 0 0 0 0 0 o2 0 BUF Trise=200u
+R2 o2 0 1Meg
+I2 0 o2 AC 1
+A3 in 0 0 0 0 0 o3 0 BUF Trise=200u
+R3 o3 0 1k
+I3 0 o3 AC 1
+A4 in 0 0 0 0 0 o4 0 BUF Trise=200u Rout=300
+R4 o4 0 1Meg
+I4 0 o4 AC 1
+A5 in 0 0 0 0 0 o5 0 BUF Td=1u
+R5 o5 0 1Meg
+I5 0 o5 AC 1
+.ac dec 5 10 1Meg
+.options numdgt=16 plotwinsize=0
+.end

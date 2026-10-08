@@ -285,9 +285,30 @@ Our circuits, all with `.options numdgt=16 plotwinsize=0`; the ramps are `V1 in 
   into 1 MΩ; 0.73 µs when that step is the 1.46 µs step limit, `adev_glitch`), and a breakpoint
   falls at 0.9·dur. The slope is the full swing over Trise/Tfall, also when a transition turns
   back half-way. Near its end LTspice's output rings (±0.5 %) or decays exponentially
-  (τ ≈ T/16..T/20), i.e. the ramp carries its own trapezoidal state; tspice does not reproduce
-  that tail nor the output level into a load (0.5 V into 1 kΩ with Trise=200 µ, 0.1 V with
-  Trise=1 m, 0.227 V into 1 kΩ with Trise=40 µ Rout=100).
+  (τ ≈ T/16..T/20), i.e. the ramp carries its own trapezoidal state; the output level into a
+  load is 0.5 V into 1 kΩ with Trise=200 µ, 0.1 V with Trise=1 m, 0.227 V into 1 kΩ with
+  Trise=40 µ Rout=100. Both follow from the output stage below.
+- **A-device outputs with Trise/Tfall** (`behavioral/adev_trise_load`, `adev_trise_ac`). The
+  output of a digital device with Trise or Tfall is not a ramp behind Rout but a driver into an
+  internal 100 nF capacitance to the common pin (pin 8): the current into the pin is
+  `(Vtarget − V)/R`, `R = (Trise·Tfall/(Trise+Tfall))/1 µs` (the parallel combination of the two
+  times in µs: 100 Ω for Trise=Tfall=200 µ), and towards a high target it is limited to
+  `Irise = 100 nF·|Vhigh−Vlow|/Trise`, towards a low one to `Ifall = 100 nF·swing/Tfall`. The
+  target steps at the decision (+Td); the limited current charges the 100 nF at swing/Trise, so
+  unloaded the pin ramps in Trise and the end is the RC tail (τ = R·100 nF = T/20 for
+  Trise=Tfall), integrated with the trapezoidal rule (the ringing). Into 1 kΩ the limit current
+  (0.5 mA for 1 V over 200 µs) sets the level: 0.5 V (0.1 V with Trise=1 m); a load light
+  enough for the driver to stay linear gives the divider level Rload/(R+Rload) (Trise=1 m,
+  R = 500 Ω, into 20 kΩ: 0.976 V). Only the current towards the
+  target is limited: a low pin held below Vlow is pulled up through R alone. A given Rout (or
+  Rhigh/Rlow) is a resistance from the pin to pin 8 while the target is at that level (Trise=40 µ
+  Rout=100 into 1 kΩ: 0.227 V). `Cout` is ignored; `Tau` together with Trise/Tfall is an error
+  ("Time constants and rise/fall times cannot be specified for the same part."). Pin 6 has its
+  own identical stage. In `.ac` the output is R ∥ 100 nF (∥ Rout) while the driver is linear,
+  100 nF alone while it is current-limited (1 kΩ load), and the plain Rout for a Td-only
+  output; the `.ac` raw has no `I1`/`I2` input-pin currents for A-devices. At the knee where
+  the driver leaves its limit LTspice's pin current has a one-point spike that is not in the
+  node voltages (left out of the comparison).
 - **Either of Trise/Tfall defaults to the other** (XOR with only Tfall=5u rises in 5 µs too,
   `adev_tfall_only`).
 - **Pin 6 of a timed device ramps on its own**: a BUF with Td=20u Trise=50u Tfall=10u has pin 7
