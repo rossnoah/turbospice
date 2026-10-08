@@ -40,6 +40,7 @@ pub mod diode;
 pub mod dual;
 pub mod ekv;
 pub mod fra;
+pub mod hisimhv;
 pub mod ichold;
 pub mod igbt;
 pub mod jfet;

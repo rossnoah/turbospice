@@ -26,6 +26,7 @@ use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
 use crate::devices::ekv::EkvGroup;
 use crate::devices::fra::FraGroup;
+use crate::devices::hisimhv::HisimHvGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::igbt::IgbtGroup;
 use crate::devices::jfet::JfetGroup;
@@ -199,6 +200,7 @@ impl Engine {
         let mut bsim12 = Bsim12Group::default();
         let mut bsimsoi = BsimSoiGroup::default();
         let mut ekv = EkvGroup::default();
+        let mut hisimhv = HisimHvGroup::default();
         let mut bsim4 = Bsim4Group::default();
         let mut vdmos = VdmosGroup::default();
         let mut nlc = NlCapGroup::default();
@@ -517,6 +519,8 @@ impl Engine {
                         bsimsoi.add(e, m, &p)?
                     } else if crate::devices::ekv::supports_level(level) {
                         ekv.add(e, m, &p)?
+                    } else if crate::devices::hisimhv::supports_level(level) {
+                        hisimhv.add(e, m, &p)?
                     } else if [14.0, 54.0].contains(&level) {
                         bsim4.add(e, m, &p)?
                     } else if crate::devices::bsim12::supports_level(level) {
@@ -645,6 +649,7 @@ impl Engine {
         push!(bsim12);
         push!(bsimsoi);
         push!(ekv);
+        push!(hisimhv);
         push!(bsim4);
         push!(vdmos);
         push!(nlc);
