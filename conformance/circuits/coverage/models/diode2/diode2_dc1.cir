@@ -1,5 +1,4 @@
 * Second diode model (level=2), dc bench: level jf jr ef er tox l w
-* tspice: tier=known-diff reason="unsupported: diode level=2 (tunnelling: jf/jr/ef/er/tox/l/w) treated as level 1; LTspice gives kA-scale reverse current at -10 V"
 V1 a 0 0
 Dbase a 0 MB
 Dlevel0 a 0 Mlevel0

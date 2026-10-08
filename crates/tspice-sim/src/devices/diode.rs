@@ -27,6 +27,73 @@ struct Ideal {
     reveps: f64,
 }
 
+/// Diode `level=2`: Fowler-Nordheim tunnelling through an oxide (the
+/// HSPICE level-2 diode form, published in the HSPICE manual's diode
+/// chapter), I = A Jf (V/Tox)^2 exp(-Ef Tox/V) forward and the same with
+/// Jr, Er in reverse, plus the oxide capacitance eps_ox A/Tox. Units and
+/// defaults were taken from oracle runs (re/docs/spec/answers.md "Diode
+/// level 2"): Ef/Er are given in V/cm, Tox in Angstrom, L and W are
+/// ignored, A = (1 + Xw)^2.
+#[derive(Debug, Clone)]
+struct Level2 {
+    area: f64,
+    jf: f64,
+    jr: f64,
+    /// Ef*Tox and Er*Tox (V).
+    kf: f64,
+    kr: f64,
+    tox: f64,
+    cox: f64,
+}
+
+impl Level2 {
+    fn from_model(m: Option<&Model>) -> Self {
+        let tox = if mgiven(m, "tox") {
+            mp(m, "tox", 100.0) * 1e-10
+        } else {
+            1e-8
+        };
+        let ef = if mgiven(m, "ef") {
+            mp(m, "ef", 1e8) * 100.0
+        } else {
+            1e10
+        };
+        let er = if mgiven(m, "er") {
+            mp(m, "er", 1e8) * 100.0
+        } else {
+            ef
+        };
+        let jf = mp(m, "jf", 1e-10);
+        let xw = mp(m, "xw", 0.0);
+        let area = (1.0 + xw) * (1.0 + xw);
+        Self {
+            area,
+            jf,
+            jr: mp(m, "jr", jf),
+            kf: ef * tox,
+            kr: er * tox,
+            tox,
+            cox: junction::EPS_OX * area / tox,
+        }
+    }
+
+    /// Current and conductance at `v` for a device multiplier `mult`.
+    fn iv(&self, v: f64, mult: f64) -> (f64, f64) {
+        if v == 0.0 {
+            return (0.0, 0.0);
+        }
+        let (j, k) = if v > 0.0 {
+            (self.jf, self.kf)
+        } else {
+            (self.jr, self.kr)
+        };
+        let u = v.abs();
+        let f = mult * self.area * j * (u / self.tox).powi(2) * (-k / u).exp();
+        let df = f * (2.0 / u + k / (u * u));
+        (f * v.signum(), df)
+    }
+}
+
 #[derive(Debug, Clone)]
 struct DiodeModelParams {
     is: f64,
@@ -56,6 +123,7 @@ struct DiodeModelParams {
     kf: f64,
     af: f64,
     ideal: Option<Ideal>,
+    level2: Option<Level2>,
 }
 
 impl DiodeModelParams {
@@ -79,6 +147,7 @@ impl DiodeModelParams {
             ikf: f64::INFINITY,
             kf: 0.0,
             ideal: None,
+            level2: None,
             ..self.clone()
         }
     }
@@ -88,7 +157,8 @@ impl DiodeModelParams {
         // the idealized diode has no junction capacitance or stored charge:
         // Cjo, Vj, M and Tt have no effect in .ac or .tran (oracle:
         // coverage/models/diode_ideal/diode_ideal_ac, _tran_cjo, _tran_tt)
-        let ideal = if ideal_keys.iter().any(|k| mgiven(m, k)) {
+        let level2 = mp(m, "level", 1.0) == 2.0;
+        let ideal = if !level2 && ideal_keys.iter().any(|k| mgiven(m, k)) {
             let ron = mp(m, "ron", 1e-3);
             let roff = mp(m, "roff", 1.0 / p.gmin);
             Some(Ideal {
@@ -111,7 +181,12 @@ impl DiodeModelParams {
             is: mp(m, "is", 1e-14),
             n: mp(m, "n", 1.0),
             // ... nor a series resistance (oracle: diode_ideal_dc2)
-            rs: if no_charge { 0.0 } else { mp(m, "rs", 0.0) },
+            // (level 2 has no Rs either: 4.5 kA flow through `Rs=10`)
+            rs: if no_charge || level2 {
+                0.0
+            } else {
+                mp(m, "rs", 0.0)
+            },
             tt: if no_charge { 0.0 } else { mp(m, "tt", 0.0) },
             cjo: if no_charge {
                 0.0
@@ -147,6 +222,7 @@ impl DiodeModelParams {
             kf: mp(m, "kf", 0.0),
             af: mp(m, "af", 1.0),
             ideal,
+            level2: level2.then(|| Level2::from_model(m)),
         }
     }
 }
@@ -228,6 +304,10 @@ impl Diode {
 
     /// DC current and conductance at junction voltage `vd`.
     fn dc(&self, vd: f64, gmin: f64) -> (f64, f64) {
+        if let Some(l2) = &self.mp.level2 {
+            // no gmin (oracle: I = -3.7e-38 A at -1 V)
+            return l2.iv(vd, self.area);
+        }
         if let Some(id) = &self.mp.ideal {
             return ideal_iv(id, vd, self.area);
         }
@@ -256,6 +336,10 @@ impl Diode {
     }
 
     fn charge(&self, vd: f64, id: f64, gd: f64) -> (f64, f64) {
+        if let Some(l2) = &self.mp.level2 {
+            let c = l2.cox * self.area;
+            return (c * vd, c);
+        }
         let (mut q, mut c) = depletion(vd, self.cj, self.vj, self.mp.m, self.mp.fc);
         if self.mp.tt != 0.0 {
             q += self.mp.tt * id;
@@ -509,7 +593,7 @@ impl DeviceGroup for DiodeGroup {
             // one of the `nser` identical junctions in series
             let vnew = (c.x[d.ai] - c.x[d.k]) / d.nser;
             let vd = if c.init == InitMode::Junction {
-                if d.off || d.mp.ideal.is_some() {
+                if d.off || d.mp.ideal.is_some() || d.mp.level2.is_some() {
                     0.0
                 } else {
                     d.vcrit
@@ -523,6 +607,8 @@ impl DeviceGroup for DiodeGroup {
                     c.noncon += 1;
                 }
                 v
+            } else if d.mp.level2.is_some() {
+                vnew
             } else {
                 let vold = c.st.s[0][s + S_VD];
                 // device-level convergence test on the unlimited voltage
@@ -597,6 +683,12 @@ impl DeviceGroup for DiodeGroup {
                     psd,
                 })
             };
+            if d.mp.level2.is_some() {
+                // level 2: shot noise only (no rs or fid vectors; Kf has
+                // no effect; oracle diode2_noise_kf)
+                push("sid", d.ai, d.k, c.shot(id));
+                continue;
+            }
             if d.mp.ideal.is_some() {
                 // idealized diode: `rs` is the thermal noise of the present
                 // region's resistance (Ron/Roff/Rrev), `sid` plain shot noise

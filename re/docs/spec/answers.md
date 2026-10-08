@@ -1302,3 +1302,20 @@ From the LTspice 26.1.1 goldens of `coverage/models/diode_ideal/diode_ideal_ac`,
 | Instance `n=2/3/5` (idealized `Ron=1 Vfwd=0.3`) | n identical diodes in series: at 1 V, n=2 gives (0.5-0.3)/1 = 0.2 A, n=3 gives 0.0333 A; the off-state current is halved for n=2. Berkeley diodes the same (`d_series_n`: n=3 at 1 mA is three junction drops) |
 | Instance `mfactor=3`, `mfact=2` | same as `m=3`, `m=2` |
 | Instance `rpar=10/1k/1e6` with `Rs=10` | a resistor across the junction, inside Rs: at -5 V the current is -5/(10+rpar) |
+
+## Diode level 2 (power-devices workstream, 2026-10-08)
+
+From the LTspice 26.1.1 goldens of `coverage/models/diode2/` (`.dc` from -10 V to 1.5 V straight
+on the diode, and `.noise` through 1 kOhm at 0.8 V). The form is the Fowler-Nordheim
+tunnelling diode of the HSPICE manual (level 2): `I = A·Jf·(V/Tox)²·exp(-Ef·Tox/V)` for V > 0 and
+`-A·Jr·(V/Tox)²·exp(-Er·Tox/|V|)` for V < 0, with a constant oxide capacitance `eps_ox·A/Tox`.
+
+| Case | Observed |
+|---|---|
+| Defaults (`D(level=2 Rs=10)`) | -4539.99 A at -10 V, 3.72008e-38 A at 1 V: `Jf=1e-10`, `Ef=1e10 V/m`, `Tox=1e-8 m`, `A=1`. `Rs` has no effect (no drop at 4.5 kA) and there is no gmin (-3.7e-38 A at -1 V) |
+| `jf=1e-12` / `1e-8` | forward and reverse scale by 0.01 / 100 (`Jr` defaults to `Jf`); `jr=1e-8` scales reverse only |
+| `ef=1e8` | identical to the default; `ef=1e10` (the documented default value) gives 0. A given `Ef` is in V/cm (x100). `Er` the same, default `Ef` |
+| `tox=2n/10n/100n` | -2.5e29 / -1e28 / -1e26 A at -10 V, i.e. `Jf·(V/Tox)²` with Tox = 2e-19 m and so on: a given `Tox` is in Angstrom (x1e-10) |
+| `l`, `w` (model or instance), `tnom`, `t_abs`, `t_measured`, `tref`, `t_rel_gobal`, `t_rel_local` | no effect |
+| `xw=1u/5u` | current x(1+xw)², i.e. A = (1+Xw)² |
+| `.noise`, `kf`/`af` | only `v(D1.sid)` (shot noise `2q·I`, I = 3.3e-49 A at 0.8 V); no `rs` or `fid` vectors, `kf` no effect. `v(R1)` at the node falls as 1/f: C = 3.4532e-3 F = 3.9·eps0·(1 m²)/(1e-8 m) |
