@@ -1,5 +1,4 @@
 * A node held only by a current source and a capacitor's default gfarad leakage
-* tspice: tier=known-diff reason="LTspice reports ERROR Node a is floating and connected to current source, then adds 1e12 ohm to ground (V(a)=500 V, half the current); tspice gives 1000 V"
 I1 0 a 1n
 C1 a 0 1
 .op

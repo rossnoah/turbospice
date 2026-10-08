@@ -385,8 +385,7 @@ impl Engine {
             }
             renamed.extend(helpers);
         }
-        let mut cap_of_elem: HashMap<usize, usize> = HashMap::new();
-        for (ei, e) in renamed.iter().enumerate() {
+        for e in renamed.iter() {
             let nn = e.nodes.len();
             let need = |k: usize| -> Result<(), SimError> {
                 if nn < k {
@@ -422,7 +421,6 @@ impl Engine {
                     if e.exprs.contains_key("q") {
                         nlc.add(e)?
                     } else {
-                        cap_of_elem.insert(ei, cap.len());
                         cap.add(e, model_of(e), &p)?
                     }
                 }
@@ -594,11 +592,6 @@ impl Engine {
             let topo =
                 crate::topology::analyze(&renamed, &pin_wires, &grounded, n_nodes, &node_name)
                     .map_err(SimError::Setup)?;
-            for ei in topo.cap_bump {
-                if let Some(&ci) = cap_of_elem.get(&ei) {
-                    cap.set_min_leak(ci, o.gfloat.max(1e-15));
-                }
-            }
             float_nodes = topo.float_nodes;
             warnings = topo.warnings;
         }
@@ -670,6 +663,17 @@ impl Engine {
         push!(machine);
         push!(amm);
         push!(fra);
+        // last: it puts capacitance on every node allocated so far
+        let shunt = crate::devices::shunt::ShuntGroup {
+            c_ext: o.cshunt,
+            c_int: opt_f64(o, "cshuntintern", o.cshunt),
+            n_circuit: ckt.nodes.len().max(1),
+            first_internal: ckt.nodes.len().max(1) + pin_nodes.len(),
+            ..Default::default()
+        };
+        if shunt.active() {
+            groups.push(Box::new(shunt));
+        }
 
         // Phase A
         let mut ua = UnknownAlloc::new(&ckt.nodes);
@@ -843,8 +847,11 @@ impl Engine {
                 self.mat[h] += gd;
             }
         }
+        // gfloat is limited to gmin (options.md; oracle
+        // coverage/directives/opt_gfloat_value: gfloat=1e-9 acts as 1e-12)
+        let gfloat = self.opts.gfloat.min(self.opts.gmin);
         for &h in &self.float_diag {
-            self.mat[h] += self.opts.gfloat;
+            self.mat[h] += gfloat;
         }
         self.mat[0] = 0.0;
         self.rhs[0] = 0.0;
@@ -1476,8 +1483,9 @@ impl Engine {
                 c.mat[h].re += self.opts.gshunt;
             }
         }
+        let gfloat = self.opts.gfloat.min(self.opts.gmin);
         for &h in &self.float_diag {
-            c.mat[h].re += self.opts.gfloat;
+            c.mat[h].re += gfloat;
         }
         c.mat[0] = Complex64::new(0.0, 0.0);
         c.rhs[0] = Complex64::new(0.0, 0.0);

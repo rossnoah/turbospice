@@ -1,5 +1,4 @@
 * coverage: .options cshunt adds capacitance from every node to ground (options.md cshunt)
-* tspice: tier=known-diff reason=".options cshunt is ignored"
 V1 in 0 PULSE(0 1 0 1n 1n 1u 2u)
 R1 in out 1k
 R2 out 0 1k

@@ -339,11 +339,14 @@ impl CapacitorGroup {
             itc,
             tnom,
             temp,
-            // Implicit leak C*gfarad (DC/tran only); an explicit Rpar replaces it.
+            // Implicit leak C*gfarad (DC/tran only), at most gmin (oracle,
+            // coverage/directives/opt_gfarad: gfarad=1e-3 on 1 F leaks 1e-12
+            // S; opt_gfarad_gmin: with gmin=1e-9, 1e-9 S); an explicit Rpar
+            // replaces it.
             gleak: if rpar.is_some() {
                 0.0
             } else {
-                (c * p.gfarad).abs()
+                (c * p.gfarad).abs().min(p.gmin)
             },
             rser: param(e, &["rser"]).unwrap_or(0.0) / m,
             gpar: rpar.filter(|r| *r != 0.0).map(|r| m / r).unwrap_or(0.0),
@@ -358,19 +361,6 @@ impl CapacitorGroup {
             hic: [0; 5],
         });
         Ok(())
-    }
-}
-
-impl CapacitorGroup {
-    /// Raise the DC leakage of capacitor `i` to at least `g` (topology
-    /// check: a node reached only through this capacitor).
-    pub fn set_min_leak(&mut self, i: usize, g: f64) {
-        if let Some(d) = self.devs.get_mut(i)
-            && d.gleak < g
-            && d.gpar == 0.0
-        {
-            d.gleak = g;
-        }
     }
 }
 

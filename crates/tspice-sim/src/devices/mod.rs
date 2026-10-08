@@ -55,6 +55,7 @@ pub mod mos_charge;
 pub mod mos_eq;
 pub mod nonlinear_lc;
 pub mod passive;
+pub mod shunt;
 pub mod sources;
 pub mod switch;
 pub mod tline;
