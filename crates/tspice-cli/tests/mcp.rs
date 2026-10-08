@@ -20,7 +20,8 @@ struct Mcp {
 impl Mcp {
     fn start() -> Mcp {
         let mut child = Command::new(env!("CARGO_BIN_EXE_tspice"))
-            .args(["--no-ltspice-lib", "mcp"])
+            // A private session even if a TurboSpice app is running.
+            .args(["--no-ltspice-lib", "mcp", "--headless"])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())

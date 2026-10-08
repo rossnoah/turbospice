@@ -80,6 +80,18 @@ export const SCH_DESCRIPTIONS: Record<string, string> = {
   "sch.busTap": "Place a bus tap: a short angled stub from a bus to a wire.",
 };
 
+/** Undo/Redo name the step they act on in their description (e.g. "Undo Agent: place R1."). */
+function labelled(def: CommandDef, label: () => string | undefined): CommandDef {
+  const plain = def.description;
+  return Object.defineProperty(def, "description", {
+    get: () => {
+      const l = label();
+      return l ? `${def.title} ${l}.` : plain;
+    },
+    enumerable: true,
+  });
+}
+
 export function schematicCommands(getActive: () => SchematicController | null): CommandDef[] {
   const enabled = () => getActive() !== null;
   const cmd = (
@@ -205,8 +217,8 @@ export function schematicCommands(getActive: () => SchematicController | null): 
       keywords: "show attribute text window",
       enabled: selectedPart,
     }),
-    cmd("sch.undo", "Undo", "Edit", (c) => c.undo(), { icon: Undo2, enabled: () => !!getActive()?.canUndo() }),
-    cmd("sch.redo", "Redo", "Edit", (c) => c.redo(), { icon: Redo2, enabled: () => !!getActive()?.canRedo() }),
+    labelled(cmd("sch.undo", "Undo", "Edit", (c) => c.undo(), { icon: Undo2, enabled: () => !!getActive()?.canUndo() }), () => getActive()?.undoLabel()),
+    labelled(cmd("sch.redo", "Redo", "Edit", (c) => c.redo(), { icon: Redo2, enabled: () => !!getActive()?.canRedo() }), () => getActive()?.redoLabel()),
     cmd("sch.escape", "Leave Mode", "Edit", (c) => c.editor.escape(), { hidden: true }),
   ];
 }

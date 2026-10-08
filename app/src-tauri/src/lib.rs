@@ -4,6 +4,7 @@
 //! comparison. The TypeScript side reaches these only through
 //! `app/src/bridge/tauri.ts`.
 
+mod agent;
 mod wave;
 
 use serde::Serialize;
@@ -358,17 +359,27 @@ fn stop_simulation(state: State<'_, AppState>) -> bool {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        // A second launch (double-clicked file on Windows/Linux) forwards its
-        // arguments to the running instance instead of opening a new window.
-        .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
+    let mut builder = tauri::Builder::default();
+    // A second launch (double-clicked file on Windows/Linux) forwards its
+    // arguments to the running instance instead of opening a new window. An
+    // isolated instance (its own agent discovery directory, e.g. a test
+    // build) runs alongside instead.
+    if !tspice_mcp::discovery::dir_overridden() {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
             let paths = openable_args(argv.into_iter().skip(1), Path::new(&cwd));
             queue_opens(app, paths);
-        }))
+        }));
+    }
+    builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(AppState::default())
+        .manage(agent::AgentState::default())
         .setup(|app| {
+            // Agents (`tspice mcp`) attach to this app's documents.
+            if let Err(e) = agent::start(app.handle()) {
+                eprintln!("TurboSpice: agent attach unavailable: {e}");
+            }
             let cwd = std::env::current_dir().unwrap_or_default();
             queue_opens(app.handle(), openable_args(std::env::args().skip(1), &cwd));
             // Our bundled symbol library (release builds ship it as a resource).
@@ -394,11 +405,16 @@ pub fn run() {
             wave::wave_column,
             run_simulation,
             stop_simulation,
-            take_pending_opens
+            take_pending_opens,
+            agent::agent_reply,
+            agent::agent_status
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(|_app, _event| {
+            if let tauri::RunEvent::Exit = _event {
+                agent::stop(_app);
+            }
             // macOS delivers Finder double-clicks / "Open With" as an event.
             #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Opened { urls } = _event {
