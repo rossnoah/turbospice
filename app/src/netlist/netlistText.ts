@@ -92,6 +92,33 @@ export function includeRange(lineText: string): { from: number; to: number; file
   return { from, to: from + inc.file.length, file: inc.file, kind: inc.kind };
 }
 
+/**
+ * LTspice netlister markers on a physical line (char offsets): the `§` of an
+ * instance name (`X§X1`), and a trailing back-annotation comment
+ * (` ;§pnba invin)noninvin)out`, the symbol's pin names in node order;
+ * re/docs/formats/netlist-and-log.md A.4). The simulator ignores both.
+ */
+export function netlisterMarkers(lineText: string): {
+  section: { at: number; element: string; inst: string } | null;
+  annotation: { from: number; to: number; kind: string; items: string[] } | null;
+} {
+  const s = /^\s*([A-Za-z])§(\S+)/.exec(lineText);
+  const section = s ? { at: s[0].indexOf("§"), element: `${s[1]}§${s[2]}`, inst: s[2] } : null;
+  const a = /\s*;§(\w+)\s*(.*)$/.exec(lineText);
+  const annotation = a
+    ? {
+        from: a.index,
+        to: lineText.length,
+        kind: a[1].toLowerCase(),
+        items: a[2]
+          .split(")")
+          .map((p) => p.trim())
+          .filter(Boolean),
+      }
+    : null;
+  return { section, annotation };
+}
+
 /** The `.subckt` header on a statement: name, ports and declared parameters. */
 export function subcktHeader(stmt: string): { name: string; ports: string[]; params: { name: string; default: string }[] } | null {
   const m = /^\.subckt\s+(\S+)(.*)$/i.exec(stmt.trim());

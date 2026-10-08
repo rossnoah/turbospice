@@ -24,7 +24,6 @@ import {
   type SessionRunResult,
 } from "../bridge/engine";
 import { REF_SUFFIX, type AnalysisKind, type WaveDataset } from "../model/wave";
-import type { TextItem } from "../model/schematic";
 import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
 import { chooseAnalysisDialog, configureAnalysisDialog, noAnalysisDialog } from "../schematic/AnalysisDialog";
@@ -41,7 +40,7 @@ import { opValuesFrom } from "../schematic/opData";
 import { libArgs, settings } from "../settings/settings";
 import { collectRunOverlays, resolveInclude } from "../bridge/netlistTools";
 import { includeOnLine } from "../netlist/actions";
-import { notify, type ToastAction } from "../ui/toast";
+import { dismissToast, notify, type ToastAction } from "../ui/toast";
 import { Emitter, Store } from "../util/store";
 import { WaveformController } from "../waveform";
 import { LiveDataset } from "../waveform/live";
@@ -49,10 +48,10 @@ import type { DocController } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
 import { compareDatasets, isReference, type Comparison } from "./compare";
 import { openPath, saveDoc } from "./documents";
-import { showBottomTab } from "./layout/panelLayout";
+import { panelLayout, showBottomTab, toggleDock } from "./layout/panelLayout";
 import { clearLint, gotoNextMark, setLintDiagnostics } from "./netlistLint";
 import { openSettings } from "./settingsDialogs";
-import { clipBefore, kindOfDirective, measDataset, measSummary, siblingSources, stemOf, stoppedText } from "./simHelpers";
+import { clipBefore, formatElapsed, kindOfDirective, measDataset, measSummary, siblingSources, stemOf, stoppedText } from "./simHelpers";
 import { runOptionsFrom, simSettings, updateSimSettings } from "./simSettings";
 
 export interface SimOutcome {
@@ -116,6 +115,8 @@ const sourceOf = new Map<string, string>();
 const generatedFrom = new Map<string, string>();
 /** Last log per source path. */
 const logs = new Map<string, string>();
+/** The `.net` the last run of a schematic wrote, per source path. */
+const netlistWritten = new Map<string, string>();
 /** Fires when a run stores a new log. */
 export const logsChanged = new Emitter();
 
@@ -264,8 +265,7 @@ export async function runActive(): Promise<void> {
     openSettings("simulator");
     return;
   }
-  if (usesExternalSimulator()) return runExternal(src);
-  return runSession(src);
+  return runSource(src);
 }
 
 // ---------------------------------------------------------------- analysis checks
@@ -275,28 +275,50 @@ interface Prepared {
   analysis: string | null;
 }
 
-/** A floating directive TEXT for running before it is placed. */
-function pendingDirective(text: string): TextItem {
-  return { id: "__pending-analysis", x: 0, y: 0, just: "Left", size: 2, kind: "directive", text };
+/** Schematics whose run waits for their new analysis directive to be placed. */
+const runOnPlace = new Set<string>();
+
+/** Run `src` with the configured simulator (what Run does once the source is known). */
+function runSource(src: DocController): Promise<void> {
+  return usesExternalSimulator() ? runExternal(src) : runSession(src);
 }
 
 /**
  * Check the analysis directives and produce the text to simulate: with
- * none, Configure Analysis opens and its directive floats for placement (the
- * run includes it at once); with several, the user picks one.
+ * none, Configure Analysis opens and its directive floats for placement
+ * (the run starts when it is placed, so this returns null); with several,
+ * the user picks one.
  */
 async function prepareRun(src: DocController): Promise<Prepared | null> {
   if (src instanceof SchematicController) {
+    // A directive still floating: place it (then run), drop it, or keep placing (no run).
+    if (src.editor.pendingText()) {
+      runOnPlace.delete(src.id);
+      if (!(await src.settlePendingText("run"))) return null;
+    }
     let sch = src.schematic;
     const list = schematicAnalyses(sch.texts);
     let analysis: string | null = null;
     if (!list.length) {
+      // As in LTspice: the new analysis directive floats on the cursor and
+      // the run starts once it is placed (Escape cancels both).
       const seeds = sch.texts.filter((t) => t.kind === "directive").flatMap((t) => commentedAnalyses(t.text));
       const line = await configureAnalysisDialog(".tran 1m", { ...src.dialogContext(), seeds });
       if (!line) return null;
       src.focus();
-      src.editor.startPlaceText(line.trim(), "directive");
-      sch = { ...sch, texts: [...sch.texts, pendingDirective(line.trim())] };
+      runOnPlace.add(src.id);
+      let tip = 0;
+      src.editor.startPlaceText(line.trim(), "directive", 2, "Left", {
+        then: "start the simulation",
+        onPlaced: () => {
+          if (runOnPlace.delete(src.id) && workspace.docs.has(src.id)) void runSource(src);
+        },
+        // Placed or cancelled, the tip is over (and a retry doesn't stack a second copy).
+        onEnd: () => dismissToast(tip),
+      });
+      src.floatAtPointer();
+      tip = notify("Click on the sheet to place the analysis directive; the simulation starts once it is placed.", "info", 6000);
+      return null;
     } else if (list.length > 1) {
       const lines = list.map((a) => a.text);
       const prev = analysisChoice.get(src.id);
@@ -422,6 +444,7 @@ function firstKind(src: DocController): AnalysisKind | null {
 
 async function finishRun(src: DocController, path: string, res: SessionRunResult, live: LiveDataset | null, kind: AnalysisKind | null): Promise<void> {
   logs.set(path, res.log);
+  if (res.netlistPath) netlistWritten.set(path, res.netlistPath);
   lastMeas.set(path, res.measurements ?? []);
   logsChanged.emit();
   const stopped = res.status === "cancelled";
@@ -461,7 +484,7 @@ async function finishRun(src: DocController, path: string, res: SessionRunResult
     notify(`Simulation ${res.status === "unsupported" ? "not supported" : "failed"}${message ? `: ${message}` : ""}${hint ? ` · ${hint}` : ""}`, "error", 8000, actions);
     // Problems for schematics, the log for netlists, in the bottom panel (no stolen tab).
     showBottomTab(src instanceof SchematicController && diags.length ? "problems" : "log");
-    if (rawPath) await showResults(src, rawPath, res.opRawPath, cut);
+    if (rawPath) await showResults(src, rawPath, res.opRawPath, cut, true);
     return;
   }
   await showResults(src, rawPath, res.opRawPath, cut);
@@ -470,7 +493,7 @@ async function finishRun(src: DocController, path: string, res: SessionRunResult
   if (meas) actions.push({ label: "Measurements", run: () => showBottomTab("measurements") });
   if (warnings) actions.push({ label: "Warnings", run: () => showBottomTab(src instanceof SchematicController ? "problems" : "log") });
   notify(
-    `${basename(path)} simulated in ${(res.elapsedMs / 1000).toFixed(2)} s${warnings ? ` · ${warnings} warning${warnings > 1 ? "s" : ""}` : ""}${meas ? ` · ${meas}` : ""}`,
+    `${basename(path)} simulated in ${formatElapsed(res.elapsedMs)}${warnings ? ` · ${warnings} warning${warnings > 1 ? "s" : ""}` : ""}${meas ? ` · ${meas}` : ""}`,
     "success",
     meas ? 5000 : 2500,
     actions.length ? actions : undefined,
@@ -560,7 +583,7 @@ async function runExternal(src: DocController): Promise<void> {
     const doc = await openPath(p).catch(() => null);
     if (!doc) notify(`Couldn't open ${basename(p)}`, "warn");
   }
-  notify(`${basename(r.path)} simulated by ${basename(settings.get().simulator.command)} in ${(r.res.elapsedMs / 1000).toFixed(2)} s`, "success", 2500);
+  notify(`${basename(r.path)} simulated by ${basename(settings.get().simulator.command)} in ${formatElapsed(r.res.elapsedMs)}`, "success", 2500);
 }
 
 /** Last Compare with LTspice result per source path. */
@@ -672,7 +695,19 @@ export function netLabels(src: DocController): string[] | null {
   return [...new Set(src.schematic.flags.filter((f) => !f.pin && f.name !== "0").map((f) => f.name))];
 }
 
-async function showResults(src: DocController, rawPath: string, opRawPath: string | null, cut?: number): Promise<void> {
+/**
+ * A run is about to tile the window (plot above, schematic below): close the
+ * bottom panel so both tiles get its height, as in LTspice (which has no such
+ * panel). Without this, a 900 px window leaves the schematic ~200 px tall and
+ * its fit tiny. The panel's tab bar still reopens it; failed runs keep it
+ * (they just showed Problems or the log there).
+ */
+function makeRoomForPlot(src: DocController, keepPanel: boolean): void {
+  if (keepPanel || !(src instanceof SchematicController)) return;
+  if (panelLayout.get().bottom.open) toggleDock("bottom", false);
+}
+
+async function showResults(src: DocController, rawPath: string, opRawPath: string | null, cut?: number, keepPanel = false): Promise<void> {
   let ds = await bridge.openWaveform(rawPath).catch((e: unknown) => {
     notify(`Couldn't read results: ${e instanceof Error ? e.message : String(e)}`, "error");
     return null;
@@ -707,6 +742,8 @@ async function showResults(src: DocController, rawPath: string, opRawPath: strin
   waveOf.set(src.id, wave.id);
   sourceOf.set(wave.id, src.id);
   // LTspice shows the plot above the schematic.
+  if (src instanceof SchematicController) src.fitToNextTile();
+  makeRoomForPlot(src, keepPanel);
   workspace.openSplit(wave, src.id, "column", true);
   workspace.activate(src.id);
   connectProbes(src, wave);
@@ -725,6 +762,8 @@ function showLive(src: DocController, ds: WaveDataset): void {
   void wave.applyDefaultPlotSettings();
   waveOf.set(src.id, wave.id);
   sourceOf.set(wave.id, src.id);
+  if (src instanceof SchematicController) src.fitToNextTile();
+  makeRoomForPlot(src, false);
   workspace.openSplit(wave, src.id, "column", true);
   workspace.activate(src.id);
   connectProbes(src, wave);
@@ -889,6 +928,25 @@ export function generatedInfo(doc: NetlistController): { source: DocController |
   if (t.includes("expanded")) return { source, kind: "listing" };
   if (t.endsWith(".net")) return { source, kind: "netlist" };
   return { source, kind: "other" };
+}
+
+/**
+ * Where a read-only text document lives on disk, for the Properties panel:
+ * a generated netlist is the `.net` the last run wrote next to the schematic
+ * (or will write), a log is its `.log`, a listing is never written.
+ */
+export function generatedLocation(doc: NetlistController): { path: string | null; note: string } {
+  const info = generatedInfo(doc);
+  const srcPath = info.source?.path ?? null;
+  if (info.kind === "netlist") {
+    const written = srcPath ? netlistWritten.get(srcPath) : undefined;
+    if (written) return { path: written, note: "Written by the last run" };
+    if (srcPath) return { path: `${stemOf(srcPath)}.net`, note: "Written there when you run" };
+    return { path: null, note: "Not written: save the schematic first" };
+  }
+  if (info.kind === "listing") return { path: null, note: "Shown only, not written to disk" };
+  if (doc.path) return { path: doc.path, note: "" };
+  return { path: null, note: "Not saved yet" };
 }
 
 /** Edit as Netlist: save the generated netlist as a `.cir` and open it for editing. */

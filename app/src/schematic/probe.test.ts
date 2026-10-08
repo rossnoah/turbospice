@@ -79,7 +79,10 @@ describe("schematic probing", () => {
     expect(currentExpr("Q1", "Q1", ["C", "B", "E"], 1)).toBe("Ib(Q1)");
     expect(currentExpr("M1", "M1", ["D", "G", "S"], 0)).toBe("Id(M1)");
     expect(currentExpr("X§U1", "U1", ["IN+", "IN-", "OUT"], 2)).toBe("Ix(U1:OUT)");
-    expect(currentExpr("R§load", "load", ["A", "B"], 0)).toBe("I(R§load)");
+    expect(currentExpr("R§load", "load", ["A", "B"], 0)).toBe("I(load)");
+    // LTspice's .raw drops the netlister's § marker (oracle: R§Load → I(Load)).
+    expect(currentExpr("Q§amp", "amp", ["C", "B", "E"], 0)).toBe("Ic(amp)");
+    expect(currentInto("R§load", "load", ["A", "B"], 1, 2)).toBe("-I(load)");
     expect(powerExpr("Q1", "Q1", ["C", "B", "E"], ["c", "b", "0"])).toBe("V(c)*Ic(Q1)+V(b)*Ib(Q1)");
     expect(powerExpr("R2", "R2", ["A", "B"], ["0", "x"])).toBe("(-V(x))*I(R2)");
   });

@@ -56,12 +56,16 @@ export const devBridge: EngineBridge = {
   engine: (cmd, args) => api("engine", { cmd, args }),
   async openWaveform(path) {
     const bytes = await readBytes(path);
+    // `x.raw` and `x.op.raw` share `x.log`. Check first: a failed read shows up as an HTTP error in the console.
+    const logPath = path.replace(/(\.op)?\.raw$/i, ".log");
     let log: string | undefined;
-    try {
-      const lb = await readBytes(path.replace(/\.raw$/i, ".log"));
-      log = new TextDecoder(lb[1] === 0 ? "utf-16le" : "utf-8").decode(lb);
-    } catch {
-      log = undefined;
+    if (logPath !== path && (await api<boolean>("exists", { path: logPath }).catch(() => false))) {
+      try {
+        const lb = await readBytes(logPath);
+        log = new TextDecoder(lb[1] === 0 ? "utf-16le" : "utf-8").decode(lb);
+      } catch {
+        log = undefined;
+      }
     }
     return { ...parseRaw(bytes, log), path };
   },

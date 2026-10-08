@@ -54,6 +54,30 @@ export interface WaveLazy {
   load(vars: number[]): Promise<void>;
 }
 
+/**
+ * A vector name without the netlister's `§` instance markers. A schematic part
+ * whose InstName doesn't start with its prefix letter is netlisted with one
+ * (`X1` → `X§X1`, `Load` → `R§Load`; re/docs/formats/netlist-and-log.md A.4,
+ * asc.md), and the engine keeps it in result names: `Ix(x§x1:in)`,
+ * `I(R§Load)`, `L§T1:flux`. LTspice's `.raw` drops it (`Ix(x1:in)`,
+ * `I(Load)`, `T1:flux`; oracle run of LTspice 26.1.1), and that is the name
+ * people, the probe (`schematic/probe.ts`) and saved plots use.
+ */
+export function cleanVectorName(name: string): string {
+  return name.includes("§") ? name.replace(/(^|[(:,\s])[a-z]§/gi, "$1") : name;
+}
+
+/** A netlist element name as results call it: `R§Load` → `Load`, `X§U1` → `U1`, `R1` → `R1`. */
+export function resultElementName(element: string): string {
+  return element.replace(/^[a-z]§/i, "");
+}
+
+/** Clean every variable name in place (see `cleanVectorName`); returns the same object. */
+export function cleanVariableNames<T extends { variables: WaveVariable[] }>(ds: T): T {
+  for (const v of ds.variables) v.name = cleanVectorName(v.name);
+  return ds;
+}
+
 export function analysisFromPlotname(plotname: string): AnalysisKind {
   const p = plotname.toLowerCase();
   if (p.startsWith("transient")) return "tran";

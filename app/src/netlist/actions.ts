@@ -13,6 +13,7 @@ import { subcktSymbol, symbolFileName } from "../symbol/fromSubckt";
 import { confirmDialog } from "../ui/modal";
 import { notify } from "../ui/toast";
 import { decodeText } from "../util/textio";
+import { resultElementName } from "../model/wave";
 import { WaveformController } from "../waveform";
 import type { DocController } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
@@ -264,7 +265,7 @@ export function probeExprAt(doc: NetlistController, pos: number): string | null 
   if (enclosingSubckt(doc.text(), line.number, doc.hasTitle())) return null;
   const kind = classifyWord(st.text, w.word);
   if (kind === "node") return w.word === "0" ? null : `V(${w.word})`;
-  if (kind === "element") return /^[xX]/.test(w.word) ? null : `I(${w.word})`;
+  if (kind === "element") return /^[xX]/.test(w.word) ? null : `I(${resultElementName(w.word)})`;
   return null;
 }
 
