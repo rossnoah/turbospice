@@ -609,13 +609,15 @@ impl Default for RawWriteOptions {
     }
 }
 
-/// Current local time as a ctime-style string (`Wed Oct  7 03:53:01 2026`), UTC.
+/// Current local time as a ctime-style string (`Wed Oct  7 03:53:01 2026`),
+/// in the system time zone as LTspice prints it (`Start Time:`, `Date:`).
+/// Falls back to UTC when the time zone can't be determined.
 pub fn ctime_now() -> String {
-    let secs = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
+    let now = jiff::Timestamp::now();
+    let offset = jiff::tz::TimeZone::try_system()
+        .map(|tz| tz.to_offset(now).seconds())
         .unwrap_or(0);
-    ctime(secs)
+    ctime(now.as_second() + i64::from(offset))
 }
 
 /// Format seconds since the Unix epoch (UTC) the way C `ctime` does, without the newline.
@@ -1056,6 +1058,16 @@ mod tests {
     fn ctime_format() {
         assert_eq!(ctime(0), "Thu Jan  1 00:00:00 1970");
         assert_eq!(ctime(1_791_345_181), "Wed Oct  7 03:53:01 2026");
+    }
+
+    #[test]
+    fn ctime_now_is_local_time() {
+        // The hour field follows the system time zone, like LTspice's log.
+        let local = jiff::Zoned::now();
+        let s = ctime_now();
+        let hour: i8 = s[11..13].parse().unwrap();
+        let ok = hour == local.hour() || (hour + 1) % 24 == local.hour();
+        assert!(ok, "{s} vs local hour {}", local.hour());
     }
 
     #[test]
