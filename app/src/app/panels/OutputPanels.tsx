@@ -32,6 +32,7 @@ import {
 } from "../simulate";
 import { parseMeasurements } from "./measLog";
 import "../simulate.css";
+import { platformText } from "../../commands/platformText";
 
 function activeSchematic(): SchematicController | null {
   const d = workspace.activeDoc();
@@ -84,7 +85,7 @@ export function LogTab(): JSX.Element {
   useEmitter(workspace.changed);
   useEmitter(logsChanged);
   const log = logFor(workspace.activeDoc());
-  if (!log) return <Note>Run a simulation (Alt+R) to see the SPICE output log here.</Note>;
+  if (!log) return <Note>{platformText("Run a simulation ([[sim.run]]) to see the SPICE output log here.", undefined, "schematic")}</Note>;
   return (
     <div className="op-wrap" data-testid="log-tab">
       <PanelBar>

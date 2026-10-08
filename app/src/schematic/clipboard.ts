@@ -213,6 +213,20 @@ export interface ClipEntry {
 /** App-wide schematic clipboard (shared by every open schematic). */
 export const schematicClipboard = new Store<ClipEntry | null>(null);
 
+/**
+ * App-wide symbol-editor clipboard. Kept apart from the schematic one: in a
+ * symbol, flags are pins and texts are attribute windows, so the two kinds of
+ * fragment don't mix. App-only (no `.asc` text on the OS clipboard).
+ */
+export const symbolClipboard = new Store<ClipEntry | null>(null);
+
+/** Put a fragment on the symbol clipboard. */
+export function setSymbolClipboard(fragment: Fragment): ClipEntry {
+  const entry = { fragment, text: "" };
+  symbolClipboard.set(entry);
+  return entry;
+}
+
 /** Put a fragment on the app clipboard and the OS clipboard (as `.asc` text). */
 export function setClipboard(fragment: Fragment): ClipEntry {
   const entry = { fragment, text: fragmentToAsc(fragment) };

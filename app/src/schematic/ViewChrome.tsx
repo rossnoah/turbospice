@@ -9,6 +9,7 @@ import { executeCommand } from "../commands/registry";
 import { useEmitter } from "../util/store";
 import type { SchematicController } from "./controller";
 import { modeHint } from "./modeHint";
+import { platformText } from "../commands/platformText";
 
 const keyOf = (cmd: string) => {
   const k = keysFor(cmd, "schematic")[0];
@@ -36,7 +37,7 @@ export function ModeBar({ doc }: { doc: SchematicController }): JSX.Element {
     // A document kind may describe its modes itself (the symbol editor does).
     const own = (doc as { modeHintOverride?: (key: (cmd: string) => string) => ReturnType<typeof modeHint> }).modeHintOverride;
     const h = own ? own.call(doc, keyOf) : modeHint(doc.editor.modeInfo(), keyOf, doc.probing());
-    return `${h.active ? 1 : 0}\u0000${h.mode}\u0000${h.hint}`;
+    return `${h.active ? 1 : 0}\u0000${h.mode}\u0000${platformText(h.hint)}`;
   });
   const [active, mode, hint] = text.split("\u0000");
   const on = active === "1";

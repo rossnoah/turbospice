@@ -40,7 +40,7 @@ import { attrName, attrValue, buildScene, type Scene } from "./scene";
 import { describeHit, type Hit } from "./hit";
 import { netItems } from "./connectivity";
 import { deleteItems, selectionOf } from "./ops";
-import { clipboardFragment, copySelection, fragmentSize, setClipboard } from "./clipboard";
+import { clipboardFragment, copySelection, fragmentSize, setClipboard, type Fragment } from "./clipboard";
 import { contextMenuFor } from "./contextMenus";
 import { openContextMenu, type ContextItem } from "../ui/contextMenu";
 import { findMatches, type FindMatch } from "./findBar";
@@ -569,8 +569,18 @@ export class SchematicController extends DocController implements EditorHost {
     if (!ids.size) return false;
     const f = copySelection(this.schematic, { ids, wireEnds: new Map() });
     if (!fragmentSize(f)) return false;
-    setClipboard(f);
+    this.putClipboard(f);
     return true;
+  }
+
+  /** Where Copy puts a fragment (the symbol editor has its own clipboard). */
+  protected putClipboard(f: Fragment): void {
+    setClipboard(f);
+  }
+
+  /** What Paste inserts (see `clipboardFragment`). */
+  protected takeClipboard(osText?: string | null): Fragment | null {
+    return clipboardFragment(osText);
   }
 
   /** Copy, then delete the selection (one undo step). */
@@ -581,9 +591,9 @@ export class SchematicController extends DocController implements EditorHost {
 
   /** Float the clipboard on the cursor (or at `at`); a click drops it. */
   paste(at?: Point, osText?: string | null): boolean {
-    const f = clipboardFragment(osText);
+    const f = this.takeClipboard(osText);
     if (!f) {
-      notify("Nothing to paste: copy or duplicate something in a schematic first.", "info", 1800);
+      notify(`Nothing to paste: copy or duplicate something in a ${this.kind === "symbol" ? "symbol" : "schematic"} first.`, "info", 1800);
       return false;
     }
     this.focus();

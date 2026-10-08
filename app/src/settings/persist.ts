@@ -105,7 +105,6 @@ export async function installSettingsFile(storage: SettingsStorage = bridgeSetti
     try {
       settings.set(parseSettingsFile(text));
     } catch (e) {
-      readable = false;
       console.warn("settings file is not valid; keeping the cached settings", e);
     }
   } else if (readable) {

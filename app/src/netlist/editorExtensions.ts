@@ -9,6 +9,7 @@ import { Compartment, EditorState, RangeSetBuilder, type Extension, type Text } 
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from "@codemirror/view";
 import type { RunDiagnostic } from "../bridge/engine";
 import { includeRange, netlisterMarkers } from "./netlistText";
+import { platformText } from "../commands/platformText";
 
 /** Lint delay after the last keystroke (the acceptance target is < 1 s end to end). */
 export const LINT_DELAY_MS = 350;
@@ -58,7 +59,7 @@ export function netlistLint(check: (text: string) => Promise<RunDiagnostic[]>, o
   ];
 }
 
-const linkMark = Decoration.mark({ class: "cm-inc-link", attributes: { title: "Ctrl+click (⌘+click on macOS) to open this file" } });
+const linkMark = Decoration.mark({ class: "cm-inc-link", attributes: { title: platformText("Ctrl+click to open this file") } });
 
 function includeDecorations(view: EditorView): DecorationSet {
   const b = new RangeSetBuilder<Decoration>();

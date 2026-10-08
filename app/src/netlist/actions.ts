@@ -20,6 +20,7 @@ import { workspace } from "../workspace/workspace";
 import { includeDialog, measDialog, measRoundTrips, parseStatement, statementDialog } from "./helpMeEdit";
 import type { NetlistController } from "./NetlistController";
 import { classifyWord, deckNames, definitionLine, enclosingSubckt, flattenOutline, includeOf, includeRange, outline, statementAt, subcktHeader, wordAt } from "./netlistText";
+import { platformText } from "../commands/platformText";
 
 const openDoc = (p: string) => docOpener.openPath(p) as Promise<DocController | null>;
 
@@ -275,7 +276,7 @@ export function probeAt(doc: NetlistController, pos: number): boolean {
   if (!expr) return false;
   const wave = resultsOf(doc);
   if (!wave) {
-    notify(`Run the simulation first (Alt+R), then Alt+click to plot ${expr}.`, "info", 3500);
+    notify(platformText(`Run the simulation first ([[sim.run]]), then Alt+click to plot ${expr}.`, undefined, "netlist"), "info", 3500);
     return true;
   }
   const errs = wave.addTraces([expr]);

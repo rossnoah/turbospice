@@ -32,6 +32,7 @@ import { notify } from "../ui/toast";
 import { useStore } from "../util/store";
 import { openPrintableCheatSheet } from "./help/cheatSheetPrint";
 import "./keyboard.css";
+import { platformText } from "../commands/platformText";
 
 /** Gestures and keys that aren't rebindable, listed for discoverability. */
 export const FIXED_INPUTS: { input: string; action: string }[] = [
@@ -40,12 +41,12 @@ export const FIXED_INPUTS: { input: string; action: string }[] = [
   { input: "Drag with the middle button", action: "Pan" },
   { input: "Double-click a part", action: "Edit the part" },
   { input: "Right-click a part / its text", action: "Guided editor / edit that attribute" },
-  { input: `${isMac ? "⌘" : "Ctrl"}+right-click a part`, action: "Every attribute of the part" },
-  { input: "Shift+click a text", action: "Switch between comment and SPICE directive" },
+  { input: platformText("Ctrl+right-click a part"), action: "Every attribute of the part" },
+  { input: platformText("Shift+Alt+click a text"), action: "Switch between comment and SPICE directive" },
   { input: "Click a wire / part (after a run)", action: "Plot its voltage / current" },
   { input: "Drag from net to net (after a run)", action: "Plot the voltage between them" },
-  { input: `${isMac ? "⌥" : "Alt"}+click a part`, action: "Plot its power" },
-  { input: `${isMac ? "⌘" : "Ctrl"}+click a trace name`, action: "Average and RMS over the visible range" },
+  { input: platformText("Alt+click a part"), action: "Plot its power" },
+  { input: platformText("Ctrl+click a trace name"), action: "Average and RMS over the visible range" },
   { input: "Arrow keys (waveform)", action: "Move the active cursor" },
   { input: "F10", action: "Menu bar from the keyboard (browser)" },
 ];

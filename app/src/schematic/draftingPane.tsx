@@ -12,6 +12,7 @@ import { settings, updateSettings } from "../settings/settings";
 import { Dialog, openModal } from "../ui/modal";
 import { useStore } from "../util/store";
 import { resetDraftingPrefs, setViewPrefs, viewPrefs, type CursorStyle, type DragEmpty, type RightClickPart, type SchematicViewPrefs } from "./prefs";
+import { platformText } from "../commands/platformText";
 
 type BoolKey = { [K in keyof SchematicViewPrefs]: SchematicViewPrefs[K] extends boolean ? K : never }[keyof SchematicViewPrefs];
 
@@ -33,7 +34,7 @@ export function DraftingPane(): JSX.Element {
     <div className="sch-drafting">
       <h3>Drafting</h3>
       {CHECKS.slice(0, 4).map((c) => (
-        <label key={c.key} className="ts-check" title={c.hint}>
+        <label key={c.key} className="ts-check" title={platformText(c.hint)}>
           <input type="checkbox" checked={p[c.key]} onChange={(e) => setViewPrefs({ [c.key]: e.target.checked })} />
           {c.label}
         </label>
@@ -44,7 +45,7 @@ export function DraftingPane(): JSX.Element {
       </label>
       <h3>Wires</h3>
       {CHECKS.slice(4, 7).map((c) => (
-        <label key={c.key} className="ts-check" title={c.hint}>
+        <label key={c.key} className="ts-check" title={platformText(c.hint)}>
           <input type="checkbox" checked={p[c.key]} onChange={(e) => setViewPrefs({ [c.key]: e.target.checked })} />
           {c.label}
         </label>

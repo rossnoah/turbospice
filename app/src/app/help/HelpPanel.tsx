@@ -18,6 +18,7 @@ import { ColorIcon } from "../ribbon/Ribbon";
 import { openSettings } from "../settingsDialogs";
 import { openPrintableCheatSheet } from "./cheatSheetPrint";
 import { findTopic, helpTopics, searchTopics, topicForDialog, topicForDirective, type HelpTopic } from "./topics";
+import { platformText } from "../../commands/platformText";
 
 export const helpState = new Store<{ open: boolean; topic: string }>({ open: false, topic: "start" });
 export const cheatSheetOpen = new Store(false);
@@ -73,7 +74,8 @@ function Body({ topic }: { topic: HelpTopic }) {
       );
     list = [];
   };
-  topic.body.forEach((p, i) => {
+  topic.body.forEach((raw, i) => {
+    const p = raw.startsWith("`") ? raw : platformText(raw);
     if (p.startsWith("- ")) return void list.push(p.slice(2));
     flush();
     if (p.startsWith("`") && p.endsWith("`")) out.push(<pre key={i}>{p.slice(1, -1)}</pre>);

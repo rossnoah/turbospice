@@ -166,6 +166,21 @@ export function appCommands(): CommandDef[] {
         else notify("Find works in schematics and netlists", "info");
       },
     },
+    ...([1, -1] as const).map((dir) => ({
+      id: dir === 1 ? "edit.findNext" : "edit.findPrevious",
+      title: dir === 1 ? "Find Next" : "Find Previous",
+      category: "Edit",
+      context: "global" as const,
+      keywords: "search again match",
+      run: () => {
+        const d = workspace.activeDoc();
+        if (d instanceof NetlistController) d.findNext(dir);
+        else if (d instanceof SchematicController && d.kind === "schematic") {
+          if (d.find.get()) d.findStep(dir);
+          else d.openFind();
+        } else notify("Find works in schematics and netlists", "info");
+      },
+    })),
     {
       id: "app.commandPalette",
       title: "Command Palette…",

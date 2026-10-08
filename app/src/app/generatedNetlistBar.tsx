@@ -12,6 +12,7 @@ import { runDeduped } from "./keyboard";
 import { generatedInfo } from "./simulate";
 import { includeFiles } from "./simHelpers";
 import "./simulate.css";
+import { platformText } from "../commands/platformText";
 
 export function GeneratedNetlistBar({ doc }: { doc: NetlistController }): JSX.Element {
   useEmitter(workspace.changed);
@@ -52,7 +53,7 @@ export function GeneratedNetlistBar({ doc }: { doc: NetlistController }): JSX.El
           <FileInput size={13} className="gn-ic gold" /> Open Include
         </button>
       )}
-      <button className="ts-btn small gn-btn" onClick={() => runDeduped("sim.run")} title="Simulate the source circuit (Alt+R)">
+      <button className="ts-btn small gn-btn" onClick={() => runDeduped("sim.run")} title={platformText("Simulate the source circuit ([[sim.run]])", undefined, "netlist")}>
         <Play size={13} className="gn-ic green" /> Run
       </button>
     </div>

@@ -160,6 +160,50 @@ describe("TurboSpice profile: platform conventions", () => {
     expect(cmdAt(b, "waveform", "Y")).toEqual(["wave.autorangeY"]);
   });
 
+  it.each(PLATFORMS)("uses the native clipboard keys on %s: Ctrl+C copies, Ctrl+D duplicates (G-02)", (platform) => {
+    const b = presetBindings("turbospice", platform);
+    expect(cmdAt(b, "schematic", "Ctrl+C")).toEqual(["sch.copy"]);
+    expect(cmdAt(b, "schematic", "Ctrl+X")).toEqual(["sch.cut"]);
+    expect(cmdAt(b, "schematic", "Ctrl+V")).toEqual(["sch.paste"]);
+    expect(cmdAt(b, "schematic", "Ctrl+D")).toEqual(["sch.duplicate"]);
+    expect(cmdAt(b, "symbol", "Ctrl+C")).toEqual(["sym.copy"]);
+    expect(cmdAt(b, "symbol", "Ctrl+X")).toEqual(["sym.cut"]);
+    expect(cmdAt(b, "symbol", "Ctrl+V")).toEqual(["sym.paste"]);
+    expect(cmdAt(b, "symbol", "Ctrl+D")).toEqual(["sym.duplicate"]);
+    expect(cmdAt(b, "waveform", "Ctrl+C")).toEqual(["wave.copyImage"]);
+    expect(cmdAt(b, "waveform", "Ctrl+D")).toEqual(["wave.duplicate"]);
+    // The LTspice profiles keep LTspice's Ctrl+C = Duplicate.
+    expect(cmdAt(presetBindings("ltspice26", platform), "schematic", "Ctrl+C")).toEqual(["sch.duplicate"]);
+    expect(cmdAt(presetBindings("ltspiceClassic", platform), "schematic", "Ctrl+C")).toEqual([]);
+  });
+
+  it("follows the platform for find next, grid, ribbon and stop (G-02 audit)", () => {
+    const mac = presetBindings("turbospice", "mac");
+    const win = presetBindings("turbospice", "windows");
+    const linux = presetBindings("turbospice", "linux");
+    // ⌘G is Find Next on macOS, F3 elsewhere; the grid moves to ⌘' / Ctrl+'.
+    expect(cmdAt(mac, "global", "Ctrl+G")).toEqual(["edit.findNext"]);
+    expect(cmdAt(mac, "global", "Ctrl+Shift+G")).toEqual(["edit.findPrevious"]);
+    expect(cmdAt(win, "global", "F3")).toEqual(["edit.findNext"]);
+    expect(cmdAt(linux, "global", "Shift+F3")).toEqual(["edit.findPrevious"]);
+    for (const b of [mac, win, linux]) {
+      expect(cmdAt(b, "schematic", "Ctrl+'")).toEqual(["sch.grid"]);
+      expect(cmdAt(b, "symbol", "Ctrl+'")).toEqual(["sym.grid"]);
+      expect(cmdAt(b, "waveform", "Ctrl+'")).toEqual(["wave.grid"]);
+      expect(cmdAt(b, "schematic", "Ctrl+G")).toEqual([]);
+    }
+    expect(keysOf(mac, "netlist", "net.gotoLine")).toEqual(["Control+G"]);
+    expect(keysOf(win, "netlist", "net.gotoLine")).toEqual(["Ctrl+G"]);
+    // Office: ⌥⌘R on the Mac, Ctrl+F1 on Windows.
+    expect(keysOf(mac, "global", "view.ribbon")).toEqual(["Ctrl+Alt+R"]);
+    expect(keysOf(win, "global", "view.ribbon")).toEqual(["Ctrl+F1"]);
+    // ⌘. stops on macOS.
+    expect(keysOf(mac, "schematic", "sim.stop")).toContain("Ctrl+.");
+    expect(keysOf(win, "schematic", "sim.stop")).not.toContain("Ctrl+.");
+    expect(keysOf(win, "global", "window.nextTab")).toContain("Ctrl+PageDown");
+    expect(keysOf(mac, "global", "window.nextTab")).not.toContain("Ctrl+PageDown");
+  });
+
   it.each(PLATFORMS)("makes Ctrl+A Select All in the schematic and symbol editors on %s", (platform) => {
     const b = presetBindings("turbospice", platform);
     expect(cmdAt(b, "schematic", "Ctrl+A")).toEqual(["sch.selectAll"]);
@@ -180,7 +224,7 @@ describe("Windows-only keys stay off macOS", () => {
     const win = presetBindings("ltspice26", "windows");
     expect(keysOf(win, "schematic", "sch.paste")).toContain("Shift+Insert");
     expect(keysOf(win, "schematic", "sch.undo")).toContain("Alt+Backspace");
-    expect(keysOf(presetBindings("turbospice", "windows"), "schematic", "sch.duplicate")).toContain("Ctrl+Insert");
+    expect(keysOf(presetBindings("turbospice", "windows"), "schematic", "sch.copy")).toContain("Ctrl+Insert");
   });
 });
 

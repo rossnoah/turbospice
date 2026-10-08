@@ -11,6 +11,7 @@ import { runDeduped } from "./keyboard";
 import { formatElapsed, progressText } from "./simHelpers";
 import { simState, stoppedLabel } from "./simulate";
 import "./simulate.css";
+import { platformText } from "../commands/platformText";
 
 export function SimStatusSegment(): JSX.Element {
   const s = useStore(simState);
@@ -28,7 +29,7 @@ export function SimStatusSegment(): JSX.Element {
     const elapsed = s.elapsedMs ?? Date.now() - s.startedAt;
     const text = progressText({ kind: s.kind ?? null, x: s.x ?? null, xEnd: s.xEnd ?? null, step: s.step ?? 0, steps: s.steps ?? 0, elapsedMs: elapsed, fraction: s.progress });
     return (
-      <span className={`ts-status-item running sim-seg${s.paused ? " paused" : ""}`} data-testid="sim-status" title="Run (Alt+R) pauses or resumes · Stop (Alt+S) keeps the results so far">
+      <span className={`ts-status-item running sim-seg${s.paused ? " paused" : ""}`} data-testid="sim-status" title={platformText("Run ([[sim.run]]) pauses or resumes · Stop ([[sim.stop]]) keeps the results so far", undefined, "schematic")}>
         {s.paused ? <CirclePause size={13} /> : <Loader2 size={13} className="spin" />}
         <span className="sim-label">{s.paused ? "Paused" : "Simulating"}</span>
         <span className="sim-file">{s.source ? basename(s.source) : ""}</span>

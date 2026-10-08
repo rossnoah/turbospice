@@ -5,6 +5,7 @@ import { helpKindAt, probeExprAt, probeAt, resultsOf } from "./actions";
 import { showContextMenu, type MenuItemSpec } from "./ContextMenu";
 import type { NetlistController } from "./NetlistController";
 import { wordAt } from "./netlistText";
+import { platformText } from "../commands/platformText";
 
 export function helpItems(): MenuItemSpec[] {
   return [
@@ -52,7 +53,7 @@ export function netlistMenuItems(doc: NetlistController): MenuItemSpec[] {
       id: "net.probe",
       label: `Plot ${probe}`,
       icon: Activity,
-      shortcut: "Alt+Click",
+      shortcut: platformText("Alt+Click"),
       enabled: !!resultsOf(doc),
       run: () => void probeAt(doc, head),
     });

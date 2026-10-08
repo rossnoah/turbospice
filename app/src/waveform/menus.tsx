@@ -40,6 +40,7 @@ import {
   Save,
 } from "lucide-react";
 import { executeCommand } from "../commands/registry";
+import { commandKeyText, platformText } from "../commands/platformText";
 import { openAddTraceDialog } from "./AddTraceDialog";
 import { openXAxisDialog, openYAxisDialog } from "./AxisDialogs";
 import type { WaveformController } from "./controller";
@@ -48,6 +49,9 @@ import { openFftDialog } from "./FftDialog";
 import { plotColors } from "./prefs";
 import { findTrace } from "./state";
 import { openTraceEditDialog } from "./TraceEditDialog";
+
+/** A waveform command's key in the active profile (the menus follow the user's keys). */
+const wk = (command: string) => commandKeyText(command, "waveform") || undefined;
 
 /** Office-style icon colours. */
 export const IC = {
@@ -133,8 +137,8 @@ export function traceMenu(doc: WaveformController, traceId: string): MenuItem[] 
       ],
     },
     { separator: true },
-    { id: "integrate", label: "Integrate (Average, RMS)", icon: Sigma, iconColor: IC.teal, shortcut: "Ctrl+Click", onClick: () => void doc.integrate(traceId) },
-    { id: "probe", label: "Highlight in Schematic", icon: Highlighter, iconColor: IC.gold, shortcut: "Alt+Click", onClick: () => doc.requestCrossProbe(traceId) },
+    { id: "integrate", label: "Integrate (Average, RMS)", icon: Sigma, iconColor: IC.teal, shortcut: platformText("Ctrl+Click"), onClick: () => void doc.integrate(traceId) },
+    { id: "probe", label: "Highlight in Schematic", icon: Highlighter, iconColor: IC.gold, shortcut: platformText("Alt+Click"), onClick: () => doc.requestCrossProbe(traceId) },
     { id: "fft", label: "FFT of This Trace…", icon: AudioWaveform, iconColor: IC.purple, disabled: doc.ds.analysis !== "tran", onClick: () => void openFftDialog(doc, [traceId]) },
     { separator: true },
     { id: "delete", label: "Delete", icon: Trash2, iconColor: IC.red, onClick: () => doc.removeTrace(traceId) },
@@ -149,16 +153,16 @@ export function paneMenu(doc: WaveformController, paneId: string, at?: number): 
   const i = s.panes.indexOf(pane);
   const cmd = (id: string) => () => void executeCommand(id);
   return [
-    { id: "addTraces", label: "Add Traces…", icon: ListPlus, iconColor: IC.green, shortcut: "A", onClick: () => void openAddTraceDialog(doc) },
-    { id: "autorange", label: "Autorange Y", icon: MoveVertical, iconColor: IC.blue, shortcut: "Ctrl+Y", onClick: () => doc.autorangeY() },
+    { id: "addTraces", label: "Add Traces…", icon: ListPlus, iconColor: IC.green, shortcut: wk("wave.addTrace"), onClick: () => void openAddTraceDialog(doc) },
+    { id: "autorange", label: "Autorange Y", icon: MoveVertical, iconColor: IC.blue, shortcut: wk("wave.autorangeY"), onClick: () => doc.autorangeY() },
     {
       label: "Zoom",
       icon: ZoomIn,
       iconColor: IC.blue,
       submenu: [
-        { label: "Zoom to Fit", icon: Maximize, shortcut: "Space", onClick: () => doc.zoomFit() },
-        { label: "Zoom Area", icon: ZoomIn, shortcut: "Z", onClick: () => doc.setMode("zoomArea") },
-        { label: "Zoom Back", icon: ZoomOut, shortcut: "Shift+Z", onClick: () => doc.zoomBack() },
+        { label: "Zoom to Fit", icon: Maximize, shortcut: wk("wave.zoomFit"), onClick: () => doc.zoomFit() },
+        { label: "Zoom Area", icon: ZoomIn, shortcut: wk("wave.zoomArea"), onClick: () => doc.setMode("zoomArea") },
+        { label: "Zoom Back", icon: ZoomOut, shortcut: wk("wave.zoomBack"), onClick: () => doc.zoomBack() },
         { label: "Recenter Here", icon: Crosshair, disabled: at === undefined, onClick: () => doc.recenter(at) },
         { separator: true },
         { label: "Autorange on Zoom", checked: s.autorange, onClick: () => doc.toggleAutorange() },
@@ -169,16 +173,16 @@ export function paneMenu(doc: WaveformController, paneId: string, at?: number): 
       icon: Columns2,
       iconColor: IC.purple,
       submenu: [
-        { label: "Add Pane Above", icon: BetweenHorizontalStart, shortcut: "P", onClick: () => doc.addPane("above") },
-        { label: "Add Pane Below", icon: BetweenHorizontalEnd, shortcut: "B", onClick: () => doc.addPane("below") },
-        { label: "Move Pane Up", icon: ArrowUp, shortcut: "U", disabled: i === 0, onClick: () => doc.movePane(-1) },
-        { label: "Move Pane Down", icon: ArrowDown, shortcut: "D", disabled: i === s.panes.length - 1, onClick: () => doc.movePane(1) },
+        { label: "Add Pane Above", icon: BetweenHorizontalStart, shortcut: wk("wave.addPaneAbove"), onClick: () => doc.addPane("above") },
+        { label: "Add Pane Below", icon: BetweenHorizontalEnd, shortcut: wk("wave.addPaneBelow"), onClick: () => doc.addPane("below") },
+        { label: "Move Pane Up", icon: ArrowUp, shortcut: wk("wave.movePaneUp"), disabled: i === 0, onClick: () => doc.movePane(-1) },
+        { label: "Move Pane Down", icon: ArrowDown, shortcut: wk("wave.movePaneDown"), disabled: i === s.panes.length - 1, onClick: () => doc.movePane(1) },
         { separator: true },
         { label: "Delete Pane", icon: PanelTopClose, disabled: s.panes.length === 1 && pane.traces.length === 0, onClick: () => doc.deletePane() },
         { label: "Synchronize X Axes", checked: s.syncX, onClick: () => doc.toggleSyncX() },
       ],
     },
-    { label: "Grid", icon: Grid3x3, iconColor: IC.gray, checked: s.grid, shortcut: "Ctrl+G", onClick: () => doc.toggleGrid() },
+    { label: "Grid", icon: Grid3x3, iconColor: IC.gray, checked: s.grid, shortcut: wk("wave.grid"), onClick: () => doc.toggleGrid() },
     {
       label: "Axes",
       icon: Ruler,
@@ -196,9 +200,9 @@ export function paneMenu(doc: WaveformController, paneId: string, at?: number): 
       icon: Crosshair,
       iconColor: IC.gold,
       submenu: [
-        { label: "Place Cursor", shortcut: "C", disabled: !pane.traces.length, onClick: () => doc.placeCursor() },
-        { label: "Clear Cursors", shortcut: "Shift+C", disabled: !doc.hasCursors(), onClick: () => doc.clearCursors() },
-        { label: "Label Cursor Position", icon: Tag, shortcut: "L", disabled: !doc.hasCursors(), onClick: () => doc.labelCursor() },
+        { label: "Place Cursor", shortcut: wk("wave.placeCursor"), disabled: !pane.traces.length, onClick: () => doc.placeCursor() },
+        { label: "Clear Cursors", shortcut: wk("wave.clearCursors"), disabled: !doc.hasCursors(), onClick: () => doc.clearCursors() },
+        { label: "Label Cursor Position", icon: Tag, shortcut: wk("wave.labelCursor"), disabled: !doc.hasCursors(), onClick: () => doc.labelCursor() },
       ],
     },
     {
@@ -206,7 +210,7 @@ export function paneMenu(doc: WaveformController, paneId: string, at?: number): 
       icon: PenLine,
       iconColor: IC.orange,
       submenu: [
-        { label: "Place Text", icon: Type, shortcut: "T", onClick: () => doc.setMode("text") },
+        { label: "Place Text", icon: Type, shortcut: wk("wave.placeText"), onClick: () => doc.setMode("text") },
         { label: "Draw Line", icon: PenLine, onClick: () => doc.setMode("line") },
         { label: "Draw Arrow", icon: MoveRight, onClick: () => doc.setMode("arrow") },
         { label: "Draw Box", icon: Square, onClick: () => doc.setMode("box") },

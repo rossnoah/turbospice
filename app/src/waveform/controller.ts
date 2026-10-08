@@ -34,6 +34,7 @@ import { wavePrefs } from "./prefs";
 import * as S from "./state";
 import type { Annotation, AnnotationKind, CursorState, EyeState, PaneState, PhaseMode, ViewState, YScale } from "./state";
 import type { ComplexMode } from "./data";
+import { platformText } from "../commands/platformText";
 
 export type AnnotationTool = AnnotationKind;
 export type WaveMode = "normal" | "zoomArea" | "delete" | "pan" | "move" | "stretch" | "duplicate" | AnnotationTool;
@@ -82,7 +83,7 @@ export interface IntegrationCard {
   result: IntegrateResult;
 }
 
-const HINT = "Drag: zoom box · Wheel: zoom X (Shift/axis: Y) · Right-drag or Ctrl+drag: pan · Click an axis: edit it · Right-click: menu";
+const HINT = platformText("Drag: zoom box · Wheel: zoom X (Shift/axis: Y) · Right-drag or Ctrl+drag: pan · Click an axis: edit it · Right-click: menu");
 const COALESCE_MS = 600;
 
 const MODE_HINTS: Partial<Record<WaveMode, string>> = {

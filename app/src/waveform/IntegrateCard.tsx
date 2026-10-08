@@ -12,6 +12,7 @@ import { plotColors, wavePrefs } from "./prefs";
 import { traceLabelColor } from "./render";
 import { useStore } from "../util/store";
 import { findTrace } from "./state";
+import { platformText } from "../commands/platformText";
 
 function cols(r: IntegrateResult): { key: keyof IntegrateRow; label: string; unit: string }[] {
   if (r.kind === "noise") return [{ key: "total", label: "Total RMS noise", unit: r.unit === "V" || r.unit === "A" ? r.unit : "" }];
@@ -108,7 +109,7 @@ export function IntegrateCard({ doc }: { doc: WaveformController }) {
           ))}
         </tbody>
       </table>
-      <div className="wv-integrate-foot">Over the visible range. Zoom, then Ctrl+click the label again to update.</div>
+      <div className="wv-integrate-foot">{platformText("Over the visible range. Zoom, then Ctrl+click the label again to update.")}</div>
     </div>
   );
 }
