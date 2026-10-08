@@ -359,6 +359,10 @@ fn ideal_iv(p: &Ideal, v: f64, area: f64) -> (f64, f64) {
 pub struct DiodeGroup {
     devs: Vec<Diode>,
     event: bool,
+    /// Report the anode current as the current through Rs (KCL at the
+    /// terminal), so that it includes a `cshuntintern` capacitor on the
+    /// internal anode node (oracle, coverage opt_cshuntintern).
+    pub rs_output: bool,
 }
 
 impl DiodeGroup {
@@ -650,9 +654,16 @@ impl DeviceGroup for DiodeGroup {
             });
         }
     }
-    fn eval_outputs(&self, _x: &[f64], st: &States, out: &mut Vec<f64>) {
+    fn eval_outputs(&self, x: &[f64], st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
-            let i = st.s[0][d.s + S_ID] + st.s[0][d.s + S_Q + 1];
+            let i = if self.rs_output && d.grs > 0.0 {
+                (x[d.a] - x[d.ai]) * d.grs
+            } else if self.rs_output && d.parent.is_some_and(|p| self.devs[p].grs > 0.0) {
+                // sidewall behind the main junction's Rs: already counted
+                0.0
+            } else {
+                st.s[0][d.s + S_ID] + st.s[0][d.s + S_Q + 1]
+            };
             if d.parent.is_some() {
                 // sidewall junction: add to its main junction (pushed last)
                 *out.last_mut().expect("main junction precedes") += i;

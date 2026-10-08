@@ -628,6 +628,7 @@ impl Engine {
         for (n, v) in &ckt.nodesets {
             ichold.add(*n as usize, *v, true);
         }
+        dio.rs_output = opt_f64(o, "cshuntintern", o.cshunt) != 0.0;
         let mut groups: Vec<Box<dyn DeviceGroup>> = Vec::new();
         macro_rules! push {
             ($g:expr) => {
@@ -673,11 +674,36 @@ impl Engine {
         // Phase A
         let mut ua = UnknownAlloc::new(&ckt.nodes);
         let n_circuit_nodes = ua.names.len();
+        let n_pin_end = n_circuit_nodes + pin_nodes.len();
         for name in pin_nodes {
             ua.internal_node(name);
         }
         for g in groups.iter_mut() {
             g.alloc_unknowns(&mut ua)?;
+        }
+        // .options cshunt / cshuntintern (device-internal nodes; the pin
+        // ammeter nodes are halves of circuit nodes and get none)
+        {
+            let cshunt = o.cshunt;
+            let cint = opt_f64(o, "cshuntintern", cshunt);
+            if cshunt != 0.0 || cint != 0.0 {
+                let nodes: Vec<(usize, f64)> = (1..ua.names.len())
+                    .filter(|&i| ua.kinds[i] == UnknownKind::Voltage)
+                    .filter_map(|i| {
+                        if i < n_circuit_nodes {
+                            Some((i, cshunt))
+                        } else if i >= n_pin_end {
+                            Some((i, cint))
+                        } else {
+                            None
+                        }
+                    })
+                    .collect();
+                let g = crate::devices::shunt::ShuntCapGroup::new(nodes, &mut ua);
+                if !g.is_empty() {
+                    groups.push(Box::new(g));
+                }
+            }
         }
         ichold.alloc_unknowns(&mut ua);
         let n = ua.names.len();
