@@ -32,8 +32,9 @@ import { interpAt, runLabel, type ComplexMode } from "./data";
 import { paneMenu, traceMenu } from "./menus";
 import type { PaneModel } from "./plotmodel";
 import { plotColors, wavePrefs } from "./prefs";
-import { drawPane, hitAnnotation, hitTrace, paneGeom, scalesFor, stepKeyColor, traceDash, type CursorDraw, type Geom } from "./render";
+import { drawPane, hitAnnotation, hitTrace, paneGeom, scalesFor, lineDash, stepKeyColor, traceLabelColor, type CursorDraw, type Geom } from "./render";
 import { openSelectStepsDialog } from "./dialogs";
+import { fitChips } from "./stepkey";
 import type { Annotation, PaneState, ViewState, YScale } from "./state";
 
 type Drag =
@@ -615,7 +616,11 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
 
   const rightTraces = new Set(model.lines.filter((l) => l.axis === 1 && !doc.ds.complex).map((l) => l.trace.id));
   const C = plotColors();
-  const stepped = model.runs.length > 1;
+  // Stepped data: hues belong to the steps (also when only one is shown).
+  const stepped = doc.isStepped();
+  const lineTraces = [...new Set(model.lines.map((l) => l.trace.id))];
+  const multi = stepped && lineTraces.length > 1;
+  const phased = new Set(model.lines.filter((l) => l.dashed).map((l) => l.trace.id));
   const spread = C.style.legend === "spread";
 
   return (
@@ -628,8 +633,9 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
             paneId={pane.id}
             index={k}
             trace={t}
-            color={C.trace(t.color, t.rgb)}
-            dash={stepped && pane.traces.length > 1 ? traceDash(k, true) : null}
+            color={traceLabelColor(C, t, stepped)}
+            dash={multi ? lineDash(Math.max(0, lineTraces.indexOf(t.id)), false, true) : null}
+            phaseDash={multi && phased.has(t.id) ? lineDash(Math.max(0, lineTraces.indexOf(t.id)), true, true) : null}
             stepped={stepped}
             active={t.id === activeTrace}
             missing={model.missing.includes(t)}
@@ -688,6 +694,7 @@ function LegendItem({
   trace,
   color,
   dash,
+  phaseDash,
   stepped,
   active,
   missing,
@@ -696,10 +703,12 @@ function LegendItem({
   doc: WaveformController;
   paneId: string;
   index: number;
-  trace: { id: string; name: string };
+  trace: { id: string; name: string; color: number; rgb?: string };
   color: string;
   /** Line style that identifies the trace in a stepped pane (null: solid swatch). */
   dash: number[] | null;
+  /** Line style of the trace's phase curve in a stepped pane (null: none drawn). */
+  phaseDash: number[] | null;
   /** Steps take the hues, so the swatch is neutral. */
   stepped: boolean;
   active: boolean;
@@ -826,8 +835,9 @@ function LegendItem({
         }}
       >
         {stepped ? (
-          <svg className="wv-swatch-dash" width="22" height="6" aria-hidden>
-            <line x1="1" y1="3" x2="21" y2="3" strokeDasharray={dash?.length ? dash.join(" ") : undefined} />
+          <svg className={`wv-swatch-dash${trace.rgb ? " custom" : ""}`} width="24" height={phaseDash ? 10 : 6} aria-hidden data-dash={dash?.join(" ") ?? ""} data-phase-dash={phaseDash?.join(" ") ?? undefined}>
+            <line x1="2" y1={phaseDash ? 2.5 : 3} x2="22" y2={phaseDash ? 2.5 : 3} strokeDasharray={dash?.length ? dash.join(" ") : undefined} />
+            {phaseDash && <line className="phase" x1="2" y1="7.5" x2="22" y2="7.5" strokeDasharray={phaseDash.join(" ")} />}
           </svg>
         ) : (
           <span className="wv-swatch" />
@@ -847,15 +857,46 @@ function LegendItem({
   );
 }
 
+let measureCtx: CanvasRenderingContext2D | null = null;
+function textWidth(text: string, font: string): number {
+  measureCtx ??= document.createElement("canvas").getContext("2d");
+  if (!measureCtx) return text.length * 6.5;
+  measureCtx.font = font;
+  return measureCtx.measureText(text).width;
+}
+
+/** Chip box: padding 5+5, line 14, gap 5, plus the 2 px gap between chips. */
+const CHIP_EXTRA = 31;
+const STEPKEY_LEFT = 72 + 12 + 46;
+
 /**
  * Colour key for `.step` runs (REVIEW-1 R1-04), outside the plot area:
  * one chip per step in its hue. Click a chip to show or hide that step,
- * Alt+click to show only it; "Select…" opens the full step selection.
+ * Alt+click to show only it. The key keeps to one row so it never eats
+ * into the plot: chips that don't fit fold into "+N more", which expands
+ * the key (and "Select…" opens the full step selection).
  */
 function StepKey({ doc, paneId, shown, colors }: { doc: WaveformController; paneId: string; shown: number[]; colors: ReturnType<typeof plotColors> }) {
   const runs = doc.ds.runs;
-  const MAX = 24;
-  const list = runs.slice(0, MAX);
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    ro.observe(el);
+    setWidth(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  const labels = useMemo(() => runs.map((r, i) => runLabel(r.params, i)), [runs]);
+  const font = `11px ${colors.style.font}`;
+  const fit = useMemo(() => {
+    if (open || width <= 0) return runs.length;
+    const widths = labels.map((l) => Math.ceil(textWidth(l, font)) + CHIP_EXTRA);
+    const moreW = Math.ceil(textWidth(`+${runs.length} more…`, font)) + 14;
+    return fitChips(widths, Math.max(0, width - STEPKEY_LEFT), moreW);
+  }, [open, width, labels, font, runs.length]);
   const toggle = (i: number, solo: boolean) => {
     let next: number[];
     if (solo) next = shown.length === 1 && shown[0] === i ? runs.map((_, k) => k) : [i];
@@ -863,12 +904,12 @@ function StepKey({ doc, paneId, shown, colors }: { doc: WaveformController; pane
     if (next.length === 0) return;
     doc.setSteps(next, { paneId: doc.state.panes.length > 1 && doc.state.panes.find((p) => p.id === paneId)?.steps ? paneId : undefined });
   };
+  const hidden = runs.length - fit;
   return (
-    <div className="wv-stepkey" role="group" aria-label="Step colours" data-testid="step-key" style={{ fontFamily: colors.style.font }}>
+    <div ref={ref} className={`wv-stepkey${open ? " open" : ""}`} role="group" aria-label="Step colours" data-testid="step-key" data-fit={fit} style={{ fontFamily: colors.style.font }}>
       <span className="wv-stepkey-title">Steps</span>
-      {list.map((r, i) => {
+      {labels.slice(0, fit).map((label, i) => {
         const on = shown.includes(i);
-        const label = runLabel(r.params, i);
         return (
           <button
             key={i}
@@ -883,10 +924,20 @@ function StepKey({ doc, paneId, shown, colors }: { doc: WaveformController; pane
           </button>
         );
       })}
-      {runs.length > MAX && (
-        <button className="wv-stepkey-item more" onClick={() => void openSelectStepsDialog(doc)}>
-          +{runs.length - MAX} more…
+      {hidden > 0 && (
+        <button className="wv-stepkey-item more" data-testid="step-key-more" title="Show every step in the key" onClick={() => setOpen(true)}>
+          +{hidden} more…
         </button>
+      )}
+      {open && (
+        <>
+          <button className="wv-stepkey-item more" onClick={() => setOpen(false)} title="Fold the key back into one row">
+            Fewer
+          </button>
+          <button className="wv-stepkey-item more" onClick={() => void openSelectStepsDialog(doc)}>
+            Select…
+          </button>
+        </>
       )}
     </div>
   );

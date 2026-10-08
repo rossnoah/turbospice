@@ -5,8 +5,8 @@ import { exportSizeNote } from "./ExportDialog";
 import { setPngDpi } from "./exportImage";
 import { traceCoverage } from "./floating";
 import { buildPaneModel } from "./plotmodel";
-import { LTSPICE_TRACES, PUBLICATION_TRACES, plotColors } from "./prefs";
-import { drawPane, paneGeom, stepColor, tickLabels, traceDash } from "./render";
+import { LTSPICE_TRACES, PUBLICATION_TRACES, plotColors, stepPalette } from "./prefs";
+import { drawPane, lineDash, paneGeom, stepColor, tickLabels, traceDash, traceLabelColor } from "./render";
 import * as S from "./state";
 import { RecordingContext, parseCss, parseFont, pdfText, toPdf, toSvg } from "./vector";
 import { linearTicks } from "./axes";
@@ -74,9 +74,9 @@ describe("step colours (R1-04)", () => {
     st = S.addTraces(st, ["V(out)", "V(n001)"]);
     const m = buildPaneModel(ds, cache, st, st.panes[0]);
     const [a, b] = [m.lines[0], m.lines[1]];
-    const hues = m.runs.map((r, k) => stepColor(C, a, r, k, m.runs.length));
+    const hues = m.runs.map((r) => stepColor(C, a, r, m.stepCount));
     expect(new Set(hues).size).toBe(3);
-    expect(m.runs.map((r, k) => stepColor(C, b, r, k, m.runs.length))).toEqual(hues);
+    expect(m.runs.map((r) => stepColor(C, b, r, m.stepCount))).toEqual(hues);
     // Traces are told apart by line style instead.
     expect(traceDash(0, true)).toEqual([]);
     expect(traceDash(1, true).length).toBeGreaterThan(0);
@@ -89,7 +89,72 @@ describe("step colours (R1-04)", () => {
     st = S.addTraces(st, ["V(out)"]);
     const all = buildPaneModel(ds, new SeriesCache(ds), st, st.panes[0]);
     const some = buildPaneModel(ds, new SeriesCache(ds), { ...st, steps: [0, 2] }, st.panes[0]);
-    expect(stepColor(C, some.lines[0], 2, 1, 2)).toBe(stepColor(C, all.lines[0], 2, 2, 3));
+    expect(stepColor(C, some.lines[0], 2, some.stepCount)).toBe(stepColor(C, all.lines[0], 2, all.stepCount));
+    // Also when only one step is left showing (it must not fall back to the trace colour).
+    const one = buildPaneModel(ds, new SeriesCache(ds), { ...st, steps: [1] }, st.panes[0]);
+    expect(one.runs).toEqual([1]);
+    expect(stepColor(C, one.lines[0], 1, one.stepCount)).toBe(stepColor(C, all.lines[0], 1, all.stepCount));
+    expect(stepColor(C, one.lines[0], 1, one.stepCount)).not.toBe(C.trace(one.lines[0].trace.color));
+  });
+  it("trace names are neutral in stepped plots, coloured otherwise", () => {
+    const C = plotColors("ltspice");
+    expect(traceLabelColor(C, { color: 1 }, true)).toBe(C.fg);
+    expect(traceLabelColor(C, { color: 1 }, false)).toBe(C.trace(1));
+    expect(traceLabelColor(C, { color: 1, rgb: "#123456" }, true)).toBe("#123456");
+  });
+  it("no two magnitude/phase line styles of a stepped pane coincide", () => {
+    const all = [0, 1, 2, 3, 4].flatMap((i) => [lineDash(i, false, true), lineDash(i, true, true)]).map((d) => d.join(","));
+    expect(new Set(all).size).toBe(all.length);
+    // Phase curves are dotted (short dashes first), magnitudes solid or dashed.
+    for (let i = 0; i < 5; i++) expect(lineDash(i, true, true)[0]).toBeLessThanOrEqual(1);
+    for (let i = 0; i < 5; i++) expect(lineDash(i, false, true)[0] ?? 99).toBeGreaterThanOrEqual(10);
+    // Unstepped panes keep solid magnitudes and the theme's phase dash.
+    expect(lineDash(1, false, false)).toEqual([]);
+    expect(lineDash(1, true, false, "ltspice")).toEqual([2, 2]);
+  });
+});
+
+/** sRGB hex to OKLab. */
+function oklab(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = (v: number) => {
+    const x = v / 255;
+    return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  };
+  const [r, g, b] = [lin((n >> 16) & 255), lin((n >> 8) & 255), lin(n & 255)];
+  const l = Math.cbrt(0.4122214708 * r + 0.5363329343 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+function minDistance(cols: string[]): number {
+  let min = Infinity;
+  const p = cols.map(oklab);
+  for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) min = Math.min(min, Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1], p[i][2] - p[j][2]));
+  return min;
+}
+
+describe("step palette", () => {
+  for (const dark of [true, false]) {
+    const bg = dark ? "dark" : "light";
+    it(`never repeats and keeps the first 12 steps clearly apart (${bg})`, () => {
+      const cols = Array.from({ length: 60 }, (_, i) => stepPalette(i, dark));
+      expect(cols.every((c) => /^#[0-9a-f]{6}$/.test(c))).toBe(true);
+      expect(new Set(cols).size).toBe(60);
+      expect(minDistance(cols.slice(0, 12))).toBeGreaterThan(0.07);
+      expect(minDistance(cols.slice(0, 36))).toBeGreaterThan(0.035);
+    });
+    it(`contrasts with the background (${bg})`, () => {
+      const bgL = oklab(dark ? "#000000" : "#ffffff")[0];
+      for (let i = 0; i < 36; i++) expect(Math.abs(oklab(stepPalette(i, dark))[0] - bgL)).toBeGreaterThan(0.12);
+    });
+  }
+  it("every plot theme uses it, so step 1 and step 11 differ", () => {
+    for (const t of ["ltspice", "publication"] as const) {
+      const C = plotColors(t);
+      expect(C.step(0)).not.toBe(C.step(10));
+      expect(C.step(1)).not.toBe(C.step(11));
+    }
   });
 });
 

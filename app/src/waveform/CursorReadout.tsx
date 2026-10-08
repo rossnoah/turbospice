@@ -212,7 +212,7 @@ function ReadingRows({ r, doc }: { r: CursorReading; doc: WaveformController }) 
           <span className="wv-readout-tag" style={{ background: color }}>
             {r.index + 1}
           </span>
-          <span className="wv-readout-trace" style={{ color: C.trace(r.color, r.rgb) }}>
+          <span className="wv-readout-trace" style={{ color: doc.isStepped() && !r.rgb ? C.step(r.run) : C.trace(r.color, r.rgb) }}>
             {r.traceName}
           </span>
           {r.runLabel && (

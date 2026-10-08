@@ -9,6 +9,7 @@ import type { WaveformController } from "./controller";
 import type { IntegrateResult, IntegrateRow } from "./integrate";
 import { useFloating } from "./floating";
 import { plotColors, wavePrefs } from "./prefs";
+import { traceLabelColor } from "./render";
 import { useStore } from "../util/store";
 import { findTrace } from "./state";
 
@@ -50,7 +51,7 @@ export function IntegrateCard({ doc }: { doc: WaveformController }) {
   const pos = float.pos;
   const r = card.result;
   const hit = findTrace(doc.state, card.traceId);
-  const color = hit ? plotColors().trace(hit.trace.color, hit.trace.rgb) : undefined;
+  const color = hit ? traceLabelColor(plotColors(), hit.trace, doc.isStepped()) : undefined;
   const xUnit = doc.paneModel(hit?.pane ?? doc.state.panes[0]).xUnit;
   const c = cols(r);
   return (

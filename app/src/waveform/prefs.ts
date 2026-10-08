@@ -143,6 +143,11 @@ export interface PlotColors {
   accent: string;
   dark: boolean;
   trace(i: number, rgb?: string): string;
+  /**
+   * Colour of `.step` run `i` (REVIEW-1 R1-04): a dedicated palette of
+   * well-separated hues that never wraps (see `stepPalette`).
+   */
+  step(i: number): string;
   /** Typography, grid and frame style of the plot theme. */
   style: PlotStyle;
 }
@@ -259,6 +264,57 @@ export const LTSPICE_TRACES = ["#00ff00", "#0000ff", "#ff0000", "#00b4b4", "#ff0
 /** Publication: Okabe–Ito order (colour-blind safe on white). */
 export const PUBLICATION_TRACES = ["#0072b2", "#d55e00", "#009e73", "#cc79a7", "#e69f00", "#56b4e9", "#000000", "#7a5195", "#999999", "#117733"];
 
+/** OKLCH (L 0..1, C, hue in degrees) to an sRGB hex colour, reducing chroma until it fits the gamut. */
+export function oklch(l: number, c: number, h: number): string {
+  const lin = (cc: number) => {
+    const a = cc * Math.cos((h * Math.PI) / 180);
+    const b = cc * Math.sin((h * Math.PI) / 180);
+    const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    return [
+      4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+      -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+      -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
+    ];
+  };
+  let rgb = lin(c);
+  for (let cc = c; cc > 0 && rgb.some((v) => v < -1e-4 || v > 1 + 1e-4); cc -= 0.005) rgb = lin(cc);
+  const enc = (v: number) => {
+    const x = Math.min(1, Math.max(0, v));
+    const g = x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
+    return Math.round(g * 255)
+      .toString(16)
+      .padStart(2, "0");
+  };
+  return `#${rgb.map(enc).join("")}`;
+}
+
+/** Hue order of the first 12 steps: neighbouring steps are far apart on the colour wheel. */
+const STEP_HUES = [255, 30, 145, 75, 310, 200, 0, 110, 280, 50, 175, 335];
+/** Lighter (1) or darker (0) shade per step, alternating around the hue circle so close hues differ in lightness too. */
+const STEP_LIGHT = [1, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0];
+
+/**
+ * Colour of `.step` run `i` on a dark or light background (REVIEW-1 R1-04).
+ * The first 12 steps get 12 distinct OKLCH hues, alternating between two
+ * lightness levels; steps 13 to 24 repeat the hues with the lightness
+ * swapped, steps 25 to 36 shift them by 15° at a middle lightness, and
+ * later steps are spread by the golden angle. Never wraps to an earlier
+ * colour, unlike the 10-colour trace palettes.
+ */
+export function stepPalette(i: number, dark: boolean): string {
+  const k = Math.max(0, Math.floor(i));
+  const [lo, hi, mid] = dark ? [0.63, 0.81, 0.72] : [0.47, 0.63, 0.55];
+  if (k < 36) {
+    const ring = Math.floor(k / 12);
+    const j = k % 12;
+    const light = ring === 2 ? mid : (STEP_LIGHT[j] === 1) !== (ring === 1) ? hi : lo;
+    return oklch(light, ring === 2 ? 0.11 : 0.16, STEP_HUES[j] + (ring === 2 ? 15 : 0));
+  }
+  return oklch([lo, mid, hi][k % 3], 0.14, (k * 137.508) % 360);
+}
+
 function fixedColors(id: "ltspice" | "publication"): PlotColors {
   if (id === "ltspice")
     return {
@@ -271,6 +327,7 @@ function fixedColors(id: "ltspice" | "publication"): PlotColors {
       accent: "#ffffff",
       dark: true,
       trace: (i, rgb) => rgb || LTSPICE_TRACES[((i % 10) + 10) % 10],
+      step: (i) => stepPalette(i, true),
       style: LTSPICE_STYLE,
     };
   return {
@@ -283,6 +340,7 @@ function fixedColors(id: "ltspice" | "publication"): PlotColors {
     accent: "#0072b2",
     dark: false,
     trace: (i, rgb) => rgb || PUBLICATION_TRACES[((i % 10) + 10) % 10],
+    step: (i) => stepPalette(i, false),
     style: PUBLICATION_STYLE,
   };
 }
@@ -352,6 +410,7 @@ export function plotColors(override?: PlotBackground | PlotThemeId, prefs: WaveP
       if (themeTraces) return themeTraces[k];
       return cssVar(`--trace-${k}`);
     },
+    step: (i) => stepPalette(i, dark),
     style: APP_STYLE,
   };
 }

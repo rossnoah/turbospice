@@ -89,8 +89,7 @@
   padding-left: 76px;
   padding-right: 16px;
 }
-.wv-legend.spread .wv-swatch,
-.wv-legend.spread .wv-swatch-dash {
+.wv-legend.spread .wv-swatch {
   display: none;
 }
 .wv-legend.spread .wv-legend-name {
@@ -114,19 +113,31 @@
 .wv-swatch-dash line {
   stroke: var(--plot-fg, currentColor);
   stroke-width: 2;
+  stroke-linecap: round;
+}
+.wv-swatch-dash line.phase {
+  stroke-width: 1.6;
+}
+.wv-swatch-dash.custom line {
+  stroke: var(--c);
 }
 
 /* ---- .step colour key (R1-04): outside the plot, one chip per step */
 .wv-stepkey {
   flex: 0 0 auto;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 1px 2px;
   padding: 0 12px 2px 72px;
   font-size: 11px;
   color: var(--plot-text, var(--fg-1));
-  max-height: 46px;
+  overflow: hidden;
+}
+/* Expanded ("+N more"): wraps, but never past three rows. */
+.wv-stepkey.open {
+  flex-wrap: wrap;
+  max-height: 58px;
   overflow: auto;
 }
 .wv-stepkey-title {

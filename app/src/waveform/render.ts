@@ -132,29 +132,62 @@ export function runColor(base: string, k: number, n: number, toward: string): st
 }
 
 /**
- * Colour of a `.step` run (REVIEW-1 R1-04). As in LTspice, every step gets
- * its own palette hue, keyed by the run number so a step keeps its colour
- * when other steps are hidden, and the same in every trace (one step key
- * serves the whole plot; traces are told apart by line style, see
- * `traceDash`). A trace with a custom colour keeps it, with varied lightness.
+ * Colour of `.step` run `run` of a dataset with `stepCount` runs (REVIEW-1
+ * R1-04). As in LTspice, every step gets its own hue from the step palette,
+ * keyed by the run number (never by how many runs are shown), so a step
+ * keeps its colour when other steps are hidden, even when only one is left,
+ * and has the same colour in every trace (one step key serves the whole
+ * plot; traces are told apart by line style, see `lineDash`). A trace with a
+ * custom colour keeps it, with lightness varied by run.
  */
-export function stepColor(colors: PlotColors, line: PlotLine, run: number, k: number, n: number): string {
-  if (n <= 1) return colors.trace(line.trace.color, line.trace.rgb);
-  if (line.trace.rgb) return runColor(line.trace.rgb, k, n, colors.fg);
-  return colors.trace(run);
+export function stepColor(colors: PlotColors, line: PlotLine, run: number, stepCount: number): string {
+  if (stepCount <= 1) return colors.trace(line.trace.color, line.trace.rgb);
+  if (line.trace.rgb) return runColor(line.trace.rgb, run, stepCount, colors.fg);
+  return colors.step(run);
 }
 
 /** Colour of step `run` in the step key (traces without custom colours). */
 export function stepKeyColor(colors: PlotColors, run: number): string {
-  return colors.trace(run);
+  return colors.step(run);
 }
 
-/** Line styles that tell traces apart in a stepped pane (all of whose steps share hues). */
-export const TRACE_DASHES: number[][] = [[], [8, 4], [2, 3], [8, 3, 2, 3], [14, 4]];
+/**
+ * Colour of a trace's name (legend, readout, badges). In a stepped plot the
+ * hues belong to the steps, so a trace without a custom colour is labelled
+ * in the neutral foreground: a coloured label would read as "the curves of
+ * that step".
+ */
+export function traceLabelColor(colors: PlotColors, trace: { color: number; rgb?: string }, stepped: boolean): string {
+  if (stepped && !trace.rgb) return colors.fg;
+  return colors.trace(trace.color, trace.rgb);
+}
+
+/**
+ * Line styles of the traces of a stepped pane, whose steps share hues: one
+ * for the magnitude (or plain) curve and one for the phase curve of each
+ * trace. All are different, so V(out)'s phase never looks like I(R1)'s
+ * magnitude; magnitudes are solid or dashed, phases dotted.
+ */
+export const TRACE_DASHES: number[][] = [[], [10, 4], [10, 3, 2, 3], [18, 4], [10, 3, 2, 3, 2, 3]];
+export const PHASE_DASHES: number[][] = [[1, 3], [1, 3, 1, 3, 1, 8], [1, 8], [1, 3, 6, 3], [1, 3, 1, 3, 6, 3]];
+const DASH = [6, 4];
+/** LTspice draws the phase (right axis) as a dotted line. */
+const LT_PHASE_DASH = [2, 2];
+
+/**
+ * Dash pattern of the `i`-th trace's magnitude (or plain) curve, or of its
+ * phase curve. `multi`: a stepped pane with more than one trace, where
+ * traces are told apart by line style alone.
+ */
+export function lineDash(i: number, phase: boolean, multi: boolean, theme?: string): number[] {
+  if (multi) return (phase ? PHASE_DASHES : TRACE_DASHES)[i % TRACE_DASHES.length];
+  if (!phase) return [];
+  return theme === "ltspice" ? LT_PHASE_DASH : DASH;
+}
 
 /** Dash pattern of the `i`-th trace of a stepped pane (solid when not stepped). */
 export function traceDash(i: number, stepped: boolean): number[] {
-  return stepped ? TRACE_DASHES[i % TRACE_DASHES.length] : [];
+  return lineDash(i, false, stepped);
 }
 
 // ---------------------------------------------------------------- ticks
@@ -386,25 +419,27 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
-  const n = m.runs.length;
-  const stepped = n > 1;
+  const stepped = m.stepCount > 1;
   const traceIds = [...new Set(m.lines.map((l) => l.trace.id))];
   // Inactive traces first, then the active trace on top.
   const ordered = [...m.lines].sort((a, b) => Number(a.trace.id === o.activeTrace) - Number(b.trace.id === o.activeTrace));
   for (const line of ordered) {
     const ys = sc.y[line.axis];
     if (!ys) continue;
-    const focus = (o.hoverRun && o.hoverRun.traceId === line.trace.id ? o.hoverRun : null) ?? (o.cursorRun && o.cursorRun.traceId === line.trace.id && n > 1 ? o.cursorRun : null);
+    const hover = o.hoverRun && o.hoverRun.traceId === line.trace.id && m.runs.length > 1 ? o.hoverRun : null;
+    const focus = hover ?? (o.cursorRun && o.cursorRun.traceId === line.trace.id && m.runs.length > 1 ? o.cursorRun : null);
     // The focused run last (on top).
     const order = focus ? [...m.runs.filter((r) => r !== focus.run), focus.run].filter((r) => m.runs.includes(r)) : m.runs;
-    const dash = line.dashed ? (S.theme === "ltspice" ? LT_PHASE_DASH : DASH) : traceDash(traceIds.indexOf(line.trace.id), stepped && traceIds.length > 1);
+    const dash = lineDash(traceIds.indexOf(line.trace.id), !!line.dashed, stepped && traceIds.length > 1, S.theme);
     for (const run of order) {
-      const k = m.runs.indexOf(run);
-      let color = stepColor(C, line, run, k, n);
+      let color = stepColor(C, line, run, m.stepCount);
       let width = (line.trace.id === o.activeTrace && !stepped ? traceW * 1.28 : traceW) * dpr;
+      // The focused run is drawn thicker and on top. The others keep their
+      // colour under a cursor (as in LTspice, and as exported); hovering a
+      // run only softens them a little, to show which curve is meant.
       if (focus) {
         if (run === focus.run) width *= 1.9;
-        else color = withAlpha(mixColor(color, C.bg, 0.25), 0.45);
+        else if (hover) color = withAlpha(color, 0.6);
       }
       drawSeries(ctx, cache, line, run, sc.x, ys, g, color, o.markPoints, width, dash);
     }
@@ -466,10 +501,6 @@ function drawYLabels(ctx: CanvasRenderingContext2D, t: Ticks, s: Scale, unit: st
     last = p;
   });
 }
-
-const DASH = [6, 4];
-/** LTspice draws the phase (right axis) as a dotted line. */
-const LT_PHASE_DASH = [2, 2];
 
 function drawSeries(
   ctx: CanvasRenderingContext2D,
@@ -840,10 +871,11 @@ function drawBadges(ctx: CanvasRenderingContext2D, g: Geom, _sc: Scales, m: Pane
     ctx.fillStyle = withAlpha(C.bg, 0.85);
     roundRect(ctx, x, y - 8, w, 16, 8);
     ctx.fill();
-    ctx.strokeStyle = C.trace(line.trace.color, line.trace.rgb);
+    const lc = traceLabelColor(C, line.trace, m.stepCount > 1);
+    ctx.strokeStyle = lc;
     ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.fillStyle = C.trace(line.trace.color, line.trace.rgb);
+    ctx.fillStyle = lc;
     ctx.fillText(text, x + 5, y + 0.5);
     if (dir === "above") xa += w + 6;
     else xb += w + 6;
@@ -871,7 +903,7 @@ function drawStepLegend(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, C:
   ctx.textBaseline = "middle";
   shown.forEach((r, k) => {
     const cy = y + 5 + rowH * k + rowH / 2;
-    ctx.strokeStyle = stepColor(C, line, r, k, n);
+    ctx.strokeStyle = stepColor(C, line, r, m.stepCount);
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x + 7, cy);

@@ -10,7 +10,7 @@
 import { interpAt, runLabel } from "./data";
 import type { WaveformController } from "./controller";
 import { plotColors, type PlotColors, type PlotThemeId } from "./prefs";
-import { drawPane, paneGeom, plotFont, stepKeyColor, traceDash, type CursorDraw } from "./render";
+import { drawPane, paneGeom, plotFont, lineDash, stepKeyColor, traceLabelColor, type CursorDraw } from "./render";
 import { RecordingContext, toPdf, toSvg } from "./vector";
 
 /** Colours of an exported image: as on screen, a plot theme, or the app look on white ("print"). */
@@ -86,8 +86,42 @@ function cursorDraws(doc: WaveformController, paneId: string): CursorDraw[] {
   return out;
 }
 
+interface LegendEntry {
+  name: string;
+  color: string;
+  /** Line style of a trace in a stepped pane with several traces (null: plain swatch). */
+  dash: number[] | null;
+  /** Its phase curve's line style, when one is drawn. */
+  phaseDash: number[] | null;
+  /** Swatch colour (stepped: neutral unless the trace has a custom colour). */
+  line: string;
+}
+
+/** A short line sample (and the phase sample under it) for a stepped pane's legend. */
+function drawSample(ctx: CanvasRenderingContext2D, n: LegendEntry, x: number): void {
+  const y = LEGEND_H / 2;
+  ctx.strokeStyle = n.line;
+  ctx.lineCap = "round";
+  ctx.lineWidth = 2;
+  ctx.setLineDash(n.dash ?? []);
+  ctx.beginPath();
+  ctx.moveTo(x, n.phaseDash ? y - 2.5 : y);
+  ctx.lineTo(x + 18, n.phaseDash ? y - 2.5 : y);
+  ctx.stroke();
+  if (n.phaseDash) {
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash(n.phaseDash);
+    ctx.beginPath();
+    ctx.moveTo(x, y + 2.5);
+    ctx.lineTo(x + 18, y + 2.5);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.lineCap = "butt";
+}
+
 /** The legend strip: swatch + name (TurboSpice, Publication) or names spread in trace colour (LTspice). */
-function drawLegend(ctx: CanvasRenderingContext2D, names: { name: string; color: string; dash: number[] | null }[], w: number, C: PlotColors, stepped: boolean): void {
+function drawLegend(ctx: CanvasRenderingContext2D, names: LegendEntry[], w: number, C: PlotColors): void {
   const S = C.style;
   ctx.font = plotFont(S, S.legendSize, S.legendWeight);
   ctx.textBaseline = "middle";
@@ -95,25 +129,27 @@ function drawLegend(ctx: CanvasRenderingContext2D, names: { name: string; color:
   if (S.legend === "spread") {
     const left = 76;
     const span = (w - left - 16) / Math.max(1, names.length);
-    ctx.textAlign = "center";
     names.forEach((n, i) => {
+      const cx = left + span * (i + 0.5);
       ctx.fillStyle = n.color;
-      ctx.fillText(n.name, left + span * (i + 0.5), y);
+      if (n.dash) {
+        // Stepped pane: the line style tells the traces apart.
+        const tw = ctx.measureText(n.name).width;
+        const x0 = cx - (tw + 23) / 2;
+        drawSample(ctx, n, x0);
+        ctx.textAlign = "left";
+        ctx.fillText(n.name, x0 + 23, y);
+      } else {
+        ctx.textAlign = "center";
+        ctx.fillText(n.name, cx, y);
+      }
     });
     return;
   }
   ctx.textAlign = "left";
   let x = 76;
   for (const n of names) {
-    const lineColor = stepped ? C.fg : n.color;
-    ctx.strokeStyle = lineColor;
-    ctx.lineWidth = 2;
-    ctx.setLineDash(n.dash ?? []);
-    ctx.beginPath();
-    ctx.moveTo(x, LEGEND_H / 2);
-    ctx.lineTo(x + 18, LEGEND_H / 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSample(ctx, n, x);
     ctx.fillStyle = S.theme === "publication" ? C.fg : n.color;
     ctx.fillText(n.name, x + 23, y);
     x += 23 + ctx.measureText(n.name).width + 18;
@@ -157,15 +193,27 @@ function drawAll(ctx: CanvasRenderingContext2D, doc: WaveformController, L: Layo
   s.panes.forEach((pane, i) => {
     const { top, h } = L.panes[i];
     const m = doc.paneModel(pane);
-    const stepped = m.runs.length > 1;
+    // Stepped data: hues belong to the steps (also when only one is shown).
+    const stepped = m.stepCount > 1;
+    const lineTraces = [...new Set(m.lines.map((l) => l.trace.id))];
+    const multi = stepped && lineTraces.length > 1;
+    const phased = new Set(m.lines.filter((l) => l.dashed).map((l) => l.trace.id));
     // Legend strip.
     ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * top);
     drawLegend(
       ctx,
-      pane.traces.map((t, k) => ({ name: t.name, color: C.trace(t.color, t.rgb), dash: stepped && pane.traces.length > 1 ? traceDash(k, true) : null })),
+      pane.traces.map((t) => {
+        const k = Math.max(0, lineTraces.indexOf(t.id));
+        return {
+          name: t.name,
+          color: traceLabelColor(C, t, stepped),
+          dash: multi ? lineDash(k, false, true) : null,
+          phaseDash: multi && phased.has(t.id) ? lineDash(k, true, true) : null,
+          line: stepped && !t.rgb ? C.fg : C.trace(t.color, t.rgb),
+        };
+      }),
       L.w,
       C,
-      stepped,
     );
     let head = LEGEND_H;
     if (stepped && pane.traces.length) {
