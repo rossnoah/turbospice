@@ -1456,7 +1456,19 @@ fn noise(
             params: vec![],
             columns: Columns::Real(cols),
         }],
-        with_spacing(op_meta(m), sweep),
+        {
+            // the raw header names the output node (and the reference of a
+            // differential output), as LTspice writes them
+            let mut meta = with_spacing(op_meta(m), sweep);
+            let name = |n: usize| ckt.nodes.get(n).cloned().unwrap_or_default();
+            if op != 0 {
+                meta.push(("Output".into(), name(op)));
+            }
+            if on != 0 {
+                meta.push(("Output Reference".into(), name(on)));
+            }
+            meta
+        },
     ))
 }
 
