@@ -1,6 +1,6 @@
 LTspice 26.1.1 for MacOS
-Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_69265_26274/buck_fine_step.cir
-Start Time: Thu Oct  8 02:11:50 2026
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_64268_1525/buck_fine_step.cir
+Start Time: Thu Oct  8 02:23:15 2026
 Options:numdgt=16 plotwinsize=0
 solver = Normal
 Maximum thread count: 18
@@ -8,11 +8,11 @@ tnom = 27
 temp = 27
 method = trap
 Direct Newton iteration succeeded in finding operating point.
-Total elapsed time: 4.061 seconds.
+Total elapsed time: 0.172 seconds.
 Total iterations: 65074
 
 Files loaded:
-/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_69265_26274/buck_fine_step.cir
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_64268_1525/buck_fine_step.cir
 
 va: AVG(V(out))=6.49372253334 FROM 0.0001 TO 0.00015
 ton: V(sw)=6 AT 0.000110010947414

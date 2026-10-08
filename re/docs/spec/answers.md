@@ -263,6 +263,19 @@ S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL g
   (`switches/adv_csw_hyst`: an 11.3 ns landing step matches LTspice).
 - **Current-controlled (W) switches are not event-located:** the state flips at the next time
   point (`switches/iswitch`, edge between two 1 µs points).
+- **Newton failure at a hard-switching edge (bench issue 5)**: a VDMOS (`Vto=3 Kp=20`, Rg 2 Ω)
+  switching 12 V through 5 Ω, gate `PULSE(0 10 1u 20n …)`, `.tran … 1.5e-7` max step: LTspice
+  lands on the 1 µs corner (a 53.392 ns step) and its next point is 0.2235680 ns later, then it
+  doubles. The step after the corner is exactly 0.004·h_landing + 0.0005·h_trial (h_trial = the
+  distance to the next corner: 10/20/40 ns rise → 0.218568/0.223568/0.233568 ns; a 68.928 ns
+  landing → 0.285712 ns). It is a Newton failure: with `.options itl4=20` (or a 50 Ω load,
+  Vin = 1 V, or Kp = 0.2) LTspice takes the whole 20 ns edge in one step, as tspice does
+  (Newton converges there in 7 iterations). Without Cgd and Cjo the cut is the same, so it is
+  not a truncation-error rejection. In the bench's VDMOS buck this cut is what resolves
+  LTspice's turn-on edges: V(out) averaged over 2.8–3 ms is 4.38265 V (itl4=10) and 4.41222 V
+  (itl4=20) in LTspice, 4.38596 / 4.38693 V in tspice, against 4.3815–4.3818 V for both engines
+  at a 5 ns or 1 ns cap. Not reproduced: it depends on LTspice's exact Newton iteration count
+  (`vdmos/buck_fine_step` checks the converged waveform instead).
 - **B-source step control** is now reproduced (see "B-source step control" below). **Not
   reproduced:** the step shrinking towards a diode
   turn-off (`devices/buck_ideal` DCM onset). tspice-sim restarts with backward Euler after a

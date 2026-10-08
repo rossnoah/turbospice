@@ -1,6 +1,6 @@
 * VDMOS high-side buck with the step capped at 5 ns: the dynamic model (nonlinear Cgd, Cgs,
 * body diode with Cjo and Rb, gate resistance) against LTspice once both are converged in time
-* tspice: tier=tolerance signals=V(out),V(sw) edge_level=6 edge_signals=V(sw) nrms=2e-2 reason="hard switching: edges are compared by timing. At the default step (150 ns cap, bench issue 5) the averages differ by 0.075 %: LTspice's off phase rings (Id(M1) alternates +-2.13 A between the body diode and D1 every step, trapezoidal ringing) and that ringing sets its steps; with 5 ns steps the averages agree to 4e-5"
+* tspice: tier=tolerance signals=V(out),V(sw) edge_level=6 edge_signals=V(sw) nrms=2e-2 reason="hard switching: edges are compared by timing. At the 150 ns cap (bench issue 5) the averages differ by 0.075 %: the turn-on step from the PULSE corner needs more than itl4=10 Newton iterations in LTspice, which then cuts the step to (h_landing + h_trial/8)/250 and resolves the edge, while tspice converges in 7 and takes the 20 ns edge in one step. With itl4=20 LTspice also steps over it and moves +0.67 %; with 5 ns steps the averages agree to 1e-4 (see answers.md)"
 Vin vin 0 12
 .model DFAST D(Is=1e-12 N=1.0 Rs=0.01 Cjo=50e-12 Vj=0.6 M=0.5 Tt=1e-9)
 .model VDM VDMOS(Rg=2 Rd=10e-3 Rs=5e-3 Vto=3 Kp=20 Cgdmax=1e-9 Cgdmin=50e-12 Cgs=1e-9 Cjo=0.5e-9 Is=1e-12 Rb=5e-3)
