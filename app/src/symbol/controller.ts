@@ -20,6 +20,7 @@ import type { PointerInput } from "../schematic/editor";
 import { hitTest } from "../schematic/hit";
 import { SchematicController } from "../schematic/controller";
 import { attrName, windowLabel } from "../schematic/scene";
+import { isShippedLibraryPath } from "../settings/settings";
 import { notify } from "../ui/toast";
 import type { DocKind } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
@@ -76,6 +77,10 @@ export class SymbolController extends SchematicController {
 
   saveFilters(): FileFilter[] {
     return [{ name: "LTspice symbol", extensions: ["asy"] }];
+  }
+
+  override isShippedLibraryFile(): boolean {
+    return isShippedLibraryPath(this.path);
   }
 
   async save(path: string): Promise<void> {

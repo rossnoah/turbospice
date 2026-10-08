@@ -238,6 +238,26 @@ export function setBundledSymDir(dir: string | null): void {
   bundledSymDir = dir;
 }
 
+const normDir = (p: string) => p.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+
+/**
+ * Whether `path` is a file of our shipped symbol library (`library/sym` or
+ * `library/sym-iec`). Those are never edited in place: Save offers a copy in
+ * the user's own symbols instead.
+ */
+export function isShippedLibraryPath(path: string | null | undefined, bundled: string | null = bundledSymDir): boolean {
+  if (!path || !bundled) return false;
+  const p = normDir(path);
+  return [bundled, iecSymDir(bundled)].some((d) => !!d && p.startsWith(`${normDir(d)}/`));
+}
+
+/** Where "Save a copy to my symbols" puts symbols: `<user files>/sym`, else `~/Documents/TurboSpice/sym`. */
+export function mySymbolsDir(s: Settings = settings.get()): string {
+  const env = { ...pathEnv, USERFILES: s.userFilesDir || pathEnv.USERFILES };
+  const base = s.userFilesDir ? expandPath(s.userFilesDir, env) : `${pathEnv.HOME ?? "~"}/Documents/TurboSpice`;
+  return `${base.replace(/[\\/]+$/, "")}/sym`;
+}
+
 /** The European (IEC) variant of our bundled library, next to `library/sym`. */
 export function iecSymDir(bundled: string | null = bundledSymDir): string | null {
   if (!bundled) return null;

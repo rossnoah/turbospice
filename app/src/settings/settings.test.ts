@@ -10,6 +10,7 @@ import {
   expandPath,
   iecSymDir,
   libArgs,
+  isShippedLibraryPath,
   normalizeSettings,
   setBundledSymDir,
   setSymbolStyle,
@@ -40,6 +41,16 @@ describe("namespaced settings", () => {
     expect(s.symbolStyle).toBe("ansi");
     expect(s.pinnedRecent).toEqual([]);
     expect(s.ext).toEqual({});
+  });
+
+  it("recognises files of the shipped symbol library", () => {
+    const b = "/Apps/TurboSpice/library/sym";
+    expect(isShippedLibraryPath("/Apps/TurboSpice/library/sym/OpAmps/opamp.asy", b)).toBe(true);
+    expect(isShippedLibraryPath("/Apps/TurboSpice/library/sym-iec/res.asy", b)).toBe(true);
+    expect(isShippedLibraryPath("C:\\Apps\\TurboSpice\\library\\sym\\res.asy", "C:\\Apps\\TurboSpice\\library\\sym")).toBe(true);
+    expect(isShippedLibraryPath("/Users/x/sym/opamp.asy", b)).toBe(false);
+    expect(isShippedLibraryPath("/Apps/TurboSpice/library/symbols.asy", b)).toBe(false);
+    expect(isShippedLibraryPath("/a/opamp.asy", null)).toBe(false);
   });
 
   it("drops library paths inside the re/extract tree (clean-room rule)", () => {

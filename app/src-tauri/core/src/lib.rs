@@ -118,6 +118,12 @@ pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
         }
         "symbol_save" => {
             let a: SymbolSaveArgs = parse(args)?;
+            // "Save a copy to my symbols" may target a folder that doesn't exist yet.
+            if let Some(dir) = Path::new(&a.path).parent()
+                && !dir.as_os_str().is_empty()
+            {
+                std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+            }
             std::fs::write(&a.path, a.symbol.to_bytes()).map_err(|e| format!("{}: {e}", a.path))?;
             if let Ok(g) = LIB.lock()
                 && let Some((_, lib)) = g.as_ref()
