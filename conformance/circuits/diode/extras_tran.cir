@@ -1,5 +1,5 @@
 * Diode reverse recovery with sidewall junction, breakdown knee and recombination
-* tspice: tier=known-diff reason="reverse-recovery snap edge timing; the plain Berkeley diode (no extras) differs the same way"
+* tspice: tier=known-diff reason="reverse-recovery snap: edges agree in count but V(a) lands 0.7 ns (8.9e-5 of span) apart and nrms is 9e-3. Not inferable: LTspice's stored-charge recovery is itself unstable here (the same diode without Cjo rings after the snap, V(a) swinging -6..-9 V, and with 0.1 ns steps sits at -12.4 V with +88 mA forward current), so its edge timing depends on numerical ringing"
 V1 in 0 PULSE(2 -8 1u 10n 10n 2u 4u 2)
 R1 in a 50
 D1 a 0 DX

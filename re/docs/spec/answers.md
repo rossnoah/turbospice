@@ -705,8 +705,10 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
   trip without landing first (control 0.70007 V after a 4.56 ns step for a 0.7 V trip). tspice
   always lands on the estimated crossing and crosses with a 1 ns step (LTspice uses 1 ns
   also with dTmax = 0.2 µs and 0.5 µs; tspice shortens it only for dTmax below 100 ns), so
-  edges can be offset by up to one crossing step (known-diff `sim2/sw_ilimit`,
-  `switches/adv_csw_hyst`).
+  edges can be offset by up to one crossing step. In `sim2/sw_ilimit` and
+  `switches/adv_csw_hyst` the edges agree in number and land within 0.4 ns (2.5e-6 of the
+  span) of LTspice's, with matching levels (nrms < 5e-3); both are compared by edge timing
+  (tolerance passes since 2026-10-07, previously known-diffs).
 - **Step control through a smooth transition (not reproduced):** with a level-2 switch driven
   by a 10 ns edge, LTspice takes steps of 0.32, 0.64, 0.16, 0.32, 0.64, 1.28 ns through the
   transition (cut, then doubled) where tspice doubles straight through (2.56 -> 5.12 -> 10 ns);
