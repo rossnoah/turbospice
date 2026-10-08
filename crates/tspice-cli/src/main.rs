@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 
 use clap::{Args, Parser, Subcommand};
 use serde_json::{Value, json};
+use tspice_session::Dialect;
 use tspice_session::results::{ComplexFormat, ExportRequest, ReadRequest, Results};
 use tspice_session::{
     Diagnostic, FileKind, RunControl, RunOptions, RunStatus, Session, SessionConfig, pipeline, plot,
@@ -65,7 +66,13 @@ enum Cmd {
     /// Simulate a schematic or netlist; writes .raw/.log/.op.raw/.db next to it.
     Run(RunArgs),
     /// Parse and elaborate without simulating; print diagnostics.
-    Check { file: PathBuf },
+    Check {
+        file: PathBuf,
+        /// Netlist dialect: auto (KiCad exports are detected by their
+        /// `.title KiCad schematic` line), ltspice or kicad.
+        #[arg(long, value_name = "DIALECT", value_parser = dialect_arg)]
+        dialect: Option<Dialect>,
+    },
     /// Print the SPICE netlist of a schematic (LTspice-compatible).
     Netlist {
         file: PathBuf,
@@ -143,6 +150,11 @@ enum Cmd {
         #[arg(long)]
         open: Vec<PathBuf>,
     },
+    /// KiCad / Cathode hand-off: import bundles, list formats.
+    Kicad {
+        #[command(subcommand)]
+        cmd: KicadCmd,
+    },
     /// JSON-RPC daemon exposing the session (for the app and agents).
     Serve {
         /// Unix socket path.
@@ -154,9 +166,37 @@ enum Cmd {
     },
 }
 
+#[derive(Subcommand)]
+enum KicadCmd {
+    /// The hand-off formats this build reads and writes.
+    Formats,
+    /// Build dut.sub, testbench.cir and a link file from a hand-off bundle
+    /// (tspice.kicad-handoff/1).
+    Import {
+        /// The bundle (handoff.json).
+        bundle: PathBuf,
+        /// Output folder (default: the bundle's).
+        #[arg(short, long)]
+        out: Option<PathBuf>,
+        /// Do not use generic stand-ins for unmodeled parts (leave them open).
+        #[arg(long)]
+        no_standins: bool,
+        /// Rewrite testbench.cir even if it exists.
+        #[arg(long)]
+        refresh_testbench: bool,
+    },
+}
+
+fn dialect_arg(s: &str) -> Result<Dialect, String> {
+    Dialect::parse(s).ok_or_else(|| format!("unknown dialect {s:?} (auto, ltspice, kicad)"))
+}
+
 #[derive(Args)]
 struct RunArgs {
     file: PathBuf,
+    /// Netlist dialect: auto (KiCad exports are detected), ltspice or kicad.
+    #[arg(long, value_name = "DIALECT", value_parser = dialect_arg)]
+    dialect: Option<Dialect>,
     /// Write the .raw file in ASCII.
     #[arg(long)]
     ascii: bool,
@@ -331,7 +371,7 @@ fn main() {
 fn dispatch(cli: &Cli) -> R {
     match &cli.cmd {
         Cmd::Run(a) => cmd_run(cli, a),
-        Cmd::Check { file } => cmd_check(cli, file),
+        Cmd::Check { file, dialect } => cmd_check(cli, file, *dialect),
         Cmd::Netlist { file, output } => cmd_netlist(cli, file, output.as_deref()),
         Cmd::Meas {
             results,
@@ -380,6 +420,7 @@ fn dispatch(cli: &Cli) -> R {
         Cmd::Lib { cmd } => cmd_lib(cli, cmd),
         Cmd::Mcp { attach, open, .. } => cmd_mcp(cli, attach.as_deref(), open),
         Cmd::Serve { socket, tcp } => cmd_serve(cli, socket.as_deref(), tcp.as_deref()),
+        Cmd::Kicad { cmd } => cmd_kicad(cli, cmd),
     }
 }
 
@@ -406,7 +447,10 @@ fn cmd_run(cli: &Cli, a: &RunArgs) -> R {
             ),
         ));
     }
-    let cfg = config(cli);
+    let mut cfg = config(cli);
+    if let Some(d) = a.dialect {
+        cfg.dialect = d;
+    }
     let lib = cfg.symbol_library();
     let opts = RunOptions {
         ascii: a.ascii,
@@ -495,9 +539,12 @@ fn cmd_run(cli: &Cli, a: &RunArgs) -> R {
     Ok(status_code(s.status))
 }
 
-fn cmd_check(cli: &Cli, file: &Path) -> R {
+fn cmd_check(cli: &Cli, file: &Path, dialect: Option<Dialect>) -> R {
     require_file(file)?;
-    let cfg = config(cli);
+    let mut cfg = config(cli);
+    if let Some(d) = dialect {
+        cfg.dialect = d;
+    }
     let lib = cfg.symbol_library();
     let diags = pipeline::check(file, None, &cfg, &lib)?;
     let errors = diags.iter().filter(|d| d.is_error()).count();
@@ -515,7 +562,97 @@ fn cmd_check(cli: &Cli, file: &Path) -> R {
             if warnings == 1 { "" } else { "s" }
         );
     }
-    Ok(if errors > 0 { exit::FAILED } else { exit::OK })
+    Ok(if pipeline::has_unsupported_kicad(&diags) {
+        exit::UNSUPPORTED
+    } else if errors > 0 {
+        exit::FAILED
+    } else {
+        exit::OK
+    })
+}
+
+fn cmd_kicad(cli: &Cli, cmd: &KicadCmd) -> R {
+    use tspice_session::kicad;
+    match cmd {
+        KicadCmd::Formats => {
+            let f = kicad::formats();
+            if cli.json {
+                print_json(&serde_json::to_value(&f).unwrap_or_default());
+            } else {
+                println!("hand-off bundles: {}", f.handoff.join(", "));
+                println!("link files:       {}", f.link.join(", "));
+                println!("import results:   {}", f.import_result.join(", "));
+                println!("stand-ins:        {}", f.standins.join(", "));
+                println!("version:          {}", f.version);
+            }
+            Ok(exit::OK)
+        }
+        KicadCmd::Import {
+            bundle,
+            out,
+            no_standins,
+            refresh_testbench,
+        } => {
+            require_file(bundle)?;
+            let opts = kicad::ImportOptions {
+                out_dir: out.clone(),
+                standins: !no_standins,
+                refresh_testbench: *refresh_testbench,
+            };
+            let r = kicad::import(bundle, &opts, &config(cli)).map_err(|e| match e {
+                kicad::ImportError::Io { .. } => Fail::new(exit::IO, e.to_string()),
+                kicad::ImportError::Bundle(_) => Fail::new(exit::FAILED, e.to_string()),
+            })?;
+            if cli.json {
+                print_json(&serde_json::to_value(&r).unwrap_or_default());
+            } else {
+                print_diags(&r.diagnostics);
+                println!(
+                    "{}: {} port{}, {} tunable value{}, {} stand-in{}, {} left open",
+                    r.dut.display(),
+                    r.ports.iter().filter(|p| p.pin).count(),
+                    if r.ports.iter().filter(|p| p.pin).count() == 1 {
+                        ""
+                    } else {
+                        "s"
+                    },
+                    r.tunables.len(),
+                    if r.tunables.len() == 1 { "" } else { "s" },
+                    r.standins.len(),
+                    if r.standins.len() == 1 { "" } else { "s" },
+                    r.stubbed.len()
+                );
+                for p in &r.ports {
+                    println!(
+                        "  port {:<12} {:<6} {}",
+                        p.net,
+                        p.role.name(),
+                        p.drive.as_deref().or(p.load.as_deref()).unwrap_or("")
+                    );
+                }
+                for s in &r.standins {
+                    println!("  stand-in {} -> {}: {}", s.reference, s.standin, s.note);
+                }
+                for s in &r.stubbed {
+                    println!("  open {}: {}", s.reference, s.reason);
+                }
+                println!(
+                    "{}: {}",
+                    r.testbench.display(),
+                    if r.testbench_written {
+                        "written"
+                    } else {
+                        "kept"
+                    }
+                );
+            }
+            Ok(match r.status {
+                kicad::ImportStatus::Ok => exit::OK,
+                kicad::ImportStatus::Invalid => exit::FAILED,
+                kicad::ImportStatus::Unsupported => exit::UNSUPPORTED,
+            })
+        }
+    }
 }
 
 fn cmd_netlist(cli: &Cli, file: &Path, output: Option<&Path>) -> R {

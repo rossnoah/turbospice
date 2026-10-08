@@ -15,7 +15,7 @@
   "parts": [
     {
       "ref": "C4",
-      "uuid": "9cb6e85b-884c-40a8-bed8-28249ff5404a",
+      "uuid": "b642e2d6-2462-45a4-9319-95e038264eed",
       "lib_id": "Device:C",
       "value": "10p",
       "in_scope": true,
@@ -38,7 +38,7 @@
     },
     {
       "ref": "C5",
-      "uuid": "8e8b664a-6592-45a8-9ee3-a2d82701bd25",
+      "uuid": "1b41e907-5d1f-438f-8a67-69a3a0c4f7c0",
       "lib_id": "Device:C",
       "value": "100n",
       "in_scope": false,
@@ -61,7 +61,7 @@
     },
     {
       "ref": "D2",
-      "uuid": "66f33119-acab-48f7-80de-c5b8055c5450",
+      "uuid": "c9bdf9f3-667c-47e0-81b1-a519f843076c",
       "lib_id": "Device:D",
       "value": "1N4148",
       "in_scope": false,
@@ -88,7 +88,7 @@
     },
     {
       "ref": "R1",
-      "uuid": "37e5a0f2-b278-4795-9baa-8faa31892a6f",
+      "uuid": "82c7e835-4c1b-4212-92df-cf2b64f019c6",
       "lib_id": "Device:R",
       "value": "10k",
       "in_scope": true,
@@ -111,7 +111,7 @@
     },
     {
       "ref": "R2",
-      "uuid": "5f42ee1b-81b2-499d-a472-8024cf26bd05",
+      "uuid": "357221de-c54a-4249-b2a7-76edd68181bc",
       "lib_id": "Device:R",
       "value": "10k",
       "in_scope": true,
@@ -134,7 +134,7 @@
     },
     {
       "ref": "R6",
-      "uuid": "700a260a-e393-46d8-a732-6f1db90e23fd",
+      "uuid": "f96d0aaa-020a-44bd-bf9f-95a6da3cc5a1",
       "lib_id": "Device:R",
       "value": "100k",
       "in_scope": false,
@@ -157,7 +157,7 @@
     },
     {
       "ref": "U1",
-      "uuid": "a3b8e7f3-2e31-4e57-9661-ffb2910682ac 6ff61e34-5691-4c96-8c9c-9091bb4c649a 61b5cbc8-1eea-4f86-95a1-f79d4e4d3ebb",
+      "uuid": "bb521363-942c-412e-9522-c953677c3148 a9bd6744-f773-4af7-8627-fe0d74912cad 8cb943f2-a87c-4531-af62-8f9c73882861",
       "lib_id": "Amplifier_Operational:LM358",
       "value": "LM358",
       "in_scope": true,
@@ -215,7 +215,7 @@
     },
     {
       "ref": "V1",
-      "uuid": "f3f39505-8478-49f5-9bfd-fe372a18ad18",
+      "uuid": "ac256ea6-ffc3-4a28-a635-967c467219b6",
       "lib_id": "Simulation_SPICE:VDC",
       "value": "1",
       "in_scope": false,
@@ -237,8 +237,7 @@
       "sim": {
         "device": "V",
         "type": "DC",
-        "pins": "1=+ 2=-",
-        "params": "dc=1"
+        "pins": "1=+ 2=-"
       }
     }
   ],
@@ -282,5 +281,11 @@
       "kind": "ground"
     }
   ],
-  "ports": []
+  "ports": [
+    {
+      "net": "/IN",
+      "role": "input",
+      "drive": "DC 1"
+    }
+  ]
 }

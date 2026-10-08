@@ -5,10 +5,10 @@ block amp "Non-inverting amplifier" {
   R2 = res 10k 0402 (FB, GND)
   R6 = res 100k 0402 (SIG, IN)
   C4 = cap 10p 0402 (OUT, FB)
-  D2 = "Device:D" fp="Diode_SMD:D_SOD-123" value="1N4148" "Sim.Device"=D "Sim.Params"="is=4n n=1.9 rs=0.6" { A: OUT, K: +5V }
+  D2 = "Device:D" value=1N4148 fp="Diode_SMD:D_SOD-123" Sim.Pins="1=K 2=A" { K: +5V, A: OUT }
 }
 
 block bias "Input source and supply" {
-  V1 = "Simulation_SPICE:VDC" value="1" "Sim.Device"=V "Sim.Type"=DC "Sim.Params"="dc=1" { 1: SIG, 2: GND }
+  V1 = "Simulation_SPICE:VDC" { 1: SIG, 2: GND }
   C5 = cap 100n 0402 (+5V, GND)
 }

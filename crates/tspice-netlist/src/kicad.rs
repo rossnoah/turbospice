@@ -181,7 +181,9 @@ pub struct Lowered {
 
 impl Lowered {
     pub fn has_errors(&self) -> bool {
-        self.notes.iter().any(|n| n.severity == LowerSeverity::Error)
+        self.notes
+            .iter()
+            .any(|n| n.severity == LowerSeverity::Error)
     }
 }
 
@@ -238,13 +240,13 @@ pub fn statements(text: &str) -> Vec<Statement> {
         if t.is_empty() || t.starts_with('*') {
             continue;
         }
-        if let Some(rest) = t.strip_prefix('+') {
-            if let Some(last) = out.last_mut() {
-                last.lines.push(i);
-                last.text.push(' ');
-                last.text.push_str(strip_comment(rest).trim());
-                continue;
-            }
+        if let Some(rest) = t.strip_prefix('+')
+            && let Some(last) = out.last_mut()
+        {
+            last.lines.push(i);
+            last.text.push(' ');
+            last.text.push_str(strip_comment(rest).trim());
+            continue;
         }
         out.push(Statement {
             lines: vec![i],
