@@ -1,5 +1,5 @@
-* T without Td or F (NL alone is ignored): a zero-length line, i.e. a wire
-* tspice: tier=known-diff reason="LTspice runs a Td=0 line with lagging delayed values during edges (V(b) starts 0.26 ns late and lags by about a step); tspice treats it as a wire. Flat portions match exactly"
+* T without Td or F: F defaults to 1 GHz, so Td = NL/1GHz (0.25 ns, and 0.5 ns with NL=0.5)
+* tspice: tier=tolerance
 V1 in 0 PULSE(0 1 0 1n 1n 10n 40n)
 R1 in a 50
 T1 a 0 b 0 Z0=50

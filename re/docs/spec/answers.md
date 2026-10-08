@@ -733,10 +733,11 @@ Oracle runs; circuits in `conformance/circuits/tline/`, `ltra/`, `urc/`.
 - **T `IC=v1,i1,v2,i2`:** used only with `.tran ... uic`; before `t = Td` the delayed port
   values are the IC values (`V1 - Z0 I1 = v2 + Z0 i2`, `V2 - Z0 I2 = v1 + Z0 i1`). Without uic
   they are ignored (all-zero response). `tline/tline_ic`.
-- **T without `Td` and `F`** (also with `NL` alone) is accepted: a zero-delay line. With resistive
-  terminations it settles like a wire, but during edges LTspice's delayed values lag (`V(b)` of a
-  matched line starts 0.26 ns after `V(a)`); tspice simulates it as a wire (known-diff
-  `tline/adv_tline_zero`). Missing `Z0` is an error: "T1: transmission line Z0 must be given".
+- **T without `Td` and `F`** (also with `NL` alone) is accepted: `F` defaults to 1 GHz, so
+  `Td = NL/1GHz` = 0.25 ns (0.5 ns with `NL=0.5`). A matched line's far end starts exactly
+  0.25 ns after the near end, and the delayed values match `Vin(t - 0.25n)` to 1e-9
+  (`tline/adv_tline_zero`, devices workstream 2026-10-07; formerly read as a lagging
+  zero-delay line). Missing `Z0` is an error: "T1: transmission line Z0 must be given".
 - **K coefficient outside [-1, 1]** is accepted silently and clamped: `K1 L1 L2 1.5` gives the
   same waveforms as `K1 L1 L2 1` (`magnetics/adv_k_clamp`, also -2 -> -1). tspice warns.
 - **URC without `L=`**: "URC instance U1: Length must be positive definite."
