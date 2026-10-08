@@ -39,7 +39,7 @@ export const tauriBridge: EngineBridge = {
   async liveWaveform(path, have) {
     return decodeLiveChunk(await invoke<ArrayBuffer>("wave_live", { path, have }));
   },
-  runSimulation: (path, sim) =>
-    invoke<SimResultHandle>("run_simulation", { path, command: sim.command, args: sim.args }),
+  runSimulation: (path, sim, opts) =>
+    invoke<SimResultHandle>("run_simulation", { path, command: sim.command, args: sim.args, outDir: opts?.outDir ?? null }),
   stopSimulation: () => invoke<boolean>("stop_simulation"),
 };

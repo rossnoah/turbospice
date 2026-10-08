@@ -1,0 +1,21 @@
+C:\work\job_24890_23223\descending_sign.cir(6): Corrected wrong sign of increment.
+.step param R 3k 1k 1k
+                    ^^
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_24890_23223/descending_sign.cir
+Start Time: Wed Oct  7 11:08:35 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Direct Newton iteration succeeded in finding operating point.
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.079 seconds.
+Total iterations: 3
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_24890_23223/descending_sign.cir
+

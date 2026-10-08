@@ -935,3 +935,14 @@ Ad-hoc oracle run (components work, 2026-10-07). `t.cir`: `V1 a 0 PWL SCOPEDATA=
 | `TABLE(v i …)` and `tbl=(…)` on a current source | Both forms are accepted. |
 
 The Source dialog writes these forms (`app/src/schematic/sources.ts`).
+## Descending linear `.step` ranges (dot-commands.md §.step)
+
+Oracle run (simulate workstream, 2026-10-07). `desc.cir`: `V1 a 0 1`, `R1 a 0 {r}`, `.step param r 3k 1k 1k`, `.op` (and `desc2.cir`, the same with `.tran 1u`), with `.options numdgt=16 plotwinsize=0`.
+
+| Question | Answer |
+|---|---|
+| Is a linear `.step` whose increment points away from the stop value an error? | No. LTspice negates the increment and prints `desc.cir(4): Corrected wrong sign of increment.` followed by the line and a `^^` caret under the increment token, at the top of the log (before the banner). |
+| How many runs? | Three: r = 1k, 2k and 3k. |
+| In which order? | Ascending (`.step r=1000`, `r=2000`, `r=3000` in the log and the `.raw`), not 3k→1k. |
+
+turbo-spice applies the correction in `tspice-session` (`prep::fix_step_signs`) before elaboration, with a `step-sign` warning located at the increment token; the elaborated steps are already ascending. Covered by `crates/tspice-session/tests/run_control.rs` and the conformance case `conformance/circuits/step/descending_sign.cir`.

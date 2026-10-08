@@ -172,6 +172,14 @@ struct RunArgs {
     /// Show progress on stderr.
     #[arg(long)]
     progress: bool,
+    /// Which analysis to run when the netlist has several: a directive
+    /// (".ac dec 10 1 1meg") or a kind (".ac").
+    #[arg(long, value_name = "DIRECTIVE")]
+    analysis: Option<String>,
+    /// A default directive (e.g. ".options method=gear"), repeatable. The
+    /// netlist's own options and .save win over these.
+    #[arg(long = "default", value_name = "LINE")]
+    defaults: Vec<String>,
 }
 
 #[derive(Args)]
@@ -406,6 +414,9 @@ fn cmd_run(cli: &Cli, a: &RunArgs) -> R {
         write_files: true,
         native_store: !a.no_store,
         timeout_s: a.timeout,
+        analysis: a.analysis.clone(),
+        default_lines: a.defaults.clone(),
+        ..Default::default()
     };
     let ctl = RunControl {
         progress: a.progress.then(|| {
@@ -419,7 +430,7 @@ fn cmd_run(cli: &Cli, a: &RunArgs) -> R {
             });
             f
         }),
-        cancel: None,
+        ..Default::default()
     };
     let out = pipeline::run(&a.file, None, &cfg, &lib, &opts, &ctl);
     if a.progress {

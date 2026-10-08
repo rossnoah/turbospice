@@ -69,6 +69,7 @@ import {
   SlidersHorizontal,
   AudioWaveform,
   Columns2,
+  GitCompareArrows,
   Rows2,
   Minus,
   Circle,
@@ -76,9 +77,18 @@ import {
   ListOrdered,
   Anchor,
   Hash,
+  Pause,
+  ListChecks,
+  ListTree,
+  ChartLine,
+  FilePen,
+  RefreshCw,
+  FileInput,
+  CircleAlert,
   type LucideIcon,
 } from "lucide-react";
 import type { Context } from "../../commands/registry";
+import { SIM_DESCRIPTIONS } from "../simDescriptions";
 import {
   CapacitorIcon,
   CurrentIcon,
@@ -146,7 +156,7 @@ function undoGroup(ctx: Context | null): RibbonGroup {
   return group("undo", "Undo", L(undo, "Undo", Undo2), S(redo, "Redo", Redo2));
 }
 
-const simulateQuick = group("run", "Simulate", L("sim.run", "Run", Play), S("sim.stop", "Stop", Square), S("sch.configureAnalysis", "Analysis", Settings2));
+const simulateQuick = group("run", "Simulate", L("sim.run", "Run", Play), S("sim.pause", "Pause", Pause), S("sim.stop", "Stop", Square), S("sch.configureAnalysis", "Analysis", Settings2));
 
 function homeTab(ctx: Context | null): RibbonTab {
   const groups: RibbonGroup[] = [];
@@ -174,6 +184,7 @@ function homeTab(ctx: Context | null): RibbonTab {
         undoGroup(ctx),
         group("find", "Find", L("net.find", "Find", Search), S("net.gotoLine", "Go to Line", Hash)),
         group("run", "Simulate", L("sim.run", "Run", Play), S("sim.stop", "Stop", Square), S("view.log", "Log", ScrollText)),
+        group("generated", "Netlist", L("net.editAsNetlist", "Edit as Netlist", FilePen), S("sim.expandedListing", "Expanded Listing", ListTree), S("net.refreshGenerated", "Refresh", RefreshCw), S("net.openInclude", "Open Include", FileInput), S("sim.nextProblem", "Next Problem", CircleAlert)),
       );
       break;
     case "schematic":
@@ -233,10 +244,17 @@ const simulateTab: RibbonTab = {
   id: "simulate",
   label: "Simulate",
   groups: [
-    group("run", "Run", L("sim.run", "Run", Play), L("sim.stop", "Stop", Square)),
-    group("setup", "Setup", L("sch.configureAnalysis", "Configure Analysis", Settings2), S("sch.step", ".step Sweep", Repeat), S("sch.directive", "Directive", DirectiveIcon)),
-    group("output", "Output", L("view.netlist", "Netlist", FileCode2), S("view.log", "SPICE Log", ScrollText), S("view.panelMeas", "Measurements", Ruler), S("view.panelOp", "Operating Point", Gauge)),
-    group("engine", "Engine", S("sim.useExternal", "Use LTspice (A/B)", Columns2), S("sim.settings", "Simulator Settings", Settings)),
+    group("run", "Run", L("sim.run", "Run", Play), L("sim.pause", "Pause", Pause), L("sim.stop", "Stop", Square), S("sim.clearWaveforms", "Clear Waveforms", Eraser)),
+    group(
+      "setup",
+      "Setup",
+      L("sch.configureAnalysis", "Configure Analysis", Settings2),
+      S("sch.step", ".step Sweep", Repeat),
+      S("sim.makeActive", "Make Active", ListChecks),
+      S("sch.directive", "Directive", DirectiveIcon),
+    ),
+    group("output", "Output", L("view.netlist", "Netlist", FileCode2), S("sim.expandedListing", "Expanded Listing", ListTree), S("view.log", "SPICE Log", ScrollText), S("view.panelMeas", "Measurements", Ruler), S("view.panelOp", "Operating Point", Gauge), S("sim.plotMeas", "Plot .meas", ChartLine)),
+    group("engine", "Engine", L("sim.compare", "Compare with LTspice", GitCompareArrows), S("sim.settings", "Simulator Settings", Settings), S("view.panelCompare", "Comparison", Columns2)),
   ],
 };
 
@@ -330,6 +348,7 @@ export function allRibbonCommands(): string[] {
 
 /** One-line descriptions for rich tooltips. */
 export const DESCRIPTIONS: Record<string, string> = {
+  ...SIM_DESCRIPTIONS,
   "file.new": "Start a new, empty schematic.",
   "file.newNetlist": "Start a new SPICE netlist in the text editor.",
   "file.newSymbol": "Open the symbol editor on a new, blank symbol.",
@@ -338,7 +357,8 @@ export const DESCRIPTIONS: Record<string, string> = {
   "file.save": "Save the active document.",
   "sim.run": "Simulate the active schematic or netlist. Results open in a waveform pane above it.",
   "sim.stop": "Stop the running simulation, keeping what has been computed so far.",
-  "sim.useExternal": "Run LTspice instead of the built-in engine, to compare results (A/B).",
+  "sim.useExternal": "Run LTspice instead of the built-in engine (Settings › Simulator › Advanced).",
+  "view.panelCompare": "Show the Comparison panel: the largest differences found by Compare with LTspice.",
   "sim.settings": "Choose the simulator and its command line.",
   "sch.configureAnalysis": "Set up the analysis (.tran, .ac, .dc, .op, .noise, .tf) with a guided dialog.",
   "sch.step": "Sweep a parameter, source or temperature with .step.",

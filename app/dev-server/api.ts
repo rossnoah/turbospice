@@ -4,7 +4,7 @@
  * DEV ONLY: it gives localhost access to the file system. Never deployed.
  */
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir, platform } from "node:os";
 import { dirname, join } from "node:path";
 import type { Connect, Plugin } from "vite";
@@ -109,40 +109,52 @@ function decodeLog(b: Buffer): string {
   return b.length > 1 && b[1] === 0 ? b.toString("utf16le") : b.toString("utf8");
 }
 
-function run(path: string, command: string, args: string[]): Promise<unknown> {
-  return new Promise((resolveP, reject) => {
-    if (!command.trim()) return reject(new Error("No simulator command configured (Settings → Simulator)."));
-    const raw = path.replace(/\.[^./\\]+$/, ".raw");
-    try {
-      unlinkSync(raw);
-    } catch {
-      /* none */
-    }
-    const t0 = Date.now();
-    const child = spawn(command, [...args, path], { cwd: dirname(path) });
-    current = child;
-    let stdout = "";
-    let stderr = "";
-    child.stdout.on("data", (d) => (stdout += d));
-    child.stderr.on("data", (d) => (stderr += d));
-    child.on("error", (e) => reject(e));
-    child.on("close", (code) => {
-      current = null;
-      const ex = (p: string) => (existsSync(p) ? p : null);
-      const logPath = path.replace(/\.[^./\\]+$/, ".log");
-      resolveP({
-        ok: code === 0 && existsSync(raw),
-        exitCode: code,
-        stdout,
-        stderr,
-        rawPath: ex(raw),
-        opRawPath: ex(path.replace(/\.[^./\\]+$/, ".op.raw")),
-        logPath: ex(logPath),
-        log: existsSync(logPath) ? decodeLog(readFileSync(logPath)) : null,
-        elapsedMs: Date.now() - t0,
+interface ExternalOutputs {
+  raw_path: string | null;
+  op_raw_path: string | null;
+  log_path: string | null;
+  extra_raw_paths: string[];
+}
+
+/** External simulator run; output bookkeeping is shared with the desktop app (`external_*`). */
+async function run(path: string, command: string, args: string[], outDir: string | null): Promise<unknown> {
+  if (!command.trim()) throw new Error("No simulator command configured (Settings → Simulator).");
+  const ext = { path, out_dir: outDir };
+  await engine("external_prepare", ext);
+  const t0 = Date.now();
+  let code: number | null = null;
+  let stdout = "";
+  let stderr = "";
+  let failed: unknown = null;
+  try {
+    code = await new Promise<number | null>((resolveP, reject) => {
+      const child = spawn(command, [...args, path], { cwd: dirname(path) });
+      current = child;
+      child.stdout.on("data", (d) => (stdout += d));
+      child.stderr.on("data", (d) => (stderr += d));
+      child.on("error", (e) => reject(e));
+      child.on("close", (c) => {
+        current = null;
+        resolveP(c);
       });
     });
-  });
+  } catch (e) {
+    failed = e;
+  }
+  const o = (await engine("external_collect", ext)) as ExternalOutputs;
+  if (failed) throw failed;
+  return {
+    ok: code === 0 && !!o.raw_path,
+    exitCode: code,
+    stdout,
+    stderr,
+    rawPath: o.raw_path,
+    opRawPath: o.op_raw_path,
+    logPath: o.log_path,
+    log: o.log_path && existsSync(o.log_path) ? decodeLog(readFileSync(o.log_path)) : null,
+    elapsedMs: Date.now() - t0,
+    extraRawPaths: o.extra_raw_paths,
+  };
 }
 
 export function tspiceDevApi(): Plugin {
@@ -196,7 +208,7 @@ export function tspiceDevApi(): Plugin {
             case "engine":
               return json(await engine(body.cmd, body.args ?? {}));
             case "run":
-              return json(await run(body.path, body.command, body.args ?? []));
+              return json(await run(body.path, body.command, body.args ?? [], body.outDir ?? null));
             case "stop":
               if (current) {
                 current.kill();

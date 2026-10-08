@@ -1,5 +1,5 @@
 /**
- * Configure Analysis dialog (tabs for .tran/.ac/.dc/.noise/.tf/.op) and the
+ * Configure Analysis dialog (tabs for .tran/.ac/.dc/.noise/.tf/.op/.fra) and the
  * .step helper. Both keep their fields and the directive text in two-way sync:
  * editing a field rewrites the text, editing the text re-parses into the
  * fields (when it parses; otherwise the text is kept and flagged).
@@ -14,15 +14,21 @@ import {
   formatAnalysis,
   formatStep,
   frequencyValues,
+  getOption,
+  hasFlag,
   isValueLike,
   parseAnalysis,
   parseStep,
+  setFlag,
+  setOption,
+  stepValues,
   sweepValues,
   type AcAnalysis,
   type Analysis,
   type AnalysisKind,
   type DcAnalysis,
   type DcSweep,
+  type FraAnalysis,
   type NoiseAnalysis,
   type StepCommand,
   type StepTarget,
@@ -152,12 +158,13 @@ function Preview({ p, unit = "" }: { p: SweepPreview; unit?: string }) {
   const vals = p.first.map((v) => formatEng(v, unit, 5));
   const shown = p.last !== undefined ? [...vals, "…", formatEng(p.last, unit, 5)] : vals;
   return (
-    <div className={`an-preview${p.count < 2 ? " warn" : ""}`}>
+    <div className={`an-preview${p.count < 2 || p.note ? " warn" : ""}`}>
       <strong>
         {p.count} {p.count === 1 ? "point" : "points"}
       </strong>
       <span className="mono">{shown.join(", ")}</span>
       {p.count < 2 && <span>(a sweep needs at least two)</span>}
+      {p.note && <span className="an-preview-note">{p.note}</span>}
     </div>
   );
 }
@@ -259,10 +266,15 @@ function DirectiveLine({ value, bad, onChange, label }: { value: string; bad: bo
   );
 }
 
-function Footer({ onCancel, onOk, hint }: { onCancel: () => void; onOk: () => void; hint?: string }) {
+function Footer({ onCancel, onOk, hint, textMode }: { onCancel: () => void; onOk: () => void; hint?: string; textMode?: { on: boolean; toggle: () => void } }) {
   return (
     <>
-      {hint && <span className="sch-hint">{hint}</span>}
+      {textMode && (
+        <button className="ts-btn" onClick={textMode.toggle} title={textMode.on ? "Back to the fields" : "Edit the directive as plain SPICE text"}>
+          {textMode.on ? "Edit with fields" : "Edit as text…"}
+        </button>
+      )}
+      {hint && !textMode?.on && <span className="sch-hint">{hint}</span>}
       <span style={{ flex: 1 }} />
       <button className="ts-btn" onClick={onCancel}>
         Cancel
@@ -285,6 +297,11 @@ const TABS: { kind: AnalysisKind; label: string; blurb: string }[] = [
   { kind: "noise", label: "Noise", blurb: "Noise density at an output across frequency, also referred back to an input source." },
   { kind: "tf", label: "DC Transfer", blurb: "Small-signal DC gain from a source to an output, with input and output resistance." },
   { kind: "op", label: "DC op pnt", blurb: "Solves the DC bias point once, with capacitors open and inductors shorted. It has no settings." },
+  {
+    kind: "fra",
+    label: "FRA",
+    blurb: "Frequency response analysis: a transient run in which each FRA device (@) injects sine stimuli and measures loop gain or impedance. Every setting is optional; the run ends when all analyzers finish.",
+  },
 ];
 
 const FLAG_LABELS: { flag: TranFlag; label: string; hint: string }[] = [
@@ -297,6 +314,8 @@ const FLAG_LABELS: { flag: TranFlag; label: string; hint: string }[] = [
 ];
 
 interface AnalysisCtx {
+  /** Commented-out analyses to seed the other tabs from. */
+  seeds?: string[];
   sources: string[];
   nets: string[];
 }
@@ -309,9 +328,25 @@ function initialModels(ctx: AnalysisCtx, parsed: Analysis | null): Models {
     noise: defaultAnalysis("noise", ctx),
     tf: defaultAnalysis("tf", ctx),
     op: defaultAnalysis("op", ctx),
+    fra: defaultAnalysis("fra", ctx),
   } as Models;
+  // Tabs start from earlier analyses that were commented out (`;.ac ...`).
+  for (const s of ctx.seeds ?? []) {
+    const a = parseAnalysis(s);
+    if (a) (m as Record<AnalysisKind, Analysis>)[a.kind] = a;
+  }
   if (parsed) (m as Record<AnalysisKind, Analysis>)[parsed.kind] = parsed;
   return m;
+}
+
+/** Plain multi-line text editing of a directive ("Edit as text…"). */
+function TextModeEditor({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+  return (
+    <div className="an-textmode">
+      <p className="an-blurb">Edit the directive as SPICE text. Continuation lines start with +.</p>
+      <textarea className="ts-input mono an-textmode-area" aria-label={label} value={value} spellCheck={false} autoFocus rows={6} onChange={(e) => onChange(e.target.value)} />
+    </div>
+  );
 }
 
 function ConfigureAnalysisBody({ initial, ctx, close }: { initial: string; ctx: AnalysisCtx; close: (r: string | null) => void }) {
@@ -333,6 +368,7 @@ function ConfigureAnalysisBody({ initial, ctx, close }: { initial: string; ctx: 
   const [bad, setBad] = useState(state.bad);
   const [dcIdx, setDcIdx] = useState(0);
   const [showTstep] = useState(() => state.parsed?.kind === "tran" && !!state.parsed.tstep && state.parsed.tstep !== "0");
+  const [textMode, setTextMode] = useState(false);
 
   const update = <K extends AnalysisKind>(a: Models[K]) => {
     setModels((m) => ({ ...m, [a.kind]: a }));
@@ -363,10 +399,23 @@ function ConfigureAnalysisBody({ initial, ctx, close }: { initial: string; ctx: 
     const t = text.trim();
     close(t ? t : null);
   };
+  const toggleText = () => {
+    if (textMode) editText(joinContinuations(text));
+    setTextMode(!textMode);
+  };
   const info = TABS.find((t) => t.kind === tab)!;
 
   return (
-    <Dialog title="Configure analysis" onClose={() => close(null)} onSubmit={submit} width={680} footer={<Footer onCancel={() => close(null)} onOk={submit} hint={`${MOD}1–6 switch tabs · Enter accepts`} />}>
+    <Dialog
+      title="Configure analysis"
+      onClose={() => close(null)}
+      onSubmit={submit}
+      width={680}
+      footer={<Footer onCancel={() => close(null)} onOk={submit} hint={`${MOD}1–${TABS.length} switch tabs · Enter accepts`} textMode={{ on: textMode, toggle: toggleText }} />}
+    >
+      {textMode ? (
+        <TextModeEditor label="Directive text" value={text} onChange={setText} />
+      ) : (
       <div ref={rootRef} className="an-root">
         <Datalists id={id} sources={ctx.sources} nets={ctx.nets} />
         <div className="an-tabs" role="tablist" aria-label="Analysis type">
@@ -384,11 +433,22 @@ function ConfigureAnalysisBody({ initial, ctx, close }: { initial: string; ctx: 
           {tab === "noise" && <NoisePanel a={models.noise} set={update} id={id} />}
           {tab === "tf" && <TfPanel a={models.tf} set={update} id={id} />}
           {tab === "op" && <OpPanel />}
+          {tab === "fra" && <FraPanel a={models.fra} set={update} />}
         </div>
         <DirectiveLine label="Directive" value={text} bad={bad} onChange={editText} />
       </div>
+      )}
     </Dialog>
   );
+}
+
+/** `a\n+ b` → `a b` (going back from text mode to the fields). */
+function joinContinuations(t: string): string {
+  return t
+    .split("\n")
+    .map((l, i) => (i === 0 ? l : /^\s*\+/.test(l) ? ` ${l.replace(/^\s*\+\s*/, "")}` : `\n${l}`))
+    .join("")
+    .trim();
 }
 
 function TranPanel({ a, set, showTstep }: { a: TranAnalysis; set: (a: TranAnalysis) => void; showTstep: boolean }) {
@@ -407,11 +467,84 @@ function TranPanel({ a, set, showTstep }: { a: TranAnalysis; set: (a: TranAnalys
           </label>
         ))}
       </div>
-      {a.extra.length > 0 && (
+      <StateRows tokens={a.extra} set={(extra) => set({ ...a, extra })} />
+      {otherExtra(a.extra).length > 0 && (
         <p className="an-note">
-          Also kept from the directive: <code>{a.extra.join(" ")}</code>
+          Also kept from the directive: <code>{otherExtra(a.extra).join(" ")}</code>
         </p>
       )}
+    </>
+  );
+}
+
+const STATE_KEYS = ["savestate", "loadstate", "savestatetime"];
+const otherExtra = (extra: string[]) => extra.filter((t) => !STATE_KEYS.includes((t.split("=")[0] ?? "").toLowerCase()));
+
+/** An optional file name for `savestate[=file]` / `loadstate[=file]`: a checkbox plus a name. */
+function StateFileRow({ label, hint, value, onChange }: { label: string; hint: string; value: string | undefined; onChange: (v: string | undefined) => void }) {
+  return (
+    <Row label={label} hint={hint}>
+      <span className="an-state">
+        <input type="checkbox" aria-label={label} checked={value !== undefined} onChange={(e) => onChange(e.target.checked ? "" : undefined)} />
+        <input
+          className="ts-input mono"
+          aria-label={`${label} file`}
+          placeholder="<schematic>.state"
+          value={value ?? ""}
+          disabled={value === undefined}
+          spellCheck={false}
+          onChange={(e) => onChange(e.target.value.trim())}
+        />
+      </span>
+    </Row>
+  );
+}
+
+/** `.savestate`/`.loadstate` keywords on a .tran or .fra line. */
+function StateRows({ tokens, set }: { tokens: string[]; set: (t: string[]) => void }) {
+  const save = getOption(tokens, "savestate");
+  return (
+    <div className="an-staterows">
+      <StateFileRow label="Save state" hint="Write the circuit state to a file when the run ends (or at the time below)." value={save} onChange={(v) => set(setOption(v === undefined ? setOption(tokens, "savestatetime", undefined) : tokens, "savestate", v))} />
+      {save !== undefined && (
+        <NumRow label="Save state at" hint="Optional time; otherwise the final state is saved." value={getOption(tokens, "savestatetime")} required={false} placeholder="end" onChange={(v) => set(setOption(tokens, "savestatetime", v.trim() ? v : undefined))} />
+      )}
+      <StateFileRow label="Load state" hint="Start from a saved state instead of solving the operating point." value={getOption(tokens, "loadstate")} onChange={(v) => set(setOption(tokens, "loadstate", v))} />
+    </div>
+  );
+}
+
+const FRA_TIMES: { key: string; spell: string; label: string; hint: string; placeholder: string }[] = [
+  { key: "tstop", spell: "Tstop", label: "Stop time", hint: "Optional early end (for debugging); by default the run stops when every analyzer is done.", placeholder: "auto" },
+  { key: "tstart", spell: "Tstart", label: "Start saving data at", hint: "Optional. Earlier waveform data isn't saved.", placeholder: "0" },
+  { key: "dtmax", spell: "dTmax", label: "Maximum timestep", hint: "Optional. Caps the internal step size.", placeholder: "auto" },
+  { key: "tstep", spell: "Tstep", label: "Print step", hint: "Optional initial step guess; it has little effect.", placeholder: "0" },
+];
+
+const FRA_FLAG_LABELS: { flag: string; label: string }[] = [
+  { flag: "startup", label: "Ramp external supplies up from 0 V" },
+  { flag: "uic", label: "Skip the initial operating point solve" },
+  { flag: "convreport", label: "Log a convergence report (slower)" },
+];
+
+function FraPanel({ a, set }: { a: FraAnalysis; set: (a: FraAnalysis) => void }) {
+  const tok = (tokens: string[]) => set({ ...a, tokens });
+  return (
+    <>
+      {FRA_TIMES.map((f) => (
+        <NumRow key={f.key} label={f.label} hint={f.hint} value={getOption(a.tokens, f.key)} required={false} placeholder={f.placeholder} onChange={(v) => tok(setOption(a.tokens, f.key, v.trim() ? v : undefined, f.spell))} />
+      ))}
+      <div className="an-checks">
+        {FRA_FLAG_LABELS.map((f) => (
+          <label key={f.flag} className="ts-check an-check">
+            <input type="checkbox" checked={hasFlag(a.tokens, f.flag)} onChange={(e) => tok(setFlag(a.tokens, f.flag, e.target.checked))} />
+            <span>{f.label}</span>
+            <code>{f.flag}</code>
+          </label>
+        ))}
+      </div>
+      <StateRows tokens={a.tokens} set={tok} />
+      <p className="an-note">The circuit needs at least one FRA device (@) for this analysis. Results open as a Bode plot.</p>
     </>
   );
 }
@@ -517,7 +650,7 @@ function OpPanel() {
  * Edit an analysis directive with per-analysis fields. Resolves to the new
  * directive text, or null on cancel.
  */
-export function configureAnalysisDialog(initial: string, ctx: { sources: string[]; nets: string[] }): Promise<string | null> {
+export function configureAnalysisDialog(initial: string, ctx: { sources: string[]; nets: string[]; seeds?: string[] }): Promise<string | null> {
   return openModal<string | null>((close) => <ConfigureAnalysisBody initial={initial} ctx={ctx} close={close} />);
 }
 
@@ -581,11 +714,25 @@ function StepBody({ initial, ctx, close }: { initial: string | null; ctx: StepCt
     const t = text.trim();
     close(t ? t : null);
   };
-  const preview = sweepValues(s.sweep, s.start, s.stop, s.incr, s.list);
+  const preview = stepValues(s);
   const unit = s.target === "temp" ? "°C" : "";
+  const [textMode, setTextMode] = useState(false);
+  const toggleText = () => {
+    if (textMode) editText(joinContinuations(text));
+    setTextMode(!textMode);
+  };
 
   return (
-    <Dialog title="Parameter sweep (.step)" onClose={() => close(null)} onSubmit={submit} width={620} footer={<Footer onCancel={() => close(null)} onOk={submit} hint="Enter accepts" />}>
+    <Dialog
+      title="Parameter sweep (.step)"
+      onClose={() => close(null)}
+      onSubmit={submit}
+      width={620}
+      footer={<Footer onCancel={() => close(null)} onOk={submit} hint="Enter accepts" textMode={{ on: textMode, toggle: toggleText }} />}
+    >
+      {textMode ? (
+        <TextModeEditor label=".step text" value={text} onChange={setText} />
+      ) : (
       <div ref={rootRef} className="an-root">
         <Datalists id={id} sources={ctx.sources} params={ctx.params} />
         <p className="an-blurb">Re-runs the analysis for each value and overlays the results. Up to three .step lines can be nested.</p>
@@ -639,12 +786,13 @@ function StepBody({ initial, ctx, close }: { initial: string | null; ctx: StepCt
           <>
             <NumRow label="Start value" value={s.start} onChange={(start) => update({ ...s, start })} />
             <NumRow label="Stop value" value={s.stop} onChange={(stop) => update({ ...s, stop })} />
-            <NumRow label={s.sweep === "lin" ? "Increment" : pointsLabel(s.sweep)} hint={s.sweep === "lin" ? "Step size; negative to count down." : undefined} value={s.incr} onChange={(incr) => update({ ...s, incr })} />
+            <NumRow label={s.sweep === "lin" ? "Increment" : pointsLabel(s.sweep)} hint={s.sweep === "lin" ? "Step size. Runs always go from the lowest value up." : undefined} value={s.incr} onChange={(incr) => update({ ...s, incr })} />
           </>
         )}
         <Preview p={preview} unit={unit} />
         <DirectiveLine label=".step line" value={text} bad={bad} onChange={editText} />
       </div>
+      )}
     </Dialog>
   );
 }
@@ -655,4 +803,105 @@ function StepBody({ initial, ctx, close }: { initial: string | null; ctx: StepCt
  */
 export function stepDialog(initial: string | null, ctx: { sources: string[]; params: string[] }): Promise<string | null> {
   return openModal<string | null>((close) => <StepBody initial={initial} ctx={ctx} close={close} />);
+}
+
+// ------------------------------------------------------------------ choose analysis / no analysis
+
+export interface AnalysisChoice {
+  /** Index into the offered lines. */
+  index: number;
+  /** Also comment out the other analyses in the document ("Make active"). */
+  makeActive: boolean;
+}
+
+const KIND_LABEL: Record<AnalysisKind, string> = {
+  tran: "Transient",
+  ac: "AC sweep",
+  dc: "DC sweep",
+  noise: "Noise",
+  tf: "DC transfer function",
+  op: "DC operating point",
+  fra: "Frequency response analysis",
+};
+
+function ChooseAnalysisBody({ lines, initial, close }: { lines: string[]; initial: number; close: (r: AnalysisChoice | null) => void }) {
+  const [sel, setSel] = useState(Math.max(0, Math.min(lines.length - 1, initial)));
+  const [makeActive, setMakeActive] = useState(false);
+  const ok = () => close({ index: sel, makeActive });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        setSel((i) => Math.max(0, Math.min(lines.length - 1, i + (e.key === "ArrowDown" ? 1 : -1))));
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [lines.length]);
+  return (
+    <Dialog title="Choose the analysis to run" onClose={() => close(null)} onSubmit={ok} width={520} footer={<Footer onCancel={() => close(null)} onOk={ok} hint="↑↓ choose · Enter runs" />}>
+      <div className="an-root an-choose">
+        <p className="an-blurb">This circuit has {lines.length} analysis directives. A run performs one of them; the others are left as they are.</p>
+        <div className="an-choose-list" role="listbox" aria-label="Analyses">
+          {lines.map((l, i) => {
+            const kind = analysisKindOf(l);
+            return (
+              <button
+                key={i}
+                type="button"
+                role="option"
+                aria-selected={sel === i}
+                className={`an-choose-item${sel === i ? " active" : ""}`}
+                onClick={() => setSel(i)}
+                onDoubleClick={() => close({ index: i, makeActive })}
+              >
+                <span className="an-choose-kind">{kind ? KIND_LABEL[kind] : "Analysis"}</span>
+                <code>{l}</code>
+              </button>
+            );
+          })}
+        </div>
+        <label className="ts-check an-check">
+          <input type="checkbox" checked={makeActive} onChange={(e) => setMakeActive(e.target.checked)} />
+          <span>Make it the only active analysis (comment out the others with ;)</span>
+        </label>
+      </div>
+    </Dialog>
+  );
+}
+
+/**
+ * "Choose the analysis to run" for a circuit with several analysis
+ * directives. `initial` preselects the one chosen last time.
+ */
+export function chooseAnalysisDialog(lines: string[], initial = 0): Promise<AnalysisChoice | null> {
+  return openModal<AnalysisChoice | null>((close) => <ChooseAnalysisBody lines={lines} initial={initial} close={close} />);
+}
+
+/** A netlist without an analysis: offer to add one. Resolves to true to configure one. */
+export function noAnalysisDialog(name: string): Promise<boolean> {
+  return openModal<boolean>((close) => (
+    <Dialog
+      title="No analysis to run"
+      onClose={() => close(false)}
+      onSubmit={() => close(true)}
+      width={460}
+      footer={
+        <>
+          <span style={{ flex: 1 }} />
+          <button className="ts-btn" onClick={() => close(false)}>
+            Cancel
+          </button>
+          <button className="ts-btn primary" onClick={() => close(true)}>
+            Add an analysis…
+          </button>
+        </>
+      }
+    >
+      <p className="an-blurb">
+        <b>{name}</b> has no analysis directive (<code>.tran</code>, <code>.ac</code>, <code>.dc</code>, <code>.op</code>, <code>.noise</code> or <code>.tf</code>). Add one with Configure
+        Analysis; it is inserted before <code>.end</code> and the run starts.
+      </p>
+    </Dialog>
+  ));
 }

@@ -1,15 +1,34 @@
-/** Bottom panel tabs: Problems, SPICE Log, live Netlist, Measurements, Operating point. */
+/** Bottom panel tabs: Problems, SPICE Log, live Netlist, Measurements, Operating point, Comparison. */
+import { ChartLine, ClipboardCopy, FileInput, FileText, GitCompareArrows } from "lucide-react";
 import { useEffect, useState, type JSX } from "react";
-import { dirname } from "../../bridge";
+import { basename, dirname } from "../../bridge";
 import { netlistSchematic } from "../../bridge/engine";
 import { SchematicController } from "../../schematic/controller";
-import { formatOp } from "../../schematic/opData";
+import { formatOp, opRows, opText } from "../../schematic/opData";
 import { ProblemsList } from "../../schematic/ProblemsPanel";
 import { libArgs } from "../../settings/settings";
+import { notify } from "../../ui/toast";
 import { useEmitter } from "../../util/store";
 import { workspace } from "../../workspace/workspace";
-import { logFor, logsChanged } from "../simulate";
+import { logLocations, measValueText, steppedMeasNames } from "../simHelpers";
+import {
+  compareChanged,
+  compareWithLtspice,
+  comparisonFor,
+  formatPct,
+  logFor,
+  logsChanged,
+  measFor,
+  opChanged,
+  openLocation,
+  opResultFor,
+  plotComparison,
+  plotSteppedMeasurements,
+  runMeasFile,
+  showLogDocument,
+} from "../simulate";
 import { parseMeasurements } from "./measLog";
+import "../simulate.css";
 
 function activeSchematic(): SchematicController | null {
   const d = workspace.activeDoc();
@@ -19,11 +38,42 @@ function activeSchematic(): SchematicController | null {
 
 const Note = ({ children }: { children: React.ReactNode }) => <div className="op-note">{children}</div>;
 
+function copy(text: string, what: string): void {
+  void navigator.clipboard
+    ?.writeText(text)
+    .then(() => notify(`${what} copied`, "success", 1500))
+    .catch(() => notify("Couldn't copy to the clipboard", "warn"));
+}
+
+/** A small bar of actions above a panel's content. */
+function PanelBar({ children }: { children: React.ReactNode }) {
+  return <div className="op-bar">{children}</div>;
+}
+
 export function ProblemsTab(): JSX.Element {
   useEmitter(workspace.changed);
   const d = workspace.activeDoc();
-  if (!(d instanceof SchematicController) || d.kind !== "schematic") return <Note>Problems are listed for the active schematic.</Note>;
+  if (!(d instanceof SchematicController) || d.kind !== "schematic") return <Note>Problems are listed for the active schematic. Netlist problems are marked in the editor (F8 jumps to the next).</Note>;
   return <ProblemsList doc={d} />;
+}
+
+/** Log text with `file(line:col)` locations as links. */
+function LogText({ text }: { text: string }): JSX.Element {
+  const locs = logLocations(text);
+  if (!locs.length) return <>{text}</>;
+  const out: (string | JSX.Element)[] = [];
+  let at = 0;
+  locs.forEach((l, i) => {
+    if (l.start > at) out.push(text.slice(at, l.start));
+    out.push(
+      <a key={i} className="op-loc" href="#" onClick={(e) => (e.preventDefault(), void openLocation(l.file, l.line))} title={`Open ${l.file} at line ${l.line}`}>
+        {text.slice(l.start, l.end)}
+      </a>,
+    );
+    at = l.end;
+  });
+  if (at < text.length) out.push(text.slice(at));
+  return <>{out}</>;
 }
 
 export function LogTab(): JSX.Element {
@@ -31,7 +81,21 @@ export function LogTab(): JSX.Element {
   useEmitter(logsChanged);
   const log = logFor(workspace.activeDoc());
   if (!log) return <Note>Run a simulation (Alt+R) to see the SPICE output log here.</Note>;
-  return <pre className="op-pre">{log}</pre>;
+  return (
+    <div className="op-wrap" data-testid="log-tab">
+      <PanelBar>
+        <button className="ts-btn small" onClick={() => copy(log, "Log")}>
+          <ClipboardCopy size={12} /> Copy
+        </button>
+        <button className="ts-btn small" onClick={() => void showLogDocument()}>
+          <FileText size={12} /> Open as document
+        </button>
+      </PanelBar>
+      <pre className="op-pre">
+        <LogText text={log} />
+      </pre>
+    </div>
+  );
 }
 
 export function NetlistTab(): JSX.Element {
@@ -75,55 +139,178 @@ export function NetlistTab(): JSX.Element {
 export function MeasurementsTab(): JSX.Element {
   useEmitter(workspace.changed);
   useEmitter(logsChanged);
-  const log = logFor(workspace.activeDoc());
-  const rows = log ? parseMeasurements(log) : [];
-  if (!rows.length) return <Note>{log ? "The last run has no .meas results." : "Add .meas directives and run to see results here."}</Note>;
+  const doc = workspace.activeDoc();
+  const ms = measFor(doc);
+  const log = logFor(doc);
+  const stepped = steppedMeasNames(ms);
+  // Structured results when this session ran it; else what the log says.
+  const rows = ms.length
+    ? ms.map((m) => ({
+        name: m.name,
+        step: m.params && Object.keys(m.params).length ? Object.entries(m.params).map(([k, v]) => `${k}=${formatOp("", v)}`).join(" ") : ms.some((x) => x.step > 0) ? String(m.step + 1) : "",
+        value: measValueText(m),
+        detail: m.at !== undefined ? `at ${formatOp("", m.at)}` : m.from !== undefined && m.to !== undefined ? `from ${formatOp("", m.from)} to ${formatOp("", m.to)}` : "",
+      }))
+    : log
+      ? parseMeasurements(log)
+      : [];
+  const bar = (
+    <PanelBar>
+      <button className="ts-btn small" disabled={!stepped.length} onClick={() => plotSteppedMeasurements(doc)} title="Plot stepped results against the swept parameter">
+        <ChartLine size={12} /> Plot vs step
+      </button>
+      <button className="ts-btn small" onClick={() => void runMeasFile(doc)} title="Evaluate .meas statements from a file against the open results">
+        <FileInput size={12} /> Run .meas file…
+      </button>
+      {rows.length > 0 && (
+        <button className="ts-btn small" onClick={() => copy(rows.map((r) => [r.name, r.step, r.value, r.detail].join("\t")).join("\n"), "Measurements")}>
+          <ClipboardCopy size={12} /> Copy
+        </button>
+      )}
+    </PanelBar>
+  );
+  if (!rows.length)
+    return (
+      <div className="op-wrap">
+        {bar}
+        <Note>{log ? "The last run has no .meas results." : "Add .meas directives and run to see results here."}</Note>
+      </div>
+    );
   return (
-    <table className="op-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Step</th>
-          <th className="num">Value</th>
-          <th>Detail</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, i) => (
-          <tr key={i}>
-            <td className="mono">{r.name}</td>
-            <td>{r.step}</td>
-            <td className="num mono">{r.value}</td>
-            <td className="dim">{r.detail}</td>
+    <div className="op-wrap" data-testid="meas-tab">
+      {bar}
+      <table className="op-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Step</th>
+            <th className="num">Value</th>
+            <th>Detail</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              <td className="mono">{r.name}</td>
+              <td>{r.step}</td>
+              <td className="num mono">{r.value}</td>
+              <td className="dim">{r.detail}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
 export function OpTab(): JSX.Element {
   useEmitter(workspace.changed);
+  useEmitter(opChanged);
+  const [ltspice, setLtspice] = useState(false);
+  const active = workspace.activeDoc();
+  const ds = opResultFor(active);
   const doc = activeSchematic();
-  const op = doc?.opData;
-  if (!op || !op.size) return <Note>Run an .op analysis (or any run) to see node voltages and device currents here.</Note>;
-  const rows = [...op.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  const rows = ds ? opRows(ds) : doc?.opData ? [...doc.opData.entries()].map(([name, value]) => ({ name, value, kind: /^v\(/i.test(name) ? "voltage" : "device_current" })).sort((a, b) => a.name.localeCompare(b.name)) : [];
+  if (!rows.length) return <Note>Run an .op or .tf analysis (or any run) to see node voltages and device currents here.</Note>;
+  const title = ds?.analysis === "tf" ? "Transfer Function" : "Operating Point";
   return (
-    <table className="op-table">
-      <thead>
-        <tr>
-          <th>Quantity</th>
-          <th className="num">Value</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([k, v]) => (
-          <tr key={k}>
-            <td className="mono">{k}</td>
-            <td className="num mono">{formatOp(k, v)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="op-wrap" data-testid="op-tab">
+      <PanelBar>
+        <strong className="op-title">{title}</strong>
+        <label className="ts-check small" title="Show the values as LTspice's log lists them">
+          <input type="checkbox" checked={ltspice} onChange={(e) => setLtspice(e.target.checked)} /> .op labels as in the log
+        </label>
+        <button className="ts-btn small" onClick={() => copy(opText(rows, ltspice, title), title)}>
+          <ClipboardCopy size={12} /> Copy as text
+        </button>
+      </PanelBar>
+      {ltspice ? (
+        <pre className="op-pre">{opText(rows, true, title)}</pre>
+      ) : (
+        <table className="op-table">
+          <thead>
+            <tr>
+              <th>Quantity</th>
+              <th className="num">Value</th>
+              <th>Kind</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.name}>
+                <td className="mono">{r.name}</td>
+                <td className="num mono">{formatOp(r.name, r.value)}</td>
+                <td className="dim">{r.kind.replace("_", " ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
   );
+}
+
+/** Compare with LTspice: the largest difference per vector, worst first. */
+export function CompareTab(): JSX.Element {
+  useEmitter(workspace.changed);
+  useEmitter(compareChanged);
+  const doc = workspace.activeDoc();
+  const c = comparisonFor(doc);
+  const bar = (
+    <PanelBar>
+      <button className="ts-btn small" onClick={() => void compareWithLtspice(doc)} title="Run with both simulators and compare">
+        <GitCompareArrows size={12} /> {c ? "Compare again" : "Compare with LTspice"}
+      </button>
+      {c && (
+        <>
+          <span className="op-title" title={c.ltspiceRaw}>
+            {basename(c.source)} · {c.rows.length} vectors{c.runs > 1 ? ` · ${c.runs} steps` : ""} · LTspice results in {basename(dirname(c.ltspiceRaw))}/
+          </span>
+          <button className="ts-btn small" onClick={() => copy(compareText(c.rows), "Comparison")}>
+            <ClipboardCopy size={12} /> Copy
+          </button>
+        </>
+      )}
+    </PanelBar>
+  );
+  if (!c)
+    return (
+      <div className="op-wrap">
+        {bar}
+        <Note>Compare with LTspice runs the circuit with both simulators, draws LTspice&apos;s traces dashed over ours and lists the largest differences here.</Note>
+      </div>
+    );
+  const missing = [...c.onlyOurs.map((n) => `${n} (ours only)`), ...c.onlyTheirs.map((n) => `${n} (LTspice only)`)];
+  return (
+    <div className="op-wrap" data-testid="compare-tab">
+      {bar}
+      <table className="op-table">
+        <thead>
+          <tr>
+            <th>Vector</th>
+            <th className="num">Max difference</th>
+            <th className="num">Relative</th>
+            <th className="num">At</th>
+            {c.runs > 1 && <th>Step</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {c.rows.map((r) => (
+            <tr key={r.name} className={`cmp-row${r.rel > 0.01 ? " bad" : r.rel > 1e-3 ? " warn" : ""}`} title="Plot this vector with its LTspice twin" onClick={() => plotComparison(r.name)}>
+              <td className="mono">{r.name}</td>
+              <td className="num mono">{formatOp(r.name, r.maxAbs)}</td>
+              <td className="num mono">{formatPct(r.rel)}</td>
+              <td className="num mono">{Number.isFinite(r.at) ? formatOp("", r.at) : ""}</td>
+              {c.runs > 1 && <td>{r.run + 1}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {missing.length > 0 && <Note>Not compared: {missing.join(", ")}</Note>}
+    </div>
+  );
+}
+
+function compareText(rows: { name: string; maxAbs: number; rel: number; at: number }[]): string {
+  return ["vector\tmax_abs\trelative\tat", ...rows.map((r) => [r.name, r.maxAbs, r.rel, r.at].join("\t"))].join("\n");
 }

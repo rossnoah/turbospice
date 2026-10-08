@@ -289,8 +289,8 @@ fn simulate_plan_parallel(
             }
             merge_step(&mut merged, ds, done)?;
             done += 1;
+            opts.report(done as f64 / n as f64, 0.0);
         }
-        opts.report(done as f64 / n as f64, 0.0);
     }
     merged.ok_or_else(|| SimError::Setup("empty run plan".into()))
 }

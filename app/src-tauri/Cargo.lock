@@ -4257,6 +4257,7 @@ dependencies = [
  "tspice-netlist",
  "tspice-schematic",
  "tspice-sim",
+ "tspice-units",
  "tspice-wave",
 ]
 

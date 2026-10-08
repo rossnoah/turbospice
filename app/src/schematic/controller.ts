@@ -45,6 +45,7 @@ import { LiveDiagnostics, toggleProblemsPanel } from "./liveDiagnostics";
 import * as dialogs from "./dialogs";
 import { partBrowser } from "./PartBrowser";
 import { configureAnalysisDialog, stepDialog } from "./AnalysisDialog";
+import { commentedAnalyses, replaceAnalysisLine } from "./analysis";
 
 const MIN_SCALE = 0.05;
 const MAX_SCALE = 40;
@@ -969,10 +970,16 @@ export class SchematicController extends DocController implements EditorHost {
   async configureAnalysis(textId?: string): Promise<void> {
     const existing = textId ? this.schematic.texts.find((t) => t.id === textId) : this.analysisText();
     const line = existing?.text.split("\n").find((l) => ANALYSIS_RE.test(l));
-    const next = await configureAnalysisDialog(line ?? ".tran 1m", this.dialogContext());
+    // Other tabs start from analyses that were commented out earlier.
+    const seeds = this.schematic.texts.filter((t) => t.kind === "directive").flatMap((t) => commentedAnalyses(t.text));
+    const next = await configureAnalysisDialog(line ?? ".tran 1m", { ...this.dialogContext(), seeds });
     this.focus();
     if (next === null || !next.trim()) return;
-    this.replaceDirectiveLine(existing, line, next);
+    if (existing && line !== undefined) {
+      // A different analysis type keeps the old line as a `;` comment.
+      const text = replaceAnalysisLine(existing.text, line, next);
+      this.commit({ ...this.schematic, texts: this.schematic.texts.map((t) => (t.id === existing.id ? { ...t, text } : t)) });
+    } else this.replaceDirectiveLine(existing, line, next);
   }
 
   /** The `.step` helper: edits `textId`'s `.step` line, or places a new one. */

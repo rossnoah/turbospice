@@ -1,6 +1,7 @@
 import { CircuitBoard, FileText, LineChart, ScrollText, Shapes, X } from "lucide-react";
 import { Fragment, useRef, useState, type ReactNode } from "react";
 import { NetlistController, NetlistView } from "../netlist";
+import { GeneratedNetlistBar } from "./generatedNetlistBar";
 import { SchematicController, SchematicView } from "../schematic";
 import { useEmitter } from "../util/store";
 import { WaveformController, WaveformView } from "../waveform";
@@ -20,7 +21,15 @@ function docIcon(doc: DocController) {
 function DocView({ doc }: { doc: DocController }): ReactNode {
   if (doc instanceof SchematicController) return <SchematicView doc={doc} />;
   if (doc instanceof WaveformController) return <WaveformView doc={doc} />;
-  if (doc instanceof NetlistController) return <NetlistView doc={doc} />;
+  if (doc instanceof NetlistController)
+    return doc.readOnly ? (
+      <div className="gn-wrap">
+        <GeneratedNetlistBar doc={doc} />
+        <NetlistView doc={doc} />
+      </div>
+    ) : (
+      <NetlistView doc={doc} />
+    );
   return <div className="ts-empty">Unsupported document</div>;
 }
 

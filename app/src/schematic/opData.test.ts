@@ -3,7 +3,7 @@ import type { NetMap } from "../bridge/engine";
 import { emptySchematic, type Schematic } from "../model/schematic";
 import type { WaveDataset } from "../model/wave";
 import { prefixNetMap } from "./controller";
-import { dataflagText, opHoverText, opValuesFrom } from "./opData";
+import { dataflagText, opHoverText, opRows, opText, opValuesFrom } from "./opData";
 import { buildScene } from "./scene";
 
 const ds: WaveDataset = {
@@ -47,6 +47,13 @@ describe("operating point on the schematic", () => {
   it("describes hovered nets and parts", () => {
     expect(opHoverText(op, { kind: "net", net: "out" }, nets, scene)).toBe("V(out) = 2.5V");
     expect(opHoverText(op, { kind: "part", symbolId: "s1", element: "R1", pin: 0 }, nets, scene)).toBe("I(R1) = 2.5mA   V = 2.5V   P = 6.25mW");
+  });
+  it("lists rows and copies them as text", () => {
+    const rows = opRows(ds);
+    expect(rows[0].name).toMatch(/^V\(/);
+    expect(opText(rows, true)).toContain("--- Operating Point ---");
+    expect(opText(rows, true)).toContain("V(out):\t 2.5\t voltage");
+    expect(opText(rows, false)).toMatch(/V\(out\)\s+2.5V/);
   });
   it("prefixes names inside a block instance", () => {
     const p = prefixNetMap(nets, "x1");

@@ -5,7 +5,7 @@
  *
  * Pure module (no DOM).
  */
-import type { WaveDataset } from "../model/wave";
+import { REF_SUFFIX, type WaveDataset } from "../model/wave";
 import { niceRange, type Range } from "./axes";
 import { axisUnit, quantityUnit, resolveTrace, seriesRangeIn, type Quantity, type SeriesCache } from "./data";
 import { paneX, type PaneState, type TraceRef, type ViewState } from "./state";
@@ -75,12 +75,13 @@ export function paneLines(ds: WaveDataset, pane: PaneState): { lines: PlotLine[]
     if (ds.complex) {
       const [q0, q1, ax1]: [Quantity, Quantity, 0 | 1] =
         pane.complexMode === "bode" ? ["db", "phase", 1] : pane.complexMode === "linear" ? ["mag", "phase", 1] : ["re", "im", 0];
-      lines.push({ trace, varIdx, quantity: q0, axis: 0, dashed: false, unit: quantityUnit(v, q0) });
+      lines.push({ trace, varIdx, quantity: q0, axis: 0, dashed: v.name.endsWith(REF_SUFFIX), unit: quantityUnit(v, q0) });
       lines.push({ trace, varIdx, quantity: q1, axis: ax1, dashed: true, unit: quantityUnit(v, q1) });
     } else {
       const unit = quantityUnit(v, "re");
       if (unit0 === null) unit0 = unit;
-      lines.push({ trace, varIdx, quantity: "re", axis: unit === unit0 ? 0 : 1, dashed: false, unit });
+      // Reference vectors from Compare with LTspice are dashed.
+      lines.push({ trace, varIdx, quantity: "re", axis: unit === unit0 ? 0 : 1, dashed: v.name.endsWith(REF_SUFFIX), unit });
     }
   }
   return { lines, missing };

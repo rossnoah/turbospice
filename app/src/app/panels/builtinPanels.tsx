@@ -1,11 +1,11 @@
 /** Registers the built-in dock panels. Other modules add theirs with `registerPanel`. */
-import { Cpu, FileCode2, FolderTree, Gauge, Ruler, ScrollText, SlidersHorizontal, TriangleAlert } from "lucide-react";
+import { Columns2, Cpu, FileCode2, FolderTree, Gauge, Ruler, ScrollText, SlidersHorizontal, TriangleAlert } from "lucide-react";
 import { SchematicController } from "../../schematic/controller";
 import { ProblemCounts } from "../../schematic/ProblemsPanel";
 import { workspace } from "../../workspace/workspace";
 import { registerPanel } from "../layout/panelRegistry";
 import { ComponentsPanel } from "./ComponentsPanel";
-import { LogTab, MeasurementsTab, NetlistTab, OpTab, ProblemsTab } from "./OutputPanels";
+import { CompareTab, LogTab, MeasurementsTab, NetlistTab, OpTab, ProblemsTab } from "./OutputPanels";
 import { ProjectPanel } from "./ProjectPanel";
 import { PropertiesPanel } from "./PropertiesPanel";
 
@@ -33,4 +33,5 @@ export function registerBuiltinPanels(): void {
   registerPanel({ id: "netlist", dock: "bottom", order: 2, title: "Netlist", icon: FileCode2, render: () => <NetlistTab /> });
   registerPanel({ id: "measurements", dock: "bottom", order: 3, title: "Measurements", icon: Ruler, render: () => <MeasurementsTab /> });
   registerPanel({ id: "op", dock: "bottom", order: 4, title: "Operating Point", icon: Gauge, render: () => <OpTab /> });
+  registerPanel({ id: "compare", dock: "bottom", order: 5, title: "Comparison", icon: Columns2, render: () => <CompareTab /> });
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { NetMap } from "../bridge/engine";
 import { emptySchematic, type Attr, type Flag, type Schematic, type SymbolDef, type SymbolInstance, type TextItem, type Wire } from "../model/schematic";
 import { builtinSymbol } from "./builtinSymbols";
-import { analyzeSchematic, countBySeverity, modelLetter, optionNames, type ModelDb, type Problem } from "./diagnostics";
+import { analyzeSchematic, cleanRunMessage, countBySeverity, modelLetter, optionNames, runHint, runProblems, type ModelDb, type Problem } from "./diagnostics";
 import { buildScene } from "./scene";
 
 let seq = 0;
@@ -220,5 +220,38 @@ describe("schematic diagnostics", () => {
       const sch = goodCircuit();
       expect(run(sch, { nets: netMap([], [["gone", ["f999"]]]) })).toEqual([]);
     });
+  });
+});
+
+describe("run diagnostics", () => {
+  it("link to the element's symbol and the directive's text, with hints", () => {
+    const k = sym("res", 100, 100, [["InstName", "K3"]]);
+    const d = directive(".meas tran x MAXX V(a)");
+    const sch = make({ symbols: [k], texts: [d] });
+    const ps = runProblems(
+      [
+        { severity: "error", code: "simulation", message: "setup error: K3: unknown inductor l9", element: "K3", line: 7, source: "K3 L1 L9 1" },
+        { severity: "error", code: "meas-syntax", message: "unknown measurement MAXX", line: 9, source: ".meas tran x MAXX V(a)" },
+        { severity: "warning", code: "simulation", message: "singular matrix: check node a", line: 3 },
+      ],
+      sch,
+      buildScene(sch, lookup),
+    );
+    expect(ps[0].ids).toEqual([k.id]);
+    expect(ps[0].at).not.toBeNull();
+    expect(ps[0].message.startsWith("K3: unknown inductor l9")).toBe(true);
+    expect(ps[0].message).toContain("doesn't match any element");
+    expect(ps[1].ids).toEqual([d.id]);
+    expect(ps[2].ids).toEqual([]);
+    expect(ps[2].message).toContain("(netlist line 3)");
+    expect(ps[2].message).toContain("no DC path to ground");
+    expect(cleanRunMessage("setup error: X")).toBe("X");
+    expect(runHint("no-analysis", "")).toContain("Configure Analysis");
+  });
+  it("match subcircuit instances by their X-prefixed name", () => {
+    const u = sym("res", 0, 0, [["InstName", "U1"]]);
+    const sch = make({ symbols: [u] });
+    const ps = runProblems([{ severity: "error", code: "simulation", message: "x", element: "xu1:q3" }], sch, null);
+    expect(ps[0].ids).toEqual([u.id]);
   });
 });

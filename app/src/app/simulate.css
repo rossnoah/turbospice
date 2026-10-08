@@ -1,0 +1,170 @@
+/* Simulation status segment, toast actions and run-related bits. */
+.sim-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  min-width: 0;
+}
+.sim-seg .sim-label {
+  font-weight: 600;
+}
+.sim-seg .sim-file {
+  color: var(--fg-1);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sim-seg .sim-detail {
+  font-variant-numeric: tabular-nums;
+}
+.sim-seg.paused {
+  color: var(--warn);
+}
+.sim-seg.stopped {
+  color: var(--fg-1);
+}
+.sim-seg .sim-runno,
+.sim-seg .sim-more,
+.sim-seg .sim-warn {
+  padding: 0 5px;
+  border-radius: 7px;
+  font-size: 10.5px;
+  line-height: 14px;
+  background: color-mix(in srgb, var(--fg-2) 16%, transparent);
+  color: var(--fg-1);
+}
+.sim-seg .sim-warn {
+  background: color-mix(in srgb, var(--warn) 22%, transparent);
+}
+.sim-seg .sim-msg {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg-1);
+}
+.sim-seg .sim-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.ts-toast-action {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 3px;
+  background: linear-gradient(to bottom, color-mix(in srgb, white 30%, transparent), transparent);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ts-toast-action:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+/* Bottom panel output tabs. */
+.op-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.op-wrap > .op-pre,
+.op-wrap > .op-table {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.op-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(to bottom, var(--bg-1), color-mix(in srgb, var(--bg-1) 70%, var(--bg-2)));
+  flex: none;
+}
+.op-bar .ts-btn.small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  font-size: 11.5px;
+}
+.op-bar .op-title {
+  font-size: 12px;
+  margin-right: auto;
+}
+.op-bar .ts-check.small {
+  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.op-loc {
+  color: var(--accent);
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+
+/* Read-only netlist documents: header bar. */
+.gn-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.gn-wrap > .ts-netlist {
+  flex: 1;
+  min-height: 0;
+}
+.gn-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  flex: none;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg-1) 60%, white), var(--bg-1));
+  box-shadow: 0 1px 2px color-mix(in srgb, black 8%, transparent);
+  font-size: 12px;
+}
+.gn-bar .gn-what {
+  font-weight: 600;
+}
+.gn-bar .gn-hint,
+.gn-bar .gn-lock {
+  color: var(--fg-2);
+}
+.gn-bar .gn-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  font-size: 11.5px;
+}
+.gn-ic.blue { color: #2b7cd3; }
+.gn-ic.navy { color: #1f4e99; }
+.gn-ic.teal { color: #038387; }
+.gn-ic.gold { color: #b58900; }
+.gn-ic.green { color: #107c10; }
+
+/* Comparison panel (Compare with LTspice) */
+.cmp-row {
+  cursor: pointer;
+}
+
+.cmp-row:hover td {
+  background: var(--hover, rgba(43, 124, 211, 0.08));
+}
+
+.cmp-row.warn td:nth-child(3) {
+  color: #a86b00;
+  font-weight: 600;
+}
+
+.cmp-row.bad td:nth-child(3) {
+  color: #c42b1c;
+  font-weight: 600;
+}

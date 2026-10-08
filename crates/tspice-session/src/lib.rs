@@ -19,6 +19,7 @@ pub mod measure;
 pub mod ops;
 pub mod pipeline;
 pub mod plot;
+pub mod prep;
 pub mod results;
 
 use std::collections::BTreeMap;
@@ -178,11 +179,26 @@ pub struct JobInfo {
     pub elapsed_s: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub summary: Option<RunSummary>,
+    /// 1-based `.step` point being simulated.
+    #[serde(default)]
+    pub step: usize,
+    /// Number of `.step` points (1 when not stepped; 0 before the run starts).
+    #[serde(default)]
+    pub steps: usize,
+    /// End of the analysis axis (`tstop`, ...), when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub x_end: Option<f64>,
+    /// The job is paused (see [`Session::pause`]).
+    #[serde(default)]
+    pub paused: bool,
 }
 
 struct JobShared {
     progress: f64,
     x: f64,
+    step: usize,
+    steps: usize,
+    x_end: Option<f64>,
     output: Option<RunOutput>,
     finished_at: Option<f64>,
 }
@@ -194,6 +210,7 @@ struct Job {
     started: Instant,
     shared: Arc<Mutex<JobShared>>,
     cancel: Arc<AtomicBool>,
+    pause: Arc<AtomicBool>,
     handle: Option<std::thread::JoinHandle<()>>,
     collected: bool,
     summary: Option<RunSummary>,
@@ -858,6 +875,9 @@ impl Session {
         let shared = Arc::new(Mutex::new(JobShared {
             progress: 0.0,
             x: 0.0,
+            step: 0,
+            steps: 0,
+            x_end: None,
             output: None,
             finished_at: None,
         }));
@@ -887,9 +907,21 @@ impl Session {
                 }
             })
         };
+        let pause = Arc::new(AtomicBool::new(false));
+        let detail: pipeline::ProgressDetailFn = {
+            let shared = shared.clone();
+            Arc::new(move |d: pipeline::ProgressDetail| {
+                let mut s = shared.lock().unwrap();
+                s.step = d.step;
+                s.steps = d.steps;
+                s.x_end = d.x_end;
+            })
+        };
         let ctl = RunControl {
             progress: Some(progress),
             cancel: Some(cancel.clone()),
+            pause: Some(pause.clone()),
+            detail: Some(detail),
         };
         let config = self.config.clone();
         let library = self.library.clone();
@@ -925,6 +957,7 @@ impl Session {
                 started: Instant::now(),
                 shared,
                 cancel,
+                pause,
                 handle: Some(handle),
                 collected: false,
                 summary: None,
@@ -979,6 +1012,10 @@ impl Session {
             x: s.x,
             elapsed_s: j.started.elapsed().as_secs_f64(),
             summary: j.summary.clone(),
+            step: s.step,
+            steps: s.steps,
+            x_end: s.x_end,
+            paused: !j.collected && j.pause.load(Ordering::Relaxed),
         })
     }
 
@@ -1001,6 +1038,18 @@ impl Session {
         self.jobs
             .values()
             .any(|j| !j.collected && doc.is_none_or(|d| d == j.doc))
+    }
+
+    /// Pause (or resume) a running job. A paused job holds its solver state
+    /// at the last accepted point; resuming continues the same run, so the
+    /// results equal an uninterrupted run's.
+    pub fn pause(&mut self, id: JobId, paused: bool) -> Result<(), SessionError> {
+        let j = self
+            .jobs
+            .get(&id)
+            .ok_or_else(|| SessionError::NotFound(format!("job {id}")))?;
+        j.pause.store(paused, Ordering::Relaxed);
+        Ok(())
     }
 
     pub fn cancel(&mut self, id: JobId) -> Result<(), SessionError> {

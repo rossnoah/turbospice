@@ -247,3 +247,83 @@
   font-size: 13px;
   color: var(--sch-directive);
 }
+
+.an-preview-note {
+  color: var(--warn);
+  font-weight: 500;
+}
+
+.an-textmode-area {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 120px;
+  font-size: 13px;
+  color: var(--sch-directive);
+  resize: vertical;
+}
+
+.an-choose-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  max-height: 260px;
+  overflow: auto;
+  background: var(--bg-0);
+}
+
+.an-choose-item {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--fg-0);
+  text-align: left;
+  cursor: pointer;
+}
+
+.an-choose-item:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.an-choose-item.active {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 14%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.an-choose-kind {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.an-choose-item code {
+  font-family: var(--font-mono);
+  color: var(--sch-directive);
+}
+
+/* Save/Load state rows (.tran and .fra) */
+.an-staterows {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.an-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.an-state .ts-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.an-state .ts-input:disabled {
+  opacity: 0.55;
+}

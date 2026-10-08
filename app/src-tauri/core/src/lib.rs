@@ -23,6 +23,7 @@ use tspice_schematic::{
 };
 
 mod cmpdb;
+pub mod external;
 mod sim;
 mod symindex;
 
@@ -69,8 +70,15 @@ pub fn decode_log(bytes: &[u8]) -> String {
 pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
     match cmd {
         "sim_run" => to_json(sim::run(parse(args)?)?),
-        "sim_progress" => to_json(sim::progress()),
-        "sim_stop" => to_json(sim::stop()),
+        "sim_progress" => to_json(sim::progress(parse_or_default(args)?)),
+        "sim_jobs" => to_json(sim::jobs()),
+        "sim_pause" => to_json(sim::pause(parse(args)?)),
+        "sim_listing" => to_json(sim::expanded_listing(parse(args)?)?),
+        "sim_live" => to_json(sim::live(parse(args)?)?),
+        "sim_stop" => to_json(sim::stop(parse_or_default(args)?)),
+        "external_prepare" => to_json(external::prepare(&parse(args)?)?),
+        "external_collect" => to_json(external::collect(&parse(args)?)?),
+        "meas_run" => to_json(sim::meas_run(parse(args)?)?),
         "schematic_open" => to_json(schematic_open(parse(args)?)?),
         "schematic_parse" => {
             let a: TextArgs = parse(args)?;
@@ -184,6 +192,14 @@ pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
 
 fn parse<T: for<'de> Deserialize<'de>>(v: Value) -> Result<T, String> {
     serde_json::from_value(v).map_err(|e| format!("bad arguments: {e}"))
+}
+
+/// Like [`parse`], but `null`/missing arguments give the default.
+fn parse_or_default<T: for<'de> Deserialize<'de> + Default>(v: Value) -> Result<T, String> {
+    if v.is_null() {
+        return Ok(T::default());
+    }
+    parse(v)
 }
 
 fn to_json<T: Serialize>(v: T) -> Result<Value, String> {
@@ -636,11 +652,14 @@ mod tests {
         };
         assert!((v - 2.0).abs() < 1e-9, "{v}");
         assert!(
-            !call("sim_progress", json!({})).unwrap()["running"]
+            !call("sim_progress", json!({ "path": p })).unwrap()["running"]
                 .as_bool()
                 .unwrap()
         );
-        assert_eq!(call("sim_stop", json!({})).unwrap(), json!(false));
+        assert_eq!(
+            call("sim_stop", json!({ "path": p })).unwrap(),
+            json!(false)
+        );
         // A broken netlist reports structured diagnostics.
         let r = call(
             "sim_run",
@@ -649,6 +668,92 @@ mod tests {
         .unwrap();
         assert_ne!(r["status"], "ok");
         assert!(!r["diagnostics"].as_array().unwrap().is_empty() || !r["error"].is_null());
+    }
+
+    #[test]
+    fn concurrent_jobs_pause_and_stop() {
+        let d = tmp("jobs");
+        let long =
+            "* long\nV1 in 0 SINE(0 1 10k)\nR1 in out 1k\nC1 out 0 10n\n.tran 0 2 0 1u\n.end\n";
+        let paths: Vec<PathBuf> = ["a.cir", "b.cir"].iter().map(|n| d.join(n)).collect();
+        let handles: Vec<_> = paths
+            .iter()
+            .map(|p| {
+                let p = p.clone();
+                let text = long.to_string();
+                std::thread::spawn(move || {
+                    call(
+                        "sim_run",
+                        json!({ "path": p, "text": text, "searchPaths": [] }),
+                    )
+                    .unwrap()
+                })
+            })
+            .collect();
+        // Both run at once.
+        let t0 = std::time::Instant::now();
+        loop {
+            let jobs = call("sim_jobs", json!({})).unwrap();
+            let mine = jobs
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|j| j["path"].as_str().is_some_and(|p| p.contains("-jobs")))
+                .count();
+            if mine == 2 {
+                break;
+            }
+            assert!(t0.elapsed().as_secs() < 20, "jobs never both started");
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        // Pause both, check one is frozen.
+        let a = paths[0].to_string_lossy().to_string();
+        for p in &paths {
+            assert_eq!(
+                call("sim_pause", json!({ "path": p, "paused": true })).unwrap(),
+                json!(true)
+            );
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let p1 = call("sim_progress", json!({ "path": a })).unwrap();
+        assert_eq!(p1["paused"], true);
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let p2 = call("sim_progress", json!({ "path": a })).unwrap();
+        assert_eq!(p1["x"], p2["x"]);
+        assert!(p2["steps"].as_u64().unwrap() <= 1);
+        // Stop both: they end "cancelled" with partial results.
+        for p in &paths {
+            assert_eq!(call("sim_stop", json!({ "path": p })).unwrap(), json!(true));
+        }
+        for h in handles {
+            let r = h.join().unwrap();
+            assert_eq!(r["status"], "cancelled", "{r}");
+            assert!(r["stoppedAt"].as_f64().is_some(), "{r}");
+            assert!(r["rawPath"].is_string(), "{r}");
+        }
+        for p in &paths {
+            assert_eq!(
+                call("sim_progress", json!({ "path": p })).unwrap()["running"],
+                false
+            );
+        }
+    }
+
+    #[test]
+    fn listing_and_live_json() {
+        let d = tmp("listing");
+        let p = d.join("x.cir");
+        let text = "* x\nV1 a 0 1\nR1 a 0 {1k*2}\n.op\n.end\n";
+        let r = call("sim_listing", json!({ "path": p, "text": text })).unwrap();
+        assert!(r["text"].as_str().unwrap().contains("R1 a 0 r=2000"), "{r}");
+        let r = call("sim_run", json!({ "path": p, "text": "* x\nV1 a 0 PULSE(0 1 0 1u)\nR1 a b 1k\nC1 b 0 1n\n.tran 10u\n.end\n" })).unwrap();
+        assert_eq!(r["status"], "ok");
+        let live = call("sim_live", json!({ "path": p, "have": [] })).unwrap();
+        assert_eq!(live["analysis"], "tran");
+        let n = live["runs"][0]["points"].as_u64().unwrap();
+        assert!(n > 2);
+        let again = call("sim_live", json!({ "path": p, "have": [n] })).unwrap();
+        assert_eq!(again["runs"][0]["points"], 0);
     }
 
     #[test]

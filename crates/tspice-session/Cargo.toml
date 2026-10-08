@@ -10,6 +10,7 @@ tspice-netlist.workspace = true
 tspice-schematic.workspace = true
 tspice-sim.workspace = true
 tspice-wave.workspace = true
+tspice-units.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 schemars.workspace = true

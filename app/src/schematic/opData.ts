@@ -104,3 +104,41 @@ export function dataflagText(op: OpValues | null, scene: Pick<Scene, "sch" | "sy
   const v = opValue(op, expr);
   return v === undefined ? expr : `${expr} = ${formatOp(expr, v)}`;
 }
+
+/** One row of an `.op`/`.tf` result table. */
+export interface OpRow {
+  name: string;
+  value: number;
+  /** `voltage`, `device_current`, `transfer`, ... */
+  kind: string;
+}
+
+/** Rows of an `.op` or `.tf` dataset (first run), voltages first then currents, by name. */
+export function opRows(ds: WaveDataset): OpRow[] {
+  if ((ds.analysis !== "op" && ds.analysis !== "tf") || !ds.runs.length) return [];
+  const run = ds.runs[0];
+  const rows: OpRow[] = [];
+  ds.variables.forEach((v, i) => {
+    const col = run.re[i];
+    if (!col || !col.length) return;
+    // a stepped .op starts with the step value; it isn't a result
+    if (ds.analysis === "op" && i === 0 && v.kind === "other" && !/\(/.test(v.name)) return;
+    rows.push({ name: v.name, value: col[0], kind: ds.analysis === "tf" ? "transfer" : v.kind });
+  });
+  const rank = (r: OpRow) => (/^v\(/i.test(r.name) ? 0 : /^i/i.test(r.name) ? 1 : 2);
+  return rows.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+}
+
+/**
+ * Plain-text listing of the rows (Copy as text). `ltspice` lays it out as
+ * LTspice's log does (`V(out):\t 2.5\t voltage`); otherwise aligned columns
+ * with engineering units.
+ */
+export function opText(rows: readonly OpRow[], ltspice: boolean, title = "Operating Point"): string {
+  if (ltspice) {
+    const kindWord = (k: string) => (k === "device_current" || k === "current" ? "device_current" : k === "voltage" ? "voltage" : k);
+    return `       --- ${title} ---\n\n${rows.map((r) => `${r.name}:\t ${Number(r.value.toPrecision(6))}\t ${kindWord(r.kind)}`).join("\n")}\n`;
+  }
+  const w = Math.max(8, ...rows.map((r) => r.name.length));
+  return rows.map((r) => `${r.name.padEnd(w)}  ${formatOp(r.name, r.value)}`).join("\n") + "\n";
+}
