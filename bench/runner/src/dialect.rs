@@ -95,9 +95,7 @@ pub fn translate(engine: &str, mode: Mode, case: &Case) -> String {
 /// A bipolar `.model` card that selects VBIC with LTspice's number (`Level=9`).
 fn is_vbic_model(line: &str) -> bool {
     let l = line.to_ascii_lowercase().replace(' ', "");
-    l.starts_with(".model")
-        && (l.contains("npn(") || l.contains("pnp("))
-        && l.contains("level=9")
+    l.starts_with(".model") && (l.contains("npn(") || l.contains("pnp(")) && l.contains("level=9")
 }
 
 /// ngspice numbers VBIC `level=4` (LTspice: 9); the parameter names are the same.

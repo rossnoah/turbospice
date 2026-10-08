@@ -787,7 +787,9 @@ fn speed_section(m: &mut String, inp: &ReportInput, all: &[&CaseReport], others:
             m,
             "The same code compiled for arm64 and for x86-64, the x86-64 build running under Rosetta 2, on {} ({}). \
              Ratio = x86-64 time / arm64 time, best of {} runs each.\n",
-            c.get("machine").and_then(|v| v.as_str()).unwrap_or("this machine"),
+            c.get("machine")
+                .and_then(|v| v.as_str())
+                .unwrap_or("this machine"),
             c.get("date").and_then(|v| v.as_str()).unwrap_or(""),
             c.get("reps").and_then(|v| v.as_u64()).unwrap_or(0)
         );
@@ -830,7 +832,9 @@ fn speed_section(m: &mut String, inp: &ReportInput, all: &[&CaseReport], others:
                 m,
                 "Wine start-up: a one-resistor `.op` circuit takes {w:.2} s of process wall time through `ltspice-run` \
                  (median of {} runs), of which LTspice reports {e:.3} s as its elapsed time.\n",
-                c.pointer("/wine/runs").and_then(|v| v.as_u64()).unwrap_or(0)
+                c.pointer("/wine/runs")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0)
             );
         }
     }

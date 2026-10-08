@@ -187,8 +187,7 @@ pub fn load_average() -> Option<f64> {
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .filter(|t| !t.trim().is_empty())
         .or_else(|| std::fs::read_to_string("/proc/loadavg").ok())?;
-    text.split_whitespace()
-        .find_map(|t| t.parse::<f64>().ok())
+    text.split_whitespace().find_map(|t| t.parse::<f64>().ok())
 }
 
 fn rand_u64() -> u64 {
@@ -393,7 +392,8 @@ pub fn run(
             r.wall_s = r.engine_s.unwrap_or(wall);
             let raw = dir.join(format!("{stem}.raw"));
             let log_fatal = ltspice_unrecovered(&log);
-            let fatal = timestep_like(&log_fatal) || log_fatal.to_ascii_lowercase().contains("error");
+            let fatal =
+                timestep_like(&log_fatal) || log_fatal.to_ascii_lowercase().contains("error");
             // A run that LTspice finished always logs its elapsed time; without it the .raw is
             // partial (the oracle script's alarm stopped LTspice).
             let finished = log.contains("Total elapsed time");
