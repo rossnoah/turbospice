@@ -1,0 +1,10 @@
+* An A-device without Trise does not locate its threshold: the output jumps
+* at the first accepted point past the crossing, and the step grows again.
+* tspice: tier=tolerance points=0.05
+V1 in 0 PWL(0 0 0.5 5 1 0)
+A1 in 0 0 0 0 0 out 0 SCHMITT Vt=1.8 Vh=10m
+R1 out x 1k
+C1 x 0 10u
+.tran 1
+.options numdgt=16 plotwinsize=0
+.end

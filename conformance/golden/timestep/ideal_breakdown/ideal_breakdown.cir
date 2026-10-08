@@ -1,0 +1,10 @@
+* Idealized diode with a reverse knee (Vrev/Rrev) on a triangle: no step
+* cut at either knee.
+* tspice: tier=tolerance points=0.02
+V1 in 0 PWL(0 -8 1m 8 2m -8)
+D1 in out DZ
+R1 out 0 1k
+.model DZ D(Ron=1 Roff=100k Vfwd=0.5 Vrev=5 Rrev=2)
+.tran 2m
+.options numdgt=16 plotwinsize=0
+.end

@@ -271,6 +271,24 @@ pub fn compare_waves(ours: &Dataset, golden: &Dataset, meta: &CaseMeta) -> Vec<C
         ));
         return out;
     }
+    if l.points.is_finite() && golden.analysis == tspice_wave::dataset::AnalysisKind::Transient {
+        for (r, (gr, or)) in golden.runs.iter().zip(&ours.runs).enumerate() {
+            let (g, o) = (gr.axis().len(), or.axis().len());
+            let ratio = o.max(g) as f64 / o.min(g).max(1) as f64 - 1.0;
+            let name = if golden.runs.len() > 1 {
+                format!("run {} time points", r + 1)
+            } else {
+                "time points".into()
+            };
+            out.push(check(
+                "points",
+                name,
+                ratio,
+                l.points,
+                format!("{o} points vs LTspice {g}"),
+            ));
+        }
+    }
     let switching = meta.edge_level.is_some();
     for (gi, gv) in golden.variables.iter().enumerate().skip(1) {
         if !meta.signals.is_empty()

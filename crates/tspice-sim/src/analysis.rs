@@ -822,6 +822,11 @@ fn tran(
             growth.min(lte)
         };
         let hint = eng.step_hint(t);
+        if debug {
+            eprintln!(
+                "tran: accepted t={t:e} hnew={hnew:e} hint={hint:e} event={event} restart={restart}"
+            );
+        }
         hnew = hnew.min(hint);
         // planned step before the hmax cap: doubles while capped
         let capped = !first && !hit_bp && !hit_corner && plan > hstep * (1.0 + 1e-12);
@@ -843,7 +848,7 @@ fn tran(
         if restart {
             // after a located switch event: 16x the crossing step (oracle),
             // then the usual doubling
-            hnew = 16.0 * hstep;
+            hnew = (16.0 * hstep).min(hint);
         }
         if hit_bp {
             order = 1;

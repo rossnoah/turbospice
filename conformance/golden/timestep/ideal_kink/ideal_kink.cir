@@ -1,0 +1,11 @@
+* Idealized diode (Ron/Roff/Vfwd): its knees are not located and do not
+* restart the integration.
+* tspice: tier=tolerance points=0.02
+V1 in 0 SINE(0 5 1k)
+D1 in out DI
+R1 out 0 1k
+C1 out 0 1u
+.model DI D(Ron=0.1 Roff=1Meg Vfwd=0.7)
+.tran 3m
+.options numdgt=16 plotwinsize=0
+.end

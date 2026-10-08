@@ -158,7 +158,11 @@ impl<const N: usize> Kernel<N> {
         let mut conv = true;
         if check && self.have_last {
             // at an operating point every terminal is tested
-            let ncheck = if ck.is_tran() { self.n_check.min(nt) } else { nt };
+            let ncheck = if ck.is_tran() {
+                self.n_check.min(nt)
+            } else {
+                nt
+            };
             for k in 0..ncheck {
                 let mut ihat = self.last_i[k];
                 for m in 0..nc {

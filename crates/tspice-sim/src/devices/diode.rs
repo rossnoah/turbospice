@@ -589,29 +589,12 @@ impl DeviceGroup for DiodeGroup {
             push("fid", d.ai, d.k, c.flicker(d.mp.kf, d.mp.af, id));
         }
     }
-    fn trunc(&self, c: &TruncCtx, x: &[f64], xp: &[f64]) -> f64 {
+    fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
         let mut dt = f64::INFINITY;
-        let h = c.integ.h[0];
         for d in &self.devs {
-            if let Some(ip) = &d.mp.ideal {
-                // locate region changes of the piecewise-linear diode
-                let (r0, r1) = (c.st.s[0][d.s + S_REG], c.st.s[1][d.s + S_REG]);
-                if r0 != r1 {
-                    let v0 = xp[d.ai] - xp[d.k];
-                    let v1 = x[d.ai] - x[d.k];
-                    let thr = if r0 == 1.0 || r1 == 1.0 {
-                        ip.vfwd
-                    } else {
-                        -ip.vrev
-                    };
-                    let frac = if v1 != v0 {
-                        ((thr - v0) / (v1 - v0)).clamp(0.0, 1.0)
-                    } else {
-                        1.0
-                    };
-                    dt = dt.min((frac * h * (1.0 - 1e-3)).max(c.hmin));
-                }
-            }
+            // The knees of the idealized diode are not located and do not
+            // restart the integration: LTspice's grid steps straight over
+            // them (oracle: timestep/ideal_kink, timestep/ideal_rect).
             if d.cap != 0.0 || d.cj != 0.0 || d.mp.tt != 0.0 {
                 dt = dt.min(c.charge_step(d.s + S_Q));
             }
@@ -621,7 +604,15 @@ impl DeviceGroup for DiodeGroup {
     fn accept(&mut self, _x: &[f64], st: &States, _time: f64) {
         for d in &self.devs {
             if d.mp.ideal.is_some() {
-                if st.s[1][d.s + S_REG] != st.s[2][d.s + S_REG] {
+                // a region change is not located (see `trunc`) and keeps the
+                // trapezoidal rule while the diode voltage moves smoothly
+                // through the knee (timestep/ideal_kink); a jump of more than
+                // a volt across it (the diode leaves a node floating, DCM
+                // onset in sim/buck) restarts with backward Euler, otherwise
+                // the trapezoidal rule rings on that node for good
+                let (r1, r2) = (st.s[1][d.s + S_REG], st.s[2][d.s + S_REG]);
+                let jump = (st.s[1][d.s + S_VD] - st.s[2][d.s + S_VD]).abs();
+                if r1 != r2 && jump > 1.0 {
                     self.event = true;
                 }
                 continue;
