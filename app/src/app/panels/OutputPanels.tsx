@@ -141,21 +141,22 @@ export function NetlistTab(): JSX.Element {
   );
 }
 
-/** A netlist line with LTspice's `§` markers explained: `X§X1` dims the `§`, `;§pnba` becomes a "pins: …" chip. */
+/** A netlist line with LTspice's `§` markers explained: `X§X1` shows as `X1`, `;§pnba` becomes a "pins: …" chip. */
 function NetlistLine({ text }: { text: string }): JSX.Element {
   if (!text) return <>{" "}</>;
   if (!text.includes("§")) return <>{text}</>;
   const { section, annotation } = netlisterMarkers(text);
   const end = annotation ? annotation.from : text.length;
   const body = text.slice(0, end);
+  // `X§X1` reads as the schematic name `X1`; the file keeps the § for LTspice.
   const head =
     section && section.at < end ? (
       <>
-        {body.slice(0, section.at)}
-        <span className="nl-section" title={`${section.element} is the schematic part ${section.inst}; results call it ${section.inst.toLowerCase()}.`}>
-          §
+        {body.slice(0, section.at - 1)}
+        <span className="nl-section" title={`The schematic part ${section.inst}, written to the file as ${section.element}: LTspice's netlister marks schematic instance names with §. Results call it ${section.inst}.`}>
+          {section.inst}
         </span>
-        {body.slice(section.at + 1)}
+        {body.slice(section.at + 1 + section.inst.length)}
       </>
     ) : (
       body
