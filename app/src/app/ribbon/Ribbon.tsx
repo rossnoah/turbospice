@@ -10,6 +10,7 @@ import type { IconComponent } from "./eeIcons";
 import { iconStyle } from "./iconColors";
 import { officeIcon } from "./officeIcons";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type JSX } from "react";
+import { createPortal } from "react-dom";
 import { formatKey, keysFor } from "../../commands/keymap";
 import { commandRan, commandsChanged, describe, getCommand, isEnabled, type Context } from "../../commands/registry";
 import { wavePrefs } from "../../waveform/prefs";
@@ -375,6 +376,7 @@ export function Ribbon(): JSX.Element {
   };
   const showBody = !collapsed || dropped;
 
+
   return (
     <div ref={rootRef} className={`rb-root${collapsed ? " collapsed" : ""}`}>
       <div className="rb-titlebar" {...DRAG_REGION}>
@@ -464,7 +466,8 @@ export function Ribbon(): JSX.Element {
           })}
         </div>
       )}
-      {bs && <Backstage />}
+      {/* At the top of the page, over every floating panel (G-07). */}
+      {bs && createPortal(<Backstage />, document.querySelector(".ts-app") ?? document.body)}
     </div>
   );
 }

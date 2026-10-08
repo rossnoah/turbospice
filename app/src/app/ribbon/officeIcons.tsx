@@ -842,6 +842,7 @@ const ALIAS: Record<string, string> = {
   showHiddenText: "anchors",
   pageView: "printPreview",
   infoBadges: "problems",
+  declutter: "anchors",
   upToParent: "openSheet",
   syncBlockSymbol: "pinTable",
   exportSubckt: "saveAs",

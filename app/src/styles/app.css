@@ -264,6 +264,8 @@ code {
      column and push the tile above off the window (REVIEW-2 G-06). */
   min-width: 0;
   min-height: 0;
+  /* A long line in one tile (a mode hint) must not widen every tile past the window (G-06). */
+  min-width: 0;
   background: var(--bg-0);
 }
 .ts-workspace.row {

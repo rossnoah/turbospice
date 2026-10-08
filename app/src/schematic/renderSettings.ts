@@ -36,6 +36,11 @@ export interface RenderSettings {
   showHiddenText: boolean;
   /** Show info-level live-diagnostic badges on the canvas. */
   infoBadges: boolean;
+  /**
+   * Nudge symbol attribute text that lands on a wire, a net or data label or
+   * another part's text (display only; the file keeps the symbol's windows).
+   */
+  declutter: boolean;
 }
 
 export const DEFAULT_FONT: SchematicFont = { family: "Arial", sizeScale: 1, bold: true };
@@ -48,6 +53,7 @@ export const DEFAULT_RENDER_SETTINGS: RenderSettings = {
   pageView: false,
   showHiddenText: false,
   infoBadges: false,
+  declutter: true,
 };
 
 const KEY = "tspice.schematic.render.v1";
@@ -115,7 +121,7 @@ export interface RenderCommandHost {
  * (or null); toggles work without one.
  */
 export function renderCommands(getActive: () => RenderCommandHost | null): CommandDef[] {
-  const toggle = (id: string, title: string, key: "showHiddenText" | "pageView" | "infoBadges", icon: LucideIcon, keywords: string): CommandDef => ({
+  const toggle = (id: string, title: string, key: "showHiddenText" | "pageView" | "infoBadges" | "declutter", icon: LucideIcon, keywords: string): CommandDef => ({
     id,
     title,
     category: "View",
@@ -142,6 +148,7 @@ export function renderCommands(getActive: () => RenderCommandHost | null): Comma
     toggle("sch.showHiddenText", "Show Hidden Attribute Text", "showHiddenText", Eye, "invisible attributes windows reveal"),
     toggle("sch.pageView", "Page View", "pageView", StickyNote, "sheet paper page border"),
     toggle("sch.infoBadges", "Show Info Badges", "infoBadges", Info, "diagnostics hints markers"),
+    toggle("sch.declutter", "Tidy Attribute Labels", "declutter", Eye, "label overlap crowding collision text placement nudge"),
     withDoc("sch.copyImage", "Copy Schematic Image", ClipboardCopy, "clipboard picture bitmap png", (h) => h.copyImage()),
     withDoc("sch.exportPng", "Export Schematic as PNG…", ImageIcon, "image picture bitmap save", (h) => h.exportImage("png")),
     withDoc("sch.exportSvg", "Export Schematic as SVG…", FileImage, "vector image save", (h) => h.exportImage("svg")),

@@ -102,7 +102,7 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
           {s.panes.map((p, i) => (
             <PaneSlot key={p.id} weight={p.weight / total}>
               {i > 0 && <Splitter doc={doc} upper={s.panes[i - 1].id} lower={p.id} />}
-              <PlotPane doc={doc} pane={p} xLabels={xLabelsFor(i)} rightAxis={rightAxis} active={s.panes.length > 1 && p.id === s.activePane} activeTrace={s.activeTrace} />
+              <PlotPane doc={doc} pane={p} xLabels={xLabelsFor(i)} rightAxis={rightAxis} active={s.panes.length > 1 && p.id === s.activePane} activeTrace={s.activeTrace} peers={models} />
             </PaneSlot>
           ))}
         </div>

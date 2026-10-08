@@ -10,6 +10,7 @@ import { anyModalOpen } from "../ui/modal";
 import { workspace } from "../workspace/workspace";
 import { cheatSheetOpen } from "./help/cheatSheetState";
 import { paletteOpen } from "./palette";
+import { backstageOpen } from "./ribbon/Backstage";
 
 let last = { id: "", t: 0 };
 
@@ -81,6 +82,13 @@ export function installKeyboard(): () => void {
     // Help works on top of dialogs too (it opens at the dialog's topic).
     if ((anyModalOpen() && lookupKey("global", key) !== "help.contents") || contextMenuOpen()) return;
     if (paletteOpen.get() && key !== "Ctrl+K") return;
+    // The first Esc closes the keyboard cheat sheet (G-07).
+    if (key === "Escape" && cheatSheetOpen.get() && !backstageOpen.get()) {
+      e.preventDefault();
+      e.stopPropagation();
+      cheatSheetOpen.set(false);
+      return;
+    }
     const editable = isEditable(e.target);
     // Esc closes the keyboard cheat sheet first; the next Esc reaches the editor (G-07).
     // A focused text field gets its Esc first (the bubble-phase fallback below closes the sheet if the field didn't use it).

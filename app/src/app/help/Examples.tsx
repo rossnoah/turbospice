@@ -106,6 +106,25 @@ export function useExampleThumb(file: string): string | null {
   return src;
 }
 
+/** Thumbnail of a bundled example (data URL), or null when it can't be drawn. */
+export function exampleThumbnail(file: string): Promise<string | null> {
+  return exampleThumb(file).catch(() => null);
+}
+
+/** A thumbnail box: the image when ready, else `fallback` (or "Rendering…"). */
+export function ThumbImage({ id, load, alt, fallback, className = "ts-ex-thumb" }: { id: string; load: () => Promise<string | null>; alt: string; fallback?: JSX.Element; className?: string }): JSX.Element {
+  const [src, setSrc] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    void load().then((v) => live && setSrc(v));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+  return <div className={className}>{src ? <img src={src} alt={alt} /> : src === null && fallback ? fallback : <span className="ts-dim">{src === null ? "No preview" : "Rendering…"}</span>}</div>;
+}
+
 function Thumb({ e }: { e: ExampleEntry }) {
   const src = useExampleThumb(e.file);
   return <div className="ts-ex-thumb">{src ? <img src={src} alt={`${e.title} schematic`} /> : <span className="ts-dim">Rendering…</span>}</div>;

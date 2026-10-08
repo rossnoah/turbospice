@@ -54,6 +54,8 @@ import { workspace } from "../../workspace/workspace";
 import { openPath } from "../documents";
 import { contextMenuFor } from "../menuSpec";
 import { revealPath } from "../platformOps";
+import { exampleEntries, exampleThumbnail, openExampleCopy, openExamplesGallery, ThumbImage } from "../help/Examples";
+import { notify } from "../../ui/toast";
 import { ColorIcon } from "./Ribbon";
 import "./backstage.css";
 
@@ -186,6 +188,51 @@ export function RecentList({ onOpen, limit }: { onOpen?: () => void; limit?: num
       {pinned.map(row)}
       {pinned.length > 0 && rest.length > 0 && <div className="bs-recent-group">Older</div>}
       {rest.map(row)}
+    </div>
+  );
+}
+
+/**
+ * Bundled examples with rendered thumbnails (Office's "New" gallery);
+ * `limit` trims the list and adds a "More" card.
+ */
+export function TemplateGallery({ close, limit }: { close: () => void; limit?: number }): JSX.Element {
+  const all = exampleEntries();
+  const shown = limit === undefined ? all : all.slice(0, limit);
+  return (
+    <div className="bs-gallery" data-testid="template-gallery">
+      {shown.map((e) => (
+        <button
+          key={e.file}
+          className="bs-gcard"
+          data-example={e.file}
+          title={e.description}
+          onClick={() => {
+            close();
+            void openExampleCopy(e)
+              .then((d) => d?.focus())
+              .catch((err: unknown) => notify(`Couldn't open ${e.title}: ${err instanceof Error ? err.message : String(err)}`, "error"));
+          }}
+        >
+          <ThumbImage id={e.file} className="bs-gthumb" load={() => exampleThumbnail(e.file)} alt={`${e.title} schematic`} />
+          <b>{e.title}</b>
+          <small>{e.category}</small>
+        </button>
+      ))}
+      {limit !== undefined && all.length > shown.length && (
+        <button
+          className="bs-gcard more"
+          onClick={() => {
+            close();
+            void openExamplesGallery();
+          }}
+        >
+          <div className="bs-gthumb blank">
+            <Library size={30} />
+          </div>
+          <b>More examples…</b>
+        </button>
+      )}
     </div>
   );
 }
@@ -335,6 +382,8 @@ export function Backstage(): JSX.Element {
               <Tile icon={FileText} title="Netlist" cmd="file.newNetlist" />
               <Tile icon={Shapes} title="Symbol" cmd="file.newSymbol" />
             </div>
+            <div className="bs-section">Examples</div>
+            <TemplateGallery close={close} />
           </>
         )}
         {page === "open" && (

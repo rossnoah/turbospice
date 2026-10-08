@@ -121,6 +121,13 @@ describe("completionsAt", () => {
 });
 
 describe("hoverDocAt", () => {
+  it("explains LTspice's section-sign instance names (G-03)", () => {
+    const d = hover("X§X|1 N001 0 out opamp");
+    expect(d?.title).toBe("X§X1");
+    expect(d?.text).toMatch(/V\(x1:node\)/);
+    expect(hover("R§LO|AD a b 1k")?.text).toMatch(/I\(LOAD\)/);
+    expect(hover("R1| a b 1k")).toBeNull();
+  });
   it("documents dot commands, including aliases", () => {
     const d = hover(".tr|an 1m");
     expect(d?.title).toBe(".tran");

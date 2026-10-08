@@ -97,6 +97,9 @@ export const DESCRIPTIONS: Record<string, string> = {
   // ---- Schematic: simulate and view
   "sch.configureAnalysis": "Set up the analysis (.tran, .ac, .dc, .op, .noise, .tf) with a guided dialog.",
   "sch.step": "Sweep a parameter, source or temperature with .step.",
+  "wave.configureAnalysis": "Change the analysis of the schematic this plot came from.",
+  "wave.step": "Set up a .step sweep on the schematic this plot came from.",
+  "wave.directive": "Place a SPICE directive on the schematic this plot came from.",
   "sch.opLabel": "Place a label that shows the .op voltage of the net it sits on.",
   "sch.resetT0": "Clear the waveforms computed so far while the simulation keeps running.",
   "sch.zoomArea": "Drag a rectangle to zoom into.",
@@ -271,6 +274,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "sch.showHiddenText": "Show attribute text that is set to invisible, dimmed (Ctrl+Alt+Shift+U).",
   "sch.pageView": "Draw the drawing sheet as a page on a desk instead of an endless canvas.",
   "sch.infoBadges": "Show informational hints from live diagnostics on the canvas, not just warnings and errors.",
+  "sch.declutter": "Move part names and values off wires and other labels on screen; the saved schematic keeps their positions.",
   "sch.exportPng": "Save a picture of the whole schematic as a PNG image.",
   "sch.exportSvg": "Save the whole schematic as a scalable SVG vector image.",
   "net.gotoDefinition": "Jump to the .subckt, .model or .param the name at the cursor refers to (F12, or Ctrl+click).",

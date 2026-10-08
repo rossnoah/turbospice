@@ -206,6 +206,7 @@ function schematicMenus(): MenuSpec[] {
         c("sch.showHiddenText", "Show Hidden Attribute Text"),
         c("sch.pageView", "Page View"),
         c("sch.infoBadges", "Show Info Badges"),
+        c("sch.declutter", "Tidy Attribute Labels"),
         c("sch.showOpFlags", "Show .op Data Labels"),
         c("sch.problems", "Show Problems"),
         sep,

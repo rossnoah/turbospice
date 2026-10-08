@@ -154,7 +154,7 @@ describe("step colours (R1-04)", () => {
     expect(stepColor(C, one.lines[0], 1, one.stepCount)).not.toBe(C.trace(one.lines[0].trace.color));
   });
   it("trace names are neutral in stepped plots, coloured otherwise", () => {
-    const C = plotColors("ltspice");
+    const C = plotColors("publication");
     expect(traceLabelColor(C, { color: 1 }, true)).toBe(C.fg);
     expect(traceLabelColor(C, { color: 1 }, false)).toBe(C.trace(1));
     expect(traceLabelColor(C, { color: 1, rgb: "#123456" }, true)).toBe("#123456");
@@ -212,6 +212,15 @@ describe("step palette", () => {
       expect(C.step(0)).not.toBe(C.step(10));
       expect(C.step(1)).not.toBe(C.step(11));
     }
+  });
+  it("LTspice style (G-12): steps start in LTspice's trace order, names keep their colour, no step key", () => {
+    const C = plotColors("ltspice");
+    expect([0, 1, 2].map((i) => C.step(i))).toEqual(LTSPICE_TRACES.slice(0, 3));
+    const later = Array.from({ length: 30 }, (_, i) => C.step(i));
+    expect(new Set(later).size).toBe(later.length);
+    expect(traceLabelColor(C, { color: 0 }, true)).toBe(C.trace(0));
+    expect(C.style.stepKey).toBe(false);
+    expect(plotColors("publication").style.stepKey).toBe(true);
   });
 });
 
@@ -343,5 +352,28 @@ describe("floating card spots", () => {
   });
   it("are none when the card is taller than the plot area", () => {
     expect(cardSpots(g, 220, g.b - g.t)).toEqual([]);
+  });
+});
+
+describe("publication export defaults (G-11)", () => {
+  it("keeps tick and title units consistent: plain ticks under Time (ms)", () => {
+    const t = linearTicks(0, 0.005, 6);
+    const labels = tickLabels(t, "s", false, plotColors("publication").style);
+    expect(labels.every((l) => /^[−\d.]+$/.test(l))).toBe(true);
+    expect(labels).toContain("5");
+    // Other styles keep the unit on every tick.
+    expect(tickLabels(t, "s", false, plotColors("app").style)).toContain("5ms");
+    const ds = stepped();
+    const cache = new SeriesCache(ds);
+    let st = S.initialState();
+    st = S.addTraces(st, ["V(out)"]);
+    const m = buildPaneModel(ds, cache, st, st.panes[0]);
+    const rec = new RecordingContext(600, 300);
+    const C = plotColors("publication");
+    drawPane(rec as unknown as CanvasRenderingContext2D, paneGeom(600, 300, 1, false, true, C.style), m, cache, { grid: true, markPoints: false, xLabels: true, cursors: [], box: null, activeTrace: null, colors: C });
+    const svg = toSvg(rec);
+    expect(svg).toContain("(ms)<");
+    expect(svg).not.toContain("(s)<");
+    expect(svg).not.toMatch(/>[\d.]+ms</);
   });
 });

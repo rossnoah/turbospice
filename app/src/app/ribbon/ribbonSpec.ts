@@ -145,7 +145,8 @@ export interface RibbonGroup {
   companion?: Context;
 }
 
-export type RibbonTabId = "home" | "insert" | "simulate" | "view" | "waveform" | "tools";
+export type RibbonTabId =
+  "home" | "insert" | "simulate" | "view" | "waveform" | "tools";
 
 export interface RibbonTab {
   id: RibbonTabId;
@@ -155,9 +156,21 @@ export interface RibbonTab {
   contextual?: string;
 }
 
-const L = (command: string, label?: string, icon?: LucideIcon | IconComponent): RibbonButton => ({ command, label, icon, size: "large" });
-const S = (command: string, label?: string, icon?: LucideIcon | IconComponent): RibbonButton => ({ command, label, icon, size: "small" });
-const group = (id: string, label: string, ...items: RibbonButton[]): RibbonGroup => ({ id, label, items });
+const L = (
+  command: string,
+  label?: string,
+  icon?: LucideIcon | IconComponent,
+): RibbonButton => ({ command, label, icon, size: "large" });
+const S = (
+  command: string,
+  label?: string,
+  icon?: LucideIcon | IconComponent,
+): RibbonButton => ({ command, label, icon, size: "small" });
+const group = (
+  id: string,
+  label: string,
+  ...items: RibbonButton[]
+): RibbonGroup => ({ id, label, items });
 
 /** Undo/Redo for the active editor (the Quick Access Toolbar uses these too). */
 export function undoRedoFor(ctx: Context | null): [string, string] {
@@ -176,7 +189,12 @@ export function undoRedoFor(ctx: Context | null): [string, string] {
 /** Quick Access Toolbar (title bar): Save, Undo, Redo, Run. */
 export function quickAccess(ctx: Context | null): RibbonButton[] {
   const [undo, redo] = undoRedoFor(ctx);
-  return [S("file.save", "Save", Save), S(undo, "Undo", Undo2), S(redo, "Redo", Redo2), S("sim.run", "Run", Play)];
+  return [
+    S("file.save", "Save", Save),
+    S(undo, "Undo", Undo2),
+    S(redo, "Redo", Redo2),
+    S("sim.run", "Run", Play),
+  ];
 }
 
 function undoGroup(ctx: Context | null): RibbonGroup {
@@ -184,7 +202,14 @@ function undoGroup(ctx: Context | null): RibbonGroup {
   return group("undo", "Undo", L(undo, "Undo", Undo2), S(redo, "Redo", Redo2));
 }
 
-const simulateQuick = group("run", "Simulate", L("sim.run", "Run", Play), S("sim.pause", "Pause", Pause), S("sim.stop", "Stop", Square), S("sch.configureAnalysis", "Analysis", Settings2));
+const simulateQuick = group(
+  "run",
+  "Simulate",
+  L("sim.run", "Run", Play),
+  S("sim.pause", "Pause", Pause),
+  S("sim.stop", "Stop", Square),
+  S("sch.configureAnalysis", "Analysis", Settings2),
+);
 
 /**
  * Compact groups for an editor that is visible beside the focused one (its
@@ -212,11 +237,40 @@ function homeTab(ctx: Context | null, visible: readonly Context[] = []): RibbonT
     case "symbol":
       groups.push(
         undoGroup(ctx),
-        group("clipboard", "Clipboard", L("sym.duplicate", "Duplicate", Copy), S("sym.delete", "Delete", Trash2)),
-        group("edit", "Edit", S("sym.move", "Move", Move), S("sym.drag", "Stretch", StretchHorizontal), S("sym.rotate", "Rotate", RotateCw), S("sym.mirror", "Mirror", ArrowLeftRight)),
-        group("symbol", "Symbol", L("sym.addPin", "Add Pin", Pin), L("sym.attributes", "Attributes", Tags), S("sym.pinTable", "Pin Order", ListOrdered)),
-        group("hierarchy", "Hierarchy", S("sym.openSheet", "Open Schematic", FileText), S("sym.createSheet", "Create Schematic", FilePlus2)),
-        group("zoom", "Zoom", L("sym.zoomFit", "Fit", Maximize), S("sym.zoomArea", "Zoom Area", ZoomIn), S("sym.zoomBack", "Zoom Back", ZoomOut)),
+        group(
+          "clipboard",
+          "Clipboard",
+          L("sym.duplicate", "Duplicate", Copy),
+          S("sym.delete", "Delete", Trash2),
+        ),
+        group(
+          "edit",
+          "Edit",
+          S("sym.move", "Move", Move),
+          S("sym.drag", "Stretch", StretchHorizontal),
+          S("sym.rotate", "Rotate", RotateCw),
+          S("sym.mirror", "Mirror", ArrowLeftRight),
+        ),
+        group(
+          "symbol",
+          "Symbol",
+          L("sym.addPin", "Add Pin", Pin),
+          L("sym.attributes", "Attributes", Tags),
+          S("sym.pinTable", "Pin Order", ListOrdered),
+        ),
+        group(
+          "hierarchy",
+          "Hierarchy",
+          S("sym.openSheet", "Open Schematic", FileText),
+          S("sym.createSheet", "Create Schematic", FilePlus2),
+        ),
+        group(
+          "zoom",
+          "Zoom",
+          L("sym.zoomFit", "Fit", Maximize),
+          S("sym.zoomArea", "Zoom Area", ZoomIn),
+          S("sym.zoomBack", "Zoom Back", ZoomOut),
+        ),
       );
       break;
     case "waveform":
@@ -231,8 +285,20 @@ function homeTab(ctx: Context | null, visible: readonly Context[] = []): RibbonT
     case "netlist":
       groups.push(
         undoGroup(ctx),
-        group("find", "Find", L("net.find", "Find", Search), S("net.gotoLine", "Go to Line", Hash), S("net.gotoDefinition", "Go to Definition", FileSearch2)),
-        group("models", "Models", L("net.createSymbol", "Create Symbol", FileBox), S("net.openInclude", "Open Include", FileInput), S("net.expandedListing", "Expanded Listing", ListTree)),
+        group(
+          "find",
+          "Find",
+          L("net.find", "Find", Search),
+          S("net.gotoLine", "Go to Line", Hash),
+          S("net.gotoDefinition", "Go to Definition", FileSearch2),
+        ),
+        group(
+          "models",
+          "Models",
+          L("net.createSymbol", "Create Symbol", FileBox),
+          S("net.openInclude", "Open Include", FileInput),
+          S("net.expandedListing", "Expanded Listing", ListTree),
+        ),
         group(
           "helpme",
           "Help me Edit",
@@ -242,9 +308,28 @@ function homeTab(ctx: Context | null, visible: readonly Context[] = []): RibbonT
           S("net.helpInclude", ".inc/.lib", FileInput),
           S("net.helpStatement", ".param/.ic", SquareFunction),
         ),
-        group("run", "Simulate", L("sim.run", "Run", Play), S("sim.stop", "Stop", Square), S("view.log", "Log", ScrollText)),
-        group("generated", "Netlist", L("net.editAsNetlist", "Edit as Netlist", FilePen), S("sim.expandedListing", "Expanded Listing", ListTree), S("net.refreshGenerated", "Refresh", RefreshCw), S("sim.nextProblem", "Next Problem", CircleAlert)),
-        group("text", "Text", S("net.zoomIn", "Larger", ZoomIn), S("net.zoomOut", "Smaller", ZoomOut), S("net.wrap", "Wrap Lines", WrapText)),
+        group(
+          "run",
+          "Simulate",
+          L("sim.run", "Run", Play),
+          S("sim.stop", "Stop", Square),
+          S("view.log", "Log", ScrollText),
+        ),
+        group(
+          "generated",
+          "Netlist",
+          L("net.editAsNetlist", "Edit as Netlist", FilePen),
+          S("sim.expandedListing", "Expanded Listing", ListTree),
+          S("net.refreshGenerated", "Refresh", RefreshCw),
+          S("sim.nextProblem", "Next Problem", CircleAlert),
+        ),
+        group(
+          "text",
+          "Text",
+          S("net.zoomIn", "Larger", ZoomIn),
+          S("net.zoomOut", "Smaller", ZoomOut),
+          S("net.wrap", "Wrap Lines", WrapText),
+        ),
       );
       break;
     case "schematic":
@@ -254,14 +339,37 @@ function homeTab(ctx: Context | null, visible: readonly Context[] = []): RibbonT
         group("edit", "Edit", S("sch.move", "Move", Move), S("sch.drag", "Drag", StretchHorizontal), S("sch.rotate", "Rotate", RotateCw), S("sch.mirror", "Mirror", ArrowLeftRight), S("edit.find", "Find", Search)),
         group("draw", "Draw", L("sch.wire", "Wire", Spline), L("sch.component", "Component", Cpu), S("sch.ground", "Ground", GroundIcon), S("sch.netname", "Net Label", Tag), S("sch.directive", "Directive", DirectiveIcon)),
         simulateQuick,
-        group("zoom", "Zoom", L("sch.zoomFit", "Fit", Maximize), S("sch.zoomArea", "Zoom Area", ZoomIn), S("sch.zoomBack", "Zoom Back", ZoomOut)),
+        group(
+          "zoom",
+          "Zoom",
+          L("sch.zoomFit", "Fit", Maximize),
+          S("sch.zoomArea", "Zoom Area", ZoomIn),
+          S("sch.zoomBack", "Zoom Back", ZoomOut),
+        ),
       );
       break;
     default:
       groups.push(
-        group("new", "New", L("file.new", "Schematic", FilePlus2), S("file.newNetlist", "Netlist", FileText), S("file.newSymbol", "Symbol", Shapes)),
-        group("open", "Open", L("file.open", "Open", FolderOpen), L("file.openExamples", "Examples", BookOpen)),
-        group("help", "Help", L("help.contents", "Help", HelpCircle), S("help.cheatSheet", "Cheat Sheet", Keyboard), S("app.connectAi", "AI Assistant", Bot)),
+        group(
+          "new",
+          "New",
+          L("file.new", "Schematic", FilePlus2),
+          S("file.newNetlist", "Netlist", FileText),
+          S("file.newSymbol", "Symbol", Shapes),
+        ),
+        group(
+          "open",
+          "Open",
+          L("file.open", "Open", FolderOpen),
+          L("file.openExamples", "Examples", BookOpen),
+        ),
+        group(
+          "help",
+          "Help",
+          L("help.contents", "Help", HelpCircle),
+          S("help.cheatSheet", "Cheat Sheet", Keyboard),
+          S("app.connectAi", "AI Assistant", Bot),
+        ),
       );
   }
   groups.push(...companionGroups(ctx, visible));
@@ -275,8 +383,21 @@ function insertTab(ctx: Context | null): RibbonTab {
       label: "Insert",
       groups: [
         group("pins", "Pins", L("sym.addPin", "Pin / Port", Pin)),
-        group("shapes", "Shapes", S("sym.drawLine", "Line", Minus), S("sym.drawRect", "Rectangle", Square), S("sym.drawCircle", "Ellipse", Circle), S("sym.drawArc", "Arc", Rainbow), S("sym.lineStyle", "Line Style", PenLine)),
-        group("text", "Text", L("sym.text", "Text", Type), S("sym.attrWindow", "Attribute Window", Tags)),
+        group(
+          "shapes",
+          "Shapes",
+          S("sym.drawLine", "Line", Minus),
+          S("sym.drawRect", "Rectangle", Square),
+          S("sym.drawCircle", "Ellipse", Circle),
+          S("sym.drawArc", "Arc", Rainbow),
+          S("sym.lineStyle", "Line Style", PenLine),
+        ),
+        group(
+          "text",
+          "Text",
+          L("sym.text", "Text", Type),
+          S("sym.attrWindow", "Attribute Window", Tags),
+        ),
       ],
     };
   }
@@ -295,36 +416,85 @@ function insertTab(ctx: Context | null): RibbonTab {
         S("sch.voltage", "Voltage Source", VoltageIcon),
         S("sch.current", "Current Source", CurrentIcon),
       ),
-      group("wiring", "Wiring", L("sch.wire", "Wire", Spline), S("sch.ground", "Ground", GroundIcon), S("sch.netname", "Net Label", Tag), S("sch.com", "COM", GroundIcon)),
-      group("text", "Text", L("sch.directive", "SPICE Directive", DirectiveIcon), S("sch.comment", "Comment", Type), S("sch.opLabel", ".op Label", Gauge)),
-      group("shapes", "Annotation", S("sch.drawLine", "Line", Minus), S("sch.drawRect", "Rectangle", Square), S("sch.drawCircle", "Circle", Circle), S("sch.drawArc", "Arc", Rainbow)),
+      group(
+        "wiring",
+        "Wiring",
+        L("sch.wire", "Wire", Spline),
+        S("sch.ground", "Ground", GroundIcon),
+        S("sch.netname", "Net Label", Tag),
+        S("sch.com", "COM", GroundIcon),
+      ),
+      group(
+        "text",
+        "Text",
+        L("sch.directive", "SPICE Directive", DirectiveIcon),
+        S("sch.comment", "Comment", Type),
+        S("sch.opLabel", ".op Label", Gauge),
+      ),
+      group(
+        "shapes",
+        "Annotation",
+        S("sch.drawLine", "Line", Minus),
+        S("sch.drawRect", "Rectangle", Square),
+        S("sch.drawCircle", "Circle", Circle),
+        S("sch.drawArc", "Arc", Rainbow),
+      ),
     ],
   };
 }
 
-const simulateTab: RibbonTab = {
-  id: "simulate",
-  label: "Simulate",
-  groups: [
-    group("run", "Run", L("sim.run", "Run", Play), L("sim.pause", "Pause", Pause), L("sim.stop", "Stop", Square), S("sim.clearWaveforms", "Clear Waveforms", Eraser)),
-    group(
-      "setup",
-      "Setup",
-      L("sch.configureAnalysis", "Configure Analysis", Settings2),
-      S("sch.step", ".step Sweep", Repeat),
-      S("sim.makeActive", "Make Active", ListChecks),
-      S("sch.directive", "Directive", DirectiveIcon),
-    ),
-    group("output", "Output", L("view.netlist", "Netlist", FileCode2), S("sim.expandedListing", "Expanded Listing", ListTree), S("view.log", "SPICE Log", ScrollText), S("view.panelMeas", "Measurements", Ruler), S("view.panelOp", "Operating Point", Gauge), S("sim.plotMeas", "Plot .meas", ChartLine)),
-    group("engine", "Engine", L("sim.compare", "Compare with LTspice", GitCompareArrows), S("sim.settings", "Simulator Settings", Settings), S("view.panelCompare", "Comparison", Columns2)),
-  ],
-};
+function simulateTab(ctx: Context | null): RibbonTab {
+  // From a plot, the setup commands act on its schematic (G-10).
+  const s = ctx === "waveform" ? "wave" : "sch";
+  return {
+    id: "simulate",
+    label: "Simulate",
+    groups: [
+      group(
+        "run",
+        "Run",
+        L("sim.run", "Run", Play),
+        L("sim.pause", "Pause", Pause),
+        L("sim.stop", "Stop", Square),
+        S("sim.clearWaveforms", "Clear Waveforms", Eraser),
+      ),
+      group(
+        "setup",
+        "Setup",
+        L(`${s}.configureAnalysis`, "Configure Analysis", Settings2),
+        S(`${s}.step`, ".step Sweep", Repeat),
+        S("sim.makeActive", "Make Active", ListChecks),
+        S(`${s}.directive`, "Directive", DirectiveIcon),
+      ),
+      group(
+        "output",
+        "Output",
+        L("view.netlist", "Netlist", FileCode2),
+        S("sim.expandedListing", "Expanded Listing", ListTree),
+        S("view.log", "SPICE Log", ScrollText),
+        S("view.panelMeas", "Measurements", Ruler),
+        S("view.panelOp", "Operating Point", Gauge),
+        S("sim.plotMeas", "Plot .meas", ChartLine),
+      ),
+      group(
+        "engine",
+        "Engine",
+        L("sim.compare", "Compare with LTspice", GitCompareArrows),
+        S("sim.settings", "Simulator Settings", Settings),
+        S("view.panelCompare", "Comparison", Columns2),
+      ),
+    ],
+  };
+}
 
 function viewTab(ctx: Context | null): RibbonTab {
   const p = ctx === "symbol" ? "sym" : ctx === "waveform" ? "wave" : "sch";
   const show: RibbonButton[] =
     ctx === "waveform"
-      ? [S("wave.grid", "Grid", Grid3x3), S("wave.markPoints", "Data Points", Hash)]
+      ? [
+          S("wave.grid", "Grid", Grid3x3),
+          S("wave.markPoints", "Data Points", Hash),
+        ]
       : ctx === "symbol"
         ? [S("sym.grid", "Grid", Grid3x3), S("sym.anchors", "Anchors", Anchor)]
         : [
@@ -334,15 +504,30 @@ function viewTab(ctx: Context | null): RibbonTab {
             S("sch.showHiddenText", "Hidden Text", Eye),
             S("sch.pageView", "Page View", StickyNote),
             S("sch.infoBadges", "Info Badges", Info),
+            S("sch.declutter", "Tidy Labels", Eye),
           ];
   return {
     id: "view",
     label: "View",
     groups: [
-      group("zoom", "Zoom", L(`${p}.zoomFit`, "Zoom to Fit", Maximize), S(`${p}.zoomArea`, "Zoom Area", ZoomIn), S(`${p}.zoomBack`, "Zoom Back", ZoomOut)),
+      group(
+        "zoom",
+        "Zoom",
+        L(`${p}.zoomFit`, "Zoom to Fit", Maximize),
+        S(`${p}.zoomArea`, "Zoom Area", ZoomIn),
+        S(`${p}.zoomBack`, "Zoom Back", ZoomOut),
+      ),
       group("show", "Show", ...show),
       ...(ctx === "schematic"
-        ? [group("image", "Image", L("sch.copyImage", "Copy Image", ClipboardCopy), S("sch.exportPng", "Export PNG", ImageIcon), S("sch.exportSvg", "Export SVG", FileImage))]
+        ? [
+            group(
+              "image",
+              "Image",
+              L("sch.copyImage", "Copy Image", ClipboardCopy),
+              S("sch.exportPng", "Export PNG", ImageIcon),
+              S("sch.exportSvg", "Export SVG", FileImage),
+            ),
+          ]
         : []),
       group(
         "panels",
@@ -363,7 +548,12 @@ function viewTab(ctx: Context | null): RibbonTab {
         S("view.windowTabs", "Document Tabs", PanelTop),
         S("view.statusbar", "Status Bar", PanelBottom),
       ),
-      group("theme", "Appearance", L("view.toggleTheme", "Dark / Light", Moon), S("view.ribbon", "Collapse Ribbon", PanelTopClose)),
+      group(
+        "theme",
+        "Appearance",
+        L("view.toggleTheme", "Dark / Light", Moon),
+        S("view.ribbon", "Collapse Ribbon", PanelTopClose),
+      ),
     ],
   };
 }
@@ -376,7 +566,13 @@ const waveformTab: RibbonTab = {
   label: "Waveform",
   contextual: "waveform",
   groups: [
-    group("traces", "Traces", L("wave.addTrace", "Add Trace", ListPlus), S("wave.deleteMode", "Delete Traces", Eraser), S("wave.selectSteps", "Select Steps", Layers)),
+    group(
+      "traces",
+      "Traces",
+      L("wave.addTrace", "Add Trace", ListPlus),
+      S("wave.deleteMode", "Delete Traces", Eraser),
+      S("wave.selectSteps", "Select Steps", Layers),
+    ),
     group(
       "panes",
       "Panes",
@@ -423,7 +619,7 @@ function toolsTab(_ctx: Context | null): RibbonTab {
  * for each, and the Waveform tab stays while any plot is visible.
  */
 export function ribbonTabs(ctx: Context | null, visible: readonly Context[] = []): RibbonTab[] {
-  const tabs = [homeTab(ctx, visible), insertTab(ctx), simulateTab, viewTab(ctx)];
+  const tabs = [homeTab(ctx, visible), insertTab(ctx), simulateTab(ctx), viewTab(ctx)];
   if (ctx === "waveform" || visible.includes("waveform")) tabs.push(waveformTab);
   tabs.push(toolsTab(ctx));
   return tabs;

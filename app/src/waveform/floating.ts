@@ -104,7 +104,7 @@ export function quietCorner(doc: WaveformController, view: HTMLElement, w: numbe
     if (!canvas || !pane) continue;
     const cr = canvas.getBoundingClientRect();
     const m = doc.paneModel(pane);
-    const g = paneGeom(cr.width, cr.height, 1, m.axes[1] !== null, true, plotColors().style);
+    const g = paneGeom(cr.width, cr.height, 1, m.axes[1] !== null, true, plotColors().style, doc.state.panes.map((p) => doc.paneModel(p)));
     if (!tallest || g.b - g.t > tallest.h) tallest = { left: cr.left - vr.left + g.r - w - 8, top: cr.top - vr.top + g.t + 8, h: g.b - g.t };
     for (const c of cardSpots(g, w, h)) {
       const cov = traceCoverage(m, doc.cache, g, c);

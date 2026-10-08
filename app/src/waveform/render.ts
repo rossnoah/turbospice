@@ -38,13 +38,55 @@ export function centredXTitle(style: PlotStyle): boolean {
   return style.theme === "publication";
 }
 
-export function paneGeom(w: number, h: number, dpr: number, rightAxis: boolean, xLabels: boolean, style: PlotStyle = APP_STYLE): Geom {
-  const l = LEFT_MARGIN;
-  const r = Math.max(l + 10, w - (rightAxis ? RIGHT_MARGIN_AXIS : RIGHT_MARGIN));
-  const t = 10;
-  const below = xLabels ? X_LABEL_HEIGHT + 4 + (centredXTitle(style) ? X_TITLE_HEIGHT : 0) : 10;
+/**
+ * Plot rectangle of a pane. Styles with `fitMargins` (LTspice) size the side
+ * margins to the widest y tick label of the pane model `models` (or of all
+ * the panes, so stacked panes stay aligned), as LTspice does; without models
+ * they keep the fixed margins.
+ */
+export function paneGeom(w: number, h: number, dpr: number, rightAxis: boolean, xLabels: boolean, style: PlotStyle = APP_STYLE, models?: PaneModel | PaneModel[]): Geom {
+  const band = style.legendBand;
+  const t = band ?? 10;
+  let below = xLabels ? X_LABEL_HEIGHT + 4 + (centredXTitle(style) ? X_TITLE_HEIGHT : 0) : 10;
+  if (band !== null && xLabels) below = style.xLabelGap + style.tickSize + 4;
   const b = Math.max(t + 10, h - below);
+  let l = LEFT_MARGIN;
+  let rm = rightAxis ? RIGHT_MARGIN_AXIS : RIGHT_MARGIN;
+  const ms = models ? (Array.isArray(models) ? models : [models]) : [];
+  if (style.fitMargins && ms.length) {
+    const probe = { w, h, dpr, l, t, r: w - rm, b };
+    const widest = (i: 0 | 1): number => {
+      let wmax = 0;
+      for (const m of ms) {
+        const ax = m.axes[i];
+        if (!ax) continue;
+        const ticks = yTicks(ax.range.min, ax.range.max, probe, ax.log, ax.tick);
+        for (const s of tickLabels(ticks, ax.unit, ax.log, style)) wmax = Math.max(wmax, measureLabel(s, style));
+      }
+      return wmax;
+    };
+    // LTspice: 1.5 px of padding, the label, then the gap to the frame.
+    const pad = 1.5;
+    l = Math.ceil(pad + widest(0) + style.labelGap);
+    rm = rightAxis ? Math.ceil(pad + widest(1) + style.labelGap) : 20;
+  }
+  const r = Math.max(l + 10, w - rm);
   return { w, h, dpr, l, t, r, b };
+}
+
+let labelCtx: CanvasRenderingContext2D | null | undefined;
+/** Width of a tick label in the style's tick font (an estimate without a canvas). */
+function measureLabel(text: string, style: PlotStyle): number {
+  if (labelCtx === undefined) {
+    try {
+      labelCtx = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d") : null;
+    } catch {
+      labelCtx = null;
+    }
+  }
+  if (!labelCtx) return text.length * style.tickSize * 0.62;
+  labelCtx.font = plotFont(style, style.tickSize, style.tickWeight);
+  return labelCtx.measureText(text).width;
 }
 
 export interface Scales {
@@ -160,7 +202,8 @@ export function stepKeyColor(colors: PlotColors, run: number): string {
  * that step".
  */
 export function traceLabelColor(colors: PlotColors, trace: { color: number; rgb?: string }, stepped: boolean): string {
-  if (stepped && !trace.rgb) return colors.fg;
+  // LTspice labels a stepped trace in its own colour, as unstepped.
+  if (stepped && !trace.rgb && colors.style.stepLabels === "neutral") return colors.fg;
   return colors.trace(trace.color, trace.rgb);
 }
 
@@ -299,6 +342,9 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
   const S = C.style;
   const prefs = wavePrefs.get();
   const traceW = o.traceWidth ?? S.traceWidth ?? prefs.traceWidth;
+  // Device pixels per trace-width unit: LTspice's pens are screen pixels (1 px
+  // stays 1 px on a Retina screen); hi-res exports still get a visible line.
+  const traceScale = S.pixelTraces ? Math.max(1, dpr / 2) : dpr;
   const font = S.font;
   const sc = scalesFor(g, m);
 
@@ -369,7 +415,7 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
 
   // Tick marks: out of the frame (screen) or into it (publication), optionally mirrored.
   const dir = S.tickDir === "in" ? -1 : 1;
-  const MAJ = 4;
+  const MAJ = S.tickLen;
   const MIN = S.tickDir === "in" ? 2.5 : 2;
   ctx.strokeStyle = C.axis;
   ctx.beginPath();
@@ -410,7 +456,7 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
   // Tick labels.
   ctx.font = plotFont(S, S.tickSize, S.tickWeight);
   ctx.fillStyle = C.text;
-  const labelGap = S.tickDir === "in" ? 4 : 7;
+  const labelGap = S.labelGap;
   if (o.xLabels) {
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
@@ -424,7 +470,7 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
       if (cx - w / 2 < g.l - 30) cx = g.l - 30 + w / 2;
       if (cx + w / 2 > g.w - 2) cx = g.w - 2 - w / 2;
       if (cx - w / 2 < lastRight + 8) return;
-      ctx.fillText(labels[i], cx, g.b + labelGap);
+      ctx.fillText(labels[i], cx, g.b + S.xLabelGap);
       lastRight = cx + w / 2;
     });
   }
@@ -456,7 +502,8 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
     if (ax0) vtitle(axisTitleFor(ax0.label, ax0.unit, yt0, ax0.log, S), centred ? 9 : 8);
     if (ax1) vtitle(axisTitleFor(ax1.label, ax1.unit, yt1, ax1.log, S), g.w - (centred ? 9 : 8));
     if (o.xLabels && m.xLabel) {
-      const full = axisTitleFor(m.xLabel, m.xUnit, xt, m.xLog, S);
+      const xUnit = S.unitInTitle && xt ? axisPrefix(xt, m.xUnit, m.xLog).prefix + m.xUnit : m.xUnit;
+      const full = axisTitle(m.xLabel, xUnit);
       if (centred) {
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
@@ -465,7 +512,7 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
         // The corner is narrow: "Frequency (Hz)" falls back to "f (Hz)" rather than "Frequ…".
-        const short = m.xUnit && /^[A-Za-z]/.test(m.xLabel) ? `${m.xLabel[0].toLowerCase()} (${m.xUnit})` : full;
+        const short = xUnit && /^[A-Za-z]/.test(m.xLabel) ? `${m.xLabel[0].toLowerCase()} (${xUnit})` : full;
         const w = g.l - 34;
         ctx.fillText(fitText(ctx, ctx.measureText(full).width <= w ? full : short, w), 4, g.b + 7);
       }
@@ -494,7 +541,7 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
     const dash = lineDash(traceIds.indexOf(line.trace.id), !!line.dashed, stepped && traceIds.length > 1, S);
     for (const run of order) {
       let color = stepColor(C, line, run, m.stepCount);
-      let width = (line.trace.id === o.activeTrace && !stepped ? traceW * 1.28 : traceW) * dpr;
+      let width = (line.trace.id === o.activeTrace && !stepped && !S.pixelTraces ? traceW * 1.28 : traceW) * traceScale;
       // The focused run is drawn thicker and on top. The others keep their
       // colour under a cursor (as in LTspice, and as exported); hovering a
       // run only softens them a little, to show which curve is meant.

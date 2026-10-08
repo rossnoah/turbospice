@@ -92,6 +92,53 @@
 .wv-legend.spread .wv-swatch {
   display: none;
 }
+/* LTspice: the names sit in a thin band over the canvas, centred in equal
+   columns across the plot frame (the canvas leaves the band empty). */
+.wv-legend.band {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  min-height: 0;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  gap: 0;
+  padding: 0 var(--plot-r, 16px) 1px var(--plot-l, 76px);
+  line-height: 1;
+  pointer-events: none;
+}
+.wv-legend.band > * {
+  pointer-events: auto;
+}
+.wv-legend.band .wv-legend-item {
+  position: relative;
+  max-width: 100%;
+  border-radius: 2px;
+}
+.wv-legend.band .wv-legend-name {
+  padding: 0 1px;
+  gap: 4px;
+}
+.wv-legend.band .wv-legend-x {
+  position: absolute;
+  left: 100%;
+}
+.wv-legend.band .wv-seg {
+  position: absolute;
+  right: 4px;
+  top: 0;
+}
+/* No app decoration on LTspice's names: no active underline, no axis tag. */
+.wv-legend.band .wv-legend-item.active .wv-legend-name {
+  text-decoration: none;
+  font-weight: inherit;
+}
+.wv-legend.band .wv-legend-axis,
+.wv-legend.band .wv-swatch-dash[data-dash=""] {
+  display: none;
+}
 .wv-legend.spread .wv-legend-name {
   font-weight: inherit;
 }

@@ -54,6 +54,8 @@ export interface Overlay {
   probeNet: Set<string>;
   /** Wires/flags of the net under the probe cursor. */
   probeHover: Set<string>;
+  /** Wires/flags of nets plotted in the results, in their trace colour (as LTspice). */
+  traceNet: Map<string, string>;
   /** Part under the current probe. */
   probePart: string | null;
   /** Differential probe drag, from start to cursor. */
@@ -87,6 +89,7 @@ export const emptyOverlay = (): Overlay => ({
   target: null,
   probeNet: new Set(),
   probeHover: new Set(),
+  traceNet: new Map(),
   probePart: null,
   probeLine: null,
   selected: new Set(),
@@ -280,6 +283,8 @@ class Painter {
     if (this.overlay.ghost.has(id)) return this.c.ghost;
     if (this.overlay.selected.has(id) || this.overlay.probePart === id || this.overlay.probeHover.has(id)) return this.c.select;
     if (this.overlay.hover?.id === id) return this.tint(base);
+    const traced = this.overlay.traceNet.get(id);
+    if (traced) return traced;
     if (this.overlay.probeNet.has(id)) return this.c.probe;
     return base;
   }
@@ -669,7 +674,7 @@ export function renderScene(
 
   for (const wire of scene.sch.wires) {
     const lit = overlay.probeNet.has(wire.id) || overlay.probeHover.has(wire.id);
-    ctx.lineWidth = p.lw * (lit ? 2.4 : 1.15);
+    ctx.lineWidth = p.lw * (lit ? 2.4 : overlay.traceNet.has(wire.id) ? 1.9 : 1.15);
     ctx.strokeStyle = p.colorFor(wire.id, p.c.wire);
     p.line(wire.x1, wire.y1, wire.x2, wire.y2);
   }

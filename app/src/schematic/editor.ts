@@ -98,6 +98,8 @@ export interface EditorHost {
   toggleTextKind(id: string): void;
   /** Net names while probing is possible (results are shown for this schematic), else null. */
   probeNets(): NetMap | null;
+  /** Colour of each plotted net (result net name, any case), while probing. */
+  tracedNets?(): Map<string, string> | null;
   /** Plot a waveform expression from a probe click; `replace` clears the plot first. */
   probe(expr: string, replace?: boolean): void;
 }
@@ -438,6 +440,13 @@ export class Editor {
     const nets = this.mode.kind === "none" ? this.host.probeNets() : null;
     if (nets) {
       const ids = (net: string) => nets.netItems.get(net) ?? [];
+      // Plotted nets in their trace colours (G-14), like LTspice.
+      const traced = this.host.tracedNets?.();
+      if (traced?.size)
+        for (const [net, items] of nets.netItems) {
+          const c = traced.get(net.toLowerCase());
+          if (c) for (const id of items) if (!o.traceNet.has(id)) o.traceNet.set(id, c);
+        }
       for (const n of this.probed) for (const id of ids(n)) o.probeNet.add(id);
       const pr = this.press;
       if (pr?.action === "probe" && pr.probe?.kind === "net") {

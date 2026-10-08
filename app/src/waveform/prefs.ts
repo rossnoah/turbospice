@@ -213,6 +213,24 @@ export interface PlotStyle {
   traceDashes: number[][] | null;
   /** Tick labels are plain numbers; the unit (with its SI prefix) goes in the axis title. */
   unitInTitle: boolean;
+  /** Show the `.step` colour key row under the legend (LTspice has none). */
+  stepKey: boolean;
+  /** Trace names in a stepped plot: neutral foreground, or the trace's own colour (LTspice). */
+  stepLabels: "neutral" | "trace";
+  /** Major tick length and the gap between the frame and the y (and x) tick labels, CSS px. */
+  tickLen: number;
+  labelGap: number;
+  xLabelGap: number;
+  /** Size the left/right margins to the widest tick label (LTspice) instead of fixed margins. */
+  fitMargins: boolean;
+  /** Trace width counts device pixels on screen (LTspice's 1 px pens stay 1 px on HiDPI). */
+  pixelTraces: boolean;
+  /**
+   * Height of the legend strip above the frame when the legend overlays the
+   * canvas (LTspice: names sit in a thin band over the top edge), or null
+   * for the legend row above the canvas.
+   */
+  legendBand: number | null;
 }
 
 /** Theme choices for menus and settings. */
@@ -247,20 +265,28 @@ export const APP_STYLE: PlotStyle = {
   cursorHorizontal: true,
   traceDashes: null,
   unitInTitle: false,
+  stepKey: true,
+  stepLabels: "neutral",
+  tickLen: 4,
+  labelGap: 7,
+  xLabelGap: 7,
+  fitMargins: false,
+  pixelTraces: false,
+  legendBand: null,
 };
 
 export const LTSPICE_STYLE: PlotStyle = {
   theme: "ltspice",
   font: "Arial, 'Helvetica Neue', Helvetica, sans-serif",
-  tickSize: 12,
+  tickSize: 14,
   tickWeight: 700,
   titleSize: null,
-  legendSize: 12,
+  legendSize: 14,
   legendWeight: 700,
   legend: "spread",
-  gridDash: [1, 2],
+  gridDash: [1.5, 1.5],
   minorGrid: "log",
-  minorDash: [1, 2],
+  minorDash: [1.5, 1.5],
   minorAlpha: 1,
   tickDir: "out",
   mirrorTicks: false,
@@ -272,6 +298,14 @@ export const LTSPICE_STYLE: PlotStyle = {
   cursorHorizontal: true,
   traceDashes: null,
   unitInTitle: false,
+  stepKey: false,
+  stepLabels: "trace",
+  tickLen: 8,
+  labelGap: 8,
+  xLabelGap: 9.5,
+  fitMargins: true,
+  pixelTraces: true,
+  legendBand: 17.5,
 };
 
 /** Publication line styles: solid, dashed, dotted, dash-dot, long dash, … (greyscale-safe). */
@@ -301,6 +335,14 @@ export const PUBLICATION_STYLE: PlotStyle = {
   cursorHorizontal: false,
   traceDashes: PUBLICATION_DASHES,
   unitInTitle: true,
+  stepKey: true,
+  stepLabels: "neutral",
+  tickLen: 4,
+  labelGap: 4,
+  xLabelGap: 4,
+  fitMargins: false,
+  pixelTraces: false,
+  legendBand: null,
 };
 
 /** LTspice-style trace colour order on black: green, blue (lightened to read on black), red, teal, magenta, grey, … */
@@ -367,15 +409,17 @@ function fixedColors(id: "ltspice" | "publication"): PlotColors {
   if (id === "ltspice")
     return {
       bg: "#000000",
-      grid: "#808080",
-      axis: "#a0a0a0",
-      text: "#e6e6e6",
+      grid: "#646464",
+      axis: "#afafaf",
+      text: "#afafaf",
       fg: "#ffffff",
       cursor: ["#ffffff", "#ffffff"],
       accent: "#ffffff",
       dark: true,
       trace: (i, rgb) => rgb || LTSPICE_TRACES[((i % 10) + 10) % 10],
-      step: (i) => stepPalette(i, true),
+      // LTspice colours the steps in its trace order (green, blue, red, …);
+      // past its palette the step palette continues, so no two steps share a colour.
+      step: (i) => (i >= 0 && i < LTSPICE_TRACES.length ? LTSPICE_TRACES[i] : stepPalette(i, true)),
       style: LTSPICE_STYLE,
     };
   return {

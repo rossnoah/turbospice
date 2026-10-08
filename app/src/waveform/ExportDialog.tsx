@@ -200,7 +200,7 @@ function ExportImageBody({ doc, close, initial }: { doc: WaveformController; clo
   return (
     <Dialog
       title="Export Plot Image"
-      width={460}
+      width={520}
       onClose={close}
       onSubmit={() => void submit()}
       footer={

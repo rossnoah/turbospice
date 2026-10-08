@@ -429,7 +429,7 @@ export interface HoverDoc {
   text: string;
 }
 
-const WORD_CHAR = /[\w.:]/;
+const WORD_CHAR = /[\w.:§]/;
 
 /** Documentation for the word under `pos`, or null. */
 export function hoverDocAt(doc: string | Text, pos: number): HoverDoc | null {
@@ -457,6 +457,17 @@ function hoverRangeAt(text: Text, pos: number): { from: number; to: number; doc:
   const range = (d: HoverDoc | null) => (d ? { from: line.from + a, to: line.from + a + word.length, doc: d } : null);
 
   if (isFirst) {
+    // LTspice's section sign (G-03): the element letter joined to an instance
+    // name, kept in the netlist so results name the instance as drawn.
+    const sec = /^([a-z])§(.+)$/i.exec(word);
+    if (sec)
+      return range({
+        title: word,
+        text:
+          sec[1].toUpperCase() === "X"
+            ? `Subcircuit instance ${sec[2]}. LTspice writes every subcircuit instance as X§<name>, so the results call it ${sec[2]} (V(${sec[2].toLowerCase()}:node), Ix(${sec[2].toLowerCase()}:pin)). The § is part of LTspice's netlist format, not a typo.`
+            : `${sec[2]}, a ${sec[1].toUpperCase()} element whose name doesn't start with ${sec[1].toUpperCase()}. LTspice joins the letter with §, and the results drop it: I(${sec[2]}).`,
+      });
     if (!cmd) return null;
     const title = [cmd.name, ...cmd.aliases].join(" / ");
     return range({ title, syntax: cmd.syntax, text: DOT_COMMAND_DOCS[cmd.name] ?? "" });

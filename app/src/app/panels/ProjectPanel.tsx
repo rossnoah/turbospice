@@ -8,7 +8,11 @@
  * - Netlists and model libraries list their outline: subcircuits (with the
  *   models defined inside), models, parameters, includes and analyses. Click
  *   to go to the line; an include opens the file.
- * - A breadcrumb shows where the active sheet sits in the hierarchy, with Up.
+ * - Results of a source (its waveforms, log and generated netlist) sit under
+ *   that schematic or netlist, so each design is one tree (G-13).
+ * - A breadcrumb shows where the active document sits (sheet hierarchy, or
+ *   the source a results view belongs to), with Up; it is there for every
+ *   kind of document.
  */
 import { ArrowUpToLine, Boxes, ChevronDown, ChevronRight, CircuitBoard, FileCode2, FileInput, FileText, LineChart, Box, Play, ScrollText, Shapes, Variable } from "lucide-react";
 import { useEffect, useState, type JSX } from "react";
@@ -26,6 +30,7 @@ import { WaveformController } from "../../waveform";
 import type { DocController } from "../../workspace/types";
 import { workspace } from "../../workspace/workspace";
 import { upToParent } from "../../symbol/hierarchy";
+import { sourceDocOf } from "../simulate";
 import "./projectPanel.css";
 
 const INDENT = 14;
@@ -222,7 +227,14 @@ function OutlineNode({ doc, o, depth, exp }: { doc: NetlistController; o: Outlin
   );
 }
 
-function DocNode({ d, depth, exp, active }: { d: DocController; depth: number; exp: Exp; active: DocController | null }): JSX.Element {
+/** The open document `d` is listed under (its source), or null for a root. */
+function ownerOf(d: DocController): DocController | null {
+  if (d instanceof SchematicController) return null;
+  const o = sourceDocOf(d);
+  return o && o !== d && workspace.docs.has(o.id) ? o : null;
+}
+
+function DocNode({ d, depth, exp, active, results = [] }: { d: DocController; depth: number; exp: Exp; active: DocController | null; results?: DocController[] }): JSX.Element {
   const key = `doc:${d.id}`;
   let children: JSX.Element[] = [];
   if (d instanceof SchematicController && d.kind === "schematic" && !d.instance) {
@@ -239,6 +251,7 @@ function DocNode({ d, depth, exp, active }: { d: DocController; depth: number; e
   } else if (d instanceof NetlistController && !d.readOnly) {
     children = d.outline().map((o) => <OutlineNode key={`${o.kind}:${o.line}:${o.name}`} doc={d} o={o} depth={depth + 1} exp={exp} />);
   }
+  children = [...children, ...results.map((r) => <DocNode key={r.id} d={r} depth={depth + 1} exp={exp} active={active} />)];
   const open = exp[1](key, true);
   return (
     <>
@@ -255,7 +268,32 @@ function DocNode({ d, depth, exp, active }: { d: DocController; depth: number; e
 
 /** Top › X1 › X2 for the active sheet, with an Up button. */
 function Breadcrumb({ active }: { active: DocController | null }): JSX.Element | null {
-  if (!(active instanceof SchematicController) || active.kind !== "schematic") return null;
+  if (!active) return null;
+  if (!(active instanceof SchematicController) || active.kind !== "schematic") {
+    // A results view, netlist or symbol: Source › this document.
+    const owner = ownerOf(active);
+    const label = (d: DocController) => basename(d.path ?? d.title());
+    return (
+      <div className="pj-crumbs" aria-label="Hierarchy path">
+        <button className="pj-up" disabled={!owner} onClick={() => owner && workspace.activate(owner.id)} title={owner ? `Up to ${label(owner)}` : "Not part of an open design"}>
+          <ArrowUpToLine size={13} />
+        </button>
+        {owner && (
+          <span className="pj-crumb-wrap">
+            <button className="pj-crumb" onClick={() => workspace.activate(owner.id)} title={owner.path ?? owner.title()}>
+              {label(owner).replace(/\.(asc|cir|net|sp)$/i, "")}
+            </button>
+          </span>
+        )}
+        <span className="pj-crumb-wrap">
+          {owner && <ChevronRight size={11} className="pj-crumb-sep" />}
+          <button className="pj-crumb current" title={active.path ?? active.title()}>
+            {active.title()}
+          </button>
+        </span>
+      </div>
+    );
+  }
   const chain: SchematicController[] = [];
   for (let c: SchematicController | undefined = active; c; c = c.instance?.parent) chain.unshift(c);
   return (
@@ -292,15 +330,18 @@ export function ProjectPanel(): JSX.Element {
     return () => subs.forEach((u) => u());
   }, [sheetKey]);
   const active = workspace.activeDoc();
-  // Block instances appear under their root sheet's design tree.
-  const roots = docs.filter((d) => !(d instanceof SchematicController && d.instance));
+  // Block instances appear under their root sheet's design tree, and results
+  // (waveforms, logs, generated netlists) under the source they came from.
+  const owners = new Map(docs.map((d) => [d.id, ownerOf(d)]));
+  const roots = docs.filter((d) => !(d instanceof SchematicController && d.instance) && !owners.get(d.id));
+  const resultsOf = (r: DocController) => docs.filter((d) => owners.get(d.id) === r);
   if (!docs.length) return <div className="cp-note">None</div>;
   return (
     <div className="pj-panel">
       <Breadcrumb active={active} />
       <div className="pj-root" role="tree" aria-label="Design">
         {roots.map((d) => (
-          <DocNode key={d.id} d={d} depth={0} exp={exp} active={active} />
+          <DocNode key={d.id} d={d} depth={0} exp={exp} active={active} results={resultsOf(d)} />
         ))}
       </div>
     </div>

@@ -102,6 +102,8 @@ export interface ProbeSink {
   add(exprs: string[]): string[];
   /** Plot only these expressions (clear the plot first). Falls back to `add`. */
   replace?(exprs: string[]): string[];
+  /** The plotted traces and their colours (to colour plotted nets on the schematic). */
+  plotted?(): { name: string; color: string }[];
 }
 
 /** Attribute text being edited in place on the canvas (P2-20). */
@@ -377,6 +379,23 @@ export class SchematicController extends DocController implements EditorHost {
   probing(): boolean {
     if (this.instance) return this.instance.parent.probing();
     return !!this.probeSink?.active();
+  }
+
+  /**
+   * Nets plotted as node voltages in the results, lower-case result name →
+   * trace colour (G-14: LTspice draws a plotted net in its trace colour).
+   * Differential and expression traces colour nothing.
+   */
+  tracedNets(): Map<string, string> | null {
+    if (!this.probing()) return null;
+    const root = (c: SchematicController): SchematicController => (c.instance ? root(c.instance.parent) : c);
+    const list = root(this).probeSink?.plotted?.() ?? [];
+    const out = new Map<string, string>();
+    for (const t of list) {
+      const m = /^\s*V\(\s*([^,()\s]+)\s*\)\s*$/i.exec(t.name);
+      if (m && !out.has(m[1].toLowerCase())) out.set(m[1].toLowerCase(), t.color);
+    }
+    return out;
   }
 
   private prefixed: { src: NetMap; parent: NetMap | null | undefined; out: NetMap } | null = null;
