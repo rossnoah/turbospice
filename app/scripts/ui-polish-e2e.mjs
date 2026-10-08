@@ -210,6 +210,37 @@ try {
     await page.close();
   }
 
+  if (want("setup")) {
+    // G-10: with the plot active, the Simulate tab's setup commands act on its schematic.
+    const page = await newApp();
+    await open(page, join(work, "demo_rc.asc"));
+    await page.evaluate(async () => {
+      const { executeCommand } = await import("/src/commands/registry.ts");
+      executeCommand("sim.run");
+    });
+    await page.waitForFunction(() => window.__tspice.workspace.allDocs().some((d) => d.kind === "waveform" && d.ds.runs[0]?.points > 0), null, { timeout: 120000 });
+    await page.evaluate(() => {
+      const ws = window.__tspice.workspace;
+      ws.activate(ws.allDocs().find((d) => d.kind === "waveform").id);
+    });
+    await page.locator(".rb-tab:has-text('Simulate')").first().click();
+    await page.waitForTimeout(500);
+    const states = await page.evaluate(() =>
+      ["wave.configureAnalysis", "wave.step", "wave.directive", "view.netlist"].map((c) => {
+        const b = document.querySelector(`.rb-body [data-command="${c}"]`);
+        return `${c}:${b ? (b.disabled ? "disabled" : "enabled") : "missing"}`;
+      }),
+    );
+    check(states.every((s) => s.endsWith(":enabled")), `setup commands from the plot: ${states.join(" ")}`);
+    await shot(page, "g10-simulate-tab-from-plot.png");
+    await page.locator('.rb-body [data-command="wave.configureAnalysis"]').click();
+    await page.waitForTimeout(800);
+    const dlg = await page.locator(".ts-dialog").count();
+    const active = await page.evaluate(() => window.__tspice.workspace.activeDoc().kind);
+    check(dlg === 1 && active === "schematic", `Configure Analysis from the plot opens the schematic's dialog (${active}, ${dlg} dialog)`);
+    await page.close();
+  }
+
   if (want("cheat")) {
     // G-07: the cheat sheet closes with Esc and sits under the backstage.
     const page = await newApp();

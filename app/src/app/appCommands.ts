@@ -30,7 +30,7 @@ import {
   X,
 } from "lucide-react";
 import { isMac } from "../commands/keymap";
-import type { CommandDef } from "../commands/registry";
+import { executeCommand, getCommand, type CommandDef } from "../commands/registry";
 import { menuTarget } from "../commands/statusPrompt";
 import { isTauri } from "../bridge";
 import { clearRecent, removeRecent, togglePinned } from "../settings/recent";
@@ -49,7 +49,7 @@ import { workspace } from "../workspace/workspace";
 import { closeAll, closeDoc, newNetlist, newSchematic, openExample, openPath, openWithDialog, saveDoc } from "./documents";
 import { panelLayout, resetLayout, showBottomTab, toggleDock } from "./layout/panelLayout";
 import { openAbout, openSettings } from "./settingsDialogs";
-import { canRun, canStop, runActive, showLog, stopSimulation, viewNetlist } from "./simulate";
+import { canRun, canStop, runActive, showLog, sourceDocOf, stopSimulation, viewNetlist } from "./simulate";
 import { simCommands } from "./simCommands";
 import { SchematicController } from "../schematic";
 import { paletteOpen } from "./palette";
@@ -296,9 +296,36 @@ export function appCommands(): CommandDef[] {
       context: "global",
       icon: FileText,
       keywords: "netlist spice export",
-      enabled: () => workspace.activeDoc()?.kind === "schematic" && workspace.activeDoc() instanceof SchematicController,
+      // From a plot too: its schematic's netlist (G-10).
+      enabled: () => sourceDocOf(workspace.activeDoc()) instanceof SchematicController,
       run: () => viewNetlist(),
     },
+    // G-10: the plot belongs to a schematic, so its setup commands work from
+    // the plot (as LTspice edits the simulation command from the plot window):
+    // they bring the schematic forward and run there.
+    ...(
+      [
+        ["wave.configureAnalysis", "Configure Analysis…", "sch.configureAnalysis"],
+        ["wave.step", "Parameter Sweep (.step)…", "sch.step"],
+        ["wave.directive", "Place SPICE Directive…", "sch.directive"],
+      ] as const
+    ).map(
+      ([id, title, target]): CommandDef => ({
+        id,
+        title,
+        category: "Simulate",
+        context: "waveform",
+        icon: getCommand(target)?.icon,
+        enabled: () => sourceDocOf(workspace.activeDoc()) instanceof SchematicController,
+        run: () => {
+          const src = sourceDocOf(workspace.activeDoc());
+          if (!(src instanceof SchematicController)) return;
+          workspace.activate(src.id);
+          // The schematic is active on the next tick (its commands check the context).
+          setTimeout(() => executeCommand(target), 0);
+        },
+      }),
+    ),
     { id: "view.log", title: "SPICE Output Log", category: "View", context: "global", icon: ScrollText, enabled: hasDoc, run: () => showLog() },
     {
       id: "sim.run",

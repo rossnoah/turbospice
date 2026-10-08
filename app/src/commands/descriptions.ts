@@ -95,6 +95,9 @@ export const DESCRIPTIONS: Record<string, string> = {
   // ---- Schematic: simulate and view
   "sch.configureAnalysis": "Set up the analysis (.tran, .ac, .dc, .op, .noise, .tf) with a guided dialog.",
   "sch.step": "Sweep a parameter, source or temperature with .step.",
+  "wave.configureAnalysis": "Change the analysis of the schematic this plot came from.",
+  "wave.step": "Set up a .step sweep on the schematic this plot came from.",
+  "wave.directive": "Place a SPICE directive on the schematic this plot came from.",
   "sch.opLabel": "Place a label that shows the .op voltage of the net it sits on.",
   "sch.resetT0": "Clear the waveforms computed so far while the simulation keeps running.",
   "sch.zoomArea": "Drag a rectangle to zoom into.",

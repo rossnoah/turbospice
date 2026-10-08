@@ -916,7 +916,7 @@ export function makeSelectedAnalysisActive(doc: DocController | null = workspace
 
 /** Netlist the active schematic with the Rust netlister and show it read-only. */
 export async function viewNetlist(doc: DocController | null = workspace.activeDoc()): Promise<void> {
-  const src = doc instanceof SchematicController && doc.kind !== "symbol" ? doc : doc ? (simulatable(doc) as SchematicController | null) : null;
+  const src = doc instanceof SchematicController && doc.kind !== "symbol" ? doc : doc ? sourceDocOf(doc) : null;
   if (!(src instanceof SchematicController)) {
     notify("Open a schematic to view its netlist.", "info");
     return;
