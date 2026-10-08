@@ -120,15 +120,19 @@ function drawSample(ctx: CanvasRenderingContext2D, n: LegendEntry, x: number): v
   ctx.lineCap = "butt";
 }
 
-/** The legend strip: swatch + name (TurboSpice, Publication) or names spread in trace colour (LTspice). */
-function drawLegend(ctx: CanvasRenderingContext2D, names: LegendEntry[], w: number, C: PlotColors): void {
+/**
+ * The legend strip: swatch + name (TurboSpice, Publication) or names spread
+ * in trace colour (LTspice). `band`: the strip over the plot frame from
+ * `l` to `r` with height `h` (LTspice's equal columns over the frame).
+ */
+function drawLegend(ctx: CanvasRenderingContext2D, names: LegendEntry[], w: number, C: PlotColors, band?: { l: number; r: number; h: number }): void {
   const S = C.style;
   ctx.font = plotFont(S, S.legendSize, S.legendWeight);
   ctx.textBaseline = "middle";
-  const y = LEGEND_H / 2 + 0.5;
+  const y = band ? band.h / 2 : LEGEND_H / 2 + 0.5;
   if (S.legend === "spread") {
-    const left = 76;
-    const span = (w - left - 16) / Math.max(1, names.length);
+    const left = band ? band.l : 76;
+    const span = ((band ? band.r : w - 16) - left) / Math.max(1, names.length);
     names.forEach((n, i) => {
       const cx = left + span * (i + 0.5);
       ctx.fillStyle = n.color;
@@ -186,45 +190,46 @@ function drawStepKey(ctx: CanvasRenderingContext2D, labels: { label: string; run
 /** Draw the whole plot (legends + panes) into a 2D context of CSS size `L.w × L.h`. */
 function drawAll(ctx: CanvasRenderingContext2D, doc: WaveformController, L: Layout, C: PlotColors, dpr: number, o: PlotImageOptions): void {
   const s = doc.state;
-  const rightAxis = s.panes.some((p) => doc.paneModel(p).axes[1] !== null);
+  const models = s.panes.map((p) => doc.paneModel(p));
+  const rightAxis = models.some((m) => m.axes[1] !== null);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, L.w, L.h);
   s.panes.forEach((pane, i) => {
     const { top, h } = L.panes[i];
-    const m = doc.paneModel(pane);
+    const m = models[i];
     // Stepped data: hues belong to the steps (also when only one is shown).
     const stepped = m.stepCount > 1;
     const lineTraces = [...new Set(m.lines.map((l) => l.trace.id))];
     const multi = stepped && lineTraces.length > 1;
     const phased = new Set(m.lines.filter((l) => l.dashed).map((l) => l.trace.id));
-    // Legend strip.
-    ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * top);
-    drawLegend(
-      ctx,
-      pane.traces.map((t) => {
-        const k = Math.max(0, lineTraces.indexOf(t.id));
-        return {
-          name: t.name,
-          color: traceLabelColor(C, t, stepped),
-          dash: multi ? lineDash(k, false, true) : null,
-          phaseDash: multi && phased.has(t.id) ? lineDash(k, true, true) : null,
-          line: stepped && !t.rgb ? C.fg : C.trace(t.color, t.rgb),
-        };
-      }),
-      L.w,
-      C,
-    );
-    let head = LEGEND_H;
-    if (stepped && pane.traces.length) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * (top + LEGEND_H));
-      drawStepKey(ctx, m.runs.map((r) => ({ run: r, label: runLabel(doc.ds.runs[r]?.params ?? [], r) })), L.w, C);
-      head += STEPKEY_H;
+    const entries = pane.traces.map((t) => {
+      const k = Math.max(0, lineTraces.indexOf(t.id));
+      return {
+        name: t.name,
+        color: traceLabelColor(C, t, stepped),
+        dash: multi ? lineDash(k, false, true) : null,
+        phaseDash: multi && phased.has(t.id) ? lineDash(k, true, true) : null,
+        line: stepped && !t.rgb ? C.fg : C.trace(t.color, t.rgb),
+      };
+    });
+    // Legend strip above the pane, or (LTspice) a band over its top edge drawn after it.
+    const band = C.style.legendBand;
+    let head = 0;
+    if (band === null) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * top);
+      drawLegend(ctx, entries, L.w, C);
+      head = LEGEND_H;
+      if (C.style.stepKey && stepped && pane.traces.length) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * (top + LEGEND_H));
+        drawStepKey(ctx, m.runs.map((r) => ({ run: r, label: runLabel(doc.ds.runs[r]?.params ?? [], r) })), L.w, C);
+        head += STEPKEY_H;
+      }
     }
     // Pane.
     const ph = h - head;
     const xLabels = !s.syncX || i === s.panes.length - 1;
-    const g = paneGeom(L.w, ph, dpr, rightAxis, xLabels, C.style);
+    const g = paneGeom(L.w, ph, dpr, rightAxis, xLabels, C.style, models);
     // drawPane resets the transform to (dpr, 0, 0, dpr, 0, 0); shift by translating the context state.
     const shifted = translated(ctx, dpr * (top + head));
     drawPane(shifted, g, m, doc.cache, {
@@ -238,6 +243,10 @@ function drawAll(ctx: CanvasRenderingContext2D, doc: WaveformController, L: Layo
       annotations: pane.annotations,
       colors: C,
     });
+    if (band !== null) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * top);
+      drawLegend(ctx, entries, L.w, C, { l: g.l, r: g.r, h: band });
+    }
   });
 }
 

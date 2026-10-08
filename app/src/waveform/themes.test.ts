@@ -97,7 +97,7 @@ describe("step colours (R1-04)", () => {
     expect(stepColor(C, one.lines[0], 1, one.stepCount)).not.toBe(C.trace(one.lines[0].trace.color));
   });
   it("trace names are neutral in stepped plots, coloured otherwise", () => {
-    const C = plotColors("ltspice");
+    const C = plotColors("publication");
     expect(traceLabelColor(C, { color: 1 }, true)).toBe(C.fg);
     expect(traceLabelColor(C, { color: 1 }, false)).toBe(C.trace(1));
     expect(traceLabelColor(C, { color: 1, rgb: "#123456" }, true)).toBe("#123456");
@@ -155,6 +155,15 @@ describe("step palette", () => {
       expect(C.step(0)).not.toBe(C.step(10));
       expect(C.step(1)).not.toBe(C.step(11));
     }
+  });
+  it("LTspice style (G-12): steps start in LTspice's trace order, names keep their colour, no step key", () => {
+    const C = plotColors("ltspice");
+    expect([0, 1, 2].map((i) => C.step(i))).toEqual(["#00ff00", "#0000ff", "#ff0000"]);
+    const later = Array.from({ length: 30 }, (_, i) => C.step(i));
+    expect(new Set(later).size).toBe(later.length);
+    expect(traceLabelColor(C, { color: 0 }, true)).toBe(C.trace(0));
+    expect(C.style.stepKey).toBe(false);
+    expect(plotColors("publication").style.stepKey).toBe(true);
   });
 });
 

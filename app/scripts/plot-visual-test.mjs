@@ -169,7 +169,7 @@ const plotArea = (page) =>
     const c = document.querySelector("canvas.wv-canvas").getBoundingClientRect();
     const doc = window.__wave;
     const m = doc.paneModel(doc.state.panes[0]);
-    const g = r.paneGeom(c.width, c.height, 1, m.axes[1] !== null, doc.state.panes.length === 1, p.plotColors().style);
+    const g = r.paneGeom(c.width, c.height, 1, m.axes[1] !== null, doc.state.panes.length === 1, p.plotColors().style, doc.state.panes.map((q) => doc.paneModel(q)));
     return { x: c.left + g.l, y: c.top + g.t, w: g.r - g.l, h: g.b - g.t };
   });
 const overlap = (a, b) => a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -212,7 +212,7 @@ try {
   await page.close();
   const p2 = await browser.newPage({ viewport: { width: 1100, height: 600 }, deviceScaleFactor: 1 });
   p2.on("pageerror", (e) => fail(`page error ${e.message}`));
-  await openScene(p2, SCENES[0], THEMES[2]);
+  await openScene(p2, SCENES[0], THEMES[0]);
   const keyItems = await p2.locator('[data-testid="step-key"] .wv-stepkey-item').evaluateAll((els) => els.map((e) => getComputedStyle(e).getPropertyValue("--c").trim()));
   if (keyItems.length === 3 && new Set(keyItems).size === 3) ok(`step key: 3 distinct hues ${keyItems.join(" ")}`);
   else fail(`step key hues: ${JSON.stringify(keyItems)}`);
@@ -260,6 +260,24 @@ try {
   else fail(`stepped legend colours ${JSON.stringify(legend)} (want ${fgRgb})`);
   await p2.close();
 
+  // G-12: the LTspice style has no step key; steps take LTspice's trace
+  // order (green, blue, red) and names keep their trace colour.
+  const pl = await browser.newPage({ viewport: { width: 1100, height: 600 }, deviceScaleFactor: 1 });
+  pl.on("pageerror", (e) => fail(`page error ${e.message}`));
+  await openScene(pl, { ...SCENES[0], plot: "V(out)" }, THEMES[2]);
+  const ltKey = await pl.locator('[data-testid="step-key"]').count();
+  const lt = await pl.evaluate(async () => {
+    const r = await import("/src/waveform/render.ts");
+    const p = await import("/src/waveform/prefs.ts");
+    const doc = window.__wave;
+    const m = doc.paneModel(doc.state.panes[0]);
+    const C = p.plotColors();
+    return { steps: m.runs.map((run) => r.stepColor(C, m.lines[0], run, m.stepCount)), name: getComputedStyle(document.querySelector(".wv-legend-item")).color };
+  });
+  if (ltKey === 0 && JSON.stringify(lt.steps) === '["#00ff00","#0000ff","#ff0000"]' && lt.name === "rgb(0, 255, 0)") ok("LTspice style: no step key, steps green/blue/red, V(out) named in green");
+  else fail(`LTspice stepped look: key ${ltKey}, ${JSON.stringify(lt)}`);
+  await pl.close();
+
   // Floating readout picks a corner with no data and remembers a drag.
   const p3 = await browser.newPage({ viewport: { width: 1100, height: 600 }, deviceScaleFactor: 1 });
   p3.on("pageerror", (e) => fail(`page error ${e.message}`));
@@ -276,7 +294,7 @@ try {
     for (const pe of document.querySelectorAll(".wv-pane")) {
       const c = pe.querySelector("canvas.wv-canvas").getBoundingClientRect();
       const m = doc.paneModel(doc.state.panes.find((q) => q.id === pe.dataset.paneId));
-      const g = r.paneGeom(c.width, c.height, 1, m.axes[1] !== null, true, p.plotColors().style);
+      const g = r.paneGeom(c.width, c.height, 1, m.axes[1] !== null, true, p.plotColors().style, doc.state.panes.map((q) => doc.paneModel(q)));
       const inside = el.left >= c.left + g.l - 0.5 && el.top >= c.top + g.t - 0.5 && el.right <= c.left + g.r + 0.5 && el.bottom <= c.top + g.b + 0.5;
       if (inside) return { inside, cov: f.traceCoverage(m, doc.cache, g, { x: el.left - c.left, y: el.top - c.top, w: el.width, h: el.height }) };
     }

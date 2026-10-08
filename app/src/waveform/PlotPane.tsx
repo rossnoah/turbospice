@@ -58,13 +58,16 @@ export interface PlotPaneProps {
   rightAxis: boolean;
   active: boolean;
   activeTrace: string | null;
+  /** Models of every pane (styles that fit the margins to the labels keep the panes aligned). */
+  peers?: PaneModel[];
 }
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 const ANN_TOOLS = new Set(["text", "line", "arrow", "box", "ellipse"]);
 
-export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }: PlotPaneProps) {
+export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, peers }: PlotPaneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const paneRef = useRef<HTMLDivElement>(null);
   const size = useRef({ w: 0, h: 0, dpr: 1 });
   const drag = useRef<Drag | null>(null);
   const frame = useRef(0);
@@ -78,10 +81,12 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
   const model = useMemo(() => doc.paneModel(pane), [doc, pane, state, ds, prefs]);
   const modelRef = useRef<PaneModel>(model);
   modelRef.current = model;
+  const peersRef = useRef<PaneModel[] | undefined>(peers);
+  peersRef.current = peers;
 
   const geom = useCallback((): Geom => {
     const s = size.current;
-    return paneGeom(s.w, s.h, s.dpr, rightAxis, xLabels, plotColors().style);
+    return paneGeom(s.w, s.h, s.dpr, rightAxis, xLabels, plotColors().style, peersRef.current ?? modelRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rightAxis, xLabels, prefs.plotTheme]);
 
@@ -127,7 +132,11 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
     const c0 = st.cursors[0];
     const hover = doc.hoverRun && doc.hoverRun.paneId === pane.id ? doc.hoverRun : null;
     const anns = preview.current ? [...pane.annotations.filter((a) => a.id !== preview.current!.id), preview.current] : pane.annotations;
-    drawPane(ctx, geom(), m, doc.cache, {
+    const g = geom();
+    // A legend band over the canvas (LTspice) spreads the names over the plot frame.
+    paneRef.current?.style.setProperty("--plot-l", `${g.l}px`);
+    paneRef.current?.style.setProperty("--plot-r", `${g.w - g.r}px`);
+    drawPane(ctx, g, m, doc.cache, {
       grid: st.grid,
       markPoints: st.markPoints,
       xLabels,
@@ -571,7 +580,7 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
       const s = size.current;
-      const g = paneGeom(s.w, s.h, s.dpr, rightAxis, xLabels, plotColors().style);
+      const g = paneGeom(s.w, s.h, s.dpr, rightAxis, xLabels, plotColors().style, peersRef.current ?? modelRef.current);
       const m = modelRef.current;
       const sc = scalesFor(g, m);
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
@@ -622,10 +631,20 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
   const multi = stepped && lineTraces.length > 1;
   const phased = new Set(model.lines.filter((l) => l.dashed).map((l) => l.trace.id));
   const spread = C.style.legend === "spread";
+  const band = C.style.legendBand;
 
   return (
-    <div className={`wv-pane${active ? " active" : ""}`} data-pane-id={pane.id} onPointerDown={() => doc.setActivePane(pane.id)}>
-      <div className={`wv-legend ${spread ? "spread" : "swatch"}`} role="toolbar" aria-label="Traces" style={{ fontFamily: C.style.font, fontWeight: C.style.legendWeight }}>
+    <div ref={paneRef} className={`wv-pane${active ? " active" : ""}`} data-pane-id={pane.id} onPointerDown={() => doc.setActivePane(pane.id)}>
+      <div
+        className={`wv-legend ${spread ? "spread" : "swatch"}${band !== null ? " band" : ""}`}
+        role="toolbar"
+        aria-label="Traces"
+        style={{
+          fontFamily: C.style.font,
+          fontWeight: C.style.legendWeight,
+          ...(band !== null ? { height: band, fontSize: C.style.legendSize, gridTemplateColumns: `repeat(${Math.max(1, pane.traces.length)}, minmax(0, 1fr))` } : null),
+        }}
+      >
         {pane.traces.map((t, k) => (
           <LegendItem
             key={t.id}
@@ -645,7 +664,7 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace }:
         {!spread && <span className="wv-legend-spacer" />}
         {doc.ds.complex && pane.traces.length > 0 && <ComplexModeSwitch mode={pane.complexMode} scale={pane.yScale} onChange={(v, s) => doc.setComplexMode(pane.id, v, s)} />}
       </div>
-      {doc.isStepped() && pane.traces.length > 0 && <StepKey doc={doc} paneId={pane.id} shown={model.runs} colors={C} />}
+      {C.style.stepKey && doc.isStepped() && pane.traces.length > 0 && <StepKey doc={doc} paneId={pane.id} shown={model.runs} colors={C} />}
       <div className="wv-canvas-wrap">
         <canvas
           ref={canvasRef}
