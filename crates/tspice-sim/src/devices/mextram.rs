@@ -1068,6 +1068,16 @@ impl MextramGroup {
         let term = vec![c, b, em, s, 0, 0, 0, 0, 0, 0, 0];
         let mut k = Kernel::new(term, CTRL.to_vec(), QBR.to_vec());
         k.n_check = 4;
+        // the internal nodes' net currents are KCL residuals of large
+        // branch currents; with DEG=1e-9 their round-off alone exceeds
+        // abstol at the operating point (coverage `mextram_dcauto1`)
+        k.no_check = (1 << TE1)
+            | (1 << TB1)
+            | (1 << TB2)
+            | (1 << TC1)
+            | (1 << TC2)
+            | (1 << TC3)
+            | (1 << TC4);
         let area = param(e, &["area"]).unwrap_or(1.0);
         let m = param(e, &["m"]).unwrap_or(1.0);
         let mut d = Mextram {
