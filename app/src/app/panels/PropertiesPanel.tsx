@@ -23,7 +23,7 @@ import { SimResultsCard } from "../../schematic/SimResultsCard";
 import type { TrapKind } from "../../schematic/units";
 import { notify } from "../../ui/toast";
 import { useEmitter } from "../../util/store";
-import { WaveformController } from "../../waveform";
+import { WaveformController, describeAnalysis } from "../../waveform";
 import { workspace } from "../../workspace/workspace";
 
 const ANALYSIS = /^\s*\.(tran|ac|dc|op|noise|tf|four|fra|step|meas|param)\b/i;
@@ -412,7 +412,10 @@ export function PropertiesPanel(): JSX.Element {
     return (
       <Section title="Waveform">
         <Field label="File" value={doc.title()} />
-        <Field label="Analysis" value={ds.analysis} />
+        <Field label="Analysis" value={describeAnalysis(ds)} />
+        {ds.meta.Plotname === "FFT" && ds.meta.Source && <Field label="Source" value={ds.meta.Source} mono />}
+        {ds.meta.Plotname === "FFT" && ds.meta.Window && <Field label="Window" value={ds.meta.Window} />}
+        {ds.meta.Plotname === "FFT" && ds.meta.Points && <Field label="Points" value={ds.meta.Points} />}
         <Field label="Variables" value={String(ds.variables.length)} />
         <Field label="Runs" value={String(ds.runs.length)} />
         <Field label="Panes" value={String(doc.state.panes.length)} />

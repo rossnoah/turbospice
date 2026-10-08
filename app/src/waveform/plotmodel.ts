@@ -50,6 +50,8 @@ export interface PaneModel {
   xTick: number | null;
   axes: [AxisModel | null, AxisModel | null];
   runs: number[];
+  /** Number of `.step` runs in the dataset (shown or not): step colours key off it. */
+  stepCount: number;
 }
 
 /** Selected runs (all when no selection). */
@@ -259,5 +261,5 @@ export function buildPaneModel(ds: WaveDataset, cache: SeriesCache, s: ViewState
     axes[1] = null;
     for (const l of lines) l.axis = 0;
   }
-  return { pane, lines, missing, x, xLog, xUnit, xKind, xLabel, xTick: xLog ? null : pane.ticks.x, axes, runs };
+  return { pane, lines, missing, x, xLog, xUnit, xKind, xLabel, xTick: xLog ? null : pane.ticks.x, axes, runs, stepCount: ds.runs.length };
 }

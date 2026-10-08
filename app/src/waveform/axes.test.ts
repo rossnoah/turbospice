@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Scale, formatEngLabel, formatLinearTicks, linearTicks, logTicks, niceRange, parseEng, zoomRange } from "./axes";
+import { Scale, formatEngLabel, formatLinearTicks, linearMinors, linearTicks, logTicks, niceRange, parseEng, zoomRange } from "./axes";
 
 describe("log ticks", () => {
   it("puts majors on decades with 2..9 minors", () => {
@@ -40,6 +40,24 @@ describe("linear ticks and labels", () => {
     const r = niceRange(5, 5);
     expect(r.min).toBeLessThan(5);
     expect(r.max).toBeGreaterThan(5);
+  });
+});
+
+describe("engineering labels", () => {
+  it("never shows 1000m", () => {
+    expect(formatEngLabel(0.99998, "V", 4)).toBe("1V");
+    expect(formatEngLabel(0.99998, "V", 5)).toBe("999.98mV");
+    expect(formatEngLabel(-0.99999, "A", 3)).toBe("−1A");
+    expect(formatEngLabel(999.999e-9, "s", 4)).toBe("1µs");
+  });
+});
+
+describe("linear minor ticks", () => {
+  it("subdivides 1/5 steps by five and 2 steps by four", () => {
+    expect(linearMinors(0, 1, 1)).toEqual([0.2, 0.4, 0.6, 0.8]);
+    expect(linearMinors(0, 2, 2)).toEqual([0.5, 1, 1.5]);
+    expect(linearMinors(0, 5e-3, 5e-3)).toEqual([1e-3, 2e-3, 3e-3, 4e-3]);
+    expect(linearTicks(0, 5e-3, 5).minor.length).toBe(20);
   });
 });
 

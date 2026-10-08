@@ -2,7 +2,7 @@
  * Axis scales, tick generation and tick-label formatting for the waveform
  * viewer. Pure module (no DOM); see axes.test.ts.
  */
-import { niceTicks, siPrefixFor } from "../util/units";
+import { cleanMultiple, engParts, niceTicks, siPrefixFor } from "../util/units";
 
 export interface Range {
   min: number;
@@ -93,7 +93,24 @@ export interface Ticks {
 
 export function linearTicks(min: number, max: number, approxCount: number): Ticks {
   const { ticks, step } = niceTicks(min, max, approxCount);
-  return { major: ticks, minor: [], step };
+  return { major: ticks, minor: linearMinors(min, max, step), step };
+}
+
+/**
+ * Minor ticks between linear majors: 5 subdivisions for 1× and 5× steps
+ * (0.2 apart), 4 for 2× steps (0.5 apart), so minors land on round values.
+ */
+export function linearMinors(min: number, max: number, step: number): number[] {
+  if (!(step > 0) || !(max > min)) return [];
+  const mant = Math.round(step / Math.pow(10, Math.floor(Math.log10(step) + 1e-9)));
+  const sub = mant === 2 ? 4 : 5;
+  const ms = step / sub;
+  const k0 = Math.ceil(min / ms - 1e-9);
+  const k1 = Math.floor(max / ms + 1e-9);
+  if (k1 - k0 > 2000) return [];
+  const out: number[] = [];
+  for (let k = k0; k <= k1; k++) if (((k % sub) + sub) % sub !== 0) out.push(cleanMultiple(k, ms));
+  return out;
 }
 
 /**
@@ -143,22 +160,35 @@ function trimZeros(s: string): string {
   return s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s;
 }
 
+/** Tick-label options: LTspice keeps the shared prefix on zero ("0ms"), fixed decimals ("0.0V") and a hyphen. */
+export interface TickFormat {
+  ltspice?: boolean;
+}
+
 /**
  * Labels for linear ticks with a shared SI prefix: `[0, 5e-4, 1e-3]` with
  * unit "s" → `["0s", "0.5ms", "1ms"]`. Plain units (dB, °) use decimals only.
+ * With `ltspice`: `["0.0ms", "0.5ms", "1.0ms"]`.
  */
-export function formatLinearTicks(ticks: number[], step: number, unit: string): string[] {
+export function formatLinearTicks(ticks: number[], step: number, unit: string, f: TickFormat = {}): string[] {
+  const trim = f.ltspice ? (s: string) => s : trimZeros;
+  const sign = f.ltspice ? (s: string) => s : fmtSigned;
   if (PLAIN_UNITS.has(unit)) {
     const dec = Math.max(0, Math.min(6, -Math.floor(Math.log10(step) + 1e-9)));
-    return ticks.map((t) => `${fmtSigned(trimZeros((Math.abs(t) < step * 1e-6 ? 0 : t).toFixed(dec)))}${unit}`);
+    return ticks.map((t) => `${sign(trim((Math.abs(t) < step * 1e-6 ? 0 : t).toFixed(dec)))}${unit}`);
   }
   const maxAbs = ticks.reduce((m, t) => Math.max(m, Math.abs(t)), 0);
   const { scale, prefix } = siPrefixFor(Math.max(maxAbs, step));
   const dec = Math.max(0, Math.min(9, -Math.floor(Math.log10(step / scale) + 1e-9)));
   return ticks.map((t) => {
-    if (Math.abs(t) < step * 1e-6) return `0${unit}`;
-    return `${fmtSigned(trimZeros((t / scale).toFixed(dec)))}${prefix}${unit}`;
+    if (Math.abs(t) < step * 1e-6) return f.ltspice ? `${(0).toFixed(dec)}${prefix}${unit}` : `0${unit}`;
+    return `${sign(trim((t / scale).toFixed(dec)))}${prefix}${unit}`;
   });
+}
+
+/** A hyphen-minus instead of "−" (LTspice look). */
+export function asciiMinus(s: string): string {
+  return s.replace(/−/g, "-");
 }
 
 /** Use a real minus sign for negative numbers (better typography). */
@@ -176,10 +206,9 @@ export function formatEngLabel(v: number, unit: string, digits = 3): string {
   }
   if (!Number.isFinite(v)) return `${v}${unit}`;
   if (v === 0) return `0${unit}`;
-  const { scale, prefix } = siPrefixFor(Math.abs(v));
-  let s = (v / scale).toPrecision(digits);
-  if (s.includes("e")) s = String(Number(s));
-  return `${fmtSigned(trimZeros(s))}${prefix}${unit}`;
+  // Prefix picked after rounding: 0.99998 → "1V" (never "1000mV").
+  const { mantissa, prefix } = engParts(v, digits);
+  return `${fmtSigned(mantissa)}${prefix}${unit}`;
 }
 
 /** Parse a number with an optional SI prefix and unit: `1.5ms`, `10k`, `2meg`, `-3dB`. */

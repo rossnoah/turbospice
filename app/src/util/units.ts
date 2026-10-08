@@ -21,20 +21,24 @@ const PREFIXES: [number, string][] = [
 export function formatEng(v: number, unit = "", digits = 4): string {
   if (!Number.isFinite(v)) return `${v}${unit}`;
   if (v === 0) return `0${unit}`;
-  const a = Math.abs(v);
-  let [scale, prefix] = PREFIXES[PREFIXES.length - 1];
-  for (const [s, p] of PREFIXES) {
-    if (a >= s * 0.9999999) {
-      scale = s;
-      prefix = p;
-      break;
-    }
-  }
-  const n = v / scale;
-  let s = n.toPrecision(digits);
+  const { mantissa, prefix } = engParts(v, digits);
+  return `${mantissa}${prefix}${unit}`;
+}
+
+/**
+ * Mantissa (rounded to `digits` significant digits, trailing zeros trimmed)
+ * and SI prefix for `v`. The prefix is chosen after rounding, so 0.99998 at
+ * four digits reads "1" (not "1000m") and 999.96k reads "1M".
+ */
+export function engParts(v: number, digits: number): { mantissa: string; prefix: string; scale: number } {
+  const d = Math.max(1, Math.min(15, Math.round(digits)));
+  const rounded = Number(v.toPrecision(d));
+  const { scale, prefix } = siPrefixFor(Math.abs(rounded));
+  let s = (rounded / scale).toPrecision(d);
   if (s.includes("e")) s = String(Number(s));
   if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
-  return `${s}${prefix}${unit}`;
+  if (s === "-0") s = "0";
+  return { mantissa: s, prefix, scale };
 }
 
 /** Engineering format with a fixed SI scale (so tick labels share a prefix). */
@@ -58,10 +62,17 @@ export function niceTicks(min: number, max: number, approxCount: number): { tick
   const mag = Math.pow(10, Math.floor(Math.log10(raw)));
   const norm = raw / mag;
   const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
-  const first = Math.ceil(min / step - 1e-9) * step;
+  // Integer multiples of the step (no accumulated rounding error: 0.1 + 0.2 ≠ 0.3).
+  const k0 = Math.ceil(min / step - 1e-9);
+  const k1 = Math.floor(max / step + 1e-9);
   const ticks: number[] = [];
-  for (let t = first; t <= max + step * 1e-9; t += step) ticks.push(Math.abs(t) < step * 1e-9 ? 0 : t);
+  for (let k = k0; k <= k1 && ticks.length < 1000; k++) ticks.push(k === 0 ? 0 : cleanMultiple(k, step));
   return { ticks, step };
+}
+
+/** `k × step`, rounded to the step's own precision (3 × 0.1 = 0.3, not 0.30000000000000004). */
+export function cleanMultiple(k: number, step: number): number {
+  return Number((k * step).toPrecision(12));
 }
 
 /** Unit for an LTspice variable name/kind. */

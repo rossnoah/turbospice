@@ -4,7 +4,7 @@ Every LTspice menu item, right-click menu entry, toolbar button, keyboard shortc
 
 **Status.** *done*: the command is registered and reachable from a menu, the ribbon or a right-click menu (keys: bound to the same key in both presets). *partial*: registered but not everywhere LTspice has it, or behaviour incomplete. *planned*: the command id is reserved and its owner workstream implements it; menus show it as soon as it is registered. *excluded*: deliberately not reproduced, with the reason. *unmapped*: no plan yet.
 
-**Totals:** 435 actions · 318 done · 4 partial · 96 planned · 17 excluded · 0 unmapped.
+**Totals:** 435 actions · 351 done · 4 partial · 63 planned · 17 excluded · 0 unmapped.
 
 On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS reserves are remapped there: `Ctrl+Space` (Spotlight) becomes ⌘⇧Space and `Ctrl+H` (Hide) becomes ⌃H. Next/previous tab use ⌃Tab / ⌃⇧Tab and ⌘⇧] / ⌘⇧[.
 
@@ -38,11 +38,11 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Tools (all editors) | Color Preferences | `app.colorPreferences` | done | render | menuSpec.test (registered, in a menu) · Opens the Colors settings pane (P1-04). |
 | Tools (all editors) | Configure Third-Party AI Assistants... | `app.connectAi` | done | platform | menuSpec.test (registered, in a menu) |
 | Tools (all editors) | Update components |  | excluded |  | Downloads ADI's component library; TurboSpice ships its own and reads an installed LTspice library in place. |
-| Schematic › Tools | Copy bitmap to Clipboard | `sch.copyImage` | planned | render | menuSpec.test (registered, in a menu) |
+| Schematic › Tools | Copy bitmap to Clipboard | `sch.copyImage` | done | render | menuSpec.test (registered, in a menu) |
 | Schematic › Tools | Write image to .emf file | `sch.exportImage` | planned | render | menuSpec.test (registered, in a menu) · PNG and SVG instead of EMF. |
 | Schematic › Tools | Export Netlist | `sch.exportPcbNetlist` | planned | netlist-hier | menuSpec.test (registered, in a menu) |
-| Waveform › Tools | Copy Graph Image to Clipboard | `wave.copyImage` | planned | waveform | menuSpec.test (registered, in a menu) |
-| Waveform › Tools | Write image to .emf file | `wave.exportImage` | planned | waveform | menuSpec.test (registered, in a menu) · PNG and SVG instead of EMF. |
+| Waveform › Tools | Copy Graph Image to Clipboard | `wave.copyImage` | done | waveform | menuSpec.test (registered, in a menu) |
+| Waveform › Tools | Write image to .emf file | `wave.exportImage` | done | waveform | menuSpec.test (registered, in a menu) · PNG and SVG instead of EMF. |
 | Symbol › Tools | Copy bitmap to Clipboard | `sym.copyImage` | planned | render | menuSpec.test (registered, in a menu) |
 | Window (all editors) | Tile Horizontally | `window.tileH` | done | platform | menuSpec.test (registered, in a menu) |
 | Window (all editors) | Tile Vertically | `window.tileV` | done | platform | menuSpec.test (registered, in a menu) |
@@ -78,8 +78,8 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Schematic › Edit | Duplicate | `sch.duplicate` | done | platform | menuSpec.test (registered, in a menu) |
 | Schematic › Edit | Move | `sch.move` | done | platform | menuSpec.test (registered, in a menu) |
 | Schematic › Edit | Stretch | `sch.drag` | done | platform | menuSpec.test (registered, in a menu) |
-| Schematic › Edit | Paste | `sch.paste` | planned | edit | menuSpec.test (registered, in a menu) |
-| Schematic › Edit | Cut (delete mode) | `sch.cut` | planned | edit | menuSpec.test (registered, in a menu) |
+| Schematic › Edit | Paste | `sch.paste` | done | edit | menuSpec.test (registered, in a menu) |
+| Schematic › Edit | Cut (delete mode) | `sch.cut` | done | edit | menuSpec.test (registered, in a menu) |
 | Schematic › Edit | Copy (duplicate mode) | `sch.duplicate` | done | platform | menuSpec.test (registered, in a menu) |
 | Schematic › Edit | Draw › Line | `sch.drawLine` | done | platform | menuSpec.test (registered, in a menu) |
 | Schematic › Edit | Draw › Rectangle | `sch.drawRect` | done | platform | menuSpec.test (registered, in a menu) |
@@ -93,7 +93,7 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Schematic › View | Zoom Area | `sch.zoomArea` | done | platform | menuSpec.test (registered, in a menu) |
 | Schematic › View | Zoom Back | `sch.zoomBack` | done | platform | menuSpec.test (registered, in a menu) |
 | Schematic › View | Zoom to Fit | `sch.zoomFit` | done | platform | menuSpec.test (registered, in a menu) |
-| Schematic › View | Recenter | `sch.recenter` | planned | edit | menuSpec.test (registered, in a menu) |
+| Schematic › View | Recenter | `sch.recenter` | done | edit | menuSpec.test (registered, in a menu) |
 | Schematic › View | Show Grid | `sch.grid` | done | platform | menuSpec.test (registered, in a menu) |
 | Schematic › View | Mark Unconn. Pins | `sch.unconnPins` | done | platform | menuSpec.test (registered, in a menu) |
 | Schematic › View | Mark Anchors | `sch.anchors` | done | platform | menuSpec.test (registered, in a menu) |
@@ -122,14 +122,14 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Netlist editor | View › Tabstop Width | `net.tabWidth` | planned | netlist-hier | menuSpec.test (registered, in a menu) |
 | Netlist editor | Simulate › Run/Pause | `sim.run` | done | platform | menuSpec.test (registered, in a menu) |
 | Netlist editor | Simulate › Stop | `sim.stop` | done | platform | menuSpec.test (registered, in a menu) |
-| Netlist editor | Simulate › Clear Waveforms | `sim.clearWaveforms` | planned | simulate | menuSpec.test (registered, in a menu) |
+| Netlist editor | Simulate › Clear Waveforms | `sim.clearWaveforms` | done | simulate | menuSpec.test (registered, in a menu) |
 | Waveform › View | Zoom Area | `wave.zoomArea` | done | platform | menuSpec.test (registered, in a menu) |
 | Waveform › View | Zoom Back | `wave.zoomBack` | done | platform | menuSpec.test (registered, in a menu) |
 | Waveform › View | Zoom to Fit | `wave.zoomFit` | done | platform | menuSpec.test (registered, in a menu) |
-| Waveform › View | Recenter | `wave.recenter` | planned | waveform | menuSpec.test (registered, in a menu) |
+| Waveform › View | Recenter | `wave.recenter` | done | waveform | menuSpec.test (registered, in a menu) |
 | Waveform › View | SPICE Output Log | `view.log` | done | platform | menuSpec.test (registered, in a menu) |
 | Waveform › View | FFT | `wave.fft` | done | waveform | menuSpec.test (registered, in a menu) · P0-13 adds the FFT dialog. |
-| Waveform › Plot Settings | Visible Traces | `wave.visibleTraces` | planned | waveform | menuSpec.test (registered, in a menu) |
+| Waveform › Plot Settings | Visible Traces | `wave.visibleTraces` | done | waveform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Add trace | `wave.addTrace` | done | platform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Delete Traces | `wave.deleteMode` | done | platform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Select Steps | `wave.selectSteps` | done | platform | menuSpec.test (registered, in a menu) |
@@ -143,7 +143,7 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Waveform › Plot Settings | Delete Active Pane | `wave.deletePane` | done | platform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Sync. Horiz. Axes | `wave.syncX` | done | platform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Grid | `wave.grid` | done | platform | menuSpec.test (registered, in a menu) |
-| Waveform › Plot Settings | Reset Colors | `wave.resetColors` | planned | waveform | menuSpec.test (registered, in a menu) |
+| Waveform › Plot Settings | Reset Colors | `wave.resetColors` | done | waveform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Mark Data Points | `wave.markPoints` | done | platform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Eye Diagram › Enable | `wave.eyeEnable` | planned | waveform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Eye Diagram › Properties | `wave.eyeProperties` | planned | waveform | menuSpec.test (registered, in a menu) |
@@ -155,12 +155,12 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Waveform › Plot Settings | Notes & Annotations › Label Curs. Pos. | `wave.labelCursor` | done | platform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Notes & Annotations › Annotate Phase Margin | `wave.annotatePhaseMargin` | planned | waveform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Notes & Annotations › Annotate Gain Margin | `wave.annotateGainMargin` | planned | waveform | menuSpec.test (registered, in a menu) |
-| Waveform › Plot Settings | Notes & Annotations › Annotate Steps | `wave.annotateSteps` | planned | waveform | menuSpec.test (registered, in a menu) |
+| Waveform › Plot Settings | Notes & Annotations › Annotate Steps | `wave.annotateSteps` | done | waveform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Notes & Annotations › Place Text | `wave.placeText` | done | platform | menuSpec.test (registered, in a menu) |
-| Waveform › Plot Settings | Notes & Annotations › Draw Arrow | `wave.drawArrow` | planned | waveform | menuSpec.test (registered, in a menu) |
+| Waveform › Plot Settings | Notes & Annotations › Draw Arrow | `wave.drawArrow` | done | waveform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Notes & Annotations › Draw Line | `wave.drawLine` | done | platform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Notes & Annotations › Draw Box | `wave.drawBox` | done | platform | menuSpec.test (registered, in a menu) |
-| Waveform › Plot Settings | Notes & Annotations › Draw Ellipse | `wave.drawEllipse` | planned | waveform | menuSpec.test (registered, in a menu) |
+| Waveform › Plot Settings | Notes & Annotations › Draw Ellipse | `wave.drawEllipse` | done | waveform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Notes & Annotations › Line Style/Color | `wave.lineStyle` | planned | waveform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Notes & Annotations › Move | `wave.move` | done | platform | menuSpec.test (registered, in a menu) |
 | Waveform › Plot Settings | Notes & Annotations › Stretch | `wave.stretch` | done | platform | menuSpec.test (registered, in a menu) |
@@ -186,7 +186,7 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Symbol editor | Draw › Rect | `sym.drawRect` | done | platform | menuSpec.test (registered, in a menu) |
 | Symbol editor | Draw › Ellipse | `sym.drawCircle` | done | platform | menuSpec.test (registered, in a menu) |
 | Symbol editor | Draw › Arc | `sym.drawArc` | done | platform | menuSpec.test (registered, in a menu) |
-| Symbol editor | Draw › Line Style | `sym.lineStyle` | planned | netlist-hier | menuSpec.test (registered, in a menu) |
+| Symbol editor | Draw › Line Style | `sym.lineStyle` | done | netlist-hier | menuSpec.test (registered, in a menu) |
 | Symbol editor | Draw › Text | `sym.text` | done | platform | menuSpec.test (registered, in a menu) |
 | Symbol editor | View › Zoom In | `sym.zoomIn` | planned | netlist-hier | menuSpec.test (registered, in a menu) |
 | Symbol editor | View › Zoom to Fit | `sym.zoomFit` | done | platform | menuSpec.test (registered, in a menu) |
@@ -211,7 +211,7 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Right-click › schematic | Draft › .op Data Label | `sch.opLabel` | done | platform | menuSpec.test (registered, in a menu) |
 | Right-click › schematic | Float Window | `window.float` | done | platform | e2e platform.spec: float window |
 | Right-click › schematic | (whole menu) |  | planned | edit | contextMenuFor('schematic') is ready; the schematic view shows it (edit, P0 right-click menus). |
-| Right-click › schematic | Edit the selected object (ours) | `sch.editSelection` | planned | edit | menuSpec.test (registered, in a menu) |
+| Right-click › schematic | Edit the selected object (ours) | `sch.editSelection` | done | edit | menuSpec.test (registered, in a menu) |
 | Right-click › wire/net | Highlight Net | `sch.highlightNet` | planned | edit | menuSpec.test (registered, in a menu) |
 | Right-click › wire/net | Mark Reference | `sch.markReference` | planned | simulate | menuSpec.test (registered, in a menu) |
 | Right-click › wire/net | Place .op Data Label | `sch.opLabel` | done | platform | menuSpec.test (registered, in a menu) |
@@ -220,7 +220,7 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Right-click › waveform | Autorange Y-axis | `wave.autorangeY` | done | platform | menuSpec.test (registered, in a menu) |
 | Right-click › waveform | View › Grid | `wave.grid` | done | platform | menuSpec.test (registered, in a menu) |
 | Right-click › waveform | View › Mark Data Points | `wave.markPoints` | done | platform | menuSpec.test (registered, in a menu) |
-| Right-click › waveform | View › Visible Traces | `wave.visibleTraces` | planned | waveform | menuSpec.test (registered, in a menu) |
+| Right-click › waveform | View › Visible Traces | `wave.visibleTraces` | done | waveform | menuSpec.test (registered, in a menu) |
 | Right-click › waveform | View › Select Steps | `wave.selectSteps` | done | platform | menuSpec.test (registered, in a menu) |
 | Right-click › waveform | View › FFT | `wave.fft` | done | waveform | menuSpec.test (registered, in a menu) |
 | Right-click › waveform | Add Traces | `wave.addTrace` | done | platform | menuSpec.test (registered, in a menu) |
@@ -234,21 +234,21 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Right-click › waveform | Notes › Annotate Gain Margin | `wave.annotateGainMargin` | planned | waveform | menuSpec.test (registered, in a menu) |
 | Right-click › waveform | Notes › Draw Nyquist Unit Circle | `wave.nyquistCircle` | planned | waveform | menuSpec.test (registered, in a menu) |
 | Right-click › waveform | Edit › Duplicate | `wave.duplicate` | done | platform | menuSpec.test (registered, in a menu) |
-| Right-click › waveform | Waveform Settings | `wave.settings` | planned | waveform | menuSpec.test (registered, in a menu) |
+| Right-click › waveform | Waveform Settings | `wave.settings` | done | waveform | menuSpec.test (registered, in a menu) |
 | Right-click › waveform | (whole menu) |  | planned | waveform | contextMenuFor('waveform') is ready; the plot shows it (waveform, P0-14). |
-| Right-click › netlist | Open .inc/.lib File | `net.openInclude` | planned | netlist-hier | menuSpec.test (registered, in a menu) |
-| Right-click › netlist | Create Symbol | `net.createSymbol` | planned | netlist-hier | menuSpec.test (registered, in a menu) |
-| Right-click › netlist | Help me Edit › Analysis Command | `net.helpAnalysis` | planned | netlist-hier | menuSpec.test (registered, in a menu) |
-| Right-click › netlist | Help me Edit › .inc/.lib Statement | `net.helpInclude` | planned | netlist-hier | menuSpec.test (registered, in a menu) |
-| Right-click › netlist | Help me Edit › .step Command | `net.helpStep` | planned | netlist-hier | menuSpec.test (registered, in a menu) |
-| Right-click › netlist | Help me Edit › .meas Statement | `net.helpMeas` | planned | netlist-hier | menuSpec.test (registered, in a menu) |
+| Right-click › netlist | Open .inc/.lib File | `net.openInclude` | done | netlist-hier | menuSpec.test (registered, in a menu) |
+| Right-click › netlist | Create Symbol | `net.createSymbol` | done | netlist-hier | menuSpec.test (registered, in a menu) |
+| Right-click › netlist | Help me Edit › Analysis Command | `net.helpAnalysis` | done | netlist-hier | menuSpec.test (registered, in a menu) |
+| Right-click › netlist | Help me Edit › .inc/.lib Statement | `net.helpInclude` | done | netlist-hier | menuSpec.test (registered, in a menu) |
+| Right-click › netlist | Help me Edit › .step Command | `net.helpStep` | done | netlist-hier | menuSpec.test (registered, in a menu) |
+| Right-click › netlist | Help me Edit › .meas Statement | `net.helpMeas` | done | netlist-hier | menuSpec.test (registered, in a menu) |
 | Right-click › netlist | Help me Edit › .ic/.param/etc. Statement | `net.helpParam` | planned | netlist-hier | menuSpec.test (registered, in a menu) |
-| Right-click › netlist | Generate Expanded Listing | `net.expandedListing` | planned | netlist-hier | menuSpec.test (registered, in a menu) |
+| Right-click › netlist | Generate Expanded Listing | `net.expandedListing` | done | netlist-hier | menuSpec.test (registered, in a menu) |
 | Right-click › netlist | Cut / Copy / Paste |  | done | platform | Native text clipboard items. |
 | Right-click › log / text window | Find | `net.find` | done | platform | menuSpec.test (registered, in a menu) |
 | Right-click › log / text window | Close | `file.close` | done | platform | menuSpec.test (registered, in a menu) |
 | Right-click › SPICE log | Plot .step'ed .meas data | `sim.plotStepMeas` | planned | simulate | menuSpec.test (registered, in a menu) |
-| Right-click › generated netlist | Edit as Independent Netlist | `net.editAsNetlist` | planned | simulate | menuSpec.test (registered, in a menu) · P1-38. |
+| Right-click › generated netlist | Edit as Independent Netlist | `net.editAsNetlist` | done | simulate | menuSpec.test (registered, in a menu) · P1-38. |
 | Right-click › directive dialog | Paste |  | done | platform | Text fields use the native clipboard. |
 | Right-click › Settings › Search Paths | Browse |  | done | platform | Browse… buttons in Settings › Search Paths. |
 | Right-click › Settings › Search Paths | Disable |  | done | platform | A checkbox per folder in Settings › Search Paths. |
@@ -355,13 +355,13 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Schematic keys | Reset Sim Waveform T=0 | `0` | `0` | `sch.resetT0` | done | platform | menuSpec.test (preset binding) |
 | Schematic keys | Place BUS Tap | `B` | — | `sch.busTap` | done | platform | menuSpec.test (preset binding) |
 | Schematic keys | Place COM | `Alt+G` | — | `sch.com` | done | platform | menuSpec.test (preset binding) |
-| Schematic keys | Show hidden text | `Ctrl+Alt+Shift+U` | — | `sch.showHiddenText` | planned | render | menuSpec.test (preset binding) |
+| Schematic keys | Show hidden text | `Ctrl+Alt+Shift+U` | — | `sch.showHiddenText` | done | render | menuSpec.test (preset binding) |
 | Secondary accelerators | Undo | `Alt+Backspace` | `Alt+Backspace` | `sch.undo` | done | platform | menuSpec.test (preset binding) |
-| Secondary accelerators | Cut (delete mode) | `Shift+Delete` | `Shift+Delete` | `sch.cut` | planned | edit | menuSpec.test (preset binding) |
+| Secondary accelerators | Cut (delete mode) | `Shift+Delete` | `Shift+Delete` | `sch.cut` | done | edit | menuSpec.test (preset binding) |
 | Secondary accelerators | Copy (duplicate mode) | `Ctrl+Insert` | `Ctrl+Insert` | `sch.duplicate` | done | platform | menuSpec.test (preset binding) |
-| Secondary accelerators | Paste | `Shift+Insert` | `Shift+Insert` | `sch.paste` | planned | edit | menuSpec.test (preset binding) |
-| Secondary accelerators | Cut (delete mode) | `Ctrl+X` | `Ctrl+X` | `sch.cut` | planned | edit | menuSpec.test (preset binding) |
-| Secondary accelerators | Paste | `Ctrl+V` | `Ctrl+V` | `sch.paste` | planned | edit | menuSpec.test (preset binding) |
+| Secondary accelerators | Paste | `Shift+Insert` | `Shift+Insert` | `sch.paste` | done | edit | menuSpec.test (preset binding) |
+| Secondary accelerators | Cut (delete mode) | `Ctrl+X` | `Ctrl+X` | `sch.cut` | done | edit | menuSpec.test (preset binding) |
+| Secondary accelerators | Paste | `Ctrl+V` | `Ctrl+V` | `sch.paste` | done | edit | menuSpec.test (preset binding) |
 | Symbol keys | Object Anchors | `O` | `O` | `sym.anchors` | done | platform | menuSpec.test (preset binding) |
 | Symbol keys | Place Pin | `P` | `P` | `sym.addPin` | done | platform | menuSpec.test (preset binding) |
 | Symbol keys | Delete Mode | `Backspace` | `F5` | `sym.delete` | done | platform | menuSpec.test (preset binding) |
@@ -401,10 +401,10 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Waveform keys | Clear all cursors | `Shift+C` | — | `wave.clearCursors` | done | platform | menuSpec.test (preset binding) |
 | Waveform keys | Label cursor position | `L` | `F4` | `wave.labelCursor` | done | platform | menuSpec.test (preset binding) |
 | Waveform keys | Place text on the plot | `T` | `T` | `wave.placeText` | done | platform | menuSpec.test (preset binding) |
-| Waveform keys | Draw an arrow on the plot | — | — | `wave.drawArrow` | planned | waveform | menuSpec.test (preset binding) |
+| Waveform keys | Draw an arrow on the plot | — | — | `wave.drawArrow` | done | waveform | menuSpec.test (preset binding) |
 | Waveform keys | Draw a line on the plot | `I` | `F3` | `wave.drawLine` | done | platform | menuSpec.test (preset binding) |
 | Waveform keys | Draw a box on the plot | `R` | — | `wave.drawBox` | done | platform | menuSpec.test (preset binding) |
-| Waveform keys | Draw a circle on the plot | — | — | `wave.drawEllipse` | planned | waveform | menuSpec.test (preset binding) |
+| Waveform keys | Draw a circle on the plot | — | — | `wave.drawEllipse` | done | waveform | menuSpec.test (preset binding) |
 | Waveform keys | Annotation Line Style/Color | — | — | `wave.lineStyle` | planned | waveform | menuSpec.test (preset binding) |
 | Waveform keys | Duplicate | `Ctrl+C` | `F6` | `wave.duplicate` | done | platform | menuSpec.test (preset binding) |
 | Waveform keys | Move | `M` | `F7` | `wave.move` | done | platform | menuSpec.test (preset binding) |
@@ -466,7 +466,7 @@ On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS r
 | Tools › Settings | Schematic (drafting options) |  | planned | edit | Drafting pane (P1-14). |
 | Tools › Settings | Netlist Options |  | planned | netlist-hier |  |
 | Tools › Settings | Search Paths | `app.settings` | done | platform | panes.test · Search Paths pane: your files, symbol folders (enable/disable, Browse), library folders, LTspice library, $VAR expansion. |
-| Tools › Settings | Waveforms |  | planned | waveform |  |
+| Tools › Settings | Waveforms | `app.settings` | done | waveform | panes.test · Waveforms pane: plot style (TurboSpice, LTspice style, Publication), trace and cursor width, grid contrast, background, palette, radians, readout dock, plot labelled nets after a run, marching waveforms, plot.defs. Also Plot Settings › Waveform Settings…. |
 | Tools › Settings | Operation | `app.settings` | partial | platform | panes.test · Operation pane: save before run, delete .raw on close, icon size, settings file Export/Import. Marching waveforms (owner: simulate) is pending. |
 | Tools › Settings | Hacks! |  | excluded |  | Deprecated in LTspice itself; its switches are either always on or engine options. |
 | Tools › Settings | Internet |  | excluded |  | Update checks and analytics talk to ADI's servers; TurboSpice has no telemetry. |
