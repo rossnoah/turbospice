@@ -60,6 +60,9 @@ struct Op {
 struct Mesfet {
     name: String,
     area: f64,
+    /// instance multiplier `m` (also folded into `area`); scales the
+    /// gate-junction gmin shunts too (oracle, coverage jfet_dc3/mesfet_dc3)
+    mult: f64,
     off: bool,
     m: MModel,
     vt: f64,
@@ -230,6 +233,7 @@ impl MesfetGroup {
         let mut dev = Mesfet {
             name: e.name.clone(),
             area: param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0),
+            mult: param(e, &["m"]).unwrap_or(1.0),
             off: has_flag(e, "off"),
             m,
             vt: 0.0,
@@ -269,8 +273,8 @@ impl DeviceGroup for MesfetGroup {
         Ok(())
     }
     fn load(&mut self, ck: &mut LoadCtx) {
-        let gmin = ck.p.gmin;
         for d in &mut self.devs {
+            let gmin = ck.p.gmin * d.mult;
             let pol = d.m.pol;
             let mut u = d.k.controls(ck.x);
             for v in u.iter_mut() {

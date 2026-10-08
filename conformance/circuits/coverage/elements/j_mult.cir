@@ -1,5 +1,4 @@
 * J instance m= (undocumented in the help), including the gate leakage at the OP
-* tspice: tier=known-diff reason="JFET m= does not scale the gate-junction gmin leakage in tspice (Ig 6.4e-12 vs 1.9e-11 A)"
 .model JN NJF(Beta=1m Vto=-2)
 VD d 0 5
 VG g 0 -0.5

@@ -896,8 +896,11 @@ impl DeviceGroup for MosGroup {
         Ok(())
     }
     fn load(&mut self, ck: &mut LoadCtx) {
-        let gmin = ck.p.gmin;
         for d in &mut self.devs {
+            // the junction and drain-source gmin shunts scale with the
+            // instance multiplier like the rest of the device (oracle,
+            // coverage mos1_dc7/m_mult: Ib = m*gmin*V)
+            let gmin = ck.p.gmin * d.mult;
             let pol = d.m.pol;
             let st = d.st;
             let x = ck.x;

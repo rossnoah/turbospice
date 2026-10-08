@@ -1,5 +1,4 @@
 * M level 1 m=3 (parallel devices), including the junction leakage at the OP
-* tspice: tier=known-diff reason="MOSFET m= does not scale the bulk-junction gmin leakage in tspice (Ib 3e-12 vs 9e-12 A)"
 .model NM NMOS(level=1 Kp=50u Vto=0.7 Lambda=0.02)
 VDD d 0 3
 VG g 0 1.5
