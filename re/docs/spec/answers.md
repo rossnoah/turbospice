@@ -261,6 +261,11 @@ S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL g
   matches 6 of the first 12 V(sw) edges of `sim/buck` to < 1e-11 s (previously 2); in the
   others LTspice's round-off put the state change into the landing step. Hysteretic switches keep landing steps of up to 16 ns as the crossing
   (`switches/adv_csw_hyst`: an 11.3 ns landing step matches LTspice).
+  The 16× restart is still subject to the truncation-error check, with divided differences
+  that span the jump: when the switch opens an inductor into a clamp (`timestep/switch_event_lte`,
+  a flyback with an RCD clamp) LTspice's step after a 0.9 ns crossing is 1.7 ps, then doubles.
+  tspice skipped that check for one step and took 2–5 ns over the spike (26001 points against
+  LTspice's 40945 in 100 µs); with the check it takes 40711.
 - **Current-controlled (W) switches are not event-located:** the state flips at the next time
   point (`switches/iswitch`, edge between two 1 µs points).
 - **Newton failure at a hard-switching edge (bench issue 5)**: a VDMOS (`Vto=3 Kp=20`, Rg 2 Ω)

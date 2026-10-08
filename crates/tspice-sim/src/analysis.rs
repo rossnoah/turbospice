@@ -610,8 +610,6 @@ fn tran(
     let mut trip_rest: Option<f64> = None;
     let mut order = 1usize;
     let mut first = true;
-    // steps after a discontinuity whose LTE history spans the jump
-    let mut lte_skip = 0u32;
     let mut xprev = eng.x.clone();
     let mut xprev2 = eng.x.clone();
     let mut have_prev2 = false;
@@ -846,10 +844,13 @@ fn tran(
             if debug {
                 eprintln!("tran: t={t:e} h={hstep:e} order={order} lte_dt={lte:e}");
             }
-            if lte_skip > 0 && !force {
-                // the divided differences still include the discontinuity
-                lte = f64::INFINITY;
-            }
+            // The step after a switch or junction event keeps its
+            // truncation-error check although the divided differences
+            // span the jump, as LTspice does: a switch opening an
+            // inductor into a clamp is followed by ps steps there (bench
+            // flyback_k098_snub: 1.59 M points against LTspice's 1.58 M,
+            // V(d) peak 64.876 V against 64.885 V; skipping the check
+            // gave 0.94 M points and 65.77 V)
             if (lte < 0.9 * hstep || (force && lte < hstep)) && hstep > hmin * 2.0 {
                 eng.states.restore();
                 eng.x.copy_from_slice(&xprev);
@@ -957,12 +958,10 @@ fn tran(
         let intent_taken = intent.max(hstep);
         let was_first = first;
         first = false;
-        lte_skip = lte_skip.saturating_sub(1);
         if event {
             // discontinuity: restart with backward Euler (no trap ringing)
             order = 1;
             since_corner = 1;
-            lte_skip = 1;
         }
         if restart {
             // after a located switch event: 16x the crossing step (oracle),
