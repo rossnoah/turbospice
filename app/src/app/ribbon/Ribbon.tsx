@@ -26,6 +26,7 @@ import { simState } from "../simulate";
 import { activeToolCommand } from "./activeTool";
 import { Backstage, backstageOpen } from "./Backstage";
 import { quickAccess, ribbonTabs, type RibbonButton, type RibbonGroup, type RibbonTabId } from "./ribbonSpec";
+import { DRAG_REGION } from "../titlebar";
 
 /** Re-render on anything that changes enabled/checked states. */
 function useRibbonRefresh(): void {
@@ -181,7 +182,7 @@ export function Ribbon(): JSX.Element {
 
   return (
     <div ref={rootRef} className={`rb-root${collapsed ? " collapsed" : ""}`}>
-      <div className="rb-titlebar">
+      <div className="rb-titlebar" {...DRAG_REGION}>
         <div className="rb-brand" aria-hidden="true" />
         <div className="rb-qat" role="toolbar" aria-label="Quick Access Toolbar">
           {quickAccess(ctx).map((b) => {
