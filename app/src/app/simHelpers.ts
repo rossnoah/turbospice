@@ -17,7 +17,7 @@ import { formatEng } from "../util/units";
 export function formatElapsed(ms: number): string {
   if (!Number.isFinite(ms) || ms < 0) return "—";
   if (ms < 1) return "under 1 ms";
-  if (ms < 1000) return `${Math.round(ms)} ms`;
+  if (Math.round(ms) < 1000) return `${Math.round(ms)} ms`;
   return `${(ms / 1000).toFixed(2)} s`;
 }
 

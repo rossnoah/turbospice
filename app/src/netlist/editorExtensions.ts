@@ -91,7 +91,7 @@ export const includeLinks = ViewPlugin.fromClass(
 // ---------------------------------------------------------------- netlister markers
 
 const SECTION_TIP = (element: string, inst: string) =>
-  `${element} is the schematic part ${inst}. LTspice's netlister writes the § to mark a schematic instance name; results call it ${inst.toLowerCase()} (Ix(${inst.toLowerCase()}:pin)).`;
+  `${element} is the schematic part ${inst}. LTspice's netlister writes the § to mark a schematic instance name; results call it ${inst} (${/^x/i.test(element) ? `Ix(${inst}:pin)` : `I(${inst})`}).`;
 const ANNOTATION_TIP = (items: string[]) =>
   `Back-annotation comment written by the netlister (;§pnba): the symbol's pin names in node order${items.length ? ` (${items.join(", ")})` : ""}. The simulator ignores it.`;
 

@@ -61,7 +61,17 @@ function ladder(n) {
   return s + ".ends\n";
 }
 
+/** 20 resistors in a row, about 6000 units wide: a big drawing that must still open fully framed. */
+function wide() {
+  let s = HEAD + "FLAG 0 160 0\nSYMBOL voltage 0 64 R0\nSYMATTR InstName V1\nSYMATTR Value 1\n";
+  for (let i = 0; i < 20; i++) s += `SYMBOL res ${96 + i * 300} 64 R0\nSYMATTR InstName R${i + 1}\nSYMATTR Value 1k\nFLAG ${112 + i * 300} 144 0\n`;
+  return s + "TEXT 0 240 Left 2 !.op\n";
+}
+
 const files = {
+  "wide.asc": wide(),
+  // A part whose InstName doesn't start with its prefix letter: netlisted as R§Load, called I(Load) in results.
+  "load_names.asc": asc([".op"]).replace("SYMATTR InstName R1", "SYMATTR InstName Load"),
   "no_analysis.asc": asc([]),
   "two_analyses.asc": asc([".tran 3m", ".ac dec 20 10 100k"]),
   "long.asc": asc([".tran 0 40m 0 0.5u", ".step param rr list 1 2 3 4", ".include ladder.sub\nXL out tail ladder\n.save V(out) V(tail)"]),
@@ -97,6 +107,11 @@ page.on("response", (r) => {
     console.error("bridge error:", r.status(), r.url());
     serverErrors.push(r.url());
   }
+});
+// Lezer/CodeMirror misconfiguration shows up only as console warnings.
+const consoleWarnings = [];
+page.on("console", (m) => {
+  if (m.type() === "warning" && /Modifier .* used at start of tag/.test(m.text())) consoleWarnings.push(m.text());
 });
 let promptAnswer = null;
 page.on("dialog", (d) => (promptAnswer !== null ? d.accept(promptAnswer) : d.dismiss()));
@@ -173,8 +188,22 @@ await flow("no-analysis", async () => {
   await page.waitForSelector(".ts-dialog:has-text('Configure analysis')", { timeout: 10000 });
   await shot("no-analysis-configure.png");
   check("no analysis opens Configure Analysis", true);
+  const ok = await page.locator(".ts-dialog .ts-btn.primary").boundingBox();
   await page.locator(".ts-dialog .ts-btn.primary").click();
   await page.waitForTimeout(600);
+  // The directive floats under the mouse (still over OK's spot), not at a stale point.
+  const ghost = await page.evaluate(() => {
+    const d = window.__tspice.workspace.allDocs().find((x) => x.kind === "schematic");
+    const c = d.editor.cursorPoint();
+    const r = d.canvas.getBoundingClientRect();
+    return c && { x: r.left + c.x * d.view.scale + d.view.ox, y: r.top + c.y * d.view.scale + d.view.oy, canvas: { l: r.left, t: r.top, r: r.right, b: r.bottom } };
+  });
+  const okc = { x: ok.x + ok.width / 2, y: ok.y + ok.height / 2 };
+  const overCanvas = ghost && okc.x >= ghost.canvas.l && okc.x < ghost.canvas.r && okc.y >= ghost.canvas.t && okc.y < ghost.canvas.b;
+  const target = overCanvas ? okc : ghost && { x: (ghost.canvas.l + ghost.canvas.r) / 2, y: (ghost.canvas.t + ghost.canvas.b) / 2 };
+  check("…the analysis directive floats under the mouse right away", !!ghost && Math.hypot(ghost.x - target.x, ghost.y - target.y) < 24, JSON.stringify({ ghost, okc }));
+  const banner = await page.locator(".sch-mode-hint").first().innerText();
+  check("…and the banner says one click places it and runs", /place it and start the simulation/.test(banner) && !/repeats/.test(banner), banner);
   const mode = await page.evaluate(() => window.__tspice.workspace.allDocs().find((d) => d.kind === "schematic").editor.modeInfo());
   const early = (await docs()).some((d) => d.kind === "waveform");
   check("…then the directive floats for placement, without running yet", mode.kind === "place" && !early, `${mode.kind}, waveform open: ${early}`);
@@ -206,6 +235,61 @@ await flow("no-analysis-escape", async () => {
   await page.waitForTimeout(1200);
   const open_ = (await docs()).some((d) => d.kind === "waveform");
   check("Escape while placing the analysis cancels the run", !open_);
+  const tip = () => page.locator(".ts-toast", { hasText: "place the analysis directive" }).count();
+  check("…and its 'click on the sheet' tip goes away", (await tip()) === 0, `${await tip()} tips`);
+  // A retry doesn't stack a second tip.
+  await focusCanvas();
+  await page.keyboard.press("Alt+R");
+  await page.waitForSelector(".ts-dialog:has-text('Configure analysis')", { timeout: 10000 });
+  await page.locator(".ts-dialog .ts-btn.primary").click();
+  await page.waitForTimeout(400);
+  check("…a retry shows the tip once", (await tip()) === 1, `${await tip()} tips`);
+  // Run while it floats: the prompt is about running, not about a new directive.
+  await page.keyboard.press("Alt+R");
+  await page.waitForSelector(".ts-dialog:has-text('Unplaced SPICE directive')", { timeout: 5000 });
+  const ask = await page.locator(".ts-dialog").innerText();
+  check("…Run while it floats asks to place it and run", /Place it and run/.test(ask) && !/starting a new one/.test(ask), ask.replace(/\n+/g, " | "));
+  await shot("pending-directive-run.png");
+  await page.locator(".ts-dialog .ts-btn", { hasText: "Keep placing it" }).click();
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+});
+
+await flow("wide-open", async () => {
+  await open(join(work, "wide.asc"));
+  const fit = await page.evaluate(() => {
+    const d = window.__tspice.workspace.allDocs().find((x) => x.kind === "schematic");
+    const b = d.scene().bounds;
+    const s = d.zoomScale();
+    return { s, vp: d.viewportSize(), l: b.x0 * s + d.view.ox, r: b.x1 * s + d.view.ox, t: b.y0 * s + d.view.oy, b: b.y1 * s + d.view.oy };
+  });
+  check("a wide schematic opens with the whole drawing in view", fit.l >= 0 && fit.t >= 0 && fit.r <= fit.vp.w + 0.5 && fit.b <= fit.vp.h + 0.5, JSON.stringify(fit));
+  await shot("wide-open.png");
+});
+
+await flow("load-names", async () => {
+  await open(join(work, "load_names.asc"));
+  await focusCanvas();
+  await page.keyboard.press("Alt+R");
+  await waitStatus(/Done/, 60000);
+  await page.evaluate(async () => (await import("/src/app/layout/panelLayout.ts")).showBottomTab("op"));
+  await page.waitForTimeout(400);
+  const names = await page.locator(".op-table td.mono").allInnerTexts();
+  check("a part named Load is I(Load) in the Operating Point pane, as in LTspice", names.includes("I(Load)") && !names.some((n) => n.includes("§")), names.join(" "));
+  // Hovering the part reads its current in the status bar under the same name.
+  const at = await page.evaluate(() => {
+    const d = window.__tspice.workspace.allDocs().find((x) => x.kind === "schematic");
+    const g = d.scene().symbols.find((s) => s.inst.attrs.some(([k, v]) => k === "InstName" && v === "Load"));
+    const r = d.canvas.getBoundingClientRect();
+    const s = d.zoomScale();
+    return { x: r.left + ((g.body.x0 + g.body.x1) / 2) * s + d.view.ox, y: r.top + ((g.body.y0 + g.body.y1) / 2) * s + d.view.oy };
+  });
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.move(at.x + 1, at.y + 1);
+  await page.waitForTimeout(300);
+  const bar = await page.locator(".ts-statusbar").innerText();
+  check("…and hovering it shows I(Load) in the status bar", /I\(Load\) =/.test(bar) && !bar.includes("§"), bar.replace(/\n+/g, " | "));
+  await statusShot("load-hover.png");
 });
 
 await flow("pending-directive", async () => {
@@ -282,13 +366,10 @@ await flow("stop", async () => {
   check("Run while running pauses (progress frozen)", p1.replace(/\d+\.\d s/, "") === p2.replace(/\d+\.\d s/, ""), `${p1} | ${p2}`);
   await page.keyboard.press("Alt+R");
   await waitStatus(/Simulating/, 10000);
-  // Stop at about half way.
-  const t0 = Date.now();
-  for (;;) {
-    const v = Number(await page.locator('[data-testid="sim-status"] [role=progressbar]').getAttribute("aria-valuenow").catch(() => "0"));
-    if (v >= 50 || Date.now() - t0 > 60000) break;
-    await page.waitForTimeout(25);
-  }
+  // Stop soon after resuming: the whole run takes only a few seconds now, so
+  // waiting for a progress mark risks finishing first (and a missing progress
+  // bar made getAttribute wait out its own timeout).
+  await page.waitForTimeout(300);
   await page.keyboard.press("Alt+S");
   const st = await waitStatus(/Stopped at/, 30000);
   await page.waitForSelector(".ts-tab:has-text('long.raw')", { timeout: 30000 });
@@ -430,6 +511,9 @@ await flow("tile-fit", async () => {
   const inside = fit.tl.x >= 0 && fit.tl.y >= 0 && fit.br.x <= fit.vp.w && fit.br.y <= fit.vp.h;
   const fills = (fit.br.y - fit.tl.y) / fit.vp.h > 0.7 || (fit.br.x - fit.tl.x) / fit.vp.w > 0.7;
   check("after the run tiles the window, the schematic is fitted to its tile", inside && fills, JSON.stringify(fit));
+  const bottomOpen = await page.evaluate(async () => (await import("/src/app/layout/panelLayout.ts")).panelLayout.get().bottom.open);
+  check("…the bottom panel makes way for the two tiles", !bottomOpen);
+  check("…so the drawing is readable (LTspice-like zoom, not a speck)", fit.s >= 0.7, `scale ${fit.s.toFixed(2)}, tile ${fit.vp.w}x${fit.vp.h}`);
   await shot("tile-fit.png");
   // A new sheet in the short tile opens at a usable zoom.
   await page.evaluate(async () => {
@@ -462,6 +546,7 @@ await flow("hier-op-names", async () => {
   check("…the netlist view marks the § of X§X1 with an explanation", sect >= 1, `${sect} marks`);
   const loc = await page.locator(".pp-field", { hasText: "Location" }).innerText().catch(() => "");
   check("…and its Properties give the written .net", loc.includes("hier_op.net"), loc);
+  check("…and highlighting it logs no Lezer tag warnings", consoleWarnings.length === 0, consoleWarnings.slice(0, 2).join(" "));
 });
 
 await flow("settings", async () => {
@@ -512,7 +597,13 @@ await flow("fra", async () => {
   await page.locator(".cm-content").click();
   await page.keyboard.press("Alt+R");
   const toast = page.locator(".ts-toast", { hasText: ".fra" }).first();
-  await toast.waitFor({ timeout: 60000 });
+  // The built-in engine has learned .fra since this flow was written: then it just runs.
+  const ran = page.locator(".ts-tab:has-text('fra_rc.raw')").first();
+  await Promise.race([toast.waitFor({ timeout: 60000 }), ran.waitFor({ timeout: 60000 })]);
+  if (await ran.isVisible()) {
+    check(".fra runs in the built-in engine", /Done/.test(await status()), await status());
+    return;
+  }
   const txt = await toast.innerText();
   check(".fra explains the built-in engine can't run it and offers LTspice", /doesn't run \.fra/.test(txt) && /(Run with LTspice|Set up LTspice)/.test(txt), txt);
   await shot("fra-offer.png");

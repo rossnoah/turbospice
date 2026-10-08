@@ -40,7 +40,7 @@ import { opValuesFrom } from "../schematic/opData";
 import { libArgs, settings } from "../settings/settings";
 import { collectRunOverlays, resolveInclude } from "../bridge/netlistTools";
 import { includeOnLine } from "../netlist/actions";
-import { notify, type ToastAction } from "../ui/toast";
+import { dismissToast, notify, type ToastAction } from "../ui/toast";
 import { Emitter, Store } from "../util/store";
 import { WaveformController } from "../waveform";
 import { LiveDataset } from "../waveform/live";
@@ -48,7 +48,7 @@ import type { DocController } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
 import { compareDatasets, isReference, type Comparison } from "./compare";
 import { openPath, saveDoc } from "./documents";
-import { showBottomTab } from "./layout/panelLayout";
+import { panelLayout, showBottomTab, toggleDock } from "./layout/panelLayout";
 import { clearLint, gotoNextMark, setLintDiagnostics } from "./netlistLint";
 import { openSettings } from "./settingsDialogs";
 import { clipBefore, formatElapsed, kindOfDirective, measDataset, measSummary, siblingSources, stemOf, stoppedText } from "./simHelpers";
@@ -294,7 +294,7 @@ async function prepareRun(src: DocController): Promise<Prepared | null> {
     // A directive still floating: place it (then run), drop it, or keep placing (no run).
     if (src.editor.pendingText()) {
       runOnPlace.delete(src.id);
-      if (!(await src.settlePendingText())) return null;
+      if (!(await src.settlePendingText("run"))) return null;
     }
     let sch = src.schematic;
     const list = schematicAnalyses(sch.texts);
@@ -307,10 +307,17 @@ async function prepareRun(src: DocController): Promise<Prepared | null> {
       if (!line) return null;
       src.focus();
       runOnPlace.add(src.id);
-      src.editor.startPlaceText(line.trim(), "directive", 2, "Left", () => {
-        if (runOnPlace.delete(src.id) && workspace.docs.has(src.id)) void runSource(src);
+      let tip = 0;
+      src.editor.startPlaceText(line.trim(), "directive", 2, "Left", {
+        then: "start the simulation",
+        onPlaced: () => {
+          if (runOnPlace.delete(src.id) && workspace.docs.has(src.id)) void runSource(src);
+        },
+        // Placed or cancelled, the tip is over (and a retry doesn't stack a second copy).
+        onEnd: () => dismissToast(tip),
       });
-      notify("Click on the sheet to place the analysis directive; the simulation starts once it is placed.", "info", 4000);
+      src.floatAtPointer();
+      tip = notify("Click on the sheet to place the analysis directive; the simulation starts once it is placed.", "info", 6000);
       return null;
     } else if (list.length > 1) {
       const lines = list.map((a) => a.text);
@@ -477,7 +484,7 @@ async function finishRun(src: DocController, path: string, res: SessionRunResult
     notify(`Simulation ${res.status === "unsupported" ? "not supported" : "failed"}${message ? `: ${message}` : ""}${hint ? ` · ${hint}` : ""}`, "error", 8000, actions);
     // Problems for schematics, the log for netlists, in the bottom panel (no stolen tab).
     showBottomTab(src instanceof SchematicController && diags.length ? "problems" : "log");
-    if (rawPath) await showResults(src, rawPath, res.opRawPath, cut);
+    if (rawPath) await showResults(src, rawPath, res.opRawPath, cut, true);
     return;
   }
   await showResults(src, rawPath, res.opRawPath, cut);
@@ -676,7 +683,19 @@ export function plotComparison(name: string): void {
   workspace.activate(wave.id);
 }
 
-async function showResults(src: DocController, rawPath: string, opRawPath: string | null, cut?: number): Promise<void> {
+/**
+ * A run is about to tile the window (plot above, schematic below): close the
+ * bottom panel so both tiles get its height, as in LTspice (which has no such
+ * panel). Without this, a 900 px window leaves the schematic ~200 px tall and
+ * its fit tiny. The panel's tab bar still reopens it; failed runs keep it
+ * (they just showed Problems or the log there).
+ */
+function makeRoomForPlot(src: DocController, keepPanel: boolean): void {
+  if (keepPanel || !(src instanceof SchematicController)) return;
+  if (panelLayout.get().bottom.open) toggleDock("bottom", false);
+}
+
+async function showResults(src: DocController, rawPath: string, opRawPath: string | null, cut?: number, keepPanel = false): Promise<void> {
   let ds = await bridge.openWaveform(rawPath).catch((e: unknown) => {
     notify(`Couldn't read results: ${e instanceof Error ? e.message : String(e)}`, "error");
     return null;
@@ -711,6 +730,7 @@ async function showResults(src: DocController, rawPath: string, opRawPath: strin
   sourceOf.set(wave.id, src.id);
   // LTspice shows the plot above the schematic.
   if (src instanceof SchematicController) src.fitToNextTile();
+  makeRoomForPlot(src, keepPanel);
   workspace.openSplit(wave, src.id, "column", true);
   workspace.activate(src.id);
   connectProbes(src, wave);
@@ -730,6 +750,7 @@ function showLive(src: DocController, ds: WaveDataset): void {
   waveOf.set(src.id, wave.id);
   sourceOf.set(wave.id, src.id);
   if (src instanceof SchematicController) src.fitToNextTile();
+  makeRoomForPlot(src, false);
   workspace.openSplit(wave, src.id, "column", true);
   workspace.activate(src.id);
   connectProbes(src, wave);

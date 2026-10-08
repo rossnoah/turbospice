@@ -7,12 +7,14 @@ import { basename, bridge, dirname } from "../bridge";
 import type { FileFilter } from "../bridge/types";
 import type { Context } from "../commands/registry";
 import { emptySchematic, getAttr, newId, setAttr, type DataFlag, type Point, type Schematic, type SymbolDef, type SymbolInstance, type TextItem } from "../model/schematic";
+import { resultElementName } from "../model/wave";
 import { dataflagText, opHoverText, type OpValues } from "./opData";
 import { probeTargetAt } from "./probe";
 import { addRecentPart, libArgs, settings } from "../settings/settings";
 import { themeChanged } from "../styles/theme";
 import { confirmDialog } from "../ui/modal";
 import { notify } from "../ui/toast";
+import { lastPointer, trackPointer } from "../util/pointer";
 import { Emitter, Store } from "../util/store";
 import { openSchematic, saveSchematic, schematicNets, type NetMap, type RunDiagnostic } from "../bridge/engine";
 import { DocController, type DocKind } from "../workspace/types";
@@ -20,7 +22,6 @@ import { Editor, type EditorHost, type PointerInput } from "./editor";
 import {
   distToSegment,
   FIT_AUTO_CAP,
-  FIT_AUTO_MIN,
   FIT_EMPTY_MIN,
   FIT_OVERLAY_BOTTOM,
   FIT_OVERLAY_RIGHT,
@@ -88,7 +89,7 @@ export function prefixNetMap(m: NetMap, prefix: string, ports: Map<string, strin
   const out: NetMap = { itemNet: new Map(), pinNets: new Map(), pinNames: m.pinNames, elements: new Map(), netItems: new Map() };
   for (const [k, v] of m.itemNet) out.itemNet.set(k, net(v));
   for (const [k, v] of m.pinNets) out.pinNets.set(k, v.map(net));
-  for (const [k, v] of m.elements) out.elements.set(k, `${prefix}:${v.replace(/^X§/i, "")}`);
+  for (const [k, v] of m.elements) out.elements.set(k, `${prefix}:${resultElementName(v)}`);
   for (const [k, v] of m.netItems) out.netItems.set(net(k), v);
   return out;
 }
@@ -158,9 +159,10 @@ export class SchematicController extends DocController implements EditorHost {
     this.symbols = new SymbolLibrary(() => (this.path ? dirname(this.path) : null));
     this.editor = new Editor(this);
     this.diagnostics = new LiveDiagnostics(this);
+    trackPointer();
     this.unsubs.push(
       this.symbols.changed.subscribe(() => {
-        if (this.autoFit) this.zoomFit(false, FIT_AUTO_CAP, FIT_AUTO_MIN);
+        if (this.autoFit) this.zoomFit(false);
         this.repaint();
       }),
       themeChanged.subscribe(() => this.repaint()),
@@ -712,7 +714,7 @@ export class SchematicController extends DocController implements EditorHost {
     const first = this.viewport.w < 32 || this.viewport.h < 32;
     this.viewport = { w, h };
     if (w < 32 || h < 32) return;
-    if (first || this.autoFit) this.zoomFit(false, FIT_AUTO_CAP, FIT_AUTO_MIN);
+    if (first || this.autoFit) this.zoomFit(false);
   }
 
   viewportSize(): { w: number; h: number } {
@@ -796,19 +798,19 @@ export class SchematicController extends DocController implements EditorHost {
    * Fit the drawn content (never the SHEET rectangle), centred, at no more
    * than `cap` px per unit (render: FIT_AUTO_CAP keeps text LTspice-sized).
    */
-  zoomFit(pushHistory = true, cap = FIT_AUTO_CAP, min = MIN_SCALE): void {
+  zoomFit(pushHistory = true, cap = FIT_AUTO_CAP): void {
     const b = this.scene().bounds;
     if (rectIsEmpty(b) || ![b.x0, b.y0, b.x1, b.y1].every(Number.isFinite)) {
       // Nothing drawn: the whole sheet, but never so small that a first part is a few pixels tall (short tiles).
       const r = this.sheetRect();
-      const v = fitScale(r, this.viewport.w, this.viewport.h, { margin: 0.05, cap: FIT_AUTO_CAP, min: Math.max(min, FIT_EMPTY_MIN) });
+      const v = fitScale(r, this.viewport.w, this.viewport.h, { margin: 0.05, cap: FIT_AUTO_CAP, min: FIT_EMPTY_MIN });
       if (!v) return;
       if (pushHistory) this.pushView();
       this.view = v;
       this.repaint();
       return;
     }
-    const next = fitScale(b, this.viewport.w, this.viewport.h, { margin: 0.06, cap, min, bottom: FIT_OVERLAY_BOTTOM, overlayW: FIT_OVERLAY_RIGHT });
+    const next = fitScale(b, this.viewport.w, this.viewport.h, { margin: 0.06, cap, min: MIN_SCALE, bottom: FIT_OVERLAY_BOTTOM, overlayW: FIT_OVERLAY_RIGHT });
     if (!next) return;
     const v = this.view;
     const same = Math.abs(v.scale - next.scale) < 1e-6 && Math.abs(v.ox - next.ox) < 0.5 && Math.abs(v.oy - next.oy) < 0.5;
@@ -930,13 +932,34 @@ export class SchematicController extends DocController implements EditorHost {
     if (r.kind === "ground") this.editor.startPlaceFlag("0");
     else if (r.kind === "com") this.editor.startPlaceFlag("COM");
     else this.editor.startPlaceFlag(r.name, r.kind === "label" ? undefined : r.kind);
+    this.floatAtPointer();
   }
 
   async placeText(kind: TextItem["kind"]): Promise<void> {
     if (!(await this.settlePendingText())) return;
     const r = await dialogs.textDialog(kind === "directive" ? "SPICE directive" : "Comment", { text: "", kind, size: 2, just: "Left" }, true, this.textAssist());
     this.focus();
-    if (r && r.text.trim()) this.editor.startPlaceText(r.text, r.kind, r.size ?? 2, r.just ?? "Left");
+    if (r && r.text.trim()) {
+      this.editor.startPlaceText(r.text, r.kind, r.size ?? 2, r.just ?? "Left");
+      this.floatAtPointer();
+    }
+  }
+
+  /**
+   * Bring what just started floating under the mouse: after a dialog closes
+   * the mouse may sit over the sheet without having moved, so the canvas
+   * hasn't seen it. Off the canvas, the middle of the view.
+   */
+  floatAtPointer(): void {
+    let sx = this.viewport.w / 2;
+    let sy = this.viewport.h / 2;
+    const p = lastPointer();
+    const r = this.canvas?.getBoundingClientRect();
+    if (p && r && p.x >= r.left && p.x < r.right && p.y >= r.top && p.y < r.bottom) {
+      sx = p.x - r.left;
+      sy = p.y - r.top;
+    }
+    this.editor.pointerMove({ world: this.toWorld(sx, sy), screen: { x: sx, y: sy }, button: 0, primary: false, shift: false, alt: false });
   }
 
   /**
@@ -944,19 +967,22 @@ export class SchematicController extends DocController implements EditorHost {
    * one: ask whether to place it where it is first, discard it, or keep
    * placing it. False means keep placing (don't open the new dialog).
    */
-  async settlePendingText(): Promise<boolean> {
+  async settlePendingText(purpose: "new" | "run" = "new"): Promise<boolean> {
     const pending = this.editor.pendingText();
     if (!pending) return true;
     const what = pending.textKind === "directive" ? "SPICE directive" : "comment";
     const first = pending.text.split("\n")[0];
     const shown = first.length > 60 ? `${first.slice(0, 57)}…` : first;
+    const run = purpose === "run";
     const choice = await confirmDialog(
       `Unplaced ${what}`,
-      `“${shown}” is still waiting to be placed. Place it where it is now before starting a new one?`,
+      run
+        ? `“${shown}” is still waiting to be placed. Place it where it is now and then run the simulation?`
+        : `“${shown}” is still waiting to be placed. Place it where it is now before starting a new one?`,
       [
-        { key: "keep", label: "Keep placing it" },
-        { key: "discard", label: "Discard it", danger: true },
-        { key: "place", label: "Place it here", primary: true },
+        { key: "keep", label: run ? "Keep placing it (don't run)" : "Keep placing it" },
+        { key: "discard", label: run ? "Discard it and run" : "Discard it", danger: true },
+        { key: "place", label: run ? "Place it and run" : "Place it here", primary: true },
       ],
       "keep",
     );

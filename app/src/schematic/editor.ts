@@ -62,6 +62,8 @@ export interface ModeInfo {
   selected?: number;
   /** An attribute's text is floating on its own (Move/Stretch of a WINDOW). */
   attrFloat?: boolean;
+  /** What placing the floating text also does ("start the simulation"); Escape cancels that too. */
+  placeThen?: string;
 }
 
 /** What the editor needs from its document controller. */
@@ -119,7 +121,7 @@ export type PlaceSpec =
   | { kind: "symbol"; name: string; def: SymbolDef | null }
   | { kind: "flag"; name: string; iopin?: IoPinKind }
   | { kind: "dataflag"; expr: string }
-  | { kind: "text"; text: string; textKind: TextKind; size: number; just: string; onPlaced?: () => void }
+  | { kind: "text"; text: string; textKind: TextKind; size: number; just: string; onPlaced?: () => void; onEnd?: () => void; then?: string }
   | { kind: "bustap" };
 
 type Mode =
@@ -248,6 +250,7 @@ export class Editor {
       info.place = m.spec.kind;
       const sp = m.spec;
       info.placeName = sp.kind === "symbol" || sp.kind === "flag" ? sp.name : sp.kind === "text" ? sp.textKind : undefined;
+      if (sp.kind === "text" && sp.then) info.placeThen = sp.then;
     }
     if (m.kind === "none") info.selected = this.selectedHits().length;
     if (this.activeFloat()?.attr) info.attrFloat = true;
@@ -448,7 +451,10 @@ export class Editor {
   // ------------------------------------------------------------ mode entry (commands)
 
   private setMode(m: Mode): void {
+    const prev = this.mode;
     this.mode = m;
+    // A text placement ends unless the same placement just restarts (undo while placing).
+    if (prev.kind === "place" && prev.spec.kind === "text" && !(m.kind === "place" && m.spec === prev.spec)) prev.spec.onEnd?.();
     this.dragFloat = null;
     this.rubber = null;
     this.press = null;
@@ -500,9 +506,14 @@ export class Editor {
     this.startPlace({ kind: "dataflag", expr }, IDENTITY);
   }
 
-  /** Float a TEXT for placement; `onPlaced` runs after the click that drops it (not on Escape). */
-  startPlaceText(text: string, textKind: TextKind, size = 2, just = "Left", onPlaced?: () => void): void {
-    this.startPlace({ kind: "text", text, textKind, size, just, onPlaced }, IDENTITY);
+  /**
+   * Float a TEXT for placement. `onPlaced` runs after the click that drops it
+   * (not on Escape); `onEnd` whenever the placement ends, placed or not.
+   * `then` says what the click also does, for the hint bar ("start the
+   * simulation").
+   */
+  startPlaceText(text: string, textKind: TextKind, size = 2, just = "Left", opts: { onPlaced?: () => void; onEnd?: () => void; then?: string } = {}): void {
+    this.startPlace({ kind: "text", text, textKind, size, just, ...opts }, IDENTITY);
   }
 
   /** The comment or directive waiting to be placed, if one is floating. */

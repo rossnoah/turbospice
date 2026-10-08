@@ -293,14 +293,6 @@ export const FIT_OVERLAY_BOTTOM = 46;
 /** Width (CSS px) of the floating zoom control plus its right margin. */
 export const FIT_OVERLAY_RIGHT = 210;
 
-/**
- * Smallest zoom an automatic fit (on open, after a run tiles the window)
- * goes down to: below this, part labels are unreadable, so a big drawing in
- * a short tile is shown centred and cropped instead. Explicit Zoom to Fit
- * still shows everything.
- */
-export const FIT_AUTO_MIN = 0.4;
-
 /** Zoom of a new, empty sheet: the whole SHEET only when that is at least this big. */
 export const FIT_EMPTY_MIN = 0.8;
 

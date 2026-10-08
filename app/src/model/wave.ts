@@ -55,14 +55,21 @@ export interface WaveLazy {
 }
 
 /**
- * A vector name without the netlister's `X§` instance marker: a schematic's
- * `X1` is netlisted as `X§X1` (re/docs/formats/netlist-and-log.md A.4), and
- * the engine names its pin currents `Ix(x§x1:in)`. People (and the probe,
- * `schematic/probe.ts`) know it as `Ix(x1:in)`, the form LTspice's own
- * `.raw` files use for subcircuit instances (`Ix(u1:OUT)`, formats/raw.md).
+ * A vector name without the netlister's `§` instance markers. A schematic part
+ * whose InstName doesn't start with its prefix letter is netlisted with one
+ * (`X1` → `X§X1`, `Load` → `R§Load`; re/docs/formats/netlist-and-log.md A.4,
+ * asc.md), and the engine keeps it in result names: `Ix(x§x1:in)`,
+ * `I(R§Load)`, `L§T1:flux`. LTspice's `.raw` drops it (`Ix(x1:in)`,
+ * `I(Load)`, `T1:flux`; oracle run of LTspice 26.1.1), and that is the name
+ * people, the probe (`schematic/probe.ts`) and saved plots use.
  */
 export function cleanVectorName(name: string): string {
-  return name.includes("§") ? name.replace(/(^|[(:,\s])x§/gi, "$1") : name;
+  return name.includes("§") ? name.replace(/(^|[(:,\s])[a-z]§/gi, "$1") : name;
+}
+
+/** A netlist element name as results call it: `R§Load` → `Load`, `X§U1` → `U1`, `R1` → `R1`. */
+export function resultElementName(element: string): string {
+  return element.replace(/^[a-z]§/i, "");
 }
 
 /** Clean every variable name in place (see `cleanVectorName`); returns the same object. */

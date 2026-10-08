@@ -15,6 +15,7 @@
  */
 import type { NetMap } from "../bridge/engine";
 import { getAttr, type Point, type Schematic } from "../model/schematic";
+import { resultElementName } from "../model/wave";
 import { distToSegment, onSegmentInterior, pointKey, rectContainsPoint } from "./geometry";
 import type { Scene, SymbolGeom } from "./scene";
 
@@ -101,9 +102,9 @@ const TERMINALS: Record<string, Record<string, string>> = {
   Z: { d: "Id", g: "Ig", s: "Is" },
 };
 
-/** Name of the element as LTspice writes it in current names (`R§x` → `R§x`, `X§U1` → `U1`). */
+/** Name of a subcircuit instance as LTspice writes it in current names (`X§U1` → `U1`). */
 function subcktName(element: string, instName: string | undefined): string {
-  return instName || element.replace(/^X§/i, "");
+  return instName || resultElementName(element);
 }
 
 /** Current into terminal `pin` of a part, as an expression; null if unknown. */
@@ -116,7 +117,7 @@ export function terminalCurrent(element: string, instName: string | undefined, p
   const table = TERMINALS[letter];
   if (table) {
     const pre = table[(pinNames[pin] ?? "").toLowerCase()];
-    return pre ? `${pre}(${element})` : null;
+    return pre ? `${pre}(${resultElementName(element)})` : null;
   }
   return null;
 }
@@ -124,7 +125,7 @@ export function terminalCurrent(element: string, instName: string | undefined, p
 /** The current probe of a part: `I(R1)` for two-terminal parts, else the terminal nearest the cursor. */
 export function currentExpr(element: string, instName: string | undefined, pinNames: string[], pin: number): string | null {
   const letter = element.charAt(0).toUpperCase();
-  if (letter !== "X" && !TERMINALS[letter]) return `I(${element})`;
+  if (letter !== "X" && !TERMINALS[letter]) return `I(${resultElementName(element)})`;
   return terminalCurrent(element, instName, pinNames, pin);
 }
 
@@ -137,7 +138,7 @@ export function powerExpr(element: string, instName: string | undefined, pinName
   if (letter !== "X" && !TERMINALS[letter]) {
     if (pinNets.length !== 2) return null;
     const v = voltageExpr(pinNets[0], pinNets[1]);
-    return v ? `${v.startsWith("-") ? `(${v})` : v}*I(${element})` : null;
+    return v ? `${v.startsWith("-") ? `(${v})` : v}*I(${resultElementName(element)})` : null;
   }
   const terms: string[] = [];
   pinNets.forEach((net, i) => {
@@ -169,7 +170,8 @@ export function currentInto(element: string, instName: string | undefined, pinNa
   if (letter === "X" || TERMINALS[letter]) return terminalCurrent(element, instName, pinNames, pin);
   // Two-terminal elements: SPICE's I(R1) flows into pin 1 and out of pin 2.
   if (pinCount !== 2) return null;
-  return pin === 0 ? `I(${element})` : `-I(${element})`;
+  const name = resultElementName(element);
+  return pin === 0 ? `I(${name})` : `-I(${name})`;
 }
 
 export interface WireCurrent {

@@ -47,6 +47,7 @@ describe("elapsed time", () => {
     expect(formatElapsed(0)).toBe("under 1 ms");
     expect(formatElapsed(3.4)).toBe("3 ms");
     expect(formatElapsed(999)).toBe("999 ms");
+    expect(formatElapsed(999.6)).toBe("1.00 s");
     expect(formatElapsed(1250)).toBe("1.25 s");
   });
 });
