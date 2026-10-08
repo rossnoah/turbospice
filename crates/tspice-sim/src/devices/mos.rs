@@ -896,8 +896,11 @@ impl DeviceGroup for MosGroup {
         Ok(())
     }
     fn load(&mut self, ck: &mut LoadCtx) {
-        let gmin = ck.p.gmin;
+        let gmin0 = ck.p.gmin;
         for d in &mut self.devs {
+            // `m` parallel devices: each has its own gmin shunts (oracle,
+            // coverage/elements/m_mult: Ib = 3*gmin*V at m=3)
+            let gmin = gmin0 * d.mult;
             let pol = d.m.pol;
             let st = d.st;
             let x = ck.x;

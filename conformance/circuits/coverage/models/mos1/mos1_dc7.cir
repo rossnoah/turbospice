@@ -1,5 +1,4 @@
 * MOSFET level 1, dc bench: l w m off nrd nrs ad as
-* tspice: tier=known-diff reason="wrong-result: instance m does not scale the bulk-junction gmin leakage (LTspice: m*1.01e-12, ours 1.0e-12+...)"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -1

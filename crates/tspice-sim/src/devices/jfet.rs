@@ -82,6 +82,9 @@ struct Op {
 struct Jfet {
     name: String,
     area: f64,
+    /// Instance `m`: each parallel device has its own gmin shunts (oracle,
+    /// coverage/elements/j_mult).
+    mult: f64,
     temp: Option<f64>,
     off: bool,
     m: JModel,
@@ -309,6 +312,7 @@ impl JfetGroup {
         let mut dev = Jfet {
             name: e.name.clone(),
             area: param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0),
+            mult: param(e, &["m"]).unwrap_or(1.0),
             temp: param(e, &["temp"]),
             off: has_flag(e, "off"),
             m: jm,
@@ -385,7 +389,7 @@ impl DeviceGroup for JfetGroup {
                     u[j] = v;
                 }
             }
-            let (i, q, op) = d.eval(&u, gmin);
+            let (i, q, op) = d.eval(&u, gmin * d.mult);
             let pz = |x: D| Dual {
                 v: pol * x.v,
                 d: x.d,
