@@ -1055,3 +1055,16 @@ Oracle runs (devices workstream, 2026-10-07). Base circuit: `Z1 c g 0 MI`, `V1 c
 | Temperature | Only the thermal voltage, `KP*(300.15/T)^1.5` and `Vt(T) = Vt - 1.2076e-4 (T-300.15) - 1.5 (k/q)(T ln T - 300.15 ln 300.15)` change (fitted at -50..200 degC to 1e-6 V; independent of `Vt` and `NB`). Mobilities, `Tau` and `ni` are constant (the `Jsne=0` regression at 127 degC gives the same `b` and `Dp Tau/vt`; DC currents at 127 degC match to 1e-4 with ni = 1.45e10). `tnom=50` changes nothing. |
 | Instance parameters | `m=2` doubles every current. Instance `area` replaces the model's area, in m^2 (`Z1 c g 0 MI 2` behaves like `area=2`, not 2e-5); the channel does not scale with area. `PIGBT` is the polarity mirror (agrees to 1e-6). |
 | Capacitances | Small-signal (`.ac` at 1 MHz, Vge = 0): Ciss 6.82e-10 F at Vce = 10 V, which is `Cgs*(area-Agd)` plus the Hefner gate-drain capacitance (so `Cgs` multiplies `area-Agd`, not `area`). Coss 1.23e-10 F and Crss 5.6e-11 F at 10 V need a large emitter-base capacitance: the depletion charge `Qbi - sqrt(2 q NB eps A^2 (Vbi - Veb))` added to the diffusion charge reproduces them within 10-20% (0.01-100 V); the remaining difference is open. With reverse collector voltage LTspice's Coss is a constant 2.35e-10 F (-0.1..-30 V); not reproduced. On-state AC (gate and collector drive) and resistive/inductive switching match (conformance `igbt/`). |
+
+## Schematic netlisting of A-device symbols: unconnected and absent pins (library workstream, 2026-10-08)
+
+Oracle: LTspice 26.1.1 `-netlist` on two schematics. (1) `Digital\and` with only pins a, Q and com labelled (`a0`, `q0`, `c0`), and `Digital\buf` with in and Q labelled and com left open. (2) Every Digital and SpecialFunctions A-device symbol with a label on every pin it has.
+
+| Case | LTspice output |
+|---|---|
+| AND, pins b..e and _Q unconnected, com on `c0` | `A§U0 a0 c0 c0 c0 c0 c0 q0 c0 AND` |
+| BUF, com unconnected | `A§U1 a1 0 0 0 0 0 q1 0 BUF` |
+| BUF (pins 1, 6, 7, 8 only), all labelled | `A§U1 n_in n_com n_com n_com n_com n_Qb n_Q n_com BUF`: absent SpiceOrder slots 2..5 take the com net |
+| diffschmtinv (no Q pin 7) | pin 7 gets the com net |
+
+So every A-device node slot without a connected pin, whether the pin is unconnected or the symbol has no pin with that SpiceOrder, is written as the net of pin 8 (com). When com itself is unconnected, they are written as `0`. turbo-spice's netlister writes `0` for these in all cases (crates/tspice-schematic/src/netlist.rs). This doesn't matter when com is grounded, which is the usual case, but it changes the circuit when com is a separate net.

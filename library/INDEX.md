@@ -86,6 +86,20 @@ of the same name; the drawings are ours. Top level: `FerriteBead`,
 `EuropeanResistor`, `Epoly`, `Gpoly`, `urc`, `urc2`, `PIGBT`, `neonbulb`,
 `xvaristor`, `DIAC`, `SCR`, `TRIAC`, `triode`, `tetrode`, `pentode`, `DIP8`,
 `DIP10`, `DIP14`, `DIP16`, `DIP20`. `GeneralPurpose/Motor/DCMotor/DC_motor`.
+Built-in behavioural devices (`tools/gen_adevices.py`): `Digital/` `and`, `or`,
+`xor`, `buf`, `buf1`, `inv`, `schmitt`, `schmtbuf`, `schmtinv`, `diffschmitt`,
+`diffschmtbuf`, `diffschmtinv`, `dflop`, `srflop`, `counter`, `phidet`;
+`SpecialFunctions/` `ota`, `ota2`, `mota`, `mota2`, `mota3`, `mota8`,
+`modulate`, `modulate2`, `sample`, `varistor` (A-devices) and `odev`, `odev2`
+(the U+00D6 transconductance device, written in Windows-1252 as LTspice does).
+
+`conformance/circuits/schematic/ts_primitives.asc` places every added
+non-A-device symbol with a label on each pin; its LTspice `-netlist` golden
+(`conformance/golden/netlist/ts_primitives.net`) matches ours line for line.
+The A-device symbols give the same node order as LTspice's, but LTspice ties
+unconnected or absent A-device pins to the com net, where our netlister uses
+`0` (re/docs/spec/answers.md). `DC_motor` is left out of that schematic because
+LTspice's batch netlister exits with an error on it.
 The symbols in `Passives/` are our own (no LTspice counterpart).
 
 Not added (they need ADI model libraries with fixed subcircuit names, or are
