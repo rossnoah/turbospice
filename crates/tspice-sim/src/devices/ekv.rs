@@ -70,6 +70,9 @@ struct Params {
     ucrit: f64,
     ucex: f64,
     lambda: f64,
+    /// EKVINT != 0: the simple interpolation function ln^2(1 + e^(v/2))
+    /// instead of the inverted F(v).
+    ekvint: bool,
     dl: f64,
     dw: f64,
     weta: f64,
@@ -118,6 +121,7 @@ impl Params {
             ucrit: g("ucrit", 1e8).max(1e5),
             ucex: g("ucex", 0.8),
             lambda: g("lambda", 0.5).max(0.0),
+            ekvint: g("ekvint", 0.0) != 0.0,
             dl: g("dl", 0.0),
             dw: g("dw", 0.0),
             weta: g("weta", 0.25),
@@ -298,6 +302,7 @@ impl Dev {
         let gstar = g - leta_l * (s_vs + s_vd) + weta_w * s_vp0;
         let gp = 0.5 * (gstar + (gstar * gstar + 0.1 * vt).sqrt());
         let vp = vgp - t.phi - gp * ((vgp + 0.25 * gp * gp).sqrt() - 0.5 * gp);
+        let interp = |t: D| if p.ekvint { interp_simple(t) } else { interp(t) };
         let iff = interp((vp - vs) / vt);
         let sif = iff.sqrt();
         let vt_vc = vt / vc;
@@ -636,6 +641,20 @@ impl Dev {
 /// EKV large-signal interpolation function F(v): the normalized current
 /// `i` with `v = 2y + ln(y)`, `y = sqrt(1/4 + i) - 1/2`, by the EKV 2.6
 /// non-iterative approximation.
+/// The EKV 2.6 simple interpolation function i = ln^2(1 + e^(v/2)).
+fn interp_simple(t: D) -> D {
+    let h = 0.5 * t;
+    // ln(1 + e^h), overflow-safe
+    let l = if h.v > 30.0 {
+        h + (1.0 + (-h).exp()).ln()
+    } else if h.v < -30.0 {
+        h.exp()
+    } else {
+        (1.0 + h.exp()).ln()
+    };
+    l * l
+}
+
 fn interp(t: D) -> D {
     let yk = if t.v > -0.35 {
         let z0 = 2.0 / (1.3 + t - (t + 1.6).ln());
