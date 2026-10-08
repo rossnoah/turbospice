@@ -1,0 +1,28 @@
+{
+ "analysis": "noise",
+ "category": "analytic",
+ "description": "resistor divider output noise = sqrt(4kT R1||R2)",
+ "family": "noise",
+ "name": "noise_rdivider",
+ "probes": [
+  "onoise"
+ ],
+ "truth": [
+  {
+   "kind": "noise",
+   "signal": "onoise",
+   "terms": [
+    {
+     "c": 3.3152143788000005e-17,
+     "den": [
+      1.0
+     ],
+     "num": [
+      1.0
+     ],
+     "w0": 1.0
+    }
+   ]
+  }
+ ]
+}

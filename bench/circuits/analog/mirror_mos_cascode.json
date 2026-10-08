@@ -1,0 +1,10 @@
+{
+ "analysis": "dc",
+ "category": "analog",
+ "description": "current mirror (mos_cascode), output sweep",
+ "family": "mirror",
+ "name": "mirror_mos_cascode",
+ "probes": [
+  "i(vo)"
+ ]
+}

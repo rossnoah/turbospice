@@ -1,0 +1,26 @@
+{
+ "analysis": "ac",
+ "category": "analytic",
+ "description": "butter LC ladder n=3, AC",
+ "family": "lcfilter",
+ "name": "lc_butter3_ac",
+ "probes": [
+  "v(n2)"
+ ],
+ "truth": [
+  {
+   "den": [
+    0.5000000000000004,
+    1.0,
+    0.999999999999999,
+    0.4999999999999992
+   ],
+   "kind": "rational",
+   "num": [
+    0.2500000000000002
+   ],
+   "signal": "v(n2)",
+   "w0": 6283185.307179581
+  }
+ ]
+}

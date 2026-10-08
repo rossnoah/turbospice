@@ -1,0 +1,12 @@
+* inductive_kick_snubber: switch opens an inductor into an RC snubber (kV ringing)
+V1 vdd 0 12
+.model SWM SW(Ron=0.02 Roff=1e7 Vt=2.5 Vh=0)
+Vg g 0 PULSE(5 0 1e-3 1e-9 1e-9 1 2)
+L1 vdd x 10e-3
+Vl x d 0
+S1 d 0 g 0 SWM
+Cs d s 10e-9
+Rs s 0 100
+Cp d 0 10e-12
+.tran 6e-06 0.0012
+.end

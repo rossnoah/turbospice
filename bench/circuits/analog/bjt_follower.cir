@@ -1,0 +1,8 @@
+* bjt_follower: emitter follower
+Vcc vcc 0 15
+.model QN NPN(Is=1e-15 Bf=180 Vaf=90 Br=4 Rb=40 Re=0.4 Rc=4 Cje=8e-12 Vje=0.75 Mje=0.33 Cjc=4e-12 Vjc=0.7 Mjc=0.4 Tf=0.35e-9 Tr=40e-9 Ikf=0.08)
+V1 in 0 SIN(5 3 10e3)
+Q1 vcc in out QN
+Re out 0 1e3
+.tran 1.5e-06 0.0003
+.end

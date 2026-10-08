@@ -1,0 +1,16 @@
+{
+ "analysis": "tran",
+ "category": "analog",
+ "description": "common-emitter amp, 1 kHz 10 mV sine",
+ "family": "bjtamp",
+ "name": "bjt_ce_tran",
+ "probes": [
+  "v(out)",
+  "v(c)"
+ ],
+ "tstop": 0.005,
+ "window": [
+  0.002,
+  0.005
+ ]
+}

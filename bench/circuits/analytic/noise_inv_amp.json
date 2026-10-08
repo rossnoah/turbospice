@@ -1,0 +1,38 @@
+{
+ "analysis": "noise",
+ "category": "analytic",
+ "description": "inverting amp (E, A=1e5): resistor noise at the output",
+ "family": "noise",
+ "name": "noise_inv_amp",
+ "probes": [
+  "onoise"
+ ],
+ "truth": [
+  {
+   "kind": "noise",
+   "signal": "onoise",
+   "terms": [
+    {
+     "c": 3.3152143788000005e-17,
+     "den": [
+      200022000.0
+     ],
+     "num": [
+      2000000000.0
+     ],
+     "w0": 1.0
+    },
+    {
+     "c": 3.3152143788e-16,
+     "den": [
+      200022000.0
+     ],
+     "num": [
+      200000000.0
+     ],
+     "w0": 1.0
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "analysis": "ac",
+ "category": "acnoise",
+ "description": "twin-T notch",
+ "family": "ac",
+ "name": "twin_t_notch",
+ "probes": [
+  "v(b)"
+ ]
+}

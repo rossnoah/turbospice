@@ -1,0 +1,11 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "description": "B-source exponential current (diode-like), sine drive",
+ "family": "behav",
+ "name": "bsrc_exp",
+ "probes": [
+  "v(out)"
+ ],
+ "tstop": 0.003
+}

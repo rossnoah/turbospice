@@ -1,0 +1,27 @@
+{
+ "analysis": "op",
+ "category": "analytic",
+ "description": "10x10 random resistor grid, .op",
+ "family": "rgrid",
+ "name": "rgrid_op_10",
+ "probes": [
+  "v(g0_0)",
+  "v(g1_1)",
+  "v(g5_3)",
+  "v(g8_9)",
+  "v(g3_9)"
+ ],
+ "tol": 1e-06,
+ "truth": [
+  {
+   "kind": "op",
+   "values": {
+    "v(g0_0)": 0.9969321862987746,
+    "v(g1_1)": 0.9828045841091274,
+    "v(g3_9)": 0.636779766461745,
+    "v(g5_3)": 1.1374553011936865,
+    "v(g8_9)": 0.06289774697649167
+   }
+  }
+ ]
+}

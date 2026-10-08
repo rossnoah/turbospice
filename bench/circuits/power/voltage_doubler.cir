@@ -1,0 +1,10 @@
+* voltage_doubler: half-wave voltage doubler
+V1 a 0 SIN(0 10 1e3)
+.model DMOD D(Is=2e-14 N=1.05 Rs=0.05 Cjo=20e-12 Vj=0.7 M=0.4 Tt=4e-9 Bv=150 Ibv=1e-6)
+C1 a x 10e-6
+D1 0 x DMOD
+D2 x out DMOD
+C2 out 0 10e-6
+RL out 0 10e3
+.tran 0.00025 0.05
+.end

@@ -1,0 +1,10 @@
+{
+ "analysis": "ac",
+ "category": "analog",
+ "description": "BJT cascode AC",
+ "family": "bjtamp",
+ "name": "bjt_cascode_ac",
+ "probes": [
+  "v(c)"
+ ]
+}

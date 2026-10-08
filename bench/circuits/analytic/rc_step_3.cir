@@ -1,0 +1,6 @@
+* rc_step_3: RC low-pass step, tau=1e-06
+V1 in 0 PWL(0 0 1e-07 0 1.5e-07 1)
+R1 in out 1000000
+C1 out 0 1e-12
+.tran 4e-08 8e-06
+.end

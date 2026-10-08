@@ -1,0 +1,6 @@
+* diode_iv_2: diode IV by current sweep, Is=1e-16 N=1.2 Rs=5
+I1 0 a DC 0
+D1 a 0 DX
+.model DX D(Is=1e-16 N=1.2 Rs=5)
+.dc I1 0 0.01 5e-5
+.end

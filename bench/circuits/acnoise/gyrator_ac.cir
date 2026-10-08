@@ -1,0 +1,10 @@
+* gyrator_ac: gyrator-simulated inductor resonator
+V1 in 0 DC 0 AC 1
+Rs in a 1e3
+C1 a 0 1e-9
+G1 0 b a 0 1e-3
+G2 a 0 b 0 1e-3
+C2 b 0 100e-9
+R1 b 0 1e7
+.ac dec 100 100 1e6
+.end

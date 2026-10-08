@@ -1,0 +1,10 @@
+{
+ "analysis": "dc",
+ "category": "analog",
+ "description": "level-1 MOSFET CS DC transfer",
+ "family": "mosamp",
+ "name": "mos1_cs_dc",
+ "probes": [
+  "v(d)"
+ ]
+}

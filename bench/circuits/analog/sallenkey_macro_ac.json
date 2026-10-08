@@ -1,0 +1,10 @@
+{
+ "analysis": "ac",
+ "category": "analog",
+ "description": "Sallen-Key LP with finite-GBW macromodel",
+ "family": "filter",
+ "name": "sallenkey_macro_ac",
+ "probes": [
+  "v(out)"
+ ]
+}

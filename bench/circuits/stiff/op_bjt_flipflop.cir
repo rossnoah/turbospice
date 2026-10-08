@@ -1,0 +1,10 @@
+* op_bjt_flipflop: cross-coupled BJT flip-flop (bistable) .op
+Vcc vcc 0 5
+.model QN NPN(Is=1e-15 Bf=180 Vaf=90 Br=4 Rb=40 Re=0.4 Rc=4 Cje=8e-12 Vje=0.75 Mje=0.33 Cjc=4e-12 Vjc=0.7 Mjc=0.4 Tf=0.35e-9 Tr=40e-9 Ikf=0.08)
+Q1 c1 c2 0 QN
+Q2 c2 c1 0 QN
+Rc1 vcc c1 1e3
+Rc2 vcc c2 1.01e3
+Rb1 c1 0 1e5
+.op
+.end

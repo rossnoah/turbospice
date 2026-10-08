@@ -1,0 +1,7 @@
+* diode_res_0: source-resistor-diode DC sweep, R=1000
+V1 in 0 DC 0
+R1 in a 1000
+D1 a 0 DX
+.model DX D(Is=1e-14 N=1 Rs=0.1)
+.dc V1 -1 5 0.05
+.end

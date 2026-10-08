@@ -1,0 +1,28 @@
+* noise_rc_network: random 12-node RC tree: noise = sqrt(4kT Re Zout)
+V1 in 0 DC 0 AC 1
+Rin in n0 1e3
+R1 n1 n0 3300
+C2 n1 0 1e-10
+R3 n1 0 10000
+R4 n2 n1 1000
+R5 n2 0 10000
+R6 n3 n1 33000
+C7 n3 0 1e-10
+R8 n4 n0 1000
+R9 n5 n4 1000
+C10 n5 0 1e-09
+R11 n5 0 10000
+R12 n6 n0 3300
+C13 n6 0 1e-10
+R14 n7 n4 10000
+C15 n7 0 1e-08
+R16 n7 0 10000
+R17 n8 n5 1000
+C18 n8 0 1e-10
+R19 n9 n3 33000
+R20 n10 n5 33000
+C21 n10 0 1e-09
+R22 n11 n3 3300
+R23 n11 0 100000
+.noise v(n11) V1 dec 10 10 1e7
+.end

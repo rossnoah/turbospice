@@ -1,0 +1,58 @@
+{
+ "analysis": "tran",
+ "category": "analytic",
+ "description": "RC low-pass step, tau=0.001",
+ "family": "rc",
+ "name": "rc_step_0",
+ "physics": [
+  {
+   "a": "out",
+   "b": "0",
+   "c": 1e-06,
+   "i": "i(v1)",
+   "kind": "charge",
+   "sign": -1
+  }
+ ],
+ "probes": [
+  "v(out)"
+ ],
+ "truth": [
+  {
+   "kind": "modes",
+   "modes": [
+    {
+     "a0": -0.001,
+     "a1": 1.0,
+     "poles": [
+      [
+       -1000.0,
+       0.0
+      ]
+     ],
+     "res": [
+      [
+       0.001,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "offset": 0.0,
+   "signal": "v(out)",
+   "terms": [
+    [
+     0.0001,
+     1000000.0000000028,
+     0
+    ],
+    [
+     0.000101,
+     -1000000.0000000028,
+     0
+    ]
+   ]
+  }
+ ],
+ "tstop": 0.008
+}

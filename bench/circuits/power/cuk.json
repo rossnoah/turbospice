@@ -1,0 +1,22 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "Cuk converter",
+ "family": "buckboost",
+ "features": [
+  {
+   "from": 0.0058,
+   "kind": "avg",
+   "name": "vout_avg",
+   "probe": "v(out)",
+   "to": 0.006
+  }
+ ],
+ "name": "cuk",
+ "probes": [
+  "v(out)"
+ ],
+ "tol": 0.005,
+ "tstop": 0.006
+}

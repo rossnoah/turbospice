@@ -1,0 +1,38 @@
+{
+ "analysis": "tran",
+ "category": "digital",
+ "compare": "features",
+ "description": "11-stage CMOS ring oscillator (bsim3)",
+ "family": "ring",
+ "features": [
+  {
+   "edge": "rise",
+   "from": 1.3199999999999999e-08,
+   "kind": "period",
+   "level": 0.6,
+   "name": "period",
+   "probe": "v(n0)",
+   "to": 3.96e-08
+  },
+  {
+   "from": 1.98e-08,
+   "kind": "pp",
+   "name": "swing",
+   "probe": "v(n0)",
+   "to": 3.96e-08
+  }
+ ],
+ "name": "ring_bsim3_11",
+ "physics": [
+  {
+   "feature": "period",
+   "kind": "periodicity",
+   "probe": "v(n0)"
+  }
+ ],
+ "probes": [
+  "v(n0)"
+ ],
+ "save": true,
+ "tstop": 3.96e-08
+}

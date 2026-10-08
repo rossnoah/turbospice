@@ -1,0 +1,67 @@
+* invchain_bsim4_20: 20-stage CMOS inverter chain (bsim4)
+Vdd vdd 0 1
+.model NB4 NMOS(Level=14 Toxe=2.2e-9 Vth0=0.36 K1=0.45 U0=0.035 Vsat=1.1e5 Rdsw=120 Ndep=2.5e18 Xj=3e-8 Pclm=1.0 Cgso=2.5e-10 Cgdo=2.5e-10)
+.model PB4 PMOS(Level=14 Toxe=2.3e-9 Vth0=-0.36 K1=0.45 U0=0.009 Vsat=8e4 Rdsw=250 Ndep=3e18 Xj=3e-8 Pclm=0.9 Cgso=2.5e-10 Cgdo=2.5e-10)
+V1 n0 0 PULSE(0 1 1e-9 1e-10 1e-10 5e-9 10e-9)
+Mn0 n1 n0 0 0 NB4 W=5e-07 L=1.3e-07
+Mp0 n1 n0 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl0 n1 0 5e-15
+Mn1 n2 n1 0 0 NB4 W=5e-07 L=1.3e-07
+Mp1 n2 n1 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl1 n2 0 5e-15
+Mn2 n3 n2 0 0 NB4 W=5e-07 L=1.3e-07
+Mp2 n3 n2 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl2 n3 0 5e-15
+Mn3 n4 n3 0 0 NB4 W=5e-07 L=1.3e-07
+Mp3 n4 n3 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl3 n4 0 5e-15
+Mn4 n5 n4 0 0 NB4 W=5e-07 L=1.3e-07
+Mp4 n5 n4 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl4 n5 0 5e-15
+Mn5 n6 n5 0 0 NB4 W=5e-07 L=1.3e-07
+Mp5 n6 n5 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl5 n6 0 5e-15
+Mn6 n7 n6 0 0 NB4 W=5e-07 L=1.3e-07
+Mp6 n7 n6 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl6 n7 0 5e-15
+Mn7 n8 n7 0 0 NB4 W=5e-07 L=1.3e-07
+Mp7 n8 n7 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl7 n8 0 5e-15
+Mn8 n9 n8 0 0 NB4 W=5e-07 L=1.3e-07
+Mp8 n9 n8 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl8 n9 0 5e-15
+Mn9 n10 n9 0 0 NB4 W=5e-07 L=1.3e-07
+Mp9 n10 n9 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl9 n10 0 5e-15
+Mn10 n11 n10 0 0 NB4 W=5e-07 L=1.3e-07
+Mp10 n11 n10 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl10 n11 0 5e-15
+Mn11 n12 n11 0 0 NB4 W=5e-07 L=1.3e-07
+Mp11 n12 n11 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl11 n12 0 5e-15
+Mn12 n13 n12 0 0 NB4 W=5e-07 L=1.3e-07
+Mp12 n13 n12 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl12 n13 0 5e-15
+Mn13 n14 n13 0 0 NB4 W=5e-07 L=1.3e-07
+Mp13 n14 n13 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl13 n14 0 5e-15
+Mn14 n15 n14 0 0 NB4 W=5e-07 L=1.3e-07
+Mp14 n15 n14 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl14 n15 0 5e-15
+Mn15 n16 n15 0 0 NB4 W=5e-07 L=1.3e-07
+Mp15 n16 n15 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl15 n16 0 5e-15
+Mn16 n17 n16 0 0 NB4 W=5e-07 L=1.3e-07
+Mp16 n17 n16 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl16 n17 0 5e-15
+Mn17 n18 n17 0 0 NB4 W=5e-07 L=1.3e-07
+Mp17 n18 n17 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl17 n18 0 5e-15
+Mn18 n19 n18 0 0 NB4 W=5e-07 L=1.3e-07
+Mp18 n19 n18 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl18 n19 0 5e-15
+Mn19 n20 n19 0 0 NB4 W=5e-07 L=1.3e-07
+Mp19 n20 n19 vdd vdd PB4 W=1.2e-06 L=1.3e-07
+Cl19 n20 0 5e-15
+.tran 2e-11 30e-9
+.end
