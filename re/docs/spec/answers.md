@@ -1117,3 +1117,16 @@ Oracle runs (eng-models workstream, 2026-10-08), conformance `ekv/` (`dc_iv`, `d
 | Intrinsic capacitances | Only the gate row of the charge model is used: three capacitors g-d, g-s, g-b equal to twice -dQG/dVx (the `.ac` capacitance matrix is symmetric with zero d-s, d-b, s-b entries), integrated Meyer-style in a transient (the average of the present and previous capacitance times the voltage step). The gate current of a ramped gate agrees to 1e-4. |
 | Small signal with CLM | With `LAMBDA > 0` and velocity saturation LTspice's gm and gmb are not the derivatives of its DC current (gds is): at Vds = 50 mV gm has the opposite sign (-4.47e-5 vs 4.54e-5 S), in saturation it is 2 % higher. Not reproduced (`ac_clm` is known-diff). |
 | Raw files | The `.ac` raw has no EKV terminal currents. |
+
+## HiSIM_HV (level 73, models.md level table)
+
+Oracle runs (eng-models workstream, 2026-10-08), conformance `hisimhv/` (`dc_iv`, `dc_temp`, `ac`, `ac_drain`, `tran`). Our own model cards. The equations are HiSIM_HV 1.2.1 (Hiroshima University & STARC, as distributed in ngspice under its HiSIM_HV distribution statement), translated with the scripts in `crates/tspice-sim/tools/hisimhv_gen/`.
+
+| Question | Answer |
+|---|---|
+| Version | HiSIM_HV 1.2.1: DC currents of the default card, of cards with drift resistance (CORSRD=1 and 2), overlap/LDD and substrate-current parameters, of a PMOS, at several temperatures and with self-heating (COSELFHEAT=1) agree to 1e-7 or better. |
+| Default card | `.model M NMOS level=73` with L=1u stops with "HiSIM_HV: MOSFET(m) MODEL(M1): effective channel length is negative or 0"; L=3u runs. |
+| Raw files | No level-73 terminal currents in the `.op`, `.dc`, `.ac` or `.tran` raw files. |
+| Small signal | Gate- and drain-driven `.ac` currents agree to 1e-5 in linear and saturation. Exception: with Vds = 8 V (saturation, drift resistance, body tied to a source) the imaginary part of the bulk current is 0.46 times HiSIM_HV 1.2.1's (C_b ~ 1.2 fF vs 2.6 fF; drain and gate currents agree). Not reproduced; `ac_drain` does not compare I(Vb). |
+| Transient | With the default trapezoidal integration LTspice's gate current rings after each gate edge (alternating sign from step to step); with `method=gear` the waveforms agree, except the gate-current spikes at the edges, which depend on the time grid (max error 0.18 of the signal range). |
+| NQS | `CONQS=1` is not supported in turbo-spice (reported as unsupported). |

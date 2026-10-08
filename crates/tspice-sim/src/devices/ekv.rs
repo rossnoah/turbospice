@@ -708,7 +708,7 @@ impl EkvGroup {
             gm: 0.0,
         };
         d.set_temp(
-            param(e, &["temp"]).map_or(sp.temp, |t| t) + CTOK,
+            param(e, &["temp"]).unwrap_or(sp.temp) + CTOK,
             sp.tnom + CTOK,
         );
         self.devs.push(d);

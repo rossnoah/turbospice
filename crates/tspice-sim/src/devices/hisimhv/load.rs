@@ -82,8 +82,6 @@ pub fn load(
     let mut ydyn_t = [0.0f64; XDIM];
     let mut ydyn_qi = [0.0f64; XDIM];
     let mut ydyn_qb = [0.0f64; XDIM];
-    let mut HSMHVmodel: f64 = 0.0;
-    let mut HSMHVinstance: f64 = 0.0;
     let mut vbd: f64 = 0.0;
     let mut vbs: f64 = 0.0;
     let mut vds: f64 = 0.0;
@@ -439,6 +437,394 @@ pub fn load(
     let mut vds_pre: f64 = 0.0;
     let mut i: usize = 0;
     let mut noncon_old: f64 = 0.0;
+
+    // node voltages
+
+    // branch voltages
+    vbd = 0.0;
+    vbs = 0.0;
+    vds = 0.0;
+    vgb = 0.0;
+    vgd = 0.0;
+    vgdo = 0.0;
+    vgs = 0.0;
+    vdbs = 0.0;
+    vsbs = 0.0;
+    vdbd = 0.0;
+    vges = 0.0;
+    vged = 0.0;
+    vgedo = 0.0;
+    vbs_jct = 0.0;
+    vbd_jct = 0.0;
+    deltemp = 0.0;
+    deltemp_old = 0.0;
+    vggp = 0.0;
+    vddp = 0.0;
+    vssp = 0.0;
+    vbpb = 0.0;
+    vbpsb = 0.0;
+    vbpdb = 0.0;
+    vdse = 0.0;
+    vgse = 0.0;
+    vbse = 0.0;
+    vsubs = 0.0;
+    // substrate bias
+    ivds = 0.0;
+    ivgs = 0.0;
+    ivbs = 0.0;
+    ivgse = 0.0;
+    ivdse = 0.0;
+    ivbse = 0.0;
+
+    // delta of branch voltages
+    delvbs = 0.0;
+    delvds = 0.0;
+    delvgs = 0.0;
+    delvsbs = 0.0;
+    delvdbd = 0.0;
+    deldeltemp = 0.0;
+    delvdse = 0.0;
+    delvgse = 0.0;
+    delvbse = 0.0;
+    delvddp = 0.0;
+    delvssp = 0.0;
+    delvggp = 0.0;
+    delvbpb = 0.0;
+    delvbpdb = 0.0;
+    delvbpsb = 0.0;
+    delvsubs = 0.0;
+    // substrate bias change
+
+    // branch currents
+    Ids = 0.0;
+    gds = 0.0;
+    gm = 0.0;
+    gmbs = 0.0;
+    gmT = 0.0;
+    gds_ext = 0.0;
+    gm_ext = 0.0;
+    gmbs_ext = 0.0;
+    Igd = 0.0;
+    dIgd_dVd = 0.0;
+    dIgd_dVg = 0.0;
+    dIgd_dVb = 0.0;
+    dIgd_dVs = 0.0;
+    dIgd_dT = 0.0;
+    Igs = 0.0;
+    dIgs_dVd = 0.0;
+    dIgs_dVg = 0.0;
+    dIgs_dVb = 0.0;
+    dIgs_dVs = 0.0;
+    dIgs_dT = 0.0;
+    Igb = 0.0;
+    dIgb_dVd = 0.0;
+    dIgb_dVg = 0.0;
+    dIgb_dVb = 0.0;
+    dIgb_dVs = 0.0;
+    dIgb_dT = 0.0;
+    Isub = 0.0;
+    dIsub_dVds = 0.0;
+    dIsub_dVgs = 0.0;
+    dIsub_dVbs = 0.0;
+    dIsub_dT = 0.0;
+    Isubs = 0.0;
+    dIsubs_dVds = 0.0;
+    dIsubs_dVgs = 0.0;
+    dIsubs_dVbs = 0.0;
+    dIsubs_dT = 0.0;
+    dIsub_dVdse = 0.0;
+    dIsubs_dVdse = 0.0;
+    Igidl = 0.0;
+    dIgidl_dVds = 0.0;
+    dIgidl_dVgs = 0.0;
+    dIgidl_dVbs = 0.0;
+    dIgidl_dT = 0.0;
+    Igisl = 0.0;
+    dIgisl_dVds = 0.0;
+    dIgisl_dVgs = 0.0;
+    dIgisl_dVbs = 0.0;
+    dIgisl_dT = 0.0;
+    Ibd = 0.0;
+    Gbd = 0.0;
+    Gbdt = 0.0;
+    Ibs = 0.0;
+    Gbs = 0.0;
+    Gbst = 0.0;
+    Iddp = 0.0;
+    dIddp_dVddp = 0.0;
+    dIddp_dVdse = 0.0;
+    dIddp_dVgse = 0.0;
+    dIddp_dVbse = 0.0;
+    dIddp_dVsubs = 0.0;
+    dIddp_dT = 0.0;
+    Issp = 0.0;
+    dIssp_dVssp = 0.0;
+    dIssp_dVdse = 0.0;
+    dIssp_dVgse = 0.0;
+    dIssp_dVbse = 0.0;
+    dIssp_dVsubs = 0.0;
+    dIssp_dT = 0.0;
+    Iggp = 0.0;
+    dIggp_dVggp = 0.0;
+    Ibpb = 0.0;
+    dIbpb_dVbpb = 0.0;
+    Ibpdb = 0.0;
+    dIbpdb_dVbpdb = 0.0;
+    Ibpsb = 0.0;
+    dIbpsb_dVbpsb = 0.0;
+    Ith = 0.0;
+    dIth_dT = 0.0;
+
+    // displacement currents
+    cq_d = 0.0;
+    cq_dP = 0.0;
+    cq_g = 0.0;
+    cq_gP = 0.0;
+    cq_s = 0.0;
+    cq_sP = 0.0;
+    cq_bP = 0.0;
+    cq_b = 0.0;
+    cq_db = 0.0;
+    cq_sb = 0.0;
+    cq_t = 0.0;
+
+    // node currents
+    cur_d = 0.0;
+    cur_dP = 0.0;
+    cur_g = 0.0;
+    cur_gP = 0.0;
+    cur_s = 0.0;
+    cur_sP = 0.0;
+    cur_bP = 0.0;
+    cur_b = 0.0;
+    cur_db = 0.0;
+    cur_sb = 0.0;
+    cur_t = 0.0;
+    i_d = 0.0;
+    i_dP = 0.0;
+    i_g = 0.0;
+    i_gP = 0.0;
+    i_s = 0.0;
+    i_sP = 0.0;
+    i_bP = 0.0;
+    i_b = 0.0;
+    i_db = 0.0;
+    i_sb = 0.0;
+    i_t = 0.0;
+
+    // resistances and conductances
+    Rd = 0.0;
+    dRd_dVdse = 0.0;
+    dRd_dVgse = 0.0;
+    dRd_dVbse = 0.0;
+    dRd_dVsubs = 0.0;
+    dRd_dT = 0.0;
+    Rs = 0.0;
+    dRs_dVdse = 0.0;
+    dRs_dVgse = 0.0;
+    dRs_dVbse = 0.0;
+    dRs_dVsubs = 0.0;
+    dRs_dT = 0.0;
+
+    GD = 0.0;
+    GD_dVds = 0.0;
+    GD_dVgs = 0.0;
+    GD_dVbs = 0.0;
+    GD_dVsubs = 0.0;
+    GD_dT = 0.0;
+    GS = 0.0;
+    GS_dVds = 0.0;
+    GS_dVgs = 0.0;
+    GS_dVbs = 0.0;
+    GS_dVsubs = 0.0;
+    GS_dT = 0.0;
+    Gth = 0.0;
+    GG = 0.0;
+    GRBPD = 0.0;
+    GRBPS = 0.0;
+    GRBPB = 0.0;
+    // charges
+    Qd = 0.0;
+    dQd_dVds = 0.0;
+    dQd_dVgs = 0.0;
+    dQd_dVbs = 0.0;
+    dQd_dT = 0.0;
+    Qg = 0.0;
+    dQg_dVds = 0.0;
+    dQg_dVgs = 0.0;
+    dQg_dVbs = 0.0;
+    dQg_dT = 0.0;
+    Qs = 0.0;
+    dQs_dVds = 0.0;
+    dQs_dVgs = 0.0;
+    dQs_dVbs = 0.0;
+    dQs_dT = 0.0;
+    Qb = 0.0;
+    dQb_dVds = 0.0;
+    dQb_dVgs = 0.0;
+    dQb_dVbs = 0.0;
+    dQb_dT = 0.0;
+    Qbd = 0.0;
+    Cbd = 0.0;
+    Cbdt = 0.0;
+    Qbs = 0.0;
+    Cbs = 0.0;
+    Cbst = 0.0;
+    Qth = 0.0;
+    Cth = 0.0;
+    Qfd = 0.0;
+    dQfd_dVdse = 0.0;
+    dQfd_dVgse = 0.0;
+    dQfd_dVbse = 0.0;
+    dQfd_dT = 0.0;
+    Qfs = 0.0;
+    dQfs_dVdse = 0.0;
+    dQfs_dVgse = 0.0;
+    dQfs_dVbse = 0.0;
+    dQfs_dT = 0.0;
+
+    // 5th substrate node
+    flg_subNode = 0.0;
+    // self heating
+    Veffpower = 0.0;
+    dVeffpower_dVds = 0.0;
+    dVeffpower_dVdse = 0.0;
+    P = 0.0;
+    dP_dVds = 0.0;
+    dP_dVgs = 0.0;
+    dP_dVbs = 0.0;
+    dP_dT = 0.0;
+    dP_dVdse = 0.0;
+    dP_dVgse = 0.0;
+    dP_dVbse = 0.0;
+    flg_tempNode = 0.0;
+
+    // ---------------------------------------------------*
+    // * smoothUpper: ceiling.
+    // *      y = xmax - 0.5 ( arg + sqrt( arg^2 + 4 xmax delta ) )
+    // *    arg = xmax - x - delta
+    // *-----------------
+
+    // NQS related variables
+    flg_nqs = 0.0;
+    Qi_nqs = 0.0;
+    Qb_nqs = 0.0;
+    delQi_nqs = 0.0;
+    delQb_nqs = 0.0;
+    i_qi = 0.0;
+    i_qb = 0.0;
+    cq_qi = 0.0;
+    cq_qb = 0.0;
+    cur_qi = 0.0;
+    cur_qb = 0.0;
+    Iqi_nqs = 0.0;
+    dIqi_nqs_dVds = 0.0;
+    dIqi_nqs_dVgs = 0.0;
+    dIqi_nqs_dVbs = 0.0;
+    dIqi_nqs_dT = 0.0;
+    dIqi_nqs_dQi_nqs = 0.0;
+    Iqb_nqs = 0.0;
+    dIqb_nqs_dVds = 0.0;
+    dIqb_nqs_dVgs = 0.0;
+    dIqb_nqs_dVbs = 0.0;
+    dIqb_nqs_dT = 0.0;
+    dIqb_nqs_dQb_nqs = 0.0;
+    Qd_nqs = 0.0;
+    dQd_nqs_dVds = 0.0;
+    dQd_nqs_dVgs = 0.0;
+    dQd_nqs_dVbs = 0.0;
+    dQd_nqs_dT = 0.0;
+    dQd_nqs_dQi_nqs = 0.0;
+    Qs_nqs = 0.0;
+    dQs_nqs_dVds = 0.0;
+    dQs_nqs_dVgs = 0.0;
+    dQs_nqs_dVbs = 0.0;
+    dQs_nqs_dT = 0.0;
+    dQs_nqs_dQi_nqs = 0.0;
+    Qg_nqs = 0.0;
+    dQg_nqs_dQi_nqs = 0.0;
+    dQg_nqs_dQb_nqs = 0.0;
+    tau = 0.0;
+    dtau_dVds = 0.0;
+    dtau_dVgs = 0.0;
+    dtau_dVbs = 0.0;
+    dtau_dT = 0.0;
+    taub = 0.0;
+    dtaub_dVds = 0.0;
+    dtaub_dVgs = 0.0;
+    dtaub_dVbs = 0.0;
+    dtaub_dT = 0.0;
+    Qdrat = 0.0;
+    dQdrat_dVds = 0.0;
+    dQdrat_dVgs = 0.0;
+    dQdrat_dVbs = 0.0;
+    dQdrat_dT = 0.0;
+    Qi = 0.0;
+    dQi_dVds = 0.0;
+    dQi_dVgs = 0.0;
+    dQi_dVbs = 0.0;
+    dQi_dT = 0.0;
+    Qbulk = 0.0;
+    dQbulk_dVds = 0.0;
+    dQbulk_dVgs = 0.0;
+    dQbulk_dVbs = 0.0;
+    dQbulk_dT = 0.0;
+
+    // output related variables
+    dQi_nqs_dVds = 0.0;
+    dQi_nqs_dVgs = 0.0;
+    dQi_nqs_dVbs = 0.0;
+    dQb_nqs_dVds = 0.0;
+    dQb_nqs_dVgs = 0.0;
+    dQb_nqs_dVbs = 0.0;
+    cgdb_nqs = 0.0;
+    cggb_nqs = 0.0;
+    cgsb_nqs = 0.0;
+    cbdb_nqs = 0.0;
+    cbgb_nqs = 0.0;
+    cbsb_nqs = 0.0;
+    cddb_nqs = 0.0;
+    cdgb_nqs = 0.0;
+    cdsb_nqs = 0.0;
+    cgdb = 0.0;
+    cggb = 0.0;
+    cgsb = 0.0;
+    cbdb = 0.0;
+    cbgb = 0.0;
+    cbsb = 0.0;
+    cddb = 0.0;
+    cdgb = 0.0;
+    cdsb = 0.0;
+
+    // rows of conductance and capacitance matrix stamp
+
+    // limiter, bypass, and convergence
+    ByPass = 0.0;
+    Check = 0.0;
+    Check1 = 0.0;
+    Check2 = 0.0;
+    Check3 = 0.0;
+    error = 0.0;
+    von = 0.0;
+    limval = 0.0;
+    i_dP_hat = 0.0;
+    i_gP_hat = 0.0;
+    i_sP_hat = 0.0;
+    i_db_hat = 0.0;
+    i_sb_hat = 0.0;
+
+    // predictor and numerical integration stuff
+    ag0 = 0.0;
+    xfact = 0.0;
+    ceq = 0.0;
+    geq = 0.0;
+    ChargeComputationNeeded = 1.0; // .ac reads the capacitances of the last load
+    showPhysVal = 0.0;
+    isConv = 0.0;
+    vds_pre = 0.0;
+    i = 0;
+    noncon_old = 0.0;
+
     showPhysVal = 0.0;
     Check = 1.0;
     ByPass = 0.0;
@@ -2537,7 +2923,8 @@ pub fn load(
             // integrate etc. only necessary if not in Bypass mode!
 
             // store small signal parameters
-            if false {
+            if true {
+                // (always kept for .ac)
                 // printf("HSMHV_load: (small signal) ByPass=%d\n",ByPass);
                 // printf("HSMHV_load: ydc_dP=%e %e %e %e %e %e %e %e\n",
                 // ydc_dP[0],ydc_dP[1],ydc_dP[2],ydc_dP[3],ydc_dP[4],ydc_dP[5],ydc_dP[6],ydc_dP[7]);

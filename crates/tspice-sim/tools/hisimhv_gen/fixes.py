@@ -66,4 +66,5 @@ for f in ['eval.rs','load.rs','acld.rs','temp.rs']:
     ])
 refix('eval.rs',[(r'\n    let mut C_cm2m: f64 = 0\.0;',''),(r'\n\s*C_cm2m = 1\.0e-2;','')])
 refix('load.rs',[(r'let mut i: f64 = 0\.0;','let mut i: usize = 0;'),
+                 (r'(// store small signal parameters\n\s*)if false \{',r'\1if true { // (always kept for .ac)'),
                  (r'(\n\s*// \.\.\. finally stamp matrix)',r'\n    let mat = &mut *ck.mat;\1')])

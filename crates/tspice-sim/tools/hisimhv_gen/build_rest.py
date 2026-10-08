@@ -100,6 +100,8 @@ pub fn temp_inst(
 s=s.replace('(ck.p.temp + CONSTCtoK)','ckt_temp')
 open(OUT+'/temp.rs','w').write(s)
 # ---------- load.rs
+def _re_cc(t):
+    return re.sub(r'ChargeComputationNeeded = [^;]*;', 'ChargeComputationNeeded = 1.0; // .ac reads the capacitances of the last load', t, flags=re.S)
 LL=open(D+'/hsmhvld.c',encoding='latin-1').read().split('\n')
 li=[i for i,l in enumerate(LL) if 'for (here = model->HSMHVinstances' in l][0]
 d=0; st=False
@@ -113,7 +115,8 @@ lbr=li
 while '{' not in LL[lbr]: lbr+=1
 lb=conv(D+'/hsmhvld.c',lbr+2,le)
 ldec=conv(D+'/hsmhvld.c',170,345,decls=True)
-ldec='\n'.join(l for l in ldec.split('\n') if l.startswith('    let mut '))
+ldec='\n'.join(l for l in ldec.split('\n') if not l.strip().startswith('model =') and 'Param *' not in l and 'HSMHVinstance' not in l and 'HSMHVmodel' not in l)
+ldec=re.sub(r'(?m)^(\s*)i = 0\.0;', r'\1i = 0;', _re_cc(ldec))
 R=[('truth(ck.CKTmode & MODEINITSMSIG)','false'),('truth(ck.CKTmode & MODEINITTRAN)','false'),
 ('truth(ck.CKTmode & MODEINITJCT) && !(truth(here.off))','ck.init == InitMode::Junction && here.off == 0.0'),
 ('(truth(ck.CKTmode & (MODETRAN | MODEAC | MODEDCOP | MODEDCTRANCURVE)) || !(truth(ck.CKTmode & MODEUIC)))','!ck.uic'),
