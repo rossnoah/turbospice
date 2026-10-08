@@ -118,6 +118,14 @@ pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
         }
         "symbol_save" => {
             let a: SymbolSaveArgs = parse(args)?;
+            // Our shipped library is read-only to the app, whatever spelling
+            // of the path (symlink, case, `..`) reaches it.
+            if is_shipped_library_path(Path::new(&a.path)) {
+                return Err(format!(
+                    "{}: TurboSpice's bundled library isn't changed in place; save a copy in a folder of your own",
+                    a.path
+                ));
+            }
             // "Save a copy to my symbols" may target a folder that doesn't exist yet.
             if let Some(dir) = Path::new(&a.path).parent()
                 && !dir.as_os_str().is_empty()
@@ -149,6 +157,10 @@ pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
                     .collect(),
                 bundled: bundled_sym_dir().map(|p| p.to_string_lossy().into_owned()),
             })
+        }
+        "library_is_shipped" => {
+            let a: PathArgs = parse(args)?;
+            Ok(Value::Bool(is_shipped_library_path(Path::new(&a.path))))
         }
         "library_refresh" => {
             *LIB.lock().map_err(|e| e.to_string())? = None;
@@ -329,6 +341,48 @@ pub fn bundled_sym_dir() -> Option<PathBuf> {
     }
     let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../library/sym");
     p.is_dir().then(|| p.canonicalize().unwrap_or(p))
+}
+
+/// `path` with symlinks and `..` resolved. A path that doesn't exist yet
+/// (a Save As target) resolves its nearest existing ancestor and keeps the rest.
+fn canonical_lenient(path: &Path) -> PathBuf {
+    let mut rest: Vec<std::ffi::OsString> = Vec::new();
+    let mut cur = path.to_path_buf();
+    loop {
+        if let Ok(c) = cur.canonicalize() {
+            return rest.iter().rev().fold(c, |p, r| p.join(r));
+        }
+        match (cur.file_name().map(|n| n.to_os_string()), cur.parent()) {
+            (Some(n), Some(parent)) => {
+                rest.push(n);
+                cur = parent.to_path_buf();
+            }
+            _ => return path.to_path_buf(),
+        }
+    }
+}
+
+/// Whether `path` is inside our shipped symbol library (`library/sym` or
+/// `library/sym-iec`), compared after resolving symlinks, and without regard
+/// to case on macOS and Windows (their volumes are usually case-insensitive).
+pub fn is_shipped_library_path(path: &Path) -> bool {
+    let Some(sym) = bundled_sym_dir() else {
+        return false;
+    };
+    let key = |p: &Path| {
+        let s = canonical_lenient(p).to_string_lossy().replace('\\', "/");
+        if cfg!(any(target_os = "macos", target_os = "windows")) {
+            s.to_lowercase()
+        } else {
+            s
+        }
+    };
+    let p = key(path);
+    let iec = sym.with_file_name("sym-iec");
+    [sym, iec].iter().any(|d| {
+        let d = key(d);
+        p.len() > d.len() && p.starts_with(&d) && p[d.len()..].starts_with('/')
+    })
 }
 
 /// The LTspice library's `sym` folder for a configured library root (the
@@ -570,6 +624,46 @@ fn schematic_nets(a: NetsArgs) -> NetsResult {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn shipped_library_guard_sees_through_path_spellings() {
+        use super::{bundled_sym_dir, call, is_shipped_library_path};
+        use std::path::Path;
+        let sym = bundled_sym_dir().expect("bundled library");
+        let asy = sym.join("OpAmps/opamp.asy");
+        assert!(is_shipped_library_path(&asy));
+        assert!(is_shipped_library_path(&sym.with_file_name("sym-iec").join("res.asy")));
+        // `..` spellings and not-yet-existing targets inside it.
+        assert!(is_shipped_library_path(&sym.join("OpAmps/../res.asy")));
+        assert!(is_shipped_library_path(&sym.join("new/dir/mine.asy")));
+        // A symlink to the library.
+        let tmp = std::env::temp_dir().join(format!("tspice-shipped-{}", std::process::id()));
+        std::fs::create_dir_all(&tmp).unwrap();
+        let link = tmp.join("lib");
+        let _ = std::fs::remove_file(&link);
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(&sym, &link).unwrap();
+            assert!(is_shipped_library_path(&link.join("OpAmps/opamp.asy")));
+        }
+        // Case on case-insensitive volumes.
+        if cfg!(target_os = "macos") {
+            let upper = asy.to_string_lossy().to_uppercase();
+            assert!(is_shipped_library_path(Path::new(&upper)));
+        }
+        assert!(!is_shipped_library_path(&tmp.join("opamp.asy")));
+        assert!(!is_shipped_library_path(&sym.with_file_name("symbols-of-mine").join("x.asy")));
+        // The save command refuses it.
+        let sym_text = std::fs::read_to_string(&asy).unwrap();
+        let parsed = call("symbol_parse", serde_json::json!({ "text": sym_text })).unwrap();
+        #[cfg(unix)]
+        {
+            let r = call("symbol_save", serde_json::json!({ "path": link.join("OpAmps/opamp.asy"), "symbol": parsed }));
+            assert!(r.is_err(), "saving into the bundled library through a symlink must fail");
+        }
+        let _ = parsed;
+        std::fs::remove_dir_all(&tmp).ok();
+    }
+
     use super::*;
     use serde_json::json;
 

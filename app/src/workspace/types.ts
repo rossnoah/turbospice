@@ -35,8 +35,8 @@ export abstract class DocController {
    * A file of the library we ship (e.g. a bundled symbol): Save offers a
    * copy in the user's own folder instead of writing it in place.
    */
-  isShippedLibraryFile(): boolean {
-    return false;
+  isShippedLibraryFile(): Promise<boolean> {
+    return Promise.resolve(false);
   }
   /** Write to `path` (Save / Save As). */
   async save(_path: string): Promise<void> {

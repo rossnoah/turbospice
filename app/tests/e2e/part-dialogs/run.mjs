@@ -14,7 +14,7 @@
  *
  * Uses only our own circuits and the bundled library (no LTspice library).
  */
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -460,6 +460,38 @@ test("symbol: bundled symbol saves as a copy in my symbols; Prefix box readable"
   expect(Buffer.compare(before, readFileSync(asy)) === 0, "the bundled symbol is unchanged");
   const paths = await page.evaluate(() => JSON.parse(localStorage.getItem("tspice.settings.v1")).symbolPaths);
   expect(paths.includes(join(work, "mysyms")), `the copy's folder is on the symbol path (${paths})`);
+});
+
+test("symbol: the bundled guard sees through a symlinked path to the library", async () => {
+  await closeAll();
+  const bundled = await page.evaluate(async () => {
+    const { bridge } = await import("/src/bridge/index.ts");
+    return (await bridge.engine("library_info", { searchPaths: [], libRoot: null })).bundled;
+  });
+  const link = join(work, "libalias");
+  if (!existsSync(link)) symlinkSync(bundled, link);
+  const asy = join(link, "OpAmps/opamp.asy");
+  const before = readFileSync(asy);
+  await open(asy);
+  const target = join(work, "mysyms2", "opamp.asy");
+  page.once("dialog", (d) => void d.accept(target));
+  void page.evaluate(() => import("/src/app/documents.ts").then((m) => m.saveDoc(window.__tspice.workspace.activeDoc())));
+  const btn = page.locator(".ts-dialog button", { hasText: "Save a copy to my symbols" });
+  await btn.waitFor({ timeout: 5000 });
+  await btn.click();
+  await page.waitForFunction((p) => window.__tspice.workspace.activeDoc()?.path === p, target, { timeout: 10000 });
+  expect(Buffer.compare(before, readFileSync(asy)) === 0, "the bundled symbol is unchanged");
+  // The engine refuses a direct write through the alias too.
+  const err = await page.evaluate(async (p) => {
+    const { readSymbolDoc, saveSymbolDoc } = await import("/src/bridge/engine.ts");
+    try {
+      await saveSymbolDoc(p, await readSymbolDoc(p));
+      return null;
+    } catch (e) {
+      return String(e);
+    }
+  }, asy);
+  expect(err && /bundled library/.test(err), `direct save through the alias: ${err}`);
 });
 
 test("hierarchy: block pin labels clear the block name", async () => {

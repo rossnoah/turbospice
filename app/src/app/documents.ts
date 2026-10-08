@@ -3,7 +3,8 @@ import { basename, bridge, dirname, extname, withExt } from "../bridge";
 import type { FileFilter } from "../bridge/types";
 import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
-import { addRecentFile, expandPath, isShippedLibraryPath, mySymbolsDir, settings, updateSettings } from "../settings/settings";
+import { isShippedLibrary } from "../bridge/engine";
+import { addRecentFile, expandPath, mySymbolsDir, settings, updateSettings } from "../settings/settings";
 import { SymbolController } from "../symbol/controller";
 import { confirmDialog } from "../ui/modal";
 import { notify } from "../ui/toast";
@@ -64,7 +65,7 @@ export async function openPath(path: string): Promise<DocController | null> {
     const doc = await createController(path);
     workspace.open(doc);
     addRecentFile(path);
-    if (doc.isShippedLibraryFile()) notify(`${doc.title()} is a bundled symbol: Save offers to save a copy to your symbols.`, "info", 5000);
+    if (await doc.isShippedLibraryFile()) notify(`${doc.title()} is a bundled symbol: Save offers to save a copy to your symbols.`, "info", 5000);
     return doc;
   } catch (e) {
     notify(`Couldn't open ${basename(path)}: ${e instanceof Error ? e.message : String(e)}`, "error");
@@ -107,7 +108,7 @@ export async function saveDoc(doc: DocController, as = false): Promise<boolean> 
   }
   let path = doc.path;
   // Our shipped library is never edited in place: save a copy in the user's symbols.
-  const copy = !!path && doc.isShippedLibraryFile();
+  const copy = !!path && (await doc.isShippedLibraryFile());
   if (copy && !as) {
     const choice = await confirmDialog(
       "Bundled symbol",
@@ -126,7 +127,7 @@ export async function saveDoc(doc: DocController, as = false): Promise<boolean> 
     if (!path) return false;
     const ext = filters[0].extensions[0];
     if (!/\.[^./\\]+$/.test(basename(path))) path += `.${ext}`;
-    if (isShippedLibraryPath(path)) {
+    if (await isShippedLibrary(path)) {
       notify("That folder is TurboSpice's bundled library; choose a folder of your own.", "warn");
       return false;
     }
