@@ -98,7 +98,7 @@ res_temp3 tier=known-diff reason="unsupported: resistor instance tc2= (without t
 res_temp4 tier=known-diff reason="unsupported: resistor instance mfact/mfactor (aliases of m) ignored"
 # VBIC
 vbic_ac5 tier=known-diff reason="small-diff: the .ac substrate current Is (gmin across the reverse-biased substrate junction, 1e-10 A) of the m=7 instance is 1.7% lower in LTspice (m=2: 0.2%); the other currents, including those of area instances, agree"
-vbic_dc1 tier=known-diff reason="small-diff: VBIC is=1e-14 high-injection current 2% off"
+vbic_dc1 tier=known-diff reason="small-diff (LTspice convergence): is=1e-13 at Vc=5 V, Vb=1.1 and 1.2 V: LTspice Ic is not monotonic (0.3092, 0.3056, 0.3121 A) where tspice gives 0.3115, 0.3121, 0.3121 A; the points before and after agree to 1e-14"
 # VDMOS
 vdmos_ac1 tier=known-diff reason="wrong-result: VDMOS cgdmax/cgdmin/a gate-drain capacitance in .ac: Ig off up to 90%"
 vdmos_ac2 tier=known-diff reason="wrong-result: VDMOS instance m=0.5: LTspice scales capacitances/currents differently (body diode ~m^2?)"
