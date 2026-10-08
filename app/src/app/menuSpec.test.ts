@@ -93,7 +93,18 @@ export function renderActionsMd(): string {
   lines.push("");
   lines.push(`**Totals:** ${rows.length} actions · ${count("done")} done · ${count("partial")} partial · ${count("planned")} planned · ${count("excluded")} excluded · ${count("unmapped")} unmapped.`);
   lines.push("");
-  lines.push("On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS reserves are remapped there: `Ctrl+Space` (Spotlight) becomes ⌘⇧Space and `Ctrl+H` (Hide) becomes ⌃H. Next/previous tab use ⌃Tab / ⌃⇧Tab and ⌘⇧] / ⌘⇧[.");
+  lines.push(
+    "**Keys.** The key columns are LTspice's own two sets, which the *LTspice 26* and *LTspice classic (XVII/IV)* keyboard profiles reproduce (checked by `commands/profiles.test.ts`). The default *TurboSpice* profile keeps the LTspice 26 keys and adds the platform's conventions (⇧⌘Z / Ctrl+Y redo, Select All, ⌘Q / Ctrl+Q, Ctrl+F4 on Windows); the *KiCad (eeschema)* profile maps our commands to KiCad's hotkeys. On macOS, `Ctrl` means ⌘ and `Control` is the physical ⌃ key. Chords macOS reserves are remapped there: `Ctrl+Space` (Spotlight) becomes ⇧⌘Space and `Ctrl+H` (Hide) becomes ⌃H. Next/previous tab use ⌃Tab / ⌃⇧Tab and ⇧⌘] / ⇧⌘[.",
+  );
+  const gaps = rows.filter((r) => r.st === "planned" || r.st === "partial" || r.st === "unmapped");
+  lines.push("");
+  lines.push("## Remaining gaps");
+  lines.push("");
+  lines.push(`Every LTspice action that isn't fully reproduced yet (${gaps.length}), from the tables below. *partial* means it works but not everywhere LTspice has it; *planned* means there is no equivalent yet.`);
+  lines.push("");
+  lines.push("| Kind | Where | LTspice action | Status | Owner | Notes |");
+  lines.push("|---|---|---|---|---|---|");
+  for (const { a, st } of gaps) lines.push(`| ${KIND_TITLE[a.kind]} | ${cell(a.where)} | ${cell(a.ltspice)}${a.key ? ` (\`${a.key}\`)` : ""} | ${st} | ${a.owner ?? "platform"} | ${cell(a.note)} |`);
   for (const kind of Object.keys(KIND_TITLE) as LtAction["kind"][]) {
     const rs = rows.filter((r) => r.a.kind === kind);
     if (!rs.length) continue;
