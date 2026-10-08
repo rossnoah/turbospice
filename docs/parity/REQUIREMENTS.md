@@ -17,3 +17,4 @@
 7. **One control over many.** Use a dropdown, not cards or a group of toggles. Settings look like a macOS pane: a label and a control per row. Cut options with no real use.
 8. **Compact data tables.** Readouts are grids (rows = cursors/Δ, columns = quantities), as in LTspice's cursor window. Never long vertical label/value lists.
 9. **Plot styles follow the LTspice structure,** the one the user finds readable. The Publication style is a standard journal figure.
+10. **De-slop means removing text, never actions.** Keep every ribbon/menu action. Consolidating related toggles into one dropdown is fine; deleting buttons for real actions (Add Trace, Directive, Grid, Zoom, theme, settings, colors…) is not. The user wants the UI dense with actions and light on prose. "Way sparser" is a regression.
