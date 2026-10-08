@@ -125,6 +125,10 @@
   background: transparent;
   user-select: text;
 }
+/* The ring is drawn by .src-input (around the unit too), not the shell's input outline. */
+.src-input input:focus-visible {
+  outline: none;
+}
 .src-input input.mono,
 .src-pwl input.mono {
   font-family: var(--font-mono);
@@ -154,11 +158,11 @@
   font-size: 11px;
 }
 
+/* Right under the waveform fields: no empty band above it (dense layout). */
 .src-extra {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: auto;
 }
 .src-extra > span {
   font-size: 11px;

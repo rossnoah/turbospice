@@ -66,18 +66,15 @@ const port = portArg ? Number(portArg) : await freePort();
 const outDir = resolve(opt("--out") ?? join(root, "test-results/visual"));
 const goldenDir = join(root, "tests/visual/schematic", process.platform);
 const circuitsDir = resolve(root, "../conformance/circuits/schematic");
-const repoRoot = resolve(root, "..");
-// The extracted LTspice tree is gitignored and lives only in the main checkout
-// (a worktree under .claude/worktrees/<name> reaches it three levels up).
-const reCandidates = (rel) => [resolve(repoRoot, rel), resolve(repoRoot, "../../..", rel)];
-const libCandidates = reCandidates("re/extract/lib/lib/sym");
 // Goldens use only our own symbols (the schematic folder and the bundled library);
-// `--lib` adds the local LTspice library for ad-hoc comparisons (never commit those images).
-const sym = flag("--lib") ? (libCandidates.find((p) => existsSync(p)) ?? "") : "";
+// `--lib <dir>` adds an installed LTspice library's sym folder for ad-hoc
+// comparisons (never commit those images, never the re/extract tree).
+const sym = opt("--lib") ?? "";
 const fixturesDir = join(root, "tests/visual/fixtures");
 const ascIn = (d) => readdirSync(d).filter((f) => f.endsWith(".asc")).sort().map((f) => join(d, f));
 const files = args.length ? args.map((f) => resolve(f)) : [...ascIn(circuitsDir), ...ascIn(fixturesDir)];
-const ne555 = reCandidates("re/extract/examples/examples/Educational/NE555.asc").find((p) => existsSync(p));
+// A larger third-party schematic for the SVG export check, only when given (NE555_ASC=...).
+const ne555 = [process.env.NE555_ASC].find((p) => p && existsSync(p));
 const exportSrc = ne555 ?? join(fixturesDir, "ts_render_look.asc");
 const haveGoldens = existsSync(goldenDir);
 mkdirSync(outDir, { recursive: true });

@@ -1,0 +1,12 @@
+* opamp_noninv_g11: macromodel non-inverting amp G=11, 1 kHz sine (G=11 clips)
+V1 in 0 SIN(0 0.5 1e3)
+G1 0 1_p in inm 0.2
+Rp1 1_p 0 1000000
+Cp1 1_p 0 1.59154943092e-08
+B1 1_o 0 V=12*tanh(V(1_p)/12)
+Ro1 1_o out 50
+Rf out inm 10000
+Rg inm 0 1000
+RL out 0 10e3
+.tran 1.5e-05 0.003
+.end

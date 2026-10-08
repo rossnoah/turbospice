@@ -98,6 +98,18 @@
 .sym-picker > .ts-input:first-child {
   flex: 1;
 }
+/* Prefix: a short text box (wide enough for "X" plus the datalist arrow)
+   beside the descriptive drop-down, which takes the rest. */
+.sch-attr-table .sym-picker > .sym-prefix-input {
+  flex: 0 0 88px;
+  width: 88px;
+  min-width: 88px;
+}
+.sch-attr-table .sym-picker > select.ts-input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
 .sym-netline {
   display: flex;
   flex-direction: column;

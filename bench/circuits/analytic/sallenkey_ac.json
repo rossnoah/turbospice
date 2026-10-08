@@ -1,0 +1,25 @@
+{
+ "analysis": "ac",
+ "category": "analytic",
+ "description": "unity-gain Sallen-Key LP, AC",
+ "family": "opamp",
+ "name": "sallenkey_ac",
+ "probes": [
+  "v(out)"
+ ],
+ "truth": [
+  {
+   "den": [
+    0.7416198487095661,
+    1.0,
+    0.7416198487095663
+   ],
+   "kind": "rational",
+   "num": [
+    0.7416198487095661
+   ],
+   "signal": "v(out)",
+   "w0": 67419.98624632422
+  }
+ ]
+}

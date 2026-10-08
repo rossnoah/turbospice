@@ -1,0 +1,22 @@
+{
+ "analysis": "op",
+ "category": "stiff",
+ "compare": "stats",
+ "description": "Monte Carlo (400 runs) of a mc(1k,5%) divider vs the analytic distribution",
+ "engines": [
+  "tspice",
+  "ltspice"
+ ],
+ "family": "montecarlo",
+ "name": "mc_divider",
+ "probes": [
+  "v(out)"
+ ],
+ "stats": {
+  "mean": 0.500000000000008,
+  "n": 400,
+  "probe": "v(out)",
+  "std": 0.010208728808163163
+ },
+ "tight": false
+}

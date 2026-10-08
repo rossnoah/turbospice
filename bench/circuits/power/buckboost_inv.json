@@ -1,0 +1,22 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "inverting buck-boost",
+ "family": "buckboost",
+ "features": [
+  {
+   "from": 0.0038000000000000004,
+   "kind": "avg",
+   "name": "vout_avg",
+   "probe": "v(out)",
+   "to": 0.004
+  }
+ ],
+ "name": "buckboost_inv",
+ "probes": [
+  "v(out)"
+ ],
+ "tol": 0.003,
+ "tstop": 0.004
+}

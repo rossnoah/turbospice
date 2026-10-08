@@ -261,6 +261,66 @@ export function defaultTraces(ds: WaveDataset): string[] {
   return [pick.name];
 }
 
+/** Nets the netlister named itself (N001, n012): never "labelled". */
+const AUTO_NET = /^n\d+$/i;
+
+/**
+ * True when variable `idx` holds the same value at every point of every
+ * run (a supply rail such as VCC): plotting it beside the signals only
+ * squashes their scale. False when the data isn't loaded yet.
+ */
+function isFlat(ds: WaveDataset, idx: number): boolean {
+  if (!isLoaded(ds, idx) || ds.runs.length === 0) return false;
+  let first: number | null = null;
+  for (const run of ds.runs) {
+    const re = run.re[idx];
+    const im = run.im?.[idx];
+    if (!re || re.length === 0) return false;
+    first ??= re[0];
+    const tol = 1e-9 * Math.max(1, Math.abs(first));
+    for (let i = 0; i < re.length; i++) if (Math.abs(re[i] - first) > tol || (im && Math.abs(im[i] - im[0]) > tol)) return false;
+  }
+  return true;
+}
+
+/**
+ * Nets the user labelled, for the optional "plot labelled nets" auto-plot,
+ * at most `max`, without ground, differential pairs, subcircuit-internal
+ * nodes and constant rails (VCC).
+ *
+ * `labels`: the net names of the schematic's labels (FLAG records), when
+ * the results come from a schematic: exactly those nets are plotted, in
+ * label order, whatever they're called (a label named N1 counts). Without
+ * a schematic (a netlist or a .raw opened alone) there are no labels to
+ * read, so a node counts as labelled when its name isn't generated: not
+ * N###-style and not purely numeric (netlist nodes 1, 2, 3).
+ */
+export function labelledTraces(ds: WaveDataset, max = 6, labels?: readonly string[] | null): string[] {
+  const vars = fileVariables(ds);
+  const usable = (net: string) => !!net && net !== "0" && !net.includes(",") && !net.includes(":") && !net.includes("§");
+  const out: string[] = [];
+  const push = (i: number) => {
+    if (out.length >= max || isFlat(ds, i) || out.includes(vars[i].name)) return;
+    out.push(vars[i].name);
+  };
+  if (labels) {
+    for (const label of labels) {
+      const want = `v(${label.toLowerCase()})`;
+      if (!usable(label)) continue;
+      const i = vars.findIndex((v, k) => k > 0 && v.name.toLowerCase() === want);
+      if (i > 0) push(i);
+    }
+    return out;
+  }
+  vars.forEach((v, i) => {
+    if (i === 0 || !(v.kind === "voltage" || /^V\(/i.test(v.name))) return;
+    const m = /^V\(([^)]*)\)$/i.exec(v.name);
+    if (!m || !usable(m[1]) || AUTO_NET.test(m[1]) || /^\d+$/.test(m[1])) return;
+    push(i);
+  });
+  return out;
+}
+
 // ---------------------------------------------------------------- series cache
 
 export interface Series {
@@ -588,4 +648,23 @@ function fmtParam(v: number): string {
     }
   }
   return String(v);
+}
+
+const ANALYSIS_NAMES: Record<string, string> = {
+  tran: "Transient",
+  ac: "AC (small signal)",
+  dc: "DC sweep",
+  noise: "Noise",
+  op: "Operating point",
+  tf: "Transfer function",
+};
+
+/**
+ * What a dataset is, for the Properties panel: "Transient", "AC (small
+ * signal)", or for an FFT result "FFT (spectrum of a transient)" (its
+ * `analysis` is "ac" only because the spectrum is complex data over frequency).
+ */
+export function describeAnalysis(ds: WaveDataset): string {
+  if (ds.meta.Plotname === "FFT") return "FFT (spectrum of a transient)";
+  return ANALYSIS_NAMES[ds.analysis] ?? ds.analysis;
 }

@@ -36,6 +36,13 @@ export function modeHint(m: ModeInfo, key: (command: string) => string, probing 
       };
     case "place": {
       const what = m.label.replace(/^Place /, "");
+      // Comments and directives are placed once; parts, labels and taps repeat.
+      if (m.place === "text") {
+        const hint = m.placeThen
+          ? join(`Click to place it and ${m.placeThen}`, xform, `Esc or right-click to cancel (no ${m.placeThen.replace(/^start (the )?/, "")})`)
+          : join("Click to place", xform, "Esc or right-click to cancel");
+        return { mode: `Place ${what}`, hint, active: true };
+      }
       return { mode: `Place ${what}`, hint: join("Click to place (repeats)", xform, "Esc or right-click to stop"), active: true };
     }
     case "move":

@@ -1,0 +1,37 @@
+{
+ "analysis": "tran",
+ "category": "analog",
+ "compare": "features",
+ "description": "BJT astable multivibrator",
+ "family": "osc",
+ "features": [
+  {
+   "edge": "rise",
+   "from": 0.0015,
+   "kind": "period",
+   "level": 2.5,
+   "name": "period",
+   "probe": "v(c1)",
+   "to": 0.005
+  },
+  {
+   "from": 0.002,
+   "kind": "max",
+   "name": "high",
+   "probe": "v(c1)",
+   "to": 0.005
+  }
+ ],
+ "name": "osc_astable_bjt",
+ "physics": [
+  {
+   "feature": "period",
+   "kind": "periodicity",
+   "probe": "v(c1)"
+  }
+ ],
+ "probes": [
+  "v(c1)"
+ ],
+ "tstop": 0.005
+}

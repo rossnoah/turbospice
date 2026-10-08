@@ -18,7 +18,7 @@ put("Switches", "sw csw");
 put("Lines", "tline ltline");
 
 /** Tile captions for the built-in symbols (the symbol name stays in the tooltip). */
-const LABELS: Record<string, string> = {
+export const LABELS: Readonly<Record<string, string>> = {
   res: "Resistor",
   res2: "Resistor (alt)",
   cap: "Capacitor",
@@ -26,7 +26,7 @@ const LABELS: Record<string, string> = {
   ind: "Inductor",
   ind2: "Inductor (dot)",
   ferritebead: "Ferrite bead",
-  ferritebead2: "Ferrite bead 2",
+  ferritebead2: "Bead (alt)",
   xtal: "Crystal",
   voltage: "Voltage",
   current: "Current",

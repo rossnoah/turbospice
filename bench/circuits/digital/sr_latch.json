@@ -1,0 +1,23 @@
+{
+ "analysis": "tran",
+ "category": "digital",
+ "description": "cross-coupled NOR SR latch",
+ "family": "latch",
+ "features": [
+  {
+   "edge": "rise",
+   "kind": "cross",
+   "level": 2.5,
+   "n": 1,
+   "name": "t_set",
+   "probe": "v(q)",
+   "scale": 1e-09
+  }
+ ],
+ "name": "sr_latch",
+ "probes": [
+  "v(q)"
+ ],
+ "tol": 0.003,
+ "tstop": 1.2e-07
+}

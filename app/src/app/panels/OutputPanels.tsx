@@ -5,6 +5,7 @@ import { basename, dirname } from "../../bridge";
 import { netlistSchematic } from "../../bridge/engine";
 import { NetlistController } from "../../netlist";
 import { NetlistProblems } from "../../netlist/NetlistProblems";
+import { netlisterMarkers } from "../../netlist/netlistText";
 import { SchematicController } from "../../schematic/controller";
 import { formatOp, opRows, opText } from "../../schematic/opData";
 import { ProblemsList } from "../../schematic/ProblemsPanel";
@@ -132,10 +133,41 @@ export function NetlistTab(): JSX.Element {
       {lines.map((l, i) => (
         <div key={i}>
           <span className="ln">{i + 1}</span>
-          {l || " "}
+          <NetlistLine text={l} />
         </div>
       ))}
     </pre>
+  );
+}
+
+/** A netlist line with LTspice's `§` markers explained: `X§X1` dims the `§`, `;§pnba` becomes a "pins: …" chip. */
+function NetlistLine({ text }: { text: string }): JSX.Element {
+  if (!text) return <>{" "}</>;
+  if (!text.includes("§")) return <>{text}</>;
+  const { section, annotation } = netlisterMarkers(text);
+  const end = annotation ? annotation.from : text.length;
+  const body = text.slice(0, end);
+  const head =
+    section && section.at < end ? (
+      <>
+        {body.slice(0, section.at)}
+        <span className="nl-section" title={`${section.element} is the schematic part ${section.inst}; results call it ${section.inst.toLowerCase()}.`}>
+          §
+        </span>
+        {body.slice(section.at + 1)}
+      </>
+    ) : (
+      body
+    );
+  return (
+    <>
+      {head}
+      {annotation && (
+        <span className="nl-backanno" title={`Back-annotation comment (;§${annotation.kind}): the symbol's pin names in node order. The simulator ignores it.`}>
+          {annotation.kind === "pnba" ? `pins: ${annotation.items.join(" · ")}` : `;§${annotation.kind}`}
+        </span>
+      )}
+    </>
   );
 }
 

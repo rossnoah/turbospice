@@ -166,17 +166,19 @@ def voltage(name):
     mid = round_source(s, 16, 96)
     s.line(0, mid - 14, 0, mid - 6).line(-4, mid - 10, 4, mid - 10)   # +
     s.line(-4, mid + 10, 4, mid + 10)                                 # -
-    s.win(0, 28, 24).win(3, 28, 92)
+    s.win(0, 28, 24).win(3, 28, 92).win(123, 28, 120).win(39, 28, 148)   # AC (Value2) and Rser shown, as LTspice
     s.attr("Value", "V").attr("Prefix", "V").attr("Description", "Independent voltage source (DC, AC, PULSE, SINE, PWL, EXP, SFFM)")
     s.pin(0, 16, "+", 1).pin(0, 96, "-", 2)
     s.save(name)
 
 
-def current(name, desc="Independent current source (DC, AC, PULSE, SINE, PWL, EXP, SFFM)", value="I", prefix="I"):
+def current(name, desc="Independent current source (DC, AC, PULSE, SINE, PWL, EXP, SFFM)", value="I", prefix="I", extra_windows=True):
     s = Sym()
     mid = round_source(s, 0, 80)
     s.line(0, mid - 12, 0, mid + 12).poly((-5, mid + 4), (0, mid + 12), (5, mid + 4))
     s.win(0, 28, 8).win(3, 28, 76)
+    if extra_windows:
+        s.win(123, 28, 104).win(39, 28, 132)   # AC (Value2) and Rser shown, as LTspice
     s.attr("Value", value).attr("Prefix", prefix).attr("Description", desc)
     s.pin(0, 0, "+", 1).pin(0, 80, "-", 2)
     s.save(name)
@@ -364,7 +366,7 @@ def opamp_ideal():
     s.text(-10, 48, "Left", "-", 1).text(-10, 80, "Left", "+", 1)
     s.win(0, 4, 20)
     s.attr("Prefix", "X").attr("Value", "opamp").attr("SpiceLine", "Aol=100K").attr("SpiceLine2", "GBW=10Meg")
-    s.attr("Description", "Single-pole op amp macromodel; needs a .subckt named by Value (e.g. .lib opamp.sub)")
+    s.attr("Description", "Single-pole op amp (Aol, GBW). Uses the bundled ideal model library/sub/opamp.sub unless a .subckt named by Value is included")
     s.pin(-32, 48, "invin", 1).pin(-32, 80, "noninvin", 2).pin(32, 64, "out", 3)
     s.save("OpAmps/opamp")
 
@@ -455,7 +457,7 @@ def main():
     tline("tline", "Td=50n Z0=50", "T", "Lossless transmission line")
     tline("ltline", "LTRA", "O", "Lossy transmission line (supply a .model)", lossy=True)
     load()
-    current("load2", "Current-source load", "I", "I")
+    current("load2", "Current-source load", "I", "I", extra_windows=False)
     opamp_ideal()
     opamp5("OpAmps/opamp2", 64, [("Value", "opamp2"), ("Prefix", "X")],
            "Five-terminal op amp symbol for a subcircuit you supply")

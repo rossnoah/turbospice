@@ -1,0 +1,10 @@
+{
+ "analysis": "noise",
+ "category": "acnoise",
+ "description": "MOS (level 3) CS LNA noise",
+ "family": "noise",
+ "name": "lna_mos_noise",
+ "probes": [
+  "onoise"
+ ]
+}

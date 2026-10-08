@@ -4,22 +4,12 @@
  * General, Simulator, Search Paths, Operation and Keyboard here; other areas
  * register theirs from their own files.
  */
-import { Download, Eraser, FolderOpen, Keyboard, MousePointer2, Plus, RotateCcw, Search, SlidersHorizontal, Trash2, Upload, Wrench, X, Zap, Folders, Palette, PenLine } from "lucide-react";
+import { Download, FolderOpen, Keyboard, Plus, RotateCcw, Search, SlidersHorizontal, Trash2, Upload, Wrench, X, Zap, Folders, Palette, PenLine } from "lucide-react";
 import { ColorsPane, DraftingPane } from "../schematic/colorsPane";
 import { DEFAULT_RENDER_SETTINGS, updateRenderSettings } from "../schematic/renderSettings";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { bridge } from "../bridge";
-import {
-  conflicts,
-  effectiveBindings,
-  eventToKey,
-  formatKey,
-  isMac,
-  reservedChord,
-  resetBindings,
-  setBinding,
-} from "../commands/keymap";
-import { allCommands, CONTEXT_LABELS, CONTEXTS, getCommand, type Context } from "../commands/registry";
+import { formatKey, resetBindings } from "../commands/keymap";
 import { panesChanged, registerSettingsPane, searchPanes, settingsPanes, getSettingsPane } from "../settings/panes";
 import { exportSettings, importSettings, settingsFilePath } from "../settings/persist";
 import {
@@ -29,15 +19,13 @@ import {
   setSymbolStyle,
   settings,
   updateSettings,
-  type KeymapPresetId,
-  type KeyOverride,
-  type Settings,
   type ThemePref,
 } from "../settings/settings";
 import { confirmDialog, Dialog, openModal } from "../ui/modal";
 import { notify } from "../ui/toast";
 import { useEmitter, useStore } from "../util/store";
 import { SimulationPane } from "./simulationPane";
+import { FIXED_INPUTS, KeyboardPane } from "./keyboardPane";
 
 /** A pane id (`general`, `simulator`, `paths`, `operation`, `keyboard`, or one registered elsewhere). */
 export type SettingsTab = string;
@@ -510,210 +498,9 @@ function OperationPane() {
 
 // ---------------------------------------------------------------- Keyboard
 
-/** Gestures and keys that aren't rebindable, listed for discoverability. */
-export const FIXED_INPUTS: { input: string; action: string }[] = [
-  { input: "Esc / right-click", action: "Leave the current tool (right-click first drops a wire in progress)" },
-  { input: "Mouse wheel", action: "Zoom around the cursor" },
-  { input: "Drag with the middle button", action: "Pan" },
-  { input: "Double-click a part", action: "Edit the part" },
-  { input: "Right-click a part / its text", action: "Guided editor / edit that attribute" },
-  { input: `${isMac ? "⌘" : "Ctrl"}+right-click a part`, action: "Every attribute of the part" },
-  { input: "Shift+click a text", action: "Switch between comment and SPICE directive" },
-  { input: "Click a wire / part (after a run)", action: "Plot its voltage / current" },
-  { input: "Drag from net to net (after a run)", action: "Plot the voltage between them" },
-  { input: `${isMac ? "⌥" : "Alt"}+click a part`, action: "Plot its power" },
-  { input: `${isMac ? "⌘" : "Ctrl"}+click a trace name`, action: "Average and RMS over the visible range" },
-  { input: "Arrow keys (waveform)", action: "Move the active cursor" },
-  { input: "F10", action: "Menu bar from the keyboard (browser)" },
-];
-
-interface KeymapFile {
-  format: "turbospice-keys";
-  preset: KeymapPresetId;
-  overrides: KeyOverride[];
-}
-
-export function serializeKeymap(s: Pick<Settings, "keymapPreset" | "keyOverrides">): string {
-  const f: KeymapFile = { format: "turbospice-keys", preset: s.keymapPreset, overrides: s.keyOverrides };
-  return JSON.stringify(f, null, 2) + "\n";
-}
-
-export function parseKeymap(text: string): Pick<Settings, "keymapPreset" | "keyOverrides"> {
-  const f = JSON.parse(text) as Partial<KeymapFile>;
-  if (f.format !== "turbospice-keys" || !Array.isArray(f.overrides)) throw new Error("not a TurboSpice keyboard file");
-  return { keymapPreset: f.preset === "classic" ? "classic" : "default", keyOverrides: f.overrides.filter((o) => o && typeof o.command === "string" && Array.isArray(o.keys)) };
-}
-
-const KEY_FILTERS = [{ name: "TurboSpice keyboard shortcuts", extensions: ["json"] }];
-
-async function assignKey(context: Context, command: string, key: string, current: string[]): Promise<void> {
-  const reserved = reservedChord(key);
-  if (reserved) {
-    const r = await confirmDialog(
-      "Key used by the system",
-      `${formatKey(key)} is used by ${isMac ? "macOS" : "the system"} for ${reserved}, so TurboSpice may never receive it. Use it anyway?`,
-      [
-        { key: "cancel", label: "Cancel" },
-        { key: "use", label: "Use anyway" },
-      ],
-      "cancel",
-    );
-    if (r !== "use") return;
-  }
-  const clash = conflicts(context, key, command);
-  if (clash.length) {
-    const names = clash.map((c) => getCommand(c)?.title.replace(/…$/, "") ?? c).join(", ");
-    const r = await confirmDialog(
-      "Key already in use",
-      `${formatKey(key)} is assigned to ${names}. Move it to ${getCommand(command)?.title.replace(/…$/, "") ?? command}?`,
-      [
-        { key: "cancel", label: "Cancel" },
-        { key: "move", label: "Move the key", primary: true },
-      ],
-      "cancel",
-    );
-    if (r !== "move") return;
-    for (const c of clash) {
-      const b = effectiveBindings().find((x) => x.command === c && x.keys.includes(key));
-      if (b) setBinding(b.context, b.command, b.keys.filter((x) => x !== key));
-    }
-  }
-  setBinding(context, command, [...current.filter((k) => k !== key), key]);
-}
-
-function KeyboardPane() {
-  const s = useStore(settings);
-  const [filter, setFilter] = useState("");
-  const [capture, setCapture] = useState<{ context: Context; command: string } | null>(null);
-  const bindings = effectiveBindings(s.keymapPreset, s.keyOverrides);
-  const overridden = new Set(s.keyOverrides.map((o) => `${o.context}|${o.command}`));
-  const rows = useMemo(() => {
-    const list: { context: Context; command: string; title: string; keys: string[] }[] = [];
-    const seen = new Set<string>();
-    for (const b of bindings) {
-      const c = getCommand(b.command);
-      if (!c) continue;
-      seen.add(`${b.context}|${b.command}`);
-      list.push({ context: b.context, command: b.command, title: c.title, keys: b.keys });
-    }
-    for (const c of allCommands()) {
-      if (c.hidden || seen.has(`${c.context}|${c.id}`)) continue;
-      if (bindings.some((b) => b.command === c.id)) continue;
-      list.push({ context: c.context, command: c.id, title: c.title, keys: [] });
-    }
-    const f = filter.toLowerCase();
-    return list.filter((r) => !f || r.title.toLowerCase().includes(f) || r.keys.some((k) => formatKey(k).toLowerCase().includes(f) || k.toLowerCase().includes(f)) || r.command.includes(f));
-  }, [bindings, filter]);
-
-  return (
-    <>
-      <div className="ts-row spread">
-        <div className="ts-segmented">
-          {(["default", "classic"] as KeymapPresetId[]).map((p) => (
-            <button key={p} className={s.keymapPreset === p ? "active" : ""} onClick={() => updateSettings({ keymapPreset: p })}>
-              {p === "default" ? "LTspice 26 defaults" : "LTspice classic"}
-            </button>
-          ))}
-        </div>
-        <div className="ts-row">
-          <button
-            className="ts-btn"
-            title="Save your keyboard shortcuts to a file"
-            onClick={async () => {
-              const path = await bridge.saveDialog({ title: "Export Keyboard Shortcuts", filters: KEY_FILTERS, defaultPath: "turbospice-keys.json" });
-              if (path) await bridge.writeFile(path, new TextEncoder().encode(serializeKeymap(s)));
-            }}
-          >
-            <Download size={14} /> Export…
-          </button>
-          <button
-            className="ts-btn"
-            title="Load keyboard shortcuts from a file"
-            onClick={async () => {
-              const p = (await bridge.openDialog({ title: "Import Keyboard Shortcuts", filters: KEY_FILTERS }))?.[0];
-              if (!p) return;
-              try {
-                updateSettings(parseKeymap(new TextDecoder().decode(await bridge.readFile(p))));
-              } catch (e) {
-                notify(`Import failed: ${e instanceof Error ? e.message : String(e)}`, "error");
-              }
-            }}
-          >
-            <Upload size={14} /> Import…
-          </button>
-          <button className="ts-btn" onClick={resetBindings} disabled={s.keyOverrides.length === 0}>
-            <RotateCcw size={14} /> Reset custom keys
-          </button>
-        </div>
-      </div>
-      <input className="ts-input" placeholder="Filter commands or keys…" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter shortcuts" />
-      <div className="ts-keytable">
-        {CONTEXTS.map((ctx) => {
-          const r = rows.filter((x) => x.context === ctx);
-          if (r.length === 0) return null;
-          return (
-            <div key={ctx}>
-              <div className="ts-keytable-head">{CONTEXT_LABELS[ctx]}</div>
-              {r.map((row) => {
-                const isCap = capture?.context === row.context && capture.command === row.command;
-                return (
-                  <div key={`${row.context}|${row.command}`} className="ts-keyrow" data-command={row.command}>
-                    <span className="title">
-                      {row.title}
-                      {overridden.has(`${row.context}|${row.command}`) && <span className="ts-badge">custom</span>}
-                    </span>
-                    <span className="keys">
-                      {isCap ? (
-                        <input
-                          className="ts-input capture"
-                          autoFocus
-                          readOnly
-                          value="Press a key… (Esc cancels)"
-                          onBlur={() => setCapture(null)}
-                          onKeyDown={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            if (e.key === "Escape") return setCapture(null);
-                            const k = eventToKey(e.nativeEvent);
-                            if (!k) return;
-                            setCapture(null);
-                            void assignKey(row.context, row.command, k, row.keys);
-                          }}
-                        />
-                      ) : (
-                        <>
-                          <button className="ts-keybtn" title="Click, then press a key to add it" onClick={() => setCapture({ context: row.context, command: row.command })}>
-                            {row.keys.length ? row.keys.map((k) => <kbd key={k}>{formatKey(k)}</kbd>) : <span className="ts-dim">unbound</span>}
-                          </button>
-                          <button className="ts-icon-btn" title="Remove the keys of this command" aria-label={`Clear keys of ${row.title}`} disabled={!row.keys.length} onClick={() => setBinding(row.context, row.command, [])}>
-                            <Eraser size={13} />
-                          </button>
-                        </>
-                      )}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })}
-        <div>
-          <div className="ts-keytable-head">
-            <MousePointer2 size={12} /> Mouse and fixed keys
-          </div>
-          {FIXED_INPUTS.map((f) => (
-            <div key={f.input} className="ts-keyrow fixed">
-              <span className="title">{f.action}</span>
-              <span className="keys">
-                <kbd>{f.input}</kbd>
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </>
-  );
-}
+// The Keyboard pane lives in keyboardPane.tsx; these re-exports keep older imports working.
+export { FIXED_INPUTS, KeyboardPane };
+export { parseKeymap, serializeKeymap } from "../commands/keymapFile";
 
 // ---------------------------------------------------------------- registration
 
@@ -788,8 +575,8 @@ registerSettingsPane({
   title: "Keyboard",
   icon: Keyboard,
   order: 90,
-  keywords: "shortcuts keys bindings classic preset hotkeys mouse",
-  searchText: ["LTspice 26 defaults", "LTspice classic", "Mouse and fixed keys"],
+  keywords: "shortcuts keys bindings profile classic preset hotkeys mouse kicad eeschema ltspice turbospice conflicts cheat sheet import export",
+  searchText: ["TurboSpice", "LTspice 26", "LTspice classic (XVII/IV)", "KiCad (eeschema)", "Record key", "Cheat sheet", "Mouse and fixed keys"],
   render: () => <KeyboardPane />,
   reset: () => resetBindings(),
 });

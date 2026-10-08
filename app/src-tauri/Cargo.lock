@@ -4349,6 +4349,7 @@ dependencies = [
 name = "tspice-wave"
 version = "0.1.0"
 dependencies = [
+ "jiff",
  "memmap2",
  "num-complex",
  "rusqlite",

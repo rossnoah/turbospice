@@ -76,6 +76,13 @@ export const spiceParser: StreamParser<State> = {
     return state.dot ? "atom" : "variableName";
   },
   languageData: { commentTokens: { line: ";" } },
+  // `definition`, `function` and `special` are tag modifiers, not tags: without
+  // this table Lezer logs "Modifier … used at start of tag" for each of them.
+  tokenTable: {
+    definition: t.definition(t.variableName),
+    function: t.function(t.variableName),
+    special: t.special(t.variableName),
+  },
 };
 
 export const spiceLanguage = StreamLanguage.define(spiceParser);

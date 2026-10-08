@@ -3,7 +3,7 @@
  * context, key bindings, recent files or command states change.
  */
 import { CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu } from "@tauri-apps/api/menu";
-import { keysFor, menuLabel, toAccelerator, isMac } from "../commands/keymap";
+import { isMac, menuKey, menuLabel, toAccelerator } from "../commands/keymap";
 import { getCommand, isEnabled, type Context } from "../commands/registry";
 import { clearRecent, orderedRecent, recentLabels } from "../settings/recent";
 import { settings } from "../settings/settings";
@@ -14,11 +14,12 @@ import { activeContext, isEditable, runDeduped } from "./keyboard";
 import { menuFor, visibleItems, type MenuItemSpec } from "./menuSpec";
 
 const registered = (id: string) => !!getCommand(id);
+const accelFor = (id: string) => menuKey(id, "global").accelerator;
 
 type NativeItem = MenuItem | CheckMenuItem | Submenu | PredefinedMenuItem;
 
 /** Text-editing keys: when a text field has focus, do the text action instead. */
-const TEXT_OPS: Record<string, string> = { "Ctrl+Z": "undo", "Ctrl+Shift+Z": "redo", "Ctrl+A": "selectAll" };
+const TEXT_OPS: Record<string, string> = { "Ctrl+Z": "undo", "Ctrl+Shift+Z": "redo", "Ctrl+Y": "redo", "Ctrl+A": "selectAll" };
 
 function menuAction(id: string, key: string | undefined) {
   const op = key ? TEXT_OPS[key] : undefined;
@@ -63,8 +64,7 @@ async function buildItem(spec: MenuItemSpec, ctx: Context): Promise<NativeItem |
   }
   const cmd = getCommand(spec.command);
   if (!cmd) return null;
-  const keys = keysFor(cmd.id, ctx);
-  const key = keys.find((k) => toAccelerator(k)) ?? keys[0];
+  const { key } = menuKey(cmd.id, ctx);
   // Cut/Copy/Paste accelerators belong to the predefined clipboard items (needed
   // for text fields on macOS); commands bound to them run via the DOM
   // clipboard events instead (see keyboard.ts).
@@ -95,7 +95,7 @@ async function build(ctx: Context): Promise<Menu> {
         items: [
           await MenuItem.new({ text: "About TurboSpice", action: () => about && runDeduped(about.id) }),
           await PredefinedMenuItem.new({ item: "Separator" }),
-          await MenuItem.new({ text: "Settings…", accelerator: "CmdOrCtrl+,", action: () => runDeduped("app.settings") }),
+          await MenuItem.new({ text: "Settings…", accelerator: accelFor("app.settings") ?? "CmdOrCtrl+,", action: () => runDeduped("app.settings") }),
           await PredefinedMenuItem.new({ item: "Separator" }),
           await PredefinedMenuItem.new({ item: "Services" }),
           await PredefinedMenuItem.new({ item: "Separator" }),

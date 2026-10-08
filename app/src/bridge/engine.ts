@@ -6,7 +6,7 @@
 import { fromRust, symbolFromRust, toRust } from "../model/interop";
 import type { RsNetlistResult, RsNets, RsSchematic, RsSymbol } from "../model/rs";
 import type { Schematic, SymbolDef } from "../model/schematic";
-import type { LibArgs } from "../settings/settings";
+import { isShippedLibraryPath, type LibArgs } from "../settings/settings";
 import { bridge } from "./index";
 
 export type { LibArgs };
@@ -262,6 +262,17 @@ export function sessionStop(path?: string | null): Promise<boolean> {
 /** Pause or resume the job simulating `path` (or every job). */
 export function sessionPause(path: string | null, paused: boolean): Promise<boolean> {
   return bridge.engine<boolean>("sim_pause", path ? { path, paused } : { paused });
+}
+
+/**
+ * Whether `path` is in our shipped symbol library. The engine resolves
+ * symlinks, `..` and case first, so another spelling of the same folder
+ * can't bypass the read-only rule (the string check is a fast path).
+ */
+export async function isShippedLibrary(path: string | null | undefined): Promise<boolean> {
+  if (!path) return false;
+  if (isShippedLibraryPath(path)) return true;
+  return bridge.engine<boolean>("library_is_shipped", { path }).catch(() => false);
 }
 
 /** The expanded listing (flattened circuit) of a schematic or netlist. */

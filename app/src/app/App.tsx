@@ -13,7 +13,7 @@ import { settings, updateSettings } from "../settings/settings";
 import { applyTheme } from "../styles/theme";
 import { ModalHost } from "../ui/modal";
 import { ToastHost } from "../ui/toast";
-import { useStore } from "../util/store";
+import { useEmitter, useStore } from "../util/store";
 import { WaveformController, waveCommands } from "../waveform";
 import { workspace } from "../workspace/workspace";
 import { appCommands } from "./appCommands";
@@ -30,6 +30,7 @@ import { registerBuiltinPanels } from "./panels/builtinPanels";
 import { Ribbon } from "./ribbon/Ribbon";
 import { TooltipHost } from "../ui/tooltip";
 import { PlatformHosts } from "./help/PlatformHosts";
+import { DRAG_REGION, macOverlayTitlebar, useFullscreen } from "./titlebar";
 
 const imageHostOf = (c: SchematicController | null) => (c ? schematicImageHost(c) : null);
 
@@ -98,8 +99,20 @@ export function initApp(): void {
   };
 }
 
+/** Classic UI on macOS: a slim title strip under the traffic lights (the ribbon has its own). */
+function OverlayTitle() {
+  useEmitter(workspace.changed);
+  const d = workspace.activeDoc();
+  return (
+    <div className="ts-overlay-title" {...DRAG_REGION}>
+      {d ? `${d.isDirty() ? "● " : ""}${d.title()} - TurboSpice` : "TurboSpice"}
+    </div>
+  );
+}
+
 export function App() {
   const s = useStore(settings);
+  const fullscreen = useFullscreen();
 
   useEffect(() => installKeyboard(), []);
   useEffect(() => (isTauri ? installNativeMenu() : undefined), []);
@@ -159,9 +172,10 @@ export function App() {
   }, []);
 
   return (
-    <div className="ts-app">
+    <div className={`ts-app${macOverlayTitlebar ? " ts-mac-overlay" : ""}${fullscreen ? " ts-fullscreen" : ""}`}>
       {s.uiMode === "classic" ? (
         <>
+          {macOverlayTitlebar && <OverlayTitle />}
           {!isTauri && <MenuBar />}
           {s.showToolbar && <Toolbar />}
         </>

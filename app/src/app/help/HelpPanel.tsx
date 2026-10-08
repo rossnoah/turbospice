@@ -4,7 +4,7 @@
  * selected on the schematic, the open dialog, else the active editor).
  * Also the floating keyboard cheat sheet (Help > Keyboard Cheat Sheet).
  */
-import { BookOpen, Keyboard, Pencil, Search, X } from "lucide-react";
+import { BookOpen, Keyboard, Pencil, Printer, Search, X } from "lucide-react";
 import { useMemo, useState, type JSX } from "react";
 import { effectiveBindings, formatKey } from "../../commands/keymap";
 import { CONTEXT_LABELS, describe, getCommand, type Context } from "../../commands/registry";
@@ -16,6 +16,7 @@ import { workspace } from "../../workspace/workspace";
 import { runDeduped } from "../keyboard";
 import { ColorIcon } from "../ribbon/Ribbon";
 import { openSettings } from "../settingsDialogs";
+import { openPrintableCheatSheet } from "./cheatSheetPrint";
 import { findTopic, helpTopics, searchTopics, topicForDialog, topicForDirective, type HelpTopic } from "./topics";
 
 export const helpState = new Store<{ open: boolean; topic: string }>({ open: false, topic: "start" });
@@ -169,6 +170,9 @@ export function CheatSheet(): JSX.Element | null {
         <span className="grow" />
         <button className="ts-link" onClick={() => void openSettings("keyboard")}>
           <Pencil size={12} /> Edit…
+        </button>
+        <button className="ts-link" data-action="cheat-print" onClick={() => void openPrintableCheatSheet()}>
+          <Printer size={12} /> Print…
         </button>
         <button className="ts-icon-btn" aria-label="Close cheat sheet" onClick={() => cheatSheetOpen.set(false)}>
           <X size={14} />

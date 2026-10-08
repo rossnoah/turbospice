@@ -10,7 +10,8 @@
 import { Store } from "../util/store";
 
 export type ThemePref = "dark" | "light" | "system";
-export type KeymapPresetId = "default" | "classic";
+/** Keyboard profile (see commands/presets.ts). */
+export type KeymapPresetId = "turbospice" | "ltspice26" | "ltspiceClassic" | "kicad";
 /** American (ANSI zigzag resistors) or European (IEC box resistors) symbols. */
 export type SymbolStyle = "ansi" | "iec";
 
@@ -47,6 +48,8 @@ export interface Settings {
   /** Mark unconnected pins and other problems on the schematic. */
   liveDiagnostics: boolean;
   keymapPreset: KeymapPresetId;
+  /** The user picked a keyboard profile (the first-run choice is done). */
+  keymapChosen: boolean;
   keyOverrides: KeyOverride[];
   recentFiles: string[];
   /** Recent files pinned to the top of the list. */
@@ -90,7 +93,8 @@ export const DEFAULT_SETTINGS: Settings = {
   symbolStyle: "ansi",
   recentParts: [],
   liveDiagnostics: true,
-  keymapPreset: "default",
+  keymapPreset: "turbospice",
+  keymapChosen: false,
   keyOverrides: [],
   recentFiles: [],
   pinnedRecent: [],
@@ -115,7 +119,36 @@ export function normalizeSettings(raw: unknown): Settings {
   const obj = raw && typeof raw === "object" ? (raw as Partial<Settings>) : {};
   const out = { ...DEFAULT_SETTINGS, ...obj };
   out.ext = { ...(obj.ext ?? {}) };
+  // Clean-room rule: never resolve symbols or models from the
+  // reverse-engineering extract (`re/extract`), even if an older build
+  // auto-detected it.
+  if (isReExtract(out.ltspiceLib)) {
+    out.ltspiceLib = "";
+    out.ltspiceLibDetected = false;
+  }
+  for (const k of ["symbolPaths", "disabledSymbolPaths", "libraryPaths"] as const) {
+    if (Array.isArray(out[k])) out[k] = out[k].filter((p) => !isReExtract(p));
+  }
+  out.keymapPreset = normalizeProfileId(obj.keymapPreset);
+  if (!Array.isArray(out.keyOverrides)) out.keyOverrides = [];
+  // Settings from before the first-run profile choice: a stored profile or
+  // custom keys mean the user already set up their keys.
+  if (typeof obj.keymapChosen !== "boolean") out.keymapChosen = obj.keymapPreset !== undefined || out.keyOverrides.length > 0;
   return out;
+}
+
+/** A path inside the repo's reverse-engineering extract (`re/extract/...`). */
+export function isReExtract(p: string | undefined): boolean {
+  return !!p && /(^|[\\/])re[\\/]extract([\\/]|$)/.test(p);
+}
+
+const PROFILE_IDS: KeymapPresetId[] = ["turbospice", "ltspice26", "ltspiceClassic", "kicad"];
+
+/** A keyboard profile id, accepting the ids older settings used ("default" = LTspice 26, "classic"). */
+export function normalizeProfileId(id: unknown): KeymapPresetId {
+  if (id === "default") return "ltspice26";
+  if (id === "classic") return "ltspiceClassic";
+  return PROFILE_IDS.includes(id as KeymapPresetId) ? (id as KeymapPresetId) : DEFAULT_SETTINGS.keymapPreset;
 }
 
 function load(): Settings {
@@ -221,6 +254,26 @@ let bundledSymDir: string | null = null;
 
 export function setBundledSymDir(dir: string | null): void {
   bundledSymDir = dir;
+}
+
+const normDir = (p: string) => p.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+
+/**
+ * Whether `path` is a file of our shipped symbol library (`library/sym` or
+ * `library/sym-iec`). Those are never edited in place: Save offers a copy in
+ * the user's own symbols instead.
+ */
+export function isShippedLibraryPath(path: string | null | undefined, bundled: string | null = bundledSymDir): boolean {
+  if (!path || !bundled) return false;
+  const p = normDir(path);
+  return [bundled, iecSymDir(bundled)].some((d) => !!d && p.startsWith(`${normDir(d)}/`));
+}
+
+/** Where "Save a copy to my symbols" puts symbols: `<user files>/sym`, else `~/Documents/TurboSpice/sym`. */
+export function mySymbolsDir(s: Settings = settings.get()): string {
+  const env = { ...pathEnv, USERFILES: s.userFilesDir || pathEnv.USERFILES };
+  const base = s.userFilesDir ? expandPath(s.userFilesDir, env) : `${pathEnv.HOME ?? "~"}/Documents/TurboSpice`;
+  return `${base.replace(/[\\/]+$/, "")}/sym`;
 }
 
 /** The European (IEC) variant of our bundled library, next to `library/sym`. */

@@ -39,6 +39,7 @@
     "resources": {
       "../../library/sym/": "library/sym/",
       "../../library/cmp/": "library/cmp/",
+      "../../library/sub/": "library/sub/",
       "../../library/sym-iec/": "library/sym-iec/",
       "../../examples/": "examples/"
     },

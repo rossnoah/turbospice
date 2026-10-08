@@ -10,6 +10,10 @@ import { openContextMenu } from "../workspace/ContextMenu";
 import { openPath } from "./documents";
 import { contextMenuFor } from "./menuSpec";
 import { ColorIcon } from "./ribbon/Ribbon";
+import { ProfilePicker } from "./keyboardPane";
+import { profileInfo } from "../commands/presets";
+import { updateSettings } from "../settings/settings";
+import { Keyboard } from "lucide-react";
 
 function Action({ label, command }: { label: string; command: string }) {
   const k = keysFor(command)[0];
@@ -27,6 +31,25 @@ function Action({ label, command }: { label: string; command: string }) {
   );
 }
 
+/** First run: pick the keyboard profile your hands already know (non-modal; Settings > Keyboard changes it later). */
+function KeyProfileChoice() {
+  const s = useStore(settings);
+  return (
+    <section className="ts-welcome-keys" aria-label="Choose your keyboard shortcuts" data-testid="welcome-keys">
+      <div className="ts-welcome-keys-head">
+        <Keyboard size={16} />
+        <h2>Which shortcuts do your hands know?</h2>
+        <span className="ts-dim">Pick a profile; you can change it or any single key later in Settings › Keyboard.</span>
+        <span className="grow" />
+        <button className="ts-btn small primary" data-action="keep-profile" onClick={() => updateSettings({ keymapChosen: true })}>
+          Use {profileInfo(s.keymapPreset).label}
+        </button>
+      </div>
+      <ProfilePicker value={s.keymapPreset} onPick={(id) => updateSettings({ keymapPreset: id })} />
+    </section>
+  );
+}
+
 export function Welcome() {
   const s = useStore(settings);
   const recent = orderedRecent(s.recentFiles, s.pinnedRecent);
@@ -41,6 +64,7 @@ export function Welcome() {
             <p>Schematic capture, simulation and waveforms, with a built-in SPICE engine.</p>
           </div>
         </div>
+        {!s.keymapChosen && <KeyProfileChoice />}
         <div className="ts-welcome-cols">
           <section>
             <h2>Start</h2>

@@ -129,12 +129,85 @@ const ICONS: Record<string, OfficeIcon> = {
       <circle cx="13.5" cy="13.5" r="4.3" fill={C.blueLight} stroke={C.blueDark} strokeWidth="1.5" />
     </>,
   ),
+  // Plot styles: each a different object, so they read apart at a glance.
+  // TurboSpice: an app window (blue title bar) holding a chart.
+  "plotTheme.app": pic(
+    <>
+      <rect x="2" y="3" width="20" height="18" rx="2" fill={C.blueLight} stroke={C.blueDark} strokeWidth="1.1" />
+      <path d="M2 5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2.5H2z" fill={C.blue} stroke={C.blueDark} strokeWidth="1.1" />
+      <circle cx="4.8" cy="5.2" r=".8" fill="#fff" />
+      <circle cx="7.2" cy="5.2" r=".8" fill="#fff" />
+      <path d="M4.5 18c2.5-6 4.5-8 6.5-5.5s3.5 2 8-5" stroke={C.blueDark} strokeWidth="1.9" />
+      <path d="M4.5 19c3-2.5 6-3 8.5-2s3.5.3 6.5-2" stroke={C.orange} strokeWidth="1.6" />
+    </>,
+  ),
+  // LTspice style: the classic black plot with a bright green trace and grey grid.
+  "plotTheme.ltspice": pic(
+    <>
+      <rect x="2" y="3" width="20" height="18" rx=".5" fill="#000000" stroke={C.gray} strokeWidth="1.1" />
+      <path d="M2 9h20M2 15h20M8.7 3v18M15.3 3v18" stroke="#9a9a9a" strokeWidth=".7" strokeDasharray="1 1.2" />
+      <path d="M3.5 18c3.5-10 5.5-12 8.5-7s4.5 1 8.5-7" stroke="#22e33a" strokeWidth="2.2" />
+      <path d="M3.5 19.5c4-2 9-3 17-1" stroke="#4d7dff" strokeWidth="1.6" />
+    </>,
+  ),
+  // Publication: a printed page with a black-framed figure.
+  "plotTheme.publication": pic(
+    <>
+      {page}
+      <path d="M7.5 9v9.5h9.5" stroke={C.ink} strokeWidth="1.3" />
+      <path d="M7.5 11.5h1M7.5 15h1M11 18.5v-1M14.5 18.5v-1" stroke={C.ink} strokeWidth=".9" />
+      <path d="M8.5 16.5c2-4.5 3.5-5.5 4.5-3.5s2.5 1 4-3.5" stroke="#0072b2" strokeWidth="1.5" />
+      <path d="M8.5 17.5c2-1.5 4-2 6-1.2" stroke="#d55e00" strokeWidth="1.3" />
+    </>,
+  ),
+  // Auto-plot labels: a big gold net label (tag) with a green waveform coming off it.
+  autoPlotLabelled: pic(
+    <>
+      <path d="M2.5 4.5h11l4 4.5-4 4.5h-11z" fill={C.gold} stroke={C.goldDark} strokeWidth="1.2" />
+      <circle cx="5.5" cy="9" r="1.3" fill="#fff" stroke={C.goldDark} strokeWidth=".9" />
+      <path d="M8 7.8h4M8 10.2h3" stroke={C.brown} strokeWidth="1" />
+      <path d="M9 20.5c2-5 3.5-6 5-3.5s2.5 2 7-6" stroke={C.green} strokeWidth="2.2" />
+      <path d="M20 4l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill={C.purple} />
+    </>,
+  ),
+  exportImage: pic(
+    <>
+      <rect x="2.5" y="4" width="19" height="16" rx="1.5" fill={C.blueLight} stroke={C.blueDark} strokeWidth="1.2" />
+      <path d="M2.5 17l5.5-5.5 4 4 3-3 6.5 6.5" fill={C.green} stroke={C.greenDark} strokeWidth="1" />
+      <circle cx="16.5" cy="8.5" r="2" fill={C.gold} stroke={C.goldDark} strokeWidth=".8" />
+    </>,
+  ),
   exportPdf: pic(
     <>
       {page}
       <rect x="2" y="12" width="15" height="7.5" rx="1.2" fill={C.red} stroke={C.redDark} strokeWidth=".9" />
       <text x="9.5" y="18" textAnchor="middle" fontSize="6.2" fontWeight="700" fontFamily="Arial, sans-serif" fill="#fff">
         PDF
+      </text>
+    </>,
+  ),
+  // Image exports: a page with a small picture, badged with the format in
+  // its own colour so PNG, SVG and PDF read apart at a glance.
+  exportPng: pic(
+    <>
+      {page}
+      <path d="M7 4.8h6v5.4H7z" fill={C.blueLight} stroke={C.blueDark} strokeWidth=".7" />
+      <path d="M7.3 9.9l2-2.2 1.4 1.4 1-1 1.1 1.8" fill={C.green} stroke={C.greenDark} strokeWidth=".6" />
+      <rect x="2" y="12" width="15" height="7.5" rx="1.2" fill={C.green} stroke={C.greenDark} strokeWidth=".9" />
+      <text x="9.5" y="18" textAnchor="middle" fontSize="6" fontWeight="700" fontFamily="Arial, sans-serif" fill="#fff">
+        PNG
+      </text>
+    </>,
+  ),
+  exportSvg: pic(
+    <>
+      {page}
+      <path d="M7 9.8C8 5 12 5 13.2 9.8" stroke={C.purple} strokeWidth="1" />
+      <rect x="6.2" y="9" width="1.6" height="1.6" fill={C.paper} stroke={C.purpleDark} strokeWidth=".6" />
+      <rect x="12.4" y="9" width="1.6" height="1.6" fill={C.paper} stroke={C.purpleDark} strokeWidth=".6" />
+      <rect x="2" y="12" width="15" height="7.5" rx="1.2" fill={C.orange} stroke={C.brown} strokeWidth=".9" />
+      <text x="9.5" y="18" textAnchor="middle" fontSize="6" fontWeight="700" fontFamily="Arial, sans-serif" fill="#fff">
+        SVG
       </text>
     </>,
   ),
@@ -764,8 +837,6 @@ const ALIAS: Record<string, string> = {
   syncBlockSymbol: "pinTable",
   exportSubckt: "saveAs",
   copyImage: "paste",
-  exportPng: "exportPdf",
-  exportSvg: "exportPdf",
   createSheet: "openSheet",
   lineStyle: "drawLine",
   gotoDefinition: "gotoLine",

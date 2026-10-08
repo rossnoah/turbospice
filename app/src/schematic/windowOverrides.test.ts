@@ -145,6 +145,36 @@ describe("rotation WINDOW overrides match LTspice (answers.md)", () => {
     expect(fmt(next)).toBe("0 -32 56 VBottom 2; 3 32 56 VTop 2; 123 0 0 Left 0; 39 0 0 Left 0");
   });
 
+  it("rotated sources stack Value2 and SpiceLine under the value, horizontal, clear of the wiring", () => {
+    // Our voltage symbol also shows Value2 (AC) and SpiceLine (Rser) below its value.
+    const v: SymbolDef = {
+      ...DEFS.voltage,
+      windows: [...DEFS.voltage.windows, { id: 123, x: 28, y: 120, just: "Left", size: 2 }, { id: 39, x: 28, y: 148, just: "Left", size: 2 }],
+    };
+    expect(fmt(standardOverrides("voltage", v, "R90"))).toBe("0 -32 56 VBottom 2; 3 32 56 VTop 2; 123 60 56 VTop 2; 39 88 56 VTop 2");
+    expect(fmt(standardOverrides("voltage", v, "R270"))).toBe("0 32 56 VTop 2; 3 -32 56 VBottom 2; 123 -60 56 VBottom 2; 39 -88 56 VBottom 2");
+    expect(fmt(standardOverrides("voltage", v, "R180"))).toBe("0 24 96 Left 2; 3 24 16 Left 2");
+    // Drawn below the body, horizontal, in order: value, Value2, SpiceLine.
+    for (const o of ["R90", "M90", "R270", "M270"] as Orient[]) {
+      const ws = standardOverrides("voltage", v, o);
+      const placed = ws.map((w) => ({ id: w.id, p: placeText({ x: 0, y: 0 }, o, w.x, w.y, parseJust(w.just)), y: toWorld({ x: 0, y: 0 }, o, w.x, w.y).y }));
+      for (const t of placed) expect(t.p.vertical, `${o} ${t.id}`).toBe(false);
+      const ys = Object.fromEntries(placed.map((t) => [t.id, t.y]));
+      expect(ys[3] < ys[123] && ys[123] < ys[39], `${o} ${JSON.stringify(ys)}`).toBe(true);
+    }
+    // Walking round all orientations by Ctrl+R lands back on the symbol defaults.
+    const defs = { ...opts, defOf: (n: string) => (n === "voltage" ? v : DEFS[n]) };
+    let sh = sheet(inst("voltage"));
+    for (let i = 0; i < 4; i++) {
+      sh = applyXform(sh, selectionOf("s1"), { pivot: { x: 160, y: 160 }, mat: ROT_CW, dx: 0, dy: 0 }, defs);
+      expect(fmt(sh.symbols[0].windows)).toBe(fmt(standardOverrides("voltage", v, sh.symbols[0].orient)));
+    }
+    expect(sh.symbols[0].windows).toEqual([]);
+    // A hidden Value2 (Show on schematic off) stays hidden; SpiceLine still moves.
+    const hidden: AttrWindow[] = [{ id: 123, x: 0, y: 0, just: "Left", size: 0 }];
+    expect(fmt(reorientWindows({ ...inst("voltage", "R90"), windows: hidden }, v, "R0"))).toBe("0 -32 56 VBottom 2; 3 32 56 VTop 2; 123 0 0 Left 0; 39 88 56 VTop 2");
+  });
+
   it("never touches a window the user moved", () => {
     const moved: AttrWindow[] = [{ id: 3, x: 50, y: 10, just: "Left", size: 2 }];
     const next = reorientWindows({ ...inst("res", "R90"), windows: moved }, DEFS.res, "R0");

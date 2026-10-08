@@ -2,7 +2,7 @@ import { Text } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import { toCmDiagnostic } from "./editorExtensions";
 import { formatInclude, formatMeas, formatStatement, measRoundTrips, parseMeas, parseStatement } from "./helpMeEdit";
-import { classifyWord, deckNames, definitionLine, enclosingSubckt, flattenOutline, includeOf, includeRange, logicalLines, outline, statementAt, subcktHeader, subcktRanges, wordAt } from "./netlistText";
+import { classifyWord, deckNames, definitionLine, enclosingSubckt, flattenOutline, includeOf, includeRange, logicalLines, netlisterMarkers, outline, statementAt, subcktHeader, subcktRanges, wordAt } from "./netlistText";
 
 // Our own vendor-style library and deck.
 const LIB = [
@@ -137,5 +137,21 @@ describe("review fixes: subcircuit extents and composers", () => {
     expect(parseStatement(".tran 1m")).toBeNull();
     expect(formatStatement(".param", "  ")).toBeNull();
     expect(formatStatement(".ic", "V(out)=0")).toBe(".ic V(out)=0");
+  });
+});
+
+describe("netlister markers", () => {
+  it("finds X§ and the ;§pnba pin list", () => {
+    const line = "X§X1 N001 0 out opamp Aol=100K GBW=10Meg ;§pnba invin)noninvin)out";
+    const m = netlisterMarkers(line);
+    expect(m.section).toEqual({ at: 1, element: "X§X1", inst: "X1" });
+    expect(m.annotation?.kind).toBe("pnba");
+    expect(m.annotation?.items).toEqual(["invin", "noninvin", "out"]);
+    expect(line.slice(0, m.annotation!.from)).toBe("X§X1 N001 0 out opamp Aol=100K GBW=10Meg");
+  });
+
+  it("ignores ordinary lines", () => {
+    expect(netlisterMarkers("R1 a b 1k ; a comment")).toEqual({ section: null, annotation: null });
+    expect(netlisterMarkers("R§load a 0 1k").section?.inst).toBe("load");
   });
 });

@@ -22,8 +22,9 @@ import { paramEnv } from "../../schematic/paramEval";
 import { SimResultsCard } from "../../schematic/SimResultsCard";
 import type { TrapKind } from "../../schematic/units";
 import { notify } from "../../ui/toast";
+import { generatedInfo, generatedLocation } from "../simulate";
 import { useEmitter } from "../../util/store";
-import { WaveformController } from "../../waveform";
+import { WaveformController, describeAnalysis } from "../../waveform";
 import { workspace } from "../../workspace/workspace";
 
 const ANALYSIS = /^\s*\.(tran|ac|dc|op|noise|tf|four|fra|step|meas|param)\b/i;
@@ -412,7 +413,10 @@ export function PropertiesPanel(): JSX.Element {
     return (
       <Section title="Waveform">
         <Field label="File" value={doc.title()} />
-        <Field label="Analysis" value={ds.analysis} />
+        <Field label="Analysis" value={describeAnalysis(ds)} />
+        {ds.meta.Plotname === "FFT" && ds.meta.Source && <Field label="Source" value={ds.meta.Source} mono />}
+        {ds.meta.Plotname === "FFT" && ds.meta.Window && <Field label="Window" value={ds.meta.Window} />}
+        {ds.meta.Plotname === "FFT" && ds.meta.Points && <Field label="Points" value={ds.meta.Points} />}
         <Field label="Variables" value={String(ds.variables.length)} />
         <Field label="Runs" value={String(ds.runs.length)} />
         <Field label="Panes" value={String(doc.state.panes.length)} />
@@ -421,10 +425,14 @@ export function PropertiesPanel(): JSX.Element {
     );
   }
   if (doc instanceof NetlistController) {
+    const loc = doc.readOnly ? generatedLocation(doc) : { path: doc.path, note: doc.path ? "" : "Not saved yet" };
+    const src = doc.readOnly ? generatedInfo(doc).source : null;
     return (
       <Section title={doc.readOnly ? "Text (read-only)" : "Netlist"}>
         <Field label="File" value={doc.title()} />
-        <Field label="Location" value={doc.path ?? "Not saved yet"} />
+        {src && <Field label="Source" value={src.title()} />}
+        <Field label="Location" value={loc.path ?? loc.note} mono={!!loc.path} />
+        {loc.path && loc.note && <Field label="On disk" value={loc.note} />}
         <Field label="Lines" value={String(doc.text().split("\n").length)} />
       </Section>
     );

@@ -19,10 +19,16 @@ const toasts = new Store<Toast[]>([]);
 let seq = 0;
 
 /** Show a transient notification in the corner of the window. */
-export function notify(message: string, kind: ToastKind = "info", ms = 4000, actions?: ToastAction[]): void {
+export function notify(message: string, kind: ToastKind = "info", ms = 4000, actions?: ToastAction[]): number {
   const id = ++seq;
   toasts.set((t) => [...t, { id, kind, message, actions }]);
-  setTimeout(() => toasts.set((t) => t.filter((x) => x.id !== id)), kind === "error" ? Math.max(ms, 8000) : ms);
+  setTimeout(() => dismissToast(id), kind === "error" ? Math.max(ms, 8000) : ms);
+  return id;
+}
+
+/** Remove a toast before its time is up (what it described is over). */
+export function dismissToast(id: number): void {
+  toasts.set((t) => t.filter((x) => x.id !== id));
 }
 
 export function ToastHost() {

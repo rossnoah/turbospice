@@ -19,8 +19,8 @@ describe("settings panes", () => {
   });
 
   it("round-trips keyboard shortcuts through Export/Import", () => {
-    const text = serializeKeymap({ keymapPreset: "classic", keyOverrides: [{ context: "schematic", command: "sch.wire", keys: ["W"] }] });
-    expect(parseKeymap(text)).toEqual({ keymapPreset: "classic", keyOverrides: [{ context: "schematic", command: "sch.wire", keys: ["W"] }] });
+    const text = serializeKeymap({ keymapPreset: "ltspiceClassic", keyOverrides: [{ context: "schematic", command: "sch.wire", keys: ["W"] }] });
+    expect(parseKeymap(text)).toEqual({ keymapPreset: "ltspiceClassic", keyOverrides: [{ context: "schematic", command: "sch.wire", keys: ["W"] }] });
     expect(() => parseKeymap("{}")).toThrow();
   });
 });

@@ -1,0 +1,18 @@
+* dickson_pump: 4-stage Dickson charge pump
+Vdd vdd 0 3
+.model DMOD D(Is=2e-14 N=1.05 Rs=0.05 Cjo=20e-12 Vj=0.7 M=0.4 Tt=4e-9 Bv=150 Ibv=1e-6)
+V1 p1 0 PULSE(0 3 0 1e-8 1e-8 4.9e-6 1e-5)
+V2 p2 0 PULSE(3 0 0 1e-8 1e-8 4.9e-6 1e-5)
+D0 vdd n1 DMOD
+C1 n1 p1 100e-9
+D1 n1 n2 DMOD
+C2 n2 p2 100e-9
+D2 n2 n3 DMOD
+C3 n3 p1 100e-9
+D3 n3 n4 DMOD
+C4 n4 p2 100e-9
+D4 n4 n5 DMOD
+Cout n5 0 1e-6
+RL n5 0 100e3
+.tran 2.5e-05 0.005
+.end

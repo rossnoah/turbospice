@@ -31,6 +31,13 @@ export abstract class DocController {
   saveFilters(): FileFilter[] | undefined {
     return undefined;
   }
+  /**
+   * A file of the library we ship (e.g. a bundled symbol): Save offers a
+   * copy in the user's own folder instead of writing it in place.
+   */
+  isShippedLibraryFile(): Promise<boolean> {
+    return Promise.resolve(false);
+  }
   /** Write to `path` (Save / Save As). */
   async save(_path: string): Promise<void> {
     throw new Error("This document can't be saved");

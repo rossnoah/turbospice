@@ -1,0 +1,12 @@
+* bjt_diffpair_dc: BJT differential pair transfer
+Vcc vcc 0 10
+Vee vee 0 -10
+.model QN NPN(Is=1e-15 Bf=180 Vaf=90 Br=4 Rb=40 Re=0.4 Rc=4 Cje=8e-12 Vje=0.75 Mje=0.33 Cjc=4e-12 Vjc=0.7 Mjc=0.4 Tf=0.35e-9 Tr=40e-9 Ikf=0.08)
+V1 inp 0 DC 0
+Q1 c1 inp t QN
+Q2 c2 0 t QN
+It t vee 1e-3
+Rc1 vcc c1 5e3
+Rc2 vcc c2 5e3
+.dc V1 -0.3 0.3 0.002
+.end

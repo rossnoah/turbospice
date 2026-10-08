@@ -1,0 +1,7 @@
+* mc_divider: Monte Carlo (400 runs) of a mc(1k,5%) divider vs the analytic distribution
+V1 in 0 1
+R1 in out {mc(1k,0.05)}
+R2 out 0 {mc(1k,0.05)}
+.step param run 1 400 1
+.op
+.end

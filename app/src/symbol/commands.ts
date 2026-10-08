@@ -3,6 +3,7 @@
  * the schematic's Hierarchy > Open This Sheet's Symbol.
  */
 import {
+  ListChecks,
   ArrowLeftRight,
   Anchor,
   Circle,
@@ -161,6 +162,7 @@ export function symbolCommands(getSymbol: () => SymbolController | null, getSche
     cmd("sym.mirror", "Mirror", "Edit", (c) => void c.editor.mirror(), { icon: ArrowLeftRight, enabled: floating }),
     cmd("sym.delete", "Delete", "Edit", (c) => c.editor.startDelete(), { icon: Trash, keywords: "remove cut" }),
     cmd("sym.duplicate", "Duplicate", "Edit", (c) => c.editor.startDuplicate(), { icon: Copy, keywords: "copy" }),
+    cmd("sym.selectAll", "Select All", "Edit", (c) => c.editor.selectAll(), { icon: ListChecks }),
     cmd("sym.escape", "Leave Mode", "Edit", (c) => c.editor.escape(), { hidden: true }),
 
     // ---- Draw

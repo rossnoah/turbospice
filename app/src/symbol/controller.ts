@@ -10,7 +10,7 @@
  * and turns placed flags/texts into pins/windows (symbolOps.ts).
  */
 import { basename, dirname } from "../bridge";
-import { readSymbolDoc, saveSymbolDoc } from "../bridge/engine";
+import { isShippedLibrary, readSymbolDoc, saveSymbolDoc } from "../bridge/engine";
 import type { FileFilter } from "../bridge/types";
 import type { NetMap } from "../bridge/engine";
 import type { Context } from "../commands/registry";
@@ -76,6 +76,10 @@ export class SymbolController extends SchematicController {
 
   saveFilters(): FileFilter[] {
     return [{ name: "LTspice symbol", extensions: ["asy"] }];
+  }
+
+  override isShippedLibraryFile(): Promise<boolean> {
+    return isShippedLibrary(this.path);
   }
 
   async save(path: string): Promise<void> {

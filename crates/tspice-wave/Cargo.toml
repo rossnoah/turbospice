@@ -13,4 +13,5 @@ serde_json.workspace = true
 rustfft.workspace = true
 memmap2.workspace = true
 rusqlite.workspace = true
+jiff.workspace = true
 

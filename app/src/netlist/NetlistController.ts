@@ -23,7 +23,7 @@ import { Emitter } from "../util/store";
 import { decodeText, encodeLtspiceText, type TextEncoding } from "../util/textio";
 import { DocController } from "../workspace/types";
 import { goToDefinition, modClickAt, probeAt } from "./actions";
-import { clickGestures, editorPrefs, includeLinks, linkTheme, netlistLint, prefsCompartment } from "./editorExtensions";
+import { clickGestures, editorPrefs, includeLinks, linkTheme, netlistLint, netlisterMarkerView, prefsCompartment } from "./editorExtensions";
 import { outline, type OutlineItem } from "./netlistText";
 import { spiceAssist, spiceHoverDocs } from "./spiceAssist";
 import { spiceHighlight, spiceLanguage } from "./spiceLanguage";
@@ -108,6 +108,7 @@ export class NetlistController extends DocController {
           editorTheme,
           linkTheme,
           includeLinks,
+          netlisterMarkerView(this.readOnly),
           clickGestures({ modClick: (_v, pos) => modClickAt(this, pos), altClick: (_v, pos) => probeAt(this, pos) }),
           checkable ? netlistLint((t) => netlistCheck(this.path, t, this.isLibrary, libArgs()), (d) => this.setLint(d)) : [],
           prefsCompartment.of(editorPrefs(NetlistController.prefs())),

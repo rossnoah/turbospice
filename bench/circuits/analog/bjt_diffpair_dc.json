@@ -1,0 +1,10 @@
+{
+ "analysis": "dc",
+ "category": "analog",
+ "description": "BJT differential pair transfer",
+ "family": "bjtamp",
+ "name": "bjt_diffpair_dc",
+ "probes": [
+  "v(c1,c2)"
+ ]
+}

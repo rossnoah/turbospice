@@ -281,6 +281,8 @@ export function AllAttributesDialog(props: {
                     value={r.value}
                     placeholder={r.dflt ?? ""}
                     aria-label={`${r.key} value`}
+                    // The part's value takes the focus (pre-selected), as in the part editors.
+                    autoFocus={r.key.toLowerCase() === "value" && !shown.some((x) => x.isNew)}
                     onFocus={() => setFocus(r.key)}
                     onChange={(e) => update(r.key, { value: e.target.value })}
                   />

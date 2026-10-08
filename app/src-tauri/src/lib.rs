@@ -194,10 +194,8 @@ fn default_paths() -> DefaultPaths {
     if let Some(l) = std::env::var_os("LOCALAPPDATA") {
         cands.push(PathBuf::from(l).join("LTspice/lib"));
     }
+    // Never the reverse-engineering extract under re/ (clean-room rule).
     let dev = dev_tree();
-    if let Some(d) = &dev {
-        cands.push(d.join("re/extract/lib/lib"));
-    }
     DefaultPaths {
         home: home.map(|h| h.to_string_lossy().into_owned()),
         lib_roots: cands

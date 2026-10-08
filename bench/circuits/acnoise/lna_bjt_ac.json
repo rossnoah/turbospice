@@ -1,0 +1,10 @@
+{
+ "analysis": "ac",
+ "category": "acnoise",
+ "description": "BJT LNA (CE, emitter degeneration) AC",
+ "family": "ac",
+ "name": "lna_bjt_ac",
+ "probes": [
+  "v(out)"
+ ]
+}

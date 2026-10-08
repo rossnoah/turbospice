@@ -76,7 +76,36 @@ impl SessionConfig {
         if let Some(l) = &self.ltspice_lib {
             o = o.with_ltspice_lib(l);
         }
+        // Our own clean-room models (`library/sub`), after LTspice's so an
+        // installed LTspice library keeps its behaviour.
+        if let Some(sub) = self.builtin_sub() {
+            o.lib_paths.push(sub);
+        }
         o
+    }
+
+    /// turbo-spice's own subcircuit folder (`library/sub`, next to
+    /// `builtin_sym`), when it exists.
+    pub fn builtin_sub(&self) -> Option<PathBuf> {
+        let sym = self.builtin_sym.as_ref()?;
+        let sub = sym.parent()?.join("sub");
+        sub.is_dir().then_some(sub)
+    }
+
+    /// The bundled model file defining subcircuit `name` (`library/sub/<name>.sub`,
+    /// matched case-insensitively), used when a netlist calls a bundled symbol's
+    /// subcircuit without including a library for it.
+    pub fn builtin_subckt_file(&self, name: &str) -> Option<PathBuf> {
+        let dir = self.builtin_sub()?;
+        let want = format!("{}.sub", name.to_ascii_lowercase());
+        std::fs::read_dir(&dir)
+            .ok()?
+            .flatten()
+            .map(|e| e.path())
+            .find(|p| {
+                p.file_name()
+                    .is_some_and(|n| n.to_string_lossy().to_ascii_lowercase() == want)
+            })
     }
 }
 
@@ -152,5 +181,20 @@ mod tests {
         assert!(sym.join("res.asy").is_file());
         let lib = c.symbol_library();
         assert!(lib.resolve("res", None).is_some());
+    }
+
+    #[test]
+    fn builtin_opamp_model_is_found() {
+        let c = SessionConfig::builtin_only();
+        let f = c
+            .builtin_subckt_file("OPAMP")
+            .expect("library/sub/opamp.sub");
+        assert!(f.ends_with("opamp.sub"));
+        assert!(
+            c.elab_options(None)
+                .lib_paths
+                .contains(&c.builtin_sub().unwrap())
+        );
+        assert!(c.builtin_subckt_file("nosuchamp").is_none());
     }
 }

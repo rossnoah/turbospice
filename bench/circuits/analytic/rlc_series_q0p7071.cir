@@ -1,0 +1,9 @@
+* rlc_series_q0p7071: series RLC step, Q=0.7071
+V1 in 0 PWL(0 0 1e-07 0 1.05e-07 1)
+R1 in a 141.422712488
+L1 a out 1e-05
+C1 out 0 1e-09
+Vs out x 0
+Rx x 0 1e12
+.tran 2.14142e-08 4.28284e-06
+.end

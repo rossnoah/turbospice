@@ -28,8 +28,16 @@ export function engineAvailable(): boolean {
 /** Run engine calls in one helper process. Throws on an engine error. */
 export function rpc(calls: [string, unknown][]): unknown[] {
   const input = calls.map(([cmd, args], id) => JSON.stringify({ id, cmd, args })).join("\n") + "\n";
-  const r = spawnSync(bin, [], { input, maxBuffer: 1 << 30, encoding: "utf8" });
-  if (r.status !== 0) throw new Error(`tspice-app-rpc failed: ${r.stderr}`);
+  // Under load (several vitest workers, each spawning the helper, while
+  // another may still be running `cargo build`), a spawn can fail or the
+  // process be killed without output. Those are retried; an engine error
+  // (exit status 1 with a message) is not.
+  let r = spawnSync(bin, [], { input, maxBuffer: 1 << 30, encoding: "utf8" });
+  for (let attempt = 1; attempt < 4 && (r.error || r.signal || (r.status !== 0 && !r.stderr)); attempt++) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200 * attempt);
+    r = spawnSync(bin, [], { input, maxBuffer: 1 << 30, encoding: "utf8" });
+  }
+  if (r.status !== 0) throw new Error(`tspice-app-rpc failed (status ${r.status}, signal ${r.signal}${r.error ? `, ${r.error.message}` : ""}): ${r.stderr}`);
   return r.stdout
     .split("\n")
     .filter(Boolean)

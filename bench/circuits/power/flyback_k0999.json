@@ -1,0 +1,29 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "flyback, coupled inductors k=0.999",
+ "family": "flyback",
+ "features": [
+  {
+   "from": 0.0038,
+   "kind": "avg",
+   "name": "vout_avg",
+   "probe": "v(out)",
+   "to": 0.004
+  },
+  {
+   "from": 0.0038,
+   "kind": "max",
+   "name": "vd_max",
+   "probe": "v(d)",
+   "to": 0.004
+  }
+ ],
+ "name": "flyback_k0999",
+ "probes": [
+  "v(out)"
+ ],
+ "tol": 0.005,
+ "tstop": 0.004
+}

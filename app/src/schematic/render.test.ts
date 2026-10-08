@@ -361,6 +361,18 @@ describe("zoom to fit (P0-07)", () => {
     expect(fitScale({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }, 1000, 800)).toBeNull();
   });
 
+  it("keeps a short tile's full height when the drawing sits clear of the zoom control (R1-06)", () => {
+    // A wide, short tile: the fit is height-limited, so the drawing is centred well left of the control.
+    const r = { x0: 0, y0: 0, x1: 400, y1: 300 };
+    const free = fitScale(r, 1000, 250, { bottom: FIT_OVERLAY_BOTTOM, overlayW: 210, cap: 4 })!;
+    const reserved = fitScale(r, 1000, 250, { bottom: FIT_OVERLAY_BOTTOM, cap: 4 })!;
+    expect(free.scale).toBeGreaterThan(reserved.scale * 1.15);
+    expect(free.ox + 400 * free.scale).toBeLessThan(1000 - 210);
+    // A drawing that spans the width still keeps the band clear.
+    const wide = fitScale({ x0: 0, y0: 0, x1: 4000, y1: 300 }, 1000, 250, { bottom: FIT_OVERLAY_BOTTOM, overlayW: 210, cap: 4 })!;
+    expect(wide.oy + 300 * wide.scale).toBeLessThanOrEqual(250 - FIT_OVERLAY_BOTTOM + 1e-9);
+  });
+
   it("puts default attribute text at a 10-16 px cap height at the auto-fit cap", () => {
     const capHeight = fontHeight(2) * 0.716 * FIT_AUTO_CAP;
     expect(capHeight).toBeGreaterThanOrEqual(10);
