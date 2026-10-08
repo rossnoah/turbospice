@@ -167,15 +167,97 @@ pub fn analyze(
             dsu.union(a, b);
         }
     }
-    // capacitors: join a floating side to the rest through the leakage
+    // Floating groups (oracle runs, re/docs/spec/answers.md "gfloat"): a DC
+    // group gets `gfloat` to ground at one of its nodes when it has a
+    // capacitor straight to ground, touches a current source, or is not
+    // reached from ground even through capacitors. A group reached only
+    // through capacitors between non-ground nodes gets no gfloat; it
+    // follows the other plate through the capacitor leakage.
     let caps: Vec<(usize, usize, usize)> = elements
         .iter()
         .enumerate()
         .filter(|(_, e)| e.kind == ElementKind::Capacitor && e.nodes.len() >= 2)
         .map(|(i, e)| (i, e.nodes[0] as usize, e.nodes[1] as usize))
         .collect();
+    let mut flagged: Vec<usize> = Vec::new(); // group roots (in `dsu`)
+    let mut isrc_of: Vec<(usize, String)> = Vec::new();
+    {
+        let g = dsu.find(0);
+        let mark = |root: usize, flagged: &mut Vec<usize>| {
+            if root != g && !flagged.contains(&root) {
+                flagged.push(root);
+            }
+        };
+        for &(_, a, b) in &caps {
+            if a == 0 && b != 0 {
+                mark(dsu.find(b), &mut flagged);
+            } else if b == 0 && a != 0 {
+                mark(dsu.find(a), &mut flagged);
+            }
+        }
+        for e in elements {
+            if e.kind != ElementKind::CurrentSource {
+                continue;
+            }
+            for &n in e.nodes.iter().take(2) {
+                let r = dsu.find(n as usize);
+                if r != g {
+                    mark(r, &mut flagged);
+                    if !isrc_of.iter().any(|(x, _)| *x == r) {
+                        isrc_of.push((r, e.name.clone()));
+                    }
+                }
+            }
+        }
+        // groups not reached from ground even through capacitors: one
+        // group per such component
+        let mut dsu2 = Dsu(dsu.0.clone());
+        for &(_, a, b) in &caps {
+            dsu2.union(a, b);
+        }
+        for &r in &flagged {
+            dsu2.union(0, r);
+        }
+        let g2 = dsu2.find(0);
+        let mut comps: Vec<usize> = Vec::new();
+        for n in 1..n_nodes {
+            let c = dsu2.find(n);
+            if c != g2 && !comps.contains(&c) {
+                comps.push(c);
+            }
+        }
+        for c in comps {
+            let mut in_c = |n: usize| n != 0 && dsu2.find(n) == c;
+            let node = pick_float_node(elements, &mut in_c);
+            let node = node.or_else(|| (1..n_nodes).rev().find(|&n| in_c(n)));
+            if let Some(n) = node {
+                mark(dsu.find(n), &mut flagged);
+            }
+        }
+    }
+    // one node per flagged group gets gfloat
+    for &r in &flagged {
+        let mut in_r = |n: usize| n != 0 && dsu.find(n) == r;
+        let node = pick_float_node(elements, &mut in_r);
+        let node = node.or_else(|| (1..n_nodes).rev().find(|&n| in_r(n)));
+        let Some(node) = node else { continue };
+        topo.float_nodes.push(node);
+        match isrc_of.iter().find(|(x, _)| *x == r) {
+            Some((_, src)) => topo.warnings.push(format!(
+                "Node {} is floating and connected to current source {}",
+                node_name(node),
+                src
+            )),
+            None => topo
+                .warnings
+                .push(format!("Node {} is floating.", node_name(node))),
+        }
+    }
+    for &r in &flagged {
+        dsu.union(0, r);
+    }
+    // capacitors: join the remaining groups to the rest through the leakage
     let mut changed = true;
-    let mut bumped_nodes = Vec::new();
     while changed {
         changed = false;
         for &(i, a, b) in &caps {
@@ -188,35 +270,38 @@ pub fn analyze(
             if ga || gb {
                 dsu.union(a, b);
                 topo.cap_bump.push(i);
-                bumped_nodes.push(if ga { b } else { a });
                 changed = true;
             }
         }
     }
-    if !bumped_nodes.is_empty() {
-        let names: Vec<String> = bumped_nodes.iter().map(|&n| node_name(n)).collect();
-        topo.warnings.push(format!(
-            "Node(s) {} have no DC path to ground except through capacitors; gfloat is used across those capacitors.",
-            names.join(", ")
-        ));
-    }
-    // still floating groups
-    let g = dsu.find(0);
-    let mut floating = Vec::new();
-    for n in 1..n_nodes {
-        if dsu.find(n) != g {
-            floating.push(n);
+    Ok(topo)
+}
+
+/// The node of a floating group that gets `gfloat` (LTspice names it in
+/// its warning): the last node in the group of the last element touching
+/// the group, with capacitors taken first, then the other elements, then
+/// current sources, then voltage sources (oracle runs).
+fn pick_float_node(
+    elements: &[Element],
+    in_group: &mut dyn FnMut(usize) -> bool,
+) -> Option<usize> {
+    let rank = |k: ElementKind| match k {
+        ElementKind::Capacitor => 0u8,
+        ElementKind::CurrentSource => 2,
+        ElementKind::VoltageSource => 3,
+        _ => 1,
+    };
+    let mut best: Option<(u8, usize, usize)> = None;
+    for (i, e) in elements.iter().enumerate() {
+        let r = rank(e.kind);
+        let Some(&n) = e.nodes.iter().rev().find(|&&n| in_group(n as usize)) else {
+            continue;
+        };
+        if best.is_none_or(|(br, bi, _)| (r, i) > (br, bi)) {
+            best = Some((r, i, n as usize));
         }
     }
-    if !floating.is_empty() {
-        let names: Vec<String> = floating.iter().map(|&n| node_name(n)).collect();
-        topo.warnings.push(format!(
-            "Node(s) {} are floating (no DC path to ground); gfloat is added to ground.",
-            names.join(", ")
-        ));
-        topo.float_nodes = floating;
-    }
-    Ok(topo)
+    best.map(|(_, _, n)| n)
 }
 
 /// A voltage source on a path between `a` and `b` among `edges`.
@@ -276,7 +361,7 @@ mod tests {
         ];
         let t = analyze(&els, &[], &[], 6, &|n| format!("n{n}")).unwrap();
         assert_eq!(t.cap_bump, vec![2]);
-        assert_eq!(t.float_nodes, vec![4, 5]);
+        assert_eq!(t.float_nodes, vec![5]);
         let els = vec![
             el("V1", ElementKind::VoltageSource, &[1, 0]),
             el("V2", ElementKind::VoltageSource, &[1, 0]),

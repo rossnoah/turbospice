@@ -1242,3 +1242,20 @@ From the LTspice 26.1.1 goldens added by the coverage sweeps (`conformance/golde
 | `coverage/directives/opt_misc_accepted`: `.options baudrate=1meg delay=0 ...` | The `.raw` header has `Baudrate: 1e+06` and `Eye Diagram delay: 0` right after `Command:`. The raw writer now writes both when the dataset carries them. |
 | `coverage/directives/ac_list`: `.ac list 1k 10 2.5kHz 100` | `Flags: complex double forward linear`: a list sweep is "forward" even when its frequencies go down. |
 | `coverage/directives/dc_dec`, `dc_oct`: `.dc dec`/`.dc oct` | `Flags: real double forward log`. |
+
+## `gfarad`, `gfloat` and floating nodes (options workstream, 2026-10-08)
+
+Oracle: LTspice 26.1.1, `.op` with `.options numdgt=16`. Circuits are the `coverage/directives/opt_gfarad*`, `opt_gfloat_*` and `coverage/elements/c_floating_isrc` cases plus the probes below.
+
+| Circuit | Observed | Rule |
+|---|---|---|
+| `I1 0 a 1u; C1 a 0 1k; R1 a 0 1G; I2 0 b 1u; C2 b 0 1m; R2 b 0 1G; .options gfarad=1e-3` | V(a)=500, V(b)=999.999 | The capacitor leakage is `min(gfarad, gmin)*C`: gfarad itself is limited to gmin, not the product (1 kF leaks 1e-9 S) |
+| `opt_gfarad_gmin`: gfarad=1e-3, gmin=1e-9, C=1 | V(a)=500 | same rule, leakage 1e-9 S |
+| `I1 0 a 1u; C1 a 0 1p; .options gfloat=1e-9 gmin=1e-10` | V(a)=1e4, I(C1)=1e-20 | gfloat is limited to gmin; it is a separate conductance to ground, not part of I(C1) |
+| `V1 a 0 1; R1 a b 1k; C1 b c 1n` (c dangling) | V(c)=1, no warning | a group reached only through a capacitor between non-ground nodes gets no gfloat |
+| `... C1 b c 1n; R2 c d 1k; C2 d 0 1n` (`opt_gfloat_default`) | `WARNING: Node d is floating.`, V(c)=V(d)=1e-9 | a group with a capacitor straight to ground gets gfloat (1e-12) at one node |
+| `... C1 b c 1n; R2 c d 1k; I1 b d 1n` | `ERROR: Node d is floating and connected to current source I1`, V(d)=1000 | a group touching a current source gets gfloat; LTspice still solves |
+| `R6 g h 1k; I1 0 g 1n` and `V1 a b 1; R1 a b 1k` (no ground) | gfloat at g (V=1000, not 500) and at b | one gfloat per group, never one per node |
+| node named in the warning, from `C1 x 0; R2 x y; C2 y 0` (y), `C1 b z; R2 z y; R3 y x; C2 x 0` (x), `V1 b a 1; R1 b a; R2 a z` (a) | | the last node in the group of the last element touching it, taking capacitors first, then the other elements, then current sources, then voltage sources |
+
+`topologycheck=0` (`opt_topologycheck0`: `C1 b c 1n; R2 c d 1k; C2 d 0 1n`): no gfloat, LTspice solves V(c)=V(d)=0.5 from the 1e-21 S leakages alone.

@@ -172,7 +172,9 @@ impl Engine {
             chgtol: o.chgtol,
             trtol: o.trtol,
             gmin: o.gmin,
-            gfarad: o.gfarad,
+            // LTspice limits the leakage per farad to gmin (oracle: gfarad=1e-3
+            // acts as 1e-12 S/F; with gmin=1e-9 as 1e-9 S/F)
+            gfarad: o.gfarad.min(o.gmin),
             temp,
             tnom: o.tnom,
             thev_induc: o.thev_induc,
@@ -594,7 +596,7 @@ impl Engine {
                     .map_err(SimError::Setup)?;
             for ei in topo.cap_bump {
                 if let Some(&ci) = cap_of_elem.get(&ei) {
-                    cap.set_min_leak(ci, o.gfloat.max(1e-15));
+                    cap.set_min_leak(ci, o.gfloat.min(o.gmin).max(1e-15));
                 }
             }
             float_nodes = topo.float_nodes;
@@ -742,7 +744,12 @@ impl Engine {
             lu,
             states: States::new(ua.n_states),
             p,
-            opts: o.clone(),
+            opts: {
+                // LTspice limits gfloat to gmin (oracle: gfloat=1e-9 acts as 1e-12)
+                let mut oo = o.clone();
+                oo.gfloat = oo.gfloat.min(oo.gmin);
+                oo
+            },
             node_diag,
             method,
             total_iters: 0,
