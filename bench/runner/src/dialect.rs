@@ -24,6 +24,9 @@ pub enum Mode {
     /// Reference level 2: maxstep halved and reltol / 4 (one Richardson refinement of a
     /// second-order integrator).
     Tight2,
+    /// Fallback reference: engine-default tolerances, only the step cap of `Tight`. Used when
+    /// the tight runs fail (hard switching often hits time-step-too-small at reltol=1e-6).
+    Capped,
 }
 
 impl Mode {
@@ -32,6 +35,7 @@ impl Mode {
             Mode::Default => "default",
             Mode::Tight => "tight",
             Mode::Tight2 => "tight2",
+            Mode::Capped => "capped",
         }
     }
 }
@@ -67,7 +71,7 @@ pub fn translate(engine: &str, mode: Mode, case: &Case) -> String {
         _ => {}
     }
     match mode {
-        Mode::Default => {}
+        Mode::Default | Mode::Capped => {}
         Mode::Tight => opts.push("reltol=1e-6 vntol=1e-9 chgtol=1e-16 trtol=1".into()),
         Mode::Tight2 => opts.push("reltol=2.5e-7 vntol=2.5e-10 chgtol=1e-16 trtol=1".into()),
     }
@@ -116,7 +120,7 @@ pub fn reference_modes(case: &Case) -> Vec<Mode> {
         return vec![];
     }
     match case.meta.analysis {
-        Analysis::Tran => vec![Mode::Tight, Mode::Tight2],
+        Analysis::Tran => vec![Mode::Tight, Mode::Tight2, Mode::Capped],
         _ => vec![Mode::Tight],
     }
 }

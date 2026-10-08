@@ -310,7 +310,7 @@ fn ref_run<'a>(
             }
             (None, Some(b)) => Some((b, false, None)),
             (Some(a), None) => Some((a, false, None)),
-            _ => None,
+            _ => get(Mode::Capped).map(|r| (r, false, None)),
         }
     } else {
         get(Mode::Tight).map(|r| (r, true, Some(0.0)))
@@ -341,6 +341,8 @@ fn build_ref<'a>(
     let tag = |s: String| {
         if !case.meta.wants_tight() {
             format!("{s} (default runs)")
+        } else if cands.iter().all(|c| c.1.mode == "capped") {
+            format!("{s} (step-capped fallback)")
         } else if conv {
             s
         } else {

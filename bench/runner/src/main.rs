@@ -517,7 +517,7 @@ fn plot_case(
             .nth(1)
             .and_then(|s| s.split(['+', ' ']).next())
             .unwrap_or("");
-        [Mode::Tight2, Mode::Tight, Mode::Default]
+        [Mode::Tight2, Mode::Tight, Mode::Capped, Mode::Default]
             .iter()
             .find_map(|m| runs.get(&(name.to_string(), *m)).filter(|x| x.status.ok()))
             .and_then(|rr| wave::probe(&rr.signals, probe))

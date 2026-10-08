@@ -92,8 +92,16 @@ control. This is deliberate: the *default* run is what a user gets, and that is 
 | mode | settings | purpose |
 |---|---|---|
 | `default` | engine defaults | what is scored |
-| `tight` | `reltol=1e-6 abstol=1e-14 vntol=1e-9 chgtol=1e-16 trtol=1`, `.tran` max step = span / N (N = 20 000 unless the case says otherwise) | reference, level 1 |
+| `tight` | `reltol=1e-6 vntol=1e-9 chgtol=1e-16 trtol=1`, `.tran` max step = span / N (N = 20 000 unless the case says otherwise) | reference, level 1 |
 | `tight2` | step cap halved, `reltol` and `vntol` divided by 4 | reference, level 2 (Richardson refinement) |
+| `capped` | engine-default tolerances, only the step cap of `tight` | fallback reference when both tight runs fail |
+
+`abstol` is deliberately left at its default: with `abstol=1e-14` LTspice stalls indefinitely on
+the ideal-switch converters (observed: >12 minutes on a run that takes 2.6 s without it).
+Hard-switching circuits also often abort with "time step too small" at `reltol=1e-6` in *every*
+engine; for those the `capped` run is the reference candidate and the label says
+`(step-capped fallback)`. Reference runs get a timeout of 100x the engine's own default run,
+clamped to [60 s, 3x the case timeout].
 
 `tight2` refines both the step cap and the local-truncation-error tolerance by the factor a
 second-order integrator needs to cut its error by 4. For non-transient analyses only `tight` is
@@ -113,7 +121,7 @@ For each case, in this order of preference:
    are solved by banded Gaussian elimination. Physical constants: CODATA 2018, T = 300.15 K.
 2. **Converged consensus**, leave-one-out. When engine E is scored, its reference is built only
    from the *other* engines' reference runs, so **no engine is ever graded against itself**:
-   - An engine's reference run is its `tight2` run. It counts as *converged* if
+   - An engine's reference run is its `tight2` run (else `tight`, else `capped`). It counts as *converged* if
      `distance(tight, tight2) ≤ tol/10` (Richardson check: for a second-order method the
      error of `tight2` is about a third of that distance).
    - If some candidates are converged, only those are used.
