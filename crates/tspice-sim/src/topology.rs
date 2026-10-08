@@ -68,6 +68,8 @@ fn dc_edges(e: &Element) -> Vec<(usize, usize)> {
         | ElementKind::ISwitch
         | ElementKind::Behavioral => pair(0, 1),
         ElementKind::Vcvs | ElementKind::Ccvs => pair(0, 1),
+        // an explicit Rpar is a DC path (oracle, coverage c_rpar_gfarad)
+        ElementKind::Capacitor if e.params.contains_key("rpar") => pair(0, 1),
         ElementKind::Vccs | ElementKind::Cccs => {
             // value= forms may be resistive; the linear forms are not
             if e.exprs.contains_key("value") {

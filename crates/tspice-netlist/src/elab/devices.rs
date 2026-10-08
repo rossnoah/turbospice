@@ -111,7 +111,17 @@ pub(crate) fn apply_named<'s>(
         ),
         _ => match frame.eval_arg(v, v.span) {
             Ok(Value::Num(x)) => {
-                let k = if key == "tc" { "tc1" } else { key };
+                let k = match key {
+                    "tc" => "tc1",
+                    // aliases of m on resistors and diodes (oracle,
+                    // coverage res_temp4, diode_dc5)
+                    "mfact" | "mfactor"
+                        if matches!(el.kind, ElementKind::Resistor | ElementKind::Diode) =>
+                    {
+                        "m"
+                    }
+                    _ => key,
+                };
                 el.params.insert(k.to_string(), x);
             }
             Ok(Value::Str(s)) => el.extra.push(format!("{key}={s}")),

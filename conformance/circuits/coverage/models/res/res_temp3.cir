@@ -1,5 +1,4 @@
 * Resistor RES model, temp bench: t_rel_local tc temp tc1 tc2 tce tc m
-* tspice: tier=known-diff reason="unsupported: resistor instance tc2= (without tc1) ignored"
 V1 a 0 1
 Rbase a 0 MB 1k
 Rtrellocal0 a 0 Mtrellocal0 1k

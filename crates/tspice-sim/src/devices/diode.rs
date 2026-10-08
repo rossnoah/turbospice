@@ -157,6 +157,11 @@ struct Diode {
     /// Model `t_rel_gobal`: offset from the circuit temperature.
     dtemp: f64,
     off: bool,
+    /// Instance `n`: number of identical diodes in series (oracle: the
+    /// current at V is a single diode's at V/n, gmin included).
+    nser: f64,
+    /// Instance `rpar`: conductance across the junction (behind Rs).
+    gpar: f64,
     mp: DiodeModelParams,
     // temperature-adjusted
     is: f64,
@@ -405,6 +410,10 @@ impl DiodeGroup {
             temp: super::dev_temp(e, model),
             dtemp: super::dev_dtemp(model),
             off: has_flag(e, "off"),
+            nser: param(e, &["n"]).filter(|n| *n > 0.0).unwrap_or(1.0),
+            gpar: param(e, &["rpar"])
+                .filter(|r| *r > 0.0)
+                .map_or(0.0, |r| 1.0 / r),
             mp,
             is: 0.0,
             isr: 0.0,
@@ -430,6 +439,7 @@ impl DiodeGroup {
         let sw = sidewall.map(|mp| {
             let mut w = d.clone();
             w.parent = Some(self.devs.len());
+            w.gpar = 0.0;
             w.name = format!("{}#sw", d.name);
             w.area = perim;
             w.mp = mp;
@@ -486,9 +496,11 @@ impl DeviceGroup for DiodeGroup {
     fn load(&mut self, c: &mut LoadCtx) {
         for d in &mut self.devs {
             // the sidewall junction shares the main junction's gmin (oracle)
-            let gmin = if d.parent.is_some() { 0.0 } else { c.p.gmin };
+            let ns = d.nser;
+            let gmin = if d.parent.is_some() { 0.0 } else { c.p.gmin } + d.gpar * ns;
             let s = d.s;
-            let vnew = c.x[d.ai] - c.x[d.k];
+            // per-diode voltage of a series string
+            let vnew = (c.x[d.ai] - c.x[d.k]) / ns;
             let vd = if c.init == InitMode::Junction {
                 if d.off || d.mp.ideal.is_some() {
                     0.0
@@ -528,8 +540,8 @@ impl DeviceGroup for DiodeGroup {
             };
             let (mut id, mut gd) = d.dc(vd, gmin);
             let (q, cap) = d.charge(vd, id - gmin * vd, gd - gmin);
-            d.cap = cap;
-            d.gdc = gd;
+            d.cap = cap / ns;
+            d.gdc = gd / ns;
             c.st.s[0][s + S_Q] = q;
             if let Some(ip) = &d.mp.ideal {
                 c.st.s[0][s + S_REG] = ideal_region(ip, vd);
@@ -543,10 +555,10 @@ impl DeviceGroup for DiodeGroup {
                 id += iq;
                 gd += ag0 * cap;
             }
-            c.stamp_g(&d.h, gd);
+            c.stamp_g(&d.h, gd / ns);
             c.stamp_i(d.ai, d.k, id - gd * vd);
             if d.ai != d.a {
-                c.stamp_g(&d.hrs, d.grs);
+                c.stamp_g(&d.hrs, d.grs / ns);
             }
         }
     }
@@ -554,7 +566,7 @@ impl DeviceGroup for DiodeGroup {
         for d in &self.devs {
             c.stamp_y(&d.h, Complex64::new(d.gdc, c.omega * d.cap));
             if d.ai != d.a {
-                c.stamp_g(&d.hrs, d.grs);
+                c.stamp_g(&d.hrs, d.grs / d.nser);
             }
         }
     }
@@ -657,7 +669,7 @@ impl DeviceGroup for DiodeGroup {
     fn eval_outputs(&self, x: &[f64], st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             let i = if self.rs_output && d.grs > 0.0 {
-                (x[d.a] - x[d.ai]) * d.grs
+                (x[d.a] - x[d.ai]) * d.grs / d.nser
             } else if self.rs_output && d.parent.is_some_and(|p| self.devs[p].grs > 0.0) {
                 // sidewall behind the main junction's Rs: already counted
                 0.0

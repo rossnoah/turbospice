@@ -43,18 +43,16 @@ pub struct ResistorGroup {
 
 /// Instance tempco list: `tc1`, `tc2`, ... as stored by the front end.
 fn instance_tcs(e: &Element) -> Vec<f64> {
-    let mut tc = Vec::new();
-    for i in 1.. {
-        match e.params.get(&format!("tc{i}")) {
-            Some(v) => tc.push(*v),
-            None if i == 1 => match e.params.get("tc") {
-                Some(v) => tc.push(*v),
-                None => break,
-            },
-            None => break,
-        }
-    }
-    tc
+    // `tc2=` alone is the quadratic coefficient with tc1 = 0 (oracle,
+    // coverage res_temp3); `tc=` is tc1
+    let get = |i: usize| {
+        e.params
+            .get(&format!("tc{i}"))
+            .copied()
+            .or_else(|| (i == 1).then(|| e.params.get("tc").copied()).flatten())
+    };
+    let n = (1..=16).filter(|&i| get(i).is_some()).max().unwrap_or(0);
+    (1..=n).map(|i| get(i).unwrap_or(0.0)).collect()
 }
 
 /// Polynomial tempco factor `1 + tc1 dt + tc2 dt^2 + ...`.
@@ -236,6 +234,8 @@ struct Capacitor {
     c0: f64,
     /// Model tempcos `tc1`, `tc2` and their reference temperature.
     tc: [f64; 2],
+    /// Instance tempcos (`tc=`, `tc1=`, `tc2=`), multiplying the model ones.
+    itc: Vec<f64>,
     tnom: Option<f64>,
     temp: Option<f64>,
     gleak: f64,
@@ -289,11 +289,12 @@ impl CapacitorGroup {
         let tnom = model.and_then(|m| mgiven(Some(m), "tnom").then(|| mp(Some(m), "tnom", 27.0)));
         let temp = param(e, &["temp"]);
         let c0 = c;
-        let c = if tc == [0.0; 2] {
+        let itc = instance_tcs(e);
+        let c = if tc == [0.0; 2] && itc.is_empty() {
             c
         } else {
             let dt = temp.unwrap_or(p.temp) - tnom.unwrap_or(p.tnom);
-            c0 * poly_tc(&tc, dt)
+            c0 * poly_tc(&tc, dt) * poly_tc(&itc, dt)
         };
         let rpar = param(e, &["rpar"]);
         self.devs.push(Capacitor {
@@ -304,6 +305,7 @@ impl CapacitorGroup {
             c,
             c0,
             tc,
+            itc,
             tnom,
             temp,
             // Implicit leak C*gfarad (DC/tran only); an explicit Rpar replaces it.
@@ -365,9 +367,9 @@ impl DeviceGroup for CapacitorGroup {
     }
     fn set_temp(&mut self, temp: f64, p: &SimParams) {
         for d in &mut self.devs {
-            if d.tc != [0.0; 2] {
+            if d.tc != [0.0; 2] || !d.itc.is_empty() {
                 let dt = d.temp.unwrap_or(temp) - d.tnom.unwrap_or(p.tnom);
-                d.c = d.c0 * poly_tc(&d.tc, dt);
+                d.c = d.c0 * poly_tc(&d.tc, dt) * poly_tc(&d.itc, dt);
             }
         }
     }
