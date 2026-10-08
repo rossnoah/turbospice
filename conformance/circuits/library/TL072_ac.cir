@@ -1,0 +1,20 @@
+* TL072 op amp model (library/sub/TL072.sub): open-loop gain and bandwidth
+* tspice: tier=tolerance signals=V(out),V(n)
+* Datasheet: TI TL07x (SLOS080), VCC = +-15 V, typical values.
+* Open loop measured inside a gain-of-101 loop: Aol(f) = V(out)/(V(in)-V(n)).
+* expect: aol 200k 10%      AVD (datasheet 200 V/mV typ)
+* expect: fu 3Meg 15%       unity-gain bandwidth (datasheet 3 MHz typ)
+.lib TL072.sub
+Vp vp 0 15
+Vn vn 0 -15
+Vin in 0 AC 1
+X1 in n vp vn out TL072
+Rf out n 100k
+Rg n 0 1k
+RL out 0 10k
+.save V(out) V(n) V(in)
+.ac dec 50 1 100Meg
+.options numdgt=16 plotwinsize=0
+.meas ac aol find mag(V(out)/(V(in)-V(n))) at=1
+.meas ac fu when mag(V(out)/(V(in)-V(n)))=1
+.end

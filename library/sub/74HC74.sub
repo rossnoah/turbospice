@@ -1,0 +1,38 @@
+* TurboSpice 74HC74: high-speed CMOS positive-edge D flip-flop with
+* active-low set and reset (one flip-flop of two).
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Nexperia/NXP 74HC74 datasheet, typical values at VCC = 4.5 V,
+* Tamb = 25 C (approximate): tpd CP -> Q about 17 ns and SD/RD -> Q about
+* 18 ns (CL = 50 pF), transition time 7 ns, VOH 4.32 V at -4 mA, VOL 0.15 V
+* at 4 mA, switching threshold about VCC/2.
+* Same structure as the TurboSpice 74HC04 (normalised inputs, an A-device
+* DFLOP for the state, push-pull outputs from VCC); delays fitted at 4.5 V.
+* Not modelled: setup/hold violations (the A-device hold time equals Td),
+* supply-dependent delay.
+*
+* Pins: D CP SD RD Q QN VCC GND (SD and RD active low)
+.subckt 74HC74 d cp sd rd q qn vcc gnd params: Td=13n Tr=5n Rp=45 Rn=37
+Bnd nd 0 V=V(d,gnd)/max(V(vcc,gnd),0.5)
+Bnc nc 0 V=V(cp,gnd)/max(V(vcc,gnd),0.5)
+Bns ns 0 V=1-V(sd,gnd)/max(V(vcc,gnd),0.5)
+Bnr nr 0 V=1-V(rd,gnd)/max(V(vcc,gnd),0.5)
+A1 nd 0 nc ns nr lqn lq 0 DFLOP Vhigh=1 Vlow=0 Td={Td} Trise={Tr}
+Bupq vcc q I=V(lq)*V(vcc,q)/Rp
+Bdnq q gnd I=(1-V(lq))*V(q,gnd)/Rn
+Bupn vcc qn I=V(lqn)*V(vcc,qn)/Rp
+Bdnn qn gnd I=(1-V(lqn))*V(qn,gnd)/Rn
+Cid d gnd 3.5p
+Cic cp gnd 3.5p
+Cis sd gnd 3.5p
+Cir rd gnd 3.5p
+D1 d vcc 74HC74_DIN
+D2 gnd d 74HC74_DIN
+D3 cp vcc 74HC74_DIN
+D4 gnd cp 74HC74_DIN
+D5 q vcc 74HC74_DIN
+D6 gnd q 74HC74_DIN
+D7 qn vcc 74HC74_DIN
+D8 gnd qn 74HC74_DIN
+.model 74HC74_DIN D(Is=1e-15 Rs=10)
+.ends 74HC74

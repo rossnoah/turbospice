@@ -1,0 +1,34 @@
+* TL431 shunt regulator model (library/sub/TL431.sub): datasheet checks
+* tspice: tier=tolerance signals=V(ka),V(kb),V(rb)
+* Datasheet: TI TL431 (SLVS543), TL431 grade, TA = 25 C, typical values.
+* expect: vref10 2.495 2%   Vka = Vref at Ika = 10 mA, REF tied to K (2.440..2.550 V)
+* expect: zka 0.2 50%       dynamic impedance, Ika 5 -> 50 mA (0.2 ohm typ, 0.5 ohm max)
+* expect: dvmin 0 5m        Vka(1 mA) - Vka(10 mA): regulating above Imin (0.4 mA typ, 1 mA max)
+* expect: vadj 5.003 1%     R1 = R2 = 10k: Vref*(1+R1/R2) + Iref*R1 with dVref/dVka -1.4 mV/V
+* expect: iref 2u 20%       reference input current (2 uA typ)
+.lib TL431.sub
+* A: shunt mode, current-driven cathode, REF = K
+Ik 0 ka 10m
+XA ka 0 ka TL431
+* B: adjustable mode from 12 V through 470 ohm
+V12 v12 0 12
+Rs v12 kb 470
+XB kb 0 rb TL431
+R1 kb rb 10k
+R2 rb 0 10k
+* C: REF driven at 2.495 V, cathode at 10 V -> reference current
+V10 kc 0 10
+Vr rc 0 2.495
+XC kc 0 rc TL431
+.save V(ka) V(kb) V(rb) I(Vr)
+.dc Ik 0 100m 0.5m
+.options numdgt=16 plotwinsize=0
+.meas dc vref10 find V(ka) at=10m
+.meas dc v5 find V(ka) at=5m
+.meas dc v50 find V(ka) at=50m
+.meas dc zka param (v50-v5)/45m
+.meas dc v1 find V(ka) at=1m
+.meas dc dvmin param v1-vref10
+.meas dc vadj find V(kb) at=10m
+.meas dc iref find -I(Vr) at=10m
+.end

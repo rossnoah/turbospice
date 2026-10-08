@@ -1,0 +1,30 @@
+* GenericOpAmp model (library/sub/GenericOpAmp.sub) with its near-ideal defaults
+* tspice: tier=tolerance signals=V(out),V(outc),V(outd),V(outf)
+* Targets are the model's own defaults: 120 dB, 10 MHz, rails reached exactly.
+* expect: gain -10 0.1%     inverting amplifier closed-loop gain (ideal -10)
+* expect: voh 5 0.01        output high with +-5 V supplies, RL = 10k (Vhi = 0)
+* expect: vol -5 0.01       output low (Vlo = 0)
+* expect: iq 0 1n           no supply current by default
+.lib GenericOpAmp.sub
+Vp vp 0 5
+Vn vn 0 -5
+Vin in 0 0.1
+X1 0 n vp vn out GenericOpAmp
+Ri in n 1k
+Rf n out 10k
+Vone one 0 1
+XC one 0 vp vn outc GenericOpAmp
+RLc outc 0 10k
+XD 0 one vp vn outd GenericOpAmp
+RLd outd 0 10k
+Vpf vpf 0 5
+Vnf vnf 0 -5
+XF 0 outf vpf vnf outf GenericOpAmp
+.save V(out) V(outc) V(outd) V(outf) I(Vpf)
+.tran 0 2u 0 1n
+.options numdgt=16 plotwinsize=0
+.meas tran gain find V(out)/0.1 at=1u
+.meas tran voh find V(outc) at=1u
+.meas tran vol find V(outd) at=1u
+.meas tran iq find -I(Vpf) at=1u
+.end

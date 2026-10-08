@@ -1,0 +1,51 @@
+* LM358 op amp model (library/sub/LM358.sub): transient datasheet checks
+* tspice: tier=tolerance signals=V(outa),V(outb),V(nb),V(outc),V(outd),V(oute)
+* Datasheet: TI LM358 (SLOS068), typical values at TA = 25 C.
+* expect: sr 0.3e6 25%      SR, unity gain, +-15 V (datasheet 0.3 V/us)
+* expect: vos 3m 10%        VIO (datasheet 3 mV typ, 7 mV max)
+* expect: voh 28 3%         VOH, VCC = 30 V, RL = 10k (datasheet 28 V typ, 27 V min)
+* expect: vol 5m 0.02       VOL, VCC = 30 V, RL = 10k (datasheet 5 mV typ, 20 mV max)
+* expect: icc 0.35m 30%     ICC per amplifier, VCC = 5 V (datasheet 0.7 mA for both)
+* expect: isc 40m 25%       short-circuit source current, VCC = 5 V (datasheet 40 mA typ)
+.lib LM358.sub
+* split +-15 V supplies
+Vp vp 0 15
+Vn vn 0 -15
+* A: unity-gain follower, 10 V step -> slew rate
+Vsa ina 0 PULSE(-5 5 20u 10n 10n 100u 200u)
+XA ina outa vp vn outa LM358
+RLa outa 0 1Meg
+CLa outa 0 30p
+* B: non-inverting gain 1001, input grounded -> offset
+XB 0 nb vp vn outb LM358
+Rfb outb nb 1Meg
+Rgb nb 0 1k
+* C/D: single 30 V supply, open loop, RL = 10k to ground -> VOH, VOL
+V30 v30 0 30
+Vhi1 h1 0 2
+Vlo1 l1 0 1
+XC h1 l1 v30 0 outc LM358
+RLc outc 0 10k
+XD l1 h1 v30 0 outd LM358
+RLd outd 0 10k
+* E: idle follower on its own 5 V supply -> supply current
+V5e v5e 0 5
+Vme me 0 2.5
+XE me oute v5e 0 oute LM358
+* F: follower driven high with the output shorted to ground -> source limit
+V5f v5f 0 5
+Vmf mf 0 3
+XF mf 0 v5f 0 outf LM358
+Vsc outf 0 0
+.save V(outa) V(outb) V(nb) V(outc) V(outd) V(oute) I(V5e) I(Vsc)
+.tran 0 60u 0 20n
+.options numdgt=16 plotwinsize=0
+.meas tran t1 when V(outa)=-4 rise=1
+.meas tran t2 when V(outa)=4 rise=1
+.meas tran sr param 8/(t2-t1)
+.meas tran vos find V(outb)/1001 at=15u
+.meas tran voh find V(outc) at=15u
+.meas tran vol find V(outd) at=15u
+.meas tran icc find -I(V5e) at=15u
+.meas tran isc find I(Vsc) at=15u
+.end

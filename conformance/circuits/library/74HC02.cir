@@ -1,0 +1,29 @@
+* 74HC02 NOR model (library/sub/74HC02.sub): truth table and timing
+* tspice: tier=tolerance edge_signals=V(y) signals=V(y),V(yb) nrms=0.03 edge_tol=5e-4 edge_level=mid reltol=1e-2 abstol=1e-9
+* Datasheet: Nexperia 74HC02, VCC = 4.5 V, Tamb = 25 C, typical; CL = 50 pF.
+* expect: y00 4.5 0.05      A=0 B=0 -> Y high
+* expect: y10 0 0.05        A=1 B=0 -> Y low
+* expect: y01 0 0.05        A=0 B=1 -> Y low
+* expect: y11 0 0.05        A=1 B=1 -> Y low
+* expect: tphl 9n 30%       propagation delay (9 ns typ)
+* expect: vol 0.15 0.1      VOL at 4 mA (0.15 V typ)
+.lib 74HC02.sub
+Vcc vcc 0 4.5
+Va a 0 PULSE(0 4.5 100n 6n 6n 94n 200n)
+Vb b 0 PULSE(0 4.5 200n 6n 6n 194n 400n)
+X1 a b y vcc 0 74HC02
+CL y 0 50p
+X2 vcc 0 yb vcc 0 74HC02
+Ib vcc yb 4m
+.save V(y) V(yb) V(a)
+.tran 0 400n 0 0.1n
+.options numdgt=16 plotwinsize=0
+.meas tran y00 find V(y) at=90n
+.meas tran y10 find V(y) at=190n
+.meas tran y01 find V(y) at=290n
+.meas tran y11 find V(y) at=390n
+.meas tran ti when V(a)=2.25 rise=1
+.meas tran to when V(y)=2.25 fall=1
+.meas tran tphl param to-ti
+.meas tran vol find V(yb) at=50n
+.end

@@ -1,0 +1,25 @@
+* TurboSpice LM1117-5.0: 800 mA low-dropout linear regulator, fixed 5.0 V, behavioural.
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Texas Instruments LM1117 datasheet (SNOS412), Electrical
+* Characteristics, TJ = 25 C, typical column:
+*   VOUT 5.000 V (4.950-5.050 V at IOUT = 10 mA, VIN = 7 V),
+*   dropout VIN-VOUT 1.10 V at 100 mA and 1.20 V at 800 mA (VOUT down 1 %)
+*     -> 1.086 V + 0.143 ohm * IOUT,
+*   current limit 1.2 A typ (0.8 A min) at VIN-VOUT = 5 V,
+*   quiescent current 5 mA typ (10 mA max),
+*   load regulation (0 -> 800 mA) a few mV -> loop transconductance 200 S.
+* The regulation loop is static (instantaneous): the transient response comes
+* from the output capacitor. The output sources current only.
+* Not modelled: thermal shutdown, ripple rejection vs frequency, noise.
+*
+* Pins: IN OUT GND
+.subckt LM1117-5.0 in out gnd params: Vout=5 G=200 Vdo=1.086 Rdo=0.143 Ilim=1.2 Iq=5m
+* pass current: the smallest of regulation, dropout and current-limit terms;
+* below zero only a weak (1/1000) sink, so an unloaded output stays defined
+Bio io 0 V=min(min(G*(Vout-V(out,gnd)),(V(in,out)-Vdo)/Rdo),Ilim)
+Bp in out I=max(V(io),1m*V(io))
+* ground (quiescent) current once the input is above ~1.5 V
+Bq in gnd I=Iq*0.5*(1+tanh((V(in,gnd)-1.5)/0.2))
+Cout out gnd 10p
+.ends LM1117-5.0

@@ -1,0 +1,53 @@
+* LM317 adjustable regulator model (library/sub/LM317.sub): datasheet checks
+* tspice: tier=tolerance signals=V(outa),V(adja),V(outb),V(outc),V(out10)
+* Datasheet: TI LM317 (SLVS044), TJ = 25 C, typical values.
+* R1 = 240 ohm (OUT-ADJ), R2 = 720 ohm: Vout = 1.25*(1+720/240) + 50u*720 = 5.036 V
+* expect: vout 5.036 1%     output voltage, VIN = 10 V, 100 mA load
+* expect: vref 1.25 4%      VOUT - VADJ (1.20..1.30 V)
+* expect: iadj 50u 20%      ADJ pin current (50 uA typ)
+* expect: dvload 0 10m      VOUT change 10 mA -> 1.5 A at VIN = 10 V (0.1 % of VOUT typ)
+* expect: vdo1a 1.85 0.25   dropout at 1 A, VOUT down 1 % (dropout-voltage curve, ~1.8-2 V)
+* expect: ilim 2.2 20%      current limit at VIN - VOUT = 10 V (2.2 A typ, 1.5 A min)
+* expect: ilim40 0.4 30%    current limit at VIN - VOUT = 40 V (0.4 A typ)
+.lib LM317.sub
+* A: VIN swept with a 1 A (5.036 ohm) load
+Vin in 0 10
+XA in adja outa LM317
+R1a outa adja 240
+R2a adja 0 720
+Ra outa 0 5.036
+* B/C: VIN = 10 V, resistive 100 mA, 1.5 A and 10 mA loads (an ideal current-source
+* load has a second, folded-back DC solution through the current-limit foldback)
+V10 v10 0 10
+XB v10 adjb outb LM317
+R1b outb adjb 240
+R2b adjb 0 720
+Rlb outb 0 50.36
+XC v10 adjc outc LM317
+R1c outc adjc 240
+R2c adjc 0 720
+Rlc outc 0 3.357
+X10 v10 adj10 out10 LM317
+R110 out10 adj10 240
+R210 adj10 0 720
+Rl10 out10 0 503.6
+* D: VIN = 10 V and 40 V, output shorted
+XD v10 0 outd LM317
+Vsd outd 0 0
+V40 v40 0 40
+XE v40 0 oute LM317
+Vse oute 0 0
+.save V(outa) V(adja) V(outb) V(outc) V(out10) V(adjb) I(Vsd) I(Vse)
+.dc Vin 0 12 1m
+.options numdgt=16 plotwinsize=0
+.meas dc vout find V(outb) at=10
+.meas dc vref find V(outb)-V(adjb) at=10
+.meas dc iadj find (V(adjb)/720)-(V(outb)-V(adjb))/240 at=10
+.meas dc v10m find V(out10) at=10
+.meas dc v15 find V(outc) at=10
+.meas dc dvload param v15-v10m
+.meas dc vin1a when V(outa)=4.986 rise=1
+.meas dc vdo1a param vin1a-4.986
+.meas dc ilim find I(Vsd) at=10
+.meas dc ilim40 find I(Vse) at=10
+.end

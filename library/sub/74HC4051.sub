@@ -1,0 +1,54 @@
+* TurboSpice 74HC4051: high-speed CMOS 8-channel analog multiplexer/demultiplexer.
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Nexperia/NXP 74HC4051 datasheet, typical values at Tamb = 25 C
+* (approximate): ON resistance at VCC - VEE = 4.5 V, IS = 1 mA: about 100 ohm
+* at mid-supply (RON peak) and about 80 ohm at the rails; select inputs S0-S2
+* and the active-low enable E use CMOS thresholds (about VCC/2 from GND);
+* the analog range is VEE..VCC; select-to-switch time about 20 ns; channel
+* capacitances about 5 pF (Yn) and 25 pF (Z).
+* RON model as in the TurboSpice 74HC4066, using the VCC - VEE span.
+* Not modelled: break-before-make timing detail, charge injection, leakage.
+*
+* Pins: Y0 Y1 Y2 Y3 Y4 Y5 Y6 Y7 Z S0 S1 S2 E VCC VEE GND
+* one channel of the 74HC4051 (used below)
+.subckt 74HC4051_CH y z g k vcc vee params: Rpeak=100 Rrail=80 Ton=20n
+Rg g gr 1k
+Cg gr 0 {Ton/0.69/1k}
+Bgd gd 0 V=0.5*(1+tanh(20*(V(gr)-0.5)))
+Bx x 0 V=(V(y,vee)+V(z,vee)-V(vcc,vee))/max(V(vcc,vee),0.5)
+Bsw y z I=V(gd)*V(y,z)/((Rrail+(Rpeak-Rrail)*max(1-V(x)*V(x),0))*V(k))
+Roff y z 10G
+Cy y vee 5p
+.ends 74HC4051_CH
+.subckt 74HC4051 y0 y1 y2 y3 y4 y5 y6 y7 z s0 s1 s2 e vcc vee gnd params: Rpeak=100 Rrail=80 Ton=20n
+* logic inputs normalised to VCC (from GND) and sharpened
+Bs0 a0 0 V=0.5*(1+tanh((V(s0,gnd)/max(V(vcc,gnd),0.5)-0.5)*20))
+Bs1 a1 0 V=0.5*(1+tanh((V(s1,gnd)/max(V(vcc,gnd),0.5)-0.5)*20))
+Bs2 a2 0 V=0.5*(1+tanh((V(s2,gnd)/max(V(vcc,gnd),0.5)-0.5)*20))
+Ben en 0 V=0.5*(1-tanh((V(e,gnd)/max(V(vcc,gnd),0.5)-0.5)*20))
+* RON scale for the analog span (3.5 V/(VCC - VEE - 1 V))
+Bk k 0 V=3.5/max(V(vcc,vee)-1,0.3)
+* channel gates: decoded select AND enable
+Bg0 g0 0 V=V(en)*(1-V(a2))*(1-V(a1))*(1-V(a0))
+Bg1 g1 0 V=V(en)*(1-V(a2))*(1-V(a1))*V(a0)
+Bg2 g2 0 V=V(en)*(1-V(a2))*V(a1)*(1-V(a0))
+Bg3 g3 0 V=V(en)*(1-V(a2))*V(a1)*V(a0)
+Bg4 g4 0 V=V(en)*V(a2)*(1-V(a1))*(1-V(a0))
+Bg5 g5 0 V=V(en)*V(a2)*(1-V(a1))*V(a0)
+Bg6 g6 0 V=V(en)*V(a2)*V(a1)*(1-V(a0))
+Bg7 g7 0 V=V(en)*V(a2)*V(a1)*V(a0)
+X0 y0 z g0 k vcc vee 74HC4051_CH Rpeak={Rpeak} Rrail={Rrail} Ton={Ton}
+X1 y1 z g1 k vcc vee 74HC4051_CH Rpeak={Rpeak} Rrail={Rrail} Ton={Ton}
+X2 y2 z g2 k vcc vee 74HC4051_CH Rpeak={Rpeak} Rrail={Rrail} Ton={Ton}
+X3 y3 z g3 k vcc vee 74HC4051_CH Rpeak={Rpeak} Rrail={Rrail} Ton={Ton}
+X4 y4 z g4 k vcc vee 74HC4051_CH Rpeak={Rpeak} Rrail={Rrail} Ton={Ton}
+X5 y5 z g5 k vcc vee 74HC4051_CH Rpeak={Rpeak} Rrail={Rrail} Ton={Ton}
+X6 y6 z g6 k vcc vee 74HC4051_CH Rpeak={Rpeak} Rrail={Rrail} Ton={Ton}
+X7 y7 z g7 k vcc vee 74HC4051_CH Rpeak={Rpeak} Rrail={Rrail} Ton={Ton}
+Cz z vee 25p
+Cs0 s0 gnd 3.5p
+Cs1 s1 gnd 3.5p
+Cs2 s2 gnd 3.5p
+Ce e gnd 3.5p
+.ends 74HC4051

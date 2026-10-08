@@ -1,0 +1,29 @@
+* TurboSpice LTV817: phototransistor optocoupler (PC817-class), 4 pins.
+* Clean-room model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Lite-On LTV-817 datasheet, Electro-optical Characteristics
+* (TA = 25 C, typical): VF 1.2 V at IF = 20 mA (1.4 V max), input
+* capacitance 30 pF, CTR 50-600 % at IF = 5 mA / VCE = 5 V (ranked A-D),
+* VCE(sat) 0.1 V at IF = 20 mA / IC = 1 mA (0.2 V max), rise 4 us and fall
+* 3 us at VCE = 2 V, IC = 2 mA, RL = 100 ohm, isolation capacitance 0.6 pF.
+* LED: N and Is fitted to VF(20 mA) = 1.2 V and VF(1 mA) = 1.05 V (VF-IF
+* curve), Rs = 1 ohm. Detector: the LED current, scaled by CTR/Bf, is injected
+* into the base of an NPN (the photocurrent), so IC = CTR*IF at IF = 5 mA,
+* VCE = 5 V; a 1 Mohm base-emitter resistor gives the CTR roll-off at low IF
+* and the turn-off path; the junction capacitances are fitted to the
+* rise/fall times.
+* CTR is a parameter (default 1 = 100 %; ranks A 0.8-1.6, B 1.3-2.6,
+* C 2.0-4.0, D 3.0-6.0).
+* Not modelled: CTR variation with IF and temperature, dark current, LED aging.
+*
+* Pins: A K C E (anode, cathode, collector, emitter), the PC817A symbol order.
+.subckt LTV817 a k c e params: CTR=1
+D1 a k1 LTV817_LED
+Vs k1 k 0
+F1 c b Vs {CTR/480}
+Q1 c b e LTV817_PT
+Rbe b e 1Meg
+Ciso a e 0.6p
+.model LTV817_LED D(Is=3.83e-14 N=1.691 Rs=1 Cjo=30p M=0.4 Vj=0.9 BV=6 IBV=10u)
+.model LTV817_PT NPN(Is=1e-14 Bf=500 Br=5 Vaf=100 Cje=30p Cjc=4p Tf=2n Tr=1u)
+.ends LTV817

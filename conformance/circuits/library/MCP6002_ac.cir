@@ -1,0 +1,19 @@
+* MCP6002 op amp model (library/sub/MCP6002.sub): open-loop gain and bandwidth
+* tspice: tier=tolerance signals=V(out),V(n)
+* Datasheet: Microchip MCP6001/2/4 (DS20001733), VDD = 5 V, typical values.
+* expect: aol 398k 10%      AOL (datasheet 112 dB typ)
+* expect: fu 1Meg 15%       GBWP (datasheet 1 MHz typ)
+.lib MCP6002.sub
+Vdd vdd 0 5
+Vh half 0 2.5 AC 1
+Vr ref 0 2.5
+X1 half n vdd 0 out MCP6002
+Rf out n 100k
+Rg n ref 1k
+RL out ref 10k
+.save V(out) V(n) V(half)
+.ac dec 50 1 100Meg
+.options numdgt=16 plotwinsize=0
+.meas ac aol find mag(V(out)/(V(half)-V(n))) at=1
+.meas ac fu when mag(V(out)/(V(half)-V(n)))=1
+.end

@@ -1,0 +1,28 @@
+* TurboSpice LM317: 1.5 A adjustable positive linear regulator, behavioural.
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Texas Instruments LM317 datasheet (SLVS044), Electrical
+* Characteristics, TJ = 25 C, typical column:
+*   reference VOUT-ADJ 1.25 V (1.20-1.30 V), ADJ current 50 uA (100 uA max),
+*   minimum load current 3.5 mA at VIN-VOUT = 40 V (the internal bias current
+*   flows to OUT: modelled as 1.5 mA + 50 uA/V of headroom),
+*   current limit 2.2 A typ at VIN-VOUT <= 15 V, falling to 0.4 A at 40 V,
+*   load regulation 0.1 % of VOUT (10 mA -> 1.5 A) -> loop transconductance 1200 S,
+*   dropout read from the dropout-voltage curve: ~1.55 V + 0.3 ohm * IOUT.
+* The regulation loop is static (instantaneous): the transient response comes
+* from the output capacitor. The output sources current only.
+* Vout = 1.25*(1 + R2/R1) + Iadj*R2  (R1 OUT-ADJ, R2 ADJ-GND).
+* Not modelled: thermal shutdown, ripple rejection vs frequency, noise.
+*
+* Pins: IN ADJ OUT
+.subckt LM317 in adj out params: Vref=1.25 G=1200 Vdo=1.55 Rdo=0.3 Iadj=50u
+* current limit vs input-output differential (safe-operating-area foldback)
+Bil il 0 V=limit(2.2-0.072*(V(in,out)-15),0.4,2.2)
+* pass current: smallest of regulation, dropout and current limit; weak sink
+Bio io 0 V=min(min(G*(Vref-V(out,adj)),(V(in,out)-Vdo)/Rdo),V(il))
+Bp in out I=max(V(io),1m*V(io))
+* internal bias current to the output, and the ADJ pin current
+Bb in out I=(1.5m+50u*max(V(in,out),0))*0.5*(1+tanh((V(in,out)-0.5)/0.1))
+Ia in adj {Iadj}
+Cout out adj 10p
+.ends LM317

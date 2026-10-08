@@ -1,0 +1,26 @@
+* TurboSpice XTAL4: quartz crystal in a 4-pad SMD package (two crystal pads,
+* two case/ground pads), Butterworth-Van Dyke model.
+* Clean-room model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Generic part. Defaults are typical of 16 MHz fundamental-mode crystals in
+* 3.2 x 2.5 mm 4-pad packages, from manufacturers' published parameter
+* ranges: ESR 30 ohm (40-80 ohm max is common), motional capacitance C1 4 fF,
+* shunt capacitance C0 2 pF (3-7 pF max), about 0.5 pF from each crystal
+* pad to the metal lid. Set F (series resonance), ESR, C1, C0 and Ccase.
+*   Lm = 1/((2*pi*F)^2*C1); parallel resonance Fa = F*sqrt(1 + C1/C0')
+*   where C0' = C0 + Ccase/2 (the two pad-to-lid capacitances in series)
+*   between floating pads, or C0 + Ccase with one pad and the lid grounded.
+* Not modelled: overtones and spurious modes, drive-level dependence, aging.
+*
+* Pins: X1 CASE1 X2 CASE2 (pad 1, 2, 3, 4); the two case pads are joined.
+.subckt XTAL4 x1 case1 x2 case2 params: F=16Meg ESR=30 C1=4f C0=2p Ccase=0.5p
+* motional arm
+Lm x1 m1 {1/((2*pi*F)*(2*pi*F)*C1)}
+Cm m1 m2 {C1}
+Rm m2 x2 {ESR}
+* electrode (shunt) capacitance and the pads-to-lid capacitances
+C0 x1 x2 {C0}
+Cc1 x1 case1 {Ccase}
+Cc2 x2 case2 {Ccase}
+Rcase case1 case2 10m
+.ends XTAL4

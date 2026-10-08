@@ -1,0 +1,48 @@
+* GenericBuck regulator model (library/sub/GenericBuck.sub): 12 V -> 3.3 V, 1 A
+* tspice: tier=tolerance signals=V(out),V(fb),V(cc),V(out2) reltol=0.3 reason="the output ripple peak depends on time-step control: at 20 ns maximum step LTspice reports 4.7 mV and tspice 3.6 mV; both give 3.7 mV at 5 ns"
+* Targets are the model's own specification (generic part, see the .sub header).
+* Vout = 0.8*(1 + 31.6k/10k) = 3.328 V; L = 10 uH, Cout = 47 uF; Rc = 10k, Cc = 15 nF.
+* expect: vout 3.328 1.5%   output voltage, average over 1.8-2.3 ms
+* expect: fsw 500k 2%       switching frequency
+* expect: ripple 0 30m      output ripple, peak-to-peak
+* expect: tss 0.75m 0.25m   soft start: VOUT reaches 90 % between 0.5 ms and Tss = 1 ms
+* expect: ilpk 3 20%        inductor peak current with the output shorted (Ilim = 3 A)
+.lib GenericBuck.sub
+.model DSCH D(Is=10u N=1.1 Rs=30m Cjo=200p)
+Vin vin 0 12
+X1 vin vin fb comp sw 0 GenericBuck
+D1 0 sw DSCH
+L1 sw out 10u
+C1 out 0 47u Rser=5m
+Rload out 0 3.3
+Rtop out fb 31.6k
+Rbot fb 0 10k
+Rc comp cc 10k
+Cc cc 0 15n
+Cp comp 0 100p
+* B: same converter with a short to ground after 2.0 ms -> current limit
+X2 vin vin fb2 comp2 sw2 0 GenericBuck
+D2 0 sw2 DSCH
+L2 sw2 out2 10u
+C2 out2 0 47u Rser=5m
+Rload2 out2 0 3.3
+Rtop2 out2 fb2 31.6k
+Rbot2 fb2 0 10k
+Rc2 comp2 cc2 10k
+Cc2 cc2 0 15n
+S1 out2 0 sh 0 SSHORT
+Vsh sh 0 PWL(0 0 2m 0 2.001m 1)
+.model SSHORT SW(Ron=10m Roff=1G Vt=0.5)
+.save V(out) V(fb) V(cc) V(out2) V(sw) I(L2)
+.tran 0 2.5m 0 20n
+.options numdgt=16 plotwinsize=0
+.meas tran vout avg V(out) from=1.8m to=2.3m
+.meas tran vmax max V(out) from=1.8m to=2.3m
+.meas tran vmin min V(out) from=1.8m to=2.3m
+.meas tran ripple param vmax-vmin
+.meas tran t1 when V(sw)=6 rise=800
+.meas tran t2 when V(sw)=6 rise=900
+.meas tran fsw param 100/(t2-t1)
+.meas tran tss when V(out)=2.995 rise=1
+.meas tran ilpk max I(L2) from=2.2m to=2.5m
+.end

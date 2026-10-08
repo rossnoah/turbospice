@@ -1,0 +1,51 @@
+* LM393 comparator model (library/sub/LM393.sub): datasheet checks
+* tspice: tier=tolerance edge_signals=V(outa),V(outb),V(oute) signals=V(outa),V(outb),V(outc),V(oute),V(outf) nrms=0.03 edge_tol=5e-4 edge_level=mid reltol=1e-2 abstol=1e-9
+* Datasheet: TI LM393 (SLCS005), VCC = 5 V, TA = 25 C, typical values.
+* Response-time load: RL = 5.1k to 5 V, CL = 15 pF; times to the 50 % output point.
+* expect: tresp5 1.3u 25%   response time, 100 mV step with 5 mV overdrive (1.3 us typ)
+* expect: tttl 0.3u 35%     response time, TTL-level input step (0.3 us typ)
+* expect: vol4m 0.15 0.1    VOL at 4 mA sink (150 mV typ, 400 mV max)
+* expect: isink 16m 25%     output sink current at VOL = 1.5 V (16 mA typ, 6 mA min)
+* expect: vth 0.998 0.0006  switching point vs a 1 V reference (VIO 2 mV typ, 5 mV max)
+* expect: icc 0.2m 30%      supply current per comparator (0.4 mA for both)
+.lib LM393.sub
+Vcc vcc 0 5
+Vref ref 0 1
+* A: 100 mV step, 5 mV overdrive on In- (output falls)
+Va ina 0 PULSE(0.905 1.005 1u 1n 1n 10u 20u)
+XA ref ina vcc 0 outa LM393
+RLa outa vcc 5.1k
+CLa outa 0 15p
+* B: TTL-level step on In- (0.4 V -> 2.4 V) against 1.4 V
+Vt14 r14 0 1.4
+Vb inb 0 PULSE(0.4 2.4 1u 1n 1n 10u 20u)
+XB r14 inb vcc 0 outb LM393
+RLb outb vcc 5.1k
+CLb outb 0 15p
+* C: output on, 4 mA load -> VOL
+XC 0 ref vcc 0 outc LM393
+Ic vcc outc 4m
+* D: output on, held at 1.5 V -> sink current
+XD 0 ref vcc 0 outd LM393
+Vd outd 0 1.5
+* E: slow ramp on In+ against 1 V -> switching point (output rises)
+Ve ine 0 PWL(0 0.99 10m 1.01)
+XE ine ref vcc 0 oute LM393
+RLe oute vcc 5.1k
+* F: idle comparator on its own supply -> supply current
+Vccf vccf 0 5
+XF ref 0 vccf 0 outf LM393
+RLf outf vccf 1G
+.save V(outa) V(outb) V(outc) V(oute) V(outf) I(Vd) V(ine) I(Vccf)
+.tran 0 10m 0 0.5u
+.options numdgt=16 plotwinsize=0
+.meas tran tfa when V(outa)=2.5 fall=1
+.meas tran tresp5 param tfa-1u
+.meas tran tfb when V(outb)=2.5 fall=1
+.meas tran tttl param tfb-1u
+.meas tran vol4m find V(outc) at=0.5u
+.meas tran isink find -I(Vd) at=0.5u
+.meas tran te when V(oute)=2.5 rise=1
+.meas tran vth find V(ine) at=te
+.meas tran icc find -I(Vccf) at=0.5u
+.end

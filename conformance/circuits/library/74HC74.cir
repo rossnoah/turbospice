@@ -1,0 +1,34 @@
+* 74HC74 D flip-flop model (library/sub/74HC74.sub): function and timing
+* tspice: tier=tolerance edge_signals=V(q),V(qn) signals=V(q),V(qn) nrms=0.03 edge_tol=5e-4 edge_level=mid reltol=1e-2 abstol=1e-9
+* Datasheet: Nexperia 74HC74, VCC = 4.5 V, Tamb = 25 C, typical (approximate); CL = 50 pF.
+* Clock rising edges at 100, 300, 500, 700 ns; D = 1, 0, 1, 1; SD pulses low
+* at 820 ns after RD pulses low at 760 ns.
+* expect: q1 4.5 0.05       Q after the 1st edge (D = 1)
+* expect: q2 0 0.05         Q after the 2nd edge (D = 0)
+* expect: qn2 4.5 0.05      QN after the 2nd edge
+* expect: q3 4.5 0.05       Q after the 3rd edge (D = 1)
+* expect: qrd 0 0.05        Q after RD low (asynchronous reset)
+* expect: qsd 4.5 0.05      Q after SD low (asynchronous set)
+* expect: tpd 17n 35%       CP -> Q propagation delay (about 17 ns)
+.lib 74HC74.sub
+Vcc vcc 0 4.5
+Vcp cp 0 PULSE(0 4.5 97n 6n 6n 94n 200n)
+Vd d 0 PWL(0 4.5 150n 4.5 156n 0 350n 0 356n 4.5)
+Vrd rd 0 PWL(0 4.5 760n 4.5 766n 0 790n 0 796n 4.5)
+Vsd sd 0 PWL(0 4.5 820n 4.5 826n 0 850n 0 856n 4.5)
+X1 d cp sd rd q qn vcc 0 74HC74
+CLq q 0 50p
+CLn qn 0 50p
+.save V(q) V(qn) V(cp)
+.tran 0 900n 0 0.1n
+.options numdgt=16 plotwinsize=0
+.meas tran q1 find V(q) at=190n
+.meas tran q2 find V(q) at=390n
+.meas tran qn2 find V(qn) at=390n
+.meas tran q3 find V(q) at=590n
+.meas tran qrd find V(q) at=810n
+.meas tran qsd find V(q) at=890n
+.meas tran ti when V(cp)=2.25 rise=1
+.meas tran to when V(q)=2.25 rise=1
+.meas tran tpd param to-ti
+.end

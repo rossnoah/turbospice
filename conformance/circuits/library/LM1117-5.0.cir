@@ -1,0 +1,28 @@
+* LM1117-5.0 LDO model (library/sub/LM1117-5.0.sub): datasheet checks
+* tspice: tier=tolerance signals=V(outa),V(outc),V(outd)
+* Datasheet: TI LM1117 (SNOS412), TJ = 25 C, typical values.
+* expect: vout 5 1%         VOUT at 10 mA, VIN = 7 V (4.950..5.050 V)
+* expect: vdo800 1.2 0.1    dropout at 800 mA, VOUT down 1 % (1.20 V typ, 1.30 V max)
+* expect: dvload 0 15m      VOUT change 10 mA -> 800 mA at VIN = 7 V (15 mV max)
+* expect: ilim 1.2 25%      current limit, output shorted (1.2 A typ, 0.8 A min)
+.lib LM1117-5.0.sub
+Vin in 0 7
+XA in outa 0 LM1117-5.0
+Ia outa 0 800m
+V7 v7 0 7
+XC v7 outc 0 LM1117-5.0
+Ic outc 0 10m
+XD v7 outd 0 LM1117-5.0
+Id outd 0 800m
+XE v7 oute 0 LM1117-5.0
+Vsc oute 0 0
+.save V(outa) V(outc) V(outd) I(Vsc)
+.dc Vin 0 8 1m
+.options numdgt=16 plotwinsize=0
+.meas dc vout find V(outc) at=7
+.meas dc vin800 when V(outa)=4.95 rise=1
+.meas dc vdo800 param vin800-4.95
+.meas dc v800 find V(outd) at=7
+.meas dc dvload param v800-vout
+.meas dc ilim find I(Vsc) at=7
+.end

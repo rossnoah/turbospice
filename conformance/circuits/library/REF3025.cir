@@ -1,0 +1,30 @@
+* REF3025 series reference model (library/sub/REF3025.sub): datasheet checks
+* tspice: tier=tolerance signals=V(outa),V(outb)
+* Datasheet: TI REF30xx (SBAS284), REF3025, TA = 25 C.
+* expect: vout 2.5 0.2%     output voltage, VIN = 5 V, no load (initial accuracy 0.2 % max)
+* expect: vdo 2.499 1.5m    VIN = 2.502 V: still in regulation (1 mV dropout)
+* expect: iq 42u 20%        quiescent current, VIN = 5 V (42 uA typ, 50 uA max)
+* expect: dvload 0 1.5m     output change, 0 -> 10 mA source load (load regulation)
+* expect: ilim 25m 20%      output shorted to ground (+-25 mA output current)
+.lib REF3025.sub
+* A: input swept, no load
+Vin in 0 5
+XA in outa 0 REF3025
+* B: VIN = 5 V with a 10 mA load
+V5b inb 0 5
+XB inb outb 0 REF3025
+Ib outb 0 10m
+* C: output shorted
+V5c inc 0 5
+XC inc outc 0 REF3025
+Vsc outc 0 0
+.save V(outa) V(outb) I(Vin) I(Vsc)
+.dc Vin 0 5.5 1m
+.options numdgt=16 plotwinsize=0
+.meas dc vout find V(outa) at=5
+.meas dc vdo find V(outa) at=2.502
+.meas dc iq find -I(Vin) at=5
+.meas dc vb find V(outb) at=5
+.meas dc dvload param vb-vout
+.meas dc ilim find I(Vsc) at=5
+.end

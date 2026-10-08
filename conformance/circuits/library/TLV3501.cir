@@ -1,0 +1,29 @@
+* TLV3501 comparator model (library/sub/TLV3501.sub): datasheet checks
+* tspice: tier=tolerance edge_signals=V(outa) signals=V(outa),V(outc) nrms=0.03 edge_tol=5e-4 edge_level=mid reltol=1e-2 abstol=1e-9
+* Datasheet: TI TLV3501 (SBOS321), VS = 5 V, TA = 25 C, typical values.
+* expect: tpd 4.5n 30%      propagation delay, 100 mV step, 20 mV overdrive, CL = 17 pF (4.5 ns typ)
+* expect: trise 1.5n 50%    output rise time 10-90 % (1.5 ns typ)
+* expect: voh 5 0.01        push-pull output high, light load
+* expect: iq 3.2m 10%       quiescent current (3.2 mA typ)
+.lib TLV3501.sub
+Vs vs 0 5
+Vref ref 0 2.5
+* A: 100 mV step on In+ ending 20 mV above the 2.5 V reference
+Va ina 0 PULSE(2.42 2.52 10n 0.1n 0.1n 40n 100n)
+XA ina ref vs 0 outa TLV3501
+CLa outa 0 17p
+* (hysteresis: TLV3501_hyst.cir)
+* C: idle on its own supply -> IQ
+Vsc vsc 0 5
+XC ref 0 vsc 0 outc TLV3501
+.save V(outa) V(outc) I(Vsc)
+.tran 0 200n 0 0.05n
+.options numdgt=16 plotwinsize=0
+.meas tran ta when V(outa)=2.5 rise=1
+.meas tran tpd param ta-10.05n
+.meas tran t10 when V(outa)=0.5 rise=1
+.meas tran t90 when V(outa)=4.5 rise=1
+.meas tran trise param t90-t10
+.meas tran voh find V(outa) at=45n
+.meas tran iq find -I(Vsc) at=5n
+.end
