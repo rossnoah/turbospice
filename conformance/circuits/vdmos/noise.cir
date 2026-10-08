@@ -1,5 +1,7 @@
 * VDMOS noise: rd/rs/rg/rb thermal, channel 8kT gm/3, flicker Kf*gm^2/(f^Af Cox' W L)
 * tspice: tier=tolerance
+* The .op.raw (first step's OP) has LTspice gate leakage of ~1e-10 A that we don't model
+* tspice: abstol=1e-9
 Vdd vdd 0 10
 Vin in 0 3 AC 1
 R1 vdd d1 10

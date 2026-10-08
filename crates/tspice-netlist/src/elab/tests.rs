@@ -1038,3 +1038,54 @@ fn current_source_rejects_trigger() {
             .contains("Unknown parameter")
     );
 }
+
+/// Oracle: `R§LOAD` is the resistor `LOAD` and `X§U1` the instance `u1`
+/// (vectors `I(LOAD)`, `V(u1:n1)`, `Ix(u1:p)`); references use the bare name.
+#[test]
+fn section_sign_names() {
+    let r = elab(
+        "t\n.subckt sub p q\nR§R5 p n1 1k\nR2 n1 q 1k\n.ends\nV§VIN in 0 1\nR§LOAD in a 1k\nX§U1 a 0 sub\nF1 0 f VIN 1\nRf f 0 1k\n.op\n",
+    );
+    let c = &r.circuits[0];
+    assert_eq!(c.display_names["load"], "LOAD");
+    assert_eq!(c.display_names["u1:r5"], "u1:R5");
+    assert_eq!(node(c, el(c, "u1:r5").nodes[1]), "u1:n1");
+    assert_eq!(el(c, "vin").kind, ElementKind::VoltageSource);
+    assert_eq!(el(c, "f1").control.as_deref(), Some("vin"));
+    assert!(
+        c.subckt_pins
+            .iter()
+            .any(|p| p.instance == "u1" && p.pin == "p")
+    );
+    assert_eq!(strip_section_sign("X§U1"), "U1");
+    assert_eq!(strip_section_sign("R1"), "R1");
+    assert_eq!(strip_section_sign("R§"), "R§");
+}
+
+/// Oracle: `C1 a b 1u x2` is two capacitors in parallel (m=2); the later of
+/// `xN` and `m=` wins. R and L reject `xN`.
+#[test]
+fn capacitor_parallel_count() {
+    let r = elab(
+        "t\nV1 a 0 1\nC1 a 0 1u x3\nC2 a 0 1u m=2 x3\nC3 a 0 1u x3 m=2\nC4 a 0 1u X2 Rser=.1\n.op\n",
+    );
+    let c = &r.circuits[0];
+    assert_eq!(p(el(c, "c1"), "m"), 3.0);
+    assert_eq!(p(el(c, "c2"), "m"), 3.0);
+    assert_eq!(p(el(c, "c3"), "m"), 2.0);
+    assert_eq!(p(el(c, "c4"), "m"), 2.0);
+    assert!(elab_err("t\nV1 a 0 1\nR1 a 0 1k x2\n.op\n").contains("Unknown parameter"));
+    assert!(elab_err("t\nV1 a 0 1\nL1 a 0 1m x2\n.op\n").contains("Unknown parameter"));
+    // only decimal digits (oracle: x02 is 2; x2.5, x2k, x2e1 are errors)
+    assert_eq!(
+        p(
+            el(&elab("t\nV1 a 0 1\nC1 a 0 1u x02\n.op\n").circuits[0], "c1"),
+            "m"
+        ),
+        2.0
+    );
+    for v in ["x2.5", "x2k", "x2e1", "x3abc"] {
+        let e = elab_err(&format!("t\nV1 a 0 1\nC1 a 0 1u {v}\n.op\n"));
+        assert!(e.contains("Unknown parameter"), "{v}: {e}");
+    }
+}

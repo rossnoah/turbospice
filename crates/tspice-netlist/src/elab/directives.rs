@@ -640,12 +640,14 @@ fn net(b: &mut Builder, frame: &Frame, args: &[Arg], span: Span) {
         );
         return;
     };
-    b.c.net = Some(NetSpec {
+    let spec = NetSpec {
         output,
         input_source,
         rin,
         rout,
-    });
+    };
+    b.c.nets.push(spec.clone());
+    b.c.net = Some(spec);
 }
 
 /// `.savestate [<file>] [time=<t>]` / `.loadstate [<file>] [reset]`.

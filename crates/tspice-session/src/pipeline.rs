@@ -956,6 +956,14 @@ pub fn run(
         }
         if out.main.is_some() && needs_op_raw(&elab.circuits) {
             out.op = tspice_sim::simulate_op(&elab.circuits[0]).ok();
+            // Stepped: the first step's operating point, flagged `stepped`
+            // (oracle: `Flags: real stepped`, one point).
+            if elab.circuits.len() > 1
+                && let Some(op) = &mut out.op
+            {
+                let flags = op.meta_get("Flags").unwrap_or("").to_string();
+                op.meta_set("Flags", format!("{flags} stepped").trim().to_string());
+            }
         }
     }
     if let Some(w) = watchdog {
@@ -1001,20 +1009,40 @@ pub fn run(
         }
         // A stopped run's partial data isn't measured (LTspice doesn't either).
         if summary.status != RunStatus::Cancelled {
+            let mut missing = None;
+            // LTspice measures the stored data: single precision unless
+            // numdgt > 6 (the time/frequency axis stays double; oracle)
+            let single;
+            let ds = if summary.precision == "single" && has_meas(&plan) {
+                single = single_precision(ds);
+                &single
+            } else {
+                ds
+            };
             let report = match plan {
                 Some(p) => {
                     let r =
                         meas::measure_statements(p.statements, p.syntax_errors, p.options, ds, &[]);
-                    summary
-                        .diagnostics
-                        .extend(crate::measure::failure_warnings(&r, &p.locations));
+                    missing = crate::measure::missing_trace(&r, &p.locations);
+                    if missing.is_none() {
+                        summary
+                            .diagnostics
+                            .extend(crate::measure::failure_warnings(&r, &p.locations));
+                    }
                     r
                 }
                 None => meas::measure_netlist(&net_text, ds, &[]),
             };
-            summary.measurements = meas_values(&report);
-            if !report.statements.is_empty() || !report.syntax_errors.is_empty() {
-                out.meas = Some(report);
+            if let Some(d) = missing {
+                // LTspice: a .meas naming a vector that isn't in the results
+                // is an error that suppresses every measurement of the run
+                // (empty .db); the .raw is still written
+                summary.diagnostics.push(d);
+            } else {
+                summary.measurements = meas_values(&report);
+                if !report.statements.is_empty() || !report.syntax_errors.is_empty() {
+                    out.meas = Some(report);
+                }
             }
             four = four_text(&elab.circuits, ds);
             if matches!(
@@ -1305,16 +1333,47 @@ fn write_waves(base: &Path, c: &FlatCircuit, ds: &Dataset, summary: &mut RunSumm
     }
 }
 
-/// LTspice writes `<name>.op.raw` for the operating point that precedes an
-/// unstepped `.tran` (without `uic`) or `.ac`.
+/// LTspice writes `<name>.op.raw` for the operating point that precedes a
+/// `.tran` (without `uic`), `.ac`, `.noise`, `.tf` or `.fra`; when stepped, the
+/// first step's.
 fn needs_op_raw(circuits: &[FlatCircuit]) -> bool {
-    circuits.len() == 1
+    !circuits.is_empty()
         && matches!(
             circuits[0].analyses.first(),
             Some(Analysis::Tran { uic: false, .. })
                 | Some(Analysis::Ac { .. })
+                | Some(Analysis::Noise { .. })
+                | Some(Analysis::Tf { .. })
                 | Some(Analysis::Fra { uic: false, .. })
         )
+}
+
+fn has_meas(plan: &Option<crate::measure::MeasPlan>) -> bool {
+    plan.as_ref().is_none_or(|p| !p.statements.is_empty())
+}
+
+/// The data as a single-precision `.raw` holds it: every real value rounded
+/// to f32 except the time/frequency/sweep axis.
+fn single_precision(ds: &Dataset) -> Dataset {
+    use tspice_wave::dataset::{AnalysisKind, Columns};
+    let mut out = ds.clone();
+    // a stepped .op's step-value axis stays double too (oracle)
+    let skip = usize::from(
+        !matches!(
+            ds.analysis,
+            AnalysisKind::Operating | AnalysisKind::TransferFunction
+        ) || (ds.analysis == AnalysisKind::Operating && ds.total_points() > 1),
+    );
+    for r in out.runs.iter_mut() {
+        if let Columns::Real(cols) = &mut r.columns {
+            for c in cols.iter_mut().skip(skip) {
+                for v in c.iter_mut() {
+                    *v = *v as f32 as f64;
+                }
+            }
+        }
+    }
+    out
 }
 
 /// `.four` blocks for every run: one `Fourier components of` line per trace,
@@ -1402,10 +1461,13 @@ fn log_text(l: &LogInput) -> String {
     };
     s += &format!("Circuit: {circuit}\n");
     s += &format!("Start Time: {}\n", l.start_time);
+    // a .meas naming a missing vector is reported where the measurements
+    // would be, after "Files loaded:" (oracle)
+    let late = |d: &&Diagnostic| d.code == "meas-missing-trace";
     for d in l
         .diagnostics
         .iter()
-        .filter(|d| d.severity == Severity::Error)
+        .filter(|d| d.severity == Severity::Error && !late(d))
     {
         s += &d.render();
         s += "\n";
@@ -1494,7 +1556,12 @@ fn log_text(l: &LogInput) -> String {
                 s += &format!("{v}\n");
             }
             "Fra" => s += &format!("{v}\n"),
-            "SteadyInfo" => s += "\nSteady state detection information:\n",
+            "SteadyInfo" => {
+                s += "\nSteady state detection information:\n";
+                if !v.is_empty() {
+                    s += &format!("{v}\n");
+                }
+            }
             "Warning" => s += &format!("WARNING: {v}\n"),
             "StateLoaded" => s += &format!("State file \"{v}\" loaded successfully.\n"),
             "StateSaved" => s += &format!("\nSimulation state saved to file {v}\n"),
@@ -1528,6 +1595,10 @@ fn log_text(l: &LogInput) -> String {
     s += l.fra;
     if let Some(m) = l.meas {
         s += &m.log_text();
+    }
+    for d in l.diagnostics.iter().filter(late) {
+        s += &d.render();
+        s += "\n\n";
     }
     if !l.four.is_empty() {
         s += "\n";
@@ -1604,6 +1675,21 @@ mod tests {
         let back = raw::read_raw_file(out.summary.files.raw.as_ref().unwrap()).unwrap();
         assert_eq!(back.dataset.total_points(), out.summary.points);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Oracle: a `.meas` naming a missing vector is "Voltage not found." and
+    /// no measurement of the run is reported; the waveforms still are.
+    #[test]
+    fn missing_meas_vector_suppresses_all_measurements() {
+        let out = run_text(
+            "mm.cir",
+            "* mm\nV1 a 0 SINE(0 1 1k)\nR1 a 0 1k\n.tran 0 1m\n.meas tran m1 MAX V(a)\n.meas tran m2 MAX V(nonexist)\n.meas tran m4 MAX I(Rnone)\n.end\n",
+        );
+        assert!(out.summary.measurements.is_empty());
+        assert!(out.main.is_some());
+        assert!(out.log.contains("Voltage not found."), "{}", out.log);
+        assert!(!out.log.contains("Current not found."), "{}", out.log);
+        assert!(!out.log.contains("m1:"), "{}", out.log);
     }
 
     fn run_text(name: &str, text: &str) -> RunOutput {

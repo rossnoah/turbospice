@@ -1,0 +1,18 @@
+* Several .net statements: each is computed, vectors in statement order
+* tspice: tier=tolerance vars=exact
+V1 in 0 AC 1 Rser=50
+R1 in mid 10
+C1 mid 0 1n
+L1 mid out 1u
+Rout out 0 75
+V2 in2 0 AC 1
+R2 in2 out2 100
+C2 out2 0 1n
+I1 0 in3 AC 1
+R3 in3 0 50
+.ac dec 2 1Meg 100Meg
+.net I(Rout) V1
+.net V(out2) V2 Rin=50 Rout=50
+.net I1 Rin=50
+.options numdgt=16 plotwinsize=0
+.end

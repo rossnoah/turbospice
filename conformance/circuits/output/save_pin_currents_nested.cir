@@ -1,0 +1,20 @@
+* `.save Ix(<pattern>)` matches instance names, wildcards not crossing the hierarchy:
+* Ix(u*) keeps u1's pins, Ix(x1:*) the pins of the nested x1:u2 (never output by default)
+* tspice: tier=tolerance vars=exact
+V1 in 0 SINE(0 1 1k)
+R1 in a 1k
+X§U1 a o outer ;§pnba IN)OUT
+X1 a o2 outer
+Ro o 0 1k
+Ro2 o2 0 1k
+.subckt outer p q
+X§U2 p m inner
+L1 m q 1u
+.ends
+.subckt inner p q
+R§RI p q 2k
+.ends
+.save V(o) Ix(u*) Ix(x1:*) I(u1:*:*)
+.tran 0 1m
+.options numdgt=16 plotwinsize=0
+.end

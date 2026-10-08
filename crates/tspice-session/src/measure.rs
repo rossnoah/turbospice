@@ -194,6 +194,46 @@ fn options(c: &FlatCircuit) -> MeasOptions {
     MeasOptions::from_options(kv)
 }
 
+/// The first measurement (in netlist order) that names a vector missing from
+/// the results, as LTspice reports it: `Voltage not found.` / `Current not
+/// found.` with a caret under the vector (oracle: questions/q017d; all the
+/// run's measurements are then suppressed).
+pub fn missing_trace(report: &MeasReport, locations: &[Diagnostic]) -> Option<Diagnostic> {
+    for (i, st) in report.statements.iter().enumerate() {
+        let err = report.results.iter().find_map(|run| {
+            run.iter()
+                .find(|r| r.name == st.name && !r.success)
+                .and_then(|r| r.error.as_deref())
+                .and_then(|e| e.strip_prefix("unknown trace "))
+                .map(str::to_string)
+        });
+        let Some(trace) = err else { continue };
+        let mut d = locations
+            .get(i)
+            .cloned()
+            .unwrap_or_else(|| Diagnostic::error("", ""));
+        let voltage = trace.to_ascii_lowercase().starts_with("v(");
+        d.severity = crate::diag::Severity::Error;
+        d.code = "meas-missing-trace".into();
+        d.message = if voltage {
+            "Voltage not found.".into()
+        } else {
+            "Current not found.".into()
+        };
+        if let Some(src) = &d.source {
+            let lower = src.to_ascii_lowercase();
+            if let Some(pos) = lower.find(&trace.to_ascii_lowercase()) {
+                let col = src[..pos].chars().count() + 1;
+                d.col = Some(col);
+                d.end_line = d.line;
+                d.end_col = Some(col + trace.chars().count());
+            }
+        }
+        return Some(d);
+    }
+    None
+}
+
 /// One warning per measurement that failed in at least one step, located at
 /// its `.meas` line.
 pub fn failure_warnings(report: &MeasReport, locations: &[Diagnostic]) -> Vec<Diagnostic> {

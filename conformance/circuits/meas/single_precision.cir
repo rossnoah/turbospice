@@ -1,0 +1,12 @@
+* Without numdgt>6 .meas sees single-precision data (V(a)=1/3 -> 0.333333343267)
+* tspice: tier=tolerance
+V1 in 0 1
+R1 in a 2k
+R2 a 0 1k
+C1 a 0 1u
+.save V(a) V(in)
+.tran 1m
+.meas tran x FIND V(a) AT 0.5m
+.meas tran y MAX V(a)
+.meas tran t WHEN V(a)=0.3333333
+.end

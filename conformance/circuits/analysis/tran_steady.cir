@@ -1,0 +1,15 @@
+* .tran steady: an OTA with EAclk= detects steady state (regression of the per-cycle OTA
+* current over blocks of ststclocks cycles); the run stops ststclocks cycles later and,
+* without nodiscard, the .raw keeps only those cycles (Offset: = first kept time)
+* tspice: tier=tolerance signals=V(comp),V(fb),V(ref)
+Vclk clk 0 PULSE(0 1 0 10n 10n 5u 10u)
+A1 clk 0 0 0 0 0 ck 0 BUF
+Rck ck 0 1k
+Vref ref 0 PWL(0 0 1u 1)
+A2 fb ref 0 0 0 0 comp 0 OTA G=1m Iout=1m Vhigh=10 Vlow=-10 EAclk=A1
+Cc comp 0 100n
+Rf comp fb 1k
+Cf fb 0 100n
+.tran 0 10m steady
+.options plotwinsize=0 numdgt=16
+.end

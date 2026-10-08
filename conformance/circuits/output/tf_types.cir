@@ -1,0 +1,10 @@
+* .tf vector types: transfer_function is `transfer`, the impedances `impedance`;
+* a voltage source current as output gives V2#Output_impedance = 1e20
+* tspice: tier=tolerance vars=exact
+V1 in 0 1
+R1 in a 1k
+V2 a b 0
+R2 b 0 2k
+.tf I(V2) V1
+.options plotwinsize=0 numdgt=16
+.end

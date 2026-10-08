@@ -159,6 +159,11 @@ fn check_dir(dir: &Path, failures: &mut Vec<String>) {
         let mut ds = rf.dataset;
         let log = std::fs::read_to_string(dir.join(format!("{stem}.log"))).unwrap_or_default();
         raw::apply_log_steps(&mut ds, &log);
+        // a stepped .op is measured per outer step (the log's .step lines)
+        if let Some(mut g) = meas::stepped_op_plot(&ds) {
+            raw::apply_log_steps(&mut g, &log);
+            ds = g;
+        }
         let stmts: Vec<_> = meas::parse_netlist_meas(&net)
             .into_iter()
             .filter_map(Result::ok)

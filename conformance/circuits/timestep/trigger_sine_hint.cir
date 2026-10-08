@@ -1,0 +1,12 @@
+* A triggered SINE limits the step only once it runs (step hint in its local time);
+* before the trigger fires the grid is the untriggered one
+* tspice: tier=tolerance reltol=1e-6
+V1 t 0 PWL(0 0 5u 1 10u 0)
+B1 tt 0 V=V(t)*2
+V2 out 0 SINE(0 1 1Meg) Trigger=V(tt)>1.2
+R1 out 0 1k
+.tran 0 20u
+.meas tran tfire FIND time WHEN V(out)=0.5 RISE=1
+.meas tran integ1 INTEG V(out)*V(out)
+.options plotwinsize=0 numdgt=16
+.end

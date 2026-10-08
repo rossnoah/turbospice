@@ -1,6 +1,6 @@
 LTspice 26.1.1 for MacOS
-Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_2943_28846/noise.cir
-Start Time: Wed Oct  7 16:14:28 2026
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_72707_14655/noise.cir
+Start Time: Wed Oct  7 17:56:26 2026
 Options:numdgt=16 plotwinsize=0
 
 .step temp=27°
@@ -13,9 +13,9 @@ Direct Newton iteration succeeded in finding operating point.
 
 .step temp=90°
 Direct Newton iteration succeeded in finding operating point.
-Total elapsed time: 0.089 seconds.
+Total elapsed time: 0.104 seconds.
 Total iterations: 6
 
 Files loaded:
-/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_2943_28846/noise.cir
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_72707_14655/noise.cir
 

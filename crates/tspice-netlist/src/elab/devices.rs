@@ -189,6 +189,18 @@ pub(crate) fn element<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &Element
     }
 }
 
+/// `x2` / `X3`: a capacitor's parallel count, and the length of the
+/// `x<digits>` prefix.
+fn parallel_count(w: &str) -> Option<(f64, usize)> {
+    let rest = w.strip_prefix(['x', 'X'])?;
+    let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+    if digits == 0 {
+        return None;
+    }
+    let n = rest[..digits].parse::<f64>().ok()?;
+    Some((n, 1 + digits))
+}
+
 fn passive<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span: Span) {
     let (kind, vkey, bkey) = match el.letter {
         'r' => (ElementKind::Resistor, "r", ""),
@@ -226,6 +238,7 @@ fn passive<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span:
         rest = &rest[1..];
     }
     let mut have_value = false;
+    let mut xcount: Option<(f64, u32)> = None;
     if let Some(a) = rest.first() {
         match value(b, inst, a, &[]) {
             Some(Val::Num(x)) => {
@@ -240,11 +253,32 @@ fn passive<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span:
         for extra in &rest[1..] {
             match &extra.kind {
                 ArgKind::Word(w) if FLAGS.contains(&fold(w).as_str()) => e.flags.push(fold(w)),
+                // `C1 a b 1u x2`: parallel count, a synonym for m= on capacitors
+                // only (oracle: R and L reject it; the later of xN and m= wins).
+                // Only decimal digits count: `x2.5`, `x2k` and `x2e1` are
+                // "Unknown parameter" at the characters after the digits.
+                ArgKind::Word(w) if el.letter == 'c' && parallel_count(w).is_some() => {
+                    let (n, len) = parallel_count(w).unwrap_or_default();
+                    xcount = Some((n, extra.span.start));
+                    if len < w.len() {
+                        let mut sp = extra.span;
+                        sp.start += len as u32;
+                        b.error(DiagCode::Syntax, "Unknown parameter", sp);
+                    }
+                }
                 _ => b.error(DiagCode::Syntax, "Unknown parameter", extra.span),
             }
         }
     }
+    if let Some((n, at)) = xcount
+        && !named.iter().any(|(k, v)| *k == "m" && v.span.start > at)
+    {
+        e.params.insert("m".into(), n);
+    }
     for (k, v) in named {
+        if k == "m" && xcount.is_some_and(|(_, at)| v.span.start < at) {
+            continue;
+        }
         if k == vkey || (k == "value" && !have_value) {
             match value(b, inst, v, &[]) {
                 Some(Val::Num(x)) => {

@@ -1,0 +1,16 @@
+* `.save Ix(*)` keeps the subcircuit pin currents; a named Ix(x1:p) or Ix(x1:*) saves nothing
+* tspice: tier=tolerance vars=exact
+V1 in 0 SINE(0 1 1k)
+R1 in a 1k
+X1 a out sub
+X§U2 a out2 sub
+Rl out 0 1k
+Rl2 out2 0 1k
+.subckt sub p q
+R1 p n1 1k
+R2 n1 q 1k
+.ends
+.tran 0 1m
+.save V(a) Ix(*) Ix(x1:*) V(u2:*)
+.options numdgt=16 plotwinsize=0
+.end

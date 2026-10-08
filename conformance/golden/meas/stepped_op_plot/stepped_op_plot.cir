@@ -1,0 +1,15 @@
+* .meas on a stepped .op: the innermost step (sorted ascending) is the axis,
+* one row per outer step; FIND without AT reports the first point
+* tspice: tier=tolerance
+V1 in 0 1
+R1 in a {r}
+R2 a 0 {q}
+.step param r list 2 3 1
+.step param q list 1 2
+.op
+.meas op x FIND V(a)
+.meas op y MAX V(a)
+.meas op z FIND V(a) AT 3
+.meas op w FIND I(R1) WHEN V(a)=0.5
+.options numdgt=16 plotwinsize=0
+.end

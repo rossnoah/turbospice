@@ -227,10 +227,38 @@ pub struct Dataset {
 }
 
 impl Dataset {
+    /// The alias of a vector (meta `Alias` = `<vector>\t<alias>`): LTspice
+    /// names a schematic instance's pin current also by its symbol pin,
+    /// `Ix(u1:p)` = `Ix(u1:in+)`.
+    pub fn alias_of(&self, name: &str) -> Option<&str> {
+        self.meta.iter().find_map(|(k, v)| {
+            let (n, a) = v.split_once('\t')?;
+            (k == "Alias" && n == name).then_some(a)
+        })
+    }
+
     pub fn var_index(&self, name: &str) -> Option<usize> {
-        self.variables
+        let found = self
+            .variables
             .iter()
             .position(|v| v.name.eq_ignore_ascii_case(name))
+            .or_else(|| {
+                let target = self.meta.iter().find_map(|(k, v)| {
+                    let (n, a) = v.split_once('\t')?;
+                    (k == "Alias" && a.eq_ignore_ascii_case(name)).then_some(n)
+                })?;
+                self.variables.iter().position(|v| v.name == target)
+            });
+        if found.is_none() && name.contains('§') {
+            // `I(R§LOAD)` / `Ix(X§U1:p)`: the netlist name of a schematic
+            // instance; LTspice names its vectors `I(LOAD)` / `Ix(u1:p)`.
+            let bare = strip_section_signs(name);
+            return self
+                .variables
+                .iter()
+                .position(|v| v.name.eq_ignore_ascii_case(&bare));
+        }
+        found
     }
 
     /// First meta value for `key` (case-insensitive).
@@ -267,5 +295,47 @@ impl Dataset {
     /// Is this a `.step`ped dataset (more than one run, or explicit step params)?
     pub fn is_stepped(&self) -> bool {
         self.runs.len() > 1 || self.runs.iter().any(|r| !r.params.is_empty())
+    }
+}
+
+/// Drop the `<letter>§` prefix of every name segment in a vector name
+/// (`Ix(X§U1:p)` -> `Ix(U1:p)`).
+fn strip_section_signs(name: &str) -> String {
+    let mut out = String::with_capacity(name.len());
+    let chars: Vec<char> = name.chars().collect();
+    let mut i = 0;
+    while i < chars.len() {
+        let at_start = i == 0 || matches!(chars[i - 1], '(' | ':' | ',');
+        if at_start && chars[i].is_ascii_alphabetic() && chars.get(i + 1) == Some(&'§') {
+            i += 2;
+            continue;
+        }
+        out.push(chars[i]);
+        i += 1;
+    }
+    out
+}
+
+#[cfg(test)]
+mod section_sign_tests {
+    use super::*;
+
+    #[test]
+    fn netlist_names_find_ltspice_vectors() {
+        let v = |n: &str| Variable {
+            name: n.into(),
+            kind: VarKind::DeviceCurrent,
+        };
+        let ds = Dataset {
+            title: String::new(),
+            analysis: AnalysisKind::Transient,
+            variables: vec![v("time"), v("I(LOAD)"), v("Ix(u1:p)")],
+            runs: Vec::new(),
+            meta: Vec::new(),
+        };
+        assert_eq!(ds.var_index("I(R§LOAD)"), Some(1));
+        assert_eq!(ds.var_index("Ix(X§U1:p)"), Some(2));
+        assert_eq!(ds.var_index("I(load)"), Some(1));
+        assert_eq!(strip_section_signs("V(x§u1:n1)"), "V(u1:n1)");
     }
 }

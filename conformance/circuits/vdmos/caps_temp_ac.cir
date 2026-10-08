@@ -1,5 +1,7 @@
 * VDMOS small-signal: body diode Cjo/Vj/M over temperature, Cgs, Cgd
 * tspice: tier=tolerance
+* The .op.raw (first step's OP) has LTspice gate/drain leakage of ~1e-10 A that we don't model
+* tspice: abstol=1e-9
 Vd d 0 0 AC 1
 Vg g 0 4
 M1 d g 0 A

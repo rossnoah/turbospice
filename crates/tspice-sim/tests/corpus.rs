@@ -45,7 +45,10 @@ fn run_tspice(case: &Case) -> Result<SimOutput, SimError> {
     }
     let main = tspice_sim::simulate_plan(&elab.circuits, &opts);
     let op = match elab.circuits.first().and_then(|c| c.analyses.first()) {
-        Some(Analysis::Tran { uic: false, .. }) | Some(Analysis::Ac { .. })
+        Some(Analysis::Tran { uic: false, .. })
+        | Some(Analysis::Ac { .. })
+        | Some(Analysis::Noise { .. })
+        | Some(Analysis::Tf { .. })
             if elab.circuits.len() == 1 =>
         {
             tspice_sim::simulate_op(&elab.circuits[0]).ok()
@@ -59,6 +62,7 @@ fn run_tspice(case: &Case) -> Result<SimOutput, SimError> {
             op,
             log: None,
             files: Vec::new(),
+            meas: None,
         }),
         Err(tspice_sim::SimError::Unsupported(m)) => Err(SimError::Unsupported(m)),
         Err(tspice_sim::SimError::Setup(m)) if m.contains("no analysis") => {

@@ -71,6 +71,22 @@ fn terminal_current_device(name: &str) -> Option<&str> {
     }
 }
 
+/// Whether the pin currents `Ix(<instance>:<pin>)` are saved. By default
+/// those of top-level instances are. With `.save`, `Ix(<pattern>)` keeps
+/// every pin of the instances whose name matches the pattern, wildcards not
+/// crossing the hierarchy (oracle: `Ix(*)` and `Ix(u*)` keep the top-level
+/// `u1`, `Ix(u1:*)` and `Ix(*:*)` the nested `u1:u2`; `Ix(u1:p)` names an
+/// instance `u1:p` and saves nothing).
+pub(crate) fn keep_pin_current(saves: &[String], instance: &str) -> bool {
+    if saves.is_empty() {
+        return !instance.contains(':');
+    }
+    let name = format!("Ix({instance})");
+    saves
+        .iter()
+        .any(|p| p.get(..3).is_some_and(|h| h.eq_ignore_ascii_case("ix(")) && glob_match(p, &name))
+}
+
 fn is_hierarchical(name: &str) -> bool {
     // V(x1:n) / I(x1:R1) / X1:L1:flux
     let inner = match (name.find('('), name.rfind(')')) {
@@ -103,6 +119,8 @@ impl OutPlan {
         let keep = |name: &str| -> bool {
             if saves.is_empty() {
                 !is_hierarchical(name)
+            } else if name.starts_with("Ix(") {
+                true // selected when the ammeter was created
             } else if let Some(dev) = name.strip_suffix(":flux") {
                 // the flux vector comes along with a saved inductor current
                 let i = format!("I({dev})");
@@ -142,6 +160,30 @@ impl OutPlan {
             scratch: Default::default(),
             scratch_c: Default::default(),
         }
+    }
+
+    /// Without the inductor `L1:flux` vectors: LTspice writes them in the
+    /// `.op`, `.dc` and `.tran` raws but not in `.ac` ones (oracle).
+    pub fn without_flux(self) -> Self {
+        self.without(|n| n.ends_with(":flux"))
+    }
+
+    /// Without the terminal currents (`Id(M5)`, ...) of these devices
+    /// (display names).
+    pub fn without_devices(self, devices: &[String]) -> Self {
+        if devices.is_empty() {
+            return self;
+        }
+        self.without(|n| terminal_current_device(n).is_some_and(|d| devices.iter().any(|x| x == d)))
+    }
+
+    fn without(mut self, drop: impl Fn(&str) -> bool) -> Self {
+        let keep: Vec<bool> = self.vars.iter().map(|v| !drop(&v.name)).collect();
+        let mut k = keep.iter();
+        self.vars.retain(|_| *k.next().unwrap());
+        let mut k = keep.iter();
+        self.src.retain(|_| *k.next().unwrap());
+        self
     }
 
     /// Current real values of the selected variables.
@@ -212,6 +254,25 @@ impl RealCollector {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pin_current_saves() {
+        assert!(keep_pin_current(&[], "x1"));
+        assert!(!keep_pin_current(&[], "x1:x2"));
+        let named = ["V(a)".to_string(), "Ix(x1:p)".into(), "Ix(x1:*)".into()];
+        assert!(!keep_pin_current(&named, "x1"));
+        assert!(keep_pin_current(&["ix(*)".to_string()], "x1"));
+        assert!(!keep_pin_current(&["ix(*)".to_string()], "x1:x2"));
+        let s = |p: &str| vec![p.to_string()];
+        assert!(keep_pin_current(&s("Ix(u*)"), "u1"));
+        assert!(keep_pin_current(&s("Ix(U1)"), "u1"));
+        assert!(!keep_pin_current(&s("Ix(u1:*)"), "u1"));
+        assert!(keep_pin_current(&s("Ix(u1:*)"), "u1:u2"));
+        assert!(keep_pin_current(&s("Ix(*:*)"), "u1:u2"));
+        assert!(keep_pin_current(&s("Ix(u1:u?)"), "u1:u2"));
+        assert!(!keep_pin_current(&s("Ix(u1:p)"), "u1"));
+        assert!(!keep_pin_current(&s("I(*)"), "u1"));
+    }
 
     #[test]
     fn globbing() {

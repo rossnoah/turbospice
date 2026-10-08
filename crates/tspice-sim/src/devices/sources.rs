@@ -72,19 +72,43 @@ struct Trigger {
     vals: Vec<f64>,
     on: bool,
     t0: f64,
+    /// `tripdv`/`tripdt` (when either is given; defaults 1 and 1 us like a B
+    /// source). Oracle runs (answers.md "Trigger= step control"):
+    /// * a trial step longer than tripdt over which the expression's value
+    ///   moves by more than tripdv is rejected and retried with h/8
+    ///   (`Trigger=V(t)>0.5`: the 0->1 change);
+    /// * after an accepted point the B-source planning rule applies with the
+    ///   distance to the 0.5 threshold in place of tripdv: the next step is
+    ///   tripdt when `|dv|·I/h_prev >= |0.5 − v|/2` while the value moves
+    ///   towards 0.5 (`Trigger=V(t)` on a ramp: tripdt steps ever more often
+    ///   as V(t) nears 0.5; tripdv has no effect there; none once V(t) is
+    ///   past 0.5).
+    ///
+    /// Without them the trigger does not affect the time step.
+    trip: Option<(f64, f64)>,
+    /// Expression value and time at the last two accepted points.
+    acc: Option<((f64, f64), (f64, f64))>,
+    /// Time of the last load (the trial point).
+    trial_time: f64,
 }
 
 impl Trigger {
-    fn eval(&mut self, x: &[f64], time: f64) -> bool {
-        let Some(c) = &self.expr else { return false };
-        for (v, &d) in self.vals.iter_mut().zip(&self.deps) {
+    fn value(&self, vals: &mut [f64], x: &[f64], time: f64) -> f64 {
+        let Some(c) = &self.expr else { return 0.0 };
+        for (v, &d) in vals.iter_mut().zip(&self.deps) {
             *v = x[d];
         }
         let env = crate::expr::EvalEnv {
             time,
             ..Default::default()
         };
-        c.eval_value(&self.vals, &env) > 0.5
+        c.eval_value(vals, &env)
+    }
+    fn eval(&mut self, x: &[f64], time: f64) -> bool {
+        let mut vals = std::mem::take(&mut self.vals);
+        let v = self.value(&mut vals, x, time);
+        self.vals = vals;
+        v > 0.5
     }
 }
 
@@ -116,6 +140,16 @@ impl VSourceGroup {
                 vals: Vec::new(),
                 on: false,
                 t0: 0.0,
+                trip: (param(e, &["tripdv"]).is_some() || param(e, &["tripdt"]).is_some()).then(
+                    || {
+                        (
+                            param(e, &["tripdv"]).filter(|v| *v > 0.0).unwrap_or(1.0),
+                            param(e, &["tripdt"]).filter(|v| *v > 0.0).unwrap_or(1e-6),
+                        )
+                    },
+                ),
+                acc: None,
+                trial_time: 0.0,
             }),
         });
         Ok(())
@@ -194,9 +228,41 @@ impl DeviceGroup for VSourceGroup {
         }
         Ok(())
     }
+    fn trip_trial(&self, x: &[f64], h: f64) -> bool {
+        self.devs.iter().any(|d| {
+            let Some(tr) = &d.trig else { return false };
+            let (Some((tdv, tdt)), Some(((v0, _), _))) = (tr.trip, tr.acc) else {
+                return false;
+            };
+            let mut vals = tr.vals.clone();
+            h > tdt * (1.0 + 1e-9) && (tr.value(&mut vals, x, tr.trial_time) - v0).abs() > tdv
+        })
+    }
+    fn trip_plan(&self, intent: f64, h_prev: f64) -> f64 {
+        // the B-source rule with the distance to the 0.5 threshold in place
+        // of tripdv, while the value moves towards it
+        for d in &self.devs {
+            let Some(tr) = &d.trig else { continue };
+            let (Some((_, tdt)), Some(((v0, _), (v1, _)))) = (tr.trip, tr.acc) else {
+                continue;
+            };
+            let towards = (0.5 - v0) * (v0 - v1) > 0.0;
+            if towards && (v0 - v1).abs() * intent / h_prev >= 0.5 * (0.5 - v0).abs() * (1.0 - 1e-9)
+            {
+                return tdt;
+            }
+        }
+        f64::INFINITY
+    }
     fn accept(&mut self, x: &[f64], _st: &States, time: f64) {
         for d in &mut self.devs {
             if let Some(tr) = &mut d.trig {
+                if tr.trip.is_some() {
+                    let mut vals = std::mem::take(&mut tr.vals);
+                    let v = tr.value(&mut vals, x, time);
+                    tr.vals = vals;
+                    tr.acc = Some(((v, time), tr.acc.map_or((v, time), |(a0, _)| a0)));
+                }
                 let on = tr.eval(x, time);
                 if on && !tr.on {
                     tr.t0 = time;
@@ -207,6 +273,9 @@ impl DeviceGroup for VSourceGroup {
     }
     fn load(&mut self, c: &mut LoadCtx) {
         for d in &mut self.devs {
+            if let Some(tr) = &mut d.trig {
+                tr.trial_time = c.time;
+            }
             if !c.is_tran()
                 && let Some(tr) = &mut d.trig
             {
@@ -295,9 +364,10 @@ impl DeviceGroup for VSourceGroup {
             .fold(f64::INFINITY, f64::min)
     }
     fn step_hint(&self, t: f64) -> f64 {
+        // in the source's local time; none while a trigger holds it off
         self.devs
             .iter()
-            .map(|d| d.wave.step_hint(t))
+            .map(|d| d.local(t).map_or(f64::INFINITY, |l| d.wave.step_hint(l)))
             .fold(f64::INFINITY, f64::min)
     }
     fn time_hints(&self) -> (f64, f64) {

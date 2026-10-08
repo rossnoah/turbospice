@@ -30,6 +30,7 @@ pub mod expr;
 pub mod netparams;
 pub mod output;
 pub mod state;
+pub mod steady;
 pub mod topology;
 pub mod wav;
 pub mod waveform;
@@ -351,18 +352,26 @@ fn run_step(c: &FlatCircuit, sub: &SimOptions, stepped: bool) -> Result<Dataset,
     if matches!(an, Analysis::Op)
         && let Some((name, v)) = c.step_params.first()
     {
-        let name = if name.eq_ignore_ascii_case("temp") {
-            "temperature".to_string()
+        use tspice_wave::dataset::VarKind;
+        // typed `param` / `temperature` in the .raw (oracle)
+        let (name, kind) = if name.eq_ignore_ascii_case("temp") {
+            ("temperature".to_string(), VarKind::Temperature)
+        } else if c.stepped_sources.contains(name) {
+            let current = c.elements.iter().any(|e| {
+                e.name.eq_ignore_ascii_case(name)
+                    && e.kind == tspice_netlist::circuit::ElementKind::CurrentSource
+            });
+            let kind = if current {
+                VarKind::Current
+            } else {
+                VarKind::Voltage
+            };
+            (name.clone(), kind)
         } else {
-            name.clone()
+            (name.clone(), VarKind::Param)
         };
-        ds.variables.insert(
-            0,
-            tspice_wave::dataset::Variable {
-                name,
-                kind: tspice_wave::dataset::VarKind::Other,
-            },
-        );
+        ds.variables
+            .insert(0, tspice_wave::dataset::Variable { name, kind });
         for r in ds.runs.iter_mut() {
             if let tspice_wave::dataset::Columns::Real(cols) = &mut r.columns {
                 cols.insert(0, vec![*v]);

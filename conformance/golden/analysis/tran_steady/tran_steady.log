@@ -1,0 +1,22 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_49629_7196/tran_steady.cir
+Start Time: Wed Oct  7 18:17:11 2026
+Options:plotwinsize=0 numdgt=16
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+
+Steady state detection information:
+Continuous switching mode steady state detected at time 0.0011000099999999998s. 10/10 clock cycles processed.
+Time span: 0.00010000999999999999s
+Switching frequency: 99990.00099990002Hz
+
+Total elapsed time: 0.450 seconds.
+Total iterations: 3648
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_49629_7196/tran_steady.cir
+

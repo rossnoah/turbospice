@@ -274,6 +274,58 @@ pub fn edge_metrics(
 }
 
 /// Compare multi-point datasets (transient, AC, DC, noise) signal by signal.
+/// `vars=exact`: the vector names of one file must match LTspice's exactly
+/// (names, case and order), and the file must exist on both sides or neither.
+pub fn compare_var_names(
+    file: &str,
+    ours: Option<&Dataset>,
+    golden: Option<&Dataset>,
+) -> Option<Check> {
+    // with the type column as the .raw has it (`transfer_function:transfer`)
+    // and the alias column (`Ix(u1:p)=Ix(u1:in+)`)
+    let names = |d: &Dataset| {
+        let types: Vec<String> = match d.meta_get("VarTypes") {
+            Some(t) => t.split('\t').map(str::to_ascii_lowercase).collect(),
+            None => d
+                .variables
+                .iter()
+                .map(|v| v.kind.raw_type_name().to_ascii_lowercase())
+                .collect(),
+        };
+        d.variables
+            .iter()
+            .enumerate()
+            .map(|(i, v)| {
+                let ty = types.get(i).map_or("", String::as_str);
+                match d.alias_of(&v.name) {
+                    Some(a) => format!("{}:{ty}={a}", v.name),
+                    None => format!("{}:{ty}", v.name),
+                }
+            })
+            .collect::<Vec<_>>()
+    };
+    let detail = match (ours, golden) {
+        (None, None) => return None,
+        (Some(_), None) => format!("we write a {file}; LTspice does not"),
+        (None, Some(_)) => format!("LTspice writes a {file}; we do not"),
+        (Some(o), Some(g)) => {
+            let (a, b) = (names(o), names(g));
+            if a == b {
+                return Some(Check {
+                    kind: "struct".into(),
+                    name: format!("{file} vectors"),
+                    pass: true,
+                    error: 0.0,
+                    limit: 0.0,
+                    detail: format!("{} vectors", a.len()),
+                });
+            }
+            format!("ours [{}] vs LTspice [{}]", a.join(" "), b.join(" "))
+        }
+    };
+    Some(fail("struct", format!("{file} vectors"), detail))
+}
+
 pub fn compare_waves(ours: &Dataset, golden: &Dataset, meta: &CaseMeta) -> Vec<Check> {
     let l = &meta.limits;
     let mut out = Vec::new();
@@ -284,6 +336,26 @@ pub fn compare_waves(ours: &Dataset, golden: &Dataset, meta: &CaseMeta) -> Vec<C
             format!("{} runs vs LTspice {}", ours.runs.len(), golden.runs.len()),
         ));
         return out;
+    }
+    // A transient must cover the same time span (a `.tran steady` run stops
+    // early and may keep only its last cycles).
+    if golden.analysis == tspice_wave::dataset::AnalysisKind::Transient {
+        for (r, (gr, or)) in golden.runs.iter().zip(&ours.runs).enumerate() {
+            let (gx, ox) = (gr.axis(), or.axis());
+            if let (Some(&g0), Some(&g1), Some(&o0), Some(&o1)) =
+                (gx.first(), gx.last(), ox.first(), ox.last())
+            {
+                let span = (g1 - g0).abs().max(1e-300);
+                let err = ((o0 - g0).abs()).max((o1 - g1).abs()) / span;
+                out.push(check(
+                    "struct",
+                    format!("run {} time span", r + 1),
+                    err,
+                    1e-3,
+                    format!("ours {o0:e}..{o1:e} vs LTspice {g0:e}..{g1:e}"),
+                ));
+            }
+        }
     }
     let switching = meta.edge_level.is_some();
     for (gi, gv) in golden.variables.iter().enumerate().skip(1) {

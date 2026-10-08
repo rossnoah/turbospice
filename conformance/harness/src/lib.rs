@@ -240,6 +240,18 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
             &case.meta.signals,
         ));
     }
+    if case.meta.exact_vars {
+        checks.extend(compare::compare_var_names(
+            "raw",
+            ours.main.as_ref(),
+            golden.main.as_ref(),
+        ));
+        checks.extend(compare::compare_var_names(
+            "op.raw",
+            ours.op.as_ref(),
+            golden.op.as_ref(),
+        ));
+    }
     // .meas against LTspice's database, evaluated by tspice-wave on our data
     if let (Some(dbp), Some(o)) = (case.golden_db(), &ours.main)
         && let Ok((_, rows)) = meas::db::read_db(&dbp)
@@ -248,7 +260,12 @@ pub fn run_case(case: &Case, sim: &dyn Simulator) -> TestReport {
             .into_iter()
             .filter_map(Result::ok)
             .collect();
-        let mut results = meas::evaluate(&stmts, o, &[]);
+        // the simulator's own results when it has them (they see the data
+        // as LTspice's measurements do: stepped .op plot, stored precision)
+        let mut results = match &ours.meas {
+            Some(r) if !r.is_empty() => r.clone(),
+            _ => meas::evaluate(&stmts, o, &[]),
+        };
         // `.fra` margins (LTspice stores them as measurements)
         if results.is_empty() {
             results.push(Vec::new());

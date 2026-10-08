@@ -98,6 +98,9 @@ pub struct Engine {
     /// Unknown that failed to converge in the last failed Newton solve.
     pub last_trouble: Option<String>,
     debug_newton: bool,
+    /// LTspice never reports an OP "found by inspection" when the circuit
+    /// has A-devices, even with every source zero (oracle).
+    no_inspection: bool,
     /// Global factor on all independent sources (`.tran startup`).
     pub src_scale: f64,
     pub uic_inductor_ics: Vec<(usize, f64)>,
@@ -116,6 +119,28 @@ fn opt_f64(opts: &tspice_netlist::circuit::Options, key: &str, default: f64) -> 
 
 fn tspice_units_parse(s: &str) -> Option<f64> {
     s.trim().parse::<f64>().ok()
+}
+
+/// Whether LTspice reports a pin current for this subcircuit pin: some
+/// element line of the subcircuit body connects to it through a terminal
+/// that carries current, or a nested instance does. A pin that only feeds
+/// the controlling inputs of E/G sources or switches (the inputs of
+/// LTspice's `opamp` model), or nothing at all, gets no `Ix` vector (oracle).
+fn pin_conducts(ckt: &FlatCircuit, pin: &tspice_netlist::circuit::SubcktPin) -> bool {
+    pin.terminals.iter().any(|&(ei, ti)| {
+        let e = &ckt.elements[ei as usize];
+        let parent = e.name.rsplit_once(':').map_or("", |(p, _)| p);
+        if parent != pin.instance {
+            return true; // through a nested instance's pin
+        }
+        let control_only = matches!(
+            e.kind,
+            ElementKind::Vcvs | ElementKind::Vccs | ElementKind::VSwitch
+        ) && ti >= 2;
+        // a URC line's terminals give no pin current either (oracle,
+        // subckt/adv_lines_sub)
+        !control_only && e.kind != ElementKind::Urc
+    })
 }
 
 impl Engine {
@@ -283,14 +308,8 @@ impl Engine {
         let mut pin_wires: Vec<(usize, usize)> = Vec::new();
         for pin in &ckt.subckt_pins {
             let name = format!("Ix({}:{})", pin.instance, pin.pin);
-            let wanted = if ckt.saves.is_empty() {
-                !pin.instance.contains(':')
-            } else {
-                ckt.saves
-                    .iter()
-                    .any(|p| crate::output::glob_match(p, &name))
-            };
-            if !wanted {
+            let wanted = crate::output::keep_pin_current(&ckt.saves, &pin.instance);
+            if !wanted || !pin_conducts(ckt, pin) {
                 continue;
             }
             let Some(&(e0, t0)) = pin.terminals.first() else {
@@ -702,6 +721,7 @@ impl Engine {
             warnings,
             last_trouble: None,
             debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
+            no_inspection: ckt.elements.iter().any(|e| e.kind == ElementKind::Special),
             src_scale: 1.0,
             uic_inductor_ics,
             probe_vals: vec![0.0; probe_idx.len()],
@@ -974,11 +994,13 @@ impl Engine {
             };
             match self.newton(&ctl) {
                 Ok(_) => {
-                    return Ok(if self.x.iter().all(|v| v.abs() < 1e-24) {
-                        OpMethod::Inspection
-                    } else {
-                        OpMethod::DirectNewton
-                    });
+                    return Ok(
+                        if !self.no_inspection && self.x.iter().all(|v| v.abs() < 1e-24) {
+                            OpMethod::Inspection
+                        } else {
+                            OpMethod::DirectNewton
+                        },
+                    );
                 }
                 Err(e) => last_fail = e,
             }

@@ -1,0 +1,13 @@
+* Source Trigger=V(t) on a ramp with tripdv/tripdt: the B-source planning rule with the
+* distance to the 0.5 threshold in place of tripdv gives a tripdt step every few capped
+* steps, more often near 0.5, none after firing. INTEG of a square only matches to
+* round-off on the same time grid.
+* tspice: tier=tolerance reltol=1e-8
+V1 t 0 PWL(0 0 10u 1)
+V2 out 0 PWL(0 0 1u 1 2u 0) Trigger=V(t) tripdv=0.01 tripdt=5n
+R1 out 0 1k
+.tran 0 20u
+.meas tran integ1 INTEG V(t)*V(t)
+.meas tran tfire FIND time WHEN V(out)=0.005 RISE=1
+.options plotwinsize=0 numdgt=16
+.end

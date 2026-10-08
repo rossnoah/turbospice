@@ -624,21 +624,16 @@ impl InductorGroup {
         for (kname, names, k) in std::mem::take(&mut self.pending_k) {
             let mut ids = Vec::new();
             for n in &names {
-                // A schematic inductor whose InstName does not start with
-                // `L` is netlisted as `L§<name>`; K statements may use the
+                // A schematic inductor `L§<name>` is called `<name>`
+                // (the netlist strips the prefix), so K statements use the
                 // bare InstName (LTspice, examples/Educational/Electrometer).
-                let alt = match n.rsplit_once(':') {
-                    Some((path, leaf)) => format!("{path}:l§{leaf}"),
-                    None => format!("l§{n}"),
-                };
-                if let Some(nl) = nonlinear.iter().find(|x| **x == *n || **x == alt) {
+                if let Some(nl) = nonlinear.iter().find(|x| **x == *n) {
                     return Err(SimError::Setup(format!(
                         "{kname}: Mutual inductance statements aren't supported between non-linear inductors: {nl}."
                     )));
                 }
                 let i = *idx
                     .get(n)
-                    .or_else(|| idx.get(&alt))
                     .ok_or_else(|| SimError::Setup(format!("{kname}: unknown inductor {n}")))?;
                 ids.push(i);
                 in_k[i] = true;

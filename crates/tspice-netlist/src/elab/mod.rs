@@ -117,6 +117,7 @@ struct Overrides {
     sources: Vec<(String, f64)>,
     models: Vec<(String, String, f64)>,
     record: Vec<(String, f64)>,
+    stepped_sources: Vec<String>,
 }
 
 /// Elaborate a parsed netlist into its run plan.
@@ -156,6 +157,7 @@ pub fn elaborate(netlist: &Netlist, opts: &ElabOptions) -> Result<ElabResult, El
                 sources: Vec::new(),
                 models: Vec::new(),
                 record: Vec::new(),
+                stepped_sources: Vec::new(),
             };
             let mut rem = idx;
             for d in &dims {
@@ -166,7 +168,10 @@ pub fn elaborate(netlist: &Netlist, opts: &ElabOptions) -> Result<ElabResult, El
                 match &d.target {
                     StepTarget::Param(p) => ov.params.push((p.clone(), v)),
                     StepTarget::Temp => ov.temp = Some(v),
-                    StepTarget::Source(s) => ov.sources.push((s.clone(), v)),
+                    StepTarget::Source(s) => {
+                        ov.sources.push((s.clone(), v));
+                        ov.stepped_sources.push(d.name.clone());
+                    }
                     StepTarget::Model { model, param, .. } => {
                         ov.models.push((model.clone(), param.clone(), v))
                     }
@@ -485,6 +490,7 @@ fn build_run(
     b.collapse_pins();
     directives::check_analyses(&b, &dirs);
     b.c.step_params = ov.record.clone();
+    b.c.stepped_sources = ov.stepped_sources.clone();
     b.c
 }
 

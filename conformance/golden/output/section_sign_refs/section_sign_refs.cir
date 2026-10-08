@@ -1,0 +1,31 @@
+* References to section-sign elements use the bare name: I(LOAD) in B sources and .meas,
+* F1 controlled by VIN (V§VIN), K1 coupling LA (L§LA), .save V(u1:n1) / I(u1:R5) inside X§U1.
+* tspice: tier=tolerance vars=exact
+V§VIN in 0 SINE(0 1 1k)
+R§LOAD in a 1k
+R1 a 0 1k
+B1 b1 0 V=I(LOAD)*1k
+Rb1 b1 0 1k
+F1 0 f1 VIN 1
+Rf1 f1 0 1k
+L§LA a c 1m
+Rc c 0 10
+L2 d 0 1m
+Rd d 0 10
+K1 LA L2 0.5
+X§U1 a out sub
+Rl out 0 1k
+.subckt sub p q
+R1 p n1 1k
+R§R5 n1 q 1k
+.ends
+.tran 0 1m
+.save V(a) V(b1) V(f1) V(d) I(LOAD) V(u1:n1) I(u1:R1) I(u1:R5)
+.meas tran m1 MAX I(LOAD)
+.meas tran m2 MAX V(b1)
+.meas tran m4 MAX V(f1)
+.meas tran m6 MAX V(d)
+.meas tran m7 MAX V(u1:n1)
+.meas tran m8 MAX I(u1:R5)
+.options numdgt=16 plotwinsize=0
+.end
