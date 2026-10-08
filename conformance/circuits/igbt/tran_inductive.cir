@@ -1,0 +1,13 @@
+* IGBT chopper: inductive load with a freewheeling diode, two switching cycles (turn-off tail and diode recovery)
+* tspice: tier=tolerance reltol=5e-3 edge_level=mid signals=V(c),V(g),Ic(Z1),I(L1) reason="the diode-recovery turn-on edge lands a few ns apart, so edges are compared by timing"
+Z1 c g 0 MI
+L1 vcc c 200u
+D1 c vcc DF
+Vcc vcc 0 200
+Vg in 0 PULSE(0 15 1u 100n 100n 8u 20u)
+Rg in g 10
+.model MI NIGBT(Tau=2u)
+.model DF D(Is=1e-12 Rs=5m Cjo=200p Tt=50n)
+.tran 0 42u 0 5n
+.options numdgt=16 plotwinsize=0
+.end

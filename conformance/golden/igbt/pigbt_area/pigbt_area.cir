@@ -1,0 +1,14 @@
+* PIGBT (polarity mirror), instance area (m^2, replaces the model value) and m
+* tspice: tier=tolerance signals=Ic(Z1),Ic(Z2),Ic(Z3)
+Z1 c g 0 PI
+Z2 c2 g2 0 NI 2e-5
+Z3 c2 g2 0 NI m=3
+V1 c 0 0
+V2 g 0 0
+V4 g2 0 10
+.model PI PIGBT
+.model NI NIGBT
+.dc V1 -20 -0.05 0.05 V2 list -8 -15
+E1 c2 0 c 0 -1
+.options numdgt=16 plotwinsize=0
+.end

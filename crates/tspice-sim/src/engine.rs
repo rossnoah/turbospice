@@ -24,6 +24,7 @@ use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
 use crate::devices::fra::FraGroup;
 use crate::devices::ichold::IcHoldGroup;
+use crate::devices::igbt::IgbtGroup;
 use crate::devices::jfet::JfetGroup;
 use crate::devices::laplace::LaplaceGroup;
 use crate::devices::ltra::LtraGroup;
@@ -159,6 +160,7 @@ impl Engine {
         let mut bjt = BjtGroup::default();
         let mut jfet = JfetGroup::default();
         let mut mesfet = MesfetGroup::default();
+        let mut igbt = IgbtGroup::default();
         let mut vbic = VbicGroup::default();
         let mut mos = MosGroup::default();
         let mut bsim3 = Bsim3Group::default();
@@ -463,6 +465,7 @@ impl Engine {
                     let kind = m.map(|m| m.kind.to_ascii_lowercase()).unwrap_or_default();
                     match kind.as_str() {
                         "nmf" | "pmf" => mesfet.add(e, m, &p)?,
+                        "nigbt" | "pigbt" => igbt.add(e, m, &p)?,
                         _ => {
                             return Err(SimError::Unsupported(format!(
                                 "{}: Z element with model type `{kind}`",
@@ -600,6 +603,7 @@ impl Engine {
         push!(bjt);
         push!(jfet);
         push!(mesfet);
+        push!(igbt);
         push!(vbic);
         push!(mos);
         push!(bsim3);

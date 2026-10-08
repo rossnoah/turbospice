@@ -1,0 +1,9 @@
+* IGBT DC with non-default bipolar and MOS parameters (Jsne, Tau, mobilities, NB, WB, Theta, KF, subthres)
+* tspice: tier=tolerance signals=Ic(Z1),Ie(Z1)
+Z1 c g 0 NI
+V1 c 0 0
+V2 g 0 0
+.model NI NIGBT(Jsne=2e-13 Tau=3u MUN=1200 MUP=400 NB=1e14 WB=1.2e-4 Theta=0.05 KF=0.7 KP=1.2 Vt=5.2 subthres=0.05 area=3e-5 agd=1e-5 BVF=0.5)
+.dc V1 0.02 30 0.04 V2 list 5.4 8 12 18
+.options numdgt=16 plotwinsize=0
+.end

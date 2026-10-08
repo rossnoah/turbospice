@@ -63,6 +63,17 @@ fn rel_err(ours: Complex64, golden: Complex64, l: &Limits) -> f64 {
 
 /// Compare datasets that hold one point per run (`.op`, `.tf`, stepped `.op`).
 pub fn compare_points(kind: &str, ours: &Dataset, golden: &Dataset, l: &Limits) -> Vec<Check> {
+    compare_points_only(kind, ours, golden, l, &[])
+}
+
+/// [`compare_points`] restricted to `signals` (all variables if empty).
+pub fn compare_points_only(
+    kind: &str,
+    ours: &Dataset,
+    golden: &Dataset,
+    l: &Limits,
+    signals: &[String],
+) -> Vec<Check> {
     let mut out = Vec::new();
     if ours.runs.len() != golden.runs.len() {
         out.push(fail(
@@ -73,6 +84,9 @@ pub fn compare_points(kind: &str, ours: &Dataset, golden: &Dataset, l: &Limits) 
         return out;
     }
     for (gi, gv) in golden.variables.iter().enumerate() {
+        if !signals.is_empty() && !signals.iter().any(|s| s.eq_ignore_ascii_case(&gv.name)) {
+            continue;
+        }
         let Some(oi) = find_var(ours, &gv.name) else {
             out.push(fail(
                 "struct",

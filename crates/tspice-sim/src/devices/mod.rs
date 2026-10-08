@@ -37,6 +37,7 @@ pub mod controlled;
 pub mod diode;
 pub mod fra;
 pub mod ichold;
+pub mod igbt;
 pub mod jfet;
 pub mod junction;
 pub mod kernel;
