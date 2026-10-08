@@ -1242,3 +1242,37 @@ From the LTspice 26.1.1 goldens added by the coverage sweeps (`conformance/golde
 | `coverage/directives/opt_misc_accepted`: `.options baudrate=1meg delay=0 ...` | The `.raw` header has `Baudrate: 1e+06` and `Eye Diagram delay: 0` right after `Command:`. The raw writer now writes both when the dataset carries them. |
 | `coverage/directives/ac_list`: `.ac list 1k 10 2.5kHz 100` | `Flags: complex double forward linear`: a list sweep is "forward" even when its frequencies go down. |
 | `coverage/directives/dc_dec`, `dc_oct`: `.dc dec`/`.dc oct` | `Flags: real double forward log`. |
+
+## Front-end parity: sources, expressions, `.meas`, options and `.machine` (front-end workstream, 2026-10-08)
+
+Oracle: LTspice 26.1.1 via `re/scripts/ltspice-run`, plus the coverage goldens in
+`conformance/golden/coverage/`. `.options numdgt=16 plotwinsize=0` throughout.
+
+| Topic | Circuit | Observed |
+|---|---|---|
+| Instance text values | `R2 a 0 1k mfg=foo pn=bar type=X7R`, `C1 a 0 1n mfg=foo pn=bar type=X7R`, `R1 a 0 1k tc1=foo`, `R2 a 0 1k foo=bar` | `mfg=`/`pn=` with an undefined bare word are accepted on R, C and L; `type=` on C. `type=` on R or L and `foo=` give `Unknown parameter`; `tc1=foo` gives `No such parameter defined.` |
+| Model types | `models/types/types_bjt_lateral`, `types_vdmos_np` | `LNPN`/`LPNP` are BJTs with a lateral substrate; `NVDMOS`/`PVDMOS` are VDMOS of that polarity. |
+| `{'expr'}` | `V1 n1 0 {'a+2'}` | The quoted text inside braces is the expression (5 V with a=3). |
+| PWL REPEAT from 0 | `REPEAT FOR 3 (0 0 1u 1 2u 0)`; `(0 1 1u 0)`; `PWL 0 0 1u 2 REPEAT FOR 2 (0 1 1u 0)` | The first point of each pass falls on the last point of the previous one and is joined when the values agree. Otherwise: `Conflict: Last value differs from first value.` (between passes), `Conflict: This value differs from the previous value (2) at the same time point.` (against the points before the block). |
+| EXP defaults | `EXP(0 1 0 1u)`, `EXP(0 1 1u 1u)`, `EXP(0 1 1u 1u 0.5u)`, `EXP(0 1 1u 1u 0)`, `EXP(0 1 1u)`, `EXP(2 -1 0 3u)` with `.tran 0 20u 0 40n`, `.tran 0 20u 0 1u`, `.tran 10n 40u` | A zero Td2 means Td1 + hmax/1000 and a zero Tau2 means hmax/1000 (hmax = the `.tran` maximum step, else Tstop/1024; 40 ps, 1 ns and 39 ps in the three runs). With an explicit Td2 < Td1 and Tau2 zero, Tau2 takes Tau1 and the first exponential gets the tiny one. Otherwise V = V1 + (V2-V1)·(r(Td1,Tau1) − r(Td2,Tau2)) with r = 0 before its delay, also before Td1: `EXP(0 1 1u 1u)` reads −0.368 at 2 us, `EXP(0 1 2u 0 1u 1u)` −0.393 at 1.5 us. |
+| PULSE | `PULSE(0 1 0 2u 2u 3u 5u)` | With Trise+Ton+Tfall > Tperiod the period becomes Trise+Ton+Tfall (7 us). |
+| PULSE halfsine | `PULSE(0 1 1u 1u 1u 2u 6u) halfsine` | Edges are half-cosines: 0.1465 a quarter into the rise. |
+| `I ... R=` | `I2 b 0 R=500` with 1 V | A 500 ohm resistor: I(I2) = 2 mA. |
+| I(V) with Cpar | `V1 a 0 PULSE(...) Rser=100 Cpar=10n` | I(V1) includes the Cpar current. |
+| B-source `ic=` | `B1 d 0 V=ddt(V(a))*1u ic=0.25`, `V=V(a)*2+1 ic=0.25`, `I=... ic=0.25`; `.tran 0 3u 0 10n`, `.tran 1p 3u 0 10n`, `.tran 0 30u 0 100n` | The output is `ic` at the transient's operating point and up to t1 = 5e-4·hmax, then a linear blend into the expression ends at t2 = 1.5e-3·hmax (0.25 up to 5 ps, 0.215 at 6.4 ps, 0.055 at 12.8 ps, the expression from 15 ps with hmax = 10 ns; ten times later with hmax = 100 ns; unchanged by Tstep). When the circuit is zero without the forced values the OP is "found by inspection" and the t=0 row is 0. |
+| Boolean threshold | `B1 b1 0 V=buf(V(h))` with V(h) = 0.5 | 0.5 is true for buf/inv/!/~/if/&/|/^. |
+| `.meas` trigonometry | `.meas TRAN s2 PARAM sin(pi/6)`, `atan(1)`, `.meas AC s FIND sin(V(b)) AT 1k` | Degrees, also on complex data: `sin(pi/6)` = 0.00913840, `atan(1)` = 45, `asin(0.5)` = 30. sinh() is unchanged. |
+| `.meas` table() | `PARAM table(1.5,1,10,2,20)`, `FIND table(V(in),0,0,1,10,2,15) AT 0.25m` | Piecewise linear: 15 and 5. |
+| `.meas` TD | `V(a)=PWL(0 0 10 10)`, `.tran 0 10 0 1` (samples 4.07, 5.07 s), `WHEN V(a)=4.5 TD=...` | A crossing slightly before TD still counts: TD = 4.57 finds 4.5, TD = 4.574 does not; with `.tran 0 10 0 0.5`, a crossing at 4.6 counts for TD = 4.62, not 4.64. That is about 7.2% of the sample interval holding the crossing. |
+| `.meas` WHEN at the end | `.dc V1 0 2 0.5`, `.meas DC vx WHEN V(a)=2` | Met at the last point: `vx: V(a)=2 AT 2`. |
+| `.tran uic` first row | `coverage/directives/tran_uic`, `tran_uic_vsrc`; `tran_modifiers_mixed` (`startup UIC`) | Every value is 0 except a voltage source's current, which holds the source voltage; with `startup` it is 0 too. |
+| Value limit | `V1 n1 0 {1e250/1e100}`, `.param a=1e250` + `{a/1e100}`, `{(1e300*10)/1e100}`, `{1e199*1e1}` | 1e150, 1e150, 1e200, 1e200: an instance value is limited to ±1e200, intermediate results and `.param` values are not. |
+| `.options` in `.subckt` | `.options gmin=1e-10` (also `.opt`) inside a `.subckt`, used or not | Fatal: `Expected a sequence <directive or device instantiation end of line> here.` |
+| `.step` in a `.lib` | `coverage/directives/lib_step` | Applied (two runs). |
+| `.loadbias` | `coverage/directives/loadbias`; a missing file | The `.nodeset` lines of the file apply; a missing file is fatal (`File not found.`). |
+| `.step` of a model parameter | `.step NPN QX(BF) list 50 100` with `.op` | The stepped-OP vector is named `bf` with type `npn` (`n` / `d` for `.step D dd(N)`). |
+| `.param` scope | `coverage/directives/subckt_param_scope` | Lexical: a subcircuit defined at the top level sees the top-level value even when instantiated inside a subcircuit that sets its own. |
+| gfloat | `I1 0 y 1u`, `R1 x y 1k`, `C1 x 0 1p`, `C2 y 0 1p`; `I2 0 q 1u`, `R2 p q 1k`, `R3 q r 1k`, `C3 r 0 1p` | `WARNING: Node x is floating.`, `WARNING: Node r is floating.`; V = 1e6 V: one gfloat (1e-12) to ground at the far node of the capacitor that reaches the part, not at every node. gfloat and gfarad·C are limited to gmin (`opt_gfloat_value`, `opt_gfarad`, `opt_gfarad_gmin`). |
+| `.machine` | `coverage/directives/machine_*` | `.output` is a voltage source (1m with a 1k load reads V(o) = 1m), 0 at the OP. After each accepted point the rules (wildcards first) are checked, the first true one moves the state, and the outputs are recomputed and hold until the next point. Steps over which an applicable rule turns true are rejected (h/8) down to about 1.5 ps near t = 0.1–0.5 ms; the threshold grows with t (a 3.8 ps crossing step is accepted at 3.05 ms), which we don't reproduce. |
+| Diode instance params | `coverage/elements/d_series_n`, `models/diode/diode_dc5` | `n=` is a series count (n times the voltage of one diode); `rpar=` sits across the junction behind Rs (10 ohm with Rs=10 carries V/20); `mfactor`/`mfact` are aliases of `m` (also on R). |
+| `rand()` | `B1 r 0 V=rand(time)` sampled at n + 0.5 | rand(n) = k/2^32 with k(0) = 2^31 (0.5), k(1) = 0x4FD2F361, k(2) = 0x836A1091, k(3) = 0x3B89E0D3, ...: not a common 32-bit integer hash (murmur3 fmix32, Wang, Jenkins, PCG, xorshift tried, with and without the top bit). Not matched. |
