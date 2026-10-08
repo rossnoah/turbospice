@@ -1,0 +1,17 @@
+* IGBT off-state (Vge = 0) small-signal gate current with the collector driven: Hefner's Cdg
+* plus LTspice's gate-drain coupling of 1% of Cgs*(Area-Agd) (0.0100 at 10-50 V; scales with
+* Cgs and Area-Agd, not with Coxd). Z2 has 100x smaller Cgs, where the coupling vanishes
+* tspice: tier=tolerance vars=any nrms=5e-2 maxerr=5e-2 signals=I(Vg1),I(Vg2) reason="the remaining 2-4% (Z2 too) is the share through Hefner's Cdg: the internal MOS drain follows the collector slightly more in tspice, the open off-state Coss difference"
+.model MA NIGBT(Area=1.5e-5 Agd=5e-6 Kp=4 Vt=5.3 Tau=1e-6 Wb=9e-5 Nb=2e14 Cgs=1e-8 Coxd=3.5e-8)
+.model MB NIGBT(Area=1.5e-5 Agd=5e-6 Kp=4 Vt=5.3 Tau=1e-6 Wb=9e-5 Nb=2e14 Cgs=1e-10 Coxd=3.5e-8)
+.param vc=10
+Vc1 c1 0 {vc} AC 1
+Vg1 g1 0 0
+Z1 c1 g1 0 MA
+Vc2 c2 0 {vc} AC 1
+Vg2 g2 0 0
+Z2 c2 g2 0 MB
+.ac list 100k 1Meg
+.step param vc list 10 50
+.options numdgt=16 plotwinsize=0
+.end

@@ -533,14 +533,20 @@ def igbt_test(i: dict) -> T:
     t.add(f"* VCE(on) at IC = {g(ic)} A, VGE = {g(vge)} V")
     # Rser: with an ideal gate source here, LTspice stalls ("tolerance
     # relaxed") once the gate-charge fixture below starts switching.
-    t.add(f"Vgo go 0 {g(vge)} Rser=1m", f"Ico 0 co {g(ic)}", f"Zo co go 0 {n}")
-    t.m("vceon find V(co) at=0.5u")
+    # The forced currents ramp up from 0 and are read at 20 us: with them
+    # already on at the operating point, LTspice 26.1.1 finds the operating
+    # point of the whole circuit (the gate-charge IGBT held off at VCC) only by
+    # pseudo-transient, which shifts its time axis (2.474e-5 s instead of
+    # 2.5e-5 s) and leaves V(gq) at 3e-7 V. A 1 us ramp keeps the turn-on
+    # transient of the forced collector current gentle.
+    t.add(f"Vgo go 0 {g(vge)} Rser=1m", f"Ico 0 co PWL(0 0 1u {g(ic)})", f"Zo co go 0 {n}")
+    t.m("vceon find V(co) at=20u")
     t.check("vceon", "typ", [typ, 0.1], "VCE(on) (typical)")
     t.check("vceon", "max", [mx], "VCE(on) (limit)")
     vmin, _, vmax, ith = i["vge_th"]
     t.add(f"* VGE(th): gate tied to collector, IC = {g(ith)} A")
-    t.add(f"Ith 0 th {g(ith)}", f"Zth th th 0 {n}")
-    t.m("vgeth find V(th) at=0.5u")
+    t.add(f"Ith 0 th PWL(0 0 100n {g(ith)})", f"Zth th th 0 {n}")
+    t.m("vgeth find V(th) at=20u")
     t.check("vgeth", "range", [vmin, vmax], f"VGE(th) at IC = {g(ith)} A (limits)")
     gfe, vce, icg = i["gfe"]
     t.add(f"* gfe at VCE = {g(vce)} V, IC = {g(icg)} A (two gate voltages around the operating point)")
@@ -548,7 +554,10 @@ def igbt_test(i: dict) -> T:
     q = i["qg"]
     t.add(f"* gate charge: IC = {g(q[2])} A, VCC = {g(q[3])} V, to VGE = {g(q[4])} V")
     igq = q[0] / 10e-6
-    t.add(f"Igq 0 gq PWL(0 0 10n {g(igq)})", "Rgq gq 0 1G", f"Vqq qq 0 {g(q[3])}", f"Rqq qq cq {g(q[3] / q[2])}", f"Zq cq gq 0 {n}")
+    # Rgq 1 MOhm (not 1 GOhm): LTspice's operating point (source stepping)
+    # leaves the gate at 4 pV with 1 GOhm, 4 fV with 1 MOhm; the 15 uA it
+    # draws at 15 V is 0.3% of the gate current.
+    t.add(f"Igq 0 gq PWL(0 0 10n {g(igq)})", "Rgq gq 0 1Meg", f"Vqq qq 0 {g(q[3])}", f"Rqq qq cq {g(q[3] / q[2])}", f"Zq cq gq 0 {n}")
     t.m(f"tq trig at=5n targ V(gq) val={g(q[4])} rise=1")
     t.m(f"qg param tq*{g(igq)}")
     t.check("qg", "typ", [q[0], 0.3], "Qg (typical)")

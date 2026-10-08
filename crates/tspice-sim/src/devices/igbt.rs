@@ -342,7 +342,13 @@ impl Igbt {
         let [vds1, qcer1] = prev;
         let mut qs = [D::cst(0.0); 5];
         qs[QGS] = s * (m.cgs * (a - m.agd).max(0.0)) * vgs;
-        qs[QDG] = s * self.qdg(vdg);
+        // Beside Hefner's Cdg, LTspice couples the gate to the MOS drain
+        // with 1% of the gate-source capacitance (oracle: off-state .ac with
+        // the collector driven, gate current minus I(cdg) = 0.0100 Cgs
+        // (A - Agd) v(b) at 10-200 V; it scales with Cgs and Area - Agd, not
+        // with Coxd or Agd alone). In a gate-charge test it is most of the
+        // Miller capacitance at high Vce.
+        qs[QDG] = s * (self.qdg(vdg) + 0.01 * m.cgs * (a - m.agd).max(0.0) * vdg);
         qs[QDS] = s * (Q_E * (a - m.agd).max(0.0) * nb * wbcj);
         // emitter-base depletion charge (the Vebj law of the reference,
         // continued linearly above Vbi/2): below zero bias it is Q itself
