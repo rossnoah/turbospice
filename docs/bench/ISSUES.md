@@ -62,9 +62,9 @@ conformance circuit (named in the table), and the findings are in `re/docs/spec/
 | # | before | after | LTspice | what changed | conformance |
 |---|---|---|---|---|---|
 | 1 | tf = 2.49420234 ms (3.1 ns early), 9 965 points | tf = 2.49420546913 ms, 14 096 points | 2.49420546909 ms, 13 791 points | the switch lands just before a crossing that falls exactly on Vt; the step after an event keeps its LTE check | `switches/sw_edge_on_vt`, `timestep/switch_event_lte` |
-| 2 | aborts at 1.37 ns, I(Vdd) | completes (23 360 points) | aborts (Mp4) | a run that would abort switches to a smoothed MOS gate charge (the step at threshold under forward body bias fades out over 0.1 V) for the rest of the run, with a warning; runs LTspice completes keep its charge and its ringing | `mos/cmos_ring_tight`, `mos/charge_fwd_body`, `mos/charge_fwd_threshold` |
+| 2 | aborts at 1.37 ns, I(Vdd) | completes (1 370 points) | aborts (Mp4) | a run that would abort switches to a smoothed MOS gate charge (the step at threshold under forward body bias fades out over 0.1 V) for the rest of the run, with a warning; runs LTspice completes keep its charge and its ringing | `mos/cmos_ring_tight`, `mos/charge_fwd_body`, `mos/charge_fwd_threshold` |
 | 3 | 21 281 points, 96 696 iterations | 21 281 points, 94 768 iterations | 19 011 points, 85 581 iterations | not a controller defect (see below) | |
-| 4 | aborts at 1.40 ns, I(Vdd) | completes (8 771 points) | hangs | as 2 | |
+| 4 | aborts at 1.40 ns, I(Vdd) | completes (8 630 points) | hangs | as 2 | |
 | 5 | 4.38596 V | 4.38384 V | 4.38265 V | the rest is LTspice's Newton failure at the turn-on edge (see below) | `vdmos/buck_fine_step` |
 | 6 | > 38 M points in 60 s (killed) | 40 178 points, 0.05 s | 40 222 points | one step of iterative refinement once Newton needs a third iteration; a stall guard as a backstop | `timestep/inductor_roundoff_floor` |
 | 7 | aborts at 137.6 µs, I(Vs2) | completes (52 420 points) | completes (92 911 points) | as 6 | `timestep/sync_buck_tight` |
