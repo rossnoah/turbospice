@@ -21,7 +21,6 @@ bsim4_dc12 tier=known-diff reason="small-diff: rsh>0 with nrd/nrs: off-state lea
 bsim4_dc13 tier=known-diff reason="small-diff: instance nrd/nrs with rsh=10: off-state leakage Is 13% off (pA level)"
 # Capacitor
 cap_ac3 tier=known-diff reason="unsupported: capacitor instance lser (and rlshunt, which needs lser) ignored in .ac; 4% at 1 MHz with lser=1u"
-cap_ac6 tier=known-diff reason="error-vs-ok: capacitor instance type=X7R/C0G and mfg=/pn= string values rejected (LTspice accepts and ignores)"
 cap_tran_vc1 tier=known-diff reason="wrong-result: CAP model vc1 (linear voltage coefficient) charge differs; node voltage off by up to 0.76 V"
 cap_tran_vc2 tier=known-diff reason="wrong-result: CAP model vc2 (quadratic voltage coefficient) charge differs; off by up to 0.27 V"
 # Transmission lines
@@ -116,8 +115,6 @@ vdmos_dc4 tier=known-diff reason="wrong-result: VDMOS model l/w scale the body d
 vdmos_dc6 tier=known-diff reason="wrong-result: VDMOS instance l/w/m: LTspice ignores l/w; m=0.5 gives 0.25x body-diode current there"
 vdmos_temp1 tier=known-diff reason="small-diff: gate current I(Vg) at fA noise level (1e-14) differs"
 types_vdmos tier=known-diff reason="wrong-result: VDMOS(pchannel ...) treated as p-channel here and blows up (8.6e12 A); LTspice does not recognise pchannel"
-types_vdmos_np tier=known-diff reason="error-vs-ok: model types NVDMOS/PVDMOS not recognised (undefined model)"
-types_bjt_lateral tier=known-diff reason="error-vs-ok: model types LNPN/LPNP not recognised (4-terminal Q with substrate treated as model name)"
 # Unimplemented models (skipped as unsupported by the harness)
 b3soi_ac tier=known-diff reason="unsupported: B3SOI (level 9) not implemented"
 b3soi_dc tier=known-diff reason="unsupported: B3SOI (level 9) not implemented"
@@ -144,4 +141,3 @@ hisimhv_dcauto* tier=known-diff reason="unsupported: HiSIM-HV (level 73) not imp
 mextram_dcauto* tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
 cpl_tran_dimension tier=known-diff reason="unsupported: CPL coupled line (P element) not implemented"
 cap_ac7 tier=known-diff reason="unsupported: capacitor instance tc= (temperature coefficient) ignored; only the 27 C run matches"
-res_temp7 tier=known-diff reason="error-vs-ok: resistor instance mfg=/pn= string values rejected (LTspice accepts and ignores)"

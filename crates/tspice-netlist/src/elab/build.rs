@@ -64,9 +64,9 @@ pub(crate) struct Builder<'s> {
 pub(crate) fn model_types(letter: char) -> &'static [&'static str] {
     match letter {
         'd' => &["d"],
-        'q' => &["npn", "pnp", "lpnp"],
+        'q' => &["npn", "pnp", "lpnp", "lnpn"],
         'j' => &["njf", "pjf"],
-        'm' => &["nmos", "pmos", "vdmos"],
+        'm' => &["nmos", "pmos", "vdmos", "nvdmos", "pvdmos"],
         'z' => &["nmf", "pmf", "nigbt", "pigbt"],
         's' => &["sw", "vswitch"],
         'w' => &["csw", "iswitch"],
@@ -734,6 +734,17 @@ impl<'s> Builder<'s> {
                     .unwrap_or_else(|| p.clone());
                 model.params.insert(name, *v);
             }
+        }
+        // `NVDMOS`/`PVDMOS` are VDMOS with the channel type in the name
+        // (oracle: both accept exactly the VDMOS parameter set,
+        // crates/tspice-netlist/params.json `variants`).
+        match model.kind.as_str() {
+            "nvdmos" => model.kind = "vdmos".into(),
+            "pvdmos" => {
+                model.kind = "vdmos".into();
+                model.params.insert("pchan".into(), 1.0);
+            }
+            _ => {}
         }
         Some(model)
     }

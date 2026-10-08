@@ -314,6 +314,9 @@ impl EvalEnv for Evaluator<'_> {
     fn complex(&self) -> bool {
         self.run.columns.is_complex()
     }
+    fn trig_degrees(&self) -> bool {
+        true
+    }
     fn trace(&self, name: &str) -> Option<Vec<C>> {
         self.column(name).map(|c| c.as_ref().clone())
     }
@@ -438,6 +441,9 @@ impl EvalEnv for PointEnv<'_, '_> {
     }
     fn complex(&self) -> bool {
         self.ev.complex()
+    }
+    fn trig_degrees(&self) -> bool {
+        true
     }
     fn trace(&self, name: &str) -> Option<Vec<C>> {
         let col = self.ev.column(name)?;

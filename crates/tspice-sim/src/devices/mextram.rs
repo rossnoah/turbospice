@@ -1053,7 +1053,9 @@ impl MextramGroup {
         model: Option<&Model>,
         sp: &SimParams,
     ) -> Result<(), SimError> {
-        let ty = if model.is_some_and(|m| m.kind.eq_ignore_ascii_case("pnp")) {
+        let ty = if model.is_some_and(|m| {
+            m.kind.eq_ignore_ascii_case("pnp") || m.kind.eq_ignore_ascii_case("lpnp")
+        }) {
             -1.0
         } else {
             1.0

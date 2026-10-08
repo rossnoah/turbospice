@@ -193,6 +193,20 @@ impl<'o> Loader<'o> {
                 }
             }
             StmtKind::Subckt(def) => {
+                // LTspice rejects `.options` inside a subcircuit, used or not
+                // (oracle: "Expected a sequence <directive or device
+                // instantiation end of line> here."). In libraries errors are
+                // warnings, as for other library syntax errors.
+                for b in &def.body {
+                    if matches!(b.kind, StmtKind::Options(_)) {
+                        let msg = "Expected a sequence <directive or device instantiation end of line> here.";
+                        self.diags.push(if mode == Mode::Lib {
+                            Diagnostic::warning(DiagCode::Syntax, msg, Some(b.span))
+                        } else {
+                            Diagnostic::error(DiagCode::Syntax, msg, Some(b.span))
+                        });
+                    }
+                }
                 let mut sub = Scope::default();
                 self.add(&mut sub, &def.body, Mode::Full, false);
                 let entry = SubcktEntry {
@@ -270,6 +284,8 @@ impl<'o> Loader<'o> {
             StmtKind::LibSection { .. } => {}
             StmtKind::Global(names) => scope.globals.extend(names.iter().cloned()),
             StmtKind::End => {}
+            // reported where the subcircuit is defined
+            StmtKind::Options(_) if !top && mode == Mode::Full => {}
             _ => {
                 if mode == Mode::Full && top {
                     scope.directives.push(s.clone());

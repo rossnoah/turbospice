@@ -86,13 +86,21 @@ impl Waveform {
                     dflt = 10e-9;
                 }
                 let edge = |e: f64| if e > MIN_EDGE { e } else { dflt };
+                let (tr, tf, ton) = (edge(tr), edge(tf), ton.max(0.0));
+                // A period shorter than Trise+Ton+Tfall is stretched to it
+                // (oracle, coverage/elements/v_pulse_overlap).
+                let tper = if tper > 0.0 {
+                    tper.max(tr + ton + tf)
+                } else {
+                    tper
+                };
                 Waveform::Pulse {
                     v1,
                     v2,
                     td: td.max(0.0),
-                    tr: edge(tr),
-                    tf: edge(tf),
-                    ton: ton.max(0.0),
+                    tr,
+                    tf,
+                    ton,
                     tper,
                     ncycles,
                 }
@@ -164,7 +172,35 @@ impl Waveform {
     /// conventions: zero period = no repetition, zero SIN frequency = 1/tstop).
     /// Resolve transient-dependent defaults (LTspice uses none: a zero SINE
     /// frequency or EXP tau stays zero, see oracle OQ-X3).
-    pub fn resolve_tran(&mut self, _tstep: f64, _tstop: f64) {}
+    ///
+    /// EXP is the exception: an omitted (zero) Td2/Tau2 takes a tiny default
+    /// tied to the maximum time step `hmax` (oracle, re/docs/spec/answers.md
+    /// "EXP defaults"): Td2 = Td1 + hmax/1000 and Tau2 = hmax/1000, except
+    /// that a zero Tau2 with an explicit Td2 < Td1 takes Tau1, and the first
+    /// exponential then gets the tiny one.
+    pub fn resolve_tran(&mut self, hmax: f64, _tstop: f64) {
+        if let Waveform::Exp {
+            td1,
+            tau1,
+            td2,
+            tau2,
+            ..
+        } = self
+        {
+            let x = hmax / 1000.0;
+            if *td2 == 0.0 {
+                *td2 = *td1 + x;
+            }
+            if *tau2 == 0.0 {
+                if *td2 < *td1 {
+                    *tau2 = *tau1;
+                    *tau1 = x;
+                } else {
+                    *tau2 = x;
+                }
+            }
+        }
+    }
 
     /// Value at time `t`.
     pub fn value(&self, t: f64) -> f64 {
@@ -252,14 +288,19 @@ impl Waveform {
                 td2,
                 tau2,
             } => {
-                if t < td1 || tau1 <= 0.0 {
-                    v1
-                } else if t < td2 || tau2 <= 0.0 {
-                    v1 + (v2 - v1) * (1.0 - (-(t - td1) / tau1).exp())
-                } else {
-                    v1 + (v2 - v1) * (1.0 - (-(t - td1) / tau1).exp())
-                        - (v2 - v1) * (1.0 - (-(t - td2) / tau2).exp())
-                }
+                // A zero (omitted) tau is an instant step once its delay has
+                // passed (oracle: `EXP(2 -1 0 3u)` jumps to 5 V at once and
+                // decays back to 2 V; `EXP(0 1)` and `EXP(0 1 1m)` stay 0).
+                let rise = |td: f64, tau: f64| {
+                    if t <= td {
+                        0.0
+                    } else if tau <= 0.0 {
+                        1.0
+                    } else {
+                        1.0 - (-(t - td) / tau).exp()
+                    }
+                };
+                v1 + (v2 - v1) * (rise(td1, tau1) - rise(td2, tau2))
             }
             &Waveform::Sffm {
                 voff,
@@ -480,9 +521,13 @@ impl Waveform {
                 tau2,
                 ..
             } => {
-                if t < td1 || tau1 <= 0.0 {
+                // the active exponential: the latest delay passed with a
+                // nonzero time constant
+                let second = t >= td2 && tau2 > 0.0 && (td2 >= td1 || t < td1 || tau1 <= 0.0);
+                let first = t >= td1 && tau1 > 0.0;
+                if !first && !second {
                     f64::INFINITY
-                } else if t < td2 || tau2 <= 0.0 {
+                } else if !second {
                     let x = (t - td1) / tau1;
                     tau1 * if x < 5.0 {
                         0.1

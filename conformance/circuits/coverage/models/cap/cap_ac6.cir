@@ -1,5 +1,4 @@
 * Capacitor CAP model, ac bench: type mfg pn
-* tspice: tier=known-diff reason="error-vs-ok: capacitor instance type=X7R/C0G and mfg=/pn= string values rejected (LTspice accepts and ignores)"
 V1 a 0 1 AC 1
 Cbase a 0 MB 1n
 Ciptype0 a 0 MB 1n type=X7R

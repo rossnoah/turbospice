@@ -159,7 +159,7 @@ pub trait DeviceGroup: Send {
     }
 
     /// Resolve transient-dependent defaults of waveforms.
-    fn resolve_tran(&mut self, _tstep: f64, _tstop: f64) {}
+    fn resolve_tran(&mut self, _hmax: f64, _tstop: f64) {}
 
     /// Output variables (names) of this group, in a fixed order.
     fn outputs(&self, _out: &mut Vec<OutVar>) {}

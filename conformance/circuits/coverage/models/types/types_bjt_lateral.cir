@@ -1,5 +1,4 @@
 * BJT model types LNPN and LPNP (lateral, substrate on the base side)
-* tspice: tier=known-diff reason="error-vs-ok: model types LNPN/LPNP not recognised (4-terminal Q with substrate treated as model name)"
 Vb b 0 0
 Vc c 0 0
 Vs s 0 0

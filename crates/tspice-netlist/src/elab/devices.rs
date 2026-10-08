@@ -104,6 +104,15 @@ pub(crate) fn apply_named<'s>(
         ArgKind::Word(w) if !tspice_units::is_number(w) && frame.lookup(&fold(w)).is_none() => {
             el.extra.push(format!("{key}={w}"))
         }
+        // Vendor part data (`mfg=Acme pn=x type=X7R`): LTspice keeps an
+        // undefined bare identifier as text here and ignores it (oracle:
+        // `R1 a 0 1k mfg=foo` runs, `R1 a 0 1k tc1=foo` does not).
+        ArgKind::Expr(ExprArg {
+            src,
+            expr: Some(tspice_expr::Expr::Ident(id)),
+        }) if matches!(key, "mfg" | "pn" | "type") && frame.lookup(id).is_none() => {
+            el.extra.push(format!("{key}={}", src.trim()))
+        }
         ArgKind::Group(_) | ArgKind::Call { .. } => b.warn(
             DiagCode::Syntax,
             format!("Unexpected value for `{key}` (ignored)"),
@@ -640,6 +649,48 @@ fn vc_source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, spa
         let mut items = Vec::new();
         for g in &pos[4..] {
             flat(g, &mut items);
+        }
+        for it in items {
+            let Ok(v) = inst.frame.num(it) else { return };
+            args.push(Expr::Num(v));
+        }
+        e.exprs
+            .insert("value".into(), Expr::Call("table".into(), args));
+    } else if let Some((_, tv)) = named
+        .iter()
+        .find(|(k, _)| *k == "table" || *k == "tbl")
+        .filter(|(_, v)| matches!(v.kind, ArgKind::Expr(_)))
+    {
+        // `E1 o 0 table={V(a)} (0,0) (1,10)`: the table input is a
+        // behavioral expression and the pairs follow (elements.md, E table)
+        let ArgKind::Expr(ea) = &tv.kind else {
+            unreachable!()
+        };
+        let Some(x) = ea
+            .expr
+            .as_ref()
+            .and_then(|x| b.behavioral(inst, x, tv.span, &[]))
+        else {
+            return;
+        };
+        let mut args = vec![x];
+        let mut items: Vec<&Arg> = Vec::new();
+        fn flat<'a>(a: &'a Arg, out: &mut Vec<&'a Arg>) {
+            match &a.kind {
+                ArgKind::Group(items) => items.iter().for_each(|i| flat(i, out)),
+                _ => out.push(a),
+            }
+        }
+        for g in &pos[2..] {
+            flat(g, &mut items);
+        }
+        if items.len() < 2 || items.len() % 2 != 0 {
+            b.error(
+                DiagCode::BadValue,
+                "table= needs an even number of values (x,y pairs)",
+                tv.span,
+            );
+            return;
         }
         for it in items {
             let Ok(v) = inst.frame.num(it) else { return };

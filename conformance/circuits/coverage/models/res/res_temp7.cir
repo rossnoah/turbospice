@@ -1,5 +1,4 @@
 * Resistor RES model, temp bench: mfg pn
-* tspice: tier=known-diff reason="error-vs-ok: resistor instance mfg=/pn= string values rejected (LTspice accepts and ignores)"
 V1 a 0 1
 Rbase a 0 MB 1k
 Ripmfg0 a 0 MB 1k mfg=Acme

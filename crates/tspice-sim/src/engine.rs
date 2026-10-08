@@ -442,8 +442,8 @@ impl Engine {
                 }
                 ElementKind::CurrentSource => {
                     need(2)?;
-                    if let Some(t) = e.exprs.get("table") {
-                        // I = table(V(n+,n-)): a behavioral current
+                    if let Some(t) = e.exprs.get("table").or_else(|| e.exprs.get("i")) {
+                        // I = table(V(n+,n-)) or V(n+,n-)/R: a behavioral current
                         let mut b = e.clone();
                         b.kind = ElementKind::Behavioral;
                         b.exprs.insert("i".into(), t.clone());

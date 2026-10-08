@@ -498,9 +498,15 @@ fn tran(
     if tstop <= 0.0 {
         return Err(SimError::Setup(".tran: Tstop must be positive".into()));
     }
+    // the user's maximum step (EXP source defaults scale with it)
+    let hmax_user = spec
+        .tmaxstep
+        .or(eng.opts.maxstep)
+        .filter(|v| *v > 0.0)
+        .unwrap_or(tstop / 1024.0);
     for g in eng.groups.iter_mut() {
         g.check_tran()?;
-        g.resolve_tran(spec.tstep, tstop);
+        g.resolve_tran(hmax_user, tstop);
     }
     let mut meta = Vec::new();
     // .loadstate: continue from a saved state instead of an operating point
@@ -618,11 +624,7 @@ fn tran(
 
     // Maximum step: dTmax / `.options maxstep`, else Tstop/1024 (oracle
     // OQ-A6, also when Tstep is given).
-    let mut hmax = spec
-        .tmaxstep
-        .or(eng.opts.maxstep)
-        .filter(|v| *v > 0.0)
-        .unwrap_or(tstop / 1024.0);
+    let mut hmax = hmax_user;
     for g in &eng.groups {
         let (_, ms) = g.time_hints();
         hmax = hmax.min(ms);

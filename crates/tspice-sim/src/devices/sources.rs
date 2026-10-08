@@ -381,9 +381,9 @@ impl DeviceGroup for VSourceGroup {
             .fold(f64::INFINITY, f64::min);
         (f, f64::INFINITY)
     }
-    fn resolve_tran(&mut self, tstep: f64, tstop: f64) {
+    fn resolve_tran(&mut self, hmax: f64, tstop: f64) {
         for d in &mut self.devs {
-            d.wave.resolve_tran(tstep, tstop);
+            d.wave.resolve_tran(hmax, tstop);
         }
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {
@@ -394,14 +394,21 @@ impl DeviceGroup for VSourceGroup {
             });
         }
     }
-    fn eval_outputs(&self, x: &[f64], _st: &States, out: &mut Vec<f64>) {
+    // I(V) is the terminal current: the Cpar current is included (oracle,
+    // coverage/elements/v_rser_cpar_tran).
+    fn eval_outputs(&self, x: &[f64], st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
-            out.push(x[d.br]);
+            let mut i = x[d.br];
+            if d.cpar != 0.0 {
+                i += st.s[0][d.qpar + 1];
+            }
+            out.push(i);
         }
     }
-    fn eval_outputs_ac(&self, x: &[Complex64], _omega: f64, out: &mut Vec<Complex64>) {
+    fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {
+        let j = Complex64::new(0.0, omega);
         for d in &self.devs {
-            out.push(x[d.br]);
+            out.push(x[d.br] + (x[d.a] - x[d.b]) * (j * d.cpar));
         }
     }
     fn set_dc_override(&mut self, name: &str, value: Option<f64>) -> bool {
@@ -558,9 +565,9 @@ impl DeviceGroup for ISourceGroup {
             .fold(f64::INFINITY, f64::min);
         (f, f64::INFINITY)
     }
-    fn resolve_tran(&mut self, tstep: f64, tstop: f64) {
+    fn resolve_tran(&mut self, hmax: f64, tstop: f64) {
         for d in &mut self.devs {
-            d.wave.resolve_tran(tstep, tstop);
+            d.wave.resolve_tran(hmax, tstop);
         }
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {
