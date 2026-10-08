@@ -1,0 +1,10 @@
+{
+ "analysis": "ac",
+ "category": "analog",
+ "description": "common-emitter amp AC",
+ "family": "bjtamp",
+ "name": "bjt_ce_ac",
+ "probes": [
+  "v(out)"
+ ]
+}

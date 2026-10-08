@@ -1,0 +1,18 @@
+* sr_latch: cross-coupled NOR SR latch
+Vdd vdd 0 5
+.model NM1 NMOS(Level=1 Vto=0.7 Kp=110e-6 Gamma=0.45 Phi=0.7 Lambda=0.03 Tox=20e-9 Cgso=3e-10 Cgdo=3e-10 Cj=2e-4 Cjsw=1e-9 Mj=0.5 Mjsw=0.33 Pb=0.8)
+.model PM1 PMOS(Level=1 Vto=-0.75 Kp=45e-6 Gamma=0.5 Phi=0.7 Lambda=0.04 Tox=20e-9 Cgso=3e-10 Cgdo=3e-10 Cj=3e-4 Cjsw=1.2e-9 Mj=0.5 Mjsw=0.33 Pb=0.8)
+Vs s 0 PULSE(0 5 5e-9 1e-10 1e-10 3e-9 40e-9)
+Vr r 0 PULSE(0 5 25e-9 1e-10 1e-10 3e-9 40e-9)
+Mna1 q r 0 0 NM1 W=2e-6 L=1e-6
+Mnb1 q qb 0 0 NM1 W=2e-6 L=1e-6
+Mpa1 m1 r vdd vdd PM1 W=10e-6 L=1e-6
+Mpb1 q qb m1 vdd PM1 W=10e-6 L=1e-6
+Cy1 q 0 20e-15
+Mna2 qb s 0 0 NM1 W=2e-6 L=1e-6
+Mnb2 qb q 0 0 NM1 W=2e-6 L=1e-6
+Mpa2 m2 s vdd vdd PM1 W=10e-6 L=1e-6
+Mpb2 qb q m2 vdd PM1 W=10e-6 L=1e-6
+Cy2 qb 0 20e-15
+.tran 2e-11 120e-9
+.end

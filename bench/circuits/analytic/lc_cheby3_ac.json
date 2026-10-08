@@ -1,0 +1,26 @@
+{
+ "analysis": "ac",
+ "category": "analytic",
+ "description": "cheby LC ladder n=3, AC",
+ "family": "lcfilter",
+ "name": "lc_cheby3_ac",
+ "probes": [
+  "v(n2)"
+ ],
+ "truth": [
+  {
+   "den": [
+    0.5212802551191432,
+    1.0,
+    0.7301470293982221,
+    0.521280255119142
+   ],
+   "kind": "rational",
+   "num": [
+    0.2606401275595716
+   ],
+   "signal": "v(n2)",
+   "w0": 5620148.215774851
+  }
+ ]
+}

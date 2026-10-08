@@ -1,0 +1,20 @@
+* pfc_boost: rectified-sine fixed-duty boost (PFC-like), 40 ms
+V1 a b SIN(0 30 50)
+Rg b 0 1e6
+.model DMOD D(Is=2e-14 N=1.05 Rs=0.05 Cjo=20e-12 Vj=0.7 M=0.4 Tt=4e-9 Bv=150 Ibv=1e-6)
+.model DFAST D(Is=1e-12 N=1.0 Rs=0.01 Cjo=50e-12 Vj=0.6 M=0.5 Tt=1e-9)
+.model SWM SW(Ron=0.02 Roff=1e7 Vt=2.5 Vh=0)
+D1 a r DMOD
+D2 b r DMOD
+D3 0 a DMOD
+D4 0 b DMOD
+Cr r 0 1e-6
+L1 r x 200e-6
+Vl x sw 0
+Vg g 0 PULSE(0 5 0 1e-8 1e-8 6e-6 2e-5)
+S1 sw 0 g 0 SWM
+D5 sw out DFAST
+C1 out 0 220e-6
+RL out 0 200
+.tran 4e-7 40e-3
+.end

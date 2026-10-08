@@ -1,0 +1,11 @@
+* bandgap_diode: diode Delta-Vbe bandgap (behavioral sum), temperature sweep
+Vcc vcc 0 5
+.model DMOD D(Is=2e-14 N=1.05 Rs=0.05 Cjo=20e-12 Vj=0.7 M=0.4 Tt=4e-9 Bv=150 Ibv=1e-6)
+I1 vcc a 10e-6
+D1 a 0 DMOD
+I2 vcc x 10e-6
+D2 x 0 DMOD 8
+B1 ref 0 V=V(a)+10*V(a,x)
+Rr ref 0 1e6
+.dc temp -40 125 5
+.end

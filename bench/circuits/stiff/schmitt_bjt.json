@@ -1,0 +1,32 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "compare": "features",
+ "description": "emitter-coupled BJT Schmitt trigger",
+ "family": "schmitt",
+ "features": [
+  {
+   "edge": "rise",
+   "kind": "cross",
+   "level": 3.0,
+   "n": 2,
+   "name": "t_up",
+   "probe": "v(c2)",
+   "scale": 1e-06
+  },
+  {
+   "edge": "fall",
+   "kind": "cross",
+   "level": 3.0,
+   "n": 2,
+   "name": "t_dn",
+   "probe": "v(c2)",
+   "scale": 1e-06
+  }
+ ],
+ "name": "schmitt_bjt",
+ "probes": [
+  "v(c2)"
+ ],
+ "tstop": 0.003
+}

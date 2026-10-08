@@ -1,0 +1,48 @@
+{
+ "analysis": "tran",
+ "category": "analytic",
+ "description": "inverting lossy integrator, E-source opamp A=1e5",
+ "family": "opamp",
+ "name": "lossy_integrator_step",
+ "probes": [
+  "v(out)"
+ ],
+ "truth": [
+  {
+   "kind": "modes",
+   "modes": [
+    {
+     "a0": 0.9979930360145546,
+     "a1": -99.89910190707386,
+     "poles": [
+      [
+       -100.09999900001,
+       0.0
+      ]
+     ],
+     "res": [
+      [
+       -0.9979930360145545,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "offset": -0.0,
+   "signal": "v(out)",
+   "terms": [
+    [
+     0.001,
+     999.9999999999995,
+     0
+    ],
+    [
+     0.0011,
+     -999.9999999999995,
+     0
+    ]
+   ]
+  }
+ ],
+ "tstop": 0.06
+}

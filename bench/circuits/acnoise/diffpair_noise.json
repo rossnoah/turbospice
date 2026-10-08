@@ -1,0 +1,11 @@
+{
+ "analysis": "noise",
+ "category": "acnoise",
+ "description": "BJT differential pair noise",
+ "family": "noise",
+ "name": "diffpair_noise",
+ "probes": [
+  "onoise",
+  "inoise"
+ ]
+}

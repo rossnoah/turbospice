@@ -1,0 +1,9 @@
+* sallenkey_ac: unity-gain Sallen-Key LP, AC
+V1 in 0 DC 0 AC 1
+R1 in a 10000
+R2 a b 10000
+C1 a out 2.2e-09
+C2 b 0 1e-09
+E1 out 0 b 0 1
+.ac dec 40 10 1e7
+.end

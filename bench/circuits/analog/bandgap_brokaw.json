@@ -1,0 +1,10 @@
+{
+ "analysis": "dc",
+ "category": "analog",
+ "description": "Brokaw-style bandgap with ideal amplifier, temperature sweep",
+ "family": "bandgap",
+ "name": "bandgap_brokaw",
+ "probes": [
+  "v(b)"
+ ]
+}

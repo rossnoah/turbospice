@@ -1,0 +1,27 @@
+{
+ "analysis": "tran",
+ "category": "stiff",
+ "description": "switch opens an inductor, flyback-diode clamp",
+ "family": "kick",
+ "features": [
+  {
+   "kind": "value_at",
+   "name": "il_end",
+   "probe": "i(vl)",
+   "x": 0.002
+  },
+  {
+   "from": 0.0009,
+   "kind": "max",
+   "name": "vpeak",
+   "probe": "v(d)",
+   "to": 0.003
+  }
+ ],
+ "name": "inductive_kick_clamped",
+ "probes": [
+  "i(vl)",
+  "v(d)"
+ ],
+ "tstop": 0.003
+}

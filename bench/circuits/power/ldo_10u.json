@@ -1,0 +1,27 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "description": "LDO (PMOS pass + macromodel amp), load step 1->100 mA, CL=1e-05",
+ "family": "ldo",
+ "features": [
+  {
+   "from": 0.00035,
+   "kind": "avg",
+   "name": "vout_final",
+   "probe": "v(out)",
+   "to": 0.0004
+  },
+  {
+   "from": 0.00019,
+   "kind": "min",
+   "name": "undershoot",
+   "probe": "v(out)",
+   "to": 0.0003
+  }
+ ],
+ "name": "ldo_10u",
+ "probes": [
+  "v(out)"
+ ],
+ "tstop": 0.0006
+}

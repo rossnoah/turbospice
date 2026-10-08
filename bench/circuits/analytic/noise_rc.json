@@ -1,0 +1,29 @@
+{
+ "analysis": "noise",
+ "category": "analytic",
+ "description": "RC low-pass output noise",
+ "family": "noise",
+ "name": "noise_rc",
+ "probes": [
+  "onoise"
+ ],
+ "truth": [
+  {
+   "kind": "noise",
+   "signal": "onoise",
+   "terms": [
+    {
+     "c": 1.6576071894e-16,
+     "den": [
+      1.0,
+      1e-05
+     ],
+     "num": [
+      1.0
+     ],
+     "w0": 1.0
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "analysis": "tran",
+ "category": "digital",
+ "compare": "features",
+ "description": "11-stage CMOS ring oscillator (l1)",
+ "family": "ring",
+ "features": [
+  {
+   "edge": "rise",
+   "from": 8.800000000000001e-08,
+   "kind": "period",
+   "level": 2.5,
+   "name": "period",
+   "probe": "v(n0)",
+   "to": 2.6400000000000003e-07
+  },
+  {
+   "from": 1.3200000000000002e-07,
+   "kind": "pp",
+   "name": "swing",
+   "probe": "v(n0)",
+   "to": 2.6400000000000003e-07
+  }
+ ],
+ "name": "ring_l1_11",
+ "physics": [
+  {
+   "feature": "period",
+   "kind": "periodicity",
+   "probe": "v(n0)"
+  }
+ ],
+ "probes": [
+  "v(n0)"
+ ],
+ "save": true,
+ "tstop": 2.6400000000000003e-07
+}

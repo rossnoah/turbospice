@@ -1,0 +1,22 @@
+* invchain_l1_5: 5-stage CMOS inverter chain (l1)
+Vdd vdd 0 5
+.model NM1 NMOS(Level=1 Vto=0.7 Kp=110e-6 Gamma=0.45 Phi=0.7 Lambda=0.03 Tox=20e-9 Cgso=3e-10 Cgdo=3e-10 Cj=2e-4 Cjsw=1e-9 Mj=0.5 Mjsw=0.33 Pb=0.8)
+.model PM1 PMOS(Level=1 Vto=-0.75 Kp=45e-6 Gamma=0.5 Phi=0.7 Lambda=0.04 Tox=20e-9 Cgso=3e-10 Cgdo=3e-10 Cj=3e-4 Cjsw=1.2e-9 Mj=0.5 Mjsw=0.33 Pb=0.8)
+V1 n0 0 PULSE(0 5 1e-9 1e-10 1e-10 5e-9 10e-9)
+Mn0 n1 n0 0 0 NM1 W=2e-06 L=1e-06
+Mp0 n1 n0 vdd vdd PM1 W=5e-06 L=1e-06
+Cl0 n1 0 5e-15
+Mn1 n2 n1 0 0 NM1 W=2e-06 L=1e-06
+Mp1 n2 n1 vdd vdd PM1 W=5e-06 L=1e-06
+Cl1 n2 0 5e-15
+Mn2 n3 n2 0 0 NM1 W=2e-06 L=1e-06
+Mp2 n3 n2 vdd vdd PM1 W=5e-06 L=1e-06
+Cl2 n3 0 5e-15
+Mn3 n4 n3 0 0 NM1 W=2e-06 L=1e-06
+Mp3 n4 n3 vdd vdd PM1 W=5e-06 L=1e-06
+Cl3 n4 0 5e-15
+Mn4 n5 n4 0 0 NM1 W=2e-06 L=1e-06
+Mp4 n5 n4 vdd vdd PM1 W=5e-06 L=1e-06
+Cl4 n5 0 5e-15
+.tran 2e-11 30e-9
+.end

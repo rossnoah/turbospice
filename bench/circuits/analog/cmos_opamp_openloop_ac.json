@@ -1,0 +1,10 @@
+{
+ "analysis": "ac",
+ "category": "analog",
+ "description": "two-stage CMOS opamp open-loop AC (DC loop closed by 1 MH / 1 F)",
+ "family": "cmos_opamp",
+ "name": "cmos_opamp_openloop_ac",
+ "probes": [
+  "v(out)"
+ ]
+}

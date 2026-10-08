@@ -1,0 +1,22 @@
+{
+ "analysis": "tran",
+ "category": "power",
+ "compare": "features",
+ "description": "buck with a VDMOS high side",
+ "family": "buck",
+ "features": [
+  {
+   "from": 0.0028,
+   "kind": "avg",
+   "name": "vout_avg",
+   "probe": "v(out)",
+   "to": 0.003
+  }
+ ],
+ "name": "buck_vdmos",
+ "probes": [
+  "v(out)"
+ ],
+ "tol": 0.005,
+ "tstop": 0.003
+}

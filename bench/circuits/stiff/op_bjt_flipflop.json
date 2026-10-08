@@ -1,0 +1,12 @@
+{
+ "analysis": "op",
+ "category": "stiff",
+ "description": "cross-coupled BJT flip-flop (bistable) .op",
+ "family": "hardop",
+ "name": "op_bjt_flipflop",
+ "probes": [
+  "v(c1)",
+  "v(c2)"
+ ],
+ "tight": false
+}

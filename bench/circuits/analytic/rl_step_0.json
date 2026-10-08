@@ -1,0 +1,48 @@
+{
+ "analysis": "tran",
+ "category": "analytic",
+ "description": "RL step, tau=0.0001",
+ "family": "rl",
+ "name": "rl_step_0",
+ "probes": [
+  "v(out)"
+ ],
+ "truth": [
+  {
+   "kind": "modes",
+   "modes": [
+    {
+     "a0": -0.0001,
+     "a1": 1.0,
+     "poles": [
+      [
+       -10000.0,
+       0.0
+      ]
+     ],
+     "res": [
+      [
+       0.0001,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "offset": 0.0,
+   "signal": "v(out)",
+   "terms": [
+    [
+     1e-05,
+     9999999.999999925,
+     0
+    ],
+    [
+     1.0100000000000002e-05,
+     -9999999.999999925,
+     0
+    ]
+   ]
+  }
+ ],
+ "tstop": 0.0008
+}

@@ -1,0 +1,7 @@
+* lc_tank_1000per: lossless LC tank, current step, 1000 periods
+I1 0 out PWL(0 0 9.9345882658e-08 0 1.49018823987e-07 0.001)
+L1 out m 1e-06
+Vl m 0 0
+C1 out 0 1e-09
+.tran 3.97383530632e-09 0.000198691765316
+.end

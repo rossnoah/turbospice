@@ -664,6 +664,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "tspice-bench"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "num-complex",
+ "rayon",
+ "serde",
+ "serde_json",
+ "tspice-wave",
+]
+
+[[package]]
 name = "tspice-cli"
 version = "0.1.0"
 dependencies = [

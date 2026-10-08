@@ -1,0 +1,10 @@
+{
+ "analysis": "ac",
+ "category": "acnoise",
+ "description": "gyrator-simulated inductor resonator",
+ "family": "ac",
+ "name": "gyrator_ac",
+ "probes": [
+  "v(a)"
+ ]
+}

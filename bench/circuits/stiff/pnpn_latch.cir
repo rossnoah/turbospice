@@ -1,0 +1,13 @@
+* pnpn_latch: PNPN latch (SCR-like) triggered by a gate pulse
+Vcc vcc 0 10
+.model QN NPN(Is=1e-15 Bf=180 Vaf=90 Br=4 Rb=40 Re=0.4 Rc=4 Cje=8e-12 Vje=0.75 Mje=0.33 Cjc=4e-12 Vjc=0.7 Mjc=0.4 Tf=0.35e-9 Tr=40e-9 Ikf=0.08)
+.model QP PNP(Is=1.2e-15 Bf=120 Vaf=60 Br=3 Rb=60 Re=0.6 Rc=6 Cje=10e-12 Vje=0.75 Mje=0.33 Cjc=6e-12 Vjc=0.7 Mjc=0.4 Tf=0.6e-9 Tr=60e-9 Ikf=0.05)
+Ra vcc a 1e3
+Q1 b2 g k QN
+Q2 g b2 a QP
+Rgk g k 10e3
+Rk k 0 1
+Vt t 0 PULSE(0 2 1e-4 1e-7 1e-7 2e-6 1)
+Rt t g 1e3
+.tran 2e-06 0.0004
+.end
