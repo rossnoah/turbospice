@@ -1,5 +1,5 @@
-* Y element (KSPICE TXL lossy line), accepted by LTspice
-* tspice: tier=known-diff reason="tspice solves Y with the exact LTRA convolution; LTspice's TXL algorithm is an approximation that differs by ~4% after the first reflection (the same line as O/LTRA in LTspice matches tspice)"
+* Y element (KSPICE TXL lossy line): LTspice runs the KSPICE Pade-approximation algorithm
+* tspice: tier=tolerance
 V1 in 0 PULSE(0 1 1n 1n 1n 20n 60n)
 R1 in a 50
 Y1 a 0 b 0 ymod

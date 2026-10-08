@@ -52,6 +52,7 @@ pub mod passive;
 pub mod sources;
 pub mod switch;
 pub mod tline;
+pub mod txl;
 pub mod urc;
 pub mod vbic;
 pub mod vdmos;

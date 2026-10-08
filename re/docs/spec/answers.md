@@ -753,9 +753,13 @@ Oracle runs; circuits in `conformance/circuits/tline/`, `ltra/`, `urc/`.
   also with `trytocompact=0`) and **RG in `.ac` fails** with "Matrix is singular"; RG transient
   and DC work (algebraic line). Output currents `Ia..Id(O1)` as for T.
 - **Y (KSPICE TXL)** lines are accepted (`Y1 a 0 b 0 m`, `.model m txl R= L= G= C= length=`);
-  no device currents are saved. LTspice's TXL is an approximate algorithm: the same line as
-  O/LTRA differs from Y by ~4% after the first reflection. tspice simulates Y with the exact
-  LTRA solver (known-diff `ltra/txl_rlc`).
+  no device currents are saved. LTspice runs the KSPICE TXL algorithm (third-order Pade fits of
+  the characteristic admittance and the propagation function, recursive convolution, integer
+  picosecond history, lossless shortcut when `R/L < 5e5` and `G < 1e-2`): ngspice's copy of that
+  code agrees with LTspice to 0.2%, and tspice's port of it (`devices/txl.rs`) to 3.7e-4 of span
+  (`ltra/txl_rlc`) and 1e-12 (`ltra/txl_g_lossless`, a G line). A fit whose elimination finds no
+  pivot is an error, "TXL: can not choose a pivot" (`R=5 L=250n G=2m C=100p length=0.3`; with
+  `G=0.2m` it runs). The DC operating point is the exact line (series R).
 - **U (URC):** the SPICE3 expansion. Model defaults are K = 1.5 (not 2.0 as in the help
   table), Fmax = 1G, Rperl = 1k, Cperl = 1p. The lump count is
   `max(3, int(ln(2 pi Fmax R C ((K-1)/K)^2)/ln K))`, 3 when `2 pi Fmax R C < 35`; `N=` overrides

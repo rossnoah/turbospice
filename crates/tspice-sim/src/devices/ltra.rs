@@ -324,6 +324,8 @@ struct Ltra {
     /// History compaction tolerances (CompactRel, CompactAbs).
     compact: (f64, f64),
     ker: Option<Kernels>,
+    /// Y element: KSPICE TXL transient state.
+    ktxl: Option<super::txl::Ktxl>,
     kind: Kind,
     br1: usize,
     br2: usize,
@@ -370,6 +372,8 @@ impl LtraGroup {
             )));
         }
         let kind = match (r != 0.0, l != 0.0, g != 0.0, c != 0.0) {
+            // Y (KSPICE TXL) has its own transient solver for any R, L, G, C
+            _ if txl => Kind::Rlc,
             (true, true, false, true) => Kind::Rlc,
             (true, false, false, true) => Kind::Rc,
             (false, true, false, true) => Kind::Lc,
@@ -407,6 +411,14 @@ impl LtraGroup {
                 mp(Some(m), "compactabs", p.abstol),
             ),
             ker: None,
+            ktxl: if txl {
+                Some(
+                    super::txl::Ktxl::new(r, l, g, c, len)
+                        .map_err(|msg| SimError::Setup(format!("{}: {msg}", e.name)))?,
+                )
+            } else {
+                None
+            },
             kind,
             br1: 0,
             br2: 0,
@@ -593,6 +605,10 @@ impl DeviceGroup for LtraGroup {
     }
     fn resolve_tran(&mut self, _tstep: f64, tstop: f64) {
         for d in &mut self.devs {
+            if let Some(k) = &mut d.ktxl {
+                k.reset();
+                continue;
+            }
             d.build_kernels(tstop);
             d.hist.clear();
             d.trial_t = f64::NAN;
@@ -635,6 +651,29 @@ impl DeviceGroup for LtraGroup {
             c.add(d.hk[1], -1.0);
             c.add(d.hk[2], 1.0);
             c.add(d.hk[3], -1.0);
+            if c.is_tran()
+                && let Some(Some(h)) = c.integ.map(|ig| (ig.h[0] > 0.0).then_some(ig.h[0]))
+                && let Some(k) = &mut d.ktxl
+            {
+                let (v1, v2) = (c.x[d.n[0]] - c.x[d.n[1]], c.x[d.n[2]] - c.x[d.n[3]]);
+                let st = k.load(c.time, h, (v1, v2, c.x[d.br1], c.x[d.br2]));
+                // -i1 + y0 v1 - f3 v2 - f2 i2 = ff (and the mirror row)
+                c.add(d.h1[2], -1.0);
+                c.add(d.h1[0], st.y0);
+                c.add(d.h1[1], -st.y0);
+                c.add(d.h1[3], -st.f3);
+                c.add(d.h1[4], st.f3);
+                c.add(d.h1[5], -st.f2);
+                c.rhs[d.br1] += st.ff;
+                c.add(d.h2[5], -1.0);
+                c.add(d.h2[3], st.y0);
+                c.add(d.h2[4], -st.y0);
+                c.add(d.h2[0], -st.f3);
+                c.add(d.h2[1], st.f3);
+                c.add(d.h2[2], -st.f2);
+                c.rhs[d.br2] += st.gg;
+                continue;
+            }
             let dynamic = c.is_tran() && d.kind != Kind::Rg && d.ker.is_some();
             if !dynamic {
                 // chain matrix at s = 0: V1 - A V2 + B I2 = 0, I1 - C V2 + D I2 = 0
@@ -680,6 +719,11 @@ impl DeviceGroup for LtraGroup {
     }
     fn accept(&mut self, x: &[f64], _st: &States, time: f64) {
         for d in &mut self.devs {
+            let (v1, v2) = d.port(x);
+            if let Some(k) = &mut d.ktxl {
+                k.accept(v1, v2, x[d.br1], x[d.br2]);
+                continue;
+            }
             if d.kind == Kind::Rg || d.ker.is_none() {
                 continue;
             }
@@ -717,7 +761,10 @@ impl DeviceGroup for LtraGroup {
             .devs
             .iter()
             .filter(|d| !d.no_step_limit)
-            .map(|d| d.delay())
+            .map(|d| match &d.ktxl {
+                Some(k) => k.max_step(),
+                None => d.delay(),
+            })
             .filter(|t| *t > 0.0)
             .fold(f64::INFINITY, f64::min);
         (f64::INFINITY, m)
@@ -784,6 +831,7 @@ mod tests {
             txl: false,
             compact: (1e-3, 1e-12),
             ker: None,
+            ktxl: None,
             kind: Kind::Rlc,
             br1: 0,
             br2: 0,

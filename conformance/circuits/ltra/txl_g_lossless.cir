@@ -1,0 +1,16 @@
+* Y element (KSPICE TXL): a lossy line with shunt conductance and a low-loss (lossless path) line, reactive loads
+* tspice: tier=tolerance
+V1 in 0 PULSE(0 1 1n 0.5n 0.5n 10n 40n)
+R1 in a 50
+Y1 a 0 b 0 yg
+C2 b 0 2p
+R2 b 0 200
+R3 in c 75
+Y2 c 0 d 0 yl
+L4 d e 10n
+R4 e 0 30
+.model yg txl R=5 L=250n G=0.2m C=100p length=0.3
+.model yl txl R=0.01 L=300n G=0 C=60p length=0.5
+.tran 0 80n
+.options numdgt=16 plotwinsize=0
+.end
