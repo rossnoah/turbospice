@@ -97,7 +97,7 @@ res_noise_ipnoise tier=known-diff reason="small-diff: instance noise=0: noise ve
 res_temp3 tier=known-diff reason="unsupported: resistor instance tc2= (without tc1) ignored"
 res_temp4 tier=known-diff reason="unsupported: resistor instance mfact/mfactor (aliases of m) ignored"
 # VBIC
-vbic_ac5 tier=known-diff reason="wrong-result: VBIC instance area=0.1 in .ac: LTspice small-signal currents 10x ours (area not applied in AC there?)"
+vbic_ac5 tier=known-diff reason="small-diff: the .ac substrate current Is (gmin across the reverse-biased substrate junction, 1e-10 A) of the m=7 instance is 1.7% lower in LTspice (m=2: 0.2%); the other currents, including those of area instances, agree"
 vbic_dc1 tier=known-diff reason="small-diff: VBIC is=1e-14 high-injection current 2% off"
 vbic_dc6 tier=known-diff reason="wrong-result: VBIC quasi-saturation (vo/gamm with rci) collector current up to 80% off"
 vbic_temp4 tier=known-diff reason="wrong-result: VBIC xvo temperature scaling of vo differs (Ic 24%)"
