@@ -736,9 +736,20 @@ impl DeviceGroup for ADevGroup {
                         iext7 = -(v + vc) * gc;
                         g7 = gc;
                     }
-                    // the clamp level depends on V(1,2): ignore that
-                    // (control inputs change slowly)
+                    // the clamp level follows V(1,2): linearize that too,
+                    // otherwise Newton turns into a fixed-point iteration
+                    // that can cycle when V(1,2) is itself set by the
+                    // clamped current (LT1761 macromodel)
                     if g7 > 0.0 {
+                        let vin = d.v(x, 0) - if d.used[1] { d.v(x, 1) } else { 0.0 };
+                        let s = if vin >= 0.0 { 1.0 } else { -1.0 };
+                        // current into pin 7 = g7*(±vc - vp7): d/dV(1) = ±g7*s
+                        let dv = if v > vc { gc * s } else { -gc * s };
+                        d.dep7[0] = dv;
+                        if d.used[1] {
+                            d.dep7[1] = -dv;
+                        }
+                        d.dep7[4] = -d.dep7[0] - d.dep7[1];
                         // Norton: I = -g7*(v - vlim) -> internal level vlim
                         v7 = v + iext7 / g7;
                         iext7 = 0.0;
@@ -785,7 +796,11 @@ impl DeviceGroup for ADevGroup {
             // stamp the dependent source part for pin 7 (OTA/S&H/PHASEDET)
             let dep_i0 =
                 iext7 - (0..4).map(|k| d.dep7[k] * x[d.n[k]]).sum::<f64>() - d.dep7[4] * x[com];
-            if matches!(d.kind, Kind::Ota | Kind::SampleHold | Kind::PhaseDet) && p7 != com {
+            if matches!(
+                d.kind,
+                Kind::Ota | Kind::SampleHold | Kind::PhaseDet | Kind::Varistor
+            ) && p7 != com
+            {
                 for k in 0..5 {
                     if d.dep7[k] != 0.0 {
                         // current into node p7 = dep7[k]*V(k): matrix gets -dep

@@ -687,7 +687,7 @@ impl BjtGroup {
         );
         let m = BjtModel::new(model, p);
         let (sub_ref, sub_ext) = if m.lateral { (TBI, TB) } else { (TCI, TC) };
-        let k = Kernel::new(
+        let mut k = Kernel::new(
             vec![c, b, em, s, c, b, em, c],
             vec![
                 (TBI, TEI),
@@ -713,6 +713,7 @@ impl BjtGroup {
                 (TB, TC),
             ],
         );
+        k.n_check = 4;
         let mut d = Bjt {
             name: e.name.clone(),
             area,

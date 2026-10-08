@@ -221,11 +221,12 @@ impl MesfetGroup {
             e.nodes[1] as usize,
             e.nodes[2] as usize,
         );
-        let k = Kernel::new(
+        let mut k = Kernel::new(
             vec![d, g, s, d, s],
             vec![(TG, TSI), (TG, TDI), (TD, TDI), (TS, TSI)],
             vec![(TG, TSI), (TG, TDI)],
         );
+        k.n_check = 3;
         let mut dev = Mesfet {
             name: e.name.clone(),
             area: param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0),

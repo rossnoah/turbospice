@@ -637,6 +637,7 @@ impl VbicGroup {
         // LTspice leaves the overlap capacitances Cbeo/Cbco out of the AC
         // analysis (they act in transient only; oracle)
         k.no_ac = (1 << 6) | (1 << 7);
+        k.n_check = 4;
         let area = param(e, &["area"]).unwrap_or(1.0);
         let m = param(e, &["m"]).unwrap_or(1.0);
         let mut d = Vbic {
