@@ -13,6 +13,8 @@ import { traceLabelColor } from "./render";
 import { useStore } from "../util/store";
 import { findTrace } from "./state";
 
+const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+
 function cols(r: IntegrateResult): { key: keyof IntegrateRow; label: string; unit: string }[] {
   if (r.kind === "noise") return [{ key: "total", label: "Total RMS noise", unit: r.unit === "V" || r.unit === "A" ? r.unit : "" }];
   if (r.kind === "ac")
@@ -108,7 +110,7 @@ export function IntegrateCard({ doc }: { doc: WaveformController }) {
           ))}
         </tbody>
       </table>
-      <div className="wv-integrate-foot">Over the visible range. Zoom, then Ctrl+click the label again to update.</div>
+      <div className="wv-integrate-foot">Over the visible range. Zoom, then {isMac ? "⌘-click" : "Ctrl+click"} the label again to update.</div>
     </div>
   );
 }

@@ -145,9 +145,12 @@ export function confirmDialog<K extends string>(
   buttons: { key: K; label: string; primary?: boolean; danger?: boolean }[],
   cancelKey: K,
 ): Promise<K> {
+  // Wide enough for the buttons on one row (they wrap, never clip, past that: G-05).
+  const width = Math.max(460, Math.min(640, 60 + buttons.reduce((w, b) => w + b.label.length * 7.5 + 40, 0)));
   return openModal<K>((close) => (
     <Dialog
       title={title}
+      width={width}
       onClose={() => close(cancelKey)}
       footer={buttons.map((b) => (
         <button

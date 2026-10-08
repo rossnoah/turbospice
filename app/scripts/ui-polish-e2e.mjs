@@ -178,6 +178,47 @@ try {
     await page.close();
   }
 
+  if (want("rail")) {
+    // G-06: the docked cursor rail keeps its width when a symbol opens in the tile below.
+    const page = await newApp();
+    await open(page, join(work, "demo_rc.asc"));
+    await page.evaluate(async () => {
+      const { executeCommand } = await import("/src/commands/registry.ts");
+      executeCommand("sim.run");
+    });
+    await page.waitForFunction(() => window.__tspice.workspace.allDocs().some((d) => d.kind === "waveform" && d.ds.runs[0]?.points > 0), null, { timeout: 120000 });
+    await page.evaluate(() => {
+      const ws = window.__tspice.workspace;
+      const w = ws.allDocs().find((d) => d.kind === "waveform");
+      w.addTraces(["V(out)"]);
+      ws.activate(w.id);
+      w.placeCursor?.();
+    });
+    await page.waitForTimeout(600);
+    await page.evaluate(() => {
+      const ws = window.__tspice.workspace;
+      const s = ws.allDocs().find((d) => d.kind === "schematic");
+      ws.activate(s.id);
+    });
+    await open(page, join(work, "hier_div.asy"));
+    await page.waitForTimeout(1200);
+    if (process.env.DEBUG_RAIL)
+      console.log(
+        await page.evaluate(() => {
+          const out = [];
+          for (let e = document.querySelector('[data-testid="readout-rail"]'); e; e = e.parentElement) out.push(`${e.className || e.tagName}:${Math.round(e.getBoundingClientRect().width)}`);
+          for (let e = document.querySelector(".sy-hint, .ts-mode-hint, .vc-hint"); e; e = e.parentElement) out.push(`H ${e.className || e.tagName}:${Math.round(e.getBoundingClientRect().width)}`);
+          return out.join("\n");
+        }),
+      );
+    const rail = await page.locator('[data-testid="readout-rail"]').boundingBox().catch(() => null);
+    const docs = await page.locator(".dk-docs").boundingBox();
+    const vw = docs.x + docs.width + 0.5;
+    check(!!rail && rail.width >= 240 && rail.x + rail.width <= vw, `cursor rail ${rail ? `${Math.round(rail.width)} px wide at x=${Math.round(rail.x)}` : "missing"}`);
+    await shot(page, "g06-rail-with-symbol.png");
+    await page.close();
+  }
+
   if (want("labels")) {
     // G-16: attribute labels step off wires and data labels (display only).
     const page = await newApp({ width: 1200, height: 800 });

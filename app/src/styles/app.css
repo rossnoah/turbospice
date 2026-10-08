@@ -261,6 +261,8 @@ code {
   flex: 1;
   display: flex;
   min-height: 0;
+  /* A long line in one tile (a mode hint) must not widen every tile past the window (G-06). */
+  min-width: 0;
   background: var(--bg-0);
 }
 .ts-workspace.row {
@@ -661,6 +663,7 @@ code {
 }
 .ts-dialog-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 18px;
