@@ -1,6 +1,6 @@
 LTspice 26.1.1 for MacOS
-Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_15568_733/charge_fwd_body.cir
-Start Time: Thu Oct  8 01:34:48 2026
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_59444_30523/charge_fwd_body.cir
+Start Time: Thu Oct  8 03:36:55 2026
 Options:numdgt=16 plotwinsize=0
 solver = Normal
 Maximum thread count: 18
@@ -12,9 +12,9 @@ Instance "M1": Length shorter than recommended for a level 1 MOSFET.
 Instance "M2": Length shorter than recommended for a level 1 MOSFET.
 Instance "M3": Length shorter than recommended for a level 1 MOSFET.
 Direct Newton iteration succeeded in finding operating point.
-Total elapsed time: 0.160 seconds.
+Total elapsed time: 0.098 seconds.
 Total iterations: 2040
 
 Files loaded:
-/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_15568_733/charge_fwd_body.cir
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_59444_30523/charge_fwd_body.cir
 

@@ -534,9 +534,14 @@ with Vto=−.7 γ=.4 φ=.65 has vfb = +0.2725 in n-normalized voltages), K1 = mo
   steps there. Newton cannot converge on a charge step at small time steps, which is why
   CMOS rings and latches abort at `reltol` ≤ 1e-5 in LTspice (5-stage level-3 ring: "time step
   too small … Mp4"; SR latch at 1e-5: "… instance Mpa1"; at 3e-6 it runs > 90 s) and did in
-  tspice (bench issues 2 and 4). **tspice deviates on purpose:** its transient charge uses the
-  unclamped body bias (vbs ≤ 0.9 φ), which is continuous and identical for vbs ≤ 0; the AC
-  matrix keeps the clamped form.
+  tspice (bench issues 2 and 4). **tspice deviates on purpose, near threshold only:** its
+  transient charge keeps LTspice's form but adds the size of the step, cox·k1·(√((√φ + k1/2)² −
+  vbs) − k1/2 − √φ), to qg (and takes it from qb) at vgs = vth, fading quadratically to zero
+  0.1 V into inversion. The charge is continuous, identical for vbs ≤ 0 and beyond 0.1 V of
+  inversion; the AC matrix keeps the clamped form. An earlier version used the unclamped body
+  bias everywhere in inversion: that also converged, but moved the converged period of an
+  11-stage level-1 ring by +3.2e-4 (bench ring_l1_11 at reltol 2.5e-7: LTspice 1.4988567 ns,
+  tspice now 1.4988565 ns, unclamped 1.4993422 ns).
 - The 16-element capacitance matrix matches to 1e-9 for NMOS/PMOS, levels 1–3.
 - Transient step control uses the gate and drain charges (and the junction charges), not the
   bulk charge: the accepted time points of `charge_tran` match LTspice exactly.

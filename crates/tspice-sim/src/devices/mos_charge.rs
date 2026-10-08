@@ -147,10 +147,10 @@ pub struct ChargePar {
     pub vbi: f64,
     pub phi: f64,
     pub k1: f64,
-    /// Exact derivatives at a clamped (forward) body bias: zero in vbs.
-    /// The small-signal matrix keeps LTspice's derivative of the clamped
-    /// point; the transient Jacobian must match the charge function, or
-    /// Newton cycles when a junction is slightly forward biased.
+    /// Transient form: exact derivatives of the clamped body bias (zero
+    /// in vbs under forward bias) and no charge step at the
+    /// depletion/inversion boundary (see [`charges`]). The small-signal
+    /// matrix keeps LTspice's form (`false`).
     pub exact: bool,
 }
 
@@ -171,15 +171,10 @@ pub fn charges(p: &ChargePar, vgs: f64, vds: f64, vbs: f64) -> Charges {
     // the depletion charge follows vgb). A charge step defeats Newton at
     // small time steps (CMOS outputs overshooting a rail put the source
     // junction of the off device in forward bias), so the transient model
-    // (`exact`) uses the unclamped body bias instead: continuous
-    // everywhere, identical for vbs <= 0. The floor keeps sqrt(x) away from
-    // 0 at extreme forward bias.
-    let bsc = if p.exact {
-        let lim = 0.9 * p.phi;
-        D {
-            v: vbs.min(lim),
-            d: [0.0, 0.0, if vbs < lim { 1.0 } else { 0.0 }],
-        }
+    // (`exact`) differentiates the clamp exactly and fades the step out
+    // over the first `BLEND` volts of inversion (below).
+    let bsc = if p.exact && vbs > 0.0 {
+        D::c(0.0)
     } else {
         D {
             v: vbs.min(0.0),
@@ -217,6 +212,27 @@ pub fn charges(p: &ChargePar, vgs: f64, vds: f64, vbs: f64) -> Charges {
             let t8 = t3 - t1 - ds * 2.0;
             qd = t4 * t7;
             qb = -(qg + qd + t4 * t8);
+        }
+    }
+    let (mut qg, mut qb) = (qg, qb);
+    if p.exact && vbs > 0.0 && vgb.v - vfb > 0.0 && vgs > vth.v {
+        // Fade-out of the charge step under forward bias: at vgs = vth
+        // the inversion gate charge is cox*k1*sqrt(phi) and the depletion
+        // one cox*k1*(sqrt((sqrt(phi) + k1/2)^2 - vbs) - k1/2). Their
+        // difference is added to qg (and taken from qb, so no charge is
+        // created) and decays quadratically to 0 over BLEND volts of vgst.
+        // Identical to LTspice for vbs <= 0 and away from threshold.
+        const BLEND: f64 = 0.1;
+        let u = (g - vth) * (1.0 / BLEND);
+        if u.v < 1.0 {
+            let t1 = 0.5 * k1;
+            let s0 = p.phi.sqrt() + t1;
+            let depl = ((-bs + s0 * s0).sqrt() - t1) * (p.cox * k1);
+            let delta = depl - p.cox * k1 * p.phi.sqrt();
+            let w = (D::c(1.0) - u) * (D::c(1.0) - u);
+            let corr = delta * w;
+            qg = qg + corr;
+            qb = qb - corr;
         }
     }
     Charges {
@@ -259,12 +275,21 @@ mod tests {
         // vbs > 0 (it does with the clamped body bias of the AC model)
         let p = ChargePar { exact: true, ..P };
         for vbs in [0.02, 0.1, 0.3] {
-            let x: f64 = P.phi - vbs;
-            let vth = P.vbi + P.k1 * x.sqrt();
-            let lo = charges(&p, vth - 1e-9, 1.0, vbs);
-            let hi = charges(&p, vth + 1e-9, 1.0, vbs);
+            let vth = P.vbi + P.k1 * P.phi.sqrt();
+            for vds in [1.0, 1e-3] {
+                let lo = charges(&p, vth - 1e-9, vds, vbs);
+                let hi = charges(&p, vth + 1e-9, vds, vbs);
+                for k in 0..3 {
+                    assert!((lo.q[k] - hi.q[k]).abs() < 1e-7, "{vbs} {k}: {lo:?} {hi:?}");
+                }
+            }
+            // and the fade-out ends without a step: 0.1 V into inversion
+            // the charges are LTspice's again
+            let end = vth + 0.1;
+            let a = charges(&p, end + 1e-9, 1.0, vbs);
+            let b = charges(&P, end + 1e-9, 1.0, vbs);
             for k in 0..3 {
-                assert!((lo.q[k] - hi.q[k]).abs() < 1e-7, "{vbs} {k}: {lo:?} {hi:?}");
+                assert!((a.q[k] - b.q[k]).abs() < 1e-9, "{vbs} {k}: {a:?} {b:?}");
             }
             // the clamped (small-signal) model does jump there
             let vth_c = P.vbi + P.k1 * P.phi.sqrt();
@@ -294,6 +319,29 @@ mod tests {
                 let m = charges(&P, g - dv[0], d - dv[1], b - dv[2]);
                 for i in 0..3 {
                     let fd = (p.q[i] - m.q[i]) / (2.0 * h);
+                    assert!((fd - c.c[i][j]).abs() < 1e-6, "{i}{j} at {g},{d},{b}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn transient_derivatives_match_under_forward_bias() {
+        let p = ChargePar { exact: true, ..P };
+        let vth = P.vbi + P.k1 * P.phi.sqrt();
+        let h = 1e-7;
+        for &(g, d, b) in &[
+            (vth + 0.03, 0.5, 0.2),
+            (vth + 0.07, 0.01, 0.4),
+            (vth - 0.1, 1.0, 0.3),
+            (vth + 0.5, 0.3, 0.1),
+        ] {
+            let c = charges(&p, g, d, b);
+            for (j, dv) in [(0, [h, 0.0, 0.0]), (1, [0.0, h, 0.0]), (2, [0.0, 0.0, h])] {
+                let hi = charges(&p, g + dv[0], d + dv[1], b + dv[2]);
+                let lo = charges(&p, g - dv[0], d - dv[1], b - dv[2]);
+                for i in 0..3 {
+                    let fd = (hi.q[i] - lo.q[i]) / (2.0 * h);
                     assert!((fd - c.c[i][j]).abs() < 1e-6, "{i}{j} at {g},{d},{b}");
                 }
             }
