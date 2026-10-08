@@ -186,9 +186,15 @@ mod tests {
     #[test]
     fn builtin_opamp_model_is_found() {
         let c = SessionConfig::builtin_only();
-        let f = c.builtin_subckt_file("OPAMP").expect("library/sub/opamp.sub");
+        let f = c
+            .builtin_subckt_file("OPAMP")
+            .expect("library/sub/opamp.sub");
         assert!(f.ends_with("opamp.sub"));
-        assert!(c.elab_options(None).lib_paths.contains(&c.builtin_sub().unwrap()));
+        assert!(
+            c.elab_options(None)
+                .lib_paths
+                .contains(&c.builtin_sub().unwrap())
+        );
         assert!(c.builtin_subckt_file("nosuchamp").is_none());
     }
 }

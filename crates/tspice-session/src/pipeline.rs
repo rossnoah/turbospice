@@ -1638,21 +1638,33 @@ mod tests {
             out.summary.diagnostics
         );
         let ds = out.main.expect("op dataset");
-        let v = ds.runs[0].columns.get(ds.var_index("V(out)").expect("V(out)"), 0).re;
+        let v = ds.runs[0]
+            .columns
+            .get(ds.var_index("V(out)").expect("V(out)"), 0)
+            .re;
         assert!((v + 10.0).abs() < 0.01, "V(out) = {v}");
         // An explicit `.lib opamp.sub` also resolves to ours without LTspice.
         let text = "* inv amp\nV1 in 0 1\nR1 in n 1k\nR2 n out 10k\nX1 n 0 out opamp\n.lib opamp.sub\n.op\n.end\n";
         let out = run_text("/tmp/opamp_lib.cir", text);
         assert!(out.summary.ok(), "{:?}", out.summary.diagnostics);
         // An unknown subcircuit still fails.
-        let out = run_text("/tmp/x.cir", "* t\nX1 a 0 nosuchamp\nR1 a 0 1k\n.op\n.end\n");
+        let out = run_text(
+            "/tmp/x.cir",
+            "* t\nX1 a 0 nosuchamp\nR1 a 0 1k\n.op\n.end\n",
+        );
         assert!(!out.summary.ok());
     }
 
     #[test]
     fn insert_before_end_keeps_line_numbers() {
-        assert_eq!(insert_before_end("t\nR1 a 0 1\n.end\n", ".lib x\n"), "t\nR1 a 0 1\n.lib x\n.end\n");
-        assert_eq!(insert_before_end("t\nR1 a 0 1", ".lib x\n"), "t\nR1 a 0 1\n.lib x\n");
+        assert_eq!(
+            insert_before_end("t\nR1 a 0 1\n.end\n", ".lib x\n"),
+            "t\nR1 a 0 1\n.lib x\n.end\n"
+        );
+        assert_eq!(
+            insert_before_end("t\nR1 a 0 1", ".lib x\n"),
+            "t\nR1 a 0 1\n.lib x\n"
+        );
     }
 
     #[test]
