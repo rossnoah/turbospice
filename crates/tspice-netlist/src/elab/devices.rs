@@ -684,7 +684,7 @@ fn vc_source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, spa
         for g in &pos[2..] {
             flat(g, &mut items);
         }
-        if items.len() < 2 || items.len() % 2 != 0 {
+        if items.len() < 2 || !items.len().is_multiple_of(2) {
             b.error(
                 DiagCode::BadValue,
                 "table= needs an even number of values (x,y pairs)",
