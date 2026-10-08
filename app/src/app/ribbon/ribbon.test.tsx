@@ -39,14 +39,10 @@ describe("ribbon spec", () => {
     const wave = ribbonTabs("waveform");
     expect(wave.map((t) => t.id)).toContain("waveform");
     expect(wave.find((t) => t.id === "waveform")?.contextual).toBe("waveform");
-    // Insert only where its commands apply; no fully disabled schematic groups elsewhere.
-    expect(wave.map((t) => t.id)).not.toContain("insert");
-    expect(ribbonTabs(null).map((t) => t.id)).not.toContain("insert");
+    // Like Office, the tab set is stable: Insert is always there (disabled where it doesn't apply).
+    expect(wave.map((t) => t.id)).toContain("insert");
+    expect(ribbonTabs(null).map((t) => t.id)).toContain("insert");
     expect(ribbonTabs("symbol").map((t) => t.id)).toContain("insert");
-    const tools = (ctx: "schematic" | "waveform") => ribbonTabs(ctx).find((t) => t.id === "tools")!.groups.flatMap((g) => g.items.map((b) => b.command));
-    expect(tools("waveform")).not.toContain("sch.upToParent");
-    expect(tools("waveform")).toContain("file.newSymbol");
-    expect(tools("schematic")).toContain("sch.upToParent");
   });
 
   it("keeps .plt open/save apart from the exports", () => {
@@ -76,7 +72,7 @@ describe("ribbon spec", () => {
     expect(iconStyle("sch.delete").color).toBe("#d13438");
   });
 
-  it("has one Plot Style dropdown on the Waveform tab and keeps settings out of the ribbon", () => {
+  it("has one Plot Style dropdown on the Waveform tab and keeps every action in the ribbon", () => {
     const wave = ribbonTabs("waveform").find((t) => t.id === "waveform")!;
     const items = wave.groups.flatMap((g) => g.items);
     const style = items.find((b) => b.menu);
@@ -84,7 +80,12 @@ describe("ribbon spec", () => {
     expect(style?.menu).toEqual(["wave.plotTheme.app", "wave.plotTheme.ltspice", "wave.plotTheme.publication"]);
     expect(items.filter((b) => b.command.startsWith("wave.plotTheme")).length).toBe(1);
     const all = allRibbonCommands();
-    for (const id of ["wave.autoPlotLabelled", "app.colorPreferences", "sim.settings", "file.printMonochrome", "view.classicToolbar", "view.windowTabs"]) expect(all, id).not.toContain(id);
+    // De-slop removes text, never actions (REQUIREMENTS rule 10).
+    for (const id of [
+      "wave.addTrace", "wave.deleteMode", "wave.selectSteps", "wave.grid", "wave.placeCursor", "sch.directive",
+      "sim.settings", "view.toggleTheme", "view.windowTabs", "view.statusbar", "app.colorPreferences",
+      "file.printMonochrome", "app.commandPalette", "view.classicToolbar", "sch.upToParent",
+    ]) expect(all, id).toContain(id);
   });
 
   it("shows each command once per editor's tab set", () => {

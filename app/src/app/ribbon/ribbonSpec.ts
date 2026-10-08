@@ -30,6 +30,10 @@ import {
   Grid3x3,
   Keyboard,
   Layers,
+  Moon,
+  PanelTop,
+  Palette,
+  Contrast,
   ListPlus,
   Maximize,
   Move,
@@ -281,13 +285,15 @@ const simulateTab: RibbonTab = {
       L("sch.configureAnalysis", "Configure Analysis", Settings2),
       S("sch.step", ".step Sweep", Repeat),
       S("sim.makeActive", "Make Active", ListChecks),
+      S("sch.directive", "Directive", DirectiveIcon),
     ),
     group("output", "Output", L("view.netlist", "Netlist", FileCode2), S("sim.expandedListing", "Expanded Listing", ListTree), S("view.log", "SPICE Log", ScrollText), S("view.panelMeas", "Measurements", Ruler), S("view.panelOp", "Operating Point", Gauge), S("sim.plotMeas", "Plot .meas", ChartLine)),
-    group("engine", "Compare", L("sim.compare", "Compare with LTspice", GitCompareArrows), S("view.panelCompare", "Comparison", Columns2)),
+    group("engine", "Engine", L("sim.compare", "Compare with LTspice", GitCompareArrows), S("sim.settings", "Simulator Settings", Settings), S("view.panelCompare", "Comparison", Columns2)),
   ],
 };
 
 function viewTab(ctx: Context | null): RibbonTab {
+  const p = ctx === "symbol" ? "sym" : ctx === "waveform" ? "wave" : "sch";
   const show: RibbonButton[] =
     ctx === "waveform"
       ? [S("wave.grid", "Grid", Grid3x3), S("wave.markPoints", "Data Points", Hash)]
@@ -305,6 +311,7 @@ function viewTab(ctx: Context | null): RibbonTab {
     id: "view",
     label: "View",
     groups: [
+      group("zoom", "Zoom", L(`${p}.zoomFit`, "Zoom to Fit", Maximize), S(`${p}.zoomArea`, "Zoom Area", ZoomIn), S(`${p}.zoomBack`, "Zoom Back", ZoomOut)),
       group("show", "Show", ...show),
       ...(ctx === "schematic"
         ? [group("image", "Image", L("sch.copyImage", "Copy Image", ClipboardCopy), S("sch.exportPng", "Export PNG", ImageIcon), S("sch.exportSvg", "Export SVG", FileImage))]
@@ -325,7 +332,10 @@ function viewTab(ctx: Context | null): RibbonTab {
         S("window.tileV", "Tile Vertically", Columns2),
         S("window.cascade", "Merge Tabs", Layers),
         S("window.float", "Float Window", AppWindow),
+        S("view.windowTabs", "Document Tabs", PanelTop),
+        S("view.statusbar", "Status Bar", PanelBottom),
       ),
+      group("theme", "Appearance", L("view.toggleTheme", "Dark / Light", Moon), S("view.ribbon", "Collapse Ribbon", PanelTopClose)),
     ],
   };
 }
@@ -333,12 +343,12 @@ function viewTab(ctx: Context | null): RibbonTab {
 /** Plot styles, as one dropdown (the button shows the current style). */
 export const PLOT_STYLE_COMMANDS = ["wave.plotTheme.app", "wave.plotTheme.ltspice", "wave.plotTheme.publication"];
 
-// Traces, cursors and zoom are on Home; this tab has the plot's layout, look and output.
 const waveformTab: RibbonTab = {
   id: "waveform",
   label: "Waveform",
   contextual: "waveform",
   groups: [
+    group("traces", "Traces", L("wave.addTrace", "Add Trace", ListPlus), S("wave.deleteMode", "Delete Traces", Eraser), S("wave.selectSteps", "Select Steps", Layers)),
     group(
       "panes",
       "Panes",
@@ -348,7 +358,8 @@ const waveformTab: RibbonTab = {
       S("wave.syncX", "Sync X Axes", Link2),
     ),
     // Fit (Home › Zoom) fits both axes; this rescales Y only.
-    group("axes", "Axes", L("wave.autorangeY", "Autoscale Y", MoveVertical), S("wave.manualLimits", "Manual Limits", SlidersHorizontal), S("wave.logAxes", "Log Axes", ChartSpline)),
+    group("axes", "Axes", L("wave.autorangeY", "Autoscale Y", MoveVertical), S("wave.manualLimits", "Manual Limits", SlidersHorizontal), S("wave.logAxes", "Log Axes", ChartSpline), S("wave.grid", "Grid", Grid3x3)),
+    group("cursors", "Cursors", L("wave.placeCursor", "Place Cursor", Crosshair), S("wave.clearCursors", "Clear", Eraser), S("wave.labelCursor", "Label", Tag)),
     group("analysis", "Analysis", L("wave.fft", "FFT", AudioWaveform)),
     group("style", "Style", { command: PLOT_STYLE_COMMANDS[0], label: "Plot Style", size: "large", menu: PLOT_STYLE_COMMANDS }),
     group("export", "Export", L("wave.exportImage", "Export Image"), L("wave.exportCsv", "Export Data", FileSpreadsheet), S("wave.copyImage", "Copy Image")),
@@ -356,40 +367,31 @@ const waveformTab: RibbonTab = {
   ],
 };
 
-function toolsTab(ctx: Context | null): RibbonTab {
+function toolsTab(_ctx: Context | null): RibbonTab {
   return {
     id: "tools",
     label: "Tools",
     groups: [
-      group("settings", "Options", L("app.settings", "Settings", Settings), L("app.keymap", "Keyboard Shortcuts", Keyboard)),
-      group("print", "Print", L("file.print", "Print", Printer), S("file.printPreview", "Print Preview", Eye), S("file.exportPdf", "Export PDF", FileDown)),
+      group("settings", "Options", L("app.settings", "Settings", Settings), L("app.keymap", "Keyboard Shortcuts", Keyboard), S("app.colorPreferences", "Colors", Palette)),
+      group("print", "Print", L("file.print", "Print", Printer), S("file.printPreview", "Print Preview", Eye), S("file.exportPdf", "Export PDF", FileDown), S("file.printMonochrome", "Black & White", Contrast)),
       group("help", "Help", L("help.contents", "Help", HelpCircle), S("help.cheatSheet", "Cheat Sheet", Keyboard), S("file.openExamples", "Examples", BookOpen), L("app.connectAi", "AI Assistant", Bot)),
       // This Sheet's Symbol and the hierarchy tools act on a schematic; elsewhere they would only show disabled.
-      group("symbol", "Symbols", L("file.newSymbol", "Symbol Editor", Shapes), ...(ctx === "schematic" ? [S("sch.openSheetSymbol", "This Sheet's Symbol", Shapes)] : [])),
-      ...(ctx === "schematic"
-        ? [
-            group(
-              "hierarchy",
-              "Hierarchy",
-              S("sch.upToParent", "Up to Parent", ArrowUpToLine),
-              S("sch.syncBlockSymbol", "Update Symbol", RefreshCcw),
-              S("sch.exportSubckt", "Export Subcircuit", FileOutput),
-            ),
-          ]
-        : []),
+      group("symbol", "Symbols", L("file.newSymbol", "Symbol Editor", Shapes), S("sch.openSheetSymbol", "This Sheet's Symbol", Shapes)),
+      group(
+        "hierarchy",
+        "Hierarchy",
+        S("sch.upToParent", "Up to Parent", ArrowUpToLine),
+        S("sch.syncBlockSymbol", "Update Symbol", RefreshCcw),
+        S("sch.exportSubckt", "Export Subcircuit", FileOutput),
+      ),
+      group("commands", "Commands", L("app.commandPalette", "All Commands", Search), S("view.classicToolbar", "Classic Toolbar", Rows2)),
     ],
   };
 }
 
-/**
- * The ribbon tabs for the active editor (File is the backstage, not listed
- * here). Like Office's contextual tabs, Insert appears only where its
- * commands apply (schematics and symbols), instead of fully disabled.
- */
+/** The ribbon tabs for the active editor (File is the backstage, not listed here). */
 export function ribbonTabs(ctx: Context | null): RibbonTab[] {
-  const tabs = [homeTab(ctx)];
-  if (ctx === "schematic" || ctx === "symbol") tabs.push(insertTab(ctx));
-  tabs.push(simulateTab, viewTab(ctx));
+  const tabs = [homeTab(ctx), insertTab(ctx), simulateTab, viewTab(ctx)];
   if (ctx === "waveform") tabs.push(waveformTab);
   tabs.push(toolsTab(ctx));
   return tabs;
