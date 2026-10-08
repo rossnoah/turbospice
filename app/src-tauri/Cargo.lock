@@ -4277,6 +4277,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "tspice-mcp"
+version = "0.1.0"
+dependencies = [
+ "schemars 1.2.2",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tspice-session",
+]
+
+[[package]]
 name = "tspice-netlist"
 version = "0.1.0"
 dependencies = [
@@ -4373,6 +4384,8 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "tspice-app-core",
+ "tspice-mcp",
+ "tspice-session",
  "tspice-wave",
 ]
 

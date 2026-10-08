@@ -1,4 +1,5 @@
-import { Grid3x3, Keyboard, MousePointer2, Move3d, Search } from "lucide-react";
+import { Bot, Grid3x3, Keyboard, MousePointer2, Move3d, Search } from "lucide-react";
+import { agentConnections } from "./agent";
 import { useSyncExternalStore } from "react";
 import { profileInfo } from "../commands/presets";
 import { CONTEXT_LABELS } from "../commands/registry";
@@ -47,6 +48,17 @@ function SchematicStatus({ doc }: { doc: SchematicController }) {
   );
 }
 
+/** Shown while an agent is attached over MCP (`tspice mcp` working on this app's documents). */
+function AgentIndicator() {
+  const n = useStore(agentConnections);
+  if (n <= 0) return null;
+  return (
+    <span className="ts-status-item" title={n > 1 ? `${n} agents attached over MCP` : "An agent is attached over MCP"}>
+      <Bot size={12} /> Agent connected
+    </span>
+  );
+}
+
 export function StatusBar() {
   useEmitter(workspace.changed);
   const s = useStore(settings);
@@ -68,6 +80,7 @@ export function StatusBar() {
         </>
       )}
       <SimStatusSegment />
+      <AgentIndicator />
       <span className="ts-status-item link" onClick={() => runDeduped("app.keymap")} title="Keyboard shortcuts">
         <Keyboard size={13} /> {profileInfo(s.keymapPreset).label} keys
       </span>

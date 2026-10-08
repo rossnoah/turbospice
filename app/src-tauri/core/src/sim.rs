@@ -119,6 +119,40 @@ impl Job {
 
 static JOBS: Mutex<Option<HashMap<String, Job>>> = Mutex::new(None);
 
+/// The engine summary of each document's last finished run (by job key),
+/// for agents attached to the app.
+static LAST: Mutex<Option<HashMap<String, tspice_session::RunSummary>>> = Mutex::new(None);
+
+/// The engine summary of the last finished run of `path` in this process.
+pub fn last_summary(path: &Path) -> Option<tspice_session::RunSummary> {
+    let k = key(&path.to_string_lossy());
+    LAST.lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .as_ref()?
+        .get(&k)
+        .cloned()
+}
+
+/// Progress of the running simulation of `path` (None when it isn't running).
+pub fn running(path: &Path) -> Option<ProgressInfo> {
+    let p = progress(JobArgs {
+        path: Some(path.to_string_lossy().into_owned()),
+    });
+    p.running.then_some(p)
+}
+
+/// Stop the simulation of `path`; true if one was running.
+pub fn stop_path(path: &Path) -> bool {
+    stop(JobArgs {
+        path: Some(path.to_string_lossy().into_owned()),
+    })
+}
+
+/// The session configuration for the app's library settings (`LibArgs` JSON).
+pub fn config_for(lib: &serde_json::Value) -> SessionConfig {
+    session_config(&serde_json::from_value(lib.clone()).unwrap_or_default())
+}
+
 fn with_jobs<R>(f: impl FnOnce(&mut HashMap<String, Job>) -> R) -> R {
     let mut g = JOBS.lock().unwrap_or_else(|e| e.into_inner());
     f(g.get_or_insert_with(HashMap::new))
@@ -212,6 +246,10 @@ pub(crate) fn run(a: RunArgs) -> Result<RunResult, String> {
         ..Default::default()
     };
     let out = pipeline::run(input, a.text.as_deref(), &config, &library, &opts, &ctl);
+    LAST.lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get_or_insert_with(HashMap::new)
+        .insert(key(&a.path), out.summary.clone());
     let s = out.summary;
     let netlist_path = s
         .files

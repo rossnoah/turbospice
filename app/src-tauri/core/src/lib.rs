@@ -25,7 +25,7 @@ use tspice_schematic::{
 mod cmpdb;
 pub mod external;
 mod netlist_tools;
-mod sim;
+pub mod sim;
 mod symindex;
 
 /// Read an LTspice-format `.raw` file (with `.step` values from the sibling
