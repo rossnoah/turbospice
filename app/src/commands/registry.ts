@@ -5,6 +5,7 @@
  */
 import type { LucideIcon } from "lucide-react";
 import { Emitter } from "../util/store";
+import { DESCRIPTIONS } from "./descriptions";
 
 /** Where a command (or binding) applies. `global` works everywhere. */
 export type Context = "global" | "schematic" | "symbol" | "waveform" | "netlist";
@@ -33,6 +34,14 @@ export interface CommandDef {
   checked?: () => boolean;
   /** Hide from the command palette (e.g. internal Escape handling). */
   hidden?: boolean;
+  /**
+   * One sentence, in our own words, saying what the command does. Shown in
+   * rich tooltips, the status bar while a menu item is hovered, and the
+   * palette. Falls back to the central table in `descriptions.ts`.
+   */
+  description?: string;
+  /** Icon colour override (CSS colour); otherwise `iconStyle()` picks one by id. */
+  iconColor?: string;
 }
 
 const commands = new Map<string, CommandDef>();
@@ -53,6 +62,11 @@ export function getCommand(id: string): CommandDef | undefined {
 
 export function allCommands(): CommandDef[] {
   return [...commands.values()];
+}
+
+/** The command's one-line description (its own, else the central table). */
+export function describe(id: string): string | undefined {
+  return commands.get(id)?.description ?? DESCRIPTIONS[id];
 }
 
 export function isEnabled(id: string): boolean {

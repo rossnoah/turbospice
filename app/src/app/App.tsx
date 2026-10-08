@@ -29,6 +29,7 @@ import { DockLayout } from "./layout/DockLayout";
 import { registerBuiltinPanels } from "./panels/builtinPanels";
 import { Ribbon } from "./ribbon/Ribbon";
 import { TooltipHost } from "../ui/tooltip";
+import { PlatformHosts } from "./help/PlatformHosts";
 
 const imageHostOf = (c: SchematicController | null) => (c ? schematicImageHost(c) : null);
 
@@ -175,6 +176,7 @@ export function App() {
       <ModalHost />
       <ToastHost />
       <TooltipHost />
+      <PlatformHosts />
     </div>
   );
 }

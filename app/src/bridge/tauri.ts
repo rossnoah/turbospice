@@ -16,6 +16,7 @@ export const tauriBridge: EngineBridge = {
     await invoke("write_file", data, { headers: { "x-path": encodeURIComponent(path) } });
   },
   fileExists: (path) => invoke<boolean>("file_exists", { path }),
+  deleteSimOutputs: (path) => invoke<string[]>("delete_sim_outputs", { path }),
   defaultPaths: () => invoke<DefaultPaths>("default_paths"),
   async openDialog(opts) {
     const r = await open({
@@ -23,7 +24,7 @@ export const tauriBridge: EngineBridge = {
       filters: opts.filters,
       defaultPath: opts.defaultPath,
       multiple: opts.multiple ?? false,
-      directory: false,
+      directory: opts.directory ?? false,
     });
     if (r === null) return null;
     return Array.isArray(r) ? r : [r];

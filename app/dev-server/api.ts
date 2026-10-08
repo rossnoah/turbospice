@@ -4,7 +4,7 @@
  * DEV ONLY: it gives localhost access to the file system. Never deployed.
  */
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir, platform } from "node:os";
 import { dirname, join } from "node:path";
 import type { Connect, Plugin } from "vite";
@@ -157,6 +157,20 @@ async function run(path: string, command: string, args: string[], outDir: string
   };
 }
 
+/** `<stem>.raw` and `<stem>.op.raw` next to a schematic or netlist (Operation › delete .raw on close). */
+function deleteSimOutputs(source: string): string[] {
+  if (!/\.(asc|cir|net|sp|spi|spice|txt)$/i.test(source)) return [];
+  const stem = source.replace(/\.[^./\\]+$/, "");
+  const removed: string[] = [];
+  for (const p of [`${stem}.raw`, `${stem}.op.raw`]) {
+    if (existsSync(p)) {
+      unlinkSync(p);
+      removed.push(p);
+    }
+  }
+  return removed;
+}
+
 export function tspiceDevApi(): Plugin {
   return {
     name: "tspice-dev-api",
@@ -187,6 +201,8 @@ export function tspiceDevApi(): Plugin {
           switch (ep) {
             case "exists":
               return json(existsSync(body.path));
+            case "delete-sim-outputs":
+              return json(deleteSimOutputs(body.path));
             case "default-paths": {
               const h = homedir();
               const dev = devTree();

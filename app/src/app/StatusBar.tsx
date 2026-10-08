@@ -4,10 +4,18 @@ import { CONTEXT_LABELS } from "../commands/registry";
 import { SchematicController } from "../schematic/controller";
 import { ProblemsIndicator } from "../schematic/ProblemsPanel";
 import { settings } from "../settings/settings";
+import { formatKey, keysFor } from "../commands/keymap";
+import { statusPrompt } from "../commands/statusPrompt";
 import { useEmitter, useStore } from "../util/store";
 import { workspace } from "../workspace/workspace";
 import { runDeduped } from "./keyboard";
 import { SimStatusSegment } from "./simStatus";
+
+/** A tooltip with the key really bound to a command (it changes with the keymap). */
+function keyTitle(text: string, command: string): string {
+  const k = keysFor(command, "schematic")[0];
+  return k ? `${text} (${formatKey(k)})` : text;
+}
 
 function SchematicStatus({ doc }: { doc: SchematicController }) {
   const s = useStore(settings);
@@ -28,10 +36,10 @@ function SchematicStatus({ doc }: { doc: SchematicController }) {
       <span className="ts-status-item grow mono">{showHover ? hover : ""}</span>
       <span className="ts-status-item">{sel ? `1 ${sel.kind} selected` : "No selection"}</span>
       <ProblemsIndicator doc={doc} />
-      <span className="ts-status-item link" onClick={() => runDeduped("sch.grid")} title="Toggle the grid (Ctrl+G)">
+      <span className="ts-status-item link" onClick={() => runDeduped("sch.grid")} title={keyTitle("Toggle the grid", "sch.grid")}>
         <Grid3x3 size={12} /> Grid {s.showGrid ? "on" : "off"}
       </span>
-      <span className="ts-status-item link" onClick={() => runDeduped("sch.zoomFit")} title="Zoom to fit (Space)">
+      <span className="ts-status-item link" onClick={() => runDeduped("sch.zoomFit")} title={keyTitle("Zoom to fit", "sch.zoomFit")}>
         <Search size={12} /> {zoom}%
       </span>
     </>
@@ -41,10 +49,16 @@ function SchematicStatus({ doc }: { doc: SchematicController }) {
 export function StatusBar() {
   useEmitter(workspace.changed);
   const s = useStore(settings);
+  const prompt = useStore(statusPrompt);
   const doc = workspace.activeDoc();
   return (
     <div className="ts-statusbar">
-      {doc instanceof SchematicController ? (
+      {prompt ? (
+        // A hovered menu item or button: say what it does (LTspice's status prompts).
+        <span className="ts-status-item grow ts-status-prompt" role="status">
+          {prompt}
+        </span>
+      ) : doc instanceof SchematicController ? (
         <SchematicStatus key={doc.id} doc={doc} />
       ) : (
         <>

@@ -2,7 +2,8 @@ import { CornerDownLeft, FileClock, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { basename } from "../bridge";
 import { formatKey, keysFor } from "../commands/keymap";
-import { allCommands, CONTEXT_LABELS, isEnabled } from "../commands/registry";
+import { allCommands, CONTEXT_LABELS, describe, isEnabled } from "../commands/registry";
+import { ColorIcon } from "./ribbon/Ribbon";
 import { settings } from "../settings/settings";
 import { Store, useStore } from "../util/store";
 import { workspace } from "../workspace/workspace";
@@ -13,6 +14,10 @@ interface Item {
   key: string;
   title: string;
   subtitle: string;
+  /** What the command does (second line). */
+  description?: string;
+  /** Command id, for its colour icon. */
+  command?: string;
   hint: string;
   icon?: React.ComponentType<{ size?: number }>;
   enabled: boolean;
@@ -60,7 +65,11 @@ function PaletteBody({ onRun }: { onRun: (id: string) => void }) {
         key: c.id,
         title: c.title,
         subtitle: c.category + (c.context !== "global" ? ` · ${CONTEXT_LABELS[c.context]}` : ""),
-        hint: keysFor(c.id, ctx).map(formatKey).join("  "),
+        description: describe(c.id),
+        command: c.id,
+        hint: keysFor(c.id, ctx)
+          .map((k) => formatKey(k))
+          .join("  "),
         icon: c.icon,
         enabled: isEnabled(c.id),
         run: () => onRun(c.id),
@@ -77,7 +86,7 @@ function PaletteBody({ onRun }: { onRun: (id: string) => void }) {
     const all = [...cmds, ...files];
     if (!q.trim()) return all.filter((i) => i.enabled).sort((a, b) => a.subtitle.localeCompare(b.subtitle) || a.title.localeCompare(b.title));
     return all
-      .map((i) => ({ i, s: Math.max(fuzzyScore(q, i.title), fuzzyScore(q, `${i.subtitle} ${i.title}`) - 20) }))
+      .map((i) => ({ i, s: Math.max(fuzzyScore(q, i.title), fuzzyScore(q, `${i.subtitle} ${i.title}`) - 20, i.description && i.description.toLowerCase().includes(q.toLowerCase()) ? 1 : -1) }))
       .filter((x) => x.s >= 0)
       .sort((a, b) => Number(b.i.enabled) - Number(a.i.enabled) || b.s - a.s)
       .map((x) => x.i);
@@ -134,10 +143,12 @@ function PaletteBody({ onRun }: { onRun: (id: string) => void }) {
               onMouseMove={() => setSel(idx)}
               onClick={() => exec(it)}
             >
-              <span className="icon">{it.icon ? <it.icon size={15} /> : null}</span>
+              <span className="icon">{it.command ? <ColorIcon icon={it.icon as never} command={it.command} size={16} /> : it.icon ? <it.icon size={15} /> : null}</span>
               <span className="text">
-                <span className="title">{it.title}</span>
-                <span className="sub">{it.subtitle}</span>
+                <span className="title">
+                  {it.title} <span className="cat">{it.subtitle}</span>
+                </span>
+                <span className="sub">{it.description ?? it.subtitle}</span>
               </span>
               {it.hint && <kbd>{it.hint}</kbd>}
               {idx === sel && <CornerDownLeft size={14} className="enter" />}

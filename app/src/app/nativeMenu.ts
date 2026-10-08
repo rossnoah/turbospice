@@ -3,15 +3,17 @@
  * context, key bindings, recent files or command states change.
  */
 import { CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu } from "@tauri-apps/api/menu";
-import { basename } from "../bridge";
-import { keysFor, toAccelerator, isMac } from "../commands/keymap";
+import { keysFor, menuLabel, toAccelerator, isMac } from "../commands/keymap";
 import { getCommand, isEnabled, type Context } from "../commands/registry";
-import { settings, updateSettings } from "../settings/settings";
+import { clearRecent, orderedRecent, recentLabels } from "../settings/recent";
+import { settings } from "../settings/settings";
 import { anyModalOpen } from "../ui/modal";
 import { workspace } from "../workspace/workspace";
 import { openPath } from "./documents";
 import { activeContext, isEditable, runDeduped } from "./keyboard";
-import { menuFor, type MenuItemSpec } from "./menuSpec";
+import { menuFor, visibleItems, type MenuItemSpec } from "./menuSpec";
+
+const registered = (id: string) => !!getCommand(id);
 
 type NativeItem = MenuItem | CheckMenuItem | Submenu | PredefinedMenuItem;
 
@@ -30,41 +32,56 @@ function menuAction(id: string, key: string | undefined) {
   scheduleMenuRefresh();
 }
 
-async function buildItem(spec: MenuItemSpec, ctx: Context): Promise<NativeItem | null> {
+async function buildItem(spec: MenuItemSpec, ctx: Context): Promise<NativeItem | NativeItem[] | null> {
   if ("separator" in spec) return PredefinedMenuItem.new({ item: "Separator" });
   if ("native" in spec) {
     const map = { cut: "Cut", copy: "Copy", paste: "Paste", selectAll: "SelectAll" } as const;
     return PredefinedMenuItem.new({ item: map[spec.native] });
   }
   if ("recent" in spec) {
-    const recent = settings.get().recentFiles;
+    const recent = orderedRecent();
+    const labels = recentLabels(recent);
+    const pinned = settings.get().pinnedRecent;
     const items: NativeItem[] = await Promise.all(
-      recent.map((p) => MenuItem.new({ text: basename(p), action: () => void openPath(p) })),
+      recent.map((p) => MenuItem.new({ text: `${labels.get(p) ?? p}${pinned.includes(p) ? "  (pinned)" : ""}`, action: () => void openPath(p) })),
     );
     if (recent.length) items.push(await PredefinedMenuItem.new({ item: "Separator" }));
-    items.push(
-      await MenuItem.new({ text: "Clear Recent", enabled: recent.length > 0, action: () => updateSettings({ recentFiles: [] }) }),
-    );
+    items.push(await MenuItem.new({ text: "Clear Recent", enabled: recent.length > 0, action: clearRecent }));
     return Submenu.new({ text: "Open Recent", items });
   }
+  if ("windowList" in spec) {
+    const active = workspace.activeDoc()?.id;
+    return Promise.all(
+      workspace.allDocs().map((d, i) =>
+        CheckMenuItem.new({ text: `${i + 1} ${d.title()}${d.isDirty() ? " •" : ""}`, checked: d.id === active, action: () => workspace.activate(d.id) }),
+      ),
+    );
+  }
   if ("submenu" in spec) {
-    const items = (await Promise.all(spec.items.map((s) => buildItem(s, ctx)))).filter((x): x is NativeItem => !!x);
+    const items = await buildItems(spec.items, ctx);
     return Submenu.new({ text: spec.submenu, items });
   }
   const cmd = getCommand(spec.command);
-  const text = spec.label ?? cmd?.title ?? spec.command;
-  if (!cmd) return MenuItem.new({ text, enabled: false });
-  const key = keysFor(cmd.id, ctx).find((k) => toAccelerator(k));
+  if (!cmd) return null;
+  const keys = keysFor(cmd.id, ctx);
+  const key = keys.find((k) => toAccelerator(k)) ?? keys[0];
   // Cut/Copy/Paste accelerators belong to the predefined clipboard items (needed
   // for text fields on macOS); commands bound to them run via the DOM
   // clipboard events instead (see keyboard.ts).
   const accel = key ? toAccelerator(key) : undefined;
   const accelerator = accel && /^CmdOrCtrl\+[CXV]$/.test(accel) ? undefined : accel;
+  // Keys that can't be accelerators (R, Space, Backspace…) show as a label hint.
+  const text = menuLabel(spec.label ?? cmd.title, accelerator ? undefined : key);
   const enabled = isEnabled(cmd.id);
   if (cmd.checked) {
     return CheckMenuItem.new({ text, enabled, checked: cmd.checked(), accelerator, action: () => menuAction(cmd.id, key) });
   }
   return MenuItem.new({ text, enabled, accelerator, action: () => menuAction(cmd.id, key) });
+}
+
+async function buildItems(specs: MenuItemSpec[], ctx: Context): Promise<NativeItem[]> {
+  const built = await Promise.all(visibleItems(specs, registered).map((s) => buildItem(s, ctx)));
+  return built.flatMap((x) => (x === null ? [] : Array.isArray(x) ? x : [x]));
 }
 
 async function build(ctx: Context): Promise<Menu> {
@@ -92,14 +109,14 @@ async function build(ctx: Context): Promise<Menu> {
     );
   }
   for (const m of specs) {
-    const items = (await Promise.all(m.items.map((s) => buildItem(s, ctx)))).filter((x): x is NativeItem => !!x);
-    subs.push(await Submenu.new({ text: m.label, items }));
+    const items = await buildItems(m.items, ctx);
+    if (items.length) subs.push(await Submenu.new({ text: m.label, items }));
   }
   return Menu.new({ items: subs });
 }
 
 function signature(ctx: Context): string {
-  const parts: string[] = [ctx, String(settings.version)];
+  const parts: string[] = [ctx, String(settings.version), workspace.allDocs().map((d) => `${d.id}:${d.title()}:${d.isDirty() ? 1 : 0}`).join(","), workspace.activeDoc()?.id ?? ""];
   const walk = (items: MenuItemSpec[]) => {
     for (const s of items) {
       if ("command" in s) {

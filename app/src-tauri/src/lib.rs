@@ -75,7 +75,8 @@ fn take_pending_opens(state: State<'_, AppState>) -> Vec<String> {
 }
 
 const OPENABLE: &[&str] = &[
-    "asc", "asy", "raw", "plt", "cir", "net", "sp", "spi", "lib", "log",
+    "asc", "asy", "raw", "plt", "cir", "net", "sp", "spi", "spice", "lib", "sub", "inc", "mod",
+    "log",
 ];
 
 fn openable_args(args: impl IntoIterator<Item = String>, cwd: &Path) -> Vec<String> {
@@ -119,6 +120,34 @@ fn queue_opens(app: &tauri::AppHandle, paths: Vec<String>) {
 #[tauri::command]
 fn file_exists(path: String) -> bool {
     Path::new(&path).exists()
+}
+
+/// Settings › Operation "delete .raw on close": removes `<stem>.raw` and
+/// `<stem>.op.raw` next to a schematic or netlist, and nothing else.
+#[tauri::command]
+fn delete_sim_outputs(path: String) -> Vec<String> {
+    sim_output_paths(Path::new(&path))
+        .into_iter()
+        .filter(|p| p.is_file() && std::fs::remove_file(p).is_ok())
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect()
+}
+
+fn sim_output_paths(source: &Path) -> Vec<PathBuf> {
+    let is_source = source
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| {
+            ["asc", "cir", "net", "sp", "spi", "spice", "txt"]
+                .contains(&e.to_ascii_lowercase().as_str())
+        });
+    if !is_source {
+        return Vec::new();
+    }
+    vec![
+        source.with_extension("raw"),
+        source.with_extension("op.raw"),
+    ]
 }
 
 #[derive(Serialize)]
@@ -339,6 +368,7 @@ pub fn run() {
             queue_opens(app, paths);
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .manage(AppState::default())
         .setup(|app| {
             let cwd = std::env::current_dir().unwrap_or_default();
@@ -357,6 +387,7 @@ pub fn run() {
             read_file,
             write_file,
             file_exists,
+            delete_sim_outputs,
             default_paths,
             engine,
             wave_open,
@@ -381,4 +412,27 @@ pub fn run() {
                 queue_opens(_app, paths);
             }
         });
+}
+
+#[cfg(test)]
+mod sim_output_tests {
+    use super::*;
+
+    #[test]
+    fn only_raw_files_next_to_a_source() {
+        let dir = std::env::temp_dir().join(format!("tspice-del-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let asc = dir.join("amp.asc");
+        for f in ["amp.asc", "amp.raw", "amp.op.raw", "amp.log", "amp.plt"] {
+            std::fs::write(dir.join(f), b"x").unwrap();
+        }
+        let removed = delete_sim_outputs(asc.to_string_lossy().into_owned());
+        assert_eq!(removed.len(), 2);
+        assert!(asc.exists() && dir.join("amp.log").exists() && dir.join("amp.plt").exists());
+        assert!(!dir.join("amp.raw").exists() && !dir.join("amp.op.raw").exists());
+        // Never anything for a non-source path (e.g. a .raw itself or a symbol).
+        assert!(sim_output_paths(&dir.join("amp.raw")).is_empty());
+        assert!(sim_output_paths(&dir.join("amp.asy")).is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

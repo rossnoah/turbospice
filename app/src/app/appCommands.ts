@@ -14,6 +14,7 @@ import {
   FilePlus2,
   FileText,
   FolderOpen,
+  HelpCircle,
   Info,
   Keyboard,
   LayoutGrid,
@@ -28,13 +29,24 @@ import {
   SquareStack,
   X,
 } from "lucide-react";
+import { isMac } from "../commands/keymap";
 import type { CommandDef } from "../commands/registry";
+import { menuTarget } from "../commands/statusPrompt";
+import { isTauri } from "../bridge";
+import { clearRecent, removeRecent, togglePinned } from "../settings/recent";
+import { getSettingsPane } from "../settings/panes";
+import { floatDoc, isFloatWindow, dockBack, floatParam } from "../workspace/float";
+import { openConnectAi } from "./help/ConnectAi";
+import { openExamplesGallery } from "./help/Examples";
+import { cheatSheetOpen, openHelp } from "./help/HelpPanel";
+import { exportPdf, openPrintDialog } from "./print";
+import { copyText, openUrl, revealPath } from "./platformOps";
 import { NetlistController } from "../netlist";
 import { settings, updateSettings } from "../settings/settings";
 import { resolvedTheme } from "../styles/theme";
 import { notify } from "../ui/toast";
 import { workspace } from "../workspace/workspace";
-import { closeAll, closeDoc, newNetlist, newSchematic, openExample, openWithDialog, saveDoc } from "./documents";
+import { closeAll, closeDoc, newNetlist, newSchematic, openExample, openPath, openWithDialog, saveDoc } from "./documents";
 import { panelLayout, resetLayout, showBottomTab, toggleDock } from "./layout/panelLayout";
 import { openAbout, openSettings } from "./settingsDialogs";
 import { canRun, canStop, runActive, showLog, stopSimulation, viewNetlist } from "./simulate";
@@ -43,6 +55,15 @@ import { SchematicController } from "../schematic";
 import { paletteOpen } from "./palette";
 
 const hasDoc = () => workspace.activeDoc() !== null;
+/** The document a tab command acts on (right-clicking a tab activates it first). */
+const tabDoc = () => workspace.activeDoc();
+const closeIds = async (ids: string[]) => {
+  for (const id of ids) {
+    const d = workspace.docs.get(id);
+    if (d && !(await closeDoc(d))) return;
+  }
+};
+export const PROJECT_URL = "https://github.com/turbo-spice/turbo-spice";
 const saveable = () => workspace.activeDoc()?.saveFilters() !== undefined;
 
 export function appCommands(): CommandDef[] {
@@ -94,14 +115,44 @@ export function appCommands(): CommandDef[] {
         if (d) await closeDoc(d);
       },
     },
+    { id: "file.print", title: "Print…", category: "File", context: "global", enabled: hasDoc, keywords: "paper printer", run: () => openPrintDialog() },
+    { id: "file.printPreview", title: "Print Preview…", category: "File", context: "global", enabled: hasDoc, run: () => openPrintDialog() },
+    { id: "file.exportPdf", title: "Export PDF…", category: "File", context: "global", enabled: hasDoc, keywords: "print save pdf", run: () => void exportPdf() },
     {
-      id: "file.print",
-      title: "Print…",
+      id: "file.printMonochrome",
+      title: "Print Monochrome",
       category: "File",
       context: "global",
-      enabled: hasDoc,
-      run: () => window.print(),
+      keywords: "black white print",
+      checked: () => settings.get().printMonochrome,
+      run: () => updateSettings({ printMonochrome: !settings.get().printMonochrome }),
     },
+    {
+      id: "file.openExamples",
+      title: "Open Examples…",
+      category: "File",
+      context: "global",
+      keywords: "demo sample tutorial gallery",
+      run: () => openExamplesGallery(),
+    },
+    { id: "file.clearRecent", title: "Clear Recent Files", category: "File", context: "global", enabled: () => settings.get().recentFiles.length > 0, run: clearRecent },
+    // macOS quits from the app menu (TurboSpice > Quit), so Exit is Windows/Linux only.
+    ...(isMac
+      ? []
+      : [
+          {
+            id: "file.exit",
+            title: "Exit",
+            category: "File",
+            context: "global" as const,
+            keywords: "quit close app",
+            enabled: () => isTauri,
+            run: async () => {
+              const { getCurrentWindow } = await import("@tauri-apps/api/window");
+              await getCurrentWindow().close();
+            },
+          },
+        ]),
     {
       id: "edit.find",
       title: "Find…",
@@ -125,6 +176,16 @@ export function appCommands(): CommandDef[] {
       run: () => paletteOpen.set(true),
     },
     { id: "app.settings", title: "Settings…", category: "Tools", context: "global", icon: Settings, keywords: "preferences options", run: () => openSettings() },
+    {
+      id: "app.colorPreferences",
+      title: "Color Preferences…",
+      category: "Tools",
+      context: "global",
+      keywords: "colours palette schematic waveform",
+      enabled: () => !!getSettingsPane("colors"),
+      run: () => openSettings("colors"),
+    },
+    { id: "app.connectAi", title: "Connect AI Assistant…", category: "Tools", context: "global", keywords: "mcp claude copilot cursor agent", run: () => openConnectAi() },
     { id: "app.keymap", title: "Keyboard Shortcuts…", category: "Tools", context: "global", icon: Keyboard, keywords: "keymap bindings classic", run: () => openSettings("keyboard") },
     { id: "sim.settings", title: "Simulator Settings…", category: "Simulate", context: "global", run: () => openSettings("simulator") },
     {
@@ -213,6 +274,14 @@ export function appCommands(): CommandDef[] {
     { id: "view.panelCompare", title: "Show Comparison Panel", category: "View", context: "global", icon: Columns2, keywords: "compare ltspice difference", run: () => showBottomTab("compare") },
     { id: "view.resetLayout", title: "Reset Panel Layout", category: "View", context: "global", icon: LayoutDashboard, run: resetLayout },
     {
+      id: "view.windowTabs",
+      title: "Window Tabs",
+      category: "View",
+      context: "global",
+      checked: () => settings.get().showTabs,
+      run: () => updateSettings({ showTabs: !settings.get().showTabs }),
+    },
+    {
       id: "view.statusbar",
       title: "Status Bar",
       category: "View",
@@ -239,7 +308,11 @@ export function appCommands(): CommandDef[] {
       icon: Play,
       keywords: "simulate go",
       enabled: canRun,
-      run: runActive,
+      run: async () => {
+        // Settings > Operation: save every modified document that has a file first.
+        if (settings.get().saveBeforeRun) for (const d of workspace.allDocs()) if (d.path && d.isDirty() && d.saveFilters()) await saveDoc(d);
+        return runActive();
+      },
     },
     {
       id: "sim.stop",
@@ -257,7 +330,83 @@ export function appCommands(): CommandDef[] {
     { id: "window.splitRight", title: "Split Right", category: "Window", context: "global", icon: Columns2, enabled: hasDoc, run: () => workspace.splitActive("row") },
     { id: "window.splitDown", title: "Split Down", category: "Window", context: "global", icon: Rows2, enabled: hasDoc, run: () => workspace.splitActive("column") },
     { id: "window.nextTab", title: "Next Tab", category: "Window", context: "global", enabled: hasDoc, run: () => workspace.nextTab() },
+    { id: "window.prevTab", title: "Previous Tab", category: "Window", context: "global", enabled: hasDoc, run: () => workspace.prevTab() },
+    {
+      id: "window.closeOthers",
+      title: "Close Other Tabs",
+      category: "Window",
+      context: "global",
+      enabled: () => workspace.allDocs().length > 1,
+      run: () => {
+        const d = workspace.activeDoc();
+        return closeIds(workspace.allDocs().filter((x) => x !== d).map((x) => x.id));
+      },
+    },
+    {
+      id: "window.float",
+      title: "Float Window",
+      category: "Window",
+      context: "global",
+      keywords: "detach monitor undock separate window",
+      enabled: () => hasDoc() && !isFloatWindow,
+      run: async () => {
+        const d = tabDoc();
+        if (d) await floatDoc(d, (x) => saveDoc(x));
+      },
+    },
+    {
+      id: "window.dock",
+      title: "Dock Back",
+      category: "Window",
+      context: "global",
+      keywords: "float attach main window",
+      enabled: () => isFloatWindow,
+      run: async () => {
+        const d = workspace.activeDoc();
+        if (d?.isDirty() && !(await saveDoc(d))) return;
+        const p = floatParam();
+        if (p) await dockBack(p);
+      },
+    },
+    // Tab right-click menu (acts on the tab clicked).
+    { id: "tab.close", title: "Close Tab", category: "Window", context: "global", hidden: true, enabled: hasDoc, run: async () => void (tabDoc() && (await closeDoc(tabDoc()!))) },
+    {
+      id: "tab.closeOthers",
+      title: "Close Other Tabs in Group",
+      category: "Window",
+      context: "global",
+      enabled: () => !!tabDoc() && workspace.othersInGroup(tabDoc()!.id).length > 0,
+      run: () => closeIds(workspace.othersInGroup(tabDoc()!.id)),
+    },
+    {
+      id: "tab.closeRight",
+      title: "Close Tabs to the Right",
+      category: "Window",
+      context: "global",
+      enabled: () => !!tabDoc() && workspace.tabsRightOf(tabDoc()!.id).length > 0,
+      run: () => closeIds(workspace.tabsRightOf(tabDoc()!.id)),
+    },
+    { id: "tab.copyPath", title: "Copy Path", category: "Window", context: "global", enabled: () => !!tabDoc()?.path, run: () => copyText(tabDoc()!.path!) },
+    { id: "tab.reveal", title: "Reveal in Folder", category: "Window", context: "global", keywords: "finder explorer show", enabled: () => !!tabDoc()?.path, run: () => revealPath(tabDoc()!.path!) },
+    // Recent-file right-click menu (acts on the entry clicked).
+    { id: "recent.open", title: "Open Recent File", category: "File", context: "global", hidden: true, enabled: () => !!menuTarget.path, run: () => void openPath(menuTarget.path!) },
+    { id: "recent.reveal", title: "Show Recent File in Folder", category: "File", context: "global", hidden: true, enabled: () => !!menuTarget.path, run: () => revealPath(menuTarget.path!) },
+    { id: "recent.copyPath", title: "Copy Recent File Path", category: "File", context: "global", hidden: true, enabled: () => !!menuTarget.path, run: () => copyText(menuTarget.path!) },
+    {
+      id: "recent.pin",
+      title: "Pin Recent File",
+      category: "File",
+      context: "global",
+      hidden: true,
+      enabled: () => !!menuTarget.path,
+      checked: () => !!menuTarget.path && settings.get().pinnedRecent.includes(menuTarget.path),
+      run: () => togglePinned(menuTarget.path!),
+    },
+    { id: "recent.remove", title: "Remove from Recent Files", category: "File", context: "global", hidden: true, enabled: () => !!menuTarget.path, run: () => removeRecent(menuTarget.path!) },
     { id: "window.closeAll", title: "Close Everything", category: "Window", context: "global", icon: LayoutGrid, enabled: hasDoc, run: closeAll },
+    { id: "help.contents", title: "TurboSpice Help", category: "Help", context: "global", icon: HelpCircle, keywords: "help manual f1 docs documentation", run: () => openHelp() },
+    { id: "help.cheatSheet", title: "Keyboard Cheat Sheet", category: "Help", context: "global", icon: Keyboard, keywords: "keys shortcuts", checked: () => cheatSheetOpen.get(), run: () => cheatSheetOpen.set(!cheatSheetOpen.get()) },
+    { id: "help.website", title: "TurboSpice on the Web", category: "Help", context: "global", keywords: "github project website support", run: () => openUrl(PROJECT_URL) },
     { id: "help.about", title: "About TurboSpice", category: "Help", context: "global", icon: Info, run: openAbout },
     ...simCommands(),
   ];

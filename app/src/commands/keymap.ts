@@ -4,7 +4,10 @@
  * Key strings are canonical: modifiers in the order `Ctrl+Alt+Shift+` then a
  * key name (`A`..`Z`, `0`..`9`, `F1`..`F12`, `Space`, `Backspace`, `Delete`,
  * `Escape`, `Enter`, `Tab`, `.`, `,`, arrows...). `Ctrl` is the primary
- * modifier: Cmd on macOS, Control elsewhere.
+ * modifier: Cmd on macOS, Control elsewhere. `Control` is the physical
+ * Control key on macOS (the ⌃ key); elsewhere it is the same as `Ctrl`.
+ *
+ * Modifier order: `Ctrl+Control+Alt+Shift+`.
  */
 import { settings, updateSettings, type KeyOverride, type KeymapPresetId } from "../settings/settings";
 import { PRESET_TABLE } from "./presets";
@@ -48,7 +51,7 @@ const CODE_NAMES: Record<string, string> = {
 };
 
 /** Canonical key string for a keyboard event, or null for bare modifiers. */
-export function eventToKey(e: Pick<KeyboardEvent, "code" | "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey">): string | null {
+export function eventToKey(e: Pick<KeyboardEvent, "code" | "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey">, mac: boolean = isMac): string | null {
   let name: string | undefined;
   const code = e.code;
   if (/^Key[A-Z]$/.test(code)) name = code.slice(3);
@@ -58,28 +61,86 @@ export function eventToKey(e: Pick<KeyboardEvent, "code" | "key" | "ctrlKey" | "
   else if (CODE_NAMES[code]) name = CODE_NAMES[code];
   else if (e.key && e.key.length === 1) name = e.key.toUpperCase();
   if (!name) return null;
-  const primary = isMac ? e.metaKey : e.ctrlKey;
   const parts: string[] = [];
-  if (primary) parts.push("Ctrl");
+  if (mac ? e.metaKey : e.ctrlKey) parts.push("Ctrl");
+  if (mac && e.ctrlKey) parts.push("Control");
   if (e.altKey) parts.push("Alt");
   if (e.shiftKey) parts.push("Shift");
   parts.push(name);
   return parts.join("+");
 }
 
-export function hasModifier(key: string): boolean {
-  return /^(Ctrl|Alt)\+/.test(key);
+/**
+ * A key string as this platform dispatches it: off macOS the physical
+ * Control key *is* the primary modifier, so `Control+X` means `Ctrl+X`.
+ */
+export function normalizeKey(key: string, mac: boolean = isMac): string {
+  if (mac || !key.includes("Control+")) return key;
+  const parts = key.split("+");
+  const name = parts.pop()!;
+  const mods = new Set(parts.map((p) => (p === "Control" ? "Ctrl" : p)));
+  return [...["Ctrl", "Alt", "Shift"].filter((m) => mods.has(m)), name].join("+");
 }
 
-export function presetBindings(preset: KeymapPresetId): Binding[] {
-  return PRESET_TABLE.map((p) => ({ context: p.context, command: p.command, keys: [...p[preset]] }));
+export function hasModifier(key: string): boolean {
+  return /^(Ctrl|Control|Alt)\+/.test(key);
+}
+
+/**
+ * macOS reserves some chords system-wide (Spotlight, Hide, Minimize, Quit…).
+ * Preset keys that collide are moved to a free chord on macOS.
+ */
+export const MAC_PRESET_REMAP: Record<string, string> = {
+  // Spotlight → reload plot settings moves to ⌘⇧Space.
+  "Ctrl+Space": "Ctrl+Shift+Space",
+  // Hide TurboSpice → the classic Stop moves to ⌃H.
+  "Ctrl+H": "Control+H",
+  // Minimize window.
+  "Ctrl+M": "Control+M",
+};
+
+/** OS chords a binding should not use (the keyboard editor warns). */
+export function reservedChord(key: string, mac: boolean = isMac): string | null {
+  const macReserved: Record<string, string> = {
+    "Ctrl+Space": "Spotlight",
+    "Ctrl+Alt+Space": "Finder search",
+    "Control+Space": "switching input source",
+    "Ctrl+H": "Hide TurboSpice",
+    "Ctrl+Alt+H": "Hide Others",
+    "Ctrl+M": "Minimize",
+    "Ctrl+Q": "Quit",
+    "Ctrl+Tab": "the app switcher",
+    "Ctrl+`": "cycling windows",
+    "Ctrl+Alt+D": "showing the Dock",
+    "Ctrl+Shift+3": "screenshots",
+    "Ctrl+Shift+4": "screenshots",
+    "Ctrl+Shift+5": "screenshots",
+    "Ctrl+Control+F": "full screen",
+    "Ctrl+Control+Space": "the emoji picker",
+    "Control+Up": "Mission Control",
+    "Control+Down": "App Exposé",
+  };
+  const other: Record<string, string> = {
+    "Alt+F4": "closing the window",
+    "Alt+Tab": "the window switcher",
+    "Ctrl+Alt+Delete": "the system security screen",
+  };
+  return (mac ? macReserved : other)[key] ?? null;
+}
+
+export function presetBindings(preset: KeymapPresetId, mac: boolean = isMac): Binding[] {
+  return PRESET_TABLE.map((p) => {
+    const keys = [...(mac ? (p.mac?.[preset] ?? p[preset]) : p[preset])].map((k) => normalizeKey(mac ? (MAC_PRESET_REMAP[k] ?? k) : k, mac));
+    return { context: p.context, command: p.command, keys: [...new Set(keys)] };
+  });
 }
 
 export function effectiveBindings(
   preset: KeymapPresetId = settings.get().keymapPreset,
   overrides: KeyOverride[] = settings.get().keyOverrides,
+  mac: boolean = isMac,
 ): Binding[] {
-  const out = presetBindings(preset);
+  const out = presetBindings(preset, mac);
   for (const o of overrides) {
     const b = out.find((x) => x.context === o.context && x.command === o.command);
     if (b) b.keys = [...o.keys];
@@ -129,10 +190,11 @@ export function conflicts(context: Context, key: string, except?: string): strin
     .map((b) => b.command);
 }
 
-const MAC_SYMBOLS: Record<string, string> = { Ctrl: "⌘", Alt: "⌥", Shift: "⇧" };
+const MAC_SYMBOLS: Record<string, string> = { Ctrl: "⌘", Control: "⌃", Alt: "⌥", Shift: "⇧" };
 
 /** Human-readable key, platform aware (⌘⇧Z on macOS, Ctrl+Shift+Z elsewhere). */
-export function formatKey(key: string): string {
+export function formatKey(key: string, mac: boolean = isMac): string {
+  const isMac = mac;
   const parts = key.split("+");
   // "Ctrl++" style keys don't exist in our tables; "+" never appears as a key name.
   const name = parts.pop()!;
@@ -144,12 +206,27 @@ export function formatKey(key: string): string {
   return [...parts, n].join("+");
 }
 
-/** Accelerator string for Tauri native menus (only for keys with a modifier). */
+/**
+ * Accelerator string for Tauri native menus: keys with a modifier, and bare
+ * F-keys. Single letters are not accelerators (they would fire while typing);
+ * menus show them as label hints instead (`menuLabel`).
+ */
 export function toAccelerator(key: string): string | undefined {
-  if (!hasModifier(key)) return undefined;
+  if (!hasModifier(key) && !/^(Shift\+)?F\d+$/.test(key)) return undefined;
   const parts = key.split("+");
   const name = parts.pop()!;
-  const mods = parts.map((p) => (p === "Ctrl" ? "CmdOrCtrl" : p));
-  const keyName: Record<string, string> = { ".": "Period", ",": "Comma", Escape: "Esc", Delete: "Delete", Backspace: "Backspace" };
+  const mods = parts.map((p) => (p === "Ctrl" ? "CmdOrCtrl" : p === "Control" ? "Ctrl" : p));
+  const keyName: Record<string, string> = { ".": "Period", ",": "Comma", Escape: "Esc", Delete: "Delete", Backspace: "Backspace", "[": "BracketLeft", "]": "BracketRight" };
   return [...mods, keyName[name] ?? name].join("+");
+}
+
+/**
+ * Native menu label for a command bound to `key`: keys that can't be real
+ * accelerators (single letters, Space, Backspace…) are appended as a hint,
+ * the way LTspice writes `Resistor\tR`. Windows and Linux menus show the part
+ * after a tab right-aligned; macOS gets the hint in brackets.
+ */
+export function menuLabel(text: string, key: string | undefined, mac: boolean = isMac): string {
+  if (!key || toAccelerator(key)) return text;
+  return mac ? `${text}  (${formatKey(key, true)})` : `${text}\t${formatKey(key, false)}`;
 }

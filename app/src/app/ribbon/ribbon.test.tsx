@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, type JSX } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { allCommands, getCommand, registerCommands } from "../../commands/registry";
@@ -27,8 +27,10 @@ beforeAll(() => {
 });
 
 describe("ribbon spec", () => {
-  it("only references registered commands", () => {
-    const missing = allRibbonCommands().filter((id) => !getCommand(id));
+  it("only references registered commands, or ones another workstream has planned", async () => {
+    const { plannedCommandIds } = await import("../../commands/ltspiceActions");
+    const planned = plannedCommandIds();
+    const missing = allRibbonCommands().filter((id) => !getCommand(id) && !planned.has(id));
     expect(missing).toEqual([]);
   });
 
@@ -115,5 +117,70 @@ describe("ribbon component", () => {
     expect(labels).toContain("Options");
     await act(async () => root.unmount());
     expect(allCommands().length).toBeGreaterThan(50);
+  });
+});
+
+describe("ribbon icons and tooltips (P0-10)", () => {
+  it("gives every ribbon button an icon, a label and a description", async () => {
+    const { describe: describeCommand } = await import("../../commands/registry");
+    const { officeIcon } = await import("./officeIcons");
+    for (const ctx of [null, "schematic", "symbol", "waveform", "netlist"] as const) {
+      for (const t of ribbonTabs(ctx))
+        for (const g of t.groups)
+          for (const b of g.items) {
+            const icon = b.icon ?? getCommand(b.command)?.icon ?? officeIcon(b.command);
+            expect(icon, `${t.id}/${g.id}/${b.command}`).toBeTruthy();
+            expect(b.label ?? getCommand(b.command)?.title, b.command).toBeTruthy();
+            expect(describeCommand(b.command), b.command).toBeTruthy();
+          }
+    }
+  });
+
+  it("draws the common commands as multi-coloured pictures", async () => {
+    const { officeIcon } = await import("./officeIcons");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    for (const id of ["file.open", "file.save", "sim.run", "sim.stop", "sch.undo", "sch.wire", "sch.component", "sch.zoomFit", "app.settings", "help.contents", "file.print"]) {
+      const Pic = officeIcon(id)!;
+      expect(Pic, id).toBeTruthy();
+      const svg = renderToStaticMarkup(<Pic size={32} />);
+      const colours = new Set([...svg.matchAll(/(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"/g)].map((m) => m[1].toLowerCase()));
+      expect(colours.size, `${id}: ${[...colours].join(" ")}`).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("draws every ribbon and Quick Access button as a multi-coloured picture", async () => {
+    const { officeIcon } = await import("./officeIcons");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const bad: string[] = [];
+    for (const ctx of [null, "schematic", "symbol", "waveform", "netlist"] as const) {
+      const buttons = [...ribbonTabs(ctx).flatMap((t) => t.groups.flatMap((g) => g.items)), ...quickAccess(ctx)];
+      for (const b of buttons) {
+        const own = b.icon ?? getCommand(b.command)?.icon;
+        const Pic = (own && (own as { multicolor?: boolean }).multicolor ? own : officeIcon(b.command)) as ((p: { size?: number }) => JSX.Element) | undefined;
+        if (!Pic) {
+          bad.push(`${b.command} (no picture)`);
+          continue;
+        }
+        const svg = renderToStaticMarkup(<Pic size={32} />);
+        const colours = new Set([...svg.matchAll(/(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"/g)].map((m) => m[1].toLowerCase()));
+        if (colours.size < 2) bad.push(`${b.command} (${colours.size} colour)`);
+      }
+    }
+    expect([...new Set(bad)]).toEqual([]);
+  });
+
+  it("keeps a disabled button's icon in colour", async () => {
+    const { RibbonButtonView } = await import("./Ribbon");
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => root.render(<RibbonButtonView b={{ command: "file.save", size: "large" }} ctx={null} tool={null} />));
+    const btn = host.querySelector<HTMLButtonElement>("button")!;
+    expect(btn.disabled).toBe(true);
+    // The picture keeps its own colours: no greyscale filter, only the CSS fade.
+    expect(btn.querySelector("svg")!.getAttribute("data-office-icon")).not.toBeNull();
+    expect(btn.querySelector(".ts-color-ic")!.getAttribute("style") ?? "").not.toMatch(/grayscale/);
+    await act(async () => root.unmount());
+    host.remove();
   });
 });

@@ -13,6 +13,8 @@ export default defineConfig({
     strictPort: true,
     host: host || false,
     hmr: host ? { protocol: "ws", host, port: 1421 } : undefined,
+    // The bundled example circuits live in the repo's examples/ folder.
+    fs: { allow: [".", "../examples"] },
     watch: { ignored: ["**/src-tauri/**", "**/fixtures/**", "**/docs/**"] },
   },
   build: {

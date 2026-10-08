@@ -272,12 +272,12 @@
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 .rb-btn:disabled {
-  color: var(--fg-2);
-  opacity: 0.55;
+  color: var(--fg-1);
 }
-.rb-btn:disabled .ts-color-ic {
-  filter: grayscale(1);
-  opacity: 0.6;
+/* Disabled icons keep their colours (REQUIREMENTS: no washed-out grey); they only fade a little. */
+.rb-btn:disabled .ts-color-ic,
+.rb-btn:disabled .rb-label {
+  opacity: 0.5;
 }
 .rb-btn.large {
   flex-direction: column;
@@ -309,7 +309,7 @@
   display: inline-flex;
   line-height: 0;
 }
-[data-theme="dark"] .ts-color-ic {
+[data-theme="dark"] .ts-color-ic:not(.multi) {
   filter: brightness(1.45) saturate(1.1);
 }
 

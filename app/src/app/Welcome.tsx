@@ -1,16 +1,26 @@
-import { CircuitBoard, Command, FileText, FolderOpen, Settings } from "lucide-react";
 import { basename, dirname } from "../bridge";
 import { formatKey, keysFor } from "../commands/keymap";
-import { executeCommand } from "../commands/registry";
+import { describe, executeCommand, getCommand } from "../commands/registry";
+import { menuTarget } from "../commands/statusPrompt";
+import { orderedRecent, recentLabels } from "../settings/recent";
 import { settings } from "../settings/settings";
+import { tipProps } from "../ui/tooltip";
 import { useStore } from "../util/store";
+import { openContextMenu } from "../workspace/ContextMenu";
 import { openPath } from "./documents";
+import { contextMenuFor } from "./menuSpec";
+import { ColorIcon } from "./ribbon/Ribbon";
 
-function Action({ icon: Icon, label, command }: { icon: typeof FileText; label: string; command: string }) {
+function Action({ label, command }: { label: string; command: string }) {
   const k = keysFor(command)[0];
   return (
-    <button className="ts-welcome-action" onClick={() => executeCommand(command)}>
-      <Icon size={18} />
+    <button
+      className="ts-welcome-action"
+      data-command={command}
+      onClick={() => executeCommand(command)}
+      {...tipProps({ title: label, description: describe(command), shortcut: k ? formatKey(k) : undefined })}
+    >
+      <ColorIcon icon={getCommand(command)?.icon} command={command} size={20} />
       <span>{label}</span>
       {k && <kbd>{formatKey(k)}</kbd>}
     </button>
@@ -19,6 +29,8 @@ function Action({ icon: Icon, label, command }: { icon: typeof FileText; label: 
 
 export function Welcome() {
   const s = useStore(settings);
+  const recent = orderedRecent(s.recentFiles, s.pinnedRecent);
+  const names = recentLabels(recent);
   return (
     <div className="ts-welcome">
       <div className="ts-welcome-inner">
@@ -26,35 +38,48 @@ export function Welcome() {
           <div className="ts-logo" />
           <div>
             <h1>TurboSpice</h1>
-            <p>Schematic capture, simulation and waveforms.</p>
+            <p>Schematic capture, simulation and waveforms, with a built-in SPICE engine.</p>
           </div>
         </div>
         <div className="ts-welcome-cols">
           <section>
             <h2>Start</h2>
-            <Action icon={CircuitBoard} label="New schematic" command="file.new" />
-            <Action icon={FileText} label="New netlist" command="file.newNetlist" />
-            <Action icon={FolderOpen} label="Open file…" command="file.open" />
-            <Action icon={Command} label="Command palette" command="app.commandPalette" />
-            <Action icon={Settings} label="Settings" command="app.settings" />
+            <Action label="New schematic" command="file.new" />
+            <Action label="New netlist" command="file.newNetlist" />
+            <Action label="Open file…" command="file.open" />
+            <Action label="Open an example…" command="file.openExamples" />
+            <Action label="Help" command="help.contents" />
+            <Action label="Command palette" command="app.commandPalette" />
           </section>
           <section>
             <h2>Recent</h2>
-            {s.recentFiles.length === 0 && <p className="ts-dim">Files you open will show up here.</p>}
-            {s.recentFiles.slice(0, 8).map((p) => (
-              <button key={p} className="ts-welcome-recent" onClick={() => void openPath(p)} title={p}>
-                <span className="name">{basename(p)}</span>
+            {recent.length === 0 && <p className="ts-dim">Files you open will show up here.</p>}
+            {recent.slice(0, 10).map((p) => (
+              <button
+                key={p}
+                className="ts-welcome-recent"
+                onClick={() => void openPath(p)}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  menuTarget.path = p;
+                  openContextMenu(e.clientX, e.clientY, contextMenuFor("recent"), "global");
+                }}
+                title={p}
+                data-recent={p}
+              >
+                <span className="name">
+                  {names.get(p) ?? basename(p)}
+                  {s.pinnedRecent.includes(p) && <span className="ts-badge">pinned</span>}
+                </span>
                 <span className="dir">{dirname(p)}</span>
               </button>
             ))}
           </section>
         </div>
-        {!s.simulator.command && (
-          <p className="ts-welcome-note">
-            No simulator configured yet: set one in <a onClick={() => executeCommand("sim.settings")}>Settings → Simulator</a> to run
-            simulations.
-          </p>
-        )}
+        <p className="ts-welcome-note">
+          Simulations run in TurboSpice&apos;s own engine. Press <kbd>F1</kbd> for help, or right-click a recent file to pin, reveal or remove it.
+        </p>
       </div>
     </div>
   );

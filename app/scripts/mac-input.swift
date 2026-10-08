@@ -22,7 +22,7 @@ func windowOrigin() -> CGPoint {
       return CGPoint(x: b["X"] ?? 0, y: b["Y"] ?? 0)
     }
   }
-  fputs("no turbo-spice window\n", stderr)
+  fputs("no TurboSpice window\n", stderr)
   exit(1)
 }
 

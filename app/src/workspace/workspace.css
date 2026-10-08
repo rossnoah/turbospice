@@ -1,0 +1,417 @@
+/*
+ * Platform UI: right-click menus, the keyboard menu bar, floating windows,
+ * help panel, cheat sheet, print dialog, examples gallery, AI-assistant
+ * dialog and the settings search.
+ */
+.ts-dialog-footer .grow,
+.ts-help-head .grow,
+.ts-ai-snippet-head .grow {
+  flex: 1;
+}
+.ts-welcome-action > .ts-color-ic {
+  flex: none;
+}
+.ts-status-prompt {
+  color: var(--fg-0);
+}
+.ts-palette-item .title .cat {
+  margin-left: 6px;
+  font-size: 10.5px;
+  color: var(--fg-2);
+}
+
+/* ---- ribbon icon size (Settings > Operation) */
+[data-icon-size="small"] .rb-btn.large .rb-ic svg {
+  width: 22px;
+  height: 22px;
+}
+[data-icon-size="small"] .rb-btn.large {
+  height: 62px;
+}
+
+/* ---- settings */
+.ts-settings-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--fg-2);
+}
+.ts-settings-search .ts-input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+}
+.ts-settings-hits {
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--fg-1);
+}
+.ts-settings-hits mark {
+  margin: 0 3px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--warn) 35%, transparent);
+  color: inherit;
+}
+.ts-settings-none {
+  padding: 8px;
+  font-size: 12px;
+}
+.ts-pathrow.off code {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.ts-keyrow .keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ts-keyrow.fixed .title {
+  color: var(--fg-1);
+}
+.ts-keytable-head svg {
+  vertical-align: -2px;
+}
+.ts-segmented button svg {
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+/* ---- help panel and cheat sheet */
+.ts-help,
+.ts-cheat {
+  position: fixed;
+  z-index: 1800;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-1);
+  color: var(--fg-0);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+}
+.ts-help {
+  top: 96px;
+  right: 12px;
+  bottom: 34px;
+  width: min(620px, 46vw);
+  border-radius: 8px;
+}
+.ts-cheat {
+  top: 110px;
+  right: 30px;
+  width: 360px;
+  max-height: calc(100vh - 160px);
+  border-radius: 8px;
+}
+.ts-help-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(var(--head-top), var(--head-bottom));
+}
+.ts-help-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  color: var(--fg-2);
+  border-bottom: 1px solid var(--border);
+}
+.ts-help-search .ts-input {
+  flex: 1;
+  height: 26px;
+}
+.ts-help-cols {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.ts-help-nav {
+  width: 190px;
+  flex: none;
+  overflow: auto;
+  padding: 6px;
+  border-right: 1px solid var(--border);
+}
+.ts-help-group {
+  margin: 8px 6px 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-2);
+}
+.ts-help-nav button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--fg-1);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+.ts-help-nav button:hover {
+  background: var(--hover);
+}
+.ts-help-nav button.active {
+  background: var(--accent-soft);
+  color: var(--fg-0);
+}
+.ts-help-body {
+  flex: 1;
+  overflow: auto;
+  padding: 10px 18px 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ts-help-body h2 {
+  margin: 4px 0 10px;
+  font-size: 18px;
+}
+.ts-help-body pre {
+  margin: 6px 0;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--bg-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+.ts-help-cmds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.ts-help-cmds .ts-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ts-cheat-body {
+  overflow: auto;
+  padding: 4px 12px 12px;
+}
+.ts-cheat-body h4 {
+  margin: 10px 0 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-2);
+}
+.ts-cheat-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0;
+  font-size: 12.5px;
+  border-bottom: 1px dotted var(--border);
+}
+.ts-cheat-row kbd {
+  margin-left: 3px;
+}
+.ts-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* ---- print dialog */
+.ts-print {
+  display: flex;
+  gap: 16px;
+  min-height: 420px;
+}
+.ts-print-options {
+  width: 220px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ts-print-preview {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-height: 62vh;
+  overflow: auto;
+  padding: 14px;
+  background: var(--bg-0);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 4px var(--well-shadow);
+}
+.ts-print-sheet {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3%;
+  box-sizing: border-box;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.ts-print-sheet img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* ---- examples gallery */
+.ts-ex-cats {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.ts-ex-cats button {
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  color: var(--fg-1);
+  border-radius: 12px;
+  padding: 2px 11px;
+  font-size: 12px;
+}
+.ts-ex-cats button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.ts-ex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  max-height: 62vh;
+  overflow: auto;
+}
+.ts-ex-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: linear-gradient(var(--bg-2), var(--bg-1));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.ts-ex-thumb {
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.ts-ex-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.ts-ex-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  min-height: 52px;
+}
+.ts-ex-card .ts-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ---- AI assistant dialog */
+.ts-ai-snippet {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.ts-ai-snippet-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: linear-gradient(var(--head-top), var(--head-bottom));
+  font-size: 12.5px;
+}
+.ts-ai-snippet-head .ts-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ts-ai-snippet pre {
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--bg-0);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* Right-click menus and the keyboard-driven menu bar over the ribbon. */
+.ts-menu-dropdown.ts-context-menu {
+  position: fixed;
+  z-index: 2000;
+  min-width: 220px;
+  max-height: calc(100vh - 8px);
+  overflow: visible;
+}
+.ts-menubar.transient {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1500;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+.ts-menu-item .check .ts-color-ic {
+  line-height: 0;
+}
+.ts-menu-item:focus-visible {
+  outline: none;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+/* Floating document windows: a slim bar with "Dock back". */
+.ts-float-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px;
+  background: linear-gradient(var(--bg-1), var(--bg-2));
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  flex: none;
+}
+.ts-float-bar .grow {
+  flex: 1;
+  font-weight: 600;
+}
+.ts-float-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.ts-float-root > .ts-float-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}

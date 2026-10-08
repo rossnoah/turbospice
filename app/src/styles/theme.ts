@@ -149,6 +149,26 @@ export function cssVar(name: string): string {
   return v;
 }
 
+/**
+ * Run `fn` with the CSS theme temporarily switched (e.g. light colours for
+ * printing) without notifying listeners; the theme is restored afterwards.
+ */
+export function withTheme<T>(theme: ResolvedTheme, fn: () => T): T {
+  if (typeof document === "undefined") return fn();
+  const root = document.documentElement;
+  const prev = root.dataset.theme;
+  const prevCache = cached;
+  root.dataset.theme = theme;
+  cached = null;
+  try {
+    return fn();
+  } finally {
+    if (prev === undefined) delete root.dataset.theme;
+    else root.dataset.theme = prev;
+    cached = prevCache;
+  }
+}
+
 export function traceColor(i: number): string {
   return cssVar(`--trace-${((i % 10) + 10) % 10}`);
 }
