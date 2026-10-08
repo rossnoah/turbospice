@@ -591,8 +591,31 @@ fn tran(
     opts.stream_begin(AnalysisKind::Transient, &vars, &[]);
     if tstart <= t_begin {
         if spec.uic && !loaded {
+            // LTspice writes an unsolved first row: every value 0 except a
+            // voltage source's current, which holds the source voltage
+            // (oracle, coverage/directives/tran_uic, tran_uic_vsrc)
             vals.clear();
             vals.resize(plan_out.vars.len(), 0.0);
+            for (v, var) in vals.iter_mut().zip(&plan_out.vars) {
+                if var.kind != VarKind::DeviceCurrent {
+                    continue;
+                }
+                let Some(dev) = var
+                    .name
+                    .strip_prefix("I(")
+                    .and_then(|s| s.strip_suffix(')'))
+                else {
+                    continue;
+                };
+                if let Some(x) = eng
+                    .groups
+                    .iter()
+                    .filter(|g| g.kind() == "V")
+                    .find_map(|g| g.dc_value_of(dev))
+                {
+                    *v = x;
+                }
+            }
         } else {
             plan_out.values(eng, &mut vals);
         }

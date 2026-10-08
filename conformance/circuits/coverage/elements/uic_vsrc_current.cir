@@ -1,5 +1,4 @@
 * With .tran uic, LTspice reports a voltage source's current at t=0 as the source voltage
-* tspice: tier=known-diff reason="with uic LTspice reports I(V1) at t=0 as the source voltage (3); tspice reports 0"
 V1 a 0 3
 R1 a 0 1k
 C1 a 0 1n

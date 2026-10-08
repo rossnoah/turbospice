@@ -630,7 +630,7 @@ impl Evaluator<'_> {
             .crossings(c)?
             .into_iter()
             .filter(|(x, e)| {
-                td.is_none_or(|t| *x >= t)
+                td.is_none_or(|t| *x >= t - self.td_slack(*x))
                     && match c.dir {
                         Direction::Rise => *e == Edge::Rise,
                         Direction::Fall => *e == Edge::Fall,
@@ -643,6 +643,20 @@ impl Evaluator<'_> {
             Count::Last => xs.last().copied(),
             Count::Nth(k) => xs.get(k as usize - 1).copied(),
         })
+    }
+
+    /// How far before TD a crossing may lie and still count. LTspice
+    /// accepts a crossing slightly before TD: about 7% of the sample
+    /// interval holding it (oracle, re/docs/spec/answers.md ".meas TD
+    /// slack": with 1 s samples a crossing 0.07 s before TD counts, 0.074 s
+    /// does not; with 0.5 s samples 0.02 s counts, 0.04 s does not).
+    fn td_slack(&self, x: f64) -> f64 {
+        let a = &self.axis;
+        if a.len() < 2 {
+            return 0.0;
+        }
+        let i = a.partition_point(|&v| v < x).clamp(1, a.len() - 1);
+        0.072 * (a[i] - a[i - 1]).abs()
     }
 
     fn in_range(&self, x: f64) -> bool {
