@@ -1,0 +1,10 @@
+* REPRO 08: lossless LC tank (1 uH, 1 nF) kicked by a 1 mA current step, 1000 periods, default options (Rser=0 on L).
+* Energy 0.5*C*V^2 + 0.5*L*(I(Vl)-1mA)^2 should stay constant after the kick. Its spread over the run:
+* TurboSpice 0.170, LTspice 26.1.1 0.170 (identical), ngspice 47 1.8e-12. Phase error vs the exact cosine: NRMSE 0.195 (TurboSpice),
+* 0.205 (LTspice), 0.58 (ngspice, coarser steps).
+I1 0 out PWL(0 0 9.9345882658e-08 0 1.49018823987e-07 0.001)
+L1 out m 1e-06 Rser=0
+Vl m 0 0
+C1 out 0 1e-09
+.tran 3.97383530632e-09 0.000198691765316
+.end

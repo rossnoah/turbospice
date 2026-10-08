@@ -1,0 +1,15 @@
+* REPRO 06: switch opens a 10 mH inductor into an RC snubber; reference-level tolerances (reltol=2.5e-7, max step 30 ns).
+* TurboSpice: the time step collapses after the switch opens at 1 ms and the run produces >38 million points in 64 s without
+* finishing or aborting. LTspice 26.1.1: 0.43 s, 40222 points. ngspice 47: aborts "timestep too small" at 1 ms.
+V1 vdd 0 12
+.model SWM SW(Ron=0.02 Roff=1e7 Vt=2.5 Vh=0)
+Vg g 0 PULSE(5 0 1e-3 1e-9 1e-9 1 2)
+L1 vdd x 10e-3 Rser=0
+Vl x d 0
+S1 d 0 g 0 SWM
+Cs d s 10e-9
+Rs s 0 100
+Cp d 0 10e-12
+.tran 3e-8 1.2e-3 0 3e-8
+.options reltol=2.5e-7 vntol=2.5e-10 chgtol=1e-16 trtol=1
+.end

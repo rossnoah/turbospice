@@ -1,0 +1,16 @@
+* REPRO 10 (ngspice issue): mains diode bridge, diode Rs=1 uOhm, 2.2 mF. ngspice 47 aborts "Timestep too small" at
+* t=10.3 ms with default options; TurboSpice (1947 points, 4 ms) and LTspice (6381 points) complete and agree on
+* the average output (311.506 V vs 311.508 V, 7e-6 relative).
+V1 a b SIN(0 325 50)
+Rg b 0 1e9
+.model DB D(Is=1e-12 N=1.1 Rs=1e-06 Cjo=100e-12 Tt=5e-6)
+D1 a p DB
+D2 b p DB
+D3 n a DB
+D4 n b DB
+Rn n 0 1e-3
+Rsrc p p2 1e-05
+C1 p2 n 2200e-6
+RL p2 n 50
+.tran 0.0005 0.1
+.end
