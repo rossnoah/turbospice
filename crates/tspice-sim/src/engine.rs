@@ -19,16 +19,21 @@ use crate::devices::behavioral::BehavioralGroup;
 use crate::devices::bjt::BjtGroup;
 use crate::devices::bsim3::Bsim3Group;
 use crate::devices::bsim4::Bsim4Group;
+use crate::devices::bsim12::Bsim12Group;
+use crate::devices::bsimsoi::BsimSoiGroup;
 use crate::devices::chan::ChanGroup;
 use crate::devices::controlled::ControlledGroup;
 use crate::devices::diode::DiodeGroup;
+use crate::devices::ekv::EkvGroup;
 use crate::devices::fra::FraGroup;
+use crate::devices::hisimhv::HisimHvGroup;
 use crate::devices::ichold::IcHoldGroup;
 use crate::devices::igbt::IgbtGroup;
 use crate::devices::jfet::JfetGroup;
 use crate::devices::laplace::LaplaceGroup;
 use crate::devices::ltra::LtraGroup;
 use crate::devices::mesfet::MesfetGroup;
+use crate::devices::mextram::MextramGroup;
 use crate::devices::mos::MosGroup;
 use crate::devices::nonlinear_lc::{NlCapGroup, NlIndGroup};
 use crate::devices::passive::{CapacitorGroup, InductorGroup, ResistorGroup};
@@ -197,8 +202,13 @@ impl Engine {
         let mut mesfet = MesfetGroup::default();
         let mut igbt = IgbtGroup::default();
         let mut vbic = VbicGroup::default();
+        let mut mextram = MextramGroup::default();
         let mut mos = MosGroup::default();
         let mut bsim3 = Bsim3Group::default();
+        let mut bsim12 = Bsim12Group::default();
+        let mut bsimsoi = BsimSoiGroup::default();
+        let mut ekv = EkvGroup::default();
+        let mut hisimhv = HisimHvGroup::default();
         let mut bsim4 = Bsim4Group::default();
         let mut vdmos = VdmosGroup::default();
         let mut nlc = NlCapGroup::default();
@@ -472,14 +482,10 @@ impl Engine {
                 ElementKind::Bjt => {
                     need(3)?;
                     let m = model_of(e);
-                    let level = crate::devices::mp(m, "level", 1.0).round() as i64;
                     if crate::devices::vbic::is_vbic(m) {
                         vbic.add(e, m, &p)?
-                    } else if level == 504 {
-                        return Err(SimError::Unsupported(format!(
-                            "{}: MEXTRAM (BJT level 504) is not implemented",
-                            e.name
-                        )));
+                    } else if crate::devices::mextram::is_mextram(m) {
+                        mextram.add(e, m, &p)?
                     } else {
                         bjt.add(e, m, &p)?
                     }
@@ -513,8 +519,16 @@ impl Engine {
                         vdmos.add(e, m, &p)?
                     } else if [7.0, 8.0, 49.0].contains(&level) {
                         bsim3.add(e, m, &p)?
+                    } else if level == 9.0 {
+                        bsimsoi.add(e, m, &p)?
+                    } else if crate::devices::ekv::supports_level(level) {
+                        ekv.add(e, m, &p)?
+                    } else if crate::devices::hisimhv::supports_level(level) {
+                        hisimhv.add(e, m, &p)?
                     } else if [14.0, 54.0].contains(&level) {
                         bsim4.add(e, m, &p)?
+                    } else if crate::devices::bsim12::supports_level(level) {
+                        bsim12.add(e, m, &p)?
                     } else {
                         mos.add(e, m, &p)?
                     }
@@ -634,8 +648,13 @@ impl Engine {
         push!(mesfet);
         push!(igbt);
         push!(vbic);
+        push!(mextram);
         push!(mos);
         push!(bsim3);
+        push!(bsim12);
+        push!(bsimsoi);
+        push!(ekv);
+        push!(hisimhv);
         push!(bsim4);
         push!(vdmos);
         push!(nlc);

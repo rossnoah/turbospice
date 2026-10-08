@@ -1,0 +1,16 @@
+* EKV 2.6 (levels 12 and 44) noise: channel thermal and flicker noise (KF, AF) of an NMOS
+* common-source stage and a PMOS load, weak and strong inversion
+* tspice: tier=tolerance
+Vdd vdd 0 2.5
+Vin in 0 0.9 AC 1
+Rd vdd d 20k
+M1 d in 0 0 A W=10u L=1u
+Vdd2 vdd2 0 -2.5
+Vin2 in2 0 -0.7 AC 1
+Rd2 vdd2 d2 50k
+M2 d2 in2 0 0 P W=20u L=2u
+.model A NMOS level=12 vto=0.6 gamma=0.7 phi=0.8 kp=150u ucrit=2.3Meg cox=3.45m lambda=0.5 leta=0.3 weta=0.2 kf=1e-27 af=1.1
+.model P PMOS level=44 vto=-0.55 gamma=0.6 phi=0.75 kp=50u ucrit=4Meg lambda=0.3 cox=3.45m kf=2e-28
+.noise V(d,d2) Vin dec 5 1 1G
+.options numdgt=16 plotwinsize=0
+.end

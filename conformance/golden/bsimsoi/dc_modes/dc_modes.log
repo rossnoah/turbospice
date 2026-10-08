@@ -1,0 +1,33 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_6665_2374/dc_modes.cir
+Start Time: Thu Oct  8 03:10:21 2026
+Options:numdgt=16 plotwinsize=0 reltol=1e-7 vntol=1e-12 abstol=1e-18
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+abstol = 1e-18
+reltol = 1e-07
+volttol = 1e-12
+M1: Warning: Pd = 0 is less than W.
+M1: Warning: Ps = 0 is less than W.
+Warning: MoinFD = 1.2 is too small.
+M2: Warning: Pd = 0 is less than W.
+M2: Warning: Ps = 0 is less than W.
+M4: Warning: Pd = 0 is less than W.
+M4: Warning: Ps = 0 is less than W.
+M5: Warning: Pd = 0 is less than W.
+M5: Warning: Ps = 0 is less than W.
+.step Vd=0.5 temp=27°
+.step Vd=1 temp=27°
+.step Vd=1.5 temp=27°
+.step Vd=0.5 temp=85°
+.step Vd=1 temp=85°
+.step Vd=1.5 temp=85°
+Total elapsed time: 0.287 seconds.
+Total iterations: 195
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_6665_2374/dc_modes.cir
+

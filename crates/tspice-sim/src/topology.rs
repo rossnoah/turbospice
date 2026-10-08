@@ -91,6 +91,16 @@ fn dc_edges(e: &Element) -> Vec<(usize, usize)> {
             // drain, source, bulk; the gate is insulated
             let mut v = pair(0, 2);
             v.extend(pair(0, 3));
+            // BSIMSOI `M d g s e p [b]`: the body contact p and the external
+            // body node b are joined to the channel through the body
+            // junctions and the body resistance (oracle: LTspice adds no
+            // gfloat at b, conformance bsimsoi/dc_modes)
+            if e.nodes.len() > 4 {
+                v.extend(pair(0, 4));
+            }
+            if e.nodes.len() > 5 {
+                v.extend(pair(4, 5));
+            }
             v
         }
         ElementKind::Special => {

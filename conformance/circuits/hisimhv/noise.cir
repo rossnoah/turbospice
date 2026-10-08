@@ -1,0 +1,17 @@
+* HiSIM_HV (level 73) noise: drift-resistance thermal noise (CORSRD=1), channel thermal, flicker
+* and induced gate noise (COTHRML, COFLICK, COIGN), a PMOS
+* tspice: tier=tolerance
+Vdd vdd 0 10
+Vin in 0 3 AC 1
+Rd vdd d 5k
+M1 d in 0 0 HV1 W=20u L=3u
+Vdd2 vdd2 0 -8
+Rd2 vdd2 d2 5k
+Vin2 in2 0 -3 AC 1
+M2 d2 in2 0 0 HP W=20u L=2u
+.model HV1 NMOS level=73 tox=15n nsubc=3e17 vfbc=-0.9 muecb0=300 muecb1=30 mueph1=2e4 vmax=1e7
++ corsrd=1 rd=5e-3 rs=1e-3 rdvd=2e-3 ldrift1=1u ldrift2=0.5u cothrml=1 coflick=1 coign=1 nftrp=1e10 falph=1.1
+.model HP PMOS level=73 tox=15n nsubc=2e17 vfbc=-0.9 muecb0=120 muecb1=20 vmax=6e6 cothrml=1 coflick=1
+.noise V(d,d2) Vin dec 5 1 1G
+.options numdgt=16 plotwinsize=0
+.end

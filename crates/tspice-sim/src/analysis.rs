@@ -1150,23 +1150,49 @@ fn ac(
     // Sweep::points() implements LTspice's point generation (oracle OQ-D2)
     let freqs = sweep.points();
     // level-6 MOSFETs have no small-signal model in LTspice: their
-    // currents aren't in the .ac raw (oracle, mos/charge_ac)
+    // currents aren't in the .ac raw (oracle, mos/charge_ac); neither are
+    // BSIM1's (level 4), and BSIM2 (level 5) only has Id and Is (oracle,
+    // bsim1/ac_caps, bsim2/ac_caps)
+    let mos_level = |e: &tspice_netlist::circuit::Element| {
+        if e.kind != tspice_netlist::circuit::ElementKind::Mosfet {
+            return None;
+        }
+        e.model
+            .as_ref()
+            .and_then(|m| ckt.models.get(m))
+            .filter(|m| !m.kind.eq_ignore_ascii_case("vdmos"))
+            .and_then(|m| m.params.get("level").copied())
+    };
     let no_ac: Vec<String> = ckt
         .elements
         .iter()
+        // no MOS6, BSIM1, BSIMSOI or EKV terminal currents in the .ac raw (oracle)
         .filter(|e| {
-            e.kind == tspice_netlist::circuit::ElementKind::Mosfet
-                && e.model
-                    .as_ref()
-                    .and_then(|m| ckt.models.get(m))
-                    .and_then(|m| m.params.get("level"))
-                    == Some(&6.0)
+            matches!(mos_level(e), Some(l) if l == 6.0 || l == 4.0 || l == 9.0
+                || crate::devices::ekv::supports_level(l))
         })
         .map(|e| element_display(ckt, &e.name))
         .collect();
+    // A-devices have no input-pin currents (I1, I2) in the .ac raw (oracle,
+    // behavioral/adev_trise_ac)
+    let no_ac_names: Vec<String> = ckt
+        .elements
+        .iter()
+        .flat_map(|e| {
+            let n = element_display(ckt, &e.name);
+            if mos_level(e) == Some(5.0) {
+                vec![format!("Ib({n})"), format!("Ig({n})")]
+            } else if e.kind == tspice_netlist::circuit::ElementKind::Special {
+                vec![format!("I1({n})"), format!("I2({n})")]
+            } else {
+                Vec::new()
+            }
+        })
+        .collect();
     let plan = OutPlan::new(eng, &ckt.saves)
         .without_flux()
-        .without_devices(&no_ac);
+        .without_devices(&no_ac)
+        .without_names(&no_ac_names);
     let specs: Vec<&tspice_netlist::circuit::NetSpec> = if ckt.nets.is_empty() {
         ckt.net.iter().collect()
     } else {
@@ -1267,21 +1293,28 @@ fn with_spacing(mut meta: Vec<(String, String)>, sweep: &Sweep) -> Vec<(String, 
 
 /// `.noise` vector order by element type (B, Q, M, C, W, D, L, J, Z, R, S,
 /// V); `None` for the others, which fall back to the name's letter.
-fn noise_type_rank(kind: tspice_netlist::circuit::ElementKind) -> Option<usize> {
+/// Ranks are spaced by 10 so a model family can sit between two types:
+/// HiSIM_HV MOSFETs (level 73) come after the resistors (oracle,
+/// conformance `hisimhv/noise`).
+fn noise_type_rank(
+    kind: tspice_netlist::circuit::ElementKind,
+    level: Option<f64>,
+) -> Option<usize> {
     use tspice_netlist::circuit::ElementKind as K;
     Some(match kind {
         K::Behavioral => 0,
-        K::Bjt => 1,
-        K::Mosfet => 2,
-        K::Capacitor => 3,
-        K::ISwitch => 4,
-        K::Diode => 5,
-        K::Inductor => 6,
-        K::Jfet => 7,
-        K::Mesfet => 8,
-        K::Resistor => 9,
-        K::VSwitch => 10,
-        K::VoltageSource => 11,
+        K::Bjt => 10,
+        K::Mosfet if level == Some(73.0) => 95,
+        K::Mosfet => 20,
+        K::Capacitor => 30,
+        K::ISwitch => 40,
+        K::Diode => 50,
+        K::Inductor => 60,
+        K::Jfet => 70,
+        K::Mesfet => 80,
+        K::Resistor => 90,
+        K::VSwitch => 100,
+        K::VoltageSource => 110,
         _ => return None,
     })
 }
@@ -1332,12 +1365,17 @@ fn noise(
                 .as_ref()
                 .and_then(|m| ckt.model_order.get(m).copied())
                 .unwrap_or((u32::MAX, u32::MAX));
+            let level = e
+                .model
+                .as_ref()
+                .and_then(|m| ckt.models.get(m))
+                .and_then(|m| m.params.get("level").copied());
             (
                 ckt.display_names
                     .get(&e.name)
                     .cloned()
                     .unwrap_or_else(|| e.name.clone()),
-                (noise_type_rank(e.kind), model_pos, i),
+                (noise_type_rank(e.kind, level), model_pos, i),
             )
         })
         .collect();
@@ -1431,18 +1469,18 @@ fn noise(
         let leaf = dev.rsplit(':').next().unwrap_or(dev);
         match leaf.chars().next().map(|c| c.to_ascii_lowercase()) {
             Some('b') => 0,
-            Some('q') => 1,
-            Some('m') => 2,
-            Some('c') => 3,
-            Some('w') => 4,
-            Some('d') => 5,
-            Some('l') => 6,
-            Some('j') => 7,
-            Some('z') => 8,
-            Some('r') => 9,
-            Some('s') => 10,
-            Some('v') => 11,
-            _ => 12,
+            Some('q') => 10,
+            Some('m') => 20,
+            Some('c') => 30,
+            Some('w') => 40,
+            Some('d') => 50,
+            Some('l') => 60,
+            Some('j') => 70,
+            Some('z') => 80,
+            Some('r') => 90,
+            Some('s') => 100,
+            Some('v') => 110,
+            _ => 120,
         }
     };
     let mut idx: Vec<usize> = (0..keys.len()).collect();
@@ -1514,7 +1552,19 @@ fn noise(
             params: vec![],
             columns: Columns::Real(cols),
         }],
-        with_spacing(op_meta(m), sweep),
+        {
+            // the raw header names the output node (and the reference of a
+            // differential output), as LTspice writes them
+            let mut meta = with_spacing(op_meta(m), sweep);
+            let name = |n: usize| ckt.nodes.get(n).cloned().unwrap_or_default();
+            if op != 0 {
+                meta.push(("Output".into(), name(op)));
+            }
+            if on != 0 {
+                meta.push(("Output Reference".into(), name(on)));
+            }
+            meta
+        },
     ))
 }
 

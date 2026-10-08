@@ -787,6 +787,10 @@ pub fn write_raw(ds: &Dataset, opts: &RawWriteOptions) -> Vec<u8> {
     if let Some(o) = ds.meta_get("Output") {
         h += &format!("Output: {}\n", o);
     }
+    // a differential `.noise V(a,b)` output (LTspice writes it after Output)
+    if let Some(o) = ds.meta_get("Output Reference") {
+        h += &format!("Output Reference: {}\n", o);
+    }
     h += &format!("Flags: {}\n", flags.join(" "));
     h += &format!("No. Variables: {}\n", nv);
     h += &format!("No. Points: {:>12}\n", npts);

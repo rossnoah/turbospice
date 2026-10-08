@@ -1,0 +1,17 @@
+* BSIMSOI (level 9) noise: drain/source/gate resistances, channel thermal noise (TNOIMOD=0 and 1),
+* flicker noise (FNOIMOD=0 and 1), floating-body shot noise (NOIF) and gate tunneling shot noise
+* (IGBMOD, IGCMOD); a body-tied device behind a body resistor
+* tspice: tier=tolerance
+Vdd vdd 0 1.5
+Vin in 0 1.0 AC 1
+Rd vdd d 2k
+M1 d in 0 0 S1 W=10u L=0.25u
+Vdd2 vdd2 0 1.2
+Rd2 vdd2 d2 3k
+M2 d2 in 0 0 b2 S2 W=5u L=0.3u
+Rb2 b2 0 1Meg
+.model S1 NMOS level=9 tox=3n tnoimod=1 fnoimod=1 rsh=50 rgatemod=1 rshg=20 igbmod=1 igcmod=1 noif=0.5
+.model S2 NMOS level=9 tox=2.5n fnoimod=0 kf=1e-25 af=1.2 ef=0.9 noif=1 igbmod=1 rdsw=200
+.noise V(d,d2) Vin dec 5 1 1G
+.options numdgt=16 plotwinsize=0
+.end

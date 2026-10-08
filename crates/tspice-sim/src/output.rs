@@ -177,6 +177,14 @@ impl OutPlan {
         self.without(|n| terminal_current_device(n).is_some_and(|d| devices.iter().any(|x| x == d)))
     }
 
+    /// Without these vectors (exact names).
+    pub fn without_names(self, names: &[String]) -> Self {
+        if names.is_empty() {
+            return self;
+        }
+        self.without(|n| names.iter().any(|x| x == n))
+    }
+
     fn without(mut self, drop: impl Fn(&str) -> bool) -> Self {
         let keep: Vec<bool> = self.vars.iter().map(|v| !drop(&v.name)).collect();
         let mut k = keep.iter();

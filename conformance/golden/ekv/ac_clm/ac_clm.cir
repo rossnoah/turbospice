@@ -1,0 +1,75 @@
+* EKV 2.6 small signal with channel-length modulation (LAMBDA > 0): gate, drain, source and bulk admittances over weak, moderate and strong
+* inversion, linear and saturation, NMOS and PMOS. LTspice stamps the gate row of the charge
+* model as three capacitors (g-d, g-s, g-b, twice the EKV charge derivatives) and no intrinsic
+* d-s/d-b/s-b capacitances. With channel-length modulation and velocity saturation
+* LTspice's small-signal transconductance differs from the derivative of its DC current
+* (re/docs/spec/answers.md). The .ac raw has no EKV terminal currents.
+* tspice: tier=known-diff reason="LTspice's small-signal gm/gmb with LAMBDA>0 and velocity saturation differ from the derivative of its DC current (sign flip in the linear region)"
+Vg1 g1 0 0.3 AC {ag}
+Vd1 d1 0 0.05 AC {ad}
+Vs1 s1 0 0 AC {as}
+Vb1 b1 0 -0.3 AC {ab}
+M1 d1 g1 s1 b1 A W=10u L=1u AD=20p AS=30p PD=24u PS=26u
+Vg2 g2 0 0.3 AC {ag}
+Vd2 d2 0 1.5 AC {ad}
+Vs2 s2 0 0 AC {as}
+Vb2 b2 0 -0.3 AC {ab}
+M2 d2 g2 s2 b2 A W=10u L=1u AD=20p AS=30p PD=24u PS=26u
+Vg3 g3 0 0.8 AC {ag}
+Vd3 d3 0 0.05 AC {ad}
+Vs3 s3 0 0 AC {as}
+Vb3 b3 0 -0.3 AC {ab}
+M3 d3 g3 s3 b3 A W=10u L=1u AD=20p AS=30p PD=24u PS=26u
+Vg4 g4 0 0.8 AC {ag}
+Vd4 d4 0 1.5 AC {ad}
+Vs4 s4 0 0 AC {as}
+Vb4 b4 0 -0.3 AC {ab}
+M4 d4 g4 s4 b4 A W=10u L=1u AD=20p AS=30p PD=24u PS=26u
+Vg5 g5 0 1.5 AC {ag}
+Vd5 d5 0 0.05 AC {ad}
+Vs5 s5 0 0 AC {as}
+Vb5 b5 0 -0.3 AC {ab}
+M5 d5 g5 s5 b5 A W=10u L=1u AD=20p AS=30p PD=24u PS=26u
+Vg6 g6 0 1.5 AC {ag}
+Vd6 d6 0 1.5 AC {ad}
+Vs6 s6 0 0 AC {as}
+Vb6 b6 0 -0.3 AC {ab}
+M6 d6 g6 s6 b6 A W=10u L=1u AD=20p AS=30p PD=24u PS=26u
+Vg7 g7 0 -0.3 AC {ag}
+Vd7 d7 0 -0.05 AC {ad}
+Vs7 s7 0 0 AC {as}
+Vb7 b7 0 0.3 AC {ab}
+M7 d7 g7 s7 b7 P W=10u L=1u AD=20p AS=30p PD=24u PS=26u
+Vg8 g8 0 -0.3 AC {ag}
+Vd8 d8 0 -1.5 AC {ad}
+Vs8 s8 0 0 AC {as}
+Vb8 b8 0 0.3 AC {ab}
+M8 d8 g8 s8 b8 P W=10u L=1u AD=20p AS=30p PD=24u PS=26u
+Vg9 g9 0 -0.8 AC {ag}
+Vd9 d9 0 -0.05 AC {ad}
+Vs9 s9 0 0 AC {as}
+Vb9 b9 0 0.3 AC {ab}
+M9 d9 g9 s9 b9 P W=10u L=1u AD=20p AS=30p PD=24u PS=26u
+Vg10 g10 0 -0.8 AC {ag}
+Vd10 d10 0 -1.5 AC {ad}
+Vs10 s10 0 0 AC {as}
+Vb10 b10 0 0.3 AC {ab}
+M10 d10 g10 s10 b10 P W=10u L=1u AD=20p AS=30p PD=24u PS=26u
+Vg11 g11 0 -1.5 AC {ag}
+Vd11 d11 0 -0.05 AC {ad}
+Vs11 s11 0 0 AC {as}
+Vb11 b11 0 0.3 AC {ab}
+M11 d11 g11 s11 b11 P W=10u L=1u AD=20p AS=30p PD=24u PS=26u
+Vg12 g12 0 -1.5 AC {ag}
+Vd12 d12 0 -1.5 AC {ad}
+Vs12 s12 0 0 AC {as}
+Vb12 b12 0 0.3 AC {ab}
+M12 d12 g12 s12 b12 P W=10u L=1u AD=20p AS=30p PD=24u PS=26u
+.model A NMOS level=12 vto=0.6 gamma=0.7 phi=0.8 kp=150u ucrit=2.3Meg cox=3.45m lambda=0.8 leta=0.3 weta=0.2 e0=200Meg q0=230u lk=0.4u
++ cgso=1e-10 cgdo=2e-10 cgbo=3e-10 cj=1e-4 cjsw=1e-10 mj=0.4 mjsw=0.3 pb=0.9 pbsw=0.7
+.model P PMOS level=44 vto=-0.55 gamma=0.6 phi=0.75 kp=50u ucrit=4Meg lambda=0.6 cox=3.45m cgso=1e-10 cgdo=1e-10 cj=1e-4
+.param ag=0 ad=0 as=0 ab=0
+.step param ag list 0 1
+.ac dec 2 10k 1G
+.options numdgt=16 plotwinsize=0
+.end

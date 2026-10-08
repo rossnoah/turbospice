@@ -1,0 +1,21 @@
+* BSIMSOI (level 9) self-heating (shMod=1): the temperature node with Rth = Rth0/(Weff+Wth0)
+* and the temperature dependence of mobility, saturation velocity and Rds, operating points
+* over a stepped drain voltage. (In a .dc sweep LTspice leaves the temperature node short of
+* its converged value after the first point, so the test uses separate operating points.)
+* tspice: tier=tolerance
+Vd d 0 {vd}
+Vg g 0 1.5
+Ve e 0 0.5
+M1 d g 0 e 0 H1 L=0.35u W=4u
+M2 d2 g2 0 e P2 L=0.5u W=6u
+Vd2 d2 0 {-vd}
+Vg2 g2 0 -1.5
+.param vd=1
+.model H1 NMOS(level=9 shmod=1 rth0=0.005 cth0=1e-10 tox=4n tsi=80n tbox=150n vth0=0.42 u0=380
++ vsat=9e4 rdsw=250 ute=-1.5 at=3e4 prt=200 alpha0=1e-7 beta0=12)
+.model P2 PMOS(level=9 shmod=1 rth0=0.01 cth0=1e-10 wth0=1u tox=4n tsi=80n tbox=150n vth0=-0.45
++ u0=120 vsat=8e4 rdsw=500)
+.step param vd list 0.2 0.8 1.5 2
+.op
+.options numdgt=16 plotwinsize=0
+.end

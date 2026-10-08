@@ -1,0 +1,15 @@
+* HiSIM_HV (level 73) DC: temperature steps and self-heating (COSELFHEAT=1 with an internal
+* temperature node, RTH0/CTH0)
+* tspice: tier=tolerance
+Vd d 0 5
+Vg g 0 3
+M1 d g 0 0 HV1 W=20u L=3u
+M2 d g 0 0 HS W=20u L=3u
+.model HV1 NMOS level=73 tox=15n nsubc=3e17 vfbc=-0.9 muecb0=300 muecb1=30 mueph1=2e4 vmax=1e7
++ corsrd=1 rd=5e-3 rs=1e-3 rdvd=2e-3 ldrift1=1u ldrift2=0.5u rdslp1=1 rdict1=1 rdslp2=1 rdict2=1
+.model HS NMOS level=73 tox=15n nsubc=3e17 vfbc=-0.9 muecb0=300 muecb1=30 vmax=1e7 coselfheat=1
++ rth0=0.1 cth0=1e-7
+.dc Vd 0 10 0.5 Vg 2 4 1
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

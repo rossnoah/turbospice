@@ -1,0 +1,28 @@
+* BSIMSOI (level 9) small signal: gate, drain, substrate and body admittances of body-tied
+* NMOS (capMod=2), floating-body NMOS and a PMOS, overlap (Cgso, Cgdo, Cgeo),
+* S/D-substrate sidewall and junction capacitances, gate resistance (rgateMod=1).
+* The .ac raw has no M terminal currents for level 9.
+* tspice: tier=tolerance
+Vd d 0 1 AC 0
+Vg g 0 0.9 AC 1
+Ve e 0 0
+Vp p 0 0 AC 0
+M1 d g 0 e p C2 L=0.35u W=4u AS=2p AD=2p PS=6u PD=6u
+Vd4 d4 0 1
+M4 d4 g 0 e C2 L=0.35u W=4u
+Vd5 d5 0 -1
+Vg5 g5 0 -0.9 AC 1
+M5 d5 g5 0 e 0 P1 L=0.5u W=6u
+Vd6 d6 0 1
+M6 d6 g 0 e 0 RG L=0.35u W=4u
+Ve7 e7 0 0.5 AC 1
+Vd7 d7 0 1
+M7 d7 0 0 e7 0 C2 L=0.35u W=4u
+.model C2 NMOS(level=9 capmod=2 tox=4n tsi=80n tbox=150n vth0=0.42 u0=380 vsat=9e4 rdsw=250
++ cgso=2e-10 cgdo=2e-10 cgeo=1e-10 cgsl=1e-11 cgdl=1e-11 cjswg=1e-10 csdesw=1e-11 csdmin=1e-5
++ fbody=1 tt=1e-12 dlcb=0.02u)
+.model P1 PMOS(level=9 tox=4n tsi=80n tbox=150n vth0=-0.45 u0=120 vsat=8e4 rdsw=500 cgso=2e-10 cgdo=2e-10)
+.model RG NMOS(level=9 rgatemod=1 rshg=10 tox=4n tsi=80n tbox=150n vth0=0.42 u0=380 vsat=9e4 rdsw=250)
+.ac dec 5 1k 10G
+.options numdgt=16 plotwinsize=0
+.end

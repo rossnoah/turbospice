@@ -1,0 +1,19 @@
+* BSIM1 (level 4) transient: resistor-loaded NMOS and PMOS stages with gate, overlap and junction charges
+* tspice: tier=tolerance
+Vdd vdd 0 5
+Vin in 0 PULSE(0 5 2n 2n 2n 15n 40n)
+Rg in g 2k
+M1 o1 g 0 0 N1 L=2u W=10u AD=20p AS=20p PD=24u PS=24u
+R1 vdd o1 10k
+C1 o1 0 100f
+M2 o2 g vdd vdd P1 L=2u W=25u AD=50p AS=50p PD=30u PS=30u
+R2 o2 0 10k
+C2 o2 0 100f
+.model N1 NMOS(level=4 vfb=-0.9 phi=0.75 k1=1.1 muz=600 u0=0.05 u1=0.03 mus=650 tox=0.025 vdd=5 n0=1.3
++ cgso=2e-10 cgdo=2e-10 cgbo=3e-10 xpart=0 js=1e-4 pb=0.8 mj=0.5 pbsw=0.8 mjsw=0.3 cj=3e-4 cjsw=4e-10)
+.model P1 PMOS(level=4 vfb=-0.2 phi=0.7 k1=0.5 muz=200 u0=0.1 u1=0.05
++ mus=220 tox=0.025 vdd=5 n0=1.5 cgso=2e-10 cgdo=2e-10 cgbo=3e-10 xpart=1 js=1e-4 pb=0.8 mj=0.5
++ cj=3e-4 cjsw=4e-10)
+.tran 0 80n
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,16 @@
+* Mextram 504 temperature scaling: .temp steps, TNOM and DTA, temperature coefficients (AE,
+* DAIS, AS, VGS), the instance TEMP parameter (ignored by LTspice)
+* tspice: tier=tolerance
+Vc c 0 3
+Vb b 0 0.7
+Vs s 0 0.3
+Q1 c b 0 s QM
+Q2 c b 0 s QT
+Q3 c b 0 s QM temp=60
+Q4 c b 0 s QS
+.model QM NPN level=504 rcblx=5 rcbli=8 ae=0.5 dais=0.1
+.model QT NPN level=504 tnom=50 dta=10 izeb=1e-6 nzeb=10 iss=1e-17 as=2 vgs=1.1
+.model QS NPN level=504 iss=1e-17 cjs=1p
+.dc Vb 0.4 1.0 0.02 temp list -40 27 125
+.options numdgt=16 plotwinsize=0 reltol=1e-7
+.end

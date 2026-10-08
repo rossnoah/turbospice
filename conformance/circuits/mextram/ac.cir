@@ -1,0 +1,22 @@
+* Mextram 504 small signal: collector, base and substrate drive of a default card with overlap
+* capacitances and of a substrate/buried-layer card, EXPHI=1 (LTspice drops the Vb2e1
+* derivative of the partitioned base charge) and EXPHI=0, a PNP
+* tspice: tier=tolerance
+Vc c 0 3 AC {ac}
+Vb b 0 0.78 AC {ab}
+Vs s 0 -1 AC {as}
+Q1 c b 0 s QM
+Q2 c b 0 s QS
+Q3 c b 0 s QF
+Vcp cp 0 -3 AC {ac}
+Vbp bp 0 -0.78 AC {ab}
+Q4 cp bp 0 s QP
+.model QM NPN level=504 cbeo=5f cbco=3f
+.model QS NPN level=504 iss=1e-17 cjs=1p ps=0.3 vds=0.6 rcblx=5 rcbli=8
+.model QF NPN level=504 exphi=0 taue=1p mtau=1.2 xcjc=0.1 xp=0.2 mc=0.3
+.model QP PNP level=504 cjs=0.5p
+.step param run list 1 2 3
+.param ac=table(run,1,1,2,0,3,0) ab=table(run,1,0,2,1,3,0) as=table(run,1,0,2,0,3,1)
+.ac dec 5 1k 100G
+.options numdgt=16 plotwinsize=0 reltol=1e-7
+.end

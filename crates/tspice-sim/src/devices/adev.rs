@@ -9,8 +9,10 @@
 //!   V(1)−V(2), i.e. the differential `DIFFSCHMITT` symbol; trips at Vt±Vh),
 //!   `DFLOP` (D=1, CLK=3, PRE=4, CLR=5), `SRFLOP` (S=1, R=2, levels): pin 7
 //!   is the true output (Q), pin 6 the complement. Outputs are Vhigh/Vlow
-//!   behind Rhigh/Rlow (default Rout = 1 Ohm); Td delays, Trise/Tfall slew,
-//!   Tau/Cout load the output.
+//!   behind Rhigh/Rlow (default Rout = 1 Ohm); Td delays, Tau/Cout load the
+//!   output. With Trise/Tfall the output stage is a slew-limited driver
+//!   into an internal 100 nF capacitance (see [`Slew`]); Tau is then an
+//!   error and Cout is ignored.
 //! * `COUNTER` (`cycles=` required): counts rising CLK (pin 1) edges modulo
 //!   cycles; Phi1 (pin 7) is high for counts below ⌊cycles/2⌋, Phi2 (pin 6)
 //!   for the next ⌊cycles/2⌋ counts (oracle: cycles=3 gives Phi1, Phi2,
@@ -174,6 +176,10 @@ struct ADev {
     trise: f64,
     tfall: f64,
     cout: f64,
+    /// Trise/Tfall output stage (digital kinds): the slew-limited driver
+    /// resistance, its rise/fall current limits and the parallel output
+    /// resistances at the high/low level (given Rout/Rhigh/Rlow only).
+    slew: Option<Slew>,
     vt: f64,
     vh: f64,
     cycles: u64,
@@ -221,6 +227,47 @@ struct ADev {
     g7: f64,
     /// d(I into pin7 from device)/dV(node k) for k = pin1..pin4, com
     dep7: [f64; 5],
+}
+
+/// Output stage of a digital device with Trise/Tfall (oracle, re/docs/spec/
+/// answers.md "A-device outputs with Trise/Tfall"): a 100 nF capacitance to
+/// pin 8 driven by `(Vtarget - V)/R`, limited to `Irise` towards a high
+/// target and `-Ifall` towards a low one, with
+/// `R = (Trise*Tfall/(Trise+Tfall))/1us` and `Irise = C*swing/Trise`,
+/// `Ifall = C*swing/Tfall`; a given Rout/Rhigh/Rlow is a resistance from
+/// the pin to pin 8 while the target is at that level. Cout is ignored.
+#[derive(Debug, Clone, Copy)]
+struct Slew {
+    r: f64,
+    irise: f64,
+    ifall: f64,
+    rpar_high: Option<f64>,
+    rpar_low: Option<f64>,
+}
+
+/// Internal capacitance of a Trise/Tfall output (oracle: 100 nF).
+const SLEW_C: f64 = 1e-7;
+
+impl Slew {
+    /// Current into the pin and its conductance (d/dV of the current out of
+    /// the pin) at pin voltage `v` for the target level `vt`.
+    fn drive(&self, vt: f64, v: f64, high: bool) -> (f64, f64) {
+        // only the current towards the target level is limited (oracle: a
+        // low pin held below its low level is pulled up through R alone)
+        let lin = (vt - v) / self.r;
+        let (mut i, mut g) = if high && lin > self.irise {
+            (self.irise, 0.0)
+        } else if !high && lin < -self.ifall {
+            (-self.ifall, 0.0)
+        } else {
+            (lin, 1.0 / self.r)
+        };
+        if let Some(rp) = if high { self.rpar_high } else { self.rpar_low } {
+            i -= v / rp;
+            g += 1.0 / rp;
+        }
+        (i, g)
+    }
 }
 
 #[derive(Debug, Default)]
@@ -301,13 +348,37 @@ impl ADevGroup {
         // either time defaults to the other (oracle: XOR with Tfall=5u only
         // also rises in 5 us)
         let trise = p("trise").or(p("tfall")).unwrap_or(0.0);
+        let tfall = p("tfall").unwrap_or(trise);
         let tau = p("tau").unwrap_or(0.0);
-        let cout = p("cout").unwrap_or(0.0)
-            + if tau > 0.0 && !ota && !pd {
-                tau / rdig.max(1e-9)
-            } else {
-                0.0
-            };
+        let slewed = kind.digital() && (trise > 0.0 || tfall > 0.0);
+        if slewed && tau > 0.0 {
+            return Err(SimError::Setup(format!(
+                "{}: Time constants and rise/fall times cannot be specified for the same part.",
+                e.name
+            )));
+        }
+        let slew = slewed.then(|| {
+            let swing = (vhigh - vlow).abs();
+            let (tr, tf) = (trise.max(1e-30), tfall.max(1e-30));
+            let given = |k: &str| p(k).or(rout).map(|r| r.max(1e-9));
+            Slew {
+                r: (tr * tf / (tr + tf)) / 1e-6,
+                irise: SLEW_C * swing / tr,
+                ifall: SLEW_C * swing / tf,
+                rpar_high: given("rhigh"),
+                rpar_low: given("rlow"),
+            }
+        });
+        let cout = if slewed {
+            SLEW_C
+        } else {
+            p("cout").unwrap_or(0.0)
+                + if tau > 0.0 && !ota && !pd {
+                    tau / rdig.max(1e-9)
+                } else {
+                    0.0
+                }
+        };
         let iout = p("iout")
             .or_else(|| p("isource"))
             .or_else(|| p("isrc"))
@@ -329,8 +400,9 @@ impl ADevGroup {
                 p("td").unwrap_or(0.0).max(0.0)
             },
             trise,
-            tfall: p("tfall").unwrap_or(trise),
+            tfall,
             cout,
+            slew,
             vt: p("vt").unwrap_or(0.5 * (vhigh + vlow)),
             vh: p("vh").unwrap_or(0.0).abs(),
             cycles,
@@ -521,6 +593,21 @@ impl ADev {
             }
         }
     }
+    /// Target level of a slewed output: it steps at the decision (+Td) and
+    /// the pin follows through the slew-limited driver. Other outputs:
+    /// [`level`](Self::level).
+    fn target(&self, pin: usize, logic: bool, t: f64, tran: bool) -> f64 {
+        match self.tr[pin] {
+            Some((start, _, to, _)) if tran && self.slew.is_some() => {
+                if t > start {
+                    to
+                } else {
+                    self.vhigh + self.vlow - to
+                }
+            }
+            _ => self.level(pin, logic, t, tran),
+        }
+    }
     fn r_of(&self, v: f64) -> f64 {
         if v > 0.5 * (self.vhigh + self.vlow) {
             self.rhigh
@@ -656,6 +743,9 @@ impl DeviceGroup for ADevGroup {
             let mut g6 = 0.0;
             // dependent current into pin 7 (from the device) for analog kinds
             let mut iext7 = 0.0;
+            // Norton source currents of a slewed output stage (pins 7, 6)
+            let mut slew7: Option<f64> = None;
+            let mut slew6: Option<f64> = None;
             match d.kind {
                 k if k.digital() => {
                     let (mut l, cnt) = d.decide(x, &c.st.s[1], tran);
@@ -680,13 +770,13 @@ impl DeviceGroup for ADevGroup {
                     if !tran {
                         d.last_l = [b2f(lg[0]), b2f(lg[1])];
                     }
-                    v7 = d.level(0, lg[0], c.time, tran);
+                    v7 = d.target(0, lg[0], c.time, tran);
                     // a timed device's pin 6 ramps on its own, with Tfall
                     // when it falls (oracle: BUF Td=20u Trise=50u Tfall=10u),
                     // a flip-flop's /Q from its operating-point level
                     // (timestep/adev_toggle_neg)
                     v6 = if d.kind == Kind::Counter || (tran && d.timed()) {
-                        d.level(1, lg[1], c.time, tran)
+                        d.target(1, lg[1], c.time, tran)
                     } else if flop && !tran {
                         let v = if 0.0 >= d.vref { d.vlow } else { d.vhigh };
                         d.last_l[1] = b2f(v == d.vhigh);
@@ -694,8 +784,20 @@ impl DeviceGroup for ADevGroup {
                     } else {
                         d.vhigh + d.vlow - v7
                     };
-                    g7 = 1.0 / d.r_of(v7);
-                    g6 = 1.0 / d.r_of(v6);
+                    if let Some(sl) = d.slew {
+                        let mid = 0.5 * (d.vhigh + d.vlow);
+                        let vp7 = d.v(x, 6);
+                        let (i, g) = sl.drive(v7, vp7, v7 > mid);
+                        slew7 = Some(i + g * vp7);
+                        g7 = g;
+                        let vp6 = d.v(x, 5);
+                        let (i, g) = sl.drive(v6, vp6, v6 > mid);
+                        slew6 = Some(i + g * vp6);
+                        g6 = g;
+                    } else {
+                        g7 = 1.0 / d.r_of(v7);
+                        g6 = 1.0 / d.r_of(v6);
+                    }
                 }
                 Kind::PhaseDet => {
                     let (up, dn) = d.decide(x, &c.st.s[1], tran);
@@ -859,14 +961,27 @@ impl DeviceGroup for ADevGroup {
                 }
                 c.stamp_i(com, p7, dep_i0);
             }
-            // Norton output stages: current into pin = g*(vint - vpin)
-            if p7 != com && g7 > 0.0 {
+            // slewed output stages: current into pin = isrc - g*vpin
+            if let (Some(i7s), Some(i6s)) = (slew7, slew6) {
+                if p7 != com {
+                    if g7 > 0.0 {
+                        c.stamp_g(&d.h7, g7);
+                    }
+                    c.stamp_i(com, p7, i7s);
+                }
+                if p6 != com {
+                    if g6 > 0.0 {
+                        c.stamp_g(&d.h6, g6);
+                    }
+                    c.stamp_i(com, p6, i6s);
+                }
+            } else if p7 != com && g7 > 0.0 {
                 c.stamp_g(&d.h7, g7);
                 if !(d.kind == Kind::SampleHold && d.dep7.iter().any(|v| *v != 0.0)) {
                     c.stamp_i(com, p7, g7 * v7);
                 }
             }
-            if p6 != com && g6 > 0.0 && d.kind != Kind::SampleHold {
+            if slew6.is_none() && p6 != com && g6 > 0.0 && d.kind != Kind::SampleHold {
                 c.stamp_g(&d.h6, g6);
                 c.stamp_i(com, p6, g6 * v6);
             }
@@ -909,6 +1024,10 @@ impl DeviceGroup for ADevGroup {
             } else {
                 0.0
             };
+            if let (Some(i7s), Some(i6s)) = (slew7, slew6) {
+                d.i7 = if p7 != com { -(i7s - g7 * vp7) } else { 0.0 };
+                d.i6 = if p6 != com { -(i6s - g6 * vp6) } else { 0.0 };
+            }
             if d.cout > 0.0 && c.is_tran() {
                 if p7 != com {
                     d.i7 += c.st.s[0][st + S_Q7 + 1];
@@ -969,8 +1088,8 @@ impl DeviceGroup for ADevGroup {
                     self.event = true;
                 } else {
                     let lv = |l: bool| if l { d.vhigh } else { d.vlow };
-                    let from = d.level(pin, was, time, true);
                     let to = lv(now[pin]);
+                    let from = d.level(pin, was, time, true);
                     let dur = if to > from { d.trise } else { d.tfall };
                     // ramp over the full swing: scale by the remaining part
                     let swing = (d.vhigh - d.vlow).abs().max(1e-30);
@@ -1067,7 +1186,14 @@ impl DeviceGroup for ADevGroup {
         let h = c.integ.h[0];
         let mut dt = f64::INFINITY;
         for d in &self.devs {
-            if d.cout > 0.0 {
+            // the internal capacitance of a slewed output does not bound the
+            // step (oracle: the step after a decision runs to the next
+            // source corner)
+            if d.slew.is_some() {
+                // but it is a reactive element: the integration goes on
+                // with the trapezoidal rule (the ramp lags by half a step)
+                dt = dt.min(1e300);
+            } else if d.cout > 0.0 {
                 dt = dt.min(c.charge_step(d.st + S_Q6));
                 dt = dt.min(c.charge_step(d.st + S_Q7));
             }

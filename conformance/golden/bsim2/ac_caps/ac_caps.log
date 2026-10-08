@@ -1,0 +1,60 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_60732_5252/ac_caps.cir
+Start Time: Thu Oct  8 01:46:12 2026
+Options:numdgt=16 plotwinsize=0
+
+.step vd=0.1 vg=-2
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=0.5 vg=-2
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=3 vg=-2
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=0.1 vg=0.3
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=0.5 vg=0.3
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=3 vg=0.3
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=0.1 vg=0.6
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=0.5 vg=0.6
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=3 vg=0.6
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=0.1 vg=1.5
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=0.5 vg=1.5
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=3 vg=1.5
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=0.1 vg=3
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=0.5 vg=3
+Direct Newton iteration succeeded in finding operating point.
+
+.step vd=3 vg=3
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 1.135 seconds.
+Total iterations: 5
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_60732_5252/ac_caps.cir
+

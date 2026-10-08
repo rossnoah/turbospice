@@ -1,0 +1,21 @@
+* BSIM2 (level 5) transient: resistor-loaded NMOS and PMOS stages with gate, overlap and junction charges
+* The gate and bulk charge currents of the two devices (and so I(Vdd)) ring against each other (trapezoidal) in
+* both simulators, on grids offset by about 1 ps, so the per-device Ig/Ib/Is are not compared.
+* tspice: tier=tolerance signals=V(g),V(o1),V(o2),I(Vin),I(R1),I(R2),Id(M1),Id(M2)
+Vdd vdd 0 5
+Vin in 0 PULSE(0 5 2n 2n 2n 15n 40n)
+Rg in g 2k
+M1 o1 g 0 0 N2 L=1.2u W=10u AD=20p AS=20p PD=24u PS=24u
+R1 vdd o1 10k
+C1 o1 0 100f
+M2 o2 g vdd vdd P2 L=1.2u W=25u AD=50p AS=50p PD=30u PS=30u
+R2 o2 0 10k
+C2 o2 0 100f
+.model N2 NMOS(level=5 vfb=-0.85 phi=0.8 k1=0.95 k2=0.03 eta0=0.002 dl=0.15 dw=0.2 mu0=550 mus0=650
++ mu20=1.8 mu30=12 mu40=-1 ua0=0.15 ub0=0.02 u10=0.08 u1d=0.3 n0=1.3 nb=0.4 tox=0.02 vbb=-5
++ cgso=2e-10 cgdo=2e-10 cgbo=3e-10 js=1e-4 pb=0.8 mj=0.5 cj=3e-4 cjsw=4e-10)
+.model P2 PMOS(level=5 vfb=-0.3 phi=0.7 k1=0.5 mu0=200 mus0=250 tox=0.02 vbb=-5 cgso=2e-10 cgdo=2e-10
++ cgbo=3e-10 js=1e-4 pb=0.8 mj=0.5 cj=3e-4 cjsw=4e-10)
+.tran 0 80n
+.options numdgt=16 plotwinsize=0
+.end

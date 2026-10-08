@@ -1,0 +1,19 @@
+* Mextram 504 reverse operation, the parasitic substrate PNP (ISS, IKS) and the buried-layer
+* collector resistances (RCBLX, RCBLI), emitter-base Zener tunneling (IZEB, NZEB); LTspice's
+* substrate defaults (ISS=0, IKS=1e-12, VDS=0.05, VGS=0.1, AS=0)
+* tspice: tier=tolerance
+Ve e 0 2
+Vb b 0 0.7
+Vs s 0 0
+Vc c 0 0
+Q1 c b e s QM
+Q2 c b e s QS
+Q3 c b e s QD
+Q4 c b e s QZ
+.model QM NPN level=504
+.model QS NPN level=504 iss=1e-17 iks=1e-4 rcblx=5 rcbli=8 xext=0.5
+.model QD NPN level=504 iss=1e-17 rcblx=20
+.model QZ NPN level=504 izeb=1e-6 nzeb=10 rcbli=10
+.dc Vb -0.5 1.0 0.01 Vs list -1 0.4
+.options numdgt=16 plotwinsize=0 reltol=1e-7
+.end

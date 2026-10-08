@@ -316,9 +316,30 @@ Our circuits, all with `.options numdgt=16 plotwinsize=0`; the ramps are `V1 in 
   into 1 MΩ; 0.73 µs when that step is the 1.46 µs step limit, `adev_glitch`), and a breakpoint
   falls at 0.9·dur. The slope is the full swing over Trise/Tfall, also when a transition turns
   back half-way. Near its end LTspice's output rings (±0.5 %) or decays exponentially
-  (τ ≈ T/16..T/20), i.e. the ramp carries its own trapezoidal state; tspice does not reproduce
-  that tail nor the output level into a load (0.5 V into 1 kΩ with Trise=200 µ, 0.1 V with
-  Trise=1 m, 0.227 V into 1 kΩ with Trise=40 µ Rout=100).
+  (τ ≈ T/16..T/20), i.e. the ramp carries its own trapezoidal state; the output level into a
+  load is 0.5 V into 1 kΩ with Trise=200 µ, 0.1 V with Trise=1 m, 0.227 V into 1 kΩ with
+  Trise=40 µ Rout=100. Both follow from the output stage below.
+- **A-device outputs with Trise/Tfall** (`behavioral/adev_trise_load`, `adev_trise_ac`). The
+  output of a digital device with Trise or Tfall is not a ramp behind Rout but a driver into an
+  internal 100 nF capacitance to the common pin (pin 8): the current into the pin is
+  `(Vtarget − V)/R`, `R = (Trise·Tfall/(Trise+Tfall))/1 µs` (the parallel combination of the two
+  times in µs: 100 Ω for Trise=Tfall=200 µ), and towards a high target it is limited to
+  `Irise = 100 nF·|Vhigh−Vlow|/Trise`, towards a low one to `Ifall = 100 nF·swing/Tfall`. The
+  target steps at the decision (+Td); the limited current charges the 100 nF at swing/Trise, so
+  unloaded the pin ramps in Trise and the end is the RC tail (τ = R·100 nF = T/20 for
+  Trise=Tfall), integrated with the trapezoidal rule (the ringing). Into 1 kΩ the limit current
+  (0.5 mA for 1 V over 200 µs) sets the level: 0.5 V (0.1 V with Trise=1 m); a load light
+  enough for the driver to stay linear gives the divider level Rload/(R+Rload) (Trise=1 m,
+  R = 500 Ω, into 20 kΩ: 0.976 V). Only the current towards the
+  target is limited: a low pin held below Vlow is pulled up through R alone. A given Rout (or
+  Rhigh/Rlow) is a resistance from the pin to pin 8 while the target is at that level (Trise=40 µ
+  Rout=100 into 1 kΩ: 0.227 V). `Cout` is ignored; `Tau` together with Trise/Tfall is an error
+  ("Time constants and rise/fall times cannot be specified for the same part."). Pin 6 has its
+  own identical stage. In `.ac` the output is R ∥ 100 nF (∥ Rout) while the driver is linear,
+  100 nF alone while it is current-limited (1 kΩ load), and the plain Rout for a Td-only
+  output; the `.ac` raw has no `I1`/`I2` input-pin currents for A-devices. At the knee where
+  the driver leaves its limit LTspice's pin current has a one-point spike that is not in the
+  node voltages (left out of the comparison).
 - **Either of Trise/Tfall defaults to the other** (XOR with only Tfall=5u rises in 5 µs too,
   `adev_tfall_only`).
 - **Pin 6 of a timed device ramps on its own**: a BUF with Td=20u Trise=50u Tfall=10u has pin 7
@@ -1107,3 +1128,76 @@ Oracle runs (devices workstream, 2026-10-07). Base circuit: `Z1 c g 0 MI`, `V1 c
 | Temperature | Only the thermal voltage, `KP*(300.15/T)^1.5` and `Vt(T) = Vt - 1.2076e-4 (T-300.15) - 1.5 (k/q)(T ln T - 300.15 ln 300.15)` change (fitted at -50..200 degC to 1e-6 V; independent of `Vt` and `NB`). Mobilities, `Tau` and `ni` are constant (the `Jsne=0` regression at 127 degC gives the same `b` and `Dp Tau/vt`; DC currents at 127 degC match to 1e-4 with ni = 1.45e10). `tnom=50` changes nothing. |
 | Instance parameters | `m=2` doubles every current. Instance `area` replaces the model's area, in m^2 (`Z1 c g 0 MI 2` behaves like `area=2`, not 2e-5); the channel does not scale with area. `PIGBT` is the polarity mirror (agrees to 1e-6). |
 | Capacitances | Small-signal (`.ac` at 1 MHz, Vge = 0): Ciss 6.82e-10 F at Vce = 10 V, which is `Cgs*(area-Agd)` plus the Hefner gate-drain capacitance (so `Cgs` multiplies `area-Agd`, not `area`). Coss 1.23e-10 F and Crss 5.6e-11 F at 10 V need a large emitter-base capacitance: the depletion charge `Qbi - sqrt(2 q NB eps A^2 (Vbi - Veb))` added to the diffusion charge reproduces them within 10-20% (0.01-100 V); the remaining difference is open. With reverse collector voltage LTspice's Coss is a constant 2.35e-10 F (-0.1..-30 V); not reproduced. On-state AC (gate and collector drive) and resistive/inductive switching match (conformance `igbt/`). |
+
+## BSIM1 and BSIM2 MOSFETs (levels 4 and 5, models.md level table)
+
+Oracle runs (eng-models workstream, 2026-10-08), conformance `bsim1/` and `bsim2/` (`dc_iv`, `ac_caps`, `tran`). Our own model cards; the equations are the Berkeley SPICE3 `b1eval.c`/`b2eval.c` ones (BSD).
+
+| Question | Answer |
+|---|---|
+| Equations | LTspice's levels 4 and 5 are SPICE3's BSIM1 and BSIM2, including the shell (Meyer-free charge model, `B1mosCap` overlaps with drawn width in the load and effective width in `.ac`, `max(js*AD, 1e-15)` junction currents, the SPICE3 limiting). DC currents and `.ac` currents agree to 1e-9. |
+| Thermal voltage | `Vt` at 27 degC from the CODATA constants (k/q * 300.15 K), not SPICE3's 1.3806226e-23/1.6021918e-19: BSIM1's subthreshold limit current `4.5 Vt^2 beta0` is 2.9e-5 relatively higher, which `dc_iv` resolves. BSIM2 keeps its own `Vtm = 8.625e-5 (Temp + 273)` (model `temp`). |
+| BSIM2 defaults | SPICE3's: `Vbb = 5` clamps `Vbs >= 2*Vbb = 10` with the default card, so a card without `vbb` behaves like a forward-biased body (`N2D` in `bsim2/dc_iv`). |
+| Reported currents | `Id = type*(cd - cbd)` where `cd` already holds `-cbd` (the drain junction current is subtracted twice) and without the drain charge current; `Is` closes the sum, so it carries the drain charge current. BSIM1: `Ig`, `Ib` are the gate and bulk charge currents in the n-type frame (not sign-flipped for PMOS); `Ib` has no junction current, so it is 0 in DC. BSIM2: `Ig`, `Ib` are physical (`Ib` includes the junctions). |
+| `.ac` raw | No BSIM1 terminal currents at all; BSIM2 writes only `Id` and `Is`. |
+| Transient | BSIM1's charge model is discontinuous: an inverter with a capacitive load stops with "Time step too small" in LTspice (and in turbo-spice at the same time, 6.66 ns in our test circuit); resistor-loaded stages run. |
+| Noise | Levels 4 and 5 are noiseless: the `.noise` raw has no vectors for them, not even for the RSH*NRD/NRS series resistances, with KF/AF given (`bsim1/noise`, `bsim2/noise`: `onoise` equals the load resistor's noise). |
+
+## BSIMSOI (level 9, models.md level table)
+
+Oracle runs (eng-models workstream, 2026-10-08), conformance `bsimsoi/` (`dc_iv`, `dc_float`, `dc_modes`, `op_selfheat`, `ac_caps`, `ac_capmod3`, `tran`). Our own model cards; the equations are the Berkeley BSIMSOI 3.2 release (02/24/04, `bsimsoi3p2.zip`), translated.
+
+| Question | Answer |
+|---|---|
+| Version | BSIMSOI 3.2 as released (including its bug-fix list), with the reference's NEWCONV convergence (only limiting marks an iteration unconverged). DC currents of body-tied devices agree to 1e-9; the parameter-check warnings (`Pd = 0 is less than W.`) are b3soicheck.c's. |
+| Terminals | `M d g s e` is a floating-body device (`e` is the substrate under the buried oxide); `M d g s e p` ties the body to `p` (ideal tie when `rbody = rbsh = 0`); `M d g s e p b` puts the external body node `b` behind the body resistance. A node reached only through `p`/`b` gets no gfloat. |
+| Reported currents | `Id = type*(±cd + cqd)` with `cd` the drain current *including* the drain charge current (b3soild.c line860) and `±` the sign of the mode, so the drain charge current is counted twice in forward mode and cancels in reverse mode; `Ig` is the gate charge current only (the DC gate tunneling current is not in it); `Ib` is the charge current of the substrate node `e`; `Is = -(Id + Ig + Ib - type*cqb)` (body charge current, no DC body current). The `.ac` raw has no level-9 terminal currents. |
+| Gate–substrate overlap in forward mode | With Vds >= 0 the Cgeo charge `qge` returns through the source instead of `e` (no `e` current from Cgeo; the reference puts it on `e` in both modes). Reverse mode follows the reference. |
+| capMod=3 | The gate capacitance leaves out the `QovCox*dCoxeff/dVg` term (Cgg and Cdg higher by exactly that term otherwise; all biases, partitions and `dtoxcv` values tested). With other level-9 instances of the same L/W (or other instances in accumulation) in the circuit, a capMod=3 instance's small-signal Cgg/Cdg also grows by an amount that depends on those instances' bias and accumulates over the instances evaluated before it (three identical devices: +0, +3.94e-10, +7.88e-10 S at 1 MHz); not reproduced, the tests keep capMod=3 devices alone. capMod=2 has no such effect. |
+| Floating body at default tolerances | LTspice stops the Newton iteration earlier: the drain current of a floating-body device differs by up to 1e-4 relatively at reltol=1e-3; with reltol=1e-7 both agree to 1e-8 (`dc_float`). |
+| Self-heating | Rth = Rth0*nseg/(Weff+Wth0), Cth = Cth0*(Weff+Wth0)/nseg. Operating points agree to 1e-10 (`op_selfheat`); in a `.dc` sweep LTspice's temperature node falls short of its converged value from the second point on (Id 3e-4 relatively high; the same sweep point evaluated twice gives two values), so the test uses separate operating points. With an unrealistically large Rth (rth0=2e4 at W=2u) LTspice's transient fails ("Time step too small"). |
+| Noise | b3soinoi.c's sources in its order and names (`rd`, `rs`, `rg`, `id`, `1overf`, `fb`, `igs`, `igd`, `igb`), TNOIMOD 0/1, FNOIMOD 0/1, NOIF and gate tunneling shot noise; agree to 1e-5 (`bsimsoi/noise`). |
+
+## EKV 2.6 (levels 12, 44, 55, models.md level table)
+
+Oracle runs (eng-models workstream, 2026-10-08), conformance `ekv/` (`dc_iv`, `dc_misc`, `tran`, `ac_gate`, `ac_drain`, `ac_bulk`, `ac_clm`). Our own model cards. The equations are the EPFL report "The EPFL-EKV MOSFET Model Equations for Simulation" (v2.6, revisions I and II) with the revision III formulation of the FOSS EKV2.6 Verilog-A (github.com/ekv26/model, ECL-2.0): smooth VG' (sqrt(VG*^2 + 32 Vt^2)), symmetric charge-sharing substrate factor, Phi limited above 0.2 V, the non-iterative F(v) inversion.
+
+| Question | Answer |
+|---|---|
+| Levels | 12, 44 and 55 give identical results. |
+| Drain current | DC currents agree to 1e-4 in strong inversion and ~2e-3 deep in weak inversion with Vt = kT/q (CODATA). Differences from the published equations: the reverse saturation voltage uses `Vt*(ln(Vc/2Vt) - 1.0)` instead of `- 0.6` (fitted: the argument of the reverse normalized current in saturation is 0.8 higher than with -0.6, at every bias and Ucrit); `UCRIT` defaults to 1e8; `THETA` is not used while `E0` has its (non-zero) default. |
+| Ignored parameters | `RS`, `RD`, `RSH` (with NRD/NRS), `RSC`, `RDC` and `N` leave the currents unchanged. |
+| Junctions | SPICE level 1: saturation current `JS*AD`/`JS*AS` when JS and both areas are given, else `IS`; linear below zero bias (`IS*V/Vt`) plus Gmin; at the external drain/source. Temperature: `IS*(T/Tnom)^XTI*exp(Eg(Tnom)/Vt(Tnom) - Eg(T)/Vt(T))` (XTI = 3); the sidewall capacitance uses PB, not PBSW. |
+| Intrinsic capacitances | Only the gate row of the charge model is used: three capacitors g-d, g-s, g-b equal to twice -dQG/dVx (the `.ac` capacitance matrix is symmetric with zero d-s, d-b, s-b entries), integrated Meyer-style in a transient (the average of the present and previous capacitance times the voltage step). The gate current of a ramped gate agrees to 1e-4. |
+| Small signal with CLM | With `LAMBDA > 0` and velocity saturation LTspice's gm and gmb are not the derivatives of its DC current (gds is): at Vds = 50 mV gm has the opposite sign (-4.47e-5 vs 4.54e-5 S), in saturation it is 2 % higher. Not reproduced (`ac_clm` is known-diff). |
+| Raw files | The `.ac` raw has no EKV terminal currents. |
+| Noise | Not the EKV 2.6 report's noise model but SPICE level-1-style sources, named `rd`, `rs` (always 0: RD/RS have no effect), `sid` and `fid`. Probe: an NMOS with its drain behind a 1 ohm load, so `gain` is gm and the noise is the drain current noise; Vg 0.4/0.8/1.5/1.6 V, Vd 0.05/0.1/2 V, with and without body bias. `sid^2 = 4kT * 2/3 * gm` in weak, strong, linear and saturation (gmb and gds don't count). `fid^2 = KF * |Id|^AF / (COX * Leff^2 * f)`: AF is the current exponent (checked with AF = 1.3), the frequency exponent is 1 (EF = 1.2 is ignored), Leff = L + DL, no width dependence. `ekv/noise` agrees to 2e-3 (the gain, from the LAMBDA > 0 gm difference below). |
+
+## HiSIM_HV (level 73, models.md level table)
+
+Oracle runs (eng-models workstream, 2026-10-08), conformance `hisimhv/` (`dc_iv`, `dc_temp`, `ac`, `ac_drain`, `tran`). Our own model cards. The equations are HiSIM_HV 1.2.1 (Hiroshima University & STARC, as distributed in ngspice under its HiSIM_HV distribution statement), translated with the scripts in `crates/tspice-sim/tools/hisimhv_gen/`.
+
+| Question | Answer |
+|---|---|
+| Version | HiSIM_HV 1.2.1: DC currents of the default card, of cards with drift resistance (CORSRD=1 and 2), overlap/LDD and substrate-current parameters, of a PMOS, at several temperatures and with self-heating (COSELFHEAT=1) agree to 1e-7 or better. |
+| Default card | `.model M NMOS level=73` with L=1u stops with "HiSIM_HV: MOSFET(m) MODEL(M1): effective channel length is negative or 0"; L=3u runs. |
+| Raw files | No level-73 terminal currents in the `.op`, `.dc`, `.ac` or `.tran` raw files. |
+| Small signal | Gate- and drain-driven `.ac` currents agree to 1e-5 in linear and saturation. Exception: with Vds = 8 V (saturation, drift resistance, body tied to a source) the imaginary part of the bulk current is 0.46 times HiSIM_HV 1.2.1's (C_b ~ 1.2 fF vs 2.6 fF; drain and gate currents agree). Not reproduced; `ac_drain` does not compare I(Vb). |
+| Transient | With the default trapezoidal integration LTspice's gate current rings after each gate edge (alternating sign from step to step); with `method=gear` the waveforms agree, except the gate-current spikes at the edges, which depend on the time grid (max error 0.18 of the signal range). |
+| NQS | `CONQS=1` is not supported in turbo-spice (reported as unsupported). |
+| Noise | hsmhvnoi.c's sources (`rd`, `rs`, `id`, `1ovf`, `ign`; drift-resistance noise only with CORSRD=1 or 3). In the `.noise` raw the level-73 vectors come after the resistors (other MOSFETs come before them) (`hisimhv/noise`, agrees to 4e-4). |
+
+## Mextram (BJT level 504 and level 2, models.md level table)
+
+Oracle runs (eng-models workstream, 2026-10-08), conformance `mextram/` (`dc_gummel`, `dc_output`, `dc_reverse`, `dc_temp`, `dc_pnp`, `ac`, `tran`, `noise`, `noise_avl`). Our own model cards. The equations are the Mextram Verilog-A reference code (504.12.1, NXP / Delft University of Technology / Auburn University) taken back to 504.8 with the change notes in that code and the history of the 504.11 definition document.
+
+| Question | Answer |
+|---|---|
+| Version | Mextram 504.8: LTspice's parameter set has the Zener tunneling (IZEB, NZEB, VGZEB, AVGEB, TVGEB, 504.8) and the buried-layer resistances (RCBLX, RCBLI, ACBL, 504.7) but not ICSS/ASUB (504.9), EXSUB (504.10), XQB/KE/KC (504.12). The pre-504.10 extrinsic currents (`Iex = (0.5 IK nBex - IS)/BRI` with `nBex = g1/(1+sqrt(1+g1))`) match; DC currents agree to 1e-8 with reltol=1e-7 (at the default reltol LTspice stops Newton earlier: up to 1e-3 in V(b) in quasi-saturation). |
+| Levels and terminals | `level=2` is the same model as `level=504`; `level=505` is rejected ("Undefined model"). Four terminals (substrate optional); no self-heating: RTH/CTH/ATH are accepted and change nothing, and a fifth node is read as the model name. TNOM replaces TREF (default: the `.options tnom`, 27). |
+| Substrate defaults | ISS=0, IKS=1e-12, CJS=0, VDS=0.05, PS=0.01, VGS=0.1, AS=0 (the reference code's lower bounds, not its defaults 48a, 250u, 315f, 0.62, 0.34, 1.20, 1.58). The other defaults are the reference code's. |
+| Gmin | gmin in parallel with every nonlinear current branch: B2-E1 (Ib2), B1-E1, C2-E1, B2-C2, B1-C4 (Ib3), B-C3, B1-S, B-S and S-C1 (`.op` with all saturation currents ~0: Ic = 10 gmin, Ib = -6 gmin, Ie = Is = -2 gmin at Vc=2, Vb=Vs=0). |
+| Instance parameters | AREA and M both multiply as MULT. The instance TEMP is ignored (`temp=60` gives the 27 °C result); DTA works. |
+| Small signal | With EXPHI=1 the capacitance matrix leaves out the derivative of the partitioned charge (1/3 QBE added to QBC) with respect to Vb2e1: base-driven `.ac` currents agree to 1e-4 only that way (collector drive is unaffected; EXPHI=0 agrees to 1e-5). The overlap capacitances CBEO/CBCO are in the `.ac` matrix. |
+| Raw files | `Ic`, `Ib`, `Ie`, `Is` per device in `.op`, `.dc`, `.tran` and `.ac`. |
+| Noise | Parts `Rcc`, `Rcblx`, `Rcbli`, `Rbc`, `Rbv`, `Re`, `Ic`, `IavlCC`, `IavlBB`, `IavlBC`, `Ib`, `Ibfl`, `Ib3`, `Ib3fl`, `SIb1`, `SIb1fl`, `Iex`, `Iexfl`, `XIex`, `XIexfl`, `Isub`, `XIsub` (definition document §4.13). The Ib2 and Ib3 shot noise leaves out their gmin terms. With KAVL>0, `IavlCC` = 2qIavl(3+2Gem) and `IavlBB` = 2qIavl(1+2Gem), and `IavlBC` is an uncorrelated generator of 2qIavl(2+2Gem) across C2-E1 (its output equals that density through the collector transfer function at every frequency), not the documented B-C correlation. |

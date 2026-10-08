@@ -1,0 +1,16 @@
+* BSIMSOI (level 9) small signal, capMod=3 (charge-thickness model: Tcen, Coxeff, DeltaPhi,
+* acde/moin/delvt): a body-tied NMOS alone in its circuit. LTspice's gate capacitance leaves out
+* the dCoxeff/dVg term, and with other level-9 instances in the circuit its capMod=3
+* capacitances also depend on those instances (see re/docs/spec/answers.md).
+* tspice: tier=tolerance
+Vd3 d3 0 1
+Vg g 0 {vgs} AC 1
+Ve e 0 0 AC 0
+Vp p 0 0 AC 0
+M3 d3 g 0 e p C3 L=0.3u W=5u
+.model C3 NMOS(level=9 capmod=3 tox=4n tsi=80n tbox=150n vth0=0.42 u0=380 vsat=9e4 rdsw=250
++ cgso=2e-10 cgdo=2e-10 cgeo=1e-10 acde=1 moin=15 delvt=0.02)
+.ac dec 5 1k 10G
+.step param vgs list 0 0.3 0.9 1.5
+.options numdgt=16 plotwinsize=0
+.end

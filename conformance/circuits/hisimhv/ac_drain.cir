@@ -1,0 +1,21 @@
+* HiSIM_HV (level 73) small signal (drain drive) of a body-tied NMOS with drift
+* resistance and overlap capacitances, in linear and saturation; a PMOS; no level-73 terminal
+* currents in the raw files. I(Vb) is not compared: at vd=8 LTspice's bulk susceptance is
+* about half of HiSIM_HV 1.2.1's (fF scale; see answers.md).
+* tspice: tier=tolerance signals=I(Vd),I(Vg),I(Vd2),I(Vg2),V(d),V(g),V(d2),V(g2)
+Vd d 0 {vd} AC {ad}
+Vg g 0 3 AC {ag}
+Vb b 0 0
+M1 d g 0 b HV1 W=20u L=3u
+Vd2 d2 0 {-vd} AC {ad}
+Vg2 g2 0 -3 AC {ag}
+M2 d2 g2 0 0 HP W=20u L=2u
+.param vd=0.5 ad=1 ag=0
+.model HV1 NMOS level=73 tox=15n nsubc=3e17 vfbc=-0.9 muecb0=300 muecb1=30 mueph1=2e4 vmax=1e7
++ corsrd=1 rd=5e-3 rs=1e-3 rdvd=2e-3 ldrift1=1u ldrift2=0.5u rdslp1=1 rdict1=1 rdslp2=1 rdict2=1
++ lover=0.2u nover=3e16 cgso=1e-10 cgdo=1e-10 cgbo=1e-11
+.model HP PMOS level=73 tox=15n nsubc=2e17 vfbc=-0.9 muecb0=120 muecb1=20 vmax=6e6
+.step param vd list 0.5 8
+.ac dec 5 1k 1G
+.options numdgt=16 plotwinsize=0
+.end

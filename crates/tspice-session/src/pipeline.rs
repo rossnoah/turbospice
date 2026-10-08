@@ -1482,11 +1482,34 @@ fn log_text(l: &LogInput) -> String {
     if !opts.is_empty() {
         s += &format!("Options:{opts}\n");
     }
-    let stepped = l.circuits.len() > 1 || !c0.step_params.is_empty();
+    // a one-point analysis (.op, .tf, a one-frequency .noise/.ac) makes its
+    // first .step dimension the plot axis, so the log lists only the outer
+    // dimensions, once per group (oracle: step/dec_op and
+    // analysis/noise_diode_bias list nothing, meas/stepped_op_plot lists
+    // `.step q=1` before three operating points)
+    let fold = match c0.analyses.first() {
+        Some(Analysis::Op | Analysis::Tf { .. }) => true,
+        Some(Analysis::Noise { sweep, .. } | Analysis::Ac { sweep, .. }) => {
+            sweep.points().len() == 1
+        }
+        _ => false,
+    };
+    let listed = |c: &FlatCircuit| -> Vec<(String, f64)> {
+        if fold {
+            c.step_params.iter().skip(1).cloned().collect()
+        } else {
+            c.step_params.clone()
+        }
+    };
+    let stepped = if fold {
+        !listed(c0).is_empty()
+    } else {
+        l.circuits.len() > 1 || !c0.step_params.is_empty()
+    };
     // a stepped .dc lists its steps after the header, without blank lines
     let dc = matches!(c0.analyses.first(), Some(Analysis::Dc { .. }));
     if stepped && !dc {
-        s += &format!("\n{}\n", step_line(&c0.step_params));
+        s += &format!("\n{}\n", step_line(&listed(c0)));
     }
     let other_num = |k: &str| {
         c0.options
@@ -1568,9 +1591,48 @@ fn log_text(l: &LogInput) -> String {
             _ => {}
         }
     }
-    if stepped && dc {
+    // a nested .dc lists each value of its outer sweep, before the .step
+    // parameters: `.step Vg=0.5 vb=-1`, or `.step Vd=0.5 ` (trailing space)
+    // without .step (oracle, conformance bsim3/dc_basic, bsim1/dc_iv)
+    let outer = match c0.analyses.first() {
+        Some(Analysis::Dc { sweeps }) if sweeps.len() == 2 => Some(&sweeps[1]),
+        _ => None,
+    };
+    if let Some(sw) = outer {
+        let name = c0
+            .display_names
+            .get(&sw.source)
+            .cloned()
+            .unwrap_or_else(|| sw.source.clone());
+        let name = name.rsplit(':').next().unwrap_or(&name).to_string();
+        for c in l.circuits {
+            let rest = if c.step_params.is_empty() {
+                String::new()
+            } else {
+                step_line(&c.step_params)[".step ".len()..].to_string()
+            };
+            let pts = sw.sweep.points();
+            let span = pts.iter().fold(0.0f64, |a, v| a.max(v.abs()));
+            for v in pts {
+                // accumulated round-off prints as 0 (mesfet/statz_dc: -2 + 5*0.4)
+                let v = if v.abs() < 1e-12 * span { 0.0 } else { v };
+                s += &format!(".step {}={} {rest}\n", name, cfmt::g(v, 6));
+            }
+        }
+    } else if stepped && dc {
         for c in l.circuits {
             s += &format!("{}\n", step_line(&c.step_params));
+        }
+    } else if fold {
+        for (k, c) in l.circuits.iter().enumerate().skip(1) {
+            let p = listed(c);
+            if stepped && p != listed(&l.circuits[k - 1]) {
+                s += &format!("\n{}\n", step_line(&p));
+            }
+            let key = format!("Step{k}.OpMethod");
+            for (_, v) in l.sim_meta.iter().filter(|(m, _)| *m == key) {
+                s += &format!("{v}\n");
+            }
         }
     } else if stepped {
         for (k, c) in l.circuits.iter().enumerate().skip(1) {
@@ -1690,6 +1752,52 @@ mod tests {
         assert!(out.log.contains("Voltage not found."), "{}", out.log);
         assert!(!out.log.contains("Current not found."), "{}", out.log);
         assert!(!out.log.contains("m1:"), "{}", out.log);
+    }
+
+    /// Oracle: which `.step` lines the log lists (conformance step/dec_op,
+    /// meas/stepped_op_plot, bsim1/dc_iv, bsim3/dc_basic).
+    #[test]
+    fn log_step_lines() {
+        let steps = |text: &str| -> Vec<String> {
+            run_text("s.cir", text)
+                .log
+                .lines()
+                .filter(|l| l.starts_with(".step"))
+                .map(str::to_string)
+                .collect()
+        };
+        let ckt = "* s\nV1 a 0 {q}\nR1 a 0 {r}\n";
+        // .op folds the first dimension
+        assert!(
+            steps(&format!(
+                "{ckt}.param q=1\n.step param r list 1 2\n.op\n.end\n"
+            ))
+            .is_empty()
+        );
+        assert_eq!(
+            steps(&format!(
+                "{ckt}.step param r list 1 2\n.step param q list 1 2\n.op\n.end\n"
+            )),
+            [".step q=1", ".step q=2"]
+        );
+        // a nested .dc lists its outer sweep, then the .step parameters
+        assert_eq!(
+            steps(&format!(
+                "{ckt}.param r=1 q=1\n.dc V1 0 1 0.5 V2 -0.2 0 0.1\nV2 b 0 0\nR2 b 0 1\n.end\n"
+            )),
+            [".step V2=-0.2 ", ".step V2=-0.1 ", ".step V2=0 "]
+        );
+        assert_eq!(
+            steps(&format!(
+                "{ckt}.param q=1\nV2 b 0 0\nR2 b 0 1\n.dc V1 0 1 0.5 V2 0 1 1\n.step param r list 1 2\n.end\n"
+            )),
+            [
+                ".step V2=0 r=1",
+                ".step V2=1 r=1",
+                ".step V2=0 r=2",
+                ".step V2=1 r=2"
+            ]
+        );
     }
 
     fn run_text(name: &str, text: &str) -> RunOutput {

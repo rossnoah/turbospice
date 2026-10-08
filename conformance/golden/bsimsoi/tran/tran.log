@@ -1,0 +1,22 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_21727_23225/tran.cir
+Start Time: Thu Oct  8 03:15:32 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Mn: Warning: Pd = 0 is less than W.
+Mn: Warning: Ps = 0 is less than W.
+Mp: Warning: Pd = 0 is less than W.
+Mp: Warning: Ps = 0 is less than W.
+Mh: Warning: Pd = 0 is less than W.
+Mh: Warning: Ps = 0 is less than W.
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.218 seconds.
+Total iterations: 2194
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_21727_23225/tran.cir
+

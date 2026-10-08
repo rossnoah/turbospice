@@ -120,18 +120,27 @@ IGBT whose emitter node is solved by an inner Newton loop at each load.
    leakage near open-base breakdown, and on-state trapezoidal ringing in the inductive chopper
    (about ±0.1% of Ic with tspice, less with LTspice; it grew with the quadratic predictor).
    Also the `.dc` sweep speed (see performance).
-3. A-device outputs with Trise/Tfall into a load: LTspice's ramp ends in trapezoidal ringing or
-   an exponential tail, and its level into a resistive load depends on Trise and Rout (0.5 V
-   into 1 kΩ with Trise=200u). tspice uses a linear ramp behind Rout.
-4. Time grid around A-device clock edges (seen with `.tran steady`, ststclocks=20): tspice puts a
+3. Time grid around A-device clock edges (seen with `.tran steady`, ststclocks=20): tspice puts a
    point at the BUF threshold crossing inside a 10 ns PULSE edge and restarts at a ~10 ns step;
    LTspice steps edge-end to edge-end (first step 160 ns, then doubling). Steady state is detected
    on the same cycle, but the reported time is half a rise time earlier and the kept cycles have
    441 points against 281.
-5. Stepped runs: LTspice's `.log` lists each step (`.step I1=2e-05`, seen in curvetrace); tspice's
-   `.log` doesn't, so tools that label steps from the log show bare `.step` for tspice results.
-6. Out of scope: ADI binary or encrypted models (44 of the 60 circuits in the Applications sample,
+4. EKV small signal with `LAMBDA > 0` and velocity saturation: LTspice's gm/gmb are not the
+   derivatives of its DC current (`ekv/ac_clm` known-diff; the EKV noise gain inherits it, 2e-3).
+   BSIMSOI capMod=3 cross-instance Cgg growth and HiSIM_HV's bulk capacitance at high Vds are
+   not reproduced (re/docs/spec/answers.md).
+5. Out of scope: ADI binary or encrypted models (44 of the 60 circuits in the Applications sample,
    73%). tspice detects them and reports them clearly.
+
+Done in the models workstream (wf_1f3dd872-1c2-2): MOSFET levels 4 and 5 (BSIM1, BSIM2; noiseless
+like LTspice), 9 (BSIMSOI 3.2, with noise), 12/44/55 (EKV 2.6, with LTspice's SPICE-style noise),
+73 (HiSIM_HV 1.2.1, with noise; its `.noise` vectors come after the resistors) and BJT 504/2
+(Mextram 504.8); the A-device Trise/Tfall output stage (a slew-limited driver into 100 nF,
+`behavioral/adev_trise_load`, `adev_trise_ac`); the stepped `.log` lines (a nested `.dc` lists
+its outer sweep, `.step Vd=0.5 `; one-point analyses such as `.op` fold the first `.step`
+dimension and list only the outer ones). The conformance harness then had 375 tests: 371 pass,
+4 known-diff (the three above plus `ekv/ac_clm`), 0 fail. Sources and licences of the
+translated models are acknowledged in `README.md` (and module headers).
 
 Done since the last status: `bjt/pushpull_tran`; the LT3007-2.5 stall and excess time points;
 the capacitor parallel count `xN` (capacitors only; R and L reject it on the oracle); the IGBT Z

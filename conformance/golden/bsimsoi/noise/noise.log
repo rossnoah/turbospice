@@ -1,0 +1,23 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_3282_3209/noise.cir
+Start Time: Thu Oct  8 05:23:45 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+M1: Warning: Pd = 0 is less than W.
+M1: Warning: Ps = 0 is less than W.
+M2: Warning: Pd = 0 is less than W.
+M2: Warning: Ps = 0 is less than W.
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+Total elapsed time: 0.811 seconds.
+Total iterations: 362
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_3282_3209/noise.cir
+
