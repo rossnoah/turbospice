@@ -7,6 +7,7 @@ the repository (MIT OR Apache-2.0).
 
 | File | Shows |
 |---|---|
+| `sync_buck_showcase.asc` | Closed-loop 12 V to 3.3 V / 3 A synchronous buck (VDMOS switches, dead-time drive, Type-III compensation, soft-start, load step) with `.meas` of ripple, undershoot/overshoot, recovery time and efficiency |
 | `rc_lowpass_ac.asc` | AC sweep of an RC low-pass filter (Bode plot) |
 | `halfwave_rectifier.asc` | Transient of a rectifier with a smoothing capacitor |
 | `fullbridge_rectifier.asc` | Full-bridge (four-diode) rectifier with `.meas` of average output and ripple |
