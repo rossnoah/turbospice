@@ -1,0 +1,57 @@
+* VDMOS, temp bench: bex vtotc trd1 trd2 trs1 trs2 trg1 trg2
+Vd d 0 10
+Vg g 0 0
+Mbase d g 0 MB
+Mbex0 d g 0 Mbex0
+Mbex1 d g 0 Mbex1
+Mbex2 d g 0 Mbex2
+Mvtotc0 d g 0 Mvtotc0
+Mvtotc1 d g 0 Mvtotc1
+Mvtotc2 d g 0 Mvtotc2
+Mtrd10 d g 0 Mtrd10
+Mtrd11 d g 0 Mtrd11
+Mtrd12 d g 0 Mtrd12
+Mtrd20 d g 0 Mtrd20
+Mtrd21 d g 0 Mtrd21
+Mtrd22 d g 0 Mtrd22
+Mtrs10 d g 0 Mtrs10
+Mtrs11 d g 0 Mtrs11
+Mtrs12 d g 0 Mtrs12
+Mtrs20 d g 0 Mtrs20
+Mtrs21 d g 0 Mtrs21
+Mtrs22 d g 0 Mtrs22
+Mtrg10 d g 0 Mtrg10
+Mtrg11 d g 0 Mtrg11
+Mtrg12 d g 0 Mtrg12
+Mtrg20 d g 0 Mtrg20
+Mtrg21 d g 0 Mtrg21
+Mtrg22 d g 0 Mtrg22
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mbex0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 bex=-2.5)
+.model Mbex1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 bex=-1.5)
+.model Mbex2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 bex=0)
+.model Mvtotc0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 vtotc=-1e-2)
+.model Mvtotc1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 vtotc=-4e-3)
+.model Mvtotc2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 vtotc=1e-3)
+.model Mtrd10 VDMOS(vto=3 kp=5 rd=0.1 rs=5m rg=1 lambda=0.01 trd1=-5e-3)
+.model Mtrd11 VDMOS(vto=3 kp=5 rd=0.1 rs=5m rg=1 lambda=0.01 trd1=5e-3)
+.model Mtrd12 VDMOS(vto=3 kp=5 rd=0.1 rs=5m rg=1 lambda=0.01 trd1=1e-2)
+.model Mtrd20 VDMOS(vto=3 kp=5 rd=0.1 rs=5m rg=1 lambda=0.01 trd2=-5e-5)
+.model Mtrd21 VDMOS(vto=3 kp=5 rd=0.1 rs=5m rg=1 lambda=0.01 trd2=1e-5)
+.model Mtrd22 VDMOS(vto=3 kp=5 rd=0.1 rs=5m rg=1 lambda=0.01 trd2=1e-4)
+.model Mtrs10 VDMOS(vto=3 kp=5 rd=10m rs=0.1 rg=1 lambda=0.01 trs1=-5e-3)
+.model Mtrs11 VDMOS(vto=3 kp=5 rd=10m rs=0.1 rg=1 lambda=0.01 trs1=5e-3)
+.model Mtrs12 VDMOS(vto=3 kp=5 rd=10m rs=0.1 rg=1 lambda=0.01 trs1=1e-2)
+.model Mtrs20 VDMOS(vto=3 kp=5 rd=10m rs=0.1 rg=1 lambda=0.01 trs2=-5e-5)
+.model Mtrs21 VDMOS(vto=3 kp=5 rd=10m rs=0.1 rg=1 lambda=0.01 trs2=1e-5)
+.model Mtrs22 VDMOS(vto=3 kp=5 rd=10m rs=0.1 rg=1 lambda=0.01 trs2=1e-4)
+.model Mtrg10 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=10 lambda=0.01 trg1=-5e-3)
+.model Mtrg11 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=10 lambda=0.01 trg1=5e-3)
+.model Mtrg12 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=10 lambda=0.01 trg1=1e-2)
+.model Mtrg20 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=10 lambda=0.01 trg2=-5e-5)
+.model Mtrg21 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=10 lambda=0.01 trg2=1e-5)
+.model Mtrg22 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=10 lambda=0.01 trg2=1e-4)
+.dc Vg 0 10 0.5
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

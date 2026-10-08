@@ -1,0 +1,56 @@
+* BJT VBIC (level 9), dc bench: ikr vef ver rbx rbi rcx rci re
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qikr0 c b 0 Mikr0
+Qikr1 c b 0 Mikr1
+Qikr2 c b 0 Mikr2
+Qvef0 c b 0 Mvef0
+Qvef1 c b 0 Mvef1
+Qvef2 c b 0 Mvef2
+Qver0 c b 0 Mver0
+Qver1 c b 0 Mver1
+Qver2 c b 0 Mver2
+Qrbx0 c b 0 Mrbx0
+Qrbx1 c b 0 Mrbx1
+Qrbx2 c b 0 Mrbx2
+Qrbi0 c b 0 Mrbi0
+Qrbi1 c b 0 Mrbi1
+Qrbi2 c b 0 Mrbi2
+Qrcx0 c b 0 Mrcx0
+Qrcx1 c b 0 Mrcx1
+Qrcx2 c b 0 Mrcx2
+Qrci0 c b 0 Mrci0
+Qrci1 c b 0 Mrci1
+Qrci2 c b 0 Mrci2
+Qre0 c b 0 Mre0
+Qre1 c b 0 Mre1
+Qre2 c b 0 Mre2
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mikr0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ikr=1e-4)
+.model Mikr1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ikr=1e-2)
+.model Mikr2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ikr=1)
+.model Mvef0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vef=5)
+.model Mvef1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vef=50)
+.model Mvef2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vef=500)
+.model Mver0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ver=2)
+.model Mver1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ver=20)
+.model Mver2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ver=200)
+.model Mrbx0 NPN(level=9 rbx=1 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mrbx1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mrbx2 NPN(level=9 rbx=1000 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mrbi0 NPN(level=9 rbx=10 rbi=1 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mrbi1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mrbi2 NPN(level=9 rbx=10 rbi=2000 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mrcx0 NPN(level=9 rbx=10 rbi=50 rcx=1 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mrcx1 NPN(level=9 rbx=10 rbi=50 rcx=20 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mrcx2 NPN(level=9 rbx=10 rbi=50 rcx=500 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mrci0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=1 re=1 is=1e-16 ibei=1e-18)
+.model Mrci1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=50 re=1 is=1e-16 ibei=1e-18)
+.model Mrci2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=2000 re=1 is=1e-16 ibei=1e-18)
+.model Mre0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=0.1 is=1e-16 ibei=1e-18)
+.model Mre1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=5 is=1e-16 ibei=1e-18)
+.model Mre2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=50 is=1e-16 ibei=1e-18)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

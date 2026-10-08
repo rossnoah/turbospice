@@ -1,0 +1,18 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_91337_5824/jfet_temp2.cir
+Start Time: Thu Oct  8 04:32:23 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = -40
+method = trap
+.step temp=-40°
+.step temp=27°
+.step temp=125°
+Total elapsed time: 0.343 seconds.
+Total iterations: 34
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_91337_5824/jfet_temp2.cir
+

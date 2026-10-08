@@ -1,0 +1,19 @@
+* IGBT NIGBT (Hefner), dc bench: m off agd kp
+* tspice: vars=any signals=Ic(Zbase),Ic(Zipm0),Ic(Zipm1),Ic(Zipm2),Ic(Zipoff0),Ic(Zipagd0),Ic(Zipagd1),Ic(Zipagd2),Ic(Zipkp0),Ic(Zipkp1),Ic(Zipkp2)
+Vc c 0 0
+Vg g 0 0
+Zbase c g 0 MB
+Zipm0 c g 0 MB m=0.5
+Zipm1 c g 0 MB m=2
+Zipm2 c g 0 MB m=7
+Zipoff0 c g 0 MB off
+Zipagd0 c g 0 MB agd=1e-6
+Zipagd1 c g 0 MB agd=5e-6
+Zipagd2 c g 0 MB agd=9e-6
+Zipkp0 c g 0 MB kp=0.1
+Zipkp1 c g 0 MB kp=0.38
+Zipkp2 c g 0 MB kp=1
+.model MB NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5)
+.dc Vc 0 15 1.5 Vg 0 15 3
+.options numdgt=16 plotwinsize=0
+.end

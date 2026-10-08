@@ -1,0 +1,56 @@
+* VDMOS, dc bench: vds ron qg mfg lmin lmax wmin wmax
+Vd d 0 0
+Vg g 0 0
+Mbase d g 0 MB
+Mvds0 d g 0 Mvds0
+Mvds1 d g 0 Mvds1
+Mvds2 d g 0 Mvds2
+Mron0 d g 0 Mron0
+Mron1 d g 0 Mron1
+Mron2 d g 0 Mron2
+Mqg0 d g 0 Mqg0
+Mqg1 d g 0 Mqg1
+Mqg2 d g 0 Mqg2
+Mmfg0 d g 0 Mmfg0
+Mmfg1 d g 0 Mmfg1
+Mmfg2 d g 0 Mmfg2
+Mlmin0 d g 0 Mlmin0
+Mlmin1 d g 0 Mlmin1
+Mlmin2 d g 0 Mlmin2
+Mlmax0 d g 0 Mlmax0
+Mlmax1 d g 0 Mlmax1
+Mlmax2 d g 0 Mlmax2
+Mwmin0 d g 0 Mwmin0
+Mwmin1 d g 0 Mwmin1
+Mwmin2 d g 0 Mwmin2
+Mwmax0 d g 0 Mwmax0
+Mwmax1 d g 0 Mwmax1
+Mwmax2 d g 0 Mwmax2
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mvds0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 vds=10)
+.model Mvds1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 vds=30)
+.model Mvds2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 vds=100)
+.model Mron0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 ron=0.1)
+.model Mron1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 ron=1)
+.model Mron2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 ron=10)
+.model Mqg0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 qg=1n)
+.model Mqg1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 qg=10n)
+.model Mqg2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 qg=100n)
+.model Mmfg0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 mfg=Acme)
+.model Mmfg1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 mfg=X)
+.model Mmfg2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 mfg=none)
+.model Mlmin0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 lmin=0)
+.model Mlmin1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 lmin=1u)
+.model Mlmin2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 lmin=1u)
+.model Mlmax0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 lmax=1)
+.model Mlmax1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 lmax=1)
+.model Mlmax2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 lmax=1)
+.model Mwmin0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 wmin=0)
+.model Mwmin1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 wmin=1u)
+.model Mwmin2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 wmin=1u)
+.model Mwmax0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 wmax=1)
+.model Mwmax1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 wmax=1)
+.model Mwmax2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 wmax=1)
+.dc Vd -0.8 20 2.6 Vg 0 10 2.5
+.options numdgt=16 plotwinsize=0
+.end

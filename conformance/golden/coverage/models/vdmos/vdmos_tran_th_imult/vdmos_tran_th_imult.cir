@@ -1,0 +1,24 @@
+* VDMOS, tran_th bench: imult
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dimult0),V(dimult1),V(dimult2)
+Vdd vdd 0 20
+Vg g 0 PULSE(0 10 100n 5n 5n 500n 1.2u)
+Rgbase g gbase 10
+Mbase dbase gbase 0 MB
+Rbase vdd dbase 10
+Rgimult0 g gimult0 10
+Mimult0 dimult0 gimult0 0 Mimult0
+Rimult0 vdd dimult0 10
+Rgimult1 g gimult1 10
+Mimult1 dimult1 gimult1 0 Mimult1
+Rimult1 vdd dimult1 10
+Rgimult2 g gimult2 10
+Mimult2 dimult2 gimult2 0 Mimult2
+Rimult2 vdd dimult2 10
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mimult0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 imult=0.5)
+.model Mimult1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 imult=1)
+.model Mimult2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 imult=2)
+.save V(gbase) V(dbase) V(gimult0) V(dimult0) V(gimult1) V(dimult1) V(gimult2) V(dimult2)
+.tran 0 1.2u 0 1.2n
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,74 @@
+* Uniform RC line URC, ac bench: rperl cperl k fmax rsperl isperl l n
+V1 a 0 0 AC 1
+Ubase a obase 0 MB L=1m
+Rbase obase 0 1k
+Urperl0 a orperl0 0 Mrperl0 L=1m
+Rrperl0 orperl0 0 1k
+Urperl1 a orperl1 0 Mrperl1 L=1m
+Rrperl1 orperl1 0 1k
+Urperl2 a orperl2 0 Mrperl2 L=1m
+Rrperl2 orperl2 0 1k
+Ucperl0 a ocperl0 0 Mcperl0 L=1m
+Rcperl0 ocperl0 0 1k
+Ucperl1 a ocperl1 0 Mcperl1 L=1m
+Rcperl1 ocperl1 0 1k
+Ucperl2 a ocperl2 0 Mcperl2 L=1m
+Rcperl2 ocperl2 0 1k
+Uk0 a ok0 0 Mk0 L=1m
+Rk0 ok0 0 1k
+Uk1 a ok1 0 Mk1 L=1m
+Rk1 ok1 0 1k
+Uk2 a ok2 0 Mk2 L=1m
+Rk2 ok2 0 1k
+Ufmax0 a ofmax0 0 Mfmax0 L=1m
+Rfmax0 ofmax0 0 1k
+Ufmax1 a ofmax1 0 Mfmax1 L=1m
+Rfmax1 ofmax1 0 1k
+Ufmax2 a ofmax2 0 Mfmax2 L=1m
+Rfmax2 ofmax2 0 1k
+Ursperl0 a orsperl0 0 Mrsperl0 L=1m
+Rrsperl0 orsperl0 0 1k
+Ursperl1 a orsperl1 0 Mrsperl1 L=1m
+Rrsperl1 orsperl1 0 1k
+Ursperl2 a orsperl2 0 Mrsperl2 L=1m
+Rrsperl2 orsperl2 0 1k
+Uisperl0 a oisperl0 0 Misperl0 L=1m
+Risperl0 oisperl0 0 1k
+Uisperl1 a oisperl1 0 Misperl1 L=1m
+Risperl1 oisperl1 0 1k
+Uisperl2 a oisperl2 0 Misperl2 L=1m
+Risperl2 oisperl2 0 1k
+Uipl0 a oipl0 0 MB L=1m l=0.1m
+Ripl0 oipl0 0 1k
+Uipl1 a oipl1 0 MB L=1m l=1m
+Ripl1 oipl1 0 1k
+Uipl2 a oipl2 0 MB L=1m l=10m
+Ripl2 oipl2 0 1k
+Uipn0 a oipn0 0 MB L=1m n=2
+Ripn0 oipn0 0 1k
+Uipn1 a oipn1 0 MB L=1m n=5
+Ripn1 oipn1 0 1k
+Uipn2 a oipn2 0 MB L=1m n=20
+Ripn2 oipn2 0 1k
+.model MB URC(Rperl=1k Cperl=1p)
+.model Mrperl0 URC(rperl=100 Cperl=1p)
+.model Mrperl1 URC(rperl=1k Cperl=1p)
+.model Mrperl2 URC(rperl=10k Cperl=1p)
+.model Mcperl0 URC(Rperl=1k cperl=0.1p)
+.model Mcperl1 URC(Rperl=1k cperl=1p)
+.model Mcperl2 URC(Rperl=1k cperl=10p)
+.model Mk0 URC(Rperl=1k Cperl=1p k=1.2)
+.model Mk1 URC(Rperl=1k Cperl=1p k=1.5)
+.model Mk2 URC(Rperl=1k Cperl=1p k=3)
+.model Mfmax0 URC(Rperl=1k Cperl=1p fmax=1e8)
+.model Mfmax1 URC(Rperl=1k Cperl=1p fmax=1e9)
+.model Mfmax2 URC(Rperl=1k Cperl=1p fmax=1e10)
+.model Mrsperl0 URC(Rperl=1k Cperl=1p isperl=1e-15 rsperl=0)
+.model Mrsperl1 URC(Rperl=1k Cperl=1p isperl=1e-15 rsperl=1)
+.model Mrsperl2 URC(Rperl=1k Cperl=1p isperl=1e-15 rsperl=100)
+.model Misperl0 URC(Rperl=1k Cperl=1p isperl=1e-16)
+.model Misperl1 URC(Rperl=1k Cperl=1p isperl=1e-15)
+.model Misperl2 URC(Rperl=1k Cperl=1p isperl=1e-12)
+.ac dec 3 1k 10G
+.options numdgt=16 plotwinsize=0
+.end

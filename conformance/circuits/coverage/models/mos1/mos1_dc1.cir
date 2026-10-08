@@ -1,0 +1,57 @@
+* MOSFET level 1, dc bench: vto vt0 kp gamma phi lambda u0 uo
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mvto0 d g 0 b Mvto0 L=2u W=20u
+Mvto1 d g 0 b Mvto1 L=2u W=20u
+Mvto2 d g 0 b Mvto2 L=2u W=20u
+Mvt00 d g 0 b Mvt00 L=2u W=20u
+Mvt01 d g 0 b Mvt01 L=2u W=20u
+Mvt02 d g 0 b Mvt02 L=2u W=20u
+Mkp0 d g 0 b Mkp0 L=2u W=20u
+Mkp1 d g 0 b Mkp1 L=2u W=20u
+Mkp2 d g 0 b Mkp2 L=2u W=20u
+Mgamma0 d g 0 b Mgamma0 L=2u W=20u
+Mgamma1 d g 0 b Mgamma1 L=2u W=20u
+Mgamma2 d g 0 b Mgamma2 L=2u W=20u
+Mphi0 d g 0 b Mphi0 L=2u W=20u
+Mphi1 d g 0 b Mphi1 L=2u W=20u
+Mphi2 d g 0 b Mphi2 L=2u W=20u
+Mlambda0 d g 0 b Mlambda0 L=2u W=20u
+Mlambda1 d g 0 b Mlambda1 L=2u W=20u
+Mlambda2 d g 0 b Mlambda2 L=2u W=20u
+Mu00 d g 0 b Mu00 L=2u W=20u
+Mu01 d g 0 b Mu01 L=2u W=20u
+Mu02 d g 0 b Mu02 L=2u W=20u
+Muo0 d g 0 b Muo0 L=2u W=20u
+Muo1 d g 0 b Muo1 L=2u W=20u
+Muo2 d g 0 b Muo2 L=2u W=20u
+.model MB NMOS(level=1 kp=50u vto=0.7)
+.model Mvto0 NMOS(level=1 kp=50u vto=-0.5)
+.model Mvto1 NMOS(level=1 kp=50u vto=0.7)
+.model Mvto2 NMOS(level=1 kp=50u vto=2)
+.model Mvt00 NMOS(level=1 kp=50u vto=0.7 vt0=0)
+.model Mvt01 NMOS(level=1 kp=50u vto=0.7 vt0=0.5)
+.model Mvt02 NMOS(level=1 kp=50u vto=0.7 vt0=1.5)
+.model Mkp0 NMOS(level=1 kp=5u vto=0.7)
+.model Mkp1 NMOS(level=1 kp=50u vto=0.7)
+.model Mkp2 NMOS(level=1 kp=500u vto=0.7)
+.model Mgamma0 NMOS(level=1 kp=50u vto=0.7 gamma=0)
+.model Mgamma1 NMOS(level=1 kp=50u vto=0.7 gamma=0.5)
+.model Mgamma2 NMOS(level=1 kp=50u vto=0.7 gamma=2)
+.model Mphi0 NMOS(level=1 kp=50u vto=0.7 gamma=0.5 phi=0.3)
+.model Mphi1 NMOS(level=1 kp=50u vto=0.7 gamma=0.5 phi=0.6)
+.model Mphi2 NMOS(level=1 kp=50u vto=0.7 gamma=0.5 phi=1)
+.model Mlambda0 NMOS(level=1 kp=50u vto=0.7 lambda=0)
+.model Mlambda1 NMOS(level=1 kp=50u vto=0.7 lambda=0.05)
+.model Mlambda2 NMOS(level=1 kp=50u vto=0.7 lambda=0.3)
+.model Mu00 NMOS(level=1 vto=0.7 nsub=1e16 tox=20n u0=100)
+.model Mu01 NMOS(level=1 vto=0.7 nsub=1e16 tox=20n u0=600)
+.model Mu02 NMOS(level=1 vto=0.7 nsub=1e16 tox=20n u0=1500)
+.model Muo0 NMOS(level=1 kp=50u vto=0.7 nsub=1e16 tox=20n uo=100)
+.model Muo1 NMOS(level=1 kp=50u vto=0.7 nsub=1e16 tox=20n uo=600)
+.model Muo2 NMOS(level=1 kp=50u vto=0.7 nsub=1e16 tox=20n uo=1500)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

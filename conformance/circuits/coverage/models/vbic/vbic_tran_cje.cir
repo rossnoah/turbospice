@@ -1,0 +1,24 @@
+* BJT VBIC (level 9), tran bench: cje
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(cbase),V(ccje0),V(ccje1),V(ccje2)
+Vcc vcc 0 5
+Vb b 0 PULSE(0 1.2 50n 2n 2n 200n 500n)
+Rbbase b bbase 1k
+Qbase cbase bbase 0 MB
+Rcbase vcc cbase 1k
+Rbcje0 b bcje0 1k
+Qcje0 ccje0 bcje0 0 Mcje0
+Rccje0 vcc ccje0 1k
+Rbcje1 b bcje1 1k
+Qcje1 ccje1 bcje1 0 Mcje1
+Rccje1 vcc ccje1 1k
+Rbcje2 b bcje2 1k
+Qcje2 ccje2 bcje2 0 Mcje2
+Rccje2 vcc ccje2 1k
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=0.5p cjc=0.3p)
+.model Mcje0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=0.5p cjc=0.3p)
+.model Mcje1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=2p cjc=0.3p)
+.model Mcje2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=10p cjc=0.3p)
+.save V(bbase) V(cbase) V(bcje0) V(ccje0) V(bcje1) V(ccje1) V(bcje2) V(ccje2)
+.tran 0 500n 0 0.5n
+.options numdgt=16 plotwinsize=0
+.end

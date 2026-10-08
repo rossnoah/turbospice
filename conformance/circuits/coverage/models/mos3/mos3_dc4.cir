@@ -1,0 +1,33 @@
+* MOSFET level 3, dc bench: input_delta k1 xqc wd
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Minputdelta0 d g 0 b Minputdelta0 L=2u W=20u
+Minputdelta1 d g 0 b Minputdelta1 L=2u W=20u
+Minputdelta2 d g 0 b Minputdelta2 L=2u W=20u
+Mk10 d g 0 b Mk10 L=2u W=20u
+Mk11 d g 0 b Mk11 L=2u W=20u
+Mk12 d g 0 b Mk12 L=2u W=20u
+Mxqc0 d g 0 b Mxqc0 L=2u W=20u
+Mxqc1 d g 0 b Mxqc1 L=2u W=20u
+Mxqc2 d g 0 b Mxqc2 L=2u W=20u
+Mwd0 d g 0 b Mwd0 L=2u W=20u
+Mwd1 d g 0 b Mwd1 L=2u W=20u
+Mwd2 d g 0 b Mwd2 L=2u W=20u
+.model MB NMOS(level=3 kp=50u vto=0.7 tox=50n)
+.model Minputdelta0 NMOS(level=3 kp=50u vto=0.7 tox=50n input_delta=0)
+.model Minputdelta1 NMOS(level=3 kp=50u vto=0.7 tox=50n input_delta=0.5)
+.model Minputdelta2 NMOS(level=3 kp=50u vto=0.7 tox=50n input_delta=1)
+.model Mk10 NMOS(level=3 kp=50u vto=0.7 tox=50n k1=0)
+.model Mk11 NMOS(level=3 kp=50u vto=0.7 tox=50n k1=0.25)
+.model Mk12 NMOS(level=3 kp=50u vto=0.7 tox=50n k1=1)
+.model Mxqc0 NMOS(level=3 kp=50u vto=0.7 tox=50n xqc=0)
+.model Mxqc1 NMOS(level=3 kp=50u vto=0.7 tox=50n xqc=0.4)
+.model Mxqc2 NMOS(level=3 kp=50u vto=0.7 tox=50n xqc=1)
+.model Mwd0 NMOS(level=3 kp=50u vto=0.7 tox=50n wd=0)
+.model Mwd1 NMOS(level=3 kp=50u vto=0.7 tox=50n wd=0.5u)
+.model Mwd2 NMOS(level=3 kp=50u vto=0.7 tox=50n wd=2u)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

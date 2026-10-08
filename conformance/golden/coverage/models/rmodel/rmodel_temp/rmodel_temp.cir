@@ -1,0 +1,26 @@
+* Resistor R model type, temp bench: r tc1 tnom
+V1 a 0 1
+Rbase a 0 MB 1k
+Rr0 a 0 Mr0 1k
+Rr1 a 0 Mr1 1k
+Rr2 a 0 Mr2 1k
+Rtc10 a 0 Mtc10 1k
+Rtc11 a 0 Mtc11 1k
+Rtc12 a 0 Mtc12 1k
+Rtnom0 a 0 Mtnom0 1k
+Rtnom1 a 0 Mtnom1 1k
+Rtnom2 a 0 Mtnom2 1k
+.model MB R
+.model Mr0 R(r=0.5)
+.model Mr1 R(r=2)
+.model Mr2 R(r=10)
+.model Mtc10 R(tc1=-1e-2)
+.model Mtc11 R(tc1=3e-3)
+.model Mtc12 R(tc1=1e-2)
+.model Mtnom0 R(tnom=-20)
+.model Mtnom1 R(tnom=50)
+.model Mtnom2 R(tnom=100)
+.dc V1 1 2 1
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

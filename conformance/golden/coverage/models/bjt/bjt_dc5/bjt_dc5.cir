@@ -1,0 +1,56 @@
+* BJT Gummel-Poon, dc bench: re rc iss ns subs extsub level quasimod
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qre0 c b 0 Mre0
+Qre1 c b 0 Mre1
+Qre2 c b 0 Mre2
+Qrc0 c b 0 Mrc0
+Qrc1 c b 0 Mrc1
+Qrc2 c b 0 Mrc2
+Qiss0 c b 0 Miss0
+Qiss1 c b 0 Miss1
+Qiss2 c b 0 Miss2
+Qns0 c b 0 Mns0
+Qns1 c b 0 Mns1
+Qns2 c b 0 Mns2
+Qsubs0 c b 0 Msubs0
+Qsubs1 c b 0 Msubs1
+Qsubs2 c b 0 Msubs2
+Qextsub0 c b 0 Mextsub0
+Qextsub1 c b 0 Mextsub1
+Qextsub2 c b 0 Mextsub2
+Qlevel0 c b 0 Mlevel0
+Qlevel1 c b 0 Mlevel1
+Qlevel2 c b 0 Mlevel2
+Qquasimod0 c b 0 Mquasimod0
+Qquasimod1 c b 0 Mquasimod1
+Qquasimod2 c b 0 Mquasimod2
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mre0 NPN(Rb=100 Rc=5 re=0)
+.model Mre1 NPN(Rb=100 Rc=5 re=5)
+.model Mre2 NPN(Rb=100 Rc=5 re=50)
+.model Mrc0 NPN(Rb=100 rc=0 Re=1)
+.model Mrc1 NPN(Rb=100 rc=20 Re=1)
+.model Mrc2 NPN(Rb=100 rc=500 Re=1)
+.model Miss0 NPN(Rb=100 Rc=5 Re=1 iss=1e-18)
+.model Miss1 NPN(Rb=100 Rc=5 Re=1 iss=1e-15)
+.model Miss2 NPN(Rb=100 Rc=5 Re=1 iss=1e-12)
+.model Mns0 NPN(Rb=100 Rc=5 Re=1 iss=1e-15 ns=0.8)
+.model Mns1 NPN(Rb=100 Rc=5 Re=1 iss=1e-15 ns=1)
+.model Mns2 NPN(Rb=100 Rc=5 Re=1 iss=1e-15 ns=2)
+.model Msubs0 NPN(Rb=100 Rc=5 Re=1 iss=1e-15 subs=-1)
+.model Msubs1 NPN(Rb=100 Rc=5 Re=1 iss=1e-15 subs=1)
+.model Msubs2 NPN(Rb=100 Rc=5 Re=1 iss=1e-15 subs=2)
+.model Mextsub0 NPN(Rb=100 Rc=5 Re=1 iss=1e-15 extsub=0)
+.model Mextsub1 NPN(Rb=100 Rc=5 Re=1 iss=1e-15 extsub=1)
+.model Mextsub2 NPN(Rb=100 Rc=5 Re=1 iss=1e-15 extsub=1)
+.model Mlevel0 NPN(Rb=100 Rc=5 Re=1 level=1)
+.model Mlevel1 NPN(Rb=100 Rc=5 Re=1 level=1)
+.model Mlevel2 NPN(Rb=100 Rc=5 Re=1 level=1)
+.model Mquasimod0 NPN(Rb=100 Rc=5 Re=1 rco=50 vo=2 gamma=1e-10 quasimod=0)
+.model Mquasimod1 NPN(Rb=100 Rc=5 Re=1 rco=50 vo=2 gamma=1e-10 quasimod=1)
+.model Mquasimod2 NPN(Rb=100 Rc=5 Re=1 rco=50 vo=2 gamma=1e-10 quasimod=1)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

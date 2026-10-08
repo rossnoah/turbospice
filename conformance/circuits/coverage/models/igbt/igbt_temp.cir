@@ -1,0 +1,25 @@
+* IGBT NIGBT (Hefner), temp bench: tnom tref temp
+* tspice: vars=any signals=Ic(Zbase),Ic(Ztnom0),Ic(Ztnom1),Ic(Ztnom2),Ic(Ztref0),Ic(Ztref1),Ic(Ztref2),Ic(Ziptemp0),Ic(Ziptemp1),Ic(Ziptemp2)
+Vc c 0 5
+Vg g 0 0
+Zbase c g 0 MB
+Ztnom0 c g 0 Mtnom0
+Ztnom1 c g 0 Mtnom1
+Ztnom2 c g 0 Mtnom2
+Ztref0 c g 0 Mtref0
+Ztref1 c g 0 Mtref1
+Ztref2 c g 0 Mtref2
+Ziptemp0 c g 0 MB temp=-40
+Ziptemp1 c g 0 MB temp=60
+Ziptemp2 c g 0 MB temp=150
+.model MB NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5)
+.model Mtnom0 NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5 tnom=-20)
+.model Mtnom1 NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5 tnom=27)
+.model Mtnom2 NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5 tnom=100)
+.model Mtref0 NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5 tref=-10)
+.model Mtref1 NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5 tref=40)
+.model Mtref2 NIGBT(agd=5e-6 area=1e-5 bvf=1 bvn=4 cgs=1.24e-8 coxd=3.5e-8 jsne=6.5e-13 kp=0.38 mun=1.5e3 mup=4.5e2 nb=2e14 tau=7.1e-6 theta=0.02 vt=4.7 vtd=1e-3 wb=9e-5 tref=80)
+.dc Vg 0 15 1
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

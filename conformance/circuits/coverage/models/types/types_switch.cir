@@ -1,0 +1,24 @@
+* Switch model types: SW, VSWITCH, CSW, ISWITCH, noiseless
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02
+V1 a 0 1
+Vc c 0 PWL(0 -2 1m 3 2m -2)
+Ic 0 cc PWL(0 -2m 1m 3m 2m -2m)
+Vs cc 0 0
+R1 a n1 1k
+S1 n1 0 c 0 S1x
+R2 a n2 1k
+S2 n2 0 c 0 S2x
+R3 a n3 1k
+S3 n3 0 c 0 S3x
+R4 a n4 1k
+W4 n4 0 Vs W4x
+R5 a n5 1k
+W5 n5 0 Vs W5x
+.model S1x SW(ron=1 roff=1e6 vt=0.5)
+.model S2x VSWITCH(ron=1 roff=1e6 von=1 voff=0)
+.model S3x SW(ron=1 roff=1e6 vt=0.5 noiseless)
+.model W4x CSW(ron=1 roff=1e6 it=0.5m)
+.model W5x ISWITCH(ron=1 roff=1e6 ion=1m ioff=0)
+.tran 0 2m 0 1u
+.options numdgt=16 plotwinsize=0
+.end

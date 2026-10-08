@@ -1,0 +1,20 @@
+* Diode D (Berkeley + idealized), temp bench: tbv2 tikf
+V1 a 0 0
+Dbase a 0 MB
+Dtbv20 a 0 Mtbv20
+Dtbv21 a 0 Mtbv21
+Dtbv22 a 0 Mtbv22
+Dtikf0 a 0 Mtikf0
+Dtikf1 a 0 Mtikf1
+Dtikf2 a 0 Mtikf2
+.model MB D(Rs=10)
+.model Mtbv20 D(Rs=10 bv=5 tbv2=-1e-5)
+.model Mtbv21 D(Rs=10 bv=5 tbv2=1e-6)
+.model Mtbv22 D(Rs=10 bv=5 tbv2=1e-5)
+.model Mtikf0 D(Rs=10 ikf=1e-3 tikf=-5e-3)
+.model Mtikf1 D(Rs=10 ikf=1e-3 tikf=1e-3)
+.model Mtikf2 D(Rs=10 ikf=1e-3 tikf=1e-2)
+.dc V1 -10 1.5 0.25
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

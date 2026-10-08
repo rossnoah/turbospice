@@ -1,0 +1,14 @@
+* Resistor RES model, temp bench: mfactor mfact
+V1 a 0 1
+Rbase a 0 MB 1k
+Ripmfactor0 a 0 MB 1k mfactor=3
+Ripmfactor1 a 0 MB 1k mfactor=3
+Ripmfactor2 a 0 MB 1k mfactor=3
+Ripmfact0 a 0 MB 1k mfact=2
+Ripmfact1 a 0 MB 1k mfact=2
+Ripmfact2 a 0 MB 1k mfact=2
+.model MB RES
+.dc V1 1 2 1
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

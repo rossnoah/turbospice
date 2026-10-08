@@ -1,0 +1,81 @@
+* VDMOS, ac bench: cgdmax cgdmin a cgs cgso cjo cj0 m
+Vdd vdd 0 20
+Vg g 0 3.5 AC 1
+Mbase dbase g 0 MB
+Rbase vdd dbase 100
+Mcgdmax0 dcgdmax0 g 0 Mcgdmax0
+Rcgdmax0 vdd dcgdmax0 100
+Mcgdmax1 dcgdmax1 g 0 Mcgdmax1
+Rcgdmax1 vdd dcgdmax1 100
+Mcgdmax2 dcgdmax2 g 0 Mcgdmax2
+Rcgdmax2 vdd dcgdmax2 100
+Mcgdmin0 dcgdmin0 g 0 Mcgdmin0
+Rcgdmin0 vdd dcgdmin0 100
+Mcgdmin1 dcgdmin1 g 0 Mcgdmin1
+Rcgdmin1 vdd dcgdmin1 100
+Mcgdmin2 dcgdmin2 g 0 Mcgdmin2
+Rcgdmin2 vdd dcgdmin2 100
+Ma0 da0 g 0 Ma0
+Ra0 vdd da0 100
+Ma1 da1 g 0 Ma1
+Ra1 vdd da1 100
+Ma2 da2 g 0 Ma2
+Ra2 vdd da2 100
+Mcgs0 dcgs0 g 0 Mcgs0
+Rcgs0 vdd dcgs0 100
+Mcgs1 dcgs1 g 0 Mcgs1
+Rcgs1 vdd dcgs1 100
+Mcgs2 dcgs2 g 0 Mcgs2
+Rcgs2 vdd dcgs2 100
+Mcgso0 dcgso0 g 0 Mcgso0
+Rcgso0 vdd dcgso0 100
+Mcgso1 dcgso1 g 0 Mcgso1
+Rcgso1 vdd dcgso1 100
+Mcgso2 dcgso2 g 0 Mcgso2
+Rcgso2 vdd dcgso2 100
+Mcjo0 dcjo0 g 0 Mcjo0
+Rcjo0 vdd dcjo0 100
+Mcjo1 dcjo1 g 0 Mcjo1
+Rcjo1 vdd dcjo1 100
+Mcjo2 dcjo2 g 0 Mcjo2
+Rcjo2 vdd dcjo2 100
+Mcj00 dcj00 g 0 Mcj00
+Rcj00 vdd dcj00 100
+Mcj01 dcj01 g 0 Mcj01
+Rcj01 vdd dcj01 100
+Mcj02 dcj02 g 0 Mcj02
+Rcj02 vdd dcj02 100
+Mm0 dm0 g 0 Mm0
+Rm0 vdd dm0 100
+Mm1 dm1 g 0 Mm1
+Rm1 vdd dm1 100
+Mm2 dm2 g 0 Mm2
+Rm2 vdd dm2 100
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mcgdmax0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgdmin=10p a=1 cgdmax=0.1n)
+.model Mcgdmax1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgdmin=10p a=1 cgdmax=1n)
+.model Mcgdmax2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgdmin=10p a=1 cgdmax=10n)
+.model Mcgdmin0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgdmax=1n a=1 cgdmin=1p)
+.model Mcgdmin1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgdmax=1n a=1 cgdmin=10p)
+.model Mcgdmin2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgdmax=1n a=1 cgdmin=100p)
+.model Ma0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgdmax=1n cgdmin=10p a=0.3)
+.model Ma1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgdmax=1n cgdmin=10p a=1)
+.model Ma2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgdmax=1n cgdmin=10p a=3)
+.model Mcgs0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgs=0.1n)
+.model Mcgs1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgs=1n)
+.model Mcgs2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgs=10n)
+.model Mcgso0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgso=0.2n)
+.model Mcgso1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgso=2n)
+.model Mcgso2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cgso=5n)
+.model Mcjo0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cjo=0.1n)
+.model Mcjo1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cjo=1n)
+.model Mcjo2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cjo=10n)
+.model Mcj00 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cj0=0.2n)
+.model Mcj01 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cj0=2n)
+.model Mcj02 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cj0=5n)
+.model Mm0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cjo=1n m=0.2)
+.model Mm1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cjo=1n m=0.5)
+.model Mm2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 cjo=1n m=0.8)
+.ac dec 3 1k 1G
+.options numdgt=16 plotwinsize=0
+.end

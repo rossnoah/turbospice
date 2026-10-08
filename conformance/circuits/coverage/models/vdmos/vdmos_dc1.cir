@@ -1,0 +1,56 @@
+* VDMOS, dc bench: vto vt0 kp lambda theta mtriode ksubthres subthres
+Vd d 0 0
+Vg g 0 0
+Mbase d g 0 MB
+Mvto0 d g 0 Mvto0
+Mvto1 d g 0 Mvto1
+Mvto2 d g 0 Mvto2
+Mvt00 d g 0 Mvt00
+Mvt01 d g 0 Mvt01
+Mvt02 d g 0 Mvt02
+Mkp0 d g 0 Mkp0
+Mkp1 d g 0 Mkp1
+Mkp2 d g 0 Mkp2
+Mlambda0 d g 0 Mlambda0
+Mlambda1 d g 0 Mlambda1
+Mlambda2 d g 0 Mlambda2
+Mtheta0 d g 0 Mtheta0
+Mtheta1 d g 0 Mtheta1
+Mtheta2 d g 0 Mtheta2
+Mmtriode0 d g 0 Mmtriode0
+Mmtriode1 d g 0 Mmtriode1
+Mmtriode2 d g 0 Mmtriode2
+Mksubthres0 d g 0 Mksubthres0
+Mksubthres1 d g 0 Mksubthres1
+Mksubthres2 d g 0 Mksubthres2
+Msubthres0 d g 0 Msubthres0
+Msubthres1 d g 0 Msubthres1
+Msubthres2 d g 0 Msubthres2
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mvto0 VDMOS(vto=1 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mvto1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mvto2 VDMOS(vto=5 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mvt00 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 vt0=2)
+.model Mvt01 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 vt0=3)
+.model Mvt02 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 vt0=4)
+.model Mkp0 VDMOS(vto=3 kp=0.1 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mkp1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mkp2 VDMOS(vto=3 kp=50 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mlambda0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0)
+.model Mlambda1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mlambda2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.1)
+.model Mtheta0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 theta=0)
+.model Mtheta1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 theta=0.05)
+.model Mtheta2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 theta=0.5)
+.model Mmtriode0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 mtriode=0.5)
+.model Mmtriode1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 mtriode=1)
+.model Mmtriode2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 mtriode=3)
+.model Mksubthres0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 subthres=0 ksubthres=0.05)
+.model Mksubthres1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 subthres=0 ksubthres=0.1)
+.model Mksubthres2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 subthres=0 ksubthres=0.3)
+.model Msubthres0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 subthres=0)
+.model Msubthres1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 subthres=1e-3)
+.model Msubthres2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 subthres=1e-1)
+.dc Vd -0.8 20 2.6 Vg 0 10 2.5
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,57 @@
+* BJT Gummel-Poon, temp bench: trb1 trb2 trbm1 trm1 trbm2 trm2 trc1 trc2
+Vb b 0 0
+Vc c 0 2
+Qbase c b 0 MB
+Qtrb10 c b 0 Mtrb10
+Qtrb11 c b 0 Mtrb11
+Qtrb12 c b 0 Mtrb12
+Qtrb20 c b 0 Mtrb20
+Qtrb21 c b 0 Mtrb21
+Qtrb22 c b 0 Mtrb22
+Qtrbm10 c b 0 Mtrbm10
+Qtrbm11 c b 0 Mtrbm11
+Qtrbm12 c b 0 Mtrbm12
+Qtrm10 c b 0 Mtrm10
+Qtrm11 c b 0 Mtrm11
+Qtrm12 c b 0 Mtrm12
+Qtrbm20 c b 0 Mtrbm20
+Qtrbm21 c b 0 Mtrbm21
+Qtrbm22 c b 0 Mtrbm22
+Qtrm20 c b 0 Mtrm20
+Qtrm21 c b 0 Mtrm21
+Qtrm22 c b 0 Mtrm22
+Qtrc10 c b 0 Mtrc10
+Qtrc11 c b 0 Mtrc11
+Qtrc12 c b 0 Mtrc12
+Qtrc20 c b 0 Mtrc20
+Qtrc21 c b 0 Mtrc21
+Qtrc22 c b 0 Mtrc22
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mtrb10 NPN(rb=200 Rc=5 Re=1 trb1=-5e-3)
+.model Mtrb11 NPN(rb=200 Rc=5 Re=1 trb1=1e-3)
+.model Mtrb12 NPN(rb=200 Rc=5 Re=1 trb1=1e-2)
+.model Mtrb20 NPN(rb=200 Rc=5 Re=1 trb2=-5e-5)
+.model Mtrb21 NPN(rb=200 Rc=5 Re=1 trb2=1e-5)
+.model Mtrb22 NPN(rb=200 Rc=5 Re=1 trb2=1e-4)
+.model Mtrbm10 NPN(rb=200 Rc=5 Re=1 rbm=20 irb=1e-3 trbm1=-5e-3)
+.model Mtrbm11 NPN(rb=200 Rc=5 Re=1 rbm=20 irb=1e-3 trbm1=1e-3)
+.model Mtrbm12 NPN(rb=200 Rc=5 Re=1 rbm=20 irb=1e-3 trbm1=1e-2)
+.model Mtrm10 NPN(rb=200 Rc=5 Re=1 rbm=20 irb=1e-3 trm1=1e-3)
+.model Mtrm11 NPN(rb=200 Rc=5 Re=1 rbm=20 irb=1e-3 trm1=2e-3)
+.model Mtrm12 NPN(rb=200 Rc=5 Re=1 rbm=20 irb=1e-3 trm1=5e-3)
+.model Mtrbm20 NPN(rb=200 Rc=5 Re=1 rbm=20 irb=1e-3 trbm2=-5e-5)
+.model Mtrbm21 NPN(rb=200 Rc=5 Re=1 rbm=20 irb=1e-3 trbm2=1e-5)
+.model Mtrbm22 NPN(rb=200 Rc=5 Re=1 rbm=20 irb=1e-3 trbm2=1e-4)
+.model Mtrm20 NPN(rb=200 Rc=5 Re=1 rbm=20 irb=1e-3 trm2=1e-5)
+.model Mtrm21 NPN(rb=200 Rc=5 Re=1 rbm=20 irb=1e-3 trm2=2e-5)
+.model Mtrm22 NPN(rb=200 Rc=5 Re=1 rbm=20 irb=1e-3 trm2=5e-5)
+.model Mtrc10 NPN(Rb=100 rc=50 Re=1 trc1=-5e-3)
+.model Mtrc11 NPN(Rb=100 rc=50 Re=1 trc1=1e-3)
+.model Mtrc12 NPN(Rb=100 rc=50 Re=1 trc1=1e-2)
+.model Mtrc20 NPN(Rb=100 rc=50 Re=1 trc2=-5e-5)
+.model Mtrc21 NPN(Rb=100 rc=50 Re=1 trc2=1e-5)
+.model Mtrc22 NPN(Rb=100 rc=50 Re=1 trc2=1e-4)
+.dc Vb 0.3 1.2 0.05
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

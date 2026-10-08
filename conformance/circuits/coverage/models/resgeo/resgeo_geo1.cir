@@ -1,0 +1,55 @@
+* Resistor RES model geometry (rsh), geo bench: rsh defw dlr dw narrow defl l w
+V1 a 0 1
+Rbase a 0 MB l=10u w=2u
+Rrsh0 a 0 Mrsh0 l=10u w=2u
+Rrsh1 a 0 Mrsh1 l=10u w=2u
+Rrsh2 a 0 Mrsh2 l=10u w=2u
+Rdefw0 a 0 Mdefw0 l=10u w=2u
+Rdefw1 a 0 Mdefw1 l=10u w=2u
+Rdefw2 a 0 Mdefw2 l=10u w=2u
+Rdlr0 a 0 Mdlr0 l=10u w=2u
+Rdlr1 a 0 Mdlr1 l=10u w=2u
+Rdlr2 a 0 Mdlr2 l=10u w=2u
+Rdw0 a 0 Mdw0 l=10u w=2u
+Rdw1 a 0 Mdw1 l=10u w=2u
+Rdw2 a 0 Mdw2 l=10u w=2u
+Rnarrow0 a 0 Mnarrow0 l=10u w=2u
+Rnarrow1 a 0 Mnarrow1 l=10u w=2u
+Rnarrow2 a 0 Mnarrow2 l=10u w=2u
+Rdefl0 a 0 Mdefl0 l=10u w=2u
+Rdefl1 a 0 Mdefl1 l=10u w=2u
+Rdefl2 a 0 Mdefl2 l=10u w=2u
+Rl0 a 0 Ml0 l=10u w=2u
+Rl1 a 0 Ml1 l=10u w=2u
+Rl2 a 0 Ml2 l=10u w=2u
+Rw0 a 0 Mw0 l=10u w=2u
+Rw1 a 0 Mw1 l=10u w=2u
+Rw2 a 0 Mw2 l=10u w=2u
+.model MB RES(rsh=100)
+.model Mrsh0 RES(rsh=1)
+.model Mrsh1 RES(rsh=100)
+.model Mrsh2 RES(rsh=1e4)
+.model Mdefw0 RES(rsh=100 defw=1u)
+.model Mdefw1 RES(rsh=100 defw=10u)
+.model Mdefw2 RES(rsh=100 defw=100u)
+.model Mdlr0 RES(rsh=100 dlr=0)
+.model Mdlr1 RES(rsh=100 dlr=1u)
+.model Mdlr2 RES(rsh=100 dlr=4u)
+.model Mdw0 RES(rsh=100 dw=0)
+.model Mdw1 RES(rsh=100 dw=0.5u)
+.model Mdw2 RES(rsh=100 dw=1u)
+.model Mnarrow0 RES(rsh=100 narrow=0)
+.model Mnarrow1 RES(rsh=100 narrow=0.5u)
+.model Mnarrow2 RES(rsh=100 narrow=1u)
+.model Mdefl0 RES(rsh=100 defl=1u)
+.model Mdefl1 RES(rsh=100 defl=10u)
+.model Mdefl2 RES(rsh=100 defl=100u)
+.model Ml0 RES(rsh=100 l=1u)
+.model Ml1 RES(rsh=100 l=10u)
+.model Ml2 RES(rsh=100 l=100u)
+.model Mw0 RES(rsh=100 w=1u)
+.model Mw1 RES(rsh=100 w=10u)
+.model Mw2 RES(rsh=100 w=100u)
+.op
+.options numdgt=16 plotwinsize=0
+.end

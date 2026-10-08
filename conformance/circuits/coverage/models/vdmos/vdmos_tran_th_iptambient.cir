@@ -1,0 +1,24 @@
+* VDMOS, tran_th bench: tambient
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(diptambient0),V(diptambient1),V(diptambient2)
+Vdd vdd 0 20
+Vg g 0 PULSE(0 10 100n 5n 5n 500n 1.2u)
+Rgbase g gbase 10
+Mbase dbase gbase 0 MB
+Rbase vdd dbase 10
+Rgiptambient0 g giptambient0 10
+Miptambient0 diptambient0 giptambient0 0 Miptambient0 tambient=0
+Riptambient0 vdd diptambient0 10
+Rgiptambient1 g giptambient1 10
+Miptambient1 diptambient1 giptambient1 0 Miptambient1 tambient=25
+Riptambient1 vdd diptambient1 10
+Rgiptambient2 g giptambient2 10
+Miptambient2 diptambient2 giptambient2 0 Miptambient2 tambient=85
+Riptambient2 vdd diptambient2 10
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Miptambient0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rthetaja=10)
+.model Miptambient1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rthetaja=10)
+.model Miptambient2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rthetaja=10)
+.save V(gbase) V(dbase) V(giptambient0) V(diptambient0) V(giptambient1) V(diptambient1) V(giptambient2) V(diptambient2)
+.tran 0 1.2u 0 1.2n
+.options numdgt=16 plotwinsize=0
+.end

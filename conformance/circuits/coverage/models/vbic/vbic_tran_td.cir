@@ -1,0 +1,24 @@
+* BJT VBIC (level 9), tran bench: td
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(cbase),V(ctd0),V(ctd1),V(ctd2)
+Vcc vcc 0 5
+Vb b 0 PULSE(0 1.2 50n 2n 2n 200n 500n)
+Rbbase b bbase 1k
+Qbase cbase bbase 0 MB
+Rcbase vcc cbase 1k
+Rbtd0 b btd0 1k
+Qtd0 ctd0 btd0 0 Mtd0
+Rctd0 vcc ctd0 1k
+Rbtd1 b btd1 1k
+Qtd1 ctd1 btd1 0 Mtd1
+Rctd1 vcc ctd1 1k
+Rbtd2 b btd2 1k
+Qtd2 ctd2 btd2 0 Mtd2
+Rctd2 vcc ctd2 1k
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=0.5p cjc=0.3p)
+.model Mtd0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=0.5p cjc=0.3p tf=1n td=0.1n)
+.model Mtd1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=0.5p cjc=0.3p tf=1n td=0.5n)
+.model Mtd2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=0.5p cjc=0.3p tf=1n td=2n)
+.save V(bbase) V(cbase) V(btd0) V(ctd0) V(btd1) V(ctd1) V(btd2) V(ctd2)
+.tran 0 500n 0 0.5n
+.options numdgt=16 plotwinsize=0
+.end

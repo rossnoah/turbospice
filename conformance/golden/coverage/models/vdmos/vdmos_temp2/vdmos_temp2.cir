@@ -1,0 +1,33 @@
+* VDMOS, temp bench: trb1 trb2 eg xti
+Vd d 0 10
+Vg g 0 0
+Mbase d g 0 MB
+Mtrb10 d g 0 Mtrb10
+Mtrb11 d g 0 Mtrb11
+Mtrb12 d g 0 Mtrb12
+Mtrb20 d g 0 Mtrb20
+Mtrb21 d g 0 Mtrb21
+Mtrb22 d g 0 Mtrb22
+Meg0 d g 0 Meg0
+Meg1 d g 0 Meg1
+Meg2 d g 0 Meg2
+Mxti0 d g 0 Mxti0
+Mxti1 d g 0 Mxti1
+Mxti2 d g 0 Mxti2
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mtrb10 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rb=0.5 trb1=-5e-3)
+.model Mtrb11 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rb=0.5 trb1=5e-3)
+.model Mtrb12 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rb=0.5 trb1=1e-2)
+.model Mtrb20 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rb=0.5 trb2=-5e-5)
+.model Mtrb21 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rb=0.5 trb2=1e-5)
+.model Mtrb22 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rb=0.5 trb2=1e-4)
+.model Meg0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 eg=0.6)
+.model Meg1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 eg=1.11)
+.model Meg2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 eg=1.5)
+.model Mxti0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 xti=0)
+.model Mxti1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 xti=3)
+.model Mxti2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 xti=6)
+.dc Vg 0 10 0.5
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

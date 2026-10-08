@@ -1,0 +1,63 @@
+* Voltage-controlled switch SW (level 1), dc bench: ron vt vh von voff ilimit
+V1 a 0 1
+Vc c 0 0
+Rbase a nbase 1k
+Sbase nbase 0 c 0 MB
+Rron0 a nron0 1k
+Sron0 nron0 0 c 0 Mron0
+Rron1 a nron1 1k
+Sron1 nron1 0 c 0 Mron1
+Rron2 a nron2 1k
+Sron2 nron2 0 c 0 Mron2
+Rvt0 a nvt0 1k
+Svt0 nvt0 0 c 0 Mvt0
+Rvt1 a nvt1 1k
+Svt1 nvt1 0 c 0 Mvt1
+Rvt2 a nvt2 1k
+Svt2 nvt2 0 c 0 Mvt2
+Rvh0 a nvh0 1k
+Svh0 nvh0 0 c 0 Mvh0
+Rvh1 a nvh1 1k
+Svh1 nvh1 0 c 0 Mvh1
+Rvh2 a nvh2 1k
+Svh2 nvh2 0 c 0 Mvh2
+Rvon0 a nvon0 1k
+Svon0 nvon0 0 c 0 Mvon0
+Rvon1 a nvon1 1k
+Svon1 nvon1 0 c 0 Mvon1
+Rvon2 a nvon2 1k
+Svon2 nvon2 0 c 0 Mvon2
+Rvoff0 a nvoff0 1k
+Svoff0 nvoff0 0 c 0 Mvoff0
+Rvoff1 a nvoff1 1k
+Svoff1 nvoff1 0 c 0 Mvoff1
+Rvoff2 a nvoff2 1k
+Svoff2 nvoff2 0 c 0 Mvoff2
+Rilimit0 a nilimit0 1k
+Silimit0 nilimit0 0 c 0 Milimit0
+Rilimit1 a nilimit1 1k
+Silimit1 nilimit1 0 c 0 Milimit1
+Rilimit2 a nilimit2 1k
+Silimit2 nilimit2 0 c 0 Milimit2
+.model MB SW(ron=1 roff=1e6 vt=0.5)
+.model Mron0 SW(ron=1e-3 roff=1e6 vt=0.5)
+.model Mron1 SW(ron=1 roff=1e6 vt=0.5)
+.model Mron2 SW(ron=100 roff=1e6 vt=0.5)
+.model Mvt0 SW(ron=1 roff=1e6 vt=-1)
+.model Mvt1 SW(ron=1 roff=1e6 vt=0.5)
+.model Mvt2 SW(ron=1 roff=1e6 vt=2)
+.model Mvh0 SW(ron=1 roff=1e6 vt=0.5 vh=-0.5)
+.model Mvh1 SW(ron=1 roff=1e6 vt=0.5 vh=0)
+.model Mvh2 SW(ron=1 roff=1e6 vt=0.5 vh=0.5)
+.model Mvon0 SW(ron=1 roff=1e6 vt=0.5 voff=0 von=0.5)
+.model Mvon1 SW(ron=1 roff=1e6 vt=0.5 voff=0 von=1)
+.model Mvon2 SW(ron=1 roff=1e6 vt=0.5 voff=0 von=2)
+.model Mvoff0 SW(ron=1 roff=1e6 vt=0.5 von=1 voff=-1)
+.model Mvoff1 SW(ron=1 roff=1e6 vt=0.5 von=1 voff=0)
+.model Mvoff2 SW(ron=1 roff=1e6 vt=0.5 von=1 voff=0.5)
+.model Milimit0 SW(ron=1 roff=1e6 vt=0.5 ilimit=1e-4)
+.model Milimit1 SW(ron=1 roff=1e6 vt=0.5 ilimit=1e-3)
+.model Milimit2 SW(ron=1 roff=1e6 vt=0.5 ilimit=1e-2)
+.dc Vc -2 3 0.05
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,101 @@
+* Idealized diode D (Ron/Vfwd/Vrev), ac bench: cjo tt vj m ron vfwd
+Vf f 0 0.7 AC 1
+Vr r 0 -3 AC 1
+Rfbase f nfbase 1k
+Dfbase nfbase 0 MB
+Rrbase r nrbase 1k
+Drbase nrbase 0 MB
+Rfcjo0 f nfcjo0 1k
+Dfcjo0 nfcjo0 0 Mcjo0
+Rrcjo0 r nrcjo0 1k
+Drcjo0 nrcjo0 0 Mcjo0
+Rfcjo1 f nfcjo1 1k
+Dfcjo1 nfcjo1 0 Mcjo1
+Rrcjo1 r nrcjo1 1k
+Drcjo1 nrcjo1 0 Mcjo1
+Rfcjo2 f nfcjo2 1k
+Dfcjo2 nfcjo2 0 Mcjo2
+Rrcjo2 r nrcjo2 1k
+Drcjo2 nrcjo2 0 Mcjo2
+Rftt0 f nftt0 1k
+Dftt0 nftt0 0 Mtt0
+Rrtt0 r nrtt0 1k
+Drtt0 nrtt0 0 Mtt0
+Rftt1 f nftt1 1k
+Dftt1 nftt1 0 Mtt1
+Rrtt1 r nrtt1 1k
+Drtt1 nrtt1 0 Mtt1
+Rftt2 f nftt2 1k
+Dftt2 nftt2 0 Mtt2
+Rrtt2 r nrtt2 1k
+Drtt2 nrtt2 0 Mtt2
+Rfvj0 f nfvj0 1k
+Dfvj0 nfvj0 0 Mvj0
+Rrvj0 r nrvj0 1k
+Drvj0 nrvj0 0 Mvj0
+Rfvj1 f nfvj1 1k
+Dfvj1 nfvj1 0 Mvj1
+Rrvj1 r nrvj1 1k
+Drvj1 nrvj1 0 Mvj1
+Rfvj2 f nfvj2 1k
+Dfvj2 nfvj2 0 Mvj2
+Rrvj2 r nrvj2 1k
+Drvj2 nrvj2 0 Mvj2
+Rfm0 f nfm0 1k
+Dfm0 nfm0 0 Mm0
+Rrm0 r nrm0 1k
+Drm0 nrm0 0 Mm0
+Rfm1 f nfm1 1k
+Dfm1 nfm1 0 Mm1
+Rrm1 r nrm1 1k
+Drm1 nrm1 0 Mm1
+Rfm2 f nfm2 1k
+Dfm2 nfm2 0 Mm2
+Rrm2 r nrm2 1k
+Drm2 nrm2 0 Mm2
+Rfron0 f nfron0 1k
+Dfron0 nfron0 0 Mron0
+Rrron0 r nrron0 1k
+Drron0 nrron0 0 Mron0
+Rfron1 f nfron1 1k
+Dfron1 nfron1 0 Mron1
+Rrron1 r nrron1 1k
+Drron1 nrron1 0 Mron1
+Rfron2 f nfron2 1k
+Dfron2 nfron2 0 Mron2
+Rrron2 r nrron2 1k
+Drron2 nrron2 0 Mron2
+Rfvfwd0 f nfvfwd0 1k
+Dfvfwd0 nfvfwd0 0 Mvfwd0
+Rrvfwd0 r nrvfwd0 1k
+Drvfwd0 nrvfwd0 0 Mvfwd0
+Rfvfwd1 f nfvfwd1 1k
+Dfvfwd1 nfvfwd1 0 Mvfwd1
+Rrvfwd1 r nrvfwd1 1k
+Drvfwd1 nrvfwd1 0 Mvfwd1
+Rfvfwd2 f nfvfwd2 1k
+Dfvfwd2 nfvfwd2 0 Mvfwd2
+Rrvfwd2 r nrvfwd2 1k
+Drvfwd2 nrvfwd2 0 Mvfwd2
+.model MB D(Ron=1)
+.model Mcjo0 D(Ron=1 cjo=1p)
+.model Mcjo1 D(Ron=1 cjo=10p)
+.model Mcjo2 D(Ron=1 cjo=100p)
+.model Mtt0 D(Ron=1 tt=1n)
+.model Mtt1 D(Ron=1 tt=100n)
+.model Mtt2 D(Ron=1 tt=10u)
+.model Mvj0 D(Ron=1 cjo=10p vj=0.3)
+.model Mvj1 D(Ron=1 cjo=10p vj=0.7)
+.model Mvj2 D(Ron=1 cjo=10p vj=2)
+.model Mm0 D(Ron=1 cjo=10p m=0.2)
+.model Mm1 D(Ron=1 cjo=10p m=0.5)
+.model Mm2 D(Ron=1 cjo=10p m=0.9)
+.model Mron0 D(ron=0.1 cjo=10p)
+.model Mron1 D(ron=1 cjo=10p)
+.model Mron2 D(ron=10 cjo=10p)
+.model Mvfwd0 D(Ron=1 cjo=10p vfwd=0)
+.model Mvfwd1 D(Ron=1 cjo=10p vfwd=0.5)
+.model Mvfwd2 D(Ron=1 cjo=10p vfwd=1.2)
+.ac dec 3 1k 10G
+.options numdgt=16 plotwinsize=0
+.end

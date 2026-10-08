@@ -1,0 +1,32 @@
+* Resistor RES model, temp bench: ef wf lf noise
+V1 a 0 1
+Rbase a 0 MB 1k
+Ref0 a 0 Mef0 1k
+Ref1 a 0 Mef1 1k
+Ref2 a 0 Mef2 1k
+Rwf0 a 0 Mwf0 1k
+Rwf1 a 0 Mwf1 1k
+Rwf2 a 0 Mwf2 1k
+Rlf0 a 0 Mlf0 1k
+Rlf1 a 0 Mlf1 1k
+Rlf2 a 0 Mlf2 1k
+Rnoise0 a 0 Mnoise0 1k
+Rnoise1 a 0 Mnoise1 1k
+Rnoise2 a 0 Mnoise2 1k
+.model MB RES
+.model Mef0 RES(ef=0.5)
+.model Mef1 RES(ef=1)
+.model Mef2 RES(ef=2)
+.model Mwf0 RES(wf=0.5)
+.model Mwf1 RES(wf=1)
+.model Mwf2 RES(wf=2)
+.model Mlf0 RES(lf=0.5)
+.model Mlf1 RES(lf=1)
+.model Mlf2 RES(lf=2)
+.model Mnoise0 RES(noise=0)
+.model Mnoise1 RES(noise=1)
+.model Mnoise2 RES(noise=1)
+.dc V1 1 2 1
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

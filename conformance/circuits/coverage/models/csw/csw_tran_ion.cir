@@ -1,0 +1,21 @@
+* Current-controlled switch CSW, tran bench: ion
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(nbase),V(nion0),V(nion1),V(nion2)
+V1 a 0 1
+Ic 0 cc PWL(0 -2m 1m 3m 2m -2m)
+Vs cc 0 0
+Rbase a nbase 1k
+Wbase nbase 0 Vs MB
+Rion0 a nion0 1k
+Wion0 nion0 0 Vs Mion0
+Rion1 a nion1 1k
+Wion1 nion1 0 Vs Mion1
+Rion2 a nion2 1k
+Wion2 nion2 0 Vs Mion2
+.model MB CSW(ron=1 roff=1e6 it=0.5m)
+.model Mion0 CSW(ron=1 roff=1e6 it=0.5m ioff=0 ion=0.5m)
+.model Mion1 CSW(ron=1 roff=1e6 it=0.5m ioff=0 ion=1m)
+.model Mion2 CSW(ron=1 roff=1e6 it=0.5m ioff=0 ion=2m)
+.save V(nbase) V(nion0) V(nion1) V(nion2)
+.tran 0 2m 0 1u
+.options numdgt=16 plotwinsize=0
+.end

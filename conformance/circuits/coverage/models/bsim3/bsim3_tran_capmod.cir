@@ -1,0 +1,29 @@
+* MOSFET BSIM3v3 (level 8), tran bench: capmod
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dcapmod0),V(dcapmod1),V(dcapmod2)
+Vdd vdd 0 3
+Vg g 0 PULSE(0 3 20n 1n 1n 100n 250n)
+Vb b 0 0
+Rgbase g gbase 1k
+Mbase dbase gbase 0 b MB L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rbase vdd dbase 5k
+Cbase dbase 0 50f
+Rgcapmod0 g gcapmod0 1k
+Mcapmod0 dcapmod0 gcapmod0 0 b Mcapmod0 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rcapmod0 vdd dcapmod0 5k
+Ccapmod0 dcapmod0 0 50f
+Rgcapmod1 g gcapmod1 1k
+Mcapmod1 dcapmod1 gcapmod1 0 b Mcapmod1 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rcapmod1 vdd dcapmod1 5k
+Ccapmod1 dcapmod1 0 50f
+Rgcapmod2 g gcapmod2 1k
+Mcapmod2 dcapmod2 gcapmod2 0 b Mcapmod2 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rcapmod2 vdd dcapmod2 5k
+Ccapmod2 dcapmod2 0 50f
+.model MB NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10)
+.model Mcapmod0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 capmod=0)
+.model Mcapmod1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 capmod=2)
+.model Mcapmod2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 capmod=3)
+.save V(gbase) V(dbase) V(gcapmod0) V(dcapmod0) V(gcapmod1) V(dcapmod1) V(gcapmod2) V(dcapmod2)
+.tran 0 250n 0 0.25n
+.options numdgt=16 plotwinsize=0
+.end

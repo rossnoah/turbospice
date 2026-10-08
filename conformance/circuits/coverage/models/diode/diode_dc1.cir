@@ -1,0 +1,55 @@
+* Diode D (Berkeley + idealized), dc bench: is n rs bv ibv nbv ibvl nbvl
+V1 a 0 0
+Dbase a 0 MB
+Dis0 a 0 Mis0
+Dis1 a 0 Mis1
+Dis2 a 0 Mis2
+Dn0 a 0 Mn0
+Dn1 a 0 Mn1
+Dn2 a 0 Mn2
+Drs0 a 0 Mrs0
+Drs1 a 0 Mrs1
+Drs2 a 0 Mrs2
+Dbv0 a 0 Mbv0
+Dbv1 a 0 Mbv1
+Dbv2 a 0 Mbv2
+Dibv0 a 0 Mibv0
+Dibv1 a 0 Mibv1
+Dibv2 a 0 Mibv2
+Dnbv0 a 0 Mnbv0
+Dnbv1 a 0 Mnbv1
+Dnbv2 a 0 Mnbv2
+Dibvl0 a 0 Mibvl0
+Dibvl1 a 0 Mibvl1
+Dibvl2 a 0 Mibvl2
+Dnbvl0 a 0 Mnbvl0
+Dnbvl1 a 0 Mnbvl1
+Dnbvl2 a 0 Mnbvl2
+.model MB D(Rs=10)
+.model Mis0 D(Rs=10 is=1e-16)
+.model Mis1 D(Rs=10 is=1e-12)
+.model Mis2 D(Rs=10 is=1e-9)
+.model Mn0 D(Rs=10 n=0.7)
+.model Mn1 D(Rs=10 n=1.5)
+.model Mn2 D(Rs=10 n=3)
+.model Mrs0 D(rs=1)
+.model Mrs1 D(rs=100)
+.model Mrs2 D(rs=1000)
+.model Mbv0 D(Rs=10 bv=1)
+.model Mbv1 D(Rs=10 bv=4)
+.model Mbv2 D(Rs=10 bv=8)
+.model Mibv0 D(Rs=10 bv=5 ibv=1e-6)
+.model Mibv1 D(Rs=10 bv=5 ibv=1e-3)
+.model Mibv2 D(Rs=10 bv=5 ibv=0.1)
+.model Mnbv0 D(Rs=10 bv=5 nbv=0.5)
+.model Mnbv1 D(Rs=10 bv=5 nbv=2)
+.model Mnbv2 D(Rs=10 bv=5 nbv=5)
+.model Mibvl0 D(Rs=10 bv=5 ibvl=1e-9)
+.model Mibvl1 D(Rs=10 bv=5 ibvl=1e-6)
+.model Mibvl2 D(Rs=10 bv=5 ibvl=1e-4)
+.model Mnbvl0 D(Rs=10 bv=5 ibvl=1e-6 nbvl=1)
+.model Mnbvl1 D(Rs=10 bv=5 ibvl=1e-6 nbvl=3)
+.model Mnbvl2 D(Rs=10 bv=5 ibvl=1e-6 nbvl=10)
+.dc V1 -10 1.5 0.125
+.options numdgt=16 plotwinsize=0
+.end

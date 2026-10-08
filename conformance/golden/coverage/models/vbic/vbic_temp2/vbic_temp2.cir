@@ -1,0 +1,33 @@
+* BJT VBIC (level 9), temp bench: xis xii xin xisr
+Vb b 0 0
+Vc c 0 2
+Qbase c b 0 MB
+Qxis0 c b 0 Mxis0
+Qxis1 c b 0 Mxis1
+Qxis2 c b 0 Mxis2
+Qxii0 c b 0 Mxii0
+Qxii1 c b 0 Mxii1
+Qxii2 c b 0 Mxii2
+Qxin0 c b 0 Mxin0
+Qxin1 c b 0 Mxin1
+Qxin2 c b 0 Mxin2
+Qxisr0 c b 0 Mxisr0
+Qxisr1 c b 0 Mxisr1
+Qxisr2 c b 0 Mxisr2
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mxis0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xis=0)
+.model Mxis1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xis=3)
+.model Mxis2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xis=6)
+.model Mxii0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xii=0)
+.model Mxii1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xii=3)
+.model Mxii2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xii=6)
+.model Mxin0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 iben=1e-14 xin=0)
+.model Mxin1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 iben=1e-14 xin=3)
+.model Mxin2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 iben=1e-14 xin=6)
+.model Mxisr0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xisr=0)
+.model Mxisr1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xisr=1)
+.model Mxisr2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 xisr=3)
+.dc Vb 0.3 1.2 0.05
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

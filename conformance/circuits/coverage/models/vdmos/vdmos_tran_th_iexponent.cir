@@ -1,0 +1,24 @@
+* VDMOS, tran_th bench: iexponent
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(diexponent0),V(diexponent1),V(diexponent2)
+Vdd vdd 0 20
+Vg g 0 PULSE(0 10 100n 5n 5n 500n 1.2u)
+Rgbase g gbase 10
+Mbase dbase gbase 0 MB
+Rbase vdd dbase 10
+Rgiexponent0 g giexponent0 10
+Miexponent0 diexponent0 giexponent0 0 Miexponent0
+Riexponent0 vdd diexponent0 10
+Rgiexponent1 g giexponent1 10
+Miexponent1 diexponent1 giexponent1 0 Miexponent1
+Riexponent1 vdd diexponent1 10
+Rgiexponent2 g giexponent2 10
+Miexponent2 diexponent2 giexponent2 0 Miexponent2
+Riexponent2 vdd diexponent2 10
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Miexponent0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 iexponent=0.5)
+.model Miexponent1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 iexponent=1)
+.model Miexponent2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 iexponent=2)
+.save V(gbase) V(dbase) V(giexponent0) V(diexponent0) V(giexponent1) V(diexponent1) V(giexponent2) V(diexponent2)
+.tran 0 1.2u 0 1.2n
+.options numdgt=16 plotwinsize=0
+.end

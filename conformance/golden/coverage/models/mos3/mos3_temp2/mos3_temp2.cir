@@ -1,0 +1,16 @@
+* MOSFET level 3, temp bench: kp
+Vd d 0 3
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mkp0 d g 0 b Mkp0 L=2u W=20u
+Mkp1 d g 0 b Mkp1 L=2u W=20u
+Mkp2 d g 0 b Mkp2 L=2u W=20u
+.model MB NMOS(level=3 kp=50u vto=0.7 tox=50n)
+.model Mkp0 NMOS(level=3 kp=10u vto=0.7 tox=50n)
+.model Mkp1 NMOS(level=3 kp=50u vto=0.7 tox=50n)
+.model Mkp2 NMOS(level=3 kp=200u vto=0.7 tox=50n)
+.dc Vg 0 5 0.25
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,38 @@
+* BJT VBIC (level 9), dc bench: nci ibcn ncn ikf nkf
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qnci0 c b 0 Mnci0
+Qnci1 c b 0 Mnci1
+Qnci2 c b 0 Mnci2
+Qibcn0 c b 0 Mibcn0
+Qibcn1 c b 0 Mibcn1
+Qibcn2 c b 0 Mibcn2
+Qncn0 c b 0 Mncn0
+Qncn1 c b 0 Mncn1
+Qncn2 c b 0 Mncn2
+Qikf0 c b 0 Mikf0
+Qikf1 c b 0 Mikf1
+Qikf2 c b 0 Mikf2
+Qnkf0 c b 0 Mnkf0
+Qnkf1 c b 0 Mnkf1
+Qnkf2 c b 0 Mnkf2
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mnci0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 nci=0.9)
+.model Mnci1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 nci=1)
+.model Mnci2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 nci=2)
+.model Mibcn0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibcn=1e-16)
+.model Mibcn1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibcn=1e-14)
+.model Mibcn2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibcn=1e-12)
+.model Mncn0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibcn=1e-14 ncn=1.5)
+.model Mncn1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibcn=1e-14 ncn=2)
+.model Mncn2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibcn=1e-14 ncn=3)
+.model Mikf0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ikf=1e-4)
+.model Mikf1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ikf=1e-2)
+.model Mikf2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ikf=1)
+.model Mnkf0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ikf=1e-3 nkf=0.3)
+.model Mnkf1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ikf=1e-3 nkf=0.5)
+.model Mnkf2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ikf=1e-3 nkf=1)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

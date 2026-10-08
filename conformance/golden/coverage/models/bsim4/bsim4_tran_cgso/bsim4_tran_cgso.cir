@@ -1,0 +1,29 @@
+* MOSFET BSIM4 (level 14), tran bench: cgso
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dcgso0),V(dcgso1),V(dcgso2)
+Vdd vdd 0 3
+Vg g 0 PULSE(0 3 20n 1n 1n 100n 250n)
+Vb b 0 0
+Rgbase g gbase 1k
+Mbase dbase gbase 0 b MB L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rbase vdd dbase 5k
+Cbase dbase 0 50f
+Rgcgso0 g gcgso0 1k
+Mcgso0 dcgso0 gcgso0 0 b Mcgso0 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rcgso0 vdd dcgso0 5k
+Ccgso0 dcgso0 0 50f
+Rgcgso1 g gcgso1 1k
+Mcgso1 dcgso1 gcgso1 0 b Mcgso1 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rcgso1 vdd dcgso1 5k
+Ccgso1 dcgso1 0 50f
+Rgcgso2 g gcgso2 1k
+Mcgso2 dcgso2 gcgso2 0 b Mcgso2 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rcgso2 vdd dcgso2 5k
+Ccgso2 dcgso2 0 50f
+.model MB NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10)
+.model Mcgso0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=1e-10 cgdo=2e-10)
+.model Mcgso1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=5e-10 cgdo=2e-10)
+.model Mcgso2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-9 cgdo=2e-10)
+.save V(gbase) V(dbase) V(gcgso0) V(dcgso0) V(gcgso1) V(dcgso1) V(gcgso2) V(dcgso2)
+.tran 0 250n 0 0.25n
+.options numdgt=16 plotwinsize=0
+.end

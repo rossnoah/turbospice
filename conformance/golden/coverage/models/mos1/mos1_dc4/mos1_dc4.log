@@ -1,0 +1,40 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_13724_20729/mos1_dc4.cir
+Start Time: Thu Oct  8 04:27:30 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Instance "Mbase": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mlmax0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mlmax1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mlmax2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mwmin0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mwmin1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mwmin2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mwmax0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mwmax1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mwmax2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrb0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrb1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrb2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrg0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrg1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrg2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrds0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrds1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mrds2": Length shorter than recommended for a level 1 MOSFET.
+.step Vg=0 
+.step Vg=1 
+.step Vg=2 
+.step Vg=3 
+.step Vg=4 
+.step Vg=5 
+Total elapsed time: 0.226 seconds.
+Total iterations: 86
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_13724_20729/mos1_dc4.cir
+

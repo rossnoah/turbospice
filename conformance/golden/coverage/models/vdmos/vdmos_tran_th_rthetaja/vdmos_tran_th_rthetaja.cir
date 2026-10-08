@@ -1,0 +1,24 @@
+* VDMOS, tran_th bench: rthetaja
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(drthetaja0),V(drthetaja1),V(drthetaja2)
+Vdd vdd 0 20
+Vg g 0 PULSE(0 10 100n 5n 5n 500n 1.2u)
+Rgbase g gbase 10
+Mbase dbase gbase 0 MB
+Rbase vdd dbase 10
+Rgrthetaja0 g grthetaja0 10
+Mrthetaja0 drthetaja0 grthetaja0 0 Mrthetaja0
+Rrthetaja0 vdd drthetaja0 10
+Rgrthetaja1 g grthetaja1 10
+Mrthetaja1 drthetaja1 grthetaja1 0 Mrthetaja1
+Rrthetaja1 vdd drthetaja1 10
+Rgrthetaja2 g grthetaja2 10
+Mrthetaja2 drthetaja2 grthetaja2 0 Mrthetaja2
+Rrthetaja2 vdd drthetaja2 10
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mrthetaja0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rthetaja=1)
+.model Mrthetaja1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rthetaja=10)
+.model Mrthetaja2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rthetaja=100)
+.save V(gbase) V(dbase) V(grthetaja0) V(drthetaja0) V(grthetaja1) V(drthetaja1) V(grthetaja2) V(drthetaja2)
+.tran 0 1.2u 0 1.2n
+.options numdgt=16 plotwinsize=0
+.end

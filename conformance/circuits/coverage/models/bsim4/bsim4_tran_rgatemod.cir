@@ -1,0 +1,29 @@
+* MOSFET BSIM4 (level 14), tran bench: rgatemod
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(drgatemod0),V(drgatemod1),V(drgatemod2)
+Vdd vdd 0 3
+Vg g 0 PULSE(0 3 20n 1n 1n 100n 250n)
+Vb b 0 0
+Rgbase g gbase 1k
+Mbase dbase gbase 0 b MB L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rbase vdd dbase 5k
+Cbase dbase 0 50f
+Rgrgatemod0 g grgatemod0 1k
+Mrgatemod0 drgatemod0 grgatemod0 0 b Mrgatemod0 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rrgatemod0 vdd drgatemod0 5k
+Crgatemod0 drgatemod0 0 50f
+Rgrgatemod1 g grgatemod1 1k
+Mrgatemod1 drgatemod1 grgatemod1 0 b Mrgatemod1 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rrgatemod1 vdd drgatemod1 5k
+Crgatemod1 drgatemod1 0 50f
+Rgrgatemod2 g grgatemod2 1k
+Mrgatemod2 drgatemod2 grgatemod2 0 b Mrgatemod2 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rrgatemod2 vdd drgatemod2 5k
+Crgatemod2 drgatemod2 0 50f
+.model MB NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10)
+.model Mrgatemod0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 rgatemod=0)
+.model Mrgatemod1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 rgatemod=1)
+.model Mrgatemod2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 rgatemod=3)
+.save V(gbase) V(dbase) V(grgatemod0) V(drgatemod0) V(grgatemod1) V(drgatemod1) V(grgatemod2) V(drgatemod2)
+.tran 0 250n 0 0.25n
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,21 @@
+* Current-controlled switch CSW, tran bench: ih
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(nbase),V(nih0),V(nih1),V(nih2)
+V1 a 0 1
+Ic 0 cc PWL(0 -2m 1m 3m 2m -2m)
+Vs cc 0 0
+Rbase a nbase 1k
+Wbase nbase 0 Vs MB
+Rih0 a nih0 1k
+Wih0 nih0 0 Vs Mih0
+Rih1 a nih1 1k
+Wih1 nih1 0 Vs Mih1
+Rih2 a nih2 1k
+Wih2 nih2 0 Vs Mih2
+.model MB CSW(ron=1 roff=1e6 it=0.5m)
+.model Mih0 CSW(ron=1 roff=1e6 it=0.5m ih=-0.5m)
+.model Mih1 CSW(ron=1 roff=1e6 it=0.5m ih=0)
+.model Mih2 CSW(ron=1 roff=1e6 it=0.5m ih=0.5m)
+.save V(nbase) V(nih0) V(nih1) V(nih2)
+.tran 0 2m 0 1u
+.options numdgt=16 plotwinsize=0
+.end

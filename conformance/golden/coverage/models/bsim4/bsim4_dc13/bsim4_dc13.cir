@@ -1,0 +1,49 @@
+* MOSFET BSIM4 (level 14), dc bench: l w m nf delvto sa sb sca min nrd nrs off
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=0.5u W=5u
+Mipl0 d g 0 b MB L=0.5u W=5u l=0.1u
+Mipl1 d g 0 b MB L=0.5u W=5u l=0.5u
+Mipl2 d g 0 b MB L=0.5u W=5u l=5u
+Mipw0 d g 0 b MB L=0.5u W=5u w=1u
+Mipw1 d g 0 b MB L=0.5u W=5u w=5u
+Mipw2 d g 0 b MB L=0.5u W=5u w=50u
+Mipm0 d g 0 b MB L=0.5u W=5u m=0.5
+Mipm1 d g 0 b MB L=0.5u W=5u m=2
+Mipm2 d g 0 b MB L=0.5u W=5u m=7
+Mipnf0 d g 0 b MB L=0.5u W=5u nf=1
+Mipnf1 d g 0 b MB L=0.5u W=5u nf=2
+Mipnf2 d g 0 b MB L=0.5u W=5u nf=4
+Mipdelvto0 d g 0 b MB L=0.5u W=5u delvto=-0.1
+Mipdelvto1 d g 0 b MB L=0.5u W=5u delvto=0
+Mipdelvto2 d g 0 b MB L=0.5u W=5u delvto=0.1
+Mipsa0 d g 0 b MB L=0.5u W=5u sa=0.5u
+Mipsa1 d g 0 b MB L=0.5u W=5u sa=1u
+Mipsa2 d g 0 b MB L=0.5u W=5u sa=5u
+Mipsb0 d g 0 b MB L=0.5u W=5u sb=0.5u
+Mipsb1 d g 0 b MB L=0.5u W=5u sb=1u
+Mipsb2 d g 0 b MB L=0.5u W=5u sb=5u
+Mipsca0 d g 0 b MB L=0.5u W=5u sca=0
+Mipsca1 d g 0 b MB L=0.5u W=5u sca=10
+Mipsca2 d g 0 b MB L=0.5u W=5u sca=100
+Mipmin0 d g 0 b MB L=0.5u W=5u min=0
+Mipmin1 d g 0 b MB L=0.5u W=5u min=1
+Mipmin2 d g 0 b MB L=0.5u W=5u min=1
+Mipnrd0 d g 0 b Mipnrd0 L=0.5u W=5u nrd=0
+Mipnrd1 d g 0 b Mipnrd1 L=0.5u W=5u nrd=1
+Mipnrd2 d g 0 b Mipnrd2 L=0.5u W=5u nrd=10
+Mipnrs0 d g 0 b Mipnrs0 L=0.5u W=5u nrs=0
+Mipnrs1 d g 0 b Mipnrs1 L=0.5u W=5u nrs=1
+Mipnrs2 d g 0 b Mipnrs2 L=0.5u W=5u nrs=10
+Mipoff0 d g 0 b MB L=0.5u W=5u off
+.model MB NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10)
+.model Mipnrd0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 rsh=10)
+.model Mipnrd1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 rsh=10)
+.model Mipnrd2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 rsh=10)
+.model Mipnrs0 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 rsh=10)
+.model Mipnrs1 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 rsh=10)
+.model Mipnrs2 NMOS(level=14 toxe=3n toxp=2.5n toxm=3n epsrox=3.9 ndep=2e17 vth0=0.4 k1=0.5 k2=0 u0=0.04 ua=1e-9 ub=1e-19 vsat=1e5 rdsw=150 voff=-0.1 nfactor=1.2 eta0=0.05 pclm=1.3 cgso=2e-10 cgdo=2e-10 rsh=10)
+.dc Vd 0 3 0.5 Vg 0 3 0.75
+.options numdgt=16 plotwinsize=0
+.end

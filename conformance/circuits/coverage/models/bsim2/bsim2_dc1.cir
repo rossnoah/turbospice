@@ -1,0 +1,57 @@
+* MOSFET level 5 (BSIM2), dc bench: vfb phi k1 k2 mu0 tox ai0 bi0
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=0.5u W=5u
+Mvfb0 d g 0 b Mvfb0 L=0.5u W=5u
+Mvfb1 d g 0 b Mvfb1 L=0.5u W=5u
+Mvfb2 d g 0 b Mvfb2 L=0.5u W=5u
+Mphi0 d g 0 b Mphi0 L=0.5u W=5u
+Mphi1 d g 0 b Mphi1 L=0.5u W=5u
+Mphi2 d g 0 b Mphi2 L=0.5u W=5u
+Mk10 d g 0 b Mk10 L=0.5u W=5u
+Mk11 d g 0 b Mk11 L=0.5u W=5u
+Mk12 d g 0 b Mk12 L=0.5u W=5u
+Mk20 d g 0 b Mk20 L=0.5u W=5u
+Mk21 d g 0 b Mk21 L=0.5u W=5u
+Mk22 d g 0 b Mk22 L=0.5u W=5u
+Mmu00 d g 0 b Mmu00 L=0.5u W=5u
+Mmu01 d g 0 b Mmu01 L=0.5u W=5u
+Mmu02 d g 0 b Mmu02 L=0.5u W=5u
+Mtox0 d g 0 b Mtox0 L=0.5u W=5u
+Mtox1 d g 0 b Mtox1 L=0.5u W=5u
+Mtox2 d g 0 b Mtox2 L=0.5u W=5u
+Mai00 d g 0 b Mai00 L=0.5u W=5u
+Mai01 d g 0 b Mai01 L=0.5u W=5u
+Mai02 d g 0 b Mai02 L=0.5u W=5u
+Mbi00 d g 0 b Mbi00 L=0.5u W=5u
+Mbi01 d g 0 b Mbi01 L=0.5u W=5u
+Mbi02 d g 0 b Mbi02 L=0.5u W=5u
+.model MB NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mvfb0 NMOS(level=5 vfb=-1.2 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mvfb1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mvfb2 NMOS(level=5 vfb=-0.6 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mphi0 NMOS(level=5 vfb=-0.9 phi=0.6 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mphi1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mphi2 NMOS(level=5 vfb=-0.9 phi=1 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mk10 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.3 k2=0.05 mu0=600 tox=0.02)
+.model Mk11 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mk12 NMOS(level=5 vfb=-0.9 phi=0.8 k1=1 k2=0.05 mu0=600 tox=0.02)
+.model Mk20 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0 mu0=600 tox=0.02)
+.model Mk21 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mk22 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.2 mu0=600 tox=0.02)
+.model Mmu00 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=300 tox=0.02)
+.model Mmu01 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mmu02 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=800 tox=0.02)
+.model Mtox0 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.01)
+.model Mtox1 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02)
+.model Mtox2 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.05)
+.model Mai00 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 ai0=0)
+.model Mai01 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 ai0=0.01)
+.model Mai02 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 ai0=0.1)
+.model Mbi00 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 bi0=0)
+.model Mbi01 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 bi0=0.01)
+.model Mbi02 NMOS(level=5 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02 bi0=0.1)
+.dc Vd 0 3 0.5 Vg 0 3 0.75
+.options numdgt=16 plotwinsize=0
+.end

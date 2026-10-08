@@ -1,0 +1,25 @@
+* Diode D (Berkeley + idealized), dc bench: vb level tt
+V1 a 0 0
+Dbase a 0 MB
+Dvb0 a 0 Mvb0
+Dvb1 a 0 Mvb1
+Dvb2 a 0 Mvb2
+Dlevel0 a 0 Mlevel0
+Dlevel1 a 0 Mlevel1
+Dlevel2 a 0 Mlevel2
+Dtt0 a 0 Mtt0
+Dtt1 a 0 Mtt1
+Dtt2 a 0 Mtt2
+.model MB D(Rs=10)
+.model Mvb0 D(Rs=10 vb=2)
+.model Mvb1 D(Rs=10 vb=6)
+.model Mvb2 D(Rs=10 vb=9)
+.model Mlevel0 D(Rs=10 level=1)
+.model Mlevel1 D(Rs=10 level=1)
+.model Mlevel2 D(Rs=10 level=1)
+.model Mtt0 D(Rs=10 tt=0)
+.model Mtt1 D(Rs=10 tt=1n)
+.model Mtt2 D(Rs=10 tt=1u)
+.dc V1 -10 1.5 0.125
+.options numdgt=16 plotwinsize=0
+.end

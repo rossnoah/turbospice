@@ -1,0 +1,55 @@
+* Diode D (Berkeley + idealized), dc bench: leakage iave ipk irms diss vpk mfg type
+V1 a 0 0
+Dbase a 0 MB
+Dleakage0 a 0 Mleakage0
+Dleakage1 a 0 Mleakage1
+Dleakage2 a 0 Mleakage2
+Diave0 a 0 Miave0
+Diave1 a 0 Miave1
+Diave2 a 0 Miave2
+Dipk0 a 0 Mipk0
+Dipk1 a 0 Mipk1
+Dipk2 a 0 Mipk2
+Dirms0 a 0 Mirms0
+Dirms1 a 0 Mirms1
+Dirms2 a 0 Mirms2
+Ddiss0 a 0 Mdiss0
+Ddiss1 a 0 Mdiss1
+Ddiss2 a 0 Mdiss2
+Dvpk0 a 0 Mvpk0
+Dvpk1 a 0 Mvpk1
+Dvpk2 a 0 Mvpk2
+Dmfg0 a 0 Mmfg0
+Dmfg1 a 0 Mmfg1
+Dmfg2 a 0 Mmfg2
+Dtype0 a 0 Mtype0
+Dtype1 a 0 Mtype1
+Dtype2 a 0 Mtype2
+.model MB D(Rs=10)
+.model Mleakage0 D(Rs=10 leakage=1e-9)
+.model Mleakage1 D(Rs=10 leakage=1e-6)
+.model Mleakage2 D(Rs=10 leakage=1e-3)
+.model Miave0 D(Rs=10 iave=1)
+.model Miave1 D(Rs=10 iave=10)
+.model Miave2 D(Rs=10 iave=100)
+.model Mipk0 D(Rs=10 ipk=1)
+.model Mipk1 D(Rs=10 ipk=10)
+.model Mipk2 D(Rs=10 ipk=100)
+.model Mirms0 D(Rs=10 irms=1)
+.model Mirms1 D(Rs=10 irms=10)
+.model Mirms2 D(Rs=10 irms=100)
+.model Mdiss0 D(Rs=10 diss=0.1)
+.model Mdiss1 D(Rs=10 diss=1)
+.model Mdiss2 D(Rs=10 diss=10)
+.model Mvpk0 D(Rs=10 vpk=10)
+.model Mvpk1 D(Rs=10 vpk=100)
+.model Mvpk2 D(Rs=10 vpk=1000)
+.model Mmfg0 D(Rs=10 mfg=Acme)
+.model Mmfg1 D(Rs=10 mfg=X1)
+.model Mmfg2 D(Rs=10 mfg=none)
+.model Mtype0 D(Rs=10 type=silicon)
+.model Mtype1 D(Rs=10 type=schottky)
+.model Mtype2 D(Rs=10 type=zener)
+.dc V1 -10 1.5 0.125
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,57 @@
+* MOSFET level 6, dc bench: rsh is js lmin lmax wmin wmax vds
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mrsh0 d g 0 b Mrsh0 L=2u W=20u nrd=2 nrs=2
+Mrsh1 d g 0 b Mrsh1 L=2u W=20u nrd=2 nrs=2
+Mrsh2 d g 0 b Mrsh2 L=2u W=20u nrd=2 nrs=2
+Mis0 d g 0 b Mis0 L=2u W=20u
+Mis1 d g 0 b Mis1 L=2u W=20u
+Mis2 d g 0 b Mis2 L=2u W=20u
+Mjs0 d g 0 b Mjs0 L=2u W=20u ad=40p as=40p
+Mjs1 d g 0 b Mjs1 L=2u W=20u ad=40p as=40p
+Mjs2 d g 0 b Mjs2 L=2u W=20u ad=40p as=40p
+Mlmin0 d g 0 b Mlmin0 L=2u W=20u
+Mlmin1 d g 0 b Mlmin1 L=2u W=20u
+Mlmin2 d g 0 b Mlmin2 L=2u W=20u
+Mlmax0 d g 0 b Mlmax0 L=2u W=20u
+Mlmax1 d g 0 b Mlmax1 L=2u W=20u
+Mlmax2 d g 0 b Mlmax2 L=2u W=20u
+Mwmin0 d g 0 b Mwmin0 L=2u W=20u
+Mwmin1 d g 0 b Mwmin1 L=2u W=20u
+Mwmin2 d g 0 b Mwmin2 L=2u W=20u
+Mwmax0 d g 0 b Mwmax0 L=2u W=20u
+Mwmax1 d g 0 b Mwmax1 L=2u W=20u
+Mwmax2 d g 0 b Mwmax2 L=2u W=20u
+Mvds0 d g 0 b Mvds0 L=2u W=20u
+Mvds1 d g 0 b Mvds1 L=2u W=20u
+Mvds2 d g 0 b Mvds2 L=2u W=20u
+.model MB NMOS(level=6 kc=5e-5 vto=0.7)
+.model Mrsh0 NMOS(level=6 kc=5e-5 vto=0.7 rsh=0)
+.model Mrsh1 NMOS(level=6 kc=5e-5 vto=0.7 rsh=10)
+.model Mrsh2 NMOS(level=6 kc=5e-5 vto=0.7 rsh=100)
+.model Mis0 NMOS(level=6 kc=5e-5 vto=0.7 is=1e-16)
+.model Mis1 NMOS(level=6 kc=5e-5 vto=0.7 is=1e-14)
+.model Mis2 NMOS(level=6 kc=5e-5 vto=0.7 is=1e-10)
+.model Mjs0 NMOS(level=6 kc=5e-5 vto=0.7 js=1e-6)
+.model Mjs1 NMOS(level=6 kc=5e-5 vto=0.7 js=1e-4)
+.model Mjs2 NMOS(level=6 kc=5e-5 vto=0.7 js=1e-2)
+.model Mlmin0 NMOS(level=6 kc=5e-5 vto=0.7 lmin=0)
+.model Mlmin1 NMOS(level=6 kc=5e-5 vto=0.7 lmin=1u)
+.model Mlmin2 NMOS(level=6 kc=5e-5 vto=0.7 lmin=1u)
+.model Mlmax0 NMOS(level=6 kc=5e-5 vto=0.7 lmax=1)
+.model Mlmax1 NMOS(level=6 kc=5e-5 vto=0.7 lmax=1)
+.model Mlmax2 NMOS(level=6 kc=5e-5 vto=0.7 lmax=1)
+.model Mwmin0 NMOS(level=6 kc=5e-5 vto=0.7 wmin=0)
+.model Mwmin1 NMOS(level=6 kc=5e-5 vto=0.7 wmin=1u)
+.model Mwmin2 NMOS(level=6 kc=5e-5 vto=0.7 wmin=1u)
+.model Mwmax0 NMOS(level=6 kc=5e-5 vto=0.7 wmax=1)
+.model Mwmax1 NMOS(level=6 kc=5e-5 vto=0.7 wmax=1)
+.model Mwmax2 NMOS(level=6 kc=5e-5 vto=0.7 wmax=1)
+.model Mvds0 NMOS(level=6 kc=5e-5 vto=0.7 vds=10)
+.model Mvds1 NMOS(level=6 kc=5e-5 vto=0.7 vds=30)
+.model Mvds2 NMOS(level=6 kc=5e-5 vto=0.7 vds=100)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

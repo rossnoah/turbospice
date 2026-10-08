@@ -1,0 +1,81 @@
+* JFET NJF, ac bench: cgs cgd pb m mj fc area temp
+Vdd vdd 0 10
+Vg g 0 -1 AC 1
+Jbase dbase g 0 MB
+Rbase vdd dbase 1k
+Jcgs0 dcgs0 g 0 Mcgs0
+Rcgs0 vdd dcgs0 1k
+Jcgs1 dcgs1 g 0 Mcgs1
+Rcgs1 vdd dcgs1 1k
+Jcgs2 dcgs2 g 0 Mcgs2
+Rcgs2 vdd dcgs2 1k
+Jcgd0 dcgd0 g 0 Mcgd0
+Rcgd0 vdd dcgd0 1k
+Jcgd1 dcgd1 g 0 Mcgd1
+Rcgd1 vdd dcgd1 1k
+Jcgd2 dcgd2 g 0 Mcgd2
+Rcgd2 vdd dcgd2 1k
+Jpb0 dpb0 g 0 Mpb0
+Rpb0 vdd dpb0 1k
+Jpb1 dpb1 g 0 Mpb1
+Rpb1 vdd dpb1 1k
+Jpb2 dpb2 g 0 Mpb2
+Rpb2 vdd dpb2 1k
+Jm0 dm0 g 0 Mm0
+Rm0 vdd dm0 1k
+Jm1 dm1 g 0 Mm1
+Rm1 vdd dm1 1k
+Jm2 dm2 g 0 Mm2
+Rm2 vdd dm2 1k
+Jmj0 dmj0 g 0 Mmj0
+Rmj0 vdd dmj0 1k
+Jmj1 dmj1 g 0 Mmj1
+Rmj1 vdd dmj1 1k
+Jmj2 dmj2 g 0 Mmj2
+Rmj2 vdd dmj2 1k
+Jfc0 dfc0 g 0 Mfc0
+Rfc0 vdd dfc0 1k
+Jfc1 dfc1 g 0 Mfc1
+Rfc1 vdd dfc1 1k
+Jfc2 dfc2 g 0 Mfc2
+Rfc2 vdd dfc2 1k
+Jiparea0 diparea0 g 0 Miparea0 area=0.1
+Riparea0 vdd diparea0 1k
+Jiparea1 diparea1 g 0 Miparea1 area=2
+Riparea1 vdd diparea1 1k
+Jiparea2 diparea2 g 0 Miparea2 area=10
+Riparea2 vdd diparea2 1k
+Jiptemp0 diptemp0 g 0 Miptemp0 temp=-40
+Riptemp0 vdd diptemp0 1k
+Jiptemp1 diptemp1 g 0 Miptemp1 temp=60
+Riptemp1 vdd diptemp1 1k
+Jiptemp2 diptemp2 g 0 Miptemp2 temp=150
+Riptemp2 vdd diptemp2 1k
+.model MB NJF(vto=-2 beta=1e-3 rd=1 rs=1)
+.model Mcgs0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=0.1p)
+.model Mcgs1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p)
+.model Mcgs2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=20p)
+.model Mcgd0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgd=0.1p)
+.model Mcgd1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgd=2p)
+.model Mcgd2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgd=20p)
+.model Mpb0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p pb=0.3)
+.model Mpb1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p pb=1)
+.model Mpb2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p pb=2)
+.model Mm0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p m=0.2)
+.model Mm1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p m=0.5)
+.model Mm2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p m=0.8)
+.model Mmj0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p mj=0.2)
+.model Mmj1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p mj=0.4)
+.model Mmj2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p mj=0.6)
+.model Mfc0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p fc=0.1)
+.model Mfc1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p fc=0.5)
+.model Mfc2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p fc=0.95)
+.model Miparea0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p)
+.model Miparea1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p)
+.model Miparea2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p cgd=2p)
+.model Miptemp0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p)
+.model Miptemp1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p)
+.model Miptemp2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 cgs=2p)
+.ac dec 3 1k 10G
+.options numdgt=16 plotwinsize=0
+.end

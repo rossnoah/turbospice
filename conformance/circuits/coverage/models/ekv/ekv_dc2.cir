@@ -1,0 +1,21 @@
+* MOSFET EKV (level 12), dc bench: xj e0
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=0.5u W=5u
+Mxj0 d g 0 b Mxj0 L=0.5u W=5u
+Mxj1 d g 0 b Mxj1 L=0.5u W=5u
+Mxj2 d g 0 b Mxj2 L=0.5u W=5u
+Me00 d g 0 b Me00 L=0.5u W=5u
+Me01 d g 0 b Me01 L=0.5u W=5u
+Me02 d g 0 b Me02 L=0.5u W=5u
+.model MB NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4)
+.model Mxj0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 xj=5e-8)
+.model Mxj1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 xj=1e-7)
+.model Mxj2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 xj=3e-7)
+.model Me00 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 e0=1e10)
+.model Me01 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 e0=1e12)
+.model Me02 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 e0=1e13)
+.dc Vd 0 3 0.5 Vg 0 3 0.75
+.options numdgt=16 plotwinsize=0
+.end

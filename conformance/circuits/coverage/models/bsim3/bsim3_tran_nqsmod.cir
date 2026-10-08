@@ -1,0 +1,29 @@
+* MOSFET BSIM3v3 (level 8), tran bench: nqsmod
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dnqsmod0),V(dnqsmod1),V(dnqsmod2)
+Vdd vdd 0 3
+Vg g 0 PULSE(0 3 20n 1n 1n 100n 250n)
+Vb b 0 0
+Rgbase g gbase 1k
+Mbase dbase gbase 0 b MB L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rbase vdd dbase 5k
+Cbase dbase 0 50f
+Rgnqsmod0 g gnqsmod0 1k
+Mnqsmod0 dnqsmod0 gnqsmod0 0 b Mnqsmod0 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rnqsmod0 vdd dnqsmod0 5k
+Cnqsmod0 dnqsmod0 0 50f
+Rgnqsmod1 g gnqsmod1 1k
+Mnqsmod1 dnqsmod1 gnqsmod1 0 b Mnqsmod1 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rnqsmod1 vdd dnqsmod1 5k
+Cnqsmod1 dnqsmod1 0 50f
+Rgnqsmod2 g gnqsmod2 1k
+Mnqsmod2 dnqsmod2 gnqsmod2 0 b Mnqsmod2 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rnqsmod2 vdd dnqsmod2 5k
+Cnqsmod2 dnqsmod2 0 50f
+.model MB NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10)
+.model Mnqsmod0 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 nqsmod=0)
+.model Mnqsmod1 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 nqsmod=1)
+.model Mnqsmod2 NMOS(level=8 tox=9n xj=0.2u nch=2.2e17 vth0=0.55 k1=0.6 k2=-0.02 u0=420 ua=1.8e-9 ub=1.2e-18 uc=3e-11 vsat=9e4 rdsw=600 voff=-0.09 nfactor=1.2 eta0=0.06 pclm=1.4 pdiblc1=0.3 pdiblc2=0.005 cgdo=2e-10 cgso=2e-10 cj=9e-4 cjsw=2.5e-10 nqsmod=1)
+.save V(gbase) V(dbase) V(gnqsmod0) V(dnqsmod0) V(gnqsmod1) V(dnqsmod1) V(gnqsmod2) V(dnqsmod2)
+.tran 0 250n 0 0.25n
+.options numdgt=16 plotwinsize=0
+.end

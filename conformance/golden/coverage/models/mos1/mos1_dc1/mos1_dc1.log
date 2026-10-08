@@ -1,0 +1,52 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_13103_15315/mos1_dc1.cir
+Start Time: Thu Oct  8 04:27:27 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Instance "Mbase": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mvto0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mvto1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mvto2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mvt00": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mvt01": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mvt02": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mkp0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mkp1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mkp2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mgamma0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mgamma1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mgamma2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mphi0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mphi1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mphi2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mlambda0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mlambda1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mlambda2": Length shorter than recommended for a level 1 MOSFET.
+Model "mu00": Oxide thickness thinner than recommended for a level 1 MOSFET.
+Instance "Mu00": Length shorter than recommended for a level 1 MOSFET.
+Model "mu01": Oxide thickness thinner than recommended for a level 1 MOSFET.
+Instance "Mu01": Length shorter than recommended for a level 1 MOSFET.
+Model "mu02": Oxide thickness thinner than recommended for a level 1 MOSFET.
+Instance "Mu02": Length shorter than recommended for a level 1 MOSFET.
+Model "muo0": Oxide thickness thinner than recommended for a level 1 MOSFET.
+Instance "Muo0": Length shorter than recommended for a level 1 MOSFET.
+Model "muo1": Oxide thickness thinner than recommended for a level 1 MOSFET.
+Instance "Muo1": Length shorter than recommended for a level 1 MOSFET.
+Model "muo2": Oxide thickness thinner than recommended for a level 1 MOSFET.
+Instance "Muo2": Length shorter than recommended for a level 1 MOSFET.
+.step Vg=0 
+.step Vg=1 
+.step Vg=2 
+.step Vg=3 
+.step Vg=4 
+.step Vg=5 
+Total elapsed time: 0.295 seconds.
+Total iterations: 95
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_13103_15315/mos1_dc1.cir
+

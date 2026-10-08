@@ -1,0 +1,12 @@
+* BJT VBIC (level 9), temp bench: temp
+Vb b 0 0
+Vc c 0 2
+Qbase c b 0 MB
+Qiptemp0 c b 0 MB temp=-40
+Qiptemp1 c b 0 MB temp=60
+Qiptemp2 c b 0 MB temp=150
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.dc Vb 0.3 1.2 0.05
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

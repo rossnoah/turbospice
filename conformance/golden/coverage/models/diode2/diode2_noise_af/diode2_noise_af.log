@@ -1,0 +1,33 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_86378_2553/diode2_noise_af.cir
+Start Time: Thu Oct  8 04:31:54 2026
+Options:numdgt=16 plotwinsize=0
+C:\work\job_86378_2553\diode2_noise_af.cir(5): Ignoring unknown model parameter. This may or may not be a problem.
+.model MN D(level=2 Rs=10 kf=1e-14 af={pv})
+                    ^^^^^
+
+.step pv=0.5
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+C:\work\job_86378_2553\diode2_noise_af.cir(5): Ignoring unknown model parameter. This may or may not be a problem.
+.model MN D(level=2 Rs=10 kf=1e-14 af={pv})
+                    ^^^^^
+
+.step pv=1
+Direct Newton iteration succeeded in finding operating point.
+C:\work\job_86378_2553\diode2_noise_af.cir(5): Ignoring unknown model parameter. This may or may not be a problem.
+.model MN D(level=2 Rs=10 kf=1e-14 af={pv})
+                    ^^^^^
+
+.step pv=2
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.149 seconds.
+Total iterations: 3
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_86378_2553/diode2_noise_af.cir
+

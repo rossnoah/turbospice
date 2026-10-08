@@ -1,0 +1,19 @@
+* Lossy transmission line LTRA, tran bench: abs
+V1 a 0 PULSE(0 1 0 0.2n 0.2n 5n 20n)
+Rs a i 50
+Obase i 0 obase 0 MB
+Rbase obase 0 50
+Oabs0 i 0 oabs0 0 Mabs0
+Rabs0 oabs0 0 50
+Oabs1 i 0 oabs1 0 Mabs1
+Rabs1 oabs1 0 50
+Oabs2 i 0 oabs2 0 Mabs2
+Rabs2 oabs2 0 50
+.model MB LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10)
+.model Mabs0 LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10 abs=0.1)
+.model Mabs1 LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10 abs=1)
+.model Mabs2 LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10 abs=10)
+.save V(obase) V(oabs0) V(oabs1) V(oabs2)
+.tran 0 20n 0 0.2n
+.options numdgt=16 plotwinsize=0
+.end

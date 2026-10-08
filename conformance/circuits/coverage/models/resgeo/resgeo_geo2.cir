@@ -1,0 +1,13 @@
+* Resistor RES model geometry (rsh), geo bench: l w
+V1 a 0 1
+Rbase a 0 MB l=10u w=2u
+Ripl0 a 0 MB l=10u w=2u l=1u
+Ripl1 a 0 MB l=10u w=2u l=10u
+Ripl2 a 0 MB l=10u w=2u l=100u
+Ripw0 a 0 MB l=10u w=2u w=0.5u
+Ripw1 a 0 MB l=10u w=2u w=2u
+Ripw2 a 0 MB l=10u w=2u w=20u
+.model MB RES(rsh=100)
+.op
+.options numdgt=16 plotwinsize=0
+.end

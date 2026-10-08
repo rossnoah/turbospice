@@ -1,0 +1,25 @@
+* MOSFET level 2, tran bench: xqc
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dxqc0),V(dxqc1),V(dxqc2)
+Vdd vdd 0 5
+Vg g 0 PULSE(0 5 50n 2n 2n 200n 500n)
+Vb b 0 0
+Rgbase g gbase 1k
+Mbase dbase gbase 0 b MB L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rbase vdd dbase 10k
+Rgxqc0 g gxqc0 1k
+Mxqc0 dxqc0 gxqc0 0 b Mxqc0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rxqc0 vdd dxqc0 10k
+Rgxqc1 g gxqc1 1k
+Mxqc1 dxqc1 gxqc1 0 b Mxqc1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rxqc1 vdd dxqc1 10k
+Rgxqc2 g gxqc2 1k
+Mxqc2 dxqc2 gxqc2 0 b Mxqc2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rxqc2 vdd dxqc2 10k
+.model MB NMOS(level=2 kp=50u vto=0.7 tox=50n)
+.model Mxqc0 NMOS(level=2 kp=50u vto=0.7 tox=50n xqc=0)
+.model Mxqc1 NMOS(level=2 kp=50u vto=0.7 tox=50n xqc=0.4)
+.model Mxqc2 NMOS(level=2 kp=50u vto=0.7 tox=50n xqc=1)
+.save V(gbase) V(dbase) V(gxqc0) V(dxqc0) V(gxqc1) V(dxqc1) V(gxqc2) V(dxqc2)
+.tran 0 500n 0 0.5n
+.options numdgt=16 plotwinsize=0
+.end

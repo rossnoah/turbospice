@@ -1,0 +1,29 @@
+* Idealized diode D (Ron/Vfwd/Vrev), temp bench: ron vfwd vrev temp
+V1 a 0 0
+Dbase a 0 MB
+Dron0 a 0 Mron0
+Dron1 a 0 Mron1
+Dron2 a 0 Mron2
+Dvfwd0 a 0 Mvfwd0
+Dvfwd1 a 0 Mvfwd1
+Dvfwd2 a 0 Mvfwd2
+Dvrev0 a 0 Mvrev0
+Dvrev1 a 0 Mvrev1
+Dvrev2 a 0 Mvrev2
+Diptemp0 a 0 MB temp=-40
+Diptemp1 a 0 MB temp=60
+Diptemp2 a 0 MB temp=150
+.model MB D(Ron=1)
+.model Mron0 D(ron=0.1)
+.model Mron1 D(ron=1)
+.model Mron2 D(ron=10)
+.model Mvfwd0 D(Ron=1 vfwd=0.3)
+.model Mvfwd1 D(Ron=1 vfwd=0.5)
+.model Mvfwd2 D(Ron=1 vfwd=1.2)
+.model Mvrev0 D(Ron=1 vrev=1)
+.model Mvrev1 D(Ron=1 vrev=3)
+.model Mvrev2 D(Ron=1 vrev=8)
+.dc V1 -10 1.5 0.25
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

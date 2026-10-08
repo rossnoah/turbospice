@@ -1,0 +1,26 @@
+* BJT Gummel-Poon, dc bench: rb irb rbm
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qrb0 c b 0 Mrb0
+Qrb1 c b 0 Mrb1
+Qrb2 c b 0 Mrb2
+Qirb0 c b 0 Mirb0
+Qirb1 c b 0 Mirb1
+Qirb2 c b 0 Mirb2
+Qrbm0 c b 0 Mrbm0
+Qrbm1 c b 0 Mrbm1
+Qrbm2 c b 0 Mrbm2
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mrb0 NPN(rb=0 Rc=5 Re=1)
+.model Mrb1 NPN(rb=10 Rc=5 Re=1)
+.model Mrb2 NPN(rb=1000 Rc=5 Re=1)
+.model Mirb0 NPN(rb=500 Rc=5 Re=1 rbm=10 irb=1e-5)
+.model Mirb1 NPN(rb=500 Rc=5 Re=1 rbm=10 irb=1e-3)
+.model Mirb2 NPN(rb=500 Rc=5 Re=1 rbm=10 irb=0.1)
+.model Mrbm0 NPN(rb=500 Rc=5 Re=1 rbm=1)
+.model Mrbm1 NPN(rb=500 Rc=5 Re=1 rbm=10)
+.model Mrbm2 NPN(rb=500 Rc=5 Re=1 rbm=100)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

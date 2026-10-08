@@ -1,0 +1,11 @@
+* BJT Gummel-Poon: noise vs af (0.5, 1, 2)
+Vcc vcc 0 5
+Vb b 0 0.7
+Rb b bb 10k
+Rc vcc c 1k
+Q1 c bb 0 MN
+.model MN NPN(Rb=100 Rc=5 Re=1 kf=1e-14 af={pv})
+.step param pv list 0.5 1 2
+.noise V(c) Vb dec 5 1 100k
+.options numdgt=16 plotwinsize=0
+.end

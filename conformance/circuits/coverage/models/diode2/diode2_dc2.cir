@@ -1,0 +1,13 @@
+* Second diode model (level=2), dc bench: xw
+V1 a 0 0
+Dbase a 0 MB
+Dxw0 a 0 Mxw0
+Dxw1 a 0 Mxw1
+Dxw2 a 0 Mxw2
+.model MB D(level=2 Rs=10)
+.model Mxw0 D(level=2 Rs=10 xw=0)
+.model Mxw1 D(level=2 Rs=10 xw=1u)
+.model Mxw2 D(level=2 Rs=10 xw=5u)
+.dc V1 -10 1.5 0.125
+.options numdgt=16 plotwinsize=0
+.end

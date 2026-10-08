@@ -1,0 +1,86 @@
+* Diode D (Berkeley + idealized), ac bench: cjsw vjsw mjsw fcs vp
+Vf f 0 0.7 AC 1
+Vr r 0 -3 AC 1
+Rfbase f nfbase 1k
+Dfbase nfbase 0 MB
+Rrbase r nrbase 1k
+Drbase nrbase 0 MB
+Rfcjsw0 f nfcjsw0 1k
+Dfcjsw0 nfcjsw0 0 Mcjsw0
+Rrcjsw0 r nrcjsw0 1k
+Drcjsw0 nrcjsw0 0 Mcjsw0
+Rfcjsw1 f nfcjsw1 1k
+Dfcjsw1 nfcjsw1 0 Mcjsw1
+Rrcjsw1 r nrcjsw1 1k
+Drcjsw1 nrcjsw1 0 Mcjsw1
+Rfcjsw2 f nfcjsw2 1k
+Dfcjsw2 nfcjsw2 0 Mcjsw2
+Rrcjsw2 r nrcjsw2 1k
+Drcjsw2 nrcjsw2 0 Mcjsw2
+Rfvjsw0 f nfvjsw0 1k
+Dfvjsw0 nfvjsw0 0 Mvjsw0
+Rrvjsw0 r nrvjsw0 1k
+Drvjsw0 nrvjsw0 0 Mvjsw0
+Rfvjsw1 f nfvjsw1 1k
+Dfvjsw1 nfvjsw1 0 Mvjsw1
+Rrvjsw1 r nrvjsw1 1k
+Drvjsw1 nrvjsw1 0 Mvjsw1
+Rfvjsw2 f nfvjsw2 1k
+Dfvjsw2 nfvjsw2 0 Mvjsw2
+Rrvjsw2 r nrvjsw2 1k
+Drvjsw2 nrvjsw2 0 Mvjsw2
+Rfmjsw0 f nfmjsw0 1k
+Dfmjsw0 nfmjsw0 0 Mmjsw0
+Rrmjsw0 r nrmjsw0 1k
+Drmjsw0 nrmjsw0 0 Mmjsw0
+Rfmjsw1 f nfmjsw1 1k
+Dfmjsw1 nfmjsw1 0 Mmjsw1
+Rrmjsw1 r nrmjsw1 1k
+Drmjsw1 nrmjsw1 0 Mmjsw1
+Rfmjsw2 f nfmjsw2 1k
+Dfmjsw2 nfmjsw2 0 Mmjsw2
+Rrmjsw2 r nrmjsw2 1k
+Drmjsw2 nrmjsw2 0 Mmjsw2
+Rffcs0 f nffcs0 1k
+Dffcs0 nffcs0 0 Mfcs0
+Rrfcs0 r nrfcs0 1k
+Drfcs0 nrfcs0 0 Mfcs0
+Rffcs1 f nffcs1 1k
+Dffcs1 nffcs1 0 Mfcs1
+Rrfcs1 r nrfcs1 1k
+Drfcs1 nrfcs1 0 Mfcs1
+Rffcs2 f nffcs2 1k
+Dffcs2 nffcs2 0 Mfcs2
+Rrfcs2 r nrfcs2 1k
+Drfcs2 nrfcs2 0 Mfcs2
+Rfvp0 f nfvp0 1k
+Dfvp0 nfvp0 0 Mvp0
+Rrvp0 r nrvp0 1k
+Drvp0 nrvp0 0 Mvp0
+Rfvp1 f nfvp1 1k
+Dfvp1 nfvp1 0 Mvp1
+Rrvp1 r nrvp1 1k
+Drvp1 nrvp1 0 Mvp1
+Rfvp2 f nfvp2 1k
+Dfvp2 nfvp2 0 Mvp2
+Rrvp2 r nrvp2 1k
+Drvp2 nrvp2 0 Mvp2
+.model MB D(Rs=10)
+.model Mcjsw0 D(Rs=10 perim=1 cjsw=1p)
+.model Mcjsw1 D(Rs=10 perim=1 cjsw=10p)
+.model Mcjsw2 D(Rs=10 perim=1 cjsw=100p)
+.model Mvjsw0 D(Rs=10 perim=1 cjsw=10p vjsw=0.3)
+.model Mvjsw1 D(Rs=10 perim=1 cjsw=10p vjsw=0.7)
+.model Mvjsw2 D(Rs=10 perim=1 cjsw=10p vjsw=2)
+.model Mmjsw0 D(Rs=10 perim=1 cjsw=10p mjsw=0.1)
+.model Mmjsw1 D(Rs=10 perim=1 cjsw=10p mjsw=0.33)
+.model Mmjsw2 D(Rs=10 perim=1 cjsw=10p mjsw=0.8)
+.model Mfcs0 D(Rs=10 perim=1 cjsw=10p fcs=0)
+.model Mfcs1 D(Rs=10 perim=1 cjsw=10p fcs=0.5)
+.model Mfcs2 D(Rs=10 perim=1 cjsw=10p fcs=0.95)
+.model Mvp0 D(Rs=10 cjo=10p tt=10n vp=0.1)
+.model Mvp1 D(Rs=10 cjo=10p tt=10n vp=0.65)
+.model Mvp2 D(Rs=10 cjo=10p tt=10n vp=2)
+.ac dec 3 1k 10G
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,57 @@
+* MOSFET level 3, dc bench: jssw vds ron qg mfg ad as pd
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mjssw0 d g 0 b Mjssw0 L=2u W=20u pd=24u ps=24u
+Mjssw1 d g 0 b Mjssw1 L=2u W=20u pd=24u ps=24u
+Mjssw2 d g 0 b Mjssw2 L=2u W=20u pd=24u ps=24u
+Mvds0 d g 0 b Mvds0 L=2u W=20u
+Mvds1 d g 0 b Mvds1 L=2u W=20u
+Mvds2 d g 0 b Mvds2 L=2u W=20u
+Mron0 d g 0 b Mron0 L=2u W=20u
+Mron1 d g 0 b Mron1 L=2u W=20u
+Mron2 d g 0 b Mron2 L=2u W=20u
+Mqg0 d g 0 b Mqg0 L=2u W=20u
+Mqg1 d g 0 b Mqg1 L=2u W=20u
+Mqg2 d g 0 b Mqg2 L=2u W=20u
+Mmfg0 d g 0 b Mmfg0 L=2u W=20u
+Mmfg1 d g 0 b Mmfg1 L=2u W=20u
+Mmfg2 d g 0 b Mmfg2 L=2u W=20u
+Mad0 d g 0 b Mad0 L=2u W=20u
+Mad1 d g 0 b Mad1 L=2u W=20u
+Mad2 d g 0 b Mad2 L=2u W=20u
+Mas0 d g 0 b Mas0 L=2u W=20u
+Mas1 d g 0 b Mas1 L=2u W=20u
+Mas2 d g 0 b Mas2 L=2u W=20u
+Mpd0 d g 0 b Mpd0 L=2u W=20u
+Mpd1 d g 0 b Mpd1 L=2u W=20u
+Mpd2 d g 0 b Mpd2 L=2u W=20u
+.model MB NMOS(level=3 kp=50u vto=0.7 tox=50n)
+.model Mjssw0 NMOS(level=3 kp=50u vto=0.7 tox=50n jssw=1e-11)
+.model Mjssw1 NMOS(level=3 kp=50u vto=0.7 tox=50n jssw=1e-9)
+.model Mjssw2 NMOS(level=3 kp=50u vto=0.7 tox=50n jssw=1e-7)
+.model Mvds0 NMOS(level=3 kp=50u vto=0.7 tox=50n vds=10)
+.model Mvds1 NMOS(level=3 kp=50u vto=0.7 tox=50n vds=30)
+.model Mvds2 NMOS(level=3 kp=50u vto=0.7 tox=50n vds=100)
+.model Mron0 NMOS(level=3 kp=50u vto=0.7 tox=50n ron=0.1)
+.model Mron1 NMOS(level=3 kp=50u vto=0.7 tox=50n ron=1)
+.model Mron2 NMOS(level=3 kp=50u vto=0.7 tox=50n ron=10)
+.model Mqg0 NMOS(level=3 kp=50u vto=0.7 tox=50n qg=1n)
+.model Mqg1 NMOS(level=3 kp=50u vto=0.7 tox=50n qg=10n)
+.model Mqg2 NMOS(level=3 kp=50u vto=0.7 tox=50n qg=100n)
+.model Mmfg0 NMOS(level=3 kp=50u vto=0.7 tox=50n mfg=Acme)
+.model Mmfg1 NMOS(level=3 kp=50u vto=0.7 tox=50n mfg=X)
+.model Mmfg2 NMOS(level=3 kp=50u vto=0.7 tox=50n mfg=none)
+.model Mad0 NMOS(level=3 kp=50u vto=0.7 tox=50n ad=0)
+.model Mad1 NMOS(level=3 kp=50u vto=0.7 tox=50n ad=10p)
+.model Mad2 NMOS(level=3 kp=50u vto=0.7 tox=50n ad=100p)
+.model Mas0 NMOS(level=3 kp=50u vto=0.7 tox=50n as=0)
+.model Mas1 NMOS(level=3 kp=50u vto=0.7 tox=50n as=10p)
+.model Mas2 NMOS(level=3 kp=50u vto=0.7 tox=50n as=100p)
+.model Mpd0 NMOS(level=3 kp=50u vto=0.7 tox=50n pd=0)
+.model Mpd1 NMOS(level=3 kp=50u vto=0.7 tox=50n pd=10u)
+.model Mpd2 NMOS(level=3 kp=50u vto=0.7 tox=50n pd=100u)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

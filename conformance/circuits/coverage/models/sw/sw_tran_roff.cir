@@ -1,0 +1,20 @@
+* Voltage-controlled switch SW (level 1), tran bench: roff
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(nbase),V(nroff0),V(nroff1),V(nroff2)
+V1 a 0 1
+Vc c 0 PWL(0 -2 1m 3 2m -2)
+Rbase a nbase 1k
+Sbase nbase 0 c 0 MB
+Rroff0 a nroff0 1k
+Sroff0 nroff0 0 c 0 Mroff0
+Rroff1 a nroff1 1k
+Sroff1 nroff1 0 c 0 Mroff1
+Rroff2 a nroff2 1k
+Sroff2 nroff2 0 c 0 Mroff2
+.model MB SW(ron=1 roff=1e6 vt=0.5)
+.model Mroff0 SW(ron=1 roff=1e3 vt=0.5)
+.model Mroff1 SW(ron=1 roff=1e6 vt=0.5)
+.model Mroff2 SW(ron=1 roff=1e12 vt=0.5)
+.save V(nbase) V(nroff0) V(nroff1) V(nroff2)
+.tran 0 2m 0 1u
+.options numdgt=16 plotwinsize=0
+.end

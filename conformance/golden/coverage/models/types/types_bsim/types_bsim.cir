@@ -1,0 +1,24 @@
+* BSIM3 (level 8/49) and BSIM4 (14/54), NMOS and PMOS, all-default cards
+Vd d 0 0
+Vg g 0 0
+Edp dp 0 d 0 -1
+Egp gp 0 g 0 -1
+MN8 d g 0 0 MN8x L=0.5u W=5u
+MP8 dp gp 0 0 MP8x L=0.5u W=5u
+MN49 d g 0 0 MN49x L=0.5u W=5u
+MP49 dp gp 0 0 MP49x L=0.5u W=5u
+MN14 d g 0 0 MN14x L=0.5u W=5u
+MP14 dp gp 0 0 MP14x L=0.5u W=5u
+MN54 d g 0 0 MN54x L=0.5u W=5u
+MP54 dp gp 0 0 MP54x L=0.5u W=5u
+.model MN8x NMOS(level=8)
+.model MP8x PMOS(level=8)
+.model MN49x NMOS(level=49)
+.model MP49x PMOS(level=49)
+.model MN14x NMOS(level=14)
+.model MP14x PMOS(level=14)
+.model MN54x NMOS(level=54)
+.model MP54x PMOS(level=54)
+.dc Vd -0.3 3 0.3 Vg 0 3 0.5
+.options numdgt=16 plotwinsize=0
+.end

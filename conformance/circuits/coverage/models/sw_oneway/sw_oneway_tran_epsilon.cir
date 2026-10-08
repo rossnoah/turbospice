@@ -1,0 +1,20 @@
+* Voltage-controlled switch SW (level 2), tran bench: epsilon
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(nbase),V(nepsilon0),V(nepsilon1),V(nepsilon2)
+V1 a 0 1
+Vc c 0 PWL(0 -2 1m 3 2m -2)
+Rbase a nbase 1k
+Sbase nbase 0 c 0 MB
+Repsilon0 a nepsilon0 1k
+Sepsilon0 nepsilon0 0 c 0 Mepsilon0
+Repsilon1 a nepsilon1 1k
+Sepsilon1 nepsilon1 0 c 0 Mepsilon1
+Repsilon2 a nepsilon2 1k
+Sepsilon2 nepsilon2 0 c 0 Mepsilon2
+.model MB SW(level=2 ron=1 roff=1e6 vt=0.5 vh=-0.1)
+.model Mepsilon0 SW(level=2 ron=1 roff=1e6 vt=0.5 vh=-0.1 epsilon=1e-3)
+.model Mepsilon1 SW(level=2 ron=1 roff=1e6 vt=0.5 vh=-0.1 epsilon=0.1)
+.model Mepsilon2 SW(level=2 ron=1 roff=1e6 vt=0.5 vh=-0.1 epsilon=1)
+.save V(nbase) V(nepsilon0) V(nepsilon1) V(nepsilon2)
+.tran 0 2m 0 1u
+.options numdgt=16 plotwinsize=0
+.end

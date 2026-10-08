@@ -1,0 +1,16 @@
+* Lossy transmission line LTRA, tran bench: v2
+V1 a 0 PULSE(0 1 0 0.2n 0.2n 5n 20n)
+Rs a i 50
+Obase i 0 obase 0 MB
+Rbase obase 0 50
+Oipv20 i 0 oipv20 0 MB v2=0
+Ripv20 oipv20 0 50
+Oipv21 i 0 oipv21 0 MB v2=0.5
+Ripv21 oipv21 0 50
+Oipv22 i 0 oipv22 0 MB v2=1
+Ripv22 oipv22 0 50
+.model MB LTRA(len=0.2 R=0.5 L=2.5e-7 C=1e-10)
+.save V(obase) V(oipv20) V(oipv21) V(oipv22)
+.tran 0 20n 0 0.2n
+.options numdgt=16 plotwinsize=0
+.end

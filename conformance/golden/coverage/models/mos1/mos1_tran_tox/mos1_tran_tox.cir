@@ -1,0 +1,25 @@
+* MOSFET level 1, tran bench: tox
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dtox0),V(dtox1),V(dtox2)
+Vdd vdd 0 5
+Vg g 0 PULSE(0 5 50n 2n 2n 200n 500n)
+Vb b 0 0
+Rgbase g gbase 1k
+Mbase dbase gbase 0 b MB L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rbase vdd dbase 10k
+Rgtox0 g gtox0 1k
+Mtox0 dtox0 gtox0 0 b Mtox0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rtox0 vdd dtox0 10k
+Rgtox1 g gtox1 1k
+Mtox1 dtox1 gtox1 0 b Mtox1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rtox1 vdd dtox1 10k
+Rgtox2 g gtox2 1k
+Mtox2 dtox2 gtox2 0 b Mtox2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rtox2 vdd dtox2 10k
+.model MB NMOS(level=1 kp=50u vto=0.7)
+.model Mtox0 NMOS(level=1 kp=50u vto=0.7 tox=10n)
+.model Mtox1 NMOS(level=1 kp=50u vto=0.7 tox=30n)
+.model Mtox2 NMOS(level=1 kp=50u vto=0.7 tox=100n)
+.save V(gbase) V(dbase) V(gtox0) V(dtox0) V(gtox1) V(dtox1) V(gtox2) V(dtox2)
+.tran 0 500n 0 0.5n
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,57 @@
+* BJT Gummel-Poon, temp bench: tvaf1 tvaf2 tvar1 tvar2 tikf1 tikf2 tbvcbo1 tbvcbo2
+Vb b 0 0
+Vc c 0 2
+Qbase c b 0 MB
+Qtvaf10 c b 0 Mtvaf10
+Qtvaf11 c b 0 Mtvaf11
+Qtvaf12 c b 0 Mtvaf12
+Qtvaf20 c b 0 Mtvaf20
+Qtvaf21 c b 0 Mtvaf21
+Qtvaf22 c b 0 Mtvaf22
+Qtvar10 c b 0 Mtvar10
+Qtvar11 c b 0 Mtvar11
+Qtvar12 c b 0 Mtvar12
+Qtvar20 c b 0 Mtvar20
+Qtvar21 c b 0 Mtvar21
+Qtvar22 c b 0 Mtvar22
+Qtikf10 c b 0 Mtikf10
+Qtikf11 c b 0 Mtikf11
+Qtikf12 c b 0 Mtikf12
+Qtikf20 c b 0 Mtikf20
+Qtikf21 c b 0 Mtikf21
+Qtikf22 c b 0 Mtikf22
+Qtbvcbo10 c b 0 Mtbvcbo10
+Qtbvcbo11 c b 0 Mtbvcbo11
+Qtbvcbo12 c b 0 Mtbvcbo12
+Qtbvcbo20 c b 0 Mtbvcbo20
+Qtbvcbo21 c b 0 Mtbvcbo21
+Qtbvcbo22 c b 0 Mtbvcbo22
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mtvaf10 NPN(Rb=100 Rc=5 Re=1 vaf=20 tvaf1=-5e-3)
+.model Mtvaf11 NPN(Rb=100 Rc=5 Re=1 vaf=20 tvaf1=1e-3)
+.model Mtvaf12 NPN(Rb=100 Rc=5 Re=1 vaf=20 tvaf1=1e-2)
+.model Mtvaf20 NPN(Rb=100 Rc=5 Re=1 vaf=20 tvaf2=-5e-5)
+.model Mtvaf21 NPN(Rb=100 Rc=5 Re=1 vaf=20 tvaf2=1e-5)
+.model Mtvaf22 NPN(Rb=100 Rc=5 Re=1 vaf=20 tvaf2=1e-4)
+.model Mtvar10 NPN(Rb=100 Rc=5 Re=1 var=10 tvar1=-5e-3)
+.model Mtvar11 NPN(Rb=100 Rc=5 Re=1 var=10 tvar1=1e-3)
+.model Mtvar12 NPN(Rb=100 Rc=5 Re=1 var=10 tvar1=1e-2)
+.model Mtvar20 NPN(Rb=100 Rc=5 Re=1 var=10 tvar2=-5e-5)
+.model Mtvar21 NPN(Rb=100 Rc=5 Re=1 var=10 tvar2=1e-5)
+.model Mtvar22 NPN(Rb=100 Rc=5 Re=1 var=10 tvar2=1e-4)
+.model Mtikf10 NPN(Rb=100 Rc=5 Re=1 ikf=1e-3 tikf1=-5e-3)
+.model Mtikf11 NPN(Rb=100 Rc=5 Re=1 ikf=1e-3 tikf1=1e-3)
+.model Mtikf12 NPN(Rb=100 Rc=5 Re=1 ikf=1e-3 tikf1=1e-2)
+.model Mtikf20 NPN(Rb=100 Rc=5 Re=1 ikf=1e-3 tikf2=-5e-5)
+.model Mtikf21 NPN(Rb=100 Rc=5 Re=1 ikf=1e-3 tikf2=1e-5)
+.model Mtikf22 NPN(Rb=100 Rc=5 Re=1 ikf=1e-3 tikf2=1e-4)
+.model Mtbvcbo10 NPN(Rb=100 Rc=5 Re=1 bvcbo=5 tbvcbo1=-1e-3)
+.model Mtbvcbo11 NPN(Rb=100 Rc=5 Re=1 bvcbo=5 tbvcbo1=1e-4)
+.model Mtbvcbo12 NPN(Rb=100 Rc=5 Re=1 bvcbo=5 tbvcbo1=1e-3)
+.model Mtbvcbo20 NPN(Rb=100 Rc=5 Re=1 bvcbo=5 tbvcbo2=-1e-5)
+.model Mtbvcbo21 NPN(Rb=100 Rc=5 Re=1 bvcbo=5 tbvcbo2=1e-6)
+.model Mtbvcbo22 NPN(Rb=100 Rc=5 Re=1 bvcbo=5 tbvcbo2=1e-5)
+.dc Vb 0.3 1.2 0.05
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

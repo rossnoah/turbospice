@@ -1,0 +1,24 @@
+* MOSFET levels 1/2/3/6, NMOS and PMOS (default parameters); PMOS biased mirrored
+Vd d 0 0
+Vg g 0 0
+Edp dp 0 d 0 -1
+Egp gp 0 g 0 -1
+MN1 d g 0 0 MN1x L=2u W=20u
+MP1 dp gp 0 0 MP1x L=2u W=20u
+MN2 d g 0 0 MN2x L=2u W=20u
+MP2 dp gp 0 0 MP2x L=2u W=20u
+MN3 d g 0 0 MN3x L=2u W=20u
+MP3 dp gp 0 0 MP3x L=2u W=20u
+MN6 d g 0 0 MN6x L=2u W=20u
+MP6 dp gp 0 0 MP6x L=2u W=20u
+.model MN1x NMOS(level=1 vto=0.7)
+.model MP1x PMOS(level=1 vto=-0.7)
+.model MN2x NMOS(level=2 vto=0.7)
+.model MP2x PMOS(level=2 vto=-0.7)
+.model MN3x NMOS(level=3 vto=0.7)
+.model MP3x PMOS(level=3 vto=-0.7)
+.model MN6x NMOS(level=6 vto=0.7)
+.model MP6x PMOS(level=6 vto=-0.7)
+.dc Vd -0.5 5 0.5 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

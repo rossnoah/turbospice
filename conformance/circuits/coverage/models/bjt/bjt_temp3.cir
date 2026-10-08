@@ -1,0 +1,21 @@
+* BJT Gummel-Poon, temp bench: tre1 tre2
+Vb b 0 0
+Vc c 0 2
+Qbase c b 0 MB
+Qtre10 c b 0 Mtre10
+Qtre11 c b 0 Mtre11
+Qtre12 c b 0 Mtre12
+Qtre20 c b 0 Mtre20
+Qtre21 c b 0 Mtre21
+Qtre22 c b 0 Mtre22
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mtre10 NPN(Rb=100 Rc=5 re=10 tre1=-5e-3)
+.model Mtre11 NPN(Rb=100 Rc=5 re=10 tre1=1e-3)
+.model Mtre12 NPN(Rb=100 Rc=5 re=10 tre1=1e-2)
+.model Mtre20 NPN(Rb=100 Rc=5 re=10 tre2=-5e-5)
+.model Mtre21 NPN(Rb=100 Rc=5 re=10 tre2=1e-5)
+.model Mtre22 NPN(Rb=100 Rc=5 re=10 tre2=1e-4)
+.dc Vb 0.3 1.2 0.05
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

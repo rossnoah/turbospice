@@ -1,0 +1,41 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_12566_16204/mos1_ac1.cir
+Start Time: Thu Oct  8 04:27:25 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Instance "Mbase": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcgso0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcgso1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcgso2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcgdo0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcgdo1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcgdo2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcgbo0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcgbo1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcgbo2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcbd0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcbd1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcbd2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcbs0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcbs1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcbs2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcj0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcj1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcj2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mmj0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mmj1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mmj2": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcjsw0": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcjsw1": Length shorter than recommended for a level 1 MOSFET.
+Instance "Mcjsw2": Length shorter than recommended for a level 1 MOSFET.
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.163 seconds.
+Total iterations: 8
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_12566_16204/mos1_ac1.cir
+

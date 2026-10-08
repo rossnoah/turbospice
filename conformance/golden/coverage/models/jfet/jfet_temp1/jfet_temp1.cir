@@ -1,0 +1,57 @@
+* JFET NJF, temp bench: betatce vtotc xti tnom t_measured tref t_abs t_rel_gobal
+Vd d 0 5
+Vg g 0 0
+Jbase d g 0 MB
+Jbetatce0 d g 0 Mbetatce0
+Jbetatce1 d g 0 Mbetatce1
+Jbetatce2 d g 0 Mbetatce2
+Jvtotc0 d g 0 Mvtotc0
+Jvtotc1 d g 0 Mvtotc1
+Jvtotc2 d g 0 Mvtotc2
+Jxti0 d g 0 Mxti0
+Jxti1 d g 0 Mxti1
+Jxti2 d g 0 Mxti2
+Jtnom0 d g 0 Mtnom0
+Jtnom1 d g 0 Mtnom1
+Jtnom2 d g 0 Mtnom2
+Jtmeasured0 d g 0 Mtmeasured0
+Jtmeasured1 d g 0 Mtmeasured1
+Jtmeasured2 d g 0 Mtmeasured2
+Jtref0 d g 0 Mtref0
+Jtref1 d g 0 Mtref1
+Jtref2 d g 0 Mtref2
+Jtabs0 d g 0 Mtabs0
+Jtabs1 d g 0 Mtabs1
+Jtabs2 d g 0 Mtabs2
+Jtrelgobal0 d g 0 Mtrelgobal0
+Jtrelgobal1 d g 0 Mtrelgobal1
+Jtrelgobal2 d g 0 Mtrelgobal2
+.model MB NJF(vto=-2 beta=1e-3 rd=1 rs=1)
+.model Mbetatce0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 betatce=-1)
+.model Mbetatce1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 betatce=-0.5)
+.model Mbetatce2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 betatce=0.5)
+.model Mvtotc0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 vtotc=-5e-3)
+.model Mvtotc1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 vtotc=-2e-3)
+.model Mvtotc2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 vtotc=2e-3)
+.model Mxti0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 is=1e-12 xti=0)
+.model Mxti1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 is=1e-12 xti=3)
+.model Mxti2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 is=1e-12 xti=6)
+.model Mtnom0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 tnom=-20)
+.model Mtnom1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 tnom=27)
+.model Mtnom2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 tnom=100)
+.model Mtmeasured0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 t_measured=0)
+.model Mtmeasured1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 t_measured=50)
+.model Mtmeasured2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 t_measured=90)
+.model Mtref0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 tref=-10)
+.model Mtref1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 tref=40)
+.model Mtref2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 tref=80)
+.model Mtabs0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 t_abs=-20)
+.model Mtabs1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 t_abs=50)
+.model Mtabs2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 t_abs=100)
+.model Mtrelgobal0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 t_rel_gobal=-10)
+.model Mtrelgobal1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 t_rel_gobal=10)
+.model Mtrelgobal2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 t_rel_gobal=50)
+.dc Vg -3 0.5 0.25
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

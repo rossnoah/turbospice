@@ -1,0 +1,39 @@
+* JFET NJF, dc bench: nlev gdsnoi mfg area m off ic-vds ic-vgs
+Vd d 0 0
+Vg g 0 0
+Jbase d g 0 MB
+Jnlev0 d g 0 Mnlev0
+Jnlev1 d g 0 Mnlev1
+Jnlev2 d g 0 Mnlev2
+Jgdsnoi0 d g 0 Mgdsnoi0
+Jgdsnoi1 d g 0 Mgdsnoi1
+Jgdsnoi2 d g 0 Mgdsnoi2
+Jmfg0 d g 0 Mmfg0
+Jmfg1 d g 0 Mmfg1
+Jmfg2 d g 0 Mmfg2
+Jiparea0 d g 0 MB area=0.1
+Jiparea1 d g 0 MB area=2
+Jiparea2 d g 0 MB area=10
+Jipm0 d g 0 MB m=0.5
+Jipm1 d g 0 MB m=2
+Jipm2 d g 0 MB m=7
+Jipoff0 d g 0 MB off
+Jipicvds0 d g 0 MB ic-vds=1
+Jipicvds1 d g 0 MB ic-vds=2
+Jipicvds2 d g 0 MB ic-vds=3
+Jipicvgs0 d g 0 MB ic-vgs=-1
+Jipicvgs1 d g 0 MB ic-vgs=-0.5
+Jipicvgs2 d g 0 MB ic-vgs=0
+.model MB NJF(vto=-2 beta=1e-3 rd=1 rs=1)
+.model Mnlev0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 nlev=1)
+.model Mnlev1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 nlev=2)
+.model Mnlev2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 nlev=3)
+.model Mgdsnoi0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 gdsnoi=0.5)
+.model Mgdsnoi1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 gdsnoi=1)
+.model Mgdsnoi2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 gdsnoi=2)
+.model Mmfg0 NJF(vto=-2 beta=1e-3 rd=1 rs=1 mfg=Acme)
+.model Mmfg1 NJF(vto=-2 beta=1e-3 rd=1 rs=1 mfg=X)
+.model Mmfg2 NJF(vto=-2 beta=1e-3 rd=1 rs=1 mfg=none)
+.dc Vd -1 9 2 Vg -3 0.5 0.5
+.options numdgt=16 plotwinsize=0
+.end

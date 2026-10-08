@@ -1,0 +1,32 @@
+* Diode D (Berkeley + idealized), dc bench: area m mfactor mfact n perim rpar off
+V1 a 0 0
+Dbase a 0 MB
+Diparea0 a 0 MB area=0.1
+Diparea1 a 0 MB area=2
+Diparea2 a 0 MB area=10
+Dipm0 a 0 MB m=0.5
+Dipm1 a 0 MB m=2
+Dipm2 a 0 MB m=7
+Dipmfactor0 a 0 MB mfactor=3
+Dipmfactor1 a 0 MB mfactor=3
+Dipmfactor2 a 0 MB mfactor=3
+Dipmfact0 a 0 MB mfact=2
+Dipmfact1 a 0 MB mfact=2
+Dipmfact2 a 0 MB mfact=2
+Dipn0 a 0 MB n=2
+Dipn1 a 0 MB n=3
+Dipn2 a 0 MB n=5
+Dipperim0 a 0 Mipperim0 perim=0.5
+Dipperim1 a 0 Mipperim1 perim=2
+Dipperim2 a 0 Mipperim2 perim=5
+Diprpar0 a 0 MB rpar=10
+Diprpar1 a 0 MB rpar=1k
+Diprpar2 a 0 MB rpar=1e6
+Dipoff0 a 0 MB off
+.model MB D(Rs=10)
+.model Mipperim0 D(Rs=10 isw=1e-11)
+.model Mipperim1 D(Rs=10 isw=1e-11)
+.model Mipperim2 D(Rs=10 isw=1e-11)
+.dc V1 -10 1.5 0.125
+.options numdgt=16 plotwinsize=0
+.end

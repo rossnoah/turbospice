@@ -1,0 +1,56 @@
+* VDMOS, dc bench: rds is n bv ibv nbv a phi
+Vd d 0 0
+Vg g 0 0
+Mbase d g 0 MB
+Mrds0 d g 0 Mrds0
+Mrds1 d g 0 Mrds1
+Mrds2 d g 0 Mrds2
+Mis0 d g 0 Mis0
+Mis1 d g 0 Mis1
+Mis2 d g 0 Mis2
+Mn0 d g 0 Mn0
+Mn1 d g 0 Mn1
+Mn2 d g 0 Mn2
+Mbv0 d g 0 Mbv0
+Mbv1 d g 0 Mbv1
+Mbv2 d g 0 Mbv2
+Mibv0 d g 0 Mibv0
+Mibv1 d g 0 Mibv1
+Mibv2 d g 0 Mibv2
+Mnbv0 d g 0 Mnbv0
+Mnbv1 d g 0 Mnbv1
+Mnbv2 d g 0 Mnbv2
+Ma0 d g 0 Ma0
+Ma1 d g 0 Ma1
+Ma2 d g 0 Ma2
+Mphi0 d g 0 Mphi0
+Mphi1 d g 0 Mphi1
+Mphi2 d g 0 Mphi2
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mrds0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rds=1e3)
+.model Mrds1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rds=1e6)
+.model Mrds2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rds=1e9)
+.model Mis0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 is=1e-16)
+.model Mis1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 is=1e-14)
+.model Mis2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 is=1e-10)
+.model Mn0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 n=0.8)
+.model Mn1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 n=1)
+.model Mn2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 n=2)
+.model Mbv0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 bv=5)
+.model Mbv1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 bv=10)
+.model Mbv2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 bv=18)
+.model Mibv0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 bv=10 ibv=1e-6)
+.model Mibv1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 bv=10 ibv=1e-3)
+.model Mibv2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 bv=10 ibv=0.1)
+.model Mnbv0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 bv=10 nbv=0.5)
+.model Mnbv1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 bv=10 nbv=2)
+.model Mnbv2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 bv=10 nbv=5)
+.model Ma0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 a=0.5)
+.model Ma1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 a=1)
+.model Ma2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 a=2)
+.model Mphi0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 phi=0.4)
+.model Mphi1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 phi=0.6)
+.model Mphi2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 phi=1)
+.dc Vd -0.8 20 2.6 Vg 0 10 2.5
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,9 @@
+* Diode D (Berkeley + idealized): noise vs area (0.1, 1, 10)
+V1 a 0 0.8
+R1 a n 1k
+D1 n 0 MB area={pv}
+.model MB D(Rs=10 kf=1e-14)
+.step param pv list 0.1 1 10
+.noise V(n) V1 dec 5 1 100k
+.options numdgt=16 plotwinsize=0
+.end

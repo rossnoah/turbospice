@@ -1,0 +1,63 @@
+* BJT Gummel-Poon, ac bench: ptf qco rb area m temp
+Vcc vcc 0 5
+Vb b 0 0.75 AC 1
+Qbase cbase b 0 MB
+Rcbase vcc cbase 1k
+Qptf0 cptf0 b 0 Mptf0
+Rcptf0 vcc cptf0 1k
+Qptf1 cptf1 b 0 Mptf1
+Rcptf1 vcc cptf1 1k
+Qptf2 cptf2 b 0 Mptf2
+Rcptf2 vcc cptf2 1k
+Qqco0 cqco0 b 0 Mqco0
+Rcqco0 vcc cqco0 1k
+Qqco1 cqco1 b 0 Mqco1
+Rcqco1 vcc cqco1 1k
+Qqco2 cqco2 b 0 Mqco2
+Rcqco2 vcc cqco2 1k
+Qrb0 crb0 b 0 Mrb0
+Rcrb0 vcc crb0 1k
+Qrb1 crb1 b 0 Mrb1
+Rcrb1 vcc crb1 1k
+Qrb2 crb2 b 0 Mrb2
+Rcrb2 vcc crb2 1k
+Qiparea0 ciparea0 b 0 Miparea0 area=0.1
+Rciparea0 vcc ciparea0 1k
+Qiparea1 ciparea1 b 0 Miparea1 area=2
+Rciparea1 vcc ciparea1 1k
+Qiparea2 ciparea2 b 0 Miparea2 area=10
+Rciparea2 vcc ciparea2 1k
+Qipm0 cipm0 b 0 Mipm0 m=0.5
+Rcipm0 vcc cipm0 1k
+Qipm1 cipm1 b 0 Mipm1 m=2
+Rcipm1 vcc cipm1 1k
+Qipm2 cipm2 b 0 Mipm2 m=7
+Rcipm2 vcc cipm2 1k
+Qiptemp0 ciptemp0 b 0 Miptemp0 temp=-40
+Rciptemp0 vcc ciptemp0 1k
+Qiptemp1 ciptemp1 b 0 Miptemp1 temp=60
+Rciptemp1 vcc ciptemp1 1k
+Qiptemp2 ciptemp2 b 0 Miptemp2 temp=150
+Rciptemp2 vcc ciptemp2 1k
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mptf0 NPN(Rb=100 Rc=5 Re=1 tf=100p ptf=0)
+.model Mptf1 NPN(Rb=100 Rc=5 Re=1 tf=100p ptf=30)
+.model Mptf2 NPN(Rb=100 Rc=5 Re=1 tf=100p ptf=90)
+.model Mqco0 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=50 qco=1e-13)
+.model Mqco1 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=50 qco=1e-12)
+.model Mqco2 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=50 qco=1e-10)
+.model Mrb0 NPN(rb=10 Rc=5 Re=1)
+.model Mrb1 NPN(rb=500 Rc=5 Re=1)
+.model Mrb2 NPN(rb=5000 Rc=5 Re=1)
+.model Miparea0 NPN(Rb=100 Rc=5 Re=1 cje=1p cjc=1p tf=100p)
+.model Miparea1 NPN(Rb=100 Rc=5 Re=1 cje=1p cjc=1p tf=100p)
+.model Miparea2 NPN(Rb=100 Rc=5 Re=1 cje=1p cjc=1p tf=100p)
+.model Mipm0 NPN(Rb=100 Rc=5 Re=1 cje=1p tf=100p)
+.model Mipm1 NPN(Rb=100 Rc=5 Re=1 cje=1p tf=100p)
+.model Mipm2 NPN(Rb=100 Rc=5 Re=1 cje=1p tf=100p)
+.model Miptemp0 NPN(Rb=100 Rc=5 Re=1 cje=1p tf=100p)
+.model Miptemp1 NPN(Rb=100 Rc=5 Re=1 cje=1p tf=100p)
+.model Miptemp2 NPN(Rb=100 Rc=5 Re=1 cje=1p tf=100p)
+.ac dec 3 10k 10G
+.options numdgt=16 plotwinsize=0
+.end

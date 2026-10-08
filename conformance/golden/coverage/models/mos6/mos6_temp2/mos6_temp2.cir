@@ -1,0 +1,16 @@
+* MOSFET level 6, temp bench: kc
+Vd d 0 3
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mkc0 d g 0 b Mkc0 L=2u W=20u
+Mkc1 d g 0 b Mkc1 L=2u W=20u
+Mkc2 d g 0 b Mkc2 L=2u W=20u
+.model MB NMOS(level=6 kc=5e-5 vto=0.7)
+.model Mkc0 NMOS(level=6 kc=1e-5 vto=0.7)
+.model Mkc1 NMOS(level=6 kc=5e-5 vto=0.7)
+.model Mkc2 NMOS(level=6 kc=2e-4 vto=0.7)
+.dc Vg 0 5 0.25
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

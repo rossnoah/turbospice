@@ -1,0 +1,11 @@
+* BJT model types LNPN and LPNP (lateral, substrate on the base side)
+Vb b 0 0
+Vc c 0 0
+Vs s 0 0
+Q3 c b 0 s QLN
+Q4 c b 0 s QLP
+.model QLN LNPN(Rb=100 Rc=5 Re=1 Is=1e-15 Bf=80 Cjs=1p Iss=1e-16)
+.model QLP LPNP(Rb=100 Rc=5 Re=1 Is=1e-15 Bf=80 Cjs=1p Iss=1e-16)
+.dc Vb -1.2 1.2 0.1 Vc -5 5 2.5
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,24 @@
+* VDMOS, tran_th bench: r4
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dr40),V(dr41),V(dr42)
+Vdd vdd 0 20
+Vg g 0 PULSE(0 10 100n 5n 5n 500n 1.2u)
+Rgbase g gbase 10
+Mbase dbase gbase 0 MB
+Rbase vdd dbase 10
+Rgr40 g gr40 10
+Mr40 dr40 gr40 0 Mr40
+Rr40 vdd dr40 10
+Rgr41 g gr41 10
+Mr41 dr41 gr41 0 Mr41
+Rr41 vdd dr41 10
+Rgr42 g gr42 10
+Mr42 dr42 gr42 0 Mr42
+Rr42 vdd dr42 10
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mr40 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 r1=1 c1=1e-4 r4=0.1)
+.model Mr41 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 r1=1 c1=1e-4 r4=1)
+.model Mr42 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 r1=1 c1=1e-4 r4=10)
+.save V(gbase) V(dbase) V(gr40) V(dr40) V(gr41) V(dr41) V(gr42) V(dr42)
+.tran 0 1.2u 0 1.2n
+.options numdgt=16 plotwinsize=0
+.end

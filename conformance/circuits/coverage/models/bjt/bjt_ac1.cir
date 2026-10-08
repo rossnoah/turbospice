@@ -1,0 +1,81 @@
+* BJT Gummel-Poon, ac bench: cje vje pe mje me cjc vjc pc
+Vcc vcc 0 5
+Vb b 0 0.75 AC 1
+Qbase cbase b 0 MB
+Rcbase vcc cbase 1k
+Qcje0 ccje0 b 0 Mcje0
+Rccje0 vcc ccje0 1k
+Qcje1 ccje1 b 0 Mcje1
+Rccje1 vcc ccje1 1k
+Qcje2 ccje2 b 0 Mcje2
+Rccje2 vcc ccje2 1k
+Qvje0 cvje0 b 0 Mvje0
+Rcvje0 vcc cvje0 1k
+Qvje1 cvje1 b 0 Mvje1
+Rcvje1 vcc cvje1 1k
+Qvje2 cvje2 b 0 Mvje2
+Rcvje2 vcc cvje2 1k
+Qpe0 cpe0 b 0 Mpe0
+Rcpe0 vcc cpe0 1k
+Qpe1 cpe1 b 0 Mpe1
+Rcpe1 vcc cpe1 1k
+Qpe2 cpe2 b 0 Mpe2
+Rcpe2 vcc cpe2 1k
+Qmje0 cmje0 b 0 Mmje0
+Rcmje0 vcc cmje0 1k
+Qmje1 cmje1 b 0 Mmje1
+Rcmje1 vcc cmje1 1k
+Qmje2 cmje2 b 0 Mmje2
+Rcmje2 vcc cmje2 1k
+Qme0 cme0 b 0 Mme0
+Rcme0 vcc cme0 1k
+Qme1 cme1 b 0 Mme1
+Rcme1 vcc cme1 1k
+Qme2 cme2 b 0 Mme2
+Rcme2 vcc cme2 1k
+Qcjc0 ccjc0 b 0 Mcjc0
+Rccjc0 vcc ccjc0 1k
+Qcjc1 ccjc1 b 0 Mcjc1
+Rccjc1 vcc ccjc1 1k
+Qcjc2 ccjc2 b 0 Mcjc2
+Rccjc2 vcc ccjc2 1k
+Qvjc0 cvjc0 b 0 Mvjc0
+Rcvjc0 vcc cvjc0 1k
+Qvjc1 cvjc1 b 0 Mvjc1
+Rcvjc1 vcc cvjc1 1k
+Qvjc2 cvjc2 b 0 Mvjc2
+Rcvjc2 vcc cvjc2 1k
+Qpc0 cpc0 b 0 Mpc0
+Rcpc0 vcc cpc0 1k
+Qpc1 cpc1 b 0 Mpc1
+Rcpc1 vcc cpc1 1k
+Qpc2 cpc2 b 0 Mpc2
+Rcpc2 vcc cpc2 1k
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mcje0 NPN(Rb=100 Rc=5 Re=1 cje=0.1p)
+.model Mcje1 NPN(Rb=100 Rc=5 Re=1 cje=1p)
+.model Mcje2 NPN(Rb=100 Rc=5 Re=1 cje=10p)
+.model Mvje0 NPN(Rb=100 Rc=5 Re=1 cje=1p vje=0.4)
+.model Mvje1 NPN(Rb=100 Rc=5 Re=1 cje=1p vje=0.75)
+.model Mvje2 NPN(Rb=100 Rc=5 Re=1 cje=1p vje=1.2)
+.model Mpe0 NPN(Rb=100 Rc=5 Re=1 cje=1p pe=0.4)
+.model Mpe1 NPN(Rb=100 Rc=5 Re=1 cje=1p pe=0.75)
+.model Mpe2 NPN(Rb=100 Rc=5 Re=1 cje=1p pe=1.2)
+.model Mmje0 NPN(Rb=100 Rc=5 Re=1 cje=1p mje=0.2)
+.model Mmje1 NPN(Rb=100 Rc=5 Re=1 cje=1p mje=0.33)
+.model Mmje2 NPN(Rb=100 Rc=5 Re=1 cje=1p mje=0.6)
+.model Mme0 NPN(Rb=100 Rc=5 Re=1 cje=1p me=0.2)
+.model Mme1 NPN(Rb=100 Rc=5 Re=1 cje=1p me=0.33)
+.model Mme2 NPN(Rb=100 Rc=5 Re=1 cje=1p me=0.6)
+.model Mcjc0 NPN(Rb=100 Rc=5 Re=1 cjc=0.1p)
+.model Mcjc1 NPN(Rb=100 Rc=5 Re=1 cjc=1p)
+.model Mcjc2 NPN(Rb=100 Rc=5 Re=1 cjc=10p)
+.model Mvjc0 NPN(Rb=100 Rc=5 Re=1 cjc=1p vjc=0.4)
+.model Mvjc1 NPN(Rb=100 Rc=5 Re=1 cjc=1p vjc=0.75)
+.model Mvjc2 NPN(Rb=100 Rc=5 Re=1 cjc=1p vjc=1.2)
+.model Mpc0 NPN(Rb=100 Rc=5 Re=1 cjc=1p pc=0.4)
+.model Mpc1 NPN(Rb=100 Rc=5 Re=1 cjc=1p pc=0.75)
+.model Mpc2 NPN(Rb=100 Rc=5 Re=1 cjc=1p pc=1.2)
+.ac dec 3 10k 10G
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,18 @@
+* Capacitor CAP model, ac bench: mtbf pppkg trtol noiseless
+V1 a 0 1 AC 1
+Cbase a 0 MB 1n
+Cipmtbf0 a 0 MB 1n mtbf=1
+Cipmtbf1 a 0 MB 1n mtbf=2
+Cipmtbf2 a 0 MB 1n mtbf=3
+Cippppkg0 a 0 MB 1n pppkg=1
+Cippppkg1 a 0 MB 1n pppkg=2
+Cippppkg2 a 0 MB 1n pppkg=4
+Ciptrtol0 a 0 MB 1n trtol=1
+Ciptrtol1 a 0 MB 1n trtol=2
+Ciptrtol2 a 0 MB 1n trtol=7
+Cipnoiseless0 a 0 MB 1n noiseless
+.model MB CAP
+.ac lin 3 1e5 1e6
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

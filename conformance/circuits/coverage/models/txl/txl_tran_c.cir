@@ -1,0 +1,19 @@
+* TXL lossy line, tran bench: c
+V1 a 0 PULSE(0 1 0 0.2n 0.2n 5n 20n)
+Rs a i 50
+Ybase i 0 obase 0 MB
+Rbase obase 0 50
+Yc0 i 0 oc0 0 Mc0
+Rc0 oc0 0 50
+Yc1 i 0 oc1 0 Mc1
+Rc1 oc1 0 50
+Yc2 i 0 oc2 0 Mc2
+Rc2 oc2 0 50
+.model MB TXL(R=0.5 L=2.5e-7 G=0 C=1e-10 length=0.2)
+.model Mc0 TXL(R=0.5 L=2.5e-7 G=0 c=2e-11 length=0.2)
+.model Mc1 TXL(R=0.5 L=2.5e-7 G=0 c=1e-10 length=0.2)
+.model Mc2 TXL(R=0.5 L=2.5e-7 G=0 c=4e-10 length=0.2)
+.save V(obase) V(oc0) V(oc1) V(oc2)
+.tran 0 20n 0 0.2n
+.options numdgt=16 plotwinsize=0
+.end

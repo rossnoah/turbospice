@@ -1,0 +1,55 @@
+* Diode D (Berkeley + idealized), dc bench: ikf ik isr nr isw ns rsw perim
+V1 a 0 0
+Dbase a 0 MB
+Dikf0 a 0 Mikf0
+Dikf1 a 0 Mikf1
+Dikf2 a 0 Mikf2
+Dik0 a 0 Mik0
+Dik1 a 0 Mik1
+Dik2 a 0 Mik2
+Disr0 a 0 Misr0
+Disr1 a 0 Misr1
+Disr2 a 0 Misr2
+Dnr0 a 0 Mnr0
+Dnr1 a 0 Mnr1
+Dnr2 a 0 Mnr2
+Disw0 a 0 Misw0
+Disw1 a 0 Misw1
+Disw2 a 0 Misw2
+Dns0 a 0 Mns0
+Dns1 a 0 Mns1
+Dns2 a 0 Mns2
+Drsw0 a 0 Mrsw0
+Drsw1 a 0 Mrsw1
+Drsw2 a 0 Mrsw2
+Dperim0 a 0 Mperim0
+Dperim1 a 0 Mperim1
+Dperim2 a 0 Mperim2
+.model MB D(Rs=10)
+.model Mikf0 D(Rs=10 ikf=1e-4)
+.model Mikf1 D(Rs=10 ikf=1e-2)
+.model Mikf2 D(Rs=10 ikf=1)
+.model Mik0 D(Rs=10 ik=1e-3)
+.model Mik1 D(Rs=10 ik=1e-1)
+.model Mik2 D(Rs=10 ik=10)
+.model Misr0 D(Rs=10 isr=1e-12)
+.model Misr1 D(Rs=10 isr=1e-9)
+.model Misr2 D(Rs=10 isr=1e-7)
+.model Mnr0 D(Rs=10 isr=1e-10 nr=1)
+.model Mnr1 D(Rs=10 isr=1e-10 nr=3)
+.model Mnr2 D(Rs=10 isr=1e-10 nr=5)
+.model Misw0 D(Rs=10 perim=1 isw=1e-14)
+.model Misw1 D(Rs=10 perim=1 isw=1e-11)
+.model Misw2 D(Rs=10 perim=1 isw=1e-8)
+.model Mns0 D(Rs=10 perim=1 isw=1e-11 ns=0.8)
+.model Mns1 D(Rs=10 perim=1 isw=1e-11 ns=1.5)
+.model Mns2 D(Rs=10 perim=1 isw=1e-11 ns=3)
+.model Mrsw0 D(Rs=10 perim=1 isw=1e-11 rsw=1)
+.model Mrsw1 D(Rs=10 perim=1 isw=1e-11 rsw=100)
+.model Mrsw2 D(Rs=10 perim=1 isw=1e-11 rsw=1000)
+.model Mperim0 D(Rs=10 isw=1e-11 perim=0.1)
+.model Mperim1 D(Rs=10 isw=1e-11 perim=1)
+.model Mperim2 D(Rs=10 isw=1e-11 perim=10)
+.dc V1 -10 1.5 0.125
+.options numdgt=16 plotwinsize=0
+.end

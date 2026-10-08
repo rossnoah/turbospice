@@ -1,0 +1,56 @@
+* Capacitor CAP model, ac bench: c scale tc1 tc2 tnom tref t_measured t_abs
+V1 a 0 1 AC 1
+Cbase a 0 MB 1n
+Cc0 a 0 Mc0 1n
+Cc1 a 0 Mc1 1n
+Cc2 a 0 Mc2 1n
+Cscale0 a 0 Mscale0 1n
+Cscale1 a 0 Mscale1 1n
+Cscale2 a 0 Mscale2 1n
+Ctc10 a 0 Mtc10 1n
+Ctc11 a 0 Mtc11 1n
+Ctc12 a 0 Mtc12 1n
+Ctc20 a 0 Mtc20 1n
+Ctc21 a 0 Mtc21 1n
+Ctc22 a 0 Mtc22 1n
+Ctnom0 a 0 Mtnom0 1n
+Ctnom1 a 0 Mtnom1 1n
+Ctnom2 a 0 Mtnom2 1n
+Ctref0 a 0 Mtref0 1n
+Ctref1 a 0 Mtref1 1n
+Ctref2 a 0 Mtref2 1n
+Ctmeasured0 a 0 Mtmeasured0 1n
+Ctmeasured1 a 0 Mtmeasured1 1n
+Ctmeasured2 a 0 Mtmeasured2 1n
+Ctabs0 a 0 Mtabs0 1n
+Ctabs1 a 0 Mtabs1 1n
+Ctabs2 a 0 Mtabs2 1n
+.model MB CAP
+.model Mc0 CAP(c=0.5)
+.model Mc1 CAP(c=2)
+.model Mc2 CAP(c=10)
+.model Mscale0 CAP(scale=0.5)
+.model Mscale1 CAP(scale=2)
+.model Mscale2 CAP(scale=10)
+.model Mtc10 CAP(tc1=-1e-2)
+.model Mtc11 CAP(tc1=3e-3)
+.model Mtc12 CAP(tc1=1e-2)
+.model Mtc20 CAP(tc2=-1e-4)
+.model Mtc21 CAP(tc2=1e-5)
+.model Mtc22 CAP(tc2=1e-4)
+.model Mtnom0 CAP(tnom=-20)
+.model Mtnom1 CAP(tnom=50)
+.model Mtnom2 CAP(tnom=100)
+.model Mtref0 CAP(tref=-10)
+.model Mtref1 CAP(tref=40)
+.model Mtref2 CAP(tref=80)
+.model Mtmeasured0 CAP(t_measured=0)
+.model Mtmeasured1 CAP(t_measured=50)
+.model Mtmeasured2 CAP(t_measured=90)
+.model Mtabs0 CAP(t_abs=-20)
+.model Mtabs1 CAP(t_abs=50)
+.model Mtabs2 CAP(t_abs=100)
+.ac lin 3 1e5 1e6
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

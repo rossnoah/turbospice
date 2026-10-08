@@ -1,0 +1,25 @@
+* MOSFET level 3, tran bench: theta
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dtheta0),V(dtheta1),V(dtheta2)
+Vdd vdd 0 5
+Vg g 0 PULSE(0 5 50n 2n 2n 200n 500n)
+Vb b 0 0
+Rgbase g gbase 1k
+Mbase dbase gbase 0 b MB L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rbase vdd dbase 10k
+Rgtheta0 g gtheta0 1k
+Mtheta0 dtheta0 gtheta0 0 b Mtheta0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rtheta0 vdd dtheta0 10k
+Rgtheta1 g gtheta1 1k
+Mtheta1 dtheta1 gtheta1 0 b Mtheta1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rtheta1 vdd dtheta1 10k
+Rgtheta2 g gtheta2 1k
+Mtheta2 dtheta2 gtheta2 0 b Mtheta2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rtheta2 vdd dtheta2 10k
+.model MB NMOS(level=3 kp=50u vto=0.7 tox=50n)
+.model Mtheta0 NMOS(level=3 kp=50u vto=0.7 tox=50n theta=0)
+.model Mtheta1 NMOS(level=3 kp=50u vto=0.7 tox=50n theta=0.1)
+.model Mtheta2 NMOS(level=3 kp=50u vto=0.7 tox=50n theta=0.5)
+.save V(gbase) V(dbase) V(gtheta0) V(dtheta0) V(gtheta1) V(dtheta1) V(gtheta2) V(dtheta2)
+.tran 0 500n 0 0.5n
+.options numdgt=16 plotwinsize=0
+.end

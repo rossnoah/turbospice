@@ -1,0 +1,26 @@
+* BJT Gummel-Poon, dc bench: vceo mfg p_renode
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qvceo0 c b 0 Mvceo0
+Qvceo1 c b 0 Mvceo1
+Qvceo2 c b 0 Mvceo2
+Qmfg0 c b 0 Mmfg0
+Qmfg1 c b 0 Mmfg1
+Qmfg2 c b 0 Mmfg2
+Qprenode0 c b 0 Mprenode0
+Qprenode1 c b 0 Mprenode1
+Qprenode2 c b 0 Mprenode2
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mvceo0 NPN(Rb=100 Rc=5 Re=1 vceo=10)
+.model Mvceo1 NPN(Rb=100 Rc=5 Re=1 vceo=40)
+.model Mvceo2 NPN(Rb=100 Rc=5 Re=1 vceo=100)
+.model Mmfg0 NPN(Rb=100 Rc=5 Re=1 mfg=Acme)
+.model Mmfg1 NPN(Rb=100 Rc=5 Re=1 mfg=X)
+.model Mmfg2 NPN(Rb=100 Rc=5 Re=1 mfg=none)
+.model Mprenode0 NPN(Rb=100 Rc=5 Re=1 p_renode=0)
+.model Mprenode1 NPN(Rb=100 Rc=5 Re=1 p_renode=1)
+.model Mprenode2 NPN(Rb=100 Rc=5 Re=1 p_renode=2)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

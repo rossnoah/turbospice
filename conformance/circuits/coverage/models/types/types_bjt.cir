@@ -1,0 +1,13 @@
+* BJT model types: NPN PNP LNPN LPNP, noiseless
+Vb b 0 0
+Vc c 0 0
+Vs s 0 0
+Q1 c b 0 s QN
+Q2 c b 0 s QP
+Q5 c b 0 s QNN
+.model QN NPN(Rb=100 Rc=5 Re=1 Is=1e-15 Bf=80 Cjs=1p Iss=1e-16)
+.model QP PNP(Rb=100 Rc=5 Re=1 Is=1e-15 Bf=80 Cjs=1p Iss=1e-16)
+.model QNN NPN(Rb=100 Is=1e-15 noiseless)
+.dc Vb -1.2 1.2 0.1 Vc -5 5 2.5
+.options numdgt=16 plotwinsize=0
+.end

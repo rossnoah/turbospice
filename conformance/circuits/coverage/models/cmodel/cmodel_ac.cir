@@ -1,0 +1,26 @@
+* Capacitor C model type, ac bench: c tc1 tnom
+V1 a 0 1 AC 1
+Cbase a 0 MB 1n
+Cc0 a 0 Mc0 1n
+Cc1 a 0 Mc1 1n
+Cc2 a 0 Mc2 1n
+Ctc10 a 0 Mtc10 1n
+Ctc11 a 0 Mtc11 1n
+Ctc12 a 0 Mtc12 1n
+Ctnom0 a 0 Mtnom0 1n
+Ctnom1 a 0 Mtnom1 1n
+Ctnom2 a 0 Mtnom2 1n
+.model MB C
+.model Mc0 C(c=0.5)
+.model Mc1 C(c=2)
+.model Mc2 C(c=10)
+.model Mtc10 C(tc1=-1e-2)
+.model Mtc11 C(tc1=3e-3)
+.model Mtc12 C(tc1=1e-2)
+.model Mtnom0 C(tnom=-20)
+.model Mtnom1 C(tnom=50)
+.model Mtnom2 C(tnom=100)
+.ac lin 3 1e5 1e6
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

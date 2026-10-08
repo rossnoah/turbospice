@@ -1,0 +1,28 @@
+* MOSFET level 4 (BSIM1), ac bench: cgso cgdo
+Vdd vdd 0 3
+Vg g 0 1.2 AC 1
+Vb b 0 -0.5
+Mbase dbase g 0 b MB L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rbase vdd dbase 5k
+Mcgso0 dcgso0 g 0 b Mcgso0 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rcgso0 vdd dcgso0 5k
+Mcgso1 dcgso1 g 0 b Mcgso1 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rcgso1 vdd dcgso1 5k
+Mcgso2 dcgso2 g 0 b Mcgso2 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rcgso2 vdd dcgso2 5k
+Mcgdo0 dcgdo0 g 0 b Mcgdo0 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rcgdo0 vdd dcgdo0 5k
+Mcgdo1 dcgdo1 g 0 b Mcgdo1 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rcgdo1 vdd dcgdo1 5k
+Mcgdo2 dcgdo2 g 0 b Mcgdo2 L=0.5u W=5u AD=5p AS=5p PD=12u PS=12u
+Rcgdo2 vdd dcgdo2 5k
+.model MB NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3)
+.model Mcgso0 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3 cgso=1e-11)
+.model Mcgso1 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3 cgso=2e-10)
+.model Mcgso2 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3 cgso=1e-9)
+.model Mcgdo0 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3 cgdo=1e-11)
+.model Mcgdo1 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3 cgdo=2e-10)
+.model Mcgdo2 NMOS(level=4 vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 muz=600 tox=0.02 u0=0.05 u1=0.05 n0=1 mus=700 dl=0 dw=0 x2mz=0 x2e=0 x3e=0 x2ms=0 x3ms=0 x2u0=0 x2u1=0 x3u1=0 vdd=3 cgdo=1e-9)
+.ac dec 3 1k 10G
+.options numdgt=16 plotwinsize=0
+.end

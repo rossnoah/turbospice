@@ -1,0 +1,57 @@
+* MOSFET level 2, dc bench: delta nfs neff ucrit uexp utra vmax xj
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mdelta0 d g 0 b Mdelta0 L=2u W=20u
+Mdelta1 d g 0 b Mdelta1 L=2u W=20u
+Mdelta2 d g 0 b Mdelta2 L=2u W=20u
+Mnfs0 d g 0 b Mnfs0 L=2u W=20u
+Mnfs1 d g 0 b Mnfs1 L=2u W=20u
+Mnfs2 d g 0 b Mnfs2 L=2u W=20u
+Mneff0 d g 0 b Mneff0 L=2u W=20u
+Mneff1 d g 0 b Mneff1 L=2u W=20u
+Mneff2 d g 0 b Mneff2 L=2u W=20u
+Mucrit0 d g 0 b Mucrit0 L=2u W=20u
+Mucrit1 d g 0 b Mucrit1 L=2u W=20u
+Mucrit2 d g 0 b Mucrit2 L=2u W=20u
+Muexp0 d g 0 b Muexp0 L=2u W=20u
+Muexp1 d g 0 b Muexp1 L=2u W=20u
+Muexp2 d g 0 b Muexp2 L=2u W=20u
+Mutra0 d g 0 b Mutra0 L=2u W=20u
+Mutra1 d g 0 b Mutra1 L=2u W=20u
+Mutra2 d g 0 b Mutra2 L=2u W=20u
+Mvmax0 d g 0 b Mvmax0 L=2u W=20u
+Mvmax1 d g 0 b Mvmax1 L=2u W=20u
+Mvmax2 d g 0 b Mvmax2 L=2u W=20u
+Mxj0 d g 0 b Mxj0 L=2u W=20u
+Mxj1 d g 0 b Mxj1 L=2u W=20u
+Mxj2 d g 0 b Mxj2 L=2u W=20u
+.model MB NMOS(level=2 kp=50u vto=0.7 tox=50n)
+.model Mdelta0 NMOS(level=2 kp=50u vto=0.7 tox=50n delta=0)
+.model Mdelta1 NMOS(level=2 kp=50u vto=0.7 tox=50n delta=1)
+.model Mdelta2 NMOS(level=2 kp=50u vto=0.7 tox=50n delta=5)
+.model Mnfs0 NMOS(level=2 kp=50u vto=0.7 tox=50n nfs=1e10)
+.model Mnfs1 NMOS(level=2 kp=50u vto=0.7 tox=50n nfs=1e11)
+.model Mnfs2 NMOS(level=2 kp=50u vto=0.7 tox=50n nfs=1e12)
+.model Mneff0 NMOS(level=2 kp=50u vto=0.7 tox=50n vmax=1e6 neff=0.5)
+.model Mneff1 NMOS(level=2 kp=50u vto=0.7 tox=50n vmax=1e6 neff=1)
+.model Mneff2 NMOS(level=2 kp=50u vto=0.7 tox=50n vmax=1e6 neff=5)
+.model Mucrit0 NMOS(level=2 kp=50u vto=0.7 tox=50n uexp=0.2 ucrit=1e3)
+.model Mucrit1 NMOS(level=2 kp=50u vto=0.7 tox=50n uexp=0.2 ucrit=1e4)
+.model Mucrit2 NMOS(level=2 kp=50u vto=0.7 tox=50n uexp=0.2 ucrit=1e5)
+.model Muexp0 NMOS(level=2 kp=50u vto=0.7 tox=50n uexp=0.05)
+.model Muexp1 NMOS(level=2 kp=50u vto=0.7 tox=50n uexp=0.2)
+.model Muexp2 NMOS(level=2 kp=50u vto=0.7 tox=50n uexp=0.5)
+.model Mutra0 NMOS(level=2 kp=50u vto=0.7 tox=50n uexp=0.2 utra=0)
+.model Mutra1 NMOS(level=2 kp=50u vto=0.7 tox=50n uexp=0.2 utra=0.3)
+.model Mutra2 NMOS(level=2 kp=50u vto=0.7 tox=50n uexp=0.2 utra=0.5)
+.model Mvmax0 NMOS(level=2 kp=50u vto=0.7 tox=50n vmax=1e6)
+.model Mvmax1 NMOS(level=2 kp=50u vto=0.7 tox=50n vmax=3e6)
+.model Mvmax2 NMOS(level=2 kp=50u vto=0.7 tox=50n vmax=1e7)
+.model Mxj0 NMOS(level=2 kp=50u vto=0.7 tox=50n nsub=1e16 xj=0.1u)
+.model Mxj1 NMOS(level=2 kp=50u vto=0.7 tox=50n nsub=1e16 xj=0.5u)
+.model Mxj2 NMOS(level=2 kp=50u vto=0.7 tox=50n nsub=1e16 xj=1u)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

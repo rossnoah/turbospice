@@ -1,0 +1,36 @@
+* VDMOS, temp bench: tksubthres1 tksubthres2 tnom tref temp
+Vd d 0 10
+Vg g 0 0
+Mbase d g 0 MB
+Mtksubthres10 d g 0 Mtksubthres10
+Mtksubthres11 d g 0 Mtksubthres11
+Mtksubthres12 d g 0 Mtksubthres12
+Mtksubthres20 d g 0 Mtksubthres20
+Mtksubthres21 d g 0 Mtksubthres21
+Mtksubthres22 d g 0 Mtksubthres22
+Mtnom0 d g 0 Mtnom0
+Mtnom1 d g 0 Mtnom1
+Mtnom2 d g 0 Mtnom2
+Mtref0 d g 0 Mtref0
+Mtref1 d g 0 Mtref1
+Mtref2 d g 0 Mtref2
+Miptemp0 d g 0 MB temp=-40
+Miptemp1 d g 0 MB temp=60
+Miptemp2 d g 0 MB temp=150
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mtksubthres10 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 subthres=1e-2 tksubthres1=-1e-3)
+.model Mtksubthres11 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 subthres=1e-2 tksubthres1=1e-3)
+.model Mtksubthres12 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 subthres=1e-2 tksubthres1=5e-3)
+.model Mtksubthres20 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 subthres=1e-2 tksubthres2=-1e-5)
+.model Mtksubthres21 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 subthres=1e-2 tksubthres2=1e-5)
+.model Mtksubthres22 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 subthres=1e-2 tksubthres2=5e-5)
+.model Mtnom0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 tnom=-20)
+.model Mtnom1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 tnom=27)
+.model Mtnom2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 tnom=100)
+.model Mtref0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 tref=-10)
+.model Mtref1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 tref=40)
+.model Mtref2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 tref=80)
+.dc Vg 0 10 0.5
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

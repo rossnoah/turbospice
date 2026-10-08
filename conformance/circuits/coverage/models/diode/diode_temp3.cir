@@ -1,0 +1,30 @@
+* Diode D (Berkeley + idealized), temp bench: t_abs t_rel_gobal t_rel_local temp off
+V1 a 0 0
+Dbase a 0 MB
+Dtabs0 a 0 Mtabs0
+Dtabs1 a 0 Mtabs1
+Dtabs2 a 0 Mtabs2
+Dtrelgobal0 a 0 Mtrelgobal0
+Dtrelgobal1 a 0 Mtrelgobal1
+Dtrelgobal2 a 0 Mtrelgobal2
+Dtrellocal0 a 0 Mtrellocal0
+Dtrellocal1 a 0 Mtrellocal1
+Dtrellocal2 a 0 Mtrellocal2
+Diptemp0 a 0 MB temp=-40
+Diptemp1 a 0 MB temp=60
+Diptemp2 a 0 MB temp=150
+Dipoff0 a 0 MB off
+.model MB D(Rs=10)
+.model Mtabs0 D(Rs=10 t_abs=-20)
+.model Mtabs1 D(Rs=10 t_abs=50)
+.model Mtabs2 D(Rs=10 t_abs=100)
+.model Mtrelgobal0 D(Rs=10 t_rel_gobal=-10)
+.model Mtrelgobal1 D(Rs=10 t_rel_gobal=10)
+.model Mtrelgobal2 D(Rs=10 t_rel_gobal=50)
+.model Mtrellocal0 D(Rs=10 t_rel_local=-10)
+.model Mtrellocal1 D(Rs=10 t_rel_local=10)
+.model Mtrellocal2 D(Rs=10 t_rel_local=50)
+.dc V1 -10 1.5 0.25
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

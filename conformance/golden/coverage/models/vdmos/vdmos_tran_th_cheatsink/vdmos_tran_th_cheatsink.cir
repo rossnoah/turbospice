@@ -1,0 +1,24 @@
+* VDMOS, tran_th bench: cheatsink
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dcheatsink0),V(dcheatsink1),V(dcheatsink2)
+Vdd vdd 0 20
+Vg g 0 PULSE(0 10 100n 5n 5n 500n 1.2u)
+Rgbase g gbase 10
+Mbase dbase gbase 0 MB
+Rbase vdd dbase 10
+Rgcheatsink0 g gcheatsink0 10
+Mcheatsink0 dcheatsink0 gcheatsink0 0 Mcheatsink0
+Rcheatsink0 vdd dcheatsink0 10
+Rgcheatsink1 g gcheatsink1 10
+Mcheatsink1 dcheatsink1 gcheatsink1 0 Mcheatsink1
+Rcheatsink1 vdd dcheatsink1 10
+Rgcheatsink2 g gcheatsink2 10
+Mcheatsink2 dcheatsink2 gcheatsink2 0 Mcheatsink2
+Rcheatsink2 vdd dcheatsink2 10
+.model MB VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01)
+.model Mcheatsink0 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rthetaja=10 cheatsink=1e-4)
+.model Mcheatsink1 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rthetaja=10 cheatsink=1e-3)
+.model Mcheatsink2 VDMOS(vto=3 kp=5 rd=10m rs=5m rg=1 lambda=0.01 rthetaja=10 cheatsink=1e-2)
+.save V(gbase) V(dbase) V(gcheatsink0) V(dcheatsink0) V(gcheatsink1) V(dcheatsink1) V(gcheatsink2) V(dcheatsink2)
+.tran 0 1.2u 0 1.2n
+.options numdgt=16 plotwinsize=0
+.end

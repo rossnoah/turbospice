@@ -1,0 +1,45 @@
+* BJT Gummel-Poon, ac bench: mjc mc xcjc xcjc2
+Vcc vcc 0 5
+Vb b 0 0.75 AC 1
+Qbase cbase b 0 MB
+Rcbase vcc cbase 1k
+Qmjc0 cmjc0 b 0 Mmjc0
+Rcmjc0 vcc cmjc0 1k
+Qmjc1 cmjc1 b 0 Mmjc1
+Rcmjc1 vcc cmjc1 1k
+Qmjc2 cmjc2 b 0 Mmjc2
+Rcmjc2 vcc cmjc2 1k
+Qmc0 cmc0 b 0 Mmc0
+Rcmc0 vcc cmc0 1k
+Qmc1 cmc1 b 0 Mmc1
+Rcmc1 vcc cmc1 1k
+Qmc2 cmc2 b 0 Mmc2
+Rcmc2 vcc cmc2 1k
+Qxcjc0 cxcjc0 b 0 Mxcjc0
+Rcxcjc0 vcc cxcjc0 1k
+Qxcjc1 cxcjc1 b 0 Mxcjc1
+Rcxcjc1 vcc cxcjc1 1k
+Qxcjc2 cxcjc2 b 0 Mxcjc2
+Rcxcjc2 vcc cxcjc2 1k
+Qxcjc20 cxcjc20 b 0 Mxcjc20
+Rcxcjc20 vcc cxcjc20 1k
+Qxcjc21 cxcjc21 b 0 Mxcjc21
+Rcxcjc21 vcc cxcjc21 1k
+Qxcjc22 cxcjc22 b 0 Mxcjc22
+Rcxcjc22 vcc cxcjc22 1k
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mmjc0 NPN(Rb=100 Rc=5 Re=1 cjc=1p mjc=0.2)
+.model Mmjc1 NPN(Rb=100 Rc=5 Re=1 cjc=1p mjc=0.33)
+.model Mmjc2 NPN(Rb=100 Rc=5 Re=1 cjc=1p mjc=0.6)
+.model Mmc0 NPN(Rb=100 Rc=5 Re=1 cjc=1p mc=0.2)
+.model Mmc1 NPN(Rb=100 Rc=5 Re=1 cjc=1p mc=0.33)
+.model Mmc2 NPN(Rb=100 Rc=5 Re=1 cjc=1p mc=0.6)
+.model Mxcjc0 NPN(rb=200 Rc=5 Re=1 cjc=1p xcjc=0)
+.model Mxcjc1 NPN(rb=200 Rc=5 Re=1 cjc=1p xcjc=0.5)
+.model Mxcjc2 NPN(rb=200 Rc=5 Re=1 cjc=1p xcjc=1)
+.model Mxcjc20 NPN(rb=200 Rc=5 Re=1 cjc=1p xcjc2=0)
+.model Mxcjc21 NPN(rb=200 Rc=5 Re=1 cjc=1p xcjc2=0.5)
+.model Mxcjc22 NPN(rb=200 Rc=5 Re=1 cjc=1p xcjc2=1)
+.ac dec 3 10k 10G
+.options numdgt=16 plotwinsize=0
+.end

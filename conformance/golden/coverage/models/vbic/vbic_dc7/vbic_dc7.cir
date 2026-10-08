@@ -1,0 +1,56 @@
+* BJT VBIC (level 9), dc bench: avc1 avc2 wbe isrr ebbe ibbe vbbe nbbe
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qavc10 c b 0 Mavc10
+Qavc11 c b 0 Mavc11
+Qavc12 c b 0 Mavc12
+Qavc20 c b 0 Mavc20
+Qavc21 c b 0 Mavc21
+Qavc22 c b 0 Mavc22
+Qwbe0 c b 0 Mwbe0
+Qwbe1 c b 0 Mwbe1
+Qwbe2 c b 0 Mwbe2
+Qisrr0 c b 0 Misrr0
+Qisrr1 c b 0 Misrr1
+Qisrr2 c b 0 Misrr2
+Qebbe0 c b 0 Mebbe0
+Qebbe1 c b 0 Mebbe1
+Qebbe2 c b 0 Mebbe2
+Qibbe0 c b 0 Mibbe0
+Qibbe1 c b 0 Mibbe1
+Qibbe2 c b 0 Mibbe2
+Qvbbe0 c b 0 Mvbbe0
+Qvbbe1 c b 0 Mvbbe1
+Qvbbe2 c b 0 Mvbbe2
+Qnbbe0 c b 0 Mnbbe0
+Qnbbe1 c b 0 Mnbbe1
+Qnbbe2 c b 0 Mnbbe2
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mavc10 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 avc2=30 avc1=0.5)
+.model Mavc11 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 avc2=30 avc1=2)
+.model Mavc12 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 avc2=30 avc1=10)
+.model Mavc20 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 avc1=2 avc2=10)
+.model Mavc21 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 avc1=2 avc2=30)
+.model Mavc22 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 avc1=2 avc2=60)
+.model Mwbe0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 iben=1e-14 wbe=0)
+.model Mwbe1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 iben=1e-14 wbe=0.5)
+.model Mwbe2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 iben=1e-14 wbe=1)
+.model Misrr0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isrr=0.5)
+.model Misrr1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isrr=1)
+.model Misrr2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isrr=2)
+.model Mebbe0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibbe=1e-6 vbbe=3 ebbe=0.1)
+.model Mebbe1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibbe=1e-6 vbbe=3 ebbe=0.5)
+.model Mebbe2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibbe=1e-6 vbbe=3 ebbe=1)
+.model Mibbe0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-8)
+.model Mibbe1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-6)
+.model Mibbe2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-4)
+.model Mvbbe0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibbe=1e-6 vbbe=1)
+.model Mvbbe1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibbe=1e-6 vbbe=3)
+.model Mvbbe2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibbe=1e-6 vbbe=6)
+.model Mnbbe0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-6 nbbe=0.5)
+.model Mnbbe1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-6 nbbe=1)
+.model Mnbbe2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 vbbe=3 ibbe=1e-6 nbbe=3)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,24 @@
+* BJT VBIC (level 9), tran bench: qtf
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(cbase),V(cqtf0),V(cqtf1),V(cqtf2)
+Vcc vcc 0 5
+Vb b 0 PULSE(0 1.2 50n 2n 2n 200n 500n)
+Rbbase b bbase 1k
+Qbase cbase bbase 0 MB
+Rcbase vcc cbase 1k
+Rbqtf0 b bqtf0 1k
+Qqtf0 cqtf0 bqtf0 0 Mqtf0
+Rcqtf0 vcc cqtf0 1k
+Rbqtf1 b bqtf1 1k
+Qqtf1 cqtf1 bqtf1 0 Mqtf1
+Rcqtf1 vcc cqtf1 1k
+Rbqtf2 b bqtf2 1k
+Qqtf2 cqtf2 bqtf2 0 Mqtf2
+Rcqtf2 vcc cqtf2 1k
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=0.5p cjc=0.3p)
+.model Mqtf0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=0.5p cjc=0.3p tf=1n qtf=0)
+.model Mqtf1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=0.5p cjc=0.3p tf=1n qtf=0.5)
+.model Mqtf2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=0.5p cjc=0.3p tf=1n qtf=2)
+.save V(bbase) V(cbase) V(bqtf0) V(cqtf0) V(bqtf1) V(cqtf1) V(bqtf2) V(cqtf2)
+.tran 0 500n 0 0.5n
+.options numdgt=16 plotwinsize=0
+.end

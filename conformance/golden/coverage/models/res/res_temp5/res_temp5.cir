@@ -1,0 +1,41 @@
+* Resistor RES model, temp bench: noise tol pwr ac resistance dev af kf
+V1 a 0 1
+Rbase a 0 MB 1k
+Ripnoise0 a 0 MB 1k noise=0
+Ripnoise1 a 0 MB 1k noise=1
+Ripnoise2 a 0 MB 1k noise=1
+Riptol0 a 0 MB 1k tol=1
+Riptol1 a 0 MB 1k tol=5
+Riptol2 a 0 MB 1k tol=10
+Rippwr0 a 0 MB 1k pwr=0.1
+Rippwr1 a 0 MB 1k pwr=1
+Rippwr2 a 0 MB 1k pwr=10
+Ripac0 a 0 MB 1k ac=1k
+Ripac1 a 0 MB 1k ac=2k
+Ripac2 a 0 MB 1k ac=5k
+Ripresistance0 a 0 MB 1k resistance=1k
+Ripresistance1 a 0 MB 1k resistance=2k
+Ripresistance2 a 0 MB 1k resistance=5k
+Rdev0 a 0 Mdev0 1k
+Rdev1 a 0 Mdev1 1k
+Rdev2 a 0 Mdev2 1k
+Raf0 a 0 Maf0 1k
+Raf1 a 0 Maf1 1k
+Raf2 a 0 Maf2 1k
+Rkf0 a 0 Mkf0 1k
+Rkf1 a 0 Mkf1 1k
+Rkf2 a 0 Mkf2 1k
+.model MB RES
+.model Mdev0 RES(dev=1)
+.model Mdev1 RES(dev=5)
+.model Mdev2 RES(dev=10)
+.model Maf0 RES(af=1)
+.model Maf1 RES(af=2)
+.model Maf2 RES(af=3)
+.model Mkf0 RES(kf=0)
+.model Mkf1 RES(kf=1e-12)
+.model Mkf2 RES(kf=1e-10)
+.dc V1 1 2 1
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

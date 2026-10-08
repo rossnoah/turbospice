@@ -1,0 +1,54 @@
+* MESFET NMF (Statz), ac bench: cgs cgd pb fc area
+Vdd vdd 0 5
+Vg g 0 -1 AC 1
+Zbase dbase g 0 MB
+Rbase vdd dbase 1k
+Zcgs0 dcgs0 g 0 Mcgs0
+Rcgs0 vdd dcgs0 1k
+Zcgs1 dcgs1 g 0 Mcgs1
+Rcgs1 vdd dcgs1 1k
+Zcgs2 dcgs2 g 0 Mcgs2
+Rcgs2 vdd dcgs2 1k
+Zcgd0 dcgd0 g 0 Mcgd0
+Rcgd0 vdd dcgd0 1k
+Zcgd1 dcgd1 g 0 Mcgd1
+Rcgd1 vdd dcgd1 1k
+Zcgd2 dcgd2 g 0 Mcgd2
+Rcgd2 vdd dcgd2 1k
+Zpb0 dpb0 g 0 Mpb0
+Rpb0 vdd dpb0 1k
+Zpb1 dpb1 g 0 Mpb1
+Rpb1 vdd dpb1 1k
+Zpb2 dpb2 g 0 Mpb2
+Rpb2 vdd dpb2 1k
+Zfc0 dfc0 g 0 Mfc0
+Rfc0 vdd dfc0 1k
+Zfc1 dfc1 g 0 Mfc1
+Rfc1 vdd dfc1 1k
+Zfc2 dfc2 g 0 Mfc2
+Rfc2 vdd dfc2 1k
+Ziparea0 diparea0 g 0 Miparea0 area=0.1
+Riparea0 vdd diparea0 1k
+Ziparea1 diparea1 g 0 Miparea1 area=2
+Riparea1 vdd diparea1 1k
+Ziparea2 diparea2 g 0 Miparea2 area=10
+Riparea2 vdd diparea2 1k
+.model MB NMF(vto=-2 beta=2.5e-3 rd=1 rs=1)
+.model Mcgs0 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=0.1p)
+.model Mcgs1 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=2p)
+.model Mcgs2 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=20p)
+.model Mcgd0 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgd=0.1p)
+.model Mcgd1 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgd=2p)
+.model Mcgd2 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgd=20p)
+.model Mpb0 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=2p cgd=2p pb=0.3)
+.model Mpb1 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=2p cgd=2p pb=1)
+.model Mpb2 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=2p cgd=2p pb=2)
+.model Mfc0 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=2p cgd=2p fc=0.1)
+.model Mfc1 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=2p cgd=2p fc=0.5)
+.model Mfc2 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=2p cgd=2p fc=0.95)
+.model Miparea0 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=2p cgd=2p)
+.model Miparea1 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=2p cgd=2p)
+.model Miparea2 NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=2p cgd=2p)
+.ac dec 3 1k 10G
+.options numdgt=16 plotwinsize=0
+.end

@@ -1,0 +1,57 @@
+* MOSFET EKV (level 12), dc bench: vto kp gamma phi theta ucrit lambda cox
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -0.5
+Mbase d g 0 b MB L=0.5u W=5u
+Mvto0 d g 0 b Mvto0 L=0.5u W=5u
+Mvto1 d g 0 b Mvto1 L=0.5u W=5u
+Mvto2 d g 0 b Mvto2 L=0.5u W=5u
+Mkp0 d g 0 b Mkp0 L=0.5u W=5u
+Mkp1 d g 0 b Mkp1 L=0.5u W=5u
+Mkp2 d g 0 b Mkp2 L=0.5u W=5u
+Mgamma0 d g 0 b Mgamma0 L=0.5u W=5u
+Mgamma1 d g 0 b Mgamma1 L=0.5u W=5u
+Mgamma2 d g 0 b Mgamma2 L=0.5u W=5u
+Mphi0 d g 0 b Mphi0 L=0.5u W=5u
+Mphi1 d g 0 b Mphi1 L=0.5u W=5u
+Mphi2 d g 0 b Mphi2 L=0.5u W=5u
+Mtheta0 d g 0 b Mtheta0 L=0.5u W=5u
+Mtheta1 d g 0 b Mtheta1 L=0.5u W=5u
+Mtheta2 d g 0 b Mtheta2 L=0.5u W=5u
+Mucrit0 d g 0 b Mucrit0 L=0.5u W=5u
+Mucrit1 d g 0 b Mucrit1 L=0.5u W=5u
+Mucrit2 d g 0 b Mucrit2 L=0.5u W=5u
+Mlambda0 d g 0 b Mlambda0 L=0.5u W=5u
+Mlambda1 d g 0 b Mlambda1 L=0.5u W=5u
+Mlambda2 d g 0 b Mlambda2 L=0.5u W=5u
+Mcox0 d g 0 b Mcox0 L=0.5u W=5u
+Mcox1 d g 0 b Mcox1 L=0.5u W=5u
+Mcox2 d g 0 b Mcox2 L=0.5u W=5u
+.model MB NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4)
+.model Mvto0 NMOS(level=12 vto=0.3 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4)
+.model Mvto1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4)
+.model Mvto2 NMOS(level=12 vto=0.8 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4)
+.model Mkp0 NMOS(level=12 vto=0.5 kp=2e-5 gamma=0.7 phi=0.7 cox=7e-4)
+.model Mkp1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4)
+.model Mkp2 NMOS(level=12 vto=0.5 kp=2e-4 gamma=0.7 phi=0.7 cox=7e-4)
+.model Mgamma0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.3 phi=0.7 cox=7e-4)
+.model Mgamma1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4)
+.model Mgamma2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=1.2 phi=0.7 cox=7e-4)
+.model Mphi0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.5 cox=7e-4)
+.model Mphi1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4)
+.model Mphi2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.9 cox=7e-4)
+.model Mtheta0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 theta=0)
+.model Mtheta1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 theta=0.1)
+.model Mtheta2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 theta=0.5)
+.model Mucrit0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ucrit=1e6)
+.model Mucrit1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ucrit=5e6)
+.model Mucrit2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 ucrit=1e8)
+.model Mlambda0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 lambda=0.1)
+.model Mlambda1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 lambda=0.5)
+.model Mlambda2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4 lambda=1)
+.model Mcox0 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=3e-4)
+.model Mcox1 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=7e-4)
+.model Mcox2 NMOS(level=12 vto=0.5 kp=5e-5 gamma=0.7 phi=0.7 cox=2e-3)
+.dc Vd 0 3 0.5 Vg 0 3 0.75
+.options numdgt=16 plotwinsize=0
+.end

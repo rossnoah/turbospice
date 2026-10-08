@@ -1,0 +1,9 @@
+* Diode model-type keywords: D, noiseless D
+V1 a 0 0
+D1 a 0 DA
+D2 a 0 DN
+.model DA D(Is=1e-14 Rs=10)
+.model DN D(Is=1e-14 Rs=10 noiseless)
+.dc V1 -2 1.5 0.05
+.options numdgt=16 plotwinsize=0
+.end

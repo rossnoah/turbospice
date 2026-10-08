@@ -1,0 +1,26 @@
+* BJT Gummel-Poon, dc bench: rco vo gamma
+Vb b 0 0
+Vc c 0 0
+Qbase c b 0 MB
+Qrco0 c b 0 Mrco0
+Qrco1 c b 0 Mrco1
+Qrco2 c b 0 Mrco2
+Qvo0 c b 0 Mvo0
+Qvo1 c b 0 Mvo1
+Qvo2 c b 0 Mvo2
+Qgamma0 c b 0 Mgamma0
+Qgamma1 c b 0 Mgamma1
+Qgamma2 c b 0 Mgamma2
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Mrco0 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=5)
+.model Mrco1 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=50)
+.model Mrco2 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=500)
+.model Mvo0 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=50 vo=0.5)
+.model Mvo1 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=50 vo=5)
+.model Mvo2 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=50 vo=50)
+.model Mgamma0 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=50 gamma=1e-13)
+.model Mgamma1 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=50 gamma=1e-11)
+.model Mgamma2 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=50 gamma=1e-8)
+.dc Vb 0.3 1.3 0.1 Vc -1 5 3
+.options numdgt=16 plotwinsize=0
+.end

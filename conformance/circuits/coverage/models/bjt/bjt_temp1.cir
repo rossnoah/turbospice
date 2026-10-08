@@ -1,0 +1,57 @@
+* BJT Gummel-Poon, temp bench: eg xti pt xtb tnom t_measured tref vg
+Vb b 0 0
+Vc c 0 2
+Qbase c b 0 MB
+Qeg0 c b 0 Meg0
+Qeg1 c b 0 Meg1
+Qeg2 c b 0 Meg2
+Qxti0 c b 0 Mxti0
+Qxti1 c b 0 Mxti1
+Qxti2 c b 0 Mxti2
+Qpt0 c b 0 Mpt0
+Qpt1 c b 0 Mpt1
+Qpt2 c b 0 Mpt2
+Qxtb0 c b 0 Mxtb0
+Qxtb1 c b 0 Mxtb1
+Qxtb2 c b 0 Mxtb2
+Qtnom0 c b 0 Mtnom0
+Qtnom1 c b 0 Mtnom1
+Qtnom2 c b 0 Mtnom2
+Qtmeasured0 c b 0 Mtmeasured0
+Qtmeasured1 c b 0 Mtmeasured1
+Qtmeasured2 c b 0 Mtmeasured2
+Qtref0 c b 0 Mtref0
+Qtref1 c b 0 Mtref1
+Qtref2 c b 0 Mtref2
+Qvg0 c b 0 Mvg0
+Qvg1 c b 0 Mvg1
+Qvg2 c b 0 Mvg2
+.model MB NPN(Rb=100 Rc=5 Re=1)
+.model Meg0 NPN(Rb=100 Rc=5 Re=1 eg=0.6)
+.model Meg1 NPN(Rb=100 Rc=5 Re=1 eg=1.11)
+.model Meg2 NPN(Rb=100 Rc=5 Re=1 eg=1.5)
+.model Mxti0 NPN(Rb=100 Rc=5 Re=1 xti=0)
+.model Mxti1 NPN(Rb=100 Rc=5 Re=1 xti=3)
+.model Mxti2 NPN(Rb=100 Rc=5 Re=1 xti=6)
+.model Mpt0 NPN(Rb=100 Rc=5 Re=1 pt=0)
+.model Mpt1 NPN(Rb=100 Rc=5 Re=1 pt=3)
+.model Mpt2 NPN(Rb=100 Rc=5 Re=1 pt=6)
+.model Mxtb0 NPN(Rb=100 Rc=5 Re=1 xtb=-1)
+.model Mxtb1 NPN(Rb=100 Rc=5 Re=1 xtb=0)
+.model Mxtb2 NPN(Rb=100 Rc=5 Re=1 xtb=2)
+.model Mtnom0 NPN(Rb=100 Rc=5 Re=1 tnom=-20)
+.model Mtnom1 NPN(Rb=100 Rc=5 Re=1 tnom=27)
+.model Mtnom2 NPN(Rb=100 Rc=5 Re=1 tnom=100)
+.model Mtmeasured0 NPN(Rb=100 Rc=5 Re=1 t_measured=0)
+.model Mtmeasured1 NPN(Rb=100 Rc=5 Re=1 t_measured=50)
+.model Mtmeasured2 NPN(Rb=100 Rc=5 Re=1 t_measured=90)
+.model Mtref0 NPN(Rb=100 Rc=5 Re=1 tref=-10)
+.model Mtref1 NPN(Rb=100 Rc=5 Re=1 tref=40)
+.model Mtref2 NPN(Rb=100 Rc=5 Re=1 tref=80)
+.model Mvg0 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=50 vg=0.9)
+.model Mvg1 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=50 vg=1.206)
+.model Mvg2 NPN(Rb=100 Rc=5 Re=1 quasimod=1 rco=50 vg=1.4)
+.dc Vb 0.3 1.2 0.05
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

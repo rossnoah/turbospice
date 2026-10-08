@@ -1,0 +1,27 @@
+* BJT Mextram (level 504), temp bench: tref dta vgb
+Vb b 0 0
+Vc c 0 2
+Qbase c b 0 MB
+Qtref0 c b 0 Mtref0
+Qtref1 c b 0 Mtref1
+Qtref2 c b 0 Mtref2
+Qdta0 c b 0 Mdta0
+Qdta1 c b 0 Mdta1
+Qdta2 c b 0 Mdta2
+Qvgb0 c b 0 Mvgb0
+Qvgb1 c b 0 Mvgb1
+Qvgb2 c b 0 Mvgb2
+.model MB NPN(level=504)
+.model Mtref0 NPN(level=504 tref=0)
+.model Mtref1 NPN(level=504 tref=27)
+.model Mtref2 NPN(level=504 tref=80)
+.model Mdta0 NPN(level=504 dta=-10)
+.model Mdta1 NPN(level=504 dta=0)
+.model Mdta2 NPN(level=504 dta=20)
+.model Mvgb0 NPN(level=504 vgb=1)
+.model Mvgb1 NPN(level=504 vgb=1.17)
+.model Mvgb2 NPN(level=504 vgb=1.3)
+.dc Vb 0.3 1.2 0.05
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

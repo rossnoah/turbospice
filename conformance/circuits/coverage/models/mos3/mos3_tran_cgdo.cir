@@ -1,0 +1,25 @@
+* MOSFET level 3, tran bench: cgdo
+* tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dcgdo0),V(dcgdo1),V(dcgdo2)
+Vdd vdd 0 5
+Vg g 0 PULSE(0 5 50n 2n 2n 200n 500n)
+Vb b 0 0
+Rgbase g gbase 1k
+Mbase dbase gbase 0 b MB L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rbase vdd dbase 10k
+Rgcgdo0 g gcgdo0 1k
+Mcgdo0 dcgdo0 gcgdo0 0 b Mcgdo0 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcgdo0 vdd dcgdo0 10k
+Rgcgdo1 g gcgdo1 1k
+Mcgdo1 dcgdo1 gcgdo1 0 b Mcgdo1 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcgdo1 vdd dcgdo1 10k
+Rgcgdo2 g gcgdo2 1k
+Mcgdo2 dcgdo2 gcgdo2 0 b Mcgdo2 L=2u W=20u AD=40p AS=40p PD=24u PS=24u
+Rcgdo2 vdd dcgdo2 10k
+.model MB NMOS(level=3 kp=50u vto=0.7 tox=50n)
+.model Mcgdo0 NMOS(level=3 kp=50u vto=0.7 tox=50n cgdo=1e-9)
+.model Mcgdo1 NMOS(level=3 kp=50u vto=0.7 tox=50n cgdo=1e-8)
+.model Mcgdo2 NMOS(level=3 kp=50u vto=0.7 tox=50n cgdo=1e-7)
+.save V(gbase) V(dbase) V(gcgdo0) V(dcgdo0) V(gcgdo1) V(dcgdo1) V(gcgdo2) V(dcgdo2)
+.tran 0 500n 0 0.5n
+.options numdgt=16 plotwinsize=0
+.end

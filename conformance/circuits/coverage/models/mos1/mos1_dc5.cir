@@ -1,0 +1,57 @@
+* MOSFET level 1, dc bench: wd level jssw vds ron qg mfg ad
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mwd0 d g 0 b Mwd0 L=2u W=20u
+Mwd1 d g 0 b Mwd1 L=2u W=20u
+Mwd2 d g 0 b Mwd2 L=2u W=20u
+Mlevel0 d g 0 b Mlevel0 L=2u W=20u
+Mlevel1 d g 0 b Mlevel1 L=2u W=20u
+Mlevel2 d g 0 b Mlevel2 L=2u W=20u
+Mjssw0 d g 0 b Mjssw0 L=2u W=20u pd=24u ps=24u
+Mjssw1 d g 0 b Mjssw1 L=2u W=20u pd=24u ps=24u
+Mjssw2 d g 0 b Mjssw2 L=2u W=20u pd=24u ps=24u
+Mvds0 d g 0 b Mvds0 L=2u W=20u
+Mvds1 d g 0 b Mvds1 L=2u W=20u
+Mvds2 d g 0 b Mvds2 L=2u W=20u
+Mron0 d g 0 b Mron0 L=2u W=20u
+Mron1 d g 0 b Mron1 L=2u W=20u
+Mron2 d g 0 b Mron2 L=2u W=20u
+Mqg0 d g 0 b Mqg0 L=2u W=20u
+Mqg1 d g 0 b Mqg1 L=2u W=20u
+Mqg2 d g 0 b Mqg2 L=2u W=20u
+Mmfg0 d g 0 b Mmfg0 L=2u W=20u
+Mmfg1 d g 0 b Mmfg1 L=2u W=20u
+Mmfg2 d g 0 b Mmfg2 L=2u W=20u
+Mad0 d g 0 b Mad0 L=2u W=20u
+Mad1 d g 0 b Mad1 L=2u W=20u
+Mad2 d g 0 b Mad2 L=2u W=20u
+.model MB NMOS(level=1 kp=50u vto=0.7)
+.model Mwd0 NMOS(level=1 kp=50u vto=0.7 wd=0)
+.model Mwd1 NMOS(level=1 kp=50u vto=0.7 wd=0.5u)
+.model Mwd2 NMOS(level=1 kp=50u vto=0.7 wd=2u)
+.model Mlevel0 NMOS(level=1 kp=50u vto=0.7)
+.model Mlevel1 NMOS(level=1 kp=50u vto=0.7)
+.model Mlevel2 NMOS(level=1 kp=50u vto=0.7)
+.model Mjssw0 NMOS(level=1 kp=50u vto=0.7 jssw=1e-11)
+.model Mjssw1 NMOS(level=1 kp=50u vto=0.7 jssw=1e-9)
+.model Mjssw2 NMOS(level=1 kp=50u vto=0.7 jssw=1e-7)
+.model Mvds0 NMOS(level=1 kp=50u vto=0.7 vds=10)
+.model Mvds1 NMOS(level=1 kp=50u vto=0.7 vds=30)
+.model Mvds2 NMOS(level=1 kp=50u vto=0.7 vds=100)
+.model Mron0 NMOS(level=1 kp=50u vto=0.7 ron=0.1)
+.model Mron1 NMOS(level=1 kp=50u vto=0.7 ron=1)
+.model Mron2 NMOS(level=1 kp=50u vto=0.7 ron=10)
+.model Mqg0 NMOS(level=1 kp=50u vto=0.7 qg=1n)
+.model Mqg1 NMOS(level=1 kp=50u vto=0.7 qg=10n)
+.model Mqg2 NMOS(level=1 kp=50u vto=0.7 qg=100n)
+.model Mmfg0 NMOS(level=1 kp=50u vto=0.7 mfg=Acme)
+.model Mmfg1 NMOS(level=1 kp=50u vto=0.7 mfg=X)
+.model Mmfg2 NMOS(level=1 kp=50u vto=0.7 mfg=none)
+.model Mad0 NMOS(level=1 kp=50u vto=0.7 ad=0)
+.model Mad1 NMOS(level=1 kp=50u vto=0.7 ad=10p)
+.model Mad2 NMOS(level=1 kp=50u vto=0.7 ad=100p)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end

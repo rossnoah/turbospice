@@ -1,0 +1,57 @@
+* BJT VBIC (level 9), temp bench: ea eaie eaic eais eane eanc eans eap
+Vb b 0 0
+Vc c 0 2
+Qbase c b 0 MB
+Qea0 c b 0 Mea0
+Qea1 c b 0 Mea1
+Qea2 c b 0 Mea2
+Qeaie0 c b 0 Meaie0
+Qeaie1 c b 0 Meaie1
+Qeaie2 c b 0 Meaie2
+Qeaic0 c b 0 Meaic0
+Qeaic1 c b 0 Meaic1
+Qeaic2 c b 0 Meaic2
+Qeais0 c b 0 Meais0
+Qeais1 c b 0 Meais1
+Qeais2 c b 0 Meais2
+Qeane0 c b 0 Meane0
+Qeane1 c b 0 Meane1
+Qeane2 c b 0 Meane2
+Qeanc0 c b 0 Meanc0
+Qeanc1 c b 0 Meanc1
+Qeanc2 c b 0 Meanc2
+Qeans0 c b 0 Means0
+Qeans1 c b 0 Means1
+Qeans2 c b 0 Means2
+Qeap0 c b 0 Meap0
+Qeap1 c b 0 Meap1
+Qeap2 c b 0 Meap2
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mea0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ea=0.8)
+.model Mea1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ea=1.12)
+.model Mea2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ea=1.4)
+.model Meaie0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 eaie=0.8)
+.model Meaie1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 eaie=1.12)
+.model Meaie2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 eaie=1.4)
+.model Meaic0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 eaic=0.8)
+.model Meaic1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 eaic=1.12)
+.model Meaic2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 eaic=1.4)
+.model Meais0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 eais=0.8)
+.model Meais1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 eais=1.12)
+.model Meais2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 eais=1.4)
+.model Meane0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 iben=1e-14 eane=0.8)
+.model Meane1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 iben=1e-14 eane=1.12)
+.model Meane2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 iben=1e-14 eane=1.4)
+.model Meanc0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibcn=1e-14 eanc=0.8)
+.model Meanc1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibcn=1e-14 eanc=1.12)
+.model Meanc2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 ibcn=1e-14 eanc=1.4)
+.model Means0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 ibcnp=1e-14 eans=0.8)
+.model Means1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 ibcnp=1e-14 eans=1.12)
+.model Means2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 ibcnp=1e-14 eans=1.4)
+.model Meap0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 eap=0.8)
+.model Meap1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 eap=1.12)
+.model Meap2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 isp=1e-15 eap=1.4)
+.dc Vb 0.3 1.2 0.05
+.step temp list -40 27 125
+.options numdgt=16 plotwinsize=0
+.end

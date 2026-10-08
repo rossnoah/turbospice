@@ -1,0 +1,81 @@
+* BJT VBIC (level 9), ac bench: cje pe me aje cjc pc mc ajc
+Vcc vcc 0 5
+Vb b 0 0.75 AC 1
+Qbase cbase b 0 MB
+Rcbase vcc cbase 1k
+Qcje0 ccje0 b 0 Mcje0
+Rccje0 vcc ccje0 1k
+Qcje1 ccje1 b 0 Mcje1
+Rccje1 vcc ccje1 1k
+Qcje2 ccje2 b 0 Mcje2
+Rccje2 vcc ccje2 1k
+Qpe0 cpe0 b 0 Mpe0
+Rcpe0 vcc cpe0 1k
+Qpe1 cpe1 b 0 Mpe1
+Rcpe1 vcc cpe1 1k
+Qpe2 cpe2 b 0 Mpe2
+Rcpe2 vcc cpe2 1k
+Qme0 cme0 b 0 Mme0
+Rcme0 vcc cme0 1k
+Qme1 cme1 b 0 Mme1
+Rcme1 vcc cme1 1k
+Qme2 cme2 b 0 Mme2
+Rcme2 vcc cme2 1k
+Qaje0 caje0 b 0 Maje0
+Rcaje0 vcc caje0 1k
+Qaje1 caje1 b 0 Maje1
+Rcaje1 vcc caje1 1k
+Qaje2 caje2 b 0 Maje2
+Rcaje2 vcc caje2 1k
+Qcjc0 ccjc0 b 0 Mcjc0
+Rccjc0 vcc ccjc0 1k
+Qcjc1 ccjc1 b 0 Mcjc1
+Rccjc1 vcc ccjc1 1k
+Qcjc2 ccjc2 b 0 Mcjc2
+Rccjc2 vcc ccjc2 1k
+Qpc0 cpc0 b 0 Mpc0
+Rcpc0 vcc cpc0 1k
+Qpc1 cpc1 b 0 Mpc1
+Rcpc1 vcc cpc1 1k
+Qpc2 cpc2 b 0 Mpc2
+Rcpc2 vcc cpc2 1k
+Qmc0 cmc0 b 0 Mmc0
+Rcmc0 vcc cmc0 1k
+Qmc1 cmc1 b 0 Mmc1
+Rcmc1 vcc cmc1 1k
+Qmc2 cmc2 b 0 Mmc2
+Rcmc2 vcc cmc2 1k
+Qajc0 cajc0 b 0 Majc0
+Rcajc0 vcc cajc0 1k
+Qajc1 cajc1 b 0 Majc1
+Rcajc1 vcc cajc1 1k
+Qajc2 cajc2 b 0 Majc2
+Rcajc2 vcc cajc2 1k
+.model MB NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18)
+.model Mcje0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=0.1p)
+.model Mcje1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p)
+.model Mcje2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=10p)
+.model Mpe0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p pe=0.4)
+.model Mpe1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p pe=0.75)
+.model Mpe2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p pe=1.2)
+.model Mme0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p me=0.2)
+.model Mme1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p me=0.33)
+.model Mme2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p me=0.6)
+.model Maje0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p aje=-1)
+.model Maje1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p aje=-0.5)
+.model Maje2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cje=1p aje=0.5)
+.model Mcjc0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjc=0.1p)
+.model Mcjc1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjc=1p)
+.model Mcjc2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjc=10p)
+.model Mpc0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjc=1p pc=0.4)
+.model Mpc1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjc=1p pc=0.75)
+.model Mpc2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjc=1p pc=1.2)
+.model Mmc0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjc=1p mc=0.2)
+.model Mmc1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjc=1p mc=0.33)
+.model Mmc2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjc=1p mc=0.6)
+.model Majc0 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjc=1p ajc=-1)
+.model Majc1 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjc=1p ajc=-0.5)
+.model Majc2 NPN(level=9 rbx=10 rbi=50 rcx=5 rci=10 re=1 is=1e-16 ibei=1e-18 cjc=1p ajc=0.5)
+.ac dec 3 10k 10G
+.options numdgt=16 plotwinsize=0
+.end

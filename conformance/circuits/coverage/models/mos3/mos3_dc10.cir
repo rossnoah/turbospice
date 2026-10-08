@@ -1,0 +1,30 @@
+* MOSFET level 3, dc bench: pd ps icvds icvgs icvbs
+Vd d 0 0
+Vg g 0 0
+Vb b 0 -1
+Mbase d g 0 b MB L=2u W=20u
+Mippd0 d g 0 b Mippd0 L=2u W=20u pd=0
+Mippd1 d g 0 b Mippd1 L=2u W=20u pd=24u
+Mippd2 d g 0 b Mippd2 L=2u W=20u pd=240u
+Mipps0 d g 0 b Mipps0 L=2u W=20u ps=0
+Mipps1 d g 0 b Mipps1 L=2u W=20u ps=24u
+Mipps2 d g 0 b Mipps2 L=2u W=20u ps=240u
+Mipicvds0 d g 0 b MB L=2u W=20u icvds=1
+Mipicvds1 d g 0 b MB L=2u W=20u icvds=2
+Mipicvds2 d g 0 b MB L=2u W=20u icvds=3
+Mipicvgs0 d g 0 b MB L=2u W=20u icvgs=1
+Mipicvgs1 d g 0 b MB L=2u W=20u icvgs=2
+Mipicvgs2 d g 0 b MB L=2u W=20u icvgs=3
+Mipicvbs0 d g 0 b MB L=2u W=20u icvbs=-1
+Mipicvbs1 d g 0 b MB L=2u W=20u icvbs=0
+Mipicvbs2 d g 0 b MB L=2u W=20u icvbs=0.2
+.model MB NMOS(level=3 kp=50u vto=0.7 tox=50n)
+.model Mippd0 NMOS(level=3 kp=50u vto=0.7 tox=50n jssw=1e-9)
+.model Mippd1 NMOS(level=3 kp=50u vto=0.7 tox=50n jssw=1e-9)
+.model Mippd2 NMOS(level=3 kp=50u vto=0.7 tox=50n jssw=1e-9)
+.model Mipps0 NMOS(level=3 kp=50u vto=0.7 tox=50n jssw=1e-9)
+.model Mipps1 NMOS(level=3 kp=50u vto=0.7 tox=50n jssw=1e-9)
+.model Mipps2 NMOS(level=3 kp=50u vto=0.7 tox=50n jssw=1e-9)
+.dc Vd 0 5 1 Vg 0 5 1
+.options numdgt=16 plotwinsize=0
+.end
