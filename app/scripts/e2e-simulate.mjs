@@ -359,6 +359,8 @@ await flow("stop", async () => {
   // Run while running pauses.
   await page.keyboard.press("Alt+R");
   await waitStatus(/Paused/, 10000);
+  // A progress update already in flight can land just after "Paused" shows.
+  await page.waitForTimeout(300);
   const p1 = await status();
   await page.waitForTimeout(600);
   const p2 = await status();
