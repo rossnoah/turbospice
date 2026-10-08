@@ -132,9 +132,35 @@ const focusCanvas = async (p) => {
   await page.keyboard.press("Meta+Shift+Z");
   const q = await page.locator('[aria-label="Search shortcuts"]').inputValue();
   const redoRow = await page.locator('.ts-keyrow[data-command="sch.redo"]').innerText().catch(() => "");
-  check(q === "Ctrl+Shift+Z" && /⇧⌘Z/.test(redoRow), `record-a-key search finds Redo shown as ⇧⌘Z (${q})`);
+  check(q === "⇧⌘Z" && /⇧⌘Z/.test(redoRow), `record-a-key search finds Redo, and the box shows ⇧⌘Z (${q})`);
   await shot(page, "03-keyboard-record-search.png");
   await page.locator('[aria-label="Clear search"]').click();
+  // A one-letter key finds only the commands on that key, not every title with an R in it.
+  await page.getByRole("button", { name: /Record key/ }).click();
+  await page.locator('[aria-label="Search shortcuts"]').focus();
+  await page.keyboard.press("r");
+  const rRows = await page.locator(".ts-keyrow").evaluateAll((els) => els.map((e) => [e.getAttribute("data-command"), [...e.querySelectorAll(".ts-keychip kbd")].map((k) => k.textContent)]));
+  check(rRows.length > 0 && rRows.length <= 6 && rRows.every(([, keys]) => keys.includes("R")), `record R lists only commands on R (${rRows.map((r) => r[0]).join(", ")})`);
+  await page.locator('[aria-label="Clear search"]').click();
+
+  // Moving a key in the waveform viewer takes it off the waveform's Run, not the schematic's.
+  await page.locator('.ts-keypane select[aria-label="Editor"]').selectOption("waveform");
+  await page.locator('[aria-label="Search shortcuts"]').fill("add traces");
+  await page.locator('[aria-label="Add a key to Add Traces…"]').click();
+  await page.keyboard.press("Alt+r");
+  await page.waitForSelector('.ts-dialog[aria-label="Key already in use"]');
+  await page.getByRole("button", { name: "Move the key" }).click();
+  await page.locator('.ts-keypane select[aria-label="Editor"]').selectOption("all");
+  await page.locator('[aria-label="Search shortcuts"]').fill("run simulation");
+  await page.waitForTimeout(150);
+  const runKeys = await page.locator('.ts-keyrow[data-command="sim.run"]').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.getAttribute("data-context"), e.querySelector(".keys").innerText])));
+  check(/⌥R/.test(runKeys.schematic ?? "") && /⌥R/.test(runKeys.netlist ?? "") && !/⌥R/.test(runKeys.waveform ?? "") && (await page.locator('[data-testid="key-conflicts"]').count()) === 0, `Move the key takes ⌥R off the waveform's Run only (${JSON.stringify(runKeys)})`);
+  // The dialog keeps its size as the list filters.
+  const h1 = await page.locator(".ts-settings-dialog").evaluate((el) => el.getBoundingClientRect().top);
+  await page.locator('[aria-label="Search shortcuts"]').fill("");
+  const h2 = await page.locator(".ts-settings-dialog").evaluate((el) => el.getBoundingClientRect().top);
+  check(Math.abs(h1 - h2) < 1, `Settings dialog doesn't jump while filtering (${h1} vs ${h2})`);
+  await page.getByRole("button", { name: /Reset custom keys/ }).click();
 
   // Make a conflict: W on Place Capacitor too ("Keep both"), then resolve it.
   await page.locator('[aria-label="Search shortcuts"]').fill("capacitor");
@@ -177,6 +203,16 @@ const focusCanvas = async (p) => {
   const sections = await page.locator(".ts-cheatprint section").count();
   check(sections >= 4, `printable cheat sheet has every editor (${sections} sections)`);
   check(/⇧⌘Z/.test(await page.locator('.ts-cheatprint section[data-context="schematic"]').innerText()), "cheat sheet uses macOS glyphs");
+  await page.evaluate(async () => (await import("/src/ui/toast.tsx")).notify("A toast while a dialog is open", "info", 4000));
+  await page.waitForTimeout(200);
+  const covered = await page.evaluate(() => {
+    const b = document.querySelector('[data-action="print-cheat-sheet"]').getBoundingClientRect();
+    return [...document.querySelectorAll(".ts-toast")].some((t) => {
+      const r = t.getBoundingClientRect();
+      return r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top;
+    });
+  });
+  check(!covered && (await page.locator(".ts-toast").count()) > 0, "toasts stay clear of the dialog's footer buttons");
   await shot(page, "05-cheat-sheet-print.png");
   await page.locator('[data-action="print-cheat-sheet"]').click();
   await page.waitForTimeout(300);
@@ -201,8 +237,18 @@ const focusCanvas = async (p) => {
   check((await page.locator(".bs-card").count()) >= 3 && (await page.locator(".bs-props tr").count()) >= 6, "backstage Info has action cards and a Properties panel");
   await shot(page, "06-backstage-info.png");
   await page.locator('.bs-nav [data-page="open"]').click();
+  const open = await page.evaluate(() => ({
+    left: [...document.querySelectorAll(".bs-place b")].map((b) => Math.round(b.getBoundingClientRect().left)),
+    icons: [...document.querySelectorAll(".bs-recent-tools .bs-icon svg")].map((s) => Math.round(s.getBoundingClientRect().width)),
+    count: document.querySelector(".bs-place small")?.textContent,
+  }));
+  check(open.left.length === 3 && new Set(open.left).size === 1, `Open places line up (${open.left})`);
+  check(open.icons.length > 0 && open.icons.every((w) => w >= 14), `recent row buttons have full-size icons (${open.icons})`);
+  check(/^(\d+ files|1 file|No files yet)$/.test(open.count ?? ""), `recent count reads well (${open.count})`);
   await shot(page, "07-backstage-open.png");
   await page.locator('.bs-nav [data-page="export"]').click();
+  const badges = await page.evaluate(() => Object.fromEntries(["file.exportPdf", "sch.exportPng", "sch.exportSvg"].map((c) => [c, document.querySelector(`.bs-tile[data-command="${c}"] svg text`)?.textContent])));
+  check(badges["file.exportPdf"] === "PDF" && badges["sch.exportPng"] === "PNG" && badges["sch.exportSvg"] === "SVG", `export tiles show their own format (${JSON.stringify(badges)})`);
   await shot(page, "08-backstage-export.png");
   await page.keyboard.press("Escape");
 
@@ -234,6 +280,33 @@ const focusCanvas = async (p) => {
   const close = await page.locator('.ts-keyrow[data-command="file.close"]').innerText();
   check(/Ctrl\+F4/.test(close), `Windows closes with Ctrl+W and Ctrl+F4: ${JSON.stringify(close)}`);
   await shot(page, "10-keyboard-windows.png");
+}
+
+// ======================================================================== first run in a small window
+{
+  const { page } = await newPage("MacIntel", { theme: "dark", ltspiceLibDetected: true, recentFiles: [] });
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await page.goto(base);
+  await page.waitForSelector('[data-testid="welcome-keys"]');
+  const pos = await page.evaluate(() => {
+    const pane = document.querySelector(".ts-welcome").getBoundingClientRect();
+    const h = document.querySelector('[data-testid="welcome-keys"] h2').getBoundingClientRect();
+    return { pane: Math.round(pane.top), heading: Math.round(h.top) };
+  });
+  check(pos.heading >= pos.pane, `first-run card starts inside the Welcome pane, not above it (${JSON.stringify(pos)})`);
+  await page.locator('[data-action="keep-profile"]').click();
+  check((await page.locator('[data-testid="welcome-keys"]').count()) === 0, "Use TurboSpice is reachable in a 1100×700 window");
+  await shot(page, "12-welcome-small-window.png");
+}
+
+// ======================================================================== settings from before the profile choice
+{
+  const { page } = await newPage("MacIntel", { theme: "light", ltspiceLibDetected: true, recentFiles: [], keymapPreset: "default", keyOverrides: [{ context: "schematic", command: "sch.wire", keys: ["F3"] }] });
+  await page.goto(base);
+  await page.waitForSelector(".ts-app");
+  await page.waitForTimeout(300);
+  const st = await page.locator(".ts-status-item.link").innerText();
+  check((await page.locator('[data-testid="welcome-keys"]').count()) === 0 && /LTspice 26/.test(st), `existing users keep their keys without the first-run card (${JSON.stringify(st)})`);
 }
 
 // ======================================================================== macOS overlay title bar
