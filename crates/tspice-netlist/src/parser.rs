@@ -552,9 +552,9 @@ impl StmtParser {
                     .collect();
                 Parsed::Stmt(StmtKind::Global(names))
             }
-            "backanno" | "wave" | "net" | "savebias" | "savestate" | "loadstate"
-            | "timedomain" | "keepnode" | "text" | "print" | "plot" | "width" | "probe"
-            | "state" | "rule" | "output" => Parsed::Stmt(StmtKind::Other {
+            "backanno" | "wave" | "net" | "savebias" | "savestate" | "loadstate" | "timedomain"
+            | "keepnode" | "text" | "print" | "plot" | "width" | "probe" | "state" | "rule"
+            | "output" => Parsed::Stmt(StmtKind::Other {
                 name,
                 args: c.args('.', d),
             }),

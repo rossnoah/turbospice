@@ -141,20 +141,20 @@ impl MachineGroup {
             .map(|i| e.params.get(&format!("s{i}")).copied().unwrap_or(0.0))
             .collect();
         let mut rules = Vec::new();
-        for (i, r) in e.extra.iter().filter_map(|x| x.strip_prefix("rule ")).enumerate() {
+        for (i, r) in e
+            .extra
+            .iter()
+            .filter_map(|x| x.strip_prefix("rule "))
+            .enumerate()
+        {
             let mut w = r.split_whitespace();
             let from: i64 = w.next().and_then(|v| v.parse().ok()).unwrap_or(-1);
             let to: usize = w.next().and_then(|v| v.parse().ok()).unwrap_or(0);
-            let cond = e
-                .exprs
-                .get(&format!("c{i}"))
-                .cloned()
-                .ok_or_else(|| SimError::Setup(format!("{}: missing rule condition", e.name)))?;
-            rules.push((
-                (from >= 0).then_some(from as usize),
-                to,
-                Fun::new(cond),
-            ));
+            let cond =
+                e.exprs.get(&format!("c{i}")).cloned().ok_or_else(|| {
+                    SimError::Setup(format!("{}: missing rule condition", e.name))
+                })?;
+            rules.push(((from >= 0).then_some(from as usize), to, Fun::new(cond)));
         }
         let mut outputs = Vec::new();
         for j in 0..e.nodes.len() / 2 {
@@ -210,16 +210,20 @@ impl DeviceGroup for MachineGroup {
             for o in d.outputs.iter_mut() {
                 o.3.compile(m, &d.name)?;
                 let (p, n, br) = (o.0, o.1, o.2);
-                o.4 = [m.entry(p, br), m.entry(n, br), m.entry(br, p), m.entry(br, n)];
-                let hs = o
-                    .3
-                    .deps
-                    .iter()
-                    .map(|s| match s {
-                        Src::Node(u) => m.entry(br, *u),
-                        Src::State => 0,
-                    })
-                    .collect();
+                o.4 = [
+                    m.entry(p, br),
+                    m.entry(n, br),
+                    m.entry(br, p),
+                    m.entry(br, n),
+                ];
+                let hs =
+                    o.3.deps
+                        .iter()
+                        .map(|s| match s {
+                            Src::Node(u) => m.entry(br, *u),
+                            Src::State => 0,
+                        })
+                        .collect();
                 d.hdep.push(hs);
             }
         }

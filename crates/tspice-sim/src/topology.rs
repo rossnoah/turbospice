@@ -329,10 +329,7 @@ pub fn floating_caps(
 /// its warning): the last node in the group of the last element touching
 /// the group, with capacitors taken first, then the other elements, then
 /// current sources, then voltage sources (oracle runs).
-fn pick_float_node(
-    elements: &[Element],
-    in_group: &mut dyn FnMut(usize) -> bool,
-) -> Option<usize> {
+fn pick_float_node(elements: &[Element], in_group: &mut dyn FnMut(usize) -> bool) -> Option<usize> {
     let rank = |k: ElementKind| match k {
         ElementKind::Capacitor => 0u8,
         ElementKind::CurrentSource => 2,

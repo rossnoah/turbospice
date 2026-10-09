@@ -146,10 +146,17 @@ impl ResistorGroup {
                     } else {
                         1.0
                     };
-                    (kf, mp(model, "af", 2.0), mp(model, "ef", 1.0), lpart * wpart)
+                    (
+                        kf,
+                        mp(model, "af", 2.0),
+                        mp(model, "ef", 1.0),
+                        lpart * wpart,
+                    )
                 })
             },
-            model_quiet: model.is_some() && mgiven(model, "noise") && mp(model, "noise", 1.0) == 0.0,
+            model_quiet: model.is_some()
+                && mgiven(model, "noise")
+                && mp(model, "noise", 1.0) == 0.0,
             h: [0; 4],
         };
         d.update(p.temp, p.tnom);

@@ -152,8 +152,13 @@ impl MModel {
         // level 2 has its own `tnom`/`tref` and ignores the generic
         // `t_measured` (oracle, coverage mos2_temp1)
         let tnom = if level == Level::L2 {
-            m.and_then(|m| m.params.get("tnom").or_else(|| m.params.get("tref")).copied())
-                .unwrap_or(p.tnom)
+            m.and_then(|m| {
+                m.params
+                    .get("tnom")
+                    .or_else(|| m.params.get("tref"))
+                    .copied()
+            })
+            .unwrap_or(p.tnom)
         } else {
             mp(m, "tnom", p.tnom)
         } + junction::CTOK;

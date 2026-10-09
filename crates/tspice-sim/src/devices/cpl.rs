@@ -139,7 +139,9 @@ impl Setup {
                 }
             }
             if max < 1.0e-88 {
-                return Err(err("Gaussian elimination fails during setup (cannot choose a pivot)"));
+                return Err(err(
+                    "Gaussian elimination fails during setup (cannot choose a pivot)",
+                ));
             }
             if imax != i {
                 self.a.swap(i, imax);
@@ -458,7 +460,15 @@ impl Setup {
     #[allow(clippy::type_complexity)]
     fn coupled(
         &mut self,
-    ) -> Result<(Vec<f64>, Vec<Option<Tms>>, Vec<Option<Tms>>, Vec<Option<Tms>>), String> {
+    ) -> Result<
+        (
+            Vec<f64>,
+            Vec<Option<Tms>>,
+            Vec<Option<Tms>>,
+            Vec<Option<Tms>>,
+        ),
+        String,
+    > {
         let dim = self.dim;
         self.scaling_f = 1.0;
         self.scaling_f2 = 1.0;
@@ -475,7 +485,12 @@ impl Setup {
             self.store(i);
         }
         let freq = self.freq;
-        for v in self.sip.iter_mut().chain(&mut self.si_1p).chain(&mut self.sv_1p) {
+        for v in self
+            .sip
+            .iter_mut()
+            .chain(&mut self.si_1p)
+            .chain(&mut self.sv_1p)
+        {
             let ya = v.clone();
             matchp(LEFT_DEG, v, &freq, &ya)?;
         }
@@ -965,7 +980,9 @@ impl Cpl {
     fn new(name: &str, nodes: &[usize], m: &Model, len_inst: Option<f64>) -> Result<Cpl, String> {
         let n = (nodes.len() - 2) / 2;
         if n == 0 || n > MAX_LINES {
-            return Err(format!("{name}: Maximum number of KSPICE cpl lines exceeded"));
+            return Err(format!(
+                "{name}: Maximum number of KSPICE cpl lines exceeded"
+            ));
         }
         let pos = nodes[..n].to_vec();
         let neg = nodes[n + 1..2 * n + 1].to_vec();
@@ -1362,7 +1379,11 @@ impl Cpl {
                 for k in 0..n {
                     for l in 0..n {
                         let ix = (j * n + k) * n + l;
-                        let tms = if hsel == 3 { self.h3t[ix] } else { self.h2t[ix] };
+                        let tms = if hsel == 3 {
+                            self.h3t[ix]
+                        } else {
+                            self.h2t[ix]
+                        };
                         let Some(tms) = tms else { continue };
                         let cv = if hsel == 3 {
                             &mut self.cp2.h3[ix]

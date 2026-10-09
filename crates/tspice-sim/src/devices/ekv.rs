@@ -302,7 +302,13 @@ impl Dev {
         let gstar = g - leta_l * (s_vs + s_vd) + weta_w * s_vp0;
         let gp = 0.5 * (gstar + (gstar * gstar + 0.1 * vt).sqrt());
         let vp = vgp - t.phi - gp * ((vgp + 0.25 * gp * gp).sqrt() - 0.5 * gp);
-        let interp = |t: D| if p.ekvint { interp_simple(t) } else { interp(t) };
+        let interp = |t: D| {
+            if p.ekvint {
+                interp_simple(t)
+            } else {
+                interp(t)
+            }
+        };
         let iff = interp((vp - vs) / vt);
         let sif = iff.sqrt();
         let vt_vc = vt / vc;

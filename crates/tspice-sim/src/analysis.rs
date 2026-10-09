@@ -1378,8 +1378,7 @@ fn noise(
                 (
                     // resistors with a RES model come after the plain ones
                     // (oracle, coverage res_noise_*)
-                    if e.kind == tspice_netlist::circuit::ElementKind::Resistor
-                        && e.model.is_some()
+                    if e.kind == tspice_netlist::circuit::ElementKind::Resistor && e.model.is_some()
                     {
                         Some(91)
                     } else {

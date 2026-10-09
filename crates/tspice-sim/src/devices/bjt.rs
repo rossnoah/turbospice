@@ -212,7 +212,11 @@ impl BjtModel {
             mjc: mpa(m, &["mjc", "mc"], 0.33),
             xcjc: mp(m, "xcjc", 1.0),
             // a given Xcjc2 (even 0) selects the Xcjc2 split (oracle)
-            xcjc2: if mgiven(m, "xcjc2") { mp(m, "xcjc2", 0.0) } else { -1.0 },
+            xcjc2: if mgiven(m, "xcjc2") {
+                mp(m, "xcjc2", 0.0)
+            } else {
+                -1.0
+            },
             tr: mp(m, "tr", 0.0),
             cjs: mpa(m, &["cjs", "ccs"], 0.0),
             vjs: mpa(m, &["vjs", "ps"], 0.75),
