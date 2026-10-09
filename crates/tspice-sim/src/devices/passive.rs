@@ -715,9 +715,17 @@ pub struct InductorGroup {
 }
 
 impl InductorGroup {
-    pub fn add(&mut self, e: &Element, _p: &SimParams) -> Result<(), SimError> {
+    pub fn add(&mut self, e: &Element, p: &SimParams) -> Result<(), SimError> {
         let l = param(e, &["l", "value", "inductance"])
             .ok_or_else(|| SimError::Setup(format!("{}: missing inductance", e.name)))?;
+        // instance tempcos relative to tnom, at the instance `temp` if given
+        // (oracle, coverage l_tc_temp)
+        let itc = instance_tcs(e);
+        let l = if itc.is_empty() {
+            l
+        } else {
+            l * poly_tc(&itc, param(e, &["temp"]).unwrap_or(p.temp) - p.tnom)
+        };
         let m = param(e, &["m"]).unwrap_or(1.0);
         let rpar = param(e, &["rpar"]);
         self.devs.push(Inductor {
