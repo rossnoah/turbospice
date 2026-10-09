@@ -907,7 +907,7 @@ impl DeviceGroup for BjtGroup {
                 }
                 _ => None,
             };
-            let ev = d.eval(&u, gmin, ex);
+            let mut ev = d.eval(&u, gmin, ex);
             match ev.ex_state {
                 Some(s) => ck.st.s[0][d.st_ex] = s,
                 None => {
@@ -916,15 +916,13 @@ impl DeviceGroup for BjtGroup {
                     ck.st.s[0][d.st_ex] = q;
                 }
             }
-            let pz = |x: D| Dual {
-                v: pol * x.v,
-                d: x.d,
-            };
-            let i = ev.i.map(pz);
-            let q = ev.q.map(pz);
+            // polarity on the values (in place: these are 16 duals)
+            for x in ev.i.iter_mut().chain(ev.q.iter_mut()) {
+                x.v *= pol;
+            }
             let up: [f64; NC] = std::array::from_fn(|k| pol * u[k]);
             let ur: [f64; NC] = std::array::from_fn(|k| pol * u_raw[k]);
-            let conv = d.k.load(ck, &ur, &up, &i, &q, check);
+            let conv = d.k.load(ck, &ur, &up, &ev.i, &ev.q, check);
             if limited || !conv {
                 ck.noncon += 1;
             }

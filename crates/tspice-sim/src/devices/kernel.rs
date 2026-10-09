@@ -62,6 +62,9 @@ pub struct Kernel<const N: usize> {
     last_di: Vec<[f64; N]>,
     last_u: [f64; N],
     have_last: bool,
+    /// Scratch: terminal-current Jacobian wrt the controls (nt rows),
+    /// rewritten by every load.
+    jac: Vec<[f64; N]>,
 }
 
 impl<const N: usize> Kernel<N> {
@@ -87,6 +90,7 @@ impl<const N: usize> Kernel<N> {
             last_di: vec![[0.0; N]; nt],
             last_u: [0.0; N],
             have_last: false,
+            jac: vec![[0.0; N]; nt],
         }
     }
 
@@ -191,18 +195,16 @@ impl<const N: usize> Kernel<N> {
         for m in 0..nc {
             ck.st.s[0][self.st + m] = u[m];
         }
-        // terminal currents and Jacobian wrt controls (stack buffers: this
-        // runs for every device in every Newton iteration)
+        // terminal currents and Jacobian wrt controls (scratch buffers that
+        // need no clearing: this runs for every device in every Newton
+        // iteration)
         let mut itot = [0.0f64; MAXT];
-        let mut jac = [[0.0f64; N]; MAXT];
+        let mut jac = std::mem::take(&mut self.jac);
         for k in 0..nt {
             itot[k] = i[k].v;
             jac[k] = i[k].d;
             self.idc[k] = i[k].v;
         }
-        // the small-signal matrices are only needed at an operating point
-        let small_signal = !ck.is_tran();
-        let mut cq = [[0.0f64; N]; MAXT];
         for (k, &(p, n)) in self.qbr.iter().enumerate() {
             let slot = self.q_slot(k);
             ck.st.s[0][slot] = q[k].v;
@@ -211,14 +213,9 @@ impl<const N: usize> Kernel<N> {
             self.iq[k] = iq;
             itot[p] += iq;
             itot[n] -= iq;
-            let ac = small_signal && self.no_ac & (1 << k) == 0;
-            for m in 0..nc {
-                let dq = q[k].d[m];
-                if ac {
-                    cq[p][m] += dq;
-                    cq[n][m] -= dq;
-                }
-                if ag0 != 0.0 {
+            if ag0 != 0.0 {
+                for m in 0..nc {
+                    let dq = q[k].d[m];
                     jac[p][m] += ag0 * dq;
                     jac[n][m] -= ag0 * dq;
                 }
@@ -242,7 +239,20 @@ impl<const N: usize> Kernel<N> {
                 }
             }
         }
-        if small_signal {
+        self.jac = jac;
+        // the small-signal matrices are only needed at an operating point
+        if !ck.is_tran() {
+            let mut cq = [[0.0f64; N]; MAXT];
+            for (k, &(p, n)) in self.qbr.iter().enumerate() {
+                if self.no_ac & (1 << k) != 0 {
+                    continue;
+                }
+                for m in 0..nc {
+                    let dq = q[k].d[m];
+                    cq[p][m] += dq;
+                    cq[n][m] -= dq;
+                }
+            }
             self.g.iter_mut().for_each(|x| *x = 0.0);
             self.c.iter_mut().for_each(|x| *x = 0.0);
             for k in 0..nt {
