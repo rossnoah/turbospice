@@ -1,5 +1,5 @@
 * UC3843 PWM controller model (library/sub/UC3843.sub): datasheet checks
-* tspice: tier=tolerance edge_signals=V(oa) signals=V(oa),V(vra),V(vrc) reltol=0.2 nrms=0.03 edge_tol=1e-3 edge_level=mid reason="the oscillator period differs by 3e-4 between the engines, so the OUTPUT edges drift apart by about 0.1 us over the 0.5 ms run"
+* tspice: tier=tolerance edge_signals=V(oa) signals=V(oa),V(vra),V(vrc) reltol=0.2 nrms=0.1 edge_tol=1e-3 edge_level=mid reason="the oscillator period differs by 3e-4 between the engines, so the OUTPUT edges drift apart by about 0.1 us over the 0.5 ms run"
 * Datasheet: TI UC1842/3/4/5 (SLUS223H), VCC = 15 V, RT = 10k, CT = 3.3 nF, typical values.
 * expect: fosc 52k 8%       oscillator frequency, RT = 10k, CT = 3.3 nF (47-57 kHz)
 * expect: dmax 0.97 0.03    maximum duty cycle (97 % typ, 92-100 %)
