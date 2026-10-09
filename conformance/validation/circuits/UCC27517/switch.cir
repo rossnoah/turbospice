@@ -1,0 +1,30 @@
+* UCC27517 switching into 1.8 nF at VDD = 12 V and 4.5 V (TI SLUSAY4D Switching
+* Characteristics; timing per Fig. 1): 0-5 V input pulse on IN+ (IN- grounded), 2 ns edges.
+* tD1 is input midpoint to output 10 % (rising) / 90 % (falling); tr and tf are 10-90 %.
+* Also the DC output drops at +-10 mA (Electrical Characteristics, VDD = 12 V).
+.options tnom=25
+.temp 25
+.lib UCC27517.sub
+Vin in 0 PULSE(0 5 100n 2n 2n 400n 1u)
+V12 v12 0 12
+X1 v12 0 in 0 o12 UCC27517
+C12 o12 0 1.8n
+V45 v45 0 4.5
+X2 v45 0 in 0 o45 UCC27517
+C45 o45 0 1.8n
+* DC: output high sourcing 10 mA, output low sinking 10 mA
+Vh h 0 5
+X3 v12 0 h 0 oh UCC27517
+Ih oh 0 10m
+X4 v12 0 0 0 ol UCC27517
+Il v12 ol 10m
+.tran 0 700n 0 0.1n
+.meas tran td12 trig V(in) val=2.5 rise=1 targ V(o12) val=1.2 rise=1
+.meas tran tr12 trig V(o12) val=1.2 rise=1 targ V(o12) val=10.8 rise=1
+.meas tran tf12 trig V(o12) val=10.8 fall=1 targ V(o12) val=1.2 fall=1
+.meas tran td45 trig V(in) val=2.5 rise=1 targ V(o45) val=0.45 rise=1
+.meas tran tr45 trig V(o45) val=0.45 rise=1 targ V(o45) val=4.05 rise=1
+.meas tran tf45 trig V(o45) val=4.05 fall=1 targ V(o45) val=0.45 fall=1
+.meas tran dvoh find 12-V(oh) at=50n
+.meas tran vol find V(ol) at=50n
+.end
