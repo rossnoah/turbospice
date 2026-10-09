@@ -33,6 +33,16 @@ pub(crate) fn machines<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, stmts: &[&S
     }
 }
 
+/// Elaborate the `k`-th `.machine` block of a subcircuit body for one
+/// instance.
+pub(crate) fn subckt_machine<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, s: &Stmt, k: usize) {
+    if let StmtKind::Machine(lines) = &s.kind
+        && let Some((e, disp)) = machine(b, inst, &s.text, lines, s.span, k)
+    {
+        b.push(e, disp, s.span);
+    }
+}
+
 /// The first whitespace-separated word of `t` and the rest after it.
 fn word(t: &str) -> (&str, &str) {
     let t = t.trim_start();

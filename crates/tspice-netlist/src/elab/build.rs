@@ -205,8 +205,14 @@ impl<'s> Builder<'s> {
                 super::devices::element(self, inst, el, *span);
             }
         }
+        let mut machines = 0;
         for s in &scope.inits {
-            self.subckt_init(inst, s);
+            if matches!(s.kind, StmtKind::Machine(_)) {
+                machines += 1;
+                super::machine::subckt_machine(self, inst, s, machines);
+            } else {
+                self.subckt_init(inst, s);
+            }
         }
     }
 

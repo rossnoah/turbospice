@@ -1275,3 +1275,22 @@ fn ic_and_nodeset_inside_subckt_apply_per_instance() {
     assert_eq!(c.nodesets, vec![(id("in"), 3.0), (id("in"), 3.0)]);
     assert!(r.diagnostics.is_empty(), "{:?}", r.diagnostics);
 }
+
+#[test]
+fn machine_inside_subckt_per_instance() {
+    // LTspice runs a `.machine` written in a subcircuit for each instance
+    // (oracle)
+    let r = elab(
+        "t\nV1 clk 0 1\nX1 clk o1 S\nX2 clk o2 S\nR1 o1 0 1k\nR2 o2 0 1k\n.subckt S c out\n.machine\n.state a 0\n.state b 1\n.rule a b V(c)>0.5\n.output (out) state\n.endmachine\n.ends\n.tran 1m\n",
+    );
+    assert!(r.diagnostics.is_empty(), "{:?}", r.diagnostics);
+    let c = &r.circuits[0];
+    let ms: Vec<_> = c
+        .elements
+        .iter()
+        .filter(|e| e.kind == ElementKind::Machine)
+        .collect();
+    assert_eq!(ms.len(), 2);
+    assert_eq!(node(c, ms[0].nodes[0]), "o1");
+    assert_eq!(node(c, ms[1].nodes[0]), "o2");
+}

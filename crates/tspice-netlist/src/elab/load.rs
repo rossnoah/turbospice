@@ -21,7 +21,8 @@ pub(crate) struct Scope {
     pub models: Vec<(ModelStmt, Span, String)>,
     pub subckts: HashMap<String, Rc<SubcktEntry>>,
     pub elements: Vec<(ElementStmt, Span)>,
-    /// `.ic`/`.nodeset` in a `.subckt` body, applied per instance.
+    /// `.ic`/`.nodeset` and `.machine` in a `.subckt` body, applied per
+    /// instance.
     pub inits: Vec<Stmt>,
     /// Top-level directives (analyses, options, steps, ...).
     pub directives: Vec<Stmt>,
@@ -295,6 +296,9 @@ impl<'o> Loader<'o> {
             StmtKind::Ic(_) | StmtKind::Nodeset(_) if !top && mode == Mode::Full => {
                 scope.inits.push(s.clone())
             }
+            // a `.machine` block in a subcircuit runs once per instance
+            // (oracle: a toggling machine in `X1` drives `x1:out`)
+            StmtKind::Machine(_) if !top && mode == Mode::Full => scope.inits.push(s.clone()),
             // LTspice 26.1.1 applies a `.step` found in a `.lib` file read
             // from the top level (oracle, coverage lib_step)
             StmtKind::Step(_) if mode == Mode::Lib && top => scope.directives.push(s.clone()),
