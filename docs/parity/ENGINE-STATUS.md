@@ -115,12 +115,13 @@ re-run before it is trusted.
 
 ## Missing features and open work, by priority
 
-1. IGBT internal vectors: LTspice writes `I(cdg:Z1)`, `Id(m1:Z1)`, `Ig(m1:Z1)` and `Is(m1:Z1)`
-   (its gate-drain capacitance and internal MOSFET). Their values don't follow directly from the
-   published Hefner equations (in `igbt/tran_resistive`, `I(cdg)` is 24 mA in the on state while
-   Ig is about 0), so they need oracle work before tspice can write them. Until then the `igbt/`
-   tests use `vars=any`.
-2. IGBT: off-state output and reverse capacitances (Coss/Crss within 10–20%), the gate-off
+1. IGBT internal vectors (`I(cdg:Z1)`, `Id/Ig/Is(m1:Z1)`): tspice writes them since the
+   power-devices workstream (exact at the operating point and in `.ac`; in a transient LTspice's
+   values ring from step to step, tspice's don't), and the `igbt/` tests check vector names again.
+   Still open: the nA-level reverse leakage (`types_igbt`, about 1.1e-9 S in LTspice).
+2. IGBT: off-state output and reverse capacitances (Coss/Crss within 10–20%; at 1 MHz and
+   Vge = 0 LTspice's Crss falls as V^-0.36 from 10 to 100 V and exceeds the Hefner Cgd at 100 V,
+   2.44e-11 against 2.03e-11 F), the gate-off
    leakage near open-base breakdown, and on-state trapezoidal ringing in the inductive chopper
    (about ±0.1% of Ic with tspice, less with LTspice; it grew with the quadratic predictor).
    Also the `.dc` sweep speed (see performance).
