@@ -7,6 +7,7 @@
 import type { MeasValue } from "../bridge/engine";
 import type { AnalysisKind, WaveDataset, WaveRun } from "../model/wave";
 import { formatEng } from "../util/units";
+import { clipDigital } from "../waveform/logic";
 
 // ---------------------------------------------------------------- progress
 
@@ -94,6 +95,7 @@ export function clipBefore(ds: WaveDataset, x0: number): WaveDataset {
       points: r.points - i,
       re: r.re.map((c) => c.subarray(i, r.points)),
       im: r.im?.map((c) => c.subarray(i, r.points)),
+      digital: r.digital?.map((d) => clipDigital(d, x0)),
     });
   }
   return { ...ds, runs, xSpan: ds.xSpan ? { min: Math.max(ds.xSpan.min, x0), max: ds.xSpan.max } : ds.xSpan };

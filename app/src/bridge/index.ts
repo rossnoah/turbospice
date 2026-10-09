@@ -1,16 +1,39 @@
-import { cleanVariableNames } from "../model/wave";
+import { cleanVariableNames, type WaveDataset } from "../model/wave";
+import { attachDigitalJson, type DigitalJson } from "../waveform/logic";
 import { devBridge } from "./dev";
 import { tauriBridge } from "./tauri";
 import type { EngineBridge } from "./types";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
-/** Every dataset reaches the UI with clean vector names (`Ix(x1:in)`, not `Ix(x§x1:in)`). */
+/**
+ * Add the digital change lists of a transient's `.digital` logic (from the
+ * results store next to the `.raw`, engine call `wave_digital`) to a
+ * dataset. Results without logic, or without a store, are left as they are.
+ */
+export async function attachDigital<T extends WaveDataset>(b: Pick<EngineBridge, "engine">, ds: T, path: string): Promise<T> {
+  if (ds.analysis !== "tran" || !/\.raw$/i.test(path) || /\.op\.raw$/i.test(path)) return ds;
+  try {
+    const j = await b.engine<{ runs: { traces: DigitalJson[] }[] }>("wave_digital", { path });
+    return attachDigitalJson(ds, j.runs ?? []);
+  } catch {
+    return ds;
+  }
+}
+
+/**
+ * Every dataset reaches the UI with clean vector names (`Ix(x1:in)`, not
+ * `Ix(x§x1:in)`) and its digital change lists.
+ */
 function withCleanNames(b: EngineBridge): EngineBridge {
   const live = b.liveWaveform?.bind(b);
   return {
     ...b,
-    openWaveform: (path) => b.openWaveform(path).then(cleanVariableNames),
+    openWaveform: (path) =>
+      b
+        .openWaveform(path)
+        .then(cleanVariableNames)
+        .then((ds) => attachDigital(b, ds, path)),
     liveWaveform: live && ((path, have) => live(path, have).then(cleanVariableNames)),
   };
 }

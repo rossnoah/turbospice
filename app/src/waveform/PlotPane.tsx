@@ -33,6 +33,8 @@ import { interpAt, runLabel, type ComplexMode } from "./data";
 import { paneMenu, traceMenu } from "./menus";
 import type { PaneModel } from "./plotmodel";
 import { plotColors, wavePrefs } from "./prefs";
+import { digitalFor, formatWord, snapEdge, valueAt } from "./logic";
+import { laneAt } from "./logicRender";
 import { drawPane, hitAnnotation, hitTrace, paneGeom, scalesFor, legendParts, lineDash, stepKeyColor, traceLabelColor, RIGHT_MARGIN, RIGHT_MARGIN_AXIS, type CursorDraw, type Geom } from "./render";
 import { openSelectStepsDialog } from "./dialogs";
 import { fitChips } from "./stepkey";
@@ -99,6 +101,11 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
       if (!c || c.paneId !== pane.id) return;
       const cl = doc.cursorLine(c);
       if (!cl) return;
+      if (cl.model.logic) {
+        // Logic lanes: the vertical line only (the readout has the values).
+        out.push({ index: i as 0 | 1, x: c.x, points: [] });
+        return;
+      }
       const axisX = cl.lines[0].xs.kind === "axis";
       const points = cl.lines.map((l) => {
         const s = doc.cache.get(c.run, l.varIdx, l.quantity);
@@ -280,6 +287,18 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
       doc.setHover("");
       return;
     }
+    if (m.logic) {
+      // A logic pane: the time and the value of the lane under the pointer.
+      const lane = m.logic[laneAt(g.t, g.b, m.logic.length, y)];
+      const t = sc.x.fromPx(x);
+      const run = m.runs[0] ?? 0;
+      const sig = lane ? digitalFor(doc.ds, run, lane.trace.name) : null;
+      const w = sig ? valueAt(sig, t) : null;
+      const parts = [`x = ${formatEngLabel(t, m.xUnit, 4)}`];
+      if (lane && sig && w) parts.push(`${lane.trace.name} = ${formatWord(sig, w, lane.trace.radix ?? "hex", true)}`);
+      doc.setHover(parts.join("  ·  "));
+      return;
+    }
     doc.setHover(doc.describePoint(m, sc.x.fromPx(x), sc.y[0].fromPx(y), sc.y[1] ? sc.y[1].fromPx(y) : null));
   };
 
@@ -421,6 +440,12 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
       drag.current = { kind: "box", x0: x, y0: y, moved: false };
       return;
     }
+    if (reg === "left" && m.logic) {
+      // A lane name: make that trace the active one.
+      const lane = m.logic[laneAt(g.t, g.b, m.logic.length, y)];
+      if (lane) doc.setActiveTrace(lane.trace.id);
+      return;
+    }
     if (reg === "left" || reg === "right" || reg === "bottom") {
       canvas.setPointerCapture(e.pointerId);
       drag.current = { kind: "axis", axis: reg === "bottom" ? "x" : reg === "left" ? 0 : 1, sx: x, sy: y, base: doc.state, moved: false };
@@ -446,7 +471,8 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
         if (ah) cur = ah.handle !== null && doc.mode !== "move" ? "nwse-resize" : "move";
         else if (doc.mode === "move" || doc.mode === "stretch" || doc.mode === "duplicate") cur = "default";
         else cur = cursorAt(x, y, g) !== null ? (m.xKind === "axis" ? "ew-resize" : "move") : e.ctrlKey || e.metaKey ? "grab" : "crosshair";
-      } else if (reg === "left" || reg === "right" || reg === "bottom") cur = RULER;
+      } else if (reg === "left" && m.logic) cur = "pointer";
+      else if (reg === "left" || reg === "right" || reg === "bottom") cur = RULER;
       canvas.style.cursor = cur;
       hoverStatus(x, y, g);
       hoverRun(x, y, g);
@@ -499,7 +525,13 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
     } else if (d.kind === "cursor") {
       const c = doc.state.cursors[d.index];
       if (!c) return;
-      if (m.xKind === "axis") doc.setLive(doc.moveCursorState(doc.state, d.index, sc.x.fromPx(Math.min(Math.max(x, g.l), g.r))));
+      if (m.xKind === "axis") {
+        let t = sc.x.fromPx(Math.min(Math.max(x, g.l), g.r));
+        // On a logic trace the cursor snaps to an edge within a few pixels.
+        const sig = doc.cursorLogic(c);
+        if (sig) t = snapEdge(sig, t, Math.abs(sc.x.fromPx(x + 5) - sc.x.fromPx(x))) ?? t;
+        doc.setLive(doc.moveCursorState(doc.state, d.index, t));
+      }
       else {
         const t = doc.snapCursor(c, x, y, (dx, dy, ax) => [sc.x.toPx(dx), sc.y[ax]?.toPx(dy) ?? NaN]);
         if (t !== null) doc.setLive(doc.moveCursorState(doc.state, d.index, t));

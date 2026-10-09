@@ -8,7 +8,7 @@ import { openWaveformLazy } from "../bridge/wave";
 import { notify } from "../ui/toast";
 import { repeatToolsOn } from "../settings/settings";
 import { openPlotSettings, savePlotSettings } from "../bridge/engine";
-import type { WaveDataset } from "../model/wave";
+import type { WaveDataset, WaveDigital } from "../model/wave";
 import { Emitter } from "../util/store";
 import { DocController } from "../workspace/types";
 import { formatEngLabel, panRange, zoomRange, type Range } from "./axes";
@@ -29,6 +29,7 @@ import {
   unwrapDeg,
 } from "./data";
 import { integrateTrace, type IntegrateResult } from "./integrate";
+import { digitalFor, formatWord, isDigitalName, nextEdge, numericValue, valueAt, type Radix } from "./logic";
 import { minMaxInRange, type MinMax } from "./minmax";
 import { buildPaneModel, fitAxis, fullX, lineSeries, selectedRuns, type PaneModel, type PlotLine } from "./plotmodel";
 import { applyPlotSettings, plotSettingsFor, type PlotSettingsDoc } from "./plt";
@@ -53,6 +54,8 @@ export interface CursorValue {
   label: string;
   value: number;
   unit: string;
+  /** Shown instead of the number (a logic value: `1`, `X`, `3Fh`); no Δ or slope. */
+  text?: string;
 }
 
 export interface CursorReading {
@@ -573,8 +576,40 @@ export class WaveformController extends DocController {
       if ("index" in r) valid.push(n.trim());
       else errors.push(`${n.trim()}: ${r.error}`);
     }
-    if (valid.length > 0) this.commit(S.addTraces(this._state, valid, paneIndex));
+    if (valid.length > 0) this.commit(paneIndex === undefined ? this.routeTraces(this._state, valid) : S.addTraces(this._state, valid, paneIndex));
     return errors;
+  }
+
+  /**
+   * Add traces to the active pane, keeping logic and analog traces apart:
+   * digital signals go to a logic pane (the active one if it is one or is
+   * empty, else the first logic pane, else a new pane below), other traces
+   * to a pane that isn't a logic pane (else a new one above).
+   */
+  private routeTraces(st: ViewState, names: string[]): ViewState {
+    const ds = this.ds;
+    if (!ds.runs.some((r) => r.digital?.length)) return S.addTraces(st, names);
+    const dig = names.filter((n) => isDigitalName(ds, n));
+    const ana = names.filter((n) => !dig.includes(n));
+    const isLogic = (p: PaneState) => p.traces.length > 0 && p.traces.every((t) => isDigitalName(ds, t.name));
+    const isAnalog = (p: PaneState) => p.traces.length > 0 && !isLogic(p);
+    let out = st;
+    const put = (list: string[], fits: (p: PaneState) => boolean, where: "above" | "below") => {
+      if (!list.length) return;
+      const act = S.activePane(out);
+      let idx = out.panes.indexOf(act);
+      if (act.traces.length > 0 && !fits(act)) {
+        idx = out.panes.findIndex(fits);
+        if (idx < 0) {
+          out = S.addPane(out, where);
+          idx = S.paneIndex(out);
+        }
+      }
+      out = S.addTraces(out, list, idx);
+    };
+    put(ana, isAnalog, "above");
+    put(dig, isLogic, "below");
+    return out;
   }
 
   removeTrace(traceId: string): void {
@@ -1127,6 +1162,22 @@ export class WaveformController extends DocController {
     if (!s.cursors[i]) i = s.cursors[0] ? 0 : 1;
     const c = s.cursors[i];
     if (!c) return;
+    const logic = this.cursorLogic(c);
+    if (logic) {
+      // A logic trace: the next/previous edge (count edges at a time).
+      let t: number | null = c.x;
+      for (let n = 0; n < count && t !== null; n++) {
+        const nt: number | null = nextEdge(logic, t, dir);
+        if (nt === null) break;
+        t = nt;
+      }
+      if (t === null || t === c.x) return;
+      const cursors = [...s.cursors] as ViewState["cursors"];
+      cursors[i] = { ...c, x: t };
+      this.activeCursor = i;
+      this.commit({ ...s, cursors }, { coalesce: "cursorKeys" });
+      return;
+    }
     const ax = this.cache.runAxis(c.run);
     const x = ax.x;
     if (x.length === 0) return;
@@ -1176,6 +1227,31 @@ export class WaveformController extends DocController {
     else this.cursorUpDown(key === "up" ? 1 : -1);
   }
 
+  /** The change list of a cursor's trace when it is drawn as a logic trace. */
+  cursorLogic(c: CursorState): WaveDigital | null {
+    const cl = this.cursorLine(c);
+    if (!cl?.model.logic) return null;
+    return digitalFor(this.ds, c.run, cl.lines[0].trace.name);
+  }
+
+  /** Set how a digital bus trace writes its values. */
+  setRadix(traceId: string, radix: Radix): void {
+    this.commit(S.updateTrace(this._state, traceId, { radix }));
+  }
+
+  /**
+   * Plot the bits of a digital bus trace (`D(q)` -> `D(q[3])` ... `D(q[0])`)
+   * in its pane, below it.
+   */
+  expandBus(traceId: string): void {
+    const hit = S.findTrace(this._state, traceId);
+    if (!hit) return;
+    const sig = digitalFor(this.ds, this.runs(hit.pane.id)[0] ?? 0, hit.trace.name);
+    if (!sig || sig.width <= 1 || !sig.bits.length) return;
+    const idx = this._state.panes.findIndex((p) => p.id === hit.pane.id);
+    this.addTraces(sig.bits, idx);
+  }
+
   /** Values under a cursor, for the readout. */
   cursorReading(i: 0 | 1): CursorReading | null {
     const c = this._state.cursors[i];
@@ -1196,6 +1272,13 @@ export class WaveformController extends DocController {
       complex = { re: at(line.varIdx, "re"), im: at(line.varIdx, "im") };
       // Group delay is always useful in the complex readout.
       if (!cl.lines.some((l) => l.quantity === "gd")) values.push({ label: "Group delay", value: this.groupDelayAt(line.varIdx, c.run, c.x), unit: "s" });
+    }
+    const sig = digitalFor(this.ds, c.run, line.trace.name);
+    if (sig && cl.model.logic) {
+      // A logic trace reads its change list: the value in effect at the cursor.
+      const w = valueAt(sig, c.x);
+      values.length = 0;
+      if (w) values.push({ label: "Logic", value: numericValue(sig, w), unit: "", text: formatWord(sig, w, line.trace.radix ?? "hex", true) });
     }
     let xValue: CursorValue | undefined;
     if (line.xs.kind === "var") xValue = { label: m.xKind === "nyquist" ? "Re" : "x", value: at(line.xs.varIdx, line.xs.q), unit: m.xUnit };

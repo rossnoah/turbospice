@@ -14,6 +14,8 @@ export interface TraceRef {
   color: number;
   /** Custom colour (`#rrggbb`) that overrides the palette. */
   rgb?: string;
+  /** Digital bus traces: how values are written (default hexadecimal). */
+  radix?: "hex" | "dec" | "sdec" | "bin";
 }
 
 /** Vertical scale: linear, logarithmic, or decibels (complex magnitude only). */

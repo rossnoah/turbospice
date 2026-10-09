@@ -25,6 +25,30 @@ export interface WaveRun {
   re: Float64Array[];
   /** Imaginary parts for complex (AC) data, same shape as `re`. */
   im?: Float64Array[];
+  /**
+   * Digital signals of `.digital` logic as change lists (the engine's
+   * `Run::digital`). The same signals are also among the variables as
+   * analog-equivalent `D(net)` vectors sampled at the time points.
+   */
+  digital?: WaveDigital[];
+}
+
+/**
+ * Change list of one digital signal (`tspice_wave::dataset::DigitalTrace`):
+ * a bit net (`width` 1) or a bus. Values are 4-state words in the Verilog
+ * `aval`/`bval` encoding: per bit (a, b) = (0, 0) is 0, (1, 0) is 1,
+ * (0, 1) is Z and (1, 1) is X; bit 0 is the least significant.
+ */
+export interface WaveDigital {
+  /** `D(clk)`, `D(q)` for a bus `q[3:0]`, `D(q[2])` for one of its bits. */
+  name: string;
+  width: number;
+  /** A bus's bit signals, most significant first (empty for a bit). */
+  bits: string[];
+  /** Change times, ascending; the first is the value at the start. */
+  t: Float64Array;
+  a: BigUint64Array;
+  b: BigUint64Array;
 }
 
 export interface WaveDataset {

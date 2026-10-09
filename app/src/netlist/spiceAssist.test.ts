@@ -171,3 +171,23 @@ describe("scanSymbols", () => {
     expect(s.funcs).toEqual(["f"]);
   });
 });
+
+describe(".digital blocks", () => {
+  const block = (line: string) => `* t\n.digital\n${line}\n.enddigital\n.tran 1u\n`;
+  it("completes primitives, parameters and the block's commands", () => {
+    expect(at(block("u1 cou|"))).toEqual(["counter"]);
+    expect(at(block("u1 d2|"))).toEqual(["d2a"]);
+    expect(at(block("u1 counter q[3:0] clk mod|"))).toContain("modulus");
+    expect(at(block("u1 d2a out a tr|"))).toEqual(["trise"]);
+    expect(at(block(".end|"))).toEqual([".enddigital"]);
+    expect(at(block(".model cmos lo|"))).toEqual(["logic"]);
+    // outside the block, element lines complete as usual (no primitives)
+    expect(at("* t\n.digital\n.enddigital\nu1 cou|\n")).not.toContain("counter");
+    expect(at("* t\n.dig|\n")).toContain(".digital");
+  });
+  it("documents primitives, parameters and .digital itself", () => {
+    expect(hover(block("u1 coun|ter q[3:0] clk"))?.title).toBe("counter (logic primitive)");
+    expect(hover(block("u1 d2a out a tri|se=1n"))?.title).toBe("trise (logic parameter)");
+    expect(hover("* t\n.digi|tal\n.enddigital\n")?.text).toMatch(/event-driven/);
+  });
+});
