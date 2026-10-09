@@ -1338,3 +1338,11 @@ Oracle: coverage `jfet_dc1` (`.dc Vd -1 9 2 Vg -3 0.5 0.5`, rd=rs=1, alpha 1e-5.
 | Inductor instance `tc1`/`tc2` with `temp=` (`l_tc_temp`) | L = L0 (1 + tc1 dt + tc2 dt^2), dt = temp - tnom. |
 | `Rpar` on a `Flux=` inductor (`l_flux_rpar`) | A resistor across the terminals, as for a linear inductor; I(L) includes it. |
 | `m` on a `Q=` capacitor (`c_q_m`) | The charge is multiplied by m. |
+
+## Diode level 2, transit-time charge with gmin (options workstream, 2026-10-08)
+
+| Question | Answer |
+|---|---|
+| Diode `level=2` (`diode2_*`) | Fowler-Nordheim tunneling (the HSPICE level-2 diode): I = A JF (V/TOX)^2 exp(-EF TOX/V) for V > 0 and -A JR (V/TOX)^2 exp(ER TOX/V) for V < 0, TOX in Angstrom (default 100), EF/ER in V/cm (default 1e8), JF/JR in A/V^2 (default 1e-10), A the instance area (in m^2) times (1 + XW)^2. With the defaults the reverse current at -10 V is -4540 A and at -1 V 3.7e-38 A. Rs, gmin, the temperature and the model `l`/`w` have no effect; the `.noise` raw has only `v(D.sid)` (shot noise) and `v(D)`. |
+| Diode transit-time charge in reverse (`diode_ac1`) | The diffusion capacitance tt*g includes gmin: a reverse-biased diode with tt=10u and no cjo has C = 1e-17 F (tt*1e-12). |
+| MOS level 1 `tt` (`mos1_ac2`) | The bulk junctions get the same diffusion capacitance tt*(gbd + gmin), tt*(gbs + gmin). |
