@@ -279,6 +279,10 @@ def write_report(out, path, filters):
     L.append(f"By data type: table values and limits {tk}/{tn} ({tp:.1f} %), "
              f"digitized curves {ck}/{cn} ({cp:.1f} %).")
     L.append("")
+    findings = HERE / "findings.md"
+    if findings.exists():
+        L.append(findings.read_text().rstrip())
+        L.append("")
     for title, group in (("Parts", parts), ("Application circuits", apps)):
         if not group:
             continue

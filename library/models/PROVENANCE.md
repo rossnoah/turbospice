@@ -63,6 +63,21 @@ Where a datasheet gives only a limit, the fit uses a fraction of it. The fractio
 in the fitting code: 0.8 × the limit for RDS(on), 0.75 × for Qg, and 0.5 × for VCE(sat). The
 test then checks the limit itself.
 
+## Held-out validation
+
+`conformance/validation/` scores the models against datasheet data they were not fitted to
+(temperature behaviour, other operating regions, second-vendor datasheets, measured
+application circuits); the result is `docs/validation/REPORT.md`. It led to three changes in
+the fitting rules above, each from the literature or the cited datasheet rather than from the
+held-out data:
+
+- Schottky diodes get `Eg=0.69 Xti=2` (metal-semiconductor barrier) instead of the silicon
+  p-n defaults.
+- Silicon VDMOS models get `Trd1/Trd2/Trs1/Trs2` from the lattice-limited mobility law
+  (mu ~ T^-2.42 for electrons, T^-2.2 for holes), so RDS(on) rises with temperature; GaN and
+  SiC parts keep the defaults.
+- UF4005-UF4007 use the cited table's CJ = 17 pF (was mistyped as 10 pF).
+
 ## Regenerating
 
 ```
