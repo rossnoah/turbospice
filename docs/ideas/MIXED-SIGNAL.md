@@ -1,6 +1,8 @@
 # Mixed-signal simulation in TurboSpice: a design proposal
 
-Status: idea / proposal, not scheduled. Owner: engine. Related: `docs/PLAN.md` (M7 "digital"),
+Status: P1 (milestone 1: the digital kernel, bridges, built-in primitives, change lists in
+`dataset.rs`) is implemented; the netlist syntax and semantics are in
+[docs/spec/digital.md](../spec/digital.md). P2 onwards is a proposal. Owner: engine. Related: `docs/PLAN.md` (M7 "digital"),
 the A-devices in `crates/tspice-sim/src/devices/adev.rs`, the QSPICE study in
 `re/docs/qspice/mixed-signal.md`.
 

@@ -798,7 +798,7 @@ impl DigitalGroup {
             }
         }
         for (base, mut bits) in buses {
-            if topo.net_names.iter().any(|n| *n == base) {
+            if topo.net_names.contains(&base) {
                 continue; // a bit net has the bus's name
             }
             bits.sort_by_key(|b| b.0);
