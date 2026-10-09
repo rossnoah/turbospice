@@ -131,6 +131,29 @@ def cap_ramp(t: T, tag: str, part: str, vr: float, inst: str, pol: int = 1, slop
     t.m(f"{tag} param abs(i{tag})/{g(slope)}")
 
 
+def time_grid(t: T, start: float, span: float, dt: float):
+    """Time steps of at most `dt` from `start` for `span`, for a switching-time
+    measurement: a PWL source with a corner every 2.5 dt. Both engines stop on
+    PWL corners and restart at a tenth of the gap, doubling (0.1, 0.3, 0.7, 1),
+    so the steps there are at most 0.4 of the corner spacing.
+
+    A .meas across an edge interpolates linearly between time points; with the
+    default step control the grid there is up to Tstop/1024 apart and the two
+    engines' grids differ, so trr or ts would compare interpolation error, not
+    the device (LTspice 1N4148 trr 3.07 ns, 2.992 ns with 5 ps steps; tspice
+    3.02 / 2.992 ns). A global maxstep would do the same at 100x the points,
+    and a PULSE train limits the step from t = 0 (its corners repeat before
+    Td)."""
+    gap = 2.5 * dt
+    n = max(2, math.ceil(span / gap) + 1)
+    pts = [f"{start + k * gap:.12g} {k % 2}" for k in range(n)]
+    lines = [f"Vgrid grid 0 PWL({' '.join(pts[:8])}"]
+    for k in range(8, n, 8):
+        lines.append("+ " + " ".join(pts[k:k + 8]))
+    lines[-1] += ")"
+    t.add(f"* time grid: a PWL corner every {g(gap)} s from {g(start)} s, so the edge is resolved", *lines, "Rgrid grid 0 1k")
+
+
 def vf_at(pts, i):
     """Forward voltage at i, interpolated in log(I) between datasheet points."""
     pts = sorted(pts)
@@ -191,6 +214,7 @@ def diode_test(d: dict) -> T:
         t.m(f"trr trig I(Drr) val=0 fall=1 targ I(Drr) val={g(-irr)} rise=1")
         t.check("trr", "max", [tr["max"]], f"trr, IF = {g(i_f)} A, IR = {g(i_r)} A, Irr = {g(irr)} A (limit)")
         t.check("trr", "typ", [tr["typ"], 0.35], "trr (typical)")
+        time_grid(t, t0, 2 * tr["max"], tr["typ"] / 200)
         t.tstop = t0 + 12 * tr["max"]
     return t
 
@@ -212,8 +236,10 @@ def zener_test(z: dict) -> T:
     t.check("zzk", "max", [z["zzk"]], f"ZZK at IZK = {g(izk)} A (limit {g(z['zzk'])} ohm)")
     t.add(f"* leakage at VR = {g(z['vr'])} V")
     # Rser: LTspice 26.1.1 hangs in the transient with an ideal source straight
-    # across some zeners (seen with BZX84C27); 1 mOhm changes nothing measurable.
-    t.add(f"Vlk lk 0 {g(z['vr'])} Rser=1m", f"Dlk 0 lk {n}")
+    # across some zeners (seen with BZX84C27). 1 Ohm, not 1 mOhm: the source
+    # current is (V - V(lk))/Rser, and at 1 mOhm that is 12000 A-scale terms
+    # cancelling to picoamps, whose round-off (2^-38 A) is 10% of the leakage.
+    t.add(f"Vlk lk 0 {g(z['vr'])} Rser=1", f"Dlk 0 lk {n}")
     t.m("ilk find I(Vlk) at=0.5u")
     t.m("ir param abs(ilk)")
     t.check("ir", "max", [z["ir"]], f"IR at VR = {g(z['vr'])} V (limit)")
@@ -335,6 +361,7 @@ def bjt_fixtures(t: T, b: dict, part: str, inst: str = "Q"):
         t.check("ts", "max", [sw["ts_max"]], f"storage time ts (limit), VCC = {g(vcc)} V, IC = {g(ic)} A, IB1 = IB2 = {g(ib1)} A")
         if "ts_typ" in sw:
             t.check("ts", "typ", [sw["ts_typ"], 0.35], "storage time ts (typical)")
+        time_grid(t, 10e-9 + ton, 2 * sw["ts_max"], sw["ts_max"] / 500)
         t.tstop = 10e-9 + ton + 3 * sw["ts_max"]
 
 
@@ -458,12 +485,17 @@ def mos_test(m: dict) -> T:
     t.add(f"* capacitances at VDS = {g(vc)} V, VGS = 0 (ramps of 1 V/us)")
     # Rser on the drain sources: with an ideal source straight on the drain,
     # LTspice stops with "timestep too small" a few ps into the run, or hangs.
-    t.add(f"Vca ga2 0 0", f"Vda da 0 PWL(0 {g(s * (vc - 1))} 1u {g(s * (vc - 1))} 3u {g(s * (vc + 1))}) Rser=1m", f"Mca da ga2 0 {n}")
+    # 1 Ohm rather than 1 mOhm keeps the sub-nA operating-point current out of
+    # the round-off of V/Rser (see the zener leakage fixture). The drain ramp
+    # starts from 0 V: at the off-state operating point the drain current is
+    # 1e-10 A behind the model's Rd node (a few kS), where V/Rd round-off in the
+    # linear solve is 1e-11 A in tspice and absent in LTspice (EPC2045, 17%).
+    t.add(f"Vca ga2 0 0", f"Vda da 0 PWL(0 0 0.5u {g(s * (vc - 1))} 1u {g(s * (vc - 1))} 3u {g(s * (vc + 1))}) Rser=1", f"Mca da ga2 0 {n}")
     t.m(f"igr find I(Vca) when V(da)={g(s * vc)}")
     t.m(f"idr find I(Vda) when V(da)={g(s * vc)}")
     t.m(f"crss param abs(igr)/{g(slope)}")
     t.m(f"coss param abs(idr)/{g(slope)}")
-    t.add(f"Vdb db 0 {g(s * vc)} Rser=1m", f"Vgi gi 0 PWL(0 {g(-s)} 1u {g(-s)} 3u {g(s)})", f"Mci db gi 0 {n}")
+    t.add(f"Vdb db 0 {g(s * vc)} Rser=1", f"Vgi gi 0 PWL(0 {g(-s)} 1u {g(-s)} 3u {g(s)})", f"Mci db gi 0 {n}")
     t.m("igi find I(Vgi) when V(gi)=0")
     t.m(f"ciss param abs(igi)/{g(slope)}")
     for c in ("ciss", "coss", "crss"):
@@ -501,14 +533,20 @@ def igbt_test(i: dict) -> T:
     t.add(f"* VCE(on) at IC = {g(ic)} A, VGE = {g(vge)} V")
     # Rser: with an ideal gate source here, LTspice stalls ("tolerance
     # relaxed") once the gate-charge fixture below starts switching.
-    t.add(f"Vgo go 0 {g(vge)} Rser=1m", f"Ico 0 co {g(ic)}", f"Zo co go 0 {n}")
-    t.m("vceon find V(co) at=0.5u")
+    # The forced currents ramp up from 0 and are read at 20 us: with them
+    # already on at the operating point, LTspice 26.1.1 finds the operating
+    # point of the whole circuit (the gate-charge IGBT held off at VCC) only by
+    # pseudo-transient, which shifts its time axis (2.474e-5 s instead of
+    # 2.5e-5 s) and leaves V(gq) at 3e-7 V. A 1 us ramp keeps the turn-on
+    # transient of the forced collector current gentle.
+    t.add(f"Vgo go 0 {g(vge)} Rser=1m", f"Ico 0 co PWL(0 0 1u {g(ic)})", f"Zo co go 0 {n}")
+    t.m("vceon find V(co) at=20u")
     t.check("vceon", "typ", [typ, 0.1], "VCE(on) (typical)")
     t.check("vceon", "max", [mx], "VCE(on) (limit)")
     vmin, _, vmax, ith = i["vge_th"]
     t.add(f"* VGE(th): gate tied to collector, IC = {g(ith)} A")
-    t.add(f"Ith 0 th {g(ith)}", f"Zth th th 0 {n}")
-    t.m("vgeth find V(th) at=0.5u")
+    t.add(f"Ith 0 th PWL(0 0 100n {g(ith)})", f"Zth th th 0 {n}")
+    t.m("vgeth find V(th) at=20u")
     t.check("vgeth", "range", [vmin, vmax], f"VGE(th) at IC = {g(ith)} A (limits)")
     gfe, vce, icg = i["gfe"]
     t.add(f"* gfe at VCE = {g(vce)} V, IC = {g(icg)} A (two gate voltages around the operating point)")
@@ -516,7 +554,10 @@ def igbt_test(i: dict) -> T:
     q = i["qg"]
     t.add(f"* gate charge: IC = {g(q[2])} A, VCC = {g(q[3])} V, to VGE = {g(q[4])} V")
     igq = q[0] / 10e-6
-    t.add(f"Igq 0 gq PWL(0 0 10n {g(igq)})", "Rgq gq 0 1G", f"Vqq qq 0 {g(q[3])}", f"Rqq qq cq {g(q[3] / q[2])}", f"Zq cq gq 0 {n}")
+    # Rgq 1 MOhm (not 1 GOhm): LTspice's operating point (source stepping)
+    # leaves the gate at 4 pV with 1 GOhm, 4 fV with 1 MOhm; the 15 uA it
+    # draws at 15 V is 0.3% of the gate current.
+    t.add(f"Igq 0 gq PWL(0 0 10n {g(igq)})", "Rgq gq 0 1Meg", f"Vqq qq 0 {g(q[3])}", f"Rqq qq cq {g(q[3] / q[2])}", f"Zq cq gq 0 {n}")
     t.m(f"tq trig at=5n targ V(gq) val={g(q[4])} rise=1")
     t.m(f"qg param tq*{g(igq)}")
     t.check("qg", "typ", [q[0], 0.3], "Qg (typical)")
@@ -589,7 +630,7 @@ def run_tspice(cir: Path, work: Path) -> dict:
         return {"_error": (r.stderr or r.stdout)[-400:]}
     res = {}
     for mm in j.get("measurements", []):
-        if mm.get("ok"):
+        if mm.get("ok") and "value" in mm:
             res[mm["name"].lower()] = mm["value"]
     if not j.get("ok", False):
         res["_error"] = json.dumps(j.get("diagnostics", []))[:400]
@@ -597,7 +638,7 @@ def run_tspice(cir: Path, work: Path) -> dict:
 
 
 def check(filters) -> int:
-    files = sorted(OUT.glob("*.cir"))
+    files = [f for f in sorted(OUT.glob("*.cir")) if "generated by library/tools/discrete_tests.py" in f.read_text()]
     if filters:
         files = [f for f in files if any(x.lower() in f.stem.lower() for x in filters)]
     work = Path(tempfile.mkdtemp(prefix="tspice-lib-"))
@@ -724,8 +765,9 @@ def gen() -> int:
         keep.add(f.name)
         if not f.exists() or f.read_text() != txt:
             f.write_text(txt)
+    # remove our own stale circuits only (other generators write here too)
     for f in OUT.glob("*.cir"):
-        if f.name not in keep:
+        if f.name not in keep and "generated by library/tools/discrete_tests.py" in f.read_text():
             f.unlink()
     print(f"{len(keep)} test circuits in {OUT.relative_to(REPO)}")
     return 0

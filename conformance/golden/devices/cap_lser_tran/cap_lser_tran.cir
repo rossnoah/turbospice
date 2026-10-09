@@ -1,0 +1,17 @@
+* Capacitor Lser/RLshunt in the transient: Rser + C + (Lser || RLshunt) rings when a step hits it.
+* C3 has m=2 (C*m, Lser/m, Rser/m, RLshunt/m); C1/C3 get LTspice's automatic Cpar = C*1e-6
+* tspice: tier=tolerance
+V1 in 0 PULSE(0 1 100n 1n 1n 1 2)
+R1 in a 1
+C1 a 0 100n Rser=10m Lser=20n
+R2 in b 1
+C2 b 0 100n Rser=10m Lser=20n RLshunt=5 Cpar=1p
+R3 in c 1
+C3 c 0 100n Rser=10m Lser=20n m=2
+.tran 0 3u 0
+.save V(a) V(b) V(c) I(C1) I(C2) I(C3)
+.meas tran amax max V(a)
+.meas tran bmax max V(b)
+.meas tran cmax max V(c)
+.options numdgt=16 plotwinsize=0
+.end

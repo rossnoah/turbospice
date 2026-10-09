@@ -1,5 +1,4 @@
 * MOSFET B3SOI (level 9), dcauto bench: wbigsd wcdsc wcdscb wcdscd wcgdl wcgsl wcigc wcigsd wcit wckappa wdelta wdelvt wdrout wdsub wdvt0 wdvt0w wdvt1 wdvt1w wdvt2 wdvt2w wdwb wdwg wesatii weta0 wetab wfbjtii wint wisbjt wisdif wisrec wistun wk1 wk1w1 wk1w2 wk2 wk3 wk3b wkb1 wketa wketas
-* tspice: tier=known-diff reason="unsupported: B3SOI (level 9) not implemented"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -0.5

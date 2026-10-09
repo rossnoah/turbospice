@@ -11,9 +11,9 @@ oracle.
 | Measure | Result |
 |---|---|
 | Conformance harness, core suite | 388 tests: **384 pass, 4 known-diff, 0 fail**, 0 error |
-| Conformance harness, everything | 1,415 tests: 1,208 pass, 158 known-diff, 36 fail, 1 error, 12 skipped (`conformance/REPORT.md`). All 36 failures are library datasheet circuits; the error and the skips are coverage cases |
+| Conformance harness, everything | 1,420 tests: 1,251 pass, 156 known-diff, **0 fail**, 1 error, 12 skipped (library-fix workstream; was 1,415: 1,208 pass, 36 fail). The error and the skips are coverage cases |
 | Coverage sweep (`coverage/`, 796 cases) | **629 pass (79.0%)**: elements 69/93, models 434/548, directives 126/155. No crash. Details in `docs/parity/COVERAGE.md` |
-| Library test circuits (231) | **231 / 231 run** with tspice; 195 match the LTspice goldens |
+| Library test circuits (231) | **231 / 231 run** with tspice; **231 match the LTspice goldens** (was 195) |
 | Educational examples (all 82 top-level `.asc`) | **80 / 82 run** (97.6%). The two failures also fail in LTspice: `Royer` (binary model) and `wavein` (`ring.wav` is not shipped) |
 | Applications examples (60 chosen at random, seed 20261007) | **16 / 60 run** (26.7%). All 44 failures use ADI binary models, which only LTspice can run |
 | Applications, not counting binary-model circuits | **16 / 16 run** |
@@ -48,11 +48,11 @@ on the time step when Qco > 0) and `ekv/ac_clm` (LTspice's gm/gmb with LAMBDA > 
 derivatives of its DC current). The reasons are in `conformance/REPORT.md` and
 `re/docs/spec/answers.md`.
 
-The 36 failing `library/` circuits are datasheet test circuits whose `.meas` results differ
-from LTspice by more than the harness tolerance: diode trr (1N4148/1N914 12%, 1N400x up to
-3.4%), BJT storage time (0.13-0.45%), zener leakage near breakdown (0.14-0.31%), VDMOS sub-nA
-currents (0.11-0.7%), IRGB4062 gate charge and `FILM_1U_63V` (capacitor `Lser` ignored in
-`.ac`). They are listed with their causes in `docs/parity/COVERAGE.md`.
+The 36 `library/` failures are fixed: engine (diode charge-current convergence, no
+backward-Euler restart for diodes with transit time, capacitor `Lser`/`RLshunt`, the IGBT
+gate-drain coupling) and test fixtures (a PWL time grid over trr/ts edges, 1 Ohm instead of
+1 mOhm source resistance for pA currents, ramped IGBT forced currents). Causes and fixes are
+in `docs/parity/COVERAGE.md` and `re/docs/spec/answers.md`.
 
 The coverage error is `coverage/models/mextram/mextram_dcauto1` (the operating point does not
 converge); the 12 skipped coverage cases are netlists tspice refuses where LTspice runs them

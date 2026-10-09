@@ -92,8 +92,8 @@ Just below the top 15: the flicker-noise group (MOS1 without `tox` gives zero fl
 (LTspice scopes a subckt `.param` lexically), the floating-node current-source case (LTspice
 adds 1e12 ohm), VBIC quasi-saturation and AC `area`, and the capacitor `vc1`/`vc2` charge.
 Among the unsupported features the most visible are `.machine` (outputs never driven),
-capacitor `Lser`/`RLshunt` (also reported by the library, below), diode level=2, resistor
-flicker noise, and `t_abs`/`t_rel_gobal` device temperature overrides.
+diode level=2, resistor flicker noise, and `t_abs`/`t_rel_gobal` device temperature
+overrides (capacitor `Lser`/`RLshunt` is implemented now).
 
 ## Engine bugs reported by the library work
 
@@ -103,26 +103,20 @@ library test circuits are in `conformance/circuits/library/`.
 
 ### Discretes
 
-- **Transient step control near diode reverse recovery** (not device physics). With default
-  `.tran` settings tspice's trr is less accurate than LTspice's: 1N4148 alone, LTspice
-  3.066 ns, tspice 3.225 ns. With `maxstep=5p` both settle to 2.9924 ns, so the model is right
-  and the default timestep control around the recovery edge is the cause. In the full test
-  circuit the gap is 3.48 ns vs 3.01 ns (12%).
-- No device-model bug found. tspice converges where LTspice 26.1.1 fails: a p-channel VDMOS in
-  body-diode breakdown (forced current, resistor feed or current ramp); an ideal source
-  straight on a power VDMOS drain with the gate tied to source; an ideal 18.9 V source
-  reverse-biasing BZX84C27.
+All 36 library harness failures are fixed (library-fix workstream, 2026-10-08; the
+measurements are in `re/docs/spec/answers.md`, "Library datasheet circuits"):
 
-Measured mismatches against the LTspice goldens (all 36 `library/` harness failures are in
-this list or the Passives one):
+| Quantity | Cause | Fix |
+|---|---|---|
+| Diode trr `.meas` (1N4148/1N914, 1N400x, 1N5408, BAV99, MUR160, UF4007) | Engine: Newton stopped on the node-voltage test while the diode charge current was still 3% off (SPICE3 also tests the charge current), and a backward-Euler restart at the snap of a diode with transit time. Test: trr is linear interpolation across 0.5 ns steps, so the two grids' interpolation error was compared | Diode charge-current convergence test (`diode/trr_kcl`), no restart with Tt (`diode/trr_snap`) unless the charge current rings after the snap (`diode/trr_ring`); the fixtures put a PWL time grid over the edge (both engines then agree to 1e-4) |
+| BJT storage time ts (2N3904, 2N2907A, 2N4401, MJE13005 and the SMD versions) | Test: interpolation across 6.5 ns steps (LTspice 125.06 ns, 125.57 ns at 0.5 ns steps) | PWL time grid over the edge |
+| Zener leakage ir/ilk (1N4745A/47A/50A, BZX84C15/18/27) | Test: `Rser=1m` on the source, the current is (V - V(lk))/Rser with 12 kA-scale terms, round-off 2^-38 A in both engines | `Rser=1` |
+| VDMOS sub-nA I(Vda) (BSS84, IRF9540N, EPC2045, 2N7000, ...) | Test: the same `Rser=1m` round-off; EPC2045 also the model's `Rd=0.21m`, where LTspice's elimination order keeps the source current exact and turbo-spice's LU loses 1e-11 A (open, low priority) | `Rser=1`; the drain ramp starts from 0 V |
+| IGBT gate charge (IRGB4062) | Engine: LTspice couples the gate to the MOS drain with 1% of Cgs*(Area-Agd) besides Hefner's Cdg (tq 9.69 us against 10.52 us). Test: LTspice found the operating point only by pseudo-transient (time axis 2.474e-5 s) | Gate-drain coupling (`igbt/gate_charge`, `igbt/crss_off`); the forced currents ramp from 0 |
 
-| Quantity | Parts and difference |
-|---|---|
-| Diode trr `.meas` (the step-control issue above) | 1N4148/1N914 12%, 1N4007 3.4%, 1N4001-6 0.87%, 1N5408 0.23%, BAV99 0.16%, MUR160 0.41%, UF4007 0.26% |
-| BJT storage time ts `.meas` | 2N3904/MMBT3904/PMBT3904 0.45%, 2N2907A/MMBT2907A/PMBT2907A 0.13%, 2N4401 0.19% |
-| Zener reverse leakage near breakdown (ir/ilk) | 1N4745A/47A/50A, BZX84C15/18/27: 0.14-0.31%. Possibly the breakdown-current (NBV) formula or gmin handling |
-| VDMOS sub-nA operating-point current I(Vda) (body-diode reverse leakage plus gmin) | BSS84 0.7%, IRF4905/IRF9540N up to 0.46%, EPC2045 0.23%, IRLML6344 0.22%, IRF540N/FQP30N06L 0.11% |
-| IGBT gate charge | IRGB4062: LTspice's time axis ends at 2.474e-5 s instead of 2.5e-5 s; V(gq) differs by 3.2% nrms |
+tspice converges where LTspice 26.1.1 fails: a p-channel VDMOS in body-diode breakdown (forced
+current, resistor feed or current ramp); an ideal source straight on a power VDMOS drain with
+the gate tied to source; an ideal 18.9 V source reverse-biasing BZX84C27.
 
 ### ICs
 
@@ -130,11 +124,9 @@ No engine bugs reported.
 
 ### Passives and misc
 
-- **Capacitor `Lser` is ignored in `.ac`.** `C2 b 0 1u Rser=15m Lser=6n` never self-resonates:
-  im(I(V2)) stays negative from 100 Hz to 100 MHz, so `.meas ac fsrf2 WHEN im(I(V2))=0` fails.
-  LTspice resonates at 2.054 MHz (`conformance/circuits/library/FILM_1U_63V.cir`, golden
-  `conformance/golden/library/FILM_1U_63V`). The equivalent subcircuit model resonates
-  correctly. Same root cause as `coverage/models/cap/cap_ac3` and `elements/c_lser_rlshunt`.
+- **Capacitor `Lser`/`RLshunt`** are implemented now (`.ac` and transient, with LTspice's
+  automatic Cpar = 1e-6*C): `library/FILM_1U_63V`, `coverage/models/cap/cap_ac3`,
+  `elements/c_lser_rlshunt` and `devices/cap_lser_tran` pass.
 - **Schematic netlister, A-device pins.** `crates/tspice-schematic/src/netlist.rs` (around
   lines 627/640) writes `0` for unconnected and absent A-device pin slots. LTspice writes the
   com (pin 8) net and falls back to 0 only when com is unconnected. AND with only a, Q and
@@ -155,8 +147,7 @@ Summarised from `known.txt` and the current run:
   is handled differently.
 - Instance aliases `mfact`/`mfactor` ignored for D and R; diode instance `n=`/`rpar=`, resistor
   instance `tc2=`, capacitor instance `tc=` ignored.
-- Capacitor instance `lser` (and `rlshunt`) ignored in `.ac`; CAP model `vc1`/`vc2` give the
-  wrong transient charge.
+- CAP model `vc1`/`vc2` give the wrong transient charge.
 - Instance string values (`type=X7R`, `mfg=`, `pn=`) rejected.
 - Model types LNPN/LPNP and NVDMOS/PVDMOS not recognised.
 - `VDMOS(pchannel ...)` diverges; VDMOS `l`/`w` scale the body diode; `m=0.5` differs;
@@ -210,7 +201,6 @@ largest failing harness check from `conformance/REPORT.json`.
 | 9 | wrong-result | `conformance/circuits/coverage/elements/v_rser_cpar_tran.cir` | known-diff | I(V1) with Cpar: LTspice reports the terminal current (Cpar included), tspice only the Rser branch | I(V1) max: nrms 6.383e-1, max 2.035e0 (scale 4.9085e-3, 1025 pts) |
 | 10 | wrong-result | `conformance/circuits/coverage/elements/z_mesfet_m.cir` | known-diff | MESFET m= does not scale the gate-junction gmin leakage in tspice (Ig 4e-12 vs 1.3e-11 A) | I(VG): ours 4.243e-12 vs LTspice 1.261e-11 |
 | 11 | unsupported | `conformance/circuits/coverage/elements/b_ic_ddt.cir` | known-diff | B-source ic= is ignored: LTspice starts ddt() at the ic value (V(d)=0.25 for the first steps) | V(d) max: nrms 4.273e-4, max 2.500e-1 (scale 1.0000e0, 318 pts) |
-| 12 | unsupported | `conformance/circuits/coverage/elements/c_lser_rlshunt.cir` | known-diff | capacitor Lser and RLshunt are ignored by tspice-sim; LTspice also adds Cpar=C*1e-6 when Lser is given (log: Increased Cpar) | b2: ours 0.2187 vs LTspice 0.001109 |
 | 13 | unsupported | `conformance/circuits/coverage/elements/c_q_m.cir` | known-diff | m= on a Q= capacitor is ignored by tspice (LTspice scales the charge by m) | I(R2) max: nrms 3.456e-1, max 4.990e-1 (scale 2.4937e-4, 419 pts) |
 | 14 | unsupported | `conformance/circuits/coverage/elements/d_series_n.cir` | known-diff | diode instance n= (series count) is ignored by tspice | V(d): ours 0.7866 vs LTspice 2.36 |
 | 15 | unsupported | `conformance/circuits/coverage/elements/l_flux_rpar.cir` | known-diff | Rpar on a Flux= inductor is ignored by tspice | bmax: ours 62.84 vs LTspice 1.949 |
@@ -299,7 +289,6 @@ largest failing harness check from `conformance/REPORT.json`.
 | 69 | unsupported | `conformance/circuits/coverage/models/bsim3/bsim3_ac3.cir` | known-diff | nqsmod/acnqsmod (and elm which only acts with nqsmod) non-quasi-static AC model; dtoxcv=1n differs 6% at 10 GHz | Ig(Melm0) max: nrms 9.467e-2, max 4.258e-1 (scale 5.0628e-4, 22 pts) |
 | 70 | unsupported | `conformance/circuits/coverage/models/bsim4/bsim4_ac4.cir` | known-diff | acnqsmod=1 (AC NQS) not modelled; up to 15% at 10 GHz | Is(Macnqsmod1) max: nrms 3.305e-2, max 1.465e-1 (scale 1.6578e-3, 22 pts) |
 | 71 | unsupported | `conformance/circuits/coverage/models/bsim4/bsim4_ac5.cir` | known-diff | instance acnqsmod=1 (AC NQS) not modelled; up to 15% at 10 GHz | Is(Mipacnqsmod1) max: nrms 3.305e-2, max 1.465e-1 (scale 1.6578e-3, 22 pts) |
-| 72 | unsupported | `conformance/circuits/coverage/models/cap/cap_ac3.cir` | known-diff | capacitor instance lser (and rlshunt, which needs lser) ignored in .ac; 4% at 1 MHz with lser=1u | run 1 I(Ciplser2) max: nrms 4.160e0, max 6.209e0 (scale 1.0382e-3, 3 pts) |
 | 73 | unsupported | `conformance/circuits/coverage/models/cap/cap_ac7.cir` | known-diff | capacitor instance tc= (temperature coefficient) ignored; only the 27 C run matches | run 1 I(Ciptc2) max: nrms 3.332e-1, max 5.038e-1 (scale 4.1783e-3, 3 pts) |
 | 74 | unsupported | `conformance/circuits/coverage/models/diode/diode_ac2.cir` | known-diff | diode vp (soft-recovery) ignored in .ac (big change at GHz); also ffcs 5% | I(Rrvp2) max: nrms 2.523e0, max 4.838e0 (scale 1.9954e-4, 22 pts) |
 | 75 | unsupported | `conformance/circuits/coverage/models/diode/diode_dc5.cir` | known-diff | diode instance mfact/mfactor (aliases of m), instance n= and rpar= are ignored | I(Dipn2) max: nrms 1.123e7, max 6.733e7 (scale 1.0899e-9, 93 pts) |

@@ -1,5 +1,4 @@
 * MOSFET HiSIM-HV (level 73), dcauto bench: wnpext wnsti wnsubc wnsubp wnsubpsti1 wnsubpsti2 wnsubpsti3 wpgd1 wpgd3 wpowrat wpthrou wrd wrd22 wrd23 wrd24 wrdict1 wrdov13 wrdslp1 wrdvb wrdvd wrdvg11 wrs wrth0 wsc1 wsc2 wsc3 wscp1 wscp2 wscp3 wscsti1 wscsti2 wsti wstil wstilp wstiw wstiwp wsub1 wsub2 wsvbs wsvds
-* tspice: tier=known-diff reason="unsupported: HiSIM-HV (level 73) not implemented"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -0.5

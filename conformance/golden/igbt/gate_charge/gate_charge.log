@@ -1,0 +1,25 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_89324_31488/gate_charge.cir
+Start Time: Thu Oct  8 16:01:58 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping failed to find operating point. Use".option gminsteps=0" to skip all Gmin stepping.
+Starting source stepping with srcstepmethod=0
+Could not converge to DC with sources off!
+Starting source stepping with srcstepmethod=1
+Source stepping succeeded in finding the operating point.
+
+Total elapsed time: 1.313 seconds.
+Total iterations: 3611
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_89324_31488/gate_charge.cir
+
+tq=1.0534651318e-05 FROM 5e-09 TO 1.0539651318e-05
+tm=2.34192011e-06 FROM 5e-09 TO 2.34692011e-06

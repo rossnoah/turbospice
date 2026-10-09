@@ -57,17 +57,48 @@ fn shipped_symbols_are_well_formed() {
             );
         }
         orders.sort_unstable();
-        assert_eq!(
-            orders,
-            (1..=orders.len() as i32).collect::<Vec<_>>(),
-            "{}",
-            f.display()
-        );
+        if s.attr("Prefix")
+            .is_some_and(|p| p.trim().eq_ignore_ascii_case("A"))
+        {
+            // A-devices have eight fixed netlist slots; like LTspice's
+            // symbols, ours list only the pins they use (gaps allowed)
+            assert!(
+                orders.windows(2).all(|w| w[0] < w[1])
+                    && orders.first().is_none_or(|&o| o >= 1)
+                    && orders.last().is_none_or(|&o| o <= 8),
+                "{}: A-device SpiceOrder {orders:?}",
+                f.display()
+            );
+        } else {
+            assert_eq!(
+                orders,
+                (1..=orders.len() as i32).collect::<Vec<_>>(),
+                "{}",
+                f.display()
+            );
+        }
     }
 }
 
+/// LTspice's symbol at `rel` (names compared case-insensitively, as on
+/// LTspice's file systems), or `None` when LTspice does not ship one.
+fn ltspice_symbol(root: &Path, rel: &Path) -> Option<Symbol> {
+    let mut dir = root.to_path_buf();
+    let n = rel.components().count();
+    for (i, c) in rel.components().enumerate() {
+        let want = c.as_os_str().to_string_lossy().to_lowercase();
+        let hit = std::fs::read_dir(&dir).ok()?.flatten().find(|e| {
+            e.file_name().to_string_lossy().to_lowercase() == want
+                && (i + 1 == n) != e.path().is_dir()
+        })?;
+        dir = hit.path();
+    }
+    Symbol::read(&dir).ok()
+}
+
 /// Pin positions/names/order and netlisting attributes must match LTspice's
-/// symbol of the same name; the artwork must not be a copy.
+/// symbol of the same name; the artwork must not be a copy. Symbols LTspice
+/// does not ship (our own parts) have nothing to match and are skipped.
 #[test]
 #[ignore]
 fn pin_compatible_with_ltspice() {
@@ -75,10 +106,18 @@ fn pin_compatible_with_ltspice() {
         std::env::var("TSPICE_LTSPICE_SYM")
             .unwrap_or("/Users/noah/Code/turbo-spice/re/extract/lib/lib/sym".into()),
     );
+    assert!(
+        ref_root.is_dir(),
+        "no LTspice symbols at {}",
+        ref_root.display()
+    );
+    let mut compared = 0;
     for f in all() {
         let rel = f.strip_prefix(lib()).unwrap();
-        let theirs = Symbol::read(ref_root.join(rel))
-            .unwrap_or_else(|_| panic!("no LTspice symbol {}", rel.display()));
+        let Some(theirs) = ltspice_symbol(&ref_root, rel) else {
+            continue;
+        };
+        compared += 1;
         let ours = Symbol::read(&f).unwrap();
         let pins = |s: &Symbol| {
             let mut v: Vec<(i32, i32, String, Option<i32>)> = s
@@ -117,4 +156,5 @@ fn pin_compatible_with_ltspice() {
             a.len()
         );
     }
+    assert!(compared > 0, "no symbol has an LTspice counterpart");
 }

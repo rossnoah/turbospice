@@ -372,3 +372,36 @@ R2 b 0 1k
     assert!(!has(2.02e-6) && !has(2.03e-6));
     assert!(has(5.02e-6) && has(5.03e-6) && has(5.07e-6));
 }
+
+#[test]
+fn diode_charge_current_settles_after_recovery_snap() {
+    // A buck rectifier with transit time: after the recovery snaps within a
+    // step the trapezoidal charge current must not keep alternating while the
+    // diode is off (it did at +/-0.38 A; LTspice stays within +/-45 uA,
+    // conformance diode/trr_ring).
+    let ds = run("t
+.model DX D(Is=1e-9 N=1.5 Rs=0.05 Cjo=100p M=0.4 Vj=0.6 Tt=50n BV=60 IBV=1e-6)
+.model SW SW(Ron=50m Roff=1Meg Vt=0.5 Vh=-0.1)
+V1 vin 0 24
+Vg g 0 PULSE(0 1 0 5n 5n 2u 5u)
+S1 vin sw g 0 SW
+D1 0 sw DX
+L1 sw out 22u Rser=10m
+C1 out 0 10u
+R1 out 0 5
+.tran 0 100u 0
+.end
+");
+    let t = real(&ds, "time", 0);
+    let id = real(&ds, "I(D1)", 0);
+    let worst = t
+        .iter()
+        .zip(&id)
+        .filter(|(t, _)| (95.5e-6..=96.9e-6).contains(&t.abs()))
+        .map(|(_, i)| i.abs())
+        .fold(0.0, f64::max);
+    assert!(
+        worst < 1e-3,
+        "I(D1) rings at {worst} A while the diode is off"
+    );
+}

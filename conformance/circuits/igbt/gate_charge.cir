@@ -1,0 +1,16 @@
+* IGBT gate charge: constant gate current into a resistive load at 400 V. The Miller phase
+* (Vce 400 V -> 2 V) needs LTspice's extra gate-drain coupling of 1% of Cgs*(Area-Agd) on top
+* of Hefner's Cdg; without it Vce fell 60% faster and tq was 8% short
+* tspice: tier=tolerance vars=any signals=V(gq),V(cq)
+.model MQ NIGBT(Area=1.5e-5 Agd=5e-6 Kp=4 Vt=5.3 Tau=1e-6 Wb=9e-5 Nb=2e14 Cgs=1e-8 Coxd=3.5e-8)
+Igq 0 gq PWL(0 0 10n 0.005)
+Rgq gq 0 1Meg
+Vqq qq 0 400
+Rqq qq cq 16.67
+Zq cq gq 0 MQ
+.tran 0 2e-5 0
+.save V(gq) V(cq)
+.meas tran tq trig at=5n targ V(gq) val=15 rise=1
+.meas tran tm trig at=5n targ V(cq) val=200 fall=1
+.options numdgt=16 plotwinsize=0
+.end

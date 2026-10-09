@@ -317,6 +317,9 @@ const S_Q: usize = 3;
 const S_REG: usize = 5;
 /// Soft recovery: flux of the Rs inductance (and its current).
 const S_FL: usize = 6;
+/// Total small-signal conductance of the last load (junction plus charge),
+/// for the terminal current at the converged solution.
+const S_GEQ: usize = 8;
 
 impl Diode {
     fn update_temp(&mut self, global_temp: f64) {
@@ -677,7 +680,7 @@ impl DeviceGroup for DiodeGroup {
                 d.br = a.branch(format!("{}#rs", d.name), None);
                 d.zi = a.branch(format!("{}#q", d.name), None);
             }
-            d.s = a.states(8);
+            d.s = a.states(9);
         }
         Ok(())
     }
@@ -752,6 +755,13 @@ impl DeviceGroup for DiodeGroup {
                 }
                 v
             };
+            // charge conductance of the previous load, for the convergence
+            // test below
+            let gq_old = c.st.s[0][s + S_GEQ] - c.st.s[0][s + S_GD];
+            let (vold, iold) = (
+                c.st.s[0][s + S_VD],
+                c.st.s[0][s + S_ID] + c.st.s[0][s + S_Q + 1],
+            );
             let (mut id, mut gd) = d.dc(vd, gmin);
             let (q, mut cap) = d.charge(vd, id - gmin * vd, gd - gmin);
             if d.mp.level2.is_none() {
@@ -783,7 +793,26 @@ impl DeviceGroup for DiodeGroup {
                 let iq = c.st.s[0][s + S_Q + 1];
                 id += iq;
                 gd += ag0 * cap;
+                // SPICE3's device convergence test (DIOconvTest) covers the
+                // charge current too: with 2/h * tt * gd of several siemens
+                // a step of a fraction of a millivolt, which the node-voltage
+                // test accepts, moves the diode current by a large fraction
+                // (oracle: 1N4148 0.1 ns after a reverse-recovery edge,
+                // LTspice I(D) = -9.8594 mA as KCL gives; stopping there gave
+                // -9.547 mA, `diode/trr_kcl`)
+                // Steps at the round-off of the node voltages are not
+                // counted: at a picosecond step a reverse-biased junction's
+                // 2C/h would otherwise ask for femtovolts.
+                let dv = vnew - vold;
+                if c.init != InitMode::Junction
+                    && gq_old.is_finite()
+                    && dv.abs() > 1e-9 + 1e-12 * vnew.abs()
+                    && !c.current_converged(iold + gq_old * dv, iold)
+                {
+                    c.noncon += 1;
+                }
             }
+            c.st.s[0][s + S_GEQ] = gd;
             // in terms of the total voltage n*vd: conductance gd/n
             c.stamp_g(&d.h, gd / d.nser);
             c.stamp_i(d.ai, d.k, id - gd * vd);
@@ -896,7 +925,33 @@ impl DeviceGroup for DiodeGroup {
             }
             // A junction that turns off (or on) within one step is a
             // discontinuity for the integrator: restart with backward Euler
-            // so the trapezoidal rule does not ring (e.g. DCM onset).
+            // so the trapezoidal rule does not ring (e.g. DCM onset). Not
+            // with transit time: the stored charge carries the current
+            // through the turn-off (reverse recovery), which LTspice
+            // integrates on with the trapezoidal rule and its usual steps
+            // (oracle: 1N4148 trr, `diode/trr_snap`; the restart cut the
+            // step to 3 ps at the snap and moved trr by 1%).
+            // Once the stored charge is gone, though, a recovery that
+            // snapped within a step leaves the trapezoidal charge current
+            // alternating undamped (i_n = -i_(n-1) at constant charge) while
+            // the step grows; LTspice's current settles (oracle: a boost
+            // with Tt = 5u recovers at -199 A, then +/-9 mA; a buck with
+            // Tt = 50n). Two sign flips of comparable size in a row are
+            // that ringing: restart with backward Euler.
+            if d.mp.tt != 0.0 {
+                let iq = |k: usize| st.s[k][d.s + S_Q + 1];
+                let (q1, q2, q3) = (iq(1), iq(2), iq(3));
+                let near = |a: f64, b: f64| a.abs() <= 2.0 * b.abs() && b.abs() <= 2.0 * a.abs();
+                if q1 * q2 < 0.0
+                    && q2 * q3 < 0.0
+                    && near(q1, q2)
+                    && near(q2, q3)
+                    && q1.abs().max(q2.abs()) > 1e-6
+                {
+                    self.event = true;
+                }
+                continue;
+            }
             let (g1, g2) = (st.s[1][d.s + S_GD], st.s[2][d.s + S_GD]);
             let (i1, i2) = (st.s[1][d.s + S_ID].abs(), st.s[2][d.s + S_ID].abs());
             // A turn-off during reverse recovery is not a discontinuity: the

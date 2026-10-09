@@ -41,9 +41,9 @@ Ibv 0 bv 0.00025
 Mbv bv 0 0 IRLML6344
 * capacitances at VDS = 25 V, VGS = 0 (ramps of 1 V/us)
 Vca ga2 0 0
-Vda da 0 PWL(0 24 1u 24 3u 26) Rser=1m
+Vda da 0 PWL(0 0 0.5u 24 1u 24 3u 26) Rser=1
 Mca da ga2 0 IRLML6344
-Vdb db 0 25 Rser=1m
+Vdb db 0 25 Rser=1
 Vgi gi 0 PWL(0 -1 1u -1 3u 1)
 Mci db gi 0 IRLML6344
 * gate charge: constant gate current, resistive load VDD = 15 V, ID = 5 A

@@ -24,7 +24,7 @@ Dka 0 ka 1N4737A
 Ikb 0 kb 0.00055
 Dkb 0 kb 1N4737A
 * leakage at VR = 5 V
-Vlk lk 0 5 Rser=1m
+Vlk lk 0 5 Rser=1
 Dlk 0 lk 1N4737A
 Ifm 0 fm 0.2
 Dfm fm 0 1N4737A
