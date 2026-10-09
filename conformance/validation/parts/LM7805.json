@@ -32,7 +32,7 @@
   ],
   "checks": [
     {"id": "rr120_min", "what": "ripple rejection at 120 Hz (limit)", "src": "T, LM7805 table", "type": "table", "circuit": "LM7805/ac.cir", "meas": "-db(g120)", "min": 62, "unit": "dB"},
-    {"id": "rr120", "what": "ripple rejection at 120 Hz", "src": "T, Fig. 5", "type": "curve", "circuit": "LM7805/ac.cir", "meas": "-db(g120)", "typ": 82.5, "class": "db", "dig": 1.5, "unit": "dB", "modelled": false},
+    {"id": "rr120", "what": "ripple rejection at 120 Hz", "src": "T, Fig. 5", "type": "curve", "circuit": "LM7805/ac.cir", "meas": "-db(g120)", "typ": 82.5, "class": "db", "dig": 1.5, "unit": "dB"},
     {"id": "rr1k", "what": "ripple rejection at 1 kHz", "src": "T, Fig. 5", "type": "curve", "circuit": "LM7805/ac.cir", "meas": "-db(g1k)", "typ": 75.8, "class": "db", "dig": 1.5, "unit": "dB", "modelled": false},
     {"id": "rr10k", "what": "ripple rejection at 10 kHz", "src": "T, Fig. 5", "type": "curve", "circuit": "LM7805/ac.cir", "meas": "-db(g10k)", "typ": 63.3, "class": "db", "dig": 1.5, "unit": "dB", "modelled": false},
     {"id": "rr100k", "what": "ripple rejection at 100 kHz", "src": "T, Fig. 5", "type": "curve", "circuit": "LM7805/ac.cir", "meas": "-db(g100k)", "typ": 49.3, "class": "db", "dig": 1.5, "unit": "dB", "modelled": false},

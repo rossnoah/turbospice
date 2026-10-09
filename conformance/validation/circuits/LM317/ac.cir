@@ -1,0 +1,23 @@
+* LM317 ripple rejection vs frequency (TI SLVS044Z Fig. 6-12, legacy chip): VIN = 15 V,
+* VOUT = 10 V, IOUT = 500 mA, CADJ = 0 and 10 uF. R1 = 240 ohm (OUT-ADJ), R2 = 1.68 k.
+* Line regulation (Fig. 6-7, legacy chip, VOUT = VREF): VOUT at VIN = 5 and 40 V, 10 mA load.
+.options tnom=25
+.temp 25
+.lib LM317.sub
+Vin in 0 DC 15 AC 1
+X1 in adj1 o1 LM317
+R11 o1 adj1 240
+R21 adj1 0 1.68k
+RL1 o1 0 20
+X2 in adj2 o2 LM317
+R12 o2 adj2 240
+R22 adj2 0 1.68k
+Cadj2 adj2 0 10u
+RL2 o2 0 20
+.ac dec 20 10 1Meg
+.meas ac g120 find mag(V(o1)) at=120
+.meas ac g1k find mag(V(o1)) at=1k
+.meas ac g10k find mag(V(o1)) at=10k
+.meas ac g100k find mag(V(o1)) at=100k
+.meas ac gc120 find mag(V(o2)) at=120
+.end

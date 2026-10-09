@@ -51,6 +51,7 @@ CLASSES = {
     "db": dict(rel=0.0, abs=3.0, why="levels in dB (gain, rejection): +-3 dB"),
     "phase": dict(rel=0.0, abs=10.0, why="phase: +-10 degrees"),
     "eff": dict(rel=0.0, abs=0.03, why="efficiency: +-3 points"),
+    "transient": dict(rel=0.35, abs=0.0, why="peak deviation of a transient response (load or line step): +-35 %"),
     "overshoot": dict(rel=0.0, abs=0.10, why="overshoot or undershoot as a fraction of the step: +-10 points"),
     "leak": dict(log=3.0, why="leakage currents: within a factor of 3"),
     "decade": dict(log=10 ** 0.5, why="quantities that spread over decades (distortion, noise corners): within half a decade"),

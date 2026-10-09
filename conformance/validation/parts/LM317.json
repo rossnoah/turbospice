@@ -1,0 +1,41 @@
+{
+  "name": "LM317",
+  "title": "1.5 A adjustable positive linear regulator (legacy chip).",
+  "model": "library/sub/LM317.sub (static behavioural regulator)",
+  "fit": {
+    "source": "TI LM317 (SLVS044), Electrical Characteristics, TJ = 25 C, typical column",
+    "where": "library/sub/LM317.sub header",
+    "targets": [
+      "reference 1.25 V, ADJ current 50 uA",
+      "minimum load current 3.5 mA at VIN - VOUT = 40 V",
+      "current limit 2.2 A at VIN - VOUT <= 15 V, 0.4 A at 40 V",
+      "load regulation 0.1 % of VOUT (10 mA -> 1.5 A)",
+      "dropout from the dropout-voltage curve (~1.55 V + 0.3 ohm x IOUT)"
+    ]
+  },
+  "sources": {
+    "T": {
+      "doc": "Texas Instruments LM317 3-Pin Adjustable Regulator, SLVS044Z",
+      "rev": "SLVS044Z, September 1997, revised April 2025",
+      "url": "https://www.ti.com/lit/ds/symlink/lm317.pdf"
+    }
+  },
+  "notes": [
+    "SLVS044Z covers a legacy and a new chip; the model's table values are the legacy chip's. Fig. 6-7 and Fig. 6-12 are legacy-chip measurements. Fig. 6-6, the only load-transient figure that states its conditions, is labelled 'new chip'; the legacy figures 6-4 and 6-5 do not give VIN or the output capacitor, so they cannot be reproduced.",
+    "Fig. 6-12 (5.71 px/dB, 110 px/decade at 300 dpi) read at 120 Hz, 1, 10 and 100 kHz; +-1 dB. Fig. 6-7 (25 C curve, 1 mV per 10.4 px) read at VIN = 5 and 40 V; +-0.5 mV each.",
+    "Fig. 6-6 (50 px/V at 300 dpi) read for the extreme output deviations; +-0.1 V. The model header says the transient response comes from the output capacitor; with CL = 0 there is none in the model.",
+    "The table's line regulation (0.01 %/V typ) is not among the model's fit targets and the model has no line-regulation term, so the line-regulation and ripple-rejection checks test that omission."
+  ],
+  "checks": [
+    {"id": "rr120_cadj10_min", "what": "ripple rejection 120 Hz, VOUT = 10 V, CADJ = 10 uF (limit)", "src": "T, Electrical Characteristics (legacy)", "type": "table", "circuit": "LM317/ac.cir", "meas": "-db(gc120)", "min": 62, "unit": "dB"},
+    {"id": "rr120_cadj10", "what": "ripple rejection 120 Hz, CADJ = 10 uF", "src": "T, Fig. 6-12", "type": "curve", "circuit": "LM317/ac.cir", "meas": "-db(gc120)", "typ": 61.4, "class": "db", "dig": 1, "unit": "dB"},
+    {"id": "rr120", "what": "ripple rejection 120 Hz, CADJ = 0", "src": "T, Fig. 6-12", "type": "curve", "circuit": "LM317/ac.cir", "meas": "-db(g120)", "typ": 65.8, "class": "db", "dig": 1, "unit": "dB"},
+    {"id": "rr1k", "what": "ripple rejection 1 kHz, CADJ = 0", "src": "T, Fig. 6-12", "type": "curve", "circuit": "LM317/ac.cir", "meas": "-db(g1k)", "typ": 64.4, "class": "db", "dig": 1, "unit": "dB", "modelled": false},
+    {"id": "rr10k", "what": "ripple rejection 10 kHz, CADJ = 0", "src": "T, Fig. 6-12", "type": "curve", "circuit": "LM317/ac.cir", "meas": "-db(g10k)", "typ": 62.3, "class": "db", "dig": 1, "unit": "dB", "modelled": false},
+    {"id": "rr100k", "what": "ripple rejection 100 kHz, CADJ = 0", "src": "T, Fig. 6-12", "type": "curve", "circuit": "LM317/ac.cir", "meas": "-db(g100k)", "typ": 40.2, "class": "db", "dig": 1, "unit": "dB", "modelled": false},
+    {"id": "line", "what": "VOUT(VIN = 40 V) - VOUT(VIN = 5 V), VOUT = VREF, 10 mA", "src": "T, Fig. 6-7", "type": "curve", "circuit": "LM317/line.cir", "meas": "v40 - v5", "typ": 8.8e-3, "class": "drift", "dig": 0.7e-3, "unit": "V"},
+    {"id": "step_dip", "what": "load step 50 mA -> 1.5 A, CL = 0, CADJ = 0: output dip", "src": "T, Fig. 6-6", "type": "curve", "circuit": "LM317/loadstep.cir", "meas": "vamin - va0", "typ": -2.66, "class": "transient", "dig": 0.1, "unit": "V"},
+    {"id": "step_rel", "what": "load release 1.5 A -> 50 mA, CL = 0, CADJ = 0: output overshoot", "src": "T, Fig. 6-6", "type": "curve", "circuit": "LM317/loadstep.cir", "meas": "vamax - va0", "typ": 1.94, "class": "transient", "dig": 0.1, "unit": "V"},
+    {"id": "step_dip_c", "what": "load step 50 mA -> 1.5 A, CL = 1 uF, CADJ = 10 uF: output dip", "src": "T, Fig. 6-6", "type": "curve", "circuit": "LM317/loadstep.cir", "meas": "vbmin - vb0", "typ": -0.46, "class": "transient", "dig": 0.1, "unit": "V"}
+  ]
+}

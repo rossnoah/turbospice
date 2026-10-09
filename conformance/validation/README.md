@@ -92,6 +92,7 @@ interval:
 | `phase` | ±10° | phase |
 | `eff` | ±3 points | efficiency |
 | `overshoot` | ±0.10 | step overshoot or undershoot as a fraction of the step (added with the first op-amp subject, before it was scored) |
+| `transient` | ±35 % | peak deviation of a load- or line-step response (added with the first regulator transient, before it was scored) |
 | `leak` | ×/÷ 3 | leakage currents |
 | `decade` | ×/÷ 3.16 | quantities that spread over decades (distortion, noise) |
 

@@ -1,0 +1,28 @@
+* LM317 load transient response (TI SLVS044Z Fig. 6-6): VIN = 15 V, VOUT = 10 V, no-load
+* current 50 mA, load stepped to 1.5 A with ~3.5 us edges, TJ = 25 C. Two builds:
+* CL = 0, CADJ = 0 and CL = 1 uF, CADJ = 10 uF. R1 = 240 ohm (OUT-ADJ), R2 = 1.68 k.
+.options tnom=25
+.temp 25
+.lib LM317.sub
+Vin in 0 15
+* build A: CL = 0, CADJ = 0
+X1 in adj1 o1 LM317
+R11 o1 adj1 240
+R21 adj1 0 1.68k
+RL1 o1 0 200
+Il1 o1 0 PWL(0 0 5u 0 8.5u 1.45 30u 1.45 33u 0)
+* build B: CL = 1 uF, CADJ = 10 uF
+X2 in adj2 o2 LM317
+R12 o2 adj2 240
+R22 adj2 0 1.68k
+Cadj2 adj2 0 10u
+CL2 o2 0 1u
+RL2 o2 0 200
+Il2 o2 0 PWL(0 0 5u 0 8.5u 1.45 30u 1.45 33u 0)
+.tran 0 50u 0 10n
+.meas tran va0 find V(o1) at=4u
+.meas tran vamin min V(o1) from=5u to=20u
+.meas tran vamax max V(o1) from=30u to=45u
+.meas tran vb0 find V(o2) at=4u
+.meas tran vbmin min V(o2) from=5u to=20u
+.end
