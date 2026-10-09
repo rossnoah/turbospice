@@ -1478,13 +1478,17 @@ impl DeviceGroup for MosGroup {
             // with `cshuntintern` Id and Is are the currents through Rd and
             // Rs, so they carry the shunt current of the internal node; Ig
             // and Ib stay the device's own (oracle: a level-1 MOS with
-            // Rd=10 Rs=5 and cshuntintern=1n in a transient)
+            // Rd=10 Rs=5 and cshuntintern=1n in a transient). Without Rs, Is
+            // closes KCL with the Rd current (oracle: level 1 with Rd=20
+            // only reports Is = -Id; with Rs only, Id stays the device's)
             if self.shunt_int {
                 if d.di != d.d {
                     id = d.gdpr * (x[d.d] - x[d.di]);
                 }
                 if d.si != d.s {
                     is = d.gspr * (x[d.s] - x[d.si]);
+                } else {
+                    is -= id - o.id;
                 }
             }
             out.push(id);

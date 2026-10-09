@@ -1,0 +1,35 @@
+* cshuntintern transient terminal currents with one or two of Rb/Rc/Re (BJT) and Rd/Rs (MOS)
+V1 in 0 PULSE(0 1.5 0 10n 10n 1u 2u)
+Vcc vcc 0 5
+Rb in b 10k
+Rc1 vcc c1 1k
+Q1 c1 b 0 qrb
+Rc2 vcc c2 1k
+Q2 c2 b 0 qrc
+Rc3 vcc c3 1k
+Q3 c3 b 0 qre
+Rc4 vcc c4 1k
+Q4 c4 b 0 qrbrc
+Rc5 vcc c5 1k
+Q5 c5 b 0 qrbre
+Rc6 vcc c6 1k
+Q6 c6 b 0 qrcre
+Rd1 vcc d1 1k
+M1 d1 in 0 0 m1d
+Rd2 vcc d2 1k
+M2 d2 in 0 0 m1s
+Rd3 vcc d3 1k
+M3 d3 in 0 0 m1ds
+.model qrb NPN(Is=1e-15 Bf=100 Rb=100 Cje=1p Cjc=1p)
+.model qrc NPN(Is=1e-15 Bf=100 Rc=10 Cje=1p Cjc=1p)
+.model qre NPN(Is=1e-15 Bf=100 Re=5 Cje=1p Cjc=1p)
+.model qrbrc NPN(Is=1e-15 Bf=100 Rb=100 Rc=10 Cje=1p Cjc=1p)
+.model qrbre NPN(Is=1e-15 Bf=100 Rb=100 Re=5 Cje=1p Cjc=1p)
+.model qrcre NPN(Is=1e-15 Bf=100 Rc=10 Re=5 Cje=1p Cjc=1p)
+.model m1d NMOS(level=1 Kp=1e-4 Vto=0.5 Rd=20 Cgso=1p Cbd=1p)
+.model m1s NMOS(level=1 Kp=1e-4 Vto=0.5 Rs=20 Cgso=1p Cbd=1p)
+.model m1ds NMOS(level=1 Kp=1e-4 Vto=0.5 Rd=20 Rs=5 Cgso=1p Cbd=1p)
+.options cshuntintern=1n
+.tran 0 2u 0 5n
+.options numdgt=16 plotwinsize=0
+.end

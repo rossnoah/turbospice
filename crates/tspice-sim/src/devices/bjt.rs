@@ -1018,10 +1018,20 @@ impl DeviceGroup for BjtGroup {
     fn eval_outputs(&self, _x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             let i = &d.k.itot;
-            out.push(d.ext(i, TC));
-            out.push(d.ext(i, TB));
-            out.push(d.ext(i, TE));
-            out.push(d.ext(i, TS));
+            let (ib, ie, is) = (d.ext(i, TB), d.ext(i, TE), d.ext(i, TS));
+            // with `cshuntintern` and no Rc, Ic closes KCL (so it carries the
+            // shunt current of the internal base/emitter nodes); with Rc it
+            // is the Rc current (oracle: NPN with Rb, Re, Rb+Re, Rc, Rb+Rc,
+            // Rc+Re only, cshuntintern=1n, transient)
+            let ic = if self.shunt_int && d.k.term[TCI] == d.k.term[TC] {
+                -(ib + ie + is)
+            } else {
+                d.ext(i, TC)
+            };
+            out.push(ic);
+            out.push(ib);
+            out.push(ie);
+            out.push(is);
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], w: f64, out: &mut Vec<Complex64>) {
