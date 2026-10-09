@@ -311,6 +311,15 @@ def bjt_fit(b: dict) -> dict:
     pts, anchor = typical_hfe(b)
     ic0, vce0, h0 = anchor[0], anchor[1], anchor[2]
     vbe_ic, vbe_vce, vbe_typ = b["vbe_on"][0], b["vbe_on"][1], b["vbe_on"][2]
+    # A typical VBE read at low current from the "On Voltages" figure
+    # (`vbe_low`: [IC, VCE, VBE]) sets Is; the high-current VBE(on) typical
+    # is then reached with an emitter resistance. Without it, a VBE(on)
+    # given only at several amperes (TIP41C: 1.4 V at 6 A) would put the
+    # ohmic drop into Is and leave VBE about 0.5 V high at small currents.
+    hi_vbe = None
+    if b.get("vbe_low") and vbe_typ is not None:
+        hi_vbe = (vbe_ic, vbe_vce, vbe_typ)
+        vbe_ic, vbe_vce, vbe_typ = b["vbe_low"]
     power = b["icmax"] >= 1.0
     base = {"Nf": 1.0, "Br": 4.0, "Vaf": b["vaf"], "Ne": 1.5}
     if vbe_typ is None:
@@ -363,13 +372,17 @@ def bjt_fit(b: dict) -> dict:
         forced = ic_s / ib_s
         return VT * math.log((1 + (forced + 1) / p["Br"]) / max(1 - forced / p["Bf"], 0.05))
 
-    ic_s, ib_s, typ_s, max_s = b["vcesat"][0]
-    if typ_s is None:
-        typ_s = 0.5 * max_s
-    rc = (typ_s - vsat0(ic_s, ib_s)) / ic_s
-    for ic_k, ib_k, _, max_k in b["vcesat"]:
-        if max_k is not None:
-            rc = min(rc, (0.8 * max_k - vsat0(ic_k, ib_k)) / ic_k)
+    if b["vcesat"]:
+        ic_s, ib_s, typ_s, max_s = b["vcesat"][0]
+        if typ_s is None:
+            typ_s = 0.5 * max_s
+        rc = (typ_s - vsat0(ic_s, ib_s)) / ic_s
+        for ic_k, ib_k, _, max_k in b["vcesat"]:
+            if max_k is not None:
+                rc = min(rc, (0.8 * max_k - vsat0(ic_k, ib_k)) / ic_k)
+    else:
+        # no saturation data (RF parts): a nominal collector resistance
+        rc = 2.0
     rc = max(rc, 0.01 if power else 0.1)
     # Rb from VBE(sat) at the largest base current (VBE(sat) = VBE + IB Rb)
     rb = 1.0 if power else 10.0
@@ -379,8 +392,29 @@ def bjt_fit(b: dict) -> dict:
         target = 0.5 * (mn_b + mx_b) if (mn_b is not None and mx_b is not None) else (mx_b * 0.9 if mx_b is not None else mn_b)
         vint = gp_at(p, ic_b, 0.3)[1]
         rb = min(max((target - vint) / ib_b, 0.1 if power else 0.5), 50.0)
+    re_ = 0.0
+    if hi_vbe is not None:
+        # Rb and Re together from VBE(on) and VBE(sat) at high current:
+        # V = Vint + IB*Rb + IE*Re at both points
+        ic_h, vce_h, typ_h = hi_vbe
+        h_h, vint_h = gp_at(p, ic_h, vce_h)
+        rows = [(ic_h / h_h, ic_h * (1 + 1 / h_h), typ_h - vint_h)]
+        if vbs:
+            rows.append((ib_b, ic_b + ib_b, target - vint))
+        if len(rows) == 2:
+            (a1, b1, c1), (a2, b2, c2) = rows
+            det = a1 * b2 - a2 * b1
+            if abs(det) > 1e-12:
+                rb = (c1 * b2 - c2 * b1) / det
+                re_ = (a1 * c2 - a2 * c1) / det
+        rb = min(max(rb, 0.1 if power else 0.5), 50.0)
+        if re_ <= 0.0:
+            a1, b1, c1 = rows[0]
+            re_ = (c1 - a1 * rb) / b1
+        re_ = max(re_, 0.0)
     out = dict(p)
     out.update(
+        Re=re_,
         Rb=rb,
         Rc=rc,
         Cje=cje,
@@ -405,7 +439,7 @@ def bjt_fit(b: dict) -> dict:
         out["Tr"] = max((tau_s * (1 - af * ar) - tf) / ar, tf)
     else:
         out["Tr"] = 50 * tf
-    order = ["Is", "Bf", "Nf", "Vaf", "Ikf", "Ise", "Ne", "Br", "Rb", "Rc", "Cje", "Mje", "Vje", "Cjc", "Mjc", "Vjc", "Tf", "Tr", "Xtb"]
+    order = ["Is", "Bf", "Nf", "Vaf", "Ikf", "Ise", "Ne", "Br", "Rb"] + (["Re"] if re_ > 0 else []) + ["Rc", "Cje", "Mje", "Vje", "Cjc", "Mjc", "Vjc", "Tf", "Tr", "Xtb"]
     return {k: out[k] for k in order}
 
 
@@ -643,7 +677,9 @@ def mosfet_fit(m: dict) -> dict:
     isd, vsd_typ, vsd_max = m["vsd"]
     if vsd_typ is None:
         vsd_typ = 0.8 * vsd_max
-    n = 2.0 if m.get("gan") else 1.2
+    # body diode emission coefficient: GaN reverse conduction and the SiC PiN
+    # body diode (3 V knee) are far softer than a silicon junction
+    n = 2.0 if m.get("gan") else (4.0 if m.get("sic") else 1.2)
     rb = 0.25 * vsd_typ / isd
     is_d = isd / math.exp(0.75 * vsd_typ / (n * VT))
     p = {

@@ -1756,3 +1756,41 @@ finding has a conformance case.
 | Voltage-source current into a small series resistance | `V1 d 0 49`, `R1 d di 0.21m`, diode from `di` with 5.9e-11 A reverse current: LTspice's I(V1) is -5.8882e-11 A exactly (its I(R1), from the node voltages, is 6.77e-11), turbo-spice's I(V1) -3.90e-11 A. Same with a VDMOS whose `Rd=0.21m` (I(V) 1.07882e-10 against turbo-spice's 9.72e-11). LTspice's elimination order keeps the branch current free of the V/R cancellation; turbo-spice's LU does not. Not changed; the library VDMOS fixtures ramp the drain from 0 V so that the operating point does not compare this current. |
 | `.meas` of trr and ts across an edge | Linear interpolation between time points: LTspice 1N4148 trr 3.07 ns with the default grid, 2.9925 ns with 5 ps steps (turbo-spice 3.02 / 2.9924 ns); 2N3904 ts 125.06 ns (default), 125.57 ns at 0.5 ns steps (turbo-spice 125.62 / 125.59 ns). The library fixtures add a PWL source with a corner every 2.5 dt over the edge, both engines then agree to 1e-4. A free-running PULSE does not work for this: its corners repeat before Td, so the step is limited from t = 0. |
 | IGBT operating point with a forced collector current | `Ico 0 co 24` into an IGBT at Vge = 15 V, together with an IGBT held off at 400 V: LTspice finds the operating point only by pseudo-transient, and the transient after it ends at 2.474e-5 s instead of 2.5e-5 s. Ramping the forced currents from 0 (the circuit then needs only source stepping) avoids it. |
+
+## `.noise` of a resistor whose node only B-sources read (library-2 workstream, 2026-10-08)
+
+Circuit (`conformance/circuits/behavioral/bsrc_noise_sense_only.cir`): `Vb b 0 0 AC 1`, `Rn nz 0 1k`,
+`Bf 0 bf I=(V(b)+V(nz))*1m`, `Rf bf 0 1k`, `.noise V(bf) Vb dec 1 1k 10k`.
+
+| Question | Answer |
+|---|---|
+| Is Rn's thermal noise propagated through the B-source that reads V(nz)? | No. LTspice's V(onoise) at 1 kHz is 4.0714e-9 V/rtHz, the noise of Rf alone; with `Rn` = 1e12 Ohm it is still 4.0714e-9. turbo-spice gives 5.7578e-9 (Rn and Rf), and 1.287e-4 with 1e12 Ohm. The same circuit inside a subcircuit, and with `V(b,gnd)`, behaves the same. When anything else connects to the node, LTspice propagates it: with an `E1 x 0 nz 0 1` buffer read by the B-source both give 5.7578e-9, and with an extra `E2 out2 0 nz 0 1` elsewhere in the circuit a B-source reading `V(n)` directly also does (5.7578e-9). So LTspice appears to drop resistors whose other node has no element connection, and a B-source's sensed node does not count as one. The library models (INA180, DRV5055) buffer their noise resistors with an E source. turbo-spice is unchanged (docs/parity/engine-todo.md). |
+
+## A-device inertial delay with `Trise` (library-2 workstream, 2026-10-08)
+
+Circuit `conformance/circuits/behavioral/adev_trise_inertial.cir`: AND gates with `Td=2n Trise=1n`,
+input A rising at 10 ns and input B falling 0.5, 1.5, 2.5 and 4 ns later.
+
+| Question | Answer |
+|---|---|
+| Does an A-device with `Trise` pass output pulses shorter than `Td`? | No. LTspice's `max V(y)` is 0, 0, 1, 1 for the 0.5, 1.5, 2.5 and 4 ns overlaps: pulses shorter than Td are rejected (inertial delay), as without Trise. turbo-spice gave 1, 1, 1, 1 with Trise (and 0 for a 0.1 ns overlap without Trise, like LTspice). Found with the 74LVC1G00/08 truth tables, whose simultaneous input changes made a 0.1 ns hazard; the tests now change one input at a time. Fixed 2026-10-09: a slewed output keeps the target it was heading for until the pending decision takes effect after Td (`devices/adev.rs`), so the reverted decision leaves it there; turbo-spice now gives 0, 0, 1, 1. |
+| Does that hold for the library parts? | Yes (`conformance/circuits/library/glitch_LVC_6N137.cir`, `glitch_DRV5023.cir`). LTspice absorbs a 1.2 ns pulse into the 74LVC1G08 (Td 1.7 ns; max V(y) 4.3e-11 V), 1 ns into the 74LVC1G04 and 1.5 ns into the 74LVC1G14, a 24 ns LED pulse into the 6N137 (Td 38 ns; VO stays at 5 V) and a 5 us field pulse into the DRV5023FA (Td 9 us); 4 ns, 100 ns and 30 us pulses pass. turbo-spice now matches each. |
+
+## Operating point of long 74LVC1G04 chains (library-2 fix round, 2026-10-09)
+
+Circuits: N x `74LVC1G04` in series, input at 0 V, VCC 3.3 V, `.op`; and 100 stages under a 20 MHz
+clock (`conformance/circuits/library/74LVC1G04_chain.cir`).
+
+| Question | Answer |
+|---|---|
+| Does LTspice solve the operating point? | Yes. For 25, 40 and 100 stages direct Newton and gmin stepping fail and source stepping succeeds ("Starting source stepping with srcstepmethod=0", then "srcstepmethod=1"; 100 stages: 7,975 iterations, 3.8 s). |
+| Why did turbo-spice fail from 22 stages on? | An A-device output with Trise is a current-limited driver into 100 nF. At DC, while the iterate was more than I*R from the target, the true derivative is 0 and the internal pin had no conductance (singular matrix at `x0:l`). The OP iteration now uses the secant slope I/|Vtarget-V| in the limited region (the current stays exact; .ac keeps the true slope). Direct Newton then solves up to about 80 stages. For 100 stages every gate input crosses its threshold at the same source level (the inputs are fractions of the supply), and Newton settles the chain about one gate per iteration: source stepping now gives a step it cannot shorten a 20x iteration budget. Delay through 100 gates: LTspice 206.55 ns, turbo-spice 208.04 ns (0.7 %, the A-device's known ~15 ps per edge). |
+
+## B-source current convergence (library-2 workstream, 2026-10-08)
+
+Circuit: `Iz 0 k 1u` into the `LM4040-2.5` model (`library/sub/LM4040-2.5.sub`: a tanh bias current
+`Bb` plus a softplus shunt `Bsh` with 30 uV width and 0.18 Ohm slope).
+
+| Question | Answer |
+|---|---|
+| V(k) at 1 uA | LTspice 2.112 V (KCL holds: Bb carries the 1 uA). turbo-spice 2.4999975 V, where its own device currents are I(Bb) 39.9 uA and I(Bsh) 19.6 uA against the 1 uA source: Newton stopped on the node-voltage test (the 10 uV update is far below reltol*V) with a 59 uA KCL residual, because B-source currents get no convergence test. Same in the `.dc` sweep for 1-38 uA. turbo-spice is unchanged (docs/parity/engine-todo.md); `library/LM4040-*` are known-diff for it. |

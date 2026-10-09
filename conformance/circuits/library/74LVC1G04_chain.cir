@@ -1,0 +1,123 @@
+* 74LVC1G04 (library/sub/74LVC1G04.sub): 100 inverters in series, input clocked at 20 MHz
+* Many-gate case: the operating point needs source stepping (all thresholds are crossed at
+* the same supply level; LTspice: direct Newton and gmin stepping fail, source stepping
+* succeeds) and the transient carries 100 A-device outputs with Trise.
+* tspice: tier=tolerance signals=V(n50),V(n100) edge_signals=V(n50),V(n100) nrms=0.2 edge_tol=1e-2 edge_level=mid reltol=2e-2 abstol=1e-9 reason="tpd of 2 ns per gate: the A-device output changes about 15 ps later than in LTspice, which adds up to 1.6 ns (0.8 %) over 100 gates; compared by edge times, the waveform nrms is that shift on 1 ns edges"
+* Datasheet: TI SN74LVC1G04 (SCES214AF), tpd 0.7-3.3 ns per gate at VCC = 3.3 V
+* expect: d100 2e-7 1.3e-7   delay through 100 gates (100 x 0.7-3.3 ns, unloaded)
+* expect: v99 3.3 0.05   output 99 at the operating point (input low)
+* expect: v100 0 0.05   output 100 at the operating point
+.lib 74LVC1G04.sub
+Vcc vcc 0 3.3
+V0 n0 0 PULSE(0 3.3 10n 1n 1n 24n 50n)
+X0 n0 n1 vcc 0 74LVC1G04
+X1 n1 n2 vcc 0 74LVC1G04
+X2 n2 n3 vcc 0 74LVC1G04
+X3 n3 n4 vcc 0 74LVC1G04
+X4 n4 n5 vcc 0 74LVC1G04
+X5 n5 n6 vcc 0 74LVC1G04
+X6 n6 n7 vcc 0 74LVC1G04
+X7 n7 n8 vcc 0 74LVC1G04
+X8 n8 n9 vcc 0 74LVC1G04
+X9 n9 n10 vcc 0 74LVC1G04
+X10 n10 n11 vcc 0 74LVC1G04
+X11 n11 n12 vcc 0 74LVC1G04
+X12 n12 n13 vcc 0 74LVC1G04
+X13 n13 n14 vcc 0 74LVC1G04
+X14 n14 n15 vcc 0 74LVC1G04
+X15 n15 n16 vcc 0 74LVC1G04
+X16 n16 n17 vcc 0 74LVC1G04
+X17 n17 n18 vcc 0 74LVC1G04
+X18 n18 n19 vcc 0 74LVC1G04
+X19 n19 n20 vcc 0 74LVC1G04
+X20 n20 n21 vcc 0 74LVC1G04
+X21 n21 n22 vcc 0 74LVC1G04
+X22 n22 n23 vcc 0 74LVC1G04
+X23 n23 n24 vcc 0 74LVC1G04
+X24 n24 n25 vcc 0 74LVC1G04
+X25 n25 n26 vcc 0 74LVC1G04
+X26 n26 n27 vcc 0 74LVC1G04
+X27 n27 n28 vcc 0 74LVC1G04
+X28 n28 n29 vcc 0 74LVC1G04
+X29 n29 n30 vcc 0 74LVC1G04
+X30 n30 n31 vcc 0 74LVC1G04
+X31 n31 n32 vcc 0 74LVC1G04
+X32 n32 n33 vcc 0 74LVC1G04
+X33 n33 n34 vcc 0 74LVC1G04
+X34 n34 n35 vcc 0 74LVC1G04
+X35 n35 n36 vcc 0 74LVC1G04
+X36 n36 n37 vcc 0 74LVC1G04
+X37 n37 n38 vcc 0 74LVC1G04
+X38 n38 n39 vcc 0 74LVC1G04
+X39 n39 n40 vcc 0 74LVC1G04
+X40 n40 n41 vcc 0 74LVC1G04
+X41 n41 n42 vcc 0 74LVC1G04
+X42 n42 n43 vcc 0 74LVC1G04
+X43 n43 n44 vcc 0 74LVC1G04
+X44 n44 n45 vcc 0 74LVC1G04
+X45 n45 n46 vcc 0 74LVC1G04
+X46 n46 n47 vcc 0 74LVC1G04
+X47 n47 n48 vcc 0 74LVC1G04
+X48 n48 n49 vcc 0 74LVC1G04
+X49 n49 n50 vcc 0 74LVC1G04
+X50 n50 n51 vcc 0 74LVC1G04
+X51 n51 n52 vcc 0 74LVC1G04
+X52 n52 n53 vcc 0 74LVC1G04
+X53 n53 n54 vcc 0 74LVC1G04
+X54 n54 n55 vcc 0 74LVC1G04
+X55 n55 n56 vcc 0 74LVC1G04
+X56 n56 n57 vcc 0 74LVC1G04
+X57 n57 n58 vcc 0 74LVC1G04
+X58 n58 n59 vcc 0 74LVC1G04
+X59 n59 n60 vcc 0 74LVC1G04
+X60 n60 n61 vcc 0 74LVC1G04
+X61 n61 n62 vcc 0 74LVC1G04
+X62 n62 n63 vcc 0 74LVC1G04
+X63 n63 n64 vcc 0 74LVC1G04
+X64 n64 n65 vcc 0 74LVC1G04
+X65 n65 n66 vcc 0 74LVC1G04
+X66 n66 n67 vcc 0 74LVC1G04
+X67 n67 n68 vcc 0 74LVC1G04
+X68 n68 n69 vcc 0 74LVC1G04
+X69 n69 n70 vcc 0 74LVC1G04
+X70 n70 n71 vcc 0 74LVC1G04
+X71 n71 n72 vcc 0 74LVC1G04
+X72 n72 n73 vcc 0 74LVC1G04
+X73 n73 n74 vcc 0 74LVC1G04
+X74 n74 n75 vcc 0 74LVC1G04
+X75 n75 n76 vcc 0 74LVC1G04
+X76 n76 n77 vcc 0 74LVC1G04
+X77 n77 n78 vcc 0 74LVC1G04
+X78 n78 n79 vcc 0 74LVC1G04
+X79 n79 n80 vcc 0 74LVC1G04
+X80 n80 n81 vcc 0 74LVC1G04
+X81 n81 n82 vcc 0 74LVC1G04
+X82 n82 n83 vcc 0 74LVC1G04
+X83 n83 n84 vcc 0 74LVC1G04
+X84 n84 n85 vcc 0 74LVC1G04
+X85 n85 n86 vcc 0 74LVC1G04
+X86 n86 n87 vcc 0 74LVC1G04
+X87 n87 n88 vcc 0 74LVC1G04
+X88 n88 n89 vcc 0 74LVC1G04
+X89 n89 n90 vcc 0 74LVC1G04
+X90 n90 n91 vcc 0 74LVC1G04
+X91 n91 n92 vcc 0 74LVC1G04
+X92 n92 n93 vcc 0 74LVC1G04
+X93 n93 n94 vcc 0 74LVC1G04
+X94 n94 n95 vcc 0 74LVC1G04
+X95 n95 n96 vcc 0 74LVC1G04
+X96 n96 n97 vcc 0 74LVC1G04
+X97 n97 n98 vcc 0 74LVC1G04
+X98 n98 n99 vcc 0 74LVC1G04
+X99 n99 n100 vcc 0 74LVC1G04
+.save V(n0) V(n50) V(n99) V(n100)
+.tran 0 300n 0 50p
+.options numdgt=16 plotwinsize=0
+.meas tran v99 find V(n99) at=0
+.meas tran v100 find V(n100) at=0
+.meas tran t0 when V(n0)=1.65 rise=1
+.meas tran t50 when V(n50)=1.65 rise=1
+.meas tran t100 when V(n100)=1.65 rise=1
+.meas tran d50 param t50-t0
+.meas tran d100 param t100-t0
+.end

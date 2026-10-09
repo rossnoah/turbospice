@@ -76,6 +76,7 @@ class T:
         self.meas = []
         self.checks = []
         self.tstop = 2e-6
+        self.maxstep = None
         self.model_text = ""
 
     def add(self, *ls):
@@ -112,23 +113,35 @@ class T:
         # recovery) and picoampere leakage currents (round-off noise); their
         # .meas results are still compared.
         wave = [sg for sg in sigs if sg not in ("I(Drr)", "I(Vlk)", "I(Vwm)")]
-        h.append("* tspice: tier=tolerance vars=any" + (f" signals={','.join(wave)}" if wave else ""))
+        tier = "tolerance"
+        if p.get("known_diff"):
+            # an engine difference found with this part (docs/parity/engine-todo.md)
+            tier = 'known-diff reason="' + p["known_diff"].replace('"', "'") + '"'
+        h.append(f"* tspice: tier={tier} vars=any" + (f" signals={','.join(wave)}" if wave else ""))
         body = [self.model_text.rstrip("\n")] + self.lines
-        tail = [f".tran 0 {g(self.tstop)} 0"] + save + self.meas + [".options numdgt=16 plotwinsize=0", ".end"]
+        tran = f".tran 0 {g(self.tstop)} 0" + (f" {g(self.maxstep)}" if self.maxstep else "")
+        tail = [tran] + save + self.meas + [".options numdgt=16 plotwinsize=0", ".end"]
         return "\n".join(h + body + tail) + "\n"
 
 
 # ----------------------------------------------------------------- fixtures
 
 
-def cap_ramp(t: T, tag: str, part: str, vr: float, inst: str, pol: int = 1, slope: float = 1e6):
-    """Reverse-biased diode, bias ramped through vr: C = |I|/slope at vr."""
+def cap_ramp(t: T, tag: str, part: str, vr: float, inst: str, pol: int = 1, slope: float = 1e6,
+             leak: bool = False):
+    """Reverse-biased diode, bias ramped through vr: C = |I|/slope at vr.
+    With `leak`, the DC reverse current before the ramp is subtracted (for
+    Schottky diodes whose leakage is comparable to C*slope)."""
     v0, v1 = vr - 0.1, vr + 0.1
     dt = (v1 - v0) / slope
     t.add(f"V{tag} {tag} 0 PWL(0 {g(pol * v0)} 1u {g(pol * v0)} {g(1e-6 + dt)} {g(pol * v1)})")
     t.add(f"{inst} 0 {tag} {part}" if pol > 0 else f"{inst} {tag} 0 {part}")
     t.m(f"i{tag} find I(V{tag}) when V({tag})={g(pol * vr)}")
-    t.m(f"{tag} param abs(i{tag})/{g(slope)}")
+    if leak:
+        t.m(f"i{tag}0 find I(V{tag}) at=0.5u")
+        t.m(f"{tag} param abs(i{tag}-i{tag}0)/{g(slope)}")
+    else:
+        t.m(f"{tag} param abs(i{tag})/{g(slope)}")
 
 
 def time_grid(t: T, start: float, span: float, dt: float):
@@ -194,7 +207,7 @@ def diode_test(d: dict) -> T:
         t.check("irv", "max", [imax], f"IR at VR = {g(vr)} V (limit)")
     c, vr = d["ct"]
     t.add(f"* junction capacitance at VR = {g(vr)} V (ramp 0.2 V/us through the bias point)")
-    cap_ramp(t, "ct", n, vr, "Dct")
+    cap_ramp(t, "ct", n, vr, "Dct", leak=bool(d.get("ct_leak_sub")))
     lim = d.get("ct_max")
     t.check("ct", "typ", [c, 0.1], f"CT at VR = {g(vr)} V, 1 MHz")
     if lim:
@@ -321,6 +334,12 @@ def bjt_fixtures(t: T, b: dict, part: str, inst: str = "Q"):
         t.check("vbe", "typ", [typ, 0.05], cond + " (typical)")
     if mx is not None:
         t.check("vbe", "max", [mx], cond + " (limit)")
+    if b.get("vbe_low"):
+        ic, vce, typ = b["vbe_low"]
+        t.add("Vbl bl 0 0", f"Iel el 0 {g(s * ic)}", f"Vcel cl 0 {g(s * max(vce - typ, 0.3))}", f"{inst}l cl bl el {part}")
+        t.m("vel find V(el) at=0.5u")
+        t.m("vbelow param abs(vel)")
+        t.check("vbelow", "typ", [typ, 0.05], f"VBE at IC = {g(ic)} A, VCE = {g(vce)} V (typical, from the figure)")
     t.add("* saturation: IC and IB forced")
     for k, (ic, ib, typ, mx) in enumerate(b["vcesat"]):
         t.add(f"Ics{k} 0 cs{k} {g(s * ic)}", f"Ibs{k} 0 bs{k} {g(s * ib)}", f"{inst}s{k} cs{k} bs{k} 0 {part}")
@@ -422,7 +441,8 @@ def jfet_test(j: dict) -> T:
 
 
 def mos_test(m: dict) -> T:
-    t = T(m, "mosfet", f"{m['pol']}-channel {'GaN FET' if m.get('gan') else 'power MOSFET'} (VDMOS)", "library/cmp/standard.mos")
+    kind = 'GaN FET' if m.get('gan') else ('SiC power MOSFET' if m.get('sic') else 'power MOSFET')
+    t = T(m, "mosfet", f"{m['pol']}-channel {kind} (VDMOS)", "library/cmp/standard.mos")
     t.model_text = fm.mosfet(m)
     n = m["name"]
     s = S[m["pol"]]
@@ -462,13 +482,20 @@ def mos_test(m: dict) -> T:
         t.check(f"idt{k}", "typ", [i, 0.15], f"ID at VGS = {g(vgs)} V, VDS = 3 V (transfer curve)")
     isd, vsd_typ, vsd_max = m["vsd"]
     t.add(f"* body diode at IS = {g(isd)} A, breakdown at 250 uA")
-    t.add(f"Isd 0 sd {g(s * isd)}", f"Msd 0 sd sd {n}")
+    vsd_vgs = m.get("vsd_vgs")
+    if vsd_vgs is not None:
+        # the datasheet holds the gate negative (SiC: the channel would
+        # otherwise conduct in the third quadrant)
+        t.add(f"Isd 0 sd {g(s * isd)}", f"Vgsd gsd sd {g(s * vsd_vgs)}", f"Msd 0 gsd sd {n}")
+    else:
+        t.add(f"Isd 0 sd {g(s * isd)}", f"Msd 0 sd sd {n}")
     t.m("vsd0 find V(sd) at=0.5u")
     t.m("vsd param abs(vsd0)")
+    cond = f"VSD at IS = {g(isd)} A" + (f", VGS = {g(vsd_vgs)} V" if vsd_vgs is not None else "")
     if vsd_max is not None:
-        t.check("vsd", "max", [vsd_max], f"VSD at IS = {g(isd)} A (limit)")
+        t.check("vsd", "max", [vsd_max], f"{cond} (limit)")
     if vsd_typ is not None:
-        t.check("vsd", "typ", [vsd_typ, 0.1], f"VSD at IS = {g(isd)} A (typical)")
+        t.check("vsd", "typ", [vsd_typ, m.get("vsd_tol", 0.1)], f"{cond} (typical)")
     if s > 0:
         t.add(f"Ibv 0 bv {g(s * 250e-6)}", f"Mbv bv 0 0 {n}")
         t.m("vbr0 find V(bv) at=0.5u")
@@ -506,6 +533,9 @@ def mos_test(m: dict) -> T:
             t.check(c, "max", [mx], f"{c.capitalize()} at VDS = {g(vc)} V (limit)")
     qg = m.get("qg")
     t.tstop = 4e-6
+    # a maximum step where the default (tstop/50) leaves the capacitance
+    # ramps too coarse for a large nonlinear Coss (SiC parts)
+    t.maxstep = m.get("maxstep")
     if qg:
         qref = qg["typ"] if qg["typ"] is not None else qg["max"]
         ig = qref / 10e-6
@@ -813,6 +843,8 @@ def index() -> int:
         what = KIND[t.family]
         if t.family in ("bjt", "darlington", "jfet", "mosfet"):
             what = f"{what} {p['pol']}"
+        if t.family == "mosfet" and (p.get("gan") or p.get("sic")):
+            what = f"{'GaN FET' if p.get('gan') else 'SiC MOSFET'} {p['pol']}"
         if t.family == "diode":
             what = {"silicon": "Diode", "fastrecovery": "Fast rectifier", "schottky": "Schottky", "LED": "LED"}[p["type"]]
         rows.append(f"| {p['name']} | {what} | {p['mfg'].replace('_', ' ')} | `{model_file}` | `{symbol_for(t)}` | {p['ds']} | {status} | {lt} |")

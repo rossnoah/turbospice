@@ -1,0 +1,43 @@
+Version 4
+SymbolType CELL
+RECTANGLE Normal -80 -80 80 80
+ARC Normal -16 -96 16 -64 16 -80 -16 -80
+LINE Normal -96 -48 -80 -48
+LINE Normal -96 -16 -80 -16
+LINE Normal -96 16 -80 16
+LINE Normal -96 48 -80 48
+LINE Normal 96 48 80 48
+LINE Normal 96 16 80 16
+LINE Normal 96 -16 80 -16
+LINE Normal 96 -48 80 -48
+WINDOW 0 0 -104 Bottom 2
+WINDOW 3 0 104 Top 2
+SYMATTR Value UC3843
+SYMATTR Prefix X
+SYMATTR SpiceModel UC3843.sub
+SYMATTR Value2 UC3843
+SYMATTR Description Current-mode PWM controller for flyback/forward/boost, 8.4/7.6 V UVLO, 1 A gate drive (UC3843-class)
+PIN -96 -48 LEFT 20
+PINATTR PinName COMP
+PINATTR SpiceOrder 1
+PIN -96 -16 LEFT 20
+PINATTR PinName VFB
+PINATTR SpiceOrder 2
+PIN -96 16 LEFT 20
+PINATTR PinName ISENSE
+PINATTR SpiceOrder 3
+PIN -96 48 LEFT 20
+PINATTR PinName RT/CT
+PINATTR SpiceOrder 4
+PIN 96 48 RIGHT 20
+PINATTR PinName GND
+PINATTR SpiceOrder 5
+PIN 96 16 RIGHT 20
+PINATTR PinName OUTPUT
+PINATTR SpiceOrder 6
+PIN 96 -16 RIGHT 20
+PINATTR PinName VCC
+PINATTR SpiceOrder 7
+PIN 96 -48 RIGHT 20
+PINATTR PinName VREF
+PINATTR SpiceOrder 8

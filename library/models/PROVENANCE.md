@@ -38,11 +38,26 @@ part, with its datasheet and the result of its datasheet test.
 | Zener | VZ at IZT, ZZT, ZZK at IZK, IR at VR, VF limit | BV = VZ − Rs·IZT and IBV = IZT. NBV is the steepest of three slopes: ZZT (typ ≈ 0.6 × limit), ZZK (typ ≈ 0.6 × limit) and the IR limit (aims at ¼ of it) |
 | TVS | VBR window at IT, VC at IPP, IR at VRWM, VF at 50 A | LTspice's piecewise-linear diode (Vrev, Rrev, Roff, Vfwd, Ron): VBR centred, VC 15% inside its limit, leakage 1/5 of its limit |
 | Varactor | CT at a bias, tuning ratio, Q | M from the ratio (Vj = 0.75 V), Cjo from CT, Rs from Q = 1/(2πfCRs) |
-| BJT | hFE points (typical, or limits scaled by the typical/limit ratio at the anchor point), VBE(on), VCE(sat), VBE(sat), fT, Cobo, Cibo, ts | Bf, Ikf and Ise least-squares fitted to the hFE points with the Gummel-Poon DC equations; Is from VBE(on); Rc from VCE(sat); Rb from VBE(sat); Cjc and Cje referred to zero bias; Tf from fT; Tr from ts by charge control |
+| BJT | hFE points (typical, or limits scaled by the typical/limit ratio at the anchor point), VBE(on), VCE(sat), VBE(sat), fT, Cobo, Cibo, ts | Bf, Ikf and Ise least-squares fitted to the hFE points with the Gummel-Poon DC equations; Is from VBE(on), or from a low-current VBE read off the "On Voltages" figure (`vbe_low`) when VBE(on) is given only at amperes (TIP41C/TIP42C), in which case Rb and Re are solved together from VBE(on) and VBE(sat); Rc from VCE(sat); Rb from VBE(sat); Cjc and Cje referred to zero bias; Tf from fT; Tr from ts by charge control |
 | Darlington | hFE, VBE(on), VCE(sat), Cob, internal resistors from the datasheet schematic | Two Gummel-Poon transistors (the driver at a fraction of the area), Is from VBE(on) at 80% of its limit, Bf from the composite hFE typical |
 | JFET | IDSS and gfs (or VGS(off) and rDS(on) for switch types) | Vto = −2·IDSS/gfs, Beta = IDSS/Vto², or Beta = 1/(2·abs(Vto)·rDS) |
 | MOSFET (VDMOS) | VGS(th), RDS(on) at one or two VGS, gfs or the transfer curve, Ciss, Coss, Crss, Qg, VSD, Qrr | Kp and Rd + Rs from two RDS(on) points (else from gfs); Vto from VGS(th) at its test current; Cgs = Ciss − Crss; Cgdmin, Cgdmax and A from Crss and the total gate charge; Cjo from Coss − Crss; body diode from VSD; Tt = Qrr/IF |
 | IGBT (NIGBT) | VCE(on), VGE(th), Qg, Cies | Hefner-model Area, Kp, Vt, Cgs and Tau set by simulating the datasheet conditions; other parameters at their defaults |
+
+Per-part options in `datasheet_figures.json` (library-2 additions):
+
+- `ct_leak_sub`: the capacitance ramp subtracts the DC reverse current first (Schottky diodes
+  whose leakage is comparable to C·dV/dt: 1N5820, 1N5821, MBR0520L).
+- `sic`: SiC MOSFETs get a body-diode emission coefficient of 4 (the PiN diode's 3 V knee);
+  `vsd_vgs` holds the gate at the datasheet's VSD condition (−4 V), since at VGS = 0 the
+  channel conducts in the third quadrant; `maxstep` sets a transient maximum step where the
+  default leaves the Coss ramp too coarse.
+- `vsd_tol` widens the VSD typical check (EPC2036: its reverse conduction is the channel,
+  set near VGS(th) by the model).
+- BJTs without saturation data (`"vcesat": []`, RF parts such as the BFR92P) get Rc = 2 Ω and
+  no VCE(sat) check.
+- The MPSH10/MMBTH10 datasheet prints a vendor SPICE model. It was not used: the fit takes
+  only the table limits and the typical-characteristics figures, like every other part.
 
 Where a datasheet gives only a limit, the fit uses a fraction of it. The fraction is stated
 in the fitting code: 0.8 × the limit for RDS(on), 0.75 × for Qg, and 0.5 × for VCE(sat). The

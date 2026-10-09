@@ -10,30 +10,34 @@ LTspice library is configured, LTspice's `cmp/` files take over the pickers and 
 | `cmp/` | Part databases. `standard.dio`, `.bjt`, `.jft` and `.mos` are in LTspice's text format: the netlister adds `.lib <library>/cmp/standard.*` for D, Q, J and M devices, and the component pickers list the parts. `standard.cap`, `.ind`, `.bead` and `.res` are the passive picker databases, in LTspice's binary record format (see [Passives and misc](#passives-and-misc)). ICs are subcircuits, so they have no `cmp/` entries; their parts list is under [ICs](#ics). |
 | `sub/` | Subcircuits (`<name>.sub`), included automatically when a netlist calls a subcircuit of that name. Each IC symbol sets `SpiceModel <part>.sub`, so the netlister adds `.lib <part>.sub` and the elaborator finds that file here. |
 | `models/` | Other model files, the datasheet figures the models are fitted from, provenance notes and test results. |
-| `tools/` | Generators and checks: `fit_models.py` (discrete models), `discrete_tests.py` (discrete datasheet tests), `gen_primitives.py` (primitive symbols), `gen_ics.py` + `ic_symbols.py` (op amp and comparator models, all IC symbols), `check_ics.py` (datasheet checks for the IC models), `gen_passives_misc.py` + `gen_adevices.py` (passive and misc models, symbols and databases), `check_library.py` (datasheet checks for the passive and misc parts; `--oracle` runs LTspice instead), `fit_solar.py`. |
+| `tools/` | Generators and checks: `fit_models.py` (discrete models), `discrete_tests.py` (discrete datasheet tests), `gen_primitives.py` (primitive symbols), `gen_ics.py` + `ic_symbols.py` (table-driven IC models: op amps, in-amps, current-sense amps, comparators, regulators, references, Hall sensors, 74LVC gates; all IC symbols), `ic_tests.py` (test circuits for the library-2 ICs), `check_ics.py` (datasheet checks for the IC models), `gen_passives_misc.py` + `gen_adevices.py` (passive and misc models, symbols and databases), `check_library.py` (datasheet checks for the passive and misc parts; `--oracle` runs LTspice instead), `fit_solar.py`. |
 
 ## Summary
 
-240 modelled parts, each with a test circuit in `conformance/circuits/library/`.
+318 modelled parts, each with a test circuit in `conformance/circuits/library/`.
 
 | Category | Parts | Breakdown |
 |---|---:|---|
-| [Discretes](#discretes) | 173 | 55 Zener, 42 BJT (24 NPN, 18 PNP), 17 JFET (14 N, 3 P), 17 MOSFET (14 N, 3 P), 13 rectifier and signal diodes (2 fast), 8 Schottky, 7 Darlington (5 NPN, 2 PNP), 6 TVS, 4 LED, 3 varactor, 1 IGBT |
-| [ICs](#ics) | 25 | 6 op amps, 2 comparators, 5 digital, 5 power, 2 references, 2 analog switches, 1 optocoupler, 2 misc (555, crystal) |
+| [Discretes](#discretes) | 206 | 55 Zener, 51 BJT (30 NPN incl. 3 RF, 21 PNP), 17 JFET (14 N, 3 P), 28 MOSFET (21 N, 7 P; 3 GaN, 2 SiC), 20 rectifier and signal diodes (9 fast), 14 Schottky, 7 Darlington (5 NPN, 2 PNP), 6 TVS, 4 LED, 3 varactor, 1 IGBT |
+| [ICs](#ics) | 70 | 12 op amps, 2 instrumentation amps, 4 current-sense amps, 6 comparators, 11 digital, 16 power (regulators, switchers, controller, gate driver), 5 references, 2 analog switches, 3 optocouplers, 7 Hall sensors, 2 misc (555, crystal) |
 | [Passives and misc](#passives-and-misc) | 42 | 27 named parts and 15 generic models: capacitors, inductors and cores, transformers, beads, fuses and PPTCs, varistor, NTC, potentiometer, relay, crystals and resonator, speaker, piezo, Li-ion cell, solar panel, DC motor, neon bulb |
-| **Total** | **240** | |
+| **Total** | **318** | |
 
 Picker databases add 14 capacitors, 6 inductors, 2 beads and the E96 resistor series
-(`cmp/`, see [Component databases](#component-databases-cmp)). There are 126 symbols in
-`sym/` and 100 in `sym-iec/`.
+(`cmp/`, see [Component databases](#component-databases-cmp)). There are 197 symbols in
+`sym/` and 126 in `sym-iec/`.
 
-**Test circuits (2026-10-08, release build).** All 231 circuits in
-`conformance/circuits/library/` run with `tspice run` (exit 0). One `.meas` fails inside a run:
-`FILM_1U_63V` `fsrf2`, because the engine ignores capacitor `Lser` in `.ac`. Against the LTspice
-goldens, 195 match and 36 differ by more than the harness tolerance: diode trr, BJT storage
-time, zener leakage near breakdown, VDMOS sub-nA currents, IRGB4062 gate charge and
-`FILM_1U_63V`. The engine causes are listed in `docs/parity/COVERAGE.md`. Every discrete
-part passes its datasheet checks (last `discrete_tests.py check` run, table below).
+**Test circuits (2026-10-08, release build, after library-2).** All 344 circuits in
+`conformance/circuits/library/` run with `tspice run` and have LTspice goldens. In the
+conformance harness 337 match them and 7 are known differences, each an engine difference
+found with the new parts and listed in `docs/parity/engine-todo.md`: `LM4040-2.5`, `-4.1`,
+`-5.0` (B-source current convergence below 40 uA) and `BSS123`, `EPC2001C`, `C3M0065090D`,
+`C3M0280090D` (VDMOS capacitance ramps with gate capacitances and series resistances). Every
+part passes its datasheet checks: `discrete_tests.py check` 206/206 and `check_ics.py` for the
+ICs. The library-2 IC circuits were also run on LTspice (`check_ics.py --goldens`): every
+datasheet quantity agrees with LTspice's within 1e-3, except switching times of the A-device,
+comparator and PWM models (0.2-4 %), converter ripple (8-10 %) and the UC3843 oscillator
+phase.
 
 ## Discretes
 
@@ -94,6 +98,19 @@ checked within ±5 to 35% depending on the quantity, and limits are checked as l
 | LED_Green | LED | Cree | `cmp/standard.dio` | `LED` | Cree C503B-GAN (5 mm InGaN green) | pass 6/6 |  |
 | LED_Blue | LED | Cree | `cmp/standard.dio` | `LED` | Cree C503B-BAN (5 mm InGaN blue) | pass 6/6 |  |
 | LED_White | LED | Cree | `cmp/standard.dio` | `LED` | Cree C503D-WAN (5 mm InGaN white) | pass 6/6 |  |
+| SS34 | Schottky | Vishay | `cmp/standard.dio` | `schottky` | Vishay SS32-SS36 (document 88751, rev. 23-Apr-2020) | pass 7/7 |  |
+| B140 | Schottky | Diodes Inc. | `cmp/standard.dio` | `schottky` | Diodes Inc. B120/B-B160/B (DS13002 Rev. 20-2) | pass 7/7 |  |
+| BAT43 | Schottky | Vishay | `cmp/standard.dio` | `schottky` | Vishay BAT42/BAT43 (document 85660, rev. 2.2) | pass 7/7 |  |
+| MBR0520L | Schottky | onsemi | `cmp/standard.dio` | `schottky` | onsemi/Fairchild MBR0520L (Rev. 1.1.0) | pass 7/7 |  |
+| 1N5820 | Schottky | onsemi | `cmp/standard.dio` | `schottky` | onsemi 1N5820/1N5821/1N5822 (1N5820/D, Rev. 11) | pass 7/7 |  |
+| 1N5821 | Schottky | onsemi | `cmp/standard.dio` | `schottky` | onsemi 1N5820/1N5821/1N5822 (1N5820/D, Rev. 11) | pass 7/7 |  |
+| UF4001 | Fast rectifier | Vishay | `cmp/standard.dio` | `diode` | Vishay UF4001-UF4007 (document 88755, rev. 06-Apr-2020) | pass 8/8 |  |
+| UF4002 | Fast rectifier | Vishay | `cmp/standard.dio` | `diode` | Vishay UF4001-UF4007 (document 88755, rev. 06-Apr-2020) | pass 8/8 |  |
+| UF4003 | Fast rectifier | Vishay | `cmp/standard.dio` | `diode` | Vishay UF4001-UF4007 (document 88755, rev. 06-Apr-2020) | pass 8/8 |  |
+| UF4004 | Fast rectifier | Vishay | `cmp/standard.dio` | `diode` | Vishay UF4001-UF4007 (document 88755, rev. 06-Apr-2020) | pass 8/8 |  |
+| UF4005 | Fast rectifier | Vishay | `cmp/standard.dio` | `diode` | Vishay UF4001-UF4007 | pass 8/8 |  |
+| UF4006 | Fast rectifier | Vishay | `cmp/standard.dio` | `diode` | Vishay UF4001-UF4007 | pass 8/8 |  |
+| MUR120 | Fast rectifier | onsemi | `cmp/standard.dio` | `diode` | onsemi MUR105-MUR160 (MUR120/D, Rev. 13) | pass 8/8 |  |
 | BZX84C2V4 | Zener | onsemi | `cmp/standard.dio` | `zener` | onsemi BZX84C2V4LT1 series | pass 6/6 |  |
 | BZX84C2V7 | Zener | onsemi | `cmp/standard.dio` | `zener` | onsemi BZX84C2V4LT1 series | pass 6/6 |  |
 | BZX84C3V0 | Zener | onsemi | `cmp/standard.dio` | `zener` | onsemi BZX84C2V4LT1 series | pass 6/6 |  |
@@ -200,6 +217,15 @@ checked within ±5 to 35% depending on the quantity, and limits are checked as l
 | PMBT3906 | BJT PNP | Nexperia | `cmp/standard.bjt` | `pnp` | Nexperia PMBT3906 | pass 12/12 |  |
 | PMBT2222A | BJT NPN | Nexperia | `cmp/standard.bjt` | `npn` | Nexperia PMBT2222A | pass 12/12 |  |
 | PMBT2907A | BJT PNP | Nexperia | `cmp/standard.bjt` | `pnp` | Nexperia PMBT2907A | pass 12/12 |  |
+| TIP41C | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi TIP41/TIP42 series (TIP41A/D, Rev. 12) | pass 11/11 |  |
+| TIP42C | BJT PNP | onsemi | `cmp/standard.bjt` | `pnp` | onsemi TIP41/TIP42 series (TIP41A/D, Rev. 12) | pass 11/11 |  |
+| D44H11 | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi D44H/D45H series (D44H/D, Rev. 14) | pass 7/7 |  |
+| D45H11 | BJT PNP | onsemi | `cmp/standard.bjt` | `pnp` | onsemi D44H/D45H series (D44H/D, Rev. 14) | pass 7/7 |  |
+| MJL3281A | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi MJL3281A/MJL1302A (MJL3281A/D, Rev. 12) | pass 9/9 |  |
+| MJL1302A | BJT PNP | onsemi | `cmp/standard.bjt` | `pnp` | onsemi MJL3281A/MJL1302A (MJL3281A/D, Rev. 12) | pass 9/9 |  |
+| MPSH10 | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi/Fairchild MPSH10/MMBTH10 (Rev. B) | pass 9/9 |  |
+| MMBTH10 | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi/Fairchild MPSH10/MMBTH10 (Rev. B) | pass 9/9 |  |
+| BFR92P | BJT NPN | Infineon | `cmp/standard.bjt` | `npn` | Infineon BFR92P (2013-11-21) | pass 2/2 |  |
 | TIP120 | Darlington NPN | onsemi | `sub/TIP120.sub` | `Discretes\npn_darlington` | onsemi TIP120-TIP127 (TIP120/D, Rev. 9) | pass 6/6 |  |
 | TIP122 | Darlington NPN | onsemi | `sub/TIP122.sub` | `Discretes\npn_darlington` | onsemi TIP120-TIP127 (TIP120/D, Rev. 9) | pass 6/6 |  |
 | TIP125 | Darlington PNP | onsemi | `sub/TIP125.sub` | `Discretes\pnp_darlington` | onsemi TIP120-TIP127 (TIP120/D, Rev. 9) | pass 6/6 |  |
@@ -240,7 +266,18 @@ checked within ±5 to 35% depending on the quantity, and limits are checked as l
 | FQP30N06L | MOSFET N | onsemi | `cmp/standard.mos` | `nmos` | onsemi FQP30N06L | pass 17/17 |  |
 | IRF9540N | MOSFET P | Infineon | `cmp/standard.mos` | `pmos` | Infineon/IR IRF9540NPbF | pass 10/10 |  |
 | IRF4905 | MOSFET P | Infineon | `cmp/standard.mos` | `pmos` | Infineon/IR IRF4905PbF | pass 10/10 |  |
-| EPC2045 | MOSFET N | EPC | `cmp/standard.mos` | `nmos` | EPC EPC2045 eGaN FET (rev. 2025-02-04) | pass 15/15 |  |
+| EPC2045 | GaN FET N | EPC | `cmp/standard.mos` | `nmos` | EPC EPC2045 eGaN FET (rev. 2025-02-04) | pass 15/15 |  |
+| AO3401A | MOSFET P | AOS | `cmp/standard.mos` | `pmos` | Alpha & Omega AO3401A (Rev 3.1, December 2023) | pass 15/15 |  |
+| DMG2302U | MOSFET N | Diodes Inc. | `cmp/standard.mos` | `nmos` | Diodes Inc. DMG2302U (DS31838 Rev. 5-3) | pass 12/12 |  |
+| DMP2305U | MOSFET P | Diodes Inc. | `cmp/standard.mos` | `pmos` | Diodes Inc. DMP2305U (DS31737 Rev. 8-2) | pass 14/14 |  |
+| IRLML2502 | MOSFET N | Infineon | `cmp/standard.mos` | `nmos` | Infineon/IR IRLML2502PbF | pass 13/13 |  |
+| IRLML6402 | MOSFET P | Infineon | `cmp/standard.mos` | `pmos` | Infineon/IR IRLML6402PbF | pass 13/13 |  |
+| BSS123 | MOSFET N | onsemi | `cmp/standard.mos` | `nmos` | onsemi BSS123 (BSS123/D, Rev. 12) | pass 16/16 |  |
+| NTR4101P | MOSFET P | onsemi | `cmp/standard.mos` | `pmos` | onsemi NTR4101P (NTR4101P/D, Rev. 13) | pass 16/16 |  |
+| EPC2036 | GaN FET N | EPC | `cmp/standard.mos` | `nmos` | EPC EPC2036 eGaN FET (2022) | pass 16/16 |  |
+| EPC2001C | GaN FET N | EPC | `cmp/standard.mos` | `nmos` | EPC EPC2001C eGaN FET (2025) | pass 16/16 |  |
+| C3M0065090D | SiC MOSFET N | Wolfspeed | `cmp/standard.mos` | `nmos` | Wolfspeed C3M0065090D SiC MOSFET (Rev. 08, September 2024) | pass 11/11 |  |
+| C3M0280090D | SiC MOSFET N | Wolfspeed | `cmp/standard.mos` | `nmos` | Wolfspeed C3M0280090D SiC MOSFET (Rev. 05, September 2024) | pass 11/11 |  |
 | IRGB4062 | IGBT | Infineon | `models/igbt.lib` | `Misc\nigbt` | Infineon/IR IRGB4062DPbF (2013-07-17), IGBT section only (the co-packed diode is not modelled) | pass 5/5 |  |
 <!-- discretes:end -->
 
@@ -279,6 +316,54 @@ LTspice golden in `conformance/golden/library/`.
 | Switches | `74HC4066` | Y Z E VCC GND | Bilateral analog switch | Nexperia 74HC4066 |
 | Switches | `74HC4051` | Y0..Y7 Z S0 S1 S2 E VCC VEE GND | 8-channel analog multiplexer | Nexperia 74HC4051 |
 
+Added by the library-2 workstream (models from `tools/gen_ics.py` unless noted, test circuits
+from `tools/ic_tests.py`):
+
+| Category | Part | Pins | What it is | Datasheet basis |
+|---|---|---|---|---|
+| OpAmps | `LM324` | In+ In- V+ V- OUT | Single-supply bipolar quad op amp: 1.2 MHz, 0.5 V/us, 35 nV/rtHz | TI LM324 (SLOS066AE) |
+| OpAmps | `OPA2134` | In+ In- V+ V- OUT | FET-input audio op amp: 8 MHz, 20 V/us, 8 nV/rtHz, 3 fA/rtHz | TI OPA134/2134/4134 (SBOS058B) |
+| OpAmps | `OPA350` | In+ In- V+ V- OUT | Rail-to-rail I/O CMOS op amp: 38 MHz, 22 V/us, 7 nV/rtHz | TI OPA350 (SBOS099D) |
+| OpAmps | `OPA376` | In+ In- V+ V- OUT | Precision RRIO CMOS op amp (AD8605 class): 5 uV, 5.5 MHz, 7.5 nV/rtHz | TI OPA376 (SBOS406G) |
+| OpAmps | `OPA211` | In+ In- V+ V- OUT | Ultra-low-noise bipolar op amp (LT1028 class): 1.1 nV/rtHz, 80 MHz | TI OPA211 (SBOS377L) |
+| OpAmps | `NE5532` | In+ In- V+ V- OUT | Low-noise bipolar audio op amp: 12 MHz, 5 nV/rtHz | TI NE5532 (SLOS075K) |
+| OpAmps | `INA128` | RG1 IN- IN+ V- REF OUT V+ RG2 | Instrumentation amplifier, G = 1 + 50k/RG (three op amps) | TI INA128/INA129 (SBOS051G) |
+| OpAmps | `INA333` | RG1 IN- IN+ V- REF OUT V+ RG2 | Micropower rail-to-rail instrumentation amplifier, G = 1 + 100k/RG | TI INA333 (SBOS445C) |
+| CurrentMonitors | `INA180A1`..`A4` | OUT GND IN+ IN- VS | Current-sense amplifier, gain 20/50/100/200, -0.2 to 26 V common mode | TI INA180 (SBOS741H) |
+| Comparators | `LM339` | In+ In- V+ V- OUT | Open-collector quad comparator: 1.3 us | TI LM339 (SLCS006Z) |
+| Comparators | `LM2903` | In+ In- V+ V- OUT | Open-collector comparator (automotive LM393) | TI LM393/LM2903 (SLCS005AH) |
+| Comparators | `LM311` | In+ In- V+ V- COL EMIT | Comparator with open collector and emitter pin: 165 ns | TI LM111/211/311 (SLCS007K) |
+| Comparators | `TLV3201` | In+ In- V+ V- OUT | Micropower push-pull comparator: 40 ns, 40 uA, 1.2 mV hysteresis | TI TLV3201 (SBOS561C) |
+| PowerProducts | `LM7805`, `LM7812`, `LM7815` | IN OUT GND | 1.5 A positive fixed regulators, foldback current limit | TI LM340/LM78xx (SNOSBT0L) |
+| PowerProducts | `LM7905`, `LM7912`, `LM7915` | IN OUT GND | 1.5 A negative fixed regulators (IN and OUT negative) | TI LM79xx (SNOSBQ7C) |
+| PowerProducts | `AMS1117-3.3`, `AMS1117-5.0` | IN OUT GND | 1 A LDO, 1.1 V dropout | Advanced Monolithic Systems AMS1117 |
+| PowerProducts | `GenericBoost` | VIN EN FB COMP SW GND | Peak-current-mode boost regulator, 600 kHz, 2.5 A switch (`sub/GenericBoost.sub`) | generic 2.7-24 V boost figures |
+| PowerProducts | `GenericBuckBoost` | VIN EN FB COMP SW1 SW2 VOUT GND | Four-switch synchronous buck-boost, 1 MHz, 2 A (`sub/GenericBuckBoost.sub`) | generic 2.5-5.5 V buck-boost figures |
+| PowerProducts | `UC3843` | COMP VFB ISENSE RT/CT GND OUTPUT VCC VREF | Current-mode PWM controller for flyback/forward/boost (`sub/UC3843.sub`) | TI UC184x (SLUS223H) |
+| References | `LM4040-2.5`, `-4.1`, `-5.0` | K A | Precision micropower shunt references | TI LM4040 (SLOS456Q) |
+| Optos | `4N35` | A K C E B | Phototransistor optocoupler with base pin, CTR parameter (`sub/4N35.sub`) | Vishay 4N35 (81181) |
+| Optos | `6N137` | A K VCC VE VO GND | 10 MBd logic-output optocoupler with enable; AND A-device (`sub/6N137.sub`) | Vishay 6N137 (84732) |
+| Sensors | `DRV5055A1`..`A4` | VCC OUT GND B | Ratiometric linear Hall sensor, 100/50/25/12.5 mV/mT at 5 V | TI DRV5055 (SBAS640C) |
+| Sensors | `DRV5023FA`, `AJ`, `BI` | VCC OUT GND B | Unipolar Hall switch, open drain; SCHMITT A-device | TI DRV5023 (SLIS151G) |
+| Digital | `74LVC1G00`, `1G04`, `1G08`, `1G14`, `1G32` | A [B] Y VCC GND | Single LVC gates, 24 mA, 5 V tolerant inputs; A-devices | TI SN74LVC1Gxx (SCES212AC, SCES214AF, SCES217AA, SCES218AA, SCES219W) |
+| Digital | `74LVC1G74` | D CLK PRE CLR Q QN VCC GND | LVC D flip-flop with preset and clear; DFLOP A-device | TI SN74LVC1G74 (SCES794G) |
+
+Notes on the library-2 parts:
+
+- **Hall sensors:** the field is the voltage on pin `B` (1 V = 1 mT, positive for a south pole),
+  so a magnet is a voltage source on that pin.
+- **Noise:** the new op amps, in-amps, INA180 and DRV5055 carry white input noise (resistor
+  thermal noise, buffered by an E source: LTspice leaves out the noise of a resistor that only
+  B-sources read, see `re/docs/spec/answers.md`). The `_noise` and `_inoise` circuits check it
+  with `.noise`. 1/f noise is not modelled.
+- **AD8605 and LT1028 classes:** LTspice ships its own `AD8605` and `LT1028` symbols and models,
+  and analog.com datasheets could not be fetched for fitting, so the library covers these
+  classes with TI parts whose datasheets it cites (OPA376 and OPA211).
+- **OPA211:** one 80 MHz gain-bandwidth for every gain; the datasheet's 45 MHz at G = 1 is not
+  reproduced.
+- **UC3843:** `UC3843_flyback.cir` is an application check (24 V to 5 V, 1 A non-isolated
+  flyback), not a datasheet table.
+
 Each model's header lists what it does not model, for example noise, temperature drift and
 input common-mode limits.
 
@@ -286,6 +371,7 @@ input common-mode limits.
 
 ```sh
 cargo build --release -p tspice-cli
+python3 library/tools/gen_ics.py; python3 library/tools/ic_tests.py   # regenerate models, symbols, circuits
 python3 library/tools/check_ics.py              # tspice vs the datasheet targets
 python3 library/tools/check_ics.py --oracle     # also show LTspice's values (local oracle)
 python3 library/tools/check_ics.py --goldens    # regenerate conformance/golden/library/

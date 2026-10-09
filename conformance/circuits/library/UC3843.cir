@@ -1,0 +1,86 @@
+* UC3843 PWM controller model (library/sub/UC3843.sub): datasheet checks
+* tspice: tier=tolerance edge_signals=V(oa) signals=V(oa),V(vra),V(vrc) reltol=0.2 nrms=0.1 edge_tol=1e-3 edge_level=mid reason="the oscillator period differs by 3e-4 between the engines, so the OUTPUT edges drift apart by about 0.1 us over the 0.5 ms run"
+* Datasheet: TI UC1842/3/4/5 (SLUS223H), VCC = 15 V, RT = 10k, CT = 3.3 nF, typical values.
+* expect: fosc 52k 8%       oscillator frequency, RT = 10k, CT = 3.3 nF (47-57 kHz)
+* expect: dmax 0.97 0.03    maximum duty cycle (97 % typ, 92-100 %)
+* expect: tr 25n 60%        OUTPUT rise time into 1 nF (25 ns typ, 150 ns max)
+* expect: tf 25n 60%        OUTPUT fall time into 1 nF (25 ns typ, 150 ns max)
+* expect: vref 5 1%         VREF at 1 mA (5 V typ, 4.9-5.1 V)
+* expect: vfb 2.5 1%        VFB with COMP tied to VFB (2.5 V at VCOMP = 2.5 V)
+* expect: d095 0.97 0.05    duty cycle with ISENSE held at 0.95 V and COMP high: below the 1 V maximum signal
+* expect: d105 0 0.02       duty cycle with ISENSE held at 1.05 V: above it (0.9-1.1 V)
+* expect: von 8.4 0.15      UVLO enable threshold (8.4 V typ, 7.8-9 V)
+* expect: voff 7.6 0.15     UVLO off threshold (7.6 V typ, 7-8.2 V)
+* expect: icc 11.3m 15%     operating supply current, VFB = ISENSE = 0 V (11 mA typ, plus 0.3 mA into RT)
+* expect: vol200 1.5 0.2    OUTPUT low at 200 mA sink (1.5 V typ, 2.2 V max)
+* expect: voh200 13.3 0.3   OUTPUT high at 200 mA source (13.5 V typ, 12 V min)
+.lib UC3843.sub
+Vcc vcc 0 15
+* A: free running at full duty (VFB = 0, ISENSE = 0), 1 nF on OUTPUT, 1 mA from VREF
+XA ca 0 0 rta 0 oa vcc vra UC3843
+Rta vra rta 10k
+Cta rta 0 3.3n
+Coa oa 0 1n
+Rla vra 0 5k
+* B: COMP tied to VFB -> VFB settles at the error amplifier reference
+XB cb cb 0 rtb 0 ob vcc vrb UC3843
+Rtb vrb rtb 10k
+Ctb rtb 0 3.3n
+* C/D: ISENSE held just below and just above the 1 V maximum signal
+Vi95 i95 0 0.95
+XC cc 0 i95 rtc 0 oc vcc vrc UC3843
+Rtc vrc rtc 10k
+Ctc rtc 0 3.3n
+Vi105 i105 0 1.05
+XD cd 0 i105 rtd 0 od vcc vrd UC3843
+Rtd vrd rtd 10k
+Ctd rtd 0 3.3n
+* E: VCC ramped up and down through the UVLO thresholds
+Vce vce 0 PWL(0 0 0.1m 0 0.3m 12 0.5m 0)
+XE ce 0 0 rte 0 oe vce vre UC3843
+Rte vre rte 10k
+Cte rte 0 3.3n
+* F: supply current on its own supply, OUTPUT unloaded
+Vccf vccf 0 15
+XF cf 0 0 rtf 0 of vccf vrf UC3843
+Rtf vrf rtf 10k
+Ctf rtf 0 3.3n
+* G: output held low (VFB above 2.5 V), 200 mA pulled in; H: output high, 200 mA load
+Vfbg fbg 0 2.7
+XG cg fbg 0 rtg 0 og vcc vrg UC3843
+Rtg vrg rtg 10k
+Ctg rtg 0 3.3n
+Ig vcc og 200m
+XH ch 0 0 rth 0 oh vcc vrh UC3843
+Rth vrh rth 10k
+Cth rth 0 3.3n
+Ih oh 0 200m
+.save V(oa) V(vra) V(cb) V(vfbb) V(oc) V(od) V(vre) V(vce) I(Vccf) V(og) V(oh)
+.save V(vfb) V(vrc)
+.tran 0 0.5m 0 20n
+.options numdgt=16 plotwinsize=0
+.meas tran t1 when V(oa)=7.5 rise=3
+.meas tran t2 when V(oa)=7.5 rise=23
+.meas tran fosc param 20/(t2-t1)
+.meas tran tfa when V(oa)=7.5 fall=3
+.meas tran dmax param (tfa-t1)*fosc
+.meas tran tr10 when V(oa)=1.35 rise=20
+.meas tran tr90 when V(oa)=12.15 rise=20
+.meas tran tr param tr90-tr10
+.meas tran tf90 when V(oa)=12.15 fall=20
+.meas tran tf10 when V(oa)=1.35 fall=20
+.meas tran tf param tf10-tf90
+.meas tran vref find V(vra) at=0.4m
+.meas tran vfb avg V(cb) from=0.3m to=0.45m
+.meas tran ac95 avg V(oc) from=0.3m to=0.45m
+.meas tran d095 param ac95/13.5
+.meas tran ac105 avg V(od) from=0.3m to=0.45m
+.meas tran d105 param ac105/13.5
+.meas tran ton when V(vre)=2.5 rise=1
+.meas tran von find V(vce) at=ton
+.meas tran toff when V(vre)=2.5 fall=1
+.meas tran voff find V(vce) at=toff
+.meas tran icc avg -I(Vccf) from=0.3m to=0.45m
+.meas tran vol200 find V(og) at=0.4m
+.meas tran voh200 max V(oh) from=0.3m to=0.4m
+.end

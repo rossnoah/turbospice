@@ -1,0 +1,29 @@
+Version 4
+SymbolType CELL
+LINE Normal 16 0 64 32
+LINE Normal 64 32 16 64
+LINE Normal 16 64 16 0
+CIRCLE Normal 64 28 72 36
+LINE Normal 0 32 16 32
+LINE Normal 72 32 96 32
+LINE Normal 48 -16 48 8
+LINE Normal 48 80 48 56
+WINDOW 0 64 -16 Left 2
+WINDOW 3 64 80 Left 2
+SYMATTR Value 74LVC1G04
+SYMATTR Prefix X
+SYMATTR SpiceModel 74LVC1G04.sub
+SYMATTR Value2 74LVC1G04
+SYMATTR Description Low-voltage CMOS inverter, 1.65-5.5 V, 24 mA, 5 V tolerant input (74LVC1G04-class)
+PIN 0 32 NONE 0
+PINATTR PinName A
+PINATTR SpiceOrder 1
+PIN 96 32 NONE 0
+PINATTR PinName Y
+PINATTR SpiceOrder 2
+PIN 48 -16 NONE 0
+PINATTR PinName VCC
+PINATTR SpiceOrder 3
+PIN 48 80 NONE 0
+PINATTR PinName GND
+PINATTR SpiceOrder 4

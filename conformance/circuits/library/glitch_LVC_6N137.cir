@@ -1,0 +1,52 @@
+* Pulses shorter than the propagation delay into the A-device logic parts (74LVC1G08,
+* 74LVC1G04, 74LVC1G14, 6N137): their A-devices have Td and Trise, and a pulse shorter
+* than Td is absorbed (inertial delay); a longer one passes.
+* tspice: tier=tolerance signals=V(y8s),V(y8l),V(y4s),V(y4l),V(y14s),V(vos),V(vol) edge_signals=V(y8l),V(y4l),V(vol) nrms=0.03 edge_tol=1e-3 edge_level=mid reltol=2e-2 abstol=1e-9
+* expect: g8s 0 0.1   74LVC1G08 Y for a 1.2 ns pulse on A (Td 1.7 ns): absorbed
+* expect: g8l 3.3 0.1   74LVC1G08 Y for a 4 ns pulse on A: passes
+* expect: g4s 3.3 0.1   74LVC1G04 Y (min) for a 1 ns pulse (Td 1.5 ns): absorbed
+* expect: g4l 2.2e-8 1.3e-9   74LVC1G04 Y falls (mid-supply) for a 4 ns pulse: passes (tpd 0.7-3.3 ns after 20.1 ns + 0.05 ns)
+* expect: g14s 3.3 0.1   74LVC1G14 Y (min) for a 1.5 ns pulse (Td 2.55 ns): absorbed
+* expect: gos 5 0.1   6N137 VO (min) for a 24 ns LED pulse (Td 38 ns): absorbed
+* expect: gol 0 0.6   6N137 VO (min) for a 100 ns LED pulse: passes (VOL 0.6 V max)
+.lib 74LVC1G08.sub
+.lib 74LVC1G04.sub
+.lib 74LVC1G14.sub
+.lib 6N137.sub
+Vcc vcc 0 3.3
+V5 v5 0 5
+Va8s a8s 0 PWL(0 0 20n 0 20.1n 3.3 21.3n 3.3 21.4n 0)
+X8s a8s vcc y8s vcc 0 74LVC1G08
+C8s y8s 0 15p
+Va8l a8l 0 PWL(0 0 20n 0 20.1n 3.3 24.1n 3.3 24.2n 0)
+X8l a8l vcc y8l vcc 0 74LVC1G08
+C8l y8l 0 15p
+Va4s a4s 0 PWL(0 0 20n 0 20.1n 3.3 21.1n 3.3 21.2n 0)
+X4s a4s y4s vcc 0 74LVC1G04
+C4s y4s 0 15p
+Va4l a4l 0 PWL(0 0 20n 0 20.1n 3.3 24.1n 3.3 24.2n 0)
+X4l a4l y4l vcc 0 74LVC1G04
+C4l y4l 0 15p
+Va14s a14s 0 PWL(0 0 20n 0 20.1n 3.3 21.6n 3.3 21.7n 0)
+X14s a14s y14s vcc 0 74LVC1G14
+C14s y14s 0 15p
+* 6N137: 10 mA LED pulses, RL = 350 ohm, CL = 15 pF, VE open
+Ios 0 aos PWL(0 0 20n 0 21n 10m 45n 10m 46n 0)
+XOs aos 0 v5 veos vos 0 6N137
+RLos v5 vos 350
+CLos vos 0 15p
+Iol 0 aol PWL(0 0 20n 0 21n 10m 121n 10m 122n 0)
+XOl aol 0 v5 veol vol 0 6N137
+RLol v5 vol 350
+CLol vol 0 15p
+.save V(y8s) V(y8l) V(y4s) V(y4l) V(y14s) V(vos) V(vol)
+.tran 0 300n 0 50p
+.options numdgt=16 plotwinsize=0
+.meas tran g8s max V(y8s)
+.meas tran g8l max V(y8l)
+.meas tran g4s min V(y4s) from=5n
+.meas tran g4l when V(y4l)=1.65 fall=1
+.meas tran g14s min V(y14s) from=5n
+.meas tran gos min V(vos) from=5n
+.meas tran gol min V(vol) from=5n
+.end

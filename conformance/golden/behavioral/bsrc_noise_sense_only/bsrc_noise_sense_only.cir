@@ -1,0 +1,10 @@
+* .noise of a resistor whose node only a B-source reads: LTspice drops its noise
+* tspice: tier=known-diff signals=V(onoise) reason="LTspice leaves out the thermal noise of Rn, whose node nz is connected to nothing but Rn and is only read inside the B-source expression (V(onoise) 4.07e-9 = Rf alone); turbo-spice includes it (5.76e-9). With an E source on nz both include it (see re/docs/spec/answers.md)"
+Vb b 0 0 AC 1
+Rn nz 0 1k
+Bf 0 bf I=(V(b)+V(nz))*1m
+Rf bf 0 1k
+.noise V(bf) Vb dec 10 1k 10k
+.options numdgt=16 plotwinsize=0
+.meas noise on find V(onoise) at=1k
+.end
