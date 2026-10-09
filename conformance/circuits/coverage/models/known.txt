@@ -15,11 +15,10 @@ bsim4_dc13 tier=known-diff reason="small-diff: instance nrd/nrs with rsh=10: off
 # Transmission lines
 ltra_tran_ronly tier=known-diff reason="wrong-result (LTspice anomaly): with an RC-only LTRA line (L=0) on the shared input node LTspice holds every output near 0 (1e-6 V, the RLC base line too), as if the RC line shorted the input; LTspice also diverges on RC lines alone (ltra/ltra_rc); tspice gives the RLC line its normal 0.2 V"
 # Switches
-sw_dc tier=known-diff reason="small-diff: at Vc=vt=-1 exactly (Mvt0) LTspice is on, ours off; at Vc=vt=0.5 and 2 both are off (strict >)"
 sw_tran_lser tier=known-diff reason="small-diff: SW Lser: LTspice steps over the rising Vt crossing at 0.5 ms without locating it (point 0.48 ns past it), so its Lser=1u rings 100x less than ours after turn-on; the turn-off ringing matches"
 sw_tran_vh tier=known-diff reason="small-diff: SW vh=0.5: control reaches exactly vt+vh=1 V at 0.6 ms; LTspice turns on there, ours a step later"
 # Diode
-diode_tran_tt tier=known-diff edge_level=0 edge_tol=2e-3 edge_signals=V(nbase),V(ntt0),V(ntt1),V(ntt2) reason="small-diff: reverse-recovery snap-off, compared by edge timing; V(ntt2) nrms 7.9e-3 (limit 5e-3) since the backward-Euler restart on charge-current ringing (diode/trr_ring) also fires on the tt=1n diode just after the 200 ns edge"
+diode_tran_tt tier=known-diff edge_level=0 edge_tol=2e-3 edge_signals=V(nbase),V(ntt0),V(ntt1),V(ntt2) reason="small-diff: reverse-recovery snap-off, compared by edge timing; V(ntt2) nrms 7.9e-3 (limit 5e-3) since the backward-Euler restart on charge-current ringing (diode/trr_ring) also fires on the tt=1n diode just after the 200 ns edge (decaying ringing of 0.9 mA). Without that restart this case passes and trr_ring fails"
 # IGBT
 igbt_dc2 tier=known-diff reason="small-diff: tau=1e-4 off-state leakage 1.3% off"
 igbt_dc3 tier=known-diff reason="wrong-result (oracle anomaly): at Vg=0 LTspice drops the Vc=4.5 V point and continues on a non-physical branch (Ic=-2.8 A, area=2: 1e5 A); ours stays at 1e-7 A"

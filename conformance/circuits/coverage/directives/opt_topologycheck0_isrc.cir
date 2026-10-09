@@ -1,5 +1,4 @@
 * coverage: topologycheck=0, nodes held only by capacitor leakage (C*1e-12): a series pair and a current source into a lone capacitor
-* tspice: tier=known-diff reason="small-diff: the floating pair g-h (joined by R2) is solved with its leakages scaled up to gmin (in double precision 1e-3 + 1e-21 S rounds the leakage away), so the voltages agree to 3e-9 but I(V2), I(R1), I(R2) are 1.5e-12 A where LTspice gives 1.5e-21 A and 0"
 V1 a 0 1
 C1 a b 1n
 C2 b 0 1n
