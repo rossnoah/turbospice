@@ -30,4 +30,5 @@ Bo gnd out I=limit((V(t)-V(out))/Ro,-Isc,Isc)
 Bsup vcc gnd I=max(limit((V(t)-V(out))/Ro,-Isc,Isc),0)
 Bq vcc gnd I=0.6m*max(V(vcc,gnd),0)
 Cout out gnd 10p
+Rout out gnd 100Meg
 .ends DRV5055A2

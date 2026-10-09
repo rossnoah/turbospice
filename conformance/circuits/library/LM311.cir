@@ -9,7 +9,7 @@
 * expect: vol8 0.23 0.05   VOL at IOL = 8 mA (0.23 V typ, 0.4 V max)
 * expect: iccp 5.1m 15%   ICC+ with the output low (5.1 mA typ)
 * expect: iccn 4.1m 15%   ICC- with the output high (-4.1 mA typ)
-* expect: vth -2m 0.5m   switching point of In+ against 0 V (VIO 2 mV typ, 7.5 mV max)
+* expect: vth -1.6m 0.5m   switching point of In+ against 0 V: VIO 2 mV typ (7.5 mV max), less about 0.4 mV of response delay on the 0.1 mV/us ramp
 .lib LM311.sub
 Vp vp 0 15
 Vn vn 0 -15
@@ -31,7 +31,7 @@ Ic v5 oc 50m
 XD lo 0 vp vn od 0 LM311
 Id v5 od 8m
 * E: slow ramp on In+ through the switching point (output rises when In+ > In- - VIO)
-Ve ine 0 PWL(0 -12m 20u -12m 2m 8m)
+Ve ine 0 PWL(0 -12m 20u -12m 220u 8m)
 XE ine 0 vp vn oe 0 LM311
 RLe oe v5 5k
 * F/G: idle comparators on their own supplies, output low (F) and high (G)
@@ -45,7 +45,7 @@ Vhi hi 0 1
 XG hi 0 vpg vng og 0 LM311
 RLg og v5 100k
 .save V(oa) V(ob) V(oc) V(od) V(oe) V(ine) I(Vpf) I(Vng)
-.tran 0 2m 0 2n
+.tran 0 0.25m 0 5n
 .options numdgt=16 plotwinsize=0
 .meas tran ta when V(oa)=1.4 rise=1
 .meas tran tlh param ta-1u

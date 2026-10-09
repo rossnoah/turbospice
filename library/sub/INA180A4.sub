@@ -27,10 +27,12 @@ Enz nzb 0 nz 0 1
 * gain stage: single pole at BW, slew-limited
 Bs 0 s I=limit(2*pi*BW*1n*(G*(V(inp,inn)+Vos+V(nzb))-V(s)),-SR*1n,SR*1n)
 Cs s 0 1n
+Rsl s 0 1G
 * output: clamped to the swing limits, Norton stage behind Ro, current-limited
 Bt t 0 V=min(max(V(s)+V(gnd),V(gnd)+0.5m),V(vs)-20m)
 Bo gnd out I=limit((V(t)-V(out))/Ro,-Isc,Isc)
 Bsup vs gnd I=max(limit((V(t)-V(out))/Ro,-Isc,Isc),0)
 Bq vs gnd I=Iq*0.5*(1+tanh((V(vs,gnd)-1.5)/0.2))
 Cout out gnd 1p
+Rout out gnd 100Meg
 .ends INA180A4

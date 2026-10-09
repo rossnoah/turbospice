@@ -405,6 +405,7 @@ Ryd y yd 1k
 Cyd yd 0 {Tedge/1k}
 Bup vcc out I=V(yd)*min(V(vcc,out)/Rp,Isrc)
 Bdn out vee I=(1-V(yd))*min(V(out,vee)/Rn,Isnk)
+Rout out vee 1G
 """,
         drive="V(ip,inn)",
         notes="Not modelled: input common-mode limits, supply-dependent delay, noise.",
@@ -609,12 +610,14 @@ Enz nzb 0 nz 0 1
 * gain stage: single pole at BW, slew-limited
 Bs 0 s I=limit(2*pi*BW*1n*(G*(V(inp,inn)+Vos+V(nzb))-V(s)),-SR*1n,SR*1n)
 Cs s 0 1n
+Rsl s 0 1G
 * output: clamped to the swing limits, Norton stage behind Ro, current-limited
 Bt t 0 V=min(max(V(s)+V(gnd),V(gnd)+0.5m),V(vs)-20m)
 Bo gnd out I=limit((V(t)-V(out))/Ro,-Isc,Isc)
 Bsup vs gnd I=max(limit((V(t)-V(out))/Ro,-Isc,Isc),0)
 Bq vs gnd I=Iq*0.5*(1+tanh((V(vs,gnd)-1.5)/0.2))
 Cout out gnd 1p
+Rout out gnd 100Meg
 .ends {name}
 """
 
@@ -654,6 +657,9 @@ Bp {bp} I=max(V(io),1m*V(io))
 * ground (quiescent) current once |VIN| is above ~2 V
 Bq {bq} I=Iq*0.5*(1+tanh(({vi}-2)/0.3))
 Cout out gnd 10p
+* a DC path for the output node (LTspice reports an output fed only by the
+* B-source as floating)
+Rout out gnd 100Meg
 .ends {name}
 """
 
@@ -797,6 +803,7 @@ Bo gnd out I=limit((V(t)-V(out))/Ro,-Isc,Isc)
 Bsup vcc gnd I=max(limit((V(t)-V(out))/Ro,-Isc,Isc),0)
 Bq vcc gnd I=0.6m*max(V(vcc,gnd),0)
 Cout out gnd 10p
+Rout out gnd 100Meg
 .ends {name}
 """
 

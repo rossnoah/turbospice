@@ -44,6 +44,21 @@ part, with its datasheet and the result of its datasheet test.
 | MOSFET (VDMOS) | VGS(th), RDS(on) at one or two VGS, gfs or the transfer curve, Ciss, Coss, Crss, Qg, VSD, Qrr | Kp and Rd + Rs from two RDS(on) points (else from gfs); Vto from VGS(th) at its test current; Cgs = Ciss − Crss; Cgdmin, Cgdmax and A from Crss and the total gate charge; Cjo from Coss − Crss; body diode from VSD; Tt = Qrr/IF |
 | IGBT (NIGBT) | VCE(on), VGE(th), Qg, Cies | Hefner-model Area, Kp, Vt, Cgs and Tau set by simulating the datasheet conditions; other parameters at their defaults |
 
+Per-part options in `datasheet_figures.json` (library-2 additions):
+
+- `ct_leak_sub`: the capacitance ramp subtracts the DC reverse current first (Schottky diodes
+  whose leakage is comparable to C·dV/dt: 1N5820, 1N5821, MBR0520L).
+- `sic`: SiC MOSFETs get a body-diode emission coefficient of 4 (the PiN diode's 3 V knee);
+  `vsd_vgs` holds the gate at the datasheet's VSD condition (−4 V), since at VGS = 0 the
+  channel conducts in the third quadrant; `maxstep` sets a transient maximum step where the
+  default leaves the Coss ramp too coarse.
+- `vsd_tol` widens the VSD typical check (EPC2036: its reverse conduction is the channel,
+  set near VGS(th) by the model).
+- BJTs without saturation data (`"vcesat": []`, RF parts such as the BFR92P) get Rc = 2 Ω and
+  no VCE(sat) check.
+- The MPSH10/MMBTH10 datasheet prints a vendor SPICE model. It was not used: the fit takes
+  only the table limits and the typical-characteristics figures, like every other part.
+
 Where a datasheet gives only a limit, the fit uses a fraction of it. The fraction is stated
 in the fitting code: 0.8 × the limit for RDS(on), 0.75 × for Qg, and 0.5 × for VCE(sat). The
 test then checks the limit itself.

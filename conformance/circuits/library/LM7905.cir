@@ -10,26 +10,27 @@
 * expect: ipk 2.2 15%   peak output current (output pulled 1 V low, VIN = -10 V)
 * expect: iq 0.001 15%   quiescent current
 .lib LM7905.sub
-* A: input swept, 1 A load -> dropout
+* A: input swept, resistive load drawing 1 A at VOUT -> dropout (resistive loads throughout:
+* with a current-source load a foldback limit has a second, collapsed solution)
 Vin in 0 0
 XA in oa 0 LM7905
-Ia 0 oa 1
+RLa oa 0 5
 Ca oa 0 10u
-* C/D: VIN at the line-regulation limits, 500 mA
+* C/D: VIN at the line-regulation limits, 500 mA (resistive)
 Vl1 l1 0 -7
 XC l1 oc 0 LM7905
-Ic 0 oc 0.5
+RLc oc 0 10
 Vl2 l2 0 -25
 XD l2 od 0 LM7905
-Id 0 od 0.5
+RLd od 0 10
 * E/F/G: VIN nominal; 10 mA, the load-regulation currents
 Vn vn 0 -10
 XE vn oe 0 LM7905
-Ie 0 oe 10m
+RLe oe 0 500
 XF vn of 0 LM7905
-If 0 of 0.005
+RLf of 0 1000
 XG vn og 0 LM7905
-Ig 0 og 1.5
+RLg og 0 3.33333
 * H: output shorted; I: output held 1 V below nominal -> peak current; J: no load -> IQ
 XH vn oh 0 LM7905
 Vsch oh 0 0

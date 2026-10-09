@@ -20,4 +20,7 @@ Bp in out I=max(V(io),1m*V(io))
 * ground (quiescent) current once |VIN| is above ~2 V
 Bq in gnd I=Iq*0.5*(1+tanh((V(in,gnd)-2)/0.3))
 Cout out gnd 10p
+* a DC path for the output node (LTspice reports an output fed only by the
+* B-source as floating)
+Rout out gnd 100Meg
 .ends LM7805

@@ -9,26 +9,27 @@
 * expect: ipk 1.1 15%   peak output current (output pulled 1 V low, VIN = 6.5 V)
 * expect: iq 0.005 15%   quiescent current
 .lib AMS1117-5.0.sub
-* A: input swept, 0.8 A load -> dropout
+* A: input swept, resistive load drawing 0.8 A at VOUT -> dropout (resistive loads throughout:
+* with a current-source load a foldback limit has a second, collapsed solution)
 Vin in 0 0
 XA in oa 0 AMS1117-5.0
-Ia oa 0 0.8
+RLa oa 0 6.25
 Ca oa 0 10u
-* C/D: VIN at the line-regulation limits, 500 mA
+* C/D: VIN at the line-regulation limits, 500 mA (resistive)
 Vl1 l1 0 6.5
 XC l1 oc 0 AMS1117-5.0
-Ic oc 0 0.5
+RLc oc 0 10
 Vl2 l2 0 17
 XD l2 od 0 AMS1117-5.0
-Id od 0 0.5
+RLd od 0 10
 * E/F/G: VIN nominal; 10 mA, the load-regulation currents
 Vn vn 0 6.5
 XE vn oe 0 AMS1117-5.0
-Ie oe 0 10m
+RLe oe 0 500
 XF vn of 0 AMS1117-5.0
-If of 0 1e-6
+RLf of 0 1G
 XG vn og 0 AMS1117-5.0
-Ig og 0 0.8
+RLg og 0 6.25
 * H: output shorted; I: output held 1 V below nominal -> peak current; J: no load -> IQ
 XH vn oh 0 AMS1117-5.0
 Vsch oh 0 0
