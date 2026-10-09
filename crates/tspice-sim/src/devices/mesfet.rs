@@ -311,7 +311,15 @@ impl DeviceGroup for MesfetGroup {
                     pol * s1[d.k.q_slot(1)],
                 ]
             } else {
-                [u[UGS], u[UGD], 0.0, 0.0]
+                // Both charge states start from the total gate charge
+                // Qg(Vgs, Vgd) (SPICE3 mesload at MODEINITTRAN). Only the
+                // truncation-error tolerance sees it (reltol*|q|/h): with
+                // zero initial charges tspice cut the step at every gate
+                // edge where LTspice keeps it (oracle: Rg-Z RC steps
+                // 1.01 -> 1.17 -> 1.2914 us identical, coverage
+                // mesfet_tran_cgs on LTspice's grid)
+                let q0 = d.gate_charge(D::cst(u[UGS]), D::cst(u[UGD])).v;
+                [u[UGS], u[UGD], q0, q0]
             };
             let (i, q, op) = d.eval(&u, gmin, prev);
             let pz = |x: D| Dual {

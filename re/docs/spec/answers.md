@@ -1301,3 +1301,13 @@ From the LTspice 26.1.1 goldens added by the coverage sweeps (`conformance/golde
 - Instance `m` multiplies the gate-junction gmin shunts like everything else (coverage
   `jfet_dc3`, `mesfet_dc3`, `j_mult`, `z_mesfet_m`), as it does the bulk-junction and
   drain-source gmin of MOS levels 1–3 and 6 (`mos{1,2,3}_dc*`, `m_mult`).
+- **MESFET gate-charge step control:** the truncation-error tolerance of the two Statz charge
+  states (reltol·|q|/h) behaves as if both start from the *total* gate charge Qg(Vgs, Vgd) of the
+  operating point, as SPICE3's `mesload` does at the first transient step; their increments are
+  SPICE3's averaged split. Oracle (`Vg PULSE(-1 0 1u 10n 10n ..)`, 1 kΩ into the gate of
+  `NMF(Vto=-2 Beta=2.5m Rd=1 Rs=1 Cgs=1n)` with drain and source grounded, `.tran 0 1m`): LTspice
+  steps 1.01 → 1.17 → 1.2914 → 1.4411 µs. Zero initial charges give 1.0469 µs (no charge
+  tolerance at all), Qg/2 in each state 1.255 µs, Qg in qgs alone 1.0469 µs (the empty qgd
+  rules); Qg in both reproduces the grid, also around Qg = 0 (`PULSE(-0.35 -0.15 ..)`), for
+  PMF and with Cgd (`Cgs=20p Cgd=5p` common-source stage). Coverage `mesfet_tran_cgs`,
+  `conformance/circuits/mesfet/statz_gate_edge` (point count exact; it was 1063 against 1053).
