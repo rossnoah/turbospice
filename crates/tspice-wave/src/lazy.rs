@@ -238,6 +238,7 @@ mod tests {
             Run {
                 params: vec![],
                 columns: Columns::Real(vec![t, a, b]),
+                digital: Vec::new(),
             }
         };
         Dataset {

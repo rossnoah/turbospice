@@ -19,6 +19,7 @@ fn sample(runs: usize, double: bool) -> Dataset {
         out.push(Run {
             params: vec![],
             columns: Columns::Real(vec![t, v, i]),
+            digital: Vec::new(),
         });
     }
     let mut ds = Dataset {

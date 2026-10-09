@@ -255,6 +255,7 @@ impl RealCollector {
         Run {
             params,
             columns: Columns::Real(self.cols),
+            digital: Vec::new(),
         }
     }
     pub fn len(&self) -> usize {

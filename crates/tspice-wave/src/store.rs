@@ -542,6 +542,7 @@ impl StoreReader {
                 } else {
                     Columns::Real((0..nv).map(|v| self.read_column(r, v)).collect())
                 },
+                digital: Vec::new(),
             })
             .collect();
         Dataset {
@@ -661,6 +662,7 @@ mod tests {
             runs: vec![Run {
                 params: vec![],
                 columns: Columns::Real(vec![t.clone(), y.clone()]),
+                digital: Vec::new(),
             }],
             meta: vec![("Offset".into(), "0".into())],
         };
@@ -699,6 +701,7 @@ mod tests {
             runs: vec![Run {
                 params: vec![],
                 columns: Columns::Complex(vec![col0, col1]),
+                digital: Vec::new(),
             }],
             meta: vec![],
         };

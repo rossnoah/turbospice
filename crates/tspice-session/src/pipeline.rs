@@ -165,6 +165,7 @@ impl Collector {
                 self.runs.push(Run {
                     params: params.to_vec(),
                     columns,
+                    digital: Vec::new(),
                 });
             }
             StreamEvent::Point(v) => {

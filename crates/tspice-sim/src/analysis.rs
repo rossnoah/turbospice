@@ -268,6 +268,7 @@ fn op(ckt: &FlatCircuit, eng: &mut Engine, op_report: bool) -> Result<Dataset, S
         vec![Run {
             params: vec![],
             columns: Columns::Real(cols),
+            digital: Vec::new(),
         }],
         op_meta(m),
     ))
@@ -1354,6 +1355,7 @@ fn ac(
         vec![Run {
             params: vec![],
             columns: Columns::Complex(cols),
+            digital: Vec::new(),
         }],
         with_spacing(op_meta(m), sweep),
     ))
@@ -1652,6 +1654,7 @@ fn noise(
         vec![Run {
             params: vec![],
             columns: Columns::Real(cols),
+            digital: Vec::new(),
         }],
         {
             // the raw header names the output node (and the reference of a
@@ -1782,6 +1785,7 @@ fn tf(
         vec![Run {
             params: vec![],
             columns: Columns::Real(vec![vec![gain], vec![zin], vec![zout]]),
+            digital: Vec::new(),
         }],
         meta,
     ))
