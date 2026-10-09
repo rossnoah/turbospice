@@ -1390,7 +1390,7 @@ Oracle: LTspice 26.1.1 `-netlist` on two schematics. (1) `Digital\and` with only
 | BUF (pins 1, 6, 7, 8 only), all labelled | `A§U1 n_in n_com n_com n_com n_com n_Qb n_Q n_com BUF`: absent SpiceOrder slots 2..5 take the com net |
 | diffschmtinv (no Q pin 7) | pin 7 gets the com net |
 
-So every A-device node slot without a connected pin, whether the pin is unconnected or the symbol has no pin with that SpiceOrder, is written as the net of pin 8 (com). When com itself is unconnected, they are written as `0`. turbo-spice's netlister writes `0` for these in all cases (crates/tspice-schematic/src/netlist.rs). This doesn't matter when com is grounded, which is the usual case, but it changes the circuit when com is a separate net.
+So every A-device node slot without a connected pin, whether the pin is unconnected or the symbol has no pin with that SpiceOrder, is written as the net of pin 8 (com). When com itself is unconnected, they are written as `0`. turbo-spice's netlister (crates/tspice-schematic/src/netlist.rs) now does the same (coverage-tail, 2026-10-09); `conformance/circuits/schematic/ts_adev_com.asc` against its LTspice golden `conformance/golden/netlist/ts_adev_com.net` checks all four cases.
 ## `.meas ... AT=tstop` and raw header lines from `.options` (merge of the coverage sweeps, 2026-10-08)
 
 From the LTspice 26.1.1 goldens added by the coverage sweeps (`conformance/golden/coverage/`).

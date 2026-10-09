@@ -149,11 +149,9 @@ No engine bugs reported.
 - **Capacitor `Lser`/`RLshunt`** are implemented (`.ac` and transient, with LTspice's
   automatic Cpar = 1e-6*C): `library/FILM_1U_63V`, `coverage/models/cap/cap_ac3`,
   `elements/c_lser_rlshunt` and `devices/cap_lser_tran` pass.
-- **Schematic netlister, A-device pins.** `crates/tspice-schematic/src/netlist.rs` writes `0`
-  for unconnected and absent A-device pin slots. LTspice writes the com (pin 8) net and falls
-  back to 0 only when com is unconnected. AND with only a, Q and com=c0 connected: LTspice
-  `A§U0 a0 c0 c0 c0 c0 c0 q0 c0 AND`, ours `A§U0 a0 0 0 0 0 0 q0 c0 AND`. Recorded in
-  `re/docs/spec/answers.md`.
+- **Schematic netlister, A-device pins (fixed 2026-10-09).** Unconnected and absent A-device
+  pin slots are written as the com (pin 8) net, and as 0 only when com is unconnected, as
+  LTspice does (`schematic/ts_adev_com` against its LTspice `-netlist` golden).
 - **No simulator element for the U+00D6 (Ö) transconductance device** (`SpecialFunctions/odev`,
   `odev2`; parameters Gm1, Gm2, Ibias). The symbol netlists to `Ö§U1 OUT +V -V -IN +IN` as in
   LTspice, but tspice-sim has no device for it.

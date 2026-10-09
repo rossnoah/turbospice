@@ -584,7 +584,7 @@ impl Ctx<'_> {
         }
         // Pins in SpiceOrder. Gaps in the sequence are "missing pins"
         // (MP_##); they share the counter with unconnected pins (NC_##). For
-        // A-devices both print as ground but still advance the counter.
+        // A-devices both print as the com net but still advance the counter.
         let mut pins: Vec<(usize, &crate::asy::Pin)> = sym.pins().enumerate().collect();
         pins.sort_by_key(|(k, p)| (p.order().unwrap_or(i32::MAX), *k));
         let mut slots: Vec<Option<(usize, &crate::asy::Pin)>> = Vec::new();
@@ -615,16 +615,33 @@ impl Ctx<'_> {
             } else {
                 iname.clone()
             };
-            let node = |k: usize, nc: &mut usize| -> String {
+            let connected = |k: usize| -> Option<String> {
                 match conn
                     .pin_net
                     .get(&PinRef { item, pin: k })
                     .map(|&n| &conn.nets[n])
                 {
                     Some(n) if n.kind != NetKind::Unconnected && !n.name.is_empty() => {
-                        bus_member(&n.name, bus_index)
+                        Some(bus_member(&n.name, bus_index))
                     }
-                    _ if adev => "0".into(),
+                    _ => None,
+                }
+            };
+            // A-device slots without a connected pin (unconnected, or no pin
+            // with that SpiceOrder) take the com net (SpiceOrder 8), or 0 when
+            // com is itself unconnected (oracle, answers.md).
+            let com: String = if adev {
+                pins.iter()
+                    .find(|(_, p)| p.order() == Some(8))
+                    .and_then(|&(k, _)| connected(k))
+                    .unwrap_or_else(|| "0".into())
+            } else {
+                String::new()
+            };
+            let node = |k: usize, nc: &mut usize| -> String {
+                match connected(k) {
+                    Some(n) => n,
+                    _ if adev => com.clone(),
                     _ => {
                         *nc += 1;
                         format!("NC_{:02}", *nc)
@@ -638,7 +655,7 @@ impl Ctx<'_> {
                     None => {
                         *nc += 1;
                         if adev {
-                            "0".into()
+                            com.clone()
                         } else {
                             format!("MP_{:02}", *nc)
                         }
