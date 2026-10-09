@@ -65,6 +65,9 @@ pub struct Kernel<const N: usize> {
     /// Scratch: terminal-current Jacobian wrt the controls (nt rows),
     /// rewritten by every load.
     jac: Vec<[f64; N]>,
+    /// Matrix handles of the stamp of control `m` in terminal row `k`, at
+    /// `k * ctrl.len() + m`: (`+` terminal column, `-` terminal column).
+    hc: Vec<(usize, usize)>,
 }
 
 impl<const N: usize> Kernel<N> {
@@ -91,6 +94,7 @@ impl<const N: usize> Kernel<N> {
             last_u: [0.0; N],
             have_last: false,
             jac: vec![[0.0; N]; nt],
+            hc: Vec::new(),
         }
     }
 
@@ -114,6 +118,12 @@ impl<const N: usize> Kernel<N> {
         for r in 0..nt {
             for c in 0..nt {
                 self.h.push(m.entry(self.term[r], self.term[c]));
+            }
+        }
+        self.hc.clear();
+        for k in 0..nt {
+            for &(a, b) in &self.ctrl {
+                self.hc.push((self.h[k * nt + a], self.h[k * nt + b]));
             }
         }
     }
@@ -229,13 +239,11 @@ impl<const N: usize> Kernel<N> {
             }
             ck.rhs[self.term[k]] -= rhs;
         }
-        for k in 0..nt {
-            let row = &self.h[k * nt..(k + 1) * nt];
-            for (m, &(a, b)) in self.ctrl.iter().enumerate() {
-                let j = jac[k][m];
+        for (jk, hk) in jac.iter().zip(self.hc.chunks_exact(nc.max(1))) {
+            for (&j, &(ha, hb)) in jk.iter().zip(hk) {
                 if j != 0.0 {
-                    ck.mat[row[a]] += j;
-                    ck.mat[row[b]] -= j;
+                    ck.mat[ha] += j;
+                    ck.mat[hb] -= j;
                 }
             }
         }
