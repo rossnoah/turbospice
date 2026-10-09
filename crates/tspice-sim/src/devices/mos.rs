@@ -41,6 +41,9 @@ enum Level {
 struct MModel {
     level: Level,
     pol: f64,
+    /// Transit time of the bulk junctions (diffusion charge tt*I, the
+    /// gmin current included; oracle, coverage mos1_ac2).
+    tt: f64,
     vto: f64,
     kp: f64,
     gamma: f64,
@@ -230,6 +233,7 @@ impl MModel {
         Ok(Self {
             level,
             pol,
+            tt: mp(m, "tt", 0.0),
             vto,
             kp,
             gamma,
@@ -1034,15 +1038,16 @@ impl DeviceGroup for MosGroup {
                 }
             }
             // --- capacitances
+            let tt = d.m.tt;
             let (qbd, capbd) = {
                 let (q1, c1) = depletion(vbd, d.czbd, d.pb, d.m.mj, d.m.fc);
                 let (q2, c2) = depletion(vbd, d.czbdsw, d.pb, d.m.mjsw, d.m.fc);
-                (q1 + q2, c1 + c2)
+                (q1 + q2 + tt * cbd_dc, c1 + c2 + tt * gbd_dc)
             };
             let (qbs, capbs) = {
                 let (q1, c1) = depletion(vbs, d.czbs, d.pb, d.m.mj, d.m.fc);
                 let (q2, c2) = depletion(vbs, d.czbssw, d.pb, d.m.mjsw, d.m.fc);
-                (q1 + q2, c1 + c2)
+                (q1 + q2 + tt * cbs_dc, c1 + c2 + tt * gbs_dc)
             };
             let ovgs = d.m.cgso * d.weff * d.mult;
             let ovgd = d.m.cgdo * d.weff * d.mult;
