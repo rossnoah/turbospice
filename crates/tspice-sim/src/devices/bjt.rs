@@ -745,6 +745,10 @@ struct Eval {
 #[derive(Debug, Default)]
 pub struct BjtGroup {
     devs: Vec<Bjt>,
+    /// `.options cshuntintern` is set: the terminal currents follow
+    /// LTspice's attribution of the internal-node shunt capacitance current
+    /// (oracle, re/docs/spec/answers.md "cshuntintern terminal currents").
+    shunt_int: bool,
 }
 
 impl BjtGroup {
@@ -754,6 +758,7 @@ impl BjtGroup {
         model: Option<&Model>,
         p: &SimParams,
     ) -> Result<(), SimError> {
+        self.shunt_int |= p.cshunt_int > 0.0;
         let area = param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0);
         let s = if e.nodes.len() >= 4 {
             e.nodes[3] as usize
@@ -1039,9 +1044,19 @@ impl DeviceGroup for BjtGroup {
                 ic += ig;
                 is -= ig;
             }
+            let ie = d.ext(&i, TE);
+            // with `cshuntintern` the small-signal Ib closes KCL (Ic and Ie
+            // are the currents through Rc and Re), so it is not the current
+            // through Rb (oracle: NPN Rb=100 Rc=10 Re=5, cshuntintern=1n,
+            // 1 and 100 MHz; in a transient Ib is the Rb current)
+            let ib = if self.shunt_int {
+                -(ic + ie + is)
+            } else {
+                d.ext(&i, TB)
+            };
             out.push(ic);
-            out.push(d.ext(&i, TB));
-            out.push(d.ext(&i, TE));
+            out.push(ib);
+            out.push(ie);
             out.push(is);
         }
     }

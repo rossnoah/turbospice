@@ -1,0 +1,18 @@
+* coverage: .options cshuntintern, terminal currents of BJT, MOS, JFET with internal nodes (.ac)
+V1 in 0 1 AC 1
+Vg gj 0 -0.5 AC 1
+Vcc vcc 0 5
+Rb in b 10k
+Rc vcc c 1k
+Q1 c b 0 qq
+Rd vcc d 1k
+M1 d in 0 0 mm
+Rj vcc dj 1k
+J1 dj gj 0 jj
+.model qq NPN(Is=1e-15 Bf=100 Rb=100 Rc=10 Re=5)
+.model mm NMOS(level=1 Kp=1e-4 Vto=0.5 Rd=10 Rs=5)
+.model jj NJF(Beta=1e-4 Vto=-2 Rd=10 Rs=5)
+.options cshuntintern=1n
+.ac list 1e6 1e8
+.options numdgt=16 plotwinsize=0
+.end

@@ -688,6 +688,10 @@ impl Mos {
 #[derive(Debug, Default)]
 pub struct MosGroup {
     devs: Vec<Mos>,
+    /// `.options cshuntintern` is set: the terminal currents follow
+    /// LTspice's attribution of the internal-node shunt capacitance current
+    /// (oracle, re/docs/spec/answers.md "cshuntintern terminal currents").
+    shunt_int: bool,
 }
 
 /// HSPICE NLEV=3 channel-noise density.
@@ -716,6 +720,7 @@ impl MosGroup {
         model: Option<&Model>,
         p: &SimParams,
     ) -> Result<(), SimError> {
+        self.shunt_int |= p.cshunt_int > 0.0;
         if e.nodes.len() < 4 {
             return Err(SimError::Setup(format!("{}: MOSFET needs 4 nodes", e.name)));
         }
@@ -1459,19 +1464,33 @@ impl DeviceGroup for MosGroup {
             }
         }
     }
-    fn eval_outputs(&self, _x: &[f64], _st: &States, out: &mut Vec<f64>) {
+    fn eval_outputs(&self, x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             let o = &d.op;
-            out.push(o.id);
-            out.push(o.ig);
-            out.push(o.ib);
             // LTspice's level 6 reports Is with the sign of the bulk-source
             // junction current flipped (oracle)
-            if d.m.level == Level::L6 {
-                out.push(-(o.id + o.ig + o.ib) + 2.0 * o.ibs);
+            let mut is = if d.m.level == Level::L6 {
+                -(o.id + o.ig + o.ib) + 2.0 * o.ibs
             } else {
-                out.push(-(o.id + o.ig + o.ib));
+                -(o.id + o.ig + o.ib)
+            };
+            let mut id = o.id;
+            // with `cshuntintern` Id and Is are the currents through Rd and
+            // Rs, so they carry the shunt current of the internal node; Ig
+            // and Ib stay the device's own (oracle: a level-1 MOS with
+            // Rd=10 Rs=5 and cshuntintern=1n in a transient)
+            if self.shunt_int {
+                if d.di != d.d {
+                    id = d.gdpr * (x[d.d] - x[d.di]);
+                }
+                if d.si != d.s {
+                    is = d.gspr * (x[d.s] - x[d.si]);
+                }
             }
+            out.push(id);
+            out.push(o.ig);
+            out.push(o.ib);
+            out.push(is);
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], w: f64, out: &mut Vec<Complex64>) {
@@ -1506,13 +1525,28 @@ impl DeviceGroup for MosGroup {
             } else {
                 (igs + igd + igb, -igd, -igb)
             };
-            let id = ich - ibd + qd + irds;
+            let mut id = ich - ibd + qd + irds;
             let ig = qg;
-            let ib = ibs + ibd + qb;
+            let mut ib = ibs + ibd + qb;
+            let mut is = -(id + ig + ib);
+            // with `cshuntintern` the small-signal Id and Is are the
+            // currents through Rd and Rs and Ib closes KCL, so the shunt
+            // current of the internal nodes shows in Ib (oracle: a level-1
+            // MOS with Rd=10 Rs=5 and cshuntintern=1n, bulk grounded, at 1
+            // and 100 MHz)
+            if self.shunt_int {
+                if d.di != d.d {
+                    id = (x[d.d] - x[d.di]) * d.gdpr;
+                }
+                if d.si != d.s {
+                    is = (x[d.s] - x[d.si]) * d.gspr;
+                }
+                ib = -(id + ig + is);
+            }
             out.push(id);
             out.push(ig);
             out.push(ib);
-            out.push(-(id + ig + ib));
+            out.push(is);
         }
     }
 }

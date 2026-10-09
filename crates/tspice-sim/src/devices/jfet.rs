@@ -287,6 +287,10 @@ impl Jfet {
 #[derive(Debug, Default)]
 pub struct JfetGroup {
     devs: Vec<Jfet>,
+    /// `.options cshuntintern` is set: the terminal currents follow
+    /// LTspice's attribution of the internal-node shunt capacitance current
+    /// (oracle, re/docs/spec/answers.md "cshuntintern terminal currents").
+    shunt_int: bool,
 }
 
 impl JfetGroup {
@@ -296,6 +300,7 @@ impl JfetGroup {
         model: Option<&Model>,
         p: &SimParams,
     ) -> Result<(), SimError> {
+        self.shunt_int |= p.cshunt_int > 0.0;
         let mm = model;
         let pol = if mm.is_some_and(|m| m.kind.eq_ignore_ascii_case("pjf")) {
             -1.0
@@ -510,17 +515,36 @@ impl DeviceGroup for JfetGroup {
             let (ion, rev) = d.op.ion_shown;
             let ion = d.m.pol * ion;
             let (xd, xs) = if rev { (0.0, ion) } else { (ion, 0.0) };
-            out.push(d.ext(i, TD) + xd);
+            // with `cshuntintern` a transient reports the intrinsic Id and
+            // Is (the device side of Rd and Rs), without the shunt current
+            // of the internal nodes (oracle: NJF Rd=10 Rs=5,
+            // cshuntintern=1n: Id = -Is = 2.2466e-4 A while I(Rd) charges
+            // from 4.4e-5 A)
+            let (id, is) = if self.shunt_int {
+                (i[TD] + i[TDI], i[TS] + i[TSI])
+            } else {
+                (d.ext(i, TD), d.ext(i, TS))
+            };
+            out.push(id + xd);
             out.push(d.ext(i, TG) - ion);
-            out.push(d.ext(i, TS) + xs);
+            out.push(is + xs);
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], w: f64, out: &mut Vec<Complex64>) {
         for d in &self.devs {
             let i = d.k.ac_currents(x, w);
-            out.push(d.ext(&i, TD));
-            out.push(d.ext(&i, TG));
-            out.push(d.ext(&i, TS));
+            let (id, is) = (d.ext(&i, TD), d.ext(&i, TS));
+            // with `cshuntintern` the small-signal Id and Is are the
+            // currents through Rd and Rs and Ig closes KCL (oracle: NJF
+            // Rd=10 Rs=5, cshuntintern=1n, 1 and 100 MHz)
+            let ig = if self.shunt_int {
+                -(id + is)
+            } else {
+                d.ext(&i, TG)
+            };
+            out.push(id);
+            out.push(ig);
+            out.push(is);
         }
     }
 }
