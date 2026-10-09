@@ -515,14 +515,15 @@ impl DeviceGroup for Bsim3Group {
                     // coverage/models/bsim3/bsim3_noise_nlev): 0 is the
                     // SPICE2 Kf*Id^Af/(f^Ef*Cox*Leff^2), 1 the area form
                     // Kf*Id^Af/(f^Ef*Cox*Weff*Leff) (W/L = 10: exactly a
-                    // tenth), 2 and 3 Kf*gm^2/(f^Af*Cox*Weff*Leff)
+                    // tenth), 2 and 3 Kf*gm^2/(f^Ef*Cox*Weff*Leff) (f^Ef, not f^Af:
+                    // oracle coverage/models/bsim3/bsim3_noise_nlev_afef)
                     _ if d.nlev == Some(1) => {
                         model.kf * (model.af * here.cd.abs().max(N_MINLOG).ln()).exp()
                             / (freq.powf(model.ef) * pp.weff * pp.leff * model.cox)
                     }
                     _ if matches!(d.nlev, Some(2) | Some(3)) => {
                         model.kf * here.gm * here.gm
-                            / (freq.powf(model.af) * pp.weff * pp.leff * model.cox)
+                            / (freq.powf(model.ef) * pp.weff * pp.leff * model.cox)
                     }
                     2 | 3 | 6 => {
                         let vds = vds_st.abs();
