@@ -577,81 +577,106 @@ impl<T: Scalar> LuSolver<T> {
 
     /// Numeric refactorization reusing the L/U patterns and pivot order of the
     /// last [`factor`](Self::factor).
+    ///
+    /// This and [`solve`](Self::solve) run once per Newton iteration, so
+    /// their inner loops index without bounds checks. Every index they use
+    /// was produced by `factor` (see [`check_structure`](Self::check_structure)):
+    /// L/U row indices and matrix-entry positions are pivot positions below
+    /// `n`, the column pointers are nondecreasing and end at the lengths of
+    /// the index arrays, and `work` has length `n`. The arithmetic and its
+    /// order are those of the plain indexed loops.
     pub fn refactor(&mut self, vals: &[T]) -> Result<(), LuError> {
         if !self.factored {
             return Err(LuError::NotFactored);
         }
         self.n_refactor += 1;
         let n = self.n;
-        // First step (in elimination order) whose column changed; the
-        // factors of the columns before it are still valid.
-        let mut k0 = n;
-        for k in 0..n {
-            let mut changed = false;
-            for e in self.ek_ptr[k]..self.ek_ptr[k + 1] {
-                let v = vals[self.ek_handle[e]];
-                // `!=` also catches NaN, which the numeric pass rejects
-                #[allow(clippy::float_cmp)]
-                if v != self.last[e] {
-                    self.last[e] = v;
-                    changed = true;
-                }
-            }
-            if changed && k0 == n {
-                k0 = k;
+        // First entry (in elimination order) whose value changed; the factors
+        // of the columns before its column are still valid.
+        let mut first = usize::MAX;
+        for (e, (&h, l)) in self.ek_handle.iter().zip(self.last.iter_mut()).enumerate() {
+            let v = vals[h];
+            // `!=` also catches NaN, which the numeric pass rejects
+            #[allow(clippy::float_cmp)]
+            if v != *l {
+                *l = v;
+                first = first.min(e);
             }
         }
-        if k0 == n {
+        if first == usize::MAX {
             self.n_skipped += 1;
             return Ok(());
         }
+        // the step whose entries contain `first`
+        let k0 = self.ek_ptr.partition_point(|&p| p <= first) - 1;
         self.n_cols_refactored += (n - k0) as u64;
         let pivrel_inv = if self.pivrel > 0.0 {
             1.0 / self.pivrel
         } else {
             f64::INFINITY
         };
+        debug_assert!(self.check_structure());
         let work = &mut self.work[..n];
+        let (ek_ptr, ek_pos, last) = (&self.ek_ptr, &self.ek_pos, &self.last);
+        let (u_ptr, u_idx, u_val) = (&self.u_ptr, &self.u_idx, &mut self.u_val);
+        let (l_ptr, l_idx, l_val) = (&self.l_ptr, &self.l_idx, &mut self.l_val);
+        assert!(ek_ptr.len() == n + 1 && u_ptr.len() == n + 1 && l_ptr.len() == n + 1);
         for k in k0..n {
-            for e in self.ek_ptr[k]..self.ek_ptr[k + 1] {
-                let v = self.last[e];
+            // SAFETY (all `get_unchecked` below): the structure invariants of
+            // `factor` (doc comment above, checked by `check_structure` in
+            // debug builds); `k < n` and the pointer arrays have length n + 1.
+            let (e0, e1) = unsafe { (*ek_ptr.get_unchecked(k), *ek_ptr.get_unchecked(k + 1)) };
+            for e in e0..e1 {
+                let (v, pos) = unsafe { (*last.get_unchecked(e), *ek_pos.get_unchecked(e)) };
                 if !v.is_finite_val() {
                     work.iter_mut().for_each(|w| *w = T::zero());
                     self.factored = false;
                     return Err(LuError::NonFinite { col: self.q[k] });
                 }
-                work[self.ek_pos[e]] += v;
+                unsafe { *work.get_unchecked_mut(pos) += v };
             }
-            for pu in self.u_ptr[k]..self.u_ptr[k + 1] {
-                let j = self.u_idx[pu];
-                let xj = work[j];
-                self.u_val[pu] = xj;
-                work[j] = T::zero();
+            let (pu0, pu1) = unsafe { (*u_ptr.get_unchecked(k), *u_ptr.get_unchecked(k + 1)) };
+            for pu in pu0..pu1 {
+                let j = unsafe { *u_idx.get_unchecked(pu) };
+                let xj = unsafe { *work.get_unchecked(j) };
+                unsafe {
+                    *u_val.get_unchecked_mut(pu) = xj;
+                    *work.get_unchecked_mut(j) = T::zero();
+                }
                 if xj == T::zero() {
                     continue;
                 }
-                let (a, b) = (self.l_ptr[j], self.l_ptr[j + 1]);
-                for (&i, &l) in self.l_idx[a..b].iter().zip(&self.l_val[a..b]) {
-                    work[i] -= l * xj;
+                let (a, b) = unsafe { (*l_ptr.get_unchecked(j), *l_ptr.get_unchecked(j + 1)) };
+                for p in a..b {
+                    unsafe {
+                        let i = *l_idx.get_unchecked(p);
+                        let l = *l_val.get_unchecked(p);
+                        *work.get_unchecked_mut(i) -= l * xj;
+                    }
                 }
             }
-            let pivot = work[k];
-            work[k] = T::zero();
+            let pivot = unsafe { *work.get_unchecked(k) };
+            unsafe { *work.get_unchecked_mut(k) = T::zero() };
             let pm = pivot.magnitude();
-            let (a, b) = (self.l_ptr[k], self.l_ptr[k + 1]);
+            let (a, b) = unsafe { (*l_ptr.get_unchecked(k), *l_ptr.get_unchecked(k + 1)) };
             if pm <= self.pivtol || !pm.is_finite() {
-                for &i in &self.l_idx[a..b] {
-                    work[i] = T::zero();
+                for p in a..b {
+                    unsafe { *work.get_unchecked_mut(*l_idx.get_unchecked(p)) = T::zero() };
                 }
                 self.factored = false;
                 return Err(LuError::PivotTooSmall { col: self.q[k] });
             }
             // |l| > 1/pivrel  <=>  |pivot| < pivrel * |entry|
             let mut lmax = 0.0f64;
-            for (&i, l) in self.l_idx[a..b].iter().zip(&mut self.l_val[a..b]) {
-                *l = work[i] / pivot;
-                work[i] = T::zero();
-                lmax = lmax.max(l.magnitude());
+            for p in a..b {
+                unsafe {
+                    let i = *l_idx.get_unchecked(p);
+                    let w = work.get_unchecked_mut(i);
+                    let l = *w / pivot;
+                    *l_val.get_unchecked_mut(p) = l;
+                    *w = T::zero();
+                    lmax = lmax.max(l.magnitude());
+                }
             }
             if lmax > pivrel_inv {
                 self.factored = false;
@@ -662,21 +687,57 @@ impl<T: Scalar> LuSolver<T> {
         Ok(())
     }
 
+    /// The structure invariants the unchecked loops of
+    /// [`refactor`](Self::refactor) and [`solve`](Self::solve) rely on.
+    fn check_structure(&self) -> bool {
+        let n = self.n;
+        let ptr_ok = |p: &[usize], len: usize| {
+            p.len() == n + 1 && p[0] == 0 && p.windows(2).all(|w| w[0] <= w[1]) && p[n] == len
+        };
+        self.work.len() >= n
+            && self.u_diag.len() == n
+            && self.prow.iter().all(|&r| r < n)
+            && self.q.iter().all(|&c| c < n)
+            && ptr_ok(&self.l_ptr, self.l_idx.len())
+            && ptr_ok(&self.u_ptr, self.u_idx.len())
+            && ptr_ok(&self.ek_ptr, self.ek_pos.len())
+            && self.l_val.len() == self.l_idx.len()
+            && self.u_val.len() == self.u_idx.len()
+            && self.last.len() == self.ek_pos.len()
+            && self
+                .l_idx
+                .iter()
+                .chain(&self.u_idx)
+                .chain(&self.ek_pos)
+                .all(|&i| i < n)
+    }
+
     /// Solve `A x = b` in place (`b` in original row order, result in original
     /// column order).
     pub fn solve(&mut self, b: &mut [T]) {
         assert!(self.factored, "solve called without a valid factorization");
         let n = self.n;
-        let y = &mut self.work;
+        assert!(b.len() >= n);
+        debug_assert!(self.check_structure());
+        let y = &mut self.work[..n];
+        let (l_ptr, l_idx, l_val) = (&self.l_ptr, &self.l_idx, &self.l_val);
+        let (u_ptr, u_idx, u_val) = (&self.u_ptr, &self.u_idx, &self.u_val);
+        assert!(l_ptr.len() == n + 1 && u_ptr.len() == n + 1);
         for k in 0..n {
             y[k] = b[self.prow[k]];
         }
+        // SAFETY (all `get_unchecked` below): the structure invariants of
+        // `factor` (see `refactor`); `k < n`, the pointer arrays have length
+        // n + 1 and `y` has length n.
         for k in 0..n {
             let yk = y[k];
             if yk != T::zero() {
-                for p in self.l_ptr[k]..self.l_ptr[k + 1] {
-                    let i = self.l_idx[p];
-                    y[i] -= self.l_val[p] * yk;
+                let (a, e) = unsafe { (*l_ptr.get_unchecked(k), *l_ptr.get_unchecked(k + 1)) };
+                for p in a..e {
+                    unsafe {
+                        let i = *l_idx.get_unchecked(p);
+                        *y.get_unchecked_mut(i) -= *l_val.get_unchecked(p) * yk;
+                    }
                 }
             }
         }
@@ -684,9 +745,12 @@ impl<T: Scalar> LuSolver<T> {
             let yk = y[k] / self.u_diag[k];
             y[k] = yk;
             if yk != T::zero() {
-                for p in self.u_ptr[k]..self.u_ptr[k + 1] {
-                    let j = self.u_idx[p];
-                    y[j] -= self.u_val[p] * yk;
+                let (a, e) = unsafe { (*u_ptr.get_unchecked(k), *u_ptr.get_unchecked(k + 1)) };
+                for p in a..e {
+                    unsafe {
+                        let j = *u_idx.get_unchecked(p);
+                        *y.get_unchecked_mut(j) -= *u_val.get_unchecked(p) * yk;
+                    }
                 }
             }
         }
