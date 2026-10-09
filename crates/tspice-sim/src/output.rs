@@ -232,58 +232,45 @@ impl OutPlan {
 
 /// Column-wise collector for a real run.
 ///
-/// Points are appended row by row to blocks (one contiguous copy per point)
-/// and transposed into exactly sized columns once, at the end. Pushing every
-/// value straight into its own column touches one cache line per variable
-/// per point and regrows every column many times, which dominates the
-/// transient loop of a circuit with thousands of saved variables (a 100x100
-/// RC mesh: 30k columns).
+/// Points are appended row by row to one staging block (one contiguous copy
+/// per point); each time the block fills it is transposed onto the end of
+/// the columns and reused. Pushing every value straight into its own column
+/// touches one cache line per variable per point and regrows every column
+/// on every point it crosses a capacity, which dominates the transient loop
+/// of a circuit with thousands of saved variables (a 100x100 RC mesh: 30k
+/// columns).
+///
+/// Memory: the columns plus one block. The rows are never all held next to
+/// the columns: transposing every row only at the end needed about twice the
+/// data at the peak, because the system allocator keeps freed row blocks
+/// resident.
 pub struct RealCollector {
     n: usize,
-    /// Full blocks of `block` points, row-major.
-    blocks: Vec<Vec<f64>>,
-    /// The block being filled.
+    /// The columns, up to the last flushed block.
+    cols: Vec<Vec<f64>>,
+    /// The block being filled, row-major (`n` values per point).
     cur: Vec<f64>,
     /// Points per block.
     block: usize,
-    points: usize,
-    /// The columns, once built (see [`RealCollector::cols`]).
-    done: Option<Vec<Vec<f64>>>,
 }
 
 impl RealCollector {
-    /// Values per block, about (8 MB).
+    /// Values per staging block (8 MB at most).
     const BLOCK_VALUES: usize = 1 << 20;
 
     pub fn new(n: usize) -> Self {
         let block = (Self::BLOCK_VALUES / n.max(1)).clamp(64, 4096);
         Self {
             n,
-            blocks: Vec::new(),
+            cols: vec![Vec::new(); n],
             cur: Vec::new(),
             block,
-            points: 0,
-            done: None,
         }
     }
     pub fn push(&mut self, axis: Option<f64>, vals: &[f64]) {
         let n = self.n;
         debug_assert_eq!(usize::from(axis.is_some()) + vals.len(), n);
         if n == 0 {
-            self.points += 1;
-            return;
-        }
-        if let Some(cols) = &mut self.done {
-            // after the columns were built: append to them directly
-            let row = axis
-                .iter()
-                .chain(vals)
-                .copied()
-                .chain(std::iter::repeat(0.0));
-            for (c, v) in cols.iter_mut().zip(row) {
-                c.push(v);
-            }
-            self.points += 1;
             return;
         }
         if self.cur.capacity() == 0 {
@@ -297,42 +284,38 @@ impl RealCollector {
         // whole points of `n` values (pad a short point, drop extra values,
         // so the columns stay aligned)
         self.cur.resize(start + n, 0.0);
-        self.points += 1;
         if self.cur.len() >= self.block * n {
-            self.blocks.push(std::mem::take(&mut self.cur));
+            self.flush();
         }
+    }
+    /// Transpose the staged points onto the columns; the block keeps its
+    /// capacity for the next points.
+    fn flush(&mut self) {
+        let n = self.n;
+        if n == 0 || self.cur.is_empty() {
+            return;
+        }
+        for (v, c) in self.cols.iter_mut().enumerate() {
+            c.extend(self.cur[v..].iter().step_by(n));
+        }
+        self.cur.clear();
     }
     /// The columns, with every point pushed so far.
     pub fn cols(&mut self) -> &mut Vec<Vec<f64>> {
-        if self.done.is_none() {
-            let n = self.n;
-            let mut cols: Vec<Vec<f64>> = (0..n).map(|_| Vec::with_capacity(self.points)).collect();
-            let cur = std::mem::take(&mut self.cur);
-            let blocks = std::mem::take(&mut self.blocks);
-            for b in blocks.into_iter().chain(std::iter::once(cur)) {
-                if b.is_empty() {
-                    continue;
-                }
-                for (v, c) in cols.iter_mut().enumerate() {
-                    c.extend(b[v..].iter().step_by(n));
-                }
-            }
-            self.done = Some(cols);
-        }
-        self.done.as_mut().expect("columns")
+        self.flush();
+        &mut self.cols
     }
     pub fn into_run(mut self, params: Vec<(String, f64)>) -> Run {
-        self.cols();
+        self.flush();
         Run {
             params,
-            columns: Columns::Real(self.done.take().unwrap_or_default()),
+            columns: Columns::Real(self.cols),
         }
     }
     pub fn len(&self) -> usize {
-        match &self.done {
-            Some(c) => c.first().map_or(0, Vec::len),
-            None if self.n == 0 => 0,
-            None => self.points,
+        match self.cols.first() {
+            Some(c) => c.len() + self.cur.len() / self.n,
+            None => 0,
         }
     }
     pub fn is_empty(&self) -> bool {
@@ -343,6 +326,74 @@ impl RealCollector {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn collector_columns_across_blocks() {
+        // 3 variables: the block holds 4096 points; push several blocks and a
+        // partial one, read the columns mid-run, keep pushing
+        let mut c = RealCollector::new(3);
+        let total = 3 * 4096 + 123;
+        for p in 0..total {
+            let x = p as f64;
+            c.push(Some(x), &[2.0 * x, -x]);
+            if p == 5000 {
+                assert_eq!(c.len(), 5001);
+                let cols = c.cols();
+                assert_eq!(cols[0].len(), 5001);
+                assert_eq!(cols[2][4999], -4999.0);
+            }
+        }
+        assert_eq!(c.len(), total);
+        let Columns::Real(cols) = c.into_run(vec![]).columns else {
+            panic!("real columns")
+        };
+        assert_eq!(cols.len(), 3);
+        for (p, ((a, b), d)) in cols[0].iter().zip(&cols[1]).zip(&cols[2]).enumerate() {
+            let x = p as f64;
+            assert_eq!((*a, *b, *d), (x, 2.0 * x, -x));
+        }
+        assert_eq!(cols[0].len(), total);
+    }
+
+    #[test]
+    fn collector_edits_then_more_points() {
+        // the steady-state path truncates and drains the columns, then the
+        // run may go on pushing
+        let mut c = RealCollector::new(2);
+        for p in 0..100 {
+            c.push(None, &[p as f64, 0.5]);
+        }
+        for col in c.cols().iter_mut() {
+            col.truncate(80);
+            col.drain(..10);
+        }
+        assert_eq!(c.len(), 70);
+        c.push(None, &[1e3, 2.0]);
+        assert_eq!(c.len(), 71);
+        let cols = c.cols();
+        assert_eq!(cols[0][0], 10.0);
+        assert_eq!(cols[0][69], 79.0);
+        assert_eq!(cols[0][70], 1e3);
+        assert_eq!(cols[1][70], 2.0);
+        let mut e = RealCollector::new(0);
+        e.push(None, &[]);
+        assert!(e.is_empty());
+    }
+
+    #[test]
+    fn collector_keeps_one_block() {
+        // the staging block is reused, not accumulated: after many blocks it
+        // still holds one block's capacity, and the columns hold the rest
+        let n = 1000;
+        let mut c = RealCollector::new(n);
+        let row = vec![1.0; n];
+        for _ in 0..10 * c.block {
+            c.push(None, &row);
+        }
+        assert!(c.cur.capacity() <= c.block * n);
+        assert!(c.cur.is_empty());
+        assert_eq!(c.cols[n - 1].len(), 10 * c.block);
+    }
 
     #[test]
     fn pin_current_saves() {
