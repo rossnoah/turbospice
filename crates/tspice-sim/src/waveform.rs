@@ -347,6 +347,21 @@ impl Waveform {
         matches!(self, Waveform::Pulse { .. } | Waveform::Wave { .. })
     }
 
+    /// [`Self::next_breakpoint`] for a triggered source, whose sequence
+    /// starts at the trigger time: before a PULSE's Td the only corner is
+    /// Td (oracle, coverage/elements/v_trigger: a triggered
+    /// `PULSE(0 1 0.5u 10n 10n 0.5u 1u)` has no time points at 10 ns and
+    /// 20 ns after the trigger, which the untriggered source gets from the
+    /// periodic extension to negative times).
+    pub fn next_breakpoint_triggered(&self, t: f64) -> f64 {
+        if let &Waveform::Pulse { td, .. } = self
+            && t + 1e-15 * t.abs().max(1e-12) < td
+        {
+            return td;
+        }
+        self.next_breakpoint(t)
+    }
+
     pub fn next_breakpoint(&self, t: f64) -> f64 {
         let eps = 1e-15 * t.abs().max(1e-12);
         match self {

@@ -301,3 +301,74 @@ fn mos_charge_smoothing_is_a_fallback_only() {
     let normal = ring("1e-3");
     assert!(!smoothed(&normal), "{:?}", normal.meta);
 }
+
+#[test]
+fn topologycheck0_island_sits_at_the_leak_balance() {
+    // oracle (answers.md "topologycheck=0"): the c-d island follows the
+    // capacitor leaks C*min(gfarad, gmin), whatever R2 is
+    for (r2, want) in [("1u", 0.25), ("1k", 0.25), ("1meg", 0.25)] {
+        let ds = run(&format!(
+            "t
+V1 a 0 1
+R1 a b 1k
+C1 b c 1n
+R2 c d {r2}
+C2 d 0 3n
+.options topologycheck=0
+.op
+.end
+"
+        ));
+        for n in ["V(c)", "V(d)"] {
+            let v = real(&ds, n, 0)[0];
+            assert!(close(v, want, 1e-6), "R2={r2} {n}={v}");
+        }
+        assert!(close(real(&ds, "V(b)", 0)[0], 1.0, 1e-9));
+    }
+    // a current into the island: 1p / (1e-21 + 3e-21)
+    let ds = run("t
+V1 a 0 1
+R1 a b 1k
+C1 b c 1n
+R2 c d 1k
+C2 d 0 3n
+I1 0 d 1p
+.options topologycheck=0
+.op
+.end
+");
+    assert!(close(real(&ds, "V(d)", 0)[0], 2.5e8, 1e-6));
+}
+
+#[test]
+fn capacitor_leak_uses_gfarad_limited_to_gmin() {
+    // oracle: 1 nF with gfarad=1e-3 gmin=1e-9 leaks 1e-18 S
+    let ds = run("t
+I1 0 a 1n
+C1 a 0 1n
+R1 a 0 1e15
+.options gfarad=1e-3 gmin=1e-9
+.op
+.end
+");
+    assert!(close(real(&ds, "V(a)", 0)[0], 1e-9 / 1.001e-15, 1e-6));
+}
+
+#[test]
+fn triggered_pulse_time_grid() {
+    // oracle (answers.md "Trigger= time grid"): no negative-time PULSE
+    // corners after the trigger; turned off at its fall start, the source
+    // still lands on its fall end
+    let ds = run("t
+Vt t 0 PULSE(0 1 2u 10n 10n 3u 8u)
+V2 b 0 PULSE(0 1 0.5u 10n 10n 0.5u 1u) Trigger=V(t)
+R2 b 0 1k
+.tran 0 8u 0 40n
+.end
+");
+    let t = real(&ds, "time", 0);
+    let has = |x: f64| t.iter().any(|v| (v - x).abs() < 1e-14);
+    assert!(has(2.01e-6) && has(2.05e-6));
+    assert!(!has(2.02e-6) && !has(2.03e-6));
+    assert!(has(5.02e-6) && has(5.03e-6) && has(5.07e-6));
+}

@@ -284,6 +284,8 @@ pub struct SimParams {
     /// `devices::mos_charge::charges`). Off unless the run would otherwise
     /// abort with a too-small time step.
     pub smooth_charge: bool,
+    /// `.options cshuntintern` (F): capacitance on device-internal nodes.
+    pub cshunt_int: f64,
 }
 
 impl SimParams {
@@ -308,6 +310,7 @@ impl SimParams {
             smallsig: false,
             noise_an: false,
             smooth_charge: false,
+            cshunt_int: 0.0,
         }
     }
 }

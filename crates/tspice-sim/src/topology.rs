@@ -231,6 +231,41 @@ pub fn analyze(
     Ok(topo)
 }
 
+/// Groups of nodes with no DC path to ground (capacitors do not conduct),
+/// each sorted, in order of their lowest node.
+pub fn dc_islands(
+    elements: &[Element],
+    wires: &[(usize, usize)],
+    grounded: &[usize],
+    n_nodes: usize,
+) -> Vec<Vec<usize>> {
+    let mut dsu = Dsu((0..n_nodes).collect());
+    for &n in grounded {
+        dsu.union(0, n);
+    }
+    for &(a, b) in wires {
+        dsu.union(a, b);
+    }
+    for e in elements {
+        for (a, b) in dc_edges(e) {
+            dsu.union(a, b);
+        }
+    }
+    let g = dsu.find(0);
+    let mut groups: Vec<(usize, Vec<usize>)> = Vec::new();
+    for n in 1..n_nodes {
+        let r = dsu.find(n);
+        if r == g {
+            continue;
+        }
+        match groups.iter_mut().find(|(k, _)| *k == r) {
+            Some((_, v)) => v.push(n),
+            None => groups.push((r, vec![n])),
+        }
+    }
+    groups.into_iter().map(|(_, v)| v).collect()
+}
+
 /// A voltage source on a path between `a` and `b` among `edges`.
 fn loop_partner<'a>(edges: &[(usize, usize, &'a str)], a: usize, b: usize) -> Option<&'a str> {
     // depth-first search from a to b over the source graph

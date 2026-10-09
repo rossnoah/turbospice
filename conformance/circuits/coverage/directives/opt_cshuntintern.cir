@@ -1,5 +1,4 @@
 * coverage: .options cshuntintern with a diode internal node (options.md cshuntintern)
-* tspice: tier=known-diff reason="small-diff: cshuntintern is applied (node voltages match) but I(D1) leaves out the current of the shunt capacitance on the internal node; LTspice reports the current through Rs"
 V1 in 0 PULSE(0 1 0 1n 1n 1u 2u)
 R1 in a 100
 D1 a 0 dd

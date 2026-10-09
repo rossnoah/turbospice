@@ -1,5 +1,4 @@
 * coverage: .options topologycheck=0 and gfloat with a floating node (options.md topologycheck, gfloat)
-* tspice: tier=known-diff reason="topologycheck=0 with capacitor-only nodes: we produce a singular solution; LTspice solves with capacitor leakage"
 V1 a 0 1
 R1 a b 1k
 C1 b c 1n

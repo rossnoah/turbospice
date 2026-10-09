@@ -375,6 +375,10 @@ fn ideal_iv(p: &Ideal, v: f64, area: f64) -> (f64, f64) {
 pub struct DiodeGroup {
     devs: Vec<Diode>,
     event: bool,
+    /// Report the current through Rs (it differs from the junction current
+    /// by the `cshuntintern` capacitance current on the internal node;
+    /// oracle, coverage/directives/opt_cshuntintern).
+    rs_current: bool,
 }
 
 impl DiodeGroup {
@@ -395,6 +399,7 @@ impl DiodeGroup {
         model: Option<&Model>,
         p: &SimParams,
     ) -> Result<(), SimError> {
+        self.rs_current |= p.cshunt_int > 0.0;
         // `mfactor`/`mfact` are aliases of `m` (oracle, models/diode/diode_dc5)
         let mult = param(e, &["m", "mfactor", "mfact"]).unwrap_or(1.0);
         let area = param(e, &["area"]).unwrap_or(1.0) * mult;
@@ -687,7 +692,18 @@ impl DeviceGroup for DiodeGroup {
     }
     fn eval_outputs(&self, x: &[f64], st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
-            let i = st.s[0][d.s + S_ID] + st.s[0][d.s + S_Q + 1] + d.gpar * (x[d.ai] - x[d.k]);
+            let mut i = st.s[0][d.s + S_ID] + st.s[0][d.s + S_Q + 1] + d.gpar * (x[d.ai] - x[d.k]);
+            if self.rs_current && d.ai != d.a {
+                // the Rs current also carries the internal node's shunt
+                // capacitance current; a sidewall behind the main junction's
+                // Rs is already in it
+                let shared = d.parent.is_some_and(|p| self.devs[p].ai == d.ai);
+                i = if shared {
+                    0.0
+                } else {
+                    d.grs * (x[d.a] - x[d.ai])
+                };
+            }
             if d.parent.is_some() {
                 // sidewall junction: add to its main junction (pushed last)
                 *out.last_mut().expect("main junction precedes") += i;
@@ -698,8 +714,16 @@ impl DeviceGroup for DiodeGroup {
     }
     fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {
         for d in &self.devs {
-            let i = (x[d.ai] - x[d.k]) * Complex64::new(d.gdc, omega * d.cap)
+            let mut i = (x[d.ai] - x[d.k]) * Complex64::new(d.gdc, omega * d.cap)
                 + (x[d.ai] - x[d.k]) * d.gpar;
+            if self.rs_current && d.ai != d.a {
+                let shared = d.parent.is_some_and(|p| self.devs[p].ai == d.ai);
+                i = if shared {
+                    Complex64::new(0.0, 0.0)
+                } else {
+                    (x[d.a] - x[d.ai]) * d.grs
+                };
+            }
             if d.parent.is_some() {
                 *out.last_mut().expect("main junction precedes") += i;
             } else {

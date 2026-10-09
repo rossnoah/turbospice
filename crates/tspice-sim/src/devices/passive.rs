@@ -339,14 +339,15 @@ impl CapacitorGroup {
             itc,
             tnom,
             temp,
-            // Implicit leak C*gfarad (DC/tran only), at most gmin (oracle,
-            // coverage/directives/opt_gfarad: gfarad=1e-3 on 1 F leaks 1e-12
-            // S; opt_gfarad_gmin: with gmin=1e-9, 1e-9 S); an explicit Rpar
-            // replaces it.
+            // Implicit leak C*gfarad (DC/tran only) with gfarad limited to
+            // gmin (oracle, coverage/directives/opt_gfarad: gfarad=1e-3 on
+            // 1 F leaks 1e-12 S; opt_gfarad_gmin: with gmin=1e-9, 1e-9 S;
+            // gfarad=1e-3 gmin=1e-9 on 1 nF leaks 1e-18 S, gfarad=1e-15 on
+            // 1 F 1e-15 S); an explicit Rpar replaces it.
             gleak: if rpar.is_some() {
                 0.0
             } else {
-                (c * p.gfarad).abs().min(p.gmin)
+                (c * p.gfarad.min(p.gmin)).abs()
             },
             rser: param(e, &["rser"]).unwrap_or(0.0) / m,
             gpar: rpar.filter(|r| *r != 0.0).map(|r| m / r).unwrap_or(0.0),
@@ -361,6 +362,18 @@ impl CapacitorGroup {
             hic: [0; 5],
         });
         Ok(())
+    }
+}
+
+impl CapacitorGroup {
+    /// DC leakage conductance (`C·gfarad`, at most gmin) of each capacitor
+    /// without Lser: (name, node a, node b, conductance).
+    pub fn dc_leaks(&self) -> Vec<(String, usize, usize, f64)> {
+        self.devs
+            .iter()
+            .filter(|d| d.lser == 0.0)
+            .map(|d| (d.name.clone(), d.a, d.b, d.gleak))
+            .collect()
     }
 }
 
