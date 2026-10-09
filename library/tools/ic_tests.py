@@ -767,7 +767,116 @@ def hall_sw(v, bop, brp):
     write(name, L)
 
 
+# ---------------------------------------------------------------- 74LVC single gates
+
+LVC = {  # name: (function, inputs, inverted, tpd min, tpd max, doc)
+    "74LVC1G00": ("nand", 2, 0.8, 3.8, "SCES212AC"),
+    "74LVC1G04": ("inv", 1, 0.7, 3.3, "SCES214AF"),
+    "74LVC1G08": ("and", 2, 0.8, 3.6, "SCES217AA"),
+    "74LVC1G14": ("inv", 1, 1.5, 4.6, "SCES218AA"),
+    "74LVC1G32": ("or", 2, 0.9, 3.6, "SCES219W"),
+}
+
+
+def lvc_test(name, r):
+    fn, n, tmin, tmax, doc = r
+    ds = f"TI SN{name} ({doc}), VCC = 3.3 V (3 V for VOH/VOL), CL = 15 pF"
+    truth = {"nand": lambda a, b: 1 - a * b, "and": lambda a, b: a * b, "or": lambda a, b: max(a, b),
+             "inv": lambda a, b: 1 - a}[fn]
+    combos = [(0, 0), (0, 1), (1, 0), (1, 1)] if n == 2 else [(0, 0), (1, 0)]
+    mid = (tmin + tmax) / 2
+    ex = [(f"y{k}", g(3.3 * truth(a, b)), "0.05", f"Y for A = {a}" + (f", B = {b}" if n == 2 else ""))
+          for k, (a, b) in enumerate(combos)]
+    ex += [("tpd", g(mid * 1e-9), g((tmax - mid) * 1e-9), f"propagation delay A -> Y, CL = 15 pF ({g(tmin)}-{g(tmax)} ns)"),
+           ("voh", "2.65", "0.35", "VOH at IOH = -24 mA, VCC = 3 V (2.3 V min)"),
+           ("vol", "0.275", "0.275", "VOL at IOL = 24 mA, VCC = 3 V (0.55 V max)"),
+           ("iin", "0", "5u", "input current with 5 V on an input at VCC = 3.3 V (5.5 V tolerant, +-5 uA)")]
+    if name == "74LVC1G14":
+        ex += [("vtp", "1.685", "0.185", "VT+ at VCC = 3 V (1.5-1.87 V)"),
+               ("vtn", "0.99", "0.15", "VT- at VCC = 3 V (0.84-1.14 V)")]
+    L = header(name, name, "logic gate", ds, ["V(ya)", "V(yt)"], ex,
+               "edge_signals=V(ya),V(yt) nrms=0.03 edge_tol=5e-4 edge_level=mid reltol=1e-2 abstol=1e-9")
+    L.append(f".lib {name}.sub")
+    L += ["Vcc vcc 0 3.3", "V3 v3 0 3"]
+    # truth table: each combination held for 100 ns
+    pa = "PWL(0 0 " + " ".join(f"{g(k * 100e-9 + 1e-9)} {g(3.3 * a)} {g((k + 1) * 100e-9)} {g(3.3 * a)}"
+                               for k, (a, b) in enumerate(combos)) + ")"
+    pb = "PWL(0 0 " + " ".join(f"{g(k * 100e-9 + 1e-9)} {g(3.3 * b)} {g((k + 1) * 100e-9)} {g(3.3 * b)}"
+                               for k, (a, b) in enumerate(combos)) + ")"
+    ins = "ta tb" if n == 2 else "ta"
+    L += ["* A: truth table, one combination per 100 ns", f"Vta ta 0 {pa}"]
+    if n == 2:
+        L.append(f"Vtb tb 0 {pb}")
+    L += [f"XA {ins} ya vcc 0 {name}", "CLa ya 0 15p"]
+    # timing: A toggles with B held at the non-controlling level
+    other = {"nand": "vcc", "and": "vcc", "or": "0", "inv": None}[fn]
+    L += ["* T: A toggles (B at its non-controlling level), 1 ns edges",
+          f"Vtt tt 0 PULSE(0 3.3 {g(len(combos) * 100e-9 + 20e-9)} 1n 1n 30n 60n)"]
+    L += [f"XT tt {other} yt vcc 0 {name}" if n == 2 else f"XT tt yt vcc 0 {name}", "CLt yt 0 15p"]
+    hi_in = {"nand": ("0", "0"), "and": ("v3", "v3"), "or": ("v3", "0"), "inv": ("0", None)}[fn]
+    lo_in = {"nand": ("v3", "v3"), "and": ("0", "0"), "or": ("0", "0"), "inv": ("v3", None)}[fn]
+    def inst(tag, pins):
+        return f"X{tag} {' '.join(p for p in pins if p is not None)} y{tag} v3 0 {name}"
+    L += ["* H/L: static outputs at VCC = 3 V, 24 mA", inst("h", hi_in), "Ih yh 0 24m", inst("l", lo_in), "Il v3 yl 24m"]
+    L += ["* I: 5 V on the input at VCC = 3.3 V", "V5 v5 0 5"]
+    L += [f"Xi v5 {other} yi vcc 0 {name}" if n == 2 else f"Xi v5 yi vcc 0 {name}"]
+    L[-1] = L[-1].replace("Xi v5", "Xi i5")
+    L.append("Vi5 v5 i5 0")
+    tstop = len(combos) * 100e-9 + 140e-9
+    if name == "74LVC1G14":
+        L += ["* S: triangle at VCC = 3 V (7.5 mV/ns: the delay moves the thresholds by about 20 mV)", "Vs s 0 PWL(0 0 0.3u 0 0.7u 3 1.1u 0)",
+              f"Xs s ys v3 0 {name}"]
+        tstop = 1.1e-6
+    L.append(".save V(ya) V(yt) V(tt) V(yh) V(yl) I(Vi5)" + (" V(ys) V(s)" if name == "74LVC1G14" else ""))
+    L.append(f".tran 0 {g(tstop)} 0 {g(0.05e-9)}")
+    L.append(".options numdgt=16 plotwinsize=0")
+    for k in range(len(combos)):
+        L.append(f".meas tran y{k} find V(ya) at={g((k + 1) * 100e-9 - 5e-9)}")
+    inv_t = fn in ("nand", "inv")
+    L += [".meas tran ti when V(tt)=1.65 rise=1",
+          f".meas tran to when V(yt)=1.65 {'fall' if inv_t else 'rise'}=1",
+          ".meas tran tpd param to-ti",
+          f".meas tran voh find V(yh) at=50n", f".meas tran vol find V(yl) at=50n",
+          ".meas tran iin find I(Vi5) at=50n"]
+    if name == "74LVC1G14":
+        L += [".meas tran tup when V(ys)=1.5 fall=1", ".meas tran vtp find V(s) at=tup",
+              ".meas tran tdn when V(ys)=1.5 rise=1", ".meas tran vtn find V(s) at=tdn"]
+    L.append(".end")
+    write(name, L)
+
+
+def lvc74_test():
+    name = "74LVC1G74"
+    ds = "TI SN74LVC1G74 (SCES794G), VCC = 3.3 V, CL = 15 pF"
+    ex = [("q1", "3.3", "0.05", "Q after the 1st clock edge (D = 1)"),
+          ("q2", "0", "0.05", "Q after the 2nd edge (D = 0)"),
+          ("qn2", "3.3", "0.05", "QN after the 2nd edge"),
+          ("q3", "3.3", "0.05", "Q after the 3rd edge (D = 1)"),
+          ("qclr", "0", "0.05", "Q after CLR low (asynchronous clear)"),
+          ("qpre", "3.3", "0.05", "Q after PRE low (asynchronous preset)"),
+          ("tpd", "4.05n", "1.85n", "CLK -> Q propagation delay (2.2-5.9 ns)")]
+    L = header(name, name, "D flip-flop", ds, ["V(q)", "V(qn)"], ex,
+               "edge_signals=V(q),V(qn) nrms=0.03 edge_tol=5e-4 edge_level=mid reltol=1e-2 abstol=1e-9")
+    L.insert(4, "* Clock rising edges at 50, 150, 250, 350 ns; D = 1, 0, 1, 1; CLR pulses low at 380 ns, PRE at 420 ns.")
+    L.append(f".lib {name}.sub")
+    L += ["Vcc vcc 0 3.3", "Vclk clk 0 PULSE(0 3.3 49.5n 1n 1n 49n 100n)",
+          "Vd d 0 PWL(0 3.3 75n 3.3 76n 0 175n 0 176n 3.3)",
+          "Vclr clr 0 PWL(0 3.3 380n 3.3 381n 0 395n 0 396n 3.3)",
+          "Vpre pre 0 PWL(0 3.3 420n 3.3 421n 0 435n 0 436n 3.3)",
+          f"X1 d clk pre clr q qn vcc 0 {name}", "CLq q 0 15p", "CLn qn 0 15p",
+          ".save V(q) V(qn) V(clk)", ".tran 0 460n 0 0.05n", ".options numdgt=16 plotwinsize=0",
+          ".meas tran q1 find V(q) at=95n", ".meas tran q2 find V(q) at=195n",
+          ".meas tran qn2 find V(qn) at=195n", ".meas tran q3 find V(q) at=295n",
+          ".meas tran qclr find V(q) at=410n", ".meas tran qpre find V(q) at=455n",
+          ".meas tran ti when V(clk)=1.65 rise=1", ".meas tran to when V(q)=1.65 rise=1",
+          ".meas tran tpd param to-ti", ".end"]
+    write(name, L)
+
+
 def main():
+    for name, r in LVC.items():
+        lvc_test(name, r)
+    lvc74_test()
     opto_4n35()
     opto_6n137()
     for k, s5, s33 in ((1, 100, 60), (2, 50, 30), (3, 25, 15), (4, 12.5, 7.5)):

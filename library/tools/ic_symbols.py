@@ -316,17 +316,19 @@ def logic_gate(name, kind, desc):
             s.poly((26, 38), (34, 38), (34, 26), (42, 26))
             s.poly((30, 38), (38, 38), (38, 26), (46, 26))
         ins = [(0, 32, "A", 1)]
-    elif kind == "nand":
+    elif kind in ("nand", "and"):
         s.line(16, 0, 16, 64).line(16, 0, 40, 0).line(16, 64, 40, 64)
         s.arc(8, 0, 72, 64, 40, 64, 40, 0)
-        s.circle(72, 28, 80, 36)
+        if kind == "nand":
+            s.circle(72, 28, 80, 36)
         s.line(0, 16, 16, 16).line(0, 48, 16, 48)
         ins = [(0, 16, "A", 1), (0, 48, "B", 2)]
-    else:  # nor
+    else:  # nor, or
         s.arc(-8, 0, 24, 64, 16, 0, 16, 64)
         s.arc(-40, 0, 72, 128, 72, 32, 16, 0)
         s.arc(-40, -64, 72, 64, 16, 64, 72, 32)
-        s.circle(72, 28, 80, 36)
+        if kind == "nor":
+            s.circle(72, 28, 80, 36)
         s.line(0, 16, 21, 16).line(0, 48, 21, 48)
         ins = [(0, 16, "A", 1), (0, 48, "B", 2)]
     out_x = 80 if kind in ("nand", "nor") else 72
@@ -342,16 +344,18 @@ def logic_gate(name, kind, desc):
     s.save(f"Digital/{name}")
 
 
-def dflop():
+def dflop(name="74HC74", names=("D", "CP", "SD", "RD"),
+          desc="D flip-flop, positive edge, active-low set/reset (74HC74-class, one of two)"):
     s = Sym()
     s.rect(-48, -48, 48, 80)
     s.poly((-48, 24), (-40, 32), (-48, 40))                # clock wedge
-    box_pins(s, [(-64, 0, "D", 1, "L"), (-64, 32, "CP", 2, "L"), (0, -64, "SD", 3, "T"),
-                 (0, 96, "RD", 4, "B"), (64, 0, "Q", 5, "R"), (64, 48, "QN", 6, "R"),
+    d, cp, sd, rd = names
+    box_pins(s, [(-64, 0, d, 1, "L"), (-64, 32, cp, 2, "L"), (0, -64, sd, 3, "T"),
+                 (0, 96, rd, 4, "B"), (64, 0, "Q", 5, "R"), (64, 48, "QN", 6, "R"),
                  (-32, -64, "VCC", 7, "T"), (-32, 96, "GND", 8, "B")])
     s.win(0, 56, -56).win(3, 56, 96)
-    part(s, "74HC74", "D flip-flop, positive edge, active-low set/reset (74HC74-class, one of two)")
-    s.save("Digital/74HC74")
+    part(s, name, desc)
+    s.save(f"Digital/{name}")
 
 
 # ---------------------------------------------------------------- analog switches
@@ -454,5 +458,17 @@ def main():
     logic_gate("74HC00", "nand", "CMOS 2-input NAND (74HC00-class, one of four)")
     logic_gate("74HC02", "nor", "CMOS 2-input NOR (74HC02-class, one of four)")
     dflop()
+    logic_gate("74LVC1G00", "nand", "Low-voltage CMOS 2-input NAND, 1.65-5.5 V, 24 mA, 5 V tolerant inputs "
+               "(74LVC1G00-class)")
+    logic_gate("74LVC1G04", "inv", "Low-voltage CMOS inverter, 1.65-5.5 V, 24 mA, 5 V tolerant input "
+               "(74LVC1G04-class)")
+    logic_gate("74LVC1G08", "and", "Low-voltage CMOS 2-input AND, 1.65-5.5 V, 24 mA, 5 V tolerant inputs "
+               "(74LVC1G08-class)")
+    logic_gate("74LVC1G14", "schmitt", "Low-voltage CMOS Schmitt-trigger inverter, 1.65-5.5 V, 24 mA "
+               "(74LVC1G14-class)")
+    logic_gate("74LVC1G32", "or", "Low-voltage CMOS 2-input OR, 1.65-5.5 V, 24 mA, 5 V tolerant inputs "
+               "(74LVC1G32-class)")
+    dflop("74LVC1G74", ("D", "CLK", "PRE", "CLR"), "Low-voltage CMOS D flip-flop, positive edge, "
+          "active-low preset/clear, 1.65-5.5 V (74LVC1G74-class)")
     switch4066()
     mux4051()
