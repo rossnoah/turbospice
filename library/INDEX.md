@@ -39,6 +39,12 @@ datasheet quantity agrees with LTspice's within 1e-3, except switching times of 
 comparator and PWM models (0.2-4 %), converter ripple (8-10 %) and the UC3843 oscillator
 phase.
 
+**Held-out validation.** `conformance/validation/` scores the models against real-world data
+they were not fitted to (temperature behaviour, other operating regions, second-vendor
+datasheets, measured application circuits): 282 checks on 18 subjects, 53.9 % inside the
+real-world limits. The report, with the model errors found and fixed, is
+`docs/validation/REPORT.md`.
+
 ## Discretes
 
 All discrete models are fitted by `tools/fit_models.py` from figures in
