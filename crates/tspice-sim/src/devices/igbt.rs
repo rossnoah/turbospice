@@ -35,8 +35,8 @@ use super::kernel::Kernel;
 use super::{DeviceGroup, has_flag, mp, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, InitMode, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc,
-    dev_display,
+    AcCtx, InitMode, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams,
+    States, TruncCtx, UnknownAlloc, dev_display,
 };
 
 const NC: usize = 4;
@@ -81,6 +81,10 @@ struct IModel {
     coxd: f64, // F/cm^2
     jsne: f64,
     kf: f64,
+    /// Flicker noise of the MOS channel (`kfn`, `afn`; `kf` is the triode
+    /// factor).
+    kfn: f64,
+    afn: f64,
     kp: f64,
     mun: f64,
     mup: f64,
@@ -471,6 +475,8 @@ impl IgbtGroup {
             coxd: mp(mm, "coxd", 3.5e-8),
             jsne: mp(mm, "jsne", 6.5e-13),
             kf: mp(mm, "kf", 1.0),
+            kfn: mp(mm, "kfn", 0.0),
+            afn: mp(mm, "afn", 1.0),
             kp: ip("kp", 0.38),
             mun: mp(mm, "mun", 1500.0),
             mup: mp(mm, "mup", 450.0),
@@ -656,6 +662,41 @@ impl DeviceGroup for IgbtGroup {
                     kind: VarKind::DeviceCurrent,
                 });
             }
+        }
+    }
+    /// Channel noise of the MOS part (between the internal drain and the
+    /// cathode), named as LTspice names them: `sid` thermal 8kT/3*gm, `fid`
+    /// flicker kfn*|Imos|^afn/f. Approximate: LTspice's `fid` agrees for
+    /// afn=1 (0.8%) but not its afn dependence, and its `sid` is larger (and
+    /// nonzero when the channel is off); see coverage igbt_noise_*.
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        for d in &self.devs {
+            let pol = d.m.pol;
+            let u = d.k.controls(c.x);
+            let (vgs, vds) = (pol * u[UGS], pol * u[UDS]);
+            let i = if vds >= 0.0 {
+                d.channel(D::var(vgs, 0), D::cst(vds))
+            } else {
+                -d.channel(D::var(vgs - vds, 0), D::cst(-vds))
+            };
+            let (imos, gm) = (d.scale * i.v, d.scale * i.d[0].abs());
+            let (b, k) = (d.k.term[TB], d.k.term[TK]);
+            out.push(NoiseSrc {
+                dev: d.name.clone(),
+                part: "sid",
+                port: NoisePort::Current(b, k),
+                psd: 8.0 / 3.0 * c.kt() * gm,
+            });
+            out.push(NoiseSrc {
+                dev: d.name.clone(),
+                part: "fid",
+                port: NoisePort::Current(b, k),
+                psd: if d.m.kfn > 0.0 && c.freq > 0.0 {
+                    d.m.kfn * imos.abs().max(1e-38).powf(d.m.afn) / c.freq
+                } else {
+                    0.0
+                },
+            });
         }
     }
     fn eval_outputs(&self, _x: &[f64], _st: &States, out: &mut Vec<f64>) {

@@ -50,9 +50,9 @@ diode_ideal_tran_tt tier=known-diff reason="wrong-result: idealized diode with t
 igbt_dc2 tier=known-diff reason="small-diff: tau=1e-4 off-state leakage 1.3% off"
 igbt_dc3 tier=known-diff reason="wrong-result (oracle anomaly): at Vg=0 LTspice drops the Vc=4.5 V point and continues on a non-physical branch (Ic=-2.8 A, area=2: 1e5 A); ours stays at 1e-7 A"
 igbt_dc4 tier=known-diff reason="wrong-result: IGBT instance kp= override handled differently (Zipkp0: 1.36 A vs 0.45 A)"
-igbt_noise_afn tier=known-diff reason="unsupported: IGBT noise sources (v(Z.sid)/v(Z.fid), kfn/afn) not modelled"
-igbt_noise_kf tier=known-diff reason="unsupported: IGBT noise sources (v(Z.sid)/v(Z.fid), kf) not modelled; gain 5% off"
-igbt_noise_kfn tier=known-diff reason="unsupported: IGBT noise sources (v(Z.sid)/v(Z.fid), kfn) not modelled"
+igbt_noise_afn tier=known-diff reason="wrong-result: IGBT noise vectors v(Z.sid)/v(Z.fid) are modelled as MOS-channel sources (8kT/3*gm, kfn*|Imos|^afn/f): fid agrees for afn=1 (0.8%) but LTspice scales afn differently (0.5/2 off by 50%) and its sid is 8x larger in the on state"
+igbt_noise_kf tier=known-diff reason="wrong-result: kf is the triode factor; with kf=1e-16 the device is off: the gain is 5% off and LTspice still reports sid=2.8e-11 V/rtHz (ours ~0, no channel current)"
+igbt_noise_kfn tier=known-diff reason="wrong-result: IGBT noise vectors v(Z.sid)/v(Z.fid) are modelled as MOS-channel sources (8kT/3*gm, kfn*|Imos|^afn/f): fid agrees for afn=1 (0.8%) but LTspice scales afn differently (0.5/2 off by 50%) and its sid is 8x larger in the on state"
 types_igbt tier=known-diff reason="wrong-result: IGBT reverse conduction (Vc=-15 V) and PIGBT differ: LTspice 9.5 A, ours ~0"
 # JFET / MESFET
 jfet_dc3 tier=known-diff reason="wrong-result: instance m does not scale the junction gmin leakage (LTspice scales everything by m)"
