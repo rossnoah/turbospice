@@ -346,7 +346,10 @@ Run it with `cargo run --release -p tspice-bench -- --pareto` (implemented in
 re-inserts it from PARETO.json). Flags: `--pareto-reps N` (repeat timed runs under 2 s, keep the
 fastest; default 3), `--pareto-lanes N` (cases run concurrently, at most 2), `--pareto-timeout S`
 (per run, default 120 s), `--filter` (instead of the default subset), `--force all` (re-time the
-ladder runs; the reference runs stay cached).
+ladder runs; the reference runs stay cached). Ladder runs are cached like every other run, except
+that a cached timeout is retried on the next invocation (on the shared Wine oracles a timeout is
+more often a stalled or overloaded bottle than the engine's own behaviour), so an interrupted
+sweep resumes where it stopped.
 
 ### Settings ladder
 
@@ -428,7 +431,9 @@ approximately true.
 ### Comparison and aggregates
 
 For each other engine O and target X in {1%, 0.1%, 0.01%, 0.001%}, over the cases where both
-engines were scored and X is above both floors:
+engines were scored and X is above both floors (a case is left out, and counted separately, when an
+engine that didn't reach X had a timed-out ladder point: the timeout may have hidden the setting
+that reaches X):
 
 - how many cases both engines reached, only TurboSpice, only O, or neither (within the ladder);
 - the geometric mean of T_TurboSpice(X) / T_O(X) over the cases both reached (< 1 = TurboSpice

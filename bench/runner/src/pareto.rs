@@ -203,6 +203,9 @@ pub struct PairTarget {
     pub only_tspice: usize,
     pub only_other: usize,
     pub neither: usize,
+    /// Cases left out because an engine that didn't reach the target had a timed-out ladder
+    /// point (the timeout may have hidden the setting that reaches it).
+    pub unknown: usize,
     /// Geometric mean of T_tspice / T_other over the cases both reached (as run).
     pub ratio: Option<f64>,
     /// The same with the other engine's time divided by its emulation factor.
@@ -224,6 +227,7 @@ fn pair_target(cases: &[CaseCurves], other: &str, x: f64, emulation: f64, raw: b
         only_tspice: 0,
         only_other: 0,
         neither: 0,
+        unknown: 0,
         ratio: None,
         ratio_native: None,
         heavy_n: 0,
@@ -241,8 +245,13 @@ fn pair_target(cases: &[CaseCurves], other: &str, x: f64, emulation: f64, raw: b
         if !raw && (a.anchor.is_none() || b.anchor.is_none()) {
             continue;
         }
+        let (ta, tb) = (time_to_mode(a, x, raw), time_to_mode(b, x, raw));
+        if (ta.is_none() && timed_out(a)) || (tb.is_none() && timed_out(b)) {
+            p.unknown += 1;
+            continue;
+        }
         p.eligible += 1;
-        match (time_to_mode(a, x, raw), time_to_mode(b, x, raw)) {
+        match (ta, tb) {
             (Some(ta), Some(tb)) => {
                 p.both += 1;
                 let r = ta / tb;
@@ -264,6 +273,11 @@ fn pair_target(cases: &[CaseCurves], other: &str, x: f64, emulation: f64, raw: b
     p.heavy_n = heavy.len();
     p.heavy_ratio = geomean(&heavy);
     p
+}
+
+/// Some ladder point of the curve timed out.
+fn timed_out(c: &EngineCurve) -> bool {
+    c.points.iter().any(|p| p.status == engine::Status::Timeout)
 }
 
 /// The engine has at least one successful, scored ladder point.
@@ -775,7 +789,9 @@ fn write_outputs(
     let _ = writeln!(m, "## Time to reach an error target\n");
     let _ = writeln!(
         m,
-        "Per error target X: *eligible* = cases both engines ran where X is above both references' floors; then how many \
+        "Per error target X: *eligible* = cases both engines ran where X is above both references' floors, less the cases \
+         where an engine that didn't reach X had a timed-out ladder point (in parentheses: the timeout may have hidden \
+         the setting that reaches X, so the case is left out rather than counted against it); then how many \
          both reached, only TurboSpice, only the other engine, or neither (within the ladder); the geometric mean of \
          T_TurboSpice(X) / T_other(X) over the cases both reached; the same over the heavy cases (the slower engine needed \
          >= {HEAVY_S} s); and the cases where TurboSpice got there first. Times are anchored (see the load check below; \
@@ -1024,7 +1040,7 @@ fn rel(base: &Path, p: &Path) -> String {
 fn pair_table(m: &mut String, pairs: &[PairTarget]) {
     let _ = writeln!(
         m,
-        "| TurboSpice vs | error target | eligible | both reached | only TurboSpice | only other | neither | time ratio (as run / native x86 est.) | heavy cases | TurboSpice first | as measured under load (unanchored) |"
+        "| TurboSpice vs | error target | eligible (left out: timeouts) | both reached | only TurboSpice | only other | neither | time ratio (as run / native x86 est.) | heavy cases | TurboSpice first | as measured under load (unanchored) |"
     );
     let _ = writeln!(m, "|---|---|---|---|---|---|---|---|---|---|---|");
     for p in pairs.iter().filter(|p| !p.raw) {
@@ -1040,7 +1056,11 @@ fn pair_table(m: &mut String, pairs: &[PairTarget]) {
             "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
             p.other,
             pct(p.target),
-            p.eligible,
+            if p.unknown > 0 {
+                format!("{} ({})", p.eligible, p.unknown)
+            } else {
+                p.eligible.to_string()
+            },
             p.both,
             p.only_tspice,
             p.only_other,
