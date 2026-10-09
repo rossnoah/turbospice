@@ -33,7 +33,7 @@ use crate::ctx::{
     States, TruncCtx, UnknownAlloc, dev_display,
 };
 
-const NC: usize = 12;
+const NC: usize = 13;
 type D = Dual<NC>;
 
 // local terminals
@@ -45,6 +45,8 @@ const TCX: usize = 4;
 const TBI: usize = 5;
 const TEI: usize = 6;
 const TCI: usize = 7;
+const TPE: usize = 8; // parasitic PNP emitter behind its own Rb (p_renode != 0)
+const NT: usize = 9;
 
 // controls
 const UBE: usize = 0; // bi-ei
@@ -59,6 +61,7 @@ const UCS2: usize = 8; // s-c (or s-b for lateral devices)
 const UBCE: usize = 9; // b-c (with Xcjc2: the external part of Cjc)
 const UPEB: usize = 10; // parasitic PNP emitter-base
 const UPSB: usize = 11; // parasitic PNP collector(substrate)-base
+const URP: usize = 12; // b-pe (parasitic emitter resistor)
 
 // charge branches: QBE bi-ei, QBC bi-ci, QBX b-cx, QBN bi-cx, QCS s-cx
 // (s-bi lateral), QCS2 s-c (s-b lateral), QX2 b-c
@@ -152,6 +155,11 @@ struct BjtModel {
 
 #[derive(Debug, Clone)]
 struct Parasitic {
+    /// `p_renode`: 0 puts the emitter on the base terminal with the
+    /// current continued linearly past the point where its conductance
+    /// reaches 1/Rb; otherwise the emitter sits behind its own copy of Rb
+    /// (oracle).
+    renode: bool,
     is: f64,
     bf: f64,
     nf: f64,
@@ -269,12 +277,9 @@ impl BjtModel {
             tnom: mp(m, "tnom", p.tnom) + junction::CTOK,
             kf: mp(m, "kf", 0.0),
             af: mp(m, "af", 1.0),
-            par: if m.is_some_and(|m| {
-                m.params
-                    .keys()
-                    .any(|k| k.starts_with("p_") && k != "p_renode")
-            }) {
+            par: if m.is_some_and(|m| m.params.keys().any(|k| k.starts_with("p_"))) {
                 Some(Parasitic {
+                    renode: mp(m, "p_renode", 0.0) != 0.0,
                     is: mp(m, "p_is", 1e-16),
                     bf: mp(m, "p_bf", 100.0),
                     nf: mp(m, "p_nf", 1.0),
@@ -568,8 +573,19 @@ impl Bjt {
         if let Some(pp) = &m.par {
             let veb = x[UPEB];
             let vsc = x[UPSB];
-            let fwd = t.p_is * ((veb / (pp.nf * vt)).minf(700.0).exp() - 1.0);
-            let rev = t.p_is * ((vsc / vt).minf(700.0).exp() - 1.0) + gmin * vsc;
+            let nvt = pp.nf * vt;
+            // p_renode=0: past vk the current rises linearly with slope 1/Rb
+            let vk = if !pp.renode && t.rb > 0.0 {
+                nvt * (nvt / (t.rb * t.p_is)).ln()
+            } else {
+                f64::INFINITY
+            };
+            let fwd = if veb.v > vk {
+                t.p_is * ((vk / nvt).exp() - 1.0) + (veb - vk) / t.rb
+            } else {
+                t.p_is * ((veb / nvt).minf(700.0).exp() - 1.0)
+            };
+            let rev = t.p_is * ((vsc / vt).minf(700.0).exp() - 1.0);
             let q1 = (1.0 - inv(pp.vaf) * vsc).recip();
             let qbp = if t.p_ikf.is_finite() && t.p_ikf > 0.0 {
                 q1 * (1.0 + (1.0 + 4.0 * fwd / t.p_ikf).maxf(1e-30).sqrt()) / 2.0
@@ -582,9 +598,13 @@ impl Bjt {
             } else {
                 D::cst(0.0)
             };
-            ip_e = it + fwd / t.p_bf;
-            ip_b = -(fwd / t.p_bf + rev + leak);
-            ip_c = -it + rev + leak;
+            // gmin across both parasitic junctions, in the base currents
+            // only (oracle)
+            let ibe = fwd / t.p_bf + gmin * veb;
+            let ibc = rev + leak + gmin * vsc;
+            ip_e = it + ibe;
+            ip_b = -(ibe + ibc);
+            ip_c = -it + ibc;
         }
         // linear terminal resistors
         let grc = if t.rc > 0.0 { 1.0 / t.rc } else { 0.0 };
@@ -594,7 +614,7 @@ impl Bjt {
         let irb = gx * x[URB];
 
         // terminal currents (into the device)
-        let mut i = [D::cst(0.0); 8];
+        let mut i = [D::cst(0.0); NT];
         i[TC] = irc;
         i[TCX] = -irc + iepi;
         i[TCI] = cc - iepi;
@@ -602,9 +622,14 @@ impl Bjt {
         i[TBI] = -irb + cb;
         i[TE] = ire;
         i[TEI] = -ire - cc - cb;
-        let sub_t = if self.m.lateral { TBI } else { TCI };
+        let sub_t = sub_ref(&self.m);
         i[TS] = ics + ip_c;
-        let (pe, pb) = par_terms();
+        let (pe, pb) = par_terms(m);
+        if pe == TPE && t.rb > 0.0 {
+            let irp = x[URP] / t.rb;
+            i[TB] += irp;
+            i[TPE] -= irp;
+        }
         i[pe] += ip_e;
         i[pb] += ip_b;
         i[sub_t] -= ics;
@@ -674,12 +699,29 @@ impl Bjt {
     }
 }
 
-/// Parasitic PNP emitter (internal base) and base (extrinsic collector,
-/// outside the epi region). Verified against the oracle
-/// with Rc/Re/Rco; with a base resistance LTspice's result differs (see
-/// re/docs/spec/answers.md).
-fn par_terms() -> (usize, usize) {
-    (TBI, TCX)
+/// Parasitic PNP emitter and base (extrinsic collector, outside the epi
+/// region). The emitter is the base terminal, or with `p_renode != 0` a
+/// node behind its own copy of Rb (oracle, coverage bjt_dc8).
+/// Inner node of the substrate junction: the internal base of a lateral
+/// device; else the epi node, or the extrinsic collector when the parasitic
+/// PNP is present (it shares its base node with the substrate junction).
+fn sub_ref(m: &BjtModel) -> usize {
+    if m.lateral {
+        TBI
+    } else if m.par.is_some() {
+        TCX
+    } else {
+        TCI
+    }
+}
+
+fn par_terms(m: &BjtModel) -> (usize, usize) {
+    let e = if m.par.as_ref().is_some_and(|p| p.renode) {
+        TPE
+    } else {
+        TB
+    };
+    (e, TCX)
 }
 
 fn t_vtf_finite(v: f64) -> bool {
@@ -693,7 +735,7 @@ struct ExcessPhase {
 }
 
 struct Eval {
-    i: [D; 8],
+    i: [D; NT],
     q: [D; 7],
     gx: f64,
     gmo: f64,
@@ -724,9 +766,9 @@ impl BjtGroup {
             e.nodes[2] as usize,
         );
         let m = BjtModel::new(model, p);
-        let (sub_ref, sub_ext) = if m.lateral { (TBI, TB) } else { (TCI, TC) };
+        let (sub_ref, sub_ext) = (sub_ref(&m), if m.lateral { TB } else { TC });
         let mut k = Kernel::new(
-            vec![c, b, em, s, c, b, em, c],
+            vec![c, b, em, s, c, b, em, c, b],
             vec![
                 (TBI, TEI),
                 (TBI, TCI),
@@ -738,8 +780,9 @@ impl BjtGroup {
                 (TE, TEI),
                 (TS, sub_ext),
                 (TB, TC),
-                (par_terms().0, par_terms().1),
-                (TS, par_terms().1),
+                (par_terms(&m).0, par_terms(&m).1),
+                (TS, par_terms(&m).1),
+                (TB, TPE),
             ],
             vec![
                 (TBI, TEI),
@@ -793,6 +836,9 @@ impl DeviceGroup for BjtGroup {
             }
             if d.t.re > 0.0 {
                 term[TEI] = a.internal_node(format!("{}#emitter", d.name));
+            }
+            if d.t.rb > 0.0 && par_terms(&d.m).0 == TPE {
+                term[TPE] = a.internal_node(format!("{}#pemitter", d.name));
             }
             d.k.alloc_states(a);
             d.st_ex = a.states(1);
@@ -1009,7 +1055,7 @@ impl Bjt {
         let term = &self.k.term;
         let inner: &[usize] = match t {
             TC => &[TC, TCX, TCI],
-            TB => &[TB, TBI],
+            TB => &[TB, TBI, TPE],
             TE => &[TE, TEI],
             _ => &[TS],
         };
@@ -1060,7 +1106,7 @@ mod tests {
             off: false,
             m,
             t: TempParams::default(),
-            k: Kernel::new(vec![0; 8], vec![], vec![]),
+            k: Kernel::new(vec![0; NT], vec![], vec![]),
             st_ex: 0,
             h_ex: [0; 4],
             op: Op::default(),
@@ -1097,5 +1143,22 @@ mod tests {
         let e = d.eval(&u, 0.0, None);
         // Vrc = vbc - vbn = 1 V across Rco
         assert!((e.i[TCX].v - 0.01).abs() < 1e-6, "{}", e.i[TCX].v);
+    }
+
+    #[test]
+    fn parasitic_emitter_current_is_linear_past_the_rb_knee() {
+        // p_renode=0: past vk = vt*ln(vt/(Rb*p_is)) the parasitic forward
+        // current is (veb - vk + vt)/Rb (oracle)
+        let d = dev(&[("rb", 1000.0), ("p_renode", 0.0)]);
+        let vt = junction::vt(300.15);
+        let vk = vt * (vt / (1000.0 * 1e-16)).ln();
+        for veb in [0.7, 1.0] {
+            let mut u = [0.0; NC];
+            u[UPEB] = veb;
+            let e = d.eval(&u, 0.0, None);
+            let want = (veb - vk + vt) / 1000.0;
+            let sub = -e.i[TS].v;
+            assert!((sub - want).abs() / want < 1e-6, "{sub} {want}");
+        }
     }
 }

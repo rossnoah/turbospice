@@ -1356,3 +1356,20 @@ Circuit: `conformance/circuits/coverage/models/bjt/bjt_ac2.cir`. The circuit has
 - `xcjc2=1`: identical to `xcjc=1`.
 
 So a *given* `Xcjc2`, including 0, selects the Xcjc2 split: the `Xcjc2` part goes to the internal base, and the rest goes between the base and collector terminals. `Xcjc` is then unused. When `Xcjc2` is not given, the SPICE `Xcjc` split applies.
+
+## BJT substrate junction with `subs<0`, parasitic substrate PNP, model type aliases (options workstream, 2026-10-08)
+
+Circuits: coverage `bjt_ac3`, `bjt_dc8`/`dc9`/`dc10`, `types_bjt_lateral`, `types_vdmos_np`, plus probes (single NPN/PNP, each terminal through 1k or driven directly; `.ac`, `.dc` and `.tran`).
+
+| Question | Answer |
+|---|---|
+| `subs=-1` on an NPN/PNP card with `Xcjs` < 1 | Only `Xcjs*Cjs` is in the circuit, between the substrate and the internal base. The `1-Xcjs` part loads nothing (I(Vb) = -sum Ib, the collector loads unchanged) but `.ac` Ic and Is still contain jw(1-Xcjs)Cjs(Vc - Vs), with the external collector voltage and the zero-bias Cjs whatever Mjs and the bias. Not in `.tran` Ic/Is. With `Xcjs=0` at 10 GHz: Is = +0.8977j A where V(c) = -14.29 V AC. |
+| `LNPN`/`LPNP` | Lateral devices (substrate junction to the base) that ignore `Xcjs`; a 4-terminal Q with an `LNPN` model is accepted. |
+| Substrate capacitance with `Mjs` | SPICE3 form: cjs(1 - v/vjs)^-mjs in reverse, cjs(1 + mjs v/vjs) in forward bias, no Fc (lateral, forward-biased substrate-base junction at 0.75 V: Ib matches only with this form). |
+| Parasitic substrate PNP trigger | Any `p_*` parameter, `p_renode` included, adds it with defaults p_is=1e-16, p_bf=100, p_nf=1. |
+| Parasitic emitter, `p_renode=0` (default) | The emitter is the base terminal (not the internal base): with Rb=1k the main device's Vbi (from Ie) and Rb's current are unchanged by the parasitic. Its forward current is p_is*exp(veb/(nf vt)) up to vk = nf vt ln(nf vt/(Rb p_is)) and (veb - vk + nf vt)/Rb beyond (Is rises by exactly 2e-5 A per 20 mV with Rb=1k, independent of p_bf). |
+| `p_renode` != 0 | The emitter sits on its own node behind a resistor equal to Rb (fitted R = 1000.005 ohm for Rb=1k). |
+| Parasitic gmin | gmin across both parasitic junctions, in the base currents only (Vb=0, Vc=1 V, no resistances: Ib=-2e-12, Ic=3e-12, Is=-1e-12). |
+| Substrate junction with the parasitic and Rco | It moves from the epi node to the extrinsic collector (the parasitic's base). Without the parasitic it stays on the epi node. |
+| LTspice artifact | In a nested `.dc` where the outer step jumps from a strongly forward point to Vb = Vc = 0, LTspice reports a parasitic current of (vk - vt)/Rb at zero bias (the linear branch kept). TurboSpice gives 0 there. |
+| `NVDMOS`/`PVDMOS` | VDMOS cards with the channel in the type name (PVDMOS = VDMOS with `pchan`). |

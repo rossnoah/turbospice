@@ -5,9 +5,6 @@
 #
 # BJT (Gummel-Poon)
 bjt_dc7 tier=known-diff reason="wrong-result: bvcbo=5 at Vc=5 V is bistable (avalanche latch through Rb): at Vb=0.3..0.7 LTspice and tspice settle on different branches of the nested .dc sweep (LTspice low at 0.3 then high from 0.4, tspice the other way); the multiplication itself agrees (bvcbo=4/20, nbvcbo=10 within 0.4%)"
-bjt_dc8 tier=known-diff reason="unsupported: p_renode (parasitic substrate PNP options) ignored; substrate current Is(Q) is 19 mA in LTspice, 0 here"
-bjt_dc9 tier=known-diff reason="unsupported: p_bf/p_eg/p_ikf/p_is/p_isc/p_nc/p_nf/p_tikf1 parasitic substrate PNP not modelled"
-bjt_dc10 tier=known-diff reason="unsupported: p_tikf2/p_vaf/p_xtb/p_xti parasitic substrate PNP not modelled"
 # BSIM3 / BSIM4
 bsim3_ac3 tier=known-diff reason="unsupported: nqsmod/acnqsmod (and elm which only acts with nqsmod) non-quasi-static AC model; dtoxcv=1n differs 6% at 10 GHz"
 bsim3_dc10 tier=known-diff reason="small-diff: instance nrd with rsh=10 (Mipnrd*) drain current 0.9% low in saturation"
