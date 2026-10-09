@@ -960,6 +960,15 @@ struct Pvs {
     i2_o: Vec<f64>,
 }
 
+/// Time in whole picoseconds, truncated as KSPICE does, but proof against
+/// round-off just below an integer (1019.9999999 ps is 1020; oracle: with
+/// plain truncation a line driven on a 20 ps grid keeps a residual after
+/// each edge where LTspice settles to 1e-15 V, and rounding instead
+/// misplaces the first sub-ps steps, coverage p_cpl).
+fn ps(t: f64) -> i64 {
+    (t * 1e12 + 1e-6).floor() as i64
+}
+
 fn mult_c(ar: f64, ai: f64, br: f64, bi: f64) -> (f64, f64) {
     (ar * br - ai * bi, ar * bi + ai * br)
 }
@@ -1097,7 +1106,13 @@ impl Cpl {
     }
 
     fn min_tau(&self) -> f64 {
-        self.taul.iter().copied().fold(f64::INFINITY, f64::min) * 1e-12
+        self.taul
+            .iter()
+            .copied()
+            .fold(f64::INFINITY, f64::min)
+            .floor()
+            .max(1.0)
+            * 1e-12
     }
 
     fn at(&self, abs: usize) -> &Vi {
@@ -1586,8 +1601,8 @@ impl DeviceGroup for CplGroup {
                 continue;
             };
             let h1 = 0.5 * h;
-            let time2 = (c.time * 1e12) as i64;
-            let mut time = ((c.time - h) * 1e12) as i64;
+            let time2 = ps(c.time);
+            let mut time = ps(c.time - h);
             if d.dc_given {
                 let tail_time = d.vi.back().unwrap().time;
                 if tail_time > time {
@@ -1678,7 +1693,7 @@ impl DeviceGroup for CplGroup {
     fn accept(&mut self, x: &[f64], _st: &States, time: f64) {
         for d in &mut self.devs {
             d.accepted = Some(Vi {
-                time: (time * 1e12) as i64,
+                time: ps(time),
                 v_i: d.pos.iter().map(|&p| x[p]).collect(),
                 v_o: d.neg.iter().map(|&p| x[p]).collect(),
                 i_i: d.br1.iter().map(|&p| x[p]).collect(),

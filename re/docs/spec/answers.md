@@ -1391,3 +1391,13 @@ Circuit: coverage `hisimhv_dc` (`Mrd0`), plus a probe with rd = 0, 1e-6, 1e-9 ..
 | Question | Answer |
 |---|---|
 | `RD=0` with the default RDVD | Same currents as `RD=1e-50` (1.4198e-3 A at Vd = 1 V; 1.6382e-3 A with `RDVD=0` or `CORSRD=2`). The 1e-50 substitution for a zero RD (when the total drain resistance is positive and CORSRD is 1 or 3) happens before the binned parameters are computed, so the drift-resistance terms that need pParam.rd > 0 stay on. |
+
+## CPL (P element) time handling (options workstream, 2026-10-08)
+
+Circuits: coverage `p_cpl` (two lines, pulse from t=0, .tran 0 20n 0 0.05n) and `cpl_tran_three` (three lines, pulse at 1 ns, 20 ps max step).
+
+| Question | Answer |
+|---|---|
+| Maximum step | The shortest modal delay in whole picoseconds: 17 ps for a 17.32 ps mode (LTspice's grid steps by exactly 17 ps). |
+| First step | dTmax*1e-5 of the user's maximum step (0.5 fs for 0.05 ns), not of the line-limited one. |
+| History times | Integer picoseconds truncated as in KSPICE (the first sub-ps steps add no history point: V(in1) keeps the pure instantaneous ratio until 1.024 ps), but times a hair below an integer count as that integer: plain truncation of 1019.9999999 ps leaves a 1e-6 V residual after each edge where LTspice settles to 1e-15 V. With both, the two circuits agree to 1e-10. |
