@@ -1,0 +1,13 @@
+* Steep I= B-sources (a tanh bias and a softplus shunt with a 30 uV knee):
+* Newton must keep iterating until the B-source currents meet KCL, not stop on
+* the node-voltage test (at 1 uA the answer is 2.112 V, not 2.5 V)
+Iz 0 k 1u
+Bb k 0 I=40u*0.5*(1+tanh((V(k)-2.25)/0.075))
+Bsh k 0 I=(max(V(k)-2.50006,0)+30u*ln(1+exp(-abs(V(k)-2.50006)/30u)))/0.18
+Rl k 0 100Meg
+.dc Iz 0 60u 1u
+.save V(k) I(Bb) I(Bsh)
+.meas dc v1 find V(k) at=1u
+.meas dc v20 find V(k) at=20u
+.options numdgt=16 plotwinsize=0
+.end
