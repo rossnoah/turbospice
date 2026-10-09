@@ -13,7 +13,9 @@ use crate::{SimError, SimOptions};
 pub fn run(ckt: &FlatCircuit, an: &Analysis, opts: &SimOptions) -> Result<Dataset, SimError> {
     let mut eng = Engine::new(ckt)?;
     set_analysis_flags(&mut eng, an);
-    let mut ds = run_analysis(ckt, &mut eng, an, opts)?;
+    let r = run_analysis(ckt, &mut eng, an, opts);
+    crate::stats::record(&eng);
+    let mut ds = r?;
     for g in eng.groups.iter_mut() {
         let w = g.take_warnings();
         eng.warnings.extend(w);
@@ -296,7 +298,9 @@ pub fn op_dataset(ckt: &FlatCircuit) -> Result<Dataset, SimError> {
         ckt.analyses.first(),
         Some(Analysis::Tran { .. } | Analysis::Dc { .. })
     );
-    op(ckt, &mut eng, op_report)
+    let r = op(ckt, &mut eng, op_report);
+    crate::stats::record(&eng);
+    r
 }
 
 // ------------------------------------------------------------------ sweeps
@@ -1190,7 +1194,9 @@ fn tran(
             opts.report(t / tstop, t);
         }
     }
-    let _ = (rejected, Method::Trap);
+    let _ = Method::Trap;
+    eng.steps_accepted += nsteps;
+    eng.steps_rejected += rejected;
     for s in saves.iter_mut().filter(|s| s.1.is_none()) {
         crate::state::StateFile::capture(eng, t, h).write(&s.0)?;
         meta.push((
@@ -1204,7 +1210,7 @@ fn tran(
         {
             let n = st.spec.n;
             let first = id.saturating_sub(1);
-            let t_first = col.cols[0].get(first).copied().unwrap_or(td);
+            let t_first = col.cols()[0].get(first).copied().unwrap_or(td);
             let span = te - t_first;
             info = format!(
                 "Continuous switching mode steady state detected at time {}s. {n}/{n} clock cycles processed.\nTime span: {}s\nSwitching frequency: {}Hz",
@@ -1215,7 +1221,7 @@ fn tran(
             if !ckt.options.other.contains_key("tran_nodiscard") {
                 // keep the detected cycles only, from the point before the
                 // detection edge to the one before the last edge
-                for c in col.cols.iter_mut() {
+                for c in col.cols().iter_mut() {
                     c.truncate(ie);
                     c.drain(..first.min(c.len()));
                 }

@@ -62,6 +62,12 @@ pub struct Kernel<const N: usize> {
     last_di: Vec<[f64; N]>,
     last_u: [f64; N],
     have_last: bool,
+    /// Scratch: terminal-current Jacobian wrt the controls (nt rows),
+    /// rewritten by every load.
+    jac: Vec<[f64; N]>,
+    /// Matrix handles of the stamp of control `m` in terminal row `k`, at
+    /// `k * ctrl.len() + m`: (`+` terminal column, `-` terminal column).
+    hc: Vec<(usize, usize)>,
 }
 
 impl<const N: usize> Kernel<N> {
@@ -87,6 +93,8 @@ impl<const N: usize> Kernel<N> {
             last_di: vec![[0.0; N]; nt],
             last_u: [0.0; N],
             have_last: false,
+            jac: vec![[0.0; N]; nt],
+            hc: Vec::new(),
         }
     }
 
@@ -110,6 +118,12 @@ impl<const N: usize> Kernel<N> {
         for r in 0..nt {
             for c in 0..nt {
                 self.h.push(m.entry(self.term[r], self.term[c]));
+            }
+        }
+        self.hc.clear();
+        for k in 0..nt {
+            for &(a, b) in &self.ctrl {
+                self.hc.push((self.h[k * nt + a], self.h[k * nt + b]));
             }
         }
     }
@@ -191,18 +205,16 @@ impl<const N: usize> Kernel<N> {
         for m in 0..nc {
             ck.st.s[0][self.st + m] = u[m];
         }
-        // terminal currents and Jacobian wrt controls (stack buffers: this
-        // runs for every device in every Newton iteration)
+        // terminal currents and Jacobian wrt controls (scratch buffers that
+        // need no clearing: this runs for every device in every Newton
+        // iteration)
         let mut itot = [0.0f64; MAXT];
-        let mut jac = [[0.0f64; N]; MAXT];
+        let mut jac = std::mem::take(&mut self.jac);
         for k in 0..nt {
             itot[k] = i[k].v;
             jac[k] = i[k].d;
             self.idc[k] = i[k].v;
         }
-        // the small-signal matrices are only needed at an operating point
-        let small_signal = !ck.is_tran();
-        let mut cq = [[0.0f64; N]; MAXT];
         for (k, &(p, n)) in self.qbr.iter().enumerate() {
             let slot = self.q_slot(k);
             ck.st.s[0][slot] = q[k].v;
@@ -211,14 +223,9 @@ impl<const N: usize> Kernel<N> {
             self.iq[k] = iq;
             itot[p] += iq;
             itot[n] -= iq;
-            let ac = small_signal && self.no_ac & (1 << k) == 0;
-            for m in 0..nc {
-                let dq = q[k].d[m];
-                if ac {
-                    cq[p][m] += dq;
-                    cq[n][m] -= dq;
-                }
-                if ag0 != 0.0 {
+            if ag0 != 0.0 {
+                for m in 0..nc {
+                    let dq = q[k].d[m];
                     jac[p][m] += ag0 * dq;
                     jac[n][m] -= ag0 * dq;
                 }
@@ -232,17 +239,28 @@ impl<const N: usize> Kernel<N> {
             }
             ck.rhs[self.term[k]] -= rhs;
         }
-        for k in 0..nt {
-            let row = &self.h[k * nt..(k + 1) * nt];
-            for (m, &(a, b)) in self.ctrl.iter().enumerate() {
-                let j = jac[k][m];
+        for (jk, hk) in jac.iter().zip(self.hc.chunks_exact(nc.max(1))) {
+            for (&j, &(ha, hb)) in jk.iter().zip(hk) {
                 if j != 0.0 {
-                    ck.mat[row[a]] += j;
-                    ck.mat[row[b]] -= j;
+                    ck.mat[ha] += j;
+                    ck.mat[hb] -= j;
                 }
             }
         }
-        if small_signal {
+        self.jac = jac;
+        // the small-signal matrices are only needed at an operating point
+        if !ck.is_tran() {
+            let mut cq = [[0.0f64; N]; MAXT];
+            for (k, &(p, n)) in self.qbr.iter().enumerate() {
+                if self.no_ac & (1 << k) != 0 {
+                    continue;
+                }
+                for m in 0..nc {
+                    let dq = q[k].d[m];
+                    cq[p][m] += dq;
+                    cq[n][m] -= dq;
+                }
+            }
             self.g.iter_mut().for_each(|x| *x = 0.0);
             self.c.iter_mut().for_each(|x| *x = 0.0);
             for k in 0..nt {

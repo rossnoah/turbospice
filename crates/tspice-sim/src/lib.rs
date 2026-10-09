@@ -31,6 +31,7 @@ pub mod expr;
 pub mod netparams;
 pub mod output;
 pub mod state;
+pub mod stats;
 pub mod steady;
 pub mod topology;
 pub mod wav;

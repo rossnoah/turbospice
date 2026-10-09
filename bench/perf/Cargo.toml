@@ -1,0 +1,19 @@
+[package]
+name = "tspice-perf"
+description = "Release-mode performance regression suite: solver work counters (exact) and wall time (tolerant)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "tspice-perf"
+path = "src/main.rs"
+
+[dependencies]
+tspice-session.workspace = true
+tspice-sim.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+clap.workspace = true

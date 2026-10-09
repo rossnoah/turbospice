@@ -853,6 +853,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "tspice-perf"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "serde",
+ "serde_json",
+ "tspice-session",
+ "tspice-sim",
+]
+
+[[package]]
 name = "tspice-schematic"
 version = "0.1.0"
 dependencies = [

@@ -79,9 +79,12 @@ pub struct StoreWriter {
     chunk_points: usize,
     run: Option<u32>,
     next_run: u32,
-    /// pending columns: real values, or interleaved re/im for complex
-    pending: Vec<Vec<f64>>,
+    /// Pending points, row-major: `stride` values per variable (the real
+    /// value, or re/im for complex), `n_vars * stride` per point.
+    pending: Vec<f64>,
     pending_points: usize,
+    /// Scratch for a chunk's payload.
+    payload: Vec<u8>,
 }
 
 impl StoreWriter {
@@ -119,8 +122,9 @@ impl StoreWriter {
             chunk_points: DEFAULT_CHUNK_POINTS,
             run: None,
             next_run: 0,
-            pending: vec![Vec::new(); variables.len()],
+            pending: Vec::new(),
             pending_points: 0,
+            payload: Vec::new(),
         })
     }
 
@@ -172,11 +176,12 @@ impl StoreWriter {
         if self.run.is_none() {
             self.begin_run(&[])?;
         }
-        for (col, &v) in self.pending.iter_mut().zip(values) {
-            col.push(v);
-            if self.complex {
-                col.push(0.0);
+        if self.complex {
+            for &v in values {
+                self.pending.extend_from_slice(&[v, 0.0]);
             }
+        } else {
+            self.pending.extend_from_slice(values);
         }
         self.after_push()
     }
@@ -192,12 +197,11 @@ impl StoreWriter {
         if self.run.is_none() {
             self.begin_run(&[])?;
         }
-        for (col, v) in self.pending.iter_mut().zip(values) {
+        for v in values {
             if self.complex {
-                col.push(v.re);
-                col.push(v.im);
+                self.pending.extend_from_slice(&[v.re, v.im]);
             } else {
-                col.push(v.re);
+                self.pending.push(v.re);
             }
         }
         self.after_push()
@@ -218,25 +222,71 @@ impl StoreWriter {
         let run = self.run.ok_or(StoreError::NoRun)?;
         let n = self.pending_points;
         let stride = if self.complex { 2 } else { 1 };
-        let mut payload = Vec::with_capacity(16 * self.n_vars + 8 * stride * n * self.n_vars);
-        for col in &self.pending {
-            let (mn, mx) = col
+        let width = self.n_vars * stride;
+        let mut payload = std::mem::take(&mut self.payload);
+        payload.clear();
+        payload.reserve(16 * self.n_vars + 8 * stride * n * self.n_vars);
+        let rows = &self.pending;
+        // per variable (min, max) of the real part, then the columns
+        for v in 0..self.n_vars {
+            let (mn, mx) = rows[v * stride..]
                 .iter()
-                .step_by(stride)
-                .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &v| {
-                    (a.min(v), b.max(v))
+                .step_by(width)
+                .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &x| {
+                    (a.min(x), b.max(x))
                 });
             payload.extend_from_slice(&mn.to_le_bytes());
             payload.extend_from_slice(&mx.to_le_bytes());
         }
-        for col in &mut self.pending {
-            for v in col.iter() {
-                payload.extend_from_slice(&v.to_le_bytes());
+        for v in 0..self.n_vars {
+            for p in 0..n {
+                let o = p * width + v * stride;
+                for x in &rows[o..o + stride] {
+                    payload.extend_from_slice(&x.to_le_bytes());
+                }
             }
-            col.clear();
         }
+        self.pending.clear();
         self.pending_points = 0;
-        self.record(TAG_CHUNK, run, n as u32, &payload)
+        let r = self.record(TAG_CHUNK, run, n as u32, &payload);
+        self.payload = payload;
+        r
+    }
+
+    /// Write points `range` of whole columns as chunks (what pushing them one
+    /// by one would write, without the per-point copies).
+    fn write_columns(
+        &mut self,
+        cols: &[Vec<f64>],
+        range: std::ops::Range<usize>,
+    ) -> Result<(), StoreError> {
+        self.write_chunk()?;
+        let run = self.run.ok_or(StoreError::NoRun)?;
+        let mut payload = std::mem::take(&mut self.payload);
+        let mut p0 = range.start;
+        while p0 < range.end {
+            let p1 = (p0 + self.chunk_points).min(range.end);
+            payload.clear();
+            payload.reserve(16 * cols.len() + 8 * (p1 - p0) * cols.len());
+            for c in cols {
+                let (mn, mx) = c[p0..p1]
+                    .iter()
+                    .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &x| {
+                        (a.min(x), b.max(x))
+                    });
+                payload.extend_from_slice(&mn.to_le_bytes());
+                payload.extend_from_slice(&mx.to_le_bytes());
+            }
+            for c in cols {
+                for x in &c[p0..p1] {
+                    payload.extend_from_slice(&x.to_le_bytes());
+                }
+            }
+            self.record(TAG_CHUNK, run, (p1 - p0) as u32, &payload)?;
+            p0 = p1;
+        }
+        self.payload = payload;
+        Ok(())
     }
 
     /// Write any pending points as a (short) chunk and flush to the OS, so readers see them.
@@ -273,14 +323,27 @@ pub fn write_dataset(path: impl AsRef<Path>, ds: &Dataset) -> Result<(), StoreEr
     for run in &ds.runs {
         w.begin_run(&run.params)?;
         let nv = ds.variables.len();
-        for p in 0..run.len() {
-            match &run.columns {
-                Columns::Real(c) => {
-                    let row: Vec<f64> = (0..nv).map(|v| c[v][p]).collect();
+        match &run.columns {
+            Columns::Real(c)
+                if !complex && c.len() == nv && c.iter().all(|c| c.len() == run.len()) =>
+            {
+                w.write_columns(c, 0..run.len())?;
+            }
+            Columns::Real(c) => {
+                let mut row = vec![0.0; nv];
+                for p in 0..run.len() {
+                    for (r, c) in row.iter_mut().zip(c) {
+                        *r = c[p];
+                    }
                     w.push(&row)?;
                 }
-                Columns::Complex(c) => {
-                    let row: Vec<Complex64> = (0..nv).map(|v| c[v][p]).collect();
+            }
+            Columns::Complex(c) => {
+                let mut row = vec![Complex64::new(0.0, 0.0); nv];
+                for p in 0..run.len() {
+                    for (r, c) in row.iter_mut().zip(c) {
+                        *r = c[p];
+                    }
                     w.push_complex(&row)?;
                 }
             }
@@ -701,6 +764,45 @@ mod tests {
         let mem = crate::decimate::decimate(&t, &y, 0.0, t[n - 1], 200);
         let gmax = |v: &[crate::decimate::Bucket]| v.iter().map(|b| b.2).fold(f64::MIN, f64::max);
         assert_eq!(gmax(&d), gmax(&mem));
+    }
+
+    #[test]
+    #[allow(clippy::needless_range_loop)]
+    fn dataset_write_matches_point_by_point() {
+        // write_dataset writes whole columns; it must produce the bytes of
+        // pushing the points one by one (chunk boundaries, summaries)
+        let n = 2 * DEFAULT_CHUNK_POINTS + 17;
+        let t: Vec<f64> = (0..n).map(|i| i as f64 * 1e-6).collect();
+        let y: Vec<f64> = t.iter().map(|t| (t * 3e3).cos()).collect();
+        let runs: Vec<Run> = (0..2)
+            .map(|k| Run {
+                params: vec![("k".into(), k as f64)],
+                columns: Columns::Real(vec![t.clone(), y.iter().map(|v| v * k as f64).collect()]),
+                digital: vec![],
+            })
+            .collect();
+        let ds = Dataset {
+            title: "x".into(),
+            analysis: AnalysisKind::Transient,
+            variables: vars(),
+            runs,
+            meta: vec![],
+        };
+        let a = tmp("cols.tsw");
+        write_dataset(&a, &ds).unwrap();
+        let b = tmp("points.tsw");
+        let mut w = StoreWriter::create(&b, "x", ds.analysis, &ds.variables, false, &[]).unwrap();
+        for run in &ds.runs {
+            w.begin_run(&run.params).unwrap();
+            let Columns::Real(c) = &run.columns else {
+                unreachable!()
+            };
+            for p in 0..run.len() {
+                w.push(&[c[0][p], c[1][p]]).unwrap();
+            }
+        }
+        w.finish().unwrap();
+        assert_eq!(std::fs::read(&a).unwrap(), std::fs::read(&b).unwrap());
     }
 
     #[test]

@@ -1,0 +1,336 @@
+{
+  "machine": "Apple M5 Max, 18 threads, macos",
+  "note": "Written by `cargo run --release -p tspice-perf -- --update-baseline`. Counters must match exactly; wall times are this machine's.",
+  "cases": {
+    "ac_ladder_2000": {
+      "status": "ok",
+      "counters": {
+        "iterations": 4,
+        "factorizations": 2,
+        "refactorizations": 2,
+        "refactor_skipped": 2,
+        "steps_accepted": 0,
+        "steps_rejected": 0,
+        "points": 801
+      },
+      "wall_s": 0.188382292,
+      "simulate_s": 0.181690875,
+      "allocations": 594893
+    },
+    "boost_ideal_dcm": {
+      "status": "ok",
+      "counters": {
+        "iterations": 2864395,
+        "factorizations": 21,
+        "refactorizations": 2864393,
+        "refactor_skipped": 887,
+        "steps_accepted": 543088,
+        "steps_rejected": 202816,
+        "points": 543089
+      },
+      "wall_s": 1.639803375,
+      "simulate_s": 1.638913791,
+      "allocations": 2739
+    },
+    "buck_vdmos": {
+      "status": "ok",
+      "counters": {
+        "iterations": 94867,
+        "factorizations": 2,
+        "refactorizations": 94865,
+        "refactor_skipped": 0,
+        "steps_accepted": 23168,
+        "steps_rejected": 6645,
+        "points": 23169
+      },
+      "wall_s": 0.063174125,
+      "simulate_s": 0.062994583,
+      "allocations": 2256
+    },
+    "cmos_opamp_noise": {
+      "status": "ok",
+      "counters": {
+        "iterations": 94,
+        "factorizations": 2,
+        "refactorizations": 92,
+        "refactor_skipped": 0,
+        "steps_accepted": 0,
+        "steps_rejected": 0,
+        "points": 71
+      },
+      "wall_s": 0.00131025,
+      "simulate_s": 0.001209209,
+      "allocations": 7370
+    },
+    "cuk": {
+      "status": "ok",
+      "counters": {
+        "iterations": 132009,
+        "factorizations": 6,
+        "refactorizations": 132007,
+        "refactor_skipped": 5156,
+        "steps_accepted": 27963,
+        "steps_rejected": 7468,
+        "points": 27964
+      },
+      "wall_s": 0.062713042,
+      "simulate_s": 0.06255475,
+      "allocations": 2640
+    },
+    "dc_invchain_l1_10": {
+      "status": "ok",
+      "counters": {
+        "iterations": 10214,
+        "factorizations": 3,
+        "refactorizations": 10213,
+        "refactor_skipped": 273,
+        "steps_accepted": 0,
+        "steps_rejected": 0,
+        "points": 5001
+      },
+      "wall_s": 0.029260458,
+      "simulate_s": 0.029028375,
+      "allocations": 4970
+    },
+    "flyback_k098_snub": {
+      "status": "ok",
+      "counters": {
+        "iterations": 9938372,
+        "factorizations": 33,
+        "refactorizations": 9938370,
+        "refactor_skipped": 0,
+        "steps_accepted": 1513267,
+        "steps_rejected": 822966,
+        "points": 1513268
+      },
+      "wall_s": 6.511020125,
+      "simulate_s": 6.509734833,
+      "allocations": 4199
+    },
+    "flyback_k0999": {
+      "status": "ok",
+      "counters": {
+        "iterations": 14788615,
+        "factorizations": 1235,
+        "refactorizations": 14788613,
+        "refactor_skipped": 4,
+        "steps_accepted": 2206882,
+        "steps_rejected": 1238897,
+        "points": 2206883
+      },
+      "wall_s": 6.74383525,
+      "simulate_s": 6.738222792,
+      "allocations": 3403
+    },
+    "igbt_chopper": {
+      "status": "ok",
+      "counters": {
+        "iterations": 10964,
+        "factorizations": 23,
+        "refactorizations": 10962,
+        "refactor_skipped": 0,
+        "steps_accepted": 2476,
+        "steps_rejected": 493,
+        "points": 2477
+      },
+      "wall_s": 0.077691208,
+      "simulate_s": 0.077542875,
+      "allocations": 23923
+    },
+    "invchain_bsim4_20": {
+      "status": "ok",
+      "counters": {
+        "iterations": 2963,
+        "factorizations": 4,
+        "refactorizations": 2961,
+        "refactor_skipped": 0,
+        "steps_accepted": 1046,
+        "steps_rejected": 0,
+        "points": 1047
+      },
+      "wall_s": 0.10427075,
+      "simulate_s": 0.103891459,
+      "allocations": 13391
+    },
+    "invchain_l1_100": {
+      "status": "ok",
+      "counters": {
+        "iterations": 13234,
+        "factorizations": 14,
+        "refactorizations": 13226,
+        "refactor_skipped": 0,
+        "steps_accepted": 2876,
+        "steps_rejected": 1121,
+        "points": 2877
+      },
+      "wall_s": 0.490513625,
+      "simulate_s": 0.48940508299999996,
+      "allocations": 62453
+    },
+    "mc_divider": {
+      "status": "ok",
+      "counters": {
+        "iterations": 800,
+        "factorizations": 400,
+        "refactorizations": 400,
+        "refactor_skipped": 400,
+        "steps_accepted": 0,
+        "steps_rejected": 0,
+        "points": 400
+      },
+      "wall_s": 0.004239459,
+      "simulate_s": 0.00254975,
+      "allocations": 118350
+    },
+    "osc_colpitts": {
+      "status": "ok",
+      "counters": {
+        "iterations": 25949,
+        "factorizations": 3,
+        "refactorizations": 25947,
+        "refactor_skipped": 0,
+        "steps_accepted": 5496,
+        "steps_rejected": 2475,
+        "points": 5497
+      },
+      "wall_s": 0.028164208,
+      "simulate_s": 0.028043583,
+      "allocations": 2308
+    },
+    "pfc_boost": {
+      "status": "ok",
+      "counters": {
+        "iterations": 4364927,
+        "factorizations": 4,
+        "refactorizations": 4364925,
+        "refactor_skipped": 13,
+        "steps_accepted": 764133,
+        "steps_rejected": 300480,
+        "points": 764134
+      },
+      "wall_s": 3.958557084,
+      "simulate_s": 3.958188708,
+      "allocations": 4375
+    },
+    "rc_line_5000": {
+      "status": "ok",
+      "counters": {
+        "iterations": 2136,
+        "factorizations": 2,
+        "refactorizations": 2134,
+        "refactor_skipped": 2089,
+        "steps_accepted": 1061,
+        "steps_rejected": 5,
+        "points": 1062
+      },
+      "wall_s": 0.825687958,
+      "simulate_s": 0.8101805,
+      "allocations": 1401669
+    },
+    "rc_mesh_100": {
+      "status": "ok",
+      "counters": {
+        "iterations": 2124,
+        "factorizations": 2,
+        "refactorizations": 2122,
+        "refactor_skipped": 2082,
+        "steps_accepted": 1055,
+        "steps_rejected": 5,
+        "points": 1056
+      },
+      "wall_s": 2.887196084,
+      "simulate_s": 2.832071417,
+      "allocations": 3956546
+    },
+    "rc_mesh_71": {
+      "status": "ok",
+      "counters": {
+        "iterations": 2118,
+        "factorizations": 2,
+        "refactorizations": 2116,
+        "refactor_skipped": 2078,
+        "steps_accepted": 1052,
+        "steps_rejected": 5,
+        "points": 1053
+      },
+      "wall_s": 1.196669084,
+      "simulate_s": 1.171937625,
+      "allocations": 2088568
+    },
+    "ring_bsim3_11": {
+      "status": "ok",
+      "counters": {
+        "iterations": 3285,
+        "factorizations": 6,
+        "refactorizations": 3283,
+        "refactor_skipped": 0,
+        "steps_accepted": 1041,
+        "steps_rejected": 0,
+        "points": 1042
+      },
+      "wall_s": 0.029183333,
+      "simulate_s": 0.028898792,
+      "allocations": 8232
+    },
+    "ring_l1_21": {
+      "status": "ok",
+      "counters": {
+        "iterations": 172982,
+        "factorizations": 12,
+        "refactorizations": 172978,
+        "refactor_skipped": 4,
+        "steps_accepted": 37002,
+        "steps_rejected": 16001,
+        "points": 37003
+      },
+      "wall_s": 1.334661791,
+      "simulate_s": 1.334260791,
+      "allocations": 15289
+    },
+    "ring_l1_51": {
+      "status": "ok",
+      "counters": {
+        "iterations": 373508,
+        "factorizations": 14,
+        "refactorizations": 373502,
+        "refactor_skipped": 0,
+        "steps_accepted": 78809,
+        "steps_rejected": 32099,
+        "points": 78810
+      },
+      "wall_s": 7.131327916,
+      "simulate_s": 7.130568,
+      "allocations": 33925
+    },
+    "ring_l3_11": {
+      "status": "ok",
+      "counters": {
+        "iterations": 29167,
+        "factorizations": 8,
+        "refactorizations": 29165,
+        "refactor_skipped": 0,
+        "steps_accepted": 6087,
+        "steps_rejected": 2707,
+        "points": 6088
+      },
+      "wall_s": 0.135300834,
+      "simulate_s": 0.134787833,
+      "allocations": 8079
+    },
+    "step_rlc_500": {
+      "status": "ok",
+      "counters": {
+        "iterations": 1098444,
+        "factorizations": 901,
+        "refactorizations": 1097943,
+        "refactor_skipped": 1042993,
+        "steps_accepted": 543168,
+        "steps_rejected": 5553,
+        "points": 543668
+      },
+      "wall_s": 0.043652708,
+      "simulate_s": 0.03929575,
+      "allocations": 287252
+    }
+  }
+}
