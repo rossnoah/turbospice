@@ -22,6 +22,10 @@ pub struct Topology {
     /// `I1 0 y 1u`, `R1 x y 1k`, `C1 x 0 1p`, `C2 y 0 1p` gives "Node x is
     /// floating" and V(x) = 1u/gfloat).
     pub float_nodes: Vec<usize>,
+    /// Nodes reached only through a capacitor: gfloat to ground in DC and
+    /// transient analyses, not in `.ac` (oracle: library/XTAL4, whose
+    /// series resonance moves with any shunt at the motional node).
+    pub cap_float_nodes: Vec<usize>,
     pub warnings: Vec<String>,
 }
 
@@ -206,7 +210,7 @@ pub fn analyze(
             "Node(s) {} have no DC path to ground except through capacitors; gfloat is added to ground.",
             names.join(", ")
         ));
-        topo.float_nodes.extend(&bumped_nodes);
+        topo.cap_float_nodes = bumped_nodes;
     }
     // still floating groups
     let g = dsu.find(0);
@@ -283,7 +287,8 @@ mod tests {
             el("R2", ElementKind::Resistor, &[4, 5]),
         ];
         let t = analyze(&els, &[], &[], 6, &|n| format!("n{n}")).unwrap();
-        assert_eq!(t.float_nodes, vec![3, 4, 5]);
+        assert_eq!(t.cap_float_nodes, vec![3]);
+        assert_eq!(t.float_nodes, vec![4, 5]);
         let els = vec![
             el("V1", ElementKind::VoltageSource, &[1, 0]),
             el("V2", ElementKind::VoltageSource, &[1, 0]),

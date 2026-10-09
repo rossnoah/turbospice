@@ -102,6 +102,9 @@ pub struct Engine {
     timing: bool,
     /// Diagonal handles of floating nodes (get `gfloat` to ground).
     pub float_diag: Vec<usize>,
+    /// The first `n_float_ac` of `float_diag` also get gfloat in `.ac`
+    /// (the rest are nodes reached only through capacitors).
+    n_float_ac: usize,
     /// Setup warnings (topology check).
     pub warnings: Vec<String>,
     /// Unknown that failed to converge in the last failed Newton solve.
@@ -570,6 +573,7 @@ impl Engine {
         // floating nodes
         let mut warnings = Vec::new();
         let mut float_nodes = Vec::new();
+        let mut n_float_ac = 0;
         if o.topologycheck {
             let grounded: Vec<usize> = ckt
                 .ics
@@ -593,6 +597,8 @@ impl Engine {
                 crate::topology::analyze(&renamed, &pin_wires, &grounded, n_nodes, &node_name)
                     .map_err(SimError::Setup)?;
             float_nodes = topo.float_nodes;
+            n_float_ac = float_nodes.len();
+            float_nodes.extend(topo.cap_float_nodes);
             warnings = topo.warnings;
         }
         let mut ichold = IcHoldGroup::default();
@@ -757,6 +763,7 @@ impl Engine {
             t_solve: std::time::Duration::ZERO,
             timing: std::env::var_os("TSPICE_STATS").is_some(),
             float_diag,
+            n_float_ac,
             warnings,
             last_trouble: None,
             debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
@@ -1484,7 +1491,7 @@ impl Engine {
             }
         }
         let gfloat = self.opts.gfloat.min(self.opts.gmin);
-        for &h in &self.float_diag {
+        for &h in &self.float_diag[..self.n_float_ac] {
             c.mat[h].re += gfloat;
         }
         c.mat[0] = Complex64::new(0.0, 0.0);
