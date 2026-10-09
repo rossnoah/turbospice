@@ -349,10 +349,16 @@ struct LiveStore {
     writer: Option<tspice_wave::store::StoreWriter>,
     variables: Vec<tspice_wave::dataset::Variable>,
     last_flush: Instant,
+    /// Points since the flush clock was last read.
+    since_check: u32,
     failed: bool,
 }
 
 impl LiveStore {
+    /// Read the clock every this many points (reading it on every point
+    /// costs more than storing the point).
+    const CHECK_EVERY: u32 = 32;
+
     const FLUSH: std::time::Duration = std::time::Duration::from_millis(50);
 
     fn on_event(&mut self, ev: tspice_sim::StreamEvent<'_>) {
@@ -406,6 +412,13 @@ impl LiveStore {
             self.failed = true;
             return;
         }
+        self.since_check += 1;
+        if self.since_check < Self::CHECK_EVERY
+            && matches!(ev, StreamEvent::Point(_) | StreamEvent::PointComplex(_))
+        {
+            return;
+        }
+        self.since_check = 0;
         if self.last_flush.elapsed() >= Self::FLUSH
             && let Some(w) = self.writer.as_mut()
         {
@@ -900,6 +913,7 @@ pub fn run(
             writer: None,
             variables: Vec::new(),
             last_flush: Instant::now(),
+            since_check: 0,
             failed: false,
         }))
     });

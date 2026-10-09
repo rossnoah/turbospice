@@ -1169,7 +1169,7 @@ fn tran(
         {
             let n = st.spec.n;
             let first = id.saturating_sub(1);
-            let t_first = col.cols[0].get(first).copied().unwrap_or(td);
+            let t_first = col.cols()[0].get(first).copied().unwrap_or(td);
             let span = te - t_first;
             info = format!(
                 "Continuous switching mode steady state detected at time {}s. {n}/{n} clock cycles processed.\nTime span: {}s\nSwitching frequency: {}Hz",
@@ -1180,7 +1180,7 @@ fn tran(
             if !ckt.options.other.contains_key("tran_nodiscard") {
                 // keep the detected cycles only, from the point before the
                 // detection edge to the one before the last edge
-                for c in col.cols.iter_mut() {
+                for c in col.cols().iter_mut() {
                     c.truncate(ie);
                     c.drain(..first.min(c.len()));
                 }

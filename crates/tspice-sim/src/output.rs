@@ -231,34 +231,78 @@ impl OutPlan {
 }
 
 /// Column-wise collector for a real run.
+///
+/// Points are first appended row by row to a small buffer (one contiguous
+/// copy per point) and moved into the columns a block at a time. Pushing
+/// every value straight into its own column touches one cache line per
+/// variable per point, which dominates the transient loop of a circuit
+/// with thousands of saved variables (a 100x100 RC mesh: 30k columns).
 pub struct RealCollector {
-    pub cols: Vec<Vec<f64>>,
+    cols: Vec<Vec<f64>>,
+    /// Row-major points not yet moved into `cols`.
+    rows: Vec<f64>,
+    /// Points per block (so a block stays about [`Self::BLOCK_VALUES`]).
+    block: usize,
 }
 
 impl RealCollector {
+    /// Values buffered before a block is transposed into the columns.
+    const BLOCK_VALUES: usize = 1 << 15;
+
     pub fn new(n: usize) -> Self {
+        let block = (Self::BLOCK_VALUES / n.max(1)).clamp(8, 4096);
         Self {
             cols: vec![Vec::new(); n],
+            rows: Vec::new(),
+            block,
         }
     }
     pub fn push(&mut self, axis: Option<f64>, vals: &[f64]) {
-        let mut k = 0;
+        let n = self.cols.len();
         if let Some(a) = axis {
-            self.cols[0].push(a);
-            k = 1;
+            self.rows.push(a);
         }
-        for (i, v) in vals.iter().enumerate() {
-            self.cols[k + i].push(*v);
+        self.rows.extend_from_slice(vals);
+        debug_assert_eq!(usize::from(axis.is_some()) + vals.len(), n);
+        // rows always hold whole points of `n` values (pad a short point so
+        // the columns stay aligned)
+        let rem = self.rows.len() % n.max(1);
+        if rem != 0 {
+            self.rows.resize(self.rows.len() + (n - rem), 0.0);
+        }
+        if self.rows.len() >= self.block * n {
+            self.flush();
         }
     }
-    pub fn into_run(self, params: Vec<(String, f64)>) -> Run {
+    /// Move the buffered points into the columns.
+    fn flush(&mut self) {
+        let n = self.cols.len();
+        if n == 0 || self.rows.is_empty() {
+            self.rows.clear();
+            return;
+        }
+        for (v, c) in self.cols.iter_mut().enumerate() {
+            c.extend(self.rows[v..].iter().step_by(n));
+        }
+        self.rows.clear();
+    }
+    /// The columns, with every point pushed so far.
+    pub fn cols(&mut self) -> &mut Vec<Vec<f64>> {
+        self.flush();
+        &mut self.cols
+    }
+    pub fn into_run(mut self, params: Vec<(String, f64)>) -> Run {
+        self.flush();
         Run {
             params,
             columns: Columns::Real(self.cols),
         }
     }
     pub fn len(&self) -> usize {
-        self.cols.first().map_or(0, |c| c.len())
+        let n = self.cols.len().max(1);
+        self.cols
+            .first()
+            .map_or(0, |c| c.len() + self.rows.len() / n)
     }
     pub fn is_empty(&self) -> bool {
         self.len() == 0

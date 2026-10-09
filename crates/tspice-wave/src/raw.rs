@@ -860,6 +860,11 @@ pub fn write_raw(ds: &Dataset, opts: &RawWriteOptions) -> Vec<u8> {
             } else {
                 for run in &ds.runs {
                     match &run.columns {
+                        Columns::Real(c)
+                            if c.len() == nv && c.iter().all(|c| c.len() == run.len()) =>
+                        {
+                            write_real_rows(&mut out, c, double, &axis_val);
+                        }
                         Columns::Real(c) => {
                             for p in 0..run.len() {
                                 for (v, col) in c.iter().enumerate() {
@@ -926,6 +931,47 @@ pub fn write_raw(ds: &Dataset, opts: &RawWriteOptions) -> Vec<u8> {
     }
 }
 
+/// Append the points of real columns as binary rows (the axis as f64, the
+/// other values as f64 or f32), transposing a tile of points x variables at
+/// a time: a row gathers one value from every column, which for thousands
+/// of columns misses the cache on every value when done point by point.
+fn write_real_rows(out: &mut Vec<u8>, c: &[Vec<f64>], double: bool, axis_val: &dyn Fn(f64) -> f64) {
+    let nv = c.len();
+    let npts = c.first().map_or(0, Vec::len);
+    if nv == 0 || npts == 0 {
+        return;
+    }
+    let w = if double { 8 } else { 4 };
+    // byte offset of each variable within a row
+    let rec = 8 + w * (nv - 1);
+    let base = out.len();
+    out.resize(base + rec * npts, 0);
+    let rows = &mut out[base..];
+    const TP: usize = 64;
+    const TV: usize = 256;
+    for p0 in (0..npts).step_by(TP) {
+        let p1 = (p0 + TP).min(npts);
+        for p in p0..p1 {
+            let o = p * rec;
+            rows[o..o + 8].copy_from_slice(&axis_val(c[0][p]).to_le_bytes());
+        }
+        for v0 in (1..nv).step_by(TV) {
+            let v1 = (v0 + TV).min(nv);
+            for (v, col) in c.iter().enumerate().take(v1).skip(v0) {
+                let off = 8 + w * (v - 1);
+                for (p, &x) in col.iter().enumerate().take(p1).skip(p0) {
+                    let o = p * rec + off;
+                    if double {
+                        rows[o..o + 8].copy_from_slice(&x.to_le_bytes());
+                    } else {
+                        rows[o..o + 4].copy_from_slice(&(x as f32).to_le_bytes());
+                    }
+                }
+            }
+        }
+    }
+}
+
 pub fn write_raw_file(
     path: impl AsRef<Path>,
     ds: &Dataset,
@@ -980,6 +1026,33 @@ mod tests {
                     assert!((x - y).norm() <= tol * (1.0 + x.norm()), "{x} vs {y}");
                 }
             }
+        }
+    }
+
+    #[test]
+    fn tiled_rows_match_point_by_point() {
+        // 300 variables x 150 points: several tiles in both directions
+        let nv = 300;
+        let np = 150;
+        let c: Vec<Vec<f64>> = (0..nv)
+            .map(|v| (0..np).map(|p| (v * 1000 + p) as f64 * 1.000001).collect())
+            .collect();
+        for double in [false, true] {
+            let mut want = Vec::new();
+            for p in 0..np {
+                for (v, col) in c.iter().enumerate() {
+                    let x = if v == 0 { col[p] - 1.0 } else { col[p] };
+                    if v == 0 || double {
+                        want.extend_from_slice(&x.to_le_bytes());
+                    } else {
+                        want.extend_from_slice(&(x as f32).to_le_bytes());
+                    }
+                }
+            }
+            let mut got = vec![7u8; 3];
+            write_real_rows(&mut got, &c, double, &|x| x - 1.0);
+            assert_eq!(&got[..3], &[7, 7, 7]);
+            assert_eq!(got[3..], want[..]);
         }
     }
 
