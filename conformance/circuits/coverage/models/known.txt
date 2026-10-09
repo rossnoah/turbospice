@@ -40,6 +40,6 @@ vbic_dc1 tier=known-diff reason="small-diff (LTspice convergence): is=1e-13 at V
 vdmos_temp1 tier=known-diff reason="small-diff: gate current I(Vg) at fA noise level (1e-14) differs"
 # Other model families
 bsim2_ac tier=known-diff reason="wrong-result: BSIM2 bulk AC current I(Vb) 72% off (fA scale)"
-b3soi_dcauto11 tier=known-diff reason="wrong-result: one B3SOI parameter group of the sweep differs (I(Vd) up to 100% at the 0.5 uA scale)"
-bsim1_dcauto1 tier=known-diff reason="wrong-result: one BSIM1 parameter group of the sweep differs (bulk current I(Vb) 6% at the nA scale)"
+b3soi_dcauto11 tier=known-diff reason="round-off (both simulators): the rsh=1e-9 (and rbody=1e-9) instances put a 1e9 S conductance on node d, so I(Vd) is one ulp of V(d) times 1e9 (LTspice -2^-23..-2^-21 A, ours a few pA); every device current agrees (same as bsim1_dcauto1, checked there with the oracle)"
+bsim1_dcauto1 tier=known-diff reason="round-off (both simulators): the rsh=1e-9 instance puts a 1e9 S drain conductance on node d, so I(Vd) and I(Vb) carry one ulp of V(d) times 1e9 (LTspice -2^-23..-2^-21 A, ours 0); without Mrsh1/Mrsh2 both agree to 1e-9 (oracle); every device current agrees"
 ekv_dcauto1 tier=known-diff reason="wrong-result: I(Vd) is not minus the sum of the reported Id(M) in LTspice (1.1e-10 vs 5.9e-10 A at Vd=3 V, 121 devices; every Id(M) agrees): its drain-junction gmin is in Id but not in the circuit"
