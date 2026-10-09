@@ -203,6 +203,52 @@ impl<'s> Builder<'s> {
         for (k, (body, span)) in scope.machines.iter().enumerate() {
             super::devices::machine(self, inst, k, body, *span);
         }
+        for s in &scope.inits {
+            self.subckt_init(inst, s);
+        }
+    }
+
+    /// A `.ic`/`.nodeset` line of a subcircuit body, for one instance.
+    fn subckt_init(&mut self, inst: &Inst<'s, '_>, s: &Stmt) {
+        use crate::circuit::InitialCondition;
+        let (StmtKind::Ic(items) | StmtKind::Nodeset(items)) = &s.kind else {
+            return;
+        };
+        let is_ic = matches!(s.kind, StmtKind::Ic(_));
+        for it in items {
+            let Ok(v) = inst.frame.num(&it.value) else {
+                continue;
+            };
+            let node = |b: &mut Self, n: &str| {
+                let f = b.flat_node(inst, n);
+                b.node_id(&f)
+            };
+            match &it.target {
+                IcTarget::Voltage(n, None) => {
+                    let id = node(self, n);
+                    if is_ic {
+                        self.c.ics.push(InitialCondition::NodeVoltage(id, v));
+                    } else {
+                        self.c.nodesets.push((id, v));
+                    }
+                }
+                IcTarget::Voltage(n, Some(r)) if is_ic => {
+                    let (a, r) = (node(self, n), node(self, r));
+                    self.c
+                        .ics
+                        .push(InitialCondition::NodeVoltageDiff(a, r, v));
+                }
+                IcTarget::Current(l) if is_ic => self
+                    .c
+                    .ics
+                    .push(InitialCondition::InductorCurrent(inst.flat(l), v)),
+                _ => self.warn(
+                    DiagCode::Unsupported,
+                    ".nodeset only accepts V(node)",
+                    it.span,
+                ),
+            }
+        }
     }
 
     pub fn find_subckt(&self, inst: &Inst<'s, '_>, name: &str) -> Option<(usize, &'s SubcktEntry)> {

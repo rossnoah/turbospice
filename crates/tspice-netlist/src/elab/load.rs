@@ -23,6 +23,8 @@ pub(crate) struct Scope {
     pub elements: Vec<(ElementStmt, Span)>,
     /// `.machine` blocks (body lines).
     pub machines: Vec<(Vec<String>, Span)>,
+    /// `.ic`/`.nodeset` in a `.subckt` body, applied per instance.
+    pub inits: Vec<Stmt>,
     /// Top-level directives (analyses, options, steps, ...).
     pub directives: Vec<Stmt>,
     pub globals: Vec<String>,
@@ -277,6 +279,11 @@ impl<'o> Loader<'o> {
                 }
             }
             StmtKind::End => {}
+            // LTspice applies `.ic`/`.nodeset` written in a subcircuit to
+            // every instance (oracle)
+            StmtKind::Ic(_) | StmtKind::Nodeset(_) if !top && mode == Mode::Full => {
+                scope.inits.push(s.clone())
+            }
             // LTspice 26.1.1 applies a `.step` found in a `.lib` file read
             // from the top level (oracle, coverage lib_step)
             StmtKind::Step(_) if mode == Mode::Lib && top => scope.directives.push(s.clone()),
@@ -284,9 +291,15 @@ impl<'o> Loader<'o> {
                 if mode == Mode::Full && top {
                     scope.directives.push(s.clone());
                 } else if mode == Mode::Full {
-                    self.diags.push(Diagnostic::warning(
-                        DiagCode::Ignored,
-                        "This directive is ignored inside a subcircuit",
+                    // LTspice refuses analyses, options, .temp, .step,
+                    // .meas, .save, ... in a subcircuit body; .backanno is
+                    // accepted (oracle)
+                    if matches!(&s.kind, StmtKind::Other { name, .. } if name == "backanno") {
+                        return;
+                    }
+                    self.diags.push(Diagnostic::error(
+                        DiagCode::Syntax,
+                        "This directive is not allowed inside a subcircuit (LTspice: \"Expected a sequence <directive or device instantiation end of line> here.\")",
                         Some(s.span),
                     ));
                 }

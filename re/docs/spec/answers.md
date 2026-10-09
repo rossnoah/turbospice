@@ -1373,3 +1373,13 @@ Circuits: coverage `bjt_ac3`, `bjt_dc8`/`dc9`/`dc10`, `types_bjt_lateral`, `type
 | Substrate junction with the parasitic and Rco | It moves from the epi node to the extrinsic collector (the parasitic's base). Without the parasitic it stays on the epi node. |
 | LTspice artifact | In a nested `.dc` where the outer step jumps from a strongly forward point to Vb = Vc = 0, LTspice reports a parasitic current of (vk - vt)/Rb at zero bias (the linear branch kept). TurboSpice gives 0 there. |
 | `NVDMOS`/`PVDMOS` | VDMOS cards with the channel in the type name (PVDMOS = VDMOS with `pchan`). |
+
+## Directives inside a `.subckt` body (options workstream, 2026-10-08)
+
+Circuits: one subcircuit per directive (`V1 a 0 1`, `X1 a 0 S`, `.subckt S p n` / `R1 p n 1k` / directive / `.ends`, `.op`), plus coverage `subckt_ic` and `subckt_nodeset`.
+
+| Question | Answer |
+|---|---|
+| Accepted | `.param`, `.func`, `.model`, `.ic`, `.nodeset`, `.include`/`.lib`/`.loadbias` (the file is read), `.backanno`. |
+| Rejected | `.options`/`.option`/`.opt`, `.temp`, `.step`, every analysis (`.op`, `.tran`, `.ac`, `.dc`, `.noise`, `.tf`, `.four`), `.meas`, `.save`, `.global`, `.savebias`, `.wave`, `.net`, `.ferret`, `.probe`, `.text`, `.width`, `.plot`, `.print`, `.machine`/`.mach`/`.state`/`.rule`/`.output`, `.tdc`: "Expected a sequence <directive or device instantiation end of line> here." and no simulation. A `.end` inside ends the netlist (`.ends` then errors). |
+| `.ic` / `.nodeset` in a subcircuit | Applied to every instance with the instance's node names and parameters: `.ic V(out)={v}` gives 0.7 and 0.3 for instances with v=0.7 and v=0.3, and V(out,mid) and I(L1) forms work in nested instances. `.nodeset` picks the latch state per instance. |
