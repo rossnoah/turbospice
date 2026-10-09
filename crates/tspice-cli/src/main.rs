@@ -259,6 +259,10 @@ struct QueryArgs {
     /// Complex data as dB/degrees.
     #[arg(long)]
     polar: bool,
+    /// Digital change lists (`.digital` logic) of the signals given, or of
+    /// all; read from the native `.tsw` results.
+    #[arg(long)]
+    digital: bool,
 }
 
 #[derive(Subcommand)]
@@ -748,6 +752,60 @@ fn cmd_query(cli: &Cli, q: &QueryArgs) -> R {
                     println!("{:<24} {:>16.9e} {}", v.name, v.value, v.unit);
                 }
             }
+        }
+        return Ok(exit::OK);
+    }
+    if q.digital {
+        let want = |name: &str| {
+            q.signals.is_empty()
+                || q.signals.iter().any(|s| {
+                    s.eq_ignore_ascii_case(name) || format!("D({s})").eq_ignore_ascii_case(name)
+                })
+        };
+        let mut found = false;
+        let mut out = Vec::new();
+        for &s in &steps {
+            let Some(run) = r.main.runs.get(s) else {
+                continue;
+            };
+            for t in run.digital.iter().filter(|t| want(&t.name)) {
+                found = true;
+                if cli.json {
+                    out.push(json!({
+                        "step": s,
+                        "name": t.name,
+                        "width": t.width,
+                        "changes": t.changes.iter().map(|(x, w)| json!([x, w.to_string_width(t.width)])).collect::<Vec<_>>(),
+                    }));
+                } else {
+                    if steps.len() > 1 {
+                        println!("# step {s}");
+                    }
+                    println!(
+                        "{} ({} bit{})",
+                        t.name,
+                        t.width,
+                        if t.width == 1 { "" } else { "s" }
+                    );
+                    for (x, w) in &t.changes {
+                        let v = w
+                            .value(t.width)
+                            .filter(|_| t.width > 1)
+                            .map(|v| format!(" = {v}"))
+                            .unwrap_or_default();
+                        println!("  {x:>16.9e} {}{v}", w.to_string_width(t.width));
+                    }
+                }
+            }
+        }
+        if !found {
+            return Err(bad(
+                "no digital change lists in these results (they are in the .tsw of a run with .digital logic)"
+                    .into(),
+            ));
+        }
+        if cli.json {
+            print_json(&json!({"digital": out}));
         }
         return Ok(exit::OK);
     }
