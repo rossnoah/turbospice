@@ -108,7 +108,9 @@ impl Receiver {
         match self.kind {
             RxKind::Bit { vil, vih, xband } => match (code, xband) {
                 (0, false) if v1 >= vih => Some((vih, 1)),
-                (1, false) if v1 <= vil => Some((vil, 0)),
+                // with no hysteresis (vil == vih) the way down is strict,
+                // else a node sitting on the threshold would toggle forever
+                (1, false) if v1 < vil || (v1 == vil && vil < vih) => Some((vil, 0)),
                 (0, true) if v1 > vil => Some((vil, CX)),
                 (1, true) if v1 < vih => Some((vih, CX)),
                 (CX, _) if v1 >= vih && (up || !xband) => Some((vih, 1)),
@@ -259,6 +261,9 @@ pub struct DigitalGroup {
     tx: Vec<Transmitter>,
     /// Per net: read by a D->A bridge.
     feeds_analog: Vec<bool>,
+    /// Per process: its outputs can reach a D->A bridge, or it samples
+    /// an analog node (the processes the lookahead evaluates).
+    reaches_analog: Vec<bool>,
     /// Per net: the transmitters reading it.
     net_tx: Vec<Vec<usize>>,
     /// Analog nodes read by clocked ADCs and their last accepted voltages.
@@ -282,6 +287,48 @@ pub struct DigitalGroup {
     outs: Vec<(String, OutSig)>,
     ttol_default: f64,
     n_insts: usize,
+}
+
+/// The processes whose outputs reach a net in `feeds` through any chain of
+/// processes, plus the processes that sample an analog node.
+fn analog_cone(topo: &Topo, feeds: &[bool]) -> Vec<bool> {
+    let mut net_on = feeds.to_vec();
+    let mut on = vec![false; topo.procs.len()];
+    // processes driving each net
+    let mut drives: Vec<Vec<usize>> = vec![Vec::new(); net_on.len()];
+    for (p, def) in topo.procs.iter().enumerate() {
+        for &d in &def.outs {
+            drives[topo.drv_net[d as usize] as usize].push(p);
+        }
+    }
+    let mut work: Vec<usize> = Vec::new();
+    for (p, def) in topo.procs.iter().enumerate() {
+        if def.node.is_some()
+            || def
+                .outs
+                .iter()
+                .any(|&d| net_on[topo.drv_net[d as usize] as usize])
+        {
+            on[p] = true;
+            work.push(p);
+        }
+    }
+    while let Some(p) = work.pop() {
+        for &n in &topo.procs[p].ins {
+            let n = n as usize;
+            if net_on[n] {
+                continue;
+            }
+            net_on[n] = true;
+            for &q in &drives[n] {
+                if !on[q] {
+                    on[q] = true;
+                    work.push(q);
+                }
+            }
+        }
+    }
+    on
 }
 
 fn setup(name: &str, msg: impl std::fmt::Display) -> SimError {
@@ -836,6 +883,7 @@ impl DigitalGroup {
                 net_tx[n as usize].push(i);
             }
         }
+        let reaches_analog = analog_cone(&topo, &feeds_analog);
         // output vectors: bit nets, and buses `base[i]` grouped
         let mut outs: Vec<(String, OutSig)> = Vec::new();
         let mut buses: BTreeMap<String, Vec<(i64, NetId)>> = BTreeMap::new();
@@ -870,6 +918,7 @@ impl DigitalGroup {
             rx,
             tx,
             feeds_analog,
+            reaches_analog,
             net_tx,
             sampled,
             t_last: 0.0,
@@ -908,8 +957,13 @@ impl DigitalGroup {
                     r.code = match self.dc_prev.as_ref().and_then(|p| p.get(i)) {
                         // along a .dc sweep: from the previous point's state
                         Some(&(mut code, v0)) => {
+                            let mut n = 0u32;
                             while let Some((_, nc)) = r.next_cross(code, v0, v) {
                                 code = nc;
+                                n += 1;
+                                if n > 1 << 20 {
+                                    break;
+                                }
                             }
                             code
                         }
@@ -941,6 +995,7 @@ impl DigitalGroup {
                 stop_nets: None,
                 sample: &sample,
                 max_events: 0,
+                active: None,
             },
         );
         if let RunEnd::DeltaOverflow(_) = end {
@@ -993,6 +1048,7 @@ impl DigitalGroup {
                 stop_nets: Some(&self.feeds_analog),
                 sample: &|_, _| 0.0,
                 max_events: LOOKAHEAD_EVENTS,
+                active: Some(&self.reaches_analog),
             },
         );
         self.spec = match end {
@@ -1211,6 +1267,7 @@ impl DeviceGroup for DigitalGroup {
                 stop_nets: None,
                 sample: &sample,
                 max_events: 0,
+                active: None,
             },
         );
         if let RunEnd::DeltaOverflow(t) = end {
@@ -1359,6 +1416,31 @@ mod tests {
         assert_eq!(r.next_cross(0, 0.0, 0.7), Some((0.4, CX)));
         assert_eq!(r.next_cross(CX, 0.0, 0.7), Some((0.6, 1)));
         assert_eq!(r.next_cross(1, 0.7, 0.5), Some((0.6, CX)));
+    }
+
+    #[test]
+    fn no_hysteresis_node_on_threshold_is_stable() {
+        let r = rx(RxKind::Bit {
+            vil: 0.5,
+            vih: 0.5,
+            xband: false,
+        });
+        assert_eq!(r.init_code(0.5), 1);
+        assert_eq!(r.next_cross(1, 0.5, 0.5), None);
+        assert_eq!(r.next_cross(0, 0.5, 0.5), Some((0.5, 1)));
+        assert_eq!(r.next_cross(1, 0.6, 0.4), Some((0.5, 0)));
+        let r = rx(RxKind::Bit {
+            vil: 0.5,
+            vih: 0.5,
+            xband: true,
+        });
+        let mut code = 1;
+        let mut n = 0;
+        while let Some((_, c)) = r.next_cross(code, 0.5, 0.5) {
+            code = c;
+            n += 1;
+            assert!(n < 4, "toggles without end");
+        }
     }
 
     #[test]

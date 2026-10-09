@@ -136,6 +136,10 @@ pub struct RunIo<'a> {
     pub sample: &'a dyn Fn(usize, f64) -> f64,
     /// Give up after this many events (lookahead).
     pub max_events: u64,
+    /// Per process: evaluate it (`None`: all). The lookahead skips the
+    /// processes that cannot reach the analog side, so an idle clock with
+    /// no D->A fan-out does not keep it running.
+    pub active: Option<&'a [bool]>,
 }
 
 /// How a run ended.
@@ -320,6 +324,12 @@ impl Kernel {
                 for &p in &procs {
                     let pu = p as usize;
                     is_dirty[pu] = false;
+                    if let Some(a) = io.active
+                        && !a[pu]
+                    {
+                        woken[pu] = false;
+                        continue;
+                    }
                     let def = &topo.procs[pu];
                     ins.clear();
                     ins.extend(def.ins.iter().map(|&n| self.net[n as usize]));

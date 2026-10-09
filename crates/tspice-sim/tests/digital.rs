@@ -3,7 +3,7 @@
 //! mixed-signal systems (ring counter into an RC, ADC/DAC loop, digital
 //! PWM driving a buck converter).
 
-use tspice_wave::dataset::{Dataset, DigitalTrace, Logic};
+use tspice_wave::dataset::{Dataset, DigitalTrace, Logic, LogicWord};
 
 fn run(netlist: &str) -> Dataset {
     let n = tspice_netlist::parse_str(netlist, "t.cir");
@@ -522,4 +522,83 @@ fn pwm_block_edges_are_exact() {
     }
     let t = real(&ds, "time");
     assert!(t.iter().any(|&x| (x - 22.5e-6).abs() < 1e-18));
+}
+
+#[test]
+fn a2d_without_hysteresis_on_the_threshold_is_stable() {
+    // vil == vih == 0.5 and the node sits exactly at 0.5 V: the receiver
+    // reads 1 and stays there (no endless 0/1 toggling)
+    let ds = run("* node on the threshold\n\
+         V1 in 0 1\n\
+         R1 in n 1k\n\
+         R2 n 0 1k\n\
+         .digital\n\
+         u1 a2d a n vth=0.5\n\
+         .enddigital\n\
+         .tran 10u\n");
+    let a = trace(&ds, "D(a)");
+    assert!(
+        a.changes.len() <= 1,
+        "{:?}",
+        &a.changes[..a.changes.len().min(8)]
+    );
+    assert_eq!(a.value_at(5e-6), Some(LogicWord::from_bits([Logic::One])));
+    // an X driven onto the node puts it at the default threshold
+    let ds = run("* X midpoint on the threshold\n\
+         .digital\n\
+         uf dff q qb d clk ic=x\n\
+         ud const d value=x\n\
+         uc const clk value=0\n\
+         ux d2a n q\n\
+         ur a2d a n\n\
+         .enddigital\n\
+         .tran 1u\n");
+    assert!(trace(&ds, "D(a)").changes.len() <= 2);
+}
+
+#[test]
+fn dc_sweep_through_the_threshold_without_hysteresis() {
+    let ds = run("* dc on the threshold\n\
+         V1 in 0 0\n\
+         R1 out 0 1k\n\
+         .digital\n\
+         u1 a2d a in\n\
+         u2 d2a out a rout=1m\n\
+         .enddigital\n\
+         .dc V1 list 0 0.5 1 0.5 0\n");
+    let a = real(&ds, "D(a)");
+    assert_eq!(a, vec![0.0, 1.0, 1.0, 1.0, 0.0]);
+}
+
+#[test]
+fn idle_clock_does_not_slow_the_lookahead() {
+    // a clock that reaches no D->A bridge must not make every lookahead
+    // run to its event budget
+    let net = |clock: &str| {
+        format!(
+            "* comparator\n\
+             V1 in 0 SIN(0.5 0.4 10k)\n\
+             R1 out 0 1k\n\
+             .digital\n\
+             u1 a2d a in\n\
+             u2 d2a out a\n\
+             {clock}\n\
+             .enddigital\n\
+             .tran 2m\n"
+        )
+    };
+    let t0 = std::time::Instant::now();
+    let plain = run(&net(""));
+    let d_plain = t0.elapsed();
+    let t0 = std::time::Instant::now();
+    let clocked = run(&net("uc clock clk period=1u"));
+    let d_clocked = t0.elapsed();
+    assert_eq!(
+        trace(&plain, "D(a)").changes.len(),
+        trace(&clocked, "D(a)").changes.len()
+    );
+    assert!(
+        d_clocked < d_plain * 5 + std::time::Duration::from_millis(30),
+        "{d_plain:?} without the clock, {d_clocked:?} with it"
+    );
 }
