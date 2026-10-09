@@ -453,3 +453,34 @@ fn digital_block_in_a_subcircuit() {
     assert!((at(&t, &o1, 1.0e-6) - 1.0).abs() < 1e-5);
     assert!(at(&t, &o1, 2.0e-6).abs() < 1e-5);
 }
+
+#[test]
+fn inertial_delay_and_unknown_state() {
+    // 3 ns pulses through a 5 ns buffer are swallowed; through a 2 ns one
+    // they pass, shifted. A flip-flop starting at X stays X until reset.
+    let ds = run("* inertial delays, X\n\
+         .digital\n\
+         uc clock p period=10n duty=0.3 delay=5n\n\
+         u1 buf slow p tpd=5n\n\
+         u2 buf fast p tpd=2n\n\
+         ur clock r period=100n duty=0.1 delay=50n\n\
+         uf dff q qb qb clk r ic=x\n\
+         uk clock clk period=20n delay=10n\n\
+         .enddigital\n\
+         .tran 100n\n");
+    let slow = trace(&ds, "D(slow)");
+    assert!(slow.edges(Logic::One).is_empty(), "{:?}", slow.changes);
+    let fast = trace(&ds, "D(fast)");
+    let r = fast.edges(Logic::One);
+    assert_eq!(r.len(), 10);
+    assert!((r[0] - 7e-9).abs() < 1e-18 && (r[1] - 17e-9).abs() < 1e-18);
+    let f = fast.edges(Logic::Zero);
+    assert!((f[0] - 10e-9).abs() < 1e-18, "{f:?}");
+    // q (d = qb): X until the reset from 50 ns, then it toggles on the
+    // clock edges at 70 and 90 ns
+    let q = trace(&ds, "D(q)");
+    assert_eq!(q.value_at(40e-9).unwrap().bit(0), Logic::X);
+    assert_eq!(q.value_at(55e-9).unwrap().bit(0), Logic::Zero);
+    assert_eq!(q.value_at(75e-9).unwrap().bit(0), Logic::One);
+    assert_eq!(q.value_at(95e-9).unwrap().bit(0), Logic::Zero);
+}
