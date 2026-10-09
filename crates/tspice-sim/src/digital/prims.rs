@@ -292,7 +292,8 @@ fn async_sr(opt: Opt, rst: Logic, set: Logic, q: Logic) -> Option<Logic> {
         if opt.set { rd(set) } else { Logic::Zero },
     );
     match (rst, set) {
-        (Logic::One, Logic::One) => Some(Logic::X),
+        // both active, or one active and the other unknown
+        (Logic::One, Logic::One | Logic::X) | (Logic::X, Logic::One) => Some(Logic::X),
         (Logic::One, _) => Some(Logic::Zero),
         (_, Logic::One) => Some(Logic::One),
         (Logic::Zero, Logic::Zero) => None,
@@ -300,6 +301,19 @@ fn async_sr(opt: Opt, rst: Logic, set: Logic, q: Logic) -> Option<Logic> {
         (Logic::X, _) if q == Logic::Zero => None,
         (_, Logic::X) if q == Logic::One => None,
         _ => Some(Logic::X),
+    }
+}
+
+/// The value a synchronous update `next` may take while a reset or set is
+/// X (and [`async_sr`] let q hold): X unless that reset or set would give
+/// the same value.
+fn sr_guard(opt: Opt, rst: Logic, set: Logic, next: Logic) -> Logic {
+    let rst_x = opt.rst && rd(rst) == Logic::X;
+    let set_x = opt.set && rd(set) == Logic::X;
+    if (rst_x && next != Logic::Zero) || (set_x && next != Logic::One) {
+        Logic::X
+    } else {
+        next
     }
 }
 
@@ -381,11 +395,12 @@ impl Prim {
                             _ => Logic::X,
                         },
                     };
-                    *q = if e == Edge::Rise || next == *q {
+                    let next = if e == Edge::Rise || next == *q {
                         next
                     } else {
                         Logic::X
                     };
+                    *q = sr_guard(*opt, rst, set, next);
                 }
                 outs[0] = *q;
                 outs[1] = not(*q);
@@ -407,7 +422,7 @@ impl Prim {
                     *q = v;
                 } else {
                     match en {
-                        Logic::One => *q = d,
+                        Logic::One => *q = sr_guard(*opt, rst, set, d),
                         Logic::Zero => {}
                         _ => {
                             if d != *q {
@@ -459,7 +474,9 @@ impl Prim {
                             }
                             _ => None,
                         };
-                        *count = if e == Edge::Rise || next == *count {
+                        *count = if (e == Edge::Rise || next == *count)
+                            && (rst != Logic::X || next == Some(0))
+                        {
                             next
                         } else {
                             None
@@ -679,6 +696,49 @@ mod tests {
         // async reset
         p.eval(&[Zero, X, One], &mut out, &mut cx(4.0, false));
         assert_eq!(out, [Zero, One]);
+    }
+
+    #[test]
+    fn unknown_reset_or_set_is_pessimistic() {
+        let ff = |rst: bool, set: bool| Prim::Ff {
+            kind: FfKind::D,
+            opt: Opt { rst, set },
+            q: X,
+            ic: Zero,
+            prev_clk: X,
+        };
+        // rst = X, q = 0: holds, but a rising edge with d = 1 gives X
+        let mut p = ff(true, false);
+        let mut out = [X, X];
+        p.eval(&[One, Zero, X], &mut out, &mut cx(0.0, true));
+        assert_eq!(out, [Zero, One]);
+        p.eval(&[One, One, X], &mut out, &mut cx(1.0, false));
+        assert_eq!(out, [X, X]);
+        // d = 0 agrees with the reset: stays 0
+        let mut p = ff(true, false);
+        p.eval(&[Zero, Zero, X], &mut out, &mut cx(0.0, true));
+        p.eval(&[Zero, One, X], &mut out, &mut cx(1.0, false));
+        assert_eq!(out, [Zero, One]);
+        // rst = X with set = 1 is the (1, 1) conflict at best: X
+        let mut p = ff(true, true);
+        p.eval(&[Zero, Zero, X, One], &mut out, &mut cx(0.0, true));
+        assert_eq!(out, [X, X]);
+        // counter with rst = X: counting away from 0 gives X
+        let mut c = Prim::Counter {
+            w: 2,
+            modulus: 4,
+            count: None,
+            ic: Some(0),
+            prev_clk: X,
+            has_rst: true,
+            has_en: false,
+            has_up: false,
+        };
+        let mut out = [X, X];
+        c.eval(&[Zero, X], &mut out, &mut cx(0.0, true));
+        assert_eq!(word(&out), Some(0));
+        c.eval(&[One, X], &mut out, &mut cx(1.0, false));
+        assert_eq!(word(&out), None);
     }
 
     #[test]
