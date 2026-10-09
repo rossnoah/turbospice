@@ -56,6 +56,50 @@ struct DiodeModelParams {
     kf: f64,
     af: f64,
     ideal: Option<Ideal>,
+    /// Level 2: Fowler-Nordheim tunneling.
+    fnt: Option<FowlerNordheim>,
+}
+
+/// Level-2 diode (Fowler-Nordheim tunneling through an oxide, the HSPICE
+/// level-2 diode): I = A JF (V/TOX)^2 exp(-EF TOX/V) forward and
+/// -A JR (V/TOX)^2 exp(ER TOX/V) reverse, C = A eps_ox/TOX, with TOX in
+/// Angstrom and EF/ER in V/cm (defaults JF=JR=1e-10 A/V^2, EF=ER=1e8 V/cm,
+/// TOX=100 A). Oracle (coverage diode2_*): Rs, gmin and the temperature
+/// have no effect, the model `l`/`w` neither; the area is the instance area
+/// times (1 + XW)^2; the noise is shot noise only (`sid`).
+#[derive(Debug, Clone, Copy)]
+struct FowlerNordheim {
+    jf: f64,
+    jr: f64,
+    /// Fields in V/m.
+    ef: f64,
+    er: f64,
+    /// Oxide thickness in m.
+    tox: f64,
+    xw: f64,
+}
+
+impl FowlerNordheim {
+    fn iv(&self, area: f64, v: f64) -> (f64, f64) {
+        let a = area * (1.0 + self.xw) * (1.0 + self.xw);
+        if v > 0.0 {
+            let k = a * self.jf / (self.tox * self.tox);
+            let c = self.ef * self.tox;
+            let e = (-c / v).exp();
+            (k * v * v * e, k * e * (2.0 * v + c))
+        } else if v < 0.0 {
+            let k = a * self.jr / (self.tox * self.tox);
+            let c = self.er * self.tox;
+            let e = (c / v).exp();
+            (-k * v * v * e, -k * e * (2.0 * v - c))
+        } else {
+            (0.0, 0.0)
+        }
+    }
+
+    fn cap(&self, area: f64) -> f64 {
+        area * (1.0 + self.xw) * (1.0 + self.xw) * 3.9 * 8.854_187_8e-12 / self.tox
+    }
 }
 
 impl DiodeModelParams {
@@ -79,6 +123,7 @@ impl DiodeModelParams {
             ikf: f64::INFINITY,
             kf: 0.0,
             ideal: None,
+            fnt: None,
             ..self.clone()
         }
     }
@@ -103,10 +148,22 @@ impl DiodeModelParams {
         } else {
             None
         };
+        let fnt = (mp(m, "level", 1.0) == 2.0).then(|| {
+            let jf = mp(m, "jf", 1e-10);
+            let ef = mp(m, "ef", 1e8) * 100.0;
+            FowlerNordheim {
+                jf,
+                jr: mp(m, "jr", jf),
+                ef,
+                er: mp(m, "er", ef / 100.0) * 100.0,
+                tox: mp(m, "tox", 100.0) * 1e-10,
+                xw: mp(m, "xw", 0.0),
+            }
+        });
         Self {
             is: mp(m, "is", 1e-14),
             n: mp(m, "n", 1.0),
-            rs: mp(m, "rs", 0.0),
+            rs: if fnt.is_some() { 0.0 } else { mp(m, "rs", 0.0) },
             tt: mp(m, "tt", 0.0),
             cjo: m
                 .and_then(|m| {
@@ -138,7 +195,8 @@ impl DiodeModelParams {
             tbv2: mp(m, "tbv2", 0.0),
             kf: mp(m, "kf", 0.0),
             af: mp(m, "af", 1.0),
-            ideal,
+            ideal: if fnt.is_some() { None } else { ideal },
+            fnt,
         }
     }
 }
@@ -221,6 +279,9 @@ impl Diode {
 
     /// DC current and conductance at junction voltage `vd`.
     fn dc(&self, vd: f64, gmin: f64) -> (f64, f64) {
+        if let Some(f) = &self.mp.fnt {
+            return f.iv(self.area, vd);
+        }
         if let Some(id) = &self.mp.ideal {
             return ideal_iv(id, vd, self.area);
         }
@@ -249,6 +310,10 @@ impl Diode {
     }
 
     fn charge(&self, vd: f64, id: f64, gd: f64) -> (f64, f64) {
+        if let Some(f) = &self.mp.fnt {
+            let c = f.cap(self.area);
+            return (c * vd, c);
+        }
         let (mut q, mut c) = depletion(vd, self.cj, self.vj, self.mp.m, self.mp.fc);
         if self.mp.tt != 0.0 {
             q += self.mp.tt * id;
@@ -502,11 +567,13 @@ impl DeviceGroup for DiodeGroup {
             // per-diode voltage of a series string
             let vnew = (c.x[d.ai] - c.x[d.k]) / ns;
             let vd = if c.init == InitMode::Junction {
-                if d.off || d.mp.ideal.is_some() {
+                if d.off || d.mp.ideal.is_some() || d.mp.fnt.is_some() {
                     0.0
                 } else {
                     d.vcrit
                 }
+            } else if d.mp.fnt.is_some() {
+                vnew
             } else if let Some(ip) = &d.mp.ideal {
                 let vold = c.st.s[0][s + S_VD];
                 let ilin = c.st.s[0][s + S_ID] + c.st.s[0][s + S_GD] * (vnew - vold);
@@ -582,6 +649,11 @@ impl DeviceGroup for DiodeGroup {
                     psd,
                 })
             };
+            if d.mp.fnt.is_some() {
+                // level 2: shot noise of the tunneling current only
+                push("sid", d.ai, d.k, c.shot(id));
+                continue;
+            }
             if d.mp.ideal.is_some() {
                 // idealized diode: `rs` is the thermal noise of the present
                 // region's resistance (Ron/Roff/Rrev), `sid` plain shot noise
