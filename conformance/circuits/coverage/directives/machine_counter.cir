@@ -1,5 +1,4 @@
 * coverage: .machine with states, rules (ordered, wildcard first) and outputs (dot-commands.md 6.2)
-* tspice: tier=known-diff reason="small-diff: .machine runs, but the time point that first sees a rule condition true lands a few ps from LTspice's (its step-rejection threshold near a rule crossing grows with t and is not reproduced), so the output edge is one point off"
 V1 clk 0 PULSE(0 1 0.1m 1u 1u 0.2m 0.5m)
 V2 rst 0 PULSE(0 1 3.05m 1u 1u 0.2m 10)
 R1 o 0 1k
