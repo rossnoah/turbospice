@@ -611,11 +611,6 @@ def shunt_tests(name, r):
           ("vlow", g(vz), "1%", "still regulating at IZ,min"),
           ("vf", "0.65", "0.15", "forward drop at 1 mA (anode to cathode)")]
     L = header(name, name, "shunt reference", ds, ["V(k)"], ex)
-    # where the engines part (measured against the LTspice goldens)
-    low = {"LM4040-2.5": ("1 and 40 uA", "2.4999 V", "2.112 V"),
-           "LM4040-4.1": ("1 and about 42 uA", "4.0960 V", "3.452 V"),
-           "LM4040-5.0": ("1 and about 9 uA", "5.0000 V", "4.191 V")}[name]
-    L[1] = L[1].replace("tier=tolerance", f"tier=known-diff reason=\"between {low[0]} tspice stops Newton on the voltage test while the steep B-source currents still miss KCL (V(k) {low[1]} at 1 uA, LTspice {low[2]}); docs/parity/engine-todo.md\"")
     L.append(f".lib {name}.sub")
     L += ["Iz 0 k 100u", f"X1 k 0 {name}", "If 0 f 1m", f"X2 0 f {name}"]
     L += [".save V(k) V(f)", ".dc Iz 0 20m 1u", ".options numdgt=16 plotwinsize=0",
