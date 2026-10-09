@@ -33,7 +33,6 @@ sw_tran_vh tier=known-diff reason="small-diff: SW vh=0.5: control reaches exactl
 sw_oneway_tran_epsilon tier=known-diff reason="wrong-result: SW level=2 epsilon=1e-3: ours sits half-on (0.48 V) for 1 ms where LTspice is fully off (1 V)"
 types_switch tier=known-diff reason="wrong-result: ISWITCH(ion=1m ioff=0) stays on where LTspice is off (same as csw_tran_ion)"
 # Diode
-diode_ac1 tier=known-diff reason="small-diff: reverse-biased diode diffusion capacitance tt*gd omitted (LTspice keeps it; fA-level currents at -3 V)"
 diode_ac2 tier=known-diff reason="unsupported: diode vp (soft-recovery) ignored in .ac (big change at GHz); also ffcs 5%"
 diode_tran_tt tier=known-diff reason="wrong-result: tt=1n reverse recovery: LTspice node goes below source during turn-off (-0.73 V vs -1.75 V at 201 ns)"
 diode_tran_vp tier=known-diff reason="unsupported: diode vp (soft-recovery) ignored in transient"

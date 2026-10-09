@@ -606,7 +606,11 @@ impl DeviceGroup for DiodeGroup {
                 v
             };
             let (mut id, mut gd) = d.dc(vd, gmin);
-            let (q, cap) = d.charge(vd, id - gmin * vd, gd - gmin);
+            // the transit-time charge includes the gmin current (oracle:
+            // tt*gmin is the whole capacitance of a reverse-biased diode,
+            // coverage diode_ac1); rpar is not part of the junction
+            let gp = d.gpar * ns;
+            let (q, cap) = d.charge(vd, id - gp * vd, gd - gp);
             d.cap = cap / ns;
             d.gdc = gd / ns;
             c.st.s[0][s + S_Q] = q;
