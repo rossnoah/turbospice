@@ -100,7 +100,7 @@ error-vs-ok cases left.
 | 2 | fixed | BSIM3 `nlev` noise (HSPICE forms, answers.md) | `models/bsim3/bsim3_noise_nlev` passes |
 | 3 | wrong-result | `rand()`/`random()`/`white()` in B sources: LTspice's generator (rand(0)=0.5) is not matched; it cannot be found by black-box probing without guessing the hash | `directives/expr_bsrc_random` |
 | 4 | round-off (both) | The `rsh=1e-9` instance of the B3SOI and BSIM1 `dcauto` sweeps puts 1e9 S on node d: I(Vd)/I(Vb) are one ulp of V(d) times 1e9 (LTspice 2^-23..2^-21 A); every device current agrees, and without that instance I(Vd)/I(Vb) agree to 1e-9 (oracle) | `models/b3soi/b3soi_dcauto11`, `models/bsim1/bsim1_dcauto1` |
-| 5 | wrong-result | BSIM2 bulk AC current I(Vb): the real part agrees (1.4070e-11 A), the imaginary part has the other sign (LTspice's bulk-gate transcapacitance is -2.5e-24 F per device, ours +1.9e-23 F), 72% of I(Vb) at 10 GHz | `models/bsim2/bsim2_ac` |
+| 5 | unsupported | BSIM2 small-signal currents beyond the quasi-static charge model: with the drain held, LTspice's I(Vg) and I(Vb) have real parts growing as f^2 (-1.9e-11 and +3.7e-13 A per device at 1 GHz) and I(Vb) a -2.2e-23 F transcapacitance, where the BSIM2 charge model gives Cbg = Cbd = 0 in saturation; on the bench that is 72% of the fA-scale I(Vb) at 10 GHz (oracle probe, answers.md) | `models/bsim2/bsim2_ac` |
 | 6 | wrong-result | BJT `bvcbo=5` at Vc=5 V is bistable (avalanche latch through Rb); the nested `.dc` settles on different branches in the two simulators. The multiplication itself agrees (bvcbo=4/20, nbvcbo=10 within 0.4%) | `models/bjt/bjt_dc7` |
 | 7 | wrong-result (LTspice) | LTspice artefacts: its I(Vd) is not the sum of its own Id(M) (`ekv_dcauto1`); at Vg=0 it skips a point and continues on a non-physical branch (`igbt_dc3`); an RC-only LTRA line holds every output near 0 (`ltra_tran_ronly`) | `models/ekv/ekv_dcauto1`, `models/igbt/igbt_dc3`, `models/ltra/ltra_tran_ronly` |
 | 8 | unsupported | BSIM3 `nqsmod`/`acnqsmod` non-quasi-static AC model (and `elm`); `dtoxcv=1n` 6% at 10 GHz | `models/bsim3/bsim3_ac3` |
@@ -109,7 +109,7 @@ error-vs-ok cases left.
 | 11 | fixed | `.machine` rule crossing (single-precision first step, crossing step 1 ps + 1e-9·t, rules turning false located) | `directives/machine_counter`, `machine_state_out` pass |
 | 12 | small-diff | IGBT off state: reverse-biased leakage (LTspice about 1.1e-9 S x V, ours 1e-12 S), `tau=1e-4` off-state leakage 1.3%, and the near-off small-signal gain with `kf=1e-16` (off-state Coss/Crss 10-20%) | `models/types/types_igbt`, `models/igbt/igbt_dc2`, `igbt_noise_kf` |
 | 13 | small-diff | Diode `tt=1n` reverse recovery: the backward-Euler restart on charge-current ringing after a recovery snap (needed by `diode/trr_ring` and the buck/boost rectifier averages) also fires on the tt=1n diode just after the 200 ns edge; V(ntt2) nrms 7.9e-3 against a 5e-3 limit. It passed on the 8c4-3 branch alone | `models/diode/diode_tran_tt` |
-| 14 | small-diff | BSIM3 fixed (LTspice's NRD/NRS default 0). BSIM4 `rsh` with `nrd`/`nrs`: off-state leakage Is 6e-14 A off at Vg=0 (pA level); on-state BSIM4 with rsh agrees exactly (oracle probe) | `models/bsim4/bsim4_dc12`, `bsim4_dc13` |
+| 14 | small-diff (LTspice convergence) | BSIM4 `rsh` with `nrd`/`nrs`: at one point (Vd=0.5 V, Vg=0) LTspice's Is is 6.4e-14 A low; the same device in an LTspice `.op` there, or swept in 0.25 V steps, agrees with tspice (4.952e-13 A), so LTspice's 0.5 V sweep step stops on an unconverged point (oracle, answers.md) | `models/bsim4/bsim4_dc12`, `bsim4_dc13` |
 | 15 | small-diff | Noise-floor and LTspice-convergence cases: VBIC m=7 substrate gmin current 1.7% (`vbic_ac5`), LTspice's own non-monotonic sweep (`vbic_dc1`), JFET/MESFET Is at exactly Vds=0 where LTspice reports mA from an unconverged point (`types_jfet_mesfet`), VDMOS gate current at the fA level (`vdmos_temp1`) | `models/vbic/vbic_ac5`, `vbic_dc1`, `models/types/types_jfet_mesfet`, `models/vdmos/vdmos_temp1` |
 
 These 15 groups cover all 31 remaining cases (#2 and #11 are fixed).
@@ -118,10 +118,12 @@ These 15 groups cover all 31 remaining cases (#2 and #11 are fixed).
 
 The library branches (Discretes, ICs, Passives and misc) ran their datasheet test circuits
 against LTspice and against the datasheets. The library test circuits are in
-`conformance/circuits/library/`. Of the 347 library test circuits, 340 match their LTspice
-goldens; the 7 known differences are engine differences found with the library-2 parts
-(`LM4040-2.5/-4.1/-5.0`: B-source current convergence; `BSS123`, `EPC2001C`, `C3M0065090D`,
-`C3M0280090D`: VDMOS capacitance ramps), listed in `docs/parity/engine-todo.md`.
+`conformance/circuits/library/`. All 347 library test circuits match their LTspice goldens
+(coverage-tail, 2026-10-09). The 7 that were known differences after library-2 are fixed:
+`LM4040-2.5/-4.1/-5.0` by a B-source current convergence test (an engine bug), and `BSS123`,
+`EPC2001C`, `C3M0065090D`, `C3M0280090D` by averaging the capacitance-ramp currents in the test
+(not an engine difference: both engines ring alike on those currents and the point reads
+sampled the ringing on grids a few ns apart; `docs/parity/engine-todo.md`).
 
 ### Discretes
 
@@ -154,7 +156,9 @@ No engine bugs reported.
   LTspice does (`schematic/ts_adev_com` against its LTspice `-netlist` golden).
 - **No simulator element for the U+00D6 (Ö) transconductance device** (`SpecialFunctions/odev`,
   `odev2`; parameters Gm1, Gm2, Ibias). The symbol netlists to `Ö§U1 OUT +V -V -IN +IN` as in
-  LTspice, but tspice-sim has no device for it.
+  LTspice, but tspice-sim has no device for it. Not implemented: no behavioural spec documents
+  its equations (re/docs only records the symbol, pin order and parameter names), so it stays
+  "unsupported when instantiated" (answers.md, "Coverage-tail oracle probes").
 
 ### Model coverage sweep (engine bugs, by device)
 
@@ -162,9 +166,11 @@ What is left, from `known.txt` and the current run:
 
 - MOS2/MOS3/MOS6 Meyer transients drift from LTspice's time grid on multi-device benches
   (single devices match).
-- BSIM3 `nqsmod`/`acnqsmod` AC NQS model; BSIM4 `rsh` with `nrd`/`nrs` (13% at pA).
-- BSIM2 bulk AC current at the fA scale (B3SOI/BSIM1 `dcauto` are round-off of a 1e-9 ohm
-  instance in both simulators).
+- BSIM3 `nqsmod`/`acnqsmod` AC NQS model. BSIM4 `rsh` with `nrd`/`nrs` is an LTspice
+  convergence artefact (one sweep point; its own `.op` agrees with tspice, oracle).
+- BSIM2 small-signal: LTspice has f^2 real parts in the gate and bulk currents and a bulk
+  transcapacitance that the quasi-static BSIM2 charge model does not have (B3SOI/BSIM1 `dcauto`
+  are round-off of a 1e-9 ohm instance in both simulators).
 - IGBT: reverse-biased leakage (nA level), `tau=1e-4` off-state leakage 1.3%, off-state
   Coss/Crss 10-20% (doubling Agd raises LTspice's Crss only 1.55x, against 2x in the Hefner
   model).
@@ -209,7 +215,7 @@ largest failing harness check from `conformance/REPORT.json`.
 | # | Class | Circuit | Status | What differs | Worst check |
 |---:|---|---|---|---|---|
 | 1 | wrong-result | `conformance/circuits/coverage/models/bjt/bjt_dc7.cir` | known-diff | bvcbo=5 at Vc=5 V is bistable (avalanche latch through Rb): at Vb=0.3..0.7 LTspice and tspice settle on different branches of the nested .dc sweep (LTspice low at 0.3 then high from 0.4, tspice the other way); the multiplication itself agrees (bvcbo=4/20, nbvcbo=10 within 0.4%) | run 3 Ib(Qbvcbo1) nrms: nrms 5.488e-1, max 1.000e0 (scale 7.5040e-3, 11 pts) |
-| 2 | wrong-result | `conformance/circuits/coverage/models/bsim2/bsim2_ac.cir` | known-diff | BSIM2 bulk AC current I(Vb) 72% off (fA scale) | I(Vb) nrms: nrms 1.720e-1, max 7.249e-1 (scale 1.4070e-11, 22 pts) |
+| 2 | unsupported | `conformance/circuits/coverage/models/bsim2/bsim2_ac.cir` | known-diff | LTspice's BSIM2 small-signal gate and bulk currents have f^2 real parts and a bulk transcapacitance beyond the quasi-static charge model; I(Vb) 72% off (fA scale) | I(Vb) nrms: nrms 1.720e-1, max 7.249e-1 (scale 1.4070e-11, 22 pts) |
 | 3 | wrong-result | `conformance/circuits/coverage/models/ekv/ekv_dcauto1.cir` | known-diff | I(Vd) is not minus the sum of the reported Id(M) in LTspice (1.1e-10 vs 5.9e-10 A at Vd=3 V, 121 devices; every Id(M) agrees): its drain-junction gmin is in Id but not in the circuit | run 1 I(Vd) nrms: nrms 2.718e0, max 4.360e0 (scale 1.1027e-10, 4 pts) |
 | 4 | wrong-result | `conformance/circuits/coverage/models/mos2/mos2_tran_cgdo.cir` | known-diff | trapezoidal ringing on the drain after turn-off (Qd constant, the companion current alternates); its amplitude and the 0.5 ns grid it is sampled on depend on the Newton iterates at the edge, so a few-ps time shift fails the interpolated nrms. A single device (one MOS per circuit) follows LTspice's grid exactly | V(dbase) nrms: nrms 4.363e-2, max 6.349e-2 (scale 5.2821e0, 1052 pts) |
 | 5 | wrong-result | `conformance/circuits/coverage/models/mos2/mos2_tran_cgso.cir` | known-diff | trapezoidal ringing on the drain after turn-off (Qd constant, the companion current alternates); its amplitude and the 0.5 ns grid it is sampled on depend on the Newton iterates at the edge, so a few-ps time shift fails the interpolated nrms. A single device (one MOS per circuit) follows LTspice's grid exactly | V(dcgso0) nrms: nrms 4.858e-2, max 1.276e-1 (scale 5.4120e0, 1063 pts) |
@@ -223,8 +229,8 @@ largest failing harness check from `conformance/REPORT.json`.
 | 13 | round-off (both) | `conformance/circuits/coverage/models/b3soi/b3soi_dcauto11.cir` | known-diff | round-off (both simulators): the rsh=1e-9 (and rbody=1e-9) instances put a 1e9 S conductance on node d, so I(Vd) is one ulp of V(d) times 1e9 (LTspice -2^-23..-2^-21 A, ours a few pA); every device current agrees (same as bsim1_dcauto1, checked there with the oracle) | run 1 I(Vd) nrms: nrms 5.728e-1, max 1.000e0 (scale 4.7684e-7, 4 pts) |
 | 14 | round-off (both) | `conformance/circuits/coverage/models/bsim1/bsim1_dcauto1.cir` | known-diff | round-off (both simulators): the rsh=1e-9 instance puts a 1e9 S drain conductance on node d, so I(Vd) and I(Vb) carry one ulp of V(d) times 1e9 (LTspice -2^-23..-2^-21 A, ours 0); without Mrsh1/Mrsh2 both agree to 1e-9 (oracle); every device current agrees | run 1 I(Vd) nrms: nrms 5.728e-1, max 1.000e0 (scale 4.7684e-7, 4 pts) |
 | 15 | unsupported | `conformance/circuits/coverage/models/bsim3/bsim3_ac3.cir` | known-diff | nqsmod/acnqsmod (and elm which only acts with nqsmod) non-quasi-static AC model; dtoxcv=1n differs 6% at 10 GHz | Ig(Melm0) nrms: nrms 9.467e-2, max 4.258e-1 (scale 5.0628e-4, 22 pts) |
-| 16 | small-diff | `conformance/circuits/coverage/models/bsim4/bsim4_dc12.cir` | known-diff | rsh>0 with nrd/nrs: off-state leakage Is 13% off (pA level) | run 1 Is(Mrsh1) nrms: nrms 2.423e-2, max 6.411e-2 (scale 1.0000e-12, 7 pts) |
-| 17 | small-diff | `conformance/circuits/coverage/models/bsim4/bsim4_dc13.cir` | known-diff | instance nrd/nrs with rsh=10: off-state leakage Is 13% off (pA level) | run 1 Is(Mipnrd2) nrms: nrms 2.423e-2, max 6.411e-2 (scale 1.0000e-12, 7 pts) |
+| 16 | small-diff | `conformance/circuits/coverage/models/bsim4/bsim4_dc12.cir` | known-diff | LTspice convergence: Is 13% low at Vd=0.5 V only (pA level); LTspice's own .op at that point agrees with tspice | run 1 Is(Mrsh1) nrms: nrms 2.423e-2, max 6.411e-2 (scale 1.0000e-12, 7 pts) |
+| 17 | small-diff | `conformance/circuits/coverage/models/bsim4/bsim4_dc13.cir` | known-diff | LTspice convergence: Is(Mipnrd2) 13% low at Vd=0.5 V only (pA level); LTspice's own .op at that point agrees with tspice | run 1 Is(Mipnrd2) nrms: nrms 2.423e-2, max 6.411e-2 (scale 1.0000e-12, 7 pts) |
 | 18 | small-diff | `conformance/circuits/coverage/models/diode/diode_tran_tt.cir` | known-diff | reverse-recovery snap-off, compared by edge timing; V(ntt2) nrms 7.9e-3 (limit 5e-3) since the backward-Euler restart on charge-current ringing (diode/trr_ring) also fires on the tt=1n diode just after the 200 ns edge (decaying ringing of 0.9 mA). Without that restart this case passes and trr_ring fails | V(ntt2) nrms: nrms 7.942e-3, max 2.963e-1 (scale 2.0690e0, 1056 pts) |
 | 19 | small-diff | `conformance/circuits/coverage/models/igbt/igbt_dc2.cir` | known-diff | tau=1e-4 off-state leakage 1.3% off | run 2 Ic(Ztau2) nrms: nrms 7.249e-3, max 1.256e-2 (scale 1.7278e-7, 11 pts) |
 | 20 | small-diff | `conformance/circuits/coverage/models/igbt/igbt_noise_kf.cir` | known-diff | kf=1e-16 (near-off device): small-signal gain 10% low below 1 kHz and 5% high above 10 kHz (off-state capacitances, see ENGINE-STATUS); the noise vectors match | Id(m1:Z1): ours 0.000000000019786039171000316+0i vs LTspice -0.00000000002563656931367564+0i |

@@ -1,5 +1,5 @@
 * MOSFET BSIM4 (level 14), dc bench: rsh jss jsws jswgs njs ijthsfwd ijthsrev bvs xjbvs jtss njts vtss
-* tspice: tier=known-diff reason="small-diff: rsh>0 with nrd/nrs: off-state leakage Is 13% off (pA level)"
+* tspice: tier=known-diff reason="small-diff (LTspice convergence): only at Vd=0.5 V, Vg=0 does LTspice give Is(Mrsh1/2) 4.311e-13 A (ours 4.952e-13, the other 6 points agree to 1e-17 A); the same device in an .op at Vd=0.5 V, or swept in 0.25 V steps, gives 4.952e-13 in LTspice too (oracle, answers.md), so its 0.5 V step from Vd=0 stops on an unconverged point"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -0.5
