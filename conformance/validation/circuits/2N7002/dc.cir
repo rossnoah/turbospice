@@ -1,0 +1,36 @@
+* 2N7002 held-out DC checks (Nexperia 2N7002 Rev. 7, Table 7 limits and Fig. 8): RDS(on) at
+* VGS = 10 V, ID = 500 mA vs Tj; drain leakage at 48 V; VGS(th) at 0.25 mA (VDS = VGS) at
+* 150 and -55 C; body-diode VSD at 300 mA.
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.mos
+Vg g 0 10
+Ir1 0 r1 0.5
+M1 r1 g 0 0 2N7002
+Ir2 0 r2 0.5
+M2 r2 g 0 0 2N7002 temp=150
+Ir3 0 r3 0.5
+M3 r3 g 0 0 2N7002 temp=100
+Ir4 0 r4 0.5
+M4 r4 g 0 0 2N7002 temp=-55
+Vl1 l1 0 48
+Ml1 l1 0 0 0 2N7002
+Vl2 l2 0 48
+Ml2 l2 0 0 0 2N7002 temp=150
+It1 0 t1 0.25m
+Mt1 t1 t1 0 0 2N7002 temp=150
+It2 0 t2 0.25m
+Mt2 t2 t2 0 0 2N7002 temp=-55
+Is1 0 s1 0.3
+Md1 0 0 s1 s1 2N7002
+.op
+.meas op ron find V(r1)/0.5
+.meas op ron_150 find V(r2)/0.5
+.meas op ron_100 find V(r3)/0.5
+.meas op ron_cold find V(r4)/0.5
+.meas op idss find -I(Vl1)
+.meas op idss_150 find -I(Vl2)
+.meas op vth_150 find V(t1)
+.meas op vth_cold find V(t2)
+.meas op vsd find V(s1)
+.end
