@@ -1,7 +1,7 @@
 # Engine parity status
 
-Measured 2026-10-08 on `main` after merging wf_004c347c-8c4-1..6 (front end, MOS/JFET/MESFET,
-power devices, BJT/EKV/HiSIM-HV/CPL/options, library fixes, transient accuracy), with a release
+Measured 2026-10-09 on `main` after merging wf_bf86a224-06d-1..4 (`.digital` event-driven
+logic kernel, coverage tail, performance, library-2), with a release
 build (`target/release/tspice`). LTspice 26.1.1 (headless, via `re/scripts/ltspice-run`) is the
 oracle.
 
@@ -9,16 +9,16 @@ oracle.
 
 | Measure | Result |
 |---|---|
-| Conformance harness, core suite | 407 tests: **404 pass, 3 known-diff, 0 fail**, 0 error (was 388: 384 pass, 4 known-diff) |
-| Conformance harness, everything | 1,558 tests: **1,511 pass, 47 known-diff, 0 fail, 0 error, 0 skipped** after the library-2 fix round (A-device Trise inertial delay fixed, so `behavioral/adev_trise_inertial` passes; long 74LVC1G04 chains solve their operating point; 3 library circuits added: `74LVC1G04_chain`, `glitch_LVC_6N137`, `glitch_DRV5023`). After library-2: 1,555 tests, 1,507 pass, 48 known-diff. Before library-2: 1,440 tests, 1,401 pass, 39 known-diff |
-| Coverage sweep (`coverage/`, 802 cases) | **766 pass (95.5%)**, was 629 of 796 (79.0%): elements 89/93, models 522/551, directives 155/158. No crash, no error-vs-ok left. Details in `docs/parity/COVERAGE.md` |
-| Library test circuits (344) | **344 / 344 run** with tspice; **337 match the LTspice goldens**, 7 known-diff (library-2 parts; B-source current convergence and VDMOS capacitance ramps) |
+| Conformance harness, core suite | 412 tests: **408 pass, 4 known-diff, 0 fail**, 0 error (was 407: 404 pass, 3 known-diff). The new known-diff is `behavioral/bsrc_noise_sense_only` (LTspice drops the noise of a resistor that only B-sources read; library-2) |
+| Conformance harness, everything | 1,568 tests: **1,526 pass, 42 known-diff, 0 fail, 0 error, 0 skipped** (was 1,440: 1,401 pass, 39 known-diff) |
+| Coverage sweep (`coverage/`, 809 cases) | **778 pass (96.2%)**, was 766 of 802 (95.5%): elements 92/95, models 525/552, directives 161/162. No crash, no error-vs-ok left. Details in `docs/parity/COVERAGE.md` |
+| Library test circuits (347) | **347 / 347 run** with tspice; **340 match the LTspice goldens**, 7 known-diff (library-2 parts: B-source current convergence and VDMOS capacitance ramps). Was 231 / 231 |
 | Educational examples (all 82 top-level `.asc`) | **80 / 82 run** (97.6%). The two failures also fail in LTspice: `Royer` (binary model) and `wavein` (`ring.wav` is not shipped) |
 | Applications examples (60 chosen at random, seed 20261007) | **16 / 60 run** (26.7%). All 44 failures use ADI binary models, which only LTspice can run |
 | Applications, not counting binary-model circuits | **16 / 16 run** |
 | All 142 examples | 96 run (67.6%). Not counting binary models: 96 / 97 (99.0%); the one left is `wavein` |
-| Oracle comparisons (11 circuits that ran) | **11 / 11 agree** on the key waveform or `.meas` |
-| Performance (7 long runs, see below) | Machine lightly loaded this time (load average 6-15). tspice faster than LTspice on 5 of 7; slower on MC1648 (7.3 s vs 4.2 s) and the IGBT `.dc` sweep (1.26 s vs 0.80 s). Transient point counts within 10% of LTspice's |
+| Oracle comparisons (11 circuits that ran) | **11 / 11 agree** on the key waveform or `.meas` (re-run 2026-10-09) |
+| Performance (7 long runs, see below) | Load average 3-5. tspice faster than LTspice on 5 of 7; slower on MC1648 (6.1 s vs 3.5 s) and the IGBT `.dc` sweep (1.23 s vs 0.46 s). Transient point counts within 10% of LTspice's |
 
 How the examples were run: each `.asc` was copied alone into a temp folder and run with
 `tspice run --no-store --timeout 180 --ltspice-lib re/extract/lib/lib`, 6 at a time. Exit code 0
@@ -26,35 +26,46 @@ counts as success. The Applications sample is
 `random.Random(20261007).sample(sorted(glob("Applications/*.asc")), 60)`. The harness was run as
 `target/release/tspice-conformance --report conformance/REPORT.md --no-fail`.
 
-Changes against the previous measurement (1,415 tests, 1,208 pass):
+Changes against the previous measurement (2026-10-08, 1,440 tests, 1,401 pass, 39 known-diff):
 
-- 168 tests changed to pass and none got worse. 25 tests are new (19 conformance circuits with
-  oracle goldens from the 8c4 branches, six coverage cases); all pass.
-- The 36 `library/` failures, the coverage error (`mextram_dcauto1`) and the 12 skipped
-  coverage cases are gone (CPL P element, instance string values, LNPN/LPNP and NVDMOS/PVDMOS,
-  `{'expr'}`, `E table={...}`, `.tf` `#` names in `.meas`, PWL REPEAT from 0, HiSIM-HV CONQS=1).
-- Core known differences: `ekv/ac_clm` now passes (EKV small signal fitted to LTspice). The three
-  left are LTspice artefacts: `diode/extras_tran`, `ltra/ltra_rc`, `vbic/qco_tran`.
-- Examples: unchanged (80/82, 16/60). The 44 Applications failures are all binary models.
-- Oracle comparisons: NE555 period within 3.6 ppm (was 6 ppm); LT1761-3 max 0.17% of span (was
-  0.08%; rms 0.011%). LT3007-2.5 regressed, see Performance.
-- Found while merging: the six branches had implemented several features twice (`.machine`,
-  capacitor `Lser`, diode `n=`/`rpar=`, `topologycheck=0`, JFET impact ionisation, `t_abs`). The
-  merge keeps one implementation of each; every test that passed on any branch passes on `main`
-  except `coverage/models/diode/diode_tran_tt` (see COVERAGE.md, #13). `.machine` inside a
-  `.subckt` (LTspice accepts it and runs it per instance) was rejected after the merge and is
-  restored.
+- 128 tests are new, all from the merged branches: 116 library-2 circuits (340 of the 347
+  library circuits pass; the 7 known differences are engine differences listed in
+  `docs/parity/engine-todo.md`), 7 coverage cases (all pass) and 5 core tests
+  (`behavioral/adev_trise_inertial`, three `timestep/pwl_corner_after_pulse*` cases, all pass;
+  `behavioral/bsrc_noise_sense_only`, a known difference).
+- Five known differences now pass (coverage tail): `a_misc_digital`, `machine_counter`,
+  `machine_state_out`, `bsim3_noise_nlev`, `bsim3_dc10`. No test got worse.
+- New: `.digital` blocks, a TurboSpice extension (event-driven 4-state logic with A/D and D/A
+  bridges; `docs/spec/digital.md`). Not an LTspice feature, so it has no oracle tests; it is
+  tested in `crates/tspice-sim/tests/digital.rs`.
+- Performance workstream: outputs byte-identical, 15-25% fewer instructions on the long runs
+  (`docs/bench/PERF.md`); the `tspice-perf` counters moved with the coverage-tail changes
+  (LTspice's single-precision first step, the PULSE-corner restart) and the baseline was
+  re-recorded.
+- Examples: unchanged (80/82, 16/60). Oracle comparisons: unchanged within the measurement
+  except NE555 (period 6.5 ppm against 3.6 ppm, the last of 36 edges 0.16 µs late against
+  0.09 µs) and ADA4627 (1,493 points against 1,456; error unchanged).
+
+Earlier (2026-10-08, 8c4 merges, against 1,415 tests and 1,208 pass): 168 tests changed to
+pass; the 36 `library/` failures, the coverage error and the 12 skipped coverage cases went;
+`ekv/ac_clm` passes. The six 8c4 branches had implemented several features twice; the merge
+kept one implementation of each.
 
 ## Conformance
 
-The three core known differences are each an LTspice numerical artifact:
+Three of the four core known differences are LTspice numerical artifacts:
 `diode/extras_tran` (LTspice's stored-charge recovery rings), `ltra/ltra_rc` (LTspice diverges
 on RC LTRA lines) and `vbic/qco_tran` (LTspice's transient steady state depends on the time step
-when Qco > 0). The reasons are in `conformance/REPORT.md` and `re/docs/spec/answers.md`.
+when Qco > 0). The fourth, `behavioral/bsrc_noise_sense_only`, is LTspice leaving out the
+thermal noise of a resistor whose node only B-source expressions read. The reasons are in
+`conformance/REPORT.md` and `re/docs/spec/answers.md`. The seven library known differences
+(`LM4040-*`: B-source current convergence below 40 uA; `BSS123`, `EPC2001C`, `C3M0065090D`,
+`C3M0280090D`: VDMOS capacitance ramps with Cgd, Cgs and series resistances) are engine
+differences, listed in `docs/parity/engine-todo.md`.
 
-The 36 coverage known differences are listed and grouped in `docs/parity/COVERAGE.md`: 16
-wrong-result (four of them LTspice artefacts or a bistable circuit), 1 unsupported (BSIM3
-`nqsmod`/`acnqsmod`), 19 small-diff.
+The 31 coverage known differences are listed and grouped in `docs/parity/COVERAGE.md`: 15
+wrong-result (six of them LTspice artefacts, round-off or a bistable circuit), 1 unsupported
+(BSIM3 `nqsmod`/`acnqsmod`), 15 small-diff.
 
 ## Failure groups (46 of 142 runs)
 
@@ -81,35 +92,32 @@ same order, as LTspice, except the four IGBT internal vectors.
 | Educational/BandGaps | `.dc temp` | `V(a)..V(d)` | max relative error 7.2e-7 (float32 precision) |
 | Educational/curvetrace | nested `.dc V1 ... I1 ...` | `Ic(Q1)` | max relative error 2.3e-7 |
 | Educational/DCopPnt | `.op` | every node and current | max relative error 1.6e-6 |
-| Educational/NE555 | `.tran 30m` | `V(3)` rising edges at 7 V | 36 edges in both. Mean period 707.624 µs vs 707.622 µs (3.6 ppm). The last edge is 0.09 µs late |
+| Educational/NE555 | `.tran 30m` | `V(3)` rising edges at 7 V | 36 edges in both. Mean period 707.626 µs vs 707.622 µs (6.5 ppm). The last edge is 0.16 µs late |
 | Educational/TwoTau | `.tran` | `V(c)` | max error 0.12% of span, rms 0.07%. Final value −0.67166 vs −0.67037 |
 | Educational/IGBT | nested `.dc` | `Ic(Z1)` | max error 2.3e-5 of span |
-| Applications/ADA4627 | `.tran` | `V(out)` | max error 0.023% of span, rms 0.011%; 1,456 points vs 1,474 |
+| Applications/ADA4627 | `.tran` | `V(out)` | max error 0.023% of span, rms 0.010%; 1,493 points vs 1,474 |
 | Applications/LT1761-3 | `.tran` | `V(out)` | max error 0.17% of span, rms 0.011%, final value equal; 1,110 points vs 1,115 |
 
 ## Performance
 
-Each circuit was run alone, LTspice first, then tspice. LTspice times are its own "Total elapsed
-time"; tspice times are wall-clock for `tspice run` (parse, netlist and write included). The
-machine was lightly loaded (load average 6-15; the previous measurement ran at 110-170, which
-inflated LTspice's times far more than tspice's, so the old speed-ups do not hold). Where two
-tspice times are given, the circuit was run twice.
-
-These tspice times predate the performance workstream of 2026-10-08
-([docs/bench/PERF.md](../bench/PERF.md)), which left every output
-byte-identical and cut the instructions executed on MC1648 by 14%, on P2 by
-20%, on Electrometer by 18% and on Pierce by 24%. The IGBT `.dc` sweep is
-unchanged (its time is in the model's inner solves).
+Each circuit was run alone, LTspice first, then tspice (2026-10-09, after the 06d merges, so
+with the performance workstream's changes). LTspice times are its own "Total elapsed time";
+tspice times are wall-clock for `tspice run` (parse, netlist and write included), run twice.
+The load average was 3-5 (LTspice's times move a lot with the load: the IGBT sweep took 0.80 s
+at load 6-15 and 0.46 s now; MC1648 4.2 s and 3.5 s). MC1648 and P2 save a compressed
+waveform with only a few points per oscillation, so their periods are the median spacing of
+the rising mid-level crossings in the second half of the run (the previous table used
+another estimate; the two are not comparable).
 
 | Example | tspice points | LTspice points | tspice | LTspice | Agreement |
 |---|---:|---:|---:|---:|---|
-| LT3007-2.5 | 1,133 | 1,253 | 0.05 s | 0.08 s | The start-up edge of V(out) is 34 µs late (crosses 1.25 V at 180.3567 ms, LTspice 180.3222 ms), so the interpolated error peaks at 41% of span on the edge (rms 4.4%). Before the 8c4-6 merge it was 0.2 µs (0.41% max): the B-source transition location causes it (`TSPICE_NO_TRANSITION=1` restores it). See engine-todo |
-| LT1761-3 | 1,110 | 1,115 | 0.05 s | 0.08 s | V(out) max 0.17%, rms 0.011% |
-| ADG5248F | 16,277 | 16,985 | 0.55 s | 1.19 s | median node rms 0.035% |
-| MC1648 | 237,393 | 223,412 | 7.3 / 7.8 s | 4.2 s | V(out) period 28.816 ns vs 28.814 ns (0.007%) |
-| Electrometer | 793,747 | 818,788 | 22.7 / 23.0 s | 24.2 s | V(out) max 0.039%, rms 0.013% |
-| P2 | 221,709 | 218,459 | 11.2 / 8.4 s | 10.8 s | V(n010) period 209.93 ns vs 209.92 ns (0.006%) |
-| IGBT (Educational, `.dc`) | 125,005 | 125,005 | 1.27 / 1.26 s | 0.80 s | Ic max 2.3e-5 of span |
+| LT3007-2.5 | 1,133 | 1,253 | 0.04 / 0.03 s | 0.08 s | The start-up edge of V(out) is 30 µs late (crosses 1.25 V at 180.3576 ms, LTspice 180.3274 ms), so the interpolated error peaks at 41% of span on the edge (rms 4.4%). Before the 8c4-6 merge it was 0.2 µs (0.41% max): the B-source transition location causes it (`TSPICE_NO_TRANSITION=1` restores it). See engine-todo |
+| LT1761-3 | 1,110 | 1,115 | 0.02 / 0.02 s | 0.08 s | V(out) max 0.17%, rms 0.011% |
+| ADG5248F | 16,292 | 16,985 | 0.47 / 0.48 s | 1.00 s | median node rms 0.035% |
+| MC1648 | 238,889 | 223,412 | 6.1 / 6.2 s | 3.5 s | V(out) median period 28.802 ns vs 28.807 ns (0.02%) |
+| Electrometer | 793,738 | 818,788 | 17.5 / 18.1 s | 19.2 s | V(out) max 0.039%, rms 0.013% |
+| P2 | 221,840 | 218,459 | 7.1 / 7.1 s | 8.2 s | V(n010) median period 203.07 ns vs 203.09 ns (0.01%) |
+| IGBT (Educational, `.dc`) | 125,005 | 125,005 | 1.24 / 1.23 s | 0.46 s | Ic max 2.3e-5 of span |
 
 ## Missing features and open work, by priority
 
@@ -133,10 +141,12 @@ unchanged (its time is in the model's inner solves).
    LTspice steps edge-end to edge-end (first step 160 ns, then doubling). Steady state is detected
    on the same cycle, but the reported time is half a rise time earlier and the kept cycles have
    441 points against 281.
-4. Coverage sweep mismatches (`docs/parity/COVERAGE.md`, 36 left): MOS2/MOS3/MOS6 Meyer
-   transients on multi-device benches, BSIM3 `nlev` flicker noise, the `rand()` generator, one
-   parameter group each of the B3SOI/BSIM1 sweeps, then small-diffs: switch and A-device event
-   timing, `.machine` rule crossing, IGBT off-state leakage and capacitances. Library-reported:
+4. Coverage sweep mismatches (`docs/parity/COVERAGE.md`, 31 left): MOS2/MOS3/MOS6 Meyer
+   transients on multi-device benches, the `rand()` generator, BSIM2 bulk AC current, then
+   small-diffs: switch and A-device event timing, IGBT off-state leakage and capacitances,
+   BSIM4 `rsh` leakage. Library-2 known differences: B-source current convergence (LM4040) and
+   VDMOS capacitance ramps (BSS123, EPC2001C, C3M0065090D, C3M0280090D); the `bridge_tiny_rs_1u`
+   bench stall (engine-todo). Library-reported:
    A-device unconnected pins netlisted as `0` instead of com, no Ö (odev) element.
 
    Done in the 8c4 workstreams: front end (string values, `{'expr'}`, `E table=`, PWL REPEAT
