@@ -583,7 +583,12 @@ impl ADev {
                 } else {
                     start
                 };
-                if t <= start {
+                // a Td-only output has switched at its breakpoint itself
+                // (oracle: coverage/elements/a_gate_timing, BUF Td=500n is
+                // high at the 1.51 us breakpoint)
+                if dur <= 0.0 && t >= start - 1e-12 * start.abs() {
+                    to
+                } else if t <= start {
                     from
                 } else if dur <= 0.0 || t >= start + dur {
                     to
@@ -1194,8 +1199,22 @@ impl DeviceGroup for ADevGroup {
                 // with the trapezoidal rule (the ramp lags by half a step)
                 dt = dt.min(1e300);
             } else if d.cout > 0.0 {
-                dt = dt.min(c.charge_step(d.st + S_Q6));
-                dt = dt.min(c.charge_step(d.st + S_Q7));
+                // Cout (and Tau) bound the step, except the step in which
+                // the output decision changes: LTspice steps 10 ns over a
+                // gate's input edge and switches a Cout=1n Rout=200 and a
+                // Tau=300n output inside that step (oracle:
+                // coverage/elements/a_gate_timing, V(o_cout) = 1/41 at the
+                // first point, the trapezoidal value), then steps 10 ns,
+                // 11 ns, 11.4 ns
+                let (s0, s1) = (&c.st.s[0][d.st..], &c.st.s[1][d.st..]);
+                let changed = d.kind.digital()
+                    && d.pins_logic(s0[S_L], s0[S_C]) != d.pins_logic(s1[S_L], s1[S_C]);
+                if changed {
+                    dt = dt.min(1e300);
+                } else {
+                    dt = dt.min(c.charge_step(d.st + S_Q6));
+                    dt = dt.min(c.charge_step(d.st + S_Q7));
+                }
             }
             // a COUNTER's transitions do not bound the step (oracle: a
             // Trise=2u counter is stepped over at hmax 1.95 us)
