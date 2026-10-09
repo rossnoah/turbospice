@@ -338,6 +338,7 @@ fn build_ref<'a>(
     let mut cands: Vec<(String, &RunResult, bool, Option<f64>)> = engines
         .iter()
         .filter(|e| Some(e.as_str()) != exclude)
+        .filter(|e| !crate::engine::SCORE_ONLY.contains(&e.as_str()))
         .filter_map(|e| ref_run(case, runs, e).map(|(r, c, d)| (e.clone(), r, c, d)))
         .collect();
     if cands.iter().any(|c| c.2) {
@@ -402,7 +403,7 @@ pub fn score_case(case: &Case, runs: &Runs, engines: &[String]) -> CaseReport {
     let mut out = Vec::new();
     let supported: Vec<String> = engines
         .iter()
-        .filter(|e| case.meta.supports(e))
+        .filter(|e| case.supports(e))
         .cloned()
         .collect();
     for e in &supported {

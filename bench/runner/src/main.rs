@@ -215,7 +215,7 @@ fn main() -> Result<()> {
         .and_then(|v| v.as_f64())
     {
         eprintln!("LTspice emulation factor (Rosetta 2): {f:.2}");
-        for i in infos.iter_mut().filter(|i| i.name == "ltspice") {
+        for i in infos.iter_mut().filter(|i| engine::is_wine(&i.name)) {
             i.emulation = Some(f);
         }
     }
@@ -243,11 +243,12 @@ fn main() -> Result<()> {
             modes.extend(dialect::reference_modes(c));
         }
         for e in &engines {
-            if !c.meta.supports(e) {
+            if !c.supports(e) {
                 continue;
             }
             let info = info_of(e);
-            for &m in &modes {
+            let score_only = engine::SCORE_ONLY.contains(&e.as_str());
+            for &m in modes.iter().filter(|&&m| m == Mode::Default || !score_only) {
                 let key = job_key(&info, &stamps[e], c, m);
                 let forced = args.force.iter().any(|f| f == e || f == "all")
                     || (m == Mode::Default
@@ -347,7 +348,7 @@ fn main() -> Result<()> {
     };
     let refs: Vec<&Job> = todo.iter().filter(|j| j.mode != Mode::Default).collect();
     let (lt, native): (Vec<&Job>, Vec<&Job>) =
-        refs.into_iter().partition(|j| j.engine == "ltspice");
+        refs.into_iter().partition(|j| engine::is_wine(&j.engine));
     std::thread::scope(|s| {
         let lt_pool = rayon::ThreadPoolBuilder::new()
             .num_threads(args.lt_jobs.max(1))

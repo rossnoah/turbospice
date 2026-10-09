@@ -14,7 +14,7 @@ cargo build --release -p tspice-cli
 cargo build --release -p tspice-cli --target x86_64-apple-darwin   # for the calibration only
 python3 bench/calib/calibrate.py               # Rosetta/Wine calibration -> docs/bench/CALIBRATION.json
 cargo run --release -p tspice-bench -- \
-    --engines tspice,ltspice,ngspice --timing-reps 3 --report docs/bench/REPORT.md
+    --engines tspice,ltspice,ngspice,qspice --timing-reps 3 --report docs/bench/REPORT.md
 ```
 
 Useful flags: `--filter rc_,buck` (substring of `category/name`), `--no-tight` (skip the reference
@@ -31,7 +31,21 @@ each timed run N times, keep the fastest), `--tspice path/to/binary`, `--jobs N`
 | LTspice 26.1.1 | `re/scripts/ltspice-run` (headless, CrossOver/Wine bottle; the Windows x86-64 build, translated by Rosetta 2). At most 2 concurrent runs | used |
 | ngspice 47 | `ngspice -b -r out.raw` (Homebrew build, KLU available, SPARSE used by default) | used |
 | Xyce | — | **unavailable**: no Homebrew or conda-forge package for macOS arm64, and a source build needs Trilinos. The runner detects a `Xyce` binary on `PATH` and reports it, but has no adapter yet |
-| QSPICE | — | **skipped**: Windows-only. It could in principle run in the existing CrossOver bottle (install `QSPICE64.exe` from Qorvo into the bottle, then call `QSPICE64.exe -binary netlist.cir` through `bin/wine --bottle=default` exactly as `ltspice-run` does; it writes a `.qraw` that would need its own reader). That needs a vendor download with a login and a new raw reader, so it is out of scope for this round |
+| QSPICE (QSPICE64.exe, build Oct 6 2026) | `re/scripts/qspice-run` (headless, in its own Wine prefix `re/runtime/qspice-bottle`, separate from the LTspice bottle; the Windows x86-64 build under Rosetta 2). At most 2 concurrent runs. Install and oracle notes: `re/docs/qspice/oracle.md` | used, **scored only** (see below) |
+
+**QSPICE is scored, not a voter.** It joined after the reference set was established, and every
+Wine run costs about 1 s of start-up (0.6 to 1.1 s measured; 5 to 8 s when the machine is
+heavily loaded). So it gets only the timed default run (no `tight`/`tight2`/`capped`
+reference runs), and it is left out of the leave-one-out consensus (`engine::SCORE_ONLY`). It
+is graded against the analytic truth where there is one, else against the consensus of the
+other engines' reference runs. Adding it leaves every other engine's score unchanged. The
+dialect adapter only renumbers VBIC from LTspice's `level=9` to QSPICE's `level=4` (as for
+ngspice). Cases using a model QSPICE doesn't have are counted as unsupported, not as failures
+(`dialect::engine_lacks`; today only the `txl` lossy line). Its inductors are already ideal by
+default, so no `Rser=0` is needed. It writes full float64 data without compression, so no `numdgt`/`plotwinsize`
+(it rejects `plotwinsize` as an unknown option). Its noise output is a power spectral
+density (`V(onoise_spectrum)` in V²/Hz). The reader (`wave::read_qspice_raw`) maps it to
+`onoise` and takes the square root.
 
 ### Timing
 
@@ -39,6 +53,12 @@ What is timed:
 
 - **TurboSpice and ngspice**: wall time of the whole process (parse, simulate, write the .raw).
   Both run natively (arm64).
+- **QSPICE**: like LTspice, its own "Total elapsed time" from the console log (`-o`), with the
+  same as-run / native-x86 bracket and the same emulation factor (an assumption: QSPICE's code
+  is not calibrated separately). The process wall time through `qspice-run` is kept as `proc_s`.
+  Its timed runs in the current report were made at a load average of about 20 to 25. A first
+  set made at a load of about 200 (while other jobs were running) was discarded with
+  `--force-default qspice`: QSPICE's own clock is wall time and was inflated up to 10x.
 - **LTspice**: its own "Total elapsed time" from the .log. LTspice is a Windows x86-64 program;
   here it runs under Wine (CrossOver) with Rosetta 2 translating its code. The elapsed time leaves
   out the Wine start-up, the copy of the job into and out of the bottle, and LTspice's process
@@ -302,4 +322,4 @@ recomputed from the cache on every invocation.
   end is a measurement of LTspice on native hardware.
 - The machine is shared with other jobs while the suite runs; the load average is recorded and
   printed. Timing repetitions (fastest of 3) reduce, but don't remove, that noise.
-- Xyce and QSPICE are not included (see Engines).
+- Xyce is not included, and QSPICE is scored only, not part of the reference (see Engines).

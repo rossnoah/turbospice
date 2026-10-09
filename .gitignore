@@ -19,3 +19,10 @@ conformance/work/
 .claude/worktrees/
 scratch/
 tspice.state
+# QSPICE (Qorvo): never commit its binaries, installer, downloaded payload, help, examples or outputs.
+# The bottle lives under re/runtime/ (ignored above); help/examples copies under re/extract/ (ignored above).
+re/runtime/qspice-bottle/
+re/extract/qspice/
+InstallQSPICE*.exe
+*.qraw
+*.qsch.bak

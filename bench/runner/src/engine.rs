@@ -9,7 +9,18 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-pub const ALL_ENGINES: [&str; 4] = ["tspice", "ltspice", "ngspice", "xyce"];
+pub const ALL_ENGINES: [&str; 5] = ["tspice", "ltspice", "ngspice", "qspice", "xyce"];
+
+/// Engines that are scored but do not vote in the leave-one-out reference consensus and get
+/// no reference (tight) runs: QSPICE was added after the reference set was established, and
+/// its Wine runs are slow. It is graded against the truth or the other engines' consensus.
+pub const SCORE_ONLY: [&str; 1] = ["qspice"];
+
+/// Engines run through Wine (x86-64 under Rosetta 2): timed by their own elapsed time,
+/// reference runs in the small Wine pool.
+pub fn is_wine(engine: &str) -> bool {
+    matches!(engine, "ltspice" | "qspice")
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -73,6 +84,9 @@ impl Ctx {
     pub fn ltspice_script(&self) -> PathBuf {
         self.root.join("re/scripts/ltspice-run")
     }
+    pub fn qspice_script(&self) -> PathBuf {
+        self.root.join("re/scripts/qspice-run")
+    }
 }
 
 fn which(bin: &str) -> Option<PathBuf> {
@@ -124,6 +138,16 @@ pub fn detect(ctx: &Ctx, name: &str) -> EngineInfo {
                 }
             } else {
                 info.note = "ngspice not on PATH (brew install ngspice)".into();
+            }
+        }
+        "qspice" => {
+            let exe = ctx
+                .root
+                .join("re/runtime/qspice-bottle/drive_c/users/crossover/QSPICE/QSPICE64.exe");
+            info.available = ctx.qspice_script().is_file() && exe.is_file();
+            info.version = "QSPICE64 (Wine/CrossOver)".into();
+            if !info.available {
+                info.note = "re/runtime/qspice-bottle (local QSPICE oracle) not present".into();
             }
         }
         "xyce" => {
@@ -467,6 +491,57 @@ pub fn run(
                     Err(e) if r.status.ok() => {
                         r.status = Status::Fail;
                         r.message = format!("raw: {e}");
+                    }
+                    Err(_) => {}
+                }
+            }
+        }
+        "qspice" => {
+            let mut cmd = Command::new(ctx.qspice_script());
+            cmd.arg(&cir)
+                .env("QSPICE_TIMEOUT", format!("{}", timeout.ceil() as u64))
+                .env("QSPICE_NO_POST", "1");
+            let (_ok, _so, se, wall, to) = run_child(cmd, timeout + 30.0)?;
+            if to || wall > timeout {
+                kill_wine_job(&format!("{stem}.cir"));
+            }
+            r.proc_s = Some(wall);
+            let log = read_log(&dir.join(format!("{stem}.log")));
+            r.engine_s = grab_f64(&log, "Total elapsed time:");
+            // QSPICE's own clock, like LTspice's: no Wine start-up or bottle copies.
+            r.wall_s = r.engine_s.unwrap_or(wall);
+            let raw = dir.join(format!("{stem}.qraw"));
+            let finished = log.contains("Total elapsed time");
+            let fatal = log.contains("Fatal error") || timestep_like(&log);
+            if to || se.contains("timed out") || (!finished && wall >= timeout) {
+                r.status = Status::Timeout;
+                r.message = "timeout".into();
+            } else if raw.is_file() && finished && !fatal {
+                r.status = Status::Ok;
+            } else {
+                r.status = if timestep_like(&log) {
+                    Status::Timestep
+                } else {
+                    Status::Fail
+                };
+                r.message = first_error_lines(&log);
+                if r.message.is_empty() {
+                    r.message = if raw.is_file() {
+                        "no elapsed time in log".into()
+                    } else {
+                        "no .qraw written".into()
+                    };
+                }
+            }
+            if raw.is_file() {
+                match wave::read_qspice_raw(&raw, &wanted) {
+                    Ok((s, pts)) => {
+                        r.signals = s;
+                        r.points = pts;
+                    }
+                    Err(e) if r.status.ok() => {
+                        r.status = Status::Fail;
+                        r.message = format!("qraw: {e}");
                     }
                     Err(_) => {}
                 }

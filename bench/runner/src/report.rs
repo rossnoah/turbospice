@@ -374,6 +374,15 @@ pub fn markdown(inp: &ReportInput) -> String {
                     "; estimated Rosetta slow-down {f:.2}x (see Speed)"
                 ))
             )
+        } else if i.name == "qspice" && i.available {
+            format!(
+                "x86-64 Windows build (QSPICE64.exe) under Wine + Rosetta 2, run by `re/scripts/qspice-run`. Timed by its own \
+                 \"Total elapsed time\" (no Wine start-up){}. Scored only: it gets no reference runs and does not vote in the \
+                 reference consensus (see METHODOLOGY.md)",
+                i.emulation.map_or(String::new(), |f| format!(
+                    "; the LTspice Rosetta slow-down estimate {f:.2}x is applied (see Speed)"
+                ))
+            )
         } else {
             i.note.clone()
         };
@@ -386,10 +395,6 @@ pub fn markdown(inp: &ReportInput) -> String {
             note
         );
     }
-    let _ = writeln!(
-        m,
-        "| qspice | no | - | Windows-only; not installed in the Wine bottle (see METHODOLOGY.md, Engines) |"
-    );
     let _ = writeln!(
         m,
         "\n{} cases in {} categories ({} with an analytic reference).\n",
@@ -774,8 +779,15 @@ fn speed_section(m: &mut String, inp: &ReportInput, all: &[&CaseReport], others:
          second per run). What is left is still slowed down by the x86 emulation, so each LTspice ratio is given as a bracket: \
          **as run** on this Mac, and the **native x86 estimate**, with LTspice's times divided by the emulation factor measured \
          below (what LTspice would take natively on an x86 machine as fast as this one). Timed runs are made one at a time, \
-         interleaved case by case across the engines{}.\n",
-        timing_note(all)
+         interleaved case by case across the engines{}.{}\n",
+        timing_note(all),
+        if inp.engines.iter().any(|e| e == "qspice") {
+            " QSPICE (QSPICE64.exe) is also a Windows x86-64 program run the same way (Wine + Rosetta 2, timed by its own \
+             \"Total elapsed time\"); its ratios get the same bracket with the same emulation factor, which assumes its code \
+             suffers from Rosetta like the calibration code does."
+        } else {
+            ""
+        }
     );
     if let Some(c) = inp.calibration {
         let g = |p: &str| c.pointer(p).and_then(|v| v.as_f64());
@@ -838,33 +850,41 @@ fn speed_section(m: &mut String, inp: &ReportInput, all: &[&CaseReport], others:
             );
         }
     }
-    // Wine overhead seen on every LTspice default run of this report
-    let mut ov = Vec::new();
-    let mut fit = Vec::new();
-    for c in all {
-        if let Some(s) = eng(c, "ltspice").filter(|s| s.status.ok())
-            && let (Some(p), Some(e)) = (s.proc_s, s.engine_s)
-        {
-            ov.push(p - e);
-            fit.push((e, p));
+    // Wine overhead seen on every default run of each Wine engine in this report
+    for (wine_engine, label, out_file) in [
+        ("ltspice", "LTspice", ".raw"),
+        ("qspice", "QSPICE", ".qraw"),
+    ] {
+        if !inp.engines.iter().any(|e| e == wine_engine) {
+            continue;
         }
-    }
-    if !ov.is_empty() {
-        let line = linfit(&fit).map_or(String::new(), |(a, b)| {
+        let mut ov = Vec::new();
+        let mut fit = Vec::new();
+        for c in all {
+            if let Some(s) = eng(c, wine_engine).filter(|s| s.status.ok())
+                && let (Some(p), Some(e)) = (s.proc_s, s.engine_s)
+            {
+                ov.push(p - e);
+                fit.push((e, p));
+            }
+        }
+        if !ov.is_empty() {
+            let line = linfit(&fit).map_or(String::new(), |(a, b)| {
             format!(
                 " A least-squares fit over these runs gives process wall time = {a:.2} s + {b:.3} x elapsed time \
-                 (the slope above 1 is the copy of the .raw out of the bottle)."
+                 (the slope above 1 is the copy of the {out_file} out of the bottle)."
             )
         });
-        let _ = writeln!(
-            m,
-            "Wine overhead on the {} LTspice runs of this report (process wall time minus LTspice's elapsed time): median \
+            let _ = writeln!(
+                m,
+                "Wine overhead on the {} {label} runs of this report (process wall time minus {label}'s elapsed time): median \
              {:.2} s, 10th to 90th percentile {:.2} to {:.2} s.{line}\n",
-            ov.len(),
-            percentile(&ov, 0.5),
-            percentile(&ov, 0.1),
-            percentile(&ov, 0.9)
-        );
+                ov.len(),
+                percentile(&ov, 0.5),
+                percentile(&ov, 0.1),
+                percentile(&ov, 0.9)
+            );
+        }
     }
     let _ = writeln!(
         m,
