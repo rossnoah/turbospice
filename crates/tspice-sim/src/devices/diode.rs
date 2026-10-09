@@ -809,11 +809,17 @@ impl DeviceGroup for DiodeGroup {
                 // -9.547 mA, `diode/trr_kcl`)
                 // Steps at the round-off of the node voltages are not
                 // counted: at a picosecond step a reverse-biased junction's
-                // 2C/h would otherwise ask for femtovolts.
+                // 2C/h would otherwise ask for femtovolts. Nor are charge
+                // current changes below the round-off of the matrix
+                // currents: a mains bridge into 2.2 mF at a 0.1 ns step
+                // (2C/h = 2e7 S at 322 V) dithers its node voltages by
+                // nanovolts, 2 nA through the reverse-biased junctions'
+                // 2Cj/h (bench stiff/bridge_tiny_rs_1u stalled there)
                 let dv = vnew - vold;
                 if c.init != InitMode::Junction
                     && gq_old.is_finite()
                     && dv.abs() > 1e-9 + 1e-12 * vnew.abs()
+                    && (gq_old * dv).abs() > c.i_floor
                     && !c.current_converged(iold + gq_old * dv, iold)
                 {
                     c.noncon += 1;

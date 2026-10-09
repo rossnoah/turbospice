@@ -494,3 +494,39 @@ R2 fb 0 1e3
     let out = real(&ds, "V(out)", 0);
     assert!(close(out[0], 11.875, 1e-3), "{}", out[0]);
 }
+
+/// Mains bridge with Rs = 1 uOhm into 2.2 mF (bench stiff/bridge_tiny_rs_1u):
+/// at 0.1 ns steps the node voltages (322 V behind 2C/h = 2e7 S) dither by
+/// nanovolts, which the reverse-biased junctions' charge-current test
+/// counted as non-convergence on every iteration, so the run stalled at
+/// 5.3 ms. LTspice: 6381 points, V(p2,n) averages 311.5105 V over 60-100 ms.
+#[test]
+fn bridge_with_micro_ohm_rs_completes() {
+    let ds = run("t
+V1 a b SIN(0 325 50)
+Rg b 0 1e9
+.model DB D(Is=1e-12 N=1.1 Rs=1e-06 Cjo=100e-12 Tt=5e-6)
+D1 a p DB
+D2 b p DB
+D3 n a DB
+D4 n b DB
+Rn n 0 1e-3
+Rsrc p p2 1e-05
+C1 p2 n 2200e-6
+RL p2 n 50
+.tran 0.0005 0.1
+.end
+");
+    let t = real(&ds, "time", 0);
+    assert!(t.len() < 20_000, "{} points", t.len());
+    let (p2, n) = (real(&ds, "V(p2)", 0), real(&ds, "V(n)", 0));
+    let (mut area, mut span) = (0.0, 0.0);
+    for k in 1..t.len() {
+        if t[k - 1] >= 0.06 {
+            let dt = t[k] - t[k - 1];
+            area += 0.5 * dt * (p2[k] - n[k] + p2[k - 1] - n[k - 1]);
+            span += dt;
+        }
+    }
+    assert!(close(area / span, 311.5105, 1e-3), "{}", area / span);
+}

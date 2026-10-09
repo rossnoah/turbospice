@@ -118,6 +118,9 @@ pub struct Engine {
     pub warnings: Vec<String>,
     /// Unknown that failed to converge in the last failed Newton solve.
     pub last_trouble: Option<String>,
+    /// Round-off floor of the currents in the last loaded matrix,
+    /// 64·eps·max|G_ii|·max|V| (see [`LoadCtx::i_floor`]).
+    i_floor: f64,
     debug_newton: bool,
     jac_check_on: bool,
     /// LTspice never reports an OP "found by inspection" when the circuit
@@ -838,6 +841,7 @@ impl Engine {
             gfloat: o.gfloat.min(o.gmin),
             warnings,
             last_trouble: None,
+            i_floor: 0.0,
             debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
             jac_check_on: std::env::var_os("TSPICE_JACCHECK").is_some(),
             no_inspection: ckt.elements.iter().any(|e| e.kind == ElementKind::Special),
@@ -939,6 +943,7 @@ impl Engine {
             } else {
                 None
             },
+            i_floor: self.i_floor,
         };
         for g in self.groups.iter_mut() {
             let before = c.noncon;
@@ -949,6 +954,7 @@ impl Engine {
         }
         self.ichold.load(&mut c);
         let noncon = c.noncon;
+        self.i_floor = self.roundoff_current();
         let gd = ctl.diag_gmin + self.opts.gshunt;
         if gd > 0.0 {
             for &h in &self.node_diag {
@@ -1034,6 +1040,20 @@ impl Engine {
         }
     }
 
+    /// Round-off noise of the currents of the loaded matrix at the present
+    /// voltages, about eps * G * V for the largest conductance and voltage.
+    fn roundoff_current(&self) -> f64 {
+        let gmax = self
+            .node_diag
+            .iter()
+            .map(|&h| self.mat[h].abs())
+            .fold(0.0, f64::max);
+        let vmax = (1..self.n_circuit_nodes)
+            .map(|i| self.x[i].abs())
+            .fold(0.0, f64::max);
+        64.0 * f64::EPSILON * gmax * vmax
+    }
+
     fn converged(&self) -> bool {
         let (rt, vn, at) = (self.p.reltol, self.p.vntol, self.p.abstol);
         // Branch currents of stiff circuits (huge companion conductances at
@@ -1079,6 +1099,7 @@ impl Engine {
         if self.cycle_buf.len() != self.x.len() {
             self.cycle_buf = vec![0.0; self.x.len()];
         }
+        self.i_floor = 0.0;
         for iter in 0..ctl.max_iter.max(2) {
             let t0 = self.timing.then(std::time::Instant::now);
             // TSPICE_JACCHECK: compare the transient Jacobian with finite

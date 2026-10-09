@@ -349,6 +349,12 @@ pub struct LoadCtx<'a> {
     /// extrapolation of the last two accepted points (see
     /// `Engine::x_lin`).
     pub x_lin: Option<&'a [f64]>,
+    /// Round-off floor of the currents at the previous Newton iteration of
+    /// this solve (0 at the first): about 64·eps·G·V for the largest
+    /// conductance G and node voltage V of the matrix. A device current
+    /// that changes by less than this between iterations is converged as
+    /// far as the linear solve can tell.
+    pub i_floor: f64,
 }
 
 impl LoadCtx<'_> {
