@@ -358,7 +358,73 @@ Bdn out vee I=(1-V(yd))*V(out,vee)/Ro
         drive="V(ip,inn)",
         notes="Not modelled: the shutdown pin, input common-mode limits, noise.",
     ),
+    dict(
+        name="LM311",
+        desc="LM311-class comparator with open-collector output and separate emitter pin",
+        source="Texas Instruments LM111/LM211/LM311 datasheet (SLCS007), Electrical and\n"
+               "* Switching Characteristics (VCC = +-15 V, TA = 25 C, typical, LM311 column):\n"
+               "*   VIO 2 mV (7.5 mV max), IIB 100 nA (into the inputs), IIO 6 nA,\n"
+               "*   VOL 0.75 V at IOL = 50 mA and 0.23 V at 8 mA (-> 0.13 V + 12.4 ohm),\n"
+               "*   ICC+ 5.1 mA (output low) and ICC- 4.1 mA (output high), response time\n"
+               "*   165 ns high-to-low and 115 ns low-to-high (100 mV step, 5 mV overdrive,\n"
+               "*   RC = 500 ohm to 5 V, CL = 5 pF, output crossing 1.4 V).",
+        pins="In+ In- V+ V- COL EMIT (open collector; EMIT is the output transistor's emitter)",
+        ports="inp inn vcc vee col emit",
+        p="Vos=2m Ib=100n Iq=4.1m Gm=0.75 Isr=10m Cx=1n Vhys=0 Imax=100m Vsat=0.131 Rsat=12.4",
+        out="""\
+* open-collector output transistor from COL to EMIT: about Vsat + Rsat*I when on,
+* current-limited to Imax; it adds 1 mA to the supply current when on
+Bo col emit I=V(y)*min((V(col,emit)-Vsat*tanh(V(col,emit)/Vsat))/Rsat,Imax)
+Roff col emit 1G
+Cout col emit 4p
+Bil vcc vee I=1m*V(y)
+""",
+        drive="V(inn,ip)",
+        notes="Not modelled: BALANCE and STROBE pins, input common-mode limits, noise.",
+    ),
+    dict(
+        name="TLV3201",
+        desc="TLV3201-class 40 ns micropower push-pull comparator, 2.7-5.5 V, with hysteresis",
+        source="Texas Instruments TLV3201/TLV3202 datasheet (SBOS561C), Electrical and\n"
+               "* Switching Characteristics (VCC = 5 V, TA = 25 C, typical): VIO 1 mV,\n"
+               "*   hysteresis 1.2 mV, IIB 1 pA, VOL 175 mV at 4 mA sink, VOH 120 mV below\n"
+               "*   VCC at 4 mA source (-> Rn 44 ohm, Rp 30 ohm), ISC 48 mA sink and 60 mA\n"
+               "*   source, IQ 40 uA, tPD 47 ns (20 mV overdrive) and 43 ns (100 mV),\n"
+               "*   CL = 15 pF, rise 2.9 ns and fall 3.7 ns.",
+        pins="In+ In- V+ V- OUT (push-pull)",
+        p="Vos=1m Ib=1p Iq=40u Gm=0.53 Isr=11.6m Cx=1n Vhys=1.2m Rp=30 Rn=44 Isrc=60m Isnk=48m Tedge=0.6n",
+        ksh=80,
+        out="""\
+* push-pull CMOS output stage: Rp/Rn, current-limited, edges from the yd filter
+Ryd y yd 1k
+Cyd yd 0 {Tedge/1k}
+Bup vcc out I=V(yd)*min(V(vcc,out)/Rp,Isrc)
+Bdn out vee I=(1-V(yd))*min(V(out,vee)/Rn,Isnk)
+""",
+        drive="V(ip,inn)",
+        notes="Not modelled: input common-mode limits, supply-dependent delay, noise.",
+    ),
 ]
+# LM339 (quad) and LM2903 (automotive dual) share the LM393 die figures
+for _n, _src, _iq in (
+    ("LM339", "Texas Instruments LM339 datasheet (SLCS006), Electrical and Switching\n"
+              "* Characteristics for LMx39 (VCC = 5 V, TA = 25 C, typical): VIO 2 mV (5 mV max),\n"
+              "*   IIB -25 nA (out of the inputs), ICC 0.8 mA for four comparators ->\n"
+              "*   0.2 mA each, IOL 16 mA at VOL = 1.5 V, VOL 150 mV at 4 mA,\n"
+              "*   response time 1.3 us (100 mV step, 5 mV overdrive) and 0.3 us\n"
+              "*   (TTL-level step), RL = 5.1k to 5 V, CL = 15 pF.", "0.2m"),
+    ("LM2903", "Texas Instruments LM393/LM2903 datasheet (SLCS005), Electrical Characteristics\n"
+               "* for LM2903 and Switching Characteristics (VCC = 5 V, TA = 25 C, typical):\n"
+               "*   VIO 2 mV (7 mV max), IIB -25 nA, ICC 0.8 mA for both comparators ->\n"
+               "*   0.4 mA each, IOL 6 mA min at VOL = 1.5 V, VOL 150 mV at 4 mA,\n"
+               "*   response time 1.3 us (100 mV step, 5 mV overdrive) and 0.3 us\n"
+               "*   (TTL-level step), RL = 5.1k to 5 V, CL = 15 pF.", "0.4m"),
+):
+    _c = dict(COMPARATORS[0])
+    _c.update(name=_n, source=_src,
+              desc=_c["desc"].replace("LM393-class dual", f"{_n}-class " + ("quad" if _n == "LM339" else "automotive dual")),
+              p=_c["p"].replace("Iq=0.2m", f"Iq={_iq}"))
+    COMPARATORS.append(_c)
 
 COMP_BODY = """\
 .param Vdc={{0.05*0.025865*ln(Isr/1e-12)}}
@@ -376,7 +442,7 @@ Vxh xh 0 {{1-Vdc}}
 Dl xl x {name}_DCL
 Vxl xl 0 {{Vdc}}
 * logic level
-By y 0 V=0.5*(1+tanh(12*(V(x)-0.5)))
+By y 0 V=0.5*(1+tanh({ksh}*(V(x)-0.5)))
 {out}Iq vcc vee {{Iq}}
 .model {name}_DCL D(Is=1e-12 N=0.05)
 """
@@ -395,8 +461,8 @@ def write_comparator(c):
         f"* Pins: {c['pins']}.\n"
         f"* Parameters: Vos offset, Ib input bias current, Iq supply current, Gm/Isr/Cx\n"
         f"*   the decision integrator (delay ~ Cx/2/min(Gm*Vod, Isr)), Vhys hysteresis.\n"
-        f".subckt {name} inp inn vcc vee out params: {c['p']}\n"
-        + COMP_BODY.format(name=name, drive=c["drive"], out=c["out"])
+        f".subckt {name} {c.get('ports', 'inp inn vcc vee out')} params: {c['p']}\n"
+        + COMP_BODY.format(name=name, drive=c["drive"], out=c["out"], ksh=c.get("ksh", 12))
         + f".ends {name}\n"
     )
     (SUB / f"{name}.sub").write_text(text)

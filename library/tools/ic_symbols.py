@@ -36,7 +36,7 @@ def box_pins(s, pins):
 
 
 # ---------------------------------------------------------------- op amps, comparators
-def amp5(path, name, desc, comparator=False, spiceline=None, spiceline2=None):
+def amp5(path, name, desc, comparator=False, spiceline=None, spiceline2=None, emitter=False):
     """5-pin amplifier, pins as LTspice's opamp2: In+ In- V+ V- OUT."""
     s = Sym()
     triangle(s, -24, 32, 24, 104)
@@ -50,7 +50,13 @@ def amp5(path, name, desc, comparator=False, spiceline=None, spiceline2=None):
     s.win(0, 24, 16).win(3, 24, 112)
     part(s, name, desc, spiceline, spiceline2)
     s.pin(-32, 80, "In+", 1).pin(-32, 48, "In-", 2).pin(0, 32, "V+", 3).pin(0, 96, "V-", 4)
-    s.pin(32, 64, "OUT", 5)
+    if emitter:
+        # open-collector output with its emitter brought out (LM311 style)
+        s.line(10, 76, 32, 96)
+        s.text(14, 92, "Left", "E", 0)
+        s.pin(32, 64, "COL", 5).pin(32, 96, "EMIT", 6)
+    else:
+        s.pin(32, 64, "OUT", 5)
     s.save(f"{path}/{name}")
 
 
@@ -265,6 +271,14 @@ def main():
          "(LM393-class, one of two)", comparator=True)
     amp5("Comparators", "TLV3501", "Push-pull comparator, 4.5 ns, 6 mV hysteresis "
          "(TLV3501-class)", comparator=True)
+    amp5("Comparators", "LM339", "Open-collector comparator, 1.3 us at 5 mV overdrive "
+         "(LM339-class, one of four)", comparator=True)
+    amp5("Comparators", "LM2903", "Open-collector comparator, 1.3 us at 5 mV overdrive, automotive "
+         "(LM2903-class, one of two)", comparator=True)
+    amp5("Comparators", "LM311", "Comparator with open-collector output and emitter pin, 165 ns "
+         "(LM311-class)", comparator=True, emitter=True)
+    amp5("Comparators", "TLV3201", "Micropower push-pull comparator, 40 ns, 40 uA, 1.2 mV "
+         "hysteresis (TLV3201-class)", comparator=True)
     ne555()
     xtal4()
     tl431()
