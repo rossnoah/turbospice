@@ -371,7 +371,8 @@ pub fn moseq2(p: &Mos2Par, lvgs: f64, lvds: f64, lvbs: f64, vt: f64) -> ChanOut 
     if p.nsub == 0.0 {
         xwb = 0.25e-6;
     }
-    if xleff < xwb {
+    let punch = xleff < xwb;
+    if punch {
         xleff = xwb / (1.0 + (deltal - xld) / xwb);
         clfact = xleff / leff;
         let dfact = xleff * xleff / (xwb * xwb);
@@ -431,23 +432,39 @@ pub fn moseq2(p: &Mos2Par, lvgs: f64, lvds: f64, lvbs: f64, vt: f64) -> ChanOut 
         out.gmbs = gbson * expg - out.gm * dodvbs - tmp * dxndvb;
         return out;
     }
+    // At punch-through (the limited xleff above) LTspice adds the
+    // saturation current of a channel of length xwb, in the linear and the
+    // saturation region alike (oracle: coverage mos2_dc1 lambda=0.3 and
+    // mos2_dc2 nsub=1e14; the extra is independent of L and Vds and equals
+    // kp*W/xwb times the saturation body term at vdsat).
+    if punch {
+        let beta_x = p.beta * ufact * leff / xwb;
+        let cdx = beta_x * ((lvgs - vbin - eta * vdsat / 2.0) * vdsat - gammad * bodys / 1.5);
+        let t = beta_x * (lvgs - vbin - eta * vdsat - gammad * bsarg);
+        out.cdrain += cdx;
+        out.gm += cdx * dudvgs / ufact + beta_x * vdsat + t * dsdvgs;
+        out.gds += cdx * dudvds / ufact - beta_x * dgdvds * bodys / 1.5;
+        out.gmbs += cdx * dudvbs / ufact
+            - beta_x * (gdbdvs + dgdvbs * bodys / 1.5 - factor * vdsat)
+            + t * dsdvbs;
+    }
     if lvds <= vdsat {
         // linear region
         let cd = beta1 * ((lvgs - vbin - eta * lvds / 2.0) * lvds - gammad * body / 1.5);
-        out.cdrain = cd;
-        out.gm = cd * (dudvgs / ufact - dldvgs / clfact) + beta1 * lvds;
-        out.gds = cd * (dudvds / ufact - dldvds / clfact)
+        out.cdrain += cd;
+        out.gm += cd * (dudvgs / ufact - dldvgs / clfact) + beta1 * lvds;
+        out.gds += cd * (dudvds / ufact - dldvds / clfact)
             + beta1 * (lvgs - vbin - eta * lvds - gammad * barg - dgdvds * body / 1.5);
-        out.gmbs = cd * (dudvbs / ufact - dldvbs / clfact)
+        out.gmbs += cd * (dudvbs / ufact - dldvbs / clfact)
             - beta1 * (gdbdv + dgdvbs * body / 1.5 - factor * lvds);
     } else {
         // saturation region
         let cd = beta1 * ((lvgs - vbin - eta * vdsat / 2.0) * vdsat - gammad * bodys / 1.5);
-        out.cdrain = cd;
+        out.cdrain += cd;
         let t = beta1 * (lvgs - vbin - eta * vdsat - gammad * bsarg);
-        out.gm = cd * (dudvgs / ufact - dldvgs / clfact) + beta1 * vdsat + t * dsdvgs;
-        out.gds = -cd * dldvds / clfact - beta1 * dgdvds * bodys / 1.5;
-        out.gmbs = cd * (dudvbs / ufact - dldvbs / clfact)
+        out.gm += cd * (dudvgs / ufact - dldvgs / clfact) + beta1 * vdsat + t * dsdvgs;
+        out.gds += -cd * dldvds / clfact - beta1 * dgdvds * bodys / 1.5;
+        out.gmbs += cd * (dudvbs / ufact - dldvbs / clfact)
             - beta1 * (gdbdvs + dgdvbs * bodys / 1.5 - factor * vdsat)
             + t * dsdvbs;
     }
@@ -493,7 +510,7 @@ pub fn moseq3(p: &Mos3Par, lvgs: f64, lvds: f64, lvbs: f64, vt: f64) -> ChanOut 
     let leff = p.leff;
     let oneoverxl = 1.0 / leff;
     let eta = p.eta * 8.15e-22 / (p.cox_a * leff * leff * leff);
-    let (phibs, sqphbs, dsqdvb);
+    let (mut phibs, mut sqphbs, mut dsqdvb);
     if lvbs <= 0.0 {
         phibs = p.phi - lvbs;
         sqphbs = phibs.sqrt();
@@ -505,8 +522,17 @@ pub fn moseq3(p: &Mos3Par, lvgs: f64, lvds: f64, lvbs: f64, vt: f64) -> ChanOut 
         phibs = sqphbs * sqphbs;
         dsqdvb = -phibs / (sqphs3 + sqphs3);
     }
+    // phi(T) turns negative at a few hundred C; LTspice keeps going with
+    // no body charge there (oracle: Level=3 Kp=50u Vto=.7 Tox=50n equals
+    // level 1 to 5 digits at 250-500 C), where the square roots give NaN
+    let flat = !(phibs > 0.0 && sqphbs.is_finite() && dsqdvb.is_finite());
+    if flat {
+        phibs = 0.0;
+        sqphbs = 0.0;
+        dsqdvb = 0.0;
+    }
     let (fshort, dfsdvb);
-    if p.xj != 0.0 && p.xd != 0.0 {
+    if p.xj != 0.0 && p.xd != 0.0 && !flat {
         let wps = p.xd * sqphbs;
         let oneoverxj = 1.0 / p.xj;
         let xjonxl = p.xj * oneoverxl;
@@ -526,10 +552,18 @@ pub fn moseq3(p: &Mos3Par, lvgs: f64, lvds: f64, lvbs: f64, vt: f64) -> ChanOut 
         dfsdvb = 0.0;
     }
     let gammas = p.gamma * fshort;
-    let fbodys = 0.5 * gammas / (sqphbs + sqphbs);
+    let fbodys = if flat {
+        0.0
+    } else {
+        0.5 * gammas / (sqphbs + sqphbs)
+    };
     let fbody = fbodys + p.narrow / p.weff;
     let onfbdy = 1.0 / (1.0 + fbody);
-    let dfbdvb = -fbodys * dsqdvb / sqphbs + fbodys * dfsdvb / fshort;
+    let dfbdvb = if flat {
+        0.0
+    } else {
+        -fbodys * dsqdvb / sqphbs + fbodys * dfsdvb / fshort
+    };
     let qbonco = gammas * sqphbs + p.narrow * phibs / p.weff;
     let dqbdvb = gammas * dsqdvb + p.gamma * dfsdvb * sqphbs - p.narrow / p.weff;
     let vbix = p.vbi - eta * lvds;
@@ -542,10 +576,14 @@ pub fn moseq3(p: &Mos3Par, lvgs: f64, lvds: f64, lvbs: f64, vt: f64) -> ChanOut 
     let mut out = ChanOut::default();
     if p.nfs != 0.0 {
         let csonco = CHARGE * p.nfs * 1e4 / p.cox_a;
-        let cdonco = qbonco / (phibs + phibs);
+        let cdonco = if flat { 0.0 } else { qbonco / (phibs + phibs) };
         xn = 1.0 + csonco + cdonco;
         von = vth + vt * xn;
-        dxndvb = dqbdvb / (phibs + phibs) - qbonco * dsqdvb / (phibs * sqphbs);
+        dxndvb = if flat {
+            0.0
+        } else {
+            dqbdvb / (phibs + phibs) - qbonco * dsqdvb / (phibs * sqphbs)
+        };
         dvodvd = dvtdvd;
         dvodvb = dvtdvb + vt * dxndvb;
     } else if lvgs <= von {

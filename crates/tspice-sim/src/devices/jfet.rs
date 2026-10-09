@@ -38,6 +38,8 @@ const URS: usize = 3; // s-si
 #[derive(Debug, Clone)]
 struct JModel {
     pol: f64,
+    /// `t_abs` / `t_rel_gobal` device-temperature overrides.
+    mtemp: (Option<f64>, f64),
     vto: f64,
     beta: f64,
     lambda: f64,
@@ -73,6 +75,9 @@ struct Op {
     ich: f64,
     vgst: f64,
     vds: f64,
+    /// reported-only ionization current (drain or, when reversed, source
+    /// to gate), see `Jfet::eval`
+    ion_shown: (f64, bool),
     /// gate junction currents incl. their gmin shunt (shot noise, oracle)
     igs: f64,
     igd: f64,
@@ -82,9 +87,11 @@ struct Op {
 struct Jfet {
     name: String,
     area: f64,
-    /// Instance `m`: each parallel device has its own gmin shunts (oracle,
-    /// coverage/elements/j_mult).
+    /// instance multiplier `m` (also folded into `area`); scales the
+    /// gate-junction gmin shunts too (oracle, coverage jfet_dc3/mesfet_dc3)
     mult: f64,
+    /// Impact-ionization current of the last saturated evaluation.
+    ion_hold: (f64, bool),
     temp: Option<f64>,
     off: bool,
     m: JModel,
@@ -103,7 +110,7 @@ struct Jfet {
 
 impl Jfet {
     fn update_temp(&mut self, global: f64) {
-        let t = self.temp.unwrap_or(global) + junction::CTOK;
+        let t = super::device_temp(self.temp, self.m.mtemp, global) + junction::CTOK;
         let m = &self.m;
         let dt = t - m.tnom;
         self.vt = junction::vt(t);
@@ -169,7 +176,14 @@ impl Jfet {
         m.alpha * vdif * (-m.vk / vdif).exp()
     }
 
-    fn eval(&self, u: &[f64; NC], gmin: f64) -> ([D; 5], [D; 2], Op) {
+    /// `hold` is the impact-ionization current of the last saturated
+    /// evaluation (`(current, reverse mode)`); returned updated.
+    fn eval(
+        &self,
+        u: &[f64; NC],
+        gmin: f64,
+        hold: (f64, bool),
+    ) -> ([D; 5], [D; 2], Op, (f64, bool)) {
         let x: [D; NC] = std::array::from_fn(|k| D::var(u[k], k));
         let (vgs, vgd) = (x[UGS], x[UGD]);
         let vds = vgs - vgd;
@@ -189,6 +203,23 @@ impl Jfet {
                 vgd.v - self.t_vto,
                 -vds.v,
             )
+        };
+        // LTspice reports the ionization current of the last saturated
+        // evaluation in Id/Ig/Is while the device is out of saturation
+        // (linear or cut off), although the circuit no longer carries it
+        // (oracle, coverage jfet_dc1: at Vgs-Vto = 1, Vds = +-1 the reported
+        // gate current is alpha*Id*Vdif*exp(-Vk/Vdif) of the previous sweep
+        // point, Vds = 9 at Vgs-Vto = 0.5, for every alpha and Vk, while
+        // I(Vg) holds only the junction leakage)
+        let mut hold = hold;
+        let sat = vgst > 0.0 && vdsn > vgst;
+        let shown = if self.m.alpha == 0.0 {
+            (0.0, rev)
+        } else if sat {
+            hold = (iion.v, rev);
+            (0.0, rev)
+        } else {
+            hold
         };
         let gdpr = if self.m.rd > 0.0 {
             self.area / self.m.rd
@@ -223,6 +254,7 @@ impl Jfet {
             -(ich.d[UGS] + ich.d[UGD])
         };
         let op = Op {
+            ion_shown: shown,
             gm,
             ich: ich.v,
             vgst,
@@ -230,7 +262,7 @@ impl Jfet {
             igs: igs.v,
             igd: igd.v,
         };
-        (i, q, op)
+        (i, q, op, hold)
     }
 
     /// Current into external terminal `t` (D, G or S), merging the internal
@@ -272,6 +304,7 @@ impl JfetGroup {
         };
         let jm = JModel {
             pol,
+            mtemp: super::model_temp(mm),
             vto: mp(mm, "vto", -2.0),
             beta: mp(mm, "beta", 1e-4),
             lambda: mp(mm, "lambda", 0.0),
@@ -313,6 +346,7 @@ impl JfetGroup {
             name: e.name.clone(),
             area: param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0),
             mult: param(e, &["m"]).unwrap_or(1.0),
+            ion_hold: (0.0, false),
             temp: param(e, &["temp"]),
             off: has_flag(e, "off"),
             m: jm,
@@ -360,8 +394,8 @@ impl DeviceGroup for JfetGroup {
         Ok(())
     }
     fn load(&mut self, ck: &mut LoadCtx) {
-        let gmin = ck.p.gmin;
         for d in &mut self.devs {
+            let gmin = ck.p.gmin * d.mult;
             let pol = d.m.pol;
             let mut u = d.k.controls(ck.x);
             for v in u.iter_mut() {
@@ -389,7 +423,8 @@ impl DeviceGroup for JfetGroup {
                     u[j] = v;
                 }
             }
-            let (i, q, op) = d.eval(&u, gmin * d.mult);
+            let (i, q, op, hold) = d.eval(&u, gmin, d.ion_hold);
+            d.ion_hold = hold;
             let pz = |x: D| Dual {
                 v: pol * x.v,
                 d: x.d,
@@ -472,9 +507,12 @@ impl DeviceGroup for JfetGroup {
     fn eval_outputs(&self, _x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             let i = &d.k.itot;
-            out.push(d.ext(i, TD));
-            out.push(d.ext(i, TG));
-            out.push(d.ext(i, TS));
+            let (ion, rev) = d.op.ion_shown;
+            let ion = d.m.pol * ion;
+            let (xd, xs) = if rev { (0.0, ion) } else { (ion, 0.0) };
+            out.push(d.ext(i, TD) + xd);
+            out.push(d.ext(i, TG) - ion);
+            out.push(d.ext(i, TS) + xs);
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], w: f64, out: &mut Vec<Complex64>) {
@@ -510,7 +548,7 @@ mod tests {
         let d = dev(&[("vto", -2.0), ("beta", 1e-3), ("alpha", 1e-3), ("vk", 10.0)]);
         // vgs = -0.5, vds = 10
         let u = [-0.5, -10.5, 0.0, 0.0];
-        let (i, _, _) = d.eval(&u, 0.0);
+        let (i, _, _, _) = d.eval(&u, 0.0, (0.0, false));
         let ich = 1e-3 * 1.5f64.powi(2);
         let vdif: f64 = 10.0 - 1.5;
         let iion = ich * 1e-3 * vdif * (-10.0 / vdif).exp();

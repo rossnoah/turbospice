@@ -1,5 +1,4 @@
 * MOSFET level 1: noise vs af (0.5, 1, 2)
-* tspice: tier=known-diff reason="wrong-result: MOS1 without tox: flicker noise is 0 here (LTspice uses a nonzero default Cox)"
 Vdd vdd 0 5
 Vg g 0 2
 Vb b 0 0

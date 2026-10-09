@@ -1,0 +1,19 @@
+* MESFET (Statz) gate-charge step control at PULSE edges: RC-driven gate (cgs only) and a common-source stage with cgs+cgd, NMF and PMF
+* tspice: tier=tolerance points=0.003
+Vdd vdd 0 5
+Vg g 0 PULSE(-1.5 -0.5 1u 10n 10n 3u 10u)
+Rg g gg 10k
+Z1 dd gg 0 MA
+Rd vdd dd 1k
+Vh h 0 PULSE(-1 0 1u 10n 10n 3u 10u)
+Rh h gh 1k
+Z2 0 gh 0 MB
+Vp p 0 PULSE(1 0 2u 10n 10n 3u 10u)
+Rp p gp 1k
+Z3 0 gp 0 MC
+.model MA NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=20p cgd=5p)
+.model MB NMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=1n)
+.model MC PMF(vto=-2 beta=2.5e-3 rd=1 rs=1 cgs=1n)
+.tran 0 10u 0
+.options numdgt=16 plotwinsize=0
+.end

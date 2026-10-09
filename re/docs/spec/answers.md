@@ -391,6 +391,17 @@ is accepted at time `t`. tspice-sim now reproduces every one of these grids exac
   `bench/ring_osc_50` without Tox: LTspice 47293 steps / 235522 iterations; tspice-sim
   47291 / 305256 without a predictor, 47291 / 249233 with it. The predictor also makes
   `sim2/cap_q_flux` and `devices/rectifier` grid-exact.
+- **MOSFET levels 1-3/6 linearize the first Newton iteration of a step at the linear
+  extrapolation of their own voltages** (SPICE's device-level predictor), whatever the node
+  predictor is. A single level-2 inverter driven through 1 kΩ (`mos/tran_edge_l2`) follows
+  LTspice's time grid point for point only this way (nrms 2.5e-6); with the quadratic node
+  predictor the first sharp corner lands 4.4e-4 V apart (an equally converged Newton path)
+  and the grid drifts. Level 1 with Tox (`mos/tran_edge_l1tox`, coverage `mos1_tran_tox`)
+  also needs the bulk charge in the step control, which levels 2/3 leave out.
+- Several MOSFETs in one circuit (coverage `mos{2,3}_tran_*`, four inverters) still leave
+  the grid after a few dozen points: LTspice stops Newton where tspice's drain-current test
+  (`|cdhat − Id(new)|`) asks for one more iteration (2 of 2 cases examined were consistent
+  with LTspice having no drain-current test at all for levels 1-3; not adopted).
 - **B-source with `time`** (`B1 a 0 V=sin(2*pi*1k*time)`, hmax 100 µs): steps alternate 1 µs and
   16 µs while the source moves fast, and double (32, 64, 100 µs) near the peaks. This is the
   B-source step control below.
@@ -531,6 +542,33 @@ preprocessing, Xj, Ld, Nfs, Ucrit/Uexp, Delta, Neff, Vmax, Theta, Eta, Kappa) to
   Vgs=Vds=5: Id 1.91046e-3, gm 5.4585e-4, gds 1.8875e-4 (numerical dId/dVd: 5.05e-5));
 - level 3 at Vds=0 in weak inversion: gds = β·(Vgsx−Vth) without SPICE's exp factor;
 - level 2: when the Grove-Frohman Vdsat is clamped at 0 the derivatives are 0 too.
+- level 2 punch-through (SPICE3's limited length, `xleff < xwb`, xwb = Xd·√Pb or 0.25 µm
+  without Nsub): LTspice keeps SPICE3's limited xleff and **adds** the saturation current of a
+  channel of length xwb, (Kp·W/xwb)·((Vgs−Vbin−η·Vdsat/2)·Vdsat − γ·body(Vdsat)/1.5), in both
+  regions while the limit is active. Oracle (`Vg=3 Vb=-1`, `NMOS(Level=2 Kp=50u Vto=.7
+  Tox=50n Nsub=1e14)` W=20u): the extra 7.6885e-4 A is the same for L = 1…4 µm and for Vds =
+  0.01…5 V; it equals our own L=100µm device scaled to W/L = 20/xwb at Vds = Vdsat. With
+  `Lambda=0.3` (no Nsub, L=2u, Vg=5) the difference from SPICE3 starts exactly where
+  2µm·(1−0.3·Vds) < 0.25µm. Coverage `mos2_dc1`, `mos2_dc2`; `conformance/circuits/mos/l2_punch`
+  (Nsub 1e14/1e15 with and without Lambda, Lambda=0.3 alone, L 1–6 µm) matches to 1e-6.
+- **Device temperature overrides** (coverage `mos{1,2,3,6}_temp1`, `jfet_temp1`; `Vd=3 Vg=0
+  Vb=-1`, `.step temp list -40 27 125`): `t_abs` sets the device temperature in °C for levels
+  1, 3, 6 and the JFET. `t_rel_gobal` is applied as if it were absolute: T = Tglobal +
+  t_rel_gobal + 273.15 (the bulk leakage of `t_rel_gobal=-10` at −40/27/125 °C is that of a
+  plain device at 223/290/388 °C; `t_rel_gobal=50` that of 283/350/448 °C). Level 2 ignores
+  `t_abs`, `t_rel_gobal` and `t_measured` (of these it accepts only `tnom`/`tref`):
+  `t_measured=0/50/90` gives exactly the default-Tnom device.
+- **`Tt` on the bulk junctions** (levels 1–3; LTspice accepts `tt` at levels 1, 2 and 3,
+  not at level 6): the junctions carry the diffusion charge Tt·I with the gmin shunt
+  included, so even reverse-biased junctions show C = Tt·gmin in `.ac` (coverage `mos1_ac2`:
+  Tt=1n, Vbd ≈ −2 V, Im(Ib) = ω·1e-21 F·2 V from 1 kHz to 10 GHz).
+- Far above room temperature φ(T) goes negative (Kp=50u Vto=.7, about 300 °C): LTspice keeps
+  running with no body term, and level 3 (Tox=50n, otherwise default) equals level 1 to 5
+  digits at 250–500 °C; level 6 runs too.
+- Observed with these probes: with `.dc` and `.step param vb list 0 -0.5 -1 -2`, LTspice runs
+  the steps in the written order (run 1 has V(b)=0), while tspice sorts them ascending.
+- Level 6 has no instance `m`: `M6 d g 0 b N6 m=2 w=5u l=2u` with a level-6 model stops
+  LTspice with "Unknown parameter" under `m=2` (levels 1-3 take it). tspice accepts it.
 - `Wd` narrows the channel of levels 1, 2 and 3 (W−2·Wd); `Rds` sits between the internal
   drain and source (in series with Rd and Rs): with Rds=10k Rd=100 Rs=50 the off current at
   3 V is 3/10150.
@@ -583,9 +621,17 @@ with Vto=−.7 γ=.4 φ=.65 has vfb = +0.2725 in n-normalized voltages), K1 = mo
   bulk charge: the accepted time points of `charge_tran` match LTspice exactly.
 - **Noise (levels 1-3):** `nlev` defaults to 2: flicker Kf·gm²/(f^Af·Cox'·W·Leff); nlev 0/1:
   SPICE2 Kf·Id^Af/(f·Cox'·Leff²); nlev 3: channel noise 8kT/3·β·Vgst·(1+a+a²)/(1+a)·Gdsnoi
-  (a = 1 − Vds/Vgst in the linear region) for levels 1 and 2, and no channel noise at all for
-  level 3. With `m=2` the densities are those of two parallel devices
-  (`conformance/circuits/mos/noise_nlev{0,3}`).
+  (a = 1 − Vds/Vgst in the linear region) for levels 1 and 2; level 3 uses the same form in the
+  linear region and has no channel noise in saturation. With `m=2` the densities are those of
+  two parallel devices (`conformance/circuits/mos/noise_nlev{0,3}`).
+  - Level 3, nlev=3 (oracle: `Vg=2`, `Rd=10k` from `Vdd`, `L=2u W=20u`, `kp=50u vto=0.7
+    tox=50n gdsnoi=1`, `.step` Vdd 0.5…15): v(M1.sid) matches the level-2 formula to 4e-8 for
+    Vdd ≤ 5 (linear, 4.53e-9…1.09e-8 V/√Hz at the output) and is exactly 0 for Vdd ≥ 6
+    (saturation). Coverage `mos3_noise_gdsnoi`: sid ∝ gdsnoi.
+  - nlev=1 is the area form Kf·Id^Af/(f·Cox'·Weff·Leff), not nlev 0's Leff² (coverage
+    `mos{1,2,3}_noise_nlev`, W/L = 10: PSD exactly 10x the nlev=0 value).
+  - Without Tox (level 1) the flicker formulas use the default Tox = 1e-7 for Cox', although the
+    capacitances stay off (coverage `mos1_noise_kf`/`af`/`gdsnoi`/`nlev`).
 - Level 6 uses Meyer capacitances in transient (C/Cox = 1, 2/3, … as SPICE3) but has **no
   small-signal model at all**: every AC terminal current is 0.
 
@@ -1281,3 +1327,27 @@ Oracle: LTspice 26.1.1 via `re/scripts/ltspice-run`, plus the coverage goldens i
 | Quotes inside braces | `.param a=3 b=2`; `V1 n1 0 {'a'/'b'}`, `{2*'a+1'}`, `{'a' + 'b'*2}`, `B4 n4 0 V={'a'*V(n2)}` | Quotes group like parentheses: 1.5, 8, 7, 4.5. |
 | `I ... R=` with a current | `I4 0 d 1m R=2k`; `I4 0 d PULSE(0 1m 1u 1u) R=2k` | Fatal: `Current specified with a resistance for load current.` |
 | `rand()` | `B1 r 0 V=rand(time)` sampled at n + 0.5 | rand(n) = k/2^32 with k(0) = 2^31 (0.5), k(1) = 0x4FD2F361, k(2) = 0x836A1091, k(3) = 0x3B89E0D3, ...: not a common 32-bit integer hash (murmur3 fmix32, Wang, Jenkins, PCG, xorshift tried, with and without the top bit). Not matched. |
+## JFET and MESFET (mos-classic workstream, coverage oracle runs)
+
+- **Impact ionization (`Alpha`, `Vk`)** is the PSpice form α·Id·Vdif·exp(−Vk/Vdif),
+  Vdif = Vds − (Vgs − Vto), and it flows only in saturation. Out of saturation (linear region or
+  cut off) the circuit carries none, but LTspice keeps *reporting* the ionization current of the
+  device's last saturated evaluation in Id/Ig/Is. Coverage `jfet_dc1` (`.dc Vd -1 9 2 Vg -3 0.5
+  0.5`, `NJF(Vto=-2 Beta=1m Rd=1 Rs=1)`, Alpha 1e-5…1e-1, Vk 2…50): at Vgs = −1, Vds = ±1 the
+  reported Ig is α·2.5e-4·8.5·exp(−Vk/8.5) for every α and Vk, i.e. the value of the previous
+  sweep point (Vgs = −1.5, Vds = 9), and Id carries the same extra; I(Vg) shows only the
+  junction leakage. A device cut off after a reverse-mode saturated point keeps reporting that
+  point's current through the rest of the sweep.
+- Instance `m` multiplies the gate-junction gmin shunts like everything else (coverage
+  `jfet_dc3`, `mesfet_dc3`, `j_mult`, `z_mesfet_m`), as it does the bulk-junction and
+  drain-source gmin of MOS levels 1–3 and 6 (`mos{1,2,3}_dc*`, `m_mult`).
+- **MESFET gate-charge step control:** the truncation-error tolerance of the two Statz charge
+  states (reltol·|q|/h) behaves as if both start from the *total* gate charge Qg(Vgs, Vgd) of the
+  operating point, as SPICE3's `mesload` does at the first transient step; their increments are
+  SPICE3's averaged split. Oracle (`Vg PULSE(-1 0 1u 10n 10n ..)`, 1 kΩ into the gate of
+  `NMF(Vto=-2 Beta=2.5m Rd=1 Rs=1 Cgs=1n)` with drain and source grounded, `.tran 0 1m`): LTspice
+  steps 1.01 → 1.17 → 1.2914 → 1.4411 µs. Zero initial charges give 1.0469 µs (no charge
+  tolerance at all), Qg/2 in each state 1.255 µs, Qg in qgs alone 1.0469 µs (the empty qgd
+  rules); Qg in both reproduces the grid, also around Qg = 0 (`PULSE(-0.35 -0.15 ..)`), for
+  PMF and with Cgd (`Cgs=20p Cgd=5p` common-source stage). Coverage `mesfet_tran_cgs`,
+  `conformance/circuits/mesfet/statz_gate_edge` (point count exact; it was 1063 against 1053).

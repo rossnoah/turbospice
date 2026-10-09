@@ -60,8 +60,8 @@ struct Op {
 struct Mesfet {
     name: String,
     area: f64,
-    /// Instance `m`: each parallel device has its own gmin shunts (oracle,
-    /// coverage/elements/z_mesfet_m).
+    /// instance multiplier `m` (also folded into `area`); scales the
+    /// gate-junction gmin shunts too (oracle, coverage jfet_dc3/mesfet_dc3)
     mult: f64,
     off: bool,
     m: MModel,
@@ -273,8 +273,8 @@ impl DeviceGroup for MesfetGroup {
         Ok(())
     }
     fn load(&mut self, ck: &mut LoadCtx) {
-        let gmin = ck.p.gmin;
         for d in &mut self.devs {
+            let gmin = ck.p.gmin * d.mult;
             let pol = d.m.pol;
             let mut u = d.k.controls(ck.x);
             for v in u.iter_mut() {
@@ -311,9 +311,17 @@ impl DeviceGroup for MesfetGroup {
                     pol * s1[d.k.q_slot(1)],
                 ]
             } else {
-                [u[UGS], u[UGD], 0.0, 0.0]
+                // Both charge states start from the total gate charge
+                // Qg(Vgs, Vgd) (SPICE3 mesload at MODEINITTRAN). Only the
+                // truncation-error tolerance sees it (reltol*|q|/h): with
+                // zero initial charges tspice cut the step at every gate
+                // edge where LTspice keeps it (oracle: Rg-Z RC steps
+                // 1.01 -> 1.17 -> 1.2914 us identical, coverage
+                // mesfet_tran_cgs on LTspice's grid)
+                let q0 = d.gate_charge(D::cst(u[UGS]), D::cst(u[UGD])).v;
+                [u[UGS], u[UGD], q0, q0]
             };
-            let (i, q, op) = d.eval(&u, gmin * d.mult, prev);
+            let (i, q, op) = d.eval(&u, gmin, prev);
             let pz = |x: D| Dual {
                 v: pol * x.v,
                 d: x.d,
@@ -379,9 +387,14 @@ impl DeviceGroup for MesfetGroup {
     fn eval_outputs(&self, _x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             let i = &d.k.itot;
-            out.push(d.ext(i, TD));
-            out.push(d.ext(i, TG));
-            out.push(d.ext(i, TS));
+            let (id, ig) = (d.ext(i, TD), d.ext(i, TG));
+            out.push(id);
+            out.push(ig);
+            // Is = -(Id + Ig), not the source-terminal current: they differ
+            // only by round-off, which matters when the gate diode carries
+            // 1e15 A (oracle, coverage mesfet_dc1: rd=0, Vgd = 1.75 V,
+            // LTspice reports Is = -0)
+            out.push(-(id + ig));
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], w: f64, out: &mut Vec<Complex64>) {

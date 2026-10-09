@@ -1,6 +1,6 @@
 * MOSFET level 3, tran bench: cgso
 * tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dcgso0),V(dcgso1),V(dcgso2)
-* tspice: tier=known-diff reason="wrong-result: MOS3 transient (Meyer gate caps) differs even for the base card"
+* tspice: tier=known-diff reason="wrong-result: trapezoidal ringing on the drain after turn-off (Qd constant, the companion current alternates); its amplitude and the 0.5 ns grid it is sampled on depend on the Newton iterates at the edge, so a few-ps time shift fails the interpolated nrms. A single device (one MOS per circuit) follows LTspice's grid exactly"
 Vdd vdd 0 5
 Vg g 0 PULSE(0 5 50n 2n 2n 200n 500n)
 Vb b 0 0

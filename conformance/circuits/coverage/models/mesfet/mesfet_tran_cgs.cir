@@ -1,6 +1,5 @@
 * MESFET NMF (Statz), tran bench: cgs
 * tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(dbase),V(dcgs0),V(dcgs1),V(dcgs2)
-* tspice: tier=known-diff reason="wrong-result: MESFET cgs (with large value) transient differs 10x at the switching edge"
 Vdd vdd 0 5
 Vg g 0 PULSE(-3 0 50n 2n 2n 200n 500n)
 Rgbase g gbase 100

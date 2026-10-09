@@ -1,5 +1,4 @@
 * MOSFET level 2, dc bench: nsub nss tpg tox
-* tspice: tier=known-diff reason="wrong-result: MOS2 nsub=1e14 drain current 2x off"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -1

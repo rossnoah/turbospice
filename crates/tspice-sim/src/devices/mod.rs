@@ -251,6 +251,36 @@ pub(crate) fn lookup(m: &tspice_netlist::circuit::Model, key: &str) -> Option<f6
     group.iter().find_map(|k| m.params.get(*k).copied())
 }
 
+/// PSpice device-temperature overrides on a model card: `t_abs` (absolute
+/// device temperature, Celsius) and `t_rel_gobal` (LTspice's spelling;
+/// `t_rel_global` accepted too), returned as the offset to add to the
+/// global temperature in Celsius.
+pub fn model_temp(m: Option<&tspice_netlist::circuit::Model>) -> (Option<f64>, f64) {
+    let t_abs = m.and_then(|m| m.params.get("t_abs").copied());
+    let rel = m
+        .and_then(|m| {
+            m.params
+                .get("t_rel_gobal")
+                .or_else(|| m.params.get("t_rel_global"))
+                .copied()
+        })
+        // LTspice adds the offset as if it were an absolute Celsius value
+        // converted to Kelvin: T = Tglobal + t_rel_gobal + 273.15 (oracle,
+        // coverage mos1_temp1: t_rel_gobal = -10 at .temp -40/27/125 gives
+        // the bulk leakage of 223/290/388 C, t_rel_gobal = 50 that of
+        // 283/350/448 C)
+        .map(|r| r + junction::CTOK)
+        .unwrap_or(0.0);
+    (t_abs, rel)
+}
+
+/// Device temperature (Celsius): the instance `temp`, else the model's
+/// `t_abs`, else the global temperature plus the `t_rel_gobal` offset
+/// (oracle, coverage mos1_temp1/jfet_temp1).
+pub fn device_temp(inst: Option<f64>, model: (Option<f64>, f64), global: f64) -> f64 {
+    inst.or(model.0).unwrap_or(global + model.1)
+}
+
 /// Model parameter with default.
 pub fn mp(m: Option<&tspice_netlist::circuit::Model>, key: &str, default: f64) -> f64 {
     m.and_then(|m| lookup(m, key)).unwrap_or(default)

@@ -73,11 +73,19 @@ struct MModel {
     cox_a: f64,
     /// Intrinsic capacitances enabled.
     caps: bool,
+    /// Cox' used by the flicker-noise formulas: the table default Tox=1e-7
+    /// applies here even when it does not enable the capacitances
+    /// (oracle, coverage mos1_noise_kf).
+    noise_cox_a: f64,
     ld: f64,
     wd: f64,
     fc: f64,
+    /// Bulk-junction transit time (levels 1-3; LTspice extension).
+    tt: f64,
     /// Kelvin.
     tnom: f64,
+    /// `t_abs` / `t_rel_gobal` device-temperature overrides.
+    mtemp: (Option<f64>, f64),
     kf: f64,
     af: f64,
     /// Noise model selector `nlev` (default 2) and `gdsnoi`.
@@ -146,7 +154,16 @@ impl MModel {
         } else {
             1.0
         };
-        let tnom = mp(m, "tnom", p.tnom) + junction::CTOK;
+        // At level 2 LTspice accepts `tnom` (alias `tref`) but not
+        // `t_measured`, `t_abs` or `t_rel_gobal`: those are ignored there
+        // (oracle, coverage mos2_temp1)
+        let tnom = if level == Level::L2 {
+            m.and_then(|m| m.params.get("tnom").or_else(|| m.params.get("tref")))
+                .copied()
+                .unwrap_or(p.tnom)
+        } else {
+            mp(m, "tnom", p.tnom)
+        } + junction::CTOK;
         let vtnom = KOQ * tnom;
         let egfet1 = egfet(tnom);
         // oxide: levels 2/3 default Tox = 1e-7, levels 1/6 have none
@@ -253,10 +270,23 @@ impl MModel {
             mjsw: mp(m, "mjsw", mjsw_default),
             cox_a,
             caps: cox_a > 0.0,
+            noise_cox_a: EPS_OX / tox.unwrap_or(1e-7),
             ld: mp(m, "ld", 0.0),
             wd: mp(m, "wd", mp(m, "dw", 0.0)),
             fc: mp(m, "fc", 0.5),
+            tt: if level == Level::L6 {
+                0.0
+            } else {
+                mp(m, "tt", 0.0)
+            },
             tnom,
+            // level 2 ignores t_abs / t_rel_gobal (see tnom above; levels
+            // 1, 3 and 6 honour them)
+            mtemp: if level == Level::L2 {
+                (None, 0.0)
+            } else {
+                super::model_temp(m)
+            },
             kf: mp(m, "kf", 0.0),
             af: mp(m, "af", 1.0),
             nlev: mp(m, "nlev", 2.0),
@@ -469,7 +499,7 @@ fn qmeyer(vgs: f64, vgd: f64, von: f64, vdsat: f64, phi: f64, cox: f64) -> (f64,
 
 impl Mos {
     fn update_temp(&mut self, global: f64) {
-        let t = self.temp.unwrap_or(global) + junction::CTOK;
+        let t = super::device_temp(self.temp, self.m.mtemp, global) + junction::CTOK;
         let m = &self.m;
         let tnom = m.tnom;
         let vt = KOQ * t;
@@ -498,7 +528,9 @@ impl Mos {
         };
         self.phi = phi_t;
         self.vbi = vbi;
-        self.vto = vbi + m.pol * m.gamma * phi_t.sqrt();
+        // phi(T) < 0 far above room temperature: no body term (instead of
+        // NaN; oracle: levels 3 and 6 run at 300-500 C)
+        self.vto = vbi + m.pol * m.gamma * phi_t.max(0.0).sqrt();
         let isfac = if same {
             1.0
         } else {
@@ -896,14 +928,19 @@ impl DeviceGroup for MosGroup {
         Ok(())
     }
     fn load(&mut self, ck: &mut LoadCtx) {
-        let gmin0 = ck.p.gmin;
         for d in &mut self.devs {
-            // `m` parallel devices: each has its own gmin shunts (oracle,
-            // coverage/elements/m_mult: Ib = 3*gmin*V at m=3)
-            let gmin = gmin0 * d.mult;
+            // the junction and drain-source gmin shunts scale with the
+            // instance multiplier like the rest of the device (oracle,
+            // coverage mos1_dc7/m_mult: Ib = m*gmin*V)
+            let gmin = ck.p.gmin * d.mult;
             let pol = d.m.pol;
             let st = d.st;
-            let x = ck.x;
+            // the first iteration of a time step is linearized at the
+            // linear extrapolation of the device voltages, not at the node
+            // predictor (oracle: single-device level 1/2 transients follow
+            // LTspice's time grid exactly this way, with the quadratic node
+            // predictor they leave it at the first sharp corner)
+            let x = ck.x_lin.unwrap_or(ck.x);
             let mut vbs = pol * (x[d.bi] - x[d.si]);
             let mut vgs = pol * (x[d.gi] - x[d.si]);
             let mut vds = pol * (x[d.di] - x[d.si]);
@@ -1021,6 +1058,11 @@ impl DeviceGroup for MosGroup {
                 let (q2, c2) = depletion(vbs, d.czbssw, d.pb, d.m.mjsw, d.m.fc);
                 (q1 + q2, c1 + c2)
             };
+            // diffusion charge tt*I of the bulk junctions, the gmin shunt
+            // included (oracle, coverage mos1_ac2: C = tt*gmin at reverse
+            // bias)
+            let (qbd, capbd) = (qbd + d.m.tt * cbd_dc, capbd + d.m.tt * gbd_dc);
+            let (qbs, capbs) = (qbs + d.m.tt * cbs_dc, capbs + d.m.tt * gbs_dc);
             let ovgs = d.m.cgso * d.weff * d.mult;
             let ovgd = d.m.cgdo * d.weff * d.mult;
             let ovgb = d.m.cgbo * d.leff * d.mult;
@@ -1293,11 +1335,16 @@ impl DeviceGroup for MosGroup {
             );
             // channel noise: 8kT*gm/3, or with nlev=3 the HSPICE form
             // 8kT/3*beta*Vgst*(1+a+a^2)/(1+a)*gdsnoi, a = 1 - Vds/Vgst in the
-            // linear region (LTspice's level 3 has none then; oracle)
+            // linear region (LTspice's level 3 has it only in the linear
+            // region; oracle)
             let sid = if d.m.nlev == 3.0 {
                 match &d.chan {
                     Chan::L1 { beta } => nlev3(c, *beta, o, d.m.gdsnoi),
                     Chan::L2(p) => nlev3(c, p.beta, o, d.m.gdsnoi),
+                    // level 3: the same form in the linear region, nothing
+                    // in saturation (oracle, coverage mos3_noise_gdsnoi and
+                    // conformance/mos/noise_nlev3)
+                    Chan::L3(p) if o.nvds < o.nvgs - o.von => nlev3(c, p.beta, o, d.m.gdsnoi),
                     Chan::L3(_) => 0.0,
                     Chan::L6(_) => 8.0 / 3.0 * c.kt() * o.gm.abs(),
                 }
@@ -1305,13 +1352,18 @@ impl DeviceGroup for MosGroup {
                 8.0 / 3.0 * c.kt() * o.gm.abs()
             };
             push("sid", d.di, d.si, sid);
-            let coxa = d.m.cox_a;
+            let coxa = d.m.noise_cox_a;
             let fl = if coxa <= 0.0 || d.leff <= 0.0 || c.freq <= 0.0 || d.m.kf == 0.0 {
                 0.0
-            } else if d.m.nlev < 2.0 {
+            } else if d.m.nlev < 1.0 {
                 // SPICE2: kf*Id^af/(f*Cox'*Leff^2) (oracle)
                 d.mult * d.m.kf * (o.ich.abs() / d.mult).powf(d.m.af)
                     / (c.freq * coxa * d.leff * d.leff)
+            } else if d.m.nlev < 2.0 {
+                // nlev=1: the area form kf*Id^af/(f*Cox'*Weff*Leff) (oracle,
+                // coverage mos{1,2,3}_noise_nlev: W/L = 10 gives exactly 10x)
+                d.mult * d.m.kf * (o.ich.abs() / d.mult).powf(d.m.af)
+                    / (c.freq * coxa * d.weff * d.leff)
             } else {
                 d.m.kf * o.gm * o.gm / (d.mult * coxa * d.weff * d.leff * c.freq.powf(d.m.af))
             };
@@ -1377,8 +1429,10 @@ impl DeviceGroup for MosGroup {
         let mut dt = f64::INFINITY;
         for d in &self.devs {
             // charge model: LTspice's step control uses the gate and drain
-            // charges (not the bulk charge; oracle time points)
-            let qs: &[usize] = if d.op.charge {
+            // charges, and the bulk charge only for level 1 (oracle time
+            // points: level 2 charge_tran without it, a level-1 Tox=10n
+            // inverter with it)
+            let qs: &[usize] = if d.op.charge && d.m.level != Level::L1 {
                 &[QBD, QBS, QGS, QGD]
             } else {
                 &[QBD, QBS, QGS, QGD, QGB]

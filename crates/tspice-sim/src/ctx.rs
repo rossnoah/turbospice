@@ -338,6 +338,10 @@ pub struct LoadCtx<'a> {
     /// Quasi-static device-current probes (values of the output variables
     /// listed in [`MatrixAlloc::probes`] at the previous Newton iterate).
     pub probes: &'a [f64],
+    /// First transient Newton iteration of a step: the linear
+    /// extrapolation of the last two accepted points (see
+    /// `Engine::x_lin`).
+    pub x_lin: Option<&'a [f64]>,
 }
 
 impl LoadCtx<'_> {

@@ -811,6 +811,17 @@ fn tran(
         // predictor"): backward Euler steps extrapolate the last two points
         // linearly, trapezoidal steps quadratically through the last three,
         // unless those reach back across a corner or breakpoint.
+        eng.lin_pred = false;
+        if predict && have_prev2 {
+            let r = hstep / hist[0];
+            if eng.x_lin.len() != xprev.len() {
+                eng.x_lin = vec![0.0; xprev.len()];
+            }
+            for ((x, &a), &b) in eng.x_lin.iter_mut().zip(&xprev).zip(&xprev2) {
+                *x = a + (a - b) * r;
+            }
+            eng.lin_pred = true;
+        }
         if predict && have_prev3 && order >= 2 && since_corner >= 3 {
             // Lagrange through the points at 0, -h1, -h1-h2 (relative to
             // the last one), evaluated at +h
