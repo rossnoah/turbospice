@@ -14,8 +14,6 @@ bjt_dc10 tier=known-diff reason="unsupported: p_tikf2/p_vaf/p_xtb/p_xti parasiti
 bsim3_ac3 tier=known-diff reason="unsupported: nqsmod/acnqsmod (and elm which only acts with nqsmod) non-quasi-static AC model; dtoxcv=1n differs 6% at 10 GHz"
 bsim3_dc10 tier=known-diff reason="small-diff: instance nrd with rsh=10 (Mipnrd*) drain current 0.9% low in saturation"
 bsim3_noise_nlev tier=known-diff reason="wrong-result: nlev=1 flicker noise 2.16x (sqrt(10)-1 factor) and nlev=3 1/f noise up to 85x off vs LTspice"
-bsim4_ac4 tier=known-diff reason="unsupported: acnqsmod=1 (AC NQS) not modelled; up to 15% at 10 GHz"
-bsim4_ac5 tier=known-diff reason="unsupported: instance acnqsmod=1 (AC NQS) not modelled; up to 15% at 10 GHz"
 bsim4_dc12 tier=known-diff reason="small-diff: rsh>0 with nrd/nrs: off-state leakage Is 13% off (pA level)"
 bsim4_dc13 tier=known-diff reason="small-diff: instance nrd/nrs with rsh=10: off-state leakage Is 13% off (pA level)"
 # Capacitor

@@ -623,8 +623,11 @@ Circuits: `conformance/circuits/bsim3/`, `conformance/circuits/bsim4/`.
   model card; BSIM4 `trnqsMod=1`): output waveforms match the Berkeley charge-deficit model.
   The reported terminal currents leave out the channel-charge path through the NQS node (they
   are the quasi-static charge currents). Step control includes the NQS charge for BSIM4 but
-  not for BSIM3 (`conformance/bsim4/nqs_tran` time points). `acnqsMod` has no effect on
-  BSIM4 small-signal results (BSIM3: ~1e-6 differences only).
+  not for BSIM3 (`conformance/bsim4/nqs_tran` time points). BSIM4 `acnqsMod=1` (model or
+  instance) is the Berkeley AC NQS model: no effect at low frequency, but at 1-10 GHz the
+  drain voltage of a 5 kohm-loaded device differs by up to 7% from the QS model (coverage
+  `bsim4_ac4`, `bsim4_ac5`; an earlier note here said it had no effect). BSIM3: not modelled
+  (`bsim3_ac3`).
 - `.step param vd list ...` combined with `.ac list <one frequency>` produces a .raw whose
   runs cannot be separated (single-point runs); use at least two frequencies.
 
