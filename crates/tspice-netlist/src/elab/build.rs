@@ -64,9 +64,9 @@ pub(crate) struct Builder<'s> {
 pub(crate) fn model_types(letter: char) -> &'static [&'static str] {
     match letter {
         'd' => &["d"],
-        'q' => &["npn", "pnp", "lpnp"],
+        'q' => &["npn", "pnp", "lpnp", "lnpn"],
         'j' => &["njf", "pjf"],
-        'm' => &["nmos", "pmos", "vdmos"],
+        'm' => &["nmos", "pmos", "vdmos", "nvdmos", "pvdmos"],
         'z' => &["nmf", "pmf", "nigbt", "pigbt"],
         's' => &["sw", "vswitch"],
         'w' => &["csw", "iswitch"],
@@ -791,6 +791,14 @@ impl<'s> Builder<'s> {
                     .unwrap_or_else(|| p.clone());
                 model.params.insert(name, *v);
             }
+        }
+        // `NVDMOS`/`PVDMOS` are VDMOS cards with the channel type in the
+        // type name (oracle, coverage types_vdmos_np)
+        if model.kind == "nvdmos" || model.kind == "pvdmos" {
+            if model.kind == "pvdmos" && !model.params.contains_key("nchan") {
+                model.params.entry("pchan".into()).or_insert(1.0);
+            }
+            model.kind = "vdmos".into();
         }
         Some(model)
     }

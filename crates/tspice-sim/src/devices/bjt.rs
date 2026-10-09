@@ -67,6 +67,12 @@ const UPSB: usize = 11; // parasitic PNP collector(substrate)-base
 struct BjtModel {
     pol: f64,
     lateral: bool,
+    /// `subs<0` on an NPN/PNP card (oracle, coverage bjt_ac3): only the
+    /// `Xcjs` part of Cjs is in the circuit (substrate to internal base);
+    /// LTspice still reports the `1-Xcjs` part in `.ac` Ic/Is, as a
+    /// capacitance from the collector terminal to the substrate that
+    /// loads nothing (its zero-bias value, whatever `Mjs`).
+    cs_ghost: bool,
     is: f64,
     ibe: f64,
     ibc: f64,
@@ -171,13 +177,15 @@ impl BjtModel {
         // collector) unless `subs` is negative or the type is `LPNP`/`LNPN`
         // (lateral: substrate junction to the base). Oracle: `subs=2` and
         // the PNP default are vertical.
-        let lateral = kind == "lpnp" || kind == "lnpn" || mp(m, "subs", 1.0) < 0.0;
+        let lateral_type = kind == "lpnp" || kind == "lnpn";
+        let lateral = lateral_type || mp(m, "subs", 1.0) < 0.0;
         let rb = mp(m, "rb", 0.0);
         let is = mp(m, "is", 1e-16);
         let tc = |a: &str, b: &str| (mp(m, a, 0.0), mp(m, b, 0.0));
         Self {
             pol,
             lateral,
+            cs_ghost: lateral && !lateral_type,
             is,
             ibe: mp(m, "ibe", is),
             ibc: mp(m, "ibc", is),
@@ -221,8 +229,12 @@ impl BjtModel {
             cjs: mpa(m, &["cjs", "ccs"], 0.0),
             vjs: mpa(m, &["vjs", "ps"], 0.75),
             mjs: mpa(m, &["mjs", "ms"], 0.0),
-            // lateral devices ignore Xcjs (oracle)
-            xcjs: if lateral { 1.0 } else { mp(m, "xcjs", 1.0) },
+            // LPNP/LNPN ignore Xcjs (oracle)
+            xcjs: if lateral_type {
+                1.0
+            } else {
+                mp(m, "xcjs", 1.0)
+            },
             xtb: mp(m, "xtb", 0.0),
             eg: mp(m, "eg", 1.11),
             xti: mp(m, "xti", 3.0),
@@ -327,6 +339,8 @@ struct TempParams {
 #[derive(Debug, Clone, Default)]
 struct Op {
     gx: f64,
+    /// Reported-only collector-substrate capacitance (`cs_ghost`).
+    c_ghost: f64,
     /// d(Ic core)/d(Vbe) (gm + go in SPICE terms), for the AC excess phase.
     gmo: f64,
 }
@@ -626,15 +640,29 @@ impl Bjt {
         let qbx = dep_c(vbx, fbx);
         let qbn = dep_c(vbn, fbn) + qw;
         let qx2 = dep_c(x[UBCE], fx2);
+        // substrate junction charge as in SPICE3's bjtload.c (Berkeley,
+        // BSD): no Fc, the capacitance rises linearly as c*(1+Mjs*v/Vjs)
+        // under forward bias (oracle: lateral and vertical Cjs with Mjs)
         let qcs_f = |v: D, c: f64| {
-            if m.mjs == 0.0 {
+            if m.mjs == 0.0 || c == 0.0 {
                 c * v
+            } else if v.v < 0.0 {
+                let mj = m.mjs;
+                if (mj - 1.0).abs() < 1e-12 {
+                    -c * t.vjs * (1.0 - v / t.vjs).ln()
+                } else {
+                    c * t.vjs * (1.0 - (1.0 - v / t.vjs).powf(1.0 - mj)) / (1.0 - mj)
+                }
             } else {
-                depletion_d(v, c, t.vjs, m.mjs, m.fc)
+                c * v * (1.0 + m.mjs * v / (2.0 * t.vjs))
             }
         };
         let qcs = ss * qcs_f(vcs, t.cjs * m.xcjs);
-        let qcs2 = ss * qcs_f(ss * x[UCS2], t.cjs * (1.0 - m.xcjs));
+        let qcs2 = if m.cs_ghost {
+            D::cst(0.0)
+        } else {
+            ss * qcs_f(ss * x[UCS2], t.cjs * (1.0 - m.xcjs))
+        };
 
         Eval {
             i,
@@ -854,9 +882,16 @@ impl DeviceGroup for BjtGroup {
             if limited || !conv {
                 ck.noncon += 1;
             }
+            // the zero-bias value whatever Mjs and the bias (oracle)
+            let c_ghost = if d.m.cs_ghost {
+                d.t.cjs * (1.0 - d.m.xcjs)
+            } else {
+                0.0
+            };
             d.op = Op {
                 gx: ev.gx,
                 gmo: ev.gmo,
+                c_ghost,
             };
         }
     }
@@ -950,10 +985,18 @@ impl DeviceGroup for BjtGroup {
                 i[TCI] += di;
                 i[TEI] -= di;
             }
-            out.push(d.ext(&i, TC));
+            let mut ic = d.ext(&i, TC);
+            let mut is = d.ext(&i, TS);
+            if d.op.c_ghost != 0.0 {
+                let t = &d.k.term;
+                let ig = Complex64::new(0.0, w * d.op.c_ghost) * (x[t[TC]] - x[t[TS]]);
+                ic += ig;
+                is -= ig;
+            }
+            out.push(ic);
             out.push(d.ext(&i, TB));
             out.push(d.ext(&i, TE));
-            out.push(d.ext(&i, TS));
+            out.push(is);
         }
     }
 }

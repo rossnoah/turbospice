@@ -4,7 +4,6 @@
 # unsupported | small-diff. The failing instance names point at the parameter.
 #
 # BJT (Gummel-Poon)
-bjt_ac3 tier=known-diff reason="wrong-result: xcjs<1 with subs=-1 (Mxcjs0/1) substrate cap split differs; Is/Ic at 1-10 GHz off"
 bjt_dc7 tier=known-diff reason="wrong-result: bvcbo=5 at Vc=5 V is bistable (avalanche latch through Rb): at Vb=0.3..0.7 LTspice and tspice settle on different branches of the nested .dc sweep (LTspice low at 0.3 then high from 0.4, tspice the other way); the multiplication itself agrees (bvcbo=4/20, nbvcbo=10 within 0.4%)"
 bjt_dc8 tier=known-diff reason="unsupported: p_renode (parasitic substrate PNP options) ignored; substrate current Is(Q) is 19 mA in LTspice, 0 here"
 bjt_dc9 tier=known-diff reason="unsupported: p_bf/p_eg/p_ikf/p_is/p_isc/p_nc/p_nf/p_tikf1 parasitic substrate PNP not modelled"
@@ -83,8 +82,6 @@ vdmos_dc4 tier=known-diff reason="wrong-result: VDMOS model l/w scale the body d
 vdmos_dc6 tier=known-diff reason="wrong-result: VDMOS instance l/w/m: LTspice ignores l/w; m=0.5 gives 0.25x body-diode current there"
 vdmos_temp1 tier=known-diff reason="small-diff: gate current I(Vg) at fA noise level (1e-14) differs"
 types_vdmos tier=known-diff reason="wrong-result: VDMOS(pchannel ...) treated as p-channel here and blows up (8.6e12 A); LTspice does not recognise pchannel"
-types_vdmos_np tier=known-diff reason="error-vs-ok: model types NVDMOS/PVDMOS not recognised (undefined model)"
-types_bjt_lateral tier=known-diff reason="error-vs-ok: model types LNPN/LPNP not recognised (4-terminal Q with substrate treated as model name)"
 # Unimplemented models (skipped as unsupported by the harness)
 b3soi_ac tier=known-diff reason="unsupported: B3SOI (level 9) not implemented"
 b3soi_dc tier=known-diff reason="unsupported: B3SOI (level 9) not implemented"
