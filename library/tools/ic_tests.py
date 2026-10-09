@@ -525,7 +525,113 @@ def csa_tests(k):
         write(f"{name}_noise", L)
 
 
+# ---------------------------------------------------------------- linear regulators and references
+
+REGS = {
+    # name: (sign, vout, vnom, line range, dvline typ, load range, dvload typ, dropout (V, at A),
+    #        isc (A, at VIN = vnom) or None, ipk, iq, ds)
+    "LM7805": (1, 5, 10, (7.5, 20), 3e-3, (5e-3, 1.5), -10e-3, (2, 1), 2.1, 2.4, 5e-3,
+               "TI LM340/LM7805 (SNOSBT0L), LM7805 table, VI = 10 V, TJ = 25 C, typical values"),
+    "LM7812": (1, 12, 19, (14.5, 30), 4e-3, (5e-3, 1.5), -12e-3, (2, 1), 1.5, 2.4, 5e-3,
+               "TI LM340/LM7812 (SNOSBT0L), LM7812 table, VI = 19 V, TJ = 25 C, typical values"),
+    "LM7815": (1, 15, 23, (17.5, 30), 4e-3, (5e-3, 1.5), -12e-3, (2, 1), 1.2, 2.4, 5e-3,
+               "TI LM340/LM7815 (SNOSBT0L), LM7815 table, VI = 23 V, TJ = 25 C, typical values"),
+    "LM7905": (-1, 5, 10, (7, 25), 8e-3, (5e-3, 1.5), -15e-3, (1.1, 1), None, 2.2, 1e-3,
+               "TI LM79xx (SNOSBQ7C), LM7905 table, IOUT = 500 mA, TJ = 25 C, typical values"),
+    "LM7912": (-1, 12, 19, (14.5, 30), 5e-3, (5e-3, 1.5), -15e-3, (1.1, 1), None, 2.2, 1.5e-3,
+               "TI LM79xx (SNOSBQ7C), LM7912 table, IOUT = 500 mA, TJ = 25 C, typical values"),
+    "LM7915": (-1, 15, 23, (17.5, 30), 5e-3, (5e-3, 1.5), -15e-3, (1.1, 1), None, 2.2, 1.5e-3,
+               "TI LM79xx (SNOSBQ7C), LM7915 table, IOUT = 500 mA, TJ = 25 C, typical values"),
+    "AMS1117-3.3": (1, 3.3, 4.8, (4.8, 15.3), 0.5e-3, (0, 0.8), -3e-3, (1.1, 0.8), None, 1.1, 5e-3,
+                    "Advanced Monolithic Systems AMS1117, TJ = 25 C, typical values"),
+    "AMS1117-5.0": (1, 5, 6.5, (6.5, 17), 0.5e-3, (0, 0.8), -5e-3, (1.1, 0.8), None, 1.1, 5e-3,
+                    "Advanced Monolithic Systems AMS1117, TJ = 25 C, typical values"),
+}
+
+
+def reg_test(name, r):
+    s, vo, vnom, (l1, l2), dvl, (i1, i2), dvld, (vdo, ido), isc, ipk, iq, ds = r
+    S = "-" if s < 0 else ""
+
+    def v(x):
+        return g(s * x)
+
+    ex = [("vout", v(vo), "1%", f"VOUT at VIN = {v(vnom)} V, 10 mA"),
+          ("dvline", v(dvl), g(max(abs(dvl), 1e-3)), f"line regulation, VIN {v(l1)} -> {v(l2)} V, 500 mA (typ)"),
+          ("dvload", v(dvld), g(0.4 * abs(dvld)), f"load regulation, {g(i1 * 1e3)} mA -> {g(i2 * 1e3)} mA (typ)"),
+          ("vdo", g(vdo), "15%", f"dropout at {g(ido)} A (VOUT down 1 %)")]
+    if isc:
+        ex.append(("isc", g(isc), "15%", f"short-circuit current at VIN = {v(vnom)} V"))
+    ex.append(("ipk", g(ipk), "15%", f"peak output current (output pulled 1 V low, VIN = {v(vnom)} V)"))
+    ex.append(("iq", g(iq), "40%" if name.startswith("LM78") else "15%",
+               "quiescent current" + (" (assumed 5 mA; 8 mA max)" if name.startswith("LM78") else "")))
+    sig = ["V(oa)", "V(oc)", "V(od)", "V(oe)"]
+    L = header(name, name, "regulator", ds, sig, ex)
+    if s < 0:
+        L.insert(4, "* Negative regulator: input, output and load currents are mirrored.")
+    L.append(f".lib {name}.sub")
+    L.append(f"* A: input swept, {g(ido)} A load -> dropout")
+    L += ["Vin in 0 0", f"XA in oa 0 {name}", f"Ia {'oa 0' if s > 0 else '0 oa'} {g(ido)}", "Ca oa 0 10u"]
+    L.append("* C/D: VIN at the line-regulation limits, 500 mA")
+    L += [f"Vl1 l1 0 {v(l1)}", f"XC l1 oc 0 {name}", f"Ic {'oc 0' if s > 0 else '0 oc'} 0.5"]
+    L += [f"Vl2 l2 0 {v(l2)}", f"XD l2 od 0 {name}", f"Id {'od 0' if s > 0 else '0 od'} 0.5"]
+    L.append("* E/F/G: VIN nominal; 10 mA, the load-regulation currents")
+    L += [f"Vn vn 0 {v(vnom)}", f"XE vn oe 0 {name}", f"Ie {'oe 0' if s > 0 else '0 oe'} 10m"]
+    L += [f"XF vn of 0 {name}", f"If {'of 0' if s > 0 else '0 of'} {g(max(i1, 1e-6))}"]
+    L += [f"XG vn og 0 {name}", f"Ig {'og 0' if s > 0 else '0 og'} {g(i2)}"]
+    L.append("* H: output shorted; I: output held 1 V below nominal -> peak current; J: no load -> IQ")
+    L += [f"XH vn oh 0 {name}", "Vsch oh 0 0"]
+    L += [f"XI vn oi 0 {name}", f"Vpk oi 0 {v(vo - 1)}"]
+    L += [f"Vnj vnj 0 {v(vnom)}", f"XJ vnj oj 0 {name}"]
+    L.append(".save " + " ".join(sig + ["V(of)", "V(og)", "I(Vsch)", "I(Vpk)", "I(Vnj)"]))
+    L.append(f".dc Vin 0 {v(vnom + 3)} {v(1e-3)}")
+    L.append(".options numdgt=16 plotwinsize=0")
+    at = v(vnom)
+    L += [f".meas dc vout find V(oe) at={at}",
+          f".meas dc vina when V(oa)={v(0.99 * vo)} {'rise' if s > 0 else 'fall'}=1",
+          f".meas dc vdo param {S}vina-{g(0.99 * vo)}",
+          f".meas dc vc find V(oc) at={at}", f".meas dc vd find V(od) at={at}", ".meas dc dvline param vd-vc",
+          f".meas dc vf find V(of) at={at}", f".meas dc vg find V(og) at={at}", ".meas dc dvload param vg-vf"]
+    if isc:
+        L.append(f".meas dc isc find {S}I(Vsch) at={at}")
+    L += [f".meas dc ipk find {S}I(Vpk) at={at}", f".meas dc iq find {'-' if s > 0 else ''}I(Vnj) at={at}", ".end"]
+    write(name, L)
+
+
+SHUNTS = {"LM4040-2.5": (2.5, 45e-6, 0.3e-3, 2.5e-3, 0.3, 0.9), "LM4040-4.1": (4.096, 50e-6, 0.5e-3, 3e-3, 0.5, 1.0),
+          "LM4040-5.0": (5.0, 65e-6, 0.5e-3, 3.5e-3, 0.5, 1.1)}
+
+
+def shunt_tests(name, r):
+    vz, izmin, dv1, dv2, zz, zmax = r
+    ds = "TI LM4040 (SLOS456Q), C/D grade table, TA = 25 C, typical values"
+    ex = [("vz", g(vz), "0.2%", "VZ at IZ = 100 uA"),
+          ("dv1", g(dv1), g(0.5 * dv1), f"VZ change, IZ,min ({g(izmin * 1e6)} uA) to 1 mA (typ)"),
+          ("dv2", g(dv2), g(0.4 * dv2), "VZ change, 1 mA to 15 mA (typ)"),
+          ("vlow", g(vz), "1%", "still regulating at IZ,min"),
+          ("vf", "0.65", "0.15", "forward drop at 1 mA (anode to cathode)")]
+    L = header(name, name, "shunt reference", ds, ["V(k)"], ex)
+    L.append(f".lib {name}.sub")
+    L += ["Iz 0 k 100u", f"X1 k 0 {name}", "If 0 f 1m", f"X2 0 f {name}"]
+    L += [".save V(k) V(f)", ".dc Iz 0 20m 1u", ".options numdgt=16 plotwinsize=0",
+          ".meas dc vz find V(k) at=100u", f".meas dc vmin find V(k) at={g(izmin)}",
+          ".meas dc v1 find V(k) at=1m", ".meas dc v15 find V(k) at=15m",
+          ".meas dc dv1 param v1-vmin", ".meas dc dv2 param v15-v1", ".meas dc vlow param vmin",
+          ".meas dc vf find V(f) at=100u", ".end"]
+    write(name, L)
+    ex = [("zz", g(zmax / 2), g(zmax / 2), f"dynamic impedance at IZ = 1 mA, 120 Hz (limit {g(zmax)} ohm; typ {g(zz)} ohm)")]
+    L = header(f"{name}_ac", name, "shunt reference", ds, ["V(k)"], ex)
+    L.append(f".lib {name}.sub")
+    L += ["Iz 0 k 1m AC 1", f"X1 k 0 {name}", ".ac dec 20 10 10k", ".options numdgt=16 plotwinsize=0",
+          ".meas ac zz find mag(V(k)) at=120", ".end"]
+    write(f"{name}_ac", L)
+
+
 def main():
+    for name, r in REGS.items():
+        reg_test(name, r)
+    for name, r in SHUNTS.items():
+        shunt_tests(name, r)
     for name, t in INAMPS.items():
         inamp_tests(name, t)
     for k in CSA_BW:

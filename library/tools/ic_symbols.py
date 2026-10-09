@@ -131,6 +131,19 @@ def tl431():
     s.save("References/TL431")
 
 
+def shunt_ref(name, desc):
+    """Two-terminal shunt reference (zener-style), cathode on top."""
+    s = Sym()
+    s.line(0, -48, 0, -10).line(0, 10, 0, 48)
+    s.poly((-14, 10), (14, 10), (0, -10), (-14, 10))
+    s.poly((-14, -14), (-14, -10), (14, -10), (14, -6))
+    s.rect(-24, -24, 24, 24)
+    s.win(0, 32, -24).win(3, 32, 24)
+    part(s, name, desc)
+    s.pin(0, -48, "K", 1).pin(0, 48, "A", 2)
+    s.save(f"References/{name}")
+
+
 def ref3025():
     s = Sym()
     s.rect(-48, -32, 48, 32)
@@ -321,6 +334,15 @@ def main():
     regulator("LM1117-3.3", "800 mA LDO, fixed 3.3 V, 1.2 V dropout (LM1117-class)")
     regulator("LM1117-5.0", "800 mA LDO, fixed 5.0 V, 1.2 V dropout (LM1117-class)")
     regulator("LM317", "1.5 A adjustable regulator, 1.25 V reference (LM317-class)", third="ADJ")
+    for v in ("05", "12", "15"):
+        regulator(f"LM78{v}", f"1.5 A positive fixed regulator, {int(v)} V, 2 V dropout (LM78{v}-class)")
+        regulator(f"LM79{v}", f"1.5 A negative fixed regulator, -{int(v)} V, 1.1 V dropout "
+                  f"(LM79{v}-class; IN and OUT are negative)")
+    regulator("AMS1117-3.3", "1 A LDO, fixed 3.3 V, 1.1 V dropout (AMS1117-class)")
+    regulator("AMS1117-5.0", "1 A LDO, fixed 5.0 V, 1.1 V dropout (AMS1117-class)")
+    shunt_ref("LM4040-2.5", "2.5 V precision shunt reference, 45 uA minimum current (LM4040-class)")
+    shunt_ref("LM4040-4.1", "4.096 V precision shunt reference, 50 uA minimum current (LM4040-class)")
+    shunt_ref("LM4040-5.0", "5.0 V precision shunt reference, 65 uA minimum current (LM4040-class)")
     buck()
     gate_driver()
     opto()
