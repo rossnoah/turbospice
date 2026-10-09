@@ -153,7 +153,12 @@ impl Igbt {
         let a = p / (NI * NI) + 1.0 / nb;
         let bb = nb + p;
         let dem = self.dc / self.m.mun;
-        let v = self.vtt * (a * bb).ln() - dem * (bb / nb).ln();
+        // a*bb = (1 + p*nb/ni^2)(1 + p/nb): with ln_1p the law stays
+        // accurate at low injection, where bb/nb rounds to 1 + 1e-7 and
+        // its log carried a 1e-10 relative error (the root in p was then
+        // only defined to 1e-7 and its solve bisected down to 1e-15)
+        let lp = (p / nb).ln_1p();
+        let v = self.vtt * ((p * nb / (NI * NI)).ln_1p() + lp) - dem * lp;
         let dv = self.vtt * (bb / (NI * NI) + a) / (a * bb) - dem / bb;
         (v, dv)
     }
@@ -168,7 +173,37 @@ impl Igbt {
         // low- and high-injection estimates (no Dember term)
         let lo = NI * NI / nb * x.min(700.0).exp_m1();
         let hi = NI * (0.5 * x).min(700.0).exp();
-        let mut p = lo.min(hi);
+        // Newton in ln(p), where the law is nearly linear, brackets the
+        // root within a few iterations; Newton in p (below) then polishes
+        // it to full precision. (Newton in p alone overshoots the concave
+        // law from the low estimate and bisects across decades: 27
+        // iterations per call on the Educational IGBT sweep.)
+        let mut y = lo.min(hi).max(f64::MIN_POSITIVE).ln();
+        let (mut ya, mut yb) = (f64::NEG_INFINITY, f64::INFINITY);
+        for _ in 0..100 {
+            let p = y.exp();
+            let (v, dv) = self.vebd(p);
+            let f = v - veb;
+            if f > 0.0 {
+                yb = yb.min(y);
+            } else {
+                ya = ya.max(y);
+            }
+            let mut yn = y - f / (dv * p);
+            if f == 0.0 || (yn - y).abs() <= 1e-9 {
+                y = yn;
+                break;
+            }
+            if !(yn > ya && yn < yb) {
+                yn = match (ya.is_finite(), yb.is_finite()) {
+                    (true, true) => 0.5 * (ya + yb),
+                    (_, true) => y - 1.0,
+                    _ => y + 1.0,
+                };
+            }
+            y = yn;
+        }
+        let mut p = y.exp();
         let (mut a, mut b) = (0.0f64, f64::INFINITY);
         for _ in 0..100 {
             let (v, dv) = self.vebd(p);
@@ -179,6 +214,11 @@ impl Igbt {
                 a = a.max(p);
             }
             let mut pn = p - f / dv;
+            // converged (also when the step is below the resolution of
+            // the bracket, where the bracket test would bisect instead)
+            if f == 0.0 || (pn - p).abs() <= 1e-15 * p.abs() {
+                return pn;
+            }
             if !(pn > a && pn < b) {
                 pn = if b.is_finite() {
                     0.5 * (a + b)
@@ -410,23 +450,23 @@ impl Igbt {
         let mut x = guess.clamp(vab.min(0.0) - 1.0, vab.max(0.0) + 1.0);
         let (mut lo, mut hi) = (f64::NEG_INFINITY, f64::INFINITY);
         let (mut a, mut b) = (x - 0.1, x + 0.1);
-        for _ in 0..60 {
+        for k in 0..60 {
             if f(a).0 <= 0.0 {
+                lo = a;
                 break;
             }
-            a -= 2.0 * (x - a);
+            if k < 59 {
+                a -= 2.0 * (x - a);
+            }
         }
-        for _ in 0..60 {
+        for k in 0..60 {
             if f(b).0 >= 0.0 {
+                hi = b;
                 break;
             }
-            b += 2.0 * (b - x);
-        }
-        if f(a).0 <= 0.0 {
-            lo = a;
-        }
-        if f(b).0 >= 0.0 {
-            hi = b;
+            if k < 59 {
+                b += 2.0 * (b - x);
+            }
         }
         if !(lo.is_finite() && hi.is_finite()) {
             return guess;
