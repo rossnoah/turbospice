@@ -1,0 +1,32 @@
+* PMBT3906 switching times td, tr, tf (Nexperia PMBT3906 Rev. 06 Table 7: ICon = -10 mA,
+* IBon = -1 mA, IBoff = 1 mA; definitions of Fig. 6). The PMBT3904 fixture with every
+* polarity reversed: VCC = -3 V through 275 ohm (IC = -10 mA), 10 k base resistor; turn-on
+* pulse +0.5 V -> -10.6 V, turn-off pulse -10.9 V -> +9.1 V. 4 pF probe capacitance on the
+* collector. 1 ns generator edges.
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.bjt
+* turn-on fixture
+Vin1 in1 0 PULSE(0.5 -10.6 100n 1n 1n 300n 1u)
+Rb1 in1 b1 10k
+Vcc1 cc1 0 -3
+Rc1 cc1 c1 275
+Cs1 c1 0 4p
+Q1 c1 b1 0 PMBT3906
+* turn-off fixture
+Vin2 in2 0 PULSE(-10.9 9.1 2u 1n 1n 1u 4u)
+Rb2 in2 b2 10k
+Vcc2 cc2 0 -3
+Rc2 cc2 c2 275
+Cs2 c2 0 4p
+Q2 c2 b2 0 PMBT3906
+.tran 0 3.5u 0 0.2n
+* collector current through Rc (icon, about 10.6 mA); 10 % and 90 % of it are
+* V(c) = -2.709 V and -0.381 V
+.meas tran icon1 find (V(c1)-V(cc1))/275 at 350n
+.meas tran icon2 find (V(c2)-V(cc2))/275 at 1.9u
+.meas tran td trig V(in1) val=-0.61 fall=1 targ V(c1) val=-2.709 rise=1
+.meas tran tr trig V(c1) val=-2.709 rise=1 targ V(c1) val=-0.381 rise=1
+.meas tran ts trig V(in2) val=-8.9 rise=1 targ V(c2) val=-0.381 fall=1
+.meas tran tf trig V(c2) val=-0.381 fall=1 targ V(c2) val=-2.709 fall=1
+.end
