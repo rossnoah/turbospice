@@ -248,6 +248,62 @@ def opto():
     s.save("Optos/LTV817")
 
 
+def opto_base():
+    """4N35: phototransistor optocoupler with the base brought out."""
+    s = Sym()
+    s.rect(-80, -80, 80, 80)
+    s.line(-96, -48, -48, -48).line(-48, -48, -48, -12).line(-48, 12, -48, 48).line(-48, 48, -96, 48)
+    s.poly((-62, -12), (-34, -12), (-48, 12), (-62, -12))
+    s.line(-62, 12, -34, 12)
+    s.poly((-22, -8), (-6, 4)).poly((-22, 4), (-6, 16))
+    s.poly((-12, 4), (-6, 4), (-8, -2)).poly((-12, 16), (-6, 16), (-8, 10))
+    s.line(24, -24, 24, 24)
+    s.poly((24, -8), (48, -32), (48, -48), (96, -48))
+    s.poly((24, 8), (48, 32), (48, 48), (96, 48))
+    s.poly((38, 30), (48, 32), (44, 22))
+    s.line(24, 0, 96, 0)                                    # base lead
+    s.win(0, 0, -88, "Bottom").win(3, 0, 88, "Top")
+    part(s, "4N35", "Phototransistor optocoupler with base pin, CTR parameter (default 150 %), "
+         "4N35-class", "CTR=1.5")
+    s.pin(-96, -48, "A", 1).pin(-96, 48, "K", 2).pin(96, -48, "C", 3).pin(96, 48, "E", 4)
+    s.pin(96, 0, "B", 5)
+    s.save("Optos/4N35")
+
+
+def opto_logic():
+    """6N137: logic-output optocoupler with enable."""
+    s = Sym()
+    s.rect(-80, -96, 80, 96)
+    s.line(-96, -48, -48, -48).line(-48, -48, -48, -12).line(-48, 12, -48, 48).line(-48, 48, -96, 48)
+    s.poly((-62, -12), (-34, -12), (-48, 12), (-62, -12))
+    s.line(-62, 12, -34, 12)
+    s.poly((-22, -8), (-6, 4)).poly((-22, 4), (-6, 16))
+    s.poly((-12, 4), (-6, 4), (-8, -2)).poly((-12, 16), (-6, 16), (-8, 10))
+    s.poly((16, -24), (16, 24), (48, 0), (16, -24))           # output buffer
+    s.circle(48, -4, 56, 4)
+    box_pins(s, [(0, -112, "VCC", 3, "T"), (96, -48, "VE", 4, "R"), (96, 0, "VO", 5, "R"),
+                 (0, 112, "GND", 6, "B")])
+    s.line(56, 0, 80, 0)
+    s.win(0, 0, -120, "Bottom").win(3, 0, 120, "Top")
+    part(s, "6N137", "10 MBd logic-output optocoupler with enable, 2.4 mA threshold, 50 ns (6N137-class)")
+    s.pin(-96, -48, "A", 1).pin(-96, 48, "K", 2)
+    s.save("Optos/6N137")
+
+
+def hall(name, desc):
+    """Hall-effect sensor; B is the field input (1 V = 1 mT)."""
+    s = Sym()
+    s.rect(-48, -48, 48, 48)
+    s.rect(-24, -16, 8, 16)                                  # Hall plate
+    s.line(-40, 0, -24, 0).line(8, 0, 16, 0)
+    s.text(-20, -32, "Left", "H", 1)
+    box_pins(s, [(0, -64, "VCC", 1, "T"), (64, 0, "OUT", 2, "R"), (0, 64, "GND", 3, "B"),
+                 (-64, 0, "B", 4, "L")])
+    s.win(0, 56, -56).win(3, 56, 56)
+    part(s, name, desc)
+    s.save(f"Sensors/{name}")
+
+
 # ---------------------------------------------------------------- logic
 def logic_gate(name, kind, desc):
     """Gate with VCC on top and GND at the bottom; output at (96, 32)."""
@@ -385,6 +441,14 @@ def main():
     uc3843()
     gate_driver()
     opto()
+    opto_base()
+    opto_logic()
+    for k, s5 in ((1, 100), (2, 50), (3, 25), (4, 12.5)):
+        hall(f"DRV5055A{k}", f"Ratiometric linear Hall sensor, {s5:g} mV/mT at 5 V, 20 kHz "
+             f"(DRV5055-class); pin B is the field, 1 V = 1 mT")
+    for v, bop, brp in (("FA", 3.5, 2), ("AJ", 6.9, 3.2), ("BI", 14.5, 6)):
+        hall(f"DRV5023{v}", f"Unipolar Hall switch, open drain, BOP {bop} mT / BRP {brp} mT "
+             f"(DRV5023-class); pin B is the field, 1 V = 1 mT")
     logic_gate("74HC04", "inv", "CMOS inverter (74HC04-class, one of six)")
     logic_gate("74HC14", "schmitt", "CMOS Schmitt-trigger inverter (74HC14-class, one of six)")
     logic_gate("74HC00", "nand", "CMOS 2-input NAND (74HC00-class, one of four)")

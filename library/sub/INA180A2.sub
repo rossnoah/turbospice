@@ -22,8 +22,10 @@ Bibp inp gnd I=Ib*0.5*(1+tanh((V(inp,gnd)-1.5)/0.3))
 Bibn inn gnd I=Ib*0.5*(1+tanh((V(inn,gnd)-1.5)/0.3))
 * input voltage noise 40 nV/rtHz: thermal noise of Rn (9.652e+04 ohm), read by the gain stage
 Rn nz 0 96524.7
+* (buffered: LTspice drops the noise of a resistor whose node only B-sources read)
+Enz nzb 0 nz 0 1
 * gain stage: single pole at BW, slew-limited
-Bs 0 s I=limit(2*pi*BW*1n*(G*(V(inp,inn)+Vos+V(nz))-V(s)),-SR*1n,SR*1n)
+Bs 0 s I=limit(2*pi*BW*1n*(G*(V(inp,inn)+Vos+V(nzb))-V(s)),-SR*1n,SR*1n)
 Cs s 0 1n
 * output: clamped to the swing limits, Norton stage behind Ro, current-limited
 Bt t 0 V=min(max(V(s)+V(gnd),V(gnd)+0.5m),V(vs)-20m)

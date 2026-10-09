@@ -1,0 +1,31 @@
+* TurboSpice 4N35: phototransistor optocoupler with base connection (6-pin DIP).
+* Clean-room model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Vishay 4N35/4N36/4N37 datasheet (document 81181, Rev. 1.2), Electrical
+* Characteristics, Current Transfer Ratio and Switching Characteristics
+* (Tamb = 25 C, typical): VF 1.3 V at IF = 10 mA (1.5 V max), LED junction
+* capacitance 50 pF, CTR 100 % min at IF = 10 mA / VCE = 10 V, ICEO 5 nA at
+* VCE = 10 V, collector-emitter capacitance 6 pF, input-output capacitance
+* 0.6 pF, BVCEO 30 V min, ton = toff = 10 us at VCC = 10 V, IC = 2 mA,
+* RL = 100 ohm.
+* LED: N = 1.7 (GaAs class), Rs = 2 ohm, Is fitted to VF(10 mA) = 1.3 V.
+* Detector: the LED current, scaled by CTR/Bf, is injected into the base of an
+* NPN (the photocurrent); the base is the B pin, so a base-emitter resistor can
+* be added outside to speed it up, as the datasheet suggests. The junction
+* capacitances are fitted to the 10 us switching times (base open).
+* CTR is a parameter: the datasheet gives only the 100 % minimum, the default
+* 1.5 (150 %) is an assumed typical.
+* Not modelled: CTR variation with IF and temperature, LED aging.
+*
+* Pins: A K C E B (anode, cathode, collector, emitter, base)
+.subckt 4N35 a k c e b params: CTR=1.5
+D1 a k1 4N35_LED
+Vs k1 k 0
+F1 c b Vs {CTR/400}
+Q1 c b e 4N35_PT
+Ciso a e 0.6p
+* dark current ICEO 5 nA at VCE = 10 V
+Rlk c e 2G
+.model 4N35_LED D(Is=2.28e-15 N=1.7 Rs=2 Cjo=50p M=0.4 Vj=0.9 BV=6 IBV=10u)
+.model 4N35_PT NPN(Is=1e-14 Bf=400 Br=5 Vaf=100 Ise=1e-13 Ne=2 Cje=60p Cjc=10p Tf=5n Tr=2u)
+.ends 4N35

@@ -1,0 +1,37 @@
+* TurboSpice 6N137: 10 MBd high-speed logic-output optocoupler with enable.
+* Clean-room model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Vishay 6N137/VO2601/VO2611/VO2630/VO2631/VO4661 datasheet (document
+* 84732, Rev. 2.2), Electrical and Switching Characteristics (VCC = 5 V,
+* Tamb = 25 C, typical): VF 1.4 V at IF = 10 mA, input capacitance 55 pF,
+* input threshold current ITH 2.4 mA (5 mA max), VOL 0.2 V at 13 mA sink
+* (0.6 V max), IOH 2 nA, ICCH 4.1 mA (VE = 0.5 V) / 3.3 mA (VE = VCC), ICCL
+* 4 mA / 3.3 mA, enable: high 2 V min, low 0.8 V max, IEH -0.6 mA at 2 V and
+* IEL -0.8 mA at 0.5 V (an internal pull-up), tPLH 48 ns and tPHL 50 ns,
+* tr 23 ns and tf 7 ns (RL = 350 ohm, CL = 15 pF, IF = 7.5 mA).
+* Truth table: output low only when the LED is on and the enable is high (or
+* open).
+* Structure: the LED current (sensed by Vs) and the enable voltage are
+* normalised to logic levels and combined by an LTspice-compatible AND
+* A-device, which sets the propagation delay; its output drives an open-
+* collector output stage (VOL from 15 ohm). The enable pull-up is 5.6k to VCC.
+* Not modelled: common-mode transient immunity, temperature effects.
+*
+* Pins: A K VCC VE VO GND (anode, cathode, supply, enable, output, ground)
+.subckt 6N137 a k vcc ve vo gnd params: Ith=2.4m Td=38n Ron=15 Isc=50m
+D1 a k1 6N137_LED
+Vs k1 k 0
+Ciso a gnd 0.6p
+* LED on above Ith (1 = on); enable above 1.4 V (internal pull-up to VCC)
+Bif nif 0 V=0.5*(1+tanh((I(Vs)-Ith)/0.1m))
+Rpu vcc ve 5.6k
+Ben nen 0 V=0.5*(1+tanh((V(ve,gnd)-1.4)/0.05))
+A1 nif nen 0 0 0 0 y 0 AND Vhigh=1 Vlow=0 Td={Td} Trise=6n
+* open-collector output (on = low), on only with VCC above 3 V
+Bo vo gnd I=V(y)*0.5*(1+tanh((V(vcc,gnd)-3)/0.1))*min(V(vo,gnd)/Ron,Isc)
+Rlk vo gnd 2.5G
+Cvo vo gnd 4p
+* supply current: 4 mA with the output low, 3.6 mA high (VE pull-up current extra)
+Bcc vcc gnd I=(3.6m+0.4m*V(y))*0.5*(1+tanh((V(vcc,gnd)-3)/0.1))
+.model 6N137_LED D(Is=1.34e-15 N=1.8 Rs=2 Cjo=55p M=0.4 Vj=1 BV=5 IBV=10u)
+.ends 6N137

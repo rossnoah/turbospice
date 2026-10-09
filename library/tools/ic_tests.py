@@ -627,7 +627,153 @@ def shunt_tests(name, r):
     write(f"{name}_ac", L)
 
 
+# ---------------------------------------------------------------- optocouplers and Hall sensors
+
+
+def opto_4n35():
+    ds = "Vishay 4N35/4N36/4N37 (document 81181, Rev. 1.2), Tamb = 25 C, typical values"
+    ex = [("vf", "1.3", "0.05", "VF at IF = 10 mA (1.3 V typ, 1.5 V max)"),
+          ("ctr", "1.5", "15%", "CTR at IF = 10 mA, VCE = 10 V (model default; datasheet 100 % min)"),
+          ("iceo", "5n", "30%", "ICEO at VCE = 10 V, IF = 0 (5 nA typ, 50 nA max)"),
+          ("ton", "10u", "40%", "turn-on time, VCC = 10 V, IC = 2 mA, RL = 100 ohm (10 us typ)"),
+          ("toff", "10u", "40%", "turn-off time, same conditions (10 us typ)")]
+    L = header("4N35", "4N35", "optocoupler", ds, ["V(cd)"], ex)
+    L.append(".lib 4N35.sub")
+    L += ["* A: IF = 10 mA, VCE = 10 V", "Ia 0 aa 10m", "XA aa 0 ca 0 ba 4N35", "Vca ca 0 10"]
+    L += ["* B: dark, VCE = 10 V", "XB 0 0 cb 0 bb 4N35", "Vcb cb 0 10"]
+    L += ["* D: switching, IF pulsed to give IC = 2 mA, VCC = 10 V, RL = 100 ohm (base open)",
+          "Id 0 ad PULSE(0 1.4m 10u 10n 10n 100u 200u)", "XD ad 0 cd 0 bd 4N35", "RL vcc cd 100",
+          "Vcc vcc 0 10"]
+    L += [".save V(aa) I(Vca) I(Vcb) V(cd)", ".tran 0 200u 0 50n", ".options numdgt=16 plotwinsize=0",
+          ".meas tran vf find V(aa) at=5u", ".meas tran ctr find -I(Vca)/10m at=5u",
+          ".meas tran iceo find -I(Vcb) at=5u", ".meas tran von find V(cd) at=105u",
+          ".meas tran t90 when V(cd)=10-0.9*(10-von) fall=1", ".meas tran ton param t90-10u",
+          ".meas tran t10 when V(cd)=10-0.1*(10-von) rise=1", ".meas tran toff param t10-110u", ".end"]
+    write("4N35", L)
+
+
+def opto_6n137():
+    ds = "Vishay 6N137 (document 84732, Rev. 2.2), VCC = 5 V, Tamb = 25 C, typical values"
+    ex = [("vf", "1.4", "0.05", "VF at IF = 10 mA (1.4 V typ, 1.7 V max)"),
+          ("tphl", "50n", "25%", "tPHL, IF = 7.5 mA, RL = 350 ohm, CL = 15 pF (50 ns typ, 75 ns max)"),
+          ("tplh", "48n", "25%", "tPLH, same conditions (48 ns typ, 75 ns max)"),
+          ("tr", "23n", "50%", "output rise time 10-90 % (23 ns typ)"),
+          ("tf", "7n", "60%", "output fall time 90-10 % (7 ns typ)"),
+          ("vol", "0.2", "0.1", "VOL at 13 mA sink, IF = 5 mA (0.2 V typ, 0.6 V max)"),
+          ("ith", "2.4m", "10%", "input threshold current (2.4 mA typ, 5 mA max)"),
+          ("vdis", "5", "0.05", "output with the LED on and VE = 0.5 V (disabled: high)"),
+          ("icc", "4m", "20%", "supply current, output low, VE = VCC (3.3-4 mA typ)")]
+    sig = ["V(vob)"]
+    L = header("6N137", "6N137", "optocoupler", ds, sig, ex,
+               "edge_signals=V(vob) nrms=0.03 edge_tol=5e-4 edge_level=mid reltol=1e-2 abstol=1e-9")
+    L.append(".lib 6N137.sub")
+    L += ["Vcc vcc 0 5"]
+    L += ["* A: IF = 10 mA -> VF", "Ia 0 aa 10m", "XA aa 0 vcc vea voa 0 6N137", "RLa vcc voa 350"]
+    L += ["* B: IF pulsed 0 <-> 7.5 mA, RL = 350 ohm, CL = 15 pF, VE open",
+          "Ib 0 ab PULSE(0 7.5m 0.2u 1n 1n 0.5u 2u)", "XB ab 0 vcc veb vob 0 6N137", "RLb vcc vob 350",
+          "CLb vob 0 15p"]
+    L += ["* C: IF = 5 mA, 13 mA pulled into the output", "Ic 0 ac 5m", "XC ac 0 vcc vec voc 0 6N137",
+          "Ioc vcc voc 13m"]
+    L += ["* D: slow IF ramp -> threshold", "Idd 0 ad PWL(0 0 0.2u 0 1.2u 0 51.2u 5m)",
+          "XD ad 0 vcc ved vod 0 6N137", "RLd vcc vod 350"]
+    L += ["* E: LED on, enable low", "Ie 0 ae 10m", "Vee vee 0 0.5", "XE ae 0 vcc vee voe 0 6N137",
+          "RLe vcc voe 350"]
+    L += ["* F: supply current, output low, VE tied to VCC", "Vccf vccf 0 5", "If 0 af 10m",
+          "XF af 0 vccf vccf vof 0 6N137"]
+    L += [".save V(aa) V(vob) V(voc) V(vod) V(voe) I(Vccf) I(Idd)", ".tran 0 52u 0 0.5n",
+          ".options numdgt=16 plotwinsize=0",
+          ".meas tran vf find V(aa) at=0.1u",
+          ".meas tran tb1 when V(vob)=1.5 fall=1", ".meas tran tphl param tb1-0.2005u",
+          ".meas tran tb2 when V(vob)=1.5 rise=1", ".meas tran tplh param tb2-0.7015u",
+          ".meas tran tr1 when V(vob)=0.1*5 rise=1", ".meas tran tr2 when V(vob)=0.9*5 rise=1",
+          ".meas tran tr param tr2-tr1",
+          ".meas tran tf1 when V(vob)=0.9*5 fall=1", ".meas tran tf2 when V(vob)=0.1*5 fall=1",
+          ".meas tran tf param tf2-tf1",
+          ".meas tran vol find V(voc) at=0.1u",
+          ".meas tran tth when V(vod)=2.5 fall=1", ".meas tran ith find I(Idd) at=tth",
+          ".meas tran vdis find V(voe) at=0.1u", ".meas tran icc find -I(Vccf) at=0.1u", ".end"]
+    write("6N137", L)
+
+
+def hall_lin(k, s5, s33):
+    name = f"DRV5055A{k}"
+    ds = "TI DRV5055 (SBAS640C), TA = 25 C, typical values; B input 1 V = 1 mT"
+    b = round(min(10, 1.5 / (s5 * 1e-3)), 3)   # stay inside the linear range
+    ex = [("vq", "2.5", "1%", "quiescent output, VCC = 5 V, B = 0 (2.5 V typ)"),
+          ("s5", g(s5 * 1e-3), "2%", f"sensitivity at VCC = 5 V ({g(s5)} mV/mT typ)"),
+          ("s33", g(s33 * 1e-3), "3%", f"sensitivity at VCC = 3.3 V ({g(s33)} mV/mT typ)"),
+          ("vq33", "1.65", "1%", "quiescent output, VCC = 3.3 V (1.65 V typ)"),
+          ("vhi", "4.9", "0.1", "output at a field far past the linear range (VCC - 0.2 V or higher)"),
+          ("icc", "3m", "10%", "ICC at VCC = 5 V (3 mA typ)")]
+    L = header(name, name, "Hall sensor", ds, ["V(o5)"], ex)
+    L.append(f".lib {name}.sub")
+    L += ["V5 v5 0 5", "V33 v33 0 3.3", f"Vb b 0 0", f"X5 v5 o5 0 b {name}", "RL5 o5 0 10k",
+          f"X33 v33 o33 0 b {name}", "RL33 o33 0 10k", f"Vbig big 0 {g(4 / (s5 * 1e-3))}",
+          f"Xh v5 oh 0 big {name}", "RLh oh 0 10k", "V5i v5i 0 5", f"Xi v5i oi 0 0 {name}"]
+    L += [".save V(o5) V(o33) V(oh) I(V5i)", f".dc Vb {g(-b)} {g(b)} {g(b / 100)}",
+          ".options numdgt=16 plotwinsize=0",
+          ".meas dc vq find V(o5) at=0", f".meas dc vp find V(o5) at={g(b)}", f".meas dc vn find V(o5) at={g(-b)}",
+          f".meas dc s5 param (vp-vn)/{g(2 * b)}",
+          ".meas dc vq33 find V(o33) at=0", f".meas dc vp3 find V(o33) at={g(b)}",
+          f".meas dc vn3 find V(o33) at={g(-b)}", f".meas dc s33 param (vp3-vn3)/{g(2 * b)}",
+          ".meas dc vhi find V(oh) at=0", ".meas dc icc find -I(V5i) at=0", ".end"]
+    write(name, L)
+    if k == 1:
+        ex = [("bw", "20k", "10%", "sensing bandwidth (20 kHz typ)")]
+        L = header(f"{name}_ac", name, "Hall sensor", ds, ["V(o)"], ex)
+        L.append(f".lib {name}.sub")
+        L += ["V5 v5 0 5", "Vb b 0 0 AC 1", f"X1 v5 o 0 b {name}", ".ac dec 50 100 1Meg",
+              ".options numdgt=16 plotwinsize=0", ".meas ac g0 find mag(V(o)) at=100",
+              ".meas ac bw when mag(V(o))=g0/sqrt(2)", ".end"]
+        write(f"{name}_ac", L)
+        ex = [("bn", "130u", "5%", "input-referred noise density at VCC = 5 V, 1 kHz (130 nT/rtHz = 130 uV/rtHz)")]
+        L = header(f"{name}_noise", name, "Hall sensor noise", ds, ["V(onoise)"], ex)
+        L.append(f".lib {name}.sub")
+        L += ["V5 v5 0 5", "Vb b 0 0 AC 1", f"X1 v5 o 0 b {name}", ".noise V(o) Vb dec 10 100 10k",
+              ".options numdgt=16 plotwinsize=0", ".meas noise bn find V(inoise) at=1k", ".end"]
+        write(f"{name}_noise", L)
+
+
+def hall_sw(v, bop, brp):
+    name = f"DRV5023{v}"
+    ds = f"TI DRV5023 (SLIS151G), {v} version, typical values; B input 1 V = 1 mT"
+    ex = [("bop", g(bop), "3%", f"operate point (output turns on, low) ({g(bop)} mT typ)"),
+          ("brp", g(brp), "3%", f"release point ({g(brp)} mT typ)"),
+          ("td", "13u", "25%", "output delay, B stepped from BRP - 10 mT to BOP + 10 mT in 1 us (13 us typ)"),
+          ("vol", "0.22", "0.03", "output on, 10 mA (rDS(on) 22 ohm typ)"),
+          ("iocp", "30m", "15%", "overcurrent limit, OUT shorted to VCC (30 mA typ)"),
+          ("icc", "2.7m", "10%", "ICC (2.7 mA typ)")]
+    lo, hi = brp - 10, bop + 10
+    L = header(name, name, "Hall switch", ds, ["V(oa)", "V(ob)"], ex,
+               "edge_signals=V(oa),V(ob) nrms=0.03 edge_tol=5e-4 edge_level=mid reltol=1e-2 abstol=1e-9")
+    L.append(f".lib {name}.sub")
+    L += ["Vcc vcc 0 3.3"]
+    L += ["* A: slow triangle on B (2 mT/ms is far below the 30 kHz bandwidth)",
+          f"Vba ba 0 PWL(0 0 {g((bop + 5) / 2 * 1e-3)} {g(bop + 5)} {g((bop + 5) * 1e-3)} 0)",
+          f"XA vcc oa 0 ba {name}", "RLa vcc oa 10k"]
+    L += ["* B: fast step through both thresholds", f"Vbb bb 0 PWL(0 {g(lo)} 2m {g(lo)} 2.001m {g(hi)})",
+          f"XB vcc ob 0 bb {name}", "RLb vcc ob 1k", "CLb ob 0 50p"]
+    L += ["* C: on, 10 mA pulled in; D: on, OUT shorted to VCC; E: supply current",
+          f"Vbon bon 0 {g(hi)}", f"XC vcc oc 0 bon {name}", "Ioc vcc oc 10m",
+          f"XD vcc od 0 bon {name}", "Vsc vcc od 0",
+          "Vcce vcce 0 3.3", f"XE vcce oe 0 0 {name}"]
+    L += [".save V(oa) V(ob) V(ba) V(oc) I(Vsc) I(Vcce)", f".tran 0 {g((bop + 5) * 1e-3)} 0 1u",
+          ".options numdgt=16 plotwinsize=0",
+          ".meas tran t1 when V(oa)=1.65 fall=1", ".meas tran bop find V(ba) at=t1",
+          ".meas tran t2 when V(oa)=1.65 rise=1", ".meas tran brp find V(ba) at=t2",
+          ".meas tran t3 when V(ob)=1.65 fall=1", ".meas tran td param t3-2m",
+          ".meas tran vol find V(oc) at=0.1m", ".meas tran iocp find I(Vsc) at=0.1m",
+          ".meas tran icc find -I(Vcce) at=0.1m", ".end"]
+    write(name, L)
+
+
 def main():
+    opto_4n35()
+    opto_6n137()
+    for k, s5, s33 in ((1, 100, 60), (2, 50, 30), (3, 25, 15), (4, 12.5, 7.5)):
+        hall_lin(k, s5, s33)
+    for v, bop, brp in (("FA", 3.5, 2), ("AJ", 6.9, 3.2), ("BI", 14.5, 6)):
+        hall_sw(v, bop, brp)
     for name, r in REGS.items():
         reg_test(name, r)
     for name, r in SHUNTS.items():
