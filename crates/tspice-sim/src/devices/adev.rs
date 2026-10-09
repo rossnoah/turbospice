@@ -293,7 +293,7 @@ impl ADevGroup {
     pub fn add(&mut self, e: &Element) -> Result<(), SimError> {
         let model = e.model.clone().unwrap_or_default().to_ascii_lowercase();
         let kind = match model.as_str() {
-            "buf" | "inv" => Kind::Buf,
+            "buf" => Kind::Buf,
             "and" => Kind::And,
             "or" => Kind::Or,
             "xor" => Kind::Xor,
@@ -307,6 +307,14 @@ impl ADevGroup {
             "varistor" => Kind::Varistor,
             "modulator" | "modulate" => Kind::Modulator,
             "ota" => Kind::Ota,
+            // LTspice has no INV (an inverter is a BUF's pin 6): it stops
+            // with "Expected valid special function name here." (oracle)
+            "inv" => {
+                return Err(SimError::Setup(format!(
+                    "{}: expected valid special function name here (INV)",
+                    e.name
+                )));
+            }
             other => {
                 return Err(SimError::Unsupported(format!(
                     "{}: special function {other}",
@@ -1483,5 +1491,26 @@ mod tests {
         let v = 1.0598003331596715;
         let (i, _) = d.clamp(v);
         assert!((1e-3 - v / 1e4 + i).abs() < 1e-9, "{i}");
+    }
+
+    #[test]
+    fn inv_is_not_a_special_function() {
+        // oracle: `A3 in 0 0 0 0 0 o3 0 INV` stops LTspice with "Expected
+        // valid special function name here."
+        let e = Element {
+            name: "A3".into(),
+            kind: tspice_netlist::circuit::ElementKind::Special,
+            nodes: vec![1, 0, 0, 0, 0, 0, 2, 0],
+            model: Some("INV".into()),
+            params: Default::default(),
+            exprs: Default::default(),
+            flags: Vec::new(),
+            source: None,
+            ac: None,
+            control: None,
+            extra: Vec::new(),
+        };
+        let err = ADevGroup::default().add(&e).unwrap_err();
+        assert!(matches!(err, SimError::Setup(_)), "{err:?}");
     }
 }
