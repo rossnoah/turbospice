@@ -45,6 +45,21 @@ impl Dsu {
     }
 }
 
+/// Elements that count as current sources for the floating-node check.
+fn is_current_like(e: &Element) -> bool {
+    match e.kind {
+        ElementKind::CurrentSource => true,
+        ElementKind::Behavioral => {
+            (e.exprs.contains_key("i") || e.params.contains_key("i"))
+                && !["v", "r", "p", "rpar"]
+                    .iter()
+                    .any(|k| e.exprs.contains_key(*k) || e.params.contains_key(*k))
+        }
+        ElementKind::Vccs | ElementKind::Cccs => !e.exprs.contains_key("value"),
+        _ => false,
+    }
+}
+
 /// DC-conducting node pairs of an element (capacitors excluded).
 fn dc_edges(e: &Element) -> Vec<(usize, usize)> {
     let n: Vec<usize> = e.nodes.iter().map(|&x| x as usize).collect();
@@ -61,8 +76,12 @@ fn dc_edges(e: &Element) -> Vec<(usize, usize)> {
         | ElementKind::VoltageSource
         | ElementKind::Diode
         | ElementKind::VSwitch
-        | ElementKind::ISwitch
-        | ElementKind::Behavioral => pair(0, 1),
+        | ElementKind::ISwitch => pair(0, 1),
+        // a B current source is a current source to the topology check
+        // (oracle: `B1 0 o I=1u; C1 o 0 1` is "floating and connected to
+        // current source B1" and gets gfloat)
+        ElementKind::Behavioral if is_current_like(e) => vec![],
+        ElementKind::Behavioral => pair(0, 1),
         ElementKind::Vcvs | ElementKind::Ccvs => pair(0, 1),
         // a capacitor with an explicit Rpar conducts at DC (oracle:
         // coverage/elements/c_rpar_gfarad gets no gfloat)
@@ -250,7 +269,7 @@ pub fn analyze(
             .push(format!("Node {} is floating.", node_name(n)));
     }
     for e in elements {
-        if e.kind != ElementKind::CurrentSource {
+        if !is_current_like(e) {
             continue;
         }
         for &x in e.nodes.iter().take(2) {

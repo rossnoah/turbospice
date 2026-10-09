@@ -1421,3 +1421,5 @@ groups of two and three nodes with the node order swapped).
 - **No gfloat in `.ac`**: the XTAL4 crystal (motional arm between floating nodes) matches LTspice
   to 5e-11 without it and is 17% off at resonance with it.
 - `topologycheck=0` adds no gfloat (`I1 0 a 1u; C1 a 0 1`: 1e6 V).
+- B current sources (`B1 0 o I=1u`), G and F sources count as current sources ("Node o is floating
+  and connected to current source B1", 5e5 V into 1 F); E sources conduct.
