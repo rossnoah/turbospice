@@ -96,7 +96,7 @@ fn err(msg: &str) -> String {
 
 impl Setup {
     fn new(dim: usize, r: Mat, g: Mat, l: Mat, c: Mat, length: f64) -> Self {
-        let n = (LEFT_DEG + 1) as usize;
+        let n = LEFT_DEG + 1;
         Setup {
             dim,
             zy: [[0.0; MAX_DIM]; MAX_DIM],
@@ -407,9 +407,7 @@ impl Setup {
         let co = ((ve + mu.abs()) / (2.0 * ve)).sqrt();
         let si = 1.0f64.copysign(mu) * ld / (2.0 * ve * co);
         let mut t = [0.0; MAX_DIM];
-        for j in p + 1..dim {
-            t[j] = zy[p][j];
-        }
+        t[(p + 1)..dim].copy_from_slice(&zy[p][(p + 1)..dim]);
         for j in 0..p {
             t[j] = zy[j][p];
         }
@@ -1494,7 +1492,7 @@ impl CplGroup {
         let m = m.ok_or_else(|| {
             SimError::Setup(format!("{}: Missing model name in CPL statement", e.name))
         })?;
-        if e.nodes.len() < 4 || e.nodes.len() % 2 != 0 {
+        if e.nodes.len() < 4 || !e.nodes.len().is_multiple_of(2) {
             return Err(SimError::Setup(format!(
                 "{}: Even number of nodes expected",
                 e.name
