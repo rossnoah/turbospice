@@ -532,7 +532,11 @@ mod tests {
     #[test]
     fn slower_relative_to_the_suite() {
         // a loaded machine: everything 2x slower, nothing flagged
-        let t = [case("a", 2.0, 1.0), case("b", 0.6, 0.3), case("c", 4.0, 2.0)];
+        let t = [
+            case("a", 2.0, 1.0),
+            case("b", 0.6, 0.3),
+            case("c", 4.0, 2.0),
+        ];
         let (g, s) = slower_cases(&t, 0.25);
         assert!((g - 2.0).abs() < 1e-12);
         assert!(s.is_empty());

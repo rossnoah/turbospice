@@ -414,7 +414,6 @@ impl FlushPacer {
 }
 
 impl LiveStore {
-
     fn on_event(&mut self, ev: tspice_sim::StreamEvent<'_>) {
         use tspice_sim::StreamEvent;
         if self.failed {
@@ -466,8 +465,7 @@ impl LiveStore {
             self.failed = true;
             return;
         }
-        if matches!(ev, StreamEvent::Point(_) | StreamEvent::PointComplex(_))
-            && !self.pacer.count()
+        if matches!(ev, StreamEvent::Point(_) | StreamEvent::PointComplex(_)) && !self.pacer.count()
         {
             return;
         }
