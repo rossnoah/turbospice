@@ -1,0 +1,21 @@
+* Buck rectifier with transit time: once the stored charge is gone, a recovery that snaps within
+* one step leaves the trapezoidal charge current alternating undamped (+/-0.38 A while the diode
+* is off). LTspice's current settles (+/-45 uA); a backward-Euler restart on two sign flips of
+* comparable size in a row damps it
+* tspice: tier=tolerance signals=V(out)
+.model DX D(Is=1e-9 N=1.5 Rs=0.05 Cjo=100p M=0.4 Vj=0.6 Tt=50n BV=60 IBV=1e-6)
+.model SW SW(Ron=50m Roff=1Meg Vt=0.5 Vh=-0.1)
+V1 vin 0 24
+Vg g 0 PULSE(0 1 0 5n 5n 2u 5u)
+S1 vin sw g 0 SW
+D1 0 sw DX
+L1 sw out 22u Rser=10m
+C1 out 0 10u
+R1 out 0 5
+.tran 0 100u 0
+.save V(out) I(L1) I(D1)
+.meas tran quiet min abs(I(D1))<1m from=95.5u to=96.9u
+.meas tran ilavg avg I(L1) from=80u to=100u
+.meas tran vavg avg V(out) from=80u to=100u
+.options numdgt=16 plotwinsize=0
+.end

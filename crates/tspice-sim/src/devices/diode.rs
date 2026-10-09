@@ -658,7 +658,25 @@ impl DeviceGroup for DiodeGroup {
             // integrates on with the trapezoidal rule and its usual steps
             // (oracle: 1N4148 trr, `diode/trr_snap`; the restart cut the
             // step to 3 ps at the snap and moved trr by 1%).
+            // Once the stored charge is gone, though, a recovery that
+            // snapped within a step leaves the trapezoidal charge current
+            // alternating undamped (i_n = -i_(n-1) at constant charge) while
+            // the step grows; LTspice's current settles (oracle: a boost
+            // with Tt = 5u recovers at -199 A, then +/-9 mA; a buck with
+            // Tt = 50n). Two sign flips of comparable size in a row are
+            // that ringing: restart with backward Euler.
             if d.mp.tt != 0.0 {
+                let iq = |k: usize| st.s[k][d.s + S_Q + 1];
+                let (q1, q2, q3) = (iq(1), iq(2), iq(3));
+                let near = |a: f64, b: f64| a.abs() <= 2.0 * b.abs() && b.abs() <= 2.0 * a.abs();
+                if q1 * q2 < 0.0
+                    && q2 * q3 < 0.0
+                    && near(q1, q2)
+                    && near(q2, q3)
+                    && q1.abs().max(q2.abs()) > 1e-6
+                {
+                    self.event = true;
+                }
                 continue;
             }
             let (g1, g2) = (st.s[1][d.s + S_GD], st.s[2][d.s + S_GD]);
