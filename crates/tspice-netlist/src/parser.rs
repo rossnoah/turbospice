@@ -64,6 +64,7 @@ pub fn parse_source(
     let mut p = StmtParser {
         diags: Vec::new(),
         has_endl,
+        src: &f.text,
     };
     let stmts = p.parse_lines(&split.lines);
     (title, stmts, p.diags)
@@ -82,9 +83,11 @@ enum FrameKind {
     Section(String),
 }
 
-struct StmtParser {
+struct StmtParser<'a> {
     diags: Vec<Diagnostic>,
     has_endl: bool,
+    /// The file's text (for what the line splitter dropped: comments).
+    src: &'a str,
 }
 
 /// What a single line parsed to.
@@ -100,7 +103,24 @@ enum Parsed {
     Nothing,
 }
 
-impl StmtParser {
+impl StmtParser<'_> {
+    /// `.digital` lines: warn about a `;` used as a list separator
+    /// (`data=1;2;3`), which starts a comment and silently cuts the list.
+    fn semicolon_list(&mut self, l: &LogicalLine) {
+        let span = l.full_span();
+        let Some(tail) = self.src.get(span.end as usize..) else {
+            return;
+        };
+        let tail = tail.split('\n').next().unwrap_or("");
+        let Some(comment) = tail.strip_prefix(';') else {
+            return; // nothing dropped, or whitespace before the `;`
+        };
+        if let Some(w) = crate::elab::digital_semicolon_list(&l.text, comment) {
+            self.diags
+                .push(Diagnostic::warning(DiagCode::Syntax, w, Some(span)));
+        }
+    }
+
     fn parse_lines(&mut self, lines: &[LogicalLine]) -> Vec<Stmt> {
         let mut stack = vec![Frame {
             kind: FrameKind::Root,
@@ -234,6 +254,7 @@ impl StmtParser {
                             closed = true;
                             break;
                         }
+                        self.semicolon_list(l);
                         body.push(l.text.clone());
                     }
                     if !closed {

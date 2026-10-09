@@ -366,6 +366,78 @@ impl Kernel {
         RunEnd::Done
     }
 
+    /// Which nets cannot change and which processes cannot change their
+    /// outputs from the present state on, unless something outside the
+    /// kernel posts an event (an analog-to-digital bridge). A net is quiet
+    /// when none of its drivers has an event queued and every process
+    /// driving it is quiet: it has no timer wake-up queued and either all
+    /// its inputs are quiet or it is [frozen](Prim::frozen) by quiet
+    /// inputs. This is the least fixed point, computed by iteration (any
+    /// iterate is sound: it only ever marks what it has proved quiet).
+    pub fn quiet(&self, topo: &Topo) -> (Vec<bool>, Vec<bool>) {
+        let nn = topo.net_names.len();
+        let np = topo.procs.len();
+        let mut busy_drv = vec![false; topo.drv_net.len()];
+        let mut timed = vec![false; np];
+        for ev in self.queue.values() {
+            match *ev {
+                Ev::Drive { drv, epoch, .. } if epoch == self.epoch[drv as usize] => {
+                    busy_drv[drv as usize] = true
+                }
+                Ev::Wake { proc } => timed[proc as usize] = true,
+                _ => {}
+            }
+        }
+        let mut drv_proc: Vec<Option<usize>> = vec![None; topo.drv_net.len()];
+        for (p, def) in topo.procs.iter().enumerate() {
+            for &d in &def.outs {
+                drv_proc[d as usize] = Some(p);
+            }
+        }
+        let mut quiet_net = vec![false; nn];
+        let mut quiet_proc = vec![false; np];
+        let mut ins: Vec<Logic> = Vec::new();
+        for _ in 0..64 {
+            let mut changed = false;
+            for (p, def) in topo.procs.iter().enumerate() {
+                if quiet_proc[p] || timed[p] || def.node.is_some() {
+                    continue;
+                }
+                let q = |i: usize| quiet_net[def.ins[i] as usize];
+                let ok = (0..def.ins.len()).all(q) || {
+                    ins.clear();
+                    ins.extend(def.ins.iter().map(|&n| self.net[n as usize]));
+                    self.procs[p].frozen(&ins, &q)
+                };
+                if ok {
+                    quiet_proc[p] = true;
+                    changed = true;
+                }
+            }
+            for n in 0..nn {
+                if quiet_net[n] {
+                    continue;
+                }
+                let ok = topo.net_drivers[n].iter().all(|&d| {
+                    !busy_drv[d as usize]
+                        && match drv_proc[d as usize] {
+                            Some(p) => quiet_proc[p],
+                            // a bridge's driver: only posted events move it
+                            None => true,
+                        }
+                });
+                if ok {
+                    quiet_net[n] = true;
+                    changed = true;
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        (quiet_net, quiet_proc)
+    }
+
     /// Inertial scheduling of `want` on a process output.
     fn schedule(&mut self, def: &ProcDef, d: DrvId, want: Logic, t: f64, delay: Option<f64>) {
         let du = d as usize;

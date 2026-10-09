@@ -108,7 +108,7 @@ default 0; `ic=x` starts unknown) and have optional asynchronous, active-high `r
 | `cmp` | y a[w] b[w2] | unsigned compare, `op=lt` (default), `le`, `eq`, `ne`, `gt`, `ge` |
 | `const` | y[w] | `value=<integer>`, `value=x`, `value=z` |
 | `ram` | dout[w] addr[k] din[w] we clk | write on the rising clock edge while we = 1, read asynchronously; k <= 16; `data=` initial words, `ic=` fill value |
-| `rom` | dout[w] addr[k] | `data=w0,w1,...` (decimal, `0x..`, `0b..`; separated by commas or spaces, never `;`, which starts a comment), `ic=` fill value |
+| `rom` | dout[w] addr[k] | `data=w0,w1,...` (decimal, `0x..`, `0b..`; separated by commas or spaces, never `;`, which starts a comment: `data=1;2` warns), `ic=` fill value |
 | `clock` | y | `period`, `duty` (0.5), `delay` (0): low until `delay`, then high for duty*period at the start of each period |
 | `a2d` | y node | see 4.2 |
 | `adc` | q[w] node [clk] | continuous (no clk, crossings located like `a2d`) or sampled on the rising clk edge |
@@ -164,8 +164,15 @@ time, so Newton iterations never evaluate logic.
   analog-to-digital event invalidates the look-ahead, which is then redone. The look-ahead
   evaluates only the primitives whose outputs can reach a `d2a`/`dac` (or that sample an
   analog node), so a free-running clock with no path to the analog side costs nothing
-  there. A clock that does reach a `d2a` through logic that blocks it (an AND with a 0
-  enable) still makes each look-ahead run to its budget of 50,000 events.
+  there. Logic that is blocked from the present state is skipped as well: a net is
+  *quiet* when nothing is scheduled on it and every process driving it is quiet (no timer
+  pending, and either all its inputs quiet or its output fixed by quiet inputs: an AND/NAND
+  with a steady 0, an OR/NOR with a steady 1, a `tbuf` with a steady low enable, a `mux`
+  whose select and selected word are steady, a flip-flop, counter or shift register whose
+  clock and reset are steady, a latch with a steady low enable). A clock behind an AND
+  with a 0 enable therefore costs the look-ahead nothing; an analog-to-digital event that
+  could open the gate redoes the look-ahead. A look-ahead still stops after 50,000 events
+  (and asks for a breakpoint where it got to).
 - An output change caused by an input crossing cannot start before the time point that
   located the crossing. That point lies after the crossing, by about `ttol`/10 and at most
   `ttol`. So a path from `a2d` to `d2a` whose total delay is shorter than that gap (zero
@@ -204,9 +211,15 @@ time, so Newton iterations never evaluate logic.
   limit), so the step is drawn between that point and the next, as the `d2a` drive ramps.
   Subcircuit-internal nets are hidden by default, like internal nodes (`.save D(x1:*)`).
 - **`.meas`** can use `D(net)` (and `D(bus)`). `d(expr)` is still the derivative; `d(name)`
-  is the digital vector when one exists by that name. `.meas` works on the analog-equivalent
-  vectors, so a `when D(a)=0.5` interpolates the edge across the analog step that contains
-  it and is not exact in time; the change lists are.
+  is the digital vector when one exists by that name. A condition comparing a plain
+  `D(net)` with a constant (`WHEN D(a)=0.5`, `TRIG D(clk) VAL=0.5 RISE=2`) is evaluated on
+  the change list, so its crossings are at the exact change times (a value change is a
+  vertical step; X and Z read 0.5, a bus with X or Z bits -1). `FIND D(net)` reads the
+  change list too (the value after any change at that instant), and `AVG`/`RMS`/`INTEG`/
+  `MAX`/`MIN`/`PP` of a plain `D(net)` integrate the step function exactly (`AVG D(pwm)` is
+  the duty cycle; zero-time glitches are not extremes). Any other expression of `D(...)`
+  vectors is evaluated on the analog-equivalent vectors, interpolated between time points
+  like any trace.
 
 ## 6. User blocks (scaffold, `blocks` feature)
 

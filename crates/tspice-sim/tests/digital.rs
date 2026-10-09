@@ -619,3 +619,82 @@ fn bad_counter_params_fail() {
         );
     }
 }
+
+#[test]
+fn blocked_clock_does_not_slow_the_lookahead() {
+    // a fast clock that does reach a D->A bridge, but through an AND whose
+    // other input is a steady 0: every lookahead used to run to its event
+    // budget (docs/spec/digital.md 4.4)
+    let net = |gate: &str| {
+        format!(
+            "* comparator\n\
+             V1 in 0 SIN(0.5 0.4 10k)\n\
+             R1 out 0 1k\n\
+             R2 blk 0 1k\n\
+             .digital\n\
+             u1 a2d a in\n\
+             u2 d2a out a\n\
+             {gate}\n\
+             .enddigital\n\
+             .tran 2m\n"
+        )
+    };
+    // the same clock and gate, with no path to the analog side: the kernel
+    // still runs every clock event, but no lookahead does
+    let t0 = std::time::Instant::now();
+    let plain = run(&net(
+        "uc clock clk period=10n\nuz const en value=0\nug and g clk en\nub d2a blk a",
+    ));
+    let d_plain = t0.elapsed();
+    let t0 = std::time::Instant::now();
+    let blocked = run(&net(
+        "uc clock clk period=10n\nuz const en value=0\nug and g clk en\nub d2a blk g",
+    ));
+    let d_blocked = t0.elapsed();
+    assert_eq!(
+        trace(&plain, "D(a)").changes.len(),
+        trace(&blocked, "D(a)").changes.len()
+    );
+    assert_eq!(trace(&blocked, "D(g)").changes.len(), 1);
+    // was 3x slower (each lookahead after an input crossing ran 50,000
+    // clock events)
+    assert!(
+        d_blocked < d_plain * 2 + std::time::Duration::from_millis(20),
+        "{d_plain:?} without the gated clock, {d_blocked:?} with it"
+    );
+}
+
+#[test]
+fn gated_clock_edges_stay_exact_once_enabled() {
+    // the enable comes from an analog ramp crossing 0.5 V at 5 us; the
+    // gated clock reaches the analog side at its exact edges after that,
+    // although the lookahead skipped the clock while the gate was closed
+    let ds = run("* gated clock\n\
+         V1 in 0 PWL(0 0 10u 1)\n\
+         R1 out 0 1k\n\
+         .digital\n\
+         u1 a2d en in\n\
+         uc clock clk period=1u delay=0.25u\n\
+         ug and g clk en\n\
+         ud d2a out g trise=1n\n\
+         .enddigital\n\
+         .tran 8u\n");
+    let g = trace(&ds, "D(g)");
+    let rise = g.edges(Logic::One);
+    assert_eq!(rise.len(), 3, "{:?}", g.changes);
+    for (k, &t) in rise.iter().enumerate() {
+        let want = 5.25e-6 + k as f64 * 1e-6;
+        assert!((t - want).abs() < 1e-15, "edge {k} at {t:e}");
+    }
+    // the analog solver lands on each edge: a time point there, with the
+    // output still low
+    let time = real(&ds, "time");
+    let out = real(&ds, "V(out)");
+    for &t in &rise {
+        let k = time
+            .iter()
+            .position(|&x| (x - t).abs() < 1e-15)
+            .unwrap_or_else(|| panic!("no time point at {t:e}"));
+        assert!(out[k].abs() < 1e-6, "{}", out[k]);
+    }
+}

@@ -335,6 +335,66 @@ impl EvalEnv for Evaluator<'_> {
     }
 }
 
+/// Analog-equivalent value of a digital word, as the `D(...)` vectors
+/// hold it: a bit is 0, 1 or 0.5 (X, Z); a bus is its unsigned code, -1
+/// if any bit is X or Z.
+fn digital_level(t: &crate::dataset::DigitalTrace, w: crate::dataset::LogicWord) -> f64 {
+    if t.width <= 1 {
+        w.bit(0).as_f64()
+    } else {
+        w.value(t.width).map_or(-1.0, |v| v as f64)
+    }
+}
+
+/// A range operation over `[lo, hi]` on a change list, exactly: the signal
+/// is a step function of [`digital_level`] (so `AVG D(pwm)` is the duty
+/// cycle to the exact edge times).
+fn digital_range(
+    t: &crate::dataset::DigitalTrace,
+    op: RangeOp,
+    lo: f64,
+    hi: f64,
+) -> Result<C, String> {
+    let at = |x: f64| t.value_at(x).or(t.changes.first().map(|c| c.1));
+    let w0 = at(lo).ok_or("no digital data")?;
+    // (start, value) of each constant piece in [lo, hi]
+    let mut pieces = vec![(lo, digital_level(t, w0))];
+    for &(x, w) in &t.changes {
+        if x > lo && x <= hi {
+            pieces.push((x, digital_level(t, w)));
+        }
+    }
+    let (mut integ, mut integ_sq) = (0.0, 0.0);
+    let (mut mx, mut mn) = (f64::NEG_INFINITY, f64::INFINITY);
+    for (i, &(x, v)) in pieces.iter().enumerate() {
+        let end = pieces.get(i + 1).map_or(hi, |p| p.0);
+        integ += v * (end - x);
+        integ_sq += v * v * (end - x);
+        // zero-time glitches don't count as extremes
+        if end > x || pieces.len() == 1 {
+            mx = mx.max(v);
+            mn = mn.min(v);
+        }
+    }
+    if mx < mn {
+        mx = pieces[0].1;
+        mn = mx;
+    }
+    let span = hi - lo;
+    let last = pieces.last().expect("one piece").1;
+    let v = match op {
+        RangeOp::Max => mx,
+        RangeOp::Min => mn,
+        RangeOp::Pp => mx - mn,
+        RangeOp::Integ => integ,
+        RangeOp::Avg if span > 0.0 => integ / span,
+        RangeOp::Avg => last,
+        RangeOp::Rms if span > 0.0 => (integ_sq / span).sqrt(),
+        RangeOp::Rms => last.abs(),
+    };
+    Ok(C::new(v, 0.0))
+}
+
 fn is_op_like(a: AnalysisKind) -> bool {
     matches!(a, AnalysisKind::Operating | AnalysisKind::TransferFunction)
 }
@@ -530,6 +590,13 @@ impl Evaluator<'_> {
     }
 
     fn value_at(&self, c: &Compiled, x: f64) -> Result<C, String> {
+        if let Some(t) = self.digital_of(&c.e)
+            && let Some(w) = t.value_at(x)
+        {
+            // the exact value from the change list (the analog-equivalent
+            // vector is only sampled at the time points)
+            return Ok(C::new(digital_level(t, w), 0.0));
+        }
         if c.linear {
             let s = self.series(c)?;
             Ok(expr::value_at(&self.axis, &s, x))
@@ -562,10 +629,71 @@ impl Evaluator<'_> {
         self.ds.analysis == AnalysisKind::Ac
     }
 
+    /// The change list an expression is, if it is just `D(net)` and the run
+    /// has that digital signal (`.digital` logic, docs/spec/digital.md).
+    fn digital_of(&self, e: &tspice_expr::Expr) -> Option<&crate::dataset::DigitalTrace> {
+        let tspice_expr::Expr::Current(f, net) = e else {
+            return None;
+        };
+        if !f.eq_ignore_ascii_case("d") || self.run.digital.is_empty() {
+            return None;
+        }
+        let name = format!("D({net})");
+        self.run
+            .digital
+            .iter()
+            .find(|t| t.name.eq_ignore_ascii_case(&name))
+    }
+
+    /// Crossings of `D(net) - k` (or `k - D(net)`) from the change list, at
+    /// the exact change times: the signal is a step function of its
+    /// analog-equivalent values (0, 1, 0.5 for X/Z; a bus's code, -1 with
+    /// X/Z bits), so each change is a vertical segment at its time. `None`
+    /// when the condition is not of that form.
+    fn digital_crossings(
+        &self,
+        l: &Compiled,
+        r: &Compiled,
+    ) -> Result<Option<Vec<(f64, Edge)>>, String> {
+        let (trace, other, sign) = match (self.digital_of(&l.e), self.digital_of(&r.e)) {
+            (Some(t), None) => (t, r, 1.0),
+            (None, Some(t)) => (t, l, -1.0),
+            _ => return Ok(None),
+        };
+        let Value::Scalar(k) = self.series(other)? else {
+            return Ok(None);
+        };
+        let Some(&(t0, w0)) = trace.changes.first() else {
+            return Ok(None);
+        };
+        let level = |w| sign * (digital_level(trace, w) - k.re);
+        let mut xs = Vec::with_capacity(2 * trace.changes.len() + 1);
+        let mut d = Vec::with_capacity(xs.capacity());
+        xs.push(t0.max(self.axis[0]));
+        d.push(level(w0));
+        let mut prev = w0;
+        for &(t, w) in &trace.changes[1..] {
+            xs.push(t);
+            d.push(level(prev));
+            xs.push(t);
+            d.push(level(w));
+            prev = w;
+        }
+        let end = *self.axis.last().expect("data");
+        if end > *xs.last().expect("one point") {
+            xs.push(end);
+            d.push(level(prev));
+        }
+        Ok(Some(crossings_of(&xs, &d)))
+    }
+
     /// Crossings of `lhs - rhs` through zero (real part).
     fn crossings(&self, c: &Cond) -> Result<Vec<(f64, Edge)>, String> {
         let l = self.compile(&c.lhs)?;
         let r = self.compile(&c.rhs)?;
+        if let Some(out) = self.digital_crossings(&l, &r)? {
+            return Ok(out);
+        }
         let n = self.axis.len();
         let ls = self.series(&l)?.series(n);
         let rs = self.series(&r)?.series(n);
@@ -788,6 +916,9 @@ impl Evaluator<'_> {
         };
         let lo = lo.max(xmin);
         let hi = hi.min(xmax);
+        if let Some(t) = self.digital_of(&c.e) {
+            return Ok((digital_range(t, op, lo, hi)?, false));
+        }
         // abscissas of the range: endpoints plus the samples inside, ascending
         let mut px = vec![lo];
         let mut inner: Vec<f64> = x.iter().copied().filter(|&v| v > lo && v < hi).collect();
@@ -945,6 +1076,108 @@ mod tests {
     fn run(lines: &[&str]) -> Vec<MeasResult> {
         let stmts: Vec<_> = lines.iter().map(|l| parse_meas(l).unwrap()).collect();
         evaluate_run(&stmts, &ds(), 0, &[])
+    }
+
+    /// Coarse analog samples (every 1 s) with a digital clock whose edges
+    /// fall between them, and a 2-bit bus.
+    fn digital_ds() -> Dataset {
+        use crate::dataset::{DigitalTrace, Logic, LogicWord};
+        let t: Vec<f64> = (0..=10).map(|i| i as f64).collect();
+        let bit = |b: Logic| LogicWord::from_bits([b]);
+        let clk = DigitalTrace {
+            name: "D(clk)".into(),
+            width: 1,
+            bits: vec![],
+            changes: vec![
+                (0.0, bit(Logic::Zero)),
+                (1.3, bit(Logic::One)),
+                (2.05, bit(Logic::Zero)),
+                (5.5, bit(Logic::One)),
+                (5.5, bit(Logic::Zero)), // zero-time glitch
+                (7.25, bit(Logic::X)),
+                (8.0, bit(Logic::One)),
+            ],
+        };
+        let word = |v: u64| LogicWord { aval: v, bval: 0 };
+        let q = DigitalTrace {
+            name: "D(q)".into(),
+            width: 2,
+            bits: vec!["D(q[1])".into(), "D(q[0])".into()],
+            changes: vec![(0.0, word(0)), (2.5, word(1)), (4.75, word(3))],
+        };
+        // the analog-equivalent vectors as sampled at the time points
+        let dclk: Vec<f64> = t
+            .iter()
+            .map(|&x| {
+                if (1.3..2.05).contains(&x) || x >= 8.0 {
+                    1.0
+                } else {
+                    0.0
+                }
+            })
+            .collect();
+        let dq: Vec<f64> = t
+            .iter()
+            .map(|&x| {
+                if x >= 4.75 {
+                    3.0
+                } else if x >= 2.5 {
+                    1.0
+                } else {
+                    0.0
+                }
+            })
+            .collect();
+        let var = |n: &str, kind| Variable {
+            name: n.into(),
+            kind,
+        };
+        Dataset {
+            title: "d".into(),
+            analysis: AnalysisKind::Transient,
+            variables: vec![
+                var("time", VarKind::Time),
+                var("D(clk)", VarKind::Voltage),
+                var("D(q)", VarKind::Voltage),
+            ],
+            runs: vec![Run {
+                params: vec![],
+                columns: Columns::Real(vec![t, dclk, dq]),
+                digital: vec![clk, q],
+            }],
+            meta: vec![],
+        }
+    }
+
+    #[test]
+    fn digital_conditions_use_the_exact_change_times() {
+        let lines = [
+            ".meas tran r1 WHEN D(clk)=0.5 RISE=1",
+            ".meas tran f1 WHEN D(clk)=0.5 FALL=1",
+            ".meas tran w TRIG D(clk) VAL=0.5 RISE=1 TARG D(clk) VAL=0.5 FALL=1",
+            ".meas tran c3 WHEN D(q)=3",
+            ".meas tran g WHEN 0.5=D(clk) CROSS=3",
+            ".meas tran last WHEN D(clk)=0.5 RISE=LAST",
+            ".meas tran v FIND D(q) AT 4.8",
+            ".meas tran duty AVG D(clk) FROM 0 TO 4",
+            ".meas tran hi MAX D(clk) FROM 3 TO 7.5",
+            ".meas tran t2 FIND D(q) WHEN D(clk)=0.5 FALL=1",
+        ];
+        let stmts: Vec<_> = lines.iter().map(|l| parse_meas(l).unwrap()).collect();
+        let r = evaluate_run(&stmts, &digital_ds(), 0, &[]);
+        assert_eq!(r[0].at, Some(1.3));
+        assert_eq!(r[1].at, Some(2.05));
+        assert!((r[2].value.unwrap().re - 0.75).abs() < 1e-12);
+        assert_eq!(r[3].at, Some(4.75));
+        // crossings: 1.3 up, 2.05 down, then the 5.5 glitch up
+        assert_eq!(r[4].at, Some(5.5));
+        // X reads 0.5: the level is reached at 7.25
+        assert_eq!(r[5].at, Some(7.25));
+        assert_eq!(r[6].value.unwrap().re, 3.0);
+        assert!((r[7].value.unwrap().re - 0.75 / 4.0).abs() < 1e-12);
+        // the zero-time glitch at 5.5 is not a maximum
+        assert_eq!(r[8].value.unwrap().re, 0.5);
+        assert_eq!(r[9].value.unwrap().re, 0.0);
     }
 
     #[test]

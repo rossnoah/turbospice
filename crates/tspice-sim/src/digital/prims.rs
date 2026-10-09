@@ -318,6 +318,46 @@ fn sr_guard(opt: Opt, rst: Logic, set: Logic, next: Logic) -> Logic {
 }
 
 impl Prim {
+    /// True if the outputs cannot change while the inputs for which
+    /// `quiet(i)` holds keep their present values `ins`, whatever the other
+    /// inputs do: an AND with a steady 0 input, a tri-state buffer with a
+    /// steady low enable, a flip-flop whose clock and asynchronous inputs
+    /// are steady. (A process with every input quiet is handled by the
+    /// caller.) Used by the lookahead to skip logic that is blocked.
+    pub fn frozen(&self, ins: &[Logic], quiet: &dyn Fn(usize) -> bool) -> bool {
+        let steady = |i: usize, v: Logic| quiet(i) && rd(ins[i]) == v;
+        match self {
+            Prim::Gate(GateOp::And | GateOp::Nand) => {
+                (0..ins.len()).any(|i| steady(i, Logic::Zero))
+            }
+            Prim::Gate(GateOp::Or | GateOp::Nor) => (0..ins.len()).any(|i| steady(i, Logic::One)),
+            Prim::Tbuf => steady(1, Logic::Zero),
+            &Prim::Mux { w, nsel } => {
+                (0..nsel).all(quiet)
+                    && word(&ins[..nsel]).is_some_and(|s| {
+                        let s = s as usize;
+                        (nsel + s * w..nsel + (s + 1) * w).all(quiet)
+                    })
+            }
+            Prim::Ff { kind, prev_clk, .. } => {
+                let nd = match kind {
+                    FfKind::D | FfKind::T => 1,
+                    FfKind::Jk => 2,
+                };
+                // the clock and the asynchronous inputs after it
+                *prev_clk == ins[nd] && (nd..ins.len()).all(quiet)
+            }
+            Prim::Latch { .. } => steady(1, Logic::Zero) && (2..ins.len()).all(quiet),
+            Prim::Counter {
+                prev_clk, has_rst, ..
+            } => *prev_clk == ins[0] && quiet(0) && (!*has_rst || quiet(1)),
+            Prim::Shift {
+                prev_clk, has_rst, ..
+            } => *prev_clk == ins[0] && quiet(0) && (!*has_rst || quiet(2)),
+            _ => false,
+        }
+    }
+
     pub fn eval(&mut self, ins: &[Logic], outs: &mut [Logic], cx: &mut EvalCtx) {
         match self {
             Prim::Gate(op) => outs[0] = gate(*op, ins),
