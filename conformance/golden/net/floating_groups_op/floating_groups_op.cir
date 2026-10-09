@@ -1,0 +1,41 @@
+* Floating node groups: where LTspice puts gfloat (one per group, at its highest node after
+* pruning dangling nodes; current-source nodes of pruned groups; none in .ac)
+V1 x 0 1
+* capacitive divider tap with a resistor to a second tap: gfloat at qb (last)
+C0 x qa 1
+C1 qa 0 1
+R1 qa qb 1e12
+C2 qb 0 1
+* same with the taps numbered the other way: gfloat at wa
+C3 wb 0 1
+C4 x wa 1
+R2 wb wa 1e12
+C5 wa 0 1
+* a dangling resistor end is pruned: gfloat at the tap rm
+C6 x rm 1
+C7 rm 0 1
+R3 rm rz 1e12
+* a chain of capacitors: every single-node group floats
+C8 x ca 1
+C9 ca cb 1
+C10 cb 0 1
+* AC-coupled MOS gate sits near 0 V
+V2 dd 0 5
+C11 dd g 1n
+M1 dd g 0 0 NM
+.model NM NMOS(vto=1 kp=1m)
+* AC-coupled resistor between two driven nodes: gfloat at sh
+V3 y 0 2
+C12 dd sg 1n
+R4 sg sh 1k
+C13 sh y 1n
+* one capacitor and a resistor stub: pruned away, follows x through the leakage
+C14 x pc 1
+R5 pc pd 1k
+* a current source into a pruned group
+C15 x ia 1
+R6 ia ib 1e12
+I1 0 ia 1n
+.op
+.options numdgt=16 plotwinsize=0
+.end

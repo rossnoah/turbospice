@@ -448,19 +448,6 @@ impl Capacitor {
     }
 }
 
-impl CapacitorGroup {
-    /// Raise the DC leakage of capacitor `i` to at least `g` (topology
-    /// check: a node reached only through this capacitor).
-    pub fn set_min_leak(&mut self, i: usize, g: f64) {
-        if let Some(d) = self.devs.get_mut(i)
-            && d.gleak < g
-            && d.gpar == 0.0
-        {
-            d.gleak = g;
-        }
-    }
-}
-
 impl DeviceGroup for CapacitorGroup {
     fn kind(&self) -> &'static str {
         "C"

@@ -4,23 +4,19 @@
 //! * a loop of voltage sources is an error naming two of them
 //!   ("Voltage source V2 and voltage source V1 are paralleled ...", oracle
 //!   OQ-A11);
-//! * nodes without a DC path to ground do not make the matrix singular:
-//!   a node reached only through capacitors gets that capacitor's leakage
-//!   raised to `gfloat`, so it follows the other plate (LTspice: V(c)=V(b)
-//!   for `R1 a b; C1 b c`), and a group of nodes with no path to ground at
-//!   all gets `gfloat` to ground (an isolated resistor sits at 0 V). Both
-//!   produce warnings naming the nodes.
+//! * nodes without a DC path to ground get `gfloat` (limited to `gmin`)
+//!   to ground at one node per floating group; see [`analyze`].
 
 use tspice_netlist::circuit::{Element, ElementKind};
 
 /// Result of the topology analysis.
 #[derive(Debug, Default)]
 pub struct Topology {
-    /// Indices (into the element list) of capacitors whose DC leakage must
-    /// be at least `gfloat`.
-    pub cap_bump: Vec<usize>,
     /// Nodes that get `gfloat` to ground.
     pub float_nodes: Vec<usize>,
+    /// Those of `float_nodes` without any path to ground, not even through
+    /// capacitors (they keep `gfloat` in `.ac`).
+    pub isolated_nodes: Vec<usize>,
     pub warnings: Vec<String>,
 }
 
@@ -68,6 +64,9 @@ fn dc_edges(e: &Element) -> Vec<(usize, usize)> {
         | ElementKind::ISwitch
         | ElementKind::Behavioral => pair(0, 1),
         ElementKind::Vcvs | ElementKind::Ccvs => pair(0, 1),
+        // a capacitor with an explicit Rpar conducts at DC (oracle:
+        // coverage/elements/c_rpar_gfarad gets no gfloat)
+        ElementKind::Capacitor if e.params.get("rpar").is_some_and(|r| *r != 0.0) => pair(0, 1),
         ElementKind::Vccs | ElementKind::Cccs => {
             // value= forms may be resistive; the linear forms are not
             if e.exprs.contains_key("value") {
@@ -167,55 +166,136 @@ pub fn analyze(
             dsu.union(a, b);
         }
     }
-    // capacitors: join a floating side to the rest through the leakage
-    let caps: Vec<(usize, usize, usize)> = elements
+    // Floating groups (oracle, re/docs/spec/answers.md "Floating nodes"):
+    // a group of nodes without a DC path to ground (capacitors open) gets
+    // one gfloat to ground at its highest-numbered node, after dangling
+    // nodes (a single element terminal) have been pruned repeatedly, so a
+    // node reached only through one capacitor follows the other plate
+    // through the capacitor leakage (`R1 a b; C1 b c`: V(c) = V(b)) while
+    // an AC-coupled MOS gate or a capacitive divider tap sits near 0 V.
+    // A group pruned away entirely gets nothing, unless a current source
+    // drives one of its nodes (LTspice: "Node a is floating and connected
+    // to current source I1"), which gets the gfloat; a group left without
+    // any path to ground, even through capacitor leakage, gets it at its
+    // highest node.
+    let g = dsu.find(0);
+    let mut comp = vec![usize::MAX; n_nodes];
+    for (n, c) in comp.iter_mut().enumerate().skip(1) {
+        let r = dsu.find(n);
+        if r != g {
+            *c = r;
+        }
+    }
+    // element terminals per node (distinct nodes per element); wires count
+    // as two-terminal elements, current sources do not count (LTspice
+    // reports a pruned node they drive as "floating and connected to
+    // current source")
+    let mut members: Vec<Vec<usize>> = elements
         .iter()
-        .enumerate()
-        .filter(|(_, e)| e.kind == ElementKind::Capacitor && e.nodes.len() >= 2)
-        .map(|(i, e)| (i, e.nodes[0] as usize, e.nodes[1] as usize))
+        .filter(|e| e.kind != ElementKind::CurrentSource)
+        .map(|e| {
+            let mut v: Vec<usize> = e.nodes.iter().map(|&x| x as usize).collect();
+            v.sort_unstable();
+            v.dedup();
+            v
+        })
         .collect();
-    let mut changed = true;
-    let mut bumped_nodes = Vec::new();
-    while changed {
-        changed = false;
-        for &(i, a, b) in &caps {
-            let (ra, rb) = (dsu.find(a), dsu.find(b));
-            if ra == rb {
+    members.extend(
+        wires
+            .iter()
+            .map(|&(a, b)| if a == b { vec![a] } else { vec![a, b] }),
+    );
+    let mut at: Vec<Vec<usize>> = vec![Vec::new(); n_nodes];
+    for (k, m) in members.iter().enumerate() {
+        for &n in m {
+            if n < n_nodes {
+                at[n].push(k);
+            }
+        }
+    }
+    let mut degree: Vec<usize> = at.iter().map(|v| v.len()).collect();
+    let mut alive_el = vec![true; members.len()];
+    let mut pruned = vec![false; n_nodes];
+    let mut queue: Vec<usize> = (1..n_nodes).filter(|&n| degree[n] == 1).collect();
+    while let Some(n) = queue.pop() {
+        if pruned[n] || degree[n] != 1 {
+            continue;
+        }
+        pruned[n] = true;
+        for &k in &at[n] {
+            if !alive_el[k] {
                 continue;
             }
-            let ga = ra == dsu.find(0);
-            let gb = rb == dsu.find(0);
-            if ga || gb {
-                dsu.union(a, b);
-                topo.cap_bump.push(i);
-                bumped_nodes.push(if ga { b } else { a });
-                changed = true;
+            alive_el[k] = false;
+            for &o in &members[k] {
+                if o != n && o != 0 && o < n_nodes {
+                    degree[o] -= 1;
+                    if degree[o] == 1 {
+                        queue.push(o);
+                    }
+                }
             }
         }
+        degree[n] = 0;
     }
-    if !bumped_nodes.is_empty() {
-        let names: Vec<String> = bumped_nodes.iter().map(|&n| node_name(n)).collect();
-        topo.warnings.push(format!(
-            "Node(s) {} have no DC path to ground except through capacitors; gfloat is used across those capacitors.",
-            names.join(", ")
-        ));
-    }
-    // still floating groups
-    let g = dsu.find(0);
-    let mut floating = Vec::new();
+    let mut float_of: std::collections::BTreeMap<usize, usize> = Default::default();
     for n in 1..n_nodes {
-        if dsu.find(n) != g {
-            floating.push(n);
+        if comp[n] != usize::MAX && !pruned[n] && degree[n] > 0 {
+            float_of.insert(comp[n], n); // highest node wins
         }
     }
-    if !floating.is_empty() {
-        let names: Vec<String> = floating.iter().map(|&n| node_name(n)).collect();
+    let mut floats: Vec<usize> = float_of.values().copied().collect();
+    for &n in &floats {
+        topo.warnings
+            .push(format!("Node {} is floating.", node_name(n)));
+    }
+    for e in elements {
+        if e.kind != ElementKind::CurrentSource {
+            continue;
+        }
+        for &x in e.nodes.iter().take(2) {
+            let n = x as usize;
+            if n == 0 || n >= n_nodes || comp[n] == usize::MAX || float_of.contains_key(&comp[n]) {
+                continue;
+            }
+            float_of.insert(comp[n], n);
+            floats.push(n);
+            topo.warnings.push(format!(
+                "Node {} is floating and connected to current source {}",
+                node_name(n),
+                e.name
+            ));
+        }
+    }
+    // groups with no path to ground at all, not even through capacitors
+    for e in elements {
+        if e.kind == ElementKind::Capacitor && e.nodes.len() >= 2 {
+            dsu.union(e.nodes[0] as usize, e.nodes[1] as usize);
+        }
+    }
+    for &n in &floats {
+        dsu.union(0, n);
+    }
+    let g = dsu.find(0);
+    let mut isolated: std::collections::BTreeMap<usize, usize> = Default::default();
+    for n in 1..n_nodes {
+        let r = dsu.find(n);
+        if r != g {
+            isolated.insert(r, n);
+        }
+    }
+    if !isolated.is_empty() {
+        let names: Vec<String> = isolated.values().map(|&n| node_name(n)).collect();
         topo.warnings.push(format!(
-            "Node(s) {} are floating (no DC path to ground); gfloat is added to ground.",
+            "Node(s) {} have no path to ground; gfloat is added to ground.",
             names.join(", ")
         ));
-        topo.float_nodes = floating;
+        floats.extend(isolated.values().copied());
+        topo.isolated_nodes = isolated.values().copied().collect();
     }
+    floats.sort_unstable();
+    floats.dedup();
+    topo.float_nodes = floats;
     Ok(topo)
 }
 
@@ -275,8 +355,56 @@ mod tests {
             el("R2", ElementKind::Resistor, &[4, 5]),
         ];
         let t = analyze(&els, &[], &[], 6, &|n| format!("n{n}")).unwrap();
-        assert_eq!(t.cap_bump, vec![2]);
-        assert_eq!(t.float_nodes, vec![4, 5]);
+        // node 3 dangles on C1 (follows node 2 through the leakage); the
+        // isolated resistor gets gfloat at its highest node
+        assert_eq!(t.float_nodes, vec![5]);
+        // oracle shapes (re/docs/spec/answers.md "Floating nodes")
+        let float = |els: &[Element], n: usize| {
+            analyze(els, &[], &[], n, &|n| format!("n{n}"))
+                .unwrap()
+                .float_nodes
+        };
+        // V1 x 0; C0 x a; C1 a 0; R1 a b; C2 b 0: one gfloat, at b
+        let els = vec![
+            el("V1", ElementKind::VoltageSource, &[1, 0]),
+            el("C0", ElementKind::Capacitor, &[1, 2]),
+            el("C1", ElementKind::Capacitor, &[2, 0]),
+            el("R1", ElementKind::Resistor, &[2, 3]),
+            el("C2", ElementKind::Capacitor, &[3, 0]),
+        ];
+        assert_eq!(float(&els, 4), vec![3]);
+        // V1 x 0; C0 x m; C1 m 0; R1 m z: z dangles, gfloat at m
+        let els = vec![
+            el("V1", ElementKind::VoltageSource, &[1, 0]),
+            el("C0", ElementKind::Capacitor, &[1, 2]),
+            el("C1", ElementKind::Capacitor, &[2, 0]),
+            el("R1", ElementKind::Resistor, &[2, 3]),
+        ];
+        assert_eq!(float(&els, 4), vec![2]);
+        // V1 a 0; C1 a c; R2 c d: pruned away, no gfloat
+        let els = vec![
+            el("V1", ElementKind::VoltageSource, &[1, 0]),
+            el("C1", ElementKind::Capacitor, &[1, 2]),
+            el("R2", ElementKind::Resistor, &[2, 3]),
+        ];
+        assert!(float(&els, 4).is_empty());
+        // V1 x 0; C1 x a; R1 a b; I1 0 a: pruned, but the current source
+        // node gets it
+        let els = vec![
+            el("V1", ElementKind::VoltageSource, &[1, 0]),
+            el("C1", ElementKind::Capacitor, &[1, 2]),
+            el("R1", ElementKind::Resistor, &[2, 3]),
+            el("I1", ElementKind::CurrentSource, &[0, 2]),
+        ];
+        assert_eq!(float(&els, 4), vec![2]);
+        // V1 x 0; C0 x a; C1 a b; C2 b 0: each single-node group floats
+        let els = vec![
+            el("V1", ElementKind::VoltageSource, &[1, 0]),
+            el("C0", ElementKind::Capacitor, &[1, 2]),
+            el("C1", ElementKind::Capacitor, &[2, 3]),
+            el("C2", ElementKind::Capacitor, &[3, 0]),
+        ];
+        assert_eq!(float(&els, 4), vec![2, 3]);
         let els = vec![
             el("V1", ElementKind::VoltageSource, &[1, 0]),
             el("V2", ElementKind::VoltageSource, &[1, 0]),

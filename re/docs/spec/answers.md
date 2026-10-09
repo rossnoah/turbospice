@@ -1393,3 +1393,31 @@ tunnelling diode of the HSPICE manual (level 2): `I = A·Jf·(V/Tox)²·exp(-Ef�
 | `l`, `w` (model or instance), `tnom`, `t_abs`, `t_measured`, `tref`, `t_rel_gobal`, `t_rel_local` | no effect |
 | `xw=1u/5u` | current x(1+xw)², i.e. A = (1+Xw)² |
 | `.noise`, `kf`/`af` | only `v(D1.sid)` (shot noise `2q·I`, I = 3.3e-49 A at 0.8 V); no `rs` or `fid` vectors, `kf` no effect. `v(R1)` at the node falls as 1/f: C = 3.4532e-3 F = 3.9·eps0·(1 m²)/(1e-8 m) |
+
+## Floating nodes, `gfloat` and `gfarad` (resumed power-devices workstream, 2026-10-08)
+
+Oracle runs: `net/floating_groups_op`, `net/floating_groups_ac`, `coverage/directives/opt_gfarad*`,
+`opt_gfloat_*`, `coverage/elements/c_floating_isrc`, `c_rpar_gfarad`, and about 30 one-off .op
+probes (current source into `C=1`, `C=2`, `C=1p`; `gfloat`/`gfarad`/`gmin` raised and lowered;
+groups of two and three nodes with the node order swapped).
+
+- **Capacitor leakage** is `min(gfarad, gmin)·C` (gfarad=1e-3 leaks 1e-12 S per farad, 1e-9 S with
+  gmin=1e-9; gfarad=1e-14 leaks 1e-14 S; `C=2` leaks 2e-12 S). An explicit `Rpar` replaces it and
+  makes the capacitor a DC path (no gfloat for `C 1 Rpar=1e15` fed by 1 nA: V = 1e6 V).
+- **gfloat** is `min(gfloat, gmin)` (gfloat=1e-9 acts as 1e-12; 1e-14 is used; gmin=1e-9 leaves
+  the default 1e-12).
+- **Where it goes.** Take the groups of nodes with no DC path to ground (capacitors open; R, L, V,
+  junctions, switches and B/E/H sources conduct). Prune dangling nodes repeatedly (a node with a
+  single element terminal; current sources are not counted). A group with nodes left gets one
+  gfloat to ground at its highest-numbered node (order of first appearance in the netlist) and
+  "WARNING: Node X is floating.": `C0 x a; C1 a 0; R1 a b 1e12; C2 b 0` puts it at b, the same
+  circuit written with b first puts it at a (V(a) = 0.375 / 0.2857). A dangling end is pruned
+  first (`C0 x m; C1 m 0; R1 m z` puts it at m), a chain of capacitors floats every node
+  (`C0 x a; C1 a b; C2 b 0`: both a and b), an AC-coupled MOS gate gets it (V(g) = 5e-9 V with
+  5 V behind 1 nF), and a group pruned away entirely gets nothing (`V1 a 0 1; C1 a c; R2 c d`:
+  V(c) = V(d) = 1 through the leakage). A pruned group driven by a current source gets gfloat at
+  the source's node ("ERROR: Node a is floating and connected to current source I1", the run
+  continues): `I1 0 a 1u; C1 a 0 1` gives 5e5 V (leakage plus gfloat).
+- **No gfloat in `.ac`**: the XTAL4 crystal (motional arm between floating nodes) matches LTspice
+  to 5e-11 without it and is 17% off at resonance with it.
+- `topologycheck=0` adds no gfloat (`I1 0 a 1u; C1 a 0 1`: 1e6 V).

@@ -102,6 +102,12 @@ pub struct Engine {
     timing: bool,
     /// Diagonal handles of floating nodes (get `gfloat` to ground).
     pub float_diag: Vec<usize>,
+    /// The subset of `float_diag` that also gets `gfloat` in `.ac`.
+    pub float_diag_ac: Vec<usize>,
+    /// Conductance to ground of floating nodes: `gfloat`, limited to
+    /// `gmin` (oracle: coverage/directives/opt_gfloat_value, gfloat=1e-9
+    /// acts as 1e-12; gfloat=1e-14 is used as given).
+    pub gfloat: f64,
     /// Setup warnings (topology check).
     pub warnings: Vec<String>,
     /// Unknown that failed to converge in the last failed Newton solve.
@@ -172,7 +178,10 @@ impl Engine {
             chgtol: o.chgtol,
             trtol: o.trtol,
             gmin: o.gmin,
-            gfarad: o.gfarad,
+            // LTspice limits the capacitor leakage per farad to gmin
+            // (oracle: coverage/directives/opt_gfarad, gfarad=1e-3 leaks
+            // 1e-12 S per farad, 1e-9 with gmin=1e-9)
+            gfarad: o.gfarad.min(o.gmin),
             temp,
             tnom: o.tnom,
             thev_induc: o.thev_induc,
@@ -384,8 +393,7 @@ impl Engine {
             }
             renamed.extend(helpers);
         }
-        let mut cap_of_elem: HashMap<usize, usize> = HashMap::new();
-        for (ei, e) in renamed.iter().enumerate() {
+        for e in renamed.iter() {
             let nn = e.nodes.len();
             let need = |k: usize| -> Result<(), SimError> {
                 if nn < k {
@@ -421,7 +429,6 @@ impl Engine {
                     if e.exprs.contains_key("q") {
                         nlc.add(e)?
                     } else {
-                        cap_of_elem.insert(ei, cap.len());
                         cap.add(e, model_of(e), &p)?
                     }
                 }
@@ -570,6 +577,7 @@ impl Engine {
         // floating nodes
         let mut warnings = Vec::new();
         let mut float_nodes = Vec::new();
+        let mut isolated_nodes = Vec::new();
         if o.topologycheck {
             let grounded: Vec<usize> = ckt
                 .ics
@@ -592,12 +600,8 @@ impl Engine {
             let topo =
                 crate::topology::analyze(&renamed, &pin_wires, &grounded, n_nodes, &node_name)
                     .map_err(SimError::Setup)?;
-            for ei in topo.cap_bump {
-                if let Some(&ci) = cap_of_elem.get(&ei) {
-                    cap.set_min_leak(ci, o.gfloat.max(1e-15));
-                }
-            }
             float_nodes = topo.float_nodes;
+            isolated_nodes = topo.isolated_nodes;
             warnings = topo.warnings;
         }
         let mut ichold = IcHoldGroup::default();
@@ -711,6 +715,7 @@ impl Engine {
             }
         }
         let float_diag: Vec<usize> = float_nodes.iter().map(|&i| ma.entry(i, i)).collect();
+        let float_diag_ac: Vec<usize> = isolated_nodes.iter().map(|&i| ma.entry(i, i)).collect();
         for g in groups.iter_mut() {
             g.alloc_matrix(&mut ma)?;
         }
@@ -750,6 +755,8 @@ impl Engine {
             t_solve: std::time::Duration::ZERO,
             timing: std::env::var_os("TSPICE_STATS").is_some(),
             float_diag,
+            float_diag_ac,
+            gfloat: o.gfloat.min(o.gmin),
             warnings,
             last_trouble: None,
             debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
@@ -850,7 +857,7 @@ impl Engine {
             }
         }
         for &h in &self.float_diag {
-            self.mat[h] += self.opts.gfloat;
+            self.mat[h] += self.gfloat;
         }
         self.mat[0] = 0.0;
         self.rhs[0] = 0.0;
@@ -1459,8 +1466,11 @@ impl Engine {
                 c.mat[h].re += self.opts.gshunt;
             }
         }
-        for &h in &self.float_diag {
-            c.mat[h].re += self.opts.gfloat;
+        // no gfloat in .ac (oracle: library/XTAL4 matches to 5e-11 without
+        // it, 17% off with it), except on nodes with no path to ground at
+        // all, which would make the matrix singular
+        for &h in &self.float_diag_ac {
+            c.mat[h].re += self.gfloat;
         }
         c.mat[0] = Complex64::new(0.0, 0.0);
         c.rhs[0] = Complex64::new(0.0, 0.0);

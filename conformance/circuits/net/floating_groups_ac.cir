@@ -1,0 +1,15 @@
+* Floating node groups get no gfloat in .ac (crystal-like motional arm between floating nodes)
+Ia 0 xa AC 1
+Lm xa m1 99m
+Cm m1 m2 4f
+Rm m2 0 30
+C0 xa 0 2p
+Ib 0 xb AC 1
+Lm2 xb n1 99m
+Cm2 n1 n2 4f
+Rm2 n2 xc 30
+C1 xb xc 2p
+CL xc 0 18p
+.ac lin 2001 15.98Meg 16.04Meg
+.options numdgt=16 plotwinsize=0
+.end
