@@ -1,0 +1,20 @@
+* DFLOP with D and the clock rising at the same corner: Q takes the new D at the crossing point
+* (untimed and Td=10n), plus an untimed toggle with D fed from /Q
+Vc c 0 PULSE(0 1 5u 1n 1n 0.5u 1u 3)
+Vd d 0 PULSE(0 1 5u 1n 1n 1u 2u 2)
+A3 d 0 c 0 0 qb q 0 DFLOP
+A4 d 0 c 0 0 qtb qt 0 DFLOP Td=10n
+A5 nq 0 c 0 0 nq tq 0 DFLOP
+.tran 0 10u 0 5n
+.meas TRAN q1 FIND V(q) AT 5.3u
+.meas TRAN q2 FIND V(q) AT 6.3u
+.meas TRAN q3 FIND V(q) AT 7.3u
+.meas TRAN qt1 FIND V(qt) AT 5.3u
+.meas TRAN qr WHEN V(q)=0.5 CROSS=1
+.meas TRAN qtr WHEN V(qt)=0.5 CROSS=1
+.meas TRAN tq1 FIND V(tq) AT 5.3u
+.meas TRAN tq2 FIND V(tq) AT 6.3u
+.meas TRAN tq3 FIND V(tq) AT 7.3u
+.meas TRAN tqr WHEN V(tq)=0.5 CROSS=2
+.options numdgt=16 plotwinsize=0
+.end

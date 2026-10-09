@@ -95,7 +95,9 @@ const S_A: usize = 1; // clock input value (DFLOP, S/H, COUNTER, PHASEDET a) / f
 const S_C: usize = 2; // COUNTER count / PHASEDET DN
 const S_Q6: usize = 3; // Cout charge pin 6 (+1 current)
 const S_Q7: usize = 5; // Cout charge pin 7 (+1 current)
-const S_B: usize = 7; // PHASEDET b input value / DFLOP D input value
+const S_B: usize = 7; // PHASEDET b input value / DFLOP D input value / COUNTER earlier clock
+/// COUNTER's S_B at the operating point: the clock before it counts as low.
+const CNT_PRE_OP: f64 = f64::NEG_INFINITY;
 const NST: usize = 8;
 
 /// Noise density of an OTA: constant or expression of `freq` (and nodes).
@@ -227,6 +229,12 @@ struct ADev {
     g7: f64,
     /// d(I into pin7 from device)/dV(node k) for k = pin1..pin4, com
     dep7: [f64; 5],
+    /// Untimed DFLOP in a transient: the time of the step being solved,
+    /// the loads seen at it and the D value latched at the clock edge
+    /// (see `Kind::Dflop` in `decide`)
+    dl_time: f64,
+    dl_k: u32,
+    dl_d: Option<bool>,
 }
 
 /// Output stage of a digital device with Trise/Tfall (oracle, re/docs/spec/
@@ -437,6 +445,9 @@ impl ADevGroup {
             g6: 0.0,
             g7: 0.0,
             dep7: [0.0; 5],
+            dl_time: f64::NAN,
+            dl_k: 0,
+            dl_d: None,
         });
         Ok(())
     }
@@ -478,7 +489,7 @@ impl ADev {
         }
     }
     /// New internal state (S_L, S_C) at `x` given the previous accepted state.
-    fn decide(&self, x: &[f64], s1: &[f64], s2: &[f64], tran: bool) -> (f64, f64) {
+    fn decide(&self, x: &[f64], s1: &[f64], tran: bool, dsamp: Option<bool>) -> (f64, f64) {
         // oracle: an input exactly at the threshold is high
         let hi = |k: usize| self.used[k] && self.v(x, k) >= self.vref;
         let prev = s1[self.st + S_L] > 0.5;
@@ -504,18 +515,23 @@ impl ADev {
             Kind::Dflop => {
                 let clk_prev = s1[self.st + S_A] >= self.vref;
                 let clk = hi(2);
-                // Without Trise/Tfall/Td, D is sampled at the last accepted
-                // point: with D fed back from the flop's own output (a
-                // toggle) the value at the edge would otherwise depend on
-                // the decision itself and Newton could not converge. A
-                // timed output only starts to move after the step, so D is
-                // read at the new point (oracle: timestep/adev_toggle_neg)
-                let d_prev = if tran && !self.timed() {
-                    self.used[0] && s1[self.st + S_B] >= self.vref
+                // Without Trise/Tfall/Td, D is sampled at the solution of
+                // the step's first Newton iteration that sees the clock
+                // edge, solved with the outputs still at their previous
+                // state, and latched for the rest of the step: D and the
+                // clock rising at the same corner give Q = 1 at the crossing
+                // point (oracle: coverage/elements/a_dflop_edge), and a
+                // toggle with D fed back from /Q reads the old /Q. A timed
+                // output only starts to move after the step, so D is read at
+                // the new point (oracle: timestep/adev_toggle_neg)
+                let mut q = if !(clk && !clk_prev) {
+                    prev
+                } else if tran && !self.timed() {
+                    // not latched yet (first iteration): hold
+                    dsamp.unwrap_or(prev)
                 } else {
                     hi(0)
                 };
-                let mut q = if clk && !clk_prev { d_prev } else { prev };
                 if hi(3) {
                     q = true;
                 }
@@ -541,12 +557,18 @@ impl ADev {
                 // coverage/elements/a_misc_digital, clk rises 1.50u ->
                 // 1.51u, the outputs switch at 1.52u). A timed counter
                 // starts its ramp from the crossing point
-                // (timestep/adev_counter_trise).
+                // (timestep/adev_counter_trise). The clock before the
+                // operating point counts as low, so a clock that is high at
+                // the operating point counts once at the first time point
+                // (oracle: coverage/elements/a_counter_op_high, an 8-stage
+                // ripple counter drops c2..c8 at the first point). S_B holds
+                // the clock at the point before S_A (CNT_PRE_OP before it).
                 let mut c = s1[self.st + S_C].round() as u64;
+                let pre_op = s1[self.st + S_B] == CNT_PRE_OP;
                 let edge = if self.timed() {
-                    hi(0) && s1[self.st + S_A] < self.vref
+                    hi(0) && (s1[self.st + S_A] < self.vref || pre_op)
                 } else {
-                    s1[self.st + S_A] >= self.vref && s2[self.st + S_A] < self.vref
+                    s1[self.st + S_A] >= self.vref && (s1[self.st + S_B] < self.vref || pre_op)
                 };
                 if tran && edge {
                     c = (c + 1) % self.cycles.max(1);
@@ -765,7 +787,28 @@ impl DeviceGroup for ADevGroup {
             let mut slew6: Option<f64> = None;
             match d.kind {
                 k if k.digital() => {
-                    let (mut l, cnt) = d.decide(x, &c.st.s[1], &c.st.s[2], tran);
+                    let mut dsamp = None;
+                    if d.kind == Kind::Dflop && tran && !d.timed() {
+                        if c.time != d.dl_time {
+                            d.dl_time = c.time;
+                            d.dl_k = 0;
+                            d.dl_d = None;
+                        } else {
+                            d.dl_k += 1;
+                        }
+                        let clk_prev = c.st.s[1][st + S_A] >= d.vref;
+                        let clk = d.used[2] && d.v(x, 2) >= d.vref;
+                        if clk && !clk_prev {
+                            if d.dl_k == 0 {
+                                // hold this iteration; decide on the next
+                                c.noncon += 1;
+                            } else if d.dl_d.is_none() {
+                                d.dl_d = Some(d.used[0] && d.v(x, 0) >= d.vref);
+                            }
+                        }
+                        dsamp = d.dl_d;
+                    }
+                    let (mut l, cnt) = d.decide(x, &c.st.s[1], tran, dsamp);
                     // At the operating point a flip-flop is reset whatever
                     // its inputs, and its /Q pin is the logic complement of
                     // 0 V rather than of Q (oracle: vhigh <= 0 gives /Q at
@@ -782,6 +825,13 @@ impl DeviceGroup for ADevGroup {
                     };
                     if d.kind == Kind::Dflop {
                         c.st.s[0][st + S_B] = d.v(x, 0);
+                    }
+                    if d.kind == Kind::Counter {
+                        c.st.s[0][st + S_B] = if tran {
+                            c.st.s[1][st + S_A]
+                        } else {
+                            CNT_PRE_OP
+                        };
                     }
                     let lg = d.pins_logic(l, cnt);
                     if !tran {
@@ -817,7 +867,7 @@ impl DeviceGroup for ADevGroup {
                     }
                 }
                 Kind::PhaseDet => {
-                    let (up, dn) = d.decide(x, &c.st.s[1], &c.st.s[2], tran);
+                    let (up, dn) = d.decide(x, &c.st.s[1], tran, None);
                     c.st.s[0][st + S_L] = up;
                     c.st.s[0][st + S_C] = dn;
                     c.st.s[0][st + S_A] = d.v(x, 0);

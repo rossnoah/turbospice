@@ -362,6 +362,16 @@ Our circuits, all with `.options numdgt=16 plotwinsize=0`; the ramps are `V1 in 
   switch at 1.52u (the edge counts between the last two accepted points). SRFLOP, PHASEDET,
   SCHMITT and the gates switch at the first point past the crossing; a COUNTER with Trise starts
   its ramp from the crossing point (`timestep/adev_counter_trise`).
+- **A COUNTER whose clock is high at the operating point counts once at the first time point**
+  (`coverage/elements/a_counter_op_high`): clock DC 1 V, cycles=2: the output is 0 from the
+  first point on, untimed, with Trise=10n and with Td=10n; the clock before the operating point
+  counts as low. An 8-stage ripple counter of untimed COUNTERs (all outputs 1 at the operating
+  point) drops c2..c8 at the first time point (29 fs); c8 then first rises at 34.46 ns.
+- **An untimed DFLOP takes D at the clock crossing point** (`coverage/elements/a_dflop_edge`):
+  D and CLK both rise 5u -> 5.001u, Q = 1 at 5.001u (qr = 5.0005u), i.e. the new D, not D at
+  the previous point. A toggle with D fed from /Q still toggles, so D is not simply read at the
+  converged point: tspice samples it after the step's first Newton iteration that sees the
+  edge, solved with the outputs at their previous state, and latches it for the step.
 - **A-device Cout/Tau and Td breakpoints** (`coverage/elements/a_gate_timing`): the step in which
   an untimed output with Cout (Cout=1n Rout=200) or Tau (300n) switches is not bounded by the
   output capacitance (10 ns over the input edge, V = 1/41 at its end, the trapezoidal value);
