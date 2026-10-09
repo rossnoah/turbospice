@@ -251,14 +251,32 @@ const SLEW_C: f64 = 1e-7;
 impl Slew {
     /// Current into the pin and its conductance (d/dV of the current out of
     /// the pin) at pin voltage `v` for the target level `vt`.
-    fn drive(&self, vt: f64, v: f64, high: bool) -> (f64, f64) {
+    ///
+    /// With `secant` (operating-point iterations) a current-limited stage
+    /// reports the secant slope `I/|Vtarget - V|` instead of 0: the 100 nF
+    /// capacitance is open at DC, so with the true derivative the pin has
+    /// no conductance at all while the iterate is more than `I*R` from the
+    /// target, and the matrix is singular (or, under gmin stepping, the
+    /// limit current drives the pin to kV). The secant lands an unloaded
+    /// pin on its target in one iteration and equals `1/R` where the limit
+    /// starts. The current itself stays exact, so the solution is
+    /// unchanged; only the Newton path differs (chains of 74LVC1G04
+    /// macromodels: oracle and conformance/circuits/library).
+    fn drive(&self, vt: f64, v: f64, high: bool, secant: bool) -> (f64, f64) {
         // only the current towards the target level is limited (oracle: a
         // low pin held below its low level is pulled up through R alone)
         let lin = (vt - v) / self.r;
+        let glim = |ilim: f64| {
+            if secant {
+                ilim / (vt - v).abs().max(1e-300)
+            } else {
+                0.0
+            }
+        };
         let (mut i, mut g) = if high && lin > self.irise {
-            (self.irise, 0.0)
+            (self.irise, glim(self.irise))
         } else if !high && lin < -self.ifall {
-            (-self.ifall, 0.0)
+            (-self.ifall, glim(self.ifall))
         } else {
             (lin, 1.0 / self.r)
         };
@@ -741,6 +759,9 @@ impl DeviceGroup for ADevGroup {
             let mut v6 = 0.0;
             let mut g7 = 0.0;
             let mut g6 = 0.0;
+            // small-signal conductances of a slewed stage (the true slope,
+            // not the operating-point secant)
+            let mut gss: Option<(f64, f64)> = None;
             // dependent current into pin 7 (from the device) for analog kinds
             let mut iext7 = 0.0;
             // Norton source currents of a slewed output stage (pins 7, 6)
@@ -787,13 +808,17 @@ impl DeviceGroup for ADevGroup {
                     if let Some(sl) = d.slew {
                         let mid = 0.5 * (d.vhigh + d.vlow);
                         let vp7 = d.v(x, 6);
-                        let (i, g) = sl.drive(v7, vp7, v7 > mid);
+                        let (i, g) = sl.drive(v7, vp7, v7 > mid, !tran);
                         slew7 = Some(i + g * vp7);
                         g7 = g;
                         let vp6 = d.v(x, 5);
-                        let (i, g) = sl.drive(v6, vp6, v6 > mid);
+                        let (i, g) = sl.drive(v6, vp6, v6 > mid, !tran);
                         slew6 = Some(i + g * vp6);
                         g6 = g;
+                        gss = Some((
+                            sl.drive(v7, vp7, v7 > mid, false).1,
+                            sl.drive(v6, vp6, v6 > mid, false).1,
+                        ));
                     } else {
                         g7 = 1.0 / d.r_of(v7);
                         g6 = 1.0 / d.r_of(v6);
@@ -985,8 +1010,7 @@ impl DeviceGroup for ADevGroup {
                 c.stamp_g(&d.h6, g6);
                 c.stamp_i(com, p6, g6 * v6);
             }
-            d.g6 = g6;
-            d.g7 = g7;
+            (d.g7, d.g6) = gss.unwrap_or((g7, g6));
             // output capacitance
             if d.cout > 0.0 {
                 for (pin, slot, h) in [(p6, S_Q6, d.h6), (p7, S_Q7, d.h7)] {

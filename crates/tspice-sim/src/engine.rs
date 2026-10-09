@@ -1514,6 +1514,7 @@ impl Engine {
         let mut good_st = self.states.s[0].clone();
         let mut ds = 1.0 / (self.opts.srcsteps.max(1) as f64);
         let mut steps = 0;
+        let mut long_tries = 0;
         while s < 1.0 {
             steps += 1;
             if steps > 2000 {
@@ -1539,6 +1540,28 @@ impl Engine {
                     self.states.s[0].copy_from_slice(&good_st);
                     ds /= 4.0;
                     if ds < 1e-7 {
+                        // A step that cannot be made shorter is a
+                        // discontinuity: logic thresholds that every gate
+                        // of a chain crosses at the same source level (the
+                        // inputs are fractions of the supply). Newton then
+                        // settles the chain one gate per iteration or two,
+                        // so give that step a much larger iteration budget
+                        // before giving up (100-stage 74LVC1G04 chain;
+                        // LTspice: "Source stepping succeeded").
+                        let long = NewtonCtl {
+                            src_factor: st,
+                            init_junction: false,
+                            max_iter: base.max_iter.max(100) * 20,
+                            ..*base
+                        };
+                        long_tries += 1;
+                        if long_tries <= 4 && self.newton(&long).is_ok() {
+                            s = st;
+                            good_x.copy_from_slice(&self.x);
+                            good_st.copy_from_slice(&self.states.s[0]);
+                            ds = 1.0 / (self.opts.srcsteps.max(1) as f64);
+                            continue;
+                        }
                         return Err(NewtonFail::NoConvergence);
                     }
                 }

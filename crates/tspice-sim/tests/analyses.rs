@@ -405,3 +405,37 @@ R1 out 0 5
         "I(D1) rings at {worst} A while the diode is off"
     );
 }
+
+/// A long chain of inverters built like the library's 74LVC1G macromodels
+/// (supply-normalised B-source input, A-device with Trise, B-source push-pull
+/// output). At the operating point a current-limited Trise output used to
+/// give its pin no conductance (singular matrix from 22 stages on), and the
+/// chain's thresholds, all crossed at the same supply level, needed more
+/// Newton iterations than one source step allows (LTspice: source stepping
+/// succeeds, 100 stages). Every other node is high.
+#[test]
+fn op_of_long_adev_trise_inverter_chain() {
+    let n = 100;
+    let mut net = String::from(
+        "chain
+.subckt inv a y vcc gnd
+Bna na 0 V=V(a,gnd)/max(V(vcc,gnd),0.5)/0.9
+A1 na 0 0 0 0 l 0 0 BUF Vhigh=1 Vlow=0 Td=1.5n Trise=1n
+Bup vcc y I=V(l)*V(vcc,y)/18
+Bdn y gnd I=(1-V(l))*V(y,gnd)/13
+.ends inv
+Vcc vcc 0 3.3
+V0 n0 0 0
+",
+    );
+    for i in 0..n {
+        net.push_str(&format!("X{i} n{i} n{} vcc 0 inv\n", i + 1));
+    }
+    net.push_str(".op\n.end\n");
+    let ds = run(&net);
+    for i in 1..=n {
+        let v = real(&ds, &format!("V(n{i})"), 0)[0];
+        let want = if i % 2 == 1 { 3.3 } else { 0.0 };
+        assert!((v - want).abs() < 1e-6, "V(n{i}) = {v}, want {want}");
+    }
+}
