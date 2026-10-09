@@ -91,6 +91,7 @@ interval:
 | `db` | ±3 dB | gains and rejection ratios in dB |
 | `phase` | ±10° | phase |
 | `eff` | ±3 points | efficiency |
+| `overshoot` | ±0.10 | step overshoot or undershoot as a fraction of the step (added with the first op-amp subject, before it was scored) |
 | `leak` | ×/÷ 3 | leakage currents |
 | `decade` | ×/÷ 3.16 | quantities that spread over decades (distortion, noise) |
 
