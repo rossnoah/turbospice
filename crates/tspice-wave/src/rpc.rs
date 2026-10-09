@@ -9,6 +9,16 @@
 //! | `wave_fft` | `{x, y, t0, t1, n, window, param?, smooth?, removeDc?}` | `{freq, re, im}` |
 //! | `wave_windows` | `{}` | `[{id, param}]` |
 //! | `wave_window` | `{window, param?, n}` | `[f64]` (coefficients, for previews) |
+//! | `wave_digital` | `{path}` (a `.raw` or `.tsw`) | `{runs: [{traces: [{name, width, bits, t, a, b}]}]}` |
+//!
+//! `wave_digital` returns the digital change lists of a transient run
+//! (`.digital` logic, [`crate::dataset::DigitalTrace`]) from the native
+//! store next to a `.raw` (`x.raw` -> `x.tsw`; the `.raw` holds only the
+//! analog-equivalent `D(...)` vectors). `t` are the change times; `a`/`b`
+//! the words' `aval`/`bval` (numbers up to 52 bits wide, decimal strings
+//! for wider buses, which JSON numbers can't hold exactly). A missing or
+//! stale store (older than the `.raw`, e.g. written by another simulator)
+//! gives no runs.
 
 use crate::fft::{FftOptions, Window, fft_view};
 use serde_json::{Value, json};
@@ -28,8 +38,70 @@ pub fn call(cmd: &str, args: Value) -> Result<Value, String> {
             let n = args["n"].as_u64().unwrap_or(256).clamp(2, 1 << 16) as usize;
             Ok(json!(w.coefficients(n)))
         }
+        "wave_digital" => {
+            let path = args["path"].as_str().ok_or("`path` is required")?;
+            Ok(digital_json(std::path::Path::new(path)))
+        }
         _ => Err(format!("unknown waveform command {cmd:?}")),
     }
+}
+
+/// The store holding the change lists of results file `path`, if it is
+/// there and not older than `path`.
+fn digital_store(path: &std::path::Path) -> Option<std::path::PathBuf> {
+    let name = path.file_name()?.to_str()?;
+    let lower = name.to_ascii_lowercase();
+    if lower.ends_with(".tsw") {
+        return Some(path.to_path_buf());
+    }
+    if !lower.ends_with(".raw") || lower.ends_with(".op.raw") {
+        return None;
+    }
+    let store = path.with_extension("tsw");
+    let modified = |p: &std::path::Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
+    let (raw_t, store_t) = (modified(path)?, modified(&store)?);
+    // the store is written right after the .raw; a store from an earlier
+    // run is older than a .raw another simulator wrote since
+    let slack = std::time::Duration::from_secs(2);
+    (store_t + slack >= raw_t).then_some(store)
+}
+
+/// Change lists of a results file as JSON (see the module table).
+pub fn digital_json(path: &std::path::Path) -> Value {
+    let Some(store) = digital_store(path) else {
+        return json!({ "runs": [] });
+    };
+    let Ok(r) = crate::store::StoreReader::open(&store) else {
+        return json!({ "runs": [] });
+    };
+    if r.runs().iter().all(|run| run.digital.is_empty()) {
+        return json!({ "runs": [] });
+    }
+    let word = |v: u64, width: u32| -> Value {
+        if width <= 52 { json!(v) } else { json!(v.to_string()) }
+    };
+    let runs: Vec<Value> = r
+        .runs()
+        .iter()
+        .map(|run| {
+            let traces: Vec<Value> = run
+                .digital
+                .iter()
+                .map(|t| {
+                    json!({
+                        "name": t.name,
+                        "width": t.width,
+                        "bits": t.bits,
+                        "t": t.changes.iter().map(|c| c.0).collect::<Vec<_>>(),
+                        "a": t.changes.iter().map(|c| word(c.1.aval, t.width)).collect::<Vec<_>>(),
+                        "b": t.changes.iter().map(|c| word(c.1.bval, t.width)).collect::<Vec<_>>(),
+                    })
+                })
+                .collect();
+            json!({ "traces": traces })
+        })
+        .collect();
+    json!({ "runs": runs })
 }
 
 fn window(args: &Value) -> Result<Window, String> {
@@ -75,6 +147,58 @@ fn wave_fft(args: &Value) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn change_lists_from_the_store_next_to_a_raw() {
+        use crate::dataset::*;
+        let dir = std::env::temp_dir().join(format!("tswd-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let raw = dir.join("c.raw");
+        std::fs::write(&raw, b"not read").unwrap();
+        // no store: no runs
+        assert_eq!(call("wave_digital", json!({ "path": raw })).unwrap()["runs"], json!([]));
+        let ds = Dataset {
+            title: "t".into(),
+            analysis: AnalysisKind::Transient,
+            variables: vec![Variable {
+                name: "time".into(),
+                kind: VarKind::Time,
+            }],
+            runs: vec![Run {
+                params: vec![],
+                columns: Columns::Real(vec![vec![0.0, 1.0]]),
+                digital: vec![
+                    DigitalTrace {
+                        name: "D(clk)".into(),
+                        width: 1,
+                        bits: vec![],
+                        changes: vec![
+                            (0.0, LogicWord::from_bits([Logic::Zero])),
+                            (0.5, LogicWord::from_bits([Logic::X])),
+                        ],
+                    },
+                    DigitalTrace {
+                        name: "D(w)".into(),
+                        width: 64,
+                        bits: vec![],
+                        changes: vec![(0.0, LogicWord { aval: u64::MAX, bval: 0 })],
+                    },
+                ],
+            }],
+            meta: vec![],
+        };
+        crate::store::write_dataset(dir.join("c.tsw"), &ds).unwrap();
+        let v = call("wave_digital", json!({ "path": raw })).unwrap();
+        let t = &v["runs"][0]["traces"];
+        assert_eq!(t[0]["name"], "D(clk)");
+        assert_eq!(t[0]["t"], json!([0.0, 0.5]));
+        assert_eq!(t[0]["a"], json!([0, 1]));
+        assert_eq!(t[0]["b"], json!([0, 1]));
+        assert_eq!(t[1]["a"][0], json!(u64::MAX.to_string()));
+        // an operating point file never has change lists
+        assert_eq!(digital_json(&dir.join("c.op.raw"))["runs"], json!([]));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn fft_call_round_trip() {

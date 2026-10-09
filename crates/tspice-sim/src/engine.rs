@@ -627,9 +627,50 @@ impl Engine {
                         .unwrap_or_else(|| format!("#{n}"))
                 }
             };
-            let topo =
-                crate::topology::analyze(&renamed, &pin_wires, &grounded, n_nodes, &node_name)
-                    .map_err(SimError::Setup)?;
+            // analog nodes that only name `.digital` nets (subcircuit ports
+            // of logic parts) and that no element touches: not worth a
+            // warning
+            let mut touched = vec![false; n_nodes];
+            for e in &renamed {
+                for &x in &e.nodes {
+                    if let Some(t) = touched.get_mut(x as usize) {
+                        *t = true;
+                    }
+                }
+            }
+            for &(a, b) in &pin_wires {
+                for x in [a, b] {
+                    if let Some(t) = touched.get_mut(x) {
+                        *t = true;
+                    }
+                }
+            }
+            let dig_nets: std::collections::HashSet<&str> = ckt
+                .digital
+                .insts
+                .iter()
+                .flat_map(|i| i.pins.iter())
+                .filter_map(|p| match p {
+                    tspice_netlist::circuit::DigitalPin::Net(n) => Some(n.iter()),
+                    _ => None,
+                })
+                .flatten()
+                .map(String::as_str)
+                .collect();
+            let unnamed = |n: usize| {
+                !touched.get(n).copied().unwrap_or(true)
+                    && n < ckt.nodes.len()
+                    && dig_nets.contains(ckt.nodes[n].as_str())
+            };
+            let topo = crate::topology::analyze_with(
+                &renamed,
+                &pin_wires,
+                &grounded,
+                n_nodes,
+                &node_name,
+                &unnamed,
+            )
+            .map_err(SimError::Setup)?;
             float_nodes = topo.float_nodes;
             isolated_nodes = topo.isolated_nodes;
             warnings = topo.warnings;
