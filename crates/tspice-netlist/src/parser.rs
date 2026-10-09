@@ -986,7 +986,7 @@ impl<'a> Cursor<'a> {
         // (oracle, coverage/directives/expr_brace_quote), `{'a'/'b'}` is a/b
         // and `{2*'a+1'}` 2*(a+1) (oracle: 1.5 and 8 with a=3, b=2). Same
         // length, so spans stay valid.
-        if open == '{' && src.contains('\'') && src.matches('\'').count() % 2 == 0 {
+        if open == '{' && src.contains('\'') && src.matches('\'').count().is_multiple_of(2) {
             let mut opening = true;
             src = src
                 .chars()
