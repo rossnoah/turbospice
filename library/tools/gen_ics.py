@@ -242,10 +242,15 @@ def noise_lines(o):
         extra = cur * cur - FOURKT / rin
         assert extra > 0, f"{o['name']}: Rin noise exceeds In"
         gn = (extra / (FOURKT * NOISE_RREF)) ** 0.5
-        tail = (f"* input current noise {cur:g} A/rtHz at each input: the noise of a 1k resistor\n"
-                f"* through a transconductance (plus the noise of Rin)\n"
-                f"Rnp nzp 0 1k\nGnp ip 0 nzp 0 {gn:.6g}\n"
-                f"Rnn nzn 0 1k\nGnn inn 0 nzn 0 {gn:.6g}\n")
+        if n.get("plus_only"):
+            tail = (f"* input current noise {cur:g} A/rtHz at In+: the noise of a 1k resistor\n"
+                    f"* through a transconductance (plus the noise of Rin)\n"
+                    f"Rnp nzp 0 1k\nGnp ip 0 nzp 0 {gn:.6g}\n")
+        else:
+            tail = (f"* input current noise {cur:g} A/rtHz at each input: the noise of a 1k resistor\n"
+                    f"* through a transconductance (plus the noise of Rin)\n"
+                    f"Rnp nzp 0 1k\nGnp ip 0 nzp 0 {gn:.6g}\n"
+                    f"Rnn nzn 0 1k\nGnn inn 0 nzn 0 {gn:.6g}\n")
     return "\n".join(lines) + "\n", tail
 
 
@@ -468,11 +473,165 @@ def write_comparator(c):
     (SUB / f"{name}.sub").write_text(text)
 
 
+# ---------------------------------------------------------------- instrumentation amps
+#
+# The classic three-op-amp topology, as the datasheets draw it: input
+# amplifiers A1 (IN-) and A2 (IN+) with feedback resistors Rf to the RG pins
+# (G = 1 + 2 Rf/RG with RG between RG1 and RG2), and a difference amplifier
+# A3 with four Rd resistors referred to REF. The amplifiers are the op amp
+# macromodel above (private subcircuits in the same file): the input pair
+# carries the input offset (on A2 only), the bias currents (per instance: IN+
+# gets Ib + Ios/2, IN- gets Ib - Ios/2, the RG nodes none) and the noise
+# (en/sqrt(2) each, so the pair gives en referred to the input); A3 carries the
+# output offset (half the datasheet's output term, as A3 runs at a noise gain
+# of 2), the swing, the output current limits and the slew rate. A3's GBW is
+# twice the datasheet's G = 1 bandwidth for the same reason.
+INAMPS = [
+    dict(
+        name="INA128",
+        desc="INA128-class precision instrumentation amplifier, G = 1 + 50k/RG, +-2.25 to +-18 V",
+        source="Texas Instruments INA128/INA129 datasheet (SBOS051G), Electrical Characteristics\n"
+               "* (VS = +-15 V, RL = 10k, TA = 25 C, typical, SHE chip site): G = 1 + 50k/RG,\n"
+               "*   VOS +-(10 + 100/G) uV RTI, IB 2 nA, IOS 1 nA, input 10 Gohm || 2 pF,\n"
+               "*   en 8 nV/rtHz RTI (G = 1000), in 0.3 pA/rtHz, bandwidth 1.3 MHz (G = 1),\n"
+               "*   200 kHz (G = 100), 20 kHz (G = 1000), SR 4 V/us (G = 5), output swing to\n"
+               "*   1.4 V from the rails, ISC +6/-15 mA, IQ 700 uA.",
+        rf="25k", rd="40k", iq="700u",
+        a1="Vos=0 Ib=0.75n Ios=1.5n", a2="Vos=10u Ib=1.25n Ios=2.5n",
+        ain=dict(Aol="1Meg", GBW="20Meg", SR="10Meg", Vos="0", Ib="0", Ios="0", Rin="10G",
+                 Cin="2p", Iq="0", Vhi="1.2", Vlo="1.2", Ro="10", Isrc="20m", Isnk="20m", F2="60Meg"),
+        aout=dict(Aol="1Meg", GBW="2.6Meg", SR="4Meg", Vos="50u", Ib="0", Ios="0", Rin="1G",
+                  Cin="0", Iq="0", Vhi="1.4", Vlo="1.4", Ro="10", Isrc="6m", Isnk="15m", F2="20Meg"),
+        noise=dict(En=8e-9 / 2 ** 0.5, In=0.3e-12, plus_only=True),
+        notes="Not modelled: input common-mode limits beyond the internal amplifiers' swing,\n"
+              "* gain error and drift of the internal resistors, 1/f noise.",
+    ),
+    dict(
+        name="INA333",
+        desc="INA333-class micropower zero-drift rail-to-rail instrumentation amplifier,\n"
+             "* G = 1 + 100k/RG, 1.8-5.5 V",
+        source="Texas Instruments INA333 datasheet (SBOS445C), Electrical Characteristics\n"
+               "* (VS = 1.8-5.5 V, RL = 10k, TA = 25 C, typical): G = 1 + 100k/RG,\n"
+               "*   VOS +-(10 + 25/G) uV RTI, IB 70 pA, IOS 50 pA, input 100 Gohm || 3 pF,\n"
+               "*   en 50 nV/rtHz RTI (G = 100), in 100 fA/rtHz, bandwidth 150 kHz (G = 1),\n"
+               "*   35 kHz (G = 10), 3.5 kHz (G = 100), 350 Hz (G = 1000), SR 0.16 V/us\n"
+               "*   (G = 1), output swing 50 mV from the rails (max, RL = 10k), ISC -40/+5 mA,\n"
+               "*   REF input resistance 300k, IQ 50 uA.",
+        rf="50k", rd="150k", iq="50u",
+        a1="Vos=0 Ib=22.5p Ios=45p", a2="Vos=10u Ib=47.5p Ios=95p",
+        ain=dict(Aol="1Meg", GBW="350k", SR="0.3Meg", Vos="0", Ib="0", Ios="0", Rin="100G",
+                 Cin="3p", Iq="0", Vhi="20m", Vlo="20m", Ro="100", Isrc="5m", Isnk="5m", F2="2Meg"),
+        aout=dict(Aol="1Meg", GBW="340k", SR="0.16Meg", Vos="12.5u", Ib="0", Ios="0", Rin="1G",
+                  Cin="0", Iq="0", Vhi="10m", Vlo="10m", Ro="10", Isrc="5m", Isnk="40m", F2="2Meg"),
+        noise=dict(En=50e-9 / 2 ** 0.5, In=0.1e-12, plus_only=True),
+        notes="The zero-drift (chopper) behaviour is not modelled; noise is white.\n"
+              "* Not modelled: gain error of the internal resistors, input common-mode limits.",
+    ),
+]
+
+
+def opamp_subckt(name, o, noise=None):
+    """An op amp macromodel as a private subcircuit (text)."""
+    params = " ".join(f"{k}={o[k]}" for k in OPAMP_PARAMS)
+    inp, inoise = noise_lines(dict(name=name, p=o, noise=noise))
+    return (f".subckt {name} inp inn vcc vee out params: {params}\n"
+            + OPAMP_BODY.format(name=name, input=inp, inoise=inoise)
+            + f".ends {name}\n")
+
+
+def write_inamp(a):
+    name = a["name"]
+    text = (
+        f"* TurboSpice {name}: {a['desc']}.\n"
+        f"{LICENSE}\n"
+        f"* Generated by library/tools/gen_ics.py; edit the table there.\n"
+        f"*\n"
+        f"* Source: {a['source']}\n"
+        f"* {a['notes']}\n"
+        f"*\n"
+        f"* Three-op-amp topology: A1 (IN-) and A2 (IN+) with Rf = {a['rf']} to the RG pins,\n"
+        f"* difference amplifier A3 with Rd = {a['rd']}; place the gain resistor between RG1 and RG2.\n"
+        f"* Pins: RG1 IN- IN+ V- REF OUT V+ RG2 (the 8-pin package order).\n"
+        f".subckt {name} rg1 inn inp vee ref out vcc rg2\n"
+        f"XA1 inn rg1 vcc vee a1 {name}_AIN {a['a1']}\n"
+        f"XA2 inp rg2 vcc vee a2 {name}_AIN {a['a2']}\n"
+        f"Rf1 a1 rg1 {a['rf']}\n"
+        f"Rf2 a2 rg2 {a['rf']}\n"
+        f"R1 a1 n3 {a['rd']}\n"
+        f"R2 n3 out {a['rd']}\n"
+        f"R3 a2 p3 {a['rd']}\n"
+        f"R4 p3 ref {a['rd']}\n"
+        f"XA3 p3 n3 vcc vee out {name}_AOUT\n"
+        f"Iq vcc vee {a['iq']}\n"
+        f".ends {name}\n"
+        f"*\n"
+        f"* input amplifiers (input offset, bias currents and noise)\n"
+        + opamp_subckt(f"{name}_AIN", a["ain"], a.get("noise"))
+        + "* output difference amplifier (output offset, swing, current limits, slew rate)\n"
+        + opamp_subckt(f"{name}_AOUT", a["aout"])
+    )
+    (SUB / f"{name}.sub").write_text(text)
+
+
+# ---------------------------------------------------------------- current-sense amplifiers
+CSAS = [
+    dict(name=f"INA180A{k}", g=g, bw=bw)
+    for k, g, bw in ((1, 20, "350k"), (2, 50, "210k"), (3, 100, "150k"), (4, 200, "105k"))
+]
+
+CSA_TEXT = """\
+* TurboSpice {name}: INA180-class current-sense amplifier, gain {g} V/V, -0.2 to +26 V
+* common mode, 2.7-5.5 V supply, behavioural.
+{lic}
+* Generated by library/tools/gen_ics.py; edit the table there.
+*
+* Source: Texas Instruments INA180/INA2180/INA4180 datasheet (SBOS741H), Electrical
+* Characteristics (VS = 5 V, VIN+ = 12 V, TA = 25 C, typical): gain {g} V/V ({name}),
+*   VOS +-100 uV RTI (+-25 uV at VIN+ = 0 V), IIB 80 uA into each input (0.1 uA at
+*   VIN+ = 0 V), bandwidth {bw}Hz (CL = 10 pF), SR 2 V/us, swing to VS - 0.02 V and to
+*   GND + 0.5 mV (RL = 10k), en 40 nV/rtHz RTI, IQ 197 uA, CMRR 100 dB.
+* Model: VOUT = G*(VIN+ - VIN- + VOS) through a single pole at BW and a slew-rate
+* limit, clamped to the swing limits, behind Ro. The input bias current flows when
+* the common mode is above about 1.5 V (the datasheet's 80 uA at 12 V, 0.1 uA at 0 V).
+* Assumed (no table): output resistance 1 ohm, output current limit 8 mA.
+* Not modelled: finite CMRR, gain error, 1/f noise, common-mode transients.
+*
+* Pins: OUT GND IN+ IN- VS (SOT-23 pinout A order: 1 2 3 4 5)
+.subckt {name} out gnd inp inn vs params: G={g} BW={bw} SR=2Meg Vos=100u Ib=80u Iq=197u Ro=1
++ Isc=8m
+* input bias currents (into the inputs, to GND), on above ~1.5 V common mode
+Bibp inp gnd I=Ib*0.5*(1+tanh((V(inp,gnd)-1.5)/0.3))
+Bibn inn gnd I=Ib*0.5*(1+tanh((V(inn,gnd)-1.5)/0.3))
+* input voltage noise 40 nV/rtHz: thermal noise of Rn ({rn:.4g} ohm), read by the gain stage
+Rn nz 0 {rn:.6g}
+* gain stage: single pole at BW, slew-limited
+Bs 0 s I=limit(2*pi*BW*1n*(G*(V(inp,inn)+Vos+V(nz))-V(s)),-SR*1n,SR*1n)
+Cs s 0 1n
+* output: clamped to the swing limits, Norton stage behind Ro, current-limited
+Bt t 0 V=min(max(V(s)+V(gnd),V(gnd)+0.5m),V(vs)-20m)
+Bo gnd out I=limit((V(t)-V(out))/Ro,-Isc,Isc)
+Bsup vs gnd I=max(limit((V(t)-V(out))/Ro,-Isc,Isc),0)
+Bq vs gnd I=Iq*0.5*(1+tanh((V(vs,gnd)-1.5)/0.2))
+Cout out gnd 1p
+.ends {name}
+"""
+
+
+def write_csa(c):
+    rn = (40e-9) ** 2 / FOURKT
+    text = CSA_TEXT.format(lic=LICENSE, rn=rn, **c)
+    (SUB / f"{c['name']}.sub").write_text(text)
+
+
 def main():
     for o in OPAMPS:
         write_opamp(o)
     for c in COMPARATORS:
         write_comparator(c)
+    for a in INAMPS:
+        write_inamp(a)
+    for c in CSAS:
+        write_csa(c)
     import ic_symbols
     ic_symbols.main()
 

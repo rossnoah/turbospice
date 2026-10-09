@@ -350,7 +350,186 @@ def tlv3201():
     write("TLV3201_hyst", H)
 
 
+# ---------------------------------------------------------------- instrumentation amps
+
+INAMPS = {
+    "INA128": dict(
+        ds="TI INA128/INA129 (SBOS051G), VS = +-15 V, RL = 10k, TA = 25 C, typical values (SHE chip site)",
+        vs=15, rgk=50e3, vos1=110e-6, vos1000=10.1e-6,
+        bw=[(1, 1.3e6, "25%"), (100, 200e3, "25%"), (1000, 20e3, "25%")],
+        sr=4e6, sr_gain=5, step=5, voh=13.6, voh_tol=0.3, isrc=6e-3, isnk=15e-3, iq=700e-6,
+        en=8e-9, en_gain=1000, inoise=0.3e-12),
+    "INA333": dict(
+        ds="TI INA333 (SBOS445C), VS = 5 V (tested as +-2.5 V), RL = 10k, TA = 25 C, typical values",
+        vs=2.5, rgk=100e3, vos1=35e-6, vos1000=10.025e-6,
+        bw=[(1, 150e3, "25%"), (10, 35e3, "25%"), (100, 3.5e3, "25%"), (1000, 350, "25%")],
+        sr=0.16e6, sr_gain=1, step=1.5, voh=2.47, voh_tol=0.02, isrc=5e-3, isnk=40e-3, iq=50e-6,
+        en=50e-9, en_gain=100, inoise=0.1e-12),
+}
+
+
+def rg_for(t, gain):
+    return t["rgk"] / (gain - 1)
+
+
+def inamp_tests(name, t):
+    vs = t["vs"]
+    # ---- transient: offsets, gain, swing, output current, IQ, slew rate
+    ex = [("vos1", g(t["vos1"]), "10%", "VOS RTI at G = 1 (input + output offset)"),
+          ("vos1000", g(t["vos1000"]), "10%", "VOS RTI at G = 1000"),
+          ("gain100", "100", "0.5%", "gain at G = 100 (RG from the gain equation; gain error 0.05-0.07 % typ)"),
+          ("voh", g(t["voh"]), g(t["voh_tol"]), "positive output swing, RL = 10k"),
+          ("isrc", g(t["isrc"]), "15%", "short-circuit current, sourcing"),
+          ("isnk", g(t["isnk"]), "15%", "short-circuit current, sinking"),
+          ("iq", g(t["iq"]), "10%", "quiescent current"),
+          ("sr", g(t["sr"]), "25%", f"slew rate, G = {t['sr_gain']}")]
+    sig = ["V(o1)", "V(o1000)", "V(o100)", "V(oh)", "V(osr)"]
+    L = header(name, name, "instrumentation amplifier", t["ds"], sig, ex)
+    L.append(f".lib {name}.sub")
+    L += [f"Vp vp 0 {g(vs)}", f"Vn vn 0 {g(-vs)}"]
+    L.append("* A: G = 1 (RG open) and G = 1000, inputs grounded -> offset referred to the input")
+    L += [f"X1 r1a 0 0 vn 0 o1 vp r1b {name}", "RL1 o1 0 10k"]
+    L += [f"X1000 rga 0 0 vn 0 o1000 vp rgb {name}", f"RG1000 rga rgb {g(rg_for(t, 1000))}", "RL1000 o1000 0 10k"]
+    L.append("* B: G = 100, 10 mV differential input -> gain (minus the offset)")
+    L += ["Vd100 d100 0 10m", f"X100 rgc 0 d100 vn 0 o100 vp rgd {name}", f"RG100 rgc rgd {g(rg_for(t, 100))}",
+          "RL100 o100 0 10k"]
+    L.append("* C: overdriven output (G = 1, 1 V of input past the rail) -> swing; D/E: output shorted")
+    L += [f"Vov ov 0 {g(vs)}", f"Xh rha 0 ov vn 0 oh vp rhb {name}", "RLh oh 0 10k"]
+    L += [f"Xs1 rsa 0 ov vn 0 os1 vp rsb {name}", "Vsc1 os1 0 0"]
+    L += [f"Vovn ovn 0 {g(-vs)}", f"Xs2 rta 0 ovn vn 0 os2 vp rtb {name}", "Vsc2 os2 0 0"]
+    L.append("* F: idle, own supplies -> IQ")
+    L += [f"Vpq vpq 0 {g(vs)}", f"Vnq vnq 0 {g(-vs)}", f"Xq rqa 0 0 vnq 0 oq vpq rqb {name}"]
+    sg = t["sr_gain"]
+    a = t["step"] / sg
+    ramp = 2 * t["step"] / t["sr"]
+    t0 = max(10 * ramp, 5e-6)
+    L.append(f"* G: G = {sg}, {g(2 * t['step'])} V output step -> slew rate")
+    L.append(f"Vsr sr 0 PULSE({g(-a)} {g(a)} {g(t0)} 1n 1n {g(5 * ramp)} 1)")
+    if sg == 1:
+        L.append(f"Xsr rua 0 sr vn 0 osr vp rub {name}")
+    else:
+        L += [f"Xsr rge 0 sr vn 0 osr vp rgf {name}", f"RGsr rge rgf {g(rg_for(t, sg))}"]
+    L.append("RLsr osr 0 10k")
+    L.append(".save " + " ".join(sig + ["I(Vsc1)", "I(Vsc2)", "I(Vpq)"]))
+    L.append(f".tran 0 {g(t0 + 4 * ramp)} 0 {g(ramp / 50)}")
+    L.append(".options numdgt=16 plotwinsize=0")
+    tm = g(0.8 * t0)
+    s = 0.6 * t["step"]
+    L += [f".meas tran vos1 find V(o1) at={tm}", f".meas tran v1000 find V(o1000) at={tm}",
+          ".meas tran vos1000 param v1000/1000",
+          f".meas tran v100 find V(o100) at={tm}", ".meas tran gain100 param (v100-100*vos1000)/10m",
+          f".meas tran voh find V(oh) at={tm}", f".meas tran isrc find I(Vsc1) at={tm}",
+          f".meas tran isnk find -I(Vsc2) at={tm}", f".meas tran iq find -I(Vpq) at={tm}",
+          f".meas tran t1 when V(osr)={g(-s)} rise=1", f".meas tran t2 when V(osr)={g(s)} rise=1",
+          f".meas tran sr param {g(2 * s)}/(t2-t1)", ".end"]
+    write(name, L)
+    # ---- AC: bandwidth at each datasheet gain
+    ex = [(f"bw{gn}", g(f), tol, f"-3 dB bandwidth at G = {gn}") for gn, f, tol in t["bw"]]
+    sig = [f"V(a{gn})" for gn, *_ in t["bw"]]
+    L = header(f"{name}_ac", name, "instrumentation amplifier", t["ds"], sig, ex)
+    L.append(f".lib {name}.sub")
+    L += [f"Vp vp 0 {g(vs)}", f"Vn vn 0 {g(-vs)}", "Vin in 0 0 AC 1"]
+    for gn, *_ in t["bw"]:
+        if gn == 1:
+            L.append(f"X{gn} r{gn}a 0 in vn 0 a{gn} vp r{gn}b {name}")
+        else:
+            L += [f"X{gn} r{gn}a 0 in vn 0 a{gn} vp r{gn}b {name}", f"RG{gn} r{gn}a r{gn}b {g(rg_for(t, gn))}"]
+        L.append(f"RL{gn} a{gn} 0 10k")
+    L += [".ac dec 50 1 100Meg", ".options numdgt=16 plotwinsize=0"]
+    for gn, *_ in t["bw"]:
+        L += [f".meas ac g{gn} find mag(V(a{gn})) at=1", f".meas ac bw{gn} when mag(V(a{gn}))=g{gn}/sqrt(2)"]
+    L.append(".end")
+    write(f"{name}_ac", L)
+    # ---- noise referred to the input at the datasheet gain
+    gn = t["en_gain"]
+    inn = t["inoise"]
+    rs = min(max(10 * FOURKT / inn ** 2, 1e3), 1e10)
+    ex = [("en", g(t["en"]), "5%", f"voltage noise RTI at 1 kHz, G = {gn}, RS = 0")]
+    L = header(f"{name}_noise", name, "instrumentation amplifier noise", t["ds"], ["V(onoise)"], ex)
+    L.append(f".lib {name}.sub")
+    L += [f"Vp vp 0 {g(vs)}", f"Vn vn 0 {g(-vs)}", "Vin in 0 0 AC 1",
+          f"X1 ra 0 in vn 0 out vp rb {name}", f"RG ra rb {g(rg_for(t, gn))}",
+          ".noise V(out) Vin dec 10 100 10k", ".options numdgt=16 plotwinsize=0",
+          ".meas noise en find V(inoise) at=1k", ".end"]
+    write(f"{name}_noise", L)
+    ex = [("in", g(inn), "10%", f"current noise at 1 kHz, from RS = {g(rs)} ohm in series with IN+")]
+    L = header(f"{name}_inoise", name, "instrumentation amplifier current noise", t["ds"], ["V(onoise)"], ex)
+    L.insert(4, "* inoise^2 = en^2 + 4kT*RS + (in*RS)^2")
+    L.append(f".lib {name}.sub")
+    L += [f"Vp vp 0 {g(vs)}", f"Vn vn 0 {g(-vs)}", "Vin in 0 0 AC 1", f"Rs in ins {g(rs)}",
+          f"X1 ra 0 ins vn 0 out vp rb {name}", f"RG ra rb {g(rg_for(t, gn))}",
+          ".noise V(out) Vin dec 10 100 10k", ".options numdgt=16 plotwinsize=0",
+          ".meas noise vni find V(inoise) at=1k",
+          f".meas noise in param sqrt(vni*vni-{g(t['en'] ** 2)}-{g(FOURKT * rs)})/{g(rs)}", ".end"]
+    write(f"{name}_inoise", L)
+
+
+# ---------------------------------------------------------------- current-sense amplifiers
+
+CSA_BW = {1: (20, 350e3), 2: (50, 210e3), 3: (100, 150e3), 4: (200, 105e3)}
+
+
+def csa_tests(k):
+    name = f"INA180A{k}"
+    gain, bw = CSA_BW[k]
+    ds = "TI INA180/INA2180/INA4180 (SBOS741H), VS = 5 V, VIN+ = 12 V, TA = 25 C, typical values"
+    vsense = 2.0 / gain
+    ex = [("vout", g(gain * (vsense + 100e-6)), "1%", f"VOUT at VSENSE = {g(vsense * 1e3)} mV (G = {gain}, VOS 100 uV RTI)"),
+          ("gain", g(gain), "1%", f"gain from two sense voltages (G = {gain}, gain error 0.1 % typ)"),
+          ("vsp", "4.97", "0.01", "swing to VS, RL = 10k (VS - 0.03 V typ, VS - 0.02 V min)"),
+          ("vsn", "0.5m", "0.0045", "swing to GND, RL = 10k (0.5 mV typ, 5 mV max)"),
+          ("iib", "80u", "10%", "IIB at VIN+ = 12 V (80 uA typ)"),
+          ("iq", "197u", "10%", "IQ (197 uA typ, 260 uA max)"),
+          ("sr", "2e6", "25%", "slew rate (2 V/us typ)")]
+    sig = ["V(oa)", "V(ob)", "V(oh)", "V(ol)", "V(osr)"]
+    L = header(name, name, "current-sense amplifier", ds, sig, ex)
+    L.append(f".lib {name}.sub")
+    L += ["Vs vs 0 5", "Vcm cm 0 12"]
+    L.append("* A/B: two sense voltages below the 12 V common mode")
+    L += [f"Vsa cm sa {g(vsense)}", f"XA oa 0 cm sa vs {name}", "RLa oa 0 10k"]
+    L += [f"Vsb cm sb {g(vsense / 2)}", f"XB ob 0 cm sb vs {name}", "RLb ob 0 10k"]
+    L.append("* C/D: overdriven high and low -> swing")
+    L += ["Vsh cm sh 0.5", f"XH oh 0 cm sh vs {name}", "RLh oh 0 10k"]
+    L += ["Vsl sl cm 0.1", f"XL ol 0 cm sl vs {name}", "RLl ol 0 10k"]
+    L.append("* E: bias current into IN+ at 12 V; F: IQ on its own supply")
+    L += ["Vbi cm bi 0", "Vbn cm bn 0", f"XI oi 0 bi bn vs {name}"]
+    L += ["Vsq vsq 0 5", "Vsq2 cm sq 10m", f"XQ oq 0 cm sq vsq {name}"]
+    rise = 3.0 / 2e6
+    L.append("* G: sense step from 0.25 V to 8 V of output (clamped at the rail) -> slew rate")
+    L += [f"Vsr cm srn PULSE({g(0.25 / gain)} {g(8.0 / gain)} 5u 1n 1n 20u 1)", f"XS osr 0 cm srn vs {name}",
+          "RLs osr 0 10k"]
+    L.append(".save " + " ".join(sig + ["I(Vbi)", "I(Vsq)"]))
+    L.append(".tran 0 10u 0 5n")
+    L.append(".options numdgt=16 plotwinsize=0")
+    L += [".meas tran vout find V(oa) at=4u", ".meas tran voutb find V(ob) at=4u",
+          f".meas tran gain param (vout-voutb)/{g(vsense / 2)}",
+          ".meas tran vsp find V(oh) at=4u", ".meas tran vsn find V(ol) at=4u",
+          ".meas tran iib find I(Vbi) at=4u", ".meas tran iq find -I(Vsq) at=4u",
+          ".meas tran t1 when V(osr)=1 rise=1", ".meas tran t2 when V(osr)=3.25 rise=1",
+          ".meas tran sr param 2.25/(t2-t1)", ".end"]
+    write(name, L)
+    ex = [("bw", g(bw), "15%", f"-3 dB bandwidth, CL = 10 pF ({g(bw / 1e3)} kHz typ)")]
+    L = header(f"{name}_ac", name, "current-sense amplifier", ds, ["V(out)"], ex)
+    L.append(f".lib {name}.sub")
+    L += ["Vs vs 0 5", "Vcm cm 0 12", f"Vin cm sn {g(1.0 / gain)} AC 1", f"X1 out 0 cm sn vs {name}",
+          "CL out 0 10p", "RL out 0 10k", ".ac dec 50 1k 100Meg", ".options numdgt=16 plotwinsize=0",
+          ".meas ac g0 find mag(V(out)) at=1k", ".meas ac bw when mag(V(out))=g0/sqrt(2)", ".end"]
+    write(f"{name}_ac", L)
+    if k == 1:
+        ex = [("en", "40n", "5%", "voltage noise density RTI (40 nV/rtHz typ)")]
+        L = header(f"{name}_noise", name, "current-sense amplifier noise", ds, ["V(onoise)"], ex)
+        L.append(f".lib {name}.sub")
+        L += ["Vs vs 0 5", "Vcm cm 0 12", "Vin cm sn 50m AC 1", f"X1 out 0 cm sn vs {name}", "RL out 0 10k",
+              ".noise V(out) Vin dec 10 100 10k", ".options numdgt=16 plotwinsize=0",
+              ".meas noise en find V(inoise) at=1k", ".end"]
+        write(f"{name}_noise", L)
+
+
 def main():
+    for name, t in INAMPS.items():
+        inamp_tests(name, t)
+    for k in CSA_BW:
+        csa_tests(k)
     for name, t in OPAMPS.items():
         opamp_tran(name, t)
         opamp_ac(name, t)

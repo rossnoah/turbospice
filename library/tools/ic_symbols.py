@@ -60,6 +60,34 @@ def amp5(path, name, desc, comparator=False, spiceline=None, spiceline2=None, em
     s.save(f"{path}/{name}")
 
 
+# ---------------------------------------------------------------- instrumentation and current-sense amps
+def inamp(name, desc):
+    """8-pin instrumentation amplifier, pins in package order RG1 IN- IN+ V- REF OUT V+ RG2."""
+    s = Sym()
+    triangle(s, -32, 48, 0, 128)
+    s.line(-48, 16, -32, 16).line(-48, 48, -32, 48).line(-48, 80, -32, 80).line(-48, 112, -32, 112)
+    s.line(0, 0, 0, 26).line(0, 128, 0, 102).line(32, 112, 32, 77).line(48, 64, 64, 64)
+    s.text(-26, 16, "Left", "-", 1).text(-26, 112, "Left", "+", 1)
+    s.text(-26, 48, "Left", "RG", 0).text(-26, 80, "Left", "RG", 0).text(36, 104, "Left", "REF", 0)
+    s.win(0, 24, 8).win(3, 24, 136)
+    part(s, name, desc)
+    s.pin(-48, 48, "RG1", 1).pin(-48, 16, "IN-", 2).pin(-48, 112, "IN+", 3).pin(0, 128, "V-", 4)
+    s.pin(32, 112, "REF", 5).pin(64, 64, "OUT", 6).pin(0, 0, "V+", 7).pin(-48, 80, "RG2", 8)
+    s.save(f"OpAmps/{name}")
+
+
+def csa(name, desc):
+    """Current-sense amplifier, pins OUT GND IN+ IN- VS."""
+    s = Sym()
+    s.rect(-48, -32, 48, 32)
+    box_pins(s, [(64, 0, "OUT", 1, "R"), (0, 48, "GND", 2, "B"), (-64, -16, "IN+", 3, "L"),
+                 (-64, 16, "IN-", 4, "L"), (0, -48, "VS", 5, "T")])
+    s.text(-28, -16, "Left", "+", 1).text(-28, 16, "Left", "-", 1)
+    s.win(0, 0, -56, "Bottom").win(3, 0, 72, "Top")
+    part(s, name, desc)
+    s.save(f"CurrentMonitors/{name}")
+
+
 # ---------------------------------------------------------------- 555 (LTspice-compatible pins)
 def ne555():
     s = Sym()
@@ -279,6 +307,13 @@ def main():
          "(LM311-class)", comparator=True, emitter=True)
     amp5("Comparators", "TLV3201", "Micropower push-pull comparator, 40 ns, 40 uA, 1.2 mV "
          "hysteresis (TLV3201-class)", comparator=True)
+    inamp("INA128", "Precision instrumentation amplifier, G = 1 + 50k/RG, 8 nV/rtHz, 1.3 MHz "
+          "(INA128-class)")
+    inamp("INA333", "Micropower rail-to-rail instrumentation amplifier, G = 1 + 100k/RG, 50 uA "
+          "(INA333-class)")
+    for k, gain in ((1, 20), (2, 50), (3, 100), (4, 200)):
+        csa(f"INA180A{k}", f"Current-sense amplifier, gain {gain} V/V, -0.2 to 26 V common mode "
+            f"(INA180-class)")
     ne555()
     xtal4()
     tl431()
