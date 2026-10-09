@@ -665,6 +665,7 @@ fn plot_case(
         runs: vec![Run {
             params: vec![],
             columns,
+            digital: Vec::new(),
         }],
         meta: vec![],
     };

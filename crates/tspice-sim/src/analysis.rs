@@ -14,6 +14,10 @@ pub fn run(ckt: &FlatCircuit, an: &Analysis, opts: &SimOptions) -> Result<Datase
     let mut eng = Engine::new(ckt)?;
     set_analysis_flags(&mut eng, an);
     let mut ds = run_analysis(ckt, &mut eng, an, opts)?;
+    for g in eng.groups.iter_mut() {
+        let w = g.take_warnings();
+        eng.warnings.extend(w);
+    }
     for w in &eng.warnings {
         ds.meta.push(("Warning".into(), w.clone()));
     }
@@ -268,6 +272,7 @@ fn op(ckt: &FlatCircuit, eng: &mut Engine, op_report: bool) -> Result<Dataset, S
         vec![Run {
             params: vec![],
             columns: Columns::Real(cols),
+            digital: Vec::new(),
         }],
         op_meta(m),
     ))
@@ -387,7 +392,9 @@ fn dc(
             } else {
                 false
             };
-            if !ok {
+            // `.digital` logic settles at every sweep point; a change of a
+            // digital-to-analog output needs the full operating point
+            if !ok || eng.settle_digital() {
                 let m = eng.op(false)?;
                 first_method.get_or_insert(m);
             }
@@ -1210,13 +1217,11 @@ fn tran(
         );
     }
     opts.report(1.0, tstop);
-    Ok(dataset(
-        ckt,
-        AnalysisKind::Transient,
-        vars,
-        vec![col.into_run(vec![])],
-        meta,
-    ))
+    let mut run = col.into_run(vec![]);
+    for g in &eng.groups {
+        run.digital.extend(g.digital_traces(tstart));
+    }
+    Ok(dataset(ckt, AnalysisKind::Transient, vars, vec![run], meta))
 }
 
 // ------------------------------------------------------------------ .ac
@@ -1354,6 +1359,7 @@ fn ac(
         vec![Run {
             params: vec![],
             columns: Columns::Complex(cols),
+            digital: Vec::new(),
         }],
         with_spacing(op_meta(m), sweep),
     ))
@@ -1652,6 +1658,7 @@ fn noise(
         vec![Run {
             params: vec![],
             columns: Columns::Real(cols),
+            digital: Vec::new(),
         }],
         {
             // the raw header names the output node (and the reference of a
@@ -1782,6 +1789,7 @@ fn tf(
         vec![Run {
             params: vec![],
             columns: Columns::Real(vec![vec![gain], vec![zin], vec![zout]]),
+            digital: Vec::new(),
         }],
         meta,
     ))

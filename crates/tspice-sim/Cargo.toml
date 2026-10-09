@@ -17,5 +17,10 @@ serde_json.workspace = true
 rayon.workspace = true
 
 
+[features]
+# User blocks in `.digital` logic (milestone 2 of docs/ideas/MIXED-SIGNAL.md;
+# a scaffold: built-in blocks only, no WebAssembly host yet).
+blocks = []
+
 [dev-dependencies]
 tspice-conformance = { path = "../../conformance/harness" }

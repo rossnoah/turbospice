@@ -127,6 +127,9 @@ pub enum StmtKind {
     Global(Vec<String>),
     /// `.machine` ... `.endmachine`, kept as text lines.
     Machine(Vec<String>),
+    /// `.digital` ... `.enddigital` (TurboSpice extension,
+    /// docs/spec/digital.md), kept as text lines.
+    Digital(Vec<String>),
     /// Directives we keep but do not interpret (`.backanno`, `.wave`, `.net`,
     /// `.savebias`, `.loadbias`, `.savestate`, `.loadstate`, `.keepnode`,
     /// `.text`, ...). Name is folded, without the dot.

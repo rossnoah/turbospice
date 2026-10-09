@@ -500,6 +500,7 @@ fn split_runs(cols: Columns, stepped: bool, analysis: AnalysisKind, vars: &[Vari
         return vec![Run {
             params: Vec::new(),
             columns: cols,
+            digital: Vec::new(),
         }];
     }
     let axis = cols.real(0);
@@ -535,7 +536,11 @@ fn split_runs(cols: Columns, stepped: bool, analysis: AnalysisKind, vars: &[Vari
                     Columns::Complex(c.iter().map(|col| col[s..e].to_vec()).collect())
                 }
             };
-            Run { params, columns }
+            Run {
+                params,
+                columns,
+                digital: Vec::new(),
+            }
         })
         .collect()
 }
@@ -947,6 +952,7 @@ mod tests {
             Run {
                 params: vec![("r".into(), k)],
                 columns: Columns::Real(vec![t, v, i]),
+                digital: Vec::new(),
             }
         };
         Dataset {
@@ -1035,6 +1041,7 @@ mod tests {
             runs: vec![Run {
                 params: vec![],
                 columns: Columns::Complex(vec![col0, col1]),
+                digital: Vec::new(),
             }],
             meta: vec![],
         };

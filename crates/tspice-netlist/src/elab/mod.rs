@@ -3,6 +3,7 @@
 
 mod build;
 mod devices;
+mod digital;
 mod directives;
 mod frame;
 mod load;
@@ -489,6 +490,7 @@ fn build_run(
     };
     b.instantiate(&inst);
     machine::machines(&mut b, &inst, &dirs);
+    digital::blocks(&mut b, &inst, &dirs);
     directives::outputs(&mut b, &frame, &dirs);
     b.collapse_pins();
     directives::check_analyses(&b, &dirs);

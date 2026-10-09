@@ -1294,3 +1294,64 @@ fn machine_inside_subckt_per_instance() {
     assert_eq!(node(c, ms[0].nodes[0]), "o1");
     assert_eq!(node(c, ms[1].nodes[0]), "o2");
 }
+
+#[test]
+fn digital_block_elaborates() {
+    use crate::circuit::DigitalPin;
+    let r = elab(
+        "t\n.param T=2u\nV1 in 0 1\nR1 out 0 1k\n.digital\n.model cmos logic(vil=0.3 vih=0.7 voh={1+0.5})\n\
+         u0 clock clk period={T}\nu1 a2d a in model=cmos\nu2 counter q[3:0] clk tpd=1n\n\
+         u3 d2a out q[3] model=cmos ; comment\n.enddigital\n.tran 10u\n",
+    );
+    assert!(r.diagnostics.is_empty(), "{:?}", r.diagnostics);
+    let c = &r.circuits[0];
+    let d = &c.digital;
+    assert_eq!(d.models["cmos"].params["voh"], 1.5);
+    assert_eq!(d.insts.len(), 4);
+    assert_eq!(d.insts[0].params["period"], 2e-6);
+    assert_eq!(d.insts[1].kind, "a2d");
+    assert_eq!(d.insts[1].pins[0], DigitalPin::Net(vec!["a".into()]));
+    let DigitalPin::Node(n) = d.insts[1].pins[1] else {
+        panic!("analog pin")
+    };
+    assert_eq!(node(c, n), "in");
+    assert_eq!(d.insts[1].text["model"], "cmos");
+    assert_eq!(
+        d.insts[2].pins[0],
+        DigitalPin::Net(vec![
+            "q[3]".into(),
+            "q[2]".into(),
+            "q[1]".into(),
+            "q[0]".into()
+        ])
+    );
+    let DigitalPin::Node(n) = d.insts[3].pins[0] else {
+        panic!("analog pin")
+    };
+    assert_eq!(node(c, n), "out");
+}
+
+#[test]
+fn digital_block_inside_subckt_per_instance() {
+    use crate::circuit::DigitalPin;
+    let r = elab(
+        "t\nV1 in 0 1\nX1 in o1 c S\nX2 in o2 c S\nR1 o1 0 1k\nR2 o2 0 1k\n\
+         .subckt S a y ck\n.digital\nu1 a2d n a\nu2 dff q qb n ck\nu3 d2a y q\n.enddigital\n.ends\n.tran 1m\n",
+    );
+    assert!(r.diagnostics.is_empty(), "{:?}", r.diagnostics);
+    let c = &r.circuits[0];
+    let d = &c.digital;
+    assert_eq!(d.insts.len(), 6);
+    assert_eq!(d.insts[0].name, "x1:u1");
+    assert_eq!(d.insts[0].pins[0], DigitalPin::Net(vec!["x1:n".into()]));
+    let DigitalPin::Node(n) = d.insts[0].pins[1] else {
+        panic!()
+    };
+    assert_eq!(node(c, n), "in");
+    // the clock port maps to the outer digital net `c`
+    assert_eq!(d.insts[1].pins[3], DigitalPin::Net(vec!["c".into()]));
+    let DigitalPin::Node(n) = d.insts[5].pins[0] else {
+        panic!()
+    };
+    assert_eq!(node(c, n), "o2");
+}

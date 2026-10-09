@@ -920,6 +920,7 @@ pub fn results(ckt: &FlatCircuit, ds: &Dataset) -> Result<(Vec<FraOutput>, Vec<S
             runs.push(Run {
                 params: run.params.clone(),
                 columns: Columns::Complex(cols),
+                digital: Vec::new(),
             });
         }
         // LTspice reports margins only for analyzers without probes

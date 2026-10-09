@@ -183,6 +183,7 @@ pub fn stepped_op_plot(ds: &Dataset) -> Option<Dataset> {
                 columns: Columns::Real(
                     (0..n).map(|i| pts.iter().map(|p| p[i]).collect()).collect(),
                 ),
+                digital: Vec::new(),
             }
         })
         .collect();
@@ -935,6 +936,7 @@ mod tests {
             runs: vec![Run {
                 params: vec![],
                 columns: Columns::Real(vec![t, v]),
+                digital: Vec::new(),
             }],
             meta: vec![],
         }
@@ -1037,6 +1039,7 @@ mod tests {
             runs: vec![Run {
                 params: vec![],
                 columns: Columns::Real(vec![t, a, b]),
+                digital: Vec::new(),
             }],
             meta: vec![],
         }

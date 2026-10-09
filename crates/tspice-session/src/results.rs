@@ -1075,6 +1075,7 @@ mod tests {
             runs: vec![Run {
                 params: vec![],
                 columns: Columns::Real(vec![t, y]),
+                digital: Vec::new(),
             }],
             meta: vec![],
         }

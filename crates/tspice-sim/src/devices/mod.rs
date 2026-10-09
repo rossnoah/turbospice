@@ -214,6 +214,24 @@ pub trait DeviceGroup: Send {
     /// Restore what [`save_extra`](Self::save_extra) produced (`.loadstate`).
     fn load_extra(&mut self, _data: &[f64]) {}
 
+    /// The operating point converged at `x`: settle any event-driven
+    /// state against it (`.digital` logic). True if that changed what the
+    /// group stamps, so the operating point must be solved again.
+    fn op_settle(&mut self, _x: &[f64]) -> bool {
+        false
+    }
+
+    /// Digital change lists from `tstart` on (`.digital` logic), for
+    /// [`Run::digital`](tspice_wave::dataset::Run::digital).
+    fn digital_traces(&self, _tstart: f64) -> Vec<tspice_wave::dataset::DigitalTrace> {
+        Vec::new()
+    }
+
+    /// Warnings found while simulating (reported once, in the log).
+    fn take_warnings(&mut self) -> Vec<String> {
+        Vec::new()
+    }
+
     /// Number of instances.
     fn len(&self) -> usize;
 

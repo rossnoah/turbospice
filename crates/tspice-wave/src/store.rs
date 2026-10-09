@@ -15,6 +15,8 @@
 //!
 //! Record tags:
 //! - `RUN!`: starts a `.step` run. Payload: JSON `[[name, value], ...]` (padded).
+//! - `DIGI`: digital change lists of the current run (`.digital` logic,
+//!   [`Run::digital`]). Payload: JSON array of `DigitalTrace` (padded).
 //! - `CHNK`: `n_points` points of the current run. Payload: per variable a
 //!   `(min, max)` f64 pair (real part for complex data; the chunk summary that
 //!   makes coarse zoom levels cheap), then the columns: for each variable
@@ -23,7 +25,7 @@
 //! A record whose payload is not entirely on disk yet is ignored, so a reader
 //! racing the writer never sees torn data.
 
-use crate::dataset::{AnalysisKind, Columns, Dataset, Run, Variable};
+use crate::dataset::{AnalysisKind, Columns, Dataset, DigitalTrace, Run, Variable};
 use num_complex::Complex64;
 use serde::{Deserialize, Serialize};
 use std::fs::File;
@@ -34,6 +36,7 @@ const MAGIC: &[u8; 8] = b"TSPWAVE\0";
 const VERSION: u32 = 1;
 const TAG_RUN: u32 = u32::from_le_bytes(*b"RUN!");
 const TAG_CHUNK: u32 = u32::from_le_bytes(*b"CHNK");
+const TAG_DIGI: u32 = u32::from_le_bytes(*b"DIGI");
 const FILE_HEADER: usize = 32;
 const REC_HEADER: usize = 32;
 
@@ -237,6 +240,14 @@ impl StoreWriter {
     }
 
     /// Write any pending points as a (short) chunk and flush to the OS, so readers see them.
+    /// Digital change lists of the current run (after its points).
+    pub fn write_digital(&mut self, traces: &[DigitalTrace]) -> Result<(), StoreError> {
+        let run = self.run.ok_or(StoreError::NoRun)?;
+        self.write_chunk()?;
+        let json = serde_json::to_vec(traces).map_err(|e| StoreError::Meta(e.to_string()))?;
+        self.record(TAG_DIGI, run, 0, &json)
+    }
+
     pub fn flush(&mut self) -> Result<(), StoreError> {
         self.write_chunk()?;
         self.out.flush()?;
@@ -274,6 +285,9 @@ pub fn write_dataset(path: impl AsRef<Path>, ds: &Dataset) -> Result<(), StoreEr
                 }
             }
         }
+        if !run.digital.is_empty() {
+            w.write_digital(&run.digital)?;
+        }
     }
     w.finish()
 }
@@ -292,6 +306,8 @@ pub struct RunInfo {
     pub params: Vec<(String, f64)>,
     pub len: usize,
     chunks: Vec<ChunkRef>,
+    /// Digital change lists (`DIGI` record), if any.
+    pub digital: Vec<DigitalTrace>,
 }
 
 /// Reader over a (possibly still growing) store file.
@@ -367,7 +383,14 @@ impl StoreReader {
                     params,
                     len: 0,
                     chunks: Vec::new(),
+                    digital: Vec::new(),
                 });
+            } else if tag == TAG_DIGI {
+                let raw = &self.map[body..body + plen];
+                let end = raw.iter().rposition(|&b| b != 0).map_or(0, |i| i + 1);
+                if let Some(run) = self.runs.last_mut() {
+                    run.digital = serde_json::from_slice(&raw[..end]).unwrap_or_default();
+                }
             } else if tag == TAG_CHUNK {
                 if plen < 16 * nv + 8 * stride * n_points * nv {
                     break; // malformed
@@ -377,6 +400,7 @@ impl StoreReader {
                         params: vec![],
                         len: 0,
                         chunks: vec![],
+                        digital: vec![],
                     });
                 }
                 let run = self.runs.last_mut().expect("run");
@@ -542,6 +566,7 @@ impl StoreReader {
                 } else {
                     Columns::Real((0..nv).map(|v| self.read_column(r, v)).collect())
                 },
+                digital: self.runs[r].digital.clone(),
             })
             .collect();
         Dataset {
@@ -661,6 +686,7 @@ mod tests {
             runs: vec![Run {
                 params: vec![],
                 columns: Columns::Real(vec![t.clone(), y.clone()]),
+                digital: Vec::new(),
             }],
             meta: vec![("Offset".into(), "0".into())],
         };
@@ -699,7 +725,36 @@ mod tests {
             runs: vec![Run {
                 params: vec![],
                 columns: Columns::Complex(vec![col0, col1]),
+                digital: Vec::new(),
             }],
+            meta: vec![],
+        };
+        write_dataset(&path, &ds).unwrap();
+        assert_eq!(StoreReader::open(&path).unwrap().to_dataset(), ds);
+    }
+
+    #[test]
+    fn digital_change_lists_roundtrip() {
+        use crate::dataset::{Logic, LogicWord};
+        let path = tmp("dig.tsw");
+        let run = |k: f64| Run {
+            params: vec![("k".into(), k)],
+            columns: Columns::Real(vec![vec![0.0, 1.0], vec![k, k]]),
+            digital: vec![DigitalTrace {
+                name: "D(q)".into(),
+                width: 2,
+                bits: vec!["D(q[1])".into(), "D(q[0])".into()],
+                changes: vec![
+                    (0.0, LogicWord::from_bits([Logic::Zero, Logic::X])),
+                    (0.5 * k, LogicWord::from_bits([Logic::One, Logic::Z])),
+                ],
+            }],
+        };
+        let ds = Dataset {
+            title: "d".into(),
+            analysis: AnalysisKind::Transient,
+            variables: vars(),
+            runs: vec![run(1.0), run(2.0)],
             meta: vec![],
         };
         write_dataset(&path, &ds).unwrap();
