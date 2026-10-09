@@ -1051,6 +1051,18 @@ fn semi<'s>(
             return;
         }
     }
+    // MOS level 6 has no instance `m`: `M6 d g 0 b N6 m=2 w=5u l=2u` stops
+    // LTspice with "Unknown parameter" (levels 1-3 take it; oracle,
+    // re/docs/spec/answers.md, MOS level 6).
+    if el.letter == 'm'
+        && matches!(mkind.as_str(), "nmos" | "pmos")
+        && b.c.models.get(&mflat).and_then(|m| m.params.get("level")) == Some(&6.0)
+    {
+        if let Some((_, v)) = named.iter().find(|(k, _)| k.eq_ignore_ascii_case("m")) {
+            b.error(DiagCode::Syntax, "Unknown parameter", v.span);
+            return;
+        }
+    }
     e.model = Some(mflat);
     let mut area_done = false;
     for a in &pos[k + 1..] {
