@@ -1,0 +1,110 @@
+#!/bin/bash
+# Run real QSPICE (Qorvo) headlessly in its own Wine bottle on a netlist or schematic.
+# Usage: qspice-run <file.cir|.net|.sp|.qsch> [extra QSPICE64 flags, e.g. -ASCII]
+#        qspice-run --wine [--workdir C:/...] <program> [args...]
+#            run any program in the QSPICE bottle under the same job-slot limit, e.g. the bundled
+#            compiler:  qspice-run --wine 'C:/users/crossover/QSPICE/dm/bin/dmc.exe' ...
+#
+# Outputs copied back next to the input:
+#   <stem>.qraw   waveform data (binary unless -ASCII is passed)
+#   <stem>.log    simulator console output (QSPICE64 -o)
+#   <stem>.meas   QPOST output (.meas/.four results), only if the netlist has .meas/.four
+#   <stem>.cir    netlist generated from a .qsch input (QUX -Netlist)
+#   plus anything else the job wrote with the same stem (e.g. .dll built by the Ø-device flow)
+#
+# Environment:
+#   QSPICE_TIMEOUT  seconds per tool invocation (default 300)
+#   QSPICE_ENGINE   64 (default, QSPICE64.exe "fast math") or 80 (QSPICE80.exe, 80-bit long double)
+#   QSPICE_JOBS     max concurrent jobs on this machine (default 2)
+#   QSPICE_NO_POST  set to 1 to skip QPOST
+#   QSPICE_KEEP     set to 1 to keep the job directory inside the bottle (for debugging)
+#
+# Bottle (one-time setup, see re/docs/qspice/oracle.md):
+#   re/runtime/qspice-bottle = clone of the CrossOver template prefix, "Updater" removed from
+#   cxbottle.conf, addressed with CX_BOTTLE_PATH=re/runtime + --bottle=qspice-bottle --scope private.
+#   It never touches the LTspice bottle (~/Library/Application Support/LTspice/Bottles/ltspice).
+#   QSPICE is installed at C:\users\crossover\QSPICE inside it. Nothing here may be committed.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+CX="$ROOT/re/runtime/LTspice.app/Contents/SharedSupport/ltspice"
+export CX_BOTTLE_PATH="$ROOT/re/runtime"
+BOTTLE_NAME="qspice-bottle"
+BOTTLE="$CX_BOTTLE_PATH/$BOTTLE_NAME"
+QDIR_WIN='C:/users/crossover/QSPICE'
+QDIR="$BOTTLE/drive_c/users/crossover/QSPICE"
+TIMEOUT="${QSPICE_TIMEOUT:-300}"
+ENGINE="QSPICE${QSPICE_ENGINE:-64}.exe"
+MAXJOBS="${QSPICE_JOBS:-2}"
+
+[ $# -ge 1 ] || { echo "usage: $0 <netlist|schematic> [QSPICE64 flags...]" >&2; exit 2; }
+[ -x "$CX/bin/wine" ] || { echo "qspice-run: CrossOver wine not found at $CX" >&2; exit 2; }
+[ -f "$QDIR/$ENGINE" ] || { echo "qspice-run: $QDIR/$ENGINE not found (see re/docs/qspice/oracle.md)" >&2; exit 2; }
+
+MODE=sim
+if [ "$1" = "--wine" ]; then MODE=wine; shift; else
+  IN="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; shift
+  NAME="$(basename "$IN")"; STEM="${NAME%.*}"; EXT="${NAME##*.}"
+  OUTDIR="$(dirname "$IN")"
+fi
+
+wine_q() { perl -e "alarm $TIMEOUT; exec @ARGV" "$CX/bin/wine" --bottle="$BOTTLE_NAME" --scope private --no-update "$@"; }
+
+# --- concurrency limit: take one of MAXJOBS slots (mkdir is atomic) ---
+SLOTS="$BOTTLE/.qspice-run-slots"; mkdir -p "$SLOTS"; SLOT=""
+while [ -z "$SLOT" ]; do
+  for i in $(seq 1 "$MAXJOBS"); do
+    if mkdir "$SLOTS/$i" 2>/dev/null; then echo $$ > "$SLOTS/$i/pid"; SLOT="$SLOTS/$i"; break; fi
+    # reclaim slots whose owner died
+    p="$(cat "$SLOTS/$i/pid" 2>/dev/null || true)"
+    if [ -n "$p" ] && ! kill -0 "$p" 2>/dev/null; then rm -rf "$SLOTS/$i"; fi
+  done
+  [ -n "$SLOT" ] || sleep 0.5
+done
+
+if [ "$MODE" = wine ]; then
+  trap 'rm -rf "$SLOT"' EXIT
+  set +e; wine_q "$@"; RC=$?; set -e
+  exit $RC
+fi
+
+JOB="job_$$_$RANDOM"
+WORK="$BOTTLE/drive_c/work/$JOB"
+WIN="C:\\work\\$JOB"
+cleanup() { [ "${QSPICE_KEEP:-0}" = 1 ] || rm -rf "$WORK"; rm -rf "$SLOT"; }
+trap cleanup EXIT
+mkdir -p "$WORK"
+cp "$IN" "$WORK/"
+# Sibling include/data/plugin files so relative paths resolve
+find "$OUTDIR" -maxdepth 1 -type f \( -iname '*.lib' -o -iname '*.sub' -o -iname '*.inc' -o -iname '*.mod' \
+  -o -iname '*.txt' -o -iname '*.pwl' -o -iname '*.wav' -o -iname '*.qsym' -o -iname '*.qsch' -o -iname '*.cpp' \
+  -o -iname '*.c' -o -iname '*.h' -o -iname '*.v' -o -iname '*.sv' -o -iname '*.dll' -o -iname '*.py' \) \
+  -exec cp {} "$WORK/" \; 2>/dev/null || true
+
+RC=0
+NET="$NAME"
+if [ "$(echo "$EXT" | tr 'A-Z' 'a-z')" = "qsch" ]; then
+  # Schematic -> netlist via QUX (writes <stem>.cir next to the schematic)
+  set +e; wine_q --workdir "C:/work/$JOB" "$QDIR_WIN/QUX.exe" -Netlist "$WIN\\$NAME" >/dev/null 2>&1; RC=$?; set -e
+  if [ ! -f "$WORK/$STEM.cir" ]; then echo "qspice-run: QUX -Netlist produced no $STEM.cir (rc=$RC)" >&2; exit 3; fi
+  NET="$STEM.cir"
+fi
+
+set +e
+wine_q --workdir "C:/work/$JOB" "$QDIR_WIN/$ENGINE" -binary "$@" -o "$WIN\\$STEM.log" -r "$WIN\\$STEM.qraw" "$WIN\\$NET" >/dev/null 2>&1
+RC=$?
+set -e
+[ $RC -eq 142 ] && echo "qspice-run: $ENGINE timed out after ${TIMEOUT}s" >&2
+
+if [ "${QSPICE_NO_POST:-0}" != 1 ] && [ -f "$WORK/$STEM.qraw" ] && grep -qiE '^[[:space:]]*\.(meas|measure|four)' "$WORK/$NET"; then
+  set +e
+  wine_q --workdir "C:/work/$JOB" "$QDIR_WIN/QPOST.exe" "$WIN\\$NET" -r "$WIN\\$STEM.qraw" -o "$WIN\\$STEM.meas" >/dev/null 2>&1
+  set -e
+fi
+
+for f in "$WORK"/"$STEM".*; do
+  [ -e "$f" ] || continue
+  [ "$(basename "$f")" = "$NAME" ] && continue
+  cp "$f" "$OUTDIR/"
+done
+exit $RC
