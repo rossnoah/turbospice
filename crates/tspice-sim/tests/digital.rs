@@ -602,3 +602,20 @@ fn idle_clock_does_not_slow_the_lookahead() {
         "{d_plain:?} without the clock, {d_clocked:?} with it"
     );
 }
+
+#[test]
+fn bad_counter_params_fail() {
+    for bad in ["modulus=2.7", "modulus=10 ic=20", "ic=1.5"] {
+        let n = tspice_netlist::parse_str(
+            &format!(
+                "* cnt\n.digital\nuc clock clk period=1u\nun counter q[3:0] clk {bad}\n.enddigital\n.tran 1u\n"
+            ),
+            "t.cir",
+        );
+        let elab = tspice_netlist::elaborate(&n, &tspice_netlist::ElabOptions::default()).unwrap();
+        assert!(
+            tspice_sim::simulate_plan(&elab.circuits, &Default::default()).is_err(),
+            "{bad} accepted"
+        );
+    }
+}

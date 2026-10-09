@@ -103,12 +103,12 @@ default 0; `ic=x` starts unknown) and have optional asynchronous, active-high `r
 | `tff` | q qb t clk [rst] [set] | toggles on a rising edge when t = 1 |
 | `jkff` | q qb j k clk [rst] [set] | |
 | `dlatch` (`latch`) | q qb d en [rst] [set] | transparent while en = 1 |
-| `counter` | q[w] clk [rst] [en] [up] | binary counter; `modulus` (default 2^w), `ic`; counts down when up = 0 |
+| `counter` | q[w] clk [rst] [en] [up] | binary counter; `modulus` (an integer, default 2^w), `ic` (an integer below `modulus`); counts down when up = 0 |
 | `shift` | q[w] clk d [rst] | on a rising edge bit 0 takes d and bit i takes bit i-1; `ic` is the initial word |
 | `cmp` | y a[w] b[w2] | unsigned compare, `op=lt` (default), `le`, `eq`, `ne`, `gt`, `ge` |
 | `const` | y[w] | `value=<integer>`, `value=x`, `value=z` |
 | `ram` | dout[w] addr[k] din[w] we clk | write on the rising clock edge while we = 1, read asynchronously; k <= 16; `data=` initial words, `ic=` fill value |
-| `rom` | dout[w] addr[k] | `data=w0,w1,...` (decimal, `0x..`, `0b..`), `ic=` fill value |
+| `rom` | dout[w] addr[k] | `data=w0,w1,...` (decimal, `0x..`, `0b..`; separated by commas or spaces, never `;`, which starts a comment), `ic=` fill value |
 | `clock` | y | `period`, `duty` (0.5), `delay` (0): low until `delay`, then high for duty*period at the start of each period |
 | `a2d` | y node | see 4.2 |
 | `adc` | q[w] node [clk] | continuous (no clk, crossings located like `a2d`) or sampled on the rising clk edge |

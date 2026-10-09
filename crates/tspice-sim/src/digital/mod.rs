@@ -369,9 +369,10 @@ fn ic_logic(p: &Params, name: &str) -> Result<Logic, SimError> {
     Ok(bit(p.f("ic", 0.0) != 0.0))
 }
 
-/// `data=1,2,0x1f,0b101` (also `;`/space separated).
+/// `data=1,2,0x1f,0b101` (also space separated; `;` starts a comment in
+/// the netlist, so it is no separator).
 fn parse_data(name: &str, s: &str) -> Result<Vec<u64>, SimError> {
-    s.split([',', ';', ' '])
+    s.split([',', ' '])
         .filter(|t| !t.is_empty())
         .map(|t| {
             let t = t.trim();
@@ -594,12 +595,24 @@ impl DigitalGroup {
                     }
                     let full = 1u64 << w;
                     let modulus = p.f("modulus", full as f64);
-                    if modulus < 1.0 || modulus > full as f64 {
-                        return Err(setup(name, format!("modulus must be 1..{full}")));
+                    if modulus < 1.0 || modulus > full as f64 || modulus.fract() != 0.0 {
+                        return Err(setup(
+                            name,
+                            format!("modulus must be an integer in 1..{full}"),
+                        ));
                     }
                     let ic = match p.inst.text.get("ic").map(String::as_str) {
                         Some("x") => None,
-                        _ => Some(p.f("ic", 0.0).max(0.0) as u64 % modulus as u64),
+                        _ => {
+                            let ic = p.f("ic", 0.0);
+                            if ic < 0.0 || ic >= modulus || ic.fract() != 0.0 {
+                                return Err(setup(
+                                    name,
+                                    format!("ic must be an integer in 0..{}", modulus - 1.0),
+                                ));
+                            }
+                            Some(ic as u64)
+                        }
                     };
                     let prim = Prim::Counter {
                         w,
