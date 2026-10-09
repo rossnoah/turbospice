@@ -75,7 +75,7 @@ on the instance, which wins.
 |---|---|---|
 | `vol`, `voh` | 0, 1 V | output levels of `d2a`; full scale of `adc`/`dac` |
 | `vth` | (vol+voh)/2 | input threshold (sets both `vil` and `vih`) |
-| `vil`, `vih` | `vth` | hysteresis: a 0 input becomes 1 at `vih`, a 1 becomes 0 at `vil` |
+| `vil`, `vih` | `vth` | hysteresis: a 0 input becomes 1 at `vih`, a 1 becomes 0 at `vil` (with no hysteresis, `vil` = `vih`, a 1 becomes 0 only *below* the threshold, so a node sitting exactly on it reads 1 and stays there) |
 | `xband` | 0 | 1: the band between `vil` and `vih` reads as X instead of holding |
 | `rout` | 1 Ohm | output resistance of `d2a`/`dac` |
 | `rz` | 1 GOhm | output resistance while the input is Z (tri-state) |
@@ -161,11 +161,15 @@ time, so Newton iterations never evaluate logic.
   **breakpoint**: the analog solver lands on it exactly, and the output ramp starts there.
   Digital edges therefore reach the analog side at their exact times however many delays
   are chained (a clock -> counter -> comparator -> gate -> `d2a` path included). A new
-  analog-to-digital event invalidates the look-ahead, which is then redone.
-- An output change caused by an input crossing with *zero* delay (a combinational path
-  from `a2d` to `d2a` without `tpd`) cannot start before the time point that located the
-  crossing, so it lags the crossing by at most `ttol`. Give the path a delay to make it
-  exact.
+  analog-to-digital event invalidates the look-ahead, which is then redone. The look-ahead
+  evaluates only the primitives whose outputs can reach a `d2a`/`dac` (or that sample an
+  analog node), so a free-running clock with no path to the analog side costs nothing
+  there. A clock that does reach a `d2a` through logic that blocks it (an AND with a 0
+  enable) still makes each look-ahead run to its budget of 50,000 events.
+- An output change caused by an input crossing cannot start before the time point that
+  located the crossing. That point lies after the crossing, by about `ttol`/10 and at most
+  `ttol`. So a path from `a2d` to `d2a` whose total delay is shorter than that gap (zero
+  delay included) lags the crossing by up to `ttol`. Paths with longer delays are exact.
 - Ramp ends are landed on like the corners of a PULSE source.
 
 ### 4.5 Operating point, `.dc`, `.ac`
@@ -200,7 +204,9 @@ time, so Newton iterations never evaluate logic.
   limit), so the step is drawn between that point and the next, as the `d2a` drive ramps.
   Subcircuit-internal nets are hidden by default, like internal nodes (`.save D(x1:*)`).
 - **`.meas`** can use `D(net)` (and `D(bus)`). `d(expr)` is still the derivative; `d(name)`
-  is the digital vector when one exists by that name.
+  is the digital vector when one exists by that name. `.meas` works on the analog-equivalent
+  vectors, so a `when D(a)=0.5` interpolates the edge across the analog step that contains
+  it and is not exact in time; the change lists are.
 
 ## 6. User blocks (scaffold, `blocks` feature)
 
@@ -224,8 +230,9 @@ host, the WIT interface and SDKs, generated symbols, the MCP `block_*` tools.
 ## 7. Not supported yet
 
 - `.savestate`/`.loadstate` do not save the logic state.
-- The results store (`.db`/`.tsw`), the MCP tools and the app viewer do not carry the change
-  lists yet; they see the `D(...)` vectors.
+- The `.tsw` results store carries the change lists (`DIGI` records, printed by
+  `tspice query --digital`). The `.db` export, the MCP tools and the app viewer do not carry
+  them yet; they see the `D(...)` vectors.
 - No `cout`, no supply-referenced outputs (levels are against ground), no drive strengths.
 - No user-defined blocks beyond the scaffold of section 6: the WASM plugin ABI (milestone 2)
   and the Verilog subset front end are future work.
