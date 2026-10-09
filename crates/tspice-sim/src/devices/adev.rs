@@ -242,6 +242,8 @@ struct ADev {
     /// Operating point only: logic level and count held fixed while the
     /// analog part is solved (see [`DeviceGroup::hold_logic`]).
     held: Option<(f64, f64)>,
+    /// Pins 7 and 6 drive nothing but A-device inputs.
+    logic_net: [bool; 2],
 }
 
 /// Output stage of a digital device with Trise/Tfall (oracle, re/docs/spec/
@@ -480,6 +482,7 @@ impl ADevGroup {
             dep7: [0.0; 5],
             dl_time: f64::NAN,
             held: None,
+            logic_net: [false; 2],
             dl_k: 0,
             dl_d: None,
         });
@@ -674,8 +677,16 @@ impl ADev {
     /// the full 0.586 ns, with Td = 10.5n ... 25n a tenth of the landing
     /// step; the same 10 ns limit with a 0.2 ns or 9.8 ns max step and
     /// another PULSE (`timestep/adev_td_soft*`).
+    ///
+    /// tspice keeps the hard breakpoint when the output drives anything but
+    /// A-device inputs: in a ring of Td=5n buffers with RC stages between
+    /// them LTspice's landing makes the period 129.3 ns against a converged
+    /// 119.6 ns (the gates decide up to a step late on the RC ramps); the
+    /// breakpoint's short steps give 119.55 ns. On a pure logic net there is
+    /// nothing to integrate after the edge, and the grids agree with
+    /// LTspice's (`timestep/adev_td_soft`).
     fn soft_td(&self, pin: usize, dur: f64) -> bool {
-        dur <= 0.0 && self.tbp[pin].is_nan() && self.td <= ADEV_SOFT_TD
+        dur <= 0.0 && self.tbp[pin].is_nan() && self.td <= ADEV_SOFT_TD && self.logic_net[pin]
     }
     /// Target level of a slewed output: it steps at the decision (+Td) and
     /// the pin follows through the slew-limited driver. Other outputs:
@@ -756,6 +767,19 @@ fn ota_i(d: &ADev, vin: f64, m: f64) -> (f64, f64, f64) {
         (mid + half * t, 1.0 - t * t)
     };
     (i, di_dw * dw_dvin, di_dw * dw_dm)
+}
+
+impl ADevGroup {
+    /// Mark the output pins whose node is a pure logic net (`is_logic`:
+    /// driven by one A-device output, read only by A-device inputs).
+    pub fn set_logic_nets(&mut self, is_logic: &dyn Fn(usize) -> bool) {
+        for d in &mut self.devs {
+            // an unused pin (tied to the common pin) drives nothing
+            let com = d.n[7];
+            let net = |n: usize| n == com || is_logic(n);
+            d.logic_net = [net(d.n[6]), net(d.n[5])];
+        }
+    }
 }
 
 impl DeviceGroup for ADevGroup {

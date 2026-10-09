@@ -1809,8 +1809,11 @@ with `.tran 0 1200n`, with `PULSE(0 1 50n 5n 5n 100n 200n)` and with `.tran 0 10
 
 The limit is an absolute 10 ns: with a 0.2 ns or a 9.8 ns max step and with Tstop = 1200 ns it
 is the same. A 300-gate `BUF Td=1n` chain then has 1411 points in LTspice (tspice 3002 before,
-1215 after; LTspice also skips landing on an edge that coincides with a grid point within
-round-off). Test: `conformance/circuits/timestep/adev_td_soft.cir`. Not reproduced: for the
+1230 after; LTspice also skips landing on an edge that coincides with a grid point within
+round-off). Test: `conformance/circuits/timestep/adev_td_soft.cir`. tspice keeps the hard
+breakpoint (deliberately unlike LTspice) when the output drives anything but A-device inputs:
+in a ring of five `BUF Td=5n` with 1k/10p RC stages (`bench/circuits/digital/adev_ring5`)
+LTspice's landing gives a 129.3 ns period against a converged 119.6 ns, the breakpoint 119.55 ns. Not reproduced: for the
 hard case the first output edge after a PULSE-driven decision is sometimes followed by twice
 the landing step instead of a tenth (Td = 500n, `.tran 0 10u`).
 

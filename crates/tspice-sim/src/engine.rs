@@ -715,6 +715,30 @@ impl Engine {
         push!(nlc);
         push!(lap);
         push!(tl);
+        {
+            // A-device outputs that only drive A-device inputs (a pure logic
+            // net, see `ADevGroup::set_logic_nets`)
+            let nn = n_nodes + 1;
+            let (mut outs, mut other) = (vec![0u32; nn], vec![0u32; nn]);
+            for e in &renamed {
+                let adev = e.kind == ElementKind::Special && e.nodes.len() == 8;
+                for (k, &n) in e.nodes.iter().enumerate() {
+                    let n = n as usize;
+                    if n >= nn {
+                        continue;
+                    }
+                    if adev && k < 5 {
+                        continue;
+                    }
+                    if adev && (k == 5 || k == 6) {
+                        outs[n] += 1;
+                    } else {
+                        other[n] += 1;
+                    }
+                }
+            }
+            adev.set_logic_nets(&|n: usize| n != 0 && n < nn && outs[n] == 1 && other[n] == 0);
+        }
         push!(adev);
         push!(nll);
         push!(chan);
@@ -1427,13 +1451,13 @@ impl Engine {
             if held.is_empty() {
                 break;
             }
-            if let Some((x, _, m)) = &last {
-                if seen.last() == Some(&held) {
-                    // the logic agrees with its solution
-                    self.x.copy_from_slice(x);
-                    result = Some(*m);
-                    break;
-                }
+            if let Some((x, _, m)) = &last
+                && seen.last() == Some(&held)
+            {
+                // the logic agrees with its solution
+                self.x.copy_from_slice(x);
+                result = Some(*m);
+                break;
             }
             if seen.contains(&held) {
                 // the logic cycles: keep the last solution
