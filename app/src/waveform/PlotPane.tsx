@@ -34,7 +34,7 @@ import { paneMenu, traceMenu } from "./menus";
 import type { PaneModel } from "./plotmodel";
 import { plotColors, wavePrefs } from "./prefs";
 import { digitalFor, formatWord, snapEdge, valueAt } from "./logic";
-import { laneAt } from "./logicRender";
+import { laneAt, logicLanesMinHeight } from "./logicRender";
 import { drawPane, hitAnnotation, hitTrace, paneGeom, scalesFor, legendParts, lineDash, stepKeyColor, traceLabelColor, RIGHT_MARGIN, RIGHT_MARGIN_AXIS, type CursorDraw, type Geom } from "./render";
 import { openSelectStepsDialog } from "./dialogs";
 import { fitChips } from "./stepkey";
@@ -743,9 +743,23 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
   });
   const complexSwitch = doc.ds.complex && pane.traces.length > 0 && <ComplexModeSwitch mode={pane.complexMode} scale={pane.yScale} onChange={(v, s) => doc.setComplexMode(pane.id, v, s)} />;
   const band = C.style.legendBand;
+  // A logic pane's plot is tall enough for every lane at its minimum height;
+  // the pane (and the pane column, which scrolls) grows to hold it.
+  const logicMin = (() => {
+    const n = model.logic?.length ?? 0;
+    if (!n) return undefined;
+    const g = paneGeom(1000, 1000, 1, rightAxis, xLabels, C.style);
+    return Math.ceil(logicLanesMinHeight(n) + (1000 - (g.b - g.t)));
+  })();
 
   return (
-    <div ref={paneRef} className={`wv-pane${active ? " active" : ""}`} data-pane-id={pane.id} onPointerDown={() => doc.setActivePane(pane.id)}>
+    <div
+      ref={paneRef}
+      className={`wv-pane${active ? " active" : ""}`}
+      data-pane-id={pane.id}
+      style={logicMin ? { minHeight: "auto" } : undefined}
+      onPointerDown={() => doc.setActivePane(pane.id)}
+    >
       {boxed ? (
         complexSwitch && <div className="wv-legend-bar">{complexSwitch}</div>
       ) : (
@@ -764,7 +778,7 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
         </div>
       )}
       {C.style.stepKey && doc.isStepped() && pane.traces.length > 0 && <StepKey doc={doc} paneId={pane.id} shown={model.runs} colors={C} />}
-      <div className="wv-canvas-wrap">
+      <div className="wv-canvas-wrap" style={logicMin ? { minHeight: logicMin } : undefined}>
         <canvas
           ref={canvasRef}
           className="wv-canvas"

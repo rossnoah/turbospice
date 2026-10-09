@@ -106,18 +106,32 @@ enum Parsed {
 impl StmtParser<'_> {
     /// `.digital` lines: warn about a `;` used as a list separator
     /// (`data=1;2;3`), which starts a comment and silently cuts the list.
+    /// Each physical piece of the line is checked (`data=3,` then
+    /// `+ 4;5` on a continuation line).
     fn semicolon_list(&mut self, l: &LogicalLine) {
-        let span = l.full_span();
-        let Some(tail) = self.src.get(span.end as usize..) else {
-            return;
-        };
-        let tail = tail.split('\n').next().unwrap_or("");
-        let Some(comment) = tail.strip_prefix(';') else {
-            return; // nothing dropped, or whitespace before the `;`
-        };
-        if let Some(w) = crate::elab::digital_semicolon_list(&l.text, comment) {
-            self.diags
-                .push(Diagnostic::warning(DiagCode::Syntax, w, Some(span)));
+        for (i, &(t0, _)) in l.map.iter().enumerate() {
+            let t1 = l.map.get(i + 1).map_or(l.text.len(), |m| m.0 as usize);
+            let piece = l.text.get(t0 as usize..t1).unwrap_or("");
+            let end = t0 as usize + piece.trim_end().len();
+            if end <= t0 as usize {
+                continue;
+            }
+            let at = l.file_offset(end - 1) + 1;
+            let Some(tail) = self.src.get(at..) else {
+                continue;
+            };
+            let tail = tail.split('\n').next().unwrap_or("");
+            let Some(comment) = tail.strip_prefix(';') else {
+                continue; // nothing dropped, or whitespace before the `;`
+            };
+            if let Some(w) = crate::elab::digital_semicolon_list(&l.text[..end], comment) {
+                self.diags.push(Diagnostic::warning(
+                    DiagCode::Syntax,
+                    w,
+                    Some(l.full_span()),
+                ));
+                return;
+            }
         }
     }
 

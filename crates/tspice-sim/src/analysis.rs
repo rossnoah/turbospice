@@ -23,6 +23,11 @@ pub fn run(ckt: &FlatCircuit, an: &Analysis, opts: &SimOptions) -> Result<Datase
     for w in &eng.warnings {
         ds.meta.push(("Warning".into(), w.clone()));
     }
+    if !eng.mixed_nets.is_empty() {
+        // nodes that are both analog (an element is on them) and a digital
+        // net: a probe of such a net plots its voltage, not the logic
+        ds.meta.push(("MixedNets".into(), eng.mixed_nets.join(" ")));
+    }
     Ok(ds)
 }
 

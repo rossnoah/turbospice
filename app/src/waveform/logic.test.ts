@@ -18,7 +18,7 @@ import {
   snapEdge,
   valueAt,
 } from "./logic";
-import { laneAt, logicLanes, logicSegments } from "./logicRender";
+import { LANE_MIN, laneAt, logicLanes, logicLanesMinHeight, logicSegments } from "./logicRender";
 import { buildPaneModel } from "./plotmodel";
 import { SeriesCache } from "./data";
 
@@ -112,6 +112,10 @@ describe("digital change lists", () => {
     expect(probeExpr(ds, "V(out)")).toBe("V(out)");
     expect(probeExpr(ds, "I(R1)")).toBe("I(R1)");
   });
+  it("probes a net with analog parts on it as its voltage (MixedNets)", () => {
+    const ds = { ...dataset(), meta: { MixedNets: "q CLK" } };
+    expect(probeExpr(ds, "V(clk)")).toBe("V(clk)");
+  });
 });
 
 describe("logic lanes", () => {
@@ -123,6 +127,17 @@ describe("logic lanes", () => {
     expect(logicLanes(0, 60, 3).map((l) => l.bot)).toEqual([20, 40, 60]);
     expect(laneAt(0, 100, 2, 50)).toBe(1);
     expect(laneAt(0, 100, 2, 90)).toBe(-1);
+  });
+  it("never shrink below LANE_MIN: lanes that don't fit are left out, never overlapped", () => {
+    // 9 lanes (a bus expanded into bits) in a 100 px pane
+    const boxes = logicLanes(0, 100, 9);
+    expect(boxes.length).toBe(Math.floor(100 / LANE_MIN));
+    for (const b of boxes) expect(b.bot - b.top).toBeGreaterThanOrEqual(LANE_MIN);
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].bot);
+    expect(boxes[boxes.length - 1].bot).toBeLessThanOrEqual(100);
+    expect(laneAt(0, 100, 9, 99)).toBe(-1);
+    // the minimum plot height shows them all
+    expect(logicLanes(0, logicLanesMinHeight(9), 9).length).toBe(9);
   });
   it("split a signal into drawable pieces and busy bands", () => {
     const s = clk();

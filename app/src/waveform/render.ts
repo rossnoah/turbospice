@@ -620,9 +620,18 @@ function drawLogicLabels(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, C
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   lanes.forEach((lane, i) => {
+    const box = boxes[i];
+    if (!box || box.bot - box.top < S.tickSize) return;
     ctx.fillStyle = C.trace(lane.trace.color, lane.trace.rgb);
-    ctx.fillText(fitText(ctx, lane.trace.name, g.l - 10), g.l - 6, (boxes[i].top + boxes[i].bot) / 2);
+    ctx.fillText(fitText(ctx, lane.trace.name, g.l - 10), g.l - 6, (box.top + box.bot) / 2);
   });
+  // Lanes that don't fit the pane: say how many, under the last one shown.
+  const hidden = lanes.length - boxes.length;
+  if (hidden > 0) {
+    ctx.fillStyle = C.text;
+    ctx.textBaseline = "bottom";
+    ctx.fillText(`+${hidden} more`, g.l - 6, g.b);
+  }
 }
 
 /** "Voltage (V)", "Magnitude (dB)", or just the label/unit. */

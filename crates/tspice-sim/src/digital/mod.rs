@@ -388,6 +388,33 @@ fn parse_data(name: &str, s: &str) -> Result<Vec<u64>, SimError> {
         .collect()
 }
 
+/// Digital nets that some primitive reads but nothing drives: they float
+/// (Z), so the inputs on them read X. Nothing ties an unconnected logic
+/// input, so this is the only sign of one.
+fn undriven_warning(topo: &Topo) -> Option<String> {
+    let mut read = vec![false; topo.net_names.len()];
+    for p in &topo.procs {
+        for &n in &p.ins {
+            read[n as usize] = true;
+        }
+    }
+    let names: Vec<&str> = (0..topo.net_names.len())
+        .filter(|&n| read[n] && topo.net_drivers[n].is_empty())
+        .map(|n| topo.net_names[n].as_str())
+        .collect();
+    if names.is_empty() {
+        return None;
+    }
+    const SHOWN: usize = 12;
+    let mut list = names[..names.len().min(SHOWN)].join(", ");
+    if names.len() > SHOWN {
+        list.push_str(&format!(" and {} more", names.len() - SHOWN));
+    }
+    Some(format!(
+        "Digital net(s) {list} have no driver: they float (Z), so the logic inputs on them read X."
+    ))
+}
+
 impl DigitalGroup {
     pub fn new(d: &DigitalNetlist) -> Result<Self, SimError> {
         let mut topo = Topo::default();
@@ -947,6 +974,9 @@ impl DigitalGroup {
             ttol_default: 1e-9,
             n_insts: d.insts.len(),
         };
+        if let Some(w) = undriven_warning(&g.topo) {
+            g.warnings.push(w);
+        }
         // the logic before any analog solution: bridges read X
         g.settle(None);
         Ok(g)

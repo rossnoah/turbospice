@@ -15,17 +15,39 @@ import type { SeriesCache } from "./data";
 
 /** Tallest lane (CSS px); lanes stack from the top and shrink to fit. */
 export const LANE_MAX = 40;
+/**
+ * Shortest lane (CSS px): room for a lane name and a bus value. Lanes never
+ * shrink below it; the waveform view gives a logic pane enough height
+ * (`logicPaneMinHeight`) and lanes past the bottom of a pane squeezed smaller
+ * than that are left out rather than drawn over each other.
+ */
+export const LANE_MIN = 18;
 
 export interface LaneBox {
   top: number;
   bot: number;
 }
 
-/** Vertical extent of each of `n` lanes in the plot rectangle [t, b]. */
+/**
+ * Vertical extent of each of `n` lanes in the plot rectangle [t, b], lane
+ * heights between LANE_MIN and LANE_MAX. Lanes that would end below `b` are
+ * dropped (the result is shorter than `n`).
+ */
 export function logicLanes(t: number, b: number, n: number): LaneBox[] {
   if (n <= 0) return [];
-  const h = Math.min(LANE_MAX, (b - t) / n);
-  return Array.from({ length: n }, (_, i) => ({ top: t + i * h, bot: t + (i + 1) * h }));
+  const h = Math.max(LANE_MIN, Math.min(LANE_MAX, (b - t) / n));
+  const out: LaneBox[] = [];
+  for (let i = 0; i < n; i++) {
+    const bot = t + (i + 1) * h;
+    if (bot > b + 0.5) break;
+    out.push({ top: t + i * h, bot });
+  }
+  return out;
+}
+
+/** Plot-area height (CSS px) that shows `n` lanes at LANE_MIN or more. */
+export function logicLanesMinHeight(n: number): number {
+  return n * LANE_MIN;
 }
 
 /** Lane index under a y position, or -1. */
@@ -155,6 +177,7 @@ export function drawLogicLanes(ctx: CanvasRenderingContext2D, g: Geom, m: PaneMo
   const font = `${S.tickSize}px ${S.font}`;
   lanes.forEach((lane, i) => {
     const box = boxes[i];
+    if (!box) return;
     const color = C.trace(lane.trace.color, lane.trace.rgb);
     const active = lane.trace.id === o.activeTrace;
     const h = box.bot - box.top;
@@ -177,7 +200,7 @@ export function drawLogicLanes(ctx: CanvasRenderingContext2D, g: Geom, m: PaneMo
     const segs = logicSegments(sig, toPx, fromPx, g.l, g.r, tEnd);
     const lw = active ? o.width * 1.4 : o.width;
     if (sig.width <= 1) drawBit(ctx, sig, segs, yHi, yLo, yMid, color, lw, g.dpr);
-    else drawBus(ctx, sig, segs, yHi, yLo, yMid, color, lw, g.dpr, (lane.trace.radix ?? "hex") as Radix, font, C.text);
+    else drawBus(ctx, sig, segs, yHi, yLo, yMid, color, lw, g.dpr, (lane.trace.radix ?? "hex") as Radix, font, S.tickSize, C.text);
     ctx.restore();
   });
   ctx.restore();
@@ -280,6 +303,7 @@ function drawBus(
   dpr: number,
   radix: Radix,
   font: string,
+  fontSize: number,
   textColor: string,
 ): void {
   ctx.lineWidth = lw;
@@ -330,6 +354,8 @@ function drawBus(
   ctx.font = font;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  // Value text only where the box is tall enough to hold it.
+  if (yLo - yHi + 4 < fontSize) return;
   for (const l of labels) {
     if (l.w < 6) continue;
     const tw = ctx.measureText(l.text).width;

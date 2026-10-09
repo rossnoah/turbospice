@@ -100,7 +100,7 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
       <div className="wv-body">
         <div className="wv-panes">
           {s.panes.map((p, i) => (
-            <PaneSlot key={p.id} weight={p.weight / total}>
+            <PaneSlot key={p.id} weight={p.weight / total} fit={!!models[i].logic}>
               {i > 0 && <Splitter doc={doc} upper={s.panes[i - 1].id} lower={p.id} />}
               <PlotPane doc={doc} pane={p} xLabels={xLabelsFor(i)} rightAxis={rightAxis} active={s.panes.length > 1 && p.id === s.activePane} activeTrace={s.activeTrace} peers={models} />
             </PaneSlot>
@@ -178,9 +178,10 @@ function ReadoutRail({ doc, lt }: { doc: WaveformController; lt: boolean }) {
   );
 }
 
-function PaneSlot({ weight, children }: { weight: number; children: React.ReactNode }) {
+/** `fit`: at least as tall as the pane's content needs (a logic pane's lanes). */
+function PaneSlot({ weight, fit, children }: { weight: number; fit?: boolean; children: React.ReactNode }) {
   return (
-    <div className="wv-pane-slot" style={{ flex: `${weight} 1 0px` }}>
+    <div className="wv-pane-slot" style={{ flex: `${weight} 1 0px`, ...(fit ? { minHeight: "auto" } : null) }}>
       {children}
     </div>
   );

@@ -62,7 +62,16 @@ ud d2a drv q[0] rout=1m trise=1n
   Its digital nets are local (`x1:q`) except those named after a port, which connect to the
   digital net of the same name outside (`X1 clk o1 tog` with port `c` makes the block's `c`
   the outer digital net `clk`). The ports still create analog nodes of those names, which
-  stay unconnected if only digital nets use them.
+  stay unconnected if only digital nets use them (no "no path to ground" warning for them).
+- An analog element on a node that is also named as a digital net (not a bridge's analog
+  side), say `R1 clk 0 1k` next to a clock driving the digital net `clk`, is not connected
+  to the logic: the run warns, naming the elements and the net, and the results carry the
+  net names in the meta entry `MixedNets` (a schematic probe of such a net plots `V(net)`,
+  not `D(net)`).
+- A digital net that a primitive reads but nothing drives floats (`Z`), so the inputs on it
+  read `X`; the run warns, listing those nets.
+- `data=` lists: a `;` directly after a list item starts a comment and cuts the list; the
+  parser warns (also when the `;` is on a `+` continuation line).
 - Several `.digital` blocks are merged; models are global across blocks.
 
 ### 2.1 Logic models

@@ -213,11 +213,16 @@ export function clipDigital(sig: WaveDigital, t0: number): WaveDigital {
 
 /**
  * What a schematic probe of a net plots: `V(net)` becomes `D(net)` when the
- * net is a digital net (its analog node is only a placeholder).
+ * net is a digital net (its analog node is only a placeholder). A net that
+ * analog elements also sit on (meta `MixedNets`, which the engine warns
+ * about: they aren't connected to the logic) keeps `V(net)`, what those
+ * elements see.
  */
 export function probeExpr(ds: WaveDataset, expr: string): string {
   const m = /^\s*V\(\s*([^,()\s]+)\s*\)\s*$/i.exec(expr);
   if (!m) return expr;
+  const net = m[1].toLowerCase();
+  if ((ds.meta.MixedNets ?? "").toLowerCase().split(/\s+/).includes(net)) return expr;
   const d = `D(${m[1]})`;
   return isDigitalName(ds, d) ? d : expr;
 }

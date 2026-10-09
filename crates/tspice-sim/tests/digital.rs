@@ -698,3 +698,68 @@ fn gated_clock_edges_stay_exact_once_enabled() {
         assert!(out[k].abs() < 1e-6, "{}", out[k]);
     }
 }
+
+fn warnings(ds: &Dataset) -> Vec<&str> {
+    ds.meta
+        .iter()
+        .filter(|(k, _)| k == "Warning")
+        .map(|(_, v)| v.as_str())
+        .collect()
+}
+
+#[test]
+fn analog_element_on_a_digital_net_warns() {
+    // R1 sits on the analog node `clk`, which is not the digital net `clk`
+    let ds = run("* t\n\
+         R1 clk 0 1k\n\
+         R2 out 0 1k\n\
+         .digital\n\
+         uc clock clk period=1u\n\
+         ud d2a out clk\n\
+         .enddigital\n\
+         .tran 3u\n");
+    let w = warnings(&ds);
+    assert!(
+        w.iter()
+            .any(|w| w.contains("R1 on node clk") && w.contains("D(clk)")),
+        "{w:?}"
+    );
+    // the bridge's analog node `out` is fine
+    assert!(!w.iter().any(|w| w.contains("node out,")), "{w:?}");
+    assert!(
+        ds.meta.iter().any(|(k, v)| k == "MixedNets" && v == "clk"),
+        "{:?}",
+        ds.meta
+    );
+}
+
+#[test]
+fn no_mixed_net_warning_for_bridges_and_separate_names() {
+    let ds = run("* t\n\
+         R1 out 0 1k\n\
+         .digital\n\
+         uc clock clk period=1u\n\
+         ud d2a out clk\n\
+         .enddigital\n\
+         .tran 3u\n");
+    assert!(!ds.meta.iter().any(|(k, _)| k == "MixedNets"));
+    assert!(warnings(&ds).iter().all(|w| !w.contains("digital net")));
+}
+
+#[test]
+fn undriven_logic_inputs_warn() {
+    let ds = run("* t\n\
+         R1 out 0 1k\n\
+         .digital\n\
+         uc clock clk period=1u\n\
+         ug and y a b\n\
+         ud d2a out y\n\
+         .enddigital\n\
+         .tran 3u\n");
+    let w = warnings(&ds);
+    assert!(
+        w.iter()
+            .any(|w| w.contains("Digital net(s) a, b have no driver")),
+        "{w:?}"
+    );
+}
