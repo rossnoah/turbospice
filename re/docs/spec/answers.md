@@ -1321,3 +1321,17 @@ Oracle: coverage `jfet_dc1` (`.dc Vd -1 9 2 Vg -3 0.5 0.5`, rd=rs=1, alpha 1e-5.
 |---|---|
 | Current | In saturation (Vgs-Vto > 0 and Vdif = Vds - (Vgs - Vto) > 0, at the internal nodes; the source side in reverse mode) the channel current Ich adds Ich*alpha*Vdif*exp(-vk/Vdif) from drain to gate, to 1e-3. |
 | Outside saturation | The circuit carries no ionization current, but LTspice keeps reporting the last value computed in saturation in Id and Ig: after Vd=9 V at Vg=-1.5 V the next points (Vg=-1 V, Vd=-1 and 1 V) report Ig = -1.68e-6 A while I(Vg) is 1.4e-10 A. The held value persists through cut-off points (Vg=-2.5 V). |
+
+## More coverage-sweep answers (options workstream, 2026-10-08)
+
+| Question | Answer |
+|---|---|
+| `.machine` outputs (`machine_min`, `machine_abbrev`) | `.output (n[, m]) expr` is an ideal voltage source (V(o) = 1 mV for `.output (o) 1m` with 1 kohm to ground), not a current source. It is 0 at the operating point. Its value is computed at an accepted point and applied from the next one: `.output (p, q) V(in)*1m` gives V(p) at point k equal to 1m * V(in) at point k-1. |
+| `.machine` rules (`machine_counter`, `machine_state_out`) | At most one rule per accepted point, wildcard rules first; the step whose end would fire a rule is cut back by halving to about 1 ps past the condition's crossing (V(clk)=0.5 at 0.5 ms: the state changes at 0.5 ms + 1.09 ps and the output at + 2.59 ps). `.mach`/`.endmach` and a tripdt argument are accepted. |
+| `.loadbias file` (`loadbias`) | The `.nodeset` lines of the file are applied (the bistable pair settles on the hinted branch). |
+| `.step` inside a `.lib` file (`lib_step`) | Applied by LTspice 26.1.1 (two runs), unlike the changelog XVII 02/05/19 note. |
+| Capacitor `Lser`, `RLshunt` (`c_lser_rlshunt`, `cap_ac3`, library `FILM_1U_63V`) | A series inductance (with RLshunt across it) in the capacitor branch; LTspice logs "Increased Cpar to 1e-14" for a 10 nF capacitor, i.e. Cpar is raised to at least C*1e-6. |
+| PULSE `halfsine` (`v_pulse_halfsine`) | Edges follow (1 - cos(pi x))/2 over the rise and fall times (0.1465 a quarter into a 0 -> 1 rise). |
+| Inductor instance `tc1`/`tc2` with `temp=` (`l_tc_temp`) | L = L0 (1 + tc1 dt + tc2 dt^2), dt = temp - tnom. |
+| `Rpar` on a `Flux=` inductor (`l_flux_rpar`) | A resistor across the terminals, as for a linear inductor; I(L) includes it. |
+| `m` on a `Q=` capacitor (`c_q_m`) | The charge is multiplied by m. |
