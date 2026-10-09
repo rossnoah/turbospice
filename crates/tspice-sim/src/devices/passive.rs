@@ -719,6 +719,8 @@ pub struct InductorGroup {
     fluxes: Vec<f64>,
     /// Last load was a DC (OP) load.
     dc_mode: bool,
+    /// `.options thev_induc`: every inductor reports zero OP flux.
+    thev: bool,
 }
 
 impl InductorGroup {
@@ -818,6 +820,7 @@ impl InductorGroup {
                 }
             }
         }
+        self.thev = p.thev_induc;
         for (i, d) in self.devs.iter_mut().enumerate() {
             if d.rser.is_nan() {
                 d.rser = if p.thev_induc || in_k[i] { 0.0 } else { 1e-3 };
@@ -1043,8 +1046,10 @@ impl DeviceGroup for InductorGroup {
             out.push(i);
         }
         for d in &self.devs {
-            // LTspice reports zero flux at the OP for Thevenin (Rser=0) inductors
-            if self.dc_mode && d.rser == 0.0 {
+            // LTspice reports zero flux at the OP for Thevenin (Rser=0)
+            // inductors, and for every inductor with thev_induc (oracle,
+            // coverage opt_thev_induc)
+            if self.dc_mode && (d.rser == 0.0 || self.thev) {
                 out.push(0.0);
             } else {
                 out.push(st.s[0][d.flux]);
