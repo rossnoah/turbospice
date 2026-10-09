@@ -99,6 +99,11 @@ struct Dev {
     /// Rsh*NRD / Rsh*NRS; oracle).
     rd: Option<f64>,
     rs: Option<f64>,
+    /// LTspice's `nlev` noise selector on the model card (None: BSIM3's own
+    /// noiMod noise).
+    nlev: Option<i32>,
+    /// `gdsnoi` (nlev = 3 channel noise factor, default 1).
+    gdsnoi: f64,
     /// Small-signal conductance and capacitance matrices over (d', g, s', b),
     /// computed at the operating point.
     g4: [[f64; 4]; 4],
@@ -197,6 +202,12 @@ impl Bsim3Group {
             mult: param(e, &["m"]).unwrap_or(1.0),
             rd,
             rs,
+            nlev: nm
+                .and_then(|m| m.params.get("nlev").copied())
+                .map(|v| v as i32),
+            gdsnoi: nm
+                .and_then(|m| m.params.get("gdsnoi").copied())
+                .unwrap_or(1.0),
             g4: [[0.0; 4]; 4],
             c4: [[0.0; 4]; 4],
             cur: [0.0; 4],
@@ -464,7 +475,26 @@ impl DeviceGroup for Bsim3Group {
                 c.thermal(here.sourceConductance),
             );
             let vds_st = c.st.s[0][here.vds];
+            let vgs_st = c.st.s[0][here.vgs];
             let gth = match model.noiMod as i32 {
+                // nlev = 3: the HSPICE channel noise 8kT/3*beta*Vgst*(1+a+a^2)/
+                // (1+a)*gdsnoi, beta = ueff*Cox*Weff/Leff, Vgst = Vgs - Vth,
+                // a = 1 - Vds/Vgst below saturation (oracle:
+                // coverage/models/bsim3/bsim3_noise_nlev, to 4e-8)
+                _ if d.nlev == Some(3) => {
+                    let beta = here.ueff * model.cox * pp.weff / pp.leff;
+                    let vgst = vgs_st - here.von;
+                    if vgst <= 0.0 {
+                        0.0
+                    } else {
+                        let a = if vds_st < vgst {
+                            1.0 - vds_st / vgst
+                        } else {
+                            0.0
+                        };
+                        2.0 / 3.0 * beta * vgst * (1.0 + a + a * a) / (1.0 + a) * d.gdsnoi
+                    }
+                }
                 5 | 6 => {
                     let vds = vds_st.min(here.vdsat);
                     (3.0 - vds / here.vdsat) * (here.gm + here.gds + here.gmbs).abs() / 3.0
@@ -481,6 +511,20 @@ impl DeviceGroup for Bsim3Group {
                 0.0
             } else {
                 match model.noiMod as i32 {
+                    // LTspice's `nlev` (HSPICE-style flicker forms; oracle:
+                    // coverage/models/bsim3/bsim3_noise_nlev): 0 is the
+                    // SPICE2 Kf*Id^Af/(f^Ef*Cox*Leff^2), 1 the area form
+                    // Kf*Id^Af/(f^Ef*Cox*Weff*Leff) (W/L = 10: exactly a
+                    // tenth), 2 and 3 Kf*gm^2/(f^Ef*Cox*Weff*Leff) (f^Ef, not f^Af:
+                    // oracle coverage/models/bsim3/bsim3_noise_nlev_afef)
+                    _ if d.nlev == Some(1) => {
+                        model.kf * (model.af * here.cd.abs().max(N_MINLOG).ln()).exp()
+                            / (freq.powf(model.ef) * pp.weff * pp.leff * model.cox)
+                    }
+                    _ if matches!(d.nlev, Some(2) | Some(3)) => {
+                        model.kf * here.gm * here.gm
+                            / (freq.powf(model.ef) * pp.weff * pp.leff * model.cox)
+                    }
                     2 | 3 | 6 => {
                         let vds = vds_st.abs();
                         let ssi = strong_inversion_noise(vds, model, here, pp, freq, temp);

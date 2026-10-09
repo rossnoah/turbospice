@@ -1355,3 +1355,14 @@ fn digital_block_inside_subckt_per_instance() {
     };
     assert_eq!(node(c, n), "o2");
 }
+
+#[test]
+fn mos_level6_rejects_instance_m() {
+    // oracle: LTspice stops with "Unknown parameter" under `m=2` for level 6;
+    // levels 1-3 take it (re/docs/spec/answers.md)
+    let e = elab_err("t\nV1 d 0 1\nM6 d d 0 0 N6 m=2 w=5u l=2u\n.model N6 NMOS(level=6)\n.op\n");
+    assert!(e.contains("Unknown parameter"), "{e}");
+    let r = elab("t\nV1 d 0 1\nM1 d d 0 0 N1 m=2 w=5u l=2u\n.model N1 NMOS(level=3)\n.op\n");
+    assert_eq!(p(el(&r.circuits[0], "m1"), "m"), 2.0);
+    elab("t\nV1 d 0 1\nM6 d d 0 0 N6 w=5u l=2u\n.model N6 NMOS(level=6)\n.op\n");
+}

@@ -745,6 +745,10 @@ struct Eval {
 #[derive(Debug, Default)]
 pub struct BjtGroup {
     devs: Vec<Bjt>,
+    /// `.options cshuntintern` is set: the terminal currents follow
+    /// LTspice's attribution of the internal-node shunt capacitance current
+    /// (oracle, re/docs/spec/answers.md "cshuntintern terminal currents").
+    shunt_int: bool,
 }
 
 impl BjtGroup {
@@ -754,6 +758,7 @@ impl BjtGroup {
         model: Option<&Model>,
         p: &SimParams,
     ) -> Result<(), SimError> {
+        self.shunt_int |= p.cshunt_int > 0.0;
         let area = param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0);
         let s = if e.nodes.len() >= 4 {
             e.nodes[3] as usize
@@ -1013,10 +1018,20 @@ impl DeviceGroup for BjtGroup {
     fn eval_outputs(&self, _x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             let i = &d.k.itot;
-            out.push(d.ext(i, TC));
-            out.push(d.ext(i, TB));
-            out.push(d.ext(i, TE));
-            out.push(d.ext(i, TS));
+            let (ib, ie, is) = (d.ext(i, TB), d.ext(i, TE), d.ext(i, TS));
+            // with `cshuntintern` and no Rc, Ic closes KCL (so it carries the
+            // shunt current of the internal base/emitter nodes); with Rc it
+            // is the Rc current (oracle: NPN with Rb, Re, Rb+Re, Rc, Rb+Rc,
+            // Rc+Re only, cshuntintern=1n, transient)
+            let ic = if self.shunt_int && d.k.term[TCI] == d.k.term[TC] {
+                -(ib + ie + is)
+            } else {
+                d.ext(i, TC)
+            };
+            out.push(ic);
+            out.push(ib);
+            out.push(ie);
+            out.push(is);
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], w: f64, out: &mut Vec<Complex64>) {
@@ -1039,9 +1054,19 @@ impl DeviceGroup for BjtGroup {
                 ic += ig;
                 is -= ig;
             }
+            let ie = d.ext(&i, TE);
+            // with `cshuntintern` the small-signal Ib closes KCL (Ic and Ie
+            // are the currents through Rc and Re), so it is not the current
+            // through Rb (oracle: NPN Rb=100 Rc=10 Re=5, cshuntintern=1n,
+            // 1 and 100 MHz; in a transient Ib is the Rb current)
+            let ib = if self.shunt_int {
+                -(ic + ie + is)
+            } else {
+                d.ext(&i, TB)
+            };
             out.push(ic);
-            out.push(d.ext(&i, TB));
-            out.push(d.ext(&i, TE));
+            out.push(ib);
+            out.push(ie);
             out.push(is);
         }
     }

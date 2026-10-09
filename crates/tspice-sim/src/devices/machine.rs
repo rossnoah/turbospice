@@ -11,8 +11,8 @@
 //!   point;
 //! - a trial step over which a rule condition that applies in the current
 //!   state changes its truth value is rejected and retried with h/8 while
-//!   longer than `tripdt` (default 1.5e-12 s: a 1.19 ps crossing step is
-//!   accepted, a 1.9 ps one rejected), which pins the rule to the crossing
+//!   longer than `tripdt` (default 1 ps + 1e-9·t: 1.6 ps at 0.6 ms, 3.6 ps
+//!   at 2.6 ms), which pins the rule to the crossing
 //!   like LTspice's time grid shows; the step after a rule fired is at most
 //!   `tripdt`.
 
@@ -115,6 +115,7 @@ struct Machine {
     cur: usize,
     rules: Vec<Rule>,
     outs: Vec<Output>,
+    /// Given `tripdt` (0: LTspice's default, see [`Machine::trip`]).
     tripdt: f64,
     /// The machine has run at least once in this transient analysis.
     started: bool,
@@ -126,6 +127,17 @@ struct Machine {
 }
 
 impl Machine {
+    /// Crossing step at time `t`: the given `tripdt`, else 1 ps + 1e-9·t
+    /// (oracle: coverage/directives/machine_counter, the step after a rule
+    /// fires is 1.6005 ps at 0.6005 ms, 2.1005 ps at 1.1005 ms, 3.6005 ps
+    /// at 2.6005 ms; crossing steps up to that length are accepted).
+    fn trip(&self, t: f64) -> f64 {
+        if self.tripdt > 0.0 {
+            self.tripdt
+        } else {
+            1e-12 + 1e-9 * t
+        }
+    }
     fn state_value(&self) -> f64 {
         self.states.get(self.cur).copied().unwrap_or(0.0)
     }
@@ -213,9 +225,7 @@ impl MachineGroup {
             cur: 0,
             rules,
             outs,
-            tripdt: param(e, &["tripdt"])
-                .filter(|t| *t > 0.0)
-                .unwrap_or(1.5e-12),
+            tripdt: param(e, &["tripdt"]).filter(|t| *t > 0.0).unwrap_or(0.0),
             started: false,
             x0: Vec::new(),
             trial_time: 0.0,
@@ -304,20 +314,34 @@ impl DeviceGroup for MachineGroup {
         self.devs
             .iter()
             .filter(|d| d.fired_at == Some(t))
-            .map(|d| d.tripdt)
+            .map(|d| d.trip(t))
             .fold(f64::INFINITY, f64::min)
     }
     fn trip_trial(&self, x: &[f64], h: f64) -> bool {
         self.devs.iter().any(|d| {
-            if !d.started || h <= d.tripdt * (1.0 + 1e-9) {
+            // (a 3.8147 ps crossing step is accepted at 2.8015 ms where the
+            // step after a firing is 3.8015 ps: the comparison has about 1%
+            // slack; fitted, machine_counter)
+            if !d.started || h <= d.trip(d.trial_time - h) * 1.01 {
                 return false;
             }
             let sv = d.state_value();
-            d.rules.iter().any(|r| {
-                r.from.is_none_or(|f| f == d.cur)
-                    && !r.last
-                    && r.cond.eval(x, sv, d.trial_time) > 0.5
-            })
+            // A rule whose truth changes is located only when that changes
+            // the state the machine would go to: a rule turning false may
+            // unmask a later rule (oracle: machine_counter, `* S0 V(rst)>0.5`
+            // turning false lets `S0 S1 V(clk)>0.5` fire 1.9 ps after the
+            // crossing), while a self-loop toggling on a 1 MHz sine, or a
+            // rule masked by one, is not located (oracle:
+            // coverage/directives/machine_selfloop, LTspice's point count is
+            // that of the circuit without those rules)
+            let applies = |r: &&Rule| r.from.is_none_or(|f| f == d.cur);
+            let old = d.rules.iter().filter(applies).find(|r| r.last);
+            let new = d
+                .rules
+                .iter()
+                .filter(applies)
+                .find(|r| r.cond.eval(x, sv, d.trial_time) > 0.5);
+            old.map_or(d.cur, |r| r.to) != new.map_or(d.cur, |r| r.to)
         })
     }
 }

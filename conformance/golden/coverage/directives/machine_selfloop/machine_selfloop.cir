@@ -1,0 +1,18 @@
+* .machine with a self-loop rule on a fast toggling condition and a rule it masks: neither is located
+* tspice: tier=tolerance points=0.001
+V1 x 0 SINE(0 1 1Meg)
+V2 y 0 PWL(0 0 0.5m 0 0.6m 1)
+R1 o 0 1k
+.machine
+.state S0 0
+.state S1 1
+.rule S0 S0 V(x)>0
+.rule S0 S1 V(y)>0.5
+.rule S1 S1 V(x)>0
+.output (o) state
+.endmachine
+.tran 0 1m
+.meas TRAN c1 WHEN V(o)=0.5 CROSS=1
+.meas TRAN np FIND V(o) AT 0.9m
+.options numdgt=16 plotwinsize=0
+.end

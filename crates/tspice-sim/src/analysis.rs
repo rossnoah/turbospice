@@ -699,10 +699,27 @@ fn tran(
         // (the hmax before device limits: a CPL line's 17 ps cap does not
         // shrink it, oracle coverage p_cpl)
         let h = (hmax_user * 1e-5).min(1e-9);
-        if spec.tstep > 0.0 {
+        let h = if spec.tstep > 0.0 {
             h.min(spec.tstep / 100.0)
         } else {
             h
+        };
+        // LTspice computes the first step in single precision: its grid
+        // starts 9.9999994e-11, 1.9999999e-10, ... for hmax = 10u
+        // (f32(10u) * f32(1e-5)), 9.99999996e-12 for hmax = 1u (oracle:
+        // the transient goldens whose grid doubles from t = 0, e.g.
+        // coverage/directives/machine_state_out, models/sw/sw_tran_vh), and
+        // the offset stays in every later time point
+        if std::env::var_os("TSPICE_NO_F32_STEP").is_some() {
+            h
+        } else {
+            let h32 = ((hmax_user as f32) * 1e-5f32).min(1e-9f32);
+            let h32 = if spec.tstep > 0.0 {
+                h32.min((spec.tstep as f32) / 100.0f32)
+            } else {
+                h32
+            };
+            f64::from(h32)
         }
     });
     let mut hist = [h, h, h, h];
@@ -1118,7 +1135,18 @@ fn tran(
             order = 1;
             let nb = next_hard(eng, t).min(tstop);
             let gap = if nb > t { nb - t } else { hmax };
-            hnew = hnew.min(0.1 * plan.min(hmax).min(gap));
+            // The interrupted step is the plan cut at the next PULSE corner
+            // (corners shorten the plan, hard breakpoints interrupt it):
+            // PULSE corners at 5.01u and 5.02u, hmax 100n, a PWL corner at
+            // 5.013u or 5.02u is followed by 1 ns, one at 5.05u or 5.16u by
+            // 10 ns (oracle: timestep/pwl_corner_after_pulse*)
+            let to_cn = if next_cn > t0 {
+                next_cn - t0
+            } else {
+                f64::INFINITY
+            };
+            let base = plan.min(to_cn);
+            hnew = hnew.min(0.1 * base.min(hmax).min(gap));
         }
         if !was_first {
             let rest = trip_rest.take();

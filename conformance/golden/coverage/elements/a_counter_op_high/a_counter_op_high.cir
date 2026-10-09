@@ -1,0 +1,29 @@
+* COUNTER whose clock is high at the operating point counts once at the first time point
+* (untimed, Trise and Td), and an 8-stage ripple counter of untimed COUNTERs
+* tspice: tier=tolerance signals=V(p1),V(p2),V(q1),V(q2),V(r1),V(r2),V(s1),V(s2),V(c1),V(c2),V(c3),V(c4),V(c5),V(c6),V(c7),V(c8)
+Vc clk 0 1
+A1 clk 0 0 0 0 p2 p1 0 COUNTER cycles=2
+A2 clk 0 0 0 0 q2 q1 0 COUNTER cycles=2 Trise=10n Tfall=10n
+A3 clk 0 0 0 0 r2 r1 0 COUNTER cycles=2 Td=10n
+Vh clkh 0 PULSE(1 0 1u 13n 13n 0.5u 1u)
+A4 clkh 0 0 0 0 s2 s1 0 COUNTER cycles=4
+V1 c0 0 PULSE(0 1 10n 1n 1n 4n 10n)
+A10 c0 0 0 0 0 c1b c1 0 COUNTER cycles=2
+A11 c1 0 0 0 0 c2b c2 0 COUNTER cycles=2
+A12 c2 0 0 0 0 c3b c3 0 COUNTER cycles=2
+A13 c3 0 0 0 0 c4b c4 0 COUNTER cycles=2
+A14 c4 0 0 0 0 c5b c5 0 COUNTER cycles=2
+A15 c5 0 0 0 0 c6b c6 0 COUNTER cycles=2
+A16 c6 0 0 0 0 c7b c7 0 COUNTER cycles=2
+A17 c7 0 0 0 0 c8b c8 0 COUNTER cycles=2
+.tran 0 3u
+.meas TRAN p1 FIND V(p1) AT 0.5u
+.meas TRAN q1 FIND V(q1) AT 0.5u
+.meas TRAN r1 FIND V(r1) AT 0.5u
+.meas TRAN s1b FIND V(s1) AT 1.8u
+.meas TRAN s1f WHEN V(s1)=0.5 FALL=1
+.meas TRAN r8 WHEN V(c8)=0.5 RISE=1
+.meas TRAN r4 WHEN V(c4)=0.5 RISE=3
+.meas TRAN f1 WHEN V(c1)=0.5 FALL=20
+.options numdgt=16 plotwinsize=0
+.end

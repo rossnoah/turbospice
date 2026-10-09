@@ -233,7 +233,11 @@ S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL g
 
 - **Start:** the first step is hmax·1e-5 and the *same* step is taken again (the first point is
   accepted without a truncation-error check). Both steps are backward Euler; trapezoidal from
-  the third step. hmax = dTmax, else Tstop/1024.
+  the third step. hmax = dTmax, else Tstop/1024. The first step is computed in single
+  precision, f32(hmax)·f32(1e-5) rounded to f32 (then min 1 ns and Tstep/100, also in f32): for
+  hmax = 10 µs the grid is 9.999999439624929e-11, 1.9999998879249858e-10, ... and every later
+  time point keeps that offset (`coverage/directives/machine_state_out`: the rule crossing at
+  0.5 ms then lands on the same picosecond as LTspice's).
 - **Growth / LTE:** the SPICE3 rule. After an accepted point the next step is
   min(2h, h_LTE), h_LTE = sqrt(trtol·tol / max(abstol, |Δ³q|/12)) for trap (divided
   differences of the capacitor charge over the last 4 points; tol = max(abstol + reltol·max|i|,
@@ -243,7 +247,13 @@ S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL g
 - **PWL corners (and Tstart)** are SPICE3 breakpoints: the step is clipped to land on them,
   the next step is backward Euler with h = 0.1·min(interrupted step capped at hmax, distance to
   the next breakpoint), then doubling (respwl: 1.95e-8 after a 1.95e-7 step; 5e-10 when the next
-  corner is 5 ns away).
+  corner is 5 ns away). The interrupted step is the planned step cut at the next PULSE corner:
+  corners shorten the plan, hard breakpoints interrupt it (`timestep/pwl_corner_after_pulse`,
+  `_3n`, `_40n`: PULSE corners at 5.01u and 5.02u, hmax 100n; a PWL corner at 5.013u is
+  followed by 1 ns (0.1 x the 10 ns to the 5.02u corner), one at 5.02u by 1 ns, one at 5.05u
+  by 10 ns (0.1 x hmax), one at 5.16u by 10 ns). An earlier rule "0.1 x the step taken when
+  the step started on a PULSE corner" fitted the 5.02u case only (it gave 0.3 ns at 5.013u
+  and 3 ns at 5.05u).
 - **PULSE corners are not breakpoints:** they are landed on, but the integration stays
   trapezoidal and is not cut. The step after the corner is min(max(2h, rest of the step that
   the corner interrupted), h_LTE), the interrupted step being uncapped by hmax (e.g. at 0.8 µs
@@ -347,6 +357,25 @@ Our circuits, all with `.options numdgt=16 plotwinsize=0`; the ramps are `V1 in 
   (`adev_td_pin6`).
 - **COUNTER transitions with Trise do not bound the step** and add no breakpoint (stepped over
   at the 1.95 µs step limit with Trise=2u, `adev_counter_trise`); the ramp lag is the same.
+- **An untimed COUNTER lags one accepted point** (`coverage/elements/a_misc_digital`): the clock
+  rises 1.50u -> 1.51u in one 10 ns step, the outputs are still the old count at 1.51u and
+  switch at 1.52u (the edge counts between the last two accepted points). SRFLOP, PHASEDET,
+  SCHMITT and the gates switch at the first point past the crossing; a COUNTER with Trise starts
+  its ramp from the crossing point (`timestep/adev_counter_trise`).
+- **A COUNTER whose clock is high at the operating point counts once at the first time point**
+  (`coverage/elements/a_counter_op_high`): clock DC 1 V, cycles=2: the output is 0 from the
+  first point on, untimed, with Trise=10n and with Td=10n; the clock before the operating point
+  counts as low. An 8-stage ripple counter of untimed COUNTERs (all outputs 1 at the operating
+  point) drops c2..c8 at the first time point (29 fs); c8 then first rises at 34.46 ns.
+- **An untimed DFLOP takes D at the clock crossing point** (`coverage/elements/a_dflop_edge`):
+  D and CLK both rise 5u -> 5.001u, Q = 1 at 5.001u (qr = 5.0005u), i.e. the new D, not D at
+  the previous point. A toggle with D fed from /Q still toggles, so D is not simply read at the
+  converged point: tspice samples it after the step's first Newton iteration that sees the
+  edge, solved with the outputs at their previous state, and latches it for the step.
+- **A-device Cout/Tau and Td breakpoints** (`coverage/elements/a_gate_timing`): the step in which
+  an untimed output with Cout (Cout=1n Rout=200) or Tau (300n) switches is not bounded by the
+  output capacitance (10 ns over the input edge, V = 1/41 at its end, the trapezoidal value);
+  a Td-only output (BUF Td=500n) is already at its new level at the breakpoint itself.
 - **Flip-flops at the operating point** (DFLOP, SRFLOP) are reset whatever S/PRE say, and /Q is
   the logic complement of 0 V instead of Q: Vhigh=0 Vlow=-5 gives Q = /Q = −5; Vhigh=2 Vlow=−1
   gives −1 / 2; Vhigh=−1 Vlow=−3 gives −3 / −3. Gates (BUF) are not affected. With Trise, /Q
@@ -568,7 +597,7 @@ preprocessing, Xj, Ld, Nfs, Ucrit/Uexp, Delta, Neff, Vmax, Theta, Eta, Kappa) to
 - Observed with these probes: with `.dc` and `.step param vb list 0 -0.5 -1 -2`, LTspice runs
   the steps in the written order (run 1 has V(b)=0), while tspice sorts them ascending.
 - Level 6 has no instance `m`: `M6 d g 0 b N6 m=2 w=5u l=2u` with a level-6 model stops
-  LTspice with "Unknown parameter" under `m=2` (levels 1-3 take it). tspice accepts it.
+  LTspice with "Unknown parameter" under `m=2` (levels 1-3 take it). tspice rejects it the same way.
 - `Wd` narrows the channel of levels 1, 2 and 3 (W−2·Wd); `Rds` sits between the internal
   drain and source (in series with Rd and Rs): with Rds=10k Rd=100 Rs=50 the off current at
   3 V is 3/10150.
@@ -1403,14 +1432,34 @@ Oracle: LTspice 26.1.1 via `re/scripts/ltspice-run`, plus the coverage goldens i
 | `.step` of a model parameter | `.step NPN QX(BF) list 50 100` with `.op` | The stepped-OP vector is named `bf` with type `npn` (`n` / `d` for `.step D dd(N)`). |
 | `.param` scope | `coverage/directives/subckt_param_scope` | Lexical: a subcircuit defined at the top level sees the top-level value even when instantiated inside a subcircuit that sets its own. |
 | gfloat | `I1 0 y 1u`, `R1 x y 1k`, `C1 x 0 1p`, `C2 y 0 1p`; `I2 0 q 1u`, `R2 p q 1k`, `R3 q r 1k`, `C3 r 0 1p` | `WARNING: Node x is floating.`, `WARNING: Node r is floating.`; V = 1e6 V: one gfloat (1e-12) to ground at the far node of the capacitor that reaches the part, not at every node. gfloat is limited to gmin (`opt_gfloat_value`); the capacitor leak is C·min(gfarad, gmin) (`opt_gfarad`, `opt_gfarad_gmin`; `I1 0 a 1n`, `C1 a 0 1n`, `R1 a 0 1e15` with `gfarad=1e-3 gmin=1e-9` reads V(a) = 9.99e5, a 1e-18 S leak; `gfarad=1e-15` on 1 F leaks 1e-15 S). |
-| `.machine` | `coverage/directives/machine_*` | `.output` is a voltage source (1m with a 1k load reads V(o) = 1m), 0 at the OP. After each accepted point the rules (wildcards first) are checked, the first true one moves the state, and the outputs are recomputed and hold until the next point. Steps over which an applicable rule turns true are rejected (h/8) down to about 1.5 ps near t = 0.1–0.5 ms; the threshold grows with t (a 3.8 ps crossing step is accepted at 3.05 ms), which we don't reproduce. |
+| `.machine` | `coverage/directives/machine_*` | `.output` is a voltage source (1m with a 1k load reads V(o) = 1m), 0 at the OP. After each accepted point the rules (wildcards first) are checked, the first true one moves the state, and the outputs are recomputed and hold until the next point. Steps over which an applicable rule's truth change changes the state the machine would go to (turning false too: `* S0 V(rst)>0.5` falling lets `S0 S1` fire; a self-loop `S0 S0 V(x)>0` on a 1 MHz sine, and a rule it masks, are not located: `machine_selfloop` has 16238 points, the same circuit without them 16232) are rejected (h/8) down to 1 ps + 1e-9·t, with about 1% slack (the step after a rule fires is exactly 1 ps + 1e-9·t: 1.6005 ps at 0.6005 ms, 3.8015 ps at 2.8015 ms, where a 3.8147 ps crossing step was accepted). With the single-precision first step (see "Transient time points") `machine_state_out` matches point for point. |
 | Diode instance params | `coverage/elements/d_series_n`, `models/diode/diode_dc5` | `n=` is a series count (n times the voltage of one diode); `rpar=` sits across the junction behind Rs (10 ohm with Rs=10 carries V/20); `mfactor`/`mfact` are aliases of `m` (also on R). |
 | `topologycheck=0` | `V1 a 0 1`, `R1 a b 1k`, `C1 b c`, `R2 c d`, `C2 d 0` (`coverage/directives/opt_topologycheck0`) | No warning; the island c-d sits where the capacitor leaks C·min(gfarad, gmin) balance: V(c) = V(d) = 0.5 for C1 = C2, 0.25 for C2 = 3·C1, for R2 = 1u, 1, 1k or 1meg (to 2e-9 relative); a branch R3/R4/C3 inside the island gives 0.2 (leak-weighted mean); `I1 0 d 1p` into it gives 2.5e8 V. With the default `topologycheck=1` the same circuit warns `Node d is floating.` and reads V(c) = 1e-9. |
 | `Trigger=` time grid | `coverage/elements/v_trigger`; `PULSE(0 1 0.5u 10n 10n 0.5u 1u) Trigger=V(t)` with V(t) rising at 2u-2.01u, falling at 5.01u-5.02u | On: no time points at 10 ns / 20 ns after the trigger (the untriggered source's negative-time PULSE corners do not apply). Off at 5.02u, which is the PULSE's fall start: the next point is the fall end 5.03u. Off between corners, or with the next corner (5.5u) further than the next step: no later corner. A PWL turned off at one of its corners does not visit its next corner either. |
 | `cshunt`/`cshuntintern` and I(D) | `coverage/directives/opt_cshuntintern`; `V1 in 0 1 AC 1`, `R1 in a 100`, `D1 a 0 dd` (Rs=100), `.options cshunt=1n`, `.ac` | I(D1) is the current through Rs, so it includes the shunt capacitance current of the internal node (transient and `.ac`: 7.54e-6-1.586e-4j A at 100 MHz, where the junction alone carries -1.6e-5 A). |
+| cshuntintern terminal currents | `coverage/directives/opt_cshuntintern_dev_ac`, `opt_cshuntintern_dev_tran`; NPN Rb=100 Rc=10 Re=5, level-1 NMOS Rd=10 Rs=5 (bulk grounded), NJF Rd=10 Rs=5, `cshuntintern=1n` | The attribution of the internal-node shunt current depends on the device and the analysis. `.ac`: BJT Ic/Ie are the Rc/Re currents and Ib = -(Ic+Ie+Is) (not the Rb current); MOS Id/Is are the Rd/Rs currents and Ib = -(Id+Ig+Is); JFET Id/Is are the Rd/Rs currents and Ig = -(Id+Is). Transient: BJT Ib/Ic/Ie are the Rb/Rc/Re currents, except that without Rc, Ic = -(Ib+Ie+Is) closes KCL (`opt_cshuntintern_dev_tran2`: Rb, Re, Rb+Re only); MOS Id/Is are the Rd/Rs currents, Ig/Ib the device's own, and without Rs, Is = -(Id+Ig+Ib) closes KCL (level 1 Rd=20 only: Is = -Id), while with Rs only Id is the device's own; JFET Id/Is are the intrinsic currents (device side of Rd/Rs: Id = -Is = 2.2466e-4 A while I(Rd) is 4.4e-5 A). |
 | Quotes inside braces | `.param a=3 b=2`; `V1 n1 0 {'a'/'b'}`, `{2*'a+1'}`, `{'a' + 'b'*2}`, `B4 n4 0 V={'a'*V(n2)}` | Quotes group like parentheses: 1.5, 8, 7, 4.5. |
 | `I ... R=` with a current | `I4 0 d 1m R=2k`; `I4 0 d PULSE(0 1m 1u 1u) R=2k` | Fatal: `Current specified with a resistance for load current.` |
 | `rand()` | `B1 r 0 V=rand(time)` sampled at n + 0.5 | rand(n) = k/2^32 with k(0) = 2^31 (0.5), k(1) = 0x4FD2F361, k(2) = 0x836A1091, k(3) = 0x3B89E0D3, ...: not a common 32-bit integer hash (murmur3 fmix32, Wang, Jenkins, PCG, xorshift tried, with and without the top bit). Not matched. |
+## BSIM3 `nlev` noise (coverage-tail workstream, 2026-10-08)
+
+Oracle: `coverage/models/bsim3/bsim3_noise_nlev` (level 8, L=0.5u W=5u, kf=1e-25, af=1,
+`.step param pv list 0 1 3` on `nlev`). LTspice's BSIM3 takes the HSPICE-style `nlev` like
+levels 1-3: nlev=0 is the SPICE2 flicker form Kf·Id^Af/(f^Ef·Cox·Leff²) (the BSIM3 noiMod=1
+form), nlev=1 the area form Kf·Id^Af/(f^Ef·Cox·Weff·Leff) (exactly a tenth of nlev=0 at
+W/L = 10), nlev=2 and 3 the flicker Kf·gm²/(f^Ef·Cox·Weff·Leff) (f^Ef, not f^Af:
+`bsim3_noise_nlev_afef` with af=1.3 ef=0.9 follows f^-0.9), nlev=3 with the channel noise
+8kT/3·β·Vgst·(1+a+a²)/(1+a)·gdsnoi, β = ueff·Cox·Weff/Leff, Vgst = Vgs − Vth, a = 1 − Vds/Vgst
+below saturation. Both match LTspice to 4e-8 relative.
+
+## BSIM3 nrd/nrs default (coverage-tail workstream, 2026-10-08)
+
+`V(d)=0.1`, `V(g)=1.5`, level 8 `tox=9n vth0=0.55 u0=420 rdsw=600 rsh=100`, L=0.5u W=5u: no
+nrd/nrs gives Id = 5.7924e-5 A, the same as `nrd=0 nrs=0`; `nrd=1 nrs=1` gives 5.2057e-5 A. LTspice's
+BSIM3 defaults NRD and NRS to 0 (SPICE3: 1). This fixes `coverage/models/bsim3/bsim3_dc10`
+(its nrd sweep carried an extra 10 ohm source resistance). BSIM4 (level 14, same probe with
+`toxe=9n u0=0.042`) already agrees: 7.1672e-5 A without nrd/nrs and with nrd=nrs=0.
+
 ## JFET and MESFET (mos-classic workstream, coverage oracle runs)
 
 - **Impact ionization (`Alpha`, `Vk`)** is the PSpice form α·Id·Vdif·exp(−Vk/Vdif),
