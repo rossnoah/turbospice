@@ -1,0 +1,44 @@
+{
+  "name": "UF4007",
+  "title": "1 A, 1000 V ultrafast rectifier.",
+  "model": "library/cmp/standard.dio (.model UF4007)",
+  "fit": {
+    "source": "Vishay UF4001-UF4007",
+    "where": "library/models/datasheet_figures.json (diodes, UF4007)",
+    "targets": [
+      "VF at IF = 10 mA, 100 mA, 1 A (typical)",
+      "VF <= 1.7 V at 1 A",
+      "CJ at VR = 4 V",
+      "trr 50 ns typ, 75 ns max (IF = 0.5 A, IR = 1 A, Irr = 0.25 A)",
+      "VRRM (BV)"
+    ]
+  },
+  "sources": {
+    "V": {
+      "doc": "Vishay UF4001 thru UF4007 Ultrafast Plastic Rectifier, document 88755",
+      "rev": "Revision 06-Apr-2020",
+      "url": "https://www.vishay.com/docs/88755/uf4001.pdf"
+    }
+  },
+  "notes": [
+    "Fig. 4 (UF4005 thru UF4007; 357 px/V and 150 px/decade at 250 dpi) read at 0.1, 1 and 3 A for 25, 100 and 150 C; reading +-0.01 V.",
+    "Fig. 6 (UF4005 thru UF4007, percent of the 1000 V rating; 91 px/decade) read at 50 % and 100 %; reading about +-10 %.",
+    "Fig. 7 (log-log, 277 px/decade on x, 227 px/decade on y) read at 0.1, 1, 10 and 100 V; reading about +-3 %."
+  ],
+  "checks": [
+    {"id": "ir_25c", "what": "IR at VR = 1000 V, 25 C", "src": "V, Electrical Characteristics", "type": "table", "circuit": "UF4007/dc.cir", "meas": "ir", "max": 10e-6, "unit": "A"},
+    {"id": "ir_100c", "what": "IR at VR = 1000 V, 100 C", "src": "V, Electrical Characteristics", "type": "table", "circuit": "UF4007/dc.cir", "meas": "ir_100c", "max": 50e-6, "unit": "A"},
+    {"id": "ir_typ", "what": "IR typical at 1000 V, 25 C", "src": "V, Fig. 6", "type": "curve", "circuit": "UF4007/dc.cir", "meas": "ir", "typ": 0.16e-6, "class": "leak", "dig": 0.1, "unit": "A"},
+    {"id": "ir_half_typ", "what": "IR typical at 500 V, 25 C", "src": "V, Fig. 6", "type": "curve", "circuit": "UF4007/dc.cir", "meas": "ir_half", "typ": 0.08e-6, "class": "leak", "dig": 0.1, "unit": "A"},
+    {"id": "ir_100c_typ", "what": "IR typical at 1000 V, 100 C", "src": "V, Fig. 6", "type": "curve", "circuit": "UF4007/dc.cir", "meas": "ir_100c", "typ": 10e-6, "class": "leak", "dig": 0.1, "unit": "A"},
+    {"id": "ir_150c_typ", "what": "IR typical at 1000 V, 150 C", "src": "V, Fig. 6", "type": "curve", "circuit": "UF4007/dc.cir", "meas": "ir_150c", "typ": 100e-6, "class": "leak", "dig": 0.1, "unit": "A"},
+    {"id": "vf3", "what": "VF at IF = 3 A, 25 C (3x the highest fitted current)", "src": "V, Fig. 4", "type": "curve", "circuit": "UF4007/dc.cir", "meas": "vf3", "typ": 1.8, "class": "voltage", "dig": 0.01, "unit": "V"},
+    {"id": "dvf01_150", "what": "VF(150 C) - VF(25 C) at IF = 0.1 A", "src": "V, Fig. 4", "type": "curve", "circuit": "UF4007/dc.cir", "meas": "vf01_150 - vf01", "typ": -0.25, "class": "drift", "dig": 0.02, "unit": "V"},
+    {"id": "dvf01_100", "what": "VF(100 C) - VF(25 C) at IF = 0.1 A", "src": "V, Fig. 4", "type": "curve", "circuit": "UF4007/dc.cir", "meas": "vf01_100 - vf01", "typ": -0.13, "class": "drift", "dig": 0.02, "unit": "V"},
+    {"id": "dvf1_150", "what": "VF(150 C) - VF(25 C) at IF = 1 A", "src": "V, Fig. 4", "type": "curve", "circuit": "UF4007/dc.cir", "meas": "vf1_150 - vf1", "typ": -0.215, "class": "drift", "dig": 0.02, "unit": "V"},
+    {"id": "cj01", "what": "CJ at VR = 0.1 V", "src": "V, Fig. 7", "type": "curve", "circuit": "UF4007/cap.cir", "meas": "i01/(2*pi*1e6)", "typ": 28.5e-12, "class": "cap", "dig": 0.9e-12, "unit": "F"},
+    {"id": "cj1", "what": "CJ at VR = 1 V", "src": "V, Fig. 7", "type": "curve", "circuit": "UF4007/cap.cir", "meas": "i1/(2*pi*1e6)", "typ": 21.4e-12, "class": "cap", "dig": 0.7e-12, "unit": "F"},
+    {"id": "cj10", "what": "CJ at VR = 10 V", "src": "V, Fig. 7", "type": "curve", "circuit": "UF4007/cap.cir", "meas": "i10/(2*pi*1e6)", "typ": 12.5e-12, "class": "cap", "dig": 0.4e-12, "unit": "F"},
+    {"id": "cj100", "what": "CJ at VR = 100 V", "src": "V, Fig. 7", "type": "curve", "circuit": "UF4007/cap.cir", "meas": "i100/(2*pi*1e6)", "typ": 6.0e-12, "class": "cap", "dig": 0.2e-12, "unit": "F"}
+  ]
+}

@@ -1,0 +1,18 @@
+* UF4007 junction capacitance vs reverse voltage, 1 MHz (Vishay 88755 Fig. 7)
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.dio
+V1 k1 0 DC 0.1 AC 1
+D1 0 k1 UF4007
+V2 k2 0 DC 1 AC 1
+D2 0 k2 UF4007
+V3 k3 0 DC 10 AC 1
+D3 0 k3 UF4007
+V4 k4 0 DC 100 AC 1
+D4 0 k4 UF4007
+.ac lin 1 1Meg 1Meg
+.meas ac i01 find mag(I(V1)) at 1Meg
+.meas ac i1 find mag(I(V2)) at 1Meg
+.meas ac i10 find mag(I(V3)) at 1Meg
+.meas ac i100 find mag(I(V4)) at 1Meg
+.end

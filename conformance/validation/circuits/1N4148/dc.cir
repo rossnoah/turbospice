@@ -1,0 +1,60 @@
+* 1N4148 held-out DC checks: forward voltage vs temperature, reverse leakage vs temperature
+* (Vishay 1N4148, doc. 81857 rev. 1.6, Electrical Characteristics, Fig. 1 and Fig. 3)
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.dio
+* forward: IF forced, Tj = -40, 25, 150 C (instance temp)
+If1 0 a1 0.1m
+D1 a1 0 1N4148
+If2 0 a2 0.1m
+D2 a2 0 1N4148 temp=150
+If3 0 a3 0.1m
+D3 a3 0 1N4148 temp=-40
+If4 0 b1 1m
+D4 b1 0 1N4148
+If5 0 b2 1m
+D5 b2 0 1N4148 temp=150
+If6 0 b3 1m
+D6 b3 0 1N4148 temp=-40
+If7 0 c1 10m
+D7 c1 0 1N4148
+If8 0 c2 10m
+D8 c2 0 1N4148 temp=150
+If9 0 c3 10m
+D9 c3 0 1N4148 temp=-40
+If10 0 e1 100m
+D10 e1 0 1N4148
+If11 0 e2 100m
+D11 e2 0 1N4148 temp=150
+If12 0 e3 100m
+D12 e3 0 1N4148 temp=-40
+* reverse: VR forced on the cathode
+Vr1 k1 0 20
+Dr1 0 k1 1N4148
+Vr2 k2 0 75
+Dr2 0 k2 1N4148
+Vr3 k3 0 20
+Dr3 0 k3 1N4148 temp=75
+Vr4 k4 0 20
+Dr4 0 k4 1N4148 temp=150
+Vr5 k5 0 75
+Dr5 0 k5 1N4148 temp=150
+.op
+.meas op vf01 find V(a1)
+.meas op vf01_hot find V(a2)
+.meas op vf01_cold find V(a3)
+.meas op vf1 find V(b1)
+.meas op vf1_hot find V(b2)
+.meas op vf1_cold find V(b3)
+.meas op vf10 find V(c1)
+.meas op vf10_hot find V(c2)
+.meas op vf10_cold find V(c3)
+.meas op vf100 find V(e1)
+.meas op vf100_hot find V(e2)
+.meas op vf100_cold find V(e3)
+.meas op ir20 find -I(Vr1)
+.meas op ir75 find -I(Vr2)
+.meas op ir20_75c find -I(Vr3)
+.meas op ir20_150c find -I(Vr4)
+.meas op ir75_150c find -I(Vr5)
+.end

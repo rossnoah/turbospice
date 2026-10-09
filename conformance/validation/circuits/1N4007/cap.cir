@@ -1,0 +1,25 @@
+* 1N4001 / 1N4007 junction capacitance vs reverse voltage, 1 MHz (Diodes Inc. DS28002 Fig. 4)
+* C = |I| / (2 pi f) with a 1 V AC source on a DC reverse bias
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.dio
+V1 k1 0 DC 1 AC 1
+D1 0 k1 1N4007
+V2 k2 0 DC 10 AC 1
+D2 0 k2 1N4007
+V3 k3 0 DC 100 AC 1
+D3 0 k3 1N4007
+V4 k4 0 DC 1 AC 1
+D4 0 k4 1N4001
+V5 k5 0 DC 10 AC 1
+D5 0 k5 1N4001
+V6 k6 0 DC 40 AC 1
+D6 0 k6 1N4001
+.ac lin 1 1Meg 1Meg
+.meas ac i7_1 find mag(I(V1)) at 1Meg
+.meas ac i7_10 find mag(I(V2)) at 1Meg
+.meas ac i7_100 find mag(I(V3)) at 1Meg
+.meas ac i1_1 find mag(I(V4)) at 1Meg
+.meas ac i1_10 find mag(I(V5)) at 1Meg
+.meas ac i1_40 find mag(I(V6)) at 1Meg
+.end

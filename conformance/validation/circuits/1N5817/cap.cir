@@ -1,0 +1,19 @@
+* 1N5817 total capacitance vs reverse voltage, 1 MHz (Diodes Inc. DS23001 Fig. 4)
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.dio
+V1 k1 0 DC 0.1 AC 1
+D1 0 k1 1N5817
+V2 k2 0 DC 1 AC 1
+D2 0 k2 1N5817
+V3 k3 0 DC 10 AC 1
+D3 0 k3 1N5817
+V4 k4 0 DC 20 AC 1
+D4 0 k4 1N5817
+.ac lin 1 1Meg 1Meg
+* the reverse leakage is in phase with the drive; take the imaginary part only
+.meas ac i01 find im(I(V1)) at 1Meg
+.meas ac i1 find im(I(V2)) at 1Meg
+.meas ac i10 find im(I(V3)) at 1Meg
+.meas ac i20 find im(I(V4)) at 1Meg
+.end
