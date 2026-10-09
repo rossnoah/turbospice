@@ -54,6 +54,37 @@ R1 o 0 1k
 }
 
 #[test]
+fn discontinuous_comparator_transition_is_located() {
+    // `if` and `?:` switch in zero time. A 10 kHz, 1 V sine crosses 0.3 V
+    // rising at asin(0.3)/(2 pi f) = 4.849 us into each period; unlocated,
+    // the 40th edge lands about 0.5 us late.
+    let ds = run("t
+Va a 0 SIN(0 1 10k)
+B1 o 0 V=if(V(a)>0.3,1,0)
+B2 q 0 V=V(a)>-0.5 ? 2 : -2
+R1 o x 1k
+C1 x 0 10n
+R2 q y 1k
+C2 y 0 10n
+.tran 5m
+.end
+");
+    let t = real(&ds, "time");
+    let exact = 0.3f64.asin() / (2.0 * std::f64::consts::PI * 1e4);
+    let o = crossings(&t, &real(&ds, "V(o)"), 0.5, true);
+    assert_eq!(o.len(), 50, "{o:?}");
+    for (k, x) in o.iter().enumerate() {
+        let want = k as f64 * 1e-4 + exact;
+        assert!((x - want).abs() < 5e-9, "edge {k} at {x:e}, want {want:e}");
+    }
+    // falling edge of B2: sin = -0.5 falling, 7/12 of a period in
+    let q = crossings(&t, &real(&ds, "V(q)"), 0.0, false);
+    assert_eq!(q.len(), 50, "{q:?}");
+    let want = 39e-4 + 7.0 / 12.0 * 1e-4;
+    assert!((q[39] - want).abs() < 5e-9, "q edge at {:e}", q[39]);
+}
+
+#[test]
 fn smooth_behavioral_source_keeps_the_default_steps() {
     // a square law is not a transition: the same grid as the plain source
     let a = run("t
