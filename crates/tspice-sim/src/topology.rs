@@ -302,27 +302,46 @@ fn dc_groups(
     dsu
 }
 
-/// Capacitors (indices into `elements`) with a terminal in a group of
-/// nodes that has no DC path to ground (for topologycheck=0, where no
-/// gfloat is added and only the capacitor leakage holds those nodes).
+/// Floating groups of more than one node (a group of nodes joined by DC
+/// elements with no DC path to ground), each with the capacitors (indices
+/// into `elements`) that touch it. For topologycheck=0, where no gfloat is
+/// added and only the capacitor leakage holds those nodes: a single node
+/// held by leakages alone solves fine, but in a larger group the internal
+/// conductances swamp the leakages in double precision.
 pub fn floating_caps(
     elements: &[Element],
     wires: &[(usize, usize)],
     grounded: &[usize],
     n_nodes: usize,
-) -> Vec<usize> {
+) -> Vec<Vec<usize>> {
     let mut dsu = dc_groups(elements, wires, grounded, n_nodes);
     let g = dsu.find(0);
-    elements
-        .iter()
-        .enumerate()
-        .filter(|(_, e)| e.kind == ElementKind::Capacitor && e.nodes.len() >= 2)
-        .filter(|(_, e)| {
-            let (a, b) = (e.nodes[0] as usize, e.nodes[1] as usize);
-            dsu.find(a) != g || dsu.find(b) != g
-        })
-        .map(|(i, _)| i)
-        .collect()
+    let mut size = vec![0usize; n_nodes];
+    for n in 0..n_nodes {
+        let r = dsu.find(n);
+        size[r] += 1;
+    }
+    let mut groups: Vec<(usize, Vec<usize>)> = Vec::new();
+    for (i, e) in elements.iter().enumerate() {
+        if e.kind != ElementKind::Capacitor || e.nodes.len() < 2 {
+            continue;
+        }
+        for &n in &e.nodes[..2] {
+            let r = dsu.find(n as usize);
+            if r == g || size[r] < 2 {
+                continue;
+            }
+            match groups.iter_mut().find(|(gr, _)| *gr == r) {
+                Some((_, v)) => {
+                    if !v.contains(&i) {
+                        v.push(i)
+                    }
+                }
+                None => groups.push((r, vec![i])),
+            }
+        }
+    }
+    groups.into_iter().map(|(_, v)| v).collect()
 }
 
 /// The node of a floating group that gets `gfloat` (LTspice names it in

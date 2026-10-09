@@ -439,7 +439,7 @@ impl CapacitorGroup {
     /// (coverage opt_topologycheck0).
     pub fn scale_leak(&mut self, i: usize, k: f64) {
         if let Some(d) = self.devs.get_mut(i) {
-            d.gleak_k = k;
+            d.gleak_k = d.gleak_k.max(k);
         }
     }
 }
