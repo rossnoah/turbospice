@@ -124,6 +124,14 @@ pub struct Case {
 }
 
 impl Case {
+    /// The case lists the engine (or lists none) and the engine has every model it uses
+    /// (see `dialect::engine_lacks`).
+    pub fn supports(&self, engine: &str) -> bool {
+        self.meta.supports(engine) && crate::dialect::engine_lacks(engine, self).is_none()
+    }
+}
+
+impl Case {
     pub fn name(&self) -> &str {
         &self.meta.name
     }

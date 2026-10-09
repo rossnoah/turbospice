@@ -347,9 +347,198 @@ pub fn read_ngspice_raw(path: &Path, wanted: &[String]) -> Result<(Signals, usiz
     Ok((out, npts))
 }
 
+/// Reader for QSPICE `.qraw` files (format: re/docs/qspice/qraw-format.md). The header is
+/// UTF-8 text like an LTspice raw header (plus `Abscissa:`, `.param` and `.alias` lines); the
+/// data is point-major float64. In complex files a leading time/frequency column is one real
+/// double and every other column a (re, im) pair. `.step` runs are concatenated, with each
+/// stepped parameter as an extra column of kind `parameter`; a run starts where a parameter
+/// value changes or the abscissa restarts.
+pub fn read_qspice_raw(path: &Path, wanted: &[String]) -> Result<(Signals, usize)> {
+    let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+    let (mark, binary) = match (find(&bytes, b"\nBinary:\n"), find(&bytes, b"\nValues:\n")) {
+        (Some(b), Some(v)) if v < b => (v, false),
+        (Some(b), _) => (b, true),
+        (None, Some(v)) => (v, false),
+        (None, None) => bail!("no data in {}", path.display()),
+    };
+    let header = String::from_utf8_lossy(&bytes[..mark + 1]).into_owned();
+    let data_at = mark + b"\nBinary:\n".len();
+    let mut flags = String::new();
+    let mut plotname = String::new();
+    let mut npts = 0usize;
+    let mut names: Vec<String> = Vec::new();
+    let mut kinds: Vec<String> = Vec::new();
+    let mut in_vars = false;
+    for line in header.lines() {
+        if in_vars {
+            if let Some(rest) = line.strip_prefix('\t') {
+                let t: Vec<&str> = rest.split('\t').collect();
+                names.push(t.get(1).copied().unwrap_or("").to_string());
+                kinds.push(t.get(2).copied().unwrap_or("").to_ascii_lowercase());
+                continue;
+            }
+            in_vars = false;
+        }
+        if let Some(v) = line.strip_prefix("Flags:") {
+            flags = v.to_ascii_lowercase();
+        } else if let Some(v) = line.strip_prefix("Plotname:") {
+            plotname = v.trim().to_ascii_lowercase();
+        } else if let Some(v) = line.strip_prefix("No. Points:") {
+            npts = v.trim().parse()?;
+        } else if line.starts_with("Variables:") {
+            in_vars = true;
+        }
+    }
+    let nv = names.len();
+    if nv == 0 {
+        bail!("no variables in {}", path.display());
+    }
+    let complex = flags.split_whitespace().any(|f| f == "complex");
+    let stepped = flags.split_whitespace().any(|f| f == "stepped");
+    let op = plotname.contains("operating point");
+    let real_x = complex && matches!(kinds[0].as_str(), "time" | "frequency");
+    // re/im per variable and point
+    let mut re = vec![Vec::with_capacity(npts); nv];
+    let mut im = vec![Vec::new(); nv];
+    if binary {
+        let per = if complex {
+            16 * nv - if real_x { 8 } else { 0 }
+        } else {
+            8 * nv
+        };
+        npts = npts.min((bytes.len() - data_at.min(bytes.len())) / per.max(1));
+        let f = |k: usize| f64::from_le_bytes(bytes[k..k + 8].try_into().unwrap());
+        for p in 0..npts {
+            let mut k = data_at + p * per;
+            for c in 0..nv {
+                re[c].push(f(k));
+                k += 8;
+                if complex && !(c == 0 && real_x) {
+                    im[c].push(f(k));
+                    k += 8;
+                } else if complex {
+                    im[c].push(0.0);
+                }
+            }
+        }
+    } else {
+        let text = String::from_utf8_lossy(&bytes[data_at.min(bytes.len())..]).into_owned();
+        let mut toks = text.split_whitespace();
+        let mut got = 0;
+        'outer: for _ in 0..npts {
+            let _idx = toks.next();
+            for c in 0..nv {
+                let Some(t) = toks.next() else { break 'outer };
+                let (a, b) = t.split_once(',').unwrap_or((t, "0"));
+                re[c].push(a.parse().unwrap_or(f64::NAN));
+                if complex {
+                    im[c].push(b.parse().unwrap_or(f64::NAN));
+                }
+            }
+            got += 1;
+        }
+        npts = got;
+        for c in 0..nv {
+            re[c].truncate(npts);
+            im[c].truncate(if complex { npts } else { 0 });
+        }
+    }
+    // run boundaries
+    let pcols: Vec<usize> = (0..nv).filter(|&c| kinds[c] == "parameter").collect();
+    let mut starts = vec![0usize];
+    if stepped {
+        for p in 1..npts {
+            let changed = pcols.iter().any(|&c| re[c][p] != re[c][p - 1]);
+            let restart = !op && re[0][p] < re[0][p - 1];
+            if changed || restart || op {
+                starts.push(p);
+            }
+        }
+    }
+    // QSPICE writes noise densities as power spectral densities ((V^2 or A^2)/Hz) under
+    // V(onoise_spectrum) / V(inoise_spectrum); the other engines write V/sqrt(Hz).
+    let psd = plotname.contains("noise spectral density");
+    let norm: Vec<String> = names
+        .iter()
+        .map(|n| match n.to_ascii_lowercase().as_str() {
+            "v(onoise_spectrum)" => "onoise".into(),
+            "v(inoise_spectrum)" => "inoise".into(),
+            _ => normalize_name(n),
+        })
+        .collect();
+    if psd {
+        for (c, n) in norm.iter().enumerate() {
+            if n == "onoise" || n == "inoise" {
+                re[c].iter_mut().for_each(|v| *v = v.max(0.0).sqrt());
+            }
+        }
+    }
+    let mut out = Signals::new();
+    for w in wanted {
+        let Some(idx) = norm.iter().position(|n| n == w) else {
+            continue;
+        };
+        let mut runs = Vec::new();
+        for (j, &s) in starts.iter().enumerate() {
+            let e = starts.get(j + 1).copied().unwrap_or(npts);
+            runs.push(Wave {
+                x: if op {
+                    vec![0.0; e - s]
+                } else {
+                    re[0][s..e].to_vec()
+                },
+                re: re[idx][s..e].to_vec(),
+                im: if complex {
+                    im[idx][s..e].to_vec()
+                } else {
+                    vec![]
+                },
+            });
+        }
+        out.insert(w.clone(), runs);
+    }
+    Ok((out, npts))
+}
+
+fn find(hay: &[u8], needle: &[u8]) -> Option<usize> {
+    hay.windows(needle.len()).position(|w| w == needle)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn qspice_raw_complex_and_stepped() {
+        let dir = std::env::temp_dir().join(format!("tsb_qraw_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        // AC: real frequency column, complex others
+        let mut b = b"Title: * t\nPlotname: AC Analysis\nFlags: complex\nNo. Variables: 2\nNo. Points: 2\nVariables:\n\t0\tFrequency\tfrequency\n\t1\tV(out)\tvoltage\nBinary:\n".to_vec();
+        for v in [10.0f64, 1.0, -1.0, 100.0, 0.5, -0.5] {
+            b.extend(v.to_le_bytes());
+        }
+        let p = dir.join("ac.qraw");
+        std::fs::write(&p, &b).unwrap();
+        let (s, n) = read_qspice_raw(&p, &["v(out)".into()]).unwrap();
+        assert_eq!(n, 2);
+        let w = &s["v(out)"][0];
+        assert_eq!(w.x, vec![10.0, 100.0]);
+        assert_eq!(w.re, vec![1.0, 0.5]);
+        assert_eq!(w.im, vec![-1.0, -0.5]);
+        // stepped transient, parameter column splits runs
+        let mut b = b"Title: * t\nPlotname: Transient Analysis\nFlags: real stepped\nNo. Variables: 3\nNo. Points: 4\nVariables:\n\t0\tTime\ttime\n\t1\tV(a)\tvoltage\n\t2\tR\tparameter\nBinary:\n".to_vec();
+        for v in [
+            0.0f64, 1.0, 1.0, 1.0, 2.0, 1.0, 0.0, 3.0, 2.0, 1.0, 4.0, 2.0,
+        ] {
+            b.extend(v.to_le_bytes());
+        }
+        let p = dir.join("st.qraw");
+        std::fs::write(&p, &b).unwrap();
+        let (s, _) = read_qspice_raw(&p, &["v(a)".into()]).unwrap();
+        assert_eq!(s["v(a)"].len(), 2);
+        assert_eq!(s["v(a)"][1].re, vec![3.0, 4.0]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     fn ramp() -> Wave {
         Wave {

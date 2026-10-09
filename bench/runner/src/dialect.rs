@@ -11,6 +11,9 @@
 //! - ngspice: `.options acct` so the iteration and time-point counters are printed.
 //! - Reference modes tighten the tolerances and cap the time step (see `Mode`).
 //! - `.save` of the needed signals for very large circuits.
+//! - QSPICE: VBIC is `level=4` as in ngspice. Otherwise nothing: its inductors are already ideal, it always writes float64 without
+//!   compression (and rejects `plotwinsize`), and `wave::read_qspice_raw` maps its names.
+//!   Cases using a model it doesn't have are not run on it (`engine_lacks`).
 
 use crate::case::{Analysis, Case};
 
@@ -57,7 +60,7 @@ pub fn translate(engine: &str, mode: Mode, case: &Case) -> String {
             out.push(format!("{t} Rser=0"));
             continue;
         }
-        if i > 0 && engine == "ngspice" && is_vbic_model(t) {
+        if i > 0 && matches!(engine, "ngspice" | "qspice") && is_vbic_model(t) {
             out.push(vbic_level_ngspice(t));
             continue;
         }
@@ -92,13 +95,32 @@ pub fn translate(engine: &str, mode: Mode, case: &Case) -> String {
     out.join("\n") + "\n"
 }
 
+/// A model the engine doesn't implement, if the case uses one: the case is then
+/// unsupported on that engine rather than a failure. QSPICE has no lossy-line `txl` model
+/// ("Unknown model type").
+pub fn engine_lacks(engine: &str, case: &Case) -> Option<&'static str> {
+    let uses_model = |kind: &str| {
+        case.netlist.lines().any(|l| {
+            let t: Vec<String> = l
+                .split_whitespace()
+                .map(|w| w.to_ascii_lowercase())
+                .collect();
+            t.len() >= 3 && t[0] == ".model" && t[2].split('(').next() == Some(kind)
+        })
+    };
+    match engine {
+        "qspice" if uses_model("txl") => Some("txl"),
+        _ => None,
+    }
+}
+
 /// A bipolar `.model` card that selects VBIC with LTspice's number (`Level=9`).
 fn is_vbic_model(line: &str) -> bool {
     let l = line.to_ascii_lowercase().replace(' ', "");
     l.starts_with(".model") && (l.contains("npn(") || l.contains("pnp(")) && l.contains("level=9")
 }
 
-/// ngspice numbers VBIC `level=4` (LTspice: 9); the parameter names are the same.
+/// ngspice and QSPICE number VBIC `level=4` (LTspice: 9); the parameter names are the same.
 fn vbic_level_ngspice(line: &str) -> String {
     let lower = line.to_ascii_lowercase();
     let Some(i) = lower.find("level") else {
@@ -166,6 +188,18 @@ mod tests {
             meta,
             netlist: net.into(),
         }
+    }
+
+    #[test]
+    fn qspice_lacks_txl() {
+        let c =
+            case("* t\nY1 a 0 b 0 ymod\n.model ymod txl r=10 l=9e-9 c=0.5e-12 length=12\n.end\n");
+        assert_eq!(engine_lacks("qspice", &c), Some("txl"));
+        assert!(!c.supports("qspice") && c.supports("ngspice"));
+        let q = translate("qspice", Mode::Default, &case("* t\nL1 a b 1u\n.end\n"));
+        assert!(q.contains("L1 a b 1u\n") && !q.contains(".options"));
+        let v = case("* t\n.model QV NPN(level=9 Is=1e-16)\n.end\n");
+        assert!(translate("qspice", Mode::Default, &v).contains("NPN(level=4 Is=1e-16)"));
     }
 
     #[test]
