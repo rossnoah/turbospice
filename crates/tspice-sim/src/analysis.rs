@@ -692,10 +692,27 @@ fn tran(
         // (the hmax before device limits: a CPL line's 17 ps cap does not
         // shrink it, oracle coverage p_cpl)
         let h = (hmax_user * 1e-5).min(1e-9);
-        if spec.tstep > 0.0 {
+        let h = if spec.tstep > 0.0 {
             h.min(spec.tstep / 100.0)
         } else {
             h
+        };
+        // LTspice computes the first step in single precision: its grid
+        // starts 9.9999994e-11, 1.9999999e-10, ... for hmax = 10u
+        // (f32(10u) * f32(1e-5)), 9.99999996e-12 for hmax = 1u (oracle:
+        // the transient goldens whose grid doubles from t = 0, e.g.
+        // coverage/directives/machine_state_out, models/sw/sw_tran_vh), and
+        // the offset stays in every later time point
+        if std::env::var_os("TSPICE_NO_F32_STEP").is_some() {
+            h
+        } else {
+            let h32 = ((hmax_user as f32) * 1e-5f32).min(1e-9f32);
+            let h32 = if spec.tstep > 0.0 {
+                h32.min((spec.tstep as f32) / 100.0f32)
+            } else {
+                h32
+            };
+            f64::from(h32)
         }
     });
     let mut hist = [h, h, h, h];
