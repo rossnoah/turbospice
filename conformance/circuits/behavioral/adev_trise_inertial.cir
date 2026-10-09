@@ -1,0 +1,18 @@
+* A-device AND with Td = 2 ns and Trise: input overlaps of 0.5, 1.5, 2.5 and 4 ns
+* tspice: tier=known-diff signals=V(y1),V(y2),V(y3),V(y4) reason="LTspice rejects output pulses shorter than Td (inertial delay) also when Trise is given: the 0.5 and 1.5 ns overlaps give no output pulse, 2.5 and 4 ns do; tspice passes all four with Trise (without Trise both engines reject the short ones). See re/docs/spec/answers.md"
+Va a 0 PWL(0 0 10n 0 10.01n 1)
+Vb1 b1 0 PWL(0 1 10.5n 1 10.51n 0)
+Vb2 b2 0 PWL(0 1 11.5n 1 11.51n 0)
+Vb3 b3 0 PWL(0 1 12.5n 1 12.51n 0)
+Vb4 b4 0 PWL(0 1 14n 1 14.01n 0)
+A1 a b1 0 0 0 0 y1 0 AND Vhigh=1 Vlow=0 Td=2n Trise=1n
+A2 a b2 0 0 0 0 y2 0 AND Vhigh=1 Vlow=0 Td=2n Trise=1n
+A3 a b3 0 0 0 0 y3 0 AND Vhigh=1 Vlow=0 Td=2n Trise=1n
+A4 a b4 0 0 0 0 y4 0 AND Vhigh=1 Vlow=0 Td=2n Trise=1n
+.tran 0 30n 0 0.01n
+.options numdgt=16 plotwinsize=0
+.meas tran m1 max V(y1)
+.meas tran m2 max V(y2)
+.meas tran m3 max V(y3)
+.meas tran m4 max V(y4)
+.end

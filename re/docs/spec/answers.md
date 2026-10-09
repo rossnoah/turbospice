@@ -1716,3 +1716,21 @@ Circuit (`conformance/circuits/behavioral/bsrc_noise_sense_only.cir`): `Vb b 0 0
 | Question | Answer |
 |---|---|
 | Is Rn's thermal noise propagated through the B-source that reads V(nz)? | No. LTspice's V(onoise) at 1 kHz is 4.0714e-9 V/rtHz, the noise of Rf alone; with `Rn` = 1e12 Ohm it is still 4.0714e-9. turbo-spice gives 5.7578e-9 (Rn and Rf), and 1.287e-4 with 1e12 Ohm. The same circuit inside a subcircuit, and with `V(b,gnd)`, behaves the same. When anything else connects to the node, LTspice propagates it: with an `E1 x 0 nz 0 1` buffer read by the B-source both give 5.7578e-9, and with an extra `E2 out2 0 nz 0 1` elsewhere in the circuit a B-source reading `V(n)` directly also does (5.7578e-9). So LTspice appears to drop resistors whose other node has no element connection, and a B-source's sensed node does not count as one. The library models (INA180, DRV5055) buffer their noise resistors with an E source. turbo-spice is unchanged (docs/parity/engine-todo.md). |
+
+## A-device inertial delay with `Trise` (library-2 workstream, 2026-10-08)
+
+Circuit `conformance/circuits/behavioral/adev_trise_inertial.cir`: AND gates with `Td=2n Trise=1n`,
+input A rising at 10 ns and input B falling 0.5, 1.5, 2.5 and 4 ns later.
+
+| Question | Answer |
+|---|---|
+| Does an A-device with `Trise` pass output pulses shorter than `Td`? | No. LTspice's `max V(y)` is 0, 0, 1, 1 for the 0.5, 1.5, 2.5 and 4 ns overlaps: pulses shorter than Td are rejected (inertial delay), as without Trise. turbo-spice gives 1, 1, 1, 1 with Trise (and 0 for a 0.1 ns overlap without Trise, like LTspice). Found with the 74LVC1G00/08 truth tables, whose simultaneous input changes made a 0.1 ns hazard; the tests now change one input at a time. |
+
+## B-source current convergence (library-2 workstream, 2026-10-08)
+
+Circuit: `Iz 0 k 1u` into the `LM4040-2.5` model (`library/sub/LM4040-2.5.sub`: a tanh bias current
+`Bb` plus a softplus shunt `Bsh` with 30 uV width and 0.18 Ohm slope).
+
+| Question | Answer |
+|---|---|
+| V(k) at 1 uA | LTspice 2.112 V (KCL holds: Bb carries the 1 uA). turbo-spice 2.4999975 V, where its own device currents are I(Bb) 39.9 uA and I(Bsh) 19.6 uA against the 1 uA source: Newton stopped on the node-voltage test (the 10 uV update is far below reltol*V) with a 59 uA KCL residual, because B-source currents get no convergence test. Same in the `.dc` sweep for 1-38 uA. turbo-spice is unchanged (docs/parity/engine-todo.md); `library/LM4040-*` are known-diff for it. |

@@ -611,6 +611,7 @@ def shunt_tests(name, r):
           ("vlow", g(vz), "1%", "still regulating at IZ,min"),
           ("vf", "0.65", "0.15", "forward drop at 1 mA (anode to cathode)")]
     L = header(name, name, "shunt reference", ds, ["V(k)"], ex)
+    L[1] = L[1].replace("tier=tolerance", "tier=known-diff reason=\"between 1 and 40 uA tspice stops Newton on the voltage test while the steep B-source currents still miss KCL by up to 60 uA (V(k) 2.4999 V at 1 uA, LTspice 2.11 V); docs/parity/engine-todo.md\"")
     L.append(f".lib {name}.sub")
     L += ["Iz 0 k 100u", f"X1 k 0 {name}", "If 0 f 1m", f"X2 0 f {name}"]
     L += [".save V(k) V(f)", ".dc Iz 0 20m 1u", ".options numdgt=16 plotwinsize=0",
@@ -783,7 +784,8 @@ def lvc_test(name, r):
     ds = f"TI SN{name} ({doc}), VCC = 3.3 V (3 V for VOH/VOL), CL = 15 pF"
     truth = {"nand": lambda a, b: 1 - a * b, "and": lambda a, b: a * b, "or": lambda a, b: max(a, b),
              "inv": lambda a, b: 1 - a}[fn]
-    combos = [(0, 0), (0, 1), (1, 0), (1, 1)] if n == 2 else [(0, 0), (1, 0)]
+    # Gray-code order: one input changes at a time (no hazard glitch to compare)
+    combos = [(0, 0), (0, 1), (1, 1), (1, 0)] if n == 2 else [(0, 0), (1, 0)]
     mid = (tmin + tmax) / 2
     ex = [(f"y{k}", g(3.3 * truth(a, b)), "0.05", f"Y for A = {a}" + (f", B = {b}" if n == 2 else ""))
           for k, (a, b) in enumerate(combos)]

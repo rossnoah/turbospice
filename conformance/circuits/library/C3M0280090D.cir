@@ -15,7 +15,7 @@
 * check: coss typ 2.6e-11 0.15 | Coss at VDS = 600 V (typical)
 * check: crss typ 3e-12 0.15 | Crss at VDS = 600 V (typical)
 * check: qg typ 9.7e-9 0.25 | Qg to VGS = 15 V, VDS = 400 V, ID = 7.5 A (typical)
-* tspice: tier=tolerance vars=any signals=V(th),V(d0),V(ga),V(gb),V(sd),V(bv),I(Vca),V(da),I(Vda),I(Vgi),V(gi),V(gq)
+* tspice: tier=known-diff reason="VDMOS capacitance ramps: with Cgd, Cgs and the series resistances together the drain and gate currents differ from LTspice's by 0.3-9 % (each capacitance alone agrees; docs/parity/engine-todo.md)" vars=any signals=V(th),V(d0),V(ga),V(gb),V(sd),V(bv),I(Vca),V(da),I(Vda),I(Vgi),V(gi),V(gq)
 .model C3M0280090D VDMOS(Rd=0.1697 Rs=0.05658 Rg=23.5 Vto=2.647 Kp=0.864 Lambda=0.002 Cgdmax=1.957e-10 Cgdmin=1.742e-12 A=0.1 Cgs=2.01e-10 Cjo=6.738e-10 M=0.5 Vj=0.7 Is=3.093e-15 N=4 Rb=0.3 BV=990 Vds=900 Ron=0.32 Qg=9.7e-9 mfg=Wolfspeed)
 * VGS(th): gate tied to drain, ID = 0.0012 A
 Ith 0 th 0.0012

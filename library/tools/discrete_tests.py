@@ -113,7 +113,11 @@ class T:
         # recovery) and picoampere leakage currents (round-off noise); their
         # .meas results are still compared.
         wave = [sg for sg in sigs if sg not in ("I(Drr)", "I(Vlk)", "I(Vwm)")]
-        h.append("* tspice: tier=tolerance vars=any" + (f" signals={','.join(wave)}" if wave else ""))
+        tier = "tolerance"
+        if p.get("known_diff"):
+            # an engine difference found with this part (docs/parity/engine-todo.md)
+            tier = 'known-diff reason="' + p["known_diff"].replace('"', "'") + '"'
+        h.append(f"* tspice: tier={tier} vars=any" + (f" signals={','.join(wave)}" if wave else ""))
         body = [self.model_text.rstrip("\n")] + self.lines
         tran = f".tran 0 {g(self.tstop)} 0" + (f" {g(self.maxstep)}" if self.maxstep else "")
         tail = [tran] + save + self.meas + [".options numdgt=16 plotwinsize=0", ".end"]
