@@ -463,3 +463,34 @@ A2 a b2 0 0 0 0 y2 0 AND Vhigh=1 Vlow=0 Td=2n Trise=1n
         max("V(y2)")
     );
 }
+
+/// A closed PWM loop with no DC equilibrium (bench power/buck_adev_loop):
+/// the switch on drives the OTA to its low clamp, which turns the SCHMITT
+/// off, and so on. LTspice still reports an operating point with the
+/// switch on and V(out) = 11.875 V; the logic is held at its last state
+/// instead of failing, and the run continues with a warning.
+#[test]
+fn op_of_logic_loop_without_equilibrium() {
+    let ds = run("t
+Vin vin 0 12
+.model SWM SW(Ron=0.02 Roff=1e7 Vt=2.5 Vh=0)
+Vref ref 0 1.25
+Vramp ramp 0 PULSE(0 1 0 9.99e-06 1e-8 0 1e-05)
+A1 fb ref 0 0 0 0 comp 0 OTA G=1e-4 Iout=100e-6 Vhigh=1.2 Vlow=-0.2
+Rc comp cz 50e3
+Cc cz 0 2e-9
+A2 comp ramp 0 0 0 0 pwm 0 SCHMITT Vt=0 Vh=1e-3 Vhigh=5 Vlow=0
+S1 vin sw pwm 0 SWM
+D1 0 sw DD
+.model DD D(Is=1e-12)
+L1 sw out 33e-6
+C1 out 0 100e-6
+RL out 0 2
+R1 out fb 3e3
+R2 fb 0 1e3
+.tran 2e-07 20u
+.end
+");
+    let out = real(&ds, "V(out)", 0);
+    assert!(close(out[0], 11.875, 1e-3), "{}", out[0]);
+}

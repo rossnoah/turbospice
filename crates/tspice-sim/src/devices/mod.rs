@@ -221,6 +221,16 @@ pub trait DeviceGroup: Send {
         false
     }
 
+    /// Operating point fallback for a loop whose logic has no consistent
+    /// state (a comparator closing a loop with no DC equilibrium): with
+    /// `Some(x)`, decide the logic outputs at the solution `x` (the
+    /// hysteresis memory being the decision of the last load, in `st`) and
+    /// hold them while the analog part is solved; with `None`, release
+    /// them. Returns the held levels (empty for groups without logic).
+    fn hold_logic(&mut self, _x: Option<&[f64]>, _st: &States) -> Vec<f64> {
+        Vec::new()
+    }
+
     /// Digital change lists from `tstart` on (`.digital` logic), for
     /// [`Run::digital`](tspice_wave::dataset::Run::digital).
     fn digital_traces(&self, _tstart: f64) -> Vec<tspice_wave::dataset::DigitalTrace> {

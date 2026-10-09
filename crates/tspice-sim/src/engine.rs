@@ -1349,6 +1349,87 @@ impl Engine {
     }
 
     fn op_solve(&mut self, use_ic: bool) -> Result<OpMethod, SimError> {
+        let err = match self.op_chain(use_ic) {
+            Ok(m) => return Ok(m),
+            Err(e) => e,
+        };
+        if !matches!(err, SimError::NoConvergence { .. }) {
+            return Err(err);
+        }
+        self.op_hold_logic(use_ic).ok_or(err)
+    }
+
+    /// Last resort for a loop closed through A-device logic with no DC
+    /// equilibrium (an error amplifier driving a PWM comparator whose ramp
+    /// is at its start value: switch on pulls the amplifier to one clamp,
+    /// which turns the switch off, and so on). Newton then cycles between
+    /// the two logic states. The logic is decided at the zero solution,
+    /// held while the analog part is solved, decided again at that
+    /// solution, and so on until the logic agrees with its solution (a
+    /// genuine operating point) or a logic state repeats; then the last
+    /// solution is kept and the transient starts from it, with a warning.
+    /// LTspice reports an operating point for such a loop as well
+    /// (bench/circuits/power/buck_adev_loop: Direct Newton, the switch on
+    /// and V(out) = 11.88 V; the comparator turns off at the first step).
+    fn op_hold_logic(&mut self, use_ic: bool) -> Option<OpMethod> {
+        const ROUNDS: usize = 8;
+        let x0 = vec![0.0; self.x.len()];
+        self.x.copy_from_slice(&x0);
+        self.states.s[0].iter_mut().for_each(|v| *v = 0.0);
+        let mut seen: Vec<Vec<f64>> = Vec::new();
+        let mut last: Option<(Vec<f64>, Vec<f64>, OpMethod)> = None;
+        let mut result = None;
+        for _ in 0..ROUNDS {
+            let mut held = Vec::new();
+            {
+                let x = std::mem::take(&mut self.x);
+                for g in self.groups.iter_mut() {
+                    held.extend(g.hold_logic(Some(&x), &self.states));
+                }
+                self.x = x;
+            }
+            if held.is_empty() {
+                break;
+            }
+            if let Some((x, _, m)) = &last {
+                if seen.last() == Some(&held) {
+                    // the logic agrees with its solution
+                    self.x.copy_from_slice(x);
+                    result = Some(*m);
+                    break;
+                }
+            }
+            if seen.contains(&held) {
+                // the logic cycles: keep the last solution
+                if let Some((x, st, m)) = last.take() {
+                    self.x.copy_from_slice(&x);
+                    self.states.s[0].copy_from_slice(&st);
+                    self.warnings.push(
+                        "operating point: the logic of the A-devices has no consistent state \
+                         (a loop with no DC equilibrium); starting from the last solution"
+                            .into(),
+                    );
+                    result = Some(m);
+                }
+                break;
+            }
+            seen.push(held);
+            match self.op_chain(use_ic) {
+                Ok(m) => last = Some((self.x.clone(), self.states.s[0].clone(), m)),
+                Err(_) => break,
+            }
+        }
+        // release: the transient decides from the held levels on (they are
+        // the levels of the last load)
+        let x = std::mem::take(&mut self.x);
+        for g in self.groups.iter_mut() {
+            g.hold_logic(None, &self.states);
+        }
+        self.x = x;
+        result
+    }
+
+    fn op_chain(&mut self, use_ic: bool) -> Result<OpMethod, SimError> {
         self.ichold.ic_active = use_ic;
         let base = self.dc_ctl(use_ic);
         // .nodeset: one solve with the nodes held, then release.

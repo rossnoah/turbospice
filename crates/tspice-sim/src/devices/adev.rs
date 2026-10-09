@@ -235,6 +235,9 @@ struct ADev {
     dl_time: f64,
     dl_k: u32,
     dl_d: Option<bool>,
+    /// Operating point only: logic level and count held fixed while the
+    /// analog part is solved (see [`DeviceGroup::hold_logic`]).
+    held: Option<(f64, f64)>,
 }
 
 /// Output stage of a digital device with Trise/Tfall (oracle, re/docs/spec/
@@ -472,6 +475,7 @@ impl ADevGroup {
             g7: 0.0,
             dep7: [0.0; 5],
             dl_time: f64::NAN,
+            held: None,
             dl_k: 0,
             dl_d: None,
         });
@@ -743,6 +747,21 @@ impl DeviceGroup for ADevGroup {
     fn kind(&self) -> &'static str {
         "A"
     }
+    fn hold_logic(&mut self, x: Option<&[f64]>, st: &States) -> Vec<f64> {
+        let mut out = Vec::new();
+        for d in &mut self.devs {
+            // flip-flops are reset at the operating point whatever their
+            // inputs, so there is nothing to hold
+            if !d.kind.digital() || matches!(d.kind, Kind::Dflop | Kind::Srflop) {
+                continue;
+            }
+            d.held = x.map(|x| d.decide(x, &st.s[0], false, None));
+            if let Some((l, c)) = d.held {
+                out.extend_from_slice(&[l, c]);
+            }
+        }
+        out
+    }
     fn save_extra(&self) -> Vec<f64> {
         // per device and output pin (7, 6): last level, transition (flag,
         // start, from, to, duration)
@@ -837,7 +856,10 @@ impl DeviceGroup for ADevGroup {
                         }
                         dsamp = d.dl_d;
                     }
-                    let (mut l, cnt) = d.decide(x, &c.st.s[1], tran, dsamp);
+                    let (mut l, cnt) = match d.held {
+                        Some(h) if !tran => h,
+                        _ => d.decide(x, &c.st.s[1], tran, dsamp),
+                    };
                     // At the operating point a flip-flop is reset whatever
                     // its inputs, and its /Q pin is the logic complement of
                     // 0 V rather than of Q (oracle: vhigh <= 0 gives /Q at
