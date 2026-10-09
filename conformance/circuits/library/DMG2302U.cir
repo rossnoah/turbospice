@@ -16,7 +16,7 @@
 * check: coss typ 6.45e-11 0.15 | Coss at VDS = 10 V (typical)
 * check: crss typ 5.77e-11 0.15 | Crss at VDS = 10 V (typical)
 * check: qg typ 7e-9 0.25 | Qg to VGS = 4.5 V, VDS = 10 V, ID = 3.6 A (typical)
-* tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),V(bv),I(Vca),V(da),I(Vda),I(Vgi),V(gi),V(gq)
+* tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),V(bv),V(gq)
 .model DMG2302U VDMOS(Rd=0.01755 Rs=0.005849 Rg=1.5 Vto=0.6988 Kp=73.03 Lambda=0.01 Cgdmax=7.769e-10 Cgdmin=2.087e-11 A=0.7943 Cgs=5.363e-10 Cjo=2.659e-11 M=0.5 Vj=0.7 Is=1.347e-8 N=1.2 Rb=0.1875 BV=22 Vds=20 Ron=0.027 Qg=7e-9 mfg=Diodes_Inc.)
 * VGS(th): gate tied to drain, ID = 5e-5 A
 Ith 0 th 5e-5
@@ -52,7 +52,7 @@ Vqq qq 0 10
 Rqq qq dq 2.778
 Mq dq gq 0 DMG2302U
 .tran 0 2.5e-5 0
-.save V(th) V(d0) V(d1) V(ga) V(gb) V(sd) V(bv) I(Vca) V(da) I(Vda) I(Vgi) V(gi) V(gq)
+.save V(th) V(d0) V(d1) V(ga) V(gb) V(sd) V(bv) I(Vca) I(Vda) I(Vgi) V(gq)
 .meas tran vth0 find V(th) at=0.5u
 .meas tran vth param abs(vth0)
 .meas tran vd0 find V(d0) at=0.5u
@@ -66,11 +66,11 @@ Mq dq gq 0 DMG2302U
 .meas tran vsd param abs(vsd0)
 .meas tran vbr0 find V(bv) at=0.5u
 .meas tran vbr param abs(vbr0)
-.meas tran igr find I(Vca) when V(da)=10
-.meas tran idr find I(Vda) when V(da)=10
+.meas tran igr avg I(Vca) from 1.5u to 2.5u
+.meas tran idr avg I(Vda) from 1.5u to 2.5u
 .meas tran crss param abs(igr)/1e6
 .meas tran coss param abs(idr)/1e6
-.meas tran igi find I(Vgi) when V(gi)=0
+.meas tran igi avg I(Vgi) from 1.5u to 2.5u
 .meas tran ciss param abs(igi)/1e6
 .meas tran tq trig at=5n targ V(gq) val=4.5 rise=1
 .meas tran qg param tq*0.0007

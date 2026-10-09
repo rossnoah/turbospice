@@ -20,7 +20,7 @@
 * check: crss max 1.1e-12 | Crss at VDS = 50 V (limit)
 * check: qg typ 7e-10 0.25 | Qg to VGS = 5 V, VDS = 50 V, ID = 1 A (typical)
 * check: qg max 9.1e-10 | Qg to VGS = 5 V, VDS = 50 V, ID = 1 A (limit)
-* tspice: tier=tolerance vars=any signals=V(th),V(d0),I(Vtd0),I(Vtd1),V(sd),V(bv),I(Vca),V(da),I(Vda),I(Vgi),V(gi),V(gq)
+* tspice: tier=tolerance vars=any signals=V(th),V(d0),I(Vtd0),I(Vtd1),V(sd),V(bv),V(gq)
 .model EPC2036 VDMOS(Rd=0.02406 Rs=0.008021 Rg=0.6 Vto=1.405 Kp=9.297 Lambda=0.005 Cgdmax=4.466e-11 Cgdmin=2.117e-13 A=0.7079 Cgs=7.43e-11 Cjo=4.196e-10 M=0.5 Vj=0.7 Is=5.439e-13 N=2 Rb=0.95 BV=110 Vds=100 Ron=0.062 Qg=7e-10 mfg=EPC)
 * VGS(th): gate tied to drain, ID = 0.0006 A
 Ith 0 th 0.0006
@@ -54,7 +54,7 @@ Vqq qq 0 50
 Rqq qq dq 50
 Mq dq gq 0 EPC2036
 .tran 0 2.5e-5 0
-.save V(th) V(d0) I(Vtd0) I(Vtd1) V(sd) V(bv) I(Vca) V(da) I(Vda) I(Vgi) V(gi) V(gq)
+.save V(th) V(d0) I(Vtd0) I(Vtd1) V(sd) V(bv) I(Vca) I(Vda) I(Vgi) V(gq)
 .meas tran vth0 find V(th) at=0.5u
 .meas tran vth param abs(vth0)
 .meas tran vd0 find V(d0) at=0.5u
@@ -67,11 +67,11 @@ Mq dq gq 0 EPC2036
 .meas tran vsd param abs(vsd0)
 .meas tran vbr0 find V(bv) at=0.5u
 .meas tran vbr param abs(vbr0)
-.meas tran igr find I(Vca) when V(da)=50
-.meas tran idr find I(Vda) when V(da)=50
+.meas tran igr avg I(Vca) from 1.5u to 2.5u
+.meas tran idr avg I(Vda) from 1.5u to 2.5u
 .meas tran crss param abs(igr)/1e6
 .meas tran coss param abs(idr)/1e6
-.meas tran igi find I(Vgi) when V(gi)=0
+.meas tran igi avg I(Vgi) from 1.5u to 2.5u
 .meas tran ciss param abs(igi)/1e6
 .meas tran tq trig at=5n targ V(gq) val=5 rise=1
 .meas tran qg param tq*7e-5

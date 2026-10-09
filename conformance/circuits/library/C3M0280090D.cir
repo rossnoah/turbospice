@@ -15,7 +15,7 @@
 * check: coss typ 2.6e-11 0.15 | Coss at VDS = 600 V (typical)
 * check: crss typ 3e-12 0.15 | Crss at VDS = 600 V (typical)
 * check: qg typ 9.7e-9 0.25 | Qg to VGS = 15 V, VDS = 400 V, ID = 7.5 A (typical)
-* tspice: tier=known-diff reason="VDMOS capacitance ramps: with Cgd, Cgs and the series resistances together the drain and gate currents differ from LTspice's by 0.3-9 % (each capacitance alone agrees; docs/parity/engine-todo.md)" vars=any signals=V(th),V(d0),V(ga),V(gb),V(sd),V(bv),I(Vca),V(da),I(Vda),I(Vgi),V(gi),V(gq)
+* tspice: tier=tolerance vars=any signals=V(th),V(d0),V(ga),V(gb),V(sd),V(bv),V(gq)
 .model C3M0280090D VDMOS(Rd=0.1697 Rs=0.05658 Rg=23.5 Vto=2.647 Kp=0.864 Lambda=0.002 Cgdmax=1.957e-10 Cgdmin=1.742e-12 A=0.1 Cgs=2.01e-10 Cjo=6.738e-10 M=0.5 Vj=0.7 Is=3.093e-15 N=4 Rb=0.3 BV=990 Vds=900 Ron=0.32 Qg=9.7e-9 mfg=Wolfspeed)
 * VGS(th): gate tied to drain, ID = 0.0012 A
 Ith 0 th 0.0012
@@ -49,7 +49,7 @@ Vqq qq 0 400
 Rqq qq dq 53.33
 Mq dq gq 0 C3M0280090D
 .tran 0 2.5e-5 0 5e-8
-.save V(th) V(d0) V(ga) V(gb) V(sd) V(bv) I(Vca) V(da) I(Vda) I(Vgi) V(gi) V(gq)
+.save V(th) V(d0) V(ga) V(gb) V(sd) V(bv) I(Vca) I(Vda) I(Vgi) V(gq)
 .meas tran vth0 find V(th) at=0.5u
 .meas tran vth param abs(vth0)
 .meas tran vd0 find V(d0) at=0.5u
@@ -61,11 +61,11 @@ Mq dq gq 0 C3M0280090D
 .meas tran vsd param abs(vsd0)
 .meas tran vbr0 find V(bv) at=0.5u
 .meas tran vbr param abs(vbr0)
-.meas tran igr find I(Vca) when V(da)=600
-.meas tran idr find I(Vda) when V(da)=600
+.meas tran igr avg I(Vca) from 1.5u to 2.5u
+.meas tran idr avg I(Vda) from 1.5u to 2.5u
 .meas tran crss param abs(igr)/1e6
 .meas tran coss param abs(idr)/1e6
-.meas tran igi find I(Vgi) when V(gi)=0
+.meas tran igi avg I(Vgi) from 1.5u to 2.5u
 .meas tran ciss param abs(igi)/1e6
 .meas tran tq trig at=5n targ V(gq) val=15 rise=1
 .meas tran qg param tq*0.00097

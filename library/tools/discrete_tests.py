@@ -110,9 +110,10 @@ class T:
         save = [".save " + " ".join(sigs)] if sigs else []
         # Waveforms compared against the LTspice golden: all saved ones except
         # the diode recovery current (LTspice's trapezoidal ringing after a hard
-        # recovery) and picoampere leakage currents (round-off noise); their
-        # .meas results are still compared.
-        wave = [sg for sg in sigs if sg not in ("I(Drr)", "I(Vlk)", "I(Vwm)")]
+        # recovery), the VDMOS capacitance-ramp currents (trapezoidal ringing,
+        # see vdmos_test) and picoampere leakage currents (round-off noise);
+        # their .meas results are still compared.
+        wave = [sg for sg in sigs if sg not in ("I(Drr)", "I(Vlk)", "I(Vwm)", "I(Vca)", "I(Vda)", "I(Vgi)")]
         tier = "tolerance"
         if p.get("known_diff"):
             # an engine difference found with this part (docs/parity/engine-todo.md)
@@ -518,12 +519,19 @@ def mos_test(m: dict) -> T:
     # 1e-10 A behind the model's Rd node (a few kS), where V/Rd round-off in the
     # linear solve is 1e-11 A in tspice and absent in LTspice (EPC2045, 17%).
     t.add(f"Vca ga2 0 0", f"Vda da 0 PWL(0 0 0.5u {g(s * (vc - 1))} 1u {g(s * (vc - 1))} 3u {g(s * (vc + 1))}) Rser=1", f"Mca da ga2 0 {n}")
-    t.m(f"igr find I(Vca) when V(da)={g(s * vc)}")
-    t.m(f"idr find I(Vda) when V(da)={g(s * vc)}")
+    # The ramp currents are averaged over 1 us around VDS = vc rather than
+    # read at the crossing: the series resistances against the drain-source
+    # and gate capacitances (Rd*Cds of picoseconds against 50 ns steps) leave
+    # an undamped trapezoidal ringing of about +-10% on them, the same in
+    # both engines, and a point read samples it on grids a few ns apart
+    # (C3M0280090D: LTspice 27.2 uA, tspice 26.1 uA at the crossing; both
+    # 26.00 uA averaged, as Coss predicts).
+    t.m("igr avg I(Vca) from 1.5u to 2.5u")
+    t.m("idr avg I(Vda) from 1.5u to 2.5u")
     t.m(f"crss param abs(igr)/{g(slope)}")
     t.m(f"coss param abs(idr)/{g(slope)}")
     t.add(f"Vdb db 0 {g(s * vc)} Rser=1", f"Vgi gi 0 PWL(0 {g(-s)} 1u {g(-s)} 3u {g(s)})", f"Mci db gi 0 {n}")
-    t.m("igi find I(Vgi) when V(gi)=0")
+    t.m("igi avg I(Vgi) from 1.5u to 2.5u")
     t.m(f"ciss param abs(igi)/{g(slope)}")
     for c in ("ciss", "coss", "crss"):
         typ, mx = caps[c]

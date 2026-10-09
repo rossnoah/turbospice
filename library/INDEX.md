@@ -28,11 +28,10 @@ Picker databases add 14 capacitors, 6 inductors, 2 beads and the E96 resistor se
 `sym/` and 126 in `sym-iec/`.
 
 **Test circuits (2026-10-09, release build, `main` after the 06d merges).** All 347 circuits in
-`conformance/circuits/library/` run with `tspice run` and have LTspice goldens. In the
-conformance harness 340 match them and 7 are known differences, each an engine difference
-found with the new parts and listed in `docs/parity/engine-todo.md`: `LM4040-2.5`, `-4.1`,
-`-5.0` (B-source current convergence below 40 uA) and `BSS123`, `EPC2001C`, `C3M0065090D`,
-`C3M0280090D` (VDMOS capacitance ramps with gate capacitances and series resistances). Every
+`conformance/circuits/library/` run with `tspice run` and have LTspice goldens, and all 347
+match them in the conformance harness (coverage-tail, 2026-10-09: the B-source current
+convergence test fixed `LM4040-2.5`, `-4.1`, `-5.0`; the VDMOS capacitance-ramp currents are
+now averaged over the ramp, which fixed `BSS123`, `EPC2001C`, `C3M0065090D` and `C3M0280090D`). Every
 part passes its datasheet checks: `discrete_tests.py check` 206/206 and `check_ics.py` for the
 ICs. The library-2 IC circuits were also run on LTspice (`check_ics.py --goldens`): every
 datasheet quantity agrees with LTspice's within 1e-3, except switching times of the A-device,

@@ -21,7 +21,7 @@
 * check: coss max 2.5e-11 | Coss at VDS = 25 V (limit)
 * check: crss typ 4e-12 0.15 | Crss at VDS = 25 V (typical)
 * check: crss max 5e-12 | Crss at VDS = 25 V (limit)
-* tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),V(bv),I(Vca),V(da),I(Vda),I(Vgi),V(gi)
+* tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),V(bv)
 .model 2N7002 VDMOS(Rd=0.6799 Rs=0.2266 Rg=5 Vto=2.066 Kp=0.4296 Lambda=0.02 Cgdmax=6.641e-11 Cgdmin=2e-12 A=0.5 Cgs=1.6e-11 Cjo=4.241e-11 M=0.5 Vj=0.7 Is=6.695e-11 N=1.2 Rb=1.913 BV=66 Vds=60 Ron=1.2 mfg=onsemi)
 * VGS(th): gate tied to drain, ID = 0.00025 A
 Ith 0 th 0.00025
@@ -51,7 +51,7 @@ Vdb db 0 25 Rser=1
 Vgi gi 0 PWL(0 -1 1u -1 3u 1)
 Mci db gi 0 2N7002
 .tran 0 4e-6 0
-.save V(th) V(d0) V(d1) V(ga) V(gb) V(sd) V(bv) I(Vca) V(da) I(Vda) I(Vgi) V(gi)
+.save V(th) V(d0) V(d1) V(ga) V(gb) V(sd) V(bv) I(Vca) I(Vda) I(Vgi)
 .meas tran vth0 find V(th) at=0.5u
 .meas tran vth param abs(vth0)
 .meas tran vd0 find V(d0) at=0.5u
@@ -65,11 +65,11 @@ Mci db gi 0 2N7002
 .meas tran vsd param abs(vsd0)
 .meas tran vbr0 find V(bv) at=0.5u
 .meas tran vbr param abs(vbr0)
-.meas tran igr find I(Vca) when V(da)=25
-.meas tran idr find I(Vda) when V(da)=25
+.meas tran igr avg I(Vca) from 1.5u to 2.5u
+.meas tran idr avg I(Vda) from 1.5u to 2.5u
 .meas tran crss param abs(igr)/1e6
 .meas tran coss param abs(idr)/1e6
-.meas tran igi find I(Vgi) when V(gi)=0
+.meas tran igi avg I(Vgi) from 1.5u to 2.5u
 .meas tran ciss param abs(igi)/1e6
 .options numdgt=16 plotwinsize=0
 .end
