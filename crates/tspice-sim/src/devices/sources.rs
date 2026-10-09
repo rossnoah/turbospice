@@ -39,7 +39,12 @@ fn waveform_of(e: &Element) -> Result<Waveform, SimError> {
         Some(s) => s.clone(),
         None => SourceSpec::Dc(param(e, &["dc", "value", "v", "i"]).unwrap_or(0.0)),
     };
-    Waveform::from_spec(&spec).map_err(|m| SimError::Setup(format!("{}: {m}", e.name)))
+    let mut w =
+        Waveform::from_spec(&spec).map_err(|m| SimError::Setup(format!("{}: {m}", e.name)))?;
+    if let Waveform::Pulse { halfsine, .. } = &mut w {
+        *halfsine = super::has_flag(e, "halfsine");
+    }
+    Ok(w)
 }
 
 #[derive(Debug, Clone)]

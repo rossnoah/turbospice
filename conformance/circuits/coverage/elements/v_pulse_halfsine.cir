@@ -1,5 +1,4 @@
 * V PULSE with the halfsine smoothing flag
-* tspice: tier=known-diff reason="PULSE halfsine flag is ignored by tspice (linear edges)"
 V1 a 0 PULSE(0 1 1u 1u 1u 2u 6u) halfsine
 R1 a 0 1k
 .tran 0 8u 0 10n
