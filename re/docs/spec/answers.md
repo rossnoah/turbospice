@@ -1401,3 +1401,4 @@ Circuits: coverage `p_cpl` (two lines, pulse from t=0, .tran 0 20n 0 0.05n) and 
 | Maximum step | The shortest modal delay in whole picoseconds: 17 ps for a 17.32 ps mode (LTspice's grid steps by exactly 17 ps). |
 | First step | dTmax*1e-5 of the user's maximum step (0.5 fs for 0.05 ns), not of the line-limited one. |
 | History times | Integer picoseconds truncated as in KSPICE (the first sub-ps steps add no history point: V(in1) keeps the pure instantaneous ratio until 1.024 ps), but times a hair below an integer count as that integer: plain truncation of 1019.9999999 ps leaves a 1e-6 V residual after each edge where LTspice settles to 1e-15 V. With both, the two circuits agree to 1e-10. |
+| TXL (Y element) | The same round-off guard on its integer-ps times: coverage `y_txl` goes from 0.7 % (`.meas v1` -1.4247e-3 vs -1.4345e-3 V) to 3e-6. |

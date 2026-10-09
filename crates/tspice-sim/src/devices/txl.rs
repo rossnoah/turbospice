@@ -363,8 +363,11 @@ impl Ktxl {
     /// initial state).
     pub fn load(&mut self, t_now: f64, h: f64, x0: (f64, f64, f64, f64)) -> Stamp {
         let h1 = 0.5 * h;
-        let time2 = (t_now * 1e12) as i64;
-        let mut time = ((t_now - h) * 1e12) as i64;
+        // whole picoseconds, truncated with a guard against round-off just
+        // below an integer (as for CPL, re/docs/spec/answers.md)
+        let ps = |t: f64| (t * 1e12 + 1e-6).floor() as i64;
+        let time2 = ps(t_now);
+        let mut time = ps(t_now - h);
 
         // first loop of TXLload: commit the last accepted point
         if self.dc_given {
