@@ -1447,7 +1447,8 @@ Oracle: `coverage/models/bsim3/bsim3_noise_nlev` (level 8, L=0.5u W=5u, kf=1e-25
 `.step param pv list 0 1 3` on `nlev`). LTspice's BSIM3 takes the HSPICE-style `nlev` like
 levels 1-3: nlev=0 is the SPICE2 flicker form Kf·Id^Af/(f^Ef·Cox·Leff²) (the BSIM3 noiMod=1
 form), nlev=1 the area form Kf·Id^Af/(f^Ef·Cox·Weff·Leff) (exactly a tenth of nlev=0 at
-W/L = 10), nlev=3 the flicker Kf·gm²/(f^Af·Cox·Weff·Leff) with the channel noise
+W/L = 10), nlev=2 and 3 the flicker Kf·gm²/(f^Ef·Cox·Weff·Leff) (f^Ef, not f^Af:
+`bsim3_noise_nlev_afef` with af=1.3 ef=0.9 follows f^-0.9), nlev=3 with the channel noise
 8kT/3·β·Vgst·(1+a+a²)/(1+a)·gdsnoi, β = ueff·Cox·Weff/Leff, Vgst = Vgs − Vth, a = 1 − Vds/Vgst
 below saturation. Both match LTspice to 4e-8 relative.
 
