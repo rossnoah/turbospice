@@ -78,7 +78,11 @@ pub fn digital_json(path: &std::path::Path) -> Value {
         return json!({ "runs": [] });
     }
     let word = |v: u64, width: u32| -> Value {
-        if width <= 52 { json!(v) } else { json!(v.to_string()) }
+        if width <= 52 {
+            json!(v)
+        } else {
+            json!(v.to_string())
+        }
     };
     let runs: Vec<Value> = r
         .runs()
@@ -156,7 +160,10 @@ mod tests {
         let raw = dir.join("c.raw");
         std::fs::write(&raw, b"not read").unwrap();
         // no store: no runs
-        assert_eq!(call("wave_digital", json!({ "path": raw })).unwrap()["runs"], json!([]));
+        assert_eq!(
+            call("wave_digital", json!({ "path": raw })).unwrap()["runs"],
+            json!([])
+        );
         let ds = Dataset {
             title: "t".into(),
             analysis: AnalysisKind::Transient,
@@ -181,7 +188,13 @@ mod tests {
                         name: "D(w)".into(),
                         width: 64,
                         bits: vec![],
-                        changes: vec![(0.0, LogicWord { aval: u64::MAX, bval: 0 })],
+                        changes: vec![(
+                            0.0,
+                            LogicWord {
+                                aval: u64::MAX,
+                                bval: 0,
+                            },
+                        )],
                     },
                 ],
             }],

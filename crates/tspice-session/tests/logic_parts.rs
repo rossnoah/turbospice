@@ -59,7 +59,10 @@ fn counter_dac_example_runs_with_exact_edges() {
         .map(|t| t["name"].as_str().unwrap())
         .collect();
     for want in ["D(clk)", "D(q0)", "D(q3)"] {
-        assert!(names.iter().any(|n| n.eq_ignore_ascii_case(want)), "{want} not in {names:?}");
+        assert!(
+            names.iter().any(|n| n.eq_ignore_ascii_case(want)),
+            "{want} not in {names:?}"
+        );
     }
     // no "no path to ground" noise for the logic-only nets
     let log = out.log;

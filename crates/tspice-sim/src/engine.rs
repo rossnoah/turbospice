@@ -663,12 +663,7 @@ impl Engine {
                     && dig_nets.contains(ckt.nodes[n].as_str())
             };
             let topo = crate::topology::analyze_with(
-                &renamed,
-                &pin_wires,
-                &grounded,
-                n_nodes,
-                &node_name,
-                &unnamed,
+                &renamed, &pin_wires, &grounded, n_nodes, &node_name, &unnamed,
             )
             .map_err(SimError::Setup)?;
             float_nodes = topo.float_nodes;
