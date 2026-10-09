@@ -98,6 +98,13 @@ struct Jfet {
     vcrit: f64,
     k: Kernel<NC>,
     op: Op,
+    /// Impact-ionization current of the last evaluation in saturation.
+    /// While the channel is cut off or not saturated the circuit carries
+    /// none, but LTspice still reports this held value in Id and Ig (oracle,
+    /// coverage jfet_dc1: I(Vg) is not minus the sum of the Ig there).
+    ion_hold: f64,
+    /// The held value reported at the present point (0 when active).
+    ion_report: f64,
 }
 
 impl Jfet {
@@ -156,19 +163,30 @@ impl Jfet {
 
     /// Impact-ionization factor `alpha * Vdif * exp(-Vk/Vdif)` with
     /// `Vdif = Vds - (Vgs - Vto)` (oracle).
-    fn ionization(&self, vgs: D, vds: D) -> D {
+    /// `None` (hold the last value) when cut off or not saturated.
+    fn ionization(&self, vgs: D, vds: D) -> Option<D> {
         let m = &self.m;
         if m.alpha == 0.0 {
-            return D::cst(0.0);
+            return Some(D::cst(0.0));
+        }
+        if vgs.v - self.t_vto <= 0.0 {
+            return None;
         }
         let vdif = vds - (vgs - self.t_vto);
         if vdif.v <= 0.0 {
-            return D::cst(0.0);
+            return None;
         }
-        m.alpha * vdif * (-m.vk / vdif).exp()
+        Some(m.alpha * vdif * (-m.vk / vdif).exp())
     }
 
+    #[cfg(test)]
     fn eval(&self, u: &[f64; NC], gmin: f64) -> ([D; 5], [D; 2], Op) {
+        self.eval_ion(u, gmin).0
+    }
+
+    /// As [`Self::eval`], also returning the new held ionization current.
+    #[allow(clippy::type_complexity)]
+    fn eval_ion(&self, u: &[f64; NC], gmin: f64) -> (([D; 5], [D; 2], Op), Option<f64>) {
         let x: [D; NC] = std::array::from_fn(|k| D::var(u[k], k));
         let (vgs, vgd) = (x[UGS], x[UGD]);
         let vds = vgs - vgd;
@@ -177,17 +195,18 @@ impl Jfet {
         let rev = vds.v < 0.0;
         // channel current drain -> source and ionization current from the
         // drain-side (source-side in reverse mode) to the gate
-        let (ich, iion, vgst, vdsn) = if !rev {
+        let hold = |f: Option<D>, c: D| match f {
+            Some(f) => (c * f, Some((c * f).v)),
+            None => (D::cst(0.0), None),
+        };
+        let ((ich, iion, vgst, vdsn), new_hold) = if !rev {
             let c = self.channel(vgs, vds);
-            (c, c * self.ionization(vgs, vds), vgs.v - self.t_vto, vds.v)
+            let (ii, h) = hold(self.ionization(vgs, vds), c);
+            ((c, ii, vgs.v - self.t_vto, vds.v), h)
         } else {
             let c = self.channel(vgd, -vds);
-            (
-                -c,
-                c * self.ionization(vgd, -vds),
-                vgd.v - self.t_vto,
-                -vds.v,
-            )
+            let (ii, h) = hold(self.ionization(vgd, -vds), c);
+            ((-c, ii, vgd.v - self.t_vto, -vds.v), h)
         };
         let gdpr = if self.m.rd > 0.0 {
             self.area / self.m.rd
@@ -229,7 +248,7 @@ impl Jfet {
             igs: igs.v,
             igd: igd.v,
         };
-        (i, q, op)
+        ((i, q, op), new_hold)
     }
 
     /// Current into external terminal `t` (D, G or S), merging the internal
@@ -326,6 +345,8 @@ impl JfetGroup {
             vcrit: 0.0,
             k,
             op: Op::default(),
+            ion_hold: 0.0,
+            ion_report: 0.0,
         };
         dev.update_temp(p.temp);
         self.devs.push(dev);
@@ -388,7 +409,14 @@ impl DeviceGroup for JfetGroup {
                     u[j] = v;
                 }
             }
-            let (i, q, op) = d.eval(&u, gmin);
+            let ((i, q, op), hold) = d.eval_ion(&u, gmin);
+            match hold {
+                Some(h) => {
+                    d.ion_hold = h;
+                    d.ion_report = 0.0;
+                }
+                None => d.ion_report = d.ion_hold,
+            }
             let pz = |x: D| Dual {
                 v: pol * x.v,
                 d: x.d,
@@ -471,8 +499,9 @@ impl DeviceGroup for JfetGroup {
     fn eval_outputs(&self, _x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             let i = &d.k.itot;
-            out.push(d.ext(i, TD));
-            out.push(d.ext(i, TG));
+            let held = d.m.pol * d.ion_report;
+            out.push(d.ext(i, TD) + held);
+            out.push(d.ext(i, TG) - held);
             out.push(d.ext(i, TS));
         }
     }

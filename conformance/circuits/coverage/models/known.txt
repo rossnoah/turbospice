@@ -56,7 +56,6 @@ igbt_noise_kf tier=known-diff reason="unsupported: IGBT noise sources (v(Z.sid)/
 igbt_noise_kfn tier=known-diff reason="unsupported: IGBT noise sources (v(Z.sid)/v(Z.fid), kfn) not modelled"
 types_igbt tier=known-diff reason="wrong-result: IGBT reverse conduction (Vc=-15 V) and PIGBT differ: LTspice 9.5 A, ours ~0"
 # JFET / MESFET
-jfet_dc1 tier=known-diff reason="unsupported: JFET impact-ionisation gate current alpha/vk not modelled (Ig nA vs pA); alpha=1e-2 also moves Id 6%"
 jfet_dc3 tier=known-diff reason="wrong-result: instance m does not scale the junction gmin leakage (LTspice scales everything by m)"
 mesfet_dc1 tier=known-diff reason="small-diff: rd=0: reported source current Is at Vds<0 differs (LTspice 0, ours 16 mA)"
 mesfet_dc3 tier=known-diff reason="wrong-result: instance m does not scale the junction gmin leakage"

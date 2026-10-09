@@ -1,5 +1,4 @@
 * JFET NJF, dc bench: vto vt0 beta lambda b alpha vk is
-* tspice: tier=known-diff reason="unsupported: JFET impact-ionisation gate current alpha/vk not modelled (Ig nA vs pA); alpha=1e-2 also moves Id 6%"
 Vd d 0 0
 Vg g 0 0
 Jbase d g 0 MB

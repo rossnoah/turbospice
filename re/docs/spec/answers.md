@@ -1312,3 +1312,12 @@ From the LTspice 26.1.1 goldens of `conformance/circuits/coverage/` (circuit nam
 | RES `noise=0` (`res_noise_noise`) | The resistor is noiseless but `v(R)` stays in the raw (zero). An instance `noise=0` is ignored. |
 | `.noise` order of resistors with a model | After the resistors without a model (`v(R2)` before `v(R1.r)` when only R1 has a RES card). |
 | LTRA maximum time step (`ltra_tran_len`) | Half the shortest line delay: lines with delays 0.25, 1 and 5 ns step every 125 ps. |
+
+## JFET impact ionization `alpha`, `vk` (options workstream, 2026-10-08)
+
+Oracle: coverage `jfet_dc1` (`.dc Vd -1 9 2 Vg -3 0.5 0.5`, rd=rs=1, alpha 1e-5..1e-1, vk 2..50).
+
+| Question | Answer |
+|---|---|
+| Current | In saturation (Vgs-Vto > 0 and Vdif = Vds - (Vgs - Vto) > 0, at the internal nodes; the source side in reverse mode) the channel current Ich adds Ich*alpha*Vdif*exp(-vk/Vdif) from drain to gate, to 1e-3. |
+| Outside saturation | The circuit carries no ionization current, but LTspice keeps reporting the last value computed in saturation in Id and Ig: after Vd=9 V at Vg=-1.5 V the next points (Vg=-1 V, Vd=-1 and 1 V) report Ig = -1.68e-6 A while I(Vg) is 1.4e-10 A. The held value persists through cut-off points (Vg=-2.5 V). |
