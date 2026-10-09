@@ -217,8 +217,8 @@ checked within ±5 to 35% depending on the quantity, and limits are checked as l
 | PMBT3906 | BJT PNP | Nexperia | `cmp/standard.bjt` | `pnp` | Nexperia PMBT3906 | pass 12/12 |  |
 | PMBT2222A | BJT NPN | Nexperia | `cmp/standard.bjt` | `npn` | Nexperia PMBT2222A | pass 12/12 |  |
 | PMBT2907A | BJT PNP | Nexperia | `cmp/standard.bjt` | `pnp` | Nexperia PMBT2907A | pass 12/12 |  |
-| TIP41C | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi TIP41/TIP42 series (TIP41A/D, Rev. 12) | pass 10/10 |  |
-| TIP42C | BJT PNP | onsemi | `cmp/standard.bjt` | `pnp` | onsemi TIP41/TIP42 series (TIP41A/D, Rev. 12) | pass 10/10 |  |
+| TIP41C | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi TIP41/TIP42 series (TIP41A/D, Rev. 12) | pass 11/11 |  |
+| TIP42C | BJT PNP | onsemi | `cmp/standard.bjt` | `pnp` | onsemi TIP41/TIP42 series (TIP41A/D, Rev. 12) | pass 11/11 |  |
 | D44H11 | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi D44H/D45H series (D44H/D, Rev. 14) | pass 7/7 |  |
 | D45H11 | BJT PNP | onsemi | `cmp/standard.bjt` | `pnp` | onsemi D44H/D45H series (D44H/D, Rev. 14) | pass 7/7 |  |
 | MJL3281A | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi MJL3281A/MJL1302A (MJL3281A/D, Rev. 12) | pass 9/9 |  |

@@ -334,6 +334,12 @@ def bjt_fixtures(t: T, b: dict, part: str, inst: str = "Q"):
         t.check("vbe", "typ", [typ, 0.05], cond + " (typical)")
     if mx is not None:
         t.check("vbe", "max", [mx], cond + " (limit)")
+    if b.get("vbe_low"):
+        ic, vce, typ = b["vbe_low"]
+        t.add("Vbl bl 0 0", f"Iel el 0 {g(s * ic)}", f"Vcel cl 0 {g(s * max(vce - typ, 0.3))}", f"{inst}l cl bl el {part}")
+        t.m("vel find V(el) at=0.5u")
+        t.m("vbelow param abs(vel)")
+        t.check("vbelow", "typ", [typ, 0.05], f"VBE at IC = {g(ic)} A, VCE = {g(vce)} V (typical, from the figure)")
     t.add("* saturation: IC and IB forced")
     for k, (ic, ib, typ, mx) in enumerate(b["vcesat"]):
         t.add(f"Ics{k} 0 cs{k} {g(s * ic)}", f"Ibs{k} 0 bs{k} {g(s * ib)}", f"{inst}s{k} cs{k} bs{k} 0 {part}")
