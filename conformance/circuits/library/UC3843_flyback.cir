@@ -1,0 +1,59 @@
+* UC3843 PWM controller model (library/sub/UC3843.sub): 24 V -> 5 V, 1 A flyback (application check)
+* tspice: tier=tolerance signals=V(out),V(comp) reltol=0.4
+* Non-isolated feedback (output divider into VFB) to keep the loop simple; the
+* targets are what the design must do, not a datasheet table.
+* Lp = 150 uH, Np:Ns = 3:1 (k = 0.995), RCD clamp, Rsense = 0.33 ohm (3 A limit),
+* RT = 10k, CT = 1.8 nF (about 100 kHz), type II compensation from COMP to VFB.
+* expect: vout 5 3%         output voltage, average over 2.6-3.0 ms
+* expect: fsw 100k 8%       switching frequency (1.72/(RT*CT) = 96 kHz)
+* expect: ripple 0 0.15     output ripple, peak-to-peak (ESR 20 mohm times the secondary peak current dominates)
+* expect: dcomp 0 0.05     COMP variation over 2.6-3.0 ms (a stable loop: no subharmonic or limit cycle)
+* expect: ilim 3.03 15%     primary peak current at start-up (1 V / 0.33 ohm)
+.lib UC3843.sub
+.model MSW VDMOS(Rd=40m Rs=10m Kp=20 Vto=3 Lambda=0.01 Cgdmax=400p Cgdmin=30p Cgs=800p Cjo=300p Is=1p Rb=20m BV=110)
+.model DOUT D(Is=20u N=1.05 Rs=20m Cjo=300p)
+.model DCL D(Is=1n N=1.8 Rs=0.5 Cjo=20p Tt=20n)
+Vin vin 0 24
+Vcc vcc 0 12
+X1 comp vfb cs rtct 0 gate vcc vref UC3843
+Rt vref rtct 10k
+Ct rtct 0 1.8n
+Cvref vref 0 100n
+* power stage
+Lp vin drain 150u Rser=50m
+Ls 0 sec 16.67u Rser=10m
+K1 Lp Ls 0.995
+Rg gate g 10
+M1 drain g src src MSW
+Rsense src 0 0.33
+Rf src cs 1k
+Cf cs 0 470p
+* RCD clamp for the leakage energy
+Dcl drain clp DCL
+Rcl clp vin 10k
+Ccl clp vin 10n
+* output rectifier and filter
+Dout sec out DOUT
+Cout out 0 220u Rser=20m
+Rload out 0 5
+* feedback divider and type II compensation
+Rtop out vfb 10k
+Rbot vfb 0 10k
+Rc comp cc 22k
+Cc cc vfb 22n
+Cp comp vfb 470p
+.save V(out) V(comp) V(gate) I(Lp)
+.tran 0 3m 0 50n
+.options numdgt=16 plotwinsize=0
+.meas tran vout avg V(out) from=2.6m to=3m
+.meas tran vmax max V(out) from=2.6m to=3m
+.meas tran vmin min V(out) from=2.6m to=3m
+.meas tran ripple param vmax-vmin
+.meas tran t1 when V(gate)=6 rise=200
+.meas tran t2 when V(gate)=6 rise=250
+.meas tran fsw param 50/(t2-t1)
+.meas tran ilim max I(Lp) from=0.05m to=0.5m
+.meas tran cmax max V(comp) from=2.6m to=3m
+.meas tran cmin min V(comp) from=2.6m to=3m
+.meas tran dcomp param cmax-cmin
+.end

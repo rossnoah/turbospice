@@ -1,0 +1,49 @@
+* GenericBoost regulator model (library/sub/GenericBoost.sub): 5 V -> 12 V, 0.3 A
+* tspice: tier=tolerance signals=V(out),V(cc),V(out2) reltol=0.4
+* Targets are the model's own specification (generic part, see the .sub header).
+* Vout = 1.0*(1 + 110k/10k) = 12 V; L = 4.7 uH, Cout = 22 uF; Rc = 20k, Cc = 4.7 nF.
+* expect: vout 12 1.5%      output voltage, average over 1.6-2.0 ms
+* expect: fsw 600k 2%       switching frequency
+* expect: ripple 0 60m      output ripple, peak-to-peak
+* expect: tss 0.8m 0.3m     soft start: VOUT reaches 90 % of its rise between 0.5 ms and Tss = 1 ms
+* expect: ilpk 2.5 20%      inductor peak current in overload (Ilim = 2.5 A)
+.lib GenericBoost.sub
+.model DSCH D(Is=10u N=1.1 Rs=30m Cjo=200p)
+Vin vin 0 5
+X1 vin vin fb comp sw 0 GenericBoost
+L1 vin sw 4.7u Rser=20m
+D1 sw out DSCH
+C1 out 0 22u Rser=5m
+Rload out 0 40
+Rtop out fb 110k
+Rbot fb 0 10k
+Rc comp cc 20k
+Cc cc 0 4.7n
+Cp comp 0 47p
+* B: same converter, load stepped to 6 ohm at 1.8 ms -> current limit
+X2 vin vin fb2 comp2 sw2 0 GenericBoost
+L2 vin sw2 4.7u Rser=20m
+D2 sw2 out2 DSCH
+C2 out2 0 22u Rser=5m
+Rload2 out2 0 40
+Rtop2 out2 fb2 110k
+Rbot2 fb2 0 10k
+Rc2 comp2 cc2 20k
+Cc2 cc2 0 4.7n
+S1 out2 ld sh 0 SLOAD
+Rld ld 0 6
+Vsh sh 0 PWL(0 0 1.8m 0 1.801m 1)
+.model SLOAD SW(Ron=10m Roff=1G Vt=0.5)
+.save V(out) V(cc) V(out2) V(sw) I(L2)
+.tran 0 2.1m 0 20n
+.options numdgt=16 plotwinsize=0
+.meas tran vout avg V(out) from=1.6m to=2.0m
+.meas tran vmax max V(out) from=1.6m to=2.0m
+.meas tran vmin min V(out) from=1.6m to=2.0m
+.meas tran ripple param vmax-vmin
+.meas tran t1 when V(sw)=6 rise=800
+.meas tran t2 when V(sw)=6 rise=900
+.meas tran fsw param 100/(t2-t1)
+.meas tran tss when V(out)=11.3 rise=1
+.meas tran ilpk max I(L2) from=1.9m to=2.1m
+.end

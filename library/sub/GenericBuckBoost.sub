@@ -1,0 +1,73 @@
+* TurboSpice GenericBuckBoost: four-switch synchronous buck-boost regulator,
+* peak current mode, behavioural.
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Generic part (no single datasheet). Typical of 2.5-5.5 V input, 2 A switch,
+* 1 MHz synchronous buck-boost regulators with four integrated switches (the
+* output can be above or below the input, same polarity):
+*   one inductor from SW1 to SW2; during the on time A (VIN-SW1) and C (SW2-GND)
+*   conduct, during the off time B (SW1-GND) and D (SW2-VOUT): the four switches
+*   always work together ("buck-boost mode"), so VOUT/VIN = D/(1-D);
+*   fixed-frequency peak current mode on the switch-A current with slope
+*   compensation, transconductance error amplifier (COMP pin), 0.5 V reference
+*   with soft start (Tss), cycle-by-cycle current limit (Ilim), maximum duty
+*   cycle (Dmax), dead time Tdead between the switch pairs (the body diodes of
+*   B and D carry the inductor current then), enable (EN > 1.2 V) and UVLO.
+* The rectification is synchronous, so the inductor current can reverse at light
+* load (forced continuous conduction). Vout = Vref*(1 + Rtop/Rbot).
+* Not modelled: the buck-only and boost-only modes of real parts (which switch
+* two of the four switches at a time near VIN = VOUT), power-save mode,
+* output disconnect in shutdown, thermal limits.
+*
+* Pins: VIN EN FB COMP SW1 SW2 VOUT GND
+.subckt GenericBuckBoost vin en fb comp sw1 sw2 vout gnd params: Fsw=1Meg Vref=0.5 Gm=0.2m
++ Iea=50u Ri=0.5 Vslope=0.6 Ron=0.06 Ilim=2 Dmax=0.85 Tss=0.5m UVLO=2.3 Iq=50u Tdead=10n
+* enable and undervoltage lockout (smooth logic levels, 0..1 V)
+Bon on 0 V=0.5*(1+tanh((V(en,gnd)-1.2)/0.05))*0.5*(1+tanh((V(vin,gnd)-UVLO)/0.1))
+* clock: set pulse (also the blanking time), slope ramp, maximum-duty reset
+Vclk clk 0 PULSE(0 1 0 1n 1n 40n {1/Fsw})
+Vrmp rmp 0 PULSE(0 1 0 {1/Fsw-2n} 1n 0 {1/Fsw})
+Vmd md 0 PULSE(0 1 {Dmax/Fsw} 1n 1n {(1-Dmax)/Fsw-3n} {1/Fsw})
+* soft start: ss charges toward 1.2*Vref and reaches Vref at Tss (restarts on EN)
+Bss 0 ss I=(time>0)*(V(on)*(1.2*Vref-V(ss))*1n*1.792/Tss-(1-V(on))*V(ss)*1m)
+Css ss 0 1n
+Rss ss 0 1G
+* transconductance error amplifier into COMP, clamped to 0..2 V
+Bea gnd comp I=limit(Gm*(min(V(ss),Vref)-V(fb,gnd)),-Iea,Iea)
+Dch comp ch GenericBuckBoost_DCL
+Vch ch gnd 2
+Dcl gnd comp GenericBuckBoost_DCL
+Rfb fb gnd 100Meg
+* switch-A current sense and the reset conditions (PWM, current limit, max duty)
+Bi isw 0 V=V(ga)*V(vin,sw1)/Ron
+Brp rp 0 V=0.5*(1+tanh((Ri*V(isw)+Vslope*V(rmp)-V(comp,gnd))/5m))
+Bri ri 0 V=0.5*(1+tanh((V(isw)-Ilim)/10m))
+Br r 0 V=1-(1-V(rp))*(1-V(ri))*(1-V(md))
+* PWM latch (sharp), fast state node ql
+Bq q 0 V=0.5*(1+tanh(60*((time>0)*(V(clk)+(1-V(clk))*(1-V(r))*V(ql))-0.5)))
+Rql q ql 1k
+Cql ql 0 1p
+* dead time: qd is ql delayed by about Tdead; the on pair (A, C) needs both
+* high, the off pair (B, D) both low
+Rqd ql qd 1k
+Cqd qd 0 {Tdead/0.693/1k}
+Bgon gon 0 V=V(on)*0.5*(1+tanh(100*(min(V(ql),V(qd))-0.5)))
+Bgoff goff 0 V=V(on)*0.5*(1+tanh(100*(0.5-max(V(ql),V(qd)))))
+Rga gon ga 1k
+Cga ga 0 2p
+Rgb goff gb 1k
+Cgb gb 0 2p
+* the four switches (A, B on SW1; C, D on SW2) and the body diodes of B and D
+Bsa vin sw1 I=V(ga)*V(vin,sw1)/Ron
+Bsb sw1 gnd I=V(gb)*V(sw1,gnd)/Ron
+Bsc sw2 gnd I=V(ga)*V(sw2,gnd)/Ron
+Bsd sw2 vout I=V(gb)*V(sw2,vout)/Ron
+Db gnd sw1 GenericBuckBoost_DB
+Dd sw2 vout GenericBuckBoost_DB
+Rsw1 sw1 gnd 100Meg
+Rsw2 sw2 gnd 100Meg
+* quiescent current
+Bqi vin gnd I=Iq*0.5*(1+tanh((V(vin,gnd)-1.5)/0.2))
+.model GenericBuckBoost_DCL D(Is=1e-14 N=0.5)
+.model GenericBuckBoost_DB D(Is=1e-12 N=1.2 Rs=50m Cjo=100p)
+.ends GenericBuckBoost

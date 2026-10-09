@@ -1,0 +1,42 @@
+* GenericBuckBoost regulator model (library/sub/GenericBuckBoost.sub): 3.3 V, 0.5 A from 3.0 V and from 4.2 V
+* tspice: tier=tolerance signals=V(outa),V(outb) reltol=0.4
+* Targets are the model's own specification (generic part, see the .sub header).
+* Vout = 0.5*(1 + 560k/100k) = 3.3 V; L = 2.2 uH, Cout = 22 uF; Rc = 40k, Cc = 1 nF.
+* expect: vouta 3.3 1.5%    output voltage from VIN = 3.0 V (boost side), average over 0.8-1.0 ms
+* expect: voutb 3.3 1.5%    output voltage from VIN = 4.2 V (buck side), average over 0.8-1.0 ms
+* expect: fsw 1Meg 2%       switching frequency
+* expect: ripplea 0 40m     output ripple at VIN = 3.0 V, peak-to-peak
+* expect: duty 0.524 10%    duty cycle at VIN = 3.0 V (ideal VOUT/(VIN + VOUT) = 0.524)
+.lib GenericBuckBoost.sub
+Vina vina 0 3.0
+XA vina vina fba compa s1a s2a outa 0 GenericBuckBoost
+La s1a s2a 2.2u Rser=20m
+Ca outa 0 22u Rser=5m
+Rla outa 0 6.6
+Rta outa fba 560k
+Rba fba 0 100k
+Rca compa cca 40k
+Cca cca 0 1n
+Vinb vinb 0 4.2
+XB vinb vinb fbb compb s1b s2b outb 0 GenericBuckBoost
+Lb s1b s2b 2.2u Rser=20m
+Cb outb 0 22u Rser=5m
+Rlb outb 0 6.6
+Rtb outb fbb 560k
+Rbb fbb 0 100k
+Rcb compb ccb 40k
+Ccb ccb 0 1n
+.save V(outa) V(outb) V(s1a)
+.tran 0 1m 0 10n
+.options numdgt=16 plotwinsize=0
+.meas tran vouta avg V(outa) from=0.8m to=1m
+.meas tran voutb avg V(outb) from=0.8m to=1m
+.meas tran vmax max V(outa) from=0.8m to=1m
+.meas tran vmin min V(outa) from=0.8m to=1m
+.meas tran ripplea param vmax-vmin
+.meas tran t1 when V(s1a)=1.5 rise=800
+.meas tran t2 when V(s1a)=1.5 rise=900
+.meas tran fsw param 100/(t2-t1)
+.meas tran tf when V(s1a)=1.5 fall=800
+.meas tran duty param (tf-t1)*fsw
+.end

@@ -1,0 +1,77 @@
+* TurboSpice UC3843: UC3843-class current-mode PWM controller (flyback, forward,
+* boost), 8.4 V / 7.6 V UVLO, behavioural.
+* Clean-room behavioural model (MIT OR Apache-2.0). Not a vendor model.
+*
+* Source: Texas Instruments UC1842/3/4/5 datasheet (SLUS223H), Electrical
+* Characteristics and Detailed Description (VCC = 15 V, RT = 10k, CT = 3.3 nF,
+* typical):
+*   VREF 5 V (1 mA), load regulation 6 mV for 1-20 mA, short circuit -100 mA;
+*   oscillator f = 1.72/(RT*CT) (52 kHz), 1.7 V peak-to-peak on RT/CT,
+*     discharge current 6 mA (sets the dead time);
+*   error amplifier: VFB 2.5 V at VCOMP = 2.5 V, AVOL 90 dB, unity-gain bandwidth
+*     1 MHz, COMP sink 6 mA, source 0.8 mA, COMP high 6 V, low 0.7 V;
+*   current sense: gain 3 V/V, maximum input 1 V, delay to output 150 ns
+*     (the COMP voltage is level-shifted by two diode drops, 1.4 V here, and
+*     divided by 3);
+*   output: low 0.1 V at 20 mA sink and 1.5 V at 200 mA, high 13.5 V at 20 and
+*     200 mA source (VCC = 15 V), rise and fall 25 ns into 1 nF;
+*   UVLO: on at 8.4 V, off at 7.6 V; start-up current 0.5 mA, operating
+*     current 11 mA; maximum duty cycle 97 %.
+* Oscillator thresholds: the RT/CT ramp runs between 1.0 V and 2.7 V (1.7 V
+* peak-to-peak, placed so that RT = 10k, CT = 3.3 nF give 52 kHz).
+* Structure: CT charges through the external RT from VREF and is discharged by
+* Idis between the thresholds (a hysteretic comparator); the output is off while
+* CT discharges. The PWM latch is set during the discharge and reset when ISENSE
+* reaches the current-sense threshold. Below the UVLO threshold VREF and the
+* oscillator are off and OUTPUT is held low.
+* Not modelled: the VCC zener clamp, ISENSE leading-edge noise, thermal effects.
+*
+* Pins: COMP VFB ISENSE RT/CT GND OUTPUT VCC VREF (8-pin package order)
+.subckt UC3843 comp vfb isense rtct gnd out vcc vref params: Von=8.4 Voff=7.6 Idis=6m Vh=2.7
++ Vl=1.0 Iq=11m Istart=0.5m Gea=3.2m Rea=10Meg Cea=500p Rup=1 Rdn=7.5 Ipk=1
+* UVLO comparator with hysteresis (state uv, 0..1)
+Buv uv0 0 V=0.5*(1+tanh((V(vcc,gnd)-Voff-(Von-Voff)*(1-V(uv)))/20m))
+Ruv uv0 uv 1k
+Cuv uv 0 2p
+* VREF: 5 V linear regulator from VCC (6 mV load regulation to 20 mA, -100 mA short)
+Bvr vcc vref I=V(uv)*limit(3.3*(5-V(vref,gnd)),0,100m)
+Rvr vref gnd 1Meg
+* supply current: start-up current below UVLO, operating current above
+Bcc vcc gnd I=Istart+(Iq-Istart)*V(uv)
+* oscillator: hysteretic discharge of CT between Vh and Vl
+Bd d0 0 V=0.5*(1+tanh((V(rtct,gnd)-Vl-(Vh-Vl)*(1-V(d)))/10m))
+Rd d0 d 1k
+Cd d 0 2p
+Bdis rtct gnd I=(time>0)*Idis*max(V(d),1-V(uv))*limit(V(rtct,gnd)/0.2,0,1)
+* error amplifier: transconductance into a clamped integrator, COMP output stage
+Bea 0 e I=Gea*(2.5-V(vfb,gnd))
+Rea e 0 {Rea}
+Cea e 0 {Cea}
+Deh e eh UC3843_DCL
+Veh eh 0 6.2
+Del el e UC3843_DCL
+Vel el 0 0.5
+Bco gnd comp I=V(uv)*limit((V(e)-V(comp,gnd))/100,-6m,0.8m)
+Rco comp gnd 10Meg
+Rfbi vfb gnd 10Meg
+* current-sense comparator: threshold (VCOMP - 1.4 V)/3, clamped to 0..1 V;
+* the reset goes through a 150 ns delay (RC)
+Bcs cs0 0 V=0.5*(1+tanh((V(isense,gnd)-min(max((V(comp,gnd)-1.4)/3,0),1))/5m))
+Rcs cs0 cs 1k
+Ccs cs 0 {150n/0.693/1k}
+Bres r 0 V=0.5*(1+tanh(40*(V(cs)-0.5)))
+Iis gnd isense 2u
+* PWM latch: set while CT discharges, reset by the current-sense comparator
+Bq q 0 V=0.5*(1+tanh(60*((V(d)+(1-V(d))*(1-V(r))*V(ql))-0.5)))
+Rql q ql 1k
+Cql ql 0 1p
+* output stage: on when the latch is set and CT is charging; 25 ns edges into 1 nF
+Bg g0 0 V=V(uv)*0.5*(1+tanh(100*(V(ql)*(1-V(d))-0.5)))
+Rg g0 g 1k
+Cg g 0 8p
+Bup vcc out I=V(g)*limit((V(vcc,out)-1.5)/Rup,0,Ipk)
+Bdn out gnd I=(1-V(g))*min(V(out,gnd)/Rdn,Ipk)
+Rout out gnd 1Meg
+Cout out gnd 10p
+.model UC3843_DCL D(Is=1e-14 N=0.05)
+.ends UC3843

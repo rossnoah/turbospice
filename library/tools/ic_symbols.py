@@ -177,6 +177,42 @@ def buck():
     s.save("PowerProducts/GenericBuck")
 
 
+def boost():
+    s = Sym()
+    s.rect(-64, -64, 64, 64)
+    box_pins(s, [(-80, -32, "VIN", 1, "L"), (-80, 32, "EN", 2, "L"), (80, 32, "FB", 3, "R"),
+                 (0, 80, "COMP", 4, "B"), (80, -32, "SW", 5, "R"), (-32, 80, "GND", 6, "B")])
+    s.win(0, 0, -72, "Bottom").win(3, 0, 104, "Top")
+    part(s, "GenericBoost", "Peak-current-mode PWM boost regulator, 600 kHz, 2.5 A switch (generic, "
+         "behavioural; external rectifier diode)", "Fsw=600k Vref=1 Ilim=2.5 Tss=1m")
+    s.save("PowerProducts/GenericBoost")
+
+
+def buck_boost():
+    s = Sym()
+    s.rect(-64, -80, 64, 80)
+    box_pins(s, [(-80, -48, "VIN", 1, "L"), (-80, 48, "EN", 2, "L"), (80, 48, "FB", 3, "R"),
+                 (16, 96, "COMP", 4, "B"), (-32, -96, "SW1", 5, "T"), (32, -96, "SW2", 6, "T"),
+                 (80, -48, "VOUT", 7, "R"), (-32, 96, "GND", 8, "B")])
+    s.win(0, 0, -112, "Bottom").win(3, 0, 120, "Top")
+    part(s, "GenericBuckBoost", "Four-switch synchronous buck-boost regulator, 1 MHz, 2 A, peak current "
+         "mode (generic, behavioural; inductor from SW1 to SW2)", "Fsw=1Meg Vref=0.5 Ilim=2 Tss=0.5m")
+    s.save("PowerProducts/GenericBuckBoost")
+
+
+def uc3843():
+    s = Sym()
+    s.rect(-80, -80, 80, 80)
+    s.arc(-16, -96, 16, -64, 16, -80, -16, -80)            # pin-1 notch
+    box_pins(s, [(-96, -48, "COMP", 1, "L"), (-96, -16, "VFB", 2, "L"), (-96, 16, "ISENSE", 3, "L"),
+                 (-96, 48, "RT/CT", 4, "L"), (96, 48, "GND", 5, "R"), (96, 16, "OUTPUT", 6, "R"),
+                 (96, -16, "VCC", 7, "R"), (96, -48, "VREF", 8, "R")])
+    s.win(0, 0, -104, "Bottom").win(3, 0, 104, "Top")
+    part(s, "UC3843", "Current-mode PWM controller for flyback/forward/boost, 8.4/7.6 V UVLO, "
+         "1 A gate drive (UC3843-class)")
+    s.save("PowerProducts/UC3843")
+
+
 def gate_driver():
     s = Sym()
     triangle(s, -32, 32, 16, 112)
@@ -344,6 +380,9 @@ def main():
     shunt_ref("LM4040-4.1", "4.096 V precision shunt reference, 50 uA minimum current (LM4040-class)")
     shunt_ref("LM4040-5.0", "5.0 V precision shunt reference, 65 uA minimum current (LM4040-class)")
     buck()
+    boost()
+    buck_boost()
+    uc3843()
     gate_driver()
     opto()
     logic_gate("74HC04", "inv", "CMOS inverter (74HC04-class, one of six)")
