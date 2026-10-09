@@ -1,0 +1,24 @@
+* TL072 maximum peak output voltage vs load resistance, +-15 V (TI SLOS080W Fig. 5-43,
+* legacy TL07x): output overdriven positive (VID = +1 V), RL to ground.
+* Supply current at +-5 V (Fig. 5-49).
+.options tnom=25
+.temp 25
+.lib TL072.sub
+Vp vp 0 15
+Vn vn 0 -15
+Vh h 0 1
+X1 h 0 vp vn o1 TL072
+R1 o1 0 200
+X2 h 0 vp vn o2 TL072
+R2 o2 0 400
+X3 h 0 vp vn o3 TL072
+R3 o3 0 1k
+Vp5 vp5 0 5
+Vn5 vn5 0 -5
+X4 0 o4 vp5 vn5 o4 TL072
+.op
+.meas op vom200 find V(o1)
+.meas op vom400 find V(o2)
+.meas op vom1k find V(o3)
+.meas op icc5 find -I(Vp5)
+.end

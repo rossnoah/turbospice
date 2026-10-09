@@ -78,6 +78,11 @@ def read_log(path):
         text = raw.decode("utf-8", "replace")
     res = {}
     for line in text.splitlines():
+        # `.four`: the first trace's THD in percent, as `thd_pct`
+        m = re.match(r"^Total Harmonic Distortion:\s*([-+0-9.eE]+)%", line)
+        if m:
+            res.setdefault("thd_pct", float(m.group(1)))
+            continue
         # TRIG/TARG results: `name=<value> FROM <t1> TO <t2>`
         m = re.match(r"^(\w+)=(\S+) FROM ", line)
         if m:

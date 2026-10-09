@@ -1,0 +1,18 @@
+* TL072 small-signal voltage-follower step (TI SLOS080W AC table, legacy rise-time row:
+* VI = 20 mV, CL = 100 pF, RL = 2 k: tr 0.1 us, overshoot 20 %; Fig. 5-56). +-15 V.
+* Times and overshoot are taken from the settled levels, so the model's offset does not count.
+.options tnom=25
+.temp 25
+.lib TL072.sub
+Vp vp 0 15
+Vn vn 0 -15
+Vin in 0 PULSE(0 20m 1u 1n 1n 5u 20u)
+X1 in out vp vn out TL072
+RL out 0 2k
+CL out 0 100p
+.tran 0 4u 0 1n
+.meas tran v0 find V(out) at=0.9u
+.meas tran v1 find V(out) at=4u
+.meas tran tr trig V(out) val={0.1*20m+3m} rise=1 targ V(out) val={0.9*20m+3m} rise=1
+.meas tran vmax max V(out) from=1u to=4u
+.end
