@@ -27,9 +27,9 @@ Picker databases add 14 capacitors, 6 inductors, 2 beads and the E96 resistor se
 (`cmp/`, see [Component databases](#component-databases-cmp)). There are 197 symbols in
 `sym/` and 126 in `sym-iec/`.
 
-**Test circuits (2026-10-08, release build, after library-2).** All 344 circuits in
+**Test circuits (2026-10-09, release build, `main` after the 06d merges).** All 347 circuits in
 `conformance/circuits/library/` run with `tspice run` and have LTspice goldens. In the
-conformance harness 337 match them and 7 are known differences, each an engine difference
+conformance harness 340 match them and 7 are known differences, each an engine difference
 found with the new parts and listed in `docs/parity/engine-todo.md`: `LM4040-2.5`, `-4.1`,
 `-5.0` (B-source current convergence below 40 uA) and `BSS123`, `EPC2001C`, `C3M0065090D`,
 `C3M0280090D` (VDMOS capacitance ramps with gate capacitances and series resistances). Every
