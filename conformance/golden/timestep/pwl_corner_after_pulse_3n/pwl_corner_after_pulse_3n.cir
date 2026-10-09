@@ -1,0 +1,9 @@
+* PULSE corner at 5.01u followed by PWL corner 5.01u+3n
+* tspice: tier=tolerance points=0 signals=V(a),V(b) reason="the step cut by the PWL corner counts as the plan cut at the next PULSE corner (5.02u): 0.1 x that plan follows"
+Vt t 0 PULSE(0 1 2u 10n 10n 3u 8u)
+V1 a 0 PWL(0 0 1u 1 {5.01u+3n} 1 5.6u 0.5 6u 0.2)
+R1 a b 1k
+C1 b 0 1n
+.tran 0 9u 0 100n
+.options numdgt=16 plotwinsize=0
+.end
