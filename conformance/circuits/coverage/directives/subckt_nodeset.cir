@@ -1,0 +1,23 @@
+* .nodeset inside a subckt: bistable latch picks the hinted state
+V1 vdd 0 5
+X1 vdd q qb L
+X2 vdd q2 qb2 L2
+.subckt L vdd q qb
+R1 vdd q 10k
+R2 vdd qb 10k
+Q1 q qb 0 QN
+Q2 qb q 0 QN
+.nodeset V(q)=5 V(qb)=0
+.model QN NPN
+.ends
+.subckt L2 vdd q qb
+R1 vdd q 10k
+R2 vdd qb 10k
+Q1 q qb 0 QN
+Q2 qb q 0 QN
+.nodeset V(q)=0 V(qb)=5
+.model QN NPN
+.ends
+.op
+.options numdgt=16 plotwinsize=0
+.end

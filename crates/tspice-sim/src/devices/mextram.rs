@@ -836,7 +836,9 @@ impl Mextram {
         let mut xiex = D::cst(0.0);
         let mut xisub = D::cst(0.0);
         let (fex, xnbex);
-        if p.exmod == 1.0 {
+        // any non-zero EXMOD is the extended model (504.8 has only 0 and 1;
+        // oracle: LTspice gives exmod=2 the exmod=1 currents, mextram_dc2)
+        if p.exmod != 0.0 {
             iex *= 1.0 - p.xext;
             isub *= 1.0 - p.xext;
             let xg1 = if0 * e_vbc3;
@@ -939,7 +941,7 @@ impl Mextram {
         let qepi = 0.5 * qepi0 * xi_w * (p0star + pw + 2.0);
         let mut qex = t.taur_t * 0.5 * (qb0 * nbex + qepi0 * pwex) / (t.taub_t + t.tepi_t);
         let mut xqex = D::cst(0.0);
-        if p.exmod == 1.0 {
+        if p.exmod != 0.0 {
             qex *= 1.0 - p.xext;
             let xg2 = 4.0 * e_vbc3_vdc;
             let xpwex = xg2 / (1.0 + (1.0 + xg2).sqrt());
@@ -1070,6 +1072,16 @@ impl MextramGroup {
         let term = vec![c, b, em, s, 0, 0, 0, 0, 0, 0, 0];
         let mut k = Kernel::new(term, CTRL.to_vec(), QBR.to_vec());
         k.n_check = 4;
+        // the internal nodes' net currents are KCL residuals of large
+        // branch currents; with DEG=1e-9 their round-off alone exceeds
+        // abstol at the operating point (coverage `mextram_dcauto1`)
+        k.no_check = (1 << TE1)
+            | (1 << TB1)
+            | (1 << TB2)
+            | (1 << TC1)
+            | (1 << TC2)
+            | (1 << TC3)
+            | (1 << TC4);
         let area = param(e, &["area"]).unwrap_or(1.0);
         let m = param(e, &["m"]).unwrap_or(1.0);
         let mut d = Mextram {
@@ -1242,7 +1254,7 @@ impl DeviceGroup for MextramGroup {
                 },
             );
             push("Iex", cur(TB1, TC4), two_q * o.iex.abs());
-            let xe = if p.exmod == 1.0 { p.xext } else { 0.0 };
+            let xe = if p.exmod != 0.0 { p.xext } else { 0.0 };
             push(
                 "Iexfl",
                 cur(TB1, TC4),

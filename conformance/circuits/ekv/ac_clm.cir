@@ -1,10 +1,9 @@
 * EKV 2.6 small signal with channel-length modulation (LAMBDA > 0): gate, drain, source and bulk admittances over weak, moderate and strong
 * inversion, linear and saturation, NMOS and PMOS. LTspice stamps the gate row of the charge
 * model as three capacitors (g-d, g-s, g-b, twice the EKV charge derivatives) and no intrinsic
-* d-s/d-b/s-b capacitances. With channel-length modulation and velocity saturation
-* LTspice's small-signal transconductance differs from the derivative of its DC current
+* d-s/d-b/s-b capacitances. With channel-length modulation LTspice's small-signal gm/gms/gmb
+* are not the derivatives of its DC current: its derivative of dV^2 is the true one over Vt
 * (re/docs/spec/answers.md). The .ac raw has no EKV terminal currents.
-* tspice: tier=known-diff reason="LTspice's small-signal gm/gmb with LAMBDA>0 and velocity saturation differ from the derivative of its DC current (sign flip in the linear region)"
 Vg1 g1 0 0.3 AC {ag}
 Vd1 d1 0 0.05 AC {ad}
 Vs1 s1 0 0 AC {as}

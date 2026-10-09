@@ -1,5 +1,4 @@
 * P coupled lossy lines (undocumented KSPICE CPL model), two conductors
-* tspice: tier=known-diff reason="P (CPL coupled lines) is not supported by tspice: the P letter is rejected at parse time"
 V1 a 0 PULSE(0 1 0 1n 1n 5n 100n)
 R1 a in1 50
 R3 0 in2 50

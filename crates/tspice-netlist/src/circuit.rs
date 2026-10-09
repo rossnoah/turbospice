@@ -209,6 +209,10 @@ pub enum ElementKind {
     FraProbe,         // &
     /// Y: KSPICE lossy line (`.model txl`); LTspice accepts it.
     Txl,
+    /// P: KSPICE coupled lossy lines (`.model cpl`). Nodes: N inputs, the
+    /// input reference, N outputs, the output reference. Matrix model
+    /// parameters list the upper triangle: `r`, `r#1`, `r#2`, ...
+    Cpl,
     /// A `.machine` block (states, rules, outputs; see
     /// `elab::machine` for the element layout).
     Machine,

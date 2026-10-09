@@ -103,7 +103,7 @@ const NAMES: [(&str, f64); NP] = [
     ("rci", 0.1),
     ("vo", 0.0),
     ("gamm", 0.0),
-    ("hrcf", 0.0),
+    ("hrcf", 1.0),
     ("rbx", 0.1),
     ("rbi", 0.1),
     ("re", 0.1),
@@ -823,10 +823,14 @@ impl DeviceGroup for VbicGroup {
     fn eval_outputs_ac(&self, x: &[Complex64], w: f64, out: &mut Vec<Complex64>) {
         // AC: the terminal currents (oracle: Ic equals the current of the
         // collector load, unlike the DC/transient report)
+        // LTspice reports them divided by the instance area (oracle,
+        // coverage vbic_ac5: area=0.1 gives ten times the collector load
+        // current, area=2 half of it; m is not divided out)
         for d in &self.devs {
             let i = d.k.ac_currents(x, w);
+            let area = d.scale / d.m;
             for t in [TC, TB, TE, TS] {
-                out.push(i[t]);
+                out.push(i[t] / area);
             }
         }
     }

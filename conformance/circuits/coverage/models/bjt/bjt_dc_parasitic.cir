@@ -1,0 +1,16 @@
+* BJT parasitic substrate PNP: p_renode=0 knee at g=1/Rb, p_renode=1 emitter behind Rb, with Rco and Iss
+Vb b 0 0.8
+Vc c 0 0
+Q0 c b 0 M0
+Q1 c b 0 M1
+Q2 c b 0 M2
+Q3 c b 0 M3
+Q4 c b 0 M4
+.model M0 NPN(Rb=1k p_renode=0)
+.model M1 NPN(Rb=10k p_renode=0)
+.model M2 NPN(Rb=1k p_renode=0 p_bf=10)
+.model M3 NPN(Rb=1k p_renode=1)
+.model M4 NPN(Rb=500 Rc=50 Re=2 iss=1e-15 p_bf=5 Rco=100 gamma=1e-10)
+.dc Vb 0.4 1.0 0.02
+.options numdgt=16 plotwinsize=0
+.end

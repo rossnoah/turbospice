@@ -1,5 +1,4 @@
 * MOSFET BSIM4 (level 14), ac bench: rgatemod xrcrg1 xrcrg2 ngcon rbodymod rbpb rbpd rbps rbdb rbsb trnqsmod acnqsmod
-* tspice: tier=known-diff reason="unsupported: acnqsmod=1 (AC NQS) not modelled; up to 15% at 10 GHz"
 Vdd vdd 0 3
 Vg g 0 1.2 AC 1
 Vb b 0 -0.5

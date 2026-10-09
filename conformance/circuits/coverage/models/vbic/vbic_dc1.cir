@@ -1,5 +1,5 @@
 * BJT VBIC (level 9), dc bench: is nf nr ibei nei iben nen ibci
-* tspice: tier=known-diff reason="small-diff: VBIC is=1e-14 high-injection current 2% off"
+* tspice: tier=known-diff reason="small-diff (LTspice convergence): is=1e-13 at Vc=5 V, Vb=1.1 and 1.2 V: LTspice Ic is not monotonic (0.3092, 0.3056, 0.3121 A) where tspice gives 0.3115, 0.3121, 0.3121 A; the points before and after agree to 1e-14"
 Vb b 0 0
 Vc c 0 0
 Qbase c b 0 MB

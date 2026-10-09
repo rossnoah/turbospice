@@ -1,5 +1,4 @@
 * BJT Gummel-Poon, dc bench: vceo mfg p_renode
-* tspice: tier=known-diff reason="unsupported: p_renode (parasitic substrate PNP options) ignored; substrate current Is(Q) is 19 mA in LTspice, 0 here"
 Vb b 0 0
 Vc c 0 0
 Qbase c b 0 MB

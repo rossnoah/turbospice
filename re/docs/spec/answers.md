@@ -669,8 +669,11 @@ Circuits: `conformance/circuits/bsim3/`, `conformance/circuits/bsim4/`.
   model card; BSIM4 `trnqsMod=1`): output waveforms match the Berkeley charge-deficit model.
   The reported terminal currents leave out the channel-charge path through the NQS node (they
   are the quasi-static charge currents). Step control includes the NQS charge for BSIM4 but
-  not for BSIM3 (`conformance/bsim4/nqs_tran` time points). `acnqsMod` has no effect on
-  BSIM4 small-signal results (BSIM3: ~1e-6 differences only).
+  not for BSIM3 (`conformance/bsim4/nqs_tran` time points). BSIM4 `acnqsMod=1` (model or
+  instance) is the Berkeley AC NQS model: no effect at low frequency, but at 1-10 GHz the
+  drain voltage of a 5 kohm-loaded device differs by up to 7% from the QS model (coverage
+  `bsim4_ac4`, `bsim4_ac5`; an earlier note here said it had no effect). BSIM3: not modelled
+  (`bsim3_ac3`).
 - `.step param vd list ...` combined with `.ac list <one frequency>` produces a .raw whose
   runs cannot be separated (single-point runs); use at least two frequencies.
 
@@ -1291,10 +1294,12 @@ Oracle runs (eng-models workstream, 2026-10-08), conformance `ekv/` (`dc_iv`, `d
 |---|---|
 | Levels | 12, 44 and 55 give identical results. |
 | Drain current | DC currents agree to 1e-4 in strong inversion and ~2e-3 deep in weak inversion with Vt = kT/q (CODATA). Differences from the published equations: the reverse saturation voltage uses `Vt*(ln(Vc/2Vt) - 1.0)` instead of `- 0.6` (fitted: the argument of the reverse normalized current in saturation is 0.8 higher than with -0.6, at every bias and Ucrit); `UCRIT` defaults to 1e8; `THETA` is not used while `E0` has its (non-zero) default. |
+| `EKVINT` | Non-zero selects the simple interpolation function i = ln^2(1 + e^(v/2)) for the forward and reverse normalized currents (coverage `ekv_dcauto1`, `Mekvint1`/`Mekvint2` with ekvint=1e-9 and 1e-7: drain currents agree to 1e-6); 0 (default) is the inverted F(v). |
+| `I(Vd)` vs `Id(M)` | In a `.dc` sweep of 121 level-12 devices on one drain source, LTspice's I(Vd) at Vd = 3 V is -1.1e-10 A while its Id(M) sum to 5.9e-10 A (each about 4.9e-12 A, agreeing with turbo-spice to 1e-5); at Vd = 0 the two agree. Not reproduced (`ekv_dcauto1` known-diff). |
 | Ignored parameters | `RS`, `RD`, `RSH` (with NRD/NRS), `RSC`, `RDC` and `N` leave the currents unchanged. |
 | Junctions | SPICE level 1: saturation current `JS*AD`/`JS*AS` when JS and both areas are given, else `IS`; linear below zero bias (`IS*V/Vt`) plus Gmin; at the external drain/source. Temperature: `IS*(T/Tnom)^XTI*exp(Eg(Tnom)/Vt(Tnom) - Eg(T)/Vt(T))` (XTI = 3); the sidewall capacitance uses PB, not PBSW. |
 | Intrinsic capacitances | Only the gate row of the charge model is used: three capacitors g-d, g-s, g-b equal to twice -dQG/dVx (the `.ac` capacitance matrix is symmetric with zero d-s, d-b, s-b entries), integrated Meyer-style in a transient (the average of the present and previous capacitance times the voltage step). The gate current of a ramped gate agrees to 1e-4. |
-| Small signal with CLM | With `LAMBDA > 0` and velocity saturation LTspice's gm and gmb are not the derivatives of its DC current (gds is): at Vds = 50 mV gm has the opposite sign (-4.47e-5 vs 4.54e-5 S), in saturation it is 2 % higher. Not reproduced (`ac_clm` is known-diff). |
+| Small signal with CLM | With `LAMBDA > 0` and velocity saturation LTspice's gm and gmb are not the derivatives of its DC current (gds is): at Vds = 50 mV gm has the opposite sign (-4.47e-5 vs 4.54e-5 S), in saturation it is 2 % higher. Explained (options workstream): the difference is always proportional to the d(Id)/d(if) vector, and a fit over the freezable intermediate quantities gives exactly the dV^2 = 16 Vt^2 (LAMBDA (sqrt(if) - Vdss/Vt) + 1/64) path scaled by 38.66 = 1/Vt: LTspice's derivative of dV^2 is the true one divided by Vt. With that, `ac_clm` and a second probe (levels 12/44/55, LAMBDA 0.4-1.2, E0=0 with THETA, EKVINT, reverse mode, PMOS) agree to 2e-4. |
 | Raw files | The `.ac` raw has no EKV terminal currents. |
 | Noise | Not the EKV 2.6 report's noise model but SPICE level-1-style sources, named `rd`, `rs` (always 0: RD/RS have no effect), `sid` and `fid`. Probe: an NMOS with its drain behind a 1 ohm load, so `gain` is gm and the noise is the drain current noise; Vg 0.4/0.8/1.5/1.6 V, Vd 0.05/0.1/2 V, with and without body bias. `sid^2 = 4kT * 2/3 * gm` in weak, strong, linear and saturation (gmb and gds don't count). `fid^2 = KF * |Id|^AF / (COX * Leff^2 * f)`: AF is the current exponent (checked with AF = 1.3), the frequency exponent is 1 (EF = 1.2 is ignored), Leff = L + DL, no width dependence. `ekv/noise` agrees to 2e-3 (the gain, from the LAMBDA > 0 gm difference below). |
 
@@ -1309,7 +1314,7 @@ Oracle runs (eng-models workstream, 2026-10-08), conformance `hisimhv/` (`dc_iv`
 | Raw files | No level-73 terminal currents in the `.op`, `.dc`, `.ac` or `.tran` raw files. |
 | Small signal | Gate- and drain-driven `.ac` currents agree to 1e-5 in linear and saturation. Exception: with Vds = 8 V (saturation, drift resistance, body tied to a source) the imaginary part of the bulk current is 0.46 times HiSIM_HV 1.2.1's (C_b ~ 1.2 fF vs 2.6 fF; drain and gate currents agree). Not reproduced; `ac_drain` does not compare I(Vb). |
 | Transient | With the default trapezoidal integration LTspice's gate current rings after each gate edge (alternating sign from step to step); with `method=gear` the waveforms agree, except the gate-current spikes at the edges, which depend on the time grid (max error 0.18 of the signal range). |
-| NQS | `CONQS=1` is not supported in turbo-spice (reported as unsupported). |
+| NQS | `CONQS=1` is HiSIM_HV 1.2.1's NQS model (the carrier charges `qi_nqs`, `qb_nqs` as two extra unknowns per device). DC is unchanged (`coverage/models/hisimhv/hisimhv_dcauto1`); the transient (`hisimhv/tran_nqs`, gate pulse into a 10u/10u device, Gear) and `.ac` up to 100 GHz (`hisimhv/ac_nqs`, within 0.35%) agree with LTspice. |
 | Noise | hsmhvnoi.c's sources (`rd`, `rs`, `id`, `1ovf`, `ign`; drift-resistance noise only with CORSRD=1 or 3). In the `.noise` raw the level-73 vectors come after the resistors (other MOSFETs come before them) (`hisimhv/noise`, agrees to 4e-4). |
 
 ## Mextram (BJT level 504 and level 2, models.md level table)
@@ -1531,3 +1536,157 @@ groups of two and three nodes with the node order swapped).
 - `topologycheck=0` adds no gfloat (`I1 0 a 1u; C1 a 0 1`: 1e6 V).
 - B current sources (`B1 0 o I=1u`), G and F sources count as current sources ("Node o is floating
   and connected to current source B1", 5e5 V into 1 F); E sources conduct.
+## `gfarad`, `gfloat` and floating nodes (options workstream, 2026-10-08)
+
+Oracle: LTspice 26.1.1, `.op` with `.options numdgt=16`. Circuits are the `coverage/directives/opt_gfarad*`, `opt_gfloat_*` and `coverage/elements/c_floating_isrc` cases plus the probes below.
+
+| Circuit | Observed | Rule |
+|---|---|---|
+| `I1 0 a 1u; C1 a 0 1k; R1 a 0 1G; I2 0 b 1u; C2 b 0 1m; R2 b 0 1G; .options gfarad=1e-3` | V(a)=500, V(b)=999.999 | The capacitor leakage is `min(gfarad, gmin)*C`: gfarad itself is limited to gmin, not the product (1 kF leaks 1e-9 S) |
+| `opt_gfarad_gmin`: gfarad=1e-3, gmin=1e-9, C=1 | V(a)=500 | same rule, leakage 1e-9 S |
+| `I1 0 a 1u; C1 a 0 1p; .options gfloat=1e-9 gmin=1e-10` | V(a)=1e4, I(C1)=1e-20 | gfloat is limited to gmin; it is a separate conductance to ground, not part of I(C1) |
+| `V1 a 0 1; R1 a b 1k; C1 b c 1n` (c dangling) | V(c)=1, no warning | a group reached only through a capacitor between non-ground nodes gets no gfloat |
+| `... C1 b c 1n; R2 c d 1k; C2 d 0 1n` (`opt_gfloat_default`) | `WARNING: Node d is floating.`, V(c)=V(d)=1e-9 | a group with a capacitor straight to ground gets gfloat (1e-12) at one node |
+| `... C1 b c 1n; R2 c d 1k; I1 b d 1n` | `ERROR: Node d is floating and connected to current source I1`, V(d)=1000 | a group touching a current source gets gfloat; LTspice still solves |
+| `R6 g h 1k; I1 0 g 1n` and `V1 a b 1; R1 a b 1k` (no ground) | gfloat at g (V=1000, not 500) and at b | one gfloat per group, never one per node |
+| node named in the warning, from `C1 x 0; R2 x y; C2 y 0` (y), `C1 b z; R2 z y; R3 y x; C2 x 0` (x), `V1 b a 1; R1 b a; R2 a z` (a) | | the last node in the group of the last element touching it, taking capacitors first, then the other elements, then current sources, then voltage sources |
+
+`topologycheck=0` (`opt_topologycheck0`: `C1 b c 1n; R2 c d 1k; C2 d 0 1n`): no gfloat, LTspice solves V(c)=V(d)=0.5 from the 1e-21 S leakages alone.
+
+## `t_abs` and `t_rel_gobal` (options workstream, 2026-10-08)
+
+Oracle: the coverage goldens `bjt_temp5`, `diode_temp3`, `jfet_temp1`, `mos1_temp1`, `mos3_temp1`, `mos6_temp1` (`.step temp list -40 27 125`, one model card per value).
+
+| Parameter | Observed |
+|---|---|
+| `t_abs` (model) | The device runs at this temperature (degC) whatever `.temp` is; an instance `temp=` wins over it. |
+| `t_rel_gobal` (model, LTspice's spelling) | Not a plain offset: the device runs at temp + t_rel_gobal + 273.15 degC. A diode with t_rel_gobal=-10 at temp=-40 has a reverse current of 1.05e-6 A at -10 V (Is=1e-14), which is Is at 496 K; every device and every step agrees with this to 1e-6. |
+| `t_rel_local` | No effect at the top level. |
+| MOS levels 1/3/6 above ~280 degC | The temperature-scaled surface potential (SPICE `fact2*phio + pbfact`) goes negative; with GAMMA=0 Vto is just Vbi and LTspice's currents are reproduced to 1e-6 (no clamping of phi). |
+
+## BJT `BVcbo` avalanche multiplication above breakdown (options workstream, 2026-10-08)
+
+Oracle: `Q c b 0` with Vb = 0.6 V fixed, Vc swept 0..8 V, models `NPN`, `NPN(bvcbo=5)`, `NPN(bvcbo=5 nbvcbo=1)` (no series resistances). The extra collector current is Ic0*(M-1) with M-1 = r/(1-r), r = (Vcb/BVcbo)^nBVcbo, below BVcbo to 1e-6. At and above BVcbo M-1 is constant: 2.0e6 with nBVcbo=5 and 1.0e7 with nBVcbo=1, i.e. LTspice limits Vcb/BVcbo to 1-1e-7 before raising it to nBVcbo. The extra current leaves through the base.
+
+With Rb=100, Rc=5, Re=1 and Vc=5 V, bvcbo=5 latches (the avalanche current raises the internal base through Rb); in the nested sweep `.dc Vb 0.3 1.3 0.1 Vc -1 5 3` LTspice finds the low branch at Vb=0.3 V and the latched one from 0.4 V, turbo-spice the other way round (`coverage/models/bjt/bjt_dc7`, known-diff).
+
+## `P` element: KSPICE coupled lossy lines (options workstream, 2026-10-08)
+
+Oracle: `P1 in1 in2 0 out1 out2 0 pmod` with `.model pmod CPL R=.. L=.. G=.. C=.. length=..`, 50 ohm terminations, compared with LTspice 26.1.1 and with ngspice 45 (`ngspice -b`), which carries the same KSPICE code (coverage `elements/p_cpl`, `models/cpl/cpl_tran_length`, `cpl_tran_dimension`, and DC probes with R=1 2 3, R=1 0 3, R=4, length=1).
+
+| Question | Answer |
+|---|---|
+| Syntax | N input nodes, the input reference, N output nodes, the output reference, the model. `R`, `L`, `G`, `C` list the upper triangle of the symmetric N x N matrices (`R=1 0 3` is R11=1, R12=0, R22=3); a matrix with too few values reads the missing ones as 0. `dimension=` on the model card is "Ignoring unknown model parameter". |
+| Operating point | Each conductor is its own resistance R_ii*length between input and output, without coupling (R=1 2 3 and R=1 0 3 both give 1 ohm on conductor 1 and no current in conductor 2). |
+| Transient | The KSPICE modal Pade algorithm, including its DC offsets: with R=1 2 3, length=1 the settled transient has 0.1193 V across conductor 1 (13.5 ohm) and +-11 mV on conductor 2, not the OP values; ngspice gives 0.1188 V and +-10 mV. turbo-spice ports ngspice's cplsetup.c/cplload.c (`crates/tspice-sim/src/devices/cpl.rs`). |
+| Time step | `Reducing max time step to 1.7e-11 for the CPL line(s).`: the maximum step is the shortest modal delay. |
+| Raw files | No device currents. |
+| Accuracy | `cpl_tran_length` and `cpl_tran_dimension` agree to 2e-3 of the signal; in `p_cpl` the 0.76 mV far-end crosstalk differs by up to 36% of its range at the delay edge (the time grids differ) and the 40 uV residual after the pulse is 19 uV (ngspice: -7 uV), so `p_cpl` stays known-diff. |
+
+## Coverage-sweep answers (options workstream, 2026-10-08)
+
+From the LTspice 26.1.1 goldens of `conformance/circuits/coverage/` (circuit named in each row).
+
+| Question | Answer |
+|---|---|
+| VBIC `HRCF` default (`vbic_dc6`, `vbic_temp4`) | 1, not infinite: with `vo` set the quasi-saturation current keeps growing with Vrci (derf = Iohm*RCI/VO / (1 + 0.5*sqrt(Vrci^2+0.01)/(VO*HRCF))); with HRCF infinite it would saturate at VO/RCI (0.01 A for vo=0.5, rci=50; LTspice 0.049 A). |
+| VBIC `.ac` device currents with `area` (`vbic_ac5`) | Ic, Ib, Ie, Is in the `.ac` raw are the terminal currents divided by the instance area (area=0.1: ten times the collector load current); `m` is not divided out. The node voltages are not affected. |
+| MOS level 2 temperature parameters (`mos2_temp1`) | `tnom`/`tref` are honored; `t_measured`, `t_abs` and `t_rel_gobal` are ignored (every such instance equals the base card at every `.temp`). Levels 1, 3 and 6 honor `t_abs`/`t_rel_gobal`. |
+| Mextram `exmod=2` (`mextram_dc2`) | Same currents as exmod=1. |
+| Diode instance `n=` (`diode_dc5`, `d_series_n`) | A string of n identical diodes: the current at V is one diode's at V/n, gmin and Rs included (n=2 at -10 V gives the base diode's current at -5 V). |
+| Diode instance `rpar=` (`diode_dc5`) | A resistance across the junction, behind Rs: with Rs=10, rpar=10 the reverse current at -10 V is 0.5 A. It is part of I(D). |
+| `mfact=`, `mfactor=` on R and D (`res_temp4`, `diode_dc5`) | Aliases of `m`. |
+| Resistor instance `tc2=` alone (`res_temp3`) | The quadratic coefficient with tc1 = 0: R = R0 (1 + tc2 dt^2). |
+| Capacitor instance `tc=` (`cap_ac7`) | C = C0 (1 + tc dt), dt from 27 degC (no model tnom). |
+| Capacitor `Rpar` and floating nodes (`c_rpar_gfarad`) | An explicit Rpar is a DC path: a 1 F capacitor with Rpar=1e15 fed by 1 nA sits at 1e6 V (no gfloat). |
+| Resistor flicker noise (`res_noise_*`) | With a RES model with `kf` > 0 the noise current density is kf*|I|^af / (f^ef * L^lf * W^wf), I the DC current; af defaults to 2, ef, lf and wf to 1; L is the model `l` (otherwise no length factor), W the model `w` (default 10 um). The `.noise` raw then has `v(R.r)` (thermal), `v(R.fid)` and the total `v(R)`. |
+| RES `noise=0` (`res_noise_noise`) | The resistor is noiseless but `v(R)` stays in the raw (zero). An instance `noise=0` is ignored. |
+| `.noise` order of resistors with a model | After the resistors without a model (`v(R2)` before `v(R1.r)` when only R1 has a RES card). |
+| LTRA maximum time step (`ltra_tran_len`) | Half the shortest line delay: lines with delays 0.25, 1 and 5 ns step every 125 ps. |
+
+## JFET impact ionization `alpha`, `vk` (options workstream, 2026-10-08)
+
+Oracle: coverage `jfet_dc1` (`.dc Vd -1 9 2 Vg -3 0.5 0.5`, rd=rs=1, alpha 1e-5..1e-1, vk 2..50).
+
+| Question | Answer |
+|---|---|
+| Current | In saturation (Vgs-Vto > 0 and Vdif = Vds - (Vgs - Vto) > 0, at the internal nodes; the source side in reverse mode) the channel current Ich adds Ich*alpha*Vdif*exp(-vk/Vdif) from drain to gate, to 1e-3. |
+| Outside saturation | The circuit carries no ionization current, but LTspice keeps reporting the last value computed in saturation in Id and Ig: after Vd=9 V at Vg=-1.5 V the next points (Vg=-1 V, Vd=-1 and 1 V) report Ig = -1.68e-6 A while I(Vg) is 1.4e-10 A. The held value persists through cut-off points (Vg=-2.5 V). |
+
+## More coverage-sweep answers (options workstream, 2026-10-08)
+
+| Question | Answer |
+|---|---|
+| `.machine` outputs (`machine_min`, `machine_abbrev`) | `.output (n[, m]) expr` is an ideal voltage source (V(o) = 1 mV for `.output (o) 1m` with 1 kohm to ground), not a current source. It is 0 at the operating point. Its value is computed at an accepted point and applied from the next one: `.output (p, q) V(in)*1m` gives V(p) at point k equal to 1m * V(in) at point k-1. |
+| `.machine` rules (`machine_counter`, `machine_state_out`) | At most one rule per accepted point, wildcard rules first; the step whose end would fire a rule is cut back by halving to about 1 ps past the condition's crossing (V(clk)=0.5 at 0.5 ms: the state changes at 0.5 ms + 1.09 ps and the output at + 2.59 ps). `.mach`/`.endmach` and a tripdt argument are accepted. |
+| `.loadbias file` (`loadbias`) | The `.nodeset` lines of the file are applied (the bistable pair settles on the hinted branch). |
+| `.step` inside a `.lib` file (`lib_step`) | Applied by LTspice 26.1.1 (two runs), unlike the changelog XVII 02/05/19 note. |
+| Capacitor `Lser`, `RLshunt` (`c_lser_rlshunt`, `cap_ac3`, library `FILM_1U_63V`) | A series inductance (with RLshunt across it) in the capacitor branch; LTspice logs "Increased Cpar to 1e-14" for a 10 nF capacitor, i.e. Cpar is raised to at least C*1e-6. |
+| PULSE `halfsine` (`v_pulse_halfsine`) | Edges follow (1 - cos(pi x))/2 over the rise and fall times (0.1465 a quarter into a 0 -> 1 rise). |
+| Inductor instance `tc1`/`tc2` with `temp=` (`l_tc_temp`) | L = L0 (1 + tc1 dt + tc2 dt^2), dt = temp - tnom. |
+| `Rpar` on a `Flux=` inductor (`l_flux_rpar`) | A resistor across the terminals, as for a linear inductor; I(L) includes it. |
+| `m` on a `Q=` capacitor (`c_q_m`) | The charge is multiplied by m. |
+
+## Diode level 2, transit-time charge with gmin (options workstream, 2026-10-08)
+
+| Question | Answer |
+|---|---|
+| Diode `level=2` (`diode2_*`) | Fowler-Nordheim tunneling (the HSPICE level-2 diode): I = A JF (V/TOX)^2 exp(-EF TOX/V) for V > 0 and -A JR (V/TOX)^2 exp(ER TOX/V) for V < 0, TOX in Angstrom (default 100), EF/ER in V/cm (default 1e8), JF/JR in A/V^2 (default 1e-10), A the instance area (in m^2) times (1 + XW)^2. With the defaults the reverse current at -10 V is -4540 A and at -1 V 3.7e-38 A. Rs, gmin, the temperature and the model `l`/`w` have no effect; the `.noise` raw has only `v(D.sid)` (shot noise) and `v(D)`. |
+| Diode transit-time charge in reverse (`diode_ac1`) | The diffusion capacitance tt*g includes gmin: a reverse-biased diode with tt=10u and no cjo has C = 1e-17 F (tt*1e-12). |
+| MOS level 1 `tt` (`mos1_ac2`) | The bulk junctions get the same diffusion capacitance tt*(gbd + gmin), tt*(gbs + gmin). |
+
+## BJT `Xcjc2=0` given explicitly (options workstream, 2026-10-08)
+
+Circuit: `conformance/circuits/coverage/models/bjt/bjt_ac2.cir`. The circuit has one NPN per model, each with a 1k collector load and AC on the base, at 1e10 Hz. Observed values:
+
+- `xcjc2=0`: V(c) = 0.98747+0.43177j.
+- `xcjc=0`: V(c) = 0.98263+0.42943j.
+- `xcjc2=1`: identical to `xcjc=1`.
+
+So a *given* `Xcjc2`, including 0, selects the Xcjc2 split: the `Xcjc2` part goes to the internal base, and the rest goes between the base and collector terminals. `Xcjc` is then unused. When `Xcjc2` is not given, the SPICE `Xcjc` split applies.
+
+## BJT substrate junction with `subs<0`, parasitic substrate PNP, model type aliases (options workstream, 2026-10-08)
+
+Circuits: coverage `bjt_ac3`, `bjt_dc8`/`dc9`/`dc10`, `types_bjt_lateral`, `types_vdmos_np`, plus probes (single NPN/PNP, each terminal through 1k or driven directly; `.ac`, `.dc` and `.tran`).
+
+| Question | Answer |
+|---|---|
+| `subs=-1` on an NPN/PNP card with `Xcjs` < 1 | Only `Xcjs*Cjs` is in the circuit, between the substrate and the internal base. The `1-Xcjs` part loads nothing (I(Vb) = -sum Ib, the collector loads unchanged) but `.ac` Ic and Is still contain jw(1-Xcjs)Cjs(Vc - Vs), with the external collector voltage and the zero-bias Cjs whatever Mjs and the bias. Not in `.tran` Ic/Is. With `Xcjs=0` at 10 GHz: Is = +0.8977j A where V(c) = -14.29 V AC. |
+| `LNPN`/`LPNP` | Lateral devices (substrate junction to the base) that ignore `Xcjs`; a 4-terminal Q with an `LNPN` model is accepted. |
+| Substrate capacitance with `Mjs` | SPICE3 form: cjs(1 - v/vjs)^-mjs in reverse, cjs(1 + mjs v/vjs) in forward bias, no Fc (lateral, forward-biased substrate-base junction at 0.75 V: Ib matches only with this form). |
+| Parasitic substrate PNP trigger | Any `p_*` parameter, `p_renode` included, adds it with defaults p_is=1e-16, p_bf=100, p_nf=1. |
+| Parasitic emitter, `p_renode=0` (default) | The emitter is the base terminal (not the internal base): with Rb=1k the main device's Vbi (from Ie) and Rb's current are unchanged by the parasitic. Its forward current is p_is*exp(veb/(nf vt)) up to vk = nf vt ln(nf vt/(Rb p_is)) and (veb - vk + nf vt)/Rb beyond (Is rises by exactly 2e-5 A per 20 mV with Rb=1k, independent of p_bf). |
+| `p_renode` != 0 | The emitter sits on its own node behind a resistor equal to Rb (fitted R = 1000.005 ohm for Rb=1k). |
+| Parasitic gmin | gmin across both parasitic junctions, in the base currents only (Vb=0, Vc=1 V, no resistances: Ib=-2e-12, Ic=3e-12, Is=-1e-12). |
+| Substrate junction with the parasitic and Rco | It moves from the epi node to the extrinsic collector (the parasitic's base). Without the parasitic it stays on the epi node. |
+| LTspice artifact | In a nested `.dc` where the outer step jumps from a strongly forward point to Vb = Vc = 0, LTspice reports a parasitic current of (vk - vt)/Rb at zero bias (the linear branch kept). TurboSpice gives 0 there. |
+| `NVDMOS`/`PVDMOS` | VDMOS cards with the channel in the type name (PVDMOS = VDMOS with `pchan`). |
+
+## Directives inside a `.subckt` body (options workstream, 2026-10-08)
+
+Circuits: one subcircuit per directive (`V1 a 0 1`, `X1 a 0 S`, `.subckt S p n` / `R1 p n 1k` / directive / `.ends`, `.op`), plus coverage `subckt_ic` and `subckt_nodeset`.
+
+| Question | Answer |
+|---|---|
+| Accepted | `.param`, `.func`, `.model`, `.ic`, `.nodeset`, `.include`/`.lib`/`.loadbias` (the file is read), `.backanno`. |
+| Rejected | `.options`/`.option`/`.opt`, `.temp`, `.step`, every analysis (`.op`, `.tran`, `.ac`, `.dc`, `.noise`, `.tf`, `.four`), `.meas`, `.save`, `.global`, `.savebias`, `.wave`, `.net`, `.ferret`, `.probe`, `.text`, `.width`, `.plot`, `.print`, `.machine`/`.mach`/`.state`/`.rule`/`.output`, `.tdc`: "Expected a sequence <directive or device instantiation end of line> here." and no simulation. A `.end` inside ends the netlist (`.ends` then errors). |
+| `.ic` / `.nodeset` in a subcircuit | Applied to every instance with the instance's node names and parameters: `.ic V(out)={v}` gives 0.7 and 0.3 for instances with v=0.7 and v=0.3, and V(out,mid) and I(L1) forms work in nested instances. `.nodeset` picks the latch state per instance. |
+
+## HiSIM_HV `RD=0` (options workstream, 2026-10-08)
+
+Circuit: coverage `hisimhv_dc` (`Mrd0`), plus a probe with rd = 0, 1e-6, 1e-9 ... 1e-60, rs = 0/5e-3, rdvd = 0 and corsrd = 2 (W=5u L=2u, Vg = 3 V, Vb = -0.5 V, Vd 0..3 V).
+
+| Question | Answer |
+|---|---|
+| `RD=0` with the default RDVD | Same currents as `RD=1e-50` (1.4198e-3 A at Vd = 1 V; 1.6382e-3 A with `RDVD=0` or `CORSRD=2`). The 1e-50 substitution for a zero RD (when the total drain resistance is positive and CORSRD is 1 or 3) happens before the binned parameters are computed, so the drift-resistance terms that need pParam.rd > 0 stay on. |
+
+## CPL (P element) time handling (options workstream, 2026-10-08)
+
+Circuits: coverage `p_cpl` (two lines, pulse from t=0, .tran 0 20n 0 0.05n) and `cpl_tran_three` (three lines, pulse at 1 ns, 20 ps max step).
+
+| Question | Answer |
+|---|---|
+| Maximum step | The shortest modal delay in whole picoseconds: 17 ps for a 17.32 ps mode (LTspice's grid steps by exactly 17 ps). |
+| First step | dTmax*1e-5 of the user's maximum step (0.5 fs for 0.05 ns), not of the line-limited one. |
+| History times | Integer picoseconds truncated as in KSPICE (the first sub-ps steps add no history point: V(in1) keeps the pure instantaneous ratio until 1.024 ps), but times a hair below an integer count as that integer: plain truncation of 1019.9999999 ps leaves a 1e-6 V residual after each edge where LTspice settles to 1e-15 V. With both, the two circuits agree to 1e-10. |
+| TXL (Y element) | The same round-off guard on its integer-ps times: coverage `y_txl` goes from 0.7 % (`.meas v1` -1.4247e-3 vs -1.4345e-3 V) to 3e-6. |

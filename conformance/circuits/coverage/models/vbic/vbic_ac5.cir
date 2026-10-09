@@ -1,5 +1,5 @@
 * BJT VBIC (level 9), ac bench: rth cth area m
-* tspice: tier=known-diff reason="wrong-result: VBIC instance area=0.1 in .ac: LTspice small-signal currents 10x ours (area not applied in AC there?)"
+* tspice: tier=known-diff reason="small-diff: the .ac substrate current Is (gmin across the reverse-biased substrate junction, 1e-10 A) of the m=7 instance is 1.7% lower in LTspice (m=2: 0.2%); the other currents, including those of area instances, agree"
 Vcc vcc 0 5
 Vb b 0 0.75 AC 1
 Qbase cbase b 0 MB

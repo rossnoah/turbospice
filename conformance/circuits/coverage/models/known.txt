@@ -4,26 +4,16 @@
 # unsupported | small-diff. The failing instance names point at the parameter.
 #
 # BJT (Gummel-Poon)
-bjt_ac2 tier=known-diff reason="wrong-result: xcjc2=0 (Mxcjc20) AC currents differ up to 75% at high f; split of Cjc between internal/external base differs"
-bjt_ac3 tier=known-diff reason="wrong-result: xcjs<1 with subs=-1 (Mxcjs0/1) substrate cap split differs; Is/Ic at 1-10 GHz off"
-bjt_dc7 tier=known-diff reason="unsupported: bvcbo/nbvcbo collector-base breakdown not modelled (Vcb>bvcbo gives 0.3 A in LTspice, uA here)"
-bjt_dc8 tier=known-diff reason="unsupported: p_renode (parasitic substrate PNP options) ignored; substrate current Is(Q) is 19 mA in LTspice, 0 here"
-bjt_dc9 tier=known-diff reason="unsupported: p_bf/p_eg/p_ikf/p_is/p_isc/p_nc/p_nf/p_tikf1 parasitic substrate PNP not modelled"
-bjt_dc10 tier=known-diff reason="unsupported: p_tikf2/p_vaf/p_xtb/p_xti parasitic substrate PNP not modelled"
-bjt_temp5 tier=known-diff reason="unsupported: t_abs and t_rel_gobal model params (device temperature override) are ignored"
+bjt_dc7 tier=known-diff reason="wrong-result: bvcbo=5 at Vc=5 V is bistable (avalanche latch through Rb): at Vb=0.3..0.7 LTspice and tspice settle on different branches of the nested .dc sweep (LTspice low at 0.3 then high from 0.4, tspice the other way); the multiplication itself agrees (bvcbo=4/20, nbvcbo=10 within 0.4%)"
 # BSIM3 / BSIM4
 bsim3_ac3 tier=known-diff reason="unsupported: nqsmod/acnqsmod (and elm which only acts with nqsmod) non-quasi-static AC model; dtoxcv=1n differs 6% at 10 GHz"
 bsim3_dc10 tier=known-diff reason="small-diff: instance nrd with rsh=10 (Mipnrd*) drain current 0.9% low in saturation"
 bsim3_noise_nlev tier=known-diff reason="wrong-result: nlev=1 flicker noise 2.16x (sqrt(10)-1 factor) and nlev=3 1/f noise up to 85x off vs LTspice"
-bsim4_ac4 tier=known-diff reason="unsupported: acnqsmod=1 (AC NQS) not modelled; up to 15% at 10 GHz"
-bsim4_ac5 tier=known-diff reason="unsupported: instance acnqsmod=1 (AC NQS) not modelled; up to 15% at 10 GHz"
 bsim4_dc12 tier=known-diff reason="small-diff: rsh>0 with nrd/nrs: off-state leakage Is 13% off (pA level)"
 bsim4_dc13 tier=known-diff reason="small-diff: instance nrd/nrs with rsh=10: off-state leakage Is 13% off (pA level)"
 # Capacitor
 # Transmission lines
-cpl_tran_length tier=known-diff reason="unsupported: CPL coupled line (P element) not implemented"
-ltra_tran_len tier=known-diff reason="wrong-result: LTRA delay/edge timing differs (output rises ~0.05 ns before LTspice's delay)"
-ltra_tran_ronly tier=known-diff reason="wrong-result: LTRA RC-only line (L=0): LTspice output stays ~0 for the 20 ns window, ours reaches 0.33 V"
+ltra_tran_ronly tier=known-diff reason="wrong-result (LTspice anomaly): with an RC-only LTRA line (L=0) on the shared input node LTspice holds every output near 0 (1e-6 V, the RLC base line too), as if the RC line shorted the input; LTspice also diverges on RC lines alone (ltra/ltra_rc); tspice gives the RLC line its normal 0.2 V"
 # Switches
 sw_dc tier=known-diff reason="small-diff: at Vc=vt=-1 exactly (Mvt0) LTspice is on, ours off; at Vc=vt=0.5 and 2 both are off (strict >)"
 sw_tran_lser tier=known-diff reason="small-diff: SW Lser: LTspice steps over the rising Vt crossing at 0.5 ms without locating it (point 0.48 ns past it), so its Lser=1u rings 100x less than ours after turn-on; the turn-off ringing matches"
@@ -47,10 +37,8 @@ mos3_tran_tox tier=known-diff reason="wrong-result: trapezoidal ringing on the d
 mos6_tran_tox tier=known-diff reason="wrong-result: MOS6 Meyer transient with tox: a single device leaves LTspice's grid at the first edge step (h 5.524492e-11 vs 5.524474e-11, then V 1e-5 apart) whatever the predictor or the set of charges in the step control; the four-device bench then drifts"
 # Resistor
 # VBIC
-vbic_ac5 tier=known-diff reason="wrong-result: VBIC instance area=0.1 in .ac: LTspice small-signal currents 10x ours (area not applied in AC there?)"
-vbic_dc1 tier=known-diff reason="small-diff: VBIC is=1e-14 high-injection current 2% off"
-vbic_dc6 tier=known-diff reason="wrong-result: VBIC quasi-saturation (vo/gamm with rci) collector current up to 80% off"
-vbic_temp4 tier=known-diff reason="wrong-result: VBIC xvo temperature scaling of vo differs (Ic 24%)"
+vbic_ac5 tier=known-diff reason="small-diff: the .ac substrate current Is (gmin across the reverse-biased substrate junction, 1e-10 A) of the m=7 instance is 1.7% lower in LTspice (m=2: 0.2%); the other currents, including those of area instances, agree"
+vbic_dc1 tier=known-diff reason="small-diff (LTspice convergence): is=1e-13 at Vc=5 V, Vb=1.1 and 1.2 V: LTspice Ic is not monotonic (0.3092, 0.3056, 0.3121 A) where tspice gives 0.3115, 0.3121, 0.3121 A; the points before and after agree to 1e-14"
 # VDMOS
 vdmos_temp1 tier=known-diff reason="small-diff: gate current I(Vg) at fA noise level (1e-14) differs"
 # Unimplemented models (skipped as unsupported by the harness)
@@ -62,19 +50,7 @@ bsim1_dc2 tier=known-diff reason="unsupported: BSIM1 (level 4) not implemented"
 bsim2_ac tier=known-diff reason="unsupported: BSIM2 (level 5) not implemented"
 bsim2_dc1 tier=known-diff reason="unsupported: BSIM2 (level 5) not implemented"
 bsim2_dc2 tier=known-diff reason="unsupported: BSIM2 (level 5) not implemented"
-ekv_ac tier=known-diff reason="unsupported: EKV (level 12) not implemented"
-ekv_dc1 tier=known-diff reason="unsupported: EKV (level 12) not implemented"
-ekv_dc2 tier=known-diff reason="unsupported: EKV (level 12) not implemented"
-hisimhv_ac tier=known-diff reason="unsupported: HiSIM-HV (level 73) not implemented"
-hisimhv_dc tier=known-diff reason="unsupported: HiSIM-HV (level 73) not implemented"
-mextram_ac tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
-mextram_dc1 tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
-mextram_dc2 tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
-mextram_temp tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
 b3soi_dcauto* tier=known-diff reason="unsupported: B3SOI (level 9) not implemented"
 bsim1_dcauto* tier=known-diff reason="unsupported: BSIM1 (level 4) not implemented"
 bsim2_dcauto* tier=known-diff reason="unsupported: BSIM2 (level 5) not implemented"
-ekv_dcauto* tier=known-diff reason="unsupported: EKV (level 12) not implemented"
-hisimhv_dcauto* tier=known-diff reason="unsupported: HiSIM-HV (level 73) not implemented"
-mextram_dcauto* tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
-cpl_tran_dimension tier=known-diff reason="unsupported: CPL coupled line (P element) not implemented"
+ekv_dcauto1 tier=known-diff reason="wrong-result: I(Vd) is not minus the sum of the reported Id(M) in LTspice (1.1e-10 vs 5.9e-10 A at Vd=3 V, 121 devices; every Id(M) agrees): its drain-junction gmin is in Id but not in the circuit"

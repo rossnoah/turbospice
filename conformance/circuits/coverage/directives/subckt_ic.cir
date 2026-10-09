@@ -1,0 +1,21 @@
+* .ic/.nodeset inside subckts: params, nesting, inductor current, diff
+V1 a 0 PULSE(0 1 1m 1u 1u 1 2)
+X1 a o1 S v=0.7
+X2 a o2 S v=0.3
+X3 a o3 T
+.subckt S in out v=0.5
+R1 in out 1k
+C1 out 0 1u
+.ic V(out)={v}
+.ends
+.subckt T in out
+X1 in mid S v=0.9
+R2 mid out 1k
+C2 out 0 1u
+L1 out m2 1m
+R3 m2 0 10
+.ic V(out,mid)=-0.4 I(L1)=1m
+.ends
+.tran 0 2m 0 10u
+.options numdgt=16 plotwinsize=0
+.end

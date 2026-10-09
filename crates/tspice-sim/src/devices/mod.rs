@@ -36,6 +36,7 @@ pub mod bsim_common;
 pub mod bsimsoi;
 pub mod chan;
 pub mod controlled;
+pub mod cpl;
 pub mod diode;
 pub mod ekv;
 pub mod fra;
@@ -224,6 +225,25 @@ pub trait DeviceGroup: Send {
 /// Look up a numeric instance parameter by any of several keys.
 pub fn param(e: &tspice_netlist::circuit::Element, keys: &[&str]) -> Option<f64> {
     keys.iter().find_map(|k| e.params.get(*k).copied())
+}
+
+/// Device temperature (degC) fixed by the instance (`temp=`) or by the model
+/// (`t_abs`, the PSpice absolute device temperature; the instance wins).
+pub fn dev_temp(
+    e: &tspice_netlist::circuit::Element,
+    m: Option<&tspice_netlist::circuit::Model>,
+) -> Option<f64> {
+    param(e, &["temp"]).or_else(|| m.and_then(|m| lookup(m, "t_abs")))
+}
+
+/// Model `t_rel_gobal` (sic, LTspice's spelling): an offset from the circuit
+/// temperature. LTspice adds it as an absolute temperature: a diode with
+/// `t_rel_gobal=-10` at temp=-40 behaves as at 223 degC, i.e. the device runs
+/// at temp + t_rel_gobal + 273.15 degC (oracle, coverage `diode_temp3`,
+/// `bjt_temp5`, `jfet_temp1`, `mos1_temp1`).
+pub fn dev_dtemp(m: Option<&tspice_netlist::circuit::Model>) -> f64 {
+    m.and_then(|m| lookup(m, "t_rel_gobal"))
+        .map_or(0.0, |d| d + junction::CTOK)
 }
 
 pub fn has_flag(e: &tspice_netlist::circuit::Element, flag: &str) -> bool {

@@ -684,11 +684,14 @@ fn tran(
     // * PULSE corners are only landed on: the interrupted step resumes, i.e.
     //   the growth limit after the corner is max(2h, rest of that step).
     let mut t = t_begin;
-    // First step: hmax*1e-5, but at most 1 ns and Tstep/100 (oracle:
+    // First step: hmax*1e-5 (the user's, before device limits), but at most
+    // 1 ns and Tstep/100 (oracle:
     // `.tran 0 5m 0 1m` starts with 1 ns, `.tran 10p 10m` with 0.1 fs); a
     // `.loadstate` restart uses LTspice's restart step instead.
     let mut h = h_begin.unwrap_or_else(|| {
-        let h = (hmax * 1e-5).min(1e-9);
+        // (the hmax before device limits: a CPL line's 17 ps cap does not
+        // shrink it, oracle coverage p_cpl)
+        let h = (hmax_user * 1e-5).min(1e-9);
         if spec.tstep > 0.0 {
             h.min(spec.tstep / 100.0)
         } else {

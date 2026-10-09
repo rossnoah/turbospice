@@ -248,6 +248,7 @@ impl Engine {
         let mut urc = UrcGroup::default();
         let mut ltra = LtraGroup::default();
         let mut machine = crate::devices::machine::MachineGroup::default();
+        let mut cpl = crate::devices::cpl::CplGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
                 .as_ref()
@@ -571,6 +572,7 @@ impl Engine {
                     need(4)?;
                     ltra.add(e, model_of(e), &p)?
                 }
+                ElementKind::Cpl => cpl.add(e, model_of(e))?,
                 ElementKind::Urc => {
                     need(3)?;
                     urc.add(e, model_of(e), &p)?
@@ -702,6 +704,7 @@ impl Engine {
         push!(urc);
         push!(ltra);
         push!(machine);
+        push!(cpl);
         push!(amm);
         push!(fra);
         // last: it puts capacitance on every node allocated so far
@@ -798,7 +801,12 @@ impl Engine {
             lu,
             states: States::new(ua.n_states),
             p,
-            opts: o.clone(),
+            opts: {
+                // LTspice limits gfloat to gmin (oracle: gfloat=1e-9 acts as 1e-12)
+                let mut oo = o.clone();
+                oo.gfloat = oo.gfloat.min(oo.gmin);
+                oo
+            },
             node_diag,
             method,
             total_iters: 0,

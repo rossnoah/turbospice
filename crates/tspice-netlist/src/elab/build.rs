@@ -78,6 +78,7 @@ pub(crate) fn model_types(letter: char) -> &'static [&'static str] {
         'o' => &["ltra"],
         'u' => &["urc"],
         'y' => &["txl"],
+        'p' => &["cpl"],
         'r' => &["res", "r"],
         'c' => &["cap", "c"],
         'l' => &["ind", "l", "core"],
@@ -202,6 +203,50 @@ impl<'s> Builder<'s> {
                 self.subckt_instance(inst, el, *span);
             } else {
                 super::devices::element(self, inst, el, *span);
+            }
+        }
+        for s in &scope.inits {
+            self.subckt_init(inst, s);
+        }
+    }
+
+    /// A `.ic`/`.nodeset` line of a subcircuit body, for one instance.
+    fn subckt_init(&mut self, inst: &Inst<'s, '_>, s: &Stmt) {
+        use crate::circuit::InitialCondition;
+        let (StmtKind::Ic(items) | StmtKind::Nodeset(items)) = &s.kind else {
+            return;
+        };
+        let is_ic = matches!(s.kind, StmtKind::Ic(_));
+        for it in items {
+            let Ok(v) = inst.frame.num(&it.value) else {
+                continue;
+            };
+            let node = |b: &mut Self, n: &str| {
+                let f = b.flat_node(inst, n);
+                b.node_id(&f)
+            };
+            match &it.target {
+                IcTarget::Voltage(n, None) => {
+                    let id = node(self, n);
+                    if is_ic {
+                        self.c.ics.push(InitialCondition::NodeVoltage(id, v));
+                    } else {
+                        self.c.nodesets.push((id, v));
+                    }
+                }
+                IcTarget::Voltage(n, Some(r)) if is_ic => {
+                    let (a, r) = (node(self, n), node(self, r));
+                    self.c.ics.push(InitialCondition::NodeVoltageDiff(a, r, v));
+                }
+                IcTarget::Current(l) if is_ic => self
+                    .c
+                    .ics
+                    .push(InitialCondition::InductorCurrent(inst.flat(l), v)),
+                _ => self.warn(
+                    DiagCode::Unsupported,
+                    ".nodeset only accepts V(node)",
+                    it.span,
+                ),
             }
         }
     }
@@ -666,7 +711,56 @@ impl<'s> Builder<'s> {
         }
         // Collect (key, value, span) first: the level decides the table.
         let mut own: Vec<(String, Value, Span)> = Vec::new();
+        // KSPICE CPL matrices: `R=0.2 0 0.2` lists the upper triangle; the
+        // values after the first are stored as `r#1`, `r#2`, ...
+        let vector_card = stmt
+            .kind
+            .as_deref()
+            .is_some_and(|k| k.eq_ignore_ascii_case("cpl"));
+        let mut vec_key: Option<(String, usize)> = None;
         for a in &stmt.params {
+            if vector_card {
+                match &a.kind {
+                    ArgKind::Assign { key, value } => {
+                        // `C=4e-12 -1e-12 4e-12` reaches here as one
+                        // expression `4e-12 -1e-12` followed by a number:
+                        // the matrix entries are the blank-separated words
+                        if let ArgKind::Expr(ExprArg { src, .. }) = &value.kind {
+                            let words: Vec<&str> = src.split_whitespace().collect();
+                            let nums: Option<Vec<f64>> = words
+                                .iter()
+                                .map(|w| tspice_units::parse_number(w).ok())
+                                .collect();
+                            if words.len() > 1
+                                && let Some(nums) = nums
+                            {
+                                for (i, x) in nums.iter().enumerate() {
+                                    let k = if i == 0 {
+                                        key.clone()
+                                    } else {
+                                        format!("{key}#{i}")
+                                    };
+                                    own.push((k, Value::Num(*x), a.span));
+                                }
+                                vec_key = Some((key.clone(), nums.len() - 1));
+                                continue;
+                            }
+                        }
+                        vec_key = Some((key.clone(), 0));
+                    }
+                    ArgKind::Word(w) if !tspice_units::is_number(w) => {}
+                    ArgKind::Word(_) | ArgKind::Expr(_) => {
+                        if let Some((k, n)) = &mut vec_key
+                            && let Ok(Value::Num(x)) = frame.eval_arg(a, a.span)
+                        {
+                            *n += 1;
+                            own.push((format!("{k}#{n}"), Value::Num(x), a.span));
+                            continue;
+                        }
+                    }
+                    _ => {}
+                }
+            }
             match &a.kind {
                 ArgKind::Word(w) => own.push((fold(w), Value::Num(1.0), a.span)),
                 ArgKind::Assign { key, value } => match &value.kind {
@@ -720,9 +814,13 @@ impl<'s> Builder<'s> {
             );
         }
         for (key, v, sp) in own {
+            let (base_key, suffix) = match key.split_once('#') {
+                Some((b, s)) => (b.to_string(), format!("#{s}")),
+                None => (key.clone(), String::new()),
+            };
             let name = match &tables {
-                Some(t) => match super::params::canonical(t, &key) {
-                    Some(c) => c.to_string(),
+                Some(t) => match super::params::canonical(t, &base_key) {
+                    Some(c) => format!("{c}{suffix}"),
                     None => {
                         self.warn(
                             DiagCode::Other,

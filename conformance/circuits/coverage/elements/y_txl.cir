@@ -1,5 +1,4 @@
 * Y lossy transmission line (undocumented KSPICE TXL model) driven by a pulse
-* tspice: tier=known-diff reason="TXL lossy line: V(out) differs by 0.7% (meas v1 -1.4247e-3 vs -1.4345e-3 V)"
 V1 a 0 PULSE(0 1 0 1n 1n 5n 100n)
 R1 a in 50
 Y1 in 0 out 0 ymod

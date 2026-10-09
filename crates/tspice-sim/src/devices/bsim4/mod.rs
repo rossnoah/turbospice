@@ -17,8 +17,8 @@
 //! into per-device arrays (one value per `b4set.c` matrix entry, one per
 //! node slot) which are then scaled by LTspice's instance multiplier `m`
 //! and added to the circuit matrix; the same arrays give the terminal
-//! currents. The transient NQS model (`trnqsMod`) is included; `acnqsMod` and
-//! device bypass are not. With `tnoiMod=1` the internal source/drain nodes are
+//! currents. The NQS models (`trnqsMod`, `acnqsMod`) are included;
+//! device bypass is not. With `tnoiMod=1` the internal source/drain nodes are
 //! always created (the reference code creates them only for `.noise`).
 
 #![allow(non_snake_case, non_upper_case_globals)]
@@ -144,9 +144,6 @@ impl Bsim4Group {
             here.off = 1.0;
         }
         setup::setup_inst(&model, &mut here);
-        // LTspice's acnqsMod has no effect (oracle); the transient NQS model
-        // (trnqsMod) is simulated
-        here.acnqsMod = 0.0;
         here.dNode = e.nodes[0] as usize;
         here.gNodeExt = e.nodes[1] as usize;
         here.sNode = e.nodes[2] as usize;

@@ -1,5 +1,5 @@
 * BJT Gummel-Poon, dc bench: bvbe ibvbe nbvbe bvcbo nbvcbo cn d icrating
-* tspice: tier=known-diff reason="unsupported: bvcbo/nbvcbo collector-base breakdown not modelled (Vcb>bvcbo gives 0.3 A in LTspice, uA here)"
+* tspice: tier=known-diff reason="wrong-result: bvcbo=5 at Vc=5 V is bistable (avalanche latch through Rb): at Vb=0.3..0.7 LTspice and tspice settle on different branches of the nested .dc sweep (LTspice low at 0.3 then high from 0.4, tspice the other way); the multiplication itself agrees (bvcbo=4/20, nbvcbo=10 within 0.4%)"
 Vb b 0 0
 Vc c 0 0
 Qbase c b 0 MB

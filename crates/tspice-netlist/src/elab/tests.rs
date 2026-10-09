@@ -1237,3 +1237,41 @@ fn m_aliases_last_wins() {
     assert_eq!(p(el(c, "l1"), "m"), 5.0);
     assert_eq!(p(el(c, "d1"), "m"), 2.0);
 }
+
+#[test]
+fn cpl_element_and_matrix_model() {
+    let r = elab(
+        "t\nP1 in1 in2 0 out1 out2 0 pmod\n\
+         .model pmod CPL R=0.2 0 0.2 L=9e-9 1e-9 9e-9 G=0 0 0 C=4e-12 -1e-12 4e-12 length=0.1\n.tran 1n\n",
+    );
+    let c = &r.circuits[0];
+    let e = el(c, "p1");
+    assert_eq!(e.kind, ElementKind::Cpl);
+    assert_eq!(e.nodes.len(), 6);
+    let m = &c.models[e.model.as_ref().unwrap()];
+    assert_eq!(m.params["c"], 4e-12);
+    assert_eq!(m.params["c#1"], -1e-12);
+    assert_eq!(m.params["c#2"], 4e-12);
+    assert_eq!(m.params["r#1"], 0.0);
+    assert_eq!(m.params["length"], 0.1);
+}
+
+#[test]
+fn ic_and_nodeset_inside_subckt_apply_per_instance() {
+    let r = elab(
+        "t\n.subckt s a v=1\nR1 a n 1\nC1 n 0 1u\nL1 n 0 1m\n.ic V(n)={v} I(L1)=2m\n.nodeset V(a)=3\n.ends\nX1 in s v=0.5\nX2 in s\nV1 in 0 1\n.tran 1m\n",
+    );
+    let c = &r.circuits[0];
+    let id = |n: &str| c.nodes.iter().position(|x| x == n).unwrap() as NodeId;
+    assert_eq!(
+        c.ics,
+        vec![
+            InitialCondition::NodeVoltage(id("x1:n"), 0.5),
+            InitialCondition::InductorCurrent("x1:l1".into(), 2e-3),
+            InitialCondition::NodeVoltage(id("x2:n"), 1.0),
+            InitialCondition::InductorCurrent("x2:l1".into(), 2e-3),
+        ]
+    );
+    assert_eq!(c.nodesets, vec![(id("in"), 3.0), (id("in"), 3.0)]);
+    assert!(r.diagnostics.is_empty(), "{:?}", r.diagnostics);
+}

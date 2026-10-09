@@ -1,0 +1,12 @@
+* HiSIM_HV (level 73) NQS model (CONQS=1) small signal, next to the same device without it
+Vd d 0 2
+Vg g 0 1.5 AC 1
+Rd d dd 1k
+M1 dd g 0 0 MN L=10u W=10u
+M2 dd2 g 0 0 MQ L=10u W=10u
+Rd2 d dd2 1k
+.model MN NMOS(level=73 tox=7n conqs=1)
+.model MQ NMOS(level=73 tox=7n)
+.ac dec 5 1meg 100g
+.options numdgt=16 plotwinsize=0
+.end

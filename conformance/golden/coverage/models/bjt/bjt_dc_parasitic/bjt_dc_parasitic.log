@@ -1,0 +1,15 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_48017_11575/bjt_dc_parasitic.cir
+Start Time: Thu Oct  8 20:14:30 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+Total elapsed time: 0.071 seconds.
+Total iterations: 90
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_48017_11575/bjt_dc_parasitic.cir
+

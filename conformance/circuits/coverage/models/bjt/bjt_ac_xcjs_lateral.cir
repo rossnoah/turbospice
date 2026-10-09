@@ -1,0 +1,25 @@
+* BJT subs=-1 with Xcjs<1: only Xcjs*Cjs loads the circuit; the rest shows in .ac Ic/Is only; substrate Mjs without Fc
+Vee vee 0 -5
+Vb b 0 -0.75 AC 1
+Vsub s 0 -2 AC 0.3
+Q1 c1 b 0 s M1
+Rc1 vee c1 1k
+Q2 c2 b 0 s M2
+Rc2 vee c2 1k
+Q3 c3 b 0 M3 area=2
+Rc3 vee c3 1k
+Vcc vcc 0 5
+Q4 c4 b4 0 M4
+Vb4 b4 0 0.75 AC 1
+Rc4 vcc c4 1k
+Q5 c5 b4 0 s5 M5
+Vs5 s5 0 0
+Rc5 vcc c5 1k
+.model M1 PNP(Rb=200 Rc=30 Re=1 cjs=1p mjs=0.4 vjs=0.6 subs=-1 xcjs=0.3)
+.model M2 PNP(Rb=200 Rc=30 Re=1 cjs=2p subs=-1 xcjs=0.7 iss=1e-15)
+.model M3 PNP(Rb=200 Rc=30 Re=1 cjs=2p mjs=0.3 subs=-1 xcjs=0.2)
+.model M4 NPN(Rb=1k Rc=300 Re=1 cjs=1p subs=-1 xcjs=0)
+.model M5 LNPN(Rb=1k Rc=300 Re=1 cjs=1p xcjs=0.5)
+.ac dec 2 1meg 10G
+.options numdgt=16 plotwinsize=0
+.end

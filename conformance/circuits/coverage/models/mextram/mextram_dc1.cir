@@ -1,5 +1,4 @@
 * BJT Mextram (level 504), dc bench: is bf ibf vef ver ik rcc rbv
-* tspice: tier=known-diff reason="unsupported: MEXTRAM (BJT level 504) not implemented"
 Vb b 0 0
 Vc c 0 0
 Qbase c b 0 MB
