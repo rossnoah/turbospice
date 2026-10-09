@@ -13,39 +13,39 @@
         "steps_rejected": 0,
         "points": 801
       },
-      "wall_s": 0.188382292,
-      "simulate_s": 0.181690875,
+      "wall_s": 0.189236083,
+      "simulate_s": 0.182618125,
       "allocations": 594893
     },
     "boost_ideal_dcm": {
       "status": "ok",
       "counters": {
-        "iterations": 2864395,
+        "iterations": 2863377,
         "factorizations": 21,
-        "refactorizations": 2864393,
-        "refactor_skipped": 887,
-        "steps_accepted": 543088,
-        "steps_rejected": 202816,
-        "points": 543089
+        "refactorizations": 2863375,
+        "refactor_skipped": 903,
+        "steps_accepted": 543038,
+        "steps_rejected": 202653,
+        "points": 543039
       },
-      "wall_s": 1.639803375,
-      "simulate_s": 1.638913791,
-      "allocations": 2739
+      "wall_s": 1.6223609589999999,
+      "simulate_s": 1.621573958,
+      "allocations": 2738
     },
     "buck_vdmos": {
       "status": "ok",
       "counters": {
-        "iterations": 94867,
+        "iterations": 94613,
         "factorizations": 2,
-        "refactorizations": 94865,
+        "refactorizations": 94611,
         "refactor_skipped": 0,
-        "steps_accepted": 23168,
-        "steps_rejected": 6645,
-        "points": 23169
+        "steps_accepted": 23172,
+        "steps_rejected": 6596,
+        "points": 23173
       },
-      "wall_s": 0.063174125,
-      "simulate_s": 0.062994583,
-      "allocations": 2256
+      "wall_s": 0.063952625,
+      "simulate_s": 0.063851167,
+      "allocations": 2265
     },
     "cmos_opamp_noise": {
       "status": "ok",
@@ -58,23 +58,23 @@
         "steps_rejected": 0,
         "points": 71
       },
-      "wall_s": 0.00131025,
-      "simulate_s": 0.001209209,
+      "wall_s": 0.001434417,
+      "simulate_s": 0.001333917,
       "allocations": 7370
     },
     "cuk": {
       "status": "ok",
       "counters": {
-        "iterations": 132009,
+        "iterations": 132016,
         "factorizations": 6,
-        "refactorizations": 132007,
-        "refactor_skipped": 5156,
+        "refactorizations": 132014,
+        "refactor_skipped": 5175,
         "steps_accepted": 27963,
         "steps_rejected": 7468,
         "points": 27964
       },
-      "wall_s": 0.062713042,
-      "simulate_s": 0.06255475,
+      "wall_s": 0.062223459,
+      "simulate_s": 0.062140208,
       "allocations": 2640
     },
     "dc_invchain_l1_10": {
@@ -88,8 +88,8 @@
         "steps_rejected": 0,
         "points": 5001
       },
-      "wall_s": 0.029260458,
-      "simulate_s": 0.029028375,
+      "wall_s": 0.029069792,
+      "simulate_s": 0.02888225,
       "allocations": 4970
     },
     "flyback_k098_snub": {
@@ -125,17 +125,17 @@
     "igbt_chopper": {
       "status": "ok",
       "counters": {
-        "iterations": 10964,
+        "iterations": 11238,
         "factorizations": 23,
-        "refactorizations": 10962,
+        "refactorizations": 11236,
         "refactor_skipped": 0,
-        "steps_accepted": 2476,
-        "steps_rejected": 493,
-        "points": 2477
+        "steps_accepted": 2519,
+        "steps_rejected": 520,
+        "points": 2520
       },
-      "wall_s": 0.077691208,
-      "simulate_s": 0.077542875,
-      "allocations": 23923
+      "wall_s": 0.083950958,
+      "simulate_s": 0.083888917,
+      "allocations": 24468
     },
     "invchain_bsim4_20": {
       "status": "ok",
@@ -148,23 +148,23 @@
         "steps_rejected": 0,
         "points": 1047
       },
-      "wall_s": 0.10427075,
-      "simulate_s": 0.103891459,
+      "wall_s": 0.100769708,
+      "simulate_s": 0.100461875,
       "allocations": 13391
     },
     "invchain_l1_100": {
       "status": "ok",
       "counters": {
-        "iterations": 13234,
+        "iterations": 13209,
         "factorizations": 14,
-        "refactorizations": 13226,
+        "refactorizations": 13201,
         "refactor_skipped": 0,
-        "steps_accepted": 2876,
-        "steps_rejected": 1121,
-        "points": 2877
+        "steps_accepted": 2873,
+        "steps_rejected": 1115,
+        "points": 2874
       },
-      "wall_s": 0.490513625,
-      "simulate_s": 0.48940508299999996,
+      "wall_s": 0.499217459,
+      "simulate_s": 0.498144625,
       "allocations": 62453
     },
     "mc_divider": {
@@ -178,24 +178,24 @@
         "steps_rejected": 0,
         "points": 400
       },
-      "wall_s": 0.004239459,
-      "simulate_s": 0.00254975,
+      "wall_s": 0.004437375,
+      "simulate_s": 0.002922458,
       "allocations": 118350
     },
     "osc_colpitts": {
       "status": "ok",
       "counters": {
-        "iterations": 25949,
+        "iterations": 25370,
         "factorizations": 3,
-        "refactorizations": 25947,
+        "refactorizations": 25368,
         "refactor_skipped": 0,
-        "steps_accepted": 5496,
-        "steps_rejected": 2475,
-        "points": 5497
+        "steps_accepted": 5411,
+        "steps_rejected": 2422,
+        "points": 5412
       },
-      "wall_s": 0.028164208,
-      "simulate_s": 0.028043583,
-      "allocations": 2308
+      "wall_s": 0.027741834,
+      "simulate_s": 0.027662958,
+      "allocations": 2303
     },
     "pfc_boost": {
       "status": "ok",
@@ -223,8 +223,8 @@
         "steps_rejected": 5,
         "points": 1062
       },
-      "wall_s": 0.825687958,
-      "simulate_s": 0.8101805,
+      "wall_s": 0.841956416,
+      "simulate_s": 0.826241791,
       "allocations": 1401669
     },
     "rc_mesh_100": {
@@ -253,8 +253,8 @@
         "steps_rejected": 5,
         "points": 1053
       },
-      "wall_s": 1.196669084,
-      "simulate_s": 1.171937625,
+      "wall_s": 1.208155417,
+      "simulate_s": 1.183938708,
       "allocations": 2088568
     },
     "ring_bsim3_11": {
@@ -268,23 +268,23 @@
         "steps_rejected": 0,
         "points": 1042
       },
-      "wall_s": 0.029183333,
-      "simulate_s": 0.028898792,
+      "wall_s": 0.029013375,
+      "simulate_s": 0.028814958,
       "allocations": 8232
     },
     "ring_l1_21": {
       "status": "ok",
       "counters": {
-        "iterations": 172982,
+        "iterations": 173022,
         "factorizations": 12,
-        "refactorizations": 172978,
+        "refactorizations": 173018,
         "refactor_skipped": 4,
-        "steps_accepted": 37002,
-        "steps_rejected": 16001,
-        "points": 37003
+        "steps_accepted": 37015,
+        "steps_rejected": 15988,
+        "points": 37016
       },
-      "wall_s": 1.334661791,
-      "simulate_s": 1.334260791,
+      "wall_s": 1.348088334,
+      "simulate_s": 1.3476775,
       "allocations": 15289
     },
     "ring_l1_51": {
@@ -305,17 +305,17 @@
     "ring_l3_11": {
       "status": "ok",
       "counters": {
-        "iterations": 29167,
+        "iterations": 31460,
         "factorizations": 8,
-        "refactorizations": 29165,
+        "refactorizations": 31458,
         "refactor_skipped": 0,
-        "steps_accepted": 6087,
-        "steps_rejected": 2707,
-        "points": 6088
+        "steps_accepted": 6510,
+        "steps_rejected": 3008,
+        "points": 6511
       },
-      "wall_s": 0.135300834,
-      "simulate_s": 0.134787833,
-      "allocations": 8079
+      "wall_s": 0.140575,
+      "simulate_s": 0.140345792,
+      "allocations": 8084
     },
     "step_rlc_500": {
       "status": "ok",
@@ -328,8 +328,8 @@
         "steps_rejected": 5553,
         "points": 543668
       },
-      "wall_s": 0.043652708,
-      "simulate_s": 0.03929575,
+      "wall_s": 0.043110417,
+      "simulate_s": 0.038637167,
       "allocations": 287252
     }
   }
