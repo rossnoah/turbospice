@@ -2,7 +2,7 @@
 * tspice: tier=tolerance signals=V(out),V(comp) reltol=0.4
 * Non-isolated feedback (output divider into VFB) to keep the loop simple; the
 * targets are what the design must do, not a datasheet table.
-* Lp = 150 uH, Np:Ns = 3:1 (k = 0.995), RCD clamp, Rsense = 0.33 ohm (3 A limit),
+* Lp = 150 uH, Np:Ns = 3:1 (k = 0.995), RCD clamp and RC snubbers, Rsense = 0.33 ohm (3 A limit),
 * RT = 10k, CT = 1.8 nF (about 100 kHz), type II compensation from COMP to VFB.
 * expect: vout 5 3%         output voltage, average over 2.6-3.0 ms
 * expect: fsw 100k 8%       switching frequency (1.72/(RT*CT) = 96 kHz)
@@ -32,6 +32,11 @@ Cf cs 0 470p
 Dcl drain clp DCL
 Rcl clp vin 10k
 Ccl clp vin 10n
+* RC snubbers (primary and rectifier) damp the leakage-inductance ringing
+Rsn drain sn 47
+Csn sn vin 470p
+Rso sec so 10
+Cso so out 1n
 * output rectifier and filter
 Dout sec out DOUT
 Cout out 0 220u Rser=20m
