@@ -448,32 +448,30 @@
   color: var(--fg-0);
 }
 /*
- * Card layout (TurboSpice, Publication): one grid for every section so the
- * labels, numbers and units of cursor 1, cursor 2 and Δ share columns.
- * Label small and muted; number prominent, tabular and right-aligned; unit
- * left-aligned right after it.
+ * Comparison table (TurboSpice, Publication): quantity | cursor 1 | cursor 2
+ * | Δ (2−1). Labels in normal contrast, values in the main text colour,
+ * right-aligned tabular numbers; the Δ column is tinted.
  */
-.wv-rc {
-  display: grid;
-  grid-template-columns: auto auto 1fr;
-  column-gap: 6px;
-  padding: 2px 10px 8px;
-  min-width: 176px;
+.wv-rt-wrap {
+  padding: 0 0 4px;
 }
-.wv-rc-sec {
-  display: contents;
+.wv-rt thead .wv-rt-corner {
+  text-align: left;
+  max-width: 96px;
 }
-.wv-rc-head {
-  grid-column: 1 / -1;
-  display: flex;
+.wv-rt-name {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  max-width: 100%;
   min-width: 0;
-  padding: 8px 0 3px;
+  font-weight: 600;
+  color: var(--fg-0);
 }
-.wv-rc-sec + .wv-rc-sec > .wv-rc-head {
-  margin-top: 4px;
-  border-top: 1px solid var(--border);
+.wv-rt-trace {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .wv-rc-swatch {
   flex: none;
@@ -481,64 +479,89 @@
   height: 3px;
   border-radius: 2px;
 }
-.wv-rc-trace {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.wv-rt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.wv-rt th,
+.wv-rt td {
+  padding: 4px 8px;
   white-space: nowrap;
-  font-weight: 600;
-  color: var(--fg-0);
+  line-height: 18px;
 }
-.wv-rc-row {
-  display: contents;
-}
-.wv-rc-row > * {
-  padding: 1.5px 0;
-  white-space: nowrap;
-  line-height: 16px;
-}
-.wv-rc-label {
-  padding-left: 22px !important;
-  padding-right: 4px !important;
-  font-size: 11px;
-  color: var(--fg-2);
-}
-.wv-rc-num {
+.wv-rt thead th {
+  padding-top: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border-strong);
   text-align: right;
-  font-size: 12.5px;
+  vertical-align: bottom;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-1);
+}
+.wv-rt thead .wv-rt-cur .wv-rt-name {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 3px;
+  max-width: 110px;
+  margin-left: auto;
+  font-size: 12px;
+}
+.wv-rt thead .wv-readout-run {
+  display: flex;
+  justify-content: flex-end;
+  margin: 3px 0 0;
+}
+.wv-rt tbody tr + tr > * {
+  border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+.wv-rt .wv-rt-q {
+  padding-left: 10px;
+  text-align: left;
+  font-size: 12px;
   font-weight: 500;
+  color: var(--fg-1);
+}
+.wv-rt td {
+  text-align: right;
   font-variant-numeric: tabular-nums;
   color: var(--fg-0);
   user-select: text;
 }
-.wv-rc-unit {
-  font-size: 11.5px;
-  color: var(--fg-1);
-  user-select: text;
-}
-/* Degrees sit on the number ("−19.46°"), as everywhere else. */
-.wv-rc-unit.deg {
-  margin-left: -6px;
-}
-.wv-rc-delta > .wv-rc-head {
-  border-top-color: var(--border-strong) !important;
-}
-.wv-rc-dtag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 3px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--fg-0);
-  background: var(--bg-3);
-}
-.wv-rc-dtitle {
-  font-size: 11px;
+.wv-rt .wv-rt-delta {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-left: 1px solid var(--border);
   font-weight: 600;
-  color: var(--fg-2);
+}
+.wv-rt thead .wv-rt-delta {
+  color: var(--fg-1);
+}
+.wv-rt tr.derived > * {
+  color: var(--fg-1);
+}
+.wv-rt tr.derived > td.wv-rt-delta {
+  color: var(--fg-0);
+}
+/* The narrow right dock: tighter cells, so four columns fit ~240–280 px. */
+.wv-rt-wrap.narrow .wv-rt {
+  font-size: 12.5px;
+}
+.wv-rt-wrap.narrow .wv-rt th,
+.wv-rt-wrap.narrow .wv-rt td {
+  padding-left: 5px;
+  padding-right: 5px;
+}
+.wv-rt-wrap.narrow .wv-rt .wv-rt-q {
+  padding-left: 8px;
+}
+.wv-rt-wrap.narrow .wv-rt td:last-child,
+.wv-rt-wrap.narrow .wv-rt thead th:last-child {
+  padding-right: 8px;
+}
+.wv-rt tr:first-child.derived > *,
+.wv-rt tr:not(.derived) + tr.derived > * {
+  border-top: 1px dashed var(--border);
 }
 .wv-readout-tag {
   display: inline-flex;

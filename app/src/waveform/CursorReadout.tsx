@@ -9,9 +9,9 @@
  *   the trace name, then labelled boxed fields: Horz/Vert, or Freq, Mag,
  *   Phase), then "Diff (Cursor2 − Cursor1)" (Ratio for AC) with the deltas
  *   and, for time data, Freq (1/Δt) and Slope.
- * - TurboSpice and Publication: a section per cursor headed by its number and
- *   the trace name with a colour swatch, then label / value / unit rows, and a
- *   Δ section; one grid for all sections so values and units line up.
+ * - TurboSpice and Publication: a comparison table (`readoutTable`): a row
+ *   per quantity, columns cursor 1 | cursor 2 | Δ (2−1), 1/Δt and Slope in
+ *   the Δ column for time data. Copy uses the same table.
  *
  * Docked in a column right of the plot or floating; stepped datasets get a
  * run switcher per cursor; values can be copied as a table.
@@ -53,9 +53,9 @@ function xHeader(unit: string): string {
  * A readout value: 5 significant digits with a thin space before the unit
  * ("666.67 Hz", "−0.511 dB"); degrees stay attached ("−19.46°").
  */
-export function fmtReadout(v: number | undefined, unit: string): string {
+export function fmtReadout(v: number | undefined, unit: string, digits = DIGITS): string {
   if (v === undefined || !Number.isFinite(v)) return "";
-  const s = formatEngLabel(v, unit, DIGITS);
+  const s = formatEngLabel(v, unit, digits);
   const m = /^([−-]?[\d.]+(?:e[-+]?\d+)?)(.+)$/.exec(s);
   if (!m || m[2] === "°") return s;
   return `${m[1]}\u2009${m[2]}`;
@@ -113,14 +113,56 @@ export function readoutGrid(a: CursorReading | null, b: CursorReading | null, op
   return { cols, rows };
 }
 
-/** Tab-separated copy of the readout grid. */
-export function readoutText(readings: CursorReading[], grid: ReadoutGrid): string {
-  const name = (i: 0 | 1 | undefined) => readings.find((r) => r.index === i)?.traceName ?? "";
-  const lines = [["", "Trace", ...grid.cols].join("\t")];
-  for (const row of grid.rows) {
-    const label = row.kind === "cursor" ? `Cursor ${row.label}` : row.kind === "delta" ? "Diff" : row.label;
-    lines.push([label, row.kind === "cursor" ? name(row.index) : "", ...row.cells.map((c) => c.replace(/\u2009/g, " "))].join("\t"));
+/**
+ * The comparison table of the TurboSpice / Publication readout (pure;
+ * tested): one row per quantity, columns cursor 1, cursor 2 (those placed)
+ * and Δ (2−1) when both are; 1/Δt and Slope rows have only a Δ value.
+ */
+export interface ReadoutTable {
+  /** The cursors with a column, in order. */
+  cursors: (0 | 1)[];
+  delta: boolean;
+  rows: { label: string; cells: string[]; derived?: boolean }[];
+}
+
+export function readoutTable(grid: ReadoutGrid, digits = DIGITS): ReadoutTable {
+  const cur = grid.rows.filter((r) => r.kind === "cursor");
+  const delta = grid.rows.find((r) => r.kind === "delta");
+  // dB and degrees keep a fixed number of decimals so a column lines up
+  // ("−21.00 dB" under "−0.51 dB"); one fewer with fewer digits (narrow dock).
+  const fmt = (n: { v: number; unit: string } | null | undefined) => {
+    if (!n) return "";
+    if (n.unit !== "dB" && n.unit !== "°") return fmtReadout(n.v, n.unit, digits);
+    const t = n.v.toFixed(Math.max(0, Math.min(3, digits - 2)));
+    const num = /^-0\.?0*$/.test(t) ? t.slice(1) : t.replace(/^-/, "−");
+    return n.unit === "°" ? `${num}°` : `${num}\u2009${n.unit}`;
+  };
+  const rows: ReadoutTable["rows"] = grid.cols.map((label, k) => ({
+    label,
+    cells: [...cur.map((r) => fmt(r.vals[k])), ...(delta ? [fmt(delta.vals[k])] : [])],
+  }));
+  const blank = cur.map(() => "");
+  const freq = grid.rows.find((r) => r.kind === "freq");
+  if (freq?.vals[0]) rows.push({ label: "1/Δt", cells: [...blank, fmt(freq.vals[0])], derived: true });
+  const slope = grid.rows.find((r) => r.kind === "slope");
+  if (slope) {
+    const valueCols = grid.cols.slice(1);
+    valueCols.forEach((c, i) => {
+      const v = slope.vals[i + 1];
+      if (v) rows.push({ label: valueCols.length > 1 ? `Slope ${c}` : "Slope", cells: [...blank, fmt(v)], derived: true });
+    });
   }
+  return { cursors: cur.map((r) => r.index ?? 0), delta: !!delta, rows };
+}
+
+export const DELTA_HEAD = "Δ (2−1)";
+
+/** Tab-separated copy of the readout: the same table as the TurboSpice layout. */
+export function readoutText(readings: CursorReading[], grid: ReadoutGrid): string {
+  const t = readoutTable(grid);
+  const name = (i: 0 | 1) => readings.find((r) => r.index === i)?.traceName ?? "";
+  const lines = [["", ...t.cursors.map((i) => `Cursor ${i + 1}: ${name(i)}`), ...(t.delta ? [DELTA_HEAD] : [])].join("\t")];
+  for (const row of t.rows) lines.push([row.label, ...row.cells.map((c) => c.replace(/\u2009/g, " "))].join("\t"));
   return lines.join("\n");
 }
 
@@ -181,7 +223,7 @@ export function CursorReadout({ doc, docked: dockedProp }: { doc: WaveformContro
           <X size={13} />
         </button>
       </div>
-      {lt ? <LtReadout grid={grid} readings={readings} doc={doc} complex={complex} /> : <CardReadout grid={grid} readings={readings} doc={doc} />}
+      {lt ? <LtReadout grid={grid} readings={readings} doc={doc} complex={complex} /> : <CardReadout grid={grid} readings={readings} doc={doc} docked={docked} />}
     </div>
   );
 }
@@ -201,73 +243,62 @@ function RunSwitch({ r, doc }: { r: CursorReading; doc: WaveformController }) {
   );
 }
 
-/** "562.34 Hz" → ["562.34", "Hz"]; "−19.46°" → ["−19.46", "°"]. */
-export function splitUnit(text: string): [string, string] {
-  const m = /^([−-]?[\d.]+(?:e[-+]?\d+)?)\u2009?(.*)$/.exec(text);
-  return m ? [m[1], m[2]] : [text, ""];
-}
-
 function traceColor(r: CursorReading, doc: WaveformController): string {
   const C = plotColors();
   return doc.isStepped() && !r.rgb ? C.step(r.run) : C.trace(r.color, r.rgb);
 }
 
 /**
- * TurboSpice / Publication layout: one grid of label | number | unit for all
- * sections, so the numbers of both cursors and Δ line up.
+ * TurboSpice / Publication layout: a comparison table. Rows are quantities;
+ * columns cursor 1, cursor 2 and Δ (2−1), each headed by the cursor's tag.
+ * The trace name is shown once, in the corner cell, when both cursors share
+ * a trace, else under each tag. Docked (narrow) values get 4 digits.
  */
-function CardReadout({ grid, readings, doc }: { grid: ReadoutGrid; readings: CursorReading[]; doc: WaveformController }) {
+function CardReadout({ grid, readings, doc, docked }: { grid: ReadoutGrid; readings: CursorReading[]; doc: WaveformController; docked: boolean }) {
   const C = plotColors();
-  const fields = (labels: string[], cells: string[], keyBase: string) =>
-    cells.map((c, i) => {
-      if (!c) return null;
-      const [n, u] = splitUnit(c);
-      return (
-        <div className="wv-rc-row" key={`${keyBase}-${i}`}>
-          <span className="wv-rc-label">{labels[i]}</span>
-          <span className="wv-rc-num">{n}</span>
-          <span className={`wv-rc-unit${u === "°" ? " deg" : ""}`}>{u}</span>
-        </div>
-      );
-    });
-  const delta = grid.rows.find((r) => r.kind === "delta");
-  const freq = grid.rows.find((r) => r.kind === "freq");
-  const slope = grid.rows.find((r) => r.kind === "slope");
-  const valueCols = grid.cols.slice(1);
+  const t = readoutTable(grid, docked ? 4 : DIGITS);
+  const byIndex = (i: 0 | 1) => readings.find((r) => r.index === i);
+  const shared = readings.every((r) => r.traceName === readings[0].traceName) ? readings[0] : null;
+  const name = (r: CursorReading) => (
+    <span className="wv-rt-name" title={r.traceName}>
+      <span className="wv-rc-swatch" style={{ background: traceColor(r, doc) }} />
+      <span className="wv-rt-trace">{r.traceName}</span>
+    </span>
+  );
   return (
-    <div className="wv-rc" data-testid="readout-grid">
-      {grid.rows
-        .filter((row) => row.kind === "cursor")
-        .map((row) => {
-          const r = readings.find((x) => x.index === row.index);
-          if (!r) return null;
-          return (
-            <section className="wv-rc-sec" key={`c${r.index}`} data-cursor={r.index + 1}>
-              <div className="wv-rc-head">
-                <span className="wv-readout-tag" style={{ background: C.cursor[r.index] }} title={`Cursor ${row.label}`}>
-                  {row.label}
-                </span>
-                <span className="wv-rc-swatch" style={{ background: traceColor(r, doc) }} />
-                <span className="wv-rc-trace" title={r.traceName}>
-                  {r.traceName}
-                </span>
-                <RunSwitch r={r} doc={doc} />
-              </div>
-              {fields(grid.cols, row.cells, `c${r.index}`)}
-            </section>
-          );
-        })}
-      {delta && (
-        <section className="wv-rc-sec wv-rc-delta">
-          <div className="wv-rc-head">
-            <span className="wv-rc-dtag">Δ</span>
-            <span className="wv-rc-dtitle">Cursor 2 − Cursor 1</span>
-          </div>
-          {fields(grid.cols, delta.cells, "d")}
-          {freq?.cells[0] && fields(["1/Δt"], [freq.cells[0]], "f")}
-          {slope && fields(valueCols.map((c) => (valueCols.length > 1 ? `Slope ${c}` : "Slope")), slope.cells.slice(1), "s")}
-        </section>
-      )}
+    <div className={`wv-rt-wrap${docked ? " narrow" : ""}`} data-testid="readout-grid">
+      <table className="wv-rt">
+        <thead>
+          <tr>
+            <th className="wv-rt-q wv-rt-corner">{shared && name(shared)}</th>
+            {t.cursors.map((i) => {
+              const r = byIndex(i);
+              return (
+                <th key={i} className="wv-rt-cur">
+                  <span className="wv-readout-tag" style={{ background: C.cursor[i] }} title={`Cursor ${i + 1}`}>
+                    {i + 1}
+                  </span>
+                  {r && !shared && name(r)}
+                  {r && <RunSwitch r={r} doc={doc} />}
+                </th>
+              );
+            })}
+            {t.delta && <th className="wv-rt-delta">{DELTA_HEAD}</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {t.rows.map((row) => (
+            <tr key={row.label} className={row.derived ? "derived" : undefined}>
+              <th className="wv-rt-q">{row.label}</th>
+              {row.cells.map((c, k) => (
+                <td key={k} className={t.delta && k === row.cells.length - 1 ? "wv-rt-delta" : undefined}>
+                  {c}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

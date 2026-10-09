@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WaveDataset } from "../model/wave";
-import { fmtReadout, readoutGrid, splitUnit } from "./CursorReadout";
+import { fmtReadout, readoutGrid, readoutTable, readoutText } from "./CursorReadout";
 import { SeriesCache, dB, defaultTraces, interpAt, nearestIndex, phaseDeg, resolveTrace, runLabel, seriesRangeIn } from "./data";
 
 describe("complex conversions", () => {
@@ -121,11 +121,34 @@ describe("cursor readout grid", () => {
     expect(g.rows[3].vals).toEqual([{ v: 500, unit: "Hz" }, null]);
     expect(g.rows[4].vals).toEqual([null, { v: 500, unit: "V/s" }]);
   });
-  it("numbers and units split for the aligned card layout", () => {
-    expect(splitUnit("562.34\u2009Hz")).toEqual(["562.34", "Hz"]);
-    expect(splitUnit("17.783\u2009kHz")).toEqual(["17.783", "kHz"]);
-    expect(splitUnit("−19.46°")).toEqual(["−19.46", "°"]);
-    expect(splitUnit("0\u2009V")).toEqual(["0", "V"]);
+  it("comparison table: a row per quantity, columns 1 | 2 | Δ; 1/Δt and Slope only under Δ", () => {
+    const a = { index: 0 as const, traceName: "V(out)", color: 0, x: 1e-3, xUnit: "s", values: [{ label: "y", value: 1, unit: "V" }], runLabel: null, run: 0, runIndex: 0, runCount: 1 };
+    const b = { ...a, index: 1 as const, x: 3e-3, values: [{ label: "y", value: 2, unit: "V" }] };
+    const t = readoutTable(readoutGrid(a, b));
+    expect(t.cursors).toEqual([0, 1]);
+    expect(t.delta).toBe(true);
+    expect(t.rows.map((r) => r.label)).toEqual(["Time", "Value", "1/Δt", "Slope"]);
+    expect(t.rows[0].cells).toEqual(["1\u2009ms", "3\u2009ms", "2\u2009ms"]);
+    expect(t.rows[2].cells).toEqual(["", "", "500\u2009Hz"]);
+    expect(readoutText([a, b], readoutGrid(a, b)).split("\n")).toEqual([
+      "\tCursor 1: V(out)\tCursor 2: V(out)\tΔ (2−1)",
+      "Time\t1 ms\t3 ms\t2 ms",
+      "Value\t1 V\t2 V\t1 V",
+      "1/Δt\t\t\t500 Hz",
+      "Slope\t\t\t500 V/s",
+    ]);
+    // One cursor: just its column.
+    const one = readoutTable(readoutGrid(null, b));
+    expect(one.cursors).toEqual([1]);
+    expect(one.delta).toBe(false);
+    expect(one.rows[1].cells).toEqual(["2\u2009V"]);
+    // Fewer digits for the narrow dock.
+    const ac = { ...a, xUnit: "Hz", x: 17782.8 };
+    expect(readoutTable(readoutGrid(ac, null), 4).rows[0].cells).toEqual(["17.78\u2009kHz"]);
+    // dB and degrees: fixed decimals so the column lines up.
+    const bode = { ...ac, values: [{ label: "Mag", value: -20.9991, unit: "dB" }, { label: "Phase", value: -0.0001, unit: "°" }] };
+    expect(readoutTable(readoutGrid(bode, null), 4).rows.slice(1).map((r) => r.cells[0])).toEqual(["−21.00\u2009dB", "0.00°"]);
+    expect(readoutTable(readoutGrid(bode, null)).rows[1].cells[0]).toBe("−20.999\u2009dB");
   });
   it("one cursor: just its row", () => {
     const a = { index: 1 as const, traceName: "I(R1)", color: 0, x: 0.5, xUnit: "s", values: [{ label: "y", value: 2e-3, unit: "A" }], runLabel: null, run: 0, runIndex: 0, runCount: 1 };
