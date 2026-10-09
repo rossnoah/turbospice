@@ -1439,6 +1439,14 @@ W/L = 10), nlev=3 the flicker Kf·gm²/(f^Af·Cox·Weff·Leff) with the channel 
 8kT/3·β·Vgst·(1+a+a²)/(1+a)·gdsnoi, β = ueff·Cox·Weff/Leff, Vgst = Vgs − Vth, a = 1 − Vds/Vgst
 below saturation. Both match LTspice to 4e-8 relative.
 
+## BSIM3 nrd/nrs default (coverage-tail workstream, 2026-10-08)
+
+`V(d)=0.1`, `V(g)=1.5`, level 8 `tox=9n vth0=0.55 u0=420 rdsw=600 rsh=100`, L=0.5u W=5u: no
+nrd/nrs gives Id = 5.7924e-5 A, the same as `nrd=0 nrs=0`; `nrd=1 nrs=1` gives 5.2057e-5 A. LTspice's
+BSIM3 defaults NRD and NRS to 0 (SPICE3: 1). This fixes `coverage/models/bsim3/bsim3_dc10`
+(its nrd sweep carried an extra 10 ohm source resistance). BSIM4 (level 14, same probe with
+`toxe=9n u0=0.042`) already agrees: 7.1672e-5 A without nrd/nrs and with nrd=nrs=0.
+
 ## JFET and MESFET (mos-classic workstream, coverage oracle runs)
 
 - **Impact ionization (`Alpha`, `Vk`)** is the PSpice form α·Id·Vdif·exp(−Vk/Vdif),

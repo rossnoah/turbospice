@@ -7,7 +7,6 @@
 bjt_dc7 tier=known-diff reason="wrong-result: bvcbo=5 at Vc=5 V is bistable (avalanche latch through Rb): at Vb=0.3..0.7 LTspice and tspice settle on different branches of the nested .dc sweep (LTspice low at 0.3 then high from 0.4, tspice the other way); the multiplication itself agrees (bvcbo=4/20, nbvcbo=10 within 0.4%)"
 # BSIM3 / BSIM4
 bsim3_ac3 tier=known-diff reason="unsupported: nqsmod/acnqsmod (and elm which only acts with nqsmod) non-quasi-static AC model; dtoxcv=1n differs 6% at 10 GHz"
-bsim3_dc10 tier=known-diff reason="small-diff: instance nrd with rsh=10 (Mipnrd*) drain current 0.9% low in saturation"
 bsim4_dc12 tier=known-diff reason="small-diff: rsh>0 with nrd/nrs: off-state leakage Is 13% off (pA level)"
 bsim4_dc13 tier=known-diff reason="small-diff: instance nrd/nrs with rsh=10: off-state leakage Is 13% off (pA level)"
 # Capacitor

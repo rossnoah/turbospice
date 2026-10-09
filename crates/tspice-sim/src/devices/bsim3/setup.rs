@@ -1208,7 +1208,10 @@ pub fn setup_inst(model: &Model, here: &mut Inst) {
         here.drainPerimeter = 0.0;
     }
     if (!here.drainSquaresGiven) {
-        here.drainSquares = 1.0;
+        // LTspice defaults NRD/NRS to 0, not SPICE3's 1: with rsh=100 and
+        // no nrd/nrs the current equals that of nrd=0 nrs=0 (oracle,
+        // re/docs/spec/answers.md "BSIM3 nrd/nrs default")
+        here.drainSquares = 0.0;
     }
     if (!here.icVBSGiven) {
         here.icVBS = 0.0;
@@ -1229,7 +1232,10 @@ pub fn setup_inst(model: &Model, here: &mut Inst) {
         here.sourcePerimeter = 0.0;
     }
     if (!here.sourceSquaresGiven) {
-        here.sourceSquares = 1.0;
+        // LTspice defaults NRD/NRS to 0, not SPICE3's 1: with rsh=100 and
+        // no nrd/nrs the current equals that of nrd=0 nrs=0 (oracle,
+        // re/docs/spec/answers.md "BSIM3 nrd/nrs default")
+        here.sourceSquares = 0.0;
     }
     if (!here.wGiven) {
         here.w = 5.0e-6;
