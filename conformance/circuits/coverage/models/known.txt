@@ -28,7 +28,7 @@ ltra_tran_ronly tier=known-diff reason="wrong-result (LTspice anomaly): with an 
 csw_tran_ion tier=known-diff reason="wrong-result: CSW ion/ioff thresholds (with ioff=0) not honoured: switch stays on where LTspice is off"
 csw_tran_ioff tier=known-diff reason="wrong-result: CSW ion/ioff thresholds not honoured: switch stays on where LTspice is off"
 sw_dc tier=known-diff reason="small-diff: in .dc the SW switch is on at exactly V=vt (sweep point 0.5 with vt=0.5); LTspice keeps it off (strict >)"
-sw_tran_lser tier=known-diff reason="unsupported: SW lser=1m series inductance: LTspice output rings to 1.5 V at turn-off, ours ignores lser"
+sw_tran_lser tier=known-diff reason="small-diff: lser is modelled, but with lser=1m (L/R = 1 us) the turn-on and turn-off transients are resolved differently: LTspice switches over its 0.69 us step to 0.5 ms (0.743 V there), tspice refines the step at the event (0.999 V at 0.5 ms, 0.52 V at 0.50065 ms)"
 sw_tran_vh tier=known-diff reason="small-diff: SW vh=0.5: control reaches exactly vt+vh=1 V at 0.6 ms; LTspice turns on there, ours a step later"
 sw_oneway_tran_epsilon tier=known-diff reason="wrong-result: SW level=2 epsilon=1e-3: ours sits half-on (0.48 V) for 1 ms where LTspice is fully off (1 V)"
 types_switch tier=known-diff reason="wrong-result: ISWITCH(ion=1m ioff=0) stays on where LTspice is off (same as csw_tran_ion)"
