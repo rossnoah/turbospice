@@ -784,6 +784,15 @@ impl Engine {
         self.groups.iter_mut().any(|g| g.set_dc_override(name, v))
     }
 
+    /// Tell the devices that a `.dc` sweep point converged (`true`) or that
+    /// a new sweep begins (`false`).
+    pub fn dc_point(&mut self, converged: bool) {
+        let x = converged.then_some(&self.x[..]);
+        for g in self.groups.iter_mut() {
+            g.dc_point(x);
+        }
+    }
+
     pub fn dc_value_of(&self, name: &str) -> Option<f64> {
         self.groups.iter().find_map(|g| g.dc_value_of(name))
     }

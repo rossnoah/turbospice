@@ -222,6 +222,16 @@ struct Switch {
     vdc: f64,
     /// Prediction used at the last load.
     vp: Option<f64>,
+    /// Control values at the last two converged `.dc` sweep points (oldest
+    /// first) and how many of them are known.
+    dc_hist: [f64; 2],
+    dc_n: u8,
+    /// The next DC load is the first iteration of a new sweep point.
+    dc_pred: bool,
+    /// Hard switch state at the last load, and at the last converged `.dc`
+    /// sweep point.
+    on: bool,
+    dc_on: bool,
 }
 
 #[derive(Debug, Default)]
@@ -345,6 +355,11 @@ impl SwitchGroup {
             iv: Iv::default(),
             vdc: 0.0,
             vp: None,
+            dc_hist: [0.0; 2],
+            dc_n: 0,
+            dc_pred: false,
+            on: false,
+            dc_on: false,
         });
         Ok(())
     }
@@ -458,17 +473,39 @@ impl DeviceGroup for SwitchGroup {
                     c.st.s[1][d.s] > 0.5
                 } else if c.init == crate::ctx::InitMode::Junction {
                     d.init_on
+                } else if d.law.vh > 0.0 && d.dc_n > 0 {
+                    // a hysteretic switch in a `.dc` sweep keeps the state of
+                    // the last converged point inside the band
+                    d.dc_on
                 } else {
                     c.st.s[0][d.s] > 0.5
                 };
                 let (ton, toff) = d.trips();
+                // The first iteration of a `.dc` sweep point decides the
+                // state on the control extrapolated linearly from the last
+                // two points, and a control exactly at a trip point keeps
+                // the state (also for Vh = 0). Oracle: sweeping -2..3 by
+                // 0.05, vt = -1 (predicted -0.9999999999999996) is on at
+                // Vc = -1 while vt = 0.5 (predicted 0.5) is off at 0.5;
+                // sweeping down, vt = 0.5 stays on at 0.5 and vt = 1
+                // (predicted 0.9999999999999998) turns off at 1
+                // (re/docs/spec/answers.md "SW at Vc = Vt in .dc"). A
+                // hysteretic switch (Vh > 0) does not use the prediction:
+                // with vt = -1.25, vh = 0.25 it stays off at Vc = -1.
+                let vc_state =
+                    if !tran && std::mem::take(&mut d.dc_pred) && d.dc_n >= 2 && d.law.vh == 0.0 {
+                        2.0 * d.dc_hist[1] - d.dc_hist[0]
+                    } else {
+                        vc
+                    };
+                let vc = vc_state;
                 // the first OP iteration (all nodes at 0) takes the state
                 // from the instance flag (`on`; default off), so a control
                 // inside the hysteresis band keeps it (oracle:
                 // switches/sw_init)
                 let on = if !tran && c.init == crate::ctx::InitMode::Junction {
                     d.init_on
-                } else if d.law.vh == 0.0 {
+                } else if d.law.vh == 0.0 && tran {
                     vc > d.law.vt
                 } else if vc > ton {
                     true
@@ -482,6 +519,7 @@ impl DeviceGroup for SwitchGroup {
                     c.noncon += 1;
                 }
                 c.st.s[0][d.s] = if on { 1.0 } else { 0.0 };
+                d.on = on;
                 (if on { d.law.gon } else { d.law.goff }, 0.0)
             } else {
                 d.law.smooth_g(vc)
@@ -545,6 +583,22 @@ impl DeviceGroup for SwitchGroup {
                 c.add(d.hl[3], -ag0 * d.lser);
                 let veq = c.st.s[0][d.fl + 1];
                 c.rhs[d.m] += veq - ag0 * d.lser * i;
+            }
+        }
+    }
+    fn dc_point(&mut self, x: Option<&[f64]>) {
+        for d in &mut self.devs {
+            match x {
+                Some(x) => {
+                    d.dc_hist = [d.dc_hist[1], d.control(x)];
+                    d.dc_n = (d.dc_n + 1).min(2);
+                    d.dc_pred = true;
+                    d.dc_on = d.on;
+                }
+                None => {
+                    d.dc_n = 0;
+                    d.dc_pred = false;
+                }
             }
         }
     }

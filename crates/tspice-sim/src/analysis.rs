@@ -367,6 +367,7 @@ fn dc(
         let mut col = RealCollector::new(vars.len());
         let mut sbuf = Vec::new();
         opts.stream_begin(AnalysisKind::DcSweep, &vars, &params);
+        eng.dc_point(false);
         for &v in &pts[0] {
             if opts.cancelled() {
                 return Err(SimError::Cancelled);
@@ -401,6 +402,7 @@ fn dc(
                 init_junction: false,
             };
             eng.final_load(&ctl);
+            eng.dc_point(true);
             plan.values(eng, &mut vals);
             col.push(Some(v), &vals);
             opts.stream_point(v, &vals, &mut sbuf);

@@ -876,6 +876,19 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
   step and the event does not switch to backward Euler. tspice now does the same (0.3339, 1.508,
   0.5459, 1.426 ...). The rising crossing at 0.5 ms is stepped over without being located (first
   point 0.48 ns past it), so LTspice's `Lser=1u` barely rings after turn-on while tspice's does.
+- **SW at Vc = Vt in .dc** (resumed power-devices workstream, 2026-10-08;
+  `switches/sw_dc_exact_vt_up`, `sw_dc_exact_vt_down`, `sw_dc_exact_trip_nested`,
+  `coverage/models/sw/sw_dc`). Sweeping `Vc -2 3 0.05` (points `start + i*step`), a `Vh = 0`
+  switch is on at exactly Vc = Vt for Vt = -1.25, -1, 0, 0.25 and off for Vt = -1.5, 0.5, 1, 2;
+  sweeping down from 3 it is still on at Vc = Vt = 0.5 ... -1.5 and off at Vt = 1, 2. This is
+  exactly the sign of the linear extrapolation `2 x[i-1] - x[i-2]` against the point (ascending:
+  -0.9999999999999996 at -1 is above it, 0.5 at 0.5 is equal; descending: 0.9999999999999998 at
+  1 is below it, 0.5 at 0.5 equal) when an exact `Vc = Vt` keeps the state. So the first Newton
+  iteration of a sweep point decides on the extrapolated control and later iterations keep the
+  state when the control equals Vt. A hysteretic switch (`Vt=-1.25 Vh=0.25`, upper trip -1) does
+  not do this: it is off at Vc = -1 although the extrapolation is above the trip, i.e. inside
+  `[Vt-Vh, Vt+Vh]` it keeps the state of the previous converged point. W switches behave the
+  same in a nested sweep (`Ic` outer, `it = -1` and `0.5`).
 - **`I(S)` in a B-source** is the reported value (n2 -> n1 for S, n1 -> n2 for W).
 - **`on` / `off` instance flags** (S and W): the initial state of a hysteretic switch for the
   operating point; the default is off. With the control inside the hysteresis band the state

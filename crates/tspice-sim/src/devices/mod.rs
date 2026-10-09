@@ -176,6 +176,10 @@ pub trait DeviceGroup: Send {
     /// devices report differently there (VDMOS gate current).
     fn set_op_report(&mut self, _on: bool) {}
 
+    /// A `.dc` sweep point converged at `x` (`None`: a new sweep begins,
+    /// forget the history).
+    fn dc_point(&mut self, _x: Option<&[f64]>) {}
+
     /// Override the DC value of an independent source (for `.dc` sweeps and
     /// `.tf`). Returns true if the source belongs to this group.
     fn set_dc_override(&mut self, _name: &str, _value: Option<f64>) -> bool {
