@@ -326,13 +326,22 @@ impl DeviceGroup for MachineGroup {
                 return false;
             }
             let sv = d.state_value();
-            // a rule that turns false is located too: it may have masked a
-            // later rule (oracle: machine_counter, `* S0 V(rst)>0.5` turning
-            // false lets `S0 S1 V(clk)>0.5` fire 1.9 ps after the crossing)
-            d.rules.iter().any(|r| {
-                r.from.is_none_or(|f| f == d.cur)
-                    && r.last != (r.cond.eval(x, sv, d.trial_time) > 0.5)
-            })
+            // A rule whose truth changes is located only when that changes
+            // the state the machine would go to: a rule turning false may
+            // unmask a later rule (oracle: machine_counter, `* S0 V(rst)>0.5`
+            // turning false lets `S0 S1 V(clk)>0.5` fire 1.9 ps after the
+            // crossing), while a self-loop toggling on a 1 MHz sine, or a
+            // rule masked by one, is not located (oracle:
+            // coverage/directives/machine_selfloop, LTspice's point count is
+            // that of the circuit without those rules)
+            let applies = |r: &&Rule| r.from.is_none_or(|f| f == d.cur);
+            let old = d.rules.iter().filter(applies).find(|r| r.last);
+            let new = d
+                .rules
+                .iter()
+                .filter(applies)
+                .find(|r| r.cond.eval(x, sv, d.trial_time) > 0.5);
+            old.map_or(d.cur, |r| r.to) != new.map_or(d.cur, |r| r.to)
         })
     }
 }
