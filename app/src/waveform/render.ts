@@ -11,7 +11,7 @@ import { interpAt, runLabel, type SeriesCache } from "./data";
 import { decimate } from "./decimate";
 import type { PaneModel, PlotLine } from "./plotmodel";
 import { lineSeries } from "./plotmodel";
-import { APP_STYLE, plotColors, wavePrefs, type PlotColors, type PlotStyle } from "./prefs";
+import { APP_STYLE, DEFAULT_PREFS, plotColors, wavePrefs, type PlotColors, type PlotStyle } from "./prefs";
 import type { Annotation, LineStyle } from "./state";
 
 export interface Geom {
@@ -341,10 +341,11 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
   const C = o.colors ?? plotColors();
   const S = C.style;
   const prefs = wavePrefs.get();
-  const traceW = o.traceWidth ?? S.traceWidth ?? prefs.traceWidth;
-  // Device pixels per trace-width unit: LTspice's pens are screen pixels (1 px
-  // stays 1 px on a Retina screen); hi-res exports still get a visible line.
-  const traceScale = S.pixelTraces ? Math.max(1, dpr / 2) : dpr;
+  // A style's own width is its look at the default Trace width; the slider
+  // scales every style (1.5 px figure lines at the default, thicker above it).
+  const traceW = o.traceWidth ?? (S.traceWidth ?? DEFAULT_PREFS.traceWidth) * (prefs.traceWidth / DEFAULT_PREFS.traceWidth);
+  // Trace widths are CSS px, like every other line: a 1.25 px trace is 2.5 device px on a 2x screen.
+  const traceScale = dpr;
   const font = S.font;
   const sc = scalesFor(g, m);
 
@@ -541,7 +542,7 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
     const dash = lineDash(traceIds.indexOf(line.trace.id), !!line.dashed, stepped && traceIds.length > 1, S);
     for (const run of order) {
       let color = stepColor(C, line, run, m.stepCount);
-      let width = (line.trace.id === o.activeTrace && !stepped && !S.pixelTraces ? traceW * 1.28 : traceW) * traceScale;
+      let width = (line.trace.id === o.activeTrace && !stepped && S.theme !== "ltspice" ? traceW * 1.28 : traceW) * traceScale;
       // The focused run is drawn thicker and on top. The others keep their
       // colour under a cursor (as in LTspice, and as exported); hovering a
       // run only softens them a little, to show which curve is meant.

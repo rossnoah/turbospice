@@ -193,7 +193,7 @@ export interface PlotStyle {
   /** Tick marks outside or inside the frame; mirrored on the top/right edges. */
   tickDir: "out" | "in";
   mirrorTicks: boolean;
-  /** Trace width override in CSS px (null: the preference). */
+  /** The style's trace width in CSS px at the default Trace width preference (null: the preference). */
   traceWidth: number | null;
   /** Tick labels: LTspice keeps the shared prefix on zero ("0ms"), uses fixed decimals and a hyphen minus. */
   ltspiceTicks: boolean;
@@ -223,8 +223,6 @@ export interface PlotStyle {
   xLabelGap: number;
   /** Size the left/right margins to the widest tick label (LTspice) instead of fixed margins. */
   fitMargins: boolean;
-  /** Trace width counts device pixels on screen (LTspice's 1 px pens stay 1 px on HiDPI). */
-  pixelTraces: boolean;
   /**
    * Height of the legend strip above the frame when the legend overlays the
    * canvas (LTspice: names sit in a thin band over the top edge), or null
@@ -271,7 +269,6 @@ export const APP_STYLE: PlotStyle = {
   labelGap: 7,
   xLabelGap: 7,
   fitMargins: false,
-  pixelTraces: false,
   legendBand: null,
 };
 
@@ -290,7 +287,7 @@ export const LTSPICE_STYLE: PlotStyle = {
   minorAlpha: 1,
   tickDir: "out",
   mirrorTicks: false,
-  traceWidth: 1,
+  traceWidth: null,
   ltspiceTicks: true,
   cursorDash: [3, 3],
   cursorTags: false,
@@ -304,7 +301,6 @@ export const LTSPICE_STYLE: PlotStyle = {
   labelGap: 8,
   xLabelGap: 9.5,
   fitMargins: true,
-  pixelTraces: true,
   legendBand: 17.5,
 };
 
@@ -341,7 +337,6 @@ export const PUBLICATION_STYLE: PlotStyle = {
   labelGap: 4,
   xLabelGap: 4,
   fitMargins: false,
-  pixelTraces: false,
   legendBand: null,
 };
 
