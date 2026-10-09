@@ -96,6 +96,9 @@ pub struct Engine {
     pub node_diag: Vec<usize>,
     pub method: Method,
     pub total_iters: u64,
+    /// Accepted and rejected transient steps (set when a transient ends).
+    pub steps_accepted: u64,
+    pub steps_rejected: u64,
     /// Time spent in device loads and in the linear solves (TSPICE_STATS).
     pub t_load: std::time::Duration,
     pub t_solve: std::time::Duration,
@@ -812,6 +815,8 @@ impl Engine {
             node_diag,
             method,
             total_iters: 0,
+            steps_accepted: 0,
+            steps_rejected: 0,
             t_load: std::time::Duration::ZERO,
             t_solve: std::time::Duration::ZERO,
             timing: std::env::var_os("TSPICE_STATS").is_some(),

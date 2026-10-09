@@ -13,7 +13,9 @@ use crate::{SimError, SimOptions};
 pub fn run(ckt: &FlatCircuit, an: &Analysis, opts: &SimOptions) -> Result<Dataset, SimError> {
     let mut eng = Engine::new(ckt)?;
     set_analysis_flags(&mut eng, an);
-    let mut ds = run_analysis(ckt, &mut eng, an, opts)?;
+    let r = run_analysis(ckt, &mut eng, an, opts);
+    crate::stats::record(&eng);
+    let mut ds = r?;
     for w in &eng.warnings {
         ds.meta.push(("Warning".into(), w.clone()));
     }
@@ -291,7 +293,9 @@ pub fn op_dataset(ckt: &FlatCircuit) -> Result<Dataset, SimError> {
         ckt.analyses.first(),
         Some(Analysis::Tran { .. } | Analysis::Dc { .. })
     );
-    op(ckt, &mut eng, op_report)
+    let r = op(ckt, &mut eng, op_report);
+    crate::stats::record(&eng);
+    r
 }
 
 // ------------------------------------------------------------------ sweeps
@@ -1155,7 +1159,9 @@ fn tran(
             opts.report(t / tstop, t);
         }
     }
-    let _ = (rejected, Method::Trap);
+    let _ = Method::Trap;
+    eng.steps_accepted += nsteps;
+    eng.steps_rejected += rejected;
     for s in saves.iter_mut().filter(|s| s.1.is_none()) {
         crate::state::StateFile::capture(eng, t, h).write(&s.0)?;
         meta.push((
