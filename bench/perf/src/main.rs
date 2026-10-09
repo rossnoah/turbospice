@@ -9,7 +9,9 @@
 //!   change means the numerical path changed (an optimization that is meant
 //!   to be accuracy-neutral must leave them all equal);
 //! * wall time (best of `--repeat` runs), which depends on the machine and
-//!   its load, so it is compared with a tolerance.
+//!   its load, so each case's ratio to the baseline is compared with the
+//!   geometric mean ratio of the whole suite (see `slower_cases`);
+//! * heap allocations (reported only).
 //!
 //! `cargo run --release -p tspice-perf` compares with `bench/perf/baseline.json`
 //! and exits 1 if a counter changed (or, with `--strict-time`, if a case got
@@ -397,23 +399,29 @@ fn main() -> Result<()> {
             ", in memory (no output files)"
         }
     );
-    md += "| case | status | wall s | simulate s | base wall s | ratio | iterations | steps acc/rej | factor | refactor (skipped) | allocations | counters |\n";
-    md += "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|\n";
-    let (mut changed, mut slower) = (Vec::new(), Vec::new());
-    let mut ratios = Vec::new();
+    md += "| case | status | wall s | simulate s | base wall s | ratio | relative | iterations | steps acc/rej | factor | refactor (skipped) | allocations | counters |\n";
+    md += "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|\n";
+    let mut changed = Vec::new();
+    // wall-time ratios to the baseline, and each relative to their
+    // geometric mean (see `slower_cases`)
+    let timed: Vec<(String, f64, f64)> = order
+        .iter()
+        .filter_map(|name| {
+            let b = baseline.as_ref()?.cases.get(name)?;
+            let r = &results[name];
+            Some((name.clone(), r.wall_s, b.wall_s))
+        })
+        .collect();
+    let (g, slower) = slower_cases(&timed, args.time_tol);
     for name in &order {
         let r = &results[name];
         let base = baseline.as_ref().and_then(|b| b.cases.get(name));
-        let (bw, ratio, cmp) = match base {
+        let (bw, ratio, rel, cmp) = match base {
             Some(b) => {
                 let ratio = r.wall_s / b.wall_s;
-                ratios.push(ratio);
                 let d = r.counters.diff(&b.counters);
                 if !d.is_empty() || b.status != r.status {
                     changed.push(name.clone());
-                }
-                if ratio > 1.0 + args.time_tol && r.wall_s - b.wall_s > 0.02 {
-                    slower.push(name.clone());
                 }
                 let cmp = if b.status != r.status {
                     format!("status was {}", b.status)
@@ -422,13 +430,18 @@ fn main() -> Result<()> {
                 } else {
                     d.join("; ")
                 };
-                (format!("{:.3}", b.wall_s), format!("{ratio:.2}"), cmp)
+                (
+                    format!("{:.3}", b.wall_s),
+                    format!("{ratio:.2}"),
+                    format!("{:.2}", ratio / g),
+                    cmp,
+                )
             }
-            None => ("-".into(), "-".into(), "no baseline".into()),
+            None => ("-".into(), "-".into(), "-".into(), "no baseline".into()),
         };
         let c = &r.counters;
         md += &format!(
-            "| {name} | {} | {:.3} | {:.3} | {bw} | {ratio} | {} | {}/{} | {} | {} ({}) | {} | {cmp} |\n",
+            "| {name} | {} | {:.3} | {:.3} | {bw} | {ratio} | {rel} | {} | {}/{} | {} | {} ({}) | {} | {cmp} |\n",
             r.status,
             r.wall_s,
             r.simulate_s,
@@ -441,11 +454,12 @@ fn main() -> Result<()> {
             r.allocations,
         );
     }
-    if !ratios.is_empty() {
-        let g = (ratios.iter().map(|r| r.ln()).sum::<f64>() / ratios.len() as f64).exp();
+    if !timed.is_empty() {
         md += &format!(
-            "\nGeometric mean wall-time ratio against the baseline: **{g:.3}** ({} cases).\n",
-            ratios.len()
+            "\nGeometric mean wall-time ratio against the baseline: **{g:.3}** ({} cases). \
+             It moves with the machine's speed and load; \"relative\" is each case's ratio \
+             divided by it.\n",
+            timed.len()
         );
     }
     if !changed.is_empty() {
@@ -456,7 +470,7 @@ fn main() -> Result<()> {
     }
     if !slower.is_empty() {
         md += &format!(
-            "\n**Slower than the baseline by more than {:.0}%**: {}\n",
+            "\n**Slower than the other cases by more than {:.0}%** (relative to the geometric mean ratio): {}\n",
             args.time_tol * 100.0,
             slower.join(", ")
         );
@@ -485,4 +499,55 @@ fn main() -> Result<()> {
         std::process::exit(1);
     }
     Ok(())
+}
+
+/// Cases that got slower than the rest of the suite: `(name, wall, base
+/// wall)` per case. The machine's speed and load scale every case alike, so
+/// each case's ratio to its baseline is compared with the geometric mean of
+/// all the ratios, not with 1: a case is slower when its ratio exceeds the
+/// mean by more than `tol` (and by more than 20 ms). Returns the mean and the
+/// slower cases. A change that slows every case alike shows in the mean
+/// only; compare two binaries back to back for that.
+fn slower_cases(timed: &[(String, f64, f64)], tol: f64) -> (f64, Vec<String>) {
+    if timed.is_empty() {
+        return (1.0, Vec::new());
+    }
+    let g = (timed.iter().map(|(_, w, b)| (w / b).ln()).sum::<f64>() / timed.len() as f64).exp();
+    let slower = timed
+        .iter()
+        .filter(|(_, w, b)| w / b > g * (1.0 + tol) && w - b * g > 0.02)
+        .map(|(n, _, _)| n.clone())
+        .collect();
+    (g, slower)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn case(n: &str, w: f64, b: f64) -> (String, f64, f64) {
+        (n.to_string(), w, b)
+    }
+
+    #[test]
+    fn slower_relative_to_the_suite() {
+        // a loaded machine: everything 2x slower, nothing flagged
+        let t = [case("a", 2.0, 1.0), case("b", 0.6, 0.3), case("c", 4.0, 2.0)];
+        let (g, s) = slower_cases(&t, 0.25);
+        assert!((g - 2.0).abs() < 1e-12);
+        assert!(s.is_empty());
+        // a fast machine (everything 3x faster) and one case regressed 2x:
+        // flagged although it is still faster than its baseline
+        let t = [
+            case("a", 1.0 / 3.0, 1.0),
+            case("b", 0.1, 0.3),
+            case("c", 2.0 / 3.0, 2.0),
+            case("d", 2.0 / 3.0, 1.0),
+        ];
+        let (_, s) = slower_cases(&t, 0.25);
+        assert_eq!(s, vec!["d".to_string()]);
+        // tiny cases are never flagged on noise
+        let t = [case("a", 1.0, 1.0), case("b", 0.004, 0.002)];
+        assert!(slower_cases(&t, 0.25).1.is_empty());
+    }
 }

@@ -13,8 +13,8 @@
         "steps_rejected": 0,
         "points": 801
       },
-      "wall_s": 0.187756375,
-      "simulate_s": 0.180801667,
+      "wall_s": 0.188382292,
+      "simulate_s": 0.181690875,
       "allocations": 594893
     },
     "boost_ideal_dcm": {
@@ -28,9 +28,9 @@
         "steps_rejected": 202816,
         "points": 543089
       },
-      "wall_s": 1.581235333,
-      "simulate_s": 1.580369958,
-      "allocations": 2726
+      "wall_s": 1.639803375,
+      "simulate_s": 1.638913791,
+      "allocations": 2739
     },
     "buck_vdmos": {
       "status": "ok",
@@ -43,9 +43,9 @@
         "steps_rejected": 6645,
         "points": 23169
       },
-      "wall_s": 0.06341075,
-      "simulate_s": 0.063273458,
-      "allocations": 2218
+      "wall_s": 0.063174125,
+      "simulate_s": 0.062994583,
+      "allocations": 2256
     },
     "cmos_opamp_noise": {
       "status": "ok",
@@ -58,8 +58,8 @@
         "steps_rejected": 0,
         "points": 71
       },
-      "wall_s": 0.001348041,
-      "simulate_s": 0.001236833,
+      "wall_s": 0.00131025,
+      "simulate_s": 0.001209209,
       "allocations": 7370
     },
     "cuk": {
@@ -73,9 +73,9 @@
         "steps_rejected": 7468,
         "points": 27964
       },
-      "wall_s": 0.062437042,
-      "simulate_s": 0.062299625,
-      "allocations": 2597
+      "wall_s": 0.062713042,
+      "simulate_s": 0.06255475,
+      "allocations": 2640
     },
     "dc_invchain_l1_10": {
       "status": "ok",
@@ -88,9 +88,9 @@
         "steps_rejected": 0,
         "points": 5001
       },
-      "wall_s": 0.029345875,
-      "simulate_s": 0.0291055,
-      "allocations": 4877
+      "wall_s": 0.029260458,
+      "simulate_s": 0.029028375,
+      "allocations": 4970
     },
     "flyback_k098_snub": {
       "status": "ok",
@@ -104,7 +104,7 @@
         "points": 1513268
       },
       "wall_s": 6.511020125,
-      "simulate_s": 6.5097348329999996,
+      "simulate_s": 6.509734833,
       "allocations": 4199
     },
     "flyback_k0999": {
@@ -133,8 +133,8 @@
         "steps_rejected": 493,
         "points": 2477
       },
-      "wall_s": 0.083145,
-      "simulate_s": 0.083027125,
+      "wall_s": 0.077691208,
+      "simulate_s": 0.077542875,
       "allocations": 23923
     },
     "invchain_bsim4_20": {
@@ -148,8 +148,8 @@
         "steps_rejected": 0,
         "points": 1047
       },
-      "wall_s": 0.100314583,
-      "simulate_s": 0.099913334,
+      "wall_s": 0.10427075,
+      "simulate_s": 0.103891459,
       "allocations": 13391
     },
     "invchain_l1_100": {
@@ -163,9 +163,9 @@
         "steps_rejected": 1121,
         "points": 2877
       },
-      "wall_s": 0.489556,
-      "simulate_s": 0.48840975,
-      "allocations": 60446
+      "wall_s": 0.490513625,
+      "simulate_s": 0.48940508299999996,
+      "allocations": 62453
     },
     "mc_divider": {
       "status": "ok",
@@ -178,8 +178,8 @@
         "steps_rejected": 0,
         "points": 400
       },
-      "wall_s": 0.004662083,
-      "simulate_s": 0.0027935,
+      "wall_s": 0.004239459,
+      "simulate_s": 0.00254975,
       "allocations": 118350
     },
     "osc_colpitts": {
@@ -193,9 +193,9 @@
         "steps_rejected": 2475,
         "points": 5497
       },
-      "wall_s": 0.028615166,
-      "simulate_s": 0.028491791999999995,
-      "allocations": 2292
+      "wall_s": 0.028164208,
+      "simulate_s": 0.028043583,
+      "allocations": 2308
     },
     "pfc_boost": {
       "status": "ok",
@@ -208,7 +208,7 @@
         "steps_rejected": 300480,
         "points": 764134
       },
-      "wall_s": 3.9585570839999997,
+      "wall_s": 3.958557084,
       "simulate_s": 3.958188708,
       "allocations": 4375
     },
@@ -223,9 +223,9 @@
         "steps_rejected": 5,
         "points": 1062
       },
-      "wall_s": 3.0949524999999998,
-      "simulate_s": 2.8436355,
-      "allocations": 1341675
+      "wall_s": 0.825687958,
+      "simulate_s": 0.8101805,
+      "allocations": 1401669
     },
     "rc_mesh_100": {
       "status": "ok",
@@ -253,9 +253,9 @@
         "steps_rejected": 5,
         "points": 1053
       },
-      "wall_s": 4.851554208,
-      "simulate_s": 4.693149541,
-      "allocations": 1988457
+      "wall_s": 1.196669084,
+      "simulate_s": 1.171937625,
+      "allocations": 2088568
     },
     "ring_bsim3_11": {
       "status": "ok",
@@ -268,8 +268,8 @@
         "steps_rejected": 0,
         "points": 1042
       },
-      "wall_s": 0.029245,
-      "simulate_s": 0.028957875,
+      "wall_s": 0.029183333,
+      "simulate_s": 0.028898792,
       "allocations": 8232
     },
     "ring_l1_21": {
@@ -283,9 +283,9 @@
         "steps_rejected": 16001,
         "points": 37003
       },
-      "wall_s": 1.808460042,
-      "simulate_s": 1.807912084,
-      "allocations": 14449
+      "wall_s": 1.334661791,
+      "simulate_s": 1.334260791,
+      "allocations": 15289
     },
     "ring_l1_51": {
       "status": "ok",
@@ -313,9 +313,9 @@
         "steps_rejected": 2707,
         "points": 6088
       },
-      "wall_s": 0.130258583,
-      "simulate_s": 0.129966125,
-      "allocations": 7968
+      "wall_s": 0.135300834,
+      "simulate_s": 0.134787833,
+      "allocations": 8079
     },
     "step_rlc_500": {
       "status": "ok",
@@ -328,8 +328,8 @@
         "steps_rejected": 5553,
         "points": 543668
       },
-      "wall_s": 0.047174667,
-      "simulate_s": 0.04286525,
+      "wall_s": 0.043652708,
+      "simulate_s": 0.03929575,
       "allocations": 287252
     }
   }
