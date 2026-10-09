@@ -304,7 +304,7 @@ fn extremum_step(c: &TruncCtx, q: usize, cap: f64, hist: &ExtHist) -> f64 {
     let (im, i0, i1) = (s[2][q + 1], s[1][q + 1], s[0][q + 1]);
     // a smooth approach: the current fell towards zero over the last step
     let smooth = im * i0 > 0.0 && im.abs() > i0.abs();
-    if !(i0 * i1 < 0.0) || !smooth || cap == 0.0 {
+    if i0 * i1 >= 0.0 || !smooth || cap == 0.0 {
         return f64::INFINITY;
     }
     let tau = h * i0 / (i0 - i1);
