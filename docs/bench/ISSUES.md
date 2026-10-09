@@ -247,10 +247,12 @@ pseudo-transient all failed)". It converges when the OTA clamp is widened (`Vhig
 Vlow=-100`) or the switch is replaced by a resistor; widening the Schmitt hysteresis or using a
 B-source comparator does not help. So the likely cause is the OTA's clamp characteristic (its
 derivative at the clamp edge, or how it limits) interacting with the switch's discontinuity.
-This is the only default-run failure of TurboSpice in the suite. (The previous issue 9, an LTspice
+**Fixed 2026-10-09 (robustness workstream):** there is no DC equilibrium (the ramp is at 0 at t = 0; LTspice's reported point violates KCL at `comp` by the 95 uA OTA current). TurboSpice now holds the A-device logic, solves, re-decides and stops on a repeated logic state, keeping the last solution (V(out) = 11.875 V as LTspice) with a warning; 0.6 s. Before the fix this was (The previous issue 9, an LTspice
 LDO "failure", was LTspice recovering by source stepping; the runner now counts that as a pass.)
 
 ### 10. ngspice aborts on a mains bridge with a 1 µΩ diode Rs
+
+(TurboSpice stalled on the same circuit on main at b48adc2c, a diode charge-current test below the matrix round-off; fixed 2026-10-09, 2249 points in 25 ms.)
 
 ngspice 47 aborts at t = 10.3 ms with default options ("Timestep too small … v1#branch"). It also
 aborts on the PFC boost. TurboSpice (1 947 points) and LTspice complete and agree (average 311.506 V
