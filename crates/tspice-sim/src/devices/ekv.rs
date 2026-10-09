@@ -315,6 +315,15 @@ impl Dev {
         let vdss = vc * ((0.25 + sif * vt_vc).sqrt() - 0.5);
         let vds = 0.5 * (vd - vs);
         let dv2 = vt16 * (p.lambda * (sif - vdss / vt) + 15.625e-3);
+        // LTspice's small-signal derivative of dV^2 is the true one divided
+        // by Vt (fitted to its .ac gm/gms/gmb with LAMBDA > 0: the d(Id)/d(if)
+        // path through dV^2 is 1/Vt = 38.66 times larger, at every bias of
+        // ekv/ac_clm); the value is unchanged, so only the Jacobian, .ac and
+        // .noise see it
+        let dv2 = D {
+            v: dv2.v,
+            d: dv2.d.map(|x| x / vt),
+        };
         let vip = (vdss * vdss + dv2).sqrt() - ((vds - vdss) * (vds - vdss) + dv2).sqrt();
         let vdssp = vc * ((0.25 + (sif - 0.75 * iff.ln()) * vt_vc).sqrt() - 0.5) + log_vc_vt;
         let vdsp = vds - vdssp;
