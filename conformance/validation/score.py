@@ -179,7 +179,7 @@ def fmt(v, unit=""):
                  (1e-9, "n"), (1e-12, "p"), (1e-15, "f")):
         if a >= p * 0.9995:
             break
-    if unit in ("", "dB", "deg", "x", "V/V", "dB/dec") or "%" in unit:
+    if unit in ("", "dB", "deg", "x", "V/V", "dB/dec", "mV/K") or "%" in unit:
         return f"{v:.4g} {unit}".strip()
     return f"{v / p:.4g} {s}{unit}"
 
