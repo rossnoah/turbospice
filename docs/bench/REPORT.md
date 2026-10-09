@@ -94,6 +94,33 @@ The engine-reported ratio compares TurboSpice's `simulate_ms` (simulation only) 
 | buck_ideal_dcm | 0.582 | 1.336 | 0.44 / 0.67 | 0.479 | 1.21 | 0.797 | 0.73 / 1.12 |
 | rc_line_5000 | 0.435 | 0.676 | 0.64 / 0.99 | 0.399 | 1.09 | 0.920 | 0.47 / 0.72 |
 
+<!-- pareto:begin -->
+## Error vs runtime (Pareto)
+
+The tables above score every engine at its default settings, so they partly compare the defaults. Here each engine is run on a ladder of 17 accuracy settings (`reltol` 1e-2 to 1e-6, a max-step cap of span/100 to span/30 000, and both together) on 23 transient cases (1418 runs), and engines are compared by the **time each needs to reach a given error** on its own error-vs-runtime front. A setting counts as reaching an error only if every tighter setting of the same ladder stays within it too, so lucky points don't count. Ratios are TurboSpice time / other engine's time (<1 = TurboSpice faster), geometric mean over the cases both reached; for the Wine engines "as run / native x86 estimate" as in Speed. The ladder runs were made on a heavily loaded machine (median load average 101), which inflated the engines' times unevenly, so each engine's times on a case are **anchored**: scaled so that its default-settings point matches its timed default run in this report (same netlist). The anchored ratios rest on each engine's *relative* cost of tighter settings, measured here, and on the absolute default-run times above; the last column gives the unanchored ratio as measured. Details, per-case curves and the subset: [PARETO.md](PARETO.md). Method: [METHODOLOGY.md](METHODOLOGY.md#9-error-vs-runtime-pareto).
+
+**Provisional speed numbers.** The ladder ran at a median load average of 101 on 18 hardware threads (the machine was shared with other jobs), so every engine's times were inflated several-fold and unevenly (see the load check in PARETO.md). Which errors each engine reaches, and at which settings, does not depend on load; the time ratios do, even anchored. Re-time on a quiet machine with `cargo run --release -p tspice-bench -- --pareto --force all` (the reference runs stay cached).
+
+**Incomplete:** the ltspice ladder was not run on 4 of the cases (dickson_pump, rc_mesh_32, schmitt_bjt, stiff_two_tau); they are left out of every comparison with ltspice. Rerunning `--pareto` fills them in from the cache.
+
+| TurboSpice vs | error target | eligible (left out: timeouts) | both reached | only TurboSpice | only other | neither | time ratio (as run / native x86 est.) | heavy cases | TurboSpice first | as measured under load (unanchored) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ltspice | 1% | 15 | 15 | 0 | 0 | 0 | 0.20 / 0.31 | 0.08 / 0.13 (5 cases) | 13/15 | 0.06 / 0.09 (15 cases) |
+| ltspice | 0.1% | 15 | 14 | 0 | 0 | 1 | 0.14 / 0.22 | 0.08 / 0.12 (6 cases) | 14/14 | 0.04 / 0.05 (14 cases) |
+| ltspice | 0.01% | 14 (1) | 13 | 0 | 0 | 1 | 0.15 / 0.23 | 0.08 / 0.12 (6 cases) | 13/13 | 0.05 / 0.08 (13 cases) |
+| ltspice | 0.001% | 13 (1) | 11 | 0 | 0 | 2 | 0.17 / 0.26 | 0.07 / 0.11 (5 cases) | 11/11 | 0.06 / 0.09 (11 cases) |
+| ngspice | 1% | 22 | 22 | 0 | 0 | 0 | 0.69 | 0.14 (1 cases) | 14/22 | 0.45 (22 cases) |
+| ngspice | 0.1% | 22 | 21 | 0 | 0 | 1 | 0.76 | 0.63 (2 cases) | 14/21 | 0.50 (21 cases) |
+| ngspice | 0.01% | 22 | 19 | 1 | 0 | 2 | 0.59 | 0.54 (4 cases) | 16/19 | 0.37 (19 cases) |
+| ngspice | 0.001% | 20 | 16 | 0 | 2 | 2 | 0.76 | 1.40 (4 cases) | 11/16 | 0.46 (16 cases) |
+| qspice | 1% | 22 | 22 | 0 | 0 | 0 | 0.15 / 0.23 | 0.09 / 0.13 (6 cases) | 22/22 | 0.07 / 0.11 (22 cases) |
+| qspice | 0.1% | 22 | 20 | 1 | 0 | 1 | 0.18 / 0.27 | 0.16 / 0.24 (7 cases) | 20/20 | 0.08 / 0.12 (20 cases) |
+| qspice | 0.01% | 22 | 18 | 2 | 0 | 2 | 0.15 / 0.23 | 0.11 / 0.17 (7 cases) | 18/18 | 0.06 / 0.10 (18 cases) |
+| qspice | 0.001% | 19 (1) | 12 | 3 | 0 | 4 | 0.15 / 0.23 | 0.05 / 0.08 (3 cases) | 11/12 | 0.05 / 0.08 (12 cases) |
+
+![Time to reach an error target, TurboSpice / other](plots/pareto/time_ratio_vs_error.png)
+<!-- pareto:end -->
+
 ## Reference validation
 
 On the analytic cases, each engine's own high-precision reference run (tight tolerances, capped step, Richardson-refined) is compared with the exact answer. This measures how trustworthy the converged-reference method is on the cases where we *cannot* check it.

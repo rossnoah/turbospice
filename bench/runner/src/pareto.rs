@@ -755,7 +755,26 @@ fn write_outputs(
         n_runs,
         percentile(&loads, 0.5)
     );
-    let caveat = load_caveat(percentile(&loads, 0.5));
+    let mut caveat = load_caveat(percentile(&loads, 0.5));
+    for e in engines {
+        let missing: Vec<&str> = curves
+            .iter()
+            .filter(|c| {
+                c.engine(e)
+                    .is_some_and(|ec| ec.points.is_empty() && ec.floor.is_finite())
+            })
+            .map(|c| c.name.as_str())
+            .collect();
+        if !missing.is_empty() {
+            let _ = writeln!(
+                caveat,
+                "**Incomplete:** the {e} ladder was not run on {} of the cases ({}); they are left out of every \
+                 comparison with {e}. Rerunning `--pareto` fills them in from the cache.\n",
+                missing.len(),
+                missing.join(", ")
+            );
+        }
+    }
     sm.push_str(&caveat);
     pair_table(&mut sm, &pairs);
     let _ = writeln!(
