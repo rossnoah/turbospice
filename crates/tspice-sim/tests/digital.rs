@@ -122,3 +122,187 @@ fn sine_crossings_are_located_to_the_interpolation_error() {
         assert!((t - exact).abs() < 2e-12, "fall {k}: {t:e} vs {exact:e}");
     }
 }
+
+#[test]
+fn ring_counter_drives_an_rc() {
+    // a 4-bit ring counter (a shift register fed back on itself) clocked at
+    // 1 MHz; its bit 0 drives an RC low-pass (tau = 100 ns) through a D->A
+    // bridge
+    let ds = run("* ring counter into an RC\n\
+         R1 drv rc 1k\n\
+         C1 rc 0 100p\n\
+         .digital\n\
+         uc clock clk period=1u delay=0.5u\n\
+         ur shift q[3:0] clk q[3] ic=1 tpd=10n\n\
+         ud d2a drv q[0] rout=1m trise=1n tfall=1n\n\
+         .enddigital\n\
+         .tran 9u\n");
+    // the bus walks 1, 2, 4, 8, 1, ... on the clock edges (+10 ns)
+    let q = trace(&ds, "D(q)");
+    assert_eq!(q.width, 4);
+    let vals: Vec<u64> = q.changes.iter().map(|c| c.1.value(4).unwrap()).collect();
+    assert_eq!(vals, vec![1, 2, 4, 8, 1, 2, 4, 8, 1, 2]);
+    for (k, c) in q.changes.iter().enumerate().skip(1) {
+        let edge = 0.5e-6 + (k - 1) as f64 * 1e-6 + 10e-9;
+        assert!((c.0 - edge).abs() < 1e-15, "change {k} at {:e}", c.0);
+    }
+    // bit 0 is high again from 3.51 us and 7.51 us
+    let q0 = trace(&ds, "D(q[0])");
+    let rise = q0.edges(Logic::One);
+    assert_eq!(rise.len(), 2);
+    assert!((rise[0] - 3.51e-6).abs() < 1e-15 && (rise[1] - 7.51e-6).abs() < 1e-15);
+    // the RC follows: the operating point has q[0] = 1 (C charged), then
+    // exponential decay and charge with tau = 100 ns (a 1 ns ramp delays
+    // the exponential by 0.5 ns)
+    let t = real(&ds, "time");
+    let v = real(&ds, "V(rc)");
+    assert!((v[0] - 1.0).abs() < 1e-6, "op {}", v[0]);
+    let tau: f64 = 1e-7 * (1.0 + 1e-6);
+    let expect_fall = (-(0.3e-6 - 0.5e-9) / tau).exp();
+    let got = at(&t, &v, 0.51e-6 + 0.3e-6);
+    assert!((got - expect_fall).abs() < 2e-3, "{got} vs {expect_fall}");
+    let expect_rise = 1.0 - (-(0.2e-6 - 0.5e-9) / tau).exp() * (1.0 - at(&t, &v, 3.51e-6));
+    let got = at(&t, &v, 3.51e-6 + 0.2e-6);
+    assert!((got - expect_rise).abs() < 2e-3, "{got} vs {expect_rise}");
+    // the analog-equivalent bus vector holds the count
+    let dq = real(&ds, "D(q)");
+    assert_eq!(at(&t, &dq, 2.0e-6), 4.0);
+}
+
+#[test]
+fn tracking_adc_loop_follows_the_input() {
+    // a tracking ADC: an up/down counter steered by a comparator on
+    // V(in) - V(dac) and a DAC closing the loop. The input moves at most
+    // 1.9 mV/us; the DAC steps 3.9 mV per 1 us clock
+    let ds = run("* tracking ADC\n\
+         V1 in 0 SIN(0.5 0.3 1k)\n\
+         E1 e 0 in dac 1\n\
+         R1 dac 0 1meg\n\
+         .digital\n\
+         .model lvl logic vol=0 voh=1 vth=0\n\
+         uc clock clk period=1u\n\
+         uone const one value=1\n\
+         ucmp a2d up e model=lvl\n\
+         ucnt counter q[7:0] clk zero one up ic=128 tpd=5n\n\
+         uzero const zero value=0\n\
+         udac dac dac q[7:0] vlsb={1/256} voffset=0 rout=1m trise=2n\n\
+         .enddigital\n\
+         .tran 1m\n");
+    let t = real(&ds, "time");
+    let vin = real(&ds, "V(in)");
+    let vdac = real(&ds, "V(dac)");
+    let lsb = 1.0 / 256.0;
+    let mut worst = 0.0f64;
+    for k in 0..t.len() {
+        if t[k] > 50e-6 {
+            worst = worst.max((vdac[k] - vin[k]).abs());
+        }
+    }
+    assert!(worst < 2.5 * lsb, "tracking error {worst} V");
+    // the code is a change list too: one change per clock at most
+    let q = trace(&ds, "D(q)");
+    assert!(
+        q.changes.len() > 500 && q.changes.len() <= 1001,
+        "{}",
+        q.changes.len()
+    );
+}
+
+#[test]
+fn clocked_adc_samples_at_the_clock_edge() {
+    // an 8-bit ADC sampling a sine on the rising edges of a 50 kHz clock,
+    // and a DAC rebuilding it
+    let ds = run("* sampled ADC -> DAC\n\
+         V1 in 0 SIN(1 0.9 3.3k)\n\
+         R1 in 0 1k\n\
+         R2 out 0 1k\n\
+         .digital\n\
+         uc clock clk period=20u delay=7u\n\
+         ua adc q[7:0] in clk vlsb=10m\n\
+         ud dac out q[7:0] vlsb=10m rout=1m trise=0 tfall=0\n\
+         .enddigital\n\
+         .tran 200u\n");
+    let q = trace(&ds, "D(q)");
+    let vin = |t: f64| 1.0 + 0.9 * (2.0 * std::f64::consts::PI * 3.3e3 * t).sin();
+    for k in 0..10 {
+        let te = 7e-6 + k as f64 * 20e-6;
+        let code = q.value_at(te).unwrap().value(8).unwrap();
+        let want = (vin(te) / 10e-3).round() as u64;
+        assert_eq!(code, want, "sample {k} at {te:e}");
+    }
+    // the DAC output between samples
+    let t = real(&ds, "time");
+    let out = real(&ds, "V(out)");
+    let te = 7e-6 + 3.0 * 20e-6;
+    let code = q.value_at(te).unwrap().value(8).unwrap() as f64;
+    let want = code * 10e-3 * (1e3 / (1e3 + 1e-3));
+    assert!((at(&t, &out, te + 10e-6) - want).abs() < 1e-6);
+}
+
+#[test]
+fn digital_pwm_drives_a_buck() {
+    // 6-bit counter PWM at 100 kHz (6.4 MHz clock), duty 32/64, with
+    // 20 ns dead time made from gates, driving a synchronous buck from 12 V
+    let ds = run("* digital PWM buck\n\
+         Vin vin 0 12\n\
+         S1 vin sw gh 0 swm\n\
+         S2 sw 0 gl 0 swm\n\
+         D2 0 sw dbody\n\
+         L1 sw out 22u\n\
+         C1 out 0 22u\n\
+         Rload out 0 5\n\
+         .model swm SW(Ron=10m Roff=1meg Vt=0.5 Vh=0)\n\
+         .model dbody D(Is=1e-12 Rs=10m)\n\
+         .digital\n\
+         uc clock clk period={1/6.4meg}\n\
+         ucnt counter n[5:0] clk tpd=2n\n\
+         uduty const d[5:0] value=32\n\
+         ucmp cmp pwm n[5:0] d[5:0] op=lt\n\
+         udly buf pwmd pwm tpd=20n\n\
+         uh and hs pwm pwmd\n\
+         ul nor ls pwm pwmd\n\
+         udh d2a gh hs trise=1n\n\
+         udl d2a gl ls trise=1n\n\
+         .enddigital\n\
+         .tran 1m\n");
+    let p = 1.0 / 6.4e6;
+    let pwm = trace(&ds, "D(pwm)");
+    // edges: falls when the count reaches 32, rises when it wraps to 0
+    let fall = pwm.edges(Logic::Zero);
+    let rise = pwm.edges(Logic::One);
+    assert!(
+        fall.len() >= 99 && rise.len() >= 99,
+        "{} {}",
+        fall.len(),
+        rise.len()
+    );
+    for (k, &tf) in fall.iter().take(5).enumerate() {
+        let want = (32.0 + 64.0 * k as f64) * p + 2e-9;
+        assert!((tf - want).abs() < 1e-14, "fall {k}: {tf:e} vs {want:e}");
+    }
+    let hs = trace(&ds, "D(hs)");
+    let hr = hs.edges(Logic::One);
+    assert!(
+        (hr[0] - (64.0 * p + 2e-9 + 20e-9)).abs() < 1e-14,
+        "{:e}",
+        hr[0]
+    );
+    // the analog gate drive starts exactly at the digital edge
+    let t = real(&ds, "time");
+    assert!(
+        t.iter().any(|&x| (x - hr[0]).abs() < 1e-18),
+        "no time point at the gate edge"
+    );
+    // output: about duty * Vin, settled after 0.8 ms
+    let vout = real(&ds, "V(out)");
+    let mut sum = 0.0;
+    for k in 1..t.len() {
+        if t[k] > 0.8e-3 {
+            sum += 0.5 * (vout[k] + vout[k - 1]) * (t[k] - t[k - 1]);
+        }
+    }
+    let avg = sum / (t[t.len() - 1] - 0.8e-3);
+    // high side on (32 periods - 20 ns) of 64
+    let duty = (32.0 * p - 20e-9) / (64.0 * p);
+    assert!((avg - duty * 12.0).abs() < 0.03 * 12.0 * duty, "Vout {avg}");
+}

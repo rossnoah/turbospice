@@ -267,6 +267,10 @@ pub struct DigitalGroup {
     spec_valid: bool,
     hist: Vec<Vec<(f64, Logic)>>,
     hist_started: bool,
+    /// Net values just before the last accepted time (its left limit): what
+    /// the `D(...)` vectors report, so that an edge landed on a time point
+    /// shows between that point and the next, as the D->A drive does.
+    left: Vec<Logic>,
     event: bool,
     restart: bool,
     warnings: Vec<String>,
@@ -815,6 +819,7 @@ impl DigitalGroup {
             spec: f64::INFINITY,
             spec_valid: false,
             hist_started: false,
+            left: Vec::new(),
             event: false,
             restart: false,
             warnings: Vec::new(),
@@ -894,6 +899,7 @@ impl DigitalGroup {
         }
         self.t_last = 0.0;
         self.hist_started = false;
+        self.left.clone_from(&self.k.net);
         for h in &mut self.hist {
             h.clear();
         }
@@ -1123,6 +1129,7 @@ impl DeviceGroup for DigitalGroup {
                 None => 0.0,
             }
         };
+        self.left.clone_from(&self.k.net);
         let mut changes = Vec::new();
         let end = self.k.run_until(
             &self.topo,
@@ -1145,6 +1152,9 @@ impl DeviceGroup for DigitalGroup {
         // D->A bridges whose inputs changed start moving at t1
         let mut dirty: Vec<usize> = Vec::new();
         for &(n, t, v) in &changes {
+            if t < t1 {
+                self.left[n as usize] = v;
+            }
             self.hist[n as usize].push((t, v));
             if self.feeds_analog[n as usize] {
                 dirty.extend_from_slice(&self.net_tx[n as usize]);
@@ -1211,9 +1221,9 @@ impl DeviceGroup for DigitalGroup {
     fn eval_outputs(&self, _x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for (_, sig) in &self.outs {
             out.push(match sig {
-                OutSig::Bit(n) => self.k.net[*n as usize].as_f64(),
+                OutSig::Bit(n) => self.left[*n as usize].as_f64(),
                 OutSig::Bus(nets) => {
-                    let bits: Vec<Logic> = nets.iter().map(|&n| self.k.net[n as usize]).collect();
+                    let bits: Vec<Logic> = nets.iter().map(|&n| self.left[n as usize]).collect();
                     prims::word(&bits).map_or(-1.0, |v| v as f64)
                 }
             });

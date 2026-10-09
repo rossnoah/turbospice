@@ -166,6 +166,23 @@ fn lex(src: &str) -> Result<Vec<Tok>, String> {
             while j < s.len() && s[j] == ' ' {
                 j += 1;
             }
+            if name.eq_ignore_ascii_case("d")
+                && j < s.len()
+                && s[j] == '('
+                && let Some(len) = s[j + 1..].iter().position(|&c| c == ')')
+                && len > 0
+                && s[j + 1..j + 1 + len]
+                    .iter()
+                    .all(|&c| c.is_alphanumeric() || "_:[]$#.".contains(c))
+            {
+                // `D(net)`: a `.digital` net's vector (TurboSpice extension,
+                // docs/spec/digital.md), or the derivative `d()` of a plain
+                // name when there is no such vector (see `eval`)
+                let arg: String = s[j + 1..j + 1 + len].iter().collect();
+                out.push(Tok::Probe(name, vec![arg]));
+                i = j + len + 2;
+                continue;
+            }
             if is_probe_fn(&name) && j < s.len() && s[j] == '(' {
                 let mut depth = 0;
                 let mut k = j;
@@ -562,6 +579,11 @@ pub fn eval(e: &Expr, env: &dyn EvalEnv) -> Result<Value, String> {
                 Some(b) => map2(va, node_voltage(b, env)?, |x, y| x - y),
                 None => va,
             }
+        }
+        Expr::Current(f, dev)
+            if f.eq_ignore_ascii_case("d") && env.trace(&format!("D({dev})")).is_none() =>
+        {
+            call("d", &[Expr::Ident(dev.clone())], env)?
         }
         Expr::Current(f, dev) => {
             let fname = {
@@ -1030,5 +1052,8 @@ mod tests {
         assert_eq!(ev("V(out)>0 ? 1 : 5").at(1).re, 5.0);
         assert_eq!(ev("1 ^ 1").at(0).re, 0.0); // XOR on real data
         assert_eq!(ev("d(time*3)").at(1).re, 3.0);
+        // `d(name)` is the derivative unless a `.digital` vector `D(name)`
+        // exists
+        assert_eq!(ev("d(time)").at(1).re, 1.0);
     }
 }
