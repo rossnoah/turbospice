@@ -18,10 +18,22 @@ ran it; "error" means tspice failed during the run.
 
 | Area | Cases | Pass | Known-diff | Skipped (tspice error) | Error | Pass % |
 |---|---:|---:|---:|---:|---:|---:|
-| Elements (`coverage/elements`) | 93 | 89 | 4 | 0 | 0 | 95.7% |
-| Models (`coverage/models`) | 551 | 522 | 29 | 0 | 0 | 94.7% |
-| Directives (`coverage/directives`) | 158 | 155 | 3 | 0 | 0 | 98.1% |
-| **Total** | **802** | **766** | **36** | **0** | **0** | **95.5%** |
+| Elements (`coverage/elements`) | 93 | 90 | 3 | 0 | 0 | 96.8% |
+| Models (`coverage/models`) | 551 | 524 | 27 | 0 | 0 | 95.1% |
+| Directives (`coverage/directives`) | 160 | 159 | 1 | 0 | 0 | 99.4% |
+| **Total** | **804** | **773** | **31** | **0** | **0** | **96.1%** |
+
+**Update (coverage-tail workstream, 2026-10-08).** Five more cases pass (`a_misc_digital`,
+`machine_counter`, `machine_state_out`, `bsim3_noise_nlev`, `bsim3_dc10`) and two new ones
+(`opt_cshuntintern_dev_ac`, `opt_cshuntintern_dev_tran`) pass; `bsim1_dcauto1` and
+`b3soi_dcauto11` are reclassified as round-off of their `rsh=1e-9` instances. Fixes: LTspice's
+single-precision first transient step (grids now agree point for point where they doubled from
+t = 0), the `.machine` crossing step (1 ps + 1e-9·t, rules turning false located), the untimed
+COUNTER one-point lag, A-device Cout/Tau and Td breakpoint details, BSIM3 `nlev` noise, BSIM3
+NRD/NRS default 0, `cshuntintern` terminal currents of BJT/MOS/JFET, MOS level 6 `m=` rejection
+and the breakpoint restart after a PULSE corner. What is left and why is in
+`docs/parity/engine-todo.md` and the table below; the per-case text further down is the
+measurement before this update.
 
 The previous measurement (before the 8c4 workstreams) was 629 of 796 (79.0%), with 154
 known-diff, 12 skipped and 1 error. Six new cases came with the merges (`subckt_ic`,
@@ -29,18 +41,19 @@ known-diff, 12 skipped and 1 error. Six new cases came with the merges (`subckt_
 `cpl_tran_three`); all six pass. No case is worse than before. `diode_tran_tt` passed on the
 8c4-3 branch alone but is a known-diff again after the merge (see top 15, #13).
 
-Mismatches by class (36 in all):
+Mismatches by class (31 in all, after the update):
 
 | Class | Elements | Models | Directives | Total |
 |---|---:|---:|---:|---:|
 | crash | 0 | 0 | 0 | 0 |
 | error-vs-ok (tspice errors, LTspice runs) | 0 | 0 | 0 | 0 |
-| wrong-result | 0 | 15 | 1 | 16 |
+| wrong-result | 0 | 14 | 1 | 15 |
 | unsupported (feature silently ignored) | 0 | 1 | 0 | 1 |
-| small-diff | 4 | 13 | 2 | 19 |
+| small-diff | 3 | 12 | 0 | 15 |
 
-Four of the 16 wrong-result cases are LTspice artefacts or ambiguous circuits rather than
-tspice errors: `igbt_dc3` and `ltra_tran_ronly` (LTspice anomalies), `ekv_dcauto1` (LTspice's
+Six of the 15 wrong-result cases are LTspice artefacts, round-off or ambiguous circuits rather
+than tspice errors: `bsim1_dcauto1` and `b3soi_dcauto11` (a 1e-9 ohm rsh instance makes I(Vd)
+one ulp of V(d) times 1e9 in both simulators; without it they agree, oracle), `igbt_dc3` and `ltra_tran_ronly` (LTspice anomalies), `ekv_dcauto1` (LTspice's
 I(Vd) is not the sum of its own reported Id(M)) and `bjt_dc7` (a bistable circuit; the two
 simulators settle on different branches). No case panics or hangs the simulator.
 
@@ -78,19 +91,19 @@ error-vs-ok cases left.
 | # | Class | Root cause | Circuits |
 |---:|---|---|---|
 | 1 | wrong-result | MOS2/MOS3/MOS6 Meyer gate-capacitance transients on the four-device bench: a single device follows LTspice's time grid exactly, but with four devices Newton stops on different iterates at the edge, and the trapezoidal ringing on the drain after turn-off is then sampled a few ps apart (MOS6: the first edge step differs at 3e-6 relative) | `models/mos2/mos2_tran_cgdo`, `mos2_tran_cgso`, `mos2_tran_tox`, `models/mos3/mos3_tran_cgdo`, `mos3_tran_cgso`, `mos3_tran_tox`, `models/mos6/mos6_tran_tox` |
-| 2 | wrong-result | BSIM3 flicker noise with `nlev`: `nlev=1` off by sqrt(10)-1 (2.16x), `nlev=3` 1/f noise up to 85x | `models/bsim3/bsim3_noise_nlev` |
+| 2 | fixed | BSIM3 `nlev` noise (HSPICE forms, answers.md) | `models/bsim3/bsim3_noise_nlev` passes |
 | 3 | wrong-result | `rand()`/`random()`/`white()` in B sources: LTspice's generator (rand(0)=0.5) is not matched; it cannot be found by black-box probing without guessing the hash | `directives/expr_bsrc_random` |
-| 4 | wrong-result | One parameter group of the B3SOI and BSIM1 `dcauto` sweeps: I(Vd) up to 100% at the 0.5 uA scale (B3SOI), bulk current 6% at the nA scale (BSIM1) | `models/b3soi/b3soi_dcauto11`, `models/bsim1/bsim1_dcauto1` |
-| 5 | wrong-result | BSIM2 bulk AC current I(Vb) 72% off at the fA scale | `models/bsim2/bsim2_ac` |
+| 4 | round-off (both) | The `rsh=1e-9` instance of the B3SOI and BSIM1 `dcauto` sweeps puts 1e9 S on node d: I(Vd)/I(Vb) are one ulp of V(d) times 1e9 (LTspice 2^-23..2^-21 A); every device current agrees, and without that instance I(Vd)/I(Vb) agree to 1e-9 (oracle) | `models/b3soi/b3soi_dcauto11`, `models/bsim1/bsim1_dcauto1` |
+| 5 | wrong-result | BSIM2 bulk AC current I(Vb): the real part agrees (1.4070e-11 A), the imaginary part has the other sign (LTspice's bulk-gate transcapacitance is -2.5e-24 F per device, ours +1.9e-23 F), 72% of I(Vb) at 10 GHz | `models/bsim2/bsim2_ac` |
 | 6 | wrong-result | BJT `bvcbo=5` at Vc=5 V is bistable (avalanche latch through Rb); the nested `.dc` settles on different branches in the two simulators. The multiplication itself agrees (bvcbo=4/20, nbvcbo=10 within 0.4%) | `models/bjt/bjt_dc7` |
 | 7 | wrong-result (LTspice) | LTspice artefacts: its I(Vd) is not the sum of its own Id(M) (`ekv_dcauto1`); at Vg=0 it skips a point and continues on a non-physical branch (`igbt_dc3`); an RC-only LTRA line holds every output near 0 (`ltra_tran_ronly`) | `models/ekv/ekv_dcauto1`, `models/igbt/igbt_dc3`, `models/ltra/ltra_tran_ronly` |
 | 8 | unsupported | BSIM3 `nqsmod`/`acnqsmod` non-quasi-static AC model (and `elm`); `dtoxcv=1n` 6% at 10 GHz | `models/bsim3/bsim3_ac3` |
 | 9 | small-diff | Switch event location: a hysteretic SW/S switch lands exactly on its trip point and toggles one step later, where LTspice steps slightly past it (or, with Lser, steps over the crossing without locating it) | `elements/s_switch`, `models/sw/sw_tran_vh`, `models/sw/sw_tran_lser` |
-| 10 | small-diff | A-device switching lag: LTspice changes a Td/untimed output one accepted point after the threshold crossing and starts Trise ramps there; tspice acts at the crossing (1-6 ns) | `elements/a_dflop`, `a_gate_timing`, `a_misc_digital` |
-| 11 | small-diff | `.machine` rule crossing: the time point that first sees a rule condition true lands a few ps from LTspice's, so the output edge is one point off | `directives/machine_counter`, `machine_state_out` |
+| 10 | small-diff | A-device timing: `a_misc_digital` fixed (untimed COUNTER lags one point). `a_gate_timing`: the step sizes after a Cout output switches (LTspice 10.0/11.0/11.4 ns, ours 14.6/9.6/10.6 ns) move the points before the Td breakpoint. `a_dflop`: LTspice brackets each clock crossing dur/16 either side and crosses in dur/8; that rule breaks the slow-ramp oracle cases (engine-todo) | `elements/a_dflop`, `a_gate_timing` |
+| 11 | fixed | `.machine` rule crossing (single-precision first step, crossing step 1 ps + 1e-9·t, rules turning false located) | `directives/machine_counter`, `machine_state_out` pass |
 | 12 | small-diff | IGBT off state: reverse-biased leakage (LTspice about 1.1e-9 S x V, ours 1e-12 S), `tau=1e-4` off-state leakage 1.3%, and the near-off small-signal gain with `kf=1e-16` (off-state Coss/Crss 10-20%) | `models/types/types_igbt`, `models/igbt/igbt_dc2`, `igbt_noise_kf` |
 | 13 | small-diff | Diode `tt=1n` reverse recovery: the backward-Euler restart on charge-current ringing after a recovery snap (needed by `diode/trr_ring` and the buck/boost rectifier averages) also fires on the tt=1n diode just after the 200 ns edge; V(ntt2) nrms 7.9e-3 against a 5e-3 limit. It passed on the 8c4-3 branch alone | `models/diode/diode_tran_tt` |
-| 14 | small-diff | BSIM3/BSIM4 `rsh` with `nrd`/`nrs`: saturation current 0.9% low (BSIM3), off-state leakage 13% at the pA level (BSIM4) | `models/bsim3/bsim3_dc10`, `models/bsim4/bsim4_dc12`, `bsim4_dc13` |
+| 14 | small-diff | BSIM3 fixed (LTspice's NRD/NRS default 0). BSIM4 `rsh` with `nrd`/`nrs`: off-state leakage Is 6e-14 A off at Vg=0 (pA level); on-state BSIM4 with rsh agrees exactly (oracle probe) | `models/bsim4/bsim4_dc12`, `bsim4_dc13` |
 | 15 | small-diff | Noise-floor and LTspice-convergence cases: VBIC m=7 substrate gmin current 1.7% (`vbic_ac5`), LTspice's own non-monotonic sweep (`vbic_dc1`), JFET/MESFET Is at exactly Vds=0 where LTspice reports mA from an unconverged point (`types_jfet_mesfet`), VDMOS gate current at the fA level (`vdmos_temp1`) | `models/vbic/vbic_ac5`, `vbic_dc1`, `models/types/types_jfet_mesfet`, `models/vdmos/vdmos_temp1` |
 
 These 15 groups cover all 36 remaining cases.
