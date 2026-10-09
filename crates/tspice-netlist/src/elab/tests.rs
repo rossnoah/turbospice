@@ -802,9 +802,10 @@ fn includes_and_libraries() {
     assert_eq!(c.models["dfast"].params["is"], 1e-9);
     assert_eq!(c.models["dm"].params["is"], 3.0);
     assert!(c.elements.iter().any(|e| e.name == "x1:r1"));
-    // elements and .step in .lib files are ignored
+    // elements in .lib files are ignored; a .step there is applied
+    // (LTspice 26.1.1, coverage lib_step)
     assert!(!c.elements.iter().any(|e| e.name == "r77"));
-    assert_eq!(r.circuits.len(), 1);
+    assert_eq!(r.circuits.len(), 2);
     assert_eq!(p(el(c, "r1"), "r"), 2.0);
     assert!(r.sources.files.len() >= 5);
 

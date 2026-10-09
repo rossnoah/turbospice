@@ -329,7 +329,9 @@ impl StmtParser {
                 Some(m) => Parsed::Stmt(StmtKind::Model(m)),
                 None => Parsed::Nothing,
             },
-            "include" | "inc" => {
+            // `.loadbias file` reads the `.nodeset` (or user-edited `.ic`)
+            // lines written by `.savebias`: the file is included
+            "include" | "inc" | "loadbias" => {
                 let (path, sp) = c.rest_path();
                 if path.is_empty() {
                     d.push(Diagnostic::error(
@@ -550,7 +552,7 @@ impl StmtParser {
                     .collect();
                 Parsed::Stmt(StmtKind::Global(names))
             }
-            "backanno" | "wave" | "net" | "savebias" | "loadbias" | "savestate" | "loadstate"
+            "backanno" | "wave" | "net" | "savebias" | "savestate" | "loadstate"
             | "timedomain" | "keepnode" | "text" | "print" | "plot" | "width" | "probe"
             | "state" | "rule" | "output" => Parsed::Stmt(StmtKind::Other {
                 name,
@@ -1863,9 +1865,9 @@ mod tests {
 
     #[test]
     fn unknown_element_letter() {
-        // Y (TXL) is a known element now; P (CPL) is not supported
-        let n = parse("t\nN1 a 0 1k\nP1 a 0 1\n?x\n");
-        assert_eq!(n.diagnostics.len(), 3);
+        // Y (TXL) and P (CPL) are known elements now
+        let n = parse("t\nN1 a 0 1k\n?x\n");
+        assert_eq!(n.diagnostics.len(), 2);
         assert!(
             n.diagnostics
                 .iter()
