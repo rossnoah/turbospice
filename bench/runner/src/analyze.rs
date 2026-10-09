@@ -73,7 +73,7 @@ pub struct CaseReport {
     pub engines: Vec<EngineScore>,
 }
 
-enum Reference<'a> {
+pub enum Reference<'a> {
     Truth,
     Run(&'a RunResult),
 }
@@ -259,7 +259,7 @@ fn feature_errs(
 }
 
 /// Primary error of `run` vs `reference`, per the case's compare mode.
-fn primary(
+pub fn primary(
     case: &Case,
     run: &RunResult,
     reference: &Reference,
@@ -323,13 +323,15 @@ fn ref_run<'a>(
     }
 }
 
-struct RefChoice<'a> {
-    run: &'a RunResult,
-    label: String,
+pub struct RefChoice<'a> {
+    pub run: &'a RunResult,
+    pub label: String,
+    /// Richardson distance(tight, tight2) of the chosen run, when it has both.
+    pub conv_d: Option<f64>,
 }
 
 /// Consensus reference from the engines in `pool` (excluding `exclude`).
-fn build_ref<'a>(
+pub fn build_ref<'a>(
     case: &Case,
     runs: &'a Runs,
     engines: &[String],
@@ -361,6 +363,7 @@ fn build_ref<'a>(
         1 => Some(RefChoice {
             run: cands[0].1,
             label: tag(format!("single:{}", cands[0].0)),
+            conv_d: cands[0].3,
         }),
         n => {
             let agree = case.meta.tol() / 3.0;
@@ -389,6 +392,7 @@ fn build_ref<'a>(
             Some(RefChoice {
                 run: cands[i].1,
                 label: tag(format!("consensus:{}", names.join("+"))),
+                conv_d: cands[i].3,
             })
         }
     }
@@ -456,6 +460,7 @@ pub fn score_case(case: &Case, runs: &Runs, engines: &[String]) -> CaseReport {
                     build_ref(case, runs, &supported, None).map(|c| RefChoice {
                         label: format!("{} (incl. self)", c.label),
                         run: c.run,
+                        conv_d: c.conv_d,
                     })
                 });
                 if let Some(c) = choice {

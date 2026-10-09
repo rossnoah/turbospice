@@ -30,6 +30,8 @@ pub enum Mode {
     /// Fallback reference: engine-default tolerances, only the step cap of `Tight`. Used when
     /// the tight runs fail (hard switching often hits time-step-too-small at reltol=1e-6).
     Capped,
+    /// One point of the error-vs-runtime (Pareto) ladder: `SWEEP[i]`.
+    Sweep(u8),
 }
 
 impl Mode {
@@ -39,9 +41,65 @@ impl Mode {
             Mode::Tight => "tight",
             Mode::Tight2 => "tight2",
             Mode::Capped => "capped",
+            Mode::Sweep(i) => SWEEP[i as usize].name,
         }
     }
+
+    /// Runs whose time is measured (and repeated): the default run and the Pareto ladder.
+    pub fn timed(self) -> bool {
+        matches!(self, Mode::Default | Mode::Sweep(_))
+    }
 }
+
+/// One accuracy setting of the Pareto ladder. `None` leaves the engine default.
+#[derive(Debug, Clone, Copy)]
+pub struct Setting {
+    pub name: &'static str,
+    /// `.options reltol=`; below the 1e-3 default `vntol` is scaled with it
+    /// (`vntol = 1e-6 V * reltol / 1e-3`, the ratio of the `tight` mode).
+    pub reltol: Option<f64>,
+    /// Maximum time step = (tstop - tstart) / n (the 4th `.tran` argument).
+    pub n: Option<f64>,
+    /// Which ladder the point belongs to (for the plots): "default", "reltol", "maxstep", "both".
+    pub ladder: &'static str,
+}
+
+const fn st(
+    name: &'static str,
+    reltol: Option<f64>,
+    n: Option<f64>,
+    ladder: &'static str,
+) -> Setting {
+    Setting {
+        name,
+        reltol,
+        n,
+        ladder,
+    }
+}
+
+/// The Pareto ladder (transient cases): the engine defaults, a `reltol` ladder at the default
+/// step control, a max-step ladder at the default tolerances and three points that tighten
+/// both. See docs/bench/METHODOLOGY.md, section 9.
+pub const SWEEP: [Setting; 17] = [
+    st("sw_default", None, None, "default"),
+    st("sw_rt1e-2", Some(1e-2), None, "reltol"),
+    st("sw_rt3e-3", Some(3e-3), None, "reltol"),
+    st("sw_rt3e-4", Some(3e-4), None, "reltol"),
+    st("sw_rt1e-4", Some(1e-4), None, "reltol"),
+    st("sw_rt3e-5", Some(3e-5), None, "reltol"),
+    st("sw_rt1e-5", Some(1e-5), None, "reltol"),
+    st("sw_rt1e-6", Some(1e-6), None, "reltol"),
+    st("sw_n100", None, Some(100.0), "maxstep"),
+    st("sw_n300", None, Some(300.0), "maxstep"),
+    st("sw_n1k", None, Some(1e3), "maxstep"),
+    st("sw_n3k", None, Some(3e3), "maxstep"),
+    st("sw_n10k", None, Some(1e4), "maxstep"),
+    st("sw_n30k", None, Some(3e4), "maxstep"),
+    st("sw_rt1e-4_n3k", Some(1e-4), Some(3e3), "both"),
+    st("sw_rt1e-5_n10k", Some(1e-5), Some(1e4), "both"),
+    st("sw_rt1e-6_n30k", Some(1e-6), Some(3e4), "both"),
+];
 
 pub const TIGHT_N_DEFAULT: f64 = 20000.0;
 
@@ -64,9 +122,20 @@ pub fn translate(engine: &str, mode: Mode, case: &Case) -> String {
             out.push(vbic_level_ngspice(t));
             continue;
         }
-        if i > 0 && mode != Mode::Default && t.to_ascii_lowercase().starts_with(".tran") {
-            out.push(tight_tran(t, mode, case));
-            continue;
+        if i > 0 && t.to_ascii_lowercase().starts_with(".tran") {
+            match mode {
+                Mode::Default => {}
+                Mode::Sweep(k) => {
+                    if let Some(n) = SWEEP[k as usize].n {
+                        out.push(capped_tran(t, n, false));
+                        continue;
+                    }
+                }
+                _ => {
+                    out.push(tight_tran(t, mode, case));
+                    continue;
+                }
+            }
         }
         out.push(line.to_string());
     }
@@ -79,6 +148,15 @@ pub fn translate(engine: &str, mode: Mode, case: &Case) -> String {
     }
     match mode {
         Mode::Default | Mode::Capped => {}
+        Mode::Sweep(k) => {
+            if let Some(rt) = SWEEP[k as usize].reltol {
+                if rt < 1e-3 {
+                    opts.push(format!("reltol={rt:e} vntol={:e}", 1e-6 * rt / 1e-3));
+                } else {
+                    opts.push(format!("reltol={rt:e}"));
+                }
+            }
+        }
         Mode::Tight => opts.push("reltol=1e-6 vntol=1e-9 chgtol=1e-16 trtol=1".into()),
         Mode::Tight2 => opts.push("reltol=2.5e-7 vntol=2.5e-10 chgtol=1e-16 trtol=1".into()),
     }
@@ -138,6 +216,13 @@ fn vbic_level_ngspice(line: &str) -> String {
 
 /// `.tran tstep tstop [tstart [tmax]] [uic]` with tmax = span/N (Tight) or span/2N (Tight2).
 fn tight_tran(line: &str, mode: Mode, case: &Case) -> String {
+    let n = case.meta.tight_n.unwrap_or(TIGHT_N_DEFAULT);
+    capped_tran(line, n, mode == Mode::Tight2)
+}
+
+/// `.tran tstep tstop [tstart [tmax]] [uic]` with tmax = span/n, halved if `halve` (and
+/// tstep <= tmax). (Halving after the division keeps the cached reference netlists identical.)
+fn capped_tran(line: &str, n: f64, halve: bool) -> String {
     let toks: Vec<&str> = line.split_whitespace().collect();
     let uic = toks.iter().any(|t| t.eq_ignore_ascii_case("uic"));
     let nums: Vec<f64> = toks[1..]
@@ -150,9 +235,8 @@ fn tight_tran(line: &str, mode: Mode, case: &Case) -> String {
     }
     let (tstep, tstop) = (nums[0], nums[1]);
     let tstart = nums.get(2).copied().unwrap_or(0.0);
-    let n = case.meta.tight_n.unwrap_or(TIGHT_N_DEFAULT);
     let mut tmax = (tstop - tstart.min(0.0)) / n;
-    if mode == Mode::Tight2 {
+    if halve {
         tmax /= 2.0;
     }
     let tstep = tstep.min(tmax);
@@ -225,6 +309,26 @@ mod tests {
             vbic_level_ngspice(".model Q NPN(level = 9)"),
             ".model Q NPN(level = 4)"
         );
+    }
+
+    #[test]
+    fn sweep_settings() {
+        let c = case("* t\nR1 a 0 1\n.tran 1e-6 1e-3\n.end\n");
+        let d = translate("ngspice", Mode::Sweep(0), &c);
+        assert_eq!(d, translate("ngspice", Mode::Default, &c));
+        let k = SWEEP.iter().position(|s| s.name == "sw_rt1e-5").unwrap() as u8;
+        let t = translate("ltspice", Mode::Sweep(k), &c);
+        assert!(t.contains("reltol=1e-5 vntol=1e-8"), "{t}");
+        assert!(t.contains(".tran 1e-6 1e-3\n"), "{t}");
+        let k = SWEEP.iter().position(|s| s.name == "sw_n10k").unwrap() as u8;
+        let t = translate("ngspice", Mode::Sweep(k), &c);
+        assert!(t.contains(".tran 1e-7 1e-3 0e0 1e-7"), "{t}");
+        assert!(!t.contains("reltol"), "{t}");
+        let k = SWEEP.iter().position(|s| s.name == "sw_n100").unwrap() as u8;
+        let t = translate("ngspice", Mode::Sweep(k), &c);
+        assert!(t.contains(".tran 1e-6 1e-3 0e0 1e-5"), "{t}");
+        let names: std::collections::BTreeSet<&str> = SWEEP.iter().map(|s| s.name).collect();
+        assert_eq!(names.len(), SWEEP.len());
     }
 
     #[test]
