@@ -5,7 +5,7 @@ Simulator: `tspice-session`
 | Feature | Tests | Pass | Fail | Known-diff | Error | Skipped | Pass % |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | analysis | 19 | 19 | 0 | 0 | 0 | 0 | 100% |
-| behavioral | 21 | 19 | 0 | 2 | 0 | 0 | 90% |
+| behavioral | 21 | 20 | 0 | 1 | 0 | 0 | 95% |
 | bjt | 10 | 10 | 0 | 0 | 0 | 0 | 100% |
 | bsim1 | 4 | 4 | 0 | 0 | 0 | 0 | 100% |
 | bsim2 | 4 | 4 | 0 | 0 | 0 | 0 | 100% |
@@ -23,7 +23,7 @@ Simulator: `tspice-session`
 | igbt | 9 | 9 | 0 | 0 | 0 | 0 | 100% |
 | jfet | 5 | 5 | 0 | 0 | 0 | 0 | 100% |
 | kicad | 2 | 2 | 0 | 0 | 0 | 0 | 100% |
-| library | 344 | 337 | 0 | 7 | 0 | 0 | 98% |
+| library | 347 | 340 | 0 | 7 | 0 | 0 | 98% |
 | ltra | 11 | 10 | 0 | 1 | 0 | 0 | 91% |
 | magnetics | 8 | 8 | 0 | 0 | 0 | 0 | 100% |
 | meas | 18 | 18 | 0 | 0 | 0 | 0 | 100% |
@@ -48,20 +48,9 @@ Simulator: `tspice-session`
 | urc | 5 | 5 | 0 | 0 | 0 | 0 | 100% |
 | vbic | 7 | 6 | 0 | 1 | 0 | 0 | 86% |
 | vdmos | 20 | 20 | 0 | 0 | 0 | 0 | 100% |
-| **total** | 1555 | 1507 | 0 | 48 | 0 | 0 | 97% |
+| **total** | 1558 | 1511 | 0 | 47 | 0 | 0 | 97% |
 
 ## Failures and known differences
-
-### `behavioral/adev_trise_inertial` (KnownDiff, known-diff)
-
-Known difference: LTspice rejects output pulses shorter than Td (inertial delay) also when Trise is given: the 0.5 and 1.5 ns overlaps give no output pulse, 2.5 and 4 ns do; tspice passes all four with Trise (without Trise both engines reject the short ones). See re/docs/spec/answers.md
-
-- wave `V(y1) nrms`: error 2.354e11 > limit 5.0e-3. nrms 2.354e11, max 1.000e12 (scale 1.0000e-12, 3057 pts)
-- wave `V(y1) max`: error 1.000e12 > limit 5.0e-2. nrms 2.354e11, max 1.000e12 (scale 1.0000e-12, 3057 pts)
-- wave `V(y2) nrms`: error 2.354e11 > limit 5.0e-3. nrms 2.354e11, max 1.000e12 (scale 1.0000e-12, 3057 pts)
-- wave `V(y2) max`: error 1.000e12 > limit 5.0e-2. nrms 2.354e11, max 1.000e12 (scale 1.0000e-12, 3057 pts)
-- meas `m1`: error 1.000e9 > limit 1.0e-3. ours 0.9999999999632929+0i vs LTspice 0+0i
-- meas `m2`: error 1.000e9 > limit 1.0e-3. ours 0.9999999999633185+0i vs LTspice 0+0i
 
 ### `behavioral/bsrc_noise_sense_only` (KnownDiff, known-diff)
 
@@ -484,19 +473,19 @@ Known difference: VDMOS capacitance ramps: with Cgd, Cgs and the series resistan
 
 ### `library/LM4040-2.5` (KnownDiff, known-diff)
 
-Known difference: between 1 and 40 uA tspice stops Newton on the voltage test while the steep B-source currents still miss KCL by up to 60 uA (V(k) 2.4999 V at 1 uA, LTspice 2.11 V); docs/parity/engine-todo.md
+Known difference: between 1 and 40 uA tspice stops Newton on the voltage test while the steep B-source currents still miss KCL (V(k) 2.4999 V at 1 uA, LTspice 2.112 V); docs/parity/engine-todo.md
 
 - wave `V(k) max`: error 1.551e-1 > limit 5.0e-2. nrms 4.536e-3, max 1.551e-1 (scale 2.5037e0, 20001 pts)
 
 ### `library/LM4040-4.1` (KnownDiff, known-diff)
 
-Known difference: between 1 and 40 uA tspice stops Newton on the voltage test while the steep B-source currents still miss KCL by up to 60 uA (V(k) 2.4999 V at 1 uA, LTspice 2.11 V); docs/parity/engine-todo.md
+Known difference: between 1 and about 42 uA tspice stops Newton on the voltage test while the steep B-source currents still miss KCL (V(k) 4.0960 V at 1 uA, LTspice 3.452 V); docs/parity/engine-todo.md
 
 - wave `V(k) max`: error 1.571e-1 > limit 5.0e-2. nrms 4.823e-3, max 1.571e-1 (scale 4.1003e0, 20001 pts)
 
 ### `library/LM4040-5.0` (KnownDiff, known-diff)
 
-Known difference: between 1 and 40 uA tspice stops Newton on the voltage test while the steep B-source currents still miss KCL by up to 60 uA (V(k) 2.4999 V at 1 uA, LTspice 2.11 V); docs/parity/engine-todo.md
+Known difference: between 1 and about 9 uA tspice stops Newton on the voltage test while the steep B-source currents still miss KCL (V(k) 5.0000 V at 1 uA, LTspice 4.191 V); docs/parity/engine-todo.md
 
 - wave `V(k) max`: error 1.616e-1 > limit 5.0e-2. nrms 2.954e-3, max 1.616e-1 (scale 5.0050e0, 20001 pts)
 
@@ -557,9 +546,9 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `behavioral/adev_phasedet` | Tolerance | pass | 27 | wave `V(r) max` 8.39e-5 (limit 5e-2) |
 | `behavioral/adev_srflop_schmitt` | Tolerance | pass | 24 | wave `V(e) nrms` 3.64e-10 (limit 3e-2) |
 | `behavioral/adev_threshold` | Tolerance | pass | 44 | op `V(o6)` 4.75e-8 (limit 1e-3) |
-| `behavioral/adev_trise_ac` | Tolerance | pass | 88 | op `V(o3)` 1.00e-9 (limit 1e-3) |
-| `behavioral/adev_trise_inertial` | KnownDiff | known-diff | 19 | wave `V(y1) max` 1.00e12 (limit 5e-2) |
-| `behavioral/adev_trise_load` | Tolerance | pass | 84 | wave `I(R6) max` 1.84e-2 (limit 5e-2) |
+| `behavioral/adev_trise_ac` | Tolerance | pass | 88 | op `V(o3)` 9.78e-4 (limit 1e-3) |
+| `behavioral/adev_trise_inertial` | Tolerance | pass | 19 | wave `V(y3) nrms` 6.43e-4 (limit 5e-3) |
+| `behavioral/adev_trise_load` | Tolerance | pass | 84 | op `V(o11)` 9.74e-4 (limit 1e-3) |
 | `behavioral/bsrc_ac_dynamic` | Tolerance | pass | 65 | wave `V(dl) nrms` 3.89e-15 (limit 5e-3) |
 | `behavioral/bsrc_dc` | Tolerance | pass | 17 | wave `I(R1) nrms` 1.59e-4 (limit 5e-3) |
 | `behavioral/bsrc_idtmod` | Tolerance | pass | 12 | wave `V(f) nrms` 1.74e-4 (limit 5e-3) |
@@ -1553,6 +1542,7 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/74HC74` | Tolerance | pass | 18 | meas `qrd` 1.90e-3 (limit 1e-2) |
 | `library/74LVC1G00` | Tolerance | pass | 19 | edge `V(yt)` 4.04e-5 (limit 5e-4) |
 | `library/74LVC1G04` | Tolerance | pass | 17 | edge `V(yt)` 6.42e-5 (limit 5e-4) |
+| `library/74LVC1G04_chain` | Tolerance | pass | 16 | wave `V(n100) nrms` 1.28e-1 (limit 2e-1) |
 | `library/74LVC1G08` | Tolerance | pass | 19 | edge `V(yt)` 2.94e-5 (limit 5e-4) |
 | `library/74LVC1G14` | Tolerance | pass | 21 | wave `V(yt) nrms` 2.24e-3 (limit 3e-2) |
 | `library/74LVC1G32` | Tolerance | pass | 19 | edge `V(yt)` 2.94e-5 (limit 5e-4) |
@@ -1797,8 +1787,8 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/TIP31C` | Tolerance | pass | 34 | meas `vbe` 5.11e-8 (limit 1e-3) |
 | `library/TIP32A` | Tolerance | pass | 34 | op `V(ev)` 5.11e-8 (limit 1e-3) |
 | `library/TIP32C` | Tolerance | pass | 34 | op `V(ev)` 5.11e-8 (limit 1e-3) |
-| `library/TIP41C` | Tolerance | pass | 52 | wave `I(Vb1) max` 4.16e-6 (limit 5e-2) |
-| `library/TIP42C` | Tolerance | pass | 52 | wave `I(Vb1) max` 4.16e-6 (limit 5e-2) |
+| `library/TIP41C` | Tolerance | pass | 57 | meas `vbelow` 5.59e-8 (limit 1e-3) |
+| `library/TIP42C` | Tolerance | pass | 57 | meas `vbelow` 5.59e-8 (limit 1e-3) |
 | `library/TL072` | Tolerance | pass | 32 | meas `t1` 2.60e-6 (limit 1e-3) |
 | `library/TL072_ac` | Tolerance | pass | 10 | meas `aol` 4.24e-13 (limit 1e-3) |
 | `library/TL431` | Tolerance | pass | 15 | meas `dvmin` 7.43e-10 (limit 1e-3) |
@@ -1823,6 +1813,8 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/XGL5050_103` | Tolerance | pass | 50 | meas `l10k step 4` 3.63e-16 (limit 1e-3) |
 | `library/XTAL4` | Tolerance | pass | 13 | wave `V(xc) max` 5.03e-11 (limit 5e-2) |
 | `library/XTAL_16M_HC49` | Tolerance | pass | 38 | wave `Ix(x2:b) max` 1.19e-11 (limit 5e-2) |
+| `library/glitch_DRV5023` | Tolerance | pass | 11 | wave `V(ol) nrms` 3.18e-3 (limit 3e-2) |
+| `library/glitch_LVC_6N137` | Tolerance | pass | 31 | edge `V(vol)` 1.17e-4 (limit 1e-3) |
 | `library/ind_hardsat` | Tolerance | pass | 26 | meas `l10k step 2` 2.40e-16 (limit 1e-3) |
 | `library/neonbulb` | Tolerance | pass | 26 | wave `I(C1) nrms` 1.66e-2 (limit 3e-2) |
 | `library/potentiometer` | Tolerance | pass | 68 | wave `run 2 Ix(x2:w) nrms` 1.28e-7 (limit 5e-3) |

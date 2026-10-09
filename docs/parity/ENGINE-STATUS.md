@@ -10,7 +10,7 @@ oracle.
 | Measure | Result |
 |---|---|
 | Conformance harness, core suite | 407 tests: **404 pass, 3 known-diff, 0 fail**, 0 error (was 388: 384 pass, 4 known-diff) |
-| Conformance harness, everything | 1,555 tests: **1,507 pass, 48 known-diff, 0 fail, 0 error, 0 skipped** after library-2 (113 library circuits and 2 behavioral cases added; 9 new known-diff, all engine differences in `engine-todo.md`; no existing test changed). Before library-2: 1,440 tests, 1,401 pass, 39 known-diff |
+| Conformance harness, everything | 1,558 tests: **1,511 pass, 47 known-diff, 0 fail, 0 error, 0 skipped** after the library-2 fix round (A-device Trise inertial delay fixed, so `behavioral/adev_trise_inertial` passes; long 74LVC1G04 chains solve their operating point; 3 library circuits added: `74LVC1G04_chain`, `glitch_LVC_6N137`, `glitch_DRV5023`). After library-2: 1,555 tests, 1,507 pass, 48 known-diff. Before library-2: 1,440 tests, 1,401 pass, 39 known-diff |
 | Coverage sweep (`coverage/`, 802 cases) | **766 pass (95.5%)**, was 629 of 796 (79.0%): elements 89/93, models 522/551, directives 155/158. No crash, no error-vs-ok left. Details in `docs/parity/COVERAGE.md` |
 | Library test circuits (344) | **344 / 344 run** with tspice; **337 match the LTspice goldens**, 7 known-diff (library-2 parts; B-source current convergence and VDMOS capacitance ramps) |
 | Educational examples (all 82 top-level `.asc`) | **80 / 82 run** (97.6%). The two failures also fail in LTspice: `Royer` (binary model) and `wavein` (`ring.wav` is not shipped) |
