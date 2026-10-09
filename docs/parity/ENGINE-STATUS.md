@@ -121,7 +121,8 @@ re-run before it is trusted.
    Still open: the nA-level reverse leakage (`types_igbt`, about 1.1e-9 S in LTspice).
 2. IGBT: off-state output and reverse capacitances (Coss/Crss within 10–20%; at 1 MHz and
    Vge = 0 LTspice's Crss falls as V^-0.36 from 10 to 100 V and exceeds the Hefner Cgd at 100 V,
-   2.44e-11 against 2.03e-11 F), the gate-off
+   2.44e-11 against 2.03e-11 F; doubling Agd raises it only 1.55x and 4x Nb only 1.75x, where
+   the Hefner Cgd gives 2x for both, so part of LTspice's Crss does not scale with Agd), the gate-off
    leakage near open-base breakdown, and on-state trapezoidal ringing in the inductive chopper
    (about ±0.1% of Ic with tspice, less with LTspice; it grew with the quadratic predictor).
    Also the `.dc` sweep speed (see performance).
@@ -130,13 +131,24 @@ re-run before it is trusted.
    LTspice steps edge-end to edge-end (first step 160 ns, then doubling). Steady state is detected
    on the same cycle, but the reported time is half a rise time earlier and the kept cycles have
    441 points against 281.
-4. Coverage sweep mismatches (`docs/parity/COVERAGE.md`): first the error-vs-ok cases (Mextram
-   operating point in `mextram_dcauto1`, instance string values, LNPN/LPNP and NVDMOS/PVDMOS,
-   CPL, three expression forms, PWL REPEAT from 0), then the wrong-result groups (VDMOS
-   pchannel/l/w/m, instance `m` and junction gmin leakage, CSW `ion`/`ioff`, gfarad/gfloat
-   limits, `.meas` trig in degrees and `table()`). Library-reported: capacitor `Lser` in `.ac`,
-   default step control around diode reverse recovery, A-device unconnected pins netlisted as
-   `0` instead of com, no Ö (odev) element.
+4. Coverage sweep mismatches (`docs/parity/COVERAGE.md`, measured before the power-devices
+   workstream): first the error-vs-ok cases (Mextram operating point in `mextram_dcauto1`,
+   LNPN/LPNP, CPL, three expression forms, PWL REPEAT from 0), then the wrong-result groups
+   (junction gmin leakage, `.meas` trig in degrees and `table()`). Switch event location: a
+   hysteretic SW lands exactly on its trip point and toggles one 1 ns step later, where LTspice
+   steps slightly past it (`sw_tran_vh`, `s_switch`, `sw_tran_lser`). Library-reported:
+   A-device unconnected pins netlisted as `0` instead of com, no Ö (odev) element, and `.meas`
+   values at the noise floor (VDMOS and zener sub-nA currents that LTspice reports quantized,
+   1N4001-6 trr inside the post-snap ringing of both simulators).
+
+   Done in the power-devices workstream (wf_004c347c-8c4-3): VDMOS pchannel/NVDMOS/PVDMOS/l/w/m,
+   CSW `ion`/`ioff`, SW level-2 `epsilon`, diode level 2, `Vp`, idealized diode, instance
+   n/rpar/mfactor, R/C instance tc and string values, capacitor `Lser`/`RLshunt` and `vc1`/`vc2`,
+   resistor flicker noise, IGBT noise and internal vectors; then Q= capacitors scaled by `m`,
+   `mfactor`/`mfact` as `m` (last given wins), SW/CSW at exactly Vt in `.dc` (extrapolated first
+   iteration), no integration restart at a reverse-recovery snap-off (library 1N4148/1N914 trr
+   1.4% -> 0.14%, 1N4007 passes), and LTspice's floating-node rules (gfloat at one node per
+   DC-isolated group, limited to gmin, not in `.ac`; capacitor leakage `min(gfarad, gmin)·C`).
 5. EKV small signal with `LAMBDA > 0` and velocity saturation: LTspice's gm/gmb are not the
    derivatives of its DC current (`ekv/ac_clm` known-diff; the EKV noise gain inherits it, 2e-3).
    BSIMSOI capMod=3 cross-instance Cgg growth and HiSIM_HV's bulk capacitance at high Vds are
