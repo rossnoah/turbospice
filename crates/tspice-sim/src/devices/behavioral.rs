@@ -223,6 +223,10 @@ fn p_law(v: f64, vprx: f64) -> (f64, f64) {
     }
 }
 
+/// A step's change of the source must exceed this many times
+/// 10·(reltol·|value| + abstol) to be checked for a transition.
+const TRANSITION_MIN: f64 = 10.0;
+
 /// Samples per trial step in the transition check.
 const TRANSITION_SAMPLES: usize = 16;
 
@@ -318,7 +322,11 @@ fn transition_step(
         };
         let tol = 10.0 * (c.p.reltol * f0.abs().max(f1.abs()) + abs);
         let df = f1 - f0;
-        if df.abs() <= tol {
+        // a comparator moves its output by a good part of its level; a
+        // kink that moves it by a few percent is not a transition (the
+        // LT3007 regulator's G6 bends by 2.3% at 9 ms: shortening that
+        // 1 ms step moved the start-up edge at 180 ms by 30 us)
+        if df.abs() <= TRANSITION_MIN * tol {
             continue;
         }
         // Cheap pre-check for sources that do not depend on time: a source

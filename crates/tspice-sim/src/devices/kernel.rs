@@ -68,6 +68,12 @@ pub struct Kernel<const N: usize> {
     /// Matrix handles of the stamp of control `m` in terminal row `k`, at
     /// `k * ctrl.len() + m`: (`+` terminal column, `-` terminal column).
     hc: Vec<(usize, usize)>,
+    /// Controls whose two terminals are distinct unknowns. The matrix stamp
+    /// of a control across a collapsed resistance (`Rc = 0`: collector and
+    /// internal collector are one node) is `+j`, `-j` on one entry, so it
+    /// is skipped (a third of a plain BJT's 13 controls). Its right-hand
+    /// side term stays: after junction limiting the control may be nonzero.
+    active: Vec<usize>,
 }
 
 impl<const N: usize> Kernel<N> {
@@ -95,6 +101,7 @@ impl<const N: usize> Kernel<N> {
             have_last: false,
             jac: vec![[0.0; N]; nt],
             hc: Vec::new(),
+            active: Vec::new(),
         }
     }
 
@@ -126,6 +133,12 @@ impl<const N: usize> Kernel<N> {
                 self.hc.push((self.h[k * nt + a], self.h[k * nt + b]));
             }
         }
+        self.active = (0..self.ctrl.len())
+            .filter(|&m| {
+                let (a, b) = self.ctrl[m];
+                self.term[a] != self.term[b]
+            })
+            .collect();
     }
 
     /// Raw controlling voltages at the solution vector `x`.
@@ -240,8 +253,10 @@ impl<const N: usize> Kernel<N> {
             ck.rhs[self.term[k]] -= rhs;
         }
         for (jk, hk) in jac.iter().zip(self.hc.chunks_exact(nc.max(1))) {
-            for (&j, &(ha, hb)) in jk.iter().zip(hk) {
+            for &m in &self.active {
+                let j = jk[m];
                 if j != 0.0 {
+                    let (ha, hb) = hk[m];
                     ck.mat[ha] += j;
                     ck.mat[hb] -= j;
                 }
