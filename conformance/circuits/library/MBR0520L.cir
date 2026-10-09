@@ -12,7 +12,7 @@
 * check: irv max 0.00025 | IR at VR = 20 V (limit)
 * check: ct typ 5e-11 0.1 | CT at VR = 4 V, 1 MHz
 * tspice: tier=tolerance vars=any signals=V(f0),V(f1),V(f2),V(fm),V(kb),I(Vct),V(ct)
-.model MBR0520L D(Is=1.563e-5 N=1.208 Rs=0.06179 Cjo=1.658e-10 M=0.5 Vj=0.4 BV=22 IBV=1e-5 Iave=0.5 Vpk=20 mfg=onsemi type=schottky)
+.model MBR0520L D(Is=1.563e-5 N=1.208 Rs=0.06179 Cjo=1.658e-10 M=0.5 Vj=0.4 BV=22 IBV=1e-5 Eg=0.69 Xti=2 Iave=0.5 Vpk=20 mfg=onsemi type=schottky)
 * forward voltage at the datasheet currents
 If0 0 f0 0.001
 Df0 f0 0 MBR0520L

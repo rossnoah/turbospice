@@ -9,11 +9,11 @@
 * check: vf2 typ 1.4 0.05 | VF at IF = 1 A (typical curve)
 * check: vfmax max 1.7 | VF at IF = 1 A (limit)
 * check: vbr min 600 | reverse voltage at IR = 100 uA >= VRRM
-* check: ct typ 1e-11 0.1 | CT at VR = 4 V, 1 MHz
+* check: ct typ 1.7e-11 0.1 | CT at VR = 4 V, 1 MHz
 * check: trr max 7.5e-8 | trr, IF = 0.5 A, IR = 1 A, Irr = 0.25 A (limit)
 * check: trr typ 5e-8 0.35 | trr (typical)
 * tspice: tier=tolerance vars=any signals=V(f0),V(f1),V(f2),V(fm),V(kb),I(Vct),V(ct)
-.model UF4005 D(Is=1.945e-9 N=1.866 Rs=0.4321 Cjo=1.875e-11 M=0.33 Vj=0.7 Tt=1.233e-7 BV=660 IBV=1e-5 Iave=1 Vpk=600 mfg=Vishay type=fastrecovery)
+.model UF4005 D(Is=1.945e-9 N=1.866 Rs=0.4321 Cjo=3.187e-11 M=0.33 Vj=0.7 Tt=1.233e-7 BV=660 IBV=1e-5 Iave=1 Vpk=600 mfg=Vishay type=fastrecovery)
 * forward voltage at the datasheet currents
 If0 0 f0 0.01
 Df0 f0 0 UF4005

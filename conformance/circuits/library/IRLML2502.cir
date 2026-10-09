@@ -18,7 +18,7 @@
 * check: qg typ 8e-9 0.25 | Qg to VGS = 5 V, VDS = 10 V, ID = 4 A (typical)
 * check: qg max 1.2e-8 | Qg to VGS = 5 V, VDS = 10 V, ID = 4 A (limit)
 * tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),V(bv),I(Vca),V(da),I(Vda),I(Vgi),V(gi),V(gq)
-.model IRLML2502 VDMOS(Rd=0.01722 Rs=0.005741 Rg=2 Vto=0.8953 Kp=23.05 Lambda=0.01 Cgdmax=6.624e-10 Cgdmin=2.486e-11 A=0.3981 Cgs=6.74e-10 Cjo=1.137e-10 M=0.5 Vj=0.7 Is=1.095e-10 N=1.2 Rb=0.1846 BV=22 Tt=6.615e-9 Vds=20 Ron=0.035 Qg=8e-9 mfg=Infineon)
+.model IRLML2502 VDMOS(Rd=0.01722 Rs=0.005741 Rg=2 Vto=0.8953 Kp=23.05 Lambda=0.01 Cgdmax=6.624e-10 Cgdmin=2.486e-11 A=0.3981 Cgs=6.74e-10 Cjo=1.137e-10 M=0.5 Vj=0.7 Is=1.095e-10 N=1.2 Rb=0.1846 BV=22 Tt=6.615e-9 Trd1=0.008063 Trd2=1.907e-5 Trs1=0.008063 Trs2=1.907e-5 Vds=20 Ron=0.035 Qg=8e-9 mfg=Infineon)
 * VGS(th): gate tied to drain, ID = 0.00025 A
 Ith 0 th 0.00025
 Mth th th 0 IRLML2502

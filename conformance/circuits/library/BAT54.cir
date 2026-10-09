@@ -14,7 +14,7 @@
 * check: ct max 1e-11 | CT at VR = 1 V (limit)
 * LTspice's own BAT54 model on the same fixtures (oracle, for comparison): vf0=0.1789, vf1=0.2404, vf2=0.3922, vfmax=0.3198, vbr=9.99e7, irv=1e-7, ct=9.875e-12
 * tspice: tier=tolerance vars=any signals=V(f0),V(f1),V(f2),V(fm),V(kb),I(Vct),V(ct)
-.model BAT54 D(Is=1.785e-7 N=1.312 Rs=2.054 Cjo=1.31e-11 M=0.5 Vj=0.4 BV=33 IBV=1e-5 Iave=0.2 Vpk=30 mfg=Nexperia type=schottky)
+.model BAT54 D(Is=1.785e-7 N=1.312 Rs=2.054 Cjo=1.31e-11 M=0.5 Vj=0.4 BV=33 IBV=1e-5 Eg=0.69 Xti=2 Iave=0.2 Vpk=30 mfg=Nexperia type=schottky)
 * forward voltage at the datasheet currents
 If0 0 f0 0.0001
 Df0 f0 0 BAT54

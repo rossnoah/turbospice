@@ -19,7 +19,7 @@
 * check: crss typ 6.4e-11 0.15 | Crss at VDS = 20 V (typical)
 * check: qg typ 7.6e-9 0.25 | Qg to VGS = 4.5 V, VDS = 4 V, ID = 3.5 A (typical)
 * tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(d2),V(ga),V(gb),V(sd),I(Vca),V(da),I(Vda),I(Vgi),V(gi),V(gq)
-.model DMP2305U VDMOS(Rd=0.0236 Rs=0.007865 Rg=23 Vto=-0.6949 Kp=19.41 Lambda=0.01 Cgdmax=8.506e-10 Cgdmin=2.382e-11 A=0.3981 Cgs=6.63e-10 Cjo=3.752e-11 M=0.5 Vj=0.7 Is=2.781e-8 N=1.2 Rb=0.18 BV=22 pchan Vds=20 Ron=0.045 Qg=7.6e-9 mfg=Diodes_Inc.)
+.model DMP2305U VDMOS(Rd=0.0236 Rs=0.007865 Rg=23 Vto=-0.6949 Kp=19.41 Lambda=0.01 Cgdmax=8.506e-10 Cgdmin=2.382e-11 A=0.3981 Cgs=6.63e-10 Cjo=3.752e-11 M=0.5 Vj=0.7 Is=2.781e-8 N=1.2 Rb=0.18 BV=22 Trd1=0.00733 Trd2=1.465e-5 Trs1=0.00733 Trs2=1.465e-5 pchan Vds=20 Ron=0.045 Qg=7.6e-9 mfg=Diodes_Inc.)
 * VGS(th): gate tied to drain, ID = 0.00025 A
 Ith 0 th -0.00025
 Mth th th 0 DMP2305U

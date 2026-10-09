@@ -16,8 +16,11 @@
 * reference input current
 Iref ref a {Iref}
 * error amplifier (Vref is specified at Ika = 10 mA) with the cathode-voltage
-* dependence of Vref; pole at 20 kHz
-Be 0 e I=V(ref,a)-(Vref-Zka*10m-1.4m*max(V(k,a)-Vref,0))
+* dependence of Vref; pole at 20 kHz. Its drive is bounded (-50 mV .. 1 V on the
+* 1 ohm load): an amplifier's internal node cannot wind up to -Vref while the
+* device is off, which made the model take ~6 us to turn on (the datasheet's
+* pulse response settles in 0.5 us; conformance/validation/findings.md)
+Be 0 e I=limit(V(ref,a)-(Vref-Zka*10m-1.4m*max(V(k,a)-Vref,0)),-50m,1)
 Re e 0 1
 Ce e 0 {1/(2*pi*20k)}
 * internal bias: Imin flows whenever the cathode is above ~1 V

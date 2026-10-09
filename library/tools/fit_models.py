@@ -190,6 +190,14 @@ def diode(d: dict) -> str:
         p["Tt"] = d.get("tt", diode_tt(d["trr"]))
     p["BV"] = d["vrrm"] * 1.1
     p["IBV"] = 1e-5
+    if kind == "schottky":
+        # metal-semiconductor barrier: SPICE's Schottky temperature parameters
+        # (barrier height ~0.69 eV, saturation-current exponent 2) instead of
+        # the silicon p-n defaults EG = 1.11, XTI = 3 (SPICE2/SPICE3 user's guides;
+        # Massobrio & Antognetti, Semiconductor Device Modeling with SPICE, ch. 1).
+        # Found by the held-out validation set (conformance/validation/findings.md).
+        p["Eg"] = 0.69
+        p["Xti"] = 2
     return f".model {d['name']} D({params(p)} Iave={g(d['iave'])} Vpk={g(d['vrrm'])} mfg={d['mfg']} type={kind})"
 
 
@@ -707,8 +715,27 @@ def mosfet_fit(m: dict) -> dict:
     return p
 
 
+# Silicon drift-region and contact resistance follow the lattice-limited carrier
+# mobility, mu ~ T^-2.42 for electrons and T^-2.2 for holes (Sze & Ng, Physics of
+# Semiconductor Devices, 3rd ed., sec. 1.5). Rd and Rs get that law as VDMOS's
+# quadratic coefficients about TNOM (300 K): R(T) = R (1 + a x + a (a - 1) / 2 x^2),
+# x = (T - TNOM) / 300 K. Without them RDS(on) barely changed with temperature
+# (found by the held-out validation set, conformance/validation/findings.md).
+# GaN and SiC FETs keep the defaults: their resistances follow other laws.
+MOBILITY_EXP = {"N": 2.42, "P": 2.2}
+
+
+def mosfet_tc(m: dict) -> dict:
+    if m.get("gan") or m.get("sic"):
+        return {}
+    a = MOBILITY_EXP[m["pol"]]
+    t1, t2 = a / 300.15, a * (a - 1) / 2 / 300.15**2
+    return {"Trd1": t1, "Trd2": t2, "Trs1": t1, "Trs2": t2}
+
+
 def mosfet(m: dict) -> str:
     p = mosfet_fit(m)
+    p.update(mosfet_tc(m))
     flag = " pchan" if m["pol"] == "P" else ""
     ron = m["ron"][0]
     ron_v = ron[2] if ron[2] is not None else ron[3]

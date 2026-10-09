@@ -19,7 +19,7 @@
 * check: crss typ 7e-12 0.15 | Crss at VDS = 10 V (typical)
 * check: crss max 1e-11 | Crss at VDS = 10 V (limit)
 * tspice: tier=tolerance vars=any signals=V(th),V(d0),V(ga),V(gb),V(sd),V(bv),I(Vca),V(da),I(Vda),I(Vgi),V(gi)
-.model BS170 VDMOS(Rd=0.4422 Rs=0.1474 Rg=5 Vto=2.001 Kp=0.2048 Lambda=0.02 Cgdmax=4.908e-11 Cgdmin=3.5e-12 A=0.5 Cgs=1.7e-11 Cjo=3.91e-11 M=0.5 Vj=0.7 Is=2.911e-10 N=1.2 Rb=0.44 BV=66 Vds=60 Ron=1.2 mfg=onsemi)
+.model BS170 VDMOS(Rd=0.4422 Rs=0.1474 Rg=5 Vto=2.001 Kp=0.2048 Lambda=0.02 Cgdmax=4.908e-11 Cgdmin=3.5e-12 A=0.5 Cgs=1.7e-11 Cjo=3.91e-11 M=0.5 Vj=0.7 Is=2.911e-10 N=1.2 Rb=0.44 BV=66 Trd1=0.008063 Trd2=1.907e-5 Trs1=0.008063 Trs2=1.907e-5 Vds=60 Ron=1.2 mfg=onsemi)
 * VGS(th): gate tied to drain, ID = 0.001 A
 Ith 0 th 0.001
 Mth th th 0 BS170

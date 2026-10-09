@@ -21,7 +21,7 @@
 * check: qg typ 1.8e-9 0.25 | Qg to VGS = 10 V, VDS = 30 V, ID = 0.22 A (typical)
 * check: qg max 2.5e-9 | Qg to VGS = 10 V, VDS = 30 V, ID = 0.22 A (limit)
 * tspice: tier=known-diff reason="VDMOS capacitance ramps: with Cgd, Cgs and the series resistances together the drain and gate currents differ from LTspice's by 0.3-9 % (each capacitance alone agrees; docs/parity/engine-todo.md)" vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),V(bv),I(Vca),V(da),I(Vda),I(Vgi),V(gi),V(gq)
-.model BSS123 VDMOS(Rd=0.8614 Rs=0.2871 Rg=2.2 Vto=1.671 Kp=2.334 Lambda=0.02 Cgdmax=8.91e-11 Cgdmin=1.236e-12 A=0.631 Cgs=6.96e-11 Cjo=2.181e-11 M=0.5 Vj=0.7 Is=1.77e-9 N=1.2 Rb=0.4545 BV=110 Tt=1.765e-8 Vds=100 Ron=1.2 Qg=1.8e-9 mfg=onsemi)
+.model BSS123 VDMOS(Rd=0.8614 Rs=0.2871 Rg=2.2 Vto=1.671 Kp=2.334 Lambda=0.02 Cgdmax=8.91e-11 Cgdmin=1.236e-12 A=0.631 Cgs=6.96e-11 Cjo=2.181e-11 M=0.5 Vj=0.7 Is=1.77e-9 N=1.2 Rb=0.4545 BV=110 Tt=1.765e-8 Trd1=0.008063 Trd2=1.907e-5 Trs1=0.008063 Trs2=1.907e-5 Vds=100 Ron=1.2 Qg=1.8e-9 mfg=onsemi)
 * VGS(th): gate tied to drain, ID = 0.001 A
 Ith 0 th 0.001
 Mth th th 0 BSS123

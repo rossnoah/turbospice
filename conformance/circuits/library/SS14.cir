@@ -11,7 +11,7 @@
 * check: vbr min 40 | reverse voltage at IR = 100 uA >= VRRM
 * check: ct typ 1.1e-10 0.1 | CT at VR = 4 V, 1 MHz
 * tspice: tier=tolerance vars=any signals=V(f0),V(f1),V(f2),V(fm),V(kb),I(Vct),V(ct)
-.model SS14 D(Is=1.998e-6 N=1.269 Rs=0.04938 Cjo=3.648e-10 M=0.5 Vj=0.4 BV=44 IBV=1e-5 Iave=1 Vpk=40 mfg=Vishay type=schottky)
+.model SS14 D(Is=1.998e-6 N=1.269 Rs=0.04938 Cjo=3.648e-10 M=0.5 Vj=0.4 BV=44 IBV=1e-5 Eg=0.69 Xti=2 Iave=1 Vpk=40 mfg=Vishay type=schottky)
 * forward voltage at the datasheet currents
 If0 0 f0 0.01
 Df0 f0 0 SS14

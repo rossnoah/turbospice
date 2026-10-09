@@ -22,7 +22,7 @@
 * check: qg typ 1.5e-8 0.25 | Qg to VGS = 5 V, VDS = 48 V, ID = 32 A (typical)
 * check: qg max 2e-8 | Qg to VGS = 5 V, VDS = 48 V, ID = 32 A (limit)
 * tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),V(bv),I(Vca),V(da),I(Vda),I(Vgi),V(gi),V(gq)
-.model FQP30N06L VDMOS(Rd=0.01634 Rs=0.005448 Rg=2 Vto=1.745 Kp=23.26 Lambda=0.005 Cgdmax=1.565e-9 Cgdmin=1.292e-11 A=0.8913 Cgs=7.6e-10 Cjo=1.394e-9 M=0.5 Vj=0.7 Is=8.167e-12 N=1.2 Rb=0.009375 BV=66 Vds=60 Ron=0.027 Qg=1.5e-8 mfg=onsemi)
+.model FQP30N06L VDMOS(Rd=0.01634 Rs=0.005448 Rg=2 Vto=1.745 Kp=23.26 Lambda=0.005 Cgdmax=1.565e-9 Cgdmin=1.292e-11 A=0.8913 Cgs=7.6e-10 Cjo=1.394e-9 M=0.5 Vj=0.7 Is=8.167e-12 N=1.2 Rb=0.009375 BV=66 Trd1=0.008063 Trd2=1.907e-5 Trs1=0.008063 Trs2=1.907e-5 Vds=60 Ron=0.027 Qg=1.5e-8 mfg=onsemi)
 * VGS(th): gate tied to drain, ID = 0.00025 A
 Ith 0 th 0.00025
 Mth th th 0 FQP30N06L
