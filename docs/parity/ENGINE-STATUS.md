@@ -10,9 +10,9 @@ oracle.
 | Measure | Result |
 |---|---|
 | Conformance harness, core suite | 412 tests: **408 pass, 4 known-diff, 0 fail**, 0 error (was 407: 404 pass, 3 known-diff). The new known-diff is `behavioral/bsrc_noise_sense_only` (LTspice drops the noise of a resistor that only B-sources read; library-2) |
-| Conformance harness, everything | 1,568 tests: **1,526 pass, 42 known-diff, 0 fail, 0 error, 0 skipped** (was 1,440: 1,401 pass, 39 known-diff) |
+| Conformance harness, everything | 1,569 tests: **1,534 pass, 35 known-diff, 0 fail** (coverage-tail branch, 2026-10-09; was 1,568: 1,526 pass, 42 known-diff). On a machine at load average 150 the three `library/Generic{Buck,Boost,BuckBoost}` cases (10-50 s each) hit the harness's 60 s timeout, with main's binary as well |
 | Coverage sweep (`coverage/`, 809 cases) | **778 pass (96.2%)**, was 766 of 802 (95.5%): elements 92/95, models 525/552, directives 161/162. No crash, no error-vs-ok left. Details in `docs/parity/COVERAGE.md` |
-| Library test circuits (347) | **347 / 347 run** with tspice; **340 match the LTspice goldens**, 7 known-diff (library-2 parts: B-source current convergence and VDMOS capacitance ramps). Was 231 / 231 |
+| Library test circuits (347) | **347 / 347 run** with tspice; **347 match the LTspice goldens** (coverage-tail: B-source current convergence test; VDMOS capacitance-ramp currents averaged). Was 340, 7 known-diff |
 | Educational examples (all 82 top-level `.asc`) | **80 / 82 run** (97.6%). The two failures also fail in LTspice: `Royer` (binary model) and `wavein` (`ring.wav` is not shipped) |
 | Applications examples (60 chosen at random, seed 20261007) | **16 / 60 run** (26.7%). All 44 failures use ADI binary models, which only LTspice can run |
 | Applications, not counting binary-model circuits | **16 / 16 run** |
@@ -60,13 +60,14 @@ on RC LTRA lines) and `vbic/qco_tran` (LTspice's transient steady state depends 
 when Qco > 0). The fourth, `behavioral/bsrc_noise_sense_only`, is LTspice leaving out the
 thermal noise of a resistor whose node only B-source expressions read. The reasons are in
 `conformance/REPORT.md` and `re/docs/spec/answers.md`. The seven library known differences
-(`LM4040-*`: B-source current convergence below 40 uA; `BSS123`, `EPC2001C`, `C3M0065090D`,
-`C3M0280090D`: VDMOS capacitance ramps with Cgd, Cgs and series resistances) are engine
-differences, listed in `docs/parity/engine-todo.md`.
+of the library-2 merge are fixed: `LM4040-*` by a B-source current convergence test (engine),
+`BSS123`, `EPC2001C`, `C3M0065090D`, `C3M0280090D` by averaging the capacitance-ramp currents
+(both engines ring alike on them; `docs/parity/engine-todo.md`).
 
 The 31 coverage known differences are listed and grouped in `docs/parity/COVERAGE.md`: 15
-wrong-result (six of them LTspice artefacts, round-off or a bistable circuit), 1 unsupported
-(BSIM3 `nqsmod`/`acnqsmod`), 15 small-diff.
+wrong-result (six of them LTspice artefacts, round-off or a bistable circuit), 2 unsupported
+(BSIM3 `nqsmod`/`acnqsmod`, BSIM2 small-signal terms beyond the charge model), 15 small-diff
+(four of them unconverged LTspice sweep points, checked with LTspice `.op` runs).
 
 ## Failure groups (46 of 142 runs)
 
@@ -143,12 +144,11 @@ another estimate; the two are not comparable).
    on the same cycle, but the reported time is half a rise time earlier and the kept cycles have
    441 points against 281.
 4. Coverage sweep mismatches (`docs/parity/COVERAGE.md`, 31 left): MOS2/MOS3/MOS6 Meyer
-   transients on multi-device benches, the `rand()` generator, BSIM2 bulk AC current, then
-   small-diffs: switch and A-device event timing, IGBT off-state leakage and capacitances,
-   BSIM4 `rsh` leakage. Library-2 known differences: B-source current convergence (LM4040) and
-   VDMOS capacitance ramps (BSS123, EPC2001C, C3M0065090D, C3M0280090D); the `bridge_tiny_rs_1u`
-   bench stall (engine-todo). Library-reported:
-   A-device unconnected pins netlisted as `0` instead of com, no Ö (odev) element.
+   transients on multi-device benches (Newton stopping point, engine-todo), the `rand()`
+   generator, BSIM2 small-signal terms, then small-diffs: switch and A-device event timing,
+   IGBT off-state leakage and capacitances. The `bridge_tiny_rs_1u` bench stall (engine-todo).
+   No Ö (odev) element (no spec documents it). Fixed in coverage-tail: the library-2 known
+   differences and A-device unconnected pins netlisted as com.
 
    Done in the 8c4 workstreams: front end (string values, `{'expr'}`, `E table=`, PWL REPEAT
    from 0, EXP/PULSE defaults, `.meas` trig in degrees and `table()`, Boolean threshold,
