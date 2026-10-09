@@ -200,6 +200,9 @@ impl<'s> Builder<'s> {
                 super::devices::element(self, inst, el, *span);
             }
         }
+        for (k, (body, span)) in scope.machines.iter().enumerate() {
+            super::devices::machine(self, inst, k, body, *span);
+        }
     }
 
     pub fn find_subckt(&self, inst: &Inst<'s, '_>, name: &str) -> Option<(usize, &'s SubcktEntry)> {

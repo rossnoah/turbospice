@@ -21,6 +21,8 @@ pub(crate) struct Scope {
     pub models: Vec<(ModelStmt, Span, String)>,
     pub subckts: HashMap<String, Rc<SubcktEntry>>,
     pub elements: Vec<(ElementStmt, Span)>,
+    /// `.machine` blocks (body lines).
+    pub machines: Vec<(Vec<String>, Span)>,
     /// Top-level directives (analyses, options, steps, ...).
     pub directives: Vec<Stmt>,
     pub globals: Vec<String>,
@@ -269,6 +271,11 @@ impl<'o> Loader<'o> {
             }
             StmtKind::LibSection { .. } => {}
             StmtKind::Global(names) => scope.globals.extend(names.iter().cloned()),
+            StmtKind::Machine(body) => {
+                if mode == Mode::Full {
+                    scope.machines.push((body.clone(), s.span));
+                }
+            }
             StmtKind::End => {}
             // LTspice 26.1.1 applies a `.step` found in a `.lib` file read
             // from the top level (oracle, coverage lib_step)

@@ -1,5 +1,4 @@
 * coverage: .machine minimal: one constant .output current (dot-commands.md 6.2)
-* tspice: tier=known-diff reason=".machine outputs are not driven (always 0)"
 R1 o 0 1k
 .machine
 .state S0 0

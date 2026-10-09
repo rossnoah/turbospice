@@ -112,6 +112,10 @@ fn dc_edges(e: &Element) -> Vec<(usize, usize)> {
             v
         }
         ElementKind::Urc => pair(0, 1),
+        ElementKind::Machine => {
+            // outputs are voltage sources
+            (0..n.len() / 2).map(|j| (n[2 * j], n[2 * j + 1])).collect()
+        }
         ElementKind::Cpl => {
             // inputs 0..n, reference n, outputs n+1..2n+1, reference 2n+1
             let k = n.len() / 2 - 1;

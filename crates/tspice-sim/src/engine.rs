@@ -229,6 +229,7 @@ impl Engine {
         let mut urc = UrcGroup::default();
         let mut ltra = LtraGroup::default();
         let mut cpl = crate::devices::cpl::CplGroup::default();
+        let mut mach = crate::devices::machine::MachineGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
                 .as_ref()
@@ -555,6 +556,7 @@ impl Engine {
                     ltra.add(e, model_of(e), &p)?
                 }
                 ElementKind::Cpl => cpl.add(e, model_of(e))?,
+                ElementKind::Machine => mach.add(e)?,
                 ElementKind::Urc => {
                     need(3)?;
                     urc.add(e, model_of(e), &p)?
@@ -690,6 +692,7 @@ impl Engine {
         push!(urc);
         push!(ltra);
         push!(cpl);
+        push!(mach);
         push!(amm);
         push!(fra);
 

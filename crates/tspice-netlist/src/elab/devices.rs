@@ -1044,6 +1044,130 @@ fn cpl<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span: Spa
     b.push(e, disp, span);
 }
 
+/// `.machine` block: states, rules and outputs (dot-commands.md 6.2).
+pub(crate) fn machine<'s>(
+    b: &mut Builder<'s>,
+    inst: &Inst<'s, '_>,
+    k: usize,
+    body: &[String],
+    span: Span,
+) {
+    let mut states: Vec<(String, f64)> = Vec::new();
+    let mut rules: Vec<(String, String, String)> = Vec::new();
+    let mut outputs: Vec<(String, String, String)> = Vec::new();
+    for line in body {
+        let t = line.trim();
+        let low = t.to_ascii_lowercase();
+        let mut words = t.split_whitespace();
+        let kw = words.next().unwrap_or("").to_ascii_lowercase();
+        match kw.as_str() {
+            ".state" => {
+                let name = fold(words.next().unwrap_or(""));
+                let v = words
+                    .next()
+                    .and_then(|w| tspice_units::parse_number(w).ok())
+                    .unwrap_or(0.0);
+                states.push((name, v));
+            }
+            ".rule" => {
+                let from = fold(words.next().unwrap_or(""));
+                let to = fold(words.next().unwrap_or(""));
+                let cond: Vec<&str> = words.collect();
+                rules.push((from, to, cond.join(" ")));
+            }
+            ".output" => {
+                let (Some(open), Some(close)) = (low.find('('), low.find(')')) else {
+                    b.error(DiagCode::Syntax, "Expected (node) after .output", span);
+                    return;
+                };
+                let inner = &t[open + 1..close];
+                let mut ns = inner
+                    .split(|c: char| c == ',' || c.is_whitespace())
+                    .filter(|w| !w.is_empty());
+                let pos = ns.next().unwrap_or("0").to_string();
+                let neg = ns.next().unwrap_or("0").to_string();
+                outputs.push((pos, neg, t[close + 1..].trim().to_string()));
+            }
+            "" => {}
+            _ if kw.starts_with('*') => {}
+            _ => b.warn(
+                DiagCode::Ignored,
+                format!("Unknown statement in .machine: `{t}`"),
+                span,
+            ),
+        }
+    }
+    let state_of = |n: &str| states.iter().position(|(s, _)| s == n);
+    let compile = |b: &mut Builder<'s>, src: &str| -> Option<Expr> {
+        let e = match tspice_expr::parse(src, tspice_expr::Profile::BEHAVIORAL) {
+            Ok(e) => e,
+            Err(err) => {
+                b.error(DiagCode::Syntax, format!(".machine: {err}"), span);
+                return None;
+            }
+        };
+        let e = e.substitute(&mut |name: &str| {
+            states
+                .iter()
+                .find(|(s, _)| s == name)
+                .map(|(_, v)| Expr::Num(*v))
+        });
+        b.behavioral(inst, &e, span, &["state"])
+    };
+    let leaf = format!("§machine{k}");
+    let name = inst.flat(&leaf);
+    let mut el = Element {
+        name,
+        kind: ElementKind::Machine,
+        nodes: Vec::new(),
+        model: None,
+        params: Default::default(),
+        exprs: Default::default(),
+        flags: Vec::new(),
+        source: None,
+        ac: None,
+        control: None,
+        extra: Vec::new(),
+    };
+    el.params.insert("nstates".into(), states.len() as f64);
+    for (i, (_, v)) in states.iter().enumerate() {
+        el.params.insert(format!("s{i}"), *v);
+    }
+    for (i, (from, to, cond)) in rules.iter().enumerate() {
+        let f = if from == "*" {
+            Some(-1)
+        } else {
+            state_of(from).map(|x| x as i64)
+        };
+        let (Some(f), Some(t)) = (f, state_of(to)) else {
+            b.error(
+                DiagCode::Syntax,
+                format!(".machine: unknown state in `.rule {from} {to}`"),
+                span,
+            );
+            return;
+        };
+        let Some(c) = compile(b, cond) else { return };
+        el.exprs.insert(format!("c{i}"), c);
+        el.extra.push(format!("rule {f} {t}"));
+    }
+    for (j, (pos, neg, expr)) in outputs.iter().enumerate() {
+        let p = b.flat_node(inst, pos);
+        let n = b.flat_node(inst, neg);
+        let (p, n) = (b.node_id(&p), b.node_id(&n));
+        el.nodes.push(p);
+        el.nodes.push(n);
+        let Some(o) = compile(b, expr) else { return };
+        el.exprs.insert(format!("o{j}"), o);
+    }
+    let display = if inst.path.is_empty() {
+        leaf
+    } else {
+        format!("{}:{leaf}", inst.path)
+    };
+    b.push(el, display, span);
+}
+
 /// MOSFET model binning: `name.1`, `name.2`, ... selected by L/W.
 fn binned_model<'s>(
     b: &mut Builder<'s>,

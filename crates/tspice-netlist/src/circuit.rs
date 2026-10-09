@@ -213,6 +213,12 @@ pub enum ElementKind {
     /// input reference, N outputs, the output reference. Matrix model
     /// parameters list the upper triangle: `r`, `r#1`, `r#2`, ...
     Cpl,
+    /// `.machine` block. Nodes: the (pos, neg) pair of every `.output`.
+    /// Params `nstates`, `s0`, `s1`, ... (state values, the first is the
+    /// initial state); exprs `c0`, `c1`, ... (rule conditions) and `o0`,
+    /// `o1`, ... (output values), which may use the identifier `state`;
+    /// extra `rule <from> <to>` per rule in order (`from` -1 for `*`).
+    Machine,
 }
 
 #[derive(Debug, Clone, PartialEq)]

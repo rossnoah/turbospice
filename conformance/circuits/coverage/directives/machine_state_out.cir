@@ -1,5 +1,5 @@
 * coverage: .machine one rule driven by time-varying input, output uses state (dot-commands.md 6.2)
-* tspice: tier=known-diff reason=".machine outputs are not driven (always 0)"
+* tspice: tier=known-diff reason="small-diff: .machine is implemented; the outputs switch one accepted point after the rule fires, a few ps after the condition crossing in both simulators, but on different ps-scale time grids (LTspice lands 1.09 ps past the crossing and switches 1.5 ps later; tspice lands within 1 ps), so interpolated samples on the edge differ (nrms 1e-5..1e-2)"
 V1 clk 0 PWL(0 0 1m 1)
 R1 o 0 1k
 .machine

@@ -48,6 +48,7 @@ pub mod junction;
 pub mod kernel;
 pub mod laplace;
 pub mod ltra;
+pub mod machine;
 pub mod mesfet;
 pub mod mextram;
 pub mod mos;
