@@ -65,6 +65,8 @@ struct NlDev {
     hkcl: [usize; 4],
     hrser: usize,
     rser: f64,
+    /// Parallel multiplier `m=` (capacitors: scales the charge).
+    mult: f64,
     /// State slots: q (or flux), i (or v).
     st: usize,
     // linearization
@@ -94,6 +96,7 @@ fn new_dev(e: &Element, key: &str) -> Result<NlDev, SimError> {
         hkcl: [0; 4],
         hrser: 0,
         rser: 0.0,
+        mult: 1.0,
         st: 0,
         q: 0.0,
         grad: Vec::new(),
@@ -149,11 +152,9 @@ impl NlDev {
             self.dvals[k] = s.value(x);
         }
         let q = expr.eval_grad(&self.dvals, env, &mut self.scratch, &mut self.grad);
-        self.q = if q.is_finite() { q } else { 0.0 };
+        self.q = if q.is_finite() { q * self.mult } else { 0.0 };
         for g in self.grad.iter_mut() {
-            if !g.is_finite() {
-                *g = 0.0;
-            }
+            *g = if g.is_finite() { *g * self.mult } else { 0.0 };
         }
         let miss = match &self.prev {
             Some((q0, g0, d0)) => {
@@ -186,7 +187,11 @@ pub struct NlCapGroup {
 
 impl NlCapGroup {
     pub fn add(&mut self, e: &Element) -> Result<(), SimError> {
-        self.devs.push(new_dev(e, "q")?);
+        let mut d = new_dev(e, "q")?;
+        // LTspice scales a Q= capacitor's charge by m (oracle
+        // coverage/elements/c_q_m)
+        d.mult = param(e, &["m"]).unwrap_or(1.0);
+        self.devs.push(d);
         Ok(())
     }
 }

@@ -1089,3 +1089,21 @@ fn capacitor_parallel_count() {
         assert!(e.contains("Unknown parameter"), "{v}: {e}");
     }
 }
+
+/// Oracle: `mfactor=`/`mfact=` are `m=` on R, C (also Q= capacitors), L and
+/// D, and the last one given wins.
+#[test]
+fn m_aliases_last_wins() {
+    let r = elab(
+        "t\nV1 a 0 1\nR1 a 0 1k m=2 mfact=4\nR2 a 0 1k mfact=4 m=2\nC1 a 0 1p mfactor=3\n\
+         C2 a 0 Q=1p*x m=2 mfact=4\nL1 a 0 1u mfactor=5\nD1 a 0 DX mfact=4 m=2\n\
+         .model DX D\n.op\n",
+    );
+    let c = &r.circuits[0];
+    assert_eq!(p(el(c, "r1"), "m"), 4.0);
+    assert_eq!(p(el(c, "r2"), "m"), 2.0);
+    assert_eq!(p(el(c, "c1"), "m"), 3.0);
+    assert_eq!(p(el(c, "c2"), "m"), 4.0);
+    assert_eq!(p(el(c, "l1"), "m"), 5.0);
+    assert_eq!(p(el(c, "d1"), "m"), 2.0);
+}

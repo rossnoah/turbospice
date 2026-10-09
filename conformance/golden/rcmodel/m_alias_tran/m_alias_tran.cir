@@ -1,0 +1,20 @@
+* m=, mfactor= and mfact= on R, C, Q= C, L and D: aliases, the last given wins
+V1 a 0 SINE(0 2 100k)
+R1 a b 1k
+C1 b 0 100p mfactor=3
+R2 a c 1k
+C2 c 0 100p m=2 mfact=4
+R3 a d 1k
+C3 d 0 Q=100p*x mfact=4 m=2
+R4 a e 1k
+C4 e 0 Q=100p*x+20p*x*x m=2 mfactor=3
+R5 a g 100
+L1 g 0 100u mfactor=4
+V2 f 0 0.6
+R6 f 0 1k m=2 mfact=4
+D1 f 0 DX m=2 mfact=4
+D2 f 0 DX mfact=4 m=2
+.model DX D(is=1e-14)
+.tran 0 20u 0 50n
+.options numdgt=16 plotwinsize=0
+.end

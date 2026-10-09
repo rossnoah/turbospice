@@ -64,6 +64,18 @@ fn special_dynamic(el: &Element) -> &'static [&'static str] {
 }
 
 /// Apply a `key=value` instance parameter.
+/// Elements on which `mfactor=`/`mfact=` are aliases of `m=`.
+fn is_m_alias_kind(k: ElementKind) -> bool {
+    matches!(
+        k,
+        ElementKind::Resistor | ElementKind::Capacitor | ElementKind::Inductor | ElementKind::Diode
+    )
+}
+
+fn is_m_key(k: &str) -> bool {
+    matches!(k, "m" | "mfactor" | "mfact")
+}
+
 pub(crate) fn apply_named<'s>(
     b: &mut Builder<'s>,
     inst: &Inst<'s, '_>,
@@ -120,7 +132,14 @@ pub(crate) fn apply_named<'s>(
         ),
         _ => match frame.eval_arg(v, v.span) {
             Ok(Value::Num(x)) => {
-                let k = if key == "tc" { "tc1" } else { key };
+                let k = match key {
+                    "tc" => "tc1",
+                    // `mfactor`/`mfact` are `m` on R, C, L and D; the last
+                    // of the three given wins (oracle: `m=2 mfact=4` is 4,
+                    // `mfact=4 m=2` is 2)
+                    "mfactor" | "mfact" if is_m_alias_kind(el.kind) => "m",
+                    _ => key,
+                };
                 el.params.insert(k.to_string(), x);
             }
             Ok(Value::Str(s)) => el.extra.push(format!("{key}={s}")),
@@ -280,12 +299,12 @@ fn passive<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementStmt, span:
         }
     }
     if let Some((n, at)) = xcount
-        && !named.iter().any(|(k, v)| *k == "m" && v.span.start > at)
+        && !named.iter().any(|(k, v)| is_m_key(k) && v.span.start > at)
     {
         e.params.insert("m".into(), n);
     }
     for (k, v) in named {
-        if k == "m" && xcount.is_some_and(|(_, at)| v.span.start < at) {
+        if is_m_key(k) && xcount.is_some_and(|(_, at)| v.span.start < at) {
             continue;
         }
         if k == vkey || (k == "value" && !have_value) {
