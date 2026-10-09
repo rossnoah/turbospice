@@ -276,7 +276,7 @@ test("cursor readout: AC, one cursor, plot styles, themes, narrow window", async
   await sleep(300);
   const rail = await page.locator('[data-testid="readout-rail"]').boundingBox();
   expect(rail && rail.width > 150, "readout column for AC");
-  const cols = await page.locator('[data-testid="readout-grid"] thead th').allTextContents();
+  const cols = await page.locator('[data-testid="readout-grid"] .wv-rc-label, [data-testid="readout-grid"] .lt-label').allTextContents();
   expect(cols.join(",").includes("Mag") && cols.join(",").includes("Phase"), `AC columns (${cols.join(",")})`);
   await shot("readout-ac-1.png");
   await wave((d) => d.placeCursor());

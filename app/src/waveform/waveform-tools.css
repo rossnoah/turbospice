@@ -267,9 +267,6 @@
   background: var(--bg-2);
   overflow-x: auto;
 }
-.wv-readout.docked .wv-readout-grid {
-  width: 100%;
-}
 .wv-integrate.docked {
   position: relative;
   right: auto;
@@ -720,60 +717,117 @@
   cursor: text;
 }
 
-/* ---- LTspice style: the readout as a dark panel matching the black plot */
+/*
+ * ---- LTspice style: the readout is LTspice's cursor window, a light grey
+ * dialog with a group per cursor and boxed, labelled fields.
+ */
 .wv-rail.lt {
-  background: #101010;
-  border-left-color: #3a3a3a;
+  background: #e4e4e4;
+  border-left-color: #a0a0a0;
 }
 .wv-rail.lt .wv-rail-expand {
-  color: #c8c8c8;
+  color: #333;
 }
 .wv-rail.lt .wv-rail-expand:hover {
-  background: #1e1e1e;
-  color: #fff;
+  background: #d6d6d6;
+  color: #000;
 }
 .wv-readout.lt {
-  background: #1a1a1a;
-  color: #e6e6e6;
-  border: 1px solid #444;
-  border-radius: 4px;
+  background: #f0f0f0;
+  color: #000;
+  border: 1px solid #a0a0a0;
+  border-radius: 0;
   backdrop-filter: none;
   box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.45);
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  min-width: 250px;
 }
 .wv-readout.lt.docked {
-  background: #1a1a1a;
+  background: #f0f0f0;
+  border-color: #a0a0a0;
+  border-radius: 0;
   box-shadow: none;
 }
 .wv-readout.lt .wv-readout-head {
-  background: linear-gradient(#2a2a2a, #222);
-  color: #f0f0f0;
-  border-bottom-color: #3a3a3a;
+  background: #fff;
+  color: #333;
+  font-weight: 400;
+  border-bottom: 1px solid #d0d0d0;
 }
 .wv-readout.lt .wv-readout-close {
-  color: #aaa;
+  color: #555;
 }
 .wv-readout.lt .wv-readout-close:hover {
-  background: #333;
-  color: #fff;
+  background: #e0e0e0;
+  color: #000;
 }
-.wv-readout.lt .wv-readout-grid thead th,
-.wv-readout.lt .wv-readout-grid .wv-rg-tag,
-.wv-readout.lt .wv-readout-grid .wv-rg-derived > tr > * {
-  color: #a8a8a8;
+.lt-readout {
+  padding: 2px 6px 6px;
+  font-size: 12px;
 }
-.wv-readout.lt .wv-readout-grid td {
-  color: #f4f4f4;
+.lt-group + .lt-group {
+  border-top: 1px solid #c8c8c8;
+  margin-top: 4px;
 }
-.wv-readout.lt .wv-readout-grid tbody + tbody > tr:first-child > * {
-  border-top-color: #333;
+.lt-title {
+  padding: 3px 2px 1px;
+  color: #000;
 }
-.wv-readout.lt .wv-readout-grid .wv-rg-delta > tr > * {
-  border-top-color: #555;
+.lt-trace {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 15px;
+  color: #000;
+}
+.lt-trace > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lt-row {
+  display: flex;
+  gap: 6px;
+  padding: 2px 0;
+}
+.lt-field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.lt-label {
+  flex: 0 0 auto;
+  min-width: 31px;
+  text-align: right;
+  color: #000;
+  white-space: nowrap;
+}
+.lt-box {
+  flex: 1;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #7a7a7a;
+  padding: 1px 3px;
+  font-size: 11.5px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+}
+.lt-box.na {
+  background: #f0f0f0;
+  border-color: #b8b8b8;
+  color: #8a8a8a;
 }
 .wv-readout.lt .wv-readout-run {
-  color: #aaa;
+  color: #333;
 }
-.wv-readout.lt .wv-readout-tag {
+.wv-readout.lt .wv-readout-run button:hover {
+  background: #e0e0e0;
   color: #000;
 }
 

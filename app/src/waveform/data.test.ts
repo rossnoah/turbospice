@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WaveDataset } from "../model/wave";
-import { fmtReadout, readoutGrid } from "./CursorReadout";
+import { fmtReadout, readoutGrid, splitUnit } from "./CursorReadout";
 import { SeriesCache, dB, defaultTraces, interpAt, nearestIndex, phaseDeg, resolveTrace, runLabel, seriesRangeIn } from "./data";
 
 describe("complex conversions", () => {
@@ -112,6 +112,20 @@ describe("cursor readout grid", () => {
     expect(g.rows.map((r) => r.kind)).toEqual(["cursor", "cursor", "delta"]);
     expect(g.rows[2].cells).toEqual(["90\u2009Hz", "−20\u2009dB", "−45°"]);
     expect(readoutGrid(a, b, { groupDelay: true }).cols).toEqual(["Freq", "Mag", "Phase", "Grp delay"]);
+  });
+  it("rows keep the raw values behind their cells", () => {
+    const a = { index: 0 as const, traceName: "V(out)", color: 0, x: 1e-3, xUnit: "s", values: [{ label: "y", value: 1, unit: "V" }], runLabel: null, run: 0, runIndex: 0, runCount: 1 };
+    const b = { ...a, index: 1 as const, x: 3e-3, values: [{ label: "y", value: 2, unit: "V" }] };
+    const g = readoutGrid(a, b);
+    expect(g.rows[0].vals).toEqual([{ v: 1e-3, unit: "s" }, { v: 1, unit: "V" }]);
+    expect(g.rows[3].vals).toEqual([{ v: 500, unit: "Hz" }, null]);
+    expect(g.rows[4].vals).toEqual([null, { v: 500, unit: "V/s" }]);
+  });
+  it("numbers and units split for the aligned card layout", () => {
+    expect(splitUnit("562.34\u2009Hz")).toEqual(["562.34", "Hz"]);
+    expect(splitUnit("17.783\u2009kHz")).toEqual(["17.783", "kHz"]);
+    expect(splitUnit("−19.46°")).toEqual(["−19.46", "°"]);
+    expect(splitUnit("0\u2009V")).toEqual(["0", "V"]);
   });
   it("one cursor: just its row", () => {
     const a = { index: 1 as const, traceName: "I(R1)", color: 0, x: 0.5, xUnit: "s", values: [{ label: "y", value: 2e-3, unit: "A" }], runLabel: null, run: 0, runIndex: 0, runCount: 1 };
