@@ -1346,3 +1346,13 @@ Oracle: coverage `jfet_dc1` (`.dc Vd -1 9 2 Vg -3 0.5 0.5`, rd=rs=1, alpha 1e-5.
 | Diode `level=2` (`diode2_*`) | Fowler-Nordheim tunneling (the HSPICE level-2 diode): I = A JF (V/TOX)^2 exp(-EF TOX/V) for V > 0 and -A JR (V/TOX)^2 exp(ER TOX/V) for V < 0, TOX in Angstrom (default 100), EF/ER in V/cm (default 1e8), JF/JR in A/V^2 (default 1e-10), A the instance area (in m^2) times (1 + XW)^2. With the defaults the reverse current at -10 V is -4540 A and at -1 V 3.7e-38 A. Rs, gmin, the temperature and the model `l`/`w` have no effect; the `.noise` raw has only `v(D.sid)` (shot noise) and `v(D)`. |
 | Diode transit-time charge in reverse (`diode_ac1`) | The diffusion capacitance tt*g includes gmin: a reverse-biased diode with tt=10u and no cjo has C = 1e-17 F (tt*1e-12). |
 | MOS level 1 `tt` (`mos1_ac2`) | The bulk junctions get the same diffusion capacitance tt*(gbd + gmin), tt*(gbs + gmin). |
+
+## BJT `Xcjc2=0` given explicitly (options workstream, 2026-10-08)
+
+Circuit: `conformance/circuits/coverage/models/bjt/bjt_ac2.cir`. The circuit has one NPN per model, each with a 1k collector load and AC on the base, at 1e10 Hz. Observed values:
+
+- `xcjc2=0`: V(c) = 0.98747+0.43177j.
+- `xcjc=0`: V(c) = 0.98263+0.42943j.
+- `xcjc2=1`: identical to `xcjc=1`.
+
+So a *given* `Xcjc2`, including 0, selects the Xcjc2 split: the `Xcjc2` part goes to the internal base, and the rest goes between the base and collector terminals. `Xcjc` is then unused. When `Xcjc2` is not given, the SPICE `Xcjc` split applies.

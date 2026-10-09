@@ -211,7 +211,8 @@ impl BjtModel {
             vjc: mpa(m, &["vjc", "pc"], 0.75),
             mjc: mpa(m, &["mjc", "mc"], 0.33),
             xcjc: mp(m, "xcjc", 1.0),
-            xcjc2: mp(m, "xcjc2", 0.0),
+            // a given Xcjc2 (even 0) selects the Xcjc2 split (oracle)
+            xcjc2: if mgiven(m, "xcjc2") { mp(m, "xcjc2", 0.0) } else { -1.0 },
             tr: mp(m, "tr", 0.0),
             cjs: mpa(m, &["cjs", "ccs"], 0.0),
             vjs: mpa(m, &["vjs", "ps"], 0.75),
@@ -607,12 +608,12 @@ impl Bjt {
             qbe_d = m.tf * cbe * (1.0 + argtf) / qb;
         }
         let qbe = qbe_d + depletion_d(vbe, t.cje, t.vje, m.mje, m.fc);
-        // Cjc split. With 0 < Xcjc2 < 1 (oracle): Xcjc2 between the internal
+        // Cjc split. With a given 0 <= Xcjc2 < 1 (oracle): Xcjc2 between the internal
         // base and the extrinsic collector, the rest between the external
         // base and collector terminals; Xcjc is then unused. Otherwise
         // SPICE's Xcjc split (internal base / external base to collector).
         let dep_c = |v: D, f: f64| depletion_d(v, t.cjc * f, t.vjc, m.mjc, m.fc);
-        let (fbc, fbx, fbn, fx2) = if m.xcjc2 > 0.0 && m.xcjc2 < 1.0 {
+        let (fbc, fbx, fbn, fx2) = if m.xcjc2 >= 0.0 && m.xcjc2 < 1.0 {
             (m.xcjc2, 0.0, 0.0, 1.0 - m.xcjc2)
         } else {
             (m.xcjc, 1.0 - m.xcjc, 0.0, 0.0)

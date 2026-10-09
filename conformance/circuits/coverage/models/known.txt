@@ -4,7 +4,6 @@
 # unsupported | small-diff. The failing instance names point at the parameter.
 #
 # BJT (Gummel-Poon)
-bjt_ac2 tier=known-diff reason="wrong-result: xcjc2=0 (Mxcjc20) AC currents differ up to 75% at high f; split of Cjc between internal/external base differs"
 bjt_ac3 tier=known-diff reason="wrong-result: xcjs<1 with subs=-1 (Mxcjs0/1) substrate cap split differs; Is/Ic at 1-10 GHz off"
 bjt_dc7 tier=known-diff reason="wrong-result: bvcbo=5 at Vc=5 V is bistable (avalanche latch through Rb): at Vb=0.3..0.7 LTspice and tspice settle on different branches of the nested .dc sweep (LTspice low at 0.3 then high from 0.4, tspice the other way); the multiplication itself agrees (bvcbo=4/20, nbvcbo=10 within 0.4%)"
 bjt_dc8 tier=known-diff reason="unsupported: p_renode (parasitic substrate PNP options) ignored; substrate current Is(Q) is 19 mA in LTspice, 0 here"
