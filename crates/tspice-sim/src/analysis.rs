@@ -14,6 +14,10 @@ pub fn run(ckt: &FlatCircuit, an: &Analysis, opts: &SimOptions) -> Result<Datase
     let mut eng = Engine::new(ckt)?;
     set_analysis_flags(&mut eng, an);
     let mut ds = run_analysis(ckt, &mut eng, an, opts)?;
+    for g in eng.groups.iter_mut() {
+        let w = g.take_warnings();
+        eng.warnings.extend(w);
+    }
     for w in &eng.warnings {
         ds.meta.push(("Warning".into(), w.clone()));
     }
@@ -1211,13 +1215,11 @@ fn tran(
         );
     }
     opts.report(1.0, tstop);
-    Ok(dataset(
-        ckt,
-        AnalysisKind::Transient,
-        vars,
-        vec![col.into_run(vec![])],
-        meta,
-    ))
+    let mut run = col.into_run(vec![]);
+    for g in &eng.groups {
+        run.digital.extend(g.digital_traces(tstart));
+    }
+    Ok(dataset(ckt, AnalysisKind::Transient, vars, vec![run], meta))
 }
 
 // ------------------------------------------------------------------ .ac

@@ -25,6 +25,7 @@ use tspice_wave::dataset::Dataset;
 pub mod analysis;
 pub mod ctx;
 pub mod devices;
+pub mod digital;
 pub mod engine;
 pub mod expr;
 pub mod netparams;

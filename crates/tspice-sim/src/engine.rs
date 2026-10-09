@@ -582,6 +582,15 @@ impl Engine {
                 ElementKind::Machine => machine.add(e)?,
             }
         }
+        // `.digital` blocks: one mixed-signal group; its D->A outputs are DC
+        // paths to ground for the topology check
+        let digital = if ckt.digital.is_empty() {
+            None
+        } else {
+            let g = crate::digital::DigitalGroup::new(&ckt.digital)?;
+            pin_wires.extend(g.driven_nodes().into_iter().map(|n| (n, 0)));
+            Some(g)
+        };
         let nonlinear_l: Vec<String> = renamed
             .iter()
             .filter(|e| {
@@ -709,6 +718,9 @@ impl Engine {
         push!(cpl);
         push!(amm);
         push!(fra);
+        if let Some(g) = digital {
+            groups.push(Box::new(g));
+        }
         // last: it puts capacitance on every node allocated so far
         let shunt = crate::devices::shunt::ShuntGroup {
             c_ext: o.cshunt,
@@ -1223,8 +1235,33 @@ impl Engine {
 
     /// DC operating point with the LTspice strategy chain.
     pub fn op(&mut self, use_ic: bool) -> Result<OpMethod, SimError> {
-        let m = self.op_solve(use_ic)?;
+        let mut m = self.op_solve(use_ic)?;
         self.shift_islands();
+        // mixed signal: the logic settles against the analog solution;
+        // solve again while that changes a digital-to-analog output
+        // (`.digital`, docs/spec/digital.md)
+        let mut rounds = 0;
+        loop {
+            let x = self.x.clone();
+            let mut changed = false;
+            for g in self.groups.iter_mut() {
+                changed |= g.op_settle(&x);
+            }
+            if !changed {
+                break;
+            }
+            rounds += 1;
+            if rounds > crate::digital::OP_ROUNDS {
+                self.warnings.push(
+                    "digital: the analog/digital operating point does not settle; \
+                     continuing with the last logic state"
+                        .into(),
+                );
+                break;
+            }
+            m = self.op_solve(use_ic)?;
+            self.shift_islands();
+        }
         Ok(m)
     }
 
