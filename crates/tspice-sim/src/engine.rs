@@ -1377,7 +1377,22 @@ impl Engine {
         if !matches!(err, SimError::NoConvergence { .. }) {
             return Err(err);
         }
-        self.op_hold_logic(use_ic).ok_or(err)
+        // before the pseudo-transient, which takes its whole step budget
+        // to give up on a loop that oscillates (2.3 s for the 16-unknown
+        // bench buck_adev_loop)
+        if let Some(m) = self.op_hold_logic(use_ic) {
+            return Ok(m);
+        }
+        // 4. pseudo-transient
+        if self.opts.ptrantau > 0.0 {
+            self.ichold.ic_active = use_ic;
+            let base = self.dc_ctl(use_ic);
+            self.x.iter_mut().for_each(|v| *v = 0.0);
+            if self.pseudo_transient(&base).is_ok() {
+                return Ok(OpMethod::PseudoTransient);
+            }
+        }
+        Err(err)
     }
 
     /// Last resort for a loop closed through A-device logic with no DC
@@ -1450,6 +1465,8 @@ impl Engine {
         result
     }
 
+    /// Direct Newton, gmin stepping and source stepping (after `.nodeset`
+    /// and B-source `ic=` handling).
     fn op_chain(&mut self, use_ic: bool) -> Result<OpMethod, SimError> {
         self.ichold.ic_active = use_ic;
         let base = self.dc_ctl(use_ic);
@@ -1561,13 +1578,7 @@ impl Engine {
                 return Ok(OpMethod::SourceStepping);
             }
         }
-        // 4. pseudo-transient
-        if self.opts.ptrantau > 0.0 {
-            self.x.iter_mut().for_each(|v| *v = 0.0);
-            if self.pseudo_transient(&base).is_ok() {
-                return Ok(OpMethod::PseudoTransient);
-            }
-        }
+        // 4. pseudo-transient: see `op_solve`
         Err(match last_fail {
             NewtonFail::Singular(i) => SimError::Singular {
                 node: self.singular_name(i),
