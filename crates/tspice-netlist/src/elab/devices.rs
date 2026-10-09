@@ -1057,11 +1057,10 @@ fn semi<'s>(
     if el.letter == 'm'
         && matches!(mkind.as_str(), "nmos" | "pmos")
         && b.c.models.get(&mflat).and_then(|m| m.params.get("level")) == Some(&6.0)
+        && let Some((_, v)) = named.iter().find(|(k, _)| k.eq_ignore_ascii_case("m"))
     {
-        if let Some((_, v)) = named.iter().find(|(k, _)| k.eq_ignore_ascii_case("m")) {
-            b.error(DiagCode::Syntax, "Unknown parameter", v.span);
-            return;
-        }
+        b.error(DiagCode::Syntax, "Unknown parameter", v.span);
+        return;
     }
     e.model = Some(mflat);
     let mut area_done = false;
