@@ -234,9 +234,7 @@ impl<'s> Builder<'s> {
                 }
                 IcTarget::Voltage(n, Some(r)) if is_ic => {
                     let (a, r) = (node(self, n), node(self, r));
-                    self.c
-                        .ics
-                        .push(InitialCondition::NodeVoltageDiff(a, r, v));
+                    self.c.ics.push(InitialCondition::NodeVoltageDiff(a, r, v));
                 }
                 IcTarget::Current(l) if is_ic => self
                     .c
