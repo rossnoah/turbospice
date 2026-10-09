@@ -9,6 +9,8 @@
 //! becomes X.
 
 use tspice_wave::dataset::Logic;
+#[cfg(feature = "blocks")]
+use tspice_wave::dataset::LogicWord;
 
 /// What a process sees when it is evaluated.
 pub struct EvalCtx {
@@ -21,6 +23,9 @@ pub struct EvalCtx {
     pub analog: Option<f64>,
     /// Set to ask for a wake-up at that time.
     pub wake_at: Option<f64>,
+    /// Per-output delays overriding the process's `tplh`/`tphl` (NaN: no
+    /// override); empty for the built-in primitives.
+    pub delays: Vec<f64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -136,6 +141,14 @@ pub enum Prim {
     Adc {
         q: Quant,
         prev_clk: Logic,
+    },
+    /// A user block (`blocks` feature). ins/outs: the input/output ports'
+    /// bits, port after port, least significant first.
+    #[cfg(feature = "blocks")]
+    Block {
+        b: super::block::BlockBox,
+        in_widths: Vec<u32>,
+        out_widths: Vec<u32>,
     },
 }
 
@@ -559,6 +572,33 @@ impl Prim {
                 }
                 cx.wake_at = Some(toggle(*n));
             }
+            #[cfg(feature = "blocks")]
+            Prim::Block {
+                b,
+                in_widths,
+                out_widths,
+            } => {
+                let mut inputs = Vec::with_capacity(in_widths.len());
+                let mut k = 0;
+                for &w in in_widths.iter() {
+                    let w = w as usize;
+                    inputs.push(LogicWord::from_bits(ins[k..k + w].iter().copied()));
+                    k += w;
+                }
+                let r = b.0.eval(cx.t, &inputs, cx.init);
+                cx.wake_at = r.wake_at;
+                cx.delays = vec![f64::NAN; outs.len()];
+                for (port, word, delay) in r.outputs {
+                    let Some(&w) = out_widths.get(port) else {
+                        continue;
+                    };
+                    let off: usize = out_widths[..port].iter().map(|&w| w as usize).sum();
+                    for i in 0..w as usize {
+                        outs[off + i] = word.bit(i as u32);
+                        cx.delays[off + i] = delay.max(0.0);
+                    }
+                }
+            }
             Prim::Adc { q, prev_clk } => {
                 let clk = ins[0];
                 let e = edge(*prev_clk, clk);
@@ -596,6 +636,7 @@ mod tests {
             woken: false,
             analog: None,
             wake_at: None,
+            delays: Vec::new(),
         }
     }
 

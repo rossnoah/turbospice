@@ -202,11 +202,30 @@ time, so Newton iterations never evaluate logic.
 - **`.meas`** can use `D(net)` (and `D(bus)`). `d(expr)` is still the derivative; `d(name)`
   is the digital vector when one exists by that name.
 
-## 6. Not supported yet
+## 6. User blocks (scaffold, `blocks` feature)
+
+Milestone 2 (user blocks, eventually WebAssembly modules) is scaffolded behind the
+`tspice-sim` cargo feature `blocks`, off by default:
+
+```
+u1 block <pins in port order> type=<block type> [params]
+```
+
+A block is a kernel process with typed ports (bits or buses), written against the
+`digital::block::Block` trait: `ports()`, `eval(t, inputs, init)` returning output changes
+with their own delays and an optional absolute wake-up time, and `snapshot()` (the kernel
+copies processes for its lookahead and operating-point rounds, so a block never sees a
+rejected point and never rolls back). Its edges are exact against the analog side like any
+primitive's. The only blocks are built in: `pwm` (pins `out`, `duty[bits]`; `period`,
+`bits` = 8): high for duty/2^bits of each period, the duty cycle latched at the start of
+the period. Without the feature, `block` is an error naming it. Not there yet: the wasmtime
+host, the WIT interface and SDKs, generated symbols, the MCP `block_*` tools.
+
+## 7. Not supported yet
 
 - `.savestate`/`.loadstate` do not save the logic state.
 - The results store (`.db`/`.tsw`), the MCP tools and the app viewer do not carry the change
   lists yet; they see the `D(...)` vectors.
 - No `cout`, no supply-referenced outputs (levels are against ground), no drive strengths.
-- No user-defined blocks: the WASM plugin ABI (milestone 2) and the Verilog subset front end
-  are future work.
+- No user-defined blocks beyond the scaffold of section 6: the WASM plugin ABI (milestone 2)
+  and the Verilog subset front end are future work.

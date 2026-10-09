@@ -484,3 +484,42 @@ fn inertial_delay_and_unknown_state() {
     assert_eq!(q.value_at(75e-9).unwrap().bit(0), Logic::One);
     assert_eq!(q.value_at(95e-9).unwrap().bit(0), Logic::Zero);
 }
+
+#[cfg(not(feature = "blocks"))]
+#[test]
+fn user_blocks_need_the_feature() {
+    let n = tspice_netlist::parse_str(
+        "* block\nR1 o 0 1k\n.digital\nu1 block y d[7:0] type=pwm period=1u\n.enddigital\n.tran 1u\n",
+        "t.cir",
+    );
+    let elab = tspice_netlist::elaborate(&n, &tspice_netlist::ElabOptions::default()).unwrap();
+    let e = tspice_sim::simulate_plan(&elab.circuits, &Default::default()).unwrap_err();
+    assert!(e.to_string().contains("`blocks` feature"), "{e}");
+}
+
+#[cfg(feature = "blocks")]
+#[test]
+fn pwm_block_edges_are_exact() {
+    // the built-in example block: duty 64/256 of a 10 us period
+    let ds = run("* PWM block\n\
+         R1 drv rc 1k\n\
+         C1 rc 0 1n\n\
+         .digital\n\
+         ud const d[7:0] value=64\n\
+         up block pwm d[7:0] type=pwm period=10u bits=8\n\
+         uo d2a drv pwm rout=1m\n\
+         .enddigital\n\
+         .tran 50u\n");
+    let pwm = trace(&ds, "D(pwm)");
+    let rise = pwm.edges(Logic::One);
+    let fall = pwm.edges(Logic::Zero);
+    assert_eq!(rise.len(), 5, "{:?}", pwm.changes);
+    for (k, &t) in rise.iter().enumerate() {
+        assert!((t - (k + 1) as f64 * 10e-6).abs() < 1e-15, "{t:e}");
+    }
+    for (k, &t) in fall.iter().enumerate() {
+        assert!((t - (k as f64 * 10e-6 + 2.5e-6)).abs() < 1e-15, "{t:e}");
+    }
+    let t = real(&ds, "time");
+    assert!(t.iter().any(|&x| (x - 22.5e-6).abs() < 1e-18));
+}

@@ -31,6 +31,8 @@
 //!   pristine initial state, so edges seen between rounds cannot leave
 //!   state behind.
 
+#[cfg(feature = "blocks")]
+pub mod block;
 pub mod kernel;
 pub mod prims;
 
@@ -767,6 +769,58 @@ impl DigitalGroup {
                     let (v, g) = t.target(&vec![Logic::X; t.nets.len()], 0.0);
                     t.set_dc(v, g);
                     tx.push(t);
+                }
+                #[cfg(feature = "blocks")]
+                "block" => {
+                    let ty = p
+                        .inst
+                        .text
+                        .get("type")
+                        .ok_or_else(|| setup(name, "a block needs type=<block type>"))?;
+                    let b = block::create(ty, &p.inst.params).map_err(|e| setup(name, e))?;
+                    let ports = b.ports();
+                    need(ports.len(), ports.len())?;
+                    let (mut ins, mut outs) = (Vec::new(), Vec::new());
+                    let (mut in_widths, mut out_widths) = (Vec::new(), Vec::new());
+                    for (i, port) in ports.iter().enumerate() {
+                        let nets = bus(i)?;
+                        if nets.len() != port.width as usize {
+                            return Err(setup(
+                                name,
+                                format!(
+                                    "port `{}` is {} bit(s) wide, pin {} has {}",
+                                    port.name,
+                                    port.width,
+                                    i + 1,
+                                    nets.len()
+                                ),
+                            ));
+                        }
+                        match port.dir {
+                            block::PortDir::In => {
+                                ins.extend(nets);
+                                in_widths.push(port.width);
+                            }
+                            block::PortDir::Out => {
+                                outs.extend(nets);
+                                out_widths.push(port.width);
+                            }
+                        }
+                    }
+                    let prim = Prim::Block {
+                        b: block::BlockBox(b),
+                        in_widths,
+                        out_widths,
+                    };
+                    add_proc(&mut topo, ins, outs, prim, None);
+                }
+                #[cfg(not(feature = "blocks"))]
+                "block" => {
+                    return Err(setup(
+                        name,
+                        "user blocks need TurboSpice built with the `blocks` feature \
+                         (milestone 2, docs/ideas/MIXED-SIGNAL.md)",
+                    ));
                 }
                 other => {
                     return Err(setup(name, format!("unknown digital primitive `{other}`")));

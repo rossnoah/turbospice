@@ -335,13 +335,15 @@ impl Kernel {
                         woken: std::mem::take(&mut woken[pu]),
                         analog: def.node.map(|n| (io.sample)(n, t)),
                         wake_at: None,
+                        delays: Vec::new(),
                     };
                     self.procs[pu].eval(&ins, &mut outs, &mut cx);
                     if let Some(w) = cx.wake_at {
                         self.push(w, Ev::Wake { proc: p });
                     }
                     for (k, &want) in outs.iter().enumerate() {
-                        self.schedule(def, def.outs[k], want, t);
+                        let delay = cx.delays.get(k).copied().filter(|d| !d.is_nan());
+                        self.schedule(def, def.outs[k], want, t, delay);
                     }
                 }
                 dirty = procs;
@@ -355,7 +357,7 @@ impl Kernel {
     }
 
     /// Inertial scheduling of `want` on a process output.
-    fn schedule(&mut self, def: &ProcDef, d: DrvId, want: Logic, t: f64) {
+    fn schedule(&mut self, def: &ProcDef, d: DrvId, want: Logic, t: f64, delay: Option<f64>) {
         let du = d as usize;
         let cur = self.drv[du];
         let proj = self.pending[du].unwrap_or(cur);
@@ -370,6 +372,8 @@ impl Kernel {
         }
         let delay = if self.init_mode {
             0.0
+        } else if let Some(d) = delay {
+            d
         } else {
             match want {
                 Logic::One => def.tplh,
