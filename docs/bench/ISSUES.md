@@ -123,6 +123,15 @@ Fixed 2026-10-08: when the steps collapse on Newton failures, the step at which 
 is retried once with gmin stepping, which lands on the surviving branch; the run completes with
 half periods of RC ln 3 (`crates/tspice-sim/tests/accuracy.rs`).
 
+**Accuracy workstream (2026-10-08, B-source transition location, capacitor ripple-extremum
+landing, gmin rescue at a comparator fold).** Same cache and machine, TurboSpice before/after
+(LTspice and ngspice from the cache): within tolerance 144 -> **146** of 184 (78 % -> 79 %),
+within 10x 169 -> **173** (92 % -> 94 %), silently wrong on analytic cases 3 -> 3 (the LC tanks and
+the Q = 20 RLC, where TurboSpice = LTspice by design). Against LTspice W/T/L 14/128/5 -> **17/127/3**
+(sign test p = 0.032 -> 0.001, now "better"). Biggest moves (error/tol): buck_sync 25.5 -> 0.55,
+relax_hardcomp 18.0 -> 1.56, buck_ideal_diode 13.6 -> 1.89, buck_ideal_ccm_500k 11.3 -> 1.81,
+osc_relaxation 1.44 -> 0.15. osc_colpitts moved 14.7 -> 16.5 (a phase-drifting oscillator).
+
 **Issue 3 (ring step rejections) is not a controller defect.** On the 11-stage ring the two
 engines' point densities are identical (805 points per 10 ns) until about 90 ns. Then LTspice's
 waveform stops being periodic (its peaks jitter by 2 mV and the period drifts from 1.5023 to
