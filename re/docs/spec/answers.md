@@ -1363,6 +1363,20 @@ through 50 Ohm, `tt=30n`, `vp=0.1/0.65/2`) then matches LTspice (the node dips t
 Sidewall `fcs=0` (`diode_ac2`, `Mfcs0`) behaves like the default `fcs = Fc` (13.37 pF at 0.597 V
 with `cjsw=10p`, `mjsw=0.33`, i.e. the linear extension above Fc·Vjsw = 0.5 V).
 
+## Diode reverse-recovery snap-off: no integration restart (resumed power-devices workstream, 2026-10-08)
+
+`coverage/models/diode/diode_tran_tt` (1 V to -2 V through 50 Ohm, `Rs=10 cjo=1p`, `tt=0/1n/30n/300n`):
+when the junction snaps off at the end of the storage phase LTspice keeps its step size (2.0064e-7
+-> 2.0078e-7 -> 2.0086e-7 s, no cut), while tspice restarted with backward Euler at every junction
+turn-off (a heuristic for DCM onset) and the order-1 truncation estimate then cut the step 27x. At
+that point the diode's total current (junction plus charge current) is already reverse; at a DCM onset
+or a switch commutation it is not (`devices/buck_ideal`, `switches/sw_edge_on_vt_multi`). tspice now
+skips the restart when the total current at the last conducting point was reverse. Effect: the
+`diode_tran_*` coverage errors drop 3-9x, library trr: 1N4148 1.4% -> 0.14%, 1N914 1.4% -> 0.14%,
+1N4007 0.6% -> 0.05%. A fresh probe (half-wave rectifier, 10 V 100 kHz, `tt=5n cjo=20p`, 10 uH / 1 uF /
+20 Ohm load) went from V(b) nrms 11.5% to 4.5% of span. 1N4001-6 (0.87%) are unchanged: there both
+simulators ring by ±0.7 A after the snap and `trr` lands inside the ringing.
+
 ## Diode level 2 (power-devices workstream, 2026-10-08)
 
 From the LTspice 26.1.1 goldens of `coverage/models/diode2/` (`.dc` from -10 V to 1.5 V straight

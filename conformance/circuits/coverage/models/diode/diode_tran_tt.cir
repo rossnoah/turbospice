@@ -1,5 +1,5 @@
 * Diode D (Berkeley + idealized), tran bench: tt
-* tspice: tier=known-diff reason="wrong-result: tt=1n reverse recovery: LTspice node goes below source during turn-off (-0.73 V vs -1.75 V at 201 ns)"
+* tspice: edge_level=0 edge_tol=2e-3 edge_signals=V(nbase),V(ntt0),V(ntt1),V(ntt2) reason="reverse-recovery snap-off: the waveforms agree, the snaps land within ~15 ps of LTspice's, so they are compared by edge timing"
 V1 a 0 PULSE(1 -2 200n 2n 2n 400n 1u)
 Rbase a nbase 50
 Dbase nbase 0 MB

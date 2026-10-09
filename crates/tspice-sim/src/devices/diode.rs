@@ -894,7 +894,14 @@ impl DeviceGroup for DiodeGroup {
             // so the trapezoidal rule does not ring (e.g. DCM onset).
             let (g1, g2) = (st.s[1][d.s + S_GD], st.s[2][d.s + S_GD]);
             let (i1, i2) = (st.s[1][d.s + S_ID].abs(), st.s[2][d.s + S_ID].abs());
-            if (g1 < 1e-4 * g2 || g2 < 1e-4 * g1) && i1.max(i2) > 1e-6 {
+            // A turn-off during reverse recovery is not a discontinuity: the
+            // total current (junction plus charge) was already reverse at
+            // the last conducting point, and the stored charge keeps the
+            // branch current continuous. LTspice keeps its step there
+            // (coverage/models/diode/diode_tran_*: no step cut at the
+            // snap-off; library 1N4148/1N914/1N4007 trr), so no restart.
+            let recovering = g1 < 1e-4 * g2 && st.s[2][d.s + S_ID] + st.s[2][d.s + S_Q + 1] < 0.0;
+            if (g1 < 1e-4 * g2 || g2 < 1e-4 * g1) && i1.max(i2) > 1e-6 && !recovering {
                 self.event = true;
             }
         }
