@@ -201,7 +201,12 @@ impl Chart {
         let (w, h) = (self.width, self.height);
         let (ml, mr, mt, mb) = (78.0, 24.0, 62.0, 52.0);
         let legend_items: Vec<&Series> = self.series.iter().filter(|s| s.legend).collect();
-        let legend_w = if legend_items.is_empty() { 0.0 } else { 150.0 };
+        // about 6.4 px per character at 11.5 px Helvetica, plus the swatch
+        let legend_w = legend_items
+            .iter()
+            .map(|s| 48.0 + 6.4 * s.label.chars().count() as f64)
+            .fold(0.0, f64::max)
+            .max(if legend_items.is_empty() { 0.0 } else { 150.0 });
         let pw = w - ml - mr - legend_w;
         let ph = h - mt - mb;
         let xs = self

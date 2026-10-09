@@ -332,7 +332,12 @@ pub fn run(
             for m in modes {
                 let key = crate::job_key(&info, &stamps[e], c, m);
                 let forced = m.timed() && opts.force.iter().any(|f| f == e || f == "all");
-                if !forced && let Some(r) = cache.get(e, c.name(), m.name(), &key) {
+                // A cached timeout is retried (unless --cached-only): on the shared Wine oracles a
+                // timeout is more often a stalled bottle than the engine's own behaviour.
+                if !forced
+                    && let Some(r) = cache.get(e, c.name(), m.name(), &key)
+                    && (r.status != engine::Status::Timeout || opts.cached_only)
+                {
                     results
                         .lock()
                         .unwrap()
