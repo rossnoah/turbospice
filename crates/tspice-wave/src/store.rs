@@ -741,6 +741,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::needless_range_loop)]
     fn dataset_write_matches_point_by_point() {
         // write_dataset writes whole columns; it must produce the bytes of
         // pushing the points one by one (chunk boundaries, summaries)

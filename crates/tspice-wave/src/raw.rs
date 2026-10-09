@@ -935,6 +935,7 @@ pub fn write_raw(ds: &Dataset, opts: &RawWriteOptions) -> Vec<u8> {
 /// other values as f64 or f32), transposing a tile of points x variables at
 /// a time: a row gathers one value from every column, which for thousands
 /// of columns misses the cache on every value when done point by point.
+#[allow(clippy::needless_range_loop)]
 fn write_real_rows(out: &mut Vec<u8>, c: &[Vec<f64>], double: bool, axis_val: &dyn Fn(f64) -> f64) {
     let nv = c.len();
     let npts = c.first().map_or(0, Vec::len);

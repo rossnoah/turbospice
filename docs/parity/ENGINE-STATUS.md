@@ -95,6 +95,12 @@ machine was lightly loaded (load average 6-15; the previous measurement ran at 1
 inflated LTspice's times far more than tspice's, so the old speed-ups do not hold). Where two
 tspice times are given, the circuit was run twice.
 
+These tspice times predate the performance workstream of 2026-10-08
+([docs/bench/PERF.md](../bench/PERF.md)), which left every output
+byte-identical and cut the instructions executed on MC1648 by 14%, on P2 by
+20%, on Electrometer by 18% and on Pierce by 24%. The IGBT `.dc` sweep is
+unchanged (its time is in the model's inner solves).
+
 | Example | tspice points | LTspice points | tspice | LTspice | Agreement |
 |---|---:|---:|---:|---:|---|
 | LT3007-2.5 | 1,133 | 1,253 | 0.05 s | 0.08 s | The start-up edge of V(out) is 34 µs late (crosses 1.25 V at 180.3567 ms, LTspice 180.3222 ms), so the interpolated error peaks at 41% of span on the edge (rms 4.4%). Before the 8c4-6 merge it was 0.2 µs (0.41% max): the B-source transition location causes it (`TSPICE_NO_TRANSITION=1` restores it). See engine-todo |
