@@ -1429,6 +1429,16 @@ Oracle: LTspice 26.1.1 via `re/scripts/ltspice-run`, plus the coverage goldens i
 | Quotes inside braces | `.param a=3 b=2`; `V1 n1 0 {'a'/'b'}`, `{2*'a+1'}`, `{'a' + 'b'*2}`, `B4 n4 0 V={'a'*V(n2)}` | Quotes group like parentheses: 1.5, 8, 7, 4.5. |
 | `I ... R=` with a current | `I4 0 d 1m R=2k`; `I4 0 d PULSE(0 1m 1u 1u) R=2k` | Fatal: `Current specified with a resistance for load current.` |
 | `rand()` | `B1 r 0 V=rand(time)` sampled at n + 0.5 | rand(n) = k/2^32 with k(0) = 2^31 (0.5), k(1) = 0x4FD2F361, k(2) = 0x836A1091, k(3) = 0x3B89E0D3, ...: not a common 32-bit integer hash (murmur3 fmix32, Wang, Jenkins, PCG, xorshift tried, with and without the top bit). Not matched. |
+## BSIM3 `nlev` noise (coverage-tail workstream, 2026-10-08)
+
+Oracle: `coverage/models/bsim3/bsim3_noise_nlev` (level 8, L=0.5u W=5u, kf=1e-25, af=1,
+`.step param pv list 0 1 3` on `nlev`). LTspice's BSIM3 takes the HSPICE-style `nlev` like
+levels 1-3: nlev=0 is the SPICE2 flicker form Kf·Id^Af/(f^Ef·Cox·Leff²) (the BSIM3 noiMod=1
+form), nlev=1 the area form Kf·Id^Af/(f^Ef·Cox·Weff·Leff) (exactly a tenth of nlev=0 at
+W/L = 10), nlev=3 the flicker Kf·gm²/(f^Af·Cox·Weff·Leff) with the channel noise
+8kT/3·β·Vgst·(1+a+a²)/(1+a)·gdsnoi, β = ueff·Cox·Weff/Leff, Vgst = Vgs − Vth, a = 1 − Vds/Vgst
+below saturation. Both match LTspice to 4e-8 relative.
+
 ## JFET and MESFET (mos-classic workstream, coverage oracle runs)
 
 - **Impact ionization (`Alpha`, `Vk`)** is the PSpice form α·Id·Vdif·exp(−Vk/Vdif),
