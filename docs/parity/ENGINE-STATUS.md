@@ -18,6 +18,7 @@ oracle.
 | Applications, not counting binary-model circuits | **16 / 16 run** |
 | All 142 examples | 96 run (67.6%). Not counting binary models: 96 / 97 (99.0%); the one left is `wavein` |
 | Oracle comparisons (11 circuits that ran) | **11 / 11 agree** on the key waveform or `.meas` (re-run 2026-10-09) |
+| Benchmark (`docs/bench/REPORT.md`, 191 cases, re-run 2026-10-09 at load 4) | Accuracy better than LTspice (W/T/L 23/152/6, was 19/151/10), ngspice (51/95/12) and QSPICE (32/116/7). Speed, geometric mean time ratio: 0.10 of LTspice as run (0.15 native x86 estimate), 0.56 of ngspice, 0.09 of QSPICE. Failures: tspice 2 (`buck_adev_loop` operating point, as before; `bridge_tiny_rs_1u` timeout, the stall in engine-todo), LTspice 0 (its two `ldo_*` failures of the previous run did not recur) |
 | Performance (7 long runs, see below) | Load average 3-5. tspice faster than LTspice on 5 of 7; slower on MC1648 (6.1 s vs 3.5 s) and the IGBT `.dc` sweep (1.23 s vs 0.46 s). Transient point counts within 10% of LTspice's |
 
 How the examples were run: each `.asc` was copied alone into a temp folder and run with
