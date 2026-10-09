@@ -478,7 +478,7 @@ impl ADev {
         }
     }
     /// New internal state (S_L, S_C) at `x` given the previous accepted state.
-    fn decide(&self, x: &[f64], s1: &[f64], tran: bool) -> (f64, f64) {
+    fn decide(&self, x: &[f64], s1: &[f64], s2: &[f64], tran: bool) -> (f64, f64) {
         // oracle: an input exactly at the threshold is high
         let hi = |k: usize| self.used[k] && self.v(x, k) >= self.vref;
         let prev = s1[self.st + S_L] > 0.5;
@@ -535,8 +535,20 @@ impl ADev {
                 q
             }
             Kind::Counter => {
+                // Without Trise/Tfall/Td a clock edge counts at the
+                // accepted point after the one that first sees it: the
+                // outputs change one point after the crossing (oracle:
+                // coverage/elements/a_misc_digital, clk rises 1.50u ->
+                // 1.51u, the outputs switch at 1.52u). A timed counter
+                // starts its ramp from the crossing point
+                // (timestep/adev_counter_trise).
                 let mut c = s1[self.st + S_C].round() as u64;
-                if tran && hi(0) && s1[self.st + S_A] < self.vref {
+                let edge = if self.timed() {
+                    hi(0) && s1[self.st + S_A] < self.vref
+                } else {
+                    s1[self.st + S_A] >= self.vref && s2[self.st + S_A] < self.vref
+                };
+                if tran && edge {
                     c = (c + 1) % self.cycles.max(1);
                 }
                 return (0.0, c as f64);
@@ -753,7 +765,7 @@ impl DeviceGroup for ADevGroup {
             let mut slew6: Option<f64> = None;
             match d.kind {
                 k if k.digital() => {
-                    let (mut l, cnt) = d.decide(x, &c.st.s[1], tran);
+                    let (mut l, cnt) = d.decide(x, &c.st.s[1], &c.st.s[2], tran);
                     // At the operating point a flip-flop is reset whatever
                     // its inputs, and its /Q pin is the logic complement of
                     // 0 V rather than of Q (oracle: vhigh <= 0 gives /Q at
@@ -805,7 +817,7 @@ impl DeviceGroup for ADevGroup {
                     }
                 }
                 Kind::PhaseDet => {
-                    let (up, dn) = d.decide(x, &c.st.s[1], tran);
+                    let (up, dn) = d.decide(x, &c.st.s[1], &c.st.s[2], tran);
                     c.st.s[0][st + S_L] = up;
                     c.st.s[0][st + S_C] = dn;
                     c.st.s[0][st + S_A] = d.v(x, 0);

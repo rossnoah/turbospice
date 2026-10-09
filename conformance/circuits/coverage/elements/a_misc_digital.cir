@@ -1,5 +1,4 @@
 * A SRFLOP, COUNTER, PHASEDET, SAMPLEHOLD and a differential SCHMITT
-* tspice: tier=known-diff reason="A-device switching lag: COUNTER/SCHMITT outputs change one accepted point later in LTspice"
 Vs s 0 PULSE(0 1 1u 10n 10n 1u 8u 1)
 Vr r 0 PULSE(0 1 4u 10n 10n 1u 8u 1)
 A1 s r 0 0 0 nq q 0 SRFLOP

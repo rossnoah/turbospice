@@ -351,6 +351,15 @@ Our circuits, all with `.options numdgt=16 plotwinsize=0`; the ramps are `V1 in 
   (`adev_td_pin6`).
 - **COUNTER transitions with Trise do not bound the step** and add no breakpoint (stepped over
   at the 1.95 µs step limit with Trise=2u, `adev_counter_trise`); the ramp lag is the same.
+- **An untimed COUNTER lags one accepted point** (`coverage/elements/a_misc_digital`): the clock
+  rises 1.50u -> 1.51u in one 10 ns step, the outputs are still the old count at 1.51u and
+  switch at 1.52u (the edge counts between the last two accepted points). SRFLOP, PHASEDET,
+  SCHMITT and the gates switch at the first point past the crossing; a COUNTER with Trise starts
+  its ramp from the crossing point (`timestep/adev_counter_trise`).
+- **A-device Cout/Tau and Td breakpoints** (`coverage/elements/a_gate_timing`): the step in which
+  an untimed output with Cout (Cout=1n Rout=200) or Tau (300n) switches is not bounded by the
+  output capacitance (10 ns over the input edge, V = 1/41 at its end, the trapezoidal value);
+  a Td-only output (BUF Td=500n) is already at its new level at the breakpoint itself.
 - **Flip-flops at the operating point** (DFLOP, SRFLOP) are reset whatever S/PRE say, and /Q is
   the logic complement of 0 V instead of Q: Vhigh=0 Vlow=-5 gives Q = /Q = −5; Vhigh=2 Vlow=−1
   gives −1 / 2; Vhigh=−1 Vlow=−3 gives −3 / −3. Gates (BUF) are not affected. With Trise, /Q
