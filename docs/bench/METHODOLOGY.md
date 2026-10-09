@@ -15,13 +15,18 @@ cargo build --release -p tspice-cli --target x86_64-apple-darwin   # for the cal
 python3 bench/calib/calibrate.py               # Rosetta/Wine calibration -> docs/bench/CALIBRATION.json
 cargo run --release -p tspice-bench -- \
     --engines tspice,ltspice,ngspice,qspice --timing-reps 3 --report docs/bench/REPORT.md
+cargo run --release -p tspice-bench -- --pareto \
+    --engines tspice,ltspice,ngspice,qspice     # error vs runtime -> docs/bench/PARETO.md (section 9)
 ```
 
 Useful flags: `--filter rc_,buck` (substring of `category/name`), `--no-tight` (skip the reference
 runs), `--force tspice` (ignore the cache for one engine), `--force-default all` (re-run only the
 timed default runs and keep the cached reference runs: re-measures speed), `--timing-reps N` (run
 each timed run N times, keep the fastest), `--tspice path/to/binary`, `--jobs N` / `--lt-jobs N`
-(parallelism of the reference runs; keep `--lt-jobs` at 2 or less), `--plots N`.
+(parallelism of the reference runs; keep `--lt-jobs` at 2 or less), `--plots N`. From a second
+working copy (a worktree without the gitignored `re/runtime`): `--oracle-root <main checkout>`
+(where `re/scripts/*-run` and `re/runtime` are) and `--ref-cache <main checkout>/bench/.cache`
+(a read-only cache consulted on a miss, so the existing reference runs are reused).
 
 ## 1. Engines
 
@@ -315,7 +320,8 @@ recomputed from the cache on every invocation.
   fidelity.
 - Default-run accuracy partly reflects defaults (e.g. ngspice limits the step to the `.tran`
   print step, LTspice and TurboSpice don't), not just algorithm quality. That is intended:
-  defaults are what users get. The reference runs remove that difference.
+  defaults are what users get. The reference runs remove that difference for the reference, and
+  the error-vs-runtime evaluation (section 9) removes it from the speed and accuracy comparison.
 - LTspice runs emulated. Its elapsed time removes the Wine start-up, but the native-x86 figure is
   an *estimate* from TurboSpice's own Rosetta slow-down (see `CALIBRATION.json`); a real x86 PC
   would also have a different clock and memory system. The bracket is the honest answer; neither
@@ -323,3 +329,126 @@ recomputed from the cache on every invocation.
 - The machine is shared with other jobs while the suite runs; the load average is recorded and
   printed. Timing repetitions (fastest of 3) reduce, but don't remove, that noise.
 - Xyce is not included, and QSPICE is scored only, not part of the reference (see Engines).
+
+## 9. Error vs runtime (Pareto)
+
+The default-settings comparison answers "what does a user get without touching anything". It
+can't tell a faster solver from a looser default: an engine that takes larger steps by default is
+faster and less accurate at the same time. The Pareto evaluation takes the defaults out of the
+comparison. Every engine is run on the same ladder of accuracy settings, each run gives a
+(runtime, error) point, and engines are compared by **the time each needs to reach a given
+error**, whatever settings it takes to get there.
+
+Run it with `cargo run --release -p tspice-bench -- --pareto` (implemented in
+`bench/runner/src/pareto.rs`; the ladder is `dialect::SWEEP`). It writes `docs/bench/PARETO.md`,
+`PARETO.json` and `plots/pareto/*.png`, and replaces the section between the
+`<!-- pareto:begin -->` / `<!-- pareto:end -->` markers of REPORT.md (the main report generator
+re-inserts it from PARETO.json). Flags: `--pareto-reps N` (repeat timed runs under 2 s, keep the
+fastest; default 3), `--pareto-lanes N` (cases run concurrently, at most 2), `--pareto-timeout S`
+(per run, default 120 s), `--filter` (instead of the default subset), `--force all` (re-time the
+ladder runs; the reference runs stay cached).
+
+### Settings ladder
+
+Transient cases only: for AC, noise, DC and `.op` the tolerances only steer the Newton solve, so
+there is no error-vs-time trade-off to measure. 17 settings per engine:
+
+| ladder | settings | left at the default |
+|---|---|---|
+| default | the engine's defaults (the same netlist as the main benchmark) | everything |
+| reltol | `reltol` = 1e-2, 3e-3, 3e-4, 1e-4, 3e-5, 1e-5, 1e-6; below 1e-3, `vntol` is scaled with it (`vntol` = 1e-6 V x reltol / 1e-3, the ratio of the `tight` reference mode) | step control |
+| maxstep | max step = span/N, N = 100, 300, 1k, 3k, 10k, 30k (the 4th `.tran` argument; the print step is lowered to the cap if it is larger) | tolerances |
+| both | (reltol 1e-4, span/3k), (1e-5, span/10k), (1e-6, span/30k) | - |
+
+All four engines default to `reltol=1e-3`, so the default point sits in the reltol ladder between
+3e-3 and 3e-4. `abstol`, `chgtol`, `trtol` and the integration method are not changed (`abstol`
+for the reason given in section 3). A step cap larger than the engine's own default cap loosens
+the engine (ngspice caps the step at the print step by default; an explicit span/100 overrides
+that). Those points are kept: loosening is a legitimate way to move along the curve. The same
+adapter as in the main benchmark is applied (section 2), so all engines simulate the same circuit.
+
+### Error and reference
+
+The error of each point is the main benchmark's primary metric (section 5: waveform NRMSE at the
+engine's own points, feature error, or the worse of both) against the main benchmark's reference
+(section 4): the analytic solution, or the leave-one-out consensus of the other engines'
+converged reference runs (TurboSpice, LTspice and ngspice `tight`/`tight2`/`capped`; QSPICE gets
+none, as in the main benchmark). Unlike the main benchmark there is no "(incl. self)" fallback: an
+engine without an independent reference on a case is not scored there.
+
+A reference resolves errors only down to its own accuracy. Each engine's curve on a case has a
+**floor**: 1e-7 for analytic references, else the Richardson distance between the reference
+engine's `tight` and `tight2` runs (about 3x the reference's own error; tol/3 when that distance
+is unknown). Errors below the floor are clamped to it, and an error target below the floor is not
+evaluated for that engine on that case (`n/a`).
+
+### Robust error and the front
+
+A loose setting can land close to the reference by luck (a feature error that changes sign as the
+step shrinks, for example). A user can't know in advance that a setting was lucky, so a point's
+**robust error** is the worst error of that point and of every *tighter* point of the same ladder
+that ran successfully. (Failed tighter points, such as time-step aborts at `reltol=1e-6`, are
+ignored rather than counted against the looser ones.) The engine's **front** is the set of points
+not dominated in (time, robust error), and
+
+> T_E(X) = the shortest time of any point of engine E whose robust error is <= X.
+
+The per-case plots show every point's own error (hollow markers), the front of robust errors
+(filled markers, joined as a staircase: the best error reachable within a time budget) and the
+default setting (large marker).
+
+### Timing
+
+Times are defined as in section 1: process wall time for TurboSpice and ngspice, the engine's own
+"Total elapsed time" for LTspice and QSPICE, with the native-x86 estimate (the Wine engine's time
+divided by the emulation factor) next to the as-run ratio. The ladder runs are made case by case,
+at most two cases at a time ("lanes", so at most two Wine runs at once); inside a lane one run at
+a time, setting by setting and engine by engine, so the engines see about the same load. Runs
+under 2 s are repeated (`--pareto-reps`, default 3) and the fastest is kept. The load average at
+the start of every run is recorded and its median is printed.
+
+### Comparison and aggregates
+
+For each other engine O and target X in {1%, 0.1%, 0.01%, 0.001%}, over the cases where both
+engines were scored and X is above both floors:
+
+- how many cases both engines reached, only TurboSpice, only O, or neither (within the ladder);
+- the geometric mean of T_TurboSpice(X) / T_O(X) over the cases both reached (< 1 = TurboSpice
+  faster), the same over the *heavy* cases (the slower of the two needed >= 0.1 s), and the
+  number of cases TurboSpice reached first.
+
+Two aggregate plots: the time ratio as a function of the target (17 targets from 10% to 0.001%,
+shown where at least 3 cases were reached by both), and an aggregate front: per engine and
+setting, the geometric mean over the cases scored on every engine of the run time (divided by
+TurboSpice's default-settings time on the same case) and of the clamped error. A setting is shown
+only if it succeeded on all of those cases.
+
+### Subset
+
+The full set has 110 transient cases, the ladder multiplies the runs by 17 per engine, and every
+Wine run carries about a second of start-up. The evaluation therefore uses a representative
+subset (`pareto::SUBSET`, 23 cases, 1564 ladder runs):
+
+- 7 analytic cases: RC ladder, series RLC at Q = 2 and 20, a 100-period LC tank, a 5th-order
+  Chebyshev LC ladder, Sallen-Key, two-time-constant stiff RC;
+- the 1000-section RC line and the 32x32 RC mesh;
+- 5 analog circuits: class-AB and JFET followers, a macromodel opamp, a Colpitts oscillator, a
+  BJT Schmitt trigger;
+- 4 digital ones: BSIM4 inverter chain and ring, level-1 and MESFET rings;
+- 5 power ones: ideal-switch boost and inverting buck-boost, Cuk, Dickson pump, diode bridge.
+
+The cases cover every category, include exact answers where they exist, run on all four engines
+(no A-devices or LTspice-only models) and keep the tightest ladder points within seconds. Cases
+that use LTspice-only features are covered only by the default-settings benchmark.
+
+### Limitations
+
+- The ladder is discrete. T_E(X) is the time of the cheapest *tried* setting that reaches X, so an
+  engine whose best setting for X falls between two rungs is charged for the next rung.
+- Robust errors make the comparison conservative for every engine alike: a front can only move up
+  compared with the raw points.
+- The Wine engines' elapsed times carry the most load noise. On small cases their elapsed-time
+  floor (several tens of milliseconds) dominates, and the heavy-case column is the better speed
+  measure.
+- With a consensus reference, errors near the floor are as uncertain as the reference. The 0.001%
+  target is mostly evaluated on the analytic cases.
