@@ -251,6 +251,16 @@ def main():
     amp5("OpAmps", "MCP6002", "Rail-to-rail I/O CMOS op amp, 1 MHz, 100 uA, 1.8-6 V "
          "(MCP600x-class, one of two)")
     amp5("OpAmps", "OPA100M", "Fast voltage-feedback op amp, 100 MHz GBW, 300 V/us (generic)")
+    amp5("OpAmps", "LM324", "Single-supply bipolar op amp, 1.2 MHz, 0.5 V/us (LM324-class, one of four)")
+    amp5("OpAmps", "OPA2134", "FET-input audio op amp, 8 MHz, 20 V/us, 8 nV/rtHz "
+         "(OPA2134-class, one of two)")
+    amp5("OpAmps", "OPA350", "Rail-to-rail I/O CMOS op amp, 38 MHz, 22 V/us, 2.7-5.5 V (OPA350-class)")
+    amp5("OpAmps", "OPA376", "Precision rail-to-rail I/O CMOS op amp, 5 uV, 7.5 nV/rtHz, "
+         "5.5 MHz (OPA376-class, AD8605 class)")
+    amp5("OpAmps", "OPA211", "Ultra-low-noise bipolar op amp, 1.1 nV/rtHz, 80 MHz (OPA211-class, "
+         "LT1028 class)")
+    amp5("OpAmps", "NE5532", "Low-noise bipolar audio op amp, 5 nV/rtHz, 12 MHz "
+         "(NE5532-class, one of two)")
     amp5("Comparators", "LM393", "Open-collector comparator, 1.3 us at 5 mV overdrive "
          "(LM393-class, one of two)", comparator=True)
     amp5("Comparators", "TLV3501", "Push-pull comparator, 4.5 ns, 6 mV hysteresis "

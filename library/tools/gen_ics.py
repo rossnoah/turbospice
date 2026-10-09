@@ -103,18 +103,161 @@ OPAMPS = [
                F2="250Meg"),
         notes="Not modelled: input common-mode limits, noise, distortion.",
     ),
+    dict(
+        name="LM324",
+        desc="LM324-class quad bipolar op amp, single supply 3-32 V (one amplifier)",
+        source="Texas Instruments LM324 datasheet (SLOS066AE), Electrical Characteristics\n"
+               "* for LM324 (VCC = 5 V, TA = 25 C, typical) and Operating Conditions:\n"
+               "*   AVD 100 V/mV (VCC = 15 V, RL >= 2k), unity-gain bandwidth 1.2 MHz,\n"
+               "*   SR 0.5 V/us, VIO 3 mV, IIB -20 nA (out of the inputs), IIO 2 nA,\n"
+               "*   ICC 0.7 mA for four amplifiers -> 0.175 mA each, VOH 28 V at VCC = 30 V\n"
+               "*   (RL >= 10k), VOL 5 mV, IOS +-40 mA, sink 20 mA (VO = 15 V), phase margin\n"
+               "*   56 deg (LM324B table, G = +1), input noise 35 nV/rtHz at 1 kHz.",
+        p=dict(Aol="100k", GBW="1.2Meg", SR="0.5Meg", Vos="3m", Ib="-20n", Ios="2n", Rin="10Meg",
+               Cin="0.1p", Iq="0.175m", Vhi="1.6", Vlo="5m", Ro="50", Isrc="40m", Isnk="20m",
+               F2="1.8Meg"),
+        noise=dict(En=35e-9),
+        notes="Not modelled: input common-mode limit (0 to VCC-1.5 V), crossover distortion,\n"
+              "* 1/f noise, current noise, temperature drift.",
+    ),
+    dict(
+        name="OPA2134",
+        desc="OPA2134-class FET-input audio op amp, +-2.5 to +-18 V (one amplifier)",
+        source="Texas Instruments OPA134/OPA2134/OPA4134 datasheet (SBOS058B), Electrical\n"
+               "* Characteristics (VS = +-15 V, RL = 2k, TA = 25 C, typical): GBW 8 MHz,\n"
+               "*   SR 20 V/us, AOL 120 dB, VOS +-1 mV, IB 5 pA, IOS 2 pA, input 1e13 ohm || 8 pF,\n"
+               "*   IQ 4 mA per amplifier, output (V+) - 1.2 V and (V-) + 0.5 V at RL = 10k,\n"
+               "*   (V+) - 1.5 V and (V-) + 1.2 V at 2k (limits; the model sits inside them),\n"
+               "*   ISC +36/-30 mA, open-loop output impedance 10 ohm, en 8 nV/rtHz and\n"
+               "*   in 3 fA/rtHz at 1 kHz.",
+        p=dict(Aol="1Meg", GBW="8Meg", SR="20Meg", Vos="1m", Ib="5p", Ios="2p", Rin="10T",
+               Cin="8p", Iq="4m", Vhi="1", Vlo="0.3", Ro="10", Isrc="36m", Isnk="30m",
+               F2="20Meg"),
+        noise=dict(En=8e-9, In=3e-15),
+        notes="Not modelled: input common-mode limits, 1/f noise, distortion, drift.",
+    ),
+    dict(
+        name="OPA350",
+        desc="OPA350-class 38 MHz rail-to-rail I/O CMOS op amp, 2.7-5.5 V (one amplifier)",
+        source="Texas Instruments OPA350/OPA2350/OPA4350 datasheet (SBOS099D), Electrical\n"
+               "* Characteristics (VS = 5 V, RL = 1k to VS/2, TA = 25 C, typical): GBW 38 MHz,\n"
+               "*   SR 22 V/us, AOL 122 dB (RL = 10k), VOS +-150 uV, IB 0.5 pA, IOS 0.5 pA,\n"
+               "*   input 1e13 ohm || 2.5 pF, IQ 5.2 mA, swing 10 mV from the rails at\n"
+               "*   RL = 10k and 25 mV at 1k (-> Vhi/Vlo 8.3 mV, Ro 6.7 ohm), ISC +-80 mA,\n"
+               "*   en 7 nV/rtHz at 10 kHz, in 4 fA/rtHz.",
+        p=dict(Aol="1.26Meg", GBW="38Meg", SR="22Meg", Vos="150u", Ib="0.5p", Ios="0.5p",
+               Rin="10T", Cin="2.5p", Iq="5.2m", Vhi="8.3m", Vlo="8.3m", Ro="6.7", Isrc="80m",
+               Isnk="80m", F2="65Meg"),
+        noise=dict(En=7e-9, In=4e-15),
+        notes="Not modelled: input stage crossover, 1/f noise, drift.",
+    ),
+    dict(
+        name="OPA376",
+        desc="OPA376-class precision low-noise rail-to-rail I/O CMOS op amp, 2.2-5.5 V\n"
+             "* (the AD8605 class; one amplifier)",
+        source="Texas Instruments OPA376/OPA2376/OPA4376 datasheet (SBOS406G), Electrical\n"
+               "* Characteristics (RL = 10k to VS/2, TA = 25 C, typical): VOS 5 uV, IB 0.2 pA,\n"
+               "*   IOS 0.2 pA, en 7.5 nV/rtHz and in 2 fA/rtHz at 1 kHz, input 6.5 pF\n"
+               "*   differential, AOL 134 dB (RL = 10k), GBW 5.5 MHz, SR 2 V/us, swing 10 mV\n"
+               "*   from the rails at 10k and 40 mV at 2k (VS = 5.5 V -> Vhi/Vlo 2.6 mV,\n"
+               "*   Ro 27 ohm), ISC +30/-50 mA, IQ 760 uA (VS = 5.5 V).",
+        p=dict(Aol="5Meg", GBW="5.5Meg", SR="2Meg", Vos="5u", Ib="0.2p", Ios="0.2p", Rin="10T",
+               Cin="6.5p", Iq="760u", Vhi="2.6m", Vlo="2.6m", Ro="27", Isrc="30m", Isnk="50m",
+               F2="16Meg"),
+        noise=dict(En=7.5e-9, In=2e-15),
+        notes="Not modelled: input stage crossover (CMRR drop above (V+) - 1.3 V), 1/f noise,\n"
+              "* drift.",
+    ),
+    dict(
+        name="OPA211",
+        desc="OPA211-class 1.1 nV/rtHz bipolar op amp, +-2.25 to +-18 V (the LT1028 class)",
+        source="Texas Instruments OPA211/OPA2211 datasheet (SBOS377L), Electrical\n"
+               "* Characteristics, standard grade (TA = 25 C, typical): VOS 30 uV, IB 60 nA,\n"
+               "*   IOS 25 nA, en 1.1 nV/rtHz and in 1.7 pA/rtHz at 1 kHz, input 20k || 8 pF\n"
+               "*   differential, AOL 130 dB (RL = 10k), GBW 80 MHz (G = 100), SR 27 V/us,\n"
+               "*   output to 0.2 V from the rails at 10k and 0.6 V at 600 ohm (limits),\n"
+               "*   ISC +30/-45 mA, IQ 3.6 mA.",
+        p=dict(Aol="3.16Meg", GBW="80Meg", SR="27Meg", Vos="30u", Ib="60n", Ios="25n", Rin="20k",
+               Cin="8p", Iq="3.6m", Vhi="0.1", Vlo="0.1", Ro="10", Isrc="30m", Isnk="45m",
+               F2="160Meg"),
+        noise=dict(En=1.1e-9, In=1.7e-12),
+        notes="The unity-gain bandwidth (45 MHz) is not reproduced: the model has one\n"
+              "* 80 MHz gain-bandwidth for every gain. Not modelled: shutdown pin, 1/f noise,\n"
+              "* input common-mode limits, drift.",
+    ),
+    dict(
+        name="NE5532",
+        desc="NE5532-class low-noise bipolar audio op amp, +-3 to +-20 V (one amplifier)",
+        source="Texas Instruments NE5532 datasheet (SLOS075K), Electrical and Operating\n"
+               "* Characteristics (VCC = +-15 V, TA = 25 C, typical): VIO 0.5 mV, IIO 10 nA,\n"
+               "*   IIB 200 nA, AVD 100 V/mV (RL >= 2k), unity-gain bandwidth 12 MHz, ri 300k,\n"
+               "*   IOS 38 mA, ICC 6 mA for both amplifiers -> 3 mA each, SR 5 V/us,\n"
+               "*   Vn 5 nV/rtHz and In 0.7 pA/rtHz at 1 kHz.\n"
+               "* Assumed (no table): output swing 1 V from the rails plus 15 ohm.",
+        p=dict(Aol="100k", GBW="12Meg", SR="5Meg", Vos="0.5m", Ib="200n", Ios="10n", Rin="300k",
+               Cin="2p", Iq="3m", Vhi="1", Vlo="1", Ro="15", Isrc="38m", Isnk="38m",
+               F2="30Meg"),
+        noise=dict(En=5e-9, In=0.7e-12),
+        notes="Not modelled: input common-mode limits, 1/f noise, distortion.",
+    ),
 ]
+
+# thermal noise of a resistor at 27 C: 4kT (V^2/Hz per ohm)
+FOURKT = 4 * 1.380649e-23 * 300.15
+NOISE_RREF = 1e3
+
+
+def spice_num(s):
+    sfx = [("meg", 1e6), ("t", 1e12), ("g", 1e9), ("k", 1e3), ("m", 1e-3), ("u", 1e-6),
+           ("n", 1e-9), ("p", 1e-12), ("f", 1e-15)]
+    low = s.lower()
+    for k, v in sfx:
+        if low.endswith(k):
+            return float(low[: -len(k)]) * v
+    return float(low)
+
+
+def noise_lines(o):
+    """Input voltage and current noise sources (white): the thermal noise of a
+    resistor of the right size, buffered so it loads nothing."""
+    n = o.get("noise")
+    if not n:
+        return "Vos ip inp {Vos}\n", ""
+    lines = []
+    en = n.get("En")
+    if en:
+        rn = en * en / FOURKT
+        lines.append(f"* input voltage noise {en:g} V/rtHz: thermal noise of Rn ({rn:.4g} ohm), buffered")
+        lines.append(f"Rn nzv 0 {rn:.6g}")
+        lines.append("Vos ipo inp {Vos}")
+        lines.append("Ezv ip ipo nzv 0 1")
+    else:
+        lines.append("Vos ip inp {Vos}")
+    cur = n.get("In")
+    tail = ""
+    if cur:
+        # Rin is a resistor too: its thermal noise current 4kT/Rin already
+        # flows into the inputs, so the added sources make up the rest
+        rin = spice_num(o["p"]["Rin"])
+        extra = cur * cur - FOURKT / rin
+        assert extra > 0, f"{o['name']}: Rin noise exceeds In"
+        gn = (extra / (FOURKT * NOISE_RREF)) ** 0.5
+        tail = (f"* input current noise {cur:g} A/rtHz at each input: the noise of a 1k resistor\n"
+                f"* through a transconductance (plus the noise of Rin)\n"
+                f"Rnp nzp 0 1k\nGnp ip 0 nzp 0 {gn:.6g}\n"
+                f"Rnn nzn 0 1k\nGnn inn 0 nzn 0 {gn:.6g}\n")
+    return "\n".join(lines) + "\n", tail
+
 
 OPAMP_BODY = """\
 .param gm={{Aol/1Meg}} Cc={{gm/(2*pi*GBW)}} Isr={{SR*Cc}}
 .param Vdc={{0.05*0.025865*ln(Isr/1e-12)}} Cp2={{1/(2*pi*F2*1k)}}
 * input: offset at In+, bias and offset currents, differential R and C
-Vos ip inp {{Vos}}
-Ibp ip 0 {{Ib+Ios/2}}
+{input}Ibp ip 0 {{Ib+Ios/2}}
 Ibn inn 0 {{Ib-Ios/2}}
 Rin ip inn {{Rin}}
 Cin ip inn {{Cin+1e-18}}
-* mid-supply reference
+{inoise}* mid-supply reference
 Bmid mid 0 V=(V(vcc)+V(vee))/2
 * gain stage: slew-limited transconductor into the dominant pole
 Bg mid p1 I=limit(gm*V(ip,inn),-Isr,Isr)
@@ -142,6 +285,11 @@ Iq vcc vee {{Iq}}
 def write_opamp(o):
     name = o["name"]
     params = " ".join(f"{k}={o['p'][k]}" for k in OPAMP_PARAMS)
+    inp, inoise = noise_lines(o)
+    noise_doc = ""
+    if o.get("noise"):
+        noise_doc = ("*   Noise: white input voltage noise (and current noise where given) from\n"
+                     "*   resistor thermal noise at 27 C; fixed by the datasheet, not parameters.\n")
     text = (
         f"* TurboSpice {name}: {o['desc']}.\n"
         f"{LICENSE}\n"
@@ -155,8 +303,9 @@ def write_opamp(o):
         f"*   Vos offset, Ib bias current into each input, Ios offset current, Rin/Cin\n"
         f"*   differential input R/C, Iq supply current, Vhi/Vlo output swing limits\n"
         f"*   from V+/V-, Ro output resistance, Isrc/Isnk output current limits, F2 second pole.\n"
+        f"{noise_doc}"
         f".subckt {name} inp inn vcc vee out params: {params}\n"
-        + OPAMP_BODY.format(name=name)
+        + OPAMP_BODY.format(name=name, input=inp, inoise=inoise)
         + f".ends {name}\n"
     )
     (SUB / f"{name}.sub").write_text(text)
