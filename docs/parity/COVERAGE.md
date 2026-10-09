@@ -53,15 +53,18 @@ Mismatches by class (31 in all, after the update):
 |---|---:|---:|---:|---:|
 | crash | 0 | 0 | 0 | 0 |
 | error-vs-ok (tspice errors, LTspice runs) | 0 | 0 | 0 | 0 |
-| wrong-result | 0 | 14 | 1 | 15 |
-| unsupported (feature silently ignored) | 0 | 1 | 0 | 1 |
+| wrong-result | 0 | 13 | 1 | 14 |
+| unsupported (feature silently ignored) | 0 | 2 | 0 | 2 |
 | small-diff | 3 | 12 | 0 | 15 |
 
-Six of the 15 wrong-result cases are LTspice artefacts, round-off or ambiguous circuits rather
+Six of the 14 wrong-result cases are LTspice artefacts, round-off or ambiguous circuits rather
 than tspice errors: `bsim1_dcauto1` and `b3soi_dcauto11` (a 1e-9 ohm rsh instance makes I(Vd)
 one ulp of V(d) times 1e9 in both simulators; without it they agree, oracle), `igbt_dc3` and `ltra_tran_ronly` (LTspice anomalies), `ekv_dcauto1` (LTspice's
 I(Vd) is not the sum of its own reported Id(M)) and `bjt_dc7` (a bistable circuit; the two
-simulators settle on different branches). No case panics or hangs the simulator.
+simulators settle on different branches). Four of the 15 small-diff cases are LTspice
+convergence artefacts at single sweep points, each checked with an LTspice `.op` at that point
+that agrees with tspice or with a finer sweep (`bsim4_dc12`, `bsim4_dc13`, `types_jfet_mesfet`;
+`vbic_dc1` is non-monotonic in LTspice). No case panics or hangs the simulator.
 
 ### Model families
 
@@ -110,7 +113,7 @@ error-vs-ok cases left.
 | 12 | small-diff | IGBT off state: reverse-biased leakage (LTspice about 1.1e-9 S x V, ours 1e-12 S), `tau=1e-4` off-state leakage 1.3%, and the near-off small-signal gain with `kf=1e-16` (off-state Coss/Crss 10-20%) | `models/types/types_igbt`, `models/igbt/igbt_dc2`, `igbt_noise_kf` |
 | 13 | small-diff | Diode `tt=1n` reverse recovery: the backward-Euler restart on charge-current ringing after a recovery snap (needed by `diode/trr_ring` and the buck/boost rectifier averages) also fires on the tt=1n diode just after the 200 ns edge; V(ntt2) nrms 7.9e-3 against a 5e-3 limit. It passed on the 8c4-3 branch alone | `models/diode/diode_tran_tt` |
 | 14 | small-diff (LTspice convergence) | BSIM4 `rsh` with `nrd`/`nrs`: at one point (Vd=0.5 V, Vg=0) LTspice's Is is 6.4e-14 A low; the same device in an LTspice `.op` there, or swept in 0.25 V steps, agrees with tspice (4.952e-13 A), so LTspice's 0.5 V sweep step stops on an unconverged point (oracle, answers.md) | `models/bsim4/bsim4_dc12`, `bsim4_dc13` |
-| 15 | small-diff | Noise-floor and LTspice-convergence cases: VBIC m=7 substrate gmin current 1.7% (`vbic_ac5`), LTspice's own non-monotonic sweep (`vbic_dc1`), JFET/MESFET Is at exactly Vds=0 where LTspice reports mA from an unconverged point (`types_jfet_mesfet`), VDMOS gate current at the fA level (`vdmos_temp1`) | `models/vbic/vbic_ac5`, `vbic_dc1`, `models/types/types_jfet_mesfet`, `models/vdmos/vdmos_temp1` |
+| 15 | small-diff | Noise-floor and LTspice-convergence cases: VBIC m=7 substrate gmin current 1.7% (`vbic_ac5`), LTspice's own non-monotonic sweep (`vbic_dc1`), JFET/MESFET currents at Vd=Vg=0 where LTspice reports mA from an unconverged sweep point (its own `.op` there gives 0, oracle; `types_jfet_mesfet`), VDMOS gate current at the fA level (`vdmos_temp1`) | `models/vbic/vbic_ac5`, `vbic_dc1`, `models/types/types_jfet_mesfet`, `models/vdmos/vdmos_temp1` |
 
 These 15 groups cover all 31 remaining cases (#2 and #11 are fixed).
 
@@ -237,7 +240,7 @@ largest failing harness check from `conformance/REPORT.json`.
 | 21 | small-diff | `conformance/circuits/coverage/models/sw/sw_tran_lser.cir` | known-diff | SW Lser: LTspice steps over the rising Vt crossing at 0.5 ms without locating it (point 0.48 ns past it), so its Lser=1u rings 100x less than ours after turn-on; the turn-off ringing matches | V(nlser1) nrms: nrms 1.017e-1, max 8.346e-1 (scale 1.0010e0, 2027 pts) |
 | 22 | small-diff | `conformance/circuits/coverage/models/sw/sw_tran_vh.cir` | known-diff | SW vh=0.5: control reaches exactly vt+vh=1 V at 0.6 ms; LTspice turns on there, ours a step later | V(nvh2) nrms: nrms 2.225e-2, max 9.632e-1 (scale 9.9900e-1, 2027 pts) |
 | 23 | small-diff | `conformance/circuits/coverage/models/types/types_igbt.cir` | known-diff | reverse-biased IGBT leakage (Vc<0 for NIGBT, Vc>0 for PIGBT): LTspice draws about 1.1e-9 S x V (proportional to area, Nb, Mun/Wb; not gmin), ours about 1e-12 S | run 7 Id(m1:Z2) nrms: nrms 9.469e-1, max 9.471e-1 (scale 2.7954e-10, 31 pts) |
-| 24 | small-diff | `conformance/circuits/coverage/models/types/types_jfet_mesfet.cir` | known-diff | source current Is(J1)/Is(Z1) at exactly Vds=0 differs (LTspice 2.9 mA/7.7 mA, ours 0) | run 4 Is(Z1) nrms: nrms 1.498e-1, max 7.491e-1 (scale 1.0261e-2, 25 pts) |
+| 24 | small-diff (LTspice convergence) | `conformance/circuits/coverage/models/types/types_jfet_mesfet.cir` | known-diff | at Vd=Vg=0 LTspice's sweep reports Is(J1)/Is(Z1) 2.9 mA/7.7 mA, ours 0; LTspice's own .op there gives 0 (oracle) | run 4 Is(Z1) nrms: nrms 1.498e-1, max 7.491e-1 (scale 1.0261e-2, 25 pts) |
 | 25 | small-diff | `conformance/circuits/coverage/models/vbic/vbic_ac5.cir` | known-diff | the .ac substrate current Is (gmin across the reverse-biased substrate junction, 1e-10 A) of the m=7 instance is 1.7% lower in LTspice (m=2: 0.2%); the other currents, including those of area instances, agree | Is(Qipm2) nrms: nrms 1.472e-2, max 1.682e-2 (scale 9.9577e-11, 19 pts) |
 | 26 | small-diff | `conformance/circuits/coverage/models/vdmos/vdmos_temp1.cir` | known-diff | gate current I(Vg) at fA noise level (1e-14) differs | run 2 I(Vg) nrms: nrms 6.021e-3, max 1.732e-2 (scale 1.0000e-12, 21 pts) |
 | 27 | small-diff (LTspice convergence) | `conformance/circuits/coverage/models/vbic/vbic_dc1.cir` | known-diff | is=1e-13 at Vc=5 V, Vb=1.1 and 1.2 V: LTspice Ic is not monotonic (0.3092, 0.3056, 0.3121 A) where tspice gives 0.3115, 0.3121, 0.3121 A; the points before and after agree to 1e-14 | run 3 Ic(Qis2) nrms: nrms 6.711e-3, max 2.100e-2 (scale 3.1215e-1, 11 pts) |

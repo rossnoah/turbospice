@@ -1,5 +1,5 @@
 * JFET/MESFET polarity: NJF PJF NMF PMF
-* tspice: tier=known-diff reason="small-diff: source current Is(J1)/Is(Z1) at exactly Vds=0 differs (LTspice 2.9 mA/7.7 mA, ours 0)"
+* tspice: tier=known-diff reason="small-diff (LTspice convergence): at Vg=0, Vds=0 (every terminal at 0 V) LTspice reports Is(J1)=2.9 mA, Id=-3.1 mA, Ig=0.27 mA (Is(Z1) 7.7 mA), ours 0; LTspice's own .op of the same circuit at that point gives 0 for all of them (oracle, answers.md)"
 Vd d 0 0
 Vg g 0 0
 J1 d g 0 JN

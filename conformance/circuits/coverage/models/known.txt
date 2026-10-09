@@ -23,7 +23,7 @@ igbt_dc3 tier=known-diff reason="wrong-result (oracle anomaly): at Vg=0 LTspice 
 igbt_noise_kf tier=known-diff reason="small-diff: kf=1e-16 (near-off device): small-signal gain 10% low below 1 kHz and 5% high above 10 kHz (off-state capacitances, see ENGINE-STATUS); the noise vectors match"
 types_igbt tier=known-diff reason="small-diff: reverse-biased IGBT leakage (Vc<0 for NIGBT, Vc>0 for PIGBT): LTspice draws about 1.1e-9 S x V (proportional to area, Nb, Mun/Wb; not gmin), ours about 1e-12 S"
 # JFET / MESFET
-types_jfet_mesfet tier=known-diff reason="small-diff: source current Is(J1)/Is(Z1) at exactly Vds=0 differs (LTspice 2.9 mA/7.7 mA, ours 0)"
+types_jfet_mesfet tier=known-diff reason="small-diff (LTspice convergence): at Vg=0, Vds=0 (every terminal at 0 V) LTspice reports Is(J1)=2.9 mA, Id=-3.1 mA, Ig=0.27 mA (Is(Z1) 7.7 mA), ours 0; LTspice's own .op of the same circuit at that point gives 0 for all of them (oracle, answers.md)"
 # MOSFET levels 1-3, 6
 mos2_tran_cgdo tier=known-diff reason="wrong-result: trapezoidal ringing on the drain after turn-off (Qd constant, the companion current alternates); its amplitude and the 0.5 ns grid it is sampled on depend on the Newton iterates at the edge, so a few-ps time shift fails the interpolated nrms. A single device (one MOS per circuit) follows LTspice's grid exactly"
 mos2_tran_cgso tier=known-diff reason="wrong-result: trapezoidal ringing on the drain after turn-off (Qd constant, the companion current alternates); its amplitude and the 0.5 ns grid it is sampled on depend on the Newton iterates at the edge, so a few-ps time shift fails the interpolated nrms. A single device (one MOS per circuit) follows LTspice's grid exactly"
