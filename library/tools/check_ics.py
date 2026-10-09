@@ -125,7 +125,8 @@ def oracle_run(cir, oracle, keep=None):
         subprocess.run([oracle, str(tmp / cir.name)], capture_output=True, timeout=600)
         log = tmp / cir.with_suffix(".log").name
         res = read_log(log) if log.exists() else None
-        if keep is not None and res is not None:
+        # an empty result (LTspice failed or timed out) must not replace a golden
+        if keep is not None and res:
             keep.mkdir(parents=True, exist_ok=True)
             for f in keep.iterdir():
                 f.unlink()
