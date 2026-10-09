@@ -1120,6 +1120,14 @@ fn quoted_braces_and_e_table_expression() {
         Some(SourceSpec::Dc(v)) => assert_eq!(*v, 5.0),
         s => panic!("{s:?}"),
     }
+    // quotes group like parentheses (oracle: 1.5 and 8)
+    let r = elab("t\n.param a=3 b=2\nV1 n1 0 {'a'/'b'}\nV2 n2 0 {2*'a+1'}\n.op\n");
+    for (n, want) in [("v1", 1.5), ("v2", 8.0)] {
+        match &el(&r.circuits[0], n).source {
+            Some(SourceSpec::Dc(v)) => assert_eq!(*v, want, "{n}"),
+            s => panic!("{s:?}"),
+        }
+    }
     let r = elab("t\nV1 a 0 2\nE1 e 0 table={V(a)} (0,0) (1,10) (3,20)\n.op\n");
     let e = el(&r.circuits[0], "e1");
     assert!(
@@ -1150,6 +1158,11 @@ fn current_source_resistor_form() {
         &e.exprs["i"],
         tspice_expr::Expr::Binary(tspice_expr::BinaryOp::Div, ..)
     ));
+    // a current together with R= is fatal (oracle)
+    for src in ["1m", "PULSE(0 1m 1u 1u)"] {
+        let e = elab_err(&format!("t\nI4 0 d {src} R=2k\nR4 d 0 2k\n.op\n"));
+        assert!(e.contains("Current specified with a resistance"), "{e}");
+    }
 }
 
 #[test]

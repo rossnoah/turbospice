@@ -61,6 +61,7 @@ pub(crate) fn source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementS
         }
         *wave = Some(w);
     };
+    let mut r_span: Option<Span> = None;
     while i < rest.len() {
         let a = &rest[i];
         i += 1;
@@ -234,6 +235,7 @@ pub(crate) fn source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementS
                 // `I1 a b R=500`: a resistor (oracle: I = V(a,b)/R).
                 "r" if el.letter == 'i' => match frame.num(value) {
                     Ok(r) => {
+                        r_span = Some(a.span);
                         let (a1, a2) = (
                             b.c.nodes[n1 as usize].clone(),
                             b.c.nodes[n2 as usize].clone(),
@@ -255,6 +257,18 @@ pub(crate) fn source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementS
                 b.error(DiagCode::Syntax, "Unknown parameter", a.span);
             }
         }
+    }
+    // `I1 a b 1m R=2k` is fatal in LTspice (oracle): R= makes the source a
+    // resistor and cannot be combined with a current.
+    if let Some(sp) = r_span
+        && (dc.is_some() || dc_expr.is_some() || wave.is_some())
+    {
+        b.error(
+            DiagCode::BadValue,
+            "Current specified with a resistance for load current.",
+            sp,
+        );
+        return;
     }
     // Source stepping (`.step V1 ...`) replaces the DC value.
     if let Some(v) = b.source_overrides.get(&e.name) {

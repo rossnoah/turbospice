@@ -981,25 +981,29 @@ impl<'a> Cursor<'a> {
                 }
             }
         }
-        let (mut inner_start, mut inner_end) = (inner_start, inner_end);
-        // `{'a+2'}`: a quoted expression inside braces is the expression
-        // (oracle, coverage/directives/expr_brace_quote).
-        if open == '{' {
-            let raw = &self.text[inner_start..inner_end];
-            let t = raw.trim();
-            if t.len() >= 2 && t.starts_with('\'') && t.ends_with('\'') {
-                let lead = raw.len() - raw.trim_start().len();
-                inner_start += lead + 1;
-                inner_end = inner_start + t.len() - 2;
-            }
+        let mut src = self.text[inner_start..inner_end].to_string();
+        // Quotes inside braces group like parentheses: `{'a+2'}` is a+2
+        // (oracle, coverage/directives/expr_brace_quote), `{'a'/'b'}` is a/b
+        // and `{2*'a+1'}` 2*(a+1) (oracle: 1.5 and 8 with a=3, b=2). Same
+        // length, so spans stay valid.
+        if open == '{' && src.contains('\'') && src.matches('\'').count() % 2 == 0 {
+            let mut opening = true;
+            src = src
+                .chars()
+                .map(|c| {
+                    if c == '\'' {
+                        let r = if opening { '(' } else { ')' };
+                        opening = !opening;
+                        r
+                    } else {
+                        c
+                    }
+                })
+                .collect();
         }
-        let src = &self.text[inner_start..inner_end];
-        let expr = self.parse_expr_text(src, inner_start, profile, d);
+        let expr = self.parse_expr_text(&src, inner_start, profile, d);
         Arg {
-            kind: ArgKind::Expr(ExprArg {
-                src: src.to_string(),
-                expr,
-            }),
+            kind: ArgKind::Expr(ExprArg { src, expr }),
             span: self.span(s, self.pos),
         }
     }
