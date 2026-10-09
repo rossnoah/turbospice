@@ -286,6 +286,11 @@ pub struct SimParams {
     pub smooth_charge: bool,
     /// `.options cshuntintern` (F): capacitance on device-internal nodes.
     pub cshunt_int: f64,
+    /// Turn off the behavioral-source transition location
+    /// (`TSPICE_NO_TRANSITION`, for comparisons).
+    pub no_transition: bool,
+    /// Turn off the capacitor extremum landing (`TSPICE_NO_EXTREMUM`).
+    pub no_extremum: bool,
 }
 
 impl SimParams {
@@ -311,6 +316,8 @@ impl SimParams {
             noise_an: false,
             smooth_charge: false,
             cshunt_int: 0.0,
+            no_transition: false,
+            no_extremum: false,
         }
     }
 }

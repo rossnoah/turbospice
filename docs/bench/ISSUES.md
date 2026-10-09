@@ -116,9 +116,21 @@ most point counts towards LTspice's, at a run-time cost on the flyback cases: fl
 2.21 M points in 9.0 s (was 0.90 M in 3.35 s; LTspice 2.16 M in 8.45 s), flyback_k098_snub
 1.59 M in 8.5 s (0.93 M in 4.6 s), pfc_boost 791 k in 4.7 s (754 k in 3.9 s). voltage_doubler
 moved away from LTspice (3 089 points, was 2 754; LTspice 1 916). A fresh tanh-comparator
-relaxation oscillator (`B1 o 0 V=5*tanh(1e5*(V(p)-V(n)))`, 10k/10k divider, 10k/1n RC) still
-aborts at reltol ≤ 2.5e-7 near the comparator's fold (Newton has no nearby solution once the
-high state disappears), where LTspice completes.
+relaxation oscillator (`B1 o 0 V=5*tanh(1e5*(V(p)-V(n)))`, 10k/10k divider, 10k/1n RC) aborted
+at reltol ≤ 2.5e-7 near the comparator's fold (Newton has no nearby solution once the high
+state disappears), where LTspice completes (oracle: `tfall` 20 at 475.764 µs, 8 162 iterations).
+Fixed 2026-10-08: when the steps collapse on Newton failures, the step at which the failures began
+is retried once with gmin stepping, which lands on the surviving branch; the run completes with
+half periods of RC ln 3 (`crates/tspice-sim/tests/accuracy.rs`).
+
+**Accuracy workstream (2026-10-08, B-source transition location, capacitor ripple-extremum
+landing, gmin rescue at a comparator fold).** Same cache and machine, TurboSpice before/after
+(LTspice and ngspice from the cache): within tolerance 144 -> **146** of 184 (78 % -> 79 %),
+within 10x 169 -> **173** (92 % -> 94 %), silently wrong on analytic cases 3 -> 3 (the LC tanks and
+the Q = 20 RLC, where TurboSpice = LTspice by design). Against LTspice W/T/L 14/128/5 -> **17/127/3**
+(sign test p = 0.032 -> 0.001, now "better"). Biggest moves (error/tol): buck_sync 25.5 -> 0.55,
+relax_hardcomp 18.0 -> 1.56, buck_ideal_diode 13.6 -> 1.89, buck_ideal_ccm_500k 11.3 -> 1.81,
+osc_relaxation 1.44 -> 0.15. osc_colpitts moved 14.7 -> 16.5 (a phase-drifting oscillator).
 
 **Issue 3 (ring step rejections) is not a controller defect.** On the 11-stage ring the two
 engines' point densities are identical (805 points per 10 ns) until about 90 ns. Then LTspice's

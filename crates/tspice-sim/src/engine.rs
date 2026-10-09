@@ -208,6 +208,8 @@ impl Engine {
             noise_an: false,
             smooth_charge: false,
             cshunt_int: opt_f64(o, "cshuntintern", o.cshunt),
+            no_transition: std::env::var_os("TSPICE_NO_TRANSITION").is_some(),
+            no_extremum: std::env::var_os("TSPICE_NO_EXTREMUM").is_some(),
         };
         let mut res = ResistorGroup::default();
         let mut cap = CapacitorGroup::default();
@@ -1429,6 +1431,20 @@ impl Engine {
     }
 
     fn gmin_stepping(&mut self, base: &NewtonCtl) -> Result<(), NewtonFail> {
+        self.gmin_homotopy(base, true)
+    }
+
+    /// Gmin stepping at a transient time point (`base` carries the
+    /// integration): a diagonal conductance from 10 mS down to zero pulls
+    /// the iterate off a branch that has ended. Used when Newton cannot
+    /// find the solution past a fold of a bistable circuit (a comparator
+    /// with positive feedback whose state has ceased to exist): no step,
+    /// however short, has a solution near the old state.
+    pub fn gmin_stepping_tran(&mut self, base: &NewtonCtl) -> Result<(), NewtonFail> {
+        self.gmin_homotopy(base, false)
+    }
+
+    fn gmin_homotopy(&mut self, base: &NewtonCtl, junction: bool) -> Result<(), NewtonFail> {
         let target = self.p.gmin.max(1e-15);
         let mut g = 1e-2f64;
         let mut factor = 10.0f64;
@@ -1443,7 +1459,7 @@ impl Engine {
             }
             let ctl = NewtonCtl {
                 diag_gmin: g,
-                init_junction: first,
+                init_junction: first && junction,
                 ..*base
             };
             match self.newton(&ctl) {

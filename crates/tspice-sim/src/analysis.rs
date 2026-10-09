@@ -789,6 +789,10 @@ fn tran(
     // the step tried when the current run of Newton failures began
     let mut h_fail0 = 0.0f64;
     let mut stall = StallGuard::new(t, tstop - t_begin);
+    // a step retried with gmin stepping after Newton failures (see below)
+    let mut rescue = false;
+    let mut rescue_at: Option<f64> = None;
+    let no_rescue = std::env::var_os("TSPICE_NO_RESCUE").is_some();
     let debug = std::env::var_os("TSPICE_DEBUG_TRAN").is_some();
     while t < tstop * (1.0 - 1e-12) {
         if opts.cancelled() {
@@ -878,7 +882,13 @@ fn tran(
             use_ic: false,
             init_junction: false,
         };
-        if let Err(e) = eng.newton(&ctl) {
+        let solved = if rescue {
+            eng.gmin_stepping_tran(&ctl)
+        } else {
+            eng.newton(&ctl).map(|_| ())
+        };
+        let rescued = std::mem::take(&mut rescue);
+        if let Err(e) = solved {
             if debug {
                 eprintln!("tran: newton fail {e:?} t={t:e} h={hstep:e}");
             }
@@ -915,6 +925,23 @@ fn tran(
                     "Time step too small at t={t:e}: MOS gate charge smoothed at threshold \
                      under forward body bias for the rest of the run"
                 ));
+                fails_in_row = 0;
+                stall.reset();
+                h = h_fail0;
+                intent = h;
+                continue;
+            }
+            if give_up && rescue_at != Some(t) && !no_rescue {
+                // Beyond LTspice: the steps are collapsing onto a point
+                // where Newton finds no solution near the last one, as at
+                // the fold of a comparator with positive feedback once the
+                // state it holds has ceased to exist (bench ISSUES: a tanh
+                // relaxation oscillator at reltol <= 2.5e-7). Retry the
+                // step at which the failures began with gmin stepping,
+                // which lands on the surviving branch; the jump is then
+                // accepted as an event.
+                rescue_at = Some(t);
+                rescue = true;
                 fails_in_row = 0;
                 stall.reset();
                 h = h_fail0;
@@ -970,7 +997,7 @@ fn tran(
             // flyback_k098_snub: 1.59 M points against LTspice's 1.58 M,
             // V(d) peak 64.876 V against 64.885 V; skipping the check
             // gave 0.94 M points and 65.77 V)
-            if (lte < 0.9 * hstep || (force && lte < hstep)) && hstep > hmin * 2.0 {
+            if (lte < 0.9 * hstep || (force && lte < hstep)) && hstep > hmin * 2.0 && !rescued {
                 eng.states.restore();
                 eng.x.copy_from_slice(&xprev);
                 h = lte.max(hmin);
@@ -1070,7 +1097,7 @@ fn tran(
         let intent_taken = intent.max(hstep);
         let was_first = first;
         first = false;
-        if event {
+        if event || rescued {
             // discontinuity: restart with backward Euler (no trap ringing)
             order = 1;
             since_corner = 1;

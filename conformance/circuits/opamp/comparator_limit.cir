@@ -1,5 +1,5 @@
 * Comparator with output rails modelled by a B-source limit()
-* tspice: tier=tolerance
+* tspice: tier=tolerance reltol=1e-2 nrms=4e-2 reason="tspice locates the fast transition of the limit() (behavioral-source transition location, beyond LTspice): the exact crossing of V(in)=0.3 is 24.247 us, tspice gives 24.280 us and LTspice 24.405 us (it steps over the 40 ns transition with 0.5 us steps), so the waveforms differ around each edge"
 V1 in 0 SINE(0 1 2k)
 V2 ref 0 0.3
 B1 raw 0 V=1e4*(V(in)-V(ref))
