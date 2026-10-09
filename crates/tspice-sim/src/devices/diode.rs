@@ -714,6 +714,9 @@ impl DeviceGroup for DiodeGroup {
             let s = d.s;
             // one of the `nser` identical junctions in series
             let vnew = (c.x[d.ai] - c.x[d.k]) / d.nser;
+            // the DC current at the unlimited voltage, reused below when
+            // the limiting leaves the voltage unchanged
+            let mut dc_vnew = None;
             let vd = if c.init == InitMode::Junction {
                 if d.off || d.mp.ideal.is_some() || d.mp.level2.is_some() {
                     0.0
@@ -736,8 +739,9 @@ impl DeviceGroup for DiodeGroup {
                 // device-level convergence test on the unlimited voltage
                 let id_old = c.st.s[0][s + S_ID];
                 let gd_old = c.st.s[0][s + S_GD];
-                let (ilin, _) = d.dc(vnew, gmin);
-                let ilin = ilin + d.grpar * d.nser * vnew;
+                let raw = d.dc(vnew, gmin);
+                dc_vnew = Some(raw);
+                let ilin = raw.0 + d.grpar * d.nser * vnew;
                 let ihat = id_old + gd_old * (vnew - vold);
                 if !c.current_converged(ihat, ilin) {
                     c.noncon += 1;
@@ -762,7 +766,10 @@ impl DeviceGroup for DiodeGroup {
                 c.st.s[0][s + S_VD],
                 c.st.s[0][s + S_ID] + c.st.s[0][s + S_Q + 1],
             );
-            let (mut id, mut gd) = d.dc(vd, gmin);
+            let (mut id, mut gd) = match dc_vnew {
+                Some(r) if vd.to_bits() == vnew.to_bits() => r,
+                _ => d.dc(vd, gmin),
+            };
             let (q, mut cap) = d.charge(vd, id - gmin * vd, gd - gmin);
             if d.mp.level2.is_none() {
                 // the small-signal diffusion capacitance includes gmin:

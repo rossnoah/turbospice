@@ -217,10 +217,18 @@ impl Pattern {
         for v in y.iter_mut() {
             *v = T::zero();
         }
-        for c in 0..self.n {
-            for p in self.col_ptr[c]..self.col_ptr[c + 1] {
-                let r = self.row_idx[p];
-                y[r] += vals[self.handle[p]] * x[c];
+        let n = self.n;
+        // the handles are 0..nnz and the rows below n (see `build`)
+        assert!(vals.len() >= self.nnz() && x.len() >= n && y.len() >= n);
+        assert!(self.col_ptr.len() == n + 1 && self.handle.len() == self.row_idx.len());
+        for c in 0..n {
+            let xc = x[c];
+            let (a, b) = (self.col_ptr[c], self.col_ptr[c + 1]);
+            for (&r, &h) in self.row_idx[a..b].iter().zip(&self.handle[a..b]) {
+                // SAFETY: `r < n <= y.len()` and `h < nnz <= vals.len()`
+                // (asserted above; `build` makes every row index below n
+                // and the handles a permutation of 0..nnz)
+                unsafe { *y.get_unchecked_mut(r) += *vals.get_unchecked(h) * xc };
             }
         }
     }
