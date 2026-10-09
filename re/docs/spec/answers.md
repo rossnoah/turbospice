@@ -567,6 +567,8 @@ preprocessing, Xj, Ld, Nfs, Ucrit/Uexp, Delta, Neff, Vmax, Theta, Eta, Kappa) to
   digits at 250–500 °C; level 6 runs too.
 - Observed with these probes: with `.dc` and `.step param vb list 0 -0.5 -1 -2`, LTspice runs
   the steps in the written order (run 1 has V(b)=0), while tspice sorts them ascending.
+- Level 6 has no instance `m`: `M6 d g 0 b N6 m=2 w=5u l=2u` with a level-6 model stops
+  LTspice with "Unknown parameter" under `m=2` (levels 1-3 take it). tspice accepts it.
 - `Wd` narrows the channel of levels 1, 2 and 3 (W−2·Wd); `Rds` sits between the internal
   drain and source (in series with Rd and Rs): with Rds=10k Rd=100 Rs=50 the off current at
   3 V is 3/10150.
