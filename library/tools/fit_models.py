@@ -363,13 +363,17 @@ def bjt_fit(b: dict) -> dict:
         forced = ic_s / ib_s
         return VT * math.log((1 + (forced + 1) / p["Br"]) / max(1 - forced / p["Bf"], 0.05))
 
-    ic_s, ib_s, typ_s, max_s = b["vcesat"][0]
-    if typ_s is None:
-        typ_s = 0.5 * max_s
-    rc = (typ_s - vsat0(ic_s, ib_s)) / ic_s
-    for ic_k, ib_k, _, max_k in b["vcesat"]:
-        if max_k is not None:
-            rc = min(rc, (0.8 * max_k - vsat0(ic_k, ib_k)) / ic_k)
+    if b["vcesat"]:
+        ic_s, ib_s, typ_s, max_s = b["vcesat"][0]
+        if typ_s is None:
+            typ_s = 0.5 * max_s
+        rc = (typ_s - vsat0(ic_s, ib_s)) / ic_s
+        for ic_k, ib_k, _, max_k in b["vcesat"]:
+            if max_k is not None:
+                rc = min(rc, (0.8 * max_k - vsat0(ic_k, ib_k)) / ic_k)
+    else:
+        # no saturation data (RF parts): a nominal collector resistance
+        rc = 2.0
     rc = max(rc, 0.01 if power else 0.1)
     # Rb from VBE(sat) at the largest base current (VBE(sat) = VBE + IB Rb)
     rb = 1.0 if power else 10.0
@@ -643,7 +647,9 @@ def mosfet_fit(m: dict) -> dict:
     isd, vsd_typ, vsd_max = m["vsd"]
     if vsd_typ is None:
         vsd_typ = 0.8 * vsd_max
-    n = 2.0 if m.get("gan") else 1.2
+    # body diode emission coefficient: GaN reverse conduction and the SiC PiN
+    # body diode (3 V knee) are far softer than a silicon junction
+    n = 2.0 if m.get("gan") else (4.0 if m.get("sic") else 1.2)
     rb = 0.25 * vsd_typ / isd
     is_d = isd / math.exp(0.75 * vsd_typ / (n * VT))
     p = {

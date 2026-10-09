@@ -76,6 +76,7 @@ class T:
         self.meas = []
         self.checks = []
         self.tstop = 2e-6
+        self.maxstep = None
         self.model_text = ""
 
     def add(self, *ls):
@@ -114,21 +115,29 @@ class T:
         wave = [sg for sg in sigs if sg not in ("I(Drr)", "I(Vlk)", "I(Vwm)")]
         h.append("* tspice: tier=tolerance vars=any" + (f" signals={','.join(wave)}" if wave else ""))
         body = [self.model_text.rstrip("\n")] + self.lines
-        tail = [f".tran 0 {g(self.tstop)} 0"] + save + self.meas + [".options numdgt=16 plotwinsize=0", ".end"]
+        tran = f".tran 0 {g(self.tstop)} 0" + (f" {g(self.maxstep)}" if self.maxstep else "")
+        tail = [tran] + save + self.meas + [".options numdgt=16 plotwinsize=0", ".end"]
         return "\n".join(h + body + tail) + "\n"
 
 
 # ----------------------------------------------------------------- fixtures
 
 
-def cap_ramp(t: T, tag: str, part: str, vr: float, inst: str, pol: int = 1, slope: float = 1e6):
-    """Reverse-biased diode, bias ramped through vr: C = |I|/slope at vr."""
+def cap_ramp(t: T, tag: str, part: str, vr: float, inst: str, pol: int = 1, slope: float = 1e6,
+             leak: bool = False):
+    """Reverse-biased diode, bias ramped through vr: C = |I|/slope at vr.
+    With `leak`, the DC reverse current before the ramp is subtracted (for
+    Schottky diodes whose leakage is comparable to C*slope)."""
     v0, v1 = vr - 0.1, vr + 0.1
     dt = (v1 - v0) / slope
     t.add(f"V{tag} {tag} 0 PWL(0 {g(pol * v0)} 1u {g(pol * v0)} {g(1e-6 + dt)} {g(pol * v1)})")
     t.add(f"{inst} 0 {tag} {part}" if pol > 0 else f"{inst} {tag} 0 {part}")
     t.m(f"i{tag} find I(V{tag}) when V({tag})={g(pol * vr)}")
-    t.m(f"{tag} param abs(i{tag})/{g(slope)}")
+    if leak:
+        t.m(f"i{tag}0 find I(V{tag}) at=0.5u")
+        t.m(f"{tag} param abs(i{tag}-i{tag}0)/{g(slope)}")
+    else:
+        t.m(f"{tag} param abs(i{tag})/{g(slope)}")
 
 
 def time_grid(t: T, start: float, span: float, dt: float):
@@ -194,7 +203,7 @@ def diode_test(d: dict) -> T:
         t.check("irv", "max", [imax], f"IR at VR = {g(vr)} V (limit)")
     c, vr = d["ct"]
     t.add(f"* junction capacitance at VR = {g(vr)} V (ramp 0.2 V/us through the bias point)")
-    cap_ramp(t, "ct", n, vr, "Dct")
+    cap_ramp(t, "ct", n, vr, "Dct", leak=bool(d.get("ct_leak_sub")))
     lim = d.get("ct_max")
     t.check("ct", "typ", [c, 0.1], f"CT at VR = {g(vr)} V, 1 MHz")
     if lim:
@@ -422,7 +431,8 @@ def jfet_test(j: dict) -> T:
 
 
 def mos_test(m: dict) -> T:
-    t = T(m, "mosfet", f"{m['pol']}-channel {'GaN FET' if m.get('gan') else 'power MOSFET'} (VDMOS)", "library/cmp/standard.mos")
+    kind = 'GaN FET' if m.get('gan') else ('SiC power MOSFET' if m.get('sic') else 'power MOSFET')
+    t = T(m, "mosfet", f"{m['pol']}-channel {kind} (VDMOS)", "library/cmp/standard.mos")
     t.model_text = fm.mosfet(m)
     n = m["name"]
     s = S[m["pol"]]
@@ -462,13 +472,20 @@ def mos_test(m: dict) -> T:
         t.check(f"idt{k}", "typ", [i, 0.15], f"ID at VGS = {g(vgs)} V, VDS = 3 V (transfer curve)")
     isd, vsd_typ, vsd_max = m["vsd"]
     t.add(f"* body diode at IS = {g(isd)} A, breakdown at 250 uA")
-    t.add(f"Isd 0 sd {g(s * isd)}", f"Msd 0 sd sd {n}")
+    vsd_vgs = m.get("vsd_vgs")
+    if vsd_vgs is not None:
+        # the datasheet holds the gate negative (SiC: the channel would
+        # otherwise conduct in the third quadrant)
+        t.add(f"Isd 0 sd {g(s * isd)}", f"Vgsd gsd sd {g(s * vsd_vgs)}", f"Msd 0 gsd sd {n}")
+    else:
+        t.add(f"Isd 0 sd {g(s * isd)}", f"Msd 0 sd sd {n}")
     t.m("vsd0 find V(sd) at=0.5u")
     t.m("vsd param abs(vsd0)")
+    cond = f"VSD at IS = {g(isd)} A" + (f", VGS = {g(vsd_vgs)} V" if vsd_vgs is not None else "")
     if vsd_max is not None:
-        t.check("vsd", "max", [vsd_max], f"VSD at IS = {g(isd)} A (limit)")
+        t.check("vsd", "max", [vsd_max], f"{cond} (limit)")
     if vsd_typ is not None:
-        t.check("vsd", "typ", [vsd_typ, 0.1], f"VSD at IS = {g(isd)} A (typical)")
+        t.check("vsd", "typ", [vsd_typ, m.get("vsd_tol", 0.1)], f"{cond} (typical)")
     if s > 0:
         t.add(f"Ibv 0 bv {g(s * 250e-6)}", f"Mbv bv 0 0 {n}")
         t.m("vbr0 find V(bv) at=0.5u")
@@ -506,6 +523,9 @@ def mos_test(m: dict) -> T:
             t.check(c, "max", [mx], f"{c.capitalize()} at VDS = {g(vc)} V (limit)")
     qg = m.get("qg")
     t.tstop = 4e-6
+    # a maximum step where the default (tstop/50) leaves the capacitance
+    # ramps too coarse for a large nonlinear Coss (SiC parts)
+    t.maxstep = m.get("maxstep")
     if qg:
         qref = qg["typ"] if qg["typ"] is not None else qg["max"]
         ig = qref / 10e-6
@@ -813,6 +833,8 @@ def index() -> int:
         what = KIND[t.family]
         if t.family in ("bjt", "darlington", "jfet", "mosfet"):
             what = f"{what} {p['pol']}"
+        if t.family == "mosfet" and (p.get("gan") or p.get("sic")):
+            what = f"{'GaN FET' if p.get('gan') else 'SiC MOSFET'} {p['pol']}"
         if t.family == "diode":
             what = {"silicon": "Diode", "fastrecovery": "Fast rectifier", "schottky": "Schottky", "LED": "LED"}[p["type"]]
         rows.append(f"| {p['name']} | {what} | {p['mfg'].replace('_', ' ')} | `{model_file}` | `{symbol_for(t)}` | {p['ds']} | {status} | {lt} |")

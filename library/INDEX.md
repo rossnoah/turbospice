@@ -94,6 +94,19 @@ checked within ±5 to 35% depending on the quantity, and limits are checked as l
 | LED_Green | LED | Cree | `cmp/standard.dio` | `LED` | Cree C503B-GAN (5 mm InGaN green) | pass 6/6 |  |
 | LED_Blue | LED | Cree | `cmp/standard.dio` | `LED` | Cree C503B-BAN (5 mm InGaN blue) | pass 6/6 |  |
 | LED_White | LED | Cree | `cmp/standard.dio` | `LED` | Cree C503D-WAN (5 mm InGaN white) | pass 6/6 |  |
+| SS34 | Schottky | Vishay | `cmp/standard.dio` | `schottky` | Vishay SS32-SS36 (document 88751, rev. 23-Apr-2020) | pass 7/7 |  |
+| B140 | Schottky | Diodes Inc. | `cmp/standard.dio` | `schottky` | Diodes Inc. B120/B-B160/B (DS13002 Rev. 20-2) | pass 7/7 |  |
+| BAT43 | Schottky | Vishay | `cmp/standard.dio` | `schottky` | Vishay BAT42/BAT43 (document 85660, rev. 2.2) | pass 7/7 |  |
+| MBR0520L | Schottky | onsemi | `cmp/standard.dio` | `schottky` | onsemi/Fairchild MBR0520L (Rev. 1.1.0) | pass 7/7 |  |
+| 1N5820 | Schottky | onsemi | `cmp/standard.dio` | `schottky` | onsemi 1N5820/1N5821/1N5822 (1N5820/D, Rev. 11) | pass 7/7 |  |
+| 1N5821 | Schottky | onsemi | `cmp/standard.dio` | `schottky` | onsemi 1N5820/1N5821/1N5822 (1N5820/D, Rev. 11) | pass 7/7 |  |
+| UF4001 | Fast rectifier | Vishay | `cmp/standard.dio` | `diode` | Vishay UF4001-UF4007 (document 88755, rev. 06-Apr-2020) | pass 8/8 |  |
+| UF4002 | Fast rectifier | Vishay | `cmp/standard.dio` | `diode` | Vishay UF4001-UF4007 (document 88755, rev. 06-Apr-2020) | pass 8/8 |  |
+| UF4003 | Fast rectifier | Vishay | `cmp/standard.dio` | `diode` | Vishay UF4001-UF4007 (document 88755, rev. 06-Apr-2020) | pass 8/8 |  |
+| UF4004 | Fast rectifier | Vishay | `cmp/standard.dio` | `diode` | Vishay UF4001-UF4007 (document 88755, rev. 06-Apr-2020) | pass 8/8 |  |
+| UF4005 | Fast rectifier | Vishay | `cmp/standard.dio` | `diode` | Vishay UF4001-UF4007 | pass 8/8 |  |
+| UF4006 | Fast rectifier | Vishay | `cmp/standard.dio` | `diode` | Vishay UF4001-UF4007 | pass 8/8 |  |
+| MUR120 | Fast rectifier | onsemi | `cmp/standard.dio` | `diode` | onsemi MUR105-MUR160 (MUR120/D, Rev. 13) | pass 8/8 |  |
 | BZX84C2V4 | Zener | onsemi | `cmp/standard.dio` | `zener` | onsemi BZX84C2V4LT1 series | pass 6/6 |  |
 | BZX84C2V7 | Zener | onsemi | `cmp/standard.dio` | `zener` | onsemi BZX84C2V4LT1 series | pass 6/6 |  |
 | BZX84C3V0 | Zener | onsemi | `cmp/standard.dio` | `zener` | onsemi BZX84C2V4LT1 series | pass 6/6 |  |
@@ -200,6 +213,15 @@ checked within ±5 to 35% depending on the quantity, and limits are checked as l
 | PMBT3906 | BJT PNP | Nexperia | `cmp/standard.bjt` | `pnp` | Nexperia PMBT3906 | pass 12/12 |  |
 | PMBT2222A | BJT NPN | Nexperia | `cmp/standard.bjt` | `npn` | Nexperia PMBT2222A | pass 12/12 |  |
 | PMBT2907A | BJT PNP | Nexperia | `cmp/standard.bjt` | `pnp` | Nexperia PMBT2907A | pass 12/12 |  |
+| TIP41C | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi TIP41/TIP42 series (TIP41A/D, Rev. 12) | pass 10/10 |  |
+| TIP42C | BJT PNP | onsemi | `cmp/standard.bjt` | `pnp` | onsemi TIP41/TIP42 series (TIP41A/D, Rev. 12) | pass 10/10 |  |
+| D44H11 | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi D44H/D45H series (D44H/D, Rev. 14) | pass 7/7 |  |
+| D45H11 | BJT PNP | onsemi | `cmp/standard.bjt` | `pnp` | onsemi D44H/D45H series (D44H/D, Rev. 14) | pass 7/7 |  |
+| MJL3281A | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi MJL3281A/MJL1302A (MJL3281A/D, Rev. 12) | pass 9/9 |  |
+| MJL1302A | BJT PNP | onsemi | `cmp/standard.bjt` | `pnp` | onsemi MJL3281A/MJL1302A (MJL3281A/D, Rev. 12) | pass 9/9 |  |
+| MPSH10 | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi/Fairchild MPSH10/MMBTH10 (Rev. B) | pass 9/9 |  |
+| MMBTH10 | BJT NPN | onsemi | `cmp/standard.bjt` | `npn` | onsemi/Fairchild MPSH10/MMBTH10 (Rev. B) | pass 9/9 |  |
+| BFR92P | BJT NPN | Infineon | `cmp/standard.bjt` | `npn` | Infineon BFR92P (2013-11-21) | pass 2/2 |  |
 | TIP120 | Darlington NPN | onsemi | `sub/TIP120.sub` | `Discretes\npn_darlington` | onsemi TIP120-TIP127 (TIP120/D, Rev. 9) | pass 6/6 |  |
 | TIP122 | Darlington NPN | onsemi | `sub/TIP122.sub` | `Discretes\npn_darlington` | onsemi TIP120-TIP127 (TIP120/D, Rev. 9) | pass 6/6 |  |
 | TIP125 | Darlington PNP | onsemi | `sub/TIP125.sub` | `Discretes\pnp_darlington` | onsemi TIP120-TIP127 (TIP120/D, Rev. 9) | pass 6/6 |  |
@@ -240,7 +262,18 @@ checked within ±5 to 35% depending on the quantity, and limits are checked as l
 | FQP30N06L | MOSFET N | onsemi | `cmp/standard.mos` | `nmos` | onsemi FQP30N06L | pass 17/17 |  |
 | IRF9540N | MOSFET P | Infineon | `cmp/standard.mos` | `pmos` | Infineon/IR IRF9540NPbF | pass 10/10 |  |
 | IRF4905 | MOSFET P | Infineon | `cmp/standard.mos` | `pmos` | Infineon/IR IRF4905PbF | pass 10/10 |  |
-| EPC2045 | MOSFET N | EPC | `cmp/standard.mos` | `nmos` | EPC EPC2045 eGaN FET (rev. 2025-02-04) | pass 15/15 |  |
+| EPC2045 | GaN FET N | EPC | `cmp/standard.mos` | `nmos` | EPC EPC2045 eGaN FET (rev. 2025-02-04) | pass 15/15 |  |
+| AO3401A | MOSFET P | AOS | `cmp/standard.mos` | `pmos` | Alpha & Omega AO3401A (Rev 3.1, December 2023) | pass 15/15 |  |
+| DMG2302U | MOSFET N | Diodes Inc. | `cmp/standard.mos` | `nmos` | Diodes Inc. DMG2302U (DS31838 Rev. 5-3) | pass 12/12 |  |
+| DMP2305U | MOSFET P | Diodes Inc. | `cmp/standard.mos` | `pmos` | Diodes Inc. DMP2305U (DS31737 Rev. 8-2) | pass 14/14 |  |
+| IRLML2502 | MOSFET N | Infineon | `cmp/standard.mos` | `nmos` | Infineon/IR IRLML2502PbF | pass 13/13 |  |
+| IRLML6402 | MOSFET P | Infineon | `cmp/standard.mos` | `pmos` | Infineon/IR IRLML6402PbF | pass 13/13 |  |
+| BSS123 | MOSFET N | onsemi | `cmp/standard.mos` | `nmos` | onsemi BSS123 (BSS123/D, Rev. 12) | pass 16/16 |  |
+| NTR4101P | MOSFET P | onsemi | `cmp/standard.mos` | `pmos` | onsemi NTR4101P (NTR4101P/D, Rev. 13) | pass 16/16 |  |
+| EPC2036 | GaN FET N | EPC | `cmp/standard.mos` | `nmos` | EPC EPC2036 eGaN FET (2022) | pass 16/16 |  |
+| EPC2001C | GaN FET N | EPC | `cmp/standard.mos` | `nmos` | EPC EPC2001C eGaN FET (2025) | pass 16/16 |  |
+| C3M0065090D | SiC MOSFET N | Wolfspeed | `cmp/standard.mos` | `nmos` | Wolfspeed C3M0065090D SiC MOSFET (Rev. 08, September 2024) | pass 11/11 |  |
+| C3M0280090D | SiC MOSFET N | Wolfspeed | `cmp/standard.mos` | `nmos` | Wolfspeed C3M0280090D SiC MOSFET (Rev. 05, September 2024) | pass 11/11 |  |
 | IRGB4062 | IGBT | Infineon | `models/igbt.lib` | `Misc\nigbt` | Infineon/IR IRGB4062DPbF (2013-07-17), IGBT section only (the co-packed diode is not modelled) | pass 5/5 |  |
 <!-- discretes:end -->
 
