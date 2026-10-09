@@ -1,0 +1,9 @@
+* PWL corner reached by a step that starts on a PULSE corner
+* tspice: tier=tolerance points=0 signals=V(a),V(b) reason="the 10 ns step from the PULSE corner at 5.01u into the PWL corner at 5.02u is followed by 1 ns (0.1 x the step taken), then doubling"
+Vt t 0 PULSE(0 1 2u 10n 10n 3u 8u)
+V1 a 0 PWL(0 0 1u 1 5.02u 1 5.3u 0.5 6u 0.2)
+R1 a b 1k
+C1 b 0 1n
+.tran 0 9u 0 100n
+.options numdgt=16 plotwinsize=0
+.end

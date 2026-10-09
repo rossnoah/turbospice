@@ -243,7 +243,11 @@ S and W switches at several dTmax. tspice-sim now reproduces the R-C/PULSE/PWL g
 - **PWL corners (and Tstart)** are SPICE3 breakpoints: the step is clipped to land on them,
   the next step is backward Euler with h = 0.1·min(interrupted step capped at hmax, distance to
   the next breakpoint), then doubling (respwl: 1.95e-8 after a 1.95e-7 step; 5e-10 when the next
-  corner is 5 ns away).
+  corner is 5 ns away). When the step into the corner started on a PULSE corner, the
+  interrupted step is the step taken (`timestep/pwl_corner_after_pulse`: PULSE corner at 5.01u,
+  PWL corner at 5.02u, hmax 100n: 10 ns into the PWL corner, then 1 ns, 2 ns, 4 ns ...; the
+  planned step would give 10 ns). Using the step taken after every kind of point breaks 29
+  other harness cases.
 - **PULSE corners are not breakpoints:** they are landed on, but the integration stays
   trapezoidal and is not cut. The step after the corner is min(max(2h, rest of the step that
   the corner interrupted), h_LTE), the interrupted step being uncapped by hmax (e.g. at 0.8 µs

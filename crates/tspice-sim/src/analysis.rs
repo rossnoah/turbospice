@@ -794,6 +794,8 @@ fn tran(
     let mut rescue_at: Option<f64> = None;
     let no_rescue = std::env::var_os("TSPICE_NO_RESCUE").is_some();
     let debug = std::env::var_os("TSPICE_DEBUG_TRAN").is_some();
+    // the last accepted point is a PULSE corner (see the breakpoint restart)
+    let mut at_corner = false;
     while t < tstop * (1.0 - 1e-12) {
         if opts.cancelled() {
             // an untimed .savestate also saves on cancel
@@ -804,6 +806,7 @@ fn tran(
         }
         // `h` is the planned step, not yet capped by hmax
         let plan = h;
+        let from_corner = at_corner;
         // From Tstart on the step is also capped at (Tstop - Tstart)/250
         // (oracle: `.tran 0 2m 0.5m 0.25m` steps 6 us after 0.5 ms,
         // `.tran 0 2m 1m 0.25m` 4 us; without Tstart the SINE limit rules)
@@ -1111,7 +1114,12 @@ fn tran(
             order = 1;
             let nb = next_hard(eng, t).min(tstop);
             let gap = if nb > t { nb - t } else { hmax };
-            hnew = hnew.min(0.1 * plan.min(hmax).min(gap));
+            // A step that starts on a PULSE corner and is cut by the
+            // breakpoint counts as interrupted at its own length (oracle:
+            // PULSE corner at 5.01u, PWL corner at 5.02u, hmax 100n: the
+            // 10 ns step into the PWL corner is followed by 1 ns, not 10 ns)
+            let base = if from_corner { hstep } else { plan };
+            hnew = hnew.min(0.1 * base.min(hmax).min(gap));
         }
         if !was_first {
             let rest = trip_rest.take();
@@ -1137,6 +1145,7 @@ fn tran(
         intent = intent_next.max(hnew);
         next_bp = next_hard(eng, t);
         next_cn = next_corner(eng, t);
+        at_corner = hit_corner;
         h = hnew.max(hmin);
         for s in saves.iter_mut() {
             if let Some(ts) = s.1
