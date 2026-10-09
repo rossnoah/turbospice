@@ -1,0 +1,21 @@
+* TL431 small-signal voltage amplification vs frequency, test circuit of TI SLVS543S Fig. 6-11:
+* 232 ohm from the supply to the cathode (output), 15 k cathode-REF and 8.25 k REF-GND, the
+* AC source drives REF through 9 uF; IKA = 10 mA. Av = |V(out)/V(src)| (Fig. 6-10).
+.options tnom=25
+.temp 25
+.lib TL431.sub
+* supply chosen for IKA = 10 mA: VKA = 2.495 * (1 + 15/8.25) = 7.03 V
+Vcc vcc 0 9.42
+R232 vcc out 232
+X1 out 0 ref TL431
+R15 out ref 15k
+R825 ref 0 8.25k
+C9 src ref 9u
+Vs src 0 DC 0 AC 1
+.ac dec 50 100 10Meg
+.meas ac a1k find mag(V(out)) at=1k
+.meas ac a10k find mag(V(out)) at=10k
+.meas ac a100k find mag(V(out)) at=100k
+.meas ac a1meg find mag(V(out)) at=1Meg
+.meas ac fu when mag(V(out))=1
+.end

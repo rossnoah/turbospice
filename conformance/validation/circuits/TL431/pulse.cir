@@ -1,0 +1,15 @@
+* TL431 pulse response, test circuit of TI SLVS543S Fig. 6-15: 0-5 V pulse generator
+* (100 kHz, 50 ohm termination) through 220 ohm into the cathode, REF tied to the cathode
+* (VKA = Vref). Fig. 6-14: the output jumps to ~1.85 V at the edge and settles at ~2.47 V
+* within 0.55 us; vjump is 50 ns after the edge, v2u 2 us after it.
+.options tnom=25
+.temp 25
+.lib TL431.sub
+Vg in 0 PULSE(0 5 1u 5n 5n 5u 10u)
+Rt in 0 50
+R220 in out 220
+X1 out 0 out TL431
+.tran 0 8u 0 2n
+.meas tran vjump find V(out) at=1.05u
+.meas tran v2u find V(out) at=3u
+.end
