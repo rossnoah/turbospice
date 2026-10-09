@@ -1,5 +1,4 @@
 * coverage: .options gfloat sets the floating-node conductance (options.md gfloat)
-* tspice: tier=known-diff reason="LTspice limits gfloat to gmin (gfloat=1e-9 acts as 1e-12); we apply 1e-9"
 I1 0 a 1u
 C1 a 0 1p
 .options gfloat=1e-9

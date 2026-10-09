@@ -6,6 +6,7 @@ mod devices;
 mod directives;
 mod frame;
 mod load;
+mod machine;
 mod param_tables;
 mod params;
 mod sources;
@@ -483,9 +484,11 @@ fn build_run(
         ports: Default::default(),
         chain: vec![root],
         frame: &frame,
+        frames: vec![&frame],
         depth: 0,
     };
     b.instantiate(&inst);
+    machine::machines(&mut b, &inst, &dirs);
     directives::outputs(&mut b, &frame, &dirs);
     b.collapse_pins();
     directives::check_analyses(&b, &dirs);

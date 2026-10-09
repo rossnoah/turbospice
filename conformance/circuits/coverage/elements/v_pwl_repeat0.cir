@@ -1,5 +1,4 @@
 * V PWL REPEAT blocks whose first time point is 0 (repetitions join end to start)
-* tspice: tier=known-diff reason="PWL REPEAT block whose first time is 0 is rejected by tspice (Monotonically increasing value expected); LTspice joins the repetitions"
 V4 d 0 PWL REPEAT FOR 3 (0 0 1u 1 2u 0) ENDREPEAT
 V5 e 0 PWL REPEAT FOREVER (0 0 0.5u 1 1u 0) ENDREPEAT
 R4 d 0 1k

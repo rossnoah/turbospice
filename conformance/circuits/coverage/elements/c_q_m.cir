@@ -1,5 +1,4 @@
 * C nonlinear charge Q= with m=2 (vs the same cap without m)
-* tspice: tier=known-diff reason="m= on a Q= capacitor is ignored by tspice (LTspice scales the charge by m)"
 V1 a 0 SINE(0 2 100k)
 R2 a c 1k
 C2 c 0 Q=100p*x m=2

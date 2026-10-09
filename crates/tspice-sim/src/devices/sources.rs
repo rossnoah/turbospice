@@ -39,7 +39,12 @@ fn waveform_of(e: &Element) -> Result<Waveform, SimError> {
         Some(s) => s.clone(),
         None => SourceSpec::Dc(param(e, &["dc", "value", "v", "i"]).unwrap_or(0.0)),
     };
-    Waveform::from_spec(&spec).map_err(|m| SimError::Setup(format!("{}: {m}", e.name)))
+    let mut w =
+        Waveform::from_spec(&spec).map_err(|m| SimError::Setup(format!("{}: {m}", e.name)))?;
+    if let Waveform::Pulse { halfsine, .. } = &mut w {
+        *halfsine = e.flags.iter().any(|f| f == "halfsine");
+    }
+    Ok(w)
 }
 
 #[derive(Debug, Clone)]
@@ -90,6 +95,9 @@ struct Trigger {
     acc: Option<((f64, f64), (f64, f64))>,
     /// Time of the last load (the trial point).
     trial_time: f64,
+    /// The corner the source had scheduled when the trigger turned it off,
+    /// for the next step only (see `accept`).
+    pending_bp: f64,
 }
 
 impl Trigger {
@@ -150,6 +158,7 @@ impl VSourceGroup {
                 ),
                 acc: None,
                 trial_time: 0.0,
+                pending_bp: f64::INFINITY,
             }),
         });
         Ok(())
@@ -163,6 +172,15 @@ impl VSource {
             Some(tr) if !tr.on => None,
             Some(tr) => Some(t - tr.t0),
             None => Some(t),
+        }
+    }
+    /// Next corner of the waveform after `t` in circuit time.
+    fn next_bp(&self, t: f64) -> f64 {
+        match &self.trig {
+            None => self.wave.next_breakpoint(t),
+            Some(tr) if tr.on => self.wave.next_breakpoint_triggered(t - tr.t0) + tr.t0,
+            Some(tr) if tr.pending_bp > t => tr.pending_bp,
+            Some(_) => f64::INFINITY,
         }
     }
     fn value(&self, c: &LoadCtx) -> f64 {
@@ -264,6 +282,16 @@ impl DeviceGroup for VSourceGroup {
                     tr.acc = Some(((v, time), tr.acc.map_or((v, time), |(a0, _)| a0)));
                 }
                 let on = tr.eval(x, time);
+                // The step right after the trigger turns the source off still
+                // stops at the corner the source had scheduled (oracle,
+                // coverage/elements/v_trigger: off at a PULSE's fall start, a
+                // point at the fall end 10 ns later follows; a corner further
+                // away than that step is not visited).
+                tr.pending_bp = if !on && tr.on {
+                    d.wave.next_breakpoint_triggered(time - tr.t0) + tr.t0
+                } else {
+                    f64::INFINITY
+                };
                 if on && !tr.on {
                     tr.t0 = time;
                 }
@@ -282,6 +310,7 @@ impl DeviceGroup for VSourceGroup {
                 // state at the operating point (time 0)
                 tr.on = tr.eval(c.x, 0.0);
                 tr.t0 = 0.0;
+                tr.pending_bp = f64::INFINITY;
             }
             c.add(d.hkcl[0], 1.0);
             c.add(d.hkcl[1], -1.0);
@@ -347,20 +376,14 @@ impl DeviceGroup for VSourceGroup {
         self.devs
             .iter()
             .filter(|d| !d.wave.soft_corners())
-            .map(|d| match d.local(t) {
-                Some(l) => d.wave.next_breakpoint(l) + (t - l),
-                None => f64::INFINITY,
-            })
+            .map(|d| d.next_bp(t))
             .fold(f64::INFINITY, f64::min)
     }
     fn next_corner(&self, t: f64) -> f64 {
         self.devs
             .iter()
             .filter(|d| d.wave.soft_corners())
-            .map(|d| match d.local(t) {
-                Some(l) => d.wave.next_breakpoint(l) + (t - l),
-                None => f64::INFINITY,
-            })
+            .map(|d| d.next_bp(t))
             .fold(f64::INFINITY, f64::min)
     }
     fn step_hint(&self, t: f64) -> f64 {
@@ -381,9 +404,9 @@ impl DeviceGroup for VSourceGroup {
             .fold(f64::INFINITY, f64::min);
         (f, f64::INFINITY)
     }
-    fn resolve_tran(&mut self, tstep: f64, tstop: f64) {
+    fn resolve_tran(&mut self, hmax: f64, tstop: f64) {
         for d in &mut self.devs {
-            d.wave.resolve_tran(tstep, tstop);
+            d.wave.resolve_tran(hmax, tstop);
         }
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {
@@ -394,14 +417,21 @@ impl DeviceGroup for VSourceGroup {
             });
         }
     }
-    fn eval_outputs(&self, x: &[f64], _st: &States, out: &mut Vec<f64>) {
+    // I(V) is the terminal current: the Cpar current is included (oracle,
+    // coverage/elements/v_rser_cpar_tran).
+    fn eval_outputs(&self, x: &[f64], st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
-            out.push(x[d.br]);
+            let mut i = x[d.br];
+            if d.cpar != 0.0 {
+                i += st.s[0][d.qpar + 1];
+            }
+            out.push(i);
         }
     }
-    fn eval_outputs_ac(&self, x: &[Complex64], _omega: f64, out: &mut Vec<Complex64>) {
+    fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {
+        let j = Complex64::new(0.0, omega);
         for d in &self.devs {
-            out.push(x[d.br]);
+            out.push(x[d.br] + (x[d.a] - x[d.b]) * (j * d.cpar));
         }
     }
     fn set_dc_override(&mut self, name: &str, value: Option<f64>) -> bool {
@@ -558,9 +588,9 @@ impl DeviceGroup for ISourceGroup {
             .fold(f64::INFINITY, f64::min);
         (f, f64::INFINITY)
     }
-    fn resolve_tran(&mut self, tstep: f64, tstop: f64) {
+    fn resolve_tran(&mut self, hmax: f64, tstop: f64) {
         for d in &mut self.devs {
-            d.wave.resolve_tran(tstep, tstop);
+            d.wave.resolve_tran(hmax, tstop);
         }
     }
     fn outputs(&self, out: &mut Vec<OutVar>) {

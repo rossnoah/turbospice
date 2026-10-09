@@ -1,5 +1,4 @@
 * coverage: .mach/.endmach abbreviations, tripdt argument, combinational machine without states, differential output (dot-commands.md 6.2)
-* tspice: tier=known-diff reason=".machine outputs are not driven (always 0)"
 V1 in 0 SIN(0 1 1k)
 R1 o 0 1k
 R2 p q 1k

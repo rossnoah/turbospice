@@ -61,6 +61,7 @@ pub(crate) fn source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementS
         }
         *wave = Some(w);
     };
+    let mut r_span: Option<Span> = None;
     while i < rest.len() {
         let a = &rest[i];
         i += 1;
@@ -231,12 +232,43 @@ pub(crate) fn source<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, el: &ElementS
                         apply_named(b, inst, &mut e, key, value);
                     }
                 }
+                // `I1 a b R=500`: a resistor (oracle: I = V(a,b)/R).
+                "r" if el.letter == 'i' => match frame.num(value) {
+                    Ok(r) => {
+                        r_span = Some(a.span);
+                        let (a1, a2) = (
+                            b.c.nodes[n1 as usize].clone(),
+                            b.c.nodes[n2 as usize].clone(),
+                        );
+                        e.exprs.insert(
+                            "i".into(),
+                            Expr::Binary(
+                                tspice_expr::BinaryOp::Div,
+                                Box::new(Expr::Voltage(a1, Some(a2))),
+                                Box::new(Expr::Num(r)),
+                            ),
+                        );
+                    }
+                    Err(()) => return,
+                },
                 _ => apply_named(b, inst, &mut e, key, value),
             },
             ArgKind::Group(_) | ArgKind::Str(_) | ArgKind::List(_) => {
                 b.error(DiagCode::Syntax, "Unknown parameter", a.span);
             }
         }
+    }
+    // `I1 a b 1m R=2k` is fatal in LTspice (oracle): R= makes the source a
+    // resistor and cannot be combined with a current.
+    if let Some(sp) = r_span
+        && (dc.is_some() || dc_expr.is_some() || wave.is_some())
+    {
+        b.error(
+            DiagCode::BadValue,
+            "Current specified with a resistance for load current.",
+            sp,
+        );
+        return;
     }
     // Source stepping (`.step V1 ...`) replaces the DC value.
     if let Some(v) = b.source_overrides.get(&e.name) {
@@ -523,9 +555,32 @@ fn pwl_seq<'s>(
                 );
                 return None;
             }
+            // A block whose first time is 0 starts on the previous point:
+            // LTspice joins the two when their values agree and rejects the
+            // source when they differ (oracle).
             for k in 0..n {
-                for p in &inner {
-                    pts.push((base + k as f64 * period + p.0, p.1));
+                for (j, p) in inner.iter().enumerate() {
+                    let at = (base + k as f64 * period + p.0, p.1);
+                    if let Some(last) = pts.last()
+                        && at.0 == last.0
+                    {
+                        if at.1 != last.1 {
+                            let msg = if k == 0 {
+                                format!(
+                                    "Conflict: This value differs from the previous value ({}) at the same time point.",
+                                    last.1
+                                )
+                            } else {
+                                "Conflict: Last value differs from first value.".to_string()
+                            };
+                            b.error(DiagCode::BadValue, msg, t.span);
+                            return None;
+                        }
+                        if j == 0 {
+                            continue;
+                        }
+                    }
+                    pts.push(at);
                 }
             }
             continue;

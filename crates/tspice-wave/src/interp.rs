@@ -161,6 +161,12 @@ pub fn crossings_of(x: &[f64], d: &[f64]) -> Vec<(f64, Edge)> {
         last_sign = Some(pos);
         zero_start = None;
     }
+    // ending on the level counts, at the first sample of the final run
+    // (oracle, coverage/directives/meas_when_endpoint: `.dc V1 0 2 0.5`,
+    // `WHEN V(a)=2` is met AT 2)
+    if let (Some(prev), Some(z)) = (last_sign, zero_start) {
+        out.push((x[z], if prev { Edge::Fall } else { Edge::Rise }));
+    }
     out
 }
 

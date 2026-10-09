@@ -151,7 +151,12 @@ fn lex(src: &str) -> Result<Vec<Tok>, String> {
         if c.is_alphabetic() || c == '_' || c == '\u{3c0}' {
             let st = i;
             while i < s.len()
-                && (s[i].is_alphanumeric() || s[i] == '_' || s[i] == '.' || s[i] == '$')
+                && (s[i].is_alphanumeric()
+                    || s[i] == '_'
+                    || s[i] == '.'
+                    || s[i] == '$'
+                    // `.tf` vectors: `v1#input_impedance`
+                    || s[i] == '#')
             {
                 i += 1;
             }
@@ -490,6 +495,13 @@ pub trait EvalEnv {
     fn run_env(&self, _run: usize) -> Option<Box<dyn EvalEnv + '_>> {
         None
     }
+    /// Trigonometric functions take and return degrees. LTspice's `.meas`
+    /// expressions do (oracle: `sin(pi/6)`=0.00913840, `atan(1)`=45, also on
+    /// complex `.ac` data). Off by default: the waveform-expression vectors
+    /// shared with the app (`tests/data/wave_expr_vectors.json`) use radians.
+    fn trig_degrees(&self) -> bool {
+        false
+    }
 }
 
 /// Call name the parser uses for the step-selection operator `x@k`.
@@ -730,6 +742,7 @@ fn call(name: &str, args: &[Expr], env: &dyn EvalEnv) -> Result<Value, String> {
     };
     let arg = |i: usize| vals[i].clone();
     let deg = 180.0 / std::f64::consts::PI;
+    let tdeg = if env.trig_degrees() { deg } else { 1.0 };
     let ln10 = std::f64::consts::LN_10;
     let one = |f: &dyn Fn(C) -> C| -> Result<Value, String> {
         need(1)?;
@@ -782,12 +795,14 @@ fn call(name: &str, args: &[Expr], env: &dyn EvalEnv) -> Result<Value, String> {
                 c.ln() / std::f64::consts::LN_10
             }
         }),
-        "sin" => one(&|c| c.sin()),
-        "cos" => one(&|c| c.cos()),
-        "tan" => one(&|c| c.tan()),
-        "asin" | "arcsin" => one(&|c| c.asin()),
-        "acos" | "arccos" => one(&|c| c.acos()),
-        "atan" | "arctan" => one(&|c| c.atan()),
+        // degrees in `.meas` (see [`EvalEnv::trig_degrees`]); the
+        // hyperbolic functions are unchanged
+        "sin" => one(&|c| (c / tdeg).sin()),
+        "cos" => one(&|c| (c / tdeg).cos()),
+        "tan" => one(&|c| (c / tdeg).tan()),
+        "asin" | "arcsin" => one(&|c| c.asin() * tdeg),
+        "acos" | "arccos" => one(&|c| c.acos() * tdeg),
+        "atan" | "arctan" => one(&|c| c.atan() * tdeg),
         "sinh" => one(&|c| c.sinh()),
         "cosh" => one(&|c| c.cosh()),
         "tanh" => one(&|c| c.tanh()),
@@ -819,7 +834,9 @@ fn call(name: &str, args: &[Expr], env: &dyn EvalEnv) -> Result<Value, String> {
         }
         "atan2" => {
             need(2)?;
-            Ok(map2(arg(0), arg(1), |y, x| C::new(y.re.atan2(x.re), 0.0)))
+            Ok(map2(arg(0), arg(1), move |y, x| {
+                C::new(y.re.atan2(x.re) * tdeg, 0.0)
+            }))
         }
         "hypot" => {
             need(2)?;
@@ -882,6 +899,26 @@ fn call(name: &str, args: &[Expr], env: &dyn EvalEnv) -> Result<Value, String> {
             ))
         }
         "square" | "sqr" => one(&|c| c * c),
+        // table(x, x1, y1, x2, y2, ...): piecewise-linear lookup on the real
+        // parts, constant beyond the ends (oracle: `table(1.5,1,10,2,20)`=15).
+        "table" | "tbl" => {
+            if vals.len() < 3 || vals.len().is_multiple_of(2) {
+                return Err(format!("{name}() takes an odd number (>= 3) of arguments"));
+            }
+            let n = env.axis().len();
+            let at = |i: usize| -> C {
+                let pts: Vec<(f64, f64)> = vals[1..]
+                    .chunks(2)
+                    .map(|p| (p[0].at(i).re, p[1].at(i).re))
+                    .collect();
+                C::new(tspice_expr::interp(&pts, vals[0].at(i).re).0, 0.0)
+            };
+            if vals.iter().all(|v| matches!(v, Value::Scalar(_))) {
+                Ok(Value::Scalar(at(0)))
+            } else {
+                Ok(Value::Series((0..n).map(at).collect()))
+            }
+        }
         _ => Err(format!("unknown function {name}()")),
     }
 }

@@ -209,6 +209,9 @@ pub enum ElementKind {
     FraProbe,         // &
     /// Y: KSPICE lossy line (`.model txl`); LTspice accepts it.
     Txl,
+    /// A `.machine` block (states, rules, outputs; see
+    /// `elab::machine` for the element layout).
+    Machine,
 }
 
 #[derive(Debug, Clone, PartialEq)]

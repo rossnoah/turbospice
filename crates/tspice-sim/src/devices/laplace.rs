@@ -930,7 +930,7 @@ impl DeviceGroup for LaplaceGroup {
         }
         Ok(())
     }
-    fn resolve_tran(&mut self, _tstep: f64, tstop: f64) {
+    fn resolve_tran(&mut self, _hmax: f64, tstop: f64) {
         for d in &mut self.devs {
             if d.tran.is_ok() {
                 continue;

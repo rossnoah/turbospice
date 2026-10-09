@@ -60,6 +60,9 @@ struct Op {
 struct Mesfet {
     name: String,
     area: f64,
+    /// Instance `m`: each parallel device has its own gmin shunts (oracle,
+    /// coverage/elements/z_mesfet_m).
+    mult: f64,
     off: bool,
     m: MModel,
     vt: f64,
@@ -230,6 +233,7 @@ impl MesfetGroup {
         let mut dev = Mesfet {
             name: e.name.clone(),
             area: param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0),
+            mult: param(e, &["m"]).unwrap_or(1.0),
             off: has_flag(e, "off"),
             m,
             vt: 0.0,
@@ -309,7 +313,7 @@ impl DeviceGroup for MesfetGroup {
             } else {
                 [u[UGS], u[UGD], 0.0, 0.0]
             };
-            let (i, q, op) = d.eval(&u, gmin, prev);
+            let (i, q, op) = d.eval(&u, gmin * d.mult, prev);
             let pz = |x: D| Dual {
                 v: pol * x.v,
                 d: x.d,

@@ -206,9 +206,13 @@ impl<'a> Frame<'a> {
     }
 
     /// Evaluate to a number.
+    /// A value used by an instance is limited to +-1e200 (oracle,
+    /// coverage/directives/expr_param_clamp: `{1e250}` gives 1e200 and
+    /// `{(1e300*10)/1e100}` too, while `.param a=1e250` keeps its value:
+    /// `{a/1e100}` is 1e150).
     pub fn num(&self, a: &Arg) -> Result<f64, ()> {
         match self.eval_arg(a, a.span)? {
-            Value::Num(v) => Ok(v),
+            Value::Num(v) => Ok(v.clamp(-tspice_expr::HUGE, tspice_expr::HUGE)),
             Value::Str(_) => {
                 self.error(DiagCode::BadValue, "Numeric value expected.", a.span);
                 Err(())

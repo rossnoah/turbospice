@@ -314,6 +314,9 @@ impl EvalEnv for Evaluator<'_> {
     fn complex(&self) -> bool {
         self.run.columns.is_complex()
     }
+    fn trig_degrees(&self) -> bool {
+        true
+    }
     fn trace(&self, name: &str) -> Option<Vec<C>> {
         self.column(name).map(|c| c.as_ref().clone())
     }
@@ -438,6 +441,9 @@ impl EvalEnv for PointEnv<'_, '_> {
     }
     fn complex(&self) -> bool {
         self.ev.complex()
+    }
+    fn trig_degrees(&self) -> bool {
+        true
     }
     fn trace(&self, name: &str) -> Option<Vec<C>> {
         let col = self.ev.column(name)?;
@@ -624,7 +630,7 @@ impl Evaluator<'_> {
             .crossings(c)?
             .into_iter()
             .filter(|(x, e)| {
-                td.is_none_or(|t| *x >= t)
+                td.is_none_or(|t| *x >= t - self.td_slack(*x))
                     && match c.dir {
                         Direction::Rise => *e == Edge::Rise,
                         Direction::Fall => *e == Edge::Fall,
@@ -637,6 +643,20 @@ impl Evaluator<'_> {
             Count::Last => xs.last().copied(),
             Count::Nth(k) => xs.get(k as usize - 1).copied(),
         })
+    }
+
+    /// How far before TD a crossing may lie and still count. LTspice
+    /// accepts a crossing slightly before TD: about 7% of the sample
+    /// interval holding it (oracle, re/docs/spec/answers.md ".meas TD
+    /// slack": with 1 s samples a crossing 0.07 s before TD counts, 0.074 s
+    /// does not; with 0.5 s samples 0.02 s counts, 0.04 s does not).
+    fn td_slack(&self, x: f64) -> f64 {
+        let a = &self.axis;
+        if a.len() < 2 {
+            return 0.0;
+        }
+        let i = a.partition_point(|&v| v < x).clamp(1, a.len() - 1);
+        0.072 * (a[i] - a[i - 1]).abs()
     }
 
     fn in_range(&self, x: f64) -> bool {
@@ -952,6 +972,29 @@ mod tests {
         assert!(!r[7].success);
         assert!((r[8].value.unwrap().re - (1.0f64 / 3.0).sqrt()).abs() < 1e-6);
         assert_eq!(r[9].value.unwrap().re, -1.0);
+    }
+
+    #[test]
+    fn trig_in_degrees_table_and_crossing_rules() {
+        let r = run(&[
+            ".meas tran a PARAM sin(30)",
+            ".meas tran b PARAM atan(1)",
+            ".meas tran c PARAM table(1.5,1,10,2,20)",
+            ".meas tran d FIND table(V(out),0,0,1,10) AT 0.5",
+            // ending on the level counts (oracle: meas_when_endpoint)
+            ".meas tran e WHEN V(out)=0 CROSS=LAST",
+            // a crossing up to 7.2% of its sample interval before TD
+            // counts (oracle: .meas TD slack)
+            ".meas tran f WHEN V(out)=0.6 TD=0.61",
+            ".meas tran g WHEN V(out)=0.6 TD=0.62",
+        ]);
+        assert!((r[0].value.unwrap().re - 0.5).abs() < 1e-12);
+        assert!((r[1].value.unwrap().re - 45.0).abs() < 1e-12);
+        assert!((r[2].value.unwrap().re - 15.0).abs() < 1e-12);
+        assert!((r[3].value.unwrap().re - 5.0).abs() < 1e-12);
+        assert_eq!(r[4].at, Some(2.0));
+        assert!((r[5].at.unwrap() - 0.6).abs() < 1e-12);
+        assert!((r[6].at.unwrap() - 1.4).abs() < 1e-12);
     }
 
     #[test]

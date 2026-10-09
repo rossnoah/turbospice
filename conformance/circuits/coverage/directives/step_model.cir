@@ -1,5 +1,4 @@
 * coverage: .step of a model parameter (dot-commands.md 2.1)
-* tspice: tier=known-diff reason=".step of a model parameter: LTspice names the stepped-OP axis `n` with type `d`; we write `dd(n)` type param"
 I1 0 a 1m
 D1 a 0 dd
 .model dd D(Is=1e-14 N=1)

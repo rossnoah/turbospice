@@ -16,11 +16,16 @@ use tspice_netlist::circuit::{Element, ElementKind};
 /// Result of the topology analysis.
 #[derive(Debug, Default)]
 pub struct Topology {
-    /// Indices (into the element list) of capacitors whose DC leakage must
-    /// be at least `gfloat`.
-    pub cap_bump: Vec<usize>,
-    /// Nodes that get `gfloat` to ground.
+    /// Nodes that get `gfloat` to ground: for a part of the circuit reached
+    /// only through capacitors, the far-side node of the capacitor that
+    /// reaches it first; every node of a part not reached at all (oracle:
+    /// `I1 0 y 1u`, `R1 x y 1k`, `C1 x 0 1p`, `C2 y 0 1p` gives "Node x is
+    /// floating" and V(x) = 1u/gfloat).
     pub float_nodes: Vec<usize>,
+    /// Nodes reached only through a capacitor: gfloat to ground in DC and
+    /// transient analyses, not in `.ac` (oracle: library/XTAL4, whose
+    /// series resonance moves with any shunt at the motional node).
+    pub cap_float_nodes: Vec<usize>,
     pub warnings: Vec<String>,
 }
 
@@ -68,6 +73,8 @@ fn dc_edges(e: &Element) -> Vec<(usize, usize)> {
         | ElementKind::ISwitch
         | ElementKind::Behavioral => pair(0, 1),
         ElementKind::Vcvs | ElementKind::Ccvs => pair(0, 1),
+        // a capacitor's Rpar conducts DC (coverage/elements/c_rpar_gfarad)
+        ElementKind::Capacitor if e.params.get("rpar").is_some_and(|r| *r != 0.0) => pair(0, 1),
         ElementKind::Vccs | ElementKind::Cccs => {
             // value= forms may be resistive; the linear forms are not
             if e.exprs.contains_key("value") {
@@ -110,6 +117,10 @@ fn dc_edges(e: &Element) -> Vec<(usize, usize)> {
             v
         }
         ElementKind::Urc => pair(0, 1),
+        // `.machine` outputs are voltage sources between node pairs
+        ElementKind::Machine => (0..n.len() / 2)
+            .flat_map(|k| pair(2 * k, 2 * k + 1))
+            .collect(),
         ElementKind::TLine | ElementKind::Ltra | ElementKind::Txl => {
             let mut v = pair(0, 2);
             v.extend(pair(1, 3));
@@ -167,18 +178,18 @@ pub fn analyze(
             dsu.union(a, b);
         }
     }
-    // capacitors: join a floating side to the rest through the leakage
-    let caps: Vec<(usize, usize, usize)> = elements
+    // capacitors: a floating side reached through a capacitor gets gfloat
+    // at that node
+    let caps: Vec<(usize, usize)> = elements
         .iter()
-        .enumerate()
-        .filter(|(_, e)| e.kind == ElementKind::Capacitor && e.nodes.len() >= 2)
-        .map(|(i, e)| (i, e.nodes[0] as usize, e.nodes[1] as usize))
+        .filter(|e| e.kind == ElementKind::Capacitor && e.nodes.len() >= 2)
+        .map(|e| (e.nodes[0] as usize, e.nodes[1] as usize))
         .collect();
     let mut changed = true;
     let mut bumped_nodes = Vec::new();
     while changed {
         changed = false;
-        for &(i, a, b) in &caps {
+        for &(a, b) in &caps {
             let (ra, rb) = (dsu.find(a), dsu.find(b));
             if ra == rb {
                 continue;
@@ -186,9 +197,9 @@ pub fn analyze(
             let ga = ra == dsu.find(0);
             let gb = rb == dsu.find(0);
             if ga || gb {
-                dsu.union(a, b);
-                topo.cap_bump.push(i);
-                bumped_nodes.push(if ga { b } else { a });
+                let n = if ga { b } else { a };
+                dsu.union(0, n);
+                bumped_nodes.push(n);
                 changed = true;
             }
         }
@@ -196,9 +207,10 @@ pub fn analyze(
     if !bumped_nodes.is_empty() {
         let names: Vec<String> = bumped_nodes.iter().map(|&n| node_name(n)).collect();
         topo.warnings.push(format!(
-            "Node(s) {} have no DC path to ground except through capacitors; gfloat is used across those capacitors.",
+            "Node(s) {} have no DC path to ground except through capacitors; gfloat is added to ground.",
             names.join(", ")
         ));
+        topo.cap_float_nodes = bumped_nodes;
     }
     // still floating groups
     let g = dsu.find(0);
@@ -214,9 +226,44 @@ pub fn analyze(
             "Node(s) {} are floating (no DC path to ground); gfloat is added to ground.",
             names.join(", ")
         ));
-        topo.float_nodes = floating;
+        topo.float_nodes.extend(floating);
     }
     Ok(topo)
+}
+
+/// Groups of nodes with no DC path to ground (capacitors do not conduct),
+/// each sorted, in order of their lowest node.
+pub fn dc_islands(
+    elements: &[Element],
+    wires: &[(usize, usize)],
+    grounded: &[usize],
+    n_nodes: usize,
+) -> Vec<Vec<usize>> {
+    let mut dsu = Dsu((0..n_nodes).collect());
+    for &n in grounded {
+        dsu.union(0, n);
+    }
+    for &(a, b) in wires {
+        dsu.union(a, b);
+    }
+    for e in elements {
+        for (a, b) in dc_edges(e) {
+            dsu.union(a, b);
+        }
+    }
+    let g = dsu.find(0);
+    let mut groups: Vec<(usize, Vec<usize>)> = Vec::new();
+    for n in 1..n_nodes {
+        let r = dsu.find(n);
+        if r == g {
+            continue;
+        }
+        match groups.iter_mut().find(|(k, _)| *k == r) {
+            Some((_, v)) => v.push(n),
+            None => groups.push((r, vec![n])),
+        }
+    }
+    groups.into_iter().map(|(_, v)| v).collect()
 }
 
 /// A voltage source on a path between `a` and `b` among `edges`.
@@ -275,7 +322,7 @@ mod tests {
             el("R2", ElementKind::Resistor, &[4, 5]),
         ];
         let t = analyze(&els, &[], &[], 6, &|n| format!("n{n}")).unwrap();
-        assert_eq!(t.cap_bump, vec![2]);
+        assert_eq!(t.cap_float_nodes, vec![3]);
         assert_eq!(t.float_nodes, vec![4, 5]);
         let els = vec![
             el("V1", ElementKind::VoltageSource, &[1, 0]),

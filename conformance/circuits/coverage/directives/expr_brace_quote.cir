@@ -1,5 +1,4 @@
 * coverage: quoted expression inside braces {'...'} (dot-commands.md 0)
-* tspice: tier=known-diff reason="{'a+2'} (quotes inside braces) is a syntax error for us; LTspice accepts it"
 .param a=3
 V1 n1 0 {'a+2'}
 .op

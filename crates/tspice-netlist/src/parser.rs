@@ -981,13 +981,29 @@ impl<'a> Cursor<'a> {
                 }
             }
         }
-        let src = &self.text[inner_start..inner_end];
-        let expr = self.parse_expr_text(src, inner_start, profile, d);
+        let mut src = self.text[inner_start..inner_end].to_string();
+        // Quotes inside braces group like parentheses: `{'a+2'}` is a+2
+        // (oracle, coverage/directives/expr_brace_quote), `{'a'/'b'}` is a/b
+        // and `{2*'a+1'}` 2*(a+1) (oracle: 1.5 and 8 with a=3, b=2). Same
+        // length, so spans stay valid.
+        if open == '{' && src.contains('\'') && src.matches('\'').count().is_multiple_of(2) {
+            let mut opening = true;
+            src = src
+                .chars()
+                .map(|c| {
+                    if c == '\'' {
+                        let r = if opening { '(' } else { ')' };
+                        opening = !opening;
+                        r
+                    } else {
+                        c
+                    }
+                })
+                .collect();
+        }
+        let expr = self.parse_expr_text(&src, inner_start, profile, d);
         Arg {
-            kind: ArgKind::Expr(ExprArg {
-                src: src.to_string(),
-                expr,
-            }),
+            kind: ArgKind::Expr(ExprArg { src, expr }),
             span: self.span(s, self.pos),
         }
     }

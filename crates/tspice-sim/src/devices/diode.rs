@@ -171,6 +171,12 @@ struct Diode {
     vtbvl: f64,
     ikf: f64,
     grs: f64,
+    /// Instance `n=`: number of identical diodes in series (oracle,
+    /// coverage/elements/d_series_n: n times the voltage of one).
+    ns: f64,
+    /// Instance `rpar=`: parallel conductance across the junction.
+    gpar: f64,
+    hpar: [usize; 4],
     /// State base: vd, id, gd, q, iq
     s: usize,
     h: [usize; 4],
@@ -207,13 +213,23 @@ impl Diode {
         self.ibvl = mp.ibvl * area;
         self.vtbvl = mp.nbvl * vt;
         self.ikf = mp.ikf * (1.0 + mp.tikf * dt) * area;
-        let rs = mp.rs * (1.0 + mp.trs1 * dt + mp.trs2 * dt * dt) / area;
+        let rs = mp.rs * (1.0 + mp.trs1 * dt + mp.trs2 * dt * dt) / area * self.ns;
         self.grs = if rs > 0.0 { 1.0 / rs } else { 0.0 };
         self.vcrit = junction::vcrit(self.vte, self.is);
     }
 
-    /// DC current and conductance at junction voltage `vd`.
+    /// DC current and conductance at junction voltage `vd` (of the whole
+    /// series stack).
     fn dc(&self, vd: f64, gmin: f64) -> (f64, f64) {
+        if self.ns == 1.0 {
+            return self.dc1(vd, gmin);
+        }
+        let (i, g) = self.dc1(vd / self.ns, 0.0);
+        (i + gmin * vd, g / self.ns + gmin)
+    }
+
+    /// DC current and conductance of one diode.
+    fn dc1(&self, vd: f64, gmin: f64) -> (f64, f64) {
         if let Some(id) = &self.mp.ideal {
             return ideal_iv(id, vd, self.area);
         }
@@ -242,7 +258,9 @@ impl Diode {
     }
 
     fn charge(&self, vd: f64, id: f64, gd: f64) -> (f64, f64) {
-        let (mut q, mut c) = depletion(vd, self.cj, self.vj, self.mp.m, self.mp.fc);
+        // a series stack holds the charge of one diode at V/n
+        let (mut q, mut c) = depletion(vd / self.ns, self.cj, self.vj, self.mp.m, self.mp.fc);
+        c /= self.ns;
         if self.mp.tt != 0.0 {
             q += self.mp.tt * id;
             c += self.mp.tt * gd;
@@ -357,6 +375,10 @@ fn ideal_iv(p: &Ideal, v: f64, area: f64) -> (f64, f64) {
 pub struct DiodeGroup {
     devs: Vec<Diode>,
     event: bool,
+    /// Report the current through Rs (it differs from the junction current
+    /// by the `cshuntintern` capacitance current on the internal node;
+    /// oracle, coverage/directives/opt_cshuntintern).
+    rs_current: bool,
 }
 
 impl DiodeGroup {
@@ -377,10 +399,12 @@ impl DiodeGroup {
         model: Option<&Model>,
         p: &SimParams,
     ) -> Result<(), SimError> {
-        let area = param(e, &["area"]).unwrap_or(1.0) * param(e, &["m"]).unwrap_or(1.0);
+        self.rs_current |= p.cshunt_int > 0.0;
+        // `mfactor`/`mfact` are aliases of `m` (oracle, models/diode/diode_dc5)
+        let mult = param(e, &["m", "mfactor", "mfact"]).unwrap_or(1.0);
+        let area = param(e, &["area"]).unwrap_or(1.0) * mult;
         let mp = DiodeModelParams::from_model(model, p);
-        let perim = param(e, &["perim"]).unwrap_or(mp_or(model, "perim", 0.0))
-            * param(e, &["m"]).unwrap_or(1.0);
+        let perim = param(e, &["perim"]).unwrap_or(mp_or(model, "perim", 0.0)) * mult;
         let sidewall = if mp.ideal.is_none()
             && perim > 0.0
             && (mp_or(model, "isw", 0.0) > 0.0 || mp_or(model, "cjsw", 0.0) > 0.0)
@@ -413,6 +437,11 @@ impl DiodeGroup {
             vtbvl: 0.0,
             ikf: 0.0,
             grs: 0.0,
+            ns: param(e, &["n"]).filter(|n| *n > 0.0).unwrap_or(1.0),
+            gpar: param(e, &["rpar"])
+                .filter(|r| *r > 0.0 && r.is_finite())
+                .map_or(0.0, |r| 1.0 / r),
+            hpar: [0; 4],
             s: 0,
             h: [0; 4],
             hrs: [0; 4],
@@ -424,6 +453,7 @@ impl DiodeGroup {
             let mut w = d.clone();
             w.parent = Some(self.devs.len());
             w.name = format!("{}#sw", d.name);
+            w.gpar = 0.0;
             w.area = perim;
             w.mp = mp;
             w.update_temp(p.temp);
@@ -473,6 +503,11 @@ impl DeviceGroup for DiodeGroup {
             if d.ai != d.a {
                 d.hrs = m.conductance(d.a, d.ai);
             }
+            // across the junction, behind Rs (oracle: rpar=10 with Rs=10
+            // carries V/20)
+            if d.gpar != 0.0 {
+                d.hpar = m.conductance(d.ai, d.k);
+            }
         }
         Ok(())
     }
@@ -486,7 +521,7 @@ impl DeviceGroup for DiodeGroup {
                 if d.off || d.mp.ideal.is_some() {
                     0.0
                 } else {
-                    d.vcrit
+                    d.vcrit * d.ns
                 }
             } else if let Some(ip) = &d.mp.ideal {
                 let vold = c.st.s[0][s + S_VD];
@@ -506,11 +541,13 @@ impl DeviceGroup for DiodeGroup {
                 if !c.current_converged(ihat, ilin) {
                     c.noncon += 1;
                 }
-                let (v, lim) = pnjlim(vnew, vold, d.vte, d.vcrit);
+                let ns = d.ns;
+                let (v, lim) = pnjlim(vnew, vold, d.vte * ns, d.vcrit * ns);
                 let (v, lim2) = if d.bv.is_finite() && v < 0.0 {
                     // limit around breakdown too (mirror image)
-                    let (vb, l) = pnjlim(-(v + d.bv), -(vold + d.bv), d.vtbv, d.vcrit);
-                    (-(vb + d.bv), l)
+                    let bv = d.bv * ns;
+                    let (vb, l) = pnjlim(-(v + bv), -(vold + bv), d.vtbv * ns, d.vcrit * ns);
+                    (-(vb + bv), l)
                 } else {
                     (v, false)
                 };
@@ -541,6 +578,9 @@ impl DeviceGroup for DiodeGroup {
             if d.ai != d.a {
                 c.stamp_g(&d.hrs, d.grs);
             }
+            if d.gpar != 0.0 {
+                c.stamp_g(&d.hpar, d.gpar);
+            }
         }
     }
     fn load_ac(&mut self, c: &mut AcCtx) {
@@ -548,6 +588,9 @@ impl DeviceGroup for DiodeGroup {
             c.stamp_y(&d.h, Complex64::new(d.gdc, c.omega * d.cap));
             if d.ai != d.a {
                 c.stamp_g(&d.hrs, d.grs);
+            }
+            if d.gpar != 0.0 {
+                c.stamp_g(&d.hpar, d.gpar);
             }
         }
     }
@@ -647,9 +690,20 @@ impl DeviceGroup for DiodeGroup {
             });
         }
     }
-    fn eval_outputs(&self, _x: &[f64], st: &States, out: &mut Vec<f64>) {
+    fn eval_outputs(&self, x: &[f64], st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
-            let i = st.s[0][d.s + S_ID] + st.s[0][d.s + S_Q + 1];
+            let mut i = st.s[0][d.s + S_ID] + st.s[0][d.s + S_Q + 1] + d.gpar * (x[d.ai] - x[d.k]);
+            if self.rs_current && d.ai != d.a {
+                // the Rs current also carries the internal node's shunt
+                // capacitance current; a sidewall behind the main junction's
+                // Rs is already in it
+                let shared = d.parent.is_some_and(|p| self.devs[p].ai == d.ai);
+                i = if shared {
+                    0.0
+                } else {
+                    d.grs * (x[d.a] - x[d.ai])
+                };
+            }
             if d.parent.is_some() {
                 // sidewall junction: add to its main junction (pushed last)
                 *out.last_mut().expect("main junction precedes") += i;
@@ -660,7 +714,16 @@ impl DeviceGroup for DiodeGroup {
     }
     fn eval_outputs_ac(&self, x: &[Complex64], omega: f64, out: &mut Vec<Complex64>) {
         for d in &self.devs {
-            let i = (x[d.ai] - x[d.k]) * Complex64::new(d.gdc, omega * d.cap);
+            let mut i = (x[d.ai] - x[d.k]) * Complex64::new(d.gdc, omega * d.cap)
+                + (x[d.ai] - x[d.k]) * d.gpar;
+            if self.rs_current && d.ai != d.a {
+                let shared = d.parent.is_some_and(|p| self.devs[p].ai == d.ai);
+                i = if shared {
+                    Complex64::new(0.0, 0.0)
+                } else {
+                    (x[d.a] - x[d.ai]) * d.grs
+                };
+            }
             if d.parent.is_some() {
                 *out.last_mut().expect("main junction precedes") += i;
             } else {

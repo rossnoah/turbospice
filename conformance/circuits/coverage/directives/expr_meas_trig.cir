@@ -1,5 +1,4 @@
 * coverage: trigonometric functions in .meas expressions (waveform context) (expressions.md 3)
-* tspice: tier=known-diff reason="waveform/.meas trig functions sin/cos/tan/asin/acos/atan/atan2 work in degrees in LTspice; we use radians"
 V1 in 0 PWL(0 0 1m 2)
 R1 in 0 1k
 .tran 1m

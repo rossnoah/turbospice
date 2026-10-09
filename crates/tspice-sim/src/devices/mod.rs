@@ -47,6 +47,7 @@ pub mod junction;
 pub mod kernel;
 pub mod laplace;
 pub mod ltra;
+pub mod machine;
 pub mod mesfet;
 pub mod mextram;
 pub mod mos;
@@ -54,6 +55,7 @@ pub mod mos_charge;
 pub mod mos_eq;
 pub mod nonlinear_lc;
 pub mod passive;
+pub mod shunt;
 pub mod sources;
 pub mod switch;
 pub mod tline;
@@ -159,7 +161,14 @@ pub trait DeviceGroup: Send {
     }
 
     /// Resolve transient-dependent defaults of waveforms.
-    fn resolve_tran(&mut self, _tstep: f64, _tstop: f64) {}
+    fn resolve_tran(&mut self, _hmax: f64, _tstop: f64) {}
+
+    /// Suspend (`true`) or restore (`false`) forced initial values that an
+    /// operating point "found by inspection" ignores (B-source `ic=`).
+    /// Returns true if the group forces any.
+    fn suspend_ics(&mut self, _off: bool) -> bool {
+        false
+    }
 
     /// Output variables (names) of this group, in a fixed order.
     fn outputs(&self, _out: &mut Vec<OutVar>) {}

@@ -1,5 +1,4 @@
 * coverage: table() in .meas expressions (expressions.md 3)
-* tspice: tier=known-diff reason="table() is not available in our .meas expressions (unknown function)"
 V1 in 0 PWL(0 0 1m 2)
 R1 in 0 1k
 .tran 1m

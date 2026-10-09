@@ -215,9 +215,11 @@ pub struct Scratch {
     dynst: Vec<DynSlot>,
 }
 
+/// LTspice Boolean conversion: true at 0.5 and above (oracle,
+/// coverage/directives/expr_bsrc_half: `buf(0.5)`=1, `!0.5`=0).
 #[inline]
 fn truth(v: f64) -> bool {
-    v > 0.5
+    v >= 0.5
 }
 #[inline]
 fn b2f(b: bool) -> f64 {

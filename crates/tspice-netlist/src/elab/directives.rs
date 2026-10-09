@@ -539,42 +539,10 @@ pub(crate) fn outputs(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
     for s in stmts {
         match &s.kind {
             StmtKind::Ic(items) | StmtKind::Nodeset(items) => {
-                let is_ic = matches!(s.kind, StmtKind::Ic(_));
-                for it in items {
-                    let Ok(v) = frame.num(&it.value) else {
-                        continue;
-                    };
-                    match &it.target {
-                        IcTarget::Voltage(n, None) => {
-                            let id = top_node(b, n);
-                            if is_ic {
-                                b.c.ics.push(InitialCondition::NodeVoltage(id, v));
-                            } else {
-                                b.c.nodesets.push((id, v));
-                            }
-                        }
-                        IcTarget::Voltage(n, Some(r)) => {
-                            let (a, r) = (top_node(b, n), top_node(b, r));
-                            if is_ic {
-                                b.c.ics.push(InitialCondition::NodeVoltageDiff(a, r, v));
-                            } else {
-                                b.warn(
-                                    DiagCode::Unsupported,
-                                    "Differential V(a,b) .nodeset is not supported (ignored)",
-                                    it.span,
-                                );
-                            }
-                        }
-                        IcTarget::Current(l) if is_ic => {
-                            b.c.ics.push(InitialCondition::InductorCurrent(fold(l), v))
-                        }
-                        IcTarget::Current(_) => b.warn(
-                            DiagCode::Unsupported,
-                            ".nodeset only accepts V(node)",
-                            it.span,
-                        ),
-                    }
-                }
+                ic_items(b, frame, matches!(s.kind, StmtKind::Ic(_)), items);
+            }
+            StmtKind::Other { name, args } if name == "loadbias" => {
+                loadbias(b, frame, args, s.span)
             }
             StmtKind::Save(list) => b.c.saves.extend(list.iter().cloned()),
             StmtKind::Meas(m) => b.c.measures.push(MeasureSpec {
@@ -590,6 +558,71 @@ pub(crate) fn outputs(b: &mut Builder, frame: &Frame, stmts: &[&Stmt]) {
                 state_directive(b, frame, name == "savestate", args)
             }
             _ => {}
+        }
+    }
+}
+
+/// `.loadbias <file>`: the `.nodeset` lines of the file (as `.savebias`
+/// writes them) apply (oracle, coverage/directives/loadbias; a missing
+/// file is "File not found.").
+fn loadbias(b: &mut Builder, frame: &Frame, args: &[Arg], span: Span) {
+    let Some(a) = args.first() else {
+        b.error(DiagCode::Syntax, ".loadbias: expected a file name", span);
+        return;
+    };
+    let Ok(name) = frame.text(a) else { return };
+    let Some(path) = b.resolve_data_file(&name, a.span) else {
+        return;
+    };
+    let Ok(bytes) = std::fs::read(&path) else {
+        b.error(DiagCode::FileNotFound, "File not found.", a.span);
+        return;
+    };
+    let text = crate::source::decode(&bytes).0;
+    // the file has no title line
+    let nl = crate::parser::parse_str(&format!("*\n{text}"), &path);
+    for st in &nl.stmts {
+        if let StmtKind::Nodeset(items) = &st.kind {
+            ic_items(b, frame, false, items);
+        }
+    }
+}
+
+/// `.ic` / `.nodeset` items.
+fn ic_items(b: &mut Builder, frame: &Frame, is_ic: bool, items: &[IcItem]) {
+    for it in items {
+        let Ok(v) = frame.num(&it.value) else {
+            continue;
+        };
+        match &it.target {
+            IcTarget::Voltage(n, None) => {
+                let id = top_node(b, n);
+                if is_ic {
+                    b.c.ics.push(InitialCondition::NodeVoltage(id, v));
+                } else {
+                    b.c.nodesets.push((id, v));
+                }
+            }
+            IcTarget::Voltage(n, Some(r)) => {
+                let (a, r) = (top_node(b, n), top_node(b, r));
+                if is_ic {
+                    b.c.ics.push(InitialCondition::NodeVoltageDiff(a, r, v));
+                } else {
+                    b.warn(
+                        DiagCode::Unsupported,
+                        "Differential V(a,b) .nodeset is not supported (ignored)",
+                        it.span,
+                    );
+                }
+            }
+            IcTarget::Current(l) if is_ic => {
+                b.c.ics.push(InitialCondition::InductorCurrent(fold(l), v))
+            }
+            IcTarget::Current(_) => b.warn(
+                DiagCode::Unsupported,
+                ".nodeset only accepts V(node)",
+                it.span,
+            ),
         }
     }
 }

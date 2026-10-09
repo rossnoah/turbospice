@@ -102,6 +102,12 @@ pub struct Engine {
     timing: bool,
     /// Diagonal handles of floating nodes (get `gfloat` to ground).
     pub float_diag: Vec<usize>,
+    /// The first `n_float_ac` of `float_diag` also get gfloat in `.ac`
+    /// (the rest are nodes reached only through capacitors).
+    n_float_ac: usize,
+    /// `topologycheck=0`: groups of nodes held only by capacitor leakage
+    /// (see [`Island`]).
+    islands: Vec<Island>,
     /// Setup warnings (topology check).
     pub warnings: Vec<String>,
     /// Unknown that failed to converge in the last failed Newton solve.
@@ -187,6 +193,7 @@ impl Engine {
             smallsig: false,
             noise_an: false,
             smooth_charge: false,
+            cshunt_int: opt_f64(o, "cshuntintern", o.cshunt),
         };
         let mut res = ResistorGroup::default();
         let mut cap = CapacitorGroup::default();
@@ -226,6 +233,7 @@ impl Engine {
         let mut chan = ChanGroup::default();
         let mut urc = UrcGroup::default();
         let mut ltra = LtraGroup::default();
+        let mut machine = crate::devices::machine::MachineGroup::default();
         let model_of = |e: &tspice_netlist::circuit::Element| {
             e.model
                 .as_ref()
@@ -384,8 +392,7 @@ impl Engine {
             }
             renamed.extend(helpers);
         }
-        let mut cap_of_elem: HashMap<usize, usize> = HashMap::new();
-        for (ei, e) in renamed.iter().enumerate() {
+        for e in renamed.iter() {
             let nn = e.nodes.len();
             let need = |k: usize| -> Result<(), SimError> {
                 if nn < k {
@@ -421,7 +428,6 @@ impl Engine {
                     if e.exprs.contains_key("q") {
                         nlc.add(e)?
                     } else {
-                        cap_of_elem.insert(ei, cap.len());
                         cap.add(e, model_of(e), &p)?
                     }
                 }
@@ -442,8 +448,8 @@ impl Engine {
                 }
                 ElementKind::CurrentSource => {
                     need(2)?;
-                    if let Some(t) = e.exprs.get("table") {
-                        // I = table(V(n+,n-)): a behavioral current
+                    if let Some(t) = e.exprs.get("table").or_else(|| e.exprs.get("i")) {
+                        // I = table(V(n+,n-)) or V(n+,n-)/R: a behavioral current
                         let mut b = e.clone();
                         b.kind = ElementKind::Behavioral;
                         b.exprs.insert("i".into(), t.clone());
@@ -555,6 +561,7 @@ impl Engine {
                     need(3)?;
                     urc.add(e, model_of(e), &p)?
                 }
+                ElementKind::Machine => machine.add(e)?,
             }
         }
         let nonlinear_l: Vec<String> = renamed
@@ -570,6 +577,7 @@ impl Engine {
         // floating nodes
         let mut warnings = Vec::new();
         let mut float_nodes = Vec::new();
+        let mut n_float_ac = 0;
         if o.topologycheck {
             let grounded: Vec<usize> = ckt
                 .ics
@@ -592,14 +600,29 @@ impl Engine {
             let topo =
                 crate::topology::analyze(&renamed, &pin_wires, &grounded, n_nodes, &node_name)
                     .map_err(SimError::Setup)?;
-            for ei in topo.cap_bump {
-                if let Some(&ci) = cap_of_elem.get(&ei) {
-                    cap.set_min_leak(ci, o.gfloat.max(1e-15));
-                }
-            }
             float_nodes = topo.float_nodes;
+            n_float_ac = float_nodes.len();
+            float_nodes.extend(topo.cap_float_nodes);
             warnings = topo.warnings;
         }
+        let island_specs = if o.topologycheck {
+            Vec::new()
+        } else {
+            let grounded: Vec<usize> = ckt
+                .ics
+                .iter()
+                .filter_map(|ic| match ic {
+                    InitialCondition::NodeVoltage(n, _) => Some(*n as usize),
+                    _ => None,
+                })
+                .collect();
+            leak_islands(
+                &renamed,
+                &crate::topology::dc_islands(&renamed, &pin_wires, &grounded, n_nodes),
+                &cap.dc_leaks(),
+                n_nodes,
+            )
+        };
         let mut ichold = IcHoldGroup::default();
         let mut uic_inductor_ics = Vec::new();
         for ic in &ckt.ics {
@@ -665,8 +688,20 @@ impl Engine {
         push!(chan);
         push!(urc);
         push!(ltra);
+        push!(machine);
         push!(amm);
         push!(fra);
+        // last: it puts capacitance on every node allocated so far
+        let shunt = crate::devices::shunt::ShuntGroup {
+            c_ext: o.cshunt,
+            c_int: opt_f64(o, "cshuntintern", o.cshunt),
+            n_circuit: ckt.nodes.len().max(1),
+            first_internal: ckt.nodes.len().max(1) + pin_nodes.len(),
+            ..Default::default()
+        };
+        if shunt.active() {
+            groups.push(Box::new(shunt));
+        }
 
         // Phase A
         let mut ua = UnknownAlloc::new(&ckt.nodes);
@@ -711,6 +746,13 @@ impl Engine {
             }
         }
         let float_diag: Vec<usize> = float_nodes.iter().map(|&i| ma.entry(i, i)).collect();
+        let islands: Vec<Island> = island_specs
+            .into_iter()
+            .map(|mut isl| {
+                isl.pin = ma.entry(isl.nodes[0], isl.nodes[0]);
+                isl
+            })
+            .collect();
         for g in groups.iter_mut() {
             g.alloc_matrix(&mut ma)?;
         }
@@ -750,6 +792,8 @@ impl Engine {
             t_solve: std::time::Duration::ZERO,
             timing: std::env::var_os("TSPICE_STATS").is_some(),
             float_diag,
+            n_float_ac,
+            islands,
             warnings,
             last_trouble: None,
             debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
@@ -840,8 +884,16 @@ impl Engine {
                 self.mat[h] += gd;
             }
         }
+        // gfloat is limited to gmin (options.md; oracle
+        // coverage/directives/opt_gfloat_value: gfloat=1e-9 acts as 1e-12)
+        let gfloat = self.opts.gfloat.min(self.opts.gmin);
         for &h in &self.float_diag {
-            self.mat[h] += self.opts.gfloat;
+            self.mat[h] += gfloat;
+        }
+        if ctl.integ.is_none() {
+            for isl in &self.islands {
+                self.mat[isl.pin] += ISLAND_PIN;
+            }
         }
         self.mat[0] = 0.0;
         self.rhs[0] = 0.0;
@@ -1130,6 +1182,83 @@ impl Engine {
 
     /// DC operating point with the LTspice strategy chain.
     pub fn op(&mut self, use_ic: bool) -> Result<OpMethod, SimError> {
+        let m = self.op_solve(use_ic)?;
+        self.shift_islands();
+        Ok(m)
+    }
+
+    /// `topologycheck=0`: the operating point was solved with each leakage
+    /// island pinned at one node; move every island by the common offset
+    /// that balances the leakage currents into it (with the pin current
+    /// gone). Done analytically because the leaks (`C·gfarad`, 1e-21 S for
+    /// 1 nF) vanish next to the island's own conductances in the matrix
+    /// (oracle, coverage/directives/opt_topologycheck0: `R1 a b 1k`,
+    /// `C1 b c 1n`, `R2 c d`, `C2 d 0 3n` with V(a)=1 gives V(c)=V(d)=0.25
+    /// for R2 from 1u to 1meg; 1 pA into d gives 2.5e8 V).
+    fn shift_islands(&mut self) {
+        let k = self.islands.len();
+        if k == 0 {
+            return;
+        }
+        let mut a = vec![vec![0.0; k]; k];
+        let mut s = vec![0.0; k];
+        for (i, isl) in self.islands.iter().enumerate() {
+            for &(n, m, g) in &isl.leaks {
+                s[i] -= g * (self.x[n] - self.x[m]);
+                a[i][i] += g;
+                if let Some(j) = self.islands.iter().position(|o| o.nodes.contains(&m)) {
+                    a[i][j] -= g;
+                }
+            }
+            for (name, na, nb) in &isl.isrcs {
+                let cur = self.dc_value_of(name).unwrap_or(0.0);
+                if isl.nodes.contains(nb) {
+                    s[i] += cur;
+                }
+                if isl.nodes.contains(na) {
+                    s[i] -= cur;
+                }
+            }
+        }
+        // dense Gaussian elimination with partial pivoting (few islands)
+        for c in 0..k {
+            let p = (c..k)
+                .max_by(|&i, &j| a[i][c].abs().total_cmp(&a[j][c].abs()))
+                .unwrap_or(c);
+            if a[p][c] == 0.0 {
+                return;
+            }
+            a.swap(c, p);
+            s.swap(c, p);
+            for r in c + 1..k {
+                let f = a[r][c] / a[c][c];
+                if f != 0.0 {
+                    for cc in c..k {
+                        a[r][cc] -= f * a[c][cc];
+                    }
+                    s[r] -= f * s[c];
+                }
+            }
+        }
+        let mut alpha = vec![0.0; k];
+        for r in (0..k).rev() {
+            let mut v = s[r];
+            for cc in r + 1..k {
+                v -= a[r][cc] * alpha[cc];
+            }
+            alpha[r] = v / a[r][r];
+        }
+        if alpha.iter().any(|v| !v.is_finite()) {
+            return;
+        }
+        for (isl, al) in self.islands.iter().zip(&alpha) {
+            for &n in &isl.nodes {
+                self.x[n] += al;
+            }
+        }
+    }
+
+    fn op_solve(&mut self, use_ic: bool) -> Result<OpMethod, SimError> {
         self.ichold.ic_active = use_ic;
         let base = self.dc_ctl(use_ic);
         // .nodeset: one solve with the nodes held, then release.
@@ -1174,6 +1303,29 @@ impl Engine {
             (vec![0.0; self.x.len()], None)
         };
         let mut last_fail = NewtonFail::NoConvergence;
+        // 0. B-source `ic=` forces the output at the operating point, except
+        // when the circuit is zero without it: LTspice then reports the OP
+        // "found by inspection" and everything is 0 (oracle,
+        // coverage/elements/b_ic_ddt)
+        let mut forced = false;
+        for g in self.groups.iter_mut() {
+            forced |= g.suspend_ics(true);
+        }
+        if forced && !self.opts.noopiter && !self.no_inspection && st0.is_none() {
+            self.x.copy_from_slice(&x0);
+            self.states.s[0].iter_mut().for_each(|v| *v = 0.0);
+            let zero = self.newton(&base).is_ok() && self.x.iter().all(|v| v.abs() < 1e-24);
+            for g in self.groups.iter_mut() {
+                g.suspend_ics(false);
+            }
+            if zero {
+                return Ok(OpMethod::Inspection);
+            }
+        } else {
+            for g in self.groups.iter_mut() {
+                g.suspend_ics(false);
+            }
+        }
         // 1. direct Newton
         if !self.opts.noopiter {
             self.x.copy_from_slice(&x0);
@@ -1450,8 +1602,9 @@ impl Engine {
                 c.mat[h].re += self.opts.gshunt;
             }
         }
-        for &h in &self.float_diag {
-            c.mat[h].re += self.opts.gfloat;
+        let gfloat = self.opts.gfloat.min(self.opts.gmin);
+        for &h in &self.float_diag[..self.n_float_ac] {
+            c.mat[h].re += gfloat;
         }
         c.mat[0] = Complex64::new(0.0, 0.0);
         c.rhs[0] = Complex64::new(0.0, 0.0);
@@ -1564,4 +1717,111 @@ impl InductorGroup {
     pub fn set_ic(&mut self, name: &str, i: f64) -> bool {
         self.set_ic_impl(name, i)
     }
+}
+
+/// Pin conductance (S) that holds a leakage island during DC solves.
+const ISLAND_PIN: f64 = 1.0;
+
+/// With `topologycheck=0`, a group of nodes with no DC path to ground that
+/// is held only by capacitor leakage (`C·gfarad`), and whose elements do
+/// not care about a common offset (R, C, V, I): DC solves pin it at its
+/// first node, and [`Engine::op`] then shifts it to the leakage balance.
+#[derive(Debug, Clone)]
+struct Island {
+    nodes: Vec<usize>,
+    /// Matrix handle of the pinned node's diagonal.
+    pin: usize,
+    /// Leaks across the island boundary: (inside node, other node, S).
+    leaks: Vec<(usize, usize, f64)>,
+    /// Independent current sources across the boundary: (name, n+, n-).
+    isrcs: Vec<(String, usize, usize)>,
+}
+
+/// The islands of `groups` the offset correction can handle: every element
+/// touching one is a resistor, capacitor (no Lser), independent voltage
+/// source or independent current source, at least one capacitor leak
+/// crosses its boundary, and no behavioral expression anywhere could read
+/// its absolute voltage.
+fn leak_islands(
+    elements: &[tspice_netlist::circuit::Element],
+    groups: &[Vec<usize>],
+    leaks: &[(String, usize, usize, f64)],
+    n_nodes: usize,
+) -> Vec<Island> {
+    if groups.is_empty()
+        || elements
+            .iter()
+            .any(|e| e.kind == ElementKind::Behavioral || !e.exprs.is_empty())
+    {
+        return Vec::new();
+    }
+    let mut of = vec![usize::MAX; n_nodes];
+    for (i, g) in groups.iter().enumerate() {
+        for &n in g {
+            of[n] = i;
+        }
+    }
+    let island_of = |n: usize| of.get(n).copied().filter(|&i| i != usize::MAX);
+    let mut ok = vec![true; groups.len()];
+    let mut isrcs: Vec<Vec<(String, usize, usize)>> = vec![Vec::new(); groups.len()];
+    for e in elements {
+        let touched: Vec<usize> = e
+            .nodes
+            .iter()
+            .filter_map(|&n| island_of(n as usize))
+            .collect();
+        if touched.is_empty() {
+            continue;
+        }
+        let fine = match e.kind {
+            ElementKind::Resistor | ElementKind::VoltageSource => true,
+            ElementKind::Capacitor => !e.params.get("lser").is_some_and(|l| *l > 0.0),
+            ElementKind::CurrentSource => {
+                !e.flags.iter().any(|f| f.eq_ignore_ascii_case("load")) && e.nodes.len() == 2
+            }
+            _ => false,
+        };
+        if !fine {
+            for i in touched {
+                ok[i] = false;
+            }
+            continue;
+        }
+        if e.kind == ElementKind::CurrentSource {
+            let (a, b) = (e.nodes[0] as usize, e.nodes[1] as usize);
+            for i in [island_of(a), island_of(b)].into_iter().flatten() {
+                if island_of(a) != island_of(b) {
+                    isrcs[i].push((e.name.clone(), a, b));
+                }
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for (i, g) in groups.iter().enumerate() {
+        if !ok[i] {
+            continue;
+        }
+        let mut lk = Vec::new();
+        for (_, a, b, gl) in leaks {
+            let (ia, ib) = (island_of(*a), island_of(*b));
+            if ia == ib || *gl <= 0.0 {
+                continue;
+            }
+            if ia == Some(i) {
+                lk.push((*a, *b, *gl));
+            } else if ib == Some(i) {
+                lk.push((*b, *a, *gl));
+            }
+        }
+        if lk.is_empty() {
+            continue;
+        }
+        out.push(Island {
+            nodes: g.clone(),
+            pin: 0,
+            leaks: lk,
+            isrcs: std::mem::take(&mut isrcs[i]),
+        });
+    }
+    out
 }

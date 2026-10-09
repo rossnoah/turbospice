@@ -1,5 +1,4 @@
 * coverage: behavioral Boolean threshold at exactly 0.5 (expressions.md 2.2)
-* tspice: tier=known-diff reason="behavioral Boolean threshold: LTspice treats exactly 0.5 as true (>=0.5) in buf/inv/!/~/if/&/|/^; we use >0.5"
 V3 h 0 0.5
 B1 b1 0 V=buf(V(h))
 B2 b2 0 V=inv(V(h))

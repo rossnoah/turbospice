@@ -603,7 +603,7 @@ impl DeviceGroup for LtraGroup {
     fn len(&self) -> usize {
         self.devs.len()
     }
-    fn resolve_tran(&mut self, _tstep: f64, tstop: f64) {
+    fn resolve_tran(&mut self, _hmax: f64, tstop: f64) {
         for d in &mut self.devs {
             if let Some(k) = &mut d.ktxl {
                 k.reset();
