@@ -1,6 +1,6 @@
 LTspice 26.1.1 for MacOS
-Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_32343_21992/adev_trise_inertial.cir
-Start Time: Thu Oct  8 23:12:02 2026
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_92905_22175/adev_trise_inertial.cir
+Start Time: Fri Oct  9 00:22:51 2026
 Options:numdgt=16 plotwinsize=0
 solver = Normal
 Maximum thread count: 18
@@ -8,11 +8,11 @@ tnom = 27
 temp = 27
 method = trap
 Direct Newton iteration succeeded in finding operating point.
-Total elapsed time: 0.165 seconds.
+Total elapsed time: 0.118 seconds.
 Total iterations: 6119
 
 Files loaded:
-/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_32343_21992/adev_trise_inertial.cir
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_92905_22175/adev_trise_inertial.cir
 
 m1: MAX(V(y1))=0 FROM 0 TO 3e-08
 m2: MAX(V(y2))=0 FROM 0 TO 3e-08

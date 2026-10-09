@@ -616,11 +616,11 @@ impl ADev {
     /// [`level`](Self::level).
     fn target(&self, pin: usize, logic: bool, t: f64, tran: bool) -> f64 {
         match self.tr[pin] {
-            Some((start, _, to, _)) if tran && self.slew.is_some() => {
+            Some((start, from, to, _)) if tran && self.slew.is_some() => {
                 if t > start {
                     to
                 } else {
-                    self.vhigh + self.vlow - to
+                    from
                 }
             }
             _ => self.level(pin, logic, t, tran),
@@ -1113,11 +1113,22 @@ impl DeviceGroup for ADevGroup {
                 } else {
                     let lv = |l: bool| if l { d.vhigh } else { d.vlow };
                     let to = lv(now[pin]);
-                    let from = d.level(pin, was, time, true);
+                    // a slewed output's `from` is the target level it was
+                    // heading for: a decision that reverts before the
+                    // pending one took effect (after Td) keeps that target,
+                    // so pulses shorter than Td are rejected (inertial
+                    // delay, as without Trise; oracle:
+                    // behavioral/adev_trise_inertial)
+                    let ramp_from = d.level(pin, was, time, true);
+                    let from = if d.slew.is_some() {
+                        d.target(pin, was, time, true)
+                    } else {
+                        ramp_from
+                    };
                     let dur = if to > from { d.trise } else { d.tfall };
                     // ramp over the full swing: scale by the remaining part
                     let swing = (d.vhigh - d.vlow).abs().max(1e-30);
-                    let dur = dur * ((to - from).abs() / swing);
+                    let dur = dur * ((to - ramp_from).abs() / swing);
                     if now[pin] == before[pin] {
                         // no decision change: /Q leaves its operating-point
                         // level from the previous point on (oracle:

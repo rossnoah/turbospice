@@ -1724,7 +1724,18 @@ input A rising at 10 ns and input B falling 0.5, 1.5, 2.5 and 4 ns later.
 
 | Question | Answer |
 |---|---|
-| Does an A-device with `Trise` pass output pulses shorter than `Td`? | No. LTspice's `max V(y)` is 0, 0, 1, 1 for the 0.5, 1.5, 2.5 and 4 ns overlaps: pulses shorter than Td are rejected (inertial delay), as without Trise. turbo-spice gives 1, 1, 1, 1 with Trise (and 0 for a 0.1 ns overlap without Trise, like LTspice). Found with the 74LVC1G00/08 truth tables, whose simultaneous input changes made a 0.1 ns hazard; the tests now change one input at a time. |
+| Does an A-device with `Trise` pass output pulses shorter than `Td`? | No. LTspice's `max V(y)` is 0, 0, 1, 1 for the 0.5, 1.5, 2.5 and 4 ns overlaps: pulses shorter than Td are rejected (inertial delay), as without Trise. turbo-spice gave 1, 1, 1, 1 with Trise (and 0 for a 0.1 ns overlap without Trise, like LTspice). Found with the 74LVC1G00/08 truth tables, whose simultaneous input changes made a 0.1 ns hazard; the tests now change one input at a time. Fixed 2026-10-09: a slewed output keeps the target it was heading for until the pending decision takes effect after Td (`devices/adev.rs`), so the reverted decision leaves it there; turbo-spice now gives 0, 0, 1, 1. |
+| Does that hold for the library parts? | Yes (`conformance/circuits/library/glitch_LVC_6N137.cir`, `glitch_DRV5023.cir`). LTspice absorbs a 1.2 ns pulse into the 74LVC1G08 (Td 1.7 ns; max V(y) 4.3e-11 V), 1 ns into the 74LVC1G04 and 1.5 ns into the 74LVC1G14, a 24 ns LED pulse into the 6N137 (Td 38 ns; VO stays at 5 V) and a 5 us field pulse into the DRV5023FA (Td 9 us); 4 ns, 100 ns and 30 us pulses pass. turbo-spice now matches each. |
+
+## Operating point of long 74LVC1G04 chains (library-2 fix round, 2026-10-09)
+
+Circuits: N x `74LVC1G04` in series, input at 0 V, VCC 3.3 V, `.op`; and 100 stages under a 20 MHz
+clock (`conformance/circuits/library/74LVC1G04_chain.cir`).
+
+| Question | Answer |
+|---|---|
+| Does LTspice solve the operating point? | Yes. For 25, 40 and 100 stages direct Newton and gmin stepping fail and source stepping succeeds ("Starting source stepping with srcstepmethod=0", then "srcstepmethod=1"; 100 stages: 7,975 iterations, 3.8 s). |
+| Why did turbo-spice fail from 22 stages on? | An A-device output with Trise is a current-limited driver into 100 nF. At DC, while the iterate was more than I*R from the target, the true derivative is 0 and the internal pin had no conductance (singular matrix at `x0:l`). The OP iteration now uses the secant slope I/|Vtarget-V| in the limited region (the current stays exact; .ac keeps the true slope). Direct Newton then solves up to about 80 stages. For 100 stages every gate input crosses its threshold at the same source level (the inputs are fractions of the supply), and Newton settles the chain about one gate per iteration: source stepping now gives a step it cannot shorten a 20x iteration budget. Delay through 100 gates: LTspice 206.55 ns, turbo-spice 208.04 ns (0.7 %, the A-device's known ~15 ps per edge). |
 
 ## B-source current convergence (library-2 workstream, 2026-10-08)
 

@@ -439,3 +439,27 @@ V0 n0 0 0
         assert!((v - want).abs() < 1e-6, "V(n{i}) = {v}, want {want}");
     }
 }
+
+/// A-device outputs with Trise keep the inertial delay of Td: an output
+/// pulse shorter than Td is absorbed, a longer one passes (oracle:
+/// conformance/circuits/behavioral/adev_trise_inertial, max V(y) 0 for
+/// overlaps of 0.5 and 1.5 ns, 1 for 2.5 and 4 ns at Td = 2 ns).
+#[test]
+fn adev_trise_output_rejects_pulses_shorter_than_td() {
+    let ds = run("inertial
+Va a 0 PWL(0 0 10n 0 10.01n 1)
+Vb1 b1 0 PWL(0 1 11.5n 1 11.51n 0)
+Vb2 b2 0 PWL(0 1 12.5n 1 12.51n 0)
+A1 a b1 0 0 0 0 y1 0 AND Vhigh=1 Vlow=0 Td=2n Trise=1n
+A2 a b2 0 0 0 0 y2 0 AND Vhigh=1 Vlow=0 Td=2n Trise=1n
+.tran 0 30n 0 0.01n
+.end
+");
+    let max = |n: &str| real(&ds, n, 0).into_iter().fold(f64::MIN, f64::max);
+    assert!(max("V(y1)") < 1e-3, "1.5 ns pulse passed: {}", max("V(y1)"));
+    assert!(
+        max("V(y2)") > 0.99,
+        "2.5 ns pulse absorbed: {}",
+        max("V(y2)")
+    );
+}

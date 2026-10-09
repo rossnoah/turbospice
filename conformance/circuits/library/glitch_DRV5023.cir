@@ -1,0 +1,19 @@
+* DRV5023FA Hall switch (A-device SCHMITT with Td = 9 us and Trise): a field pulse
+* shorter than Td is absorbed (inertial delay), a longer one switches the output.
+* tspice: tier=tolerance signals=V(os),V(ol) edge_signals=V(ol) nrms=0.03 edge_tol=1e-3 edge_level=mid reltol=2e-2 abstol=1e-9
+* expect: gs 3.3 0.1   OUT (min) for a 5 us, 10 mT pulse (Td 9 us): absorbed
+* expect: gl 0 0.4   OUT (min) for a 30 us pulse: switches (VOL 0.4 V max at 20 mA)
+.lib DRV5023FA.sub
+Vcc vcc 0 3.3
+Vbs bs 0 PWL(0 0 20u 0 20.1u 10 25.1u 10 25.2u 0)
+Xs vcc os 0 bs DRV5023FA
+Rs vcc os 10k
+Vbl bl 0 PWL(0 0 20u 0 20.1u 10 50.1u 10 50.2u 0)
+Xl vcc ol 0 bl DRV5023FA
+Rl vcc ol 10k
+.save V(os) V(ol)
+.tran 0 100u 0 10n
+.options numdgt=16 plotwinsize=0
+.meas tran gs min V(os) from=1u
+.meas tran gl min V(ol) from=1u
+.end
