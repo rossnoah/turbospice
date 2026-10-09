@@ -348,18 +348,72 @@ struct LiveStore {
     path: PathBuf,
     writer: Option<tspice_wave::store::StoreWriter>,
     variables: Vec<tspice_wave::dataset::Variable>,
-    last_flush: Instant,
-    /// Points since the flush clock was last read.
-    since_check: u32,
+    pacer: FlushPacer,
     failed: bool,
 }
 
-impl LiveStore {
-    /// Read the clock every this many points (reading it on every point
-    /// costs more than storing the point).
-    const CHECK_EVERY: u32 = 32;
+/// When [`LiveStore`] flushes: at most every [`FlushPacer::FLUSH`], reading
+/// the clock only every `every` points. Reading it on every point costs more
+/// than storing a small point, but a fixed stride would hold back the live
+/// view of a slow simulation (32 points of 100 ms each: 3.2 s between
+/// updates), so the stride follows the measured time per point: the clock is
+/// read about every [`FlushPacer::CHECK`], and on every point once a point
+/// takes that long.
+struct FlushPacer {
+    /// Points between clock reads.
+    every: u32,
+    /// Points since the clock was last read.
+    since: u32,
+    last_check: Instant,
+    last_flush: Instant,
+}
 
+impl FlushPacer {
     const FLUSH: std::time::Duration = std::time::Duration::from_millis(50);
+    /// Target time between clock reads.
+    const CHECK: std::time::Duration = std::time::Duration::from_millis(5);
+    /// Most points between clock reads.
+    const MAX_EVERY: u32 = 32;
+
+    fn new(now: Instant) -> Self {
+        Self {
+            every: 1,
+            since: 0,
+            last_check: now,
+            last_flush: now,
+        }
+    }
+
+    /// Count a point; true when the clock should be read for it.
+    fn count(&mut self) -> bool {
+        self.since += 1;
+        self.since >= self.every
+    }
+
+    /// The clock reads `now` (after [`FlushPacer::count`] said so, or on any
+    /// other event): whether to flush.
+    fn due(&mut self, now: Instant) -> bool {
+        if self.since > 0 {
+            let per_point = now.saturating_duration_since(self.last_check) / self.since;
+            self.every = if per_point.is_zero() {
+                Self::MAX_EVERY
+            } else {
+                (Self::CHECK.as_nanos() / per_point.as_nanos()).clamp(1, Self::MAX_EVERY as u128)
+                    as u32
+            };
+        }
+        self.since = 0;
+        self.last_check = now;
+        if now.saturating_duration_since(self.last_flush) >= Self::FLUSH {
+            self.last_flush = now;
+            true
+        } else {
+            false
+        }
+    }
+}
+
+impl LiveStore {
 
     fn on_event(&mut self, ev: tspice_sim::StreamEvent<'_>) {
         use tspice_sim::StreamEvent;
@@ -412,18 +466,15 @@ impl LiveStore {
             self.failed = true;
             return;
         }
-        self.since_check += 1;
-        if self.since_check < Self::CHECK_EVERY
-            && matches!(ev, StreamEvent::Point(_) | StreamEvent::PointComplex(_))
+        if matches!(ev, StreamEvent::Point(_) | StreamEvent::PointComplex(_))
+            && !self.pacer.count()
         {
             return;
         }
-        self.since_check = 0;
-        if self.last_flush.elapsed() >= Self::FLUSH
+        if self.pacer.due(Instant::now())
             && let Some(w) = self.writer.as_mut()
         {
             let _ = w.flush();
-            self.last_flush = Instant::now();
         }
     }
 
@@ -912,8 +963,7 @@ pub fn run(
             path: store_path.clone(),
             writer: None,
             variables: Vec::new(),
-            last_flush: Instant::now(),
-            since_check: 0,
+            pacer: FlushPacer::new(Instant::now()),
             failed: false,
         }))
     });
@@ -1761,6 +1811,57 @@ fn options_echo(netlist: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Feed `points` points `step` apart; returns (clock reads, flushes, and
+    /// the longest time between flushes).
+    fn pace(
+        p: &mut FlushPacer,
+        t: &mut Instant,
+        step: std::time::Duration,
+        points: u32,
+    ) -> (u32, u32, std::time::Duration) {
+        let (mut reads, mut flushes) = (0, 0);
+        let mut last = *t;
+        let mut gap = std::time::Duration::ZERO;
+        for _ in 0..points {
+            *t += step;
+            if p.count() {
+                reads += 1;
+                if p.due(*t) {
+                    flushes += 1;
+                    gap = gap.max(*t - last);
+                    last = *t;
+                }
+            }
+        }
+        (reads, flushes, gap)
+    }
+
+    #[test]
+    fn live_flush_pacing() {
+        use std::time::Duration;
+        let t0 = Instant::now();
+        let mut t = t0;
+        let mut p = FlushPacer::new(t0);
+        // fast points (1 us): the clock is read about every 32 points, and
+        // the store still flushes every 50 ms
+        let (reads, flushes, gap) = pace(&mut p, &mut t, Duration::from_micros(1), 200_000);
+        assert!(reads < 200_000 / 16, "{reads} clock reads");
+        assert_eq!(flushes, 3);
+        assert!(gap <= Duration::from_millis(51), "{gap:?}");
+        // slow points (100 ms): every point is flushed (at most one fast
+        // stride of points goes by before the pacer notices)
+        let (_, flushes, _) = pace(&mut p, &mut t, Duration::from_millis(100), 40);
+        assert!(flushes >= 39, "{flushes} flushes");
+        let (reads, flushes, gap) = pace(&mut p, &mut t, Duration::from_millis(100), 20);
+        assert_eq!((reads, flushes), (20, 20));
+        assert_eq!(gap, Duration::from_millis(100));
+        // 2 ms points: read every 2-3 points, flush every 50 ms
+        let (reads, flushes, gap) = pace(&mut p, &mut t, Duration::from_millis(2), 1000);
+        assert!((300..=1000).contains(&reads), "{reads}");
+        assert!((38..=40).contains(&flushes), "{flushes}");
+        assert!(gap <= Duration::from_millis(56), "{gap:?}");
+    }
 
     #[test]
     fn kinds_and_paths() {
