@@ -140,6 +140,13 @@ pub trait DeviceGroup: Send {
         f64::INFINITY
     }
 
+    /// First landing point strictly after `t`: hit exactly, after which the
+    /// step that was cut short continues as planned (no restart, no
+    /// growth limit). A-device outputs switching after a short `Td`.
+    fn next_landing(&self, _t: f64) -> f64 {
+        f64::INFINITY
+    }
+
     /// Time-dependent cap on the step taken from `t` (`.fra` stimulus).
     fn max_step_at(&self, _t: f64) -> f64 {
         f64::INFINITY

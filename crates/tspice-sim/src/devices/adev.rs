@@ -162,6 +162,10 @@ impl Dens {
     }
 }
 
+/// Longest `Td` whose output edge is a landing point rather than a hard
+/// breakpoint (see [`ADev::soft_td`]).
+const ADEV_SOFT_TD: f64 = 10e-9;
+
 #[derive(Debug, Clone)]
 struct ADev {
     name: String,
@@ -661,6 +665,17 @@ impl ADev {
                 }
             }
         }
+    }
+    /// A Td-only output switching after at most 10 ns is landed on without
+    /// restarting the integration: the step after it continues the plan.
+    /// Longer delays are hard breakpoints (the next step is cut to a tenth).
+    /// Oracle: two chained BUFs from a PULSE, `.tran 0 600n` (max step
+    /// 0.586 ns): with Td = 1n ... 10n the step after each output edge is
+    /// the full 0.586 ns, with Td = 10.5n ... 25n a tenth of the landing
+    /// step; the same 10 ns limit with a 0.2 ns or 9.8 ns max step and
+    /// another PULSE (`timestep/adev_td_soft*`).
+    fn soft_td(&self, pin: usize, dur: f64) -> bool {
+        dur <= 0.0 && self.tbp[pin].is_nan() && self.td <= ADEV_SOFT_TD
     }
     /// Target level of a slewed output: it steps at the decision (+Td) and
     /// the pin follows through the slew-limited driver. Other outputs:
@@ -1282,6 +1297,9 @@ impl DeviceGroup for ADevGroup {
                     .enumerate()
                     .filter_map(|(k, t)| Some((k, t.as_ref()?)))
             {
+                if d.soft_td(pin, dur) {
+                    continue;
+                }
                 let pts = if !d.tbp[pin].is_nan() {
                     [d.tbp[pin], f64::INFINITY]
                 } else {
@@ -1291,6 +1309,21 @@ impl DeviceGroup for ADevGroup {
                     if x > t * (1.0 + 1e-12) + 1e-21 {
                         b = b.min(x);
                     }
+                }
+            }
+        }
+        b
+    }
+    fn next_landing(&self, t: f64) -> f64 {
+        let mut b = f64::INFINITY;
+        for d in &self.devs {
+            for (pin, &(start, _, _, dur)) in
+                d.tr.iter()
+                    .enumerate()
+                    .filter_map(|(k, t)| Some((k, t.as_ref()?)))
+            {
+                if d.soft_td(pin, dur) && start > t * (1.0 + 1e-12) + 1e-21 {
+                    b = b.min(start);
                 }
             }
         }

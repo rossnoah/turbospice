@@ -810,8 +810,10 @@ fn tran(
         }
     };
     let next_corner = |eng: &Engine, t: f64| -> f64 { skip(&|x| eng.next_corner(x), t) };
+    let next_landing = |eng: &Engine, t: f64| -> f64 { skip(&|x| eng.next_landing(x), t) };
     let mut next_bp = next_hard(eng, t);
     let mut next_cn = next_corner(eng, t);
+    let mut next_ld = next_landing(eng, t);
     let itl4 = eng.opts.itl4.max(10);
     let mut fails_in_row = 0u32;
     // the step tried when the current run of Newton failures began
@@ -843,12 +845,16 @@ fn tran(
         let mut hstep = plan.min(hcap).min(eng.max_step_at(t));
         let mut hit_bp = false;
         let mut hit_corner = false;
-        let stop = next_bp.min(next_cn).min(tstop);
+        let mut hit_land = false;
+        let stop = next_bp.min(next_cn).min(next_ld).min(tstop);
         if t + hstep >= stop - hmin {
             hstep = stop - t;
             hit_bp = (stop - next_bp).abs() <= hmin;
             hit_corner = !hit_bp && (stop - next_cn).abs() <= hmin;
+            hit_land = !hit_bp && !hit_corner && (stop - next_ld).abs() <= hmin;
         }
+        // the step a landing point cut short, continued after it
+        let hland = plan.min(hcap);
         let hs = [hstep, hist[0], hist[1], hist[2]];
         let integ = Integ::new(method, order, hs);
         if spec.startup {
@@ -1090,7 +1096,7 @@ fn tran(
         xprev.copy_from_slice(&eng.x);
         have_prev3 = have_prev2;
         have_prev2 = true;
-        since_corner = if hit_bp || hit_corner {
+        since_corner = if hit_bp || hit_corner || hit_land {
             1
         } else {
             since_corner.saturating_add(1)
@@ -1106,6 +1112,9 @@ fn tran(
                 // landing step at a PULSE corner is followed by 375 ns)
                 growth = growth.max(t0 + plan - t).min(16.0 * hstep);
             }
+            if hit_land {
+                growth = growth.max(hland);
+            }
             growth.min(lte)
         };
         let hint = eng.step_hint(t);
@@ -1116,7 +1125,7 @@ fn tran(
         }
         hnew = hnew.min(hint);
         // planned step before the hmax cap: doubles while capped
-        let capped = !first && !hit_bp && !hit_corner && plan > hstep * (1.0 + 1e-12);
+        let capped = !first && !hit_bp && !hit_corner && !hit_land && plan > hstep * (1.0 + 1e-12);
         let mut intent_next = if capped {
             (2.0 * intent.max(hstep)).min(lte).min(hint)
         } else {
@@ -1176,6 +1185,7 @@ fn tran(
         intent = intent_next.max(hnew);
         next_bp = next_hard(eng, t);
         next_cn = next_corner(eng, t);
+        next_ld = next_landing(eng, t);
         h = hnew.max(hmin);
         for s in saves.iter_mut() {
             if let Some(ts) = s.1

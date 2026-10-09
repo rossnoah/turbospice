@@ -1939,6 +1939,13 @@ impl Engine {
             .fold(f64::INFINITY, f64::min)
     }
 
+    pub fn next_landing(&self, t: f64) -> f64 {
+        self.groups
+            .iter()
+            .map(|g| g.next_landing(t))
+            .fold(f64::INFINITY, f64::min)
+    }
+
     pub fn outputs(&self) -> Vec<OutVar> {
         let mut v = Vec::new();
         for g in &self.groups {
