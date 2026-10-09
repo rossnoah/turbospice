@@ -1,0 +1,72 @@
+* IRF540N held-out DC checks (Infineon IRF540NPbF Rev. 2.1): transfer characteristic at
+* VDS = 50 V for TJ = 25 and 175 C (Fig. 3), normalized RDS(on) vs TJ at ID = 33 A, VGS = 10 V
+* (Fig. 4), body-diode forward voltage at 25 and 175 C (Fig. 7), drain leakage (table).
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.mos
+* transfer: VDS = 50 V, VGS swept by instance (one transistor per point)
+Vd 50v 0 50
+Vg45 g45 0 4.5
+Vg5 g5 0 5
+Vg6 g6 0 6
+Vg7 g7 0 7
+Vt1 d1 50v 0
+M1 d1 g45 0 0 IRF540N
+Vt2 d2 50v 0
+M2 d2 g5 0 0 IRF540N
+Vt3 d3 50v 0
+M3 d3 g6 0 0 IRF540N
+Vt4 d4 50v 0
+M4 d4 g7 0 0 IRF540N
+Vt5 d5 50v 0
+M5 d5 g45 0 0 IRF540N temp=175
+Vt6 d6 50v 0
+M6 d6 g7 0 0 IRF540N temp=175
+* RDS(on): ID = 33 A forced, VGS = 10 V, at -55, 25, 100, 125, 150 C
+Vg10 g10 0 10
+Ir1 0 r1 33
+Mr1 r1 g10 0 0 IRF540N
+Ir2 0 r2 33
+Mr2 r2 g10 0 0 IRF540N temp=-55
+Ir3 0 r3 33
+Mr3 r3 g10 0 0 IRF540N temp=100
+Ir4 0 r4 33
+Mr4 r4 g10 0 0 IRF540N temp=125
+Ir5 0 r5 33
+Mr5 r5 g10 0 0 IRF540N temp=150
+* body diode: VGS = 0, IS forced from source to drain
+Is1 0 s1 1
+Md1 0 0 s1 s1 IRF540N
+Is2 0 s2 10
+Md2 0 0 s2 s2 IRF540N
+Is3 0 s3 100
+Md3 0 0 s3 s3 IRF540N
+Is4 0 s4 1
+Md4 0 0 s4 s4 IRF540N temp=175
+Is5 0 s5 10
+Md5 0 0 s5 s5 IRF540N temp=175
+* drain leakage, VGS = 0
+Vl1 l1 0 100
+Ml1 l1 0 0 0 IRF540N
+Vl2 l2 0 80
+Ml2 l2 0 0 0 IRF540N temp=150
+.op
+.meas op id45 find I(Vt1)
+.meas op id5 find I(Vt2)
+.meas op id6 find I(Vt3)
+.meas op id7 find I(Vt4)
+.meas op id45_hot find I(Vt5)
+.meas op id7_hot find I(Vt6)
+.meas op ron find V(r1)/33
+.meas op ron_cold find V(r2)/33
+.meas op ron_100 find V(r3)/33
+.meas op ron_125 find V(r4)/33
+.meas op ron_150 find V(r5)/33
+.meas op vsd1 find V(s1)
+.meas op vsd10 find V(s2)
+.meas op vsd100 find V(s3)
+.meas op vsd1_hot find V(s4)
+.meas op vsd10_hot find V(s5)
+.meas op idss find -I(Vl1)
+.meas op idss_150 find -I(Vl2)
+.end

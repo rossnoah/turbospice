@@ -1,0 +1,22 @@
+* IRF540N resistive switching (Infineon IRF540NPbF Rev. 2.1, Dynamic table and Fig. 10):
+* VDD = 50 V, ID = 16 A (RD = 50/16 = 3.125 ohm), RG = 5.1 ohm, VGS = 10 V.
+* Definitions (Fig. 10b): td(on) VGS 10 % -> VDS 90 %, tr VDS 90 % -> 10 %,
+* td(off) VGS 90 % -> VDS 10 %, tf VDS 10 % -> 90 %. 2 ns generator edges.
+* The package inductances LD = 4.5 nH and LS = 7.5 nH (table) are in series with the die.
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.mos
+Vgen gen 0 PULSE(0 10 100n 2n 2n 1u 3u)
+Rg gen g 5.1
+Vdd dd 0 50
+Rd dd dl 3.125
+Ld dl d 4.5n
+M1 d g s s IRF540N
+Ls s 0 7.5n
+.tran 0 1.6u 0 0.1n
+.meas tran vdson find V(d) at 1u
+.meas tran tdon trig V(gen) val=1 rise=1 targ V(d) val=45.2 fall=1
+.meas tran tr trig V(d) val=45.2 fall=1 targ V(d) val=5.6 fall=1
+.meas tran tdoff trig V(gen) val=9 fall=1 targ V(d) val=5.6 rise=1
+.meas tran tf trig V(d) val=5.6 rise=1 targ V(d) val=45.2 rise=1
+.end

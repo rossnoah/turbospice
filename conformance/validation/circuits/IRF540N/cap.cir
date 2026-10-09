@@ -1,0 +1,33 @@
+* IRF540N capacitances vs VDS at VGS = 0, 1 MHz (Infineon IRF540NPbF Rev. 2.1 Fig. 5)
+* Ciss: AC on the gate, drain AC-grounded. Coss: AC on the drain, gate shorted to source.
+* Crss: AC on the drain, current into the AC-grounded gate. C = Im(I) / (2 pi f).
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.mos
+* VDS = 1 V
+Vgi1 gi1 0 DC 0 AC 1
+Vdi1 di1 0 1
+Mi1 di1 gi1 0 0 IRF540N
+Vdo1 do1 0 DC 1 AC 1
+Mo1 do1 0 0 0 IRF540N
+Vdr1 dr1 0 DC 1 AC 1
+Vgr1 gr1 0 0
+Mr1 dr1 gr1 0 0 IRF540N
+* VDS = 5 V
+Vdo5 do5 0 DC 5 AC 1
+Mo5 do5 0 0 0 IRF540N
+Vdr5 dr5 0 DC 5 AC 1
+Vgr5 gr5 0 0
+Mr5 dr5 gr5 0 0 IRF540N
+* VDS = 50 V
+Vgi50 gi50 0 DC 0 AC 1
+Vdi50 di50 0 50
+Mi50 di50 gi50 0 0 IRF540N
+.ac lin 1 1Meg 1Meg
+.meas ac ciss1 find im(I(Vgi1)) at 1Meg
+.meas ac coss1 find im(I(Vdo1)) at 1Meg
+.meas ac crss1 find im(I(Vgr1)) at 1Meg
+.meas ac coss5 find im(I(Vdo5)) at 1Meg
+.meas ac crss5 find im(I(Vgr5)) at 1Meg
+.meas ac ciss50 find im(I(Vgi50)) at 1Meg
+.end

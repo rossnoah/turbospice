@@ -1,0 +1,19 @@
+* IRF540N gate charge (Infineon IRF540NPbF Rev. 2.1 Fig. 6, test circuit Fig. 13):
+* ID = 16 A from a clamped current source, VDS = 50 V before turn-on, gate charged by a
+* constant 1 mA, so Q = 1 mA * t.
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.mos
+Vdd dd 0 50
+Il dd d 16
+Dcl d dd DCLAMP
+.model DCLAMP D(Is=1e-12 N=0.05 Rs=1m)
+M1 d g 0 0 IRF540N
+Ig 0 g PWL(0 0 1n 1m)
+.tran 0 60u 0 5n
+* plateau: VGS while VDS is halfway down; Qgs: charge when VDS has fallen 1 V
+.meas tran tplat when V(d)=25 fall=1
+.meas tran vplat find V(g) when V(d)=25 fall=1
+.meas tran tqgs when V(d)=49 fall=1
+.meas tran qgs param tqgs*1m
+.end
