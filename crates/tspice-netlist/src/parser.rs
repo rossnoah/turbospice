@@ -96,6 +96,7 @@ enum Parsed {
     SectionStart(String),
     Endl,
     MachineStart,
+    DigitalStart,
     Nothing,
 }
 
@@ -219,6 +220,35 @@ impl StmtParser {
                         text: line.text.clone(),
                     });
                 }
+                Parsed::DigitalStart => {
+                    // TurboSpice extension (docs/spec/digital.md): the body is
+                    // our own syntax, kept as text lines for the elaborator
+                    let mut body = Vec::new();
+                    let start_span = span;
+                    let mut closed = false;
+                    while i < lines.len() {
+                        let l = &lines[i];
+                        i += 1;
+                        let t = fold(l.text.trim());
+                        if t.starts_with(".enddigital") {
+                            closed = true;
+                            break;
+                        }
+                        body.push(l.text.clone());
+                    }
+                    if !closed {
+                        self.diags.push(Diagnostic::error(
+                            DiagCode::Syntax,
+                            "missing .enddigital",
+                            Some(start_span),
+                        ));
+                    }
+                    stack.last_mut().unwrap().stmts.push(Stmt {
+                        kind: StmtKind::Digital(body),
+                        span: start_span,
+                        text: line.text.clone(),
+                    });
+                }
                 Parsed::Nothing => {}
             }
         }
@@ -308,6 +338,15 @@ impl StmtParser {
                 Parsed::Ends(None)
             }
             "mach" | "machine" => Parsed::MachineStart,
+            "digital" => Parsed::DigitalStart,
+            "enddigital" => {
+                d.push(Diagnostic::error(
+                    DiagCode::Syntax,
+                    ".enddigital without .digital",
+                    Some(name_span),
+                ));
+                Parsed::Nothing
+            }
             "endmach" | "endmachine" => {
                 d.push(Diagnostic::error(
                     DiagCode::Syntax,
@@ -2111,6 +2150,16 @@ mod tests {
         assert!(
             matches!(&n.stmts[1].kind, StmtKind::LibSection { name, body } if name == "fast" && body.len() == 1)
         );
+    }
+
+    #[test]
+    fn digital_block() {
+        let n = parse("t\n.digital\nu1 inv y a\n+ tpd=1n\n.enddigital\nR1 o 0 1k\n");
+        assert!(n.diagnostics.is_empty(), "{:?}", n.diagnostics);
+        assert!(
+            matches!(&n.stmts[0].kind, StmtKind::Digital(b) if b.len() == 1 && b[0].contains("tpd"))
+        );
+        assert!(matches!(&n.stmts[1].kind, StmtKind::Element(_)));
     }
 
     #[test]

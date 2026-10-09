@@ -210,6 +210,8 @@ impl<'s> Builder<'s> {
             if matches!(s.kind, StmtKind::Machine(_)) {
                 machines += 1;
                 super::machine::subckt_machine(self, inst, s, machines);
+            } else if matches!(s.kind, StmtKind::Digital(_)) {
+                super::digital::subckt_block(self, inst, s);
             } else {
                 self.subckt_init(inst, s);
             }
@@ -504,6 +506,20 @@ impl<'s> Builder<'s> {
         }
         for (p, raw) in pins.iter_mut().zip(&self.pins) {
             p.node = map(raw.2);
+        }
+        // `.digital` bridges' analog nodes, and digital nets named after a
+        // subcircuit port (the outer net's name)
+        for d in self.c.digital.insts.iter_mut() {
+            for pin in d.pins.iter_mut() {
+                match pin {
+                    crate::circuit::DigitalPin::Node(id) => *id = map(*id),
+                    crate::circuit::DigitalPin::Net(nets) => {
+                        for n in nets.iter_mut() {
+                            *n = ren(n);
+                        }
+                    }
+                }
+            }
         }
         self.node_ids = names
             .iter()

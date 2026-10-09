@@ -92,6 +92,64 @@ pub struct FlatCircuit {
     pub savestates: Vec<StateSave>,
     /// `.loadstate` / `.tran ... loadstate` request.
     pub loadstate: Option<StateLoad>,
+    /// Event-driven digital logic from `.digital` blocks (TurboSpice
+    /// extension, docs/spec/digital.md). Empty for LTspice netlists.
+    pub digital: DigitalNetlist,
+}
+
+/// The flattened contents of every `.digital` block (TurboSpice extension;
+/// the syntax and semantics are in docs/spec/digital.md).
+///
+/// Digital nets live in their own namespace: hierarchical lower-case names
+/// (`x1:q`), with buses already expanded into bit nets named `q[3]`, ...
+/// Only the bridges (`a2d`, `d2a`, `adc`, `dac`) touch analog nodes.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DigitalNetlist {
+    /// `.model <name> logic ...` cards by lower-case name.
+    pub models: BTreeMap<String, DigitalModel>,
+    /// Primitive and bridge instances in netlist order.
+    pub insts: Vec<DigitalInst>,
+}
+
+impl DigitalNetlist {
+    pub fn is_empty(&self) -> bool {
+        self.insts.is_empty()
+    }
+}
+
+/// A `.model <name> logic` card: bridge thresholds, levels, edges.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DigitalModel {
+    pub name: String,
+    /// Evaluated parameters, lower-case keys (`vil`, `vih`, `voh`, ...).
+    pub params: BTreeMap<String, f64>,
+}
+
+/// One digital primitive or bridge instance.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DigitalInst {
+    /// Hierarchical lower-case instance name (`u1`, `x1:u3`).
+    pub name: String,
+    /// Primitive type, lower-case (`and`, `dff`, `counter`, `a2d`, ...).
+    pub kind: String,
+    /// Positional pins in netlist order.
+    pub pins: Vec<DigitalPin>,
+    /// Numeric parameters (lower-case keys).
+    pub params: BTreeMap<String, f64>,
+    /// Non-numeric parameters (`ic=x`, `op=lt`, `data=1,2,3`, `model=`).
+    pub text: BTreeMap<String, String>,
+    /// Where the instance is written (diagnostics).
+    pub span: crate::source::Span,
+}
+
+/// A positional pin of a digital instance.
+#[derive(Debug, Clone, PartialEq)]
+pub enum DigitalPin {
+    /// Digital net(s): one name for a bit, the bit nets of a bus
+    /// (`q[3:0]` -> `q[3]`, `q[2]`, `q[1]`, `q[0]`, most significant first).
+    Net(Vec<String>),
+    /// An analog node (the analog side of a bridge).
+    Node(NodeId),
 }
 
 /// `.net [V(out[,ref])|I(Rout)] <Vin|Iin> [Rin=..] [Rout=..]`.
