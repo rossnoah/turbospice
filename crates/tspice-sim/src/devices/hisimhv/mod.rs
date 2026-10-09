@@ -119,6 +119,19 @@ impl HisimHvGroup {
             here.off = 1.0;
         }
         inst_defaults(&model, &mut here);
+        // RD = 0 with a drain resistance from RDVD/RSH becomes 1e-50 before
+        // the binned parameters are computed, so the drift resistance terms
+        // that scale with pParam.rd > 0 stay on (oracle, coverage hisimhv_dc
+        // Mrd0: rd=0 gives the rd=1e-50 currents)
+        {
+            let c_m2um = 1.0e6;
+            let t2 = (here.ldrift1 * model.rdslp1 * c_m2um + model.rdict1)
+                * (here.ldrift2 * model.rdslp2 * c_m2um + model.rdict2);
+            let rd = model.rsh * here.nrd * here.nf + (model.rd + model.rdvd) * t2;
+            if (model.corsrd == 1.0 || model.corsrd == 3.0) && rd > 0.0 && model.rd == 0.0 {
+                model.rd = 1e-50;
+            }
+        }
         here.name_s = e.name.clone();
         let mut mks = ModelMks::default();
         let mut pp = Binning::default();

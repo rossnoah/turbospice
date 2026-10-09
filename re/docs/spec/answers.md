@@ -1383,3 +1383,11 @@ Circuits: one subcircuit per directive (`V1 a 0 1`, `X1 a 0 S`, `.subckt S p n` 
 | Accepted | `.param`, `.func`, `.model`, `.ic`, `.nodeset`, `.include`/`.lib`/`.loadbias` (the file is read), `.backanno`. |
 | Rejected | `.options`/`.option`/`.opt`, `.temp`, `.step`, every analysis (`.op`, `.tran`, `.ac`, `.dc`, `.noise`, `.tf`, `.four`), `.meas`, `.save`, `.global`, `.savebias`, `.wave`, `.net`, `.ferret`, `.probe`, `.text`, `.width`, `.plot`, `.print`, `.machine`/`.mach`/`.state`/`.rule`/`.output`, `.tdc`: "Expected a sequence <directive or device instantiation end of line> here." and no simulation. A `.end` inside ends the netlist (`.ends` then errors). |
 | `.ic` / `.nodeset` in a subcircuit | Applied to every instance with the instance's node names and parameters: `.ic V(out)={v}` gives 0.7 and 0.3 for instances with v=0.7 and v=0.3, and V(out,mid) and I(L1) forms work in nested instances. `.nodeset` picks the latch state per instance. |
+
+## HiSIM_HV `RD=0` (options workstream, 2026-10-08)
+
+Circuit: coverage `hisimhv_dc` (`Mrd0`), plus a probe with rd = 0, 1e-6, 1e-9 ... 1e-60, rs = 0/5e-3, rdvd = 0 and corsrd = 2 (W=5u L=2u, Vg = 3 V, Vb = -0.5 V, Vd 0..3 V).
+
+| Question | Answer |
+|---|---|
+| `RD=0` with the default RDVD | Same currents as `RD=1e-50` (1.4198e-3 A at Vd = 1 V; 1.6382e-3 A with `RDVD=0` or `CORSRD=2`). The 1e-50 substitution for a zero RD (when the total drain resistance is positive and CORSRD is 1 or 3) happens before the binned parameters are computed, so the drift-resistance terms that need pParam.rd > 0 stay on. |
