@@ -16,8 +16,10 @@
 //! slower than the tolerance). `--update-baseline` rewrites the baseline.
 //! See `bench/perf/README.md`.
 
+use std::alloc::{GlobalAlloc, Layout, System};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
 use anyhow::{Context, Result, bail};
@@ -26,6 +28,40 @@ use serde::{Deserialize, Serialize};
 use tspice_session::{RunControl, RunOptions, SessionConfig, pipeline};
 use tspice_sim::stats::{self, SolverStats};
 
+/// Counts heap allocations (and reallocations), to check that the solver
+/// loops do not allocate: the count of a case should not grow with its
+/// Newton iterations.
+struct CountingAlloc;
+
+static ALLOCS: AtomicU64 = AtomicU64::new(0);
+
+// SAFETY: forwards every call unchanged to the system allocator; the counter
+// is a relaxed atomic.
+unsafe impl GlobalAlloc for CountingAlloc {
+    unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+        ALLOCS.fetch_add(1, Ordering::Relaxed);
+        // SAFETY: same contract as the caller's
+        unsafe { System.alloc(l) }
+    }
+    unsafe fn alloc_zeroed(&self, l: Layout) -> *mut u8 {
+        ALLOCS.fetch_add(1, Ordering::Relaxed);
+        // SAFETY: same contract as the caller's
+        unsafe { System.alloc_zeroed(l) }
+    }
+    unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+        // SAFETY: same contract as the caller's
+        unsafe { System.dealloc(p, l) }
+    }
+    unsafe fn realloc(&self, p: *mut u8, l: Layout, n: usize) -> *mut u8 {
+        ALLOCS.fetch_add(1, Ordering::Relaxed);
+        // SAFETY: same contract as the caller's
+        unsafe { System.realloc(p, l, n) }
+    }
+}
+
+#[global_allocator]
+static GLOBAL: CountingAlloc = CountingAlloc;
+
 /// The default suite: one or more cases per hot path, each well under 2 s.
 const SUITE: &[(&str, &str)] = &[
     // large linear networks: sparse LU solve, refactorization skipping
@@ -33,13 +69,22 @@ const SUITE: &[(&str, &str)] = &[
     ("rc_line_5000", "bench/circuits/stiff/rc_line_5000.cir"),
     // MOSFET level 1/3 device evaluation
     ("ring_l1_21", "bench/circuits/digital/ring_l1_21.cir"),
-    ("invchain_l1_100", "bench/circuits/digital/invchain_l1_100.cir"),
+    (
+        "invchain_l1_100",
+        "bench/circuits/digital/invchain_l1_100.cir",
+    ),
     ("ring_l3_11", "bench/circuits/digital/ring_l3_11.cir"),
     // BSIM device evaluation
-    ("invchain_bsim4_20", "bench/circuits/digital/invchain_bsim4_20.cir"),
+    (
+        "invchain_bsim4_20",
+        "bench/circuits/digital/invchain_bsim4_20.cir",
+    ),
     ("ring_bsim3_11", "bench/circuits/digital/ring_bsim3_11.cir"),
     // switching converters: tiny matrices, many steps (per-step overhead)
-    ("boost_ideal_dcm", "bench/circuits/power/boost_ideal_dcm.cir"),
+    (
+        "boost_ideal_dcm",
+        "bench/circuits/power/boost_ideal_dcm.cir",
+    ),
     ("buck_vdmos", "bench/circuits/power/buck_vdmos.cir"),
     ("cuk", "bench/circuits/power/cuk.cir"),
     ("igbt_chopper", "bench/circuits/power/igbt_chopper.cir"),
@@ -49,7 +94,10 @@ const SUITE: &[(&str, &str)] = &[
     ("step_rlc_500", "bench/circuits/stiff/step_rlc_500.cir"),
     ("mc_divider", "bench/circuits/stiff/mc_divider.cir"),
     // .noise
-    ("cmos_opamp_noise", "bench/circuits/acnoise/cmos_opamp_noise.cir"),
+    (
+        "cmos_opamp_noise",
+        "bench/circuits/acnoise/cmos_opamp_noise.cir",
+    ),
 ];
 
 /// `--heavy` adds the longest bench cases (several seconds each).
@@ -58,7 +106,10 @@ const HEAVY: &[(&str, &str)] = &[
     ("ring_l1_51", "bench/circuits/digital/ring_l1_51.cir"),
     ("pfc_boost", "bench/circuits/power/pfc_boost.cir"),
     ("flyback_k0999", "bench/circuits/power/flyback_k0999.cir"),
-    ("flyback_k098_snub", "bench/circuits/power/flyback_k098_snub.cir"),
+    (
+        "flyback_k098_snub",
+        "bench/circuits/power/flyback_k098_snub.cir",
+    ),
 ];
 
 /// Synthetic cases generated at run time (analyses the bench corpus has
@@ -176,6 +227,10 @@ struct CaseResult {
     wall_s: f64,
     /// Best simulation time alone.
     simulate_s: f64,
+    /// Heap allocations of the last run (whole pipeline; informational,
+    /// not compared).
+    #[serde(default)]
+    allocations: u64,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -243,12 +298,15 @@ fn run_case(
     };
     let mut best = (f64::INFINITY, f64::INFINITY);
     let mut first: Option<(String, Counters)> = None;
+    let mut allocs = 0;
     for _ in 0..repeat.max(1) {
         let before = stats::snapshot();
+        let a0 = ALLOCS.load(Ordering::Relaxed);
         let t = Instant::now();
         let out = pipeline::run(path, None, cfg, lib, &opts, &RunControl::default());
         let wall = t.elapsed().as_secs_f64();
         let st = stats::snapshot().since(&before);
+        allocs = ALLOCS.load(Ordering::Relaxed) - a0;
         let s = &out.summary;
         let status = match &s.error {
             None => format!("{:?}", s.status).to_lowercase(),
@@ -275,6 +333,7 @@ fn run_case(
         counters,
         wall_s: best.0,
         simulate_s: best.1,
+        allocations: allocs,
     }
 }
 
@@ -338,8 +397,8 @@ fn main() -> Result<()> {
             ", in memory (no output files)"
         }
     );
-    md += "| case | status | wall s | simulate s | base wall s | ratio | iterations | steps acc/rej | factor | refactor (skipped) | counters |\n";
-    md += "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|\n";
+    md += "| case | status | wall s | simulate s | base wall s | ratio | iterations | steps acc/rej | factor | refactor (skipped) | allocations | counters |\n";
+    md += "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|\n";
     let (mut changed, mut slower) = (Vec::new(), Vec::new());
     let mut ratios = Vec::new();
     for name in &order {
@@ -369,7 +428,7 @@ fn main() -> Result<()> {
         };
         let c = &r.counters;
         md += &format!(
-            "| {name} | {} | {:.3} | {:.3} | {bw} | {ratio} | {} | {}/{} | {} | {} ({}) | {cmp} |\n",
+            "| {name} | {} | {:.3} | {:.3} | {bw} | {ratio} | {} | {}/{} | {} | {} ({}) | {} | {cmp} |\n",
             r.status,
             r.wall_s,
             r.simulate_s,
@@ -379,6 +438,7 @@ fn main() -> Result<()> {
             c.factorizations,
             c.refactorizations,
             c.refactor_skipped,
+            r.allocations,
         );
     }
     if !ratios.is_empty() {

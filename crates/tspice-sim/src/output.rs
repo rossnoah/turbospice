@@ -232,77 +232,108 @@ impl OutPlan {
 
 /// Column-wise collector for a real run.
 ///
-/// Points are first appended row by row to a small buffer (one contiguous
-/// copy per point) and moved into the columns a block at a time. Pushing
-/// every value straight into its own column touches one cache line per
-/// variable per point, which dominates the transient loop of a circuit
-/// with thousands of saved variables (a 100x100 RC mesh: 30k columns).
+/// Points are appended row by row to blocks (one contiguous copy per point)
+/// and transposed into exactly sized columns once, at the end. Pushing every
+/// value straight into its own column touches one cache line per variable
+/// per point and regrows every column many times, which dominates the
+/// transient loop of a circuit with thousands of saved variables (a 100x100
+/// RC mesh: 30k columns).
 pub struct RealCollector {
-    cols: Vec<Vec<f64>>,
-    /// Row-major points not yet moved into `cols`.
-    rows: Vec<f64>,
-    /// Points per block (so a block stays about [`Self::BLOCK_VALUES`]).
+    n: usize,
+    /// Full blocks of `block` points, row-major.
+    blocks: Vec<Vec<f64>>,
+    /// The block being filled.
+    cur: Vec<f64>,
+    /// Points per block.
     block: usize,
+    points: usize,
+    /// The columns, once built (see [`RealCollector::cols`]).
+    done: Option<Vec<Vec<f64>>>,
 }
 
 impl RealCollector {
-    /// Values buffered before a block is transposed into the columns.
-    const BLOCK_VALUES: usize = 1 << 15;
+    /// Values per block, about (8 MB).
+    const BLOCK_VALUES: usize = 1 << 20;
 
     pub fn new(n: usize) -> Self {
-        let block = (Self::BLOCK_VALUES / n.max(1)).clamp(8, 4096);
+        let block = (Self::BLOCK_VALUES / n.max(1)).clamp(64, 4096);
         Self {
-            cols: vec![Vec::new(); n],
-            rows: Vec::new(),
+            n,
+            blocks: Vec::new(),
+            cur: Vec::new(),
             block,
+            points: 0,
+            done: None,
         }
     }
     pub fn push(&mut self, axis: Option<f64>, vals: &[f64]) {
-        let n = self.cols.len();
-        if let Some(a) = axis {
-            self.rows.push(a);
-        }
-        self.rows.extend_from_slice(vals);
+        let n = self.n;
         debug_assert_eq!(usize::from(axis.is_some()) + vals.len(), n);
-        // rows always hold whole points of `n` values (pad a short point so
-        // the columns stay aligned)
-        let rem = self.rows.len() % n.max(1);
-        if rem != 0 {
-            self.rows.resize(self.rows.len() + (n - rem), 0.0);
-        }
-        if self.rows.len() >= self.block * n {
-            self.flush();
-        }
-    }
-    /// Move the buffered points into the columns.
-    fn flush(&mut self) {
-        let n = self.cols.len();
-        if n == 0 || self.rows.is_empty() {
-            self.rows.clear();
+        if n == 0 {
+            self.points += 1;
             return;
         }
-        for (v, c) in self.cols.iter_mut().enumerate() {
-            c.extend(self.rows[v..].iter().step_by(n));
+        if let Some(cols) = &mut self.done {
+            // after the columns were built: append to them directly
+            let row = axis
+                .iter()
+                .chain(vals)
+                .copied()
+                .chain(std::iter::repeat(0.0));
+            for (c, v) in cols.iter_mut().zip(row) {
+                c.push(v);
+            }
+            self.points += 1;
+            return;
         }
-        self.rows.clear();
+        if self.cur.capacity() == 0 {
+            self.cur.reserve_exact(self.block * n);
+        }
+        let start = self.cur.len();
+        if let Some(a) = axis {
+            self.cur.push(a);
+        }
+        self.cur.extend_from_slice(vals);
+        // whole points of `n` values (pad a short point, drop extra values,
+        // so the columns stay aligned)
+        self.cur.resize(start + n, 0.0);
+        self.points += 1;
+        if self.cur.len() >= self.block * n {
+            self.blocks.push(std::mem::take(&mut self.cur));
+        }
     }
     /// The columns, with every point pushed so far.
     pub fn cols(&mut self) -> &mut Vec<Vec<f64>> {
-        self.flush();
-        &mut self.cols
+        if self.done.is_none() {
+            let n = self.n;
+            let mut cols: Vec<Vec<f64>> = (0..n).map(|_| Vec::with_capacity(self.points)).collect();
+            let cur = std::mem::take(&mut self.cur);
+            let blocks = std::mem::take(&mut self.blocks);
+            for b in blocks.into_iter().chain(std::iter::once(cur)) {
+                if b.is_empty() {
+                    continue;
+                }
+                for (v, c) in cols.iter_mut().enumerate() {
+                    c.extend(b[v..].iter().step_by(n));
+                }
+            }
+            self.done = Some(cols);
+        }
+        self.done.as_mut().expect("columns")
     }
     pub fn into_run(mut self, params: Vec<(String, f64)>) -> Run {
-        self.flush();
+        self.cols();
         Run {
             params,
-            columns: Columns::Real(self.cols),
+            columns: Columns::Real(self.done.take().unwrap_or_default()),
         }
     }
     pub fn len(&self) -> usize {
-        let n = self.cols.len().max(1);
-        self.cols
-            .first()
-            .map_or(0, |c| c.len() + self.rows.len() / n)
+        match &self.done {
+            Some(c) => c.first().map_or(0, Vec::len),
+            None if self.n == 0 => 0,
+            None => self.points,
+        }
     }
     pub fn is_empty(&self) -> bool {
         self.len() == 0
