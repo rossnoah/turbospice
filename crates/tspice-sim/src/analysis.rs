@@ -392,7 +392,9 @@ fn dc(
             } else {
                 false
             };
-            if !ok {
+            // `.digital` logic settles at every sweep point; a change of a
+            // digital-to-analog output needs the full operating point
+            if !ok || eng.settle_digital() {
                 let m = eng.op(false)?;
                 first_method.get_or_insert(m);
             }

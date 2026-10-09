@@ -868,6 +868,18 @@ impl Engine {
         self.groups.iter_mut().any(|g| g.set_dc_override(name, v))
     }
 
+    /// Settle event-driven groups (`.digital` logic) against the present
+    /// solution. True if a group's stamps changed (solve again).
+    pub fn settle_digital(&mut self) -> bool {
+        let x = std::mem::take(&mut self.x);
+        let mut changed = false;
+        for g in self.groups.iter_mut() {
+            changed |= g.op_settle(&x);
+        }
+        self.x = x;
+        changed
+    }
+
     /// Tell the devices that a `.dc` sweep point converged (`true`) or that
     /// a new sweep begins (`false`).
     pub fn dc_point(&mut self, converged: bool) {
@@ -1242,12 +1254,7 @@ impl Engine {
         // (`.digital`, docs/spec/digital.md)
         let mut rounds = 0;
         loop {
-            let x = self.x.clone();
-            let mut changed = false;
-            for g in self.groups.iter_mut() {
-                changed |= g.op_settle(&x);
-            }
-            if !changed {
+            if !self.settle_digital() {
                 break;
             }
             rounds += 1;

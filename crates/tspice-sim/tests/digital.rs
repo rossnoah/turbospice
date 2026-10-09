@@ -306,3 +306,150 @@ fn digital_pwm_drives_a_buck() {
     let duty = (32.0 * p - 20e-9) / (64.0 * p);
     assert!((avg - duty * 12.0).abs() < 0.03 * 12.0 * duty, "Vout {avg}");
 }
+
+#[test]
+fn schmitt_relaxation_oscillator_period() {
+    // a Schmitt-trigger inverter (thresholds 0.3/0.7 of a 1 V swing) with RC
+    // feedback: period 2 RC ln(7/3). The loop has no delay, so each output
+    // edge lags its input crossing by the crossing tolerance at most.
+    let ds = run("* relaxation oscillator\n\
+         R1 drv cap 1k\n\
+         C1 cap 0 1n\n\
+         .digital\n\
+         u1 a2d a cap vil=0.3 vih=0.7 ttol=1n\n\
+         u2 inv y a\n\
+         u3 d2a drv y rout=1m trise=0 tfall=0\n\
+         .enddigital\n\
+         .tran 10u\n");
+    let a = trace(&ds, "D(a)");
+    let rise = a.edges(Logic::One);
+    assert!(rise.len() >= 5, "{:?}", a.changes);
+    let rc: f64 = 1e-6 * (1.0 + 1e-6);
+    let want = 2.0 * rc * (7.0f64 / 3.0).ln();
+    for w in rise.windows(2).skip(1) {
+        let per = w[1] - w[0];
+        assert!((per - want).abs() < 0.5e-9, "period {per:e} vs {want:e}");
+    }
+    // no fixed point at the operating point: reported, not fatal
+    assert!(
+        ds.meta
+            .iter()
+            .any(|(k, v)| k == "Warning" && v.contains("does not settle")),
+        "{:?}",
+        ds.meta
+    );
+}
+
+#[test]
+fn dc_sweep_keeps_the_hysteresis_state() {
+    let ds = run("* dc hysteresis\n\
+         V1 in 0 0\n\
+         R1 out 0 1k\n\
+         .digital\n\
+         u1 a2d a in vil=0.3 vih=0.7\n\
+         u2 d2a out a rout=1m\n\
+         .enddigital\n\
+         .dc V1 list 0 0.5 0.8 0.5 0.2 0.5\n");
+    let a = real(&ds, "D(a)");
+    assert_eq!(a, vec![0.0, 0.0, 1.0, 1.0, 0.0, 0.0]);
+    let out = real(&ds, "V(out)");
+    assert!(
+        (out[2] - 1.0).abs() < 1e-5 && out[4].abs() < 1e-9,
+        "{out:?}"
+    );
+}
+
+#[test]
+fn tristate_bus_and_x_propagation() {
+    // two tri-state buffers share `bus`: enabled one at a time it carries
+    // their data; both enabled with different data it is X (midpoint);
+    // neither enabled it is Z and the D->A output lets the 1k load pull the
+    // node to 0.3 V
+    let ds = run("* tri-state\n\
+         Vp p 0 0.3\n\
+         Rp p out 1k\n\
+         .digital\n\
+         u0 const one value=1\n\
+         u1 const zero value=0\n\
+         ue1 clock en1 period=4u duty=0.5 delay=1u\n\
+         ue2 clock en2 period=4u duty=0.5 delay=2u\n\
+         ub1 tbuf bus one en1\n\
+         ub2 tbuf bus zero en2\n\
+         ud d2a out bus rout=1m rz=1g trise=0 tfall=0\n\
+         .enddigital\n\
+         .tran 4.5u\n");
+    let bus = trace(&ds, "D(bus)");
+    let at_t = |t: f64| bus.value_at(t).unwrap().bit(0);
+    assert_eq!(at_t(0.5e-6), Logic::Z);
+    assert_eq!(at_t(1.5e-6), Logic::One);
+    assert_eq!(at_t(2.5e-6), Logic::X);
+    assert_eq!(at_t(3.5e-6), Logic::Zero);
+    assert_eq!(at_t(4.2e-6), Logic::Z);
+    let t = real(&ds, "time");
+    let out = real(&ds, "V(out)");
+    assert!((at(&t, &out, 0.5e-6) - 0.3).abs() < 1e-5);
+    assert!((at(&t, &out, 1.5e-6) - 1.0).abs() < 1e-5);
+    assert!((at(&t, &out, 2.5e-6) - 0.5).abs() < 1e-5);
+    assert!(at(&t, &out, 3.5e-6).abs() < 1e-5);
+}
+
+#[test]
+fn rom_waveform_generator_and_ram() {
+    // a counter addresses a ROM holding a staircase; a DAC plays it. A RAM
+    // written once with the ROM's word 2 reads it back.
+    let ds = run("* ROM player\n\
+         R1 out 0 1k\n\
+         .digital\n\
+         uc clock clk period=1u delay=1u\n\
+         ua counter a[1:0] clk tpd=1n\n\
+         ur rom w[3:0] a[1:0] data=3,7,0x0f,0b0001\n\
+         ud dac out w[3:0] vlsb=0.1 rout=1m trise=0 tfall=0\n\
+         uwe const we value=1\n\
+         um ram m[3:0] a[1:0] w[3:0] we clk\n\
+         .enddigital\n\
+         .tran 6u\n");
+    let w = trace(&ds, "D(w)");
+    let vals: Vec<u64> = w.changes.iter().map(|c| c.1.value(4).unwrap()).collect();
+    assert_eq!(vals, vec![3, 7, 15, 1, 3, 7]);
+    let t = real(&ds, "time");
+    let out = real(&ds, "V(out)");
+    assert!((at(&t, &out, 2.5e-6) - 1.5 * (1e3 / (1e3 + 1e-3))).abs() < 1e-9);
+    // the RAM writes w at the clock edge, before the counter (1 ns later)
+    // moves on: word a gets what the ROM has at a, read back on the next
+    // pass of the address
+    let m = trace(&ds, "D(m)");
+    let word_at = |t: f64| m.value_at(t).unwrap().value(4);
+    assert_eq!(word_at(1.5e-6), Some(0));
+    assert_eq!(word_at(4.5e-6), Some(3));
+    assert_eq!(word_at(5.5e-6), Some(7));
+}
+
+#[test]
+fn digital_block_in_a_subcircuit() {
+    // each instance of a subcircuit gets its own logic; the clock comes in
+    // through a port as a digital net
+    let ds = run("* subcircuit\n\
+         X1 clk o1 tog\n\
+         X2 clk o2 tog\n\
+         R1 o1 0 1k\n\
+         R2 o2 0 1k\n\
+         .subckt tog c y\n\
+         .digital\n\
+         u1 tff q qb one c ic=0\n\
+         u2 const one value=1\n\
+         u3 d2a y q rout=1m\n\
+         .enddigital\n\
+         .ends\n\
+         .digital\n\
+         uc clock clk period=1u delay=0.5u\n\
+         .enddigital\n\
+         .tran 3u\n");
+    let q1 = trace(&ds, "D(x1:q)");
+    let q2 = trace(&ds, "D(x2:q)");
+    assert_eq!(q1.edges(Logic::One).len(), 2);
+    assert_eq!(q1.changes, q2.changes);
+    let t = real(&ds, "time");
+    let o1 = real(&ds, "V(o1)");
+    assert!((at(&t, &o1, 1.0e-6) - 1.0).abs() < 1e-5);
+    assert!(at(&t, &o1, 2.0e-6).abs() < 1e-5);
+}

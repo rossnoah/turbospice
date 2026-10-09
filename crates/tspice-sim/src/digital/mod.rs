@@ -267,6 +267,9 @@ pub struct DigitalGroup {
     spec_valid: bool,
     hist: Vec<Vec<(f64, Logic)>>,
     hist_started: bool,
+    /// Receiver codes and voltages at the last converged `.dc` sweep point:
+    /// the next point starts from them (hysteresis along the sweep).
+    dc_prev: Option<Vec<(i64, f64)>>,
     /// Net values just before the last accepted time (its left limit): what
     /// the `D(...)` vectors report, so that an edge landed on a time point
     /// shows between that point and the next, as the D->A drive does.
@@ -819,6 +822,7 @@ impl DigitalGroup {
             spec: f64::INFINITY,
             spec_valid: false,
             hist_started: false,
+            dc_prev: None,
             left: Vec::new(),
             event: false,
             restart: false,
@@ -843,11 +847,21 @@ impl DigitalGroup {
     /// changed.
     fn settle(&mut self, x: Option<&[f64]>) -> bool {
         let mut k = self.pristine.clone();
-        for r in &mut self.rx {
+        for (i, r) in self.rx.iter_mut().enumerate() {
             match x {
                 Some(x) => {
-                    r.v_last = x[r.node];
-                    r.code = r.init_code(r.v_last);
+                    let v = x[r.node];
+                    r.code = match self.dc_prev.as_ref().and_then(|p| p.get(i)) {
+                        // along a .dc sweep: from the previous point's state
+                        Some(&(mut code, v0)) => {
+                            while let Some((_, nc)) = r.next_cross(code, v0, v) {
+                                code = nc;
+                            }
+                            code
+                        }
+                        None => r.init_code(v),
+                    };
+                    r.v_last = v;
                     for (&d, b) in r.drvs.iter().zip(r.bits(r.code)) {
                         k.force(d, b);
                     }
@@ -1043,6 +1057,10 @@ impl DeviceGroup for DigitalGroup {
         self.settle(Some(x))
     }
 
+    fn dc_point(&mut self, x: Option<&[f64]>) {
+        self.dc_prev = x.map(|_| self.rx.iter().map(|r| (r.code, r.v_last)).collect());
+    }
+
     fn init_uic(&mut self, x: &[f64], _st: &mut States) {
         self.settle(Some(x));
     }
@@ -1067,7 +1085,7 @@ impl DeviceGroup for DigitalGroup {
                 if h - tc > ttol {
                     // aim just past the crossing
                     c.reject.set(true);
-                    dt = dt.min(tc + 0.5 * ttol);
+                    dt = dt.min(tc + 0.1 * ttol);
                 }
             }
         }
