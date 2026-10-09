@@ -1,5 +1,4 @@
 * Diode D (Berkeley + idealized), ac bench: cjo cj0 cj vj m mj fc tt
-* tspice: tier=known-diff reason="small-diff: reverse-biased diode diffusion capacitance tt*gd omitted (LTspice keeps it; fA-level currents at -3 V)"
 Vf f 0 0.7 AC 1
 Vr r 0 -3 AC 1
 Rfbase f nfbase 1k

@@ -15,7 +15,7 @@ use tspice_netlist::circuit::{Element, Model};
 use tspice_wave::dataset::VarKind;
 
 use super::junction::{self, depletion, fetlim, limvds, pnjlim};
-use super::{DeviceGroup, has_flag, mflag, mp, param};
+use super::{DeviceGroup, has_flag, mflag, mgiven, mp, param};
 use crate::SimError;
 use crate::ctx::{
     AcCtx, InitMode, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams,
@@ -225,7 +225,7 @@ impl Vdmos {
         let tnom = m.tnom;
         self.vt = junction::vt(t);
         let ratio = t / tnom;
-        self.beta = m.kp * ratio.powf(m.bex) * self.mult;
+        self.beta = m.kp * ratio.powf(m.bex) * self.mult * self.wl;
         let dt = t - tnom;
         let r0 = [m.rd, m.rs, m.rg, m.rb];
         for (i, r) in r0.iter().enumerate() {
@@ -327,7 +327,9 @@ impl Vdmos {
         let mut g = gf + gmin;
         if m.bv.is_finite() {
             let vtb = m.nbv * self.vt;
-            let (eb, gb) = lim_exp(-(m.bv + v), m.ibv * self.mult, vtb);
+            // Ibv is not scaled by m (oracle: the breakdown current through
+            // the source is the same for m=1 and m=2)
+            let (eb, gb) = lim_exp(-(m.bv + v), m.ibv, vtb);
             i -= eb;
             g += gb;
         }
@@ -338,6 +340,8 @@ impl Vdmos {
 #[derive(Debug, Default)]
 pub struct VdmosGroup {
     devs: Vec<Vdmos>,
+    /// Reporting a stand-alone operating point (see `set_op_report`).
+    op_report: bool,
 }
 
 impl VdmosGroup {
@@ -354,7 +358,12 @@ impl VdmosGroup {
                 e.name
             )));
         }
-        let pol = if mflag(mm, "pchan") { -1.0 } else { 1.0 };
+        // `pchannel` is a synonym of `pchan` (oracle: coverage/models/types/types_vdmos)
+        let pol = if mflag(mm, "pchan") || mflag(mm, "pchannel") {
+            -1.0
+        } else {
+            1.0
+        };
         let vm = VModel {
             pol,
             vto: mp(mm, "vto", 0.0),
@@ -412,16 +421,21 @@ impl VdmosGroup {
         // gives one of them the other takes the .options defl/defw default
         // (oracle: `W=4` alone scales Kp by 4/100u)
         let (il, iw) = (param(e, &["l"]), param(e, &["w"]));
-        let (l, w) = if il.is_none() && iw.is_none() {
-            (mp(mm, "l", 1.0), mp(mm, "w", 1.0))
+        // (the same when the model gives one: model `l=1u` alone gives
+        // W/L = 100u/1u, oracle coverage/models/vdmos/vdmos_dc4)
+        let (l, w) = if il.is_none() && iw.is_none() && !mgiven(mm, "l") && !mgiven(mm, "w") {
+            (1.0, 1.0)
         } else {
             (
                 il.unwrap_or_else(|| mp(mm, "l", p.defl)),
                 iw.unwrap_or_else(|| mp(mm, "w", p.defw)),
             )
         };
+        // W/L scales the channel only; m scales the channel, the body
+        // diode (Is, Cjo), the capacitances and the series resistances
+        // (oracle, re/docs/spec/answers.md "VDMOS l, w and m")
         let wl = w / l;
-        let mult = param(e, &["m"]).unwrap_or(1.0) * wl;
+        let mult = param(e, &["m"]).unwrap_or(1.0);
         let mut d = Vdmos {
             name: e.name.clone(),
             d: e.nodes[0] as usize,
@@ -626,8 +640,11 @@ impl DeviceGroup for VdmosGroup {
                 capdio,
                 capgs,
                 capgd,
-                // terminal currents (into the device, real polarity)
-                id: pol * (cdrain - cqgd - idio),
+                // terminal currents (into the device, real polarity); with
+                // Rb = 0 LTspice reports the body-diode current multiplied by
+                // m once more (oracle: m=2 reports 4x the forward current
+                // while the source supplies 2x; m=0.5 gives 0.25x)
+                id: pol * (cdrain - cqgd - if d.ba == d.s { idio * d.mult } else { idio }),
                 ig: pol * (cqgs + cqgd),
                 is: 0.0,
             };
@@ -693,7 +710,7 @@ impl DeviceGroup for VdmosGroup {
                 ck.stamp_g(&h.rs, gs(d.rt[1]) * d.mult);
             }
             if d.gi != d.g {
-                ck.stamp_g(&h.rg, gs(d.rt[2]));
+                ck.stamp_g(&h.rg, gs(d.rt[2]) * d.mult);
             }
             if d.ba != d.s {
                 ck.stamp_g(&h.rb, gs(d.rt[3]) * d.mult);
@@ -735,7 +752,7 @@ impl DeviceGroup for VdmosGroup {
                 push("rd", d.d, d.s, c.thermal(gs(d.m.rds) * d.mult));
             }
             push("rs", d.s, d.si, th(d.si != d.s, gs(d.rt[1]) * d.mult));
-            push("rg", d.g, d.gi, th(d.gi != d.g, gs(d.rt[2])));
+            push("rg", d.g, d.gi, th(d.gi != d.g, gs(d.rt[2]) * d.mult));
             push("rb", d.s, d.ba, th(d.ba != d.s, gs(d.rt[3]) * d.mult));
             // operating point in the normal-mode frame
             let s0 = &c.st.s[0];
@@ -804,7 +821,10 @@ impl DeviceGroup for VdmosGroup {
             mat[h.gdp] -= ygd;
             mat[h.dpgg] -= ygd;
             mat[h.dpdp] += ygd;
-            ck.stamp_y(&h.dio, Complex64::new(o.gdio, w * o.capdio));
+            // LTspice stamps the body diode's small-signal admittance
+            // multiplied by m once more (oracle: AC current m^2 times that
+            // of m=1, with and without Rb, while the DC current scales by m)
+            ck.stamp_y(&h.dio, Complex64::new(o.gdio, w * o.capdio) * d.mult);
             let gs = |r: f64| {
                 if r > 0.0 && r.is_finite() {
                     1.0 / r
@@ -819,7 +839,7 @@ impl DeviceGroup for VdmosGroup {
                 ck.stamp_g(&h.rs, gs(d.rt[1]) * d.mult);
             }
             if d.gi != d.g {
-                ck.stamp_g(&h.rg, gs(d.rt[2]));
+                ck.stamp_g(&h.rg, gs(d.rt[2]) * d.mult);
             }
             if d.ba != d.s {
                 ck.stamp_g(&h.rb, gs(d.rt[3]) * d.mult);
@@ -854,6 +874,9 @@ impl DeviceGroup for VdmosGroup {
             }
         }
     }
+    fn set_op_report(&mut self, on: bool) {
+        self.op_report = on;
+    }
     fn eval_outputs(&self, x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             // Rds shunt current is part of the drain/source terminal currents
@@ -862,8 +885,13 @@ impl DeviceGroup for VdmosGroup {
             } else {
                 0.0
             };
-            out.push(d.op.id + irds);
-            out.push(d.op.ig);
+            // At a stand-alone operating point (`.op`, the OP of `.ac`)
+            // LTspice reports a gate current of -Cgd(Vgd) * 1 V/s, added to
+            // Id, for either polarity; Is and the circuit are unaffected
+            // (oracle, re/docs/spec/answers.md "VDMOS gate current at .op").
+            let icgd = if self.op_report { d.op.capgd } else { 0.0 };
+            out.push(d.op.id + irds + icgd);
+            out.push(d.op.ig - icgd);
             out.push(d.op.is - irds);
         }
     }
@@ -885,7 +913,7 @@ impl DeviceGroup for VdmosGroup {
             } else {
                 x[d.d] - x[d.ba]
             };
-            let idio = vdio * Complex64::new(o.gdio, w * o.capdio);
+            let idio = vdio * Complex64::new(o.gdio, w * o.capdio) * d.mult;
             let idio_into_drain = if d.m.pol > 0.0 { -idio } else { idio };
             let irds = if d.m.rds.is_finite() && d.m.rds > 0.0 {
                 (x[d.d] - x[d.s]) / d.m.rds * d.mult

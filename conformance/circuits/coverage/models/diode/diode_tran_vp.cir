@@ -1,5 +1,4 @@
 * Diode D (Berkeley + idealized), tran bench: vp
-* tspice: tier=known-diff reason="unsupported: diode vp (soft-recovery) ignored in transient"
 V1 a 0 PULSE(1 -2 200n 2n 2n 400n 1u)
 Rbase a nbase 50
 Dbase nbase 0 MB

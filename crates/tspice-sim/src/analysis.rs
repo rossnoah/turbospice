@@ -34,7 +34,7 @@ fn run_analysis(
     opts: &SimOptions,
 ) -> Result<Dataset, SimError> {
     match an {
-        Analysis::Op => op(ckt, eng),
+        Analysis::Op => op(ckt, eng, true),
         Analysis::Dc { sweeps } => dc(ckt, eng, sweeps, opts),
         &Analysis::Tran {
             tstep,
@@ -249,11 +249,17 @@ pub fn solve_op(eng: &mut Engine, use_ic: bool) -> Result<OpMethod, SimError> {
 
 // ------------------------------------------------------------------ .op
 
-fn op(ckt: &FlatCircuit, eng: &mut Engine) -> Result<Dataset, SimError> {
+fn op(ckt: &FlatCircuit, eng: &mut Engine, op_report: bool) -> Result<Dataset, SimError> {
     let m = solve_op(eng, true)?;
     let plan = OutPlan::new(eng, &ckt.saves);
     let mut vals = Vec::new();
+    for g in eng.groups.iter_mut() {
+        g.set_op_report(op_report);
+    }
     plan.values(eng, &mut vals);
+    for g in eng.groups.iter_mut() {
+        g.set_op_report(false);
+    }
     let cols = vals.iter().map(|v| vec![*v]).collect();
     Ok(dataset(
         ckt,
@@ -280,7 +286,12 @@ pub fn op_dataset(ckt: &FlatCircuit) -> Result<Dataset, SimError> {
         eng.src_scale = 0.0;
     }
     eng.ichold.exact_single = matches!(ckt.analyses.first(), Some(Analysis::Tran { .. }));
-    op(ckt, &mut eng)
+    // the OP before a transient (or a .dc) is reported like a sweep point
+    let op_report = !matches!(
+        ckt.analyses.first(),
+        Some(Analysis::Tran { .. } | Analysis::Dc { .. })
+    );
+    op(ckt, &mut eng, op_report)
 }
 
 // ------------------------------------------------------------------ sweeps
@@ -356,6 +367,7 @@ fn dc(
         let mut col = RealCollector::new(vars.len());
         let mut sbuf = Vec::new();
         opts.stream_begin(AnalysisKind::DcSweep, &vars, &params);
+        eng.dc_point(false);
         for &v in &pts[0] {
             if opts.cancelled() {
                 return Err(SimError::Cancelled);
@@ -390,6 +402,7 @@ fn dc(
                 init_junction: false,
             };
             eng.final_load(&ctl);
+            eng.dc_point(true);
             plan.values(eng, &mut vals);
             col.push(Some(v), &vals);
             opts.stream_point(v, &vals, &mut sbuf);
@@ -1337,6 +1350,8 @@ fn with_spacing(mut meta: Vec<(String, String)>, sweep: &Sweep) -> Vec<(String, 
 fn noise_type_rank(
     kind: tspice_netlist::circuit::ElementKind,
     level: Option<f64>,
+    has_model: bool,
+    igbt: bool,
 ) -> Option<usize> {
     use tspice_netlist::circuit::ElementKind as K;
     Some(match kind {
@@ -1349,7 +1364,13 @@ fn noise_type_rank(
         K::Diode => 50,
         K::Inductor => 60,
         K::Jfet => 70,
+        // IGBTs (Z with NIGBT/PIGBT) come after the resistors (oracle:
+        // coverage/models/igbt/igbt_noise_*: v(Rc) before v(Z1.sid))
+        K::Mesfet if igbt => 92,
         K::Mesfet => 80,
+        // a resistor with a RES model comes after the plain ones (oracle:
+        // coverage/models/res/res_noise_*: v(R2) before v(R1 MN))
+        K::Resistor if has_model => 91,
         K::Resistor => 90,
         K::VSwitch => 100,
         K::VoltageSource => 110,
@@ -1413,7 +1434,19 @@ fn noise(
                     .get(&e.name)
                     .cloned()
                     .unwrap_or_else(|| e.name.clone()),
-                (noise_type_rank(e.kind, level), model_pos, i),
+                (
+                    noise_type_rank(
+                        e.kind,
+                        level,
+                        e.model.is_some(),
+                        e.model
+                            .as_ref()
+                            .and_then(|m| ckt.models.get(m))
+                            .is_some_and(|m| m.kind.to_ascii_lowercase().ends_with("igbt")),
+                    ),
+                    model_pos,
+                    i,
+                ),
             )
         })
         .collect();

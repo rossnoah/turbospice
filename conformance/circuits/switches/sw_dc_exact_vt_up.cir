@@ -1,0 +1,30 @@
+* SW at exactly Vt in an ascending .dc: the first iteration uses the extrapolated control, an exact Vt keeps the state
+V1 a 0 1
+Vc c 0 0
+R0 a n0 1k
+S0 n0 0 c 0 M0
+.model M0 SW(ron=1 roff=1e6 vt=-1.5)
+R1 a n1 1k
+S1 n1 0 c 0 M1
+.model M1 SW(ron=1 roff=1e6 vt=-1.25)
+R2 a n2 1k
+S2 n2 0 c 0 M2
+.model M2 SW(ron=1 roff=1e6 vt=-1)
+R3 a n3 1k
+S3 n3 0 c 0 M3
+.model M3 SW(ron=1 roff=1e6 vt=0)
+R4 a n4 1k
+S4 n4 0 c 0 M4
+.model M4 SW(ron=1 roff=1e6 vt=0.25)
+R5 a n5 1k
+S5 n5 0 c 0 M5
+.model M5 SW(ron=1 roff=1e6 vt=0.5)
+R6 a n6 1k
+S6 n6 0 c 0 M6
+.model M6 SW(ron=1 roff=1e6 vt=1)
+R7 a n7 1k
+S7 n7 0 c 0 M7
+.model M7 SW(ron=1 roff=1e6 vt=2)
+.dc Vc -2 3 0.05
+.options numdgt=16 plotwinsize=0
+.end

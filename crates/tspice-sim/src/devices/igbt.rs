@@ -35,8 +35,8 @@ use super::kernel::Kernel;
 use super::{DeviceGroup, has_flag, mp, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, InitMode, LoadCtx, MatrixAlloc, OutVar, SimParams, States, TruncCtx, UnknownAlloc,
-    dev_display,
+    AcCtx, InitMode, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams,
+    States, TruncCtx, UnknownAlloc, dev_display,
 };
 
 const NC: usize = 4;
@@ -91,6 +91,9 @@ struct IModel {
     vtd: f64,
     wb: f64, // cm
     sub: f64,
+    /// Flicker noise coefficient and exponent.
+    kfn: f64,
+    afn: f64,
 }
 
 #[derive(Debug, Clone)]
@@ -108,6 +111,9 @@ struct Igbt {
     dc: f64,
     l: f64,
     vcrit: f64,
+    gmin: f64,
+    /// Normalized (Vgs, Vds) at the last load, for the AC internal vectors.
+    op_u: [f64; 2],
     k: Kernel<NC>,
 }
 
@@ -127,7 +133,8 @@ impl Igbt {
         self.vtt = K_B * t / Q_E;
         self.kp = m.kp * (T0 / t).powf(1.5);
         // oracle: linear plus -1.5 k/q T ln T (the ni ~ T^1.5 law)
-        self.vth = m.vt - 1.207_649e-4 * (t - T0) - 1.5 * K_B / Q_E * (t * t.ln() - T0 * T0.ln());
+        self.vth =
+            m.pol * m.vt - 1.207_649e-4 * (t - T0) - 1.5 * K_B / Q_E * (t * t.ln() - T0 * T0.ln());
         self.dp = m.mup * self.vtt;
         self.dc = 2.0 * self.vtt * m.mun * m.mup / (m.mun + m.mup);
         self.l = (self.dc * m.tau).sqrt();
@@ -471,16 +478,22 @@ impl IgbtGroup {
             coxd: mp(mm, "coxd", 3.5e-8),
             jsne: mp(mm, "jsne", 6.5e-13),
             kf: mp(mm, "kf", 1.0),
-            kp: ip("kp", 0.38),
+            // an instance `kp=` is ignored (oracle: coverage/models/igbt/igbt_dc4)
+            kp: mp(mm, "kp", 0.38),
             mun: mp(mm, "mun", 1500.0),
             mup: mp(mm, "mup", 450.0),
             nb: mp(mm, "nb", 2e14),
             tau: ip("tau", 7.1e-6),
             theta: mp(mm, "theta", 0.02),
-            vt: mp(mm, "vt", 4.7),
+            // Vt is in the device's own polarity: a PIGBT defaults to -4.7,
+            // and an explicit `vt=4.7` on a PIGBT conducts at Vg = 0 (oracle:
+            // coverage/models/types/types_igbt, 9.5 A at Vc = -15 V)
+            vt: mp(mm, "vt", 4.7 * pol),
             vtd: mp(mm, "vtd", 1e-3),
             wb: ip("wb", 9e-5) * 100.0,
             sub: mp(mm, "ksubthres", 0.02),
+            kfn: mp(mm, "kfn", 0.0),
+            afn: mp(mm, "afn", 1.0),
         };
         if !(m.area > 0.0 && m.nb > 0.0 && m.tau > 0.0 && m.wb > 0.0 && m.mun > 0.0 && m.mup > 0.0)
         {
@@ -513,6 +526,8 @@ impl IgbtGroup {
             dc: 0.0,
             l: 0.0,
             vcrit: 0.0,
+            gmin: p.gmin,
+            op_u: [0.0; 2],
             k: kern,
         };
         dev.update_temp(p.temp);
@@ -615,6 +630,7 @@ impl DeviceGroup for IgbtGroup {
                 u[UEB] = veb;
                 u[UAE] = vab - veb;
             }
+            d.op_u = [u[UGS], u[UDS]];
             let (i, q) = d.eval(&u, gmin, prev);
             let pz = |x: D| Dual {
                 v: pol * x.v,
@@ -633,6 +649,28 @@ impl DeviceGroup for IgbtGroup {
     fn load_ac(&mut self, ck: &mut AcCtx) {
         for d in &self.devs {
             d.k.load_ac(ck);
+        }
+    }
+    fn noise(&self, c: &NoiseCtx, out: &mut Vec<NoiseSrc>) {
+        // collector-emitter shot noise 2q|Ic| (`sid`) and flicker
+        // Kfn |Ic|^Afn / f (`fid`) (oracle: coverage/models/igbt/
+        // igbt_noise_*; both sit where Rc's noise does, and scale with the
+        // total collector current, not the MOS channel's)
+        for d in &self.devs {
+            let ic = d.k.itot[TA];
+            let port = NoisePort::Current(d.k.term[TA], d.k.term[TK]);
+            out.push(NoiseSrc {
+                dev: d.name.clone(),
+                part: "sid",
+                port,
+                psd: c.shot(ic),
+            });
+            out.push(NoiseSrc {
+                dev: d.name.clone(),
+                part: "fid",
+                port,
+                psd: c.flicker(d.m.kfn, d.m.afn, ic),
+            });
         }
     }
     fn trunc(&self, c: &TruncCtx, _x: &[f64], _xp: &[f64]) -> f64 {
@@ -656,14 +694,41 @@ impl DeviceGroup for IgbtGroup {
                     kind: VarKind::DeviceCurrent,
                 });
             }
+            for t in ["I(cdg", "Id(m1", "Ig(m1", "Is(m1"] {
+                out.push(OutVar {
+                    name: format!("{t}:{n})"),
+                    kind: VarKind::DeviceCurrent,
+                });
+            }
         }
     }
-    fn eval_outputs(&self, _x: &[f64], _st: &States, out: &mut Vec<f64>) {
+    fn eval_outputs(&self, x: &[f64], _st: &States, out: &mut Vec<f64>) {
         for d in &self.devs {
             let i = &d.k.itot;
             out.push(i[TA]);
             out.push(i[TG]);
             out.push(i[TK]);
+            let pol = d.m.pol;
+            let u = d.k.controls(x);
+            let (vgs, vds) = (pol * u[UGS], pol * u[UDS]);
+            let imos = if vds >= 0.0 {
+                d.channel(D::cst(vgs), D::cst(vds)).v
+            } else {
+                -d.channel(D::cst(vgs - vds), D::cst(-vds)).v
+            } + d.gmin * vds;
+            // LTspice's internal vectors: `I(cdg:Z)` the gate-drain
+            // capacitance current (base -> gate), `Ig(m1:Z)` the gate-source
+            // capacitance current, `Id(m1:Z)` the MOS channel (with gmin),
+            // `Is(m1:Z) = -(Id + Ig)`. Exact at an operating point (oracle,
+            // igbt_noise_kfn: Id(m1) = 0.03737 A of Ic = 0.193 A, the others
+            // 0); in a transient LTspice's values ring about these
+            // (re/docs/spec/answers.md "IGBT internal vectors").
+            let iq = &d.k.iq;
+            let id_m1 = pol * d.scale * imos + iq[QDS];
+            out.push(iq[QDG]);
+            out.push(id_m1);
+            out.push(iq[QGS]);
+            out.push(-(id_m1 + iq[QGS]));
         }
     }
     fn eval_outputs_ac(&self, x: &[Complex64], w: f64, out: &mut Vec<Complex64>) {
@@ -672,6 +737,35 @@ impl DeviceGroup for IgbtGroup {
             out.push(i[TA]);
             out.push(i[TG]);
             out.push(i[TK]);
+            // internal vectors (see eval_outputs): small-signal channel
+            // current plus the Cds current, Cgs and Cdg currents
+            let [vgs, vds] = d.op_u;
+            let (g, b, k) = (d.k.term[TG], d.k.term[TB], d.k.term[TK]);
+            let (vgs_ac, vds_ac) = (x[g] - x[k], x[b] - x[k]);
+            let ch = if vds >= 0.0 {
+                d.channel(D::var(vgs, 0), D::var(vds, 1))
+            } else {
+                -d.channel(D::var(vgs - vds, 0), D::var(-vds, 1))
+            };
+            let (gm, gds) = if vds >= 0.0 {
+                (ch.d[0], ch.d[1] + d.gmin)
+            } else {
+                // i = -f(vgs - vds, -vds)
+                (ch.d[0], -ch.d[0] - ch.d[1] + d.gmin)
+            };
+            let s = d.scale;
+            let m = &d.m;
+            let cgs = s * m.cgs * (m.area - m.agd).max(0.0);
+            let cdg = s * d.qdg(D::var(vds - vgs, 0)).d[0];
+            let cds = s * (Q_E * (m.area - m.agd).max(0.0) * m.nb) * d.wdep(D::var(vds, 0)).d[0];
+            let jw = Complex64::new(0.0, w);
+            let icdg = jw * cdg * (vds_ac - vgs_ac);
+            let ig_m1 = jw * cgs * vgs_ac;
+            let id_m1 = s * (gm * vgs_ac + gds * vds_ac) + jw * cds * vds_ac;
+            out.push(icdg);
+            out.push(id_m1);
+            out.push(ig_m1);
+            out.push(-(id_m1 + ig_m1));
         }
     }
 }

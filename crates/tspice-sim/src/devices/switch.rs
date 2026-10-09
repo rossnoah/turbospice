@@ -30,7 +30,7 @@ use num_complex::Complex64;
 use tspice_netlist::circuit::{Element, ElementKind, Model};
 use tspice_wave::dataset::VarKind;
 
-use super::{DeviceGroup, has_flag, mflag, mp, mpa};
+use super::{DeviceGroup, has_flag, mflag, mgiven, mp, mpa};
 use crate::SimError;
 use crate::ctx::{
     AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, SimParams, States,
@@ -222,6 +222,16 @@ struct Switch {
     vdc: f64,
     /// Prediction used at the last load.
     vp: Option<f64>,
+    /// Control values at the last two converged `.dc` sweep points (oldest
+    /// first) and how many of them are known.
+    dc_hist: [f64; 2],
+    dc_n: u8,
+    /// The next DC load is the first iteration of a new sweep point.
+    dc_pred: bool,
+    /// Hard switch state at the last load, and at the last converged `.dc`
+    /// sweep point.
+    on: bool,
+    dc_on: bool,
 }
 
 #[derive(Debug, Default)]
@@ -244,18 +254,23 @@ impl SwitchGroup {
     ) -> Result<(), SimError> {
         let m = model;
         let is_w = e.kind == ElementKind::ISwitch;
-        let (vt, vh) = if is_w {
+        // PSpice VSWITCH (von/voff) and ISWITCH (ion/ioff) compatibility:
+        // either one given selects the smooth switch between the two
+        // (defaults von=1 voff=0, ion=1m ioff=0) and overrides Vt/Vh or
+        // It/Ih (oracle, answers.md "Switches").
+        let (on_key, off_key, on_def) = if is_w {
+            ("ion", "ioff", 1e-3)
+        } else {
+            ("von", "voff", 1.0)
+        };
+        let (vt, vh) = if mgiven(m, on_key) || mgiven(m, off_key) {
+            let von = mp(m, on_key, on_def);
+            let voff = mp(m, off_key, 0.0);
+            ((von + voff) / 2.0, -(von - voff).abs() / 2.0)
+        } else if is_w {
             (mpa(m, &["it"], 0.0), mpa(m, &["ih"], 0.0))
         } else {
-            // PSpice VSWITCH (von/voff) compatibility
-            if let (Some(von), Some(voff)) = (
-                m.and_then(|m| m.params.get("von").copied()),
-                m.and_then(|m| m.params.get("voff").copied()),
-            ) {
-                ((von + voff) / 2.0, -(von - voff).abs() / 2.0)
-            } else {
-                (mp(m, "vt", 0.0), mp(m, "vh", 0.0))
-            }
+            (mp(m, "vt", 0.0), mp(m, "vh", 0.0))
         };
         let ron = mp(m, "ron", 1.0);
         let roff = mp(m, "roff", 1.0 / p.gmin);
@@ -267,7 +282,10 @@ impl SwitchGroup {
             mp(m, "ilimit", if level == 2 { 10.0 } else { f64::INFINITY })
         };
         let vser = if is_w { 0.0 } else { mp(m, "vser", 0.0) };
-        let oneway = level == 2 && (vser != 0.0 || mflag(m, "oneway"));
+        // a positive epsilon also makes a level-2 switch one-way (oracle,
+        // answers.md "Switches"; epsilon=0 stays bidirectional)
+        let oneway =
+            level == 2 && (vser != 0.0 || mflag(m, "oneway") || mp(m, "epsilon", 0.0) > 0.0);
         if level == 2 && vh >= 0.0 {
             return Err(SimError::Setup(format!(
                 "{}: Missing negative hysteresis in model {}",
@@ -337,6 +355,11 @@ impl SwitchGroup {
             iv: Iv::default(),
             vdc: 0.0,
             vp: None,
+            dc_hist: [0.0; 2],
+            dc_n: 0,
+            dc_pred: false,
+            on: false,
+            dc_on: false,
         });
         Ok(())
     }
@@ -450,17 +473,39 @@ impl DeviceGroup for SwitchGroup {
                     c.st.s[1][d.s] > 0.5
                 } else if c.init == crate::ctx::InitMode::Junction {
                     d.init_on
+                } else if d.law.vh > 0.0 && d.dc_n > 0 {
+                    // a hysteretic switch in a `.dc` sweep keeps the state of
+                    // the last converged point inside the band
+                    d.dc_on
                 } else {
                     c.st.s[0][d.s] > 0.5
                 };
                 let (ton, toff) = d.trips();
+                // The first iteration of a `.dc` sweep point decides the
+                // state on the control extrapolated linearly from the last
+                // two points, and a control exactly at a trip point keeps
+                // the state (also for Vh = 0). Oracle: sweeping -2..3 by
+                // 0.05, vt = -1 (predicted -0.9999999999999996) is on at
+                // Vc = -1 while vt = 0.5 (predicted 0.5) is off at 0.5;
+                // sweeping down, vt = 0.5 stays on at 0.5 and vt = 1
+                // (predicted 0.9999999999999998) turns off at 1
+                // (re/docs/spec/answers.md "SW at Vc = Vt in .dc"). A
+                // hysteretic switch (Vh > 0) does not use the prediction:
+                // with vt = -1.25, vh = 0.25 it stays off at Vc = -1.
+                let vc_state =
+                    if !tran && std::mem::take(&mut d.dc_pred) && d.dc_n >= 2 && d.law.vh == 0.0 {
+                        2.0 * d.dc_hist[1] - d.dc_hist[0]
+                    } else {
+                        vc
+                    };
+                let vc = vc_state;
                 // the first OP iteration (all nodes at 0) takes the state
                 // from the instance flag (`on`; default off), so a control
                 // inside the hysteresis band keeps it (oracle:
                 // switches/sw_init)
                 let on = if !tran && c.init == crate::ctx::InitMode::Junction {
                     d.init_on
-                } else if d.law.vh == 0.0 {
+                } else if d.law.vh == 0.0 && tran {
                     vc > d.law.vt
                 } else if vc > ton {
                     true
@@ -474,6 +519,7 @@ impl DeviceGroup for SwitchGroup {
                     c.noncon += 1;
                 }
                 c.st.s[0][d.s] = if on { 1.0 } else { 0.0 };
+                d.on = on;
                 (if on { d.law.gon } else { d.law.goff }, 0.0)
             } else {
                 d.law.smooth_g(vc)
@@ -540,6 +586,22 @@ impl DeviceGroup for SwitchGroup {
             }
         }
     }
+    fn dc_point(&mut self, x: Option<&[f64]>) {
+        for d in &mut self.devs {
+            match x {
+                Some(x) => {
+                    d.dc_hist = [d.dc_hist[1], d.control(x)];
+                    d.dc_n = (d.dc_n + 1).min(2);
+                    d.dc_pred = true;
+                    d.dc_on = d.on;
+                }
+                None => {
+                    d.dc_n = 0;
+                    d.dc_pred = false;
+                }
+            }
+        }
+    }
     fn accept(&mut self, _x: &[f64], st: &States, _time: f64) {
         // after rotation s[1] is the accepted point and s[2] the one before
         self.landings.set(0);
@@ -549,8 +611,13 @@ impl DeviceGroup for SwitchGroup {
             }
         }
     }
+    // A located switch event restarts the step size (`take_restart`) but
+    // keeps the integration order: LTspice stays trapezoidal, and an Lser
+    // that the switch opens into Roff rings from step to step (oracle:
+    // coverage/models/sw/sw_tran_lser, V = 0.334, 1.516, 0.542, 1.428 ...
+    // after the 1 ns crossing step and 16, 32, 64 ns steps).
     fn take_event(&mut self) -> bool {
-        self.event
+        false
     }
     fn take_restart(&mut self) -> bool {
         std::mem::take(&mut self.event)
@@ -619,7 +686,12 @@ impl DeviceGroup for SwitchGroup {
         let hcross = (1e-9f64).min(c.hmin * 100.0);
         for d in &self.devs {
             if d.lser > 0.0 {
-                dt = dt.min(c.charge_step(d.fl));
+                // Lser does not limit the step: LTspice steps 1 ns, 16 ns,
+                // 32 ns ... after the switch opens a 1 mH Lser into Roff
+                // (L/R = 1 ns) and rings with the trapezoidal rule
+                // (coverage/models/sw/sw_tran_lser). Its estimate still lets
+                // the order rise to 2.
+                dt = dt.min(c.charge_step(d.fl) * 1e12);
             }
             // W switches are not event-located (oracle: the state just
             // changes at the next time point)

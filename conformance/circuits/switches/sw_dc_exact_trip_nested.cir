@@ -1,0 +1,23 @@
+* SW/CSW hysteresis at exact trip points in a nested .dc (no prediction for Vh > 0)
+V1 a 0 1
+Vc c 0 0
+R0 a n0 1k
+S0 n0 0 c 0 M0
+.model M0 SW(ron=1 roff=1e6 vt=-1.25 vh=0.25)
+R1 a n1 1k
+S1 n1 0 c 0 M1
+.model M1 SW(ron=1 roff=1e6 vt=0.25 vh=0.25)
+R2 a n2 1k
+S2 n2 0 c 0 M2
+.model M2 SW(ron=1 roff=1e6 vt=0.75 vh=0.25)
+Ic 0 ci 0
+Vs ci 0 0
+R3 a n3 1k
+W3 n3 0 Vs MW3
+.model MW3 CSW(ron=1 roff=1e6 it=-1)
+R4 a n4 1k
+W4 n4 0 Vs MW4
+.model MW4 CSW(ron=1 roff=1e6 it=0.5)
+.dc Vc -2 3 0.05 Ic -2 3 0.25
+.options numdgt=16 plotwinsize=0
+.end

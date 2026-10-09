@@ -1,6 +1,6 @@
 * Voltage-controlled switch SW (level 1), tran bench: lser
 * tspice: edge_level=0 edge_tol=2e-3 nrms=0.02 edge_signals=V(nbase),V(nlser0),V(nlser1),V(nlser2)
-* tspice: tier=known-diff reason="unsupported: SW lser=1m series inductance: LTspice output rings to 1.5 V at turn-off, ours ignores lser"
+* tspice: tier=known-diff reason="small-diff: SW Lser: LTspice steps over the rising Vt crossing at 0.5 ms without locating it (point 0.48 ns past it), so its Lser=1u rings 100x less than ours after turn-on; the turn-off ringing matches"
 V1 a 0 1
 Vc c 0 PWL(0 -2 1m 3 2m -2)
 Rbase a nbase 1k

@@ -707,6 +707,36 @@ Circuits: `conformance/circuits/bsim3/`, `conformance/circuits/bsim4/`.
   not given); nlev 0/1: Kf·Id^Af/(f·Cox'·L²); nlev 3: channel noise
   8kT/3·β·Vgst·(1+a+a²)/(1+a)·Gdsnoi with a = 1 − Vds/Vgst in the linear region
   (otherwise 8kT·gm/3).
+
+### VDMOS l, w, m, polarity flags and the gate current at `.op` (power-devices workstream, 2026-10-08)
+
+Oracle runs on `coverage/models/vdmos/vdmos_dc4`, `vdmos_dc6`, `vdmos_ac1`, `vdmos_ac2`,
+`coverage/models/types/types_vdmos`, `types_vdmos_np`, plus small circuits with separate
+sources per device (`V a 0 -0.6 AC 1` straight on the drain, gate at 0).
+
+- **Polarity:** `pchannel` is a synonym of `pchan` (MV6 `VDMOS(pchannel vto=-3 ...)` gives the
+  same currents as MV4 `VDMOS(pchan vto=-3 ...)`). Model types `NVDMOS` and `PVDMOS` are VDMOS
+  n- and p-channel.
+- **Model `l`/`w`** behave like the instance ones: once either is given the other defaults to
+  defl/defw (model `l=1u` alone: W/L = 100; `w=1u` alone: W/L = 0.01). W/L scales only the
+  channel: the body diode (Vg = 0, Vd = -0.8 V) is identical with any `l`/`w`.
+- **Instance `m`** scales the channel, Rd/Rs/Rg/Rb (conductances), Cgs/Cgd and the body diode's
+  `Is` and `Cjo`, but not `Ibv` (in breakdown at 6 V with `bv=5 ibv=1m nbv=2` the source supplies
+  248556 A for m=1 and m=2). Two LTspice peculiarities on top:
+  - In `.ac` the body diode's admittance is multiplied by m once more: at -0.6 V forward,
+    `tt=100n`, m=2 draws 4.00x the AC current of m=1 (real and imaginary parts, with and without
+    Rb; the DC current is 2.00x). With `cjo=1n` in reverse breakdown the capacitive part is 4x
+    and the breakdown conductance 2x.
+  - With `Rb = 0` the reported `Id`/`Is` count the body-diode current m times too often: m=2 at
+    -0.6 V reports Id = -4.749e-4 while its own source supplies 2.374e-4 (m=1: 1.187e-4); the
+    gmin leakage in the diode is not scaled (Vd = 1.8 V, m=0.5: Id = 0.5·(0.5·1e-14 + 1.8e-12)).
+    With Rb = 0.1 the reported and supplied currents agree. Also in transient (m=2 reports twice
+    the source current).
+- **Gate current at a stand-alone operating point:** `.op`, and the `.op.raw` of `.ac`, report
+  `Ig = -Cgd(Vgd)·(1 V/s)` and `Id` larger by the same amount, for both polarities; `Is`, the
+  node voltages and `I(Vg)` are unaffected (Cgdmax=1n Cgdmin=10p A=1 at Vgd = 3.41 V:
+  Ig = -9.99163e-10; Cgdmax=10n: -9.99155e-9; Cgs alone gives 0). The `.dc` sweep and the OP of
+  `.tran` report Ig = 0.
 ## Resistor and capacitor `.model` cards (models.md §11.2, oracle-answers OQ-M6)
 
 Oracle runs (2026-10-07); the circuits are `conformance/circuits/rcmodel/*.cir`, two temperatures (27, 77 °C) each.
@@ -721,6 +751,15 @@ Oracle runs (2026-10-07); the circuits are `conformance/circuits/rcmodel/*.cir`,
 | `m=` | Divides the resistance (parallel copies). |
 | Capacitor model (`CAP` or `C`) | `C` and `scale` both multiply the instance value. Geometric: `C = cj·Leff·Weff + cjsw·2·(Leff + Weff)` with the same `narrow` rule. `tc1`/`tc2` relative to the model `tnom`; instance `temp=` honoured. Instance `tc1=` on a capacitor is `Unknown parameter`. |
 | Model `short` | Not a parameter ("Ignoring unknown model parameter"). |
+| Resistor instance `tc2=` alone (power-devices workstream, 2026-10-08; `coverage/models/res/res_temp3`) | A pure quadratic tempco: the missing `tc1` is 0. |
+| Resistor instance `mfactor=`, `mfact=` (`res_temp4`) | Aliases of `m`. |
+| Instance `mfg=Acme`, `pn=x` on R and C, `type=X7R` on C (`res_temp7`, `cap_ac6`) | Accepted and ignored (bare undefined identifiers as text); results equal the plain part. |
+| Capacitor instance `tc=` (`coverage/models/cap/cap_ac7`, `.model MB CAP`, 1n, `tc=1e-3/2e-3/5e-3`, temp -40/27/125) | Linear tempco relative to tnom: C(-40) = 1n·(1 - 67e-3) with `tc=1e-3`. It multiplies the model factor. |
+| CAP model `vc1`, `vc2` (`cap_tran_vc1`, `cap_tran_vc2`) | C(V) = C·(1 + vc1·V + vc2·V²) with charge its integral; the capacitance does not go negative: with `vc1=0.2` driven to -5 V through 1k the node settles at the source voltage (C = 0 there) instead of running away. |
+| RES model flicker noise (`coverage/models/res/res_noise_kf`, `_af`, `_ef`, `_lf`, `_wf`; 1k RES from 1 V into 1k, so I = 0.5 mA and 500 Ohm at the output) | With `kf` the resistor has two mechanisms, `v(R1.r)` (thermal) and `v(R1.fid)`, and `S = kf·|I|^af / (f^ef·W^wf·L^lf)` with defaults `af=2`, `ef=1`, `wf=1`, `lf=1`, W = 10u (defw) and no length factor without `l` (kf=1e-12 at 1 Hz: S = 1e-12·2.5e-7/1e-5 = 2.5e-14; `l=10u lf=1`: S = 2.5e-9). |
+| RES model `noise=0` (`res_noise_noise`, stepped 0/1) | Noiseless: `v(R1)` is 0 in that run. An instance `noise=0` (`res_noise_ipnoise`) has no effect. |
+| Noise vector order with RES models | A resistor with a model comes after plain resistors (`v(R2)` before `v(R1)` with `R1 a n MN 1k`, `R2 n 0 1k`). In stepped runs where a device is noiseless in the first run its vector is added before `v(onoise)`. |
+| Capacitor instance `Lser`, `RLshunt` (`cap_ac3`, `coverage/elements/c_lser_rlshunt`, `library/FILM_1U_63V`) | A series inductance (after Rser) with `RLshunt` across it. When `Lser` is given LTspice raises Cpar to C·1e-6 and logs "C1: Increased Cpar to 1e-14" (10n), 1e-15 (1n), 1e-12 (1u). |
 
 ## VBIC (BJT level 9 / 4) (models.md §4.3)
 
@@ -843,6 +882,15 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
 - **gmin:** every S switch has gmin (1e-12) in parallel; for level 1 it acts on `V + Vser`. W has none.
 - **CSW** only knows `It`, `Ih`, `Ron`, `Roff`; `Ilimit`, `Vser`, `level`, `epsilon` give "Ignoring
   unknown model parameter". `oneway` on a level-1 SW is a syntax error.
+- **`Ion`/`Ioff` (CSW/ISWITCH) and `Von`/`Voff` (SW/VSWITCH)** (power-devices workstream,
+  2026-10-08; `coverage/models/csw/csw_tran_ion`, `csw_tran_ioff`, plus a run with only one of
+  them given: `W ... CSW(ron=1 roff=1e6 it=0.5m ion=2m)`, `CSW(... it=0.5m ioff=-1m)`,
+  `SW(ron=1 roff=1e6 vt=0.5 von=2)`, control ramped through the band). Giving either one of a pair
+  selects the smooth switch with `Vt = (on+off)/2`, `Vh = -|on-off|/2` and overrides `It`/`Vt`;
+  the missing one takes its default (`ion=1m ioff=0`, `von=1 voff=0`). Observed: `ion=2m` alone
+  gives the same waveform as `von=2` alone against a control scaled by 1000 (V(n) = 0.703 at
+  control 0.917 of 1, i.e. R = 2.37 kOhm, log-conductance smoothstep), and `ioff=-1m` alone is
+  that waveform shifted by -1m.
 - **Level 1 Ilimit is a hard clamp** of `g·(V+Vser)` at ±Ilimit (DC sweep exact, no tanh).
   In a transient the clamp lags: once limited, LTspice's current settles as
   `e[n+1] = e[n] - e[n-1]/2` (R load with `Ilimit·R/V = 1`) or `0.3(2e[n] - e[n-1])`
@@ -858,9 +906,35 @@ Oracle runs; circuits in `conformance/circuits/switches/` (`sw_laws_dc`, `sw_eps
   for `d >= eps` and `a·d²` below, with `k = g/Ilimit`, `z = asinh(k·eps)/(2k)`,
   `a = Ilimit·tanh(k·z)/eps²` (continuous in value and slope; matches to 1e-11). Level 2 with
   Ilimit shows no settling lag in a transient.
+- **Level 2 `epsilon > 0` makes the switch one-way** even without `oneway` or `Vser`
+  (power-devices workstream, 2026-10-08; `coverage/models/sw_oneway/sw_oneway_tran_epsilon` and
+  a run with `epsilon=0` and a reversed `epsilon=0.1` switch): with `V(n1) - V(n2) = +1 V` and
+  `epsilon=1e-3`, `0.1` or `1` the switch never conducts (node stays at 1 V while the control
+  sweeps through Vt); `epsilon=0` is identical to no epsilon (bidirectional); the reversed
+  `epsilon=0.1` switch conducts n2 -> n1.
 - **Lser** behaves as an inductor in series with a level-1 switch. Level-2 switches ignore it
   (identical waveforms with and without `Lser=1u`, `switches/adv_sw_lser_l2`); W reports it as an
   unknown model parameter.
+- **Lser at a located switch event** (power-devices workstream, 2026-10-08;
+  `coverage/models/sw/sw_tran_lser`, `Lser=1m`, R = 1k from 1 V, Roff = 1e6): after the switch
+  opens, LTspice steps 1 ns, 16 ns, 32 ns, 64 ns ... and the node alternates 0.334, 1.516, 0.542,
+  1.428, 0.583, 1.408 ... (trapezoidal ringing of L/R = 1 ns): the Lser flux does not limit the
+  step and the event does not switch to backward Euler. tspice now does the same (0.3339, 1.508,
+  0.5459, 1.426 ...). The rising crossing at 0.5 ms is stepped over without being located (first
+  point 0.48 ns past it), so LTspice's `Lser=1u` barely rings after turn-on while tspice's does.
+- **SW at Vc = Vt in .dc** (resumed power-devices workstream, 2026-10-08;
+  `switches/sw_dc_exact_vt_up`, `sw_dc_exact_vt_down`, `sw_dc_exact_trip_nested`,
+  `coverage/models/sw/sw_dc`). Sweeping `Vc -2 3 0.05` (points `start + i*step`), a `Vh = 0`
+  switch is on at exactly Vc = Vt for Vt = -1.25, -1, 0, 0.25 and off for Vt = -1.5, 0.5, 1, 2;
+  sweeping down from 3 it is still on at Vc = Vt = 0.5 ... -1.5 and off at Vt = 1, 2. This is
+  exactly the sign of the linear extrapolation `2 x[i-1] - x[i-2]` against the point (ascending:
+  -0.9999999999999996 at -1 is above it, 0.5 at 0.5 is equal; descending: 0.9999999999999998 at
+  1 is below it, 0.5 at 0.5 equal) when an exact `Vc = Vt` keeps the state. So the first Newton
+  iteration of a sweep point decides on the extrapolated control and later iterations keep the
+  state when the control equals Vt. A hysteretic switch (`Vt=-1.25 Vh=0.25`, upper trip -1) does
+  not do this: it is off at Vc = -1 although the extrapolation is above the trip, i.e. inside
+  `[Vt-Vh, Vt+Vh]` it keeps the state of the previous converged point. W switches behave the
+  same in a nested sweep (`Ic` outer, `it = -1` and `0.5`).
 - **`I(S)` in a B-source** is the reported value (n2 -> n1 for S, n1 -> n2 for W).
 - **`on` / `off` instance flags** (S and W): the initial state of a hysteretic switch for the
   operating point; the default is off. With the control inside the hysteresis band the state
@@ -1172,8 +1246,13 @@ Oracle runs (devices workstream, 2026-10-07). Base circuit: `Z1 c g 0 MI`, `V1 c
 | Emitter-base law | `Veb = vt ln((P0/ni^2 + 1/NB)(NB+P0)) - (Dc/MUN) ln((P0+NB)/NB)` with `P0 = Q/(q A L tanh(W/2L))`, and `Vae = Veb + IT*Rb`, `Rb = W/(q mueff A neff)`, `mueff = MUN + MUP Q/(Q+QB)`, `neff = (W/2L) s / atanh(s tanh(W/2L)/(NB + a tanh(W/2L)))`, `s = sqrt(NB^2+a^2)`, `a = P0 csch(W/L)`. Residual 5e-6 V (`Tau=1`) to 2e-4 V. The low-charge depletion law (`Veb = min(Vebj, Vebd)` for `0 <= Q < Qbi`) is not used in DC: with it the current at `Vce = 0.1 V, Vge = 5 V` would be 4.3e-5 A instead of the observed 2.588e-9 A. |
 | Avalanche and generation | `M = 1/(1-(Vbc/BVcb)^BVN)`, `BVcb = BVF*5.34e13*NB^-0.75`, `Imult = (M-1)(Imos+Icss) + M*Igen`, `Igen = q ni A sqrt(2 eps Vbc/(q NB))/Tau` (`BVF=0.06`: matches to 2e-5 up to 50 V with the gate on). With the gate off, LTspice's leakage near open-base breakdown (`BVF=0.06`, 30 V) is 13% below this law and turns negative past the breakdown (38 V); not reproduced. |
 | Temperature | Only the thermal voltage, `KP*(300.15/T)^1.5` and `Vt(T) = Vt - 1.2076e-4 (T-300.15) - 1.5 (k/q)(T ln T - 300.15 ln 300.15)` change (fitted at -50..200 degC to 1e-6 V; independent of `Vt` and `NB`). Mobilities, `Tau` and `ni` are constant (the `Jsne=0` regression at 127 degC gives the same `b` and `Dp Tau/vt`; DC currents at 127 degC match to 1e-4 with ni = 1.45e10). `tnom=50` changes nothing. |
-| Instance parameters | `m=2` doubles every current. Instance `area` replaces the model's area, in m^2 (`Z1 c g 0 MI 2` behaves like `area=2`, not 2e-5); the channel does not scale with area. `PIGBT` is the polarity mirror (agrees to 1e-6). |
+| Instance parameters | `m=2` doubles every current. Instance `area` replaces the model's area, in m^2 (`Z1 c g 0 MI 2` behaves like `area=2`, not 2e-5); the channel does not scale with area. `PIGBT` with default parameters is the polarity mirror (agrees to 1e-6; see `Vt` below). |
 | Capacitances | Small-signal (`.ac` at 1 MHz, Vge = 0): Ciss 6.82e-10 F at Vce = 10 V, which is `Cgs*(area-Agd)` plus the Hefner gate-drain capacitance (so `Cgs` multiplies `area-Agd`, not `area`). Coss 1.23e-10 F and Crss 5.6e-11 F at 10 V need a large emitter-base capacitance: the depletion charge `Qbi - sqrt(2 q NB eps A^2 (Vbi - Veb))` added to the diffusion charge reproduces them within 10-20% (0.01-100 V); the remaining difference is open. With reverse collector voltage LTspice's Coss is a constant 2.35e-10 F (-0.1..-30 V); not reproduced. On-state AC (gate and collector drive) and resistive/inductive switching match (conformance `igbt/`). |
+| Noise (power-devices workstream, 2026-10-08; `coverage/models/igbt/igbt_noise_kfn`, `_afn`, `_kf`: 100 Ohm load from 20 V, Vge = 7 V, Ic = 0.193 A) | Two mechanisms, `v(Z1.sid)` and `v(Z1.fid)`, both between collector and emitter (their transfer equals that of the load resistor's noise at every frequency): `sid = 2q|Ic|` and `fid = Kfn·|Ic|^Afn/f` (`Afn` defaults to 1) with the total collector current, not the channel current (`afn=0.5`/`2` scale `fid²` by `Ic^-0.5`/`Ic`, Ic = 0.193 A while the channel carries 0.037 A). `kf` is Hefner's triode factor, not a noise parameter; with `kfn=0` `v(Z1.fid)` is present and 0. In `.noise` the IGBT comes after the resistors (`v(Rc)` first). |
+| Internal vectors `I(cdg:Z1)`, `Id(m1:Z1)`, `Ig(m1:Z1)`, `Is(m1:Z1)` (power-devices workstream) | At an operating point: `Id(m1)` is the MOS channel current including `gmin·Vds` (0.0373695 A in `igbt_noise_kfn`), `Is(m1) = -Id(m1)`, the other two 0. In `.ac` (`igbt/ac_on`): `I(cdg)` is the gate-drain capacitance current (base to gate), `Ig(m1)` the gate-source one, `Id(m1)` the small-signal channel current plus the base-collector depletion (Cds) current, `Is(m1) = -(Id+Ig)`; tspice matches these to 0.5%. In a transient LTspice's `I(cdg)`, `Ig(m1)` and `Id(m1)` alternate in sign from step to step in the on state (±24 mA in `igbt/tran_resistive`, trapezoidal ringing of its internal charges) while `Is(m1)` stays at `-Imos`; tspice writes the unringing values. |
+| Instance `kp=` (`coverage/models/igbt/igbt_dc4`) | Ignored: `kp=0.1` and `kp=1` on the instance give the model's currents. |
+| PIGBT `Vt` (`coverage/models/types/types_igbt`) | `Vt` is in the device's own polarity, like a PMOS `Vto`: the PIGBT default is -4.7 (so the default PIGBT is the mirror of the default NIGBT, `igbt/pigbt_area`), and an explicit `vt=4.7` on a PIGBT makes it conduct at Vg = 0 (Ic = -9.53 A at Vc = -15 V; -80.2 A at Vg = -15 V). |
+| Reverse leakage (`types_igbt`, `.dc` of Vc from -40 V to 0 with Vg = 0; not reproduced) | LTspice draws about 1.1e-9 S·V (-4.41e-8 A at -40 V, slightly sublinear), proportional to area, close to proportional to Nb (2x gives 1.94x), Mun (2x: 1.97x) and 1/Wb (half: 2.05x), nearly independent of Tau and Mup and not gmin (`gmin=1e-10` changes it by 0.02%). The channel carries only gmin·Vds of it. tspice's reverse current is about 1e-12 S·V. |
 
 ## BSIM1 and BSIM2 MOSFETs (levels 4 and 5, models.md level table)
 
@@ -1351,3 +1430,104 @@ Oracle: LTspice 26.1.1 via `re/scripts/ltspice-run`, plus the coverage goldens i
   rules); Qg in both reproduces the grid, also around Qg = 0 (`PULSE(-0.35 -0.15 ..)`), for
   PMF and with Cgd (`Cgs=20p Cgd=5p` common-source stage). Coverage `mesfet_tran_cgs`,
   `conformance/circuits/mesfet/statz_gate_edge` (point count exact; it was 1063 against 1053).
+## Diode instance parameters and the idealized diode's ignored parameters (power-devices workstream, 2026-10-08)
+
+From the LTspice 26.1.1 goldens of `coverage/models/diode_ideal/diode_ideal_ac`, `diode_ideal_dc2`,
+`diode_ideal_tran_cjo`, `diode_ideal_tran_tt`, `coverage/models/diode/diode_dc5` and
+`coverage/elements/d_series_n`.
+
+| Case | Observed |
+|---|---|
+| Idealized diode (`Ron` given) with `cjo`, `vj`, `m`, `tt` (up to `cjo=1n`, `tt=10u`) | `.ac` currents are purely real and equal to the diode without them; in a transient the node switches from 0.51 V to -2 V with no charge storage. The idealized diode has no capacitance. |
+| Idealized diode with `rs=1/10/100` | identical to no `rs` |
+| Idealized diode, instance `area=0.1/2/10` | identical to no `area`; instance `m=2` doubles the current |
+| Instance `n=2/3/5` (idealized `Ron=1 Vfwd=0.3`) | n identical diodes in series: at 1 V, n=2 gives (0.5-0.3)/1 = 0.2 A, n=3 gives 0.0333 A; the off-state current is halved for n=2. Berkeley diodes the same (`d_series_n`: n=3 at 1 mA is three junction drops) |
+| Instance `mfactor=3`, `mfact=2` | same as `m=3`, `m=2` |
+| Instance `rpar=10/1k/1e6` with `Rs=10` | a resistor across the junction, inside Rs: at -5 V the current is -5/(10+rpar) |
+| `Tt` in `.ac` at reverse bias (`diode_ac1`, -3 V, `Tt=1n/100n/10u`) | The diffusion capacitance is `Tt·(gd + gmin)`: 6.283e-18 A at 1 kHz with `Tt=1n`, i.e. C = 1e-21 F = 1n·1e-12. |
+| Model `t_abs` (`diode_temp3`, `.step temp list -40 27 125`) | The device temperature (degC) regardless of `.temp`; an instance `temp=` wins. |
+| Model `t_rel_gobal` (`diode_temp3`) | The device runs at T(degC) = Tcircuit + 273.15 + t_rel_gobal (LTspice adds the Kelvin offset): at -40 degC with `t_rel_gobal=-10` the current at 0.5 V (Rs=10) is 0.010579 A, the same as `temp=223.15` (0.0105786 in tspice). `t_rel_local` has no effect. |
+
+## Diode soft recovery `Vp` (power-devices workstream, 2026-10-08)
+
+Oracle runs: `coverage/models/diode/diode_ac2` (`Rs=10 cjo=10p tt=10n`, `vp=0.1/0.65/2`, 1 kOhm
+from a 1 V AC source, biased at 0.7 V and at -3 V) and a run with `Rs=1/100`, `tt=50n` and no `Rs`
+(`vp=0.5`, -3 V). The diode impedance, recovered as Z = 1k·V/(1-V), is exactly
+
+  Z = Rs + jω·Rs·τv + [ gd || (C in series with τv/C) ],   τv = Tt·Vp,
+
+with gd and C (depletion plus Tt·gd) the usual small-signal values: at -3 V, `vp=0.1`, C = 5 pF,
+the series resistance is 10 + 200 Ohm and the inductance 1e-8 H; `vp=2`: 10 + 4000 Ohm, 2e-7 H;
+`Rs=1`, `vp=0.5`: 1 + 1000 Ohm, 5e-9 H; `Rs=100`: 100 + 1000 Ohm, 5e-7 H; `tt=50n`: 5010 Ohm,
+2.5e-7 H; no Rs: 1000 Ohm and 5e-12 H (Rs = 1 mOhm). Forward (gd = 3.97e-3 S) the high-frequency
+resistance is Rs + (τv/C || 1/gd), matching too.
+
+tspice implements this as a large-signal model: the stored charge lags its quasi-static value,
+`τv dq/dt + q = Qdep(Vj) + Tt·Id(Vj)`, the junction current is `Id(Vj) + dq/dt`, and Rs has the
+series inductance `Rs·τv`. The transient `coverage/models/diode/diode_tran_vp` (1 V to -2 V step
+through 50 Ohm, `tt=30n`, `vp=0.1/0.65/2`) then matches LTspice (the node dips to -0.39, -1.63,
+-2.02 V right after the edge and recovers over tens of ns).
+
+Sidewall `fcs=0` (`diode_ac2`, `Mfcs0`) behaves like the default `fcs = Fc` (13.37 pF at 0.597 V
+with `cjsw=10p`, `mjsw=0.33`, i.e. the linear extension above Fc·Vjsw = 0.5 V).
+
+## Diode reverse-recovery snap-off: no integration restart (resumed power-devices workstream, 2026-10-08)
+
+`coverage/models/diode/diode_tran_tt` (1 V to -2 V through 50 Ohm, `Rs=10 cjo=1p`, `tt=0/1n/30n/300n`):
+when the junction snaps off at the end of the storage phase LTspice keeps its step size (2.0064e-7
+-> 2.0078e-7 -> 2.0086e-7 s, no cut), while tspice restarted with backward Euler at every junction
+turn-off (a heuristic for DCM onset) and the order-1 truncation estimate then cut the step 27x. At
+that point the diode's total current (junction plus charge current) is already reverse; at a DCM onset
+or a switch commutation it is not (`devices/buck_ideal`, `switches/sw_edge_on_vt_multi`). tspice now
+skips the restart when the total current at the last conducting point was reverse. Effect: the
+`diode_tran_*` coverage errors drop 3-9x, library trr: 1N4148 1.4% -> 0.14%, 1N914 1.4% -> 0.14%,
+1N4007 0.6% -> 0.05%. A fresh probe (half-wave rectifier, 10 V 100 kHz, `tt=5n cjo=20p`, 10 uH / 1 uF /
+20 Ohm load) went from V(b) nrms 11.5% to 4.5% of span. 1N4001-6 (0.87%) are unchanged: there both
+simulators ring by ±0.7 A after the snap and `trr` lands inside the ringing.
+
+## Diode level 2 (power-devices workstream, 2026-10-08)
+
+From the LTspice 26.1.1 goldens of `coverage/models/diode2/` (`.dc` from -10 V to 1.5 V straight
+on the diode, and `.noise` through 1 kOhm at 0.8 V). The form is the Fowler-Nordheim
+tunnelling diode of the HSPICE manual (level 2): `I = A·Jf·(V/Tox)²·exp(-Ef·Tox/V)` for V > 0 and
+`-A·Jr·(V/Tox)²·exp(-Er·Tox/|V|)` for V < 0, with a constant oxide capacitance `eps_ox·A/Tox`.
+
+| Case | Observed |
+|---|---|
+| Defaults (`D(level=2 Rs=10)`) | -4539.99 A at -10 V, 3.72008e-38 A at 1 V: `Jf=1e-10`, `Ef=1e10 V/m`, `Tox=1e-8 m`, `A=1`. `Rs` has no effect (no drop at 4.5 kA) and there is no gmin (-3.7e-38 A at -1 V) |
+| `jf=1e-12` / `1e-8` | forward and reverse scale by 0.01 / 100 (`Jr` defaults to `Jf`); `jr=1e-8` scales reverse only |
+| `ef=1e8` | identical to the default; `ef=1e10` (the documented default value) gives 0. A given `Ef` is in V/cm (x100). `Er` the same, default `Ef` |
+| `tox=2n/10n/100n` | -2.5e29 / -1e28 / -1e26 A at -10 V, i.e. `Jf·(V/Tox)²` with Tox = 2e-19 m and so on: a given `Tox` is in Angstrom (x1e-10) |
+| `l`, `w` (model or instance), `tnom`, `t_abs`, `t_measured`, `tref`, `t_rel_gobal`, `t_rel_local` | no effect |
+| `xw=1u/5u` | current x(1+xw)², i.e. A = (1+Xw)² |
+| `.noise`, `kf`/`af` | only `v(D1.sid)` (shot noise `2q·I`, I = 3.3e-49 A at 0.8 V); no `rs` or `fid` vectors, `kf` no effect. `v(R1)` at the node falls as 1/f: C = 3.4532e-3 F = 3.9·eps0·(1 m²)/(1e-8 m) |
+
+## Floating nodes, `gfloat` and `gfarad` (resumed power-devices workstream, 2026-10-08)
+
+Oracle runs: `net/floating_groups_op`, `net/floating_groups_ac`, `coverage/directives/opt_gfarad*`,
+`opt_gfloat_*`, `coverage/elements/c_floating_isrc`, `c_rpar_gfarad`, and about 30 one-off .op
+probes (current source into `C=1`, `C=2`, `C=1p`; `gfloat`/`gfarad`/`gmin` raised and lowered;
+groups of two and three nodes with the node order swapped).
+
+- **Capacitor leakage** is `min(gfarad, gmin)·C` (gfarad=1e-3 leaks 1e-12 S per farad, 1e-9 S with
+  gmin=1e-9; gfarad=1e-14 leaks 1e-14 S; `C=2` leaks 2e-12 S). An explicit `Rpar` replaces it and
+  makes the capacitor a DC path (no gfloat for `C 1 Rpar=1e15` fed by 1 nA: V = 1e6 V).
+- **gfloat** is `min(gfloat, gmin)` (gfloat=1e-9 acts as 1e-12; 1e-14 is used; gmin=1e-9 leaves
+  the default 1e-12).
+- **Where it goes.** Take the groups of nodes with no DC path to ground (capacitors open; R, L, V,
+  junctions, switches and B/E/H sources conduct). Prune dangling nodes repeatedly (a node with a
+  single element terminal; current sources are not counted). A group with nodes left gets one
+  gfloat to ground at its highest-numbered node (order of first appearance in the netlist) and
+  "WARNING: Node X is floating.": `C0 x a; C1 a 0; R1 a b 1e12; C2 b 0` puts it at b, the same
+  circuit written with b first puts it at a (V(a) = 0.375 / 0.2857). A dangling end is pruned
+  first (`C0 x m; C1 m 0; R1 m z` puts it at m), a chain of capacitors floats every node
+  (`C0 x a; C1 a b; C2 b 0`: both a and b), an AC-coupled MOS gate gets it (V(g) = 5e-9 V with
+  5 V behind 1 nF), and a group pruned away entirely gets nothing (`V1 a 0 1; C1 a c; R2 c d`:
+  V(c) = V(d) = 1 through the leakage). A pruned group driven by a current source gets gfloat at
+  the source's node ("ERROR: Node a is floating and connected to current source I1", the run
+  continues): `I1 0 a 1u; C1 a 0 1` gives 5e5 V (leakage plus gfloat).
+- **No gfloat in `.ac`**: the XTAL4 crystal (motional arm between floating nodes) matches LTspice
+  to 5e-11 without it and is 17% off at resonance with it.
+- `topologycheck=0` adds no gfloat (`I1 0 a 1u; C1 a 0 1`: 1e6 V).
+- B current sources (`B1 0 o I=1u`), G and F sources count as current sources ("Node o is floating
+  and connected to current source B1", 5e5 V into 1 F); E sources conduct.

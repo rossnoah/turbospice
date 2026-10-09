@@ -1,5 +1,4 @@
 * VDMOS, ac bench: cgdmax cgdmin a cgs cgso cjo cj0 m
-* tspice: tier=known-diff reason="wrong-result: VDMOS cgdmax/cgdmin/a gate-drain capacitance in .ac: Ig off up to 90%"
 Vdd vdd 0 20
 Vg g 0 3.5 AC 1
 Mbase dbase g 0 MB

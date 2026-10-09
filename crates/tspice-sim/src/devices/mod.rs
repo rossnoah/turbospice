@@ -179,6 +179,16 @@ pub trait DeviceGroup: Send {
     /// Complex (AC) output values in the order of [`outputs`](Self::outputs).
     fn eval_outputs_ac(&self, _x: &[Complex64], _omega: f64, _out: &mut Vec<Complex64>) {}
 
+    /// The next [`eval_outputs`](Self::eval_outputs) reports a stand-alone
+    /// operating point (`.op`, or the `.op.raw` before `.ac`/`.noise`/`.tf`)
+    /// rather than a point of a `.dc` sweep or a transient. Some LTspice
+    /// devices report differently there (VDMOS gate current).
+    fn set_op_report(&mut self, _on: bool) {}
+
+    /// A `.dc` sweep point converged at `x` (`None`: a new sweep begins,
+    /// forget the history).
+    fn dc_point(&mut self, _x: Option<&[f64]>) {}
+
     /// Override the DC value of an independent source (for `.dc` sweeps and
     /// `.tf`). Returns true if the source belongs to this group.
     fn set_dc_override(&mut self, _name: &str, _value: Option<f64>) -> bool {

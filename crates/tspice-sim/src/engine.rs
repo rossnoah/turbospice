@@ -102,12 +102,15 @@ pub struct Engine {
     timing: bool,
     /// Diagonal handles of floating nodes (get `gfloat` to ground).
     pub float_diag: Vec<usize>,
-    /// The first `n_float_ac` of `float_diag` also get gfloat in `.ac`
-    /// (the rest are nodes reached only through capacitors).
-    n_float_ac: usize,
     /// `topologycheck=0`: groups of nodes held only by capacitor leakage
     /// (see [`Island`]).
     islands: Vec<Island>,
+    /// The subset of `float_diag` that also gets `gfloat` in `.ac`.
+    pub float_diag_ac: Vec<usize>,
+    /// Conductance to ground of floating nodes: `gfloat`, limited to
+    /// `gmin` (oracle: coverage/directives/opt_gfloat_value, gfloat=1e-9
+    /// acts as 1e-12; gfloat=1e-14 is used as given).
+    pub gfloat: f64,
     /// Setup warnings (topology check).
     pub warnings: Vec<String>,
     /// Unknown that failed to converge in the last failed Newton solve.
@@ -186,7 +189,10 @@ impl Engine {
             chgtol: o.chgtol,
             trtol: o.trtol,
             gmin: o.gmin,
-            gfarad: o.gfarad,
+            // LTspice limits the capacitor leakage per farad to gmin
+            // (oracle: coverage/directives/opt_gfarad, gfarad=1e-3 leaks
+            // 1e-12 S per farad, 1e-9 with gmin=1e-9)
+            gfarad: o.gfarad.min(o.gmin),
             temp,
             tnom: o.tnom,
             thev_induc: o.thev_induc,
@@ -585,7 +591,7 @@ impl Engine {
         // floating nodes
         let mut warnings = Vec::new();
         let mut float_nodes = Vec::new();
-        let mut n_float_ac = 0;
+        let mut isolated_nodes = Vec::new();
         if o.topologycheck {
             let grounded: Vec<usize> = ckt
                 .ics
@@ -609,8 +615,7 @@ impl Engine {
                 crate::topology::analyze(&renamed, &pin_wires, &grounded, n_nodes, &node_name)
                     .map_err(SimError::Setup)?;
             float_nodes = topo.float_nodes;
-            n_float_ac = float_nodes.len();
-            float_nodes.extend(topo.cap_float_nodes);
+            isolated_nodes = topo.isolated_nodes;
             warnings = topo.warnings;
         }
         let island_specs = if o.topologycheck {
@@ -761,6 +766,7 @@ impl Engine {
                 isl
             })
             .collect();
+        let float_diag_ac: Vec<usize> = isolated_nodes.iter().map(|&i| ma.entry(i, i)).collect();
         for g in groups.iter_mut() {
             g.alloc_matrix(&mut ma)?;
         }
@@ -800,8 +806,9 @@ impl Engine {
             t_solve: std::time::Duration::ZERO,
             timing: std::env::var_os("TSPICE_STATS").is_some(),
             float_diag,
-            n_float_ac,
             islands,
+            float_diag_ac,
+            gfloat: o.gfloat.min(o.gmin),
             warnings,
             last_trouble: None,
             debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
@@ -837,6 +844,15 @@ impl Engine {
 
     pub fn set_dc_override(&mut self, name: &str, v: Option<f64>) -> bool {
         self.groups.iter_mut().any(|g| g.set_dc_override(name, v))
+    }
+
+    /// Tell the devices that a `.dc` sweep point converged (`true`) or that
+    /// a new sweep begins (`false`).
+    pub fn dc_point(&mut self, converged: bool) {
+        let x = converged.then_some(&self.x[..]);
+        for g in self.groups.iter_mut() {
+            g.dc_point(x);
+        }
     }
 
     pub fn dc_value_of(&self, name: &str) -> Option<f64> {
@@ -900,11 +916,8 @@ impl Engine {
                 self.mat[h] += gd;
             }
         }
-        // gfloat is limited to gmin (options.md; oracle
-        // coverage/directives/opt_gfloat_value: gfloat=1e-9 acts as 1e-12)
-        let gfloat = self.opts.gfloat.min(self.opts.gmin);
         for &h in &self.float_diag {
-            self.mat[h] += gfloat;
+            self.mat[h] += self.gfloat;
         }
         if ctl.integ.is_none() {
             for isl in &self.islands {
@@ -1620,9 +1633,11 @@ impl Engine {
                 c.mat[h].re += self.opts.gshunt;
             }
         }
-        let gfloat = self.opts.gfloat.min(self.opts.gmin);
-        for &h in &self.float_diag[..self.n_float_ac] {
-            c.mat[h].re += gfloat;
+        // no gfloat in .ac (oracle: library/XTAL4 matches to 5e-11 without
+        // it, 17% off with it), except on nodes with no path to ground at
+        // all, which would make the matrix singular
+        for &h in &self.float_diag_ac {
+            c.mat[h].re += self.gfloat;
         }
         c.mat[0] = Complex64::new(0.0, 0.0);
         c.rhs[0] = Complex64::new(0.0, 0.0);

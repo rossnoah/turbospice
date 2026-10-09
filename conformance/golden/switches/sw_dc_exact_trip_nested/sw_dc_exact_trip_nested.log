@@ -1,0 +1,36 @@
+LTspice 26.1.1 for MacOS
+Circuit: /Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_80416_1082/sw_dc_exact_trip_nested.cir
+Start Time: Thu Oct  8 19:53:28 2026
+Options:numdgt=16 plotwinsize=0
+solver = Normal
+Maximum thread count: 18
+tnom = 27
+temp = 27
+method = trap
+.step Ic=-2 
+.step Ic=-1.75 
+.step Ic=-1.5 
+.step Ic=-1.25 
+.step Ic=-1 
+.step Ic=-0.75 
+.step Ic=-0.5 
+.step Ic=-0.25 
+.step Ic=0 
+.step Ic=0.25 
+.step Ic=0.5 
+.step Ic=0.75 
+.step Ic=1 
+.step Ic=1.25 
+.step Ic=1.5 
+.step Ic=1.75 
+.step Ic=2 
+.step Ic=2.25 
+.step Ic=2.5 
+.step Ic=2.75 
+.step Ic=3 
+Total elapsed time: 0.095 seconds.
+Total iterations: 4342
+
+Files loaded:
+/Users/noah/Library/Application Support/LTspice/Bottles/ltspice/drive_c/work/job_80416_1082/sw_dc_exact_trip_nested.cir
+
