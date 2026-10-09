@@ -755,6 +755,8 @@ fn write_outputs(
         n_runs,
         percentile(&loads, 0.5)
     );
+    let caveat = load_caveat(percentile(&loads, 0.5));
+    sm.push_str(&caveat);
     pair_table(&mut sm, &pairs);
     let _ = writeln!(
         sm,
@@ -786,6 +788,7 @@ fn write_outputs(
         percentile(&loads, 0.9),
         std::thread::available_parallelism().map_or(0, |n| n.get())
     );
+    m.push_str(&caveat);
     let _ = writeln!(m, "## Time to reach an error target\n");
     let _ = writeln!(
         m,
@@ -863,6 +866,10 @@ fn write_outputs(
                 }
                 Some(ec) if ec.points.is_empty() && ec.floor.is_infinite() => {
                     row.push_str(" no ref | |");
+                    row.push_str(&" |".repeat(TARGETS.len()));
+                }
+                Some(ec) if ec.points.is_empty() => {
+                    row.push_str(" not run | |");
                     row.push_str(&" |".repeat(TARGETS.len()));
                 }
                 Some(_) => {
@@ -1028,6 +1035,21 @@ fn load_check(curves: &[CaseCurves], engines: &[String], dir: &Path) -> Option<S
         );
     }
     Some(m)
+}
+
+/// A warning paragraph when the ladder ran on a loaded machine (empty otherwise).
+fn load_caveat(median_load: f64) -> String {
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get()) as f64;
+    if median_load.is_nan() || median_load <= threads {
+        return String::new();
+    }
+    format!(
+        "**Provisional speed numbers.** The ladder ran at a median load average of {median_load:.0} on {threads:.0} \
+         hardware threads (the machine was shared with other jobs), so every engine's times were inflated several-fold \
+         and unevenly (see the load check in PARETO.md). Which errors each engine reaches, and at which settings, does not \
+         depend on load; the time ratios do, even anchored. Re-time on a quiet machine with \
+         `cargo run --release -p tspice-bench -- --pareto --force all` (the reference runs stay cached).\n\n"
+    )
 }
 
 fn rel(base: &Path, p: &Path) -> String {
