@@ -1794,3 +1794,34 @@ Circuit: `Iz 0 k 1u` into the `LM4040-2.5` model (`library/sub/LM4040-2.5.sub`: 
 | Question | Answer |
 |---|---|
 | V(k) at 1 uA | LTspice 2.112 V (KCL holds: Bb carries the 1 uA). turbo-spice 2.4999975 V, where its own device currents are I(Bb) 39.9 uA and I(Bsh) 19.6 uA against the 1 uA source: Newton stopped on the node-voltage test (the 10 uV update is far below reltol*V) with a 59 uA KCL residual, because B-source currents get no convergence test. Same in the `.dc` sweep for 1-38 uA. turbo-spice is unchanged (docs/parity/engine-todo.md); `library/LM4040-*` are known-diff for it. |
+
+## A-device `Td` edges: landing point or hard breakpoint (robustness workstream, 2026-10-09)
+
+Circuits: two (or five) chained `BUF Td=x` gates from `PULSE(0 1 10n 1n 1n 100n 200n)` into
+1 kOhm, `.tran 0 600n` (max step Tstop/1024 = 0.586 ns); repeated with `.tran 0 600n 0 0.2n`,
+with `.tran 0 1200n`, with `PULSE(0 1 50n 5n 5n 100n 200n)` and with `.tran 0 10u`
+(`PULSE(0 1 1u 10n 10n 4u 10u)`).
+
+| Td | step after the landed output edge |
+|---|---|
+| 1n, 2n, 5n, 6n, 8n, 9.5n, 10n (any max step, any Tstop) | the planned step continues (0.586 ns, 0.2 ns, or up to the next edge) |
+| 10.5n, 11n, 11.9n, 12n, 15n, 20n, 25n, 30n, 500n | a tenth of the landing step (hard breakpoint) |
+
+The limit is an absolute 10 ns: with a 0.2 ns or a 9.8 ns max step and with Tstop = 1200 ns it
+is the same. A 300-gate `BUF Td=1n` chain then has 1411 points in LTspice (tspice 3002 before,
+1215 after; LTspice also skips landing on an edge that coincides with a grid point within
+round-off). Test: `conformance/circuits/timestep/adev_td_soft.cir`. Not reproduced: for the
+hard case the first output edge after a PULSE-driven decision is sometimes followed by twice
+the landing step instead of a tenth (Td = 500n, `.tran 0 10u`).
+
+## Operating point of a PWM loop with no DC equilibrium (robustness workstream, 2026-10-09)
+
+Circuit: `bench/circuits/power/buck_adev_loop.cir` (OTA error amplifier with Vhigh/Vlow clamps
+driving a SCHMITT comparator against a ramp that is 0 at t = 0, switching an ideal `SW`).
+With the ramp at 0 there is no DC solution: the switch on drives the OTA to its low clamp,
+which turns the comparator off, and the reverse. LTspice 26.1.1 still reports "Direct Newton
+iteration succeeded" with V(pwm) = 5, V(out) = 11.875 V and V(comp) = 1.2000016 V, a point
+where the comp node's KCL is off by the 95 uA OTA current; the first transient point has
+V(comp) at the low clamp and the comparator off. tspice now holds the A-device logic, solves,
+re-decides the logic at that solution and repeats; when a logic state repeats it keeps the
+last solution (here V(pwm) = 5, V(out) = 11.875 V, V(comp) at the low clamp) with a warning.
