@@ -407,6 +407,24 @@ a time, setting by setting and engine by engine, so the engines see about the sa
 under 2 s are repeated (`--pareto-reps`, default 3) and the fastest is kept. The load average at
 the start of every run is recorded and its median is printed.
 
+**Anchoring.** The ladder multiplies the number of timed runs by 17, so it can't wait for a quiet
+machine the way the single default-run pass can, and machine load inflates the engines unevenly
+(the Wine engines' elapsed time is wall time inside a process tree that competes for cores with
+everything else). The default-settings ladder point runs exactly the netlist of the main report's
+timed default run, so each engine's ladder times on a case are scaled by
+
+> anchor = (main report's default-run time) / (default-setting time in the ladder run).
+
+The anchored time of a setting is then the engine's quiet-machine default time times that
+setting's cost *relative to the default*, which is measured within one engine, on one case,
+minutes apart, and is far less sensitive to load than a comparison across engines. The headline
+ratios use anchored times (cases where either engine has no successful default run in REPORT.json
+are left out); the as-measured ratio is reported next to them, and PARETO.md has a load check
+table with each engine's inflation (ladder default time / main-report default time). Anchoring
+assumes that the load inflates an engine's runs on one case by the same factor at every setting;
+for very short runs dominated by a fixed floor (LTspice's tens of milliseconds) that is only
+approximately true.
+
 ### Comparison and aggregates
 
 For each other engine O and target X in {1%, 0.1%, 0.01%, 0.001%}, over the cases where both

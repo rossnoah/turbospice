@@ -124,9 +124,11 @@ pub struct Point {
     pub setting: String,
     pub ladder: String,
     pub status: engine::Status,
-    /// Time as in the main benchmark (`RunResult::wall_s`): process wall time for native
-    /// engines, the engine's own elapsed time for the Wine ones.
+    /// Anchored time: `raw_s` x the curve's `anchor` (raw when there is no anchor).
     pub time_s: f64,
+    /// Measured time as in the main benchmark (`RunResult::wall_s`): process wall time for
+    /// native engines, the engine's own elapsed time for the Wine ones.
+    pub raw_s: f64,
     pub proc_s: Option<f64>,
     pub load1: Option<f64>,
     pub points: usize,
@@ -146,7 +148,11 @@ pub struct EngineCurve {
     /// Richardson distance of the reference run, about 3x its own error).
     pub floor: f64,
     pub points: Vec<Point>,
-    /// Time to reach each of `TARGETS` (None: not reached; NaN never stored).
+    /// main-report default-run time / this run's default-setting time (same netlist): scales
+    /// this engine's ladder times on this case to the main report's machine load. None when
+    /// either default run is missing.
+    pub anchor: Option<f64>,
+    /// Anchored time to reach each of `TARGETS` (None: not reached).
     pub reach: Vec<Option<f64>>,
 }
 
@@ -178,6 +184,15 @@ fn time_to(c: &EngineCurve, x: f64) -> Option<f64> {
         .min_by(f64::total_cmp)
 }
 
+/// Time to reach `x`: anchored, or as measured (`raw`). Anchored times need an anchor.
+fn time_to_mode(c: &EngineCurve, x: f64, raw: bool) -> Option<f64> {
+    if raw {
+        time_to(c, x).map(|t| t / c.anchor.unwrap_or(1.0))
+    } else {
+        c.anchor.and(time_to(c, x))
+    }
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct PairTarget {
     pub other: String,
@@ -195,10 +210,13 @@ pub struct PairTarget {
     pub heavy_n: usize,
     pub heavy_ratio: Option<f64>,
     pub tspice_faster: usize,
+    /// Times as measured in this run (not anchored).
+    pub raw: bool,
 }
 
-fn pair_target(cases: &[CaseCurves], other: &str, x: f64, emulation: f64) -> PairTarget {
+fn pair_target(cases: &[CaseCurves], other: &str, x: f64, emulation: f64, raw: bool) -> PairTarget {
     let mut p = PairTarget {
+        raw,
         other: other.into(),
         target: x,
         eligible: 0,
@@ -220,8 +238,11 @@ fn pair_target(cases: &[CaseCurves], other: &str, x: f64, emulation: f64) -> Pai
         if x < a.floor.max(b.floor) || !scored(a) || !scored(b) {
             continue;
         }
+        if !raw && (a.anchor.is_none() || b.anchor.is_none()) {
+            continue;
+        }
         p.eligible += 1;
-        match (time_to(a, x), time_to(b, x)) {
+        match (time_to_mode(a, x, raw), time_to_mode(b, x, raw)) {
             (Some(ta), Some(tb)) => {
                 p.both += 1;
                 let r = ta / tb;
@@ -442,15 +463,61 @@ pub fn run(
     // ---- score
     let results = results.into_inner().unwrap();
     let empty = Runs::new();
+    let dir = opts.out_md.parent().context("output dir")?;
+    let (main, _) = main_report_times(dir);
     let curves: Vec<CaseCurves> = cases
         .iter()
-        .map(|c| score_case(c, results.get(c.name()).unwrap_or(&empty), engines))
+        .map(|c| score_case(c, results.get(c.name()).unwrap_or(&empty), engines, &main))
         .collect();
     write_outputs(&curves, engines, infos, opts)
 }
 
+/// (case, engine) -> time of the main report's successful default run, and the main report's
+/// load averages (from REPORT.json next to the output).
+type MainTimes = BTreeMap<(String, String), f64>;
+
+fn main_report_times(dir: &Path) -> (MainTimes, Vec<f64>) {
+    let mut out = MainTimes::new();
+    let mut loads = Vec::new();
+    let v: serde_json::Value = std::fs::read_to_string(dir.join("REPORT.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default();
+    for c in v
+        .get("cases")
+        .and_then(|c| c.as_array())
+        .into_iter()
+        .flatten()
+    {
+        let Some(name) = c.get("name").and_then(|n| n.as_str()) else {
+            continue;
+        };
+        for s in c
+            .get("engines")
+            .and_then(|e| e.as_array())
+            .into_iter()
+            .flatten()
+        {
+            if let Some(l) = s.get("load1").and_then(|l| l.as_f64()) {
+                loads.push(l);
+            }
+            if s.get("status").and_then(|x| x.as_str()) != Some("ok") {
+                continue;
+            }
+            if let (Some(e), Some(t)) = (
+                s.get("engine").and_then(|x| x.as_str()),
+                s.get("wall_s").and_then(|x| x.as_f64()),
+            ) && t > 0.0
+            {
+                out.insert((name.to_string(), e.to_string()), t);
+            }
+        }
+    }
+    (out, loads)
+}
+
 /// Score every ladder point of every engine on one case.
-pub fn score_case(c: &Case, runs: &Runs, engines: &[String]) -> CaseCurves {
+pub fn score_case(c: &Case, runs: &Runs, engines: &[String], main: &MainTimes) -> CaseCurves {
     let supported: Vec<String> = engines.iter().filter(|e| c.supports(e)).cloned().collect();
     let mut out = Vec::new();
     for e in &supported {
@@ -469,6 +536,7 @@ pub fn score_case(c: &Case, runs: &Runs, engines: &[String]) -> CaseCurves {
                         reference: "none (no independent reference)".into(),
                         floor: f64::INFINITY,
                         points: vec![],
+                        anchor: None,
                         reach: vec![None; TARGETS.len()],
                     });
                     continue;
@@ -494,6 +562,7 @@ pub fn score_case(c: &Case, runs: &Runs, engines: &[String]) -> CaseCurves {
                 ladder: s.ladder.into(),
                 status: r.status,
                 time_s: r.wall_s,
+                raw_s: r.wall_s,
                 proc_s: r.proc_s,
                 load1: r.load1,
                 points: r.points,
@@ -503,11 +572,22 @@ pub fn score_case(c: &Case, runs: &Runs, engines: &[String]) -> CaseCurves {
             });
         }
         robust_and_front(&mut points, floor);
+        let anchor = points
+            .iter()
+            .find(|p| p.setting == "sw_default" && p.status.ok() && p.raw_s > 0.0)
+            .zip(main.get(&(c.meta.name.clone(), e.clone())))
+            .map(|(p, &t)| t / p.raw_s);
+        if let Some(a) = anchor {
+            for p in points.iter_mut() {
+                p.time_s = p.raw_s * a;
+            }
+        }
         let mut curve = EngineCurve {
             engine: e.clone(),
             reference: label,
             floor,
             points,
+            anchor,
             reach: vec![],
         };
         curve.reach = TARGETS.iter().map(|&x| time_to(&curve, x)).collect();
@@ -608,7 +688,9 @@ fn write_outputs(
         .iter()
         .flat_map(|o| {
             let em = emulation_between(infos, "tspice", o);
-            TARGETS.iter().map(move |&x| pair_target(curves, o, x, em))
+            TARGETS
+                .iter()
+                .flat_map(move |&x| [false, true].map(|raw| pair_target(curves, o, x, em, raw)))
         })
         .collect();
 
@@ -643,11 +725,16 @@ fn write_outputs(
          error** on its own error-vs-runtime front. A setting counts as reaching an error only if every tighter setting of \
          the same ladder stays within it too, so lucky points don't count. Ratios are TurboSpice time / other engine's time \
          (<1 = TurboSpice faster), geometric mean over the cases both reached; for the Wine engines \"as run / native x86 \
-         estimate\" as in Speed. Details, per-case curves and the subset: [PARETO.md](PARETO.md). Method: \
+         estimate\" as in Speed. The ladder runs were made on a heavily loaded machine (median load average {:.0}), which \
+         inflated the engines' times unevenly, so each engine's times on a case are **anchored**: scaled so that its \
+         default-settings point matches its timed default run in this report (same netlist). The anchored ratios rest on \
+         each engine's *relative* cost of tighter settings, measured here, and on the absolute default-run times above; the \
+         last column gives the unanchored ratio as measured. Details, per-case curves and the subset: [PARETO.md](PARETO.md). Method: \
          [METHODOLOGY.md](METHODOLOGY.md#9-error-vs-runtime-pareto).\n",
         SWEEP.len(),
         curves.len(),
-        n_runs
+        n_runs,
+        percentile(&loads, 0.5)
     );
     pair_table(&mut sm, &pairs);
     let _ = writeln!(
@@ -686,7 +773,9 @@ fn write_outputs(
         "Per error target X: *eligible* = cases both engines ran where X is above both references' floors; then how many \
          both reached, only TurboSpice, only the other engine, or neither (within the ladder); the geometric mean of \
          T_TurboSpice(X) / T_other(X) over the cases both reached; the same over the heavy cases (the slower engine needed \
-         >= {HEAVY_S} s); and the cases where TurboSpice got there first.\n"
+         >= {HEAVY_S} s); and the cases where TurboSpice got there first. Times are anchored (see the load check below; \
+         cases where either engine has no successful default run in the main report are left out); the last column is the \
+         ratio of the times as measured here, over every case both reached.\n"
     );
     pair_table(&mut m, &pairs);
     let _ = writeln!(
@@ -701,12 +790,15 @@ fn write_outputs(
          case's floor). A setting is shown only if it succeeded on all of those cases. Hollow markers are off the \
          engine's front.\n"
     );
+    if let Some(t) = load_check(curves, engines, &dir) {
+        let _ = writeln!(m, "{t}");
+    }
 
     // per-case table
     let _ = writeln!(m, "## Per case\n");
     let _ = writeln!(
         m,
-        "Per engine: error at the default settings, its time, and the time to reach 1% / 0.1% / 0.01% / 0.001% \
+        "Per engine: error at the default settings, its (anchored) time, and the anchored time to reach 1% / 0.1% / 0.01% / 0.001% \
          error (`-`: not reached on the ladder; `n/a`: below the floor of that engine's reference). Floor: the smallest \
          error the reference resolves (analytic 1e-7; consensus: the Richardson distance of the reference run).\n"
     );
@@ -862,26 +954,85 @@ fn write_outputs(
     Ok(())
 }
 
+/// Load check: the default-settings ladder point is the same netlist as the main report's
+/// timed default run, so the ratio of the two times shows how much the machine load during
+/// this run inflated each engine's times (and so the ratios between engines).
+fn load_check(curves: &[CaseCurves], engines: &[String], dir: &Path) -> Option<String> {
+    let (main, main_load) = main_report_times(dir);
+    if main.is_empty() {
+        return None;
+    }
+    let main_time = |case: &str, e: &str| main.get(&(case.to_string(), e.to_string())).copied();
+    let mut m = String::new();
+    let _ = writeln!(
+        m,
+        "### Load check and anchoring\n\nThe default-settings ladder point runs the same netlist as the main report's timed \
+         default run (made at a median load average of {:.1}). Per engine, over the cases of this subset: the geometric mean \
+         of (time here / time in the main report), and the default-settings time ratio TurboSpice / engine here and in the \
+         main report. Uneven inflation shifts every as-measured ratio, which is why the headline tables use anchored times \
+         (each engine's ladder times on a case scaled by main-report default time / default time here).\n",
+        percentile(&main_load, 0.5)
+    );
+    let _ = writeln!(
+        m,
+        "| engine | cases | time here / main report | TurboSpice / engine, default settings, here | same, main report |\n|---|---|---|---|---|"
+    );
+    for e in engines {
+        let (mut infl, mut here, mut mainr) = (Vec::new(), Vec::new(), Vec::new());
+        for c in curves {
+            let d = |eng: &str| {
+                c.engine(eng)?
+                    .points
+                    .iter()
+                    .find(|p| p.setting == "sw_default" && p.status.ok())
+                    .map(|p| p.raw_s)
+            };
+            let (Some(t), Some(tm)) = (d(e), main_time(&c.name, e)) else {
+                continue;
+            };
+            infl.push(t / tm);
+            if let (Some(ts), Some(tsm)) = (d("tspice"), main_time(&c.name, "tspice")) {
+                here.push(ts / t);
+                mainr.push(tsm / tm);
+            }
+        }
+        let f = |x: Option<f64>| x.map_or("-".into(), |x| format!("{x:.2}"));
+        let _ = writeln!(
+            m,
+            "| {e} | {} | {} | {} | {} |",
+            infl.len(),
+            f(geomean(&infl)),
+            f(geomean(&here)),
+            f(geomean(&mainr))
+        );
+    }
+    Some(m)
+}
+
 fn rel(base: &Path, p: &Path) -> String {
     p.strip_prefix(base)
         .map(|r| r.display().to_string())
         .unwrap_or_else(|_| p.display().to_string())
 }
 
+/// Anchored rows, with the as-measured ratio of the matching raw row as the last column.
 fn pair_table(m: &mut String, pairs: &[PairTarget]) {
     let _ = writeln!(
         m,
-        "| TurboSpice vs | error target | eligible | both reached | only TurboSpice | only other | neither | time ratio (as run / native x86 est.) | heavy cases | TurboSpice first |"
+        "| TurboSpice vs | error target | eligible | both reached | only TurboSpice | only other | neither | time ratio (as run / native x86 est.) | heavy cases | TurboSpice first | as measured under load (unanchored) |"
     );
-    let _ = writeln!(m, "|---|---|---|---|---|---|---|---|---|---|");
-    for p in pairs {
+    let _ = writeln!(m, "|---|---|---|---|---|---|---|---|---|---|---|");
+    for p in pairs.iter().filter(|p| !p.raw) {
+        let raw = pairs
+            .iter()
+            .find(|r| r.raw && r.other == p.other && r.target == p.target);
         let em = p
             .ratio
             .zip(p.ratio_native)
             .map_or(1.0, |(a, b)| if a > 0.0 { b / a } else { 1.0 });
         let _ = writeln!(
             m,
-            "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
+            "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
             p.other,
             pct(p.target),
             p.eligible,
@@ -899,7 +1050,12 @@ fn pair_table(m: &mut String, pairs: &[PairTarget]) {
                 format!("{}/{}", p.tspice_faster, p.both)
             } else {
                 "-".into()
-            }
+            },
+            raw.map_or("-".into(), |r| format!(
+                "{} ({} cases)",
+                speed_cell(r.ratio, em),
+                r.both
+            ))
         );
     }
 }
@@ -1035,7 +1191,7 @@ fn case_plot(c: &CaseCurves, dir: &Path) -> Result<Option<String>> {
             c.category,
             if c.truth { "exact" } else { &reference }
         ),
-        xlabel: "run time (s; LTspice/QSPICE: own elapsed time under Wine, as run)".into(),
+        xlabel: "run time, anchored to the main report's default run (s; LTspice/QSPICE: own elapsed time under Wine)".into(),
         ylabel: if c.compare == Compare::Waveform {
             "waveform error (RMS, % of range)".into()
         } else {
@@ -1092,7 +1248,7 @@ fn ratio_plot(
         let pts: Vec<(f64, f64)> = grid
             .iter()
             .filter_map(|&x| {
-                let p = pair_target(curves, o, x, em);
+                let p = pair_target(curves, o, x, em, false);
                 (p.both >= 3).then_some((x, p.ratio?))
             })
             .collect();
@@ -1257,7 +1413,7 @@ fn aggregate_plot(curves: &[CaseCurves], engines: &[String], dir: &Path) -> Resu
             common.len()
         ),
         subtitle: "geometric means per setting; large marker = default settings".into(),
-        xlabel: "run time / TurboSpice default-settings time (as run)".into(),
+        xlabel: "run time / TurboSpice default-settings time (anchored, as run)".into(),
         ylabel: "error (geometric mean)".into(),
         x_fmt: AxisFmt::Ratio,
         y_fmt: AxisFmt::Percent,
@@ -1288,6 +1444,7 @@ mod tests {
                 Status::Timestep
             },
             time_s: t,
+            raw_s: t,
             proc_s: None,
             load1: None,
             points: 0,
@@ -1326,12 +1483,23 @@ mod tests {
             reference: "analytic".into(),
             floor: 1e-7,
             points: p,
+            anchor: None,
             reach: vec![],
         };
         assert_eq!(time_to(&c, 1e-2), Some(0.01));
         assert_eq!(time_to(&c, 1e-4), Some(0.04));
         assert_eq!(time_to(&c, 1e-5), Some(0.5));
         assert_eq!(time_to(&c, 1e-8), None);
+        // without an anchor there is no anchored time; the raw time is the measured one
+        assert_eq!(time_to_mode(&c, 1e-2, false), None);
+        assert_eq!(time_to_mode(&c, 1e-2, true), Some(0.01));
+        let c = EngineCurve {
+            anchor: Some(0.5),
+            ..c
+        };
+        // time_s already holds the anchored time; raw divides the anchor back out
+        assert_eq!(time_to_mode(&c, 1e-2, false), Some(0.01));
+        assert_eq!(time_to_mode(&c, 1e-2, true), Some(0.02));
     }
 
     #[test]
