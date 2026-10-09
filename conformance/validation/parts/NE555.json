@@ -1,0 +1,39 @@
+{
+  "name": "NE555",
+  "title": "Bipolar 555 timer.",
+  "model": "library/sub/NE555.sub (behavioural)",
+  "fit": {
+    "source": "TI NE555/SA555/SE555 (SLFS022), Electrical Characteristics, TA = 25 C, typical column",
+    "where": "library/sub/NE555.sub header",
+    "targets": [
+      "threshold 2/3 VCC, trigger 1/3 VCC, reset threshold 0.7 V",
+      "VOH and VOL at 10-200 mA (VCC = 15 V table)",
+      "discharge saturation ~0.18 V at 15 mA",
+      "supply current, output low, no load: 3 mA at 5 V, 10 mA at 15 V",
+      "output rise and fall 100 ns"
+    ]
+  },
+  "sources": {
+    "T": {
+      "doc": "Texas Instruments xx555 Precision Timers, SLFS022K",
+      "rev": "SLFS022K, September 1973, revised March 2026",
+      "url": "https://www.ti.com/lit/ds/symlink/ne555.pdf"
+    }
+  },
+  "notes": [
+    "Fig. 5-5 (25 C curve, 50.6 px/mA at 300 dpi) gives 3.25 mA at 5 V, 4.15 mA at 10 V and 5.0 mA at 15 V, while the table (a fit target) gives 10 mA at 15 V for the same condition. Only the 10 V point is scored; the conflict is the datasheet's.",
+    "Fig. 5-6 (monostable, 0.02 per 40 px) gives 0.970 at 5 V and 1.026 at 15 V relative to 10 V: 0.56 %/V. The Switching Characteristics table gives 0.1 %/V typ and 0.5 %/V max for the monostable supply sensitivity; the figure and the table disagree, and both are scored.",
+    "Fig. 5-8 (25 C curve, 0.505 px/ns) read at trigger levels 0, 0.2 and 0.3 x VCC; +-5 ns. VCC is not stated; the circuit uses 10 V.",
+    "Fig. 6-6 (typical astable waveforms) is a drawing whose period is 11 % shorter than the datasheet's own equation for the stated parts, so it is not used."
+  ],
+  "checks": [
+    {"id": "icc10", "what": "supply current at VCC = 10 V, output low, no load", "src": "T, Fig. 5-5", "type": "curve", "circuit": "NE555/mono.cir", "meas": "icc10", "typ": 4.15e-3, "class": "current", "dig": 0.05e-3, "unit": "A"},
+    {"id": "sens_max", "what": "monostable supply sensitivity of the timing interval (limit)", "src": "T, Switching Characteristics", "type": "table", "circuit": "NE555/mono.cir", "meas": "100*abs(tw15-tw5)/tw10/10", "max": 0.5, "unit": "%/V"},
+    {"id": "sens_typ", "what": "monostable supply sensitivity of the timing interval", "src": "T, Switching Characteristics", "type": "table", "circuit": "NE555/mono.cir", "meas": "100*abs(tw15-tw5)/tw10/10", "typ": 0.1, "class": "drift", "unit": "%/V"},
+    {"id": "tw5", "what": "monostable pulse duration at 5 V relative to 10 V", "src": "T, Fig. 5-6", "type": "curve", "circuit": "NE555/mono.cir", "meas": "100*(tw5/tw10-1)", "typ": -3.0, "class": "drift", "dig": 0.2, "unit": "%"},
+    {"id": "tw15", "what": "monostable pulse duration at 15 V relative to 10 V", "src": "T, Fig. 5-6", "type": "curve", "circuit": "NE555/mono.cir", "meas": "100*(tw15/tw10-1)", "typ": 2.6, "class": "drift", "dig": 0.2, "unit": "%"},
+    {"id": "tpd0", "what": "propagation delay, trigger pulse to 0 V", "src": "T, Fig. 5-8", "type": "curve", "circuit": "NE555/tpd.cir", "meas": "tpd0", "typ": 230e-9, "class": "time", "dig": 5e-9, "unit": "s"},
+    {"id": "tpd20", "what": "propagation delay, trigger pulse to 0.2 x VCC", "src": "T, Fig. 5-8", "type": "curve", "circuit": "NE555/tpd.cir", "meas": "tpd20", "typ": 259e-9, "class": "time", "dig": 5e-9, "unit": "s"},
+    {"id": "tpd30", "what": "propagation delay, trigger pulse to 0.3 x VCC", "src": "T, Fig. 5-8", "type": "curve", "circuit": "NE555/tpd.cir", "meas": "tpd30", "typ": 360e-9, "class": "time", "dig": 5e-9, "unit": "s"}
+  ]
+}

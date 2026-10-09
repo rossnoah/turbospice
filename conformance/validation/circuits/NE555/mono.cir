@@ -1,0 +1,32 @@
+* NE555 monostable (TI SLFS022K Fig. 6-2 circuit, RA = 10 k, C = 0.1 uF, CONT decoupled with
+* 10 nF): output pulse duration at VCC = 5, 10 and 15 V (Fig. 5-6, supply sensitivity) and
+* supply current with the output low and no load (Fig. 5-5, VCC = 10 V).
+.options tnom=25
+.temp 25
+.lib NE555.sub
+V5 v5 0 5
+Vtr5 tr5 0 PULSE(5 0 100u 10n 10n 5u 10m)
+Ra5 v5 th5 10k
+C5 th5 0 0.1u
+Ccv5 cv5 0 10n
+X5 0 tr5 o5 v5 cv5 th5 th5 v5 NE555
+V10 v10 0 10
+Vtr10 tr10 0 PULSE(10 0 100u 10n 10n 5u 10m)
+Ra10 v10 th10 10k
+C10 th10 0 0.1u
+Ccv10 cv10 0 10n
+X10 0 tr10 o10 v10 cv10 th10 th10 v10 NE555
+V15 v15 0 15
+Vtr15 tr15 0 PULSE(15 0 100u 10n 10n 5u 10m)
+Ra15 v15 th15 10k
+C15 th15 0 0.1u
+Ccv15 cv15 0 10n
+X15 0 tr15 o15 v15 cv15 th15 th15 v15 NE555
+.tran 0 2m 0 0.2u
+.meas tran tw5 trig V(o5) val=2.5 rise=1 targ V(o5) val=2.5 fall=1
+.meas tran tw10 trig V(o10) val=5 rise=1 targ V(o10) val=5 fall=1
+.meas tran tw15 trig V(o15) val=7.5 rise=1 targ V(o15) val=7.5 fall=1
+* supply current before the trigger, output low and no load: the supply current minus the
+* current of the 10 k timing resistor
+.meas tran icc10 find -I(V10)-(10-V(th10))/10k at=50u
+.end

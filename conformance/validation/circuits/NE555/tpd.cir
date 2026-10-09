@@ -1,0 +1,28 @@
+* NE555 propagation delay vs the lowest level of the trigger pulse (TI SLFS022K Fig. 5-8,
+* 25 C curve). Monostable as Fig. 6-2 (RA = 10 k, C = 0.1 uF), VCC = 10 V (the figure does not
+* state VCC). The trigger falls from VCC to L x VCC in 10 ns; the delay is from the trigger edge
+* (midway) to the output crossing VCC/2.
+.options tnom=25
+.temp 25
+.lib NE555.sub
+V10 v 0 10
+Vtr0 tr0 0 PULSE(10 0 100u 10n 10n 5u 10m)
+Ra0 v th0 10k
+C0 th0 0 0.1u
+Ccv0 cv0 0 10n
+X0 0 tr0 o0 v cv0 th0 th0 v NE555
+Vtr20 tr20 0 PULSE(10 2 100u 10n 10n 5u 10m)
+Ra20 v th20 10k
+C20 th20 0 0.1u
+Ccv20 cv20 0 10n
+X20 0 tr20 o20 v cv20 th20 th20 v NE555
+Vtr30 tr30 0 PULSE(10 3 100u 10n 10n 5u 10m)
+Ra30 v th30 10k
+C30 th30 0 0.1u
+Ccv30 cv30 0 10n
+X30 0 tr30 o30 v cv30 th30 th30 v NE555
+.tran 0 200u 0 1n
+.meas tran tpd0 trig V(tr0) val=5 fall=1 targ V(o0) val=5 rise=1
+.meas tran tpd20 trig V(tr20) val=6 fall=1 targ V(o20) val=5 rise=1
+.meas tran tpd30 trig V(tr30) val=6.5 fall=1 targ V(o30) val=5 rise=1
+.end
