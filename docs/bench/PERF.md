@@ -3,7 +3,9 @@
 This round optimized the hot paths without changing the numerical results.
 Every output is **byte-identical** to main at b48adc2c:
 
-- all 190 bench circuits (`.raw`, `.op.raw`, `.tsw`, `.log`, exit codes);
+- 190 of the 191 bench circuits (`.raw`, `.op.raw`, `.tsw`, `.log`, exit
+  codes); `bridge_tiny_rs_1u` was left out because it stalls on main (see
+  [Found on the way](#found-on-the-way));
 - all 82 LTspice Educational examples (local copies; not in the repository);
 - the conformance harness report (1440 tests: 1401 pass, 39 known-diff, 0
   fail, the same as before);
@@ -78,6 +80,35 @@ P2 at 10.5 s against 14.3 s and MC1648 at 6.4 s against 8.2 s (simulate time).
 The IGBT `.dc` sweep is unchanged: its time is in the IGBT model's inner
 solves (`p0_of`, `project`: many `ln` calls per evaluation).
 
+## Memory
+
+Peak memory footprint (`/usr/bin/time -l`, macOS) of `tspice run`, main at
+b48adc2c against this branch: first as the collector was first written (all
+row blocks kept until the end), then as it is now (one staging block,
+transposed as it fills). The outputs of all three are identical.
+
+| circuit | points x signals | main | first version | now |
+|---|---|---:|---:|---:|
+| P2 | 221,709 x 186 | 569 MB | 858 MB | 568 MB |
+| MC1648 | 237,393 x 80 | 270 MB | 405 MB | 271 MB |
+| Pierce | 515,099 x 31 | 285 MB | 341 MB | 288 MB |
+| NE555 | 9,423 x 177 | 50 MB | 45 MB | 47 MB |
+| dimmer | 206,172 x 19 | 68 MB | 65 MB | 67 MB |
+| rc_mesh_100 | 1,056 x 39,804 | 1.70 GB | 1.42 GB | 1.73 GB |
+| 200k points, 1 signal | 200,018 x 2 | 12.2 MB | 11.8 MB | 12.1 MB |
+
+The first version needed the rows and the columns at once: it freed each
+row block as it transposed it, but macOS's allocator keeps freed 8 MB blocks
+resident (with `MallocLargeCache=0` the same binary peaked at 507 MB on P2),
+so the peak was about twice the data. Now the columns grow as on main and
+the rows never take more than one block, so the peak is main's on every
+case. rc_mesh_100 gave up the first version's 15% saving there: its 40k
+short columns, grown by doubling, leave freed small buffers behind, as on
+main; transposing at the end into exactly sized columns avoided that but
+cost the doubling everywhere else. The wall times did not change with the
+fix (P2 10.7 s, MC1648 9.1 s, rc_mesh_100 2.9 s for both versions, run back
+to back).
+
 ## What changed
 
 All of these keep the floating-point operations and their order. The
@@ -85,11 +116,11 @@ counters and outputs above show it.
 
 | change | where | effect |
 |---|---|---|
-| Transient output collected row by row in 8 MB blocks and transposed once into exactly sized columns (was: one push per variable per point, columns regrown many times) | `tspice-sim/src/output.rs` | large circuits: 30k-variable mesh output no longer dominates |
+| Transient output staged row by row in one block of up to 8 MB, which is transposed onto the end of the columns each time it fills and then reused (was: one push per variable per point). The first version kept every block until the end of the run and transposed them all at once, which doubled the peak memory of long runs (see [Memory](#memory)) | `tspice-sim/src/output.rs` | large circuits: 40k-variable mesh output no longer dominates |
 | Native store: chunks written straight from whole columns (`write_dataset` had transposed each point twice and allocated a row per point); pending points kept row-major | `tspice-wave/src/store.rs` | the `.tsw` rewrite at the end of a run |
 | `.raw` binary rows written in 64-point x 256-variable tiles | `tspice-wave/src/raw.rs` | same |
-| Live store reads the flush clock every 32 points, not every point | `tspice-session/src/pipeline.rs` | converters (1-2M points) |
-| LU refactor: one pass over the matrix entries to find the first changed one; refactor, solve and the refinement matvec index without bounds checks (structure invariants asserted, and checked in debug builds) | `tspice-sparse/src/lib.rs` | 15-20% per refactor+solve (`lu_micro` example) |
+| Live store reads the flush clock about every 5 ms of simulation (up to every 32 fast points), not on every point. The stride follows the measured time per point, so a slow simulation (a point every 100 ms) still updates the live view on every point. A fixed stride of 32, as first written, would update it every 3.2 s | `tspice-session/src/pipeline.rs` | converters (1-2M points) |
+| LU refactor: one pass over the matrix entries to find the first changed one; refactor, solve and the refinement matvec index without bounds checks (the structure invariants are a `debug_assert!`, so they are checked only by debug builds: `cargo test` without `--release` for `tspice-sparse`, `tspice-sim` and `tspice-wave` passes with them on) | `tspice-sparse/src/lib.rs` | 15-20% per refactor+solve (`lu_micro` example) |
 | Device kernel (BJT, JFET, MESFET, IGBT, VBIC, Mextram): the Jacobian scratch persists between loads; the small-signal charge matrix (two 16x13 arrays cleared per device per iteration) is built only at an operating point; stamp handles per (terminal, control) precomputed; BJT applies the polarity in place instead of copying 16 dual numbers | `devices/kernel.rs`, `devices/bjt.rs` | BJT circuits (MC1648, P2, Electrometer) |
 | Diode: the DC evaluation at the unlimited voltage (for the convergence test) is reused when limiting leaves the voltage unchanged (the usual case), saving an `exp` per diode per iteration | `devices/diode.rs` | rectifiers and converters |
 | Process-wide solver counters (`tspice_sim::stats`) | `tspice-sim/src/stats.rs` | for `tspice-perf`; zero cost in the loops |

@@ -237,7 +237,7 @@ impl OutPlan {
 /// the columns and reused. Pushing every value straight into its own column
 /// touches one cache line per variable per point and regrows every column
 /// on every point it crosses a capacity, which dominates the transient loop
-/// of a circuit with thousands of saved variables (a 100x100 RC mesh: 30k
+/// of a circuit with thousands of saved variables (a 100x100 RC mesh: 40k
 /// columns).
 ///
 /// Memory: the columns plus one block. The rows are never all held next to
