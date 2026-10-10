@@ -831,6 +831,177 @@
   color: #000;
 }
 
+/*
+ * Publication readout: LTspice's boxed fields, tidied. One grid (label |
+ * box | label | box) for every group so labels and boxes line up; the box
+ * columns share the spare width; app colours, so it reads on either theme.
+ */
+.fr-readout {
+  display: grid;
+  grid-template-columns: auto minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  column-gap: 6px;
+  row-gap: 4px;
+  padding: 2px 10px 10px;
+  font-size: 12.5px;
+}
+.wv-readout.docked .fr-readout {
+  padding: 0 2px 4px;
+}
+.wv-readout.docked .fr-group:first-child .fr-title {
+  padding-top: 0;
+}
+.fr-group,
+.fr-row,
+.fr-field {
+  display: contents;
+}
+.fr-title {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+  font-weight: 600;
+  color: var(--fg-0);
+}
+.fr-group + .fr-group .fr-title {
+  margin-top: 4px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+}
+.fr-run:empty {
+  display: none;
+}
+.fr-run {
+  margin-left: auto;
+}
+.fr-trace + .fr-run {
+  margin-left: 0;
+}
+.fr-trace {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 500;
+}
+.fr-trace-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fr-trace .wv-readout-run {
+  margin-left: 2px;
+}
+.wv-fig-swatch {
+  flex: none;
+}
+.wv-rc-swatch {
+  flex: none;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+/* Every row starts in the first column, also after a one-field row (AC Freq). */
+.fr-field:first-child .fr-label {
+  grid-column: 1;
+}
+.fr-label {
+  align-self: center;
+  text-align: right;
+  color: var(--fg-1);
+  white-space: nowrap;
+}
+.fr-field + .fr-field .fr-label {
+  padding-left: 8px;
+}
+.fr-box {
+  min-height: 22px;
+  box-sizing: border-box;
+  padding: 2px 7px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  text-align: right;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-0);
+  white-space: nowrap;
+  user-select: text;
+}
+.fr-box.na {
+  background: none;
+  border-style: dashed;
+}
+/* TurboSpice: each cursor's group is headed by its coloured tag, as on the plot. */
+.fr-readout.app .fr-title {
+  gap: 7px;
+}
+.fr-readout.app .wv-readout-tag {
+  flex: none;
+}
+.fr-readout.app .wv-readout-tag.delta {
+  background: var(--fg-2);
+  font-size: 11px;
+}
+/*
+ * TurboSpice groups: a rule down the left in the cursor's colour (grey for
+ * the difference); each group is a subgrid so the columns still line up.
+ */
+.fr-readout.app .fr-group {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: 4px;
+  padding: 2px 0 3px 9px;
+  border-left: 2px solid var(--cur, var(--fg-2));
+}
+.fr-readout.app .fr-group + .fr-group {
+  margin-top: 10px;
+}
+.fr-readout.app .fr-group + .fr-group .fr-title,
+.fr-readout.app .fr-title {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.fr-readout.app .fr-group.delta .fr-box:not(.na) {
+  font-weight: 600;
+}
+.fr-box:not(.na) {
+  cursor: copy;
+}
+.fr-box:not(.na):hover {
+  border-color: var(--fg-2);
+}
+
+/*
+ * Docked in the rail, the readout is part of the rail, not a window: no
+ * frame, shadow or title bar (its heading and buttons are in the plot strip
+ * above). TurboSpice and Publication values sit straight on the rail; the
+ * LTspice style keeps LTspice's cursor window.
+ */
+.wv-readout.docked,
+.wv-readout.docked.lt,
+.wv-readout.docked.pub {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--fg-0);
+  font-family: inherit;
+  min-width: 0;
+  overflow: visible;
+}
+.wv-readout.docked.lt .lt-readout {
+  background: #f0f0f0;
+  border: 1px solid #a0a0a0;
+  color: #000;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  min-width: 250px;
+}
+
 .wv-settings .wv-range {
   min-width: 200px;
 }
@@ -894,6 +1065,60 @@
 .wv-strip-styles {
   display: inline-flex;
   gap: 1px;
+}
+/* The docked readout's heading and buttons, right-aligned over the rail. */
+.wv-strip-readout {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding-left: 8px;
+}
+.wv-strip-readout-trace,
+.wv-readout-head-trace {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 160px;
+  margin-right: 8px;
+  font-weight: 500;
+  color: var(--fg-1);
+}
+.wv-readout-head-trace {
+  flex: 0 1 auto;
+  font-size: 12px;
+}
+.wv-strip-readout-trace .fr-trace-name,
+.wv-readout-head-trace .fr-trace-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wv-strip-readout-title {
+  margin-right: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-0);
+}
+.wv-strip-icon {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+.wv-strip-icon:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-2));
+  color: var(--fg-0);
+}
+.wv-strip-icon:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 /* Narrow panes: the plot styles go icon-only first, then every button (names stay in the tooltips). */
 .wv-root {

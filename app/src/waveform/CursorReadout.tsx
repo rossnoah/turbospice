@@ -9,9 +9,14 @@
  *   the trace name, then labelled boxed fields: Horz/Vert, or Freq, Mag,
  *   Phase), then "Diff (Cursor2 − Cursor1)" (Ratio for AC) with the deltas
  *   and, for time data, Freq (1/Δt) and Slope.
- * - TurboSpice and Publication: a comparison table (`readoutTable`): a row
- *   per quantity, columns cursor 1 | cursor 2 | Δ (2−1), 1/Δt and Slope in
- *   the Δ column for time data. Copy uses the same table.
+ * - TurboSpice and Publication: LTspice's groups, tidied: the trace on the
+ *   cursor's title row, one grid so every label and box lines up, plain
+ *   quantity names (Time, Value, Freq, …, Δ, 1/Δt) and the readout's number
+ *   format; a click on a box copies its value. TurboSpice heads each
+ *   cursor's group with its coloured tag, as on the plot; Publication stays
+ *   monochrome.
+ *
+ * Copy Values gives a comparison table (`readoutTable`) in every style.
  *
  * Docked in a column right of the plot or floating; stepped datasets get a
  * run switcher per cursor; values can be copied as a table.
@@ -24,6 +29,7 @@ import { openWaveMenu } from "./ContextMenu";
 import type { CursorReading, WaveformController } from "./controller";
 import { useFloating } from "./floating";
 import { plotColors, updateWavePrefs, wavePrefs } from "./prefs";
+import { lineDash } from "./render";
 
 const DIGITS = 5;
 const GROUP_DELAY = "Group delay";
@@ -43,7 +49,10 @@ export interface ReadoutGrid {
   rows: ReadoutRow[];
 }
 
-const COL_NAMES: Record<string, string> = { y: "Value", [GROUP_DELAY]: "Grp delay" };
+const COL_NAMES: Record<string, string> = {
+  y: "Value",
+  [GROUP_DELAY]: "Grp delay",
+};
 
 function xHeader(unit: string): string {
   return unit === "s" ? "Time" : unit === "Hz" ? "Freq" : "X";
@@ -145,13 +154,23 @@ export function readoutTable(grid: ReadoutGrid, digits = DIGITS): ReadoutTable {
   }));
   const blank = cur.map(() => "");
   const freq = grid.rows.find((r) => r.kind === "freq");
-  if (freq?.vals[0]) rows.push({ label: "1/Δt", cells: [...blank, fmt(freq.vals[0])], derived: true });
+  if (freq?.vals[0])
+    rows.push({
+      label: "1/Δt",
+      cells: [...blank, fmt(freq.vals[0])],
+      derived: true,
+    });
   const slope = grid.rows.find((r) => r.kind === "slope");
   if (slope) {
     const valueCols = grid.cols.slice(1);
     valueCols.forEach((c, i) => {
       const v = slope.vals[i + 1];
-      if (v) rows.push({ label: valueCols.length > 1 ? `Slope ${c}` : "Slope", cells: [...blank, fmt(v)], derived: true });
+      if (v)
+        rows.push({
+          label: valueCols.length > 1 ? `Slope ${c}` : "Slope",
+          cells: [...blank, fmt(v)],
+          derived: true,
+        });
     });
   }
   return { cursors: cur.map((r) => r.index ?? 0), delta: !!delta, rows };
@@ -168,6 +187,42 @@ export function readoutText(readings: CursorReading[], grid: ReadoutGrid): strin
   return lines.join("\n");
 }
 
+/** The readout's options menu (group delay column, copy, dock or float), from its heading or the plot strip. */
+export function openReadoutMenu(doc: WaveformController, x: number, y: number, docked: boolean): void {
+  const prefs = wavePrefs.get();
+  const a = doc.cursorReading(0);
+  const b = doc.cursorReading(1);
+  const readings = [a, b].filter((r): r is CursorReading => !!r);
+  const complex = readings.some((r) => r.complex);
+  const copy = () => void navigator.clipboard?.writeText(readoutText(readings, readoutGrid(a, b, { groupDelay: prefs.readoutGroupDelay }))).then(() => notify("Cursor values copied", "success", 1200));
+  openWaveMenu(x, y, [
+    ...(complex
+      ? [
+          {
+            id: "gd",
+            label: "Group Delay Column",
+            icon: Timer,
+            checked: prefs.readoutGroupDelay,
+            onClick: () => updateWavePrefs({ readoutGroupDelay: !prefs.readoutGroupDelay }),
+          },
+        ]
+      : []),
+    {
+      id: "copy",
+      label: "Copy Values",
+      icon: Copy,
+      disabled: !readings.length,
+      onClick: copy,
+    },
+    {
+      id: "dock",
+      label: docked ? "Float Readout" : "Dock Right of Plot",
+      icon: docked ? PanelRightClose : PanelRight,
+      onClick: () => updateWavePrefs({ readoutDock: docked ? "float" : "right" }),
+    },
+  ]);
+}
+
 /** `docked`: shown in the plot's rail (default: the dock preference; a narrow plot floats it, G-06). */
 export function CursorReadout({ doc, docked: dockedProp }: { doc: WaveformController; docked?: boolean }) {
   const prefs = useStore(wavePrefs);
@@ -180,52 +235,43 @@ export function CursorReadout({ doc, docked: dockedProp }: { doc: WaveformContro
   const readings = [a, b].filter((r): r is CursorReading => !!r);
   const grid = readoutGrid(a, b, { groupDelay: prefs.readoutGroupDelay });
   const lt = prefs.plotTheme === "ltspice";
+  const pub = prefs.plotTheme === "publication";
   const pos = float.pos;
   const complex = readings.some((r) => r.complex);
-  const copy = () => void navigator.clipboard?.writeText(readoutText(readings, grid)).then(() => notify("Cursor values copied", "success", 1200));
+  const shared = lt ? null : sharedTrace(readings);
 
   return (
     <div
       ref={float.ref}
-      className={`wv-readout${docked ? " docked" : ""}${lt ? " lt" : ""}`}
+      className={`wv-readout${docked ? " docked" : ""}${lt ? " lt" : ""}${pub ? " pub" : ""}`}
       style={docked ? undefined : pos ? { right: pos.right, top: pos.top } : { right: 14, top: 40, visibility: "hidden" }}
       onPointerDown={(e) => e.stopPropagation()}
       data-testid="cursor-readout"
     >
-      <div className="wv-readout-head" {...(docked ? {} : float.handlers)}>
-        {!docked && <GripHorizontal size={13} className="wv-readout-grip" />}
-        <span>Cursors</span>
-        <button
-          className="wv-readout-close"
-          title="Readout options"
-          aria-label="Readout options"
-          data-testid="readout-menu"
-          onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            openWaveMenu(r.left, r.bottom + 2, [
-              ...(complex ? [{ id: "gd", label: "Group Delay Column", icon: Timer, checked: prefs.readoutGroupDelay, onClick: () => updateWavePrefs({ readoutGroupDelay: !prefs.readoutGroupDelay }) }] : []),
-              { id: "copy", label: "Copy Values", icon: Copy, onClick: copy },
-              {
-                id: "dock",
-                label: docked ? "Float Readout" : "Dock Right of Plot",
-                icon: docked ? PanelRightClose : PanelRight,
-                onClick: () => updateWavePrefs({ readoutDock: docked ? "float" : "right" }),
-              },
-            ]);
-          }}
-        >
-          <Ellipsis size={14} />
-        </button>
-        {docked && (
-          <button className="wv-readout-close" title="Fold the readout" aria-label="Fold the readout" onClick={() => updateWavePrefs({ readoutCollapsed: true })}>
-            <PanelRightClose size={13} />
+      {!docked && (
+        // Docked, the heading and its buttons live in the plot strip above the rail (PlotStrip).
+        <div className="wv-readout-head" {...float.handlers}>
+          <GripHorizontal size={13} className="wv-readout-grip" />
+          <span>Cursors</span>
+          {shared && <TraceLabel r={shared} doc={doc} className="wv-readout-head-trace" />}
+          <button
+            className="wv-readout-close"
+            title="Readout options"
+            aria-label="Readout options"
+            data-testid="readout-menu"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              openReadoutMenu(doc, r.left, r.bottom + 2, false);
+            }}
+          >
+            <Ellipsis size={14} />
           </button>
-        )}
-        <button className="wv-readout-close" title="Clear cursors" aria-label="Clear cursors" onClick={() => doc.clearCursors()}>
-          <X size={13} />
-        </button>
-      </div>
-      {lt ? <LtReadout grid={grid} readings={readings} doc={doc} complex={complex} /> : <CardReadout grid={grid} readings={readings} doc={doc} docked={docked} />}
+          <button className="wv-readout-close" title="Clear cursors" aria-label="Clear cursors" onClick={() => doc.clearCursors()}>
+            <X size={13} />
+          </button>
+        </div>
+      )}
+      {lt ? <LtReadout grid={grid} readings={readings} doc={doc} complex={complex} /> : <FigReadout grid={grid} readings={readings} doc={doc} complex={complex} variant={pub ? "figure" : "app"} />}
     </div>
   );
 }
@@ -250,71 +296,48 @@ function traceColor(r: CursorReading, doc: WaveformController): string {
   return doc.isStepped() && !r.rgb ? C.step(r.run) : C.trace(r.color, r.rgb);
 }
 
-/**
- * TurboSpice / Publication layout: a comparison table. Rows are quantities;
- * columns cursor 1, cursor 2 and Δ (2−1), each headed by the cursor's tag.
- * The trace name is shown once, in the corner cell, when both cursors share
- * a trace, else under each tag. Docked (narrow) values get 4 digits.
- */
-function CardReadout({ grid, readings, doc, docked }: { grid: ReadoutGrid; readings: CursorReading[]; doc: WaveformController; docked: boolean }) {
-  const C = plotColors();
-  const t = readoutTable(grid, docked ? 4 : DIGITS);
-  const byIndex = (i: 0 | 1) => readings.find((r) => r.index === i);
-  const shared = readings.every((r) => r.traceName === readings[0].traceName) ? readings[0] : null;
-  const name = (r: CursorReading) => (
-    <span className="wv-rt-name" title={r.traceName}>
-      <span className="wv-rc-swatch" style={{ background: traceColor(r, doc) }} />
-      <span className="wv-rt-trace">{r.traceName}</span>
+/** The trace both cursors are on (same name and colour), else null: then it's named once, in the readout's heading. */
+export function sharedTrace(readings: CursorReading[]): CursorReading | null {
+  return readings.length === 2 && readings[0].traceName === readings[1].traceName && readings[0].rgb === readings[1].rgb ? readings[0] : null;
+}
+
+/** A trace's colour sample (figure line style in Publication) and name. */
+export function TraceLabel({ r, doc, className = "fr-trace" }: { r: CursorReading; doc: WaveformController; className?: string }) {
+  const figure = plotColors().style.theme === "publication";
+  return (
+    <span className={className} title={r.traceName}>
+      {figure ? <FigureSwatch r={r} doc={doc} /> : <span className="wv-rc-swatch" style={{ background: traceColor(r, doc) }} />}
+      <span className="fr-trace-name">{r.traceName}</span>
     </span>
   );
+}
+
+/** A line sample in the trace's colour and figure line style, as in the plot's legend box. */
+function FigureSwatch({ r, doc }: { r: CursorReading; doc: WaveformController }) {
+  const dash = doc.isStepped() ? [] : lineDash(r.lineIndex, false, false, plotColors().style);
   return (
-    <div className={`wv-rt-wrap${docked ? " narrow" : ""}`} data-testid="readout-grid">
-      <table className="wv-rt">
-        <thead>
-          <tr>
-            <th className="wv-rt-q wv-rt-corner">{shared && name(shared)}</th>
-            {t.cursors.map((i) => {
-              const r = byIndex(i);
-              return (
-                <th key={i} className="wv-rt-cur">
-                  <span className="wv-readout-tag" style={{ background: C.cursor[i] }} title={`Cursor ${i + 1}`}>
-                    {i + 1}
-                  </span>
-                  {r && !shared && name(r)}
-                  {r && <RunSwitch r={r} doc={doc} />}
-                </th>
-              );
-            })}
-            {t.delta && <th className="wv-rt-delta">{DELTA_HEAD}</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {t.rows.map((row) => (
-            <tr key={row.label} className={row.derived ? "derived" : undefined}>
-              <th className="wv-rt-q">{row.label}</th>
-              {row.cells.map((c, k) => (
-                <td key={k} className={t.delta && k === row.cells.length - 1 ? "wv-rt-delta" : undefined}>
-                  {c}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <svg className="wv-fig-swatch" width="20" height="6" aria-hidden>
+      <line x1="1" y1="3" x2="19" y2="3" stroke={traceColor(r, doc)} strokeWidth="1.5" strokeDasharray={dash.length ? dash.join(" ") : undefined} />
+    </svg>
   );
 }
 
 /** LTspice's names for the readout quantities. */
-const LT_NAMES: Record<string, string> = { Time: "Horz", Value: "Vert", X: "Horz", "X value": "X", "Grp delay": "Group Delay" };
+export const LT_NAMES: Record<string, string> = {
+  Time: "Horz",
+  Value: "Vert",
+  X: "Horz",
+  "X value": "X",
+  "Grp delay": "Group Delay",
+};
 
 /** LTspice-style number: 6 significant digits, no space before the unit, ASCII minus. */
-function ltFmt(n: { v: number; unit: string; text?: string } | null | undefined): string | null {
+export function ltFmt(n: { v: number; unit: string; text?: string } | null | undefined): string | null {
   return n ? (n.text ?? asciiMinus(formatEngLabel(n.v, n.unit, 6))) : null;
 }
 
 /** Fields into LTspice's rows: Horz + Vert on one row; with several values, x alone then values in pairs. */
-function ltRows<T>(fields: T[]): T[][] {
+export function ltRows<T>(fields: T[]): T[][] {
   if (fields.length <= 2) return [fields];
   const out: T[][] = [[fields[0]]];
   for (let i = 1; i < fields.length; i += 2) out.push(fields.slice(i, i + 2));
@@ -383,6 +406,109 @@ function LtReadout({ grid, readings, doc, complex }: { grid: ReadoutGrid; readin
         )}
         {time && slopeNames.length > 1 && rowsOf(slopeVals.map(ltFmt), slopeNames, "s-")}
       </div>
+    </div>
+  );
+}
+
+/** Publication number: the readout's 5 significant digits, real minus, thin space before the unit. */
+export function figFmt(n: { v: number; unit: string; text?: string } | null | undefined): string | null {
+  return n ? (n.text ?? fmtReadout(n.v, n.unit)) : null;
+}
+
+/**
+ * TurboSpice and Publication layout: LTspice's cursor groups, tidied. The
+ * trace (line sample + name) is named in the heading when both cursors are
+ * on it, else on each cursor's title row; the fields are
+ * one grid (label | box | label | box) shared by every group, so they line
+ * up down the readout; quantities keep their own names, the difference is
+ * Δ (2 − 1) (Ratio for AC) with 1/Δt and Slope, shown once both cursors
+ * are placed; a missing value is an empty box; a click on a box copies its
+ * value. `app` (TurboSpice) heads each cursor's group with its coloured tag,
+ * as on the plot, and a rule of that colour down the group's left; the
+ * difference gets a grey Δ tag and rule.
+ */
+function FigReadout({ grid, readings, doc, complex, variant }: { grid: ReadoutGrid; readings: CursorReading[]; doc: WaveformController; complex: boolean; variant: "app" | "figure" }) {
+  const C = plotColors();
+  const app = variant === "app";
+  const names = grid.cols;
+  const copyValue = (label: string, value: string) => void navigator.clipboard?.writeText(value.replace(/\u2009/g, " ")).then(() => notify(`${label} copied`, "success", 1000));
+  const field = (label: string, value: string | null, key: string) => (
+    <span className="fr-field" key={key}>
+      <span className="fr-label">{label}</span>
+      {value === null ? (
+        <span className="fr-box na" />
+      ) : (
+        <span className="fr-box" title="Click to copy" onClick={() => copyValue(label, value)}>
+          {value}
+        </span>
+      )}
+    </span>
+  );
+  const rowsOf = (vals: (string | null)[], labels: string[], key: string) =>
+    ltRows(vals.map((v, i) => ({ v, l: labels[i], i }))).map((pair, k) => (
+      <div className="fr-row" key={`${key}${k}`}>
+        {pair.map((f) => field(f.l, f.v, `${key}${f.i}`))}
+      </div>
+    ));
+  // Both cursors on one trace: the heading names it (PlotStrip, or the floating heading), not each title row.
+  const shared = sharedTrace(readings);
+  const group = (i: 0 | 1) => {
+    const r = readings.find((x) => x.index === i);
+    const row = grid.rows.find((x) => x.kind === "cursor" && x.index === i);
+    // Only placed cursors get a group (LTspice's N/A boxes stay in the LTspice style).
+    if (!r) return null;
+    return (
+      <div className="fr-group" key={i} style={app ? ({ "--cur": C.cursor[i] } as React.CSSProperties) : undefined}>
+        <div className="fr-title">
+          {app && (
+            <span className="wv-readout-tag" style={{ background: C.cursor[i] }}>
+              {i + 1}
+            </span>
+          )}
+          <span>Cursor {i + 1}</span>
+          {!shared && <TraceLabel r={r} doc={doc} />}
+          <span className="fr-run">
+            <RunSwitch r={r} doc={doc} />
+          </span>
+        </div>
+        {rowsOf(
+          names.map((_, k) => figFmt(row?.vals[k])),
+          names,
+          `c${i}-`,
+        )}
+      </div>
+    );
+  };
+  const delta = grid.rows.find((r) => r.kind === "delta");
+  const freq = grid.rows.find((r) => r.kind === "freq");
+  const slope = grid.rows.find((r) => r.kind === "slope");
+  const time = grid.cols[0] === "Time";
+  const slopeVals = slope ? slope.vals.slice(1) : names.slice(1).map(() => null);
+  const slopeNames = names.length > 2 ? names.slice(1).map((n) => `Slope ${n}`) : ["Slope"];
+  return (
+    <div className={`fr-readout ${variant}`} data-testid="readout-grid">
+      {group(0)}
+      {group(1)}
+      {delta && (
+        <div className="fr-group delta">
+          <div className="fr-title">
+            {app && <span className="wv-readout-tag delta">Δ</span>}
+            <span>{app ? (complex ? "Ratio 2 / 1" : "2 − 1") : complex ? "Ratio (2 / 1)" : "Δ (2 − 1)"}</span>
+          </div>
+          {rowsOf(
+            names.map((_, k) => figFmt(delta?.vals[k])),
+            names,
+            "d-",
+          )}
+          {time && (
+            <div className="fr-row">
+              {field("1/Δt", figFmt(freq?.vals[0]), "f")}
+              {slopeNames.length === 1 && field("Slope", figFmt(slopeVals[0]), "s")}
+            </div>
+          )}
+          {time && slopeNames.length > 1 && rowsOf(slopeVals.map(figFmt), slopeNames, "s-")}
+        </div>
+      )}
     </div>
   );
 }

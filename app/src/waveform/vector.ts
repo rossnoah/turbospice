@@ -378,7 +378,7 @@ export function toSvg(rec: RecordingContext): string {
 
 /** WinAnsi bytes for the standard Helvetica fonts; characters outside it get close stand-ins. */
 const WIN_ANSI: Record<string, number> = { "µ": 0xb5, "°": 0xb0, "·": 0xb7, "…": 0x85, "–": 0x96, "—": 0x97, "±": 0xb1, "×": 0xd7, "²": 0xb2, "³": 0xb3, "Ω": 0x57 };
-const STAND_INS: Record<string, string> = { "−": "-", "Δ": "D", "∠": "<", "▲": "^", "▼": "v", "₂": "2", "₁": "1", "▸": ">", "Ω": "Ohm", "√": "sqrt" };
+const STAND_INS: Record<string, string> = { "−": "-", "Δ": "D", "∠": "<", "▲": "^", "▼": "v", "₂": "2", "₁": "1", "▸": ">", "Ω": "Ohm", "√": "sqrt", "\u2009": " " };
 
 export function pdfText(s: string): string {
   let out = "";

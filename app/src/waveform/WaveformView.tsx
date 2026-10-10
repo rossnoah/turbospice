@@ -96,7 +96,7 @@ export function WaveformView({ doc }: { doc: WaveformController }) {
         doc.arrowKey(key, { shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey });
       }}
     >
-      <PlotStrip doc={doc} />
+      <PlotStrip doc={doc} rail={docked} />
       <div className="wv-body">
         <div className="wv-panes">
           {s.panes.map((p, i) => (
@@ -142,6 +142,20 @@ const RAIL_MAX = 520;
 function ReadoutRail({ doc, lt }: { doc: WaveformController; lt: boolean }) {
   const prefs = useStore(wavePrefs);
   const drag = useRef<{ sx: number; w: number } | null>(null);
+  // The column only grows while it is open: values that get narrower (Bode
+  // dB → phase, a cursor moved) must not shift the plot. Reset on resize.
+  const rail = useRef<HTMLDivElement>(null);
+  const [floor, setFloor] = useState(0);
+  useEffect(() => setFloor(0), [lt, prefs.readoutCollapsed]);
+  useEffect(() => {
+    const el = rail.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      if (!drag.current) setFloor((f) => Math.max(f, el.clientWidth));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [prefs.readoutCollapsed]);
   if (prefs.readoutCollapsed) {
     return (
       <div className={`wv-rail collapsed${lt ? " lt" : ""}`} data-testid="readout-rail">
@@ -153,22 +167,30 @@ function ReadoutRail({ doc, lt }: { doc: WaveformController; lt: boolean }) {
     );
   }
   const width = Math.max(RAIL_MIN, Math.min(RAIL_MAX, prefs.readoutWidth));
+  const minWidth = Math.max(width, floor);
   return (
     // The column is at least the chosen width and grows to fit its table (AC has three columns), up to the CSS cap.
-    <div className={`wv-rail${lt ? " lt" : ""}`} data-testid="readout-rail" style={{ "--rail-w": `${width}px` } as React.CSSProperties}>
+    <div ref={rail} className={`wv-rail${lt ? " lt" : ""}`} data-testid="readout-rail" style={{ "--rail-w": `${minWidth}px` } as React.CSSProperties}>
       <div
         className="wv-rail-resize"
         title="Drag to resize"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = { sx: e.clientX, w: width };
+          setFloor(0);
         }}
         onPointerMove={(e) => {
           const d = drag.current;
           if (d) updateWavePrefs({ readoutWidth: Math.round(Math.max(RAIL_MIN, Math.min(RAIL_MAX, d.w - (e.clientX - d.sx)))) });
         }}
-        onPointerUp={() => (drag.current = null)}
-        onDoubleClick={() => updateWavePrefs({ readoutWidth: 256 })}
+        onPointerUp={() => {
+          drag.current = null;
+          setFloor(rail.current?.clientWidth ?? 0);
+        }}
+        onDoubleClick={() => {
+          setFloor(0);
+          updateWavePrefs({ readoutWidth: 256 });
+        }}
       />
       <div className="wv-rail-cards">
         <CursorReadout doc={doc} />

@@ -80,7 +80,7 @@ describe("dataset helpers", () => {
 
 describe("cursor readout grid", () => {
   it("transient: Time | Value, with Δ, Freq and Slope rows", () => {
-    const a = { index: 0 as const, traceName: "V(out)", color: 0, x: 1e-3, xUnit: "s", values: [{ label: "y", value: 1, unit: "V" }], runLabel: null, run: 0, runIndex: 0, runCount: 1 };
+    const a = { index: 0 as const, traceName: "V(out)", color: 0, x: 1e-3, xUnit: "s", values: [{ label: "y", value: 1, unit: "V" }], runLabel: null, run: 0, runIndex: 0, runCount: 1, lineIndex: 0 };
     const b = { ...a, index: 1 as const, x: 3e-3, values: [{ label: "y", value: 2, unit: "V" }] };
     const g = readoutGrid(a, b);
     expect(g.cols).toEqual(["Time", "Value"]);
@@ -99,7 +99,7 @@ describe("cursor readout grid", () => {
     expect(fmtReadout(NaN, "V")).toBe("");
   });
   it("AC: Freq | Mag | Phase, group delay only on request", () => {
-    const base = { traceName: "V(out)", color: 0, xUnit: "Hz", runLabel: null, run: 0, runIndex: 0, runCount: 1 };
+    const base = { traceName: "V(out)", color: 0, xUnit: "Hz", runLabel: null, run: 0, runIndex: 0, runCount: 1, lineIndex: 0 };
     const vals = (m: number, p: number) => [
       { label: "Mag", value: m, unit: "dB" },
       { label: "Phase", value: p, unit: "°" },
@@ -114,7 +114,7 @@ describe("cursor readout grid", () => {
     expect(readoutGrid(a, b, { groupDelay: true }).cols).toEqual(["Freq", "Mag", "Phase", "Grp delay"]);
   });
   it("rows keep the raw values behind their cells", () => {
-    const a = { index: 0 as const, traceName: "V(out)", color: 0, x: 1e-3, xUnit: "s", values: [{ label: "y", value: 1, unit: "V" }], runLabel: null, run: 0, runIndex: 0, runCount: 1 };
+    const a = { index: 0 as const, traceName: "V(out)", color: 0, x: 1e-3, xUnit: "s", values: [{ label: "y", value: 1, unit: "V" }], runLabel: null, run: 0, runIndex: 0, runCount: 1, lineIndex: 0 };
     const b = { ...a, index: 1 as const, x: 3e-3, values: [{ label: "y", value: 2, unit: "V" }] };
     const g = readoutGrid(a, b);
     expect(g.rows[0].vals).toEqual([{ v: 1e-3, unit: "s" }, { v: 1, unit: "V" }]);
@@ -122,7 +122,7 @@ describe("cursor readout grid", () => {
     expect(g.rows[4].vals).toEqual([null, { v: 500, unit: "V/s" }]);
   });
   it("comparison table: a row per quantity, columns 1 | 2 | Δ; 1/Δt and Slope only under Δ", () => {
-    const a = { index: 0 as const, traceName: "V(out)", color: 0, x: 1e-3, xUnit: "s", values: [{ label: "y", value: 1, unit: "V" }], runLabel: null, run: 0, runIndex: 0, runCount: 1 };
+    const a = { index: 0 as const, traceName: "V(out)", color: 0, x: 1e-3, xUnit: "s", values: [{ label: "y", value: 1, unit: "V" }], runLabel: null, run: 0, runIndex: 0, runCount: 1, lineIndex: 0 };
     const b = { ...a, index: 1 as const, x: 3e-3, values: [{ label: "y", value: 2, unit: "V" }] };
     const t = readoutTable(readoutGrid(a, b));
     expect(t.cursors).toEqual([0, 1]);
@@ -151,7 +151,7 @@ describe("cursor readout grid", () => {
     expect(readoutTable(readoutGrid(bode, null)).rows[1].cells[0]).toBe("−20.999\u2009dB");
   });
   it("one cursor: just its row", () => {
-    const a = { index: 1 as const, traceName: "I(R1)", color: 0, x: 0.5, xUnit: "s", values: [{ label: "y", value: 2e-3, unit: "A" }], runLabel: null, run: 0, runIndex: 0, runCount: 1 };
+    const a = { index: 1 as const, traceName: "I(R1)", color: 0, x: 0.5, xUnit: "s", values: [{ label: "y", value: 2e-3, unit: "A" }], runLabel: null, run: 0, runIndex: 0, runCount: 1, lineIndex: 0 };
     const g = readoutGrid(null, a);
     expect(g.rows).toHaveLength(1);
     expect(g.rows[0].label).toBe("2");

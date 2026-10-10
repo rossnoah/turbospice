@@ -9,8 +9,9 @@
  */
 import { interpAt, runLabel } from "./data";
 import type { WaveformController } from "./controller";
-import { plotColors, type PlotColors, type PlotThemeId } from "./prefs";
+import { plotColors, wavePrefs, type PlotColors, type PlotThemeId } from "./prefs";
 import { drawPane, legendParts, paneGeom, plotFont, lineDash, stepKeyColor, traceLabelColor, type CursorDraw } from "./render";
+import { drawReadout, readoutWidth } from "./exportReadout";
 import { RecordingContext, toPdf, toSvg } from "./vector";
 
 /** Colours of an exported image: as on screen, a plot theme, or the app look on white ("print"). */
@@ -29,6 +30,8 @@ export interface PlotImageOptions {
   format: "png" | "svg" | "pdf";
   /** Include cursors (default false: an exported figure carries none). */
   cursors?: boolean;
+  /** With cursors, also draw the cursor readout as a panel right of the plot (exportReadout.ts). */
+  readout?: boolean;
 }
 
 const LEGEND_H = 22;
@@ -39,6 +42,8 @@ const BOXED_TOP = 8;
 interface Layout {
   w: number;
   h: number;
+  /** Width of the plot; the rest (right of it) is the cursor readout panel. */
+  pw: number;
   panes: { top: number; h: number }[];
 }
 
@@ -81,7 +86,8 @@ function layout(doc: WaveformController, o: PlotImageOptions): Layout {
     top += ph;
     return r;
   });
-  return { w, h, panes };
+  const rw = o.cursors === true && o.readout === true ? readoutWidth(doc, imageColors(o.palette), wavePrefs.get().readoutGroupDelay) : 0;
+  return { w, h, pw: rw ? Math.max(120, w - rw) : w, panes };
 }
 
 export function imageColors(theme: ImageTheme = "screen"): PlotColors {
@@ -287,19 +293,19 @@ function drawAll(ctx: CanvasRenderingContext2D, doc: WaveformController, L: Layo
     if (band === null) {
       if (!boxed) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * top);
-        drawLegend(ctx, entries, L.w, C);
+        drawLegend(ctx, entries, L.pw, C);
         head = LEGEND_H;
       }
       if (C.style.stepKey && stepped && pane.traces.length) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * (top + LEGEND_H));
-        drawStepKey(ctx, m.runs.map((r) => ({ run: r, label: runLabel(doc.ds.runs[r]?.params ?? [], r) })), L.w, C);
+        drawStepKey(ctx, m.runs.map((r) => ({ run: r, label: runLabel(doc.ds.runs[r]?.params ?? [], r) })), L.pw, C);
         head += STEPKEY_H;
       }
     }
     // Pane.
     const ph = h - head;
     const xLabels = !s.syncX || i === s.panes.length - 1;
-    const g = paneGeom(L.w, ph, dpr, rightAxis, xLabels, C.style, models);
+    const g = paneGeom(L.pw, ph, dpr, rightAxis, xLabels, C.style, models);
     // drawPane resets the transform to (dpr, 0, 0, dpr, 0, 0); shift by translating the context state.
     const shifted = translated(ctx, dpr * (top + head));
     drawPane(shifted, g, m, doc.cache, {
@@ -321,9 +327,10 @@ function drawAll(ctx: CanvasRenderingContext2D, doc: WaveformController, L: Layo
     }
     if (band !== null) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * top);
-      drawLegend(ctx, entries, L.w, C, { l: g.l, r: g.r, h: band });
+      drawLegend(ctx, entries, L.pw, C, { l: g.l, r: g.r, h: band });
     }
   });
+  if (L.pw < L.w) drawReadout(ctx, doc, C, L.pw, L.w - L.pw, L.h, dpr, wavePrefs.get().readoutGroupDelay);
 }
 
 /**

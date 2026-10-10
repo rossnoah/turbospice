@@ -169,12 +169,14 @@ function ExportImageBody({ doc, close, initial }: { doc: WaveformController; clo
   const [dpi, setDpi] = useState("300");
   // A figure carries no interactive cursors unless asked for.
   const [cursors, setCursors] = useState(false);
+  // With cursors, the readout can go beside the plot (as in the app's rail).
+  const [readout, setReadout] = useState(false);
   const [busy, setBusy] = useState(false);
   const w = Math.round(Number(width));
   const h = Math.round(Number(height));
   const d = Math.round(Number(dpi));
   const valid = w >= 200 && w <= 8000 && h >= 120 && h <= 8000 && d >= 36 && d <= 1200 && (w * h * (d / 96) ** 2 <= 2.6e8 || format !== "png");
-  const opts = (): PlotImageOptions => ({ format, palette, width: w, height: h, cursors, dpi: d });
+  const opts = (): PlotImageOptions => ({ format, palette, width: w, height: h, cursors, readout, dpi: d });
   const submit = async () => {
     if (!valid) return notify("Size: 200–8000 × 120–8000 px, 36–1200 DPI (PNG up to about 260 megapixels)", "warn");
     const base = doc.path ? doc.path.replace(/\.raw$/i, "") : (doc.ds.title || "plot").replace(/[^\w.-]+/g, "_");
@@ -300,6 +302,11 @@ function ExportImageBody({ doc, close, initial }: { doc: WaveformController; clo
         <label className="wv-check">
           <input type="checkbox" checked={cursors} onChange={(e) => setCursors(e.target.checked)} />
           Include cursors
+        </label>
+        <label />
+        <label className={`wv-check${cursors && doc.hasCursors() ? "" : " wv-off"}`}>
+          <input type="checkbox" checked={readout} disabled={!cursors || !doc.hasCursors()} onChange={(e) => setReadout(e.target.checked)} />
+          Include cursor readout
         </label>
         <label />
         <span className="wv-dialog-hint" data-testid="export-size">

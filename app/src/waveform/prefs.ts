@@ -204,9 +204,9 @@ export interface PlotStyle {
   /**
    * Where a cursor crosses its trace: the cursor number beside a plain
    * crosshair (LTspice), the number in a filled tag (TurboSpice), or a
-   * small numbered ring (figure).
+   * small ring with the number in a thin-bordered box (figure).
    */
-  cursorMarker: "number" | "tag" | "ring";
+  cursorMarker: "number" | "tag" | "box";
   /** Draw the horizontal line of the crosshair through each crossing. */
   cursorHorizontal: boolean;
   /** Line style per trace (unstepped panes), so traces differ without colour; null: all solid. */
@@ -324,11 +324,12 @@ export const PUBLICATION_STYLE: PlotStyle = {
   mirrorTicks: true,
   traceWidth: 1.5,
   ltspiceTicks: false,
-  // Solid grey hairlines, vertical only: never mistaken for a trace's dash pattern.
-  cursorDash: [],
+  // LTspice's crosshair as a figure draws it: dark grey dashed hairlines
+  // through each crossing, the cursor number boxed beside it.
+  cursorDash: [4, 3],
   cursorTags: false,
-  cursorMarker: "ring",
-  cursorHorizontal: false,
+  cursorMarker: "box",
+  cursorHorizontal: true,
   traceDashes: PUBLICATION_DASHES,
   unitInTitle: true,
   stepKey: true,
@@ -343,11 +344,10 @@ export const PUBLICATION_STYLE: PlotStyle = {
 /** LTspice-style trace colour order on black: green, blue (lightened to read on black), red, teal, magenta, grey, … */
 export const LTSPICE_TRACES = ["#00ff00", "#5078ff", "#ff0000", "#00b4b4", "#ff00ff", "#909090", "#c8c800", "#008c00", "#8080ff", "#c85000"];
 /**
- * Publication: black first, then dark, well-separated hues (colour-blind
- * safe Okabe–Ito picks, darkened); with the per-trace dashes they stay
- * apart in greyscale.
+ * Publication: the Okabe–Ito colour-blind-safe palette, blue then orange;
+ * with the per-trace dashes they stay apart in greyscale.
  */
-export const PUBLICATION_TRACES = ["#000000", "#0072b2", "#c0392b", "#009e73", "#7a3e9d", "#d55e00", "#555555", "#56b4e9", "#b8860b", "#cc79a7"];
+export const PUBLICATION_TRACES = ["#0072b2", "#d55e00", "#009e73", "#cc79a7", "#e69f00", "#56b4e9", "#000000", "#7a5195", "#999999", "#117733"];
 
 /** OKLCH (L 0..1, C, hue in degrees) to an sRGB hex colour, reducing chroma until it fits the gamut. */
 export function oklch(l: number, c: number, h: number): string {
@@ -423,7 +423,7 @@ function fixedColors(id: "ltspice" | "publication"): PlotColors {
     axis: "#000000",
     text: "#000000",
     fg: "#000000",
-    cursor: ["#a6a6a6", "#a6a6a6"],
+    cursor: ["#4d4d4d", "#4d4d4d"],
     accent: "#0072b2",
     dark: false,
     trace: (i, rgb) => rgb || PUBLICATION_TRACES[((i % 10) + 10) % 10],

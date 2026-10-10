@@ -76,6 +76,8 @@ export interface CursorReading {
   runCount: number;
   /** Complex data: the value at the cursor (for ratios between cursors). */
   complex?: { re: number; im: number };
+  /** The trace's place among the pane's drawn traces (picks its figure line style, as in the legend). */
+  lineIndex: number;
 }
 
 /** Zoom-relevant part of the state, for Zoom Back. */
@@ -1297,6 +1299,7 @@ export class WaveformController extends DocController {
       runIndex: Math.max(0, runs.indexOf(c.run)),
       runCount: runs.length,
       complex,
+      lineIndex: Math.max(0, [...new Set(m.lines.map((l) => l.trace.id))].indexOf(line.trace.id)),
     };
   }
 

@@ -5,7 +5,7 @@ import { exportSizeNote } from "./ExportDialog";
 import { imageSizePresets, setPngDpi } from "./exportImage";
 import { cardSpots, traceCoverage } from "./floating";
 import { buildPaneModel } from "./plotmodel";
-import { LTSPICE_TRACES, PUBLICATION_TRACES, plotColors, stepPalette } from "./prefs";
+import { LTSPICE_TRACES, plotColors, stepPalette } from "./prefs";
 import { axisPrefix, axisTitleFor, curveLabel, drawPane, lineDash, paneGeom, stepColor, tickLabels, traceDash, traceLabelColor } from "./render";
 import * as S from "./state";
 import { RecordingContext, parseCss, parseFont, pdfText, toPdf, toSvg } from "./vector";
@@ -44,10 +44,11 @@ describe("plot themes", () => {
     expect(C.style.tickWeight).toBe(700);
     expect(C.style.legend).toBe("spread");
   });
-  it("Publication style: white, black first, inward mirrored ticks, axis titles", () => {
+  it("Publication style: white, blue first, inward mirrored ticks, axis titles", () => {
     const C = plotColors("publication");
     expect(C.bg).toBe("#ffffff");
-    expect(C.trace(0)).toBe(PUBLICATION_TRACES[0]);
+    expect(C.trace(0)).toBe("#0072b2");
+    expect(C.trace(1)).toBe("#d55e00");
     expect(C.style.tickDir).toBe("in");
     expect(C.style.mirrorTicks).toBe(true);
     expect(C.style.titleSize).toBeGreaterThan(0);
@@ -76,10 +77,11 @@ describe("plot themes", () => {
     expect(C.style.cursorHorizontal).toBe(true);
     expect(C.trace(0)).not.toBe(LTSPICE_TRACES[0]);
   });
-  it("Publication cursors are solid grey hairlines without horizontal lines", () => {
+  it("Publication cursors are a dashed grey crosshair with boxed numbers, like LTspice's", () => {
     const C = plotColors("publication");
-    expect(C.style.cursorDash).toEqual([]);
-    expect(C.style.cursorHorizontal).toBe(false);
+    expect(C.style.cursorDash.length).toBeGreaterThan(0);
+    expect(C.style.cursorHorizontal).toBe(true);
+    expect(C.style.cursorMarker).toBe("box");
     expect(C.cursor[0]).toBe(C.cursor[1]);
   });
   it("complex traces get one figure-legend entry per curve", () => {

@@ -764,7 +764,7 @@ function drawCursor(ctx: CanvasRenderingContext2D, g: Geom, sc: Scales, c: Curso
   const xpx = (p: { x?: number }) => (p.x !== undefined ? sc.x.toPx(p.x) : c.x !== null ? sc.x.toPx(c.x) : NaN);
   const crisp = (v: number) => (Math.round(v * g.dpr) + 0.5) / g.dpr;
   // Figure cursors are hairlines; screen cursors use the preference width.
-  ctx.lineWidth = S.cursorMarker === "ring" ? Math.min(width, 0.75) : width;
+  ctx.lineWidth = S.cursorMarker === "box" ? Math.min(width, 0.75) : width;
   ctx.strokeStyle = color;
   ctx.setLineDash(S.cursorDash);
   let tagX = c.x !== null ? sc.x.toPx(c.x) : NaN;
@@ -831,19 +831,28 @@ function drawCursor(ctx: CanvasRenderingContext2D, g: Geom, sc: Scales, c: Curso
       ctx.fillText(label, tx + w / 2, ty + h / 2 + 0.5);
       continue;
     }
-    // Figure: a small hollow ring with the cursor number beside it.
+    // Figure: a small hollow ring at the crossing and the cursor number in a
+    // thin-bordered box up and to the right (flipped to stay inside the frame).
     ctx.beginPath();
-    ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+    ctx.arc(px, py, 3, 0, Math.PI * 2);
     ctx.fillStyle = bg;
     ctx.fill();
     ctx.lineWidth = 1;
-    ctx.strokeStyle = color;
+    ctx.strokeStyle = C.fg;
     ctx.stroke();
     ctx.font = plotFont(S, 10);
-    ctx.fillStyle = mixColor(color, "#000000", 0.35);
-    ctx.textAlign = "left";
-    ctx.textBaseline = "bottom";
-    ctx.fillText(label, px + 5, py - 3);
+    const w = 12;
+    const h = 13;
+    const bx = Math.round(px + 5 + w > g.r ? px - 5 - w : px + 5);
+    const by = Math.round(Math.min(Math.max(py - 5 - h, g.t + 1), g.b - h - 1));
+    ctx.fillStyle = bg;
+    ctx.fillRect(bx, by, w, h);
+    ctx.lineWidth = 0.75;
+    ctx.strokeRect(bx + 0.5, by + 0.5, w - 1, h - 1);
+    ctx.fillStyle = C.fg;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, bx + w / 2, by + h / 2 + 0.5);
   }
   if (!Number.isFinite(tagX) || !S.cursorTags) return;
   // Numbered tag at the top.
