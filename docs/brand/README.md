@@ -73,3 +73,8 @@ The icon SVGs in `app/` are the source of truth, so edit them directly. After ch
    ```
 3. Delete the `src-tauri/icons/android` and `src-tauri/icons/ios` folders that `tauri icon` also creates. The app doesn't ship mobile builds.
 4. Rebuild this folder with `build.py`, so the logo picks up the new T.
+5. Update `app/public/brand-mark.svg`, the small logo in the title bar and on the home screen. It is a copy of `app/public/favicon.svg` with two changes:
+   - Change the `viewBox` to `150 150 724 724`, which crops evenly to the icon's tile.
+   - Delete the `rx="185"` corner rounding, because the app's CSS rounds the box itself.
+
+   Don't zoom `favicon.svg` with CSS instead. Zooming crops the left-hand trail more than the right, so the T looks off-centre.
