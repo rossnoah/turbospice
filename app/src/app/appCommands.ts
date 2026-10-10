@@ -204,19 +204,6 @@ export function appCommands(): CommandDef[] {
     { id: "app.keymap", title: "Keyboard Shortcuts…", category: "Tools", context: "global", icon: Keyboard, keywords: "keymap bindings classic", run: () => openSettings("keyboard") },
     { id: "sim.settings", title: "Simulator Settings…", category: "Simulate", context: "global", run: () => openSettings("simulator") },
     {
-      id: "sim.useExternal",
-      title: "Use LTspice as Simulator (A/B)",
-      category: "Simulate",
-      context: "global",
-      keywords: "external oracle compare engine",
-      checked: () => !!settings.get().simulator.useExternal,
-      run: () => {
-        const s = settings.get().simulator;
-        if (!s.command.trim()) return openSettings("simulator");
-        updateSettings({ simulator: { ...s, useExternal: !s.useExternal } });
-      },
-    },
-    {
       id: "view.toggleTheme",
       title: "Toggle Dark/Light Theme",
       category: "View",
@@ -294,7 +281,6 @@ export function appCommands(): CommandDef[] {
     { id: "view.panelNetlist", title: "Show Live Netlist Panel", category: "View", context: "global", icon: FileCode2, run: () => showBottomTab("netlist") },
     { id: "view.panelMeas", title: "Show Measurements Panel", category: "View", context: "global", icon: Ruler, keywords: ".meas results", run: () => showBottomTab("measurements") },
     { id: "view.panelOp", title: "Show Operating Point Panel", category: "View", context: "global", icon: Gauge, keywords: ".op bias dc", run: () => showBottomTab("op") },
-    { id: "view.panelCompare", title: "Show Comparison Panel", category: "View", context: "global", icon: Columns2, keywords: "compare ltspice difference", run: () => showBottomTab("compare") },
     { id: "view.resetLayout", title: "Reset Panel Layout", category: "View", context: "global", icon: LayoutDashboard, run: resetLayout },
     {
       id: "view.windowTabs",

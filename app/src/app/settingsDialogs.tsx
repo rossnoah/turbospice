@@ -231,65 +231,6 @@ function GeneralPane() {
 
 // ---------------------------------------------------------------- Simulator
 
-function ExternalSimulator() {
-  const s = useStore(settings);
-  const sim = s.simulator;
-  const [dev, setDev] = useState<string | null>(null);
-  useEffect(() => {
-    bridge
-      .defaultPaths()
-      .then((d) => setDev(d.dev_simulator))
-      .catch(() => setDev(null));
-  }, []);
-  const set = (patch: Partial<typeof sim>) => updateSettings({ simulator: { ...sim, ...patch } });
-  const on = !!sim.useExternal;
-  return (
-    <PrefGroup title="Engine">
-      <PrefRow label="External simulator" tip="Run another simulator (e.g. LTspice) instead of the built-in engine, to compare results">
-        <PrefSelect<"off" | "on">
-          label="External simulator"
-          value={on ? "on" : "off"}
-          onChange={(v) => set({ useExternal: v === "on" })}
-          options={[
-            { value: "off", label: "Off" },
-            { value: "on", label: "On" },
-          ]}
-        />
-      </PrefRow>
-      {on && (
-        <>
-          <PrefRow label="Command" tip="Called with the file path last; must write <name>.raw next to it" wide>
-            <input className="ts-input mono path" value={sim.command} aria-label="Simulator command" onChange={(e) => set({ command: e.target.value })} />
-            {dev && !sim.command && (
-              <button className="ts-btn" title={dev} onClick={() => set({ command: dev, args: [] })}>
-                Use local LTspice
-              </button>
-            )}
-            <button
-              className="ts-btn"
-              onClick={async () => {
-                const p = await bridge.openDialog({ title: "Choose simulator executable" });
-                if (p?.[0]) set({ command: p[0] });
-              }}
-            >
-              Browse…
-            </button>
-          </PrefRow>
-          <PrefRow label="Arguments" tip="Placed before the file path">
-            <input
-              className="ts-input mono"
-              style={{ width: 220 }}
-              value={sim.args.join(" ")}
-              aria-label="Simulator arguments"
-              onChange={(e) => set({ args: e.target.value.split(/\s+/).filter(Boolean) })}
-            />
-          </PrefRow>
-        </>
-      )}
-    </PrefGroup>
-  );
-}
-
 function SimulatorPane() {
   const s = useStore(settings);
   return (
@@ -299,7 +240,6 @@ function SimulatorPane() {
         <PrefSwitch label="Save all files before a run" checked={s.saveBeforeRun} onChange={(saveBeforeRun) => updateSettings({ saveBeforeRun })} />
         <PrefSwitch label="Delete .raw files when a schematic closes" checked={s.deleteRawOnClose} onChange={(deleteRawOnClose) => updateSettings({ deleteRawOnClose })} />
       </PrefGroup>
-      <ExternalSimulator />
     </div>
   );
 }
@@ -461,12 +401,12 @@ registerSettingsPane({
   title: "Simulator",
   icon: Zap,
   order: 20,
-  keywords: "engine external ltspice a/b compare command integration method trapezoidal gear tolerances reltol abstol vntol chgtol trtol gmin threads save defaults currents compress ascii raw folder noopiter gminsteps srcsteps operation save before run delete raw close",
-  searchText: ["Integration method", "Tolerances", "Threads", "Direct Newton", "Gmin stepping", "Source stepping", "Device currents", "Subcircuit node voltages", "Subcircuit device currents", "Compress transient data", "ASCII .raw files", "Results folder", "Save all files before a run", "Delete .raw files", "External simulator", "Command", "Arguments"],
+  keywords: "engine integration method trapezoidal gear tolerances reltol abstol vntol chgtol trtol gmin threads save defaults currents compress ascii raw folder noopiter gminsteps srcsteps operation save before run delete raw close",
+  searchText: ["Integration method", "Tolerances", "Threads", "Direct Newton", "Gmin stepping", "Source stepping", "Device currents", "Subcircuit node voltages", "Subcircuit device currents", "Compress transient data", "ASCII .raw files", "Results folder", "Save all files before a run", "Delete .raw files"],
   render: () => <SimulatorPane />,
   reset: () => {
     resetSimSettings();
-    resetSettings(["simulator", "saveBeforeRun", "deleteRawOnClose"]);
+    resetSettings(["saveBeforeRun", "deleteRawOnClose"]);
   },
 });
 registerSettingsPane({

@@ -131,7 +131,7 @@ page.on("pageerror", (e) => console.error("pageerror:", e.message));
 await page.addInitScript(() => {
   localStorage.setItem(
     "tspice.settings.v1",
-    JSON.stringify({ theme: "light", simulator: { command: "", args: [] }, symbolPaths: [], ltspiceLib: "", ltspiceLibDetected: true, recentFiles: [] }),
+    JSON.stringify({ theme: "light", symbolPaths: [], ltspiceLib: "", ltspiceLibDetected: true, recentFiles: [] }),
   );
 });
 

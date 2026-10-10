@@ -5,7 +5,7 @@
  */
 import { parseRaw } from "../temp/raw";
 import type { AnalysisKind, VarKind } from "../model/wave";
-import type { DefaultPaths, EngineBridge, SimResultHandle } from "./types";
+import type { DefaultPaths, EngineBridge } from "./types";
 
 /** `sim_live` reply (see `app/src-tauri/core/src/sim.rs`). */
 interface LiveJson {
@@ -86,6 +86,4 @@ export const devBridge: EngineBridge = {
       })),
     };
   },
-  runSimulation: (path, sim, opts) => api<SimResultHandle>("run", { path, command: sim.command, args: sim.args, outDir: opts?.outDir ?? null }),
-  stopSimulation: () => api<boolean>("stop", {}),
 };

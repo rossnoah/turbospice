@@ -73,7 +73,6 @@ import {
   SlidersHorizontal,
   AudioWaveform,
   Columns2,
-  GitCompareArrows,
   Rows2,
   Minus,
   Circle,
@@ -479,9 +478,7 @@ function simulateTab(ctx: Context | null): RibbonTab {
       group(
         "engine",
         "Engine",
-        L("sim.compare", "Compare with LTspice", GitCompareArrows),
-        S("sim.settings", "Simulator Settings", Settings),
-        S("view.panelCompare", "Comparison", Columns2),
+        L("sim.settings", "Simulator Settings", Settings),
       ),
     ],
   };

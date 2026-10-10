@@ -51,7 +51,6 @@ export function SimStatusSegment(): JSX.Element {
     );
   }
   if (s.last) {
-    const by = s.last.engine === "external" ? " (LTspice)" : "";
     if (s.last.stopped) {
       return (
         <span className="ts-status-item link sim-seg stopped" data-testid="sim-status" onClick={() => runDeduped("view.log")} title="Stopped by you; the results so far are kept. Click for the log.">
@@ -63,14 +62,14 @@ export function SimStatusSegment(): JSX.Element {
     }
     return s.last.ok ? (
       <span className="ts-status-item ok link sim-seg" data-testid="sim-status" onClick={() => runDeduped("view.log")} title="Show the log">
-        <CheckCircle2 size={13} /> Done in {formatElapsed(s.last.elapsedMs)}{by}
+        <CheckCircle2 size={13} /> Done in {formatElapsed(s.last.elapsedMs)}
         {s.last.warnings ? <span className="sim-warn">{s.last.warnings} warning{s.last.warnings > 1 ? "s" : ""}</span> : null}
         {run}
         {more}
       </span>
     ) : (
       <span className="ts-status-item err link sim-seg" data-testid="sim-status" onClick={() => runDeduped("view.log")} title={s.last.message ?? "Show the log"}>
-        <XCircle size={13} /> Simulation failed{by}
+        <XCircle size={13} /> Simulation failed
         {s.last.message && <span className="sim-msg">{s.last.message}</span>}
         {more}
       </span>

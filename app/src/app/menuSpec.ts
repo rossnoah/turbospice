@@ -68,7 +68,7 @@ const viewCommon: MenuItemSpec[] = [
 
 const simulateMenu = (extra: MenuItemSpec[] = []): MenuSpec => ({
   label: "Simulate",
-  items: [c("sim.run", "Run/Pause"), c("sim.stop", "Stop"), ...extra, sep, c("sim.settings"), c("sim.useExternal")],
+  items: [c("sim.run", "Run/Pause"), c("sim.stop", "Stop"), ...extra, sep, c("sim.settings")],
 });
 
 function toolsMenu(ctx: Context | null): MenuSpec {

@@ -56,8 +56,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   // ---- Simulate
   "sim.run": "Simulate the active schematic or netlist; results open in a waveform pane above it.",
   "sim.stop": "Stop the running simulation, keeping what has been computed so far.",
-  "sim.settings": "Choose the simulator and the default solver options.",
-  "sim.useExternal": "Run LTspice instead of the built-in engine, to compare results (A/B).",
+  "sim.settings": "Choose the default solver options.",
   "sim.clearWaveforms": "Keep simulating but drop the waveform history computed so far.",
   "sim.marchStart": "Plot the waveforms live while the simulation runs.",
   "sim.marchPause": "Stop updating the plot during the run (the simulation continues).",
@@ -270,7 +269,6 @@ export const DESCRIPTIONS: Record<string, string> = {
   "sym.copyImage": "Copy a picture of the symbol to the clipboard.",
 
   // ---- Rendering, editing, simulation and hierarchy commands (merged workstreams)
-  "view.panelCompare": "Show the Comparison panel: the largest differences found by Compare with LTspice.",
   "sch.showHiddenText": "Show attribute text that is set to invisible, dimmed (Ctrl+Alt+Shift+U).",
   "sch.pageView": "Draw the drawing sheet as a page on a desk instead of an endless canvas.",
   "sch.infoBadges": "Show informational hints from live diagnostics on the canvas, not just warnings and errors.",
@@ -287,7 +285,6 @@ export const DESCRIPTIONS: Record<string, string> = {
   "sch.syncBlockSymbol": "Add and remove pins of this sheet's block symbol so they match its ports, keeping your drawing.",
   "sym.createSheet": "Create the schematic sheet for this block symbol, with a port for each pin.",
   "sim.pause": "Pause the running simulation at its current point, or continue it. Run does the same while simulating.",
-  "sim.compare": "Run with the built-in engine and with LTspice, overlay LTspice's traces dashed and list the largest differences.",
   "sim.makeActive": "Keep the selected analysis and comment out the others with ;.",
   "sim.nextProblem": "Jump to the next problem the last run found in this netlist (F8).",
   "sim.prevProblem": "Jump to the previous problem in this netlist (Shift+F8).",

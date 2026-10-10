@@ -377,6 +377,7 @@ mod tests {
             runs: vec![Run {
                 params: vec![],
                 columns: Columns::Real(vec![vec![0.0, 1.0, 2.0], vec![2.0, 3.0, 4.0]]),
+                digital: vec![],
             }],
             meta: vec![],
         };
@@ -414,6 +415,7 @@ mod tests {
             runs: vec![Run {
                 params: vec![],
                 columns: Columns::Real(vec![vec![0.0, 1.0], vec![2.0, 3.0]]),
+                digital: vec![],
             }],
             meta: vec![],
         };

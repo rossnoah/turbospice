@@ -25,22 +25,20 @@ const port = 1450;
 const server = await createServer({ root, configFile: join(root, "vite.config.ts"), server: { port, strictPort: true }, logLevel: "warn" });
 await server.listen();
 
-const dev = await fetch(`http://localhost:${port}/__tspice/default-paths`, { method: "POST", body: "{}" }).then((r) => r.json());
-const sim = process.env.SIM ?? dev.dev_simulator ?? "";
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 880 }, deviceScaleFactor: 2 });
 page.on("pageerror", (e) => console.error("pageerror:", e.message));
 await page.addInitScript(
-  ([simCmd, recent]) => {
+  ([recent]) => {
     if (!localStorage.getItem("tspice.settings.v1")) {
       localStorage.setItem(
         "tspice.settings.v1",
-        JSON.stringify({ theme: "dark", simulator: { command: simCmd, args: [] }, symbolPaths: [], ltspiceLib: "", ltspiceLibDetected: true, recentFiles: recent }),
+        JSON.stringify({ theme: "dark", symbolPaths: [], ltspiceLib: "", ltspiceLibDetected: true, recentFiles: recent }),
       );
     }
   },
-  [sim, [join(work, "demo_rc.asc"), join(work, "rc_tran.cir"), join(work, "rc_ac.raw")]],
+  [[join(work, "demo_rc.asc"), join(work, "rc_tran.cir"), join(work, "rc_ac.raw")]],
 );
 
 const shot = async (name) => {

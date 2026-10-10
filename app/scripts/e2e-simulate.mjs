@@ -119,7 +119,7 @@ await page.addInitScript(() => {
   if (!localStorage.getItem("tspice.settings.v1")) {
     localStorage.setItem(
       "tspice.settings.v1",
-      JSON.stringify({ theme: "light", simulator: { command: "", args: [] }, symbolPaths: [], ltspiceLib: "", ltspiceLibDetected: true, recentFiles: [] }),
+      JSON.stringify({ theme: "light", symbolPaths: [], ltspiceLib: "", ltspiceLibDetected: true, recentFiles: [] }),
     );
   }
 });
@@ -568,19 +568,7 @@ await flow("settings", async () => {
   await page.keyboard.press("Escape");
 });
 
-const LTSPICE = process.env.TSPICE_LTSPICE_RUN ?? join(root, "../../../../re/scripts/ltspice-run");
-const haveLtspice = existsSync(LTSPICE) && existsSync(join(dirname(LTSPICE), "../runtime"));
-const useLtspice = (on) =>
-  page.evaluate(
-    async ([cmd, on]) => {
-      const { updateSettings, settings } = await import("/src/settings/settings.ts");
-      updateSettings({ simulator: { ...settings.get().simulator, command: on ? cmd : "", args: [] } });
-    },
-    [LTSPICE, on],
-  );
-
 await flow("fra", async () => {
-  await useLtspice(haveLtspice);
   await open(join(work, "fra_rc.cir"));
   await page.locator(".cm-content").click();
   // Configure Analysis on the .fra line: the FRA tab.
@@ -607,43 +595,8 @@ await flow("fra", async () => {
     return;
   }
   const txt = await toast.innerText();
-  check(".fra explains the built-in engine can't run it and offers LTspice", /doesn't run \.fra/.test(txt) && /(Run with LTspice|Set up LTspice)/.test(txt), txt);
-  await shot("fra-offer.png");
-  if (!haveLtspice) return check("…LTspice run skipped (no oracle here)", true);
-  await toast.locator("button", { hasText: "Run with LTspice" }).click();
-  await page.waitForSelector(".ts-tab:has-text('fra_rc.fra_1.raw')", { timeout: 120000 });
-  const bode = await page.evaluate(() => {
-    const d = window.__tspice.workspace.allDocs().find((x) => x.kind === "waveform" && /fra_1/.test(x.title()));
-    return d ? { complex: d.ds.complex, vars: d.ds.variables.map((v) => v.name) } : null;
-  });
-  check("…and LTspice's FRA Bode data opens", !!bode && bode.complex, JSON.stringify(bode));
-  await shot("fra-bode.png");
-});
-
-await flow("compare", async () => {
-  if (!haveLtspice) return check("compare skipped (no LTspice oracle here)", true);
-  await useLtspice(true);
-  const p = join(work, "compare_rc.asc");
-  await open(p);
-  await focusCanvas();
-  await page.evaluate(async () => {
-    const { executeCommand } = await import("/src/commands/registry.ts");
-    executeCommand("sim.compare");
-  });
-  await page.waitForSelector('[data-testid="compare-tab"]', { timeout: 180000 });
-  await page.waitForTimeout(600);
-  const rows = await page.locator('[data-testid="compare-tab"] tbody tr').count();
-  const w = await page.evaluate(() => {
-    const d = window.__tspice.workspace.allDocs().find((x) => x.kind === "waveform");
-    return { traces: d.state.panes.flatMap((p) => p.traces.map((t) => t.name)) };
-  });
-  check("Compare with LTspice lists differences", rows >= 3, `${rows} rows`);
-  check("…and overlays LTspice's traces", w.traces.some((t) => t.endsWith("[LTspice]")), w.traces.join(", "));
-  const rel = await page.locator('[data-testid="compare-tab"] tbody tr').first().locator("td").nth(2).innerText();
-  check("…which agree closely on an RC", parseFloat(rel) < 1, rel);
-  check("…with LTspice's outputs in ltspice-compare/ and ours kept", existsSync(join(work, "ltspice-compare/compare_rc.raw")) && existsSync(join(work, "compare_rc.raw")) && !existsSync(join(work, "compare_rc.tspice-stash")));
-  await shot("compare.png");
-  await useLtspice(false);
+  check(".fra explains the built-in engine can't run it yet", /doesn't run \.fra/.test(txt), txt);
+  await shot("fra-unsupported.png");
 });
 
 // ---------------------------------------------------------------- done

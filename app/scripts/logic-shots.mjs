@@ -64,7 +64,7 @@ page.on("pageerror", (e) => console.log("pageerror:", e.message));
 await page.addInitScript(() => {
   localStorage.setItem(
     "tspice.settings.v1",
-    JSON.stringify({ theme: "light", simulator: { command: "", args: [] }, symbolPaths: [], ltspiceLib: "", ltspiceLibDetected: true, recentFiles: [], keymapPreset: "turbospice", keymapChosen: true }),
+    JSON.stringify({ theme: "light", symbolPaths: [], ltspiceLib: "", ltspiceLibDetected: true, recentFiles: [], keymapPreset: "turbospice", keymapChosen: true }),
   );
   localStorage.setItem("tspice.wave.v1", JSON.stringify({ plotTheme: "app", readoutDock: "right", autoPlot: "none", readoutPos: null }));
 });
