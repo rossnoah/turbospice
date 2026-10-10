@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0f172a"/>
-      <stop offset="1" stop-color="#1e293b"/>
-    </linearGradient>
-    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#22d3ee"/>
-      <stop offset="1" stop-color="#a78bfa"/>
-    </linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1d16"/><stop offset="1" stop-color="#0d0907"/></linearGradient>
+    <radialGradient id="glow" cx="0.42" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff6a1f" stop-opacity="0.22"/><stop offset="1" stop-color="#ff6a1f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="hot" gradientUnits="userSpaceOnUse" x1="80" y1="300" x2="794" y2="300"><stop offset="0" stop-color="#ff2e1a"/><stop offset="1" stop-color="#ff9a1f"/></linearGradient>
+    <linearGradient id="t" gradientUnits="userSpaceOnUse" x1="230" y1="270" x2="600" y2="790"><stop offset="0" stop-color="#ffe866"/><stop offset="1" stop-color="#ffb41f"/></linearGradient>
   </defs>
-  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#bg)"/>
-  <path d="M176 600 H300 L340 520 L380 680 L420 520 L460 680 L500 600 H560" fill="none" stroke="#e2e8f0" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M560 600 C620 600 640 360 720 360 S820 600 860 600" fill="none" stroke="url(#wave)" stroke-width="48" stroke-linecap="round"/>
-  <circle cx="176" cy="600" r="36" fill="#22d3ee"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#glow)"/>
+  <g transform="translate(517.8 524) skewX(-13) scale(0.8) translate(-512 -545)">
+    <path transform="translate(-150 0)" fill="url(#hot)" fill-opacity="0.18" d="M230 300 L241.8 296.1 L253.5 292.2 L265.3 288.5 L277 285 L288.8 281.7 L300.5 278.8 L312.3 276.2 L324 274 L335.8 272.3 L347.5 271 L359.3 270.3 L371 270 L382.8 270.3 L394.5 271 L406.3 272.3 L418 274 L429.8 276.2 L441.5 278.8 L453.3 281.7 L465 285 L476.8 288.5 L488.5 292.2 L500.3 296.1 L512 300 L523.8 303.9 L535.5 307.8 L547.3 311.5 L559 315 L570.8 318.3 L582.5 321.2 L594.3 323.8 L606 326 L617.8 327.7 L629.5 329 L641.3 329.7 L653 330 L664.8 329.7 L676.5 329 L688.3 327.7 L700 326 L711.8 323.8 L723.5 321.2 L735.3 318.3 L747 315 L758.8 311.5 L770.5 307.8 L782.3 303.9 L794 300 L794 420 L582 420 L582 790 L442 790 L442 420 L230 420 Z"/>
+    <path transform="translate(-100 0)" fill="url(#hot)" fill-opacity="0.32" d="M230 300 L241.8 296.1 L253.5 292.2 L265.3 288.5 L277 285 L288.8 281.7 L300.5 278.8 L312.3 276.2 L324 274 L335.8 272.3 L347.5 271 L359.3 270.3 L371 270 L382.8 270.3 L394.5 271 L406.3 272.3 L418 274 L429.8 276.2 L441.5 278.8 L453.3 281.7 L465 285 L476.8 288.5 L488.5 292.2 L500.3 296.1 L512 300 L523.8 303.9 L535.5 307.8 L547.3 311.5 L559 315 L570.8 318.3 L582.5 321.2 L594.3 323.8 L606 326 L617.8 327.7 L629.5 329 L641.3 329.7 L653 330 L664.8 329.7 L676.5 329 L688.3 327.7 L700 326 L711.8 323.8 L723.5 321.2 L735.3 318.3 L747 315 L758.8 311.5 L770.5 307.8 L782.3 303.9 L794 300 L794 420 L582 420 L582 790 L442 790 L442 420 L230 420 Z"/>
+    <path transform="translate(-50 0)" fill="url(#hot)" fill-opacity="0.5" d="M230 300 L241.8 296.1 L253.5 292.2 L265.3 288.5 L277 285 L288.8 281.7 L300.5 278.8 L312.3 276.2 L324 274 L335.8 272.3 L347.5 271 L359.3 270.3 L371 270 L382.8 270.3 L394.5 271 L406.3 272.3 L418 274 L429.8 276.2 L441.5 278.8 L453.3 281.7 L465 285 L476.8 288.5 L488.5 292.2 L500.3 296.1 L512 300 L523.8 303.9 L535.5 307.8 L547.3 311.5 L559 315 L570.8 318.3 L582.5 321.2 L594.3 323.8 L606 326 L617.8 327.7 L629.5 329 L641.3 329.7 L653 330 L664.8 329.7 L676.5 329 L688.3 327.7 L700 326 L711.8 323.8 L723.5 321.2 L735.3 318.3 L747 315 L758.8 311.5 L770.5 307.8 L782.3 303.9 L794 300 L794 420 L582 420 L582 790 L442 790 L442 420 L230 420 Z"/>
+    <path fill="url(#t)" d="M230 300 L241.8 296.1 L253.5 292.2 L265.3 288.5 L277 285 L288.8 281.7 L300.5 278.8 L312.3 276.2 L324 274 L335.8 272.3 L347.5 271 L359.3 270.3 L371 270 L382.8 270.3 L394.5 271 L406.3 272.3 L418 274 L429.8 276.2 L441.5 278.8 L453.3 281.7 L465 285 L476.8 288.5 L488.5 292.2 L500.3 296.1 L512 300 L523.8 303.9 L535.5 307.8 L547.3 311.5 L559 315 L570.8 318.3 L582.5 321.2 L594.3 323.8 L606 326 L617.8 327.7 L629.5 329 L641.3 329.7 L653 330 L664.8 329.7 L676.5 329 L688.3 327.7 L700 326 L711.8 323.8 L723.5 321.2 L735.3 318.3 L747 315 L758.8 311.5 L770.5 307.8 L782.3 303.9 L794 300 L794 420 L582 420 L582 790 L442 790 L442 420 L230 420 Z"/>
+  </g>
 </svg>
