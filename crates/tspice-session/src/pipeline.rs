@@ -53,7 +53,7 @@ impl FileKind {
 pub struct RunOptions {
     /// Write the `.raw` file in ASCII instead of binary.
     pub ascii: bool,
-    /// Output directory (default: next to the input, like LTspice).
+    /// Output directory (default: next to the input).
     pub out_dir: Option<PathBuf>,
     /// Write output files at all (`false`: in-memory results only).
     pub write_files: bool,

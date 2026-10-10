@@ -1,10 +1,9 @@
 /**
- * Menu structure per editor context, mirroring LTspice's per-document menus
- *: File/Edit/Hierarchy/View/Simulate/Tools/Window/Help
- * for schematics, Plot Settings for waveforms, and so on, plus the right-click
+ * Menu structure per editor context: File/Edit/Hierarchy/View/Simulate/
+ * Tools/Window/Help for schematics, Plot Settings for waveforms, and so on, plus the right-click
  * menus. Items reference command ids; labels default to the command title.
  *
- * The spec lists every LTspice action we map (docs/parity/ACTIONS.md), including
+ * The spec covers every LTspice action we map (docs/parity/ACTIONS.md), including
  * commands other workstreams have not registered yet: renderers skip items
  * whose command isn't registered (see `visibleItems`), so a menu entry lights
  * up as soon as its command lands.
@@ -447,7 +446,7 @@ export function menuFor(ctx: Context | null): MenuSpec[] {
 // ---------------------------------------------------------------- right-click menus
 
 /**
- * Right-click menus, after LTspice's popup menu 320. Each editor workstream
+ * Right-click menus. Each editor workstream
  * shows these from its own view (`ContextMenu` + `contextMenuFor`), so the
  * items and their order live in one place.
  */

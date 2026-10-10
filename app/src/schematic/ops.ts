@@ -318,7 +318,7 @@ export interface WireOptions {
 }
 
 /**
- * Add wire segments the way LTspice edits them: existing wires are split
+ * Add wire segments: existing wires are split
  * where a new endpoint lands on their interior; new wires are split at
  * existing wire endpoints and pins on their interior; and a segment running
  * straight between two pins of the same symbol is dropped (the wire is cut so

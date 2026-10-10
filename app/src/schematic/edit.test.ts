@@ -121,7 +121,7 @@ describe("selection-aware verbs (P0-05)", () => {
     expect(h.schematic.symbols.map((s) => s.id)).toEqual(["v1"]);
   });
 
-  it("with nothing selected the verbs fall back to LTspice's modes", () => {
+  it("with nothing selected the verbs fall back to the verb–noun modes", () => {
     expect(ed.deleteSelection()).toBe(false);
     expect(ed.floatSelection("move")).toBe(false);
     expect(ed.rotate()).toBe(false);

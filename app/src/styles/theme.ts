@@ -68,7 +68,7 @@ export const COLOR_ROLES: ColorRole[] = [
 
 /**
  * Classic: grey page, blue wires, navy bodies, black bold text, pale-yellow
- * IC fill. Our own values, chosen to read like a familiar LTspice drawing.
+ * IC fill. Our own values, chosen to feel familiar to LTspice users.
  */
 export const CLASSIC_PALETTE: Record<string, string> = {
   "sch-desk": "#8e8e8e",

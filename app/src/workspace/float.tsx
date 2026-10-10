@@ -1,5 +1,5 @@
 /**
- * Floating document windows (LTspice's "Float Window"), for a second monitor.
+ * Floating document windows, for a second monitor.
  *
  * `window.float` saves the active document if needed, closes its tab and
  * opens it in a new window (a Tauri WebviewWindow labelled `float-N`, or a

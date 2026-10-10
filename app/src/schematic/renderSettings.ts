@@ -22,7 +22,7 @@ export type PaletteId = "modern" | "classic";
 
 export interface RenderSettings {
   font: SchematicFont;
-  /** LTspice "Pen thickness": base line width in screen pixels (1-10). */
+  /** Pen thickness: base line width in screen pixels (1-10). */
   penThickness: number;
   palette: PaletteId;
   /**

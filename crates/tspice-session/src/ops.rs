@@ -2,7 +2,7 @@
 //!
 //! Every operation is applied through [`crate::Session::apply`], which records
 //! it in the operation log, makes it undoable and emits a change event.
-//! Schematic coordinates are LTspice's: integers, y grows downward, the grid
+//! Schematic coordinates are `.asc` units: integers, y grows downward, the grid
 //! is 16 units.
 
 use std::collections::BTreeMap;
@@ -94,9 +94,9 @@ pub enum Operation {
         #[serde(default)]
         drag_wires: bool,
     },
-    /// Rotate a symbol 90° clockwise about its origin (LTspice Ctrl+R).
+    /// Rotate a symbol 90° clockwise about its origin.
     Rotate { target: Target },
-    /// Mirror a symbol left-right about its origin (LTspice Ctrl+E).
+    /// Mirror a symbol left-right about its origin.
     Mirror { target: Target },
     /// Set (or, with an empty value, remove) a symbol attribute.
     SetAttribute {
@@ -342,7 +342,7 @@ pub fn apply_schematic(
                 return Err(OpError::Invalid("zero-length wire".into()));
             }
             if a.x != b.x && a.y != b.y {
-                // L-shaped: horizontal first, then vertical (LTspice's default).
+                // L-shaped: horizontal first, then vertical.
                 let corner = Point::new(b.x, a.y);
                 sch.items.push(AscItem::Wire(Wire::new(a, corner)));
                 eff.added.push(sch.items.len() - 1);

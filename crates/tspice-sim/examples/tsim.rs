@@ -1,4 +1,4 @@
-//! Development driver: simulate a netlist, write an LTspice-style `.raw`
+//! Development driver: simulate a netlist, write an LTspice-format `.raw`
 //! next to it (`<stem>.ts.raw`), print `.meas` results and the wall time.
 //!
 //! `cargo run --release -p tspice-sim --example tsim -- file.cir [--repeat N]`

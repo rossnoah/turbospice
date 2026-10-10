@@ -278,7 +278,7 @@ export const LINE_SPACING = 1.25;
  * Largest zoom (CSS px per unit) Zoom to Fit uses, both on open and when
  * invoked explicitly (so repeating it always gives the same view): at 1.25
  * the default attribute text (size 2, a 16.5-unit em) has a cap height of
- * about 15 px, close to LTspice's look on open. Zoom in further with the
+ * about 15 px, a comfortable reading size on open. Zoom in further with the
  * wheel or Zoom In.
  */
 export const FIT_AUTO_CAP = 1.25;

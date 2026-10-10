@@ -832,7 +832,7 @@
 }
 
 /*
- * Publication readout: LTspice's boxed fields, tidied. One grid (label |
+ * Publication readout: boxed fields, tidied. One grid (label |
  * box | label | box) for every group so labels and boxes line up; the box
  * columns share the spare width; app colours, so it reads on either theme.
  */

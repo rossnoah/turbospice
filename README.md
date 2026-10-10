@@ -1,11 +1,13 @@
 # TurboSpice
 
-A modern, LTspice-compatible circuit simulator and schematic editor. The engine is written in Rust. The desktop app is React, running in Tauri on Windows, macOS and Linux. It is built to be driven by AI agents as well as people.
+A modern circuit simulator and schematic editor. The engine is written in Rust. The desktop app is React, running in Tauri on Windows, macOS and Linux, and the same engine runs in the browser as WebAssembly. It is built to be driven by AI agents as well as people.
+
+TurboSpice brings in designs from the tools engineers already use. LTspice and KiCad are supported today.
 
 - **Opens LTspice files directly.** Reads `.asc`, `.asy` and `.plt`. Unedited schematics save back byte-for-byte, and the netlister matches LTspice's `-netlist` output.
 - **Same netlist dialect as LTspice**, including its quirks (`M` means milli, `3k4`, `^` as XOR, hidden inductor and capacitor parasitics, and so on). See `re/docs/spec/`.
 - **Writes LTspice-compatible output:** `.raw` (binary and ASCII), `.log`, `.meas` results and the `.db` file.
-- **Measured against LTspice itself.** Every circuit under `conformance/` is checked against outputs from real LTspice 26.1.1; the results are in `conformance/REPORT.md`.
+- **Measured, not claimed.** Every circuit under `conformance/` is checked differentially against a reference simulator (currently LTspice 26.1.1); the results are in `conformance/REPORT.md`.
 - **Agent-first.** The `tspice` CLI has JSON output and stable exit codes. `tspice mcp` is an MCP server with 32 tools, and `tspice serve` is a JSON-RPC daemon.
 - **Takes circuits from KiCad.** KiCad's SPICE exports are recognised and lowered, and `tspice kicad import` turns a KiCad/Cathode hand-off bundle into a subcircuit plus testbench, with generic stand-ins for parts that have no model (`docs/integration/`).
 
@@ -38,7 +40,7 @@ claude mcp add tspice -- /path/to/turbo-spice/target/release/tspice mcp
 
 | Path | What |
 |---|---|
-| `crates/tspice-units`, `tspice-expr` | numbers with LTspice suffixes; the expression language and its derivatives |
+| `crates/tspice-units`, `tspice-expr` | numbers with engineering suffixes (including LTspice's quirks); the expression language and its derivatives |
 | `crates/tspice-netlist` | parser and elaboration into a flat circuit |
 | `crates/tspice-schematic` | `.asc`/`.asy`/`.plt` files, connectivity, netlister |
 | `crates/tspice-sparse`, `tspice-sim` | sparse LU; MNA simulator, devices, analyses |
@@ -46,7 +48,7 @@ claude mcp add tspice -- /path/to/turbo-spice/target/release/tspice mcp
 | `crates/tspice-session` | the single API used by the CLI, MCP and the app |
 | `crates/tspice-cli`, `tspice-mcp` | the `tspice` binary and the MCP server |
 | `app/` | Tauri + React desktop app |
-| `conformance/` | differential tests against LTspice |
+| `conformance/` | differential tests against reference simulators (LTspice today) |
 | `re/docs/` | behavioural specs from the reverse engineering (see `CLAUDE.md` for the clean-room rules) |
 | `docs/PLAN.md` | architecture and roadmap |
 

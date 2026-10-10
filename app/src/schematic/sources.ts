@@ -73,7 +73,7 @@ export function emptySpec(): SourceSpec {
 
 // ---------------------------------------------------------------- numbers
 
-/** LTspice numbers come from `units.ts` (the port of tspice-units). */
+/** SPICE numbers come from `units.ts` (the port of tspice-units). */
 export { parseSpiceNumber };
 
 /** True for a `{...}` expression (valid, but not evaluable here). */

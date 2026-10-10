@@ -132,7 +132,7 @@ export class Workspace {
 
   /**
    * Open `doc` in a new group next to the group holding `nextTo`
-   * (e.g. a waveform above its schematic, as LTspice tiles them).
+   * (e.g. a waveform above its schematic).
    */
   openSplit(doc: DocController, nextTo: string | null, orientation: "row" | "column", before = false): void {
     this.docs.set(doc.id, doc);
@@ -204,7 +204,7 @@ export class Workspace {
     this.commit({ orientation, groups, activeGroup: ng.id });
   }
 
-  /** One group per document (LTspice "Tile Horizontally/Vertically"). */
+  /** One group per document (Tile Horizontally/Vertically). */
   tile(orientation: "row" | "column"): void {
     const all = this.layout.groups.flatMap((g) => g.tabs);
     if (all.length === 0) return;

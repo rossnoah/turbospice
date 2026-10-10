@@ -4,7 +4,7 @@
  * and the pen thickness setting so lines stay crisp (scale with zoom, but
  * never thinner than the pen).
  *
- * Draw order (LTspice-like): grid, drawn shapes, wires, symbol body fills,
+ * Draw order: grid, drawn shapes, wires, symbol body fills,
  * symbol outlines and attribute text, flags/labels, data labels, text items,
  * junctions (after labels, so a label at a junction never hides the dot),
  * unconnected-pin squares, anchor rings, selection boxes, then the editing
@@ -54,7 +54,7 @@ export interface Overlay {
   probeNet: Set<string>;
   /** Wires/flags of the net under the probe cursor. */
   probeHover: Set<string>;
-  /** Wires/flags of nets plotted in the results, in their trace colour (as LTspice). */
+  /** Wires/flags of nets plotted in the results, in their trace colour. */
   traceNet: Map<string, string>;
   /** Part under the current probe. */
   probePart: string | null;

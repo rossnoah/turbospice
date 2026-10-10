@@ -1,4 +1,4 @@
-//! Bipolar transistor, level 1: LTspice's modified Gummel–Poon model.
+//! Bipolar transistor, level 1: modified Gummel–Poon model (LTspice dialect).
 //!
 //! - Gummel–Poon core (Gummel & Poon 1970; SPICE2/3 formulation, Nagel
 //!   1975) with LTspice's `Nk` roll-off exponent and separate `Ibe`/`Ibc`

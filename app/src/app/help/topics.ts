@@ -40,7 +40,7 @@ const GUIDE: HelpTopic[] = [
     group: "Editing",
     keywords: "verb noun move drag stretch delete duplicate rotate mirror",
     body: [
-      "Editing works command first, then object, as in LTspice: pick Move, Drag, Delete or Duplicate, then click an object or drag a box around several. The tool stays active until you press Esc or right-click.",
+      "Editing works command first, then object: pick Move, Drag, Delete or Duplicate, then click an object or drag a box around several. The tool stays active until you press Esc or right-click.",
       "- Move (M) moves objects and breaks their wires; Drag (S) keeps wires attached.",
       "- Rotate ([[sch.rotate]]) and Mirror ([[sch.mirror]]) act on whatever is following the cursor.",
       "- Duplicate ([[sch.duplicate]]) copies; the copy follows the cursor until you click. Copy ([[sch.copy]]) and Paste ([[sch.paste]]) work between schematics too.",
@@ -114,7 +114,7 @@ const GUIDE: HelpTopic[] = [
     group: "App",
     keywords: "keys shortcuts classic preset cheat sheet",
     body: [
-      "TurboSpice ships four keyboard profiles: TurboSpice (LTspice 26's one-letter tools with your platform's standard copy, paste, undo and find keys), LTspice 26, LTspice classic (F2 component, F3 wire…) and KiCad. Switch in Settings ▸ Keyboard, where every key can be changed, exported and imported.",
+      "TurboSpice ships four keyboard profiles: TurboSpice (one-letter tools plus your platform's standard copy, paste, undo and find keys), LTspice 26, LTspice classic (F2 component, F3 wire…) and KiCad. Switch in Settings ▸ Keyboard, where every key can be changed, exported and imported.",
       "Keys are shown the way your platform writes them (⌘ and ⌥ on macOS). Chords the system reserves (Spotlight, Hide) are moved to free keys automatically.",
       "Help ▸ Keyboard Cheat Sheet shows the keys of the editor you're in.",
     ],

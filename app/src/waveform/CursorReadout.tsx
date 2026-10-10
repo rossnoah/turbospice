@@ -9,7 +9,7 @@
  *   the trace name, then labelled boxed fields: Horz/Vert, or Freq, Mag,
  *   Phase), then "Diff (Cursor2 − Cursor1)" (Ratio for AC) with the deltas
  *   and, for time data, Freq (1/Δt) and Slope.
- * - TurboSpice and Publication: LTspice's groups, tidied: the trace on the
+ * - TurboSpice and Publication: the same groups, tidied: the trace on the
  *   cursor's title row, one grid so every label and box lines up, plain
  *   quantity names (Time, Value, Freq, …, Δ, 1/Δt) and the readout's number
  *   format; a click on a box copies its value. TurboSpice heads each
@@ -106,7 +106,7 @@ export function readoutGrid(a: CursorReading | null, b: CursorReading | null, op
     const dxv = a.xValue && b.xValue && a.xValue.unit === b.xValue.unit ? b.xValue.value - a.xValue.value : undefined;
     rows.push(row("delta", "Δ", [num(dx, a.xUnit), ...(xv ? [num(dxv, a.xValue?.unit ?? "")] : []), ...labels.map((l) => num(same(l)?.d, same(l)?.unit ?? ""))]));
     if (a.xUnit === "s" && dx !== 0 && !xv) {
-      // LTspice's Freq (1/Δt) under Time and Slope (Δ/Δt) under each value, on their own labelled rows.
+      // Freq (1/Δt) under Time and Slope (Δ/Δt) under each value, on their own labelled rows.
       const blank = labels.map(() => null);
       rows.push(row("freq", "Freq", [num(1 / Math.abs(dx), "Hz"), ...blank]));
       rows.push(
@@ -416,7 +416,7 @@ export function figFmt(n: { v: number; unit: string; text?: string } | null | un
 }
 
 /**
- * TurboSpice and Publication layout: LTspice's cursor groups, tidied. The
+ * TurboSpice and Publication layout: a group per cursor, tidied. The
  * trace (line sample + name) is named in the heading when both cursors are
  * on it, else on each cursor's title row; the fields are
  * one grid (label | box | label | box) shared by every group, so they line

@@ -1,4 +1,4 @@
-/** The symbol editor's right-click menu (empty space, default mode), after LTspice's symbol window menu. */
+/** The symbol editor's right-click menu (empty space, default mode). */
 import { showContextMenu, type MenuItemSpec } from "../netlist/ContextMenu";
 import type { SymbolController } from "./controller";
 

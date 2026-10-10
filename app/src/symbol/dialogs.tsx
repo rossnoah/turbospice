@@ -250,7 +250,7 @@ function AttributesBody({ initial, ctx, close }: { initial: AttributesResult; ct
       ],
     });
     const f = r?.[0];
-    // Next to the symbol: by name only (found next to the schematic or on the library path, like LTspice).
+    // Next to the symbol: by name only (found next to the schematic or on the library path).
     if (f) setVal("ModelFile", ctx.dir && dirname(f) === ctx.dir ? basename(f) : f);
   };
   const editor = (k: string) => {

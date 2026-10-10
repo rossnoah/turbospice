@@ -4,7 +4,7 @@
  * (unit tests), so geometry code never needs a DOM.
  *
  * The face, weight and size scale come from the schematic font setting
- * (renderSettings.font: Arial, bold, 1.0 by default, like LTspice); widths
+ * (renderSettings.font: Arial, bold, 1.0 by default); widths
  * are measured with the same weight that is drawn, and the width cache is
  * cleared when the setting changes.
  */

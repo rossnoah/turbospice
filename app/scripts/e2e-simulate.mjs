@@ -515,7 +515,7 @@ await flow("tile-fit", async () => {
   check("after the run tiles the window, the schematic is fitted to its tile", inside && fills, JSON.stringify(fit));
   const bottomOpen = await page.evaluate(async () => (await import("/src/app/layout/panelLayout.ts")).panelLayout.get().bottom.open);
   check("…the bottom panel makes way for the two tiles", !bottomOpen);
-  check("…so the drawing is readable (LTspice-like zoom, not a speck)", fit.s >= 0.7, `scale ${fit.s.toFixed(2)}, tile ${fit.vp.w}x${fit.vp.h}`);
+  check("…so the drawing is readable (a comfortable zoom, not a speck)", fit.s >= 0.7, `scale ${fit.s.toFixed(2)}, tile ${fit.vp.w}x${fit.vp.h}`);
   await shot("tile-fit.png");
   // A new sheet in the short tile opens at a usable zoom.
   await page.evaluate(async () => {

@@ -5,8 +5,8 @@
  *
  * Edit verbs are selection-aware (P0-05): with items selected in the default
  * mode, Delete/Rotate/Mirror act on them at once and Move/Stretch/Duplicate
- * put them on the cursor; with nothing selected they enter LTspice's
- * verb–noun modes exactly as before.
+ * put them on the cursor; with nothing selected they enter the verb–noun
+ * modes exactly as before.
  */
 import {
   ArrowLeftRight,

@@ -1,10 +1,9 @@
 //! The MCP tool surface over a [`tspice_session::Session`].
 //!
-//! Coverage: everything LTspice 26's MCP server offers (designs, content,
-//! netlist, simulation jobs, logs, raw-file info, waveform reads with a size
-//! cap, SQLite export, reference docs), plus structured schematic edits with
-//! undo, connectivity, operating point, signal statistics, ad-hoc `.meas`
-//! and PNG plots.
+//! Coverage: designs, content, netlist, simulation jobs, logs, raw-file info,
+//! waveform reads with a size cap, SQLite export, reference docs, structured
+//! schematic edits with undo, connectivity, operating point, signal
+//! statistics, ad-hoc `.meas` and PNG plots.
 
 use std::path::{Path, PathBuf};
 
@@ -162,7 +161,7 @@ fn operation_schema() -> Value {
             "operations": {
                 "type": "array",
                 "items": {"$ref": "#/$defs/Operation"},
-                "description": "Edits applied in order. Each is undoable. Coordinates are LTspice schematic units (grid 16, y grows downward)."
+                "description": "Edits applied in order. Each is undoable. Coordinates are schematic units (grid 16, y grows downward)."
             },
             "save": {"type": "boolean", "description": "Write the document to disk afterwards (default true)."}
         },
@@ -286,7 +285,7 @@ pub(crate) fn tool_defs() -> Vec<ToolDef> {
             "get_netlist",
             "Get the SPICE netlist",
             true,
-            "Returns the SPICE netlist of a design (generated from a schematic, LTspice-compatible) and any netlisting problems.",
+            "Returns the SPICE netlist of a design (generated from a schematic in the LTspice dialect) and any netlisting problems.",
             obj(json!({"path": path_prop("schematic or netlist")}), &[]),
         ),
         tool(
@@ -307,7 +306,7 @@ pub(crate) fn tool_defs() -> Vec<ToolDef> {
             "run_simulation",
             "Run a simulation",
             false,
-            "Simulates a design. Writes <name>.raw, <name>.log (with .meas results), <name>.op.raw and <name>.db next to it, like LTspice. By default waits for completion (sending progress notifications when the request has a progressToken) and returns a summary: status, analysis, steps, points, timings, .meas values, warnings and errors. With wait=false it returns a job id immediately; poll get_simulation_status.",
+            "Simulates a design. Writes <name>.raw, <name>.log (with .meas results), <name>.op.raw and <name>.db next to it. By default waits for completion (sending progress notifications when the request has a progressToken) and returns a summary: status, analysis, steps, points, timings, .meas values, warnings and errors. With wait=false it returns a job id immediately; poll get_simulation_status.",
             obj(
                 json!({
                     "path": path_prop("schematic or netlist"),
@@ -342,7 +341,7 @@ pub(crate) fn tool_defs() -> Vec<ToolDef> {
             "get_log",
             "Get the simulation log",
             true,
-            "Returns the .log text of a design's last simulation (LTspice layout: header, options, .step lines, warnings, elapsed time, .meas results, .four). A '.log' path is read directly.",
+            "Returns the .log text of a design's last simulation (header, options, .step lines, warnings, elapsed time, .meas results, .four). A '.log' path is read directly.",
             obj(json!({"path": path_prop("design or .log file")}), &[]),
         ),
         tool(
@@ -682,7 +681,7 @@ impl SessionBackend {
             }
             "run_simulation" => {
                 let id = self.doc(a).map_err(se)?;
-                // Simulate what is on screen: save pending edits first, like LTspice.
+                // Simulate what is on screen: save pending edits first.
                 if self.session.info(id).map_err(se)?.dirty {
                     self.session.save(id, None).map_err(se)?;
                 }
@@ -956,7 +955,7 @@ fn complex_format(a: &Value) -> Result<tspice_session::results::ComplexFormat, S
     }
 }
 
-pub(crate) const INSTRUCTIONS: &str = "TurboSpice: an LTspice-compatible circuit simulator. Typical flow: open_design (or create_design) -> \
+pub(crate) const INSTRUCTIONS: &str = "TurboSpice: a SPICE circuit simulator. Reads LTspice schematics/netlists and KiCad exports. Typical flow: open_design (or create_design) -> \
 edit_schematic / set_design_content -> run_simulation -> get_raw_info -> read_waveforms / get_signal_stats / \
 evaluate_meas / plot_waveforms. Paths are absolute; tools default to the active design. Edits are undoable. \
 Consult list_reference_docs for directive, element and model syntax. KiCad designs come in through \

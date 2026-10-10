@@ -189,8 +189,8 @@ pub trait DeviceGroup: Send {
 
     /// The next [`eval_outputs`](Self::eval_outputs) reports a stand-alone
     /// operating point (`.op`, or the `.op.raw` before `.ac`/`.noise`/`.tf`)
-    /// rather than a point of a `.dc` sweep or a transient. Some LTspice
-    /// devices report differently there (VDMOS gate current).
+    /// rather than a point of a `.dc` sweep or a transient. Some devices
+    /// report differently there (VDMOS gate current; matches LTspice).
     fn set_op_report(&mut self, _on: bool) {}
 
     /// A `.dc` sweep point converged at `x` (`None`: a new sweep begins,

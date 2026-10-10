@@ -245,7 +245,7 @@ const TRANSITION_SHARE: f64 = 0.25;
 /// variation (a square law strays by 0.25 at most).
 const TRANSITION_BEND: f64 = 0.3;
 
-/// Transition location for comparator-like sources, beyond LTspice.
+/// Transition location for comparator-like sources.
 ///
 /// A `V=`/`I=` source such as `0.5+0.5*tanh(200*(V(a)-V(b)))` switches in a
 /// fraction of a nanosecond. The truncation-error estimate of the charges it

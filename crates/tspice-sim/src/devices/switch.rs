@@ -1,4 +1,4 @@
-//! Voltage- (S) and current-controlled (W) switches, LTspice semantics
+//! Voltage- (S) and current-controlled (W) switches, LTspice-dialect semantics
 //! (re/docs/spec/models.md §8; black-box answers in re/docs/spec/answers.md,
 //! "Switches"):
 //!

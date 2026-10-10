@@ -407,8 +407,8 @@ export function toAccelerator(key: string): string | undefined {
 
 /**
  * Native menu label for a command bound to `key`: keys that can't be real
- * accelerators (single letters, Space, Backspace…) are appended as a hint,
- * the way LTspice writes `Resistor\tR`. Windows and Linux menus show the part
+ * accelerators (single letters, Space, Backspace…) are appended as a hint
+ * (`Resistor\tR`). Windows and Linux menus show the part
  * after a tab right-aligned; macOS gets the hint in brackets.
  */
 export function menuLabel(text: string, key: string | undefined, mac: boolean = isMac): string {

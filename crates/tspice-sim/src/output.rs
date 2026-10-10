@@ -1,6 +1,6 @@
-//! Output variable selection, LTspice naming/ordering, and dataset assembly.
+//! Output variable selection, vector naming/ordering, and dataset assembly.
 //!
-//! LTspice order (verified against the oracle): the axis, then node voltages
+//! The order matches LTspice (verified against the oracle): the axis, then node voltages
 //! `V(node)` sorted by name, then all other vectors (device currents,
 //! `L1:flux`, ...) sorted by name (byte order). Subcircuit-internal nodes and
 //! devices are not saved by default; `.save` patterns restrict the set.

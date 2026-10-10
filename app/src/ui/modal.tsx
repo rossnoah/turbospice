@@ -78,7 +78,7 @@ export function Dialog({ title, children, footer, onClose, onSubmit, width, clas
     // A field that focused itself (React autoFocus) wins; otherwise the first field.
     const active = document.activeElement;
     if (active instanceof HTMLElement && active !== el && el.contains(active) && !active.closest(".ts-dialog-header")) {
-      // As in LTspice, the focused value is pre-selected, so typing replaces it.
+      // The focused value is pre-selected, so typing replaces it.
       if (active instanceof HTMLInputElement && SELECTABLE.has(active.type)) active.select();
       return;
     }

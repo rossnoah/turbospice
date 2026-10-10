@@ -1,5 +1,5 @@
 /**
- * Probing from the schematic (LTspice's core results interaction): what is
+ * Probing from the schematic (the core results interaction): what is
  * under the cursor, and which waveform expression it plots.
  *
  * - a wire, net label or pin end: `V(net)`;
@@ -191,7 +191,7 @@ function sumExpr(terms: string[], negate: boolean): string | null {
 }
 
 /**
- * The current in a wire, built LTspice style from Kirchhoff's current law:
+ * The current in a wire, built from Kirchhoff's current law:
  * cut the net at the wire (the piece nearest `at` when other wires join it
  * mid-way) and add up the currents flowing into the part terminals on the far
  * side. The arrow runs left to right (or top to bottom); positive current

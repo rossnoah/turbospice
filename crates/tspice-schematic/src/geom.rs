@@ -187,12 +187,12 @@ impl Orientation {
             .unwrap_or(Orientation::R0)
     }
 
-    /// Rotate a placed symbol by a further 90° clockwise (LTspice Ctrl+R).
+    /// Rotate a placed symbol by a further 90° clockwise.
     pub fn rotated_cw(self) -> Orientation {
         Orientation::R90.compose(self)
     }
 
-    /// Mirror a placed symbol left-right (LTspice Ctrl+E).
+    /// Mirror a placed symbol left-right.
     pub fn mirrored(self) -> Orientation {
         Orientation::M0.compose(self)
     }

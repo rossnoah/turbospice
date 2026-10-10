@@ -1,5 +1,5 @@
-//! LTspice-dialect netlist front end: lossless parsing + elaboration into a
-//! [`circuit::FlatCircuit`].
+//! Netlist front end (LTspice dialect, plus KiCad exports): lossless parsing +
+//! elaboration into a [`circuit::FlatCircuit`].
 //!
 //! ```
 //! let n = tspice_netlist::parse_str("title\nV1 in 0 1\nR1 in 0 1k\n.op\n", "x.cir");

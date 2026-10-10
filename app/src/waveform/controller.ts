@@ -487,8 +487,8 @@ export class WaveformController extends DocController {
   }
 
   /**
-   * Results with nothing plotted (REVIEW-1 R1-03): LTspice opens an empty
-   * plot and waits for the user to probe, and so do we by default. With
+   * Results with nothing plotted (REVIEW-1 R1-03): by default the plot opens
+   * empty and waits for the user to probe. With
    * Settings › Waveforms › "Plot labelled nets", the nets the user
    * labelled (the schematic's FLAGs, see `labelledTraces`) are plotted instead. A .plt next to the results
    * still wins (applied after this).
@@ -1071,8 +1071,8 @@ export class WaveformController extends DocController {
   }
 
   /**
-   * Attach cursors to a trace (LTspice: click a label = 1st cursor; the label
-   * menu offers 2nd and both). `"none"` removes the trace's cursors.
+   * Attach cursors to a trace (clicking a label attaches the 1st cursor; the
+   * label menu offers 2nd and both). `"none"` removes the trace's cursors.
    */
   attachCursor(traceId: string, which: 0 | 1 | "both" | "none"): void {
     const s = this._state;

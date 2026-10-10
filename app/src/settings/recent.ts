@@ -1,7 +1,6 @@
 /**
- * Recent files: most recent first, pinned files on top, capped at 16 (LTspice
- * keeps 16 MRU entries), with names disambiguated by their folder when two
- * recent files share a name.
+ * Recent files: most recent first, pinned files on top, capped at 16, with
+ * names disambiguated by their folder when two recent files share a name.
  */
 import { settings, updateSettings } from "./settings";
 

@@ -3,7 +3,7 @@
  * kind — wire body, wire end, junction, pin (free and wired), part body, each
  * attribute's text, ground, net label, IOPIN port, comment, directive — in all
  * eight orientations of six part types, a click at the object hits exactly
- * that object, with LTspice's priority where things overlap. It also checks
+ * that object, with the right priority where things overlap. It also checks
  * that the hover target is what a click then acts on.
  */
 import { describe, expect, it } from "vitest";
@@ -253,7 +253,7 @@ describe("click-test matrix: every object kind × 8 orientations", () => {
   }
 });
 
-describe("LTspice priority on overlap", () => {
+describe("priority on overlap", () => {
   const base = () => {
     const l = layout("res", "R0");
     return l;
@@ -333,7 +333,7 @@ describe("the hover highlight shows exactly what a click acts on", () => {
         ed.pointerDown(ptr(p.at));
         ed.pointerUp(ptr(p.at));
         if (hover?.part === "pin" && hover.id === "p2") {
-          // A free pin starts a wire there (LTspice 26).
+          // A free pin starts a wire there.
           expect(ed.modeKind, p.what).toBe("wire");
           expect(ed.modeInfo().started).toBe(true);
         } else {

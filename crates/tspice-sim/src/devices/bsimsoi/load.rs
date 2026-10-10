@@ -7,7 +7,7 @@
 //! module documentation of [`super`] for the terms of use. The SPICE shell
 //! (mode handling, integration, stamping) is adapted to tspice's device
 //! interface; device bypass, the predictor and the debug nodes are not
-//! included. LTspice's instance multiplier scales every stamp.
+//! included. The instance multiplier scales every stamp.
 #![allow(
     non_snake_case,
     non_upper_case_globals,

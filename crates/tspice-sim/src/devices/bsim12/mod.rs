@@ -11,7 +11,7 @@
 //! the evaluation of the drain current and the channel charges differs
 //! ([`b1`], [`b2`]).
 //!
-//! LTspice's instance multiplier `m` scales every stamp and current. Device
+//! The instance multiplier `m` scales every stamp and current. Device
 //! bypass, `MODEINITPRED` and the BSIM2 debug outputs (`xpart` < -1) are not
 //! included.
 

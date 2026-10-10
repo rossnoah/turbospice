@@ -72,7 +72,7 @@ export function StatusBar() {
   return (
     <div className="ts-statusbar">
       {prompt ? (
-        // A hovered menu item or button: say what it does (LTspice's status prompts).
+        // A hovered menu item or button: say what it does.
         <span className="ts-status-item grow ts-status-prompt" role="status">
           {prompt}
         </span>

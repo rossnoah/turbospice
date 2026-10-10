@@ -292,7 +292,7 @@ export async function runActive(): Promise<void> {
     notify("Open a schematic or netlist to simulate.", "warn");
     return;
   }
-  // Run while this document is simulating: Pause / Resume, as in LTspice.
+  // Run while this document is simulating: Pause / Resume.
   if (isRunning(runPathOf(src))) return togglePause(runPathOf(src));
   return runSource(src);
 }
@@ -335,7 +335,7 @@ async function prepareRun(src: DocController, agent = false): Promise<Prepared |
       if (!list.length) throw new Error(noAnalysis);
       if (list.length > 1) analysis = analysisChoice.get(src.id) ?? null;
     } else if (!list.length) {
-      // As in LTspice: the new analysis directive floats on the cursor and
+      // The new analysis directive floats on the cursor and
       // the run starts once it is placed (Escape cancels both).
       const seeds = sch.texts.filter((t) => t.kind === "directive").flatMap((t) => commentedAnalyses(t.text));
       const line = await configureAnalysisDialog(".tran 1m", { ...src.dialogContext(), seeds });
@@ -596,8 +596,7 @@ export function netLabels(src: DocController): string[] | null {
 
 /**
  * A run is about to tile the window (plot above, schematic below): close the
- * bottom panel so both tiles get its height, as in LTspice (which has no such
- * panel). Without this, a 900 px window leaves the schematic ~200 px tall and
+ * bottom panel so both tiles get its height. Without this, a 900 px window leaves the schematic ~200 px tall and
  * its fit tiny. The panel's tab bar still reopens it; failed runs keep it
  * (they just showed Problems or the log there).
  */
@@ -641,7 +640,7 @@ async function showResults(src: DocController, rawPath: string, opRawPath: strin
   await wave.applyDefaultPlotSettings();
   waveOf.set(src.id, wave.id);
   sourceOf.set(wave.id, src.id);
-  // LTspice shows the plot above the schematic.
+  // The plot goes above the schematic.
   if (src instanceof SchematicController) src.fitToNextTile();
   makeRoomForPlot(src, keepPanel);
   workspace.openSplit(wave, src.id, "column", true);

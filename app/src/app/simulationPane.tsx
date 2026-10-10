@@ -10,7 +10,7 @@ import { useStore } from "../util/store";
 import { defaultLines, simSettings, TOLERANCE_INFO, toleranceValid, updateSimSettings, type IntegrationMethod, type SimSettings } from "./simSettings";
 
 const METHODS: { value: IntegrationMethod; label: string; tip: string }[] = [
-  { value: "default", label: "Default (trapezoidal)", tip: "As LTspice" },
+  { value: "default", label: "Default (trapezoidal)", tip: "Matches LTspice's default" },
   { value: "trap", label: "Trapezoidal", tip: "Accurate; may ring on stiff circuits" },
   { value: "modtrap", label: "Modified trap", tip: "Trapezoidal with ringing damped" },
   { value: "gear", label: "Gear", tip: "Most stable; slightly damps oscillation" },

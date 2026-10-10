@@ -340,7 +340,7 @@ const EXTREMUM_STEADY: f64 = 0.25;
 /// successive extrema.
 const EXTREMUM_FRACTION: f64 = 0.02;
 
-/// Extremum landing, beyond LTspice: the step after which a capacitor's
+/// Extremum landing: the step after which a capacitor's
 /// current changes sign is retried so that it ends on the voltage extremum.
 ///
 /// The truncation-error control keeps the error of the charge within

@@ -1,5 +1,5 @@
 //! `.savestate` / `.loadstate`: the complete transient state of a run in
-//! turbo-spice's own file format (LTspice's is proprietary and not
+//! TurboSpice's own file format (LTspice's is proprietary and not
 //! compatible; re/docs/spec/dot-commands.md §5.5).
 //!
 //! The file is JSON: the time, the next planned step, the unknown names

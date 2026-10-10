@@ -30,7 +30,7 @@ export interface Settings {
   disabledSymbolPaths: string[];
   /** Folders searched for `.include`/`.lib` files (passed to the simulator). */
   libraryPaths: string[];
-  /** The user's own files folder (LTspice's "User Files"), searched after the schematic's folder. */
+  /** The user's own files folder, searched after the schematic's folder. */
   userFilesDir: string;
   /**
    * The LTspice library root (the folder holding `sym/` and `cmp/`), searched
@@ -47,7 +47,7 @@ export interface Settings {
   liveDiagnostics: boolean;
   keymapPreset: KeymapPresetId;
   /**
-   * Tools stay on after use (LTspice) or return to select after one action
+   * Tools stay on after use or return to select after one action
    * (Shift keeps them). "profile" follows the keyboard profile: on for the
    * LTspice profiles, off otherwise.
    */
@@ -61,7 +61,7 @@ export interface Settings {
   showGrid: boolean;
   showToolbar: boolean;
   showStatusBar: boolean;
-  /** Document tabs above each editor (LTspice View > Window Tabs). */
+  /** Document tabs above each editor. */
   showTabs: boolean;
   /** Ribbon (default) or the compact classic menu + toolbar row. */
   uiMode: "ribbon" | "classic";
@@ -146,7 +146,7 @@ export function normalizeSettings(raw: unknown): Settings {
 
 export type RepeatTools = "profile" | "on" | "off";
 
-/** Profiles whose tools stay on after use, as in LTspice. */
+/** The LTspice profiles, whose tools stay on after use. */
 const STICKY_PROFILES: KeymapPresetId[] = ["ltspice26", "ltspiceClassic"];
 
 /** Whether tools stay on after one action (Settings › Drafting › Repeat tools after use). */
@@ -339,7 +339,7 @@ export function addRecentPart(name: string): void {
 export function addRecentFile(path: string): void {
   const s = settings.get();
   const list = [path, ...s.recentFiles.filter((p) => p !== path)];
-  // Cap at 16 (LTspice's MRU size), never dropping pinned files.
+  // Cap at 16, never dropping pinned files.
   while (list.length > 16) {
     let i = list.length - 1;
     while (i > 0 && s.pinnedRecent.includes(list[i])) i--;

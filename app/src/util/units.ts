@@ -75,7 +75,7 @@ export function cleanMultiple(k: number, step: number): number {
   return Number((k * step).toPrecision(12));
 }
 
-/** Unit for an LTspice variable name/kind. */
+/** Unit for a result variable name/kind. */
 export function unitForVar(name: string, kind: string): string {
   if (kind === "time") return "s";
   if (kind === "frequency") return "Hz";

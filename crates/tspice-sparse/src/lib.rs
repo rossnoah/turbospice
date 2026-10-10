@@ -332,9 +332,9 @@ pub struct LuSolver<T: Scalar> {
     u_val: Vec<T>,
     u_diag: Vec<T>,
     factored: bool,
-    /// Relative pivot threshold (LTspice `pivrel`).
+    /// Relative pivot threshold (`.options pivrel`).
     pub pivrel: f64,
-    /// Absolute pivot threshold (LTspice `pivtol`).
+    /// Absolute pivot threshold (`.options pivtol`).
     pub pivtol: f64,
     // work
     work: Vec<T>,

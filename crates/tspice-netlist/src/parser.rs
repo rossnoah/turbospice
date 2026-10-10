@@ -584,7 +584,7 @@ impl StmtParser<'_> {
                 if traces.iter().any(|t| fold(t) == "all") {
                     d.push(Diagnostic::error(
                         DiagCode::Syntax,
-                        "syntax error: `.save all` is not supported by LTspice",
+                        "syntax error: `.save all` is not supported in the LTspice dialect",
                         Some(name_span),
                     ));
                 }

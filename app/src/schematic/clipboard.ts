@@ -1,7 +1,7 @@
 /**
  * Copy, Cut and Paste between schematics (P0-06). Duplicate/Copy keeps the
  * picked items as an `.asc` fragment in an app-wide clipboard (so a copy in
- * sheet A pastes into sheet B, as LTspice allows between its windows) and
+ * sheet A pastes into sheet B) and
  * writes the same text to the OS clipboard. Paste parses the fragment back,
  * gives every item a fresh id and the parts fresh names in the target.
  *

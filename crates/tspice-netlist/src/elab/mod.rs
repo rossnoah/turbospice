@@ -344,7 +344,7 @@ fn step_dimensions(
     if dims.len() > 3 {
         frame.sink.borrow_mut().push(Diagnostic::warning(
             DiagCode::Step,
-            "More than three nested .step dimensions (LTspice's waveform viewer supports three)",
+            "More than three nested .step dimensions (not portable to LTspice, which supports three)",
             None,
         ));
     }

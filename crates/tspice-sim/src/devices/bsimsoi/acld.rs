@@ -4,7 +4,7 @@
 //! (`b3soiacld.c`, release 02/24/04; Copyright 1990 Regents of the
 //! University of California, all rights reserved). See the module
 //! documentation of [`super`] for the terms of use. Debug nodes are not
-//! included; LTspice's instance multiplier scales every stamp.
+//! included; the instance multiplier scales every stamp.
 #![allow(
     non_snake_case,
     non_upper_case_globals,

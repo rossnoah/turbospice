@@ -1,6 +1,6 @@
 /**
- * Axis dialogs, opened by clicking an axis (LTspice: click outside the plot
- * area with the ruler cursor):
+ * Axis dialogs, opened by clicking an axis (outside the plot area, where the
+ * cursor shows a ruler):
  * - Horizontal: quantity plotted (parametric X), left/tick/right, logarithmic,
  *   eye diagram.
  * - Vertical (real data): top/tick/bottom, logarithmic.

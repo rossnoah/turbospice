@@ -1,4 +1,4 @@
-//! LTspice-style numbers: parsing with engineering multipliers and formatting.
+//! Numbers with engineering multipliers (LTspice dialect): parsing and formatting.
 //!
 //! Behaviour follows `re/docs/spec/lexical.md` §6, with the uncertain cases
 //! settled by oracle runs (see `re/docs/spec/answers.md`):

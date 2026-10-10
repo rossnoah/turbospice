@@ -84,7 +84,7 @@
   padding: 3px 12px 0 72px;
   font-size: 12px;
 }
-/* LTspice look: trace names in their colour, spread evenly across the top, no swatches. */
+/* Spread legend: trace names in their colour, spread evenly across the top, no swatches. */
 .wv-legend.spread {
   justify-content: space-around;
   padding-left: 76px;

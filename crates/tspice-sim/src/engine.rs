@@ -1353,7 +1353,8 @@ impl Engine {
         }
     }
 
-    /// DC operating point with the LTspice strategy chain.
+    /// DC operating point through the strategy chain (direct Newton, gmin
+    /// stepping, source stepping, pseudo-transient).
     pub fn op(&mut self, use_ic: bool) -> Result<OpMethod, SimError> {
         let mut m = self.op_solve(use_ic)?;
         self.shift_islands();

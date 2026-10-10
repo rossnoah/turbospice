@@ -33,8 +33,8 @@
     "copyright": "Copyright (c) TurboSpice contributors. MIT OR Apache-2.0.",
     "license": "MIT OR Apache-2.0",
     "category": "DeveloperTool",
-    "shortDescription": "LTspice-compatible circuit simulator and schematic editor",
-    "longDescription": "TurboSpice is a modern, LTspice-compatible circuit simulator and schematic editor. It opens .asc, .asy, .plt and .raw files, simulates in process, and can be driven by AI agents over MCP.",
+    "shortDescription": "Circuit simulator and schematic editor",
+    "longDescription": "TurboSpice is a modern circuit simulator and schematic editor. It opens LTspice designs (.asc, .asy, .plt, .raw) and KiCad SPICE exports, simulates in process, and can be driven by AI agents over MCP.",
     "homepage": "https://github.com/turbo-spice/turbo-spice",
     "resources": {
       "../../library/sym/": "library/sym/",

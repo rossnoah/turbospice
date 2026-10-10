@@ -284,7 +284,7 @@ export function updateTrace(s: ViewState, traceId: string, patch: Partial<Omit<T
 }
 
 /**
- * Move a trace to another pane (LTspice: drag its label), or copy it there.
+ * Move a trace to another pane (drag its label), or copy it there.
  * Moving to the same pane, or onto a pane that already has a trace with the
  * same expression, changes nothing (a copy is then dropped). Cursors follow a
  * moved trace.

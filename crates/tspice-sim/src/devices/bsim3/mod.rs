@@ -15,7 +15,7 @@
 //! Small-signal (`b3acld.c`) and noise (`b3noi.c`) are in this file. The
 //! transient NQS model (`nqsMod`) is included; the AC NQS models and device
 //! bypass are not.
-//! LTspice's instance multiplier `m` scales every stamp and current.
+//! The instance multiplier `m` scales every stamp and current.
 
 #![allow(non_snake_case)]
 

@@ -143,7 +143,7 @@ export function PlotPane({ doc, pane, xLabels, rightAxis, active, activeTrace, p
     const hover = doc.hoverRun && doc.hoverRun.paneId === pane.id ? doc.hoverRun : null;
     const anns = preview.current ? [...pane.annotations.filter((a) => a.id !== preview.current!.id), preview.current] : pane.annotations;
     const g = geom();
-    // A legend band over the canvas (LTspice) spreads the names over the plot frame.
+    // A legend band over the canvas spreads the names over the plot frame.
     paneRef.current?.style.setProperty("--plot-l", `${g.l}px`);
     paneRef.current?.style.setProperty("--plot-r", `${g.w - g.r}px`);
     drawPane(ctx, g, m, doc.cache, {
@@ -882,7 +882,7 @@ function LegendItem({
       doc.requestCrossProbe(trace.id);
       return;
     }
-    // LTspice: clicking a label attaches the 1st cursor (again: detaches it).
+    // Clicking a label attaches the 1st cursor (again: detaches it).
     if (c0 && !c1) doc.attachCursor(trace.id, "none");
     else doc.attachCursor(trace.id, 0);
   };

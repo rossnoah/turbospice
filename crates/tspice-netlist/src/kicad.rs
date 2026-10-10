@@ -376,7 +376,7 @@ pub fn lower(text: &str, opts: LowerOptions) -> Lowered {
                 LowerSeverity::Error,
                 "unsupported-xspice",
                 format!(
-                    "{} is an XSPICE code-model instance, which LTspice-dialect simulation does not support",
+                    "{} is an XSPICE code-model instance, which is not supported",
                     toks[0]
                 ),
                 Some(toks[0].to_string()),

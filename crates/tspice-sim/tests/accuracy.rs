@@ -1,4 +1,4 @@
-//! Transient accuracy beyond LTspice's default step control: comparator
+//! Transient accuracy beyond plain truncation-error step control: comparator
 //! transitions located inside a step, ripple peaks landed on, and a
 //! comparator fold crossed at tight tolerances.
 

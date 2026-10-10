@@ -1,4 +1,4 @@
-//! LTspice special-function devices (`A` elements, 8 pins), implemented
+//! Special-function devices (LTspice-dialect `A` elements, 8 pins), implemented
 //! from the help text (re/docs/spec/elements.md §1) and black-box oracle
 //! runs (re/docs/spec/answers.md, "A-devices"):
 //!

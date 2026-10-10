@@ -89,7 +89,7 @@ describe("one-shot tools (repeat off)", () => {
     expect(ed.modeKind).toBe("none");
   });
 
-  it("with repeat on the tool stays (LTspice)", async () => {
+  it("with repeat on the tool stays", async () => {
     repeat = true;
     await ed.startPlaceSymbol("res");
     click(ed, { x: 304, y: 304 });

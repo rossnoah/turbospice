@@ -1,4 +1,4 @@
-//! VDMOS: LTspice's vertical double-diffused power MOSFET
+//! VDMOS: vertical double-diffused power MOSFET (LTspice dialect)
 //! (re/docs/spec/models.md §6.3).
 //!
 //! * Channel: level-1 square law with `Kp` used directly (L = W = 1), channel

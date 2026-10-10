@@ -37,7 +37,7 @@ const EXIT_CODES_HELP: &str = "Exit codes: 0 ok, 1 circuit/simulation/check fail
 #[command(
     name = "tspice",
     version,
-    about = "TurboSpice: an LTspice-compatible circuit simulator",
+    about = "TurboSpice: a circuit simulator and schematic toolchain",
     after_help = EXIT_CODES_HELP
 )]
 struct Cli {
@@ -73,7 +73,7 @@ enum Cmd {
         #[arg(long, value_name = "DIALECT", value_parser = dialect_arg)]
         dialect: Option<Dialect>,
     },
-    /// Print the SPICE netlist of a schematic (LTspice-compatible).
+    /// Print the SPICE netlist of a schematic (LTspice dialect).
     Netlist {
         file: PathBuf,
         /// Write to a file instead of stdout.

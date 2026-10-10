@@ -1,7 +1,6 @@
 /**
  * Status-bar prompt: while a menu item or toolbar button is hovered, the
- * status bar shows what it does (LTspice/MFC put the command's prompt string
- * there). Null when nothing is hovered.
+ * status bar shows what it does. Null when nothing is hovered.
  */
 import { Store } from "../util/store";
 import { describe, getCommand } from "./registry";

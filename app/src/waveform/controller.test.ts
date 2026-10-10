@@ -12,7 +12,7 @@ function readLog(name: string): string {
   return b[1] === 0 ? b.toString("utf16le") : b.toString("utf8");
 }
 const load = (name: string, log?: string) => parseRaw(new Uint8Array(readFileSync(join(fixtures, name))), log ? readLog(log) : undefined);
-/** A results tab with V(out) probed (results open empty, as in LTspice). */
+/** A results tab with V(out) probed (results open empty). */
 function probed(name: string, path: string | null = null, log?: string): WaveformController {
   const d = WaveformController.fromDataset(load(name, log), path);
   d.addTraces(["V(out)"]);
@@ -20,7 +20,7 @@ function probed(name: string, path: string | null = null, log?: string): Wavefor
 }
 
 describe("WaveformController", () => {
-  it("opens empty like LTspice and titles by file name (R1-03)", () => {
+  it("opens empty and titles by file name (R1-03)", () => {
     const d = WaveformController.fromDataset(load("rc_tran.raw"), "/x/rc_tran.raw");
     expect(d.title()).toBe("rc_tran.raw");
     expect(d.hasTraces()).toBe(false);

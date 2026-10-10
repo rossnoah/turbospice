@@ -158,10 +158,10 @@ export function setFlag(tokens: readonly string[], flag: string, on: boolean): s
 
 // ------------------------------------------------------------------ numbers
 
-/** LTspice numbers: the shared port of tspice-units (`units.ts`). */
+/** SPICE numbers: the shared port of tspice-units (`units.ts`). */
 export { parseSpiceNumber };
 
-/** True for things that may stand where a number goes: an LTspice number or a `{expression}`. */
+/** True for things that may stand where a number goes: a SPICE number or a `{expression}`. */
 export function isValueLike(text: string): boolean {
   const t = text.trim();
   if (/^\{.*\}$/.test(t)) return true;

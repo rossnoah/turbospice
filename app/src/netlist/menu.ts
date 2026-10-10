@@ -1,4 +1,4 @@
-/** The netlist editor's right-click menu (LTspice's netlist window menu, plus go-to-definition and probing). */
+/** The netlist editor's right-click menu (editing, go-to-definition and probing). */
 import { Activity, FileSearch2 } from "lucide-react";
 import { executeCommand } from "../commands/registry";
 import { helpKindAt, probeExprAt, probeAt, resultsOf } from "./actions";

@@ -3,7 +3,7 @@
  * few thousand items; `hitTest`/`itemsInRect` are the only entry points, so a
  * spatial index can replace the scan without touching callers.
  *
- * Priority (REQUIREMENTS 3, LTspice behaviour on overlap):
+ * Priority where objects overlap (REQUIREMENTS 3):
  *
  * 1. **Points** within the tolerance: symbol pins, flag anchors, wire ends
  *    and junctions. The nearest point wins; on a tie a symbol pin beats a flag,
@@ -257,7 +257,7 @@ export function isConnectionPoint(scene: Scene, p: Point): boolean {
   return false;
 }
 
-/** Whether pin `pin` of symbol `id` has nothing connected (LTspice 26: clicking it starts a wire). */
+/** Whether pin `pin` of symbol `id` has nothing connected (clicking it starts a wire). */
 export function isFreePin(scene: Scene, id: string, pin: number): boolean {
   const q = scene.symbolById.get(id)?.pins[pin];
   if (!q) return false;

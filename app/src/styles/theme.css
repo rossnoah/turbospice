@@ -64,7 +64,7 @@
   --sch-inst: #f1f5f9; /* names and values in the text colour, like a drawing */
   --sch-value: #e2e8f0;
   --sch-attr: #94a3b8;
-  --sch-directive: #f5f5f5; /* LTspice convention: directives in the text colour */
+  --sch-directive: #f5f5f5; /* directives in the text colour */
   --sch-comment: #93c5fd; /* comments in light blue */
   --sch-fill: #2a2f3a; /* filled IC and block bodies */
   --sch-label: #e5e7eb; /* net label and port text */
@@ -155,7 +155,7 @@
   --sch-inst: #111111; /* names and values near-black, like a drawing */
   --sch-value: #1f2937;
   --sch-attr: #475569;
-  --sch-directive: #111111; /* LTspice convention: directives near-black */
+  --sch-directive: #111111; /* directives near-black */
   --sch-comment: #1d4ed8; /* comments blue */
   --sch-fill: #fdf9e3; /* filled IC and block bodies */
   --sch-label: #111111; /* net label and port text */

@@ -383,7 +383,7 @@ export class SchematicController extends DocController implements EditorHost {
 
   /**
    * Nets plotted as node voltages (or logic traces, `D(net)`) in the results, lower-case result name →
-   * trace colour (G-14: LTspice draws a plotted net in its trace colour).
+   * trace colour (G-14: a plotted net is drawn in its trace colour).
    * Differential and expression traces colour nothing.
    */
   tracedNets(): Map<string, string> | null {
@@ -402,7 +402,7 @@ export class SchematicController extends DocController implements EditorHost {
   private prefixed: { src: NetMap; parent: NetMap | null | undefined; out: NetMap } | null = null;
 
   /**
-   * LTspice net and element names as they appear in the results, while
+   * Net and element names as they appear in the results, while
    * probing (hierarchical names inside a block instance).
    */
   probeNets(): NetMap | null {
@@ -523,8 +523,8 @@ export class SchematicController extends DocController implements EditorHost {
   // ------------------------------------------------------------ right-click (P0-04)
 
   /**
-   * Right-click: in a tool mode it steps out (LTspice). In the default mode a
-   * part, text or label opens its editor (LTspice behaviour, the default
+   * Right-click: in a tool mode it steps out. In the default mode a
+   * part, text or label opens its editor (the default `ltspice`
    * setting) and anything else, or everything with the "menu" setting or
    * Shift held, shows a context menu.
    */
@@ -644,7 +644,7 @@ export class SchematicController extends DocController implements EditorHost {
     return true;
   }
 
-  /** Duplicate (Ctrl+C in LTspice): copies too, then floats the copy, or enters Duplicate mode. */
+  /** Duplicate (Ctrl+C in the LTspice profiles): copies too, then floats the copy, or enters Duplicate mode. */
   duplicate(): void {
     if (this.editor.hasSelection()) {
       this.copy();
@@ -848,7 +848,7 @@ export class SchematicController extends DocController implements EditorHost {
 
   /**
    * Fit the drawn content (never the SHEET rectangle), centred, at no more
-   * than `cap` px per unit (render: FIT_AUTO_CAP keeps text LTspice-sized).
+   * than `cap` px per unit (render: FIT_AUTO_CAP keeps text readable).
    */
   zoomFit(pushHistory = true, cap = FIT_AUTO_CAP): void {
     const b = this.scene().bounds;

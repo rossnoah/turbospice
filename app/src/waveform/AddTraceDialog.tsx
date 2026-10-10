@@ -4,7 +4,7 @@
  * - A filter box (words or globs: `V(*out*)`, `I(R?)`) narrows the list,
  *   which is grouped into voltages, currents and other quantities.
  * - Clicking a name toggles it in the expression box ("Expression(s) to
- *   add"), like LTspice; the box also takes typed expressions, with
+ *   add"); the box also takes typed expressions, with
  *   completion of trace and function names (Tab).
  * - Visible Traces mode (Plot Settings › Visible Traces) shows the active
  *   pane's traces checked; unchecking removes them.

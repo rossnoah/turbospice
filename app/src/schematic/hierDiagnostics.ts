@@ -2,7 +2,7 @@
  * Hierarchy checks: a hierarchical block's symbol pins against its sheet's
  * ports, as live diagnostics (registered with liveDiagnostics.ts).
  *
- * LTspice connects a block pin to the net of the same name inside the sheet
+ * A block pin connects to the net of the same name inside the sheet
  * (`<symbol name>.asc`); a pin with no such net is silently left open, a port
  * with no pin is unreachable, and a sheet name with spaces can't be netlisted.
  * The pure rules are `blockProblems` / `sheetProblems`; the rest fetches the

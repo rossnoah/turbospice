@@ -15,7 +15,7 @@
 //!
 //! Noise (`b4noi.c`) is in this file. The translated load/AC code writes
 //! into per-device arrays (one value per `b4set.c` matrix entry, one per
-//! node slot) which are then scaled by LTspice's instance multiplier `m`
+//! node slot) which are then scaled by the instance multiplier `m`
 //! and added to the circuit matrix; the same arrays give the terminal
 //! currents. The NQS models (`trnqsMod`, `acnqsMod`) are included;
 //! device bypass is not. With `tnoiMod=1` the internal source/drain nodes are

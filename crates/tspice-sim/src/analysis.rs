@@ -952,7 +952,7 @@ fn tran(
             rejected += 1;
             let give_up = h < hmin || fails_in_row > 60 || stall.stalled();
             if give_up && !eng.p.smooth_charge && eng.groups.iter().any(|g| g.kind() == "M") {
-                // Convergence fallback, beyond LTspice: under forward body
+                // Convergence fallback: under forward body
                 // bias the level 1-3 gate charge steps at threshold, which
                 // LTspice keeps and which can stop Newton at any step size
                 // (LTspice aborts there too: bench issues 2 and 4). Retry
@@ -971,7 +971,7 @@ fn tran(
                 continue;
             }
             if give_up && rescue_at != Some(t) && !no_rescue {
-                // Beyond LTspice: the steps are collapsing onto a point
+                // Convergence fallback: the steps are collapsing onto a point
                 // where Newton finds no solution near the last one, as at
                 // the fold of a comparator with positive feedback once the
                 // state it holds has ceased to exist (bench ISSUES: a tanh

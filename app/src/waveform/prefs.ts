@@ -12,10 +12,10 @@ import { parsePlotDefs, type PlotDefs } from "./expr";
 export type PlotBackground = "theme" | "dark" | "white";
 export type PaletteId = "theme" | "classic" | "colorblind";
 /**
- * Plot look. "app" (TurboSpice) has LTspice's layout (trace names spread
- * above the plot in their colour, dotted grid, unit-suffixed tick labels,
- * no axis titles, crosshair cursors) in our own colours, following the app
- * theme. "ltspice" is LTspice's black window. "publication" is a journal
+ * Plot look. "app" (TurboSpice) spreads the trace names above the plot in
+ * their colour, with a dotted grid, unit-suffixed tick labels, no axis titles
+ * and crosshair cursors, in colours that follow the app theme. "ltspice"
+ * reproduces LTspice's black window for those who prefer it. "publication" is a journal
  * figure: white, black frame with inward ticks on all sides, faint grid,
  * axis titles carrying the units, a boxed legend inside the plot, and line
  * styles that survive greyscale printing.
@@ -44,7 +44,7 @@ export interface WavePrefs {
   /** Plot theme (see PlotThemeId). */
   plotTheme: PlotThemeId;
   /**
-   * After a run with no .plt: "none" opens an empty plot (as LTspice does);
+   * After a run with no .plt: "none" opens an empty plot;
    * "labelled" plots the nets the user named (not N001-style nets).
    */
   autoPlot: AutoPlot;
@@ -176,12 +176,12 @@ export interface PlotStyle {
   /** Tick labels: size (px) and weight. */
   tickSize: number;
   tickWeight: number;
-  /** Axis titles (null: none, as in LTspice). */
+  /** Axis titles (null: none). */
   titleSize: number | null;
   /** Legend (trace names). */
   legendSize: number;
   legendWeight: number;
-  /** Legend: names spread across the top in trace colour (LTspice), or a box of line samples + names inside the plot (figure). */
+  /** Legend: names spread across the top in trace colour, or a box of line samples + names inside the plot (figure). */
   legend: "spread" | "boxed";
   /** Major grid dash pattern (CSS px; [] = solid). */
   gridDash: number[];
@@ -213,7 +213,7 @@ export interface PlotStyle {
   traceDashes: number[][] | null;
   /** Tick labels are plain numbers; the unit (with its SI prefix) goes in the axis title. */
   unitInTitle: boolean;
-  /** Show the `.step` colour key row under the legend (LTspice has none). */
+  /** Show the `.step` colour key row under the legend. */
   stepKey: boolean;
   /** Trace names in a stepped plot: neutral foreground, or the trace's own colour (LTspice). */
   stepLabels: "neutral" | "trace";
@@ -324,7 +324,7 @@ export const PUBLICATION_STYLE: PlotStyle = {
   mirrorTicks: true,
   traceWidth: 1.5,
   ltspiceTicks: false,
-  // LTspice's crosshair as a figure draws it: dark grey dashed hairlines
+  // A crosshair as a figure draws it: dark grey dashed hairlines
   // through each crossing, the cursor number boxed beside it.
   cursorDash: [4, 3],
   cursorTags: false,
@@ -472,7 +472,7 @@ export function plotColors(override?: PlotBackground | PlotThemeId, prefs: WaveP
   const themeDark = luminance(themeBg) < 0.5;
   const bg = bgPref === "dark" ? "#0b0e14" : bgPref === "white" ? "#ffffff" : themeBg;
   const dark = luminance(bg) < 0.5;
-  // LTspice-like contrast: dark labels on white, light labels on dark.
+  // Contrast: dark labels on white, light labels on dark.
   const text = dark ? "#cfd6e0" : "#1f2733";
   const axis = dark ? "#6b7586" : "#8a94a3";
   const fg = dark ? "#e6e9ef" : "#111827";

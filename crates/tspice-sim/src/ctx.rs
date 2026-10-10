@@ -272,8 +272,8 @@ pub struct SimParams {
     pub defw: f64,
     pub defad: f64,
     pub defas: f64,
-    /// The circuit's analysis is `.ac` or `.noise` (some LTspice device
-    /// defaults differ in small-signal runs).
+    /// The circuit's analysis is `.ac` or `.noise` (in the LTspice dialect
+    /// some device defaults differ in small-signal runs).
     pub small_signal: bool,
     /// An `.ac` or `.noise` analysis is being done (B-source `smallsig()`).
     pub smallsig: bool,
@@ -294,7 +294,7 @@ pub struct SimParams {
 }
 
 impl SimParams {
-    /// SPICE/LTspice defaults (27 degC), for unit tests.
+    /// SPICE defaults (27 degC), for unit tests.
     pub fn test_default() -> Self {
         Self {
             abstol: 1e-12,

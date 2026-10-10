@@ -1,8 +1,8 @@
 /**
- * Schematic Drafting settings (P1-14), after LTspice's Drafting Options page:
+ * Schematic Drafting settings (P1-14):
  * pin shorts, auto-scroll, orthogonal wires and stretch, cutting angled
  * wires, undo depth, wheel direction and cursor style, plus the two
- * Office/LTspice choices (right-click on a part, drag on empty space). The
+ * interaction choices (right-click on a part, drag on empty space). The
  * view toggles (grid, anchors, unconnected pins) are on the View ribbon only.
  * Part of Settings › Drafting; Tools > Drafting Options opens that pane.
  */
@@ -31,7 +31,7 @@ const check = (p: SchematicViewPrefs, i: number) => {
   return <PrefSwitch key={c.key} label={c.label} tip={platformText(c.hint)} checked={p[c.key]} onChange={(v) => setViewPrefs({ [c.key]: v })} />;
 };
 
-/** Schematic editing options (LTspice's Drafting Options), shown in Settings › Drafting. */
+/** Schematic editing options, shown in Settings › Drafting. */
 export function SchematicDraftingPane(): JSX.Element {
   const p = useStore(viewPrefs);
   const s = useStore(settings);

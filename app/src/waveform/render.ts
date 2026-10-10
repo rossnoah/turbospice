@@ -178,7 +178,7 @@ export function runColor(base: string, k: number, n: number, toward: string): st
 
 /**
  * Colour of `.step` run `run` of a dataset with `stepCount` runs (REVIEW-1
- * R1-04). As in LTspice, every step gets its own hue from the step palette,
+ * R1-04). Every step gets its own hue from the step palette,
  * keyed by the run number (never by how many runs are shown), so a step
  * keeps its colour when other steps are hidden, even when only one is left,
  * and has the same colour in every trace (one step key serves the whole
@@ -489,7 +489,7 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
     drawYLabels(ctx, yt1, sc.y[1], ax1.unit, ax1.log, g.r + labelGap, g, S);
   }
 
-  // Axis titles (P2-43); LTspice has none.
+  // Axis titles (P2-43).
   if (o.titles !== false && S.titleSize !== null) {
     const centred = centredXTitle(S);
     ctx.font = plotFont(S, S.titleSize, centred ? 400 : 600);
@@ -554,7 +554,7 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
       let color = stepColor(C, line, run, m.stepCount);
       let width = (line.trace.id === o.activeTrace && !stepped && S.theme !== "ltspice" ? traceW * 1.28 : traceW) * traceScale;
       // The focused run is drawn thicker and on top. The others keep their
-      // colour under a cursor (as in LTspice, and as exported); hovering a
+      // colour under a cursor (as exported); hovering a
       // run only softens them a little, to show which curve is meant.
       if (focus) {
         if (run === focus.run) width *= 1.9;

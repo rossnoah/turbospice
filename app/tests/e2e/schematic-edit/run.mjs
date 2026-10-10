@@ -200,7 +200,7 @@ test("wire-menu: right-click on a wire, Delete Net undoes in one step", async ()
   eq(await doc((d) => ({ w: d.schematic.wires.length, f: d.schematic.flags.length })), before, "one undo restores the net");
 });
 
-test("part-menu: right-click edits like LTspice; Shift+right-click (or the setting) shows the part menu", async () => {
+test("part-menu: right-click opens the part's editor; Shift+right-click (or the setting) shows the part menu", async () => {
   await closeAll();
   await open(join(work, "demo_rc.asc"));
   const c = await bodyCenter("C1");
@@ -393,7 +393,7 @@ test("hover: what the highlight shows is what a click selects (wire end, junctio
   await open(join(work, "demo_rc.asc"));
   const targets = [
     { at: { x: 64, y: 112 }, expect: { kind: "wire", part: "end" }, name: "hover-wire-end.png" },
-    // The "out" label sits on C1's pin: the part's pin wins there (LTspice priority) …
+    // The "out" label sits on C1's pin: the part's pin wins there …
     { at: { x: 320, y: 112 }, expect: { kind: "symbol", part: "pin" }, name: "hover-pin-under-label.png" },
     { at: { x: 144, y: 112 }, expect: { kind: "symbol", part: "pin" } },
     { at: { x: 360, y: 112 }, expect: { kind: "wire", part: "body" }, name: "hover-wire.png" },

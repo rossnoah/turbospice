@@ -1,11 +1,11 @@
 /**
  * Keyboard profiles.
  *
- * - **TurboSpice** (the default): LTspice 26's single-letter keys plus the
- *   conventions of the platform (⌘C copy, ⌘D duplicate, ⌘⇧Z / Ctrl+Y redo,
- *   Select All, ⌘G / F3 find next, ⌘Q / Ctrl+Q quit, Ctrl+F4 close on
- *   Windows…), with the LTspice chords that fight those conventions moved
- *   aside. See `turbospicePatch` for the audit.
+ * - **TurboSpice** (the default): single-letter tool keys (the same as
+ *   LTspice 26's, so LTspice users feel at home) plus the conventions of
+ *   the platform (⌘C copy, ⌘D duplicate, ⌘⇧Z / Ctrl+Y redo, Select All,
+ *   ⌘G / F3 find next, ⌘Q / Ctrl+Q quit, Ctrl+F4 close on Windows…), with
+ *   the LTspice chords that fight those conventions moved aside. See `turbospicePatch` for the audit.
  * - **LTspice 26** and **LTspice classic (XVII/IV)**: LTspice's two built-in
  *   key sets, as observed in LTspice 26's UI and its published shortcut
  *   list (interop facts only).
@@ -36,7 +36,7 @@ export const PROFILES: ProfileInfo[] = [
   {
     id: "turbospice",
     label: "TurboSpice",
-    blurb: "LTspice 26's one-key tools with your platform's standard shortcuts for copy, paste, undo, redo, find, select all and quit.",
+    blurb: "One-key tools plus your platform's standard shortcuts for copy, paste, undo, redo, find, select all and quit.",
     sample: [
       { label: "Wire", key: "W" },
       { label: "Resistor", key: "R" },

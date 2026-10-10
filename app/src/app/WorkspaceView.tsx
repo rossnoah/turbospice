@@ -133,7 +133,7 @@ function Group({ group, active, single }: { group: TabGroup; active: boolean; si
           doc
             ? undefined
             : (e) => {
-                // The empty workspace: LTspice's frame right-click menu.
+                // The empty workspace: the window menu on right-click.
                 if ((e.target as HTMLElement).closest("button, a, input")) return;
                 e.preventDefault();
                 openContextMenu(e.clientX, e.clientY, contextMenuFor("workspace"), "global");

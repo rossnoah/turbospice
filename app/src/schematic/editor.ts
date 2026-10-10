@@ -1,5 +1,5 @@
 /**
- * The schematic editor's interaction state machine (LTspice verb–noun model):
+ * The schematic editor's interaction state machine (verb–noun model):
  * pick a mode (wire, place, move, drag, delete...), then click objects. With
  * "Repeat tools after use" on (the LTspice profiles) the mode stays until
  * Escape or a right-click; otherwise a tool returns to select after one
@@ -440,7 +440,7 @@ export class Editor {
     const nets = this.mode.kind === "none" ? this.host.probeNets() : null;
     if (nets) {
       const ids = (net: string) => nets.netItems.get(net) ?? [];
-      // Plotted nets in their trace colours (G-14), like LTspice.
+      // Plotted nets in their trace colours (G-14).
       const traced = this.host.tracedNets?.();
       if (traced?.size)
         for (const [net, items] of nets.netItems) {
@@ -1024,7 +1024,7 @@ export class Editor {
 
   /** A click (no drag) on an item in the default mode. */
   private clickItem(hit: Hit, shift: boolean): void {
-    // LTspice 26: clicking an unconnected pin starts a wire from it (P1-11).
+    // Clicking an unconnected pin starts a wire from it (P1-11).
     if (!shift && hit.part === "pin" && hit.point && hit.pin !== undefined && isFreePin(this.host.scene(), hit.id, hit.pin)) {
       this.startWire(hit.point);
       return;

@@ -1,5 +1,5 @@
 /**
- * LTspice numbers in the app: a TypeScript port of `crates/tspice-units`
+ * SPICE numbers in the app: a TypeScript port of `crates/tspice-units`
  * (parse) so editors can validate as the user types, plus the value hints
  * the component editors show ("= 4.7 kΩ") and the `M` = milli trap.
  *
@@ -133,7 +133,7 @@ export function scanNumber(s: string, allowSign = true): Scanned | "error" | nul
   return { value: neg ? -value : value, len, numberLen, embedded, multiplier };
 }
 
-/** Parse a whole token as an LTspice number (`1k`, `10uF`, `3k4`); null if it isn't one. */
+/** Parse a whole token as a SPICE number (`1k`, `10uF`, `3k4`); null if it isn't one. */
 export function parseSpiceNumber(text: string): number | null {
   const t = text.trim();
   if (!t) return null;

@@ -1,7 +1,7 @@
 /**
- * Right-click menus on the schematic canvas (P0-04), after LTspice's ASC and
- * Edit_Net popups plus the part, text and label menus an
- * Office user expects. `contextMenuFor` is exported for the shell (Edit menu
+ * Right-click menus on the schematic canvas (P0-04): the canvas and wire
+ * menus (matching the LTspice equivalents) plus the part,
+ * text and label menus an Office user expects. `contextMenuFor` is exported for the shell (Edit menu
  * routing) and for tests; the controller opens it through ui/contextMenu.
  */
 import {
@@ -111,7 +111,7 @@ function emptySpace(doc: SchematicController, at: Point): ContextItem[] {
   ];
 }
 
-/** LTspice's Edit_Net popup: right-click on a wire. */
+/** The wire menu: right-click on a wire. */
 function wireMenu(doc: SchematicController, hit: Hit, at: Point): ContextItem[] {
   const net = doc.netMap()?.itemNet.get(hit.id) ?? null;
   const ref = doc.editor.probeReference();

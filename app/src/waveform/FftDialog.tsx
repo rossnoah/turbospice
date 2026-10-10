@@ -15,7 +15,7 @@ import { resolveTrace, runLabel } from "./data";
 import { PARAM_LABELS, WINDOW_LABELS, computeFft, defaultPoints, fftInitialState, type FftOptions } from "./fft";
 import { activePane, findTrace } from "./state";
 
-/** Remembered between dialogs (like LTspice). */
+/** Remembered between dialogs. */
 let last: { window: string; param?: number; smooth: number; removeDc: boolean; range: "zoom" | "all" | "custom" } = {
   window: "none",
   smooth: 0,

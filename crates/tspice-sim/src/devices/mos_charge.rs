@@ -1,4 +1,4 @@
-//! Intrinsic charge model of LTspice's MOSFET levels 1, 2 and 3.
+//! Intrinsic charge model of MOSFET levels 1, 2 and 3 (LTspice dialect).
 //!
 //! LTspice documents a "Yang-Chatterjee charge-based model" for these
 //! levels. Its behaviour was measured with the oracle (small-signal

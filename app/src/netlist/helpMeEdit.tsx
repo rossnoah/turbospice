@@ -233,7 +233,7 @@ function IncludeBody({ initial, docPath, close }: { initial: string | null; docP
     });
     const p = r?.[0];
     if (!p) return;
-    // Files next to the netlist are written by name, like LTspice.
+    // Files next to the netlist are written by name.
     setFile(docPath && dirname(p) === dirname(docPath) ? basename(p) : p);
   };
   return (

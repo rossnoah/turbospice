@@ -67,7 +67,7 @@ describe("plot themes", () => {
     expect(axisPrefix(linearTicks(0, 5e-3, 5), "s", false).prefix).toBe("m");
     expect(tickLabels(logTicks(10, 1e6, 6), "Hz", true, P)).toContain("1k");
   });
-  it("TurboSpice style follows the LTspice structure in its own colours", () => {
+  it("TurboSpice style: spread legend, no axis titles, tagged crosshair cursors, its own colours", () => {
     const C = plotColors("app");
     expect(C.style.legend).toBe("spread");
     expect(C.style.titleSize).toBeNull();
@@ -77,7 +77,7 @@ describe("plot themes", () => {
     expect(C.style.cursorHorizontal).toBe(true);
     expect(C.trace(0)).not.toBe(LTSPICE_TRACES[0]);
   });
-  it("Publication cursors are a dashed grey crosshair with boxed numbers, like LTspice's", () => {
+  it("Publication cursors are a dashed grey crosshair with boxed numbers", () => {
     const C = plotColors("publication");
     expect(C.style.cursorDash.length).toBeGreaterThan(0);
     expect(C.style.cursorHorizontal).toBe(true);

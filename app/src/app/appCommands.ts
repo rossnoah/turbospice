@@ -314,8 +314,7 @@ function appCommandList(): CommandDef[] {
       run: () => viewNetlist(setupSchematic()),
     },
     // G-10: the plot belongs to a schematic, so its setup commands work from
-    // the plot (as LTspice edits the simulation command from the plot window):
-    // they bring the schematic forward and run there.
+    // the plot: they bring the schematic forward and run there.
     ...(
       [
         ["wave.configureAnalysis", "Configure Analysis…", "sch.configureAnalysis"],
