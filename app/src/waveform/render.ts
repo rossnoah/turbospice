@@ -215,7 +215,9 @@ export function traceLabelColor(colors: PlotColors, trace: { color: number; rgb?
  * magnitude; magnitudes are solid or dashed, phases dotted.
  */
 export const TRACE_DASHES: number[][] = [[], [10, 4], [10, 3, 2, 3], [18, 4], [10, 3, 2, 3, 2, 3]];
-export const PHASE_DASHES: number[][] = [[1, 3], [1, 3, 1, 3, 1, 8], [1, 8], [1, 3, 6, 3], [1, 3, 1, 3, 6, 3]];
+// Every phase pattern has an even rhythm: grouped dots ("··· ···") read as a
+// sparse, broken line rather than as a different dotted style.
+export const PHASE_DASHES: number[][] = [[1, 3], [1, 3, 6, 3], [1, 3, 1, 3, 6, 3], [1, 3, 12, 3], [1, 2]];
 const DASH = [6, 4];
 /** LTspice draws the phase (right axis) as a dotted line. */
 const LT_PHASE_DASH = [2, 2];
