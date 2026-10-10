@@ -212,7 +212,7 @@ export async function exportPdf(doc: DocController | null = workspace.activeDoc(
     notify(`${doc.title()} has nothing to print yet`, "warn");
     return null;
   }
-  const path = await bridge.saveDialog({ title: "Export PDF", filters: [{ name: "PDF", extensions: ["pdf"] }], defaultPath: pdfName(doc) });
+  const path = await bridge.saveDialog({ title: "Export PDF", filters: [{ name: "PDF", extensions: ["pdf"] }], defaultPath: pdfName(doc), export: true });
   if (!path) return null;
   await bridge.writeFile(path, pagesToPdf(pages, opts, doc.title()));
   notify(`Exported ${basename(path)}`, "success", 2200);

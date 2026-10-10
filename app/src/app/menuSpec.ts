@@ -9,6 +9,7 @@
  * whose command isn't registered (see `visibleItems`), so a menu entry lights
  * up as soon as its command lands.
  */
+import { revealLabel } from "./platformOps";
 import type { Context } from "../commands/registry";
 
 export type MenuItemSpec =
@@ -650,7 +651,7 @@ export function contextMenuFor(kind: ContextMenuKind): MenuItemSpec[] {
     case "generatedNetlist":
       return [c("net.find", "Find…"), c("net.editAsNetlist", "Edit as Independent Netlist"), sep, c("net.expandedListing", "Generate Expanded Listing"), sep, c("net.openInclude", "Open .inc/.lib File"), sep, c("file.close", "Close")];
     case "recent":
-      return [c("recent.open", "Open This File"), c("recent.reveal", "Show in Folder"), c("recent.copyPath", "Copy Path"), c("recent.pin", "Pin to Top"), c("recent.remove", "Remove from This List")];
+      return [c("recent.open", "Open This File"), c("recent.reveal", revealLabel), c("recent.copyPath", "Copy Path"), c("recent.pin", "Pin to Top"), c("recent.remove", "Remove from This List")];
     case "tab":
       return [
         c("tab.close", "Close"),
@@ -659,7 +660,7 @@ export function contextMenuFor(kind: ContextMenuKind): MenuItemSpec[] {
         c("window.closeAll", "Close All"),
         sep,
         c("tab.copyPath", "Copy Path"),
-        c("tab.reveal", "Show in Folder"),
+        c("tab.reveal", revealLabel),
         sep,
         c("window.splitRight", "Split Right"),
         c("window.splitDown", "Split Down"),

@@ -6,6 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "dev:web": "pnpm build:wasm && vite --mode web",
+    "build:web": "pnpm build:wasm && tsc -b && vite build --mode web --outDir dist-web",
+    "preview:web": "vite preview --mode web --outDir dist-web",
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e:edit": "node tests/e2e/schematic-edit/run.mjs",
@@ -21,6 +25,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@bjorn3/browser_wasi_shim": "^0.4.2",
     "@codemirror/autocomplete": "^6.20.3",
     "@codemirror/commands": "^6.11.1",
     "@codemirror/language": "^6.12.4",

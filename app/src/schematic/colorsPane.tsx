@@ -312,7 +312,7 @@ export function ColorsPane(): JSX.Element {
 
   const exportFile = async () => {
     const file: ColorsFile = { kind: "turbospice-colors", version: 1, palette: s.palette, colors: Object.fromEntries(COLOR_ROLES.map((r) => [r.name, exportedRoleColor(r.name)])) };
-    const path = await bridge.saveDialog({ title: "Export colors", defaultPath: "colors.json", filters: [{ name: "Colors", extensions: ["json"] }] });
+    const path = await bridge.saveDialog({ title: "Export colors", defaultPath: "colors.json", filters: [{ name: "Colors", extensions: ["json"] }], export: true });
     if (!path) return;
     await bridge.writeFile(path, new TextEncoder().encode(JSON.stringify(file, null, 2)));
     notify("Colors exported", "info");

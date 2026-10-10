@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { bridge, isTauri } from "../bridge";
+import { bridge, isTauri, isWeb } from "../bridge";
+import { installWebPage } from "../bridge/web/page";
 import { executeCommand, registerCommands, type Context } from "../commands/registry";
 import { modalOpened } from "../ui/modal";
 import { setupSchematic, simState } from "./simulate";
@@ -207,6 +208,9 @@ export function App() {
     })();
     return () => offs.forEach((o) => o());
   }, []);
+
+  // Browser build: warn before leaving with unsaved work, open dropped files.
+  useEffect(() => (isWeb ? installWebPage({ dirty: () => workspace.allDocs().some((d) => d.isDirty()), openPath, notify }) : undefined), []);
 
   return (
     <div className={`ts-app${macOverlayTitlebar ? " ts-mac-overlay" : ""}${fullscreen ? " ts-fullscreen" : ""}`}>

@@ -1,12 +1,13 @@
 /// <reference types="vitest/config" />
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { tspiceWebEngine } from "./build/webEngine.ts";
 import { tspiceDevApi } from "./dev-server/api.ts";
 
 const host = process.env.TAURI_DEV_HOST;
 
 export default defineConfig({
-  plugins: [react(), tspiceDevApi()],
+  plugins: [react(), tspiceDevApi(), tspiceWebEngine()],
   clearScreen: false,
   server: {
     port: 1420,

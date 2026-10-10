@@ -5,3 +5,4 @@ src-tauri/gen
 *.tsbuildinfo
 test-results
 src-tauri/binaries
+dist-web

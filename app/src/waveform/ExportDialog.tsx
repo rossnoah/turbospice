@@ -33,7 +33,7 @@ function ExportDataBody({ doc, close }: { doc: WaveformController; close: () => 
     const traces = all.filter((n) => sel.has(n));
     if (!traces.length) return;
     const def = doc.path ? doc.path.replace(/\.raw$/i, ".txt") : "waveform.txt";
-    const path = await bridge.saveDialog({ title: "Export data as text", defaultPath: def, filters: [{ name: "Text", extensions: ["txt", "csv"] }] });
+    const path = await bridge.saveDialog({ title: "Export data as text", defaultPath: def, filters: [{ name: "Text", extensions: ["txt", "csv"] }], export: true });
     if (!path) return;
     setBusy(true);
     try {
@@ -180,7 +180,7 @@ function ExportImageBody({ doc, close, initial }: { doc: WaveformController; clo
   const submit = async () => {
     if (!valid) return notify("Size: 200–8000 × 120–8000 px, 36–1200 DPI (PNG up to about 260 megapixels)", "warn");
     const base = doc.path ? doc.path.replace(/\.raw$/i, "") : (doc.ds.title || "plot").replace(/[^\w.-]+/g, "_");
-    const path = await bridge.saveDialog({ title: "Export plot image", defaultPath: `${base}.${format}`, filters: [{ name: format.toUpperCase(), extensions: [format] }] });
+    const path = await bridge.saveDialog({ title: "Export plot image", defaultPath: `${base}.${format}`, filters: [{ name: format.toUpperCase(), extensions: [format] }], export: true });
     if (!path) return;
     setBusy(true);
     try {

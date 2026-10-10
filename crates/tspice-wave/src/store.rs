@@ -376,7 +376,7 @@ pub struct RunInfo {
 /// Reader over a (possibly still growing) store file.
 pub struct StoreReader {
     path: PathBuf,
-    map: memmap2::Mmap,
+    map: Map,
     complex: bool,
     meta: StoreMeta,
     runs: Vec<RunInfo>,
@@ -642,7 +642,20 @@ impl StoreReader {
     }
 }
 
-fn map_file(path: &Path) -> Result<memmap2::Mmap, StoreError> {
+/// The store's bytes: memory-mapped, or read whole where there is no `mmap`
+/// (the browser build, `wasm32-wasip1`).
+#[cfg(not(target_family = "wasm"))]
+type Map = memmap2::Mmap;
+#[cfg(target_family = "wasm")]
+type Map = Vec<u8>;
+
+#[cfg(target_family = "wasm")]
+fn map_file(path: &Path) -> Result<Map, StoreError> {
+    Ok(std::fs::read(path)?)
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn map_file(path: &Path) -> Result<Map, StoreError> {
     let f = File::open(path)?;
     // SAFETY: the store is append-only. The writer never rewrites or truncates
     // bytes that are already on disk, and the reader only touches records that

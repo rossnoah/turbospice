@@ -19,7 +19,12 @@ cargo build --release
 ./target/release/tspice mcp                         # MCP server over stdio
 
 cd app && pnpm install && pnpm tauri dev            # desktop app
+cd app && pnpm dev:web                              # browser build, no server needed
 ```
+
+### In the browser
+
+`pnpm build:web` (in `app/`) builds a static site in `app/dist-web/`. The engine is compiled to WebAssembly (`wasm32-wasip1`) and runs in Web Workers. Files live in the browser (IndexedDB), and Open/Save upload and download them. Building it needs the [WASI SDK](https://github.com/WebAssembly/wasi-sdk/releases) for bundled SQLite: set `WASI_SDK_PATH`, or unpack it into `~/.local`. Serve the site with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. A `_headers` file is included for Netlify and Cloudflare Pages. Without these headers it still runs, but Stop discards partial results and Pause is unavailable. Not available in the browser: live waveforms during a run, an installed LTspice library, and the agent (MCP) attach.
 
 To use LTspice's own symbol and model library for `.asc` files, point at it with `--ltspice-lib DIR` or `$TSPICE_LTSPICE_LIB`. TurboSpice ships its own open primitive symbols in `library/sym`. Vendor-encrypted models are not supported.
 
