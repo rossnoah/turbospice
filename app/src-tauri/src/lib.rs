@@ -317,13 +317,13 @@ mod sim_output_tests {
     }
 
     /// G-01: on a fresh install the config folder (e.g. `~/Library/Application
-    /// Support/dev.turbospice.app`) doesn't exist; `make_dir` creates it with its
+    /// Support/net.turbospice.app`) doesn't exist; `make_dir` creates it with its
     /// parents so the first settings.json can be written, and is a no-op after.
     #[test]
     fn make_dir_creates_a_missing_config_folder() {
         let root = std::env::temp_dir().join(format!("tspice-cfg-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let cfg = root.join("Application Support").join("dev.turbospice.app");
+        let cfg = root.join("Application Support").join("net.turbospice.app");
         let path = cfg.to_string_lossy().into_owned();
         make_dir(path.clone()).unwrap();
         assert!(cfg.is_dir());

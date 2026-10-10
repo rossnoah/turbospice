@@ -3,7 +3,7 @@
   "productName": "TurboSpice",
   "mainBinaryName": "TurboSpice",
   "version": "0.1.0",
-  "identifier": "dev.turbospice.app",
+  "identifier": "net.turbospice.app",
   "build": {
     "beforeDevCommand": "node scripts/sidecar.mjs --dev && pnpm dev",
     "devUrl": "http://localhost:1420",
