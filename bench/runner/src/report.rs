@@ -52,7 +52,7 @@ pub fn sign_test_p(k: usize, n: usize) -> f64 {
     p.min(1.0)
 }
 
-fn geomean(v: &[f64]) -> Option<f64> {
+pub(crate) fn geomean(v: &[f64]) -> Option<f64> {
     let v: Vec<f64> = v
         .iter()
         .copied()
@@ -86,7 +86,7 @@ pub fn emulation_between(infos: &[EngineInfo], a: &str, b: &str) -> f64 {
 }
 
 /// "0.07" or, with an emulation factor, the bracket "0.07 / 0.10" (as run / native estimate).
-fn speed_cell(r: Option<f64>, emulation: f64) -> String {
+pub(crate) fn speed_cell(r: Option<f64>, emulation: f64) -> String {
     match r {
         None => "-".into(),
         Some(x) if (emulation - 1.0).abs() > 1e-9 => format!("{x:.2} / {:.2}", x * emulation),
@@ -309,6 +309,8 @@ pub struct ReportInput<'a> {
     pub plots: Vec<(String, String)>,
     pub total_cases: usize,
     pub calibration: Option<&'a serde_json::Value>,
+    /// Summary of the last `--pareto` run (PARETO.json), placed after the Speed section.
+    pub pareto: Option<String>,
 }
 
 pub fn verdict(p: &PairStats) -> (String, String) {
@@ -518,6 +520,9 @@ pub fn markdown(inp: &ReportInput) -> String {
     }
 
     speed_section(&mut m, inp, &all, &others);
+    if let Some(p) = &inp.pareto {
+        let _ = write!(m, "\n{}", crate::pareto::wrapped(p));
+    }
 
     // ---- reference validation
     let _ = writeln!(m, "\n## Reference validation\n");
@@ -741,7 +746,7 @@ fn linfit(xy: &[(f64, f64)]) -> Option<(f64, f64)> {
     Some((my - b * mx, b))
 }
 
-fn percentile(v: &[f64], q: f64) -> f64 {
+pub(crate) fn percentile(v: &[f64], q: f64) -> f64 {
     let mut v: Vec<f64> = v.iter().copied().filter(|x| x.is_finite()).collect();
     if v.is_empty() {
         return f64::NAN;

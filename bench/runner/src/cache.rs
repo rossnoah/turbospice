@@ -24,6 +24,9 @@ pub fn fnv64(parts: &[&[u8]]) -> u64 {
 
 pub struct Cache {
     pub dir: PathBuf,
+    /// Read-only second cache consulted on a miss (`--ref-cache`), e.g. the main checkout's
+    /// cache when running in a separate working copy. New results are written to `dir` only.
+    pub fallback: Option<PathBuf>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -34,22 +37,15 @@ struct Entry {
 
 impl Cache {
     fn paths(&self, engine: &str, case: &str, mode: &str) -> (PathBuf, PathBuf) {
-        let d = self.dir.join(engine);
-        (
-            d.join(format!("{case}__{mode}.json")),
-            d.join(format!("{case}__{mode}.bin")),
-        )
+        paths_in(&self.dir, engine, case, mode)
     }
 
     pub fn get(&self, engine: &str, case: &str, mode: &str, key: &str) -> Option<RunResult> {
         let (j, b) = self.paths(engine, case, mode);
-        let e: Entry = serde_json::from_str(&std::fs::read_to_string(j).ok()?).ok()?;
-        if e.key != key {
-            return None;
-        }
-        let mut r = e.result;
-        r.signals = read_signals(&b).ok()?;
-        Some(r)
+        get_at(&j, &b, key).or_else(|| {
+            let (j, b) = paths_in(self.fallback.as_ref()?, engine, case, mode);
+            get_at(&j, &b, key)
+        })
     }
 
     pub fn put(&self, case: &str, key: &str, r: &RunResult) -> Result<()> {
@@ -65,6 +61,24 @@ impl Cache {
         std::fs::write(&j, serde_json::to_string(&e)?)?;
         Ok(())
     }
+}
+
+fn paths_in(dir: &Path, engine: &str, case: &str, mode: &str) -> (PathBuf, PathBuf) {
+    let d = dir.join(engine);
+    (
+        d.join(format!("{case}__{mode}.json")),
+        d.join(format!("{case}__{mode}.bin")),
+    )
+}
+
+fn get_at(j: &Path, b: &Path, key: &str) -> Option<RunResult> {
+    let e: Entry = serde_json::from_str(&std::fs::read_to_string(j).ok()?).ok()?;
+    if e.key != key {
+        return None;
+    }
+    let mut r = e.result;
+    r.signals = read_signals(b).ok()?;
+    Some(r)
 }
 
 fn put_u64(w: &mut Vec<u8>, v: u64) {

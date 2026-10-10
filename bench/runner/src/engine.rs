@@ -75,17 +75,19 @@ pub struct EngineInfo {
 }
 
 pub struct Ctx {
-    pub root: PathBuf,
     pub tspice: PathBuf,
     pub work: PathBuf,
+    /// Checkout holding the local oracles (`re/scripts/*-run` and the ignored `re/runtime`).
+    /// Usually `root`; a worktree points it at the main checkout (`--oracle-root`).
+    pub oracle: PathBuf,
 }
 
 impl Ctx {
     pub fn ltspice_script(&self) -> PathBuf {
-        self.root.join("re/scripts/ltspice-run")
+        self.oracle.join("re/scripts/ltspice-run")
     }
     pub fn qspice_script(&self) -> PathBuf {
-        self.root.join("re/scripts/qspice-run")
+        self.oracle.join("re/scripts/qspice-run")
     }
 }
 
@@ -118,7 +120,7 @@ pub fn detect(ctx: &Ctx, name: &str) -> EngineInfo {
             }
         }
         "ltspice" => {
-            let rt = ctx.root.join("re/runtime");
+            let rt = ctx.oracle.join("re/runtime");
             info.available = ctx.ltspice_script().is_file() && rt.is_dir();
             info.version = "LTspice 26.1.1 (Wine/CrossOver)".into();
             if !info.available {
@@ -142,7 +144,7 @@ pub fn detect(ctx: &Ctx, name: &str) -> EngineInfo {
         }
         "qspice" => {
             let exe = ctx
-                .root
+                .oracle
                 .join("re/runtime/qspice-bottle/drive_c/users/crossover/QSPICE/QSPICE64.exe");
             info.available = ctx.qspice_script().is_file() && exe.is_file();
             info.version = "QSPICE64 (Wine/CrossOver)".into();
@@ -322,7 +324,7 @@ pub fn run(
         status: Status::Fail,
         wall_s: 0.0,
         proc_s: None,
-        load1: (mode == Mode::Default).then(load_average).flatten(),
+        load1: mode.timed().then(load_average).flatten(),
         engine_s: None,
         points: 0,
         iterations: None,

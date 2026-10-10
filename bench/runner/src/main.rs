@@ -12,7 +12,9 @@ mod case;
 mod dialect;
 mod engine;
 mod metrics;
+mod pareto;
 mod report;
+mod svgplot;
 mod truth;
 mod wave;
 
@@ -79,6 +81,31 @@ struct Args {
     /// Only run the engines (fill the cache); don't write a report.
     #[arg(long)]
     no_report: bool,
+    /// Error-vs-runtime (Pareto) evaluation instead of the default-settings benchmark: run
+    /// every engine on the accuracy-setting ladder (`dialect::SWEEP`) on the transient cases
+    /// of the representative subset (`pareto::SUBSET`, or the `--filter` matches), write
+    /// docs/bench/PARETO.md/.json and plots/pareto/, and splice the summary into the report.
+    #[arg(long)]
+    pareto: bool,
+    /// Pareto mode: timed runs under 2 s are repeated this many times (fastest kept).
+    #[arg(long, default_value_t = 3)]
+    pareto_reps: usize,
+    /// Pareto mode: cases run concurrently (each lane runs one engine at a time; max 2).
+    #[arg(long, default_value_t = 2)]
+    pareto_lanes: usize,
+    /// Pareto mode: time limit per ladder run, seconds.
+    #[arg(long, default_value_t = 120.0)]
+    pareto_timeout: f64,
+    /// Pareto mode: output markdown (a .json with the same stem is written next to it).
+    #[arg(long, default_value = "docs/bench/PARETO.md")]
+    pareto_out: PathBuf,
+    /// Checkout holding the local oracles (re/scripts/*-run and re/runtime). Default: this
+    /// checkout. Set it to the main checkout when running from a separate working copy.
+    #[arg(long)]
+    oracle_root: Option<PathBuf>,
+    /// Read-only second cache consulted on a miss (e.g. the main checkout's bench/.cache).
+    #[arg(long)]
+    ref_cache: Option<PathBuf>,
 }
 
 fn repo_root() -> PathBuf {
@@ -165,13 +192,17 @@ fn main() -> Result<()> {
         }
     };
     let ctx = Ctx {
-        root: root.clone(),
         tspice: abs(&args.tspice),
         work: abs(Path::new("bench/work")),
+        oracle: args
+            .oracle_root
+            .as_deref()
+            .map_or_else(|| root.clone(), abs),
     };
     std::fs::create_dir_all(&ctx.work)?;
     let cache = cache::Cache {
         dir: abs(&args.cache),
+        fallback: args.ref_cache.as_deref().map(abs),
     };
     let cases = case::load_cases(&abs(&args.circuits), &args.filter)?;
     eprintln!("{} cases", cases.len());
@@ -233,6 +264,32 @@ fn main() -> Result<()> {
             )
         })
         .collect();
+
+    if args.pareto {
+        let opts = pareto::Opts {
+            reps: args.pareto_reps,
+            lanes: args.pareto_lanes.min(args.lt_jobs.max(1)),
+            jobs: args.jobs,
+            lt_jobs: args.lt_jobs,
+            timeout: args.pareto_timeout,
+            out_md: abs(&args.pareto_out),
+            main_report: abs(&args.report),
+            force: args.force.clone(),
+            cached_only: args.cached_only,
+            date: now_string(),
+            machine: machine_string(),
+        };
+        return pareto::run(
+            &ctx,
+            &cache,
+            &cases,
+            !args.filter.is_empty(),
+            &engines,
+            &infos,
+            &stamps,
+            &opts,
+        );
+    }
 
     // ---- plan jobs
     let mut results: BTreeMap<String, analyze::Runs> = BTreeMap::new();
@@ -446,6 +503,7 @@ fn main() -> Result<()> {
         plots,
         total_cases: cases.len(),
         calibration: calibration.as_ref(),
+        pareto: pareto::load_summary(&report_dir),
     };
     let md = report::markdown(&inp);
     std::fs::write(&report_path, &md)?;
