@@ -30,7 +30,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 /// from every category, with an exact answer where one exists, and small enough that the
 /// tightest ladder points finish in seconds on every engine.
 pub const SUBSET: [&str; 23] = [
-    // analytic (exact reference)
+    // exact reference (analytic category, and stiff_two_tau)
     "rc_ladder_tran_8",
     "rlc_series_q2p0",
     "rlc_series_q20p0",
@@ -38,15 +38,15 @@ pub const SUBSET: [&str; 23] = [
     "lc_cheby5_step",
     "sallenkey_step",
     "stiff_two_tau",
-    // linear, large
+    // stiff
     "rc_line_1000",
     "rc_mesh_32",
+    "schmitt_bjt",
     // analog
     "bjt_classab",
     "jfet_follower",
     "opamp_noninv_g11",
     "osc_colpitts",
-    "schmitt_bjt",
     // digital
     "invchain_bsim4_20",
     "ring_bsim4_11",

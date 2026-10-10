@@ -454,9 +454,8 @@ subset (`pareto::SUBSET`, 23 cases, 1564 ladder runs):
 
 - 7 analytic cases: RC ladder, series RLC at Q = 2 and 20, a 100-period LC tank, a 5th-order
   Chebyshev LC ladder, Sallen-Key, two-time-constant stiff RC;
-- the 1000-section RC line and the 32x32 RC mesh;
-- 5 analog circuits: class-AB and JFET followers, a macromodel opamp, a Colpitts oscillator, a
-  BJT Schmitt trigger;
+- 3 more stiff cases: the 1000-section RC line, the 32x32 RC mesh and a BJT Schmitt trigger;
+- 4 analog circuits: class-AB and JFET followers, a macromodel opamp, a Colpitts oscillator;
 - 4 digital ones: BSIM4 inverter chain and ring, level-1 and MESFET rings;
 - 5 power ones: ideal-switch boost and inverting buck-boost, Cuk, Dickson pump, diode bridge.
 
