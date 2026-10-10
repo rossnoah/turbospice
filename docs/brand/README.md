@@ -76,5 +76,6 @@ The icon SVGs in `app/` are the source of truth, so edit them directly. After ch
 5. Update `app/public/brand-mark.svg`, the small logo in the title bar and on the home screen. It is a copy of `app/public/favicon.svg` with two changes:
    - Change the `viewBox` to `150 150 724 724`, which crops evenly to the icon's tile.
    - Delete the `rx="185"` corner rounding, because the app's CSS rounds the box itself.
+   - Shift the glyph's first `translate` left by about 31 units, so the solid T and its nearest stripe are centred. The faint outer stripe disappears at 18 px, so centring on the whole trail leaves the T looking off to the right.
 
    Don't zoom `favicon.svg` with CSS instead. Zooming crops the left-hand trail more than the right, so the T looks off-centre.
