@@ -10,6 +10,7 @@
 import { REF_SUFFIX, type WaveDataset } from "../model/wave";
 import { niceLogRange, niceRange, type Range } from "./axes";
 import { axisUnit, positiveMin, quantityUnit, resolveTrace, seriesRangeIn, type Quantity, type Series, type SeriesCache, type XSource } from "./data";
+import { isDigitalName } from "./logic";
 import { paneX, type PaneState, type TraceRef, type ViewState } from "./state";
 
 export interface PlotLine {
@@ -36,8 +37,19 @@ export interface AxisModel {
 /** What the horizontal axis of a pane shows. */
 export type XKind = "axis" | "param" | "nyquist" | "eye";
 
+/** One row of a logic pane: a digital signal drawn as a logic trace. */
+export interface LogicLane {
+  trace: TraceRef;
+}
+
 export interface PaneModel {
   pane: PaneState;
+  /**
+   * Logic pane (every trace a digital signal, `D(clk)`, `D(q)`): lanes of
+   * logic traces, top to bottom, in place of the y axis. The lines are
+   * still there (the analog-equivalent vectors) for cursors and hit tests.
+   */
+  logic: LogicLane[] | null;
   lines: PlotLine[];
   /** Traces whose names are not in the dataset. */
   missing: TraceRef[];
@@ -220,10 +232,22 @@ function fitX(cache: SeriesCache, lines: PlotLine[], runs: number[], log: boolea
   return log ? niceLogRange(mn, mx) : niceRange(mn, mx);
 }
 
+/**
+ * The lanes of a logic pane, or null: a pane is a logic pane when it plots
+ * against the time axis and every trace it shows is a digital signal.
+ */
+export function paneLogic(ds: WaveDataset, pane: PaneState, missing: TraceRef[], xKind: XKind): LogicLane[] | null {
+  if (ds.complex || xKind !== "axis" || !ds.runs.some((r) => r.digital?.length)) return null;
+  const shown = pane.traces.filter((t) => !missing.includes(t));
+  if (shown.length === 0 || !shown.every((t) => isDigitalName(ds, t.name))) return null;
+  return shown.map((trace) => ({ trace }));
+}
+
 export function buildPaneModel(ds: WaveDataset, cache: SeriesCache, s: ViewState, pane: PaneState): PaneModel {
   const runs = selectedRuns(ds, s, pane);
   const win = windowXSource(ds, s);
   const { lines, missing } = paneLines(ds, pane, win.xs);
+  const logic = paneLogic(ds, pane, missing, win.kind);
   const nyquist = ds.complex && pane.complexMode === "nyquist";
   const xKind: XKind = nyquist ? "nyquist" : win.kind;
   let xLog = xKind === "axis" ? (s.xLog ?? ds.logX) : xKind === "param" ? !!s.xLog : false;
@@ -261,5 +285,12 @@ export function buildPaneModel(ds: WaveDataset, cache: SeriesCache, s: ViewState
     axes[1] = null;
     for (const l of lines) l.axis = 0;
   }
-  return { pane, lines, missing, x, xLog, xUnit, xKind, xLabel, xTick: xLog ? null : pane.ticks.x, axes, runs, stepCount: ds.runs.length };
+  if (logic) {
+    // Lanes instead of a y axis; a fixed scale keeps the cursor machinery
+    // (which reads the analog-equivalent vectors) working.
+    axes[0] = { unit: "", range: { min: -0.1, max: 1.1 }, label: "", log: false, tick: null };
+    axes[1] = null;
+    for (const l of lines) l.axis = 0;
+  }
+  return { pane, logic, lines, missing, x, xLog, xUnit, xKind, xLabel, xTick: xLog ? null : pane.ticks.x, axes, runs, stepCount: ds.runs.length };
 }

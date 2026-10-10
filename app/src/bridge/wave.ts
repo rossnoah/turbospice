@@ -5,7 +5,7 @@
  */
 import { invoke } from "@tauri-apps/api/core";
 import { cleanVariableNames, type WaveDataset, type WaveLazy } from "../model/wave";
-import { bridge, isTauri } from "./index";
+import { attachDigital, bridge, isTauri } from "./index";
 import { decodeWaveBin } from "./wavebin";
 
 export interface FftRequest {
@@ -85,7 +85,7 @@ export async function openWaveformLazy(path: string): Promise<WaveDataset> {
   if (!isTauri) return bridge.openWaveform(path);
   const buf = await invoke<ArrayBuffer>("wave_open_lazy", { path });
   const header = peekHeader(buf);
-  return cleanVariableNames(header.lazy ? decodeLazy(buf, path) : decodeWaveBin(buf, path));
+  return attachDigital(bridge, cleanVariableNames(header.lazy ? decodeLazy(buf, path) : decodeWaveBin(buf, path)), path);
 }
 
 function peekHeader(buf: ArrayBuffer): { lazy?: boolean } {

@@ -1,6 +1,6 @@
 //! Circuit setup, Newton iteration and the DC operating-point strategy chain.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use num_complex::Complex64;
@@ -116,6 +116,9 @@ pub struct Engine {
     pub gfloat: f64,
     /// Setup warnings (topology check).
     pub warnings: Vec<String>,
+    /// Analog nodes that analog elements use and that are also named as
+    /// `.digital` nets (not bridge nodes): the elements don't see the logic.
+    pub mixed_nets: Vec<String>,
     /// Unknown that failed to converge in the last failed Newton solve.
     pub last_trouble: Option<String>,
     /// Round-off floor of the currents in the last loaded matrix,
@@ -597,6 +600,21 @@ impl Engine {
             pin_wires.extend(g.driven_nodes().into_iter().map(|n| (n, 0)));
             Some(g)
         };
+        // analog elements on a node named like a digital net: the two are
+        // separate namespaces (docs/spec/digital.md section 1), so the
+        // element doesn't see the logic signal; say so
+        let mixed = mixed_nets(ckt, &renamed);
+        let mut mixed_warnings: Vec<String> = mixed
+            .iter()
+            .map(|(net, els)| {
+                format!(
+                    "{} on node {net}, which is also a .digital net: logic nets and analog nodes are separate, so {} not connected to the logic signal D({net}); connect through an a2d or d2a bridge.",
+                    els.join(", "),
+                    if els.len() == 1 { "it is" } else { "they are" },
+                )
+            })
+            .collect();
+        let mixed_nets: Vec<String> = mixed.into_iter().map(|(n, _)| n).collect();
         let nonlinear_l: Vec<String> = renamed
             .iter()
             .filter(|e| {
@@ -630,9 +648,45 @@ impl Engine {
                         .unwrap_or_else(|| format!("#{n}"))
                 }
             };
-            let topo =
-                crate::topology::analyze(&renamed, &pin_wires, &grounded, n_nodes, &node_name)
-                    .map_err(SimError::Setup)?;
+            // analog nodes that only name `.digital` nets (subcircuit ports
+            // of logic parts) and that no element touches: not worth a
+            // warning
+            let mut touched = vec![false; n_nodes];
+            for e in &renamed {
+                for &x in &e.nodes {
+                    if let Some(t) = touched.get_mut(x as usize) {
+                        *t = true;
+                    }
+                }
+            }
+            for &(a, b) in &pin_wires {
+                for x in [a, b] {
+                    if let Some(t) = touched.get_mut(x) {
+                        *t = true;
+                    }
+                }
+            }
+            let dig_nets: std::collections::HashSet<&str> = ckt
+                .digital
+                .insts
+                .iter()
+                .flat_map(|i| i.pins.iter())
+                .filter_map(|p| match p {
+                    tspice_netlist::circuit::DigitalPin::Net(n) => Some(n.iter()),
+                    _ => None,
+                })
+                .flatten()
+                .map(String::as_str)
+                .collect();
+            let unnamed = |n: usize| {
+                !touched.get(n).copied().unwrap_or(true)
+                    && n < ckt.nodes.len()
+                    && dig_nets.contains(ckt.nodes[n].as_str())
+            };
+            let topo = crate::topology::analyze_with(
+                &renamed, &pin_wires, &grounded, n_nodes, &node_name, &unnamed,
+            )
+            .map_err(SimError::Setup)?;
             float_nodes = topo.float_nodes;
             isolated_nodes = topo.isolated_nodes;
             warnings = topo.warnings;
@@ -863,7 +917,11 @@ impl Engine {
             islands,
             float_diag_ac,
             gfloat: o.gfloat.min(o.gmin),
-            warnings,
+            warnings: {
+                warnings.append(&mut mixed_warnings);
+                warnings
+            },
+            mixed_nets,
             last_trouble: None,
             i_floor: 0.0,
             debug_newton: std::env::var_os("TSPICE_DEBUG_NEWTON").is_some(),
@@ -2097,4 +2155,47 @@ fn leak_islands(
         });
     }
     out
+}
+
+/// Analog nodes that an analog element connects to and that also name a
+/// `.digital` net (and aren't the analog side of a bridge), with the
+/// elements on each, in node order.
+fn mixed_nets(
+    ckt: &FlatCircuit,
+    elements: &[tspice_netlist::circuit::Element],
+) -> Vec<(String, Vec<String>)> {
+    use tspice_netlist::circuit::DigitalPin;
+    if ckt.digital.is_empty() {
+        return Vec::new();
+    }
+    let mut nets: std::collections::HashSet<&str> = std::collections::HashSet::new();
+    let mut bridge = std::collections::HashSet::new();
+    for i in &ckt.digital.insts {
+        for p in &i.pins {
+            match p {
+                DigitalPin::Net(n) => nets.extend(n.iter().map(String::as_str)),
+                DigitalPin::Node(n) => {
+                    bridge.insert(*n as usize);
+                }
+            }
+        }
+    }
+    let mut on: BTreeMap<usize, Vec<String>> = BTreeMap::new();
+    for e in elements {
+        for &x in &e.nodes {
+            let x = x as usize;
+            if x == 0 || x >= ckt.nodes.len() || bridge.contains(&x) {
+                continue;
+            }
+            if nets.contains(ckt.nodes[x].as_str()) {
+                let v = on.entry(x).or_default();
+                if !v.contains(&e.name) {
+                    v.push(e.name.clone());
+                }
+            }
+        }
+    }
+    on.into_iter()
+        .map(|(n, els)| (ckt.nodes[n].clone(), els))
+        .collect()
 }

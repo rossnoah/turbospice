@@ -382,7 +382,7 @@ export class SchematicController extends DocController implements EditorHost {
   }
 
   /**
-   * Nets plotted as node voltages in the results, lower-case result name →
+   * Nets plotted as node voltages (or logic traces, `D(net)`) in the results, lower-case result name →
    * trace colour (G-14: LTspice draws a plotted net in its trace colour).
    * Differential and expression traces colour nothing.
    */
@@ -392,7 +392,8 @@ export class SchematicController extends DocController implements EditorHost {
     const list = root(this).probeSink?.plotted?.() ?? [];
     const out = new Map<string, string>();
     for (const t of list) {
-      const m = /^\s*V\(\s*([^,()\s]+)\s*\)\s*$/i.exec(t.name);
+      // node voltages, and logic traces of digital nets
+      const m = /^\s*[VD]\(\s*([^,()\s]+)\s*\)\s*$/i.exec(t.name);
       if (m && !out.has(m[1].toLowerCase())) out.set(m[1].toLowerCase(), t.color);
     }
     return out;

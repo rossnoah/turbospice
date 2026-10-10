@@ -34,8 +34,8 @@ export interface ReadoutRow {
   index?: 0 | 1;
   label: string;
   cells: string[];
-  /** The unformatted values behind `cells` (null where a cell is blank). */
-  vals: ({ v: number; unit: string } | null)[];
+  /** The unformatted values behind `cells` (null where a cell is blank); `text` replaces the number (logic values). */
+  vals: ({ v: number; unit: string; text?: string } | null)[];
 }
 
 export interface ReadoutGrid {
@@ -74,24 +74,25 @@ export function readoutGrid(a: CursorReading | null, b: CursorReading | null, op
   const xv = readings.find((r) => r.xValue)?.xValue;
   const cols = [xHeader(first.xUnit), ...(xv ? [xv.label === "x" ? "X value" : xv.label] : []), ...labels.map((l) => COL_NAMES[l] ?? l)];
   const val = (r: CursorReading, l: string) => r.values.find((v) => v.label === l);
-  const num = (v: number | undefined, unit: string) => (v === undefined || !Number.isFinite(v) ? null : { v, unit });
+  const num = (v: number | undefined, unit: string, text?: string) => (text !== undefined ? { v: v ?? NaN, unit, text } : v === undefined || !Number.isFinite(v) ? null : { v, unit });
   /** A row from its values: cells are their formatted text. */
   const row = (kind: ReadoutRow["kind"], label: string, vals: ReadoutRow["vals"], index?: 0 | 1): ReadoutRow => ({
     kind,
     ...(index !== undefined ? { index } : {}),
     label,
-    cells: vals.map((n) => (n ? fmtReadout(n.v, n.unit) : "")),
+    cells: vals.map((n) => (n ? (n.text ?? fmtReadout(n.v, n.unit)) : "")),
     vals,
   });
   const rows: ReadoutRow[] = readings.map((r) =>
-    row("cursor", String(r.index + 1), [num(r.x, r.xUnit), ...(xv ? [num(r.xValue?.value, r.xValue?.unit ?? "")] : []), ...labels.map((l) => num(val(r, l)?.value, val(r, l)?.unit ?? ""))], r.index),
+    row("cursor", String(r.index + 1), [num(r.x, r.xUnit), ...(xv ? [num(r.xValue?.value, r.xValue?.unit ?? "")] : []), ...labels.map((l) => num(val(r, l)?.value, val(r, l)?.unit ?? "", val(r, l)?.text))], r.index),
   );
   if (a && b) {
     const dx = b.x - a.x;
     const same = (l: string) => {
       const va = val(a, l);
       const vb = val(b, l);
-      return va && vb && va.unit === vb.unit ? { d: vb.value - va.value, unit: va.unit } : null;
+      // logic values have no difference or slope
+      return va && vb && va.unit === vb.unit && va.text === undefined && vb.text === undefined ? { d: vb.value - va.value, unit: va.unit } : null;
     };
     const dxv = a.xValue && b.xValue && a.xValue.unit === b.xValue.unit ? b.xValue.value - a.xValue.value : undefined;
     rows.push(row("delta", "Δ", [num(dx, a.xUnit), ...(xv ? [num(dxv, a.xValue?.unit ?? "")] : []), ...labels.map((l) => num(same(l)?.d, same(l)?.unit ?? ""))]));
@@ -130,8 +131,9 @@ export function readoutTable(grid: ReadoutGrid, digits = DIGITS): ReadoutTable {
   const delta = grid.rows.find((r) => r.kind === "delta");
   // dB and degrees keep a fixed number of decimals so a column lines up
   // ("−21.00 dB" under "−0.51 dB"); one fewer with fewer digits (narrow dock).
-  const fmt = (n: { v: number; unit: string } | null | undefined) => {
+  const fmt = (n: { v: number; unit: string; text?: string } | null | undefined) => {
     if (!n) return "";
+    if (n.text !== undefined) return n.text;
     if (n.unit !== "dB" && n.unit !== "°") return fmtReadout(n.v, n.unit, digits);
     const t = n.v.toFixed(Math.max(0, Math.min(3, digits - 2)));
     const num = /^-0\.?0*$/.test(t) ? t.slice(1) : t.replace(/^-/, "−");
@@ -307,8 +309,8 @@ function CardReadout({ grid, readings, doc, docked }: { grid: ReadoutGrid; readi
 const LT_NAMES: Record<string, string> = { Time: "Horz", Value: "Vert", X: "Horz", "X value": "X", "Grp delay": "Group Delay" };
 
 /** LTspice-style number: 6 significant digits, no space before the unit, ASCII minus. */
-function ltFmt(n: { v: number; unit: string } | null | undefined): string | null {
-  return n ? asciiMinus(formatEngLabel(n.v, n.unit, 6)) : null;
+function ltFmt(n: { v: number; unit: string; text?: string } | null | undefined): string | null {
+  return n ? (n.text ?? asciiMinus(formatEngLabel(n.v, n.unit, 6))) : null;
 }
 
 /** Fields into LTspice's rows: Horz + Vert on one row; with several values, x alone then values in pairs. */

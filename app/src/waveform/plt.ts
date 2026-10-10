@@ -216,9 +216,15 @@ export function applyPlotSettings(base: ViewState, doc: PlotSettingsDoc, ds: Wav
       const v = get(pp.props, "TraceColors");
       return v?.kind === "raw" || v?.kind === "str" ? v.value.trim().split(/\s+/) : [];
     })();
+    // Bus radix per trace (TurboSpice extension): `-` keeps the default.
+    const radixes = (() => {
+      const v = get(pp.props, "TraceRadix");
+      return v?.kind === "raw" || v?.kind === "str" ? v.value.trim().split(/\s+/) : [];
+    })();
     let ti = 0;
     for (const t of tv?.kind === "traces" ? tv.value : []) {
       const expr = t.expr.trim();
+      const r = radixes[ti];
       const c = colors[ti++];
       if (!expr) continue;
       if (resolveTrace(ds, expr) === null) {
@@ -229,6 +235,7 @@ export function applyPlotSettings(base: ViewState, doc: PlotSettingsDoc, ds: Wav
       const tr: PaneState["traces"][number] = { id: `${pane.id}t${pane.traces.length}`, name: expr, color: color++ % 10 };
       if (c && /^\d+$/.test(c)) tr.color = Number(c) % 10;
       else if (c && /^#[0-9a-f]{6}$/i.test(c)) tr.rgb = c;
+      if (r === "hex" || r === "dec" || r === "sdec" || r === "bin") tr.radix = r;
       pane.traces.push(tr);
     }
     if (!x) {
@@ -386,6 +393,7 @@ export function sectionFor(state: ViewState, ds: WaveDataset, cache: SeriesCache
       return t.rgb ? t.rgb : t.color === def ? null : String(t.color);
     });
     if (cols.some((c) => c !== null)) props.push({ key: "TraceColors", value: { kind: "raw", value: cols.map((c, i) => c ?? String((color - cols.length + i) % 10)).join(" ") } });
+    if (pane.traces.some((t) => t.radix)) props.push({ key: "TraceRadix", value: { kind: "raw", value: pane.traces.map((t) => t.radix ?? "-").join(" ") } });
     if (state.xExpr && win.kind === "param") props.push({ key: "Parametric", value: { kind: "str", value: state.xExpr } });
     // A range is "manual" (flag 1) only when it differs from what autoscaling gives.
     const runs = selectedRuns(ds, state, pane);

@@ -44,6 +44,7 @@ import { dismissToast, notify, type ToastAction } from "../ui/toast";
 import { Emitter, Store } from "../util/store";
 import { WaveformController } from "../waveform";
 import { LiveDataset } from "../waveform/live";
+import { probeExpr } from "../waveform/logic";
 import { plotColors } from "../waveform/prefs";
 import type { DocController } from "../workspace/types";
 import { workspace } from "../workspace/workspace";
@@ -890,12 +891,13 @@ export function connectProbes(src: DocController, wave: WaveformController): voi
       const C = plotColors();
       return wave.state.panes.flatMap((p) => p.traces.map((t) => ({ name: t.name, color: C.trace(t.color, t.rgb) })));
     },
-    add: (exprs) => withSubcircuitOffer(exprs, wave.addTraces(exprs)),
+    // A probed logic net plots its logic trace, D(net).
+    add: (exprs) => withSubcircuitOffer(exprs, wave.addTraces(exprs.map((e) => probeExpr(wave.ds, e)))),
     // Probing the same target twice: plot it alone in the active pane (P1-17).
     replace: (exprs) => {
       const pane = wave.state.panes.find((p) => p.id === wave.state.activePane);
       for (const t of pane?.traces ?? []) wave.removeTrace(t.id);
-      return withSubcircuitOffer(exprs, wave.addTraces(exprs));
+      return withSubcircuitOffer(exprs, wave.addTraces(exprs.map((e) => probeExpr(wave.ds, e))));
     },
   });
 }

@@ -4,6 +4,7 @@
 mod build;
 mod devices;
 mod digital;
+pub(crate) use digital::semicolon_list as digital_semicolon_list;
 mod directives;
 mod frame;
 mod load;

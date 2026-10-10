@@ -6,5 +6,6 @@
   {"file": "fullbridge_rectifier.asc", "title": "Full-bridge rectifier", "category": "Power", "description": "Four-diode bridge from a floating 12 V / 60 Hz source into a 470 uF reservoir and 100 ohm load; .meas reports average output and ripple."},
   {"file": "divider_op.asc", "title": "Voltage divider (.op)", "category": "Basics", "description": "DC operating point of a resistive divider; hover nets to read voltages."},
   {"file": "rc_step_sweep.asc", "title": "RC step sweep (.step)", "category": "Basics", "description": "Step response of an RC for three resistor values in one run."},
+  {"file": "counter_dac_rc.asc", "title": "Counter-driven DAC into an RC", "category": "Mixed signal", "description": "Event-driven logic: a 1 MHz clock drives a 4-bit counter and DAC; an RC smooths the staircase. Probe the logic wires for logic traces; .meas times the clock and the counter wrap at exact edges."},
   {"file": "ce_amplifier.asc", "title": "Common-emitter amplifier", "category": "Amplifiers", "description": "A biased NPN stage with a gain of about -4.7."}
 ]

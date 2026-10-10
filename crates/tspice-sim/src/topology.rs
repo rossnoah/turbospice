@@ -159,6 +159,21 @@ pub fn analyze(
     n_nodes: usize,
     node_name: &dyn Fn(usize) -> String,
 ) -> Result<Topology, String> {
+    analyze_with(elements, wires, grounded, n_nodes, node_name, &|_| false)
+}
+
+/// [`analyze`], leaving the nodes for which `unnamed` holds out of the
+/// "no path to ground" warning (they still get their gfloat): the analog
+/// nodes of `.digital` nets that no element touches, which a subcircuit
+/// port creates.
+pub fn analyze_with(
+    elements: &[Element],
+    wires: &[(usize, usize)],
+    grounded: &[usize],
+    n_nodes: usize,
+    node_name: &dyn Fn(usize) -> String,
+    unnamed: &dyn Fn(usize) -> bool,
+) -> Result<Topology, String> {
     let mut topo = Topology::default();
     // voltage-source loops
     {
@@ -317,11 +332,17 @@ pub fn analyze(
         }
     }
     if !isolated.is_empty() {
-        let names: Vec<String> = isolated.values().map(|&n| node_name(n)).collect();
-        topo.warnings.push(format!(
-            "Node(s) {} have no path to ground; gfloat is added to ground.",
-            names.join(", ")
-        ));
+        let names: Vec<String> = isolated
+            .values()
+            .filter(|&&n| !unnamed(n))
+            .map(|&n| node_name(n))
+            .collect();
+        if !names.is_empty() {
+            topo.warnings.push(format!(
+                "Node(s) {} have no path to ground; gfloat is added to ground.",
+                names.join(", ")
+            ));
+        }
         floats.extend(isolated.values().copied());
         topo.isolated_nodes = isolated.values().copied().collect();
     }

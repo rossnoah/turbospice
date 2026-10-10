@@ -39,6 +39,8 @@ import {
   MoveRight,
   Circle,
   Save,
+  Binary,
+  ListTree,
 } from "lucide-react";
 import { executeCommand } from "../commands/registry";
 import { commandKeyText, platformText } from "../commands/platformText";
@@ -47,6 +49,7 @@ import { openXAxisDialog, openYAxisDialog } from "./AxisDialogs";
 import type { WaveformController } from "./controller";
 import type { MenuItem } from "./ContextMenu";
 import { openFftDialog } from "./FftDialog";
+import { digitalFor, RADIXES } from "./logic";
 import { plotColors } from "./prefs";
 import { findTrace } from "./state";
 import { openTraceEditDialog } from "./TraceEditDialog";
@@ -96,6 +99,21 @@ export function traceMenu(doc: WaveformController, traceId: string): MenuItem[] 
   const c1 = s.cursors[1]?.traceId === traceId;
   const others = s.panes.filter((p) => p.id !== hit.pane.id);
   const C = plotColors();
+  // A digital bus: how its values are written, and its bits.
+  const bus = doc.paneModel(hit.pane).logic ? digitalFor(doc.ds, doc.runs(hit.pane.id)[0] ?? 0, hit.trace.name) : null;
+  const busItems: MenuItem[] =
+    bus && bus.width > 1
+      ? [
+          {
+            id: "radix",
+            label: "Bus Values",
+            icon: Binary,
+            iconColor: IC.blue,
+            submenu: RADIXES.map((r) => ({ label: r.label, checked: (hit.trace.radix ?? "hex") === r.id, onClick: () => doc.setRadix(traceId, r.id) })),
+          },
+          { id: "expandBus", label: "Expand Bus Bits", icon: ListTree, iconColor: IC.green, disabled: !bus.bits.length, onClick: () => doc.expandBus(traceId) },
+        ]
+      : [];
   return [
     { id: "edit", label: "Edit Expression…", icon: Pencil, iconColor: IC.blue, onClick: () => void openTraceEditDialog(doc, traceId) },
     {
@@ -137,6 +155,7 @@ export function traceMenu(doc: WaveformController, traceId: string): MenuItem[] 
         { label: "Copy to New Pane", icon: Copy, onClick: () => doc.moveTrace(traceId, "new", true) },
       ],
     },
+    ...busItems,
     { separator: true },
     { id: "integrate", label: "Integrate (Average, RMS)", icon: Sigma, iconColor: IC.teal, shortcut: platformText("Ctrl+Click"), onClick: () => void doc.integrate(traceId) },
     { id: "probe", label: "Highlight in Schematic", icon: Highlighter, iconColor: IC.gold, shortcut: platformText("Alt+Click"), onClick: () => doc.requestCrossProbe(traceId) },

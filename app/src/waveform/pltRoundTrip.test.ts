@@ -77,7 +77,7 @@ describe(".plt round trip", () => {
               weight: 2,
               y: { min: -1, max: 3 },
               ticks: { x: 0.0005, y: 0.5, y2: null },
-              traces: p.traces.map((t, k) => (k === 1 ? { ...t, rgb: "#ff8800" } : t)),
+              traces: p.traces.map((t, k) => (k === 1 ? { ...t, rgb: "#ff8800" } : { ...t, radix: "sdec" as const })),
               annotations: [
                 { id: "a1", kind: "text" as const, x1: 0.001, y1: 1.5, x2: 0.001, y2: 1.5, text: "peak", size: 14, color: "#d13438" },
                 { id: "a2", kind: "arrow" as const, x1: 0.001, y1: 1, x2: 0.002, y2: 2, style: "dash" as const },
@@ -99,6 +99,9 @@ describe(".plt round trip", () => {
     expect(text1).toContain('Circle: "#2b7cd3" 2 0 (0.0015,0.5) (0.002,1.5)');
     expect(back.panes[0].weight).toBe(2);
     expect(back.panes[0].traces[1].rgb).toBe("#ff8800");
+    expect(text1).toContain("TraceRadix: sdec -");
+    expect(back.panes[0].traces[0].radix).toBe("sdec");
+    expect(back.panes[0].traces[1].radix).toBeUndefined();
     expect(back.panes[0].ticks.y).toBe(0.5);
     expect(back.panes[0].annotations.map((a) => a.kind)).toEqual(["text", "arrow", "box", "ellipse", "line"]);
     expect(back.panes[0].annotations[0].text).toBe("peak");

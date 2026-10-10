@@ -62,7 +62,16 @@ ud d2a drv q[0] rout=1m trise=1n
   Its digital nets are local (`x1:q`) except those named after a port, which connect to the
   digital net of the same name outside (`X1 clk o1 tog` with port `c` makes the block's `c`
   the outer digital net `clk`). The ports still create analog nodes of those names, which
-  stay unconnected if only digital nets use them.
+  stay unconnected if only digital nets use them (no "no path to ground" warning for them).
+- An analog element on a node that is also named as a digital net (not a bridge's analog
+  side), say `R1 clk 0 1k` next to a clock driving the digital net `clk`, is not connected
+  to the logic: the run warns, naming the elements and the net, and the results carry the
+  net names in the meta entry `MixedNets` (a schematic probe of such a net plots `V(net)`,
+  not `D(net)`).
+- A digital net that a primitive reads but nothing drives floats (`Z`), so the inputs on it
+  read `X`; the run warns, listing those nets.
+- `data=` lists: a `;` directly after a list item starts a comment and cuts the list; the
+  parser warns (also when the `;` is on a `+` continuation line).
 - Several `.digital` blocks are merged; models are global across blocks.
 
 ### 2.1 Logic models
@@ -108,7 +117,7 @@ default 0; `ic=x` starts unknown) and have optional asynchronous, active-high `r
 | `cmp` | y a[w] b[w2] | unsigned compare, `op=lt` (default), `le`, `eq`, `ne`, `gt`, `ge` |
 | `const` | y[w] | `value=<integer>`, `value=x`, `value=z` |
 | `ram` | dout[w] addr[k] din[w] we clk | write on the rising clock edge while we = 1, read asynchronously; k <= 16; `data=` initial words, `ic=` fill value |
-| `rom` | dout[w] addr[k] | `data=w0,w1,...` (decimal, `0x..`, `0b..`; separated by commas or spaces, never `;`, which starts a comment), `ic=` fill value |
+| `rom` | dout[w] addr[k] | `data=w0,w1,...` (decimal, `0x..`, `0b..`; separated by commas or spaces, never `;`, which starts a comment: `data=1;2` warns), `ic=` fill value |
 | `clock` | y | `period`, `duty` (0.5), `delay` (0): low until `delay`, then high for duty*period at the start of each period |
 | `a2d` | y node | see 4.2 |
 | `adc` | q[w] node [clk] | continuous (no clk, crossings located like `a2d`) or sampled on the rising clk edge |
@@ -164,8 +173,15 @@ time, so Newton iterations never evaluate logic.
   analog-to-digital event invalidates the look-ahead, which is then redone. The look-ahead
   evaluates only the primitives whose outputs can reach a `d2a`/`dac` (or that sample an
   analog node), so a free-running clock with no path to the analog side costs nothing
-  there. A clock that does reach a `d2a` through logic that blocks it (an AND with a 0
-  enable) still makes each look-ahead run to its budget of 50,000 events.
+  there. Logic that is blocked from the present state is skipped as well: a net is
+  *quiet* when nothing is scheduled on it and every process driving it is quiet (no timer
+  pending, and either all its inputs quiet or its output fixed by quiet inputs: an AND/NAND
+  with a steady 0, an OR/NOR with a steady 1, a `tbuf` with a steady low enable, a `mux`
+  whose select and selected word are steady, a flip-flop, counter or shift register whose
+  clock and reset are steady, a latch with a steady low enable). A clock behind an AND
+  with a 0 enable therefore costs the look-ahead nothing; an analog-to-digital event that
+  could open the gate redoes the look-ahead. A look-ahead still stops after 50,000 events
+  (and asks for a breakpoint where it got to).
 - An output change caused by an input crossing cannot start before the time point that
   located the crossing. That point lies after the crossing, by about `ttol`/10 and at most
   `ttol`. So a path from `a2d` to `d2a` whose total delay is shorter than that gap (zero
@@ -204,9 +220,15 @@ time, so Newton iterations never evaluate logic.
   limit), so the step is drawn between that point and the next, as the `d2a` drive ramps.
   Subcircuit-internal nets are hidden by default, like internal nodes (`.save D(x1:*)`).
 - **`.meas`** can use `D(net)` (and `D(bus)`). `d(expr)` is still the derivative; `d(name)`
-  is the digital vector when one exists by that name. `.meas` works on the analog-equivalent
-  vectors, so a `when D(a)=0.5` interpolates the edge across the analog step that contains
-  it and is not exact in time; the change lists are.
+  is the digital vector when one exists by that name. A condition comparing a plain
+  `D(net)` with a constant (`WHEN D(a)=0.5`, `TRIG D(clk) VAL=0.5 RISE=2`) is evaluated on
+  the change list, so its crossings are at the exact change times (a value change is a
+  vertical step; X and Z read 0.5, a bus with X or Z bits -1). `FIND D(net)` reads the
+  change list too (the value after any change at that instant), and `AVG`/`RMS`/`INTEG`/
+  `MAX`/`MIN`/`PP` of a plain `D(net)` integrate the step function exactly (`AVG D(pwm)` is
+  the duty cycle; zero-time glitches are not extremes). Any other expression of `D(...)`
+  vectors is evaluated on the analog-equivalent vectors, interpolated between time points
+  like any trace.
 
 ## 6. User blocks (scaffold, `blocks` feature)
 
@@ -231,8 +253,30 @@ host, the WIT interface and SDKs, generated symbols, the MCP `block_*` tools.
 
 - `.savestate`/`.loadstate` do not save the logic state.
 - The `.tsw` results store carries the change lists (`DIGI` records, printed by
-  `tspice query --digital`). The `.db` export, the MCP tools and the app viewer do not carry
-  them yet; they see the `D(...)` vectors.
+  `tspice query --digital`); the app reads them through the engine call `wave_digital`
+  (see section 8). The `.db` export and the MCP tools do not carry them yet; they see the
+  `D(...)` vectors.
 - No `cout`, no supply-referenced outputs (levels are against ground), no drive strengths.
 - No user-defined blocks beyond the scaffold of section 6: the WASM plugin ABI (milestone 2)
   and the Verilog subset front end are future work.
+
+## 8. In the app
+
+- **Logic parts.** `library/sym/Logic/` holds our own symbols (gates, inverter, buffer,
+  tri-state, D/T flip-flops, a 4-bit counter, clock, 2:1 mux, constant 0/1, D/A and A/D
+  bridges, a 4-bit DAC and ADC), each a subcircuit of `library/sub/tsd_logic.lib` whose
+  body is a `.digital` block (generated by `library/tools/gen_logic.py`). A subcircuit's
+  ports are digital nets, so the wires between logic parts are digital nets; the bridges
+  connect them to analog parts. The analog nodes those ports create are not reported as
+  having no path to ground. Example: `examples/counter_dac_rc.asc`.
+- **Logic traces.** Opening transient results also loads the change lists (`wave_digital`:
+  the `.tsw` next to the `.raw`, unless it is older than the `.raw`). A pane whose traces
+  are all digital signals is drawn as logic lanes: a bit as 0/1 levels, X hatched red, Z a
+  dashed mid-level line; a bus as value boxes in hexadecimal (per trace: decimal, signed,
+  binary; trace menu Bus Values), with Expand Bus Bits. Changes closer than a pixel are a
+  filled band. Probing a digital net on the schematic plots `D(net)`; digital and analog
+  traces go to separate panes.
+- **Cursors** on a logic trace read its value from the change list (no Δ or slope), step
+  from edge to edge with the arrow keys, and snap to edges when dragged.
+- **Netlist editor**: `.digital` blocks are highlighted (primitives, bus ranges, the analog
+  node of a bridge), with completion and hover docs for primitives and parameters.

@@ -9,6 +9,7 @@ import { cleanMultiple } from "../util/units";
 import { Scale, asciiMinus, formatEngLabel, formatLinearTicks, formatScaledTicks, isPlainUnit, linearMinors, linearTicks, logTicks, siPrefixFor, type Ticks } from "./axes";
 import { interpAt, runLabel, type SeriesCache } from "./data";
 import { decimate } from "./decimate";
+import { drawLogicLanes, laneAt, logicLanes } from "./logicRender";
 import type { PaneModel, PlotLine } from "./plotmodel";
 import { lineSeries } from "./plotmodel";
 import { APP_STYLE, DEFAULT_PREFS, plotColors, wavePrefs, type PlotColors, type PlotStyle } from "./prefs";
@@ -356,7 +357,8 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
   const xt = xTicks(m, g);
   const ax0 = m.axes[0];
   const ax1 = m.axes[1];
-  const yt0 = ax0 ? yTicks(ax0.range.min, ax0.range.max, g, ax0.log, ax0.tick) : null;
+  // A logic pane has lanes instead of a y axis: no y ticks or y grid.
+  const yt0 = ax0 && !m.logic ? yTicks(ax0.range.min, ax0.range.max, g, ax0.log, ax0.tick) : null;
   const yt1 = ax1 ? yTicks(ax1.range.min, ax1.range.max, g, ax1.log, ax1.tick) : null;
 
   // Grid (snapped to device pixels for crisp 1px lines).
@@ -531,7 +533,13 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
   const stepped = m.stepCount > 1;
   const traceIds = [...new Set(m.lines.map((l) => l.trace.id))];
   // Inactive traces first, then the active trace on top.
-  const ordered = [...m.lines].sort((a, b) => Number(a.trace.id === o.activeTrace) - Number(b.trace.id === o.activeTrace));
+  const ordered = m.logic ? [] : [...m.lines].sort((a, b) => Number(a.trace.id === o.activeTrace) - Number(b.trace.id === o.activeTrace));
+  if (m.logic) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const run = o.cursorRun && m.runs.includes(o.cursorRun.run) ? o.cursorRun.run : (m.runs[0] ?? 0);
+    drawLogicLanes(ctx, g, m, cache, sc, { colors: C, width: traceW, activeTrace: o.activeTrace, run });
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
   for (const line of ordered) {
     const ys = sc.y[line.axis];
     if (!ys) continue;
@@ -560,11 +568,14 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
   // Annotations.
   if (o.annotations?.length) drawAnnotations(ctx, g, sc, o.annotations, o.selectedAnnotation ?? null, C, font);
 
+  // Lane names of a logic pane, in the margin where the y labels would be.
+  if (m.logic) drawLogicLabels(ctx, g, m, C);
+
   // Off-scale badges (P2-50).
-  if (o.badges !== false) drawBadges(ctx, g, sc, m, cache, C, font);
+  if (o.badges !== false && !m.logic) drawBadges(ctx, g, sc, m, cache, C, font);
 
   // .step legend inside the plot (Annotate Steps, P1-40).
-  if (o.stepLegend && m.runs.length > 1 && m.lines.length) drawStepLegend(ctx, g, m, C, o.stepLegend.labels, font);
+  if (o.stepLegend && m.runs.length > 1 && m.lines.length && !m.logic) drawStepLegend(ctx, g, m, C, o.stepLegend.labels, font);
 
   // Cursors.
   for (const c of o.cursors) drawCursor(ctx, g, sc, c, font, C, o.cursorWidth ?? prefs.cursorWidth);
@@ -598,6 +609,28 @@ export function drawPane(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, c
     ctx.textBaseline = mk.label === "max" ? "bottom" : "top";
     ctx.textAlign = "center";
     ctx.fillText(mk.label, mk.x, mk.label === "max" ? mk.y - 7 : mk.y + 7);
+  }
+}
+
+function drawLogicLabels(ctx: CanvasRenderingContext2D, g: Geom, m: PaneModel, C: PlotColors): void {
+  const lanes = m.logic ?? [];
+  const S = C.style;
+  const boxes = logicLanes(g.t, g.b, lanes.length);
+  ctx.font = plotFont(S, S.tickSize, S.tickWeight);
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  lanes.forEach((lane, i) => {
+    const box = boxes[i];
+    if (!box || box.bot - box.top < S.tickSize) return;
+    ctx.fillStyle = C.trace(lane.trace.color, lane.trace.rgb);
+    ctx.fillText(fitText(ctx, lane.trace.name, g.l - 10), g.l - 6, (box.top + box.bot) / 2);
+  });
+  // Lanes that don't fit the pane: say how many, under the last one shown.
+  const hidden = lanes.length - boxes.length;
+  if (hidden > 0) {
+    ctx.fillStyle = C.text;
+    ctx.textBaseline = "bottom";
+    ctx.fillText(`+${hidden} more`, g.l - 6, g.b);
   }
 }
 
@@ -1073,6 +1106,12 @@ export interface TraceHit {
 
 /** Nearest trace to the mouse (CSS px) within `tol` px. */
 export function hitTrace(m: PaneModel, cache: SeriesCache, sc: Scales, mx: number, my: number, tol = 6): TraceHit | null {
+  if (m.logic) {
+    const ys = sc.y[0];
+    if (!ys) return null;
+    const i = laneAt(ys.toPx(ys.max), ys.toPx(ys.min), m.logic.length, my);
+    return i >= 0 ? { traceId: m.logic[i].trace.id, run: m.runs[0] ?? 0, dist: 0 } : null;
+  }
   const xv = sc.x.fromPx(mx);
   let best: TraceHit | null = null;
   for (const line of m.lines) {

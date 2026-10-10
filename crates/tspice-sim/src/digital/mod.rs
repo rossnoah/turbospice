@@ -388,6 +388,33 @@ fn parse_data(name: &str, s: &str) -> Result<Vec<u64>, SimError> {
         .collect()
 }
 
+/// Digital nets that some primitive reads but nothing drives: they float
+/// (Z), so the inputs on them read X. Nothing ties an unconnected logic
+/// input, so this is the only sign of one.
+fn undriven_warning(topo: &Topo) -> Option<String> {
+    let mut read = vec![false; topo.net_names.len()];
+    for p in &topo.procs {
+        for &n in &p.ins {
+            read[n as usize] = true;
+        }
+    }
+    let names: Vec<&str> = (0..topo.net_names.len())
+        .filter(|&n| read[n] && topo.net_drivers[n].is_empty())
+        .map(|n| topo.net_names[n].as_str())
+        .collect();
+    if names.is_empty() {
+        return None;
+    }
+    const SHOWN: usize = 12;
+    let mut list = names[..names.len().min(SHOWN)].join(", ");
+    if names.len() > SHOWN {
+        list.push_str(&format!(" and {} more", names.len() - SHOWN));
+    }
+    Some(format!(
+        "Digital net(s) {list} have no driver: they float (Z), so the logic inputs on them read X."
+    ))
+}
+
 impl DigitalGroup {
     pub fn new(d: &DigitalNetlist) -> Result<Self, SimError> {
         let mut topo = Topo::default();
@@ -947,6 +974,9 @@ impl DigitalGroup {
             ttol_default: 1e-9,
             n_insts: d.insts.len(),
         };
+        if let Some(w) = undriven_warning(&g.topo) {
+            g.warnings.push(w);
+        }
         // the logic before any analog solution: bridges read X
         g.settle(None);
         Ok(g)
@@ -1052,6 +1082,7 @@ impl DigitalGroup {
     /// Run a copy of the kernel ahead to the next instant the analog side
     /// must stop at.
     fn lookahead(&mut self) {
+        let active = self.live_cone();
         let mut kc = self.k.clone();
         let end = kc.run_until(
             &self.topo,
@@ -1061,7 +1092,7 @@ impl DigitalGroup {
                 stop_nets: Some(&self.feeds_analog),
                 sample: &|_, _| 0.0,
                 max_events: LOOKAHEAD_EVENTS,
-                active: Some(&self.reaches_analog),
+                active: Some(&active),
             },
         );
         self.spec = match end {
@@ -1069,6 +1100,57 @@ impl DigitalGroup {
             RunEnd::Stopped(t) | RunEnd::Budget(t) | RunEnd::DeltaOverflow(t) => t,
         };
         self.spec_valid = true;
+    }
+
+    /// The processes the lookahead must evaluate: those whose outputs can
+    /// still reach a D->A bridge from the present state (plus the sampling
+    /// processes). Logic that is blocked, say a clock behind an AND whose
+    /// other input is a steady 0, is left out: it cannot move a bridge
+    /// until an analog-to-digital event changes something, and such an
+    /// event redoes the lookahead. Without this, a blocked clock would make
+    /// every lookahead run to its event budget.
+    fn live_cone(&self) -> Vec<bool> {
+        let (quiet_net, quiet_proc) = self.k.quiet(&self.topo);
+        let topo = &self.topo;
+        let mut drives: Vec<Vec<usize>> = vec![Vec::new(); topo.net_names.len()];
+        for (p, def) in topo.procs.iter().enumerate() {
+            for &d in &def.outs {
+                drives[topo.drv_net[d as usize] as usize].push(p);
+            }
+        }
+        let mut on = vec![false; topo.procs.len()];
+        let mut seen = vec![false; topo.net_names.len()];
+        let mut work: Vec<usize> = Vec::new();
+        let mut net_work: Vec<usize> = (0..topo.net_names.len())
+            .filter(|&n| self.feeds_analog[n] && !quiet_net[n])
+            .collect();
+        for (p, def) in topo.procs.iter().enumerate() {
+            if def.node.is_some() && self.reaches_analog[p] {
+                on[p] = true;
+                work.push(p);
+            }
+        }
+        loop {
+            while let Some(n) = net_work.pop() {
+                if std::mem::replace(&mut seen[n], true) {
+                    continue;
+                }
+                for &p in &drives[n] {
+                    if !on[p] && !quiet_proc[p] {
+                        on[p] = true;
+                        work.push(p);
+                    }
+                }
+            }
+            let Some(p) = work.pop() else { break };
+            for &n in &topo.procs[p].ins {
+                let n = n as usize;
+                if !seen[n] && !quiet_net[n] {
+                    net_work.push(n);
+                }
+            }
+        }
+        on
     }
 
     fn ttol(&self, r: &Receiver) -> f64 {

@@ -16,6 +16,8 @@ put("Sources", "voltage current bv bi bi2 e e2 g g2 f h load load2 battery");
 put("Semiconductors", "diode schottky zener led varactor tvsdiode npn pnp nmos pmos njf pjf nmos4 pmos4 npn2 pnp2 npn3 npn4 pnp4 lpnp mesfet");
 put("Switches", "sw csw");
 put("Lines", "tline ltline");
+// Event-driven logic (library/sym/Logic): sources first, then gates, storage, bridges.
+put("Logic", "clock tie0 tie1 and2 nand2 or2 nor2 xor2 not buffer tristate mux2 dff dffr tff counter4 d2a a2d dac4 adc4");
 
 /** Tile captions for the built-in symbols (the symbol name stays in the tooltip). */
 export const LABELS: Readonly<Record<string, string>> = {
@@ -70,6 +72,26 @@ export const LABELS: Readonly<Record<string, string>> = {
   opamp: "Op amp",
   opamp2: "Op amp (5-pin)",
   universalopamp2: "Universal op amp",
+  clock: "Clock",
+  tie0: "Logic 0",
+  tie1: "Logic 1",
+  and2: "AND",
+  nand2: "NAND",
+  or2: "OR",
+  nor2: "NOR",
+  xor2: "XOR",
+  not: "NOT",
+  buffer: "Buffer",
+  tristate: "Tri-state buffer",
+  mux2: "Mux 2:1",
+  dff: "D flop",
+  dffr: "D flop, reset",
+  tff: "T flop",
+  counter4: "Counter 4-bit",
+  d2a: "Logic to analog",
+  a2d: "Analog to logic",
+  dac4: "DAC 4-bit",
+  adc4: "ADC 4-bit",
 };
 
 const FOLDERS: Record<string, string> = {
@@ -77,6 +99,7 @@ const FOLDERS: Record<string, string> = {
   comparators: "Comparators",
   switches: "Switches",
   digital: "Digital",
+  logic: "Logic",
   specialfunctions: "Special functions",
   misc: "Misc",
   optos: "Optos",
@@ -86,7 +109,7 @@ const FOLDERS: Record<string, string> = {
 };
 
 /** Display order; other folders follow alphabetically. */
-export const CATEGORY_ORDER = ["Passives", "Sources", "Semiconductors", "Op amps", "Comparators", "Switches", "Lines", "Digital", "Special functions", "Data converters", "References", "Optos", "Misc"];
+export const CATEGORY_ORDER = ["Passives", "Sources", "Semiconductors", "Op amps", "Comparators", "Switches", "Lines", "Logic", "Digital", "Special functions", "Data converters", "References", "Optos", "Misc"];
 
 export function categoryOf(folder: string, bare: string): string {
   const f = folder.toLowerCase().split(/[\\/]+/)[0] ?? "";

@@ -15,5 +15,6 @@ the repository (MIT OR Apache-2.0).
 | `lc_resonance.asc` | Series RLC resonance |
 | `rc_step_sweep.asc` | `.step` sweep of an RC step response |
 | `ce_amplifier.asc` | Common-emitter BJT amplifier |
+| `counter_dac_rc.asc` | Mixed signal: event-driven clock, 4-bit counter and DAC (`library/sym/Logic`) into an RC filter; logic traces and `.meas` on digital edges |
 
 `index.json` lists the gallery entries (title, file, description).

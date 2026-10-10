@@ -158,7 +158,7 @@ fn block<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, lines: &[String], span: S
         if t.is_empty() || t.starts_with('*') || t.starts_with(';') {
             continue;
         }
-        // trailing `;` comments
+        // trailing `;` comments (the parser warns about `data=1;2`)
         let t = t.split_once(';').map_or(t, |(a, _)| a).trim();
         let toks = tokens(t);
         let Some(head) = toks.first() else { continue };
@@ -230,6 +230,46 @@ fn block<'s>(b: &mut Builder<'s>, inst: &Inst<'s, '_>, lines: &[String], span: S
     }
 }
 
+/// A `;` written as a list separator (`data=1;2;3`) starts a comment, so
+/// the list silently ends at the first word. `before` is the line up to
+/// the `;`, `comment` the text after it. Returns the warning if the `;`
+/// directly follows the items of a `data=` list (the only list-valued
+/// parameter) and the comment starts with a number, which is what a list
+/// separator looks like.
+pub(crate) fn semicolon_list(before: &str, comment: &str) -> Option<String> {
+    if before.ends_with(char::is_whitespace) {
+        return None;
+    }
+    let lower = before.to_ascii_lowercase();
+    let at = lower
+        .rmatch_indices("data=")
+        .map(|(i, _)| i)
+        .find(|&i| i == 0 || lower[..i].ends_with(char::is_whitespace))?;
+    let items = &before[at + 5..];
+    // still inside the list: only words, commas and blanks since `data=`
+    if items.is_empty()
+        || !items
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, ',' | ' ' | '\t'))
+    {
+        return None;
+    }
+    let next = comment.trim_start();
+    let first = next.split([';', ',', ' ', '\t']).next().unwrap_or("");
+    if !first.starts_with(|c: char| c.is_ascii_digit()) {
+        return None;
+    }
+    let last = items
+        .rsplit([',', ' ', '\t'])
+        .next()
+        .unwrap_or(items)
+        .to_string();
+    let rest: String = next.chars().take(24).collect();
+    Some(format!(
+        "`{last};{rest}`: `;` starts a comment, so the `data=` list ends at `{last}` and the rest of the line is ignored; separate list items with commas or spaces"
+    ))
+}
+
 /// Flat name of a digital net: as an analog node name would be flattened
 /// (ports give the instance's inner pin name, renamed to the outer net in
 /// `collapse_pins`), but without creating an analog node.
@@ -298,6 +338,61 @@ mod tests {
         assert_eq!(expand_bus("clk").unwrap(), vec!["clk"]);
         assert!(expand_bus("q[a]").is_none());
         assert!(expand_bus("[1]").is_none());
+    }
+
+    #[test]
+    fn semicolon_separated_list_warns() {
+        let w = semicolon_list("ur rom d[3:0] a[1:0] data=1", "2;3;4").unwrap();
+        assert!(w.contains("list ends at `1`"), "{w}");
+        assert!(semicolon_list("ur rom d a DATA=0x1f,2", "3").is_some());
+        assert!(semicolon_list("ur rom d a data=1,2 ", "a comment").is_none());
+        assert!(semicolon_list("ur rom d a data=1,2", " the table").is_none());
+        assert!(semicolon_list("u1 buf y a", "2").is_none());
+        // scalar parameters are no lists
+        assert!(semicolon_list("u1 clock y period=1u", "0.5").is_none());
+        assert!(semicolon_list("uc clock clk period=1u", "50% duty").is_none());
+        // a later parameter ends the list
+        assert!(semicolon_list("ur rom d a data=1,2 tpd=1n", "3").is_none());
+    }
+
+    #[test]
+    fn semicolon_list_in_a_block() {
+        let n = crate::parse_str(
+            "* t\n.digital\nur rom d[3:0] a[1:0] data=1;2;3;4\n.enddigital\n.tran 1u\n",
+            "t.cir",
+        );
+        let e = crate::elaborate(&n, &crate::ElabOptions::default()).unwrap();
+        let w: Vec<_> = e
+            .diagnostics
+            .iter()
+            .filter(|d| d.message.contains("starts a comment"))
+            .collect();
+        assert_eq!(w.len(), 1, "{:?}", e.diagnostics);
+        assert_eq!(w[0].severity, crate::diag::Severity::Warning);
+    }
+
+    #[test]
+    fn semicolon_list_on_a_continuation_line() {
+        let warns = |src: &str| {
+            let n = crate::parse_str(src, "t.cir");
+            let e = crate::elaborate(&n, &crate::ElabOptions::default()).unwrap();
+            e.diagnostics
+                .iter()
+                .filter(|d| d.message.contains("starts a comment"))
+                .count()
+        };
+        assert_eq!(
+            warns("* t\n.digital\nur2 rom e[3:0] f data=3,\n+ 4;5\n.enddigital\n.tran 1u\n"),
+            1
+        );
+        assert_eq!(
+            warns("* t\n.digital\nur2 rom e[3:0] f data=3;4\n+ tpd=1n\n.enddigital\n.tran 1u\n"),
+            1
+        );
+        assert_eq!(
+            warns("* t\n.digital\nuc clock clk period=1u;50% duty\n.enddigital\n.tran 1u\n"),
+            0
+        );
     }
 
     #[test]

@@ -12,6 +12,7 @@ import { autocompletion, type Completion, type CompletionContext, type Completio
 import { Text, type Extension } from "@codemirror/state";
 import { EditorView, hoverTooltip, type Tooltip } from "@codemirror/view";
 import catalogJson from "./spiceCatalog.json";
+import { DIGITAL_COMMAND_DOCS, DIGITAL_PARAMS, DIGITAL_PRIMITIVES, digitalPrimitive, inDigitalBlock } from "./digitalSyntax";
 import { DOT_COMMAND_DOCS, FUNCTION_DOCS, keywordDoc, MODEL_TYPE_DOCS, OPTION_DOCS, SOURCE_FUNCTION_DOCS } from "./spiceDocText";
 
 // ---------------------------------------------------------------- catalog
@@ -227,7 +228,7 @@ function cmdSyntaxText(c: CatalogCommand): string {
 }
 
 function commandCompletions(): Completion[] {
-  return spiceCatalog.dotCommands.flatMap((c) =>
+  const out = spiceCatalog.dotCommands.flatMap((c) =>
     [c.name, ...c.aliases].map<Completion>((label) => ({
       label,
       type: "keyword",
@@ -237,6 +238,55 @@ function commandCompletions(): Completion[] {
       boost: label === c.name ? 1 : 0,
     })),
   );
+  // TurboSpice's event-driven logic blocks
+  const d = DIGITAL_COMMAND_DOCS[".digital"];
+  out.push({ label: ".digital", type: "keyword", detail: "TurboSpice logic block", info: docInfo(d.syntax.join("\n"), d.text), apply: ".digital\n" });
+  return out;
+}
+
+// ---------------------------------------------------------------- .digital blocks
+
+function digitalParamCompletions(): Completion[] {
+  return Object.entries(DIGITAL_PARAMS).map(([name, text]) => ({ label: name, type: "property", info: text, apply: `${name}=` }));
+}
+
+/** Completion inside a `.digital` block: `.model`/`.enddigital`, primitives, then parameters. */
+function analyzeDigital(head: string, explicit: boolean): Analysis | null {
+  const sc = scan(head);
+  if (sc.inComment || sc.inString || sc.braces > 0) return null;
+  const word = /[\w.]*$/.exec(head)?.[0] ?? "";
+  const before = word ? sc.tokens.slice(0, -1) : sc.tokens;
+  const result = (options: Completion[]) => (options.length ? { wordLen: word.length, options } : null);
+  if (before.length === 0) {
+    if (!word.startsWith(".") && !(explicit && word === "")) return null;
+    return result([
+      { label: ".model", type: "keyword", detail: ".model <name> logic [<param>=<value> ...]", apply: ".model " },
+      { label: ".enddigital", type: "keyword", detail: "ends the block", apply: ".enddigital" },
+    ]);
+  }
+  if (!explicit && word === "") return null;
+  if (/=\s*[\w.]*$/.test(head)) return null;
+  const first = before[0].toLowerCase();
+  if (first === ".model") return before.length >= 2 ? result(before.length === 2 ? [{ label: "logic", type: "keyword", apply: "logic " }] : digitalParamCompletions()) : null;
+  if (before.length === 1)
+    return result(
+      DIGITAL_PRIMITIVES.flatMap((p) => [p.name, ...(p.aliases ?? [])].map((label) => ({ label, type: "class", detail: `${label} ${p.pins}`, info: p.text, apply: `${label} ` }))),
+    );
+  return result(digitalParamCompletions());
+}
+
+function hoverDigital(word: string, tokens: string[], isFirst: boolean): HoverDoc | null {
+  const lw = word.toLowerCase();
+  if (isFirst) {
+    const d = DIGITAL_COMMAND_DOCS[lw];
+    return d ? { title: lw, syntax: d.syntax, text: d.text } : null;
+  }
+  if (tokens.length === 1 && tokens[0] !== ".model") {
+    const p = digitalPrimitive(lw);
+    if (p) return { title: `${p.name} (logic primitive)`, syntax: [`<name> ${p.name} ${p.pins} [tpd=..] [tplh=..] [tphl=..]${(p.params ?? []).map((k) => ` [${k}=..]`).join("")}`], text: p.text };
+  }
+  const t = DIGITAL_PARAMS[lw];
+  return t ? { title: `${lw} (logic parameter)`, text: t } : null;
 }
 
 function optionCompletions(present: Set<string>): Completion[] {
@@ -405,7 +455,7 @@ function docOf(doc: string | Text): Text {
 export function completionsAt(doc: string, pos: number, ctx: CompletionCtx = {}): string[] {
   const text = docOf(doc);
   const { head } = logicalLine(text, pos);
-  const a = analyze(head, ctx, () => docSymbols(text));
+  const a = inDigitalBlock(text, pos) ? analyzeDigital(head, !!ctx.explicit) : analyze(head, ctx, () => docSymbols(text));
   if (!a) return [];
   const word = head.slice(head.length - a.wordLen).toLowerCase();
   return a.options.map((o) => o.label).filter((l) => l.toLowerCase().startsWith(word));
@@ -415,7 +465,7 @@ function completionSource(opts: AssistOptions) {
   return (context: CompletionContext): CompletionResult | null => {
     const { state, pos, explicit } = context;
     const { head } = logicalLine(state.doc, pos);
-    const a = analyze(head, { ...opts, explicit }, () => docSymbols(state.doc));
+    const a = inDigitalBlock(state.doc, pos) ? analyzeDigital(head, explicit) : analyze(head, { ...opts, explicit }, () => docSymbols(state.doc));
     if (!a) return null;
     return { from: pos - a.wordLen, options: a.options, validFor: /^\.?[\w:]*$/ };
   };
@@ -455,6 +505,8 @@ function hoverRangeAt(text: Text, pos: number): { from: number; to: number; doc:
   const first = isFirst ? word : sc.tokens[0];
   const cmd = first.startsWith(".") ? resolveCommand(first) : undefined;
   const range = (d: HoverDoc | null) => (d ? { from: line.from + a, to: line.from + a + word.length, doc: d } : null);
+  if (isFirst && DIGITAL_COMMAND_DOCS[word.toLowerCase()]) return range(hoverDigital(word, sc.tokens, true));
+  if (inDigitalBlock(text, pos)) return range(hoverDigital(word, sc.tokens, isFirst));
 
   if (isFirst) {
     // LTspice's section sign (G-03): the element letter joined to an instance

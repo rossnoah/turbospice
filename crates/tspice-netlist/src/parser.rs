@@ -64,6 +64,7 @@ pub fn parse_source(
     let mut p = StmtParser {
         diags: Vec::new(),
         has_endl,
+        src: &f.text,
     };
     let stmts = p.parse_lines(&split.lines);
     (title, stmts, p.diags)
@@ -82,9 +83,11 @@ enum FrameKind {
     Section(String),
 }
 
-struct StmtParser {
+struct StmtParser<'a> {
     diags: Vec<Diagnostic>,
     has_endl: bool,
+    /// The file's text (for what the line splitter dropped: comments).
+    src: &'a str,
 }
 
 /// What a single line parsed to.
@@ -100,7 +103,38 @@ enum Parsed {
     Nothing,
 }
 
-impl StmtParser {
+impl StmtParser<'_> {
+    /// `.digital` lines: warn about a `;` used as a list separator
+    /// (`data=1;2;3`), which starts a comment and silently cuts the list.
+    /// Each physical piece of the line is checked (`data=3,` then
+    /// `+ 4;5` on a continuation line).
+    fn semicolon_list(&mut self, l: &LogicalLine) {
+        for (i, &(t0, _)) in l.map.iter().enumerate() {
+            let t1 = l.map.get(i + 1).map_or(l.text.len(), |m| m.0 as usize);
+            let piece = l.text.get(t0 as usize..t1).unwrap_or("");
+            let end = t0 as usize + piece.trim_end().len();
+            if end <= t0 as usize {
+                continue;
+            }
+            let at = l.file_offset(end - 1) + 1;
+            let Some(tail) = self.src.get(at..) else {
+                continue;
+            };
+            let tail = tail.split('\n').next().unwrap_or("");
+            let Some(comment) = tail.strip_prefix(';') else {
+                continue; // nothing dropped, or whitespace before the `;`
+            };
+            if let Some(w) = crate::elab::digital_semicolon_list(&l.text[..end], comment) {
+                self.diags.push(Diagnostic::warning(
+                    DiagCode::Syntax,
+                    w,
+                    Some(l.full_span()),
+                ));
+                return;
+            }
+        }
+    }
+
     fn parse_lines(&mut self, lines: &[LogicalLine]) -> Vec<Stmt> {
         let mut stack = vec![Frame {
             kind: FrameKind::Root,
@@ -234,6 +268,7 @@ impl StmtParser {
                             closed = true;
                             break;
                         }
+                        self.semicolon_list(l);
                         body.push(l.text.clone());
                     }
                     if !closed {
