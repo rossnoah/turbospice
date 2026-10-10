@@ -86,7 +86,7 @@ export async function exportSubckt(doc: SchematicController): Promise<string | n
   const name = basename(doc.path).replace(/\.asc$/i, "");
   const res = await schematicSubckt(doc.path, doc.schematic, name, libArgs());
   const def = withExt(doc.path, ".sub");
-  const out = await bridge.saveDialog({ title: "Export as Subcircuit", defaultPath: def, filters: [{ name: "Subcircuit", extensions: ["sub", "lib", "inc"] }] });
+  const out = await bridge.saveDialog({ title: "Export as Subcircuit", defaultPath: def, filters: [{ name: "Subcircuit", extensions: ["sub", "lib", "inc"] }], export: true });
   if (!out) return null;
   const existing = workspace.findByPath(out);
   if (existing?.isDirty()) {

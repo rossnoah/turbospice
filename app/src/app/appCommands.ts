@@ -32,7 +32,7 @@ import {
 import { isMac } from "../commands/keymap";
 import { executeCommand, getCommand, type CommandDef } from "../commands/registry";
 import { menuTarget } from "../commands/statusPrompt";
-import { isTauri } from "../bridge";
+import { isTauri, isWeb } from "../bridge";
 import { clearRecent, removeRecent, togglePinned } from "../settings/recent";
 import { getSettingsPane } from "../settings/panes";
 import { floatDoc, isFloatWindow, dockBack, floatParam } from "../workspace/float";
@@ -40,7 +40,7 @@ import { openConnectAi } from "./help/ConnectAi";
 import { openExamplesGallery } from "./help/Examples";
 import { cheatSheetOpen, openHelp } from "./help/HelpPanel";
 import { exportPdf, openPrintDialog } from "./print";
-import { copyText, openUrl, revealPath } from "./platformOps";
+import { copyText, openUrl, revealPath, webOmits } from "./platformOps";
 import { NetlistController } from "../netlist";
 import { settings, updateSettings } from "../settings/settings";
 import { resolvedTheme } from "../styles/theme";
@@ -67,6 +67,10 @@ export const PROJECT_URL = "https://github.com/turbo-spice/turbo-spice";
 const saveable = () => workspace.activeDoc()?.saveFilters() !== undefined;
 
 export function appCommands(): CommandDef[] {
+  return appCommandList().filter((c) => !webOmits(c.id));
+}
+
+function appCommandList(): CommandDef[] {
   return [
     { id: "file.new", title: "New Schematic", category: "File", context: "global", icon: FilePlus2, run: newSchematic },
     {
@@ -423,10 +427,10 @@ export function appCommands(): CommandDef[] {
       run: () => closeIds(workspace.tabsRightOf(tabDoc()!.id)),
     },
     { id: "tab.copyPath", title: "Copy Path", category: "Window", context: "global", enabled: () => !!tabDoc()?.path, run: () => copyText(tabDoc()!.path!) },
-    { id: "tab.reveal", title: "Reveal in Folder", category: "Window", context: "global", keywords: "finder explorer show", enabled: () => !!tabDoc()?.path, run: () => revealPath(tabDoc()!.path!) },
+    { id: "tab.reveal", title: isWeb ? "Download" : "Reveal in Folder", category: "Window", context: "global", keywords: "finder explorer show", enabled: () => !!tabDoc()?.path, run: () => revealPath(tabDoc()!.path!) },
     // Recent-file right-click menu (acts on the entry clicked).
     { id: "recent.open", title: "Open Recent File", category: "File", context: "global", hidden: true, enabled: () => !!menuTarget.path, run: () => void openPath(menuTarget.path!) },
-    { id: "recent.reveal", title: "Show Recent File in Folder", category: "File", context: "global", hidden: true, enabled: () => !!menuTarget.path, run: () => revealPath(menuTarget.path!) },
+    { id: "recent.reveal", title: isWeb ? "Download Recent File" : "Show Recent File in Folder", category: "File", context: "global", hidden: true, enabled: () => !!menuTarget.path, run: () => revealPath(menuTarget.path!) },
     { id: "recent.copyPath", title: "Copy Recent File Path", category: "File", context: "global", hidden: true, enabled: () => !!menuTarget.path, run: () => copyText(menuTarget.path!) },
     {
       id: "recent.pin",

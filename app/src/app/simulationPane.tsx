@@ -4,7 +4,7 @@
  * for each run; the netlist's own `.options`/`.save` lines still win.
  */
 import type { JSX } from "react";
-import { bridge } from "../bridge";
+import { bridge, isWeb } from "../bridge";
 import { PrefGroup, PrefRow, PrefSelect, PrefSwitch } from "../settings/prefs";
 import { useStore } from "../util/store";
 import { defaultLines, simSettings, TOLERANCE_INFO, toleranceValid, updateSimSettings, type IntegrationMethod, type SimSettings } from "./simSettings";
@@ -26,14 +26,17 @@ export function SimulationPane(): JSX.Element {
         <PrefRow label="Integration method">
           <PrefSelect<IntegrationMethod> label="Integration method" value={s.method} options={METHODS} onChange={(method) => set({ method })} />
         </PrefRow>
-        <PrefRow label="Threads">
-          <PrefSelect<number>
-            label="Threads"
-            value={s.threads}
-            onChange={(threads) => set({ threads })}
-            options={[{ value: 0, label: "Automatic" }, ...[1, 2, 4, 8, 16].map((n) => ({ value: n, label: String(n) }))]}
-          />
-        </PrefRow>
+        {/* The browser build's engine runs on one thread. */}
+        {!isWeb && (
+          <PrefRow label="Threads">
+            <PrefSelect<number>
+              label="Threads"
+              value={s.threads}
+              onChange={(threads) => set({ threads })}
+              options={[{ value: 0, label: "Automatic" }, ...[1, 2, 4, 8, 16].map((n) => ({ value: n, label: String(n) }))]}
+            />
+          </PrefRow>
+        )}
         <PrefSwitch label="Direct Newton iteration" tip="Off: noopiter" checked={!s.noopiter} onChange={(v) => set({ noopiter: !v })} />
         <PrefSwitch label="Gmin stepping" tip="Off: gminsteps=0" checked={!s.skipGmin} onChange={(v) => set({ skipGmin: !v })} />
         <PrefSwitch label="Source stepping" tip="Off: srcsteps=0" checked={!s.skipSource} onChange={(v) => set({ skipSource: !v })} />

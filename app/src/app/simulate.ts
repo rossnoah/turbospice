@@ -8,7 +8,7 @@
  * Before a run the analysis directives are checked: none opens Configure
  * Analysis, several offer a choice.
  */
-import { basename, bridge, withExt } from "../bridge";
+import { basename, bridge, isWeb, withExt } from "../bridge";
 import {
   expandedListing,
   netlistSchematic,
@@ -754,6 +754,8 @@ export async function togglePause(path: string | null = focusedRunning()): Promi
   if (!path || !isRunning(path)) return;
   const paused = !runs.get(path)?.paused;
   if (await sessionPause(path, paused).catch(() => false)) setRun(path, { paused });
+  else if (isWeb && !globalThis.crossOriginIsolated)
+    notify("Pause isn't available: this site isn't served with cross-origin isolation (COOP/COEP headers). Stop also discards the run's results.", "warn", 8000);
 }
 
 export function canPause(): boolean {

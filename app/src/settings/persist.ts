@@ -128,7 +128,7 @@ export async function installSettingsFile(storage: SettingsStorage = bridgeSetti
 const FILTERS = [{ name: "TurboSpice settings", extensions: ["json"] }];
 
 export async function exportSettings(): Promise<string | null> {
-  const path = await bridge.saveDialog({ title: "Export Settings", filters: FILTERS, defaultPath: "turbospice-settings.json" });
+  const path = await bridge.saveDialog({ title: "Export Settings", filters: FILTERS, defaultPath: "turbospice-settings.json", export: true });
   if (!path) return null;
   await bridge.writeFile(path, enc.encode(serializeSettings()));
   return path;

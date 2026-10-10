@@ -2,10 +2,12 @@
  * The engine bridge: the only way UI code talks to the outside world (files,
  * dialogs, symbol library, simulator, waveform data).
  *
- * Two implementations exist:
+ * Three implementations exist:
  * - `tauri.ts`: Tauri commands in `app/src-tauri` (desktop app);
  * - `dev.ts`: HTTP endpoints served by the Vite dev server (`dev-server/`),
- *   so the UI can run and be tested in a plain browser.
+ *   so the UI can run and be tested in a plain browser;
+ * - `web/bridge.ts`: the engine compiled to WebAssembly, in Web Workers over
+ *   an in-browser file system (the browser build, `--mode web`).
  *
  * Both reach the same Rust engine code (`app/src-tauri/core`): Tauri through
  * the `engine` command, the dev server through the `tspice-app-rpc` helper.
@@ -34,6 +36,8 @@ export interface SaveDialogOptions {
   title?: string;
   filters?: FileFilter[];
   defaultPath?: string;
+  /** An export (image, PDF, data): the browser build also downloads it by default. */
+  export?: boolean;
 }
 
 export interface DefaultPaths {
@@ -44,7 +48,7 @@ export interface DefaultPaths {
 }
 
 export interface EngineBridge {
-  readonly kind: "tauri" | "dev";
+  readonly kind: "tauri" | "dev" | "web";
   readFile(path: string): Promise<Uint8Array>;
   writeFile(path: string, data: Uint8Array): Promise<void>;
   fileExists(path: string): Promise<boolean>;

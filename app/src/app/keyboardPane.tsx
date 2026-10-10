@@ -191,7 +191,7 @@ export function KeyboardPane(): JSX.Element {
   }, [bindings, filter, recordedKey, ctxFilter, show, clashKeys]);
 
   const exportFile = async () => {
-    const path = await bridge.saveDialog({ title: "Export Keyboard Shortcuts", filters: KEY_FILTERS, defaultPath: `turbospice-keys-${s.keymapPreset}.json` });
+    const path = await bridge.saveDialog({ title: "Export Keyboard Shortcuts", filters: KEY_FILTERS, defaultPath: `turbospice-keys-${s.keymapPreset}.json`, export: true });
     if (!path) return;
     await bridge.writeFile(path, new TextEncoder().encode(serializeKeymap(s)));
     notify("Keyboard shortcuts exported", "success", 2000);

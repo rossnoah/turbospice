@@ -118,28 +118,35 @@ fn build(lib: &SymbolLibrary, roots: &[(PathBuf, String, bool)]) -> SymbolIndex 
             }
         }
     }
-    // Parse in parallel: thousands of small files.
+    // Parse in parallel: thousands of small files. The browser build
+    // (`wasm32-wasip1`) has no threads.
     let threads = std::thread::available_parallelism()
         .map(|n| n.get())
         .unwrap_or(4)
         .clamp(1, 16);
     let chunk = todo.len().div_ceil(threads).max(1);
-    let mut entries: Vec<IndexEntry> = std::thread::scope(|s| {
-        let handles: Vec<_> = todo
-            .chunks(chunk)
-            .map(|part| {
-                s.spawn(move || {
-                    part.iter()
-                        .map(|(ri, stem, path)| entry(lib, *ri, stem, path))
-                        .collect::<Vec<_>>()
-                })
-            })
-            .collect();
-        handles
-            .into_iter()
-            .flat_map(|h| h.join().unwrap_or_default())
+    let mut entries: Vec<IndexEntry> = if cfg!(target_family = "wasm") {
+        todo.iter()
+            .map(|(ri, stem, path)| entry(lib, *ri, stem, path))
             .collect()
-    });
+    } else {
+        std::thread::scope(|s| {
+            let handles: Vec<_> = todo
+                .chunks(chunk)
+                .map(|part| {
+                    s.spawn(move || {
+                        part.iter()
+                            .map(|(ri, stem, path)| entry(lib, *ri, stem, path))
+                            .collect::<Vec<_>>()
+                    })
+                })
+                .collect();
+            handles
+                .into_iter()
+                .flat_map(|h| h.join().unwrap_or_default())
+                .collect()
+        })
+    };
     entries.sort_by(|a, b| {
         a.root
             .cmp(&b.root)

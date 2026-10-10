@@ -3,6 +3,7 @@ import { attachDigitalJson, type DigitalJson } from "../waveform/logic";
 import { devBridge } from "./dev";
 import { tauriBridge } from "./tauri";
 import type { EngineBridge } from "./types";
+import { warmUp, webBridge } from "./web/bridge";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -38,8 +39,13 @@ function withCleanNames(b: EngineBridge): EngineBridge {
   };
 }
 
+/** The browser build (`vite build --mode web`): the engine runs as WebAssembly in the page. */
+export const isWeb = import.meta.env.MODE === "web" && !isTauri;
+
+if (isWeb) warmUp();
+
 /** The active engine bridge for this runtime. */
-export const bridge: EngineBridge = withCleanNames(isTauri ? tauriBridge : devBridge);
+export const bridge: EngineBridge = withCleanNames(isTauri ? tauriBridge : isWeb ? webBridge : devBridge);
 
 export type * from "./types";
 

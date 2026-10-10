@@ -414,6 +414,7 @@ export function schematicImageHost(doc: { scene(): Scene; path: string | null; t
         title: format === "png" ? "Export schematic as PNG" : "Export schematic as SVG",
         defaultPath: dir + name,
         filters: [format === "png" ? { name: "PNG image", extensions: ["png"] } : { name: "SVG image", extensions: ["svg"] }],
+        export: true,
       });
       if (!path) return;
       const blob = await renderSchematicImage(doc, { format, scale: format === "png" ? 2 : 1 });

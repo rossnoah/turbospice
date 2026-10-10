@@ -119,6 +119,24 @@ impl Job {
 
 static JOBS: Mutex<Option<HashMap<String, Job>>> = Mutex::new(None);
 
+/// Watches runs from outside the job table. The browser build has no
+/// threads: `sim_run` blocks its Web Worker, so `sim_progress`, `sim_stop`
+/// and `sim_pause` can't reach it as calls. Instead the host is handed the
+/// run's flags (and sets them between solver steps) and pushed its progress.
+pub struct RunObserver {
+    /// A run started: its cancel and pause flags.
+    pub start: fn(cancel: &AtomicBool, pause: &AtomicBool),
+    /// Progress of the running simulation (called every solver step).
+    pub progress: fn(&ProgressDetail),
+}
+
+static OBSERVER: std::sync::OnceLock<RunObserver> = std::sync::OnceLock::new();
+
+/// Install the [`RunObserver`] (once per process).
+pub fn set_observer(o: RunObserver) {
+    let _ = OBSERVER.set(o);
+}
+
 /// The engine summary of each document's last finished run (by job key),
 /// for agents attached to the app.
 static LAST: Mutex<Option<HashMap<String, tspice_session::RunSummary>>> = Mutex::new(None);
@@ -221,11 +239,17 @@ pub(crate) fn run(a: RunArgs) -> Result<RunResult, String> {
     let config = session_config(&a.lib);
     let library = config.symbol_library();
     library.set_overlays(a.overlays.iter().map(|(p, t)| (Path::new(p), t.clone())));
+    if let Some(o) = OBSERVER.get() {
+        (o.start)(&cancel, &pause);
+    }
     let d = detail.clone();
     let ctl = RunControl {
         cancel: Some(cancel),
         pause: Some(pause),
         detail: Some(Arc::new(move |p: ProgressDetail| {
+            if let Some(o) = OBSERVER.get() {
+                (o.progress)(&p);
+            }
             if let Ok(mut g) = d.lock() {
                 *g = p;
             }

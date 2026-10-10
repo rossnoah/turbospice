@@ -22,7 +22,6 @@ import {
   FileSpreadsheet,
   FileText,
   FolderOpen,
-  FolderSearch,
   HelpCircle,
   Info,
   Keyboard,
@@ -53,7 +52,7 @@ import type { DocController } from "../../workspace/types";
 import { workspace } from "../../workspace/workspace";
 import { openPath } from "../documents";
 import { contextMenuFor } from "../menuSpec";
-import { revealPath } from "../platformOps";
+import { RevealIcon, revealLabel, revealPath } from "../platformOps";
 import { exampleEntries, exampleThumbnail, openExampleCopy, openExamplesGallery, ThumbImage } from "../help/Examples";
 import { notify } from "../../ui/toast";
 import { ColorIcon } from "./Ribbon";
@@ -172,8 +171,8 @@ export function RecentList({ onOpen, limit }: { onOpen?: () => void; limit?: num
           <button className={`bs-icon${isPinned ? " on" : ""}`} aria-label={isPinned ? `Unpin ${basename(p)}` : `Pin ${basename(p)}`} title={isPinned ? "Unpin from the top of the list" : "Pin to the top of the list"} onClick={() => togglePinned(p)}>
             {isPinned ? <PinOff size={15} /> : <Pin size={15} />}
           </button>
-          <button className="bs-icon" aria-label={`Show ${basename(p)} in its folder`} title="Show in folder" onClick={() => void revealPath(p)}>
-            <FolderSearch size={15} />
+          <button className="bs-icon" aria-label={`${revealLabel}: ${basename(p)}`} title={revealLabel} onClick={() => void revealPath(p)}>
+            <RevealIcon size={15} />
           </button>
           <button className="bs-icon" aria-label={`Remove ${basename(p)} from the list`} title="Remove from the list" onClick={() => removeRecent(p)}>
             <X size={15} />
@@ -264,7 +263,7 @@ function properties(doc: DocController): [string, string][] {
 function InfoPage({ doc }: { doc: DocController }): JSX.Element {
   const schematic = doc.context === "schematic";
   const links = [
-    { cmd: "tab.reveal", label: "Show in folder" },
+    { cmd: "tab.reveal", label: revealLabel },
     { cmd: "tab.copyPath", label: "Copy path" },
   ].filter((a) => getCommand(a.cmd) && doc.path);
   return (

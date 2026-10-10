@@ -4268,6 +4268,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "tspice-app-wasm"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "tspice-app-core",
+]
+
+[[package]]
 name = "tspice-expr"
 version = "0.1.0"
 dependencies = [

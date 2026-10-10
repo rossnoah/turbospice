@@ -26,6 +26,7 @@ mod cmpdb;
 mod netlist_tools;
 pub mod sim;
 mod symindex;
+pub mod wavebin;
 
 /// Read an LTspice-format `.raw` file (with `.step` values from the sibling
 /// `.log` when the file has several runs).
@@ -280,11 +281,29 @@ fn scratch_dir(a: ScratchArgs) -> Result<String, String> {
     if key.is_empty() {
         return Err("bad scratch key".into());
     }
-    let dir = std::env::temp_dir()
+    let dir = temp_dir()
         .join("TurboSpice")
-        .join(format!("untitled-{}-{key}", std::process::id()));
+        .join(format!("untitled-{}-{key}", process_id()));
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     Ok(dir.to_string_lossy().into_owned())
+}
+
+/// This process's id (0 in the browser build: WASI has none).
+fn process_id() -> u32 {
+    if cfg!(target_family = "wasm") {
+        0
+    } else {
+        std::process::id()
+    }
+}
+
+/// The system temporary folder (`/tmp` in the browser build: WASI has none).
+fn temp_dir() -> PathBuf {
+    if cfg!(target_family = "wasm") {
+        PathBuf::from("/tmp")
+    } else {
+        std::env::temp_dir()
+    }
 }
 
 #[derive(Deserialize)]

@@ -3,7 +3,7 @@
  * "New" tiles (blank documents, Open, the bundled examples as thumbnails),
  * then the pinned and recent files as a table (type, name, folder, modified).
  */
-import { FolderSearch, Keyboard, Pin, X } from "lucide-react";
+import { Keyboard, Pin, X } from "lucide-react";
 import { useEffect, useState, type JSX } from "react";
 import { basename, bridge, dirname } from "../bridge";
 import { formatKey, keysFor } from "../commands/keymap";
@@ -18,7 +18,7 @@ import { openPath } from "./documents";
 import { exampleEntries, openExampleEntry, useExampleThumb, type ExampleEntry } from "./help/Examples";
 import { ProfileSelect } from "./keyboardPane";
 import { contextMenuFor } from "./menuSpec";
-import { revealPath } from "./platformOps";
+import { RevealIcon, revealLabel, revealPath } from "./platformOps";
 import { ColorIcon } from "./ribbon/Ribbon";
 
 /** First run: pick the keyboard profile your hands already know (non-modal; Settings > Keyboard changes it later). */
@@ -147,8 +147,8 @@ function RecentRow({ path, stat, home, pinned }: { path: string; stat: Stat | un
         <button className={`ts-home-icon${pinned ? " on" : ""}`} aria-label={pinned ? `Unpin ${name}` : `Pin ${name}`} title={pinned ? "Unpin" : "Pin"} onClick={() => togglePinned(path)}>
           {pinned ? <Pin size={14} fill="currentColor" /> : <Pin size={14} />}
         </button>
-        <button className="ts-home-icon" aria-label={`Show ${name} in its folder`} title="Show in folder" disabled={missing} onClick={() => void revealPath(path)}>
-          <FolderSearch size={14} />
+        <button className="ts-home-icon" aria-label={`${revealLabel}: ${name}`} title={revealLabel} disabled={missing} onClick={() => void revealPath(path)}>
+          <RevealIcon size={14} />
         </button>
         <button className="ts-home-icon" aria-label={`Remove ${name} from the list`} title="Remove from list" onClick={() => removeRecent(path)}>
           <X size={14} />
