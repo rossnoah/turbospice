@@ -475,7 +475,8 @@ code {
   width: 28px;
   height: 28px;
   border-radius: 7px;
-  background: url("/favicon.svg") center / 140% no-repeat;
+  /* brand-mark.svg is the app icon cropped to its tile; the box supplies the rounding */
+  background: url("/brand-mark.svg") center / cover no-repeat;
   box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 .ts-home h2 {
