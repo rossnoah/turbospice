@@ -5,7 +5,7 @@ Simulator: `tspice-session`
 | Feature | Tests | Pass | Fail | Known-diff | Error | Skipped | Pass % |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | analysis | 19 | 19 | 0 | 0 | 0 | 0 | 100% |
-| behavioral | 21 | 20 | 0 | 1 | 0 | 0 | 95% |
+| behavioral | 22 | 21 | 0 | 1 | 0 | 0 | 95% |
 | bjt | 10 | 10 | 0 | 0 | 0 | 0 | 100% |
 | bsim1 | 4 | 4 | 0 | 0 | 0 | 0 | 100% |
 | bsim2 | 4 | 4 | 0 | 0 | 0 | 0 | 100% |
@@ -23,7 +23,7 @@ Simulator: `tspice-session`
 | igbt | 9 | 9 | 0 | 0 | 0 | 0 | 100% |
 | jfet | 5 | 5 | 0 | 0 | 0 | 0 | 100% |
 | kicad | 2 | 2 | 0 | 0 | 0 | 0 | 100% |
-| library | 347 | 340 | 0 | 7 | 0 | 0 | 98% |
+| library | 347 | 347 | 0 | 0 | 0 | 0 | 100% |
 | ltra | 11 | 10 | 0 | 1 | 0 | 0 | 91% |
 | magnetics | 8 | 8 | 0 | 0 | 0 | 0 | 100% |
 | meas | 18 | 18 | 0 | 0 | 0 | 0 | 100% |
@@ -43,12 +43,12 @@ Simulator: `tspice-session`
 | subckt | 4 | 4 | 0 | 0 | 0 | 0 | 100% |
 | switches | 18 | 18 | 0 | 0 | 0 | 0 | 100% |
 | temp | 1 | 1 | 0 | 0 | 0 | 0 | 100% |
-| timestep | 30 | 30 | 0 | 0 | 0 | 0 | 100% |
+| timestep | 31 | 31 | 0 | 0 | 0 | 0 | 100% |
 | tline | 8 | 8 | 0 | 0 | 0 | 0 | 100% |
 | urc | 5 | 5 | 0 | 0 | 0 | 0 | 100% |
 | vbic | 7 | 6 | 0 | 1 | 0 | 0 | 86% |
 | vdmos | 20 | 20 | 0 | 0 | 0 | 0 | 100% |
-| **total** | 1568 | 1526 | 0 | 42 | 0 | 0 | 97% |
+| **total** | 1570 | 1535 | 0 | 35 | 0 | 0 | 98% |
 
 ## Failures and known differences
 
@@ -65,8 +65,8 @@ Known difference: LTspice leaves out the thermal noise of Rn, whose node nz is c
 
 Known difference: rand()/random()/white() generator differs from LTspice (rand(0)=0.5 in LTspice)
 
-- wave `V(r1) nrms`: error 3.504e-1 > limit 5.0e-3. nrms 3.504e-1, max 5.421e-1 (scale 8.4561e-1, 269 pts)
-- wave `V(r1) max`: error 5.421e-1 > limit 5.0e-2. nrms 3.504e-1, max 5.421e-1 (scale 8.4561e-1, 269 pts)
+- wave `V(r1) nrms`: error 3.506e-1 > limit 5.0e-3. nrms 3.506e-1, max 5.778e-1 (scale 8.4561e-1, 269 pts)
+- wave `V(r1) max`: error 5.778e-1 > limit 5.0e-2. nrms 3.506e-1, max 5.778e-1 (scale 8.4561e-1, 269 pts)
 - wave `V(r2) nrms`: error 3.233e-1 > limit 5.0e-3. nrms 3.233e-1, max 5.421e-1 (scale 8.4561e-1, 269 pts)
 - wave `V(r2) max`: error 5.421e-1 > limit 5.0e-2. nrms 3.233e-1, max 5.421e-1 (scale 8.4561e-1, 269 pts)
 - wave `V(r3) nrms`: error 6.103e-1 > limit 5.0e-3. nrms 6.103e-1, max 1.042e0 (scale 4.3953e-1, 269 pts)
@@ -151,7 +151,7 @@ Known difference: round-off (both simulators): the rsh=1e-9 instance puts a 1e9 
 
 ### `coverage/models/bsim2/bsim2_ac` (KnownDiff, known-diff)
 
-Known difference: wrong-result: BSIM2 bulk AC current I(Vb) 72% off (fA scale)
+Known difference: unsupported: LTspice BSIM2 small-signal currents have terms a quasi-static charge model does not: the real parts of I(Vg) and I(Vb) grow as f^2 (-1.9e-11 A and +3.7e-13 A per device at 1 GHz) and Im I(Vb) is -2.2e-23 F x w with the drain held, where the BSIM2 charge model has Cbg = Cbd = 0 in saturation (eta=0); see answers.md
 
 - wave `I(Vb) nrms`: error 1.720e-1 > limit 5.0e-3. nrms 1.720e-1, max 7.249e-1 (scale 1.4070e-11, 22 pts)
 - wave `I(Vb) max`: error 7.249e-1 > limit 5.0e-2. nrms 1.720e-1, max 7.249e-1 (scale 1.4070e-11, 22 pts)
@@ -175,7 +175,7 @@ Known difference: unsupported: nqsmod/acnqsmod (and elm which only acts with nqs
 
 ### `coverage/models/bsim4/bsim4_dc12` (KnownDiff, known-diff)
 
-Known difference: small-diff: rsh>0 with nrd/nrs: off-state leakage Is 13% off (pA level)
+Known difference: small-diff (LTspice convergence): only at Vd=0.5 V, Vg=0 does LTspice give Is(Mrsh1/2) 4.311e-13 A (ours 4.952e-13, the other 6 points agree to 1e-17 A); the same device in an .op at Vd=0.5 V, or swept in 0.25 V steps, gives 4.952e-13 in LTspice too (oracle, answers.md), so its 0.5 V step from Vd=0 stops on an unconverged point
 
 - wave `run 1 Id(Mrsh1) nrms`: error 6.900e-3 > limit 5.0e-3. nrms 6.900e-3, max 1.825e-2 (scale 3.5121e-12, 7 pts)
 - wave `run 1 Id(Mrsh2) nrms`: error 6.899e-3 > limit 5.0e-3. nrms 6.899e-3, max 1.825e-2 (scale 3.5121e-12, 7 pts)
@@ -186,7 +186,7 @@ Known difference: small-diff: rsh>0 with nrd/nrs: off-state leakage Is 13% off (
 
 ### `coverage/models/bsim4/bsim4_dc13` (KnownDiff, known-diff)
 
-Known difference: small-diff: instance nrd/nrs with rsh=10: off-state leakage Is 13% off (pA level)
+Known difference: small-diff (LTspice convergence): only at Vd=0.5 V, Vg=0 does LTspice give Is(Mipnrd2) 4.311e-13 A (ours 4.952e-13); its own .op at that point, or a sweep in 0.25 V steps, gives 4.952e-13 (oracle, answers.md); same as bsim4_dc12
 
 - wave `run 1 Id(Mipnrd1) nrms`: error 6.899e-3 > limit 5.0e-3. nrms 6.899e-3, max 1.825e-2 (scale 3.5122e-12, 7 pts)
 - wave `run 1 Id(Mipnrd2) nrms`: error 6.899e-3 > limit 5.0e-3. nrms 6.899e-3, max 1.825e-2 (scale 3.5121e-12, 7 pts)
@@ -242,12 +242,12 @@ Known difference: small-diff: kf=1e-16 (near-off device): small-signal gain 10% 
 - wave `run 2 gain max`: error 1.654e-1 > limit 5.0e-2. nrms 4.171e-2, max 1.654e-1 (scale 3.7315e-3, 26 pts)
 - wave `run 3 gain nrms`: error 4.171e-2 > limit 5.0e-3. nrms 4.171e-2, max 1.654e-1 (scale 3.7315e-3, 26 pts)
 - wave `run 3 gain max`: error 1.654e-1 > limit 5.0e-2. nrms 4.171e-2, max 1.654e-1 (scale 3.7315e-3, 26 pts)
-- op `I(Rc)`: error 1.063e-3 > limit 1.0e-3. ours 0.0000002487219676794439+0i vs LTspice 0.00000024898778075765906+0i
-- op `I(Vcc)`: error 1.063e-3 > limit 1.0e-3. ours -0.0000002487219676715266+0i vs LTspice -0.00000024898778075432837+0i
-- op `Ic(Z1)`: error 1.063e-3 > limit 1.0e-3. ours 0.000000248721969115343+0i vs LTspice 0.00000024898778197477955+0i
-- op `Id(m1:Z1)`: error 4.429e-2 > limit 1.0e-3. ours 0.000000000019786039171000316+0i vs LTspice -0.00000000002563656931367564+0i
-- op `Ie(Z1)`: error 1.063e-3 > limit 1.0e-3. ours -0.0000002487219691107311+0i vs LTspice -0.0000002489877819747795+0i
-- op `Is(m1:Z1)`: error 4.429e-2 > limit 1.0e-3. ours -0.000000000019786039171000316+0i vs LTspice 0.00000000002563656931367564+0i
+- op `I(Rc)`: error 1.063e-3 > limit 1.0e-3. ours 0.00000024872197073477765+0i vs LTspice 0.00000024898778075765906+0i
+- op `I(Vcc)`: error 1.063e-3 > limit 1.0e-3. ours -0.00000024872197075965776+0i vs LTspice -0.00000024898778075432837+0i
+- op `Ic(Z1)`: error 1.063e-3 > limit 1.0e-3. ours 0.0000002487219691153427+0i vs LTspice 0.00000024898778197477955+0i
+- op `Id(m1:Z1)`: error 4.429e-2 > limit 1.0e-3. ours 0.000000000019786039171000002+0i vs LTspice -0.00000000002563656931367564+0i
+- op `Ie(Z1)`: error 1.063e-3 > limit 1.0e-3. ours -0.00000024872196911079404+0i vs LTspice -0.0000002489877819747795+0i
+- op `Is(m1:Z1)`: error 4.429e-2 > limit 1.0e-3. ours -0.000000000019786039171000002+0i vs LTspice 0.00000000002563656931367564+0i
 
 ### `coverage/models/ltra/ltra_tran_ronly` (KnownDiff, known-diff)
 
@@ -342,7 +342,7 @@ Known difference: small-diff: reverse-biased IGBT leakage (Vc<0 for NIGBT, Vc>0 
 
 ### `coverage/models/types/types_jfet_mesfet` (KnownDiff, known-diff)
 
-Known difference: small-diff: source current Is(J1)/Is(Z1) at exactly Vds=0 differs (LTspice 2.9 mA/7.7 mA, ours 0)
+Known difference: small-diff (LTspice convergence): at Vg=0, Vds=0 (every terminal at 0 V) LTspice reports Is(J1)=2.9 mA, Id=-3.1 mA, Ig=0.27 mA (Is(Z1) 7.7 mA), ours 0; LTspice's own .op of the same circuit at that point gives 0 for all of them (oracle, answers.md)
 
 - wave `run 4 Is(J1) nrms`: error 1.351e-1 > limit 5.0e-3. nrms 1.351e-1, max 6.754e-1 (scale 4.2545e-3, 25 pts)
 - wave `run 4 Is(J1) max`: error 6.754e-1 > limit 5.0e-2. nrms 1.351e-1, max 6.754e-1 (scale 4.2545e-3, 25 pts)
@@ -380,53 +380,6 @@ Known difference: reverse-recovery snap: edges agree in count but V(a) lands 0.7
 - wave `I(R1) max`: error 5.787e-1 > limit 5.0e-2. nrms 7.725e-3, max 5.787e-1 (scale 1.7064e-1, 1118 pts)
 - wave `I(V1) nrms`: error 7.725e-3 > limit 5.0e-3. nrms 7.725e-3, max 5.787e-1 (scale 1.7064e-1, 1118 pts)
 - wave `I(V1) max`: error 5.787e-1 > limit 5.0e-2. nrms 7.725e-3, max 5.787e-1 (scale 1.7064e-1, 1118 pts)
-
-### `library/BSS123` (KnownDiff, known-diff)
-
-Known difference: VDMOS capacitance ramps: with Cgd, Cgs and the series resistances together the drain and gate currents differ from LTspice's by 0.3-9 % (each capacitance alone agrees; docs/parity/engine-todo.md)
-
-- wave `I(Vgi) nrms`: error 5.792e-3 > limit 5.0e-3. nrms 5.792e-3, max 1.091e-1 (scale 8.0608e-5, 1096 pts)
-- wave `I(Vgi) max`: error 1.091e-1 > limit 5.0e-2. nrms 5.792e-3, max 1.091e-1 (scale 8.0608e-5, 1096 pts)
-- meas `igr`: error 6.846e-3 > limit 1.0e-3. ours 0.000003402749331243162+0i vs LTspice 0.0000034262111815979135+0i
-- meas `idr`: error 3.406e-3 > limit 1.0e-3. ours -0.000007006000121358212+0i vs LTspice -0.000007029945577622685+0i
-- meas `igi`: error 6.820e-3 > limit 1.0e-3. ours -0.00007306405645828542+0i vs LTspice -0.00007356578612601385+0i
-
-### `library/C3M0065090D` (KnownDiff, known-diff)
-
-Known difference: VDMOS capacitance ramps: with Cgd, Cgs and the series resistances together the drain and gate currents differ from LTspice's by 0.3-9 % (each capacitance alone agrees; docs/parity/engine-todo.md)
-
-- meas `idr`: error 6.352e-3 > limit 1.0e-3. ours -0.00006552855922671072+0i vs LTspice -0.00006511497081560183+0i
-
-### `library/C3M0280090D` (KnownDiff, known-diff)
-
-Known difference: VDMOS capacitance ramps: with Cgd, Cgs and the series resistances together the drain and gate currents differ from LTspice's by 0.3-9 % (each capacitance alone agrees; docs/parity/engine-todo.md)
-
-- meas `idr`: error 8.666e-2 > limit 1.0e-3. ours -0.000026525897729430976+0i vs LTspice -0.00002904292606538256+0i
-- meas `coss`: error 2.446e-3 > limit 1.0e-3. ours 0.000000000026525897729430978+0i vs LTspice 0.00000000002904292606538256+0i
-
-### `library/EPC2001C` (KnownDiff, known-diff)
-
-Known difference: VDMOS capacitance ramps: with Cgd, Cgs and the series resistances together the drain and gate currents differ from LTspice's by 0.3-9 % (each capacitance alone agrees; docs/parity/engine-todo.md)
-
-- wave `I(Vgi) max`: error 3.989e-1 > limit 5.0e-2. nrms 2.293e-3, max 3.989e-1 (scale 7.7013e-4, 1101 pts)
-
-### `library/LM4040-2.5` (KnownDiff, known-diff)
-
-Known difference: between 1 and 40 uA tspice stops Newton on the voltage test while the steep B-source currents still miss KCL (V(k) 2.4999 V at 1 uA, LTspice 2.112 V); docs/parity/engine-todo.md
-
-- wave `V(k) max`: error 1.551e-1 > limit 5.0e-2. nrms 4.536e-3, max 1.551e-1 (scale 2.5037e0, 20001 pts)
-
-### `library/LM4040-4.1` (KnownDiff, known-diff)
-
-Known difference: between 1 and about 42 uA tspice stops Newton on the voltage test while the steep B-source currents still miss KCL (V(k) 4.0960 V at 1 uA, LTspice 3.452 V); docs/parity/engine-todo.md
-
-- wave `V(k) max`: error 1.571e-1 > limit 5.0e-2. nrms 4.823e-3, max 1.571e-1 (scale 4.1003e0, 20001 pts)
-
-### `library/LM4040-5.0` (KnownDiff, known-diff)
-
-Known difference: between 1 and about 9 uA tspice stops Newton on the voltage test while the steep B-source currents still miss KCL (V(k) 5.0000 V at 1 uA, LTspice 4.191 V); docs/parity/engine-todo.md
-
-- wave `V(k) max`: error 1.616e-1 > limit 5.0e-2. nrms 2.954e-3, max 1.616e-1 (scale 5.0050e0, 20001 pts)
 
 ### `ltra/ltra_rc` (KnownDiff, known-diff)
 
@@ -486,11 +439,12 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `behavioral/adev_srflop_schmitt` | Tolerance | pass | 24 | struct `run 1 time span` 1.69e-16 (limit 1e-3) |
 | `behavioral/adev_threshold` | Tolerance | pass | 44 | op `V(o6)` 4.75e-8 (limit 1e-3) |
 | `behavioral/adev_trise_ac` | Tolerance | pass | 88 | op `V(o3)` 9.78e-4 (limit 1e-3) |
-| `behavioral/adev_trise_inertial` | Tolerance | pass | 19 | wave `V(y3) nrms` 6.43e-4 (limit 5e-3) |
+| `behavioral/adev_trise_inertial` | Tolerance | pass | 19 | wave `V(y3) nrms` 6.44e-4 (limit 5e-3) |
 | `behavioral/adev_trise_load` | Tolerance | pass | 84 | op `V(o11)` 9.74e-4 (limit 1e-3) |
 | `behavioral/bsrc_ac_dynamic` | Tolerance | pass | 65 | wave `V(dl) nrms` 3.89e-15 (limit 5e-3) |
 | `behavioral/bsrc_dc` | Tolerance | pass | 17 | wave `I(R1) nrms` 1.59e-4 (limit 5e-3) |
 | `behavioral/bsrc_idtmod` | Tolerance | pass | 12 | wave `V(f) nrms` 1.74e-4 (limit 5e-3) |
+| `behavioral/bsrc_kcl_steep` | Tolerance | pass | 9 | wave `I(Bsh) nrms` 6.88e-4 (limit 5e-3) |
 | `behavioral/bsrc_noise_sense_only` | KnownDiff | known-diff | 5 | struct `raw vectors` inf (limit 0e0) |
 | `behavioral/bsrc_power` | Tolerance | pass | 27 | wave `V(c) nrms` 1.34e-5 (limit 5e-3) |
 | `behavioral/bsrc_quasistatic` | Tolerance | pass | 45 | wave `V(c) max` 4.40e-3 (limit 5e-2) |
@@ -543,7 +497,7 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `bsimsoi/op_selfheat` | Tolerance | pass | 77 | op `run 1 Is(M2)` 1.39e-10 (limit 1e-3) |
 | `bsimsoi/tran` | Tolerance | pass | 111 | wave `Ib(Mh) max` 1.67e-2 (limit 5e-2) |
 | `controlled/efgh_op` | Exact | pass | 18 | struct `raw vectors` 0.00e0 (limit 0e0) |
-| `controlled/g_table_forms` | Tolerance | pass | 54 | wave `V(g2) nrms` 8.52e-4 (limit 5e-3) |
+| `controlled/g_table_forms` | Tolerance | pass | 54 | wave `V(e2) max` 6.49e-3 (limit 5e-2) |
 | `controlled/transformer` | Tolerance | pass | 34 | meas `vs` 5.63e-14 (limit 1e-3) |
 | `coverage/directives/ac_dec` | Tolerance | pass | 17 | wave `I(C1) nrms` 1.28e-16 (limit 5e-3) |
 | `coverage/directives/ac_file` | Tolerance | pass | 17 | wave `I(V1) nrms` 1.08e-16 (limit 5e-3) |
@@ -1081,7 +1035,7 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `coverage/models/igbt/igbt_noise_kf` | KnownDiff | known-diff | 57 | wave `run 3 gain max` 1.65e-1 (limit 5e-2) |
 | `coverage/models/igbt/igbt_noise_kfn` | Tolerance | pass | 57 | op `V(c)` 1.24e-4 (limit 1e-3) |
 | `coverage/models/igbt/igbt_temp` | Tolerance | pass | 60 | wave `run 3 Ic(Ziptemp2) nrms` 2.05e-4 (limit 5e-3) |
-| `coverage/models/igbt/igbt_tran_agd` | Tolerance | pass | 27 | wave `V(gagd1) max` 8.12e-3 (limit 5e-2) |
+| `coverage/models/igbt/igbt_tran_agd` | Tolerance | pass | 27 | wave `V(gbase) max` 8.12e-3 (limit 5e-2) |
 | `coverage/models/igbt/igbt_tran_cgs` | Tolerance | pass | 27 | wave `V(gcgs0) max` 9.19e-3 (limit 5e-2) |
 | `coverage/models/igbt/igbt_tran_coxd` | Tolerance | pass | 27 | wave `V(gcoxd0) max` 1.20e-2 (limit 5e-2) |
 | `coverage/models/igbt/igbt_tran_tau` | Tolerance | pass | 27 | wave `V(gtau2) max` 1.81e-2 (limit 5e-2) |
@@ -1408,7 +1362,7 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `igbt/gate_charge` | Tolerance | pass | 9 | meas `tq` 6.23e-5 (limit 1e-3) |
 | `igbt/pigbt_area` | Tolerance | pass | 13 | wave `run 1 Ic(Z1) nrms` 1.77e-5 (limit 5e-3) |
 | `igbt/temp` | Tolerance | pass | 19 | wave `run 1 Ic(Z1) max` 7.91e-4 (limit 5e-2) |
-| `igbt/tran_inductive` | Tolerance | pass | 13 | op `I(L1)` 2.20e-3 (limit 5e-3) |
+| `igbt/tran_inductive` | Tolerance | pass | 13 | op `I(L1)` 2.21e-3 (limit 5e-3) |
 | `igbt/tran_resistive` | Tolerance | pass | 15 | op `Ic(Z1)` 2.18e-3 (limit 5e-3) |
 | `jfet/caps_temp_ac` | Tolerance | pass | 107 | wave `run 1 V(d2) nrms` 2.98e-4 (limit 5e-3) |
 | `jfet/diffpair_tran` | Tolerance | pass | 78 | wave `Ig(J3) max` 1.30e-5 (limit 5e-2) |
@@ -1475,20 +1429,20 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/2N5460` | Tolerance | pass | 21 | meas `gfs` 1.10e-10 (limit 1e-3) |
 | `library/2N5484` | Tolerance | pass | 21 | op `V(s3)` 1.44e-10 (limit 1e-3) |
 | `library/2N5551` | Tolerance | pass | 53 | meas `vbe` 5.67e-8 (limit 1e-3) |
-| `library/2N7000` | Tolerance | pass | 56 | wave `I(Vgi) max` 4.62e-3 (limit 5e-2) |
-| `library/2N7002` | Tolerance | pass | 56 | wave `I(Vgi) max` 3.81e-3 (limit 5e-2) |
+| `library/2N7000` | Tolerance | pass | 41 | op `V(sd)` 4.26e-8 (limit 1e-3) |
+| `library/2N7002` | Tolerance | pass | 41 | op `V(sd)` 4.26e-8 (limit 1e-3) |
 | `library/4N35` | Tolerance | pass | 14 | meas `ton` 4.26e-6 (limit 1e-3) |
-| `library/6N137` | Tolerance | pass | 22 | meas `tplh` 1.85e-3 (limit 1e-2) |
+| `library/6N137` | Tolerance | pass | 22 | meas `tplh` 1.89e-3 (limit 1e-2) |
 | `library/74HC00` | Tolerance | pass | 17 | edge `V(y)` 1.04e-4 (limit 5e-4) |
 | `library/74HC02` | Tolerance | pass | 17 | edge `V(y)` 1.12e-4 (limit 5e-4) |
 | `library/74HC04` | Tolerance | pass | 28 | edge `V(outd)` 2.50e-5 (limit 5e-4) |
 | `library/74HC14` | Tolerance | pass | 17 | wave `V(outb) nrms` 1.44e-3 (limit 3e-2) |
-| `library/74HC4051` | Tolerance | pass | 16 | edge `V(z)` 1.25e-6 (limit 5e-4) |
-| `library/74HC4066` | Tolerance | pass | 16 | edge `V(zd)` 3.35e-5 (limit 5e-4) |
+| `library/74HC4051` | Tolerance | pass | 16 | edge `V(z)` 1.28e-6 (limit 5e-4) |
+| `library/74HC4066` | Tolerance | pass | 16 | edge `V(zd)` 3.53e-5 (limit 5e-4) |
 | `library/74HC74` | Tolerance | pass | 18 | meas `qrd` 1.90e-3 (limit 1e-2) |
 | `library/74LVC1G00` | Tolerance | pass | 19 | edge `V(yt)` 4.04e-5 (limit 5e-4) |
 | `library/74LVC1G04` | Tolerance | pass | 17 | edge `V(yt)` 6.42e-5 (limit 5e-4) |
-| `library/74LVC1G04_chain` | Tolerance | pass | 16 | wave `V(n100) nrms` 1.30e-1 (limit 2e-1) |
+| `library/74LVC1G04_chain` | Tolerance | pass | 16 | wave `V(n100) nrms` 1.36e-1 (limit 2e-1) |
 | `library/74LVC1G08` | Tolerance | pass | 19 | edge `V(yt)` 2.94e-5 (limit 5e-4) |
 | `library/74LVC1G14` | Tolerance | pass | 21 | wave `V(yt) nrms` 2.23e-3 (limit 3e-2) |
 | `library/74LVC1G32` | Tolerance | pass | 19 | edge `V(yt)` 2.94e-5 (limit 5e-4) |
@@ -1496,9 +1450,9 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/ALU_1000U_16V` | Tolerance | pass | 17 | wave `Ix(x1:a) nrms` 8.37e-14 (limit 5e-3) |
 | `library/AMS1117-3.3` | Tolerance | pass | 20 | meas `iq` 1.59e-12 (limit 1e-3) |
 | `library/AMS1117-5.0` | Tolerance | pass | 20 | meas `iq` 7.93e-12 (limit 1e-3) |
-| `library/AO3400` | Tolerance | pass | 66 | meas `tq` 1.32e-6 (limit 1e-3) |
-| `library/AO3400A` | Tolerance | pass | 66 | meas `tq` 1.32e-6 (limit 1e-3) |
-| `library/AO3401A` | Tolerance | pass | 61 | wave `I(Vgi) max` 4.15e-4 (limit 5e-2) |
+| `library/AO3400` | Tolerance | pass | 51 | meas `tq` 1.32e-6 (limit 1e-3) |
+| `library/AO3400A` | Tolerance | pass | 51 | meas `tq` 1.32e-6 (limit 1e-3) |
+| `library/AO3401A` | Tolerance | pass | 46 | meas `tq` 4.69e-6 (limit 1e-3) |
 | `library/B140` | Tolerance | pass | 31 | meas `ict` 1.10e-7 (limit 1e-3) |
 | `library/BAT43` | Tolerance | pass | 31 | meas `ict` 3.80e-7 (limit 1e-3) |
 | `library/BAT54` | Tolerance | pass | 31 | meas `ict` 3.30e-7 (limit 1e-3) |
@@ -1525,10 +1479,10 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/BFR92P` | Tolerance | pass | 15 | meas `vbe` 5.67e-8 (limit 1e-3) |
 | `library/BLM18AG601SN1` | Tolerance | pass | 27 | meas `rdc` 8.68e-13 (limit 1e-3) |
 | `library/BLM18PG221SN1` | Tolerance | pass | 28 | meas `rdc` 1.15e-12 (limit 1e-3) |
-| `library/BS170` | Tolerance | pass | 51 | wave `I(Vgi) max` 8.14e-5 (limit 5e-2) |
-| `library/BSS123` | KnownDiff | known-diff | 61 | wave `I(Vgi) max` 1.09e-1 (limit 5e-2) |
-| `library/BSS138` | Tolerance | pass | 61 | meas `idr` 5.11e-5 (limit 1e-3) |
-| `library/BSS84` | Tolerance | pass | 46 | wave `I(Vda) max` 2.99e-5 (limit 5e-2) |
+| `library/BS170` | Tolerance | pass | 36 | meas `vsd` 4.26e-8 (limit 1e-3) |
+| `library/BSS123` | Tolerance | pass | 46 | meas `igi` 1.19e-4 (limit 1e-3) |
+| `library/BSS138` | Tolerance | pass | 46 | meas `tq` 3.99e-6 (limit 1e-3) |
+| `library/BSS84` | Tolerance | pass | 31 | meas `vsd` 4.26e-8 (limit 1e-3) |
 | `library/BZX84C10` | Tolerance | pass | 29 | meas `vf` 5.64e-8 (limit 1e-3) |
 | `library/BZX84C11` | Tolerance | pass | 29 | meas `vf` 5.64e-8 (limit 1e-3) |
 | `library/BZX84C12` | Tolerance | pass | 29 | op `V(ka)` 1.05e-7 (limit 1e-3) |
@@ -1559,14 +1513,14 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/BZX84C7V5` | Tolerance | pass | 29 | meas `vf` 5.64e-8 (limit 1e-3) |
 | `library/BZX84C8V2` | Tolerance | pass | 29 | meas `vf` 5.64e-8 (limit 1e-3) |
 | `library/BZX84C9V1` | Tolerance | pass | 29 | meas `ir` 2.95e-7 (limit 1e-3) |
-| `library/C3M0065090D` | KnownDiff | known-diff | 56 | meas `idr` 6.35e-3 (limit 1e-3) |
-| `library/C3M0280090D` | KnownDiff | known-diff | 56 | meas `idr` 8.67e-2 (limit 1e-3) |
+| `library/C3M0065090D` | Tolerance | pass | 41 | meas `tq` 7.65e-5 (limit 1e-3) |
+| `library/C3M0280090D` | Tolerance | pass | 41 | meas `idr` 7.29e-5 (limit 1e-3) |
 | `library/CERRES_4M` | Tolerance | pass | 17 | wave `Ix(x1:b) max` 6.68e-13 (limit 5e-2) |
 | `library/D44H11` | Tolerance | pass | 52 | op `V(ev)` 5.67e-8 (limit 1e-3) |
 | `library/D45H11` | Tolerance | pass | 52 | meas `vbe` 5.66e-8 (limit 1e-3) |
 | `library/DC_motor` | Tolerance | pass | 29 | meas `tau` 9.50e-13 (limit 1e-3) |
-| `library/DMG2302U` | Tolerance | pass | 61 | wave `I(Vgi) max` 2.57e-4 (limit 5e-2) |
-| `library/DMP2305U` | Tolerance | pass | 61 | wave `I(Vda) max` 1.93e-4 (limit 5e-2) |
+| `library/DMG2302U` | Tolerance | pass | 46 | meas `tq` 3.20e-6 (limit 1e-3) |
+| `library/DMP2305U` | Tolerance | pass | 46 | meas `tq` 9.86e-8 (limit 1e-3) |
 | `library/DRV5023AJ` | Tolerance | pass | 18 | meas `td` 3.32e-4 (limit 1e-2) |
 | `library/DRV5023BI` | Tolerance | pass | 18 | meas `td` 2.28e-4 (limit 1e-2) |
 | `library/DRV5023FA` | Tolerance | pass | 18 | meas `td` 2.72e-4 (limit 1e-2) |
@@ -1577,49 +1531,49 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/DRV5055A3` | Tolerance | pass | 13 | meas `s33` 2.20e-15 (limit 1e-3) |
 | `library/DRV5055A4` | Tolerance | pass | 13 | meas `s5` 1.81e-15 (limit 1e-3) |
 | `library/EE25_N87_50T` | Tolerance | pass | 20 | meas `b8` 3.23e-7 (limit 1e-3) |
-| `library/EPC2001C` | KnownDiff | known-diff | 57 | wave `I(Vgi) max` 3.99e-1 (limit 5e-2) |
-| `library/EPC2036` | Tolerance | pass | 57 | meas `tq` 1.61e-5 (limit 1e-3) |
-| `library/EPC2045` | Tolerance | pass | 57 | wave `I(Vgi) max` 2.38e-2 (limit 5e-2) |
+| `library/EPC2001C` | Tolerance | pass | 42 | meas `igi` 1.16e-5 (limit 1e-3) |
+| `library/EPC2036` | Tolerance | pass | 42 | meas `tq` 1.61e-5 (limit 1e-3) |
+| `library/EPC2045` | Tolerance | pass | 42 | meas `tq` 5.26e-5 (limit 1e-3) |
 | `library/FC135_32K768` | Tolerance | pass | 37 | meas `esr` 1.29e-13 (limit 1e-3) |
 | `library/FILM_1U_63V` | Tolerance | pass | 26 | meas `fsrf2` 4.55e-7 (limit 1e-3) |
-| `library/FQP30N06L` | Tolerance | pass | 61 | wave `I(Vgi) max` 7.17e-3 (limit 5e-2) |
-| `library/FUSE_F1A` | Tolerance | pass | 74 | wave `Ix(x4:b) nrms` 1.36e-4 (limit 5e-3) |
+| `library/FQP30N06L` | Tolerance | pass | 46 | meas `tq` 9.19e-6 (limit 1e-3) |
+| `library/FUSE_F1A` | Tolerance | pass | 74 | wave `Ix(x2:b) nrms` 3.45e-4 (limit 5e-3) |
 | `library/G5V_1_DC5` | Tolerance | pass | 88 | meas `top` 3.92e-3 (limit 5e-3) |
 | `library/GRM188R71H104K` | Tolerance | pass | 42 | meas `imax step 3` 3.14e-15 (limit 1e-3) |
 | `library/GRM31CR71E106K` | Tolerance | pass | 42 | meas `imax step 3` 2.27e-15 (limit 1e-3) |
-| `library/GenericBoost` | Tolerance | pass | 21 | wave `V(cc) nrms` 3.23e-3 (limit 5e-3) |
+| `library/GenericBoost` | Tolerance | pass | 21 | wave `V(cc) nrms` 3.26e-3 (limit 5e-3) |
 | `library/GenericBuck` | Tolerance | pass | 24 | wave `V(cc) nrms` 4.54e-3 (limit 5e-3) |
-| `library/GenericBuckBoost` | Tolerance | pass | 19 | meas `ripplea` 7.65e-2 (limit 4e-1) |
+| `library/GenericBuckBoost` | Tolerance | pass | 19 | meas `ripplea` 7.68e-2 (limit 4e-1) |
 | `library/GenericOpAmp` | Tolerance | pass | 19 | meas `vol` 4.06e-10 (limit 1e-3) |
 | `library/GenericOpAmp_ac` | Tolerance | pass | 17 | meas `aol` 2.20e-12 (limit 1e-3) |
-| `library/INA128` | Tolerance | pass | 30 | wave `V(osr) nrms` 4.20e-4 (limit 5e-3) |
+| `library/INA128` | Tolerance | pass | 30 | wave `V(osr) nrms` 3.94e-4 (limit 5e-3) |
 | `library/INA128_ac` | Tolerance | pass | 17 | meas `bw1` 3.53e-10 (limit 1e-3) |
 | `library/INA128_inoise` | Tolerance | pass | 6 | meas `vni` 3.62e-8 (limit 1e-3) |
 | `library/INA128_noise` | Tolerance | pass | 5 | meas `en` 3.22e-8 (limit 1e-3) |
 | `library/INA180A1` | Tolerance | pass | 28 | meas `t1` 8.18e-5 (limit 1e-3) |
 | `library/INA180A1_ac` | Tolerance | pass | 7 | op `V(out)` 1.82e-14 (limit 1e-3) |
 | `library/INA180A1_noise` | Tolerance | pass | 5 | meas `en` 3.53e-8 (limit 1e-3) |
-| `library/INA180A2` | Tolerance | pass | 28 | meas `t1` 7.47e-5 (limit 1e-3) |
+| `library/INA180A2` | Tolerance | pass | 28 | meas `t1` 7.44e-5 (limit 1e-3) |
 | `library/INA180A2_ac` | Tolerance | pass | 7 | op `V(out)` 7.58e-14 (limit 1e-3) |
-| `library/INA180A3` | Tolerance | pass | 28 | meas `t1` 6.74e-5 (limit 1e-3) |
+| `library/INA180A3` | Tolerance | pass | 28 | meas `t1` 6.37e-5 (limit 1e-3) |
 | `library/INA180A3_ac` | Tolerance | pass | 7 | op `V(out)` 1.28e-14 (limit 1e-3) |
-| `library/INA180A4` | Tolerance | pass | 28 | meas `t1` 7.25e-5 (limit 1e-3) |
+| `library/INA180A4` | Tolerance | pass | 28 | meas `t1` 4.66e-5 (limit 1e-3) |
 | `library/INA180A4_ac` | Tolerance | pass | 7 | op `V(out)` 7.69e-14 (limit 1e-3) |
-| `library/INA333` | Tolerance | pass | 30 | wave `V(osr) nrms` 1.75e-4 (limit 5e-3) |
+| `library/INA333` | Tolerance | pass | 30 | wave `V(osr) nrms` 1.46e-4 (limit 5e-3) |
 | `library/INA333_ac` | Tolerance | pass | 22 | meas `bw1000` 1.25e-10 (limit 1e-3) |
 | `library/INA333_inoise` | Tolerance | pass | 6 | meas `vni` 3.62e-8 (limit 1e-3) |
 | `library/INA333_noise` | Tolerance | pass | 5 | meas `en` 3.55e-8 (limit 1e-3) |
-| `library/IRF3205` | Tolerance | pass | 56 | wave `I(Vgi) max` 9.21e-3 (limit 5e-2) |
-| `library/IRF4905` | Tolerance | pass | 51 | wave `I(Vca) max` 9.27e-4 (limit 5e-2) |
-| `library/IRF530N` | Tolerance | pass | 56 | meas `tq` 6.05e-4 (limit 1e-3) |
-| `library/IRF540N` | Tolerance | pass | 56 | meas `tq` 5.96e-4 (limit 1e-3) |
-| `library/IRF9540N` | Tolerance | pass | 51 | wave `I(Vgi) max` 8.86e-3 (limit 5e-2) |
-| `library/IRFZ44N` | Tolerance | pass | 56 | wave `I(Vgi) max` 2.04e-3 (limit 5e-2) |
+| `library/IRF3205` | Tolerance | pass | 41 | meas `tq` 3.80e-5 (limit 1e-3) |
+| `library/IRF4905` | Tolerance | pass | 36 | meas `tq` 3.16e-6 (limit 1e-3) |
+| `library/IRF530N` | Tolerance | pass | 41 | meas `tq` 6.05e-4 (limit 1e-3) |
+| `library/IRF540N` | Tolerance | pass | 41 | meas `tq` 5.96e-4 (limit 1e-3) |
+| `library/IRF9540N` | Tolerance | pass | 36 | meas `tq` 1.01e-5 (limit 1e-3) |
+| `library/IRFZ44N` | Tolerance | pass | 41 | meas `tq` 3.86e-5 (limit 1e-3) |
 | `library/IRGB4062` | Tolerance | pass | 14 | meas `vceon` 9.80e-4 (limit 1e-3) |
-| `library/IRLML2502` | Tolerance | pass | 61 | meas `tq` 9.50e-7 (limit 1e-3) |
-| `library/IRLML6344` | Tolerance | pass | 61 | wave `I(Vgi) max` 2.97e-4 (limit 5e-2) |
-| `library/IRLML6402` | Tolerance | pass | 56 | wave `I(Vda) max` 2.68e-5 (limit 5e-2) |
-| `library/IRLZ44N` | Tolerance | pass | 66 | wave `I(Vgi) max` 5.69e-3 (limit 5e-2) |
+| `library/IRLML2502` | Tolerance | pass | 46 | meas `tq` 9.50e-7 (limit 1e-3) |
+| `library/IRLML6344` | Tolerance | pass | 46 | meas `tq` 9.01e-7 (limit 1e-3) |
+| `library/IRLML6402` | Tolerance | pass | 41 | meas `tq` 3.50e-7 (limit 1e-3) |
+| `library/IRLZ44N` | Tolerance | pass | 51 | meas `tq` 8.76e-6 (limit 1e-3) |
 | `library/J111` | Tolerance | pass | 21 | meas `vgsoff` 1.50e-11 (limit 1e-3) |
 | `library/J112` | Tolerance | pass | 21 | meas `vgsoff` 1.31e-11 (limit 1e-3) |
 | `library/J113` | Tolerance | pass | 21 | op `V(s3)` 9.21e-11 (limit 1e-3) |
@@ -1632,22 +1586,22 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/LED_White` | Tolerance | pass | 29 | wave `I(Vct) max` 8.23e-6 (limit 5e-2) |
 | `library/LM1117-3.3` | Tolerance | pass | 18 | meas `iq` 6.16e-13 (limit 1e-3) |
 | `library/LM1117-5.0` | Tolerance | pass | 13 | wave `V(outa) nrms` 9.73e-17 (limit 5e-3) |
-| `library/LM2903` | Tolerance | pass | 27 | wave `V(outa) nrms` 4.34e-3 (limit 3e-2) |
+| `library/LM2903` | Tolerance | pass | 27 | meas `tresp5` 1.44e-3 (limit 1e-2) |
 | `library/LM311` | Tolerance | pass | 28 | meas `thl` 2.71e-3 (limit 1e-2) |
 | `library/LM317` | Tolerance | pass | 21 | wave `V(outa) nrms` 3.26e-9 (limit 5e-3) |
 | `library/LM324` | Tolerance | pass | 27 | wave `V(outa) max` 3.40e-3 (limit 5e-2) |
 | `library/LM324_ac` | Tolerance | pass | 13 | meas `aol` 1.09e-13 (limit 1e-3) |
 | `library/LM324_noise` | Tolerance | pass | 5 | meas `en` 3.52e-8 (limit 1e-3) |
-| `library/LM339` | Tolerance | pass | 27 | wave `V(outa) nrms` 4.34e-3 (limit 3e-2) |
-| `library/LM358` | Tolerance | pass | 29 | meas `t1` 1.69e-4 (limit 1e-3) |
+| `library/LM339` | Tolerance | pass | 27 | meas `tresp5` 1.44e-3 (limit 1e-2) |
+| `library/LM358` | Tolerance | pass | 29 | wave `V(outa) max` 7.52e-3 (limit 5e-2) |
 | `library/LM358_ac` | Tolerance | pass | 13 | meas `aol` 4.22e-13 (limit 1e-3) |
-| `library/LM393` | Tolerance | pass | 27 | wave `V(outa) nrms` 4.34e-3 (limit 3e-2) |
-| `library/LM4040-2.5` | KnownDiff | known-diff | 11 | wave `V(k) max` 1.55e-1 (limit 5e-2) |
-| `library/LM4040-2.5_ac` | Tolerance | pass | 6 | meas `zz` 4.03e-11 (limit 1e-3) |
-| `library/LM4040-4.1` | KnownDiff | known-diff | 11 | wave `V(k) max` 1.57e-1 (limit 5e-2) |
-| `library/LM4040-4.1_ac` | Tolerance | pass | 6 | meas `zz` 6.08e-13 (limit 1e-3) |
-| `library/LM4040-5.0` | KnownDiff | known-diff | 11 | wave `V(k) max` 1.62e-1 (limit 5e-2) |
-| `library/LM4040-5.0_ac` | Tolerance | pass | 6 | meas `zz` 5.11e-15 (limit 1e-3) |
+| `library/LM393` | Tolerance | pass | 27 | meas `tresp5` 1.44e-3 (limit 1e-2) |
+| `library/LM4040-2.5` | Tolerance | pass | 11 | meas `dv1` 3.60e-5 (limit 1e-3) |
+| `library/LM4040-2.5_ac` | Tolerance | pass | 6 | meas `zz` 5.38e-15 (limit 1e-3) |
+| `library/LM4040-4.1` | Tolerance | pass | 11 | meas `dv1` 3.33e-5 (limit 1e-3) |
+| `library/LM4040-4.1_ac` | Tolerance | pass | 6 | meas `zz` 1.66e-14 (limit 1e-3) |
+| `library/LM4040-5.0` | Tolerance | pass | 11 | meas `dv1` 2.99e-5 (limit 1e-3) |
+| `library/LM4040-5.0_ac` | Tolerance | pass | 6 | meas `zz` 1.69e-14 (limit 1e-3) |
 | `library/LM7805` | Tolerance | pass | 21 | meas `iq` 7.93e-12 (limit 1e-3) |
 | `library/LM7812` | Tolerance | pass | 21 | wave `V(oa) max` 4.89e-5 (limit 5e-2) |
 | `library/LM7815` | Tolerance | pass | 21 | wave `V(oa) max` 3.83e-6 (limit 5e-2) |
@@ -1656,7 +1610,7 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/LM7915` | Tolerance | pass | 20 | wave `V(oa) max` 7.71e-7 (limit 5e-2) |
 | `library/LTV817` | Tolerance | pass | 25 | meas `trise` 1.97e-6 (limit 1e-3) |
 | `library/MBR0520L` | Tolerance | pass | 32 | meas `ict` 7.40e-8 (limit 1e-3) |
-| `library/MCP6002` | Tolerance | pass | 33 | meas `t1` 1.40e-4 (limit 1e-3) |
+| `library/MCP6002` | Tolerance | pass | 33 | meas `t1` 1.20e-4 (limit 1e-3) |
 | `library/MCP6002_ac` | Tolerance | pass | 10 | meas `aol` 8.06e-15 (limit 1e-3) |
 | `library/MF_R050` | Tolerance | pass | 49 | wave `Ix(x2:b) max` 2.17e-3 (limit 5e-2) |
 | `library/MJE13005` | Tolerance | pass | 61 | wave `V(cw) max` 2.00e-2 (limit 5e-2) |
@@ -1686,10 +1640,10 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/NE5532_ac` | Tolerance | pass | 13 | meas `aol` 3.30e-13 (limit 1e-3) |
 | `library/NE5532_inoise` | Tolerance | pass | 6 | meas `vni` 3.61e-8 (limit 1e-3) |
 | `library/NE5532_noise` | Tolerance | pass | 5 | meas `en` 3.02e-8 (limit 1e-3) |
-| `library/NE555` | Tolerance | pass | 39 | wave `V(outa) nrms` 3.06e-2 (limit 5e-2) |
+| `library/NE555` | Tolerance | pass | 39 | wave `V(outa) nrms` 3.07e-2 (limit 5e-2) |
 | `library/NTCLE100E3103` | Tolerance | pass | 84 | op `Ix(x1:a)` 3.39e-8 (limit 1e-3) |
-| `library/NTR4101P` | Tolerance | pass | 61 | wave `I(Vgi) max` 6.25e-5 (limit 5e-2) |
-| `library/OPA100M` | Tolerance | pass | 23 | wave `V(outa) max` 1.61e-2 (limit 5e-2) |
+| `library/NTR4101P` | Tolerance | pass | 46 | meas `tq` 7.22e-7 (limit 1e-3) |
+| `library/OPA100M` | Tolerance | pass | 23 | wave `V(outa) max` 1.82e-2 (limit 5e-2) |
 | `library/OPA100M_ac` | Tolerance | pass | 10 | meas `aol` 1.56e-14 (limit 1e-3) |
 | `library/OPA211` | Tolerance | pass | 31 | wave `V(outa) max` 1.37e-2 (limit 5e-2) |
 | `library/OPA211_ac` | Tolerance | pass | 11 | meas `aol` 1.05e-11 (limit 1e-3) |
@@ -1699,7 +1653,7 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/OPA2134_ac` | Tolerance | pass | 13 | meas `aol` 2.19e-12 (limit 1e-3) |
 | `library/OPA2134_inoise` | Tolerance | pass | 6 | meas `vni` 3.62e-8 (limit 1e-3) |
 | `library/OPA2134_noise` | Tolerance | pass | 5 | meas `en` 3.22e-8 (limit 1e-3) |
-| `library/OPA350` | Tolerance | pass | 31 | wave `V(outa) nrms` 1.25e-3 (limit 5e-3) |
+| `library/OPA350` | Tolerance | pass | 31 | wave `V(outa) nrms` 1.22e-3 (limit 5e-3) |
 | `library/OPA350_ac` | Tolerance | pass | 13 | meas `aol` 6.92e-12 (limit 1e-3) |
 | `library/OPA350_inoise` | Tolerance | pass | 6 | meas `vni` 3.62e-8 (limit 1e-3) |
 | `library/OPA350_noise` | Tolerance | pass | 5 | meas `en` 3.17e-8 (limit 1e-3) |
@@ -1714,7 +1668,7 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/PMBT3906` | Tolerance | pass | 78 | wave `V(cw) max` 8.40e-4 (limit 5e-2) |
 | `library/PN2222A` | Tolerance | pass | 78 | wave `V(cw) max` 2.26e-2 (limit 5e-2) |
 | `library/REF3025` | Tolerance | pass | 11 | wave `V(outa) max` 5.00e-5 (limit 5e-2) |
-| `library/S14K275` | Tolerance | pass | 11 | wave `V(a) max` 1.52e-4 (limit 5e-2) |
+| `library/S14K275` | Tolerance | pass | 11 | wave `V(a) max` 1.53e-4 (limit 5e-2) |
 | `library/SMBJ12A` | Tolerance | pass | 15 | wave `V(br) max` 8.96e-6 (limit 5e-2) |
 | `library/SMBJ15A` | Tolerance | pass | 15 | wave `V(br) max` 6.70e-6 (limit 5e-2) |
 | `library/SMBJ24A` | Tolerance | pass | 15 | wave `V(br) max` 1.94e-6 (limit 5e-2) |
@@ -1735,23 +1689,23 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `library/TIP32C` | Tolerance | pass | 34 | op `V(ev)` 5.11e-8 (limit 1e-3) |
 | `library/TIP41C` | Tolerance | pass | 57 | meas `vbelow` 5.59e-8 (limit 1e-3) |
 | `library/TIP42C` | Tolerance | pass | 57 | meas `vbelow` 5.59e-8 (limit 1e-3) |
-| `library/TL072` | Tolerance | pass | 32 | meas `t1` 2.60e-6 (limit 1e-3) |
+| `library/TL072` | Tolerance | pass | 32 | meas `t1` 4.68e-6 (limit 1e-3) |
 | `library/TL072_ac` | Tolerance | pass | 10 | meas `aol` 4.24e-13 (limit 1e-3) |
 | `library/TL431` | Tolerance | pass | 15 | meas `dvmin` 7.43e-10 (limit 1e-3) |
-| `library/TLV3201` | Tolerance | pass | 29 | edge `V(oc)` 1.51e-6 (limit 5e-4) |
+| `library/TLV3201` | Tolerance | pass | 29 | edge `V(oc)` 1.84e-6 (limit 5e-4) |
 | `library/TLV3201_hyst` | Tolerance | pass | 11 | wave `V(oh) nrms` 3.48e-3 (limit 3e-2) |
 | `library/TLV3501` | Tolerance | pass | 16 | edge `V(outa)` 2.71e-5 (limit 5e-4) |
 | `library/TLV3501_hyst` | Tolerance | pass | 11 | wave `V(outb) nrms` 1.06e-3 (limit 3e-2) |
-| `library/UC3843` | Tolerance | pass | 36 | meas `ac105` 1.47e-1 (limit 2e-1) |
-| `library/UC3843_flyback` | Tolerance | pass | 20 | wave `V(out) nrms` 4.38e-3 (limit 5e-3) |
+| `library/UC3843` | Tolerance | pass | 36 | wave `V(oa) nrms` 5.93e-2 (limit 1e-1) |
+| `library/UC3843_flyback` | Tolerance | pass | 20 | wave `V(out) nrms` 4.39e-3 (limit 5e-3) |
 | `library/UCC27517` | Tolerance | pass | 28 | meas `tdon` 1.51e-4 (limit 1e-2) |
 | `library/UF4001` | Tolerance | pass | 30 | meas `trr` 9.31e-5 (limit 1e-3) |
 | `library/UF4002` | Tolerance | pass | 30 | meas `trr` 9.31e-5 (limit 1e-3) |
 | `library/UF4003` | Tolerance | pass | 30 | meas `trr` 9.31e-5 (limit 1e-3) |
 | `library/UF4004` | Tolerance | pass | 30 | meas `trr` 9.31e-5 (limit 1e-3) |
-| `library/UF4005` | Tolerance | pass | 30 | meas `trr` 9.54e-5 (limit 1e-3) |
-| `library/UF4006` | Tolerance | pass | 30 | meas `trr` 9.54e-5 (limit 1e-3) |
-| `library/UF4007` | Tolerance | pass | 30 | meas `trr` 9.54e-5 (limit 1e-3) |
+| `library/UF4005` | Tolerance | pass | 30 | meas `trr` 8.72e-5 (limit 1e-3) |
+| `library/UF4006` | Tolerance | pass | 30 | meas `trr` 8.72e-5 (limit 1e-3) |
+| `library/UF4007` | Tolerance | pass | 30 | meas `trr` 8.72e-5 (limit 1e-3) |
 | `library/XAL5050_103` | Tolerance | pass | 28 | wave `run 2 Ix(x1:b) max` 1.42e-14 (limit 5e-2) |
 | `library/XFMR_FLYBACK_3W` | Tolerance | pass | 78 | wave `Ix(x1:s2) nrms` 1.79e-6 (limit 5e-3) |
 | `library/XFMR_GDT_1T1` | Tolerance | pass | 53 | wave `Ix(x2:s2) nrms` 3.16e-12 (limit 5e-3) |
@@ -1962,6 +1916,7 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `timestep/adev_glitch` | Tolerance | pass | 7 | points `time points` 4.68e-3 (limit 5e-2) |
 | `timestep/adev_schmitt_step` | Tolerance | pass | 37 | wave `I(C1) max` 1.08e-3 (limit 5e-2) |
 | `timestep/adev_td_pin6` | Tolerance | pass | 10 | wave `V(yb) max` 1.73e-2 (limit 5e-2) |
+| `timestep/adev_td_soft` | Tolerance | pass | 10 | points `time points` 1.27e-2 (limit 2e-2) |
 | `timestep/adev_tfall_only` | Tolerance | pass | 10 | wave `V(y) max` 9.81e-2 (limit 1e-1) |
 | `timestep/adev_toggle_neg` | Tolerance | pass | 10 | wave `V(qb) max` 9.40e-2 (limit 1e-1) |
 | `timestep/adev_trise_edge` | Tolerance | pass | 7 | wave `V(out) max` 4.68e-2 (limit 1e-1) |
@@ -1982,7 +1937,7 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `timestep/pwl_corner_after_pulse_40n` | Tolerance | pass | 10 | wave `V(b) nrms` 9.38e-16 (limit 5e-3) |
 | `timestep/sffm_exp_steps` | Tolerance | pass | 26 | wave `I(V1) nrms` 1.15e-15 (limit 5e-3) |
 | `timestep/sine_steps` | Tolerance | pass | 36 | wave `I(V1) nrms` 2.86e-15 (limit 5e-3) |
-| `timestep/switch_event_lte` | Tolerance | pass | 8 | points `time points` 2.25e-2 (limit 5e-2) |
+| `timestep/switch_event_lte` | Tolerance | pass | 8 | points `time points` 2.04e-2 (limit 5e-2) |
 | `timestep/sync_buck_tight` | Tolerance | pass | 13 | wave `V(sw) nrms` 1.01e-2 (limit 2e-2) |
 | `timestep/trigger_sine_hint` | Tolerance | pass | 26 | meas `integ1` 8.48e-16 (limit 1e-6) |
 | `timestep/trigger_trip_bool` | Tolerance | pass | 20 | meas `integ1` 1.05e-18 (limit 1e-8) |
@@ -2011,7 +1966,7 @@ Known difference: LTspice artifact: with Qco>0 its transient settles to a steady
 | `vdmos/binning` | Tolerance | pass | 14 | op `I(Vd)` 1.78e-16 (limit 1e-3) |
 | `vdmos/breakdown` | Tolerance | pass | 79 | wave `run 3 Is(M3) max` 5.13e-4 (limit 5e-2) |
 | `vdmos/breakdown_limit` | Tolerance | pass | 27 | wave `Is(M2) nrms` 7.50e-8 (limit 5e-3) |
-| `vdmos/buck_fine_step` | Tolerance | pass | 12 | wave `V(sw) nrms` 2.07e-3 (limit 2e-2) |
+| `vdmos/buck_fine_step` | Tolerance | pass | 12 | wave `V(sw) nrms` 2.17e-3 (limit 2e-2) |
 | `vdmos/caps_temp_ac` | Tolerance | pass | 121 | op `Id(M3)` 4.22e-4 (limit 1e-3) |
 | `vdmos/geometry` | Tolerance | pass | 39 | wave `Is(M1) nrms` 3.37e-9 (limit 5e-3) |
 | `vdmos/noise` | Tolerance | pass | 96 | wave `run 2 v(M1.rg) nrms` 3.50e-8 (limit 5e-3) |
