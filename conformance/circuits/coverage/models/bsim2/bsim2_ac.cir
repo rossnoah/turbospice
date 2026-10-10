@@ -1,5 +1,5 @@
 * MOSFET level 5 (BSIM2), ac bench: cgso cgdo
-* tspice: tier=known-diff reason="wrong-result: BSIM2 bulk AC current I(Vb) 72% off (fA scale)"
+* tspice: tier=known-diff reason="unsupported: LTspice BSIM2 small-signal currents have terms a quasi-static charge model does not: the real parts of I(Vg) and I(Vb) grow as f^2 (-1.9e-11 A and +3.7e-13 A per device at 1 GHz) and Im I(Vb) is -2.2e-23 F x w with the drain held, where the BSIM2 charge model has Cbg = Cbd = 0 in saturation (eta=0); see answers.md"
 Vdd vdd 0 3
 Vg g 0 1.2 AC 1
 Vb b 0 -0.5

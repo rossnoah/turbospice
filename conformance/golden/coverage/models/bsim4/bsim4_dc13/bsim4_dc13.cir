@@ -1,5 +1,5 @@
 * MOSFET BSIM4 (level 14), dc bench: l w m nf delvto sa sb sca min nrd nrs off
-* tspice: tier=known-diff reason="small-diff: instance nrd/nrs with rsh=10: off-state leakage Is 13% off (pA level)"
+* tspice: tier=known-diff reason="small-diff (LTspice convergence): only at Vd=0.5 V, Vg=0 does LTspice give Is(Mipnrd2) 4.311e-13 A (ours 4.952e-13); its own .op at that point, or a sweep in 0.25 V steps, gives 4.952e-13 (oracle, answers.md); same as bsim4_dc12"
 Vd d 0 0
 Vg g 0 0
 Vb b 0 -0.5

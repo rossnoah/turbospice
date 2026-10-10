@@ -7,8 +7,8 @@
 bjt_dc7 tier=known-diff reason="wrong-result: bvcbo=5 at Vc=5 V is bistable (avalanche latch through Rb): at Vb=0.3..0.7 LTspice and tspice settle on different branches of the nested .dc sweep (LTspice low at 0.3 then high from 0.4, tspice the other way); the multiplication itself agrees (bvcbo=4/20, nbvcbo=10 within 0.4%)"
 # BSIM3 / BSIM4
 bsim3_ac3 tier=known-diff reason="unsupported: nqsmod/acnqsmod (and elm which only acts with nqsmod) non-quasi-static AC model; dtoxcv=1n differs 6% at 10 GHz"
-bsim4_dc12 tier=known-diff reason="small-diff: rsh>0 with nrd/nrs: off-state leakage Is 13% off (pA level)"
-bsim4_dc13 tier=known-diff reason="small-diff: instance nrd/nrs with rsh=10: off-state leakage Is 13% off (pA level)"
+bsim4_dc12 tier=known-diff reason="small-diff (LTspice convergence): only at Vd=0.5 V, Vg=0 does LTspice give Is(Mrsh1/2) 4.311e-13 A (ours 4.952e-13, the other 6 points agree to 1e-17 A); the same device in an .op at Vd=0.5 V, or swept in 0.25 V steps, gives 4.952e-13 in LTspice too (oracle, answers.md), so its 0.5 V step from Vd=0 stops on an unconverged point"
+bsim4_dc13 tier=known-diff reason="small-diff (LTspice convergence): only at Vd=0.5 V, Vg=0 does LTspice give Is(Mipnrd2) 4.311e-13 A (ours 4.952e-13); its own .op at that point, or a sweep in 0.25 V steps, gives 4.952e-13 (oracle, answers.md); same as bsim4_dc12"
 # Capacitor
 # Transmission lines
 ltra_tran_ronly tier=known-diff reason="wrong-result (LTspice anomaly): with an RC-only LTRA line (L=0) on the shared input node LTspice holds every output near 0 (1e-6 V, the RLC base line too), as if the RC line shorted the input; LTspice also diverges on RC lines alone (ltra/ltra_rc); tspice gives the RLC line its normal 0.2 V"
@@ -23,7 +23,7 @@ igbt_dc3 tier=known-diff reason="wrong-result (oracle anomaly): at Vg=0 LTspice 
 igbt_noise_kf tier=known-diff reason="small-diff: kf=1e-16 (near-off device): small-signal gain 10% low below 1 kHz and 5% high above 10 kHz (off-state capacitances, see ENGINE-STATUS); the noise vectors match"
 types_igbt tier=known-diff reason="small-diff: reverse-biased IGBT leakage (Vc<0 for NIGBT, Vc>0 for PIGBT): LTspice draws about 1.1e-9 S x V (proportional to area, Nb, Mun/Wb; not gmin), ours about 1e-12 S"
 # JFET / MESFET
-types_jfet_mesfet tier=known-diff reason="small-diff: source current Is(J1)/Is(Z1) at exactly Vds=0 differs (LTspice 2.9 mA/7.7 mA, ours 0)"
+types_jfet_mesfet tier=known-diff reason="small-diff (LTspice convergence): at Vg=0, Vds=0 (every terminal at 0 V) LTspice reports Is(J1)=2.9 mA, Id=-3.1 mA, Ig=0.27 mA (Is(Z1) 7.7 mA), ours 0; LTspice's own .op of the same circuit at that point gives 0 for all of them (oracle, answers.md)"
 # MOSFET levels 1-3, 6
 mos2_tran_cgdo tier=known-diff reason="wrong-result: trapezoidal ringing on the drain after turn-off (Qd constant, the companion current alternates); its amplitude and the 0.5 ns grid it is sampled on depend on the Newton iterates at the edge, so a few-ps time shift fails the interpolated nrms. A single device (one MOS per circuit) follows LTspice's grid exactly"
 mos2_tran_cgso tier=known-diff reason="wrong-result: trapezoidal ringing on the drain after turn-off (Qd constant, the companion current alternates); its amplitude and the 0.5 ns grid it is sampled on depend on the Newton iterates at the edge, so a few-ps time shift fails the interpolated nrms. A single device (one MOS per circuit) follows LTspice's grid exactly"
@@ -39,7 +39,7 @@ vbic_dc1 tier=known-diff reason="small-diff (LTspice convergence): is=1e-13 at V
 # VDMOS
 vdmos_temp1 tier=known-diff reason="small-diff: gate current I(Vg) at fA noise level (1e-14) differs"
 # Other model families
-bsim2_ac tier=known-diff reason="wrong-result: BSIM2 bulk AC current I(Vb) 72% off (fA scale)"
+bsim2_ac tier=known-diff reason="unsupported: LTspice BSIM2 small-signal currents have terms a quasi-static charge model does not: the real parts of I(Vg) and I(Vb) grow as f^2 (-1.9e-11 A and +3.7e-13 A per device at 1 GHz) and Im I(Vb) is -2.2e-23 F x w with the drain held, where the BSIM2 charge model has Cbg = Cbd = 0 in saturation (eta=0); see answers.md"
 b3soi_dcauto11 tier=known-diff reason="round-off (both simulators): the rsh=1e-9 (and rbody=1e-9) instances put a 1e9 S conductance on node d, so I(Vd) is one ulp of V(d) times 1e9 (LTspice -2^-23..-2^-21 A, ours a few pA); every device current agrees (same as bsim1_dcauto1, checked there with the oracle)"
 bsim1_dcauto1 tier=known-diff reason="round-off (both simulators): the rsh=1e-9 instance puts a 1e9 S drain conductance on node d, so I(Vd) and I(Vb) carry one ulp of V(d) times 1e9 (LTspice -2^-23..-2^-21 A, ours 0); without Mrsh1/Mrsh2 both agree to 1e-9 (oracle); every device current agrees"
 ekv_dcauto1 tier=known-diff reason="wrong-result: I(Vd) is not minus the sum of the reported Id(M) in LTspice (1.1e-10 vs 5.9e-10 A at Vd=3 V, 121 devices; every Id(M) agrees): its drain-junction gmin is in Id but not in the circuit"

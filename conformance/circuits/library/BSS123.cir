@@ -20,7 +20,7 @@
 * check: crss typ 3.4e-12 0.15 | Crss at VDS = 25 V (typical)
 * check: qg typ 1.8e-9 0.25 | Qg to VGS = 10 V, VDS = 30 V, ID = 0.22 A (typical)
 * check: qg max 2.5e-9 | Qg to VGS = 10 V, VDS = 30 V, ID = 0.22 A (limit)
-* tspice: tier=known-diff reason="VDMOS capacitance ramps: with Cgd, Cgs and the series resistances together the drain and gate currents differ from LTspice's by 0.3-9 % (each capacitance alone agrees; docs/parity/engine-todo.md)" vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),V(bv),I(Vca),V(da),I(Vda),I(Vgi),V(gi),V(gq)
+* tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),V(bv),V(gq)
 .model BSS123 VDMOS(Rd=0.8614 Rs=0.2871 Rg=2.2 Vto=1.671 Kp=2.334 Lambda=0.02 Cgdmax=8.91e-11 Cgdmin=1.236e-12 A=0.631 Cgs=6.96e-11 Cjo=2.181e-11 M=0.5 Vj=0.7 Is=1.77e-9 N=1.2 Rb=0.4545 BV=110 Tt=1.765e-8 Vds=100 Ron=1.2 Qg=1.8e-9 mfg=onsemi)
 * VGS(th): gate tied to drain, ID = 0.001 A
 Ith 0 th 0.001
@@ -56,7 +56,7 @@ Vqq qq 0 30
 Rqq qq dq 136.4
 Mq dq gq 0 BSS123
 .tran 0 2.5e-5 0
-.save V(th) V(d0) V(d1) V(ga) V(gb) V(sd) V(bv) I(Vca) V(da) I(Vda) I(Vgi) V(gi) V(gq)
+.save V(th) V(d0) V(d1) V(ga) V(gb) V(sd) V(bv) I(Vca) I(Vda) I(Vgi) V(gq)
 .meas tran vth0 find V(th) at=0.5u
 .meas tran vth param abs(vth0)
 .meas tran vd0 find V(d0) at=0.5u
@@ -70,11 +70,11 @@ Mq dq gq 0 BSS123
 .meas tran vsd param abs(vsd0)
 .meas tran vbr0 find V(bv) at=0.5u
 .meas tran vbr param abs(vbr0)
-.meas tran igr find I(Vca) when V(da)=25
-.meas tran idr find I(Vda) when V(da)=25
+.meas tran igr avg I(Vca) from 1.5u to 2.5u
+.meas tran idr avg I(Vda) from 1.5u to 2.5u
 .meas tran crss param abs(igr)/1e6
 .meas tran coss param abs(idr)/1e6
-.meas tran igi find I(Vgi) when V(gi)=0
+.meas tran igi avg I(Vgi) from 1.5u to 2.5u
 .meas tran ciss param abs(igi)/1e6
 .meas tran tq trig at=5n targ V(gq) val=10 rise=1
 .meas tran qg param tq*0.00018

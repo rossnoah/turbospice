@@ -24,7 +24,7 @@ use tspice_wave::dataset::VarKind;
 use super::{DeviceGroup, param};
 use crate::SimError;
 use crate::ctx::{
-    AcCtx, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, States, TruncCtx,
+    AcCtx, InitMode, LoadCtx, MatrixAlloc, NoiseCtx, NoisePort, NoiseSrc, OutVar, States, TruncCtx,
     UnknownAlloc, dev_display,
 };
 use crate::expr::{CompiledExpr, DepRef, EvalEnv, Scratch};
@@ -90,6 +90,9 @@ struct Behav {
     /// `tripdv` or `tripdt` given on the instance: its step control is
     /// LTspice's only (no transition location, see [`transition_step`]).
     trip_explicit: bool,
+    /// `val`, `grad` and `dvals` hold a linearization (for the device
+    /// convergence test in `load`).
+    lin_ok: bool,
 }
 
 #[derive(Debug, Default)]
@@ -205,6 +208,7 @@ impl BehavioralGroup {
                 None
             },
             trip_explicit: param(e, &["tripdv"]).is_some() || param(e, &["tripdt"]).is_some(),
+            lin_ok: false,
         });
         Ok(())
     }
@@ -553,7 +557,36 @@ impl DeviceGroup for BehavioralGroup {
         };
         let w_ic = self.ic_weight(c.is_tran(), c.time);
         for d in &mut self.devs {
+            // SPICE3-style device convergence test (like DIOconvTest's
+            // `cdhat`): the current predicted by the previous linearization
+            // must match the current at the new iterate. Without it Newton
+            // stops on the node-voltage test while a steep source (a
+            // softplus shunt with a 30 uV knee, 5 S beyond it) still misses
+            // KCL by tens of uA: `Iz 0 k 1u` into library/sub/LM4040-2.5.sub
+            // stopped at V(k) = 2.49999 V with 59 uA in the B sources
+            // (LTspice 2.112 V, KCL).
+            let check = d.lin_ok
+                && w_ic == 0.0
+                && c.init != InitMode::Junction
+                && matches!(d.form, Form::I | Form::R | Form::P)
+                && d.deps.iter().all(|s| matches!(s, Src::X(_)))
+                && d.expr.as_ref().is_some_and(|e| !e.has_dynamic());
+            let ihat = if check {
+                let mut i = d.val;
+                for (k, s) in d.deps.iter().enumerate() {
+                    if let Src::X(u) = *s {
+                        i += d.grad[k] * (c.x[u] - d.dvals[k]);
+                    }
+                }
+                i
+            } else {
+                f64::NAN
+            };
             d.eval(c.x, c.probes, &env);
+            d.lin_ok = true;
+            if ihat.is_finite() && !c.current_converged(ihat, d.val) {
+                c.noncon += 1;
+            }
             if let Some(ic) = d.ic
                 && w_ic > 0.0
             {

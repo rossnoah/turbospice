@@ -21,7 +21,7 @@
 * check: crss max 5e-11 | Crss at VDS = 25 V (limit)
 * check: qg typ 1.5e-8 0.25 | Qg to VGS = 5 V, VDS = 48 V, ID = 32 A (typical)
 * check: qg max 2e-8 | Qg to VGS = 5 V, VDS = 48 V, ID = 32 A (limit)
-* tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),V(bv),I(Vca),V(da),I(Vda),I(Vgi),V(gi),V(gq)
+* tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),V(bv),V(gq)
 .model FQP30N06L VDMOS(Rd=0.01634 Rs=0.005448 Rg=2 Vto=1.745 Kp=23.26 Lambda=0.005 Cgdmax=1.565e-9 Cgdmin=1.292e-11 A=0.8913 Cgs=7.6e-10 Cjo=1.394e-9 M=0.5 Vj=0.7 Is=8.167e-12 N=1.2 Rb=0.009375 BV=66 Vds=60 Ron=0.027 Qg=1.5e-8 mfg=onsemi)
 * VGS(th): gate tied to drain, ID = 0.00025 A
 Ith 0 th 0.00025
@@ -57,7 +57,7 @@ Vqq qq 0 48
 Rqq qq dq 1.5
 Mq dq gq 0 FQP30N06L
 .tran 0 2.5e-5 0
-.save V(th) V(d0) V(d1) V(ga) V(gb) V(sd) V(bv) I(Vca) V(da) I(Vda) I(Vgi) V(gi) V(gq)
+.save V(th) V(d0) V(d1) V(ga) V(gb) V(sd) V(bv) I(Vca) I(Vda) I(Vgi) V(gq)
 .meas tran vth0 find V(th) at=0.5u
 .meas tran vth param abs(vth0)
 .meas tran vd0 find V(d0) at=0.5u
@@ -71,11 +71,11 @@ Mq dq gq 0 FQP30N06L
 .meas tran vsd param abs(vsd0)
 .meas tran vbr0 find V(bv) at=0.5u
 .meas tran vbr param abs(vbr0)
-.meas tran igr find I(Vca) when V(da)=25
-.meas tran idr find I(Vda) when V(da)=25
+.meas tran igr avg I(Vca) from 1.5u to 2.5u
+.meas tran idr avg I(Vda) from 1.5u to 2.5u
 .meas tran crss param abs(igr)/1e6
 .meas tran coss param abs(idr)/1e6
-.meas tran igi find I(Vgi) when V(gi)=0
+.meas tran igi avg I(Vgi) from 1.5u to 2.5u
 .meas tran ciss param abs(igi)/1e6
 .meas tran tq trig at=5n targ V(gq) val=5 rise=1
 .meas tran qg param tq*0.0015

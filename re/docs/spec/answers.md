@@ -1390,7 +1390,7 @@ Oracle: LTspice 26.1.1 `-netlist` on two schematics. (1) `Digital\and` with only
 | BUF (pins 1, 6, 7, 8 only), all labelled | `A§U1 n_in n_com n_com n_com n_com n_Qb n_Q n_com BUF`: absent SpiceOrder slots 2..5 take the com net |
 | diffschmtinv (no Q pin 7) | pin 7 gets the com net |
 
-So every A-device node slot without a connected pin, whether the pin is unconnected or the symbol has no pin with that SpiceOrder, is written as the net of pin 8 (com). When com itself is unconnected, they are written as `0`. turbo-spice's netlister writes `0` for these in all cases (crates/tspice-schematic/src/netlist.rs). This doesn't matter when com is grounded, which is the usual case, but it changes the circuit when com is a separate net.
+So every A-device node slot without a connected pin, whether the pin is unconnected or the symbol has no pin with that SpiceOrder, is written as the net of pin 8 (com). When com itself is unconnected, they are written as `0`. turbo-spice's netlister (crates/tspice-schematic/src/netlist.rs) now does the same (coverage-tail, 2026-10-09); `conformance/circuits/schematic/ts_adev_com.asc` against its LTspice golden `conformance/golden/netlist/ts_adev_com.net` checks all four cases.
 ## `.meas ... AT=tstop` and raw header lines from `.options` (merge of the coverage sweeps, 2026-10-08)
 
 From the LTspice 26.1.1 goldens added by the coverage sweeps (`conformance/golden/coverage/`).
@@ -1828,3 +1828,16 @@ where the comp node's KCL is off by the 95 uA OTA current; the first transient p
 V(comp) at the low clamp and the comparator off. tspice now holds the A-device logic, solves,
 re-decides the logic at that solution and repeats; when a logic state repeats it keeps the
 last solution (here V(pwm) = 5, V(out) = 11.875 V, V(comp) at the low clamp) with a warning.
+| V(k) at 1 uA | LTspice 2.112 V (KCL holds: Bb carries the 1 uA). turbo-spice 2.4999975 V, where its own device currents are I(Bb) 39.9 uA and I(Bsh) 19.6 uA against the 1 uA source: Newton stopped on the node-voltage test (the 10 uV update is far below reltol*V) with a 59 uA KCL residual, because B-source currents get no convergence test. Same in the `.dc` sweep for 1-38 uA. Fixed 2026-10-09 (coverage-tail): `I=`/`R=`/`P=` B sources now have SPICE3's device current convergence test; turbo-spice gives 2.1118 V and `library/LM4040-*` pass (`behavioral/bsrc_kcl_steep` checks the sweep against LTspice). |
+
+## Coverage-tail oracle probes (2026-10-09)
+
+LTspice 26.1.1, `.options numdgt=16 plotwinsize=0`.
+
+| Circuit | Observed |
+|---|---|
+| VDMOS capacitance ramps (`library/C3M0280090D`, drain ramp 599 -> 601 V in 2 us, `.tran 0 4u 0 50n`; the Mca fixture alone) | I(Vda) alternates between -29.0 and -23.0 uA from point to point in both engines (undamped trapezoidal ringing: Rd*Cds is picoseconds against 50 ns steps). The amplitudes agree; the time grids are 9 ns apart by 1.5 us (they part at the sixth point, 1e-7 relative), so `find I(Vda) when V(da)=600` interpolates a different phase: LTspice 27.2 uA, turbo-spice 26.1 uA. `avg I(Vda) from 1.5u to 2.5u`: LTspice 26.0017 uA, turbo-spice 25.9998 uA. BSS123, EPC2001C and C3M0065090D (igr, idr, igi) agree to 1e-4 the same way. |
+| BSIM4 `rsh=10`, `nrd=10`, Vg=0, Vb=-0.5 (`coverage/models/bsim4/bsim4_dc13`, one device) | `.dc Vd 0 3 0.5`: LTspice Is = 4.3110e-13 A at Vd=0.5 V only (4.952e-13 expected; the other points agree with turbo-spice to 1e-17 A). `.op` at Vd=0.5 V: 4.95205e-13. `.dc Vd 0.25 0.75 0.25`: 4.95169e-13 at 0.5 V. So LTspice's sweep step from 0 to 0.5 V stops on an unconverged point; turbo-spice gives 4.952e-13 everywhere. Same in `bsim4_dc12` (`rsh` with `nrd=nrs=2`). |
+| BSIM2 (level 5, `vfb=-0.9 phi=0.8 k1=0.6 k2=0.05 mu0=600 tox=0.02`, default L/W), Vg=1.2 V + AC 1, Vb=-0.5, drain held at 1.6223 V by a source (saturation) | Source currents per device at 1 GHz: LTspice I(Vg) = -1.91e-11 - 1.81e-4j A, I(Vb) = 3.74e-13 - 1.37e-13j A; at 10 GHz the real parts are 100x (f^2) and the imaginary parts 10x. turbo-spice: I(Vg) = 0 - 1.81e-4j (Cgg agrees), I(Vb) = 0. With eta=0 the BSIM2 charge model has Cbg = Cbd = 0 in saturation, so LTspice's bulk current and the f^2 real parts come from something beyond the quasi-static charge model (not identified). |
+| `coverage/models/types/types_jfet_mesfet` at Vd=0, Vg=0 (NJF/PJF/NMF/PMF with rd=rs=1, every terminal at 0 V) | In the nested `.dc Vd -6 6 0.5 Vg -3 3 1` LTspice reports Is(J1) = 2.87 mA, Id(J1) = -3.15 mA, Ig(J1) = 0.27 mA (Is(Z1) = 7.69 mA) at that point; an `.op` of the same netlist with Vd = Vg = 0 gives 0 A for every device current, as turbo-spice does in both. An unconverged sweep point in LTspice. |
+| `Ö` (U+00D6) element (`SpecialFunctions/odev`, `odev2`) | Not probed. The behavioural specs (re/docs/formats/asy.md, library-inventory.md) only record the symbol, its pin order and parameter names (Gm1, Gm2, Ibias); no spec documents its equations, so turbo-spice keeps parsing it and reports it as unsupported when instantiated. |

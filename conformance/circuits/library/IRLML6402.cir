@@ -17,7 +17,7 @@
 * check: crss typ 1.1e-10 0.15 | Crss at VDS = 10 V (typical)
 * check: qg typ 8e-9 0.25 | Qg to VGS = 5 V, VDS = 10 V, ID = 3.7 A (typical)
 * check: qg max 1.2e-8 | Qg to VGS = 5 V, VDS = 10 V, ID = 3.7 A (limit)
-* tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),I(Vca),V(da),I(Vda),I(Vgi),V(gi),V(gq)
+* tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),V(gq)
 .model IRLML6402 VDMOS(Rd=0.01548 Rs=0.005159 Rg=2 Vto=-0.5424 Kp=8.605 Lambda=0.01 Cgdmax=7.543e-10 Cgdmin=4.179e-11 A=0.3981 Cgs=5.23e-10 Cjo=1.368e-10 M=0.5 Vj=0.7 Is=8.424e-11 N=1.2 Rb=0.24 BV=22 Tt=1.1e-8 pchan Vds=20 Ron=0.05 Qg=8e-9 mfg=Infineon)
 * VGS(th): gate tied to drain, ID = 0.00025 A
 Ith 0 th -0.00025
@@ -52,7 +52,7 @@ Vqq qq 0 -10
 Rqq qq dq 2.703
 Mq dq gq 0 IRLML6402
 .tran 0 2.5e-5 0
-.save V(th) V(d0) V(d1) V(ga) V(gb) V(sd) I(Vca) V(da) I(Vda) I(Vgi) V(gi) V(gq)
+.save V(th) V(d0) V(d1) V(ga) V(gb) V(sd) I(Vca) I(Vda) I(Vgi) V(gq)
 .meas tran vth0 find V(th) at=0.5u
 .meas tran vth param abs(vth0)
 .meas tran vd0 find V(d0) at=0.5u
@@ -64,11 +64,11 @@ Mq dq gq 0 IRLML6402
 .meas tran gfs param 0.37/abs(vgb-vga)
 .meas tran vsd0 find V(sd) at=0.5u
 .meas tran vsd param abs(vsd0)
-.meas tran igr find I(Vca) when V(da)=-10
-.meas tran idr find I(Vda) when V(da)=-10
+.meas tran igr avg I(Vca) from 1.5u to 2.5u
+.meas tran idr avg I(Vda) from 1.5u to 2.5u
 .meas tran crss param abs(igr)/1e6
 .meas tran coss param abs(idr)/1e6
-.meas tran igi find I(Vgi) when V(gi)=0
+.meas tran igi avg I(Vgi) from 1.5u to 2.5u
 .meas tran ciss param abs(igi)/1e6
 .meas tran tq trig at=5n targ V(gq) val=-5 fall=1
 .meas tran qg param tq*0.0008

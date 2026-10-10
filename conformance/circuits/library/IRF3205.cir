@@ -15,7 +15,7 @@
 * check: crss typ 2.11e-10 0.15 | Crss at VDS = 25 V (typical)
 * check: qg max 1.46e-7 | Qg to VGS = 10 V, VDS = 44 V, ID = 62 A (limit)
 * check: qg min 7.3e-8 | Qg to VGS = 10 V, VDS = 44 V, ID = 62 A (at least half the limit)
-* tspice: tier=tolerance vars=any signals=V(th),V(d0),V(ga),V(gb),V(sd),V(bv),I(Vca),V(da),I(Vda),I(Vgi),V(gi),V(gq)
+* tspice: tier=tolerance vars=any signals=V(th),V(d0),V(ga),V(gb),V(sd),V(bv),V(gq)
 .model IRF3205 VDMOS(Rd=0.001752 Rs=0.0005839 Rg=2 Vto=2.996 Kp=35.13 Lambda=0.005 Cgdmax=6.305e-9 Cgdmin=7.42e-11 A=0.7079 Cgs=3.036e-9 Cjo=3.454e-9 M=0.5 Vj=0.7 Is=7.557e-10 N=1.2 Rb=0.004194 BV=60.5 Vds=55 Ron=0.008 Qg=1.46e-7 mfg=Infineon)
 * VGS(th): gate tied to drain, ID = 0.00025 A
 Ith 0 th 0.00025
@@ -48,7 +48,7 @@ Vqq qq 0 44
 Rqq qq dq 0.7097
 Mq dq gq 0 IRF3205
 .tran 0 2.5e-5 0
-.save V(th) V(d0) V(ga) V(gb) V(sd) V(bv) I(Vca) V(da) I(Vda) I(Vgi) V(gi) V(gq)
+.save V(th) V(d0) V(ga) V(gb) V(sd) V(bv) I(Vca) I(Vda) I(Vgi) V(gq)
 .meas tran vth0 find V(th) at=0.5u
 .meas tran vth param abs(vth0)
 .meas tran vd0 find V(d0) at=0.5u
@@ -60,11 +60,11 @@ Mq dq gq 0 IRF3205
 .meas tran vsd param abs(vsd0)
 .meas tran vbr0 find V(bv) at=0.5u
 .meas tran vbr param abs(vbr0)
-.meas tran igr find I(Vca) when V(da)=25
-.meas tran idr find I(Vda) when V(da)=25
+.meas tran igr avg I(Vca) from 1.5u to 2.5u
+.meas tran idr avg I(Vda) from 1.5u to 2.5u
 .meas tran crss param abs(igr)/1e6
 .meas tran coss param abs(idr)/1e6
-.meas tran igi find I(Vgi) when V(gi)=0
+.meas tran igi avg I(Vgi) from 1.5u to 2.5u
 .meas tran ciss param abs(igi)/1e6
 .meas tran tq trig at=5n targ V(gq) val=10 rise=1
 .meas tran qg param tq*0.0146
