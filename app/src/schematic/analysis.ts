@@ -461,11 +461,11 @@ export function defaultAnalysis(kind: AnalysisKind, ctx: { sources?: string[]; n
     case "tran":
       return { kind, stop: "1m", flags: { startup: false, steady: false, nodiscard: false, step: false, uic: false, convreport: false }, extra: [] };
     case "ac":
-      return { kind, sweep: "dec", points: "100", fstart: "1", fstop: "1meg" };
+      return { kind, sweep: "dec", points: "10000", fstart: "1", fstop: "1meg" };
     case "dc":
-      return { kind, sweeps: [{ source: src, sweep: "lin", start: "0", stop: "5", incr: "0.1" }] };
+      return { kind, sweeps: [{ source: src, sweep: "lin", start: "0", stop: "5", incr: "0.001" }] };
     case "noise":
-      return { kind, output: `V(${net})`, input: src, sweep: "dec", points: "100", fstart: "1", fstop: "1meg" };
+      return { kind, output: `V(${net})`, input: src, sweep: "dec", points: "10000", fstart: "1", fstop: "1meg" };
     case "tf":
       return { kind, output: `V(${net})`, source: src };
     case "op":

@@ -173,7 +173,7 @@ function Preview({ p, unit = "" }: { p: SweepPreview; unit?: string }) {
 function FreqSweep<T extends AcAnalysis | NoiseAnalysis>({ a, set }: { a: T; set: (a: T) => void }) {
   return (
     <>
-      <SweepTypePicker label="Sweep type" value={a.sweep} onChange={(sweep) => set({ ...a, sweep, list: a.list ?? (sweep === "list" ? [a.fstart || "1k"].filter(Boolean) : undefined), points: a.points || "100", fstart: a.fstart || "1", fstop: a.fstop || "1meg" })} />
+      <SweepTypePicker label="Sweep type" value={a.sweep} onChange={(sweep) => set({ ...a, sweep, list: a.list ?? (sweep === "list" ? [a.fstart || "1k"].filter(Boolean) : undefined), points: a.points || "10000", fstart: a.fstart || "1", fstop: a.fstop || "1meg" })} />
       {a.sweep === "list" ? (
         <ListRow label="Frequencies" hint="Each frequency to solve at, separated by spaces." list={a.list ?? []} onChange={(list) => set({ ...a, list })} />
       ) : (
@@ -557,7 +557,7 @@ function DcPanel({ a, set, idx, setIdx, srcList, ctx }: { a: DcAnalysis; set: (a
   const add = () => {
     const used = new Set(a.sweeps.map((x) => x.source.toLowerCase()));
     const source = ctx.sources.find((x) => !used.has(x.toLowerCase())) ?? `V${a.sweeps.length + 1}`;
-    set({ ...a, sweeps: [...a.sweeps, { source, sweep: "lin", start: "0", stop: "1", incr: "0.5" }] });
+    set({ ...a, sweeps: [...a.sweeps, { source, sweep: "lin", start: "0", stop: "1", incr: "0.005" }] });
   };
   return (
     <>
@@ -584,7 +584,7 @@ function DcPanel({ a, set, idx, setIdx, srcList, ctx }: { a: DcAnalysis; set: (a
           <Row label="Source to sweep" hint={idx === 0 ? "Independent V or I source. This is the innermost (fastest) sweep." : "Stepped once per pass of the inner sweeps."}>
             <TextInput value={s.source} list={srcList} bad={nameBad(s.source)} onChange={(source) => setSweep({ ...s, source })} />
           </Row>
-          <SweepTypePicker label="Sweep type" value={s.sweep} onChange={(sweep) => setSweep({ ...s, sweep, list: s.list ?? (sweep === "list" ? [s.start, s.stop].filter(Boolean) : undefined), start: s.start || "0", stop: s.stop || "1", incr: s.incr || "0.1" })} />
+          <SweepTypePicker label="Sweep type" value={s.sweep} onChange={(sweep) => setSweep({ ...s, sweep, list: s.list ?? (sweep === "list" ? [s.start, s.stop].filter(Boolean) : undefined), start: s.start || "0", stop: s.stop || "1", incr: s.incr || "0.001" })} />
           {s.sweep === "list" ? (
             <ListRow label="Values" hint="Each value to solve at, separated by spaces." list={s.list ?? []} onChange={(list) => setSweep({ ...s, list })} />
           ) : (

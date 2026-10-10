@@ -159,9 +159,9 @@ describe("parseAnalysis / formatAnalysis", () => {
 
   it("formats defaults", () => {
     expect(formatAnalysis(defaultAnalysis("tran"))).toBe(".tran 1m");
-    expect(formatAnalysis(defaultAnalysis("ac"))).toBe(".ac dec 100 1 1meg");
-    expect(formatAnalysis(defaultAnalysis("dc", { sources: ["Vin"] }))).toBe(".dc Vin 0 5 0.1");
-    expect(formatAnalysis(defaultAnalysis("noise", { sources: ["Vin"], nets: ["0", "out"] }))).toBe(".noise V(out) Vin dec 100 1 1meg");
+    expect(formatAnalysis(defaultAnalysis("ac"))).toBe(".ac dec 10000 1 1meg");
+    expect(formatAnalysis(defaultAnalysis("dc", { sources: ["Vin"] }))).toBe(".dc Vin 0 5 0.001");
+    expect(formatAnalysis(defaultAnalysis("noise", { sources: ["Vin"], nets: ["0", "out"] }))).toBe(".noise V(out) Vin dec 10000 1 1meg");
     expect(formatAnalysis(defaultAnalysis("tf"))).toBe(".tf V(out) V1");
     expect(formatAnalysis(defaultAnalysis("op"))).toBe(".op");
   });
