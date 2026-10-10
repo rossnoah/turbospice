@@ -172,8 +172,10 @@ await page.keyboard.press("Escape");
 await page.keyboard.press(`${mod}+K`);
 await page.keyboard.type("Connect AI");
 await page.keyboard.press("Enter");
-await page.waitForSelector(".ts-ai-snippet");
-check((await page.locator(".ts-ai-snippet").count()) === 4, "AI dialog shows four client configs");
+await page.waitForSelector(".ts-ai-detail");
+check((await page.locator(".ts-ai-clients [role=tab]").count()) >= 6, "AI dialog lists the clients");
+await page.locator(".ts-ai-clients [role=tab]", { hasText: "Cursor" }).click();
+check((await page.locator(".ts-ai-detail pre").textContent())?.includes('"mcpServers"'), "picking a client shows its config");
 await shot("ai-assistant.png");
 await page.keyboard.press("Escape");
 
