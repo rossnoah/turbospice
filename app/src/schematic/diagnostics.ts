@@ -338,6 +338,7 @@ export function analyzeSchematic(input: DiagnosticsInput): Problem[] {
       if (!symIds.has(id)) continue;
       for (const n of names) if (n) pinCount.set(n, (pinCount.get(n) ?? 0) + 1);
     }
+    const sensed = netsReadByFormulas(sch);
     for (const [net, items] of nets.netItems) {
       if (net === "0") continue;
       const flags = items.filter((i) => present.has(i)).map((i) => flagById.get(i)).filter((f) => !!f);
@@ -347,11 +348,26 @@ export function analyzeSchematic(input: DiagnosticsInput): Problem[] {
       const at = { x: flags[0].x, y: flags[0].y };
       const ids = flags.map((f) => f.id);
       if (count === 0) add("floating-net", "warning", `Net ${net} has no component connected to it`, ids, at, net);
-      else if (count === 1 && !flags.some((f) => f.iopin)) add("single-pin-net", "info", `Net ${net} reaches only one pin`, ids, at, net);
+      // A net read as V(net) in a formula (a B source, a .meas) is used even with one pin.
+      else if (count === 1 && !flags.some((f) => f.iopin) && !sensed.has(net.toLowerCase())) add("single-pin-net", "info", `Net ${net} reaches only one pin`, ids, at, net);
     }
   }
 
   return out.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+}
+
+/** Net names (lower case) read as V(net) or V(a,b) in component values and directives. */
+export function netsReadByFormulas(sch: Pick<Schematic, "symbols" | "texts">): Set<string> {
+  const out = new Set<string>();
+  const scan = (text: string) => {
+    for (const m of text.matchAll(/\bV\(\s*([^\s,()]+)\s*(?:,\s*([^\s,()]+)\s*)?\)/gi)) {
+      out.add(m[1].toLowerCase());
+      if (m[2]) out.add(m[2].toLowerCase());
+    }
+  };
+  for (const s of sch.symbols) for (const [, value] of s.attrs) scan(value);
+  for (const t of sch.texts) if (t.kind === "directive" && !t.plain) scan(t.text);
+  return out;
 }
 
 export function countBySeverity(problems: readonly Problem[]): Record<Severity, number> {

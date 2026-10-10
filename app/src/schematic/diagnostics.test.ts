@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { NetMap } from "../bridge/engine";
 import { emptySchematic, type Attr, type Flag, type Schematic, type SymbolDef, type SymbolInstance, type TextItem, type Wire } from "../model/schematic";
 import { builtinSymbol } from "./builtinSymbols";
-import { analyzeSchematic, cleanRunMessage, countBySeverity, modelLetter, optionNames, runHint, runProblems, type ModelDb, type Problem } from "./diagnostics";
+import { analyzeSchematic, cleanRunMessage, countBySeverity, modelLetter, netsReadByFormulas, optionNames, runHint, runProblems, type ModelDb, type Problem } from "./diagnostics";
 import { buildScene } from "./scene";
 
 let seq = 0;
@@ -216,6 +216,27 @@ describe("schematic diagnostics", () => {
       expect(countBySeverity(ps)).toEqual({ error: 0, warning: 1, info: 1 });
     });
 
+    it("doesn't flag a one-pin net that a formula reads", () => {
+      // Vramp drives "top"; a B source or .meas reads it as V(top), which is a real use.
+      const sch = goodCircuit();
+      const one = flag(0, 16, "top");
+      sch.flags.push(one);
+      const [v, r] = sch.symbols;
+      const nets = netMap(
+        [
+          [v.id, ["top", "0"]],
+          [r.id, ["", "0"]],
+        ],
+        [
+          ["top", [one.id, sch.wires[0].id]],
+          ["0", [sch.flags[0].id]],
+        ],
+      );
+      expect(kinds(run(sch, { nets }))).toEqual(["single-pin-net"]);
+      sch.symbols.push(sym("bv", 200, 0, [["InstName", "B1"], ["Value", "V=0.5+0.5*tanh(200*(V(comp)-V(TOP)))"]]));
+      expect(kinds(run(sch, { nets })).filter((k) => k === "single-pin-net")).toEqual([]);
+    });
+
     it("ignores stale ids", () => {
       const sch = goodCircuit();
       expect(run(sch, { nets: netMap([], [["gone", ["f999"]]]) })).toEqual([]);
@@ -253,5 +274,15 @@ describe("run diagnostics", () => {
     const sch = make({ symbols: [u] });
     const ps = runProblems([{ severity: "error", code: "simulation", message: "x", element: "xu1:q3" }], sch, null);
     expect(ps[0].ids).toEqual([u.id]);
+  });
+});
+
+describe("netsReadByFormulas", () => {
+  it("collects V(a) and V(a,b) from values and directives, not comments", () => {
+    const sch = make({
+      symbols: [sym("bv", 0, 0, [["Value", "V=V(In)*v( a , b )+I(R1)+PV(x)"]])],
+      texts: [directive(".meas tran pk MAX V(out)"), { ...directive("V(ignored)"), kind: "comment" }],
+    });
+    expect([...netsReadByFormulas(sch)].sort()).toEqual(["a", "b", "in", "out"]);
   });
 });
