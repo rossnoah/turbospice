@@ -1,0 +1,27 @@
+* LM7805 dropout voltage at TJ = 25 C for IOUT = 0, 0.5 and 1 A (TI SNOSBT0L Fig. 11:
+* input-to-output differential where VOUT has fallen 100 mV), and quiescent current at
+* VIN = 30 V (Fig. 12, IOUT = 10 mA).
+.options tnom=25
+.temp 25
+.lib LM7805.sub
+Vin in 0 10
+X1 in o1 0 LM7805
+X2 in o2 0 LM7805
+RL2 o2 0 10
+X3 in o3 0 LM7805
+RL3 o3 0 5
+Vq q 0 30
+X4 q o4 0 LM7805
+RL4 o4 0 500
+.dc Vin 10 5 -1m
+.meas dc v1nom find V(o1) at=10
+.meas dc v2nom find V(o2) at=10
+.meas dc v3nom find V(o3) at=10
+.meas dc vi1 find V(in) when V(o1)=4.9
+.meas dc vi2 find V(in) when V(o2)=4.9
+.meas dc vi3 find V(in) when V(o3)=4.9
+.meas dc do0 param vi1-v1nom+0.1
+.meas dc do05 param vi2-v2nom+0.1
+.meas dc do1 param vi3-v3nom+0.1
+.meas dc iq30 find -I(Vq)-V(o4)/500 at=10
+.end

@@ -1,0 +1,18 @@
+* LM358 voltage-follower small-signal step response with 50 pF (TI SLOS068AB Fig. 5-44):
+* 0.4 V -> 0.3 V -> 0.4 V input steps. Overshoots are taken from the settled levels, so the
+* model's offset voltage does not count. Single 5 V supply (the figure does not state the supply).
+.options tnom=25
+.temp 25
+.lib LM358.sub
+V5 v5 0 5
+Vin in 0 PULSE(0.4 0.3 1u 20n 20n 5u 20u)
+X1 in out v5 0 out LM358
+CL out 0 50p
+.tran 0 10u 0 5n
+.meas tran tfall trig V(out) val=0.39 fall=1 targ V(out) val=0.31 fall=1
+.meas tran trise trig V(out) val=0.31 rise=1 targ V(out) val=0.39 rise=1
+.meas tran vlow find V(out) at=5.9u
+.meas tran vhigh find V(out) at=10u
+.meas tran vmin min V(out) from=1u to=5u
+.meas tran vmax max V(out) from=6u to=10u
+.end

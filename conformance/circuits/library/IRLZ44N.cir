@@ -18,7 +18,7 @@
 * check: qg max 4.8e-8 | Qg to VGS = 5 V, VDS = 44 V, ID = 25 A (limit)
 * check: qg min 2.4e-8 | Qg to VGS = 5 V, VDS = 44 V, ID = 25 A (at least half the limit)
 * tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(d2),V(ga),V(gb),V(sd),V(bv),V(gq)
-.model IRLZ44N VDMOS(Rd=0.01194 Rs=0.00398 Rg=2 Vto=1.497 Kp=69.95 Lambda=0.005 Cgdmax=3.492e-9 Cgdmin=5.506e-11 A=0.5623 Cgs=1.55e-9 Cjo=1.515e-9 M=0.5 Vj=0.7 Is=3.047e-10 N=1.2 Rb=0.0104 BV=60.5 Vds=55 Ron=0.022 Qg=4.8e-8 mfg=Infineon)
+.model IRLZ44N VDMOS(Rd=0.01194 Rs=0.00398 Rg=2 Vto=1.497 Kp=69.95 Lambda=0.005 Cgdmax=3.492e-9 Cgdmin=5.506e-11 A=0.5623 Cgs=1.55e-9 Cjo=1.515e-9 M=0.5 Vj=0.7 Is=3.047e-10 N=1.2 Rb=0.0104 BV=60.5 Trd1=0.008063 Trd2=1.907e-5 Trs1=0.008063 Trs2=1.907e-5 Vds=55 Ron=0.022 Qg=4.8e-8 mfg=Infineon)
 * VGS(th): gate tied to drain, ID = 0.00025 A
 Ith 0 th 0.00025
 Mth th th 0 IRLZ44N

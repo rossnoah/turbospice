@@ -1,0 +1,12 @@
+* TL072 input voltage noise density at 1 kHz (TI SLOS080W AC table, legacy row: 18 nV/rtHz).
+* Unity-gain follower, +-15 V.
+.options tnom=25
+.temp 25
+.lib TL072.sub
+Vp vp 0 15
+Vn vn 0 -15
+Vin in 0 0 AC 1
+X1 in out vp vn out TL072
+.noise V(out) Vin dec 10 100 10k
+.meas noise en find V(inoise) at=1k
+.end

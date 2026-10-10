@@ -1,0 +1,14 @@
+* TL072 total harmonic distortion, voltage follower, VI = 6 V rms, f = 100 kHz, +-15 V, RL = 2 k
+* (TI SLOS080W Fig. 5-54; legacy TL07x). THD from .four over the last five periods.
+.options tnom=25
+.temp 25
+.options plotwinsize=0
+.lib TL072.sub
+Vp vp 0 15
+Vn vn 0 -15
+Vin in 0 SIN(0 8.485 100k)
+X1 in out vp vn out TL072
+RL out 0 2k
+.tran 0 100u 50u 10n
+.four 100k 9 5 V(out)
+.end

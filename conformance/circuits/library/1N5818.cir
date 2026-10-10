@@ -13,7 +13,7 @@
 * check: ct typ 1.1e-10 0.1 | CT at VR = 4 V, 1 MHz
 * LTspice's own 1N5818 model on the same fixtures (oracle, for comparison): vf0=0.205, vf1=0.2912, vf2=0.4189, vfmax=0.4189, vbr=6.83e7, irv=3.17e-5, ct=1.19e-10
 * tspice: tier=tolerance vars=any signals=V(f0),V(f1),V(f2),V(fm),V(kb),I(Vct),V(ct)
-.model 1N5818 D(Is=1.877e-6 N=1.213 Rs=0.08642 Cjo=3.648e-10 M=0.5 Vj=0.4 BV=33 IBV=1e-5 Iave=1 Vpk=30 mfg=Diodes_Inc. type=schottky)
+.model 1N5818 D(Is=1.877e-6 N=1.213 Rs=0.08642 Cjo=3.648e-10 M=0.5 Vj=0.4 BV=33 IBV=1e-5 Eg=0.69 Xti=2 Iave=1 Vpk=30 mfg=Diodes_Inc. type=schottky)
 * forward voltage at the datasheet currents
 If0 0 f0 0.01
 Df0 f0 0 1N5818

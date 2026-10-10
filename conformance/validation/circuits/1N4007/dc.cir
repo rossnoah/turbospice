@@ -1,0 +1,28 @@
+* 1N4001 / 1N4007 held-out DC checks (Diodes Inc. DS28002): high-current forward voltage
+* (Fig. 2, pulsed, 25 C) and reverse current at the rated blocking voltage, 25 and 100 C
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.dio
+If1 0 a1 10
+D1 a1 0 1N4007
+If2 0 a2 17
+D2 a2 0 1N4007
+If3 0 a3 10
+D3 a3 0 1N4001
+Vr1 k1 0 1000
+Dr1 0 k1 1N4007
+Vr2 k2 0 1000
+Dr2 0 k2 1N4007 temp=100
+Vr3 k3 0 50
+Dr3 0 k3 1N4001
+Vr4 k4 0 50
+Dr4 0 k4 1N4001 temp=100
+.op
+.meas op vf10 find V(a1)
+.meas op vf17 find V(a2)
+.meas op vf10_4001 find V(a3)
+.meas op ir_7 find -I(Vr1)
+.meas op ir_7_100c find -I(Vr2)
+.meas op ir_1 find -I(Vr3)
+.meas op ir_1_100c find -I(Vr4)
+.end

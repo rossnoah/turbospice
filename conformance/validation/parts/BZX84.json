@@ -1,0 +1,659 @@
+{
+ "name": "BZX84",
+ "title": "BZX84C2V4 to BZX84C39 voltage regulator (zener) diodes, 30 parts.",
+ "model": "library/cmp/standard.dio (.model BZX84Cxx)",
+ "fit": {
+  "source": "onsemi BZX84C2V4LT1 series",
+  "where": "library/models/datasheet_figures.json (zener_families, BZX84C)",
+  "targets": [
+   "VZ at IZT = 5 mA",
+   "ZZT at IZT, ZZK at IZK = 1 mA",
+   "IR at VR",
+   "VF <= 0.9 V at 10 mA",
+   "CT = 100 pF at VR = 0 (one value for the whole family)"
+  ]
+ },
+ "sources": {
+  "N": {
+   "doc": "Nexperia BZX84 series Voltage regulator diodes, product data sheet",
+   "rev": "Rev. 7, 1 January 2023",
+   "url": "https://assets.nexperia.com/documents/data-sheet/BZX84_SER.pdf"
+  }
+ },
+ "notes": [
+  "Second vendor: the models were fitted to onsemi's BZX84C table; Nexperia's table gives the temperature coefficient SZ (min and max) and the diode capacitance (max) for every voltage, neither of which the fit used.",
+  "SZ is computed from VZ at 25 and 75 C at the table's current. The table values are limits, transcribed, so there is no digitization error."
+ ],
+ "checks": [
+  {
+   "id": "sz_2v4",
+   "what": "BZX84C2V4: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_2v4*1000",
+   "min": -3.5,
+   "max": 0.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_2v4",
+   "what": "BZX84C2V4: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_2v4)/(2*pi*1e6)",
+   "max": 4.5e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_2v7",
+   "what": "BZX84C2V7: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_2v7*1000",
+   "min": -3.5,
+   "max": 0.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_2v7",
+   "what": "BZX84C2V7: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_2v7)/(2*pi*1e6)",
+   "max": 4.5e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_3v0",
+   "what": "BZX84C3V0: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_3v0*1000",
+   "min": -3.5,
+   "max": 0.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_3v0",
+   "what": "BZX84C3V0: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_3v0)/(2*pi*1e6)",
+   "max": 4.5e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_3v3",
+   "what": "BZX84C3V3: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_3v3*1000",
+   "min": -3.5,
+   "max": 0.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_3v3",
+   "what": "BZX84C3V3: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_3v3)/(2*pi*1e6)",
+   "max": 4.5e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_3v6",
+   "what": "BZX84C3V6: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_3v6*1000",
+   "min": -3.5,
+   "max": 0.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_3v6",
+   "what": "BZX84C3V6: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_3v6)/(2*pi*1e6)",
+   "max": 4.5e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_3v9",
+   "what": "BZX84C3V9: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_3v9*1000",
+   "min": -3.5,
+   "max": 0.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_3v9",
+   "what": "BZX84C3V9: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_3v9)/(2*pi*1e6)",
+   "max": 4.5e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_4v3",
+   "what": "BZX84C4V3: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_4v3*1000",
+   "min": -3.5,
+   "max": 0.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_4v3",
+   "what": "BZX84C4V3: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_4v3)/(2*pi*1e6)",
+   "max": 4.5e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_4v7",
+   "what": "BZX84C4V7: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_4v7*1000",
+   "min": -3.5,
+   "max": 0.2,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_4v7",
+   "what": "BZX84C4V7: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_4v7)/(2*pi*1e6)",
+   "max": 3e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_5v1",
+   "what": "BZX84C5V1: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_5v1*1000",
+   "min": -2.7,
+   "max": 1.2,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_5v1",
+   "what": "BZX84C5V1: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_5v1)/(2*pi*1e6)",
+   "max": 3e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_5v6",
+   "what": "BZX84C5V6: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_5v6*1000",
+   "min": -2.0,
+   "max": 2.5,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_5v6",
+   "what": "BZX84C5V6: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_5v6)/(2*pi*1e6)",
+   "max": 3e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_6v2",
+   "what": "BZX84C6V2: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_6v2*1000",
+   "min": 0.4,
+   "max": 3.7,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_6v2",
+   "what": "BZX84C6V2: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_6v2)/(2*pi*1e6)",
+   "max": 2e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_6v8",
+   "what": "BZX84C6V8: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_6v8*1000",
+   "min": 1.2,
+   "max": 4.5,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_6v8",
+   "what": "BZX84C6V8: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_6v8)/(2*pi*1e6)",
+   "max": 2e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_7v5",
+   "what": "BZX84C7V5: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_7v5*1000",
+   "min": 2.5,
+   "max": 5.3,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_7v5",
+   "what": "BZX84C7V5: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_7v5)/(2*pi*1e6)",
+   "max": 1.5e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_8v2",
+   "what": "BZX84C8V2: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_8v2*1000",
+   "min": 3.2,
+   "max": 6.2,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_8v2",
+   "what": "BZX84C8V2: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_8v2)/(2*pi*1e6)",
+   "max": 1.5e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_9v1",
+   "what": "BZX84C9V1: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_9v1*1000",
+   "min": 3.8,
+   "max": 7.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_9v1",
+   "what": "BZX84C9V1: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_9v1)/(2*pi*1e6)",
+   "max": 1.5e-10,
+   "unit": "F"
+  },
+  {
+   "id": "sz_10",
+   "what": "BZX84C10: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_10*1000",
+   "min": 4.5,
+   "max": 8.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_10",
+   "what": "BZX84C10: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_10)/(2*pi*1e6)",
+   "max": 9e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_11",
+   "what": "BZX84C11: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_11*1000",
+   "min": 5.4,
+   "max": 9.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_11",
+   "what": "BZX84C11: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_11)/(2*pi*1e6)",
+   "max": 8.5e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_12",
+   "what": "BZX84C12: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_12*1000",
+   "min": 6.0,
+   "max": 10.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_12",
+   "what": "BZX84C12: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_12)/(2*pi*1e6)",
+   "max": 8.5e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_13",
+   "what": "BZX84C13: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_13*1000",
+   "min": 7.0,
+   "max": 11.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_13",
+   "what": "BZX84C13: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_13)/(2*pi*1e6)",
+   "max": 8e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_15",
+   "what": "BZX84C15: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_15*1000",
+   "min": 9.2,
+   "max": 13.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_15",
+   "what": "BZX84C15: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_15)/(2*pi*1e6)",
+   "max": 7.5e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_16",
+   "what": "BZX84C16: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_16*1000",
+   "min": 10.4,
+   "max": 14.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_16",
+   "what": "BZX84C16: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_16)/(2*pi*1e6)",
+   "max": 7.5e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_18",
+   "what": "BZX84C18: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_18*1000",
+   "min": 12.4,
+   "max": 16.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_18",
+   "what": "BZX84C18: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_18)/(2*pi*1e6)",
+   "max": 7e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_20",
+   "what": "BZX84C20: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_20*1000",
+   "min": 14.4,
+   "max": 18.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_20",
+   "what": "BZX84C20: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_20)/(2*pi*1e6)",
+   "max": 6e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_22",
+   "what": "BZX84C22: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_22*1000",
+   "min": 16.4,
+   "max": 20.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_22",
+   "what": "BZX84C22: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_22)/(2*pi*1e6)",
+   "max": 6e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_24",
+   "what": "BZX84C24: SZ at IZ = 5 mA (limits)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_24*1000",
+   "min": 18.4,
+   "max": 22.0,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_24",
+   "what": "BZX84C24: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 8",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_24)/(2*pi*1e6)",
+   "max": 5.5e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_27",
+   "what": "BZX84C27: SZ at IZ = 2 mA (limits)",
+   "src": "N, Table 9",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_27*1000",
+   "min": 21.4,
+   "max": 25.3,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_27",
+   "what": "BZX84C27: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 9",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_27)/(2*pi*1e6)",
+   "max": 5e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_30",
+   "what": "BZX84C30: SZ at IZ = 2 mA (limits)",
+   "src": "N, Table 9",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_30*1000",
+   "min": 24.4,
+   "max": 29.4,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_30",
+   "what": "BZX84C30: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 9",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_30)/(2*pi*1e6)",
+   "max": 5e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_33",
+   "what": "BZX84C33: SZ at IZ = 2 mA (limits)",
+   "src": "N, Table 9",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_33*1000",
+   "min": 27.4,
+   "max": 33.4,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_33",
+   "what": "BZX84C33: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 9",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_33)/(2*pi*1e6)",
+   "max": 4.5e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_36",
+   "what": "BZX84C36: SZ at IZ = 2 mA (limits)",
+   "src": "N, Table 9",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_36*1000",
+   "min": 30.4,
+   "max": 37.4,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_36",
+   "what": "BZX84C36: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 9",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_36)/(2*pi*1e6)",
+   "max": 4.5e-11,
+   "unit": "F"
+  },
+  {
+   "id": "sz_39",
+   "what": "BZX84C39: SZ at IZ = 2 mA (limits)",
+   "src": "N, Table 9",
+   "type": "table",
+   "circuit": "BZX84/tc.cir",
+   "meas": "sz_39*1000",
+   "min": 33.4,
+   "max": 41.2,
+   "unit": "mV/K"
+  },
+  {
+   "id": "cd_39",
+   "what": "BZX84C39: Cd at VR = 0, 1 MHz (limit)",
+   "src": "N, Table 9",
+   "type": "table",
+   "circuit": "BZX84/cap.cir",
+   "meas": "abs(cd_39)/(2*pi*1e6)",
+   "max": 4.5e-11,
+   "unit": "F"
+  }
+ ]
+}

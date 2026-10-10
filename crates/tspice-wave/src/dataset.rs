@@ -332,7 +332,17 @@ impl Run {
 
     /// The independent variable (real part).
     pub fn axis(&self) -> Vec<f64> {
-        self.columns.real(0)
+        // A run can have no vectors at all (an `.op` of a circuit whose only
+        // top-level node is ground saves nothing); its axis is empty.
+        let has_axis = match &self.columns {
+            Columns::Real(c) => !c.is_empty(),
+            Columns::Complex(c) => !c.is_empty(),
+        };
+        if has_axis {
+            self.columns.real(0)
+        } else {
+            Vec::new()
+        }
     }
 }
 
@@ -485,5 +495,23 @@ mod section_sign_tests {
         assert_eq!(ds.var_index("Ix(X§U1:p)"), Some(2));
         assert_eq!(ds.var_index("I(load)"), Some(1));
         assert_eq!(strip_section_signs("V(x§u1:n1)"), "V(u1:n1)");
+    }
+}
+
+#[cfg(test)]
+mod empty_run_tests {
+    use super::*;
+
+    #[test]
+    fn axis_of_a_run_without_vectors_is_empty() {
+        // `.op` of a circuit whose only top-level node is ground: no vectors.
+        for columns in [Columns::Real(Vec::new()), Columns::Complex(Vec::new())] {
+            let run = Run {
+                params: Vec::new(),
+                columns,
+                digital: Vec::new(),
+            };
+            assert!(run.axis().is_empty());
+        }
     }
 }

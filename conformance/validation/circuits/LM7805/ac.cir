@@ -1,0 +1,28 @@
+* LM7805 ripple rejection (TI SNOSBT0L Fig. 5: VIN - VOUT = 8 V DC + ripple, IOUT = 1 A) and
+* output impedance (Fig. 7: VIN = 10 V, IOUT = 500 mA, COUT = 0), small-signal AC.
+* The table conditions add 0.22 uF on the input and 0.1 uF on the output (ripple rejection);
+* Fig. 7 is drawn with COUT = 0.
+.options tnom=25
+.temp 25
+.lib LM7805.sub
+* ripple rejection = -20 log |vout / vin|
+Vin1 in1 0 DC 13 AC 1
+Cin1 in1 0 0.22u
+X1 in1 o1 0 LM7805
+RL1 o1 0 5
+Co1 o1 0 0.1u
+* output impedance: 1 A AC into the output
+Vin2 in2 0 10
+X2 in2 o2 0 LM7805
+RL2 o2 0 10
+Iz 0 o2 DC 0 AC 1
+.ac dec 20 10 1Meg
+.meas ac g120 find mag(V(o1)) at=120
+.meas ac g1k find mag(V(o1)) at=1k
+.meas ac g10k find mag(V(o1)) at=10k
+.meas ac g100k find mag(V(o1)) at=100k
+.meas ac z100 find mag(V(o2)) at=100
+.meas ac z1k find mag(V(o2)) at=1k
+.meas ac z10k find mag(V(o2)) at=10k
+.meas ac z100k find mag(V(o2)) at=100k
+.end

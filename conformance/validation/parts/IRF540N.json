@@ -1,0 +1,66 @@
+{
+  "name": "IRF540N",
+  "title": "100 V, 33 A N-channel power MOSFET (TO-220).",
+  "model": "library/cmp/standard.mos (.model IRF540N VDMOS)",
+  "fit": {
+    "source": "Infineon/IR IRF540NPbF",
+    "where": "library/models/datasheet_figures.json (mosfets, IRF540N)",
+    "targets": [
+      "VGS(th) 2-4 V at 250 uA",
+      "RDS(on) <= 44 mOhm at VGS = 10 V, ID = 16 A (fit at 0.8 x the limit)",
+      "gfs >= 21 S at VDS = 50 V, ID = 16 A",
+      "Ciss 1960 pF, Coss 250 pF, Crss 40 pF at VDS = 25 V",
+      "Qg <= 71 nC and Qgd <= 21 nC at VGS = 10 V, VDS = 80 V, ID = 16 A",
+      "VSD <= 1.2 V at 16 A",
+      "trr 115 ns, Qrr 505 nC at 16 A",
+      "V(BR)DSS = 100 V (BV)"
+    ]
+  },
+  "sources": {
+    "I": {
+      "doc": "Infineon IRF540NPbF HEXFET Power MOSFET data sheet",
+      "rev": "Rev. 2.1, 2026-07-24",
+      "url": "https://www.infineon.com/dgdl/irf540npbf.pdf?fileId=5546d462533600a4015355e39f0d19a1"
+    }
+  },
+  "notes": [
+    "Fig. 3 (log ID, 362 px/decade at 250 dpi; 144 px/V) read at VGS = 4.5, 5, 6 and 7 V; reading +-5 %. 20 us pulses at VDS = 50 V. Ratios 175 C / 25 C have +-0.08 reading error.",
+    "Fig. 4 (normalized RDS(on), 206 px per unit) read at -55, 100, 125 and 150 C; reading +-0.03.",
+    "Fig. 5 (linear C, 4.2 pF/px; log VDS, 361 px/decade) read at 1, 5 and 50 V; reading +-20 pF. The fit used only the 25 V values, so the low-voltage values test the Cgd and Cds bias dependence.",
+    "Fig. 6 (gate charge, 9 px/nC, 37 px/V) read for VDS = 50 V: plateau 4.56 V, plateau start 9.4 nC; reading +-0.05 V and +-0.5 nC.",
+    "Fig. 7 (log ISD, 180 px/decade; 453 px/V) read at 1, 10 and 100 A; reading +-0.01 V.",
+    "Switching times are typicals with the datasheet's resistive-load conditions; the package inductances from the same table are put in series with the model."
+  ],
+  "checks": [
+    {"id": "idss", "what": "IDSS at VDS = 100 V, VGS = 0", "src": "I, Static table", "type": "table", "circuit": "IRF540N/dc.cir", "meas": "idss", "max": 25e-6, "unit": "A"},
+    {"id": "idss_150", "what": "IDSS at VDS = 80 V, TJ = 150 C", "src": "I, Static table", "type": "table", "circuit": "IRF540N/dc.cir", "meas": "idss_150", "max": 250e-6, "unit": "A"},
+    {"id": "qgs_max", "what": "Qgs (VDS = 80 V table; 50 V circuit)", "src": "I, Dynamic table", "type": "table", "circuit": "IRF540N/gatecharge.cir", "meas": "qgs", "max": 14e-9, "unit": "C"},
+    {"id": "tdon", "what": "turn-on delay td(on)", "src": "I, Dynamic table", "type": "table", "circuit": "IRF540N/switch.cir", "meas": "tdon", "typ": 11e-9, "class": "time", "unit": "s"},
+    {"id": "tr", "what": "rise time tr", "src": "I, Dynamic table", "type": "table", "circuit": "IRF540N/switch.cir", "meas": "tr", "typ": 35e-9, "class": "time", "unit": "s"},
+    {"id": "tdoff", "what": "turn-off delay td(off)", "src": "I, Dynamic table", "type": "table", "circuit": "IRF540N/switch.cir", "meas": "tdoff", "typ": 39e-9, "class": "time", "unit": "s"},
+    {"id": "tf", "what": "fall time tf", "src": "I, Dynamic table", "type": "table", "circuit": "IRF540N/switch.cir", "meas": "tf", "typ": 35e-9, "class": "time", "unit": "s"},
+    {"id": "id45", "what": "ID at VGS = 4.5 V, VDS = 50 V, 25 C", "src": "I, Fig. 3", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "-id45", "typ": 11.9, "class": "current", "dig": 0.6, "unit": "A"},
+    {"id": "id5", "what": "ID at VGS = 5 V, VDS = 50 V, 25 C", "src": "I, Fig. 3", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "-id5", "typ": 28.5, "class": "current", "dig": 1.4, "unit": "A"},
+    {"id": "id6", "what": "ID at VGS = 6 V, VDS = 50 V, 25 C", "src": "I, Fig. 3", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "-id6", "typ": 66, "class": "current", "dig": 3.3, "unit": "A"},
+    {"id": "id7", "what": "ID at VGS = 7 V, VDS = 50 V, 25 C", "src": "I, Fig. 3", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "-id7", "typ": 99, "class": "current", "dig": 5, "unit": "A"},
+    {"id": "id45_hot", "what": "ID(175 C) / ID(25 C) at VGS = 4.5 V", "src": "I, Fig. 3", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "id45_hot/id45", "typ": 1.71, "class": "ratio", "dig": 0.08, "unit": ""},
+    {"id": "id7_hot", "what": "ID(175 C) / ID(25 C) at VGS = 7 V", "src": "I, Fig. 3", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "id7_hot/id7", "typ": 0.86, "class": "ratio", "dig": 0.08, "unit": ""},
+    {"id": "ron_cold", "what": "RDS(on)(-55 C) / RDS(on)(25 C), 33 A, 10 V", "src": "I, Fig. 4", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "ron_cold/ron", "typ": 0.54, "class": "ratio", "dig": 0.03, "unit": ""},
+    {"id": "ron_100", "what": "RDS(on)(100 C) / RDS(on)(25 C)", "src": "I, Fig. 4", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "ron_100/ron", "typ": 1.79, "class": "ratio", "dig": 0.03, "unit": ""},
+    {"id": "ron_125", "what": "RDS(on)(125 C) / RDS(on)(25 C)", "src": "I, Fig. 4", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "ron_125/ron", "typ": 2.08, "class": "ratio", "dig": 0.03, "unit": ""},
+    {"id": "ron_150", "what": "RDS(on)(150 C) / RDS(on)(25 C)", "src": "I, Fig. 4", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "ron_150/ron", "typ": 2.47, "class": "ratio", "dig": 0.03, "unit": ""},
+    {"id": "vsd1", "what": "VSD at IS = 1 A, 25 C", "src": "I, Fig. 7", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "vsd1", "typ": 0.734, "class": "voltage", "dig": 0.01, "unit": "V"},
+    {"id": "vsd10", "what": "VSD at IS = 10 A, 25 C", "src": "I, Fig. 7", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "vsd10", "typ": 0.862, "class": "voltage", "dig": 0.01, "unit": "V"},
+    {"id": "vsd100", "what": "VSD at IS = 100 A, 25 C", "src": "I, Fig. 7", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "vsd100", "typ": 1.458, "class": "voltage", "dig": 0.01, "unit": "V"},
+    {"id": "dvsd1_hot", "what": "VSD(175 C) - VSD(25 C) at 1 A", "src": "I, Fig. 7", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "vsd1_hot - vsd1", "typ": -0.27, "class": "drift", "dig": 0.015, "unit": "V"},
+    {"id": "dvsd10_hot", "what": "VSD(175 C) - VSD(25 C) at 10 A", "src": "I, Fig. 7", "type": "curve", "circuit": "IRF540N/dc.cir", "meas": "vsd10_hot - vsd10", "typ": -0.26, "class": "drift", "dig": 0.015, "unit": "V"},
+    {"id": "ciss1", "what": "Ciss at VDS = 1 V", "src": "I, Fig. 5", "type": "curve", "circuit": "IRF540N/cap.cir", "meas": "ciss1/(2*pi*1e6)", "typ": 2640e-12, "class": "cap", "dig": 20e-12, "unit": "F"},
+    {"id": "ciss50", "what": "Ciss at VDS = 50 V", "src": "I, Fig. 5", "type": "curve", "circuit": "IRF540N/cap.cir", "meas": "ciss50/(2*pi*1e6)", "typ": 1972e-12, "class": "cap", "dig": 20e-12, "unit": "F"},
+    {"id": "coss1", "what": "Coss at VDS = 1 V", "src": "I, Fig. 5", "type": "curve", "circuit": "IRF540N/cap.cir", "meas": "coss1/(2*pi*1e6)", "typ": 1722e-12, "class": "cap", "dig": 20e-12, "unit": "F"},
+    {"id": "coss5", "what": "Coss at VDS = 5 V", "src": "I, Fig. 5", "type": "curve", "circuit": "IRF540N/cap.cir", "meas": "coss5/(2*pi*1e6)", "typ": 845e-12, "class": "cap", "dig": 20e-12, "unit": "F"},
+    {"id": "crss1", "what": "Crss at VDS = 1 V", "src": "I, Fig. 5", "type": "curve", "circuit": "IRF540N/cap.cir", "meas": "crss1/(2*pi*1e6)", "typ": 772e-12, "class": "cap", "dig": 20e-12, "unit": "F"},
+    {"id": "crss5", "what": "Crss at VDS = 5 V", "src": "I, Fig. 5", "type": "curve", "circuit": "IRF540N/cap.cir", "meas": "crss5/(2*pi*1e6)", "typ": 308e-12, "class": "cap", "dig": 20e-12, "unit": "F"},
+    {"id": "vplat", "what": "Miller plateau VGS at ID = 16 A, VDS = 50 V", "src": "I, Fig. 6", "type": "curve", "circuit": "IRF540N/gatecharge.cir", "meas": "vplat", "typ": 4.56, "class": "voltage", "dig": 0.05, "unit": "V"},
+    {"id": "qgs", "what": "Qgs (charge to the plateau) at VDS = 50 V", "src": "I, Fig. 6", "type": "curve", "circuit": "IRF540N/gatecharge.cir", "meas": "qgs", "typ": 9.4e-9, "class": "cap", "dig": 0.5e-9, "unit": "C"}
+  ]
+}

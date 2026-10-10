@@ -1,0 +1,12 @@
+* LM317 line regulation (TI SLVS044Z Fig. 6-7, legacy chip): VOUT = VREF configuration
+* (ADJ grounded, 125 ohm load = 10 mA), VIN swept 5 to 40 V, TA = 25 C.
+.options tnom=25
+.temp 25
+.lib LM317.sub
+Vin in 0 10
+X1 in 0 o LM317
+RL o 0 125
+.dc Vin 5 40 0.5
+.meas dc v5 find V(o) at=5
+.meas dc v40 find V(o) at=40
+.end

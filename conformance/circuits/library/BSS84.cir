@@ -16,7 +16,7 @@
 * check: crss typ 5e-12 0.15 | Crss at VDS = 25 V (typical)
 * LTspice's own BSS84 model on the same fixtures (oracle, for comparison): vth=2.156, ron0=6.105, gfs=0.147, vsd=1.034, ciss=2.161e-11, coss=3.561e-12, crss=1.606e-12
 * tspice: tier=tolerance vars=any signals=V(th),V(d0),V(ga),V(gb),V(sd)
-.model BSS84 VDMOS(Rd=0.775 Rs=0.2583 Rg=9 Vto=-1.667 Kp=1.8 Lambda=0.02 Cgdmax=8.301e-11 Cgdmin=2.5e-12 A=0.5 Cgs=6.8e-11 Cjo=3.03e-11 M=0.5 Vj=0.7 Is=1.563e-10 N=1.2 Rb=1.635 BV=55 pchan Vds=50 Ron=1.2 mfg=onsemi)
+.model BSS84 VDMOS(Rd=0.775 Rs=0.2583 Rg=9 Vto=-1.667 Kp=1.8 Lambda=0.02 Cgdmax=8.301e-11 Cgdmin=2.5e-12 A=0.5 Cgs=6.8e-11 Cjo=3.03e-11 M=0.5 Vj=0.7 Is=1.563e-10 N=1.2 Rb=1.635 BV=55 Trd1=0.00733 Trd2=1.465e-5 Trs1=0.00733 Trs2=1.465e-5 pchan Vds=50 Ron=1.2 mfg=onsemi)
 * VGS(th): gate tied to drain, ID = 0.001 A
 Ith 0 th -0.001
 Mth th th 0 BSS84

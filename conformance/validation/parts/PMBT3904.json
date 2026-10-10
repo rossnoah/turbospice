@@ -1,0 +1,50 @@
+{
+  "name": "PMBT3904",
+  "title": "NPN switching transistor, SOT23 (the library's PMBT3904 is the 2N3904 model).",
+  "model": "library/cmp/standard.bjt (.model PMBT3904, same parameters as 2N3904)",
+  "fit": {
+    "source": "onsemi 2N3904 (2N3904/D)",
+    "where": "library/models/datasheet_figures.json (bjts, 2N3904; PMBT3904 is same_as 2N3904)",
+    "targets": [
+      "hFE at IC = 0.1, 1, 10, 50, 100 mA, VCE = 1 V (onsemi limits; 180 typ at 10 mA)",
+      "VBE(on) 0.72 V at 10 mA",
+      "VCE(sat) and VBE(sat) at 10 mA / 1 mA and 50 mA / 5 mA",
+      "fT 300 MHz at 10 mA, 20 V",
+      "Cobo 4 pF at 5 V, Cibo 8 pF at 0.5 V",
+      "storage time ts <= 200 ns (IC = 10 mA, IB1 = IB2 = 1 mA)",
+      "VAF = 100 V (assumed, not from the datasheet)"
+    ]
+  },
+  "sources": {
+    "N": {
+      "doc": "Nexperia PMBT3904 40 V, 200 mA NPN switching transistor, product data sheet",
+      "rev": "PMBT3904 v.5, 16 February 2024",
+      "url": "https://assets.nexperia.com/documents/data-sheet/PMBT3904.pdf"
+    }
+  },
+  "notes": [
+    "Second vendor: the model was fitted to onsemi's 2N3904 data; the held-out data is Nexperia's.",
+    "Fig. 1 (linear hFE axis, 1.33 px per unit at 300 dpi) read at 0.1, 1 and 10 mA for -55, 25 and 150 C; reading +-3 units. Temperature checks are ratios to the 25 C value, so the fit's 25 C gain cancels.",
+    "Fig. 3 (linear VBE axis, 0.2 mV per px at 300 dpi) read at 0.1, 1 and 10 mA; reading +-5 mV per point, +-10 mV for a difference. The figure is drawn against ambient temperature; at these currents the self-heating of a SOT23 is a few kelvin.",
+    "Fig. 2 (output characteristics up to 200 mA and 10 V) is not used: it shows 2 W in a 250 mW package and does not say it was pulsed, so its slope mixes the Early effect with self-heating.",
+    "Switching: Table 7 gives the conditions (IC = 10 mA, IBon = 1 mA, IBoff = -1 mA) but not the fixture; the circuit uses the classic 2N3904 fixture that realises them (see the circuit header). ts is a fit target and is not scored."
+  ],
+  "checks": [
+    {"id": "td", "what": "delay time td", "src": "N, Table 7", "type": "table", "circuit": "PMBT3904/switch.cir", "meas": "td", "max": 35e-9, "unit": "s"},
+    {"id": "tr", "what": "rise time tr", "src": "N, Table 7", "type": "table", "circuit": "PMBT3904/switch.cir", "meas": "tr", "max": 35e-9, "unit": "s"},
+    {"id": "tf", "what": "fall time tf", "src": "N, Table 7", "type": "table", "circuit": "PMBT3904/switch.cir", "meas": "tf", "max": 50e-9, "unit": "s"},
+    {"id": "hfe01", "what": "hFE at IC = 0.1 mA, VCE = 1 V, 25 C", "src": "N, Fig. 1", "type": "curve", "circuit": "PMBT3904/dc.cir", "meas": "hfe01", "typ": 200, "class": "gain", "dig": 3, "unit": ""},
+    {"id": "hfe1", "what": "hFE at IC = 1 mA, VCE = 1 V, 25 C", "src": "N, Fig. 1", "type": "curve", "circuit": "PMBT3904/dc.cir", "meas": "hfe1", "typ": 207, "class": "gain", "dig": 3, "unit": ""},
+    {"id": "hfe1_hot", "what": "hFE(150 C) / hFE(25 C) at IC = 1 mA", "src": "N, Fig. 1", "type": "curve", "circuit": "PMBT3904/dc.cir", "meas": "hfe1_hot/hfe1", "typ": 1.80, "class": "ratio", "dig": 0.04, "unit": ""},
+    {"id": "hfe10_hot", "what": "hFE(150 C) / hFE(25 C) at IC = 10 mA", "src": "N, Fig. 1", "type": "curve", "circuit": "PMBT3904/dc.cir", "meas": "hfe10_hot/hfe10", "typ": 1.56, "class": "ratio", "dig": 0.04, "unit": ""},
+    {"id": "hfe1_cold", "what": "hFE(-55 C) / hFE(25 C) at IC = 1 mA", "src": "N, Fig. 1", "type": "curve", "circuit": "PMBT3904/dc.cir", "meas": "hfe1_cold/hfe1", "typ": 0.52, "class": "ratio", "dig": 0.02, "unit": ""},
+    {"id": "hfe10_cold", "what": "hFE(-55 C) / hFE(25 C) at IC = 10 mA", "src": "N, Fig. 1", "type": "curve", "circuit": "PMBT3904/dc.cir", "meas": "hfe10_cold/hfe10", "typ": 0.53, "class": "ratio", "dig": 0.02, "unit": ""},
+    {"id": "vbe01", "what": "VBE at IC = 0.1 mA, VCE = 1 V, 25 C", "src": "N, Fig. 3", "type": "curve", "circuit": "PMBT3904/dc.cir", "meas": "vbe01", "typ": 0.605, "class": "voltage", "dig": 0.005, "unit": "V"},
+    {"id": "dvbe01_hot", "what": "VBE(150 C) - VBE(25 C) at IC = 0.1 mA", "src": "N, Fig. 3", "type": "curve", "circuit": "PMBT3904/dc.cir", "meas": "vbe01_hot - vbe01", "typ": -0.280, "class": "drift", "dig": 0.01, "unit": "V"},
+    {"id": "dvbe1_hot", "what": "VBE(150 C) - VBE(25 C) at IC = 1 mA", "src": "N, Fig. 3", "type": "curve", "circuit": "PMBT3904/dc.cir", "meas": "vbe1_hot - vbe1", "typ": -0.267, "class": "drift", "dig": 0.01, "unit": "V"},
+    {"id": "dvbe10_hot", "what": "VBE(150 C) - VBE(25 C) at IC = 10 mA", "src": "N, Fig. 3", "type": "curve", "circuit": "PMBT3904/dc.cir", "meas": "vbe10_hot - vbe10", "typ": -0.228, "class": "drift", "dig": 0.01, "unit": "V"},
+    {"id": "dvbe01_cold", "what": "VBE(-55 C) - VBE(25 C) at IC = 0.1 mA", "src": "N, Fig. 3", "type": "curve", "circuit": "PMBT3904/dc.cir", "meas": "vbe01_cold - vbe01", "typ": 0.173, "class": "drift", "dig": 0.01, "unit": "V"},
+    {"id": "dvbe1_cold", "what": "VBE(-55 C) - VBE(25 C) at IC = 1 mA", "src": "N, Fig. 3", "type": "curve", "circuit": "PMBT3904/dc.cir", "meas": "vbe1_cold - vbe1", "typ": 0.165, "class": "drift", "dig": 0.01, "unit": "V"},
+    {"id": "dvbe10_cold", "what": "VBE(-55 C) - VBE(25 C) at IC = 10 mA", "src": "N, Fig. 3", "type": "curve", "circuit": "PMBT3904/dc.cir", "meas": "vbe10_cold - vbe10", "typ": 0.143, "class": "drift", "dig": 0.01, "unit": "V"}
+  ]
+}

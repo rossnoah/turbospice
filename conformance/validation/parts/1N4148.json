@@ -1,0 +1,47 @@
+{
+  "name": "1N4148",
+  "title": "Small-signal switching diode.",
+  "model": "library/cmp/standard.dio (.model 1N4148)",
+  "fit": {
+    "source": "onsemi 1N914/1N4148 (1N914/D)",
+    "where": "library/models/datasheet_figures.json (diodes, 1N4148)",
+    "targets": [
+      "VF at IF = 1, 10, 100 mA, 25 C (typical curve)",
+      "VF <= 1 V at 10 mA",
+      "CT = 2 pF typ, 4 pF max at VR = 0",
+      "trr (IF = IR = 10 mA, irr = 1 mA) 3 ns typ, 4 ns max",
+      "VRRM = 100 V (BV)"
+    ]
+  },
+  "sources": {
+    "V": {
+      "doc": "Vishay 1N4148 Small Signal Fast Switching Diodes, document 81857",
+      "rev": "Rev. 1.6, 07-Nov-2024",
+      "url": "https://www.vishay.com/docs/81857/1n4148.pdf"
+    }
+  },
+  "notes": [
+    "Held-out data is from a second vendor (Vishay) for the same JEDEC part, so it also tests whether a model fitted to one vendor's typical curve holds for another's.",
+    "Fig. 1 is four straight lines VF(Tj) from -40 to 150 C; each was read at its two ends (graph 553 px/V at 300 dpi, reading +-0.005 V), and the 25 C value interpolated. Drift checks are differences, so the 25 C offset of the fit cancels.",
+    "Fig. 3 (log axis, 116 px/decade at 300 dpi) was read at VR = 20 and 75 V; reading error about +-10 %."
+  ],
+  "checks": [
+    {"id": "ir20", "what": "IR at VR = 20 V, 25 C", "src": "V, Electrical Characteristics", "type": "table", "circuit": "1N4148/dc.cir", "meas": "ir20", "max": 25e-9, "unit": "A"},
+    {"id": "ir75", "what": "IR at VR = 75 V, 25 C", "src": "V, Electrical Characteristics", "type": "table", "circuit": "1N4148/dc.cir", "meas": "ir75", "max": 5e-6, "unit": "A"},
+    {"id": "ir20_150c", "what": "IR at VR = 20 V, Tj = 150 C", "src": "V, Electrical Characteristics", "type": "table", "circuit": "1N4148/dc.cir", "meas": "ir20_150c", "max": 50e-6, "unit": "A"},
+    {"id": "ir20_typ", "what": "IR typical at VR = 20 V, 25 C", "src": "V, Fig. 3", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "ir20", "typ": 9.5e-9, "class": "leak", "dig": 0.1, "unit": "A"},
+    {"id": "ir75_typ", "what": "IR typical at VR = 75 V, 25 C", "src": "V, Fig. 3", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "ir75", "typ": 14e-9, "class": "leak", "dig": 0.1, "unit": "A"},
+    {"id": "ir20_75c_typ", "what": "IR typical at VR = 20 V, Tj = 75 C", "src": "V, Fig. 3", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "ir20_75c", "typ": 0.33e-6, "class": "leak", "dig": 0.1, "unit": "A"},
+    {"id": "ir20_150c_typ", "what": "IR typical at VR = 20 V, Tj = 150 C", "src": "V, Fig. 3", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "ir20_150c", "typ": 17e-6, "class": "leak", "dig": 0.1, "unit": "A"},
+    {"id": "ir75_150c_typ", "what": "IR typical at VR = 75 V, Tj = 150 C", "src": "V, Fig. 3", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "ir75_150c", "typ": 22e-6, "class": "leak", "dig": 0.1, "unit": "A"},
+    {"id": "vf01", "what": "VF at IF = 0.1 mA, 25 C (below the fitted currents)", "src": "V, Fig. 1", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "vf01", "typ": 0.494, "class": "voltage", "dig": 0.01, "unit": "V"},
+    {"id": "dvf01_hot", "what": "VF(150 C) - VF(25 C) at IF = 0.1 mA", "src": "V, Fig. 1", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "vf01_hot - vf01", "typ": -0.277, "class": "drift", "dig": 0.01, "unit": "V"},
+    {"id": "dvf1_hot", "what": "VF(150 C) - VF(25 C) at IF = 1 mA", "src": "V, Fig. 1", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "vf1_hot - vf1", "typ": -0.231, "class": "drift", "dig": 0.01, "unit": "V"},
+    {"id": "dvf10_hot", "what": "VF(150 C) - VF(25 C) at IF = 10 mA", "src": "V, Fig. 1", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "vf10_hot - vf10", "typ": -0.189, "class": "drift", "dig": 0.01, "unit": "V"},
+    {"id": "dvf100_hot", "what": "VF(150 C) - VF(25 C) at IF = 100 mA", "src": "V, Fig. 1", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "vf100_hot - vf100", "typ": -0.144, "class": "drift", "dig": 0.01, "unit": "V"},
+    {"id": "dvf01_cold", "what": "VF(-40 C) - VF(25 C) at IF = 0.1 mA", "src": "V, Fig. 1", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "vf01_cold - vf01", "typ": 0.144, "class": "drift", "dig": 0.01, "unit": "V"},
+    {"id": "dvf1_cold", "what": "VF(-40 C) - VF(25 C) at IF = 1 mA", "src": "V, Fig. 1", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "vf1_cold - vf1", "typ": 0.120, "class": "drift", "dig": 0.01, "unit": "V"},
+    {"id": "dvf10_cold", "what": "VF(-40 C) - VF(25 C) at IF = 10 mA", "src": "V, Fig. 1", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "vf10_cold - vf10", "typ": 0.098, "class": "drift", "dig": 0.01, "unit": "V"},
+    {"id": "dvf100_cold", "what": "VF(-40 C) - VF(25 C) at IF = 100 mA", "src": "V, Fig. 1", "type": "curve", "circuit": "1N4148/dc.cir", "meas": "vf100_cold - vf100", "typ": 0.075, "class": "drift", "dig": 0.01, "unit": "V"}
+  ]
+}

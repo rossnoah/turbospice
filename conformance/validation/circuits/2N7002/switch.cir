@@ -1,0 +1,17 @@
+* 2N7002 turn-on and turn-off times (Nexperia 2N7002 Rev. 7, Table 7): VGS = 10 V, VDS = 50 V,
+* RL = 250 ohm, RG(ext) = 50 ohm, RGS = 50 ohm. The generator (2 ns edges) is set so the
+* gate-source voltage is 10 V: 20 V behind the 50 ohm into the 50 ohm RGS.
+* ton = gate drive 10 % to VDS 10 %; toff = gate drive 90 % to VDS 90 % (of the 50 V swing).
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.mos
+Vgen gen 0 PULSE(0 20 100n 2n 2n 400n 1u)
+Rg gen g 50
+Rgs g 0 50
+Vdd dd 0 50
+Rl dd d 250
+M1 d g 0 0 2N7002
+.tran 0 800n 0 0.05n
+.meas tran ton trig V(gen) val=2 rise=1 targ V(d) val=5 fall=1
+.meas tran toff trig V(gen) val=18 fall=1 targ V(d) val=45 rise=1
+.end

@@ -1,0 +1,42 @@
+{
+  "name": "1N4007",
+  "title": "1 A, 1000 V general-purpose rectifier (with the 1N4001, 50 V, from the same datasheet).",
+  "model": "library/cmp/standard.dio (.model 1N4007, .model 1N4001)",
+  "fit": {
+    "source": "Diodes Inc. 1N4001-1N4007 (DS28002)",
+    "where": "library/models/datasheet_figures.json (diodes, 1N4001 and 1N4007)",
+    "targets": [
+      "VF at IF = 10 mA, 100 mA, 1 A (Fig. 2, typical)",
+      "VFM <= 1.0 V at 1 A",
+      "Cj at VR = 4 V (table: 15 pF 1N4001, 8 pF 1N4007)",
+      "trr 2 us typ, 3 us max (IF = 0.5 A, IR = 1 A, Irr = 0.25 A)",
+      "VRRM (BV)"
+    ]
+  },
+  "sources": {
+    "D": {
+      "doc": "Diodes Incorporated 1N4001-1N4007 1.0A Rectifier, DS28002",
+      "rev": "Rev. 11-3, July 2024",
+      "url": "https://www.diodes.com/assets/Datasheets/ds28002.pdf"
+    }
+  },
+  "notes": [
+    "Fig. 2 (log current, 193 px/decade at 250 dpi; 622 px/V) read at 10 A and 17 A, the top of the plotted curve; reading +-0.01 V. These currents are 10-17x the highest fitted point, so they test the series resistance.",
+    "Fig. 4 (log-log, 310 px/decade at 250 dpi) read at 1, 10, 40 and 100 V; reading +-3 px, about +-2 %. The fit used only the single 4 V table value, so the other voltages test the grading coefficient M."
+  ],
+  "checks": [
+    {"id": "ir_25c", "what": "1N4007 IRM at VR = 1000 V, 25 C", "src": "D, Electrical Characteristics", "type": "table", "circuit": "1N4007/dc.cir", "meas": "ir_7", "max": 5e-6, "unit": "A"},
+    {"id": "ir_100c", "what": "1N4007 IRM at VR = 1000 V, 100 C", "src": "D, Electrical Characteristics", "type": "table", "circuit": "1N4007/dc.cir", "meas": "ir_7_100c", "max": 50e-6, "unit": "A"},
+    {"id": "ir_25c_4001", "what": "1N4001 IRM at VR = 50 V, 25 C", "src": "D, Electrical Characteristics", "type": "table", "circuit": "1N4007/dc.cir", "meas": "ir_1", "max": 5e-6, "unit": "A"},
+    {"id": "ir_100c_4001", "what": "1N4001 IRM at VR = 50 V, 100 C", "src": "D, Electrical Characteristics", "type": "table", "circuit": "1N4007/dc.cir", "meas": "ir_1_100c", "max": 50e-6, "unit": "A"},
+    {"id": "vf10", "what": "1N4007 VF at IF = 10 A (pulsed, 25 C)", "src": "D, Fig. 2", "type": "curve", "circuit": "1N4007/dc.cir", "meas": "vf10", "typ": 1.195, "class": "voltage", "dig": 0.01, "unit": "V"},
+    {"id": "vf17", "what": "1N4007 VF at IF = 17 A (pulsed, 25 C)", "src": "D, Fig. 2", "type": "curve", "circuit": "1N4007/dc.cir", "meas": "vf17", "typ": 1.36, "class": "voltage", "dig": 0.01, "unit": "V"},
+    {"id": "vf10_4001", "what": "1N4001 VF at IF = 10 A (same curve)", "src": "D, Fig. 2", "type": "curve", "circuit": "1N4007/dc.cir", "meas": "vf10_4001", "typ": 1.195, "class": "voltage", "dig": 0.01, "unit": "V"},
+    {"id": "cj7_1", "what": "1N4007 Cj at VR = 1 V", "src": "D, Fig. 4", "type": "curve", "circuit": "1N4007/cap.cir", "meas": "i7_1/(2*pi*1e6)", "typ": 20.2e-12, "class": "cap", "dig": 0.4e-12, "unit": "F"},
+    {"id": "cj7_10", "what": "1N4007 Cj at VR = 10 V", "src": "D, Fig. 4", "type": "curve", "circuit": "1N4007/cap.cir", "meas": "i7_10/(2*pi*1e6)", "typ": 5.7e-12, "class": "cap", "dig": 0.15e-12, "unit": "F"},
+    {"id": "cj7_100", "what": "1N4007 Cj at VR = 100 V", "src": "D, Fig. 4", "type": "curve", "circuit": "1N4007/cap.cir", "meas": "i7_100/(2*pi*1e6)", "typ": 1.6e-12, "class": "cap", "dig": 0.05e-12, "unit": "F"},
+    {"id": "cj1_1", "what": "1N4001 Cj at VR = 1 V", "src": "D, Fig. 4", "type": "curve", "circuit": "1N4007/cap.cir", "meas": "i1_1/(2*pi*1e6)", "typ": 32e-12, "class": "cap", "dig": 0.7e-12, "unit": "F"},
+    {"id": "cj1_10", "what": "1N4001 Cj at VR = 10 V", "src": "D, Fig. 4", "type": "curve", "circuit": "1N4007/cap.cir", "meas": "i1_10/(2*pi*1e6)", "typ": 10.1e-12, "class": "cap", "dig": 0.2e-12, "unit": "F"},
+    {"id": "cj1_40", "what": "1N4001 Cj at VR = 40 V", "src": "D, Fig. 4", "type": "curve", "circuit": "1N4007/cap.cir", "meas": "i1_40/(2*pi*1e6)", "typ": 4.9e-12, "class": "cap", "dig": 0.1e-12, "unit": "F"}
+  ]
+}

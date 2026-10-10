@@ -1,0 +1,40 @@
+{
+  "name": "2N7002",
+  "title": "60 V small-signal N-channel MOSFET (SOT23).",
+  "model": "library/cmp/standard.mos (.model 2N7002 VDMOS)",
+  "fit": {
+    "source": "onsemi 2N7000/2N7002/NDS7002A (NDS7002A/D, Rev. 3)",
+    "where": "library/models/datasheet_figures.json (mosfets, 2N7002 same_as 2N7000)",
+    "targets": [
+      "VGS(th) 0.8 / 2.1 / 3.0 V at 1 mA",
+      "RDS(on) 1.2 ohm typ at VGS = 10 V, 0.5 A; 1.8 ohm at 4.5 V, 75 mA",
+      "gfs 320 mS",
+      "Ciss 20 pF, Coss 11 pF, Crss 4 pF at VDS = 25 V",
+      "VSD 0.88 V typ at 115 mA"
+    ]
+  },
+  "sources": {
+    "N": {
+      "doc": "Nexperia 2N7002 60 V, 300 mA N-channel Trench MOSFET, product data sheet",
+      "rev": "Rev. 7, 8 September 2011",
+      "url": "https://assets.nexperia.com/documents/data-sheet/2N7002.pdf"
+    }
+  },
+  "notes": [
+    "Second vendor, different technology: Nexperia's 2N7002 is a trench MOSFET whose typical values (RDS(on) 2.8 ohm, Ciss 31 pF) differ from onsemi's planar part, so only Nexperia's guaranteed limits, which any 2N7002 meets, and the shape of its normalized RDS(on) vs temperature (Fig. 8) are scored.",
+    "Fig. 8 (277.5 px per unit, 2.775 px/C at 300 dpi) read at -55, 100 and 150 C; +-0.02."
+  ],
+  "checks": [
+    {"id": "ron_150_max", "what": "RDS(on) at VGS = 10 V, 500 mA, Tj = 150 C (limit)", "src": "N, Table 7", "type": "table", "circuit": "2N7002/dc.cir", "meas": "ron_150", "max": 9.25, "unit": "Ω"},
+    {"id": "idss_max", "what": "IDSS at 48 V, 25 C (limit)", "src": "N, Table 7", "type": "table", "circuit": "2N7002/dc.cir", "meas": "idss", "max": 1e-6, "unit": "A"},
+    {"id": "idss_150_max", "what": "IDSS at 48 V, 150 C (limit)", "src": "N, Table 7", "type": "table", "circuit": "2N7002/dc.cir", "meas": "idss_150", "max": 10e-6, "unit": "A"},
+    {"id": "vth_150_min", "what": "VGS(th) at 0.25 mA, Tj = 150 C (limit)", "src": "N, Table 7", "type": "table", "circuit": "2N7002/dc.cir", "meas": "vth_150", "min": 0.6, "unit": "V"},
+    {"id": "vth_cold_max", "what": "VGS(th) at 0.25 mA, Tj = -55 C (limit)", "src": "N, Table 7", "type": "table", "circuit": "2N7002/dc.cir", "meas": "vth_cold", "max": 2.75, "unit": "V"},
+    {"id": "vsd_max", "what": "VSD at IS = 300 mA (limit)", "src": "N, Table 7", "type": "table", "circuit": "2N7002/dc.cir", "meas": "vsd", "max": 1.5, "unit": "V"},
+    {"id": "ton_max", "what": "turn-on time, VDS = 50 V, RL = 250 ohm (limit)", "src": "N, Table 7", "type": "table", "circuit": "2N7002/switch.cir", "meas": "ton", "max": 10e-9, "unit": "s"},
+    {"id": "toff_max", "what": "turn-off time (limit)", "src": "N, Table 7", "type": "table", "circuit": "2N7002/switch.cir", "meas": "toff", "max": 15e-9, "unit": "s"},
+    {"id": "ron_cold", "what": "RDS(on)(-55 C) / RDS(on)(25 C)", "src": "N, Fig. 8", "type": "curve", "circuit": "2N7002/dc.cir", "meas": "ron_cold/ron", "typ": 0.703, "class": "ratio", "dig": 0.02, "unit": ""},
+    {"id": "ron_100", "what": "RDS(on)(100 C) / RDS(on)(25 C)", "src": "N, Fig. 8", "type": "curve", "circuit": "2N7002/dc.cir", "meas": "ron_100/ron", "typ": 1.449, "class": "ratio", "dig": 0.02, "unit": ""},
+    {"id": "ron_150", "what": "RDS(on)(150 C) / RDS(on)(25 C)", "src": "N, Fig. 8", "type": "curve", "circuit": "2N7002/dc.cir", "meas": "ron_150/ron", "typ": 1.863, "class": "ratio", "dig": 0.02, "unit": ""}
+  ]
+}

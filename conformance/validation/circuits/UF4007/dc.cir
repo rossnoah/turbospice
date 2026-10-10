@@ -1,0 +1,37 @@
+* UF4007 held-out DC checks (Vishay 88755): forward voltage vs temperature (Fig. 4) and
+* reverse leakage vs temperature at the rated 1000 V (table, Fig. 6)
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.dio
+If1 0 a1 0.1
+D1 a1 0 UF4007
+If2 0 a2 0.1
+D2 a2 0 UF4007 temp=150
+If3 0 a3 0.1
+D3 a3 0 UF4007 temp=100
+If4 0 b1 1
+D4 b1 0 UF4007
+If5 0 b2 1
+D5 b2 0 UF4007 temp=150
+If6 0 c1 3
+D6 c1 0 UF4007
+Vr1 k1 0 1000
+Dr1 0 k1 UF4007
+Vr2 k2 0 1000
+Dr2 0 k2 UF4007 temp=100
+Vr3 k3 0 1000
+Dr3 0 k3 UF4007 temp=150
+Vr4 k4 0 500
+Dr4 0 k4 UF4007
+.op
+.meas op vf01 find V(a1)
+.meas op vf01_150 find V(a2)
+.meas op vf01_100 find V(a3)
+.meas op vf1 find V(b1)
+.meas op vf1_150 find V(b2)
+.meas op vf3 find V(c1)
+.meas op ir find -I(Vr1)
+.meas op ir_100c find -I(Vr2)
+.meas op ir_150c find -I(Vr3)
+.meas op ir_half find -I(Vr4)
+.end

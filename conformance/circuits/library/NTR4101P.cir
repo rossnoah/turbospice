@@ -21,7 +21,7 @@
 * check: qg typ 7.5e-9 0.25 | Qg to VGS = 4.5 V, VDS = 10 V, ID = 1.6 A (typical)
 * check: qg max 8.5e-9 | Qg to VGS = 4.5 V, VDS = 10 V, ID = 1.6 A (limit)
 * tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(d2),V(ga),V(gb),V(sd),V(gq)
-.model NTR4101P VDMOS(Rd=0.03911 Rs=0.01304 Rg=2 Vto=-0.7142 Kp=14.79 Lambda=0.01 Cgdmax=7.776e-10 Cgdmin=2.337e-11 A=0.5623 Cgs=6e-10 Cjo=9.774e-11 M=0.5 Vj=0.7 Is=5.955e-9 N=1.2 Rb=0.08542 BV=22 pchan Vds=20 Ron=0.07 Qg=7.5e-9 mfg=onsemi)
+.model NTR4101P VDMOS(Rd=0.03911 Rs=0.01304 Rg=2 Vto=-0.7142 Kp=14.79 Lambda=0.01 Cgdmax=7.776e-10 Cgdmin=2.337e-11 A=0.5623 Cgs=6e-10 Cjo=9.774e-11 M=0.5 Vj=0.7 Is=5.955e-9 N=1.2 Rb=0.08542 BV=22 Trd1=0.00733 Trd2=1.465e-5 Trs1=0.00733 Trs2=1.465e-5 pchan Vds=20 Ron=0.07 Qg=7.5e-9 mfg=onsemi)
 * VGS(th): gate tied to drain, ID = 0.00025 A
 Ith 0 th -0.00025
 Mth th th 0 NTR4101P

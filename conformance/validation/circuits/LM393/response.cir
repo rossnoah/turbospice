@@ -1,0 +1,41 @@
+* LM393 response time for various overdrives (TI SLCS005AH Fig. 7-2 and Fig. 7-3, application
+* curves): VCC = 5 V, 5.1 k pull-up to 5 V, 50 pF (scope probe) on the output. In- at 2.5 V;
+* In+ steps from 100 mV on one side of it to the overdrive on the other side, with 1 ns edges.
+* Response time = input step to the output crossing 1.4 V (the table's definition).
+.options tnom=25
+.temp 25
+.lib LM393.sub
+Vcc vcc 0 5
+Vref ref 0 2.5
+Vpr5 pr5 0 PULSE(2.4 2.505 1u 1n 1n 8u 20u)
+Xr5 pr5 ref vcc 0 or5 LM393
+Rpr5 vcc or5 5.1k
+Clr5 or5 0 50p
+Vpf5 pf5 0 PULSE(2.6 2.495 1u 1n 1n 8u 20u)
+Xf5 pf5 ref vcc 0 of5 LM393
+Rpf5 vcc of5 5.1k
+Clf5 of5 0 50p
+Vpr20 pr20 0 PULSE(2.4 2.52 1u 1n 1n 8u 20u)
+Xr20 pr20 ref vcc 0 or20 LM393
+Rpr20 vcc or20 5.1k
+Clr20 or20 0 50p
+Vpf20 pf20 0 PULSE(2.6 2.48 1u 1n 1n 8u 20u)
+Xf20 pf20 ref vcc 0 of20 LM393
+Rpf20 vcc of20 5.1k
+Clf20 of20 0 50p
+Vpr100 pr100 0 PULSE(2.4 2.6 1u 1n 1n 8u 20u)
+Xr100 pr100 ref vcc 0 or100 LM393
+Rpr100 vcc or100 5.1k
+Clr100 or100 0 50p
+Vpf100 pf100 0 PULSE(2.6 2.4 1u 1n 1n 8u 20u)
+Xf100 pf100 ref vcc 0 of100 LM393
+Rpf100 vcc of100 5.1k
+Clf100 of100 0 50p
+.tran 0 5u 0 2n
+.meas tran tr5 trig V(pr5) val=2.4525 rise=1 targ V(or5) val=1.4 rise=1
+.meas tran tf5 trig V(pf5) val=2.5475 fall=1 targ V(of5) val=1.4 fall=1
+.meas tran tr20 trig V(pr20) val=2.46 rise=1 targ V(or20) val=1.4 rise=1
+.meas tran tf20 trig V(pf20) val=2.54 fall=1 targ V(of20) val=1.4 fall=1
+.meas tran tr100 trig V(pr100) val=2.5 rise=1 targ V(or100) val=1.4 rise=1
+.meas tran tf100 trig V(pf100) val=2.5 fall=1 targ V(of100) val=1.4 fall=1
+.end

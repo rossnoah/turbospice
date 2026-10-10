@@ -1,0 +1,49 @@
+{
+  "name": "1N5817",
+  "title": "1 A, 20 V Schottky rectifier.",
+  "model": "library/cmp/standard.dio (.model 1N5817)",
+  "fit": {
+    "source": "Diodes Inc. 1N5817-1N5819 (DS23001)",
+    "where": "library/models/datasheet_figures.json (diodes, 1N5817)",
+    "targets": [
+      "VF at IF = 10 mA, 100 mA, 1 A (typical)",
+      "VFM <= 0.45 V at 1 A",
+      "CT = 110 pF at VR = 4 V",
+      "IRM <= 1 mA at 20 V, 25 C",
+      "VRRM (BV)"
+    ]
+  },
+  "sources": {
+    "D": {
+      "doc": "Diodes Incorporated 1N5817-1N5819 1.0A Schottky Barrier Rectifier, DS23001",
+      "rev": "Rev. 10-2, April 2023",
+      "url": "https://www.diodes.com/assets/Datasheets/ds23001.pdf"
+    },
+    "V": {
+      "doc": "Vishay 1N5817, 1N5818, 1N5819 Schottky Barrier Plastic Rectifier, document 88525",
+      "rev": "Revision 01-Jul-2020",
+      "url": "https://www.vishay.com/docs/88525/1n5817.pdf"
+    }
+  },
+  "notes": [
+    "Diodes Fig. 2 (forward characteristics) was not used: its 1N5817 curve reads about 0.69 V at 1 A, which contradicts the same datasheet's 0.45 V maximum, and its test pulse is 300 ms (self-heating).",
+    "Vishay Fig. 3 and Fig. 4 are drawn for the 1N5817-1N5819 series as a whole; they are scored against the 1N5817 model, whose 1 A forward voltage matches them. Fig. 3 (345.6 px/V, 112.5 px/decade at 250 dpi) read at 0.1, 1 and 10 A, reading +-0.01 V. Fig. 4 (percent of rated VR, 91 px/decade) read at 50 and 100 %, reading +-10 %.",
+    "Diodes Fig. 4 (log-log, 227 px/decade on x, 341 px/decade on y) read at 0.1, 1, 10 and 20 V, reading +-3 %. The capacitance is the imaginary part of the AC current, because a Schottky diode's reverse leakage conductance is not negligible at 1 MHz."
+  ],
+  "checks": [
+    {"id": "vf31_max", "what": "VF at IF = 3.1 A (limit)", "src": "V, Electrical Characteristics", "type": "table", "circuit": "1N5817/dc.cir", "meas": "vf31", "max": 0.75, "unit": "V"},
+    {"id": "ir_100c_max", "what": "IR at VR = 20 V, 100 C (limit)", "src": "D and V, Electrical Characteristics", "type": "table", "circuit": "1N5817/dc.cir", "meas": "ir_100c", "max": 10e-3, "unit": "A"},
+    {"id": "vf10", "what": "VF at IF = 10 A, 25 C", "src": "V, Fig. 3", "type": "curve", "circuit": "1N5817/dc.cir", "meas": "vf10", "typ": 0.784, "class": "voltage", "dig": 0.01, "unit": "V"},
+    {"id": "dvf01_125", "what": "VF(125 C) - VF(25 C) at IF = 0.1 A", "src": "V, Fig. 3", "type": "curve", "circuit": "1N5817/dc.cir", "meas": "vf01_125 - vf01", "typ": -0.078, "class": "drift", "dig": 0.015, "unit": "V"},
+    {"id": "dvf1_125", "what": "VF(125 C) - VF(25 C) at IF = 1 A", "src": "V, Fig. 3", "type": "curve", "circuit": "1N5817/dc.cir", "meas": "vf1_125 - vf1", "typ": -0.096, "class": "drift", "dig": 0.015, "unit": "V"},
+    {"id": "dvf10_125", "what": "VF(125 C) - VF(25 C) at IF = 10 A", "src": "V, Fig. 3", "type": "curve", "circuit": "1N5817/dc.cir", "meas": "vf10_125 - vf10", "typ": -0.116, "class": "drift", "dig": 0.015, "unit": "V"},
+    {"id": "ir_typ", "what": "IR typical at 20 V (100 % VR), 25 C", "src": "V, Fig. 4", "type": "curve", "circuit": "1N5817/dc.cir", "meas": "ir", "typ": 20e-6, "class": "leak", "dig": 0.1, "unit": "A"},
+    {"id": "ir_half_typ", "what": "IR typical at 10 V (50 % VR), 25 C", "src": "V, Fig. 4", "type": "curve", "circuit": "1N5817/dc.cir", "meas": "ir_half", "typ": 6.6e-6, "class": "leak", "dig": 0.1, "unit": "A"},
+    {"id": "ir_75c_typ", "what": "IR typical at 20 V, 75 C", "src": "V, Fig. 4", "type": "curve", "circuit": "1N5817/dc.cir", "meas": "ir_75c", "typ": 0.43e-3, "class": "leak", "dig": 0.1, "unit": "A"},
+    {"id": "ir_125c_typ", "what": "IR typical at 20 V, 125 C", "src": "V, Fig. 4", "type": "curve", "circuit": "1N5817/dc.cir", "meas": "ir_125c", "typ": 8.8e-3, "class": "leak", "dig": 0.1, "unit": "A"},
+    {"id": "ct01", "what": "CT at VR = 0.1 V", "src": "D, Fig. 4", "type": "curve", "circuit": "1N5817/cap.cir", "meas": "abs(i01)/(2*pi*1e6)", "typ": 294e-12, "class": "cap", "dig": 9e-12, "unit": "F"},
+    {"id": "ct1", "what": "CT at VR = 1 V", "src": "D, Fig. 4", "type": "curve", "circuit": "1N5817/cap.cir", "meas": "abs(i1)/(2*pi*1e6)", "typ": 198e-12, "class": "cap", "dig": 6e-12, "unit": "F"},
+    {"id": "ct10", "what": "CT at VR = 10 V", "src": "D, Fig. 4", "type": "curve", "circuit": "1N5817/cap.cir", "meas": "abs(i10)/(2*pi*1e6)", "typ": 99e-12, "class": "cap", "dig": 3e-12, "unit": "F"},
+    {"id": "ct20", "what": "CT at VR = 20 V", "src": "D, Fig. 4", "type": "curve", "circuit": "1N5817/cap.cir", "meas": "abs(i20)/(2*pi*1e6)", "typ": 63e-12, "class": "cap", "dig": 2e-12, "unit": "F"}
+  ]
+}

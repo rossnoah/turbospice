@@ -1,0 +1,33 @@
+{
+  "name": "NE5532 single-ended to differential converter",
+  "title": "Two NE5532 amplifiers on a single 15 V supply turning a 0-12 V input into a differential output (the datasheet's application design, measured).",
+  "model": "library/sub/NE5532.sub",
+  "fit": {
+    "source": "TI NE5532 (SLOS075K), Electrical and Operating Characteristics, +-15 V",
+    "where": "library/sub/NE5532.sub header",
+    "targets": [
+      "VIO, IIO, IIB, AVD 100 V/mV, 12 MHz, SR 5 V/us, ri, IOS, ICC, noise",
+      "output swing 1 V from the rails plus 15 ohm (assumed: no table)"
+    ]
+  },
+  "sources": {
+    "T": {
+      "doc": "Texas Instruments NE5532x, SA5532x Dual Low-Noise Operational Amplifiers, SLOS075K, section 7.1 (Typical Application) and 7.1.3 (Application Curves)",
+      "rev": "SLOS075K, November 1979, revised December 2025",
+      "url": "https://www.ti.com/lit/ds/symlink/ne5532.pdf"
+    }
+  },
+  "notes": [
+    "The datasheet states that Fig. 7-2 to 7-4 are measured, sweeping VIN from 0 to 12 V, with 36 k resistors measured within 2 %.",
+    "Fig. 7-3 and Fig. 7-4 (42.5 px/V at 300 dpi) read at VIN = 0, 1, 6 and 12 V; +-0.03 V. The flat parts are the outputs' low saturation (about 1.36 V above ground with the 36 k loads) and, below VIN = 1 V, the buffer's input stage leaving its common-mode range (VOUT+ falls to 1.04 V at VIN = 0). The model's output swing (1 V from the rails) is an assumption, not a datasheet value, so these points test it."
+  ],
+  "checks": [
+    {"id": "vp0", "what": "VOUT+ at VIN = 0 V", "src": "T, Fig. 7-3", "type": "curve", "circuit": "apps/ne5532_se2diff.cir", "meas": "vp0", "typ": 1.04, "class": "voltage", "dig": 0.03, "unit": "V"},
+    {"id": "vp1", "what": "VOUT+ at VIN = 1 V (output low saturation)", "src": "T, Fig. 7-3", "type": "curve", "circuit": "apps/ne5532_se2diff.cir", "meas": "vp1", "typ": 1.36, "class": "voltage", "dig": 0.03, "unit": "V"},
+    {"id": "vp6", "what": "VOUT+ at VIN = 6 V (linear)", "src": "T, Fig. 7-3", "type": "curve", "circuit": "apps/ne5532_se2diff.cir", "meas": "vp6", "typ": 6.0, "class": "voltage", "dig": 0.03, "unit": "V"},
+    {"id": "vm1", "what": "VOUT- at VIN = 1 V", "src": "T, Fig. 7-4", "type": "curve", "circuit": "apps/ne5532_se2diff.cir", "meas": "vm1", "typ": 10.64, "class": "voltage", "dig": 0.03, "unit": "V"},
+    {"id": "vm12", "what": "VOUT- at VIN = 12 V (output low saturation)", "src": "T, Fig. 7-4", "type": "curve", "circuit": "apps/ne5532_se2diff.cir", "meas": "vm12", "typ": 1.36, "class": "voltage", "dig": 0.03, "unit": "V"},
+    {"id": "vd2", "what": "VDIFF at VIN = 2 V", "src": "T, Fig. 7-2", "type": "curve", "circuit": "apps/ne5532_se2diff.cir", "meas": "vd2", "typ": -8.0, "class": "voltage", "dig": 0.1, "unit": "V"},
+    {"id": "vd10", "what": "VDIFF at VIN = 10 V", "src": "T, Fig. 7-2", "type": "curve", "circuit": "apps/ne5532_se2diff.cir", "meas": "vd10", "typ": 8.0, "class": "voltage", "dig": 0.1, "unit": "V"}
+  ]
+}

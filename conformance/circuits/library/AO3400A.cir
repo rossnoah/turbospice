@@ -22,7 +22,7 @@
 * check: qg typ 6e-9 0.25 | Qg to VGS = 4.5 V, VDS = 15 V, ID = 5.7 A (typical)
 * check: qg max 7e-9 | Qg to VGS = 4.5 V, VDS = 15 V, ID = 5.7 A (limit)
 * tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(d2),V(ga),V(gb),V(sd),V(bv),V(gq)
-.model AO3400A VDMOS(Rd=0.01303 Rs=0.004343 Rg=3 Vto=1.048 Kp=178 Lambda=0.01 Cgdmax=4.719e-10 Cgdmin=1.715e-11 A=0.3548 Cgs=5.8e-10 Cjo=1.184e-10 M=0.5 Vj=0.7 Is=4.508e-8 N=1.2 Rb=0.175 BV=33 Tt=4.561e-10 Vds=30 Ron=0.018 Qg=6e-9 mfg=AOS)
+.model AO3400A VDMOS(Rd=0.01303 Rs=0.004343 Rg=3 Vto=1.048 Kp=178 Lambda=0.01 Cgdmax=4.719e-10 Cgdmin=1.715e-11 A=0.3548 Cgs=5.8e-10 Cjo=1.184e-10 M=0.5 Vj=0.7 Is=4.508e-8 N=1.2 Rb=0.175 BV=33 Tt=4.561e-10 Trd1=0.008063 Trd2=1.907e-5 Trs1=0.008063 Trs2=1.907e-5 Vds=30 Ron=0.018 Qg=6e-9 mfg=AOS)
 * VGS(th): gate tied to drain, ID = 0.00025 A
 Ith 0 th 0.00025
 Mth th th 0 AO3400A

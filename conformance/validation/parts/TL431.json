@@ -1,0 +1,36 @@
+{
+  "name": "TL431",
+  "title": "Adjustable precision shunt regulator.",
+  "model": "library/sub/TL431.sub (behavioural)",
+  "fit": {
+    "source": "TI TL431/TL432 (SLVS543), Electrical Characteristics, TL431 grade, typical column",
+    "where": "library/sub/TL431.sub header",
+    "targets": [
+      "Vref 2.495 V, dVref/dVKA -1.4 mV/V",
+      "Iref 2 uA, Imin 0.4 mA, Ioff 0.1 uA",
+      "|ZKA| 0.2 ohm (1-100 mA, f <= 1 kHz)",
+      "reference impedance vs frequency (Fig. 6-12): |ZKA| rises above ~20 kHz, modelled as a 20 kHz error-amplifier pole"
+    ]
+  },
+  "sources": {
+    "T": {
+      "doc": "Texas Instruments TL431, TL432 Adjustable Precision Shunt Regulators, SLVS543S",
+      "rev": "SLVS543S, August 2004, revised May 2024",
+      "url": "https://www.ti.com/lit/ds/symlink/tl431.pdf"
+    }
+  },
+  "notes": [
+    "Both checks use the datasheet's own test circuits (Fig. 6-11 and Fig. 6-15), built as drawn.",
+    "Fig. 6-10 (9.36 px/dB, 141.5 px/decade at 300 dpi) read at 1, 10, 100 kHz and 1 MHz, and where it crosses 0 dB; +-1 dB and +-5 %. The fitted 20 kHz pole came from Fig. 6-12, so this check is not independent of the fit's bandwidth, only of its shape and level.",
+    "Fig. 6-14 (93 px/V, 70 px/us at 300 dpi): the output jumps to 1.85 V at the edge and settles at 2.47 V within 0.55 us; read 50 ns and 2 us after the edge, +-0.05 V."
+  ],
+  "checks": [
+    {"id": "av1k", "what": "small-signal amplification at 1 kHz, IKA = 10 mA", "src": "T, Fig. 6-10", "type": "curve", "circuit": "TL431/gain.cir", "meas": "db(a1k)", "typ": 55.9, "class": "db", "dig": 1, "unit": "dB"},
+    {"id": "av10k", "what": "small-signal amplification at 10 kHz", "src": "T, Fig. 6-10", "type": "curve", "circuit": "TL431/gain.cir", "meas": "db(a10k)", "typ": 50.0, "class": "db", "dig": 1, "unit": "dB"},
+    {"id": "av100k", "what": "small-signal amplification at 100 kHz", "src": "T, Fig. 6-10", "type": "curve", "circuit": "TL431/gain.cir", "meas": "db(a100k)", "typ": 30.8, "class": "db", "dig": 1, "unit": "dB"},
+    {"id": "av1meg", "what": "small-signal amplification at 1 MHz", "src": "T, Fig. 6-10", "type": "curve", "circuit": "TL431/gain.cir", "meas": "db(a1meg)", "typ": 9.7, "class": "db", "dig": 1, "unit": "dB"},
+    {"id": "fu", "what": "unity-gain frequency of the amplification", "src": "T, Fig. 6-10", "type": "curve", "circuit": "TL431/gain.cir", "meas": "fu", "typ": 1.68e6, "class": "freq", "dig": 0.08e6, "unit": "Hz"},
+    {"id": "pulse_jump", "what": "pulse response: output 50 ns after the 0 -> 5 V edge", "src": "T, Fig. 6-14", "type": "curve", "circuit": "TL431/pulse.cir", "meas": "vjump", "typ": 1.88, "class": "voltage", "dig": 0.05, "unit": "V"},
+    {"id": "pulse_2u", "what": "pulse response: output 2 us after the edge", "src": "T, Fig. 6-14", "type": "curve", "circuit": "TL431/pulse.cir", "meas": "v2u", "typ": 2.47, "class": "voltage", "dig": 0.05, "unit": "V"}
+  ]
+}

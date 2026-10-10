@@ -1,0 +1,38 @@
+{
+  "name": "UCC27517",
+  "title": "4 A / 4 A single-channel low-side gate driver.",
+  "model": "library/sub/UCC27517.sub (behavioural)",
+  "fit": {
+    "source": "TI UCC27517 (SLUSAY0), features list and Electrical/Switching Characteristics, VDD = 12 V, TA = 25 C, typical",
+    "where": "library/sub/UCC27517.sub header",
+    "targets": [
+      "4 A peak source and sink",
+      "13 ns propagation delay; 9 ns rise, 7 ns fall into 1.8 nF at VDD = 12 V (peak currents and output resistances fitted to these edges)",
+      "input thresholds 2.2 V / 1.2 V, UVLO 4.2 V / 3.9 V",
+      "supply current 0.2 mA (assumed)"
+    ]
+  },
+  "sources": {
+    "T": {
+      "doc": "Texas Instruments UCC2751x Single-Channel High-Speed Low-Side Gate Driver, SLUSAY4D",
+      "rev": "SLUSAY4D, March 2012, revised December 2014",
+      "url": "https://www.ti.com/lit/ds/symlink/ucc27517.pdf"
+    }
+  },
+  "notes": [
+    "All checks are table values of a later revision of the datasheet the model cites. The VDD = 4.5 V switching rows and the DC output rows were not used by the fit.",
+    "The table's ROH (5 ohm) is the P-channel pull-up alone; the datasheet explains that the N-channel in parallel makes the effective pull-up during switching much stronger. The DC drop at -10 mA (50 mV typ) is what the P-channel alone gives."
+  ],
+  "checks": [
+    {"id": "tr45", "what": "rise time into 1.8 nF, VDD = 4.5 V", "src": "T, Switching Characteristics", "type": "table", "circuit": "UCC27517/switch.cir", "meas": "tr45", "typ": 16e-9, "class": "time", "unit": "s"},
+    {"id": "tr45_max", "what": "rise time into 1.8 nF, VDD = 4.5 V (limit)", "src": "T, Switching Characteristics", "type": "table", "circuit": "UCC27517/switch.cir", "meas": "tr45", "max": 22e-9, "unit": "s"},
+    {"id": "tf45", "what": "fall time into 1.8 nF, VDD = 4.5 V", "src": "T, Switching Characteristics", "type": "table", "circuit": "UCC27517/switch.cir", "meas": "tf45", "typ": 7e-9, "class": "time", "unit": "s"},
+    {"id": "tf45_max", "what": "fall time into 1.8 nF, VDD = 4.5 V (limit)", "src": "T, Switching Characteristics", "type": "table", "circuit": "UCC27517/switch.cir", "meas": "tf45", "max": 11e-9, "unit": "s"},
+    {"id": "td45", "what": "IN+ to output delay, VDD = 4.5 V", "src": "T, Switching Characteristics", "type": "table", "circuit": "UCC27517/switch.cir", "meas": "td45", "typ": 15e-9, "class": "time", "unit": "s"},
+    {"id": "td45_lim", "what": "IN+ to output delay, VDD = 4.5 V (limits)", "src": "T, Switching Characteristics", "type": "table", "circuit": "UCC27517/switch.cir", "meas": "td45", "min": 4e-9, "max": 26e-9, "unit": "s"},
+    {"id": "dvoh", "what": "VDD - VOH at IOUT = -10 mA, VDD = 12 V", "src": "T, Electrical Characteristics", "type": "table", "circuit": "UCC27517/switch.cir", "meas": "dvoh", "typ": 0.050, "class": "voltage", "unit": "V"},
+    {"id": "dvoh_max", "what": "VDD - VOH at IOUT = -10 mA (limit)", "src": "T, Electrical Characteristics", "type": "table", "circuit": "UCC27517/switch.cir", "meas": "dvoh", "max": 0.090, "unit": "V"},
+    {"id": "vol", "what": "VOL at IOUT = 10 mA, VDD = 12 V", "src": "T, Electrical Characteristics", "type": "table", "circuit": "UCC27517/switch.cir", "meas": "vol", "typ": 0.005, "class": "voltage", "unit": "V"},
+    {"id": "vol_max", "what": "VOL at IOUT = 10 mA (limit)", "src": "T, Electrical Characteristics", "type": "table", "circuit": "UCC27517/switch.cir", "meas": "vol", "max": 0.010, "unit": "V"}
+  ]
+}

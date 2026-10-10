@@ -22,7 +22,7 @@
 * check: crss typ 4e-12 0.15 | Crss at VDS = 25 V (typical)
 * check: crss max 5e-12 | Crss at VDS = 25 V (limit)
 * tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(ga),V(gb),V(sd),V(bv)
-.model 2N7002 VDMOS(Rd=0.6799 Rs=0.2266 Rg=5 Vto=2.066 Kp=0.4296 Lambda=0.02 Cgdmax=6.641e-11 Cgdmin=2e-12 A=0.5 Cgs=1.6e-11 Cjo=4.241e-11 M=0.5 Vj=0.7 Is=6.695e-11 N=1.2 Rb=1.913 BV=66 Vds=60 Ron=1.2 mfg=onsemi)
+.model 2N7002 VDMOS(Rd=0.6799 Rs=0.2266 Rg=5 Vto=2.066 Kp=0.4296 Lambda=0.02 Cgdmax=6.641e-11 Cgdmin=2e-12 A=0.5 Cgs=1.6e-11 Cjo=4.241e-11 M=0.5 Vj=0.7 Is=6.695e-11 N=1.2 Rb=1.913 BV=66 Trd1=0.008063 Trd2=1.907e-5 Trs1=0.008063 Trs2=1.907e-5 Vds=60 Ron=1.2 mfg=onsemi)
 * VGS(th): gate tied to drain, ID = 0.00025 A
 Ith 0 th 0.00025
 Mth th th 0 2N7002

@@ -1,0 +1,49 @@
+* LM358 held-out AC checks (TI SLOS068AB, Fig. 5-41 and Fig. 5-42).
+* Open-loop gain vs load and supply: loop closed at a gain of 101 around mid-supply, single
+* supply, RL to ground; AVOL = V(out)/(V(+)-V(-)) at 1 Hz.
+* CMRR: unity-gain difference amplifier (four 10 k resistors), +-7.5 V, common-mode AC on both
+* inputs; Vout = 2 Vcm / CMRR, so CMRR = 2 / |Vout| for 1 V of common mode.
+.options tnom=25
+.temp 25
+.lib LM358.sub
+* VS = 15 V, RL = 20 k
+V15 v15 0 15
+Vm15 m15 0 7.5
+Vi1 i1 m15 AC 1
+X1 i1 n1 v15 0 o1 LM358
+Rf1 o1 n1 100k
+Rg1 n1 m15 1k
+RL1 o1 0 20k
+* VS = 5 V, RL = 20 k
+V5 v5 0 5
+Vm5 m5 0 2.5
+Vi2 i2 m5 AC 1
+X2 i2 n2 v5 0 o2 LM358
+Rf2 o2 n2 100k
+Rg2 n2 m5 1k
+RL2 o2 0 20k
+* VS = 30 V, RL = 2 k
+V30 v30 0 30
+Vm30 m30 0 15
+Vi3 i3 m30 AC 1
+X3 i3 n3 v30 0 o3 LM358
+Rf3 o3 n3 100k
+Rg3 n3 m30 1k
+RL3 o3 0 2k
+* CMRR, +-7.5 V
+Vp vp 0 7.5
+Vn vn 0 -7.5
+Vcm cm 0 AC 1
+Ra cm a 10k
+Rb a 0 10k
+Rc cm c 10k
+Rd c o4 10k
+X4 a c vp vn o4 LM358
+.ac dec 20 1 1Meg
+.meas ac aol_15_20k find mag(V(o1)/(V(i1)-V(n1))) at=1
+.meas ac aol_5_20k find mag(V(o2)/(V(i2)-V(n2))) at=1
+.meas ac aol_30_2k find mag(V(o3)/(V(i3)-V(n3))) at=1
+.meas ac vcm1k find mag(V(o4)) at=1k
+.meas ac vcm10k find mag(V(o4)) at=10k
+.meas ac vcm100k find mag(V(o4)) at=100k
+.end

@@ -1,0 +1,71 @@
+* PMBT3904 held-out DC checks (Nexperia PMBT3904 v.5, Fig. 1 and Fig. 3): hFE and VBE at
+* VCE = 1 V vs collector current and ambient temperature (-55, 25, 150 C).
+* Each transistor: base at 0 V, emitter current forced, collector held 1 V above the emitter.
+.options tnom=25
+.temp 25
+.lib ../../../../library/cmp/standard.bjt
+Vb1 b1 0 0
+Ie1 e1 0 0.1m
+Ex1 x1 0 e1 0 1
+Vc1 c1 x1 1
+Q1 c1 b1 e1 PMBT3904
+Vb2 b2 0 0
+Ie2 e2 0 1m
+Ex2 x2 0 e2 0 1
+Vc2 c2 x2 1
+Q2 c2 b2 e2 PMBT3904
+Vb3 b3 0 0
+Ie3 e3 0 10m
+Ex3 x3 0 e3 0 1
+Vc3 c3 x3 1
+Q3 c3 b3 e3 PMBT3904
+Vb4 b4 0 0
+Ie4 e4 0 0.1m
+Ex4 x4 0 e4 0 1
+Vc4 c4 x4 1
+Q4 c4 b4 e4 PMBT3904 temp=150
+Vb5 b5 0 0
+Ie5 e5 0 1m
+Ex5 x5 0 e5 0 1
+Vc5 c5 x5 1
+Q5 c5 b5 e5 PMBT3904 temp=150
+Vb6 b6 0 0
+Ie6 e6 0 10m
+Ex6 x6 0 e6 0 1
+Vc6 c6 x6 1
+Q6 c6 b6 e6 PMBT3904 temp=150
+Vb7 b7 0 0
+Ie7 e7 0 0.1m
+Ex7 x7 0 e7 0 1
+Vc7 c7 x7 1
+Q7 c7 b7 e7 PMBT3904 temp=-55
+Vb8 b8 0 0
+Ie8 e8 0 1m
+Ex8 x8 0 e8 0 1
+Vc8 c8 x8 1
+Q8 c8 b8 e8 PMBT3904 temp=-55
+Vb9 b9 0 0
+Ie9 e9 0 10m
+Ex9 x9 0 e9 0 1
+Vc9 c9 x9 1
+Q9 c9 b9 e9 PMBT3904 temp=-55
+.op
+.meas op hfe01 param I(Vc1)/I(Vb1)
+.meas op vbe01 param -V(e1)
+.meas op hfe1 param I(Vc2)/I(Vb2)
+.meas op vbe1 param -V(e2)
+.meas op hfe10 param I(Vc3)/I(Vb3)
+.meas op vbe10 param -V(e3)
+.meas op hfe01_hot param I(Vc4)/I(Vb4)
+.meas op vbe01_hot param -V(e4)
+.meas op hfe1_hot param I(Vc5)/I(Vb5)
+.meas op vbe1_hot param -V(e5)
+.meas op hfe10_hot param I(Vc6)/I(Vb6)
+.meas op vbe10_hot param -V(e6)
+.meas op hfe01_cold param I(Vc7)/I(Vb7)
+.meas op vbe01_cold param -V(e7)
+.meas op hfe1_cold param I(Vc8)/I(Vb8)
+.meas op vbe1_cold param -V(e8)
+.meas op hfe10_cold param I(Vc9)/I(Vb9)
+.meas op vbe10_cold param -V(e9)
+.end

@@ -1,0 +1,25 @@
+* Single-ended to differential converter with an NE5532 (TI SLOS075K section 7.1, Fig. 7-1):
+* single 15 V supply, VREF = 12 V, R1 = R2 = R3 = R4 = 36 k. Amplifier A buffers VIN to VOUT+;
+* amplifier B gives VOUT- = VREF - VOUT+ (R1 from VOUT+, R2 feedback, R3/R4 halve VREF).
+* VIN swept 0 to 12 V as for the measured Fig. 7-2 to 7-4.
+.options tnom=25
+.temp 25
+.lib NE5532.sub
+Vcc vcc 0 15
+Vref ref 0 12
+Vin in 0 0
+XA in op vcc 0 op NE5532
+R1 op n 36k
+R2 n om 36k
+R3 ref p 36k
+R4 p 0 36k
+XB p n vcc 0 om NE5532
+.dc Vin 0 12 0.05
+.meas dc vp0 find V(op) at=0
+.meas dc vp1 find V(op) at=1
+.meas dc vp6 find V(op) at=6
+.meas dc vm1 find V(om) at=1
+.meas dc vm12 find V(om) at=12
+.meas dc vd2 find V(op)-V(om) at=2
+.meas dc vd10 find V(op)-V(om) at=10
+.end

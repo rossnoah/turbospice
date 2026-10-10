@@ -20,7 +20,7 @@
 * check: crss typ 5.5e-11 0.15 | Crss at VDS = 15 V (typical)
 * check: qg typ 1.4e-8 0.25 | Qg to VGS = 10 V, VDS = 15 V, ID = 4 A (typical)
 * tspice: tier=tolerance vars=any signals=V(th),V(d0),V(d1),V(d2),V(ga),V(gb),V(sd),V(gq)
-.model AO3401A VDMOS(Rd=0.0278 Rs=0.009267 Rg=7.8 Vto=-0.8958 Kp=27.94 Lambda=0.01 Cgdmax=6.594e-10 Cgdmin=1.804e-11 A=0.4467 Cgs=5.9e-10 Cjo=1.184e-10 M=0.5 Vj=0.7 Is=4.508e-8 N=1.2 Rb=0.175 BV=33 Tt=8.75e-10 pchan Vds=30 Ron=0.041 Qg=1.4e-8 mfg=AOS)
+.model AO3401A VDMOS(Rd=0.0278 Rs=0.009267 Rg=7.8 Vto=-0.8958 Kp=27.94 Lambda=0.01 Cgdmax=6.594e-10 Cgdmin=1.804e-11 A=0.4467 Cgs=5.9e-10 Cjo=1.184e-10 M=0.5 Vj=0.7 Is=4.508e-8 N=1.2 Rb=0.175 BV=33 Tt=8.75e-10 Trd1=0.00733 Trd2=1.465e-5 Trs1=0.00733 Trs2=1.465e-5 pchan Vds=30 Ron=0.041 Qg=1.4e-8 mfg=AOS)
 * VGS(th): gate tied to drain, ID = 0.00025 A
 Ith 0 th -0.00025
 Mth th th 0 AO3401A

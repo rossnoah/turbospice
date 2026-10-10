@@ -12,7 +12,7 @@
 * check: irv max 0.002 | IR at VR = 20 V (limit)
 * check: ct typ 4.7e-10 0.1 | CT at VR = 4 V, 1 MHz
 * tspice: tier=tolerance vars=any signals=V(f0),V(f1),V(f2),V(fm),V(kb),I(Vct),V(ct)
-.model 1N5820 D(Is=6.839e-5 N=1.368 Rs=0.02056 Cjo=1.559e-9 M=0.5 Vj=0.4 BV=22 IBV=1e-5 Iave=3 Vpk=20 mfg=onsemi type=schottky)
+.model 1N5820 D(Is=6.839e-5 N=1.368 Rs=0.02056 Cjo=1.559e-9 M=0.5 Vj=0.4 BV=22 IBV=1e-5 Eg=0.69 Xti=2 Iave=3 Vpk=20 mfg=onsemi type=schottky)
 * forward voltage at the datasheet currents
 If0 0 f0 0.1
 Df0 f0 0 1N5820

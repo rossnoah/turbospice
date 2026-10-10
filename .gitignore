@@ -4,7 +4,7 @@
 re/extract/
 re/bin/
 .DS_Store
-re/runtime/
+re/runtime
 # ADI documentation copies (local only)
 re/docs/help-md/
 re/docs/assistant-ref/

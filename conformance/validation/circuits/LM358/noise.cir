@@ -1,0 +1,12 @@
+* LM358 input voltage noise density at 1 kHz (TI SLOS068AB table 5.7: 40 nV/rtHz typ).
+* Unity-gain follower, +-7.5 V.
+.options tnom=25
+.temp 25
+.lib LM358.sub
+Vp vp 0 7.5
+Vn vn 0 -7.5
+Vin in 0 0 AC 1
+X1 in out vp vn out LM358
+.noise V(out) Vin dec 10 100 10k
+.meas noise en find V(inoise) at=1k
+.end

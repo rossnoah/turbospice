@@ -11,7 +11,7 @@
 * check: vbr min 40 | reverse voltage at IR = 100 uA >= VRRM
 * check: ct typ 2.5e-10 0.1 | CT at VR = 4 V, 1 MHz
 * tspice: tier=tolerance vars=any signals=V(f0),V(f1),V(f2),V(fm),V(kb),I(Vct),V(ct)
-.model 1N5822 D(Is=4.161e-7 N=1 Rs=0.02953 Cjo=8.292e-10 M=0.5 Vj=0.4 BV=44 IBV=1e-5 Iave=3 Vpk=40 mfg=Diodes_Inc. type=schottky)
+.model 1N5822 D(Is=4.161e-7 N=1 Rs=0.02953 Cjo=8.292e-10 M=0.5 Vj=0.4 BV=44 IBV=1e-5 Eg=0.69 Xti=2 Iave=3 Vpk=40 mfg=Diodes_Inc. type=schottky)
 * forward voltage at the datasheet currents
 If0 0 f0 0.1
 Df0 f0 0 1N5822
