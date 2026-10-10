@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { buildPdf } from "../printPdf";
-import { mcpConfigs } from "./ConnectAi";
+import { mcpClients, transientPath } from "./ConnectAi";
 import { exampleEntries, exampleSource, ltspiceExamplesDir } from "./Examples";
 import { findTopic, helpTopics, searchTopics, topicForDialog, topicForDirective } from "./topics";
 
@@ -29,14 +29,35 @@ describe("help topics", () => {
 });
 
 describe("AI assistant setup", () => {
-  it("generates a config for each client", () => {
-    const c = mcpConfigs("/Applications/TurboSpice.app/Contents/MacOS/tspice", "mac");
-    expect(c.map((x) => x.id)).toEqual(["claude-desktop", "claude-code", "cursor", "vscode"]);
-    const desktop = JSON.parse(c[0].text);
-    expect(desktop.mcpServers.turbospice).toEqual({ command: "/Applications/TurboSpice.app/Contents/MacOS/tspice", args: ["mcp"] });
-    expect(c[1].text).toBe("claude mcp add turbospice -- /Applications/TurboSpice.app/Contents/MacOS/tspice mcp");
-    expect(JSON.parse(c[3].text).servers.turbospice.type).toBe("stdio");
-    expect(mcpConfigs("C:\\Program Files\\TurboSpice\\tspice.exe", "windows")[1].text).toContain('-- "C:\\Program Files\\TurboSpice\\tspice.exe" mcp');
+  const bin = "/Applications/TurboSpice.app/Contents/MacOS/tspice";
+  const setup = (id: string, kind: "command" | "config", platform: "mac" | "windows" = "mac", cmd = bin) =>
+    mcpClients(cmd, platform)
+      .find((c) => c.id === id)
+      ?.setups.find((s) => s.kind === kind)?.text ?? "";
+
+  it("covers the common clients, each with something to copy", () => {
+    const ids = mcpClients(bin, "mac").map((c) => c.id);
+    expect(ids).toEqual(["claude-code", "claude-desktop", "cursor", "vscode", "codex", "gemini", "windsurf", "other"]);
+    for (const c of mcpClients(bin, "mac")) expect(c.setups.length).toBeGreaterThan(0);
+  });
+
+  it("writes valid configs pointing at the tspice binary", () => {
+    expect(JSON.parse(setup("claude-desktop", "config")).mcpServers.turbospice).toEqual({ command: bin, args: ["mcp"] });
+    expect(JSON.parse(setup("vscode", "config")).servers.turbospice.type).toBe("stdio");
+    expect(setup("codex", "config")).toBe(`[mcp_servers.turbospice]\ncommand = "${bin}"\nargs = ["mcp"]`);
+  });
+
+  it("quotes paths in terminal commands", () => {
+    expect(setup("claude-code", "command")).toBe(`claude mcp add --scope user turbospice -- ${bin} mcp`);
+    expect(setup("codex", "command", "mac", "/Apps/Turbo Spice/tspice")).toBe("codex mcp add turbospice -- '/Apps/Turbo Spice/tspice' mcp");
+    expect(setup("claude-code", "command", "windows", "C:\\Program Files\\TurboSpice\\tspice.exe")).toContain('-- "C:\\Program Files\\TurboSpice\\tspice.exe" mcp');
+    const vs = setup("vscode", "command");
+    expect(JSON.parse(vs.slice(vs.indexOf("'") + 1, -1))).toEqual({ name: "turbospice", command: bin, args: ["mcp"] });
+  });
+
+  it("flags a binary in a temporary location", () => {
+    expect(transientPath("/Users/me/Downloads/TurboSpice.app/Contents/MacOS/tspice")).toBe(true);
+    expect(transientPath(bin)).toBe(false);
   });
 });
 

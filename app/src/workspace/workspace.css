@@ -4,8 +4,7 @@
  * dialog and the settings search.
  */
 .ts-dialog-footer .grow,
-.ts-help-head .grow,
-.ts-ai-snippet-head .grow {
+.ts-help-head .grow {
   flex: 1;
 }
 .ts-status-prompt {
@@ -335,34 +334,143 @@
   gap: 5px;
 }
 
-/* ---- AI assistant dialog */
-.ts-ai-snippet {
-  margin-top: 12px;
+/* ---- AI assistant dialog: client list on the left, setup on the right */
+.ts-ai-intro {
+  margin: 0 0 12px;
+  color: var(--fg-1);
+  font-size: 12.5px;
+}
+.ts-ai-body {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  /* fixed, so switching clients doesn't resize the dialog */
+  height: 400px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.ts-ai-clients {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--bg-0);
+  border-right: 1px solid var(--border);
+}
+.ts-ai-clients button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-1);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.ts-ai-clients button:hover {
+  background: var(--bg-3);
+}
+.ts-ai-clients button.active {
+  background: var(--accent-soft);
+  color: var(--fg-0);
+  font-weight: 600;
+}
+.ts-ai-logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22%;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.ts-ai-logo[data-plain] {
+  background: var(--bg-3);
+  color: var(--fg-1);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.ts-ai-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 16px;
+  overflow: auto;
+  background: var(--bg-1);
+}
+.ts-ai-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ts-ai-detail-head h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+}
+.ts-ai-steps {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--fg-1);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.ts-ai-code {
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
 }
-.ts-ai-snippet-head {
+.ts-ai-code-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
+  gap: 7px;
+  padding: 4px 6px 4px 10px;
   background: linear-gradient(var(--head-top), var(--head-bottom));
-  font-size: 12.5px;
+  color: var(--fg-2);
+  font-size: 12px;
 }
-.ts-ai-snippet-head .ts-btn {
+.ts-ai-file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.ts-ai-copy {
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
-.ts-ai-snippet pre {
+.ts-ai-code pre {
   margin: 0;
-  padding: 8px 10px;
+  padding: 10px 12px;
+  max-height: 220px;
+  overflow: auto;
   background: var(--bg-0);
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 1.45;
   white-space: pre-wrap;
   word-break: break-all;
+  user-select: text;
+}
+.ts-ai-command {
+  margin-top: 12px;
+}
+.ts-ai-warn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--warn, #b7791f);
+  font-size: 12px;
 }
 
 /* Right-click menus and the keyboard-driven menu bar over the ribbon. */
