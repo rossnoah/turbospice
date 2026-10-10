@@ -5,6 +5,7 @@ matches the icon. The wordmark is Geist SemiBold, the same typeface as the Catho
 Every output is flattened to plain filled paths: no fonts, masks or clip paths.
 
 Needs: pip install fonttools uharfbuzz skia-pathops pillow, and rsvg-convert on PATH.
+See README.md in this folder for setup and the full rebuild steps.
 Run:   python3 docs/brand/build.py
 """
 
