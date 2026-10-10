@@ -93,9 +93,18 @@ export function isEnabled(id: string): boolean {
   }
 }
 
+const runListeners = new Set<(id: string) => void>();
+
+/** Hear each command as it runs (analytics). */
+export function onCommandRun(fn: (id: string) => void): () => void {
+  runListeners.add(fn);
+  return () => runListeners.delete(fn);
+}
+
 export function executeCommand(id: string): boolean {
   const c = commands.get(id);
   if (!c || !isEnabled(id)) return false;
+  for (const l of runListeners) l(id);
   const r = c.run();
   if (r instanceof Promise) {
     r.catch((e) => console.error(`command ${id} failed`, e)).finally(() => commandRan.emit());

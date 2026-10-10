@@ -1,0 +1,14 @@
+{
+  "name": "TurboSpice",
+  "short_name": "TurboSpice",
+  "description": "A modern SPICE circuit simulator and schematic editor that runs in your browser.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1a4a",
+  "theme_color": "#0b1a4a",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

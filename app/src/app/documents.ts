@@ -1,5 +1,6 @@
 /** Opening, creating, saving and closing documents. */
 import { basename, bridge, dirname, extname, withExt } from "../bridge";
+import { extOf, track } from "./analytics";
 import type { FileFilter } from "../bridge/types";
 import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
@@ -65,10 +66,12 @@ export async function openPath(path: string): Promise<DocController | null> {
     const doc = await createController(path);
     workspace.open(doc);
     addRecentFile(path);
+    track("file_opened", { ext: extOf(path) });
     if (await doc.isShippedLibraryFile()) notify(`${doc.title()} is a bundled symbol: Save offers to save a copy to your symbols.`, "info", 5000);
     return doc;
   } catch (e) {
     notify(`Couldn't open ${basename(path)}: ${e instanceof Error ? e.message : String(e)}`, "error");
+    track("file_open_failed", { ext: extOf(path) });
     if (!(await bridge.fileExists(path).catch(() => true))) {
       updateSettings({ recentFiles: settings.get().recentFiles.filter((p) => p !== path) });
     }
@@ -82,6 +85,7 @@ export async function openWithDialog(): Promise<void> {
 }
 
 export function newSchematic(): void {
+  track("document_created", { kind: "schematic" });
   workspace.open(SchematicController.createNew());
 }
 
@@ -93,9 +97,11 @@ export async function openExample(): Promise<void> {
   // Replace an untouched blank draft instead of piling up tabs.
   if (current instanceof SchematicController && !current.path && !current.isDirty() && current.isEmpty()) workspace.close(current.id);
   workspace.open(new SchematicController(null, sch));
+  track("example_opened", { example: "demo_rc" });
 }
 
 export function newNetlist(): void {
+  track("document_created", { kind: "netlist" });
   workspace.open(new NetlistController(null, "* New netlist\n\n.tran 1m\n.end\n"));
 }
 
@@ -135,6 +141,7 @@ export async function saveDoc(doc: DocController, as = false): Promise<boolean> 
   try {
     await doc.save(path);
     addRecentFile(path);
+    track("file_saved", { ext: extOf(path), save_as: as, library_copy: copy });
     if (copy) addSymbolFolder(dirname(path));
     notify(copy ? `Saved a copy: ${path}` : `Saved ${basename(path)}`, "success", copy ? 4000 : 1800);
     return true;

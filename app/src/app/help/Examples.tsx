@@ -7,6 +7,7 @@
  * library, is offered to browse and open in place.
  */
 import { FolderOpen, Play } from "lucide-react";
+import { track } from "../analytics";
 import { useEffect, useState, type JSX } from "react";
 import { basename, bridge, dirname } from "../../bridge";
 import { parseSchematic } from "../../bridge/engine";
@@ -60,6 +61,7 @@ export async function openExampleEntry(e: ExampleEntry): Promise<void> {
     notify(`Couldn't open ${e.title}: ${err instanceof Error ? err.message : String(err)}`, "error");
     return null;
   });
+  if (doc) track("example_opened", { example: e.file });
   doc?.focus();
 }
 

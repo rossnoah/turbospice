@@ -22,6 +22,12 @@ const ISOLATION = {
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Embedder-Policy": "require-corp",
 };
+/** Only in the published `_headers`. */
+const SECURITY = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+};
 
 /** `library.pack`: `u32 json_len | json [[path, size], ...] | bytes` (read by `src/bridge/web/vfs.ts`). */
 export function buildLibraryPack(libraryDir = join(repoRoot, "library")): Buffer {
@@ -79,8 +85,10 @@ export function tspiceWebEngine(): Plugin {
       this.emitFile({ type: "asset", fileName: "tspice/engine.wasm", source: readWasm() });
       this.emitFile({ type: "asset", fileName: "tspice/library.pack", source: buildLibraryPack() });
       // Static hosts that read `_headers` (Netlify, Cloudflare Pages).
-      const headers = Object.entries(ISOLATION).map(([k, v]) => `  ${k}: ${v}`);
-      this.emitFile({ type: "asset", fileName: "_headers", source: ["/*", ...headers, ""].join("\n") });
+      const headers = Object.entries({ ...ISOLATION, ...SECURITY }).map(([k, v]) => `  ${k}: ${v}`);
+      // Vite's hashed bundles never change; the engine and library keep their names, so they revalidate.
+      const immutable = ["/assets/*", "  Cache-Control: public, max-age=31536000, immutable"];
+      this.emitFile({ type: "asset", fileName: "_headers", source: ["/*", ...headers, "", ...immutable, ""].join("\n") });
     },
   };
 }

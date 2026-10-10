@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { bridge, isTauri, isWeb } from "../bridge";
 import { installWebPage } from "../bridge/web/page";
-import { executeCommand, registerCommands, type Context } from "../commands/registry";
+import { executeCommand, onCommandRun, registerCommands, type Context } from "../commands/registry";
+import { initAnalytics, trackCommand } from "./analytics";
 import { modalOpened } from "../ui/modal";
 import { setupSchematic, simState } from "./simulate";
 import { backstageOpen } from "./ribbon/Backstage";
@@ -59,6 +60,8 @@ export function initApp(): void {
   if (initialized) return;
   initialized = true;
   applyTheme();
+  initAnalytics();
+  onCommandRun(trackCommand);
   registerBuiltinPanels();
   registerCommands(appCommands());
   const schematic = target(SchematicController, "schematic");

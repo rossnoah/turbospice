@@ -52,6 +52,7 @@ import { clearLint, gotoNextMark, setLintDiagnostics } from "./netlistLint";
 import { openSettings } from "./settingsDialogs";
 import { clipBefore, formatElapsed, kindOfDirective, logForDisplay, measDataset, measSummary, siblingSources, stemOf, stoppedText } from "./simHelpers";
 import { runOptionsFrom, simSettings, updateSimSettings } from "./simSettings";
+import { track } from "./analytics";
 
 export interface SimOutcome {
   ok: boolean;
@@ -483,12 +484,25 @@ async function runSession(src: DocController, agent = false): Promise<SessionRun
   } catch (e) {
     clearInterval(poll);
     setRun(path, { running: false, progress: null, paused: false });
+    track("simulation_run", { status: "start_failed", analysis: kind, source: sourceKind(src), agent });
     if (agent) throw e;
     notify(`Simulation failed to start: ${e instanceof Error ? e.message : String(e)}`, "error");
     return null;
   }
   clearInterval(poll);
-  await finishRun(src, path, res, live, kindOfDirective(res.selectedAnalysis) ?? kind);
+  const ranKind = kindOfDirective(res.selectedAnalysis) ?? kind;
+  track("simulation_run", {
+    status: res.status,
+    ok: res.ok,
+    analysis: ranKind,
+    source: sourceKind(src),
+    agent,
+    elapsed_ms: res.elapsedMs,
+    errors: res.diagnostics.filter((d) => d.severity === "error").length,
+    warnings: res.diagnostics.filter((d) => d.severity === "warning").length,
+    error_code: res.diagnostics.find((d) => d.severity === "error")?.code,
+  });
+  await finishRun(src, path, res, live, ranKind);
   return res;
 }
 
@@ -502,6 +516,10 @@ export async function runForAgent(doc: DocController): Promise<SessionRunResult>
   const res = await runSession(src, true);
   if (!res) throw new Error("the run did not start");
   return res;
+}
+
+function sourceKind(src: DocController): string {
+  return src instanceof SchematicController ? "schematic" : src instanceof NetlistController ? "netlist" : "other";
 }
 
 function firstKind(src: DocController): AnalysisKind | null {

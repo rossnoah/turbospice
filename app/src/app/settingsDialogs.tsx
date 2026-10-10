@@ -31,6 +31,7 @@ import { useEmitter, useStore } from "../util/store";
 import { PrefGroup, PrefRow, PrefSelect, PrefSwitch } from "../settings/prefs";
 import { resetSimSettings } from "./simSettings";
 import { SimulationPane } from "./simulationPane";
+import { analyticsPrefs } from "./analytics";
 import { FIXED_INPUTS, KeyboardPane } from "./keyboardPane";
 
 /** A pane id (`general`, `simulator`, `paths`, `keyboard`, or one registered elsewhere). */
@@ -151,6 +152,7 @@ const clampInt = (v: string, lo: number, hi: number, def: number) => Math.max(lo
 function GeneralPane() {
   const s = useStore(settings);
   const classic = s.uiMode === "classic";
+  const a = analyticsPrefs.get();
   return (
     <div className="pf">
       <PrefGroup title="Appearance">
@@ -224,6 +226,14 @@ function GeneralPane() {
           <input className="ts-input num" type="number" min={1} max={16} aria-label="Tab width" value={s.netlistTabWidth} onChange={(e) => updateSettings({ netlistTabWidth: clampInt(e.target.value, 1, 16, 8) })} />
         </PrefRow>
         <PrefSwitch label="Wrap long lines" checked={s.netlistWrap} onChange={(netlistWrap) => updateSettings({ netlistWrap })} />
+      </PrefGroup>
+      <PrefGroup title="Privacy">
+        <PrefSwitch
+          label="Share anonymous usage data"
+          tip="Which features are used, how simulations go, and crash reports. Never your circuits or file names."
+          checked={a.enabled}
+          onChange={(enabled) => analyticsPrefs.set({ enabled })}
+        />
       </PrefGroup>
     </div>
   );
@@ -388,12 +398,13 @@ registerSettingsPane({
   title: "General",
   icon: Wrench,
   order: 10,
-  keywords: "theme dark light appearance symbol style american european ansi iec zigzag resistor ribbon toolbar status bar tabs diagnostics icon size netlist editor font tab wrap",
-  searchText: ["Theme", "Resistor symbol", "American (ANSI)", "European (IEC)", "Ribbon", "Ribbon icons", "Toolbar", "Status bar", "Document tabs", "Check while editing", "Font size", "Tab width", "Wrap long lines"],
+  keywords: "privacy analytics telemetry usage data theme dark light appearance symbol style american european ansi iec zigzag resistor ribbon toolbar status bar tabs diagnostics icon size netlist editor font tab wrap",
+  searchText: ["Theme", "Resistor symbol", "American (ANSI)", "European (IEC)", "Ribbon", "Ribbon icons", "Toolbar", "Status bar", "Document tabs", "Check while editing", "Font size", "Tab width", "Wrap long lines", "Share anonymous usage data"],
   render: () => <GeneralPane />,
   reset: () => {
     resetSettings(["theme", "uiMode", "showToolbar", "showStatusBar", "showTabs", "liveDiagnostics", "iconSize", "netlistFontSize", "netlistTabWidth", "netlistWrap"]);
     setSymbolStyle("ansi");
+    analyticsPrefs.reset();
   },
 });
 registerSettingsPane({
