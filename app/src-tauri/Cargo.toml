@@ -10,6 +10,12 @@ license = "MIT OR Apache-2.0"
 [workspace]
 members = ["core"]
 
+# macOS shows the executable's name in the menu bar and Dock when the app runs
+# unbundled (`tauri dev`), so name it like the product, matching `mainBinaryName`.
+[[bin]]
+name = "TurboSpice"
+path = "src/main.rs"
+
 [lib]
 name = "turbo_spice_app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
