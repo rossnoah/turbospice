@@ -8,7 +8,7 @@
 import { cleanMultiple } from "../util/units";
 import { Scale, asciiMinus, formatEngLabel, formatLinearTicks, formatScaledTicks, isPlainUnit, linearMinors, linearTicks, logTicks, siPrefixFor, type Ticks } from "./axes";
 import { interpAt, runLabel, type SeriesCache } from "./data";
-import { decimate } from "./decimate";
+import { decimate, lowerBound, upperBound } from "./decimate";
 import { drawLogicLanes, laneAt, logicLanes } from "./logicRender";
 import type { PaneModel, PlotLine } from "./plotmodel";
 import { lineSeries } from "./plotmodel";
@@ -1021,10 +1021,8 @@ export function offScale(m: PaneModel, cache: SeriesCache): { line: PlotLine; di
       let b: number;
       if (s.monotonic && line.xs.kind === "axis") {
         // Visible x only.
-        let i0 = 0;
-        while (i0 < s.x.length && s.x[i0] < m.x.min) i0++;
-        let i1 = s.x.length - 1;
-        while (i1 > 0 && s.x[i1] > m.x.max) i1--;
+        const i0 = lowerBound(s.x, m.x.min);
+        const i1 = Math.max(0, upperBound(s.x, m.x.max) - 1);
         if (i1 < i0) continue;
         const rr = s.pyramid().range(i0, i1 + 1);
         a = rr[0];

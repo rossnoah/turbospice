@@ -15,7 +15,7 @@ import { formatEngLabel, panRange, zoomRange, type Range } from "./axes";
 import {
   SeriesCache,
   dB,
-  groupDelay,
+  groupDelayAt,
   interpAt,
   isDerived,
   isLoaded,
@@ -450,10 +450,13 @@ export class WaveformController extends DocController {
     this.cache = new SeriesCache(ds);
     if (old.variables.length === ds.variables.length) {
       const same = new Set<number>();
+      const grown = new Set<number>();
       ds.runs.forEach((r, i) => {
         if (old.runs[i] && old.runs[i].points === r.points) same.add(i);
+        else if (old.runs[i] && old.runs[i].points < r.points) grown.add(i);
       });
       this.cache.adopt(oldCache, same);
+      this.cache.grow(oldCache, grown);
     }
     if (!this.isOp() && this._state.panes.every((p) => p.traces.length === 0)) this.autoPlot(false);
     this.view.emit();
@@ -1306,12 +1309,8 @@ export class WaveformController extends DocController {
   private groupDelayAt(varIdx: number, run: number, f: number): number {
     const r = this.ds.runs[run];
     const re = r.re[varIdx];
-    const im = r.im?.[varIdx];
     if (!re) return NaN;
-    const ph = new Float64Array(re.length);
-    for (let k = 0; k < re.length; k++) ph[k] = phaseDeg(re[k], im ? im[k] : 0);
-    const gd = groupDelay(r.re[0], unwrapDeg(ph));
-    return interpAt(r.re[0], gd, f, this.ds.logX);
+    return groupDelayAt(r.re[0], re, r.im?.[varIdx], f, this.ds.logX);
   }
 
   /** Mouse readout text for the status bar. */

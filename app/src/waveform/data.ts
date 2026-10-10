@@ -62,6 +62,45 @@ export function groupDelay(f: ArrayLike<number>, phDeg: ArrayLike<number>): Floa
   return out;
 }
 
+/**
+ * `interpAt(f, groupDelay(f, unwrapDeg(phase)), fv, logX)` without the
+ * whole-sweep arrays: only the few points around `fv` are read, so a cursor
+ * readout stays O(log n) on million-point sweeps. Same results: unwrapping
+ * only depends on the step between neighbours.
+ */
+export function groupDelayAt(f: ArrayLike<number>, re: ArrayLike<number>, im: ArrayLike<number> | undefined, fv: number, logX: boolean): number {
+  const n = f.length;
+  if (n === 0) return NaN;
+  if (n === 1) return 0;
+  const step = (k: number) => {
+    let d = phaseDeg(re[k + 1], im ? im[k + 1] : 0) - phaseDeg(re[k], im ? im[k] : 0);
+    if (d > 180) d -= 360 * Math.round(d / 360);
+    else if (d < -180) d += 360 * Math.round(-d / 360);
+    return d;
+  };
+  const at = (i: number) => {
+    const a = i === 0 ? 0 : i - 1;
+    const b = i === n - 1 ? n - 1 : i + 1;
+    const df = f[b] - f[a];
+    if (df === 0) return NaN;
+    let dp = 0;
+    for (let k = a; k < b; k++) dp += step(k);
+    return -dp / (360 * df);
+  };
+  if (fv <= f[0]) return at(0);
+  if (fv >= f[n - 1]) return at(n - 1);
+  const i = lowerBound(f, fv);
+  if (f[i] === fv) return at(i);
+  const x0 = f[i - 1];
+  const x1 = f[i];
+  let t: number;
+  if (logX && x0 > 0 && x1 > 0 && fv > 0) t = (Math.log10(fv) - Math.log10(x0)) / (Math.log10(x1) - Math.log10(x0));
+  else t = (fv - x0) / (x1 - x0);
+  if (!Number.isFinite(t)) return at(i);
+  const y0 = at(i - 1);
+  return y0 + (at(i) - y0) * t;
+}
+
 /** Unit of a quantity of a variable (dB and ° for magnitude/phase). */
 export function quantityUnit(v: WaveVariable, q: Quantity): string {
   if (q === "db") return "dB";
@@ -391,6 +430,25 @@ export function positiveMin(s: Series, xmin = -Infinity, xmax = Infinity): numbe
 }
 
 /** Caches per-run axes and derived series of one dataset. */
+/** One point of a plain quantity of complex (or real) data. */
+function quantityAt(re: ArrayLike<number>, im: ArrayLike<number> | undefined, q: "re" | "im" | "db" | "mag" | "phase", i: number): number {
+  const b = im ? im[i] : 0;
+  return q === "re" ? re[i] : q === "im" ? b : q === "db" ? dB(re[i], b) : q === "mag" ? Math.hypot(re[i], b) : phaseDeg(re[i], b);
+}
+
+/** Fill `y[from..]` with a quantity of complex (or real) data. */
+function fillQuantity(y: Float64Array, re: ArrayLike<number>, im: ArrayLike<number> | undefined, q: "db" | "mag" | "phase", from: number): Float64Array {
+  if (q === "db") for (let i = from; i < y.length; i++) y[i] = dB(re[i], im ? im[i] : 0);
+  else if (q === "mag") for (let i = from; i < y.length; i++) y[i] = Math.hypot(re[i], im ? im[i] : 0);
+  else for (let i = from; i < y.length; i++) y[i] = phaseDeg(re[i], im ? im[i] : 0);
+  return y;
+}
+
+function makeSeries(ax: RunAxis, y: Float64Array, ymin: number, ymax: number): Series {
+  let pyr: MinMaxPyramid | null = null;
+  return { x: ax.x, y, monotonic: ax.monotonic, ymin, ymax, pyramid: () => (pyr ??= new MinMaxPyramid(y)) };
+}
+
 export class SeriesCache {
   private axes = new Map<number, RunAxis>();
   private series = new Map<string, Series>();
@@ -446,32 +504,59 @@ export class SeriesCache {
         y = im ?? new Float64Array(re.length);
         break;
       case "db":
-        y = new Float64Array(re.length);
-        for (let i = 0; i < y.length; i++) y[i] = dB(re[i], im ? im[i] : 0);
-        break;
       case "mag":
-        y = new Float64Array(re.length);
-        for (let i = 0; i < y.length; i++) y[i] = Math.hypot(re[i], im ? im[i] : 0);
-        break;
       case "phase":
-        y = new Float64Array(re.length);
-        for (let i = 0; i < y.length; i++) y[i] = phaseDeg(re[i], im ? im[i] : 0);
+        y = fillQuantity(new Float64Array(re.length), re, im, q, 0);
         break;
     }
     if (ax.reversed) y = y.slice().reverse();
     const [ymin, ymax] = finiteMinMax(y);
-    let pyr: MinMaxPyramid | null = null;
-    const yy = y;
-    s = {
-      x: ax.x,
-      y: yy,
-      monotonic: ax.monotonic,
-      ymin,
-      ymax,
-      pyramid: () => (pyr ??= new MinMaxPyramid(yy)),
-    };
+    s = makeSeries(ax, y, ymin, ymax);
     this.series.set(key, s);
     return s;
+  }
+
+  /**
+   * Marching updates of a growing run: series of runs in `runs` that only
+   * gained points since `old` (same leading points) are extended by
+   * computing just the new tail, instead of converting the whole run again
+   * on every update. Anything else is left to be computed on demand.
+   */
+  grow(old: SeriesCache, runs: Set<number>): void {
+    for (const r of runs) {
+      const oa = old.axes.get(r);
+      const run = this.ds.runs[r];
+      if (!oa || oa.reversed || !oa.monotonic || !run) continue;
+      const x = run.re[0];
+      const m = oa.x.length;
+      const n = x.length;
+      if (m === 0 || n <= m || x[0] !== oa.x[0] || x[m - 1] !== oa.x[m - 1]) continue;
+      let inc = true;
+      for (let i = m; i < n && inc; i++) if (x[i] < x[i - 1]) inc = false;
+      if (!inc) continue;
+      const ax: RunAxis = { x, reversed: false, monotonic: true };
+      this.axes.set(r, ax);
+      for (const [k, os] of old.series) {
+        const [kr, kv, q, extra] = k.split("|");
+        if (Number(kr) !== r || extra !== undefined || os.y.length !== m) continue;
+        if (q !== "re" && q !== "im" && q !== "db" && q !== "mag" && q !== "phase") continue;
+        const v = Number(kv);
+        const re = run.re[v];
+        const im = run.im?.[v];
+        // The leading points must be the ones already converted.
+        if (!re || re.length !== n || !Object.is(quantityAt(re, im, q, 0), os.y[0]) || !Object.is(quantityAt(re, im, q, m - 1), os.y[m - 1])) continue;
+        let y: Float64Array;
+        if (q === "re") y = re;
+        else if (q === "im") y = im ?? new Float64Array(n);
+        else {
+          y = new Float64Array(n);
+          y.set(os.y);
+          fillQuantity(y, re, im, q, m);
+        }
+        const [tmin, tmax] = finiteMinMax(y.subarray(m));
+        this.series.set(k, makeSeries(ax, y, Math.min(os.ymin, tmin), Math.max(os.ymax, tmax)));
+      }
+    }
   }
 
   /** A quantity in the file's point order (not reversed). */

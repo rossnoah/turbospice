@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { WaveDataset } from "../model/wave";
 import { fmtReadout, readoutGrid, readoutTable, readoutText } from "./CursorReadout";
-import { SeriesCache, dB, defaultTraces, interpAt, nearestIndex, phaseDeg, resolveTrace, runLabel, seriesRangeIn } from "./data";
+import { SeriesCache, dB, defaultTraces, groupDelay, groupDelayAt, interpAt, nearestIndex, phaseDeg, resolveTrace, runLabel, seriesRangeIn, unwrapDeg } from "./data";
 
 describe("complex conversions", () => {
   it("dB and phase", () => {
@@ -53,6 +53,91 @@ function ds(): WaveDataset {
     meta: {},
   };
 }
+
+describe("group delay at a point", () => {
+  it("matches the whole-sweep computation, across phase wraps and at the ends", () => {
+    // A 3rd-order low-pass: the phase wraps past ±180° along the sweep.
+    const n = 400;
+    const f = Float64Array.from({ length: n }, (_, k) => 10 * Math.pow(10, (k / (n - 1)) * 5));
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    for (let k = 0; k < n; k++) {
+      const w = f[k] / 1e3;
+      // 1 / (1 + jw)^3
+      const ar = 1 - 3 * w * w;
+      const ai = 3 * w - w * w * w;
+      const d = ar * ar + ai * ai;
+      re[k] = ar / d;
+      im[k] = -ai / d;
+    }
+    const ph = unwrapDeg(Float64Array.from(re, (v, k) => phaseDeg(v, im[k])));
+    const gd = groupDelay(f, ph);
+    for (const fv of [1, 10, 37.5, 999, 1000, 1234.5, 5e4, 1e6, 2e6]) {
+      for (const logX of [true, false]) {
+        const want = interpAt(f, gd, fv, logX);
+        expect(groupDelayAt(f, re, im, fv, logX)).toBeCloseTo(want, 15);
+      }
+    }
+  });
+});
+
+describe("marching updates", () => {
+  it("extends a growing run's series to match a fresh computation", () => {
+    const N = 300;
+    const f = Float64Array.from({ length: N }, (_, k) => 10 * Math.pow(1.05, k));
+    const re = Float64Array.from(f, (x) => Math.cos(x / 50));
+    const im = Float64Array.from(f, (x) => -Math.sin(x / 70));
+    const mk = (n: number): WaveDataset => ({
+      title: "",
+      analysis: "ac",
+      complex: true,
+      logX: true,
+      variables: [
+        { name: "frequency", kind: "frequency" },
+        { name: "V(out)", kind: "voltage" },
+      ],
+      runs: [{ params: [], points: n, re: [f.subarray(0, n), re.subarray(0, n)], im: [new Float64Array(n), im.subarray(0, n)] }],
+      meta: {},
+    });
+    const qs = ["re", "im", "db", "mag", "phase", "phaseU"] as const;
+    const before = new SeriesCache(mk(120));
+    for (const q of qs) before.get(0, 1, q);
+    const grown = new SeriesCache(mk(N));
+    grown.grow(before, new Set([0]));
+    const fresh = new SeriesCache(mk(N));
+    for (const q of qs) {
+      const a = grown.get(0, 1, q);
+      const b = fresh.get(0, 1, q);
+      expect(Array.from(a.y)).toEqual(Array.from(b.y));
+      expect([a.ymin, a.ymax]).toEqual([b.ymin, b.ymax]);
+      expect(a.x.length).toBe(N);
+      expect(a.pyramid().range(0, N)).toEqual(b.pyramid().range(0, N));
+    }
+  });
+
+  it("starts over when the leading points changed (Clear Waveforms)", () => {
+    const x = Float64Array.from({ length: 50 }, (_, k) => k);
+    const y = Float64Array.from({ length: 50 }, (_, k) => k * k);
+    const mk = (from: number, to: number): WaveDataset => ({
+      title: "",
+      analysis: "tran",
+      complex: false,
+      logX: false,
+      variables: [
+        { name: "time", kind: "time" },
+        { name: "V(a)", kind: "voltage" },
+      ],
+      runs: [{ params: [], points: to - from, re: [x.subarray(from, to), y.subarray(from, to)] }],
+      meta: {},
+    });
+    const before = new SeriesCache(mk(0, 20));
+    before.get(0, 1, "re");
+    const after = new SeriesCache(mk(10, 50));
+    after.grow(before, new Set([0]));
+    expect(Array.from(after.get(0, 1, "re").y)).toEqual(Array.from(y.subarray(10, 50)));
+    expect(after.get(0, 1, "re").ymin).toBe(100);
+  });
+});
 
 describe("dataset helpers", () => {
   it("resolves names case-insensitively and bare nodes", () => {
