@@ -36,40 +36,11 @@ export interface SaveDialogOptions {
   defaultPath?: string;
 }
 
-export interface SimulatorConfig {
-  /** Executable to run, e.g. `/path/to/re/scripts/ltspice-run`. */
-  command: string;
-  /** Extra arguments placed before the input path. */
-  args: string[];
-}
-
-/** Handle to a finished simulation's results. */
-export interface SimResultHandle {
-  ok: boolean;
-  exitCode: number | null;
-  stdout: string;
-  stderr: string;
-  rawPath: string | null;
-  opRawPath: string | null;
-  logPath: string | null;
-  log: string | null;
-  elapsedMs: number;
-  /** Other results the run wrote, e.g. `.fra` Bode data (`<stem>.fra_1.raw`). */
-  extraRawPaths?: string[];
-}
-
-export interface ExternalRunOptions {
-  /** Put the outputs in this folder instead of next to the input (our own results stay). */
-  outDir?: string | null;
-}
-
 export interface DefaultPaths {
   home: string | null;
   /** Detected LTspice library roots (folders holding `sym/` and `cmp/`). */
   lib_roots: string[];
   platform: string;
-  /** Dev machines only: local LTspice oracle wrapper to use as the simulator. */
-  dev_simulator: string | null;
 }
 
 export interface EngineBridge {
@@ -99,7 +70,4 @@ export interface EngineBridge {
   liveWaveform?(path: string, have: number[]): Promise<LiveChunk>;
   /** Open a `.raw` file as a dataset (binary transfer). */
   openWaveform(path: string): Promise<WaveDataset>;
-  /** Run the simulation for a schematic or netlist on disk. */
-  runSimulation(path: string, sim: SimulatorConfig, opts?: ExternalRunOptions): Promise<SimResultHandle>;
-  stopSimulation(): Promise<boolean>;
 }

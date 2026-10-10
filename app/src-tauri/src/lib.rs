@@ -1,7 +1,6 @@
 //! Thin Tauri glue: file access, dialogs, the engine dispatcher
 //! (`tspice_app_core::call`, including in-process simulation through
-//! tspice-session) and the optional external simulator used for A/B
-//! comparison. The TypeScript side reaches these only through
+//! tspice-session). The TypeScript side reaches these only through
 //! `app/src/bridge/tauri.ts`.
 
 mod agent;
@@ -9,15 +8,12 @@ mod wave;
 
 use serde::Serialize;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
-use std::time::Instant;
 use tauri::State;
 use tauri::ipc::Response;
 
 #[derive(Default)]
 struct AppState {
-    sim: Mutex<Option<Child>>,
     pending_opens: Mutex<Vec<String>>,
 }
 
@@ -164,25 +160,6 @@ struct DefaultPaths {
     /// Detected LTspice library roots (folders holding `sym/` and `cmp/`).
     lib_roots: Vec<String>,
     platform: &'static str,
-    /// Debug builds only: a local LTspice oracle wrapper found next to the
-    /// source tree (`re/scripts/ltspice-run`), for the dev edit→run loop.
-    dev_simulator: Option<String>,
-}
-
-/// Debug builds: walk up from the crate dir looking for the dirty-room `re/`
-/// tree (present only on dev machines) to suggest local tools and symbols.
-fn dev_tree() -> Option<PathBuf> {
-    if !cfg!(debug_assertions) {
-        return None;
-    }
-    let mut dir = Some(PathBuf::from(env!("CARGO_MANIFEST_DIR")));
-    while let Some(d) = dir {
-        if d.join("re/runtime").is_dir() && d.join("re/scripts/ltspice-run").is_file() {
-            return Some(d);
-        }
-        dir = d.parent().map(Path::to_path_buf);
-    }
-    None
 }
 
 #[tauri::command]
@@ -203,7 +180,6 @@ fn default_paths() -> DefaultPaths {
         cands.push(PathBuf::from(l).join("LTspice/lib"));
     }
     // Never the reverse-engineering extract under re/ (clean-room rule).
-    let dev = dev_tree();
     DefaultPaths {
         home: home.map(|h| h.to_string_lossy().into_owned()),
         lib_roots: cands
@@ -212,11 +188,6 @@ fn default_paths() -> DefaultPaths {
             .map(|p| p.to_string_lossy().into_owned())
             .collect(),
         platform: std::env::consts::OS,
-        dev_simulator: dev.map(|d| {
-            d.join("re/scripts/ltspice-run")
-                .to_string_lossy()
-                .into_owned()
-        }),
     }
 }
 
@@ -251,117 +222,6 @@ async fn wave_live(path: String, have: Vec<usize>) -> Result<Response, String> {
     })
     .await
     .map_err(|e| e.to_string())?
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct SimResult {
-    ok: bool,
-    exit_code: Option<i32>,
-    stdout: String,
-    stderr: String,
-    raw_path: Option<String>,
-    op_raw_path: Option<String>,
-    log_path: Option<String>,
-    log: Option<String>,
-    elapsed_ms: u128,
-    extra_raw_paths: Vec<String>,
-}
-
-/// Run a simulation by shelling out to an external simulator command
-/// (LTspice, for "Compare with LTspice" and what only it can run).
-#[tauri::command]
-async fn run_simulation(
-    state: State<'_, AppState>,
-    path: String,
-    command: String,
-    args: Vec<String>,
-    out_dir: Option<String>,
-) -> Result<SimResult, String> {
-    if command.trim().is_empty() {
-        return Err("No simulator command configured (Settings → Simulator).".into());
-    }
-    let input = PathBuf::from(&path);
-    let started = Instant::now();
-    // Remove stale results so we never show a previous run's data; with an
-    // output folder (Compare with LTspice) our own results are kept aside.
-    let ext = tspice_app_core::external::ExternalArgs {
-        path: path.clone(),
-        out_dir,
-    };
-    tspice_app_core::external::prepare(&ext)?;
-    let res = run_external(&state, &input, &command, &args).await;
-    let outs = tspice_app_core::external::collect(&ext)?;
-    let output = res?;
-    let log = outs
-        .log_path
-        .as_ref()
-        .and_then(|p| std::fs::read(p).ok())
-        .map(|b| tspice_app_core::decode_log(&b));
-    Ok(SimResult {
-        ok: output.status.success() && outs.raw_path.is_some(),
-        exit_code: output.status.code(),
-        stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
-        stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
-        raw_path: outs.raw_path,
-        op_raw_path: outs.op_raw_path,
-        log_path: outs.log_path,
-        log,
-        elapsed_ms: started.elapsed().as_millis(),
-        extra_raw_paths: outs.extra_raw_paths,
-    })
-}
-
-async fn run_external(
-    state: &State<'_, AppState>,
-    input: &Path,
-    command: &str,
-    args: &[String],
-) -> Result<std::process::Output, String> {
-    let path = input.to_string_lossy().into_owned();
-    let child = Command::new(command)
-        .args(args)
-        .arg(&path)
-        .current_dir(input.parent().unwrap_or(Path::new(".")))
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| format!("failed to start {command}: {e}"))?;
-    let pid = child.id();
-    *state.sim.lock().map_err(|e| e.to_string())? = Some(child);
-
-    // Wait without holding the lock so `stop_simulation` can kill it.
-    let output = loop {
-        {
-            let mut guard = state.sim.lock().map_err(|e| e.to_string())?;
-            match guard.as_mut() {
-                Some(c) if c.id() == pid => {
-                    if let Ok(Some(_)) = c.try_wait() {
-                        let c = guard.take().unwrap();
-                        break c.wait_with_output().map_err(|e| e.to_string())?;
-                    }
-                }
-                _ => return Err("simulation stopped".into()),
-            }
-        }
-        tauri::async_runtime::spawn_blocking(|| {
-            std::thread::sleep(std::time::Duration::from_millis(50))
-        })
-        .await
-        .ok();
-    };
-    Ok(output)
-}
-
-#[tauri::command]
-fn stop_simulation(state: State<'_, AppState>) -> bool {
-    if let Ok(mut g) = state.sim.lock()
-        && let Some(mut c) = g.take()
-    {
-        let _ = c.kill();
-        return true;
-    }
-    false
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -411,8 +271,6 @@ pub fn run() {
             wave_live,
             wave::wave_open_lazy,
             wave::wave_column,
-            run_simulation,
-            stop_simulation,
             take_pending_opens,
             agent::agent_reply,
             agent::agent_status

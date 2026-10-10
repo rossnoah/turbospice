@@ -24,8 +24,6 @@ export interface KeyOverride {
 
 export interface Settings {
   theme: ThemePref;
-  /** External simulator command (e.g. LTspice), used instead of the built-in engine only when `useExternal` is set (A/B comparison). */
-  simulator: { command: string; args: string[]; useExternal?: boolean };
   /** Extra symbol folders (searched in order after the schematic's folder). */
   symbolPaths: string[];
   /** Symbol folders that are kept in the list but not searched. */
@@ -89,7 +87,6 @@ const KEY = "tspice.settings.v1";
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "light",
-  simulator: { command: "", args: [] },
   symbolPaths: [],
   disabledSymbolPaths: [],
   libraryPaths: [],
@@ -125,6 +122,8 @@ export const DEFAULT_SETTINGS: Settings = {
 export function normalizeSettings(raw: unknown): Settings {
   const obj = raw && typeof raw === "object" ? (raw as Partial<Settings>) : {};
   const out = { ...DEFAULT_SETTINGS, ...obj };
+  // Older builds stored an external simulator command (removed); drop it.
+  delete (out as Record<string, unknown>).simulator;
   out.ext = { ...(obj.ext ?? {}) };
   // Clean-room rule: never resolve symbols or models from the
   // reverse-engineering extract (`re/extract`), even if an older build

@@ -1,7 +1,7 @@
-/** Bottom panel tabs: Problems, SPICE Log, live Netlist, Measurements, Operating point, Comparison. */
-import { ChartLine, ClipboardCopy, FileInput, FileText, GitCompareArrows } from "lucide-react";
+/** Bottom panel tabs: Problems, SPICE Log, live Netlist, Measurements, Operating point. */
+import { ChartLine, ClipboardCopy, FileInput, FileText } from "lucide-react";
 import { useEffect, useState, type JSX } from "react";
-import { basename, dirname } from "../../bridge";
+import { dirname } from "../../bridge";
 import { netlistSchematic } from "../../bridge/engine";
 import { NetlistController } from "../../netlist";
 import { NetlistProblems } from "../../netlist/NetlistProblems";
@@ -15,17 +15,12 @@ import { useEmitter } from "../../util/store";
 import { workspace } from "../../workspace/workspace";
 import { logForDisplay, logLocations, measValueText, steppedMeasNames } from "../simHelpers";
 import {
-  compareChanged,
-  compareWithLtspice,
-  comparisonFor,
-  formatPct,
   logFor,
   logsChanged,
   measFor,
   opChanged,
   openLocation,
   opResultFor,
-  plotComparison,
   plotSteppedMeasurements,
   runMeasFile,
   showLogDocument,
@@ -294,69 +289,4 @@ export function OpTab(): JSX.Element {
       )}
     </div>
   );
-}
-
-/** Compare with LTspice: the largest difference per vector, worst first. */
-export function CompareTab(): JSX.Element {
-  useEmitter(workspace.changed);
-  useEmitter(compareChanged);
-  const doc = workspace.activeDoc();
-  const c = comparisonFor(doc);
-  const bar = (
-    <PanelBar>
-      <button className="ts-btn small" onClick={() => void compareWithLtspice(doc)} title="Run with both simulators and compare">
-        <GitCompareArrows size={12} /> {c ? "Compare again" : "Compare with LTspice"}
-      </button>
-      {c && (
-        <>
-          <span className="op-title" title={c.ltspiceRaw}>
-            {basename(c.source)} · {c.rows.length} vectors{c.runs > 1 ? ` · ${c.runs} steps` : ""} · LTspice results in {basename(dirname(c.ltspiceRaw))}/
-          </span>
-          <button className="ts-btn small" onClick={() => copy(compareText(c.rows), "Comparison")}>
-            <ClipboardCopy size={12} /> Copy
-          </button>
-        </>
-      )}
-    </PanelBar>
-  );
-  if (!c)
-    return (
-      <div className="op-wrap">
-        {bar}
-        <Note>Compare with LTspice runs the circuit with both simulators, draws LTspice&apos;s traces dashed over ours and lists the largest differences here.</Note>
-      </div>
-    );
-  const missing = [...c.onlyOurs.map((n) => `${n} (ours only)`), ...c.onlyTheirs.map((n) => `${n} (LTspice only)`)];
-  return (
-    <div className="op-wrap" data-testid="compare-tab">
-      {bar}
-      <table className="op-table">
-        <thead>
-          <tr>
-            <th>Vector</th>
-            <th className="num">Max difference</th>
-            <th className="num">Relative</th>
-            <th className="num">At</th>
-            {c.runs > 1 && <th>Step</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {c.rows.map((r) => (
-            <tr key={r.name} className={`cmp-row${r.rel > 0.01 ? " bad" : r.rel > 1e-3 ? " warn" : ""}`} title="Plot this vector with its LTspice twin" onClick={() => plotComparison(r.name)}>
-              <td className="mono">{r.name}</td>
-              <td className="num mono">{formatOp(r.name, r.maxAbs)}</td>
-              <td className="num mono">{formatPct(r.rel)}</td>
-              <td className="num mono">{Number.isFinite(r.at) ? formatOp("", r.at) : ""}</td>
-              {c.runs > 1 && <td>{r.run + 1}</td>}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {missing.length > 0 && <Note>Not compared: {missing.join(", ")}</Note>}
-    </div>
-  );
-}
-
-function compareText(rows: { name: string; maxAbs: number; rel: number; at: number }[]): string {
-  return ["vector\tmax_abs\trelative\tat", ...rows.map((r) => [r.name, r.maxAbs, r.rel, r.at].join("\t"))].join("\n");
 }

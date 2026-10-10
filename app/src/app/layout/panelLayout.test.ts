@@ -30,6 +30,10 @@ describe("panel layout persistence", () => {
     expect(l.leftSplit).toBe(0.9);
   });
 
+  it("drops the removed comparison tab", () => {
+    expect(parseLayout(JSON.stringify({ bottom: { open: true, tab: "compare" } })).bottom.tab).toBe(DEFAULT_LAYOUT.bottom.tab);
+  });
+
   it("keeps the panels it doesn't know about at their defaults", () => {
     const l = parseLayout(JSON.stringify({ bottom: { open: false, tab: "log" } }));
     expect(l.bottom).toEqual({ open: false, size: DEFAULT_LAYOUT.bottom.size, tab: "log" });

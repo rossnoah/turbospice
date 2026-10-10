@@ -570,14 +570,6 @@ const ICONS: Record<string, OfficeIcon> = {
       <path d="M8 12h7M13 10l2 2-2 2" stroke={C.orange} strokeWidth="1.6" />
     </>,
   ),
-  useExternal: pic(
-    <>
-      <rect x="2" y="4" width="13" height="11" rx="1.3" fill="#18222e" stroke={C.ink} strokeWidth="1" />
-      <path d="M4 12c2 0 2-5 4-5s2 5 5 5" stroke="#53e07a" strokeWidth="1.4" />
-      <path d="M13 15v3.5h8.5V10H17" stroke={C.blueDark} strokeWidth="1.4" />
-      <path d="M15 7l5-4.5M16.5 2.5H20.5V6.5" stroke={C.orange} strokeWidth="1.8" />
-    </>,
-  ),
   gotoLine: pic(
     <>
       {page}
@@ -837,8 +829,6 @@ const ALIAS: Record<string, string> = {
   makeActive: "configureAnalysis",
   expandedListing: "netlist",
   plotMeas: "addTrace",
-  compare: "useExternal",
-  panelCompare: "panelMeas",
   showHiddenText: "anchors",
   pageView: "printPreview",
   infoBadges: "problems",

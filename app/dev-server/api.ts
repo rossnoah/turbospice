@@ -92,71 +92,6 @@ async function readBody(req: Connect.IncomingMessage): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
-let current: ChildProcess | null = null;
-
-/** Walk up from this file to the dev machine's `re/` dirty-room tree, if any. */
-function devTree(): string | null {
-  let d = dirname(new URL(import.meta.url).pathname);
-  for (;;) {
-    if (existsSync(join(d, "re/runtime")) && existsSync(join(d, "re/scripts/ltspice-run"))) return d;
-    const up = dirname(d);
-    if (up === d) return null;
-    d = up;
-  }
-}
-
-function decodeLog(b: Buffer): string {
-  return b.length > 1 && b[1] === 0 ? b.toString("utf16le") : b.toString("utf8");
-}
-
-interface ExternalOutputs {
-  raw_path: string | null;
-  op_raw_path: string | null;
-  log_path: string | null;
-  extra_raw_paths: string[];
-}
-
-/** External simulator run; output bookkeeping is shared with the desktop app (`external_*`). */
-async function run(path: string, command: string, args: string[], outDir: string | null): Promise<unknown> {
-  if (!command.trim()) throw new Error("No simulator command configured (Settings → Simulator).");
-  const ext = { path, out_dir: outDir };
-  await engine("external_prepare", ext);
-  const t0 = Date.now();
-  let code: number | null = null;
-  let stdout = "";
-  let stderr = "";
-  let failed: unknown = null;
-  try {
-    code = await new Promise<number | null>((resolveP, reject) => {
-      const child = spawn(command, [...args, path], { cwd: dirname(path) });
-      current = child;
-      child.stdout.on("data", (d) => (stdout += d));
-      child.stderr.on("data", (d) => (stderr += d));
-      child.on("error", (e) => reject(e));
-      child.on("close", (c) => {
-        current = null;
-        resolveP(c);
-      });
-    });
-  } catch (e) {
-    failed = e;
-  }
-  const o = (await engine("external_collect", ext)) as ExternalOutputs;
-  if (failed) throw failed;
-  return {
-    ok: code === 0 && !!o.raw_path,
-    exitCode: code,
-    stdout,
-    stderr,
-    rawPath: o.raw_path,
-    opRawPath: o.op_raw_path,
-    logPath: o.log_path,
-    log: o.log_path && existsSync(o.log_path) ? decodeLog(readFileSync(o.log_path)) : null,
-    elapsedMs: Date.now() - t0,
-    extraRawPaths: o.extra_raw_paths,
-  };
-}
-
 /** `<stem>.raw` and `<stem>.op.raw` next to a schematic or netlist (Operation › delete .raw on close). */
 function deleteSimOutputs(source: string): string[] {
   if (!/\.(asc|cir|net|sp|spi|spice|txt)$/i.test(source)) return [];
@@ -208,7 +143,6 @@ export function tspiceDevApi(): Plugin {
               return json(deleteSimOutputs(body.path));
             case "default-paths": {
               const h = homedir();
-              const dev = devTree();
               // LTspice library roots (folders holding sym/ and cmp/).
               const cands = [
                 process.env.TSPICE_LTSPICE_LIB,
@@ -221,20 +155,10 @@ export function tspiceDevApi(): Plugin {
                 home: h,
                 lib_roots: cands,
                 platform: platform(),
-                dev_simulator: dev ? join(dev, "re/scripts/ltspice-run") : null,
               });
             }
             case "engine":
               return json(await engine(body.cmd, body.args ?? {}));
-            case "run":
-              return json(await run(body.path, body.command, body.args ?? [], body.outDir ?? null));
-            case "stop":
-              if (current) {
-                current.kill();
-                current = null;
-                return json(true);
-              }
-              return json(false);
           }
           res.statusCode = 404;
           res.end(`unknown endpoint ${ep}`);

@@ -9,7 +9,7 @@ import { Store } from "../../util/store";
 
 /** Bottom panel tab id (any registered bottom panel; these are built in). */
 export type BottomTab = string;
-export const BOTTOM_TABS: BottomTab[] = ["problems", "log", "netlist", "measurements", "op", "compare"];
+export const BOTTOM_TABS: BottomTab[] = ["problems", "log", "netlist", "measurements", "op"];
 export type DockId = "left" | "right" | "bottom";
 
 export interface DockState {
@@ -50,6 +50,9 @@ function dock(raw: unknown, id: DockId): DockState {
   return { open: typeof r.open === "boolean" ? r.open : d.open, size: Math.round(clamp(r.size, lo, hi, d.size)) };
 }
 
+/** Bottom tabs older builds had (the LTspice comparison panel). */
+const REMOVED_TABS = new Set(["compare"]);
+
 /** Parse a stored layout, falling back to defaults for anything missing or invalid. */
 export function parseLayout(text: string | null | undefined): PanelLayout {
   let raw: Record<string, unknown> = {};
@@ -60,7 +63,8 @@ export function parseLayout(text: string | null | undefined): PanelLayout {
     /* corrupt: defaults */
   }
   const b = (raw.bottom ?? {}) as { tab?: unknown };
-  const tab = typeof b.tab === "string" && /^[\w.-]{1,40}$/.test(b.tab) ? b.tab : DEFAULT_LAYOUT.bottom.tab;
+  const valid = typeof b.tab === "string" && /^[\w.-]{1,40}$/.test(b.tab) && !REMOVED_TABS.has(b.tab);
+  const tab = valid ? (b.tab as string) : DEFAULT_LAYOUT.bottom.tab;
   return {
     left: dock(raw.left, "left"),
     right: dock(raw.right, "right"),

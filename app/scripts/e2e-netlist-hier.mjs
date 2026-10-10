@@ -42,7 +42,7 @@ page.on("dialog", (d) => void d.dismiss());
 await page.addInitScript(() => {
   localStorage.setItem(
     "tspice.settings.v1",
-    JSON.stringify({ theme: "light", simulator: { command: "", args: [] }, symbolPaths: [], ltspiceLib: "", ltspiceLibDetected: true, recentFiles: [], saveBeforeRun: true }),
+    JSON.stringify({ theme: "light", symbolPaths: [], ltspiceLib: "", ltspiceLibDetected: true, recentFiles: [], saveBeforeRun: true }),
   );
 });
 await page.goto(base);

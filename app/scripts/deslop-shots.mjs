@@ -62,12 +62,10 @@ for (const id of panes) {
   await page.locator(`.ts-settings-nav [data-pane="${id}"]`).click();
   await shot(page, `10-settings-${id}`, ".ts-dialog");
 }
-// Simulator with the external simulator on, scrolled to the bottom.
+// Simulator, scrolled to the bottom.
 await page.locator('.ts-settings-nav [data-pane="simulator"]').click();
-await page.locator('select[aria-label="External simulator"]').selectOption("on");
 await page.locator(".ts-settings-body").evaluate((el) => (el.scrollTop = el.scrollHeight));
 await shot(page, "11-settings-simulator-bottom", ".ts-dialog");
-await page.locator('select[aria-label="External simulator"]').selectOption("off");
 await page.locator('[aria-label="More settings actions"]').click();
 await shot(page, "12-settings-menu", ".ts-dialog");
 await page.keyboard.press("Escape");
