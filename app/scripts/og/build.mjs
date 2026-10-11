@@ -46,7 +46,7 @@ const og = `<!doctype html><html><head>
   <div class="brand"><img src="${iconUri}"><span>TurboSpice</span></div>
   <h1>Circuit simulation in your browser</h1>
   <p>Draw a schematic, run it and see the waveforms. Nothing to install.</p>
-  <div class="chips"><span class="chip">Opens LTspice files</span><span class="chip">KiCad import</span><span class="chip">Rust + WebAssembly</span></div>
+  <div class="chips"><span class="chip">Opens LTspice files</span><span class="chip">KiCad import</span></div>
 </div>
 <div class="shot"><img src="data:image/png;base64,${app}"></div>
 </body></html>`;
