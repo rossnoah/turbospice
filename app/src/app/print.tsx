@@ -18,6 +18,7 @@ import { basename, bridge } from "../bridge";
 import type { Schematic } from "../model/schematic";
 import { NetlistController } from "../netlist";
 import { SchematicController } from "../schematic";
+import { SvgContext } from "../schematic/exportImage";
 import { emptyOverlay, renderScene } from "../schematic/render";
 import { buildScene, type Scene } from "../schematic/scene";
 import { SymbolLibrary } from "../schematic/symbols";
@@ -53,8 +54,8 @@ interface Printable {
 
 const MAX_PX = 4200;
 
-/** Fit a scene's extent into a canvas (print colours, no grid or editing marks). */
-export function renderSceneImage(scene: Scene, scale: number, maxPx = MAX_PX): HTMLCanvasElement {
+/** Image size and view transform that fit a scene's extent (with padding) at `scale`, at most `maxPx` on a side. */
+function fitScene(scene: Scene, scale: number, maxPx: number): { w: number; h: number; s: number; ox: number; oy: number } {
   const pad = 32;
   const b = scene.bounds;
   const empty = !(b.x1 > b.x0 && b.y1 > b.y0);
@@ -63,22 +64,42 @@ export function renderSceneImage(scene: Scene, scale: number, maxPx = MAX_PX): H
   const bw = (empty ? 400 : b.x1 - b.x0) + 2 * pad;
   const bh = (empty ? 300 : b.y1 - b.y0) + 2 * pad;
   const s = Math.min(scale, maxPx / Math.max(bw, bh));
+  return { w: Math.max(1, Math.ceil(bw * s)), h: Math.max(1, Math.ceil(bh * s)), s, ox: -x0 * s, oy: -y0 * s };
+}
+
+function drawFitted(ctx: CanvasRenderingContext2D, scene: Scene, f: ReturnType<typeof fitScene>): void {
+  withTheme("light", () => renderScene(ctx, { w: f.w, h: f.h, dpr: 1 }, scene, { scale: f.s, ox: f.ox, oy: f.oy }, emptyOverlay(), { grid: false, unconnPins: false, anchors: false }));
+}
+
+/** Fit a scene's extent into a canvas (print colours, no grid or editing marks). */
+export function renderSceneImage(scene: Scene, scale: number, maxPx = MAX_PX): HTMLCanvasElement {
+  const f = fitScene(scene, scale, maxPx);
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.ceil(bw * s));
-  canvas.height = Math.max(1, Math.ceil(bh * s));
+  canvas.width = f.w;
+  canvas.height = f.h;
   const ctx = canvas.getContext("2d");
-  if (!ctx) return canvas;
-  withTheme("light", () =>
-    renderScene(ctx, { w: canvas.width, h: canvas.height, dpr: 1 }, scene, { scale: s, ox: -x0 * s, oy: -y0 * s }, emptyOverlay(), { grid: false, unconnPins: false, anchors: false }),
-  );
+  if (ctx) drawFitted(ctx, scene, f);
   return canvas;
 }
 
-/** Render a schematic that isn't open (examples gallery thumbnails). */
-export async function renderSchematicImage(sch: Schematic, opts: { scale?: number; maxPx?: number; schematicDir?: string | null } = {}): Promise<HTMLCanvasElement> {
+/** The same image as `renderSceneImage`, as an SVG document. */
+export function renderSceneSvg(scene: Scene, scale: number, maxPx = MAX_PX): string {
+  const f = fitScene(scene, scale, maxPx);
+  const svg = new SvgContext(f.w, f.h);
+  drawFitted(svg as unknown as CanvasRenderingContext2D, scene, f);
+  // renderScene paints its own background.
+  return svg.toString("none");
+}
+
+/**
+ * Render a schematic that isn't open (examples gallery thumbnails) as an SVG
+ * document: shown as an image, it needs no canvas readback, which browsers
+ * can block (Firefox's `privacy.resistFingerprinting`).
+ */
+export async function renderSchematicSvgDoc(sch: Schematic, opts: { scale?: number; maxPx?: number; schematicDir?: string | null } = {}): Promise<string> {
   const lib = new SymbolLibrary(() => opts.schematicDir ?? null);
   await Promise.all(sch.symbols.map((s) => lib.load(s.name)));
-  return renderSceneImage(buildScene(sch, lib.get), opts.scale ?? 2, opts.maxPx ?? MAX_PX);
+  return renderSceneSvg(buildScene(sch, lib.get), opts.scale ?? 2, opts.maxPx ?? MAX_PX);
 }
 
 /** Black and white: anything darker than near-white becomes a shade of black. */

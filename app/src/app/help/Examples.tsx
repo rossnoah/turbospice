@@ -17,7 +17,7 @@ import { Dialog, openModal } from "../../ui/modal";
 import { notify } from "../../ui/toast";
 import { workspace } from "../../workspace/workspace";
 import { openPath } from "../documents";
-import { renderSchematicImage } from "../print";
+import { renderSchematicSvgDoc } from "../print";
 import INDEX from "../../../../examples/index.json";
 
 export interface ExampleEntry {
@@ -75,7 +75,7 @@ export function ltspiceExamplesDir(lib: string = settings.get().ltspiceLib): str
 
 const thumbs = new Map<string, Promise<string>>();
 
-/** A rendered preview (PNG data URL) of an example's schematic, rendered once per session. */
+/** A rendered preview (SVG data URL) of an example's schematic, rendered once per session. */
 export function exampleThumb(file: string): Promise<string> {
   let p = thumbs.get(file);
   if (!p) {
@@ -83,8 +83,8 @@ export function exampleThumb(file: string): Promise<string> {
     p = text
       ? parseSchematic(text)
           // The circuit, without its title comment (which would shrink it to a sliver).
-          .then((sch) => renderSchematicImage({ ...sch, texts: sch.texts.filter((t) => t.kind !== "comment") }, { scale: 1.2, maxPx: 640 }))
-          .then((c) => c.toDataURL("image/png"))
+          .then((sch) => renderSchematicSvgDoc({ ...sch, texts: sch.texts.filter((t) => t.kind !== "comment") }, { scale: 1.2, maxPx: 640 }))
+          .then((svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`)
       : Promise.reject(new Error(`no example ${file}`));
     p.catch(() => thumbs.delete(file));
     thumbs.set(file, p);

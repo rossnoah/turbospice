@@ -13,6 +13,7 @@ import { plotColors, wavePrefs, type PlotColors, type PlotThemeId } from "./pref
 import { drawPane, legendParts, paneGeom, plotFont, lineDash, stepKeyColor, traceLabelColor, type CursorDraw } from "./render";
 import { drawReadout, readoutWidth } from "./exportReadout";
 import { RecordingContext, toPdf, toSvg } from "./vector";
+import { svgToPng } from "../raster/raster";
 
 /** Colours of an exported image: as on screen, a plot theme, or the app look on white ("print"). */
 export type ImageTheme = "screen" | "print" | PlotThemeId;
@@ -369,8 +370,12 @@ export function pngScale(o: Pick<PlotImageOptions, "dpi" | "scale">): number {
 export async function renderPlotImage(doc: WaveformController, o: PlotImageOptions): Promise<Blob> {
   if (o.format === "svg") return new Blob([toSvg(recordPlot(doc, o))], { type: "image/svg+xml" });
   if (o.format === "pdf") return new Blob([toPdf(recordPlot(doc, o), doc.title()) as BlobPart], { type: "application/pdf" });
-  const L = layout(doc, o);
   const scale = pngScale(o);
+  const dpi = o.dpi ?? scale * 96;
+  // Rasterise the vector recording (raster.wasm); a canvas only without it.
+  const png = await svgToPng(toSvg(recordPlot(doc, o)), scale);
+  if (png) return new Blob([setPngDpi(png, dpi) as BlobPart], { type: "image/png" });
+  const L = layout(doc, o);
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(L.w * scale);
   canvas.height = Math.round(L.h * scale);
@@ -379,7 +384,6 @@ export async function renderPlotImage(doc: WaveformController, o: PlotImageOptio
   ctx.imageSmoothingEnabled = true;
   drawAll(ctx, doc, L, imageColors(o.palette), scale, o);
   const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG encoding failed"))), "image/png"));
-  const dpi = o.dpi ?? scale * 96;
   return withPngDpi(blob, dpi);
 }
 

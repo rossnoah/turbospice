@@ -5,9 +5,9 @@
   "version": "0.1.0",
   "identifier": "net.turbospice.app",
   "build": {
-    "beforeDevCommand": "node scripts/sidecar.mjs --dev && pnpm dev",
+    "beforeDevCommand": "node scripts/sidecar.mjs --dev && pnpm build:raster && pnpm dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "node scripts/sidecar.mjs && pnpm build",
+    "beforeBuildCommand": "node scripts/sidecar.mjs && pnpm build:raster && pnpm build",
     "frontendDist": "../dist"
   },
   "app": {

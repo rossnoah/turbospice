@@ -43,3 +43,13 @@ codegen-units = 4
 
 [profile.dev.package."*"]
 opt-level = 2
+
+# `raster.wasm` for the app (`pnpm build:raster`): small, loaded on the first PNG export.
+[profile.raster-wasm]
+inherits = "release"
+opt-level = "z"
+debug = 0
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

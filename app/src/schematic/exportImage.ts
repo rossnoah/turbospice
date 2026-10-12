@@ -1,11 +1,13 @@
 /**
  * Off-screen schematic images: the full drawing extent rendered at a chosen
- * scale to PNG (canvas) or SVG (a recording 2D context that turns the same
- * draw calls into vector elements). Feeds Copy Image, Export PNG/SVG and the
- * print pipeline. The on-screen renderer (`renderScene`) does all drawing,
- * so images always match the canvas.
+ * scale to SVG (a recording 2D context that turns the same draw calls into
+ * vector elements) or PNG (that SVG rasterised by raster.wasm, so no canvas
+ * readback). Feeds Copy Image, Export PNG/SVG and the print pipeline. The
+ * on-screen renderer (`renderScene`) does all drawing, so images always match
+ * the canvas.
  */
 import { basename, bridge } from "../bridge";
+import { svgToPng } from "../raster/raster";
 import { notify } from "../ui/toast";
 import { emptyRect, rectInflate, rectIsEmpty, rectUnion, type Rect } from "./geometry";
 import { emptyOverlay, PRINT_PALETTE, renderScene, schematicColors } from "./render";
@@ -72,12 +74,18 @@ function draw(ctx: CanvasRenderingContext2D, scene: Scene, l: ImageLayout, o: Im
   });
 }
 
-/** Render the whole schematic off-screen. PNG → Blob; SVG → Blob of `image/svg+xml`. */
+/**
+ * Render the whole schematic off-screen. PNG → Blob (the SVG rasterised by
+ * raster.wasm, or a canvas without it); SVG → Blob of `image/svg+xml`.
+ */
 export async function renderSchematicImage(src: SceneSource, opts: ImageOptions = {}): Promise<Blob> {
   const o = { scale: 2, margin: 24, format: "png" as const, ...opts };
   const scene = sceneOf(src);
-  const l = imageLayout(scene, o.scale, o.margin);
   if (o.format === "svg") return new Blob([renderSchematicSvg(scene, o)], { type: "image/svg+xml" });
+  // The SVG at the output scale, so geometry and margins match the canvas path.
+  const png = await svgToPng(renderSchematicSvg(scene, o));
+  if (png) return new Blob([png], { type: "image/png" });
+  const l = imageLayout(scene, o.scale, o.margin);
   const canvas = document.createElement("canvas");
   canvas.width = l.w;
   canvas.height = l.h;
